@@ -82,6 +82,36 @@
         "client/renderer/animationStrategy/animation/ParticleAnimation.js": [
             "ParticleAnimation"
         ],
+        "client/renderer/animationStrategy/animation/effects/Explosion.js": [
+            "Explosion"
+        ],
+        "client/renderer/animationStrategy/animation/effects/LaserEffect.js": [
+            "LaserEffect"
+        ],
+        "client/renderer/animationStrategy/animation/effects/BoltEffect.js": [
+            "BoltEffect"
+        ],
+        "client/renderer/animationStrategy/animation/effects/MissileEffect.js": [
+            "MissileEffect"
+        ],
+        "client/renderer/animationStrategy/animation/effects/TorpedoEffect.js": [
+            "TorpedoEffect"
+        ],
+        "client/renderer/animationStrategy/animation/effects/BlinkEffect.js": [
+            "BlinkEffect"
+        ],
+        "client/renderer/animationStrategy/animation/effects/ShipExplosion.js": [
+            "ShipExplosion"
+        ],
+        "client/renderer/animationStrategy/animation/effects/SystemDestroyedEffect.js": [
+            "SystemDestroyedEffect"
+        ],
+        "client/renderer/animationStrategy/animation/effects/ShipJumpPoint.js": [
+            "ShipJumpPoint"
+        ],
+        "client/renderer/animationStrategy/animation/effects/ImpactSparksEffect.js": [
+            "ImpactSparksEffect"
+        ],
         "client/renderer/terrain/StarField.js": [
             "StarField"
         ],

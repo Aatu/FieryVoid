@@ -36,6 +36,16 @@ import { createParticleEmitter } from './renderer/animationStrategy/animation/Pa
 import { createParticleEmitterContainer } from './renderer/animationStrategy/animation/ParticleEmitterContainer';
 import { StarParticle } from './renderer/animationStrategy/animation/StarParticle';
 import { createStarParticleEmitter } from './renderer/animationStrategy/animation/StarParticleEmitter';
+import { createBlinkEffect } from './renderer/animationStrategy/animation/effects/BlinkEffect';
+import { createBoltEffect } from './renderer/animationStrategy/animation/effects/BoltEffect';
+import { createExplosion, type ExplosionConstructor } from './renderer/animationStrategy/animation/effects/Explosion';
+import { ImpactSparksEffect } from './renderer/animationStrategy/animation/effects/ImpactSparksEffect';
+import { createLaserEffect } from './renderer/animationStrategy/animation/effects/LaserEffect';
+import { createMissileEffect } from './renderer/animationStrategy/animation/effects/MissileEffect';
+import { ShipExplosion } from './renderer/animationStrategy/animation/effects/ShipExplosion';
+import { createShipJumpPoint } from './renderer/animationStrategy/animation/effects/ShipJumpPoint';
+import { createSystemDestroyedEffect } from './renderer/animationStrategy/animation/effects/SystemDestroyedEffect';
+import { createTorpedoEffect } from './renderer/animationStrategy/animation/effects/TorpedoEffect';
 import { HexRegion } from './renderer/HexRegion';
 import { StarField } from './renderer/terrain/StarField';
 import { createHexagonTexture, type HexagonTexture } from './renderer/texture/HexagonTexture';
@@ -84,6 +94,16 @@ declare global {
         ParticleEmitter: ReturnType<typeof createParticleEmitter>;
         StarParticleEmitter: ReturnType<typeof createStarParticleEmitter>;
         ParticleAnimation: ReturnType<typeof createParticleAnimation>;
+        Explosion: ExplosionConstructor;
+        LaserEffect: ReturnType<typeof createLaserEffect>;
+        BoltEffect: ReturnType<typeof createBoltEffect>;
+        MissileEffect: ReturnType<typeof createMissileEffect>;
+        TorpedoEffect: ReturnType<typeof createTorpedoEffect>;
+        BlinkEffect: ReturnType<typeof createBlinkEffect>;
+        ShipExplosion: typeof ShipExplosion;
+        SystemDestroyedEffect: ReturnType<typeof createSystemDestroyedEffect>;
+        ShipJumpPoint: ReturnType<typeof createShipJumpPoint>;
+        ImpactSparksEffect: typeof ImpactSparksEffect;
     }
 }
 
@@ -134,6 +154,17 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/renderer/animationStrategy/animation/ParticleEmitter.js': (target) => { target.ParticleEmitter = createParticleEmitter(legacyAnimationTarget(target).Animation, target.BaseParticle); },
     'client/renderer/animationStrategy/animation/StarParticleEmitter.js': (target) => { target.StarParticleEmitter = createStarParticleEmitter(legacyAnimationTarget(target).Animation, target.StarParticle); },
     'client/renderer/animationStrategy/animation/ParticleAnimation.js': (target) => { target.ParticleAnimation = createParticleAnimation(legacyAnimationTarget(target).Animation); },
+    // Effects: base classes read from window while loading, collaborators at call time.
+    'client/renderer/animationStrategy/animation/effects/Explosion.js': (target) => { target.Explosion = createExplosion(target.ParticleAnimation); },
+    'client/renderer/animationStrategy/animation/effects/LaserEffect.js': (target) => { target.LaserEffect = createLaserEffect(legacyAnimationTarget(target).Animation); },
+    'client/renderer/animationStrategy/animation/effects/BoltEffect.js': (target) => { target.BoltEffect = createBoltEffect(target.ParticleAnimation); },
+    'client/renderer/animationStrategy/animation/effects/MissileEffect.js': (target) => { target.MissileEffect = createMissileEffect(target.ParticleAnimation); },
+    'client/renderer/animationStrategy/animation/effects/TorpedoEffect.js': (target) => { target.TorpedoEffect = createTorpedoEffect(target.ParticleAnimation); },
+    'client/renderer/animationStrategy/animation/effects/BlinkEffect.js': (target) => { target.BlinkEffect = createBlinkEffect(target.ParticleAnimation); },
+    'client/renderer/animationStrategy/animation/effects/ShipExplosion.js': (target) => { target.ShipExplosion = ShipExplosion; },
+    'client/renderer/animationStrategy/animation/effects/SystemDestroyedEffect.js': (target) => { target.SystemDestroyedEffect = createSystemDestroyedEffect(legacyAnimationTarget(target).Animation); },
+    'client/renderer/animationStrategy/animation/effects/ShipJumpPoint.js': (target) => { target.ShipJumpPoint = createShipJumpPoint(legacyAnimationTarget(target).Animation); },
+    'client/renderer/animationStrategy/animation/effects/ImpactSparksEffect.js': (target) => { target.ImpactSparksEffect = ImpactSparksEffect; },
     'client/renderer/terrain/StarField.js': (target) => { target.StarField = StarField; },
     // The legacy file built its singleton with window.graphics while loading.
     'client/renderer/texture/HexagonTexture.js': (target) => { target.HexagonTexture = createHexagonTexture(target.graphics); },

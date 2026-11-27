@@ -40,7 +40,9 @@ export function inheritLegacyConstructor(cls: { prototype: object }): void {
  */
 export function legacyPrototype(cls: { prototype: object }, order: readonly string[]): void {
     const proto = cls.prototype;
-    const actual = Object.getOwnPropertyNames(proto).filter((name) => name !== 'constructor');
+    // 'constructor' is only listed when the legacy file ASSIGNED it (`Foo.prototype.constructor = Foo`
+    // after Object.create), which made it an enumerable own property; it then gets redefined as one.
+    const actual = Object.getOwnPropertyNames(proto).filter((name) => name !== 'constructor' || order.includes('constructor'));
     const missing = actual.filter((name) => !order.includes(name));
     const unknown = order.filter((name) => !actual.includes(name));
     if (missing.length > 0 || unknown.length > 0) {

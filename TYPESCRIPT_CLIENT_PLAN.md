@@ -4,7 +4,7 @@ Port the FieryVoid browser client (the code loaded by `game.php` and `gamelobby.
 
 - **Branch:** `aava-new-client`
 - **Started:** 2026-11-27
-- **Status:** Phase 0 done. Swap plumbing done. 36 files ported (as of 2026-11-28), about 18% of the in-scope script files but only ~4% of the lines (the big files are still ahead). Ported so far: `mathlib`, `hexagon.Offset`, `hexagon.Cube`, `HexagonMath`, `coordinateConverter`, `graphics`, `AbstractCanvas`, `Settings`, `gameOptions`, `uiEventRelay`, all 12 sprites in `renderer/sprite/`, `HexRegion`, `HexagonTexture`, `StarField`, `SimultaneousMovementRule`, `damage`, `player`, `UI/gameInfo`, `Animation` and the particle system. Game-data fixtures (Phase 1) are waiting for test games from melkorium.
+- **Status:** Phase 0 done. Swap plumbing done. 46 files ported (as of 2026-11-28), about 28% of the in-scope script files but only ~4% of the lines (the big files are still ahead). Ported so far: `mathlib`, `hexagon.Offset`, `hexagon.Cube`, `HexagonMath`, `coordinateConverter`, `graphics`, `AbstractCanvas`, `Settings`, `gameOptions`, `uiEventRelay`, all 12 sprites in `renderer/sprite/`, `HexRegion`, `HexagonTexture`, `StarField`, `SimultaneousMovementRule`, `damage`, `player`, `UI/gameInfo`, `Animation`, the particle system and all ten weapon/ship effects. Game-data fixtures (Phase 1) are waiting for test games from melkorium.
 
 ---
 
@@ -204,7 +204,15 @@ The old client is the reference. Tests don't decide what's "correct", only that 
   - Tests: `tests/client/particles.compare.test.ts`. The real vendored `seedRandom.js` is loaded into both worlds (`loadSeedRandom()`), so seeded colours are compared exactly. Particle buffers are compared via typed-array digests (`toPlain` now digests typed arrays), and the fake THREE stores buffer attributes.
   - Mutation check: 7 deliberate bugs. 3 were missed at first because of scenario gaps: freeing the particle under test reset it, the default emitter's `z` wasn't observed, and the camera was built on a different call but with the same end state. All three are fixed and caught.
   - In the browser: particle buffers, seeded colours, the star camera matrix and legacy-style `Animation.call` are identical in both modes. The only differences are legacy bundle names (`Animation2`…).
-- [ ] Next candidates: the particle effects (`effects/*`: Explosion, LaserEffect, BoltEffect, MissileEffect, TorpedoEffect, BlinkEffect, ShipExplosion, SystemDestroyedEffect, ShipJumpPoint, ImpactSparksEffect). They build on `ParticleAnimation`/`Animation`. Then the icon containers (`renderer/icon/*`); `ShipIcon.js` (3,000 lines) is the big one.
+- [x] Sixth batch (2026-11-28): all ten files in `client/renderer/animationStrategy/animation/effects/`: `Explosion`, `LaserEffect`, `BoltEffect`, `MissileEffect`, `TorpedoEffect`, `BlinkEffect`, `ShipExplosion`, `SystemDestroyedEffect`, `ShipJumpPoint`, `ImpactSparksEffect`.
+  - **`Explosion` must stay a constructor function, for behaviour, not just key order.** It sets its fields and THEN calls `ParticleAnimation`, whose constructor calls `this.create()`, and `create()` reads those fields. A class would run `create()` before they exist. A mutation that moves the parent call first is caught by the test.
+  - The other effects call their parent first (or have none), so they are classes. Base classes are read from window while loading; collaborators (`Explosion`, `ShipIcon`, `LineSprite`, `TextSprite`, `ParticleEmitterContainer`, `BaseParticle`) at call time, like the legacy bare globals.
+  - `ShipJumpPoint` ASSIGNED `prototype.constructor`, making it enumerable. `legacyPrototype()` now accepts `'constructor'` in its order list to reproduce that (weapon classes do the same).
+  - The "old version" blocks at the bottom of four files are inside comments; only the live definitions are ported.
+  - Tests: `tests/client/effects.compare.test.ts`. Both worlds load the same ported-file order (TS publishes straight onto `window`, as the page does), share real seedrandom, and record THREE objects, canvas calls (now with gradients), particle buffers, sounds (a fake `Audio`, each play stamped with its timeline frame), the laser's `setInterval` sound fade (fake timers) and destroyed-text timing.
+  - Mutation check: 9 deliberate bugs, including "fixing" `Explosion`'s 255× white (caught: it changes the output). 2 were missed at first because of scenario gaps: `coordinateConverter.init()` was never called, so no two texts shared a hex, and the coarse timeline missed a 10 ms sound shift. Both fixed and caught.
+  - In the browser: particle buffers, durations, destroyed-text timing and section losses are identical in both modes, with real THREE, ShipIcon and canvases and seeded randomness. Only the legacy bundle names differ.
+- [ ] Next candidates: the icon containers (`renderer/icon/*`) and the remaining animations (`ShipMovementAnimation`, `LogAnimation`, `CameraPositionAnimation`, `ShipDestroyedAnimation`, `ShipJumpAnimation`, `FireAnimationHelper`, `AllWeaponFireAgainstShipAnimation`, `HexTargetedWeaponFireAnimation`). Once those are ported, `Animation`/`ParticleAnimation` can become classes. `ShipIcon.js` (3,000 lines) is the big one.
 
 #### How to port a legacy file (recipe used so far)
 1. **Check it's portable now.** It may use legacy globals only inside functions, never at the top level (load-order rule). `ported.test.ts` enforces this once the file is listed. If the file does load-time work that needs a browser/library API the lobby lacks (THREE), export a factory and run it from the game loader instead of at import time. Run `grep` for reassignments of what it defines, and check how other files use it (`new`, `instanceof`, `for...in`, prototype patching).
@@ -234,6 +242,48 @@ The old client is the reference. Tests don't decide what's "correct", only that 
 - [ ] Port the remaining pages (games list, ladder, game creation, recent games).
 
 ---
+
+## 5b. Refactor later (dubious things found while porting)
+
+The port copies legacy behaviour exactly, bugs included, so the comparison tests stay meaningful. Anything that looks wrong goes here instead of being fixed in passing. Fix these AFTER the switch-over, or in BOTH clients at once (the comparison tests would otherwise fail), and add a test that pins the new behaviour.
+
+**Likely bugs**
+- `BallisticSprite` image badge: `HexagonTexture.renderHexGrid(..., ctx)` passes a canvas context as the 5th argument, which is the `repeat` flag. So the redraw goes into a throwaway canvas, and the badge background is never redrawn after the image loads. (Found by the type checker.)
+- `Explosion`'s `getCoreColor()` calls `THREE.Color.setRGB(255, 255, 255)`. `setRGB` takes 0–1, so this is a 255× over-bright "white". Probably meant `(1, 1, 1)`, but the look players know comes from the current value, so change it deliberately.
+- Random explosion types: `["gas", "pillar"][Math.round(Math.random() * 2)]` (BoltEffect, MissileEffect, TorpedoEffect, BlinkEffect, ShipExplosion) can pick index 2, which is `undefined`, so `Explosion` falls back to `'gas'`. The result is ~75% gas / 25% pillar rather than 50/50. `LaserEffect` uses `Math.round(Math.random())` (50/50). Decide which is intended.
+- `Explosion.createPillars()` passes `{ angle, activationTime }` to `createShootOff()`, which ignores `args.activationTime` and rolls its own.
+- `SimultaneousMovementRule.getShipCategoryIndex()`: when no category matches, `index` stays `null` and it returns `categories.length - null` = `categories.length`.
+- `BaseParticle.setFadeIn/setFadeOut`: the intended default `speed = 1000` never applies (`!(typeof speed) === "undefined"` is always false).
+- `ParticleEmitter`/`StarParticleEmitter` `getShaders()`: the shader-source cache never works (an inner `var` shadows it), so the DOM is read on every emitter construction.
+- `StarParticleEmitter.render()` (zoom 1) builds a new `OrthographicCamera` every time, assigns a non-existent `camera.setPosition`, and computes a `customMatrix` local that is never used.
+- `SystemDestroyedEffect.cleanUp()` resets `destroyedTexts` to `{}` instead of `[]`, so any `add()`/`render()` after a cleanup throws. (The comparison test pins this: both clients throw a TypeError.)
+- `ShipJumpPoint` asks `Explosion` for a `"swirl"` type that doesn't exist (falls back to gas), passes an `update` callback nothing calls, and uses the colour string `"cyan"`, which writes NaN into the colour buffer. It also builds 300 swirl Explosions plus 20 bursts per jump point.
+- `game.php` lists `renderer/animationStrategy/animation/ParticleEmitter.js` twice, so legacy loads its texture twice and defines the class twice. The TS client loads it once.
+
+**Dead or switched-off code**
+- `client/helper.js`: every `<script>` tag for it is commented out (old in-game help).
+- `StarField`: `create()`/`render()` start with `return;`, and nothing constructs it. `StarParticle`/`StarParticleEmitter` exist only for it.
+- `HexNumberSprite`: constructed nowhere, and its text path calls a commented-out `createTextureWithText` (ReferenceError).
+- `graphics.showCanvas`/`hideCanvas`/`drawCone`: reference `canvasid`/`clearCanvas`/`mathlib.getDistance`, which don't exist. Never called.
+- `gameOptions.applyShipTooltipOpacity`: its option is commented out.
+- Commented-out "old version" copies at the bottom of `BoltEffect.js`, `LaserEffect.js`, `TorpedoEffect.js`, `ShipExplosion.js` (and a "rewriting but leaving original code" block in `damage.js`).
+- `BlinkEffect.render()` computes an unused `explosionTime` next to a commented-out sound.
+
+**Duplication to fold together**
+- `BlinkEffect` ≈ `TorpedoEffect` (identical particle code), and `MissileEffect` ≈ `BoltEffect` plus a trail. A shared base or helper would do.
+- `BaseParticle`/`StarParticle` and `ParticleEmitter`/`StarParticleEmitter` are near-copies.
+- `ShipSelectedSprite` sets `DEW`/`CCEW`, which it never uses (copied from `ShipEWSprite`).
+- `SystemDestroyedEffect`'s `getSprite()` has identical structure/non-structure branches.
+- `BallisticSprite`'s and `HexNumberSprite`'s text textures; `LineSprite`/`TextSprite`/`BallisticLineSprite` repeat webglSprite's show/hide/setPosition.
+
+**Structure (do once the callers are ported)**
+- Legacy-style subclassing (`Base.call(this)`, `Object.create(Base.prototype)`) is why `Animation`, `ParticleAnimation`, `ParticleEmitterContainer`, `Explosion`, `BoxSprite`, `PlainSprite` are still constructor functions. Turn them into classes when nothing calls them that way (`ported.test.ts` tells you).
+- `AbstractCanvas.create()` builds every canvas through a jQuery HTML string with debug styling (red border, absolute position) even when it isn't appended.
+- `Settings.set()` logs every change to the console.
+- `coordinateConverter.hexlenght` (typo; other legacy code may read it, so rename everywhere at once).
+- The legacy bundler (`bundle-legacy.js`, esbuild minify) renames some inner functions (`LineSprite` → `LineSprite2`), so `.name` differs between production and `?debug` legacy. Moot once the legacy bundle is gone.
+- `seedRandom.js` (vendored seedrandom 2.2) → the npm package, after checking the sequences match.
+- `LaserEffect` starts a `setInterval` per shot to fade its sound.
 
 ## 6. Upstream sync log
 

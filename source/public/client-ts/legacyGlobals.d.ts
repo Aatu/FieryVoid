@@ -26,6 +26,10 @@ declare global {
         jQuery: LegacyAny;
         /** client/UI/ShipTooltip.js */
         ShipTooltip: LegacyAny;
+        /** client/renderer/icon/ShipIcon.js */
+        ShipIcon: LegacyAny;
+        /** client/renderer/animationStrategy/AnimationStrategy.js */
+        applyReplayPlaybackRate: (audio: HTMLAudioElement) => void;
         /** client/UI/fleetList.js */
         fleetListManager: LegacyAny;
         /** client/assetManager.js (its own deferred script, outside the legacy bundle) */

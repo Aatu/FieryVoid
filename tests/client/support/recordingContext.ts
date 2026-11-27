@@ -25,6 +25,8 @@ export function createRecordingContext(log: unknown[], name = 'ctx'): CanvasRend
             const width = exact ? Number(exact[1]) : String(text).length * px * 0.6;
             return { width, actualBoundingBoxAscent: px * 0.72, actualBoundingBoxDescent: px * 0.04 };
         },
+        createRadialGradient: () => ({ addColorStop: (...stop: unknown[]) => log.push([name, 'gradient.addColorStop', stop]) }),
+        createLinearGradient: () => ({ addColorStop: (...stop: unknown[]) => log.push([name, 'gradient.addColorStop', stop]) }),
         getImageData: (_x, _y, w, h) => {
             const data = new Uint8ClampedArray(Number(w) * Number(h) * 4);
             for (let i = 0; i < data.length; i++) data[i] = i % 4 === 3 ? (i >> 2) % 256 : (i * 37) % 256;
