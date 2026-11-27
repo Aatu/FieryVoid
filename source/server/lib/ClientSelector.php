@@ -38,4 +38,36 @@ class ClientSelector
 
         return isset($_COOKIE[self::COOKIE]) && $_COOKIE[self::COOKIE] === 'ts';
     }
+
+    /* ── Incremental swapping ─────────────────────────────────────────────────────────────────
+       With the TS client on, legacy files that have a TS version (public/client-ts/ported.json)
+       are left out, and the TS entry publishes their globals instead. */
+
+    /** The legacy bundle a page loads: the normal one, or the ts-mode one without ported files. */
+    public static function legacyBundle($page, $useTsClient)
+    {
+        $base = ($page === 'lobby') ? 'client/gamelobby' : 'client/game';
+        return $base . ($useTsClient ? '.ts-mode' : '') . '.legacy.bundle.js';
+    }
+
+    /** Legacy files ('client/...') that the TS client replaces on this page ('game' or 'lobby'). */
+    public static function portedFiles($page)
+    {
+        static $ported = null;
+        if ($ported === null) {
+            $json = @file_get_contents(dirname(__DIR__, 2) . '/public/client-ts/ported.json');
+            $ported = $json === false ? array() : json_decode($json, true);
+            if (!is_array($ported)) $ported = array();
+        }
+        return (isset($ported[$page]) && is_array($ported[$page])) ? array_keys($ported[$page]) : array();
+    }
+
+    /** For ?debug pages: drop the <script> tags of ported files from a captured script list. */
+    public static function filterDebugScripts($html, $page)
+    {
+        foreach (self::portedFiles($page) as $file) {
+            $html = preg_replace('#[ \t]*<script\b[^>]*\bsrc="' . preg_quote($file, '#') . '"[^>]*>\s*</script>[ \t]*\r?\n?#', '', $html);
+        }
+        return $html;
+    }
 }

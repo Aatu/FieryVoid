@@ -4,7 +4,7 @@ Port the FieryVoid browser client (the code loaded by `game.php` and `gamelobby.
 
 - **Branch:** `aava-new-client`
 - **Started:** 2026-11-27
-- **Status:** Phase 0 done (2026-11-27); Phase 1 waiting for test games from melkorium
+- **Status:** Phase 0 done. Swap plumbing done, and the first 5 files are ported (2026-11-27): `mathlib`, `hexagon.Offset`, `hexagon.Cube`, `HexagonMath`, `coordinateConverter`. Game-data fixtures (Phase 1) are waiting for test games from melkorium.
 
 ---
 
@@ -147,7 +147,8 @@ The old client is the reference. Tests don't decide what's "correct", only that 
 
 ### Phase 1: Test setup
 - [ ] Export fixtures from recorded replays (client game data per player, turn and phase, plus lobby data).
-- [ ] Build a harness that loads `game.legacy.bundle.js` and `gamelobby.legacy.bundle.js` (unminified, `FV_NO_MINIFY=1`) in jsdom.
+- [x] File-level legacy loader: `tests/client/support/legacyWorld.ts` runs chosen legacy files in a Node `vm` sandbox, which is enough for leaf files. Helpers: `toPlain`/`outcome` (cross-realm comparison), seeded generators (`random.ts`), `expectSameForAll` (`compare.ts`), and a recording fake THREE/canvas (`fakeThree.ts`).
+- [ ] Whole-bundle harness: load `game.legacy.bundle.js` and `gamelobby.legacy.bundle.js` (unminified, `FV_NO_MINIFY=1`) in jsdom with fixtures. Needed once ported code depends on game state.
 - [ ] Write the first comparison test, e.g. hit chance (`weaponManager.calculateHitChange`) on old code only, to prove the harness works.
 
 ### Phase 2: Shared types
@@ -155,8 +156,28 @@ The old client is the reference. Tests don't decide what's "correct", only that 
 - [ ] Types for server JSON: game data, ship (static blueprint and live), system, weapon, fire order, EW, movement. Consider generating them from the PHP classes later.
 
 ### Phase 3: Gameplay logic
-- [ ] Incremental-swap plumbing: the ported list, `ts-mode` legacy bundle variants in `bundle-legacy.js`, pages loading them when the switch is on (including the `?debug` lists), and a test that the ported list matches what the TS entries actually publish.
-- [ ] Leaf files first: `mathlib`, `helper`, `lib/HexagonMath`, `lib/coordinateConverter`.
+- [x] Incremental-swap plumbing (2026-11-27):
+  - `client-ts/ported.json` lists, per page, each legacy file that has a TS version and the globals it defined.
+  - `bundle-legacy.js` also builds `client/game.ts-mode.legacy.bundle.js` and `client/gamelobby.ts-mode.legacy.bundle.js` without those files. The normal bundles are unchanged.
+  - `ClientSelector::legacyBundle()` picks the bundle. `ClientSelector::filterDebugScripts()` drops ported files from the `?debug` script lists, captured with `ob_start`.
+  - `client-ts/publish.ts` publishes the same globals from TS, and each entry publishes exactly its page's list.
+  - `tests/client/ported.test.ts` checks that every listed file is really a `<script>` on its page, defines exactly the listed globals, and that each TS entry publishes exactly that set.
+  - `watch-legacy.js` also rebuilds when `ported.json` changes.
+- [x] Geometry leaf files (2026-11-27): `client/mathlib.js` (game and lobby), `client/model/hexagon/Offset.js`, `client/model/hexagon/Cube.js`, `client/lib/HexagonMath.js` and `client/lib/coordinateConverter.js` (game).
+  - Tests: `tests/client/mathlib.compare.test.ts` and `geometry.compare.test.ts` compare legacy and TS on tens of thousands of seeded cases, including thrown errors, `for...in` key order, and the line-of-sight drawing (as recorded THREE/canvas calls).
+  - Mutation check: 5 deliberate bugs (rounding, neighbour order, enumerability, label scale, inverted condition) were each caught.
+  - In the browser: an 84-case battery gives byte-identical results with `?client=legacy` and `?client=ts`, with no JS errors.
+  - **Not yet checked in a real game.** The local database has no games; check once melkorium's games are in.
+- [ ] Next leaf candidates: `helper.js`, `lib/graphics.js`, `lib/seedRandom.js`, `Settings.js`, `gameOptions.js`, `uiEventRelay.js`. Check each for load-time use of legacy globals first.
+
+#### How to port a legacy file (recipe used so far)
+1. **Check it's portable now.** It may use legacy globals only inside functions, never at the top level (load-order rule). Run `grep` for reassignments of what it defines, and check how other files use it (`new`, `instanceof`, `for...in`, prototype patching).
+2. **Write `client-ts/<same path>.ts`** with the same names, method order and behaviour, comments kept. Keep loose `==` and `parseInt` where the legacy code had them. Read still-legacy globals as `window.X` at call time (declare them in `legacyGlobals.d.ts`), and import already-ported modules directly.
+3. **Classes:** use `declare` for fields (no class-field initialisers), put shared tables on the prototype as the legacy file did, and call `legacyPrototype(Class, [legacy method order])` so methods are enumerable like legacy prototype methods. Keep object literals as object literals.
+4. **Publish:** add the file and its globals to `ported.json` for every page that loads it, and add a publisher in `publish.ts`. Never publish on a page that didn't load the legacy file.
+5. **Comparison tests** in `tests/client/*.compare.test.ts`: load the legacy file(s) with `createLegacyWorld`, run seeded inputs and edge cases through both with `expectSameForAll`, and compare object shapes (`forInKeys`). Then break the TS code on purpose once or twice and confirm the tests catch it.
+6. **Run** `yarn typecheck`, `yarn test`, and `yarn build` (rebuilds the ts-mode bundles and `client-ts/dist`). Check `?client=ts` in the browser.
+7. **Upstream changes to a ported legacy file** make its comparison tests fail, because the legacy file is the reference. Port the change to the TS file until they pass again.
 - [ ] `model/`: `ship`, `shipSystem`, base systems.
 - [ ] `systemFactory` registry and dropping the empty classes. Port the about 190 classes with real behaviour.
 - [ ] Managers: `ships`, `systems`, `power`, `ew`, `movement`, `weaponManager`, `criticals`, `damage`, `officers` …
@@ -197,5 +218,5 @@ Record each sync with `master`: the upstream commit merged up to, and which old-
 - Docker: `docker compose up -d --build` from the repo root. The app is at http://localhost. The DB is MariaDB on `localhost:3306`, user `root` / `fieryvoid`, database `B5CGM`.
 - Docker Desktop's CLI is in `~/.docker/bin`. It was added to `~/.zshrc` on 2026-11-27.
 - Node 24.22.3 LTS is in `~/.local/node`, installed from the official nodejs.org tarball with its checksum verified, and added to `~/.zshrc`. Yarn 1.22.22 is installed globally with that Node's npm. There's no Homebrew.
-- Commands: `yarn build` (everything), `yarn build:ts`, `yarn watch:ts`, `yarn typecheck`, `yarn test`.
+- Commands: `yarn build` (everything), `yarn build:ts`, `yarn watch:ts`, `yarn typecheck` (client code, then tests with Node types via `tests/client/tsconfig.json`), `yarn test`.
 - To try the TS client locally: open `http://localhost/game.php?gameid=<id>&client=ts`. The browser console logs `[FieryVoid] TypeScript client loaded …`, and `window.fvClientTs` is set. Switch back with `&client=legacy`.

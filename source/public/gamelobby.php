@@ -190,7 +190,7 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 		<!-- Preload critical bundle to parallelize download with large inline JSON payloads below -->
 		<?php $debug = (isset($_GET['debug']) || isset($_GET['DEBUG'])); ?>
 		<?php if (!$debug): ?>
-		<link rel="preload" href="<?php echo AssetLoader::getAssetUrl('client/gamelobby.legacy.bundle.js'); ?>" as="script">
+		<link rel="preload" href="<?php echo AssetLoader::getAssetUrl(ClientSelector::legacyBundle('lobby', $useTsClient)); ?>" as="script">
 		<?php endif; ?>
 		<link rel="preload" href="<?php echo AssetLoader::getAssetUrl('client/UI/reactJs/UI.bundle.js'); ?>" as="script">
 
@@ -239,6 +239,7 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
     <script type="module" src="<?php echo AssetLoader::getAssetUrl('client-ts/dist/lobby.js'); ?>"></script>
     <?php endif; ?>
     <?php if ($debug): ?>
+    <?php if ($useTsClient) ob_start(); // ported files are dropped from this list below (ClientSelector::filterDebugScripts) ?>
     <script src="client/gamelobby.js"></script>
 		<script src="client/ajaxInterface.js"></script>
 		<script src="client/lobbyEnhancements.js"></script>
@@ -294,8 +295,10 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
         <script src="client/model/weapon/customBSG.js"></script>		
         <script src="client/model/weapon/customTrek.js"></script>		
         <script src="client/model/weapon/customCW.js"></script>
+    <?php if ($useTsClient) echo ClientSelector::filterDebugScripts(ob_get_clean(), 'lobby'); ?>
     <?php else: ?>
-    <script defer src="<?php echo AssetLoader::getAssetUrl('client/gamelobby.legacy.bundle.js'); ?>"></script>
+    <!-- With the TS client on: the ts-mode bundle, which leaves out the files client-ts/ported.json lists. -->
+    <script defer src="<?php echo AssetLoader::getAssetUrl(ClientSelector::legacyBundle('lobby', $useTsClient)); ?>"></script>
     <?php endif; ?>		
 		<script>
 			

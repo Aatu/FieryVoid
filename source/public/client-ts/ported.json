@@ -1,0 +1,13 @@
+{
+    "_comment": "Legacy files that have a TS version, per page, with the globals each one defined. With the tsClient switch on, the page leaves these files out of the legacy bundle (bundle-legacy.js ts-mode variants, and the ?debug script lists via ClientSelector) and the TS entry publishes the same globals instead. tests/client/ported.test.ts checks both sides. See TYPESCRIPT_CLIENT_PLAN.md.",
+    "game": {
+        "client/lib/HexagonMath.js": ["HexagonMath"],
+        "client/lib/coordinateConverter.js": ["coordinateConverter"],
+        "client/mathlib.js": ["mathlib"],
+        "client/model/hexagon/Offset.js": ["hexagon.Offset"],
+        "client/model/hexagon/Cube.js": ["hexagon.Cube"]
+    },
+    "lobby": {
+        "client/mathlib.js": ["mathlib"]
+    }
+}

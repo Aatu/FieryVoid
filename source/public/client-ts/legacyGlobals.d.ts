@@ -1,0 +1,27 @@
+/**
+ * Globals that are still defined by the legacy client (source/public/client) and called into by
+ * ported TS code. They're loosely typed on purpose until Phase 2 of TYPESCRIPT_CLIENT_PLAN.md
+ * gives them real types. Search for `LegacyAny` to find what's left.
+ */
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type LegacyAny = any;
+
+declare global {
+    interface Window {
+        /** client/Settings.js */
+        Config: { HEX_SIZE: number; [setting: string]: LegacyAny };
+        /** client/ships.js */
+        shipManager: LegacyAny;
+        /** client/gamedata.js */
+        gamedata: LegacyAny;
+        /** client/renderer/webglScene.js */
+        webglScene: LegacyAny;
+        /** Line-of-sight ruler group, created on demand by mathlib.drawRuler. */
+        LosSprite: LegacyAny;
+        /** client/lib/three.shim.bundle.js */
+        THREE: LegacyAny;
+    }
+}
+
+export {};

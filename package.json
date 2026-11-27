@@ -10,7 +10,7 @@
     "watch": "vite build --watch",
     "watch:legacy": "node scripts/watch-legacy.js",
     "watch:ts": "vite build --config vite.client-ts.config.mjs --watch",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tests/client/tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -22,6 +22,7 @@
     "three": "0.160.1"
   },
   "devDependencies": {
+    "@types/node": "24",
     "@vitejs/plugin-react": "^6.1.2",
     "esbuild": "^0.28.2",
     "imagemin": "^9.0.1",

@@ -100,7 +100,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     <link rel="preload" href="<?php echo AssetLoader::getAssetUrl('client/UI/reactJs/UI.bundle.js'); ?>" as="script">
     <?php $debug = (isset($_GET['debug']) || isset($_GET['DEBUG'])); ?>
     <?php if (!$debug): ?>
-    <link rel="preload" href="<?php echo AssetLoader::getAssetUrl('client/game.legacy.bundle.js'); ?>" as="script">
+    <link rel="preload" href="<?php echo AssetLoader::getAssetUrl(ClientSelector::legacyBundle('game', $useTsClient)); ?>" as="script">
     <?php endif; ?>
     
     <!-- ?v=mtime: .htaccess serves CSS with "access plus 1 month", so without a
@@ -288,6 +288,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     <script type="module" src="<?php echo AssetLoader::getAssetUrl('client-ts/dist/game.js'); ?>"></script>
     <?php endif; ?>
     <?php if ($debug): ?>
+    <?php if ($useTsClient) ob_start(); // ported files are dropped from this list below (ClientSelector::filterDebugScripts) ?>
     <script defer src="client/lib/graphics.js"></script>
     <script defer src="client/lib/HexagonMath.js"></script>
     <script defer src="client/lib/AbstractCanvas.js"></script>
@@ -504,8 +505,10 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 	<script defer src="client/model/weapon/customBSG.js"></script>
 	<script defer src="client/model/weapon/customTrek.js"></script>
     <script defer src="client/model/weapon/customCW.js"></script>
+    <?php if ($useTsClient) echo ClientSelector::filterDebugScripts(ob_get_clean(), 'game'); ?>
     <?php else: ?>
-    <script defer src="<?php echo AssetLoader::getAssetUrl('client/game.legacy.bundle.js'); ?>"></script>
+    <!-- With the TS client on: the ts-mode bundle, which leaves out the files client-ts/ported.json lists. -->
+    <script defer src="<?php echo AssetLoader::getAssetUrl(ClientSelector::legacyBundle('game', $useTsClient)); ?>"></script>
     <?php endif; ?>
 </head>
 
