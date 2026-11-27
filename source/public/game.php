@@ -24,7 +24,11 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 	if (isset($_SESSION["user"])){
 		$thisplayer = $_SESSION["user"];
 	}
-	
+
+	// Legacy or TypeScript client (TYPESCRIPT_CLIENT_PLAN.md). Decided before any output: it may set a cookie.
+	require_once dirname(__DIR__) . '/server/lib/ClientSelector.php';
+	$useTsClient = ClientSelector::useTsClient($thisplayer);
+
 	$t1 = microtime(true);
 	$serverdataJSON = Manager::getTacGamedataJSON($gameid, $thisplayer, null, 0, -1, true);
     $time_getTacGamedataJSON = microtime(true) - $t1;
@@ -278,6 +282,11 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
     </script>
 <!--	<script src="client/helper.js"></script>-->
+    <?php if ($useTsClient): ?>
+    <!-- TypeScript client (TYPESCRIPT_CLIENT_PLAN.md). A module script runs in document order with
+         the deferred scripts, so it runs after UI.bundle.js and before the legacy code below. -->
+    <script type="module" src="<?php echo AssetLoader::getAssetUrl('client-ts/dist/game.js'); ?>"></script>
+    <?php endif; ?>
     <?php if ($debug): ?>
     <script defer src="client/lib/graphics.js"></script>
     <script defer src="client/lib/HexagonMath.js"></script>

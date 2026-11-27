@@ -1,0 +1,2 @@
+import{t as e}from"./chunks/clientInfo-Baihopgu.js";e(`lobby`),console.info(`[FieryVoid] TypeScript client loaded (lobby, phase 0 scaffold - legacy code still runs the page)`);
+//# sourceMappingURL=lobby.js.map

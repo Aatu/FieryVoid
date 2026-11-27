@@ -25,6 +25,7 @@ $keep_idle_games = true;
 $feature_flags = array(
     'cpuOpponent' => true,   // CPU-controlled slots (TACTICAL_AI_PLAN.md)
     'autoDeploy' => true,    // the Deployment phase's Auto-Deploy button (TACTICAL_AI_PLAN.md 5.2)
+    'tsClient' => true,      // ?client=ts loads the TypeScript client on game.php / gamelobby.php (TYPESCRIPT_CLIENT_PLAN.md)
 );
 $feature_beta_testers = array();
 

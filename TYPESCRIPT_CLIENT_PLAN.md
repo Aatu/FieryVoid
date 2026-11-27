@@ -4,7 +4,7 @@ Port the FieryVoid browser client (the code loaded by `game.php` and `gamelobby.
 
 - **Branch:** `aava-new-client`
 - **Started:** 2026-11-27
-- **Status:** planning done; Phase 0 not started
+- **Status:** Phase 0 done (2026-11-27); Phase 1 waiting for test games from melkorium
 
 ---
 
@@ -16,6 +16,7 @@ Port the FieryVoid browser client (the code loaded by `game.php` and `gamelobby.
 | **New code in its own folder, `source/public/client-ts/`.** Old `source/public/client/` stays untouched. | Both clients can run side by side, and merging `master` never conflicts on old client files. |
 | **Keep the old file and function layout 1:1 at first.** Port, don't redesign. | Upstream keeps changing the old client (mostly melkorium, about 200 commits a month). A change in `client/weaponManager.js` maps straight onto `client-ts/weaponManager.ts`. Redesign after the switch-over. |
 | **Switch between old and new client per page.** | Play-test on real games with the old client one click away. |
+| **Incremental: ported files replace their legacy versions inside the page, one at a time** (decided 2026-11-27). With the switch on, the page runs the TS versions of the ported files plus the legacy code for everything else. | Each ported piece can be played in real games as soon as it lands, instead of waiting for a nearly complete client. Problems show up small and early. |
 | **Scope: `game.php` + `gamelobby.php`.** | The lobby shares about 51k lines of model code with the game, so splitting it out saved little. |
 | **Out of scope for now:** the games list, ladder, game creation and recent games pages (`games.js`, `ladder.js`, `UI/createGame.js`, `recentGames.js`, about 4k lines). | Small, separate from game logic, easy to port at the end. |
 | **Keep lobby/game branches in shared code** (e.g. `gamedata.gamephase == -1` checks, `gamelobby` references in `ships.js`, `systems.js`, `power.js`, `officers.js`). | Both sides run in the new client, and keeping them preserves the 1:1 layout. Clean up after the switch-over. |
@@ -77,10 +78,21 @@ source/public/client-ts/     ← new client, same layout, built by Vite
     ...
 ```
 
-- **The switch:** `game.php` and `gamelobby.php` load either the old bundles or the `client-ts` bundle. The choice comes from a URL parameter (`?client=ts`), a cookie or a player setting. The two pages can be switched on separately. No page ever mixes old and new code.
-- **The lobby and game TS bundles** can be separate Vite entries or one shared entry. Decide in Phase 0.
-- **Globals during the port:** the TS code uses real modules internally. Only things that PHP inline scripts or HTML attributes reach for get set on `window`, through one explicit entry file. Audit `game.php` and `gamelobby.php` for inline JS that calls client globals.
-- **System factory:** replace `window[name]` with an explicit registry, e.g. `registerSystem('LaserCannon', LaserCannon)`. Drop the 660 empty classes. An unknown `phpclass` falls back to the nearest parent class that has real behaviour. The fallback needs the class chain, from the server's JSON or a generated map; decide in Phase 3.
+- **The switch** (built in Phase 0): `source/server/lib/ClientSelector.php`, called at the top of `game.php` and `gamelobby.php`.
+  - Gate 1: the `tsClient` feature flag (`Features::enabledFor`). It's on in `docker/php/varconfig.php` and absent from the live config, so live players always get the legacy client. Individual live players can be let in through `$feature_beta_testers['tsClient']`.
+  - Gate 2: the player opts in with `?client=ts`. A one-year `fv_client` cookie remembers it, and `?client=legacy` switches back.
+  - When both gates are open, the page adds `<script type="module" src="client-ts/dist/<page>.js">` before the legacy bundle. Module scripts run in document order with the deferred scripts, so the TS entry runs after `UI.bundle.js` and before the legacy code. One exception: in `gamelobby.php?debug` the legacy scripts are synchronous and run before it.
+  - **Phase 0 state:** the TS entries only set `window.fvClientTs = {page, phase}`. The legacy bundle still loads and runs the page, so the game works the same with the switch on.
+- **TS build** (`vite.client-ts.config.mjs`, `yarn build:ts`): ES modules, one entry per page (`client-ts/entry/game.ts`, `client-ts/entry/lobby.ts`). Output goes to `source/public/client-ts/dist/` (`game.js`, `lobby.js`, shared code in `chunks/<name>-<hash>.js`, plus source maps). Built output is committed like the other bundles, because deploys copy `source/` as-is. `AssetLoader::getAssetUrl` cache-busts the entry files, and chunk names are hashed.
+- **Source layout:** TS sources live in `source/public/client-ts/` and mirror `source/public/client/` (e.g. `client/model/ship.js` becomes `client-ts/model/ship.ts`). `client-ts/entry/` and `client-ts/dist/` are the only extra folders.
+- **Incremental swapping (how the switch-on page is put together):**
+  - **Ported list:** one list of legacy paths that have a TS version (e.g. `client-ts/ported.json`, entries like `client/mathlib.js`). It's the single source of truth for both builds.
+  - **Legacy side:** `bundle-legacy.js` builds extra bundle variants for the switch (e.g. `game.ts-mode.legacy.bundle.js`, `gamelobby.ts-mode.legacy.bundle.js`) that leave out every listed file. It already supports an `excluded` list. With the switch on, the pages load these variants instead of the full legacy bundles. The full bundles stay exactly as they are for everyone else.
+  - **TS side:** the page entry imports the ported modules and publishes on `window` the same globals the legacy files defined (`window.mathlib = mathlib`, …), so unported legacy code keeps working unchanged. As more gets ported, fewer globals are needed, until only the ones PHP inline scripts and HTML attributes reach for are left. Audit `game.php` and `gamelobby.php` for inline JS that calls client globals.
+  - **Load-order rule:** the TS entry runs before the legacy bundle. So a ported file may only use legacy globals **when its functions are called, never while it loads** (e.g. no `Object.create(Weapon.prototype)` at the top level of a TS file while `Weapon` is still legacy). Porting bottom-up (leaf files, then base classes, then subclasses and managers) keeps this true. A file that can't follow the rule waits until what it depends on is ported.
+  - **`?debug` mode:** the pages list the legacy files one by one there. With the switch on, those lists must skip ported files too. Have PHP read the same ported list rather than keeping a second copy.
+  - **Tests are unaffected:** comparison tests still run the full legacy bundle against the TS code. The swapped-in page is checked by play-testing.
+- **System factory:** replace `window[name]` with an explicit registry, e.g. `registerSystem('LaserCannon', LaserCannon)`. Drop the 660 empty classes. An unknown `phpclass` falls back to the nearest parent class that has real behaviour. The fallback needs the class chain, from the server's JSON or a generated map; decide in Phase 3. During the incremental phase, the TS factory looks in its registry first, then falls back to `window[name]` for weapon classes that are still legacy.
   - ⚠️ This changes how new weapons get added upstream. Agree it with the other contributors.
 - **Keep calculations separate from DOM and Three.js code** as files get ported, so they can be tested without a browser.
 
@@ -106,6 +118,13 @@ The old client is the reference. Tests don't decide what's "correct", only that 
 | Renderer | Compare the data handed to Three.js (positions, facing, which icons and effects). Cosmetic randomness is left out. |
 
 - **Fixtures:** extend `tests/replay/replayHarness.php` (or a sibling script) to export client game data JSON for each game × player × turn × phase from the Docker database. That gives thousands of realistic states.
+  - Export through `Manager::getTacGamedataJSON(gameid, playerid, turn, phase, …)`, the same function `game.php` and `gamedata.php` use, so fixtures include the hiding of private information. The harness's `snapshot` check calls `stripForJson()` directly and skips that step. Also save `BlueprintCache::getStaticShipsJson()` per game.
+  - Old client entry point: `gamedata.parseServerData()` (`client/gamedata.js`). Order payload: `ajaxInterface.construcGamedata()` (`client/ajaxInterface.js`), which can be called with no network.
+  - Spot-check early that rebuilt past-turn states match what players saw. The rebuild method is proven for server checks, but not yet for client-facing fields.
+  - Commit only a small chosen, anonymized, compressed set. Generate the full set locally.
+- **Source of test games:** the local database starts empty (`db/emptyDatabase.sql`).
+  - **Main source (pending):** melkorium's local test games, about 160 games on the current schema, which the replay harness was built on. The user is asking melkorium for a dump without user accounts.
+  - **Fallback:** `db/` has 12 full live-server dumps from 2018 (`zero.sql`, `speedzero.sql`, `notloadingreplay.sql`, `stuckOnMovement.sql`, `performance.sql` and others, about 20–48 games each, probably overlapping). They have the old 18-table schema, and each runs `DROP TABLE`, so never load one straight into `B5CGM`. Load into a scratch database, copy the game tables into the current schema, and replace player names with anonymous ones. Some 2018 ship classes may no longer load.
 - **Test runner:** Vitest with jsdom.
   - Load the old bundle into a simulated browser with its globals: jQuery, the `THREE` shim and `window.staticShips`.
   - Import the new TS code normally.
@@ -119,11 +138,12 @@ The old client is the reference. Tests don't decide what's "correct", only that 
 
 ### Phase 0: Branch and tooling
 - [x] Create branch `aava-new-client`
-- [ ] Install Node (LTS ≥ 20.19 or 22.12; README says last checked on Node 24) and Yarn 1 on the host. Confirm `yarn build` reproduces the committed bundles.
-- [ ] Add `typescript` and `tsconfig.json` (strict, `noEmit`; Vite compiles, `tsc` only checks types). Add a `yarn typecheck` script.
-- [ ] Add Vitest and jsdom. Add a `yarn test` script.
-- [ ] Add a `client-ts` Vite build (entry or entries, output location, whether built output is committed like the existing bundles).
-- [ ] Add the switch to `game.php` and `gamelobby.php`. Get an empty TS client loading behind it.
+- [x] Install Node 24.22.3 LTS (in `~/.local/node`) and Yarn 1.22.22 on the host. `yarn build` reproduces every committed bundle byte for byte.
+- [x] Add TypeScript 7.0 and `tsconfig.json` (strict, `noUncheckedIndexedAccess`, `noEmit`; covers `source/public/client-ts/` and `tests/client/`). `yarn typecheck`.
+- [x] Add Vitest 5 and jsdom 31 (`vitest.config.mjs`, tests in `tests/client/**/*.test.ts`). `yarn test`, `yarn test:watch`. `.gitignore` un-ignores `tests/client/` but keeps `tests/client/fixtures/` ignored.
+- [x] Add the `client-ts` Vite build: `yarn build:ts` / `yarn watch:ts`, also run by `yarn build`.
+- [x] Add the switch to `game.php` and `gamelobby.php` (`ClientSelector`, `tsClient` flag). Checked: both pages serve the legacy client by default, add the TS entry with `?client=ts` or the cookie, and drop it with `?client=legacy`. Flag off (live) means always legacy, and beta testers work. In the browser, `game.php?client=ts` runs `UI.bundle.js`, then the TS entry, then the legacy bundle.
+- Side fix: `scripts/build-three-shim.js` passes `tsconfigRaw: {}`. Otherwise esbuild read the new `tsconfig.json` and prepended `"use strict"` to `three.shim.bundle.js`.
 
 ### Phase 1: Test setup
 - [ ] Export fixtures from recorded replays (client game data per player, turn and phase, plus lobby data).
@@ -135,6 +155,7 @@ The old client is the reference. Tests don't decide what's "correct", only that 
 - [ ] Types for server JSON: game data, ship (static blueprint and live), system, weapon, fire order, EW, movement. Consider generating them from the PHP classes later.
 
 ### Phase 3: Gameplay logic
+- [ ] Incremental-swap plumbing: the ported list, `ts-mode` legacy bundle variants in `bundle-legacy.js`, pages loading them when the switch is on (including the `?debug` lists), and a test that the ported list matches what the TS entries actually publish.
 - [ ] Leaf files first: `mathlib`, `helper`, `lib/HexagonMath`, `lib/coordinateConverter`.
 - [ ] `model/`: `ship`, `shipSystem`, base systems.
 - [ ] `systemFactory` registry and dropping the empty classes. Port the about 190 classes with real behaviour.
@@ -168,9 +189,6 @@ Record each sync with `master`: the upstream commit merged up to, and which old-
 
 ## 7. Open questions
 - Talk with the other contributors (melkorium and others): are they OK with a `client-ts/` folder, merging early with the switch off, and the system-registry convention for new weapons?
-- How the switch is stored: URL parameter, cookie or player setting.
-- One Vite entry for game and lobby, or two.
-- Whether to commit built `client-ts` bundles the way the existing ones are committed.
 - Where the class chain for the system-factory fallback comes from: server JSON or a generated map.
 
 ---
@@ -178,4 +196,6 @@ Record each sync with `master`: the upstream commit merged up to, and which old-
 ## Environment notes
 - Docker: `docker compose up -d --build` from the repo root. The app is at http://localhost. The DB is MariaDB on `localhost:3306`, user `root` / `fieryvoid`, database `B5CGM`.
 - Docker Desktop's CLI is in `~/.docker/bin`. It was added to `~/.zshrc` on 2026-11-27.
-- Node, Yarn and Homebrew were not installed on the host as of 2026-11-27.
+- Node 24.22.3 LTS is in `~/.local/node`, installed from the official nodejs.org tarball with its checksum verified, and added to `~/.zshrc`. Yarn 1.22.22 is installed globally with that Node's npm. There's no Homebrew.
+- Commands: `yarn build` (everything), `yarn build:ts`, `yarn watch:ts`, `yarn typecheck`, `yarn test`.
+- To try the TS client locally: open `http://localhost/game.php?gameid=<id>&client=ts`. The browser console logs `[FieryVoid] TypeScript client loaded …`, and `window.fvClientTs` is set. Switch back with `&client=legacy`.

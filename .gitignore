@@ -22,6 +22,9 @@ nano*
 !/tests/shipdata/
 /tests/shipdata/*
 !/tests/shipdata/baseline.txt
+# ...and the TypeScript client's tests (TYPESCRIPT_CLIENT_PLAN.md). Generated fixtures stay ignored.
+!/tests/client/
+/tests/client/fixtures/
 .claude
 
 # Local-only Discord secrets for the docker dev container (never commit)

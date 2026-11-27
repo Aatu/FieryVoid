@@ -31,6 +31,9 @@ esbuild.build({
     // working syntax intact (no downlevelling), same policy as bundle-legacy.js.
     target: 'esnext',
     legalComments: 'none',
+    // Ignore the repo's tsconfig.json (TypeScript client). esbuild otherwise reads the nearest
+    // one and its "strict" setting would prepend "use strict" to this bundle, changing it.
+    tsconfigRaw: {},
 }).then(() => {
     const fs = require('fs');
     const kb = (fs.statSync(outfile).size / 1024).toFixed(1);

@@ -8,6 +8,10 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"] == false){
     exit;
 }
 
+// Legacy or TypeScript client (TYPESCRIPT_CLIENT_PLAN.md). Decided before any output: it may set a cookie.
+require_once dirname(__DIR__) . '/server/lib/ClientSelector.php';
+$useTsClient = ClientSelector::useTsClient($_SESSION["user"]);
+
 // A private game's password, posted by the form this page shows in place of the lobby (below).
 // Handled while the session is still open: a right one unlocks the game for the rest of the
 // session (Manager::markGameUnlocked), then the lobby loads by GET, so a reload never re-posts.
@@ -228,6 +232,12 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 		
 <!--		<script src="client/helper.js"></script>-->
     <!--		<script src="client/helper.js"></script>-->
+    <?php if ($useTsClient): ?>
+    <!-- TypeScript client (TYPESCRIPT_CLIENT_PLAN.md). A module script runs in document order with
+         the deferred legacy bundle, so it runs first. In ?debug mode the lobby's legacy scripts are
+         plain synchronous scripts, which run before any module script. -->
+    <script type="module" src="<?php echo AssetLoader::getAssetUrl('client-ts/dist/lobby.js'); ?>"></script>
+    <?php endif; ?>
     <?php if ($debug): ?>
     <script src="client/gamelobby.js"></script>
 		<script src="client/ajaxInterface.js"></script>
