@@ -1,7 +1,9 @@
 // Port of client/lib/HexagonMath.js (published as window.HexagonMath, a singleton).
 import { legacyPrototype } from '../legacyCompat';
 
-export class HexagonMathClass {
+// The class expression is NAMED HexagonMath, like the legacy constructor function, so
+// `HexagonMath.constructor.name` matches; the binding is HexagonMathClass.
+export const HexagonMathClass = class HexagonMath {
     getHexHeight(hexSize?: number): number {
         if (!hexSize) {
             hexSize = window.Config.HEX_SIZE;
@@ -72,7 +74,7 @@ export class HexagonMathClass {
 
         return height;
     }
-}
+};
 
 legacyPrototype(HexagonMathClass, [
     'getHexHeight', 'getHexWidth', 'getHexRowHeight', 'getTextureHeight', 'getTextureWidth',

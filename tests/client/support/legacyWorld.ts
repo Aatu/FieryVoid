@@ -59,20 +59,21 @@ const NAMESPACES = ['hexagon'];
  * `globals` are stubs the files need while loading (e.g. localStorage, jQuery); they're present
  * before and after, so they don't count.
  */
-export function globalsDefinedBy(files: readonly string[], globals: Record<string, unknown> = {}): string[] {
-    const world = createLegacyWorld([], globals);
-    const before = new Set(Object.keys(world));
-    const loaded = createLegacyWorld(files, globals);
-    const names: string[] = [];
-    for (const key of Object.keys(loaded)) {
-        if (before.has(key)) continue;
-        // Namespaces like window.hexagon = {} hold the real exports one level down.
-        const value = loaded[key];
-        if (NAMESPACES.includes(key) && value && typeof value === 'object') {
-            for (const sub of Object.keys(value)) names.push(`${key}.${sub}`);
-        } else {
-            names.push(key);
+export function globalsDefinedBy(files: readonly string[], globals: Record<string, unknown> = {}, prerequisites: readonly string[] = []): string[] {
+    const expand = (world: LegacyWorld): Set<string> => {
+        const names = new Set<string>();
+        for (const key of Object.keys(world)) {
+            // Namespaces like window.hexagon = {} hold the real exports one level down.
+            const value = world[key];
+            if (NAMESPACES.includes(key) && value && typeof value === 'object') {
+                for (const sub of Object.keys(value)) names.add(`${key}.${sub}`);
+            } else {
+                names.add(key);
+            }
         }
-    }
-    return names.sort();
+        return names;
+    };
+    const before = expand(createLegacyWorld(prerequisites, globals));
+    const after = expand(createLegacyWorld([...prerequisites, ...files], globals));
+    return [...after].filter((name) => !before.has(name) && !NAMESPACES.includes(name)).sort();
 }

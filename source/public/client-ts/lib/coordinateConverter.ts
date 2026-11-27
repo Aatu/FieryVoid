@@ -8,7 +8,9 @@ import { Offset } from '../model/hexagon/Offset';
 import type { HexCoord, Point } from '../types/geometry';
 import { HexagonMath } from './HexagonMath';
 
-export class CoordinateConverter {
+// The class expression is NAMED coordinateConverter, like the legacy constructor function, so
+// `coordinateConverter.constructor.name` matches; the binding is CoordinateConverter.
+export const CoordinateConverter = class coordinateConverter {
     declare hexlenght: number;
     declare width: number;
     declare height: number;
@@ -115,7 +117,8 @@ export class CoordinateConverter {
 
         return positionFromCenterOfScreen;
     }
-}
+};
+export type CoordinateConverter = InstanceType<typeof CoordinateConverter>;
 
 legacyPrototype(CoordinateConverter, [
     'init', 'onResize', 'onCameraMoved', 'onZoom', 'fromHexToViewport', 'getHexHeightViewport',

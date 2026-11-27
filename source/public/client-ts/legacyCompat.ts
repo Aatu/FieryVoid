@@ -17,6 +17,16 @@ export function legacyBareGlobal(name: string): unknown {
 }
 
 /**
+ * For a subclass ported from `Sub.prototype = Object.create(Parent.prototype)` (with no
+ * `constructor` reset): remove the class prototype's own `constructor`, so `sub.constructor`
+ * resolves to the parent class exactly as it did in the legacy code. `new Sub()` and `super()`
+ * don't use this property, so the class itself is unaffected.
+ */
+export function inheritLegacyConstructor(cls: { prototype: object }): void {
+    delete (cls.prototype as { constructor?: unknown }).constructor;
+}
+
+/**
  * Make a class's prototype look like a legacy `Foo.prototype.bar = function () {}` prototype.
  *
  * ES class methods are non-enumerable, but methods assigned onto a legacy prototype are

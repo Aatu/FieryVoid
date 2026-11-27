@@ -28,6 +28,10 @@ export default defineConfig({
                 lobby: path.join(root, 'entry/lobby.ts')
             },
             output: {
+                // Keep function and class `name`s through minification. Legacy code reads them
+                // (e.g. combatLog keys on weapon.constructor.name), and the legacy bundle never
+                // renames identifiers - without this a ported class would be called "i".
+                keepNames: true,
                 entryFileNames: '[name].js',
                 chunkFileNames: 'chunks/[name]-[hash].js',
                 assetFileNames: 'assets/[name]-[hash][extname]'

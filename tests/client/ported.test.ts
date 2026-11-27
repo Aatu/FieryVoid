@@ -10,6 +10,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
 import { portedFileLoaders } from '../../source/public/client-ts/publish';
+import { createFakeRenderer } from './support/fakeThree';
 import { globalsDefinedBy, PUBLIC_DIR } from './support/legacyWorld';
 
 const PAGES = { game: 'game.php', lobby: 'gamelobby.php' } as const;
@@ -22,11 +23,22 @@ type Page = keyof typeof PAGES;
  */
 const FILE_LOCAL_HELPERS = ['_typeof'];
 
-/** Stubs legacy files need while LOADING (Settings reads localStorage, gameOptions calls jQuery). */
-const LOAD_STUBS = { localStorage: { getItem: () => null, setItem: () => undefined }, jQuery: () => undefined };
+/**
+ * Browser/library stubs legacy files need while LOADING: Settings reads localStorage, gameOptions
+ * calls jQuery, webglSprite builds THREE objects from the page's shader <script> tags. Never
+ * legacy client globals: those must come from ported files listed earlier (the load-order rule).
+ */
+const LOAD_STUBS = {
+    localStorage: { getItem: () => null, setItem: () => undefined },
+    jQuery: () => undefined,
+    THREE: createFakeRenderer().THREE,
+    document: { getElementById: () => ({ innerHTML: '' }) }
+};
 
 /** Every global any ported file defines; removed from window before each entry import. */
-const ALL_PUBLISHED = ['mathlib', 'hexagon', 'HexagonMath', 'coordinateConverter', 'graphics', 'AbstractCanvas', 'Settings', 'gameOptions', 'uiEvents', 'fvClientTs'];
+const ALL_PUBLISHED = ['mathlib', 'hexagon', 'HexagonMath', 'coordinateConverter', 'graphics', 'AbstractCanvas', 'Settings', 'gameOptions', 'uiEvents', 'fvClientTs',
+    'webglSprite', 'HexagonSprite', 'ShipEWSprite', 'ShipSelectedSprite', 'ShipIniOrderSprite', 'BoxSprite', 'PlainSprite', 'LineSprite',
+    'BallisticSprite', 'BallisticLineSprite', 'TextSprite', 'HexNumberSprite'];
 
 function pageFiles(page: Page): Record<string, string[]> {
     return ported[page] as Record<string, string[]>;
@@ -77,8 +89,12 @@ describe.each(Object.keys(PAGES) as Page[])('%s page', (page) => {
         expect(Object.keys(files)).toEqual(loaded.filter((src) => src in files));
     });
 
-    it.each(Object.keys(files))('%s defines exactly the listed globals', (file) => {
-        const defined = globalsDefinedBy([file], LOAD_STUBS).filter((name) => !FILE_LOCAL_HELPERS.includes(name));
+    // Each file is loaded after ONLY the ported files listed before it (plus browser/library
+    // stubs). That is the load-order rule: anything a ported file needs while loading must itself
+    // be ported and come earlier, because the TS entry runs before the whole legacy bundle.
+    it.each(Object.keys(files))('%s defines exactly the listed globals, needing only earlier ported files to load', (file) => {
+        const earlier = Object.keys(files).slice(0, Object.keys(files).indexOf(file));
+        const defined = globalsDefinedBy([file], LOAD_STUBS, earlier).filter((name) => !FILE_LOCAL_HELPERS.includes(name));
         expect(defined).toEqual([...files[file]!].sort());
     });
 
@@ -89,11 +105,14 @@ describe.each(Object.keys(PAGES) as Page[])('%s page', (page) => {
         vi.spyOn(console, 'info').mockImplementation(() => {});
         const jQueryBefore = window.jQuery;
         window.jQuery = () => undefined; // gameOptions registers a ready handler while loading
+        window.THREE = createFakeRenderer().THREE; // webglSprite builds THREE objects while loading
+        document.body.innerHTML = '<script id="spriteVertexShader"></script><script id="spriteFragmentShader"></script>';
         const before = windowGlobals();
 
         await import(`../../source/public/client-ts/entry/${page}.ts`);
 
         window.jQuery = jQueryBefore;
+        document.body.innerHTML = '';
         const added = [...windowGlobals()].filter((name) => !before.has(name) && name !== 'fvClientTs');
         // `hexagon` itself is the namespace; its members are what ported.json lists.
         const published = added.filter((name) => name !== 'hexagon').sort();
@@ -107,6 +126,31 @@ it.each(FILE_LOCAL_HELPERS)('no legacy file uses %s without declaring it itself'
         return new RegExp(`\\b${helper}\\(`).test(code) && !new RegExp(`^var ${helper}\\b`, 'm').test(code);
     });
     expect(offenders.map((file) => path.relative(PUBLIC_DIR, file))).toEqual([]);
+});
+
+// Legacy code can read a class's or singleton's constructor NAME (combatLog keys on
+// weapon.constructor.name), so every published global must carry the legacy name.
+it('every published global has the same name / constructor name as the legacy one', async () => {
+    const { createLegacyWorld } = await import('./support/legacyWorld');
+    const files = Object.keys(pageFiles('game'));
+    const legacy = createLegacyWorld(files, LOAD_STUBS);
+    const { loadPortedFiles } = await import('../../source/public/client-ts/publish');
+    window.THREE = createFakeRenderer().THREE;
+    document.body.innerHTML = '<script id="spriteVertexShader"></script><script id="spriteFragmentShader"></script>';
+    const jQueryBefore = window.jQuery;
+    window.jQuery = () => undefined;
+    const ts = {} as Record<string, unknown>;
+    loadPortedFiles(files, ts as unknown as Window);
+    window.jQuery = jQueryBefore;
+    document.body.innerHTML = '';
+    const nameOf = (value: unknown): string => typeof value === 'function'
+        ? `function ${value.name}`
+        : `instance of ${(value as { constructor?: { name?: string } })?.constructor?.name}`;
+    const names = (world: Record<string, unknown>) => Object.values(pageFiles('game')).flat().map((global) => {
+        const value = global.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], world);
+        return `${global}: ${nameOf(value)}`;
+    });
+    expect(names(ts)).toEqual(names(legacy));
 });
 
 it('every listed file has a TS loader, and every loader is listed somewhere', () => {

@@ -1,19 +1,79 @@
 {
     "_comment": "Legacy files that have a TS version, per page, IN THE PAGE'S SCRIPT ORDER, with the globals each one defined. With the tsClient switch on, the page leaves these files out of the legacy bundle (bundle-legacy.js ts-mode variants, and the ?debug script lists via ClientSelector), and the TS entry runs each file's loader in publish.ts instead, in this order. tests/client/ported.test.ts checks both sides. See TYPESCRIPT_CLIENT_PLAN.md.",
     "game": {
-        "client/lib/graphics.js": ["graphics"],
-        "client/lib/HexagonMath.js": ["HexagonMath"],
-        "client/lib/AbstractCanvas.js": ["AbstractCanvas"],
-        "client/Settings.js": ["Settings"],
-        "client/gameOptions.js": ["gameOptions"],
-        "client/uiEventRelay.js": ["uiEvents"],
-        "client/lib/coordinateConverter.js": ["coordinateConverter"],
-        "client/model/hexagon/Cube.js": ["hexagon.Cube"],
-        "client/model/hexagon/Offset.js": ["hexagon.Offset"],
-        "client/mathlib.js": ["mathlib"]
+        "client/lib/graphics.js": [
+            "graphics"
+        ],
+        "client/lib/HexagonMath.js": [
+            "HexagonMath"
+        ],
+        "client/lib/AbstractCanvas.js": [
+            "AbstractCanvas"
+        ],
+        "client/Settings.js": [
+            "Settings"
+        ],
+        "client/gameOptions.js": [
+            "gameOptions"
+        ],
+        "client/uiEventRelay.js": [
+            "uiEvents"
+        ],
+        "client/renderer/sprite/webglSprite.js": [
+            "webglSprite"
+        ],
+        "client/renderer/sprite/HexagonSprite.js": [
+            "HexagonSprite"
+        ],
+        "client/renderer/sprite/ShipEWSprite.js": [
+            "ShipEWSprite"
+        ],
+        "client/renderer/sprite/ShipSelectedSprite.js": [
+            "ShipSelectedSprite"
+        ],
+        "client/renderer/sprite/ShipIniOrderSprite.js": [
+            "ShipIniOrderSprite"
+        ],
+        "client/renderer/sprite/BoxSprite.js": [
+            "BoxSprite"
+        ],
+        "client/renderer/sprite/PlainSprite.js": [
+            "PlainSprite"
+        ],
+        "client/renderer/sprite/LineSprite.js": [
+            "LineSprite"
+        ],
+        "client/renderer/sprite/BallisticSprite.js": [
+            "BallisticSprite"
+        ],
+        "client/renderer/sprite/BallisticLineSprite.js": [
+            "BallisticLineSprite"
+        ],
+        "client/renderer/sprite/TextSprite.js": [
+            "TextSprite"
+        ],
+        "client/renderer/sprite/HexNumberSprite.js": [
+            "HexNumberSprite"
+        ],
+        "client/lib/coordinateConverter.js": [
+            "coordinateConverter"
+        ],
+        "client/model/hexagon/Cube.js": [
+            "hexagon.Cube"
+        ],
+        "client/model/hexagon/Offset.js": [
+            "hexagon.Offset"
+        ],
+        "client/mathlib.js": [
+            "mathlib"
+        ]
     },
     "lobby": {
-        "client/uiEventRelay.js": ["uiEvents"],
-        "client/mathlib.js": ["mathlib"]
+        "client/uiEventRelay.js": [
+            "uiEvents"
+        ],
+        "client/mathlib.js": [
+            "mathlib"
+        ]
     }
 }

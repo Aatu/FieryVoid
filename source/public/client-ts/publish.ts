@@ -17,6 +17,18 @@ import { HexagonMath } from './lib/HexagonMath';
 import { mathlib } from './mathlib';
 import { Cube } from './model/hexagon/Cube';
 import { Offset } from './model/hexagon/Offset';
+import { createBallisticLineSprite } from './renderer/sprite/BallisticLineSprite';
+import { createBallisticSprite } from './renderer/sprite/BallisticSprite';
+import { createBoxSprite } from './renderer/sprite/BoxSprite';
+import { createHexagonSprite, type HexagonSpriteClass } from './renderer/sprite/HexagonSprite';
+import { createHexNumberSprite } from './renderer/sprite/HexNumberSprite';
+import { createLineSprite } from './renderer/sprite/LineSprite';
+import { createPlainSprite } from './renderer/sprite/PlainSprite';
+import { createShipEWSprite } from './renderer/sprite/ShipEWSprite';
+import { createShipIniOrderSprite } from './renderer/sprite/ShipIniOrderSprite';
+import { createShipSelectedSprite } from './renderer/sprite/ShipSelectedSprite';
+import { createTextSprite } from './renderer/sprite/TextSprite';
+import { createWebglSprite, type WebglSpriteClass } from './renderer/sprite/webglSprite';
 import { createSettings, type Settings } from './Settings';
 import { uiEvents } from './uiEventRelay';
 
@@ -31,6 +43,18 @@ declare global {
         Settings: Settings;
         gameOptions: typeof gameOptions;
         uiEvents: typeof uiEvents;
+        webglSprite: WebglSpriteClass;
+        HexagonSprite: HexagonSpriteClass;
+        ShipEWSprite: ReturnType<typeof createShipEWSprite>;
+        ShipSelectedSprite: ReturnType<typeof createShipSelectedSprite>;
+        ShipIniOrderSprite: ReturnType<typeof createShipIniOrderSprite>;
+        BoxSprite: ReturnType<typeof createBoxSprite>;
+        PlainSprite: ReturnType<typeof createPlainSprite>;
+        LineSprite: ReturnType<typeof createLineSprite>;
+        BallisticSprite: ReturnType<typeof createBallisticSprite>;
+        BallisticLineSprite: ReturnType<typeof createBallisticLineSprite>;
+        TextSprite: ReturnType<typeof createTextSprite>;
+        HexNumberSprite: ReturnType<typeof createHexNumberSprite>;
     }
 }
 
@@ -51,6 +75,20 @@ const fileLoaders: Record<string, (target: Window) => void> = {
         registerGameOptionsBootstrap();
     },
     'client/uiEventRelay.js': (target) => { target.uiEvents = uiEvents; },
+    // Sprites: each legacy IIFE ran its load-time work and read its base class from the global
+    // object while loading (`Object.create(webglSprite.prototype)`), so the loaders do the same.
+    'client/renderer/sprite/webglSprite.js': (target) => { target.webglSprite = createWebglSprite(); },
+    'client/renderer/sprite/HexagonSprite.js': (target) => { target.HexagonSprite = createHexagonSprite(target.webglSprite); },
+    'client/renderer/sprite/ShipEWSprite.js': (target) => { target.ShipEWSprite = createShipEWSprite(target.webglSprite); },
+    'client/renderer/sprite/ShipSelectedSprite.js': (target) => { target.ShipSelectedSprite = createShipSelectedSprite(target.webglSprite); },
+    'client/renderer/sprite/ShipIniOrderSprite.js': (target) => { target.ShipIniOrderSprite = createShipIniOrderSprite(target.webglSprite); },
+    'client/renderer/sprite/BoxSprite.js': (target) => { target.BoxSprite = createBoxSprite(target.webglSprite); },
+    'client/renderer/sprite/PlainSprite.js': (target) => { target.PlainSprite = createPlainSprite(target.webglSprite); },
+    'client/renderer/sprite/LineSprite.js': (target) => { target.LineSprite = createLineSprite(); },
+    'client/renderer/sprite/BallisticSprite.js': (target) => { target.BallisticSprite = createBallisticSprite(target.HexagonSprite); },
+    'client/renderer/sprite/BallisticLineSprite.js': (target) => { target.BallisticLineSprite = createBallisticLineSprite(); },
+    'client/renderer/sprite/TextSprite.js': (target) => { target.TextSprite = createTextSprite(); },
+    'client/renderer/sprite/HexNumberSprite.js': (target) => { target.HexNumberSprite = createHexNumberSprite(target.HexagonSprite); },
     'client/lib/coordinateConverter.js': (target) => { target.coordinateConverter = coordinateConverter; },
     'client/model/hexagon/Cube.js': (target) => { ensureHexagon(target).Cube = Cube; },
     'client/model/hexagon/Offset.js': (target) => { ensureHexagon(target).Offset = Offset; },

@@ -1,14 +1,20 @@
 /**
- * A recording stand-in for THREE and for <canvas>, so drawing code can be compared on DATA (what
- * it builds and calls), never pixels (TYPESCRIPT_CLIENT_PLAN.md section 4). Covers what the
- * ported files use; extend it as more renderer code is ported.
+ * A recording stand-in for THREE (and a minimal fake `document` for <canvas>), so rendering code
+ * can be compared on DATA - what it builds, sets and calls - never pixels
+ * (TYPESCRIPT_CLIENT_PLAN.md section 4). Covers what the ported files use; extend it as more
+ * renderer code is ported.
  *
- * Every fake object records its kind, constructor arguments and the calls made on it, in one
- * shared log. Compare `log` and the final object trees through toPlain().
+ * Every fake object gets an id in creation order and records its kind and constructor arguments.
+ * Method calls go to one shared log. Property writes stay on the objects, so compare both `log`
+ * and the final object trees through toPlain(). Both worlds must get their own fake (same code,
+ * same ids in the same order).
  */
 export function createFakeRenderer() {
     const log: unknown[] = [];
     let nextId = 1;
+
+    /** Image loads the code asked for; the test settles them (see ImageBitmapLoader). */
+    const pendingLoads: Array<{ url: string; onLoad: (bitmap: unknown) => void; onError: (err: unknown) => void }> = [];
 
     class Vec {
         x: number; y: number; z: number;
@@ -16,25 +22,27 @@ export function createFakeRenderer() {
         set(x: number, y: number, z: number): this { this.x = x; this.y = y; this.z = z; return this; }
     }
 
-    const make = (kind: string) => class {
+    class FakeObject {
         id: number; kind: string; args: unknown[];
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         [key: string]: any;
-        constructor(...args: unknown[]) {
+        constructor(kind: string, args: unknown[]) {
             this.id = nextId++;
             this.kind = kind;
             this.args = args;
             log.push(['new', kind, this.id, args]);
-            if (['Vector2', 'Vector3'].includes(kind)) {
-                this.x = args[0]; this.y = args[1]; if (kind === 'Vector3') this.z = args[2];
-            }
-            if (['Mesh', 'Line', 'Sprite', 'Group'].includes(kind)) {
-                this.position = new Vec();
-                this.scale = new Vec(1, 1, 1);
-            }
-            if (kind === 'Group') this.children = [];
-            if (kind === 'Mesh' || kind === 'Line') { this.geometry = args[0]; this.material = args[1]; }
-            if (kind === 'Sprite') this.material = args[0];
+        }
+        dispose() { log.push(['dispose', this.id]); }
+    }
+
+    /** Scene-graph objects: position/scale/rotation and children. */
+    class FakeObject3D extends FakeObject {
+        constructor(kind: string, args: unknown[]) {
+            super(kind, args);
+            this.position = new Vec();
+            this.scale = new Vec(1, 1, 1);
+            this.rotation = new Vec();
+            this.children = [];
         }
         add(child: { id: number }) { log.push(['add', this.id, child.id]); this.children.push(child); }
         remove(child: { id: number }) {
@@ -42,31 +50,89 @@ export function createFakeRenderer() {
             const i = this.children.indexOf(child);
             if (i >= 0) this.children.splice(i, 1);
         }
-        moveTo(x: number, y: number) { log.push(['moveTo', this.id, x, y]); }
-        lineTo(x: number, y: number) { log.push(['lineTo', this.id, x, y]); }
-        setFromPoints(points: { id: number }[]) { log.push(['setFromPoints', this.id, points.map((p) => p.id)]); return this; }
-        dispose() { log.push(['dispose', this.id]); }
+    }
+
+    const object3D = (kind: string, setup?: (o: FakeObject3D, args: unknown[]) => void) =>
+        class extends FakeObject3D { constructor(...args: unknown[]) { super(kind, args); setup?.(this, args); } };
+
+    /** Materials take a parameters object (like THREE's setValues) and can be cloned. */
+    const material = (kind: string) => {
+        const M = class extends FakeObject {
+            constructor(...args: unknown[]) {
+                super(kind, args);
+                Object.assign(this, (args[0] as object) ?? {});
+            }
+            clone() {
+                const copy = new M();
+                log.push(['clone', this.id, copy.id]);
+                for (const key of Object.keys(this)) if (!['id', 'kind', 'args'].includes(key)) copy[key] = this[key];
+                return copy;
+            }
+        };
+        return M;
     };
+
+    class Texture extends FakeObject {}
+    const texture = (kind: string) => class extends Texture { constructor(...args: unknown[]) { super(kind, args); } };
+
+    const plain = (kind: string, methods: Record<string, (self: FakeObject, ...a: unknown[]) => unknown> = {}) => {
+        const C = class extends FakeObject { constructor(...args: unknown[]) { super(kind, args); } };
+        for (const [name, fn] of Object.entries(methods)) {
+            (C.prototype as Record<string, unknown>)[name] = function (this: FakeObject, ...a: unknown[]) {
+                log.push([name, this.id, a]);
+                return fn(this, ...a);
+            };
+        }
+        return C;
+    };
+
+    const Vector3 = plain('Vector3', { normalize: (self) => self, set: (self) => self });
+    const Vector2 = plain('Vector2');
+    const LineBasicMaterial = material('LineBasicMaterial');
+    const MeshBasicMaterial = material('MeshBasicMaterial');
 
     const THREE = {
         DoubleSide: 'DoubleSide',
         SRGBColorSpace: 'SRGBColorSpace',
-        Group: make('Group'),
-        Shape: make('Shape'),
-        ShapeGeometry: make('ShapeGeometry'),
-        BufferGeometry: make('BufferGeometry'),
-        MeshBasicMaterial: make('MeshBasicMaterial'),
-        LineBasicMaterial: make('LineBasicMaterial'),
-        SpriteMaterial: make('SpriteMaterial'),
-        Mesh: make('Mesh'),
-        Line: make('Line'),
-        Sprite: make('Sprite'),
-        Vector2: make('Vector2'),
-        Vector3: make('Vector3'),
-        CanvasTexture: make('CanvasTexture')
+        LinearFilter: 'LinearFilter',
+        LinearMipmapLinearFilter: 'LinearMipmapLinearFilter',
+        NormalBlending: 'NormalBlending',
+        Texture,
+        CanvasTexture: texture('CanvasTexture'),
+        DataTexture: texture('DataTexture'),
+        Color: plain('Color'),
+        Vector2,
+        Vector3,
+        Shape: plain('Shape', { moveTo: () => undefined, lineTo: () => undefined }),
+        PlaneGeometry: plain('PlaneGeometry'),
+        ShapeGeometry: plain('ShapeGeometry'),
+        BufferGeometry: plain('BufferGeometry', {
+            setFromPoints: (self) => self, setAttribute: () => undefined, setIndex: () => undefined, computeBoundingSphere: () => undefined
+        }),
+        BufferAttribute: plain('BufferAttribute'),
+        ShaderMaterial: material('ShaderMaterial'),
+        MeshBasicMaterial,
+        LineBasicMaterial,
+        SpriteMaterial: material('SpriteMaterial'),
+        Group: object3D('Group'),
+        Object3D: object3D('Object3D'),
+        Mesh: object3D('Mesh', (o, args) => { o.geometry = args[0]; o.material = args[1]; }),
+        Line: object3D('Line', (o, args) => { o.geometry = args[0]; o.material = args[1]; }),
+        Sprite: object3D('Sprite', (o, args) => { o.material = args[0]; }),
+        ArrowHelper: object3D('ArrowHelper', (o) => {
+            o.line = { material: new LineBasicMaterial() };
+            o.children = [o.line, { material: new MeshBasicMaterial() }];
+        }),
+        /** load() is recorded and parked in pendingLoads; the test calls onLoad/onError. */
+        ImageBitmapLoader: plain('ImageBitmapLoader', {
+            load: (_self, url, onLoad, _onProgress, onError) => {
+                pendingLoads.push({ url: url as string, onLoad: onLoad as (b: unknown) => void, onError: onError as (e: unknown) => void });
+                return undefined;
+            }
+        })
     };
 
-    /** Fake 2D canvas: records draw calls; property writes (fillStyle, font...) stay on the ctx. */
+    /** Fake 2D canvas for the minimal fake document: records draw calls; property writes stay on the ctx. */
     function createCanvas() {
         const id = nextId++;
         const ctx: Record<string, unknown> = {
@@ -90,5 +156,5 @@ export function createFakeRenderer() {
         }
     };
 
-    return { THREE, document, log };
+    return { THREE, document, log, pendingLoads };
 }
