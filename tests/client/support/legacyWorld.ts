@@ -44,6 +44,17 @@ export function loadJQuery(): void {
 }
 
 /**
+ * Load the page's vendored seedrandom (client/lib/seedRandom.js) into the test realm, which adds
+ * Math.seedrandom(). Calling it REPLACES Math.random, so save and restore Math.random around use.
+ * For a legacy world, load the same file into it with createLegacyWorld(['client/lib/seedRandom.js', ...]).
+ */
+export function loadSeedRandom(): void {
+    if ((Math as unknown as { seedrandom?: unknown }).seedrandom) return;
+    const code = fs.readFileSync(path.join(PUBLIC_DIR, 'client/lib/seedRandom.js'), 'utf8');
+    (0, eval)(code);
+}
+
+/**
  * Run code inside a world, e.g. to stub one of its built-ins (`Math.random`), which can't be
  * reached from outside the sandbox.
  */

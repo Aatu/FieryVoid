@@ -61,6 +61,27 @@
         "client/lib/coordinateConverter.js": [
             "coordinateConverter"
         ],
+        "client/renderer/animationStrategy/animation/Animation.js": [
+            "Animation"
+        ],
+        "client/renderer/animationStrategy/animation/ParticleEmitterContainer.js": [
+            "ParticleEmitterContainer"
+        ],
+        "client/renderer/animationStrategy/animation/BaseParticle.js": [
+            "BaseParticle"
+        ],
+        "client/renderer/animationStrategy/animation/StarParticle.js": [
+            "StarParticle"
+        ],
+        "client/renderer/animationStrategy/animation/ParticleEmitter.js": [
+            "ParticleEmitter"
+        ],
+        "client/renderer/animationStrategy/animation/StarParticleEmitter.js": [
+            "StarParticleEmitter"
+        ],
+        "client/renderer/animationStrategy/animation/ParticleAnimation.js": [
+            "ParticleAnimation"
+        ],
         "client/renderer/terrain/StarField.js": [
             "StarField"
         ],

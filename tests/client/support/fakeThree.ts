@@ -103,6 +103,8 @@ export function createFakeRenderer() {
     const LineBasicMaterial = material('LineBasicMaterial');
     const MeshBasicMaterial = material('MeshBasicMaterial');
 
+    const CanvasTexture = texture('CanvasTexture');
+
     const THREE = {
         DoubleSide: 'DoubleSide',
         SRGBColorSpace: 'SRGBColorSpace',
@@ -110,19 +112,31 @@ export function createFakeRenderer() {
         LinearMipmapLinearFilter: 'LinearMipmapLinearFilter',
         NormalBlending: 'NormalBlending',
         Texture,
-        CanvasTexture: texture('CanvasTexture'),
+        CanvasTexture,
         DataTexture: texture('DataTexture'),
-        Color: plain('Color'),
+        Color: plain('Color', { setRGB: (self, r, g, b) => { self.r = r; self.g = g; self.b = b; return self; } }),
         Vector2,
         Vector3,
         RepeatWrapping: 'RepeatWrapping',
+        AdditiveBlending: 'AdditiveBlending',
+        DynamicDrawUsage: 'DynamicDrawUsage',
+        /** load() returns a texture straight away, as THREE's does, and records the URL. */
+        TextureLoader: plain('TextureLoader', { load: (): FakeObject => new CanvasTexture('loaded') }),
+        Matrix4: plain('Matrix4', { set: (self) => self }),
+        OrthographicCamera: plain('OrthographicCamera', { updateProjectionMatrix: (self) => { self.projectionMatrix = { matrixOf: self.id }; } }),
         Shape: path('Shape'),
         Path: path('Path'),
-        Float32BufferAttribute: plain('Float32BufferAttribute'),
+        /** Like THREE's: wraps the array it is given (array, itemSize), which code then writes into. */
+        Float32BufferAttribute: (() => {
+            const C = plain('Float32BufferAttribute', { setUsage: (self) => self });
+            return class extends C { constructor(...args: unknown[]) { super(...args); this.array = args[0]; this.itemSize = args[1]; } };
+        })(),
         PlaneGeometry: plain('PlaneGeometry'),
         ShapeGeometry: plain('ShapeGeometry'),
         BufferGeometry: plain('BufferGeometry', {
-            setFromPoints: (self) => self, setAttribute: () => undefined, setIndex: () => undefined, computeBoundingSphere: () => undefined
+            setFromPoints: (self) => self,
+            setAttribute: (self, name, attribute) => { (self.attributes ??= {})[name as string] = attribute; return self; },
+            setIndex: () => undefined, computeBoundingSphere: () => undefined, setDrawRange: () => undefined
         }),
         BufferAttribute: plain('BufferAttribute'),
         ShaderMaterial: material('ShaderMaterial'),
@@ -134,6 +148,7 @@ export function createFakeRenderer() {
         Mesh: object3D('Mesh', (o, args) => { o.geometry = args[0]; o.material = args[1]; }),
         Line: object3D('Line', (o, args) => { o.geometry = args[0]; o.material = args[1]; }),
         LineSegments: object3D('LineSegments', (o, args) => { o.geometry = args[0]; o.material = args[1]; }),
+        Points: object3D('Points', (o, args) => { o.geometry = args[0]; o.material = args[1]; }),
         Sprite: object3D('Sprite', (o, args) => { o.material = args[0]; }),
         ArrowHelper: object3D('ArrowHelper', (o) => {
             o.line = { material: new LineBasicMaterial() };

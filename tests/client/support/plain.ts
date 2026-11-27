@@ -8,6 +8,18 @@ export function toPlain(value: unknown, depth = 0): unknown {
     if (value === null || (typeof value !== 'object' && typeof value !== 'function')) return value;
     if (typeof value === 'function') return `[function ${(value as { name?: string }).name ?? ''}]`;
     if (Array.isArray(value)) return value.map((item) => toPlain(item, depth + 1));
+    // Typed arrays (particle buffers hold thousands of floats): a digest over every value, in
+    // order, instead of one key per index. Any difference in any element changes it.
+    if (ArrayBuffer.isView(value) && !(value instanceof DataView)) {
+        const items = value as unknown as ArrayLike<number>;
+        let hash = 7;
+        for (let i = 0; i < items.length; i++) {
+            const text = String(items[i]);
+            for (let j = 0; j < text.length; j++) hash = (hash * 31 + text.charCodeAt(j)) | 0;
+            hash = (hash * 31 + 44) | 0;
+        }
+        return { typedArray: (value as object).constructor.name, length: items.length, digest: hash };
+    }
 
     const out: Record<string, unknown> = {};
     const proto = Object.getPrototypeOf(value);

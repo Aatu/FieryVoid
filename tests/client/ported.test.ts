@@ -39,7 +39,11 @@ const LOAD_STUBS = {
 const ALL_PUBLISHED = ['mathlib', 'hexagon', 'HexagonMath', 'coordinateConverter', 'graphics', 'AbstractCanvas', 'Settings', 'gameOptions', 'uiEvents', 'fvClientTs',
     'webglSprite', 'HexagonSprite', 'ShipEWSprite', 'ShipSelectedSprite', 'ShipIniOrderSprite', 'BoxSprite', 'PlainSprite', 'LineSprite',
     'BallisticSprite', 'BallisticLineSprite', 'TextSprite', 'HexNumberSprite',
-    'HexRegion', 'StarField', 'HexagonTexture', 'SimultaneousMovementRule', 'damageManager', 'playerManager', 'gameInfoManager'];
+    'HexRegion', 'StarField', 'HexagonTexture', 'SimultaneousMovementRule', 'damageManager', 'playerManager', 'gameInfoManager',
+    'Animation', 'ParticleEmitterContainer', 'BaseParticle', 'StarParticle', 'ParticleEmitter', 'StarParticleEmitter', 'ParticleAnimation'];
+
+/** Files a page lists more than once on purpose (legacy runs them twice; the TS loader runs them once). */
+const LISTED_TWICE: Record<Page, string[]> = { game: ['client/renderer/animationStrategy/animation/ParticleEmitter.js'], lobby: [] };
 
 function pageFiles(page: Page): Record<string, string[]> {
     return ported[page] as Record<string, string[]>;
@@ -87,7 +91,13 @@ describe.each(Object.keys(PAGES) as Page[])('%s page', (page) => {
         for (const file of Object.keys(files)) {
             expect(loaded, `${file} is not a live <script> on ${PAGES[page]}`).toContain(file);
         }
-        expect(Object.keys(files)).toEqual(loaded.filter((src) => src in files));
+        // First occurrence only: the TS loader runs a twice-listed file once, at its first position.
+        expect(Object.keys(files)).toEqual(loaded.filter((src, i) => src in files && loaded.indexOf(src) === i));
+        // Notice if upstream ever drops the duplicate: the note in ParticleEmitter.ts would be stale.
+        for (const file of Object.keys(files)) {
+            const count = loaded.filter((src) => src === file).length;
+            expect(count, `${file} appears ${count} times on ${PAGES[page]}`).toBe(LISTED_TWICE[page].includes(file) ? 2 : 1);
+        }
     });
 
     // Each file is loaded after ONLY the ported files listed before it (plus browser/library
@@ -152,6 +162,31 @@ it('every published global has the same name / constructor name as the legacy on
         return `${global}: ${nameOf(value)}`;
     });
     expect(names(ts)).toEqual(names(legacy));
+});
+
+// A legacy subclass calls its base constructor as `Base.call(this, ...)`, and an ES class throws
+// when called without `new`. So a ported base class stays a constructor function while any
+// unported legacy file still calls it that way (Animation, ParticleAnimation...).
+it('no remaining legacy file .call()s or .apply()s a ported constructor that became an ES class', async () => {
+    const portedPaths = new Set((Object.keys(PAGES) as Page[]).flatMap((page) => Object.keys(pageFiles(page))));
+    const remaining = allLegacyClientFiles().filter((file) => !portedPaths.has(path.relative(PUBLIC_DIR, file)));
+    const { loadPortedFiles } = await import('../../source/public/client-ts/publish');
+    window.THREE = createFakeRenderer().THREE;
+    document.body.innerHTML = '<script id="spriteVertexShader"></script><script id="spriteFragmentShader"></script>';
+    const jQueryBefore = window.jQuery;
+    window.jQuery = () => undefined;
+    const ts = {} as Record<string, unknown>;
+    loadPortedFiles(Object.keys(pageFiles('game')), ts as unknown as Window);
+    window.jQuery = jQueryBefore;
+    document.body.innerHTML = '';
+    const offenders: string[] = [];
+    for (const [name, value] of Object.entries(ts)) {
+        if (typeof value !== 'function' || !Function.prototype.toString.call(value).startsWith('class')) continue;
+        for (const file of remaining) {
+            if (new RegExp(`\\b${name}\\.(call|apply)\\(`).test(fs.readFileSync(file, 'utf8'))) offenders.push(`${path.relative(PUBLIC_DIR, file)} calls ${name}.call/apply, but the TS ${name} is a class`);
+        }
+    }
+    expect(offenders).toEqual([]);
 });
 
 it('every listed file has a TS loader, and every loader is listed somewhere', () => {

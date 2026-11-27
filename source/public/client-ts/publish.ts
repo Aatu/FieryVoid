@@ -29,6 +29,13 @@ import { createShipIniOrderSprite } from './renderer/sprite/ShipIniOrderSprite';
 import { createShipSelectedSprite } from './renderer/sprite/ShipSelectedSprite';
 import { createTextSprite } from './renderer/sprite/TextSprite';
 import { createWebglSprite, type WebglSpriteClass } from './renderer/sprite/webglSprite';
+import { Animation } from './renderer/animationStrategy/animation/Animation';
+import { BaseParticle } from './renderer/animationStrategy/animation/BaseParticle';
+import { createParticleAnimation } from './renderer/animationStrategy/animation/ParticleAnimation';
+import { createParticleEmitter } from './renderer/animationStrategy/animation/ParticleEmitter';
+import { createParticleEmitterContainer } from './renderer/animationStrategy/animation/ParticleEmitterContainer';
+import { StarParticle } from './renderer/animationStrategy/animation/StarParticle';
+import { createStarParticleEmitter } from './renderer/animationStrategy/animation/StarParticleEmitter';
 import { HexRegion } from './renderer/HexRegion';
 import { StarField } from './renderer/terrain/StarField';
 import { createHexagonTexture, type HexagonTexture } from './renderer/texture/HexagonTexture';
@@ -69,7 +76,20 @@ declare global {
         damageManager: typeof damageManager;
         playerManager: typeof playerManager;
         gameInfoManager: typeof gameInfoManager;
+        // window.Animation is the browser's Web Animations class in lib.dom; the legacy file
+        // replaced it, and so does the loader below (see legacyAnimationTarget).
+        ParticleEmitterContainer: ReturnType<typeof createParticleEmitterContainer>;
+        BaseParticle: typeof BaseParticle;
+        StarParticle: typeof StarParticle;
+        ParticleEmitter: ReturnType<typeof createParticleEmitter>;
+        StarParticleEmitter: ReturnType<typeof createStarParticleEmitter>;
+        ParticleAnimation: ReturnType<typeof createParticleAnimation>;
     }
+}
+
+/** window.Animation as the legacy code sees it: FV's Animation, not the browser's. */
+function legacyAnimationTarget(target: Window): { Animation: typeof Animation } {
+    return target as unknown as { Animation: typeof Animation };
 }
 
 // Same as the legacy files' `if (typeof window.hexagon === 'undefined') window.hexagon = {};`
@@ -105,6 +125,15 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/renderer/sprite/HexNumberSprite.js': (target) => { target.HexNumberSprite = createHexNumberSprite(target.HexagonSprite); },
     'client/renderer/HexRegion.js': (target) => { target.HexRegion = HexRegion; },
     'client/lib/coordinateConverter.js': (target) => { target.coordinateConverter = coordinateConverter; },
+    // Animation and the particle system. Each legacy IIFE read its base class from window while
+    // loading. ParticleEmitter.js is listed twice in game.php; it is loaded once here (see its .ts).
+    'client/renderer/animationStrategy/animation/Animation.js': (target) => { legacyAnimationTarget(target).Animation = Animation; },
+    'client/renderer/animationStrategy/animation/ParticleEmitterContainer.js': (target) => { target.ParticleEmitterContainer = createParticleEmitterContainer(legacyAnimationTarget(target).Animation); },
+    'client/renderer/animationStrategy/animation/BaseParticle.js': (target) => { target.BaseParticle = BaseParticle; },
+    'client/renderer/animationStrategy/animation/StarParticle.js': (target) => { target.StarParticle = StarParticle; },
+    'client/renderer/animationStrategy/animation/ParticleEmitter.js': (target) => { target.ParticleEmitter = createParticleEmitter(legacyAnimationTarget(target).Animation, target.BaseParticle); },
+    'client/renderer/animationStrategy/animation/StarParticleEmitter.js': (target) => { target.StarParticleEmitter = createStarParticleEmitter(legacyAnimationTarget(target).Animation, target.StarParticle); },
+    'client/renderer/animationStrategy/animation/ParticleAnimation.js': (target) => { target.ParticleAnimation = createParticleAnimation(legacyAnimationTarget(target).Animation); },
     'client/renderer/terrain/StarField.js': (target) => { target.StarField = StarField; },
     // The legacy file built its singleton with window.graphics while loading.
     'client/renderer/texture/HexagonTexture.js': (target) => { target.HexagonTexture = createHexagonTexture(target.graphics); },
