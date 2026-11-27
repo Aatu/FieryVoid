@@ -21,6 +21,11 @@ declare global {
         LosSprite: LegacyAny;
         /** client/lib/three.shim.bundle.js */
         THREE: LegacyAny;
+        /** jQuery 4 (client/lib/jquery-4.0.0.min.js), loaded synchronously before everything. */
+        $: LegacyAny;
+        jQuery: LegacyAny;
+        /** client/UI/ShipTooltip.js */
+        ShipTooltip: LegacyAny;
     }
 }
 

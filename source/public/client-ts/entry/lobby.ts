@@ -2,8 +2,8 @@
 // Runs before the ts-mode legacy bundle, which leaves out the files listed in ported.json.
 import { registerClientTs } from '../clientInfo';
 import ported from '../ported.json';
-import { publishGlobals } from '../publish';
+import { loadPortedFiles } from '../publish';
 
-publishGlobals(Object.values(ported.lobby).flat());
+loadPortedFiles(Object.keys(ported.lobby));
 registerClientTs('lobby');
 console.info('[FieryVoid] TypeScript client loaded (lobby)');

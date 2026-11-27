@@ -27,7 +27,10 @@ export function outcome(fn: () => unknown): Outcome {
         return { ok: toPlain(fn()) };
     } catch (error) {
         const e = error as { name?: string; message?: string };
-        return { threw: `${e.name}: ${e.message}` };
+        // Vitest rewrites imported names in TS code (`mathlib` -> `__vite_ssr_import_1__.mathlib`),
+        // and V8 quotes the expression in "x is not a function" messages. Strip the rewrite.
+        const message = String(e.message).replace(/__vite_ssr_import_\d+__\./g, '');
+        return { threw: `${e.name}: ${message}` };
     }
 }
 

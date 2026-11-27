@@ -4,7 +4,7 @@ Port the FieryVoid browser client (the code loaded by `game.php` and `gamelobby.
 
 - **Branch:** `aava-new-client`
 - **Started:** 2026-11-27
-- **Status:** Phase 0 done. Swap plumbing done, and the first 5 files are ported (2026-11-27): `mathlib`, `hexagon.Offset`, `hexagon.Cube`, `HexagonMath`, `coordinateConverter`. Game-data fixtures (Phase 1) are waiting for test games from melkorium.
+- **Status:** Phase 0 done. Swap plumbing done. 10 files ported (2026-11-27): `mathlib`, `hexagon.Offset`, `hexagon.Cube`, `HexagonMath`, `coordinateConverter`, `graphics`, `AbstractCanvas`, `Settings`, `gameOptions`, `uiEventRelay`. Game-data fixtures (Phase 1) are waiting for test games from melkorium.
 
 ---
 
@@ -168,15 +168,24 @@ The old client is the reference. Tests don't decide what's "correct", only that 
   - Mutation check: 5 deliberate bugs (rounding, neighbour order, enumerability, label scale, inverted condition) were each caught.
   - In the browser: an 84-case battery gives byte-identical results with `?client=legacy` and `?client=ts`, with no JS errors.
   - **Not yet checked in a real game.** The local database has no games; check once melkorium's games are in.
-- [ ] Next leaf candidates: `helper.js`, `lib/graphics.js`, `lib/seedRandom.js`, `Settings.js`, `gameOptions.js`, `uiEventRelay.js`. Check each for load-time use of legacy globals first.
+- [x] Second batch (2026-11-27): `client/lib/graphics.js`, `client/lib/AbstractCanvas.js`, `client/Settings.js`, `client/gameOptions.js` (game), and `client/uiEventRelay.js` (game and lobby).
+  - Tests: `tests/client/ui.compare.test.ts`. Canvas drawing is compared as recorded 2D-context calls. DOM output (options panel, created canvases) runs through the real vendored jQuery 4 in jsdom, which both worlds share. Side effects are compared as logs: events, localStorage writes, console output, and the number of bound handlers.
+  - Mutation check: 6 deliberate bugs. One (binding the change handler twice) was invisible in behaviour and got caught only after the test also compared jQuery's event data.
+  - In the browser: a second battery gives byte-identical results in both modes. The options panel renders identically through the TS-registered ready handler.
+  - Faithful bugs: `graphics.showCanvas`/`hideCanvas` reference undeclared `canvasid`/`clearCanvas`, and `drawCone` calls a missing `mathlib.getDistance`. Nothing calls them. They still throw the same errors in TS (`legacyBareGlobal()` in `legacyCompat.ts`).
+- Skipped on purpose:
+  - `client/helper.js` is dead: every `<script>` tag for it is commented out.
+  - `client/lib/seedRandom.js` is vendored third-party code (David Bau's seedrandom 2.2) that patches `Math.seedrandom`. Leave it legacy, or later replace it with the npm package after checking the random sequences match (they drive animations).
+- [ ] Next candidates: look at what the remaining early-loaded files in `game.php` depend on. Renderer sprites and textures (`renderer/sprite/*`, `renderer/texture/*`) use the ported geometry and canvas helpers, but they subclass each other at load time, so port base classes first.
 
 #### How to port a legacy file (recipe used so far)
 1. **Check it's portable now.** It may use legacy globals only inside functions, never at the top level (load-order rule). Run `grep` for reassignments of what it defines, and check how other files use it (`new`, `instanceof`, `for...in`, prototype patching).
 2. **Write `client-ts/<same path>.ts`** with the same names, method order and behaviour, comments kept. Keep loose `==` and `parseInt` where the legacy code had them. Read still-legacy globals as `window.X` at call time (declare them in `legacyGlobals.d.ts`), and import already-ported modules directly.
 3. **Classes:** use `declare` for fields (no class-field initialisers), put shared tables on the prototype as the legacy file did, and call `legacyPrototype(Class, [legacy method order])` so methods are enumerable like legacy prototype methods. Keep object literals as object literals.
-4. **Publish:** add the file and its globals to `ported.json` for every page that loads it, and add a publisher in `publish.ts`. Never publish on a page that didn't load the legacy file.
+4. **Publish:** add the file and its globals to `ported.json` for every page that loads it, **in the page's script order**, and add a loader in `publish.ts` that does what loading the legacy file did: set its globals and repeat any load-time side effects (e.g. `gameOptions` registering a jQuery ready handler, `Settings` reading localStorage). Never load it on a page that didn't load the legacy file. If moving a load-time side effect earlier (the TS entry runs before the whole legacy bundle) could reorder it relative to legacy files that came BEFORE it, check those files have no such effects of the same kind.
 5. **Comparison tests** in `tests/client/*.compare.test.ts`: load the legacy file(s) with `createLegacyWorld`, run seeded inputs and edge cases through both with `expectSameForAll`, and compare object shapes (`forInKeys`). Then break the TS code on purpose once or twice and confirm the tests catch it.
 6. **Run** `yarn typecheck`, `yarn test`, and `yarn build` (rebuilds the ts-mode bundles and `client-ts/dist`). Check `?client=ts` in the browser.
+   - Tips: share real jQuery between worlds with `loadJQuery()`. Record 2D canvas calls with `createRecordingContext()` and THREE with `createFakeRenderer()`. Give a legacy world stubs for what the file needs while loading (`createLegacyWorld(files, { localStorage, jQuery })`). If two behaviours can only differ in internal state (e.g. duplicate handlers), compare that state too.
 7. **Upstream changes to a ported legacy file** make its comparison tests fail, because the legacy file is the reference. Port the change to the TS file until they pass again.
 - [ ] `model/`: `ship`, `shipSystem`, base systems.
 - [ ] `systemFactory` registry and dropping the empty classes. Port the about 190 classes with real behaviour.

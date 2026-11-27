@@ -5,6 +5,18 @@
  */
 
 /**
+ * Resolve `name` the way a bare identifier in a legacy script does: the global's current value,
+ * or a ReferenceError if no such global exists. Only for legacy code that refers to globals which
+ * may not exist (usually latent bugs in code nobody calls), so the TS port fails the same way.
+ */
+export function legacyBareGlobal(name: string): unknown {
+    if (!(name in globalThis)) {
+        throw new ReferenceError(`${name} is not defined`);
+    }
+    return (globalThis as Record<string, unknown>)[name];
+}
+
+/**
  * Make a class's prototype look like a legacy `Foo.prototype.bar = function () {}` prototype.
  *
  * ES class methods are non-enumerable, but methods assigned onto a legacy prototype are

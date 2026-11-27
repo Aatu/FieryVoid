@@ -33,6 +33,17 @@ export function createLegacyWorld(files: readonly string[], globals: Record<stri
 }
 
 /**
+ * Load the page's real jQuery (client/lib/jquery-4.0.0.min.js) into the test's jsdom window, once.
+ * Pass `window.jQuery` into a legacy world so both worlds share one jQuery and one DOM.
+ */
+export function loadJQuery(): void {
+    if ((globalThis as LegacyWorld).jQuery) return;
+    const code = fs.readFileSync(path.join(PUBLIC_DIR, 'client/lib/jquery-4.0.0.min.js'), 'utf8');
+    // Indirect eval runs in global scope, where jQuery attaches itself to window.
+    (0, eval)(code);
+}
+
+/**
  * Run code inside a world, e.g. to stub one of its built-ins (`Math.random`), which can't be
  * reached from outside the sandbox.
  */
@@ -43,11 +54,15 @@ export function runInWorld(world: LegacyWorld, code: string): unknown {
 /** Namespace objects whose members are the real exports (window.hexagon = {} and friends). */
 const NAMESPACES = ['hexagon'];
 
-/** Names the given files add to a fresh global object, including `hexagon.X`-style sub-keys. */
-export function globalsDefinedBy(files: readonly string[]): string[] {
-    const world = createLegacyWorld([]);
+/**
+ * Names the given files add to a fresh global object, including `hexagon.X`-style sub-keys.
+ * `globals` are stubs the files need while loading (e.g. localStorage, jQuery); they're present
+ * before and after, so they don't count.
+ */
+export function globalsDefinedBy(files: readonly string[], globals: Record<string, unknown> = {}): string[] {
+    const world = createLegacyWorld([], globals);
     const before = new Set(Object.keys(world));
-    const loaded = createLegacyWorld(files);
+    const loaded = createLegacyWorld(files, globals);
     const names: string[] = [];
     for (const key of Object.keys(loaded)) {
         if (before.has(key)) continue;
