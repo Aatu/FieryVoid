@@ -38,7 +38,8 @@ const LOAD_STUBS = {
 /** Every global any ported file defines; removed from window before each entry import. */
 const ALL_PUBLISHED = ['mathlib', 'hexagon', 'HexagonMath', 'coordinateConverter', 'graphics', 'AbstractCanvas', 'Settings', 'gameOptions', 'uiEvents', 'fvClientTs',
     'webglSprite', 'HexagonSprite', 'ShipEWSprite', 'ShipSelectedSprite', 'ShipIniOrderSprite', 'BoxSprite', 'PlainSprite', 'LineSprite',
-    'BallisticSprite', 'BallisticLineSprite', 'TextSprite', 'HexNumberSprite'];
+    'BallisticSprite', 'BallisticLineSprite', 'TextSprite', 'HexNumberSprite',
+    'HexRegion', 'StarField', 'HexagonTexture', 'SimultaneousMovementRule', 'damageManager', 'playerManager', 'gameInfoManager'];
 
 function pageFiles(page: Page): Record<string, string[]> {
     return ported[page] as Record<string, string[]>;

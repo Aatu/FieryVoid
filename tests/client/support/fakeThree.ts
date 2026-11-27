@@ -72,8 +72,20 @@ export function createFakeRenderer() {
         return M;
     };
 
-    class Texture extends FakeObject {}
+    class Texture extends FakeObject {
+        constructor(kind: string, args: unknown[]) {
+            super(kind, args);
+            this.repeat = new Vec(1, 1, 0);
+            this.offset = new Vec(0, 0, 0);
+        }
+    }
     const texture = (kind: string) => class extends Texture { constructor(...args: unknown[]) { super(kind, args); } };
+
+    /** Shapes and paths record their drawing calls; a Shape also has a `holes` list. */
+    const path = (kind: string) => {
+        const P = plain(kind, { moveTo: () => undefined, lineTo: () => undefined, closePath: () => undefined });
+        return class extends P { constructor(...args: unknown[]) { super(...args); if (kind === 'Shape') this.holes = []; } };
+    };
 
     const plain = (kind: string, methods: Record<string, (self: FakeObject, ...a: unknown[]) => unknown> = {}) => {
         const C = class extends FakeObject { constructor(...args: unknown[]) { super(kind, args); } };
@@ -103,7 +115,10 @@ export function createFakeRenderer() {
         Color: plain('Color'),
         Vector2,
         Vector3,
-        Shape: plain('Shape', { moveTo: () => undefined, lineTo: () => undefined }),
+        RepeatWrapping: 'RepeatWrapping',
+        Shape: path('Shape'),
+        Path: path('Path'),
+        Float32BufferAttribute: plain('Float32BufferAttribute'),
         PlaneGeometry: plain('PlaneGeometry'),
         ShapeGeometry: plain('ShapeGeometry'),
         BufferGeometry: plain('BufferGeometry', {
@@ -118,6 +133,7 @@ export function createFakeRenderer() {
         Object3D: object3D('Object3D'),
         Mesh: object3D('Mesh', (o, args) => { o.geometry = args[0]; o.material = args[1]; }),
         Line: object3D('Line', (o, args) => { o.geometry = args[0]; o.material = args[1]; }),
+        LineSegments: object3D('LineSegments', (o, args) => { o.geometry = args[0]; o.material = args[1]; }),
         Sprite: object3D('Sprite', (o, args) => { o.material = args[0]; }),
         ArrowHelper: object3D('ArrowHelper', (o) => {
             o.line = { material: new LineBasicMaterial() };

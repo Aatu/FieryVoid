@@ -55,8 +55,17 @@
         "client/renderer/sprite/HexNumberSprite.js": [
             "HexNumberSprite"
         ],
+        "client/renderer/HexRegion.js": [
+            "HexRegion"
+        ],
         "client/lib/coordinateConverter.js": [
             "coordinateConverter"
+        ],
+        "client/renderer/terrain/StarField.js": [
+            "StarField"
+        ],
+        "client/renderer/texture/HexagonTexture.js": [
+            "HexagonTexture"
         ],
         "client/model/hexagon/Cube.js": [
             "hexagon.Cube"
@@ -64,16 +73,37 @@
         "client/model/hexagon/Offset.js": [
             "hexagon.Offset"
         ],
+        "client/gameRules/SimultaneousMovementRule.js": [
+            "SimultaneousMovementRule"
+        ],
         "client/mathlib.js": [
             "mathlib"
+        ],
+        "client/damage.js": [
+            "damageManager"
+        ],
+        "client/player.js": [
+            "playerManager"
+        ],
+        "client/UI/gameInfo.js": [
+            "gameInfoManager"
         ]
     },
     "lobby": {
         "client/uiEventRelay.js": [
             "uiEvents"
         ],
+        "client/player.js": [
+            "playerManager"
+        ],
+        "client/damage.js": [
+            "damageManager"
+        ],
         "client/mathlib.js": [
             "mathlib"
+        ],
+        "client/UI/gameInfo.js": [
+            "gameInfoManager"
         ]
     }
 }

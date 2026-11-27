@@ -29,6 +29,13 @@ import { createShipIniOrderSprite } from './renderer/sprite/ShipIniOrderSprite';
 import { createShipSelectedSprite } from './renderer/sprite/ShipSelectedSprite';
 import { createTextSprite } from './renderer/sprite/TextSprite';
 import { createWebglSprite, type WebglSpriteClass } from './renderer/sprite/webglSprite';
+import { HexRegion } from './renderer/HexRegion';
+import { StarField } from './renderer/terrain/StarField';
+import { createHexagonTexture, type HexagonTexture } from './renderer/texture/HexagonTexture';
+import { simultaneousMovementRule } from './gameRules/SimultaneousMovementRule';
+import { damageManager } from './damage';
+import { playerManager } from './player';
+import { gameInfoManager } from './UI/gameInfo';
 import { createSettings, type Settings } from './Settings';
 import { uiEvents } from './uiEventRelay';
 
@@ -55,6 +62,13 @@ declare global {
         BallisticLineSprite: ReturnType<typeof createBallisticLineSprite>;
         TextSprite: ReturnType<typeof createTextSprite>;
         HexNumberSprite: ReturnType<typeof createHexNumberSprite>;
+        HexRegion: typeof HexRegion;
+        StarField: typeof StarField;
+        HexagonTexture: HexagonTexture;
+        SimultaneousMovementRule: typeof simultaneousMovementRule;
+        damageManager: typeof damageManager;
+        playerManager: typeof playerManager;
+        gameInfoManager: typeof gameInfoManager;
     }
 }
 
@@ -89,10 +103,18 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/renderer/sprite/BallisticLineSprite.js': (target) => { target.BallisticLineSprite = createBallisticLineSprite(); },
     'client/renderer/sprite/TextSprite.js': (target) => { target.TextSprite = createTextSprite(); },
     'client/renderer/sprite/HexNumberSprite.js': (target) => { target.HexNumberSprite = createHexNumberSprite(target.HexagonSprite); },
+    'client/renderer/HexRegion.js': (target) => { target.HexRegion = HexRegion; },
     'client/lib/coordinateConverter.js': (target) => { target.coordinateConverter = coordinateConverter; },
+    'client/renderer/terrain/StarField.js': (target) => { target.StarField = StarField; },
+    // The legacy file built its singleton with window.graphics while loading.
+    'client/renderer/texture/HexagonTexture.js': (target) => { target.HexagonTexture = createHexagonTexture(target.graphics); },
     'client/model/hexagon/Cube.js': (target) => { ensureHexagon(target).Cube = Cube; },
     'client/model/hexagon/Offset.js': (target) => { ensureHexagon(target).Offset = Offset; },
-    'client/mathlib.js': (target) => { target.mathlib = mathlib; }
+    'client/gameRules/SimultaneousMovementRule.js': (target) => { target.SimultaneousMovementRule = simultaneousMovementRule; },
+    'client/mathlib.js': (target) => { target.mathlib = mathlib; },
+    'client/damage.js': (target) => { target.damageManager = damageManager; },
+    'client/player.js': (target) => { target.playerManager = playerManager; },
+    'client/UI/gameInfo.js': (target) => { target.gameInfoManager = gameInfoManager; }
 };
 
 export function portedFileLoaders(): string[] {

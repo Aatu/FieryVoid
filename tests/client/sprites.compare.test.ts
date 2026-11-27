@@ -38,7 +38,8 @@ function createEnvironment(log: unknown[]) {
         AssetManager: { getSmartImagePath: (p: string) => (p.endsWith('.png') ? p.replace('.png', '.webp') : p) },
         HexagonTexture: {
             renderHexGrid: (...args: unknown[]) => {
-                log.push(['renderHexGrid', toPlain(args.slice(0, 4)), args.length > 4 ? 'into existing ctx' : 'new canvas']);
+                // A 5th argument is `repeat`; BallisticSprite passes a ctx there by mistake (see BallisticSprite.ts).
+                log.push(['renderHexGrid', toPlain(args.slice(0, 4)), args.length > 4 ? 'with 5th argument' : 'no 5th argument']);
                 return args.length > 4 ? undefined : document.createElement('canvas');
             }
         },
@@ -65,7 +66,7 @@ function tsClasses(env: Environment): LegacyWorld {
     window.THREE = env.fake.THREE;
     window.Config = env.Config;
     window.AssetManager = env.AssetManager;
-    window.HexagonTexture = env.HexagonTexture;
+    window.HexagonTexture = env.HexagonTexture as unknown as Window['HexagonTexture'];
     window.webglScene = env.webglScene;
     delete (window as Partial<Window>).textureQueue;
     delete (window as Partial<Window>).activeTextureLoads;

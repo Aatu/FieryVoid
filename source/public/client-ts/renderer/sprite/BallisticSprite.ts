@@ -110,7 +110,7 @@ export function createBallisticSprite(HexagonSprite: HexagonSpriteClass) {
         const THREE = window.THREE;
         // Create the initial hex grid texture with the colored background
         const canvas = window.HexagonTexture.renderHexGrid(TEXTURE_SIZE, getStrokeColorByType(type), getFillColorByType(type), 10);
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d')!;
 
         // Create a temporary texture to return immediately
         const tex = new THREE.CanvasTexture(canvas);
@@ -123,7 +123,10 @@ export function createBallisticSprite(HexagonSprite: HexagonSpriteClass) {
 
         image.onload = function () {
             // Redraw the hex grid background (without clearing the canvas)
-            window.HexagonTexture.renderHexGrid(TEXTURE_SIZE, getStrokeColorByType(type), getFillColorByType(type), 10, ctx);
+            // ⚠️ LEGACY BUG, kept as-is: renderHexGrid's 5th parameter is `repeat` (a flag), not a
+            // context to draw into. The ctx only counts as truthy, so this draws a repeated grid into a
+            // NEW canvas that is thrown away, and nothing is redrawn here. Found by the type checker.
+            window.HexagonTexture.renderHexGrid(TEXTURE_SIZE, getStrokeColorByType(type), getFillColorByType(type), 10, ctx as unknown as boolean);
 
             // Scale and position the image in the center of the hex
             const imageSize = TEXTURE_SIZE * 0.28; // Scale image to 28% of the hex size
@@ -155,7 +158,7 @@ export function createBallisticSprite(HexagonSprite: HexagonSpriteClass) {
     function createTextureWithText(type: unknown, text: string, textColour: string): ThreeObject {
         const THREE = window.THREE;
         const canvas = window.HexagonTexture.renderHexGrid(TEXTURE_SIZE, getStrokeColorByType(type), getFillColorByType(type), 10);
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d')!;
 
         let fontSize = 40;
         const initTextColour = textColour;

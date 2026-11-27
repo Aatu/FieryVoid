@@ -4,7 +4,7 @@ Port the FieryVoid browser client (the code loaded by `game.php` and `gamelobby.
 
 - **Branch:** `aava-new-client`
 - **Started:** 2026-11-27
-- **Status:** Phase 0 done. Swap plumbing done. 22 files ported (2026-11-27): `mathlib`, `hexagon.Offset`, `hexagon.Cube`, `HexagonMath`, `coordinateConverter`, `graphics`, `AbstractCanvas`, `Settings`, `gameOptions`, `uiEventRelay`, and all 12 sprites in `renderer/sprite/`. Game-data fixtures (Phase 1) are waiting for test games from melkorium.
+- **Status:** Phase 0 done. Swap plumbing done. 29 files ported (as of 2026-11-28): `mathlib`, `hexagon.Offset`, `hexagon.Cube`, `HexagonMath`, `coordinateConverter`, `graphics`, `AbstractCanvas`, `Settings`, `gameOptions`, `uiEventRelay`, all 12 sprites in `renderer/sprite/`, `HexRegion`, `HexagonTexture`, `StarField`, `SimultaneousMovementRule`, `damage`, `player` and `UI/gameInfo`. Game-data fixtures (Phase 1) are waiting for test games from melkorium.
 
 ---
 
@@ -187,7 +187,16 @@ The old client is the reference. Tests don't decide what's "correct", only that 
   - In the browser: every sprite type built with the real THREE and canvas gives identical state and identical texture pixel data in both modes.
 - **Build finding (fixed):** the TS bundle minified class names (`Sprite` became `"i"`). Legacy code reads constructor names (`combatLog` keys on `weapon.constructor.name`), so `vite.client-ts.config.mjs` now sets `output.keepNames: true`. The comparison tests run unminified source, so a build-level check was needed: `ported.test.ts` compares every published global's name and constructor name with legacy. That also caught two singletons named differently in TS (`CoordinateConverter`, `HexagonMathClass`); their class expressions now carry the legacy names.
 - **Legacy quirk:** the minified LEGACY bundle renames some inner functions (`LineSprite` → `LineSprite2`, `TextSprite2`, `BallisticLineSprite2`, `canvasid` → `canvasid2`), so production legacy and `?debug` legacy already disagree on those names. The TS port keeps the source names. The reference is the source, as in `?debug`.
-- [ ] Next candidates: `renderer/texture/*` (HexagonTexture, used by BallisticSprite), `renderer/HexRegion.js`, then the icon containers. Check each for load-time dependencies with the ported-list test.
+- [x] Fourth batch (2026-11-28): `client/renderer/HexRegion.js`, `client/renderer/texture/HexagonTexture.js`, `client/renderer/terrain/StarField.js`, `client/gameRules/SimultaneousMovementRule.js` (game), and `client/damage.js`, `client/player.js`, `client/UI/gameInfo.js` (game and lobby).
+  - `HexRegion`: grid-exact overlay geometry. Compared as exact point lists over 600 generated regions (discs, weapon arcs with centre sectors, rings with holes, speckled patches with pinches), plus footprints, signed areas and point-in-loop tests. Meshes (fill with holes, line and ribbon outlines, overlays, dispose) are compared as recorded THREE calls. Guard assertions require holes, multi-loop regions and long loops.
+  - `HexagonTexture` is a singleton built with `window.graphics` while loading. The loader passes `target.graphics`, which is already ported and earlier in the list.
+  - `StarField` is switched off in legacy (an early `return` in `create()` and `render()`) and constructed nowhere. Only the live behaviour is ported; the disabled starfield code is in git history.
+  - The rules objects are compared against identical seeded `gamedata`/`shipManager` stubs.
+  - Mutation check: 8 deliberate bugs. One (the ribbon's miter clamp) was missed, because hex-boundary loops never reach it. Arbitrary polygons with needle corners and doubled-back paths now catch it.
+  - In the browser: overlay geometry, real THREE meshes, texture pixel data and rule results are identical in both modes.
+- **Legacy bug found by the type checker:** `BallisticSprite`'s image-badge redraw calls `HexagonTexture.renderHexGrid(..., ctx)`, but the 5th parameter is `repeat` (a flag). So it draws into a NEW canvas that's thrown away, and the badge background is never redrawn. It's kept as-is in the port, with a comment, and should be fixed upstream in both clients.
+- Not portable yet: `criticals.js` attaches to `window.shipManager` (legacy, from `ships.js`) while loading. `nebula.js` and `emStorm.js` mirror server rules over game data, so port them with the real-game fixtures.
+- [ ] Next candidates: the icon containers (`renderer/icon/*`) and the animation effects, which build on the ported sprites and `HexRegion`. `ShipIcon.js` (3,000 lines) is the big one. Check each for load-time dependencies with the ported-list test.
 
 #### How to port a legacy file (recipe used so far)
 1. **Check it's portable now.** It may use legacy globals only inside functions, never at the top level (load-order rule). `ported.test.ts` enforces this once the file is listed. If the file does load-time work that needs a browser/library API the lobby lacks (THREE), export a factory and run it from the game loader instead of at import time. Run `grep` for reassignments of what it defines, and check how other files use it (`new`, `instanceof`, `for...in`, prototype patching).
