@@ -1433,15 +1433,25 @@ class EmBolter extends Weapon{
 /*handles creation of firing orders for Spark Fields*/
 class SparkFieldHandler{
 	public $name = "sparkFieldHandler";
-	private static $sparkFields = array();
-	private static $firingDeclared = false;
-	
-	
-	//should be called by every SparkField on creation!
-	public static function addSparkField($weapon){
-		SparkFieldHandler::$sparkFields[] = $weapon;		
+	/* Until 2026-11-28 (TACTICAL_AI_PLAN.md 10.10 "W11 as built") a static list every Spark Field joined when it was CONSTRUCTED, never
+	   emptied, and a flag the first Fire resolution of the PROCESS set and nothing reset: in one long process (the AI self-play harness, an
+	   AI driver run resolving more than one Fire phase, a CPU-v-CPU battle) the fields fired in the first Fire phase only, and every game
+	   load's ships were kept alive (an Ipsha self-play game reached 532 MB). Now the fields are those of the game being resolved (fieldsOf),
+	   and the firing orders are made once for each game LOAD and turn ($declared - a WeakMap, so a dropped game leaves nothing behind).
+	   tests/ai/registryHarness.php H. */
+	private static $declared = null; //WeakMap: gamedata => the turn its orders were made for
+
+	//The Spark Fields of $gamedata's units, in its order (ships, then their systems - the order they were built in, as the old list held them).
+	private static function fieldsOf($gamedata){
+		$fields = array();
+		foreach ($gamedata->ships as $ship){
+			foreach ($ship->systems as $system){
+				if ($system instanceof SparkField) $fields[] = $system;
+			}
+		}
+		return $fields;
 	}
-	
+
 	//compares boost levels of fields
 	//	lowest boost first (will potentially do more damage)
 	//	owner irrelevant, as weapon will damage everything in range except firing unit itself
@@ -1457,39 +1467,35 @@ class SparkFieldHandler{
 	
 	
 	public static function createFiringOrders($gamedata){
-		if (SparkFieldHandler::$firingDeclared) return; //already done!
-		SparkFieldHandler::$firingDeclared = true;
-		
-		//apparently ships may be loaded multiple times... make sure fields in array belong to current gamedata!
-		$tmpFields = array();
-		foreach(SparkFieldHandler::$sparkFields as $field){
-			$shooter = $field->getUnit();
+		//once for each game load and turn (every field of the game calls this - the first does the work)
+		if (SparkFieldHandler::$declared === null) SparkFieldHandler::$declared = new WeakMap();
+		if (isset(SparkFieldHandler::$declared[$gamedata]) && SparkFieldHandler::$declared[$gamedata] === (int)$gamedata->turn) return; //already done!
+		SparkFieldHandler::$declared[$gamedata] = (int)$gamedata->turn;
+
+		//the fields of the game being resolved
+		$fields = array();
+		foreach(SparkFieldHandler::fieldsOf($gamedata) as $field){
 			//if($field->isDestroyed($gamedata->turn-1)) continue; //destroyed weapons can be safely left out
 			if($field->isDestroyed($gamedata->turn)) continue; //actually at this stage - CURRENT turn should be indicated!
-			//is this unit defined in current gamedata? (particular instance!)
-			$belongs = $gamedata->shipBelongs($shooter);
-			if ($belongs){
-				$tmpFields[] = $field;
-			}			
+			$field->resetTargets(); //(a game object resolving a second turn: last turn's list is not this one's)
+			$fields[] = $field;
 		}
-		SparkFieldHandler::$sparkFields = $tmpFields;
-		
-		
+
+
 		//make sure boost level for all weapons is calculated
-		foreach(SparkFieldHandler::$sparkFields as $field){
+		foreach($fields as $field){
 			$field->calculateBoostLevel($gamedata->turn);
 		}
-		
+
 		//sort all fields by boost
-		//usort(SparkFieldHandler::$sparkFields, "self::sortByBoost");
-		usort(self::$sparkFields, [self::class, 'sortByBoost']);	
-	
+		usort($fields, [self::class, 'sortByBoost']);
+
 		//table of units that are already targeted
 		$alreadyTargeted = array();
 		//create firing order for each weapon (target self)
 		//for each weapon find possible targets and add them to weapons' target list
-		//strongest weapons fire first, and only 1 field affects particular ship	
-		foreach(SparkFieldHandler::$sparkFields as $field){			
+		//strongest weapons fire first, and only 1 field affects particular ship
+		foreach($fields as $field){
 			if ($field->isDestroyed($gamedata->turn-1)) continue; //destroyed field does not attack
 			if ($field->isOfflineOnTurn($gamedata->turn)) continue; //disabled field does not attack
 			$shooter = $field->getUnit();
@@ -1580,6 +1586,10 @@ class SparkField extends Weapon implements DefensiveSystem{
 	
 	public function addTarget($newTarget){
 		$this->targetList[] = $newTarget;
+	}
+	//(2026-11-28) emptied by the handler before it fills the list for a turn
+	public function resetTargets(){
+		$this->targetList = array();
 	}
 
 	
@@ -1715,7 +1725,7 @@ class SparkField extends Weapon implements DefensiveSystem{
 		$this->damageMod -= $damageMod; 	
 		$this->boostable = $boostable;
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
-		SparkFieldHandler::addSparkField($this);//so all Spark Fields are accessible together, and firing orders can be uniformly created
+		//(no registry: SparkFieldHandler finds the fields of the game it resolves - fieldsOf)
 	}
 	
 	// ignore armor; advanced armor halves effect (due to weapon being Electromagnetic)
@@ -7270,6 +7280,10 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 	public function addTarget($newTarget){
 		$this->targetList[] = $newTarget;
 	}
+	//(2026-11-28) emptied by the handler before it fills the list for a turn
+	public function resetTargets(){
+		$this->targetList = array();
+	}
 
 	    public function setSystemDataWindow($turn){
 		    $boostlevel = $this->getBoostLevel($turn);
@@ -7445,7 +7459,7 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 			$powerReq = 0;
 		}
 		parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
-		PsychicFieldHandler::addPsychicField($this);//so all Psychic Fields are accessible together, and firing orders can be uniformly created
+		//(no registry: PsychicFieldHandler finds the fields of the game it resolves - fieldsOf)
 	}
 	
 
@@ -7478,15 +7492,21 @@ class PsychicField extends Weapon{ //Thirdspace weapons that operates similar to
 /*handles creation of firing orders for Psychic Fields*/
 class PsychicFieldHandler{
 	public $name = "PsychicFieldHandler";
-	private static $psychicFields = array();
-	private static $firingDeclared = false;
-	
-	
-	//should be called by every SparkField on creation!
-	public static function addPsychicField($weapon){
-		PsychicFieldHandler::$psychicFields[] = $weapon;		
+	/* (2026-11-28) the Spark Field handler's twin, fixed with it (see SparkFieldHandler): a constructor-filled static list never emptied and a
+	   per-PROCESS "already declared" flag. Now the fields of the game being resolved, once for each game load and turn. registryHarness H. */
+	private static $declared = null; //WeakMap: gamedata => the turn its orders were made for
+
+	//The Psychic Fields of $gamedata's units, in its order.
+	private static function fieldsOf($gamedata){
+		$fields = array();
+		foreach ($gamedata->ships as $ship){
+			foreach ($ship->systems as $system){
+				if ($system instanceof PsychicField) $fields[] = $system;
+			}
+		}
+		return $fields;
 	}
-	
+
 	//compares boost levels of fields
 	//	highest boost first
 	//	owner irrelevant, as weapon will damage everything in range except firing unit itself
@@ -7502,39 +7522,35 @@ class PsychicFieldHandler{
 	
 	
 	public static function createFiringOrders($gamedata){
-		if (PsychicFieldHandler::$firingDeclared) return; //already done!
-		PsychicFieldHandler::$firingDeclared = true;
-		
-		//apparently ships may be loaded multiple times... make sure fields in array belong to current gamedata!
-		$tmpFields = array();
-		foreach(PsychicFieldHandler::$psychicFields as $field){
-			$shooter = $field->getUnit();
+		//once for each game load and turn (every field of the game calls this - the first does the work)
+		if (PsychicFieldHandler::$declared === null) PsychicFieldHandler::$declared = new WeakMap();
+		if (isset(PsychicFieldHandler::$declared[$gamedata]) && PsychicFieldHandler::$declared[$gamedata] === (int)$gamedata->turn) return; //already done!
+		PsychicFieldHandler::$declared[$gamedata] = (int)$gamedata->turn;
+
+		//the fields of the game being resolved
+		$fields = array();
+		foreach(PsychicFieldHandler::fieldsOf($gamedata) as $field){
 			//if($field->isDestroyed($gamedata->turn-1)) continue; //destroyed weapons can be safely left out
 			if($field->isDestroyed($gamedata->turn)) continue; //actually at this stage - CURRENT turn should be indicated!
-			//is this unit defined in current gamedata? (particular instance!)
-			$belongs = $gamedata->shipBelongs($shooter);
-			if ($belongs){
-				$tmpFields[] = $field;
-			}			
+			$field->resetTargets(); //(a game object resolving a second turn: last turn's list is not this one's)
+			$fields[] = $field;
 		}
-		PsychicFieldHandler::$psychicFields = $tmpFields; 
-		
-		
+
+
 		//make sure boost level for all weapons is calculated
-		foreach(PsychicFieldHandler::$psychicFields as $field){
+		foreach($fields as $field){
 			$field->calculateBoostLevel($gamedata->turn);
 		}
-		
+
 		//sort all fields by boost
-		//usort(PsychicFieldHandler::$psychicFields, "self::sortByBoost");
-		usort(self::$psychicFields, [self::class, 'sortByBoost']);
+		usort($fields, [self::class, 'sortByBoost']);
 	
 		//table of units that are already targeted
 		$alreadyTargeted = array();
 		//create firing order for each weapon (target self)
 		//for each weapon find possible targets and add them to weapons' target list
 		//strongest weapons fire first, and only 1 field affects particular ship	
-		foreach(PsychicFieldHandler::$psychicFields as $field){			
+		foreach($fields as $field){			
 			if ($field->isDestroyed($gamedata->turn-1)) continue; //destroyed field does not attack
 			if ($field->isOfflineOnTurn($gamedata->turn)) continue; //disabled field does not attack
 			$shooter = $field->getUnit();  

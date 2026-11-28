@@ -66,6 +66,18 @@ class FireDecider
         $view = new AIView($gamedata, $botId, AIConfig::seatLevel($seat), AIConfig::seatSeed($seat));
         $entries = self::entries($view, self::plan($view));
 
+        /* W7: the Plasma Webs (PlasmaWebDecider) - hex orders of their own, Defensive at the hexes the enemy fires at the web's ship from,
+           Anti-Fighter at enemy flights within 3 on the batteries' charge. Decided after the guns: neither changes what the other is worth. */
+        $webs = PlasmaWebDecider::systems(PlasmaWebDecider::plan($view), $gamedata->turn);
+        if (count($webs) > 0) {
+            foreach ($entries as $index => $entry) {
+                if (!isset($webs[(int)$entry['id']])) continue;
+                foreach ($webs[(int)$entry['id']] as $webId => $system) $entries[$index]['systems'][$webId] = $system;
+            }
+        }
+        $line = PlasmaWebDecider::describe();
+        if ($line !== '') self::$lastSummary .= '; ' . $line;
+
         /* Stage T9, M2: the flights that started the battle in a hangar (the Orieni Hunter-Killers) are launched, as far as the bays'
            launch rates allow (HangarDecider) - a Fire-phase order, resolved at the end of the turn. */
         $launches = HangarDecider::launches($view);

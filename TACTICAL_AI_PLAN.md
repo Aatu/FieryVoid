@@ -2975,7 +2975,7 @@ the antimatter half of E4 have landed since. And the pairs found weapons no surv
 | Drazi Freehold (WotCR) | 27 | 100% | - |
 | Drazi Freehold | 29 (breaching pod hidden) | 97% → 100% with W2 | Particle Cutter x6 fired since W2 (2026-11-27 - the user had taken both Drazi off until G1 + W2; back with W2); the Claweagle's Grappling Claws (M14); Sky / Fanged Serpent and Armored Shuttle racks fire once missiles are bought |
 | Hurr Republic | 15 | 100% | Koeth racks with missiles |
-| Cascor Commonwealth | 14 | 97% | the Coqari Scout's Ion Field Generator x4 (hex-targeted - W7) |
+| Cascor Commonwealth | 14 | 97% | the Coqari Scout's Ion Field Generator x4 (hex-targeted - W7 polish; the user, 2026-11-28: later) |
 | Alacan Republic | 7 | 100% | ⚠️ no hull has a jump engine: the Fleet Checker never passes an Alacan fleet, so auto-compose falls back to another faction (the FAQ says so) - buy by hand |
 | Balosian Underdwellers | 19 (pod hidden) | 100% | - |
 | Belt Alliance | 23 | 100% | fighter rails are hangars to the AI |
@@ -3017,13 +3017,13 @@ shields, below).
 | Abbai Matriarchate | 19 | 100% | ✅ RELEASED 2026-11-27 - was BLOCKED: gravitic shields over the generator's capacity fail the page's Initial Orders commit ("too many active shields") | W1 ✅ |
 | Abbai Matriarchate (WotCR) | 28 | 92% (mine launchers idle - D4) | ✅ RELEASED 2026-11-27 - was BLOCKED by the shields, as above | W1 ✅ |
 | Brakiri Syndicracy | 50 | 94% | ✅ RELEASED 2026-11-27 (was BLOCKED by the shields); the Gravitic Lance hulls (Kaliva, Tashkava, Tashkavaton) HIDDEN until W2 (CPU_MISSING_SYSTEMS - the user's ruling) - ✅ unhidden with W2 the same day (all three are "rare": auto-compose never buys them, a player may); idle: Gravitic Mine x7 (hex) - D4; the Gravitic Shifter x8 (Pre-Firing) fired since W10 (2026-11-28) | W1 ✅ (W2 unhides the lance hulls; W10 ✅; W7 polish) |
-| Ipsha Baronies | 15 | (survey 93%) | Surge Cannon: the page COMBINES cannons and prices the shot its own way - 567 fire-pair differences on 13 hulls - ✅ W3 (2026-11-28): fire pair 0 differences, combined shots planned, ShipMover pair 0 differences; release awaits self-play and the user's OK. The Mag-Grav reactor left at default commits (the orders pair found no refusal) and the Spark Field fires by itself (the survey's "hex" is wrong) | W3 ✅ (W11 polish) |
+| Ipsha Baronies | 15 | (survey 93%) | Surge Cannon: the page COMBINES cannons and prices the shot its own way - 567 fire-pair differences on 13 hulls - ✅ W3 (2026-11-28): fire pair 0 differences, combined shots planned, ShipMover pair 0 differences; release awaits self-play and the user's OK. ~~The Mag-Grav reactor left at default commits (the orders pair found no refusal)~~ - WRONG (W11, 2026-11-28): the bot committed a deficit the page refuses on 76 of 114 boards, the oracle had only COUNTED them ("left alone"); W11 ports the fixed-power balance, so the bot now powers the cannons the reactor can feed, and decides the Spark Field (it fires by itself - the survey's "hex" is wrong) | W3 ✅ W11 ✅ |
 | Gaim Intelligence | 46 | 92% (after W4) | ✅ RELEASED 2026-11-28 - was: Packet Torpedo x60 (special range rule - ✅ W4); Particle Concentrator combining modes - 61 differences (✅ W3, 2026-11-28); one EW difference on the Shamor (orders pair - ✅ W4: the page's primary C&C on a tie); idle: fighter missile racks with no round bought (auto-compose buys a half load - M12), breaching pods (hidden) | W3 ✅ + W4 ✅ |
-| Hyach Gerontocracy | 18 | 95% | **BLOCKED** - Specialists must be chosen in the Deployment phase (the page's commit gate); the 2 stealth units (Alichi Kav / Tal) never act; Computer BFCP unused; Proximity Laser x6 | W5 |
+| Hyach Gerontocracy | 18 | 95% | **BLOCKED** - Specialists must be chosen in the Deployment phase (the page's commit gate); the 2 stealth units (Alichi Kav / Tal) never act; Computer BFCP unused; Proximity Laser x6 - ✅ fired since W7 (2026-11-28) | W5 |
 | Grome Autocracy | 11 | 62% | rail guns are magazine-fed direct fire (AmmoDirectWeapon, M16) - 58 mounts | W6 |
-| Pak'ma'ra Confederacy | 17 | 67% | Plasma Web x43 (hex-targeted - their main weapon); the Plasma Battery left at default commits (no refusal in the orders pair) | W7 (W11 polish) |
-| Vree Conglomerate | 21 | 87% | turret links (angular spread) on their heavy guns x16 (E10) - over the D1 bar, but it is the Antiproton Guns / Antimatter Cannons that idle; Antimatter Shredder x5 (hex) | W8 |
-| Kor-Lyan Kingdoms | 23 | 49% (survey) | Proximity Laser x16 (hex + launcher), Limpet Bore x8 (special targeting), mine launchers (D4), Grappling Claws; the D-racks' Interceptor rounds need nothing (the server intercepts with them - `ballisticIntercept`) | W7 + W9 |
+| Pak'ma'ra Confederacy | 17 | 67% | ✅ RELEASED 2026-11-28 with W7 (the user: "Release after gates") - was: Plasma Web x43 (hex-targeted - their main weapon); the Plasma Batteries now charged as the page charges them (W7); ~~a damaged reactor's deficit still not shed on a battery ship~~ - shed since W11 (the batteries' charge covers it first, as for a player) | W7 ✅ W11 ✅ |
+| Vree Conglomerate | 21 | 87% | turret links (angular spread) on their heavy guns x16 (E10) - over the D1 bar, but it is the Antiproton Guns / Antimatter Cannons that idle; Antimatter Shredder x5 (hex - the user, 2026-11-28: with W8, not W7) | W8 |
+| Kor-Lyan Kingdoms | 23 | 49% (survey) | Proximity Laser x16 - ✅ fired since W7 (2026-11-28; one system, the hex then the ship); Limpet Bore x8 (special targeting), mine launchers (D4), Grappling Claws; the D-racks' Interceptor rounds need nothing (the server intercepts with them - `ballisticIntercept`) | W7 ✅ + W9 |
 | Civilians | 76 | 98% | nothing blocking for most hulls (one Abbai liner has the shields); D5 - campaign neutrals - and an auto-composed Civilians fleet (liners, freighters) would be a strange skirmish opponent | the user's call |
 | Ancients (7) | - | - | D6: none in v1, one at a time | W12 |
 
@@ -3039,11 +3039,11 @@ oracle, a mutation pass, then the gate):
 | W4 | ✅ **Packet Torpedo range rule** (the rest of E4) - BUILT 2026-11-28, uncommitted ("W4 as built" below); Gaim released | Gaim (with W3) - released | The first 10 hexes free, then 1/2 a hex; its server `calculateRangePenalty` already matches the page | `'PacketTorpedo' => 'range'` in `AIView::PORTED_SPECIAL` (NOT FlexPacketTorpedo - see below); fire pair phase 1 over gaim; the Shamor's EW difference fixed at the same time | quarter session |
 | W5 | **Hyach handler** (E8) | Hyach | (1) Specialists chosen in Deployment (BLOCKING); (2) using them in later turns; (3) Computer BFCP; (4) the 2 stealth units; (5) Proximity Laser (W7) | Needs a RULING first - which Specialists by hull, and when to use them. DeployDecider picks them; Initial Orders uses them by rule; BFCP to the weapon class the ship fires most; the stealth units HIDDEN (a unit rule beside CPU_MISSING_SYSTEMS) until a stealth decision exists. Proof: deployerHarness (the Deployment gate) + the orders pair | 1-2 sessions |
 | W6 | **Magazine-fed direct fire** (M16 - AmmoDirectWeapon) | Grome | Rail-gun shells from a magazine, a mode per shell | E2's magazine half: `modes()` offers only shells the magazine holds and counts them down as the page's checkOutOfAmmo does; check whether auto-compose must buy shells | 1 session |
-| W7 | **Hex-targeted weapons, by family** (E5) | Pak'ma'ra (Plasma Web 43); Kor-Lyan with W9 (Proximity Laser 16); polish for Hyach (Proximity Laser 6), Vree (Shredder 5), Cascor (Ion Field 4), Brakiri (Gravitic Mine 7) | A hex choice per family | AoEDecider (the Narn Energy Mine) is the template: candidate hexes from the enemies' forecast ends, valued by what lands, the page's targetHex as oracle (fireOracle replayMines). The Plasma Web first (it releases a faction); the Proximity Laser needs its launcher pairing (`hasSpecialLaunchHexCalculation`) | 1 session a family |
+| W7 | **Hex-targeted weapons, by family** (E5) - ✅ the Plasma Web and the Proximity Laser BUILT 2026-11-28, uncommitted ("W7 as built" below); Pak'ma'ra released. The Shredder goes with W8, the Ion Field Generator and the Gravitic Mine later as polish (the user, 2026-11-28) | Pak'ma'ra (Plasma Web 43) - released; Kor-Lyan with W9 (Proximity Laser 16); polish for Hyach (Proximity Laser 6 - built), Vree (Shredder 5), Cascor (Ion Field 4), Brakiri (Gravitic Mine 7) | A hex choice per family | AoEDecider (the Narn Energy Mine) is the template: candidate hexes from the enemies' forecast ends, valued by what lands, the page's targetHex as oracle (fireOracle replayMines). The Plasma Web first (it releases a faction). ~~the Proximity Laser needs its launcher pairing~~ - the user, 2026-11-28: that was the OLD two-system laser (commented out of every hull); ProximityLaserNew is ONE system with split targeting, the hex first and then the ship | 1 session a family |
 | W8 | **Turret links** (E10 - angular spread) | Vree | The page's `getLinkedFiringBlock` for spread-linked turrets | Port the spread rule into AIView / FireDecider (a link's guns at targets within its spread); the fire pair over vree. Release with the Shredder idle | 1 session |
 | W9 | **Kor-Lyan odds and ends** (E11) | Kor-Lyan (with W7) | Limpet Bore Torpedo (special targeting - called shots at systems); mine launchers (D4 lets them idle) | Limpet Bore: a called-shot rule (⚠️ AIView never calls shots - the Expert Gunner trap in `calculateHitBase`); check the D-racks' Antifighter rounds when bought (already in BALLISTIC_ROUNDS) | 1 session |
 | W10 | ✅ **Brakiri Gravitic Shifter** (E6) - BUILT 2026-11-28, uncommitted ("W10 as built" below) | polish (Brakiri is released by W1) | A Pre-Firing weapon that turns a target | GravityNetDecider's pattern: a phase-5 decider valued by the same trade measure (a damaged side to the guns, a locked enemy's guns away) | 1 session |
-| W11 | **Power models** (E7) - polish, NOT blocking | better Ipsha / Pak'ma'ra play (the Vorlon capacitor for W12) | Mag-Grav (fixed-power) reactor; Plasma Battery; the Spark Field's boost | The orders pair found no commit refusal for either with power at default, so this is about USING the power (a damaged reactor's deficit, boosts, the battery's charge): port each page balance into PowerDecider::balance / understands (orders oracle) | 1 session |
+| W11 | ✅ **Power models** (E7) - BUILT 2026-11-28, uncommitted ("W11 as built" below) - with the user's additions: Hard boosts the weapons that boost for their shot (the Brakiri Bolt / Pulsar / Cutter, Yolu Agitator, Drazi / Raider Repeaters, Streib EM-Wave Disruptor), and the Pak'ma'ra deficit W7 left open | Ipsha (blocking after all - see below) - released after the gates; better Pak'ma'ra / Brakiri / Yolu / Drazi / Streib play (the Vorlon capacitor stays for W12) | Mag-Grav (fixed-power) reactor; Plasma Battery; the Spark Field's boost | ⚠️ The row's premise was WRONG: "the orders pair found no commit refusal" read the oracle's left-alone COUNTER, not its failures - on HEAD the bot committed a deficit the page refuses on 76 of 114 Ipsha boards (their hulls carry more Surge Cannons than the reactor powers). As built: PowerDecider::balance is the page's whole formula, BoostDecider prices the boosts, PowerDecider::sparkFields at every level | 1 session |
 | W12 | **Ancients, one at a time** (D6) | each its own | Kirishiac (94% - the nearest: orbitals dock/deploy, Gravitic Augmenter Pre-Firing, Hypergraviton Blaster ammunition and order count - 53 differences, self-repair at default); Triad (Photonic Prism Beam 73, Light Prism Beam 12, Hyperplasma Matrix 8 differences; the Hyperplasma Cutter splits in every mode; hex weapons; the Triumvirons have no usable gun; cooperative repair); Vorlons (Lightning Cannon / Lightning Guns - 293 differences; Discharge Guns split in every mode; power capacitor = W11; petals; 3 hulls with no usable gun); Torvalus (6 of 7 are stealth units - a stealth decision; Transverse Drive; Shade Modulator; the oracle page throws on the Black Dagger); Shadows (the Molecular Slicer hides 10 of 14 - M9; phasing, diffusers); Walkers (turret links, energy-draining field / net / mines, lightning arrays, sensor probes); Mindriders (never, unless ShipMover learns the drive) | The user picks the order; Kirishiac first by distance; W3 and W8 do part of the Vorlon / Triad / Walkers work | 2-4 sessions each |
 | - | **M1 Marines / M14 Grappling Claw** (unchanged) | unhides 45 boarding craft (every faction's breaching pods) | as in "Missing systems" | - | - |
 
@@ -3065,7 +3065,7 @@ if wanted sooner.
 - A random pick of Alacan or Small Races (no jump engine) falls through to the next faction on the list - Earth Alliance - silently, as any
   composition the checker refuses does (`Manager::autoComposeCpuSlot`).
 - The survey counts the Ipsha Spark Field as hex-targeted, but it fires by itself (`autoFireOnly` - weaponBlock's hextarget test comes first);
-  its boost is a power choice the AI does not make yet (W11).
+  its boost is a power choice ~~the AI does not make yet~~ made since W11 (PowerDecider::sparkFields, every level).
 - ✅ **Hard extended turns tripped `validateExtendedTurn[TRIPWIRE]`** ("cancelled an extended turn ('thrusters') with nothing changed since the
   begin"): 46 lines in 9 of the 36 Hard self-play games, a Hard EA v EA control too, and one ship looping for 28 turns (game 6314) - FIXED the
   same day: "The Hard extended-turn loop, second cause" below.
@@ -3817,7 +3817,7 @@ GraviticLance in particle.php / gravitic.php, ShipSystem::assignDamageReturnOver
 **Observations (not changed):**
 - ~~ParticleConcentrator::calculateHitBase's units slip~~ - FIXED the same day at the user's request ("W3 follow-ups" below).
 - A human teammate's Concentrator orders beside a bot ship can be combined with the bot's by the server - the bot cannot see them.
-- Ipsha: the Mag-Grav reactor and the Spark Field's boost are left at default (W11 polish). Gaim waits on W4 (the Packet Torpedo).
+- Ipsha: the Mag-Grav reactor and the Spark Field's boost are left at default (W11 polish) - done in W11, and NOT polish: see "W11 as built". Gaim waits on W4 (the Packet Torpedo).
 - The Vorlon Lightning Cannon / Lightning Guns and the Triad prism beams combine by other page rules (prongs, doMultipleFireOrders) - W12
   may add rows to AIView::COMBINING where they fit.
 
@@ -3918,6 +3918,258 @@ absorption - no player choice), FighterRail x1 (already flown by released Balosi
 **Gates:** fireRulesHarness **1,837 checks, 0 failed** (I5 / I7 / I5b / N11 included); fire pair over ipsha + gaim, Easy / Normal / Hard - 0
 differences, every planned group resolved by the engine at the planned chance. Replay corpus: the only recorded Concentrator shots (game 4080)
 are single (mode 1) - the combining path never ran there, so nothing recorded changes (not run: the local stack is down).
+
+#### W7 as built (2026-11-28) - the Plasma Web and the Proximity Laser; the Plasma Batteries charged; Pak'ma'ra released - uncommitted
+
+**The user's request (2026-11-28):** "Can you implement Item W7 now in the Tactical AI Plan, Hex-targeted weapons, by family. Note the Plan mentions
+Proximity Laser mentions launcher pairing but I suspect that was the old version which used two linked systems. The new version of Proximity Laser
+(and the only one still in use) is a single system that uses split targeting to do the hex-targeted shot as it's first shot and the direct laser
+shot as its second."
+
+**The user's rulings (asked 2026-11-28):**
+- **Scope:** the Plasma Web + the Proximity Laser now. The Antimatter Shredder goes with W8 (Vree needs both); the Ion Field Generator (Cascor) and the
+  Gravitic Mine (Brakiri) later, as polish.
+- **Web power: "Charge batteries"** - port the page's commit rule (spare reactor power into the Plasma Batteries, up to capacity); Anti-Fighter webs
+  draw on the stored charge; no web boosts.
+- **Defensive web: as proposed** - where it cuts the most expected enemy fire at its ship, priced by the engine with the web's order standing; an
+  enemy's fire counted in full at a ship it holds an OEW lock on, else shared over the bot's units its guns reach; greedy over the webs; Anti-Fighter
+  only when worth more than the best Defensive hex; every level alike - **"so long as it's only ever 1 Defensive Web shot per hex"**, and asked
+  again (a web protects only its OWN ship): **one per hex PER SHIP** - two ships may web one hex.
+- **Release:** "Release after gates" - Pak'ma'ra Confederacy on READY_FACTIONS once the gates are clean.
+
+**What the weapons are** (read from the engine and the page, not the plan's older notes):
+- **PakmaraPlasmaWeb** - a Fire-phase weapon aimed at a HEX in both modes (weaponManager.targetHex: an order a gun, 'normal', no unit, x / y).
+  Mode 1 DEFENSIVE (range 100, no power): a DefensiveSystem of the web's own ship - shots at THAT ship from the hex (direct fire from a unit there, a
+  ballistic launched from it) are -10 to hit and -2 damage for Laser, Antimatter and Particle weapons, from inside the web's arc; the ship's "Shield"
+  bucket keeps the strongest source, so two webs of one ship at one hex add nothing. Mode 2 ANTI-FIGHTER (range 3; 1 with ReducedRangeValue - a rule
+  that lives ONLY in the client, PakmaraPlasmaWeb.initializationUpdate): d6+2 plasma to every craft of every flight in the hex, friend or foe, once a
+  turn per flight (`$alreadyEngagedDirect`); the cloud stays into next Movement. It needs a point of power: a boost, or a Plasma Battery's charge -
+  the page's commit gate `shipManager.power.getPlasmaBatteryShipsNegativePower`, which only gates ships that CARRY a battery.
+- **ProximityLaserNew** (Kor-Lyan 10 hulls, Hyach 1; the old ProximityLaser + ProximityLaserLauncher pair is commented out of every hull) - Initial
+  Orders, two clicks: a HEX (doMultipleHexFireOrders: a ballistic 'Targeter' order, note 'split') within 30 hexes, in the laser's arc and in clear
+  sight; then, the system re-read (initializationUpdate: any arc, range 0, LoS not asked), a SHIP (doMultipleFireOrders: the laser order, one shot,
+  'Laser', note 'Split'; fire control null for fighters). The server fires FROM the Targeter's hex (getFiringHex - "first fire order is always hex
+  target"): the range penalty 1/2 a hex from it, no OEW, a sure miss if the line from the hex is blocked - and if the target ENDS more than 30 hexes
+  from where the shooter launched (Weapon::isInDistanceRange), which the page's preview does not show.
+- **The Plasma Batteries** - the server stores whatever charge the page posts at the Initial Orders commit (PlasmaBattery::generateIndividualNotes:
+  powerCurr = powerReceivedFromFrontEnd). **The bot posted none, so its batteries EMPTIED at its first commit** (the orders pair on HEAD: 150 of 150
+  batteries "the page posts a charge, the bot none"). The page posts (PlasmaBattery.doIndividualNotesTransfer, battery by battery in system order) the
+  reactor's surplus - the stored charge is in it, Reactor::effectCriticals adds it to outputMod in Initial Orders - each up to its capacity.
+
+**As built:**
+- **AIView::webShot($unit, $web, $hex, $mode)** - targetHex's tests for the web (Fire phase, the unit able to fire, whole / on / loaded / not stowed, no
+  order this turn, the arc, a clear line, the MODE's range with the critical's 2 off - `webRange`), the order's shape. Last turn's Anti-Fighter cloud
+  (a 'PersistentEffectPlasma' order of this turn on the web) is never seen in the Fire phase: TacGamedata::hideSystemFireOrders strips every
+  current-turn order of a direct-fire weapon from every viewer (the first build tolerated it; a mutant showed it is dead - removed).
+- **NEW `ai/deciders/PlasmaWebDecider.php`** (Fire phase, called from FireDecider::orders after the guns - neither changes what the other is worth):
+  `sources` (every hex the enemy fires at a ship from: units' hexes and ballistics' launch hexes - the weapon's own getFiringHex), `saved` (the damage
+  a Defensive order there saves: each enemy gun there that can reach the ship, loaded, `estimate` WITHOUT the web order and WITH it pushed on the web
+  - the engine's getHitChanceMod / getDamageMod read it - by `share`; each ballistic by `AIView::launched` both ways), `share` (1 at a ship the gun's
+  unit locks with OEW this turn - the enemy's EW of the turn is on every screen in the Fire phase - else 1 / the bot's units the gun reaches), `burns`
+  (Anti-Fighter: d6+2 to every live craft of every ENEMY flight in the hex not burnt by another web, each to what `Weapon::getSystemArmourComplete` -
+  plasma takes the better half off - and the flight's shields leave, no more than the craft has; 0 when a flight of the bot's side is there).
+  Greedy, as value (damage x worth a box): one order a web; one Defensive web a hex a ship; a flight one Anti-Fighter web; a ship's unboosted
+  Anti-Fighter webs within its batteries' charge (`charge` - the page's figure). A web with nothing worth doing stays idle (its intercept rating is 0).
+- **AIView::laserHex / laserShot / onEdgeFrom** - the laser's two clicks; laserShot prices the shot with the Targeter order put FIRST on the weapon
+  (the engine's own calculateHitBase: range from the hex, LoS from the hex, the 30-hex distance range) where the target stands - the page's preview -
+  or, with `$at`, at its guessed end (a movement row stood on it); 'autoMiss' says why the engine misses for sure ('distance', 'los').
+- **NEW `ai/deciders/ProximityLaserDecider.php`** (Initial Orders, after AoEDecider in TacticalAI::initialOrders): each enemy SHIP's straight-on guess
+  (AIView::straightOn, as AoEDecider), the legal hex within `AIConfig::PROXIMITY_HEX_RINGS` (2) of it whose shot at the guessed end is worth most (the
+  nearest the guess among equals - a hex beside it may meet a weaker section: fireRules Q1, 83% / 10.4 damage beside against 75% / 4.9 on it), the
+  launch floor (`BallisticDecider::floor`, now public), FireDecider::score greedy over the lasers; posted as the page's two orders, Targeter first.
+  Ammunition spent freely (the E2 ruling).
+- **PowerDecider::batteries($ship, $turn)** - the page's commit rule on PowerDecider::balance (no other power decision is made on a battery ship -
+  understands() - so its balance is the page's as loaded, the forced-off rows included); posted from TacticalAI::initialOrders as each battery's
+  `individualNotesTransfer`. A base is left alone (never a CPU unit; the page balances one its own way).
+- **Posture::usableGuns / AIView::weaponBlock**: a Proximity Laser is a gun the side can fight with ('proximity laser' - not in NEVER_FIRED; the
+  hextarget skip exempts it). The Plasma Web stays 'hex-targeted' there (it damages fighters only, within 3).
+- Logs: FireDecider's line adds "Plasma Webs: N defensive, M anti-fighter"; Initial Orders' adds "proximity lasers: N at M ships".
+- autoload: +2 lines (fvbuild -Autoload).
+
+**Harnesses (tests/ai, gitignored):**
+- fireHarness: Fire-phase web boards (batteries empty / 1 point / full by round; a boosted web one board in four; the ReducedRangeValue critical on
+  every web one board in four - no die thrown, every other hull's boards unchanged); every web x both modes x every enemy hex and the six round each
+  enemy flight; the plan checked (one order a web, one Defensive web a hex, Anti-Fighter within 3, within the charge counted independently, no flight
+  of the bot's there, each posted order its row's mode and hex) and posted through ShipPayload + validateFireOrders. Initial Orders laser boards: every
+  hex within 2 of each enemy's guess and 1 of where it stands, laserShot at every enemy from each legal hex; the plan's two orders posted and the
+  ENGINE's need for the posted pair = the planned one. A laser is emptied on its own rounds (one in four), so the rock boards judge its line of sight
+  (they shared the gatlings' "one in three" with the rock before - mutant M5 survived).
+- fireOracle.js: `replayWebs` (each hex clicked in its mode - set, re-read, targetHex - the orders compared; the plan clicked in together; the battery
+  gate after - player.js now loaded: getTurnDeployed reads the slot through playerManager) and `replayLasers` (the two clicks; the laser's chance with
+  the target's unseen DEW put back before rounding; the engine's sure misses counted, not compared).
+- ordersHarness + ordersOracle.js: the batteries' charge by round (none / a point / full; the first hit one board in four), the bot's posted charge
+  against the page's own doIndividualNotesTransfer battery for battery, and the server's battery receiving it.
+- fireRulesHarness NEW sections P (P1-P8) and Q (Q1-Q6).
+
+**Gates (2026-11-28):**
+- **Fire pair, Pak'ma'ra, Fire phase, Easy / Normal / Hard: 0 differences** - 4,634 web/hex/mode pairings clicked, 1,158 orders exactly as AIView has
+  them, 3,323 both refuse, 153 on units the bot leaves alone; 95 / 96 / 96 webs planned (90 Defensive, 5-6 Anti-Fighter), 53 battery gates passed.
+  Initial Orders, three levels: 0 differences.
+- **Fire pair, Kor-Lyan + Hyach, Initial Orders, three levels: 0 differences** - 12,705 hexes clicked, 2,380 Targeters exactly as AIView has them;
+  9,520 second clicks - 6,170 shots built and priced as AIView has them, 2,380 both refuse, 617 + 227 the engine misses for sure (distance / line of
+  sight); 58 planned lasers, both orders compared. Fire phase, three levels: 0 differences.
+- **Orders pair, Pak'ma'ra, three levels: 0 differences** - 150 batteries, 138 / 138 / 141 points of charge as the page posts them (36 on the
+  Urshtalu base, not judged). Kor-Lyan + Hyach: 0. Controls - fire pair EA + raiders + narn both phases, cascor + brakiri both phases, orders pair EA +
+  raiders: 0 differences.
+- **fireRulesHarness: 1,937 checks, 0 failed** (P: the Omega's hex 25.5 damage saved against the Tethys's 1.1; the lock share 1 / 0.5; the Uriktal's
+  five webs one order; two ships one hex; at an Aurora flight whose guns bear the Defensive web is worth MORE than Anti-Fighter (138 / 118 - Starfury
+  guns are Particle: -2 a hit), turned away it burns; the torpedo's launch hex. Q: from beside the guess, never beyond 30, never at a flight, not empty
+  or reloading, round a rock, a laser-only Koskova can fight).
+- **Mutants 14 / 14 caught** (after two board gaps found by them were closed): Anti-Fighter range 100; the critical ignored; no arc; laser LoS gone;
+  laser range +1; lasers at fighters; the charge ignored (99); every battery full; the batteries reversed; the laser's orders swapped; 'laser' for
+  'Laser'; the web orders posted in mode 1; the share always 1 (P2b); the cloud (dead code - removed, see above).
+- **Survey (2026-11-28):** Pak'ma'ra - 17 CPU hulls (5 OSATs / mines, the Urshtalu base and the breaching pod refused, as for every faction), **116
+  of 116 mounts fired or aimed (100%)**, every hull with a gun beside its webs. Kor-Lyan 42 hulls, 394 of 410 (96%) - only the Limpet Bores (W9) and
+  Grappling Claws (M14) idle; Hyach 246 of 246 (blocked by W5 all the same).
+- **ShipMover pair over pakmara: 11,974 plans agreed, 0 differed** (166 jump-outs through the page's button; 224,136 server checks).
+- **Auto-compose + the real Fleet Checker**: 384 Pak'ma'ra fleets, 384 composed clean, the checker passed 384.
+- **cpuLobbyHarness**: all checks passed.
+- **Decision time**: the webs of five Pak'ma'ra ships (~18 webs) against eight EA units, flights among them - 0.07 s (the guns' plan 0.09 s).
+- **Self-play** (`--budget=0`; FleetComposer Pak'ma'ra fleets at 2,500 points against EA's, Normal and Hard, 24x16 and 42x30, each side in each
+  seat; games 6452-6459, deleted afterwards): **8 PASS, 0 AI defects**; slowest ship decision 4.26 s (Hard 42x30, budget off). The webs fired **339
+  Defensive and 52 Anti-Fighter orders**; the batteries held their charge every turn (the Initial Orders notes mostly at a full 2, 4 or 6). **EA won all
+  eight**, the Pak'ma'ra keeping 0-15% of their fleet - and their GUNS fired only 116 shots in all (0-32 a game). See the observation below.
+
+**Observations (not changed):**
+- ⚠️ **The Pak'ma'ra lose to EA, their guns mostly silent** (self-play above: 8 of 8, 116 gun shots against 339 Defensive webs). Not a web defect -
+  FireDecider plans the guns before the webs and is unchanged - and the gun rules are sound where the guns reach (a probe: a Pshulshi's Fuser,
+  Mega and Medium Plasmas fire at 3-5 hexes; at 8 the Medium Plasmas wait for a closer turn, their damage falling with range; at 12 against an
+  Omega nothing fires into its Interceptors - 'not fired into the interceptors'). It is range: the slow, short-ranged plasma fleet is held at 8+ hexes
+  by EA's longer guns and missiles - the pattern 10.7 recorded for the Brakiri ("short-ranged pulsars ... fire/range tuning, not movement"). The
+  user's call: keep the release, or hold the Pak'ma'ra for a closing / plasma-range item first.
+- ~~⚠️ **A damaged Pak'ma'ra reactor's deficit is not shed**~~ - FIXED with W11 (the user: "we should resolve that as part of W11 too"):
+  PowerDecider answers for a battery ship, the charge counted in the balance as the page counts it; the orders pair's Pak'ma'ra "left alone, the
+  page would stop" went 39 -> 2 (the Urshtalu base). Was: PowerDecider makes no power decision on a battery ship (understands()), so the bot
+  commits a deficit the page would stop: 39 of the orders pair's 120 Pak'ma'ra boards (the reactor-crit rounds), exactly as many on HEAD.
+- The page's battery gate only gates a ship that carries a Plasma Battery: a battery-less ship's unboosted Anti-Fighter web is free on the server
+  too (PlasmaBattery::shipDrawPower finds none). Only the Thorka OSAT has webs and no battery; the bot never fires one unpowered.
+- The cloud's damage next Movement is not counted, and no decider steers flights round a cloud (the enemy's or the bot's own).
+- The page previews a Proximity Laser's chance where the engine will miss for sure (beyond 30 hexes of the launch, a blocked line from the hex) - a
+  human sees a figure the shot never gets.
+- AIView::damagePerHit takes a hit's armour without the weapon CLASS rules (Weapon::getSystemArmourComplete: plasma ignores the better half, Matter
+  all of it) - so every plasma and matter gun's damage is under-priced; PlasmaWebDecider::burns uses the class rule. Pre-existing, everywhere.
+- fireRulesHarness section O builds a FlexPacketTorpedo outside a ship (O1), which prints an Enhancements warning - W4's, harmless.
+
+#### W11 as built (2026-11-28) - power models: Mag-Grav, Plasma Batteries, the Spark Field, and Hard's weapon boosts - uncommitted
+
+**The user's request (2026-11-28):** "Can you implement Item W11 now in the Tactical AI Plan, Power models. Something I'd like to add to this item
+of the plan is the Brakiri (and some other factions I think) weapons that can be boosted for extra damage or pulses e.g Gravitic Bolt and Gravitic
+Pulsar. Can the Hard CPU consider boosting these when it has spare power (by deactivating out of arc weapons for example) and thinks it'll have a
+good shot on that turn." - with W7's open battery-ship deficit ("we should resolve that as part of W11 too") and "EA Interceptors may be useful to
+check, since they currently boost situationally already" (read as the pattern to follow: T7's interceptors() is unchanged, and its understands()
+now ignores the bot's own rows by tracking them, not by a flag).
+
+**The user's rulings (asked 2026-11-28):**
+- **Which weapons: "All of them"** - the Gravitic Bolt (Brakiri 106 mounts), Graviton Pulsar (133), Gravitic Cutter (6), Fusion Agitator (Yolu 32),
+  Particle Repeater (Drazi 21), Repeater Gun (Drazi / Raiders 26), EM-Wave Disruptor (Streib 9) - `AIConfig::BOOST_WEAPONS`. Not the Plasma Web (W7's
+  "no web boosts") nor the Interceptors (T7's own rule); the Abbai Particle Impeder (an EW boost) left at default.
+- **The cooldown: "Lost shots priced"** - boost only when the boosted shot now beats the plain shot now PLUS the shots the cooldown loses (each at
+  today's shot value x FIRE_HOLD_CONFIDENCE a turn ahead), a Bolt's / Pulsar's full boost's forced critical counted as a cost.
+- **The Spark Field:** "All should consider boosting for this unique system. Generally the damage to allies for Ipsha is minimal due to their EM
+  Hardened characteristic. However, not boosting/or deactivating the Spark Field until the enemy is likely to be in range is typical."
+- **The batteries: "Keep what webs need"** - Hard may spend battery charge on boosts but keeps a point for each Plasma Web that could fire
+  Anti-Fighter this turn.
+- **Release:** "Release after gates" for Ipsha (held since W3 for self-play and the user's OK).
+
+**What the systems are** (read from the engine and the page):
+- **Mag-Gravitic reactor** (`fixedPower`): power.js getReactorPower takes EVERY system's need off the output whatever is destroyed (a destroyed one
+  frees its need) - and the Ipsha hulls carry more than it gives: a Battleglobe 47 against 67 (20 Surge Cannons at 3), a Warsphere -34, a Boltglobe
+  -65. The page will not commit such a ship until enough is switched off. ⚠️ The plan's W3 / W11 rows said "the orders pair found no commit
+  refusal" - it had only COUNTED them (ordersOracle's "ships the bot leaves alone that the page would stop": 76 of 114 Ipsha boards on HEAD).
+- **Plasma Battery**: its charge is in the reactor's outputMod in Initial Orders (Reactor::effectCriticals), so the page's balance counts it - it
+  covers a deficit before anything is switched off. power.js checkBoostValid: on a Pak'ma'ra ship the sensors may not be boosted from it.
+- **Spark Field** (`autoFireOnly`): SparkFieldHandler hits every unit but its own ship within its radius of the ship's END hex - 2 + 2 a level,
+  d6+1 less a point a level (never below 0), armour ignored (advanced armour keeps half), structure never harmed; one field a unit, the least
+  boosted first; 2 power a level, up to 4. A Spark Curtain (custom enhancement, output above 0) is an anti-ballistic shield as well.
+- **The boost weapons** (each a type-2 row, 2 / 2 / 5 / 4 / 1 / 2 / 4 power a level): the Bolt 9 / 12 / 15, the Pulsar D2 / D3+1 / D3+2 pulses,
+  each with a cooldown of a turn a level (ForcedOfflineForTurns) and a forced critical at full boost; the Cutter 3d10+10 rake 8 and a turn's
+  cooldown; the Agitator +1d10 a level, no cooldown; a Repeater a shot a level (the Particle Repeater's only with an OEW lock), the Particle
+  Repeater a turn's cooldown per pair of shots past two, the Repeater Gun a turn an extra shot; the EM-Wave Disruptor a gun a level - it does no
+  damage, nothing in the AI fires it offensively, and each gun intercepts on its own. The page takes a boost off an unloaded gun (initBoostableInfo).
+
+**As built:**
+- **PowerDecider::balance** - the page's whole formula: fixed power, the battery's charge (in outputMod), this turn's boosts at countBoostPowerUsed's
+  prices (`boostUsed`: output+1, a number a level, 0 for a free one) and overloads. **understands()** no longer refuses a Mag-Grav reactor or a
+  Plasma Battery (still a base, a Power Capacitor - W12 - and a boost or overload the bot did not write: `self::$own` tracks every row it writes,
+  `ownRow()`).
+- **The deficit's order** (replan, Normal and Hard - which Surge Cannons an Ipsha ship powers, its every turn): a loaded gun's likely fire counts
+  in full when the enemy is in its arc AS THE UNITS STAND and at `AIConfig::SHED_TURN_SHARE` (0.5) where the ship would have to turn - ⚠️ asked
+  BEFORE nearer(), which can walk the two ships into one hex, where every bearing reads dead ahead (the first build shed the same cannons both
+  ways round). A Spark Field with no enemy likely in reach goes with the guns that reach nothing.
+- **NEW `ai/deciders/BoostDecider.php`**: `weaponOptions` (Hard - each boost weapon priced at every level on a copy, `AIView::boosted`, at its best
+  enemy, both closing at their speeds, half the ship's EW points locked on - none on a flight - an enemy out of arc as the ship stands at
+  `BOOST_TURN_SHARE`; only for a GOOD shot - FireDecider's floor; gain = boosted - plain - the cooldown's lost shots (none when FireDecider::lastShots
+  says the shot is its last) - the full boost's critical at `BOOST_CRIT_COST` 0.3 of a shot; the EM-Wave Disruptor as interception: a gun a level
+  while the enemy could put more interceptable shots on the ship than it has intercepting guns, worth its rating off each shot left uncovered);
+  the Spark board (`sparkBoard` - the ship flying straight on, every other unit spread round its straight-on guess as AoEDecider spreads it, an enemy
+  flight that could reach the ship also `SPARK_STRIKE_ODDS` 0.5 to end within a hex; `sparkValue` - enemies less friends, in value, a ship's hits at
+  `SPARK_SHIP_SHARE` 0.5; over what earlier fields cover); `webReserve`, `scannerBoostValid` (the page's battery rule), `loadQuirk`, `refresh`.
+- **PowerDecider::sparkFields** (EVERY level, after replan, before Hard's boosts): per field, the best level with a value above 0 the ship can pay
+  for (spare power, then guns that surely reach nothing - idle()); none -> the field OFF (a Spark Curtain's kept on) and what it frees switches the
+  deficit's systems back on, the last first (`giveBack`).
+- **PowerDecider::boost** (Hard): the order is now generator -> WEAPONS -> scanner -> engine while there is a fight; a weapon at the level of most
+  gain the budget and the idle guns can pay for; the budget less `webReserve`; the scanner refused where the page's battery rule would. A boosted
+  gun's live figures refreshed (`BoostDecider::refresh`) for the EW decided next.
+- **idle()** fixes: the Bolt's / Pulsar's normal load (loading time + boost levels - an old recharge rule) no longer hides them from idle() (Brakiri
+  Hard never switched an out-of-reach Bolt off before); weapons nobody aims (hextarget, autoFireOnly - a Spark Field, a Plasma Web) are never idle.
+- **AIView**: `boostLevel`, `boosted` (the copy), `setBoostRow`, `chainShots` - a Repeater's 1 + boost shots priced as the ENGINE fires them, each
+  at its stateless penalty (getPrevShotHitChanceMod; the stateful getShotHitChanceMod must never be asked - it reads the next estimate as a broken
+  chain). ⚠️ The rule's "a miss ends the chain" is NOT in the engine for an unsplit Repeater (nothing marks a miss), so the shots roll on their own.
+- Logs: Initial Orders' line adds "weapons +N" to the boosts and "Spark Fields: N off, +M boost levels". autoload +1 (BoostDecider - phpab via
+  autoload.sh in the fv-phpcheck image, the stack being down).
+
+**Harnesses (tests/ai, gitignored):** NEW `boostHarness.php` (sections A-F: the balance port, the Ipsha deficit both ways round, the weapon options -
+armour 6 boosts, 4 and 5 do not, a doomed ship does, the Pulsar holds, the Agitator with and without a good shot, a Repeater with and without a
+lock, the Repeater Gun's shots as the engine fires, the EM-Wave Disruptor, cooling and unloaded guns - Hard's pipeline at three levels, the Spark
+Field at three levels, the batteries' reserve and scanner rule); ordersOracle.js judges a Spark Field off as a DECISION (not power paid - as W1's
+shields), counts W11's levels, and names the hulls it would stop that the bot leaves alone.
+
+**Gates (2026-11-28):**
+- **Orders pair, every CPU-ready faction directory (39) + Ipsha, Easy / Normal / Hard: 0 differences** (~380,000 server checks; boosts clicked through
+  the page: Bolt 5, Pulsar 4, Particle Repeater 10, Repeater Gun 32, EM-Wave Disruptor 39, Fusion Agitator 18; Spark Fields 32-38 off, 13-16 levels).
+  "Left alone, the page would stop": Ipsha 76 -> 6 (the Ring Base), Pak'ma'ra 39 -> 2 (the Urshtalu base) - every one left is a base.
+- **Fire pair**: drazi, drazi_old, raiders, streib, yolu (Hard, phases 1 and 3) and brakiri + ipsha (Normal, phase 3): 0 differences.
+- **boostHarness 74 checks, 0 failed; mutants 18 / 18 caught** (two found board gaps first - the give-back and the critical's cost - closed with
+  C2b and E6): fixed power ignored; boost costs ignored; no arc share; no cooldown cost; the last shot ignored; the Repeater's lock ignored; its
+  penalties ignored; no web reserve; the scanner rule off; fields never off; no give-back; fields' claims ignored; a curtain switched off; no
+  good-shot floor; no critical cost; no cooldown at all; the reserve off the budget; the field's centre misplaced.
+- levelsHarness 467, fireRulesHarness 1,937: 0 failed. Decision time (orders harness): Ipsha 25 ms, Brakiri Hard 21 ms a decision.
+- **Self-play** (`--budget=0`; each W11 faction against EA's Omega / Hyperion / Tethys / Aurora flight - Normal on 24x16 with the faction in seat 1,
+  Hard on 42x30 in seat 2; games 6469-6480, deleted afterwards): **12 PASS, 0 AI defects**, slowest ship decision 5.93 s (Hard 42x30, budget off).
+  In the games: Ipsha shed 8-28 systems a turn (the cannons the reactor cannot feed), fields switched off and once boosted; Brakiri Hard boosted
+  Bolts once (+3) - the cooldown price at work; Yolu Agitators, Drazi Repeaters and Streib Disruptors every few turns (+1 .. +10 levels a turn);
+  Pak'ma'ra Hard boosts on the engine and scanner. Results: EA won 9, Streib Hard and Yolu Normal won theirs, Yolu Hard hit the turn cap ahead;
+  the Ipsha lost both (0% left).
+- **Ipsha released** (the user: "Release after gates"): 'Ipsha Baronies' on AIConfig::READY_FACTIONS (34 factions) and docs/faq.html.
+  Auto-compose + the real Fleet Checker: 384 Ipsha fleets, 316 composed clean, the checker passed 316 (68 at points / dates with no Ipsha hull
+  carrying a jump engine - the server refuses those, as for every faction). cpuLobbyHarness: all checks passed (`fv-phpcheck --network
+  fieryvoid_default`; inside fieryvoid-php-1 the two games-list checks read the 2 s APCu list cache - not a defect).
+- **Replay corpus: 242 pass, 1 fail - game 3676**, W10's known difference (the shifter registry fix; its re-record awaits the user's OK) - nothing
+  from W11. (After the Spark Field engine fix and the baseline's re-record: 246 / 0 - see the observations.)
+
+**Observations (not changed):**
+- The engine does not enforce the Repeaters' chain miss for an unsplit shot (above) - the bot prices what the engine does; if the engine is fixed,
+  AIView::atChance's chain branch must follow it.
+- Movement does not know the Spark Field: ShipDecider neither steers an Ipsha ship to put an enemy flight inside its radius nor keeps the bot's own
+  flights out of it; the boost is decided in Initial Orders on the straight-on guess.
+- The EM-Wave Disruptor is never fired offensively (a dropout is not valued anywhere in the AI); its boost buys interception only.
+- A Spark Field level is paid only from spare power and guns that surely reach nothing - an Ipsha ship in a fight, its deficit already shed,
+  rarely has either, so it boosts mostly when systems are lost or the enemy is still far.
+- ~~⚠️ SparkFieldHandler's statics are never reset~~ - **FIXED the same day at the user's request** ("Can we just fix this now, since we've
+  identified it and it could bite us in future"), with its twin PsychicFieldHandler (the custom Thirdspace faction - the same code, the user's
+  2026-11-23 "pre-emptively fix these too" precedent): `$firingDeclared` stayed true after the first Fire resolution of a PHP process and the
+  constructor-filled `$sparkFields` / `$psychicFields` grew with every load - in ONE long process (the self-play harness, an AI driver run that
+  resolves two Fire phases, T10's CPU-v-CPU battles) the fields fired in the first Fire phase only, and an Ipsha self-play game peaked at 532 MB
+  (1,138 MB over 47 turns). Now (specialWeapons.php, the registries' pattern of 2026-11-23 - GravityNetHandler, MindriderHangar): the fields of
+  the game being resolved (`fieldsOf`), the orders made once a game LOAD and turn (`$declared`, a WeakMap gamedata => turn), each field's target
+  list emptied first (`resetTargets`). NEW registryHarness section H (both handlers: nothing of a dropped game held; a second load in the same
+  process fires; asked twice, nothing added; the same game a turn on, orders again and the list refilled, not doubled): 32 checks pass, and
+  against HEAD's specialWeapons.php 8 of H's 10 fail. After the fix the Ipsha self-play games peak at 92 MB (Hard, 42x30) / 76 MB (Normal) - and,
+  their fields now firing every turn, EA kept 77-81% of its fleet where it had kept 96-100%: self-play had been UNDER-rating the Ipsha.
+  Replay corpus with the fix: **246 passed, 0 failed** (the baseline had been re-recorded at 22:43 - not by this session - adding 5828, 5911,
+  6197 and taking 3676's W10 difference in; no W11 self-play game is in it).
+- The Ipsha lost both self-play games to EA (as the Pak'ma'ra in W7) - **expected, the user (2026-11-28): "Higher Tier factions like Ipsha
+  (Tier 3) will be expected to lose against a Tier 1 faction like EA. So this seems normal in Human Vs. Human battles too."** Release kept.
 
 ### 10.11 Stage T8 - the skirmish release (2026-11-22) - COMPLETE (user, 2026-11-22), uncommitted
 

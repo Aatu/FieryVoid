@@ -249,6 +249,10 @@ class AIView
         if ((bool)$weapon->ballistic !== $this->ballistics) return $weapon->ballistic ? 'ballistic' : 'direct fire';
         if ($weapon instanceof AmmoMissileRackS) return $this->rackBlock($unit, $weapon, $fighter);
         if ($weapon->preFires) return 'pre-firing weapon';
+        /* W7: the hex weapons the bot aims by their own deciders - never offered as plain shots or launches, but fired (firesKind: not in
+           NEVER_FIRED - a Proximity Laser is a gun the side can fight with, Posture::usableGuns). The Plasma Web stays 'hex-targeted' there:
+           it damages fighters only, at 3 hexes. */
+        if ($weapon instanceof ProximityLaserNew) return 'proximity laser';
         if ($weapon->hextarget || !empty($weapon->hextargetArray)) return 'hex-targeted';
         if ($weapon->autoFireOnly || !empty($weapon->autoFireOnlyArray)) return 'fires by itself';
         //stage T9 (E1): only a weapon that splits in EVERY mode - see splitsIn(); the Ballistic Torpedo's split is ported (M8 - torpedoShot)
@@ -721,6 +725,131 @@ class AIView
         return array('mode' => (int)$weapon->firingMode, 'orders' => max(1, (int)$weapon->guns), 'shots' => (int)$weapon->defaultShots, 'damageclass' => strtolower($type));
     }
 
+    /* W7 (TACTICAL_AI_PLAN.md 10.10, "W7 as built") - the PLASMA WEB (Pak'ma'ra): a Fire-phase weapon aimed at a HEX in both its modes,
+       1 Defensive (at the hex an enemy fires from: its shots at the web's own ship -10 to hit, -2 damage for Laser, Antimatter and
+       Particle - PakmaraPlasmaWeb::getDefensiveHitChangeMod / getDefensiveDamageMod) and 2 Anti-Fighter (d6+2 to every craft in the hex,
+       PakmaraPlasmaWeb::fire). Can $web of $unit be fired at $hex in $mode now, as weaponManager.targetHex takes it? The page's tests: the
+       Fire phase, the unit able to fire (unitBlock - stricter than the page, as everywhere), the web whole, switched on, not stowed and
+       loaded, no order on it this turn (the bot never re-aims one; last turn's Anti-Fighter CLOUD - a 'PersistentEffectPlasma' order of this
+       turn on the web - is stripped from every viewer in the Fire phase, TacGamedata::hideSystemFireOrders, so it is never seen here); the
+       hex inside its arc, a clear line (a blocked one ENDS the page's click), and within the MODE's range: 100, 3 - or with a
+       ReducedRangeValue critical 2 less, never under 1 (PakmaraPlasmaWeb.initializationUpdate, the client's own rule: the server keeps
+       none). Null when the page would make no order; else array('mode', 'orders', 'shots', 'damageclass') - its plain loop: an order a
+       gun, 'normal', at no unit, the hex in x / y. The web is LEFT IN $mode. */
+    public function webShot($unit, Weapon $web, OffsetCoordinate $hex, $mode)
+    {
+        if ($this->ballistics || !($web instanceof PakmaraPlasmaWeb) || !isset($web->firingModes[(int)$mode])) return null;
+        if ((int)$this->gamedata->phase !== 3 || $this->unitBlock($unit) !== null) return null;
+        if ($web->isDestroyed() || $web->isOfflineOnTurn($this->turn) || $web->stowed || !$this->loaded($web)) return null;
+        if ($web->firedOnTurn($this->turn) || count($this->ordersThisTurn($web)) > 0) return null;
+        if ((int)$web->firingMode !== (int)$mode) $web->changeFiringMode((int)$mode);
+        if (!$this->onArcHex($unit, $web, $hex)) return null;
+        $from = $unit->getHexPos();
+        if (!$web->ignoresLoS && count($this->blocked) > 0 && Mathlib::isLoSBlocked($from, $hex, $this->blocked)) return null;
+        $range = self::webRange($web, $mode, $this->turn);
+        if ($range != 0 && $from->distanceTo($hex) > $range) return null;
+        $type = isset($web->data['Weapon type']) ? (string)$web->data['Weapon type'] : (string)$web->weaponClass;
+        return array('mode' => (int)$mode, 'orders' => max(1, (int)$web->guns), 'shots' => (int)$web->defaultShots, 'damageclass' => strtolower($type));
+    }
+
+    //A Plasma Web's range in $mode as the page has it (webShot): the mode's, and for Anti-Fighter a ReducedRangeValue critical's 2 off (at least 1).
+    public static function webRange(Weapon $web, $mode, $turn)
+    {
+        $range = isset($web->rangeArray[(int)$mode]) ? (int)$web->rangeArray[(int)$mode] : (int)$web->range;
+        if ((int)$mode !== 2) return $range;
+        foreach ($web->criticals as $crit) {
+            //shipManager.criticals.countCriticalOnTurn: begun by this turn, not ended before it
+            if ($crit->phpclass === 'ReducedRangeValue' && (int)$crit->turn <= $turn && ((int)$crit->turnend === 0 || (int)$crit->turnend >= $turn)) return max(1, $range - 2);
+        }
+        return $range;
+    }
+
+    /* W7 - the PROXIMITY LASER (Kor-Lyan, Hyach - ProximityLaserNew: the one system that replaced the launcher pair; its old two-system
+       form is commented out of every hull). A player fires it in Initial Orders in TWO clicks, both ported here and judged by fireOracle.js
+       (replayLasers):
+         1. a HEX (weaponManager.targetHex -> its doMultipleHexFireOrders): a 'ballistic' order at no unit, the hex in x / y, damage class
+            'Targeter' - the hex the laser will fire FROM (ProximityLaserNew::getFiringHex) - laserHex();
+         2. a SHIP (weaponManager.targetShip -> doMultipleFireOrders, once initializationUpdate has turned the weapon into one aimed at
+            units: any arc, no range, line of sight not asked): the laser order at it, damage class 'Laser', one shot - laserShot().
+       laserHex: the page's tests for the first click - Initial Orders, the unit able to fire, the laser whole, switched on, loaded, with a
+       shot of ammunition left (checkOutOfAmmo) and no order this turn; the hex inside its arc, a clear line from where the unit stands (a
+       blocked one ENDS the click), within its range of 30 from it. Null when it cannot; else the order's array('mode', 'shots',
+       'damageclass' => 'Targeter'). */
+    public function laserHex($unit, Weapon $laser, OffsetCoordinate $hex)
+    {
+        if (!$this->ballistics || !($laser instanceof ProximityLaserNew) || !$laser->hextarget) return null;
+        if ($this->unitBlock($unit) !== null) return null;
+        if ($laser->isDestroyed() || $laser->isOfflineOnTurn($this->turn) || $laser->stowed || !$this->loaded($laser)) return null;
+        if ((int)$laser->ammunition <= 0) return null;
+        if ($laser->firedOnTurn($this->turn) || count($this->ordersThisTurn($laser)) > 0) return null;
+        if (!$this->onArcHex($unit, $laser, $hex)) return null;
+        $from = $unit->getHexPos();
+        if (!$laser->ignoresLoS && count($this->blocked) > 0 && Mathlib::isLoSBlocked($from, $hex, $this->blocked)) return null;
+        if ((int)$laser->range != 0 && $from->distanceTo($hex) > (int)$laser->range) return null;
+        return array('mode' => (int)$laser->firingMode, 'shots' => (int)$laser->defaultShots, 'damageclass' => 'Targeter');
+    }
+
+    /* The second click, with the first one's hex: may the laser fire FROM $hex at $target, and what does the page price it at? The page's
+       tests (targetShip, the weapon now any-arc, unlimited, LoS-blind): a unit it may target (an enemy - the bot's - not a mine, nor terrain
+       too large to shoot), the fire control for its size - none for fighters - and nothing else. The chance is the engine's own
+       (ProximityLaserNew::calculateHitBase with the Targeter order standing first on the weapon, as the server resolves it: the range
+       penalty counted from the hex, no OEW, and a sure miss when the line from the hex to the target is blocked) where $target stands now -
+       what the page previews; $at (an OffsetCoordinate) prices it where the target is guessed to END instead - the decider's question.
+       Null when the page would make no order; else array('mode', 'chance', 'damage', 'shots' => 1, 'damageclass' => 'Laser', 'distance' -
+       from the hex). The Targeter order is taken off the weapon again, and the target put back. */
+    public function laserShot($unit, Weapon $laser, OffsetCoordinate $hex, $target, ?OffsetCoordinate $at = null)
+    {
+        $targeter = $this->laserHex($unit, $laser, $hex);
+        if ($targeter === null) return null;
+        if ($target->team == $unit->team || !empty($target->mine) || !empty($target->Huge) || $target->isTerrain()) return null;
+        $fc = $laser->fireControl;
+        $index = ($target instanceof FighterFlight) ? 0 : (($target->shipSizeClass < 2) ? 1 : 2);
+        if (!isset($fc[$index])) return null;
+
+        $first = new FireOrder(-1, 'ballistic', $unit->id, -1, $laser->id, -1, $this->turn, $targeter['mode'], 100, 0, $targeter['shots'], 0, 0, (int)$hex->q, (int)$hex->r, 'Targeter');
+        $kept = $laser->fireOrders;
+        $laser->fireOrders = array_merge(array($first), $kept);
+        $moved = false;
+        if ($at !== null && !$at->equals($target->getHexPos())) {
+            $last = $target->getLastMovement();
+            $target->movement[] = new MovementOrder(-1, 'move', new OffsetCoordinate($at->q, $at->r), 0, 0, (int)$last->speed, (int)$last->heading, (int)$last->facing, false, $this->turn, 0, 0);
+            $moved = true;
+        }
+        try {
+            $order = new FireOrder(-1, 'ballistic', $unit->id, $target->id, $laser->id, -1, $this->turn, $targeter['mode'], 0, 0, 1, 0, 0, null, null, 'Laser');
+            $answers = $this->hitBase($laser, $unit, $target, $order);
+            if (count($answers) == 0) return null;
+            $distance = $hex->distanceTo($target->getHexPos());
+            $chance = 0;
+            $damage = 0;
+            foreach ($answers as $answer) {
+                $chance += $answer['weight'] * $answer['needed'];
+                $hit = $this->damagePerHit($laser, $unit, $target, $answer['loc'], $distance, $answer['needed']);
+                $damage += $answer['weight'] * $this->atChance($laser, $hit, max(0, min(100, $answer['needed'])));
+            }
+            /* 'edge': on a line between two sections - the engine ROLLS the section there (hitBase priced the roll's expectation).
+               'autoMiss': why the engine's need is a sure miss the page's preview does not show - 'distance' (the target more than the
+               laser's 30 hexes from where the shooter launched: Weapon::isInDistanceRange), 'los' (the line from the hex blocked:
+               ProximityLaserNew::calculateHitBase) - or null. */
+            $autoMiss = null;
+            $reach = max((int)$laser->range, (int)$laser->distanceRange);
+            $launch = $unit->getLastTurnMovement($this->turn);
+            if ($reach > 0 && $launch && Mathlib::getDistanceHex($launch->position, $target) > $reach) $autoMiss = 'distance';
+            else if (count($this->blocked) > 0 && Mathlib::isLoSBlocked($hex, $target->getHexPos(), $this->blocked)) $autoMiss = 'los';
+            return array('mode' => $targeter['mode'], 'chance' => (int)round($chance), 'damage' => $damage, 'shots' => 1, 'damageclass' => 'Laser', 'distance' => $distance,
+                'edge' => count($answers) > 1 || $this->onEdgeFrom($hex, $target), 'autoMiss' => $autoMiss);
+        } finally {
+            $laser->fireOrders = $kept;
+            if ($moved) array_pop($target->movement);
+        }
+    }
+
+    //onEdge() for a shot from a HEX (the Proximity Laser's): is the hex exactly on a line between two of the target's sections?
+    public function onEdgeFrom(OffsetCoordinate $hex, $target)
+    {
+        return fmod((float)$target->getBearingOnPos(Mathlib::hexCoToPixel($hex)), 30) == 0;
+    }
+
     /* Stage T9, M6 - the GRAVITY NET (Pre-Firing). A player fires one in TWO clicks, both ported here and judged by fireOracle.js
        (replayNets):
          1. the unit (weaponManager.targetShip -> GravityNet.doMultipleFireOrders): one 'prefiring' order at it, damage class
@@ -948,6 +1077,7 @@ class AIView
         $order = new FireOrder(-1, $ballistic ? 'ballistic' : 'normal', $unit->id, $target->id, $weapon->id, -1, $this->turn, $mode, 0, 0, $weapon->defaultShots, 0, 0, null, null, null);
         $answers = $this->hitBase($weapon, $unit, $target, $order);
         if (count($answers) == 0) return null;
+        $chain = self::chainShots($weapon, $unit, $target, $this->turn); //W11: a Repeater's boosted shots
         $chance = 0;
         $expected = 0;
         $hitLoc = null;
@@ -957,7 +1087,7 @@ class AIView
         foreach ($answers as $answer) {
             $hit = $this->damagePerHit($weapon, $unit, $target, $answer['loc'], $distance, $answer['needed']);
             $chance += $answer['weight'] * $answer['needed'];
-            $expected += $answer['weight'] * $this->atChance($weapon, $hit, $answer['needed'], $pulses);
+            $expected += $answer['weight'] * $this->atChance($weapon, $hit, $answer['needed'], $pulses, null, $chain);
             if ($answer['weight'] > $likeliest) {
                 $likeliest = $answer['weight'];
                 $hitLoc = $answer['loc'];
@@ -980,6 +1110,7 @@ class AIView
             'edge' => $this->onEdge($unit, $target)
         );
         if ($pulses !== null) $shot['pulses'] = (int)$pulses;
+        if ($chain !== null) $shot['chain'] = $chain; //W11: re-priced as a chain after interception too (damageAfter)
         //W2: a sustained sequence's second shot ('sustaining' - FireDecider::holdSlow), or a first shot and the follow-up it should bring
         if (count($this->sustainedTargets($weapon)) > 0) $shot['sustaining'] = true;
         else if ($this->startsSequence($weapon, $mode)) $shot['followUp'] = $this->followUp($weapon, $unit, $target, $shot, $distance);
@@ -1014,7 +1145,7 @@ class AIView
         if ($intercept > 0 && self::rollScaled($weapon) && isset($shot['needed'])) {
             $perHit = max(0.5, $perHit + $this->rollDamage($weapon, $shot['needed'] - $intercept) - $this->rollDamage($weapon, $shot['needed']));
         }
-        return $this->atChance($weapon, $perHit, $chance, isset($shot['pulses']) ? $shot['pulses'] : null) / max(1, (int)$weapon->guns);
+        return $this->atChance($weapon, $perHit, $chance, isset($shot['pulses']) ? $shot['pulses'] : null, null, isset($shot['chain']) ? $shot['chain'] : null) / max(1, (int)$weapon->guns);
     }
 
     /* Does the shooter sit exactly on a line between two of the target's sections or profiles
@@ -1365,18 +1496,27 @@ class AIView
        adds pulses); $pulses: atChance's. */
     private function expected(Weapon $weapon, $unit, $target, $chance, $hitLoc, $distance, $needed = null, $pulses = null)
     {
-        return $this->atChance($weapon, $this->damagePerHit($weapon, $unit, $target, $hitLoc, $distance, $needed), $chance, $pulses, $needed);
+        return $this->atChance($weapon, $this->damagePerHit($weapon, $unit, $target, $hitLoc, $distance, $needed), $chance, $pulses, $needed, self::chainShots($weapon, $unit, $target, $this->turn));
     }
 
     /* The same, given what one hit does: every gun, every shot (or pulse) at $chance percent. The weapon's mode is the shot's.
        $pulses: the most pulses one roll lands, when that is not the weapon's own maxpulses (stage T9, M8 - a torpedo volley).
-       $needed: the need unclipped (expected()), else $chance is taken as the need. */
-    private function atChance(Weapon $weapon, $perShot, $chance, $pulses = null, $needed = null)
+       $needed: the need unclipped (expected()), else $chance is taken as the need.
+       $chain (W11 - chainShots): a Repeater's shots as the engine fires them - each at its own penalty (getPrevShotHitChanceMod, the
+       stateless half of the weapon's getShotHitChanceMod - the stateful half must never be asked here: it carries its last answer over
+       and would read the next estimate as a broken chain). ⚠️ The rule's "a miss ends the chain" is NOT in the engine for an unsplit
+       Repeater (nothing marks a miss - fire() resets the marker and the loop only ever finds the sequence intact), so each shot rolls on
+       its own; only the Particle Repeater's split shots (Gunsights) break on a miss. Priced as the engine fires, not as the rule reads. */
+    private function atChance(Weapon $weapon, $perShot, $chance, $pulses = null, $needed = null, $chain = null)
     {
         $expected = 0;
         if ($weapon->damageType === 'Pulse') {
             //one roll; the engine's count of pulses for it (expectedPulses)
             $expected = $perShot * $this->expectedPulses($weapon, ($needed !== null && $chance > 0) ? max($chance, $needed) : $chance, $pulses);
+        } else if ($chain !== null) {
+            for ($i = 0; $i < $chain; $i++) {
+                $expected += $perShot * max(0, min(100, $chance - $weapon->getPrevShotHitChanceMod($i))) / 100;
+            }
         } else {
             $shots = max(1, (int)$weapon->defaultShots);
             for ($i = 0; $i < $shots; $i++) {
@@ -2005,6 +2145,65 @@ class AIView
         }
         if ($best !== null && (int)$copy->firingMode !== (int)$best['mode']) $copy->changeFiringMode((int)$best['mode']);
         return $best;
+    }
+
+    // ------------------------------------------------------------------ W11: boosts
+
+    /* W11 - the boost levels $system carries on $turn (shipManager.power.getBoost: its type-2 rows of the turn, summed). */
+    public static function boostLevel($system, $turn)
+    {
+        $levels = 0;
+        foreach ($system->power as $power) {
+            if ((int)$power->turn === (int)$turn && (int)$power->type === 2) $levels += (int)$power->amount;
+        }
+        return $levels;
+    }
+
+    /* W11 - how many shots a Repeater (Particle Repeater, Repeater Gun) fires at $target this turn, when boosted past one - as its own
+       fire() sets them: 1 + its boost, and the Particle Repeater's extra shots only with an OEW lock of the shooter's on the target
+       ("providing you have a OEW lock"). Null for every other weapon, and for a Repeater firing its one plain shot. */
+    public static function chainShots(Weapon $weapon, $unit, $target, $turn)
+    {
+        if (!($weapon instanceof ParticleRepeater) && !($weapon instanceof RepeaterGun)) return null;
+        $shots = 1 + self::boostLevel($weapon, $turn);
+        if ($shots > 1 && $weapon instanceof ParticleRepeater && $unit instanceof BaseShip && $unit->getOEW($target, $turn) < 1) $shots = 1;
+        return ($shots > 1) ? $shots : null;
+    }
+
+    /* W11 - $weapon as it would stand BOOSTED $levels this turn, on a COPY (the live weapon is never touched - PowerDecider::boostedState's
+       lesson): its type-2 rows of the turn replaced by one of $levels, then setSystemDataWindow, as prepareForPlayer's beforeTurn sweep
+       runs it (the Gravitic Bolt's damage, the Graviton Pulsar's pulses, the Gravitic Cutter's dice and rake, the Fusion Agitator's dice,
+       the EM-Wave Disruptor's guns, the Spark Field's radius and damage), and the live weapon's mode. Remembered for the view's life. A
+       Repeater's extra shots are read from the copy's rows (chainShots). */
+    public function boosted(Weapon $weapon, $levels)
+    {
+        $key = spl_object_id($weapon) . ':boost:' . (int)$levels;
+        if (!isset($this->charged[$key])) {
+            $copy = clone $weapon;
+            self::setBoostRow($copy, (int)$this->turn, (int)$levels);
+            $copy->setSystemDataWindow($this->turn);
+            if ((int)$copy->firingMode !== (int)$weapon->firingMode) $copy->changeFiringMode((int)$weapon->firingMode);
+            $this->charged[$key] = $copy;
+        }
+        return $this->charged[$key];
+    }
+
+    /* W11 - $system's type-2 rows of $turn replaced by ONE of $levels (none at 0): the shape the page posts (power.setBoost keeps one
+       row a system and counts its amount). Returns the new row, or null. */
+    public static function setBoostRow($system, $turn, $levels)
+    {
+        $rows = array();
+        foreach ($system->power as $power) {
+            if (!((int)$power->turn === (int)$turn && (int)$power->type === 2)) $rows[] = $power;
+        }
+        $row = null;
+        if ($levels > 0) {
+            $unit = method_exists($system, 'getUnit') ? $system->getUnit() : null;
+            $row = new PowerManagementEntry(-1, $unit ? $unit->id : 0, $system->id, 2, $turn, (int)$levels);
+            $rows[] = $row;
+        }
+        $system->power = $rows;
+        return $row;
     }
 
     // ------------------------------------------------------------------ W2: sustained fire

@@ -365,7 +365,8 @@ class AIConfig
        Brakiri joined 2026-11-27 after W1 (PowerDecider::shields - the shield generator's commit gate), the Brakiri's Gravitic Lance hulls
        hidden until W2 (CPU_MISSING_SYSTEMS). W2 (sustained fire, the same day) brought both Drazi back and unhid the Lance hulls.
        The Gaim Intelligence joined 2026-11-28 after W3 (the Particle Concentrator's combined shots) and W4 (the Packet Torpedo's
-       range rule - AIView::PORTED_SPECIAL) - the user: "activate the Gaim faction for AI players". */
+       range rule - AIView::PORTED_SPECIAL) - the user: "activate the Gaim faction for AI players". The Ipsha Baronies joined 2026-11-28
+       after W11 (the Mag-Grav reactor's fixed power - their hulls carry more Surge Cannons than it powers - and the Spark Field). */
     const READY_FACTIONS = array('Earth Alliance', 'Raiders', 'Dilgar Imperium', 'Minbari Federation', 'Narn Regime', 'Centauri Republic',
         'Centauri Republic (WotCR)', 'Earth Alliance (Early)', 'Orieni Imperium',
         //League of Non-Aligned Worlds
@@ -374,6 +375,8 @@ class AIConfig
         'Hurr Republic', 'Cascor Commonwealth',
         'Abbai Matriarchate', 'Abbai Matriarchate (WotCR)', 'Brakiri Syndicracy', //2026-11-27 with W1 (the shield generator handler)
         'Gaim Intelligence', //2026-11-28 with W3 + W4 (the Particle Concentrator, the Packet Torpedo)
+        "Pak'ma'ra Confederacy", //2026-11-28 with W7 (the Plasma Web, the Plasma Batteries' charge) - the user: "Release after gates"
+        'Ipsha Baronies', //2026-11-28 with W3 + W11 (the Surge Cannon's combined shots; the Mag-Grav reactor, the Spark Field) - the user: "Release after gates"
         //Minor Factions
         'Alacan Republic', 'Balosian Underdwellers', 'Belt Alliance', 'Corillani Theocracy', 'Deneth Tribes', 'Descari Committees', 'Llort',
         'Markab Theocracy', 'Minbari Protectorate', 'Rogolon Dynasty', 'Small Races', 'Usuuth Coalition', 'Yolu Confederation',
@@ -675,6 +678,31 @@ class AIConfig
     const AOE_LANDS = 0.75;
     const AOE_SPREAD = array('flight' => array(0.35, 0.3, 0.2), 'ship' => array(0.5, 0.25, 0.1));
     const AOE_OWN_MARGIN = 2;
+
+    /* W7 - the PROXIMITY LASER (ProximityLaserDecider): the hex it fires from is looked for within PROXIMITY_HEX_RINGS of where its
+       target is guessed to end (straight on) - the guess itself first, then each ring; every hex of range costs the shot only half a
+       point, so the guess's hex wins unless it cannot be had (out of the laser's arc or its 30 hexes, a rock in the line). The figure is
+       the implementer's. (The Plasma Web - PlasmaWebDecider - needs no figure: every option it takes is worth something.) */
+    const PROXIMITY_HEX_RINGS = 2;
+
+    /* W11 - POWER MODELS (PowerDecider, BoostDecider; TACTICAL_AI_PLAN.md 10.10 "W11 as built"). The figures are the implementer's.
+       BOOST_WEAPONS: the weapons HARD boosts for its shot (the user, 2026-11-28 - "All of them"), by exact class: 'damage' a bigger hit or
+       more pulses, 'shots' more shots (the Repeaters - AIView::chainShots), 'guns' more guns (the EM-Wave Disruptor - priced as interception,
+       as nothing fires it offensively). The Plasma Web is not one (W7: "no web boosts"), nor the Interceptors (stage T7 has their own rule). */
+    const BOOST_WEAPONS = array('GraviticBolt' => 'damage', 'GravitonPulsar' => 'damage', 'GraviticCutter' => 'damage', 'FusionAgitator' => 'damage',
+        'ParticleRepeater' => 'shots', 'RepeaterGun' => 'shots', 'EMWaveDisruptor' => 'guns');
+    const BOOST_OPEN_LIMIT = 3;     //levels looked at for a weapon the page sets no limit on (the Repeaters, the EM-Wave Disruptor)
+    const BOOST_OEW_SHARE = 0.5;    //a boost is priced with this share of the ship's EW points locked on the target (EW is decided after power)
+    const BOOST_TURN_SHARE = 0.5;   //...and a target out of the gun's arc as the ship stands at this share (Movement may turn the ship to it)
+    const BOOST_CRIT_COST = 0.3;    //a forced critical roll (a Bolt or Pulsar at its full boost), in plain shots of the gun
+    /* The deficit's order (PowerDecider::replan - Normal and Hard): a gun's likely fire counts in full in its arc as the ship stands and at
+       this share where the ship would have to turn to it - which Surge Cannons an Ipsha ship powers, its every turn. */
+    const SHED_TURN_SHARE = 0.5;
+    /* The Spark Field (BoostDecider::sparkBoard): an enemy flight that could reach the ship this turn ends within a hex of it at these odds
+       (a strike - a straight-on guess would leave it flying past); a ship's hit lands on its structure, which the field cannot harm, about
+       half the time (SPARK_SHIP_SHARE: what of it counts). */
+    const SPARK_STRIKE_ODDS = 0.5;
+    const SPARK_SHIP_SHARE = 0.5;
 
     /* Stage T9, M6 - GRAVITY NETS (GravityNetDecider, the skill 'gravityNets'). A net is fired only where the move it buys is worth at
        least GRAVNET_MIN_GAIN of fleet value this Fire phase - the trade (damage the bot's units should deal less the level's shipDanger
