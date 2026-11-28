@@ -363,7 +363,9 @@ class AIConfig
        the work list for the rest (Abbai, Brakiri and Hyach are BLOCKED by commit gates; Civilians stay out by ruling D5). The Usuuth
        Coalition joined the same day after W0 (ShipMover's roll cost kept fractional - its rollcost 1.5 hulls). The Abbai (both) and the
        Brakiri joined 2026-11-27 after W1 (PowerDecider::shields - the shield generator's commit gate), the Brakiri's Gravitic Lance hulls
-       hidden until W2 (CPU_MISSING_SYSTEMS). W2 (sustained fire, the same day) brought both Drazi back and unhid the Lance hulls. */
+       hidden until W2 (CPU_MISSING_SYSTEMS). W2 (sustained fire, the same day) brought both Drazi back and unhid the Lance hulls.
+       The Gaim Intelligence joined 2026-11-28 after W3 (the Particle Concentrator's combined shots) and W4 (the Packet Torpedo's
+       range rule - AIView::PORTED_SPECIAL) - the user: "activate the Gaim faction for AI players". */
     const READY_FACTIONS = array('Earth Alliance', 'Raiders', 'Dilgar Imperium', 'Minbari Federation', 'Narn Regime', 'Centauri Republic',
         'Centauri Republic (WotCR)', 'Earth Alliance (Early)', 'Orieni Imperium',
         //League of Non-Aligned Worlds
@@ -371,6 +373,7 @@ class AIConfig
         'Drazi Freehold', 'Drazi Freehold (WotCR)', //back 2026-11-27 with W2 (sustained fire - the Particle Cutter); the user had held them for G1 + W2
         'Hurr Republic', 'Cascor Commonwealth',
         'Abbai Matriarchate', 'Abbai Matriarchate (WotCR)', 'Brakiri Syndicracy', //2026-11-27 with W1 (the shield generator handler)
+        'Gaim Intelligence', //2026-11-28 with W3 + W4 (the Particle Concentrator, the Packet Torpedo)
         //Minor Factions
         'Alacan Republic', 'Balosian Underdwellers', 'Belt Alliance', 'Corillani Theocracy', 'Deneth Tribes', 'Descari Committees', 'Llort',
         'Markab Theocracy', 'Minbari Protectorate', 'Rogolon Dynasty', 'Small Races', 'Usuuth Coalition', 'Yolu Confederation',

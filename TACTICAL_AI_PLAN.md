@@ -3018,7 +3018,7 @@ shields, below).
 | Abbai Matriarchate (WotCR) | 28 | 92% (mine launchers idle - D4) | ✅ RELEASED 2026-11-27 - was BLOCKED by the shields, as above | W1 ✅ |
 | Brakiri Syndicracy | 50 | 94% | ✅ RELEASED 2026-11-27 (was BLOCKED by the shields); the Gravitic Lance hulls (Kaliva, Tashkava, Tashkavaton) HIDDEN until W2 (CPU_MISSING_SYSTEMS - the user's ruling) - ✅ unhidden with W2 the same day (all three are "rare": auto-compose never buys them, a player may); idle: Gravitic Mine x7 (hex) - D4; the Gravitic Shifter x8 (Pre-Firing) fired since W10 (2026-11-28) | W1 ✅ (W2 unhides the lance hulls; W10 ✅; W7 polish) |
 | Ipsha Baronies | 15 | (survey 93%) | Surge Cannon: the page COMBINES cannons and prices the shot its own way - 567 fire-pair differences on 13 hulls - ✅ W3 (2026-11-28): fire pair 0 differences, combined shots planned, ShipMover pair 0 differences; release awaits self-play and the user's OK. The Mag-Grav reactor left at default commits (the orders pair found no refusal) and the Spark Field fires by itself (the survey's "hex" is wrong) | W3 ✅ (W11 polish) |
-| Gaim Intelligence | 46 | 79% | Packet Torpedo x60 (special range rule); Particle Concentrator combining modes - 61 differences (✅ W3, 2026-11-28); one EW difference on the Shamor (orders pair) | W3 ✅ + W4 |
+| Gaim Intelligence | 46 | 92% (after W4) | ✅ RELEASED 2026-11-28 - was: Packet Torpedo x60 (special range rule - ✅ W4); Particle Concentrator combining modes - 61 differences (✅ W3, 2026-11-28); one EW difference on the Shamor (orders pair - ✅ W4: the page's primary C&C on a tie); idle: fighter missile racks with no round bought (auto-compose buys a half load - M12), breaching pods (hidden) | W3 ✅ + W4 ✅ |
 | Hyach Gerontocracy | 18 | 95% | **BLOCKED** - Specialists must be chosen in the Deployment phase (the page's commit gate); the 2 stealth units (Alichi Kav / Tal) never act; Computer BFCP unused; Proximity Laser x6 | W5 |
 | Grome Autocracy | 11 | 62% | rail guns are magazine-fed direct fire (AmmoDirectWeapon, M16) - 58 mounts | W6 |
 | Pak'ma'ra Confederacy | 17 | 67% | Plasma Web x43 (hex-targeted - their main weapon); the Plasma Battery left at default commits (no refusal in the orders pair) | W7 (W11 polish) |
@@ -3036,7 +3036,7 @@ oracle, a mutation pass, then the gate):
 | W1 | ✅ **Shield-generator handler** (E8) - BUILT 2026-11-27, uncommitted ("W1 as built" below) | Abbai, Abbai (WotCR), Brakiri - 3 factions, 97 units - released | Initial Orders: active gravitic shields (and Abbai shield projectors) <= the generator's output + boost, as `ship.checkShieldGenerator` asks | In PowerDecider (Initial Orders, after `plan()`): rank each shield by the enemy fire that can reach its arc (bearings from the start-of-turn facing - Movement comes later), switch off the least useful until the count fits; Hard first tries boosting the generator from spare reactor power (as `boost()`). Switching shields off also clears the power shortfalls the pair finds on the same hulls. Proof: the orders pair over abbai, abbai_old, brakiri at every level (2026-11-26, Normal: 286 "too many active shields" on 53 hulls + 41 "still short of power" - the goal is 0), levelsHarness boards for the ranking | 1 session |
 | W2 | ✅ **Sustained-fire weapons** (`alwaysoverloading`) - BUILT 2026-11-27, uncommitted ("W2 as built" below) | finishes Drazi (6) and Brakiri's Gravitic Lance (6) - both Drazi back on `READY_FACTIONS`, the lance hulls unhidden | `weaponBlock` refuses 'overload / sustained fire', so weapons that are ALWAYS sustained (Particle Cutter, Gravitic Lance) never fire | Read the page's sustained rules (weaponManager: overloadshots, the same-target continuation), fire them as plain guns and keep the target while the sustain runs; fire pair boards | half a session |
 | W3 | ✅ **Combining weapons** - BUILT 2026-11-28, uncommitted ("W3 as built" below; Ipsha's release awaits self-play and the user's OK) | Ipsha; Gaim with W4 | Several mounts fire as ONE shot whose mode = how many combine (Surge Cannon - 567 differences; Particle Concentrator - 61); the page prices it its own way | As built: AIView prices each mount's mode-N order as the page does (a plain shot of the mode) and a GROUP through the engine's own combining (an order per member, mode N - not "one order"); FireDecider weighs combined shots "per cannon-turn" against single shots; movement taught the same weight. The Vorlon Lightning Cannon / Lightning Guns and the Triad prism beams fail the same way - W12 may reuse AIView::COMBINING | 1-2 sessions |
-| W4 | **Packet Torpedo range rule** (the rest of E4) | Gaim (with W3) | The first 10 hexes free, then 1/2 a hex; its server `calculateRangePenalty` already matches the page | `'PacketTorpedo' => 'range'` in `AIView::PORTED_SPECIAL` (+ FlexPacketTorpedo); fire pair phase 1 over gaim; look at the Shamor's EW difference at the same time | quarter session |
+| W4 | ✅ **Packet Torpedo range rule** (the rest of E4) - BUILT 2026-11-28, uncommitted ("W4 as built" below); Gaim released | Gaim (with W3) - released | The first 10 hexes free, then 1/2 a hex; its server `calculateRangePenalty` already matches the page | `'PacketTorpedo' => 'range'` in `AIView::PORTED_SPECIAL` (NOT FlexPacketTorpedo - see below); fire pair phase 1 over gaim; the Shamor's EW difference fixed at the same time | quarter session |
 | W5 | **Hyach handler** (E8) | Hyach | (1) Specialists chosen in Deployment (BLOCKING); (2) using them in later turns; (3) Computer BFCP; (4) the 2 stealth units; (5) Proximity Laser (W7) | Needs a RULING first - which Specialists by hull, and when to use them. DeployDecider picks them; Initial Orders uses them by rule; BFCP to the weapon class the ship fires most; the stealth units HIDDEN (a unit rule beside CPU_MISSING_SYSTEMS) until a stealth decision exists. Proof: deployerHarness (the Deployment gate) + the orders pair | 1-2 sessions |
 | W6 | **Magazine-fed direct fire** (M16 - AmmoDirectWeapon) | Grome | Rail-gun shells from a magazine, a mode per shell | E2's magazine half: `modes()` offers only shells the magazine holds and counts them down as the page's checkOutOfAmmo does; check whether auto-compose must buy shells | 1 session |
 | W7 | **Hex-targeted weapons, by family** (E5) | Pak'ma'ra (Plasma Web 43); Kor-Lyan with W9 (Proximity Laser 16); polish for Hyach (Proximity Laser 6), Vree (Shredder 5), Cascor (Ion Field 4), Brakiri (Gravitic Mine 7) | A hex choice per family | AoEDecider (the Narn Energy Mine) is the template: candidate hexes from the enemies' forecast ends, valued by what lands, the page's targetHex as oracle (fireOracle replayMines). The Plasma Web first (it releases a faction); the Proximity Laser needs its launcher pairing (`hasSpecialLaunchHexCalculation`) | 1 session a family |
@@ -3847,6 +3847,73 @@ member's multiplier. Effect, NEW fireRulesHarness N11 (an independent sum; the o
 says - the old code all but averaged the locks); a lone Mearc without a lock 33% -> 40% = its own plain shot, as the page shows it (the doubling
 counted once). Same-ship shots with a lock are unchanged (every member at one range). The bot prices groups through the engine
 (AIView::simulateGroup), so it follows with no AI change - an unlocked ship now makes a cross-ship group much worse.
+
+#### W4 as built (2026-11-28) - the Packet Torpedo range rule; the Gaim released - uncommitted
+
+**The user's request (2026-11-28):** "Can you implement W4 now, Paket Torpedo Range Rule, then activate the Gaim faction for AI players."
+
+**The rule** (PacketTorpedo, torpedo.php; torpedo.js): "range penalty (like direct fire weapons do), but only after first 10 hexes of distance" - 1/2 a
+hex past 10; no lock doubles it, as for any gun (`noLockPenalty`, not `doubleRangeIfNoLock`). The server's `calculateRangePenalty($distance)` and the
+page's `calculateSpecialRangePenalty` were already a mirror pair; the bot left the weapon alone only because it carries `specialRangeCalculation`.
+
+**As built:**
+- **`AIView::PORTED_SPECIAL`** gains `'PacketTorpedo' => 'range'` (its docblock says why). The bot prices it with the server's calculateHitBase, as
+  the antimatter guns. **Not FlexPacketTorpedo** (the plan row said "+"): a custom-campaign launcher on NO ship, whose free range (5 or 20 hexes)
+  hangs on a Rapid mode the PAGE marks with an individual note at commit (doIndividualNotesTransfer, 'R' when fired after one turn) - the bot sends
+  no such note, so the server would price a rapid shot at the 20-hex rule. It stays 'special hit calculation' (fireRulesHarness O1 pins it).
+- **The Shamor EW difference** (the orders pair's gaimShamor #2, page DEW 9 / bot DEW 7 - HEAD's too): the Shamor has TWO C&Cs; the board gave the
+  first a Restricted EW critical with no damage on either. The page's `shipManager.getPrimaryCnC` sorts by remaining health with a comparator that
+  never answers 0, and V8 then REVERSES equal elements - on a tie the primary is the LAST C&C (here the second, no critical: 10 points). The bot's
+  `EWDecider::points` took the first on a tie (`<`) and saw the -2. Now `<=` (the last of the least-health ones - checked against V8 for 2-4 C&Cs and
+  mixed health). Only exact ties change (a critted C&C has usually taken damage, and then both pick it); hulls with one C&C are untouched. Hulls with
+  two: Gaim Shamor, Centauri Emperor's Transport, Llort palace ship, Narn JaStat (a base), Hyach Utara Tor, three Kor-Lyan Taloki, a custom.
+- **Fire oracle (test-only)**: in Initial Orders the oracle puts the target's unseen DEW back on the page's chance (the page previews it as DEW, the
+  server's formula has no row). It added it to the ROUNDED preview; the Packet Torpedo's half-hex term makes a .5 percent, which rounds away from
+  zero on both sides - a preview below 0 and a server figure above it came out a point apart (page -27.5 -> -28, +30 = 2; server 2.5 -> 3: three
+  "differences" at Magrassa / Rassa). Now the DEW goes back on the page's own modifiers (d20 units, their sum rounds to its chance) before rounding,
+  where that breakdown reproduces the order's chance.
+
+**Release** (the user's request is the OK): `AIConfig::READY_FACTIONS` + 'Gaim Intelligence' (32 factions); docs/faq.html lists it with the League.
+Survey (factionSurvey.php, 2026-11-28): 47 of 53 hulls flown (5 OSATs + 1 base refused - G3), **331 of 361 mounts usable (92%)** - left: 12 fighter
+missile racks with no round in the survey board (auto-compose buys a half load - M12) + 12 more racks' magazines ('no round the bot uses' on the
+board), 6 breaching pods' Marines (hidden). Every class a CPU slot may field (45 - ships and flights; scratch guns.php over AIView::firesKind) keeps at
+least one direct-fire gun the bot fires. Non-weapon systems: Bulkhead x37 (automatic damage
+absorption - no player choice), FighterRail x1 (already flown by released Balosian / Belt Alliance hulls). No gravitic hull.
+
+**Gates (2026-11-28):**
+- **Fire pair over gaim, Initial Orders (phase 1), Easy / Normal / Hard: 0 differences** - 300 legal shots, 147 / 109 / 109 planned (was 35 legal, 19
+  planned - the 317 pairings the page could fire and the bot called 'special hit calculation' are now shots). Fire phase (3), Normal: 0 differences.
+- **Orders pair over gaim, three levels: 0 differences** (the Shamor gone); centauri, llort, narn and EA + raiders (the released two-C&C hulls and a
+  control): 0 differences.
+- **ShipMover pair over gaim**: 47 hulls (none gravitic), 29,963 plans, 225,354 steps through movement.js - **0 differences** (529,378 server checks).
+- **Auto-compose + the real Fleet Checker**: 384 fleets, 192 clean, the checker passed 192; the rest are at in-service dates 2230 / 2245, where no
+  Gaim jump-engine hull is in service (the checker's own "a jump engine is required").
+- **fireRulesHarness NEW section O** (1,858 checks, 0 failed): O1 launched (not 'special hit calculation'), the Flexible one still refused; O2 the need
+  by distance against an independent figure (1-10 hexes equal; then 2.5% a hex, 5% unlocked: locked 85 85 85 83 75 65 48 at 1/8/10/11/14/18/25,
+  unlocked 80 ... 5); O3 BallisticDecider launches them at 14 hexes; O4 the page's primary C&C on the Shamor (tie -> the second; critical on the
+  second -> 8; the first one box down -> 8).
+- **Mutants 4 / 4 caught**: the PORTED_SPECIAL entry dropped (O1, O3), ported as 'hit' (O1, O3), `<` back in EWDecider (O4; the orders pair too), the
+  engine's free range 10 -> 8 (O2; the fire pair 73 differences).
+- **Self-play** (`--budget=0`, a snapshot of the final tree; FleetComposer Gaim fleets at 2,500 points against EA's, Normal and Hard, 24x16 and 42x30,
+  two seeds each, + two torpedo-heavy fleets - Moor, Shlexa / Kruppas, TixTyk / Geun, Shamor against an Omega, two Hyperions and an Avenger):
+  **10 PASS, 0 AI defects** (games 6424-6433, deleted afterwards); two to the turn cap (Hard 24x16, Normal 42x30), two by a CPU surrender; slowest
+  decision 9.14 s (Hard 42x30, budget off). Results: the Gaim ahead in 2 of 10 (both Normal), EA in 8 - the torpedo fleets were 2,420 / 2,520 points
+  against 2,915. In the games (DB, before deletion): **98 Packet Torpedo orders, 47 hits, mean resolved need 48%** - 80 within 10 hexes (mean 49%), 10
+  at 11-15 (43%), 8 at 16-20 (45%); some resolved needs of 0-10% are the ballistic gap every launcher has (the enemy's DEW unseen at launch, the target
+  moving before impact).
+- **cpuLobbyHarness**: 59 PASS.
+- Not run: the replay corpus (no engine code changed), decisionBench (no movement or estimate code changed - a Packet Torpedo is now in AIView's
+  estimates, as any launcher).
+
+**Observations (not changed):**
+- The page's `getPrimaryCnC` tie order is a sort-comparator accident (never 0); the SERVER's EW::getScannerOutput takes the FIRST C&C by name. The
+  two disagree on a tie for a human player too - a page / engine question for the user, not the bot's.
+- 47 of the fire pair's Initial Orders launches are ones the page would make at no chance (it lets a ballistic launch at 0% or less - "important for
+  Packet Torpedo!") and the bot never does.
+- AIView prices fire at a Gaim ship without its Bulkheads (they soak hits automatically), so enemy bots slightly overrate damage to Gaim hulls.
+- The Gaim came out behind EA in 8 of 10 self-play games (6 of 8 at equal points). Ten games is too few to say whether that is the fleets, the
+  faction or the bot's play (a Packet Torpedo is priced in Initial Orders without the enemy's unseen DEW, as every launch is) - a ladder for the user
+  to ask for if wanted.
 
 **Gates:** fireRulesHarness **1,837 checks, 0 failed** (I5 / I7 / I5b / N11 included); fire pair over ipsha + gaim, Easy / Normal / Hard - 0
 differences, every planned group resolved by the engine at the planned chance. Replay corpus: the only recorded Concentrator shots (game 4080)

@@ -1275,8 +1275,10 @@ class EWDecider
         $bsgHybrid = null;
         foreach ($ship->systems as $system) {
             if ($system->outputType === 'EW') $output += max(0, (int)$system->getOutput($turn));
-            //shipManager.getPrimaryCnC: the C&C with least left of it
-            if ($system->displayName === 'C&C' && ($primary === null || $system->getRemainingHealth() < $primary->getRemainingHealth())) $primary = $system;
+            /* shipManager.getPrimaryCnC: the C&C with least left of it - on a TIE the LAST in system order (W4: its sort comparator
+               never answers 0, and V8 then reverses equal elements: two untouched C&Cs on the Gaim Shamor -> the second; the bot
+               took the first, saw the first's Restricted EW and left 2 points unspent - the orders pair's gaimShamor #2) */
+            if ($system->displayName === 'C&C' && ($primary === null || $system->getRemainingHealth() <= $primary->getRemainingHealth())) $primary = $system;
             if ($bsgHybrid === null && $system->name === 'BSGHybrid') $bsgHybrid = $system; //the page's getSystemByName: the first by name
         }
         if ($primary) $output -= 2 * PowerDecider::crits($primary, 'RestrictedEW', $turn) + PowerDecider::crits($primary, 'tmpsensordown', $turn);

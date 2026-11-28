@@ -333,8 +333,12 @@ class AIView
            at every range (the user, 2026-11-23: it "doesn't actually use the specialHitChanceCalculation ... in practice").
          - PointPulsar (M5): its special HIT modifier (pulse.js calculateSpecialHitChanceMod) is +4 for a CALLED shot at a fighter only -
            the called-shot penalty undone, as the server's calculateHitBase does; the bot never calls a shot, so for it the formula is the
-           plain one. */
-    const PORTED_SPECIAL = array('AntimatterWeapon' => 'range', 'PointPulsar' => 'hit');
+           plain one.
+         - PacketTorpedo (W4, the Gaim): its RANGE penalty skips the first 10 hexes, then 1/2 a hex (no lock doubles the penalty, as for any
+           gun). PacketTorpedo::calculateRangePenalty (server) and torpedo.js calculateSpecialRangePenalty (page) are a mirror pair; the bot
+           prices with the server's calculateHitBase, as above. NOT FlexPacketTorpedo (a custom-campaign launcher on no ship): its free
+           range depends on a Rapid mode the PAGE marks with an individual note at commit (doIndividualNotesTransfer) - the bot sends none. */
+    const PORTED_SPECIAL = array('AntimatterWeapon' => 'range', 'PointPulsar' => 'hit', 'PacketTorpedo' => 'range');
 
     //No special calculation the page asks of $weapon (the flags as the page has them - flag()), or only the kind PORTED_SPECIAL names for its class.
     private function portedSpecial(Weapon $weapon)
