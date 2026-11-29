@@ -39,6 +39,13 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `AutoDeploy`: Shuffle increments `_shuffleSeed` even while a request is out (the busy check is inside `_request`), skipping a layout; `_maxGroups` leaves out flights of any size; `onButtonClicked` computes `_units()` twice.
 - `ReinforcementEntry`: the manifest's typed-speed handler uses `gamedata.getShip(...) || {}`, so an unknown `data-shipid` is clamped as a plain 0-10 value with no osat/base check; `manageReinforcements` opened while its menu is already open stacks a second dialog instead of reusing it.
 - `game.php` lists `renderer/animationStrategy/animation/ParticleEmitter.js` twice, so legacy loads its texture twice and defines the class twice. The TS client loads it once.
+- `criticals.hasCriticalsIcon` joins its conditions with a bitwise `&`. `hasCritical` returns a count, not a boolean (the `is*Fighter` wrappers wrap it in `Boolean()`); `systems.getArmour` subtracts it from armour.
+- `criticals.hasCriticalInAnySystem` throws on a null hole in `ship.systems`; `getSampleCraft` assumes `systems[1]` is the first craft (wrong for a 0-based array).
+- The criticals helpers mostly use `gamedata.turn` implicitly, not the turn being viewed (`getFlightCriticals`, `getAllCriticals` by default, `hasCritical`, `getCritical`, `hasCriticals`, `hasCriticalsIcon`, `hasOnlyCritical`).
+- `systems.getTotalHangarCapacity` counts catapult and shadow `hangar` bays that the per-hangar shuttle split skips, so shuttles may be left with nowhere to go. `shipHasRestrictedHangar` caches on the ship forever and counts shadow hangars, which `getReservedFighterComposition` skips.
+- `systems.isDestroyed` throws when `parentId` names a missing system; `getOutput`/`getOutputNoBoost` log "system missing" and then crash on it anyway.
+- `systems.getFlightArmour` ignores its `system` argument, assumes `systems[1]`, and reads front/side/aft from indices 0/2/1.
+- `systems.getUnusedSpecialists` compares the placement turn with `!==` (a string turn skips the ship); `getScannerList` checks `isDestroyed` only for fighter subsystems.
 
 **Dead or switched-off code**
 - `shipManager.isDisabled` on a base: returns false unless the primary C&C has BOTH `ShipDisabledOneTurn` and `ShipDisabled` (`!a || !b`); non-bases need only one. Looks inverted.
@@ -64,6 +71,8 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - Commented-out "old version" copies at the bottom of `BoltEffect.js`, `LaserEffect.js`, `TorpedoEffect.js`, `ShipExplosion.js` (and a "rewriting but leaving original code" block in `damage.js`).
 - `BlinkEffect.render()` computes an unused `explosionTime` next to a commented-out sound.
 - `CameraPositionAnimation`'s `instantMove`, and `ShipMovementAnimation`'s `drawRoute` debug helper and first `turnCurve` (overwritten on the next line): never used. Commented-out "old version" blocks at the bottom of `ShipDestroyedAnimation.js` and `ShipJumpAnimation.js`, and a commented-out old constructor in `HexTargetedWeaponFireAnimation.js`.
+- `systems.getDefaultShuttleCompositionForHangar`: `fairCap`'s Infinity branch and the `slotOnly` check in the row merge never change the result.
+- `systems.getSystemListByName` is declared as `function getSystemByName` (duplicate name); `getSystem` reuses `var i` in its inner loop; `groupSystems` declares `var found` twice.
 
 **Duplication to fold together**
 - `EWIconContainer.consumeGamedata` and `updateForShip` repeat the same five `ew.getOffensiveEW` calls per ship pair (one per type); a loop over the types would do. `updateForShip` reads the global `gamedata` while `consumeGamedata` takes it as an argument. Its constructor's `coordinateConverter` parameter is unused.
@@ -74,6 +83,7 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `ShipSelectedSprite` sets `DEW`/`CCEW`, which it never uses (copied from `ShipEWSprite`).
 - `SystemDestroyedEffect`'s `getSprite()` has identical structure/non-structure branches.
 - `BallisticSprite`'s and `HexNumberSprite`'s text textures; `LineSprite`/`TextSprite`/`BallisticLineSprite` repeat webglSprite's show/hide/setPosition.
+- The active-critical test `crit.turn <= T && (crit.turnend == 0 || crit.turnend >= T)` is copied about 8 times in `criticals.js` (loose `==`: `'0'` counts as 0, `null` as expired). One helper.
 
 **Structure (do once the callers are ported)**
 - Legacy-style subclassing (`Base.call(this)`, `Object.create(Base.prototype)`) is why `Animation`, `ParticleAnimation`, `ParticleEmitterContainer`, `Explosion`, `BoxSprite`, `PlainSprite` and the eight phase strategies are still constructor functions (nothing legacy calls `PhaseStrategy.call` any more). Turn them into classes when nothing calls them that way (`ported.test.ts` tells you).

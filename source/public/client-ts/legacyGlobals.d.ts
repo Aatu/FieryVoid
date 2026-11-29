@@ -11,9 +11,17 @@ declare global {
     interface Window {
         /** client/Settings.js */
         Config: { HEX_SIZE: number; [setting: string]: LegacyAny };
-        /** client/ships.js: ported (client-ts/ships.ts), but still-legacy systems.js, movement.js, power.js and
-         *  criticals.js add namespaces to it while loading, so it stays loosely typed until they are ported. */
+        /** client/ships.js: ported (client-ts/ships.ts), with the ported criticals and systems namespaces; still-legacy
+         *  movement.js and power.js add theirs while loading, so it stays loosely typed until they are ported. */
         shipManager: LegacyAny;
+        /** client/model/shipSystem.js */
+        Fighter: LegacyAny;
+        /** client/model/system/defensive.js */
+        Shield: LegacyAny;
+        /** client/nebula.js (game page only) */
+        nebula: LegacyAny;
+        /** Static ship blueprints, faction -> phpclass (game page only; not set on the lobby). */
+        staticShips: LegacyAny;
         /** client/gamedata.js */
         gamedata: LegacyAny;
         /** Line-of-sight ruler group, created on demand by mathlib.drawRuler. */
