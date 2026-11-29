@@ -102,6 +102,14 @@ import { createShip, cpdApplyShieldAdaptation, type ShipConstructor } from './mo
 import { createShipSystemClasses, type ShipSystemConstructor, type FighterConstructor } from './model/shipSystem';
 import { createSystemFactory, type SystemFactory } from './model/systemFactory';
 import { createEdfNetLinks } from './model/EdfNetLinks';
+import { createDefensiveClasses } from './model/system/defensive';
+import { createAmmoClasses } from './model/weapon/ammo';
+import { createAmmoWeaponsClasses } from './model/weapon/ammoWeapons';
+import { createLaserClasses } from './model/weapon/laser';
+import { createMatterClasses } from './model/weapon/matter';
+import { createPlasmaClasses } from './model/weapon/plasma';
+import { createAntimatterClasses } from './model/weapon/antimatter';
+import { createIonClasses } from './model/weapon/ion';
 
 declare global {
     interface Window {
@@ -151,6 +159,15 @@ declare global {
         Ballistic: ShipSystemConstructor;
         SystemFactory: SystemFactory;
         EdfNetLinks: ReturnType<typeof createEdfNetLinks>;
+        // System and weapon class files (batch 21): constructor functions, loosely typed until Phase 2. Only the
+        // ones ported code names through window are declared; each file's loader publishes all of its classes.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        Shield: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ThoughtShield: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        hpcSelfInterceptQueue: any[];
+        hpcSelfInterceptTimer: number | null;
         // window.Animation is the browser's Web Animations class in lib.dom; the legacy file
         // replaced it, and so does the loader below (see legacyAnimationTarget).
         ParticleEmitterContainer: ReturnType<typeof createParticleEmitterContainer>;
@@ -352,6 +369,16 @@ const fileLoaders: Record<string, (target: Window) => void> = {
         target.Ballistic = classes.Ballistic;
     },
     'client/model/systemFactory.js': (target) => { target.SystemFactory = createSystemFactory(); },
+    // System and weapon class files: each legacy file defined its classes (and plasma.js two state globals) as
+    // top-level globals, in this order, subclassing the model's constructors while loading.
+    'client/model/system/defensive.js': (target) => { publishAll(target, createDefensiveClasses(target)); },
+    'client/model/weapon/ammo.js': (target) => { publishAll(target, createAmmoClasses(target)); },
+    'client/model/weapon/ammoWeapons.js': (target) => { publishAll(target, createAmmoWeaponsClasses(target)); },
+    'client/model/weapon/laser.js': (target) => { publishAll(target, createLaserClasses(target)); },
+    'client/model/weapon/matter.js': (target) => { publishAll(target, createMatterClasses(target)); },
+    'client/model/weapon/plasma.js': (target) => { publishAll(target, createPlasmaClasses(target)); },
+    'client/model/weapon/antimatter.js': (target) => { publishAll(target, createAntimatterClasses(target)); },
+    'client/model/weapon/ion.js': (target) => { publishAll(target, createIonClasses(target)); },
     // The phase strategies: the base is a constructor function the still-legacy DeploymentPhaseStrategy calls
     // (`PhaseStrategy.call`); each subclass builds its prototype from it while loading, so they take it from the target.
     'client/hangarShared.js': (target) => { target.HangarShared = createHangarShared(); },
@@ -370,6 +397,11 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/renderer/phaseStrategy/FirePhaseStrategy.js': (target) => { target.FirePhaseStrategy = createFirePhaseStrategy(target.PhaseStrategy); },
     'client/renderer/phaseStrategy/ReplayPhaseStrategy.js': (target) => { target.ReplayPhaseStrategy = createReplayPhaseStrategy(target.PhaseStrategy); },
 };
+
+/** Publish every global a flat legacy file defined, in its definition order. */
+function publishAll(target: Window, globals: Record<string, unknown>): void {
+    for (const name of Object.keys(globals)) (target as unknown as Record<string, unknown>)[name] = globals[name];
+}
 
 export function portedFileLoaders(): string[] {
     return Object.keys(fileLoaders);

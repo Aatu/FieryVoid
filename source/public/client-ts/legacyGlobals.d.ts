@@ -19,9 +19,11 @@ declare global {
         ThirdspaceShieldGenerator: LegacyAny;
         /** client/fighterMissions.js */
         fighterMissions: LegacyAny;
-        /** client/model/system/defensive.js */
-        ThoughtShield: LegacyAny;
-        Shield: LegacyAny;
+        /** client/model/system/baseSystems.js */
+        AbbaiShieldProjector: LegacyAny;
+        ShieldReinforcement: LegacyAny;
+        /** client/emStorm.js (game page only) */
+        emStorm: LegacyAny;
         /** client/nebula.js (game page only) */
         nebula: LegacyAny;
         /** Static ship blueprints, faction -> phpclass (game page only; not set on the lobby). */

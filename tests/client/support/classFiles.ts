@@ -1,0 +1,345 @@
+/**
+ * Legacy vs TS harness for the system and weapon CLASS files (client/model/system/*.js, model/weapon/*.js):
+ * flat scripts of constructor functions that subclass the model's ShipSystem/Weapon/Ballistic.
+ *
+ * Both worlds load the model core and the class files in page order. The legacy world runs every file in
+ * a vm sandbox; the TS world loads the PORTED ones with loadPortedFiles (into the test's own global, as the
+ * page does) and runs the still-legacy ones after them with vm.runInThisContext, like the ts-mode bundle.
+ *
+ * A scenario, per class file under test and seed:
+ *   - the prototype shape of every class the file defines (own names, enumerability, function names,
+ *     for...in keys, parent);
+ *   - three ships built through the real Ship and SystemFactory from seeded system JSON named after the
+ *     file's classes;
+ *   - every class constructed from seeded JSON, then every OWN prototype method called twice in a seeded
+ *     order, with arguments chosen by parameter NAME (target/shooter/ship -> ships, weapon/system -> systems,
+ *     fireOrders -> orders, amount/distance/mode -> numbers ...);
+ *   - after each call: the outcome (result or thrown error), the instance's own state, the call log.
+ * Collaborators (shipManager, weaponManager, webglScene, confirm, emStorm) are recorders answering from a
+ * seeded hash of the call, so both worlds get the same answers and their logs compare entry by entry;
+ * gamedata is a small object with the fixture's ships; mathlib keeps its pure functions and answers the
+ * distance from the hash.
+ */
+import fs from 'node:fs';
+import vm from 'node:vm';
+import { vi } from 'vitest';
+import { mathlib as tsMathlib } from '../../../source/public/client-ts/mathlib';
+import { loadPortedFiles } from '../../../source/public/client-ts/publish';
+import { createLegacyWorld, PUBLIC_DIR, type LegacyWorld } from './legacyWorld';
+import { forInKeys, outcome, toPlain } from './plain';
+import { createRecorder, summarise } from './recorder';
+import { createRandom } from './random';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+
+export const MODEL_FILES = ['client/model/ship.js', 'client/model/shipSystem.js', 'client/model/systemFactory.js'];
+
+/** Page order (game.php) of the class files these tests may load. */
+export const CLASS_FILE_ORDER = [
+    'client/model/system/baseSystems.js', 'client/model/system/defensive.js', 'client/model/weapon/ammo.js',
+    'client/model/weapon/ammoWeapons.js', 'client/model/weapon/laser.js', 'client/model/weapon/particle.js',
+    'client/model/weapon/matter.js', 'client/model/weapon/plasma.js', 'client/model/weapon/special.js',
+    'client/model/weapon/supportWeapons.js', 'client/model/weapon/torpedo.js', 'client/model/weapon/pulse.js',
+    'client/model/weapon/electromagnetic.js', 'client/model/weapon/aoe.js', 'client/model/weapon/molecular.js',
+    'client/model/weapon/antimatter.js', 'client/model/weapon/gravitic.js', 'client/model/weapon/missile.js',
+    'client/model/weapon/ion.js', 'client/model/weapon/customs.js', 'client/model/weapon/customSW.js',
+    'client/model/weapon/customNexus.js', 'client/model/weapon/customDevelopment.js', 'client/model/weapon/customEscalation.js',
+    'client/model/weapon/customBSG.js', 'client/model/weapon/customTrek.js', 'client/model/weapon/customCW.js'
+];
+
+const sources = new Map<string, string>();
+const source = (file: string) => {
+    if (!sources.has(file)) sources.set(file, fs.readFileSync(`${PUBLIC_DIR}/${file}`, 'utf8'));
+    return sources.get(file)!;
+};
+
+/** Global names a flat legacy file defines at its top level, in order (function declarations and vars). */
+export function topLevelNames(file: string): string[] {
+    const src = source(file).replace(/\/\*[\s\S]*?\*\//g, '');
+    const out: string[] = [];
+    for (const m of src.matchAll(/^(?:var|function)\s+([\w$]+)/gm)) if (!out.includes(m[1]!)) out.push(m[1]!);
+    return out;
+}
+
+/** Stable small hash of anything summarised, for seeded collaborator answers. */
+function hash(seed: number, text: string): number {
+    let h = seed | 0;
+    for (let i = 0; i < text.length; i++) h = (Math.imul(h, 31) + text.charCodeAt(i)) | 0;
+    return Math.abs(h);
+}
+
+function answers(seed: number) {
+    const h = (path: string, args: unknown[]) => hash(seed, path + JSON.stringify(summarise(args)));
+    const num = (path: string, mod: number) => (...args: unknown[]) => h(path, args) % mod;
+    const flag = (path: string, p: number) => (...args: unknown[]) => h(path, args) % 100 < p;
+    return {
+        'shipManager.power.getBoost()': num('getBoost', 3),
+        'shipManager.power.isOffline()': flag('isOffline', 15),
+        'shipManager.power.isOverloading()': flag('isOverloading', 30),
+        'shipManager.systems.getOutput()': num('getOutput', 6),
+        'shipManager.systems.getOutputNoBoost()': num('getOutputNoBoost', 5),
+        'shipManager.systems.isDestroyed()': flag('sysDestroyed', 10),
+        'shipManager.systems.getRemainingHealth()': num('remainingHealth', 8),
+        'shipManager.systems.getSystem()': (ship: Any, id: Any) => (ship && ship.systems ? ship.systems[id] : undefined),
+        'shipManager.isDestroyed()': flag('isDestroyed', 10),
+        'shipManager.criticals.hasCritical()': num('hasCritical', 2),
+        'shipManager.criticals.countCriticalOnTurn()': num('countCrit', 2),
+        'weaponManager.canWeaponCall()': flag('canWeaponCall', 70),
+        'weaponManager.calculateHitChange()': (...args: unknown[]) => ({ hitChance: h('hitChance', args) % 120 }),
+        'weaponManager.isLoaded()': flag('isLoaded', 70),
+        'weaponManager.isOnWeaponArc()': flag('onArc', 60),
+        'weaponManager.isResolvedFireOrder()': flag('resolved', 30),
+        'weaponManager.stripPairingSuffix()': (s: Any) => (typeof s === 'string' ? s.replace(/-.*$/, '') : s),
+        'emStorm.isEligible()': flag('emEligible', 60),
+        'emStorm.isDeclared()': flag('emDeclared', 50)
+    };
+}
+
+export interface ClassWorld { W: LegacyWorld; log: unknown[]; restore: () => void }
+
+function makeGlobals(seed: number, log: unknown[], gamedata: Any) {
+    const make = createRecorder(log, answers(seed));
+    const note = (name: string, args: unknown[]) => { log.push([name, summarise(args)]); };
+    const mathlib = {
+        ...tsMathlib,
+        getDistanceBetweenShipsInHex: (a: Any, b: Any) => { note('mathlib.getDistanceBetweenShipsInHex', [a, b]); return hash(seed, `${a?.id}-${b?.id}`) % 5; }
+    };
+    return {
+        shipManager: make('shipManager'), weaponManager: make('weaponManager'), webglScene: make('webglScene'),
+        confirm: make('confirm'), emStorm: seed % 3 === 0 ? undefined : make('emStorm'), mathlib, gamedata,
+        alert: (m: unknown) => note('alert', [m]),
+        setTimeout: (fn: Any, ms: unknown) => { note('setTimeout', [fn, ms]); return 42; }
+    };
+}
+
+function gamedataFor(seed: number, log: unknown[]): Any {
+    const R = createRandom(seed * 13 + 5);
+    const gd: Any = {
+        turn: R.int(1, 8), gamephase: R.pick([1, 2, 3, 4, -1]), ships: [] as Any[], selectedSystems: [] as Any[],
+        getShip: (id: Any) => { log.push(['gamedata.getShip', id]); return gd.ships.find((s: Any) => s.id == id); }
+    };
+    return gd;
+}
+
+export function legacyClassWorld(seed: number, testedFiles: readonly string[], extraFiles: readonly string[] = []): ClassWorld {
+    const log: unknown[] = [];
+    const gamedata = gamedataFor(seed, log);
+    const globals: Record<string, unknown> = makeGlobals(seed, log, gamedata);
+    for (const k of Object.keys(globals)) if (globals[k] === undefined) delete globals[k];
+    const files = CLASS_FILE_ORDER.filter((f) => testedFiles.includes(f) || extraFiles.includes(f));
+    const W = createLegacyWorld([...MODEL_FILES, ...files], globals);
+    return { W, log, restore: () => undefined };
+}
+
+/** The TS world: the test's own global. Ported files via loadPortedFiles, the rest run as classic scripts after. */
+export function tsClassWorld(seed: number, testedFiles: readonly string[], extraFiles: readonly string[] = []): ClassWorld {
+    const log: unknown[] = [];
+    const gamedata = gamedataFor(seed, log);
+    const g = makeGlobals(seed, log, gamedata);
+    const w = window as Any;
+    const saved: Record<string, unknown> = {};
+    for (const k of ['shipManager', 'weaponManager', 'webglScene', 'confirm', 'emStorm', 'mathlib', 'gamedata', 'alert']) {
+        saved[k] = w[k];
+        if ((g as Any)[k] === undefined) delete w[k]; else w[k] = (g as Any)[k];
+    }
+    const timer = vi.spyOn(window, 'setTimeout').mockImplementation(g.setTimeout as Any);
+    loadPortedFiles([...MODEL_FILES, ...testedFiles.filter((f) => CLASS_FILE_ORDER.includes(f))].sort(byPageOrder), window);
+    for (const f of CLASS_FILE_ORDER.filter((x) => extraFiles.includes(x))) vm.runInThisContext(source(f), { filename: f });
+    return {
+        W: w, log,
+        restore: () => {
+            timer.mockRestore();
+            for (const k of Object.keys(saved)) { if (saved[k] === undefined) delete w[k]; else w[k] = saved[k]; }
+        }
+    };
+}
+
+function byPageOrder(a: string, b: string): number {
+    const ia = MODEL_FILES.includes(a) ? MODEL_FILES.indexOf(a) - 10 : CLASS_FILE_ORDER.indexOf(a);
+    const ib = MODEL_FILES.includes(b) ? MODEL_FILES.indexOf(b) - 10 : CLASS_FILE_ORDER.indexOf(b);
+    return ia - ib;
+}
+
+// ------------------------------------------------------------------------------------------ digests
+
+function ref(v: Any): unknown {
+    return `#${v.constructor?.name}:${v.id}`;
+}
+
+export function digest(value: unknown, depth = 0): unknown {
+    if (depth > 5) return '…';
+    if (value === null || value === undefined || typeof value !== 'object') {
+        return typeof value === 'function' ? `fn:${(value as Any).name}` : value;
+    }
+    if (Array.isArray(value)) return value.map((v) => digest(v, depth + 1));
+    const v = value as Any;
+    if (depth > 0 && v.id !== undefined && (v.name !== undefined || v.systems !== undefined)) return ref(v);
+    const out: Record<string, unknown> = {};
+    for (const k of Object.keys(v)) out[k] = k === 'ship' ? (v.ship ? `#ship:${v.ship.id}` : v.ship) : digest(v[k], depth + 1);
+    return out;
+}
+
+export function instanceState(sys: Any): unknown {
+    if (!sys || typeof sys !== 'object') return sys;
+    return { cls: sys.constructor?.name, forIn: forInKeys(sys), own: digest(sys) };
+}
+
+export function protoShape(ctor: Any): unknown {
+    if (typeof ctor !== 'function') return `${typeof ctor}:${String(ctor)}`;
+    const proto = ctor.prototype;
+    if (!proto) return { name: ctor.name, length: ctor.length, noPrototype: true };
+    const names = Object.getOwnPropertyNames(proto);
+    return {
+        name: ctor.name, length: ctor.length, names,
+        enumerable: names.filter((n) => Object.getOwnPropertyDescriptor(proto, n)!.enumerable),
+        values: names.map((n) => {
+            const d = Object.getOwnPropertyDescriptor(proto, n)!;
+            const v = d.value;
+            return typeof v === 'function' ? `${n}=fn ${v.name}/${v.length}` : `${n}=${JSON.stringify(toPlain(v))}`;
+        }),
+        forIn: forInKeys(proto),
+        parent: Object.getPrototypeOf(proto)?.constructor?.name
+    };
+}
+
+// ------------------------------------------------------------------------------------------ scenario
+
+/** Parameter names of a function, from its source (types are gone in both worlds). */
+export function paramNames(fn: Any): string[] {
+    const src = Function.prototype.toString.call(fn);
+    const m = src.match(/^[^(]*\(([^)]*)\)/);
+    if (!m || !m[1]!.trim()) return [];
+    return m[1]!.split(',').map((p) => p.trim().replace(/=.*$/, '').trim()).filter(Boolean);
+}
+
+export interface ClassFileStats {
+    classes: number; shipSystems: number; constructed: number; ctorThrows: number; calls: number; callThrows: number; logEntries: number;
+    methodsCalled: Set<string>; methodsOk: Set<string>;
+}
+
+export function newStats(): ClassFileStats {
+    return { classes: 0, shipSystems: 0, constructed: 0, ctorThrows: 0, calls: 0, callThrows: 0, logEntries: 0, methodsCalled: new Set(), methodsOk: new Set() };
+}
+
+function systemJson(R: ReturnType<typeof createRandom>, id: number, name: string): Any {
+    const modes = R.pick([[1], [1, 2], [1, 2, 3]]);
+    const fc = () => [R.pick([null, 0, 2, 4]), R.pick([null, 1, 3, 5]), R.pick([null, 2, 4, 6])];
+    const j: Any = {
+        id, name, displayName: name, maxhealth: R.int(4, 30), armour: R.int(0, 5), output: R.int(0, 6), location: R.int(0, 4),
+        firingMode: R.pick(modes), firingModes: Object.fromEntries(modes.map((m: number) => [m, R.pick(['Standard', 'Piercing', 'Raking', 'Sustained', 'Intercept'])])),
+        data: { 'Fire control (fighter/med/cap)': '10/20/30', Damage: '1-10' }, fireControl: fc(), range: R.int(3, 30), loadingtime: R.int(1, 4),
+        turnsloaded: R.int(0, 4), guns: R.int(1, 4), shots: R.int(1, 3), defaultShots: R.int(1, 2), intercept: R.int(0, 3),
+        boostable: R.chance(0.5), maxBoostLevel: R.int(0, 3), boostEfficiency: R.int(0, 4), rangePenalty: R.pick([0.33, 0.5, 1]),
+        rngNoPenalty: R.int(0, 8), rngNormalPenalty: R.int(6, 16), minDamage: R.int(1, 10), maxDamage: R.int(10, 30),
+        active: R.chance(0.3), destroyed: R.chance(0.1), hasOverload: R.chance(0.3), overloadturns: R.int(0, 2),
+        fireOrders: R.chance(0.4) ? [{ id: id * 10, targetid: R.pick([1, 2, 3]), shooterid: R.pick([1, 2, 3]), weaponid: id, firingMode: R.pick(modes), turn: R.int(1, 8), type: R.pick(['normal', 'selfIntercept', 'intercept', 'ballistic']), shots: R.int(1, 3), resolution: R.int(0, 1), notes: '' }] : [],
+        power: R.chance(0.3) ? [{ type: R.int(1, 3), turn: R.int(1, 8), amount: R.int(0, 2) }] : [],
+        criticals: R.chance(0.2) ? [{ phpclass: R.pick(['OutputReduced1', 'ReducedRange', 'GunLost']), turn: 1 }] : [],
+        sustainedTarget: R.chance(0.2) ? { [R.pick([1, 2, 3])]: 1 } : [], ammunitionArray: R.chance(0.3) ? { 1: R.int(0, 5), 2: R.int(0, 5) } : undefined,
+        individualNotes: R.chance(0.2) ? [R.int(0, 2)] : undefined, maxDice: R.pick([undefined, undefined, 0, 1, 2, 10]), startArc: R.pick([0, 300, 60, undefined]), endArc: R.pick([360, 60, 120, undefined])
+    };
+    for (const k of Object.keys(j)) if (j[k] === undefined) delete j[k];
+    if (R.chance(0.3)) { j.rangeArray = Object.fromEntries(modes.map((m: number) => [m, R.int(3, 30)])); j.fireControlArray = Object.fromEntries(modes.map((m: number) => [m, fc()])); }
+    return j;
+}
+
+/**
+ * One scenario over the classes `file` defines. Returns the plain results; counts into `stats` when given.
+ * Both worlds must be built from the same seed.
+ */
+export function classFileScenario(world: ClassWorld, file: string, seed: number, stats?: ClassFileStats): Record<string, unknown> {
+    const { W, log } = world;
+    const R = createRandom(seed * 101 + 7);
+    const res: Record<string, unknown> = {};
+    const names = topLevelNames(file);
+    const classes = names.filter((n) => typeof W[n] === 'function' && W[n].prototype && W[n].prototype instanceof W.ShipSystem);
+    res.globals = names.map((n) => `${n}:${typeof W[n]}`);
+    res.shapes = names.map((n) => protoShape(W[n]));
+
+    // Ships built through Ship + SystemFactory from systems named after this file's classes.
+    // Each ship repeats a favourite class, weighted by how much code the class has (its own methods).
+    const weighted = classes.flatMap((c) => Array(1 + Object.getOwnPropertyNames(W[c].prototype).length).fill(c) as string[]);
+    let nextId = 100;
+    const ships: Any[] = [];
+    for (let s = 1; s <= 3; s++) {
+        const sys: Any = {};
+        const n = R.int(2, 9);
+        const favourite = R.pick(weighted); // repeated, so per-ship pools (several of one class) form
+        for (let i = 0; i < n; i++) {
+            const cls = R.chance(0.5) ? favourite : R.pick(classes);
+            const j = systemJson(R, nextId++, cls.charAt(0).toLowerCase() + cls.slice(1));
+            sys[j.id] = j;
+        }
+        const json: Any = { id: s, name: 'Ship ' + s, phpclass: 'Test' + s, faction: R.pick(['Abbai Matriarchate', 'Earth Alliance', 'Thirdspace', 'Narn Regime']),
+            team: R.int(1, 2), flight: false, shipSizeClass: R.int(0, 3), phpclassHint: 'x', systems: sys, flightid: R.pick([1, 2, 3]) };
+        const made = outcome(() => { ships.push(new W.Ship(json)); return null; });
+        res['ship' + s] = made;
+    }
+    // A flight (plain objects, as the fighter-level code only walks them); tested instances join its fighters below.
+    const flight: Any = { id: 4, name: 'Flight 4', flight: true, team: R.int(1, 2), faction: 'Earth Alliance', systems: {} };
+    ships.push(flight);
+    W.gamedata.ships = ships;
+    const shipSystems: Any[] = [];
+    res.shipSystems = ships.map((ship) => outcome(() => {
+        const out: unknown[] = [];
+        for (const k in ship.systems) { shipSystems.push(ship.systems[k]); out.push(instanceState(ship.systems[k])); if (stats) stats.shipSystems++; }
+        return out;
+    }));
+
+    const fireOrders = () => Array.from({ length: R.int(0, 3) }, (_, i) => ({ id: 900 + i, targetid: R.pick([1, 2, 3, -1]), shooterid: R.pick([1, 2, 3]), weaponid: R.pick(shipSystems)?.id,
+        firingMode: R.int(1, 3), type: R.pick(['normal', 'selfIntercept', 'intercept', 'ballistic']), shots: R.int(1, 4), shotshit: R.int(0, 2), turn: R.int(1, 8),
+        resolution: R.int(0, 1), notes: R.pick(['', 'split', 'sustained']), x: R.int(-5, 5), y: R.int(-5, 5) }));
+    const arg = (name: string, self: Any): unknown => {
+        const n = name.toLowerCase();
+        if (['target', 'shooter', 'ship', 'flight', 'unit'].includes(n)) return R.chance(0.92) ? R.pick(ships) : R.pick([undefined, null]);
+        if (['weapon', 'system', 'sys', 'ball', 'shield', 'cutter'].includes(n)) return R.chance(0.3) ? self : R.chance(0.9) ? R.pick(shipSystems) : undefined;
+        if (n === 'fireorders') return fireOrders();
+        if (n === 'fireorder' || n === 'order') return fireOrders()[0] ?? { id: 1, targetid: 1, firingMode: 1 };
+        if (['amount', 'distance', 'mode', 'blocks', 'phase', 'turn', 'add', 'value', 'count', 'index', 'id'].includes(n)) return R.pick([0, 1, 2, 3, 5, -1]);
+        if (['dropped', 'active', 'on', 'flag', 'force'].includes(n)) return R.chance(0.5);
+        if (n === 'state') return R.pick([null, { output: 3 }, {}]);
+        return R.pick([undefined, 1, 'x', {}, R.pick(ships)]);
+    };
+
+    // Every class: construct, then every own prototype method twice, in a seeded order.
+    const perClass: unknown[] = [];
+    for (const cls of classes) {
+        if (stats) stats.classes++;
+        const C = W[cls];
+        const ship = R.pick(ships) ?? { id: 0, name: 'none' };
+        const json = systemJson(R, nextId++, cls.charAt(0).toLowerCase() + cls.slice(1));
+        const entry: unknown[] = [cls];
+        let inst: Any;
+        const made = outcome(() => { inst = new C(json, ship); return null; });
+        entry.push(made);
+        if ('threw' in made) { if (stats) stats.ctorThrows++; perClass.push(entry); continue; }
+        if (stats) stats.constructed++;
+        entry.push(instanceState(inst));
+        if (R.chance(0.35)) {
+            const fid = 700 + nextId++;
+            flight.systems[fid] = { id: fid, name: 'fighter', destroyed: R.chance(0.2), systems: { [inst.id]: inst } };
+            if (R.chance(0.5)) flight.systems[fid + 1] = { id: fid + 1, name: 'fighter', destroyed: R.chance(0.3), systems: {} };
+        }
+        const methods = Object.getOwnPropertyNames(C.prototype).filter((m) => m !== 'constructor' && typeof Object.getOwnPropertyDescriptor(C.prototype, m)!.value === 'function');
+        const order = [...methods, ...methods];
+        for (let i = order.length - 1; i > 0; i--) { const j = R.int(0, i); [order[i], order[j]] = [order[j]!, order[i]!]; }
+        for (const m of order) {
+            const args = paramNames(C.prototype[m]).map((p) => arg(p, inst));
+            const before = log.length;
+            // Results by digest: many methods return `this`, and a system reaches its ship and every sibling.
+            const r = outcome(() => digest(inst[m](...args)));
+            if (stats) {
+                stats.calls++; stats.methodsCalled.add(`${cls}.${m}`);
+                if ('threw' in r) stats.callThrows++; else stats.methodsOk.add(`${cls}.${m}`);
+                stats.logEntries += log.length - before;
+            }
+            entry.push([m, r, log.length - before, instanceState(inst)]);
+        }
+        perClass.push(entry);
+    }
+    res.classes = perClass;
+    res.shipsAfter = ships.map((s) => digest(s));
+    res.log = toPlain(log);
+    return res;
+}

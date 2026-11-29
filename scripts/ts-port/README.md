@@ -25,3 +25,15 @@ Used for the big legacy files (TYPESCRIPT_CLIENT_LOG.md, batch 13 on). From the 
 
 Then check closures over loop variables (`let` gives one binding per iteration, `var` one shared),
 write the comparison test, and run a mutation check.
+
+Flat global scripts (no IIFE; the system and weapon class files, batch 21):
+
+7. `python3 scripts/ts-port/flat.py SRC.js NameClasses OUT.ts` - the top level as `createNameClasses()` returning every
+   top-level global in definition order (add the `target: Window` parameter). Reports mutable top-level vars: port
+   them as `window.x` reads/writes. Then `fix.py OUT.ts Any globals.json` (named constructors need `this: Any` added
+   by hand or regex first).
+8. `python3 scripts/ts-port/loadtime.py --list|--apply OUT.ts` - `window.X` reads that run while the factory runs
+   (outside any function body) become `target.X`: legacy read the page's global there.
+9. `python3 scripts/ts-port/flatdiff.py SRC.js OUT.ts` - the normalising diff for these files.
+Publish with `publishAll(target, createNameClasses(target))` in `publish.ts`; test by adding the file to
+`tests/client/classfiles.compare.test.ts`.

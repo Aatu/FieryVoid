@@ -61,6 +61,8 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `Weapon.getModeNameForEnemy` reads `this.weaponClass.firingMode[1]`; `weaponClass` is a string ("Laser"), so it returns undefined or throws. Probably meant `this.firingModes[1]`.
 - `Weapon.updateFiringModeData` reads `priorityAFArray[mode]` unguarded whenever `priorityArray` is set (throws if the server omits it), and throws inside the ship's lazy `systems` getter when a mode array has no entry for the current `firingMode` (`fireControlArray[mode]` undefined → `translateFCtoD100txt`).
 - `EdfNetLinks.resolve.refusals` isn't reset on the early return (null nets, fewer than 2), so it keeps the previous call's refusals (no caller reads it today).
+- `HyperplasmaMatrix.doMultipleFireOrders` (weapon/plasma.js) starts with a live debug `alert("HPM fired"); // ← add this line`: every Hyperplasma Matrix shot pops a browser alert. Worth telling upstream now.
+- `FuserArray.doMultipleFireOrders` (plasma.js) reads undeclared `weapon` and `ship` on the called-shot path (copied from another weapon): a ReferenceError whenever a Fuser Array called shot is declared on a system.
 
 **Dead or switched-off code**
 - `shipManager.isDisabled` on a base: returns false unless the primary C&C has BOTH `ShipDisabledOneTurn` and `ShipDisabled` (`!a || !b`); non-bases need only one. Looks inverted.
@@ -93,6 +95,7 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - model/ship.js, shipSystem.js and systemFactory.js each end with a commented-out "OLD VERSION - CHANGED DEC 2025" copy of the whole file; shipSystem.js also keeps an old commented `changeFiringMode`. `translateFCtoD100txt`'s comment promises a "(nebula)" marker whose line is commented out.
 - `Weapon.updateFiringModeData` sets `uninterceptable` twice; `SystemFactory`'s rename guard's `staticSystem !== jsonSystem` is redundant (same object, same name).
 - `EdfNetLinks.touchTolerance`'s direction dependence may never matter for whole-hex positions (every hex centre is within √3/2 of a centre-to-centre line or at least √3 away), so a fixed `√3/2 + 1e-9` might behave the same. Check against the PHP twin (`walkersStage7Harness.php`) before simplifying.
+- antimatter.js keeps a commented-out `AntimatterWeapon.prototype.changeFiringMode` (with a `rngNormalPenaltyPenalty` typo); its logic lives in shipSystem.js's `updateFiringModeData` under `instanceof AntimatterWeapon`.
 
 **Duplication to fold together**
 - `EWIconContainer.consumeGamedata` and `updateForShip` repeat the same five `ew.getOffensiveEW` calls per ship pair (one per type); a loop over the types would do. `updateForShip` reads the global `gamedata` while `consumeGamedata` takes it as an argument. Its constructor's `coordinateConverter` parameter is unused.
@@ -105,6 +108,7 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `BallisticSprite`'s and `HexNumberSprite`'s text textures; `LineSprite`/`TextSprite`/`BallisticLineSprite` repeat webglSprite's show/hide/setPosition.
 - The active-critical test `crit.turn <= T && (crit.turnend == 0 || crit.turnend >= T)` is copied about 8 times in `criticals.js` (loose `==`: `'0'` counts as 0, `null` as expired). One helper.
 - `Ship.getHitChangeMod` and `getHitChangeModFlight` are the same loop (the flight one goes one level deeper), CPD block included.
+- The `initializationUpdate` that shows "Current Target" for an overloading sustained laser is copied verbatim into HeavyLaser, PowerLaser, MedPowerLaser and others (laser.js).
 
 **Structure (do once the callers are ported)**
 - Legacy-style subclassing (`Base.call(this)`, `Object.create(Base.prototype)`) is why the model's `ShipSystem`/`Weapon`/`Ballistic`/`Fighter` (subclassed by every system and weapon file), `Animation`, `ParticleAnimation`, `ParticleEmitterContainer`, `Explosion`, `BoxSprite`, `PlainSprite` and the eight phase strategies are still constructor functions (nothing legacy calls `PhaseStrategy.call` any more). Turn them into classes when nothing calls them that way (`ported.test.ts` tells you).

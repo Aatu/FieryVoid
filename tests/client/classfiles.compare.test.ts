@@ -1,0 +1,54 @@
+/**
+ * Legacy vs TS: the ported system and weapon class files (batch 21 on), through the shared harness in
+ * support/classFiles.ts: prototype shapes, ships built through Ship + SystemFactory, every class constructed
+ * and every own prototype method called with arguments chosen by parameter name, call logs and state.
+ *
+ * To add a ported class file: add it to FILES with the still-legacy class files it needs at call time.
+ * CLASSFILE_STATS=<file> writes the guard numbers.
+ */
+import fs from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { classFileScenario, legacyClassWorld, newStats, tsClassWorld, type ClassFileStats } from './support/classFiles';
+import { toPlain } from './support/plain';
+
+const FILES: Record<string, string[]> = {
+    'client/model/system/defensive.js': ['client/model/system/baseSystems.js'],
+    'client/model/weapon/ammo.js': [],
+    'client/model/weapon/ammoWeapons.js': [],
+    'client/model/weapon/laser.js': [],
+    'client/model/weapon/matter.js': [],
+    'client/model/weapon/plasma.js': [],
+    'client/model/weapon/antimatter.js': [],
+    'client/model/weapon/ion.js': []
+};
+const SEEDS = 40;
+const allStats: Record<string, ClassFileStats> = {};
+
+for (const [file, extra] of Object.entries(FILES)) {
+    describe(file, () => {
+        const stats = (allStats[file] = newStats());
+        for (let seed = 1; seed <= SEEDS; seed++) {
+            it(`seed ${seed}: same classes, construction, method results, calls and state`, () => {
+                const L = legacyClassWorld(seed, [file], extra);
+                const legacy = classFileScenario(L, file, seed);
+                const T = tsClassWorld(seed, [file], extra);
+                let ts: Record<string, unknown>;
+                try { ts = classFileScenario(T, file, seed, stats); } finally { T.restore(); }
+                for (const key of Object.keys(legacy)) expect(toPlain(ts[key]), key).toEqual(toPlain(legacy[key]));
+            });
+        }
+        it('guards: every method ran, most without throwing, and talked to its collaborators', () => {
+            const s = stats;
+            if (process.env.CLASSFILE_STATS) {
+                const prev = fs.existsSync(process.env.CLASSFILE_STATS) ? JSON.parse(fs.readFileSync(process.env.CLASSFILE_STATS, 'utf8')) : {};
+                prev[file] = { ...s, methodsCalled: s.methodsCalled.size, methodsOk: s.methodsOk.size, neverOk: [...s.methodsCalled].filter((m) => !s.methodsOk.has(m)) };
+                fs.writeFileSync(process.env.CLASSFILE_STATS, JSON.stringify(prev, null, 1));
+            }
+            expect(s.constructed).toBeGreaterThan(0);
+            expect(s.ctorThrows).toBe(0);
+            expect(s.callThrows).toBeLessThanOrEqual(s.calls / 3);
+            expect(s.shipSystems).toBeGreaterThan(SEEDS * 5);
+            expect(s.methodsOk.size).toBe(s.methodsCalled.size);
+        });
+    });
+}
