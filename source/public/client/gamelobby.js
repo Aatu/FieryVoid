@@ -3953,7 +3953,8 @@ window.gamedata = {
 		MolecularSlicerBeamM: ["Molecular Slicer", "unit"],
 		MolecularSlicerBeamH: ["Molecular Slicer", "unit"],
 		MolecularSlicerBeamA: ["Molecular Slicer", "unit"],
-		GraviticMine: ["Gravitic Mine", "unit"]
+		GraviticMine: ["Gravitic Mine", "unit"],
+		IonFieldGenerator: ["Ion Field Generator", "unit"]
 	},
 
 	/* Why a CPU player cannot field a unit of this blueprint for a system the AI does not use yet, or null - the page's half of

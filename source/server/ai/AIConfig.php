@@ -437,7 +437,8 @@ class AIConfig
         'MolecularSlicerBeamM' => array('Molecular Slicer', 'unit'),
         'MolecularSlicerBeamH' => array('Molecular Slicer', 'unit'),
         'MolecularSlicerBeamA' => array('Molecular Slicer', 'unit'),
-        'GraviticMine' => array('Gravitic Mine', 'unit')        
+        'GraviticMine' => array('Gravitic Mine', 'unit'),
+        'IonFieldGenerator' => array('Ion Field Generator', "unit")        
     );
 
     //Why a CPU player cannot field $unit for a system the AI does not use yet (CPU_MISSING_SYSTEMS), or null.
