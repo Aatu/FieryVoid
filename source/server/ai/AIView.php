@@ -1527,7 +1527,8 @@ class AIView
     }
 
     /* What one hit is worth: the mode's average damage, less what the range takes off it (a
-       plasma weapon's rangeDamagePenalty - Weapon::getDamageMod), less the armour it meets. An
+       plasma weapon's rangeDamagePenalty - Weapon::getDamageMod), less the armour it meets (after the weapon's class rules -
+       armourAgainst). An
        estimate for ranking, in the spirit of BaseShip::setExpectedDamage - not a simulation. */
     /* $follow (W2 - followUp): price the hit of a sustained sequence's SECOND shot, a turn ahead, at a target the first hit: no
        shield takes anything off it (shieldInteractionDamage - 0 at the sequence's target) and the structure's armour is gone (the
@@ -1562,11 +1563,11 @@ class AIView
         try {
             if ($target instanceof FighterFlight) {
                 $sample = $target->getSampleFighter();
-                if ($sample) $armour = $sample->getArmourComplete($target, $unit, $weapon->weaponClass);
+                if ($sample) $armour = self::armourAgainst($weapon, $sample, $target, $unit);
             } else {
                 $structure = $target->getStructureSystem((int)$hitLoc);
                 if ($structure) {
-                    $armour = $structure->getArmourComplete($target, $unit, $weapon->weaponClass);
+                    $armour = self::armourAgainst($weapon, $structure, $target, $unit);
                     $pierced = $follow ? $armour : $this->piercedBefore($weapon, $structure);
                     if ($pierced > 0) $armour = $structure->hardAdvancedArmor ? max(floor($structure->armour / 2), $armour - $pierced) : max(0, $armour - $pierced);
                 }
@@ -1584,6 +1585,22 @@ class AIView
 
         return max(0.5, $average - $armour);
     }
+
+    /* The armour $system puts up against $weapon, in the engine's order (Weapon::getSystemArmourComplete): the system's own armour, then the
+       weapon's CLASS rules - asked of the weapon itself (Weapon::applyAdvancedArmor): Plasma ignores half of it (rounded in its favour) and
+       Matter all of it, unless the system has Advanced Armor, whose own rules replace them (Matter treats it as 2 less, ballistics as 2 more,
+       Flash doubles a hardened one...) - then the adaptive part, which no class rule touches. Until 2026-11-29 the bot took the armour whole,
+       so every plasma and matter gun was under-priced. Not claimed, as before: the Armor Reduced critical and a weapon's own armour rules
+       (its getSystemArmourBase - the Maser, the molecular weapons...). */
+    private static function armourAgainst(Weapon $weapon, $system, $target, $shooter)
+    {
+        if (self::$classRules === null) {
+            self::$classRules = Closure::bind(static function (Weapon $weapon, $system, $armour) { return $weapon->applyAdvancedArmor($system, $armour); }, null, Weapon::class);
+        }
+        $armour = (self::$classRules)($weapon, $system, max(0, $system->getArmourBase($target, $shooter, $weapon->weaponClass)));
+        return $armour + $system->getArmourAdaptive($target, $shooter, $weapon->weaponClass);
+    }
+    private static $classRules = null; //armourAgainst's way in to the protected Weapon::applyAdvancedArmor
 
     //Does $target carry a Shield-type defence (a Shield, an EM Shield, a fighter's shield...)? Remembered per unit for the view's life.
     private function shielded($target)

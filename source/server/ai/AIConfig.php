@@ -409,13 +409,12 @@ class AIConfig
        so the page keeps its own copy of the list): change one, change both. A drift shows as a refusal when the slot is readied. */
     const CPU_MISSING_SYSTEMS = array(
         'Marines' => array('Marines', 'flight'),                    //boarding - the user, 2026-11-23: "we will add Marines later"
-        //(the Antiproton Defender's line came out at stage T9's M3, 2026-11-23: AIView::PORTED_SPECIAL - the Raiders' Jia is back)
         //M9 - every Molecular Slicer (they split by default over a whole hit chart; the Shadows' and customs' too)
         'MolecularSlicerBeamL' => array('Molecular Slicer', 'unit'),
         'MolecularSlicerBeamM' => array('Molecular Slicer', 'unit'),
         'MolecularSlicerBeamH' => array('Molecular Slicer', 'unit'),
         'MolecularSlicerBeamA' => array('Molecular Slicer', 'unit'),
-        //(the Gravitic Lance's line - W1, "Release, hide lance hulls" - came out with W2, 2026-11-27: the Kaliva, Tashkava and Tashkavaton are back)
+        'GraviticMine' => array('Gravitic Mine', 'unit')        
     );
 
     //Why a CPU player cannot field $unit for a system the AI does not use yet (CPU_MISSING_SYSTEMS), or null.

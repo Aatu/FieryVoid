@@ -4046,8 +4046,15 @@ shot as its second."
 - The cloud's damage next Movement is not counted, and no decider steers flights round a cloud (the enemy's or the bot's own).
 - The page previews a Proximity Laser's chance where the engine will miss for sure (beyond 30 hexes of the launch, a blocked line from the hex) - a
   human sees a figure the shot never gets.
-- AIView::damagePerHit takes a hit's armour without the weapon CLASS rules (Weapon::getSystemArmourComplete: plasma ignores the better half, Matter
-  all of it) - so every plasma and matter gun's damage is under-priced; PlasmaWebDecider::burns uses the class rule. Pre-existing, everywhere.
+- ~~AIView::damagePerHit takes a hit's armour without the weapon CLASS rules~~ - FIXED 2026-11-29 (the user: "adjust the AI decider's damage
+  estimate so they recognise that Plasma generally ignores half armour and Matter weapons ignore all armour. The exception to this rule is if the
+  target has AdvancedArmor"): `AIView::armourAgainst` takes the armour in the engine's order (Weapon::getSystemArmourComplete) - the system's own,
+  then the weapon's own `applyAdvancedArmor` (protected, reached by Closure::bind as pulseModel reaches getPulses), then the adaptive part - so
+  Advanced Armor's other effects (ballistics +2, a hardened one doubled against Flash, Ancient weapons) come with it. Parity over every hull's
+  weapon classes (2,749 hulls, 585 classes, 9 target hulls: plain, Advanced, hardened Advanced, adaptive, fighters with and without it): 15,288
+  pairs identical to the engine, 0 different; 546 pairs of weapons with an armour rule of their own (a getSystemArmourBase/Complete/Adaptive -
+  the Maser, the molecular weapons...) and the Armor Reduced critical still not claimed, as before. Every DB-free AI harness as before (hangar C4
+  and withdrawal D8 fail on HEAD too); fire pair EA + Pak'ma'ra + Orieni 196 hulls, 1,739 planned shots, 0 differences; InterceptModel::weight left alone (a port of the SERVER's estimate, which has no class rules).
 - fireRulesHarness section O builds a FlexPacketTorpedo outside a ship (O1), which prints an Enhancements warning - W4's, harmless.
 
 #### W11 as built (2026-11-28) - power models: Mag-Grav, Plasma Batteries, the Spark Field, and Hard's weapon boosts - uncommitted
