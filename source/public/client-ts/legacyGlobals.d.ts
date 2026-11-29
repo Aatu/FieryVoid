@@ -65,12 +65,18 @@ declare global {
         UIManager: LegacyAny;
         ajaxInterface: LegacyAny;
         infowindow: LegacyAny;
-        mineSweep: LegacyAny;
         /** client/savedOrders.js */
         savedOrders: LegacyAny;
         /** client/moveLock.js */
         moveLock: LegacyAny;
         officers: LegacyAny;
+        /** client/lobbyEnhancements.js (lobby only) */
+        lobbyEnhancements: LegacyAny;
+        /** the React ship window manager (UI bundle) */
+        shipWindowManagerReact: LegacyAny;
+        /** game.php inline data: the mine-sweep switch and the reload payload */
+        fvLiveMineSweeping: LegacyAny;
+        fvMineSweep: LegacyAny;
         /** client/UI/botPanel.js */
         botPanel: LegacyAny;
         /** client/UI/scenarioCard.js */

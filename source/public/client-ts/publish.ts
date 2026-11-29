@@ -100,6 +100,9 @@ import { createShipPower } from './power';
 import { createEw } from './ew';
 import { createDeclarations, registerDeclarationsBootstrap } from './declarations';
 import { createFighterMissions } from './fighterMissions';
+import { createBattleDamage } from './battleDamage';
+import { createSystemEnhancements } from './systemEnhancements';
+import { createMineSweep } from './mineSweep';
 import { createShipMovement } from './movement';
 import { createShip, cpdApplyShieldAdaptation, type ShipConstructor } from './model/ship';
 import { createShipSystemClasses, type ShipSystemConstructor, type FighterConstructor } from './model/shipSystem';
@@ -175,6 +178,10 @@ declare global {
         ew: ReturnType<typeof createEw>;
         declarations: ReturnType<typeof createDeclarations>;
         fighterMissions: ReturnType<typeof createFighterMissions>;
+        // Batch 30.
+        battleDamage: ReturnType<typeof createBattleDamage>;
+        systemEnhancements: ReturnType<typeof createSystemEnhancements>;
+        mineSweep: ReturnType<typeof createMineSweep>;
         // The model core (batch 20). Constructor functions the still-legacy system and weapon classes subclass.
         cpdApplyShieldAdaptation: typeof cpdApplyShieldAdaptation;
         Ship: ShipConstructor;
@@ -431,7 +438,11 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/movement.js': (target) => { target.shipManager.movement = createShipMovement(); },
     'client/criticals.js': (target) => { target.shipManager.criticals = createShipCriticals(); },
     'client/systems.js': (target) => { target.shipManager.systems = createShipSystems(); },
+    // Game and lobby (batch 30); plain object literals, nothing runs while loading.
+    'client/battleDamage.js': (target) => { target.battleDamage = createBattleDamage(); },
+    'client/systemEnhancements.js': (target) => { target.systemEnhancements = createSystemEnhancements(); },
     'client/fighterMissions.js': (target) => { target.fighterMissions = createFighterMissions(); },
+    'client/mineSweep.js': (target) => { target.mineSweep = createMineSweep(); },
     'client/power.js': (target) => { target.shipManager.power = createShipPower(); },
     'client/UI/gameInfo.js': (target) => { target.gameInfoManager = gameInfoManager; },
     // The model core. ship.js defined a function declaration and a var; shipSystem.js five constructor functions,

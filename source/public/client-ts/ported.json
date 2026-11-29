@@ -274,8 +274,17 @@
         "client/movement.js": [],
         "client/criticals.js": [],
         "client/systems.js": [],
+        "client/battleDamage.js": [
+            "battleDamage"
+        ],
+        "client/systemEnhancements.js": [
+            "systemEnhancements"
+        ],
         "client/fighterMissions.js": [
             "fighterMissions"
+        ],
+        "client/mineSweep.js": [
+            "mineSweep"
         ],
         "client/power.js": [],
         "client/UI/gameInfo.js": [
@@ -1211,6 +1220,12 @@
             "damageManager"
         ],
         "client/systems.js": [],
+        "client/battleDamage.js": [
+            "battleDamage"
+        ],
+        "client/systemEnhancements.js": [
+            "systemEnhancements"
+        ],
         "client/power.js": [],
         "client/movement.js": [],
         "client/mathlib.js": [
