@@ -13,7 +13,8 @@ export interface Animation {
     reset(): void;
     cleanUp(...args: unknown[]): void;
     update(gameData?: unknown): void;
-    render(now?: number, total?: number, last?: number, delta?: number, goingBack?: unknown): void;
+    // Replay animations are rendered with (now, total, last, delta, zoom, back, paused).
+    render(now?: number, total?: number, last?: number, delta?: number, zoom?: unknown, back?: unknown, paused?: unknown): void;
 }
 
 export interface AnimationConstructor {

@@ -30,6 +30,7 @@ import { createShipSelectedSprite } from './renderer/sprite/ShipSelectedSprite';
 import { createTextSprite } from './renderer/sprite/TextSprite';
 import { createWebglSprite, type WebglSpriteClass } from './renderer/sprite/webglSprite';
 import { Animation } from './renderer/animationStrategy/animation/Animation';
+import { createAllWeaponFireAgainstShipAnimation } from './renderer/animationStrategy/animation/AllWeaponFireAgainstShipAnimation';
 import { BaseParticle } from './renderer/animationStrategy/animation/BaseParticle';
 import { createCameraPositionAnimation } from './renderer/animationStrategy/animation/CameraPositionAnimation';
 import { FireAnimationHelper } from './renderer/animationStrategy/animation/FireAnimationHelper';
@@ -118,6 +119,7 @@ declare global {
         ShipJumpAnimation: ReturnType<typeof createShipJumpAnimation>;
         FireAnimationHelper: typeof FireAnimationHelper;
         HexTargetedWeaponFireAnimation: ReturnType<typeof createHexTargetedWeaponFireAnimation>;
+        AllWeaponFireAgainstShipAnimation: ReturnType<typeof createAllWeaponFireAgainstShipAnimation>;
     }
 }
 
@@ -162,14 +164,14 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     // Animation and the particle system. Each legacy IIFE read its base class from window while
     // loading. ParticleEmitter.js is listed twice in game.php; it is loaded once here (see its .ts).
     'client/renderer/animationStrategy/animation/Animation.js': (target) => { legacyAnimationTarget(target).Animation = Animation; },
-    // Replay animations (AllWeaponFireAgainstShipAnimation, between FireAnimationHelper and
-    // HexTargetedWeaponFireAnimation on the page, is still legacy).
+    // Replay animations.
     'client/renderer/animationStrategy/animation/ShipMovementAnimation.js': (target) => { target.ShipMovementAnimation = createShipMovementAnimation(legacyAnimationTarget(target).Animation); },
     'client/renderer/animationStrategy/animation/LogAnimation.js': (target) => { target.LogAnimation = createLogAnimation(legacyAnimationTarget(target).Animation); },
     'client/renderer/animationStrategy/animation/CameraPositionAnimation.js': (target) => { target.CameraPositionAnimation = createCameraPositionAnimation(legacyAnimationTarget(target).Animation); },
     'client/renderer/animationStrategy/animation/ShipDestroyedAnimation.js': (target) => { target.ShipDestroyedAnimation = createShipDestroyedAnimation(legacyAnimationTarget(target).Animation); },
     'client/renderer/animationStrategy/animation/ShipJumpAnimation.js': (target) => { target.ShipJumpAnimation = createShipJumpAnimation(legacyAnimationTarget(target).Animation); },
     'client/renderer/animationStrategy/animation/FireAnimationHelper.js': (target) => { target.FireAnimationHelper = FireAnimationHelper; },
+    'client/renderer/animationStrategy/animation/AllWeaponFireAgainstShipAnimation.js': (target) => { target.AllWeaponFireAgainstShipAnimation = createAllWeaponFireAgainstShipAnimation(legacyAnimationTarget(target).Animation); },
     'client/renderer/animationStrategy/animation/HexTargetedWeaponFireAnimation.js': (target) => { target.HexTargetedWeaponFireAnimation = createHexTargetedWeaponFireAnimation(legacyAnimationTarget(target).Animation); },
     'client/renderer/animationStrategy/animation/ParticleEmitterContainer.js': (target) => { target.ParticleEmitterContainer = createParticleEmitterContainer(legacyAnimationTarget(target).Animation); },
     'client/renderer/animationStrategy/animation/BaseParticle.js': (target) => { target.BaseParticle = BaseParticle; },

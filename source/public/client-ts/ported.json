@@ -82,6 +82,9 @@
         "client/renderer/animationStrategy/animation/FireAnimationHelper.js": [
             "FireAnimationHelper"
         ],
+        "client/renderer/animationStrategy/animation/AllWeaponFireAgainstShipAnimation.js": [
+            "AllWeaponFireAgainstShipAnimation"
+        ],
         "client/renderer/animationStrategy/animation/HexTargetedWeaponFireAnimation.js": [
             "HexTargetedWeaponFireAnimation"
         ],

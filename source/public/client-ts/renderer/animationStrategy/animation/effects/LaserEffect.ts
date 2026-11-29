@@ -165,7 +165,8 @@ export function createLaserEffect(Animation: AnimationConstructor) {
             this.particleEmitter.cleanUp();
         }
 
-        override render(now?: number, total?: number, last?: number, delta?: number, zoom?: unknown): void {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        override render(now?: number, total?: number, last?: number, delta?: number, zoom?: unknown, _back?: unknown, _paused?: unknown): void {
             const t = total as number;
             this.particleEmitter.render(now, total, last, delta, zoom);
 
