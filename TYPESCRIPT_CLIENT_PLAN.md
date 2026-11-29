@@ -354,6 +354,17 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `seedRandom.js` (vendored seedrandom 2.2) → the npm package, after checking the sequences match.
 - `LaserEffect` starts a `setInterval` per shot to fade its sound.
 
+## 5c. Backlog: separate tracks (not part of the client port)
+
+Decided with the user 2026-11-29. Each is its own piece of work; none blocks the port.
+
+- [ ] **CI.** There is none today. Run `yarn typecheck`, `yarn test` and `yarn build` on every push, and fail if the committed `client-ts/dist/` and legacy bundles differ from a fresh build. Later, also the PHP tests and the type-generation diff check below. Since melkorium and the user both work through Claude, an always-read instruction file (`CLAUDE.md`) should also say which checks to run before committing. That's cheap and covers the gap until CI exists.
+- [ ] **Generate the server-payload TS types from PHP with scripts, not by hand or with AI.** The wire shape is NOT the PHP class fields: `stripForJson()` (29 implementations, plus the Chameleon "disguised" one) builds a `stdClass` by hand, with many fields emitted only conditionally. Two deterministic scripts:
+  1. *Instantiation pass:* load every ship class (~2,700 files), build each ship, call `stripForJson()`, and record the actual fields and value types, per-class extras included. That covers every unit, unlike sample games. Check first whether the existing blueprint-cache build already instantiates every class and can host this.
+  2. *Static pass:* parse the `stripForJson` functions (nikic/php-parser) and list every `$strippedShip->x = ...` assignment and whether it sits under an `if`. That gives which fields are optional, which pass 1 can't show.
+  Merge the two passes into a generated `.d.ts`: a strict core (ship, system, weapon, fire order, movement, EW; static blueprint and live state are separate shapes), with class-specific extras as an open map at first. Regenerate in CI and fail on diff. Melkorium's test games are not the source of these types (they don't cover every case); at most they're fixtures for behaviour tests.
+- [ ] **Use the same analysis to tighten PHP typing.** The instantiation pass gives the observed type of every property; Rector (property-type rules) and PHPStan/Psalm can do much of the rest. Order matters, because native PHP types change runtime behaviour: a wrong assignment throws a `TypeError`, an unset typed property errors when read, `int`/`float` are distinct, and mixed-use fields like `$iniative = "N/A"` (later a number) would break. So: `@var` docblocks first, checked by PHPStan (no runtime risk); then promote to native types class by class once clean. Needs melkorium's agreement: it touches files he changes constantly.
+
 ## 6. Upstream sync log
 
 Record each sync with `master`: the upstream commit merged up to, and which old-client changes were ported.
