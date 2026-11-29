@@ -162,6 +162,7 @@ Finished batches (details in `TYPESCRIPT_CLIENT_LOG.md`):
 ### Phase 5: Switch-over
 - [ ] Play-test behind the switch with real players.
 - [ ] Make the TS client the default, keeping the old one as a fallback.
+- [ ] Before deleting the old client, freeze the comparison tests (decided 2026-11-29). They compare LIVE legacy and TS runs and record nothing, so without legacy they have no reference. Run each one a last time and commit legacy's outputs per seed (results, thrown errors, call logs, state; a digest per seed plus a way to regenerate the details keeps the files small), then switch the tests to compare TS against those recordings. The seeded generators, stubs and guards stay as they are. A deliberate fix from `TYPESCRIPT_CLIENT_REFACTOR.md` will then fail its snapshot, showing exactly what the fix changed; re-record it on purpose. Over time, add plain tests that state the rules that matter most (hit chance, thrust and turn costs, power balance), since snapshots only say "same as before", not "correct".
 - [ ] Delete the old client and `scripts/bundle-legacy.js`. Clean up lobby/game branches and the 1:1 structure where useful.
 - [ ] Port the remaining pages (games list, ladder, game creation, recent games).
 
