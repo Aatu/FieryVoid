@@ -109,6 +109,29 @@ class AIConfig
        or escaping heavy damage outweighs it. */
     const MOVE_SAFE_TURN_SHARE = 0.75;
     const MOVE_COST_OVERSPEED = 25.0;       //hexes (12.5% of the ship's own value) per point of speed above the safe speed (12 still let game 4750's Omega #6 run at 7)
+    /* ENGAGEMENT SPEED (the user, 2026-11-29 - plan 10.14: ships "arriving at the enemy ... moving so fast they cannot decelerate to lower
+       speeds to engage effectively" - a Dilgar Ochlavita at 13 on a large map, inside its safe speed of 14; players keep 3-9 all game, 9 for
+       agile mediums, and "once within medium ranges, say 10-20 hex range you want to ensure you can manoeuvre well"). A ship's engagement
+       speed is the fastest at which one turn costs no more than MOVE_ENGAGE_TURN_SHARE of its unboosted thrust - the safe speed's test; 0.4
+       fits every row of the user's table (Ochlavita / Vorchan 8, G'Quan / Primus 6, Omega / Hyperion / Sharlin 5; 0.35 drops the Ochlavita
+       to 6, 0.45 lifts the G'Quan to 7) - at most MOVE_ENGAGE_MAX_SPEED, never under MOVE_MIN_SPEED unless DAMAGE forces it: never above the
+       speed at which one turn either way fits the thrusters' ratings (ShipMover::fastestWithinRatings - a lost side thruster: 1 or 0, "to
+       keep the ability to turn") or the engine's thrust at all (fastestTurnable); then the slow cost stops at that speed. Within
+       MOVE_ENGAGE_RANGE of the nearest enemy ship, where the plan ENDS, each point above it costs as a point above the safe speed
+       (MOVE_COST_OVERSPEED x the skill 'overspeed'); further off the ceiling rises by what MOVE_ENGAGE_BRAKE_SHARE of the ship's thrust
+       brakes in each turn before it gets inside (ShipMover::brakePerTurn; the enemy closing at its own speed too), never above the safe
+       speed (ShipDecider::engageCeiling). The skill 'engageSpeed' (legacy off). */
+    const MOVE_ENGAGE_TURN_SHARE = 0.4;
+    const MOVE_ENGAGE_MAX_SPEED = 9;
+    const MOVE_ENGAGE_RANGE = 20;
+    const MOVE_ENGAGE_BRAKE_SHARE = 0.5;
+    /* ...and a FLIGHT (the user: fighters "can frequently move faster than speed 9, but should aim to keep enough thrust to make 2 or ideally
+       three turns after they are within range of the enemy fleet"): within MOVE_ENGAGE_RANGE of what it closes on, each point above the
+       speed at which THREE turns cost no more than its thrust costs FLIGHT_COST_THREE_TURNS of its score, each above the TWO-turn speed what
+       a ship's point above its safe speed costs (MOVE_COST_OVERSPEED hexes of the flight's value) - both x the skill 'overspeed', both speeds
+       never under MOVE_MIN_SPEED, further off the same braking allowance. The chase limit (FLIGHT_CHASE_MARGIN) is untouched. */
+    const FLIGHT_COST_THREE_TURNS = 3.0;
+    const FLIGHT_BRAKE_PLANS = 80;          //plans asked of each search from the flight braked to a ceiling (FlightDecider::brakedPlans)
     /* TURN SHORTENING (user, 2026-11-19: "an important ability used by most players ... rarely overthrusting to do so";
        and "always useful (since any delay carries over to next turn as well) if you have the spare thrust on that turn,
        and you won't exceed thruster ratings" - by default for Normal and Hard, Easy may skip it) has no weight of its own.
@@ -469,6 +492,8 @@ class AIConfig
          shortening     turn shortening (4750 note 6: "Normal and Hard ... by default really (easy opponents can skip)")
          unmovedDanger  what every gun of an enemy yet to move counts for (4750 note 9; Easy keeps the T5a half)
          overspeed      the share of MOVE_COST_OVERSPEED paid (4750 note 4; Easy half)
+         engageSpeed    the engagement speed (2026-11-29, plan 10.14 - see MOVE_ENGAGE_TURN_SHARE): near the enemy a ship's ceiling is the
+                        speed it manoeuvres well at, a flight's the speed that keeps three turns' thrust (two at most); legacy off
          ballisticFloor launches held to BALLISTIC_MIN_CHANCE(_FLIGHT); without it any chance an order is worth (5.8, Easy)
          flightDanger   what a flight's own expected losses count against the damage it deals (4774 - see the rulings)
          jink           'max': a place is priced with no jinking and with all the thrust allows; 'any': every level between
@@ -585,22 +610,22 @@ class AIConfig
                         cannon-turn" against single shots (AIView::combineCost - FireDecider, and movement through AIView::estimate) */
     const SKILLS = array(
         'easy' => array('sectionHealth' => false, 'ccewDeterrent' => true, 'closeLocks' => false, 'mediumLocks' => false, 'noFlightOEW' => true, 'simpleEW' => true, 'focus' => 0.0, 'heavyFocus' => false,
-            'pulsePremium' => false, 'shortening' => false, 'unmovedDanger' => 0.5, 'overspeed' => 0.5, 'ballisticFloor' => false,
+            'pulsePremium' => false, 'shortening' => false, 'unmovedDanger' => 0.5, 'overspeed' => 0.5, 'engageSpeed' => true, 'ballisticFloor' => false,
             'flightDanger' => 0.75, 'jink' => 'max', 'manoeuvres' => 'none', 'noise' => 10.0, 'coverageGoals' => 0,
             'pileOn' => 0.0, 'support' => 0.0, 'fleetFocus' => 0.0, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => false, 'extendedTurns' => false, 'forecast' => 'none',
             'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'graviticShifters' => true, 'shiftAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => true, 'chargeTiming' => 'none', 'elint' => true, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'ship'),
         'normal' => array('sectionHealth' => true, 'ccewDeterrent' => true, 'closeLocks' => true, 'mediumLocks' => true, 'noFlightOEW' => true, 'simpleEW' => false, 'focus' => 1.0, 'heavyFocus' => true,
-            'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'ballisticFloor' => true,
+            'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'engageSpeed' => true, 'ballisticFloor' => true,
             'flightDanger' => 1.5, 'jink' => 'max', 'manoeuvres' => 'swap', 'noise' => 0.0, 'coverageGoals' => 4,
             'pileOn' => 0.0, 'support' => 0.0, 'fleetFocus' => 0.0, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => false, 'extendedTurns' => false, 'forecast' => 'turn',
             'interceptorBoost' => false, 'ram' => true, 'splitShots' => false, 'aoeSpread' => true, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'graviticShifters' => true, 'shiftAllies' => false, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true, 'chargeTiming' => 'step', 'elint' => true, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'ship'),
         'hard' => array('sectionHealth' => true, 'ccewDeterrent' => true, 'closeLocks' => true, 'mediumLocks' => true, 'noFlightOEW' => true, 'simpleEW' => false, 'focus' => 1.0, 'heavyFocus' => true,
-            'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'ballisticFloor' => true,
+            'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'engageSpeed' => true, 'ballisticFloor' => true,
             'flightDanger' => 3.0, 'jink' => 'any', 'manoeuvres' => 'all', 'noise' => 0.0, 'coverageGoals' => 12,
             'pileOn' => 1.0, 'support' => 2.0, 'fleetFocus' => 0.5, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => true, 'extendedTurns' => true, 'forecast' => 'full',
             'interceptorBoost' => true, 'ram' => true, 'splitShots' => true, 'aoeSpread' => true, 'torpedoTargets' => 2, 'torpedoFlightVolley' => 6, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => true, 'graviticShifters' => true, 'shiftAllies' => true, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true, 'chargeTiming' => 'full', 'elint' => true, 'elintDisrupt' => true, 'elintJam' => true, 'elintStealth' => true, 'combine' => 'near'),
         'legacy' => array('sectionHealth' => false, 'ccewDeterrent' => true, 'closeLocks' => false, 'mediumLocks' => false, 'noFlightOEW' => false, 'simpleEW' => false, 'focus' => 1.0, 'heavyFocus' => true,
-            'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'ballisticFloor' => true,
+            'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'engageSpeed' => false, 'ballisticFloor' => true,
             'flightDanger' => 0.75, 'jink' => 'max', 'manoeuvres' => 'swap', 'noise' => 0.0, 'coverageGoals' => 0,
             'pileOn' => 0.0, 'support' => 0.0, 'fleetFocus' => 0.0, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => false, 'extendedTurns' => false, 'forecast' => 'none',
             'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => false, 'pulsarCharge' => false, 'netAllies' => false, 'graviticShifters' => false, 'shiftAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => false, 'chargeTiming' => 'none', 'elint' => false, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'none')

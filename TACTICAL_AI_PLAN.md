@@ -4467,6 +4467,93 @@ the top plans differ; section I's off-map case starts a hex further in - see its
 (D and E3 rewritten to the rule); fleetComposer + fleetCheckOracle 384/384 Orieni fleets clean, none with more HK flights than nodes;
 hangar 57/58 - C4 fails on the baseline too. ShipMover untouched (no pair run). The replay corpus was not re-run: no engine code changed.
 
+### 10.14 Engagement speed - the user's request (2026-11-29)
+
+**The why (the user):** CPU ships accelerate to speeds too high to manoeuvre - a Dilgar Ochlavita at 13 on a large map - and "arrive at
+the enemy moving so fast they cannot decelerate to lower speeds to engage effectively". Players keep ships at 3-9 all game, 9 for agile
+mediums with the thrust and low turn cost / delay for it; faster on the approach, but "once within medium ranges, say 10-20 hex range you
+want to ensure you can manoeuvre well so that you can make full use of your weaponry". Exceptions: a damaged ship that has lost thrusters
+"slows to speed 1 or 0 in order to keep the ability to turn" - there must be flexibility. Fighters may run faster than 9, but once within
+range of the enemy fleet "should aim to keep enough thrust to make 2 or ideally three turns".
+
+**Why the old rule let the Ochlavita through:** the safe speed (one turn <= 75% of thrust, 2026-11-19) is 14 for it (thrust 10, turn cost
+0.5: a turn at 13 costs 7). The user's first idea - never so fast that one turn overthrusts a side thruster - binds later still: a turn's cost
+goes half through ONE side, half through the mains, the odd point anywhere (`movement.js calculateRequiredThrust`), so the Ochlavita turns
+within its side rating 4 up to speed 18. The user kept the safe-speed rule ("sounds reasonable") and asked for the distance to the enemy.
+
+**The user's targets ("in normal circumstances"):** Ochlavita 8, Vorchan 8; G'Quan, Primus, Omega, Hyperion, Sharlin 5-6.
+
+**Approaches (laid out 2026-11-29; the user chose A):**
+- **A (chosen) - the safe-speed test at a 40% share.** The ENGAGEMENT speed = the fastest speed at which one turn costs no more than 40% of
+  the ship's thrust (unboosted), capped at 9, never below 5 unless damage forces it. Ochlavita 8, Vorchan 8, G'Quan 6, Primus 6, Omega /
+  Hyperion / Sharlin 5 (the floor). It reads each hull's own stats; the fit is narrow (35% drops the Ochlavita to 6, 45% lifts the G'Quan to 7).
+- B - two turns a game turn within thrust plus a cap by size (capital 6, heavy 8, medium 9): fits too, but the size table does the work for
+  capitals, and the user said size class is a poor guide.
+- Dropped: a speed per hull (hundreds of hulls, contributors keep adding them).
+
+**The design (played back and accepted):**
+- Within `MOVE_ENGAGE_RANGE` (20) hexes of the nearest enemy SHIP (flights when only flights are left), measured where the plan ENDS, each
+  point of end speed above the engagement speed costs what a point above the safe speed costs today (`MOVE_COST_OVERSPEED` times the skill
+  `overspeed` - Easy half), so a kill or an escape can still pay for it.
+- Further out the ceiling rises by what the ship can brake before it gets inside 20 hexes - half its thrust a turn (it keeps the other
+  half to turn on the way in), through its retro thrusters within their ratings, the nearest enemy ship closing at its own speed - never
+  above the safe speed, which stays the overall top.
+- DAMAGE: the engagement speed is read off the ship's current engines and thrusters - also never above the speed at which one turn, either
+  way, fits the thrusters' ratings (side half, main half) or the engine's thrust at all. A lost side thruster takes it down to 1 or 0 (at
+  speed 1 a turn costs one point through ANY thruster); then the speed-5 floor (`MOVE_COST_SLOW`) charges only below it.
+- FLIGHTS: within the same range of what they close on, each point above the speed at which THREE turns cost no more than the flight's
+  thrust costs a little; each above the TWO-turn speed costs as a ship's overspeed (the firm limit). Both never below 5; the same braking
+  allowance further out. The existing chase limit (target speed + 6) stays as it is.
+- My calls: the size-based comfort speed (`MOVE_COMFORT_SPEED`, live averages) is left alone; a skill `engageSpeed` on at Easy, Normal and
+  Hard, off for the harness-only `legacy`.
+
+**As built (2026-11-29) - BUILT, uncommitted, not play-tested:**
+- `AIConfig`: `MOVE_ENGAGE_TURN_SHARE` 0.4, `MOVE_ENGAGE_MAX_SPEED` 9, `MOVE_ENGAGE_RANGE` 20, `MOVE_ENGAGE_BRAKE_SHARE` 0.5,
+  `FLIGHT_COST_THREE_TURNS` 3.0, `FLIGHT_BRAKE_PLANS` 80; skill `engageSpeed` (easy / normal / hard true, legacy false).
+- `ShipMover::fastestWithinRatings()` (one turn either way within the ratings: turnRequirement's split, Half Efficiency / First Thrust
+  Ignored / destroyed thrusters as `channeledEffective` counts them) and `brakePerTurn($share)` (through the retro thrusters within their
+  ratings). Judgement aids only - no plan, order or legality changed, so no ShipMover pair was run.
+- `ShipDecider::engagementSpeed($mover)` and `engageCeiling($engage, $top, $brake, $distance, $closing)`; `context()` carries `engage`
+  (speed, brake, the nearest enemy ship's speed); `judgeNow` charges the overspeed cost above `min(safe, ceiling)` - ONE term, the safe
+  speed's - and the slow cost only below `min(5, engage)`. The movement log line now ends "speed S (ceiling C)".
+- `FlightDecider`: `context()` takes the mover; `engage` = the three-turn (`safeSpeed(1/3)`) and two-turn (`safeSpeed(1/2)`) speeds, both
+  at least 5, and their costs; `judge()` -> `overThree` / `overTwo` from the end hex; the general score pays them (not ramming, not going
+  home). ⚠️ **Found while building:** a flight's plainest-first search runs out of expansions (12 x the plan quota) before a SECOND speed
+  change - a Frazi at 18 is offered only 17-19 - so it could not obey the rule, and veered off to stay outside 20 hexes instead.
+  `brakedPlans` searches again from the flight pre-braked to each ceiling it is over (straight on at the nearest target), at most
+  `FLIGHT_BRAKE_PLANS` each: ~+0.1 s a flight decision, only when it is over a ceiling. Ships' searches are complete (an Ochlavita at 14 is
+  offered 11-19; 11 = its retro thrusters' rating).
+
+| Unit | engagement speed | safe | brakes / turn | ceiling at 20 / 25 / 40 / 60 hexes (enemy at 6) |
+|---|---|---|---|---|
+| Ochlavita, Vorchan | 8 | 14 | 2 | 8 / 10 / 12 / 13 |
+| G'Quan | 6 | 13 | 2 | 6 / 8 / 10 / 12 |
+| Primus | 6 | 10 | 1 | 6 / 7 / 8 / 9 |
+| Omega, Sharlin | 5 (40%: 3) | 6 | 1 | 5 / 6 / 6 / 6 |
+| Hyperion | 5 (40%: 2) | 5 | 1 | 5 / 5 / 5 / 5 |
+| Frazi (flight) | three turns 9, two 15 | - | 5 | - |
+
+Decisions on harness boards (Normal): Ochlavita at 13, a G'Quan 28 hexes ahead: brakes to 10 (the most its retros give within ratings),
+without the rule it does not; 60 hexes off (parked): keeps 13 (the ceiling 47 hexes off), without the rule 14; 76 off: identical. Frazis at
+18: 34 hexes off -> 14 (without: 19), 22 off -> 15 (19); an Aurora at 16, 30 off -> 12 (17); 70 off, or at 9: identical.
+
+Self-play (Dilgar Ochlavita x2 + Thorun v G'Quan + Vorchan + Frazi, 42x30, Normal, one game each - 6513 with, 6514 with the skill off;
+both deleted): WITH the rule both Ochlavitas flew 8 or slower whenever inside 20 hexes, all game; WITHOUT it they sat at 10-11 at 0-11
+hexes. In 6513 the G'Quan lost its port SECTION on turn 5 (structure #27 - its port thruster with it): its ceiling fell to 1 and it flew
+at 1, still turning - the damaged-ship case. (Who won each game is one game each: noise.)
+
+Seen, as designed: the ceiling is a cost, so a big enough shot still buys a point or two over it (a crippled Ochlavita paid 50 hexes for a
+committed fire-232 shot from speed 4); and a unit's side with no ship left (`Posture::lastStand`) closes at any cost whatever its speed.
+
+**Gates (2026-11-29; baseline = a `git archive HEAD` snapshot):** levels 495/0 (467 + section S, 28 new); manoeuvre 497/0 (E1's pivot
+board now asked with the skill off - the Corumai with its starboard section gone turns within its ratings only at 0, so with the rule it
+brakes, its roll and pivot plans 0.1 apart; a new E1 check: with the rule Hard brakes and still turns the side away); ram 127/0; hazards
+14,758/0; gravity nets 1,163/0; shifter 205/0; withdrawal 123/1 and hangar 57/1 - D8 and C4 fail identically on the baseline.
+
+**For the user:** Omega, Hyperion and Sharlin sit at the floor, 5 - the table's "5-6" would allow 6 (a "+1 on the floor" tweak if wanted);
+the damage test takes the WEAKER side, so a ship with one side thruster gone is held to 1-0 even though a roll would let it turn the other
+way with the side it has (the user's T5 ruling "roll to swap side thrusters").
+
 ---
 
 ## 11. Testing

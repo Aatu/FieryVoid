@@ -630,6 +630,55 @@ class ShipMover
         return 0;
     }
 
+    /* The fastest speed at which one turn, EITHER way, stays within the thrusters' ratings: turnRequirement's split - half the cost through
+       the side that pushes the turn, half through the main thrusters, the odd point through any - each thruster carrying no more than its
+       rating, after a Half Efficiency or First Thrust Ignored critical, and nothing through a destroyed one (2026-11-29, the engagement
+       speed - ShipDecider). At speed 0 a turn is one point through any thruster. A judgement aid like safeSpeed, not a rule: overthrust is
+       the deciders' to price. A flight has no thrusters - its fastestTurnable. */
+    public function fastestWithinRatings()
+    {
+        if ($this->flight) return $this->fastestTurnable();
+        $main = $this->ratedCapacity($this->directionRequired(self::DIR_MAIN, false, true));
+        $port = $this->ratedCapacity($this->directionRequired(self::DIR_PORT, false, true));
+        $stbd = $this->ratedCapacity($this->directionRequired(self::DIR_STBD, false, true));
+        $all = 0;
+        foreach ($this->thrusters as $thruster) $all += $this->thrusterCapacity($thruster);
+        for ($speed = 30; $speed > 0; $speed--) {
+            $cost = (int)ceil($speed * $this->turnCostRate) + $this->lcvSurcharge;
+            $half = intdiv($cost, 2);
+            if ($half <= min($port, $stbd) && $half <= $main && $cost <= $all) return $speed;
+        }
+        return 0;
+    }
+
+    /* How many points of speed $share of a turn's thrust takes off - on the thrust without this turn's engine boost unless $boosted, and
+       (a ship) within the ratings of the thrusters a deceleration goes through (canChangeSpeed's direction: its whole cost through them).
+       A judgement aid (the engagement ceiling's braking allowance - ShipDecider, FlightDecider). */
+    public function brakePerTurn($share, $boosted = false)
+    {
+        $thrust = max(0, $this->engineThrust - ($boosted ? 0 : $this->engineBoost)) * $share;
+        if (!$this->flight) $thrust = min($thrust, $this->ratedCapacity($this->directionRequired(self::DIR_RETRO, true, false)));
+        if ($this->accelCost <= 0) return 30;
+        return (int)floor($thrust / $this->accelCost + 1e-9);
+    }
+
+    //What the thrusters facing $direction can carry within their ratings this turn (thrusterCapacity summed).
+    private function ratedCapacity($direction)
+    {
+        $total = 0;
+        foreach ($this->thrusters as $thruster) {
+            if ($thruster['direction'] === (int)$direction) $total += $this->thrusterCapacity($thruster);
+        }
+        return $total;
+    }
+
+    //One thruster's thrust within its rating: channeledEffective of its whole rating (a First Thrust Ignored point lost, Half Efficiency halving).
+    private function thrusterCapacity(array $thruster)
+    {
+        if ($thruster['dead']) return 0;
+        return (int)ceil(max(0, $thruster['output'] - ($thruster['fti'] ? 1 : 0)) / ($thruster['half'] + 1));
+    }
+
     /* Where the plotted orders leave the ship - and (stage T5e) whether it is still pivoting ('no', 'left', 'right') or
        rolling at the end of its move: a pivot or roll left running goes on next turn by itself, so it is part of the end.
        Stage T5f-5: 'extending' - an extended turn begun this turn ('no', 'left', 'right'), completed first thing next turn. */

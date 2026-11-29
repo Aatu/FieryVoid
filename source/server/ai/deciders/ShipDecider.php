@@ -41,7 +41,10 @@
  *              great deal for each point above the SAFE speed - the fastest at which one turn costs at
  *              most MOVE_SAFE_TURN_SHARE of the ship's thrust (user, 2026-11-19: Omegas at 7 and 8 were "too
  *              fast to safely manoeuvre"; only a kill or escaping heavy damage pays for it); more again above
- *              the speed at which a whole turn's thrust no longer pays for a turn (ShipMover::fastestTurnable);
+ *              the speed at which a whole turn's thrust no longer pays for a turn (ShipMover::fastestTurnable).
+ *              Since 2026-11-29 (plan 10.14, the skill 'engageSpeed') that great deal starts lower near the enemy: within
+ *              MOVE_ENGAGE_RANGE at the ENGAGEMENT speed (engagementSpeed - the speed the ship manoeuvres well at), further
+ *              off at what it can still brake down to that by the time it gets inside (engageCeiling);
  *   plainness  a little for each manoeuvre, so the plainest plan wins among equals;
  * and the BOARD (Hazards, stage T5c): a blocked hex entered, ending off the map or heading off it, which
  * outweigh everything; and, priced in value, a drifting field's overrun at the end hex, meteor swarms
@@ -213,9 +216,9 @@ class ShipDecider
         self::timed($view, $timing, $started);
 
         $hz = $j['board'];
-        self::$last[] = sprintf('%s: %s; fire %.0f, launch %.0f, danger %.0f, next %.0f/%.0f, %d hexes off%s%s%s%s',
+        self::$last[] = sprintf('%s: %s; fire %.0f, launch %.0f, danger %.0f, next %.0f/%.0f, %d hexes off, speed %d (ceiling %d)%s%s%s%s',
             $ship->name, count($plan['actions']) ? self::describe($plan['actions'], $plan['extras']) : 'straight on',
-            $j['offence'], $j['launch'], $j['danger'], $j['nextOffence'], $j['nextDanger'], $j['nearest'],
+            $j['offence'], $j['launch'], $j['danger'], $j['nextOffence'], $j['nextDanger'], $j['nearest'], (int)$plan['speed'], isset($j['ceiling']) ? $j['ceiling'] : $context['safe'],
             empty($plan['overthrust']) ? '' : '; OVERTHRUST ' . implode(', ', array_map(function ($id, $x) { return "#$id +$x"; }, array_keys($plan['overthrust']), $plan['overthrust'])),
             $shortened !== null ? '; last turn shortened' : '',
             ($hz['drift'] + $hz['meteors'] + $hz['mines'] > 0) ? sprintf('; hazards: drift %.0f, meteors %.0f, mines %.0f', $hz['drift'], $hz['meteors'], $hz['mines']) : '',
@@ -614,6 +617,20 @@ class ShipDecider
             $friends[] = $unit;
         }
 
+        /* The ENGAGEMENT SPEED (2026-11-29, plan 10.14; the skill 'engageSpeed'): the ship's own (engagementSpeed), what half its thrust
+           brakes in a turn, and how fast the enemy ship nearest it now is going - closing, at the worst - for judgeNow's ceiling. */
+        $engage = null;
+        if ($view->skill('engageSpeed') && count($quarry) > 0) {
+            $closest = null;
+            foreach ($quarry as $unit) {
+                $d = $ship->getHexPos()->distanceTo($unit->getHexPos());
+                if ($closest === null || $d < $closest[0]) $closest = array($d, $unit);
+            }
+            $last = $closest[1]->getLastMovement();
+            $engage = array('speed' => self::engagementSpeed($mover), 'brake' => $mover->brakePerTurn(AIConfig::MOVE_ENGAGE_BRAKE_SHARE),
+                'closing' => $last ? max(0, (int)$last->speed) : 0);
+        }
+
         $size = max(0, (int)$ship->shipSizeClass);
         $comfort = AIConfig::MOVE_COMFORT_SPEED[0];
         foreach (AIConfig::MOVE_COMFORT_SPEED as $class => $speed) {
@@ -653,7 +670,7 @@ class ShipDecider
             'committed' => (bool)$view->skill('committed'), 'locked' => self::locked($view, $ship),
             'overspeed' => AIConfig::MOVE_COST_OVERSPEED * (float)$view->skill('overspeed'),
             //judged without this turn's engine boost (Hard's power, stage T5f-4): next turn may not have it
-            'turnable' => $mover->fastestTurnable(false), 'safe' => $mover->safeSpeed(AIConfig::MOVE_SAFE_TURN_SHARE, false),
+            'turnable' => $mover->fastestTurnable(false), 'safe' => $mover->safeSpeed(AIConfig::MOVE_SAFE_TURN_SHARE, false), 'engage' => $engage,
             'hexValue' => max(1, $view->value($ship)) * AIConfig::MOVE_HEX_VALUE, 'value' => max(1, $view->value($ship)),
             'fullValue' => max(1, (int)$ship->pointCost + (int)$ship->pointCostEnh), //AIView::value with all its combat value left
             'agile' => !empty($ship->agile), 'gravitic' => !empty($ship->gravitic),
@@ -753,9 +770,18 @@ class ShipDecider
         //shaping, in hexes: formation, speed, manoeuvres
         $shaping = AIConfig::MOVE_FORMATION_PER_HEX * max(0, $terms['friend'] - AIConfig::MOVE_FORMATION_RANGE);
         $speed = (int)$plan['speed'];
-        if ($speed < AIConfig::MOVE_MIN_SPEED) $shaping += AIConfig::MOVE_COST_SLOW * (AIConfig::MOVE_MIN_SPEED - $speed);
+        /* (2026-11-29, plan 10.14) the engagement speed: near the enemy the ceiling the overspeed cost starts at is the speed the ship
+           manoeuvres well at, the safe speed further off (engageCeiling); a ship damage holds under speed 5 pays the slow cost only
+           below its engagement speed */
+        $floor = AIConfig::MOVE_MIN_SPEED;
+        $ceiling = $context['safe'];
+        if ($context['engage'] !== null) {
+            $floor = min($floor, $context['engage']['speed']);
+            $ceiling = self::engageCeiling($context['engage']['speed'], $context['safe'], $context['engage']['brake'], $terms['nearest'], $context['engage']['closing']);
+        }
+        if ($speed < $floor) $shaping += AIConfig::MOVE_COST_SLOW * ($floor - $speed);
         if ($speed > $context['comfort']) $shaping += AIConfig::MOVE_COST_FAST * ($speed - $context['comfort']);
-        if ($speed > $context['safe']) $shaping += $context['overspeed'] * ($speed - $context['safe']);
+        if ($speed > $ceiling) $shaping += $context['overspeed'] * ($speed - $ceiling);
         if ($speed > $context['turnable']) $shaping += AIConfig::MOVE_COST_UNTURNABLE * ($speed - $context['turnable']);
         foreach ($plan['actions'] as $action) {
             if ($action === ShipMover::ACCEL || $action === ShipMover::DECEL) $shaping += AIConfig::MOVE_COST_SPEED_CHANGE;
@@ -783,7 +809,7 @@ class ShipDecider
 
         return array('offence' => $terms['offence'], 'launch' => $terms['launch'], 'danger' => $terms['danger'], 'ram' => $ram, 'committed' => $terms['committed'],
             'nextOffence' => 0, 'nextDanger' => 0, 'shaping' => $shaping,
-            'nearest' => $terms['nearest'], 'closing' => $terms['nearest'],
+            'nearest' => $terms['nearest'], 'closing' => $terms['nearest'], 'ceiling' => $ceiling,
             'hazard' => $board['total'], 'board' => $board,
             //for judgeNext(): the slow guns this turn's fire used, and whether a roll begun now swaps the sides by next turn
             'firedSlow' => $terms['firedSlow'], 'swap' => ($m['rollStarts'] % 2) == 1);
@@ -1000,6 +1026,33 @@ class ShipDecider
         $out = array();
         foreach ($enemies as $e => $enemy) $out[$e] = $from->distanceTo($enemy['unit']->getHexPos());
         return $out;
+    }
+
+    /* A ship's ENGAGEMENT SPEED (2026-11-29, plan 10.14 - the user: within 10-20 hexes "you want to ensure you can manoeuvre well"): the
+       fastest at which one turn costs no more than MOVE_ENGAGE_TURN_SHARE of its unboosted thrust, at most MOVE_ENGAGE_MAX_SPEED and never
+       under MOVE_MIN_SPEED - unless damage holds it lower: never above the speed at which one turn either way fits its thrusters' ratings
+       (a lost side thruster: 1 or 0 - "to keep the ability to turn") or its engine's thrust at all. */
+    public static function engagementSpeed(ShipMover $mover)
+    {
+        $speed = min(AIConfig::MOVE_ENGAGE_MAX_SPEED, max(AIConfig::MOVE_MIN_SPEED, $mover->safeSpeed(AIConfig::MOVE_ENGAGE_TURN_SHARE, false)));
+        return min($speed, $mover->fastestWithinRatings(), $mover->fastestTurnable(false));
+    }
+
+    /* The speed a unit may END this turn at before every point more costs as overspeed (plan 10.14): its engagement speed $engage within
+       MOVE_ENGAGE_RANGE of the enemy ($distance, from where it ends); further off whatever $brake points a turn bring down to $engage in
+       the turns before it gets inside - the enemy closing at $closing as well - and never above $top (a ship's safe speed). */
+    public static function engageCeiling($engage, $top, $brake, $distance, $closing)
+    {
+        $speed = min($engage, $top);
+        if ($distance <= AIConfig::MOVE_ENGAGE_RANGE) return $speed;
+        //each speed more closes faster and so leaves fewer turns to brake in: once one is too fast, every faster one is
+        while ($speed < $top) {
+            $next = $speed + 1;
+            $turns = (int)ceil(($distance - AIConfig::MOVE_ENGAGE_RANGE) / max(1, $next + $closing));
+            if ($next > $engage + $brake * $turns) break;
+            $speed = $next;
+        }
+        return $speed;
     }
 
     //Hexes from the ship to the nearest of $units (0 when there are none).

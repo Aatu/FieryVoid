@@ -52,6 +52,8 @@ class FlightDecider
 
     //Stage T6g: what a place where a flight that must fire cannot is marked down by - more than any other term can make up.
     const MUST = 1.0e6;
+    //(2026-11-29, plan 10.14) the fastest a flight's engagement ceiling ever rises to far off (ShipMover's speed loops stop at 30 too)
+    const ENGAGE_TOP = 30;
 
     public static function reset()
     {
@@ -87,12 +89,16 @@ class FlightDecider
         $plans = $mover->enumerate(AIConfig::FLIGHT_PLANS, $searchEnd);
         if (count($plans) == 0) return MoveDecider::choose($mover, $hazards->blocked, $hazards->bounds);
 
-        $context = self::context($view, $flight);
+        $context = self::context($view, $flight, $mover);
         $start = $flight->getHexPos();
 
         //Stage T5f-2: the places around the targets the enemy's guns cover least, which the plainest-first search never reaches.
         if ($searchEnd === null || AIConfig::cpuSeconds() < $searchEnd) {
             foreach (self::coverageSearch($view, $mover, $flight, $plans, $context, $hazards, $start, $searchEnd) as $plan) $plans[] = $plan;
+        }
+        //(2026-11-29, plan 10.14) a flight over its engagement ceilings also asks for plans that brake down to them (brakedPlans)
+        if ($context['engage'] !== null && $context['ram'] === null && $context['home'] === null && ($searchEnd === null || AIConfig::cpuSeconds() < $searchEnd)) {
+            foreach (self::brakedPlans($mover, $context, $searchEnd) as $plan) $plans[] = $plan;
         }
         //Stage T9, M2: a flight designed to ram also asks for plans that END where its quarry will be at the Fire phase
         if ($context['ram'] !== null && ($searchEnd === null || AIConfig::cpuSeconds() < $searchEnd)) {
@@ -191,6 +197,8 @@ class FlightDecider
             }
             $s = $j['offence'] - $context['dangerWeight'] * $j['danger'] - $j['hazard'] - $context['support'] * $j['apart']
                 - AIConfig::FLIGHT_COST_SLOW * $j['slow']; //(2026-11-26) under speed 5 a flight loses initiative
+            //(2026-11-29, plan 10.14) near the enemy, thrust kept for three turns - two at the most
+            if ($context['engage'] !== null) $s -= $context['engage']['costThree'] * $j['overThree'] + $context['engage']['costTwo'] * $j['overTwo'];
             //down to its fighters: within FLIGHT_LEASH of the target where it can be, else as near as it gets - before anything else
             if ($context['lastStand']) $s -= $leashed ? (($j['leash'] > 0) ? self::MUST : 0) : self::MUST * $j['leash'];
             if ($context['lastStand']) $s -= AIConfig::FLIGHT_CLOSING_PER_HEX * ($j['short'] + $j['fast']);
@@ -369,7 +377,34 @@ class FlightDecider
     /* What does not depend on the place: the flight's guns, the enemies (moved or not, their guns with and without arcs,
        what each is worth to this flight), whom it closes on, and its mission's name. A mine is not a target or a gun
        here: Hazards prices it. */
-    private static function context(AIView $view, $flight)
+    /* (2026-11-29, plan 10.14) Plans that BRAKE to the engagement ceilings. The plainest-first search spends its quota on the flight's own
+       speed and a point either side (a Frazi at 18: 17-19 and nothing else, its expansions spent before a second speed change), so a flight
+       over its three-turn or two-turn ceiling - where it would end flying straight on - could never come down to it. For each such ceiling,
+       the same search again from the flight braked to it (or as far as its thrust allows: a speed change comes first in a move), at most
+       FLIGHT_BRAKE_PLANS plans each. */
+    private static function brakedPlans(ShipMover $mover, array $context, $searchEnd)
+    {
+        $e = $context['engage'];
+        $speed = (int)$mover->state()['speed'];
+        $ahead = max(0, (int)$context['nearest'] - $speed); //where flying straight at the nearest target would leave it
+        $targets = array();
+        foreach (array('three', 'two') as $k) {
+            $ceiling = ShipDecider::engageCeiling($e[$k], self::ENGAGE_TOP, $e['brake'], $ahead, $e['closing']);
+            if ($ceiling < $speed - 1) $targets[$ceiling] = true; //a point down the plain search finds itself
+        }
+        $plans = array();
+        foreach (array_keys($targets) as $target) {
+            $braked = clone $mover;
+            $now = $speed;
+            while ($now > $target && $braked->apply(ShipMover::DECEL)) $now--;
+            if ($now >= $speed - 1) continue;
+            foreach ($braked->enumerate(AIConfig::FLIGHT_BRAKE_PLANS, $searchEnd) as $plan) $plans[] = $plan;
+        }
+        return $plans;
+    }
+
+    //($mover: the flight's ShipMover, for its engagement speeds - without one there are none)
+    private static function context(AIView $view, $flight, ?ShipMover $mover = null)
     {
         $guns = self::gunGroups($view, $flight);
 
@@ -448,12 +483,27 @@ class FlightDecider
 
         $nearest = PHP_INT_MAX;
         $chase = PHP_INT_MAX; //stage T6g: the speed closing in may build up to - the nearest target's, FLIGHT_CHASE_MARGIN over
+        $targetSpeed = 0;
         foreach ($closing as $target) {
             $d = $flight->getHexPos()->distanceTo($target->getHexPos());
             if ($d >= $nearest) continue;
             $nearest = $d;
             $last = $target->getLastMovement();
-            $chase = ($last ? max(0, (int)$last->speed) : 0) + AIConfig::FLIGHT_CHASE_MARGIN;
+            $targetSpeed = $last ? max(0, (int)$last->speed) : 0;
+            $chase = $targetSpeed + AIConfig::FLIGHT_CHASE_MARGIN;
+        }
+
+        /* The ENGAGEMENT SPEED (2026-11-29, plan 10.14; the skill 'engageSpeed' - the user: fighters "should aim to keep enough thrust to make 2
+           or ideally three turns" within range of the enemy fleet): the fastest speeds at which three turns, and two, cost no more than the
+           flight's thrust (never under MOVE_MIN_SPEED), what half its thrust brakes in a turn, the nearest target's speed (ShipDecider::
+           engageCeiling's closing), and what a point over each costs - the second as a ship's point over its safe speed. */
+        $engage = null;
+        if ($mover !== null && $view->skill('engageSpeed') && count($closing) > 0) {
+            $overspeed = (float)$view->skill('overspeed');
+            $engage = array('three' => max(AIConfig::MOVE_MIN_SPEED, $mover->safeSpeed(1 / 3)), 'two' => max(AIConfig::MOVE_MIN_SPEED, $mover->safeSpeed(0.5)),
+                'brake' => $mover->brakePerTurn(AIConfig::MOVE_ENGAGE_BRAKE_SHARE), 'closing' => $targetSpeed,
+                'costThree' => AIConfig::FLIGHT_COST_THREE_TURNS * $overspeed,
+                'costTwo' => AIConfig::MOVE_COST_OVERSPEED * $overspeed * AIConfig::MOVE_HEX_VALUE * max(1, $view->value($flight)));
         }
 
         /* HARD's mutual support (stage T5f-3, the skill 'support'): a cost in hexes of the flight's own value for each hex beyond
@@ -471,7 +521,7 @@ class FlightDecider
         //stage T9, M11: a dry flight with a carrier to reload it goes home (HangarDecider::home - null when it does not)
         //(home() asks Posture::usableGuns itself: gunGroups still lists a gatling whose rounds are spent)
         $home = !$hunting ? HangarDecider::home($view, $flight) : null;
-        return array('guns' => $guns, 'enemies' => $enemies, 'closing' => $closing, 'nearest' => $nearest, 'chase' => $chase,
+        return array('guns' => $guns, 'enemies' => $enemies, 'closing' => $closing, 'nearest' => $nearest, 'chase' => $chase, 'engage' => $engage,
             'lastStand' => $lastStand, 'mustShoot' => $lastStand && isset(Posture::$mustShoot[(int)$flight->id]),
             //stage T9, M2: the ram (one craft's - they are all alike), how many craft can ram, and the quarry's ids
             'ram' => $hunting ? $ramCraft[0]['ram'] : null, 'ramCount' => count($ramCraft), 'quarry' => $quarryIds,
@@ -570,6 +620,18 @@ class FlightDecider
                 $leash = ($apart === PHP_INT_MAX) ? 0 : max(0, $apart - AIConfig::FLIGHT_LEASH);
             }
 
+            //(2026-11-29, plan 10.14) the points of speed over the three-turn and two-turn ceilings, from where it ends (engageCeiling)
+            $overThree = 0;
+            $overTwo = 0;
+            if ($context['engage'] !== null) {
+                $e = $context['engage'];
+                $near = PHP_INT_MAX;
+                foreach ($context['closing'] as $target) $near = min($near, $flight->getHexPos()->distanceTo($target->getHexPos()));
+                $speed = (int)$plan['speed'];
+                $overThree = max(0, $speed - ShipDecider::engageCeiling($e['three'], self::ENGAGE_TOP, $e['brake'], $near, $e['closing']));
+                $overTwo = max(0, $speed - ShipDecider::engageCeiling($e['two'], self::ENGAGE_TOP, $e['brake'], $near, $e['closing']));
+            }
+
             $shoots = 0; //the best chance at the Fire phase of a shot FireDecider would take from here (its jinking counted), or 0
             if ($context['mustShoot']) {
                 foreach ($context['guns'] as $gun) {
@@ -629,7 +691,7 @@ class FlightDecider
             'apart' => ($wing === PHP_INT_MAX) ? 0 : max(0, $wing - AIConfig::FLIGHT_SUPPORT_RANGE),
             'hazard' => $board['total'], 'shoots' => $shoots, 'fast' => max(0, (int)$plan['speed'] - $context['chase']),
             'slow' => max(0, AIConfig::MOVE_MIN_SPEED - (int)$plan['speed']), 'leash' => $leash, //(2026-11-26: 'slow' - points under speed 5)
-            'ram' => $ram, 'jink' => (int)$jink, 'beyondRam' => $beyondRam,
+            'ram' => $ram, 'jink' => (int)$jink, 'beyondRam' => $beyondRam, 'overThree' => $overThree, 'overTwo' => $overTwo,
             //stage T9, M11: hexes from where the carrier of a flight going home will be
             'home' => ($context['home'] !== null) ? $plan['position']->distanceTo($context['home']['hex']) : 0);
     }
