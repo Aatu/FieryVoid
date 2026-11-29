@@ -262,6 +262,9 @@
         "client/damage.js": [
             "damageManager"
         ],
+        "client/combatLog.js": [
+            "combatLog"
+        ],
         "client/declarations.js": [
             "declarations"
         ],
@@ -282,6 +285,9 @@
         ],
         "client/fighterMissions.js": [
             "fighterMissions"
+        ],
+        "client/savedOrders.js": [
+            "savedOrders"
         ],
         "client/mineSweep.js": [
             "mineSweep"

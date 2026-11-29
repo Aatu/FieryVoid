@@ -103,6 +103,8 @@ import { createFighterMissions } from './fighterMissions';
 import { createBattleDamage } from './battleDamage';
 import { createSystemEnhancements } from './systemEnhancements';
 import { createMineSweep } from './mineSweep';
+import { createCombatLog, registerCombatLogBootstrap } from './combatLog';
+import { createSavedOrders, registerSavedOrdersBootstrap } from './savedOrders';
 import { createShipMovement } from './movement';
 import { createShip, cpdApplyShieldAdaptation, type ShipConstructor } from './model/ship';
 import { createShipSystemClasses, type ShipSystemConstructor, type FighterConstructor } from './model/shipSystem';
@@ -182,6 +184,9 @@ declare global {
         battleDamage: ReturnType<typeof createBattleDamage>;
         systemEnhancements: ReturnType<typeof createSystemEnhancements>;
         mineSweep: ReturnType<typeof createMineSweep>;
+        // Batch 31.
+        combatLog: ReturnType<typeof createCombatLog>;
+        savedOrders: ReturnType<typeof createSavedOrders>;
         // The model core (batch 20). Constructor functions the still-legacy system and weapon classes subclass.
         cpdApplyShieldAdaptation: typeof cpdApplyShieldAdaptation;
         Ship: ShipConstructor;
@@ -425,6 +430,12 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     // Game page only (batch 29). Plain object literals in legacy; nothing they touch runs while loading.
     'client/ew.js': (target) => { target.ew = createEw(); },
     'client/damage.js': (target) => { target.damageManager = damageManager; },
+    // combatLog.js and savedOrders.js also registered jQuery ready handlers (the log's control bar and tooltip;
+    // the save-turn button and the saved-orders panel).
+    'client/combatLog.js': (target) => {
+        target.combatLog = createCombatLog();
+        registerCombatLogBootstrap();
+    },
     // The legacy file also registered a jQuery ready handler for the declarations panel's controls.
     'client/declarations.js': (target) => {
         target.declarations = createDeclarations();
@@ -442,6 +453,10 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/battleDamage.js': (target) => { target.battleDamage = createBattleDamage(); },
     'client/systemEnhancements.js': (target) => { target.systemEnhancements = createSystemEnhancements(); },
     'client/fighterMissions.js': (target) => { target.fighterMissions = createFighterMissions(); },
+    'client/savedOrders.js': (target) => {
+        target.savedOrders = createSavedOrders();
+        registerSavedOrdersBootstrap();
+    },
     'client/mineSweep.js': (target) => { target.mineSweep = createMineSweep(); },
     'client/power.js': (target) => { target.shipManager.power = createShipPower(); },
     'client/UI/gameInfo.js': (target) => { target.gameInfoManager = gameInfoManager; },

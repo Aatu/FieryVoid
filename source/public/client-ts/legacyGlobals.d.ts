@@ -37,8 +37,6 @@ declare global {
         ShipTooltip: LegacyAny;
         /** client/weaponManager.js */
         weaponManager: LegacyAny;
-        /** client/combatLog.js */
-        combatLog: LegacyAny;
         /** client/UI/fleetList.js */
         fleetListManager: LegacyAny;
         /** client/assetManager.js (its own deferred script, outside the legacy bundle) */
@@ -65,8 +63,6 @@ declare global {
         UIManager: LegacyAny;
         ajaxInterface: LegacyAny;
         infowindow: LegacyAny;
-        /** client/savedOrders.js */
-        savedOrders: LegacyAny;
         /** client/moveLock.js */
         moveLock: LegacyAny;
         officers: LegacyAny;
@@ -77,6 +73,7 @@ declare global {
         /** game.php inline data: the mine-sweep switch and the reload payload */
         fvLiveMineSweeping: LegacyAny;
         fvMineSweep: LegacyAny;
+        fvSavedOrders: LegacyAny;
         /** client/UI/botPanel.js */
         botPanel: LegacyAny;
         /** client/UI/scenarioCard.js */
