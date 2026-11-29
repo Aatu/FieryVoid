@@ -19,15 +19,29 @@ const FILES: Record<string, string[]> = {
     'client/model/weapon/particle.js': [],
     'client/model/weapon/matter.js': [],
     'client/model/weapon/plasma.js': [],
+    'client/model/weapon/supportWeapons.js': ['client/model/system/defensive.js'],
+    'client/model/weapon/torpedo.js': [],
     'client/model/weapon/pulse.js': ['client/model/weapon/particle.js'],
     'client/model/weapon/electromagnetic.js': ['client/model/weapon/particle.js', 'client/model/weapon/pulse.js'],
     'client/model/weapon/aoe.js': [],
     'client/model/weapon/molecular.js': [],
     'client/model/weapon/antimatter.js': [],
     'client/model/weapon/gravitic.js': ['client/model/weapon/particle.js', 'client/model/weapon/pulse.js'],
-    'client/model/weapon/ion.js': []
+    'client/model/weapon/missile.js': [],
+    'client/model/weapon/ion.js': [],
+    'client/model/weapon/customs.js': ['client/model/weapon/laser.js', 'client/model/weapon/particle.js', 'client/model/weapon/matter.js', 'client/model/weapon/pulse.js', 'client/model/weapon/molecular.js', 'client/model/weapon/gravitic.js'],
+    'client/model/weapon/customSW.js': ['client/model/weapon/ammo.js', 'client/model/weapon/torpedo.js', 'client/model/weapon/missile.js'],
+    'client/model/weapon/customDevelopment.js': ['client/model/weapon/laser.js', 'client/model/weapon/particle.js', 'client/model/weapon/plasma.js', 'client/model/weapon/torpedo.js', 'client/model/weapon/pulse.js', 'client/model/weapon/electromagnetic.js', 'client/model/weapon/molecular.js', 'client/model/weapon/antimatter.js'],
+    'client/model/weapon/customBSG.js': [],
+    'client/model/weapon/customCW.js': []
 };
-const SEEDS = 40;
+const SEEDS = 80;
+// Methods the guard lets fail every time, with the reason.
+const NEVER_OK: Record<string, string> = {
+    // legacy's `while (true)` never exits when firingMode is past the end of missileCount (TYPESCRIPT_CLIENT_REFACTOR.md),
+    // and a synchronous hang can't be timed out, so the harness sends no missileCount and the method throws first
+    'MissileLauncher.changeFiringMode': 'hangs'
+};
 const allStats: Record<string, ClassFileStats> = {};
 
 for (const [file, extra] of Object.entries(FILES)) {
@@ -54,7 +68,7 @@ for (const [file, extra] of Object.entries(FILES)) {
             expect(s.ctorThrows).toBe(0);
             expect(s.callThrows).toBeLessThanOrEqual(s.calls / 3);
             expect(s.shipSystems).toBeGreaterThan(SEEDS * 5);
-            expect(s.methodsOk.size).toBe(s.methodsCalled.size);
+            expect([...s.methodsCalled].filter((m) => !s.methodsOk.has(m) && !NEVER_OK[m])).toEqual([]);
         });
     });
 }

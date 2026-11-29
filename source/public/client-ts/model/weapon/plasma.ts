@@ -274,7 +274,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
             let sys = shooter.systems[i];
             if (!(sys instanceof HyperplasmaCutter)) continue;
             if (sys.destroyed) continue;
-            if (target && !window.weaponManager.isOnWeaponArc(shooter, target, sys)) continue;
+            if (target && !(legacyBareGlobal('weaponManager') as Any).isOnWeaponArc(shooter, target, sys)) continue;
             cutters.push(sys);
         }
         cutters.sort(function (a, b) { return parseInt(a.id, 10) - parseInt(b.id, 10); });
@@ -508,13 +508,13 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
                     remaining -= cutterDice;
                     firedWeapons.push(cutter);
 
-                    window.webglScene.customEvent('SystemDataChanged', { ship: shooter, system: cutter });
-                    if (cutter.checkFinished()) window.weaponManager.unSelectWeapon(shooter, cutter);
+                    (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: shooter, system: cutter });
+                    if (cutter.checkFinished()) (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(shooter, cutter);
                     if (remaining <= 0) break;
                 }
 
                 if (firedWeapons.length > 0) {
-                    window.webglScene.customEvent('ShipTargeted', {
+                    (legacyBareGlobal('webglScene') as Any).customEvent('ShipTargeted', {
                         shooter: shooter,
                         target:  target,
                         weapons: [firedWeapons[0]]
@@ -554,12 +554,12 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
         let chance   = window.weaponManager.calculateHitChange(shooter, target, primary, calledid).hitChance;
         if (chance < 1) return;
 
-        for (let i in all) window.weaponManager.removeFiringOrder(shooter, all[i]);
+        for (let i in all) (legacyBareGlobal('weaponManager') as Any).removeFiringOrder(shooter, all[i]);
 
         for (let i = 0; i < all.length; i++) {
             if (all[i] !== primary) {
                 all[i].handlingInput = true;
-                window.weaponManager.unSelectWeapon(shooter, all[i]);
+                (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(shooter, all[i]);
             }
         }
 
@@ -584,9 +584,9 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
         };
         primary.fireOrders.push(fire);
 
-        window.webglScene.customEvent('SystemDataChanged', { ship: shooter, system: primary });
-        window.weaponManager.unSelectWeapon(shooter, primary);
-        window.webglScene.customEvent('ShipTargeted', { shooter: shooter, target: target, weapons: [primary] });
+        (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: shooter, system: primary });
+        (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(shooter, primary);
+        (legacyBareGlobal('webglScene') as Any).customEvent('ShipTargeted', { shooter: shooter, target: target, weapons: [primary] });
     };
 
     /* --------------------------------------------------------------------------
@@ -614,7 +614,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
         // Set autoHit before calculateHitChange so the confirmation display shows 100%
         this.autoHit = true;
 
-        window.weaponManager.removeFiringOrder(shooter, this);
+        (legacyBareGlobal('weaponManager') as Any).removeFiringOrder(shooter, this);
 
         let fireid = shooter.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
         let fire = {
@@ -637,9 +637,9 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
         };
         this.fireOrders.push(fire);
 
-        window.webglScene.customEvent('SystemDataChanged', { ship: shooter, system: this });
-        window.weaponManager.unSelectWeapon(shooter, this);
-        window.webglScene.customEvent('ShipTargeted', { shooter: shooter, target: target, weapons: [this] });
+        (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: shooter, system: this });
+        (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(shooter, this);
+        (legacyBareGlobal('webglScene') as Any).customEvent('ShipTargeted', { shooter: shooter, target: target, weapons: [this] });
     };
 
     /* --------------------------------------------------------------------------
@@ -737,8 +737,8 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
             });
         }
 
-        window.webglScene.customEvent('SystemDataChanged', { ship: ship, system: this });
-        if (this.checkFinished()) window.weaponManager.unSelectWeapon(ship, this);
+        (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+        if (this.checkFinished()) (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(ship, this);
     };
 
     /* --------------------------------------------------------------------------
@@ -799,11 +799,11 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
         if (this.getShipPoolRemaining() <= 0) {
             let self = this;
             window.gamedata.selectedSystems.slice().forEach(function (sys: Any) {
-                if (sys !== self && sys instanceof HyperplasmaCutter && sys.ship === ship) window.weaponManager.unSelectWeapon(ship, sys);
+                if (sys !== self && sys instanceof HyperplasmaCutter && sys.ship === ship) (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(ship, sys);
             });
         }
 
-        window.webglScene.customEvent('SystemDataChanged', { ship: ship, system: this });
+        (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
         return 1;
     };
 
@@ -820,13 +820,13 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
      * takes 'Sweeping' orders only).
      * ------------------------------------------------------------------------ */
     HyperplasmaCutter.prototype.getIncomingDisplayName = function () {
-        return window.weaponManager.stripPairingSuffix(this.displayName);
+        return (legacyBareGlobal('weaponManager') as Any).stripPairingSuffix(this.displayName);
     };
 
     HyperplasmaCutter.prototype.getIncomingDiceText = function (fireOrders: Any) {
         let dice = 0;
         for (let i = 0; i < fireOrders.length; i++) {
-            if (window.weaponManager.isResolvedFireOrder(fireOrders[i])) return '';
+            if ((legacyBareGlobal('weaponManager') as Any).isResolvedFireOrder(fireOrders[i])) return '';
             dice += parseInt(fireOrders[i].shots, 10) || 0;
         }
         return dice > 0 ? dice + 'd10' : '';
@@ -893,9 +893,9 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
         };
         this.fireOrders.push(fire);
 
-        window.webglScene.customEvent('SystemDataChanged', { ship: shooter, system: this });
-        window.weaponManager.unSelectWeapon(shooter, this);
-        window.webglScene.customEvent('ShipTargeted', { shooter: shooter, target: target, weapons: [this] });
+        (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: shooter, system: this });
+        (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(shooter, this);
+        (legacyBareGlobal('webglScene') as Any).customEvent('ShipTargeted', { shooter: shooter, target: target, weapons: [this] });
 
         // Stow all sibling HyperplasmaMatrix weapons and redraw them
         if (shooter.flight && shooter.systems) {
@@ -907,7 +907,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
                     if (!(sys instanceof HyperplasmaMatrix)) continue;
                     if (sys.id === this.id) continue; // skip self
                     sys.stowed = true;
-                    window.webglScene.customEvent('SystemDataChanged', { ship: shooter, system: sys });
+                    (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: shooter, system: sys });
                 }
             }
         }
@@ -958,7 +958,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
             if (system) {
                 //check if weapon is eligible for called shot!
                 // Legacy reads undeclared `weapon` and `ship` here (bare globals: a ReferenceError unless one exists).
-                if (!window.weaponManager.canWeaponCall(legacyBareGlobal('weapon'))) continue;
+                if (!(legacyBareGlobal('weaponManager') as Any).canWeaponCall(legacyBareGlobal('weapon'))) continue;
 
                 // When the system is a subsystem, make all damage go through
                 // the parent.

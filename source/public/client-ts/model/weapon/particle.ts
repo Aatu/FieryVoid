@@ -52,7 +52,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
 
             if (system) {
                 //check if weapon is eligible for called shot!
-                if (!window.weaponManager.canWeaponCall(legacyBareGlobal('weapon'))) continue;
+                if (!(legacyBareGlobal('weaponManager') as Any).canWeaponCall(legacyBareGlobal('weapon'))) continue;
 
                 // When the system is a subsystem, make all damage go through
                 // the parent.
@@ -132,7 +132,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
 
             if (system) {
                 //check if weapon is eligible for called shot!
-                if (!window.weaponManager.canWeaponCall(legacyBareGlobal('weapon'))) continue;
+                if (!(legacyBareGlobal('weaponManager') as Any).canWeaponCall(legacyBareGlobal('weapon'))) continue;
 
                 // When the system is a subsystem, make all damage go through
                 // the parent.
@@ -204,7 +204,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
 
             if (system) {
                 //check if weapon is eligible for called shot!
-                if (!window.weaponManager.canWeaponCall(legacyBareGlobal('weapon'))) continue;
+                if (!(legacyBareGlobal('weaponManager') as Any).canWeaponCall(legacyBareGlobal('weapon'))) continue;
 
                 // When the system is a subsystem, make all damage go through
                 // the parent.
@@ -296,7 +296,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
 
             if (system) {
                 //check if weapon is eligible for called shot!
-                if (!window.weaponManager.canWeaponCall(legacyBareGlobal('weapon'))) continue;
+                if (!(legacyBareGlobal('weaponManager') as Any).canWeaponCall(legacyBareGlobal('weapon'))) continue;
 
                 // When the system is a subsystem, make all damage go through
                 // the parent.
@@ -475,18 +475,18 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         }
 
         if (this.canSplitShots && this.fireOrders.length > 0) {
-            if (!window.weaponManager.isSelectedWeapon(this)) {
-                window.webglScene.customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });
-            } else if (window.weaponManager.isSelectedWeapon(this) && this.target) {
-                window.webglScene.customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });
+            if (!(legacyBareGlobal('weaponManager') as Any).isSelectedWeapon(this)) {
+                (legacyBareGlobal('webglScene') as Any).customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });
+            } else if ((legacyBareGlobal('weaponManager') as Any).isSelectedWeapon(this) && this.target) {
+                (legacyBareGlobal('webglScene') as Any).customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });
                 let initialShot = this.fireOrders[0];
                 let initialTarget = window.gamedata.getShip(initialShot.targetid);
                 this.target = initialTarget;
-                window.webglScene.customEvent("ShowTargetedHexagonInArc", { shooter: this.ship, target: this.target, system: this, size: 1, color: 'orange', opacity: 0.15 });
+                (legacyBareGlobal('webglScene') as Any).customEvent("ShowTargetedHexagonInArc", { shooter: this.ship, target: this.target, system: this, size: 1, color: 'orange', opacity: 0.15 });
             }
         } else { //No fireorders/can't split
             if (this.target) {
-                window.webglScene.customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });
+                (legacyBareGlobal('webglScene') as Any).customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });
             }
         }
 
@@ -519,7 +519,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
 
             if (system) {
                 //check if weapon is eligible for called shot!
-                if (!window.weaponManager.canWeaponCall(legacyBareGlobal('weapon'))) continue;
+                if (!(legacyBareGlobal('weaponManager') as Any).canWeaponCall(legacyBareGlobal('weapon'))) continue;
 
                 // When the system is a subsystem, make all damage go through
                 // the parent.
@@ -593,11 +593,11 @@ export function createParticleClasses(target: Window): Record<string, Any> {
 
             if (fireOrderNo === 0) {
                 if (this.target) {
-                    window.webglScene.customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });
+                    (legacyBareGlobal('webglScene') as Any).customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });
                 }
                 this.target = initialTarget;
                 //Ensure the new target sprite is shown immediately
-                window.webglScene.customEvent("ShowTargetedHexagonInArc", { shooter: shooter, target: this.target, system: this, size: 1, color: 'orange', opacity: 0.2 });
+                (legacyBareGlobal('webglScene') as Any).customEvent("ShowTargetedHexagonInArc", { shooter: shooter, target: this.target, system: this, size: 1, color: 'orange', opacity: 0.2 });
             }
 
             //Validate all other shots against the new anchor
@@ -616,7 +616,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
                 if (distance > 1) {
                     this.fireOrders.splice(i, 1);
                     //Notify UI of removal
-                    window.webglScene.customEvent('SplitOrderRemoved', { shooter: shooter, target: checkTarget });
+                    (legacyBareGlobal('webglScene') as Any).customEvent('SplitOrderRemoved', { shooter: shooter, target: checkTarget });
 
                     //Adjustment: If we removed an order that was BEFORE fireOrderNo (unlikely loop direction?), we'd need to adjust fireOrderNo?
                     //But we only remove orders > 1 hex from new anchor.
@@ -633,7 +633,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
 
     ParticleRepeater.prototype.checkFinished = function () {
         if (this.getShotsFired() == this.data["Number of shots"]) {
-            window.webglScene.customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });
+            (legacyBareGlobal('webglScene') as Any).customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });
             return true;
         }
         return false;
@@ -1072,7 +1072,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
 
             if (system) {
                 //check if weapon is eligible for called shot!
-                if (!window.weaponManager.canWeaponCall(legacyBareGlobal('weapon'))) continue;
+                if (!(legacyBareGlobal('weaponManager') as Any).canWeaponCall(legacyBareGlobal('weapon'))) continue;
 
                 // When the system is a subsystem, make all damage go through
                 // the parent.

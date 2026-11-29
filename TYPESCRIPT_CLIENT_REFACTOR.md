@@ -67,6 +67,9 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - And once more, only the bare `ship` half (no `weapon` read before it, so this one is reached whenever the called system is a subsystem, `parentId > 0`): `PointPulsar`/pulse.js and molecular.js `doMultipleFireOrders` call `shipManager.systems.getSystem(ship, …)` with an undeclared `ship`. Probably meant `shooter`.
 - `PairedLightBoltCannon` (pulse.js) calls `Pulse.call(this, …)` but its prototype is `Object.create(Particle.prototype)`: a Pulse-constructed Particle. Harmless today (Pulse's constructor only calls Weapon's), but one of the two is a slip.
 - `LightScattergun` is defined twice, in pulse.js and customs.js (identical `Weapon` subclasses); customs.js loads later and wins. Drop one.
+- `MissileLauncher.changeFiringMode` (missile.js) ends in `while (true) { … }` with no exit: whenever the for loop above doesn't return (the current `firingMode` is not an index of `missileCount`, e.g. past its end), the page hangs for good. The loop body looks like a leftover of a mode-cycling attempt.
+- `CustomHeavyMatterCannon` is defined twice in customs.js (identical); drop one. `CustomStrikeLaser` is in both laser.js and customs.js, `AmmoMissileRackD` in missile.js and customNexus.js, `LaserArray` in customDevelopment.js and customNexus.js: the later file wins, so the earlier copies are dead.
+- customDevelopment.js: `PlasmaArray` and `PlasmaBolt` call `Plasma.call(this, …)` but inherit `Object.create(Laser.prototype)`, like pulse.js's `PairedLightBoltCannon`: they get Laser's methods, not Plasma's.
 
 **Dead or switched-off code**
 - `shipManager.isDisabled` on a base: returns false unless the primary C&C has BOTH `ShipDisabledOneTurn` and `ShipDisabled` (`!a || !b`); non-bases need only one. Looks inverted.

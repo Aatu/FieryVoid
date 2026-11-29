@@ -37,3 +37,8 @@ Flat global scripts (no IIFE; the system and weapon class files, batch 21):
 9. `python3 scripts/ts-port/flatdiff.py SRC.js OUT.ts` - the normalising diff for these files.
 Publish with `publishAll(target, createNameClasses(target))` in `publish.ts`; test by adding the file to
 `tests/client/classfiles.compare.test.ts`.
+10. `python3 scripts/ts-port/barelobby.py SRC.js OUT.ts NAME... [--apply]` - after `fix.py`, the bare reads of globals one
+   page lacks (the lobby has no `weaponManager`, `webglScene`, `ew`, `hexagon`, `emStorm`) become `legacyBareGlobal('X')`:
+   legacy threw a ReferenceError there, `window.X` would read undefined. Lines the TS up with the legacy file and changes
+   only reads that were bare in legacy (`window.X` and `typeof X` in legacy stay). Check its edit count against a grep of
+   legacy's bare reads (batch 24).

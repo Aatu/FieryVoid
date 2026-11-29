@@ -111,6 +111,14 @@ import { createMatterClasses } from './model/weapon/matter';
 import { createPlasmaClasses } from './model/weapon/plasma';
 import { createAntimatterClasses } from './model/weapon/antimatter';
 import { createIonClasses } from './model/weapon/ion';
+import { createSupportWeaponsClasses } from './model/weapon/supportWeapons';
+import { createTorpedoClasses } from './model/weapon/torpedo';
+import { createMissileClasses } from './model/weapon/missile';
+import { createCustomsClasses } from './model/weapon/customs';
+import { createCustomSWClasses } from './model/weapon/customSW';
+import { createCustomDevelopmentClasses } from './model/weapon/customDevelopment';
+import { createCustomBSGClasses } from './model/weapon/customBSG';
+import { createCustomCWClasses } from './model/weapon/customCW';
 import { createPulseClasses } from './model/weapon/pulse';
 import { createElectromagneticClasses } from './model/weapon/electromagnetic';
 import { createAoeClasses } from './model/weapon/aoe';
@@ -178,6 +186,28 @@ declare global {
         Pulse: any;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         Particle: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        Ammo: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        AntimatterWeapon: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        Electromagnetic: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        FighterMissileRack: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        Gravitic: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        Laser: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        Matter: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        Molecular: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        MolecularSlicerBeamL: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        Plasma: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        Torpedo: any;
         SLICER_SET_DAMAGE_BLOCK: number;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         slicerSelfInterceptQueue: any[];
@@ -392,13 +422,21 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/model/weapon/particle.js': (target) => { publishAll(target, createParticleClasses(target)); },
     'client/model/weapon/matter.js': (target) => { publishAll(target, createMatterClasses(target)); },
     'client/model/weapon/plasma.js': (target) => { publishAll(target, createPlasmaClasses(target)); },
+    'client/model/weapon/supportWeapons.js': (target) => { publishAll(target, createSupportWeaponsClasses(target)); },
+    'client/model/weapon/torpedo.js': (target) => { publishAll(target, createTorpedoClasses(target)); },
     'client/model/weapon/pulse.js': (target) => { publishAll(target, createPulseClasses(target)); },
     'client/model/weapon/electromagnetic.js': (target) => { publishAll(target, createElectromagneticClasses(target)); },
     'client/model/weapon/aoe.js': (target) => { publishAll(target, createAoeClasses(target)); },
     'client/model/weapon/molecular.js': (target) => { publishAll(target, createMolecularClasses(target)); },
     'client/model/weapon/antimatter.js': (target) => { publishAll(target, createAntimatterClasses(target)); },
     'client/model/weapon/gravitic.js': (target) => { publishAll(target, createGraviticClasses(target)); },
+    'client/model/weapon/missile.js': (target) => { publishAll(target, createMissileClasses(target)); },
     'client/model/weapon/ion.js': (target) => { publishAll(target, createIonClasses(target)); },
+    'client/model/weapon/customs.js': (target) => { publishAll(target, createCustomsClasses(target)); },
+    'client/model/weapon/customSW.js': (target) => { publishAll(target, createCustomSWClasses(target)); },
+    'client/model/weapon/customDevelopment.js': (target) => { publishAll(target, createCustomDevelopmentClasses(target)); },
+    'client/model/weapon/customBSG.js': (target) => { publishAll(target, createCustomBSGClasses(target)); },
+    'client/model/weapon/customCW.js': (target) => { publishAll(target, createCustomCWClasses(target)); },
     // The phase strategies: the base is a constructor function the still-legacy DeploymentPhaseStrategy calls
     // (`PhaseStrategy.call`); each subclass builds its prototype from it while loading, so they take it from the target.
     'client/hangarShared.js': (target) => { target.HangarShared = createHangarShared(); },

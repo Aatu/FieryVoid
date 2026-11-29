@@ -199,7 +199,7 @@ export function createPulseClasses(target: Window): Record<string, Any> {
 
             this.fireOrders.push(fire);
         } 
-        window.webglScene.customEvent('SystemDataChanged', { ship: ship, system: this });   
+        (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });   
     };
 
     const PairedLightBoltCannon: Any = function PairedLightBoltCannon(this: Any, json: Any, ship: Any) {

@@ -5,6 +5,8 @@
 // is the factory body. Constructor functions, NOT classes, with assigned (enumerable) prototype methods: later legacy
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
+import { legacyBareGlobal } from '../../legacyCompat';
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
@@ -96,8 +98,8 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
        from what the server has; emStorm.js holds the rules. */
     EMShield.prototype.doIndividualNotesTransfer = function () {
     	this.individualNotesTransfer = "";
-    	if (!window.emStorm || !window.emStorm.isEligible(this.ship, this)) return false;
-    	this.individualNotesTransfer = [window.emStorm.isDeclared(this) ? 1 : 0];
+    	if (!window.emStorm || !(legacyBareGlobal('emStorm') as Any).isEligible(this.ship, this)) return false;
+    	this.individualNotesTransfer = [(legacyBareGlobal('emStorm') as Any).isDeclared(this) ? 1 : 0];
     	return true;
     };
 
@@ -410,7 +412,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     				}
     			}
     		}
-    		window.webglScene.customEvent('SystemDataChanged', { ship: flight, system: this });
+    		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
     	}
     };
 

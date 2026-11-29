@@ -276,7 +276,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	for (let i in systems) {
     		let sys = systems[i];
     		if (sys instanceof MolecularSlicerBeamL) {
-    			if (window.weaponManager.isOnWeaponArc(shooter, target, sys)) {
+    			if ((legacyBareGlobal('weaponManager') as Any).isOnWeaponArc(shooter, target, sys)) {
     				slicers.push(sys);
     			}
     		}
@@ -411,15 +411,15 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
 
     	this.fireOrders.push(fire);
 
-    	window.webglScene.customEvent('SystemDataChanged', { ship: this.ship, system: this });
+    	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: this.ship, system: this });
 
     	// Check if finished
     	if (this.checkFinished()) {
-    		window.weaponManager.unSelectWeapon(this.ship, this);
+    		(legacyBareGlobal('weaponManager') as Any).unSelectWeapon(this.ship, this);
     	}
     	let weaponArray = [] //onShipTargeted() expects an array, so convert.
     	weaponArray.push(this);
-        window.webglScene.customEvent('ShipTargeted', {shooter: this.ship, target: target, weapons: weaponArray})	
+        (legacyBareGlobal('webglScene') as Any).customEvent('ShipTargeted', {shooter: this.ship, target: target, weapons: weaponArray})	
     };
 
     MolecularSlicerBeamL.prototype.checkSelfInterceptSystem = function () {
@@ -594,7 +594,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     		damageclass: this.data["Weapon type"].toLowerCase()
     	});
 
-    	window.webglScene.customEvent('SystemDataChanged', { ship: ship, system: this });
+    	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
     	return 1;
     };
 
@@ -649,8 +649,8 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     		this.recalculateForIntercept(true); //each defensive order costs the offensive shots 5%
     	}
 
-    	window.webglScene.customEvent('SystemDataChanged', { ship: ship, system: this });
-    	if (this.checkFinished()) window.weaponManager.unSelectWeapon(ship, this);
+    	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+    	if (this.checkFinished()) (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(ship, this);
     };
 
     MolecularSlicerBeamL.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Any, calledid: Any) {
@@ -846,8 +846,8 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
 
     	// Always fire the events if something was removed
     	if (removed) {
-    		window.webglScene.customEvent('SystemDataChanged', { ship: ship, system: this });
-    		window.webglScene.customEvent('SplitOrderRemoved', { shooter: ship, target: target });
+    		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+    		(legacyBareGlobal('webglScene') as Any).customEvent('SplitOrderRemoved', { shooter: ship, target: target });
     	}
     };
 
@@ -858,7 +858,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
 
     	}
 
-    	window.webglScene.customEvent('SystemDataChanged', { ship: ship, system: this });
+    	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
     };
 
     const MultiphasedCutterL: Any = function MultiphasedCutterL(this: Any, json: Any, ship: Any) {
