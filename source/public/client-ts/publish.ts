@@ -98,6 +98,10 @@ import { createShipCriticals } from './criticals';
 import { createShipSystems } from './systems';
 import { createShipPower } from './power';
 import { createShipMovement } from './movement';
+import { createShip, cpdApplyShieldAdaptation, type ShipConstructor } from './model/ship';
+import { createShipSystemClasses, type ShipSystemConstructor, type FighterConstructor } from './model/shipSystem';
+import { createSystemFactory, type SystemFactory } from './model/systemFactory';
+import { createEdfNetLinks } from './model/EdfNetLinks';
 
 declare global {
     interface Window {
@@ -137,6 +141,16 @@ declare global {
         damageManager: typeof damageManager;
         playerManager: typeof playerManager;
         gameInfoManager: typeof gameInfoManager;
+        // The model core (batch 20). Constructor functions the still-legacy system and weapon classes subclass.
+        cpdApplyShieldAdaptation: typeof cpdApplyShieldAdaptation;
+        Ship: ShipConstructor;
+        ShipSystem: ShipSystemConstructor;
+        Fighter: FighterConstructor;
+        SuperHeavyFighter: ShipSystemConstructor;
+        Weapon: ShipSystemConstructor;
+        Ballistic: ShipSystemConstructor;
+        SystemFactory: SystemFactory;
+        EdfNetLinks: ReturnType<typeof createEdfNetLinks>;
         // window.Animation is the browser's Web Animations class in lib.dom; the legacy file
         // replaced it, and so does the loader below (see legacyAnimationTarget).
         ParticleEmitterContainer: ReturnType<typeof createParticleEmitterContainer>;
@@ -311,6 +325,7 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/model/hexagon/Offset.js': (target) => { ensureHexagon(target).Offset = Offset; },
     'client/gameRules/SimultaneousMovementRule.js': (target) => { target.SimultaneousMovementRule = simultaneousMovementRule; },
     'client/mathlib.js': (target) => { target.mathlib = mathlib; },
+    'client/model/EdfNetLinks.js': (target) => { target.EdfNetLinks = createEdfNetLinks(); },
     'client/damage.js': (target) => { target.damageManager = damageManager; },
     'client/player.js': (target) => { target.playerManager = playerManager; },
     // A fresh object per load: systems.js, movement.js, power.js and criticals.js add namespaces to it while loading.
@@ -322,6 +337,21 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/systems.js': (target) => { target.shipManager.systems = createShipSystems(); },
     'client/power.js': (target) => { target.shipManager.power = createShipPower(); },
     'client/UI/gameInfo.js': (target) => { target.gameInfoManager = gameInfoManager; },
+    // The model core. ship.js defined a function declaration and a var; shipSystem.js five constructor functions,
+    // whose prototypes the still-legacy system and weapon files extend while loading (so these must come first).
+    'client/model/ship.js': (target) => {
+        target.cpdApplyShieldAdaptation = cpdApplyShieldAdaptation;
+        target.Ship = createShip();
+    },
+    'client/model/shipSystem.js': (target) => {
+        const classes = createShipSystemClasses();
+        target.ShipSystem = classes.ShipSystem;
+        target.Fighter = classes.Fighter;
+        target.SuperHeavyFighter = classes.SuperHeavyFighter;
+        target.Weapon = classes.Weapon;
+        target.Ballistic = classes.Ballistic;
+    },
+    'client/model/systemFactory.js': (target) => { target.SystemFactory = createSystemFactory(); },
     // The phase strategies: the base is a constructor function the still-legacy DeploymentPhaseStrategy calls
     // (`PhaseStrategy.call`); each subclass builds its prototype from it while loading, so they take it from the target.
     'client/hangarShared.js': (target) => { target.HangarShared = createHangarShared(); },

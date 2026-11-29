@@ -57,6 +57,10 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `movement.amendContractValue` lowers the defences by `value` even when contraction is clamped at 0, and changes ThoughtShield health without bounds; `doContraction(-1)` removes the turn's FIRST contract row.
 - `movement.adjustTurnDelay` reads the undeclared `last` (agile ships throw); its callers are commented out. `calculateTurndelayAtMove` recurses exponentially in the number of speed changes.
 - `movement.getChargeState` is a getter that clears `chargePicking`; `isChargeTarget` reads `officers` unguarded, unlike every other officers read.
+- `SuperHeavyFighter` (model/shipSystem.js) reads an undeclared `staticFighter` (it has no such parameter): it throws a ReferenceError whenever constructed. Broken or unused.
+- `Weapon.getModeNameForEnemy` reads `this.weaponClass.firingMode[1]`; `weaponClass` is a string ("Laser"), so it returns undefined or throws. Probably meant `this.firingModes[1]`.
+- `Weapon.updateFiringModeData` reads `priorityAFArray[mode]` unguarded whenever `priorityArray` is set (throws if the server omits it), and throws inside the ship's lazy `systems` getter when a mode array has no entry for the current `firingMode` (`fireControlArray[mode]` undefined → `translateFCtoD100txt`).
+- `EdfNetLinks.resolve.refusals` isn't reset on the early return (null nets, fewer than 2), so it keeps the previous call's refusals (no caller reads it today).
 
 **Dead or switched-off code**
 - `shipManager.isDisabled` on a base: returns false unless the primary C&C has BOTH `ShipDisabledOneTurn` and `ShipDisabled` (`!a || !b`); non-bases need only one. Looks inverted.
@@ -86,6 +90,9 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `systems.getSystemListByName` is declared as `function getSystemByName` (duplicate name); `getSystem` reuses `var i` in its inner loop; `groupSystems` declares `var found` twice.
 - `power.countBoostPowerUsed` has a stray `2;` statement; `onOverloadClicked` still logs `"I am boosting!"`; `repeatLastTurnPower` and `getPlasmaBatteryShipsNegativePower` reuse `var i` in inner loops.
 - `movement.getFullEngineThrust`'s function is named `getRemainingEngineThrust`; `wasted` in `assignThrust`/`unAssignThrust` is always 0; `changeSpeed`'s `facing`, `direction`, `oldspeed` and `canContract`'s `contraction` are unused.
+- model/ship.js, shipSystem.js and systemFactory.js each end with a commented-out "OLD VERSION - CHANGED DEC 2025" copy of the whole file; shipSystem.js also keeps an old commented `changeFiringMode`. `translateFCtoD100txt`'s comment promises a "(nebula)" marker whose line is commented out.
+- `Weapon.updateFiringModeData` sets `uninterceptable` twice; `SystemFactory`'s rename guard's `staticSystem !== jsonSystem` is redundant (same object, same name).
+- `EdfNetLinks.touchTolerance`'s direction dependence may never matter for whole-hex positions (every hex centre is within √3/2 of a centre-to-centre line or at least √3 away), so a fixed `√3/2 + 1e-9` might behave the same. Check against the PHP twin (`walkersStage7Harness.php`) before simplifying.
 
 **Duplication to fold together**
 - `EWIconContainer.consumeGamedata` and `updateForShip` repeat the same five `ew.getOffensiveEW` calls per ship pair (one per type); a loop over the types would do. `updateForShip` reads the global `gamedata` while `consumeGamedata` takes it as an argument. Its constructor's `coordinateConverter` parameter is unused.
@@ -97,9 +104,10 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `SystemDestroyedEffect`'s `getSprite()` has identical structure/non-structure branches.
 - `BallisticSprite`'s and `HexNumberSprite`'s text textures; `LineSprite`/`TextSprite`/`BallisticLineSprite` repeat webglSprite's show/hide/setPosition.
 - The active-critical test `crit.turn <= T && (crit.turnend == 0 || crit.turnend >= T)` is copied about 8 times in `criticals.js` (loose `==`: `'0'` counts as 0, `null` as expired). One helper.
+- `Ship.getHitChangeMod` and `getHitChangeModFlight` are the same loop (the flight one goes one level deeper), CPD block included.
 
 **Structure (do once the callers are ported)**
-- Legacy-style subclassing (`Base.call(this)`, `Object.create(Base.prototype)`) is why `Animation`, `ParticleAnimation`, `ParticleEmitterContainer`, `Explosion`, `BoxSprite`, `PlainSprite` and the eight phase strategies are still constructor functions (nothing legacy calls `PhaseStrategy.call` any more). Turn them into classes when nothing calls them that way (`ported.test.ts` tells you).
+- Legacy-style subclassing (`Base.call(this)`, `Object.create(Base.prototype)`) is why the model's `ShipSystem`/`Weapon`/`Ballistic`/`Fighter` (subclassed by every system and weapon file), `Animation`, `ParticleAnimation`, `ParticleEmitterContainer`, `Explosion`, `BoxSprite`, `PlainSprite` and the eight phase strategies are still constructor functions (nothing legacy calls `PhaseStrategy.call` any more). Turn them into classes when nothing calls them that way (`ported.test.ts` tells you).
 - `AbstractCanvas.create()` builds every canvas through a jQuery HTML string with debug styling (red border, absolute position) even when it isn't appended.
 - `Settings.set()` logs every change to the console.
 - `coordinateConverter.hexlenght` (typo; other legacy code may read it, so rename everywhere at once).

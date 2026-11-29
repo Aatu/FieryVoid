@@ -14,8 +14,6 @@ declare global {
         /** client/ships.js: ported (client-ts/ships.ts), with the ported movement, criticals, systems and power namespaces.
          *  Loosely typed until Phase 2 gives ships and systems real types. */
         shipManager: LegacyAny;
-        /** client/model/shipSystem.js */
-        Fighter: LegacyAny;
         /** client/model/system/baseSystems.js */
         Scanner: LegacyAny;
         ThirdspaceShieldGenerator: LegacyAny;
@@ -54,8 +52,7 @@ declare global {
         activeTextureLoads: number;
         /** client/UI/*.js: the UI namespace (shipMovement and friends) */
         UI: LegacyAny;
-        /** client/model/weapon.js and client/model/ShipSystem/thruster.js: system classes, for instanceof */
-        Weapon: LegacyAny;
+        /** client/model/ShipSystem/thruster.js: a system class, for instanceof */
         Thruster: LegacyAny;
         /** client/model/weapon/*.js: the Sensor Charge Transceiver class, when this build has it */
         SensorChargeTransceiver: LegacyAny;
@@ -63,11 +60,9 @@ declare global {
         _deploymentSprites: LegacyAny;
         fvFeatures: LegacyAny;
         CnC: LegacyAny;
-        EdfNetLinks: LegacyAny;
         JumpEngine: LegacyAny;
         ReplayUI: LegacyAny;
         SelectFromShips: LegacyAny;
-        Ship: LegacyAny;
         ShipMovementCallbacks: LegacyAny;
         ShipTooltipBallisticsMenu: LegacyAny;
         ShipTooltipFireMenu: LegacyAny;

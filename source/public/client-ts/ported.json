@@ -253,6 +253,9 @@
         "client/mathlib.js": [
             "mathlib"
         ],
+        "client/model/EdfNetLinks.js": [
+            "EdfNetLinks"
+        ],
         "client/damage.js": [
             "damageManager"
         ],
@@ -268,6 +271,20 @@
         "client/power.js": [],
         "client/UI/gameInfo.js": [
             "gameInfoManager"
+        ],
+        "client/model/ship.js": [
+            "cpdApplyShieldAdaptation",
+            "Ship"
+        ],
+        "client/model/shipSystem.js": [
+            "ShipSystem",
+            "Fighter",
+            "SuperHeavyFighter",
+            "Weapon",
+            "Ballistic"
+        ],
+        "client/model/systemFactory.js": [
+            "SystemFactory"
         ]
     },
     "lobby": {
@@ -298,6 +315,20 @@
         ],
         "client/UI/gameInfo.js": [
             "gameInfoManager"
+        ],
+        "client/model/ship.js": [
+            "cpdApplyShieldAdaptation",
+            "Ship"
+        ],
+        "client/model/shipSystem.js": [
+            "ShipSystem",
+            "Fighter",
+            "SuperHeavyFighter",
+            "Weapon",
+            "Ballistic"
+        ],
+        "client/model/systemFactory.js": [
+            "SystemFactory"
         ]
     }
 }
