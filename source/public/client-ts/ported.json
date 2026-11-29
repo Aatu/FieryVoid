@@ -58,6 +58,12 @@
         "client/renderer/HexRegion.js": [
             "HexRegion"
         ],
+        "client/renderer/icon/ShipIcon.js": [
+            "ShipIcon"
+        ],
+        "client/renderer/icon/FlightIcon.js": [
+            "FlightIcon"
+        ],
         "client/renderer/icon/DeploymentIcon.js": [
             "DeploymentIcon"
         ],

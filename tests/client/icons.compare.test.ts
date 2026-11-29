@@ -1,7 +1,8 @@
 /**
  * Legacy vs TS: DeploymentIcon, ShipIconContainer and EWIconContainer (renderer/icon/).
- * ShipIcon/FlightIcon, ew, shipManager and gamedata are still legacy: identical recording stubs in
- * both worlds; ship movement positions use each world's own hexagon.Offset.
+ * The containers are tested on their own: ShipIcon/FlightIcon (compared in shipicon.compare.test.ts)
+ * are replaced by identical recording stubs in both worlds, as are the still-legacy ew, shipManager
+ * and gamedata; ship movement positions use each world's own hexagon.Offset.
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
@@ -12,7 +13,7 @@ import { forInKeys, toPlain } from './support/plain';
 import { installCanvasRecorder } from './support/recordingContext';
 
 const NEEDED = /mathlib|hexagon\/|HexagonMath|AbstractCanvas|coordinateConverter|graphics|renderer\/sprite\/|renderer\/icon\//;
-const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file));
+const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file) && !/icon\/(ShipIcon|FlightIcon)\.js$/.test(file));
 const SHADERS = '<script id="spriteVertexShader">v</script><script id="spriteFragmentShader">f</script>';
 
 /** Recording stand-ins for the still-legacy ShipIcon and FlightIcon. */

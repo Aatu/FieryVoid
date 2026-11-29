@@ -8,6 +8,8 @@
  *   starting with "@w=<number>" measures exactly that wide, to test boundaries (e.g. `<` vs `<=`).
  * - getImageData: a fixed byte pattern in which pixel k has alpha k % 256, so every alpha value
  *   occurs once the image has 256 pixels.
+ * - createImageData: a real, zeroed RGBA buffer the code can write into. The putImageData that
+ *   follows is logged with it, and toPlain digests the pixels, so the drawn image is compared.
  */
 import { vi } from 'vitest';
 
@@ -27,6 +29,7 @@ export function createRecordingContext(log: unknown[], name = 'ctx'): CanvasRend
         },
         createRadialGradient: () => ({ addColorStop: (...stop: unknown[]) => log.push([name, 'gradient.addColorStop', stop]) }),
         createLinearGradient: () => ({ addColorStop: (...stop: unknown[]) => log.push([name, 'gradient.addColorStop', stop]) }),
+        createImageData: (w, h) => ({ data: new Uint8ClampedArray(Number(w) * Number(h) * 4), width: w, height: h }),
         getImageData: (_x, _y, w, h) => {
             const data = new Uint8ClampedArray(Number(w) * Number(h) * 4);
             for (let i = 0; i < data.length; i++) data[i] = i % 4 === 3 ? (i >> 2) % 256 : (i * 37) % 256;

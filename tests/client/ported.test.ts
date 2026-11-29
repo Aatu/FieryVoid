@@ -25,13 +25,16 @@ const FILE_LOCAL_HELPERS = ['_typeof'];
 
 /**
  * Browser/library stubs legacy files need while LOADING: Settings reads localStorage, gameOptions
- * calls jQuery, webglSprite builds THREE objects from the page's shader <script> tags. Never
+ * calls jQuery, webglSprite builds THREE objects from the page's shader <script> tags, ShipIcon
+ * asks AssetManager (its own deferred script, ahead of the TS module on the page) for image
+ * paths. Never
  * legacy client globals: those must come from ported files listed earlier (the load-order rule).
  */
 const LOAD_STUBS = {
     localStorage: { getItem: () => null, setItem: () => undefined },
     jQuery: () => undefined,
     THREE: createFakeRenderer().THREE,
+    AssetManager: { getSmartImagePath: (path: string) => path },
     document: { getElementById: () => ({ innerHTML: '' }) }
 };
 
@@ -43,7 +46,7 @@ const ALL_PUBLISHED = ['mathlib', 'hexagon', 'HexagonMath', 'coordinateConverter
     'Animation', 'ParticleEmitterContainer', 'BaseParticle', 'StarParticle', 'ParticleEmitter', 'StarParticleEmitter', 'ParticleAnimation',
     'Explosion', 'LaserEffect', 'BoltEffect', 'MissileEffect', 'TorpedoEffect', 'BlinkEffect', 'ShipExplosion', 'SystemDestroyedEffect', 'ShipJumpPoint', 'ImpactSparksEffect',
     'ShipMovementAnimation', 'LogAnimation', 'CameraPositionAnimation', 'ShipDestroyedAnimation', 'ShipJumpAnimation', 'FireAnimationHelper', 'HexTargetedWeaponFireAnimation', 'AllWeaponFireAgainstShipAnimation',
-    'DeploymentIcon', 'ShipIconContainer', 'EWIconContainer'];
+    'ShipIcon', 'FlightIcon', 'DeploymentIcon', 'ShipIconContainer', 'EWIconContainer'];
 
 /** Files a page lists more than once on purpose (legacy runs them twice; the TS loader runs them once). */
 const LISTED_TWICE: Record<Page, string[]> = { game: ['client/renderer/animationStrategy/animation/ParticleEmitter.js'], lobby: [] };
@@ -120,6 +123,7 @@ describe.each(Object.keys(PAGES) as Page[])('%s page', (page) => {
         const jQueryBefore = window.jQuery;
         window.jQuery = () => undefined; // gameOptions registers a ready handler while loading
         window.THREE = createFakeRenderer().THREE; // webglSprite builds THREE objects while loading
+        window.AssetManager = LOAD_STUBS.AssetManager; // ShipIcon asks it for image paths while loading
         document.body.innerHTML = '<script id="spriteVertexShader"></script><script id="spriteFragmentShader"></script>';
         const before = windowGlobals();
 
@@ -150,6 +154,7 @@ it('every published global has the same name / constructor name as the legacy on
     const legacy = createLegacyWorld(files, LOAD_STUBS);
     const { loadPortedFiles } = await import('../../source/public/client-ts/publish');
     window.THREE = createFakeRenderer().THREE;
+    window.AssetManager = LOAD_STUBS.AssetManager;
     document.body.innerHTML = '<script id="spriteVertexShader"></script><script id="spriteFragmentShader"></script>';
     const jQueryBefore = window.jQuery;
     window.jQuery = () => undefined;
@@ -175,6 +180,7 @@ it('no remaining legacy file .call()s or .apply()s a ported constructor that bec
     const remaining = allLegacyClientFiles().filter((file) => !portedPaths.has(path.relative(PUBLIC_DIR, file)));
     const { loadPortedFiles } = await import('../../source/public/client-ts/publish');
     window.THREE = createFakeRenderer().THREE;
+    window.AssetManager = LOAD_STUBS.AssetManager;
     document.body.innerHTML = '<script id="spriteVertexShader"></script><script id="spriteFragmentShader"></script>';
     const jQueryBefore = window.jQuery;
     window.jQuery = () => undefined;

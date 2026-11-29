@@ -26,10 +26,6 @@ declare global {
         jQuery: LegacyAny;
         /** client/UI/ShipTooltip.js */
         ShipTooltip: LegacyAny;
-        /** client/renderer/icon/ShipIcon.js */
-        ShipIcon: LegacyAny;
-        /** client/renderer/icon/FlightIcon.js */
-        FlightIcon: LegacyAny;
         /** client/ew.js */
         ew: LegacyAny;
         /** client/renderer/animationStrategy/AnimationStrategy.js */
@@ -45,6 +41,11 @@ declare global {
         /** Shared image-load queue, created on demand by webglSprite. */
         textureQueue: Array<() => void>;
         activeTextureLoads: number;
+        /** client/UI/*.js: the UI namespace (shipMovement and friends) */
+        UI: LegacyAny;
+        /** client/model/weapon.js and client/model/ShipSystem/thruster.js: system classes, for instanceof */
+        Weapon: LegacyAny;
+        Thruster: LegacyAny;
     }
 }
 

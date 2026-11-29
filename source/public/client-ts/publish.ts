@@ -56,7 +56,9 @@ import { createSystemDestroyedEffect } from './renderer/animationStrategy/animat
 import { createTorpedoEffect } from './renderer/animationStrategy/animation/effects/TorpedoEffect';
 import { HexRegion } from './renderer/HexRegion';
 import { DeploymentIcon } from './renderer/icon/DeploymentIcon';
+import { createFlightIcon, type FlightIconConstructor } from './renderer/icon/FlightIcon';
 import { createEWIconContainer } from './renderer/icon/EWIconContainer';
+import { createShipIcon, type ShipIconConstructor } from './renderer/icon/ShipIcon';
 import { ShipIconContainer } from './renderer/icon/ShipIconContainer';
 import { StarField } from './renderer/terrain/StarField';
 import { createHexagonTexture, type HexagonTexture } from './renderer/texture/HexagonTexture';
@@ -123,6 +125,8 @@ declare global {
         FireAnimationHelper: typeof FireAnimationHelper;
         HexTargetedWeaponFireAnimation: ReturnType<typeof createHexTargetedWeaponFireAnimation>;
         AllWeaponFireAgainstShipAnimation: ReturnType<typeof createAllWeaponFireAgainstShipAnimation>;
+        ShipIcon: ShipIconConstructor;
+        FlightIcon: FlightIconConstructor;
         DeploymentIcon: typeof DeploymentIcon;
         ShipIconContainer: typeof ShipIconContainer;
         EWIconContainer: ReturnType<typeof createEWIconContainer>;
@@ -166,6 +170,10 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/renderer/sprite/TextSprite.js': (target) => { target.TextSprite = createTextSprite(); },
     'client/renderer/sprite/HexNumberSprite.js': (target) => { target.HexNumberSprite = createHexNumberSprite(target.HexagonSprite); },
     'client/renderer/HexRegion.js': (target) => { target.HexRegion = HexRegion; },
+    // ShipIcon starts its texture loads while loading, and FlightIcon builds its prototype from
+    // ShipIcon's while loading, so both are factories run here, in script order.
+    'client/renderer/icon/ShipIcon.js': (target) => { target.ShipIcon = createShipIcon(); },
+    'client/renderer/icon/FlightIcon.js': (target) => { target.FlightIcon = createFlightIcon(target.ShipIcon); },
     'client/renderer/icon/DeploymentIcon.js': (target) => { target.DeploymentIcon = DeploymentIcon; },
     'client/lib/coordinateConverter.js': (target) => { target.coordinateConverter = coordinateConverter; },
     'client/renderer/icon/ShipIconContainer.js': (target) => { target.ShipIconContainer = ShipIconContainer; },

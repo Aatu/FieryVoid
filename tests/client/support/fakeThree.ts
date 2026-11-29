@@ -43,6 +43,7 @@ export function createFakeRenderer() {
             this.scale = new Vec(1, 1, 1);
             this.rotation = new Vec();
             this.children = [];
+            this.userData = {}; // as on every real THREE.Object3D
         }
         add(child: { id: number }) { log.push(['add', this.id, child.id]); this.children.push(child); }
         remove(child: { id: number }) {
@@ -135,6 +136,7 @@ export function createFakeRenderer() {
             return class extends C { constructor(...args: unknown[]) { super(...args); this.array = args[0]; this.itemSize = args[1]; } };
         })(),
         PlaneGeometry: plain('PlaneGeometry'),
+        CircleGeometry: plain('CircleGeometry'),
         ShapeGeometry: plain('ShapeGeometry'),
         BufferGeometry: plain('BufferGeometry', {
             setFromPoints: (self) => self,

@@ -185,7 +185,7 @@ describe('effects', () => {
         const tsFake = createFakeRenderer();
         window.THREE = tsFake.THREE;
         window.Config = { HEX_SIZE: 50 };
-        window.ShipIcon = FakeShipIcon;
+        window.ShipIcon = FakeShipIcon as unknown as Window['ShipIcon']; // only instanceof matters here
         window.gamedata = { playAudio: true };
         window.applyReplayPlaybackRate = (a: { src: string }) => { tsLog.push(['playbackRate', a.src]); };
         vi.stubGlobal('Audio', createAudioClass(tsLog));
