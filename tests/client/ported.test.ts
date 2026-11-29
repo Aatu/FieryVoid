@@ -23,11 +23,15 @@ type Page = keyof typeof PAGES;
  */
 const FILE_LOCAL_HELPERS = ['_typeof'];
 
+/** Stand-in for the browser's built-in Web Animations constructor (not in jsdom). */
+function BrowserAnimation() { /* built-in */ }
+
 /**
  * Browser/library stubs legacy files need while LOADING: Settings reads localStorage, gameOptions
  * calls jQuery, webglSprite builds THREE objects from the page's shader <script> tags, ShipIcon
  * asks AssetManager (its own deferred script, ahead of the TS module on the page) for image
- * paths. Never
+ * paths, and ReplayAnimationStrategy builds prototypes from the browser's built-in Web Animations
+ * `Animation` (which jsdom lacks; the game's own Animation replaces it later in page order). Never
  * legacy client globals: those must come from ported files listed earlier (the load-order rule).
  */
 const LOAD_STUBS = {
@@ -35,6 +39,7 @@ const LOAD_STUBS = {
     jQuery: () => undefined,
     THREE: createFakeRenderer().THREE,
     AssetManager: { getSmartImagePath: (path: string) => path },
+    Animation: BrowserAnimation,
     document: { getElementById: () => ({ innerHTML: '' }) }
 };
 
@@ -43,7 +48,7 @@ const ALL_PUBLISHED = ['mathlib', 'hexagon', 'HexagonMath', 'coordinateConverter
     'webglSprite', 'HexagonSprite', 'ShipEWSprite', 'ShipSelectedSprite', 'ShipIniOrderSprite', 'BoxSprite', 'PlainSprite', 'LineSprite',
     'BallisticSprite', 'BallisticLineSprite', 'TextSprite', 'HexNumberSprite',
     'HexRegion', 'StarField', 'HexagonTexture', 'SimultaneousMovementRule', 'damageManager', 'playerManager', 'gameInfoManager',
-    'Animation', 'ParticleEmitterContainer', 'BaseParticle', 'StarParticle', 'ParticleEmitter', 'StarParticleEmitter', 'ParticleAnimation',
+    'replayPlaybackRate', 'applyReplayPlaybackRate', 'AnimationStrategy', 'IdleAnimationStrategy', 'ReplayAnimationStrategy', 'Animation', 'ParticleEmitterContainer', 'BaseParticle', 'StarParticle', 'ParticleEmitter', 'StarParticleEmitter', 'ParticleAnimation',
     'Explosion', 'LaserEffect', 'BoltEffect', 'MissileEffect', 'TorpedoEffect', 'BlinkEffect', 'ShipExplosion', 'SystemDestroyedEffect', 'ShipJumpPoint', 'ImpactSparksEffect',
     'ShipMovementAnimation', 'LogAnimation', 'CameraPositionAnimation', 'ShipDestroyedAnimation', 'ShipJumpAnimation', 'FireAnimationHelper', 'HexTargetedWeaponFireAnimation', 'AllWeaponFireAgainstShipAnimation',
     'ShipIcon', 'FlightIcon', 'DeploymentIcon', 'ShipIconContainer', 'EWIconContainer', 'BallisticIconContainer'];
@@ -124,6 +129,7 @@ describe.each(Object.keys(PAGES) as Page[])('%s page', (page) => {
         window.jQuery = () => undefined; // gameOptions registers a ready handler while loading
         window.THREE = createFakeRenderer().THREE; // webglSprite builds THREE objects while loading
         window.AssetManager = LOAD_STUBS.AssetManager; // ShipIcon asks it for image paths while loading
+        (window as unknown as { Animation: unknown }).Animation = BrowserAnimation; // the browser's built-in, until Animation.js replaces it
         document.body.innerHTML = '<script id="spriteVertexShader"></script><script id="spriteFragmentShader"></script>';
         const before = windowGlobals();
 
@@ -131,7 +137,8 @@ describe.each(Object.keys(PAGES) as Page[])('%s page', (page) => {
 
         window.jQuery = jQueryBefore;
         document.body.innerHTML = '';
-        const added = [...windowGlobals()].filter((name) => !before.has(name) && name !== 'fvClientTs');
+        // Added names, plus the browser built-in the entry replaces (Animation).
+        const added = [...windowGlobals()].filter((name) => (!before.has(name) || (name === 'Animation' && (window as unknown as { Animation: unknown }).Animation !== BrowserAnimation)) && name !== 'fvClientTs');
         // `hexagon` itself is the namespace; its members are what ported.json lists.
         const published = added.filter((name) => name !== 'hexagon').sort();
         expect(published).toEqual(Object.values(files).flat().sort());
@@ -155,10 +162,11 @@ it('every published global has the same name / constructor name as the legacy on
     const { loadPortedFiles } = await import('../../source/public/client-ts/publish');
     window.THREE = createFakeRenderer().THREE;
     window.AssetManager = LOAD_STUBS.AssetManager;
+    (window as unknown as { Animation: unknown }).Animation = BrowserAnimation;
     document.body.innerHTML = '<script id="spriteVertexShader"></script><script id="spriteFragmentShader"></script>';
     const jQueryBefore = window.jQuery;
     window.jQuery = () => undefined;
-    const ts = {} as Record<string, unknown>;
+    const ts = { Animation: BrowserAnimation } as Record<string, unknown>; // a window has the browser's built-in
     loadPortedFiles(files, ts as unknown as Window);
     window.jQuery = jQueryBefore;
     document.body.innerHTML = '';
@@ -181,10 +189,11 @@ it('no remaining legacy file .call()s or .apply()s a ported constructor that bec
     const { loadPortedFiles } = await import('../../source/public/client-ts/publish');
     window.THREE = createFakeRenderer().THREE;
     window.AssetManager = LOAD_STUBS.AssetManager;
+    (window as unknown as { Animation: unknown }).Animation = BrowserAnimation;
     document.body.innerHTML = '<script id="spriteVertexShader"></script><script id="spriteFragmentShader"></script>';
     const jQueryBefore = window.jQuery;
     window.jQuery = () => undefined;
-    const ts = {} as Record<string, unknown>;
+    const ts = { Animation: BrowserAnimation } as Record<string, unknown>; // a window has the browser's built-in
     loadPortedFiles(Object.keys(pageFiles('game')), ts as unknown as Window);
     window.jQuery = jQueryBefore;
     document.body.innerHTML = '';

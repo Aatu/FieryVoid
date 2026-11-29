@@ -68,7 +68,8 @@ const NAMESPACES = ['hexagon'];
 /**
  * Names the given files add to a fresh global object, including `hexagon.X`-style sub-keys.
  * `globals` are stubs the files need while loading (e.g. localStorage, jQuery); they're present
- * before and after, so they don't count.
+ * before and after, so they don't count - unless the files REPLACE one (animation/Animation.js
+ * overwrites the browser's built-in `Animation`), which is defining it.
  */
 export function globalsDefinedBy(files: readonly string[], globals: Record<string, unknown> = {}, prerequisites: readonly string[] = []): string[] {
     const expand = (world: LegacyWorld): Set<string> => {
@@ -84,7 +85,10 @@ export function globalsDefinedBy(files: readonly string[], globals: Record<strin
         }
         return names;
     };
-    const before = expand(createLegacyWorld(prerequisites, globals));
-    const after = expand(createLegacyWorld([...prerequisites, ...files], globals));
-    return [...after].filter((name) => !before.has(name) && !NAMESPACES.includes(name)).sort();
+    const beforeWorld = createLegacyWorld(prerequisites, globals);
+    const afterWorld = createLegacyWorld([...prerequisites, ...files], globals);
+    const before = expand(beforeWorld);
+    const after = expand(afterWorld);
+    const replaced = Object.keys(globals).filter((name) => beforeWorld[name] === globals[name] && afterWorld[name] !== globals[name]);
+    return [...[...after].filter((name) => !before.has(name) && !NAMESPACES.includes(name)), ...replaced].sort();
 }

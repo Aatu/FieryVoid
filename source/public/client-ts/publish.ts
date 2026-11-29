@@ -29,6 +29,9 @@ import { createShipIniOrderSprite } from './renderer/sprite/ShipIniOrderSprite';
 import { createShipSelectedSprite } from './renderer/sprite/ShipSelectedSprite';
 import { createTextSprite } from './renderer/sprite/TextSprite';
 import { createWebglSprite, type WebglSpriteClass } from './renderer/sprite/webglSprite';
+import { AnimationStrategy, applyReplayPlaybackRate } from './renderer/animationStrategy/AnimationStrategy';
+import { IdleAnimationStrategy } from './renderer/animationStrategy/IdleAnimationStrategy';
+import { createReplayAnimationStrategy } from './renderer/animationStrategy/ReplayAnimationStrategy';
 import { Animation } from './renderer/animationStrategy/animation/Animation';
 import { createAllWeaponFireAgainstShipAnimation } from './renderer/animationStrategy/animation/AllWeaponFireAgainstShipAnimation';
 import { BaseParticle } from './renderer/animationStrategy/animation/BaseParticle';
@@ -132,6 +135,11 @@ declare global {
         ShipIconContainer: typeof ShipIconContainer;
         EWIconContainer: ReturnType<typeof createEWIconContainer>;
         BallisticIconContainer: BallisticIconContainerConstructor;
+        replayPlaybackRate: number;
+        applyReplayPlaybackRate: typeof applyReplayPlaybackRate;
+        AnimationStrategy: typeof AnimationStrategy;
+        IdleAnimationStrategy: typeof IdleAnimationStrategy;
+        ReplayAnimationStrategy: ReturnType<typeof createReplayAnimationStrategy>;
     }
 }
 
@@ -185,6 +193,15 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/renderer/icon/BallisticIconContainer.js': (target) => { target.BallisticIconContainer = createBallisticIconContainer(); },
     // Animation and the particle system. Each legacy IIFE read its base class from window while
     // loading. ParticleEmitter.js is listed twice in game.php; it is loaded once here (see its .ts).
+    'client/renderer/animationStrategy/AnimationStrategy.js': (target) => {
+        target.replayPlaybackRate = 1;
+        target.applyReplayPlaybackRate = applyReplayPlaybackRate;
+        target.AnimationStrategy = AnimationStrategy;
+    },
+    'client/renderer/animationStrategy/IdleAnimationStrategy.js': (target) => { target.IdleAnimationStrategy = IdleAnimationStrategy; },
+    // Loads before animation/Animation.js, so `Animation` here is still the BROWSER'S built-in Web
+    // Animations constructor - the legacy file built its helper prototypes from it (see the file).
+    'client/renderer/animationStrategy/ReplayAnimationStrategy.js': (target) => { target.ReplayAnimationStrategy = createReplayAnimationStrategy(legacyAnimationTarget(target).Animation); },
     'client/renderer/animationStrategy/animation/Animation.js': (target) => { legacyAnimationTarget(target).Animation = Animation; },
     // Replay animations.
     'client/renderer/animationStrategy/animation/ShipMovementAnimation.js': (target) => { target.ShipMovementAnimation = createShipMovementAnimation(legacyAnimationTarget(target).Animation); },

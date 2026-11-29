@@ -28,8 +28,6 @@ declare global {
         ShipTooltip: LegacyAny;
         /** client/ew.js */
         ew: LegacyAny;
-        /** client/renderer/animationStrategy/AnimationStrategy.js */
-        applyReplayPlaybackRate: (audio: HTMLAudioElement) => void;
         /** client/weaponManager.js */
         weaponManager: LegacyAny;
         /** client/combatLog.js */

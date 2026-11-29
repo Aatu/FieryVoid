@@ -79,6 +79,17 @@
         "client/renderer/icon/BallisticIconContainer.js": [
             "BallisticIconContainer"
         ],
+        "client/renderer/animationStrategy/AnimationStrategy.js": [
+            "replayPlaybackRate",
+            "applyReplayPlaybackRate",
+            "AnimationStrategy"
+        ],
+        "client/renderer/animationStrategy/IdleAnimationStrategy.js": [
+            "IdleAnimationStrategy"
+        ],
+        "client/renderer/animationStrategy/ReplayAnimationStrategy.js": [
+            "ReplayAnimationStrategy"
+        ],
         "client/renderer/animationStrategy/animation/Animation.js": [
             "Animation"
         ],
