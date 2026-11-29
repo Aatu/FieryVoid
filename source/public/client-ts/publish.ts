@@ -111,6 +111,7 @@ import { createMatterClasses } from './model/weapon/matter';
 import { createPlasmaClasses } from './model/weapon/plasma';
 import { createAntimatterClasses } from './model/weapon/antimatter';
 import { createIonClasses } from './model/weapon/ion';
+import { createSpecialClasses } from './model/weapon/special';
 import { createSupportWeaponsClasses } from './model/weapon/supportWeapons';
 import { createTorpedoClasses } from './model/weapon/torpedo';
 import { createMissileClasses } from './model/weapon/missile';
@@ -426,6 +427,7 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/model/weapon/particle.js': (target) => { publishAll(target, createParticleClasses(target)); },
     'client/model/weapon/matter.js': (target) => { publishAll(target, createMatterClasses(target)); },
     'client/model/weapon/plasma.js': (target) => { publishAll(target, createPlasmaClasses(target)); },
+    'client/model/weapon/special.js': (target) => { publishAll(target, createSpecialClasses(target)); },
     'client/model/weapon/supportWeapons.js': (target) => { publishAll(target, createSupportWeaponsClasses(target)); },
     'client/model/weapon/torpedo.js': (target) => { publishAll(target, createTorpedoClasses(target)); },
     'client/model/weapon/pulse.js': (target) => { publishAll(target, createPulseClasses(target)); },

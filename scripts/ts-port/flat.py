@@ -67,12 +67,17 @@ for i, c in enumerate(m):
 names = []
 edits = []
 mutable = []
+# Column 0 is not enough: legacy sometimes leaves a function body unindented (special.js's
+# `var ship = this.ship;`), so a declaration counts as top level only at brace depth 0.
 for mt in re.finditer(r'^var ([\w$]+)(\s*=\s*)function\b', m, re.M):
+    if depth[mt.start()]: continue
     edits.append((mt.start(), mt.start() + len('var ' + mt.group(1)), 'const ' + mt.group(1) + ': Any'))
     names.append((mt.start(), mt.group(1)))
 for mt in re.finditer(r'^function ([\w$]+)\s*\(', m, re.M):
+    if depth[mt.start()]: continue
     names.append((mt.start(), mt.group(1)))
 for mt in re.finditer(r'^var ([\w$]+)\b(?!\s*=\s*function\b)', m, re.M):
+    if depth[mt.start()]: continue
     mutable.append(mt.group(1)); names.append((mt.start(), mt.group(1)))
 # nested var -> let
 for mt in re.finditer(r'\bvar\b', m):

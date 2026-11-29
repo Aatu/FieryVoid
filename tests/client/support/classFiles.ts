@@ -24,6 +24,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { vi } from 'vitest';
 import { mathlib as tsMathlib } from '../../../source/public/client-ts/mathlib';
+import { Cube } from '../../../source/public/client-ts/model/hexagon/Cube';
+import { Offset } from '../../../source/public/client-ts/model/hexagon/Offset';
 import { loadPortedFiles, portedFileLoaders } from '../../../source/public/client-ts/publish';
 import { createLegacyWorld, PUBLIC_DIR, type LegacyWorld } from './legacyWorld';
 import { forInKeys, outcome, toPlain } from './plain';
@@ -103,6 +105,7 @@ function answers(seed: number) {
         'confirm.askForMultipleValues()': (header: unknown, inputs: Any, cb: Any) => {
             if (typeof cb === 'function' && Array.isArray(inputs)) cb(Object.fromEntries(inputs.map((inp: Any, k: number) => [inp.id, { value: inp.max ?? 1, extra: [0, 5, 6, 7, 13][h('amv', [k, inp.id]) % 5] }])));
         },
+        'damageManager.getDamage()': num('getDamage', 4), // a number: a recorder answer here would be digested forever
         'emStorm.isEligible()': flag('emEligible', 60),
         'emStorm.isDeclared()': flag('emDeclared', 50)
     };
@@ -121,10 +124,11 @@ function makeGlobals(seed: number, log: unknown[], gamedata: Any) {
     return {
         // weaponManager and webglScene are game-only too: absent in a few seeds, as on the lobby
         shipManager: make('shipManager'), weaponManager: seed % 7 === 3 ? undefined : make('weaponManager'), webglScene: seed % 6 === 4 ? undefined : make('webglScene'),
-        confirm: make('confirm'), emStorm: seed % 3 === 0 ? undefined : make('emStorm'), mathlib, gamedata,
+        confirm: make('confirm'), damageManager: make('damageManager'), emStorm: seed % 3 === 0 ? undefined : make('emStorm'), mathlib, gamedata,
         // game-only globals: absent in some seeds, as on the lobby (legacy's bare read then throws a ReferenceError)
         ew: seed % 5 === 0 ? undefined : make('ew'),
-        hexagon: seed % 5 === 0 ? undefined : { Offset: function Offset(this: Any, x: unknown, y: unknown) { note('hexagon.Offset', [x, y]); this.x = x; this.y = y; } },
+        // the real (ported, stateless) hex classes: distances and bearings matter to the callers
+        hexagon: seed % 5 === 0 ? undefined : { Offset, Cube },
         alert: (m: unknown) => note('alert', [m]),
         // Timers are queued; the scenario fires them after each method call (as the page would, once the call returns).
         setTimeout: (fn: Any, ms: unknown) => { note('setTimeout', [fn, ms]); timers.push(fn); return 42; },
@@ -140,7 +144,8 @@ function gamedataFor(seed: number, log: unknown[]): Any {
     const R = createRandom(seed * 13 + 5);
     const gd: Any = {
         turn: R.int(1, 8), gamephase: R.pick([1, 1, 2, 3, 4, -1]), ships: [] as Any[], selectedSystems: [] as Any[],
-        getShip: (id: Any) => { log.push(['gamedata.getShip', id]); return gd.ships.find((s: Any) => s.id == id); },
+        // summarised: the id can be a whole ship (an argument the harness picked, e.g. a fire order's targetid), and a raw ship in the log is unprintable
+        getShip: (id: Any) => { log.push(['gamedata.getShip', summarise(id)]); return gd.ships.find((s: Any) => s.id == id); },
         isMyOrTeamOneShip: (ship: Any) => { log.push(['gamedata.isMyOrTeamOneShip', ship?.id]); return hash(seed, `mine-${ship?.id}`) % 2 === 0; }
     };
     return gd;
@@ -165,7 +170,7 @@ export function tsClassWorld(seed: number, testedFiles: readonly string[], extra
     const g = makeGlobals(seed, log, gamedata);
     const w = window as Any;
     const saved: Record<string, unknown> = {};
-    for (const k of ['shipManager', 'weaponManager', 'webglScene', 'confirm', 'emStorm', 'mathlib', 'gamedata', 'alert', 'weapon', 'ship', 'ew', 'hexagon']) {
+    for (const k of ['shipManager', 'weaponManager', 'webglScene', 'confirm', 'emStorm', 'mathlib', 'gamedata', 'alert', 'weapon', 'ship', 'ew', 'hexagon', 'damageManager']) {
         saved[k] = w[k];
         if ((g as Any)[k] === undefined) delete w[k]; else w[k] = (g as Any)[k];
     }
@@ -266,7 +271,7 @@ function systemJson(R: ReturnType<typeof createRandom>, id: number, name: string
         boostable: R.chance(0.5), maxBoostLevel: R.int(0, 3), boostEfficiency: R.int(0, 4), rangePenalty: R.pick([0.33, 0.5, 1]),
         rngNoPenalty: R.int(0, 8), rngNormalPenalty: R.int(6, 16), minDamage: R.int(1, 10), maxDamage: R.int(10, 30),
         active: R.chance(0.3), destroyed: R.chance(0.1), hasOverload: R.chance(0.3), overloadturns: R.int(0, 2),
-        fireOrders: R.chance(0.4) ? Array.from({ length: R.pick([1, 1, 2, 3]) }, (_, k) => ({ id: id * 10 + k, targetid: R.pick([1, 2, 3]), shooterid: R.pick([1, 2, 3]), weaponid: id, firingMode: R.pick(modes), turn: R.int(1, 8), type: R.pick(['normal', 'selfIntercept', 'intercept', 'ballistic']), shots: R.int(1, 3), resolution: R.int(0, 1), notes: R.pick(['', '', 'MTP|5|1|10']),
+        fireOrders: R.chance(0.4) ? Array.from({ length: R.pick([1, 1, 2, 3]) }, (_, k) => ({ id: id * 10 + k, targetid: R.pick([1, 2, 3]), shooterid: R.pick([1, 2, 3]), weaponid: id, firingMode: R.pick(modes), turn: R.int(1, 8), type: R.pick(['normal', 'normal', 'selfIntercept', 'intercept', 'ballistic']), shots: R.int(1, 3), resolution: R.int(0, 1), notes: R.pick(['', '', 'MTP|5|1|10', 'SCT|w:1', 'SCT|w:2|t:3']),
             x: R.int(-4, 4), y: R.int(-4, 4), rolled: R.chance(0.3) })) : [],
         power: R.chance(0.3) ? [{ type: R.int(1, 3), turn: R.int(1, 8), amount: R.int(0, 2) }] : [],
         criticals: R.chance(0.2) ? [{ phpclass: R.pick(['OutputReduced1', 'ReducedRange', 'GunLost']), turn: 1 }] : [],
@@ -286,7 +291,9 @@ function systemJson(R: ReturnType<typeof createRandom>, id: number, name: string
         ...(R.chance(0.6) ? { ammoCountArray: { Standard: R.int(0, 3), Piercing: R.int(0, 3), 1: R.int(0, 3) }, ammoUseArray: { Standard: R.int(0, 2), 1: R.int(0, 2) },
             ammoSizeArray: { Standard: 1, Piercing: 2, Raking: 1, Sustained: 1, Intercept: 1 }, remainingAmmo: R.pick([0, 3, 20]) } : {}),
         powerReqArray: R.chance(0.3) ? { 1: R.int(0, 3), 2: R.int(2, 6) } : undefined,
-        checkAmmoMagazine: R.chance(0.5) || undefined, ballistic: R.chance(0.3) || undefined
+        checkAmmoMagazine: R.chance(0.5) || undefined, ballistic: R.chance(0.3) || undefined,
+        // a proximity laser's launcher (special.js), with or without a targeted hex
+        launcher: R.chance(0.4) ? { id: id + 1000, name: 'launcher', fireOrders: R.chance(0.6) ? [{ x: R.int(-5, 5), y: R.int(-5, 5) }] : [] } : undefined
     };
     for (const k of Object.keys(j)) if (j[k] === undefined) delete j[k];
     if (R.chance(0.3)) { j.rangeArray = Object.fromEntries(modes.map((m: number) => [m, R.int(3, 30)])); j.fireControlArray = Object.fromEntries(modes.map((m: number) => [m, fc()])); }
@@ -308,6 +315,8 @@ export function classFileScenario(world: ClassWorld, file: string, seed: number,
 
     // Ships built through Ship + SystemFactory from systems named after this file's classes.
     // Each ship repeats a favourite class, weighted by how much code the class has (its own methods).
+    // most standing orders are this turn's (code that reads orders usually filters on gamedata.turn)
+    const thisTurn = (j: Any) => { for (const fo of j.fireOrders ?? []) if (R.chance(0.6)) fo.turn = W.gamedata.turn; };
     const weighted = classes.flatMap((c) => Array(1 + Object.getOwnPropertyNames(W[c].prototype).length).fill(c) as string[]);
     let nextId = 100;
     const ships: Any[] = [];
@@ -318,11 +327,13 @@ export function classFileScenario(world: ClassWorld, file: string, seed: number,
         for (let i = 0; i < n; i++) {
             const cls = R.chance(0.5) ? favourite : R.pick(classes);
             const j = systemJson(R, nextId++, cls.charAt(0).toLowerCase() + cls.slice(1));
+            thisTurn(j);
             sys[j.id] = j;
         }
         const json: Any = { id: s, name: 'Ship ' + s, phpclass: 'Test' + s, faction: R.pick(['Abbai Matriarchate', 'Earth Alliance', 'Thirdspace', 'Narn Regime']),
             team: R.int(1, 2), flight: false, shipSizeClass: R.int(0, 3), phpclassHint: 'x', systems: sys, flightid: R.pick([1, 2, 3]),
-            factionAge: R.pick([undefined, 1, 2, 3, 4]), gravitic: R.chance(0.2), spawned: R.pick([undefined, -1, 0, 1, 3]) };
+            factionAge: R.pick([undefined, 1, 2, 3, 4]), gravitic: R.chance(0.2), spawned: R.pick([undefined, -1, 0, 1, 3]),
+            movement: R.chance(0.8) ? [{ id: 1, type: 'start', turn: 1, value: 0, position: { q: R.int(-4, 4), r: R.int(-4, 4) }, facing: R.int(0, 5), heading: R.int(0, 5), speed: R.int(0, 8) }] : [] };
         const made = outcome(() => { ships.push(new W.Ship(json)); return null; });
         res['ship' + s] = made;
     }
@@ -352,6 +363,15 @@ export function classFileScenario(world: ClassWorld, file: string, seed: number,
         if (['amount', 'mode', 'blocks', 'phase', 'turn', 'add', 'value', 'count', 'index', 'id'].includes(n)) return R.pick([0, 1, 2, 3, 5, -1]);
         if (['dropped', 'active', 'on', 'flag', 'force'].includes(n)) return R.chance(0.5);
         if (n === 'state') return R.pick([null, { output: 3 }, {}]);
+        if (n === 'ships') return R.chance(0.9) ? ships.filter(() => R.chance(0.7)) : undefined;
+        if (n === 'to' || n === 'hex' || n === 'hexpos') return { q: R.int(-6, 6), r: R.int(-6, 6) };
+        if (n === 'plan') { // a course plan as SensorChargeTransceiver.getCoursePlan builds it
+            const hex = () => ({ q: R.int(-6, 6), r: R.int(-6, 6) });
+            const origin = hex(); let head = origin; const legs: Any[] = [];
+            for (let k = R.int(0, 3); k > 0; k--) { const to = hex(); legs.push({ from: head, to, bearing: R.int(0, 5), length: R.int(1, 6), turnCost: R.int(0, 2), targetId: R.pick([null, 1, 2]) }); head = to; }
+            return R.chance(0.15) ? null : { shooter: R.pick(ships), origin, waypoints: legs.map((l) => l.to), legs, hexes: [], hexesUsed: R.int(0, 8), manoeuvresUsed: R.int(0, 3),
+                lastBearing: legs.length ? legs[legs.length - 1].bearing : null, head, boost: R.int(0, 3), receiver: null };
+        }
         if (n === 'key') return R.pick(['Damage', 'Number of guns', 'Range', undefined]);
         if (n === 'basevalue') return R.pick(['6-11', '8', 'Special', 7, undefined]);
         return R.pick([undefined, 1, 'x', {}, R.pick(ships)]);
@@ -364,6 +384,7 @@ export function classFileScenario(world: ClassWorld, file: string, seed: number,
         const C = W[cls];
         const ship = R.pick(ships) ?? { id: 0, name: 'none' };
         const json = systemJson(R, nextId++, cls.charAt(0).toLowerCase() + cls.slice(1));
+        thisTurn(json);
         const entry: unknown[] = [cls];
         let inst: Any;
         const made = outcome(() => { inst = new C(json, ship); return null; });
@@ -395,6 +416,17 @@ export function classFileScenario(world: ClassWorld, file: string, seed: number,
         perClass.push(entry);
     }
     res.classes = perClass;
+    // Plain-object globals with functions (special.js's VorlonLightningCombination): each function twice, args by name.
+    res.objects = names.filter((n) => W[n] && typeof W[n] === 'object' && !Array.isArray(W[n])).map((n) => {
+        const o = W[n];
+        const fns = Object.keys(o).filter((k) => typeof o[k] === 'function');
+        return [n, Object.keys(o), [...fns, ...fns].map((k) => {
+            const before = log.length;
+            const r = outcome(() => digest(o[k](...paramNames(o[k]).map((p) => arg(p, null)))));
+            if (stats) { stats.calls++; stats.methodsCalled.add(`${n}.${k}`); if ('threw' in r) stats.callThrows++; else stats.methodsOk.add(`${n}.${k}`); }
+            return [k, r, log.length - before];
+        })];
+    });
     res.shipsAfter = ships.map((s) => digest(s));
     res.log = toPlain(log);
     return res;
