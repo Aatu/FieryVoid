@@ -64,6 +64,27 @@
         "client/renderer/animationStrategy/animation/Animation.js": [
             "Animation"
         ],
+        "client/renderer/animationStrategy/animation/ShipMovementAnimation.js": [
+            "ShipMovementAnimation"
+        ],
+        "client/renderer/animationStrategy/animation/LogAnimation.js": [
+            "LogAnimation"
+        ],
+        "client/renderer/animationStrategy/animation/CameraPositionAnimation.js": [
+            "CameraPositionAnimation"
+        ],
+        "client/renderer/animationStrategy/animation/ShipDestroyedAnimation.js": [
+            "ShipDestroyedAnimation"
+        ],
+        "client/renderer/animationStrategy/animation/ShipJumpAnimation.js": [
+            "ShipJumpAnimation"
+        ],
+        "client/renderer/animationStrategy/animation/FireAnimationHelper.js": [
+            "FireAnimationHelper"
+        ],
+        "client/renderer/animationStrategy/animation/HexTargetedWeaponFireAnimation.js": [
+            "HexTargetedWeaponFireAnimation"
+        ],
         "client/renderer/animationStrategy/animation/ParticleEmitterContainer.js": [
             "ParticleEmitterContainer"
         ],

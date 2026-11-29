@@ -30,6 +30,10 @@ declare global {
         ShipIcon: LegacyAny;
         /** client/renderer/animationStrategy/AnimationStrategy.js */
         applyReplayPlaybackRate: (audio: HTMLAudioElement) => void;
+        /** client/weaponManager.js */
+        weaponManager: LegacyAny;
+        /** client/combatLog.js */
+        combatLog: LegacyAny;
         /** client/UI/fleetList.js */
         fleetListManager: LegacyAny;
         /** client/assetManager.js (its own deferred script, outside the legacy bundle) */

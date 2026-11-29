@@ -1,0 +1,174 @@
+// Port of client/renderer/animationStrategy/animation/HexTargetedWeaponFireAnimation.js (published as
+// window.HexTargetedWeaponFireAnimation). Replays hex-targeted (ballistic) fire: a camera pan, a
+// torpedo or blink shot, and an EMP burst on a hit.
+//
+// A constructor function, not a class: it inherits Animation's methods but never runs Animation's
+// constructor (so it has no `active` field), which a class can't express. weaponManager,
+// shipManager, CameraPositionAnimation, FireAnimationHelper, the effects and ThoughtWave (a legacy
+// weapon class) are read from window at call time.
+//
+// Faithful oddities (see "Refactor later" in the plan): it cycles weapon.changeFiringMode() until
+// the fired mode is current (mutating the weapon, and looping forever if it never matches), and
+// its no-projectile colour is `new THREE.Color((0 / 255, 0 / 255, 0 / 255))` - a comma expression.
+import { coordinateConverter } from '../../../lib/coordinateConverter';
+import { Offset } from '../../../model/hexagon/Offset';
+import type { ThreeObject } from '../../../types/three';
+import type { Animation, AnimationConstructor } from './Animation';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+
+export interface HexTargetedWeaponFireAnimation extends Animation {
+    duration: number;
+    time: number;
+    animations: Any[];
+    shipIconContainer: Any;
+    movementAnimations: Any;
+    particleEmitterContainer: ThreeObject;
+    turn: number;
+    logAnimation: Any;
+    allFire: Any[];
+    getDuration(): number;
+}
+
+export interface HexTargetedWeaponFireAnimationConstructor {
+    new (time: number, movementAnimations: Any, shipIconContainer: Any, turn: number, particleEmitterContainer: ThreeObject, logAnimation: Any, fires?: Any[]): HexTargetedWeaponFireAnimation;
+    prototype: HexTargetedWeaponFireAnimation;
+}
+
+export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstructor): HexTargetedWeaponFireAnimationConstructor {
+
+    const HexTargetedWeaponFireAnimation = function HexTargetedWeaponFireAnimation(this: HexTargetedWeaponFireAnimation, time: number, movementAnimations: Any, shipIconContainer: Any, turn: number, particleEmitterContainer: ThreeObject, logAnimation: Any, fires?: Any[]) {
+
+        this.duration = 0;
+        this.time = time || 0;
+        this.animations = [];
+        this.shipIconContainer = shipIconContainer;
+        this.movementAnimations = movementAnimations;
+        this.particleEmitterContainer = particleEmitterContainer;
+        this.turn = turn;
+        this.logAnimation = logAnimation;
+
+        // 🔧 Use the provided fires (per ship) if given, else fall back to global.
+        this.allFire = fires || window.weaponManager.getAllHexTargetedBallistics();
+
+        this.allFire.forEach(function (this: HexTargetedWeaponFireAnimation, fire: Any) {
+            this.logAnimation.addLogEntryFire(fire.fireOrder, this.time + this.duration);
+            this.duration += buildAnimation.call(this, fire, this.duration + this.time);
+        }, this);
+    } as unknown as HexTargetedWeaponFireAnimationConstructor;
+
+    HexTargetedWeaponFireAnimation.prototype = Object.create(Animation.prototype);
+
+    HexTargetedWeaponFireAnimation.prototype.render = function (this: HexTargetedWeaponFireAnimation, now?: number, total?: number, last?: number, delta?: number, zoom?: unknown, back?: unknown, paused?: unknown): void {
+        this.animations.forEach(function (animation) {
+            animation.render(now, total, last, delta, zoom, back, paused);
+        });
+    };
+
+    HexTargetedWeaponFireAnimation.prototype.getDuration = function (this: HexTargetedWeaponFireAnimation): number {
+        return this.duration;
+    };
+
+    HexTargetedWeaponFireAnimation.prototype.cleanUp = function (this: HexTargetedWeaponFireAnimation): void {
+        this.animations.forEach(function (animation) {
+            animation.cleanUp();
+        });
+    };
+
+    function buildAnimation(this: HexTargetedWeaponFireAnimation, fire: Any, time: number): number {
+        const THREE = window.THREE;
+
+        const weapon = fire.weapon;
+        const shooter = fire.shooter;
+        if (window.shipManager.shouldBeHidden(shooter)) return 0;
+
+        const icon = this.shipIconContainer.getByShip(shooter);
+        const startPosition = window.FireAnimationHelper.getShipPositionForFiring(icon, time, this.movementAnimations, weapon, this.turn, fire.fireOrder);
+        let endPosition = coordinateConverter.fromHexToGame(new Offset(fire.fireOrder.x, fire.fireOrder.y));
+
+        // Guard: some fire orders (e.g. CaptorMine) store null for x/y because they are
+        // not truly hex-targeted. Fall back to startPosition — the mine fires at a target
+        // in its own hex, so this is the correct position anyway.
+        if (!endPosition || isNaN(endPosition.x) || isNaN(endPosition.y)) {
+            endPosition = startPosition;
+        }
+
+        // Abort entirely if we still have no valid positions (prevents NaN geometry crash).
+        if (!startPosition || isNaN(startPosition.x) || isNaN(startPosition.y)) return 0;
+        if (!endPosition || isNaN(endPosition.x) || isNaN(endPosition.y)) return 0;
+
+        const modeIteration = fire.fireOrder.firingMode; //change weapons data to reflect mode actually used - DK - 6 Jan 24
+        if (modeIteration != weapon.firingMode) {
+            while (modeIteration != weapon.firingMode) { //will loop until correct mode is found
+                weapon.changeFiringMode();
+            }
+        }
+
+        let color;
+        if (weapon.noProjectile) { //Some weapon like Spark Field shouldn't have projectiles - DK - 4 Jan 24
+            // A comma expression in the legacy code: this is new THREE.Color(0).
+            color = new THREE.Color(0);
+        } else {
+            color = new THREE.Color(weapon.animationColor[0] / 255, weapon.animationColor[1] / 255, weapon.animationColor[2] / 255);
+        }
+
+        let hit;
+        if (weapon.specialPosNoLauncher) {
+            hit = true;
+        } else {
+            hit = fire.fireOrder.shotshit !== 0;
+        }
+
+        let shot = null;
+
+        const cameraAnimation = new window.CameraPositionAnimation(endPosition, time);
+        this.animations.push(cameraAnimation);
+
+        switch (weapon.animation) {
+            //Could insert new animation/audio here for hex targeted weapons.
+            case 'blink':
+                shot = new window.BlinkEffect(this.particleEmitterContainer, {
+                    size: 20 * weapon.animationExplosionScale,
+                    origin: startPosition,
+                    target: endPosition,
+                    color: color,
+                    hit: hit,
+                    damage: 0,
+                    time: time
+                });
+                break;
+            case 'ball':
+            default:
+                shot = new window.TorpedoEffect(this.particleEmitterContainer, {
+                    size: 20 * weapon.animationExplosionScale,
+                    origin: startPosition,
+                    target: endPosition,
+                    color: color,
+                    hit: hit,
+                    damage: 0,
+                    time: time
+                });
+                break;
+        }
+
+        let duration = shot.getDuration();
+
+        this.animations.push(shot);
+        if (hit || weapon instanceof (window as Any).ThoughtWave) {
+            const explosion = new window.Explosion(this.particleEmitterContainer, {
+                size: 60 * weapon.animationExplosionScale,
+                position: endPosition,
+                type: "emp",
+                color: new THREE.Color(weapon.animationColor[0] / 255, weapon.animationColor[1] / 255, weapon.animationColor[2] / 255), //Always use weapon colour - DK - 4 Jan 24
+                time: time + shot.getDuration()
+            });
+            this.animations.push(explosion);
+            duration += 1000;
+        }
+
+        return duration;
+    }
+
+    return HexTargetedWeaponFireAnimation;
+}

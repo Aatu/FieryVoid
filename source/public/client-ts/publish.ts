@@ -31,6 +31,13 @@ import { createTextSprite } from './renderer/sprite/TextSprite';
 import { createWebglSprite, type WebglSpriteClass } from './renderer/sprite/webglSprite';
 import { Animation } from './renderer/animationStrategy/animation/Animation';
 import { BaseParticle } from './renderer/animationStrategy/animation/BaseParticle';
+import { createCameraPositionAnimation } from './renderer/animationStrategy/animation/CameraPositionAnimation';
+import { FireAnimationHelper } from './renderer/animationStrategy/animation/FireAnimationHelper';
+import { createHexTargetedWeaponFireAnimation } from './renderer/animationStrategy/animation/HexTargetedWeaponFireAnimation';
+import { createLogAnimation } from './renderer/animationStrategy/animation/LogAnimation';
+import { createShipDestroyedAnimation } from './renderer/animationStrategy/animation/ShipDestroyedAnimation';
+import { createShipJumpAnimation } from './renderer/animationStrategy/animation/ShipJumpAnimation';
+import { createShipMovementAnimation } from './renderer/animationStrategy/animation/ShipMovementAnimation';
 import { createParticleAnimation } from './renderer/animationStrategy/animation/ParticleAnimation';
 import { createParticleEmitter } from './renderer/animationStrategy/animation/ParticleEmitter';
 import { createParticleEmitterContainer } from './renderer/animationStrategy/animation/ParticleEmitterContainer';
@@ -104,6 +111,13 @@ declare global {
         SystemDestroyedEffect: ReturnType<typeof createSystemDestroyedEffect>;
         ShipJumpPoint: ReturnType<typeof createShipJumpPoint>;
         ImpactSparksEffect: typeof ImpactSparksEffect;
+        ShipMovementAnimation: ReturnType<typeof createShipMovementAnimation>;
+        LogAnimation: ReturnType<typeof createLogAnimation>;
+        CameraPositionAnimation: ReturnType<typeof createCameraPositionAnimation>;
+        ShipDestroyedAnimation: ReturnType<typeof createShipDestroyedAnimation>;
+        ShipJumpAnimation: ReturnType<typeof createShipJumpAnimation>;
+        FireAnimationHelper: typeof FireAnimationHelper;
+        HexTargetedWeaponFireAnimation: ReturnType<typeof createHexTargetedWeaponFireAnimation>;
     }
 }
 
@@ -148,6 +162,15 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     // Animation and the particle system. Each legacy IIFE read its base class from window while
     // loading. ParticleEmitter.js is listed twice in game.php; it is loaded once here (see its .ts).
     'client/renderer/animationStrategy/animation/Animation.js': (target) => { legacyAnimationTarget(target).Animation = Animation; },
+    // Replay animations (AllWeaponFireAgainstShipAnimation, between FireAnimationHelper and
+    // HexTargetedWeaponFireAnimation on the page, is still legacy).
+    'client/renderer/animationStrategy/animation/ShipMovementAnimation.js': (target) => { target.ShipMovementAnimation = createShipMovementAnimation(legacyAnimationTarget(target).Animation); },
+    'client/renderer/animationStrategy/animation/LogAnimation.js': (target) => { target.LogAnimation = createLogAnimation(legacyAnimationTarget(target).Animation); },
+    'client/renderer/animationStrategy/animation/CameraPositionAnimation.js': (target) => { target.CameraPositionAnimation = createCameraPositionAnimation(legacyAnimationTarget(target).Animation); },
+    'client/renderer/animationStrategy/animation/ShipDestroyedAnimation.js': (target) => { target.ShipDestroyedAnimation = createShipDestroyedAnimation(legacyAnimationTarget(target).Animation); },
+    'client/renderer/animationStrategy/animation/ShipJumpAnimation.js': (target) => { target.ShipJumpAnimation = createShipJumpAnimation(legacyAnimationTarget(target).Animation); },
+    'client/renderer/animationStrategy/animation/FireAnimationHelper.js': (target) => { target.FireAnimationHelper = FireAnimationHelper; },
+    'client/renderer/animationStrategy/animation/HexTargetedWeaponFireAnimation.js': (target) => { target.HexTargetedWeaponFireAnimation = createHexTargetedWeaponFireAnimation(legacyAnimationTarget(target).Animation); },
     'client/renderer/animationStrategy/animation/ParticleEmitterContainer.js': (target) => { target.ParticleEmitterContainer = createParticleEmitterContainer(legacyAnimationTarget(target).Animation); },
     'client/renderer/animationStrategy/animation/BaseParticle.js': (target) => { target.BaseParticle = BaseParticle; },
     'client/renderer/animationStrategy/animation/StarParticle.js': (target) => { target.StarParticle = StarParticle; },
