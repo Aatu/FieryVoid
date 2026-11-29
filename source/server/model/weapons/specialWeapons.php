@@ -12434,6 +12434,8 @@ foreach ($this->systems as $system) {
 
         $this->hitChart = array(
             0 => array(20 => "Structure"),
+            1 => array(20 => "Primary"),
+            2 => array(20 => "Primary"),
         );
     }
 
@@ -12790,6 +12792,8 @@ class spawnMeteoroid extends Terrain {
         $this->addPrimarySystem(new Structure(8, 300));
         $this->hitChart = array(
             0 => array(20 => "Structure"),
+            1 => array(20 => "Primary"),
+            2 => array(20 => "Primary"),
         );
     }
 
@@ -12866,6 +12870,8 @@ class spawnDustField extends Terrain {
         $this->addPrimarySystem(new Structure(8, 300));
         $this->hitChart = array(
             0 => array(20 => "Structure"),
+            1 => array(20 => "Primary"),
+            2 => array(20 => "Primary"),
         );
     }
 
