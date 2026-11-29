@@ -41,9 +41,22 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `game.php` lists `renderer/animationStrategy/animation/ParticleEmitter.js` twice, so legacy loads its texture twice and defines the class twice. The TS client loads it once.
 
 **Dead or switched-off code**
+- `shipManager.isDisabled` on a base: returns false unless the primary C&C has BOTH `ShipDisabledOneTurn` and `ShipDisabled` (`!a || !b`); non-bases need only one. Looks inverted.
+- `shipManager.getPrimaryCnC` sorts with a comparator that never returns 0, so tied C&Cs come out in engine order.
+- `shipManager.isDestroyed` / `isDestroyedByDamage`: the null checks return `undefined`, not false.
+- `shipManager.hasBetterInitive` compares raw initiative values, so strings compare as text (`"100" < "25"`); it also has an unreachable `return 0`. `getIniativeOrder` matches ships with `===` on ids, so a string id against a number misses.
+- A `null` entry in `ship.systems` makes `isDisabled`, `isEngineless`, `getPrimaryCnC` and the special-ability lookups throw.
+- `webglScene.init` sets `camera.setPosition = new THREE.Vector3(0, 0, 500)`: a plain property, not a call. Probably meant `camera.position.set(0, 0, 500)`; the camera stays at z 0.
+- `webglScene.click` runs `console.log(payload)` on every map click.
+- `ships.js` divides by `animation.turningspeed` / `animation.movementspeed`, but `window.animation` (`renderer/Animation.js`) is an empty constructor, so both are `undefined` and the result is `NaN`.
 - `BallisticIconContainer.js` keeps SUPERSEDED commented-out copies of `generateTerrainHexes` and `generateSplashHexes`; its `hexNumberIcons`/`hexNumbersGenerated` fields are never used; the mode table's 'Defensive Plasma Web'/'Defensive Sand Caster' entries have no text and a duplicated `color` key (`'', '#787800'`); and its two Flare branches for a ship target differ only in the sprite's z.
 - `ShipIcon.js` loads `directionOfMovement.png` and `directionOfProw.png` as textures at load time and never uses them (the sprites load the images themselves); every texture there also sets `colorSpace` twice. `getMovements` is commented out, and the `ignore` parameters of `getFirstMovementOnTurn`/`getLastMovementOnTurn` are unused.
 - `client/helper.js`: every `<script>` tag for it is commented out (old in-game help).
+- `shipManager.getStructuresDestroyedThisTurn` / `getOuterReactorDestroyedThisTurn` (assign the undeclared `system`, so they throw for any ship with systems) and `getShipPositionForDrawing` (reads the missing `hexgrid`): never called. About 700 of the 1,721 lines in `ships.js` are inside block comments, mostly pre-WebGL code (`initShips`, `drawShips`, the click handlers, `getShipPositionInTurn`) plus long explanatory notes.
+- `webglScrolling.js` (`window.webglSrcolling`, typo) and `webglZooming.js`: loaded by game.php, used by nothing (webglScene scrolls and zooms itself). Their `scrollTo`/`dispatchZoom` call a `dispatch`/`dispatcher` that is never set.
+- `canvasHexGridRenderer.js`: the pre-WebGL grid; nothing constructs it, and it reads a `hexgrid` global that no longer exists. Its `offsetHexgrid`/`fadeHexgrid` are unused. `renderer/Animation.js` is an empty constructor nothing builds.
+- `webglHexGridRenderer`: the `debug`/`debug2` helpers (they would throw, assigning to undeclared `x`/`y`) and their `buildHexagonGeomatry`/`getCenteredHexagonPoints`; the `graphics` and `hexSize` fields are unused.
+- `PhaseDirector`: `graphics`, `timeline` and `animationStrategy` fields are never used; `activatePhaseStrategy`'s `onDoneCallback` is never passed. `webglScene`: `zoominprogress` is written and never read, `lastPositionClicked` is set once and only read by a commented-out log, and `mouseOver`/`fireEvent` are empty. `ShipWindowManager.closeAll(ship)` ignores its argument.
 - `StarField`: `create()`/`render()` start with `return;`, and nothing constructs it. `StarParticle`/`StarParticleEmitter` exist only for it.
 - `HexNumberSprite`: constructed nowhere, and its text path calls a commented-out `createTextureWithText` (ReferenceError).
 - `graphics.showCanvas`/`hideCanvas`/`drawCone`: reference `canvasid`/`clearCanvas`/`mathlib.getDistance`, which don't exist. Never called.

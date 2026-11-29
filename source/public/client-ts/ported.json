@@ -19,6 +19,30 @@
         "client/uiEventRelay.js": [
             "uiEvents"
         ],
+        "client/renderer/webglHexGridRenderer.js": [
+            "webglHexGridRenderer"
+        ],
+        "client/renderer/canvasHexGridRenderer.js": [
+            "canvasHexGridRenderer"
+        ],
+        "client/renderer/webglScene.js": [
+            "webglScene"
+        ],
+        "client/renderer/webglScrolling.js": [
+            "webglSrcolling"
+        ],
+        "client/renderer/webglZooming.js": [
+            "webglZooming"
+        ],
+        "client/renderer/PhaseDirector.js": [
+            "phaseDirector"
+        ],
+        "client/renderer/Animation.js": [
+            "animation"
+        ],
+        "client/renderer/shipWindowManager.js": [
+            "ShipWindowManager"
+        ],
         "client/renderer/sprite/webglSprite.js": [
             "webglSprite"
         ],
@@ -235,6 +259,9 @@
         "client/player.js": [
             "playerManager"
         ],
+        "client/ships.js": [
+            "shipManager"
+        ],
         "client/UI/gameInfo.js": [
             "gameInfoManager"
         ]
@@ -243,8 +270,14 @@
         "client/uiEventRelay.js": [
             "uiEvents"
         ],
+        "client/renderer/shipWindowManager.js": [
+            "ShipWindowManager"
+        ],
         "client/player.js": [
             "playerManager"
+        ],
+        "client/ships.js": [
+            "shipManager"
         ],
         "client/damage.js": [
             "damageManager"

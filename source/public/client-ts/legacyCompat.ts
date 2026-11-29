@@ -17,6 +17,19 @@ export function legacyBareGlobal(name: string): unknown {
 }
 
 /**
+ * Assign to `name` the way a legacy strict-mode script assigning to an UNDECLARED identifier does:
+ * a ReferenceError unless a global of that name exists, in which case the global is overwritten.
+ * Returns the value, so the port can keep reading it from a local.
+ */
+export function legacyAssignBareGlobal<T>(name: string, value: T): T {
+    if (!(name in globalThis)) {
+        throw new ReferenceError(`${name} is not defined`);
+    }
+    (globalThis as Record<string, unknown>)[name] = value;
+    return value;
+}
+
+/**
  * For a subclass ported from `Sub.prototype = Object.create(Parent.prototype)` (with no
  * `constructor` reset): remove the class prototype's own `constructor`, so `sub.constructor`
  * resolves to the parent class exactly as it did in the legacy code. `new Sub()` and `super()`

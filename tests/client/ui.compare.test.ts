@@ -205,7 +205,7 @@ describe('gameOptions', () => {
         }
         const options = createGameOptions();
         window.gameOptions = options;
-        window.webglScene = webglScene;
+        window.webglScene = webglScene as unknown as Window['webglScene'];
         window.gamedata = gamedata;
         vi.spyOn(window, 'dispatchEvent').mockImplementation(((e: CustomEvent) => { log.push(['event', e.type, toPlain(e.detail)]); return true; }) as never);
         const realJQuery = window.jQuery;

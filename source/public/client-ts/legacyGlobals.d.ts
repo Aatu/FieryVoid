@@ -11,12 +11,11 @@ declare global {
     interface Window {
         /** client/Settings.js */
         Config: { HEX_SIZE: number; [setting: string]: LegacyAny };
-        /** client/ships.js */
+        /** client/ships.js: ported (client-ts/ships.ts), but still-legacy systems.js, movement.js, power.js and
+         *  criticals.js add namespaces to it while loading, so it stays loosely typed until they are ported. */
         shipManager: LegacyAny;
         /** client/gamedata.js */
         gamedata: LegacyAny;
-        /** client/renderer/webglScene.js */
-        webglScene: LegacyAny;
         /** Line-of-sight ruler group, created on demand by mathlib.drawRuler. */
         LosSprite: LegacyAny;
         /** client/lib/three.shim.bundle.js */
@@ -65,6 +64,10 @@ declare global {
         ajaxInterface: LegacyAny;
         infowindow: LegacyAny;
         mineSweep: LegacyAny;
+        /** client/savedOrders.js */
+        savedOrders: LegacyAny;
+        /** client/moveLock.js */
+        moveLock: LegacyAny;
         officers: LegacyAny;
     }
 }

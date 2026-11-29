@@ -67,7 +67,7 @@ function tsClasses(env: Environment): LegacyWorld {
     window.Config = env.Config;
     window.AssetManager = env.AssetManager;
     window.HexagonTexture = env.HexagonTexture as unknown as Window['HexagonTexture'];
-    window.webglScene = env.webglScene;
+    window.webglScene = env.webglScene as unknown as Window['webglScene'];
     delete (window as Partial<Window>).textureQueue;
     delete (window as Partial<Window>).activeTextureLoads;
     vi.stubGlobal('Image', env.FakeImage);

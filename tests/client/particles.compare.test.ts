@@ -106,7 +106,7 @@ describe('Animation and the particle system', () => {
 
         const tsFake = createFakeRenderer();
         window.THREE = tsFake.THREE;
-        window.webglScene = { width: 1280, height: 806 };
+        window.webglScene = { width: 1280, height: 806 } as unknown as Window['webglScene'];
         const target = {} as LegacyWorld;
         loadPortedFiles(FILES, target as unknown as Window);
         (window as unknown as LegacyWorld).ParticleEmitter = target.ParticleEmitter; // the container's default, read from window

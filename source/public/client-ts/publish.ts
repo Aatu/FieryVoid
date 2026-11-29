@@ -85,6 +85,15 @@ import { playerManager } from './player';
 import { gameInfoManager } from './UI/gameInfo';
 import { createSettings, type Settings } from './Settings';
 import { uiEvents } from './uiEventRelay';
+import { webglHexGridRenderer } from './renderer/webglHexGridRenderer';
+import { canvasHexGridRenderer } from './renderer/canvasHexGridRenderer';
+import { installWebglSceneUiEventHandler, webglScene } from './renderer/webglScene';
+import { createWebglScrolling, type WebglScrolling } from './renderer/webglScrolling';
+import { createWebglZooming, type WebglZooming } from './renderer/webglZooming';
+import { phaseDirector } from './renderer/PhaseDirector';
+import { legacyLowercaseAnimation } from './renderer/Animation';
+import { ShipWindowManager } from './renderer/shipWindowManager';
+import { createShipManager } from './ships';
 
 declare global {
     interface Window {
@@ -97,6 +106,14 @@ declare global {
         Settings: Settings;
         gameOptions: typeof gameOptions;
         uiEvents: typeof uiEvents;
+        webglHexGridRenderer: typeof webglHexGridRenderer;
+        canvasHexGridRenderer: typeof canvasHexGridRenderer;
+        webglScene: webglScene;
+        webglSrcolling: WebglScrolling;
+        webglZooming: WebglZooming;
+        phaseDirector: typeof phaseDirector;
+        animation: typeof legacyLowercaseAnimation;
+        ShipWindowManager: typeof ShipWindowManager;
         webglSprite: WebglSpriteClass;
         HexagonSprite: HexagonSpriteClass;
         ShipEWSprite: ReturnType<typeof createShipEWSprite>;
@@ -206,6 +223,19 @@ const fileLoaders: Record<string, (target: Window) => void> = {
         registerGameOptionsBootstrap();
     },
     'client/uiEventRelay.js': (target) => { target.uiEvents = uiEvents; },
+    // The renderer core (batch 15). None of these touch THREE or legacy globals while loading.
+    'client/renderer/webglHexGridRenderer.js': (target) => { target.webglHexGridRenderer = webglHexGridRenderer; },
+    'client/renderer/canvasHexGridRenderer.js': (target) => { target.canvasHexGridRenderer = canvasHexGridRenderer; },
+    // A singleton; the legacy file also pointed window.uiEvents' handler at it after its IIFE.
+    'client/renderer/webglScene.js': (target) => {
+        target.webglScene = new webglScene();
+        installWebglSceneUiEventHandler(target);
+    },
+    'client/renderer/webglScrolling.js': (target) => { target.webglSrcolling = createWebglScrolling(); },
+    'client/renderer/webglZooming.js': (target) => { target.webglZooming = createWebglZooming(); },
+    'client/renderer/PhaseDirector.js': (target) => { target.phaseDirector = phaseDirector; },
+    'client/renderer/Animation.js': (target) => { target.animation = legacyLowercaseAnimation; },
+    'client/renderer/shipWindowManager.js': (target) => { target.ShipWindowManager = ShipWindowManager; },
     // Sprites: each legacy IIFE ran its load-time work and read its base class from the global
     // object while loading (`Object.create(webglSprite.prototype)`), so the loaders do the same.
     'client/renderer/sprite/webglSprite.js': (target) => { target.webglSprite = createWebglSprite(); },
@@ -279,6 +309,8 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/mathlib.js': (target) => { target.mathlib = mathlib; },
     'client/damage.js': (target) => { target.damageManager = damageManager; },
     'client/player.js': (target) => { target.playerManager = playerManager; },
+    // A fresh object per load: systems.js, movement.js, power.js and criticals.js add namespaces to it while loading.
+    'client/ships.js': (target) => { target.shipManager = createShipManager(); },
     'client/UI/gameInfo.js': (target) => { target.gameInfoManager = gameInfoManager; },
     // The phase strategies: the base is a constructor function the still-legacy DeploymentPhaseStrategy calls
     // (`PhaseStrategy.call`); each subclass builds its prototype from it while loading, so they take it from the target.
