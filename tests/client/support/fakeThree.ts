@@ -114,7 +114,10 @@ export function createFakeRenderer() {
         Texture,
         CanvasTexture,
         DataTexture: texture('DataTexture'),
-        Color: plain('Color', { setRGB: (self, r, g, b) => { self.r = r; self.g = g; self.b = b; return self; } }),
+        Color: plain('Color', {
+            setRGB: (self, r, g, b) => { self.r = r; self.g = g; self.b = b; return self; },
+            convertSRGBToLinear: (self) => self, copy: (self) => self, multiplyScalar: (self) => self, getHex: () => 0
+        }),
         Vector2,
         Vector3,
         RepeatWrapping: 'RepeatWrapping',

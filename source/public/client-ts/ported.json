@@ -58,8 +58,17 @@
         "client/renderer/HexRegion.js": [
             "HexRegion"
         ],
+        "client/renderer/icon/DeploymentIcon.js": [
+            "DeploymentIcon"
+        ],
         "client/lib/coordinateConverter.js": [
             "coordinateConverter"
+        ],
+        "client/renderer/icon/ShipIconContainer.js": [
+            "ShipIconContainer"
+        ],
+        "client/renderer/icon/EWIconContainer.js": [
+            "EWIconContainer"
         ],
         "client/renderer/animationStrategy/animation/Animation.js": [
             "Animation"

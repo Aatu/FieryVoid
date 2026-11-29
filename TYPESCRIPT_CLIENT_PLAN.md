@@ -4,7 +4,7 @@ Port the FieryVoid browser client (the code loaded by `game.php` and `gamelobby.
 
 - **Branch:** `aava-new-client`
 - **Started:** 2026-11-27
-- **Status:** Phase 0 done. Swap plumbing done. 54 files ported (as of 2026-11-29), about 33% of the in-scope script files but only ~4% of the lines (the big files are still ahead). Ported so far: `mathlib`, `hexagon.Offset`, `hexagon.Cube`, `HexagonMath`, `coordinateConverter`, `graphics`, `AbstractCanvas`, `Settings`, `gameOptions`, `uiEventRelay`, all 12 sprites in `renderer/sprite/`, `HexRegion`, `HexagonTexture`, `StarField`, `SimultaneousMovementRule`, `damage`, `player`, `UI/gameInfo`, `Animation`, the particle system, all ten weapon/ship effects, and all eight replay animations in `animation/`. Game-data fixtures (Phase 1) are waiting for test games from melkorium.
+- **Status:** Phase 0 done. Swap plumbing done. 57 files ported (as of 2026-11-29), about 35% of the in-scope script files but only ~5% of the lines (the big files are still ahead). Ported so far: `mathlib`, `hexagon.Offset`, `hexagon.Cube`, `HexagonMath`, `coordinateConverter`, `graphics`, `AbstractCanvas`, `Settings`, `gameOptions`, `uiEventRelay`, all 12 sprites in `renderer/sprite/`, `HexRegion`, `HexagonTexture`, `StarField`, `SimultaneousMovementRule`, `damage`, `player`, `UI/gameInfo`, `Animation`, the particle system, all ten weapon/ship effects, all eight replay animations in `animation/`, and the icon containers `DeploymentIcon`, `ShipIconContainer` and `EWIconContainer`. Game-data fixtures (Phase 1) are waiting for test games from melkorium.
 
 ---
 
@@ -225,7 +225,12 @@ The old client is the reference. Tests don't decide what's "correct", only that 
   - Tests: `tests/client/allweaponfire.compare.test.ts`. A full volley covers every animation type (laser, ProximityMine, ball, torpedo, bolt, trail, default), gravitic pull and shear, hyperspace jump, a hidden shooter, ballistics, a special launch hex, forced moves, `shiftedTo`, `skipCamera`, `fireOrderFilter`, the pre-fire path and an empty volley. It compares grouping/sort order, each animation's own fields, final scene-object positions, section losses, crit bookkeeping, mutated weapons, particle buffers and the timeline with sounds. Guard: animation types identified with `instanceof`, because legacy subclasses report `constructor.name === "Animation"`.
   - Mutation check: 10 deliberate bugs. 3 were missed at first, all data gaps: no entry differed by `calledid` alone, effect state wasn't snapshotted, and the ballistic-laser aim point was only visible in scene-object positions. All fixed and caught.
   - In the browser: a full volley with the real THREE and the page's real `Structure` class is byte-identical in both modes.
-- [ ] Next candidates: the icon containers (`renderer/icon/*`: ShipIconContainer, EWIconContainer, FlightIcon, DeploymentIcon, then ShipIcon 3,100 lines and BallisticIconContainer 2,500). `Animation`/`ParticleAnimation` can become classes only once `ReplayAnimationStrategy` (which also calls `Animation.call`) is ported; the guard test says when.
+- [x] Ninth batch (2026-11-29): `DeploymentIcon`, `ShipIconContainer`, `EWIconContainer` (in `client/renderer/icon/`).
+  - All three are classes. `EWIconContainer` builds six line colours with THREE while loading, so it's a factory (`createEWIconContainer()`) that only the game loader runs. `ShipIcon`/`FlightIcon`, `LineSprite`, `BoxSprite`/`PlainSprite`, `ew`, `shipManager`, `gamedata` and `webglScene` are read from `window` at call time.
+  - Tests: `tests/client/icons.compare.test.ts`. It covers deployment zones with and without stencil holes, a container of ships (stacking, an attached and a detached boarder, a destroyed ship, a 14-ship dogpile, proximity lookups at both zoom paths, zoom on new and existing icons), and EW lines of all five types (create, update, remove, hidden ships, highlight on and off, zoom).
+  - Mutation check: 9 deliberate bugs. 4 were missed at first, all scenario gaps: the dogpile never reached the 35 offset cap, no proximity probe fell between 10 and 12 units, the highlighted width was only snapshotted after un-highlighting, and the hidden ship had no EW so it returned before the hidden check. All fixed and caught.
+  - In the browser: deployment zone meshes (stencil settings included), EW line meshes, highlight and zoom state are identical in both modes with the real THREE. Only legacy bundle names differ.
+- [ ] Next candidates: `ShipIcon` (3,100 lines) and `FlightIcon` together (FlightIcon calls `ShipIcon.call`), then `BallisticIconContainer` (2,500). `Animation`/`ParticleAnimation` can become classes only once `ReplayAnimationStrategy` (which also calls `Animation.call`) is ported; the guard test says when.
 
 #### How to port a legacy file (recipe used so far)
 1. **Check it's portable now.** It may use legacy globals only inside functions, never at the top level (load-order rule). `ported.test.ts` enforces this once the file is listed. If the file does load-time work that needs a browser/library API the lobby lacks (THREE), export a factory and run it from the game loader instead of at import time. Run `grep` for reassignments of what it defines, and check how other files use it (`new`, `instanceof`, `for...in`, prototype patching).
@@ -277,6 +282,9 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `CameraPositionAnimation` ignores a passed `endTime` (only "not passed" sets 300, so a passed value leaves 0), and its `render()` never forwards `paused`, so `smoothMove`'s paused check is always false.
 - `SystemDestroyedEffect.cleanUp()` resets `destroyedTexts` to `{}` instead of `[]`, so any `add()`/`render()` after a cleanup throws. (The comparison test pins this: both clients throw a TypeError.)
 - `ShipJumpPoint` asks `Explosion` for a `"swirl"` type that doesn't exist (falls back to gas), passes an `update` callback nothing calls, and uses the colour string `"cyan"`, which writes NaN into the colour buffer. It also builds 300 swirl Explosions plus 20 bursts per jump point.
+- `ShipIconContainer.getHexOffset`: the filter keeping only icons that came from the same previous hex is commented out, so every better-initiative ship in the final hex adds to the stacking offset, wherever it came from. The offset direction still uses this ship's own previous hex.
+- `EWIconContainer.onZoomEvent`: zooming out past 0.5 rescales the line widths, but zooming back in only resets `zoomScale` and leaves the widths small until the next gamedata update.
+- `EWIconContainer.getColor()` returns `undefined` for an unknown type, and `LineSprite` gets that as its colour.
 - `game.php` lists `renderer/animationStrategy/animation/ParticleEmitter.js` twice, so legacy loads its texture twice and defines the class twice. The TS client loads it once.
 
 **Dead or switched-off code**
@@ -290,6 +298,8 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `CameraPositionAnimation`'s `instantMove`, and `ShipMovementAnimation`'s `drawRoute` debug helper and first `turnCurve` (overwritten on the next line): never used. Commented-out "old version" blocks at the bottom of `ShipDestroyedAnimation.js` and `ShipJumpAnimation.js`, and a commented-out old constructor in `HexTargetedWeaponFireAnimation.js`.
 
 **Duplication to fold together**
+- `EWIconContainer.consumeGamedata` and `updateForShip` repeat the same five `ew.getOffensiveEW` calls per ship pair (one per type); a loop over the types would do. `updateForShip` reads the global `gamedata` while `consumeGamedata` takes it as an argument. Its constructor's `coordinateConverter` parameter is unused.
+- `ShipIconContainer.getById` and `getIconById` are the same function. `getIconsInProximity` has a stray `;` after its `if`.
 - `BlinkEffect` ≈ `TorpedoEffect` (identical particle code), and `MissileEffect` ≈ `BoltEffect` plus a trail. A shared base or helper would do.
 - `BaseParticle`/`StarParticle` and `ParticleEmitter`/`StarParticleEmitter` are near-copies.
 - `ShipDestroyedAnimation` and `ShipJumpAnimation` repeat the same forced-move position rule (`getDestroyedPosition`/`getJumpPosition`, which `FireAnimationHelper` also has) and the same fade-out code.

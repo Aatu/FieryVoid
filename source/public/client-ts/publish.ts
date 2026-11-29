@@ -55,6 +55,9 @@ import { createShipJumpPoint } from './renderer/animationStrategy/animation/effe
 import { createSystemDestroyedEffect } from './renderer/animationStrategy/animation/effects/SystemDestroyedEffect';
 import { createTorpedoEffect } from './renderer/animationStrategy/animation/effects/TorpedoEffect';
 import { HexRegion } from './renderer/HexRegion';
+import { DeploymentIcon } from './renderer/icon/DeploymentIcon';
+import { createEWIconContainer } from './renderer/icon/EWIconContainer';
+import { ShipIconContainer } from './renderer/icon/ShipIconContainer';
 import { StarField } from './renderer/terrain/StarField';
 import { createHexagonTexture, type HexagonTexture } from './renderer/texture/HexagonTexture';
 import { simultaneousMovementRule } from './gameRules/SimultaneousMovementRule';
@@ -120,6 +123,9 @@ declare global {
         FireAnimationHelper: typeof FireAnimationHelper;
         HexTargetedWeaponFireAnimation: ReturnType<typeof createHexTargetedWeaponFireAnimation>;
         AllWeaponFireAgainstShipAnimation: ReturnType<typeof createAllWeaponFireAgainstShipAnimation>;
+        DeploymentIcon: typeof DeploymentIcon;
+        ShipIconContainer: typeof ShipIconContainer;
+        EWIconContainer: ReturnType<typeof createEWIconContainer>;
     }
 }
 
@@ -160,7 +166,11 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/renderer/sprite/TextSprite.js': (target) => { target.TextSprite = createTextSprite(); },
     'client/renderer/sprite/HexNumberSprite.js': (target) => { target.HexNumberSprite = createHexNumberSprite(target.HexagonSprite); },
     'client/renderer/HexRegion.js': (target) => { target.HexRegion = HexRegion; },
+    'client/renderer/icon/DeploymentIcon.js': (target) => { target.DeploymentIcon = DeploymentIcon; },
     'client/lib/coordinateConverter.js': (target) => { target.coordinateConverter = coordinateConverter; },
+    'client/renderer/icon/ShipIconContainer.js': (target) => { target.ShipIconContainer = ShipIconContainer; },
+    // Builds its line colours with THREE while loading, as the legacy IIFE did.
+    'client/renderer/icon/EWIconContainer.js': (target) => { target.EWIconContainer = createEWIconContainer(); },
     // Animation and the particle system. Each legacy IIFE read its base class from window while
     // loading. ParticleEmitter.js is listed twice in game.php; it is loaded once here (see its .ts).
     'client/renderer/animationStrategy/animation/Animation.js': (target) => { legacyAnimationTarget(target).Animation = Animation; },
