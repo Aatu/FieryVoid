@@ -250,6 +250,9 @@
         "client/gameRules/SimultaneousMovementRule.js": [
             "SimultaneousMovementRule"
         ],
+        "client/gamedata.js": [
+            "gamedata"
+        ],
         "client/mathlib.js": [
             "mathlib"
         ],

@@ -105,6 +105,7 @@ import { createSystemEnhancements } from './systemEnhancements';
 import { createMineSweep } from './mineSweep';
 import { createCombatLog, registerCombatLogBootstrap } from './combatLog';
 import { createSavedOrders, registerSavedOrdersBootstrap } from './savedOrders';
+import { createGamedata } from './gamedata';
 import { createShipMovement } from './movement';
 import { createShip, cpdApplyShieldAdaptation, type ShipConstructor } from './model/ship';
 import { createShipSystemClasses, type ShipSystemConstructor, type FighterConstructor } from './model/shipSystem';
@@ -187,6 +188,9 @@ declare global {
         // Batch 31.
         combatLog: ReturnType<typeof createCombatLog>;
         savedOrders: ReturnType<typeof createSavedOrders>;
+        // Batch 32. The page's game state: filled from the server and written by many files at run time, so loose.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        gamedata: any;
         // The model core (batch 20). Constructor functions the still-legacy system and weapon classes subclass.
         cpdApplyShieldAdaptation: typeof cpdApplyShieldAdaptation;
         Ship: ShipConstructor;
@@ -222,6 +226,8 @@ declare global {
         Gravitic: any;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         Laser: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        VorlonLightningCombination: any;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         Matter: any;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -425,6 +431,7 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/model/hexagon/Cube.js': (target) => { ensureHexagon(target).Cube = Cube; },
     'client/model/hexagon/Offset.js': (target) => { ensureHexagon(target).Offset = Offset; },
     'client/gameRules/SimultaneousMovementRule.js': (target) => { target.SimultaneousMovementRule = simultaneousMovementRule; },
+    'client/gamedata.js': (target) => { target.gamedata = createGamedata(); },
     'client/mathlib.js': (target) => { target.mathlib = mathlib; },
     'client/model/EdfNetLinks.js': (target) => { target.EdfNetLinks = createEdfNetLinks(); },
     // Game page only (batch 29). Plain object literals in legacy; nothing they touch runs while loading.

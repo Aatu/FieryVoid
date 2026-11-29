@@ -24,8 +24,6 @@ declare global {
         nebula: LegacyAny;
         /** Static ship blueprints, faction -> phpclass (game page only; not set on the lobby). */
         staticShips: LegacyAny;
-        /** client/gamedata.js */
-        gamedata: LegacyAny;
         /** Line-of-sight ruler group, created on demand by mathlib.drawRuler. */
         LosSprite: LegacyAny;
         /** client/lib/three.shim.bundle.js */
@@ -74,6 +72,8 @@ declare global {
         fvLiveMineSweeping: LegacyAny;
         fvMineSweep: LegacyAny;
         fvSavedOrders: LegacyAny;
+        /** client/savedFleets.js */
+        savedFleets: LegacyAny;
         /** client/UI/botPanel.js */
         botPanel: LegacyAny;
         /** client/UI/scenarioCard.js */
