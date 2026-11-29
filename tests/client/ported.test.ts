@@ -48,7 +48,7 @@ const ALL_PUBLISHED = ['mathlib', 'hexagon', 'HexagonMath', 'coordinateConverter
     'webglSprite', 'HexagonSprite', 'ShipEWSprite', 'ShipSelectedSprite', 'ShipIniOrderSprite', 'BoxSprite', 'PlainSprite', 'LineSprite',
     'BallisticSprite', 'BallisticLineSprite', 'TextSprite', 'HexNumberSprite',
     'HexRegion', 'StarField', 'HexagonTexture', 'SimultaneousMovementRule', 'damageManager', 'playerManager', 'gameInfoManager',
-    'replayPlaybackRate', 'applyReplayPlaybackRate', 'AnimationStrategy', 'IdleAnimationStrategy', 'ReplayAnimationStrategy', 'Animation', 'ParticleEmitterContainer', 'BaseParticle', 'StarParticle', 'ParticleEmitter', 'StarParticleEmitter', 'ParticleAnimation',
+    'replayPlaybackRate', 'applyReplayPlaybackRate', 'AnimationStrategy', 'IdleAnimationStrategy', 'ReplayAnimationStrategy', 'PhaseStrategy', 'WaitingPhaseStrategy', 'InitialPhaseStrategy', 'MovementPhaseStrategy', 'PreFiringPhaseStrategy', 'FirePhaseStrategy', 'ReplayPhaseStrategy', 'Animation', 'ParticleEmitterContainer', 'BaseParticle', 'StarParticle', 'ParticleEmitter', 'StarParticleEmitter', 'ParticleAnimation',
     'Explosion', 'LaserEffect', 'BoltEffect', 'MissileEffect', 'TorpedoEffect', 'BlinkEffect', 'ShipExplosion', 'SystemDestroyedEffect', 'ShipJumpPoint', 'ImpactSparksEffect',
     'ShipMovementAnimation', 'LogAnimation', 'CameraPositionAnimation', 'ShipDestroyedAnimation', 'ShipJumpAnimation', 'FireAnimationHelper', 'HexTargetedWeaponFireAnimation', 'AllWeaponFireAgainstShipAnimation',
     'ShipIcon', 'FlightIcon', 'DeploymentIcon', 'ShipIconContainer', 'EWIconContainer', 'BallisticIconContainer'];

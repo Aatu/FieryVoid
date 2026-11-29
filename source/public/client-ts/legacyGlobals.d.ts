@@ -48,6 +48,24 @@ declare global {
         SensorChargeTransceiver: LegacyAny;
         /** client/UI/reinforcementEntry.js */
         ReinforcementEntry: LegacyAny;
+        /** Still-legacy globals the ported phase strategies read at call time (UI menus, managers, panels). */
+        CnC: LegacyAny;
+        EdfNetLinks: LegacyAny;
+        JumpEngine: LegacyAny;
+        ReplayUI: LegacyAny;
+        SelectFromShips: LegacyAny;
+        Ship: LegacyAny;
+        ShipMovementCallbacks: LegacyAny;
+        ShipTooltipBallisticsMenu: LegacyAny;
+        ShipTooltipFireMenu: LegacyAny;
+        ShipTooltipInitialOrdersMenu: LegacyAny;
+        ShipTooltipMenu: LegacyAny;
+        ShipTooltipMovementMenu: LegacyAny;
+        UIManager: LegacyAny;
+        ajaxInterface: LegacyAny;
+        infowindow: LegacyAny;
+        mineSweep: LegacyAny;
+        officers: LegacyAny;
     }
 }
 

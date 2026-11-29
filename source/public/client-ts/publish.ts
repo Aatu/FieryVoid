@@ -60,6 +60,13 @@ import { createTorpedoEffect } from './renderer/animationStrategy/animation/effe
 import { HexRegion } from './renderer/HexRegion';
 import { DeploymentIcon } from './renderer/icon/DeploymentIcon';
 import { createFlightIcon, type FlightIconConstructor } from './renderer/icon/FlightIcon';
+import { createPhaseStrategy, type PhaseStrategyConstructor } from './renderer/phaseStrategy/PhaseStrategy';
+import { createWaitingPhaseStrategy, type WaitingPhaseStrategyConstructor } from './renderer/phaseStrategy/WaitingPhaseStrategy';
+import { createInitialPhaseStrategy, type InitialPhaseStrategyConstructor } from './renderer/phaseStrategy/InitialPhaseStrategy';
+import { createMovementPhaseStrategy, type MovementPhaseStrategyConstructor } from './renderer/phaseStrategy/MovementPhaseStrategy';
+import { createPreFiringPhaseStrategy, type PreFiringPhaseStrategyConstructor } from './renderer/phaseStrategy/PreFiringPhaseStrategy';
+import { createFirePhaseStrategy, type FirePhaseStrategyConstructor } from './renderer/phaseStrategy/FirePhaseStrategy';
+import { createReplayPhaseStrategy, type ReplayPhaseStrategyConstructor } from './renderer/phaseStrategy/ReplayPhaseStrategy';
 import { createBallisticIconContainer, type BallisticIconContainerConstructor } from './renderer/icon/BallisticIconContainer';
 import { createEWIconContainer } from './renderer/icon/EWIconContainer';
 import { createShipIcon, type ShipIconConstructor } from './renderer/icon/ShipIcon';
@@ -140,6 +147,13 @@ declare global {
         AnimationStrategy: typeof AnimationStrategy;
         IdleAnimationStrategy: typeof IdleAnimationStrategy;
         ReplayAnimationStrategy: ReturnType<typeof createReplayAnimationStrategy>;
+        PhaseStrategy: PhaseStrategyConstructor;
+        WaitingPhaseStrategy: WaitingPhaseStrategyConstructor;
+        InitialPhaseStrategy: InitialPhaseStrategyConstructor;
+        MovementPhaseStrategy: MovementPhaseStrategyConstructor;
+        PreFiringPhaseStrategy: PreFiringPhaseStrategyConstructor;
+        FirePhaseStrategy: FirePhaseStrategyConstructor;
+        ReplayPhaseStrategy: ReplayPhaseStrategyConstructor;
     }
 }
 
@@ -238,7 +252,16 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/mathlib.js': (target) => { target.mathlib = mathlib; },
     'client/damage.js': (target) => { target.damageManager = damageManager; },
     'client/player.js': (target) => { target.playerManager = playerManager; },
-    'client/UI/gameInfo.js': (target) => { target.gameInfoManager = gameInfoManager; }
+    'client/UI/gameInfo.js': (target) => { target.gameInfoManager = gameInfoManager; },
+    // The phase strategies: the base is a constructor function the still-legacy DeploymentPhaseStrategy calls
+    // (`PhaseStrategy.call`); each subclass builds its prototype from it while loading, so they take it from the target.
+    'client/renderer/phaseStrategy/PhaseStrategy.js': (target) => { target.PhaseStrategy = createPhaseStrategy(); },
+    'client/renderer/phaseStrategy/WaitingPhaseStrategy.js': (target) => { target.WaitingPhaseStrategy = createWaitingPhaseStrategy(target.PhaseStrategy); },
+    'client/renderer/phaseStrategy/InitialPhaseStrategy.js': (target) => { target.InitialPhaseStrategy = createInitialPhaseStrategy(target.PhaseStrategy); },
+    'client/renderer/phaseStrategy/MovementPhaseStrategy.js': (target) => { target.MovementPhaseStrategy = createMovementPhaseStrategy(target.PhaseStrategy); },
+    'client/renderer/phaseStrategy/PreFiringPhaseStrategy.js': (target) => { target.PreFiringPhaseStrategy = createPreFiringPhaseStrategy(target.PhaseStrategy); },
+    'client/renderer/phaseStrategy/FirePhaseStrategy.js': (target) => { target.FirePhaseStrategy = createFirePhaseStrategy(target.PhaseStrategy); },
+    'client/renderer/phaseStrategy/ReplayPhaseStrategy.js': (target) => { target.ReplayPhaseStrategy = createReplayPhaseStrategy(target.PhaseStrategy); },
 };
 
 export function portedFileLoaders(): string[] {

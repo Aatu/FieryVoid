@@ -165,6 +165,27 @@
         "client/renderer/animationStrategy/animation/effects/ImpactSparksEffect.js": [
             "ImpactSparksEffect"
         ],
+        "client/renderer/phaseStrategy/PhaseStrategy.js": [
+            "PhaseStrategy"
+        ],
+        "client/renderer/phaseStrategy/WaitingPhaseStrategy.js": [
+            "WaitingPhaseStrategy"
+        ],
+        "client/renderer/phaseStrategy/InitialPhaseStrategy.js": [
+            "InitialPhaseStrategy"
+        ],
+        "client/renderer/phaseStrategy/MovementPhaseStrategy.js": [
+            "MovementPhaseStrategy"
+        ],
+        "client/renderer/phaseStrategy/PreFiringPhaseStrategy.js": [
+            "PreFiringPhaseStrategy"
+        ],
+        "client/renderer/phaseStrategy/FirePhaseStrategy.js": [
+            "FirePhaseStrategy"
+        ],
+        "client/renderer/phaseStrategy/ReplayPhaseStrategy.js": [
+            "ReplayPhaseStrategy"
+        ],
         "client/renderer/terrain/StarField.js": [
             "StarField"
         ],
