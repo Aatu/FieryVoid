@@ -189,6 +189,7 @@ Record each sync with `master`: the upstream commit merged up to, and which old-
 ---
 
 ## Environment notes
+- Local games (2026-11-29): the DB holds melkorium's DragTest dump, 206 test games, nearly all melkorium (slot 1) vs TutorialAccount (slot 2); every user's password is `password`. Some games are broken (4425 "All Terrain" shows no ships or terrain in either client), so use them for legacy-vs-TS parity only, never as a baseline of correct behaviour, and check a game renders in the legacy client before using it.
 - Docker: `docker compose up -d --build` from the repo root. The app is at http://localhost. The DB is MariaDB on `localhost:3306`, user `root` / `fieryvoid`, database `B5CGM`.
 - Docker Desktop's CLI is in `~/.docker/bin`. It was added to `~/.zshrc` on 2026-11-27.
 - Node 24.22.3 LTS is in `~/.local/node`, installed from the official nodejs.org tarball with its checksum verified, and added to `~/.zshrc`. Yarn 1.22.22 is installed globally with that Node's npm. There's no Homebrew.
