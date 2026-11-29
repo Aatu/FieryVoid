@@ -262,8 +262,10 @@
         "client/ships.js": [
             "shipManager"
         ],
+        "client/movement.js": [],
         "client/criticals.js": [],
         "client/systems.js": [],
+        "client/power.js": [],
         "client/UI/gameInfo.js": [
             "gameInfoManager"
         ]
@@ -286,6 +288,8 @@
             "damageManager"
         ],
         "client/systems.js": [],
+        "client/power.js": [],
+        "client/movement.js": [],
         "client/mathlib.js": [
             "mathlib"
         ],

@@ -11,12 +11,18 @@ declare global {
     interface Window {
         /** client/Settings.js */
         Config: { HEX_SIZE: number; [setting: string]: LegacyAny };
-        /** client/ships.js: ported (client-ts/ships.ts), with the ported criticals and systems namespaces; still-legacy
-         *  movement.js and power.js add theirs while loading, so it stays loosely typed until they are ported. */
+        /** client/ships.js: ported (client-ts/ships.ts), with the ported movement, criticals, systems and power namespaces.
+         *  Loosely typed until Phase 2 gives ships and systems real types. */
         shipManager: LegacyAny;
         /** client/model/shipSystem.js */
         Fighter: LegacyAny;
+        /** client/model/system/baseSystems.js */
+        Scanner: LegacyAny;
+        ThirdspaceShieldGenerator: LegacyAny;
+        /** client/fighterMissions.js */
+        fighterMissions: LegacyAny;
         /** client/model/system/defensive.js */
+        ThoughtShield: LegacyAny;
         Shield: LegacyAny;
         /** client/nebula.js (game page only) */
         nebula: LegacyAny;

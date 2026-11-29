@@ -4,7 +4,7 @@ Port the FieryVoid browser client (the code loaded by `game.php` and `gamelobby.
 
 - **Branch:** `aava-new-client`
 - **Started:** 2026-11-27
-- **Status:** Phase 0 done. Swap plumbing done. 87 files ported (as of 2026-11-29), about 53% of the in-scope script files and about 27% of the lines (30.1k of the 113k lines; counted since batch 10 as the lines in the client scripts game.php and gamelobby.php load, vendored `client/lib` excluded; earlier figures were rougher). The big files are still ahead. The batch list is in section 5, Phase 3. Game-data fixtures (Phase 1) are waiting for test games from melkorium.
+- **Status:** Phase 0 done. Swap plumbing done. 89 files ported (as of 2026-11-29), about 55% of the in-scope script files and about 32% of the lines (36.4k of the 113k lines; counted since batch 10 as the lines in the client scripts game.php and gamelobby.php load, vendored `client/lib` excluded; earlier figures were rougher). The big files are still ahead. The batch list is in section 5, Phase 3. Game-data fixtures (Phase 1) are waiting for test games from melkorium.
 
 ---
 
@@ -139,12 +139,14 @@ Finished batches (details in `TYPESCRIPT_CLIENT_LOG.md`):
 - [x] Batch 15 (2026-11-29): the renderer core (`webglScene`, `PhaseDirector`, `webglHexGridRenderer`, `canvasHexGridRenderer`, `webglScrolling`, `webglZooming`, `Animation.js`, `shipWindowManager`).
 - [x] Batch 16 (2026-11-29): `ships.js` (`window.shipManager`, game and lobby).
 - [x] Batch 17 (2026-11-29): `criticals.js`, `systems.js` (`shipManager.criticals`/`.systems`, game and lobby).
+- [x] Batch 18 (2026-11-29): `power.js` (`shipManager.power`, game and lobby).
+- [x] Batch 19 (2026-11-29): `movement.js` (`shipManager.movement`, game and lobby). Tests found three port bugs, one real (`var` re-declared in a block, see `shadows.py`).
 
 - Skipped on purpose:
   - `client/helper.js` is dead: every `<script>` tag for it is commented out.
   - `client/lib/seedRandom.js` is vendored third-party code (David Bau's seedrandom 2.2) that patches `Math.seedrandom`. Leave it legacy, or later replace it with the npm package after checking the random sequences match (they drive animations).
-- Now portable: `movement.js` and `power.js` attach namespaces to `window.shipManager` while loading; since batch 16 that object is the ported one, published earlier in both pages' lists. `nebula.js` and `emStorm.js` mirror server rules over game data, so port them with the real-game fixtures.
-- [ ] Next candidates: `power.js` (1,600 lines), then `movement.js` (4,671 lines; split it), or `model/` (`ship`, `shipSystem`). The renderer folder is fully ported.
+- The `shipManager` namespaces are all ported (batches 16-19). `nebula.js` and `emStorm.js` mirror server rules over game data, so port them with the real-game fixtures.
+- [ ] Next candidates: `model/` (`ship`, `shipSystem`, `systemFactory`), or the other managers (`ew`, `weaponManager`, `damage`'s neighbours). Testing balance (agreed 2026-11-29): one seeded comparison test per file, about 5 mutations aimed at the hand edits for mechanical object-literal ports, full mutation checks only where the port restructures code. The renderer folder is fully ported.
 - [ ] `model/`: `ship`, `shipSystem`, base systems.
 - [ ] `systemFactory` registry and dropping the empty classes. Port the about 190 classes with real behaviour.
 - [ ] Managers: `ships`, `systems`, `power`, `ew`, `movement`, `weaponManager`, `criticals`, `damage`, `officers` …

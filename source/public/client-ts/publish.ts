@@ -96,6 +96,8 @@ import { ShipWindowManager } from './renderer/shipWindowManager';
 import { createShipManager } from './ships';
 import { createShipCriticals } from './criticals';
 import { createShipSystems } from './systems';
+import { createShipPower } from './power';
+import { createShipMovement } from './movement';
 
 declare global {
     interface Window {
@@ -313,10 +315,12 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/player.js': (target) => { target.playerManager = playerManager; },
     // A fresh object per load: systems.js, movement.js, power.js and criticals.js add namespaces to it while loading.
     'client/ships.js': (target) => { target.shipManager = createShipManager(); },
-    // Namespaces the legacy files hung on window.shipManager while loading (ported above, listed earlier on both pages).
-    // On game.php the still-legacy movement.js loads between ships.js and criticals.js, so its key now comes after these two.
+    // Namespaces the legacy files hung on window.shipManager while loading (ported above, listed earlier on both pages),
+    // in each page's order (game.php: movement, criticals, systems, power; the lobby: criticals, systems, power, movement).
+    'client/movement.js': (target) => { target.shipManager.movement = createShipMovement(); },
     'client/criticals.js': (target) => { target.shipManager.criticals = createShipCriticals(); },
     'client/systems.js': (target) => { target.shipManager.systems = createShipSystems(); },
+    'client/power.js': (target) => { target.shipManager.power = createShipPower(); },
     'client/UI/gameInfo.js': (target) => { target.gameInfoManager = gameInfoManager; },
     // The phase strategies: the base is a constructor function the still-legacy DeploymentPhaseStrategy calls
     // (`PhaseStrategy.call`); each subclass builds its prototype from it while loading, so they take it from the target.

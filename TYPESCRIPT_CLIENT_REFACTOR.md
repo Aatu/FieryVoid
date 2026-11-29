@@ -46,6 +46,17 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `systems.isDestroyed` throws when `parentId` names a missing system; `getOutput`/`getOutputNoBoost` log "system missing" and then crash on it anyway.
 - `systems.getFlightArmour` ignores its `system` argument, assumes `systems[1]`, and reads front/side/aft from indices 0/2/1.
 - `systems.getUnusedSpecialists` compares the placement turn with `!==` (a string turn skips the ship); `getScannerList` checks `isDestroyed` only for fighter subsystems.
+- `power.getBoost`/`getBoostOnTurn` add power amounts without converting them, so string amounts concatenate (`"1" + "2"` = `"12"`); with `"output+1"` boost efficiency `countBoostPowerUsed` then loops that many times.
+- `power.setOnline` splices `system.power` while iterating it with `for...in`, so the entry after a removed one is skipped (two offline entries on one turn leave one behind). `unsetBoost` never removes an entry with a negative amount.
+- `power.checkBoostValid` passes the scanner instead of the reactor to `getReactorPower` (matters on bases). `getAllReactors`' sort comparator never returns 0.
+- `power.countTotalEffectiveEW` throws when no scanner is online; `getReactorPower`/`isPowerless` throw on flights; `getHighestSensorsId` throws if a system lacks `isScanner`.
+- `movement.doRoll`/`doEmergencyRoll` write `yOffset: lm.xOffset`. `canPivot`'s `right && isPivoting == "left" || !right && isPivoting == "right" && !ship.agile` exempts agile ships only on one side (precedence). `deleteSpeedChange` looks for a matching speed change but always removes the last row.
+- `movement.doNormalTurn` sets `requiredThrust = 0` (a number) for OSATs, so every later thrust calculation over that row throws (`.slice is not a function`); it also writes `assignedThrust[0] = undefined`.
+- `movement.hasNegativeThrust`/`getShipsNegativeThrust` pass each engine to `getRemainingEngineThrust`, which ignores it. `calculateAssignedThrust` assumes a system's index equals its id; `revertAutoThrust` matches ids with `===` ("Thruster not found" for a string id).
+- `movement.isUncontrolled` uses strict `(crit.turn + 1) === gamedata.turn` (a string turn never matches); `getVortexEntryDirection` doesn't normalise the facing; `deploy(ship, null)` stores a null position that later throws.
+- `movement.amendContractValue` lowers the defences by `value` even when contraction is clamped at 0, and changes ThoughtShield health without bounds; `doContraction(-1)` removes the turn's FIRST contract row.
+- `movement.adjustTurnDelay` reads the undeclared `last` (agile ships throw); its callers are commented out. `calculateTurndelayAtMove` recurses exponentially in the number of speed changes.
+- `movement.getChargeState` is a getter that clears `chargePicking`; `isChargeTarget` reads `officers` unguarded, unlike every other officers read.
 
 **Dead or switched-off code**
 - `shipManager.isDisabled` on a base: returns false unless the primary C&C has BOTH `ShipDisabledOneTurn` and `ShipDisabled` (`!a || !b`); non-bases need only one. Looks inverted.
@@ -73,6 +84,8 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `CameraPositionAnimation`'s `instantMove`, and `ShipMovementAnimation`'s `drawRoute` debug helper and first `turnCurve` (overwritten on the next line): never used. Commented-out "old version" blocks at the bottom of `ShipDestroyedAnimation.js` and `ShipJumpAnimation.js`, and a commented-out old constructor in `HexTargetedWeaponFireAnimation.js`.
 - `systems.getDefaultShuttleCompositionForHangar`: `fairCap`'s Infinity branch and the `slotOnly` check in the row merge never change the result.
 - `systems.getSystemListByName` is declared as `function getSystemByName` (duplicate name); `getSystem` reuses `var i` in its inner loop; `groupSystems` declares `var found` twice.
+- `power.countBoostPowerUsed` has a stray `2;` statement; `onOverloadClicked` still logs `"I am boosting!"`; `repeatLastTurnPower` and `getPlasmaBatteryShipsNegativePower` reuse `var i` in inner loops.
+- `movement.getFullEngineThrust`'s function is named `getRemainingEngineThrust`; `wasted` in `assignThrust`/`unAssignThrust` is always 0; `changeSpeed`'s `facing`, `direction`, `oldspeed` and `canContract`'s `contraction` are unused.
 
 **Duplication to fold together**
 - `EWIconContainer.consumeGamedata` and `updateForShip` repeat the same five `ew.getOffensiveEW` calls per ship pair (one per type); a loop over the types would do. `updateForShip` reads the global `gamedata` while `consumeGamedata` takes it as an argument. Its constructor's `coordinateConverter` parameter is unused.

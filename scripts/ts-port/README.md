@@ -18,5 +18,10 @@ Used for the big legacy files (TYPESCRIPT_CLIENT_LOG.md, batch 13 on). From the 
 5. `python3 scripts/ts-port/normdiff.py SRC.js OUT.ts Name` - the TS with types stripped, diffed
    against the legacy file: only the wrapper and deliberate, commented changes may remain.
 
+6. `python3 scripts/ts-port/shadows.py OUT.ts` - every `let` that shadows a `let` of an enclosing block in
+   the same function. Legacy code re-declaring a `var` in a nested block meant ONE variable; as `let` the inner
+   one is new, so assignments no longer reach the outer one (batch 19: `doForcedPivot`, a real port bug). Look
+   at each hit; where the outer value is read later, make the inner declaration a plain assignment.
+
 Then check closures over loop variables (`let` gives one binding per iteration, `var` one shared),
 write the comparison test, and run a mutation check.
