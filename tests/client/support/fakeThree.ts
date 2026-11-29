@@ -135,11 +135,27 @@ export function createFakeRenderer() {
             const C = plain('Float32BufferAttribute', { setUsage: (self) => self });
             return class extends C { constructor(...args: unknown[]) { super(...args); this.array = args[0]; this.itemSize = args[1]; } };
         })(),
-        PlaneGeometry: plain('PlaneGeometry'),
+        /** Like THREE's (1x1 segments): four corners in `position`, and a `uv` attribute code can rewrite. */
+        PlaneGeometry: (() => {
+            const C = plain('PlaneGeometry', { clone: (self): FakeObject => new (self.constructor as new (...a: unknown[]) => FakeObject)(...self.args) });
+            return class extends C {
+                constructor(...args: unknown[]) {
+                    super(...args);
+                    const w = Number(args[0]) / 2, h = Number(args[1]) / 2;
+                    const xy = [[-w, h], [w, h], [-w, -h], [w, -h]];
+                    const uv = [[0, 1], [1, 1], [0, 0], [1, 0]];
+                    this.attributes = {
+                        position: { count: 4, getX: (i: number) => xy[i]![0], getY: (i: number) => xy[i]![1] },
+                        uv: { count: 4, values: uv, setXY: (i: number, x: number, y: number) => { log.push(['uv.setXY', this.id, i, x, y]); uv[i] = [x, y]; } }
+                    };
+                }
+            };
+        })(),
         CircleGeometry: plain('CircleGeometry'),
-        ShapeGeometry: plain('ShapeGeometry'),
+        ShapeGeometry: plain('ShapeGeometry', { clone: (self): FakeObject => new (self.constructor as new (...a: unknown[]) => FakeObject)(...self.args) }),
         BufferGeometry: plain('BufferGeometry', {
             setFromPoints: (self) => self,
+            clone: (self): FakeObject => { const copy = new (self.constructor as new () => FakeObject)(); copy.attributes = self.attributes; return copy; },
             setAttribute: (self, name, attribute) => { (self.attributes ??= {})[name as string] = attribute; return self; },
             setIndex: () => undefined, computeBoundingSphere: () => undefined, setDrawRange: () => undefined
         }),

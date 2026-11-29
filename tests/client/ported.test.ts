@@ -46,7 +46,7 @@ const ALL_PUBLISHED = ['mathlib', 'hexagon', 'HexagonMath', 'coordinateConverter
     'Animation', 'ParticleEmitterContainer', 'BaseParticle', 'StarParticle', 'ParticleEmitter', 'StarParticleEmitter', 'ParticleAnimation',
     'Explosion', 'LaserEffect', 'BoltEffect', 'MissileEffect', 'TorpedoEffect', 'BlinkEffect', 'ShipExplosion', 'SystemDestroyedEffect', 'ShipJumpPoint', 'ImpactSparksEffect',
     'ShipMovementAnimation', 'LogAnimation', 'CameraPositionAnimation', 'ShipDestroyedAnimation', 'ShipJumpAnimation', 'FireAnimationHelper', 'HexTargetedWeaponFireAnimation', 'AllWeaponFireAgainstShipAnimation',
-    'ShipIcon', 'FlightIcon', 'DeploymentIcon', 'ShipIconContainer', 'EWIconContainer'];
+    'ShipIcon', 'FlightIcon', 'DeploymentIcon', 'ShipIconContainer', 'EWIconContainer', 'BallisticIconContainer'];
 
 /** Files a page lists more than once on purpose (legacy runs them twice; the TS loader runs them once). */
 const LISTED_TWICE: Record<Page, string[]> = { game: ['client/renderer/animationStrategy/animation/ParticleEmitter.js'], lobby: [] };

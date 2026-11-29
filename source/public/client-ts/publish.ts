@@ -57,6 +57,7 @@ import { createTorpedoEffect } from './renderer/animationStrategy/animation/effe
 import { HexRegion } from './renderer/HexRegion';
 import { DeploymentIcon } from './renderer/icon/DeploymentIcon';
 import { createFlightIcon, type FlightIconConstructor } from './renderer/icon/FlightIcon';
+import { createBallisticIconContainer, type BallisticIconContainerConstructor } from './renderer/icon/BallisticIconContainer';
 import { createEWIconContainer } from './renderer/icon/EWIconContainer';
 import { createShipIcon, type ShipIconConstructor } from './renderer/icon/ShipIcon';
 import { ShipIconContainer } from './renderer/icon/ShipIconContainer';
@@ -130,6 +131,7 @@ declare global {
         DeploymentIcon: typeof DeploymentIcon;
         ShipIconContainer: typeof ShipIconContainer;
         EWIconContainer: ReturnType<typeof createEWIconContainer>;
+        BallisticIconContainer: BallisticIconContainerConstructor;
     }
 }
 
@@ -179,6 +181,8 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/renderer/icon/ShipIconContainer.js': (target) => { target.ShipIconContainer = ShipIconContainer; },
     // Builds its line colours with THREE while loading, as the legacy IIFE did.
     'client/renderer/icon/EWIconContainer.js': (target) => { target.EWIconContainer = createEWIconContainer(); },
+    // A factory for the legacy IIFE's shared dust/nebula/storm texture caches; nothing in it needs THREE while loading.
+    'client/renderer/icon/BallisticIconContainer.js': (target) => { target.BallisticIconContainer = createBallisticIconContainer(); },
     // Animation and the particle system. Each legacy IIFE read its base class from window while
     // loading. ParticleEmitter.js is listed twice in game.php; it is loaded once here (see its .ts).
     'client/renderer/animationStrategy/animation/Animation.js': (target) => { legacyAnimationTarget(target).Animation = Animation; },

@@ -46,6 +46,10 @@ declare global {
         /** client/model/weapon.js and client/model/ShipSystem/thruster.js: system classes, for instanceof */
         Weapon: LegacyAny;
         Thruster: LegacyAny;
+        /** client/model/weapon/*.js: the Sensor Charge Transceiver class, when this build has it */
+        SensorChargeTransceiver: LegacyAny;
+        /** client/UI/reinforcementEntry.js */
+        ReinforcementEntry: LegacyAny;
     }
 }
 

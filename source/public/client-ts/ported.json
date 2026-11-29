@@ -76,6 +76,9 @@
         "client/renderer/icon/EWIconContainer.js": [
             "EWIconContainer"
         ],
+        "client/renderer/icon/BallisticIconContainer.js": [
+            "BallisticIconContainer"
+        ],
         "client/renderer/animationStrategy/animation/Animation.js": [
             "Animation"
         ],
