@@ -42,6 +42,7 @@ description: How to port the next batch of FieryVoid's legacy browser client (so
 - **Guards** so a scenario can't go vacuous: enough log entries, key branches reached, both true and false answers, few throws. Check a guard against the baseline before trusting any mutation result.
 
 ## Mutation check
+- A mutation that can make legacy loop forever (cursor wrap, parent cycle) can't be run: a synchronous hang can't be timed out. If EVERY mutation misses, check the run with a deliberate throw first (batch 27).
 - About **8–12 deliberate bugs per file**, aimed at boundaries, conditions and argument order. Apply one at a time, run **only that test file**, restore from a saved copy, and verify with `cmp`. A small script that takes a JSON list `[file, old, new, label]` and prints only CAUGHT/MISSED keeps the output short.
 - A survivor is either **equivalent** (can't change behaviour; say why and mutate something observable) or a **scenario gap** (widen the inputs until it's caught). Record the numbers in the log.
 

@@ -15,8 +15,6 @@ declare global {
          *  Loosely typed until Phase 2 gives ships and systems real types. */
         shipManager: LegacyAny;
         /** client/model/system/baseSystems.js */
-        Scanner: LegacyAny;
-        ThirdspaceShieldGenerator: LegacyAny;
         /** client/fighterMissions.js */
         fighterMissions: LegacyAny;
         /** client/model/system/baseSystems.js */
@@ -55,14 +53,11 @@ declare global {
         /** client/UI/*.js: the UI namespace (shipMovement and friends) */
         UI: LegacyAny;
         /** client/model/ShipSystem/thruster.js: a system class, for instanceof */
-        Thruster: LegacyAny;
         /** client/model/weapon/*.js: the Sensor Charge Transceiver class, when this build has it */
         SensorChargeTransceiver: LegacyAny;
         /** Still-legacy globals the ported phase strategies read at call time (UI menus, managers, panels). */
         _deploymentSprites: LegacyAny;
         fvFeatures: LegacyAny;
-        CnC: LegacyAny;
-        JumpEngine: LegacyAny;
         ReplayUI: LegacyAny;
         SelectFromShips: LegacyAny;
         ShipMovementCallbacks: LegacyAny;

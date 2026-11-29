@@ -28,7 +28,7 @@ import { Cube } from '../../../source/public/client-ts/model/hexagon/Cube';
 import { Offset } from '../../../source/public/client-ts/model/hexagon/Offset';
 import { loadPortedFiles, portedFileLoaders } from '../../../source/public/client-ts/publish';
 import { createLegacyWorld, PUBLIC_DIR, type LegacyWorld } from './legacyWorld';
-import { forInKeys, outcome, toPlain } from './plain';
+import { forInKeys, outcome as plainOutcome, toPlain } from './plain';
 import { createRecorder, summarise } from './recorder';
 import { createRandom } from './random';
 
@@ -68,6 +68,17 @@ export function topLevelNames(file: string): string[] {
 }
 
 /** Stable small hash of anything summarised, for seeded collaborator answers. */
+/**
+ * outcome(), minus one realm artefact: V8 leaves the key out of "Cannot set/read properties of undefined (setting
+ * '#<Object>')" when the key object comes from another realm (the legacy world runs in a vm context, the harness's
+ * arguments come from this one). In a page both run in one realm, so the suffix is dropped before comparing.
+ */
+function outcome(fn: () => unknown): Record<string, unknown> {
+    const r = plainOutcome(fn) as Record<string, unknown>;
+    if (typeof r.threw === 'string') r.threw = r.threw.replace(/ \((setting|reading) '#<\w+>'\)$/, '');
+    return r;
+}
+
 function hash(seed: number, text: string): number {
     let h = seed | 0;
     for (let i = 0; i < text.length; i++) h = (Math.imul(h, 31) + text.charCodeAt(i)) | 0;
@@ -91,6 +102,25 @@ function answers(seed: number) {
             const v = h('pos', [ship?.id]);
             return { q: (v % 9) - 4, r: ((v >> 4) % 9) - 4, x: (v % 9) - 4, y: ((v >> 4) % 9) - 4, distanceTo: (o: Any) => h('dist', [ship?.id, o?.x, o?.y]) % 12 };
         },
+        // turns (0-8, against gamedata.turn 1-8), power, damage and flags the system code branches on (baseSystems.js)
+        'shipManager.getTurnPlaced()': num('turnPlaced', 9),
+        'shipManager.getTurnDeployed()': num('turnDeployed', 9),
+        'shipManager.power.getReactorPower()': (...args: unknown[]) => h('reactor', args) % 9 - 2,
+        'shipManager.power.countBoostPowerUsed()': num('boostUsed', 4),
+        'shipManager.power.getVortexUpkeepReserved()': num('vortexUpkeep', 3),
+        'shipManager.power.isBoosted()': flag('isBoosted', 40),
+        'shipManager.power.isOfflineOnTurn()': flag('offlineOnTurn', 20),
+        'shipManager.systems.getTotalDamage()': num('totalDamage', 5),
+        'shipManager.movement.isLegacyJumpEngine()': flag('legacyJump', 30),
+        'shipManager.isTargetable()': flag('targetable', 70),
+        'shipManager.isDetectedByAnyEnemy()': flag('detectedByEnemy', 50),
+        'weaponManager.shipHasFiringOrder()': flag('shipFiring', 40),
+        'ew.getAllEWExceptDEW()': num('ewExceptDew', 7),
+        // real lookups on the ship's own systems
+        'shipManager.systems.getSystemByName()': (ship: Any, name: Any) => Object.values(ship?.systems ?? {}).find((x: Any) => x && x.name?.toLowerCase() === String(name).toLowerCase()) ?? null,
+        'shipManager.systems.getStructureSystem()': (ship: Any, loc: Any) => Object.values(ship?.systems ?? {}).find((x: Any) => x && x.name === 'structure' && x.location == loc) ?? null,
+        // the ship's systems with that class name (ShadingField looks up its siblings)
+        'shipManager.systems.getSystemListByName()': (ship: Any, name: Any) => Object.values(ship?.systems ?? {}).filter((x: Any) => x && x.name?.toLowerCase() === String(name).toLowerCase()),
         'shipManager.systems.getSystem()': (ship: Any, id: Any) => (ship && ship.systems ? ship.systems[id] : undefined),
         'shipManager.isDestroyed()': flag('isDestroyed', 10),
         'shipManager.criticals.hasCritical()': num('hasCritical', 2),
@@ -144,9 +174,17 @@ function gamedataFor(seed: number, log: unknown[]): Any {
     const R = createRandom(seed * 13 + 5);
     const gd: Any = {
         turn: R.int(1, 8), gamephase: R.pick([1, 1, 2, 3, 4, -1]), ships: [] as Any[], selectedSystems: [] as Any[],
+        rules: { initiativeCategories: R.pick([4, 6, 12]) },
         // summarised: the id can be a whole ship (an argument the harness picked, e.g. a fire order's targetid), and a raw ship in the log is unprintable
         getShip: (id: Any) => { log.push(['gamedata.getShip', summarise(id)]); return gd.ships.find((s: Any) => s.id == id); },
-        isMyOrTeamOneShip: (ship: Any) => { log.push(['gamedata.isMyOrTeamOneShip', ship?.id]); return hash(seed, `mine-${ship?.id}`) % 2 === 0; }
+        isMyOrTeamOneShip: (ship: Any) => { log.push(['gamedata.isMyOrTeamOneShip', ship?.id]); return hash(seed, `mine-${ship?.id}`) % 2 === 0; },
+        // the rest of what the class files ask gamedata, answered from the seed and the arguments (logged)
+        isMyShip: (ship: Any) => { log.push(['gamedata.isMyShip', ship?.id]); return hash(seed, `mine-${ship?.id}`) % 2 === 0; },
+        isMyorMyTeamShip: (ship: Any) => { log.push(['gamedata.isMyorMyTeamShip', ship?.id]); return hash(seed, `team-${ship?.id}`) % 3 !== 0; },
+        isEnemy: (target: Any, shooter: Any) => { log.push(['gamedata.isEnemy', target?.id, shooter?.id]); return target?.team !== undefined && target?.team !== shooter?.team; },
+        isTerrain: (size: Any, userid: Any) => { log.push(['gamedata.isTerrain', summarise(size), summarise(userid)]); return size === 5 || userid === -5; },
+        getPlayerTeam: () => { log.push(['gamedata.getPlayerTeam']); return (seed % 2) + 1; },
+        shipNameSpan: (ship: Any) => { log.push(['gamedata.shipNameSpan', ship?.id]); return `<span>${ship?.name}</span>`; }
     };
     return gd;
 }
@@ -279,7 +317,8 @@ function systemJson(R: ReturnType<typeof createRandom>, id: number, name: string
         individualNotes: R.chance(0.2) ? [R.int(0, 2)] : undefined, maxDice: R.pick([undefined, undefined, 0, 1, 2, 10]), startArc: R.pick([0, 300, 60, undefined]), endArc: R.pick([360, 60, 120, undefined]),
         // the server always sends the split-arc lists (Weapon::$startArcArray, default empty); TwinArray formats two arcs
         ...(R.chance(0.3) ? { startArcArray: [300, 120], endArcArray: [60, 240] } : { startArcArray: [], endArcArray: [] }),
-        parentId: R.chance(0.15) ? R.int(1, 3) : undefined,
+        // a lower id only, so parent chains always end (real data has no cycles; code walks them with `while`)
+        parentId: R.chance(0.15) && id > 1 ? R.int(1, Math.min(3, id - 1)) : undefined,
         // boost allocations some weapons keep on the instance (MinorThoughtPulsar)
         dmgBoost5: R.pick([undefined, 0, 5, 10]), shotBoost: R.pick([undefined, 0, 1]),
         // per-class allocations (CaptorMine and the other AoE weapons): null = not set by the player
@@ -293,7 +332,15 @@ function systemJson(R: ReturnType<typeof createRandom>, id: number, name: string
         powerReqArray: R.chance(0.3) ? { 1: R.int(0, 3), 2: R.int(2, 6) } : undefined,
         checkAmmoMagazine: R.chance(0.5) || undefined, ballistic: R.chance(0.3) || undefined,
         // a proximity laser's launcher (special.js), with or without a targeted hex
-        launcher: R.chance(0.4) ? { id: id + 1000, name: 'launcher', fireOrders: R.chance(0.6) ? [{ x: R.int(-5, 5), y: R.int(-5, 5) }] : [] } : undefined
+        launcher: R.chance(0.4) ? { id: id + 1000, name: 'launcher', fireOrders: R.chance(0.6) ? [{ x: R.int(-5, 5), y: R.int(-5, 5) }] : [] } : undefined,
+        // per-system state the server sends for baseSystems.js (self repair, Hyach specialists, Thirdspace presets)
+        priorityChanges: R.chance(0.6) ? (R.chance(0.5) ? {} : { 1: R.int(0, 3), 2: R.int(0, 9) }) : undefined,
+        repairOrder: R.chance(0.5) ? [R.int(100, 110), R.int(100, 110)] : undefined,
+        // SelfRepair's cursor: the server sends -1; never past the ship's systems (legacy's search would never end)
+        currentlyDisplayedSystem: R.pick([-1, -1, -2, 0]),
+        shieldPresets: R.chance(0.5) ? R.pick([['Forward', 'Aft', 'Port', 'Starboard'], ['Equal'], []]) : undefined,
+        ...(R.chance(0.5) ? { allSpec: { Engine: 1, Sensor: 1, Weapon: 1 }, availableSpec: { Engine: R.int(0, 1), Sensor: R.int(0, 1) }, allocatedSpec: { Engine: R.pick([0, 1, null, '']) },
+            specTotal: R.int(1, 3), specPertype: 1 } : {})
     };
     for (const k of Object.keys(j)) if (j[k] === undefined) delete j[k];
     if (R.chance(0.3)) { j.rangeArray = Object.fromEntries(modes.map((m: number) => [m, R.int(3, 30)])); j.fireControlArray = Object.fromEntries(modes.map((m: number) => [m, fc()])); }
@@ -317,6 +364,8 @@ export function classFileScenario(world: ClassWorld, file: string, seed: number,
     // Each ship repeats a favourite class, weighted by how much code the class has (its own methods).
     // most standing orders are this turn's (code that reads orders usually filters on gamedata.turn)
     const thisTurn = (j: Any) => { for (const fo of j.fireOrders ?? []) if (R.chance(0.6)) fo.turn = W.gamedata.turn; };
+    // the server sends firingMode only for weapons (ShipSystem.php has none): drop it from half the other systems
+    const realistic = (j: Any, cls: string) => { thisTurn(j); if (!(W[cls].prototype instanceof W.Weapon) && R.chance(0.5)) delete j.firingMode; };
     const weighted = classes.flatMap((c) => Array(1 + Object.getOwnPropertyNames(W[c].prototype).length).fill(c) as string[]);
     let nextId = 100;
     const ships: Any[] = [];
@@ -326,8 +375,10 @@ export function classFileScenario(world: ClassWorld, file: string, seed: number,
         const favourite = R.pick(weighted); // repeated, so per-ship pools (several of one class) form
         for (let i = 0; i < n; i++) {
             const cls = R.chance(0.5) ? favourite : R.pick(classes);
-            const j = systemJson(R, nextId++, cls.charAt(0).toLowerCase() + cls.slice(1));
-            thisTurn(j);
+            // ids 0..n-1 per ship, as a real ship's systems array (contiguous from 0; SelfRepair walks it by index)
+            nextId++;
+            const j = systemJson(R, i, cls.charAt(0).toLowerCase() + cls.slice(1));
+            realistic(j, cls);
             sys[j.id] = j;
         }
         const json: Any = { id: s, name: 'Ship ' + s, phpclass: 'Test' + s, faction: R.pick(['Abbai Matriarchate', 'Earth Alliance', 'Thirdspace', 'Narn Regime']),
@@ -363,6 +414,8 @@ export function classFileScenario(world: ClassWorld, file: string, seed: number,
         if (['amount', 'mode', 'blocks', 'phase', 'turn', 'add', 'value', 'count', 'index', 'id'].includes(n)) return R.pick([0, 1, 2, 3, 5, -1]);
         if (['dropped', 'active', 'on', 'flag', 'force'].includes(n)) return R.chance(0.5);
         if (n === 'state') return R.pick([null, { output: 3 }, {}]);
+        if (n === 'raw') return R.int(-30, 230); // a raw initiative
+        if (n === 'projection') return Object.fromEntries(ships.map((sh) => [sh.id, { iniative: R.int(0, 200), raw: R.int(0, 200) }])); // CnC's initiative projection
         if (n === 'ships') return R.chance(0.9) ? ships.filter(() => R.chance(0.7)) : undefined;
         if (n === 'to' || n === 'hex' || n === 'hexpos') return { q: R.int(-6, 6), r: R.int(-6, 6) };
         if (n === 'plan') { // a course plan as SensorChargeTransceiver.getCoursePlan builds it
@@ -384,7 +437,7 @@ export function classFileScenario(world: ClassWorld, file: string, seed: number,
         const C = W[cls];
         const ship = R.pick(ships) ?? { id: 0, name: 'none' };
         const json = systemJson(R, nextId++, cls.charAt(0).toLowerCase() + cls.slice(1));
-        thisTurn(json);
+        realistic(json, cls);
         const entry: unknown[] = [cls];
         let inst: Any;
         const made = outcome(() => { inst = new C(json, ship); return null; });
@@ -416,6 +469,17 @@ export function classFileScenario(world: ClassWorld, file: string, seed: number,
         perClass.push(entry);
     }
     res.classes = perClass;
+    // Static functions on the constructors (ElintScanner.getJealousQuota, CnC.canNominate, ...): each twice, args by name.
+    res.statics = names.filter((n) => typeof W[n] === 'function' && W[n].prototype).map((n) => {
+        const C = W[n];
+        const fns = Object.getOwnPropertyNames(C).filter((k) => !['prototype', 'length', 'name', 'arguments', 'caller'].includes(k) && typeof C[k] === 'function');
+        return [n, [...fns, ...fns].map((k) => {
+            const before = log.length;
+            const r = outcome(() => digest(C[k](...paramNames(C[k]).map((p) => arg(p, null)))));
+            if (stats) { stats.calls++; stats.methodsCalled.add(`${n}.${k}`); if ('threw' in r) stats.callThrows++; else stats.methodsOk.add(`${n}.${k}`); }
+            return [k, r, log.length - before];
+        })];
+    }).filter((e) => (e[1] as unknown[]).length);
     // Plain-object globals with functions (special.js's VorlonLightningCombination): each function twice, args by name.
     res.objects = names.filter((n) => W[n] && typeof W[n] === 'object' && !Array.isArray(W[n])).map((n) => {
         const o = W[n];

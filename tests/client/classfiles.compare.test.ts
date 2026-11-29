@@ -12,6 +12,7 @@ import { classFileScenario, legacyClassWorld, newStats, tsClassWorld, type Class
 import { toPlain } from './support/plain';
 
 const FILES: Record<string, string[]> = {
+    'client/model/system/baseSystems.js': ['client/model/system/defensive.js'],
     'client/model/system/defensive.js': ['client/model/system/baseSystems.js'],
     'client/model/weapon/ammo.js': [],
     'client/model/weapon/ammoWeapons.js': [],
@@ -43,7 +44,9 @@ const SEEDS = 80;
 const NEVER_OK: Record<string, string> = {
     // legacy's `while (true)` never exits when firingMode is past the end of missileCount (TYPESCRIPT_CLIENT_REFACTOR.md),
     // and a synchronous hang can't be timed out, so the harness sends no missileCount and the method throws first
-    'MissileLauncher.changeFiringMode': 'hangs'
+    'MissileLauncher.changeFiringMode': 'hangs',
+    // calls this.getRemainingHealth(), which no system has (shipManager.systems has it): always throws (refactor list)
+    'StructureSelfRepair.getCurrentMaxRepairPoints': 'legacy bug'
 };
 const allStats: Record<string, ClassFileStats> = {};
 

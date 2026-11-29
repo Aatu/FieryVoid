@@ -102,6 +102,7 @@ import { createShip, cpdApplyShieldAdaptation, type ShipConstructor } from './mo
 import { createShipSystemClasses, type ShipSystemConstructor, type FighterConstructor } from './model/shipSystem';
 import { createSystemFactory, type SystemFactory } from './model/systemFactory';
 import { createEdfNetLinks } from './model/EdfNetLinks';
+import { createBaseSystemsClasses } from './model/system/baseSystems';
 import { createDefensiveClasses } from './model/system/defensive';
 import { createAmmoClasses } from './model/weapon/ammo';
 import { createAmmoWeaponsClasses } from './model/weapon/ammoWeapons';
@@ -211,6 +212,18 @@ declare global {
         Plasma: any;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         Torpedo: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ThirdspaceShield: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        Scanner: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        CnC: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        Thruster: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        JumpEngine: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ThirdspaceShieldGenerator: any;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         MissileLauncher: any;
         SLICER_SET_DAMAGE_BLOCK: number;
@@ -420,6 +433,7 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/model/systemFactory.js': (target) => { target.SystemFactory = createSystemFactory(); },
     // System and weapon class files: each legacy file defined its classes (and plasma.js two state globals) as
     // top-level globals, in this order, subclassing the model's constructors while loading.
+    'client/model/system/baseSystems.js': (target) => { publishAll(target, createBaseSystemsClasses(target)); },
     'client/model/system/defensive.js': (target) => { publishAll(target, createDefensiveClasses(target)); },
     'client/model/weapon/ammo.js': (target) => { publishAll(target, createAmmoClasses(target)); },
     'client/model/weapon/ammoWeapons.js': (target) => { publishAll(target, createAmmoWeaponsClasses(target)); },
