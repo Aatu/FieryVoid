@@ -15,8 +15,6 @@ declare global {
          *  Loosely typed until Phase 2 gives ships and systems real types. */
         shipManager: LegacyAny;
         /** client/model/system/baseSystems.js */
-        /** client/fighterMissions.js */
-        fighterMissions: LegacyAny;
         /** client/model/system/baseSystems.js */
         AbbaiShieldProjector: LegacyAny;
         ShieldReinforcement: LegacyAny;
@@ -37,8 +35,6 @@ declare global {
         jQuery: LegacyAny;
         /** client/UI/ShipTooltip.js */
         ShipTooltip: LegacyAny;
-        /** client/ew.js */
-        ew: LegacyAny;
         /** client/weaponManager.js */
         weaponManager: LegacyAny;
         /** client/combatLog.js */
@@ -75,6 +71,10 @@ declare global {
         /** client/moveLock.js */
         moveLock: LegacyAny;
         officers: LegacyAny;
+        /** client/UI/botPanel.js */
+        botPanel: LegacyAny;
+        /** client/UI/scenarioCard.js */
+        scenarioCard: LegacyAny;
     }
 }
 

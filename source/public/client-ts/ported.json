@@ -256,8 +256,14 @@
         "client/model/EdfNetLinks.js": [
             "EdfNetLinks"
         ],
+        "client/ew.js": [
+            "ew"
+        ],
         "client/damage.js": [
             "damageManager"
+        ],
+        "client/declarations.js": [
+            "declarations"
         ],
         "client/player.js": [
             "playerManager"
@@ -268,6 +274,9 @@
         "client/movement.js": [],
         "client/criticals.js": [],
         "client/systems.js": [],
+        "client/fighterMissions.js": [
+            "fighterMissions"
+        ],
         "client/power.js": [],
         "client/UI/gameInfo.js": [
             "gameInfoManager"

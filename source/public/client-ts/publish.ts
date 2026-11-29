@@ -97,6 +97,9 @@ import { createShipManager } from './ships';
 import { createShipCriticals } from './criticals';
 import { createShipSystems } from './systems';
 import { createShipPower } from './power';
+import { createEw } from './ew';
+import { createDeclarations, registerDeclarationsBootstrap } from './declarations';
+import { createFighterMissions } from './fighterMissions';
 import { createShipMovement } from './movement';
 import { createShip, cpdApplyShieldAdaptation, type ShipConstructor } from './model/ship';
 import { createShipSystemClasses, type ShipSystemConstructor, type FighterConstructor } from './model/shipSystem';
@@ -168,6 +171,10 @@ declare global {
         damageManager: typeof damageManager;
         playerManager: typeof playerManager;
         gameInfoManager: typeof gameInfoManager;
+        // The game managers (batch 29), fresh objects per load (they hold UI state).
+        ew: ReturnType<typeof createEw>;
+        declarations: ReturnType<typeof createDeclarations>;
+        fighterMissions: ReturnType<typeof createFighterMissions>;
         // The model core (batch 20). Constructor functions the still-legacy system and weapon classes subclass.
         cpdApplyShieldAdaptation: typeof cpdApplyShieldAdaptation;
         Ship: ShipConstructor;
@@ -408,7 +415,14 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/gameRules/SimultaneousMovementRule.js': (target) => { target.SimultaneousMovementRule = simultaneousMovementRule; },
     'client/mathlib.js': (target) => { target.mathlib = mathlib; },
     'client/model/EdfNetLinks.js': (target) => { target.EdfNetLinks = createEdfNetLinks(); },
+    // Game page only (batch 29). Plain object literals in legacy; nothing they touch runs while loading.
+    'client/ew.js': (target) => { target.ew = createEw(); },
     'client/damage.js': (target) => { target.damageManager = damageManager; },
+    // The legacy file also registered a jQuery ready handler for the declarations panel's controls.
+    'client/declarations.js': (target) => {
+        target.declarations = createDeclarations();
+        registerDeclarationsBootstrap();
+    },
     'client/player.js': (target) => { target.playerManager = playerManager; },
     // A fresh object per load: systems.js, movement.js, power.js and criticals.js add namespaces to it while loading.
     'client/ships.js': (target) => { target.shipManager = createShipManager(); },
@@ -417,6 +431,7 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/movement.js': (target) => { target.shipManager.movement = createShipMovement(); },
     'client/criticals.js': (target) => { target.shipManager.criticals = createShipCriticals(); },
     'client/systems.js': (target) => { target.shipManager.systems = createShipSystems(); },
+    'client/fighterMissions.js': (target) => { target.fighterMissions = createFighterMissions(); },
     'client/power.js': (target) => { target.shipManager.power = createShipPower(); },
     'client/UI/gameInfo.js': (target) => { target.gameInfoManager = gameInfoManager; },
     // The model core. ship.js defined a function declaration and a var; shipSystem.js five constructor functions,

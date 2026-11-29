@@ -37,6 +37,7 @@ function BrowserAnimation() { /* built-in */ }
 const LOAD_STUBS = {
     localStorage: { getItem: () => null, setItem: () => undefined },
     jQuery: () => undefined,
+    $: () => undefined, // declarations.js registers its ready handler as $(...) while loading
     THREE: createFakeRenderer().THREE,
     AssetManager: { getSmartImagePath: (path: string) => path },
     Animation: BrowserAnimation,
