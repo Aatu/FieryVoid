@@ -44,7 +44,7 @@ export function createSystemDestroyedEffect(Animation: AnimationConstructor) {
             }, this);
 
             // ⚠️ An OBJECT, not an array, as in the legacy code - add()/render() after cleanUp()
-            // would throw (see "Refactor later" in the plan).
+            // would throw (see TYPESCRIPT_CLIENT_REFACTOR.md).
             this.destroyedTexts = {} as DestroyedText[];
         }
 

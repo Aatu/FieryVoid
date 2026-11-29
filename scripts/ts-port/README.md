@@ -1,6 +1,6 @@
 # Mechanical port tools
 
-Used for the big legacy files (TYPESCRIPT_CLIENT_PLAN.md, batch 13 on). From the repo root:
+Used for the big legacy files (TYPESCRIPT_CLIENT_LOG.md, batch 13 on). From the repo root:
 
 1. `python3 scripts/ts-port/globals.py /tmp/globals.json` - the real client global names.
 2. `python3 scripts/ts-port/convert.py SRC.js Name OUT.ts [--base Base --base-param BaseParam]` -

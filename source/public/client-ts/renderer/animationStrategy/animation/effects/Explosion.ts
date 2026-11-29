@@ -216,7 +216,7 @@ export function createExplosion(ParticleAnimation: ParticleAnimationConstructor)
 
             particle.setSize(Math.floor(Math.random() * size) + size / 2).setOpacity(Math.random() * 0.1 + 0.9).setFadeIn(activationTime, Math.random() * 50 + 25).setFadeOut(fadeOutAt, Math.random() * 500 / this.speed + 250 / this.speed).setColor(getYellowColor()).setPosition({ x: this.position.x, y: this.position.y }).setVelocity(target).setAngle(angle).setTexture(textures().bolt).setActivationTime(activationTime);
 
-            // ⚠️ createShootOff ignores args.activationTime (see "Refactor later" in the plan).
+            // ⚠️ createShootOff ignores args.activationTime (see TYPESCRIPT_CLIENT_REFACTOR.md).
             this.createShootOff(radius, {
                 angle: angle,
                 activationTime: activationTime
@@ -287,7 +287,7 @@ export function createExplosion(ParticleAnimation: ParticleAnimationConstructor)
         }
     };
 
-    // ⚠️ setRGB takes 0-1; 255 is an over-bright "white" (see "Refactor later" in the plan).
+    // ⚠️ setRGB takes 0-1; 255 is an over-bright "white" (see TYPESCRIPT_CLIENT_REFACTOR.md).
     function getCoreColor(): ThreeObject {
         return new window.THREE.Color().setRGB(255, 255, 255);
     }

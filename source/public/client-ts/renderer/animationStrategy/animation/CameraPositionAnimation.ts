@@ -1,7 +1,7 @@
 // Port of client/renderer/animationStrategy/animation/CameraPositionAnimation.js (published as
 // window.CameraPositionAnimation). Eases the camera to a position during a replay.
 //
-// Faithful oddities (see "Refactor later" in the plan): a passed `endTime` is never stored (only
+// Faithful oddities (see TYPESCRIPT_CLIENT_REFACTOR.md): a passed `endTime` is never stored (only
 // "not passed" sets 300), and render() never hands `paused` on, so the paused check is always
 // false. The legacy file's unused `instantMove` helper is not ported.
 import { inheritLegacyConstructor, legacyPrototype } from '../../../legacyCompat';

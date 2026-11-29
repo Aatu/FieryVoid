@@ -2,7 +2,7 @@
 //
 // A constructor function with assigned (enumerable) prototype methods, as in the legacy file: the still-
 // legacy DeploymentPhaseStrategy calls it as `PhaseStrategy.call(this, ...)`. createPhaseStrategy() is the
-// legacy IIFE. Ported by the checked mechanical conversion (TYPESCRIPT_CLIENT_PLAN.md, batch 13): the
+// legacy IIFE. Ported by the checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13): the
 // legacy source with types added, `var` -> `let`, and the client globals it names read from window at call
 // time. The generated interface lists its fields and methods; tightening those types is later work.
 import { mathlib } from '../../mathlib';

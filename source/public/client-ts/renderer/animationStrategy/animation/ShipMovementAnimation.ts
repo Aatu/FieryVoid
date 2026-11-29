@@ -4,7 +4,7 @@
 //
 // A constructor function, not a class: it sets every field BEFORE calling Animation's constructor
 // (at the very end), and keeping it a function keeps that order. gamedata and webglScene are read
-// from window at call time. Faithful oddities (see "Refactor later" in the plan): turnCurve is
+// from window at call time. Faithful oddities (see TYPESCRIPT_CLIENT_REFACTOR.md): turnCurve is
 // assigned twice (the first is dead), and the legacy debug helper drawRoute (never called) is not
 // ported.
 import { coordinateConverter } from '../../../lib/coordinateConverter';

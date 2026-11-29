@@ -1,5 +1,5 @@
 /**
- * The phase-strategy comparison harness (TYPESCRIPT_CLIENT_PLAN.md, batches 13 and 14), shared by
+ * The phase-strategy comparison harness (TYPESCRIPT_CLIENT_LOG.md, batches 13 and 14), shared by
  * phase.compare.test.ts and deployment.compare.test.ts: a fleet fixture, a recorder world for every
  * still-legacy collaborator, the payload variants, and the scenario that drives one strategy through
  * construct / activate / every handler / every method / update / done / deactivate. An `Extension`

@@ -56,7 +56,7 @@ export function createShipJumpPoint(Animation: AnimationConstructor) {
             const swirlSpeed = 0.15; // Speed of rotation for the swirl
 
             // ⚠️ Explosion has no "swirl" type (it falls back to gas), never calls `update`, and
-            // "cyan" is not a THREE.Color (see "Refactor later" in the plan). Ported as it behaves.
+            // "cyan" is not a THREE.Color (see TYPESCRIPT_CLIENT_REFACTOR.md). Ported as it behaves.
             for (let i = 0; i < swirlParticles; i++) {
                 const angle = (i / swirlParticles) * Math.PI * 2; // Spread particles in a circle
                 const delay = i * (3500 / swirlParticles); // Stagger their appearance

@@ -2,7 +2,7 @@
 //
 // A singleton module, as in the legacy file: createMineDeployment() is the legacy IIFE (private state, returns an
 // object of functions). Legacy globals are read from window at call time.
-// Ported by the checked mechanical conversion (TYPESCRIPT_CLIENT_PLAN.md, batch 14).
+// Ported by the checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 14).
 
 // --- The legacy file's header ---
 /**

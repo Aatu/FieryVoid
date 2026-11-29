@@ -1,0 +1,62 @@
+---
+name: ts-port
+description: How to port the next batch of FieryVoid's legacy browser client (source/public/client/*.js) to TypeScript (source/public/client-ts/) on the aava-new-client branch, with legacy-vs-TS comparison tests, a mutation check and a browser check. Use when continuing the TypeScript client port, porting a legacy client file, writing or fixing a *.compare.test.ts, or updating the port's plan, log or refactor list.
+---
+
+# Porting the legacy client to TypeScript
+
+## What we are doing (in brief)
+- The old client (`source/public/client/`, ~230 global-script JS files) is ported file by file to `source/public/client-ts/`, **same paths, same names, same behaviour, bugs included**. Redesign comes after the switch-over.
+- With `?client=ts` (feature flag `tsClient`, local Docker only), a page loads the TS entry, which publishes the ported files' globals on `window`, then a "ts-mode" legacy bundle without those files. So every ported file is play-testable at once, next to unported legacy code.
+- The legacy code is the reference: tests check that TS does **exactly** what legacy does, on data (never screenshots).
+- The user started FieryVoid ~15 years ago. Upstream (melkorium, ~200 commits/month) keeps changing legacy files; their comparison tests then fail and the change gets ported.
+
+## Files, and when to read them
+| File | Read when |
+|---|---|
+| `TYPESCRIPT_CLIENT_PLAN.md` | Start of a session: decisions, architecture, status, the phase checklist, next candidates. |
+| `TYPESCRIPT_CLIENT_LOG.md` | Only for a specific earlier batch (its files, or reusing its test approach). Grep for the batch, don't read it whole. |
+| `TYPESCRIPT_CLIENT_REFACTOR.md` | Only to append dubious code found while porting. Don't read it otherwise. |
+| `scripts/ts-port/README.md` | Before using the conversion tools. |
+| `tests/client/support/*.ts` | When writing a test: `legacyWorld` (sandbox, jQuery, seedrandom), `plain` (`toPlain`, `outcome`, `forInKeys`), `compare` (`expectSameForAll`, `generate`), `random` (seeded), `recorder` (proxy that logs every call), `fakeThree`, `recordingContext`, `phaseScenario` (the phase-strategy harness). |
+
+## A batch, step by step
+1. **Pick** from the plan's "Next candidates". Keep a batch to about **2,000–3,000 legacy lines**; split bigger families.
+2. **Check it's portable now** (load-order rule): the TS entry runs before the whole legacy bundle, so a ported file may touch legacy globals only inside functions, never while loading, unless those globals are themselves ported and listed earlier. A file whose load-time work needs THREE (absent on the lobby) becomes a factory run by the game loader. Grep how other files use what it defines (`new`, `.call(this`, `instanceof`, `for...in`, prototype patching, reassignment).
+3. **Convert** with `scripts/ts-port/` (`globals.py`, `convert.py [--base X --base-param Y | --module 1]`, `fix.py` until "0 edits", `normdiff.py`). Then fix the remaining compiler errors **type-only**: `Any` on string-indexed literals, `!` on DOM lookups and array reads, `@ts-expect-error -- legacy passes an extra argument` for extra-argument calls. Never change behaviour; `normdiff.py` must show only the wrapper, types and commented deliberate changes. Check closures over loop variables (`var` vs `let`).
+4. **Shape rules:** keep a constructor FUNCTION while any unported legacy file calls it as `Name.call(this, …)`, or when it sets fields before calling its parent (key order / `create()` timing). Otherwise classes with `declare` fields, `legacyPrototype(Class, [legacy method order])` for enumerable methods, `inheritLegacyConstructor()` for `Object.create` subclasses. Keep loose `==`, `parseInt`, object literals and comments.
+5. **Publish:** add the file and the globals it defines to `client-ts/ported.json` for every page that loads it, **in the page's script order**; add a loader in `publish.ts` that repeats what loading the legacy file did (globals, load-time side effects, anything defined after the IIFE). Declare still-legacy globals in `legacyGlobals.d.ts`, ported ones in `publish.ts`.
+6. **Comparison tests** (`tests/client/<area>.compare.test.ts`), see below.
+7. **Mutation check**, see below.
+8. **Run** `yarn typecheck`, `yarn test`, `yarn build` (Node in `~/.local/node/bin`; the build rewrites `client-ts/dist/` and the ts-mode bundles, which are committed). The normal legacy bundles must not change.
+9. **Browser check**, see below.
+10. **Write it up:** one line in the plan's Phase 3 list (and status numbers, next candidates); a full entry in `TYPESCRIPT_CLIENT_LOG.md` (what was special, tests, mutation numbers, browser check); dubious legacy code appended to `TYPESCRIPT_CLIENT_REFACTOR.md` (record, never fix in the port). Commit only when the user asks.
+
+## Comparison tests
+- Legacy side: `createLegacyWorld(files, globals)` runs the real legacy files in a `vm` sandbox. TS side: `loadPortedFiles(files, window)` (or a fresh target object). Same seeded inputs into both; compare with `outcome()`/`toPlain()`, including thrown errors, `for...in` keys and function names.
+- Collaborators that are still legacy: a **recorder** per world from the same `answers`, so the call logs compare entry by entry. Share the real jQuery and jsdom DOM; snapshot the DOM after each step.
+- Mutating code: give each world its own copy of the same seeded fixture and compare the final state too.
+- Initialise what the game always initialises (e.g. `coordinateConverter.init(1600, 900)`; without it every hex maps to (0,0)).
+- **Guards** so a scenario can't go vacuous: enough log entries, key branches reached, both true and false answers, few throws. Check a guard against the baseline before trusting any mutation result.
+
+## Mutation check
+- About **8–12 deliberate bugs per file**, aimed at boundaries, conditions and argument order. Apply one at a time, run **only that test file**, restore from a saved copy, and verify with `cmp`. A small script that takes a JSON list `[file, old, new, label]` and prints only CAUGHT/MISSED keeps the output short.
+- A survivor is either **equivalent** (can't change behaviour; say why and mutate something observable) or a **scenario gap** (widen the inputs until it's caught). Record the numbers in the log.
+
+## Browser check
+- Docker app at http://localhost (`docker compose up -d`). Open `game.php?gameid=<id>&client=ts`, run a JS battery that drives the ported code against the page's real objects and returns a JSON digest, save it to localStorage, then repeat with `&client=legacy` and diff. Only wall-clock timestamps and legacy bundle-renamed function names (`LineSprite2`) may differ.
+- The local game may be a spectator view: set `gamedata.thisplayer`/`gamedata.turn` inside the battery (restore them after) so "my" units exist. Reload between runs.
+
+## Subagents: brief, don't fork
+- For a batch of several independent files, parallel test-writing can help, but use **fresh agents** (`general-purpose`), **not forks**: a fork copies this whole conversation into each agent. One agent per file or group; at most two or three.
+- A brief carries only what that agent needs:
+  - the goal in one line, and that this skill exists (it should read **this file**, not the plan, log or refactor list);
+  - its legacy file and TS file paths, which collaborators to load for real and which to record, and an existing test to copy the style from;
+  - the concurrency rules: run only its own test file, mutate only its own TS file and restore it, no edits to other source/tests/support files (new support files OK, reported), scratch files with unique names;
+  - what to report: coverage in a few lines, guard numbers, mutation numbers, port bugs, legacy oddities for the refactor list. **No file dumps.**
+- Don't put in a brief: the plan's history, other batches, the refactor list, or your own conclusions about what the code does (let it read the code).
+
+## Keeping the context small
+- Read big legacy files in the parts you need (`grep -n` first, then ranges), not whole.
+- Keep command output short: `| tail`, `| head`, `grep` for failures; never print bundles or full logs.
+- Don't re-read files you just edited; don't re-run the whole suite after every small change (run the one test file).

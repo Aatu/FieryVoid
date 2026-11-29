@@ -10,7 +10,7 @@
 //
 // weaponManager, shipManager, combatLog, Structure (a legacy system class), the effects,
 // CameraPositionAnimation, FireAnimationHelper, gamedata and applyReplayPlaybackRate are read from
-// window at call time. Oddities kept as they behave are listed in the plan's "Refactor later".
+// window at call time. Oddities kept as they behave are listed in TYPESCRIPT_CLIENT_REFACTOR.md.
 import { coordinateConverter } from '../../../lib/coordinateConverter';
 import { inheritLegacyConstructor, legacyPrototype } from '../../../legacyCompat';
 import { mathlib } from '../../../mathlib';

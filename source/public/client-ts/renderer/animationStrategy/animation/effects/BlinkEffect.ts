@@ -1,5 +1,5 @@
 // Port of client/renderer/animationStrategy/animation/effects/BlinkEffect.js (published as
-// window.BlinkEffect). The same particles as TorpedoEffect (see "Refactor later" in the plan),
+// window.BlinkEffect). The same particles as TorpedoEffect (see TYPESCRIPT_CLIENT_REFACTOR.md),
 // with a launch sound only on a hit.
 import { inheritLegacyConstructor, legacyPrototype } from '../../../../legacyCompat';
 import { mathlib } from '../../../../mathlib';
@@ -132,7 +132,7 @@ export function createBlinkEffect(ParticleAnimation: ParticleAnimationConstructo
                 }
             }
             // The legacy render also computed an unused `explosionTime` next to a commented-out
-            // explosion sound; not ported (see "Refactor later" in the plan).
+            // explosion sound; not ported (see TYPESCRIPT_CLIENT_REFACTOR.md).
         }
     }
 

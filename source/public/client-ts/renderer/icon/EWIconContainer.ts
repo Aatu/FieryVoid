@@ -177,7 +177,7 @@ export function createEWIconContainer() {
         }
 
         // ⚠️ Zooming back in past 0.5 resets zoomScale but leaves the line widths as they were
-        // (see the plan's "Refactor later"). Ported as it behaves.
+        // (see TYPESCRIPT_CLIENT_REFACTOR.md). Ported as it behaves.
         onZoomEvent(payload: { zoom: number }): void {
             const zoom = payload.zoom;
             if (zoom <= 0.5) {

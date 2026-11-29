@@ -10,7 +10,7 @@
 // texture caches (dust, nebula, storm). Nothing in it touches THREE while loading: THREE,
 // gamedata, shipManager, weaponManager, hexagon, the sprites, HexRegion, HexagonMath and
 // AbstractCanvas are all read from window at call time, where the legacy code named them.
-// Oddities kept as they are: see "Refactor later" in the plan.
+// Oddities kept as they are: see TYPESCRIPT_CLIENT_REFACTOR.md.
 import { legacyBareGlobal } from '../../legacyCompat';
 import { mathlib } from '../../mathlib';
 import type { ThreeObject } from '../../types/three';

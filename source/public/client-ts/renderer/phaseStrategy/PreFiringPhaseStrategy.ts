@@ -3,7 +3,7 @@
 // A constructor function, as in the legacy file. createPreFiringPhaseStrategy(BasePhaseStrategy) is the legacy IIFE: it builds
 // its prototype from PhaseStrategy's while loading, so the loader passes that in; everywhere else the
 // legacy code named PhaseStrategy at call time, so those uses read window.PhaseStrategy. Ported by the
-// checked mechanical conversion (TYPESCRIPT_CLIENT_PLAN.md, batch 13).
+// checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13).
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

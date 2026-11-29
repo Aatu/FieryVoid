@@ -162,7 +162,7 @@ export class AnimationStrategy {
     }
 
     // ⚠️ The filter compares each animation with ITSELF, so it removes every animation, not just
-    // `toRemove` (see "Refactor later" in the plan). Ported as it behaves.
+    // `toRemove` (see TYPESCRIPT_CLIENT_REFACTOR.md). Ported as it behaves.
     removeAnimation(toRemove: Any): void {
         this.animations = this.animations.filter(function (animation) {
             // eslint-disable-next-line no-self-compare

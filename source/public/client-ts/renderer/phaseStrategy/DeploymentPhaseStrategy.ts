@@ -3,7 +3,7 @@
 // A constructor function, as in the legacy file. createDeploymentPhaseStrategy(BasePhaseStrategy, target) is the legacy
 // IIFE: it builds its prototype from PhaseStrategy's while loading, and also defines the three window.validate…
 // globals then, so the loader passes both in. Everywhere else legacy names are read from window at call time.
-// Ported by the checked mechanical conversion (TYPESCRIPT_CLIENT_PLAN.md, batch 14).
+// Ported by the checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 14).
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -2,7 +2,7 @@
 //
 // A singleton module, as in the legacy file: createHangarShared() is the legacy IIFE and returns the same object of
 // functions. It is pure (no globals), and is loaded on the game and lobby pages.
-// Ported by the checked mechanical conversion (TYPESCRIPT_CLIENT_PLAN.md, batch 14).
+// Ported by the checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 14).
 
 // --- The legacy file's header ---
 // ============================================================================

@@ -7,7 +7,7 @@
 // shipManager, CameraPositionAnimation, FireAnimationHelper, the effects and ThoughtWave (a legacy
 // weapon class) are read from window at call time.
 //
-// Faithful oddities (see "Refactor later" in the plan): it cycles weapon.changeFiringMode() until
+// Faithful oddities (see TYPESCRIPT_CLIENT_REFACTOR.md): it cycles weapon.changeFiringMode() until
 // the fired mode is current (mutating the weapon, and looping forever if it never matches), and
 // its no-projectile colour is `new THREE.Color((0 / 255, 0 / 255, 0 / 255))` - a comma expression.
 import { coordinateConverter } from '../../../lib/coordinateConverter';

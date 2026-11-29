@@ -3,7 +3,7 @@
 // A singleton module, as in the legacy file: createDeploymentDock() is the legacy IIFE, which aliases
 // window.HangarShared's functions while loading (so the loader runs it after HangarShared's). The four globals the
 // legacy file defined after its IIFE come from publishDeploymentDockGlobals(target).
-// Ported by the checked mechanical conversion (TYPESCRIPT_CLIENT_PLAN.md, batch 14).
+// Ported by the checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 14).
 
 // --- The legacy file's header ---
 // Stage 7: deployment-phase hangar docking helpers.

@@ -1,4 +1,4 @@
-"""Mechanical legacy-IIFE -> TS factory conversion (see TYPESCRIPT_CLIENT_PLAN.md, batch 13).
+"""Mechanical legacy-IIFE -> TS factory conversion (see TYPESCRIPT_CLIENT_LOG.md, batch 13).
 
 usage: convert.py SRC NAME OUT [--base NAME --base-param PARAM] [--module 1] [--header FILE]
 

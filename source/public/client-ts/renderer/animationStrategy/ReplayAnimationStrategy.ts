@@ -14,7 +14,7 @@
 // constructor, and the three helper animations below took their prototypes from it, not from the
 // game's Animation (their constructors still call the game's, which is window.Animation by then).
 // The loader passes in whatever window.Animation is at that point, so the port does the same.
-// See "Refactor later" in the plan.
+// See TYPESCRIPT_CLIENT_REFACTOR.md.
 import { inheritLegacyConstructor, legacyPrototype } from '../../legacyCompat';
 import { mathlib } from '../../mathlib';
 import type { ThreeObject } from '../../types/three';

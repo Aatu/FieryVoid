@@ -12,7 +12,7 @@
 // createShipIcon() is the legacy IIFE, run by the game loader: it starts three texture loads with
 // THREE while loading, which the lobby (no THREE) must never do. gamedata, shipManager, ew,
 // weaponManager, damageManager, UI, gameOptions, the sprites, HexRegion and coordinateConverter
-// are read from window at call time. Oddities kept as they are: see "Refactor later" in the plan.
+// are read from window at call time. Oddities kept as they are: see TYPESCRIPT_CLIENT_REFACTOR.md.
 import { mathlib } from '../../mathlib';
 import type { Point } from '../../types/geometry';
 import type { ThreeObject } from '../../types/three';
@@ -1026,7 +1026,7 @@ export function createShipIcon(): ShipIconConstructor {
 
     // ⚠️ `i` is a for...in key, a STRING, so `i + 1` CONCATENATES ("2" + 1 = "21") and the next move
     // is never found: this returns null (or a far-off move once there are 21+ of them). Ported as it
-    // behaves; see "Refactor later" in the plan.
+    // behaves; see TYPESCRIPT_CLIENT_REFACTOR.md.
     ShipIcon.prototype.getMovementAfter = function (this: ShipIcon, move: Any) {
         for (let i in this.movements) {
             if (this.movements[i] === move) {
