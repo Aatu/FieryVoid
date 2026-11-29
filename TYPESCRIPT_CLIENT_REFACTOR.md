@@ -69,6 +69,8 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `LightScattergun` is defined twice, in pulse.js and customs.js (identical `Weapon` subclasses); customs.js loads later and wins. Drop one.
 - `MissileLauncher.changeFiringMode` (missile.js) ends in `while (true) { … }` with no exit: whenever the for loop above doesn't return (the current `firingMode` is not an index of `missileCount`, e.g. past its end), the page hangs for good. The loop body looks like a leftover of a mode-cycling attempt.
 - `CustomHeavyMatterCannon` is defined twice in customs.js (identical); drop one. `CustomStrikeLaser` is in both laser.js and customs.js, `AmmoMissileRackD` in missile.js and customNexus.js, `LaserArray` in customDevelopment.js and customNexus.js: the later file wins, so the earlier copies are dead.
+- customNexus.js defines `NexusHeavyMaser` twice: first a `Weapon` subclass, later a `Laser` one (the second wins). It also keeps commented-out copies of `MultiDefenseLauncher` (three) and `AmmoMissileRackD`. Its live `LaserArray` loses to customDevelopment.js's, which loads later on both pages.
+- customEscalation.js calls `mathlib.checkLineOfSight(...)`, which doesn't exist (mathlib has `checkLineOfSightSprite`): that hex-target validity check always throws once it gets that far. Probably meant `mathlib.isLoSBlocked(...)`, which the same code in gravitic.js (GravityNet) calls with the same arguments.
 - customDevelopment.js: `PlasmaArray` and `PlasmaBolt` call `Plasma.call(this, …)` but inherit `Object.create(Laser.prototype)`, like pulse.js's `PairedLightBoltCannon`: they get Laser's methods, not Plasma's.
 
 **Dead or switched-off code**

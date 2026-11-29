@@ -116,6 +116,8 @@ import { createTorpedoClasses } from './model/weapon/torpedo';
 import { createMissileClasses } from './model/weapon/missile';
 import { createCustomsClasses } from './model/weapon/customs';
 import { createCustomSWClasses } from './model/weapon/customSW';
+import { createCustomNexusClasses } from './model/weapon/customNexus';
+import { createCustomEscalationClasses } from './model/weapon/customEscalation';
 import { createCustomDevelopmentClasses } from './model/weapon/customDevelopment';
 import { createCustomBSGClasses } from './model/weapon/customBSG';
 import { createCustomCWClasses } from './model/weapon/customCW';
@@ -208,6 +210,8 @@ declare global {
         Plasma: any;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         Torpedo: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        MissileLauncher: any;
         SLICER_SET_DAMAGE_BLOCK: number;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         slicerSelfInterceptQueue: any[];
@@ -434,6 +438,8 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/model/weapon/ion.js': (target) => { publishAll(target, createIonClasses(target)); },
     'client/model/weapon/customs.js': (target) => { publishAll(target, createCustomsClasses(target)); },
     'client/model/weapon/customSW.js': (target) => { publishAll(target, createCustomSWClasses(target)); },
+    'client/model/weapon/customNexus.js': (target) => { publishAll(target, createCustomNexusClasses(target)); },
+    'client/model/weapon/customEscalation.js': (target) => { publishAll(target, createCustomEscalationClasses(target)); },
     'client/model/weapon/customDevelopment.js': (target) => { publishAll(target, createCustomDevelopmentClasses(target)); },
     'client/model/weapon/customBSG.js': (target) => { publishAll(target, createCustomBSGClasses(target)); },
     'client/model/weapon/customCW.js': (target) => { publishAll(target, createCustomCWClasses(target)); },

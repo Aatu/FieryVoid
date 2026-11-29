@@ -31,6 +31,8 @@ const FILES: Record<string, string[]> = {
     'client/model/weapon/ion.js': [],
     'client/model/weapon/customs.js': ['client/model/weapon/laser.js', 'client/model/weapon/particle.js', 'client/model/weapon/matter.js', 'client/model/weapon/pulse.js', 'client/model/weapon/molecular.js', 'client/model/weapon/gravitic.js'],
     'client/model/weapon/customSW.js': ['client/model/weapon/ammo.js', 'client/model/weapon/torpedo.js', 'client/model/weapon/missile.js'],
+    'client/model/weapon/customNexus.js': ['client/model/weapon/laser.js', 'client/model/weapon/particle.js', 'client/model/weapon/matter.js', 'client/model/weapon/plasma.js', 'client/model/weapon/torpedo.js'],
+    'client/model/weapon/customEscalation.js': ['client/model/weapon/laser.js', 'client/model/weapon/particle.js', 'client/model/weapon/pulse.js', 'client/model/weapon/gravitic.js', 'client/model/weapon/missile.js'],
     'client/model/weapon/customDevelopment.js': ['client/model/weapon/laser.js', 'client/model/weapon/particle.js', 'client/model/weapon/plasma.js', 'client/model/weapon/torpedo.js', 'client/model/weapon/pulse.js', 'client/model/weapon/electromagnetic.js', 'client/model/weapon/molecular.js', 'client/model/weapon/antimatter.js'],
     'client/model/weapon/customBSG.js': [],
     'client/model/weapon/customCW.js': []

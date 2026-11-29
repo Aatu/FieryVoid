@@ -348,7 +348,8 @@ export function classFileScenario(world: ClassWorld, file: string, seed: number,
         if (['weapon', 'system', 'sys', 'ball', 'shield', 'cutter'].includes(n)) return R.chance(0.3) ? self : R.chance(0.9) ? R.pick(shipSystems) : undefined;
         if (n === 'fireorders') return fireOrders();
         if (n === 'fireorder' || n === 'order') return fireOrders()[0] ?? { id: 1, targetid: 1, firingMode: 1 };
-        if (['amount', 'distance', 'mode', 'blocks', 'phase', 'turn', 'add', 'value', 'count', 'index', 'id'].includes(n)) return R.pick([0, 1, 2, 3, 5, -1]);
+        if (n === 'distance') return R.pick([0, 1, 3, 5, -1, 11, 13, 21, 30]); // range penalties start at 10-20 hexes
+        if (['amount', 'mode', 'blocks', 'phase', 'turn', 'add', 'value', 'count', 'index', 'id'].includes(n)) return R.pick([0, 1, 2, 3, 5, -1]);
         if (['dropped', 'active', 'on', 'flag', 'force'].includes(n)) return R.chance(0.5);
         if (n === 'state') return R.pick([null, { output: 3 }, {}]);
         if (n === 'key') return R.pick(['Damage', 'Number of guns', 'Range', undefined]);

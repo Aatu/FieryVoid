@@ -4,7 +4,7 @@ Port the FieryVoid browser client (the code loaded by `game.php` and `gamelobby.
 
 - **Branch:** `aava-new-client`
 - **Started:** 2026-11-27
-- **Status:** Phase 0 done. Swap plumbing done. 115 files ported (as of 2026-11-29), about 71% of the in-scope script files and about 42% of the lines (47.4k of the 113k lines; counted since batch 10 as the lines in the client scripts game.php and gamelobby.php load, vendored `client/lib` excluded; earlier figures were rougher). The big files are still ahead. The batch list is in section 5, Phase 3. Game-data fixtures (Phase 1) are waiting for test games from melkorium.
+- **Status:** Phase 0 done. Swap plumbing done. 117 files ported (as of 2026-11-29), about 73% of the in-scope script files and about 43% of the lines (49.2k of the 113k lines; counted since batch 10 as the lines in the client scripts game.php and gamelobby.php load, vendored `client/lib` excluded; earlier figures were rougher). The big files are still ahead. The batch list is in section 5, Phase 3. Game-data fixtures (Phase 1) are waiting for test games from melkorium.
 
 ---
 
@@ -146,12 +146,13 @@ Finished batches (details in `TYPESCRIPT_CLIENT_LOG.md`):
 - [x] Batch 22 (2026-11-29): `model/weapon/particle.js` (43 classes, game and lobby). Harness widened (split arcs, parent ids, several fire orders, boosts, stray `weapon`/`ship` globals).
 - [x] Batch 23 (2026-11-29): `weapon/` `pulse`, `electromagnetic`, `aoe`, `molecular`, `gravitic` (82 classes, game and lobby). Harness: ported base files load as TS, timers fire after each call, dialogs answer, more server fields.
 - [x] Batch 24 (2026-11-29): `weapon/` `supportWeapons`, `torpedo`, `missile`, `customs`, `customSW`, `customDevelopment`, `customBSG`, `customCW` (game and lobby). Also: lobby-absent globals (`weaponManager`, `webglScene`, `ew`, `hexagon`, `emStorm`) now read through `legacyBareGlobal` in every ported class file (new `barelobby.py`).
+- [x] Batch 25 (2026-11-29): `weapon/customNexus.js`, `weapon/customEscalation.js` (212 classes, game and lobby).
 
 - Skipped on purpose:
   - `client/helper.js` is dead: every `<script>` tag for it is commented out.
   - `client/lib/seedRandom.js` is vendored third-party code (David Bau's seedrandom 2.2) that patches `Math.seedrandom`. Leave it legacy, or later replace it with the npm package after checking the random sequences match (they drive animations).
 - The `shipManager` namespaces are all ported (batches 16-19). `nebula.js` and `emStorm.js` mirror server rules over game data, so port them with the real-game fixtures.
-- [ ] Next candidates: the remaining class files, each ported whole with `flat.py` and tested by adding it to `classfiles.compare.test.ts`. LOAD-ORDER RULE: a class file can be ported only once every file whose classes it extends while loading is ported (it then loads before the legacy bundle). Ready now: `customNexus.js` (1.3k), `customEscalation.js` (0.5k); `special.js` (3k; extends `Ship`, fine) and `baseSystems.js` (5.9k) whole, then `customTrek.js` (0.8k; subclasses baseSystems' `Engine`), with test-writing split across briefed agents. Or the other managers (`ew`, `weaponManager`). Testing balance (agreed 2026-11-29): one seeded comparison test per file, about 5 mutations aimed at the hand edits for mechanical ports, full mutation checks only where the port restructures code.
+- [ ] Next candidates: the remaining class files, each ported whole with `flat.py` and tested by adding it to `classfiles.compare.test.ts`. LOAD-ORDER RULE: a class file can be ported only once every file whose classes it extends while loading is ported (it then loads before the legacy bundle). Ready now: `special.js` (3k; extends `Ship`, fine) and `baseSystems.js` (5.9k) whole, then `customTrek.js` (0.8k; subclasses baseSystems' `Engine`), with test-writing split across briefed agents. Or the other managers (`ew`, `weaponManager`). Testing balance (agreed 2026-11-29): one seeded comparison test per file, about 5 mutations aimed at the hand edits for mechanical ports, full mutation checks only where the port restructures code.
 - [ ] `model/`: base systems (`ship`, `shipSystem`, `systemFactory`, `EdfNetLinks` done in batch 20).
 - [ ] `systemFactory` registry and dropping the empty classes. Port the about 190 classes with real behaviour.
 - [ ] Managers: `ships`, `systems`, `power`, `ew`, `movement`, `weaponManager`, `criticals`, `damage`, `officers` …
