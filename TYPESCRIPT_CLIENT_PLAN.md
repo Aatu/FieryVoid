@@ -4,7 +4,7 @@ Port the FieryVoid browser client (the code loaded by `game.php` and `gamelobby.
 
 - **Branch:** `aava-new-client`
 - **Started:** 2026-11-27
-- **Status:** Phase 0 done. Swap plumbing done. 101 files ported (as of 2026-11-29), about 62% of the in-scope script files and about 36% of the lines (40.8k of the 113k lines; counted since batch 10 as the lines in the client scripts game.php and gamelobby.php load, vendored `client/lib` excluded; earlier figures were rougher). The big files are still ahead. The batch list is in section 5, Phase 3. Game-data fixtures (Phase 1) are waiting for test games from melkorium.
+- **Status:** Phase 0 done. Swap plumbing done. 102 files ported (as of 2026-11-29), about 63% of the in-scope script files and about 37% of the lines (41.9k of the 113k lines; counted since batch 10 as the lines in the client scripts game.php and gamelobby.php load, vendored `client/lib` excluded; earlier figures were rougher). The big files are still ahead. The batch list is in section 5, Phase 3. Game-data fixtures (Phase 1) are waiting for test games from melkorium.
 
 ---
 
@@ -143,12 +143,13 @@ Finished batches (details in `TYPESCRIPT_CLIENT_LOG.md`):
 - [x] Batch 19 (2026-11-29): `movement.js` (`shipManager.movement`, game and lobby). Tests found three port bugs, one real (`var` re-declared in a block, see `shadows.py`).
 - [x] Batch 20 (2026-11-29): the model core (`model/ship.js`, `shipSystem.js`, `systemFactory.js`, game and lobby) and `model/EdfNetLinks.js` (game). Constructor functions, since every legacy system and weapon class subclasses them.
 - [x] Batch 21 (2026-11-29): the first class files: `model/system/defensive.js` and `weapon/` `ammo`, `ammoWeapons`, `laser`, `matter`, `plasma`, `antimatter`, `ion` (135 classes, game and lobby). New `flat.py`/`loadtime.py`/`flatdiff.py` and the reusable `support/classFiles.ts` harness.
+- [x] Batch 22 (2026-11-29): `model/weapon/particle.js` (43 classes, game and lobby). Harness widened (split arcs, parent ids, several fire orders, boosts, stray `weapon`/`ship` globals).
 
 - Skipped on purpose:
   - `client/helper.js` is dead: every `<script>` tag for it is commented out.
   - `client/lib/seedRandom.js` is vendored third-party code (David Bau's seedrandom 2.2) that patches `Math.seedrandom`. Leave it legacy, or later replace it with the npm package after checking the random sequences match (they drive animations).
 - The `shipManager` namespaces are all ported (batches 16-19). `nebula.js` and `emStorm.js` mirror server rules over game data, so port them with the real-game fixtures.
-- [ ] Next candidates: the remaining class files, each ported whole with `flat.py` and tested by adding it to `classfiles.compare.test.ts`. LOAD-ORDER RULE: a class file can be ported only once every file whose classes it extends while loading is ported (it then loads before the legacy bundle). Ready now: `particle.js` (1.1k), `molecular.js`, `aoe.js`, `supportWeapons.js`, `torpedo.js`, `customBSG.js`, `customCW.js`; then `pulse.js` (after particle), `gravitic.js` and `electromagnetic.js` (after pulse), `missile.js`, the `custom*` files (each after its bases); `special.js` (3k; extends `Ship`, fine) and `baseSystems.js` (5.9k) whole, with test-writing split across briefed agents. Or the other managers (`ew`, `weaponManager`). Testing balance (agreed 2026-11-29): one seeded comparison test per file, about 5 mutations aimed at the hand edits for mechanical ports, full mutation checks only where the port restructures code.
+- [ ] Next candidates: the remaining class files, each ported whole with `flat.py` and tested by adding it to `classfiles.compare.test.ts`. LOAD-ORDER RULE: a class file can be ported only once every file whose classes it extends while loading is ported (it then loads before the legacy bundle). Ready now: `pulse.js` (particle done), `molecular.js`, `aoe.js`, `supportWeapons.js`, `torpedo.js`, `customBSG.js`, `customCW.js`; then `gravitic.js` and `electromagnetic.js` (after pulse), `missile.js`, the `custom*` files (each after its bases); `special.js` (3k; extends `Ship`, fine) and `baseSystems.js` (5.9k) whole, with test-writing split across briefed agents. Or the other managers (`ew`, `weaponManager`). Testing balance (agreed 2026-11-29): one seeded comparison test per file, about 5 mutations aimed at the hand edits for mechanical ports, full mutation checks only where the port restructures code.
 - [ ] `model/`: base systems (`ship`, `shipSystem`, `systemFactory`, `EdfNetLinks` done in batch 20).
 - [ ] `systemFactory` registry and dropping the empty classes. Port the about 190 classes with real behaviour.
 - [ ] Managers: `ships`, `systems`, `power`, `ew`, `movement`, `weaponManager`, `criticals`, `damage`, `officers` …

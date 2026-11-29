@@ -16,6 +16,7 @@ const FILES: Record<string, string[]> = {
     'client/model/weapon/ammo.js': [],
     'client/model/weapon/ammoWeapons.js': [],
     'client/model/weapon/laser.js': [],
+    'client/model/weapon/particle.js': [],
     'client/model/weapon/matter.js': [],
     'client/model/weapon/plasma.js': [],
     'client/model/weapon/antimatter.js': [],

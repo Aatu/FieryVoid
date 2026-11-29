@@ -106,6 +106,7 @@ import { createDefensiveClasses } from './model/system/defensive';
 import { createAmmoClasses } from './model/weapon/ammo';
 import { createAmmoWeaponsClasses } from './model/weapon/ammoWeapons';
 import { createLaserClasses } from './model/weapon/laser';
+import { createParticleClasses } from './model/weapon/particle';
 import { createMatterClasses } from './model/weapon/matter';
 import { createPlasmaClasses } from './model/weapon/plasma';
 import { createAntimatterClasses } from './model/weapon/antimatter';
@@ -375,6 +376,7 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/model/weapon/ammo.js': (target) => { publishAll(target, createAmmoClasses(target)); },
     'client/model/weapon/ammoWeapons.js': (target) => { publishAll(target, createAmmoWeaponsClasses(target)); },
     'client/model/weapon/laser.js': (target) => { publishAll(target, createLaserClasses(target)); },
+    'client/model/weapon/particle.js': (target) => { publishAll(target, createParticleClasses(target)); },
     'client/model/weapon/matter.js': (target) => { publishAll(target, createMatterClasses(target)); },
     'client/model/weapon/plasma.js': (target) => { publishAll(target, createPlasmaClasses(target)); },
     'client/model/weapon/antimatter.js': (target) => { publishAll(target, createAntimatterClasses(target)); },

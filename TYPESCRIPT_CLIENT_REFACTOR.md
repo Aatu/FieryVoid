@@ -63,6 +63,7 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `EdfNetLinks.resolve.refusals` isn't reset on the early return (null nets, fewer than 2), so it keeps the previous call's refusals (no caller reads it today).
 - `HyperplasmaMatrix.doMultipleFireOrders` (weapon/plasma.js) starts with a live debug `alert("HPM fired"); // ← add this line`: every Hyperplasma Matrix shot pops a browser alert. Worth telling upstream now.
 - `FuserArray.doMultipleFireOrders` (plasma.js) reads undeclared `weapon` and `ship` on the called-shot path (copied from another weapon): a ReferenceError whenever a Fuser Array called shot is declared on a system.
+- The same copied `weapon`/`ship` bug in six `doMultipleFireOrders` of weapon/particle.js (`TwinArray`, `QuadArray`, `HeavyArray`, `QuadParticleBeam`, `ParticleRepeater`, `AdvParticleBlastGun`): `weaponManager.canWeaponCall(weapon)` throws a ReferenceError whenever a called shot is declared on a system (unless the page happens to have a global `weapon`). Probably meant `this` and `shooter`. One shared helper would fix all seven.
 
 **Dead or switched-off code**
 - `shipManager.isDisabled` on a base: returns false unless the primary C&C has BOTH `ShipDisabledOneTurn` and `ShipDisabled` (`!a || !b`); non-bases need only one. Looks inverted.

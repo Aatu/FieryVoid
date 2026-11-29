@@ -109,7 +109,11 @@ function makeGlobals(seed: number, log: unknown[], gamedata: Any) {
         shipManager: make('shipManager'), weaponManager: make('weaponManager'), webglScene: make('webglScene'),
         confirm: make('confirm'), emStorm: seed % 3 === 0 ? undefined : make('emStorm'), mathlib, gamedata,
         alert: (m: unknown) => note('alert', [m]),
-        setTimeout: (fn: Any, ms: unknown) => { note('setTimeout', [fn, ms]); return 42; }
+        setTimeout: (fn: Any, ms: unknown) => { note('setTimeout', [fn, ms]); return 42; },
+        // Stray page globals that some legacy methods read by mistake (a bare `weapon`/`ship`, e.g. TwinArray's
+        // doMultipleFireOrders; on a page an element id can define them). Absent in most seeds, as on a real page.
+        weapon: seed % 4 === 1 ? { id: 'stray weapon' } : undefined,
+        ship: seed % 4 === 1 ? { id: 'stray ship', systems: { 1: { id: 1, name: 'strayParent' }, 2: { id: 2, name: 'strayParent' }, 3: { id: 3, name: 'strayParent' } } } : undefined
     };
 }
 
@@ -139,7 +143,7 @@ export function tsClassWorld(seed: number, testedFiles: readonly string[], extra
     const g = makeGlobals(seed, log, gamedata);
     const w = window as Any;
     const saved: Record<string, unknown> = {};
-    for (const k of ['shipManager', 'weaponManager', 'webglScene', 'confirm', 'emStorm', 'mathlib', 'gamedata', 'alert']) {
+    for (const k of ['shipManager', 'weaponManager', 'webglScene', 'confirm', 'emStorm', 'mathlib', 'gamedata', 'alert', 'weapon', 'ship']) {
         saved[k] = w[k];
         if ((g as Any)[k] === undefined) delete w[k]; else w[k] = (g as Any)[k];
     }
@@ -229,15 +233,20 @@ function systemJson(R: ReturnType<typeof createRandom>, id: number, name: string
         id, name, displayName: name, maxhealth: R.int(4, 30), armour: R.int(0, 5), output: R.int(0, 6), location: R.int(0, 4),
         firingMode: R.pick(modes), firingModes: Object.fromEntries(modes.map((m: number) => [m, R.pick(['Standard', 'Piercing', 'Raking', 'Sustained', 'Intercept'])])),
         data: { 'Fire control (fighter/med/cap)': '10/20/30', Damage: '1-10' }, fireControl: fc(), range: R.int(3, 30), loadingtime: R.int(1, 4),
-        turnsloaded: R.int(0, 4), guns: R.int(1, 4), shots: R.int(1, 3), defaultShots: R.int(1, 2), intercept: R.int(0, 3),
+        turnsloaded: R.int(0, 4), guns: R.pick([1, 1, 2, 3, 4]), shots: R.int(1, 3), defaultShots: R.int(1, 2), intercept: R.int(0, 3),
         boostable: R.chance(0.5), maxBoostLevel: R.int(0, 3), boostEfficiency: R.int(0, 4), rangePenalty: R.pick([0.33, 0.5, 1]),
         rngNoPenalty: R.int(0, 8), rngNormalPenalty: R.int(6, 16), minDamage: R.int(1, 10), maxDamage: R.int(10, 30),
         active: R.chance(0.3), destroyed: R.chance(0.1), hasOverload: R.chance(0.3), overloadturns: R.int(0, 2),
-        fireOrders: R.chance(0.4) ? [{ id: id * 10, targetid: R.pick([1, 2, 3]), shooterid: R.pick([1, 2, 3]), weaponid: id, firingMode: R.pick(modes), turn: R.int(1, 8), type: R.pick(['normal', 'selfIntercept', 'intercept', 'ballistic']), shots: R.int(1, 3), resolution: R.int(0, 1), notes: '' }] : [],
+        fireOrders: R.chance(0.4) ? Array.from({ length: R.pick([1, 1, 2, 3]) }, (_, k) => ({ id: id * 10 + k, targetid: R.pick([1, 2, 3]), shooterid: R.pick([1, 2, 3]), weaponid: id, firingMode: R.pick(modes), turn: R.int(1, 8), type: R.pick(['normal', 'selfIntercept', 'intercept', 'ballistic']), shots: R.int(1, 3), resolution: R.int(0, 1), notes: R.pick(['', '', 'MTP|5|1|10']) })) : [],
         power: R.chance(0.3) ? [{ type: R.int(1, 3), turn: R.int(1, 8), amount: R.int(0, 2) }] : [],
         criticals: R.chance(0.2) ? [{ phpclass: R.pick(['OutputReduced1', 'ReducedRange', 'GunLost']), turn: 1 }] : [],
         sustainedTarget: R.chance(0.2) ? { [R.pick([1, 2, 3])]: 1 } : [], ammunitionArray: R.chance(0.3) ? { 1: R.int(0, 5), 2: R.int(0, 5) } : undefined,
-        individualNotes: R.chance(0.2) ? [R.int(0, 2)] : undefined, maxDice: R.pick([undefined, undefined, 0, 1, 2, 10]), startArc: R.pick([0, 300, 60, undefined]), endArc: R.pick([360, 60, 120, undefined])
+        individualNotes: R.chance(0.2) ? [R.int(0, 2)] : undefined, maxDice: R.pick([undefined, undefined, 0, 1, 2, 10]), startArc: R.pick([0, 300, 60, undefined]), endArc: R.pick([360, 60, 120, undefined]),
+        // the server always sends the split-arc lists (Weapon::$startArcArray, default empty); TwinArray formats two arcs
+        ...(R.chance(0.3) ? { startArcArray: [300, 120], endArcArray: [60, 240] } : { startArcArray: [], endArcArray: [] }),
+        parentId: R.chance(0.15) ? R.int(1, 3) : undefined,
+        // boost allocations some weapons keep on the instance (MinorThoughtPulsar)
+        dmgBoost5: R.pick([undefined, 0, 5, 10]), shotBoost: R.pick([undefined, 0, 1])
     };
     for (const k of Object.keys(j)) if (j[k] === undefined) delete j[k];
     if (R.chance(0.3)) { j.rangeArray = Object.fromEntries(modes.map((m: number) => [m, R.int(3, 30)])); j.fireControlArray = Object.fromEntries(modes.map((m: number) => [m, fc()])); }
@@ -299,6 +308,8 @@ export function classFileScenario(world: ClassWorld, file: string, seed: number,
         if (['amount', 'distance', 'mode', 'blocks', 'phase', 'turn', 'add', 'value', 'count', 'index', 'id'].includes(n)) return R.pick([0, 1, 2, 3, 5, -1]);
         if (['dropped', 'active', 'on', 'flag', 'force'].includes(n)) return R.chance(0.5);
         if (n === 'state') return R.pick([null, { output: 3 }, {}]);
+        if (n === 'key') return R.pick(['Damage', 'Number of guns', 'Range', undefined]);
+        if (n === 'basevalue') return R.pick(['6-11', '8', 'Special', 7, undefined]);
         return R.pick([undefined, 1, 'x', {}, R.pick(ships)]);
     };
 
