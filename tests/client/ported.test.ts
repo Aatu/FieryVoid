@@ -43,15 +43,14 @@ const LOAD_STUBS = {
     document: { getElementById: () => ({ innerHTML: '' }) }
 };
 
-/** Every global any ported file defines; removed from window before each entry import. */
-const ALL_PUBLISHED = ['mathlib', 'hexagon', 'HexagonMath', 'coordinateConverter', 'graphics', 'AbstractCanvas', 'Settings', 'gameOptions', 'uiEvents', 'fvClientTs',
-    'webglSprite', 'HexagonSprite', 'ShipEWSprite', 'ShipSelectedSprite', 'ShipIniOrderSprite', 'BoxSprite', 'PlainSprite', 'LineSprite',
-    'BallisticSprite', 'BallisticLineSprite', 'TextSprite', 'HexNumberSprite',
-    'HexRegion', 'StarField', 'HexagonTexture', 'SimultaneousMovementRule', 'damageManager', 'playerManager', 'gameInfoManager',
-    'replayPlaybackRate', 'applyReplayPlaybackRate', 'AnimationStrategy', 'IdleAnimationStrategy', 'ReplayAnimationStrategy', 'PhaseStrategy', 'WaitingPhaseStrategy', 'InitialPhaseStrategy', 'MovementPhaseStrategy', 'PreFiringPhaseStrategy', 'FirePhaseStrategy', 'ReplayPhaseStrategy', 'Animation', 'ParticleEmitterContainer', 'BaseParticle', 'StarParticle', 'ParticleEmitter', 'StarParticleEmitter', 'ParticleAnimation',
-    'Explosion', 'LaserEffect', 'BoltEffect', 'MissileEffect', 'TorpedoEffect', 'BlinkEffect', 'ShipExplosion', 'SystemDestroyedEffect', 'ShipJumpPoint', 'ImpactSparksEffect',
-    'ShipMovementAnimation', 'LogAnimation', 'CameraPositionAnimation', 'ShipDestroyedAnimation', 'ShipJumpAnimation', 'FireAnimationHelper', 'HexTargetedWeaponFireAnimation', 'AllWeaponFireAgainstShipAnimation',
-    'ShipIcon', 'FlightIcon', 'DeploymentIcon', 'ShipIconContainer', 'EWIconContainer', 'BallisticIconContainer'];
+/**
+ * Every global any ported file defines (from ported.json; `hexagon.Cube` -> the `hexagon` namespace), plus
+ * fvClientTs; removed from window before each entry import.
+ */
+const ALL_PUBLISHED = [...new Set([
+    ...Object.values(ported).filter((v) => typeof v === 'object').flatMap((files) => Object.values(files as Record<string, string[]>).flat()).map((name) => name.split('.')[0]!),
+    'fvClientTs'
+])];
 
 /** Files a page lists more than once on purpose (legacy runs them twice; the TS loader runs them once). */
 const LISTED_TWICE: Record<Page, string[]> = { game: ['client/renderer/animationStrategy/animation/ParticleEmitter.js'], lobby: [] };

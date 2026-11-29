@@ -165,8 +165,33 @@
         "client/renderer/animationStrategy/animation/effects/ImpactSparksEffect.js": [
             "ImpactSparksEffect"
         ],
+        "client/hangarShared.js": [
+            "HangarShared"
+        ],
         "client/renderer/phaseStrategy/PhaseStrategy.js": [
             "PhaseStrategy"
+        ],
+        "client/renderer/phaseStrategy/DeploymentPhaseStrategy.js": [
+            "DeploymentPhaseStrategy",
+            "validateMineDeploymentHex",
+            "validateAllDeploymentGlobal",
+            "validateDeploymentPositionForShip"
+        ],
+        "client/renderer/phaseStrategy/MineDeployment.js": [
+            "MineDeployment"
+        ],
+        "client/renderer/phaseStrategy/AutoDeploy.js": [
+            "AutoDeploy"
+        ],
+        "client/renderer/phaseStrategy/ReinforcementEntry.js": [
+            "ReinforcementEntry"
+        ],
+        "client/renderer/phaseStrategy/DeploymentDock.js": [
+            "DeploymentDock",
+            "refreshAllHangarTooltips",
+            "selectShipInDeploymentPhase",
+            "refreshDeploymentUIForDeployStart",
+            "refreshFiringHangarTooltips"
         ],
         "client/renderer/phaseStrategy/WaitingPhaseStrategy.js": [
             "WaitingPhaseStrategy"
@@ -226,6 +251,9 @@
         ],
         "client/mathlib.js": [
             "mathlib"
+        ],
+        "client/hangarShared.js": [
+            "HangarShared"
         ],
         "client/UI/gameInfo.js": [
             "gameInfoManager"

@@ -6,7 +6,10 @@ Used for the big legacy files (TYPESCRIPT_CLIENT_PLAN.md, batch 13 on). From the
 2. `python3 scripts/ts-port/convert.py SRC.js Name OUT.ts [--base Base --base-param BaseParam]` -
    the legacy IIFE as `export function createName(...)`: `this:`/parameter types, `var` -> `let`, an
    interface generated from fields and prototype methods. `--base` for a subclass whose prototype is
-   `Object.create(Base.prototype)` at load time (the loader passes the base in).
+   `Object.create(Base.prototype)` at load time (the loader passes the base in). `--module 1` for a
+   singleton module IIFE (private state, returns an object of functions): `createName()` returns that
+   object, no interface. A legacy header that is only comments is kept; code after the IIFE is printed
+   for porting by hand (batch 14: `DeploymentDock`'s four globals, `publishDeploymentDockGlobals`).
 3. `python3 scripts/ts-port/fix.py OUT.ts Name /tmp/globals.json` (repeat until "0 edits") - fixes
    compiler errors by position: parameter types, callback `this`, and `window.` for unresolved names
    that ARE client globals. It REPORTS any other unresolved name: usually a `var` the legacy code used

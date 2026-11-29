@@ -60,6 +60,12 @@ import { createTorpedoEffect } from './renderer/animationStrategy/animation/effe
 import { HexRegion } from './renderer/HexRegion';
 import { DeploymentIcon } from './renderer/icon/DeploymentIcon';
 import { createFlightIcon, type FlightIconConstructor } from './renderer/icon/FlightIcon';
+import { createHangarShared } from './hangarShared';
+import { createDeploymentPhaseStrategy, type DeploymentPhaseStrategyConstructor } from './renderer/phaseStrategy/DeploymentPhaseStrategy';
+import { createMineDeployment } from './renderer/phaseStrategy/MineDeployment';
+import { createAutoDeploy } from './renderer/phaseStrategy/AutoDeploy';
+import { createReinforcementEntry } from './renderer/phaseStrategy/ReinforcementEntry';
+import { createDeploymentDock, publishDeploymentDockGlobals } from './renderer/phaseStrategy/DeploymentDock';
 import { createPhaseStrategy, type PhaseStrategyConstructor } from './renderer/phaseStrategy/PhaseStrategy';
 import { createWaitingPhaseStrategy, type WaitingPhaseStrategyConstructor } from './renderer/phaseStrategy/WaitingPhaseStrategy';
 import { createInitialPhaseStrategy, type InitialPhaseStrategyConstructor } from './renderer/phaseStrategy/InitialPhaseStrategy';
@@ -148,6 +154,27 @@ declare global {
         IdleAnimationStrategy: typeof IdleAnimationStrategy;
         ReplayAnimationStrategy: ReturnType<typeof createReplayAnimationStrategy>;
         PhaseStrategy: PhaseStrategyConstructor;
+        HangarShared: ReturnType<typeof createHangarShared>;
+        DeploymentPhaseStrategy: DeploymentPhaseStrategyConstructor;
+        MineDeployment: ReturnType<typeof createMineDeployment>;
+        AutoDeploy: ReturnType<typeof createAutoDeploy>;
+        ReinforcementEntry: ReturnType<typeof createReinforcementEntry>;
+        DeploymentDock: ReturnType<typeof createDeploymentDock>;
+        // Defined by DeploymentDock.js after its IIFE, and by DeploymentPhaseStrategy.js inside it.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        refreshAllHangarTooltips: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        selectShipInDeploymentPhase: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        refreshDeploymentUIForDeployStart: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        refreshFiringHangarTooltips: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        validateMineDeploymentHex: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        validateAllDeploymentGlobal: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        validateDeploymentPositionForShip: (...args: any[]) => any;
         WaitingPhaseStrategy: WaitingPhaseStrategyConstructor;
         InitialPhaseStrategy: InitialPhaseStrategyConstructor;
         MovementPhaseStrategy: MovementPhaseStrategyConstructor;
@@ -255,7 +282,15 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/UI/gameInfo.js': (target) => { target.gameInfoManager = gameInfoManager; },
     // The phase strategies: the base is a constructor function the still-legacy DeploymentPhaseStrategy calls
     // (`PhaseStrategy.call`); each subclass builds its prototype from it while loading, so they take it from the target.
+    'client/hangarShared.js': (target) => { target.HangarShared = createHangarShared(); },
     'client/renderer/phaseStrategy/PhaseStrategy.js': (target) => { target.PhaseStrategy = createPhaseStrategy(); },
+    // Also defines the three window.validate… globals while loading, onto the target.
+    'client/renderer/phaseStrategy/DeploymentPhaseStrategy.js': (target) => { target.DeploymentPhaseStrategy = createDeploymentPhaseStrategy(target.PhaseStrategy, target); },
+    'client/renderer/phaseStrategy/MineDeployment.js': (target) => { target.MineDeployment = createMineDeployment(); },
+    'client/renderer/phaseStrategy/AutoDeploy.js': (target) => { target.AutoDeploy = createAutoDeploy(); },
+    'client/renderer/phaseStrategy/ReinforcementEntry.js': (target) => { target.ReinforcementEntry = createReinforcementEntry(); },
+    // Reads window.HangarShared while loading (ported above); then four globals after its IIFE.
+    'client/renderer/phaseStrategy/DeploymentDock.js': (target) => { target.DeploymentDock = createDeploymentDock(); publishDeploymentDockGlobals(target); },
     'client/renderer/phaseStrategy/WaitingPhaseStrategy.js': (target) => { target.WaitingPhaseStrategy = createWaitingPhaseStrategy(target.PhaseStrategy); },
     'client/renderer/phaseStrategy/InitialPhaseStrategy.js': (target) => { target.InitialPhaseStrategy = createInitialPhaseStrategy(target.PhaseStrategy); },
     'client/renderer/phaseStrategy/MovementPhaseStrategy.js': (target) => { target.MovementPhaseStrategy = createMovementPhaseStrategy(target.PhaseStrategy); },

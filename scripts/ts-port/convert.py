@@ -1,6 +1,10 @@
 """Mechanical legacy-IIFE -> TS factory conversion (see TYPESCRIPT_CLIENT_PLAN.md, batch 13).
 
-usage: convert.py SRC NAME OUT [--base NAME --base-param PARAM] [--header FILE]
+usage: convert.py SRC NAME OUT [--base NAME --base-param PARAM] [--module 1] [--header FILE]
+
+--module 1: a singleton module IIFE (private state, returns an object of functions) instead of a
+constructor: the body becomes `export function createNAME() { ...; return {...}; }`, no interface
+(the return type is inferred from the returned object, whose key order is kept).
 
 Keeps the legacy structure: a constructor function with assigned (enumerable) prototype methods,
 inside `export function createNAME(...)`. Adds `this:`/parameter types, `var` -> `let`, and an
@@ -11,6 +15,7 @@ are client globals, and reports anything else for hand review.
 import re, sys, json, os
 
 args = sys.argv[1:]
+
 src_path, T, out_path = args[0], args[1], args[2]
 opts = dict(zip(args[3::2], args[4::2]))
 base = opts.get('--base')
@@ -91,7 +96,7 @@ def annotate(params, this_type=None):
         elif '=' in p:
             nme, d = p.split('=', 1); res.append(f'{nme.strip()}: Any = {d.strip()}')
         else:
-            res.append(f'{p}: Any')
+            res.append(f'{p}?: Any')  # optional: legacy callers often pass fewer arguments than declared
     if this_type: res.insert(0, f'this: {this_type}')
     return ', '.join(res)
 
@@ -102,24 +107,29 @@ lines = src.split('\n')
 hm = re.search(r'^window\.' + T + r' = \(?function \(\) \{\n', src, re.M)
 assert hm, 'no IIFE header'
 prelude = src[:hm.start()]           # e.g. 'use strict', comments, window.x = ... before the IIFE
-tail_m = re.search(r'\n\}\)?\(\);?\s*$', src)
+tail_m = re.search(r'\n\}\)?\(\)\)?;?[ \t]*(?:\n|$)', src[hm.end():])  # })(); }(); }());
 assert tail_m, 'no IIFE end'
-after_iife = ''
-body = src[hm.end():tail_m.start()]
+tail_start = hm.end() + tail_m.start()
+after_iife = src[hm.end() + tail_m.end():]
+if after_iife.strip():
+    print('AFTER THE IIFE (port by hand into the same module):\n' + after_iife[:400] + ('...' if len(after_iife) > 400 else ''))
+body = src[hm.end():tail_start]
 bm = mask(body)
 
 edits = []
-cm = re.search(r'\bfunction ' + T + r'\(([^)]*)\)\s*\{', bm)
-assert cm, 'no constructor'
-ctor_end = body_end(bm, cm.end() - 1)
-edits.append((ctor_end, ctor_end + 1, '} as unknown as ' + T + 'Constructor;'))
-edits.append((cm.start(), cm.end(), f'const {T} = function {T}({annotate(body[cm.start(1):cm.end(1)], T)}) {{'))
+module = opts.get('--module') == '1'
+if not module:
+    cm = re.search(r'\bfunction ' + T + r'\(([^)]*)\)\s*\{', bm)
+    assert cm, 'no constructor'
+    ctor_end = body_end(bm, cm.end() - 1)
+    edits.append((ctor_end, ctor_end + 1, '} as unknown as ' + T + 'Constructor;'))
+    edits.append((cm.start(), cm.end(), f'const {T} = function {T}({annotate(body[cm.start(1):cm.end(1)], T)}) {{'))
 
 for mt in re.finditer(r'\bfunction (\w+)\(([^)]*)\)\s*\{', bm):
     if mt.group(1) == T: continue
     bstart = mt.end() - 1; bend = body_end(bm, bstart)
     uses_this = re.search(r'\bthis\b', bm[bstart:bend]) is not None
-    edits.append((mt.start(2), mt.end(2), annotate(body[mt.start(2):mt.end(2)], T if uses_this else None)))
+    edits.append((mt.start(2), mt.end(2), annotate(body[mt.start(2):mt.end(2)], (('Any' if module else T) if uses_this else None))))
 for mt in re.finditer(r'(\w+)\.prototype\.(\w+) = function \w*\s*\(([^)]*)\)', bm):
     edits.append((mt.start(3), mt.end(3), annotate(body[mt.start(3):mt.end(3)], T if mt.group(1) == T else 'Any')))
 for mt in re.finditer(r'(?<![\w.])' + T + r'\.(?!prototype)(\w+) = function \w*\s*\(([^)]*)\)', bm):
@@ -140,6 +150,8 @@ body = re.sub(r'\blet (\w+) = \{\};', r'let \1: Any = {};', body)
 body = re.sub(r'\blet (\w+) = null;', r'let \1: Any = null;', body)
 body = re.sub(r'\bconst (\w+) = \[\];', r'const \1: Any[] = [];', body)
 body = re.sub(r'\bconst (\w+) = \{\};', r'const \1: Any = {};', body)
+# DOM lookups: legacy code treats the result as present and as the specific element it expects
+body = re.sub(r'\b(let|const) (\w+) = (document\.(?:getElementById|querySelector|querySelectorAll|createElement|getElementsByClassName|getElementsByTagName)\()', r'\1 \2: Any = \3', body)
 
 # --- interface ---
 bm = mask(body)
@@ -158,11 +170,20 @@ ctor.append('}')
 
 params = f'{base_param}: {base}Constructor' if base_param else ''
 header = open(opts['--header']).read() if '--header' in opts else ''
+# A legacy header that is only comments (after 'use strict') is kept, below the port's own header.
+pre_comments = '\n'.join(l for l in prelude.split('\n') if l.strip() not in ('"use strict";', "'use strict';")).strip()
+if pre_comments and all(l.strip().startswith(('//', '/*', '*')) for l in pre_comments.split('\n') if l.strip()):
+    header += "\n// --- The legacy file's header ---\n" + pre_comments + '\n'
+    prelude = ''
 imports = []
 if base: imports.append(f"import type {{ {base}, {base}Constructor }} from './{base}';")
-code = header + '\n'.join(imports) + ('\n' if imports else '') + "\n// eslint-disable-next-line @typescript-eslint/no-explicit-any\ntype Any = any;\n\n" + \
-    '\n'.join(iface) + '\n\n' + '\n'.join(ctor) + '\n\n' + \
-    f'export function create{T}({params}): {T}Constructor {{\n' + body + '\n}\n'
+if module:
+    code = header + "\n// eslint-disable-next-line @typescript-eslint/no-explicit-any\ntype Any = any;\n\n" + \
+        f'export function create{T}() {{\n' + body + '\n}\n'
+else:
+    code = header + '\n'.join(imports) + ('\n' if imports else '') + "\n// eslint-disable-next-line @typescript-eslint/no-explicit-any\ntype Any = any;\n\n" + \
+        '\n'.join(iface) + '\n\n' + '\n'.join(ctor) + '\n\n' + \
+        f'export function create{T}({params}): {T}Constructor {{\n' + body + '\n}\n'
 open(out_path, 'w').write(code)
 print(f'{T}: {len(methods)} methods, {len(statics)} statics, {len(fields)} fields; prelude {len(prelude.strip().splitlines())} lines')
 if prelude.strip().replace('"use strict";', '').replace("'use strict';", '').strip():

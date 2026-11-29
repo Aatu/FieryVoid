@@ -46,9 +46,9 @@ declare global {
         Thruster: LegacyAny;
         /** client/model/weapon/*.js: the Sensor Charge Transceiver class, when this build has it */
         SensorChargeTransceiver: LegacyAny;
-        /** client/UI/reinforcementEntry.js */
-        ReinforcementEntry: LegacyAny;
         /** Still-legacy globals the ported phase strategies read at call time (UI menus, managers, panels). */
+        _deploymentSprites: LegacyAny;
+        fvFeatures: LegacyAny;
         CnC: LegacyAny;
         EdfNetLinks: LegacyAny;
         JumpEngine: LegacyAny;
