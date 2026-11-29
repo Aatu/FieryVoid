@@ -104,6 +104,10 @@ function answers(seed: number) {
         },
         // turns (0-8, against gamedata.turn 1-8), power, damage and flags the system code branches on (baseSystems.js)
         'shipManager.getTurnPlaced()': num('turnPlaced', 9),
+        'shipManager.isDisabled()': flag('isDisabled', 15),
+        'shipManager.hasSpecialAbility()': flag('specialAbility', 30),
+        'shipManager.systems.getScannerList()': (ship: Any) => Object.values(ship?.systems ?? {}).filter((x: Any) => x && /scanner|elint/i.test(String(x.name))),
+        'shipManager.getShipHeadingAngle()': (...args: unknown[]) => (h('heading', args) % 6) * 60,
         'shipManager.getTurnDeployed()': num('turnDeployed', 9),
         'shipManager.power.getReactorPower()': (...args: unknown[]) => h('reactor', args) % 9 - 2,
         'shipManager.power.countBoostPowerUsed()': num('boostUsed', 4),
@@ -175,6 +179,7 @@ function gamedataFor(seed: number, log: unknown[]): Any {
     const gd: Any = {
         turn: R.int(1, 8), gamephase: R.pick([1, 1, 2, 3, 4, -1]), ships: [] as Any[], selectedSystems: [] as Any[],
         rules: { initiativeCategories: R.pick([4, 6, 12]) },
+        blockedHexes: R.pick([[], [{ q: 0, r: 0 }], [{ q: 1, r: -1 }, { q: -2, r: 2 }]]), // terrain hexes (asteroids etc.)
         // summarised: the id can be a whole ship (an argument the harness picked, e.g. a fire order's targetid), and a raw ship in the log is unprintable
         getShip: (id: Any) => { log.push(['gamedata.getShip', summarise(id)]); return gd.ships.find((s: Any) => s.id == id); },
         isMyOrTeamOneShip: (ship: Any) => { log.push(['gamedata.isMyOrTeamOneShip', ship?.id]); return hash(seed, `mine-${ship?.id}`) % 2 === 0; },
@@ -406,7 +411,7 @@ export function classFileScenario(world: ClassWorld, file: string, seed: number,
         resolution: R.int(0, 1), notes: R.pick(['', 'split', 'sustained']), x: R.int(-5, 5), y: R.int(-5, 5) }));
     const arg = (name: string, self: Any): unknown => {
         const n = name.toLowerCase();
-        if (['target', 'shooter', 'ship', 'flight', 'unit', 'currship'].includes(n)) return R.chance(0.92) ? R.pick(ships) : R.pick([undefined, null]);
+        if (['target', 'shooter', 'ship', 'flight', 'unit', 'currship', 'othership'].includes(n)) return R.chance(0.92) ? R.pick(ships) : R.pick([undefined, null]);
         if (['weapon', 'system', 'sys', 'ball', 'shield', 'cutter'].includes(n)) return R.chance(0.3) ? self : R.chance(0.9) ? R.pick(shipSystems) : undefined;
         if (n === 'fireorders') return fireOrders();
         if (n === 'fireorder' || n === 'order') return fireOrders()[0] ?? { id: 1, targetid: 1, firingMode: 1 };
@@ -455,6 +460,8 @@ export function classFileScenario(world: ClassWorld, file: string, seed: number,
         for (let i = order.length - 1; i > 0; i--) { const j = R.int(0, i); [order[i], order[j]] = [order[j]!, order[i]!]; }
         for (const m of order) {
             const args = paramNames(C.prototype[m]).map((p) => arg(p, inst));
+            // the page asks isPosOnSpecialArc about a HEX (a jump destination), not a ship
+            if (m === 'isPosOnSpecialArc' && R.chance(0.5)) args[1] = { q: R.int(-5, 5), r: R.int(-5, 5), x: R.int(-5, 5), y: R.int(-5, 5) };
             const before = log.length;
             // Results by digest: many methods return `this`, and a system reaches its ship and every sibling.
             const r = outcome(() => digest(inst[m](...args)));

@@ -122,6 +122,7 @@ import { createCustomNexusClasses } from './model/weapon/customNexus';
 import { createCustomEscalationClasses } from './model/weapon/customEscalation';
 import { createCustomDevelopmentClasses } from './model/weapon/customDevelopment';
 import { createCustomBSGClasses } from './model/weapon/customBSG';
+import { createCustomTrekClasses } from './model/weapon/customTrek';
 import { createCustomCWClasses } from './model/weapon/customCW';
 import { createPulseClasses } from './model/weapon/pulse';
 import { createElectromagneticClasses } from './model/weapon/electromagnetic';
@@ -214,6 +215,8 @@ declare global {
         Torpedo: any;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         ThirdspaceShield: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        Engine: any;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         Scanner: any;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -458,6 +461,7 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/model/weapon/customEscalation.js': (target) => { publishAll(target, createCustomEscalationClasses(target)); },
     'client/model/weapon/customDevelopment.js': (target) => { publishAll(target, createCustomDevelopmentClasses(target)); },
     'client/model/weapon/customBSG.js': (target) => { publishAll(target, createCustomBSGClasses(target)); },
+    'client/model/weapon/customTrek.js': (target) => { publishAll(target, createCustomTrekClasses(target)); },
     'client/model/weapon/customCW.js': (target) => { publishAll(target, createCustomCWClasses(target)); },
     // The phase strategies: the base is a constructor function the still-legacy DeploymentPhaseStrategy calls
     // (`PhaseStrategy.call`); each subclass builds its prototype from it while loading, so they take it from the target.
