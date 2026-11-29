@@ -106,6 +106,7 @@ import { createMineSweep } from './mineSweep';
 import { createCombatLog, registerCombatLogBootstrap } from './combatLog';
 import { createSavedOrders, registerSavedOrdersBootstrap } from './savedOrders';
 import { createGamedata } from './gamedata';
+import { createOfficers } from './officers';
 import { createShipMovement } from './movement';
 import { createShip, cpdApplyShieldAdaptation, type ShipConstructor } from './model/ship';
 import { createShipSystemClasses, type ShipSystemConstructor, type FighterConstructor } from './model/shipSystem';
@@ -191,6 +192,8 @@ declare global {
         // Batch 32. The page's game state: filled from the server and written by many files at run time, so loose.
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         gamedata: any;
+        // Batch 33.
+        officers: ReturnType<typeof createOfficers>;
         // The model core (batch 20). Constructor functions the still-legacy system and weapon classes subclass.
         cpdApplyShieldAdaptation: typeof cpdApplyShieldAdaptation;
         Ship: ShipConstructor;
@@ -459,6 +462,7 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     // Game and lobby (batch 30); plain object literals, nothing runs while loading.
     'client/battleDamage.js': (target) => { target.battleDamage = createBattleDamage(); },
     'client/systemEnhancements.js': (target) => { target.systemEnhancements = createSystemEnhancements(); },
+    'client/officers.js': (target) => { target.officers = createOfficers(); },   // game and lobby (batch 33)
     'client/fighterMissions.js': (target) => { target.fighterMissions = createFighterMissions(); },
     'client/savedOrders.js': (target) => {
         target.savedOrders = createSavedOrders();

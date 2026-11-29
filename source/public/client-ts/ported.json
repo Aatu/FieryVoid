@@ -286,6 +286,9 @@
         "client/systemEnhancements.js": [
             "systemEnhancements"
         ],
+        "client/officers.js": [
+            "officers"
+        ],
         "client/fighterMissions.js": [
             "fighterMissions"
         ],
@@ -1234,6 +1237,9 @@
         ],
         "client/systemEnhancements.js": [
             "systemEnhancements"
+        ],
+        "client/officers.js": [
+            "officers"
         ],
         "client/power.js": [],
         "client/movement.js": [],

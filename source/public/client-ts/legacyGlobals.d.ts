@@ -63,7 +63,6 @@ declare global {
         infowindow: LegacyAny;
         /** client/moveLock.js */
         moveLock: LegacyAny;
-        officers: LegacyAny;
         /** client/lobbyEnhancements.js (lobby only) */
         lobbyEnhancements: LegacyAny;
         /** the React ship window manager (UI bundle) */
