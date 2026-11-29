@@ -19,7 +19,12 @@ const FILES: Record<string, string[]> = {
     'client/model/weapon/particle.js': [],
     'client/model/weapon/matter.js': [],
     'client/model/weapon/plasma.js': [],
+    'client/model/weapon/pulse.js': ['client/model/weapon/particle.js'],
+    'client/model/weapon/electromagnetic.js': ['client/model/weapon/particle.js', 'client/model/weapon/pulse.js'],
+    'client/model/weapon/aoe.js': [],
+    'client/model/weapon/molecular.js': [],
     'client/model/weapon/antimatter.js': [],
+    'client/model/weapon/gravitic.js': ['client/model/weapon/particle.js', 'client/model/weapon/pulse.js'],
     'client/model/weapon/ion.js': []
 };
 const SEEDS = 40;

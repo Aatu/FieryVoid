@@ -64,6 +64,9 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `HyperplasmaMatrix.doMultipleFireOrders` (weapon/plasma.js) starts with a live debug `alert("HPM fired"); // ← add this line`: every Hyperplasma Matrix shot pops a browser alert. Worth telling upstream now.
 - `FuserArray.doMultipleFireOrders` (plasma.js) reads undeclared `weapon` and `ship` on the called-shot path (copied from another weapon): a ReferenceError whenever a Fuser Array called shot is declared on a system.
 - The same copied `weapon`/`ship` bug in six `doMultipleFireOrders` of weapon/particle.js (`TwinArray`, `QuadArray`, `HeavyArray`, `QuadParticleBeam`, `ParticleRepeater`, `AdvParticleBlastGun`): `weaponManager.canWeaponCall(weapon)` throws a ReferenceError whenever a called shot is declared on a system (unless the page happens to have a global `weapon`). Probably meant `this` and `shooter`. One shared helper would fix all seven.
+- And once more, only the bare `ship` half (no `weapon` read before it, so this one is reached whenever the called system is a subsystem, `parentId > 0`): `PointPulsar`/pulse.js and molecular.js `doMultipleFireOrders` call `shipManager.systems.getSystem(ship, …)` with an undeclared `ship`. Probably meant `shooter`.
+- `PairedLightBoltCannon` (pulse.js) calls `Pulse.call(this, …)` but its prototype is `Object.create(Particle.prototype)`: a Pulse-constructed Particle. Harmless today (Pulse's constructor only calls Weapon's), but one of the two is a slip.
+- `LightScattergun` is defined twice, in pulse.js and customs.js (identical `Weapon` subclasses); customs.js loads later and wins. Drop one.
 
 **Dead or switched-off code**
 - `shipManager.isDisabled` on a base: returns false unless the primary C&C has BOTH `ShipDisabledOneTurn` and `ShipDisabled` (`!a || !b`); non-bases need only one. Looks inverted.

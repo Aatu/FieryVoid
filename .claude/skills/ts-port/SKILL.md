@@ -47,6 +47,7 @@ description: How to port the next batch of FieryVoid's legacy browser client (so
 
 ## Browser check
 - Docker app at http://localhost (`docker compose up -d`). Open `game.php?gameid=<id>&client=ts`, run a JS battery that drives the ported code against the page's real objects and returns a JSON digest, save it to localStorage, then repeat with `&client=legacy` and diff. Only wall-clock timestamps and legacy bundle-renamed function names (`LineSprite2`) may differ.
+- The TS build is minified (`function(e,t,n)`): never choose a battery's arguments by parameter name (`String(fn)`); use the arity (`fn.length`) or a fixed argument list per method name (batch 23's false difference).
 - The local game may be a spectator view: set `gamedata.thisplayer`/`gamedata.turn` inside the battery (restore them after) so "my" units exist. Reload between runs.
 
 ## Subagents: brief, don't fork

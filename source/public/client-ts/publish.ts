@@ -111,6 +111,11 @@ import { createMatterClasses } from './model/weapon/matter';
 import { createPlasmaClasses } from './model/weapon/plasma';
 import { createAntimatterClasses } from './model/weapon/antimatter';
 import { createIonClasses } from './model/weapon/ion';
+import { createPulseClasses } from './model/weapon/pulse';
+import { createElectromagneticClasses } from './model/weapon/electromagnetic';
+import { createAoeClasses } from './model/weapon/aoe';
+import { createMolecularClasses } from './model/weapon/molecular';
+import { createGraviticClasses } from './model/weapon/gravitic';
 
 declare global {
     interface Window {
@@ -169,6 +174,14 @@ declare global {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         hpcSelfInterceptQueue: any[];
         hpcSelfInterceptTimer: number | null;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        Pulse: any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        Particle: any;
+        SLICER_SET_DAMAGE_BLOCK: number;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        slicerSelfInterceptQueue: any[];
+        slicerSelfInterceptTimer: number | null;
         // window.Animation is the browser's Web Animations class in lib.dom; the legacy file
         // replaced it, and so does the loader below (see legacyAnimationTarget).
         ParticleEmitterContainer: ReturnType<typeof createParticleEmitterContainer>;
@@ -379,7 +392,12 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/model/weapon/particle.js': (target) => { publishAll(target, createParticleClasses(target)); },
     'client/model/weapon/matter.js': (target) => { publishAll(target, createMatterClasses(target)); },
     'client/model/weapon/plasma.js': (target) => { publishAll(target, createPlasmaClasses(target)); },
+    'client/model/weapon/pulse.js': (target) => { publishAll(target, createPulseClasses(target)); },
+    'client/model/weapon/electromagnetic.js': (target) => { publishAll(target, createElectromagneticClasses(target)); },
+    'client/model/weapon/aoe.js': (target) => { publishAll(target, createAoeClasses(target)); },
+    'client/model/weapon/molecular.js': (target) => { publishAll(target, createMolecularClasses(target)); },
     'client/model/weapon/antimatter.js': (target) => { publishAll(target, createAntimatterClasses(target)); },
+    'client/model/weapon/gravitic.js': (target) => { publishAll(target, createGraviticClasses(target)); },
     'client/model/weapon/ion.js': (target) => { publishAll(target, createIonClasses(target)); },
     // The phase strategies: the base is a constructor function the still-legacy DeploymentPhaseStrategy calls
     // (`PhaseStrategy.call`); each subclass builds its prototype from it while loading, so they take it from the target.
