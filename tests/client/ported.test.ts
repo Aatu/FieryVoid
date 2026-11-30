@@ -41,6 +41,7 @@ const LOAD_STUBS = {
     THREE: createFakeRenderer().THREE,
     AssetManager: { getSmartImagePath: (path: string) => path },
     Animation: BrowserAnimation,
+    addEventListener: () => undefined, // windowevents.js adds a window pageshow listener while loading
     document: { getElementById: () => ({ innerHTML: '' }), addEventListener: () => undefined } // ajaxInterface.js adds a visibilitychange listener while loading
 };
 

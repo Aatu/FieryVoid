@@ -115,6 +115,15 @@ import { createShipTooltipMovementMenu, type ShipTooltipMovementMenuConstructor 
 import { createShipTooltipInitialOrdersMenu, type ShipTooltipInitialOrdersMenuConstructor } from './UI/shipTooltipInitialOrdersMenu';
 import { createShipTooltipFireMenu, publishShipTooltipFireMenuGlobals, type ShipTooltipFireMenuConstructor } from './UI/shipTooltipFireMenu';
 import { createShipTooltipBallisticsMenu, type ShipTooltipBallisticsMenuConstructor } from './UI/ShipTooltipBallisticsMenu';
+import { createFighterMissionPicker } from './UI/fighterMissionPicker';
+import { createAnalystPicker } from './UI/analystPicker';
+import { createElectricianPicker } from './UI/electricianPicker';
+import { createLuckyPicker } from './UI/luckyPicker';
+import { createWarLeaderPicker } from './UI/warLeaderPicker';
+import { moveTooltipHTML, registerMoveTooltipBootstrap } from './UI/moveTooltip';
+import { createBotPanel, registerBotPanelBootstrap, LOG_PANEL_H_KEY, LOG_PANEL_H_LARGE_KEY, LOG_PANEL_H_KEYS_RETIRED } from './UI/botPanel';
+import { createReplayUI, type ReplayUIConstructor } from './UI/replayUI';
+import { getWindowDimensions, fvGetNavigationType, fvRefreshAfterRestore, registerWindowEventsBootstrap } from './windowevents';
 import {
     createFleetListManager, registerFleetListBootstrap, pointCostForPhpclass, dockedCraftStashValue,
     integratedFighterCarrierAdjust, isFullyReabsorbedIntegratedFlight, activeFlightValue
@@ -216,6 +225,20 @@ declare global {
         ShipTooltipInitialOrdersMenu: ShipTooltipInitialOrdersMenuConstructor;
         ShipTooltipFireMenu: ShipTooltipFireMenuConstructor;
         ShipTooltipBallisticsMenu: ShipTooltipBallisticsMenuConstructor;
+        FighterMissionPicker: ReturnType<typeof createFighterMissionPicker>;
+        AnalystPicker: ReturnType<typeof createAnalystPicker>;
+        ElectricianPicker: ReturnType<typeof createElectricianPicker>;
+        LuckyPicker: ReturnType<typeof createLuckyPicker>;
+        WarLeaderPicker: ReturnType<typeof createWarLeaderPicker>;
+        moveTooltipHTML: string;
+        LOG_PANEL_H_KEY: string;
+        LOG_PANEL_H_LARGE_KEY: string;
+        LOG_PANEL_H_KEYS_RETIRED: string[];
+        botPanel: ReturnType<typeof createBotPanel>;
+        ReplayUI: ReplayUIConstructor;
+        getWindowDimensions: typeof getWindowDimensions;
+        fvGetNavigationType: typeof fvGetNavigationType;
+        fvRefreshAfterRestore: typeof fvRefreshAfterRestore;
         // Defined by shipTooltipFireMenu.js, inside its IIFE and after it.
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         hangarBoxesPerCraftFromUnitSize: (...args: any[]) => any;
@@ -623,6 +646,33 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/UI/shipTooltipFireMenu.js': (target) => { target.ShipTooltipFireMenu = createShipTooltipFireMenu(target.ShipTooltipMenu, target); publishShipTooltipFireMenuGlobals(target); },
     'client/UI/shipTooltipMovementMenu.js': (target) => { target.ShipTooltipMovementMenu = createShipTooltipMovementMenu(target.ShipTooltipMenu); },
     'client/UI/ShipTooltipBallisticsMenu.js': (target) => { target.ShipTooltipBallisticsMenu = createShipTooltipBallisticsMenu(); },
+    // Game page only (batch 44): the five officer pickers (module IIFEs), and four small page files. moveTooltip.js,
+    // botPanel.js and windowevents.js had top-level vars / function declarations (globals) and jQuery ready handlers
+    // (registered here, like combatLog's); windowevents.js also added a window "pageshow" listener while loading.
+    'client/UI/fighterMissionPicker.js': (target) => { target.FighterMissionPicker = createFighterMissionPicker(); },
+    'client/UI/analystPicker.js': (target) => { target.AnalystPicker = createAnalystPicker(); },
+    'client/UI/electricianPicker.js': (target) => { target.ElectricianPicker = createElectricianPicker(); },
+    'client/UI/luckyPicker.js': (target) => { target.LuckyPicker = createLuckyPicker(); },
+    'client/UI/warLeaderPicker.js': (target) => { target.WarLeaderPicker = createWarLeaderPicker(); },
+    'client/UI/moveTooltip.js': (target) => {
+        target.moveTooltipHTML = moveTooltipHTML;
+        registerMoveTooltipBootstrap();
+    },
+    // Legacy registered the ready handler BEFORE assigning window.botPanel (the handler only runs at DOM ready).
+    'client/UI/botPanel.js': (target) => {
+        target.LOG_PANEL_H_KEY = LOG_PANEL_H_KEY;
+        target.LOG_PANEL_H_LARGE_KEY = LOG_PANEL_H_LARGE_KEY;
+        target.LOG_PANEL_H_KEYS_RETIRED = LOG_PANEL_H_KEYS_RETIRED;
+        registerBotPanelBootstrap();
+        target.botPanel = createBotPanel();
+    },
+    'client/UI/replayUI.js': (target) => { target.ReplayUI = createReplayUI(); },
+    'client/windowevents.js': (target) => {
+        target.getWindowDimensions = getWindowDimensions;
+        target.fvGetNavigationType = fvGetNavigationType;
+        target.fvRefreshAfterRestore = fvRefreshAfterRestore;
+        registerWindowEventsBootstrap();
+    },
     'client/UI/SelectFromShips.js': (target) => { target.SelectFromShips = createSelectFromShips(); },
     'client/UI/vortexFacing.js': (target) => {
         target.UI = target.UI || {};

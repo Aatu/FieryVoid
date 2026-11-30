@@ -245,9 +245,15 @@
         "client/UI/SelectFromShips.js": ["SelectFromShips"],
         "client/UI/shipTooltipMenu.js": ["ShipTooltipMenu"],
         "client/UI/shipTooltipInitialOrdersMenu.js": ["ShipTooltipInitialOrdersMenu"],
+        "client/UI/fighterMissionPicker.js": ["FighterMissionPicker"],
+        "client/UI/analystPicker.js": ["AnalystPicker"],
+        "client/UI/electricianPicker.js": ["ElectricianPicker"],
+        "client/UI/luckyPicker.js": ["LuckyPicker"],
+        "client/UI/warLeaderPicker.js": ["WarLeaderPicker"],
         "client/UI/shipTooltipFireMenu.js": ["ShipTooltipFireMenu", "hangarBoxesPerCraftFromUnitSize", "hangarBoxesPerCraftForEntry", "flightRegeneratesWhileDocked", "flightFullRosterCount", "hangarBoxesForQueuedCraft", "hangarUsedBoxesOnBay", "findEligibleCarriersForDock", "findEligibleFlightsForDocking", "isLCVRailSystem", "lcvRailFree", "lcvRailLaunchable", "hasLaunchableLCVRail", "hasLaunchableFighterHangar", "lcvRemainingThrust", "findEligibleLCVRailsForDock", "findEligibleLCVsForRecover", "lcvQueuedDockRail", "clearQueuedLcvDock", "lcvRailLabel", "isDockingBaySystem", "bayShipBoxes", "bayOrderBoxes", "bayOrderClass", "bayShipOrderFor", "bayShipClassThisTurn", "bayShipRateLeft", "bayFreeBoxesForShips", "bayCanTakeShipNow", "isShipDockableInSomeBay", "findEligibleBaysForShipDock", "findEligibleBayShipsForRecover", "bayQueuedDock", "clearQueuedBayShipDock", "bayLaunchableShips", "hasLaunchableBayShip"],
         "client/UI/shipTooltipMovementMenu.js": ["ShipTooltipMovementMenu"],
         "client/UI/ShipTooltipBallisticsMenu.js": ["ShipTooltipBallisticsMenu"],
+        "client/UI/moveTooltip.js": ["moveTooltipHTML"],
         "client/ShipMovementCallbacks.js": ["ShipMovementCallbacks"],
         "client/model/hexagon/Cube.js": [
             "hexagon.Cube"
@@ -258,9 +264,12 @@
         "client/gameRules/SimultaneousMovementRule.js": [
             "SimultaneousMovementRule"
         ],
+        "client/UI/botPanel.js": ["LOG_PANEL_H_KEY", "LOG_PANEL_H_LARGE_KEY", "LOG_PANEL_H_KEYS_RETIRED", "botPanel"],
+        "client/UI/replayUI.js": ["ReplayUI"],
         "client/gamedata.js": [
             "gamedata"
         ],
+        "client/windowevents.js": ["getWindowDimensions", "fvGetNavigationType", "fvRefreshAfterRestore"],
         "client/mathlib.js": [
             "mathlib"
         ],

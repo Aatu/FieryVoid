@@ -41,7 +41,6 @@ declare global {
         /** Still-legacy globals the ported phase strategies read at call time (UI menus, managers, panels). */
         _deploymentSprites: LegacyAny;
         fvFeatures: LegacyAny;
-        ReplayUI: LegacyAny;
         UIManager: LegacyAny;
         /** client/moveLock.js */
         /** client/lobbyEnhancements.js (lobby only) */
@@ -54,16 +53,8 @@ declare global {
         fvSavedOrders: LegacyAny;
         /** client/savedFleets.js */
         savedFleets: LegacyAny;
-        /** the Initial Orders menu's officer pickers (client/UI/*Picker.js) */
-        FighterMissionPicker: LegacyAny;
-        AnalystPicker: LegacyAny;
-        ElectricianPicker: LegacyAny;
-        LuckyPicker: LegacyAny;
-        WarLeaderPicker: LegacyAny;
         /** client/buyHelp.js (lobby) */
         buyHelp: LegacyAny;
-        /** client/UI/botPanel.js */
-        botPanel: LegacyAny;
         /** client/UI/scenarioCard.js */
         scenarioCard: LegacyAny;
     }

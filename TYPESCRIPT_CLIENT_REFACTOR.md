@@ -231,3 +231,12 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `lcvRailLabel` on a non-rail system in a location with 2+ rails returns "LCV Rail <Loc> 0" (indexOf -1).
 - `bayShipClassThisTurn` returns at the first order not for the excluded ship; if its class resolves to '' the bay reads unclaimed even when a later order has a class.
 
+### Officer pickers, `UI/replayUI.js`, `UI/botPanel.js`, `UI/moveTooltip.js`, `windowevents.js` (batch 44)
+- The five pickers duplicate `position()` / `make()` / `header()` and `INSET` verbatim: one shared popover helper.
+- Fighter Mission picker: going back from the key-ship list to the missions does not reposition the popover; `choose` closes before asking `canChoose`, so a refused pick closes silently with no onDone.
+- Lucky picker: `stateChip` asks `officers.luckyArmed(ship)` again per row (render already has it); `luckyDisengage` asked twice per row. Electrician: `if (!b.disabled)` in the click handler is redundant. War Leader: `else if (!ability.order)` treats any falsy order (0) as a Firing-phase ability.
+- moveTooltip: two mouseenters without a mouseleave stack duplicate `#movetooltip` elements and mouseleave removes one; the text is set twice; icons added after DOM ready get no tooltip.
+- botPanel: one throwing `removeItem` in `restoreHeights` skips both stored heights (one try); a stored height is accepted up to `innerHeight` but a drag clamps at `innerHeight - 90`; with `#backDiv`/`#iniGui` missing `toggleExpanded` throws after toggling `large` and the aria/chevron (half-changed panel); calling `initResizeGrip` / `initContextMenuSuppression` again duplicates listeners; `onLogUIClicked` re-declares its parameter with `var`.
+- replayUI: `activate()` twice appends a second `#replayUI` (duplicate ids); truthy non-boolean `replayActive` is kept as is.
+- windowevents: the `navEntries.length` test is redundant under the try/catch; the ready handler binds `gamedata.onCommitClicked`/`onCancelClicked` unbound (their `this` is the button).
+
