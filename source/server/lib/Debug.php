@@ -76,7 +76,59 @@ class Debug
 
         return $logid;
     }
-    
+
+    /**
+     * The error text to send a BROWSER for an exception: getMessage(), unless the exception
+     * came out of the database layer - then a fixed message carrying the log id.
+     *
+     * ⛔ USE THIS, NOT getMessage(), AT EVERY CATCH SITE WHOSE TEXT REACHES A CLIENT.
+     *
+     * WHY (2026-11-30): a reported SQL injection in DBManager::submitEW showed that raw
+     * MariaDB error text is an attack channel, not just untidy. With extractvalue() or
+     * updatexml() an attacker makes MariaDB copy the result of ANY SELECT into its error
+     * message, and every catch site that echoed getMessage() handed that straight back.
+     * Nothing is lost for debugging: the full message, the SQL and the cause chain still go
+     * to fieryvoid.log through self::error(), and the log id in the text finds the entry.
+     *
+     * What counts as a database error here:
+     *  - mysqli_sql_exception (mysqli in STRICT report mode);
+     *  - the usual in-request form: an ErrorException made from a mysqli WARNING by a
+     *    set_error_handler (global.php, Manager.php, ChatManager.php, HelpManager.php).
+     *    DBManager.php runs mysqli_report(MYSQLI_REPORT_ERROR), so the handler throws from
+     *    INSIDE the mysqli call, and PHP prefixes the text with the function name -
+     *    "mysqli_query(): ...", "mysqli::prepare(): ...", "mysqli_stmt::execute(): ...";
+     *  - DBManager's own exceptions, which all start "DBManager:" (the no-handler path - CLI,
+     *    or a masked warning - where DBManager appends the SQL itself).
+     *
+     * ⚠️ Only the TOP exception is tested, on purpose. The code-300 "Database unavailable"
+     * wrappers (Manager::asUnavailable and its ChatManager/HelpManager twins) carry a fixed,
+     * safe message with the raw driver error as their PREVIOUS; walking the chain would
+     * replace that marker. The code is never touched - callers send getCode() themselves.
+     */
+    public static function clientMessage($e)
+    {
+        if (!self::isDatabaseError($e)) {
+            return $e->getMessage();
+        }
+
+        // Memoised in error(): this is the id the catch site already logged under, if it did.
+        $logid = self::error($e);
+
+        return "A database error occurred on the server (log id $logid).";
+    }
+
+    /** See clientMessage(). */
+    public static function isDatabaseError($e)
+    {
+        if ($e instanceof mysqli_sql_exception) {
+            return true;
+        }
+
+        $msg = (string)$e->getMessage();
+
+        return stripos($msg, 'mysqli') === 0 || strpos($msg, 'DBManager:') === 0;
+    }
+
     private static function doLog($msg)
     {
         try {

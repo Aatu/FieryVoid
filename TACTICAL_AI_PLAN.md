@@ -2387,7 +2387,7 @@ with a flight in their arc, best first" - an Interceptor with none is never boos
 * How the bot sees an enemy player's boosted Interceptors depends on what the mask shows of enemy power this turn - not examined.
 * The handler registry and further factions: moved to stage T9 (section 10.10).
 
-### 10.10 Stage T9 - more factions (PLANNED 2026-11-22; the Major factions RELEASED 2026-11-23 - "T9 release" below)
+### 10.10 Stage T9 - more factions (PLANNED 2026-11-22; the Major factions RELEASED 2026-11-23 - "T9 release" below; 18 League / Minor / Other factions RELEASED 2026-11-26 and the work list for the rest - "THE OTHER GROUPS" at the end of this section; Abbai, Abbai (WotCR) and Brakiri RELEASED 2026-11-27 after W1 - "W1 as built")
 
 **The user (2026-11-21):** "now that we have a method of restricting CPU factions, how do we go about expanding this to factions beyond
 EA and Raiders? Campaign work is paused at the moment, so can you make a realistic plan to add more factions as a new Stage T9 (push
@@ -2412,6 +2412,8 @@ factions T9 has added by then.
 4. **The user's play-test** - one game - then the one-line change to `READY_FACTIONS`, and the lobby offers it.
 
 **Where every faction stands (survey of 2026-11-22 - scratch `faction_survey.php`, to become `tests/ai/factionSurvey.php` in T9a).**
+(Historical: for the League, Minor, Ancient and Other groups it is superseded by the 2026-11-26 survey in "THE OTHER GROUPS" at the end of
+this section - E1, E2, E9 and the antimatter half of E4 had landed by then.)
 Every class the lobby offers (not `variantOf` NONE), of all 92 factions, on a small board (the hull at the origin, an enemy Omega 8
 hexes off), asked through AIView's own gates. "Left alone" = weapon mounts the bot never gives an order today, by AIView's reason:
 split = split-shot weapons (`canSplitShots`: the Twin Array family), ammo = an ammunition count without a magazine, rounds = a magazine
@@ -2503,12 +2505,12 @@ before. Ordered by what they unlock in the user's order:
 | E3 | **Magazine rounds outside `BALLISTIC_ROUNDS`** | Kor-Lyan 102 (D-racks 62, mine launchers 10); fighter racks elsewhere (mostly the survey's empty magazines - first CHECK with missiles bought) | Model each round's rules (interceptor, multiwarhead, mines...) or rule it left alone |
 | E4 | **Special hit chance** (`specialHitChanceCalculation`) | Vree 104 (antimatter - their arsenal), Gaim 60 (Packet Torpedo), Raiders 18 (Antiproton Defender), Minbari 11, Minbari Protectorate 4 | Port each family's page formula into AIView - the server's own `calculateHitBase`, as always - and an oracle board per family. **The ANTIMATTER family and the Point Pulsar are done (M3-M5, 2026-11-23: `AIView::PORTED_SPECIAL`)** - the Vree's antimatter guns now pass the fire pair; their turret links (E10) are what is left. Gaim's Packet Torpedo and the rest still to do |
 | E5 | **Hex-targeted weapons** | Pak'ma'ra 43 (Plasma Web), Ipsha 16 (Spark Field), Kor-Lyan 16 (Proximity Laser), Narn 12 (Energy Mine), Brakiri 7 (Gravitic Mine), Hyach 6, Vree 5, Cascor 4 | A hex-choice per family; fire-pair hex boards on T6c's vortex pattern (every hex clicked through the page) |
-| E6 | **A Pre-Firing decider** (phase 5 - "nothing in v1", 5.5) | Minbari 10 (Gravity Net), Brakiri 8 (Gravitic Shifter), Minbari Protectorate 8, Narn 2 (Pulsar Mine) | A new decider and a phase-5 oracle - or rule them left alone for v1 (D4) |
+| E6 | **A Pre-Firing decider** (phase 5 - "nothing in v1", 5.5) | Minbari 10 (Gravity Net), Brakiri 8 (Gravitic Shifter), Minbari Protectorate 8, Narn 2 (Pulsar Mine) | A new decider and a phase-5 oracle - or rule them left alone for v1 (D4). 2026-11-24: the Gravity Net BUILT (M6 - GravityNetDecider, fireOracle replayNets); the Pulsar Mine needed none (it fires by itself - M7 is a movement term); 2026-11-28: the Brakiri Gravitic Shifter BUILT (W10 - GraviticShifterDecider, fireOracle replayShifts) |
 | E7 | **Power models** PowerDecider leaves alone | Pak'ma'ra 14 hulls (Plasma Battery), Ipsha 13 (Mag-Grav), Vorlons 12 (Power Capacitor) | Port each balance into PowerDecider; the orders oracle |
 | E8 | **System handlers** - the section 6 registry, built with the first | shield generators and gravitic shields (Abbai 45 hulls, Brakiri 16) - **BLOCKING: the orders pair over abbai, abbai_old and brakiri (2026-11-22) fails ~400 of 756 situations at every level, every one listed on the page's commit gate "too many active shields" - a CPU fleet would commit a state no player can; a handler must choose the active shields** -, Hyach Computer and Specialists (12), tractor beams (Minbari 11, Streib 5), adaptive armour (Minbari 2, Vorlons 14), self-repair (Ancients), stealth units (Hyach 2, Torvalus 6), HK control nodes (Orieni 16), diffusers (EA 2, Shadows) | For each: a RULING "the default is fine" (most passive ones) or a small handler. Stealth needs a real decision (firing reveals the unit) |
 | E9 | **Exclusive fighter weapons** | Centauri 12, Raiders / Brakiri / Cascor / Centauri (WotCR) / Yolu 6 | Choose one of a craft's exclusive weapons (weaponManager.checkConflictingFireOrder) |
 | E10 | **Angular-spread turret links** | Vree 16, Walkers 12 | The page's linked-turret rule (getLinkedFiringBlock) - with E4, the Vree project |
-| E11 | Odds and ends | Drazi Particle Cutter (sustained) 6, Kor-Lyan Limpet Bore (special targeting) 8, Gaim 1 special arc | One by one, when a faction needs them |
+| E11 | Odds and ends | Drazi Particle Cutter (sustained) 6 (✅ W2, 2026-11-27), Kor-Lyan Limpet Bore (special targeting) 8, Gaim 1 special arc | One by one, when a faction needs them |
 
 Not needed: boarding (Marines, grappling claws), weapons that fire by themselves (Hyach Interdictors: the server fires them), jammers and
 other passive defences (the hit formula the bot asks already counts them), bases and OSATs (not offered for a CPU slot).
@@ -2568,7 +2570,7 @@ Dilgar Delegor): they "can and should always Ram, and can ignore the normal cond
 gains for free: Abbai 57% -> 96%, Corillani 58% -> 96%, Deneth 40% -> 100%, Llort 86% -> 91%, Drazi 78% -> 82%, Gaim 49% -> 75%.
 Dilgar stays 95% (its 4 Point Pulsars are E4 - a special hit formula - not E1).
 
-#### ⭐ MAJOR FACTIONS - AI STATUS AT A GLANCE (kept current; last updated 2026-11-24, after M2 Hunter-Killers)
+#### ⭐ MAJOR FACTIONS - AI STATUS AT A GLANCE (kept current; last updated 2026-11-27, after G1)
 
 **All nine are on `READY_FACTIONS`** - a CPU player can field them, the lobby offers them, and auto-compose builds their fleets.
 
@@ -2577,22 +2579,24 @@ movement (ordinary and gravitic drives, overthrust, turn shortening, extended tu
 mine avoidance, enemy-move forecasting at Normal/Hard); power (deficits, Hard boosts); EW (OEW/DEW/CCEW, lock rules, jammer-aware); direct
 fire with focus and interception modelled; ballistic launches (magazine racks, old-style racks, fighter racks with missiles aboard); Ballistic
 Torpedoes (volleys priced as the server resolves them, backed by OEW - M8); antimatter weapons (damage priced by the roll - M3/M4) and Point
-Pulsars (M5); fighter flights (strike / intercept / escort, jinking, coverage search); split-shot weapons (plain mode; Hard splits where it pays); limited-ammo
+Pulsars (M5); pulse weapons priced at the engine's own pulse count (G1); accelerators charged as players charge them - or fired on the move
+where that does more a turn (G1); fighter flights (strike / intercept / escort, jinking, coverage search); split-shot weapons (plain mode; Hard splits where it pays); limited-ammo
 weapons (fire until empty); exclusive fighter guns (big gun at ships, paired guns at fighters); ramming (designed rammers always, the
 Desperate rule otherwise); Hunter-Killers (deployed docked and spread over the carriers, launched from turn 1, hunting and ramming the largest
-ships first - M2); surrender and jump-out; Easy / Normal / Hard; auto-composed fleets (official and semi-custom units, never custom; HK space
-filled at least half where the points allow).
+ships first - M2); Gravity Nets in Pre-Firing (each net at the unit and hex that best improve the trade - locks, arcs, range and damaged
+sections all in it - M6); Pulsar Mines (a G'Karith moving first ends with enemy flights in their reach - M7); split-arc Twin Arrays (M10); Adaptive Armour (M13); dry flights home to reload and out again when full (M11); surrender and jump-out; Easy / Normal / Hard; auto-composed fleets (official and semi-custom units, never custom; HK space
+filled at least half where the points allow; missile flights with a half load of Basic missiles - M12).
 
 | Faction | Weapon mounts the AI fires | Special kit the AI uses | Units HIDDEN from CPU fleets | Idle (left alone) - still to build | Proof |
 |---|---|---|---|---|---|
-| Earth Alliance | 95% | Interceptors (Hard turns them offensive vs fighter-heavy fleets), magazine missile racks, Thunderbolt linked racks | Lamprey breaching pod (M1) | Molecular Slicer, 2 mounts (M9) | T2-T8 gates; released T7 |
-| Earth Alliance (Early) | 92% | Raptor gatlings (E2); auto-compose fixed for its semi-custom jump-engine hulls | - | (fighter racks carry missiles only when bought - M12) | 20/20 + 4/4 self-play |
-| Centauri Republic | 97% | Twin Arrays (E1), Sitara / Rutarian Ion Bolts (E9), Razarik torpedo racks when bought, Ballistic Torpedoes (M8: 1-3 a turn at one target, Hard two; 1-2 OEW behind them) | Scion breaching pod (M1) | split-arc Twin Array, 2 (M10); Unreliable Twin Array fires whole only (a page gap); Dargan Chameleon (ruled: ignore) | 20/20 + 4/4 + 2 targeted; M8 gates + 6 torpedo self-play games |
+| Earth Alliance | 95% | Interceptors (Hard turns them offensive vs fighter-heavy fleets), magazine missile racks, Thunderbolt linked racks; auto-composed Gamma Starfuries carry a half load (M12) | Lamprey breaching pod (M1); Omega Epsilon (Molecular Slicer - M9, hidden by ruling) | - | T2-T8 gates; released T7 |
+| Earth Alliance (Early) | 92% | Raptor gatlings (E2); auto-compose fixed for its semi-custom jump-engine hulls; auto-composed Atlas Starfuries carry a half load (M12) | - | - | 20/20 + 4/4 self-play |
+| Centauri Republic | 97% | Twin Arrays (E1), Sitara / Rutarian Ion Bolts (E9), Razarik torpedo racks when bought, Ballistic Torpedoes (M8: 1-3 a turn at one target, Hard two; 1-2 OEW behind them) | Scion breaching pod (M1) Unreliable Twin Array fires whole only (a page gap); Dargan Chameleon (ruled: ignore). Split-arc Twin Arrays fired since M10 | 20/20 + 4/4 + 2 targeted; M8 gates + 6 torpedo self-play games |
 | Centauri Republic (WotCR) | 99% | Phalan Plasma Guns (E9), fighter missile racks when bought | - | - | 20/20 + 4/4 + 1 targeted |
-| Dilgar Imperium | 97% | Delegor designed-to-ram, Bomb Racks (E2), fighter missile racks when bought, Point Pulsars (M5) | Jortavo breaching pod (M1) | (fighter racks carry missiles only when bought - M12) | 20/20 + 4/4; M5 gates + 1 Ochlavita game |
-| Minbari Federation | 98% | gravitic hulls, Jammer-aware EW, EM Shield counted in damage estimates, Antimatter Converters (M4: damage by the roll, the pulse premium on its floors) | breaching pod (M1) | Gravity Net, 10 (M6 - ruled, not built); Adaptive Armour at defaults (M13); Tractor Beam (ruled: ignore) | 20/20 + 4/4; M4 gates + 1 Sharaal/Tigara game |
-| Narn Regime | 96% | Twin Arrays (E1), Energy Mines (aimed with spacing), Tarza torpedo racks when bought | Tra'Kha breaching pods, armed and not (M1) | Pulsar Mine, 2 (M7) | 20/20 + 4/4 + 2 mine games |
-| Orieni Imperium | 98% | gatlings on Templar / High Templar / Uplift (E2), Class-S / SO ship racks (E2), Hunter-Killers (M2: docked at deployment and spread over the carriers, launched from turn 1, rams at the largest ships; Uncontrolled ones left to the server; auto-compose buys them) | - | (fighter racks only when bought - M12) | 20/20 + 2 targeted; ShipMover pair 56 hulls + the HK hulls; M2 gates + 13 HK self-play games |
+| Dilgar Imperium | 97% | Delegor designed-to-ram, Bomb Racks (E2), fighter missile racks when bought, Point Pulsars (M5) | Jortavo breaching pod (M1) | (its missile flight, the Thorun AM, is rare - never auto-composed) | 20/20 + 4/4; M5 gates + 1 Ochlavita game |
+| Minbari Federation | 98% (+ the 10 Gravity Nets, which the survey still counts idle) | gravitic hulls, Jammer-aware EW, EM Shield counted in damage estimates, Antimatter Converters (M4: damage by the roll, the pulse premium on its floors), Gravity Nets (M6: Rogata, Shargoti, Troligan - Pre-Firing, by the trade) | breaching pod (M1) | Tractor Beam (ruled: ignore). Adaptive Armour set since M13 (White Star: points as it is hit - it has no pre-allocated ones) | 20/20 + 4/4; M4 gates + 1 Sharaal/Tigara game; M6 gates + self-play |
+| Narn Regime | 96% (+ the 2 Pulsar Mines, which fire by themselves) | Twin Arrays (E1), Energy Mines (aimed with spacing), Tarza torpedo racks when bought, Pulsar Mines (M7: the G'Karith charges enemy flights that move after it) | Tra'Kha breaching pods, armed and not (M1) | - | 20/20 + 4/4 + 2 mine games; M7 gates + self-play |
+| Orieni Imperium | 98% | gatlings on Templar / High Templar / Uplift (E2), Class-S / SO ship racks (E2), Hunter-Killers (M2: docked at deployment and spread over the carriers, launched from turn 1, rams at the largest ships; Uncontrolled ones left to the server; auto-compose buys them) | - | - (High Templars auto-composed with a half load - M12; spent Templars go home to reload - M11, not yet seen in self-play) | 20/20 + 2 targeted; ShipMover pair 56 hulls + the HK hulls; M2 gates + 13 HK self-play games |
 | Raiders | 99% | Twin Arrays (E1), Privateer Phalan Plasma Guns (E9), Antiproton Defenders (M3 - the Jia is back, Vastar / Vasy fire theirs) | breaching pod (M1) | Grappling Claw, 2 (M14) | T2-T8 gates; released T7; M3 gates + 1 Jia/Vastar/Vasy game |
 
 ("Weapon mounts the AI fires": the survey's share, hidden units left out, fighter racks counted EMPTY - with missiles bought they fire too.)
@@ -2600,13 +2604,13 @@ filled at least half where the points allow).
 **Still to build for the Major factions, in a sensible order** (details and the user's rulings: "Missing systems" below):
 1. ~~**M8 Ballistic Torpedo split**~~ - BUILT 2026-11-23 ("M8 and M3-M5 as built" below).
 2. ~~**M4 / M5 / M3 special hit formulas**~~ - BUILT 2026-11-23, the Jia unhidden (same section).
-3. **M6 Gravity Net + M7 Pulsar Mine** - a Pre-Firing decider (E6); both ruled (OEW-judged pull/push; Pulsar Mine against fighters).
+3. ~~**M6 Gravity Net + M7 Pulsar Mine**~~ - BUILT 2026-11-24 ("M6 Gravity Net and M7 Pulsar Mine as built" below): a Pre-Firing decider for the nets; the Pulsar Mine fires by itself, so M7 is a movement term.
 4. ~~**M2 Hunter-Killers** (Orieni)~~ - BUILT 2026-11-24 ("M2 Hunter-Killers as built" below), the HK flights unhidden; with it a JumpDecider fix (turn-1 jump-outs).
 5. **M1 Marines** - boarding; unhides 45 boarding craft across all factions.
-6. **M13 Adaptive Armour** (Minbari), **M12 missiles for auto-composed fighters**, **M11 reloading at a carrier**, **M9 Molecular Slicer**, **M10 split-arc Twin Array**, **M14 Grappling Claw** - smaller items.
+6. ~~**M13 Adaptive Armour**, **M12 missiles for auto-composed fighters**, **M11 reloading at a carrier**, **M10 split-arc Twin Array**~~ - BUILT 2026-11-24 ("M9-M13 as built" below; M11 still owes a self-play game). **M9 Molecular Slicer** - HIDDEN by ruling (the Omega Epsilon). **M14 Grappling Claw** - with M1 (ruled: "the same attack").
 7. **The user's play-test** of the seven factions released in T9.
 
-✅ Found at M8 and FIXED the same day: a **Hard extended-turn loop** on a ship that has lost or crippled side thrusters (begin, cancel for 'thrusters', begin again, every turn) - "M8 follow-ups" below; it was also manoeuvreHarness's two "known pre-existing" D failures.
+✅ Found at M8 and FIXED the same day: a **Hard extended-turn loop** on a ship that has lost or crippled side thrusters (begin, cancel for 'thrusters', begin again, every turn) - "M8 follow-ups" below; it was also manoeuvreHarness's two "known pre-existing" D failures. ✅ A SECOND cause (ROLLED or pivoting ships - the prediction never saw next turn's start rows) found and fixed 2026-11-26 - "The Hard extended-turn loop, second cause" in "THE OTHER GROUPS" below.
 
 #### T9 release (2026-11-23, second session) - the user's answers, what was built, and the Major factions released
 
@@ -2693,15 +2697,15 @@ mirror): taking the line out of both unhides the units.
 | M3 | **Antiproton Defender** (special hit formula, E4) | ✅ BUILT 2026-11-23 - fired; the line OUT of both lists (the Jia is back) | Raiders' Jia (6 mounts) and Vastar / Vasy (12) | (no input needed) | done - "M8 and M3-M5 as built" |
 | M4 | **Antimatter Converter** (special hit, E4) | ✅ BUILT 2026-11-23 - fired, damage priced by the roll, the pulse premium on its floors | Minbari 11 | the user, 2026-11-23: it "doesn't actually use the specialHitChanceCalculation ... in practice"; its damage "does benefit from better hit chances though, so just add a hit chance premium like we do with Pulse weapons" | done |
 | M5 | **Point Pulsar** (special hit, E4) | ✅ BUILT 2026-11-23 - fired in its plain mode (three orders, one a gun) | Dilgar 4 | (no input needed) | done |
-| M6 | **Gravity Net** (Pre-Firing, E6) | idle | Minbari 10 | both: judged by OEW - pull an enemy ship into the heavy-weapon arcs of the bot's ships that hold a lock on it, or push an enemy ship out of the heavy-weapon arcs it has on the bot's ships it holds a lock on (the user, 2026-11-23). S (largest move wins) / P (this net wins) not ruled separately | a Pre-Firing decider (E6): the net's move hexes priced by the bot's locked heavy guns gained / the enemy's locked heavy guns lost |
-| M7 | **Pulsar Mine** (Pre-Firing, E6) | idle | Narn 2 (G'Karith) | scare fighters off; charge into enemy fighters when the G'Karith moves first - it triggers as they move, starting in its range | E6 |
+| M6 | **Gravity Net** (Pre-Firing, E6) | ✅ BUILT 2026-11-24 - GravityNetDecider (Pre-Firing): each net at the unit and hex that best improve the trade | Minbari 10 | both: judged by OEW - pull an enemy ship into the heavy-weapon arcs of the bot's ships that hold a lock on it, or push an enemy ship out of the heavy-weapon arcs it has on the bot's ships it holds a lock on (the user, 2026-11-23). S (largest move wins) / P (this net wins) not ruled separately | done - "M6 Gravity Net and M7 Pulsar Mine as built" (2026-11-24: also a damaged side to the guns, and range against light guns; S mode always) |
+| M7 | **Pulsar Mine** (Pre-Firing, E6) | ✅ BUILT 2026-11-24 - a movement term (the mine fires by itself): ShipDecider::pulsarFire | Narn 2 (G'Karith) | scare fighters off; charge into enemy fighters when the G'Karith moves first - it triggers as they move, starting in its range | done - "M6 Gravity Net and M7 Pulsar Mine as built" (the JaStat base: no movement; its mines stay on) |
 | M8 | **Ballistic Torpedo** (splits by default) | ✅ BUILT 2026-11-23 | Centauri 3 | 2-3 at one or two ships, or 3-6 at a flight (separate fighters), backed by 1-2 OEW; Easy/Normal 1-3 a turn at one target, Hard splits more | done - "M8 and M3-M5 as built" |
-| M9 | **Molecular Slicer** (splits by default) | idle | EA 2 | - | with M8 |
-| M10 | **Twin Array with split arcs** | idle ('special arcs') | Centauri 2 | - | E11 |
-| M11 | **Reloading at a carrier** (Hangar Ops) | gatlings and fighter racks run dry and stay dry | every gatling flight, every fighter rack | "if possible ... order fighters with empty gatling guns to go and reload in carriers but this is very rare"; ships with an ordnance supply could reload fighters' missiles and torpedoes | a FlightDecider "home to reload" + docking |
-| M12 | **Fighter missiles in an auto-composed fleet** | `FleetComposer` buys plain units - a fighter rack carries nothing (a creator's fleet carries what was bought) | every rack-armed flight FleetComposer buys | - | buy missiles in FleetComposer (they are bought as enhancements / ammo) |
-| M13 | **Adaptive Armour** | defaults (nothing allocated) | Minbari 2 hulls | points to the most numerous enemy weapon class (rams ignored), the rest as the ship is hit, up to the maximum | an Initial Orders handler |
-| M14 | **Grappling Claw** (boarding) | idle | Raiders 2 | - | with M1 |
+| M9 | **Molecular Slicer** (splits by default) | HIDDEN 2026-11-24 (ruled: "a very complex Ancient weapon") - `'unit'` entries in both lists | EA Omega Epsilon (+ Shadows, customs) | - | its own handler, later (Ancients) |
+| M10 | **Twin Array with split arcs** | ✅ BUILT 2026-11-24 - AIView asks every arc | Centauri 2 (Primus MD) | - | done - "M9-M13 as built" |
+| M11 | **Reloading at a carrier** (Hangar Ops) | ✅ BUILT 2026-11-24 (harness-proven; self-play OWED) - home when dry, dock, relaunch when full | every gatling flight, every fighter rack (missiles only with a bought Ordnance Reserve) | ruled 2026-11-24: home when DRY, out when FULL, no Ordnance Reserve for auto-compose | done - "M9-M13 as built" |
+| M12 | **Fighter missiles in an auto-composed fleet** | ✅ BUILT 2026-11-24 - a HALF load of Basic (Dogfight where none) | every rack-armed flight FleetComposer buys (9 classes) | ruled 2026-11-24: half load, Basic | done - "M9-M13 as built" |
+| M13 | **Adaptive Armour** | ✅ BUILT 2026-11-24 - AdaptiveArmourDecider (Initial Orders) | Minbari 2 hulls (Vorlons too, when released) | points to the most numerous enemy weapon class (rams ignored), the rest as the ship is hit, up to the maximum | done - "M9-M13 as built" |
+| M14 | **Grappling Claw** (boarding) | idle - SKIPPED this release (ruled 2026-11-24: "can be done together with M1 Marines later") | Raiders 2 | - | with M1 |
 | M15 | **Exclusive BALLISTIC weapons** | idle (`weaponBlock`) | none in the released factions | - | a conflict rule in BallisticDecider (as E9's) |
 | M16 | **Magazine-fed direct fire** (`AmmoDirectWeapon`) | idle | none in the released factions | - | E2's magazine half |
 | - | Tractor Beam / Self-Repair / Chameleon Sensors | no code - ruled | Minbari, Raiders, Centauri | "ignore" / "fine at defaults" / "ignore for now" | none |
@@ -2842,6 +2846,1338 @@ speed 4-6 and were shot down with no ram) and the HEAD comparison game were dele
 through HangarDecider before calling it; teaching the page's Auto-Deploy to queue the docks is a client change, not built. HK flights do not share
 out targets between them (each prices its own ram, capped at the target's health) - several flights may go for one capital ship.
 
+#### M6 Gravity Net and M7 Pulsar Mine as built (2026-11-24) - uncommitted
+
+**The user's request (2026-11-24):** "M6 Gravity Net + M7 Pulsar Mine - a Pre-Firing decider (E6); both ruled (OEW-judged pull/push; Pulsar Mine against
+fighters). A couple of other uses for Gravity Net is to get an angle on a damage side of an enemy (can still be OEW led decision initially, but if we can
+move to get hits on the damage section all the better). Or, if an enemy has OEW lock and lots of light weapons with high range penalty then I might want
+to just move them as far away as possible to reduce their hit chances. Pulsar mine behaviour is just as noted before, although one thing to bear in mind
+is that the Narn JaStat base uses them as well. It doesn't move though, so when we add bases to AI players use it won't have to think about moving closer
+to enemy fighters etc."
+
+**Two corrections the same day:** the Shargoti (2 nets) and Troligan (6) are CAPITAL ships (FV's `BaseShip` is the ordinary ship class, not a starbase) -
+both fly for the bot already and may net anything up to a capital ship; the Rogata (HCV, 2 nets) only HCVs and smaller, and flights. And a suspected
+engine bug in the Pulsar Mine (fighters judged against the G'Karith's start or end hex by their place in the unit list) is NOT one: `TacGamedata::
+onConstructed` sorts the units into initiative order on every load (`doSortShips`), so the list order IS the movement order - a flight that moved before
+the G'Karith is judged against where it began, one that moves after against where it ends, the tabletop rule. Nothing changed in the engine.
+
+**Found on the way:** the Pulsar Mine is `autoFireOnly` - the SERVER fires it (`PulsarMine::beforePreFiringOrderResolution`), so M7 is a movement
+decision, not a Pre-Firing one. Only the Gravity Net needs the phase-5 decider.
+
+| Item | As built | Proof |
+|---|---|---|
+| Pre-Firing (phase 5) | `TacticalAI::play` phase 5 -> NEW `ai/deciders/GravityNetDecider.php` (autoload +1 line; `fvbuild -Autoload`). A seat is owed the phase only with a pre-firing weapon ready (MovementGamePhase); every other bot still plays it on the fallback. tac_ai_log: "Gravity Nets: <ship> net #id (move d) at <unit> -> q,r (chance%, trade +g) ... (N units, H hexes priced, s.ss s)" | self-play below |
+| The page's two clicks | `AIView::netShot` (weaponManager.targetShip -> GravityNet.doMultipleFireOrders: Pre-Firing, the net whole / on / loaded / no order this turn, the unit able to fire (unitBlock), an ENEMY - the page lets a player net an ally, the bot does not - not a mine nor Enormous, fire control, clear line, arc, range, chance >= 1 at the engine's own formula: `GravityNet::calculateHitBase`'s -15 at a gravitic or Ancient unit), `netHex` (targetHex: the hex in the net's arc FROM THE SHOOTER, the line from the shooter clear - a blocked one ends the page's click - the range; then validateTargetMoveHex: within the Move Distance of the unit, the line from the unit clear, not a blocked hex), `netReach` (the d6 the server rolls each Movement phase, shown from Pre-Firing on - GravityNet::onIndividualNotesLoaded), `netWhy`. The orders (`GravityNetDecider::systems`): both 'prefiring', mode 1 (S): at the unit, one shot, 'gravitic', note 'Split'; at no unit, the hex in x / y, the net's shots, 'gravNetMoveHex', note 'split' | fire pair `fireHarness.php --phase=5` (NEW: net boards - each hull with nets at the origin, the TARGETS + a gravitic Rogata within 1-9 hexes, Move Distances 0-6, nets off / shot away / reloading, random EW, a rock one board in three) + `fireOracle.js replayNets` (NEW): Minbari, 40 rounds a hull, Normal and Hard - 120 boards, 2,000 net/unit pairings: 338 shots built exactly as the bot has them (page minus server 0; 9 more on a section EDGE priced apart, counted), 1,650 both refuse; 27,713 move hexes clicked after the first order, every one as `netHex` says; 93 planned nets clicked in, both orders identical; `Firing::validateFireOrders` keeps both orders of every one |
+| The measure (all four uses at once) | For each enemy a net can hit and MOVE (`GravityNet::beforeDamage`'s size rule: the net's ship Enormous or no smaller), every hex it could be put in - on the map (the page does not ask) and legal for at least one net - is priced as the "best trade" ShipDecider moves by (the T5a ruling): the bot's units' fire this Fire phase (each gun at its best enemy, none counted past what finishes a unit - `ShipDecider::removed`; each enemy's health and worth FROM THE SHOOTER'S SIDE - `targetsFrom`, the section its hits go through) less `shipDanger` x the moved unit's own fire at the bot's units (shared out the same way, each unit's health from the enemy's side); speed, heading and facing kept, as `doGravityNetMove` keeps them. LOCKS are in every estimate (the real hit formula), so "into the arcs of ships with a lock" and "out of the arcs it has on ships it has locked" fall out of it; the RANGE penalty too ("as far away as possible" from light, range-hungry guns); a lost or damaged section turned to the guns raises the worth of every point ("an angle on a damage side") | NEW `tests/ai/gravityNetHarness.php`: A (an HCV abeam an Omega that holds a lock, out of every Heavy Laser's arc: netted into one - Normal, Hard, Easy), B (the bot's guns spent: an HCV locked on a Sharlin is netted to where its fire at the bot is least, below where it stood), C (an HCV's aft shot away: netted so the Rogata's shots go through the lost aft - gain 183, against 73 for the same board with the aft whole), D (a Tethys locked on a Rogata pushed where its fire is less, never nearer), E (an enemy far from everything: no net), F (a Rogata never nets a capital ship; a Troligan may) |
+| Which nets, and two at one unit | Greedy: the net, unit and hex that ADD most - the move's trade times the net's chance; the server moves a unit by ONE net, the HITTING one with the largest Move Distance (`GravityNetHandler`, S mode; the first of equals in the game's unit order), so a second net at the same unit adds only when the first misses (`expected()`) - while that is at least `AIConfig::GRAVNET_MIN_GAIN` (10 points of value: a net reloads in two turns; the implementer's figure). A net shot from exactly between two of the unit's sections under `FIRE_MIN_CHANCE_EDGE` (20) is not planned (the page prices it on one profile - found by the oracle: a 5% edge shot the page would not make). Mode always S (P only matters against another side's net on the same unit) | gravityNetHarness G (the formula; a Troligan's later nets at one Hyperion add no more than its first) and H (every planned row a legal netShot + netHex on the map, worth the floor, a net once) |
+| Levels, time | Skill `gravityNets` - every level (no split was ruled), legacy off. The pricing has its own CPU budget, `AIConfig::GRAVNET_DECISION_SECONDS` 2.0 (`GravityNetDecider::$budget`; 0 in the harnesses): units nearest the nets first, hexes nearest first, the rest left unpriced when it runs out | gravityNetHarness H (legacy nets nothing), I (a budget too small prices nothing and says so), J (the two orders; ShipPayload + validateFireOrders keep both, the hex survives the POST) |
+| M7 - the G'Karith charges | `ShipDecider::context` lists the ship's Pulsar Mines (whole, switched on) and, for each enemy flight YET TO MOVE, what one attack should do to a craft (`AIView::pulsarAttack`: the engine's own order - 'prefiring', called at a craft - priced by the engine's formula; range penalty 0 and jinking ignored, so where either stands does not change it). `fireTerms` adds `pulsarFire`: for each end state, every such flight whose START hex (where it stands now - it starts its move there) is within the mine's 2 hexes, in its arc from the end facing (dead ahead when it shares the hex, as the engine has it) and on a clear line (`ShipDecider::pulsarReaches`) - once a craft, up to the mine's 18 attacks - shared out by `removed()` with the guns. A flight that has already moved was judged from where the ship BEGAN: nothing the ship does changes it. Skill `pulsarCharge` every level, legacy off. The danger of standing next to the fighters is ShipDecider's as ever | gravityNetHarness P1 (a G'Karith moving first, a flight 5 hexes off yet to move: ends 1-2 hexes from the flight's start with it in a mine's arc at Normal, Hard and Easy - 7-8 hexes off without the skill), P2 (the flight has moved: nothing), P3 (mines switched off; legacy: nothing), P4 - THE ENGINE'S OWN ATTACKS on 400 random boards (`PulsarMine::beforePreFiringOrderResolution` with the G'Karith moved first at a random facing, a flight within 5 hexes): a flight that stays put is attacked EXACTLY when the bot counts its hex (200 boards, 49 in the G'Karith's own hex), one that flies is attacked whenever the bot counts it (57 more attacked on their way only - a path the bot cannot know), and every attack priced at the engine's chance |
+| M7 - power | NO CHANGE NEEDED: Hard's boost (`PowerDecider::idle`) switches a one-turn gun off only when it reaches no enemy at the closest the two could come this turn (`reaches`) - a Pulsar Mine with an enemy flight that could come within its 2 hexes stays on; one with none in reach may pay for a boost, and is loaded again next turn (`Weapon::calculateLoading`). The JaStat base: bases get no movement, and its mines stay on by default (bases have no power decision yet - 10.5's gap) | gravityNetHarness P5 (a flight 6 hexes off: no mine off; 40 off: both may go) |
+
+**Gates (2026-11-24):** NEW gravityNetHarness 1,075 checks (A-J, P1-P5); six mutants (prepended) all caught - no size rule (F), no danger term (B/D),
+backup nets counted independently (G), moved flights charged (P2), the same-hex arc rule dropped (P4: 29), no offence term (A/C). Fire pair `--phase=5`
+over Minbari, 40 rounds a hull, Normal and Hard: 0 differences (above). levels 348, manoeuvre 524, ram 121, withdrawal 124, hangar 29 - all PASS, the
+counts of the M2 gates. Time: a Troligan's six nets at one Hyperion, 100 hexes priced, 0.13 CPU s (the harness, under load). Engine code untouched
+(the replay corpus was not re-run).
+
+**Self-play (`--budget=0`, kept):** 6198 / 6200 Narn (G'Karith + G'Quan) v EA (Omega + 2 Starfury flights), 24x16 - PASS, 0 AI defects; the
+G'Karith's mines attacked 30 craft over 7 turns, 27 hits. 6199 / 6201 Minbari (Rogata x2 + Shargoti) v EA (Omega, Hyperion, OlympusBeta, Tethys,
+Starfuries) - PASS (34 and 26 turns; Minbari ahead 79% v 14% and 42% v 0% of fleet value), 0 AI defects, every submission accepted; nets fired on 21
+turns at the OlympusBeta, Tethys, Hyperion and the Starfury flight (5-85% chances), 10 hits, and every hit made the server's 'prefire' movement row at
+exactly the planned hex (9 rows: on 6199's turn 8 two nets hit the Tethys and the server used the larger Move Distance's hex, as `expected()` models it).
+
+**The user's follow-ups (2026-11-24, same day) - BUILT:**
+
+| Ruling | As built | Proof |
+|---|---|---|
+| "a HARD CPU player will consider whether moving allies is advantageous and attempt to do so. Easy and Normal can skip this" | Skill `netAllies` (Hard only). `GravityNetDecider::friends` - the bot's own units and its teammates' (no Huge terrain, isTargetableBy) - join the targets, and the board's friendly side at Hard is all of them (their guns count when an enemy is netted into their arcs, and the enemy's fire at them as danger). `friendTrade`: a friend put in a hex is priced by its own fire there less shipDanger x EVERY enemy's fire at the friendly side with it there (each enemy's guns shared out over the friends, each friend's health from that enemy's side). `AIView::netShot($unit, $net, $target, $allies)`: with $allies a friendly unit may be the target, never the net's own ship - the page's rule (a canTargetAll weapon: a click on a friend targets it - PhaseStrategy / gamedata.canTargetAlly). The chance at a friend is the engine's: no lock on it (Initial Orders puts none), so the range penalty is doubled | gravityNetHarness K: an OlympusBeta - the bot's own, and a teammate's (player 3, team 1) - 5 hexes in front of an Omega's locked Heavy Lasers (the Omega too big to net): Hard nets it to where the Omega's fire at the side is less; Normal and Easy never net a friend; Hard with the skill off nets none. Fire pair `--phase=5` now puts a bot OlympusBeta and a teammate's Tethys on every board: 1,440 net/friend pairings, 342 shots built exactly as `netShot` has them; Hard planned 97 nets at friends, every one clicked through the page identical (Normal: none) |
+| "The minimum hit chance I think should be 15%" | `AIConfig::GRAVNET_MIN_CHANCE` 15: no net at a lower chance, every level (and still none under FIRE_MIN_CHANCE_EDGE 20 from a section edge) | gravityNetHarness L: a long shot (14 hexes, lock 1: 10%) worth a net without the floor (adds 22) is not taken - the floor removed as a mutant fails it 4 times; every planned row of every board checked >= 15 (also in the fire pair) |
+| "Please correct this also" (the ProtectorateRogata) | `minbari_protectorate/ProtectorateRogata.php`: `phpclass` "Rogata" -> "ProtectorateRogata" (it shared the Minbari Rogata's, so a page building it merged the Minbari blueprint, and the server built a bought one AS a Minbari Rogata). Statics regenerated (`fvbuild -Statics`: Minbari Protectorate.json now carries ProtectorateRogata; Minbari Federation.json's Rogata unchanged). ⚠️ Games and saved fleets that already hold one stored "Rogata": they stay Minbari Rogatas, as they always loaded - only new purchases change | ship-data validator PASS (2,740 ships, no new finding); the fire pair over minbari_protectorate now runs clean (it threw on every ProtectorateRogata board) |
+
+Gates after the follow-ups: gravityNetHarness 1,163 (K, L new); eight mutants all caught (the six above, plus no floor - L, Hard's allies off - K,
+allies at every level - K at Normal/Easy, a friend's danger term dropped - K); fire pair `--phase=5` over minbari + minbari_protectorate, 40 rounds a
+hull, Normal and Hard: 200 boards, 5,040 pairings, 1,009 shots identical (page minus server 0; 20 on an edge counted), 76,959 move hexes as `netHex`
+says, 208 / 286 planned nets clicked in identical - 0 differences. Replay corpus (for the ship-data change): 243 passed, 0 failed. levels 348, ship-data validator PASS.
+
+Seen while checking it, NOT changed: three Nexus "Refit" hulls also declare their predecessor's phpclass (NexusBrixadii/breachingPodBrixadiiB ->
+breachingPodBrixadii, NexusMakar/MakarIkrunRefit -> MakarIkrun, QomYominAuxMinesweeperRefit -> QomYominAuxMinesweeper), each beside an `_old` file of
+that class - it looks deliberate (old games keep loading); left alone.
+
+**Not built (noted):** next turn
+(the netted unit keeps its speed and heading from the new hex); the bot's own missiles already in flight at a netted unit; Initial Orders' EW does
+not plan locks for the nets, and Movement does not move a net ship to set up a net shot; the bot's flights price an ENEMY Pulsar Mine at their end
+hex only (as before - an enemy G'Karith's mines are a plain gun to them), not along their path or by who moves first. The faction survey still counts
+Gravity Nets and Pulsar Mines as idle mounts (it reads the Fire-phase `weaponBlock` - 'pre-firing weapon').
+
+**Found (FIXED the same day at the user's request - the follow-ups above):** `minbari_protectorate/ProtectorateRogata.php` declared `phpclass =
+"Rogata"` - the Minbari Rogata's - so a page building it merged the Minbari Rogata's blueprint: its system ids did not line up (fireOracle.js: "Cannot
+set properties of undefined (setting 'Move Distance')" on every board).
+
+#### M9-M13 as built (2026-11-24, second session) - uncommitted
+
+**The user's request (2026-11-24):** "continue working through the Missing Systems ... M13 Adaptive Armour (Minbari), M12 missiles for auto-composed
+fighters, M11 reloading at a carrier, M10 split-arc Twin Array - smaller items. Also, I'm skipping the Grappling Claw and Molecular Slicer in this
+release: M14 Grappling Claw can be done together with M1 Marines later, since they both essentially inflict the same attack as each other. M9 Molecular
+Slicer is actually a very complex Ancient weapon, add it to CPU_MISSING_SYSTEMS to hide the EA ships with it for now."
+
+**Asked and ruled the same day:** M12 - a HALF load of BASIC missiles (not full, not a mix by role); M11 - home when DRY (no usable gun left), out again
+when FULL (or nothing more can reload); no Ordnance Reserve (HANG_ORD) for auto-composed carriers.
+
+| Item | As built | Proof |
+|---|---|---|
+| M9 Molecular Slicer - hidden | The list's second field is now WHAT it hides: `'flight'` (a flight carrying it - Marines, as before) or `'unit'` (NEW: any unit carrying it, whatever else it carries). `MolecularSlicerBeamL/M/H/A` => `('Molecular Slicer', 'unit')` in `AIConfig::CPU_MISSING_SYSTEMS` AND its MIRROR gamelobby.js `CPU_MISSING_SYSTEMS` / `cpuMissingSystemBlock` (legacy lobby bundle rebuilt). Hides the EA Omega Epsilon (the only released unit with one) and, outside READY_FACTIONS, every Shadow slicer hull and 8 customs. Unhide = take the four lines out of BOTH | Lobby/server parity over every blueprint (scratch parity/missingPhp.php + missingJs.js): 2,737, 0 differences; "carries a Molecular Slicer": 28 units |
+| M10 split-arc Twin Array | `AIView::inArcAt` asks EVERY arc of a split mount (`AIView::arcsOf` - `$startArcArray`/`$endArcArray` from 0, as the page's `shipManager.systems.getMultipleArcs` / `weaponManager.isOnWeaponArcMultiple`, each arc mirrored on its own by a roll); `weaponBlock` no longer refuses `splitArcs` ('special arcs' is now the `specialArcs` flag alone). The deciders' "guns alike" caches (ShipDecider x3, FlightDecider, GravityNetDecider, EnemyForecast) key on `AIView::arcKey` - a split mount's every arc - so a split Twin Array is never priced as a plain one with its first arc | Fire pair, PrimusMD alone, 120 boards: HEAD left 109 page-fireable split-arc pairings alone; now legal shots 1,380 -> 1,489, planned 548 -> 626, **0 differences**. Centauri + raider dirs (234 hulls) x3 levels: 0 differences |
+| M13 Adaptive Armour | NEW `ai/deciders/AdaptiveArmourDecider.php` (autoload +1), Initial Orders after the mines (TacticalAI merges a craft's nested rows). The ruling: turn 1 only, each PRE-ALLOCATED point to the class with the most live enemy weapon mounts that can still take one (a mount counts once per class it can fire as - `markWpnDmgClass`'s weaponClassArray + weaponClass; Ramming, Boarding and the jump engine never); every turn, every point the hits have unlocked, most numerous class first, within AApertype / AAtotal. Only classes the controller lists AND a live enemy carries. Posted as the page posts them: one class name per point in the controller's `individualNotesTransfer`. Turn 1 only because the server unlocks a pre-allocated point only on `turn == 1` (the page offers them on a later arrival turn too - the server's clamp would take them away). ⭐ The White Star (the Minbari's 2 hulls) has NO pre-allocated points: only the "as hit" half applies to it | ordersHarness (`--turn=N` NEW; a controller's state built as a game leaves it - classes marked by the controller's own markWpnDmgClass, hits unlocked, some set, Ramming + a gone class unlocked): checks the classes, caps, the ruling's order, the arrival through ShipPayload, and the SERVER's own Initial Orders handler (generateIndividualNotes on a stub notes table) keeping every point. ordersOracle.js clicks each point through the page's controller (initializeSystem, setCurrDmgType, canIncrease, doIncrease) and compares doIndividualNotesTransfer. White Star 60 boards turn 3 + 24 turn 1; Vorlons 168 turn 1 (408 pre-allocated points) + 168 turn 3 (134): **0 differences**. The page's "unassigned AA" reminder still fires where only Ramming, JumpPoint or a gone class could take a point (informational) |
+| M12 missiles for auto-composed flights | `FleetComposer::ordnanceOf`: a missile-armed flight buys a HALF load of its Basic missile - AMMO_FB in a magazine, FB rounds in old racks (FighterMissileRack); a flight offering no Basic buys its Dogfight missile (the Gamma and Atlas Starfuries - their only missile; implementer's reading of "Basic", TO CONFIRM). Half = max(1, floor(limit / 2)) per craft (magazine) or per launcher (rack). Priced as the lobby prices it (magazine: count x price x 6, booked in pointCostEnh as doBuyShip does; rack: amount x cost x launchers x 6, in pointCostEnh2 as ajaxInterface does). Spending uses base + missiles (`price()`), the deployment brackets the base (the checker's catalogue cost). `FleetComposer::entryExtras` = the payload keys Manager::autoComposeCpuSlot adds (the magazine's option row; every craft's racks with `ammo` beside empty `fireOrders` - ShipPayload reads ammo only there, and finds a row's system by its KEY). Missiles are Ammo & Ordnance: the checker never calls them an enhancement. Composed flights today: Gamma AM (FY x2 = 24), Double-V AM (FB x1 = 48), Phalan M (FB x2 = 96), Atlas (FY x2 on 2 = 48), atlas AM (FY x2 = 24), Atlas Refit (FB x2), Atlas Refit AM (FB x2), High Templar (FB x1 = 48), High Templar AM (FB x1 = 48) | fleetComposerHarness: 3,456 fleets (9 factions), every one's spend = units + missiles; all 9 catalogue missile flights' payloads through ShipPayload (rounds per rack per craft / the option row, price in enhvalue). fleetCheckOracle (now with the REAL confirm.js for row sections, and the missiles priced into the row): **the real checker passed all 3,456**, its own total = the composer's spend, 457 flights with missiles. cpuLobbyHarness M12 (NEW): a High Templar + Double-V AM bought through the real Buying phase with the composer's payloads, the game loaded - every craft carries its half load, the price in enhvalue. `committed()` now adds enhvalue |
+| M11 reloading at a carrier | `HangarDecider` (home / homeBays / docks / reloadDue / reloaded) + FlightDecider (context 'home', `dockRows`, judge 'home', AIConfig::FLIGHT_HOME_PLANS 8). A flight of the bot with no usable gun (Posture::usableGuns), not a rammer / HK / mine, goes HOME to the nearest carrier with ONE bay holding it whole (HangarDecider::fit; no catapult; landing rate >= its craft) where the carrier's servicing would reload it (`reloadDue` mirrors the engine's three whileDocked rules: a gatling's free round up to `$reloadable` + EXT_AMMO - the protected property read with a bound closure; an old rack below maxAmount or a magazine below its bought load only while the carrier's Ordnance Reserve pays). Movement: once the carrier has moved this turn (end known, not pivoting/rolling) the plainest plan - searched, or aimed to its hex and heading - ending in its hex, on its heading, speed within the flight's EFFECTIVE thrust of the carrier's, jinking all thrust left; else it closes on where the carrier will be (FLIGHT_CLOSING_PER_HEX a hex) and keeps out of fire. Fire phase: a `docks` order {flightId, count} on the bay (Hangar Stage 5 shape, beside any `launches`), when the server's own `HangarOps::canShipReceive` takes it - the speed checked first (past the thrust only a Redline Pilot's d20 could hold), other docks this turn counted (boxes, rate); launches get the rate the docks leave (docks resolve first). Docked: launched with the others once `reloadDue` is false - full, or the reserve spent. ⚠️ CHANGED: an ordinary docked flight of the bot with nothing to reload is now LAUNCHED (it was left docked; hangarHarness B4) | hangarHarness C (NEW, 50 checks): C1 who goes home (spent Templars yes; rounds left / an Aurora no; reloadDue); C2 at Easy/Normal/Hard through MoveDecider: the spent Templars end in the Prophet's hex, heading, dockable speed; C3 the dock order on the bay, the server's canShipReceive takes it, Hangar::doIndividualNotesTransfer reads it back from the payload; no order on another heading, too fast, or with rounds left; C4 docked at 3 of 6: kept; full: launched whole, the server's findDockedEntry + canLaunchWholeFlight take it. ShipMover untouched (the plans are its own, oracle-proven) |
+
+**Gates (2026-11-24, one snapshot of the final tree):** fire pair over the 13 released directories, phases 3 and 1, Easy / Normal / Hard - **0
+differences** at every level and phase; Gravity Net boards (phase 5) Normal / Hard 0 differences; orders pair, 13 directories, three levels - **0
+differences** (570 hulls, 3,420 situations; White Stars' Adaptive Armour clicked in among them). Harnesses: fireRules 975, levels 348, withdrawal 124, ram
+121, hazards 14,758, manoeuvre 524, deploySpread 66, budget 30, gravityNet 1,163, registry 22, hangar 50 (C new, B4 changed) - all PASS, no warnings;
+cpuLobby all PASS (M12 new); fleetComposer + the real checker 3,456 fleets passed. Legacy lobby bundle rebuilt (`node scripts/bundle-legacy.js`) and
+`fvbuild -Sync` run; autoload regenerated (+1 line).
+
+**NOT done (open for the next session):**
+- **M11 self-play** - no game has yet shown a flight run dry, dock, reload and relaunch end to end (Orieni Templar/High Templar fleets against EA on 24x16,
+  `--budget=0 --keep`; look for "docking to reload" in tac_ai_log and `hangarDockEvent` notes). The dock resolution (end of turn) and the reload ticks
+  are the engine's own; what is unproven is the whole loop over several turns in a real game.
+- **M11 relaunch setting (the user, 2026-11-24: "a full load is about 6 turns and it might be better to relaunch them after a partial reload"):** `AIConfig::RELOAD_LAUNCH_SHARE` (default 1.0 = full) - the share of a full load EVERY weapon still reloading must hold before a docked flight relaunches, rounded up (0.5 = 3 of 6 gatling rounds; 0 = first chance). A weapon that can reload no further never holds it back. `HangarDecider::loadedEnough`; hangarHarness C5 (58 checks).
+- **M11 limits (implementer's calls):** one bay holding the whole flight (no split across bays, no catapults, no partial dock); the flight docks only
+  when its carrier has MOVED this turn (a carrier moving after the flight is approached, not met); the bot's carrier never manoeuvres to meet it.
+- **M12:** the Dogfight fallback for Gamma / Atlas Starfuries - to confirm with the user. Torpedo-rack flights (Razarik, Tarza) are rare, never composed.
+- **Not run this session:** the ShipMover pair (ShipMover untouched), self-play batches, the replay corpus (no engine code touched), the faction survey for
+  the status table (the M10 Primus mounts and the hidden Omega Epsilon change Centauri's / EA's figures slightly).
+- **Noticed, not changed:** FlightDecider's gun groups still count a gatling whose rounds are spent (its offence estimate ignores ammunition) -
+  `home()` asks Posture::usableGuns itself; before M11 a dry flight just escorted the fleet.
+
+#### THE OTHER GROUPS - League, Minor, Ancients, Other: survey, release and work list (2026-11-26)
+
+**The user's request (2026-11-26):** "review the non-Custom factions ... that are not currently available to AI players yet and assess: 1. What
+systems does each faction have that the ai will need further code to properly utilise. Make a work list which sets out what is needed and a
+sensible approach to undertaking this work. 2. Which factions does the AI already have enough instruction to use, based on existing work with
+Major Factions. E.g. Some factions like the Drazi or Rogolon may essentially have nothing that requires unique consideration so can just be
+added to AI-available factions immediately. Make a list for me, and add them to the currently available AI faction in FV."
+
+**How it was judged.** A fresh survey (scratch `hullSurvey.php`: the survey board above, but per CLASS - every purchasable class, hidden units
+(`CPU_MISSING_SYSTEMS`) left out, boarding and auto-firing weapons not counted (D1), fighter racks counted as firing once missiles are bought -
+auto-compose buys a half load, M12), then this section's gate for every candidate: the three oracle pairs over the candidates' directories at
+every level, auto-compose through the real Fleet Checker, and self-play against EA. The 2026-11-22 table above is out of date: E1, E2, E9 and
+the antimatter half of E4 have landed since. And the pairs found weapons no survey can judge - COMBINING weapons, priced the page's own way
+(W3 below): Ipsha looked 93% ready on the survey and fails 567 fire pairings.
+
+**RELEASED 2026-11-26 - 19 factions added to `READY_FACTIONS`** (FAQ "What a CPU player can field" and the Starter Guide updated;
+18 at first - the Usuuth Coalition failed the ShipMover pair and joined later the same day, after W0):
+
+| Faction | Units flown | Weapon mounts the AI fires | Left idle (D4 allows) / notes |
+|---|---|---|---|
+| Torata Regency | 15 | 100% | taken off by the user with the Drazi (accelerators, sustained fire); back 2026-11-27 with G1 ("G1 as built" below) |
+| Drazi Freehold (WotCR) | 27 | 100% | - |
+| Drazi Freehold | 29 (breaching pod hidden) | 97% → 100% with W2 | Particle Cutter x6 fired since W2 (2026-11-27 - the user had taken both Drazi off until G1 + W2; back with W2); the Claweagle's Grappling Claws (M14); Sky / Fanged Serpent and Armored Shuttle racks fire once missiles are bought |
+| Hurr Republic | 15 | 100% | Koeth racks with missiles |
+| Cascor Commonwealth | 14 | 97% | the Coqari Scout's Ion Field Generator x4 (hex-targeted - W7 polish; the user, 2026-11-28: later) |
+| Alacan Republic | 7 | 100% | ⚠️ no hull has a jump engine: the Fleet Checker never passes an Alacan fleet, so auto-compose falls back to another faction (the FAQ says so) - buy by hand |
+| Balosian Underdwellers | 19 (pod hidden) | 100% | - |
+| Belt Alliance | 23 | 100% | fighter rails are hangars to the AI |
+| Corillani Theocracy | 17 (pod hidden) | 100% | - |
+| Deneth Tribes | 10 | 100% | - |
+| Descari Committees | 20 (pod hidden) | 100% | no jump-engine fleet at 1,500 points (auto-compose falls back there; 2,500 and 4,000 compose) |
+| Llort | 18 (pod hidden) | 100% | the Latalla Armed Shuttles are armed only once missiles are bought |
+| Markab Theocracy | 12 (pod hidden) | 100% | - |
+| Minbari Protectorate | 17 (pod hidden) | 100% | Gravity Nets (Rogata Tug, Troligan) flown by GravityNetDecider (M6 - it asks `instanceof GravityNet`); Tractor Beam ignored (ruled); Jammer-aware EW |
+| Rogolon Dynasty | 8 | 100% | Vostor / Chelek racks with missiles |
+| Small Races | 18 | 100% | ⚠️ as Alacan - no jump engine anywhere: auto-compose falls back to another faction |
+| Usuuth Coalition | 10 | 100% | released after W0 (its five `rollcost = 1.5` hulls - Sarlon, Serron, Sethrus, Sinthon, Sinthon LCV) |
+| Yolu Confederation | 14 (pod hidden) | 100% | gravitic (flown since T5d) |
+| Streib | 6 (both pods hidden) | 100% | Tractor Beam: "No in-game effect" (as the Minbari's). Released at the user's request - D5 had held it back with the Civilians |
+
+**Gates (2026-11-26, one snapshot):** fire pair over the 19 candidates' directories (torata, drazi_old, drazi, hurr, cascor, alacan, balosian,
+beltalliance, corillani, deneth, descari, llort, markab, minbari_protectorate, rogolon, smallraces, usuuth, yolu, streib - 457 hulls with their
+bases / OSATs), phases 3 and 1 at Easy / Normal / Hard - **0 differences** (73,508 Fire-phase pairings, 7,443 legal shots, ~3,690 planned a
+level; 27,120 Initial Orders pairings, 2,191 legal launches); Gravity Net boards (phase 5 - the Protectorate) Normal / Hard - **0 differences**
+(224 pairings, 2,899 hexes, 5 / 8 nets planned). Orders pair, the same directories, three levels - **0 differences** (385 hulls, 2,310
+situations). ShipMover pair: 333 hulls, 214,558 plans through movement.js - **1,060 differ, every one on the five Usuuth `rollcost = 1.5` hulls**
+(W0), 0 anywhere else - **after W0: 214,636 plans, 0 differences**; gravitic 42 hulls, 27,921 plans - 0 differences; the PHP halves 4.28
+million checks, 0 failed. Auto-compose + the REAL
+Fleet Checker (fleetComposerHarness + fleetCheckOracle, all ready factions, 384 fleets each): every fleet the composer called clean passed; its
+refusals are the checker's own rules (no jump engine at an early In-Service Date or at 1,000-1,500 points; never one for Alacan or Small Races).
+cpuLobbyHarness all PASS. Self-play (`--budget=0`, FleetComposer fleets at 2,500 points against EA's, Normal and Hard,
+24x16 and 42x30): 72 games - four for each of the first 18 released factions - **72 PASS, 0 AI defects** (+ Usuuth after W0: 4 + 4 kept
+Hard 42x30 reruns, 8 PASS); 15
+reached the turn cap (10 of them on 42x30 - the known stalemate pattern); slowest decision 7.6 s (budget off). Seen, pre-existing: MariaDB
+deadlocks under 8 parallel games (the harness retried - 4 games logged one), and the Hard extended-turn TRIPWIRE below.
+Evidence for the work list (not-ready directories, Normal): fire phase 3 - 1,487 differences (406 on bases / OSATs, the rest the combining
+weapons and Ancients' guns named below); phase 1 - 19 (the known oracle-sandbox throws on Walkers hulls and the Black Dagger); orders - 399 (the
+shields, below).
+
+**Not released, and why** (the work item that releases each):
+
+| Faction | Units | Fires today | What stops it | Work |
+|---|---|---|---|---|
+| Abbai Matriarchate | 19 | 100% | ✅ RELEASED 2026-11-27 - was BLOCKED: gravitic shields over the generator's capacity fail the page's Initial Orders commit ("too many active shields") | W1 ✅ |
+| Abbai Matriarchate (WotCR) | 28 | 92% (mine launchers idle - D4) | ✅ RELEASED 2026-11-27 - was BLOCKED by the shields, as above | W1 ✅ |
+| Brakiri Syndicracy | 50 | 94% | ✅ RELEASED 2026-11-27 (was BLOCKED by the shields); the Gravitic Lance hulls (Kaliva, Tashkava, Tashkavaton) HIDDEN until W2 (CPU_MISSING_SYSTEMS - the user's ruling) - ✅ unhidden with W2 the same day (all three are "rare": auto-compose never buys them, a player may); idle: Gravitic Mine x7 (hex) - D4; the Gravitic Shifter x8 (Pre-Firing) fired since W10 (2026-11-28) | W1 ✅ (W2 unhides the lance hulls; W10 ✅; W7 polish) |
+| Ipsha Baronies | 15 | (survey 93%) | Surge Cannon: the page COMBINES cannons and prices the shot its own way - 567 fire-pair differences on 13 hulls - ✅ W3 (2026-11-28): fire pair 0 differences, combined shots planned, ShipMover pair 0 differences; release awaits self-play and the user's OK. ~~The Mag-Grav reactor left at default commits (the orders pair found no refusal)~~ - WRONG (W11, 2026-11-28): the bot committed a deficit the page refuses on 76 of 114 boards, the oracle had only COUNTED them ("left alone"); W11 ports the fixed-power balance, so the bot now powers the cannons the reactor can feed, and decides the Spark Field (it fires by itself - the survey's "hex" is wrong) | W3 ✅ W11 ✅ |
+| Gaim Intelligence | 46 | 92% (after W4) | ✅ RELEASED 2026-11-28 - was: Packet Torpedo x60 (special range rule - ✅ W4); Particle Concentrator combining modes - 61 differences (✅ W3, 2026-11-28); one EW difference on the Shamor (orders pair - ✅ W4: the page's primary C&C on a tie); idle: fighter missile racks with no round bought (auto-compose buys a half load - M12), breaching pods (hidden) | W3 ✅ + W4 ✅ |
+| Hyach Gerontocracy | 18 | 95% | **BLOCKED** - Specialists must be chosen in the Deployment phase (the page's commit gate); the 2 stealth units (Alichi Kav / Tal) never act; Computer BFCP unused; Proximity Laser x6 - ✅ fired since W7 (2026-11-28) | W5 |
+| Grome Autocracy | 11 | 62% | rail guns are magazine-fed direct fire (AmmoDirectWeapon, M16) - 58 mounts | W6 |
+| Pak'ma'ra Confederacy | 17 | 67% | ✅ RELEASED 2026-11-28 with W7 (the user: "Release after gates") - was: Plasma Web x43 (hex-targeted - their main weapon); the Plasma Batteries now charged as the page charges them (W7); ~~a damaged reactor's deficit still not shed on a battery ship~~ - shed since W11 (the batteries' charge covers it first, as for a player) | W7 ✅ W11 ✅ |
+| Vree Conglomerate | 21 | 87% | turret links (angular spread) on their heavy guns x16 (E10) - over the D1 bar, but it is the Antiproton Guns / Antimatter Cannons that idle; Antimatter Shredder x5 (hex - the user, 2026-11-28: with W8, not W7) | W8 |
+| Kor-Lyan Kingdoms | 23 | 49% (survey) | Proximity Laser x16 - ✅ fired since W7 (2026-11-28; one system, the hex then the ship); Limpet Bore x8 (special targeting), mine launchers (D4), Grappling Claws; the D-racks' Interceptor rounds need nothing (the server intercepts with them - `ballisticIntercept`) | W7 ✅ + W9 |
+| Civilians | 76 | 98% | nothing blocking for most hulls (one Abbai liner has the shields); D5 - campaign neutrals - and an auto-composed Civilians fleet (liners, freighters) would be a strange skirmish opponent | the user's call |
+| Ancients (7) | - | - | D6: none in v1, one at a time | W12 |
+
+**The work list, in the order to do it** (most factions released per session first; each item in the T9 pattern - harness boards, the page as
+oracle, a mutation pass, then the gate):
+
+| # | Item | Releases | What is needed | Approach | Size |
+|---|---|---|---|---|---|
+| W0 | ✅ **Fractional roll cost** (ShipMover) - BUILT 2026-11-26, uncommitted ("W0 as built" below) | Usuuth - released | `ShipMover::__construct` cast `rollcost` to int; five Usuuth hulls roll for 1.5 (the only fractional manoeuvre cost in the game) | done | - |
+| W1 | ✅ **Shield-generator handler** (E8) - BUILT 2026-11-27, uncommitted ("W1 as built" below) | Abbai, Abbai (WotCR), Brakiri - 3 factions, 97 units - released | Initial Orders: active gravitic shields (and Abbai shield projectors) <= the generator's output + boost, as `ship.checkShieldGenerator` asks | In PowerDecider (Initial Orders, after `plan()`): rank each shield by the enemy fire that can reach its arc (bearings from the start-of-turn facing - Movement comes later), switch off the least useful until the count fits; Hard first tries boosting the generator from spare reactor power (as `boost()`). Switching shields off also clears the power shortfalls the pair finds on the same hulls. Proof: the orders pair over abbai, abbai_old, brakiri at every level (2026-11-26, Normal: 286 "too many active shields" on 53 hulls + 41 "still short of power" - the goal is 0), levelsHarness boards for the ranking | 1 session |
+| W2 | ✅ **Sustained-fire weapons** (`alwaysoverloading`) - BUILT 2026-11-27, uncommitted ("W2 as built" below) | finishes Drazi (6) and Brakiri's Gravitic Lance (6) - both Drazi back on `READY_FACTIONS`, the lance hulls unhidden | `weaponBlock` refuses 'overload / sustained fire', so weapons that are ALWAYS sustained (Particle Cutter, Gravitic Lance) never fire | Read the page's sustained rules (weaponManager: overloadshots, the same-target continuation), fire them as plain guns and keep the target while the sustain runs; fire pair boards | half a session |
+| W3 | ✅ **Combining weapons** - BUILT 2026-11-28, uncommitted ("W3 as built" below; Ipsha's release awaits self-play and the user's OK) | Ipsha; Gaim with W4 | Several mounts fire as ONE shot whose mode = how many combine (Surge Cannon - 567 differences; Particle Concentrator - 61); the page prices it its own way | As built: AIView prices each mount's mode-N order as the page does (a plain shot of the mode) and a GROUP through the engine's own combining (an order per member, mode N - not "one order"); FireDecider weighs combined shots "per cannon-turn" against single shots; movement taught the same weight. The Vorlon Lightning Cannon / Lightning Guns and the Triad prism beams fail the same way - W12 may reuse AIView::COMBINING | 1-2 sessions |
+| W4 | ✅ **Packet Torpedo range rule** (the rest of E4) - BUILT 2026-11-28, uncommitted ("W4 as built" below); Gaim released | Gaim (with W3) - released | The first 10 hexes free, then 1/2 a hex; its server `calculateRangePenalty` already matches the page | `'PacketTorpedo' => 'range'` in `AIView::PORTED_SPECIAL` (NOT FlexPacketTorpedo - see below); fire pair phase 1 over gaim; the Shamor's EW difference fixed at the same time | quarter session |
+| W5 | **Hyach handler** (E8) | Hyach | (1) Specialists chosen in Deployment (BLOCKING); (2) using them in later turns; (3) Computer BFCP; (4) the 2 stealth units; (5) Proximity Laser (W7) | Needs a RULING first - which Specialists by hull, and when to use them. DeployDecider picks them; Initial Orders uses them by rule; BFCP to the weapon class the ship fires most; the stealth units HIDDEN (a unit rule beside CPU_MISSING_SYSTEMS) until a stealth decision exists. Proof: deployerHarness (the Deployment gate) + the orders pair | 1-2 sessions |
+| W6 | **Magazine-fed direct fire** (M16 - AmmoDirectWeapon) | Grome | Rail-gun shells from a magazine, a mode per shell | E2's magazine half: `modes()` offers only shells the magazine holds and counts them down as the page's checkOutOfAmmo does; check whether auto-compose must buy shells | 1 session |
+| W7 | **Hex-targeted weapons, by family** (E5) - ✅ the Plasma Web and the Proximity Laser BUILT 2026-11-28, uncommitted ("W7 as built" below); Pak'ma'ra released. The Shredder goes with W8, the Ion Field Generator and the Gravitic Mine later as polish (the user, 2026-11-28) | Pak'ma'ra (Plasma Web 43) - released; Kor-Lyan with W9 (Proximity Laser 16); polish for Hyach (Proximity Laser 6 - built), Vree (Shredder 5), Cascor (Ion Field 4), Brakiri (Gravitic Mine 7) | A hex choice per family | AoEDecider (the Narn Energy Mine) is the template: candidate hexes from the enemies' forecast ends, valued by what lands, the page's targetHex as oracle (fireOracle replayMines). The Plasma Web first (it releases a faction). ~~the Proximity Laser needs its launcher pairing~~ - the user, 2026-11-28: that was the OLD two-system laser (commented out of every hull); ProximityLaserNew is ONE system with split targeting, the hex first and then the ship | 1 session a family |
+| W8 | **Turret links** (E10 - angular spread) | Vree | The page's `getLinkedFiringBlock` for spread-linked turrets | Port the spread rule into AIView / FireDecider (a link's guns at targets within its spread); the fire pair over vree. Release with the Shredder idle | 1 session |
+| W9 | **Kor-Lyan odds and ends** (E11) | Kor-Lyan (with W7) | Limpet Bore Torpedo (special targeting - called shots at systems); mine launchers (D4 lets them idle) | Limpet Bore: a called-shot rule (⚠️ AIView never calls shots - the Expert Gunner trap in `calculateHitBase`); check the D-racks' Antifighter rounds when bought (already in BALLISTIC_ROUNDS) | 1 session |
+| W10 | ✅ **Brakiri Gravitic Shifter** (E6) - BUILT 2026-11-28, uncommitted ("W10 as built" below) | polish (Brakiri is released by W1) | A Pre-Firing weapon that turns a target | GravityNetDecider's pattern: a phase-5 decider valued by the same trade measure (a damaged side to the guns, a locked enemy's guns away) | 1 session |
+| W11 | ✅ **Power models** (E7) - BUILT 2026-11-28, uncommitted ("W11 as built" below) - with the user's additions: Hard boosts the weapons that boost for their shot (the Brakiri Bolt / Pulsar / Cutter, Yolu Agitator, Drazi / Raider Repeaters, Streib EM-Wave Disruptor), and the Pak'ma'ra deficit W7 left open | Ipsha (blocking after all - see below) - released after the gates; better Pak'ma'ra / Brakiri / Yolu / Drazi / Streib play (the Vorlon capacitor stays for W12) | Mag-Grav (fixed-power) reactor; Plasma Battery; the Spark Field's boost | ⚠️ The row's premise was WRONG: "the orders pair found no commit refusal" read the oracle's left-alone COUNTER, not its failures - on HEAD the bot committed a deficit the page refuses on 76 of 114 Ipsha boards (their hulls carry more Surge Cannons than the reactor powers). As built: PowerDecider::balance is the page's whole formula, BoostDecider prices the boosts, PowerDecider::sparkFields at every level | 1 session |
+| W12 | **Ancients, one at a time** (D6) | each its own | Kirishiac (94% - the nearest: orbitals dock/deploy, Gravitic Augmenter Pre-Firing, Hypergraviton Blaster ammunition and order count - 53 differences, self-repair at default); Triad (Photonic Prism Beam 73, Light Prism Beam 12, Hyperplasma Matrix 8 differences; the Hyperplasma Cutter splits in every mode; hex weapons; the Triumvirons have no usable gun; cooperative repair); Vorlons (Lightning Cannon / Lightning Guns - 293 differences; Discharge Guns split in every mode; power capacitor = W11; petals; 3 hulls with no usable gun); Torvalus (6 of 7 are stealth units - a stealth decision; Transverse Drive; Shade Modulator; the oracle page throws on the Black Dagger); Shadows (the Molecular Slicer hides 10 of 14 - M9; phasing, diffusers); Walkers (turret links, energy-draining field / net / mines, lightning arrays, sensor probes); Mindriders (never, unless ShipMover learns the drive) | The user picks the order; Kirishiac first by distance; W3 and W8 do part of the Vorlon / Triad / Walkers work | 2-4 sessions each |
+| - | **M1 Marines / M14 Grappling Claw** (unchanged) | unhides 45 boarding craft (every faction's breaching pods) | as in "Missing systems" | - | - |
+
+**General items - cross-faction** (added by the user, 2026-11-26: "add the following general, multi-faction items to the new worklist in a
+suitable place"). No faction waits on them; each makes every faction with the system play better, released ones included. Where they fit:
+**G1 first** (small, five released factions gain at once - alongside W0); **G2 after W1** (W1 touches the same Initial Orders pass); **G3**
+when the campaign or scenarios need fixed defences (T10 - CAMPAIGN_PLAN.md builds and garrisons bases and OSATs, R1 / R8), or after W1-W4
+if wanted sooner.
+
+| # | Item | Who gains | What is needed | Approach | Size |
+|---|---|---|---|---|---|
+| G1 | ✅ **Accelerator weapon strategy** (charge timing) - BUILT 2026-11-27, uncommitted ("G1 as built" below; with it the engine's pulse count, every pulse weapon - ruled "Fix everywhere") | Torata 110 mounts (Particle, Plasma, Pulse, Laser Accelerators), Minbari Molecular Pulsar 20, Centauri Plasma Accelerator 12, Corillani 10, Raiders 9 (+ EA custom phased beams) - every weapon whose `normalload` > its loading time | TODAY: the AI fires a weapon as soon as it is loaded. A load-1 accelerator is treated as a 1-turn gun (floor FIRE_MIN_CHANCE 5, never in `holdSlow`), so it fires EVERY turn at its weakest charge (Plasma Accelerator 1d10+4, not 4d10+12 - and armour comes off every small hit); the Laser Accelerator (load 2, full 4) goes through `holdSlow`, but `AIView::ahead` moves the units and leaves `turnsloaded` alone, so waiting is never seen to grow the shot. Legal either way - no pair or self-play game can flag it | (1) Price each charge level: on a CLONE, `turnsloaded` = 1 .. normalload, refresh min/max damage, the usual estimate (armour per hit included). (2) Fire now when now >= next charge level x FIRE_HOLD_CONFIDENCE (0.8 a turn), else hold - re-decided every turn, so a gun charges a step at a time. (3) Fire regardless of charge (the user's cases): FINISH OFF (this charge likely kills the target or a section - `healthLeft`), LAST SHOT (the shooter or the weapon's section expected lost this turn - JumpDecider's "expected kill" measure - or jumping out / surrendering), TARGET LEAVING (holdSlow's parting test: out of arc or range next turn). (4) Levels: Easy fires on load (today's behaviour, a weakness); Normal one-step; Hard adds the forecast and looks to full charge. Proof: fireRules boards (charge ladder, finish-off, doomed shooter, parting), the fire pair (choices only - 0 differences must hold), Torata self-play | 1 session |
+| G2 | ✅ **ELINT functions** - BDEW, DIST, SOEW, SDEW, JAM, MDEW (Detect Mines) and Detect Stealth - BUILT 2026-11-27, uncommitted ("G2 as built" below - the user's notes are the rulings: DIST, JAM and Detect Stealth Hard only; JAM is against remoteControl craft only, NOT enemy ELINTs as this row said; MDEW left for a mine-sweeping behaviour) | ELINT hulls in nearly every faction (EA, Narn, Orieni, Centauri, Minbari, Dilgar, Torata, Drazi (WotCR), Cascor, Corillani, Descari, Markab, Belt, Balosian, the Protectorate ... ~80 hull files) | TODAY: an ELINT ship runs plain OEW / DEW / CCEW (EWDecider "NOT YET"); the AI prices an ENEMY's DIST against itself (5826 - `lockStep`), never uses one. The page's rules are in ew.js: module-only types (`ELINT_MODULE_ONLY`), area types BDEW / Detect Stealth with per-module reach (`getElintAreaPointsReaching`), DIST in steps of 3 (+mod), arc per module | Extend EWDecider's priced search with the ELINT moves, each valued by the same hit-formula pricing it already uses: BDEW = DEW for every friendly in reach (fighter-heavy or massed enemy fire); SDEW / SOEW = support the most valuable / most locked friendly; DIST = strip an enemy's locks (worth = the bot fire it stops: the enemies with the most OEW on the bot's ships); JAM = against enemy ELINT / HK control (Orieni HKs go Uncontrolled); Detect Stealth only when an enemy stealth unit is known; MDEW on enemy mines (mine-sweep plan). Needs RULINGS first: an ELINT's priority order, and how much it may leave its own defence. Proof: the orders pair (ordersOracle clicks every ELINT row through ew.js), levelsHarness boards per function, self-play with ELINT on both sides | 2 sessions |
+| G3 | **Bases and OSATs** | 51 bases + 172 OSATs in the ready factions (105 / 377 in all) - today refused for a CPU slot (`ShipMover::unsupportedHullReason`: 'a base', 'an OSAT'; ⚠️ MIRROR gamelobby.js `cpuHullBlock`) | Bases: no movement but rotation (`canRotate` - deploymove on turn 1 unless `nonRotating`), PowerDecider refuses them (`understands`), several reactors / sub-reactors, the page's own disabled rule (AIView::pageDisabled exception), no jump-out or surrender path (Posture / JumpDecider must count them as unable to leave). OSATs: no thrust movement, free facing turns while their thruster lives (movement.js: OSAT `requiredThrust` 0, `OSatThrusterCrit` limits), no rolls / pivots. Deployment: placed in the zone like any unit (FleetDeployer), facing toward the expected enemy approach. Auto-compose: the checker's static-unit rule (`staticPresent`) - buy them only for scenarios / campaign, never in a plain skirmish | ShipMover: a "static" mode - OSATs choose a facing (turn rows only), bases only their deploy rotation; ShipDecider / FireDecider unchanged (they price from where the unit is). PowerDecider: port the base power balance. Posture: a static unit never jumps or flees; surrender counts its guns. Then take 'a base' / 'an OSAT' out of the refusals (both lists). Proof: ShipMover pair OSAT / base boards (the page's turn rules), orders pair with bases, deployerHarness, self-play with a base defending against EA | 1-2 sessions |
+
+**Observations, not changed:**
+- An empty CPU slot nobody chose a faction for now draws from 27 factions, not 9 (`FleetComposer::factionFor` - uniform), so about two random
+  picks in three are now League / Minor / Streib. If the random pick should stay on the Major factions, that is a one-line filter - the user's call.
+- A random pick of Alacan or Small Races (no jump engine) falls through to the next faction on the list - Earth Alliance - silently, as any
+  composition the checker refuses does (`Manager::autoComposeCpuSlot`).
+- The survey counts the Ipsha Spark Field as hex-targeted, but it fires by itself (`autoFireOnly` - weaponBlock's hextarget test comes first);
+  its boost is a power choice ~~the AI does not make yet~~ made since W11 (PowerDecider::sparkFields, every level).
+- ✅ **Hard extended turns tripped `validateExtendedTurn[TRIPWIRE]`** ("cancelled an extended turn ('thrusters') with nothing changed since the
+  begin"): 46 lines in 9 of the 36 Hard self-play games, a Hard EA v EA control too, and one ship looping for 28 turns (game 6314) - FIXED the
+  same day: "The Hard extended-turn loop, second cause" below.
+
+#### The Hard extended-turn loop, second cause (2026-11-26) - FIXED, uncommitted
+
+**The user (2026-11-26):** "I thought we'd already fixed this [M8 follow-ups] ... Can you give it another look and try to resolve please."
+
+**Reproduced** with kept self-play (game 6321, Usuuth v EA, Hard 42x30): EA's HyperionPatrol 894891 - ROLLED (an `isRolled` start row every
+turn), its starboard thruster destroyed on turn 5 - began a right extended turn on turns 13-21, 27-34 and 48, owing 2 points of side thrust,
+and the page cancelled it for 'thrusters' first thing each next turn. Not a Usuuth ship and not W0's doing.
+
+**Root cause:** the M8 fix judges a begin with `ShipMover::extendedPayableNextTurn` - the page's cancel test asked of a COPY of the mover moved
+on a turn. The copy had no rows of the new turn, but the real next turn starts with the ones the server writes when the turn advances
+(`Movement::setPreturnMovementStatusForShip`: `isPivotingLeft/Right`, `isRolling` - which flips the rolled state - and `isRolled`), and the
+page's activation plays `doForcedPivot` before the cancel. `ShipMover::isRolled()` (non-agile) asks for an `isRolled` row OF THE TURN, so the
+copy saw the rolled ship as unrolled, put the side role on the port thruster (alive) instead of the starboard (dead), and called the begin
+payable - every turn. The same gap hid a pivoting gravitic hull's forced pivot (the M8 note had listed it as "not played"). M8's own test
+(levelsHarness J2) used an unrolled Omega, and its independent oracle built next turn the same way, so it shared the blind spot.
+
+**Fix** (`ShipMover::extendedPayableNextTurn` only): before the cancel test the copy gets next turn's start rows exactly as the server writes
+them (from this turn's end state: pivoting -> `isPivoting*`; rolling -> `isRolling`, rolled flipped; rolled -> `isRolled`), then
+`forcedPivot()` - the order the real constructor plays (forcedPivot, then forcedExtendedCancel). Nothing else changed.
+
+**Proof:**
+- levelsHarness J3 (NEW) - a rolled Omega with port / starboard / no thrusters lost, a gravitic Sharlin pivoting (nothing lost; starboard
+  lost), every begin the search finds judged by the next-turn mover; the oracle `nextTurnCancels` now appends the SERVER's own start rows
+  (`Movement::setPreturnMovementStatusForShip`), so J2 is checked the stronger way too. RED before the fix: rolled and side lost - 0 of 14
+  begins agree (Hard kept 7 of 7 begins the page cancels, and refused the 7 it would complete); pivoting, starboard lost - 0 of 10.
+  GREEN after: every begin agrees, Hard keeps none the page cancels; 357 checks. Mutants: no start rows - 41 failures; start rows but no
+  forced pivot - 11 failures (the pivot case).
+- The real failure replayed (scratch `loop/replay6321.php`: the HyperionPatrol rebuilt from the DB at turn 13 - its damage, its turn-12 end,
+  the `isRolled` start row - the same plan, which yields the real begin row `[1,null,2,null,2]` paid by thrusters 15 and 16; then turn 14
+  started as the server and page do): the page CANCELS ('thrusters'); the old flag said payable, the new one says not.
+- manoeuvreHarness 490 (as before), ShipMover pair EA + raiders 1/5 - 23,374 plans 0 differences, no warnings (the flag is computed for every
+  plan; only ShipDecider's Hard filter reads it). Self-play Hard, 8 games (Usuuth x3 - seed 705 is 6321's - EA x2, Alacan, Drazi (WotCR),
+  Hurr): 8 PASS, **0 tripwires** (before: 9 of 36 Hard games tripped).
+- Still not foreseeable, as M8 noted: thrusters damaged in this turn's Fire phase after the begin - the server's tripwire does not fire for
+  those (its `hasThrustChangedSince` sees the damage).
+
+#### W0 as built (2026-11-26) - uncommitted
+
+**The user's request (2026-11-26):** "Can we implement W0 - Fractional Roll Cost now please."
+
+**The page's rule** (movement.js): `doRoll` records `requiredThrust = [ship.rollcost, 0, 0, 0, 0]` - 1.5 as it is; `canRoll` refuses when
+`ship.rollcost > getRemainingEngineThrust`; thrust is paid in whole points, and `calculateThrustStillReq` keeps the fraction (`stillReq[i] =
+req - ass`), so one point leaves 0.5 owed and a second point pays it (`autoAssignThrust` loops while `toDo > 0` - it pays 2 as well). The
+remaining engine thrust falls by the points ASSIGNED (2).
+
+**As built** - two casts in `ai/ShipMover.php`, nothing else:
+- `__construct`: `$this->rollCost = is_numeric($ship->rollcost) ? $ship->rollcost + 0 : 0` (was `(int)`) - `+ 0` keeps every integer cost an int.
+- `stillRequired` (the port of calculateThrustStillReq): `$need = ... $required[$d] + 0` (was `(int)`) - the 0.5 stays owed, so `payLastRow`
+  clicks a second point. `canRoll`, `roll()` and the turn check's roll-stop cost then read 1.5 as the page does; extended-turn and turn-delay
+  arithmetic never see a fractional row (rolls are not turns).
+
+**Proof (one snapshot):** ShipMover pair over usuuth - 7,692 plans agreed, 0 differed (was 1,060 differences); 808 roll rows at `[1.5,0,0,0,0]`,
+each paid with two points through the page. The six earlier parts re-run on the fix (333 hulls) - 214,636 plans, 0 differences; every hull that
+runs BEFORE the first 1.5-roll hull in its part is byte-identical to the earlier run (223 of 223) - the hulls after it get different random
+situations from the harness's shared `mt_rand` stream (the Usuuth walks draw differently), all agreeing with the page. manoeuvreHarness 490 and
+levelsHarness 348 - the same counts on the old and the new code. Self-play Usuuth v EA (`--budget=0`): 4 games (Normal/Hard x 24x16/42x30) + 4
+kept Hard 42x30 reruns - 8 PASS (the one tripwire game above). Then `Usuuth Coalition` added to READY_FACTIONS and the FAQ list.
+
+#### G1 as built (2026-11-27) - accelerator charge timing, and the engine's pulse count - uncommitted
+
+**The user's request (2026-11-27):** "Can you implement the G1 Accelerator weapon strategy please from the General Item list ... If anything is
+unclear please ask."
+
+**Asked first, answered (rulings, 2026-11-27):**
+1. *The hold rule* (the plan's "fire now when now >= next charge x 0.8, else hold" ignores that firing now also brings a fresh 1-turn shot next
+   turn, so nearly everything would charge to full): **"Plan Rule, but can we build in some flexibility as some Accelerator weapons CAN be worth
+   firing every [turn] for sustained damage (mainly the Molecular Pulsar and Pulse Accelerator)"**.
+2. *A pricing gap found while reading the code* - `AIView::expectedPulses` counted ONE base pulse and the extras; the engine rolls a base die
+   (d5, d3, d2 ...) and adds the extras (`Pulse::rollPulses`), so every pulse weapon was priced at about half of what it does and an
+   accelerator's pulse levels (Molecular Pulsar d3 -> d5; Pulse Accelerator 1 -> d2 -> d3) looked far closer than they are: **"Fix everywhere"**.
+3. *Hard's "adds the forecast"* (in the Fire phase everybody has moved, so a forecast must be of NEXT turn - nothing did that): **"Plus escape
+   forecast"** - Hard predicts each held target's next move (Normal's one-turn forecast, run for next turn) and fires now if that move takes the
+   target out of arc or range.
+4. *Torata* (commented out of `READY_FACTIONS` "until Accelerator and Sustained Weapons strategies are finished"; it has no sustained-fire weapon):
+   **"Yes, after gates"**.
+
+**As built** (`AIView`, `FireDecider`, `EnemyForecast`, `ShipMover`, `AIConfig`; no new class, autoload unchanged):
+
+- **The engine's pulse count, everywhere** (`AIView::expectedPulses` / `pulseModel`): the mean of the weapon's own `rollPulses` over every d100
+  roll that hits, its base die enumerated face by face - `getPulses` asked with every die forced to its top face, then one lower at a time
+  (`Dice::$perDieBonus` / `$perDiePenalty`, the Elite Crew / nebula statics, set and restored around each call). A class that keeps the
+  engine's composition (`Pulse::rollPulses`) is counted from its faces and its own `getExtraPulses` (the Molecular Pulsar's 1-turn shot adds
+  none); one with its own `rollPulses` is asked it, die forced, face by face. A need over 100 now adds pulses too. A Ballistic Torpedo volley
+  keeps its own count (its `getPulses` is 1). Cached per weapon state and need. Every level, legacy included - a pricing fix, not a skill.
+- **Accelerators** (`AIView::accelerator`: `getNormalLoad()` above the least loading time of any mode): `AIView::charged` = a COPY of the
+  weapon at a charge, put in as the loader puts a saved loading in (`setSystemData`, then `setSystemDataWindow`), starting from the class's own
+  `maxpulses` / `rof` where its `setSystemData` sets them by charge (the Pulse Accelerator's `maxpulses == 3` typo leaves the class's 4 at
+  charge 2 - the copy follows the engine); `chargeValue` = the usual estimate of it (best mode loaded at that charge); `chargeShot` = shot()'s
+  answer for it.
+- **`FireDecider::holdCharge`** (skill `chargeTiming`: Easy / legacy `'none'` = fire on load, as before; Normal `'step'`; Hard `'full'`), per
+  accelerator shot, before `holdSlow`:
+  1. **the cycling charge** (`cycleFor` / `cycleCharge` - the user's "flexibility"): of the charges priced as the target's interceptors would
+     leave each one were it the only shot (`afterInterception`, InterceptModel), the lowest whose damage per turn of charging is at least
+     `FIRE_SUSTAINED_SHARE` (1.0) of the best charge's. Charged that far, it fires as any gun. Interception takes a pulse weapon's EXTRA pulses
+     first, so against an EA ship's Interceptors the Molecular Pulsar cycles at 1 (4 hexes from an Omega: 2.40 a turn kept on the 1-turn shot,
+     2.10 on the charged one) and against a G'Quan it charges; the Pulse Accelerator cycles at 1 everywhere seen; the Plasma, Particle and Laser
+     Accelerators charge to full.
+  2. **fired anyway below that** (the user's cases): **LAST SHOT** (`lastShots`, JumpDecider's "expected kill" measure as the units now stand -
+     every enemy loaded plain gun with a shot at the ship, shared over the sections its hits land on (`AIView::sectionEstimate`): primary down to
+     `JUMP_DAMAGED_SHARE` and that fire at least what is left of it; or the accelerator's own section down to that share with at least its
+     structure coming; or a jump point of its own on the board (`JumpDecider::pending`) - flights never); **FINISH OFF** (`finishes`: at least
+     `FIRE_FINISH_CHANCE` 50%, and a hit's damage at least what is left of the target (healthLeft), of the section the shot hits, or of a flight's
+     weakest craft); **TARGET LEAVING** - found by the comparison below (no shot worth waiting for next turn).
+  3. **the plan's rule**: Normal waits while next turn's next charge, everybody a turn straight on (`ahead()`, arcs not asked - holdSlow's
+     convention), is worth more than `FIRE_HOLD_CONFIDENCE` x this turn's shot. Hard looks at every charge up to full (`FIRE_HOLD_CONFIDENCE` a turn)
+     with each held target SHIP stood where its own next move should take it (`EnemyForecast::nextTurn`) and the arc asked - its own ship a turn
+     straight on, facing as now or turned one hex side (`turnedValue` - implementer's call: straight on alone called 52 of 72 random boards an
+     escape, one turn's allowance 48 of 144). Budget `FIRE_FORECAST_SECONDS` (1.0; harness `FireDecider::$forecastBudget`).
+  Each option is marked with the charge it spends (`load` = min(charge, cycling charge)); `holdSlow` and `minimumChance($load)` hold a charged
+  shot to the floors of the turns it took - a FULL Plasma Accelerator to a 3-turn gun's 34% - and leave a last shot alone. A last-stand flight
+  fires every gun as before. The decision line adds "N accelerators charging".
+- **`EnemyForecast::nextTurn`** (predict()'s pricing split out as `choose()`, unchanged) from **`ShipMover::forNextTurn`** = a mover of the
+  loaded game moved on a turn (`nextTurnMover`, split out of `extendedPayableNextTurn` unchanged - the server's start rows, the forced pivot)
+  plus the page's extended-turn cancel.
+- `AIConfig`: `FIRE_SUSTAINED_SHARE`, `FIRE_FINISH_CHANCE`, `FIRE_FORECAST_SECONDS`, skill `chargeTiming`; the pulse-premium comment's figures are
+  now the engine's (a Heavy Pulse 1.16 pulses at 34%, 2.07 at 54% - the ruling was made on the old 0.5 / 1.0; NOT re-asked).
+
+**Proof** (DB-free, one snapshot; baseline = a HEAD snapshot the same morning):
+- **fireRulesHarness K** (NEW): K1 the charge ladder - every accelerator kind (Plasma, Particle, Pulse, Laser Accelerator, Molecular Pulsar,
+  Light Particle / Light Plasma Accelerator), at an Omega and at a flight, every charge priced from every charge equals a weapon LOADED at
+  that charge (setSystemData + prepareForPlayer, an independent board each), the live weapon untouched; K2 Easy fires on load; K3 Normal (and
+  Hard, on a board nothing can leave) charges a Plasma Accelerator 1 -> 2 -> 3 and fires it full; K4 the Pulse Accelerator fires at a 1-turn
+  charge, the Molecular Pulsar fires on the move against an Omega's Interceptors and charges against a G'Quan; K5 finish off (a section left
+  with 2 boxes); K6 last shot (primary down to a tenth; the accelerator's own section down to a tenth) - and a whole ship charges; K7 target
+  leaving (Normal's comparison over 144 boards, the 0.8 band found 4 times); K8 Hard's escape forecast over 144 random boards (forecast out of
+  reach 48 - Hard fires on every one, 7 of them in reach straight on; in reach 96 - Hard charges whenever the rule says so); K9 a full
+  charge never fired under 34%. **L** (NEW): the engine's pulse count - 18 pulse weapon kinds of the ready factions + Torata, every
+  accelerator charge, needs 15 / 45 / 75 / 105, against the engine's own `rollPulses` sampled (worst gap 0.08 pulses); a Heavy Pulse at
+  34% = 1.16. **1,833 checks at --rounds=24 (1,551 at the default)**, the only failures the 6 pre-existing I5 / I7. **Mutants 13 / 13
+  caught** (faces with the 0, extras without the class's own, no default reset, no setSystemData, cycle without interception, no finish
+  off, no last shot, Hard without the forecast, floors by loading time, no turn allowance, the old pulse count, never sustained, no 0.8).
+- **Fire pair** (fireHarness + fireOracle.js) over the ready directories + torata (30, 1,025 hulls): Fire phase Easy / Normal / Hard - **0
+  differences** (19,304 legal shots a level; planned 8,687 -> 8,674 Easy, 8,654 -> 8,544 Normal and Hard - the charging and the pulse
+  count); Initial Orders - 0 differences (planned 1,554 / 1,364 -> 1,554 / 1,363); Gravity Nets (phase 5) - 0 differences (nets 27 / 31 ->
+  28 / 34). **Orders pair** x3 - **0 differences** (EW offence points: Easy unchanged; Normal 5,647 -> 5,575; Hard 5,857 -> 5,820).
+- levels 357, hazards 14,758, withdrawal 123 (+ D8), ram 127, gravityNet 1,163, hangar 57 (+ C4), budget 30, registry 22, deploySpread 66 -
+  as on HEAD. **manoeuvreHarness E** (Hard's pivot to hide a destroyed side) FAILED once: the Omega's two Heavy Pulses at the engine's count
+  make the roll's next turn worth more (accel, move x5, roll - danger 324 now / 340 next, against the pivot's 81 / 1,019). E is now E1 (the
+  traced board with those Heavy Pulses shot away - pivots and stops, identical before and after G1) and E2 (the whole Omega - Hard turns the
+  side away by a pivot or a roll): 493 checks, PASS on HEAD and on G1.
+- **Decision time** (decisionBench, `--budget=0`, mirror fleets of 10, Normal + Hard, every phase): EA and Brakiri (Graviton Pulsars - the
+  pulse count's heaviest user) **unchanged against HEAD** (Movement 8.03 / 10.85 s against 8.09 / 10.82 s for EA; Brakiri 18.02 / 25.91
+  against 17.98 / 25.91; Fire phase 0.05-0.08 s both).
+- **Self-play** (`--budget=0`, a snapshot with Torata on the list; FleetComposer fleets at 2,500 points against EA's, 24x16 / 42x30): Torata
+  x6 (Normal and Hard, both maps), Minbari x2, Centauri x2, EA x2, and two targeted White Star games (4 White Stars against an Omega, a
+  Hyperion and Auroras, Normal / Hard) - **14 PASS, 0 AI defects, none to the turn cap**; Torata won 3 of its 6. Kept: games 6335-6348.
+  Charge at firing (`scratch accel.php` - turns since the weapon's last shot, full at the start): Particle Accelerator 33 of 36 at its full
+  2; Plasma Accelerator 6 of 9 at its full 3; Laser Accelerator 22 of 28 at its full 4; Pulse Accelerator 120 at 1 (sustained), 15 at 2, 59
+  at 3 (opening shots and after idle turns); Light Particle Accelerator 132 charged shots, 45 at 1; Molecular Pulsar 88 at 1 and 60 at 2 -
+  the flexibility the user asked for (before G1: every one at its lowest charge but the opening shot).
+- **Auto-compose + the real Fleet Checker** (fleetComposerHarness + fleetCheckOracle, every ready faction): Torata 384 fleets, 384 clean,
+  384 passed; PASS overall.
+
+**Torata Regency back on `READY_FACTIONS`** (26 factions; the user had taken it off with the Drazi "until Accelerator and Sustained Weapons
+strategies are finished"; both Drazi stay off until W2). The FAQ already named it.
+
+**Implementer's calls - to confirm:**
+- The flexibility is a RATE rule on top of the plan's: the cycling charge (above), `FIRE_SUSTAINED_SHARE` 1.0 (lower = fire on the move more).
+- Interception in the cycle is the LONE shot's worst case (all the target's interceptors on it) - in a real volley they spread.
+- Floors by charge: a fully charged accelerator holds out for its charge's floor after interception (the 2026-11-15 ruling, "1-33% for a 3 or 4
+  turn recharge would be unwise"). Alone against an Omega's six Interceptors a full Plasma Accelerator therefore waits for a close shot (a
+  Vorchan / Agnar fires at 1-2 hexes, not at 3-6: 75% at 3 hexes falls under 34% once all six are on it) - as any 3-turn interceptable gun
+  does; before G1 it fired 0.35-damage shots at it every turn. In a fleet volley the interceptors spread.
+- Hard's arc test lets its own ship turn one hex side.
+- LAST SHOT uses `JUMP_DAMAGED_SHARE` (the user's 0.15) for the section as well as the primary; flights never take one.
+
+**Observations (not changed):**
+- `PulseAccelerator::setSystemData` - `$this->maxpulses == 3;` (a comparison): at 2 turns it keeps the class's 4, not the 3 its description
+  gives. The AI follows the engine.
+- `BoltAccelerator::setMaxDamage` sets `minDamage` (a custom Gaim-campaign weapon, not on a ready faction).
+- The FAQ's "What a CPU player can field" names Drazi Freehold and Drazi Freehold (WotCR), which `READY_FACTIONS` comments out until W2.
+- Pre-existing on HEAD (baseline): fireRules I5 / I7 (6 - torpedoes at flights since the 2026-11-26 flight-jink change), fire pair phase 1 Easy
+  "Demos #2: a torpedo volley is one the view prices" (php half, 2), withdrawal D8, hangar C4.
+
+#### W1 as built (2026-11-27) - the shield generator handler; Abbai, Abbai (WotCR) and Brakiri released - uncommitted
+
+**The user's request (2026-11-27):** "Can you now implemented W1 of the TACTICAL AI PLAN, the Shield-generator handler. If anything is unclear
+please ask. When complete, add the factions that are now playable to READY_FACTIONS and update TACTIAL AI PLAN".
+
+**The page's rule** (ship.js `checkShieldGenerator`, gamedata.js "too many active shields"): the active `graviticShield`s and
+`abbaiShieldProjector`s (by name - not destroyed, not off) may not outnumber the capacity = the shield generator's `output` (raw, as sent -
+a critical's outputMod is not in it) + its boost; 0 when the generator is destroyed or off (the LAST generator found wins, the page's loop).
+Its boost costs its power need a level (`boostEfficiency = powerReq`), no level cap. Switching the generator off (`onTurnOff`) puts every
+gravitic shield off too; a forced-off generator does not (the player must switch them off). Most Abbai / Brakiri hulls carry more shields than
+capacity (an Aldrith: 6 shields, 3), so EVERY turn a player switches some off or boosts.
+
+**What the baseline pair found** (orders pair over abbai, abbai_old, brakiri, Normal, before W1): 398 differences on 126 hulls - "too many
+active shields" on nearly every situation, and a SECOND cause the plan had misread: "the page will not commit: still -16 power". Shields draw
+no power, so switching them off frees none; the page blocks a ship in deficit while anything with an Off button still draws power
+(`getShipsNegativePower` / `getRemainingFreeablePower`), and the shield GENERATOR draws 2-10 and has one - but PowerDecider kept it on
+(`KEEP_ON`).
+
+**Asked first, answered (rulings, 2026-11-27):**
+1. *Where the generator goes in the deficit order* (switching it off loses every shield): **"Before the Scanner"** - after the loaded guns and
+   the Jammer, before the scanner and a healthy jump engine.
+2. *How Hard pays for generator levels*: **"Spare + idle guns"** - as `boost()` pays for scanner / engine levels.
+3. *Brakiri's Gravitic Lance* (sustained fire - W2; on the Kaliva, Tashkava and Tashkavaton, beside Graviton Pulsars / Beam; the user had held
+   both Drazi for the same kind of gap): **"Release, hide lance hulls"**.
+
+**As built** (`PowerDecider`, `TacticalAI`, `AIConfig`, `gamelobby.js`; no new class, autoload unchanged):
+- **`PowerDecider::shields()`** - every level (legality, not skill), after `boost()` and every deficit decision (plan, replan, JumpDecider's
+  keepOn): per ship on the board, the shields over `shieldCapacity()` are switched off, **least useful first** (`rankShields`): a shield's
+  worth = its rating (output + outputMod) x the enemy fire that can reach the ship from inside its arc this turn (`shieldThreats`: per visible
+  enemy, its bearing as the units stand - `getBearingOnUnit`, the arc test of `checkIsValidAffectingSystem` - and replan()'s LIKELY fire: both
+  closing at their present speeds, no EW lock, every loaded plain gun's estimate without arcs, plus each loaded launcher's launch estimate);
+  ties broken by each enemy's worth over its distance (a far enemy still decides which side keeps its shields), then the later system first.
+- **The generator in a deficit**: out of `KEEP_ON`; `sheddable()` rank 4.5 (after the Engine's 4 and the Jammer's 3.5, before the Scanner's 5
+  and a healthy jump engine's 6). shields() then finds capacity 0 and switches every shield off - as the page's onTurnOff does.
+- **Hard (`boost()`, skill `powerBoost`)**: a GENERATOR level first, one for each shield over capacity, most useful first, that faces enemy
+  fire this turn (`generatorLevelsWanted` - worth above 0), paid as the scanner and engine levels are (spare power, then idle one-turn guns);
+  then the scanner / engine as before. `$last['generator']`, `$last['shields']`; the tac_ai_log line names both.
+- **Release**: `READY_FACTIONS` + 'Abbai Matriarchate', 'Abbai Matriarchate (WotCR)', 'Brakiri Syndicracy' (29 factions);
+  `CPU_MISSING_SYSTEMS` + `'GraviticLance' => array('Gravitic Lance', 'unit')` and its gamelobby.js MIRROR (the Ishtaka is a base -
+  refused anyway); the FAQ's "What a CPU player can field".
+
+**Tests:**
+- **ordersOracle.js**: a shield's off row is judged as a shield, not as power (it frees none - it was upsetting the "one system more than the
+  deficit needed" check); after the bot's rows, counted the page's way: never one shield more switched off than the fit needs, never a
+  generator level no shield uses (the commit gate already says they fit). **ordersHarness.php**: the hull as decided on fits its generator;
+  stats for both.
+- **levelsHarness Q** (NEW, 67 checks): an Aldrith (6 shields, capacity 3) at every level - an Omega ahead keeps both front shields, to port
+  the port one, astern both aft ones, ahead + a Hyperion to starboard exactly front pair + starboard, 150 hexes ahead / astern (no fire - the
+  tie-break) the shields facing it (Q1-Q5); spare power (reactor +8 for the board) with enemies on four sides - Hard 2 levels, the boosted
+  capacity holding exactly the shields kept on, Easy / Normal none; fire ahead and astern only - 1 level though 2 are affordable; far off -
+  none (Q6); a deficit of every gun + 2 - every gun, then the generator, every shield off, the scanner kept; of the guns + generator + 2 - the
+  scanner too (Q7); generator destroyed / forced off - every shield off (Q8); three shields shot away - no row (Q9).
+  **levelsHarness 424 PASS** (357 before).
+- **Mutants 10 / 10 caught** (no shields(), most useful first, arcs ignored, generator kept on, generator after the scanner, no generator
+  boost, levels unlimited, levels for shields facing no fire, capacity without the boost, no tie-break - the last needed Q5's astern board).
+
+**Gates (one snapshot of the final tree):**
+- **Orders pair** over abbai, abbai_old, brakiri (126 hulls, 756 situations) - **0 differences at Easy, Normal and Hard** (was 398 at Normal):
+  919 / 919 / 926 shields switched off to fit, 5 generator levels clicked in at Hard; "still short" deficits are now the page-allowed kind.
+  Over every ready directory (34 - the three new ones included; 1,040 hulls, 6,240 situations) Easy / Normal / Hard - **0 differences**
+  (Hard: 1,041 ships boosted, 1,556 levels clicked in - 91 scanner, 179 Interceptor, 5 generator).
+- **Fire pair** over abbai, abbai_old, brakiri (137 hulls with bases / OSATs): Fire phase Easy / Normal / Hard - **0 differences** (21,780
+  pairings, 2,546 legal shots, 1,027 / 1,035 / 1,035 planned); Initial Orders - 0 differences (5,520 pairings; 0 legal launches - the WotCR
+  mine launchers, D4).
+- **ShipMover pair** over abbai, abbai_old, brakiri (3 parts; 105 hulls, 53 with a gravitic drive): 78,320 plans, 593,256 steps replayed through
+  movement.js - **0 differences**; the PHP halves 1,439,523 checks, 0 failed. (W1 does not touch ShipMover - this is the release gate.)
+- **Auto-compose + the real Fleet Checker** (fleetComposerHarness + fleetCheckOracle, all 29 ready factions): Abbai 384 fleets, 384 clean,
+  384 passed; Abbai (WotCR) 384 / 384 / 384; Brakiri 384 / 384 / 384 (no lance hull - FleetComposer asks cpuUnitBlock); PASS overall.
+- **Self-play** (`--budget=0`, a snapshot of the final tree; FleetComposer fleets at 2,500 points against EA's, Normal and Hard, 24x16 and
+  42x30): Abbai x4, Abbai (WotCR) x4, Brakiri x4 - **12 PASS, 0 AI defects**; one reached the turn cap (Abbai Hard 42x30); slowest decision
+  6.07 s (budget off). Abbai won 4 of 4, Abbai (WotCR) and Brakiri lost 4 of 4 each to EA. Kept: games 6358-6369 (deleted 2026-11-27 in the DB trim). tac_ai_log of 6361 (Abbai,
+  Hard): every one of its 26 Initial Orders switched shields off over capacity (8 on turn 1, fewer as shields were shot away).
+  Seen, not W1's: one `validateExtendedTurn[TRIPWIRE]` line ("nothing changed since the begin") - an Abbai Aldrithupgr, Hard, turn 26 of game
+  6359; once in 45 turns, not a loop. Left for the user (ShipMover's extended-turn forecast, not shields).
+
+**Implementer's calls - to confirm:**
+- Every level ranks the shields the same way (it is legality; a dumber Easy choice would only be a different arbitrary order).
+- The fire measure is replan()'s LIKELY case (present speeds, no EW lock) - the best case (`reaches`) made far guns look close.
+- Bearings as the units stand at the start of the turn; ShipMover does not yet steer to keep the kept shields toward the enemy.
+- A ship not on the board yet (a reinforcement waiting) gets no shield rows - as plan() gives it no deficit rows. The page's gate checks a
+  waiting reinforcement too (`canManagePowerFromHyperspace`); none of the bot's fleets has one today.
+
+**The user's answers (2026-11-27):** all four calls above confirmed ("Shields are a core mechanic for these factions"; the fire measure is
+what a player would do; a reinforcement needs shield rows only from the turn it arrives, which it gets - `getTurnDeployed <= turn`). The one
+tripwire is acceptable (earlier tripwire loops closed). The FAQ's Drazi stay listed - W2 builds them next.
+
+**Fallback shields (the user's request, 2026-11-27, built the same day):** "For shield ships can we submit a basic power row in this case, by
+looking at the number of shields allowed by shield generator and then having that number active ordered by system id, and the others
+deactivated." `AIFallback::initialOrders` → `shieldRows()`: per ship on the board, `PowerDecider::activeShields` sorted by system id, the first
+`PowerDecider::shieldCapacity` kept on, an off row (type 1) for each of the rest; nothing when they fit. No ranking - it is the retry.
+ordersHarness checks it on every shield board (rebuilt fresh, `AIFallback::orders`): the off rows are exactly the ids past the capacity.
+abbai, abbai_old, brakiri at Normal: **9,755 checks PASS** (726 shields off on 462 shield boards); mutant (highest ids kept) **120 FAIL**.
+
+**Fallback deficit (the user's request, 2026-11-27, built the same day):** "For the fallback only, can we just deactivate systems in systemid
+order until the power deficit is resolved?" - then, after the first run switched scanners off first: "systems on Primary sections, like
+Scanners will usually have the lowest ids. Instead we should check location 0 systems (primary last), but otherwise work through the systems
+by id." `AIFallback::deficitRows`: on a ship PowerDecider answers for (`understands()`, never a mine - as `plan()`), with `balance() < 0`,
+`PowerDecider::sheddable`'s list (what the page's Off button allows; never the reactor or C&C) re-ordered by `deficitOrder` (outer
+sections by id, then location 0 by id), switched off until the balance is 0 or more. Order in `initialOrders`: deficit, then shields (a
+generator switched off holds none), then the DEW figure (a scanner switched off gives none); every row is written onto its system.
+Forced-off rows are still not posted (the server reads the critical; the row is agreement only).
+- **ordersHarness `--fallback=F`** (NEW): the fallback's orders on every situation, for ordersOracle.js (`fallback: true` - a forced-off
+  system without a row is counted, not a difference). PHP checks: the deficit rows are exactly the outer-then-primary prefix that clears it,
+  the balance is >= 0 or nothing is left, the shields fit with the lowest ids on, the DEW is the scanner output as switched.
+- EA, raiders, abbai, abbai_old, brakiri (282 hulls, 1,692 situations), Normal: **27,862 checks PASS**; fallback deficits 713 ships, 2,901
+  systems off (261 scanners - only where the outer sections could not pay), 186 still short with nothing left. Page oracle on the fallback:
+  **0 power differences** (no "will not commit", no "one system more"); the decider's pair still 0 differences. Mutant (primary not last):
+  183 FAIL.
+- **Fallback EW (the user's answers, 2026-11-27, built the same day):** "DEW 0 row ... Yes please"; LCVs: "the fallback position would be to
+  put the required amount of OEW on the nearest enemy ship". `initialOrders` now: the DEW row always (0 included) and LAST; no EW row in a
+  nebula (EWDecider's rule - the page writes none); the points are the PAGE's figure (`EWDecider::points` - `EW::getScannerOutput` calls a
+  base with a disabled C&C sensorless, which showed as 10 bases DEW 0 against the page's 10-20 once the 0 row was posted). An LCV over 2
+  points (ew.checkLCVSensors): `points - 2` as OEW on `lcvTarget` - the nearest unit of `EWDecider::lockable` (on the board, targetable,
+  not docked) that is a ship, ties by id; a flight only when no ship may take it (EWDecider's LCV rule); none for a docking rider. ⚠️ Never a
+  TRUE-STEALTH unit, detected or not: a retry's load is UNMASKED (the decider masks; a retry plays the fallback first), and masking again
+  is not safe (the Chameleon disguise is applied per mask). ordersHarness: every point in a row, DEW last, the LCV split, the target the
+  nearest enemy ship (checked independently). EA, raiders, abbai, abbai_old, brakiri: **31,246 checks PASS** (6 LCVs with OEW);
+  **page oracle on the fallback: 0 differences** (was 998), decider pair 0; mutant (farthest ship) 6 FAIL. Replay 243 / 0.
+
+**Observations (not changed):**
+- (Superseded for shields - see "Fallback shields" above.) The FALLBACK's Initial Orders (`AIFallback`, played after a refusal) post no
+  deficit rows: a ship in deficit committed by the fallback is a state the page refuses.
+- The Abbai Shield Projector (Pirocia, Alanti - a base and an OSAT, refused for CPU) is counted and ranked like a shield; the AI does not
+  fire it at allies.
+- The FAQ still names both Drazi, which `READY_FACTIONS` comments out until W2 (noted at G1).
+
+#### G2 as built (2026-11-27) - ELINT functions - uncommitted
+
+**The user's notes (2026-11-27, "here's my own notes on how players typically use ELINT functions, along with some corrections to the
+plan" - rulings):** "it's generally fine if there's not that much variation between the CPU player levels on ELINT use, since the value
+of the ship is strongly tied to getting some use from it."
+- **BDEW** - "A classic ELINT ability and the one most frequently used. Throughout most games it's typical for players to put up to
+  50-100% of an ELINT's DEW into BDEW. Only the highest BDEW affecting a ship counts however so it's important to not have several ELINTs
+  using it at same time as that would waste previous EW points."
+- **SOEW** - "Typically used by the ELINT by hard-locking an opponent with at least 6 OEW and then sharing this lock using SOEW with
+  around 1-2 allies who also plan to target that specific enemy."
+- **SDEW** - "Used much less than BDEW, it's more efficient on a single valuable target like an important ship that enemy is likely to
+  target, or one of your own ships that plans to use its own EW for OEW (so the SDEW limits how exposed they are). Typically 5-6 EW used
+  in this fashion."
+- **DIST** - (asked; the notes had left it out) priced like the other functions, **Hard only** ("I agree with points a and b").
+- **JAM** - "Only jams remoteControl craft, not other ELINTS as the plan suggests. Very situational, most games won't have any
+  remoteControl craft so we can gate and skip most of the time. Can limit to Hard CPU." (The G2 row above was wrong about enemy ELINTs.)
+- **Detect Stealth** - "ELINT detection ranges are already very large, so I think most players never use this. Gate it to
+  gamedata.isStealthPresent and only allow Hard to consider if it's worth it to detect across more of the map."
+- **MDEW** - "Actually not a purely ELINT function ... let's leave this for now and save it for all ships if and when we add Mine
+  Sweeping behaviour to AI." Not built.
+
+**The rules as the page and the engine hold them** (ew.js, shipTooltipInitialOrdersMenu.js, EW.php, Weapon::calculateHitBase, HkJamming):
+| Function | Cost | Effect | Page legality (Initial Orders menu) |
+|---|---|---|---|
+| BDEW | 1 a point | every friendly (TEAM) unit within 20 hexes of the ELINT, the ELINT included: +1/4 DEW a point (1/5 ConstrainedEW); the BEST ELINT's only | self; not with SDEW, DIST, SOEW, Detect Stealth |
+| SDEW | 1 a point | one friendly SHIP within 50: +1/2 DEW a point (best ELINT's only) | friendly, not a flight, not self, within 50, no BDEW |
+| SOEW | 1 a friend (no increments) | the friend gets half the ELINT's OEW on whatever it fires at - ELINT within 30 of both, line of sight, the friend's OWN lock needed (OEW >= 1 after disruption), less the ELINT's own disruption; a flight half again; best ELINT's only | friendly, not a flight or mine, not self, within 30, no BDEW |
+| DIST | 3 a step (4 ConstrainedEW) | an enemy within 30 (line of sight): its OEW on every target - 1 a step, shared over its lock rows (OEW, JAM, CCEW), summed over ELINTs | enemy, not a flight or mine, within 30, no BDEW, Advanced Sensors check |
+| JAM | 1 a point | a remoteControl flight (Orieni HK) within 30: d20 + (points - 1) in the Critical phase - 15-18 initiative, 19-20 Control Lost next turn, 21 + 1 craft drops out, 22+ + 2 | enemy remoteControl flight, within 30, no BDEW, Advanced Sensors check |
+| Detect Stealth | 1 a point | the ELINT detects stealth units 2 hexes further a point (base: scanner x 3) | self; `isStealthPresent`; no BDEW |
+Every range is `Officers::elintRange` (an Expert ELINT Officer's 25% more). The page's Restricted EW half counts every ELINT point as spent.
+
+**The design (agreed 2026-11-27):**
+1. **Who:** a ship whose ELINT ability is live (a system with it, neither destroyed nor switched off - the page's `isElint`), with EW
+   points, not a docking rider, no Kirishiac ELINT modules (those keep today's all-DEW rule - not released) and not refused by `unitBlock`.
+2. **Order:** every other ship decides its EW exactly as today; then the ELINTs, most points first, each seeing the fleet's rows (stood on
+   the ships) and the earlier ELINTs' rows - so a second ELINT finds a second blanket worth nothing where the first covers (the engine's
+   max) and turns to support instead. The other ships are NOT re-planned after the support (later, if wanted).
+3. **Two modes, the better kept:** an ELINT runs EWDecider's own search (its pre-steps, caps and floors) twice - BLANKET (OEW / CCEW +
+   BDEW) and SUPPORT (OEW / CCEW + SDEW + SOEW, and at Hard DIST and JAM) - and posts the one that scores more (a tie: support).
+4. **Priced by the real hit formula**, the ELINT's rows standing, in score(): its own terms as today plus the FLEET's - the enemy's fire
+   at each other bot ship at its decided DEW (BDEW and SDEW there; DIST cuts the enemy's locks), and each SOEW friend's loaded guns
+   with its own OEW plus the support. JAM by the HkJamming table (below).
+5. **The moves:** BDEW +1; SDEW +1 on ONE friend (a single valuable target); SOEW as a PACKAGE - the ELINT's OEW on an enemy ship raised
+   to `EW_SOEW_LOCK` (6) with SOEW on 1 or 2 bot ships that already lock it (within 30), priced per point - after which +1 OEW there
+   carries the friends' share too, at most `EW_SOEW_FRIENDS` (2) SOEW rows; Hard: DIST +3 on an enemy ship within 30, JAM +1 on an enemy
+   remoteControl flight within 30. The package's lock is exempt from the soft (moves-after) and medium-range caps - the user's "hard-lock
+   with at least 6"; the close-range cap and every floor still hold.
+6. **Floors:** the page's Restricted EW half holds for everything. The close-range DEW floor (`EW_CLOSE_MIN_DEW`) does not bind BDEW
+   (the user: "50-100% of an ELINT's DEW into BDEW"; the blanket covers the ELINT too), only the other uses.
+7. **JAM (Hard):** worth = P(Control Lost) x the flight's ram threat next turn + expected craft dropped x a craft's threat; the threat =
+   live craft x the best expected ram (its RammingAttack priced from the bot ship's hex) at a bot ship it could reach by the end of next turn.
+8. **Detect Stealth (Hard):** only with `isStealthPresent` and an enemy stealth unit the bot cannot see now; support mode only (the page);
+   after the search, DEW points that buy less than `EW_MIN_GAIN` of defence go to it, up to `EW_DETECT_STEALTH_MAX`.
+9. **Levels:** Easy, Normal and Hard all run the ELINT search (Easy's half-and-half split is not used on an ELINT - the user's "not
+   that much variation"); DIST, JAM and Detect Stealth are Hard's (skills `elintDisrupt`, `elintJam`, `elintStealth`); `legacy` has the
+   skill `elint` off (today's behaviour).
+10. **Friends priced:** the bot's own ships (a teammate's EW this turn is masked); the engine still gives a teammate the blanket.
+11. **Proof:** ordersHarness ELINT boards (bot friends beside an ELINT hull; at Hard an HK flight and a stealth ship on some rounds) +
+   ordersOracle clicking every ELINT row through the menu's conditions and ew.js; levelsHarness section R, a board per function and the
+   exclusivity / stacking / level rules; self-play with ELINTs on both sides.
+
+**As built** - `EWDecider` (plan() order, `elintShip`, `elintContext`, `packages`, `climb` - the old search loop, unchanged for a plain
+ship - `elintMoves`, `elintRows`, `fleetDefence` / `fleetOffence` / `friendFire`, `jamWorth` / `jamThreat`, `unseenStealth`, `elintText`;
+score() stands the ELINT's rows and adds the fleet terms only for an ELINT), `AIConfig` (EW_SOEW_LOCK 6, EW_SOEW_FRIENDS 2, EW_SDEW_MAX 6,
+EW_DETECT_STEALTH_MAX 4; skills `elint`, `elintDisrupt`, `elintJam`, `elintStealth`), `TacticalAI` (the Initial Orders log line gains
+"; ELINT: Vakar 10: BDEW 7"). tests/ai: ordersHarness `--elint=1`, ordersOracle (ELINT rows through the REAL menu - the file's
+`ShipTooltipInitialOrdersMenu.ewButtons`, each add button's own conditions before every click, its own action as the click), levelsHarness R.
+
+**Implementer's calls, beyond the design (to confirm):**
+- **SDEW at most `EW_SDEW_MAX` (6)** on its one friend - the user's "typically 5-6 EW". Uncapped, a Va'Kar put all 10 points into SDEW on the
+  one G'Quan an Omega had locked (the pricing's honest answer when the enemy's fire is all on that ship).
+- **JAM only on an HK that cannot ram THIS turn** (beyond its greatest move + POWER_REACH_SLACK of every bot ship) but can by the end of
+  next turn: jamming rolls in the Critical phase, after this turn's rams, and a Hunter-Killer is spent by its ram. Before this rule a Hard
+  Va'Kar put 9 points on an HK 14 hexes off. The threat = live craft x the best expected ram (its RammingAttack priced from the bot ship's
+  hex); Control Lost is counted as stopping next turn's ram.
+- **Easy keeps its half-and-half split** unless the ELINT search picks an ELINT function (then the search's whole split) - a lone Easy
+  ELINT is byte-identical to before (73 Easy ELINT situations had changed when the search's plain split was posted too).
+- Friends priced = every other bot unit on the board, flights included (a blanket covers them); SOEW / SDEW targets = the bot's ships only.
+
+**What it does** (scratch boards, a Va'Kar 10 points): beside three G'Quans and two Frazi flights, three EA ships 18 hexes off - BDEW 7
+(BDEW 5 when the enemy locked the Va'Kar last turn; BDEW 10 at 30 hexes; Easy BDEW 10); beside only two G'Quans the blanket does not pay
+(1/4 point to three units for a point of its own DEW) and the Va'Kar keeps its DEW or SDEWs the locked G'Quan (6); two G'Quans locking a
+disarmed Omega - OEW 8 on it + SOEW to both; a 1-point enemy lock - Hard DIST 3 breaks it (a 2-4 point lock: SDEW instead); an HK flight
+27 hexes off - Hard JAM 10 (at 22, in reach now: none).
+
+**Gates (2026-11-27):**
+- **Non-ELINT decisions unchanged:** ordersHarness on a HEAD snapshot vs the new code, EA / Narn / Centauri / Minbari / Dilgar, 1,890
+  situations a level: Easy and Normal 0 differences; Hard 1 (a lone ShoKar now DISTs an enemy with a lock on it - G2 working). Decision time
+  15.8 / 19.0 ms (HEAD 15.7 / 18.9). The League / Minor group (brakiri, abbai x2, drazi, cascor, hurr, corillani, descari, markab,
+  beltalliance, balosian, minbari_protectorate, deneth, llort, rogolon, yolu, usuuth, raiders, torata, orieni), 3,546 situations: Normal 0
+  differences, Hard 1 (a lone Athasa's DIST 3).
+- **The page agrees:** `ordersHarness --elint=1` + ordersOracle over every released faction with ELINT hulls (EA, EA_old, narn, centauri,
+  centauri_old, minbari, dilgar, orieni, torata; brakiri, abbai x2, drazi x2, cascor x2, hurr, corillani, descari, markab, beltalliance,
+  balosian, minbari_protectorate, deneth, llort, rogolon, yolu, usuuth, raiders, alacan, smallraces, streib), Easy / Normal / Hard:
+  **0 differences** on all six runs; server checks 3,770-5,049 a run, 0 failed. Hard clicked in every function through the menu (group b:
+  SDEW 37, Detect Stealth 62, JAM 32, SOEW 7, BDEW 8, DIST 3 points). An ELINT board's whole Initial Orders: 117-148 ms (Normal / Hard).
+- **Self-play, an ELINT on both sides** (Va'Kar, 2 G'Quan, 2 Frazi v Delphi, Omega, Hyperion, 2 Aurora; Hard v Normal, seats swapped;
+  `--budget=0`, kept: **6370, 6371**): both PASS (18 and 32 turns, every submission accepted). Stored ELINT rows: the Delphi BDEW on 13
+  turns, SOEW 20 rows (shared locks of 9-10 on a G'Quan), SDEW 8, DIST 12 (Hard only); the Va'Kar BDEW 11 turns, SDEW 14, DIST 6 (Hard
+  only). Log line e.g. "ELINT: Delphi 1: SOEW 1 Omega 2, SOEW 1 Hyperion 3, shared lock OEW 10 Gquan 3".
+- **levelsHarness 467 PASS** (R: 43 new). **Mutants 7/7 caught** (no fleet rows stood, no SDEW cap, JAM on an HK in reach now, DIST at
+  every level, Detect Stealth ungated, an ELINT's rows not stood for the next ELINT, blanket mode always).
+
+**Observations (not changed):**
+- A blanket pays only beside four or more units (the ELINT counted): a 1-3 ship fleet's ELINT keeps its DEW or SDEWs - the pricing, not a
+  rule. If the user wants ELINTs to blanket small fleets too, a weight on the fleet terms is the knob.
+- The fleet's other ships are not re-planned after the support (SDEW on a ship could let it move DEW to OEW - the user's "one of your own
+  ships that plans to use its own EW for OEW").
+- A teammate's units are not priced (their EW this turn is masked); the engine still gives them the blanket.
+
+#### W2 as built (2026-11-27) - sustained fire; both Drazi released, the Brakiri Lance hulls unhidden - uncommitted
+
+**The user's request (2026-11-27):** "Can we implement W2, Sustained-fire weapons, now and then activate Drazi and Brakiri factions once
+complete."
+
+**The rules as the engine and the page hold them** (Weapon::calculateLoadingFromLastTurn / calculateLoading, ParticleCutter and
+GraviticLance in particle.php / gravitic.php, ShipSystem::assignDamageReturnOverkill, weaponManager.calculateHitChange):
+- A weapon ALWAYS sustained (`alwaysoverloading`; its `isOverloadingOnTurn` is always true) fires a SEQUENCE: a first shot, then the next
+  turn a second (`overloadshots` 2, then 1); only a mode-1 shot sustains (`firedUsingMode == 1`). After the second the weapon reloads from
+  0 (Cutter: shots on turns 1, 2, 4, 5 ...; Lance: 1, 2, 6, 7 - two shots in five turns, its Beams one volley in four). A second shot NOT
+  taken frees it a turn sooner (it is loaded again by `overloadturns`).
+- The first shot's Post-Firing note (`targetinfo`, "id;hit" - written only while `overloadshots - 1 > 0`) becomes next turn's
+  `sustainedTarget`. A second shot at that unit after a HIT needs 100 and cannot be intercepted (the class's `calculateHitBase` sets
+  `uninterceptable` / `doNotIntercept` on the weapon - and picks no section: the damage step takes `getHitSection`'s); after a miss it is
+  an ordinary shot. It goes through the armour the first pierced (one `systeminfo` note a point, per system - hardened advanced armour keeps
+  half) and meets no shield (`shieldInteractionDamage` 0 at the sequence's target).
+- **The page** (calculateHitChange): while an overloading weapon holds a `sustainedTarget`, any other unit, and any mode but 1, is 0% - no
+  order is made ("Sustained: wrong target / wrong firing mode"). The server would resolve such an order at the plain chance: the bot must
+  not give one.
+
+**Asked first, answered (rulings, 2026-11-27):**
+1. *Valuing a first shot* (priced one shot at a time the Lance's Beams - two 5d10+12 - beat its Lance - one 6d10+24 - nearly always,
+   though the sequence does about 16 a turn against the Beams' 12 at 60%): **"Count follow-up"** - a first shot's worth includes the
+   follow-up it should bring.
+2. *A second shot after a MISS* (normal odds, that target only; skipping reloads a turn sooner): **"Usual floor"** - fired by the weapon's
+   usual floor.
+
+**As built** (`AIView`, `FireDecider`, `ShipDecider`, `PowerDecider`, `AIConfig`, `gamelobby.js`; no new class, autoload unchanged):
+- **AIView "W2: sustained fire"**: `SUSTAINED` = ParticleCutter, GraviticLance (by class - every other always-sustained weapon, all on
+  custom factions, stays refused: `weaponBlock` 'overload / sustained fire'; a player's overload stays refused as before). `sustainedTargets`
+  (the payload's `sustainedTarget` - private on the classes - for any overloading weapon, anybody's: the page shows it), `sustainRefuses`
+  (the page's 0) asked in `work()` (refusal 'chance', after the geometry) and in `hitAnswers()` (so `estimate()`, `chanceOf()`, every
+  decider's pricing - ShipDecider's movement, EW locks, PowerDecider's reach, an ENEMY's sustained weapon - see the weapon held to its
+  target), `sustainedHit` (the auto-hit), `startsSequence` (mode 1, no sequence now, `overloadshots >= 2`, loaded by `overloadturns`),
+  `followUp`, `piercedBefore`.
+- **The auto-hit's price** (`hitBase`): the class's own `calculateHitBase` asked once for the flags it leaves (InterceptModel, the server's
+  interception and FireDecider's then leave the shot alone), the sections asked of the routine it overrides (`engineHitBase` - the parent's,
+  by reflection) at a need of 100: the hit table and its weights exactly as any shot of the weapon finds them.
+- **`damagePerHit`**: the structure's armour less `piercedBefore` (the notes the weapon carries, counted when the engine counts them); with
+  `$follow` (pricing a follow-up a turn ahead) no shield and no structure armour (half for hardened advanced armour).
+- **A first shot** carries `followUp` = `FIRE_SUSTAIN_CONFIDENCE` (0.8, new - the target may leave, the gun be lost) x guns x shots x (p x
+  the hit through no armour + (1 - p) x p x the hit). FireDecider: the mode is chosen by **`modeRank`** - (damage + followUp) x L / (L + 1)
+  for a sequence's start, damage otherwise (no other weapon's choice changes); the greedy **score** adds the follow-up times the share the
+  interceptors leave of the shot; only this turn's damage is booked.
+- **A second shot** is marked `sustaining`; **`holdSlow`** holds it only under its floor (`minimumChance` for its loading time) - never for
+  a closer turn ("Usual floor").
+- **`FireDecider::interceptableIncoming`** and **`PowerDecider::shipShots`** count no enemy follow-up that hits by itself as an order an
+  interceptor could cover.
+- **`ShipDecider::context`**: the Cutters and Lances are now among the ship's guns (weaponBlock let them through); a sustained weapon's
+  sequence target is part of its group key (two alike mounts in different sequences are not merged). Movement then values keeping the
+  sequence's target in arc by itself: `estimate()` prices the weapon at nothing else.
+- **Release**: `READY_FACTIONS` + 'Drazi Freehold', 'Drazi Freehold (WotCR)' (31 factions); `CPU_MISSING_SYSTEMS` - 'GraviticLance' out,
+  and its gamelobby.js MIRROR (⚠️ the legacy watcher missed the edit again - `node scripts/bundle-legacy.js` rebuilt the bundle; the Lance
+  entry is gone from it). The FAQ already named both Drazi.
+
+**Tests:**
+- **fireHarness.php**: on every other Fire-phase board a hull's SUSTAINED weapons are half-way through a sequence (overloadshots 1, last
+  turn's note read in by the class's own `onIndividualNotesLoaded` - the TARGETS unit by round, hit or missed by round, a hit's
+  `systeminfo` notes on every structure); no die thrown (every other hull's boards unchanged - checked: 4,921 of 4,960 boards
+  byte-identical to HEAD at each level, the 39 others on the ten hulls that carry the two weapons). PHP checks: a second shot keeps its
+  target and mode 1, at 100 after a hit; a mode-1 first shot starts a sequence. The summary counts first shots by weapon and mode, second
+  shots and auto-hits.
+- **fireRulesHarness M** (NEW, 1,694 checks with it): M1 the page's rule on the server's side (Sunhawk, two Omegas; the Kaliva's Beams
+  refused half-way through); M2 interception (InterceptModel and Firing::isLegalIntercept leave the follow-up alone, a fresh shot is
+  intercepted; an enemy Cutter's follow-up is no order to cover, after a miss or fresh it is one; an enemy Cutter held to another unit does
+  nothing to this one); M3 the armour pierced (0 / 2 / all of a G'Quan section's 5 - one hit 8 / 14 / 23, the section the first's); M4 the
+  follow-up's sum, none with no second shot to come; M5 the Lance's mode at every level (Lance with a second shot to come, Beams with none);
+  M6 "Usual floor" on 96 random boards (fired 85, held under the floor 11; a fresh Cutter held for a closer turn on 4 of them - the second
+  shot fired); M7 every level fires the second shot at 100; M8 the score counts the follow-up, the booking does not. The only failures
+  are the 6 pre-existing I5 / I7 (HEAD has them).
+- **Mutants 14 / 14 caught** (modeRank without the follow-up, work() / estimate() without the page's 0, holdSlow holding a second shot,
+  the auto-hit priced by the class's own routine, no armour pierced, the follow-up without its miss term / with the armour / without its
+  confidence, interceptors covering an auto-hit, sustained weapons blocked again, a sequence with no second shot to come, the score without
+  the follow-up, Beams allowed half-way through).
+- **cpuLobbyHarness**: its "faction no CPU can field" stand-in was a Brakiri ship (Avioki) - stale since W1 released the Brakiri (3 checks
+  failed, and a fourth after them: the refused fleet was bought). Now a Hyach Senchlat (W5 still blocks it): **all PASS**.
+
+**Gates (2026-11-27; baseline = a HEAD snapshot the same evening, 35 ready directories, 1,240 hulls):**
+- **Fire pair** phase 3, Easy / Normal / Hard - **0 differences** each (23,694 legal shots against HEAD's 23,622; planned 10,374 / 10,302 /
+  10,306 against 10,360 / 10,288 / 10,292 - the sustained weapons' 14; first shots planned: Gravitic Lance in Lance mode 4, Particle Cutter
+  4; 9 second shots, 6 auto-hits; 'overload / sustained fire' gone from the weapons left alone). Drazi + Brakiri at 16 boards a hull,
+  Normal: 0 differences (Lance mode 19, Cutter 21 first shots; 28 second shots, 21 auto-hits). Phase 1 (Normal) and phase 5 (Normal,
+  Hard) - 0 differences, identical to HEAD.
+- **Orders pair** x3 - **0 differences**, check counts identical to HEAD (115,152 / 117,351 / 110,060).
+- levels 467, hazards 14,758, manoeuvre (identical counts run side by side - it carries ShipDecider's CPU budget, so a loaded machine moves
+  its count), ram 127, gravityNet 1,163, budget 30, registry 22, deploySpread 66 - as HEAD; withdrawal D8 and hangar C4 fail on HEAD too.
+- **Auto-compose + the real Fleet Checker** (all 31): Drazi Freehold 384 fleets, 324 clean, 324 passed (327 carry a Cutter hull); Drazi
+  (WotCR) 384 / 384 / 384; Brakiri 384 / 384 / 384 - none with a Lance hull (rare: FleetComposer buys common and uncommon only). PASS.
+- **cpuLobbyHarness** - all PASS (its stand-in fixed, above).
+- **Self-play** (`--budget=0`, a snapshot of the final tree, against FleetComposer EA fleets at 2,500 points, Normal and Hard, 24x16 and
+  42x30): Drazi Freehold x4 (two composed fleets; two of Nightfalcon, Stormfalcon, Sunhawk, War Eagle - five Cutters), Drazi (WotCR) x3,
+  Brakiri x5 (two composed; three of Kaliva, Tashkava, Avioki - four Lances) - **12 PASS, 0 AI defects**; one to the turn cap (Brakiri
+  lances, Normal 24x16, 58 turns), two by a CPU surrender; slowest decision 7.59 s (budget off). In the games (DB, before they were
+  deleted): 30 sequences started (16 first shots hit); 16 second shots, EVERY one at its sequence's target in mode 1 - 10 after a hit,
+  all at 100 and all hits ("Sustained shot automatically hits"), 6 after a miss; of the 6 second shots after a hit not taken, 4 had lost
+  their arc in the bot's own Movement and 2 targets were destroyed - none the page would have allowed was left; the Lances fired 27 orders,
+  all in Lance mode. Games 6408-6419 deleted afterwards (local DB hygiene).
+
+**Implementer's calls - to confirm:**
+- The follow-up's confidence is a constant (0.8, FIRE_HOLD_CONFIDENCE's figure), not a forecast of whether the target stays in arc: with
+  the follow-up counted the Lance takes its Lance mode on every board seen (its auto-hit through no armour beats the Beams nearly
+  everywhere); Beams only when no second shot is to come. A target-leaving test (holdSlow's `ahead()`, or Hard's forecast) is the knob if
+  the user wants Beams at short-lived targets.
+- The follow-up is priced on the first shot's chance before interception (the score scales it by what the interceptors leave; the mode
+  choice does not).
+- A sustained weapon is fired by the bot at every level the same way (no level split was ruled).
+- An ENEMY's sustained weapon is priced by the page's rule too (held to its target, an auto-hit there): public information - the page
+  shows "Current Target".
+
+**Observations (not changed):**
+- ShipMover was not touched: the W1 ShipMover pair over brakiri (Lance hulls included) and the 2026-11-26 pair over drazi / drazi_old stand.
+- PowerDecider may switch a Lance or Cutter off in a deficit mid-sequence (its usual ranks); the sequence is then lost, as for a player.
+- Movement keeps a sequence's target in arc only through the weapon's own estimate (ShipDecider's trade): in self-play 4 of 16 auto-hit
+  follow-ups were lost to the bot's own turn (a Tashkava's 60-degree Lance arc, three Cutters). A weight on "keep the sequence's target
+  in arc" is the knob if the user wants more of them taken.
+
+#### W10 as built (2026-11-28) - the Brakiri Gravitic Shifter, and the engine's shift registry - uncommitted
+
+**The user's request (2026-11-28):** "Please implement W10 next in the TACTICAL AI PLAN, Gravitic Shifters."
+
+**The rules as the engine and the page hold them** (GraviticShifter in gravitic.php / gravitic.js, weaponManager.targetShip):
+- A Pre-Firing weapon (`preFires`, `canTargetAll`, `alliedEW`): loading 3, range penalty 1 a hex (5%), fire control -15 / +15 / +25, no range
+  limit, -15 at a gravitic or Ancient unit (both sides compute it). Two modes: 1 Clockwise, 2 Anti-Clockwise. A hit TURNS the unit where it
+  stands - facing AND heading one hex side (`MathLib::addToHexFacing(+-1)`), speed and hex kept - by a 'prefire' movement row
+  (`onDamagedSystem`). No effect on an Enormous unit or a mine (the page would still make the order). No size rule.
+- ONE shifter a unit a turn: the first `calculateHitBase` at a unit marks it in a static registry (`$alreadyShifted`), and every later
+  shifter at it this turn needs 0 - whether the first hit or not.
+- The page: the plain targetShip loop - one order (the weapon has one gun), 'prefiring', in the mode set, 'gravitic', one shot, no called
+  shot, no note; a friendly unit too (canTargetAll - the menu's target button), its ship's OEW on a friend allowed ('alliedEW').
+- **The trap found:** `calculateHitBase` MARKS the unit it is asked about, and the server resolves Pre-Firing in the same PHP request right
+  after the bot submits (AIDriver::advance -> Manager::advanceGameState). A bot that priced a shot would make the real one at that unit -
+  its own, or a human's - miss by itself.
+- **The engine bug found:** the registry was keyed by target id alone and never cleared, so any process that resolves several turns
+  (AIDriver plays a game on - up to MAX_SUBMISSIONS_PER_RUN 200 submissions a request when no human is owed a phase - and self-play) made
+  every later turn's shift at a unit shifted once a sure miss. Live single-turn requests were unaffected.
+
+**Asked first, answered (rulings, 2026-11-28):**
+1. *Levels*: **"Same as nets"** - every level shifts ENEMIES; only Hard also turns its own and its teammates' units; legacy off.
+2. *The registry*: **"Fix the engine too"** - keyed by game and turn (the bot's pricing is guarded either way).
+3. *Next turn* (the shifter turns the HEADING too): **"This turn only"** - the course change is not priced, as for the nets.
+4. *Floors*: **"Higher gain floor"** (15-20, as a shifter reloads in three turns, a net in two) - built 15, the implementer's pick within
+   the range (the nets' 10 scaled by the reload); the chance floor stays 15%.
+
+**As built** (NEW `ai/deciders/GraviticShifterDecider.php` - autoload +1 line, `fvbuild -Autoload`; `AIView`, `GravityNetDecider`,
+`TacticalAI`, `AIConfig`; the engine's `gravitic.php`):
+- **`AIView::shiftShot`** - the page's click: Pre-Firing, the shifter whole / on / not stowed / loaded / no order this turn, the unit able
+  to fire (unitBlock), an ENEMY or (with $allies) a friend - never its own ship - not a mine nor Enormous (the bot's rule: no effect), the
+  fire control, a clear line, the arc, the range, a chance >= 1 at the engine's formula. Refusals through `netWhy()`.
+- **The registry guard** (`AIView::engineHitBase` - the one place the bot asks a weapon's `calculateHitBase`): for a GraviticShifter the
+  registry is emptied for the call and put back exactly as it was - the engine's formula, no mark left, and a second price (another
+  shifter, another hit-table entry) not read as 0.
+- **The engine fix** (`GraviticShifter::calculateHitBase`): `$alreadyShifted` is "gameid:turn" => target id => true, only the current key
+  kept (a new turn or game starts clean). Within a turn the rule is unchanged.
+- **The measure - the Gravity Nets' own**: `GravityNetDecider::board` / `trade` / `friends` made public and reused - the bot's fire this
+  Fire phase (each gun at its best enemy, none counted past a kill, each target's health and worth from the shooter's side) less
+  shipDanger x the turned unit's fire at the bot; a FRIEND (Hard) by `friendTrade` (its fire, and every enemy's fire at the side). The unit
+  is priced TURNED (`turnedTrade`: a 'prefire' row with facing and heading +-1, as `onDamagedSystem` writes it, popped after) against as it
+  stands: "a damaged side to the guns" and "a locked enemy's guns away" (plan row W10) both fall out of it - the profiles too.
+- **The plan**: for each unit a shifter can hit (at >= SHIFTER_MIN_CHANCE, and not under FIRE_MIN_CHANCE_EDGE from a section edge), both
+  turns priced once; greedy - the shifter, unit and turn that add most (gain x chance), each shifter once, each UNIT once (a second shifter
+  misses by itself), while that adds >= SHIFTER_MIN_GAIN. Units nearest the shifters first, under `SHIFTER_DECISION_SECONDS` 1.0 CPU
+  (`GraviticShifterDecider::$budget`; 0 in the harnesses).
+- **Pre-Firing in TacticalAI**: NEW `TacticalAI::preFiring` - ONE mask and view (prepareForPlayer must not run twice), the nets' plan and
+  the shifters' plan, their system rows merged on the bot's entries, one log line ("Gravity Nets: ...; Gravitic Shifters: <ship> shifter
+  #id at <unit> clockwise (chance%, trade +g) (N units, T turns priced, s.ss s)"). `GravityNetDecider::orders` is no longer called (kept).
+- **AIConfig**: skills `graviticShifters` (Easy / Normal / Hard; legacy off) and `shiftAllies` (Hard); `SHIFTER_MIN_GAIN` 15,
+  `SHIFTER_MIN_CHANCE` 15, `SHIFTER_DECISION_SECONDS` 1.0.
+
+**Tests:**
+- **NEW `tests/ai/shifterHarness.php`** (205 checks): A a damaged side (an HCV's aft shot away: turned so the Tashkat's shots go through it
+  - gain 136 against 26 with the aft whole; Normal and Hard - Easy has no 'sectionHealth', as for the nets), B a locked Omega's guns away
+  (its fire at the Tashkat 52.9 -> 13.7, the better turn; every level), C the floor (nothing loaded; 40 hexes off), D one shifter a unit
+  (two bear, one fires), E Hard turns a friend - the bot's own and a teammate's - so its lost bow leaves the Omega's guns (health from the
+  Omega 50 -> 92; Normal / Easy never; Hard with 'shiftAllies' off never), F never at an Enormous unit (an Ishtaka) or a mine, legacy none,
+  G the registry (the bot leaves it as it was and is not fooled by a mark; after a whole plan the ENGINE prices the first real shot at the
+  bot's chance, the second needs 0, a new turn / another game starts clean), H the orders (one order, the turn's mode; ShipPayload +
+  validateFireOrders keep it; `TacticalAI::preFiring` entries and log line), I the budget, J the planned turn is the better one, K / L / M
+  sweeps of the gain floor (14 boards under it, none fired), the chance floor and the edge floor (boards where only a shot under the floor
+  would pay: not taken).
+- **Fire pair `fireHarness.php --phase=5`** - NEW shifter boards (each Brakiri hull with shifters at the origin, the TARGETS, a gravitic
+  Rogata and an Ishtaka within 1-12 hexes, a bot's and a teammate's friend within 1-6, shifters reloading / off / shot away at random, random
+  EW incl. the hull's OEW on a friend, a rock one board in three; every shifter x unit x MODE asked) + `fireOracle.js replayShifts` (NEW):
+  40 rounds a hull (Ishtaka, Shakara, Tashkat, Tashkava - 160 boards, 8,960 pairings): **Normal 0 differences** (1,356 shots built exactly as
+  the bot has them, 570 at friends; 48 priced differently on a section edge, counted; 7,436 both refuse; 116 aimed at the Ishtaka only by the
+  page - the bot is the stricter; 85 planned orders clicked in identical), **Hard 0 differences** (1,392 shots, 540 at friends; 147 planned,
+  55 at friends, all identical). Every board also checks the bot's pricing leaves the registry empty.
+- **Mutants 19 / 19 caught** (shifterHarness and the fire pair, run on a snapshot): the registry not emptied / no guard at all, the engine
+  keyed by target only (the old bug), two shifters at a unit, the turn priced the wrong way round, no danger term, friends at every level,
+  no gain floor, no chance floor, no edge floor, Enormous units allowed, preFiring dropping the shifters' orders, no skill gate,
+  shiftShot refusing every friend / skipping the arc / skipping the line of fire / skipping the class's -15, the damage class, the mode not
+  posted. (The skill-gate and edge-floor mutants survived the first pass - their boards could not tell; F's legacy board and the M sweep
+  were added.)
+
+**Gates (2026-11-28):**
+- shifterHarness 205; fire pair `--phase=5` over brakiri 0 differences at Normal and Hard (above); the nets unchanged - gravityNetHarness
+  1,163 (the M6 count), fire pair `--phase=5` over minbari + minbari_protectorate, Normal and Hard, 0 differences (964 shots, 74,424 hexes,
+  223 / 295 planned nets identical); levels 467 (the W2 count).
+- **Replay corpus: 242 passed, 1 failed - game 3676** (a real Brakiri game), every differing line a Gravitic Shifter to-hit recompute: the
+  baseline was RECORDED WITH THE LEAK (the harness recomputes every turn in one process, so all 10 shifter orders read `recomputed=0`
+  against recorded 115-175). Now 6 of the 10 recompute exactly the recorded live chance; 4 are 10 off (the replay recomputes with the
+  turn's end state - the target already turned). The intended effect of the engine fix: a re-record of 3676 alone (manifest merge) awaits
+  the user's OK.
+- **Self-play** (`--budget=0`, 24x16, Tashkat x2 + Shakara v EA Omega / Hyperion / Tethys / Starfury flight): Brakiri Normal x2, Hard x2 -
+  **4 PASS, 0 AI defects** (18, 43 - the turn cap -, 35 and 18 turns; slowest decision 4.46 s, budget off). 27 shifter orders, 16 hits: the
+  server's `needed` equal to the bot's logged chance on every one, no "already affected" miss, and EVERY hit made the server's 'prefire'
+  row turned one side the planned way (mode 1 +1, mode 2 -1, facing and heading). The same Omega was hit on consecutive turns in one
+  process four times (6420 t9 / t10, 6421 t19-t20, 6423 t5 / t6 and t11 / t12) - priced and resolved normally: before the engine fix each
+  second shot would have needed 0. A Starfury flight was turned once. No friend was shifted in these games (Hard planned 55 friend shifts
+  in the fire pair). Games 6420-6423 deleted afterwards (local DB hygiene).
+
+**Implementer's calls - to confirm:**
+- SHIFTER_MIN_GAIN 15 (the bottom of the ruled 15-20).
+- Greedy assignment (as the nets): a shifter goes to the best unit for IT first; with several shifters a different pairing could add a
+  little more.
+- An Enormous unit or a mine is never aimed at (the page would make the order; it does nothing).
+- The heading the turn leaves (next turn's course) is not priced ("This turn only"); nor are a Gravity Net or another player's shifter at
+  the same unit, or the bot's own missiles in flight at it. Initial Orders puts no OEW on a unit to make shifting it likelier ('alliedEW'
+  locks on friends are never planned).
+
+**Observations (not changed):**
+- The faction survey still counts the shifters as idle mounts (it reads the Fire phase's `weaponBlock` - 'pre-firing weapon'), as the nets.
+- `GravityNetDecider::orders` / `$lastSummary` are no longer called by TacticalAI (gravityNetHarness J still uses `entries`).
+- The Ishtaka (the base with a shifter in each of six sections) is never flown by the bot yet (G3 - bases are refused for a CPU slot).
+
+#### W3 as built (2026-11-28) - combining weapons: the Ipsha Surge Cannon and the Gaim Particle Concentrator - uncommitted
+
+**The user's request (2026-11-28):** "Please implement W3, Combining weapons. If you have any question about the feature, please ask."
+
+**The rules as the engine and the page hold them** (SurgeCannon / ParticleConcentrator in specialWeapons.php; special.js):
+- A player gives EVERY mount its own order - all at one unit, all in mode N (the modes are "Single", "2combined" ... "5combined"; the
+  Concentrator to "6combined"). At resolution (Firing::prepareFiring - calculateHitBase order by order, units as the game lists them, a
+  unit's orders system by system) the first such order is the PRIMARY: it takes the next N-1 matching orders (same target, called id and
+  mode, same class, not yet considered) as TECHNICAL ones (isCombined: need 0, no shot, never intercepted) and fires the combined shot. An
+  order that finds too few partners is DROPPED TO MODE 1 and fired singly.
+- **Surge Cannon:** one ship's mounts only. Per mode: 1d10+1 / 2d10+3 / 3d10+6 / 4d10+10 / 5d10+15 raking, range penalty 2 / 1 / 0.5 / 0.33 /
+  0.25 a hex, fire control 2/2/2, 1/3/3, 0/4/4, -2/4/4, -4/4/4; EVERY mount of a combined shot of N goes offline for the N-1 turns after
+  (ForcedOfflineForTurns in fire()).
+- **Particle Concentrator:** also mounts on units within 1 hex of the primary and of each other (closest to the target first), hitting the
+  SAME side; the closest unit's order is made the primary ("yield to closest" - presetSubordinates) and the need is the members' nominal
+  needs averaged (adjusted to the closest range), less a lock adjustment (below); (1+N)d10+15, fire control +2 a mount, 0.5 a hex. Loading 2.
+- **The page**: both classes are plain Weapons - each order is priced as a plain shot of its mode. AIView priced every combined mode with the
+  class's own calculateHitBase, which found no partner orders and dropped to mode 1 - the fire pair's 567 + 61 differences (807 at Normal
+  over ipsha + gaim, seed 1, 4 rounds, and 1,347 more on section edges, counted). The bot fired every mount singly (legal, never combined).
+
+**Asked first, answered (rulings, 2026-11-28):**
+1. *The Surge Cannon's cooldown*: **"Per cannon-turn"** - "but also note the importance of Range. The more weapons combined typically the longer
+   range for these weapons because of improved rangePenalty and/or improved Fire Control. So what you typically see is 4-5 Surge Cannons
+   combined at long range, then 2-4 at medium, and 1-3 at short range. I think 3 combined is thought to be the most damage efficient mode,
+   but not sure."
+2. *The Concentrator across ships*: **"Easy and Normal can be same ship only, Hard can look for cross-ship."**
+3. *Levels*: **every level** combines (legacy keeps single shots).
+4. *Movement*: **"Teach movement too, see my earlier notes on 'cooldown' for advice."**
+
+**As built** (`AIView` section "W3: combining weapons", `FireDecider`, `EWDecider`, `MoveDecider`, `AIConfig`; no engine change, no new file):
+- **`AIView::COMBINING`** - by class: 'reach' ('ship' Surge Cannon / 'near' Concentrator) and 'cooldown'; `combines`, `combinedIn` (mode =
+  mounts), `turnsTied` (Surge: N turns; Concentrator: its loading time), **`combineCost`** = N mounts x turnsTied, in single shots (Surge
+  N x N, Concentrator N) - the user's "per cannon-turn". AIConfig skill **'combine'**: 'ship' (Easy, Normal), 'near' (Hard), 'none' (legacy).
+- **The page's price** (`engineHitBase`): a combining weapon's single mount is priced by the routine its class OVERRIDES (its parent's - a
+  plain shot of the mode, as the page shows it; `overriddenHitBase`, the W2 auto-hit's routine, now cached per class). The class's own
+  calculateHitBase is asked only by **`groupShot`** -> **`simulateGroup`**: an order for every member put on its weapon, the class's flags
+  cleared (isCombined / alreadyConsidered / presetSubordinates / testRun), every member asked in the server's order (`serverOrder`), the
+  member left uncombined read as the shot (its need and section; 'primary'), then EVERYTHING put back - orders, flags, modes, the target's
+  section bookkeeping for every member's unit. A group that would not fire as one shot in its mode (another side, too far apart, a lone
+  order) has no shot. So a combined shot - the Concentrator's averaging across ships included - is the engine's own figure.
+- **FireDecider**: a combining weapon's own options are mode 1 only (any other mode alone is fired singly by the server). **`combineOptions`**
+  each greedy round, from the usable mounts still free (none held back to intercept - holdBack marks them 'held'): per pool (a unit's mounts
+  of a class; at Hard a 'near' class across the bot's units), target and N = 2..what the pool holds, the group of the FIRST N free mounts
+  with a shot of their own in mode N, in the server's order - so two groups at one target in one mode pair off exactly as the server pairs
+  them. Hard's cross-unit groups (`cliques`): from each unit, the others within 1 hex of it and of each other, closest to the target first,
+  none on a section edge. The 'near' rule (`isolated`): two groups of a 'near' class in one mode at one target never within 1 hex of each
+  other (the server would pair them across). Floors: a slow gun's by the turns tied (Surge 2: 25%, 3: 34%, 4-5: 40%; Concentrator 25%),
+  FIRE_MIN_CHANCE_EDGE on an edge, held again on what interception leaves. **Ranked by score / combineCost** against single shots; one
+  volley entry (the primary's) for interception; a plan row per member (mode N, one order each, 'combined' => key / n / primary / shot).
+- **Movement taught** (`AIView::estimate` -> `combineRate`): a combining mount's estimate is the best of its modes up to what its unit can
+  combine (`combineMax`), each mode's plain estimate over combineCost - for every decider that weighs fire before it is ordered (movement,
+  EW, threat, power). Measured, it reproduces the user's pattern - a Battlehex at a Tethys: singles at 1-2 hexes, 1+3 at 4, 3 at 6-12, 4 at
+  16, 5 at 20+; at an Omega (armour 6, a single 1d10+1 hit barely gets through) 3 at 4, 4+2 at 6, 5 from 9.
+- **Decision time** (the user's "most important part"; an Ipsha mirror, 10 a side): pricing every mode made Initial Orders 0.65 -> 9.7 s and,
+  on the live budgets, Movement cut 21 of 24 ship decisions (HEAD 1). Fixed: (1) `combineRate` asks modes best ceiling first (`combineCeiling`:
+  average damage / cost) and, once one is priced, skips a mode whose best hit THROUGH THE ARMOUR of the sections found cannot beat the best -
+  exact (fireHarness holds it to the full sweep, `combineRateFull`, on every board); (2) EWDecider prices alike combining guns once
+  (`combineKind` - the arc-free question 24 Surge Cannons on a Warsphere all answer alike): score's offence, the threats, fleetDefence,
+  friendFire - exact (the orders harness with it switched off writes byte-identical situations over ipsha + gaim, Normal and Hard); (3) IN
+  MOVEMENT ONLY (`AIView::$combineMemo`, set by MoveDecider): the mode a full sweep found best for a shooter's class at a unit is the only
+  one priced within `AIConfig::COMBINE_MEMO_REACH` (2) hexes of that distance, and when no mode has a chance the mode nearest a hit stands
+  for it (jinking flights far off were 44k of 114k hit-formula calls). After: Initial Orders 1.13 / 1.25 s (Normal / Hard; HEAD 0.70),
+  Movement 5.70 s with 0 of 24 cut / 7.30 s with 6 of 24 cut (HEAD 5.94 s, 1 / 7.49 s, 6), Fire 0.42 s (HEAD 0.31). The memo against the
+  exact sweep (budget 0): 5 of 48 ship decisions differ (one board - one ship a hex over at Normal; four at Hard, where the forecast carries
+  one change into the next ship's choice).
+
+**Tests:**
+- **Fire pair** (`fireHarness` + `fireOracle`) over ipsha + gaim (74 hulls, 296 boards, 22,436 pairings): **0 differences at Easy / Normal /
+  Hard, Fire phase and Initial Orders** (was 807 at Normal; edge-priced differences 1,347 -> 97). NEW server checks: `resolveCombined` - the
+  plan's orders through the engine's own combining pass, each group ONE shot by the member the bot priced at the planned chance (off an
+  edge), the rest technical, lone orders in mode 1; every combining mount's estimate equal to the full sweep (4,520 a run). Plans at Normal:
+  Surge Cannon x2 4, x3 24, x5 2, Concentrator x4 1 (the Gaim Outpost), 166 lone orders.
+- **NEW `fireRulesHarness` section N** (66 checks): N1 the page's price (a plain shot of the mode; the class's own routine drops a lone order
+  to mode 1; flags left alone), N2 the costs, N3 groupShot = the engine's (no flag or order left behind; a cannon out of arc - no group), N4
+  every plan resolved by the engine (13 groups at the planned chance), N5 the range pattern (2 hexes singles, 9 three, 20 five - each the
+  per cannon-turn best by an independent loop), N6 the estimate (best mode per cannon-turn against a legacy view; far off above 0 where a
+  single has nothing; a lone cannon its single shot; the Movement memo), N7 levels (legacy singles only), N8 a Mearc (three combined far off,
+  singles close, nothing under the floor), N9 Hard's three Moas across ships (fired from the closest at the engine's averaged chance; Normal
+  none; three in a line - no group), N10 the 'near' rule (two Geun side by side: one group; apart: one each).
+- **Mutants 13 / 16 caught** (fireRulesHarness + fireHarness over ipsha + gaim, the final code): pricing by the class's own routine (also the
+  fire oracle's 807), no cooldown in the cost, lone orders in any mode, flags not put back, no 'near' rule, the plain estimate, legacy
+  combining, the raw score (no per cannon-turn), no cross-ship at Hard, the engine pass skipping the partners, the estimate past what the
+  unit can combine, a ceiling and an armour ceiling too eager. Three are equivalent: the first member asked as the group's shooter (the
+  engine's pass finds the real primary anyway), the group floor (the greedy pick holds it again) and a failed group ignored (its need is 0 -
+  no shot). The first pass found four gaps (N3's flags, N8's floor board, N9's line, N10's equal ranges) - added.
+- `decisionBench` NEW fleet 'ipsha'.
+
+**Gates (2026-11-28, a snapshot):**
+- **Unchanged for every released faction:** the fire harness's cases over the 35 released directories, Normal and Hard, BYTE-IDENTICAL to
+  HEAD (105,659 / 105,679 checks); the orders harness's situations (1,081 hulls, Normal) byte-identical; decisionBench EA live, Normal +
+  Hard, every phase: 18 of 18 decisions identical, CPU within noise.
+- Orders pair over ipsha + gaim, three levels: PASS on the server side; the oracle's ONE difference (gaimShamor #2, DEW 9 v 7) is HEAD's too -
+  the Shamor EW difference W4 names.
+- ShipMover pair over ipsha: 16 hulls (all gravitic), 10,981 plans, 85,599 steps through movement.js - **0 differences**.
+- fireRulesHarness: section N all pass; I5 / I7 (torpedoes at a flight) failed on HEAD as well - pre-existing, not W3's (FIXED the same day -
+  "W3 follow-ups" below).
+- **Not run: self-play** (the local stack is down - it needs the user's OK to start). Ipsha is NOT yet on READY_FACTIONS: self-play, then the
+  user's OK, as for the other releases.
+
+**Implementer's calls - to confirm:**
+- A combined shot's FLOOR is a slow gun's by the turns it ties up (Surge 2: 25%, 3: 34%, 4-5: 40%); neither holdSlow's "wait a turn" nor the
+  parting floor is asked of it (the mounts' single shots are the alternative this turn).
+- "Per cannon-turn" weighs the cooldown by the cannons' single shots NOW (combineCost); it does not look ahead to what they could do next
+  turn closer in.
+- The Movement memo (COMBINE_MEMO_REACH 2) - an approximation where the exact sweep would leave most ship decisions cut on the budget.
+- Hard's cross-ship groups: one candidate per first unit (closest-first fill), never with a unit on a section edge; movement does not count
+  cross-ship Concentrator shots (the Fire phase's chance meeting).
+- A combined shot is valued for this turn's damage; the Surge Cannon's "+2 per rake to critical rolls" is not priced.
+
+**Observations (not changed):**
+- ~~ParticleConcentrator::calculateHitBase's units slip~~ - FIXED the same day at the user's request ("W3 follow-ups" below).
+- A human teammate's Concentrator orders beside a bot ship can be combined with the bot's by the server - the bot cannot see them.
+- Ipsha: the Mag-Grav reactor and the Spark Field's boost are left at default (W11 polish) - done in W11, and NOT polish: see "W11 as built". Gaim waits on W4 (the Packet Torpedo).
+- The Vorlon Lightning Cannon / Lightning Guns and the Triad prism beams combine by other page rules (prongs, doMultipleFireOrders) - W12
+  may add rows to AIView::COMBINING where they fit.
+
+#### W3 follow-ups (2026-11-28) - the torpedo checks and the Concentrator's combined need - uncommitted
+
+**The user's request (2026-11-28, after W3):** "Can we fix the torpedo check issue and Particle Concentrators combined shot code. The Gaim Shamor
+issue can wait until we do W4."
+
+**1. fireRulesHarness I5 / I7 (torpedoes at a flight) - the CHECKS were stale, not the decider.** Since the 2026-11-26 fix for the user's tester
+(live game 7857 - "full Apollo salvoes at the weakest fighter flight"), BallisticDecider::plan prices every launch at a flight with it jinking
+BALLISTIC_FLIGHT_JINK (0.5) of what it can. The checks' Aurora flight (jinking limit 6) is priced jinking 3: 60% plain, 45% jinking - under
+BALLISTIC_MIN_CHANCE_FLIGHT (50) at any range, so the plan rightly launched nothing, while I5 / I7 measured the plain 60% and expected full
+volleys. Fixed in the harness: I5 and I7 now aim at a flight that cannot jink (EA Armed Shuttles, jinking limit 0 - the volley caps tested
+as meant: Normal 3, Hard 6 at six craft; each Elutarian launcher no more than the live craft, 6 / 12 in all), with checks that the flight
+cannot jink and its chance clears the floor (so the volley is really tested); NEW I5b pins the jinking rule - the Aurora over the floor plain,
+under it at its planned jinking (`atPlannedJink`, the same 'jink' row plan() stands), and no torpedo at it. No decider change.
+
+**2. ParticleConcentrator::calculateHitBase - the combined need (engine, specialWeapons.php).** A need is a PERCENT; a range penalty is d20
+points (x5 - Weapon::goalToPercent). The combining added `(distance - closest) x rangePenalty` and took `closest x rangePenalty` for a missing
+lock in d20 points straight off percents (a fifth of what they meant), and a no-lock member's need already holds the base formula's doubling,
+which the old step doubled again. Rebuilt to the class's own rule ("Combined shot fires from the closest ship's range; doubled range penalty
+if any ship lacks lock-on", EW averaged): each member's nominal need with its OWN range term taken back out (its range penalty x its
+multiplier - NEW `rangeMultiplier`: 1 + the no-lock penalty (1 / 0.5 by OEW after disruption) or the target's jammer, whichever is more, a
+MIRROR of the base formula's lines; `rangeTermPercent` converts), averaged, then ONE range term from the closest member's range at the worst
+member's multiplier. Effect, NEW fireRulesHarness N11 (an independent sum; the old code fails all three): three Moas side by side all locked
+76% -> 78% (the range correction now full size); with ONE Moas unlocked 52% -> 37% (the whole shot now takes the doubled penalty, as the rule
+says - the old code all but averaged the locks); a lone Mearc without a lock 33% -> 40% = its own plain shot, as the page shows it (the doubling
+counted once). Same-ship shots with a lock are unchanged (every member at one range). The bot prices groups through the engine
+(AIView::simulateGroup), so it follows with no AI change - an unlocked ship now makes a cross-ship group much worse.
+
+#### W4 as built (2026-11-28) - the Packet Torpedo range rule; the Gaim released - uncommitted
+
+**The user's request (2026-11-28):** "Can you implement W4 now, Paket Torpedo Range Rule, then activate the Gaim faction for AI players."
+
+**The rule** (PacketTorpedo, torpedo.php; torpedo.js): "range penalty (like direct fire weapons do), but only after first 10 hexes of distance" - 1/2 a
+hex past 10; no lock doubles it, as for any gun (`noLockPenalty`, not `doubleRangeIfNoLock`). The server's `calculateRangePenalty($distance)` and the
+page's `calculateSpecialRangePenalty` were already a mirror pair; the bot left the weapon alone only because it carries `specialRangeCalculation`.
+
+**As built:**
+- **`AIView::PORTED_SPECIAL`** gains `'PacketTorpedo' => 'range'` (its docblock says why). The bot prices it with the server's calculateHitBase, as
+  the antimatter guns. **Not FlexPacketTorpedo** (the plan row said "+"): a custom-campaign launcher on NO ship, whose free range (5 or 20 hexes)
+  hangs on a Rapid mode the PAGE marks with an individual note at commit (doIndividualNotesTransfer, 'R' when fired after one turn) - the bot sends
+  no such note, so the server would price a rapid shot at the 20-hex rule. It stays 'special hit calculation' (fireRulesHarness O1 pins it).
+- **The Shamor EW difference** (the orders pair's gaimShamor #2, page DEW 9 / bot DEW 7 - HEAD's too): the Shamor has TWO C&Cs; the board gave the
+  first a Restricted EW critical with no damage on either. The page's `shipManager.getPrimaryCnC` sorts by remaining health with a comparator that
+  never answers 0, and V8 then REVERSES equal elements - on a tie the primary is the LAST C&C (here the second, no critical: 10 points). The bot's
+  `EWDecider::points` took the first on a tie (`<`) and saw the -2. Now `<=` (the last of the least-health ones - checked against V8 for 2-4 C&Cs and
+  mixed health). Only exact ties change (a critted C&C has usually taken damage, and then both pick it); hulls with one C&C are untouched. Hulls with
+  two: Gaim Shamor, Centauri Emperor's Transport, Llort palace ship, Narn JaStat (a base), Hyach Utara Tor, three Kor-Lyan Taloki, a custom.
+- **Fire oracle (test-only)**: in Initial Orders the oracle puts the target's unseen DEW back on the page's chance (the page previews it as DEW, the
+  server's formula has no row). It added it to the ROUNDED preview; the Packet Torpedo's half-hex term makes a .5 percent, which rounds away from
+  zero on both sides - a preview below 0 and a server figure above it came out a point apart (page -27.5 -> -28, +30 = 2; server 2.5 -> 3: three
+  "differences" at Magrassa / Rassa). Now the DEW goes back on the page's own modifiers (d20 units, their sum rounds to its chance) before rounding,
+  where that breakdown reproduces the order's chance.
+
+**Release** (the user's request is the OK): `AIConfig::READY_FACTIONS` + 'Gaim Intelligence' (32 factions); docs/faq.html lists it with the League.
+Survey (factionSurvey.php, 2026-11-28): 47 of 53 hulls flown (5 OSATs + 1 base refused - G3), **331 of 361 mounts usable (92%)** - left: 12 fighter
+missile racks with no round in the survey board (auto-compose buys a half load - M12) + 12 more racks' magazines ('no round the bot uses' on the
+board), 6 breaching pods' Marines (hidden). Every class a CPU slot may field (45 - ships and flights; scratch guns.php over AIView::firesKind) keeps at
+least one direct-fire gun the bot fires. Non-weapon systems: Bulkhead x37 (automatic damage
+absorption - no player choice), FighterRail x1 (already flown by released Balosian / Belt Alliance hulls). No gravitic hull.
+
+**Gates (2026-11-28):**
+- **Fire pair over gaim, Initial Orders (phase 1), Easy / Normal / Hard: 0 differences** - 300 legal shots, 147 / 109 / 109 planned (was 35 legal, 19
+  planned - the 317 pairings the page could fire and the bot called 'special hit calculation' are now shots). Fire phase (3), Normal: 0 differences.
+- **Orders pair over gaim, three levels: 0 differences** (the Shamor gone); centauri, llort, narn and EA + raiders (the released two-C&C hulls and a
+  control): 0 differences.
+- **ShipMover pair over gaim**: 47 hulls (none gravitic), 29,963 plans, 225,354 steps through movement.js - **0 differences** (529,378 server checks).
+- **Auto-compose + the real Fleet Checker**: 384 fleets, 192 clean, the checker passed 192; the rest are at in-service dates 2230 / 2245, where no
+  Gaim jump-engine hull is in service (the checker's own "a jump engine is required").
+- **fireRulesHarness NEW section O** (1,858 checks, 0 failed): O1 launched (not 'special hit calculation'), the Flexible one still refused; O2 the need
+  by distance against an independent figure (1-10 hexes equal; then 2.5% a hex, 5% unlocked: locked 85 85 85 83 75 65 48 at 1/8/10/11/14/18/25,
+  unlocked 80 ... 5); O3 BallisticDecider launches them at 14 hexes; O4 the page's primary C&C on the Shamor (tie -> the second; critical on the
+  second -> 8; the first one box down -> 8).
+- **Mutants 4 / 4 caught**: the PORTED_SPECIAL entry dropped (O1, O3), ported as 'hit' (O1, O3), `<` back in EWDecider (O4; the orders pair too), the
+  engine's free range 10 -> 8 (O2; the fire pair 73 differences).
+- **Self-play** (`--budget=0`, a snapshot of the final tree; FleetComposer Gaim fleets at 2,500 points against EA's, Normal and Hard, 24x16 and 42x30,
+  two seeds each, + two torpedo-heavy fleets - Moor, Shlexa / Kruppas, TixTyk / Geun, Shamor against an Omega, two Hyperions and an Avenger):
+  **10 PASS, 0 AI defects** (games 6424-6433, deleted afterwards); two to the turn cap (Hard 24x16, Normal 42x30), two by a CPU surrender; slowest
+  decision 9.14 s (Hard 42x30, budget off). Results: the Gaim ahead in 2 of 10 (both Normal), EA in 8 - the torpedo fleets were 2,420 / 2,520 points
+  against 2,915. In the games (DB, before deletion): **98 Packet Torpedo orders, 47 hits, mean resolved need 48%** - 80 within 10 hexes (mean 49%), 10
+  at 11-15 (43%), 8 at 16-20 (45%); some resolved needs of 0-10% are the ballistic gap every launcher has (the enemy's DEW unseen at launch, the target
+  moving before impact).
+- **cpuLobbyHarness**: 59 PASS.
+- Not run: the replay corpus (no engine code changed), decisionBench (no movement or estimate code changed - a Packet Torpedo is now in AIView's
+  estimates, as any launcher).
+
+**Observations (not changed):**
+- The page's `getPrimaryCnC` tie order is a sort-comparator accident (never 0); the SERVER's EW::getScannerOutput takes the FIRST C&C by name. The
+  two disagree on a tie for a human player too - a page / engine question for the user, not the bot's.
+- 47 of the fire pair's Initial Orders launches are ones the page would make at no chance (it lets a ballistic launch at 0% or less - "important for
+  Packet Torpedo!") and the bot never does.
+- AIView prices fire at a Gaim ship without its Bulkheads (they soak hits automatically), so enemy bots slightly overrate damage to Gaim hulls.
+- The Gaim came out behind EA in 8 of 10 self-play games (6 of 8 at equal points). Ten games is too few to say whether that is the fleets, the
+  faction or the bot's play (a Packet Torpedo is priced in Initial Orders without the enemy's unseen DEW, as every launch is) - a ladder for the user
+  to ask for if wanted.
+
+**Gates:** fireRulesHarness **1,837 checks, 0 failed** (I5 / I7 / I5b / N11 included); fire pair over ipsha + gaim, Easy / Normal / Hard - 0
+differences, every planned group resolved by the engine at the planned chance. Replay corpus: the only recorded Concentrator shots (game 4080)
+are single (mode 1) - the combining path never ran there, so nothing recorded changes (not run: the local stack is down).
+
+#### W7 as built (2026-11-28) - the Plasma Web and the Proximity Laser; the Plasma Batteries charged; Pak'ma'ra released - uncommitted
+
+**The user's request (2026-11-28):** "Can you implement Item W7 now in the Tactical AI Plan, Hex-targeted weapons, by family. Note the Plan mentions
+Proximity Laser mentions launcher pairing but I suspect that was the old version which used two linked systems. The new version of Proximity Laser
+(and the only one still in use) is a single system that uses split targeting to do the hex-targeted shot as it's first shot and the direct laser
+shot as its second."
+
+**The user's rulings (asked 2026-11-28):**
+- **Scope:** the Plasma Web + the Proximity Laser now. The Antimatter Shredder goes with W8 (Vree needs both); the Ion Field Generator (Cascor) and the
+  Gravitic Mine (Brakiri) later, as polish.
+- **Web power: "Charge batteries"** - port the page's commit rule (spare reactor power into the Plasma Batteries, up to capacity); Anti-Fighter webs
+  draw on the stored charge; no web boosts.
+- **Defensive web: as proposed** - where it cuts the most expected enemy fire at its ship, priced by the engine with the web's order standing; an
+  enemy's fire counted in full at a ship it holds an OEW lock on, else shared over the bot's units its guns reach; greedy over the webs; Anti-Fighter
+  only when worth more than the best Defensive hex; every level alike - **"so long as it's only ever 1 Defensive Web shot per hex"**, and asked
+  again (a web protects only its OWN ship): **one per hex PER SHIP** - two ships may web one hex.
+- **Release:** "Release after gates" - Pak'ma'ra Confederacy on READY_FACTIONS once the gates are clean.
+
+**What the weapons are** (read from the engine and the page, not the plan's older notes):
+- **PakmaraPlasmaWeb** - a Fire-phase weapon aimed at a HEX in both modes (weaponManager.targetHex: an order a gun, 'normal', no unit, x / y).
+  Mode 1 DEFENSIVE (range 100, no power): a DefensiveSystem of the web's own ship - shots at THAT ship from the hex (direct fire from a unit there, a
+  ballistic launched from it) are -10 to hit and -2 damage for Laser, Antimatter and Particle weapons, from inside the web's arc; the ship's "Shield"
+  bucket keeps the strongest source, so two webs of one ship at one hex add nothing. Mode 2 ANTI-FIGHTER (range 3; 1 with ReducedRangeValue - a rule
+  that lives ONLY in the client, PakmaraPlasmaWeb.initializationUpdate): d6+2 plasma to every craft of every flight in the hex, friend or foe, once a
+  turn per flight (`$alreadyEngagedDirect`); the cloud stays into next Movement. It needs a point of power: a boost, or a Plasma Battery's charge -
+  the page's commit gate `shipManager.power.getPlasmaBatteryShipsNegativePower`, which only gates ships that CARRY a battery.
+- **ProximityLaserNew** (Kor-Lyan 10 hulls, Hyach 1; the old ProximityLaser + ProximityLaserLauncher pair is commented out of every hull) - Initial
+  Orders, two clicks: a HEX (doMultipleHexFireOrders: a ballistic 'Targeter' order, note 'split') within 30 hexes, in the laser's arc and in clear
+  sight; then, the system re-read (initializationUpdate: any arc, range 0, LoS not asked), a SHIP (doMultipleFireOrders: the laser order, one shot,
+  'Laser', note 'Split'; fire control null for fighters). The server fires FROM the Targeter's hex (getFiringHex - "first fire order is always hex
+  target"): the range penalty 1/2 a hex from it, no OEW, a sure miss if the line from the hex is blocked - and if the target ENDS more than 30 hexes
+  from where the shooter launched (Weapon::isInDistanceRange), which the page's preview does not show.
+- **The Plasma Batteries** - the server stores whatever charge the page posts at the Initial Orders commit (PlasmaBattery::generateIndividualNotes:
+  powerCurr = powerReceivedFromFrontEnd). **The bot posted none, so its batteries EMPTIED at its first commit** (the orders pair on HEAD: 150 of 150
+  batteries "the page posts a charge, the bot none"). The page posts (PlasmaBattery.doIndividualNotesTransfer, battery by battery in system order) the
+  reactor's surplus - the stored charge is in it, Reactor::effectCriticals adds it to outputMod in Initial Orders - each up to its capacity.
+
+**As built:**
+- **AIView::webShot($unit, $web, $hex, $mode)** - targetHex's tests for the web (Fire phase, the unit able to fire, whole / on / loaded / not stowed, no
+  order this turn, the arc, a clear line, the MODE's range with the critical's 2 off - `webRange`), the order's shape. Last turn's Anti-Fighter cloud
+  (a 'PersistentEffectPlasma' order of this turn on the web) is never seen in the Fire phase: TacGamedata::hideSystemFireOrders strips every
+  current-turn order of a direct-fire weapon from every viewer (the first build tolerated it; a mutant showed it is dead - removed).
+- **NEW `ai/deciders/PlasmaWebDecider.php`** (Fire phase, called from FireDecider::orders after the guns - neither changes what the other is worth):
+  `sources` (every hex the enemy fires at a ship from: units' hexes and ballistics' launch hexes - the weapon's own getFiringHex), `saved` (the damage
+  a Defensive order there saves: each enemy gun there that can reach the ship, loaded, `estimate` WITHOUT the web order and WITH it pushed on the web
+  - the engine's getHitChanceMod / getDamageMod read it - by `share`; each ballistic by `AIView::launched` both ways), `share` (1 at a ship the gun's
+  unit locks with OEW this turn - the enemy's EW of the turn is on every screen in the Fire phase - else 1 / the bot's units the gun reaches), `burns`
+  (Anti-Fighter: d6+2 to every live craft of every ENEMY flight in the hex not burnt by another web, each to what `Weapon::getSystemArmourComplete` -
+  plasma takes the better half off - and the flight's shields leave, no more than the craft has; 0 when a flight of the bot's side is there).
+  Greedy, as value (damage x worth a box): one order a web; one Defensive web a hex a ship; a flight one Anti-Fighter web; a ship's unboosted
+  Anti-Fighter webs within its batteries' charge (`charge` - the page's figure). A web with nothing worth doing stays idle (its intercept rating is 0).
+- **AIView::laserHex / laserShot / onEdgeFrom** - the laser's two clicks; laserShot prices the shot with the Targeter order put FIRST on the weapon
+  (the engine's own calculateHitBase: range from the hex, LoS from the hex, the 30-hex distance range) where the target stands - the page's preview -
+  or, with `$at`, at its guessed end (a movement row stood on it); 'autoMiss' says why the engine misses for sure ('distance', 'los').
+- **NEW `ai/deciders/ProximityLaserDecider.php`** (Initial Orders, after AoEDecider in TacticalAI::initialOrders): each enemy SHIP's straight-on guess
+  (AIView::straightOn, as AoEDecider), the legal hex within `AIConfig::PROXIMITY_HEX_RINGS` (2) of it whose shot at the guessed end is worth most (the
+  nearest the guess among equals - a hex beside it may meet a weaker section: fireRules Q1, 83% / 10.4 damage beside against 75% / 4.9 on it), the
+  launch floor (`BallisticDecider::floor`, now public), FireDecider::score greedy over the lasers; posted as the page's two orders, Targeter first.
+  Ammunition spent freely (the E2 ruling).
+- **PowerDecider::batteries($ship, $turn)** - the page's commit rule on PowerDecider::balance (no other power decision is made on a battery ship -
+  understands() - so its balance is the page's as loaded, the forced-off rows included); posted from TacticalAI::initialOrders as each battery's
+  `individualNotesTransfer`. A base is left alone (never a CPU unit; the page balances one its own way).
+- **Posture::usableGuns / AIView::weaponBlock**: a Proximity Laser is a gun the side can fight with ('proximity laser' - not in NEVER_FIRED; the
+  hextarget skip exempts it). The Plasma Web stays 'hex-targeted' there (it damages fighters only, within 3).
+- Logs: FireDecider's line adds "Plasma Webs: N defensive, M anti-fighter"; Initial Orders' adds "proximity lasers: N at M ships".
+- autoload: +2 lines (fvbuild -Autoload).
+
+**Harnesses (tests/ai, gitignored):**
+- fireHarness: Fire-phase web boards (batteries empty / 1 point / full by round; a boosted web one board in four; the ReducedRangeValue critical on
+  every web one board in four - no die thrown, every other hull's boards unchanged); every web x both modes x every enemy hex and the six round each
+  enemy flight; the plan checked (one order a web, one Defensive web a hex, Anti-Fighter within 3, within the charge counted independently, no flight
+  of the bot's there, each posted order its row's mode and hex) and posted through ShipPayload + validateFireOrders. Initial Orders laser boards: every
+  hex within 2 of each enemy's guess and 1 of where it stands, laserShot at every enemy from each legal hex; the plan's two orders posted and the
+  ENGINE's need for the posted pair = the planned one. A laser is emptied on its own rounds (one in four), so the rock boards judge its line of sight
+  (they shared the gatlings' "one in three" with the rock before - mutant M5 survived).
+- fireOracle.js: `replayWebs` (each hex clicked in its mode - set, re-read, targetHex - the orders compared; the plan clicked in together; the battery
+  gate after - player.js now loaded: getTurnDeployed reads the slot through playerManager) and `replayLasers` (the two clicks; the laser's chance with
+  the target's unseen DEW put back before rounding; the engine's sure misses counted, not compared).
+- ordersHarness + ordersOracle.js: the batteries' charge by round (none / a point / full; the first hit one board in four), the bot's posted charge
+  against the page's own doIndividualNotesTransfer battery for battery, and the server's battery receiving it.
+- fireRulesHarness NEW sections P (P1-P8) and Q (Q1-Q6).
+
+**Gates (2026-11-28):**
+- **Fire pair, Pak'ma'ra, Fire phase, Easy / Normal / Hard: 0 differences** - 4,634 web/hex/mode pairings clicked, 1,158 orders exactly as AIView has
+  them, 3,323 both refuse, 153 on units the bot leaves alone; 95 / 96 / 96 webs planned (90 Defensive, 5-6 Anti-Fighter), 53 battery gates passed.
+  Initial Orders, three levels: 0 differences.
+- **Fire pair, Kor-Lyan + Hyach, Initial Orders, three levels: 0 differences** - 12,705 hexes clicked, 2,380 Targeters exactly as AIView has them;
+  9,520 second clicks - 6,170 shots built and priced as AIView has them, 2,380 both refuse, 617 + 227 the engine misses for sure (distance / line of
+  sight); 58 planned lasers, both orders compared. Fire phase, three levels: 0 differences.
+- **Orders pair, Pak'ma'ra, three levels: 0 differences** - 150 batteries, 138 / 138 / 141 points of charge as the page posts them (36 on the
+  Urshtalu base, not judged). Kor-Lyan + Hyach: 0. Controls - fire pair EA + raiders + narn both phases, cascor + brakiri both phases, orders pair EA +
+  raiders: 0 differences.
+- **fireRulesHarness: 1,937 checks, 0 failed** (P: the Omega's hex 25.5 damage saved against the Tethys's 1.1; the lock share 1 / 0.5; the Uriktal's
+  five webs one order; two ships one hex; at an Aurora flight whose guns bear the Defensive web is worth MORE than Anti-Fighter (138 / 118 - Starfury
+  guns are Particle: -2 a hit), turned away it burns; the torpedo's launch hex. Q: from beside the guess, never beyond 30, never at a flight, not empty
+  or reloading, round a rock, a laser-only Koskova can fight).
+- **Mutants 14 / 14 caught** (after two board gaps found by them were closed): Anti-Fighter range 100; the critical ignored; no arc; laser LoS gone;
+  laser range +1; lasers at fighters; the charge ignored (99); every battery full; the batteries reversed; the laser's orders swapped; 'laser' for
+  'Laser'; the web orders posted in mode 1; the share always 1 (P2b); the cloud (dead code - removed, see above).
+- **Survey (2026-11-28):** Pak'ma'ra - 17 CPU hulls (5 OSATs / mines, the Urshtalu base and the breaching pod refused, as for every faction), **116
+  of 116 mounts fired or aimed (100%)**, every hull with a gun beside its webs. Kor-Lyan 42 hulls, 394 of 410 (96%) - only the Limpet Bores (W9) and
+  Grappling Claws (M14) idle; Hyach 246 of 246 (blocked by W5 all the same).
+- **ShipMover pair over pakmara: 11,974 plans agreed, 0 differed** (166 jump-outs through the page's button; 224,136 server checks).
+- **Auto-compose + the real Fleet Checker**: 384 Pak'ma'ra fleets, 384 composed clean, the checker passed 384.
+- **cpuLobbyHarness**: all checks passed.
+- **Decision time**: the webs of five Pak'ma'ra ships (~18 webs) against eight EA units, flights among them - 0.07 s (the guns' plan 0.09 s).
+- **Self-play** (`--budget=0`; FleetComposer Pak'ma'ra fleets at 2,500 points against EA's, Normal and Hard, 24x16 and 42x30, each side in each
+  seat; games 6452-6459, deleted afterwards): **8 PASS, 0 AI defects**; slowest ship decision 4.26 s (Hard 42x30, budget off). The webs fired **339
+  Defensive and 52 Anti-Fighter orders**; the batteries held their charge every turn (the Initial Orders notes mostly at a full 2, 4 or 6). **EA won all
+  eight**, the Pak'ma'ra keeping 0-15% of their fleet - and their GUNS fired only 116 shots in all (0-32 a game). See the observation below.
+
+**Observations (not changed):**
+- ⚠️ **The Pak'ma'ra lose to EA, their guns mostly silent** (self-play above: 8 of 8, 116 gun shots against 339 Defensive webs). Not a web defect -
+  FireDecider plans the guns before the webs and is unchanged - and the gun rules are sound where the guns reach (a probe: a Pshulshi's Fuser,
+  Mega and Medium Plasmas fire at 3-5 hexes; at 8 the Medium Plasmas wait for a closer turn, their damage falling with range; at 12 against an
+  Omega nothing fires into its Interceptors - 'not fired into the interceptors'). It is range: the slow, short-ranged plasma fleet is held at 8+ hexes
+  by EA's longer guns and missiles - the pattern 10.7 recorded for the Brakiri ("short-ranged pulsars ... fire/range tuning, not movement"). The
+  user's call: keep the release, or hold the Pak'ma'ra for a closing / plasma-range item first.
+- ~~⚠️ **A damaged Pak'ma'ra reactor's deficit is not shed**~~ - FIXED with W11 (the user: "we should resolve that as part of W11 too"):
+  PowerDecider answers for a battery ship, the charge counted in the balance as the page counts it; the orders pair's Pak'ma'ra "left alone, the
+  page would stop" went 39 -> 2 (the Urshtalu base). Was: PowerDecider makes no power decision on a battery ship (understands()), so the bot
+  commits a deficit the page would stop: 39 of the orders pair's 120 Pak'ma'ra boards (the reactor-crit rounds), exactly as many on HEAD.
+- The page's battery gate only gates a ship that carries a Plasma Battery: a battery-less ship's unboosted Anti-Fighter web is free on the server
+  too (PlasmaBattery::shipDrawPower finds none). Only the Thorka OSAT has webs and no battery; the bot never fires one unpowered.
+- The cloud's damage next Movement is not counted, and no decider steers flights round a cloud (the enemy's or the bot's own).
+- The page previews a Proximity Laser's chance where the engine will miss for sure (beyond 30 hexes of the launch, a blocked line from the hex) - a
+  human sees a figure the shot never gets.
+- ~~AIView::damagePerHit takes a hit's armour without the weapon CLASS rules~~ - FIXED 2026-11-29 (the user: "adjust the AI decider's damage
+  estimate so they recognise that Plasma generally ignores half armour and Matter weapons ignore all armour. The exception to this rule is if the
+  target has AdvancedArmor"): `AIView::armourAgainst` takes the armour in the engine's order (Weapon::getSystemArmourComplete) - the system's own,
+  then the weapon's own `applyAdvancedArmor` (protected, reached by Closure::bind as pulseModel reaches getPulses), then the adaptive part - so
+  Advanced Armor's other effects (ballistics +2, a hardened one doubled against Flash, Ancient weapons) come with it. Parity over every hull's
+  weapon classes (2,749 hulls, 585 classes, 9 target hulls: plain, Advanced, hardened Advanced, adaptive, fighters with and without it): 15,288
+  pairs identical to the engine, 0 different; 546 pairs of weapons with an armour rule of their own (a getSystemArmourBase/Complete/Adaptive -
+  the Maser, the molecular weapons...) and the Armor Reduced critical still not claimed, as before. Every DB-free AI harness as before (hangar C4
+  and withdrawal D8 fail on HEAD too); fire pair EA + Pak'ma'ra + Orieni 196 hulls, 1,739 planned shots, 0 differences; InterceptModel::weight left alone (a port of the SERVER's estimate, which has no class rules).
+- fireRulesHarness section O builds a FlexPacketTorpedo outside a ship (O1), which prints an Enhancements warning - W4's, harmless.
+
+#### W11 as built (2026-11-28) - power models: Mag-Grav, Plasma Batteries, the Spark Field, and Hard's weapon boosts - uncommitted
+
+**The user's request (2026-11-28):** "Can you implement Item W11 now in the Tactical AI Plan, Power models. Something I'd like to add to this item
+of the plan is the Brakiri (and some other factions I think) weapons that can be boosted for extra damage or pulses e.g Gravitic Bolt and Gravitic
+Pulsar. Can the Hard CPU consider boosting these when it has spare power (by deactivating out of arc weapons for example) and thinks it'll have a
+good shot on that turn." - with W7's open battery-ship deficit ("we should resolve that as part of W11 too") and "EA Interceptors may be useful to
+check, since they currently boost situationally already" (read as the pattern to follow: T7's interceptors() is unchanged, and its understands()
+now ignores the bot's own rows by tracking them, not by a flag).
+
+**The user's rulings (asked 2026-11-28):**
+- **Which weapons: "All of them"** - the Gravitic Bolt (Brakiri 106 mounts), Graviton Pulsar (133), Gravitic Cutter (6), Fusion Agitator (Yolu 32),
+  Particle Repeater (Drazi 21), Repeater Gun (Drazi / Raiders 26), EM-Wave Disruptor (Streib 9) - `AIConfig::BOOST_WEAPONS`. Not the Plasma Web (W7's
+  "no web boosts") nor the Interceptors (T7's own rule); the Abbai Particle Impeder (an EW boost) left at default.
+- **The cooldown: "Lost shots priced"** - boost only when the boosted shot now beats the plain shot now PLUS the shots the cooldown loses (each at
+  today's shot value x FIRE_HOLD_CONFIDENCE a turn ahead), a Bolt's / Pulsar's full boost's forced critical counted as a cost.
+- **The Spark Field:** "All should consider boosting for this unique system. Generally the damage to allies for Ipsha is minimal due to their EM
+  Hardened characteristic. However, not boosting/or deactivating the Spark Field until the enemy is likely to be in range is typical."
+- **The batteries: "Keep what webs need"** - Hard may spend battery charge on boosts but keeps a point for each Plasma Web that could fire
+  Anti-Fighter this turn.
+- **Release:** "Release after gates" for Ipsha (held since W3 for self-play and the user's OK).
+
+**What the systems are** (read from the engine and the page):
+- **Mag-Gravitic reactor** (`fixedPower`): power.js getReactorPower takes EVERY system's need off the output whatever is destroyed (a destroyed one
+  frees its need) - and the Ipsha hulls carry more than it gives: a Battleglobe 47 against 67 (20 Surge Cannons at 3), a Warsphere -34, a Boltglobe
+  -65. The page will not commit such a ship until enough is switched off. ⚠️ The plan's W3 / W11 rows said "the orders pair found no commit
+  refusal" - it had only COUNTED them (ordersOracle's "ships the bot leaves alone that the page would stop": 76 of 114 Ipsha boards on HEAD).
+- **Plasma Battery**: its charge is in the reactor's outputMod in Initial Orders (Reactor::effectCriticals), so the page's balance counts it - it
+  covers a deficit before anything is switched off. power.js checkBoostValid: on a Pak'ma'ra ship the sensors may not be boosted from it.
+- **Spark Field** (`autoFireOnly`): SparkFieldHandler hits every unit but its own ship within its radius of the ship's END hex - 2 + 2 a level,
+  d6+1 less a point a level (never below 0), armour ignored (advanced armour keeps half), structure never harmed; one field a unit, the least
+  boosted first; 2 power a level, up to 4. A Spark Curtain (custom enhancement, output above 0) is an anti-ballistic shield as well.
+- **The boost weapons** (each a type-2 row, 2 / 2 / 5 / 4 / 1 / 2 / 4 power a level): the Bolt 9 / 12 / 15, the Pulsar D2 / D3+1 / D3+2 pulses,
+  each with a cooldown of a turn a level (ForcedOfflineForTurns) and a forced critical at full boost; the Cutter 3d10+10 rake 8 and a turn's
+  cooldown; the Agitator +1d10 a level, no cooldown; a Repeater a shot a level (the Particle Repeater's only with an OEW lock), the Particle
+  Repeater a turn's cooldown per pair of shots past two, the Repeater Gun a turn an extra shot; the EM-Wave Disruptor a gun a level - it does no
+  damage, nothing in the AI fires it offensively, and each gun intercepts on its own. The page takes a boost off an unloaded gun (initBoostableInfo).
+
+**As built:**
+- **PowerDecider::balance** - the page's whole formula: fixed power, the battery's charge (in outputMod), this turn's boosts at countBoostPowerUsed's
+  prices (`boostUsed`: output+1, a number a level, 0 for a free one) and overloads. **understands()** no longer refuses a Mag-Grav reactor or a
+  Plasma Battery (still a base, a Power Capacitor - W12 - and a boost or overload the bot did not write: `self::$own` tracks every row it writes,
+  `ownRow()`).
+- **The deficit's order** (replan, Normal and Hard - which Surge Cannons an Ipsha ship powers, its every turn): a loaded gun's likely fire counts
+  in full when the enemy is in its arc AS THE UNITS STAND and at `AIConfig::SHED_TURN_SHARE` (0.5) where the ship would have to turn - ⚠️ asked
+  BEFORE nearer(), which can walk the two ships into one hex, where every bearing reads dead ahead (the first build shed the same cannons both
+  ways round). A Spark Field with no enemy likely in reach goes with the guns that reach nothing.
+- **NEW `ai/deciders/BoostDecider.php`**: `weaponOptions` (Hard - each boost weapon priced at every level on a copy, `AIView::boosted`, at its best
+  enemy, both closing at their speeds, half the ship's EW points locked on - none on a flight - an enemy out of arc as the ship stands at
+  `BOOST_TURN_SHARE`; only for a GOOD shot - FireDecider's floor; gain = boosted - plain - the cooldown's lost shots (none when FireDecider::lastShots
+  says the shot is its last) - the full boost's critical at `BOOST_CRIT_COST` 0.3 of a shot; the EM-Wave Disruptor as interception: a gun a level
+  while the enemy could put more interceptable shots on the ship than it has intercepting guns, worth its rating off each shot left uncovered);
+  the Spark board (`sparkBoard` - the ship flying straight on, every other unit spread round its straight-on guess as AoEDecider spreads it, an enemy
+  flight that could reach the ship also `SPARK_STRIKE_ODDS` 0.5 to end within a hex; `sparkValue` - enemies less friends, in value, a ship's hits at
+  `SPARK_SHIP_SHARE` 0.5; over what earlier fields cover); `webReserve`, `scannerBoostValid` (the page's battery rule), `loadQuirk`, `refresh`.
+- **PowerDecider::sparkFields** (EVERY level, after replan, before Hard's boosts): per field, the best level with a value above 0 the ship can pay
+  for (spare power, then guns that surely reach nothing - idle()); none -> the field OFF (a Spark Curtain's kept on) and what it frees switches the
+  deficit's systems back on, the last first (`giveBack`).
+- **PowerDecider::boost** (Hard): the order is now generator -> WEAPONS -> scanner -> engine while there is a fight; a weapon at the level of most
+  gain the budget and the idle guns can pay for; the budget less `webReserve`; the scanner refused where the page's battery rule would. A boosted
+  gun's live figures refreshed (`BoostDecider::refresh`) for the EW decided next.
+- **idle()** fixes: the Bolt's / Pulsar's normal load (loading time + boost levels - an old recharge rule) no longer hides them from idle() (Brakiri
+  Hard never switched an out-of-reach Bolt off before); weapons nobody aims (hextarget, autoFireOnly - a Spark Field, a Plasma Web) are never idle.
+- **AIView**: `boostLevel`, `boosted` (the copy), `setBoostRow`, `chainShots` - a Repeater's 1 + boost shots priced as the ENGINE fires them, each
+  at its stateless penalty (getPrevShotHitChanceMod; the stateful getShotHitChanceMod must never be asked - it reads the next estimate as a broken
+  chain). ⚠️ The rule's "a miss ends the chain" is NOT in the engine for an unsplit Repeater (nothing marks a miss), so the shots roll on their own.
+- Logs: Initial Orders' line adds "weapons +N" to the boosts and "Spark Fields: N off, +M boost levels". autoload +1 (BoostDecider - phpab via
+  autoload.sh in the fv-phpcheck image, the stack being down).
+
+**Harnesses (tests/ai, gitignored):** NEW `boostHarness.php` (sections A-F: the balance port, the Ipsha deficit both ways round, the weapon options -
+armour 6 boosts, 4 and 5 do not, a doomed ship does, the Pulsar holds, the Agitator with and without a good shot, a Repeater with and without a
+lock, the Repeater Gun's shots as the engine fires, the EM-Wave Disruptor, cooling and unloaded guns - Hard's pipeline at three levels, the Spark
+Field at three levels, the batteries' reserve and scanner rule); ordersOracle.js judges a Spark Field off as a DECISION (not power paid - as W1's
+shields), counts W11's levels, and names the hulls it would stop that the bot leaves alone.
+
+**Gates (2026-11-28):**
+- **Orders pair, every CPU-ready faction directory (39) + Ipsha, Easy / Normal / Hard: 0 differences** (~380,000 server checks; boosts clicked through
+  the page: Bolt 5, Pulsar 4, Particle Repeater 10, Repeater Gun 32, EM-Wave Disruptor 39, Fusion Agitator 18; Spark Fields 32-38 off, 13-16 levels).
+  "Left alone, the page would stop": Ipsha 76 -> 6 (the Ring Base), Pak'ma'ra 39 -> 2 (the Urshtalu base) - every one left is a base.
+- **Fire pair**: drazi, drazi_old, raiders, streib, yolu (Hard, phases 1 and 3) and brakiri + ipsha (Normal, phase 3): 0 differences.
+- **boostHarness 74 checks, 0 failed; mutants 18 / 18 caught** (two found board gaps first - the give-back and the critical's cost - closed with
+  C2b and E6): fixed power ignored; boost costs ignored; no arc share; no cooldown cost; the last shot ignored; the Repeater's lock ignored; its
+  penalties ignored; no web reserve; the scanner rule off; fields never off; no give-back; fields' claims ignored; a curtain switched off; no
+  good-shot floor; no critical cost; no cooldown at all; the reserve off the budget; the field's centre misplaced.
+- levelsHarness 467, fireRulesHarness 1,937: 0 failed. Decision time (orders harness): Ipsha 25 ms, Brakiri Hard 21 ms a decision.
+- **Self-play** (`--budget=0`; each W11 faction against EA's Omega / Hyperion / Tethys / Aurora flight - Normal on 24x16 with the faction in seat 1,
+  Hard on 42x30 in seat 2; games 6469-6480, deleted afterwards): **12 PASS, 0 AI defects**, slowest ship decision 5.93 s (Hard 42x30, budget off).
+  In the games: Ipsha shed 8-28 systems a turn (the cannons the reactor cannot feed), fields switched off and once boosted; Brakiri Hard boosted
+  Bolts once (+3) - the cooldown price at work; Yolu Agitators, Drazi Repeaters and Streib Disruptors every few turns (+1 .. +10 levels a turn);
+  Pak'ma'ra Hard boosts on the engine and scanner. Results: EA won 9, Streib Hard and Yolu Normal won theirs, Yolu Hard hit the turn cap ahead;
+  the Ipsha lost both (0% left).
+- **Ipsha released** (the user: "Release after gates"): 'Ipsha Baronies' on AIConfig::READY_FACTIONS (34 factions) and docs/faq.html.
+  Auto-compose + the real Fleet Checker: 384 Ipsha fleets, 316 composed clean, the checker passed 316 (68 at points / dates with no Ipsha hull
+  carrying a jump engine - the server refuses those, as for every faction). cpuLobbyHarness: all checks passed (`fv-phpcheck --network
+  fieryvoid_default`; inside fieryvoid-php-1 the two games-list checks read the 2 s APCu list cache - not a defect).
+- **Replay corpus: 242 pass, 1 fail - game 3676**, W10's known difference (the shifter registry fix; its re-record awaits the user's OK) - nothing
+  from W11. (After the Spark Field engine fix and the baseline's re-record: 246 / 0 - see the observations.)
+
+**Observations (not changed):**
+- The engine does not enforce the Repeaters' chain miss for an unsplit shot (above) - the bot prices what the engine does; if the engine is fixed,
+  AIView::atChance's chain branch must follow it.
+- Movement does not know the Spark Field: ShipDecider neither steers an Ipsha ship to put an enemy flight inside its radius nor keeps the bot's own
+  flights out of it; the boost is decided in Initial Orders on the straight-on guess.
+- The EM-Wave Disruptor is never fired offensively (a dropout is not valued anywhere in the AI); its boost buys interception only.
+- A Spark Field level is paid only from spare power and guns that surely reach nothing - an Ipsha ship in a fight, its deficit already shed,
+  rarely has either, so it boosts mostly when systems are lost or the enemy is still far.
+- ~~⚠️ SparkFieldHandler's statics are never reset~~ - **FIXED the same day at the user's request** ("Can we just fix this now, since we've
+  identified it and it could bite us in future"), with its twin PsychicFieldHandler (the custom Thirdspace faction - the same code, the user's
+  2026-11-23 "pre-emptively fix these too" precedent): `$firingDeclared` stayed true after the first Fire resolution of a PHP process and the
+  constructor-filled `$sparkFields` / `$psychicFields` grew with every load - in ONE long process (the self-play harness, an AI driver run that
+  resolves two Fire phases, T10's CPU-v-CPU battles) the fields fired in the first Fire phase only, and an Ipsha self-play game peaked at 532 MB
+  (1,138 MB over 47 turns). Now (specialWeapons.php, the registries' pattern of 2026-11-23 - GravityNetHandler, MindriderHangar): the fields of
+  the game being resolved (`fieldsOf`), the orders made once a game LOAD and turn (`$declared`, a WeakMap gamedata => turn), each field's target
+  list emptied first (`resetTargets`). NEW registryHarness section H (both handlers: nothing of a dropped game held; a second load in the same
+  process fires; asked twice, nothing added; the same game a turn on, orders again and the list refilled, not doubled): 32 checks pass, and
+  against HEAD's specialWeapons.php 8 of H's 10 fail. After the fix the Ipsha self-play games peak at 92 MB (Hard, 42x30) / 76 MB (Normal) - and,
+  their fields now firing every turn, EA kept 77-81% of its fleet where it had kept 96-100%: self-play had been UNDER-rating the Ipsha.
+  Replay corpus with the fix: **246 passed, 0 failed** (the baseline had been re-recorded at 22:43 - not by this session - adding 5828, 5911,
+  6197 and taking 3676's W10 difference in; no W11 self-play game is in it).
+- The Ipsha lost both self-play games to EA (as the Pak'ma'ra in W7) - **expected, the user (2026-11-28): "Higher Tier factions like Ipsha
+  (Tier 3) will be expected to lose against a Tier 1 faction like EA. So this seems normal in Human Vs. Human battles too."** Release kept.
+
 ### 10.11 Stage T8 - the skirmish release (2026-11-22) - COMPLETE (user, 2026-11-22), uncommitted
 
 **The user's request (2026-11-22):** "Please begin implementing Stage T8 of the Tactical AI Plan - I'd like to include the following
@@ -2959,7 +4295,8 @@ resolved by the server (needed 65 / 55, rolled 100 / 81).
   points - and are refused (nothing either faction fields is that cheap below ~450 points). Spending: 44
   of the 1,490 under 98% of their points (EA at 750: 86.7%, the catalogue's granularity; one EA 1000 at 95.7%; three Raiders 500).
 * **The server:** `Manager::autoComposeCpuSlot` (the guards of `submitFleetForCpuSlot`; `gamedata.php`'s `autoCompose`) composes for
-  the slot's points (`AIConfig::COMPOSE_UNLIMITED_POINTS` 3500 when unlimited) and the game's In-Service Date, of the Store's open
+  the slot's points (REFUSED when unlimited - the user, 2026-11-24; the lobby's `gamedata.cpuComposeBlock` mirrors it: an
+  Unlimited Points CPU slot is never offered, and the creator's Ready names it and leaves it unreadied) and the game's In-Service Date, of the Store's open
   faction when the creator readies the CPU slot itself and a CPU can field it (from the creator's own Ready the Store shows THEIR
   faction, so none is named), else of one drawn from the game and slot - trying the other ready factions before it refuses, naming
   why (the creator then buys by hand) - and commits it as the bot.
@@ -3069,6 +4406,153 @@ Raiders 0.19 / 0.25 s (HEAD 0.17 / 0.23); Movement (before the rulings, which to
 turns, ended by a CPU surrender; 5876 - 17 turns; ship decisions mean 0.29-0.35 s, slowest 1.27 s) and EA Hard v Narn Normal (5874,
 5875 - 9 turns each, EA keeping 95-96% of its value; Hard decisions mean 0.47-0.48 s, slowest 1.61 s); after the Easy ruling: Easy v
 Normal, seats alternated (5877, 5878 - 15 and 17 turns, Normal ahead in both). The replay corpus was not re-run: no engine code changed.
+
+### 10.13 Play-tests 6197, 7845, 7857 - a tester's notes, forwarded by the user (2026-11-26) - BUILT, uncommitted
+
+Local game 6197 (Normal, a mixed Minbari / Narn / Centauri / Abbai fleet against five parked Bin'Taks) and live games 7845 (Orieni
+against Qom Yomin / Makar) and 7857 (Hard, Omega / Apollo / Auroras against an Octurion and four Sentri flights). The live dumps
+were imported into a SEPARATE scratch database (`fvlive` in the MariaDB container), never B5CGM. Every decision below was replayed
+from the database (scratch `move2.php` / `io3.php` / `fire.php`, the session's scratchpad) before and after the change. The user
+asked for the feedback to be tuned out and to ask when unsure; the session that built it was told to carry on without asking, so the
+judgement calls are listed at the end for a ruling.
+
+| # | The tester's note | Why the bot did it | Built |
+|---|---|---|---|
+| 1 | 6197: every ship stood off the five Bin'Taks all game; it should keep a loose formation and attack a flank | Simultaneous movement (initiativeCategories): the Bin'Taks (bracket -20) move first, at speed 0, so they send NO movement rows - the dummy `end` row is written only when the phase ends (`MovementGamePhase::advance`). Every "has it moved?" test (`getLastTurnMoved() >= turn`) said no: five dreadnoughts weighed as yet to move - every gun at full weight on the ship's worst side (`MOVE_UNMOVED_DANGER`), the bot's fire at them halved, and each forecast to move | `AIView::hasMoved($unit, $mover)`: immobile, or a row this turn, or - in the Movement phase - AHEAD of the bot's active unit in the order the server moves units (a lower bracket, or `TacGamedata::sortShips` one at a time; a unit active now, or in the active bracket, has not). Used by ShipDecider and FlightDecider (`moved`), EnemyForecast and `atFireTime`. Replay turn 4: forecast 1 enemy yet to move (was 5); the Primus finds a firing place (fire 43, was 0), the Troligan closes to 9 hexes (fire 57, was 5) |
+| 2 | 7857 turn 4: the Blue Aurora jumped the Sentri that jumped the Red Aurora, then did NOT fire | Two units in one hex take their bearing from the hex the later mover came from (`BaseShip::getPreviousCoPos`, via `mathlib::getCompassHeadingOfShip`). The deciders stand a plan in as ONE `move` row, so that hex read as the turn's start: judged fire 41, real fire none (all `arc`) | `AIView::enteredFrom($plan, $enemies)`: when an enemy stands in the plan's end hex, a `move` row at the path's last-but-one hex goes in first (FlightDecider::judge, ShipDecider::judgeNow - its fire cache keyed by that hex too). Replay: ends in the Sentri hex at (-7,-9) facing 4, judged fire 60; the Fire phase's own test gives 60% / 50% at Delta / Alpha |
+| 3 | 7845: the Benevolent moved off the map after turn 6 and came back; the Crusader too. The bot should never leave a bounded map unless engine or thruster damage forces it; a unit that ends off it is destroyed by the scenario and should overload its reactor | (a) `Hazards::hexesOffMap` allowed \|q\| <= W/2, \|r\| <= H/2 - a hex more each way than the page draws (`drawGameSpace`: W hex widths wide, shifted half a hex left when W is even; a hex's centre is q - 0.5 on an odd row): the Benevolent ended turn 6 at 21,-8, which the page draws past the right edge. (b) The Crusader had lost both retro thrusters and both side thrusters by turn 4 (it could only accelerate or fly straight): forced off on turn 7 - the case the tester exempts. Nothing ever destroyed it | (a) `hexesOffMap` is the drawn box: on the map when the hex's centre is strictly inside (42x30: even rows q -21..20, odd rows -20..20, rows -14..14); `$clearly` counts only a centre PAST the edge. (b) `Hazards::mapRule` reads the scenario's `MAP BORDERS:` line from the game description ('end' / 'leave'); with 'leave' a move that passes off the board costs as ending off it. (c) `PowerDecider::overloadOffMap`: a ship whose last move ended CLEARLY off the map (its hex's centre past the edge - a hex cut in half by the edge is not "lost") where the scenario has a map-border rule overloads every reactor (the page's Reactor boost, type 2 - the server blows it up at the start of the Fire phase). Replay 7845 turn 8: the Crusader (-16,25) overloads; 6197's White Star at -17,15 (an edge hex) does not |
+| 4 | Units, fighters especially, should not drop below speed 5 unless forced (initiative penalty) | `BaseShip::getCommonIniModifiers`: -10 initiative a point below 5. The bot's floor was 3 at 1 hex a point (next to nothing), flights had none | `MOVE_MIN_SPEED` 5, `MOVE_COST_SLOW` 5 hexes a point (2.5% of the ship's value); a flight pays `FLIGHT_COST_SLOW` 3 a point (its general score - not when ramming or docking) |
+| 5 | 6197: the White Star Command's natural deficit (reactor -7): keep the Jammer on; at range the Molecular Pulsars off; closer, the Improved Neutron Laser off to power them | `PowerDecider::sheddable` switched off the jump engine first, then "other systems" - the Jammer - before any gun; and "weapons still loading" first: the Neutron Laser fired on turn 1, was loading on turn 2, so went off - and a gun switched off never loads: off for the rest of the game (DB: turns 2-11) | New order: a jump engine too damaged to jump with; [Normal/Hard] the plain guns that can do nothing this turn; weapons still loading; other systems; loaded weapons; the Jammer; the scanner; LAST a jump engine with half its boxes or more (the user's ruling, same day - an Engine draws no power, so it is never on the list). Normal and Hard (skill `powerReach`) pay the deficit again once the masked view exists (`PowerDecider::replan`, before Posture / JumpDecider / boost / EW): every plain gun ranked by its likely damage this turn per point of power per turn of loading (`reaches(..., $likely)`: both closing at their CURRENT speeds, no slack, no EW lock - the best case gave the pulsars 14 damage each at 19 hexes with all 10 EW points on one Bin'Tak, 0.4 without). Replay 6197: turns 1-2 the four pulsars off, Laser and Jammer on; from turn 4 (close) the Laser off, pulsars on; the jump engine never |
+| 6 | Mass Drivers: unless the enemy has a stationary base, a Hard opponent should switch them off for spare power | A Mass Driver hits only a speed-0 Enormous unit from a speed-0 shooter (`MassDriver::calculateHitBase`); `boost()`'s idle guns were one-turn guns only | `PowerDecider::idle` (Hard's boosts): a `$targetsImmobile` gun pays first while no enemy is an Enormous base or Enormous at speed 0 (`immobileTarget`). In a deficit at Normal/Hard it can do nothing, so it goes first there too |
+| 7 | 7857: the Jump Drive went off at the first reactor critical - a last resort for an undamaged drive | Rank 0 in `sheddable` | Item 5's order. Replay turn 4: the Apollo pays its 8-point reactor critical with four Interceptors; the drive stays on |
+| 8 | 7845 turn 4: the Hunter-Killers rammed a unit that had not moved yet. All rams (not only HKs) should go only at ships that have already moved; with none, move within ramming range for next turn, or stay near own ships for covering fire | The turn-4 ram was the SERVER's: the Shining Light was Uncontrolled from turn 1 - the auto-composed fleet carried an HK flight (the Benevolent's 6 HK boxes) but no ship with an HK Control Node (`AutomatedMovement` flies an uncontrolled HK and rams for it). And the bot's own designed rammers (ShipDecider) went for an unmoved enemy at its forecast hex | `FleetComposer`: never more HK flights than the fleet's HK Control Nodes' output (`hkNodes` from the catalogue's `hkControlNode` systems; the fill, the top-up and the trades) - 252 of 384 Orieni fleets carry HKs, none over. ShipDecider's `ramTargets` and FlightDecider's ram value: only an enemy that has moved (`hasMoved`). An HK flight with no ram this turn scores the hexes it ends beyond its ramming reach NEXT turn (`beyondRam`: `PowerDecider::maxMove` from the end state) at `RAM_PURSUIT`, plus `FLIGHT_TETHER_PER_HEX` beyond the fleet - not the quarry's own hex. ramHarness D / E3 updated to the rule |
+| 9 | 7857: fixated on fighters - full CCEW once they closed (Omega and Apollo; Hard should use 1-2) | The fighter-heavy rule (2026-11-19) lifts `EW_CCEW_CAP` on any ship; four Sentri flights against one Octurion is fighter-heavy, so the search put up 8 CCEW | The lift needs an anti-fighter gun on the ship (fire control better against fighters than capital ships) - or an enemy with no ship left; the Apollo and the Omega have none (Standard Particle Beams are 4/4/4). Replay turns 2-8: CCEW 1-2 (was 8) |
+| 10 | Missile ships should "turtle" with high DEW at Normal and Hard - missiles don't benefit from OEW | Missiles have `useOEW = false` (missile.php: "missiles are NOT using OEW in any form") | `EWDecider::missileShip`: `EW_MISSILE_SHARE` (0.5) or more of the ship's fire (average damage x shots x guns / loading, weapons with offensive fire control and switched on) in weapons without OEW. Such a ship locks no enemy past `EW_TURTLE_LOCK` (1) and keeps CCEW at its deterrent point (skill `missileTurtle`, Normal and Hard). Replay 7857: the Apollo CCEW 1 / DEW 7 every turn (was CCEW 8 / DEW 0) |
+| 11 | 7857: full Apollo salvoes at the weakest fighter flight, a more valuable ship in reach | A launch at a flight was priced as if the flight would not jink; it moves after the launch, sees it, and a ballistic hit loses its jinking (`Weapon::calculateHitBase`) | `BallisticDecider::plan` stands a `jink` row on each enemy flight - `BALLISTIC_FLIGHT_JINK` (0.5) of what it can (its limit within its free thrust) - for the whole plan; `AIView::shot` / `torpedoShot` keys carry a flight's jinking. Replay turns 3-7: the launches go at the Octurion |
+
+**The user's rulings on the first report (same day) - BUILT:**
+- "A Jump Engine with 50% or more health should be the last thing to deactivate. Scanners go before it, and Engines don't use power so
+  you can't turn them off anyway": `sheddable` puts a sound jump engine (`driveDamage` 0.5 or less) LAST, after the Scanner (item 5).
+- "In general AI ships are a bit too avoidant: where they have an EW lock on a ship and can get a decent shot with heavy weapons they
+  should favour that over running away"; and the 7845 mediums: "the mediums moving after the enemy, e.g. able to move after the enemy and
+  line up a good shot". COMMITTED (`ShipDecider::fireTerms` / `score`, the skill `committed` - Easy, Normal, Hard; legacy off): a place
+  where a loaded heavy gun (`FireDecider::isHeavy`) has `MOVE_COMMITTED_CHANCE` (50) or better at an enemy SHIP the ship holds an OEW
+  lock on (its own OEW rows of the turn, `locked()`), or where at least half of its loaded guns have it at an enemy ship that has MOVED
+  (`hasMoved`: the ship moves after it - an attack run), weighs its danger, now and a turn on, `MOVE_COMMITTED_DANGER` (0.6) as much.
+  Chances are the real hit formula, arcs left out and cached per hex like `$arcFree` (`$arcFreeChance`); the arc is the loop's own test.
+  The trace marks such a plan COMMITTED. Replays: 7845 turn 4, the Benevolent takes its shot (fire 56, was 0 - it ran with danger 440);
+  7845 turn 5, the Vengeful closes a hex (fire 56). 7857 turn 8 has no decent shot to commit to - the Octurion 20 hexes off, the Heavy
+  Lasers 7% even with the 2-point lock (the waste was the OEW at that range); turn 7 with a 2-point lock gives 84%, but from the
+  Omega's heading (away) only pivot variants bring the front arc round, and those still lose. The mediums on turns 4-6 were 15+ hexes
+  from every ship that had moved: nothing within the 50% to commit to.
+
+**Not changed - for a ruling:**
+- 7857: EW is decided in Initial Orders before Movement, so a lock can still be set where the move then cannot use it (turn 8's OEW at
+  20 hexes). The medium-range cap (`EW_MEDIUM_LOCK_SHARE`) allowed it; a fix would be EW asking whether the ship can face the target.
+- 6197: the Faithful Search Explorer contributed nothing (an ELINT ship: `EWDecider::allocate` keeps a ship with ELINT modules on
+  DEW - no support EW is modelled), and the loose-formation flank attack beyond item 1.
+- 7857: Apollo turns with no launch - not reproduced (the replay launches 3).
+- hangarHarness C4 ("docked, half reloaded: not launched") fails before this work too (checked with the pre-session AI files preloaded).
+- With the speed floor, 6197's Primus (at speed 3) no longer brakes to 1 for a 43-fire shot on turn 4 - the floor working as asked.
+
+**Judgement calls:** the speed-floor costs (5 hexes / 3 a point); `BALLISTIC_FLIGHT_JINK` 0.5; the Jammer after the guns; "lost off the
+map" only for a centre past the edge, and only when the description states a map-border rule; the CCEW lift needing an anti-fighter gun
+or an enemy with no ship left (narrows the 2026-11-19 ruling); `missileTurtle` and `powerReach` on Normal and Hard; `committed` 50% /
+0.6, at every level but legacy.
+
+**Gates (2026-11-26, the stack up; the pre-session AI = the DouglasChanges copy of the 11 files, preloaded with
+`php -d auto_prepend_file=` as the baseline):** orders harness 10,783 checks (after the rulings) + ordersOracle 0 differences; fire harness 16,244 + fireOracle 0
+differences; levels 348/348; manoeuvre 490/490 (the baseline judges 524: fewer pivot / roll variants, 70 / 67 against 94 / 73, now that
+the top plans differ; section I's off-map case starts a hex further in - see its comment); hazards 14,758; gravity nets 1,163; ram 127
+(D and E3 rewritten to the rule); fleetComposer + fleetCheckOracle 384/384 Orieni fleets clean, none with more HK flights than nodes;
+hangar 57/58 - C4 fails on the baseline too. ShipMover untouched (no pair run). The replay corpus was not re-run: no engine code changed.
+
+### 10.14 Engagement speed - the user's request (2026-11-29)
+
+**The why (the user):** CPU ships accelerate to speeds too high to manoeuvre - a Dilgar Ochlavita at 13 on a large map - and "arrive at
+the enemy moving so fast they cannot decelerate to lower speeds to engage effectively". Players keep ships at 3-9 all game, 9 for agile
+mediums with the thrust and low turn cost / delay for it; faster on the approach, but "once within medium ranges, say 10-20 hex range you
+want to ensure you can manoeuvre well so that you can make full use of your weaponry". Exceptions: a damaged ship that has lost thrusters
+"slows to speed 1 or 0 in order to keep the ability to turn" - there must be flexibility. Fighters may run faster than 9, but once within
+range of the enemy fleet "should aim to keep enough thrust to make 2 or ideally three turns".
+
+**Why the old rule let the Ochlavita through:** the safe speed (one turn <= 75% of thrust, 2026-11-19) is 14 for it (thrust 10, turn cost
+0.5: a turn at 13 costs 7). The user's first idea - never so fast that one turn overthrusts a side thruster - binds later still: a turn's cost
+goes half through ONE side, half through the mains, the odd point anywhere (`movement.js calculateRequiredThrust`), so the Ochlavita turns
+within its side rating 4 up to speed 18. The user kept the safe-speed rule ("sounds reasonable") and asked for the distance to the enemy.
+
+**The user's targets ("in normal circumstances"):** Ochlavita 8, Vorchan 8; G'Quan, Primus, Omega, Hyperion, Sharlin 5-6.
+
+**Approaches (laid out 2026-11-29; the user chose A):**
+- **A (chosen) - the safe-speed test at a 40% share.** The ENGAGEMENT speed = the fastest speed at which one turn costs no more than 40% of
+  the ship's thrust (unboosted), capped at 9, never below 5 unless damage forces it. Ochlavita 8, Vorchan 8, G'Quan 6, Primus 6, Omega /
+  Hyperion / Sharlin 5 (the floor). It reads each hull's own stats; the fit is narrow (35% drops the Ochlavita to 6, 45% lifts the G'Quan to 7).
+- B - two turns a game turn within thrust plus a cap by size (capital 6, heavy 8, medium 9): fits too, but the size table does the work for
+  capitals, and the user said size class is a poor guide.
+- Dropped: a speed per hull (hundreds of hulls, contributors keep adding them).
+
+**The design (played back and accepted):**
+- Within `MOVE_ENGAGE_RANGE` (20) hexes of the nearest enemy SHIP (flights when only flights are left), measured where the plan ENDS, each
+  point of end speed above the engagement speed costs what a point above the safe speed costs today (`MOVE_COST_OVERSPEED` times the skill
+  `overspeed` - Easy half), so a kill or an escape can still pay for it.
+- Further out the ceiling rises by what the ship can brake before it gets inside 20 hexes - half its thrust a turn (it keeps the other
+  half to turn on the way in), through its retro thrusters within their ratings, the nearest enemy ship closing at its own speed - never
+  above the safe speed, which stays the overall top.
+- DAMAGE: the engagement speed is read off the ship's current engines and thrusters - also never above the speed at which one turn, either
+  way, fits the thrusters' ratings (side half, main half) or the engine's thrust at all. A lost side thruster takes it down to 1 or 0 (at
+  speed 1 a turn costs one point through ANY thruster); then the speed-5 floor (`MOVE_COST_SLOW`) charges only below it.
+- FLIGHTS: within the same range of what they close on, each point above the speed at which THREE turns cost no more than the flight's
+  thrust costs a little; each above the TWO-turn speed costs as a ship's overspeed (the firm limit). Both never below 5; the same braking
+  allowance further out. The existing chase limit (target speed + 6) stays as it is.
+- My calls: the size-based comfort speed (`MOVE_COMFORT_SPEED`, live averages) is left alone; a skill `engageSpeed` on at Easy, Normal and
+  Hard, off for the harness-only `legacy`.
+
+**As built (2026-11-29) - BUILT, uncommitted, not play-tested:**
+- `AIConfig`: `MOVE_ENGAGE_TURN_SHARE` 0.4, `MOVE_ENGAGE_MAX_SPEED` 9, `MOVE_ENGAGE_RANGE` 20, `MOVE_ENGAGE_BRAKE_SHARE` 0.5,
+  `FLIGHT_COST_THREE_TURNS` 3.0, `FLIGHT_BRAKE_PLANS` 80; skill `engageSpeed` (easy / normal / hard true, legacy false).
+- `ShipMover::fastestWithinRatings()` (one turn either way within the ratings: turnRequirement's split, Half Efficiency / First Thrust
+  Ignored / destroyed thrusters as `channeledEffective` counts them) and `brakePerTurn($share)` (through the retro thrusters within their
+  ratings). Judgement aids only - no plan, order or legality changed, so no ShipMover pair was run.
+- `ShipDecider::engagementSpeed($mover)` and `engageCeiling($engage, $top, $brake, $distance, $closing)`; `context()` carries `engage`
+  (speed, brake, the nearest enemy ship's speed); `judgeNow` charges the overspeed cost above `min(safe, ceiling)` - ONE term, the safe
+  speed's - and the slow cost only below `min(5, engage)`. The movement log line now ends "speed S (ceiling C)".
+- `FlightDecider`: `context()` takes the mover; `engage` = the three-turn (`safeSpeed(1/3)`) and two-turn (`safeSpeed(1/2)`) speeds, both
+  at least 5, and their costs; `judge()` -> `overThree` / `overTwo` from the end hex; the general score pays them (not ramming, not going
+  home). ⚠️ **Found while building:** a flight's plainest-first search runs out of expansions (12 x the plan quota) before a SECOND speed
+  change - a Frazi at 18 is offered only 17-19 - so it could not obey the rule, and veered off to stay outside 20 hexes instead.
+  `brakedPlans` searches again from the flight pre-braked to each ceiling it is over (straight on at the nearest target), at most
+  `FLIGHT_BRAKE_PLANS` each: ~+0.1 s a flight decision, only when it is over a ceiling. Ships' searches are complete (an Ochlavita at 14 is
+  offered 11-19; 11 = its retro thrusters' rating).
+
+| Unit | engagement speed | safe | brakes / turn | ceiling at 20 / 25 / 40 / 60 hexes (enemy at 6) |
+|---|---|---|---|---|
+| Ochlavita, Vorchan | 8 | 14 | 2 | 8 / 10 / 12 / 13 |
+| G'Quan | 6 | 13 | 2 | 6 / 8 / 10 / 12 |
+| Primus | 6 | 10 | 1 | 6 / 7 / 8 / 9 |
+| Omega, Sharlin | 5 (40%: 3) | 6 | 1 | 5 / 6 / 6 / 6 |
+| Hyperion | 5 (40%: 2) | 5 | 1 | 5 / 5 / 5 / 5 |
+| Frazi (flight) | three turns 9, two 15 | - | 5 | - |
+
+Decisions on harness boards (Normal): Ochlavita at 13, a G'Quan 28 hexes ahead: brakes to 10 (the most its retros give within ratings),
+without the rule it does not; 60 hexes off (parked): keeps 13 (the ceiling 47 hexes off), without the rule 14; 76 off: identical. Frazis at
+18: 34 hexes off -> 14 (without: 19), 22 off -> 15 (19); an Aurora at 16, 30 off -> 12 (17); 70 off, or at 9: identical.
+
+Self-play (Dilgar Ochlavita x2 + Thorun v G'Quan + Vorchan + Frazi, 42x30, Normal, one game each - 6513 with, 6514 with the skill off;
+both deleted): WITH the rule both Ochlavitas flew 8 or slower whenever inside 20 hexes, all game; WITHOUT it they sat at 10-11 at 0-11
+hexes. In 6513 the G'Quan lost its port SECTION on turn 5 (structure #27 - its port thruster with it): its ceiling fell to 1 and it flew
+at 1, still turning - the damaged-ship case. (Who won each game is one game each: noise.)
+
+Seen, as designed: the ceiling is a cost, so a big enough shot still buys a point or two over it (a crippled Ochlavita paid 50 hexes for a
+committed fire-232 shot from speed 4); and a unit's side with no ship left (`Posture::lastStand`) closes at any cost whatever its speed.
+
+**Gates (2026-11-29; baseline = a `git archive HEAD` snapshot):** levels 495/0 (467 + section S, 28 new); manoeuvre 497/0 (E1's pivot
+board now asked with the skill off - the Corumai with its starboard section gone turns within its ratings only at 0, so with the rule it
+brakes, its roll and pivot plans 0.1 apart; a new E1 check: with the rule Hard brakes and still turns the side away); ram 127/0; hazards
+14,758/0; gravity nets 1,163/0; shifter 205/0; withdrawal 123/1 and hangar 57/1 - D8 and C4 fail identically on the baseline.
+
+**For the user:** Omega, Hyperion and Sharlin sit at the floor, 5 - the table's "5-6" would allow 6 (a "+1 on the floor" tweak if wanted);
+the damage test takes the WEAKER side, so a ship with one side thruster gone is held to 1-0 even though a roll would let it turn the other
+way with the side it has (the user's T5 ruling "roll to swap side thrusters").
 
 ---
 

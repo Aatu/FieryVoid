@@ -113,7 +113,7 @@ $defaultGameName = ucfirst($playerName) . "'s Game";
   <section class="news-panel">
     <div class="fv-panel-head">
       <span>MISSION BRIEFING</span>
-      <span class="fv-panel-meta">Nov 2026</span>
+      <span class="fv-panel-meta">Dec 2026</span>
     </div>
 
     <h2>Welcome to <strong>Fiery Void!</strong></h2>

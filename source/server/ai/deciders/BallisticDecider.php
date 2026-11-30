@@ -339,7 +339,7 @@ class BallisticDecider
 
     /* The least chance a launch at $target needs: BALLISTIC_MIN_CHANCE, or _FLIGHT at a flight - or, at a level without the
        skill 'ballisticFloor' (Easy, stage T5f: "fires ballistics whenever legal"), only the least any order is given at. */
-    private static function floor(AIView $view, $target)
+    public static function floor(AIView $view, $target) //(public since W7: ProximityLaserDecider launches to the same floor)
     {
         if (!$view->skill('ballisticFloor')) return AIConfig::FIRE_MIN_CHANCE;
         return ($target instanceof FighterFlight) ? AIConfig::BALLISTIC_MIN_CHANCE_FLIGHT : AIConfig::BALLISTIC_MIN_CHANCE;

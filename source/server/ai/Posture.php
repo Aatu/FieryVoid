@@ -139,7 +139,8 @@ class Posture
         foreach ($view->mounts($unit) as $mount) {
             $gun = $mount['weapon'];
             if ($gun->isDestroyed() || ($mount['fighter'] !== null && $mount['fighter']->isDestroyed())) continue;
-            if ($gun instanceof JumpEngine || $gun->isRammingAttack || $gun->hextarget || $gun->weaponClass === 'Support') continue;
+            //(W7: a Proximity Laser is aimed at a hex first and then fires at a ship - ProximityLaserDecider: a gun like any other here)
+            if ($gun instanceof JumpEngine || $gun->isRammingAttack || ($gun->hextarget && !($gun instanceof ProximityLaserNew)) || $gun->weaponClass === 'Support') continue;
             if (PowerDecider::forcedOff($gun, $turn)) continue;
             //stage T9: a kind the bot never fires (AIView::NEVER_FIRED) does no damage for it - a unit left with only such guns cannot fight
             if (!$view->firesKind($unit, $gun, $mount['fighter'])) continue;

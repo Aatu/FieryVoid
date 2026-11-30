@@ -46,6 +46,25 @@ class AIView
     private $worst = array();     //cache: unit id => worstExposure()
     private $overlaps = array();  //cache (stage T8): unit id => whole bearing => do 2+ entries of its hit table hold it ('locations': the table)
     private $rolledDamage = array(); //cache (stage T9, M3-M5): "weapon object:mode:needed" => rollDamage()
+    private $pulseModels = array();  //cache (G1): a pulse weapon's state => pulseModel()
+    private $pulseMeans = array();   //cache (G1): pulseModel key|need => expectedPulses()
+    private $charged = array();      //cache (G1): "weapon object:charge" => the weapon's copy at that charge (charged()); kept, so no object id is reused
+    private $sustains = array();     //cache (W2): "weapon object:id" => sustainedTargets()
+    private $combineCounts = array(); //cache (W3): "unit id:class" => its mounts of a combining class not destroyed (combineMax)
+    private $listedAt = null;        //cache (W3): unit id => its place in the game's list of units (serverOrder)
+    /* W3: the combined shot being priced (groupShot - members in the server's order, mode, the member found to fire, whether the engine
+       combined them), read by engineHitBase; null at any other time. */
+    private $group = null;
+    /* W3 - DECISION TIME IN MOVEMENT (2026-11-28): set by MoveDecider on the view of a Movement decision, where nothing but positions
+       changes (EW stands from Initial Orders). A combining weapon's estimate prices every mode it may need (combineRate) - ~3 calls of the
+       hit formula where any other gun needs one, which on the budget cut 21 of 24 Ipsha ship decisions (Normal; HEAD 1). With it on, the
+       mode found best for a shooter's class at a unit is remembered by DISTANCE and is the only one priced at that distance again: its
+       rate is the engine's, at the state asked; it can fall short of the best only where the best mode turns on the bearing alone (the
+       section a shot meets). Off for every other decision, which keeps the full answer. */
+    public $combineMemo = false;
+    private $bestModes = array(); //"shooter:kind:unit:distance" => the mode combineRate found best there
+    private $ceilings = array();  //"weapon object:criticals:combineMax" => its modes by combineCeiling, best first (combineRate)
+
 
     //Where TacGamedata::hideStealthShipMovement puts a unit this viewer may not see.
     const HIDDEN_Q = -10000;
@@ -230,6 +249,10 @@ class AIView
         if ((bool)$weapon->ballistic !== $this->ballistics) return $weapon->ballistic ? 'ballistic' : 'direct fire';
         if ($weapon instanceof AmmoMissileRackS) return $this->rackBlock($unit, $weapon, $fighter);
         if ($weapon->preFires) return 'pre-firing weapon';
+        /* W7: the hex weapons the bot aims by their own deciders - never offered as plain shots or launches, but fired (firesKind: not in
+           NEVER_FIRED - a Proximity Laser is a gun the side can fight with, Posture::usableGuns). The Plasma Web stays 'hex-targeted' there:
+           it damages fighters only, at 3 hexes. */
+        if ($weapon instanceof ProximityLaserNew) return 'proximity laser';
         if ($weapon->hextarget || !empty($weapon->hextargetArray)) return 'hex-targeted';
         if ($weapon->autoFireOnly || !empty($weapon->autoFireOnlyArray)) return 'fires by itself';
         //stage T9 (E1): only a weapon that splits in EVERY mode - see splitsIn(); the Ballistic Torpedo's split is ported (M8 - torpedoShot)
@@ -246,9 +269,10 @@ class AIView
            weaponManager.checkConflictingFireOrder). A ballistic one stays left alone: BallisticDecider has no such rule. */
         if ($weapon->exclusive && $weapon->ballistic) return 'exclusive weapon';
         if ($weapon->weaponClass === 'Support' || $this->flag($weapon, 'canTargetAllies') || $this->flag($weapon, 'canTargetAlliesArray')) return 'support weapon';
-        //Sustained fire is something a player switches on (an overload, in Initial Orders); the bot never does,
-        //and a Heavy Laser that is not overloading is a plain gun.
-        if ($weapon->alwaysoverloading || $weapon->isOverloadingOnTurn($this->turn)) return 'overload / sustained fire';
+        /* Sustained fire a player switches on (an overload, in Initial Orders) the bot never does, and a Heavy Laser that is not
+           overloading is a plain gun. W2: a weapon ALWAYS sustained of a class whose rule is ported (SUSTAINED - the Particle Cutter,
+           the Gravitic Lance) is offered as a gun - see "W2: sustained fire"; any other always-sustained one stays left alone. */
+        if ($weapon->alwaysoverloading ? !self::sustained($weapon) : $weapon->isOverloadingOnTurn($this->turn)) return 'overload / sustained fire';
         /* Stage T9 (E2 - the user, 2026-11-23: limited-ammo weapons "Just fire freely until empty for now"), as the page's
            checkOutOfAmmo asks: a weapon with an `ammunition` count (the gatlings) fires while it is above 0; an old missile rack
            (MissileLauncher, its rounds in `missileArray`) fires in a mode with a round left (modes() offers only those) on a flight,
@@ -313,8 +337,12 @@ class AIView
            at every range (the user, 2026-11-23: it "doesn't actually use the specialHitChanceCalculation ... in practice").
          - PointPulsar (M5): its special HIT modifier (pulse.js calculateSpecialHitChanceMod) is +4 for a CALLED shot at a fighter only -
            the called-shot penalty undone, as the server's calculateHitBase does; the bot never calls a shot, so for it the formula is the
-           plain one. */
-    const PORTED_SPECIAL = array('AntimatterWeapon' => 'range', 'PointPulsar' => 'hit');
+           plain one.
+         - PacketTorpedo (W4, the Gaim): its RANGE penalty skips the first 10 hexes, then 1/2 a hex (no lock doubles the penalty, as for any
+           gun). PacketTorpedo::calculateRangePenalty (server) and torpedo.js calculateSpecialRangePenalty (page) are a mirror pair; the bot
+           prices with the server's calculateHitBase, as above. NOT FlexPacketTorpedo (a custom-campaign launcher on no ship): its free
+           range depends on a Rapid mode the PAGE marks with an individual note at commit (doIndividualNotesTransfer) - the bot sends none. */
+    const PORTED_SPECIAL = array('AntimatterWeapon' => 'range', 'PointPulsar' => 'hit', 'PacketTorpedo' => 'range');
 
     //No special calculation the page asks of $weapon (the flags as the page has them - flag()), or only the kind PORTED_SPECIAL names for its class.
     private function portedSpecial(Weapon $weapon)
@@ -697,6 +725,131 @@ class AIView
         return array('mode' => (int)$weapon->firingMode, 'orders' => max(1, (int)$weapon->guns), 'shots' => (int)$weapon->defaultShots, 'damageclass' => strtolower($type));
     }
 
+    /* W7 (TACTICAL_AI_PLAN.md 10.10, "W7 as built") - the PLASMA WEB (Pak'ma'ra): a Fire-phase weapon aimed at a HEX in both its modes,
+       1 Defensive (at the hex an enemy fires from: its shots at the web's own ship -10 to hit, -2 damage for Laser, Antimatter and
+       Particle - PakmaraPlasmaWeb::getDefensiveHitChangeMod / getDefensiveDamageMod) and 2 Anti-Fighter (d6+2 to every craft in the hex,
+       PakmaraPlasmaWeb::fire). Can $web of $unit be fired at $hex in $mode now, as weaponManager.targetHex takes it? The page's tests: the
+       Fire phase, the unit able to fire (unitBlock - stricter than the page, as everywhere), the web whole, switched on, not stowed and
+       loaded, no order on it this turn (the bot never re-aims one; last turn's Anti-Fighter CLOUD - a 'PersistentEffectPlasma' order of this
+       turn on the web - is stripped from every viewer in the Fire phase, TacGamedata::hideSystemFireOrders, so it is never seen here); the
+       hex inside its arc, a clear line (a blocked one ENDS the page's click), and within the MODE's range: 100, 3 - or with a
+       ReducedRangeValue critical 2 less, never under 1 (PakmaraPlasmaWeb.initializationUpdate, the client's own rule: the server keeps
+       none). Null when the page would make no order; else array('mode', 'orders', 'shots', 'damageclass') - its plain loop: an order a
+       gun, 'normal', at no unit, the hex in x / y. The web is LEFT IN $mode. */
+    public function webShot($unit, Weapon $web, OffsetCoordinate $hex, $mode)
+    {
+        if ($this->ballistics || !($web instanceof PakmaraPlasmaWeb) || !isset($web->firingModes[(int)$mode])) return null;
+        if ((int)$this->gamedata->phase !== 3 || $this->unitBlock($unit) !== null) return null;
+        if ($web->isDestroyed() || $web->isOfflineOnTurn($this->turn) || $web->stowed || !$this->loaded($web)) return null;
+        if ($web->firedOnTurn($this->turn) || count($this->ordersThisTurn($web)) > 0) return null;
+        if ((int)$web->firingMode !== (int)$mode) $web->changeFiringMode((int)$mode);
+        if (!$this->onArcHex($unit, $web, $hex)) return null;
+        $from = $unit->getHexPos();
+        if (!$web->ignoresLoS && count($this->blocked) > 0 && Mathlib::isLoSBlocked($from, $hex, $this->blocked)) return null;
+        $range = self::webRange($web, $mode, $this->turn);
+        if ($range != 0 && $from->distanceTo($hex) > $range) return null;
+        $type = isset($web->data['Weapon type']) ? (string)$web->data['Weapon type'] : (string)$web->weaponClass;
+        return array('mode' => (int)$mode, 'orders' => max(1, (int)$web->guns), 'shots' => (int)$web->defaultShots, 'damageclass' => strtolower($type));
+    }
+
+    //A Plasma Web's range in $mode as the page has it (webShot): the mode's, and for Anti-Fighter a ReducedRangeValue critical's 2 off (at least 1).
+    public static function webRange(Weapon $web, $mode, $turn)
+    {
+        $range = isset($web->rangeArray[(int)$mode]) ? (int)$web->rangeArray[(int)$mode] : (int)$web->range;
+        if ((int)$mode !== 2) return $range;
+        foreach ($web->criticals as $crit) {
+            //shipManager.criticals.countCriticalOnTurn: begun by this turn, not ended before it
+            if ($crit->phpclass === 'ReducedRangeValue' && (int)$crit->turn <= $turn && ((int)$crit->turnend === 0 || (int)$crit->turnend >= $turn)) return max(1, $range - 2);
+        }
+        return $range;
+    }
+
+    /* W7 - the PROXIMITY LASER (Kor-Lyan, Hyach - ProximityLaserNew: the one system that replaced the launcher pair; its old two-system
+       form is commented out of every hull). A player fires it in Initial Orders in TWO clicks, both ported here and judged by fireOracle.js
+       (replayLasers):
+         1. a HEX (weaponManager.targetHex -> its doMultipleHexFireOrders): a 'ballistic' order at no unit, the hex in x / y, damage class
+            'Targeter' - the hex the laser will fire FROM (ProximityLaserNew::getFiringHex) - laserHex();
+         2. a SHIP (weaponManager.targetShip -> doMultipleFireOrders, once initializationUpdate has turned the weapon into one aimed at
+            units: any arc, no range, line of sight not asked): the laser order at it, damage class 'Laser', one shot - laserShot().
+       laserHex: the page's tests for the first click - Initial Orders, the unit able to fire, the laser whole, switched on, loaded, with a
+       shot of ammunition left (checkOutOfAmmo) and no order this turn; the hex inside its arc, a clear line from where the unit stands (a
+       blocked one ENDS the click), within its range of 30 from it. Null when it cannot; else the order's array('mode', 'shots',
+       'damageclass' => 'Targeter'). */
+    public function laserHex($unit, Weapon $laser, OffsetCoordinate $hex)
+    {
+        if (!$this->ballistics || !($laser instanceof ProximityLaserNew) || !$laser->hextarget) return null;
+        if ($this->unitBlock($unit) !== null) return null;
+        if ($laser->isDestroyed() || $laser->isOfflineOnTurn($this->turn) || $laser->stowed || !$this->loaded($laser)) return null;
+        if ((int)$laser->ammunition <= 0) return null;
+        if ($laser->firedOnTurn($this->turn) || count($this->ordersThisTurn($laser)) > 0) return null;
+        if (!$this->onArcHex($unit, $laser, $hex)) return null;
+        $from = $unit->getHexPos();
+        if (!$laser->ignoresLoS && count($this->blocked) > 0 && Mathlib::isLoSBlocked($from, $hex, $this->blocked)) return null;
+        if ((int)$laser->range != 0 && $from->distanceTo($hex) > (int)$laser->range) return null;
+        return array('mode' => (int)$laser->firingMode, 'shots' => (int)$laser->defaultShots, 'damageclass' => 'Targeter');
+    }
+
+    /* The second click, with the first one's hex: may the laser fire FROM $hex at $target, and what does the page price it at? The page's
+       tests (targetShip, the weapon now any-arc, unlimited, LoS-blind): a unit it may target (an enemy - the bot's - not a mine, nor terrain
+       too large to shoot), the fire control for its size - none for fighters - and nothing else. The chance is the engine's own
+       (ProximityLaserNew::calculateHitBase with the Targeter order standing first on the weapon, as the server resolves it: the range
+       penalty counted from the hex, no OEW, and a sure miss when the line from the hex to the target is blocked) where $target stands now -
+       what the page previews; $at (an OffsetCoordinate) prices it where the target is guessed to END instead - the decider's question.
+       Null when the page would make no order; else array('mode', 'chance', 'damage', 'shots' => 1, 'damageclass' => 'Laser', 'distance' -
+       from the hex). The Targeter order is taken off the weapon again, and the target put back. */
+    public function laserShot($unit, Weapon $laser, OffsetCoordinate $hex, $target, ?OffsetCoordinate $at = null)
+    {
+        $targeter = $this->laserHex($unit, $laser, $hex);
+        if ($targeter === null) return null;
+        if ($target->team == $unit->team || !empty($target->mine) || !empty($target->Huge) || $target->isTerrain()) return null;
+        $fc = $laser->fireControl;
+        $index = ($target instanceof FighterFlight) ? 0 : (($target->shipSizeClass < 2) ? 1 : 2);
+        if (!isset($fc[$index])) return null;
+
+        $first = new FireOrder(-1, 'ballistic', $unit->id, -1, $laser->id, -1, $this->turn, $targeter['mode'], 100, 0, $targeter['shots'], 0, 0, (int)$hex->q, (int)$hex->r, 'Targeter');
+        $kept = $laser->fireOrders;
+        $laser->fireOrders = array_merge(array($first), $kept);
+        $moved = false;
+        if ($at !== null && !$at->equals($target->getHexPos())) {
+            $last = $target->getLastMovement();
+            $target->movement[] = new MovementOrder(-1, 'move', new OffsetCoordinate($at->q, $at->r), 0, 0, (int)$last->speed, (int)$last->heading, (int)$last->facing, false, $this->turn, 0, 0);
+            $moved = true;
+        }
+        try {
+            $order = new FireOrder(-1, 'ballistic', $unit->id, $target->id, $laser->id, -1, $this->turn, $targeter['mode'], 0, 0, 1, 0, 0, null, null, 'Laser');
+            $answers = $this->hitBase($laser, $unit, $target, $order);
+            if (count($answers) == 0) return null;
+            $distance = $hex->distanceTo($target->getHexPos());
+            $chance = 0;
+            $damage = 0;
+            foreach ($answers as $answer) {
+                $chance += $answer['weight'] * $answer['needed'];
+                $hit = $this->damagePerHit($laser, $unit, $target, $answer['loc'], $distance, $answer['needed']);
+                $damage += $answer['weight'] * $this->atChance($laser, $hit, max(0, min(100, $answer['needed'])));
+            }
+            /* 'edge': on a line between two sections - the engine ROLLS the section there (hitBase priced the roll's expectation).
+               'autoMiss': why the engine's need is a sure miss the page's preview does not show - 'distance' (the target more than the
+               laser's 30 hexes from where the shooter launched: Weapon::isInDistanceRange), 'los' (the line from the hex blocked:
+               ProximityLaserNew::calculateHitBase) - or null. */
+            $autoMiss = null;
+            $reach = max((int)$laser->range, (int)$laser->distanceRange);
+            $launch = $unit->getLastTurnMovement($this->turn);
+            if ($reach > 0 && $launch && Mathlib::getDistanceHex($launch->position, $target) > $reach) $autoMiss = 'distance';
+            else if (count($this->blocked) > 0 && Mathlib::isLoSBlocked($hex, $target->getHexPos(), $this->blocked)) $autoMiss = 'los';
+            return array('mode' => $targeter['mode'], 'chance' => (int)round($chance), 'damage' => $damage, 'shots' => 1, 'damageclass' => 'Laser', 'distance' => $distance,
+                'edge' => count($answers) > 1 || $this->onEdgeFrom($hex, $target), 'autoMiss' => $autoMiss);
+        } finally {
+            $laser->fireOrders = $kept;
+            if ($moved) array_pop($target->movement);
+        }
+    }
+
+    //onEdge() for a shot from a HEX (the Proximity Laser's): is the hex exactly on a line between two of the target's sections?
+    public function onEdgeFrom(OffsetCoordinate $hex, $target)
+    {
+        return fmod((float)$target->getBearingOnPos(Mathlib::hexCoToPixel($hex)), 30) == 0;
+    }
+
     /* Stage T9, M6 - the GRAVITY NET (Pre-Firing). A player fires one in TWO clicks, both ported here and judged by fireOracle.js
        (replayNets):
          1. the unit (weaponManager.targetShip -> GravityNet.doMultipleFireOrders): one 'prefiring' order at it, damage class
@@ -782,6 +935,55 @@ class AIView
         return is_numeric($net->moveDistance) ? max(0, (int)$net->moveDistance) : 0;
     }
 
+    /* W10 - the GRAVITIC SHIFTER (Brakiri; Pre-Firing - TACTICAL_AI_PLAN.md 10.10, "W10 as built"). A player fires one in ONE click,
+       the page's plain one (weaponManager.targetShip: an order a gun - it has one - 'prefiring', at the unit, in the mode set first -
+       1 clockwise, 2 anti-clockwise, as GraviticShifter::onDamagedSystem turns facing and heading - the weapon's shots, damage class
+       'gravitic', no called shot) - judged by fireOracle.js replayShifts. The page's tests: Pre-Firing, the shifter whole, switched on,
+       not stowed, loaded and without an order this turn, the unit able to fire (unitBlock - stricter than the page, as everywhere), the
+       fire control for the target's size, a clear line, the arc, the range (0 = any), a chance of at least 1 at the engine's formula
+       (GraviticShifter::calculateHitBase: -15 at a gravitic or Ancient unit). The target an ENEMY - or, with $allies (Hard's skill
+       'shiftAllies'), a FRIENDLY unit too, as the page lets a player click one (a canTargetAll weapon - netShot), never the shifter's
+       own ship - and one it can turn: not a mine nor Enormous (onDamagedSystem leaves those as they are; the page would make the order).
+       Null when there is no order to make; else array('chance' => percent, 'distance' => hexes) - the mode does not change the chance.
+       Why it is null: netWhy() (the same refusal: 'mode', 'unit', 'unloaded', 'ordered', 'target', 'fc', 'los', 'arc', 'range', 'edge',
+       'chance'). */
+    public function shiftShot($unit, Weapon $shifter, $target, $allies = false)
+    {
+        $this->refusal = null;
+        if ((int)$this->gamedata->phase !== 5 || !($shifter instanceof GraviticShifter) || $shifter->ballistic) return $this->refuse('mode');
+        if ($this->unitBlock($unit) !== null) return $this->refuse('unit');
+        if ($shifter->isDestroyed() || $shifter->isOfflineOnTurn($this->turn) || $shifter->stowed || !$this->loaded($shifter)) return $this->refuse('unloaded');
+        if ($shifter->firedOnTurn($this->turn) || count($this->ordersThisTurn($shifter)) > 0) return $this->refuse('ordered');
+
+        if ($target->id === $unit->id || ($target->team == $unit->team && !$allies)) return $this->refuse('target');
+        if (!empty($target->mine) || !empty($target->Enormous)) return $this->refuse('target');
+
+        $fc = $shifter->fireControl;
+        if ($target instanceof FighterFlight) {
+            if (!isset($fc[0])) return $this->refuse('fc');
+        } else if ($target->shipSizeClass < 2) {
+            if (!isset($fc[1])) return $this->refuse('fc');
+        } else if (!isset($fc[2])) {
+            return $this->refuse('fc');
+        }
+
+        $from = $unit->getHexPos();
+        $to = $target->getHexPos();
+        if (!$shifter->ignoresLoS && count($this->blocked) > 0 && Mathlib::isLoSBlocked($from, $to, $this->blocked)) return $this->refuse('los');
+        if (!$this->onArc($unit, $shifter, $target)) return $this->refuse('arc');
+        $distance = $from->distanceTo($to);
+        if (!$this->inRange($unit, $shifter, $target, $distance)) return $this->refuse('range');
+
+        $order = new FireOrder(-1, 'prefiring', $unit->id, $target->id, $shifter->id, -1, $this->turn, $shifter->firingMode, 0, 0, $shifter->defaultShots, 0, 0, null, null, 'gravitic');
+        $answers = $this->hitBase($shifter, $unit, $target, $order);
+        if (count($answers) == 0) return $this->refuse('edge');
+        $chance = 0;
+        foreach ($answers as $answer) $chance += $answer['weight'] * $answer['needed'];
+        $chance = (int)round($chance);
+        if ($chance < 1) return $this->refuse('chance');
+        return array('chance' => $chance, 'distance' => $distance);
+    }
+
     /* Stage T9, M7 - the PULSAR MINE (the Narn G'Karith; the JaStat base): the damage ONE of its attacks should do to a craft of
        $flight. It fires by itself (autoFireOnly - nobody aims it): after Movement, at every enemy craft that was within its 2 hexes and
        its arc at any moment of the craft's own move - judged from where the mine's ship stood then, as the units move in initiative order
@@ -857,6 +1059,8 @@ class AIView
         if (!$this->inRange($unit, $weapon, $target, $distance)) return $this->refuse('range');
         //checkIsInRange: a young race's ballistic cannot be launched at a stealth flight more than 5 hexes off (here: nobody's)
         if ($this->ballistics && $flightTarget && $distance > 5 && $target->getSystemByName('Stealth')) return $this->refuse('range');
+        //W2: a sustained weapon in the middle of its sequence - the page prices any other unit, and any mode but its first, at 0
+        if ($this->sustainRefuses($weapon, $target, $mode)) return $this->refuse('chance');
 
         $shot = $this->price($unit, $weapon, $target, $mode, $distance, $this->ballistics, $pulses);
         if ($shot === null) return $this->refuse('edge'); //a launch the engine would price on a die (hitBase)
@@ -873,6 +1077,7 @@ class AIView
         $order = new FireOrder(-1, $ballistic ? 'ballistic' : 'normal', $unit->id, $target->id, $weapon->id, -1, $this->turn, $mode, 0, 0, $weapon->defaultShots, 0, 0, null, null, null);
         $answers = $this->hitBase($weapon, $unit, $target, $order);
         if (count($answers) == 0) return null;
+        $chain = self::chainShots($weapon, $unit, $target, $this->turn); //W11: a Repeater's boosted shots
         $chance = 0;
         $expected = 0;
         $hitLoc = null;
@@ -882,7 +1087,7 @@ class AIView
         foreach ($answers as $answer) {
             $hit = $this->damagePerHit($weapon, $unit, $target, $answer['loc'], $distance, $answer['needed']);
             $chance += $answer['weight'] * $answer['needed'];
-            $expected += $answer['weight'] * $this->atChance($weapon, $hit, $answer['needed'], $pulses);
+            $expected += $answer['weight'] * $this->atChance($weapon, $hit, $answer['needed'], $pulses, null, $chain);
             if ($answer['weight'] > $likeliest) {
                 $likeliest = $answer['weight'];
                 $hitLoc = $answer['loc'];
@@ -905,6 +1110,10 @@ class AIView
             'edge' => $this->onEdge($unit, $target)
         );
         if ($pulses !== null) $shot['pulses'] = (int)$pulses;
+        if ($chain !== null) $shot['chain'] = $chain; //W11: re-priced as a chain after interception too (damageAfter)
+        //W2: a sustained sequence's second shot ('sustaining' - FireDecider::holdSlow), or a first shot and the follow-up it should bring
+        if (count($this->sustainedTargets($weapon)) > 0) $shot['sustaining'] = true;
+        else if ($this->startsSequence($weapon, $mode)) $shot['followUp'] = $this->followUp($weapon, $unit, $target, $shot, $distance);
         return $shot;
     }
 
@@ -936,7 +1145,7 @@ class AIView
         if ($intercept > 0 && self::rollScaled($weapon) && isset($shot['needed'])) {
             $perHit = max(0.5, $perHit + $this->rollDamage($weapon, $shot['needed'] - $intercept) - $this->rollDamage($weapon, $shot['needed']));
         }
-        return $this->atChance($weapon, $perHit, $chance, isset($shot['pulses']) ? $shot['pulses'] : null) / max(1, (int)$weapon->guns);
+        return $this->atChance($weapon, $perHit, $chance, isset($shot['pulses']) ? $shot['pulses'] : null, null, isset($shot['chain']) ? $shot['chain'] : null) / max(1, (int)$weapon->guns);
     }
 
     /* Does the shooter sit exactly on a line between two of the target's sections or profiles
@@ -986,6 +1195,13 @@ class AIView
        none when it cannot be priced without a die. */
     private function hitBase(Weapon $weapon, $shooter, $target, FireOrder $order)
     {
+        /* W2: the second shot of a sustained sequence whose first HIT hits by itself - the class's own calculateHitBase, asked once here
+           for what it leaves on the weapon (uninterceptable: InterceptModel and the server's interception then leave the shot alone).
+           It picks no section (chosenLocation stays null; the engine's damage step takes getHitSection's), so the entries below are
+           asked of the routine it overrides, at a need of 100 (engineHitBase). */
+        $auto = $this->sustainedHit($weapon, $target);
+        if ($auto) $weapon->calculateHitBase($this->gamedata, clone $order);
+
         $saved = self::bookkeeping($target, $shooter->id);
         $clean = array(false, null, $saved[2]);
         $profiles = array($target->forwardDefense, $target->sideDefense);
@@ -993,7 +1209,7 @@ class AIView
             self::bookkeeping($target, $shooter->id, $clean);
             $candidates = $this->rolledSections($weapon, $shooter, $target, $order, $saved[2]);
             if (count($candidates) < 2) {
-                $weapon->calculateHitBase($this->gamedata, $order);
+                $this->engineHitBase($weapon, $order, $auto);
                 return array(array('weight' => 1.0, 'needed' => (int)$order->needed, 'loc' => $order->chosenLocation));
             }
 
@@ -1008,7 +1224,7 @@ class AIView
                     self::bookkeeping($target, $shooter->id, array(true, $candidate, $saved[2]));
                 }
                 $try = clone $order;
-                $weapon->calculateHitBase($this->gamedata, $try);
+                $this->engineHitBase($weapon, $try, $auto);
                 $target->forwardDefense = $profiles[0];
                 $target->sideDefense = $profiles[1];
                 $weight = ($total > 0) ? max(0, (float)$candidate['profile']) / $total : 1 / count($candidates);
@@ -1020,6 +1236,56 @@ class AIView
             $target->sideDefense = $profiles[1];
             self::bookkeeping($target, $shooter->id, $saved);
         }
+    }
+
+    /* Weapon::calculateHitBase for hitBase. $auto (W2 - a sustained follow-up that hits by itself): the routine the weapon's class
+       overrides (its parent's - for the Particle Cutter and the Gravitic Lance, Weapon's own), for the section and its profile exactly
+       as any shot of the weapon finds them, then the need the class gives it: 100. */
+    private function engineHitBase(Weapon $weapon, FireOrder $order, $auto)
+    {
+        /* W10: GraviticShifter::calculateHitBase MARKS the unit it is asked about (its static $alreadyShifted: only the first Shifter
+           tried at a unit in a turn may turn it - any later one is a sure miss), and the server resolves Pre-Firing in the same request
+           right after the bot submits (AIDriver::advance). A price left marked would make the real shot at that unit - the bot's own, or
+           another player's - miss by itself; and a second price (another shifter, another section entry) would read 0. So the registry
+           is emptied for the call and put back exactly as it was: the engine's formula, and nothing left behind. */
+        if ($weapon instanceof GraviticShifter) {
+            $registry = new ReflectionProperty('GraviticShifter', 'alreadyShifted');
+            $saved = $registry->getValue();
+            $registry->setValue(null, array());
+            try {
+                $weapon->calculateHitBase($this->gamedata, $order);
+            } finally {
+                $registry->setValue(null, $saved);
+            }
+            return;
+        }
+        /* W3: a COMBINING weapon's class calculateHitBase IS the combining - it looks for the other orders of the group, marks them
+           technical and drops a lone order to mode 1 (and leaves alreadyConsidered set on the weapon). A shot of one mount is priced as the
+           page prices it - the routine the class overrides, a plain shot of its mode; a combined shot by the engine's own pass over its
+           members' orders (groupShot -> simulateGroup). */
+        if (self::combines($weapon) !== null) {
+            if ($this->group !== null && $this->inGroup($weapon)) $this->simulateGroup($weapon, $order);
+            else $this->overriddenHitBase($weapon, $order);
+            return;
+        }
+        if (!$auto) {
+            $weapon->calculateHitBase($this->gamedata, $order);
+            return;
+        }
+        $this->overriddenHitBase($weapon, $order);
+        $order->needed = 100;
+    }
+
+    //The calculateHitBase $weapon's class overrides - its parent's (W2: the sustained weapons' auto-hit; W3: a combining weapon's plain shot).
+    private static $overridden = array(); //class => that routine (W3: asked for every estimate of a combining weapon - found once)
+    private function overriddenHitBase(Weapon $weapon, FireOrder $order)
+    {
+        $class = get_class($weapon);
+        if (!isset(self::$overridden[$class])) {
+            $declaring = (new ReflectionMethod($weapon, 'calculateHitBase'))->getDeclaringClass()->getName();
+            self::$overridden[$class] = new ReflectionMethod(get_parent_class($declaring), 'calculateHitBase');
+        }
+        self::$overridden[$class]->invoke($weapon, $this->gamedata, $order);
     }
 
     /* The entries of the target's section table the engine would ROLL between for this shot: those
@@ -1226,20 +1492,31 @@ class AIView
     }
 
     /* What a volley at $chance percent should do: every gun, every shot (or pulse) of it, after armour and range. $needed: the need
-       before it was clipped to 0..100, for a rollScaled weapon's hit (stage T9); $pulses: atChance's. */
+       before it was clipped to 0..100, for a rollScaled weapon's hit (stage T9) and a pulse weapon's count (G1: a need over 100 still
+       adds pulses); $pulses: atChance's. */
     private function expected(Weapon $weapon, $unit, $target, $chance, $hitLoc, $distance, $needed = null, $pulses = null)
     {
-        return $this->atChance($weapon, $this->damagePerHit($weapon, $unit, $target, $hitLoc, $distance, $needed), $chance, $pulses);
+        return $this->atChance($weapon, $this->damagePerHit($weapon, $unit, $target, $hitLoc, $distance, $needed), $chance, $pulses, $needed, self::chainShots($weapon, $unit, $target, $this->turn));
     }
 
     /* The same, given what one hit does: every gun, every shot (or pulse) at $chance percent. The weapon's mode is the shot's.
-       $pulses: the most pulses one roll lands, when that is not the weapon's own maxpulses (stage T9, M8 - a torpedo volley). */
-    private function atChance(Weapon $weapon, $perShot, $chance, $pulses = null)
+       $pulses: the most pulses one roll lands, when that is not the weapon's own maxpulses (stage T9, M8 - a torpedo volley).
+       $needed: the need unclipped (expected()), else $chance is taken as the need.
+       $chain (W11 - chainShots): a Repeater's shots as the engine fires them - each at its own penalty (getPrevShotHitChanceMod, the
+       stateless half of the weapon's getShotHitChanceMod - the stateful half must never be asked here: it carries its last answer over
+       and would read the next estimate as a broken chain). ⚠️ The rule's "a miss ends the chain" is NOT in the engine for an unsplit
+       Repeater (nothing marks a miss - fire() resets the marker and the loop only ever finds the sequence intact), so each shot rolls on
+       its own; only the Particle Repeater's split shots (Gunsights) break on a miss. Priced as the engine fires, not as the rule reads. */
+    private function atChance(Weapon $weapon, $perShot, $chance, $pulses = null, $needed = null, $chain = null)
     {
         $expected = 0;
         if ($weapon->damageType === 'Pulse') {
-            //one roll; each further pulse needs the roll to be `grouping` lower
-            $expected = $perShot * $this->expectedPulses($weapon, $chance, $pulses);
+            //one roll; the engine's count of pulses for it (expectedPulses)
+            $expected = $perShot * $this->expectedPulses($weapon, ($needed !== null && $chance > 0) ? max($chance, $needed) : $chance, $pulses);
+        } else if ($chain !== null) {
+            for ($i = 0; $i < $chain; $i++) {
+                $expected += $perShot * max(0, min(100, $chance - $weapon->getPrevShotHitChanceMod($i))) / 100;
+            }
         } else {
             $shots = max(1, (int)$weapon->defaultShots);
             for ($i = 0; $i < $shots; $i++) {
@@ -1250,9 +1527,14 @@ class AIView
     }
 
     /* What one hit is worth: the mode's average damage, less what the range takes off it (a
-       plasma weapon's rangeDamagePenalty - Weapon::getDamageMod), less the armour it meets. An
+       plasma weapon's rangeDamagePenalty - Weapon::getDamageMod), less the armour it meets (after the weapon's class rules -
+       armourAgainst). An
        estimate for ranking, in the spirit of BaseShip::setExpectedDamage - not a simulation. */
-    private function damagePerHit(Weapon $weapon, $unit, $target, $hitLoc, $distance = 0, $needed = null)
+    /* $follow (W2 - followUp): price the hit of a sustained sequence's SECOND shot, a turn ahead, at a target the first hit: no
+       shield takes anything off it (shieldInteractionDamage - 0 at the sequence's target) and the structure's armour is gone (the
+       first shot's damage there, at least its armour, left one note a point; hardened advanced armour keeps half - as the engine's
+       assignDamageReturnOverkill). A shot of THIS turn meets what the notes it carries say (piercedBefore). */
+    private function damagePerHit(Weapon $weapon, $unit, $target, $hitLoc, $distance = 0, $needed = null, $follow = false)
     {
         $average = ($weapon->minDamage + $weapon->maxDamage) / 2;
         if ($weapon->maxDamage <= 0) return 1; //no damage of its own: an effect weapon, counted as a token
@@ -1269,7 +1551,7 @@ class AIView
            the damage they take off each hit does too, as Weapon's damage step takes it (getDamageMod: the strongest defence of each type,
            on arc from where the shooter stands). Asked only of a target carrying a Shield-type defence, so a decision pays nothing for the
            rest (an EA ship's Interceptors are defences too, of another type, and take nothing off). */
-        if ($this->shielded($target)) {
+        if (!$follow && $this->shielded($target)) {
             try {
                 $average = max(0, $average - $target->getDamageMod($unit, null, $this->turn, $weapon));
             } catch (Throwable $e) {
@@ -1281,10 +1563,14 @@ class AIView
         try {
             if ($target instanceof FighterFlight) {
                 $sample = $target->getSampleFighter();
-                if ($sample) $armour = $sample->getArmourComplete($target, $unit, $weapon->weaponClass);
+                if ($sample) $armour = self::armourAgainst($weapon, $sample, $target, $unit);
             } else {
                 $structure = $target->getStructureSystem((int)$hitLoc);
-                if ($structure) $armour = $structure->getArmourComplete($target, $unit, $weapon->weaponClass);
+                if ($structure) {
+                    $armour = self::armourAgainst($weapon, $structure, $target, $unit);
+                    $pierced = $follow ? $armour : $this->piercedBefore($weapon, $structure);
+                    if ($pierced > 0) $armour = $structure->hardAdvancedArmor ? max(floor($structure->armour / 2), $armour - $pierced) : max(0, $armour - $pierced);
+                }
             }
         } catch (Throwable $e) {
             $armour = 0;
@@ -1299,6 +1585,22 @@ class AIView
 
         return max(0.5, $average - $armour);
     }
+
+    /* The armour $system puts up against $weapon, in the engine's order (Weapon::getSystemArmourComplete): the system's own armour, then the
+       weapon's CLASS rules - asked of the weapon itself (Weapon::applyAdvancedArmor): Plasma ignores half of it (rounded in its favour) and
+       Matter all of it, unless the system has Advanced Armor, whose own rules replace them (Matter treats it as 2 less, ballistics as 2 more,
+       Flash doubles a hardened one...) - then the adaptive part, which no class rule touches. Until 2026-11-29 the bot took the armour whole,
+       so every plasma and matter gun was under-priced. Not claimed, as before: the Armor Reduced critical and a weapon's own armour rules
+       (its getSystemArmourBase - the Maser, the molecular weapons...). */
+    private static function armourAgainst(Weapon $weapon, $system, $target, $shooter)
+    {
+        if (self::$classRules === null) {
+            self::$classRules = Closure::bind(static function (Weapon $weapon, $system, $armour) { return $weapon->applyAdvancedArmor($system, $armour); }, null, Weapon::class);
+        }
+        $armour = (self::$classRules)($weapon, $system, max(0, $system->getArmourBase($target, $shooter, $weapon->weaponClass)));
+        return $armour + $system->getArmourAdaptive($target, $shooter, $weapon->weaponClass);
+    }
+    private static $classRules = null; //armourAgainst's way in to the protected Weapon::applyAdvancedArmor
 
     //Does $target carry a Shield-type defence (a Shield, an EM Shield, a fighter's shield...)? Remembered per unit for the view's life.
     private function shielded($target)
@@ -1321,11 +1623,41 @@ class AIView
         return $this->shieldedUnits[$key];
     }
 
-    //Pulses expected from one pulse shot: 1 on a hit, +1 for each `grouping` the roll beats the need by - $pulses at most (the weapon's maxpulses when null).
+    /* Pulses expected from one pulse shot that needs $chance percent (interception already off; over 100 it hits on any roll and still
+       adds pulses) - the ENGINE's own count, averaged over every d100 roll that hits (Weapon::fire: rolled <= needed, then
+       Pulse::rollPulses - a base die (getPulses: d5, or d3, d2, a fixed 1... by class and charge), plus one for each `grouping` the roll
+       beats the need by (getExtraPulses), at most maxpulses). Plan 10.10 G1 (the user, 2026-11-27: "Fix everywhere"): until then this
+       counted ONE base pulse and the extras - every pulse weapon priced at about half of what it does (a Heavy Pulse at 34%: 0.5 pulses
+       against the engine's 1.16), and an accelerator's charge levels (the Molecular Pulsar's d3 then d5) much closer than they are.
+       $pulses (stage T9, M8 - a Ballistic Torpedo volley): its own count, 1 a hit and one more a `grouping`, $pulses at most (the
+       torpedo's getPulses is 1). Remembered per weapon state and need (pulseModel). */
     private function expectedPulses(Weapon $weapon, $chance, $pulses = null)
     {
+        if ($pulses !== null) return self::plainPulses($weapon, $chance, max(1, (int)$pulses));
+
+        $need = max(0, (float)$chance);
+        $hits = (int)min(100, floor($need));
+        if ($hits < 1) return 0;
+        $model = $this->pulseModel($weapon);
+        if ($model === null) return self::plainPulses($weapon, min(100, $need), max(1, (int)$weapon->maxpulses)); //no count of its own to ask
+
+        $key = $model['key'] . '|' . $need;
+        if (!isset($this->pulseMeans[$key])) {
+            $sum = 0;
+            try {
+                for ($rolled = 1; $rolled <= $hits; $rolled++) $sum += $model['count']($need, $rolled);
+                $this->pulseMeans[$key] = $sum / 100;
+            } catch (Throwable $e) {
+                $this->pulseMeans[$key] = self::plainPulses($weapon, min(100, $need), max(1, (int)$weapon->maxpulses));
+            }
+        }
+        return $this->pulseMeans[$key];
+    }
+
+    //1 pulse a hit, +1 for each `grouping` the roll beats the need by, $max at most - the count before G1, kept for a torpedo volley.
+    private static function plainPulses(Weapon $weapon, $chance, $max)
+    {
         $chance = max(0, min(100, $chance));
-        $max = max(1, (int)($pulses !== null ? $pulses : $weapon->maxpulses));
         $grouping = (float)$weapon->grouping;
         if ($grouping <= 0) return $chance / 100 * max(1, min($max, (int)$weapon->defaultShots));
 
@@ -1336,6 +1668,89 @@ class AIView
             $expected += $needed / 100;
         }
         return $expected;
+    }
+
+    /* How $weapon counts its pulses in its present state (G1): array('key' => the state, 'count' => function (need, rolled) giving the
+       mean count over its base die's faces), or null when it has no count to ask. The faces are the ENGINE's: getPulses asked with every
+       die forced to its top face, then one lower at a time (Dice's $perDieBonus / $perDiePenalty - Weapon::getFinalDamage's Elite Crew and
+       nebula, set and restored around one call, as here) until the die reads 0 - each equally likely; a sum of dice keeps its mean.
+       A class that keeps the engine's composition (Pulse::rollPulses: base + getExtraPulses, at most maxpulses) is counted from its faces
+       and its own getExtraPulses (the Molecular Pulsar's 1-turn shot adds none); one with a rollPulses of its own is asked it, die forced,
+       face by face. A count drawn some other way (not on Dice) would not repeat: such a weapon keeps the plain count. */
+    private function pulseModel(Weapon $weapon)
+    {
+        $key = get_class($weapon) . ':' . spl_object_id($weapon) . ':' . (int)$weapon->firingMode . ':' . (int)$weapon->turnsloaded . ':'
+            . (int)$weapon->maxpulses . ':' . $weapon->grouping . ':' . count($weapon->power);
+        if (array_key_exists($key, $this->pulseModels)) return $this->pulseModels[$key];
+        $this->pulseModels[$key] = null;
+        if (!method_exists($weapon, 'rollPulses') || !method_exists($weapon, 'getPulses')) return null;
+
+        $turn = $this->turn;
+        $scope = get_class($weapon);
+        $base = Closure::bind(function ($turn) { return $this->getPulses($turn); }, $weapon, $scope);
+        $faces = self::forcedFaces(function () use ($base, $turn) { return $base($turn); });
+        if ($faces === null || self::forcedFaces(function () use ($base, $turn) { return $base($turn); }) !== $faces) return null;
+
+        $composed = (new ReflectionMethod($weapon, 'rollPulses'))->getDeclaringClass()->getName() === 'Pulse';
+        if ($composed) {
+            $extra = Closure::bind(function ($needed, $rolled) { return $this->getExtraPulses($needed, $rolled); }, $weapon, $scope);
+            $max = (int)$weapon->maxpulses;
+            $count = function ($needed, $rolled) use ($faces, $extra, $max) {
+                $more = $extra($needed, $rolled);
+                $sum = 0;
+                foreach ($faces as $face) $sum += min($face + $more, $max);
+                return $sum / count($faces);
+            };
+        } else {
+            $count = function ($needed, $rolled) use ($weapon, $turn, $faces) {
+                $sum = 0;
+                for ($penalty = 0; $penalty < count($faces); $penalty++) {
+                    $sum += self::withForcedDice($penalty, function () use ($weapon, $turn, $needed, $rolled) { return $weapon->rollPulses($turn, $needed, $rolled); });
+                }
+                return $sum / count($faces);
+            };
+        }
+        return $this->pulseModels[$key] = array('key' => $key, 'count' => $count);
+    }
+
+    /* The values $roll gives with every die forced to its top face less 0, 1, 2... until a die reads 0 (the repeat after it): the faces
+       of the die, top first (a roll with no die: its one value). Null when it throws or never settles. */
+    private static function forcedFaces(callable $roll)
+    {
+        $values = array();
+        try {
+            for ($penalty = 0; $penalty <= 40; $penalty++) {
+                $value = self::withForcedDice($penalty, $roll);
+                if ($penalty > 0 && $value == $values[$penalty - 1]) {
+                    if (count($values) > 1) array_pop($values); //the value with the die at 0 is no face of it
+                    return $values;
+                }
+                $values[] = $value;
+            }
+        } catch (Throwable $e) {
+            return null;
+        }
+        return null;
+    }
+
+    //$roll() with every Dice::d die at its top face less $penalty (never under 0) - the statics restored, whatever happens.
+    private static function withForcedDice($penalty, callable $roll)
+    {
+        $kept = array(Dice::$perDieBonus, Dice::$perDiePenalty, Dice::$extraDie);
+        Dice::$perDieBonus = 1000;
+        Dice::$perDiePenalty = (int)$penalty;
+        Dice::$extraDie = 0;
+        try {
+            return $roll();
+        } finally {
+            list(Dice::$perDieBonus, Dice::$perDiePenalty, Dice::$extraDie) = $kept;
+        }
+    }
+
+    //For the harnesses (G1): the pulses one shot of $weapon in its present state should land at $chance percent (expectedPulses).
+    public function pulsesAt(Weapon $weapon, $chance)
+    {
+        return $this->expectedPulses($weapon, $chance);
     }
 
     // ------------------------------------------------------------------ worth and danger
@@ -1595,11 +2010,24 @@ class AIView
     /* A cheap two-way estimate with no order behind it: range, the real hit formula in the weapon's
        current mode, and - unless $needArc is false - the weapon's arc as the units stand. Without
        the arc it answers "what could this gun do to that unit once both have moved", which is the
-       question Initial Orders asks (EWDecider): a facing changes in Movement, a distance much less. */
+       question Initial Orders asks (EWDecider): a facing changes in Movement, a distance much less.
+       W3: a COMBINING weapon (COMBINING - the skill 'combine' not 'none') answers per mount-turn over its modes instead (combineRate). */
     public function estimate($shooter, Weapon $weapon, $target, $needArc = true)
     {
+        if (self::combines($weapon) !== null && $this->skill('combine') !== 'none') return $this->combineRate($shooter, $weapon, $target, $needArc);
+        return $this->plainEstimate($shooter, $weapon, $target, $needArc);
+    }
+
+    //estimate() in the weapon's current mode, whatever the weapon.
+    private function plainEstimate($shooter, Weapon $weapon, $target, $needArc)
+    {
         $found = $this->hitAnswers($shooter, $weapon, $target, $needArc);
-        if ($found === null) return 0;
+        return ($found === null) ? 0 : $this->answersValue($shooter, $weapon, $target, $found);
+    }
+
+    //What hitAnswers' answers (array(answers, distance)) say the weapon's shot should do: each entry of the hit table by its weight.
+    private function answersValue($shooter, Weapon $weapon, $target, array $found)
+    {
         list($answers, $distance) = $found;
 
         $total = 0;
@@ -1627,6 +2055,612 @@ class AIView
         return ($weights > 0) ? $chance / $weights : 0;
     }
 
+    /* estimate(), shared out over the sections of $target its hits should land on (the hit table's entries, weighted as estimate()
+       weighs them): section location => expected damage. Empty where estimate() finds no shot. G1: what a doomed section has coming
+       (FireDecider::lastShots). */
+    public function sectionEstimate($shooter, Weapon $weapon, $target, $needArc = true)
+    {
+        $found = $this->hitAnswers($shooter, $weapon, $target, $needArc);
+        if ($found === null) return array();
+        list($answers, $distance) = $found;
+
+        $byLocation = array();
+        foreach ($answers as $answer) {
+            $chance = max(0, min(100, $answer['needed']));
+            if ($chance <= 0) continue;
+            $loc = (int)$answer['loc'];
+            $byLocation[$loc] = (isset($byLocation[$loc]) ? $byLocation[$loc] : 0)
+                + $answer['weight'] * $this->expected($weapon, $shooter, $target, $chance, $answer['loc'], $distance, $answer['needed']);
+        }
+        return $byLocation;
+    }
+
+    // ------------------------------------------------------------------ G1: accelerators
+
+    /* Plan 10.10 G1 (the user's general item, 2026-11-26; built 2026-11-27) - an ACCELERATOR: a direct-fire weapon that goes on
+       CHARGING after it can first fire - its normal load (getNormalLoad: the most turnsloaded climbs to, Weapon::calculateLoading)
+       above the least loading time of its modes - and whose shot grows with the charge: the Plasma, Particle, Pulse and Laser
+       Accelerators, the Molecular Pulsar, the Light Particle Accelerator (a charged MODE), the EA custom phased beams. One whose shot
+       does not grow (the Matter Bolt's normal load is a defensive-fire switch) is found by its flat charge ladder (chargeValue) and
+       fires as before. */
+    public static function accelerator(Weapon $weapon)
+    {
+        if ($weapon->ballistic) return false;
+        return (int)$weapon->getNormalLoad() > self::leastLoad($weapon);
+    }
+
+    //The fewest turns any of $weapon's modes needs to fire (its loading time; a mode's own in loadingtimeArray), at least 1.
+    public static function leastLoad(Weapon $weapon)
+    {
+        $least = (int)$weapon->getLoadingTime();
+        foreach ($weapon->loadingtimeArray as $mode => $time) {
+            if (isset($weapon->firingModes[$mode])) $least = min($least, (int)$time);
+        }
+        return max(1, $least);
+    }
+
+    /* $weapon as it would stand at $charge (turnsloaded) - on a COPY: the charge put in as the loader puts a saved loading in
+       (setSystemData: setLoading, then whatever the class reads from it - the Molecular Pulsar's and the Pulse Accelerator's
+       maxpulses), then setSystemDataWindow, as prepareForPlayer's beforeTurn sweep runs it (the damage arrays by charge, a
+       Reduced Damage critical's cut, a pulse weapon's defaultShots), and the live weapon's mode. The live weapon is never touched
+       (PowerDecider::boostedState's lesson: setSystemDataWindow rebuilds the damage arrays and resets the mode). Remembered for the
+       view's life. A class that reads its charge in setSystemData starts from its own defaults for what it sets there (maxpulses, rof),
+       as the loader's fresh object does: the Pulse Accelerator's sets nothing at charge 2 (`maxpulses == 3`, a comparison), so the
+       engine fires it with the class's 4 - not with whatever a copy of a weapon at another charge held. */
+    public function charged(Weapon $weapon, $charge)
+    {
+        $key = spl_object_id($weapon) . ':' . (int)$charge;
+        if (!isset($this->charged[$key])) {
+            $copy = clone $weapon;
+            if ((new ReflectionMethod($copy, 'setSystemData'))->getDeclaringClass()->getName() !== 'Weapon') {
+                $defaults = (new ReflectionClass($copy))->getDefaultProperties();
+                foreach (array('maxpulses', 'rof') as $name) {
+                    if (isset($defaults[$name])) $copy->$name = $defaults[$name];
+                }
+            }
+            $loading = new WeaponLoading((int)$charge, (int)$weapon->overloadshots, 0, (int)$weapon->overloadturns, (int)$weapon->loadingtime, (int)$weapon->firingMode);
+            $copy->setSystemData('{' . $loading->toJSON() . '}', null);
+            $copy->setSystemDataWindow($this->turn);
+            if ((int)$copy->firingMode !== (int)$weapon->firingMode) $copy->changeFiringMode((int)$weapon->firingMode);
+            $this->charged[$key] = $copy;
+        }
+        return $this->charged[$key];
+    }
+
+    /* What $weapon of $unit should do to $target fired at $charge, where both stand now (estimate() - armour off every hit, a
+       plasma's range damage, the engine's pulse count): the best of the modes the bot fires (modes()) that are loaded at that charge
+       (the Light Particle Accelerator's Charged mode needs two turns). 0 when none has a shot. Inside ahead() / atFireTime() it
+       prices that board. */
+    public function chargeValue($unit, Weapon $weapon, $target, $charge, $needArc = false)
+    {
+        $copy = $this->charged($weapon, $charge);
+        $kept = (int)$copy->firingMode;
+        $best = 0;
+        try {
+            foreach ($this->modes($weapon) as $mode) {
+                if ((int)$copy->firingMode !== (int)$mode) $copy->changeFiringMode((int)$mode);
+                if (!$this->loaded($copy)) continue;
+                $best = max($best, $this->estimate($unit, $copy, $target, $needArc));
+            }
+        } finally {
+            if ((int)$copy->firingMode !== $kept) $copy->changeFiringMode($kept);
+        }
+        return $best;
+    }
+
+    /* The shot $weapon of $unit would have at $target fired at $charge, where both stand now - shot()'s answer for the copy at that
+       charge (charged()), in the mode of the bot's that does most (the page's tests, the real formula), or null. Not remembered with
+       shot()'s: the copy carries the live weapon's id. The copy is left in the shot's mode. G1: what the target's interceptors would
+       leave of each charge (FireDecider::holdCharge, InterceptModel - interception takes a pulse weapon's extra pulses first). */
+    public function chargeShot($unit, Weapon $weapon, $target, $charge)
+    {
+        $copy = $this->charged($weapon, $charge);
+        $best = null;
+        foreach ($this->modes($weapon) as $mode) {
+            $shot = $this->work($unit, $copy, $target, (int)$mode);
+            if ($shot !== null && ($best === null || $shot['damage'] > $best['damage'])) $best = $shot;
+        }
+        if ($best !== null && (int)$copy->firingMode !== (int)$best['mode']) $copy->changeFiringMode((int)$best['mode']);
+        return $best;
+    }
+
+    // ------------------------------------------------------------------ W11: boosts
+
+    /* W11 - the boost levels $system carries on $turn (shipManager.power.getBoost: its type-2 rows of the turn, summed). */
+    public static function boostLevel($system, $turn)
+    {
+        $levels = 0;
+        foreach ($system->power as $power) {
+            if ((int)$power->turn === (int)$turn && (int)$power->type === 2) $levels += (int)$power->amount;
+        }
+        return $levels;
+    }
+
+    /* W11 - how many shots a Repeater (Particle Repeater, Repeater Gun) fires at $target this turn, when boosted past one - as its own
+       fire() sets them: 1 + its boost, and the Particle Repeater's extra shots only with an OEW lock of the shooter's on the target
+       ("providing you have a OEW lock"). Null for every other weapon, and for a Repeater firing its one plain shot. */
+    public static function chainShots(Weapon $weapon, $unit, $target, $turn)
+    {
+        if (!($weapon instanceof ParticleRepeater) && !($weapon instanceof RepeaterGun)) return null;
+        $shots = 1 + self::boostLevel($weapon, $turn);
+        if ($shots > 1 && $weapon instanceof ParticleRepeater && $unit instanceof BaseShip && $unit->getOEW($target, $turn) < 1) $shots = 1;
+        return ($shots > 1) ? $shots : null;
+    }
+
+    /* W11 - $weapon as it would stand BOOSTED $levels this turn, on a COPY (the live weapon is never touched - PowerDecider::boostedState's
+       lesson): its type-2 rows of the turn replaced by one of $levels, then setSystemDataWindow, as prepareForPlayer's beforeTurn sweep
+       runs it (the Gravitic Bolt's damage, the Graviton Pulsar's pulses, the Gravitic Cutter's dice and rake, the Fusion Agitator's dice,
+       the EM-Wave Disruptor's guns, the Spark Field's radius and damage), and the live weapon's mode. Remembered for the view's life. A
+       Repeater's extra shots are read from the copy's rows (chainShots). */
+    public function boosted(Weapon $weapon, $levels)
+    {
+        $key = spl_object_id($weapon) . ':boost:' . (int)$levels;
+        if (!isset($this->charged[$key])) {
+            $copy = clone $weapon;
+            self::setBoostRow($copy, (int)$this->turn, (int)$levels);
+            $copy->setSystemDataWindow($this->turn);
+            if ((int)$copy->firingMode !== (int)$weapon->firingMode) $copy->changeFiringMode((int)$weapon->firingMode);
+            $this->charged[$key] = $copy;
+        }
+        return $this->charged[$key];
+    }
+
+    /* W11 - $system's type-2 rows of $turn replaced by ONE of $levels (none at 0): the shape the page posts (power.setBoost keeps one
+       row a system and counts its amount). Returns the new row, or null. */
+    public static function setBoostRow($system, $turn, $levels)
+    {
+        $rows = array();
+        foreach ($system->power as $power) {
+            if (!((int)$power->turn === (int)$turn && (int)$power->type === 2)) $rows[] = $power;
+        }
+        $row = null;
+        if ($levels > 0) {
+            $unit = method_exists($system, 'getUnit') ? $system->getUnit() : null;
+            $row = new PowerManagementEntry(-1, $unit ? $unit->id : 0, $system->id, 2, $turn, (int)$levels);
+            $rows[] = $row;
+        }
+        $system->power = $rows;
+        return $row;
+    }
+
+    // ------------------------------------------------------------------ W2: sustained fire
+
+    /* Plan 10.10 W2 (2026-11-27) - SUSTAINED FIRE. A weapon that is always sustained (alwaysoverloading) fires a SEQUENCE: a first shot,
+       then - the next turn, at the same unit and in its first mode - a second (overloadshots counts them down: 2, then 1). If the first
+       hit, the second hits by itself (the class's calculateHitBase: a need of 100, and it cannot be intercepted) and goes through the
+       armour the first pierced (one 'systeminfo' note a point - ShipSystem::assignDamageReturnOverkill) and the shields it met
+       (shieldInteractionDamage). The weapon reloads after the sequence (Weapon::calculateLoadingFromLastTurn); a second shot not taken
+       frees it a turn sooner. THE PAGE'S RULE (weaponManager.calculateHitChange): while a weapon that is overloading holds last turn's
+       target (sustainedTarget - target id => 1 hit / 0 missed, from the note its first shot left), every other unit and every mode but 1
+       is priced at 0, and no order is made (sustainRefuses). The bot fires the classes of SUSTAINED - the Drazi Particle Cutter, the
+       Brakiri Gravitic Lance (its Lance mode; the Beams do not sustain); any other always-sustained weapon (custom factions) stays left
+       alone (weaponBlock). The user's rulings (2026-11-27): a FIRST shot is valued with the follow-up it should bring ("Count follow-up"
+       - startsSequence, followUp; FireDecider::modeRank) and a follow-up after a MISS is fired by the weapon's usual floor ("Usual floor"
+       - FireDecider::holdSlow). */
+    const SUSTAINED = array('ParticleCutter', 'GraviticLance');
+
+    //Does the bot fire $weapon as a sustained weapon (SUSTAINED, by class)?
+    public static function sustained(Weapon $weapon)
+    {
+        if (!$weapon->alwaysoverloading) return false;
+        foreach (self::SUSTAINED as $class) {
+            if ($weapon instanceof $class) return true;
+        }
+        return false;
+    }
+
+    /* The unit a weapon's sustained sequence holds it to this turn, as the page has it: target id => 1 (last turn's shot hit) or 0 (it
+       missed); empty when the weapon is in no sequence. The page asks it of any weapon that is overloading (shipManager.power.isOverloading:
+       always sustained, or a player's overload - and not switched off). Anybody's weapon: the page shows it ("Current Target").
+       Remembered per weapon for the view. */
+    public function sustainedTargets(Weapon $weapon)
+    {
+        if (!$weapon->alwaysoverloading && !$weapon->overloadable) return array();
+        $key = spl_object_id($weapon) . ':' . $weapon->id;
+        if (!isset($this->sustains[$key])) {
+            $kept = array();
+            if (($weapon->alwaysoverloading || $weapon->isOverloadingOnTurn($this->turn)) && !$weapon->isOfflineOnTurn($this->turn)) {
+                $sent = $this->flag($weapon, 'sustainedTarget'); //private on the classes: their payload carries it (stripForJson)
+                if (is_array($sent) || is_object($sent)) {
+                    foreach ((array)$sent as $id => $hit) $kept[(int)$id] = (int)$hit;
+                }
+            }
+            $this->sustains[$key] = $kept;
+        }
+        return $this->sustains[$key];
+    }
+
+    //Does the page price $weapon at $target in $mode at 0 for its sustained sequence (sustainedTargets): another unit, or another mode?
+    public function sustainRefuses(Weapon $weapon, $target, $mode)
+    {
+        $kept = $this->sustainedTargets($weapon);
+        if (count($kept) == 0) return false;
+        return (int)$mode !== 1 || !array_key_exists((int)$target->id, $kept);
+    }
+
+    /* Does $weapon's shot at $target hit by itself - the second shot of a sequence whose first hit it (the class's calculateHitBase)?
+       Only a SUSTAINED class's: hitBase knows how that one picks its section. Public for FireDecider::interceptableIncoming - such a
+       shot is no order for an interceptor to cover. */
+    public function sustainedHit(Weapon $weapon, $target)
+    {
+        if (!self::sustained($weapon)) return false;
+        $kept = $this->sustainedTargets($weapon);
+        return isset($kept[(int)$target->id]) && $kept[(int)$target->id] >= 1;
+    }
+
+    /* Would a shot of $weapon in $mode START a sequence - one with a follow-up next turn? A SUSTAINED class, in no sequence now, its first
+       mode (only a mode-1 shot sustains: calculateLoadingFromLastTurn) and a second shot to come: overloadshots 2 or more (the first
+       shot's note naming its target is written only then - generateIndividualNotes) with the weapon loaded by its overload (loadingtime
+       <= overloadturns - the engine's own sustained test). */
+    public function startsSequence(Weapon $weapon, $mode)
+    {
+        if (!self::sustained($weapon) || (int)$mode !== 1 || count($this->sustainedTargets($weapon)) > 0) return false;
+        return (int)$weapon->overloadshots >= 2 && $weapon->loadingtime <= $weapon->overloadturns;
+    }
+
+    /* What the follow-up of a FIRST sustained shot should do next turn (the user, 2026-11-27: "Count follow-up"). $shot: price()'s answer
+       for the first, $distance where both stand now. AIConfig::FIRE_SUSTAIN_CONFIDENCE (the target still in arc and range, the weapon
+       still whole) x, for each gun and shot: the first's chance p of a hit, then a second that hits by itself and meets no armour on the
+       structure the first pierced and no shield (damagePerHit's $follow), plus 1 - p of a miss, then the same shot again (its chance,
+       its hit). The first shot's interception is FireDecider's to take off (it scales this as it scales the shot). */
+    private function followUp(Weapon $weapon, $unit, $target, array $shot, $distance)
+    {
+        $p = max(0, min(100, (int)$shot['chance'])) / 100;
+        $auto = $this->damagePerHit($weapon, $unit, $target, $shot['hitLoc'], $distance, null, true);
+        $count = max(1, (int)$weapon->guns) * max(1, (int)$weapon->defaultShots);
+        return AIConfig::FIRE_SUSTAIN_CONFIDENCE * $count * ($p * $auto + (1 - $p) * $p * $shot['perHit']);
+    }
+
+    /* The points of $system's armour a sustained shot of $weapon goes through THIS turn: one 'systeminfo' note a point, from the weapon's
+       shot last turn (getsustainedSystemsHit - system ids, the target's: a sustained shot goes only at that target), counted when the
+       engine counts them - the weapon overloading and loaded by it (assignDamageReturnOverkill). */
+    private function piercedBefore(Weapon $weapon, $system)
+    {
+        if (!$weapon->alwaysoverloading && !$weapon->overloadable) return 0;
+        if (!$weapon->isOverloadingOnTurn($this->turn) || $weapon->loadingtime > $weapon->overloadturns) return 0;
+        $hit = $weapon->getsustainedSystemsHit();
+        if (!is_array($hit)) return 0;
+        $points = 0;
+        foreach ($hit as $id) {
+            if ((int)$id === (int)$system->id) $points++;
+        }
+        return $points;
+    }
+
+    // ------------------------------------------------------------------ W3: combining weapons
+
+    /* PLAN 10.10 W3 - COMBINING WEAPONS (built 2026-11-28; the user's rulings that day - AIConfig skill 'combine'). Several mounts of one
+       class fire as ONE shot whose mode is how many combine ("Single", "2combined", ...). A player gives every mount its own order, all
+       at one unit in the same mode N; at resolution the first such order the server reaches (Firing::prepareFiring: units as the game
+       lists them, a unit's orders system by system - getAllFireOrders) takes the next N-1 that match as TECHNICAL orders (no shot, no
+       chance, never intercepted) and fires the combined shot; orders too few to fill a group are fired SINGLY (their mode set back to 1).
+       The page prices each order as a plain shot of its mode - its classes are plain Weapons - and so does shot() now (engineHitBase: the
+       class's override is the combining, asked only of groupShot); until W3 the bot priced every combined mode as the lone order the
+       server would fire singly - the fire pair's 567 (Surge Cannon) + 61 (Particle Concentrator) differences. Per class (instanceof):
+         'reach'     'ship' - the mounts of ONE unit (the Ipsha Surge Cannon); 'near' - mounts of units within 1 hex of each other that hit
+                     the same side of the target too (the Gaim Particle Concentrator: the closest ship's order fires, the hit chances
+                     averaged - ParticleConcentrator::calculateHitBase);
+         'cooldown'  every mount of a combined shot of N goes offline for the N-1 turns after it (the Surge Cannon's ForcedOfflineForTurns).
+       "Per cannon-turn" (the user's ruling): a combined shot is worth its damage over the mount-turns it ties up - combineCost(). */
+    const COMBINING = array(
+        'SurgeCannon' => array('reach' => 'ship', 'cooldown' => true),
+        'ParticleConcentrator' => array('reach' => 'near', 'cooldown' => false)
+    );
+
+    //$weapon's COMBINING rule, or null (remembered by class: every estimate asks it).
+    private static $rules = array();
+    public static function combines(Weapon $weapon)
+    {
+        $class = get_class($weapon);
+        if (!array_key_exists($class, self::$rules)) {
+            self::$rules[$class] = null;
+            foreach (self::COMBINING as $combining => $rule) {
+                if ($weapon instanceof $combining) { self::$rules[$class] = $rule; break; }
+            }
+        }
+        return self::$rules[$class];
+    }
+
+    //How many mounts a shot of $weapon in $mode combines: its mode, for a combining weapon; 1 for any other.
+    public static function combinedIn(Weapon $weapon, $mode)
+    {
+        return (self::combines($weapon) !== null) ? max(1, (int)$mode) : 1;
+    }
+
+    //The turns a shot of $n combined mounts of $weapon's class ties each of them up: its loading time - or, with a cooldown, this turn and the n - 1 after.
+    public static function turnsTied(Weapon $weapon, $n)
+    {
+        $rule = self::combines($weapon);
+        $load = max(1, (int)$weapon->getLoadingTime());
+        return ($rule !== null && $rule['cooldown']) ? max($load, (int)$n) : $load;
+    }
+
+    /* "PER CANNON-TURN" (the user, 2026-11-28): what a shot of $n combined mounts costs, in single shots of one mount - its mount-turns
+       ($n mounts for turnsTied) over a single shot's. A Surge Cannon's 3-combined shot ties 3 cannons for 3 turns: 9 single shots' worth;
+       a Particle Concentrator's 3 for the 2 turns any of its shots takes: 3. The user's tabletop pattern - "4-5 Surge Cannons combined at
+       long range, then 2-4 at medium, and 1-3 at short range" - is what this gives with the range penalties of the modes (2, 1, 0.5,
+       0.33, 0.25 a hex). */
+    public static function combineCost(Weapon $weapon, $n)
+    {
+        $n = max(1, (int)$n);
+        return $n * self::turnsTied($weapon, $n) / self::turnsTied($weapon, 1);
+    }
+
+    //The most of $weapon's class $unit could combine: its mounts of the class not destroyed, as many as the weapon has modes; 1 at 'none'.
+    public function combineMax($unit, Weapon $weapon)
+    {
+        if (self::combines($weapon) === null || $this->skill('combine') === 'none') return 1;
+        $key = (int)$unit->id . ':' . get_class($weapon);
+        if (!isset($this->combineCounts[$key])) {
+            $count = 0;
+            foreach ($this->mounts($unit) as $mount) {
+                if (get_class($mount['weapon']) === get_class($weapon) && !$mount['weapon']->isDestroyed()) $count++;
+            }
+            $this->combineCounts[$key] = $count;
+        }
+        return max(1, min(count($weapon->firingModes), $this->combineCounts[$key]));
+    }
+
+    /* estimate() for a combining weapon (W3 - "Teach movement too", the user, 2026-11-28): what one of its mounts can do to $target a turn,
+       for every decider that weighs fire before it is ordered (movement, EW, the threat measure, power): the best of its modes up to what
+       its unit can combine (combineMax), each mode's shot - priced as the page prices it, a combined shot from this mount - over its
+       combineCost. So an enemy far off is worth what combined shots do, a close one what single shots do; one of the class's units across
+       a hex (Hard, the Concentrator) is not counted here - it is the Fire phase's chance meeting. The weapon's mode is left as it was.
+       DECISION TIME (measured 2026-11-28, an Ipsha mirror, 10 a side: every mode priced made Initial Orders 0.65 -> 9.7 s, Movement 5.5 ->
+       12.9 s): the modes are asked best CEILING first (combineCeiling - what the mode could do at best over its cost) and stop once the
+       best rate found reaches the next ceiling; and once a mode has been priced, a mode whose best hit THROUGH THE ARMOUR of the sections
+       that shot found (the section a shot hits hangs on where the shooter stands, not on the mode - fireHarness holds this sweep to the
+       full one on every board) cannot beat the best rate is not priced either. The same answer, fewer calls of the hit formula. */
+    private function combineRate($shooter, Weapon $weapon, $target, $needArc)
+    {
+        $kept = (int)$weapon->firingMode;
+        /* MOVEMENT (combineMemo - MoveDecider sets it on the one view of a Movement decision): the mode found best for this shooter's
+           class at this unit at this distance is the only one priced again there - see $combineMemo. */
+        $memoKey = null;
+        if ($this->combineMemo) {
+            //(the arc is no part of it: it holds or not whatever the mode - the best mode in arc is the same asked with the arc or without)
+            $pair = (int)$shooter->id . ':' . self::combineKind($weapon) . ':' . (int)$target->id;
+            $distance = $shooter->getHexPos()->distanceTo($target->getHexPos());
+            $memoKey = $pair . ':' . $distance;
+            $n = null;
+            foreach (array(0, -1, 1, -2, 2) as $step) { //a full sweep's best mode at this distance, else within COMBINE_MEMO_REACH hexes of it
+                if (abs($step) > AIConfig::COMBINE_MEMO_REACH) break;
+                if (isset($this->bestModes[$pair . ':' . ($distance + $step)])) { $n = $this->bestModes[$pair . ':' . ($distance + $step)]; break; }
+            }
+            if ($n !== null) {
+                try {
+                    if ((int)$weapon->firingMode !== $n) $weapon->changeFiringMode($n);
+                    return $this->plainEstimate($shooter, $weapon, $target, $needArc) / self::combineCost($weapon, $n);
+                } finally {
+                    if ((int)$weapon->firingMode !== $kept) $weapon->changeFiringMode($kept);
+                }
+            }
+        }
+        //the modes by ceiling, best first (stable: equal ceilings keep the fewer first) - remembered per mount and what its unit can combine
+        $ceilingKey = spl_object_id($weapon) . ':' . count($weapon->criticals) . ':' . $this->combineMax($shooter, $weapon);
+        if (!isset($this->ceilings[$ceilingKey])) {
+            $ceilings = array();
+            for ($n = 1; $n <= $this->combineMax($shooter, $weapon); $n++) {
+                if (isset($weapon->firingModes[$n])) $ceilings[$n] = self::combineCeiling($weapon, $n);
+            }
+            arsort($ceilings);
+            $this->ceilings[$ceilingKey] = $ceilings;
+        }
+        $ceilings = $this->ceilings[$ceilingKey];
+        $best = 0;
+        $bestMode = null;
+        $nearest = null; //array(need, mode): the mode closest to a hit, for the memo when no mode has a chance (a jinking flight far off)
+        $locs = null; //the sections the first mode priced found its hits on, and the distance
+        try {
+            foreach ($ceilings as $n => $ceiling) {
+                if ($ceiling <= $best) break; //no later mode can do better than what is found
+                if ((int)$weapon->firingMode !== $n) $weapon->changeFiringMode($n);
+                $cost = self::combineCost($weapon, $n);
+                if ($locs !== null) {
+                    $hit = 0;
+                    foreach ($locs[0] as $loc) $hit = max($hit, $this->damagePerHit($weapon, $shooter, $target, $loc, $locs[1]));
+                    if ($hit * max(1, (int)$weapon->defaultShots) * max(1, (int)$weapon->guns) / $cost <= $best) continue;
+                }
+                $found = $this->hitAnswers($shooter, $weapon, $target, $needArc);
+                if ($found === null) continue;
+                if ($locs === null) $locs = array(array_values(array_unique(array_map(function ($answer) { return (int)$answer['loc']; }, $found[0]))), $found[1]);
+                $rate = $this->answersValue($shooter, $weapon, $target, $found) / $cost;
+                if ($rate > $best) {
+                    $best = $rate;
+                    $bestMode = $n;
+                }
+                if ($memoKey !== null) {
+                    $need = max(array_map(function ($answer) { return $answer['needed']; }, $found[0]));
+                    if ($nearest === null || $need > $nearest[0]) $nearest = array($need, $n);
+                }
+            }
+        } finally {
+            if ((int)$weapon->firingMode !== $kept) $weapon->changeFiringMode($kept);
+        }
+        //(nothing with a chance: the mode nearest a hit stands for the distance - in Movement a flight far off is asked hundreds of times)
+        if ($memoKey !== null) {
+            if ($best > 0) $this->bestModes[$memoKey] = $bestMode;
+            else if ($nearest !== null) $this->bestModes[$memoKey] = $nearest[1];
+        }
+        return $best;
+    }
+
+    /* combineRate with every mode priced - no ceiling asked (fireHarness holds combineRate to it; nothing in a decision calls it). */
+    public function combineRateFull($shooter, Weapon $weapon, $target, $needArc = true)
+    {
+        $kept = (int)$weapon->firingMode;
+        $best = 0;
+        try {
+            for ($n = 1; $n <= $this->combineMax($shooter, $weapon); $n++) {
+                if (!isset($weapon->firingModes[$n])) continue;
+                if ((int)$weapon->firingMode !== $n) $weapon->changeFiringMode($n);
+                $best = max($best, $this->plainEstimate($shooter, $weapon, $target, $needArc) / self::combineCost($weapon, $n));
+            }
+        } finally {
+            if ((int)$weapon->firingMode !== $kept) $weapon->changeFiringMode($kept);
+        }
+        return $best;
+    }
+
+    /* The most a shot of $weapon in mode $n could be worth to combineRate: every shot of every gun hitting for the mode's average damage
+       (minDamageArray / maxDamageArray - a damage critical's cut included), over combineCost. No hit is priced higher (damagePerHit: the
+       average less armour, a shield, the range; at least 0.5), no chance over 100: plainEstimate never exceeds it. INF for a mode whose
+       tables are missing (then it is always priced). */
+    private static function combineCeiling(Weapon $weapon, $n)
+    {
+        if (!isset($weapon->minDamageArray[$n]) || !isset($weapon->maxDamageArray[$n])) return INF;
+        $shots = isset($weapon->defaultShotsArray[$n]) ? $weapon->defaultShotsArray[$n] : $weapon->defaultShots;
+        $guns = isset($weapon->gunsArray[$n]) ? $weapon->gunsArray[$n] : $weapon->guns;
+        return max(0.5, ($weapon->minDamageArray[$n] + $weapon->maxDamageArray[$n]) / 2) * max(1, (int)$shots) * max(1, (int)$guns) / self::combineCost($weapon, $n);
+    }
+
+    /* EWDecider prices each gun of a ship against each enemy for each split it tries, the arc left out: a key under which two mounts of a
+       combining class answer alike - the class and its criticals (W3: 24 Surge Cannons on a Warsphere are one question, not 24). Null for
+       any other weapon. */
+    public static function combineKind(Weapon $weapon)
+    {
+        if (self::combines($weapon) === null) return null;
+        if (count($weapon->criticals) == 0) return get_class($weapon); //(asked for every estimate in Movement: the common case built at once)
+        $crits = array();
+        foreach ($weapon->criticals as $critical) $crits[] = $critical->phpclass . '@' . (int)$critical->turn . '-' . (int)$critical->turnend;
+        sort($crits);
+        return get_class($weapon) . '|' . implode(',', $crits);
+    }
+
+    //$members (array('unit', 'weapon') each) in the order the server asks their orders: units as the game lists them, then mounts().
+    public function serverOrder(array $members)
+    {
+        if ($this->listedAt === null) {
+            $this->listedAt = array();
+            foreach (array_values($this->gamedata->ships) as $index => $unit) $this->listedAt[(int)$unit->id] = $index;
+        }
+        usort($members, function ($a, $b) {
+            $ua = isset($this->listedAt[(int)$a['unit']->id]) ? $this->listedAt[(int)$a['unit']->id] : PHP_INT_MAX;
+            $ub = isset($this->listedAt[(int)$b['unit']->id]) ? $this->listedAt[(int)$b['unit']->id] : PHP_INT_MAX;
+            if ($ua !== $ub) return $ua - $ub;
+            return $this->mountIndex($a['unit'], $a['weapon']) - $this->mountIndex($b['unit'], $b['weapon']);
+        });
+        return $members;
+    }
+
+    /* W3: the COMBINED shot of $members (array('unit', 'weapon') each - one class, $mode of them) at $target, priced by the engine's own
+       combining (simulateGroup: an order for every member, each asked of the class's calculateHitBase in the order the server asks them)
+       and otherwise as shot() prices a shot - the section entries, the damage of the combined mode, 'perHit' for interception. Null when a
+       member has no shot of its own in $mode (the page makes each member's order on its own - shot()), or the engine would not fire them
+       as one shot in $mode (a member on another side of the target, too far from the rest). Besides shot()'s keys: 'combined' => $mode,
+       'members' (in the server's order), 'primary' (the member whose order fires: the first, or - a Concentrator - the one closest to the
+       target), 'load' (turnsTied) and 'cost' (combineCost); 'orders' 1 - ONE shot. Remembered for the view's life. */
+    public function groupShot(array $members, $target, $mode)
+    {
+        $mode = (int)$mode;
+        if ($mode < 2 || count($members) !== $mode) return null;
+        $sorted = $this->serverOrder($members);
+        $key = 'group:' . $mode . ':' . $target->id . $this->jinkKey($target);
+        foreach ($sorted as $member) $key .= ':' . $member['unit']->id . '.' . $member['weapon']->id;
+        if (array_key_exists($key, $this->shots)) return $this->shots[$key];
+
+        $shot = null;
+        $class = get_class($sorted[0]['weapon']);
+        $legal = (self::combines($sorted[0]['weapon']) !== null);
+        foreach ($sorted as $member) {
+            if (!$legal) break;
+            $legal = (get_class($member['weapon']) === $class && $this->shot($member['unit'], $member['weapon'], $target, $mode) !== null);
+        }
+        if ($legal) {
+            $first = $sorted[0];
+            $this->group = array('members' => $sorted, 'mode' => $mode, 'primary' => null, 'failed' => false);
+            try {
+                $this->refusal = null;
+                $shot = $this->work($first['unit'], $first['weapon'], $target, $mode);
+                if ($shot !== null && ($this->group['failed'] || $this->group['primary'] === null)) $shot = null;
+                if ($shot !== null) {
+                    $shot['combined'] = $mode;
+                    $shot['members'] = $sorted;
+                    $shot['primary'] = $this->group['primary'];
+                    $shot['orders'] = 1;
+                    $shot['load'] = self::turnsTied($first['weapon'], $mode);
+                    $shot['cost'] = self::combineCost($first['weapon'], $mode);
+                }
+            } finally {
+                $this->group = null;
+            }
+        }
+        return $this->shots[$key] = $shot;
+    }
+
+    //Is $weapon a member of the combined shot being priced?
+    private function inGroup(Weapon $weapon)
+    {
+        foreach ($this->group['members'] as $member) {
+            if ($member['weapon'] === $weapon) return true;
+        }
+        return false;
+    }
+
+    /* W3: the engine's own combining for the group being priced (groupShot), as Firing::prepareFiring would run it: an order for every
+       member - $order, the one hitBase passed, for $weapon - put on its weapon, the class's flags cleared, then every member's
+       calculateHitBase in the server's order. The member left uncombined fires; its need and section go into $order. The group fails
+       (need 0) unless exactly one member fires, in $mode. Everything is put back as it was: each member's orders, flags and mode, and the
+       target's section bookkeeping for every member's unit but the shooter's (hitBase keeps that one). */
+    private function simulateGroup(Weapon $weapon, FireOrder $order)
+    {
+        $members = $this->group['members'];
+        $mode = (int)$this->group['mode'];
+        $target = $this->gamedata->getShipById($order->targetid);
+        $saved = array();
+        foreach ($members as $index => $member) {
+            $w = $member['weapon'];
+            $saved[$index] = array($w->fireOrders, $w->isCombined, $w->alreadyConsidered, $w->doNotIntercept, (int)$w->firingMode,
+                property_exists($w, 'presetSubordinates') ? $w->presetSubordinates : null, property_exists($w, 'testRun') ? $w->testRun : null);
+        }
+        $books = array();
+        foreach ($members as $member) {
+            $id = (int)$member['unit']->id;
+            if ($id !== (int)$order->shooterid && !isset($books[$id])) $books[$id] = self::bookkeeping($target, $id);
+        }
+
+        try {
+            $orders = array();
+            foreach ($members as $index => $member) {
+                $w = $member['weapon'];
+                $orders[$index] = ($w === $weapon) ? $order
+                    : new FireOrder(-1, 'normal', $member['unit']->id, $target->id, $w->id, -1, $this->turn, $mode, 0, 0, $w->defaultShots, 0, 0, null, null, null);
+                $w->isCombined = false;
+                $w->alreadyConsidered = false;
+                if (property_exists($w, 'presetSubordinates')) $w->presetSubordinates = null;
+                if (property_exists($w, 'testRun')) $w->testRun = false;
+                $w->fireOrders[] = $orders[$index];
+            }
+            foreach ($members as $index => $member) $member['weapon']->calculateHitBase($this->gamedata, $orders[$index]);
+
+            $firing = array();
+            foreach ($members as $index => $member) {
+                if (!$member['weapon']->isCombined) $firing[] = $index;
+            }
+            if (count($firing) === 1 && (int)$orders[$firing[0]]->firingMode === $mode) {
+                $real = $orders[$firing[0]];
+                if ($real !== $order) {
+                    $order->needed = $real->needed;
+                    $order->chosenLocation = $real->chosenLocation;
+                }
+                $order->firingMode = $mode;
+                $this->group['primary'] = $members[$firing[0]];
+            } else {
+                $order->needed = 0;
+                $this->group['failed'] = true;
+            }
+        } finally {
+            foreach ($members as $index => $member) {
+                $w = $member['weapon'];
+                list($w->fireOrders, $w->isCombined, $w->alreadyConsidered, $w->doNotIntercept, $was, $preset, $testRun) = $saved[$index];
+                if (property_exists($w, 'presetSubordinates')) $w->presetSubordinates = $preset;
+                if (property_exists($w, 'testRun')) $w->testRun = $testRun;
+                if ((int)$w->firingMode !== $was) $w->changeFiringMode($was);
+            }
+            foreach ($books as $id => $book) self::bookkeeping($target, $id, $book);
+        }
+    }
+
     //estimate()'s and chanceOf()'s tests and the server's hit table for the pairing: array(answers, distance), or null for no shot.
     private function hitAnswers($shooter, Weapon $weapon, $target, $needArc)
     {
@@ -1640,6 +2674,8 @@ class AIView
         $distance = $shooter->getHexPos()->distanceTo($target->getHexPos());
         if ($weapon->range != 0 && $distance > $weapon->range) return null;
         if ($needArc && !$this->onArc($shooter, $weapon, $target)) return null;
+        //W2: a sustained weapon held to last turn's target (anybody's - the page shows it) does nothing to any other unit, nor in another mode
+        if ($this->sustainRefuses($weapon, $target, $weapon->firingMode)) return null;
 
         $order = new FireOrder(-1, 'normal', $shooter->id, $target->id, $weapon->id, -1, $this->turn, $weapon->firingMode, 0, 0, $weapon->defaultShots, 0, 0, null, null, null);
         try {
@@ -1749,12 +2785,13 @@ class AIView
 
     /* Run $work with every unit on the board (the bot's and the enemy's) a turn straight on, and
        give back what it returns. The board is put back as it was, whatever happens. Nothing the
-       view remembers (shot()) may be asked inside: only estimate(). */
-    public function ahead(callable $work)
+       view remembers (shot()) may be asked inside: only estimate(). $rows (G1 - Hard's escape forecast): unit id => the row to stand
+       that unit on instead (EnemyForecast::nextTurn). */
+    public function ahead(callable $work, array $rows = array())
     {
         $moved = array();
         foreach (array_merge($this->myUnits(), $this->enemies()) as $unit) {
-            $row = self::straightOn($unit, $this->turn);
+            $row = isset($rows[(int)$unit->id]) ? $rows[(int)$unit->id] : self::straightOn($unit, $this->turn);
             if ($row === null) continue;
             $unit->movement[] = $row;
             $moved[] = $unit;

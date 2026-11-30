@@ -278,7 +278,7 @@ class Manager{
         } catch(Exception $e) {
             $logid = Debug::error($e);
             return json_encode([
-                "error" => $e->getMessage(),
+                "error" => Debug::clientMessage($e),
                 "code" => $e->getCode(),
                 "logid" => $logid,
                 "file" => $e->getFile(),
@@ -881,7 +881,7 @@ class Manager{
             if (self::$dbManager !== null) self::$dbManager->endTransaction(true);
             $logid = Debug::error($e);
             return json_encode([
-                "error" => $e->getMessage(),
+                "error" => Debug::clientMessage($e),
                 "code" => $e->getCode(),
                 "logid" => $logid,
                 "file" => $e->getFile(),
@@ -994,7 +994,7 @@ class Manager{
         catch(Exception $e) {
             $logid = Debug::error($e);
             return json_encode([
-                "error" => $e->getMessage(),
+                "error" => Debug::clientMessage($e),
                 "code" => $e->getCode(),
                 "logid" => $logid,
                 "file" => $e->getFile(),
@@ -1030,7 +1030,7 @@ class Manager{
         catch(Exception $e) {
             $logid = Debug::error($e);
             return json_encode([
-                "error" => $e->getMessage(),
+                "error" => Debug::clientMessage($e),
                 "code" => $e->getCode(),
                 "logid" => $logid,
                 "file" => $e->getFile(),
@@ -1187,7 +1187,7 @@ class Manager{
                 if (self::$dbManager !== null) self::$dbManager->endTransaction(true);
                 $logid = Debug::error($e);
                 return json_encode([
-                    "error" => $e->getMessage(),
+                    "error" => Debug::clientMessage($e),
                     "code" => $e->getCode(),
                     "logid" => $logid,
                     "file" => $e->getFile(),
@@ -1590,7 +1590,7 @@ class Manager{
             if (self::$dbManager !== null) self::$dbManager->endTransaction(true);
             $logid = Debug::error($e);
             return json_encode([
-                'error' => $e->getMessage(),
+                'error' => Debug::clientMessage($e),
                 'code' => $e->getCode(),
                 'logid' => $logid
             ]);
@@ -1624,7 +1624,7 @@ class Manager{
             return [
                 'id'      => $id,
                 'success' => false,
-                'error'   => $e->getMessage()
+                'error'   => Debug::clientMessage($e)
             ];
         }
     }
@@ -1640,7 +1640,8 @@ class Manager{
            
             $className = $value["phpclass"] ?? null;
             if (!$className) continue; // skip if class not defined
-    
+            if (!ShipPayload::isShipClass($className)) throw new Exception("Unknown unit class."); //⛔ client input - see ShipPayload::isShipClass
+
             /** @var BaseShip $ship */
             $ship = new $className(
                 $value["id"] ?? -1,
@@ -1808,7 +1809,7 @@ class Manager{
             return json_encode(array("savedAt" => $savedAt));
         } catch (Throwable $e) {
             $logid = Debug::error($e);
-            return json_encode(array("error" => $e->getMessage(), "code" => $e->getCode(), "logid" => $logid));
+            return json_encode(array("error" => Debug::clientMessage($e), "code" => $e->getCode(), "logid" => $logid));
         }
     }
 
@@ -1836,7 +1837,7 @@ class Manager{
             return json_encode(array("cleared" => true));
         } catch (Throwable $e) {
             $logid = Debug::error($e);
-            return json_encode(array("error" => $e->getMessage(), "code" => $e->getCode(), "logid" => $logid));
+            return json_encode(array("error" => Debug::clientMessage($e), "code" => $e->getCode(), "logid" => $logid));
         }
     }
 
@@ -2230,7 +2231,7 @@ class Manager{
                 throw new Exception("The CPU player cannot use " . implode(', ', $unusable) . ". Remove "
                     . (count($unusable) == 1 ? "it" : "them") . " from its fleet first.");
         } catch (Exception $e) {
-            return json_encode(array("error" => $e->getMessage()));
+            return json_encode(array("error" => Debug::clientMessage($e)));
         }
 
         return self::submitShipsForPlayer($gameid, $botId, $turn, $phase, $activeship, $fleet, '', $slotid);
@@ -2305,7 +2306,7 @@ class Manager{
                 if ($block !== null) throw new Exception("The composed fleet holds " . $ship->name . " (" . $block . ").");
             }
         } catch (Exception $e) {
-            return json_encode(array("error" => $e->getMessage()));
+            return json_encode(array("error" => Debug::clientMessage($e)));
         }
 
         return self::submitShipsForPlayer($gameid, $botId, $turn, $phase, $activeship, $ships, '', $slotid);
@@ -2350,7 +2351,7 @@ class Manager{
 
             return json_encode(array('placements' => $placements));
         } catch (Exception $e) {
-            return json_encode(array("error" => $e->getMessage()));
+            return json_encode(array("error" => Debug::clientMessage($e)));
         }
     }
 
@@ -2588,7 +2589,7 @@ class Manager{
             if (self::$dbManager !== null) self::$dbManager->releasePlayerSubmitLock($gameid, $userid);
             if (class_exists('DiscordNotifier')) DiscordNotifier::clear();   // rolled-back state must not ping
             $logid = Debug::error($e);
-            return '{"error": "' .$e->getMessage() . '", "code":"'.$e->getCode().'", "logid":"'.$logid.'"}';
+            return '{"error": "' .Debug::clientMessage($e) . '", "code":"'.$e->getCode().'", "logid":"'.$logid.'"}';
         }
 
 

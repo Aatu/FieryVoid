@@ -62,7 +62,7 @@ try {
     http_response_code(500);
     if(ob_get_length()) ob_clean();
     echo json_encode([
-        'error' => $e->getMessage(),
+        'error' => Debug::clientMessage($e),
         'logid' => $logid
     ]);
 }
