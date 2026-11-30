@@ -1257,6 +1257,7 @@
     },
     "lobby": {
         "client/ajaxInterface.js": ["ajaxInterface"],
+        "client/lobbyEnhancements.js": ["lobbyEnhancements"],
         "client/uiEventRelay.js": [
             "uiEvents"
         ],
@@ -1283,6 +1284,7 @@
         "client/officers.js": [
             "officers"
         ],
+        "client/buyHelp.js": ["buyHelp"],
         "client/savedFleets.js": ["savedFleets"],
         "client/power.js": [],
         "client/movement.js": [],
@@ -1300,6 +1302,7 @@
             "gameInfoManager"
         ],
         "client/UI/scenarioCard.js": ["scenarioCard"],
+        "client/UI/mapPreview.js": ["mapPreview"],
         "client/UI/docViewer.js": ["fvDocs"],
         "client/model/ship.js": [
             "cpdApplyShieldAdaptation",

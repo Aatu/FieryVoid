@@ -127,6 +127,9 @@ import { getWindowDimensions, fvGetNavigationType, fvRefreshAfterRestore, regist
 import { runDocViewer } from './UI/docViewer';
 import { createScenarioCard } from './UI/scenarioCard';
 import { createSavedFleets, registerSavedFleetsBootstrap } from './savedFleets';
+import { createBuyHelp } from './buyHelp';
+import { createMapPreview } from './UI/mapPreview';
+import { createLobbyEnhancements } from './lobbyEnhancements';
 import {
     createFleetListManager, registerFleetListBootstrap, pointCostForPhpclass, dockedCraftStashValue,
     integratedFighterCarrierAdjust, isFullyReabsorbedIntegratedFlight, activeFlightValue
@@ -244,6 +247,9 @@ declare global {
         fvRefreshAfterRestore: typeof fvRefreshAfterRestore;
         scenarioCard: ReturnType<typeof createScenarioCard>;
         savedFleets: ReturnType<typeof createSavedFleets>;
+        buyHelp: ReturnType<typeof createBuyHelp>;
+        mapPreview: ReturnType<typeof createMapPreview>;
+        lobbyEnhancements: ReturnType<typeof createLobbyEnhancements>;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         fvDocs: any;
         // Defined by shipTooltipFireMenu.js, inside its IIFE and after it.
@@ -683,6 +689,10 @@ const fileLoaders: Record<string, (target: Window) => void> = {
         registerSavedFleetsBootstrap();
     },
     'client/UI/docViewer.js': (target) => { runDocViewer(target, document); },
+    // Lobby page only (batch 46): three object literals.
+    'client/lobbyEnhancements.js': (target) => { target.lobbyEnhancements = createLobbyEnhancements(); },
+    'client/buyHelp.js': (target) => { target.buyHelp = createBuyHelp(); },
+    'client/UI/mapPreview.js': (target) => { target.mapPreview = createMapPreview(); },
     'client/windowevents.js': (target) => {
         target.getWindowDimensions = getWindowDimensions;
         target.fvGetNavigationType = fvGetNavigationType;

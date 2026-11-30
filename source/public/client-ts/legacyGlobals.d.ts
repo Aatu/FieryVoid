@@ -43,16 +43,12 @@ declare global {
         fvFeatures: LegacyAny;
         UIManager: LegacyAny;
         /** client/moveLock.js */
-        /** client/lobbyEnhancements.js (lobby only) */
-        lobbyEnhancements: LegacyAny;
         /** the React ship window manager (UI bundle) */
         shipWindowManagerReact: LegacyAny;
         /** game.php inline data: the mine-sweep switch and the reload payload */
         fvLiveMineSweeping: LegacyAny;
         fvMineSweep: LegacyAny;
         fvSavedOrders: LegacyAny;
-        /** client/buyHelp.js (lobby) */
-        buyHelp: LegacyAny;
     }
 }
 
