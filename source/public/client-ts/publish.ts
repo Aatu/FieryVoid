@@ -107,6 +107,7 @@ import { createCombatLog, registerCombatLogBootstrap } from './combatLog';
 import { createSavedOrders, registerSavedOrdersBootstrap } from './savedOrders';
 import { createGamedata } from './gamedata';
 import { createOfficers } from './officers';
+import { createWeaponManager, _showHitChanceTooltip, _hideHitChanceTooltip } from './weaponManager';
 import { createShipMovement } from './movement';
 import { createShip, cpdApplyShieldAdaptation, type ShipConstructor } from './model/ship';
 import { createShipSystemClasses, type ShipSystemConstructor, type FighterConstructor } from './model/shipSystem';
@@ -194,6 +195,10 @@ declare global {
         gamedata: any;
         // Batch 33.
         officers: ReturnType<typeof createOfficers>;
+        // Batch 34.
+        weaponManager: ReturnType<typeof createWeaponManager>;
+        _showHitChanceTooltip: typeof _showHitChanceTooltip;
+        _hideHitChanceTooltip: typeof _hideHitChanceTooltip;
         // The model core (batch 20). Constructor functions the still-legacy system and weapon classes subclass.
         cpdApplyShieldAdaptation: typeof cpdApplyShieldAdaptation;
         Ship: ShipConstructor;
@@ -439,6 +444,12 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/model/EdfNetLinks.js': (target) => { target.EdfNetLinks = createEdfNetLinks(); },
     // Game page only (batch 29). Plain object literals in legacy; nothing they touch runs while loading.
     'client/ew.js': (target) => { target.ew = createEw(); },
+    // weaponManager.js also defined two top-level function declarations (the hit-chance tooltip handlers).
+    'client/weaponManager.js': (target) => {
+        target.weaponManager = createWeaponManager();
+        target._showHitChanceTooltip = _showHitChanceTooltip;
+        target._hideHitChanceTooltip = _hideHitChanceTooltip;
+    },
     'client/damage.js': (target) => { target.damageManager = damageManager; },
     // combatLog.js and savedOrders.js also registered jQuery ready handlers (the log's control bar and tooltip;
     // the save-turn button and the saved-orders panel).

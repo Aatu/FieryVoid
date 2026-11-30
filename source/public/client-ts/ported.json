@@ -262,6 +262,11 @@
         "client/ew.js": [
             "ew"
         ],
+        "client/weaponManager.js": [
+            "weaponManager",
+            "_showHitChanceTooltip",
+            "_hideHitChanceTooltip"
+        ],
         "client/damage.js": [
             "damageManager"
         ],

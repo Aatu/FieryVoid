@@ -33,8 +33,6 @@ declare global {
         jQuery: LegacyAny;
         /** client/UI/ShipTooltip.js */
         ShipTooltip: LegacyAny;
-        /** client/weaponManager.js */
-        weaponManager: LegacyAny;
         /** client/UI/fleetList.js */
         fleetListManager: LegacyAny;
         /** client/assetManager.js (its own deferred script, outside the legacy bundle) */
