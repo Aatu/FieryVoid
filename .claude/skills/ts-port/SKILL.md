@@ -17,6 +17,7 @@ description: How to port the next batch of FieryVoid's legacy browser client (so
 | `TYPESCRIPT_CLIENT_PLAN.md` | Start of a session: decisions, architecture, status, the phase checklist, next candidates. |
 | `TYPESCRIPT_CLIENT_LOG.md` | Only for a specific earlier batch (its files, or reusing its test approach). Grep for the batch, don't read it whole. |
 | `TYPESCRIPT_CLIENT_REFACTOR.md` | Only to append dubious code found while porting. Don't read it otherwise. |
+| `TYPESCRIPT_CLIENT_TYPES.md` | Only to append type findings (mixed value types, sentinels, usage vs real JSON, provisional types, casts) with a matching `// TYPE-ODDITY:` comment. Bugs and bad patterns go to the refactor list. Don't read it otherwise. |
 | `scripts/ts-port/README.md` | Before using the conversion tools. |
 | `tests/client/support/classFiles.ts` | Porting a system/weapon class file: add it to `classfiles.compare.test.ts` (`FILES`), no new test needed. |
 | `tests/client/support/*.ts` | When writing a test: `legacyWorld` (sandbox, jQuery, seedrandom), `plain` (`toPlain`, `outcome`, `forInKeys`), `compare` (`expectSameForAll`, `generate`), `random` (seeded), `recorder` (proxy that logs every call), `fakeThree`, `recordingContext`, `phaseScenario` (the phase-strategy harness). |
