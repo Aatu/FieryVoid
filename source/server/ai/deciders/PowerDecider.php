@@ -15,7 +15,9 @@
  *     the critical by itself (ShipSystem::isOfflineOnTurn), so this is for agreement, not for rule;
  *   - a ship in deficit switches systems off, least useful first, until it is not:
  *       the jump engine (the bot does not jump before stage T6), weapons still loading, other
- *       systems, loaded weapons, and only then the engine and the scanner.
+ *       systems, loaded weapons, and only then the engine, a shield generator (W1) and the scanner;
+ *   - (W1) a ship whose active gravitic shields / Abbai shield projectors outnumber its shield generator's capacity switches the
+ *     least useful off until they fit (shields()) - the page's commit gate, ship.js checkShieldGenerator.
  * It overloads no weapon, and a reactor only on a ship lost off the map (overloadOffMap, 2026-11-26).
  * A bot posts only this turn's rows, and carries nothing over: the same deficit
  * switches the same systems off again next turn, and a ship that has its power back gets everything back.
@@ -26,23 +28,41 @@
  * own prices (power.js countBoostPowerUsed) and buttons (canBoost, clickPlus). ordersOracle.js clicks
  * every boost in through the real power.js. Every other level never boosts.
  *
- * LEFT ALONE (principle P4) - no rows at all, as before this stage: bases (a reactor per section),
- * Mag-Grav reactors (every system is a draw), ships with a Power Capacitor or a Plasma Battery,
- * and a ship that somehow carries a boost or an overload this turn.
+ * W11 - POWER MODELS (TACTICAL_AI_PLAN.md 10.10, "W11 as built"): balance() is now the page's whole formula - a Mag-Gravitic
+ * reactor's FIXED power (every system on is a draw: the Ipsha, whose hulls carry more Surge Cannons than the reactor can power, so a
+ * deficit is their every turn), a Plasma Battery's stored charge (in the reactor's outputMod in Initial Orders - it covers a deficit
+ * before anything goes off, as for a player), and this turn's boosts and overloads at the page's prices. sparkFields() (every level)
+ * switches an Ipsha Spark Field off while no enemy is likely in its reach, and boosts it to reach one; boost() (Hard) also boosts
+ * the weapons that boost for their shot (AIConfig::BOOST_WEAPONS - BoostDecider prices them), keeps a Pak'ma'ra ship's battery
+ * charge for the Plasma Webs that could fire Anti-Fighter, and follows the page's "no battery power for the sensors".
+ *
+ * LEFT ALONE (principle P4) - no rows at all: bases (a reactor per section), ships with a Power Capacitor (the Vorlons - W12), and a
+ * ship that somehow carries a boost or an overload this turn the bot did not write.
  */
 class PowerDecider
 {
     /* What the last plan did, for tac_ai_log: 'off' systems switched off for a deficit, 'short' ships still in deficit; what
-       boost() did: 'idle' guns switched off to pay for boosts, 'scanner' / 'engine' boost levels bought; and what interceptors()
-       did: 'interceptors' Interceptors boosted to fire at fighters (stage T7). */
-    public static $last = array('off' => 0, 'short' => 0, 'idle' => 0, 'scanner' => 0, 'engine' => 0, 'interceptors' => 0, 'overload' => array());
+       boost() did: 'idle' guns switched off to pay for boosts, 'scanner' / 'engine' / 'generator' (W1 - a shield generator) boost
+       levels bought, 'weapons' weapon boost levels (W11); what shields() did: 'shields' shields switched off over the generator's
+       capacity (W1); what interceptors() did: 'interceptors' Interceptors boosted to fire at fighters (stage T7); and what sparkFields()
+       did (W11): 'sparkOff' Spark Fields switched off, 'sparkLevels' their boost levels. */
+    public static $last = array('off' => 0, 'short' => 0, 'idle' => 0, 'scanner' => 0, 'engine' => 0, 'generator' => 0, 'weapons' => 0, 'shields' => 0, 'interceptors' => 0, 'sparkOff' => 0, 'sparkLevels' => 0, 'overload' => array());
+
+    /* W11: the power rows the bot wrote this turn (spl_object_id of each PowerManagementEntry => true) - its own boosts do not make
+       understands() refuse the ship ("a ship that somehow carries a boost" is one carrying a boost the bot did not write). */
+    private static $own = array();
 
     /* (2026-11-26) ship id => the systems plan() switched off for a deficit this turn, in order - replan() picks them again once the
        enemy can be seen. */
     public static $shed = array();
 
-    //Systems the bot never switches off: the page ties other rules to them.
-    const KEEP_ON = array('reactor', 'cnC', 'shieldGenerator');
+    /* Systems the bot never switches off: the page ties other rules to them. (W1, 2026-11-27: the shield generator is no longer one of
+       them - the page will not commit a ship in deficit while it is on, as it draws power and has an Off button; sheddable() puts it
+       before the scanner, the user's ruling, and shields() then switches every shield off with it.) */
+    const KEEP_ON = array('reactor', 'cnC');
+
+    //W1: the systems the page counts against a shield generator's capacity (ship.js checkShieldGenerator - by name)
+    const GENERATOR_SHIELDS = array('graviticShield', 'abbaiShieldProjector');
 
     /* The bot's power rows for this turn: ship id => list of AIOrderBuilder::power rows. Every row
        is also written onto the loaded system, so that what is decided next (the scanner's output,
@@ -51,8 +71,9 @@ class PowerDecider
     {
         $turn = (int)$gamedata->turn;
         $plan = array();
-        self::$last = array('off' => 0, 'short' => 0, 'idle' => 0, 'scanner' => 0, 'engine' => 0, 'interceptors' => 0, 'overload' => array());
+        self::$last = array('off' => 0, 'short' => 0, 'idle' => 0, 'scanner' => 0, 'engine' => 0, 'generator' => 0, 'weapons' => 0, 'shields' => 0, 'interceptors' => 0, 'sparkOff' => 0, 'sparkLevels' => 0, 'overload' => array());
         self::$shed = array();
+        self::$own = array();
 
         foreach (AIFallback::ownUnits($gamedata, $botId) as $ship) {
             if ($ship instanceof FighterFlight || $ship->isTerrain() || $ship->isDestroyed()) continue;
@@ -122,6 +143,7 @@ class PowerDecider
             self::$last['off'] -= count(self::$shed[$id]);
 
             $reach = self::reaches($view, $ship, $enemies, true);
+            $reach['spark'] = BoostDecider::sparkReach($view, $ship); //W11: what each Spark Field should do this turn unboosted
             $balance = self::balance($ship, $turn);
             $shed = array();
             foreach (self::sheddable($ship, $turn, $reach) as $system) {
@@ -138,6 +160,133 @@ class PowerDecider
         return $plan;
     }
 
+    /* W11 - THE IPSHA SPARK FIELD, at EVERY level (the user, 2026-11-28: "All should consider boosting for this unique system. Generally
+       the damage to allies for Ipsha is minimal due to their EM Hardened characteristic. However, not boosting/or deactivating the Spark
+       Field until the enemy is likely to be in range is typical."). After the deficit's decisions (plan, replan) and before Hard's boosts.
+       Per field of each ship whose balance this class answers for, the ship's fields in system order: what it should land at each boost
+       level the page allows (BoostDecider::sparkValue - enemies less friends, over what the fields already decided cover: one field a unit,
+       SparkFieldHandler); the best level with a value above 0 the ship can pay for - its spare power, then guns that surely reach nothing
+       this turn (idle(), as Hard's boosts are paid; a field the deficit switched off must also pay for itself again) - is taken; with none,
+       the field is switched OFF (a Spark Curtain's field - output above 0, an anti-ballistic shield - is left on) and the power it frees
+       switches back on what the deficit switched off, the last first, while it pays. */
+    public static function sparkFields(AIView $view, array $plan)
+    {
+        self::$last['sparkOff'] = 0;
+        self::$last['sparkLevels'] = 0;
+        $turn = $view->turn;
+        $claimed = array(); //unit id => the radius the fields decided so far cover it to
+        foreach (AIFallback::ownUnits($view->gamedata, $view->botId) as $ship) {
+            if ($ship instanceof FighterFlight || $ship->isTerrain() || $ship->isDestroyed() || !empty($ship->mine)) continue;
+            if ($ship->getTurnDeployed($view->gamedata) > $turn || $view->unitBlock($ship) !== null) continue;
+            $fields = BoostDecider::sparkFields($ship, $turn);
+            if (count($fields) == 0 || !self::understands($ship, $turn)) continue;
+
+            $id = (int)$ship->id;
+            $rows = isset($plan[$id]) ? $plan[$id] : array();
+            $board = BoostDecider::sparkBoard($view, $ship);
+            $idle = null;
+            foreach ($fields as $field) {
+                $shed = self::isOff($field, $turn); //the deficit's own row (a forced one is not in the list)
+                $limit = BoostDecider::sparkLimit($view, $field);
+                $price = ($limit > 0) ? self::boostPrice($field, 0) : null;
+                if ($price === null) $limit = 0;
+                if ($idle === null) $idle = self::idle($view, $ship, self::reaches($view, $ship, self::visibleEnemies($view)));
+                $spare = self::balance($ship, $turn);
+                $freeable = 0;
+                foreach ($idle as $gun) if (!self::isOff($gun, $turn)) $freeable += $gun->powerReq;
+
+                $best = null;
+                $loaded = $view->loaded($field);
+                for ($level = 0; $level <= $limit && $loaded; $level++) {
+                    $value = BoostDecider::sparkValue($view, $board, $field, $level, $claimed);
+                    if ($value <= 0) continue;
+                    $cost = $price === null ? 0 : $price * $level;
+                    if ($shed) $cost += $field->powerReq;
+                    if ($cost > $spare + $freeable) continue;
+                    if ($best === null || $value > $best['value']) $best = array('level' => $level, 'value' => $value, 'cost' => $cost);
+                }
+
+                if ($best === null) {
+                    //no enemy likely in reach of any level the ship can pay for: off (and what it frees given back to the deficit)
+                    if (!$shed && (int)$field->getOutput() <= 0 && self::canSwitchOff($field, $turn)) {
+                        $rows[] = self::switchOff($ship, $field, $turn);
+                        self::$last['sparkOff']++;
+                        self::giveBack($ship, $turn, $rows);
+                    }
+                    continue;
+                }
+
+                if ($shed) {
+                    self::switchBackOn($field, $turn, $rows);
+                    if (isset(self::$shed[$id])) {
+                        self::$shed[$id] = array_values(array_filter(self::$shed[$id], function ($s) use ($field) { return $s !== $field; }));
+                        self::$last['off']--;
+                    }
+                }
+                //the idle guns the level needs, least useful first - none unless the spare power falls short (the field is back on by now)
+                $balance = self::balance($ship, $turn) - (($price === null) ? 0 : $price * $best['level']);
+                foreach ($idle as $gun) {
+                    if ($balance >= 0) break;
+                    if (self::isOff($gun, $turn)) continue;
+                    $rows[] = self::switchOff($ship, $gun, $turn);
+                    $balance += $gun->powerReq;
+                    self::$last['idle']++;
+                }
+                if ($best['level'] > 0) {
+                    $rows[] = self::ownRow($ship, $field, 2, $turn, $best['level']);
+                    self::$last['sparkLevels'] += $best['level'];
+                }
+                foreach ($board['units'] as $u) {
+                    $unitId = (int)$u['unit']->id;
+                    $claimed[$unitId] = max(isset($claimed[$unitId]) ? $claimed[$unitId] : -1, BoostDecider::sparkRadius($field, $best['level']));
+                }
+            }
+            if (count($rows) > 0) $plan[$id] = $rows;
+            else unset($plan[$id]);
+        }
+        return $plan;
+    }
+
+    //The visible enemy units, mines aside.
+    private static function visibleEnemies(AIView $view)
+    {
+        $enemies = array();
+        foreach ($view->enemies() as $enemy) {
+            if (empty($enemy->mine)) $enemies[] = $enemy;
+        }
+        return $enemies;
+    }
+
+    //The page's Off button (SystemInfoButtons canOffline): a system that draws power, is on, is not locked on and holds no order this turn.
+    private static function canSwitchOff($system, $turn)
+    {
+        if ($system->powerReq <= 0 || $system->isDestroyed() || self::isOff($system, $turn)) return false;
+        if (!empty($system->stripForJson()->powerLocked)) return false;
+        foreach ($system->fireOrders as $fire) {
+            if ((int)$fire->turn === (int)$turn) return false;
+        }
+        return true;
+    }
+
+    /* W11: switch back on what the deficit switched off on $ship (self::$shed - plan(), replan()), the last first, each that the balance
+       can now pay for. */
+    private static function giveBack($ship, $turn, array &$rows)
+    {
+        $id = (int)$ship->id;
+        if (empty(self::$shed[$id])) return;
+        $balance = self::balance($ship, $turn);
+        $kept = array();
+        foreach (array_reverse(self::$shed[$id]) as $system) {
+            if ($balance - $system->powerReq >= 0 && self::switchBackOn($system, $turn, $rows)) {
+                $balance -= $system->powerReq;
+                self::$last['off']--;
+                continue;
+            }
+            $kept[] = $system;
+        }
+        self::$shed[$id] = array_reverse($kept);
+    }
+
     /* HARD's power management (stage T5f-4, the skill 'powerBoost' - the user's note 10 on game 4750: "switch off light
        weapons out of arc/range on early turns to boost Scanner or Engine; back on as the enemy nears"). Adds to plan()'s rows
        and returns them; writes every row onto its system, as plan() does, so the EW decided next sees a boosted scanner.
@@ -150,6 +299,8 @@ class PowerDecider
            interceptors stay on, the best rating first;
          - every other one-turn gun the page's Off button allows is IDLE: it pays for boosts, least useful first, and only
            as many as a level needs (a gun is never switched off for nothing);
+         - (W1) a level of a SHIELD GENERATOR before anything else, for each shield over its capacity that faces enemy fire this
+           turn (generatorLevelsWanted);
          - a level of the SCANNER first while there is a fight this turn (a loaded gun of either side reaches), else the
            ENGINE; whichever cannot be bought, the other. "Back on as the enemy nears" needs nothing more: a one-turn gun
            switched off is loaded again the turn it is switched back on (Weapon::calculateLoading), and the bot carries no
@@ -171,25 +322,69 @@ class PowerDecider
             if ($ship instanceof FighterFlight || $ship->isTerrain() || $ship->isDestroyed() || !empty($ship->mine)) continue;
             if ($ship->getTurnDeployed($view->gamedata) > $turn || $view->unitBlock($ship) !== null) continue;
             if (!self::understands($ship, $turn)) continue;
-            $budget = self::balance($ship, $turn);
+            /* W11 (the user, 2026-11-28: "Keep what webs need"): a Pak'ma'ra ship keeps a point of its batteries' charge for every Plasma Web
+               that could fire Anti-Fighter this turn - the balance counts the charge, a boost would spend it */
+            $reserve = BoostDecider::webReserve($view, $ship, $enemies);
+            $budget = self::balance($ship, $turn) - $reserve;
             if ($budget < 0) continue;
 
             $reach = self::reaches($view, $ship, $enemies);
             $idle = self::idle($view, $ship, $reach);
             $scanner = self::boostable($ship, $turn, 'scanner');
             $engine = self::boostable($ship, $turn, 'engine');
-            $order = $reach['fight'] ? array('scanner', 'engine') : array('engine');
-            $levels = array('scanner' => 0, 'engine' => 0);
-            $systems = array('scanner' => $scanner, 'engine' => $engine);
+            /* W11 (the user, 2026-11-28: Hard "considers boosting when it has spare power ... and thinks it'll have a good shot"): the
+               weapons that boost for their shot - BoostDecider::weaponOptions, each its best level and what it gains net of the shots its
+               cooldown loses - before the scanner while there is a fight; none has a gain where nothing can be reached */
+            $options = $reach['fight'] ? BoostDecider::weaponOptions($view, $ship, $enemies) : array();
+            $order = $reach['fight'] ? array('weapons', 'scanner', 'engine') : array('engine');
+            $boughtWeapons = array();
+            /* W1 (2026-11-27): a shield GENERATOR first - a level for each shield over its capacity that faces enemy fire able to reach
+               the ship this turn (generatorLevelsWanted), paid as the others are: spare power, then idle guns (the user's ruling,
+               "Spare + idle guns"). shields() later switches off whatever the capacity, boosted, still cannot hold. */
+            $generator = self::generatorBoostable($ship, $turn);
+            $wanted = ($generator !== null) ? self::generatorLevelsWanted($view, $ship, $turn) : 0;
+            if ($wanted > 0) array_unshift($order, 'generator');
+            $levels = array('generator' => 0, 'scanner' => 0, 'engine' => 0);
+            $systems = array('generator' => $generator, 'scanner' => $scanner, 'engine' => $engine);
             $rows = array();
 
             while (true) {
                 $bought = false;
                 foreach ($order as $kind) {
+                    if ($kind === 'weapons') {
+                        //the weapons best for their power first, each at the level of most gain the budget (and the idle guns) can pay for
+                        $freeable = 0;
+                        foreach ($idle as $gun) $freeable += $gun->powerReq;
+                        foreach ($options as $k => $option) {
+                            $level = 0;
+                            foreach ($option['gains'] as $n => $gain) {
+                                if ($option['unit'] * $n <= $budget + $freeable && ($level == 0 || $gain > $option['gains'][$level])) $level = $n;
+                            }
+                            if ($level == 0) continue;
+                            $price = $option['unit'] * $level;
+                            $freed = 0;
+                            $take = 0;
+                            while ($budget + $freed < $price && $take < count($idle)) $freed += $idle[$take++]->powerReq;
+                            foreach (array_splice($idle, 0, $take) as $gun) {
+                                $rows[] = self::switchOff($ship, $gun, $turn);
+                                self::$last['idle']++;
+                            }
+                            $budget += $freed - $price;
+                            $boughtWeapons[] = array('weapon' => $option['weapon'], 'levels' => $level);
+                            unset($options[$k]);
+                            $bought = true;
+                            break;
+                        }
+                        if ($bought) break;
+                        continue;
+                    }
                     $system = $systems[$kind];
                     if ($system === null || $levels[$kind] >= self::boostLimit($system)) continue;
+                    if ($kind === 'generator' && $levels[$kind] >= $wanted) continue;
                     $price = self::boostPrice($system, $levels[$kind]);
                     if ($price === null) continue;
+                    //W11 - power.js checkBoostValid: a Pak'ma'ra ship may not pay a sensor boost from its Plasma Batteries
+                    if ($kind === 'scanner' && !BoostDecider::scannerBoostValid($ship, $system, $turn, $levels['scanner'], $budget + $reserve)) continue;
                     //the idle guns this level needs, least useful first - none unless the budget falls short
                     $freed = 0;
                     $take = 0;
@@ -209,10 +404,13 @@ class PowerDecider
 
             foreach ($levels as $kind => $count) {
                 if ($count <= 0) continue;
-                $system = $systems[$kind];
-                $system->power[] = new PowerManagementEntry(-1, $ship->id, $system->id, 2, $turn, $count);
-                $rows[] = AIOrderBuilder::power($ship->id, $system->id, $turn, 2, $count);
+                $rows[] = self::ownRow($ship, $systems[$kind], 2, $turn, $count);
                 self::$last[$kind] += $count;
+            }
+            foreach ($boughtWeapons as $option) {
+                $rows[] = self::ownRow($ship, $option['weapon'], 2, $turn, $option['levels']);
+                BoostDecider::refresh($view, $option['weapon']); //the live weapon as the server will load it: what EW decides next sees
+                self::$last['weapons'] += $option['levels'];
             }
             if (count($rows) > 0) $plan[(int)$ship->id] = array_merge(isset($plan[(int)$ship->id]) ? $plan[(int)$ship->id] : array(), $rows);
         }
@@ -298,10 +496,9 @@ class PowerDecider
             $rows = array();
             foreach (array_slice($arced, 0, $count) as $entry) {
                 $gun = $entry['gun'];
-                $gun->power[] = new PowerManagementEntry(-1, $ship->id, $gun->id, 2, $turn, 1);
+                $rows[] = self::ownRow($ship, $gun, 2, $turn, 1);
                 $gun->fireControl = $entry['boosted']['fireControl'];
                 $gun->intercept = $entry['boosted']['intercept'];
-                $rows[] = AIOrderBuilder::power($ship->id, $gun->id, $turn, 2, 1);
                 self::$last['interceptors']++;
             }
             $plan[(int)$ship->id] = array_merge(isset($plan[(int)$ship->id]) ? $plan[(int)$ship->id] : array(), $rows);
@@ -327,14 +524,160 @@ class PowerDecider
             $rows = array();
             foreach ($ship->systems as $system) {
                 if (!($system instanceof Reactor) || $system->isDestroyed() || self::hasRow($system, $turn, 2)) continue;
-                $system->power[] = new PowerManagementEntry(-1, $ship->id, $system->id, 2, $turn, 1);
-                $rows[] = AIOrderBuilder::power($ship->id, $system->id, $turn, 2, 1);
+                $rows[] = self::ownRow($ship, $system, 2, $turn, 1);
             }
             if (count($rows) == 0) continue;
             $plan[(int)$ship->id] = array_merge(isset($plan[(int)$ship->id]) ? $plan[(int)$ship->id] : array(), $rows);
             self::$last['overload'][] = $ship->name;
         }
         return $plan;
+    }
+
+    /* W1 - THE SHIELD GENERATOR (TACTICAL_AI_PLAN.md 10.10, "W1 as built"). The page will not commit a ship whose active gravitic
+       shields and Abbai shield projectors outnumber its shield generator's capacity (ship.js checkShieldGenerator: the generator's
+       output plus its boost, 0 when it is destroyed or switched off; gamedata.js "too many active shields"). Every level - this is
+       legality, not skill: per ship, the shields over that capacity are switched off, LEAST USEFUL FIRST (rankShields: each shield's
+       rating times the enemy fire that can reach it from inside its arc this turn). Run after boost(), which may have bought Hard
+       generator levels first, and after every deficit decision (plan, replan, JumpDecider::keepOn), which may have switched the
+       generator itself off. Ships not on the board yet are left, as plan() leaves them. */
+    public static function shields(AIView $view, array $plan)
+    {
+        self::$last['shields'] = 0;
+        $turn = $view->turn;
+        foreach (AIFallback::ownUnits($view->gamedata, $view->botId) as $ship) {
+            if ($ship instanceof FighterFlight || $ship->isTerrain() || $ship->isDestroyed() || !empty($ship->mine)) continue;
+            if ($ship->getTurnDeployed($view->gamedata) > $turn) continue;
+            $active = self::activeShields($ship, $turn);
+            $excess = count($active) - self::shieldCapacity($ship, $turn);
+            if ($excess <= 0) continue;
+            $rows = array();
+            foreach (array_slice(self::rankShields($view, $ship, $active), 0, $excess) as $row) {
+                $rows[] = self::switchOff($ship, $row['shield'], $turn);
+                self::$last['shields']++;
+            }
+            $plan[(int)$ship->id] = array_merge(isset($plan[(int)$ship->id]) ? $plan[(int)$ship->id] : array(), $rows);
+        }
+        return $plan;
+    }
+
+    //The shields the page counts against the generator (by name), neither destroyed nor switched off this turn.
+    public static function activeShields($ship, $turn)
+    {
+        $list = array();
+        foreach ($ship->systems as $system) {
+            if (!in_array($system->name, self::GENERATOR_SHIELDS, true) || $system->isDestroyed() || self::isOff($system, $turn)) continue;
+            $list[] = $system;
+        }
+        return $list;
+    }
+
+    /* ship.js checkShieldGenerator's capacity: output + boost of the shield generator - the LAST one that is neither destroyed nor
+       off (the page's loop overwrites); 0 without one. The page reads the raw output, as sent (a critical's outputMod is not in it). */
+    public static function shieldCapacity($ship, $turn)
+    {
+        $capacity = 0;
+        foreach ($ship->systems as $system) {
+            if ($system->name !== 'shieldGenerator' || $system->isDestroyed() || self::isOff($system, $turn)) continue;
+            $capacity = (int)$system->output + self::boostLevels($system, $turn);
+        }
+        return $capacity;
+    }
+
+    /* $shields ranked LEAST USEFUL FIRST, each as array('shield', 'worth', 'tie'): worth = the shield's rating (output + outputMod)
+       times the enemy fire that can reach the ship from inside its arc this turn (shieldThreats - the bearing as the units stand,
+       measured as the engine measures it: BaseShip::getBearingOnUnit, the arc test of checkIsValidAffectingSystem); tie = the same
+       with each enemy's worth over its distance, for when no fire reaches; then the later system first. */
+    private static function rankShields(AIView $view, $ship, array $shields)
+    {
+        $threats = self::shieldThreats($view, $ship);
+        $rows = array();
+        foreach ($shields as $shield) {
+            $rating = max(0, (int)$shield->output + (int)$shield->outputMod);
+            $fire = 0;
+            $tie = 0;
+            foreach ($threats as $threat) {
+                if (!Mathlib::isInArc($threat['bearing'], (int)$shield->startArc, (int)$shield->endArc)) continue;
+                $fire += $threat['fire'];
+                $tie += $threat['tie'];
+            }
+            $rows[] = array('shield' => $shield, 'worth' => $rating * $fire, 'tie' => $rating * $tie);
+        }
+        usort($rows, function ($a, $b) {
+            if ($a['worth'] != $b['worth']) return ($a['worth'] < $b['worth']) ? -1 : 1;
+            if ($a['tie'] != $b['tie']) return ($a['tie'] < $b['tie']) ? -1 : 1;
+            return (int)$b['shield']->id - (int)$a['shield']->id;
+        });
+        return $rows;
+    }
+
+    /* Per visible enemy (mines aside): its bearing from $ship (degrees from the ship's facing, as the units stand - Movement comes
+       later, and a launch is made from where the enemy stands now), the fire it could put on the ship this turn, and its worth over
+       its distance. The fire is replan()'s LIKELY case: the two closing at the speeds they have now, no EW lock, every loaded plain
+       gun's estimate with no arc asked (a facing changes in Movement); plus each loaded launcher's launch estimate from where it stands. */
+    private static function shieldThreats(AIView $view, $ship)
+    {
+        $turn = $view->turn;
+        $threats = array();
+        foreach ($view->enemies() as $enemy) {
+            if (!empty($enemy->mine)) continue;
+            $fire = 0;
+            foreach ($view->mounts($enemy) as $mount) {
+                $gun = $mount['weapon'];
+                if (!$gun->ballistic || $mount['fighter'] !== null || $gun instanceof JumpEngine || $gun->hextarget) continue;
+                if ($gun->isDestroyed() || !$view->loaded($gun)) continue;
+                $fire += $view->launchEstimate($enemy, $gun, $ship);
+            }
+            $fire += self::nearer($ship, $enemy, self::speedNow($ship) + self::speedNow($enemy), $turn, function () use ($view, $ship, $enemy) {
+                $sum = 0;
+                foreach ($view->mounts($enemy) as $mount) {
+                    $gun = $mount['weapon'];
+                    if (!$view->plainGun($gun, $mount['fighter']) || !$view->loaded($gun)) continue;
+                    $sum += $view->estimate($enemy, $gun, $ship, false);
+                }
+                return $sum;
+            });
+            $distance = $ship->getHexPos()->distanceTo($enemy->getHexPos());
+            $threats[] = array('bearing' => $ship->getBearingOnUnit($enemy), 'fire' => $fire, 'tie' => $view->value($enemy) / max(1, $distance));
+        }
+        return $threats;
+    }
+
+    /* HARD (boost()): how many generator levels are worth buying - the shields over the capacity, most useful first, that face some
+       enemy fire this turn (rankShields' worth above 0). A level holds one more shield on. */
+    private static function generatorLevelsWanted(AIView $view, $ship, $turn)
+    {
+        $active = self::activeShields($ship, $turn);
+        $capacity = self::shieldCapacity($ship, $turn);
+        if (count($active) <= $capacity) return 0;
+        $wanted = 0;
+        foreach (array_slice(array_reverse(self::rankShields($view, $ship, $active)), $capacity) as $row) {
+            if ($row['worth'] > 0) $wanted++;
+        }
+        return $wanted;
+    }
+
+    /* The shield generator a boost would go on (the one shieldCapacity() reads), or null: alive, switched on, boostable, not boosted
+       yet this turn, and at a price the port knows (boostPrice - its boostEfficiency is its power need, power.js countBoostPowerUsed).
+       The page's plus button: canBoost (not switched off) and no maxBoostLevel (hasMaxBoost is false). */
+    private static function generatorBoostable($ship, $turn)
+    {
+        $found = null;
+        foreach ($ship->systems as $system) {
+            if ($system->name !== 'shieldGenerator' || $system->isDestroyed() || self::isOff($system, $turn)) continue;
+            $found = $system;
+        }
+        if ($found === null || empty($found->boostable) || self::hasRow($found, $turn, 2) || self::boostPrice($found, 0) === null) return null;
+        return $found;
+    }
+
+    //shipManager.power.getBoost: the boost levels of $system's rows of this turn.
+    private static function boostLevels($system, $turn)
+    {
+        $levels = 0;
+        foreach ($system->power as $power) {
+            if ((int)$power->turn === (int)$turn && (int)$power->type === 2) $levels += (int)$power->amount;
+        }
+        return $levels;
     }
 
     /* $ship's Interceptors that a boost would turn to offence, each as array('gun' => the weapon, 'boosted' => array('fireControl',
@@ -415,7 +758,7 @@ class PowerDecider
                     $count = 0;
                     foreach ($view->mounts($enemy) as $mount) {
                         $gun = $mount['weapon'];
-                        if ($gun->isDestroyed() || !$view->loaded($gun) || !FireDecider::interceptable($gun)) continue;
+                        if ($gun->isDestroyed() || !$view->loaded($gun) || !FireDecider::interceptable($gun) || $view->sustainedHit($gun, $ship)) continue; //(W2: a sustained follow-up that hits by itself)
                         if ($gun->ballistic) {
                             if ($gun instanceof JumpEngine || ((int)$gun->range > 0 && $distance > (int)$gun->range)) continue;
                         } else if (!$view->plainGun($gun) || $view->estimate($enemy, $gun, $ship, false) <= 0) {
@@ -453,7 +796,16 @@ class PowerDecider
         foreach ($enemies as $enemy) {
             $steps = $likely ? self::speedNow($ship) + self::speedNow($enemy) : $own + self::maxMove($enemy) + AIConfig::POWER_REACH_SLACK;
             $enemyPoints = ($enemy instanceof FighterFlight) ? 0 : EWDecider::points($enemy, $turn);
-            self::nearer($ship, $enemy, $steps, $turn, function () use ($view, $ship, $enemy, $points, $enemyPoints, $turn, $likely, &$result) {
+            /* W11 ($likely): which guns have the enemy in arc AS THE UNITS STAND - asked before nearer(), which can walk the two into one
+               hex, where every bearing reads dead ahead */
+            $inArc = array();
+            if ($likely) {
+                foreach ($view->mounts($ship) as $mount) {
+                    $gun = $mount['weapon'];
+                    if (!$gun->isDestroyed() && $view->plainGun($gun)) $inArc[(int)$gun->id] = $view->onArc($ship, $gun, $enemy);
+                }
+            }
+            self::nearer($ship, $enemy, $steps, $turn, function () use ($view, $ship, $enemy, $points, $enemyPoints, $turn, $likely, $inArc, &$result) {
                 $keptOwn = $ship->EW;
                 $keptEnemy = $enemy->EW;
                 if ($points > 0) $ship->EW[] = new EWentry(-1, $ship->id, $turn, 'OEW', $points, $enemy->id);
@@ -474,7 +826,13 @@ class PowerDecider
                         $damage = $view->estimate($ship, $gun, $enemy, false);
                         if ($damage <= 0) continue;
                         $result['guns'][(int)$gun->id] = true;
-                        if ($likely) $result['damage'][(int)$gun->id] = max(isset($result['damage'][(int)$gun->id]) ? $result['damage'][(int)$gun->id] : 0, $damage);
+                        if ($likely) {
+                            $result['damage'][(int)$gun->id] = max(isset($result['damage'][(int)$gun->id]) ? $result['damage'][(int)$gun->id] : 0, $damage);
+                            //W11: the same when the enemy is in the gun's arc as the units stand (the ship's facing of the start of the turn) -
+                            //sheddable() counts a gun the ship must turn for at AIConfig::SHED_TURN_SHARE
+                            $arc = !empty($inArc[(int)$gun->id]) ? $damage : 0;
+                            $result['arc'][(int)$gun->id] = max(isset($result['arc'][(int)$gun->id]) ? $result['arc'][(int)$gun->id] : 0, $arc);
+                        }
                         if ($view->loaded($gun)) $result['fight'] = true;
                     }
                     foreach ($view->mounts($enemy) as $mount) {
@@ -533,8 +891,12 @@ class PowerDecider
                 continue;
             }
             if (!($system instanceof Weapon) || $system instanceof DualWeapon || $system instanceof DuoWeapon) continue;
+            //(W11) a weapon nobody aims - a Spark Field (sparkFields() decides it), a hex weapon such as a Plasma Web - has no reach to judge it by
+            if ($system->hextarget || !empty($system->autoFireOnly)) continue;
             if ($system->powerReq <= 0 || $system->isDestroyed() || self::isOff($system, $turn) || self::hasRow($system, $turn, 2)) continue;
-            if ($system->ballistic || (int)$system->loadingtime != 1 || (int)$system->getNormalLoad() > 1 || !$view->loaded($system)) continue;
+            //(W11: a Gravitic Bolt's and a Graviton Pulsar's normal load is their loading time PLUS their boost levels - an old recharge
+            //rule, a cooldown since 2020 - so it charges nothing and is a one-turn gun like any other: BoostDecider::loadQuirk)
+            if ($system->ballistic || (int)$system->loadingtime != 1 || ((int)$system->getNormalLoad() > 1 && !BoostDecider::loadQuirk($system)) || !$view->loaded($system)) continue;
             if ($system->alwaysoverloading || $system->isOverloadingOnTurn($turn) || !empty($system->checkAmmoMagazine)) continue;
             $sent = $system->stripForJson();
             $vars = get_object_vars($system); //public properties only (AIView::flag reads a weapon's flags the same way)
@@ -653,7 +1015,7 @@ class PowerDecider
     /* Run $work with $ship standing $steps hexes nearer $target (never past it) - a movement row of this turn on top of its
        list, taken off again whatever happens. (Public since stage T6b, for Posture.) */
     //(2026-11-26) The speed a unit has now (its last movement row's), 0 for one that never moves.
-    private static function speedNow($unit)
+    public static function speedNow($unit)
     {
         if (!empty($unit->base) || !empty($unit->smallBase) || !empty($unit->osat) || !empty($unit->mine) || $unit->isTerrain()) return 0;
         $last = $unit->getLastMovement();
@@ -681,40 +1043,112 @@ class PowerDecider
         }
     }
 
-    /* Is this a ship whose balance the port below answers for? $ownBoosts (stage T7, interceptors()): this turn's boost rows are the
-       bot's own, just bought by boost() - not "a ship that somehow carries a boost", so they do not count against it (a bot's load
-       carries no power row of the turn it is deciding). */
+    /* Is this a ship whose balance the port below answers for? $ownBoosts (stage T7, interceptors()): every boost row of the turn is
+       taken as the bot's own. Without it a row the bot wrote itself this turn (self::$own - sparkFields(), boost()) still never counts
+       against the ship: only a boost or an overload it did not write does (a bot's load carries no power row of the turn it is deciding).
+       W11 (2026-11-28): a Mag-Gravitic reactor (fixed power) and a Plasma Battery are no longer refused - balance() ports both. */
     public static function understands($ship, $turn, $ownBoosts = false)
     {
         if (!empty($ship->base) || !empty($ship->smallBase)) return false;
 
         $reactor = self::reactor($ship);
-        if (!$reactor || $reactor->isDestroyed() || $reactor->fixedPower) return false;
+        if (!$reactor || $reactor->isDestroyed()) return false;
         if (self::crits($reactor, 'ForcedOfflineOneTurn', $turn) > 0) return false; //powerless: the page asks nothing of it
 
         foreach ($ship->systems as $system) {
-            if ($system->name === 'powerCapacitor' || $system->name === 'PlasmaBattery') return false;
-            if ((!$ownBoosts && self::hasRow($system, $turn, 2)) || self::hasRow($system, $turn, 3)) return false;
+            if ($system->name === 'powerCapacitor') return false; //the Vorlons' (W12)
+            foreach ($system->power as $power) {
+                if ((int)$power->turn !== (int)$turn || isset(self::$own[spl_object_id($power)])) continue;
+                if ((int)$power->type === 3 || ((int)$power->type === 2 && !$ownBoosts)) return false;
+            }
         }
         return true;
     }
 
-    /* shipManager.power.getReactorPower for a ship with one ordinary reactor and nothing boosted:
-       what the reactor gives beyond the ship's needs, plus the need of every system that is off.
-       Negative = the deficit the page will not let a player commit. */
+    /* shipManager.power.getReactorPower for a ship with one reactor (not a base): what the reactor gives beyond the ship's needs, plus
+       the need of every system that is off, less this turn's boosts (countBoostPowerUsed) and overloads (a system's need again).
+       W11: a FIXED-power reactor (Mag-Gravitic - fixedPower) gives its output whatever is destroyed, and every system that is on and
+       not destroyed draws its need from it; a Plasma Battery's charge is already in the reactor's outputMod in Initial Orders
+       (Reactor::effectCriticals). Negative = the deficit the page will not let a player commit. Not ported (no ready faction has
+       them): the jump engines' abduction / vortex draws (Walkers, Vorlons) and the officers' reactor bonuses. */
     public static function balance($ship, $turn)
     {
         $reactor = self::reactor($ship);
         $sent = $reactor->stripForJson(); //the one-turn drains (Energy Draining Field, EM storm) reach the page as edfDrain
         $output = $reactor->output + $reactor->outputMod - (isset($sent->edfDrain) ? (int)$sent->edfDrain : 0);
+        $fixed = !empty($reactor->fixedPower);
 
         foreach ($ship->systems as $system) {
             if ($system->displayName === 'C&C') $output -= self::crits($system, 'tmppowerdown', $turn);
             if ($system->isDestroyed()) continue;
-            if (self::isOff($system, $turn)) $output += $system->powerReq;
+            if ($fixed) $output -= $system->powerReq;
+            if (self::isOff($system, $turn)) {
+                $output += $system->powerReq;
+                continue;
+            }
+            foreach ($system->power as $power) {
+                if ((int)$power->turn !== (int)$turn) continue;
+                if ((int)$power->type === 2) $output -= self::boostUsed($system, $turn);
+                else if ((int)$power->type === 3) $output -= $system->powerReq;
+            }
         }
 
         return $output;
+    }
+
+    /* W11 - power.js countBoostPowerUsed: what $system's boost of this turn costs - 'output+1' the rating plus each level (output+1,
+       output+2, ...), a number that much a level (0 for a free boost: an Interceptor, a reactor's overload); anything else 0. */
+    public static function boostUsed($system, $turn)
+    {
+        $levels = AIView::boostLevel($system, $turn);
+        if ($levels <= 0 || $system->isDestroyed()) return 0;
+        $sent = $system->stripForJson();
+        $efficiency = isset($sent->boostEfficiency) ? $sent->boostEfficiency : $system->boostEfficiency;
+        if ($efficiency === 'output+1') {
+            $output = isset($sent->output) ? (int)$sent->output : (int)$system->output;
+            $cost = 0;
+            for ($i = 1; $i <= $levels; $i++) $cost += $output + $i;
+            return $cost;
+        }
+        if (is_int($efficiency) || (is_string($efficiency) && ctype_digit($efficiency))) return (int)$efficiency * $levels;
+        return 0;
+    }
+
+    //W11: a power row of the bot's own on $system - written onto the system, remembered as the bot's (understands()), and returned as posted.
+    private static function ownRow($ship, $system, $type, $turn, $amount)
+    {
+        $row = new PowerManagementEntry(-1, $ship->id, $system->id, $type, $turn, $amount);
+        $system->power[] = $row;
+        self::$own[spl_object_id($row)] = true;
+        return AIOrderBuilder::power($ship->id, $system->id, $turn, $type, $amount);
+    }
+
+    /* W7 (the user, 2026-11-28: "Charge batteries") - THE PLASMA BATTERIES' CHARGE, as the page posts it at the Initial Orders commit
+       (PlasmaBattery.doIndividualNotesTransfer, battery by battery in the ship's system order): what the reactor gives beyond the ship's
+       needs - the charge they held counts in it (Reactor::effectCriticals adds it to the reactor's outputMod in Initial Orders) - goes
+       back into them, each up to its capacity (what is left of it, an Expert Plasma Scientist's point too: getMaxCapacity), the rest
+       lost. The server stores what it is sent (PlasmaBattery::generateIndividualNotes) and asks nothing: a bot that posted none emptied
+       its batteries at its first commit - no Anti-Fighter Plasma Web could draw on them (PlasmaWebDecider). PowerDecider makes no other
+       decision on such a ship (understands()), so its balance is the page's as the ship is loaded - the rows plan() switched off
+       included. battery id => charge; empty for a ship with none, a base (the page balances one its own way) or no reactor. */
+    public static function batteries($ship, $turn)
+    {
+        if (!empty($ship->base) || !empty($ship->smallBase) || $ship instanceof FighterFlight) return array();
+        $batteries = array();
+        foreach ($ship->systems as $system) {
+            if ($system instanceof PlasmaBattery) $batteries[] = $system;
+        }
+        $reactor = self::reactor($ship);
+        if (count($batteries) == 0 || !$reactor || $reactor->fixedPower) return array();
+
+        $surplus = self::balance($ship, $turn);
+        $charges = array();
+        foreach ($batteries as $battery) {
+            $charge = max(0, min((int)$battery->getMaxCapacity(), (int)$surplus));
+            $surplus -= $charge;
+            $charges[(int)$battery->id] = $charge;
+        }
+        return $charges;
     }
 
     /* Stage T6c: keep a system on that plan() switched off for a deficit - a ship leaving the battle needs its jump engine, which
@@ -779,6 +1213,9 @@ class PowerDecider
             if (!empty($sent->powerLocked)) continue;
 
             if ($system instanceof JumpEngine) $rank = (JumpDecider::driveDamage($system) > AIConfig::JUMP_MAX_DRIVE_DAMAGE) ? 0 : 6;
+            //W11: a Spark Field with the reach known (replan()) - with no enemy likely in its radius it goes with the guns that reach nothing,
+            //else with the loaded guns by what it should do (BoostDecider::sparkReach)
+            else if ($system instanceof SparkField && $reach !== null && isset($reach['spark'][(int)$system->id])) $rank = ($reach['spark'][(int)$system->id] > 0) ? 3 : 0.5;
             else if ($system instanceof Weapon) {
                 $rank = ($system->loadingtime > $system->turnsloaded && $system->loadingtime > $system->overloadturns) ? 1 : 3;
                 //with the reach known (replan()), a plain gun that can do nothing this turn goes first, and any other is ranked with the
@@ -787,6 +1224,8 @@ class PowerDecider
             }
             else if ($system instanceof Jammer) $rank = 3.5;
             else if ($system instanceof Engine) $rank = 4;
+            //W1 (the user, 2026-11-27: "Before the Scanner"): every shield goes off with it (shields())
+            else if ($system->name === 'shieldGenerator') $rank = 4.5;
             else if ($system instanceof Scanner) $rank = 5;
             else $rank = 2;
 
@@ -796,8 +1235,16 @@ class PowerDecider
             if ($system instanceof Weapon && !($system instanceof JumpEngine)) {
                 $worth = (($system->minDamage + $system->maxDamage) / 2) * max(1, (int)$system->defaultShots) * max(1, (int)$system->guns)
                     / max(1, (int)$system->loadingtime) / $system->powerReq;
-                if ($rank == 0.5) $worth = -1000 * (float)$system->rangePenalty + $worth / 1000;
-                else if ($reach !== null && isset($reach['damage'][(int)$system->id])) $worth = $reach['damage'][(int)$system->id] / max(1, (int)$system->loadingtime) / $system->powerReq;
+                $id = (int)$system->id;
+                if ($system instanceof SparkField && $reach !== null && isset($reach['spark'][$id])) $worth = $reach['spark'][$id] / $system->powerReq;
+                else if ($rank == 0.5) $worth = -1000 * (float)$system->rangePenalty + $worth / 1000;
+                else if ($reach !== null && isset($reach['damage'][$id])) {
+                    /* W11 (the Ipsha, whose deficit is every turn - which Surge Cannons to power): the fire a gun should give counts in full
+                       in its arc as the ship stands, and at AIConfig::SHED_TURN_SHARE where the ship would have to turn to it */
+                    $arc = isset($reach['arc'][$id]) ? min($reach['arc'][$id], $reach['damage'][$id]) : $reach['damage'][$id];
+                    $fire = $arc + AIConfig::SHED_TURN_SHARE * ($reach['damage'][$id] - $arc);
+                    $worth = $fire / max(1, (int)$system->loadingtime) / $system->powerReq;
+                }
             }
             $list[] = array($rank, $worth, (int)$system->id, $system);
         }
@@ -843,8 +1290,31 @@ class PowerDecider
 
     private static function switchOff($ship, $system, $turn)
     {
-        $system->power[] = new PowerManagementEntry(-1, $ship->id, $system->id, 1, $turn, 0);
-        return AIOrderBuilder::power($ship->id, $system->id, $turn, 1);
+        return self::ownRow($ship, $system, 1, $turn, 0);
+    }
+
+    /* W11: take back a system's "off" row of this turn (the entry switchOff() wrote, and its row in $rows - by reference). True when there
+       was one. */
+    private static function switchBackOn($system, $turn, array &$rows)
+    {
+        $found = false;
+        foreach ($system->power as $k => $power) {
+            if ((int)$power->turn === (int)$turn && (int)$power->type === 1 && (int)$power->id === -1) {
+                unset($system->power[$k]);
+                $system->power = array_values($system->power);
+                $found = true;
+                break;
+            }
+        }
+        if (!$found) return false;
+        foreach ($rows as $k => $row) {
+            if ((int)$row['type'] === 1 && (int)$row['systemid'] === (int)$system->id) {
+                unset($rows[$k]);
+                $rows = array_values($rows);
+                break;
+            }
+        }
+        return true;
     }
 
     //shipManager.systems.getSystemByName(ship, "reactor"): the first one.

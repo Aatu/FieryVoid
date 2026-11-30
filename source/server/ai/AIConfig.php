@@ -109,6 +109,29 @@ class AIConfig
        or escaping heavy damage outweighs it. */
     const MOVE_SAFE_TURN_SHARE = 0.75;
     const MOVE_COST_OVERSPEED = 25.0;       //hexes (12.5% of the ship's own value) per point of speed above the safe speed (12 still let game 4750's Omega #6 run at 7)
+    /* ENGAGEMENT SPEED (the user, 2026-11-29 - plan 10.14: ships "arriving at the enemy ... moving so fast they cannot decelerate to lower
+       speeds to engage effectively" - a Dilgar Ochlavita at 13 on a large map, inside its safe speed of 14; players keep 3-9 all game, 9 for
+       agile mediums, and "once within medium ranges, say 10-20 hex range you want to ensure you can manoeuvre well"). A ship's engagement
+       speed is the fastest at which one turn costs no more than MOVE_ENGAGE_TURN_SHARE of its unboosted thrust - the safe speed's test; 0.4
+       fits every row of the user's table (Ochlavita / Vorchan 8, G'Quan / Primus 6, Omega / Hyperion / Sharlin 5; 0.35 drops the Ochlavita
+       to 6, 0.45 lifts the G'Quan to 7) - at most MOVE_ENGAGE_MAX_SPEED, never under MOVE_MIN_SPEED unless DAMAGE forces it: never above the
+       speed at which one turn either way fits the thrusters' ratings (ShipMover::fastestWithinRatings - a lost side thruster: 1 or 0, "to
+       keep the ability to turn") or the engine's thrust at all (fastestTurnable); then the slow cost stops at that speed. Within
+       MOVE_ENGAGE_RANGE of the nearest enemy ship, where the plan ENDS, each point above it costs as a point above the safe speed
+       (MOVE_COST_OVERSPEED x the skill 'overspeed'); further off the ceiling rises by what MOVE_ENGAGE_BRAKE_SHARE of the ship's thrust
+       brakes in each turn before it gets inside (ShipMover::brakePerTurn; the enemy closing at its own speed too), never above the safe
+       speed (ShipDecider::engageCeiling). The skill 'engageSpeed' (legacy off). */
+    const MOVE_ENGAGE_TURN_SHARE = 0.4;
+    const MOVE_ENGAGE_MAX_SPEED = 9;
+    const MOVE_ENGAGE_RANGE = 20;
+    const MOVE_ENGAGE_BRAKE_SHARE = 0.5;
+    /* ...and a FLIGHT (the user: fighters "can frequently move faster than speed 9, but should aim to keep enough thrust to make 2 or ideally
+       three turns after they are within range of the enemy fleet"): within MOVE_ENGAGE_RANGE of what it closes on, each point above the
+       speed at which THREE turns cost no more than its thrust costs FLIGHT_COST_THREE_TURNS of its score, each above the TWO-turn speed what
+       a ship's point above its safe speed costs (MOVE_COST_OVERSPEED hexes of the flight's value) - both x the skill 'overspeed', both speeds
+       never under MOVE_MIN_SPEED, further off the same braking allowance. The chase limit (FLIGHT_CHASE_MARGIN) is untouched. */
+    const FLIGHT_COST_THREE_TURNS = 3.0;
+    const FLIGHT_BRAKE_PLANS = 80;          //plans asked of each search from the flight braked to a ceiling (FlightDecider::brakedPlans)
     /* TURN SHORTENING (user, 2026-11-19: "an important ability used by most players ... rarely overthrusting to do so";
        and "always useful (since any delay carries over to next turn as well) if you have the spare thrust on that turn,
        and you won't exceed thruster ratings" - by default for Normal and Hard, Easy may skip it) has no weight of its own.
@@ -211,7 +234,8 @@ class AIConfig
        normally fire" - against the ruling of 2026-11-15 ("1-33% for a 3 or 4 turn recharge would be unwise"). */
     const FIRE_MIN_CHANCE_PARTING = array(2 => 20, 3 => 34);
     /* PULSE weapons (user ruling 2026-11-19): one roll, one more pulse for every `grouping` it beats the need by, so their
-       damage grows much faster than the hit chance (a Heavy Pulse expects ~0.5 pulses at 34%, ~1.0 at 54%). A SLOW pulse
+       damage grows faster than the hit chance (a Heavy Pulse expects ~1.16 pulses at 34%, ~2.07 at 54% - the engine's count, base die
+       included, since G1, 2026-11-27; the ruling was made on the old count's ~0.5 and ~1.0, which left the d5 base out). A SLOW pulse
        weapon's floors are this many points higher: Medium Pulse (2 turns) 35%, Heavy Pulse (3 turns) 44%. A pulse gun that
        loads in one turn loses nothing by firing and keeps FIRE_MIN_CHANCE. */
     const FIRE_PULSE_PREMIUM = 10;
@@ -220,6 +244,26 @@ class AIConfig
        now < next x FIRE_HOLD_CONFIDENCE x (1 - 1 / loading time) - a turn of waiting costs a
        1-turn gun everything and a 4-turn gun a quarter of a shot. */
     const FIRE_HOLD_CONFIDENCE = 0.8;       //what next turn's shot is taken to be worth against this turn's certain one (the target may turn away, the gun may be lost)
+    /* ACCELERATORS (plan 10.10 G1 - the user's general item, 2026-11-26: until then a load-1 accelerator fired EVERY turn at its weakest
+       charge, a Plasma Accelerator 1d10+4 rather than 4d10+12, armour off every small hit). FireDecider::holdCharge: a charging accelerator
+       waits while next turn's charge, a turn on, is worth more than FIRE_HOLD_CONFIDENCE x this turn's shot (Hard: any charge up to full,
+       FIRE_HOLD_CONFIDENCE a turn) - the plan's rule, ruled 2026-11-27 "but can we build in some flexibility as some Accelerator weapons
+       CAN be worth firing every [turn] for sustained damage (mainly the Molecular Pulsar and Pulse Accelerator)". So, first, the charge
+       it CYCLES at against this target where both stand: the lowest whose damage per turn of charging (the shot / its charge) is at least
+       FIRE_SUSTAINED_SHARE of the best charge's - an accelerator charged that far fires as any gun (a Pulse Accelerator's every-turn shot
+       does more per turn than its charged ones; a Molecular Pulsar's at a poor chance; a Plasma Accelerator charges to full). Lower =
+       more willing to fire on the move. */
+    const FIRE_SUSTAINED_SHARE = 1.0;
+    //...and it fires at any charge when the shot is at least this likely (percent) to do what finishes the target or the section it hits (a craft of a flight)
+    const FIRE_FINISH_CHANCE = 50;
+    //Hard's escape forecast in the Fire phase (EnemyForecast::nextTurn): CPU seconds a decision may spend on it before the rest stay straight on (0 = no limit)
+    const FIRE_FORECAST_SECONDS = 1.0;
+    /* SUSTAINED FIRE (plan 10.10 W2 - the user, 2026-11-27: "Count follow-up"): a sustained weapon's FIRST shot is valued with the
+       follow-up it should bring next turn (AIView::followUp - an auto-hit through the armour the first pierced when it hits, the same
+       shot again when it misses) times this - the target may leave the arc or range, the weapon may be lost (as FIRE_HOLD_CONFIDENCE).
+       It decides a Gravitic Lance's mode (FireDecider::modeRank: Lance shots per five turns against Beams per four) and adds to the
+       first shot's score; nothing is booked for it this turn. */
+    const FIRE_SUSTAIN_CONFIDENCE = 0.8;
     const FIRE_MIN_CHANCE_EDGE = 20;        //...for a shot from exactly between two of the target's sections, which the page may price up to 15 lower (AIView::onEdge)
     const FIRE_FOCUS = 0.5;                 //how much a target already being shot at draws the next gun (0 = spread freely)
     /* CONCENTRATION (user, 2026-11-19: "it is more effective to concentrate a fleet's heavy firepower to try and take down an
@@ -243,6 +287,13 @@ class AIConfig
        inside its arc), the unit's interceptors with no offensive shot at all covering what they can first (they are on defence
        anyway); every other gun fires (FireDecider::holdBack). */
     const FIRE_INTERCEPTOR_MIN_CHANCE = 5; //an interceptor with a shot at least this good always fires it
+
+    /* W3 - COMBINING WEAPONS IN MOVEMENT (AIView::$combineMemo): the mode a full sweep of a combining weapon's modes found best for a
+       shooter at a unit is priced alone at any distance within this many hexes of where it was found (0 = that distance only). The best
+       mode turns slowly with range (the user's pattern: 1-3 combined close, 2-4 medium, 4-5 far), and where it turns the modes either side
+       are worth about the same. Decision time, 2026-11-28 (Ipsha mirror, 10 a side, Hard): a full sweep at every distance cut 21 of 24
+       ship decisions on the budget (HEAD 6). */
+    const COMBINE_MEMO_REACH = 2;
 
     /* Ballistics, stage T4 (BallisticDecider): launched in Initial Orders, before anybody has
        moved and before the enemy's EW is known. */
@@ -302,6 +353,15 @@ class AIConfig
     const EW_CCEW_REACH = 10;
     const EW_CCEW_CAP = 2;
     const EW_FIGHTER_HEAVY = 0.33;
+    /* ELINT FUNCTIONS (plan 10.10 G2, the user's notes of 2026-11-27; EWDecider). SOEW: "hard-locking an opponent with at least 6 OEW and then
+       sharing this lock using SOEW with around 1-2 allies who also plan to target that specific enemy" - the ELINT's lock raised to
+       EW_SOEW_LOCK with SOEW on at most EW_SOEW_FRIENDS bot ships. Detect Stealth (Hard, a stealth unit unseen): at most this many of the
+       DEW points that buy nothing (each +2 hexes of the ELINT's detection). */
+    const EW_SOEW_LOCK = 6;
+    const EW_SOEW_FRIENDS = 2;
+    //SDEW: "more efficient on a single valuable target ... Typically 5-6 EW used in this fashion" - on one friend, at most this many points
+    const EW_SDEW_MAX = 6;
+    const EW_DETECT_STEALTH_MAX = 4;
 
     //What a seat may be set to. Levels and personalities do nothing before stage T5 / T8; the
     //seat stores them from the start so that games created now keep their setting.
@@ -320,9 +380,31 @@ class AIConfig
        Civilians, Custom Ships) are not on it.
        Stage T9 (the user, 2026-11-23: "Once a faction is available (either because all it's ships are playable by ai or because we've
        hidden the ones that aren't) add it to READY_FACTIONS"): the Major factions through the plan 10.10 gate, their unusable units hidden
-       by CPU_MISSING_SYSTEMS. */
+       by CPU_MISSING_SYSTEMS.
+       2026-11-26 (the user: factions that "essentially have nothing that requires unique consideration ... can just be added"): the
+       League, Minor and Other factions with nothing the AI lacks but what D4 lets it leave idle - plan 10.10 "THE OTHER GROUPS", with
+       the work list for the rest (Abbai, Brakiri and Hyach are BLOCKED by commit gates; Civilians stay out by ruling D5). The Usuuth
+       Coalition joined the same day after W0 (ShipMover's roll cost kept fractional - its rollcost 1.5 hulls). The Abbai (both) and the
+       Brakiri joined 2026-11-27 after W1 (PowerDecider::shields - the shield generator's commit gate), the Brakiri's Gravitic Lance hulls
+       hidden until W2 (CPU_MISSING_SYSTEMS). W2 (sustained fire, the same day) brought both Drazi back and unhid the Lance hulls.
+       The Gaim Intelligence joined 2026-11-28 after W3 (the Particle Concentrator's combined shots) and W4 (the Packet Torpedo's
+       range rule - AIView::PORTED_SPECIAL) - the user: "activate the Gaim faction for AI players". The Ipsha Baronies joined 2026-11-28
+       after W11 (the Mag-Grav reactor's fixed power - their hulls carry more Surge Cannons than it powers - and the Spark Field). */
     const READY_FACTIONS = array('Earth Alliance', 'Raiders', 'Dilgar Imperium', 'Minbari Federation', 'Narn Regime', 'Centauri Republic',
-        'Centauri Republic (WotCR)', 'Earth Alliance (Early)', 'Orieni Imperium');
+        'Centauri Republic (WotCR)', 'Earth Alliance (Early)', 'Orieni Imperium',
+        //League of Non-Aligned Worlds
+        'Torata Regency', //back 2026-11-27 with G1 (accelerator charge timing) - the user: "Yes, after gates"
+        'Drazi Freehold', 'Drazi Freehold (WotCR)', //back 2026-11-27 with W2 (sustained fire - the Particle Cutter); the user had held them for G1 + W2
+        'Hurr Republic', 'Cascor Commonwealth',
+        'Abbai Matriarchate', 'Abbai Matriarchate (WotCR)', 'Brakiri Syndicracy', //2026-11-27 with W1 (the shield generator handler)
+        'Gaim Intelligence', //2026-11-28 with W3 + W4 (the Particle Concentrator, the Packet Torpedo)
+        "Pak'ma'ra Confederacy", //2026-11-28 with W7 (the Plasma Web, the Plasma Batteries' charge) - the user: "Release after gates"
+        'Ipsha Baronies', //2026-11-28 with W3 + W11 (the Surge Cannon's combined shots; the Mag-Grav reactor, the Spark Field) - the user: "Release after gates"
+        //Minor Factions
+        'Alacan Republic', 'Balosian Underdwellers', 'Belt Alliance', 'Corillani Theocracy', 'Deneth Tribes', 'Descari Committees', 'Llort',
+        'Markab Theocracy', 'Minbari Protectorate', 'Rogolon Dynasty', 'Small Races', 'Usuuth Coalition', 'Yolu Confederation',
+        //Other Factions
+        'Streib');
 
     /* Why a CPU player cannot field $unit (a ship or a blueprint), or null when it can: its faction is not on READY_FACTIONS, or it is
        a kind of unit ShipMover never plots for (ShipMover::unsupportedHullReason - "Hide any ships that are currently listed in
@@ -350,12 +432,13 @@ class AIConfig
        so the page keeps its own copy of the list): change one, change both. A drift shows as a refusal when the slot is readied. */
     const CPU_MISSING_SYSTEMS = array(
         'Marines' => array('Marines', 'flight'),                    //boarding - the user, 2026-11-23: "we will add Marines later"
-        //(the Antiproton Defender's line came out at stage T9's M3, 2026-11-23: AIView::PORTED_SPECIAL - the Raiders' Jia is back)
         //M9 - every Molecular Slicer (they split by default over a whole hit chart; the Shadows' and customs' too)
         'MolecularSlicerBeamL' => array('Molecular Slicer', 'unit'),
         'MolecularSlicerBeamM' => array('Molecular Slicer', 'unit'),
         'MolecularSlicerBeamH' => array('Molecular Slicer', 'unit'),
         'MolecularSlicerBeamA' => array('Molecular Slicer', 'unit'),
+        'GraviticMine' => array('Gravitic Mine', 'unit'),
+        'IonFieldGenerator' => array('Ion Field Generator', "unit")        
     );
 
     //Why a CPU player cannot field $unit for a system the AI does not use yet (CPU_MISSING_SYSTEMS), or null.
@@ -410,6 +493,8 @@ class AIConfig
          shortening     turn shortening (4750 note 6: "Normal and Hard ... by default really (easy opponents can skip)")
          unmovedDanger  what every gun of an enemy yet to move counts for (4750 note 9; Easy keeps the T5a half)
          overspeed      the share of MOVE_COST_OVERSPEED paid (4750 note 4; Easy half)
+         engageSpeed    the engagement speed (2026-11-29, plan 10.14 - see MOVE_ENGAGE_TURN_SHARE): near the enemy a ship's ceiling is the
+                        speed it manoeuvres well at, a flight's the speed that keeps three turns' thrust (two at most); legacy off
          ballisticFloor launches held to BALLISTIC_MIN_CHANCE(_FLIGHT); without it any chance an order is worth (5.8, Easy)
          flightDanger   what a flight's own expected losses count against the damage it deals (4774 - see the rulings)
          jink           'max': a place is priced with no jinking and with all the thrust allows; 'any': every level between
@@ -487,7 +572,13 @@ class AIConfig
          netAllies      Gravity Nets at FRIENDLY units too - the bot's own and its teammates' (the user, 2026-11-24: "a HARD CPU player will
                         consider whether moving allies is advantageous and attempt to do so. Easy and Normal can skip this"): a friend put
                         where its fire is more, or the enemy's fire at the side less, by the same trade (GravityNetDecider). Hard only
-         powerReach     a ship in a power deficit switches off first the loaded guns that can reach NO enemy this turn (the user's tester,
+         graviticShifters  Gravitic Shifters (the Brakiri) fired in Pre-Firing to TURN an enemy 60 degrees (W10 - plan 10.10): a damaged side
+                        to the fleet's guns, a locked enemy's guns out of arc - the Gravity Nets' trade with the unit turned, this Fire phase
+                        only (the user, 2026-11-28: "This turn only" - the heading it is turned to next turn is not priced):
+                        GraviticShifterDecider. "Same as nets": on at every level; legacy off
+         shiftAllies    Gravitic Shifters at FRIENDLY units too - the bot's own and its teammates' (the user, 2026-11-28: "Same as nets" -
+                        netAllies' ruling): a friend turned so its guns bear, or a fresh side faces the enemy. Hard only
+         powerReach    a ship in a power deficit switches off first the loaded guns that can reach NO enemy this turn (the user's tester,
                         2026-11-26, local game 6197: a White Star Command "at range start with Molecular Pulsars deactivated; closer,
                         deactivate the Improved Neutron Laser to power the Molecular Pulsars" - the second half is the least fire for its
                         power going first, as at every level): PowerDecider::replan, on the masked view. Normal and Hard
@@ -495,28 +586,50 @@ class AIConfig
                         (the user's tester, 2026-11-26: "missile ships should 'turtle' with high DEW at Normal and Hard"). Normal and Hard
          committed      a place with a decent locked heavy shot, or an attack run on a ship that has moved, weighs its danger
                         MOVE_COMMITTED_DANGER as much (the user, 2026-11-26: "AI ships are a bit too avoidant"): ShipDecider::fireTerms.
-                        Easy, Normal and Hard; legacy off */
+                        Easy, Normal and Hard; legacy off
+         chargeTiming   ACCELERATOR charge timing (plan 10.10 G1 - see FIRE_SUSTAINED_SHARE; FireDecider::holdCharge). 'none': fires on
+                        load, as before (Easy - "today's behaviour, a weakness"; legacy). 'step' (Normal): charges while the NEXT charge,
+                        everybody a turn straight on, beats this one by FIRE_HOLD_CONFIDENCE. 'full' (Hard): looks to every charge up to
+                        full (FIRE_HOLD_CONFIDENCE a turn), and forecasts each held target's next move (Normal's one-turn forecast, run
+                        for next turn - the user, 2026-11-27: "Plus escape forecast"), firing now when it takes the target out of arc or
+                        range. Every level but 'none' fires a charging accelerator anyway at its cycling charge, to finish a target or a
+                        section off (FIRE_FINISH_CHANCE), as a LAST SHOT (its ship or its section expected lost this turn - JumpDecider's
+                        "so damaged" share - or the ship leaving through its jump point), and when the target leaves its reach next turn;
+                        and holds a charged one to the floors of the turns its charge took (minimumChance)
+         elint          an ELINT ship uses its ELINT functions (plan 10.10 G2 - EWDecider): BDEW, or SDEW and SOEW, priced with the fleet's
+                        rows; Easy too (the user, 2026-11-27: "fine if there's not that much variation between the CPU player levels on
+                        ELINT use"); legacy off (an ELINT runs plain OEW / DEW, as before)
+         elintDisrupt   DIST on enemy ships within 30 hexes, priced like the other functions (the user: "a and b" - Hard only)
+         elintJam       JAM on enemy remoteControl flights - Orieni Hunter-Killers (the user: "Can limit to Hard CPU")
+         elintStealth   Detect Stealth with a stealth unit unseen, from DEW points that buy nothing (the user: "only allow Hard to consider
+                        if it's worth it to detect across more of the map")
+         combine        COMBINING WEAPONS (plan 10.10 W3 - AIView::COMBINING: the Ipsha Surge Cannon, the Gaim Particle Concentrator): several
+                        mounts fire as one shot whose mode is how many combine. 'none' (legacy): every mount fires singly, as before. 'ship'
+                        (Easy, Normal): a unit's own mounts combine. 'near' (Hard): a class whose engine combines across units (the
+                        Concentrator - units within 1 hex of each other) also combines across the bot's units (the user, 2026-11-28: "Easy and
+                        Normal can be same ship only, Hard can look for cross-ship"; "Every level" combines). A combined shot is weighed "per
+                        cannon-turn" against single shots (AIView::combineCost - FireDecider, and movement through AIView::estimate) */
     const SKILLS = array(
         'easy' => array('sectionHealth' => false, 'ccewDeterrent' => true, 'closeLocks' => false, 'mediumLocks' => false, 'noFlightOEW' => true, 'simpleEW' => true, 'focus' => 0.0, 'heavyFocus' => false,
-            'pulsePremium' => false, 'shortening' => false, 'unmovedDanger' => 0.5, 'overspeed' => 0.5, 'ballisticFloor' => false,
+            'pulsePremium' => false, 'shortening' => false, 'unmovedDanger' => 0.5, 'overspeed' => 0.5, 'engageSpeed' => true, 'ballisticFloor' => false,
             'flightDanger' => 0.75, 'jink' => 'max', 'manoeuvres' => 'none', 'noise' => 10.0, 'coverageGoals' => 0,
             'pileOn' => 0.0, 'support' => 0.0, 'fleetFocus' => 0.0, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => false, 'extendedTurns' => false, 'forecast' => 'none',
-            'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => true),
+            'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'graviticShifters' => true, 'shiftAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => true, 'chargeTiming' => 'none', 'elint' => true, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'ship'),
         'normal' => array('sectionHealth' => true, 'ccewDeterrent' => true, 'closeLocks' => true, 'mediumLocks' => true, 'noFlightOEW' => true, 'simpleEW' => false, 'focus' => 1.0, 'heavyFocus' => true,
-            'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'ballisticFloor' => true,
+            'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'engageSpeed' => true, 'ballisticFloor' => true,
             'flightDanger' => 1.5, 'jink' => 'max', 'manoeuvres' => 'swap', 'noise' => 0.0, 'coverageGoals' => 4,
             'pileOn' => 0.0, 'support' => 0.0, 'fleetFocus' => 0.0, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => false, 'extendedTurns' => false, 'forecast' => 'turn',
-            'interceptorBoost' => false, 'ram' => true, 'splitShots' => false, 'aoeSpread' => true, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true),
+            'interceptorBoost' => false, 'ram' => true, 'splitShots' => false, 'aoeSpread' => true, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => false, 'graviticShifters' => true, 'shiftAllies' => false, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true, 'chargeTiming' => 'step', 'elint' => true, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'ship'),
         'hard' => array('sectionHealth' => true, 'ccewDeterrent' => true, 'closeLocks' => true, 'mediumLocks' => true, 'noFlightOEW' => true, 'simpleEW' => false, 'focus' => 1.0, 'heavyFocus' => true,
-            'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'ballisticFloor' => true,
+            'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'engageSpeed' => true, 'ballisticFloor' => true,
             'flightDanger' => 3.0, 'jink' => 'any', 'manoeuvres' => 'all', 'noise' => 0.0, 'coverageGoals' => 12,
             'pileOn' => 1.0, 'support' => 2.0, 'fleetFocus' => 0.5, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => true, 'extendedTurns' => true, 'forecast' => 'full',
-            'interceptorBoost' => true, 'ram' => true, 'splitShots' => true, 'aoeSpread' => true, 'torpedoTargets' => 2, 'torpedoFlightVolley' => 6, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => true, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true),
+            'interceptorBoost' => true, 'ram' => true, 'splitShots' => true, 'aoeSpread' => true, 'torpedoTargets' => 2, 'torpedoFlightVolley' => 6, 'gravityNets' => true, 'pulsarCharge' => true, 'netAllies' => true, 'graviticShifters' => true, 'shiftAllies' => true, 'powerReach' => true, 'missileTurtle' => true, 'committed' => true, 'chargeTiming' => 'full', 'elint' => true, 'elintDisrupt' => true, 'elintJam' => true, 'elintStealth' => true, 'combine' => 'near'),
         'legacy' => array('sectionHealth' => false, 'ccewDeterrent' => true, 'closeLocks' => false, 'mediumLocks' => false, 'noFlightOEW' => false, 'simpleEW' => false, 'focus' => 1.0, 'heavyFocus' => true,
-            'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'ballisticFloor' => true,
+            'pulsePremium' => true, 'shortening' => true, 'unmovedDanger' => 1.0, 'overspeed' => 1.0, 'engageSpeed' => false, 'ballisticFloor' => true,
             'flightDanger' => 0.75, 'jink' => 'max', 'manoeuvres' => 'swap', 'noise' => 0.0, 'coverageGoals' => 0,
             'pileOn' => 0.0, 'support' => 0.0, 'fleetFocus' => 0.0, 'bestReply' => false, 'shipDanger' => 0.75, 'powerBoost' => false, 'extendedTurns' => false, 'forecast' => 'none',
-            'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => false, 'pulsarCharge' => false, 'netAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => false)
+            'interceptorBoost' => false, 'ram' => false, 'splitShots' => false, 'aoeSpread' => false, 'torpedoTargets' => 1, 'torpedoFlightVolley' => 3, 'gravityNets' => false, 'pulsarCharge' => false, 'netAllies' => false, 'graviticShifters' => false, 'shiftAllies' => false, 'powerReach' => false, 'missileTurtle' => false, 'committed' => false, 'chargeTiming' => 'none', 'elint' => false, 'elintDisrupt' => false, 'elintJam' => false, 'elintStealth' => false, 'combine' => 'none')
     );
 
     /* POWER MANAGEMENT (skill 'powerBoost', stage T5f-4). A gun "reaches" an enemy when, with the units as close as both could
@@ -591,6 +704,31 @@ class AIConfig
     const AOE_SPREAD = array('flight' => array(0.35, 0.3, 0.2), 'ship' => array(0.5, 0.25, 0.1));
     const AOE_OWN_MARGIN = 2;
 
+    /* W7 - the PROXIMITY LASER (ProximityLaserDecider): the hex it fires from is looked for within PROXIMITY_HEX_RINGS of where its
+       target is guessed to end (straight on) - the guess itself first, then each ring; every hex of range costs the shot only half a
+       point, so the guess's hex wins unless it cannot be had (out of the laser's arc or its 30 hexes, a rock in the line). The figure is
+       the implementer's. (The Plasma Web - PlasmaWebDecider - needs no figure: every option it takes is worth something.) */
+    const PROXIMITY_HEX_RINGS = 2;
+
+    /* W11 - POWER MODELS (PowerDecider, BoostDecider; TACTICAL_AI_PLAN.md 10.10 "W11 as built"). The figures are the implementer's.
+       BOOST_WEAPONS: the weapons HARD boosts for its shot (the user, 2026-11-28 - "All of them"), by exact class: 'damage' a bigger hit or
+       more pulses, 'shots' more shots (the Repeaters - AIView::chainShots), 'guns' more guns (the EM-Wave Disruptor - priced as interception,
+       as nothing fires it offensively). The Plasma Web is not one (W7: "no web boosts"), nor the Interceptors (stage T7 has their own rule). */
+    const BOOST_WEAPONS = array('GraviticBolt' => 'damage', 'GravitonPulsar' => 'damage', 'GraviticCutter' => 'damage', 'FusionAgitator' => 'damage',
+        'ParticleRepeater' => 'shots', 'RepeaterGun' => 'shots', 'EMWaveDisruptor' => 'guns');
+    const BOOST_OPEN_LIMIT = 3;     //levels looked at for a weapon the page sets no limit on (the Repeaters, the EM-Wave Disruptor)
+    const BOOST_OEW_SHARE = 0.5;    //a boost is priced with this share of the ship's EW points locked on the target (EW is decided after power)
+    const BOOST_TURN_SHARE = 0.5;   //...and a target out of the gun's arc as the ship stands at this share (Movement may turn the ship to it)
+    const BOOST_CRIT_COST = 0.3;    //a forced critical roll (a Bolt or Pulsar at its full boost), in plain shots of the gun
+    /* The deficit's order (PowerDecider::replan - Normal and Hard): a gun's likely fire counts in full in its arc as the ship stands and at
+       this share where the ship would have to turn to it - which Surge Cannons an Ipsha ship powers, its every turn. */
+    const SHED_TURN_SHARE = 0.5;
+    /* The Spark Field (BoostDecider::sparkBoard): an enemy flight that could reach the ship this turn ends within a hex of it at these odds
+       (a strike - a straight-on guess would leave it flying past); a ship's hit lands on its structure, which the field cannot harm, about
+       half the time (SPARK_SHIP_SHARE: what of it counts). */
+    const SPARK_STRIKE_ODDS = 0.5;
+    const SPARK_SHIP_SHARE = 0.5;
+
     /* Stage T9, M6 - GRAVITY NETS (GravityNetDecider, the skill 'gravityNets'). A net is fired only where the move it buys is worth at
        least GRAVNET_MIN_GAIN of fleet value this Fire phase - the trade (damage the bot's units should deal less the level's shipDanger
        weight times what the moved unit should deal them, as ShipDecider weighs a trade) with the target where the net puts it, against where it stands, times the
@@ -602,6 +740,15 @@ class AIConfig
     //...and never at a chance under this (the user, 2026-11-24: "The minimum hit chance I think should be 15%") - a net spent on a long shot is not there next turn
     const GRAVNET_MIN_CHANCE = 15;
     const GRAVNET_DECISION_SECONDS = 2.0;
+
+    /* W10 - GRAVITIC SHIFTERS (GraviticShifterDecider, the skill 'graviticShifters'). A shifter is fired only where the turn it buys -
+       the Gravity Nets' trade with the unit turned 60 degrees, against as it stands, times the shifter's chance - is worth at least
+       SHIFTER_MIN_GAIN of fleet value. The user, 2026-11-28 ("Higher gain floor": 15-20, as a shifter reloads in THREE turns - a net in
+       two); 15 is the implementer's pick within that range (the nets' 10, scaled by the reload). The chance floor stays the nets' 15%. */
+    const SHIFTER_MIN_GAIN = 15.0;
+    const SHIFTER_MIN_CHANCE = 15;
+    //the CPU time the pricing may take (GraviticShifterDecider::$budget; 0 = none, the harnesses) - the units nearest the shifters first
+    const SHIFTER_DECISION_SECONDS = 1.0;
 
     /* A SIDE DOWN TO ITS FIGHTERS (stage T6g, the user 2026-11-21: "tone down AI fighters that stay too far away when they are the
        only unit left for the AI player, as this will frustrate players. E.g. can't go three turns without firing a shot, and maybe

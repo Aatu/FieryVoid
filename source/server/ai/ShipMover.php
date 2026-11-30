@@ -232,7 +232,9 @@ class ShipMover
         }
 
         $this->pivotCost = (int)$ship->pivotcost;
-        $this->rollCost = (int)$ship->rollcost;
+        /* Plan 10.10 W0 (2026-11-26): kept as the page has it (movement.js doRoll: requiredThrust = [ship.rollcost, ...]) - the Usuuth
+           Sarlon, Serron, Sethrus, Sinthon and Sinthon LCV roll for 1.5. `+ 0` leaves every integer cost an int. */
+        $this->rollCost = is_numeric($ship->rollcost) ? $ship->rollcost + 0 : 0;
 
         $this->readSystems();
         foreach ($this->thrusters as $id => $thruster) $this->carried[$id] = $this->channeledEffective($id);
@@ -626,6 +628,55 @@ class ShipMover
             if (max(1, (int)ceil($speed * $this->turnCostRate)) + $this->lcvSurcharge <= $budget + 1e-9) return $speed;
         }
         return 0;
+    }
+
+    /* The fastest speed at which one turn, EITHER way, stays within the thrusters' ratings: turnRequirement's split - half the cost through
+       the side that pushes the turn, half through the main thrusters, the odd point through any - each thruster carrying no more than its
+       rating, after a Half Efficiency or First Thrust Ignored critical, and nothing through a destroyed one (2026-11-29, the engagement
+       speed - ShipDecider). At speed 0 a turn is one point through any thruster. A judgement aid like safeSpeed, not a rule: overthrust is
+       the deciders' to price. A flight has no thrusters - its fastestTurnable. */
+    public function fastestWithinRatings()
+    {
+        if ($this->flight) return $this->fastestTurnable();
+        $main = $this->ratedCapacity($this->directionRequired(self::DIR_MAIN, false, true));
+        $port = $this->ratedCapacity($this->directionRequired(self::DIR_PORT, false, true));
+        $stbd = $this->ratedCapacity($this->directionRequired(self::DIR_STBD, false, true));
+        $all = 0;
+        foreach ($this->thrusters as $thruster) $all += $this->thrusterCapacity($thruster);
+        for ($speed = 30; $speed > 0; $speed--) {
+            $cost = (int)ceil($speed * $this->turnCostRate) + $this->lcvSurcharge;
+            $half = intdiv($cost, 2);
+            if ($half <= min($port, $stbd) && $half <= $main && $cost <= $all) return $speed;
+        }
+        return 0;
+    }
+
+    /* How many points of speed $share of a turn's thrust takes off - on the thrust without this turn's engine boost unless $boosted, and
+       (a ship) within the ratings of the thrusters a deceleration goes through (canChangeSpeed's direction: its whole cost through them).
+       A judgement aid (the engagement ceiling's braking allowance - ShipDecider, FlightDecider). */
+    public function brakePerTurn($share, $boosted = false)
+    {
+        $thrust = max(0, $this->engineThrust - ($boosted ? 0 : $this->engineBoost)) * $share;
+        if (!$this->flight) $thrust = min($thrust, $this->ratedCapacity($this->directionRequired(self::DIR_RETRO, true, false)));
+        if ($this->accelCost <= 0) return 30;
+        return (int)floor($thrust / $this->accelCost + 1e-9);
+    }
+
+    //What the thrusters facing $direction can carry within their ratings this turn (thrusterCapacity summed).
+    private function ratedCapacity($direction)
+    {
+        $total = 0;
+        foreach ($this->thrusters as $thruster) {
+            if ($thruster['direction'] === (int)$direction) $total += $this->thrusterCapacity($thruster);
+        }
+        return $total;
+    }
+
+    //One thruster's thrust within its rating: channeledEffective of its whole rating (a First Thrust Ignored point lost, Half Efficiency halving).
+    private function thrusterCapacity(array $thruster)
+    {
+        if ($thruster['dead']) return 0;
+        return (int)ceil(max(0, $thruster['output'] - ($thruster['fti'] ? 1 : 0)) / ($thruster['half'] + 1));
     }
 
     /* Where the plotted orders leave the ship - and (stage T5e) whether it is still pivoting ('no', 'left', 'right') or
@@ -1032,11 +1083,31 @@ class ShipMover
        on the side the turn needs - and paid greedily within the page's ceiling, criticals included, then the engine's total), asked of a
        copy of this mover moved on to next turn: no thrust spent yet, the engine without this turn's boost (thrustNextTurn), the thrusters as
        they stand. Until then ShipDecider compared the remainder with the engine's TOTAL alone, which a lost side thruster never fails.
-       A judgement aid, as turnPayableNextTurn: next turn's forced pivot (doForcedPivot, before the cancel) is not played. True when no
-       extended turn is begun. */
+       2026-11-26 (the loop seen again in self-play 6321 - a ROLLED HyperionPatrol, its starboard thruster lost, began a right extended turn
+       every turn from 13 to 48): the copy had NO rows of next turn, so isRolled() (non-agile: an isRolled row of the turn) read a rolled ship
+       as unrolled and put the side role on the live side - and next turn's forced pivot was not played. Now the copy starts next turn as
+       the real one does: the start rows the server writes when the turn advances (Movement::setPreturnMovementStatusForShip: isPivoting*,
+       isRolling - which flips rolled - and isRolled, from this turn's end), then the page's activation in the constructor's order -
+       doForcedPivot before the cancel test (levelsHarness J3). A judgement aid still: criticals taken in this turn's Fire phase cannot be
+       foreseen. True when no extended turn is begun. */
     public function extendedPayableNextTurn()
     {
         if ($this->flight || $this->extendedStart() === null) return true;
+        return $this->nextTurnMover()->extendedCancelReason() === null;
+    }
+
+    /* A copy of this mover moved on to NEXT turn, as the ship will start it once these orders are its turn: no thrust spent yet, the
+       engine without this turn's boost (thrustNextTurn), the thrusters as they stand; the start rows the server writes when the turn
+       advances (Movement::setPreturnMovementStatusForShip: isPivoting*, isRolling - which flips rolled - and isRolled, from this turn's
+       end), then the page's forced pivot. Split out of extendedPayableNextTurn (its cancel test asks it) for G1 (2026-11-27): Hard's
+       accelerator timing forecasts an enemy's NEXT move from it (forNextTurn). */
+    public function nextTurnMover()
+    {
+        $pivoting = $this->isPivoting();
+        $rolling = $this->isRolling();
+        $rolled = $this->isRolled();
+        $last = $this->rows[count($this->rows) - 1];
+
         $next = clone $this;
         $next->turn = $this->turn + 1;
         $next->turnStart = count($next->rows);
@@ -1044,7 +1115,33 @@ class ShipMover
         $next->engineBoost = 0;
         $next->owedMemo = false;
         foreach (array_keys($next->carried) as $id) $next->carried[$id] = 0;
-        return $next->extendedCancelReason() === null;
+
+        $start = array();
+        if ($pivoting !== 'no') $start[] = ($pivoting === 'left') ? 'isPivotingLeft' : 'isPivotingRight';
+        if ($rolling) { $start[] = 'isRolling'; $rolled = !$rolled; }
+        if ($rolled) $start[] = 'isRolled';
+        foreach ($start as $type) {
+            $row = $next->newRow($type, $last['q'], $last['r'], $last['speed'], $last['heading'], $last['facing'], array(0, 0, 0, 0, 0), 0);
+            $row['preturn'] = true;
+            $row['commit'] = true;
+            $next->rows[] = $row;
+        }
+        $next->forcedPivot();
+        return $next;
+    }
+
+    /* G1 (2026-11-27): the mover for $ship's NEXT turn, from the game as loaded after it has moved this turn (the Fire phase) - the
+       page's activation played on it (the forced pivot, then an owed extended turn it can no longer complete cancelled). Null for a
+       unit ShipMover never plots (unsupportedHullReason), or one riding or carrying another, destroyed or off the board. A forecast's
+       tool, never a plan to submit: no row of it is ever posted. */
+    public static function forNextTurn($ship, TacGamedata $gamedata)
+    {
+        if (self::unsupportedHullReason($ship) !== null || !empty($ship->attached) || !empty($ship->hasAttached)) return null;
+        if ($ship->isDestroyed() || !$ship->getLastMovement()) return null;
+        $mover = new ShipMover($ship, $gamedata->turn, AIOrderBuilder::initiativeOrder($ship, $gamedata));
+        $next = $mover->nextTurnMover();
+        $next->forcedExtendedCancel();
+        return $next;
     }
 
     /* Could the ship pay for a turn to that side NEXT turn, at $speed, from the attitude the plotted orders leave it in -
@@ -1821,7 +1918,8 @@ class ShipMover
         $surplus = 0;
 
         for ($d = 0; $d <= 4; $d++) {
-            $need = isset($required[$d]) ? (int)$required[$d] : 0;
+            //the fraction kept, as the page keeps it (W0): a 1.5 roll still owes 0.5 after one point, so it takes two
+            $need = (isset($required[$d]) && is_numeric($required[$d])) ? $required[$d] + 0 : 0;
             if ($assigned[$d] > $need) {
                 $surplus += $assigned[$d] - $need;
             } else {
