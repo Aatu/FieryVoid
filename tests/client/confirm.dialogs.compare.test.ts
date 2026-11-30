@@ -566,5 +566,5 @@ describe('client/UI/confirm.js part B (fleet, basic, value, LCV and Docking Bay 
         let changed = 0;
         for (let i = 1; i < steps.length; i++) if (steps[i][4] !== steps[i - 1][4] && steps[i][1][0] !== 'tweak') changed++;
         expect.soft(changed, 'state-changing steps').toBeGreaterThanOrEqual(100);
-    });
+    }, 30000); // re-runs every spec; slow under full-suite load
 });

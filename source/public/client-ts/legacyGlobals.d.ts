@@ -53,7 +53,6 @@ declare global {
         ShipTooltipMenu: LegacyAny;
         ShipTooltipMovementMenu: LegacyAny;
         UIManager: LegacyAny;
-        ajaxInterface: LegacyAny;
         infowindow: LegacyAny;
         /** client/moveLock.js */
         moveLock: LegacyAny;

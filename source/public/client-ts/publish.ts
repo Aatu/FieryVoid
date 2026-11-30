@@ -101,6 +101,7 @@ import { createShipPower } from './power';
 import { createEw } from './ew';
 import { createNebula } from './nebula';
 import { createEmStorm } from './emStorm';
+import { createAjaxInterface, registerAjaxInterfaceBootstrap } from './ajaxInterface';
 import { createDeclarations, registerDeclarationsBootstrap } from './declarations';
 import { createFighterMissions } from './fighterMissions';
 import { createBattleDamage } from './battleDamage';
@@ -187,6 +188,7 @@ declare global {
         // Batch 36.
         nebula: ReturnType<typeof createNebula>;
         emStorm: ReturnType<typeof createEmStorm>;
+        ajaxInterface: ReturnType<typeof createAjaxInterface>;
         declarations: ReturnType<typeof createDeclarations>;
         fighterMissions: ReturnType<typeof createFighterMissions>;
         // Batch 30.
@@ -449,6 +451,11 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/mathlib.js': (target) => { target.mathlib = mathlib; },
     'client/model/EdfNetLinks.js': (target) => { target.EdfNetLinks = createEdfNetLinks(); },
     // Game page only (batch 29). Plain object literals in legacy; nothing they touch runs while loading.
+    // Both pages (batch 37). The legacy file also added a visibilitychange listener while loading.
+    'client/ajaxInterface.js': (target) => {
+        target.ajaxInterface = createAjaxInterface();
+        registerAjaxInterfaceBootstrap();
+    },
     'client/nebula.js': (target) => { target.nebula = createNebula(); },   // game only (batch 36)
     'client/emStorm.js': (target) => { target.emStorm = createEmStorm(); },
     'client/ew.js': (target) => { target.ew = createEw(); },

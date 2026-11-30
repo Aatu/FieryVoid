@@ -166,3 +166,17 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - The legacy bundler (`bundle-legacy.js`, esbuild minify) renames some inner functions (`LineSprite` → `LineSprite2`), so `.name` differs between production and `?debug` legacy. Moot once the legacy bundle is gone.
 - `seedRandom.js` (vendored seedrandom 2.2) → the npm package, after checking the sequences match.
 - `LaserEffect` starts a `setInterval` per shot to fade its sound.
+
+### `ajaxInterface.js` (batch 37)
+- `submitGamedata` sets `submiting` and shows the blocking overlay BEFORE `construcGamedata`; if that throws (an owned ship without `attached`/`movement`/`EW`/`power`), both stay up for good.
+- An exception inside any success/error handler stops the shared `requestQueue` for the rest of the page (`always()` never runs). Example: a null reply to `submitGamedata` makes `successSubmit` read `null.error`.
+- `construcGamedata` mutates live state while building a payload: splices old power and fire orders out of the real systems and calls `doIndividualNotesTransfer`.
+- `getShipsForFaction`/`_sendRequest` share the `submiting` flag with game polling and submits: a faction load's `complete` clears a flag a poll set, and an empty faction sets it false outright.
+- `requestGamedata` writes its debounce timestamp before the overlap check, so a skipped call still uses up the 500 ms window.
+- `pollGamedata`'s fleet-test early return leaves `poll` holding an already-fired timer id, so `startPollingGamedata` (`poll != null`) refuses to restart.
+- `submitSlotAction` treats any success status other than 200 (201, 204) as an error.
+- `ammoArray` is an `Array` filled by `for...in` over `missileArray`: non-numeric keys are silently dropped by `JSON.stringify`.
+- `loadSavedFleet` calls back with `[]` on failure but the whole response on success; `getSavedFleets` passes `response.fleets`. Inconsistent callback contracts.
+- The 300-poll stop is practically unreachable (after 40 polls the delay is 30 minutes).
+- `summariseGroup` reads `battleDamage` bare (unguarded); its callers check first.
+- Dead code: `construcGamedata2`, `startPollingGames`, `lastRequestTimeGames` (written, never read), and the commented-out old `_sendRequest`/`ajaxWithRetry` (lines 262-320).

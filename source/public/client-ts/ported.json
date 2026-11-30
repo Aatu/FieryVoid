@@ -259,6 +259,7 @@
         "client/model/EdfNetLinks.js": [
             "EdfNetLinks"
         ],
+        "client/ajaxInterface.js": ["ajaxInterface"],
         "client/nebula.js": [
             "nebula"
         ],
@@ -1229,6 +1230,7 @@
         ]
     },
     "lobby": {
+        "client/ajaxInterface.js": ["ajaxInterface"],
         "client/uiEventRelay.js": [
             "uiEvents"
         ],
