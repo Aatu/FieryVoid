@@ -46,7 +46,6 @@ declare global {
         ShipTooltipFireMenu: LegacyAny;
         ShipTooltipInitialOrdersMenu: LegacyAny;
         UIManager: LegacyAny;
-        infowindow: LegacyAny;
         /** client/moveLock.js */
         /** client/lobbyEnhancements.js (lobby only) */
         lobbyEnhancements: LegacyAny;

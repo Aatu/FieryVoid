@@ -215,3 +215,8 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - ShipTooltip: a dock with a `container` but a null `picker` throws in `show()` (`place()` null-checks the picker, the in-sheet path doesn't); `ships = []` throws in `buildModel`.
 - ShipTooltip's constructor tests `ships.length > 1` on the argument, not `this.ships`; a lone non-array ship works only because `undefined > 1` is false.
 - `uncontrolledInEffect`/`edfGroundedInEffect` compare `(crit.turn + 1) === gamedata.turn` strictly: a string crit turn ("3" + 1 = "31") never matches.
+
+### `UI/infowindow.js` (batch 42)
+- `informPhase` repeats the same `h.html("TURN " + turn + ": " + getPhasename())` for phases 1-5 in five separate ifs; any other phase leaves the previous heading.
+- `informFire` throws when the shooter, target or weapon is missing (no guards).
+- `model/weapon/dualWeapon.js` and `duoWeapon.js` are entirely commented out (and so are their script tags in game.php): delete both.

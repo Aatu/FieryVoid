@@ -320,6 +320,7 @@
         "client/UI/shipMovement.js": ["UI"],
         "client/UI/vortexFacing.js": [],
         "client/UI/gateSignal.js": [],
+        "client/UI/infowindow.js": ["infowindow"],
         "client/UI/fleetList.js": ["fleetListManager", "pointCostForPhpclass", "dockedCraftStashValue", "integratedFighterCarrierAdjust", "isFullyReabsorbedIntegratedFlight", "activeFlightValue"],
         "client/UI/gameInfo.js": [
             "gameInfoManager"

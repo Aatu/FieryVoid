@@ -108,6 +108,7 @@ import { createUI } from './UI/shipMovement';
 import { createSelectFromShips, type HexPickerConstructor } from './UI/SelectFromShips';
 import { createVortexFacing } from './UI/vortexFacing';
 import { createGateSignal } from './UI/gateSignal';
+import { createInfowindow } from './UI/infowindow';
 import { createShipTooltip, type ShipTooltipConstructor } from './UI/ShipTooltip';
 import { createShipTooltipMenu, type ShipTooltipMenuConstructor } from './UI/shipTooltipMenu';
 import { createShipTooltipMovementMenu, type ShipTooltipMovementMenuConstructor } from './UI/shipTooltipMovementMenu';
@@ -205,6 +206,7 @@ declare global {
         ShipMovementCallbacks: ShipMovementCallbacksConstructor;
         moveLock: ReturnType<typeof createMoveLock>;
         SelectFromShips: HexPickerConstructor;
+        infowindow: ReturnType<typeof createInfowindow>;
         ShipTooltip: ShipTooltipConstructor;
         ShipTooltipMenu: ShipTooltipMenuConstructor;
         ShipTooltipMovementMenu: ShipTooltipMovementMenuConstructor;
@@ -547,6 +549,7 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/power.js': (target) => { target.shipManager.power = createShipPower(); },
     // Game and lobby (batch 39). fleetList.js's five top-level function declarations were globals too; its
     // ready handlers and the delegated .confirm ship-name click are registered by the bootstrap.
+    'client/UI/infowindow.js': (target) => { target.infowindow = createInfowindow(); },   // game only (batch 42)
     'client/UI/fleetList.js': (target) => {
         target.pointCostForPhpclass = pointCostForPhpclass;
         target.dockedCraftStashValue = dockedCraftStashValue;
