@@ -43,7 +43,6 @@ declare global {
         _deploymentSprites: LegacyAny;
         fvFeatures: LegacyAny;
         ReplayUI: LegacyAny;
-        SelectFromShips: LegacyAny;
         ShipTooltipBallisticsMenu: LegacyAny;
         ShipTooltipFireMenu: LegacyAny;
         ShipTooltipInitialOrdersMenu: LegacyAny;

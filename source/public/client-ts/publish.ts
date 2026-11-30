@@ -105,6 +105,9 @@ import { createAjaxInterface, registerAjaxInterfaceBootstrap } from './ajaxInter
 import { createShipMovementCallbacks, type ShipMovementCallbacksConstructor } from './ShipMovementCallbacks';
 import { createMoveLock } from './moveLock';
 import { createUI } from './UI/shipMovement';
+import { createSelectFromShips, type HexPickerConstructor } from './UI/SelectFromShips';
+import { createVortexFacing } from './UI/vortexFacing';
+import { createGateSignal } from './UI/gateSignal';
 import {
     createFleetListManager, registerFleetListBootstrap, pointCostForPhpclass, dockedCraftStashValue,
     integratedFighterCarrierAdjust, isFullyReabsorbedIntegratedFlight, activeFlightValue
@@ -198,6 +201,7 @@ declare global {
         ajaxInterface: ReturnType<typeof createAjaxInterface>;
         ShipMovementCallbacks: ShipMovementCallbacksConstructor;
         moveLock: ReturnType<typeof createMoveLock>;
+        SelectFromShips: HexPickerConstructor;
         fleetListManager: ReturnType<typeof createFleetListManager>;
         pointCostForPhpclass: typeof pointCostForPhpclass;
         dockedCraftStashValue: typeof dockedCraftStashValue;
@@ -518,6 +522,17 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/ShipMovementCallbacks.js': (target) => { target.ShipMovementCallbacks = createShipMovementCallbacks(); },
     'client/moveLock.js': (target) => { target.moveLock = createMoveLock(); },
     'client/UI/shipMovement.js': (target) => { target.UI = createUI(); },
+    // Game page only (batch 40). SelectFromShips' constructor is named HexPicker (its .name). vortexFacing.js
+    // and gateSignal.js add their parts to window.UI, creating it if missing, as legacy did.
+    'client/UI/SelectFromShips.js': (target) => { target.SelectFromShips = createSelectFromShips(); },
+    'client/UI/vortexFacing.js': (target) => {
+        target.UI = target.UI || {};
+        target.UI.vortexFacing = createVortexFacing();
+    },
+    'client/UI/gateSignal.js': (target) => {
+        target.UI = target.UI || {};
+        target.UI.gateSignal = createGateSignal();
+    },
     'client/power.js': (target) => { target.shipManager.power = createShipPower(); },
     // Game and lobby (batch 39). fleetList.js's five top-level function declarations were globals too; its
     // ready handlers and the delegated .confirm ship-name click are registered by the bootstrap.

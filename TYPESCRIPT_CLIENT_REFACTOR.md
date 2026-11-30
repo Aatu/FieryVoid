@@ -201,3 +201,11 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - Calling `createFleetList` again appends a duplicate block and binds a second click handler; only `displayFleetLists`' `initialized` guards it.
 - `jQuery(function () { });` at the top of the file is an empty ready handler.
 - `createFleetList` declares `var ship` in its first loop and reassigns it (undeclared) in a later one; the five helpers are page globals only because they are top-level function declarations.
+
+### `UI/SelectFromShips.js`, `UI/vortexFacing.js`, `UI/gateSignal.js` (batch 40)
+- SelectFromShips: `activateShip` tests `gamedata.gamephase === -1` but `buildActions` tests `== -1`; with a string `'-1'` the deploy actions are built but a row click takes the non-deployment route.
+- SelectFromShips: `buildActions` reads `this.phaseStrategy.selectedShip` unguarded (a null phaseStrategy throws in deployment); phaseStrategy is guarded everywhere else.
+- SelectFromShips: `!parsedSelectedPos` is always false (`new hexagon.Offset` is always truthy).
+- SelectFromShips: `update()` and `addEntryElement()` are no-ops; `this.selectedShip` is stored but never read (the model uses `phaseStrategy.selectedShip`). The constructor is named `HexPicker`, published as `SelectFromShips`.
+- vortexFacing: the 350 ms `swallowDoubleEvent` window is shared by all three buttons, so a turn followed quickly by Ok is swallowed. gateSignal fixed exactly this with a per-control key.
+- Direct calls only: `vortexFacing.turn(step)` with |step| > 6 can leave a negative facing; `gateSignal.setHold(NaN)` stores NaN (both clamps compare false).

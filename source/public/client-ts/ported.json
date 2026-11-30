@@ -241,6 +241,7 @@
         "client/renderer/texture/HexagonTexture.js": [
             "HexagonTexture"
         ],
+        "client/UI/SelectFromShips.js": ["SelectFromShips"],
         "client/ShipMovementCallbacks.js": ["ShipMovementCallbacks"],
         "client/model/hexagon/Cube.js": [
             "hexagon.Cube"
@@ -314,6 +315,8 @@
         "client/moveLock.js": ["moveLock"],
         "client/power.js": [],
         "client/UI/shipMovement.js": ["UI"],
+        "client/UI/vortexFacing.js": [],
+        "client/UI/gateSignal.js": [],
         "client/UI/fleetList.js": ["fleetListManager", "pointCostForPhpclass", "dockedCraftStashValue", "integratedFighterCarrierAdjust", "isFullyReabsorbedIntegratedFlight", "activeFlightValue"],
         "client/UI/gameInfo.js": [
             "gameInfoManager"
