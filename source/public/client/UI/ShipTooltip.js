@@ -1386,25 +1386,34 @@ window.ShipTooltip = function () {
             //Round 6 (user, 2026-11-12): the Ini base / mod pair is the FIRST row (it was the footer's,
             //then chips in a MOVEMENT heading - the heading is gone), Ini mod above the Initiative it adds to.
             var spec = [];
-            if (ini) {
+            /*if (ini) {
                 spec.push({ label: 'Ini Base', value: signed(ini.base), title: 'Initiative base ' + ini.base },
                     { label: 'Ini Mod', value: signed(ini.mod), crit: !!critHit.ini,
                         title: 'Initiative modifier ' + ini.mod + (critHit.ini ? ' - includes critical effects' : '') });
-            }
+            }*/
             spec.push(
-                { label: 'Thrust', value: movement.thrustLeft + '/' + movement.thrustFull, crit: !!critHit.thrust,
-                    title: 'Thrust remaining / full' + (critHit.thrust ? ' - reduced by a critical' : '') },
-                { label: 'Initiative', value: iniValue, title: (ini && ini.order) ? 'Initiative ' + ini.total + ', order ' + ini.order : 'No initiative order' },
+                //{ label: 'Thrust', value: movement.thrustLeft + '/' + movement.thrustFull, crit: !!critHit.thrust,
+                //    title: 'Thrust remaining / full' + (critHit.thrust ? ' - reduced by a critical' : '') },
+                //{ label: 'Initiative', value: iniValue, title: (ini && ini.order) ? 'Initiative ' + ini.total + ', order ' + ini.order : 'No initiative order' },
                 { label: 'Speed', value: movement.speed },
                 { label: 'Accel', value: movement.accel, title: 'Acceleration cost' },
+                { label: 'Thrust', value: movement.thrustLeft + '/' + movement.thrustFull, crit: !!critHit.thrust,
+                    title: 'Thrust remaining / full' + (critHit.thrust ? ' - reduced by a critical' : '') },
+                { label: 'Initiative', value: iniValue, title: (ini && ini.order) ? 'Initiative ' + ini.total + ', order ' + ini.order : 'No initiative order' },                
                 //User 2026-11-19: each led by its base rate in dim brackets - `(0.66) 4`.
                 { label: 'Turn Cost', value: movement.turnCost, base: movement.turnRate, title: 'Turn cost ' + movement.turnCost + ' (rate ' + movement.turnRate + ')' },
                 { label: 'Turn Delay', value: movement.turnDelay, base: movement.turnDelayRate, title: 'Turn delay ' + movement.turnDelay + ' (rate ' + movement.turnDelayRate + ')' },
                 { label: 'Pivot', value: movement.pivot, title: 'Pivot cost' }
-            );
+            );      
             spec.push(ship.flight
                 ? { label: 'Combat Pivot', value: movement.combatPivot, title: 'Combat pivot cost' }
                 : { label: 'Roll', value: movement.roll, title: 'Roll cost' });
+
+            if (ini) {
+                spec.push({ label: 'Ini Base', value: signed(ini.base), title: 'Initiative base ' + ini.base },
+                    { label: 'Ini Mod', value: signed(ini.mod), crit: !!critHit.ini,
+                        title: 'Initiative modifier ' + ini.mod + (critHit.ini ? ' - includes critical effects' : '') });
+            }                      
             //No heading (round 6, user 2026-11-12) - the rows say what they are. Round 12 (user,
             //2026-11-16): the section FOLDS (folded by default in the Firing phase), and a folded
             //section needs something to say what it is and to open it again - so the heading is
