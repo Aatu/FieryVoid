@@ -150,7 +150,7 @@ export function makeFixture(seed: number) {
             skinDancing: R.pick<Any>([undefined, { a: true }, { a: 'Aborted' }, { a: 'Failed' }, {}]),
             detached: R.chance(0.2), hasNavigator: R.pick<Any>([true, false, 'true']), revealed: R.chance(0.4),
             elint: R.chance(0.45), abilities: R.pick([[], ['ConstrainedEW'], ['AdvancedSensors'], ['alliedEW']]), late: R.chance(0.4),
-            hitMod: R.pick([0, 0, 0.25, -1.5, 1 / 3]), heading: R.int(0, 5), sides: R.pick<Any>([[1], [3], [1, 3], [31, 41], [2, 4], [0], [9], [], null, 'throw']),
+            hitMod: R.pick([0, 0, 0.25, -1.5, 1 / 3]), heading: R.int(0, 5), sides: R.pick<Any>([[1], [3], [1, 3], [31, 41], [2, 4], [0], [9], [], null, 'throw', [1, 1], [1, 3, 1]]), // repeats: an MCV/HCV lists a section once per arc (master sync 2026-11-30)
             active: R.int(0, 6), armour: R.pick<Any>(['3 / 2 / 2', '4', '', null, 'throw']), throwy: R.chance(0.12),
             forecast: R.pick<Any>([null, null, true, false]), detected: R.chance(0.4), jumping: R.chance(0.15), deployTurn: R.pick([1, turn]), placedTurn: R.pick([1, turn]),
             hangarMan: R.pick<Any>([null, null, { text: 'Docking', riding: true }, { text: 'Launching', riding: false }]), rider: R.chance(0.3),
@@ -160,7 +160,7 @@ export function makeFixture(seed: number) {
             mv: {
                 jink: R.pick([0, 0, 1, 2]), pivot: R.pick(['no', 'no', 'left']), hasRolled: R.chance(0.3), rolling: R.chance(0.3), rolled: R.chance(0.3), half: R.chance(0.2),
                 ext: R.pick<Any>([null, null, { text: 'Extended turn 1/2', cancelled: false }, { text: 'x', cancelled: true }]), delay: R.pick([0, 0, 1, 2]),
-                speed: R.pick([0, 3, 5, 7]), turnCost: R.pick([0.33, 0.5, 1]), back: R.chance(0.3), lcv: R.pick([0, 0, 1]), crew: R.pick([0, -1, 1]), qm: R.pick([0, 1]),
+                speed: R.pick([0, 3, 5, 7]), turnCost: R.pick([0.33, 0.5, 1, null]), back: R.chance(0.3), lcv: R.pick([0, 0, 1]), crew: R.pick([0, -1, 1]), qm: R.pick([0, 1]),
                 delayCost: R.pick([0.5, 1, 0.33]), thrustLeft: R.pick([-2, 0, 3, 8]), thrustFull: R.pick([4, 8, 12]), combatPivot: R.pick([1, 2]), cpPenalty: R.pick([0, 0, 3]),
                 turned: R.chance(0.3), pivotedForShooting: R.chance(0.3)
             },
@@ -387,7 +387,7 @@ export interface Result { log: unknown[]; stats: Record<string, number>; shape: 
 
 const GLOBAL_KEYS = ['ShipTooltip', 'ShipTooltipMenu', 'ShipTooltipMovementMenu', 'ShipTooltipInitialOrdersMenu', 'ShipTooltipFireMenu', 'gamedata', 'shipManager', 'ew', 'weaponManager',
     'mathlib', 'coordinateConverter', 'webglScene', 'HangarShared', 'confirm', 'hexagon', 'Weapon', 'AssetManager', 'gameOptions', 'EW_LABEL_COLORS', 'JumpEngine', 'CnC',
-    'fighterMissions', 'officers', 'innerWidth', 'innerHeight'];
+    'fighterMissions', 'officers', 'innerWidth', 'innerHeight', 'CSS'];
 
 /** Constructor shapes: names, arity, prototype keys in for...in order, statics, buttons (functions by name). */
 export function shapeOf(W: World): unknown {
@@ -426,6 +426,10 @@ function prepare() {
     (document.activeElement as HTMLElement | null)?.blur?.();
 }
 
+/** ShipTooltip's CAN_TONE reads CSS.supports('color', 'color-mix(...)') while loading (master sync 2026-11-30): the same
+ *  answer in both worlds, toned on even seeds and plain (no CSS) on odd ones. */
+const cssFor = (spec: Spec) => (spec.seed % 2 === 0 ? { supports: () => true } : undefined);
+
 const timerGlobals = () => ({
     setTimeout: (...a: Any[]) => (globalThis.setTimeout as Any)(...a), clearTimeout: (t: Any) => globalThis.clearTimeout(t)
 });
@@ -438,7 +442,7 @@ export function runLegacy(spec: Spec, driver: Driver, makeFx: (seed: number) => 
     try {
         prepare();
         const C = makeCollaborators(fx, spec, env);
-        const W = createLegacyWorld(PAGE_ORDER, { ...C.globals, ...timerGlobals(), $: jq, jQuery: jq, document, navigator, innerWidth: 1600, innerHeight: 900 });
+        const W = createLegacyWorld(PAGE_ORDER, { ...C.globals, ...timerGlobals(), $: jq, jQuery: jq, document, navigator, innerWidth: 1600, innerHeight: 900, CSS: cssFor(spec) });
         const world: World = { ST: W.ShipTooltip, Menu: W.ShipTooltipMenu, Move: W.ShipTooltipMovementMenu, Init: W.ShipTooltipInitialOrdersMenu, Fire: W.ShipTooltipFireMenu, set: (k, v) => { W[k] = v; } };
         const shape = shapeOf(world);
         driver(world, fx, spec, C, env);
@@ -460,7 +464,7 @@ export function runTs(spec: Spec, driver: Driver, makeFx: (seed: number) => Fixt
         prepare();
         const C = makeCollaborators(fx, spec, env);
         for (const k of GLOBAL_KEYS) set(k, k in C.globals ? C.globals[k] : undefined);
-        set('innerWidth', 1600); set('innerHeight', 900);
+        set('innerWidth', 1600); set('innerHeight', 900); set('CSS', cssFor(spec));
         loadPortedFiles(TS_FILES, window);
         const world: World = { ST: w.ShipTooltip, Menu: w.ShipTooltipMenu, Move: w.ShipTooltipMovementMenu, Init: w.ShipTooltipInitialOrdersMenu, Fire: w.ShipTooltipFireMenu, set };
         const shape = shapeOf(world);

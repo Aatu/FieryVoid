@@ -368,6 +368,38 @@ return {
         window.gamedata.goToWaiting();
     },
 
+    /* CPU opponent, stage T8 (TACTICAL_AI_PLAN.md 8.2): AUTO-COMPOSE the fleet of an EMPTY CPU slot - gamedata.php's autoCompose
+       route, Manager::autoComposeCpuSlot, which builds a plain Fleet Checker clean fleet and commits it as the bot. faction: the
+       Store's open faction when a CPU player can field it, else null (the server draws one). done(error): error is null on
+       success, else the server's reason. Lobby only.
+       ⚠️ No `submiting` guard, on purpose: the creator's own Ready sends this straight after submitGamedata (gamedata.
+       autoComposeCpuSlots), and ajaxWithRetry's request queue already runs the two in order - the guard would drop it (or drop it
+       behind an in-flight poll). A second press is stopped by the confirm and by the server ("already submitted"). */
+    autoComposeCpuFleet: function autoComposeCpuFleet(slotid?: Any, faction?: Any, done?: Any) {
+        window.ajaxInterface.showBlockingOverlay();
+
+        let gd: Any = { turn: window.gamedata.turn, phase: window.gamedata.gamephase, activeship: window.gamedata.activeship, gameid: window.gamedata.gameid,
+            playerid: window.gamedata.thisplayer, slotid: slotid, status: window.gamedata.status, ships: '[]', autoCompose: 1 };
+        if (faction) gd.faction = faction;
+
+        window.ajaxInterface.ajaxWithRetry({
+            type: 'POST',
+            url: 'gamedata.php',
+            contentType: 'application/json; charset=utf-8',
+            dataType: 'json',
+            data: JSON.stringify(gd),
+            timeout: 30000,
+            success: function (response: Any) {
+                window.ajaxInterface.hideBlockingOverlay();
+                done((response && response.error) ? String(response.error) : null);
+            },
+            error: function (xhr: Any, status: Any, error: Any) {
+                window.ajaxInterface.hideBlockingOverlay();
+                done(String(error || status || "The server did not answer."));
+            }
+        });
+    },
+
     submitSavedFleet: function submitSavedFleet(fleetname?: Any, isPublic?: Any, callback?: Any, opts?: Any) {
         if (window.ajaxInterface.submiting) return;
         window.ajaxInterface.submiting = true;
@@ -445,8 +477,17 @@ return {
            next lobby. Excluded on BOTH pages: a fleet list is ships. (user report 2026-08-08) */
         if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) return false;
 
-        //lobby: no battle state to filter on
-        if (window.gamedata.gamephase === -2) return true;
+        /* lobby: no battle state to filter on, but a saved fleet is ONE slot's fleet - the
+           SELECTED slot. Ownership alone is not enough: the units the creator buys for a CPU
+           slot keep userid = thisplayer until that slot is readied (gamedata.isCpuSlot), so an
+           ownership-only filter swept the CPU's fleet into the player's own save while the
+           points figure counted the selected slot alone (user report 2026-11-21: saved list
+           1002 listed at 3143 and reloaded 4766). Same for a player holding two slots.
+           No slot selected = the old behaviour, everything they own. */
+        if (window.gamedata.gamephase === -2) {
+            let slot = window.gamedata.selectedSlot;
+            return slot === null || slot === undefined || ship.slot == slot;
+        }
 
         if (ship.id < 0) return false;                                  //Chameleon phantom sheet
         if (window.shipManager.isDestroyedByDamage(ship)) return false;        //dead, or a flight with no survivors
@@ -616,29 +657,21 @@ return {
 
         let saveships: Any = Array();
         let saveable: Any[] = [];
-        let priced: Any[] = [];
 
         /* ONE pass, one isSaveableFleetShip call per ship: it is the filter for BOTH the
-           units written and the points figure, and on game.php it walks every system of
-           every ship (shipManager.isDestroyed).
-           gamedata.selectedSlot is a LOBBY concept and is null in game.php, which used to
-           make every ship fail the points filter and save the fleet at 0 points - so there
-           the saveable set simply IS the fleet. Base pointCost only: damage is not a
-           discount (D2). */
-        let slot = window.gamedata.selectedSlot;
-        let bySlot = (slot !== null && slot !== undefined);
-
+           units written and the points figure - the SAME set, so the dropdown's points can
+           never disagree with what loads. (They used to be two filters: points by selected
+           slot, units by owner - see isSaveableFleetShip for the lobby's slot rule.) On
+           game.php it walks every system of every ship (shipManager.isDestroyed).
+           Base pointCost only: damage is not a discount (D2). */
         for (let i in window.gamedata.ships) {
             let lship = window.gamedata.ships[i];
             if (!window.ajaxInterface.isSaveableFleetShip(lship)) continue;
             saveable.push(lship);
-
-            if (bySlot && lship.slot != slot) continue;
-            priced.push(lship);
         }
 
         //Costed in one go rather than per ship: the mine premium is a FLEET-level figure.
-        let points = window.ajaxInterface.fleetPointsTotal(priced);
+        let points = window.ajaxInterface.fleetPointsTotal(saveable);
 
         let groups = window.ajaxInterface.groupSaveableShips(saveable);
         for (let g = 0; g < groups.length; g++) {

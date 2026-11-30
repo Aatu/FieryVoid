@@ -156,6 +156,7 @@ function makeCollaborators(fx: Fixture) {
         isFreePick: logFn('fm.isFreePick', (ship) => st.fm[S(ship)].free),
         selected: logFn('fm.selected', (ship) => st.fm[S(ship)].sel),
         pending: logFn('fm.pending', (ship) => st.fm[S(ship)].pend),
+        getLabel: logFn('fm.getLabel', (m) => 'Mission ' + m), // the Propagate notice (master sync 2026-11-30)
         keyShipCandidates: logFn('fm.keyShipCandidates', (ship) => st.fm[S(ship)].cands.map((c: Any) => ({ ship: byId(c.id), distance: c.distance, inZone: c.inZone }))),
         setPending: logFn('fm.setPending', (ship, m, k) => { st.fm[S(ship)].pend = { m, k }; })
     };
@@ -213,6 +214,7 @@ function makeCollaborators(fx: Fixture) {
     const gamedata: Any = {};
     Object.defineProperty(gamedata, 'gamephase', { enumerable: true, get: () => st.gamephase });
     if (!fx.noGetShip) gamedata.getShip = logFn('gamedata.getShip', byId);
+    gamedata.ships = fx.ships; // FighterMissionPicker's Propagate walks the fleet
     const webglScene = { customEvent: logFn('webglScene.customEvent') };
     return { officers, fighterMissions, gamedata, webglScene } as Record<string, Any>;
 }
@@ -231,7 +233,7 @@ function dispatchCollect(el: Element | Document | null, ev: Event): unknown {
 interface World { P: Record<PName, Any>; set: (k: string, v: unknown) => void }
 type Snap = unknown[];
 
-const ANCHORS = ['none', 'detached', 'mid', 'mid', 'right', 'left', 'bottom', 'topflip', 'edge', 'below'] as const;
+const ANCHORS = ['none', 'detached', 'mid', 'mid', 'right', 'left', 'bottom', 'topflip', 'edge', 'below', 'docked', 'docked'] as const;
 function lastPopover(): HTMLElement | null {
     const all = document.body.querySelectorAll('.fv-missionpicker');
     return (all[all.length - 1] as HTMLElement) ?? null;
@@ -258,6 +260,35 @@ function makeAnchor(R: Rand, kind: string): Any {
         const r = { left, top, right: left + 40, bottom: top + 20, width: 40, height: 20 };
         return { ...r, x: left, y: top } as DOMRect;
     };
+    if (kind === 'docked') {
+        // FighterMissionPicker.clearSpot (master sync 2026-11-30): the anchor sits in a ship card docked LEFT of the
+        // hex picker; the card and the picker are the boxes the menu must not cover. Seeded so every try can win or fail.
+        const root = document.createElement('div');
+        root.className = 'shipNameContainer';
+        const side = document.createElement('div');
+        side.className = 'fv-shipcard--side-left';
+        const card = document.createElement('div');
+        card.className = 'fv-shipcard__card';
+        const box = (l: number, t: number, w: number, h: number) => () => ({ left: l, top: t, right: l + w, bottom: t + h, width: w, height: h, x: l, y: t }) as DOMRect;
+        const cl = R.int(0, Math.max(0, vp.w - 300)), ct = R.int(0, Math.max(0, vp.h - 200));
+        card.getBoundingClientRect = box(cl, ct, R.pick([180, 260, 400]), R.pick([120, 240, 500]));
+        const picker = document.createElement('div');
+        picker.className = 'fv-hexpicker';
+        const shown = R.chance(0.7);
+        picker.getClientRects = () => ({ length: shown ? 1 : 0 }) as DOMRectList;
+        picker.getBoundingClientRect = box(cl + R.int(-50, 300), ct + R.int(-50, 200), R.pick([150, 220]), R.pick([90, 300]));
+        side.appendChild(a);
+        root.appendChild(side);
+        if (R.chance(0.85)) root.appendChild(card);
+        document.body.appendChild(root);
+        if (R.chance(0.8)) document.body.appendChild(picker);
+        // Half the time the tile sits at the card's top-right corner, as the real ORDERS tile does: the first try
+        // (under the tile, running left) then lies over the card and a later try has to win.
+        const onCard = R.chance(0.5);
+        const ax = onCard ? cl + 140 : R.int(0, vp.w), ay = onCard ? ct + 10 : R.int(0, vp.h);
+        a.getBoundingClientRect = box(ax, ay, 40, 20);
+        return a;
+    }
     if (kind !== 'detached') document.body.appendChild(a);
     return a;
 }
@@ -290,12 +321,18 @@ function drive(world: World, fx: Fixture, seed: number, steps: number): Snap[] {
             bump(world.P[name].isOpen() ? `open ${name}` : 'refused');
             snap(`open ${name} ${ship.id}`, out);
         } else if (roll < 62) {
-            const buttons = Array.from(document.body.querySelectorAll('.fv-missionpicker button')) as HTMLButtonElement[];
+            // Buttons, and the Fighter Mission picker's rows (div role=button since the 2026-11-30 master sync), by
+            // click or (sometimes) by Enter / Space on the row itself.
+            const buttons = Array.from(document.body.querySelectorAll('.fv-missionpicker button, .fv-missionpicker [role="button"]')) as HTMLButtonElement[];
             if (!buttons.length) { snap('no buttons', null); continue; }
             const b = R.pick(buttons);
             const kind = b.className + (b.disabled ? ' disabled' : '') + ' ' + b.textContent;
             if (/__row/.test(b.className)) bump('row clicks');
-            const out = dispatchCollect(b, new MouseEvent('click', { bubbles: true, cancelable: true }));
+            if (/__propagate/.test(b.className)) bump('propagate clicks');
+            const byKey = b.getAttribute('role') === 'button' && R.chance(0.25);
+            const out = byKey
+                ? dispatchCollect(b, new KeyboardEvent('keydown', { key: R.pick(['Enter', ' ', 'a']), bubbles: true, cancelable: true }))
+                : dispatchCollect(b, new MouseEvent('click', { bubbles: true, cancelable: true }));
             snap(`click ${kind}`, out);
         } else if (roll < 70) {
             const where = R.pick(['outside', 'inside', 'anchor', 'popover']);
@@ -410,6 +447,7 @@ describe('client/UI officer pickers (fighterMission, analyst, electrician, lucky
         expect(totals['pointer closes']).toBeGreaterThan(40);
         expect(totals['key closes']).toBeGreaterThan(40);
         expect(totals.choices).toBeGreaterThan(150);
+        expect(totals['propagate clicks'] ?? 0).toBeGreaterThan(20);
         expect(totals.onDone).toBeGreaterThan(100);
         expect(totals.calls).toBeGreaterThan(5000);
         expect(totals['listener throws'] ?? 0).toBeLessThan(80);

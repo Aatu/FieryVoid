@@ -159,7 +159,8 @@ function makeCollaborators(fx: Fixture, spec: Spec, env: Env) {
         'shipManager.systems.getActiveFighterCount()': (s: Any) => s.fighters,
         'shipManager.shouldBeHidden()': (s: Any) => !!s.hidden,
         'shipManager.getShipPosition()': (s: Any) => s.pos,
-        'shipManager.getShipsInSameHex()': (s: Any, hex: Any) => fx.pool.filter((o) => o !== s && o.pos.q === hex.q && o.pos.r === hex.r),
+        // Lists the unit itself when it stands there, as the real one does (master sync 2026-11-30: the new block rule skips it).
+        'shipManager.getShipsInSameHex()': (_s: Any, hex: Any) => fx.pool.filter((o) => o.pos.q === hex.q && o.pos.r === hex.r),
         'shipManager.isArrivingReinforcement()': (s: Any) => !!s.arriving,
         'SimultaneousMovementRule.getMovementGroup()': (s: Any) => s.group,
         'ew.getOffensiveEW()': (sel: Any, s: Any) => { if (s.ewThrows) throw new Error('ew'); return (Number(s.id) + Number(sel.id)) % 3; },
@@ -323,14 +324,15 @@ function runSteps(world: World, fx: Fixture, spec: Spec, C: ReturnType<typeof ma
         ps.selectedShip = selKind === 'none' ? null : selKind === 'inStack' ? R.pick(ships) : selKind === 'pool' ? R.pick(fx.pool) : pick(selKind);
         // A deployment stack for a flight / LCV / bay ship holds some of my carriers, or exactly one.
         const mine = fx.pool.filter((s) => s.userid === 1 && !s.flight);
-        if (forced && R.chance(0.5)) {
+        if (forced && R.chance(forced.sel === 'lcv' ? 0.85 : 0.5)) {
             const sel = ps.selectedShip;
-            const fit = sel && sel.flight ? mine.filter((s) => s.dockable && s.arrivesSame && Number(s.slot) === Number(sel.slot)) : mine.filter((s) => s.lcvRails > 0 && s.lcvFree <= 1);
+            const fit = sel && sel.flight ? mine.filter((s) => s.dockable && s.arrivesSame && Number(s.slot) === Number(sel.slot)) : mine.filter((s) => s.lcvRails > 0 && s.lcvFree === (R.chance(0.7) ? 1 : 0)); // mostly one free rail: the auto-queue path (widened at the 2026-11-30 master sync)
             const one = R.pick(fit.length && R.chance(0.8) ? fit : mine);
-            ships = ships.filter((s) => !(s.userid === 1 && !s.flight));
+            const lcvSel = !!sel && String(sel.hangarRequired).toLowerCase() === 'lcvs';
+            ships = ships.filter((s) => !(!s.flight && (s.userid === 1 || (lcvSel && s.lcvRails > 0)))); // an LCV's stack: no other rail carriers either
             if (one) ships.push(one);
         } else if (forced) for (const s of mine) if (!ships.includes(s) && R.chance(0.3)) ships.push(s);
-        const hex = R.chance(0.85) ? new Offset(R.int(-1, 1), R.int(-1, 1)) : new Offset(R.pick(fx.pool).pos);
+        const hex = R.chance(forced ? 0.6 : 0.8) ? new Offset(R.int(-1, 1), R.int(-1, 1)) : new Offset((ps.selectedShip && ps.selectedShip.pos && R.chance(0.7) ? ps.selectedShip : R.pick(fx.pool)).pos); // sometimes the selected unit's own hex
         const payload: Any = { hex, entity: R.pick([null, 'e']) };
         const selectedArg = R.pick([ps.selectedShip, null]);
         const noStrategy = !forced && R.chance(0.04);

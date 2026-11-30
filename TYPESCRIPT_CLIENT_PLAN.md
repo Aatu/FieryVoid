@@ -210,6 +210,7 @@ Record each sync with `master`: the upstream commit merged up to, and which old-
 | Date | Synced to `master` commit | Old-client changes ported |
 |---|---|---|
 | 2026-11-27 | `72ea66069` (branch point) | — |
+| 2026-11-30 | `ba216207c` (53 commits, 18 touching the client) | `officers.js` (a summary text), `savedFleets.js` (lobby notice), `ajaxInterface.js` (`autoComposeCpuFleet`, the lobby's per-slot saveable rule, one points filter), `UI/SelectFromShips.js` and `DeploymentPhaseStrategy.js` (fighters no longer stack in deployment), `UI/fighterMissionPicker.js` (Propagate, stays open after a pick, clear-spot placement), `UI/ShipTooltip.js` (card zoom, profile arcs, OSAT facing, toned colours, base rates). Unported files changed too: `gamelobby.js`, `games.js`, `UI/createGame.js`, three React files. |
 
 ---
 

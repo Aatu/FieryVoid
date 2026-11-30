@@ -397,7 +397,7 @@ export async function runWorld(world: World, seed: number, mode: Mode, rounds: n
         if (k === 'gamephase') g.gamephase = v = R.pick<Any>([1, 1, 2, 3, 4, -2, -2, '1', '-2']);
         else if (k === 'turn') g.turn = v = R.pick([g.turn, g.turn + 1, g.turn - 1]);
         else if (k === 'submiting' || k === 'submitingGames' || k === 'pollActive') S[k] = v = R.chance(0.4);
-        else if (k === "selectedSlot") g.selectedSlot = v = R.pick<Any>([null, 1, 2, 2, "2"]);
+        else if (k === "selectedSlot") g.selectedSlot = v = R.pick<Any>([null, 1, 2, 2, "2", undefined]);
         else if (k === 'waiting') g.waiting = v = R.pick<Any>([true, true, false, undefined, 0]);
         else if (k === 'hidden') env.hidden = v = R.chance(0.5);
         else if (k === 'gameid') g.gameid = v = R.pick([77, 77, 0]);
@@ -434,7 +434,8 @@ export async function runWorld(world: World, seed: number, mode: Mode, rounds: n
     const payloadAction = async () => {
         const which = R.pick(['construcGamedata', 'construcGamedata', 'submitGamedata', 'submitGamedata', 'constructSavedShips', 'constructSavedShips', 'submitSavedFleet', 'submitSavedFleet',
             'construcGamedata2', 'isSaveableFleetShip', 'isSaveableDockedShip', 'isDepartedWithCarrier', 'groupSaveableShips', 'fleetPointsTotal', 'summariseGroup', 'missileCraft',
-            'getGateSignalOrders', 'getGateSignalOrders', 'successSubmit', 'successRequest', 'errorAjax', 'showBlockingOverlay', 'hideBlockingOverlay']);
+            'getGateSignalOrders', 'getGateSignalOrders', 'successSubmit', 'successRequest', 'errorAjax', 'showBlockingOverlay', 'hideBlockingOverlay',
+            'autoComposeCpuFleet', 'autoComposeCpuFleet']); // autoComposeCpuFleet: added upstream, ported at the 2026-11-30 master sync
         const shipsStep = ['construcGamedata', 'submitGamedata', 'construcGamedata2'].includes(which);
         const args: Record<string, () => unknown[]> = {
             construcGamedata: () => [], submitGamedata: () => [], construcGamedata2: () => [],
@@ -447,7 +448,8 @@ export async function runWorld(world: World, seed: number, mode: Mode, rounds: n
             successSubmit: () => [R.pick<Any>([{}, { error: 'x' }, { a: 1 }])],
             successRequest: () => [R.pick<Any>([null, undefined, {}, { error: 'x' }, { error: 'Omitting required data' }, { chatIds: [1] }, { chatIds: [], error: 'y' }])],
             errorAjax: () => [R.pick<Any>([null, { status: 500 }]), R.pick<Any>([null, 'timeout']), R.pick<Any>(['E', undefined])],
-            showBlockingOverlay: () => [], hideBlockingOverlay: () => []
+            showBlockingOverlay: () => [], hideBlockingOverlay: () => [],
+            autoComposeCpuFleet: () => [R.int(0, 4), R.pick<Any>([null, 'Narn Regime', '', undefined]), cb('composed')]
         };
         await call(which, args[which]!(), shipsStep);
     };

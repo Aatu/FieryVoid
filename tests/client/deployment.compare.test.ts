@@ -133,6 +133,23 @@ const extension = (variant: { toDeploy: boolean; wave: boolean }): Extension => 
             select(sel);
             step(`ships ${sel} ${ids}`, () => strategy.onShipsClicked(ids.map(byId), { hex: hex(-14, 0), shiftKey: true }));
         }
+        // Fighters no longer stack (master sync 2026-11-30, upstream 2026-11-20): a flight onto a ship's or a flight's
+        // hex, a ship onto a flight's, a unit onto its own hex (it lists itself), each by plain and shift click, by
+        // hex and by ship; and shift-click groups whose drop is now refused, so they fall through to the picker.
+        const at = (id: number) => { const p = byId(id).movement[byId(id).movement.length - 1].position; return hex(p.q, p.r); };
+        for (const [sel, onto] of [[13, 1], [13, 4], [13, 12], [13, 13], [1, 13], [1, 1], [4, 13], [5, 13]] as number[][]) {
+            select(sel!);
+            step(`stack hex ${sel}->${onto}`, () => strategy.onHexClicked({ hex: at(onto!) }));
+            for (const shift of [false, true]) {
+                select(sel!);
+                vi.advanceTimersByTime(500);
+                step(`stack ship ${sel}->${onto} ${shift}`, () => strategy.onShipClicked(byId(onto!), { hex: at(onto!), shiftKey: shift }));
+            }
+        }
+        for (const [sel, ids] of [[13, [1]], [13, [12]], [13, [13, 4]], [4, [1, 2]]] as [number, number[]][]) {
+            select(sel);
+            step(`stack ships ${sel} ${ids}`, () => strategy.onShipsClicked(ids.map(byId), { hex: at(ids[0]!), shiftKey: true }));
+        }
         step('autoPlace', () => strategy.autoPlaceArrivingReinforcements().map((s: Any) => s.id));
         step('createReplayUI 1', () => strategy.createReplayUI({ turn: 1 }));
         step('createReplayUI 3', () => strategy.createReplayUI({ turn: TURN }));
