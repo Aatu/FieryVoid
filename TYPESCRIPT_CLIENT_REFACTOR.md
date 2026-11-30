@@ -209,3 +209,9 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - SelectFromShips: `update()` and `addEntryElement()` are no-ops; `this.selectedShip` is stored but never read (the model uses `phaseStrategy.selectedShip`). The constructor is named `HexPicker`, published as `SelectFromShips`.
 - vortexFacing: the 350 ms `swallowDoubleEvent` window is shared by all three buttons, so a turn followed quickly by Ok is swallowed. gateSignal fixed exactly this with a per-control key.
 - Direct calls only: `vortexFacing.turn(step)` with |step| > 6 can leave a negative facing; `gateSignal.setHold(NaN)` stores NaN (both clamps compare false).
+
+### `UI/ShipTooltip.js`, `UI/shipTooltipMenu.js`, `UI/shipTooltipMovementMenu.js` (batch 41)
+- `ShipTooltipMenu.prototype.isEmpty` always throws: the base `openSCS` button has `condition: null`, `[].concat(null)` is `[null]`, so `null.call` throws. Its filter callback gets no `this` (conditions see `undefined`), and the name is inverted (true when there ARE visible buttons).
+- ShipTooltip: a dock with a `container` but a null `picker` throws in `show()` (`place()` null-checks the picker, the in-sheet path doesn't); `ships = []` throws in `buildModel`.
+- ShipTooltip's constructor tests `ships.length > 1` on the argument, not `this.ships`; a lone non-array ship works only because `undefined > 1` is false.
+- `uncontrolledInEffect`/`edfGroundedInEffect` compare `(crit.turn + 1) === gamedata.turn` strictly: a string crit turn ("3" + 1 = "31") never matches.

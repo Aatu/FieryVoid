@@ -108,6 +108,9 @@ import { createUI } from './UI/shipMovement';
 import { createSelectFromShips, type HexPickerConstructor } from './UI/SelectFromShips';
 import { createVortexFacing } from './UI/vortexFacing';
 import { createGateSignal } from './UI/gateSignal';
+import { createShipTooltip, type ShipTooltipConstructor } from './UI/ShipTooltip';
+import { createShipTooltipMenu, type ShipTooltipMenuConstructor } from './UI/shipTooltipMenu';
+import { createShipTooltipMovementMenu, type ShipTooltipMovementMenuConstructor } from './UI/shipTooltipMovementMenu';
 import {
     createFleetListManager, registerFleetListBootstrap, pointCostForPhpclass, dockedCraftStashValue,
     integratedFighterCarrierAdjust, isFullyReabsorbedIntegratedFlight, activeFlightValue
@@ -202,6 +205,9 @@ declare global {
         ShipMovementCallbacks: ShipMovementCallbacksConstructor;
         moveLock: ReturnType<typeof createMoveLock>;
         SelectFromShips: HexPickerConstructor;
+        ShipTooltip: ShipTooltipConstructor;
+        ShipTooltipMenu: ShipTooltipMenuConstructor;
+        ShipTooltipMovementMenu: ShipTooltipMovementMenuConstructor;
         fleetListManager: ReturnType<typeof createFleetListManager>;
         pointCostForPhpclass: typeof pointCostForPhpclass;
         dockedCraftStashValue: typeof dockedCraftStashValue;
@@ -524,6 +530,11 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/UI/shipMovement.js': (target) => { target.UI = createUI(); },
     // Game page only (batch 40). SelectFromShips' constructor is named HexPicker (its .name). vortexFacing.js
     // and gateSignal.js add their parts to window.UI, creating it if missing, as legacy did.
+    // Game page only (batch 41). ShipTooltipMenu stays a constructor function: the still-legacy Initial
+    // Orders, Fire and Ballistics menus call it with .call(this) and inherit through Object.create while loading.
+    'client/UI/ShipTooltip.js': (target) => { target.ShipTooltip = createShipTooltip(); },
+    'client/UI/shipTooltipMenu.js': (target) => { target.ShipTooltipMenu = createShipTooltipMenu(); },
+    'client/UI/shipTooltipMovementMenu.js': (target) => { target.ShipTooltipMovementMenu = createShipTooltipMovementMenu(target.ShipTooltipMenu); },
     'client/UI/SelectFromShips.js': (target) => { target.SelectFromShips = createSelectFromShips(); },
     'client/UI/vortexFacing.js': (target) => {
         target.UI = target.UI || {};

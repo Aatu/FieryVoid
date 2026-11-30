@@ -28,7 +28,6 @@ declare global {
         $: LegacyAny;
         jQuery: LegacyAny;
         /** client/UI/ShipTooltip.js */
-        ShipTooltip: LegacyAny;
         /** client/UI/fleetList.js */
         /** client/assetManager.js (its own deferred script, outside the legacy bundle) */
         AssetManager: LegacyAny;
@@ -46,8 +45,6 @@ declare global {
         ShipTooltipBallisticsMenu: LegacyAny;
         ShipTooltipFireMenu: LegacyAny;
         ShipTooltipInitialOrdersMenu: LegacyAny;
-        ShipTooltipMenu: LegacyAny;
-        ShipTooltipMovementMenu: LegacyAny;
         UIManager: LegacyAny;
         infowindow: LegacyAny;
         /** client/moveLock.js */

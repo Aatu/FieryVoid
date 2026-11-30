@@ -4,7 +4,7 @@ Port the FieryVoid browser client (the code loaded by `game.php` and `gamelobby.
 
 - **Branch:** `aava-new-client`
 - **Started:** 2026-11-27
-- **Status:** Phase 0 done. Swap plumbing done. 142 files ported (as of 2026-11-30), about 89% of the in-scope script files and about 84% of the lines (95.0k of the 113k lines; counted since batch 10 as the lines in the client scripts game.php and gamelobby.php load, vendored `client/lib` excluded; earlier figures were rougher). The big files are still ahead. The batch list is in section 5, Phase 3. Game-data fixtures (Phase 1) are waiting for test games from melkorium.
+- **Status:** Phase 0 done. Swap plumbing done. 145 files ported (as of 2026-11-30), about 91% of the in-scope script files and about 86% of the lines (97.6k of the 113k lines; counted since batch 10 as the lines in the client scripts game.php and gamelobby.php load, vendored `client/lib` excluded; earlier figures were rougher). The big files are still ahead. The batch list is in section 5, Phase 3. Game-data fixtures (Phase 1) are waiting for test games from melkorium.
 
 ---
 
@@ -162,12 +162,13 @@ Finished batches (details in `TYPESCRIPT_CLIENT_LOG.md`):
 - [x] Batch 38 (2026-11-30): `UI/shipMovement.js`, `ShipMovementCallbacks.js`, `moveLock.js` (game), the movement icons, their callbacks and movement locks.
 - [x] Batch 39 (2026-11-30): `UI/fleetList.js` (game and lobby), the INFO tab's fleet list.
 - [x] Batch 40 (2026-11-30): `UI/SelectFromShips.js`, `UI/vortexFacing.js`, `UI/gateSignal.js` (game), the hex stack picker and the vortex-facing and gate-signal controls.
+- [x] Batch 41 (2026-11-30): `UI/ShipTooltip.js`, `UI/shipTooltipMenu.js`, `UI/shipTooltipMovementMenu.js` (game), the ship card and its base menu.
 
 - Skipped on purpose:
   - `client/helper.js` is dead: every `<script>` tag for it is commented out.
   - `client/lib/seedRandom.js` is vendored third-party code (David Bau's seedrandom 2.2) that patches `Math.seedrandom`. Leave it legacy, or later replace it with the npm package after checking the random sequences match (they drive animations).
 - The `shipManager` namespaces are all ported (batches 16-19). `nebula.js` and `emStorm.js` mirror server rules over game data, so port them with the real-game fixtures.
-- [ ] Next candidates (2026-11-30: 28 files, 18.3k lines left, counted over everything game.php and gamelobby.php load outside `lib/`): the UI (`ShipTooltip` and its menus, `docViewer`, ...) and the lobby (`gamelobby.js` 7.0k, `lobbyEnhancements.js` 2.0k, `mapPreview`). Check each manager's load-time needs (the load-order rule) and who calls it as `X.call(this`. Testing balance (agreed 2026-11-29): one seeded comparison test per file, about 5 mutations aimed at the hand edits for mechanical ports, full mutation checks only where the port restructures code; class-specific logic the generic harness can't reach gets a targeted test (batch 27).
+- [ ] Next candidates (2026-11-30: 25 files, 15.8k lines left, counted over everything game.php and gamelobby.php load outside `lib/`): the UI (the remaining ship-tooltip menus (Fire, Initial Orders, Ballistics), `docViewer`, ...) and the lobby (`gamelobby.js` 7.0k, `lobbyEnhancements.js` 2.0k, `mapPreview`). Check each manager's load-time needs (the load-order rule) and who calls it as `X.call(this`. Testing balance (agreed 2026-11-29): one seeded comparison test per file, about 5 mutations aimed at the hand edits for mechanical ports, full mutation checks only where the port restructures code; class-specific logic the generic harness can't reach gets a targeted test (batch 27).
 - [ ] `model/`: base systems (`ship`, `shipSystem`, `systemFactory`, `EdfNetLinks` done in batch 20).
 - [ ] `systemFactory` registry and dropping the empty classes. Port the about 190 classes with real behaviour.
 - [ ] Managers: `ships`, `systems`, `power`, `ew`, `movement`, `weaponManager`, `criticals`, `damage`, `officers` …

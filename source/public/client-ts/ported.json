@@ -241,7 +241,10 @@
         "client/renderer/texture/HexagonTexture.js": [
             "HexagonTexture"
         ],
+        "client/UI/ShipTooltip.js": ["ShipTooltip"],
         "client/UI/SelectFromShips.js": ["SelectFromShips"],
+        "client/UI/shipTooltipMenu.js": ["ShipTooltipMenu"],
+        "client/UI/shipTooltipMovementMenu.js": ["ShipTooltipMovementMenu"],
         "client/ShipMovementCallbacks.js": ["ShipMovementCallbacks"],
         "client/model/hexagon/Cube.js": [
             "hexagon.Cube"
