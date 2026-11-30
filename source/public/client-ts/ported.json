@@ -241,6 +241,7 @@
         "client/renderer/texture/HexagonTexture.js": [
             "HexagonTexture"
         ],
+        "client/ShipMovementCallbacks.js": ["ShipMovementCallbacks"],
         "client/model/hexagon/Cube.js": [
             "hexagon.Cube"
         ],
@@ -310,7 +311,9 @@
         "client/mineSweep.js": [
             "mineSweep"
         ],
+        "client/moveLock.js": ["moveLock"],
         "client/power.js": [],
+        "client/UI/shipMovement.js": ["UI"],
         "client/UI/gameInfo.js": [
             "gameInfoManager"
         ],

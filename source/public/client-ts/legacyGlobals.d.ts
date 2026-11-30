@@ -37,7 +37,6 @@ declare global {
         textureQueue: Array<() => void>;
         activeTextureLoads: number;
         /** client/UI/*.js: the UI namespace (shipMovement and friends) */
-        UI: LegacyAny;
         /** client/model/ShipSystem/thruster.js: a system class, for instanceof */
         /** client/model/weapon/*.js: the Sensor Charge Transceiver class, when this build has it */
         SensorChargeTransceiver: LegacyAny;
@@ -46,7 +45,6 @@ declare global {
         fvFeatures: LegacyAny;
         ReplayUI: LegacyAny;
         SelectFromShips: LegacyAny;
-        ShipMovementCallbacks: LegacyAny;
         ShipTooltipBallisticsMenu: LegacyAny;
         ShipTooltipFireMenu: LegacyAny;
         ShipTooltipInitialOrdersMenu: LegacyAny;
@@ -55,7 +53,6 @@ declare global {
         UIManager: LegacyAny;
         infowindow: LegacyAny;
         /** client/moveLock.js */
-        moveLock: LegacyAny;
         /** client/lobbyEnhancements.js (lobby only) */
         lobbyEnhancements: LegacyAny;
         /** the React ship window manager (UI bundle) */

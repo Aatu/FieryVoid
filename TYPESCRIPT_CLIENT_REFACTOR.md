@@ -180,3 +180,15 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - The 300-poll stop is practically unreachable (after 40 polls the delay is 30 minutes).
 - `summariseGroup` reads `battleDamage` bare (unguarded); its callers check first.
 - Dead code: `construcGamedata2`, `startPollingGames`, `lastRequestTimeGames` (written, never read), and the commented-out old `_sendRequest`/`ajaxWithRetry` (lines 262-320).
+
+### `UI/shipMovement.js`, `ShipMovementCallbacks.js`, `moveLock.js` (batch 38)
+- Gravitic turn: the RIGHT icon is gated on `canGraviticTurn(ship, false)` (the left side's question). Likely a bug; check with the rules owner.
+- Every draw creates a new `Image` whose load handler redraws the canvas whenever it fires: a late image from an earlier draw can paint over a later one.
+- Deployment (phase -1) draws the move icon twice, and `canChangeSpeed` is asked three times per draw.
+- `eventmask` is dead and always throws (`cancelEvent` exists only inside `initMoveUI`). The port keeps the ReferenceError via `legacyBareGlobal`.
+- `drawShipMovementUI` reads `shipX`/`shipY` it never uses; the read throws a TypeError for a ship with no movement rows.
+- An unknown icon state makes the label `undefined`: `.attr(name, undefined)` becomes a getter and the chained `.data(...)` throws.
+- `checkUITimeout`'s 100 ms window is shared by every icon and by the callbacks' evade/pivot/move checks: a click within 100 ms of any other icon click is silently ignored.
+- `rotateleft` passes `right = true` (both files) - reads backwards; `rotateCallback` calls `stopPropagation` twice.
+- `ShipMovementCallbacks` reads the deprecated global `event.which` instead of its handler's own event (undefined outside a real event: throws).
+- `drawShipMovementUI` declares `var icon` four times in one function (one variable in legacy).

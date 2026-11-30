@@ -102,6 +102,9 @@ import { createEw } from './ew';
 import { createNebula } from './nebula';
 import { createEmStorm } from './emStorm';
 import { createAjaxInterface, registerAjaxInterfaceBootstrap } from './ajaxInterface';
+import { createShipMovementCallbacks, type ShipMovementCallbacksConstructor } from './ShipMovementCallbacks';
+import { createMoveLock } from './moveLock';
+import { createUI } from './UI/shipMovement';
 import { createDeclarations, registerDeclarationsBootstrap } from './declarations';
 import { createFighterMissions } from './fighterMissions';
 import { createBattleDamage } from './battleDamage';
@@ -189,6 +192,11 @@ declare global {
         nebula: ReturnType<typeof createNebula>;
         emStorm: ReturnType<typeof createEmStorm>;
         ajaxInterface: ReturnType<typeof createAjaxInterface>;
+        ShipMovementCallbacks: ShipMovementCallbacksConstructor;
+        moveLock: ReturnType<typeof createMoveLock>;
+        // UI/shipMovement.js creates it; the still-legacy vortexFacing.js and gateSignal.js add to it.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        UI: any;
         declarations: ReturnType<typeof createDeclarations>;
         fighterMissions: ReturnType<typeof createFighterMissions>;
         // Batch 30.
@@ -495,6 +503,11 @@ const fileLoaders: Record<string, (target: Window) => void> = {
         registerSavedOrdersBootstrap();
     },
     'client/mineSweep.js': (target) => { target.mineSweep = createMineSweep(); },
+    // Game page only (batch 38): the movement UI. shipMovement.js ASSIGNS window.UI; vortexFacing.js and
+    // gateSignal.js (still legacy, loaded later) add their parts to it.
+    'client/ShipMovementCallbacks.js': (target) => { target.ShipMovementCallbacks = createShipMovementCallbacks(); },
+    'client/moveLock.js': (target) => { target.moveLock = createMoveLock(); },
+    'client/UI/shipMovement.js': (target) => { target.UI = createUI(); },
     'client/power.js': (target) => { target.shipManager.power = createShipPower(); },
     'client/UI/gameInfo.js': (target) => { target.gameInfoManager = gameInfoManager; },
     // Replaces the browser's window.confirm (batch 35); the DOM typings keep the browser's type, hence the cast.
