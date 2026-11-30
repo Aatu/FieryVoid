@@ -39,7 +39,7 @@ try {
     if(ob_get_length()) ob_clean();
     http_response_code(500);
     echo json_encode([
-        'error' => $e->getMessage(),
+        'error' => Debug::clientMessage($e),
         'logid' => $logid
     ]);
 }

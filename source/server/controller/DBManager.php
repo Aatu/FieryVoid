@@ -2112,23 +2112,40 @@ class DBManager
 
     }
 
+    /* ⛔ SECURITY (2026-11-30) - EVERY VALUE IN $EW IS ATTACKER-CONTROLLED. The entries are built
+       from the browser's POST by ShipPayload::buildShip, and EW::validateEW() checks nothing, so
+       this used to splice raw client values into the SQL string: a reported, exploitable SQL
+       injection (any player, at Initial Orders, could read any table through the error text that
+       gamedata.php echoed back). Hence the prepared statement and the explicit casts.
+       ShipPayload now casts these fields too; this stays safe on its own regardless.
+       NEVER go back to building this INSERT by concatenation. */
     public function submitEW($gameid, $shipid, $EW, $turn)
     {
-        try {
+        $stmt = $this->connection->prepare("INSERT INTO `tac_ew` VALUES (null, ?, ?, ?, ?, ?, ?)");
+        if (!$stmt)
+            throw new Exception("DBManager:submitEW, prepare failed: " . $this->connection->error);
 
+        try {
             foreach ($EW as $entry) {
 
                 if ($entry->turn != $turn)
                     continue;
 
-                $sql = "INSERT INTO `tac_ew` VALUES (null, $gameid, " . $entry->shipid . ", $turn, '" . $entry->type . "', " . $entry->amount . ", " . $entry->targetid . ")";
+                $rowGameid   = (int)$gameid;
+                $rowShipid   = (int)$entry->shipid;
+                $rowTurn     = (int)$turn;
+                $rowType     = (string)$entry->type;
+                $rowAmount   = (int)$entry->amount;
+                $rowTargetid = (int)$entry->targetid;
 
-                $this->insert($sql);
+                $stmt->bind_param('iiisii', $rowGameid, $rowShipid, $rowTurn, $rowType, $rowAmount, $rowTargetid);
+
+                //Throw like the old $this->insert() did - a silently dropped EW row would be a lost order.
+                if (!$stmt->execute())
+                    throw new Exception("DBManager:submitEW, insert failed: " . $stmt->error);
             }
-
-        } catch (Exception $e) {
-
-            throw $e;
+        } finally {
+            $stmt->close();
         }
     }
 
