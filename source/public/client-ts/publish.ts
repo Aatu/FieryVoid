@@ -83,6 +83,7 @@ import { simultaneousMovementRule } from './gameRules/SimultaneousMovementRule';
 import { damageManager } from './damage';
 import { playerManager } from './player';
 import { gameInfoManager } from './UI/gameInfo';
+import { createConfirm } from './UI/confirm';
 import { createSettings, type Settings } from './Settings';
 import { uiEvents } from './uiEventRelay';
 import { webglHexGridRenderer } from './renderer/webglHexGridRenderer';
@@ -482,6 +483,8 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/mineSweep.js': (target) => { target.mineSweep = createMineSweep(); },
     'client/power.js': (target) => { target.shipManager.power = createShipPower(); },
     'client/UI/gameInfo.js': (target) => { target.gameInfoManager = gameInfoManager; },
+    // Replaces the browser's window.confirm (batch 35); the DOM typings keep the browser's type, hence the cast.
+    'client/UI/confirm.js': (target) => { (target as unknown as Record<string, unknown>).confirm = createConfirm(); },
     // The model core. ship.js defined a function declaration and a var; shipSystem.js five constructor functions,
     // whose prototypes the still-legacy system and weapon files extend while loading (so these must come first).
     'client/model/ship.js': (target) => {

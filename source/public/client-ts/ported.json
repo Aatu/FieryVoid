@@ -307,6 +307,9 @@
         "client/UI/gameInfo.js": [
             "gameInfoManager"
         ],
+        "client/UI/confirm.js": [
+            "confirm"
+        ],
         "client/model/ship.js": [
             "cpdApplyShieldAdaptation",
             "Ship"
@@ -1253,6 +1256,9 @@
         ],
         "client/hangarShared.js": [
             "HangarShared"
+        ],
+        "client/UI/confirm.js": [
+            "confirm"
         ],
         "client/UI/gameInfo.js": [
             "gameInfoManager"

@@ -23,6 +23,14 @@ Used for the big legacy files (TYPESCRIPT_CLIENT_LOG.md, batch 13 on). From the 
    one is new, so assignments no longer reach the outer one (batch 19: `doForcedPivot`, a real port bug). Look
    at each hit; where the outer value is read later, make the inner declaration a plain assignment.
 
+11. `python3 scripts/ts-port/tdz.py OUT.ts...` - `let`/`const` names that code can reach BEFORE their declaration line
+   (batch 35, confirm.js's hangar dialogs). Legacy `var` is hoisted: a function declared below `var x = ...` but called by
+   code above it reads `x` as undefined; as `let` it throws "Cannot access 'x' before initialization". Reports direct
+   earlier mentions and, the case that bit, nested named functions that read the name (directly or through other nested
+   functions) and are called before the declaration. Text based, so look at each hit: same-named block variables in
+   sibling blocks, calls only inside event handlers, and calls from methods that run after a module factory has finished
+   are false positives. A real hit becomes `let x: Any;` at the top of the function plus an assignment.
+
 Then check closures over loop variables (`let` gives one binding per iteration, `var` one shared),
 write the comparison test, and run a mutation check.
 
