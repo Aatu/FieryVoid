@@ -30,7 +30,6 @@ declare global {
         /** client/UI/ShipTooltip.js */
         ShipTooltip: LegacyAny;
         /** client/UI/fleetList.js */
-        fleetListManager: LegacyAny;
         /** client/assetManager.js (its own deferred script, outside the legacy bundle) */
         AssetManager: LegacyAny;
         /** Shared image-load queue, created on demand by webglSprite. */

@@ -37,7 +37,7 @@ function BrowserAnimation() { /* built-in */ }
 const LOAD_STUBS = {
     localStorage: { getItem: () => null, setItem: () => undefined },
     jQuery: () => undefined,
-    $: () => undefined, // declarations.js registers its ready handler as $(...) while loading
+    $: () => ({ on: () => undefined }), // declarations.js registers its ready handler as $(...) while loading; fleetList.js binds $(document).on(...)
     THREE: createFakeRenderer().THREE,
     AssetManager: { getSmartImagePath: (path: string) => path },
     Animation: BrowserAnimation,
@@ -127,6 +127,8 @@ describe.each(Object.keys(PAGES) as Page[])('%s page', (page) => {
         vi.spyOn(console, 'info').mockImplementation(() => {});
         const jQueryBefore = window.jQuery;
         window.jQuery = () => undefined; // gameOptions registers a ready handler while loading
+        const dollarBefore = window.$;
+        window.$ = () => ({ on: () => undefined }); // fleetList.js binds $(document).on(...) while loading
         window.THREE = createFakeRenderer().THREE; // webglSprite builds THREE objects while loading
         window.AssetManager = LOAD_STUBS.AssetManager; // ShipIcon asks it for image paths while loading
         (window as unknown as { Animation: unknown }).Animation = BrowserAnimation; // the browser's built-in, until Animation.js replaces it
@@ -136,6 +138,7 @@ describe.each(Object.keys(PAGES) as Page[])('%s page', (page) => {
         await import(`../../source/public/client-ts/entry/${page}.ts`);
 
         window.jQuery = jQueryBefore;
+        window.$ = dollarBefore;
         document.body.innerHTML = '';
         // Added names, plus the browser built-in the entry replaces (Animation).
         const added = [...windowGlobals()].filter((name) => (!before.has(name) || (name === 'Animation' && (window as unknown as { Animation: unknown }).Animation !== BrowserAnimation)) && name !== 'fvClientTs');
@@ -166,9 +169,12 @@ it('every published global has the same name / constructor name as the legacy on
     document.body.innerHTML = '<script id="spriteVertexShader"></script><script id="spriteFragmentShader"></script>';
     const jQueryBefore = window.jQuery;
     window.jQuery = () => undefined;
+    const dollarBefore = window.$;
+    window.$ = () => ({ on: () => undefined }); // fleetList.js binds $(document).on(...) while loading
     const ts = { Animation: BrowserAnimation } as Record<string, unknown>; // a window has the browser's built-in
     loadPortedFiles(files, ts as unknown as Window);
     window.jQuery = jQueryBefore;
+    window.$ = dollarBefore;
     document.body.innerHTML = '';
     const nameOf = (value: unknown): string => typeof value === 'function'
         ? `function ${value.name}`
@@ -193,9 +199,12 @@ it('no remaining legacy file .call()s or .apply()s a ported constructor that bec
     document.body.innerHTML = '<script id="spriteVertexShader"></script><script id="spriteFragmentShader"></script>';
     const jQueryBefore = window.jQuery;
     window.jQuery = () => undefined;
+    const dollarBefore = window.$;
+    window.$ = () => ({ on: () => undefined }); // fleetList.js binds $(document).on(...) while loading
     const ts = { Animation: BrowserAnimation } as Record<string, unknown>; // a window has the browser's built-in
     loadPortedFiles(Object.keys(pageFiles('game')), ts as unknown as Window);
     window.jQuery = jQueryBefore;
+    window.$ = dollarBefore;
     document.body.innerHTML = '';
     const offenders: string[] = [];
     for (const [name, value] of Object.entries(ts)) {

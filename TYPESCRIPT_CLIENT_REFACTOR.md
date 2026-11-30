@@ -192,3 +192,12 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `rotateleft` passes `right = true` (both files) - reads backwards; `rotateCallback` calls `stopPropagation` twice.
 - `ShipMovementCallbacks` reads the deprecated global `event.which` instead of its handler's own event (undefined outside a real event: throws).
 - `drawShipMovementUI` declares `var icon` four times in one function (one variable in legacy).
+
+### `UI/fleetList.js` (batch 39)
+- `applyView`'s "No units in this game." message can never show: a fleet block is hidden only under a team filter or On-map-only, so with no filter a fleet is always visible, and with no blocks the message is "No fleet data yet."
+- Mine rows show and sort by the plain combined value, but the header total adds the 100-point premium and the class surcharge and uses only the first mine's combat value: rows and header don't sum. `rawTotalMineCost` is recomputed inside every group's loop (same result each time).
+- `displayFleetLists` throws on the lobby whenever slots exist (no `#logtemplates`); unguarded, presumably never called there.
+- `updateFleetReadiness` calls `displayFleetLists` once per matching slot (a two-slot player refreshes twice).
+- Calling `createFleetList` again appends a duplicate block and binds a second click handler; only `displayFleetLists`' `initialized` guards it.
+- `jQuery(function () { });` at the top of the file is an empty ready handler.
+- `createFleetList` declares `var ship` in its first loop and reassigns it (undeclared) in a later one; the five helpers are page globals only because they are top-level function declarations.

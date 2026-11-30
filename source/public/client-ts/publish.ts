@@ -105,6 +105,10 @@ import { createAjaxInterface, registerAjaxInterfaceBootstrap } from './ajaxInter
 import { createShipMovementCallbacks, type ShipMovementCallbacksConstructor } from './ShipMovementCallbacks';
 import { createMoveLock } from './moveLock';
 import { createUI } from './UI/shipMovement';
+import {
+    createFleetListManager, registerFleetListBootstrap, pointCostForPhpclass, dockedCraftStashValue,
+    integratedFighterCarrierAdjust, isFullyReabsorbedIntegratedFlight, activeFlightValue
+} from './UI/fleetList';
 import { createDeclarations, registerDeclarationsBootstrap } from './declarations';
 import { createFighterMissions } from './fighterMissions';
 import { createBattleDamage } from './battleDamage';
@@ -194,6 +198,12 @@ declare global {
         ajaxInterface: ReturnType<typeof createAjaxInterface>;
         ShipMovementCallbacks: ShipMovementCallbacksConstructor;
         moveLock: ReturnType<typeof createMoveLock>;
+        fleetListManager: ReturnType<typeof createFleetListManager>;
+        pointCostForPhpclass: typeof pointCostForPhpclass;
+        dockedCraftStashValue: typeof dockedCraftStashValue;
+        integratedFighterCarrierAdjust: typeof integratedFighterCarrierAdjust;
+        isFullyReabsorbedIntegratedFlight: typeof isFullyReabsorbedIntegratedFlight;
+        activeFlightValue: typeof activeFlightValue;
         // UI/shipMovement.js creates it; the still-legacy vortexFacing.js and gateSignal.js add to it.
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         UI: any;
@@ -509,6 +519,17 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/moveLock.js': (target) => { target.moveLock = createMoveLock(); },
     'client/UI/shipMovement.js': (target) => { target.UI = createUI(); },
     'client/power.js': (target) => { target.shipManager.power = createShipPower(); },
+    // Game and lobby (batch 39). fleetList.js's five top-level function declarations were globals too; its
+    // ready handlers and the delegated .confirm ship-name click are registered by the bootstrap.
+    'client/UI/fleetList.js': (target) => {
+        target.pointCostForPhpclass = pointCostForPhpclass;
+        target.dockedCraftStashValue = dockedCraftStashValue;
+        target.integratedFighterCarrierAdjust = integratedFighterCarrierAdjust;
+        target.isFullyReabsorbedIntegratedFlight = isFullyReabsorbedIntegratedFlight;
+        target.activeFlightValue = activeFlightValue;
+        target.fleetListManager = createFleetListManager();
+        registerFleetListBootstrap();
+    },
     'client/UI/gameInfo.js': (target) => { target.gameInfoManager = gameInfoManager; },
     // Replaces the browser's window.confirm (batch 35); the DOM typings keep the browser's type, hence the cast.
     'client/UI/confirm.js': (target) => { (target as unknown as Record<string, unknown>).confirm = createConfirm(); },

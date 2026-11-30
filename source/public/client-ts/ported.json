@@ -314,6 +314,7 @@
         "client/moveLock.js": ["moveLock"],
         "client/power.js": [],
         "client/UI/shipMovement.js": ["UI"],
+        "client/UI/fleetList.js": ["fleetListManager", "pointCostForPhpclass", "dockedCraftStashValue", "integratedFighterCarrierAdjust", "isFullyReabsorbedIntegratedFlight", "activeFlightValue"],
         "client/UI/gameInfo.js": [
             "gameInfoManager"
         ],
@@ -1271,6 +1272,7 @@
         "client/UI/confirm.js": [
             "confirm"
         ],
+        "client/UI/fleetList.js": ["fleetListManager", "pointCostForPhpclass", "dockedCraftStashValue", "integratedFighterCarrierAdjust", "isFullyReabsorbedIntegratedFlight", "activeFlightValue"],
         "client/UI/gameInfo.js": [
             "gameInfoManager"
         ],
