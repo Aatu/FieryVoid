@@ -18,10 +18,6 @@ declare global {
         /** client/model/system/baseSystems.js */
         AbbaiShieldProjector: LegacyAny;
         ShieldReinforcement: LegacyAny;
-        /** client/emStorm.js (game page only) */
-        emStorm: LegacyAny;
-        /** client/nebula.js (game page only) */
-        nebula: LegacyAny;
         /** Static ship blueprints, faction -> phpclass (game page only; not set on the lobby). */
         staticShips: LegacyAny;
         /** Line-of-sight ruler group, created on demand by mathlib.drawRuler. */

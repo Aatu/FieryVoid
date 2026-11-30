@@ -4,7 +4,7 @@ Port the FieryVoid browser client (the code loaded by `game.php` and `gamelobby.
 
 - **Branch:** `aava-new-client`
 - **Started:** 2026-11-27
-- **Status:** Phase 0 done. Swap plumbing done. 132 files ported (as of 2026-11-30), about 83% of the in-scope script files and about 77% of the lines (87.1k of the 113k lines; counted since batch 10 as the lines in the client scripts game.php and gamelobby.php load, vendored `client/lib` excluded; earlier figures were rougher). The big files are still ahead. The batch list is in section 5, Phase 3. Game-data fixtures (Phase 1) are waiting for test games from melkorium.
+- **Status:** Phase 0 done. Swap plumbing done. 134 files ported (as of 2026-11-30), about 84% of the in-scope script files and about 77% of the lines (87.3k of the 113k lines; counted since batch 10 as the lines in the client scripts game.php and gamelobby.php load, vendored `client/lib` excluded; earlier figures were rougher). The big files are still ahead. The batch list is in section 5, Phase 3. Game-data fixtures (Phase 1) are waiting for test games from melkorium.
 
 ---
 
@@ -157,12 +157,13 @@ Finished batches (details in `TYPESCRIPT_CLIENT_LOG.md`):
 - [x] Batch 33 (2026-11-29): `officers.js` (game and lobby), 333 methods.
 - [x] Batch 34 (2026-11-30): `weaponManager.js` (game), 180 methods plus the two hit-chance tooltip helpers.
 - [x] Batch 35 (2026-11-30): `UI/confirm.js` (game and lobby), 137 dialog methods; found the hoisted-`var` (TDZ) bug class, new `tdz.py`.
+- [x] Batch 36 (2026-11-30): `nebula.js` and `emStorm.js` (game), the client halves of the two terrain rules.
 
 - Skipped on purpose:
   - `client/helper.js` is dead: every `<script>` tag for it is commented out.
   - `client/lib/seedRandom.js` is vendored third-party code (David Bau's seedrandom 2.2) that patches `Math.seedrandom`. Leave it legacy, or later replace it with the npm package after checking the random sequences match (they drive animations).
 - The `shipManager` namespaces are all ported (batches 16-19). `nebula.js` and `emStorm.js` mirror server rules over game data, so port them with the real-game fixtures.
-- [ ] Next candidates (2026-11-30: 38 files, 26k lines left, counted over everything game.php and gamelobby.php load outside `lib/`): the UI (`ShipTooltip` and its menus, `SelectFromShips`, `fleetList`, `shipMovement`, `docViewer`, ...), `ajaxInterface.js` (1.8k) and the lobby (`gamelobby.js` 7.0k, `lobbyEnhancements.js` 2.0k, `mapPreview`). Check each manager's load-time needs (the load-order rule) and who calls it as `X.call(this`. Testing balance (agreed 2026-11-29): one seeded comparison test per file, about 5 mutations aimed at the hand edits for mechanical ports, full mutation checks only where the port restructures code; class-specific logic the generic harness can't reach gets a targeted test (batch 27).
+- [ ] Next candidates (2026-11-30: 36 files, 26k lines left, counted over everything game.php and gamelobby.php load outside `lib/`): the UI (`ShipTooltip` and its menus, `SelectFromShips`, `fleetList`, `shipMovement`, `docViewer`, ...), `ajaxInterface.js` (1.8k) and the lobby (`gamelobby.js` 7.0k, `lobbyEnhancements.js` 2.0k, `mapPreview`). Check each manager's load-time needs (the load-order rule) and who calls it as `X.call(this`. Testing balance (agreed 2026-11-29): one seeded comparison test per file, about 5 mutations aimed at the hand edits for mechanical ports, full mutation checks only where the port restructures code; class-specific logic the generic harness can't reach gets a targeted test (batch 27).
 - [ ] `model/`: base systems (`ship`, `shipSystem`, `systemFactory`, `EdfNetLinks` done in batch 20).
 - [ ] `systemFactory` registry and dropping the empty classes. Port the about 190 classes with real behaviour.
 - [ ] Managers: `ships`, `systems`, `power`, `ew`, `movement`, `weaponManager`, `criticals`, `damage`, `officers` …

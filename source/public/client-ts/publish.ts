@@ -99,6 +99,8 @@ import { createShipCriticals } from './criticals';
 import { createShipSystems } from './systems';
 import { createShipPower } from './power';
 import { createEw } from './ew';
+import { createNebula } from './nebula';
+import { createEmStorm } from './emStorm';
 import { createDeclarations, registerDeclarationsBootstrap } from './declarations';
 import { createFighterMissions } from './fighterMissions';
 import { createBattleDamage } from './battleDamage';
@@ -182,6 +184,9 @@ declare global {
         gameInfoManager: typeof gameInfoManager;
         // The game managers (batch 29), fresh objects per load (they hold UI state).
         ew: ReturnType<typeof createEw>;
+        // Batch 36.
+        nebula: ReturnType<typeof createNebula>;
+        emStorm: ReturnType<typeof createEmStorm>;
         declarations: ReturnType<typeof createDeclarations>;
         fighterMissions: ReturnType<typeof createFighterMissions>;
         // Batch 30.
@@ -444,6 +449,8 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/mathlib.js': (target) => { target.mathlib = mathlib; },
     'client/model/EdfNetLinks.js': (target) => { target.EdfNetLinks = createEdfNetLinks(); },
     // Game page only (batch 29). Plain object literals in legacy; nothing they touch runs while loading.
+    'client/nebula.js': (target) => { target.nebula = createNebula(); },   // game only (batch 36)
+    'client/emStorm.js': (target) => { target.emStorm = createEmStorm(); },
     'client/ew.js': (target) => { target.ew = createEw(); },
     // weaponManager.js also defined two top-level function declarations (the hit-chance tooltip handlers).
     'client/weaponManager.js': (target) => {

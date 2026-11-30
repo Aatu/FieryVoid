@@ -259,6 +259,12 @@
         "client/model/EdfNetLinks.js": [
             "EdfNetLinks"
         ],
+        "client/nebula.js": [
+            "nebula"
+        ],
+        "client/emStorm.js": [
+            "emStorm"
+        ],
         "client/ew.js": [
             "ew"
         ],
