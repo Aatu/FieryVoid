@@ -1,11 +1,11 @@
 /**
  * Shared scenario for the ship card comparison tests (shipTooltip.compare.test.ts, shipTooltipMenu.compare.test.ts):
- * client/UI/ShipTooltip.js, shipTooltipMenu.js and shipTooltipMovementMenu.js against their TS ports, with the
- * still-legacy shipTooltipInitialOrdersMenu.js and shipTooltipFireMenu.js loaded on top of each world's base menu.
+ * client/UI/ShipTooltip.js, shipTooltipMenu.js, shipTooltipInitialOrdersMenu.js, shipTooltipFireMenu.js and
+ * shipTooltipMovementMenu.js against their TS ports (the two phase menus since batch 43; before, the TS world ran
+ * their legacy files on top of the TS base menu).
  *
- * The legacy world runs all five files in page order in a vm sandbox. The TS world loads the three ported files
- * with loadPortedFiles (into the test's own global, as the page does) and then runs the two legacy menus with
- * vm.runInThisContext, so they subclass the TS ShipTooltipMenu through `.call(this)` / Object.create.
+ * The legacy world runs all five files in page order in a vm sandbox. The TS world loads the five ported files
+ * with loadPortedFiles (into the test's own global, as the page does).
  *
  * Collaborators are recorders built per world from the same seeded fixture (support/recorder), answering from the
  * ships' own fields: gamedata, shipManager (systems, criticals, movement and the rest), ew (a small per-world EW
@@ -17,12 +17,9 @@
  * ORDERS panel take no room), places rectangles from the inline left/top, and gives Range a text rectangle so the
  * EW indent is measured.
  */
-import fs from 'node:fs';
-import path from 'node:path';
-import vm from 'node:vm';
 import { vi } from 'vitest';
 import { loadPortedFiles } from '../../../source/public/client-ts/publish';
-import { createLegacyWorld, loadJQuery, PUBLIC_DIR } from './legacyWorld';
+import { createLegacyWorld, loadJQuery } from './legacyWorld';
 import { createRecorder, summarise } from './recorder';
 import { createRandom } from './random';
 
@@ -34,9 +31,8 @@ loadJQuery();
 export const jq: Any = (window as Any).jQuery;
 jq.fx.off = true;
 
-export const TS_FILES = ['client/UI/ShipTooltip.js', 'client/UI/shipTooltipMenu.js', 'client/UI/shipTooltipMovementMenu.js'];
-const LEGACY_MENUS = ['client/UI/shipTooltipInitialOrdersMenu.js', 'client/UI/shipTooltipFireMenu.js'];
-const PAGE_ORDER = ['client/UI/ShipTooltip.js', 'client/UI/shipTooltipMenu.js', ...LEGACY_MENUS, 'client/UI/shipTooltipMovementMenu.js'];
+const PAGE_ORDER = ['client/UI/ShipTooltip.js', 'client/UI/shipTooltipMenu.js', 'client/UI/shipTooltipInitialOrdersMenu.js', 'client/UI/shipTooltipFireMenu.js', 'client/UI/shipTooltipMovementMenu.js'];
+export const TS_FILES = PAGE_ORDER;
 
 export interface Env { log: unknown[]; stats: Record<string, number> }
 let active: Env = { log: [], stats: {} };
@@ -179,7 +175,7 @@ export function makeFixture(seed: number) {
                 { id: 4, name: 'scanner', outputType: 'EW', criticals: crits() }, null
             ];
             if (R.chance(0.3)) s.systems.push({ id: 6, name: 'BSGHybrid', criticals: crits() });
-            if (R.chance(0.3)) s.systems.push({ id: 7, name: 'hangar', hangarUsage: [{ flightSize: 2 }], output: 2, criticals: [] });
+            if (R.chance(0.3)) s.systems.push({ id: 7, name: Number(s.id) % 2 === 1 ? 'catapult' : 'hangar', hangarUsage: [{ flightSize: 2 }], output: 2, launchedThisTurn: Number(s.id) % 3, criticals: [] }); // batch 43: used at, below and above output
         } else {
             s.systems = R.chance(0.5) ? [] : undefined;
         }
@@ -255,6 +251,10 @@ export function makeCollaborators(fx: Fixture, spec: Spec, env: Env) {
         'gamedata.canTargetAlly()': (s: Any) => !!s.allyTarget,
         'gamedata.getPlayerTeam()': () => 1,
         'gamedata.isJumpGate()': (s: Any) => !!(s && s.gate),
+        // batch 43: the Initial Orders menu's gate buttons, so noGateSignalYet / hasGateSignal are reached
+        'gamedata.canSignalJumpGate()': (s: Any) => !!(s && s.gate && Number(s.id) % 2 === 0),
+        'gamedata.canSignalJumpGateForArrival()': (s: Any) => !!(s && s.gate && Number(s.id) % 3 !== 1),
+        'weaponManager.getGateSignalOrder()': (s: Any) => (s && s.gate && Number(s.id) % 4 < 2 ? { gate: s.id } : null),
         'shipManager.hasBetterInitive()': (a: Any, b: Any) => (b.iniative - a.iniative) || (Number(a.id) - Number(b.id)),
         'shipManager.systems.selectedShipHasSelectedWeapons()': () => state.weapons,
         'shipManager.systems.getSystemByName()': sysByName,
@@ -462,7 +462,6 @@ export function runTs(spec: Spec, driver: Driver, makeFx: (seed: number) => Fixt
         for (const k of GLOBAL_KEYS) set(k, k in C.globals ? C.globals[k] : undefined);
         set('innerWidth', 1600); set('innerHeight', 900);
         loadPortedFiles(TS_FILES, window);
-        for (const f of LEGACY_MENUS) vm.runInThisContext(fs.readFileSync(path.join(PUBLIC_DIR, f), 'utf8'), { filename: f });
         const world: World = { ST: w.ShipTooltip, Menu: w.ShipTooltipMenu, Move: w.ShipTooltipMovementMenu, Init: w.ShipTooltipInitialOrdersMenu, Fire: w.ShipTooltipFireMenu, set };
         const shape = shapeOf(world);
         driver(world, fx, spec, C, env);

@@ -112,6 +112,9 @@ import { createInfowindow } from './UI/infowindow';
 import { createShipTooltip, type ShipTooltipConstructor } from './UI/ShipTooltip';
 import { createShipTooltipMenu, type ShipTooltipMenuConstructor } from './UI/shipTooltipMenu';
 import { createShipTooltipMovementMenu, type ShipTooltipMovementMenuConstructor } from './UI/shipTooltipMovementMenu';
+import { createShipTooltipInitialOrdersMenu, type ShipTooltipInitialOrdersMenuConstructor } from './UI/shipTooltipInitialOrdersMenu';
+import { createShipTooltipFireMenu, publishShipTooltipFireMenuGlobals, type ShipTooltipFireMenuConstructor } from './UI/shipTooltipFireMenu';
+import { createShipTooltipBallisticsMenu, type ShipTooltipBallisticsMenuConstructor } from './UI/ShipTooltipBallisticsMenu';
 import {
     createFleetListManager, registerFleetListBootstrap, pointCostForPhpclass, dockedCraftStashValue,
     integratedFighterCarrierAdjust, isFullyReabsorbedIntegratedFlight, activeFlightValue
@@ -210,6 +213,83 @@ declare global {
         ShipTooltip: ShipTooltipConstructor;
         ShipTooltipMenu: ShipTooltipMenuConstructor;
         ShipTooltipMovementMenu: ShipTooltipMovementMenuConstructor;
+        ShipTooltipInitialOrdersMenu: ShipTooltipInitialOrdersMenuConstructor;
+        ShipTooltipFireMenu: ShipTooltipFireMenuConstructor;
+        ShipTooltipBallisticsMenu: ShipTooltipBallisticsMenuConstructor;
+        // Defined by shipTooltipFireMenu.js, inside its IIFE and after it.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        hangarBoxesPerCraftFromUnitSize: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        hangarBoxesPerCraftForEntry: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        flightRegeneratesWhileDocked: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        flightFullRosterCount: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        hangarBoxesForQueuedCraft: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        hangarUsedBoxesOnBay: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        findEligibleCarriersForDock: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        findEligibleFlightsForDocking: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        isLCVRailSystem: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        lcvRailFree: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        lcvRailLaunchable: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        hasLaunchableLCVRail: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        hasLaunchableFighterHangar: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        lcvRemainingThrust: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        findEligibleLCVRailsForDock: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        findEligibleLCVsForRecover: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        lcvQueuedDockRail: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        clearQueuedLcvDock: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        lcvRailLabel: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        isDockingBaySystem: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        bayShipBoxes: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        bayOrderBoxes: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        bayOrderClass: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        bayShipOrderFor: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        bayShipClassThisTurn: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        bayShipRateLeft: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        bayFreeBoxesForShips: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        bayCanTakeShipNow: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        isShipDockableInSomeBay: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        findEligibleBaysForShipDock: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        findEligibleBayShipsForRecover: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        bayQueuedDock: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        clearQueuedBayShipDock: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        bayLaunchableShips: (...args: any[]) => any;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        hasLaunchableBayShip: (...args: any[]) => any;
+        // baseSystems.js (batch 27), read by the Initial Orders menu.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ElintScanner: any;
         fleetListManager: ReturnType<typeof createFleetListManager>;
         pointCostForPhpclass: typeof pointCostForPhpclass;
         dockedCraftStashValue: typeof dockedCraftStashValue;
@@ -536,7 +616,13 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     // Orders, Fire and Ballistics menus call it with .call(this) and inherit through Object.create while loading.
     'client/UI/ShipTooltip.js': (target) => { target.ShipTooltip = createShipTooltip(); },
     'client/UI/shipTooltipMenu.js': (target) => { target.ShipTooltipMenu = createShipTooltipMenu(); },
+    // Batch 43: the Initial Orders and Fire menus build on the TS base menu like the Movement menu. The Fire
+    // menu reads target.HangarShared and writes six hangar helpers onto the target while loading, then
+    // defines thirty more after its IIFE (publishShipTooltipFireMenuGlobals).
+    'client/UI/shipTooltipInitialOrdersMenu.js': (target) => { target.ShipTooltipInitialOrdersMenu = createShipTooltipInitialOrdersMenu(target.ShipTooltipMenu); },
+    'client/UI/shipTooltipFireMenu.js': (target) => { target.ShipTooltipFireMenu = createShipTooltipFireMenu(target.ShipTooltipMenu, target); publishShipTooltipFireMenuGlobals(target); },
     'client/UI/shipTooltipMovementMenu.js': (target) => { target.ShipTooltipMovementMenu = createShipTooltipMovementMenu(target.ShipTooltipMenu); },
+    'client/UI/ShipTooltipBallisticsMenu.js': (target) => { target.ShipTooltipBallisticsMenu = createShipTooltipBallisticsMenu(); },
     'client/UI/SelectFromShips.js': (target) => { target.SelectFromShips = createSelectFromShips(); },
     'client/UI/vortexFacing.js': (target) => {
         target.UI = target.UI || {};

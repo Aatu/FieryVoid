@@ -244,7 +244,10 @@
         "client/UI/ShipTooltip.js": ["ShipTooltip"],
         "client/UI/SelectFromShips.js": ["SelectFromShips"],
         "client/UI/shipTooltipMenu.js": ["ShipTooltipMenu"],
+        "client/UI/shipTooltipInitialOrdersMenu.js": ["ShipTooltipInitialOrdersMenu"],
+        "client/UI/shipTooltipFireMenu.js": ["ShipTooltipFireMenu", "hangarBoxesPerCraftFromUnitSize", "hangarBoxesPerCraftForEntry", "flightRegeneratesWhileDocked", "flightFullRosterCount", "hangarBoxesForQueuedCraft", "hangarUsedBoxesOnBay", "findEligibleCarriersForDock", "findEligibleFlightsForDocking", "isLCVRailSystem", "lcvRailFree", "lcvRailLaunchable", "hasLaunchableLCVRail", "hasLaunchableFighterHangar", "lcvRemainingThrust", "findEligibleLCVRailsForDock", "findEligibleLCVsForRecover", "lcvQueuedDockRail", "clearQueuedLcvDock", "lcvRailLabel", "isDockingBaySystem", "bayShipBoxes", "bayOrderBoxes", "bayOrderClass", "bayShipOrderFor", "bayShipClassThisTurn", "bayShipRateLeft", "bayFreeBoxesForShips", "bayCanTakeShipNow", "isShipDockableInSomeBay", "findEligibleBaysForShipDock", "findEligibleBayShipsForRecover", "bayQueuedDock", "clearQueuedBayShipDock", "bayLaunchableShips", "hasLaunchableBayShip"],
         "client/UI/shipTooltipMovementMenu.js": ["ShipTooltipMovementMenu"],
+        "client/UI/ShipTooltipBallisticsMenu.js": ["ShipTooltipBallisticsMenu"],
         "client/ShipMovementCallbacks.js": ["ShipMovementCallbacks"],
         "client/model/hexagon/Cube.js": [
             "hexagon.Cube"

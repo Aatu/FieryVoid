@@ -220,3 +220,14 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `informPhase` repeats the same `h.html("TURN " + turn + ": " + getPhasename())` for phases 1-5 in five separate ifs; any other phase leaves the previous heading.
 - `informFire` throws when the shooter, target or weapon is missing (no guards).
 - `model/weapon/dualWeapon.js` and `duoWeapon.js` are entirely commented out (and so are their script tags in game.php): delete both.
+
+### `UI/shipTooltipInitialOrdersMenu.js`, `UI/shipTooltipFireMenu.js`, `UI/ShipTooltipBallisticsMenu.js` (batch 43)
+- Initial Orders: `targetNotFlight` and `hasCCEW` are never used; `addOEW`/`removeOEW`'s `type = "OEW"` default is unreachable (every caller passes a type).
+- Ballistics: `this.hexagon` is never set, so `getAllBallisticsAgainst(ship, this.hexagon)` always passes undefined; `maxHitchance` is computed and never used; `hitChanceResult.note = ...` throws when `calculateHitChange` returns null (the blocks above it guard null); the range list matches `fireOrder.weaponid`/`shooterid` with `===`, so string ids drop out (minimum becomes null); a shooter with no ship icon and no homing hex throws inside the grouping and the whole INCOMING list fails; launch hexes are recomputed several times per shot; mixes `$` and `jQuery`.
+- Fire helpers, `clampHangarsToCap`: `if (take <= 0) continue` can't fire after the `running >= cap` break, and `if (total <= 0) continue` is dead (only hangars with capacity > 0 are added). The cap helpers are duplicated between the dock and recover closures.
+- Fire helpers: a queued order with count 0 costs a whole flight in the category cap (`o.count || f.flightSize || 1`) but nothing in the custom-fighter cap (`o.count || 0`). For regen flights the recover path checks the caps against living craft but bay capacity against the full roster.
+- `findEligibleFlightsForDocking` ignores `officers.mayRedlineLand` (a redline landing shows when docking from the flight but not when recovering from the carrier), reads the flight's last move twice, and its `rFlightHeading !== null` guard can never be false.
+- `bayFreeBoxesForShips` throws on a null `shipsDocked` entry (HangarShared and `bayLaunchableShips` skip it); `hangarUsedBoxesOnBay(null bay)` and `bayShipOrderFor(null)` throw.
+- `lcvRailLabel` on a non-rail system in a location with 2+ rails returns "LCV Rail <Loc> 0" (indexOf -1).
+- `bayShipClassThisTurn` returns at the first order not for the excluded ship; if its class resolves to '' the bay reads unclaimed even when a later order has a class.
+

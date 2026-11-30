@@ -42,9 +42,6 @@ declare global {
         _deploymentSprites: LegacyAny;
         fvFeatures: LegacyAny;
         ReplayUI: LegacyAny;
-        ShipTooltipBallisticsMenu: LegacyAny;
-        ShipTooltipFireMenu: LegacyAny;
-        ShipTooltipInitialOrdersMenu: LegacyAny;
         UIManager: LegacyAny;
         /** client/moveLock.js */
         /** client/lobbyEnhancements.js (lobby only) */
@@ -57,31 +54,12 @@ declare global {
         fvSavedOrders: LegacyAny;
         /** client/savedFleets.js */
         savedFleets: LegacyAny;
-        /** client/UI/shipTooltipFireMenu.js (window.X = function ...) */
-        flightRegeneratesWhileDocked: LegacyAny;
-        isLCVRailSystem: LegacyAny;
-        flightFullRosterCount: LegacyAny;
-        lcvRailLabel: LegacyAny;
-        bayFreeBoxesForShips: LegacyAny;
-        bayLaunchableShips: LegacyAny;
-        bayOrderBoxes: LegacyAny;
-        bayOrderClass: LegacyAny;
-        bayQueuedDock: LegacyAny;
-        bayShipBoxes: LegacyAny;
-        bayShipOrderFor: LegacyAny;
-        clearQueuedBayShipDock: LegacyAny;
-        clearQueuedLcvDock: LegacyAny;
-        findEligibleBayShipsForRecover: LegacyAny;
-        findEligibleBaysForShipDock: LegacyAny;
-        findEligibleCarriersForDock: LegacyAny;
-        findEligibleFlightsForDocking: LegacyAny;
-        findEligibleLCVRailsForDock: LegacyAny;
-        findEligibleLCVsForRecover: LegacyAny;
-        hangarUsedBoxesOnBay: LegacyAny;
-        hasLaunchableBayShip: LegacyAny;
-        lcvQueuedDockRail: LegacyAny;
-        lcvRailLaunchable: LegacyAny;
-        lcvRemainingThrust: LegacyAny;
+        /** the Initial Orders menu's officer pickers (client/UI/*Picker.js) */
+        FighterMissionPicker: LegacyAny;
+        AnalystPicker: LegacyAny;
+        ElectricianPicker: LegacyAny;
+        LuckyPicker: LegacyAny;
+        WarLeaderPicker: LegacyAny;
         /** client/buyHelp.js (lobby) */
         buyHelp: LegacyAny;
         /** client/UI/botPanel.js */
