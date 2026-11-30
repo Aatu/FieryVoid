@@ -240,3 +240,11 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - replayUI: `activate()` twice appends a second `#replayUI` (duplicate ids); truthy non-boolean `replayActive` is kept as is.
 - windowevents: the `navEntries.length` test is redundant under the try/catch; the ready handler binds `gamedata.onCommitClicked`/`onCancelClicked` unbound (their `this` is the button).
 
+### `UI/docViewer.js`, `UI/scenarioCard.js`, `savedFleets.js` (batch 45)
+- docViewer: in PAGE MODE, `init()` runs while loading and `build()` reads `ICON_*`/`EMBLEM` before their `var` lines run: the page-mode window is built with `undefined` icons.
+- docViewer `readLast` only falls back to `{}` when the parsed value is falsy: stored JSON like `"str"` or `5` makes `renderEntry`'s `last[cur.doc] = ...` throw (strict mode) inside a promise - an unhandled rejection, and the entry never renders.
+- docViewer: the load error's "Open it as a page" link sits inside `.fvd-content`, so `onClick` treats it as a document link and retries in the window instead of opening the page; any host matches PAGE_RX (`http://example.com/fleetchecker.php` opens the viewer); ctrl/shift on a `[data-fvdoc]` element still opens the viewer.
+- docViewer dead code: `marked`'s zero-length-match guard, `count`'s `n < 99` (the score caps at 25), and `close()`'s `!fromHistory` test.
+- savedFleets: `saveableShips` is never called from outside the file (dead) and is the only member without a gamedata guard; `saveSummary().excluded` only feeds the cache key (its text is commented out); `refreshSavePanel` caches on `panelState` alone, so a rebuilt panel DOM keeps stale/default text.
+- scenarioCard: `ruleChips` shows "Both teams" for any desperate value other than 1 or 2; dust coverage over 100 shows "150% of Map"; counts go through `parseInt` ("2.9" -> 2, "12px" -> 12); `normalise` turns `v: 0` or junk into the current VERSION silently.
+

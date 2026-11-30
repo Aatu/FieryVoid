@@ -51,12 +51,8 @@ declare global {
         fvLiveMineSweeping: LegacyAny;
         fvMineSweep: LegacyAny;
         fvSavedOrders: LegacyAny;
-        /** client/savedFleets.js */
-        savedFleets: LegacyAny;
         /** client/buyHelp.js (lobby) */
         buyHelp: LegacyAny;
-        /** client/UI/scenarioCard.js */
-        scenarioCard: LegacyAny;
     }
 }
 

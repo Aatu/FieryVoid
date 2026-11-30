@@ -42,7 +42,7 @@ const LOAD_STUBS = {
     AssetManager: { getSmartImagePath: (path: string) => path },
     Animation: BrowserAnimation,
     addEventListener: () => undefined, // windowevents.js adds a window pageshow listener while loading
-    document: { getElementById: () => ({ innerHTML: '' }), addEventListener: () => undefined } // ajaxInterface.js adds a visibilitychange listener while loading
+    document: { getElementById: (id: string) => (id === 'fvdPage' ? null : { innerHTML: '' }), addEventListener: () => undefined } // ajaxInterface.js adds a visibilitychange listener while loading; docViewer.js's init looks for #fvdPage (page mode) and listens for clicks
 };
 
 /**
@@ -172,7 +172,7 @@ it('every published global has the same name / constructor name as the legacy on
     window.jQuery = () => undefined;
     const dollarBefore = window.$;
     window.$ = () => ({ on: () => undefined }); // fleetList.js binds $(document).on(...) while loading
-    const ts = { Animation: BrowserAnimation } as Record<string, unknown>; // a window has the browser's built-in
+    const ts = { Animation: BrowserAnimation, addEventListener: () => undefined } as Record<string, unknown>; // a window has the browser's built-in Animation, and docViewer's init listens on it
     loadPortedFiles(files, ts as unknown as Window);
     window.jQuery = jQueryBefore;
     window.$ = dollarBefore;
@@ -202,7 +202,7 @@ it('no remaining legacy file .call()s or .apply()s a ported constructor that bec
     window.jQuery = () => undefined;
     const dollarBefore = window.$;
     window.$ = () => ({ on: () => undefined }); // fleetList.js binds $(document).on(...) while loading
-    const ts = { Animation: BrowserAnimation } as Record<string, unknown>; // a window has the browser's built-in
+    const ts = { Animation: BrowserAnimation, addEventListener: () => undefined } as Record<string, unknown>; // a window has the browser's built-in Animation, and docViewer's init listens on it
     loadPortedFiles(Object.keys(pageFiles('game')), ts as unknown as Window);
     window.jQuery = jQueryBefore;
     window.$ = dollarBefore;

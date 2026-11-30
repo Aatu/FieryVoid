@@ -124,6 +124,9 @@ import { moveTooltipHTML, registerMoveTooltipBootstrap } from './UI/moveTooltip'
 import { createBotPanel, registerBotPanelBootstrap, LOG_PANEL_H_KEY, LOG_PANEL_H_LARGE_KEY, LOG_PANEL_H_KEYS_RETIRED } from './UI/botPanel';
 import { createReplayUI, type ReplayUIConstructor } from './UI/replayUI';
 import { getWindowDimensions, fvGetNavigationType, fvRefreshAfterRestore, registerWindowEventsBootstrap } from './windowevents';
+import { runDocViewer } from './UI/docViewer';
+import { createScenarioCard } from './UI/scenarioCard';
+import { createSavedFleets, registerSavedFleetsBootstrap } from './savedFleets';
 import {
     createFleetListManager, registerFleetListBootstrap, pointCostForPhpclass, dockedCraftStashValue,
     integratedFighterCarrierAdjust, isFullyReabsorbedIntegratedFlight, activeFlightValue
@@ -239,6 +242,10 @@ declare global {
         getWindowDimensions: typeof getWindowDimensions;
         fvGetNavigationType: typeof fvGetNavigationType;
         fvRefreshAfterRestore: typeof fvRefreshAfterRestore;
+        scenarioCard: ReturnType<typeof createScenarioCard>;
+        savedFleets: ReturnType<typeof createSavedFleets>;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        fvDocs: any;
         // Defined by shipTooltipFireMenu.js, inside its IIFE and after it.
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         hangarBoxesPerCraftFromUnitSize: (...args: any[]) => any;
@@ -667,6 +674,15 @@ const fileLoaders: Record<string, (target: Window) => void> = {
         target.botPanel = createBotPanel();
     },
     'client/UI/replayUI.js': (target) => { target.ReplayUI = createReplayUI(); },
+    // Game and lobby (batch 45). docViewer.js was one IIFE called with (window, document): run as is, it returns
+    // early if fvDocs exists, publishes window.fvDocs and runs its init now or at DOMContentLoaded.
+    // savedFleets.js also registered a jQuery ready handler (game.php's Save Fleet panel).
+    'client/UI/scenarioCard.js': (target) => { target.scenarioCard = createScenarioCard(); },
+    'client/savedFleets.js': (target) => {
+        target.savedFleets = createSavedFleets();
+        registerSavedFleetsBootstrap();
+    },
+    'client/UI/docViewer.js': (target) => { runDocViewer(target, document); },
     'client/windowevents.js': (target) => {
         target.getWindowDimensions = getWindowDimensions;
         target.fvGetNavigationType = fvGetNavigationType;

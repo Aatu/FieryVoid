@@ -297,6 +297,7 @@
         "client/combatLog.js": [
             "combatLog"
         ],
+        "client/UI/scenarioCard.js": ["scenarioCard"],
         "client/declarations.js": [
             "declarations"
         ],
@@ -321,6 +322,7 @@
         "client/fighterMissions.js": [
             "fighterMissions"
         ],
+        "client/savedFleets.js": ["savedFleets"],
         "client/savedOrders.js": [
             "savedOrders"
         ],
@@ -337,6 +339,7 @@
         "client/UI/gameInfo.js": [
             "gameInfoManager"
         ],
+        "client/UI/docViewer.js": ["fvDocs"],
         "client/UI/confirm.js": [
             "confirm"
         ],
@@ -1280,6 +1283,7 @@
         "client/officers.js": [
             "officers"
         ],
+        "client/savedFleets.js": ["savedFleets"],
         "client/power.js": [],
         "client/movement.js": [],
         "client/mathlib.js": [
@@ -1295,6 +1299,8 @@
         "client/UI/gameInfo.js": [
             "gameInfoManager"
         ],
+        "client/UI/scenarioCard.js": ["scenarioCard"],
+        "client/UI/docViewer.js": ["fvDocs"],
         "client/model/ship.js": [
             "cpdApplyShieldAdaptation",
             "Ship"
