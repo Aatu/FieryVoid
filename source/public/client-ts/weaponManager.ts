@@ -3514,8 +3514,7 @@ return {
         let total = 0;
         let prior = 0;
 
-        for (let s in window.gamedata.ships) {
-            let ship = window.gamedata.ships[s];
+        for (const ship of window.gamedata.ships || []) {
             let fires = window.weaponManager.getAllFireOrders(ship);
             for (let f in fires) {
                 let fire = fires[f];
@@ -5576,9 +5575,7 @@ return {
         let results: Any[] = [];
         let playerTeam = window.gamedata.getPlayerTeam();
 
-        for (let s = 0; s < window.gamedata.ships.length; s++) {
-
-            let shooter = window.gamedata.ships[s];
+        for (const shooter of window.gamedata.ships) {
             let fires = window.weaponManager.getAllFireOrders(shooter);
 
             for (let f = 0; f < fires.length; f++) {
@@ -5765,8 +5762,7 @@ return {
     getInterceptingFiringOrders: function getInterceptingFiringOrders(id?: Any) {
         let intercepts = Array();
 
-        for (let a in window.gamedata.ships) {
-            let ship = window.gamedata.ships[a];
+        for (const ship of window.gamedata.ships || []) {
             let fires = window.weaponManager.getAllFireOrders(ship);
             for (let i in fires) {
                 let fire = fires[i];
@@ -5940,9 +5936,10 @@ return {
 
     getFireOrderById: function getFireOrderById(id?: Any) {
 
-        for (let i in window.gamedata.ships) {
-            for (let a in window.gamedata.ships[i].fireOrders) {
-                let fire = window.gamedata.ships[i].fireOrders[a];
+        for (const ship of window.gamedata.ships || []) {
+            // TYPE-ODDITY: ships have no fireOrders (weapons do); this loop never runs (refactor list).
+            for (let a in (ship as Any).fireOrders) {
+                let fire = (ship as Any).fireOrders[a];
                 if (fire.id == id) return fire;
             }
         }
@@ -6073,8 +6070,7 @@ return {
        two are not the same set: blockedHexes holds ENORMOUS units only, and the Stage 3 vortex is
        Terrain that is deliberately NOT Enormous (so it cannot ram units flying over it). */
     getVortexHexBlock: function getVortexHexBlock(ship?: Any, weapon?: Any, hexpos?: Any) {
-        for (let i in window.gamedata.ships) {
-            let unit = window.gamedata.ships[i];
+        for (const unit of window.gamedata.ships || []) {
             if (!unit || unit.removed) continue;
             if (window.shipManager.isDestroyed(unit)) continue;
 
@@ -6111,8 +6107,7 @@ return {
     getBlockedHexes: function getBlockedHexes() {
         let blockedHexes: Any[] = [];
 
-        for (let i in window.gamedata.ships) {
-            let ship = window.gamedata.ships[i];
+        for (const ship of window.gamedata.ships || []) {
 
             if (ship.Enormous && !window.shipManager.isDestroyed(ship)) { // Only enormous or Huge units block LoS.
                 let position = window.shipManager.getShipPosition(ship);

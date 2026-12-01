@@ -37,8 +37,7 @@ return {
     let dispShips = new Array(); 
     let dispShip = new (dispShipNew as Any)();
     let dispEWEntry = new (dispEWNew as Any)();
-    for (let i in window.gamedata.ships){
-      let ship = window.gamedata.ships[i];
+    for (const ship of window.gamedata.ships || []){
 	  if(window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) continue;
 	  if(window.shipManager.shouldBeHidden(ship)) continue; //Enemy, stealth equipped and undetected, or not deployed yet.	  
       if ( (!window.shipManager.isDestroyed(ship)) || (window.shipManager.getTurnDestroyed(ship)>=window.gamedata.turn) ) if( (window.declarations.GlobalSide=='Own' && window.declarations.GlobalDisplay=='Source' && window.gamedata.isMyShip(ship)) //own ship, own ew, by source
@@ -75,8 +74,7 @@ return {
         }
         if(window.declarations.GlobalDisplay=='Source'){ //by source - display EW dished out by self!
           if (!ship.flight){ //fighters do not emit any EW            
-            for (let e in ship.EW) {
-              let EWentry = ship.EW[e];
+            for (const EWentry of ship.EW || []) {
 		if (EWentry.turn != window.gamedata.turn) continue;
 		  if (EWentry.type != 'DEW'){ //DEW already listed
 		      dispEWEntry = new (dispEWNew as Any)();		    
@@ -95,11 +93,9 @@ return {
             }
           }
         }else{ //by target - display EW dished out at self BY OPPONENT! (for fighters - CCEW)
-          for (let j in window.gamedata.ships){
-            let srcShip = window.gamedata.ships[j]; 
+          for (const srcShip of window.gamedata.ships || []){
             if (srcShip.team != ship.team){ //enemy ships only
-              for (let e in srcShip.EW) {
-                let EWentry = srcShip.EW[e];		      
+              for (const EWentry of srcShip.EW || []) {
 		if (EWentry.turn != window.gamedata.turn) continue;
                 if (EWentry.targetid == ship.id //self is target
                   || (ship.flight && EWentry.type == 'CCEW') //self is fighter and EWentry is CCEW
@@ -168,8 +164,7 @@ return {
       let directed = 0;
       let passive = 0;
       let passiveName = '';
-      for (let e in shpEntry.EW) {
-        let entry = shpEntry.EW[e];
+      for (const entry of shpEntry.EW || []) {
         let amount = parseFloat(entry.value) || 0;
         if (entry.targetName === '') {
           passive += amount;
@@ -184,8 +179,7 @@ return {
       readout.push((relation === 'at' ? 'EMITTED ' : 'RECEIVED ') + directed);
 
       let rows = '';
-      for (let e2 in shpEntry.EW) {
-        let EWentry = shpEntry.EW[e2];
+      for (const EWentry of shpEntry.EW || []) {
         rows += '<li><span class="decl-what">' + EWentry.name + '</span>'
           + '<span class="decl-val">' + EWentry.value + '</span>';
         if (EWentry.targetName != '') {
@@ -302,8 +296,7 @@ return {
 	  
     let dispShips = new Array(); 
     let dispShip = new (dispShipNew as Any)();    
-    for (let i in window.gamedata.ships){
-      let ship = window.gamedata.ships[i];
+    for (const ship of window.gamedata.ships || []){
       if ( (!window.shipManager.isDestroyed(ship)) || (window.shipManager.getTurnDestroyed(ship)>=window.gamedata.turn) ) if( (window.declarations.GlobalSide=='Own' && window.declarations.GlobalDisplay=='Source' && window.gamedata.isMyShip(ship)) //own ship, own fire, by source
         || (window.declarations.GlobalSide!='Own' && window.declarations.GlobalDisplay=='Source' && !window.gamedata.isMyShip(ship)) //enemy ship, enemy fire, by source
         || (window.declarations.GlobalSide=='Own' && window.declarations.GlobalDisplay!='Source' && !window.gamedata.isMyShip(ship)) //enemy ship, own fire, by target
@@ -366,8 +359,8 @@ return {
 		    }
 	            if(!alreadyExists){ //fill initial data
 		      if (dispFireEntry.oppId > -1){
-			dispFireEntry.oppName = targetUnit.name; 
-                  	dispFireEntry.oppClass = targetUnit.shipClass;
+			dispFireEntry.oppName = targetUnit!.name; // set above under the same oppId > -1 test
+                  	dispFireEntry.oppClass = targetUnit!.shipClass;
 		      }
 		      dispFireEntry.calledid = order.calledid;
 		      dispShip.fire.push(dispFireEntry);
@@ -391,8 +384,7 @@ return {
 	    }
 	  }		
         }else{ //by target - display EW dished out at self BY OPPONENT! (for fighters - CCEW)
-	  for (let j in window.gamedata.ships){
-            let srcShip = window.gamedata.ships[j]; 
+	  for (const srcShip of window.gamedata.ships || []){
             if (srcShip.team != ship.team) { //enemy units only!		    
 		  for (let sysNo = 0; sysNo < srcShip.systems.length; sysNo++){
 		    let systemsTab = new Array();

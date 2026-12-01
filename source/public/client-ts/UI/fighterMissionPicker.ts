@@ -56,8 +56,7 @@ export function createFighterMissionPicker() {
         if (!current) return;
         if (!window.fighterMissions.canChoose(current.ship)) { close(); return; }
         let count = 0, paying = 0;
-        for (let i in window.gamedata.ships) {
-            let flight = window.gamedata.ships[i];
+        for (const flight of window.gamedata.ships || []) {
             if (!window.fighterMissions.canChoose(flight)) continue;
             window.fighterMissions.setPending(flight, mission, key);
             count++;

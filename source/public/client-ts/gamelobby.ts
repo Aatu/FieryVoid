@@ -424,10 +424,10 @@ return {
 			}
 		};
 
-		for (let i in window.gamedata.ships) {
-			if (window.gamedata.ships[i].slot != slotid) continue;
-			if (excludeId !== undefined && window.gamedata.ships[i].id == excludeId) continue;
-			tally(window.gamedata.ships[i]);
+		for (const ship of Object.values(window.gamedata.ships || [])) {
+			if (ship.slot != slotid) continue;
+			if (excludeId !== undefined && ship.id == excludeId) continue;
+			tally(ship);
 		}
 
 		if (pendingShip) tally(pendingShip);
@@ -615,14 +615,14 @@ return {
 			return;
 		}
 
-		for (let i in window.gamedata.ships) {
-			if (window.gamedata.ships[i].id != id) continue;
+		for (const ship of Object.values(window.gamedata.ships || [])) {
+			if (ship.id != id) continue;
 			//A hull that is on the board on turn 1 regardless can never wait in hyperspace -
 			//see canBeReinforcement. The link is not offered on such a row, but the row could
 			//still be carrying the flag from a fleet saved before that rule existed, in which
 			//case clearing it is the only useful direction this toggle has.
-			window.gamedata.ships[i].reinforcement = !window.gamedata.ships[i].reinforcement
-				&& window.gamedata.canBeReinforcement(window.gamedata.ships[i]);
+			ship.reinforcement = !ship.reinforcement
+				&& window.gamedata.canBeReinforcement(ship);
 			break;
 		}
 
@@ -719,8 +719,7 @@ return {
 		let opener = false;
 		let gate = false;
 
-		for (let i in window.gamedata.ships) {
-			let lship = window.gamedata.ships[i];
+		for (const lship of Object.values(window.gamedata.ships || [])) {
 			if (lship.slot != slotid) continue;
 
 			//A gate anywhere in the fleet will do - it does not have to be a reinforcement.
@@ -1217,8 +1216,7 @@ return {
 		let shipHangarProfiles: Any[] = [];
 		let breachingPodsList: Any[] = [];
 
-		for (i in window.gamedata.ships) {
-			let lship = window.gamedata.ships[i];
+		for (const lship of Object.values(window.gamedata.ships || [])) {
 			if (lship.slot != slotid) continue;
 
 			//rowPointCost, not pointCost: a bulk row (mines, OSATs) is N units, and this
@@ -1578,7 +1576,7 @@ return {
 							}
 						}
 						if (found != true) { //such craft wasn't encountered yet
-							totalFtrOther.push(new Array(lship.hangarRequired, 1 / lship.unitSize));
+							totalFtrOther.push(new Array<Any>(lship.hangarRequired, 1 / lship.unitSize));
 							smallCraftUsed.push(lship.hangarRequired);
 						}
 					}
@@ -2326,8 +2324,8 @@ return {
 		   while the fleet carries one. */
 		if (window.officers) {
 			let fleetUnits: Any[] = [];
-			for (let b in window.gamedata.ships) {
-				if (window.gamedata.ships[b].slot == slotid) fleetUnits.push(window.gamedata.ships[b]);
+			for (const ship of Object.values(window.gamedata.ships || [])) {
+				if (ship.slot == slotid) fleetUnits.push(ship);
 			}
 			let breaching = window.officers.breachingFleetCheck(fleetUnits);
 			if (breaching.experts > 0) {
@@ -2456,7 +2454,7 @@ return {
 			//Unique temp ids assigned when purchaseed now - DK 30.3.31
 			//		gamedata.ships[i].id = Date.now() + Math.random().toString(36).substr(2, 5);	
 
-			let ship = window.gamedata.ships[i];
+			let ship = window.gamedata.ships[i]!; // for...in skips holes
 			if (ship.slot != slotid) continue;
 			//ONE builder for both fleet-list row paths - see gamedata.enhancementListHtml.
 			//This rebuild is exactly where a row-only addition gets lost.
@@ -2488,7 +2486,7 @@ return {
 			let id = window.$(this).closest(".ship").data('shipindex');
 
 			for (let i in window.gamedata.ships) {
-				if (window.gamedata.ships[i].id == id) {
+				if (window.gamedata.ships[i]!.id == id) { // for...in skips holes
 					window.gamedata.ships.splice(i as Any, 1); // TYPE-ODDITY: a for...in key (string)
 					break;
 				}
@@ -2503,9 +2501,9 @@ return {
 
 		window.$("#fleet").off("click", ".showship").on("click", ".showship", function (this: Any, e: Any) {
 			let id = window.$(this).closest(".ship").data("shipindex");
-			for (let i in window.gamedata.ships) {
-				if (window.gamedata.ships[i].id == id) {
-					window.gamedata.onShipContextMenu(window.gamedata.ships[i].phpclass, window.gamedata.ships[i].faction, window.gamedata.ships[i].id, true);
+			for (const ship of Object.values(window.gamedata.ships || [])) {
+				if (ship.id == id) {
+					window.gamedata.onShipContextMenu(ship.phpclass, ship.faction, ship.id, true);
 					break;
 				}
 			}
@@ -2514,9 +2512,9 @@ return {
 		//if (ship.mine) {
 		window.$("#fleet").off("click", ".editship").on("click", ".editship", function (this: Any, e: Any) {
 			let id = window.$(this).closest(".ship").data("shipindex");
-			for (let i in window.gamedata.ships) {
-				if (window.gamedata.ships[i].id == id) {
-					window.gamedata.editShip(window.gamedata.ships[i]);
+			for (const ship of Object.values(window.gamedata.ships || [])) {
+				if (ship.id == id) {
+					window.gamedata.editShip(ship);
 					break;
 				}
 			}
@@ -2524,9 +2522,9 @@ return {
 
 		window.$("#fleet").off("click", ".copyship").on("click", ".copyship", function (this: Any, e: Any) {
 			let id = window.$(this).closest(".ship").data("shipindex");
-			for (let i in window.gamedata.ships) {
-				if (window.gamedata.ships[i].id == id) {
-					window.gamedata.copyShip(window.gamedata.ships[i]);
+			for (const ship of Object.values(window.gamedata.ships || [])) {
+				if (ship.id == id) {
+					window.gamedata.copyShip(ship);
 					break;
 				}
 			}
@@ -3899,8 +3897,8 @@ return {
 		for (const slot of Object.values(window.gamedata.slots || {})) {
 			if (!window.gamedata.isCpuSlot(slot) || Number(slot.lastphase) >= -2) continue;
 			let bought = false;
-			for (let s in window.gamedata.ships) {
-				if (window.gamedata.ships[s].slot == slot.slot) { bought = true; break; }
+			for (const ship of Object.values(window.gamedata.ships || [])) {
+				if (ship.slot == slot.slot) { bought = true; break; }
 			}
 			if (!bought) empty.push(slot);
 		}
@@ -4324,7 +4322,7 @@ return {
 		//Remove old row from the Fleet List first - updateFleet re-adds it at the end.
 		let id = ship.id;
 		for (let i in window.gamedata.ships) {
-			if (window.gamedata.ships[i].id == id) {
+			if (window.gamedata.ships[i]!.id == id) { // for...in skips holes
 				delete window.gamedata.ships[i];
 				break;
 			}
@@ -4950,7 +4948,7 @@ return {
 		//Remove old ship from Fleet List first
 		let id = ship.id;
 		for (let i in window.gamedata.ships) {
-			if (window.gamedata.ships[i].id == id) {
+			if (window.gamedata.ships[i]!.id == id) { // for...in skips holes
 				delete window.gamedata.ships[i];
 				break;
 			}
@@ -5923,11 +5921,11 @@ return {
 
 	getFleetShipById: function getFleetShipById(id?: Any) {
 		// Ensure that gamedata.ships is an array and id is compared correctly
-		for (let i in window.gamedata.ships) {
-			if (window.gamedata.ships[i].id === id) {
-				window.gamedata.displayedShip = window.gamedata.ships[i].phpclass;
-				window.gamedata.displayedFaction = window.gamedata.ships[i].faction;
-				return window.gamedata.ships[i];
+		for (const ship of Object.values(window.gamedata.ships || [])) {
+			if (ship.id === id) {
+				window.gamedata.displayedShip = ship.phpclass;
+				window.gamedata.displayedFaction = ship.faction;
+				return ship;
 			}
 		}
 		//Or return generic shipu sing default method if can't be found in fleet choices.

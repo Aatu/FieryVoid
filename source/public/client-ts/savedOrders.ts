@@ -196,8 +196,7 @@ return {
 			return window.savedOrders.copy(draft);
 		}
 
-		for (let i in window.gamedata.ships) {
-			let ship = window.gamedata.ships[i];
+		for (const ship of window.gamedata.ships || []) {
 			if (!ship) continue;
 
 			if (ship.userid === window.gamedata.thisplayer) {

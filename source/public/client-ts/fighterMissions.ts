@@ -184,8 +184,7 @@ return {
 	//every unit the flight may name, nearest first: [{ ship, distance, inZone }]
 	keyShipCandidates: function keyShipCandidates(this: Any, flight?: Any) {
 		let list: Any[] = [];
-		for (let i in window.gamedata.ships) {
-			let s = window.gamedata.ships[i];
+		for (const s of window.gamedata.ships || []) {
 			if (!this.keyShipValid(flight, s)) continue;
 			let d = window.mathlib.getDistanceBetweenShipsInHex(flight, s);
 			list.push({ ship: s, distance: d, inZone: d <= this.CSP_RANGE });
@@ -268,8 +267,7 @@ return {
 		let out: Any[] = [];
 		let pos = window.shipManager.getShipPosition(ship);
 		if (!pos) return out;
-		for (let i in window.gamedata.ships) {
-			let s = window.gamedata.ships[i];
+		for (const s of window.gamedata.ships || []) {
 			if (s === ship || s.flight || s.team !== ship.team || window.shipManager.isDestroyed(s)) continue;
 			if (window.gamedata.isTerrain(s.shipSizeClass, s.userid)) continue;
 			let p = window.shipManager.getShipPosition(s);

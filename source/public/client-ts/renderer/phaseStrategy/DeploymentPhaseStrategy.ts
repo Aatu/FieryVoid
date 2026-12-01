@@ -128,8 +128,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
        for a deploy-start hangar dock, an LCV queued for a rail - is mandatory, and the phase is not
        finishable until it is on the board. */
     function onlyOptionalPlacementsRemain(gamedata: GameData) {
-        for (let i in gamedata.ships) {
-            let ship = gamedata.ships[i];
+        for (const ship of gamedata.ships || []) {
             if (!gamedata.isMyShip(ship)) continue;
             if (window.shipManager.getTurnPlaced(ship) != gamedata.turn) continue;
             if (ship.deploymove) continue;                                   //already placed this phase
@@ -199,8 +198,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         let placed: Any[] = [];
         let dockedAny = false;
 
-        for (let i in window.gamedata.ships) {
-            let ship = window.gamedata.ships[i];
+        for (const ship of window.gamedata.ships || []) {
 
             if (!window.gamedata.isMyShip(ship)) continue;
             if (!window.shipManager.isArrivingReinforcement(ship)) continue;
@@ -897,8 +895,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
     }
 
     function validateAllDeployment(gamedata: GameData, deploymentSprites?: Any) {
-        for (let i in gamedata.ships) {
-            let ship = gamedata.ships[i];
+        for (const ship of gamedata.ships || []) {
 
             if (!gamedata.isMyShip(ship)) {
                 continue;

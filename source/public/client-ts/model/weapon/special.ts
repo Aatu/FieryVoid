@@ -225,8 +225,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         // Firing ship included: multiple Concentrators on the same ship can combine.
         // Primary weapon is skipped by object identity below.
         let candidates = [];
-        for (let s in window.gamedata.ships) {
-            let otherShip = window.gamedata.ships[s];
+        for (const otherShip of Object.values(window.gamedata.ships || [])) {
             if (!otherShip) continue;
             if (otherShip.unavailable) continue;
             if (window.shipManager.isDestroyed && window.shipManager.isDestroyed(otherShip)) continue;
@@ -2688,8 +2687,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        SensorChargeTransceiver::findReceiver - same TEAM, still alive, transceiver not destroyed,
        and the firing ship's own hex counts ("or possibly returning to the originator"). */
     SensorChargeTransceiver.prototype.findReceiver = function (shooter: Ship, hex: HexCoord) {
-    	for (let i in window.gamedata.ships) {
-    		let ship = window.gamedata.ships[i];
+    	for (const ship of Object.values(window.gamedata.ships || [])) {
     		if (!ship || ship.team != shooter.team) continue;
     		if (!ship.movement || ship.movement.length === 0) continue;
     		if (window.shipManager.isDestroyed(ship)) continue;

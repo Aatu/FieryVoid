@@ -36,7 +36,7 @@ export const SimultaneousMovementRuleClass = class SimultaneousMovementRule {
             return null;
         }
 
-        const ini = active.pop().iniative;
+        const ini = active.pop()!.iniative; // not empty: checked above
 
         return ship.iniative === ini;
     }
@@ -68,7 +68,7 @@ export const SimultaneousMovementRuleClass = class SimultaneousMovementRule {
             return null;
         }
 
-        const ini = active.pop().iniative;
+        const ini = active.pop()!.iniative; // not empty: checked above
 
         return ship.iniative > ini;
     }

@@ -17,8 +17,7 @@ export function createShipPower() {
 
 	repeatLastTurnPower: function repeatLastTurnPower() {
 
-		for (let i in window.gamedata.ships) {
-			let ship = window.gamedata.ships[i];
+		for (const ship of Object.values(window.gamedata.ships || [])) {
 
 			if (ship.userid != window.gamedata.thisplayer) continue;
 
@@ -385,8 +384,7 @@ export function createShipPower() {
 		let ships = new Array();
 		let counter = 0;
 
-		for (let i in window.gamedata.ships) {
-			let ship = window.gamedata.ships[i];
+		for (const ship of Object.values(window.gamedata.ships || [])) {
 			if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) continue;
 			if (ship.unavailable) continue;
 
@@ -413,8 +411,7 @@ export function createShipPower() {
 		let ships = new Array();
 		let counter = 0;
 
-		for (let i in window.gamedata.ships) {
-			let ship = window.gamedata.ships[i];
+		for (const ship of Object.values(window.gamedata.ships || [])) {
 
 			if (ship.unavailable) continue;
 
@@ -476,8 +473,7 @@ export function createShipPower() {
 	getCapacitorShipsNegativePower: function getCapacitorShipsNegativePower() {
 		let ships = new Array();
 		let counter = 0;
-		for (let i in window.gamedata.ships) {
-			let ship = window.gamedata.ships[i];
+		for (const ship of Object.values(window.gamedata.ships || [])) {
 			if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) continue;
 			if (ship.mine) continue;
 			if (ship.unavailable) continue;
@@ -501,8 +497,7 @@ export function createShipPower() {
 	getPlasmaBatteryShipsNegativePower: function getPlasmaBatteryShipsNegativePower() {
 		let batteryShips = new Array();
 		let counter = 0;
-		for (let i in window.gamedata.ships) {
-			let ship = window.gamedata.ships[i];
+		for (const ship of Object.values(window.gamedata.ships || [])) {
 			if (ship.faction !== "Pak'ma'ra Confederacy") continue;
 			if (ship.unavailable) continue;
 			if (ship.flight) continue;

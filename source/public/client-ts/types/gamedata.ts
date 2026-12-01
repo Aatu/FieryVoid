@@ -87,7 +87,7 @@ export interface GameFields extends CommonFields {
     blockedHexes: HexCoord[];
     isStealthPresent: boolean;
     areMinesPresent: boolean;
-    ships: ShipList;
+    ships: Ship[]; // walked with for...of (was for...in; session 9)
     cpdAdaptation: Any; // provisional: Walkers data, null when absent
     edfHexes: Any; // provisional: Walkers data, null when absent
     edfNetHexes: HexCoord[] | null;
@@ -106,7 +106,9 @@ export interface GameFields extends CommonFields {
 // The lobby object's fields: the lobby's server JSON (gamelobby.ts parseServerData), and what its literal declares as
 // `null` / `{}` or sets later.
 export interface LobbyFields extends CommonFields {
-    ships: LooseList<ShipBlueprint>; // the fleet being bought: blueprints (Store entries and copies of them)
+    // The fleet being bought: blueprints (Store entries and copies of them).
+    // TYPE-ODDITY: may have holes - removing a unit `delete`s its entry; loops use Object.values (skips holes).
+    ships: ShipBlueprint[];
     maxpoints: number;
     allShips: PhpMap<Any>; // faction name -> blueprint list; TYPE-ODDITY: null until the factions load, read unguarded
     builderMaxPoints: number | null;
@@ -122,10 +124,6 @@ export interface LobbyFields extends CommonFields {
     CPU_MISSING_SYSTEMS: Record<string, string[]>; // looked up by any mount name
 }
 
-// `gamedata.ships`: array methods and for...of give a Ship; an index read (`ships[i]`, mostly with a for...in key) stays
-// loose: legacy reads it without a guard in ~500 places, and under noUncheckedIndexedAccess each would need a `!`
-// (the same call as ShipData.movement in session 5).
-export type ShipList = LooseList<Ship>;
 
 // An array whose index reads stay loose (`Any`): for arrays legacy indexes without a guard, often with a for...in key.
 export type LooseList<T> = T[] & { [index: number]: Any; [key: string]: Any };

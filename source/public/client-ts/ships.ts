@@ -14,7 +14,6 @@
 //   calls it.
 import { legacyAssignBareGlobal, legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
-import type { ShipList } from './types/gamedata';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -640,8 +639,7 @@ export function createShipManager() {
             return false;
         };
 
-        for (let s in window.gamedata.ships) {
-            let carrier = window.gamedata.ships[s];
+        for (const carrier of Object.values(window.gamedata.ships || [])) {
             if (!carrier || carrier === ship || !Array.isArray(carrier.systems)) continue;
 
             for (let i = 0; i < carrier.systems.length; i++) {
@@ -713,8 +711,7 @@ export function createShipManager() {
         let id = parseInt(ship.id, 10);
         if (isNaN(id)) return null;
 
-        for (let i in window.gamedata.ships) {
-            let carrier = window.gamedata.ships[i];
+        for (const carrier of Object.values(window.gamedata.ships || [])) {
             if (!carrier || carrier === ship || !Array.isArray(carrier.systems)) continue;
 
             for (let s = 0; s < carrier.systems.length; s++) {
@@ -1083,7 +1080,7 @@ export function createShipManager() {
         let order = 0;
 
         // Filter and SORT by initiative before calculating order - DK 04/26
-        let validShips: ShipList = window.gamedata.ships.filter(function (s: Any) {
+        let validShips: Ship[] = window.gamedata.ships.filter(function (s: Any) {
             return !window.shipManager.isDestroyed(s) && !window.gamedata.isTerrain(s.shipSizeClass, s.userid) && !s.mine && !(window.shipManager.getTurnDeployed(s) > window.gamedata.turn);
         }).sort(function (a: Any, b: Any) {
             if (a.iniative > b.iniative) return 1;
@@ -1091,12 +1088,12 @@ export function createShipManager() {
             return a.id - b.id; // Stability
         });
 
-        for (let i in validShips) {
-            if (validShips[i].iniative > previousInitiative) {
+        for (const unit of validShips) {
+            if (unit.iniative > previousInitiative) {
                 order++;
-                previousInitiative = validShips[i].iniative;
+                previousInitiative = unit.iniative;
             }
-            if (validShips[i].id === ship.id) return order;
+            if (unit.id === ship.id) return order;
         }
 
         return 0; // should not happen
@@ -1161,8 +1158,7 @@ export function createShipManager() {
         let arrivingReinforcement = window.shipManager.isArrivingReinforcement(ship);
 
         let shipsInHex = Array();
-        for (let i in window.gamedata.ships) {
-            let ship2 = window.gamedata.ships[i];
+        for (const ship2 of Object.values(window.gamedata.ships || [])) {
 
             if (window.shipManager.isDestroyed(ship2)) continue;
             //Stage 7 (Hangar Ops): a flight queued for deployment-phase dock is
@@ -1318,8 +1314,7 @@ export function createShipManager() {
 
         //if (gamedata.turn == 1) return true; //on turn 1 all friendly ships can be protected! NO LONGER REQUIRED - DK Mar 2026
 
-        for (let i in window.gamedata.ships) { //doesn't need to be on the same hex NOW... only at the start and end of move :)
-            let othership = window.gamedata.ships[i];
+        for (const othership of Object.values(window.gamedata.ships || [])) { //doesn't need to be on the same hex NOW... only at the start and end of move :)
             if (window.shipManager.isDestroyed(othership)) continue; //no need to list ships already destroyed
             if (othership.flight === true) continue; //can escort only ships
             if (othership.id == ship.id) continue;
@@ -1344,8 +1339,7 @@ export function createShipManager() {
 
         //if (gamedata.turn == 1) return 'All'; //turn 1: all ships can be escorted. NO LONGER REQUIRED - DK Mar 2026
 
-        for (let i in window.gamedata.ships) {
-            let othership = window.gamedata.ships[i];
+        for (const othership of Object.values(window.gamedata.ships || [])) {
 
             if (window.shipManager.isEscorting(ship, othership)) {
                 if (resultTxt != '') resultTxt += ', ';
@@ -1666,8 +1660,7 @@ export function createShipManager() {
         let blockedHexes = window.gamedata.blockedHexes;
         let shipPos = window.shipManager.getShipPosition(ship);
 
-        for (let i in window.gamedata.ships) {
-            let otherShip = window.gamedata.ships[i];
+        for (const otherShip of Object.values(window.gamedata.ships || [])) {
             if (otherShip.team == ship.team) continue; //loose: team ids arrive as JSON and drift string/int
             if (window.gamedata.isTerrain(otherShip.shipSizeClass, otherShip.userid)) continue;
             if (window.shipManager.isDestroyed(otherShip)) continue;

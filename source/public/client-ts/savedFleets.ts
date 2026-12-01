@@ -27,8 +27,8 @@ export function createSavedFleets() {
 	   cannot drift from it. */
 	saveableShips: function saveableShips() {
 		let ships = [];
-		for (let i in window.gamedata.ships) {
-			if (window.ajaxInterface.isSaveableFleetShip(window.gamedata.ships[i])) ships.push(window.gamedata.ships[i]);
+		for (const ship of Object.values(window.gamedata.ships || [])) {
+			if (window.ajaxInterface.isSaveableFleetShip(ship)) ships.push(ship);
 		}
 		return ships;
 	},
@@ -46,8 +46,7 @@ export function createSavedFleets() {
 		let saveable = 0, owned = 0, present = 0, docked = 0;
 		if (!window.gamedata || !window.gamedata.ships) return { saveable: 0, excluded: 0, docked: 0, present: false };
 
-		for (let i in window.gamedata.ships) {
-			let ship = window.gamedata.ships[i];
+		for (const ship of Object.values(window.gamedata.ships || [])) {
 			if (!ship || ship.userid !== window.gamedata.thisplayer) continue;
 			present++;
 			if (ship.id < 0) continue;   //Chameleon phantom sheet - not a unit the player owns
@@ -65,8 +64,7 @@ export function createSavedFleets() {
 	   previous battle is exactly the case this feature exists for. */
 	canSaveCurrentFleet: function canSaveCurrentFleet() {
 		if (!window.gamedata || !window.gamedata.ships) return false;
-		for (let i in window.gamedata.ships) {
-			let ship = window.gamedata.ships[i];
+		for (const ship of Object.values(window.gamedata.ships || [])) {
 			if (ship && ship.userid === window.gamedata.thisplayer) return true;
 		}
 		return false;

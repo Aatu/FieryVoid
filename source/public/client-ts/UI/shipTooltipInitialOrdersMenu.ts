@@ -635,8 +635,7 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
     function hasEwToClear(this: ShipTooltipInitialOrdersMenu) {
         let ship = this.selectedShip;
         if (!ship || !ship.EW) return false;
-        for (let i in ship.EW) {
-            let entry = ship.EW[i];
+        for (const entry of ship.EW || []) {
             if (entry && entry.turn == window.gamedata.turn && entry.type !== 'DEW' && Number(entry.amount) > 0) return true;
         }
         return false;

@@ -1410,8 +1410,8 @@ return {
     defaultShipName: function defaultShipName(ship: Ship) {
         let nameNumber = window.gamedata.lastShipNumber + 1;
         let isTaken = function (name: Any) {
-            for (let i in window.gamedata.ships) {
-                if (window.gamedata.ships[i].name == name) return true;
+            for (const ship of Object.values(window.gamedata.ships || [])) {
+                if (ship.name == name) return true;
             }
             return false;
         };
@@ -4889,8 +4889,7 @@ return {
         // the server would dock the flight wherever resolves first and drop
         // the other with a "flight already removed" fail note.
         let queuedOnOtherCarrier = new Set();
-        for (let skey in window.gamedata.ships) {
-            let s = window.gamedata.ships[skey];
+        for (const s of Object.values(window.gamedata.ships || [])) {
             if (!s || s.id === carrier.id) continue;
             if (!Array.isArray(s.systems)) continue;
             s.systems.forEach(function (sys: ShipSystem) {
@@ -6222,8 +6221,7 @@ return {
         // (A->B->A->B). Other filters: alive, enemy, in-range-of-anchor, in-arc.
         function getReachable(anchor?: Any) {
             let out: Any[] = [];
-            for (let key in window.gamedata.ships) {
-                let c = window.gamedata.ships[key];
+            for (const c of Object.values(window.gamedata.ships || [])) {
                 if (!c) continue;
                 if (c.id === anchor.id) continue;                            // not the anchor itself
                 if (c.destroyed || (typeof window.shipManager !== 'undefined' && window.shipManager.isDestroyed && window.shipManager.isDestroyed(c))) continue;

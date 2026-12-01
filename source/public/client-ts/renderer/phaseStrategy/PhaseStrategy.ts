@@ -357,8 +357,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     // ship so its jink/thrust display and everyone's hit-chance against it update in place. Cheap:
     // isModified is set on a handful of buffed flights only, so the loop is a no-op almost always.
     PhaseStrategy.prototype.refreshModifiedShips = function () {
-        for (var i in this.gamedata.ships) {
-            var ship = this.gamedata.ships[i];
+        for (const ship of this.gamedata.ships || []) {
             if (!ship || !ship.isModified) continue;
 
             this.onShipMovementChanged({ ship: ship });   // jink/thrust glyphs + ballistic lines
@@ -691,8 +690,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         if (!window.gamedata || !window.gamedata.ships) return false;
         if (window.gamedata.edfNetHexes || window.gamedata.edfNetPreview) return true;
 
-        for (let i in window.gamedata.ships) {
-            let ship = window.gamedata.ships[i];
+        for (const ship of window.gamedata.ships || []) {
             if (!ship || !ship.systems) continue;
             for (let s in ship.systems) {
                 if (ship.systems[s] && ship.systems[s].name === 'EnergyDrainingNet') return true;

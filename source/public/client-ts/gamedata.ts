@@ -8,7 +8,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
-import type { ShipList, Slot } from './types/gamedata';
+import type { Slot } from './types/gamedata';
 type Any = any;
 
 export function createGamedata() {
@@ -126,8 +126,7 @@ return {
 
     getElintShips: function getElintShips() {
         if (window.gamedata.elintShips.length === 0) {
-            for (let i in window.gamedata.ships) {
-                let ship = window.gamedata.ships[i];
+            for (const ship of window.gamedata.ships || []) {
                 if (window.shipManager.isElint(ship)) window.gamedata.elintShips.push(ship);
             }
         }
@@ -175,8 +174,7 @@ return {
     },
 
     getFirstFriendlyShip: function getFirstFriendlyShip() {
-        for (let i in window.gamedata.ships) {
-            let ship = window.gamedata.ships[i];
+        for (const ship of window.gamedata.ships || []) {
             if (window.gamedata.isMyShip(ship) && !ship.mine) {
                 return ship;
             }
@@ -193,8 +191,7 @@ return {
            off-map 'start' marker its slot gave it before they could place anything at all.
            Falls through to the original loop when nothing is placing, so a Pre-Turn phase with no
            placements still selects a ship to work with. */
-        for (let p in window.gamedata.ships) {
-            let placing = window.gamedata.ships[p];
+        for (const placing of window.gamedata.ships || []) {
             if (window.shipManager.getTurnPlaced(placing) != window.gamedata.turn) continue;
             if (placing.pendingDeployDock || placing.pendingLcvDeployDock) continue;
             if (!window.gamedata.isMyShip(placing) || placing.mine) continue;
@@ -203,8 +200,7 @@ return {
             return placing;
         }
 
-        for (let i in window.gamedata.ships) {
-            let ship = window.gamedata.ships[i];
+        for (const ship of window.gamedata.ships || []) {
 
             //PLACEMENT turn: a reinforcement is selectable in the Deployment phase of the turn
             //before it arrives, which is when the player picks its entry hex.
@@ -224,8 +220,7 @@ return {
 
 
     getFirstEnemyShip: function getFirstEnemyShip() {
-        for (let i in window.gamedata.ships) {
-            let ship = window.gamedata.ships[i];
+        for (const ship of window.gamedata.ships || []) {
             if (!window.gamedata.isMyShip(ship)) {
                 return ship;
             }
@@ -261,14 +256,15 @@ return {
         return window.gamedata.getActiveShips().filter((ship: Ship) => window.gamedata.isMyShip(ship) && !ship.mine && !window.shipManager.movement.isUncontrolled(ship));
     },
 
-    getShip: function getShip(id?: Any) {
-        for (let i in window.gamedata.ships) {
-            if (window.gamedata.ships[i].id == id) {
-                return window.gamedata.ships[i];
+    // TYPE-ODDITY: null when no ship has that id; most callers use the result without a guard.
+    getShip: function getShip(id?: Any): Ship {
+        for (const ship of window.gamedata.ships || []) {
+            if (ship.id == id) {
+                return ship;
             }
         }
 
-        return null;
+        return null as unknown as Ship;
     },
 
     /* Is there a Meteor Swarm on the map to defend against (METEOR_DEFENCE_PLAN.md D7)? A Meteor Swarm,
@@ -276,8 +272,7 @@ return {
        list is: isMeteoroid reaches the client only through MeteorSwarm's static blueprint, and the
        spawned Triad class is not in the statics at all (trap T13). */
     hasMeteorSwarm: function hasMeteorSwarm() {
-        for (let i in window.gamedata.ships) {
-            let ship = window.gamedata.ships[i];
+        for (const ship of window.gamedata.ships || []) {
             if (ship.phpclass !== 'MeteorSwarm' && ship.phpclass !== 'spawnMeteoroid') continue;
             if (!window.shipManager.isDestroyed(ship)) return true;
         }
@@ -402,8 +397,7 @@ return {
         let best: Any = null;
         let bestDistance: Any = null;
 
-        for (let i in window.gamedata.ships) {
-            let unit = window.gamedata.ships[i];
+        for (const unit of window.gamedata.ships || []) {
             if (!unit || unit.userid !== window.gamedata.thisplayer) continue;
             if (unit.removed) continue;
             if (window.shipManager.isDestroyed(unit)) continue;
@@ -995,8 +989,7 @@ return {
         if (window.gamedata.gamephase == -1 && window.gamedata.turn == 1) {
             let bases: Any[] = [];
 
-            for (let i in window.gamedata.ships) {
-                let ship = window.gamedata.ships[i];
+            for (const ship of window.gamedata.ships || []) {
                 if (ship.userid == window.gamedata.thisplayer) {
                     if (ship.base) {
                         bases.push(ship);
@@ -1030,8 +1023,7 @@ return {
                     window.shipManager.getTurnPlaced(ship) == window.gamedata.turn;
             });
             if (playerHasMines) {
-                for (let i in window.gamedata.ships) {
-                    let ship = window.gamedata.ships[i];
+                for (const ship of window.gamedata.ships || []) {
                     if (ship.userid == window.gamedata.thisplayer) {
                         if (ship.mine && window.shipManager.getTurnPlaced(ship) == window.gamedata.turn) {
                             mines.push(ship);
@@ -1077,8 +1069,7 @@ return {
             // choice we shouldn't nag about every turn; the turn a ship ARRIVES it is easy to
             // place it and commit without ever opening its ship window. Warning only, never a block.
             let inactivePreOrder: Any = {}; //label -> ships, so a mixed fleet gets one list per system
-            for (let i in window.gamedata.ships) {
-                let ship = window.gamedata.ships[i];
+            for (const ship of window.gamedata.ships || []) {
                 //canPreOrder first: a plain property read rejects the whole fleet bar a few units
                 //(Torvalus and Klingon hulls plus Stiletto flights), so nothing below runs for a
                 //normal ship. Mines carry the marker for their range settings, which the block
@@ -1123,8 +1114,7 @@ return {
                Silent unless something is actually being left behind, and it names the units rather
                than counting them. Never a block - the phase still has to be committable. */
             let leftInHyperspace: Any[] = [];
-            for (let i in window.gamedata.ships) {
-                let arrival = window.gamedata.ships[i];
+            for (const arrival of window.gamedata.ships || []) {
                 if (arrival.userid != window.gamedata.thisplayer) continue;
                 if (!window.shipManager.isArrivingReinforcement(arrival)) continue;
                 if (window.shipManager.isDestroyed(arrival)) continue;
@@ -1161,15 +1151,15 @@ return {
         } else if (window.gamedata.gamephase == 1) {
             let myShips: Any[] = [];
 
-            for (let ship in window.gamedata.ships) {
-                if (window.gamedata.ships[ship].userid == window.gamedata.thisplayer) {
-                    if ((!window.gamedata.ships[ship].mine || window.gamedata.ships[ship].commandControl) &&
-                        !window.shipManager.isDestroyed(window.gamedata.ships[ship]) &&
-                        !window.gamedata.isTerrain(window.gamedata.ships[ship].shipSizeClass, window.gamedata.ships[ship].userid)) {
+            for (const ship of window.gamedata.ships || []) {
+                if (ship.userid == window.gamedata.thisplayer) {
+                    if ((!ship.mine || ship.commandControl) &&
+                        !window.shipManager.isDestroyed(ship) &&
+                        !window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) {
 
-                        let deployTurn = window.shipManager.getTurnDeployed(window.gamedata.ships[ship]);
+                        let deployTurn = window.shipManager.getTurnDeployed(ship);
                         if (deployTurn <= window.gamedata.turn) {   //Don't bother checking for ships that haven't deployed yet. 
-                            myShips.push(window.gamedata.ships[ship]);
+                            myShips.push(ship);
                         }
                     }
                 }
@@ -1504,8 +1494,7 @@ return {
             let activeShips = window.gamedata.getActiveShips();
             let html = '';
 
-            for (let i in activeShips) {
-                let ship = activeShips[i];
+            for (const ship of activeShips) {
                 if (!window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) {
                     if (window.shipManager.movement.canChangeSpeed(ship, true) && ship.userid == window.gamedata.thisplayer) {
                         zeroSpeedShips.push(ship);
@@ -1578,12 +1567,12 @@ return {
         } else if (window.gamedata.gamephase == 5) {
             let myShips: Any[] = [];
 
-            for (let ship in window.gamedata.ships) {
-                if (window.gamedata.ships[ship].userid == window.gamedata.thisplayer) {
-                    if (!window.shipManager.isDestroyed(window.gamedata.ships[ship]) && !window.gamedata.isTerrain(window.gamedata.ships[ship].shipSizeClass, window.gamedata.ships[ship].userid)) {
-                        let deployTurn = window.shipManager.getTurnDeployed(window.gamedata.ships[ship]);
+            for (const ship of window.gamedata.ships || []) {
+                if (ship.userid == window.gamedata.thisplayer) {
+                    if (!window.shipManager.isDestroyed(ship) && !window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) {
+                        let deployTurn = window.shipManager.getTurnDeployed(ship);
                         if (deployTurn <= window.gamedata.turn) {   //Don't bother checking for ships that haven't deployed yet. 
-                            myShips.push(window.gamedata.ships[ship]);
+                            myShips.push(ship);
                         }
                     }
                 }
@@ -1679,15 +1668,15 @@ return {
         } else if (window.gamedata.gamephase == 3) {
             let myShips: Any[] = [];
 
-            for (let ship in window.gamedata.ships) {
-                if (window.gamedata.ships[ship].userid == window.gamedata.thisplayer) {
-                    if ((!window.gamedata.ships[ship].mine || window.gamedata.ships[ship].commandControl) &&
-                        !window.gamedata.isTerrain(window.gamedata.ships[ship].shipSizeClass, window.gamedata.ships[ship].userid) &&
-                        !window.shipManager.isDestroyed(window.gamedata.ships[ship])) {
+            for (const ship of window.gamedata.ships || []) {
+                if (ship.userid == window.gamedata.thisplayer) {
+                    if ((!ship.mine || ship.commandControl) &&
+                        !window.gamedata.isTerrain(ship.shipSizeClass, ship.userid) &&
+                        !window.shipManager.isDestroyed(ship)) {
 
-                        let deployTurn = window.shipManager.getTurnDeployed(window.gamedata.ships[ship]);
+                        let deployTurn = window.shipManager.getTurnDeployed(ship);
                         if (deployTurn <= window.gamedata.turn) {   //Don't bother checking for ships that haven't deployed yet. 
-                            myShips.push(window.gamedata.ships[ship]);
+                            myShips.push(ship);
                         }
                     }
                 }
@@ -1867,8 +1856,7 @@ return {
             //gather candidate flights first and skip the carrier scan entirely
             //if none of mine have it pending.
             let hangarDeployCandidates: Any[] = [];
-            for (let fk in window.gamedata.ships) {
-                let flight = window.gamedata.ships[fk];
+            for (const flight of window.gamedata.ships || []) {
                 if (!flight || !flight.flight) continue;
                 if (!flight.deploysInHangar) continue;
                 if (flight.pendingDeployDock) continue;
@@ -1884,8 +1872,7 @@ return {
                 && typeof window.DeploymentDock.eligibleHangarsForFlight === 'function') {
 
                 let myDeployingCarriers: Any[] = [];
-                for (let ck in window.gamedata.ships) {
-                    let carrier = window.gamedata.ships[ck];
+                for (const carrier of window.gamedata.ships || []) {
                     if (!carrier || !window.gamedata.isMyShip(carrier)) continue;
                     if (carrier.flight) continue;
                     if (window.shipManager.getTurnPlaced(carrier) != window.gamedata.turn) continue;
@@ -2011,12 +1998,12 @@ return {
 
             let myShips: Any[] = [];
 
-            for (let ship in window.gamedata.ships) {
-                if (window.gamedata.ships[ship].userid == window.gamedata.thisplayer) {
-                    if (!window.shipManager.isDestroyed(window.gamedata.ships[ship]) && !window.gamedata.isTerrain(window.gamedata.ships[ship].shipSizeClass, window.gamedata.ships[ship].userid)) {
-                        let deployTurn = window.shipManager.getTurnDeployed(window.gamedata.ships[ship]);
+            for (const ship of window.gamedata.ships || []) {
+                if (ship.userid == window.gamedata.thisplayer) {
+                    if (!window.shipManager.isDestroyed(ship) && !window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) {
+                        let deployTurn = window.shipManager.getTurnDeployed(ship);
                         if (deployTurn <= window.gamedata.turn) {   //Don't bother checking for ships that haven't deployed yet. 
-                            myShips.push(window.gamedata.ships[ship]);
+                            myShips.push(ship);
                         }
                     }
                 }
@@ -2156,8 +2143,7 @@ return {
 
             let active = window.gamedata.getActiveShips();
 
-            for (let i in active) {
-                let pShip = active[i];
+            for (const pShip of active) {
 
                 if (pShip.mustPivot) {
                     if (pShip.unavailable) continue;
@@ -2173,7 +2159,7 @@ return {
                     }
                 }
 
-                let tShip = active[i];
+                let tShip = pShip;
 
                 //Limited thrust check to Hyach Specialist now for efficiency, but we can expand it as needed - DK
                 if (window.shipManager.hasSpecialAbility(tShip, "HyachSpecialists") && window.shipManager.movement.hasNegativeThrust(tShip)) {
@@ -2232,12 +2218,12 @@ return {
             //check ammo magazine, there miiight be ammo weapons in Pre-Firing?		
             //ammo usage check - AmmoMagazine equipped units
             let myShips: Any[] = [];
-            for (let ship in window.gamedata.ships) {
-                if (window.gamedata.ships[ship].userid == window.gamedata.thisplayer) {
-                    if (!window.shipManager.isDestroyed(window.gamedata.ships[ship]) && !window.gamedata.isTerrain(window.gamedata.ships[ship].shipSizeClass, window.gamedata.ships[ship].userid)) {
-                        let deployTurn = window.shipManager.getTurnDeployed(window.gamedata.ships[ship]);
+            for (const ship of window.gamedata.ships || []) {
+                if (ship.userid == window.gamedata.thisplayer) {
+                    if (!window.shipManager.isDestroyed(ship) && !window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) {
+                        let deployTurn = window.shipManager.getTurnDeployed(ship);
                         if (deployTurn <= window.gamedata.turn) {   //Don't bother checking for ships that haven't deployed yet. 
-                            myShips.push(window.gamedata.ships[ship]);
+                            myShips.push(ship);
                         }
                     }
                 }
@@ -2315,12 +2301,12 @@ return {
             //check ammo magazine		
             //ammo usage check - AmmoMagazine equipped units
             let myShips: Any[] = [];
-            for (let ship in window.gamedata.ships) {
-                if (window.gamedata.ships[ship].userid == window.gamedata.thisplayer) {
-                    if (!window.shipManager.isDestroyed(window.gamedata.ships[ship]) && !window.gamedata.isTerrain(window.gamedata.ships[ship].shipSizeClass, window.gamedata.ships[ship].userid)) {
-                        let deployTurn = window.shipManager.getTurnDeployed(window.gamedata.ships[ship]);
+            for (const ship of window.gamedata.ships || []) {
+                if (ship.userid == window.gamedata.thisplayer) {
+                    if (!window.shipManager.isDestroyed(ship) && !window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) {
+                        let deployTurn = window.shipManager.getTurnDeployed(ship);
                         if (deployTurn <= window.gamedata.turn) {   //Don't bother checking for ships that haven't deployed yet. 
-                            myShips.push(window.gamedata.ships[ship]);
+                            myShips.push(ship);
                         }
                     }
                 }
@@ -2506,7 +2492,7 @@ getActiveShipName: function getActiveShipName() {
         ini_gui.appendChild(topicDiv);
 
         //var allShips = gamedata.ships;
-        let ships: ShipList = window.gamedata.ships.filter(function (ship: Ship) {
+        let ships: Ship[] = window.gamedata.ships.filter(function (ship: Ship) {
             return !window.shipManager.isDestroyed(ship)
                 && !window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)
                 && !ship.mine
@@ -2519,17 +2505,17 @@ getActiveShipName: function getActiveShipName() {
         let table: Any = document.createElement("table");
         table.id = "iniTable";
 
-        for (let i = 0; i < ships.length; i++) {
+        for (const ship of ships) {
 
             let tr: Any = document.createElement("tr");
             tr.className = "iniTr";
-            tr.id = ships[i].id;
+            tr.id = ship.id;
 
             window.jQuery(tr).addClass('button').on('click', function (this: Any) {
                 window.webglScene.customEvent('ScrollToShip', { shipId: this.id });
             })
 
-            //var categoryIndex = window.SimultaneousMovementRule.getShipCategoryIndex(ships[i]);
+            //var categoryIndex = window.SimultaneousMovementRule.getShipCategoryIndex(ship);
 
             // Colour the initiative number by team (per-team palette) instead of
             // the relative mine/ally/enemy scheme for observers AND 3+-team
@@ -2554,19 +2540,19 @@ getActiveShipName: function getActiveShipName() {
             // does need holding back. Do not "tidy" the two back together.
             let teamColorCss = "";
             if (!window.gamedata.isPlayerInGame() || window.gamedata.getDistinctTeamCount() !== 2) {
-                let iniRgb = window.gamedata.getTeamColorRGB(ships[i].team);
+                let iniRgb = window.gamedata.getTeamColorRGB(ship.team);
                 teamColorCss = "color:rgb(" + Math.round(iniRgb[0]) + "," + Math.round(iniRgb[1]) + "," + Math.round(iniRgb[2]) + ");";
             }
 
             let td: Any = document.createElement("td");
             td.className = "iniOrder";
-            td.innerHTML = window.shipManager.getIniativeOrder(ships[i]);
+            td.innerHTML = window.shipManager.getIniativeOrder(ship);
 
             if (teamColorCss) {
                 td.style.cssText += teamColorCss;
-            } else if (window.gamedata.isMyShip(ships[i])) {
+            } else if (window.gamedata.isMyShip(ship)) {
                 td.classList.add("iniMyShip");
-            } else if (window.gamedata.isMyorMyTeamShip(ships[i])) {
+            } else if (window.gamedata.isMyorMyTeamShip(ship)) {
                 td.classList.add("iniAllyShip");
             } else {
                 td.classList.add("iniEnemyShip");
@@ -2578,10 +2564,10 @@ getActiveShipName: function getActiveShipName() {
             td.className = "iniInfo";
 
             let span: Any = document.createElement("span");
-            span.innerHTML += "<p class='iniName'>" + ships[i].name + "</p>";
-            span.innerHTML += "<p class='iniClass'>" + ships[i].shipClass + "</p>";
+            span.innerHTML += "<p class='iniName'>" + ship.name + "</p>";
+            span.innerHTML += "<p class='iniClass'>" + ship.shipClass + "</p>";
 
-            let active = window.SimultaneousMovementRule.isActiveMovementShip(ships[i]);
+            let active = window.SimultaneousMovementRule.isActiveMovementShip(ship);
             if (active !== null) {
                 if (active === true && teamColorCss) {
                     // Observers / 3+-team participants: style the active-mover box from
@@ -2592,25 +2578,25 @@ getActiveShipName: function getActiveShipName() {
                     // 2-team games correctly drop it once movement is committed. Gated on
                     // isMyShip exactly like .iniActiveMoved, so it never reveals whether
                     // another team's ship has moved yet.
-                    let teamMoved = window.gamedata.isMyShip(ships[i])
-                        && window.shipManager.movement.isMovementReady(ships[i])
-                        && window.shipManager.movement.hasDeletableMovements(ships[i]);
-                    td.style.cssText += window.gamedata.getIniActiveTeamStyle(ships[i].team, teamMoved);
-                } else if (active === true && window.gamedata.isMyShip(ships[i]) && window.shipManager.movement.isMovementReady(ships[i]) && window.shipManager.movement.hasDeletableMovements(ships[i])) {
+                    let teamMoved = window.gamedata.isMyShip(ship)
+                        && window.shipManager.movement.isMovementReady(ship)
+                        && window.shipManager.movement.hasDeletableMovements(ship);
+                    td.style.cssText += window.gamedata.getIniActiveTeamStyle(ship.team, teamMoved);
+                } else if (active === true && window.gamedata.isMyShip(ship) && window.shipManager.movement.isMovementReady(ship) && window.shipManager.movement.hasDeletableMovements(ship)) {
                     td.classList.add("iniActiveMoved");
-                } else if (active === true && window.gamedata.isMyShip(ships[i])) {
+                } else if (active === true && window.gamedata.isMyShip(ship)) {
                     td.classList.add("iniActive");
-                } else if (active === true && window.gamedata.isMyorMyTeamShip(ships[i])) {
+                } else if (active === true && window.gamedata.isMyorMyTeamShip(ship)) {
                     td.classList.add("iniActiveAlly");
-                } else if (active === true && !window.gamedata.isMyShip(ships[i])) {
+                } else if (active === true && !window.gamedata.isMyShip(ship)) {
                     td.classList.add("iniActiveEnemy");
                 }
             } else {
-                if (window.gamedata.getActiveShips().includes(ships[i])) {
+                if (window.gamedata.getActiveShips().includes(ship)) {
                     if (teamColorCss) {
-                        td.style.cssText += window.gamedata.getIniActiveTeamStyle(ships[i].team);
+                        td.style.cssText += window.gamedata.getIniActiveTeamStyle(ship.team);
                     } else {
-                        td.classList.add(window.gamedata.isMyShip(ships[i]) ? "iniActive" : "iniActiveEnemy");
+                        td.classList.add(window.gamedata.isMyShip(ship) ? "iniActive" : "iniActiveEnemy");
                     }
                 }
             }
@@ -2624,9 +2610,9 @@ getActiveShipName: function getActiveShipName() {
             td.className = "iniImage";
 
             let img: Any = document.createElement("img");
-            img.src = window.AssetManager.getSmartImagePath(ships[i].imagePath);
+            img.src = window.AssetManager.getSmartImagePath(ship.imagePath);
 
-            if (ships[i].flight) {
+            if (ship.flight) {
                 td.classList.add("flight");
             }
 
@@ -2960,8 +2946,9 @@ getActiveShipName: function getActiveShipName() {
 
         for (let i in jsonShips) {
             let json = jsonShips[i];
-            let existing = (window.gamedata.ships[i] && window.gamedata.ships[i].id == json.id)
-                ? window.gamedata.ships[i]
+            const pos = i as unknown as number; // a for...in key (string): indexes the array the same way
+            let existing = (window.gamedata.ships[pos] && window.gamedata.ships[pos]!.id == json.id)
+                ? window.gamedata.ships[pos]
                 : window.gamedata.getShip(json.id);
 
             if (!existing || !existing.phpclass) continue;
@@ -3092,7 +3079,7 @@ getActiveShipName: function getActiveShipName() {
 
         for (let i in jsonShips) {
             let ship = jsonShips[i];
-            window.gamedata.ships[i] = new window.Ship(ship);
+            window.gamedata.ships[i as unknown as number] = new window.Ship(ship); // a for...in key (string)
         }
     },
 

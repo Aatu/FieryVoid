@@ -239,6 +239,9 @@ export function makeCollaborators(fx: Fixture, spec: Spec, env: Env) {
         'gamedata.gamephase': 3, 'gamedata.turn': fx.turn, 'gamedata.rules': undefined, 'gamedata.isStealthPresent': true, 'gamedata.areMinesPresent': false,
         'gamedata.slots': spec.slots3 ? { a: { team: '1' }, b: { team: 2 }, c: { team: '3' }, d: { team: 0 }, e: { team: '2' } } : { a: { team: 1 }, b: { team: '2' } },
         'gamedata.selectedSystems': [],
+        // The real page always has the ship array here; unanswered, the recorder's stub was walked by for...in as an
+        // empty object, and for...of (types session 9) can't iterate it at all.
+        'gamedata.ships': fx.ships,
         'gamedata.isTerrain()': (size: Any, userid: Any) => size === 5 || userid === -5,
         'gamedata.isMyShip()': (s: Any) => { const v = !!s && s.userid === 1; bump(`isMyShip:${v}`); return v; },
         'gamedata.isMyorMyTeamShip()': (s: Any) => !!s && (s.userid === 1 || s.team === 1),

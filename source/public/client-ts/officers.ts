@@ -1762,7 +1762,7 @@ return {
 	/* A unit's player's units in FLEET order - the order the fleet was bought in: in game by unit id (the server inserts them in order), in
 	   the lobby as Fleet Selection lists them (gamedata.ships' own order; its ids are strings). */
 	fleetOf: function fleetOf(unit?: Any) {
-		let all = (window.gamedata && window.gamedata.ships) ? Object.keys(window.gamedata.ships).map(function (k) { return window.gamedata.ships[k]; }) : [];
+		let all = (window.gamedata && window.gamedata.ships) ? Object.values(window.gamedata.ships) : [];
 		let mine = all.filter(function (u) {
 			return u && String(u.userid) === String(unit.userid) && (u.slot === undefined || unit.slot === undefined || String(u.slot) === String(unit.slot));
 		});
@@ -2760,7 +2760,7 @@ return {
 	lobbyFleet: function lobbyFleet() {
 		if (!window.gamedata || !window.gamedata.ships || !window.gamedata.selectedSlot) return [];
 		let slot = String(window.gamedata.selectedSlot);
-		return Object.keys(window.gamedata.ships).map(function (k) { return window.gamedata.ships[k]; })
+		return Object.values(window.gamedata.ships)
 			.filter(function (u) { return Boolean(u) && String(u.slot) === slot; });
 	},
 
@@ -3115,8 +3115,7 @@ return {
 		if (!window.gamedata || window.gamedata.gamephase != 3 || !window.gamedata.ships) return [];
 		let self = this;
 		let marks: Any[] = [];
-		Object.keys(window.gamedata.ships).forEach(function (k) {
-			let ship = window.gamedata.ships[k];
+		Object.values(window.gamedata.ships).forEach(function (ship) {
 			let named = self.warLeaderNamed(ship);
 			Object.keys(named).forEach(function (ability) { marks.push({ unit: named[ability], ability: ability }); });
 		});
@@ -3147,8 +3146,7 @@ return {
 		let self = this;
 		let turn = this.currentTurn();
 		let mod = 0;
-		Object.keys(window.gamedata.ships).forEach(function (k) {
-			let leader = window.gamedata.ships[k];
+		Object.values(window.gamedata.ships).forEach(function (leader) {
 			if (!leader || leader.flight) return;
 			let fleet = self.fleetKey(leader);
 			let named = self.warLeaderNamed(leader);

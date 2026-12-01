@@ -998,8 +998,7 @@ return {
 	fleetHasDamage: function fleetHasDamage() {
 		if (!window.gamedata || !window.gamedata.ships) return false;
 
-		for (let i in window.gamedata.ships) {
-			let ship = window.gamedata.ships[i];
+		for (const ship of Object.values(window.gamedata.ships || [])) {
 			if (!ship || ship.userid == 0) continue;
 			if (!window.battleDamage.isEmpty(window.battleDamage.peek(ship))) return true;
 		}

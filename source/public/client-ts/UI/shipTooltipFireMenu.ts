@@ -541,8 +541,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
 
         let category = categoryForFlight(flight);
 
-        for (let key in window.gamedata.ships) {
-            let ship = window.gamedata.ships[key];
+        for (const ship of window.gamedata.ships || []) {
             if (!ship || ship.id === flight.id) continue;
             if (window.shipManager.isDestroyed(ship)) continue;
             if (!window.gamedata.isMyorMyTeamShip(ship)) continue;
@@ -825,8 +824,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         let cHeading = parseInt(carrierMove.heading, 10);
         let cSpeed = parseInt(carrierMove.speed, 10);
 
-        for (let key in window.gamedata.ships) {
-            let flight = window.gamedata.ships[key];
+        for (const flight of window.gamedata.ships || []) {
             if (!flight || !flight.flight) continue;
             if (flight.id === carrier.id) continue;
             if (window.shipManager.isDestroyed(flight)) continue;
@@ -1162,8 +1160,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         let lPos = lcvMove.position;
         let lHeading = parseInt(lcvMove.heading, 10);
 
-        for (let key in window.gamedata.ships) {
-            let ship = window.gamedata.ships[key];
+        for (const ship of window.gamedata.ships || []) {
             if (!ship || ship.id === lcv.id) continue;
             if (ship.flight) continue;
             if (window.shipManager.isDestroyed(ship)) continue;
@@ -1200,8 +1197,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         let cPos = cMove.position;
         let cHeading = parseInt(cMove.heading, 10);
 
-        for (let key in window.gamedata.ships) {
-            let lcv = window.gamedata.ships[key];
+        for (const lcv of window.gamedata.ships || []) {
             if (!lcv || lcv.id === carrier.id) continue;
             if (lcv.flight) continue;
             if (String(lcv.hangarRequired || '').toLowerCase() !== 'lcvs') continue;
@@ -1224,8 +1220,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     target.lcvQueuedDockRail = function (lcv: Any) {
         if (!lcv) return null;
         let lcvId = parseInt(lcv.id, 10);
-        for (let key in window.gamedata.ships) {
-            let ship = window.gamedata.ships[key];
+        for (const ship of window.gamedata.ships || []) {
             if (!ship || !Array.isArray(ship.systems)) continue;
             for (let i = 0; i < ship.systems.length; i++) {
                 let sys = ship.systems[i];
@@ -1245,8 +1240,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     target.clearQueuedLcvDock = function (lcv: Any) {
         if (!lcv) return;
         let lcvId = parseInt(lcv.id, 10);
-        for (let key in window.gamedata.ships) {
-            let ship = window.gamedata.ships[key];
+        for (const ship of window.gamedata.ships || []) {
             if (!ship || !Array.isArray(ship.systems)) continue;
             ship.systems.forEach(function (sys: ShipSystem) {
                 if (!window.isLCVRailSystem(sys)) return;
@@ -1411,8 +1405,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     target.isShipDockableInSomeBay = function (ship: Ship) {
         if (!ship || ship.flight || ship.mine) return false;
         if (!(parseFloat(ship.unitSize) < 1)) return false;
-        for (let key in window.gamedata.ships) {
-            let carrier = window.gamedata.ships[key];
+        for (const carrier of window.gamedata.ships || []) {
             if (!carrier || carrier.flight || !Array.isArray(carrier.systems)) continue;
             for (let i = 0; i < carrier.systems.length; i++) {
                 if (window.HangarShared.bayDocksShipClass(carrier.systems[i], ship)) return true;
@@ -1431,8 +1424,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         if (!move || !move.position) return out;
         if (window.lcvRemainingThrust(ship) < 1) return out;
 
-        for (let key in window.gamedata.ships) {
-            let carrier = window.gamedata.ships[key];
+        for (const carrier of window.gamedata.ships || []) {
             if (!carrier || carrier.id === ship.id || carrier.flight) continue;
             if (!Array.isArray(carrier.systems)) continue;
             if (window.shipManager.isDestroyed(carrier)) continue;
@@ -1461,8 +1453,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         let cMove = window.shipManager.movement.getLastCommitedMove(carrier);
         if (!cMove || !cMove.position || parseInt(cMove.speed, 10) !== 0) return out;
 
-        for (let key in window.gamedata.ships) {
-            let s = window.gamedata.ships[key];
+        for (const s of window.gamedata.ships || []) {
             if (!s || s.id === carrier.id || s.flight || s.mine) continue;
             if (window.shipManager.isDestroyed(s)) continue;
             if (!window.gamedata.isMyorMyTeamShip(s)) continue;
@@ -1481,8 +1472,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     target.bayQueuedDock = function (ship: Any) {
         if (!ship) return null;
         let shipId = parseInt(ship.id, 10);
-        for (let key in window.gamedata.ships) {
-            let carrier = window.gamedata.ships[key];
+        for (const carrier of window.gamedata.ships || []) {
             if (!carrier || !Array.isArray(carrier.systems)) continue;
             for (let i = 0; i < carrier.systems.length; i++) {
                 let bay = carrier.systems[i];
@@ -1500,8 +1490,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     target.clearQueuedBayShipDock = function (ship: Any) {
         if (!ship) return;
         let shipId = parseInt(ship.id, 10);
-        for (let key in window.gamedata.ships) {
-            let carrier = window.gamedata.ships[key];
+        for (const carrier of window.gamedata.ships || []) {
             if (!carrier || !Array.isArray(carrier.systems)) continue;
             carrier.systems.forEach(function (bay: Any) {
                 if (!window.isDockingBaySystem(bay) || !Array.isArray(bay.pendingBayShipDockOrders)) return;

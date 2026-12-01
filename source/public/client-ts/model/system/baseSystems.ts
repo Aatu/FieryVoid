@@ -8,7 +8,6 @@
 
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
-import type { ShipList } from '../../types/gamedata';
 import type { Weapon } from '../shipSystem';
 import type { FireOrder } from '../../types/entries';
 
@@ -540,8 +539,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     //The Command Node of this ship's fleet this turn, or null.
     CnC.getFleetCommandNode = function (ship: Any) {
-    	for (let i in window.gamedata.ships) {
-    		let other = window.gamedata.ships[i];
+    	for (const other of Object.values(window.gamedata.ships || [])) {
     		if (CnC.isSameFleet(ship, other) && CnC.isCommandNode(other)) return other;
     	}
     	return null;
@@ -727,7 +725,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     //shipManager.getIniativeOrder, ranked on a projection instead of the loaded totals.
     CnC.getProjectedIniativeOrder = function (ship: Any, projection: Any) {
-    	let valid: ShipList = window.gamedata.ships.filter(function (s: Any) {
+    	let valid: Ship[] = window.gamedata.ships.filter(function (s: Any) {
     		return !window.shipManager.isDestroyed(s) && !window.gamedata.isTerrain(s.shipSizeClass, s.userid) && !s.mine && !(window.shipManager.getTurnDeployed(s) > window.gamedata.turn);
     	}).sort(function (a: Any, b: Any) {
     		let d = projection[a.id].iniative - projection[b.id].iniative;
@@ -735,12 +733,12 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	});
     	let previous = -100000;
     	let order = 0;
-    	for (let i = 0; i < valid.length; i++) {
-    		if (projection[valid[i].id].iniative > previous) {
+    	for (const unit of valid) {
+    		if (projection[unit.id].iniative > previous) {
     			order++;
-    			previous = projection[valid[i].id].iniative;
+    			previous = projection[unit.id].iniative;
     		}
-    		if (valid[i].id === ship.id) return order;
+    		if (unit.id === ship.id) return order;
     	}
     	return 0;
     };
@@ -2345,8 +2343,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     JumpEngine.continueVortexMaintains = function () {
     	if (typeof window.gamedata === 'undefined' || window.gamedata.gamephase !== 1) return 0;
     	let count = 0;
-    	for (let i in window.gamedata.ships) {
-    		let ship = window.gamedata.ships[i];
+    	for (const ship of Object.values(window.gamedata.ships || [])) {
     		if (!ship || ship.flight || !window.gamedata.isMyShip(ship)) continue;   //a flight has no Maintain (Stage 13)
     		for (let j in ship.systems) {
     			let system = ship.systems[j];
@@ -2360,8 +2357,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     JumpEngine.continueAbductions = function () {
     	if (typeof window.gamedata === 'undefined' || window.gamedata.gamephase !== 1) return 0;
     	let count = 0;
-    	for (let i in window.gamedata.ships) {
-    		let ship = window.gamedata.ships[i];
+    	for (const ship of Object.values(window.gamedata.ships || [])) {
     		if (!ship || ship.flight || !window.gamedata.isMyShip(ship)) continue;
     		for (let j in ship.systems) {
     			let system = ship.systems[j];
@@ -3096,8 +3092,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     		deployTurn = currSlot.depavailable;
     	} else {
     		let currSlot = 0;
-    		for (let i in window.gamedata.ships) {
-    			let checkShip = window.gamedata.ships[i];
+    		for (const checkShip of Object.values(window.gamedata.ships || [])) {
     			if (ship.flightid == checkShip.id) ship = checkShip;
     		}
     		deployTurn = window.shipManager.getTurnDeployed(ship);
@@ -3318,8 +3313,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     		if (sys && sys.weaponClass) relevantTypes[sys.weaponClass] = true;
     	};
 
-    	for (let i in window.gamedata.ships) {
-    		let otherShip = window.gamedata.ships[i];
+    	for (const otherShip of Object.values(window.gamedata.ships || [])) {
     		if (window.shipManager.isDestroyed(otherShip)) continue;
     		//if friendly fire is off, only enemy weapons can ever hit us - skip friendlies
     		if (!friendlyFire && ship && !window.gamedata.isEnemy(ship, otherShip)) continue;

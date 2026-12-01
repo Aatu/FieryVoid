@@ -78,3 +78,10 @@ parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
    `client-set` fields (written by the client, never in the data) and `usage only` ones (usually a misnamed variable:
    in `baseSystems.ts` a `ship` is often a fighter). The dumper now also emits each game's blueprints
    (`window.staticShips`, flattened under `blueprints[]`): a game ship is the blueprint with the server JSON over it.
+17. `python3 scripts/ts-port/forin.py COLL_REGEX VAR [--map] [--files a.ts,b.ts] [--apply]` - rewrites
+   `for (let k in COLL) { let x = COLL[k]; ... }` to for...of (types track, behaviour-preserving edits; see the script's
+   docstring). Arrays: `for (const x of COLL)` in game-only files, `Object.values(COLL)` in files the lobby also loads
+   (the lobby `delete`s fleet entries, leaving holes); maps: `Object.values(COLL || {})`. Reports what it leaves for
+   hand work (key used, collection mutated, `var` element, name clash, nested). Brace matching is rough (braces in
+   strings/comments): check the insert/delete balance of the diff, never trust a rewrite inside a comment, and add
+   `|| []` where for...in tolerated a missing collection (session 9: test fixtures probe `{}` ships).

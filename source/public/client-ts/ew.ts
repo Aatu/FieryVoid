@@ -111,8 +111,7 @@ return {
         if (capacity <= 0) return 0;
 
         let used = 0;
-        for (let i in ship.EW) {
-            let entry = ship.EW[i]!;
+        for (const entry of ship.EW || []) {
             if (entry.turn != window.gamedata.turn) continue;
             if (entry.type !== 'OEW') continue;
             used += entry.amount;
@@ -231,8 +230,7 @@ return {
     routeElintModuleRows: function routeElintModuleRows(ship: Ship) {
         let modules = window.ew.getLiveElintModules(ship);
         let rows = [], scannerOnly = 0, dew = 0;
-        for (let i in ship.EW) {
-            let entry = ship.EW[i]!;
+        for (const entry of ship.EW || []) {
             if (entry.turn != window.gamedata.turn || !(entry.amount > 0)) continue;
             if (entry.type === 'DEW') { dew += entry.amount; continue; }
             if (entry.type === 'OEW' || window.ew.ELINT_MODULE_ONLY[entry.type]) { rows.push(entry); continue; }
@@ -351,8 +349,7 @@ return {
         let N = window.ew.getScannerOutput(ship);
         let M = window.ew.getElintModulePool(ship);
         let E = 0, S = 0, Oc = 0, Ou = 0;
-        for (let i in ship.EW) {
-            let entry = ship.EW[i]!;
+        for (const entry of ship.EW || []) {
             if (entry.turn != window.gamedata.turn) continue;
             if (entry.type === 'DEW') continue;
             if (window.ew.ELINT_MODULE_ONLY[entry.type]) {
@@ -459,13 +456,11 @@ return {
     },
 
     isTargetDistByOtherElint: function isTargetDistByOtherElint(elint?: Any, target?: Any) {
-        for (let i in window.gamedata.ships) {
-            let ship = window.gamedata.ships[i];
+        for (const ship of window.gamedata.ships || []) {
 
             //if(ship.faction == elint.faction && ship.id != elint.id){
             if (ship.userid == elint.userid && ship.id != elint.id) {
-                for (let i in ship.EW) {
-                    let entry = ship.EW[i]!;
+                for (const entry of ship.EW || []) {
 
                     if (entry.turn != window.gamedata.turn) continue;
 
@@ -482,8 +477,7 @@ return {
     getUsedEW: function getUsedEW(ship: Ship) {
         let used = 0;
 
-        for (let i in ship.EW) {
-            let EWentry = ship.EW[i]!;
+        for (const EWentry of ship.EW || []) {
             if (EWentry.turn != window.gamedata.turn) continue;
 
             used += EWentry.amount;
@@ -531,8 +525,7 @@ return {
 
     getOffensiveEW: function getOffensiveEW(ship: Ship, target?: Any, type?: Any) {
         type = type || "OEW";
-        for (let i in ship.EW) {
-            let entry = ship.EW[i]!;
+        for (const entry of ship.EW || []) {
             if (entry.turn !== window.gamedata.turn) continue;
             if (entry.type === type && entry.targetid === target.id) return entry.amount;
         }
@@ -541,8 +534,7 @@ return {
 
     getAllOffensiveEW: function getAllOffensiveEW(ship: Ship) {
         let amount = 0;
-        for (let i in ship.EW) {
-            let entry = ship.EW[i]!;
+        for (const entry of ship.EW || []) {
             if (entry.turn != window.gamedata.turn) continue;
             if (entry.type == "OEW") amount += entry.amount;
         }
@@ -551,8 +543,7 @@ return {
 
     getAllOEWandCCEW: function getAllOffensiveEW(ship: Ship) { //Required for HARM missile hit calculations
         let amount = 0;
-        for (let i in ship.EW) {
-            let entry = ship.EW[i]!;
+        for (const entry of ship.EW || []) {
             if (entry.turn != window.gamedata.turn) continue;
             if (entry.type == "OEW") amount += entry.amount;
             if (entry.type == "CCEW") amount += entry.amount;
@@ -562,8 +553,7 @@ return {
 
     getAllEWExceptDEW: function getAllEWExceptDEW(ship: Ship) { //Required for HARM missile hit calculations
         let amount = 0;
-        for (let i in ship.EW) {
-            let entry = ship.EW[i]!;
+        for (const entry of ship.EW || []) {
             if (entry.turn != window.gamedata.turn) continue;
             if (entry.type == "DEW") continue;
             amount += entry.amount;
@@ -573,8 +563,7 @@ return {
 
     getNumOfOffensiveTargets: function getNumOfOffensiveTargets(ship: Ship) {
         let amount = 0;
-        for (let i in ship.EW) {
-            let entry = ship.EW[i]!;
+        for (const entry of ship.EW || []) {
             if (entry.turn != window.gamedata.turn) continue;
             if ((entry.type == "OEW") || (entry.type == "CCEW" && entry.amount > 0)) amount++;
         }
@@ -582,8 +571,7 @@ return {
     },
 
     getEWByType: function getEWByType(type?: Any, ship?: Any, target?: Any) {
-        for (let i in ship.EW) {
-            let entry = ship.EW[i]!;
+        for (const entry of ship.EW || []) {
             if (entry.turn != window.gamedata.turn) continue;
             if (target && entry.targetid != target.id) continue;
             if (entry.type == type) {
@@ -616,8 +604,7 @@ return {
                 */
         }
         /*game does not react well to more than one DEW entry, hence condition*/
-        for (let i in ship.EW) {
-            let EWentry = ship.EW[i]!;
+        for (const EWentry of ship.EW || []) {
             if (EWentry.turn !== window.gamedata.turn) continue;
             if (EWentry.type === 'DEW') {
                 EWentry.amount = dew;
@@ -663,8 +650,7 @@ return {
     },
 
     getListedDEW: function getListedDEW(ship: Ship) {
-        for (let i in ship.EW) {
-            let entry = ship.EW[i]!;
+        for (const entry of ship.EW || []) {
             if (entry.turn != window.gamedata.turn) continue;
 
             if (entry.type == "DEW") return entry.amount;
@@ -689,8 +675,7 @@ return {
             //Kirishiac ELINT modules: only what the SCANNER pays counts against it (refits plan §8.2, D15)
             usedEW = window.ew.getElintModuleSplit(ship).nUsed;
         } else {
-            for (let i in ship.EW) {
-                let entry = ship.EW[i]!;
+            for (const entry of ship.EW || []) {
                 if (entry.turn != window.gamedata.turn) continue;
                 if (isFlightEwUnit && window.ew.isFlightEwType(entry.type)) continue;
                 if (entry.type != "DEW") {
@@ -731,8 +716,7 @@ return {
     },
 
     getBDEW: function getBDEW(ship: Ship) {
-        for (let i in ship.EW) {
-            let EWentry = ship.EW[i]!;
+        for (const EWentry of ship.EW || []) {
             if (EWentry.turn != window.gamedata.turn) continue;
 
             if (EWentry.type == "BDEW") {
@@ -745,8 +729,7 @@ return {
 
     getBDEWentry: function getBDEWentry(ship: Ship) {
 
-        for (let i in ship.EW) {
-            let EWentry = ship.EW[i]!;
+        for (const EWentry of ship.EW || []) {
             if (EWentry.turn != window.gamedata.turn) continue;
 
             if (EWentry.type == "BDEW") {
@@ -759,8 +742,7 @@ return {
 
     getCCEW: function getCCEW(ship: Ship) {
 
-        for (let i in ship.EW) {
-            let EWentry = ship.EW[i]!;
+        for (const EWentry of ship.EW || []) {
             if (EWentry.turn != window.gamedata.turn) continue;
 
             if (EWentry.type == "CCEW") {
@@ -773,8 +755,7 @@ return {
 
     getCCEWentry: function getCCEWentry(ship: Ship) {
 
-        for (let i in ship.EW) {
-            let EWentry = ship.EW[i]!;
+        for (const EWentry of ship.EW || []) {
             if (EWentry.turn != window.gamedata.turn) continue;
 
             if (EWentry.type == "CCEW") {
@@ -787,8 +768,7 @@ return {
 
     getDetectSEW: function getDetectSEW(ship: Ship) {
 
-        for (let i in ship.EW) {
-            let EWentry = ship.EW[i]!;
+        for (const EWentry of ship.EW || []) {
             if (EWentry.turn != window.gamedata.turn) continue;
 
             if (EWentry.type == "Detect Stealth") {
@@ -801,8 +781,7 @@ return {
 
     getDetectSEWentry: function geDetectSEWentry(ship: Ship) {
 
-        for (let i in ship.EW) {
-            let EWentry = ship.EW[i]!;
+        for (const EWentry of ship.EW || []) {
             if (EWentry.turn != window.gamedata.turn) continue;
 
             if (EWentry.type == "Detect Stealth") {
@@ -816,8 +795,7 @@ return {
 
     getDetectMEW: function getDetectMEW(ship: Ship) {
 
-        for (let i in ship.EW) {
-            let EWentry = ship.EW[i]!;
+        for (const EWentry of ship.EW || []) {
             if (EWentry.turn != window.gamedata.turn) continue;
 
             if (EWentry.type == "Detect Mines") {
@@ -830,8 +808,7 @@ return {
 
     getDetectMEWentry: function getDetectMEWentry(ship: Ship) {
 
-        for (let i in ship.EW) {
-            let EWentry = ship.EW[i]!;
+        for (const EWentry of ship.EW || []) {
             if (EWentry.turn != window.gamedata.turn) continue;
 
             if (EWentry.type == "Detect Mines") {
@@ -881,8 +858,7 @@ return {
         //server strips anything that still gets through (EW::stripDockingRiderEw).
         if (window.ew.isEwSuspended(selected) || window.ew.isEwSuspended(ship)) return;
 
-        for (let i in selected.EW) {
-            let EWentry = selected.EW[i]!;
+        for (const EWentry of selected.EW || []) {
 
             if (EWentry.turn !== window.gamedata.turn) continue;
 
@@ -1186,8 +1162,7 @@ return {
 
         let amount = 0;
 
-        for (let i in window.gamedata.ships) {
-            let elint = window.gamedata.ships[i];
+        for (const elint of window.gamedata.ships || []) {
             if (elint == ship || !window.shipManager.isElint(elint)) continue;
 
             let range = window.ew.elintRange(elint, 30); //an Expert ELINT Officer's 38 (Stage 20)
@@ -1301,8 +1276,7 @@ return {
         //var blockedLosHex = weaponManager.getBlockedHexes();        
         let blockedLosHex = window.gamedata.blockedHexes; //Are there any blocked hexes, no point checking if no.	  
 
-        for (let i in window.gamedata.ships) {
-            let elint = window.gamedata.ships[i];
+        for (const elint of window.gamedata.ships || []) {
             if (elint == ship || !window.shipManager.isElint(elint)) continue;
 
             if (!window.ew.checkInELINTDistance(ship, elint, window.ew.elintRange(elint, 30))) continue; //DIST only works within 30 hexes (an Expert ELINT Officer's 38) - mirrors EW::getDistruptionEW
@@ -1359,8 +1333,7 @@ return {
     collectEwDetectors: function collectEwDetectors() {
         let detectors: Any[] = [];
 
-        for (let i in window.gamedata.ships) {
-            let ship = window.gamedata.ships[i];
+        for (const ship of window.gamedata.ships || []) {
             if (!ship || !ship.systems) continue;
 
             let systems: Any[] = [];
@@ -1607,8 +1580,7 @@ return {
         const ew: Any = window.ew; //legacy's bare name, so the TypeError message matches
         if (window.gamedata.gamephase > 1) {
 
-            for (let i in window.gamedata.ships) {
-                let ship = window.gamedata.ships[i];
+            for (const ship of window.gamedata.ships || []) {
 
                 if (window.gamedata.isMyShip(ship)) continue;
 
@@ -1620,8 +1592,7 @@ return {
 
     showAllFriendlyEW: function showAllFriendlyEW() {
         const ew: Any = window.ew; //legacy's bare name, so the TypeError message matches
-        for (let i in window.gamedata.ships) {
-            let ship = window.gamedata.ships[i];
+        for (const ship of window.gamedata.ships || []) {
 
             if (!window.gamedata.isMyShip(ship)) continue;
 

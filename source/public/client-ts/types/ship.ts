@@ -181,6 +181,12 @@ export interface ShipData {
     _elintModulesOf?: Any;
     _hasRestrictedHangar?: Any;
     _initializingSystems?: boolean; // model/ship.ts: guards the lazy systems getter
+    // Session 9 (read once gamedata.ships was typed; on few ships in the data):
+    commandControl?: boolean; // true on 9 ships
+    deploysInHangar?: boolean; // blueprints; true on a few
+    mustPivot?: boolean; // blueprints; true on one
+    vortexHolderId?: number | null; // a ship id while held in a vortex; null on blueprints
+    warLeaderTaunt?: number; // the turn a War Leader officer taunted (Officers.php); not in the local data
 }
 
 /**

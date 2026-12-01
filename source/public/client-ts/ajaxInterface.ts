@@ -535,8 +535,7 @@ return {
         //the parsed numbers, never the raw values.
         let lcvId = parseInt(ship.id, 10);
 
-        for (let i in window.gamedata.ships) {
-            let carrier = window.gamedata.ships[i];
+        for (const carrier of Object.values(window.gamedata.ships || [])) {
             if (!carrier || !Array.isArray(carrier.systems)) continue;
 
             for (let s = 0; s < carrier.systems.length; s++) {
@@ -665,8 +664,7 @@ return {
            slot, units by owner - see isSaveableFleetShip for the lobby's slot rule.) On
            game.php it walks every system of every ship (shipManager.isDestroyed).
            Base pointCost only: damage is not a discount (D2). */
-        for (let i in window.gamedata.ships) {
-            let lship = window.gamedata.ships[i];
+        for (const lship of Object.values(window.gamedata.ships || [])) {
             if (!window.ajaxInterface.isSaveableFleetShip(lship)) continue;
             saveable.push(lship);
         }
@@ -1038,8 +1036,7 @@ return {
 
         let tidyships: Any = Array();
 
-        for (let i in window.gamedata.ships) {
-            let ship = window.gamedata.ships[i];
+        for (const ship of Object.values(window.gamedata.ships || [])) {
             let newShip: Any = {
                 'phpclass': ship.phpclass,
                 'userid': ship.userid,
@@ -1088,8 +1085,7 @@ return {
                 //Same index-assign defect as the movement loop above. Benign today (submitEW
                 //skips entries whose turn isn't the current one, and validateEW is a no-op
                 //stub), but it padded the payload with the same nulls.
-                for (let a = 0; a < ship.EW.length; a++) {
-                    let ew = ship.EW[a];
+                for (const ew of ship.EW) {
                     if (ew.turn == window.gamedata.turn) {
                         newShip.EW.push(ew);
                     }

@@ -116,8 +116,7 @@ return {
 
 	hasUnfoundEnemyMine: function hasUnfoundEnemyMine() {
 		let team = window.gamedata.getPlayerTeam();
-		for (let i in window.gamedata.ships) {
-			let unit = window.gamedata.ships[i];
+		for (const unit of window.gamedata.ships || []) {
 			if (!unit || !unit.mine || unit.team == team) continue; //loose: team ids arrive as JSON and drift string/int
 			if (window.shipManager.isDestroyed(unit)) continue;
 			if (window.shipManager.getTurnDeployed(unit) > window.gamedata.turn) continue;

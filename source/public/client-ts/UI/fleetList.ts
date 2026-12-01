@@ -363,8 +363,7 @@ return {
 
         // Build list of ships for this player
         let ship: Ship; //legacy: `var ship` here is the one the shipArray loop below reassigns
-        for (let i in window.gamedata.ships) {
-            ship = window.gamedata.ships[i];
+        for (ship of Object.values(window.gamedata.ships || [])) {
             if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) continue;
 
             //Hangar Ops Stage 9: a docked flight whose fighters were all
@@ -911,8 +910,7 @@ return {
     //while this walk flips the owner's own rows the instant they commit the jump.
     getJumpedDockedFlightIds: function getJumpedDockedFlightIds() {
         let ids: Any = {};
-        for (let i in window.gamedata.ships) {
-            let carrier = window.gamedata.ships[i];
+        for (const carrier of Object.values(window.gamedata.ships || [])) {
             if (window.shipManager.isDestroyed(carrier)) {
                 //OUT OF PLAY: the damage entries are the record and the pending order is history.
                 //hasJumpedNotDestroyed only distinguishes "jumped" from "damage-killed" among ships
@@ -1018,8 +1016,7 @@ return {
         //hyperspace once, before the row loop, so we can flag them below.
         let jumpedDockedFlightIds = window.fleetListManager.getJumpedDockedFlightIds();
 
-        for (let i in window.gamedata.ships) {
-            let ship = window.gamedata.ships[i];
+        for (const ship of Object.values(window.gamedata.ships || [])) {
             let name = ship.name;
             /* A COMMITTED jump-out is a departure the server has not resolved yet - it removes the
                unit at the end of the Movement phase - but the order is on the board and the map

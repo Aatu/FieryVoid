@@ -917,8 +917,7 @@ export function createShipMovement() {
     },
 
     getVortexInHex: function getVortexInHex(pos: HexCoord) {
-        for (let i in window.gamedata.ships) {
-            let unit = window.gamedata.ships[i];
+        for (const unit of Object.values(window.gamedata.ships || [])) {
             if (!window.shipManager.movement.isJumpVortex(unit)) continue;
             if (unit.spawned !== undefined && unit.spawned !== -1 && unit.spawned > window.gamedata.turn) continue; //still forming
             if (unit.removed && unit.removedTurn != null && window.gamedata.turn >= unit.removedTurn) continue; //already closed
@@ -944,8 +943,7 @@ export function createShipMovement() {
     getVortexHeldBy: function getVortexHeldBy(ship?: Any) {
         if (!ship) return null;
 
-        for (let i in window.gamedata.ships) {
-            let unit = window.gamedata.ships[i];
+        for (const unit of Object.values(window.gamedata.ships || [])) {
             if (!window.shipManager.movement.isJumpVortex(unit)) continue;
             if (unit.vortexHolderId != ship.id) continue;
 
@@ -1002,8 +1000,7 @@ export function createShipMovement() {
     getExitHeldBy: function getExitHeldBy(holderId?: Any) {
         if (holderId === null || holderId === undefined) return null;
 
-        for (let i in window.gamedata.ships) {
-            let unit = window.gamedata.ships[i];
+        for (const unit of Object.values(window.gamedata.ships || [])) {
             if (!window.shipManager.movement.isJumpVortexExit(unit)) continue;
             if (unit.vortexHolderId == null) continue;              //no 'Vortex' note - nothing to join on
             if (unit.vortexHolderId != holderId) continue;
@@ -2845,8 +2842,7 @@ export function createShipMovement() {
         let ships: Any[] = [];
         let counter = 0;
 
-        for (let i in window.gamedata.ships) {
-            let ship = window.gamedata.ships[i];
+        for (const ship of Object.values(window.gamedata.ships || [])) {
             if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) continue;
             if (ship.unavailable) continue;
             if (ship.flight) continue;

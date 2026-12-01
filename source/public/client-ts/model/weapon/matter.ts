@@ -140,8 +140,7 @@ export function createMatterClasses(target: Window): Record<string, Any> {
     MatterBolt.prototype.initializationUpdate = function () {
         delete this.data["Turns arming"];
         this.outputDisplay = "1/1";
-        for (let shipId in window.gamedata.ships) {
-            let ship = window.gamedata.ships[shipId];
+        for (const ship of Object.values(window.gamedata.ships || [])) {
             if (!ship || !ship.systems) continue;
             for (let fId in ship.systems) {
                 let fighter = ship.systems[fId];

@@ -1142,8 +1142,7 @@ export function createShipSystems() {
     getNegativeBFCP: function getNegativeBFCP() {
         let ships = new Array();
         let counter = 0;
-        for (let i in window.gamedata.ships) {
-            let ship = window.gamedata.ships[i];
+        for (const ship of Object.values(window.gamedata.ships || [])) {
             let deployTurn = window.shipManager.getTurnDeployed(ship);
             if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) continue;
             if (deployTurn > window.gamedata.turn) continue;  //Don't bother checking for ships that haven't deployed yet.
@@ -1168,8 +1167,7 @@ export function createShipSystems() {
         let ships = new Array();
         let counter = 0;
 
-        for (let i in window.gamedata.ships) {
-            let ship = window.gamedata.ships[i];
+        for (const ship of Object.values(window.gamedata.ships || [])) {
             if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) continue;
             //PLACEMENT turn, not arrival turn - Specialists are chosen in the Deployment phase
             //the ship is PLACED in, which for a reinforcement is the turn before it arrives
@@ -1198,8 +1196,7 @@ export function createShipSystems() {
     checkShieldGenValue: function checkShieldGenValue() {
         let ships: Any[] = [];
         let counter = 0;
-        for (let i in window.gamedata.ships) {
-            let ship = window.gamedata.ships[i];
+        for (const ship of Object.values(window.gamedata.ships || [])) {
             if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) continue;
             if (ship.unavailable) continue;
             if (ship.flight) continue;

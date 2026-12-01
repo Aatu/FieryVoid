@@ -524,8 +524,7 @@ export function createReinforcementEntry() {
      * handler re-resolves the gate through gamedata.getShip before acting on it. */
 
     function anyLiveGate() {
-        for (let i in window.gamedata.ships) {
-            let unit = window.gamedata.ships[i];
+        for (const unit of window.gamedata.ships || []) {
             if (!window.gamedata.isJumpGate(unit)) continue;
             if (window.shipManager.isDestroyed(unit)) continue;
             return true;
