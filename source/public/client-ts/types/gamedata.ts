@@ -2,12 +2,13 @@
 // (scripts/ts-port survey: 613 game documents).
 //
 // One global, two objects: game.php's is the gamedata.ts literal with the server JSON copied over it by
-// parseServerData; the lobby's is the gamelobby.ts literal. Shared code reads both through the same name, so the
-// type is the game object plus the lobby object's own members.
-// TYPE-ODDITY: on each page half of these members are absent (lobby methods on the game page and the other way round).
+// parseServerData (`GameData`); the lobby's is the gamelobby.ts literal with the lobby's server JSON (`LobbyGameData`).
+// `Window.gamedata` is `SharedGameData` (below): `GameData` plus the lobby's own members as optional.
+// The lobby-only files see `LobbyGameData` through a module-level `declare const window: LobbyWindow` (types only,
+// no JS emitted). TYPE-ODDITY: shared files run on the lobby page too, where their `gamedata` is the lobby object.
 import type { HexCoord } from './geometry';
 import type { PhpMap } from './ship';
-import type { Ship } from '../model/ship';
+import type { Ship, ShipBlueprint } from '../model/ship';
 import type { createGamedata } from '../gamedata';
 import type { createGamelobby } from '../gamelobby';
 
@@ -34,28 +35,59 @@ export interface GameRules {
     fleetTest?: number; // not in the local data; compared to 1 (FleetTestRule)
 }
 
-// Fields the server JSON fills in (parseServerData) or the literal declares with a placeholder (`null`, `Array()`)
-// that would otherwise give them a useless inferred type.
-export interface GameServerFields {
+// A player slot (types track session 7): the server's PlayerSlot (source/server/model/BaseClasses.php), the same JSON in
+// game and lobby. Every field is on all 1,239 slots of the local games.
+export interface Slot {
+    slot: number;
+    team: number;
+    playerid: number;
+    playername: string;
+    name: string;
+    points: number; // -1 when unset
+    lastturn: number;
+    lastphase: number;
+    waiting: number; // 0 / 1
+    surrendered: number | null; // the turn the slot surrendered, null while it fights
+    depx: number;
+    depy: number;
+    deptype: string; // "box"
+    depwidth: number;
+    depheight: number;
+    depavailable: number; // the turn the slot may deploy
+    fleetValueAdjust: number;
+    reinforcementCount: number;
+    reinforcementPoints: number;
+    formingExits: Any[]; // provisional: jump points forming (empty in the local data)
+}
+
+// What the server JSON fills in on both pages (each page's parseServerData), or the literals declare as placeholders.
+interface CommonFields {
     turn: number;
     gamephase: number;
     // TYPE-ODDITY: a ship id, -1 for none, or an array of ids (empty in the local data; getActiveShips checks).
     activeship: number | number[];
     gameid: number;
-    slots: PhpMap<Any>; // provisional: a Slot session (game and lobby slots differ)
+    // Slot entries; index reads stay loose (legacy reads `slots[i]` from for...in keys without a guard in ~45 places;
+    // typed, each would need a `!`). Slot variables and parameters carry the type instead.
+    slots: PhpMap<Any>;
     rules: GameRules;
-    name: string;
-    description: string;
     thisplayer: number;
     waiting: boolean;
     status: string; // "ACTIVE", "SURRENDERED", "FINISHED"; the lobby's "LOBBY"
+    gamespace: string; // "42x30"; null in the game literal until the server data arrives
+    selectedSlot: number | null; // the selected slot's number
+}
+
+// The game object's fields that its literal declares with a placeholder (`null`, `Array()`, `{}`), that parseServerData
+// copies in, or whose inferred type is useless.
+export interface GameFields extends CommonFields {
+    name: string;
+    description: string;
     lastUpdateTimestamp: number;
-    gamespace: string; // "42x30"; null in the literal until the server data arrives
     blockedHexes: HexCoord[];
     isStealthPresent: boolean;
     areMinesPresent: boolean;
     ships: ShipList;
-    selectedSlot: Any; // provisional: a Slot session
     cpdAdaptation: Any; // provisional: Walkers data, null when absent
     edfHexes: Any; // provisional: Walkers data, null when absent
     edfNetHexes: HexCoord[] | null;
@@ -67,10 +99,15 @@ export interface GameServerFields {
     // Name-keyed tables (literal objects or `{}` in the source, read with any key).
     preOrderToggleSystems: Record<string, string>;
     blueprintFetchAttempted: Record<string, boolean>;
+    // TYPE-ODDITY: defined on neither page; CnC's initiative projection feature-tests it after getShip.
+    getShipById?: (id: Any) => Ship;
 }
 
-// The lobby object's fields that its literal declares as `null` / `{}` or that it sets later (lobby parseServerData).
-export interface LobbyFields {
+// The lobby object's fields: the lobby's server JSON (gamelobby.ts parseServerData), and what its literal declares as
+// `null` / `{}` or sets later.
+export interface LobbyFields extends CommonFields {
+    ships: LooseList<ShipBlueprint>; // the fleet being bought: blueprints (Store entries and copies of them)
+    maxpoints: number;
     allShips: PhpMap<Any>; // faction name -> blueprint list; TYPE-ODDITY: null until the factions load, read unguarded
     builderMaxPoints: number | null;
     inServiceDate: Any; // provisional: a date setting (null, string)
@@ -79,18 +116,15 @@ export interface LobbyFields {
     storeCategory: string | null;
     lobbyModalOpener: Record<string, Any>; // modal id -> the element focused when it opened
     cpuFilterState: Any; // provisional: lobby state
-    cpuSlots: Any; // provisional: a Slot session; null when the game has none
+    cpuSlots: Any; // provisional: CPU seats by slot number; null when the game has none
     cpuFactions: Any; // provisional: null when the game has none
     isCreator: boolean;
-    CPU_MISSING_SYSTEMS: Record<string, string[]>; // system name -> ...; looked up by any mount name
-    // TYPE-ODDITY: defined on neither page; CnC's initiative projection feature-tests it after getShip.
-    getShipById?: (id: Any) => Ship;
+    CPU_MISSING_SYSTEMS: Record<string, string[]>; // looked up by any mount name
 }
 
 // `gamedata.ships`: array methods and for...of give a Ship; an index read (`ships[i]`, mostly with a for...in key) stays
 // loose: legacy reads it without a guard in ~500 places, and under noUncheckedIndexedAccess each would need a `!`
-// (the same call as ShipData.movement in session 5). On the lobby page the entries are ShipBlueprints.
-// TYPE-ODDITY: lobby entries typed as game Ships.
+// (the same call as ShipData.movement in session 5).
 export type ShipList = LooseList<Ship>;
 
 // An array whose index reads stay loose (`Any`): for arrays legacy indexes without a guard, often with a for...in key.
@@ -98,15 +132,16 @@ export type LooseList<T> = T[] & { [index: number]: Any; [key: string]: Any };
 
 type GameLiteral = ReturnType<typeof createGamedata>;
 type LobbyLiteral = ReturnType<typeof createGamelobby>;
-type Typed = keyof GameServerFields | keyof LobbyFields;
-type BothKeys = Exclude<keyof GameLiteral & keyof LobbyLiteral, Typed>;
 
-// Members both literals define (e.g. getShip: by id in game, by phpclass and faction in the lobby): both signatures.
-// TYPE-ODDITY: same name, different method per page.
-type BothMembers = { [K in BothKeys]: GameLiteral[K] & LobbyLiteral[K] };
+export type GameData = Omit<GameLiteral, keyof GameFields> & GameFields;
+export type LobbyGameData = Omit<LobbyLiteral, keyof LobbyFields> & LobbyFields;
 
-export type GameData = Omit<GameLiteral, Typed | BothKeys>
-    & Omit<LobbyLiteral, Typed | BothKeys>
-    & BothMembers
-    & GameServerFields
-    & LobbyFields;
+// `Window.gamedata`: the game object, plus the lobby object's own members as optional - the files both pages load
+// reach for them on the lobby page (mostly behind `typeof ... === 'function'`); on the game page they are absent.
+type LobbyOnly = Omit<LobbyGameData, keyof GameData>;
+// Lobby members shared code calls without a guard (confirm.ts's buy dialogs, which only the lobby opens): required.
+type LobbyUnguarded = 'getShipByType' | 'getPristinePointCost' | 'lastShipNumber';
+export type SharedGameData = GameData & Partial<Omit<LobbyOnly, LobbyUnguarded>> & Pick<LobbyOnly, LobbyUnguarded>;
+
+// For the lobby-only files: `declare const window: LobbyWindow;` at module level.
+export type LobbyWindow = Omit<Window, 'gamedata'> & { gamedata: LobbyGameData };

@@ -3,6 +3,10 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { ShipBlueprint } from './model/ship';
+import type { LobbyWindow } from './types/gamedata';
+
+// The lobby's own gamedata (types/gamedata.ts): shadows the global's TYPE only; no JS is emitted.
+declare const window: LobbyWindow;
 type Any = any;
 
 export function createLobbyEnhancements() {

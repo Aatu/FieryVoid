@@ -4,6 +4,10 @@ type Any = any;
 
 import { legacyBareGlobal } from './legacyCompat';
 import type { ShipBlueprint } from './model/ship';
+import type { LobbyWindow, Slot } from './types/gamedata';
+
+// The lobby's own gamedata (types/gamedata.ts): shadows the global's TYPE only; no JS is emitted.
+declare const window: LobbyWindow;
 
 // Lexical (`let`/`const`) globals of gamelobby.php's inline script: not window properties, so read bare, as legacy did.
 // TYPE-ODDITY: page-script lexicals typed Any.
@@ -494,7 +498,7 @@ return {
 		if (typeof window.playerManager === 'undefined' || !window.playerManager) return false;
 
 		let slot = window.playerManager.getSlotById(window.gamedata.selectedSlot);
-		return Boolean(slot) && slot.lastphase >= "-2";
+		return Boolean(slot) && (slot.lastphase as Any) >= "-2" /* TYPE-ODDITY: a number compared to a string */;
 	},
 
 	/* ── REINFORCEMENTS (REINFORCEMENTS_PLAN.md §4 Stage 1) ─────────────────────────────
@@ -965,7 +969,7 @@ return {
 		a++;
 		ship.id = Date.now() + Math.random().toString(36).substr(2, 5);
 
-		ship.slot = window.gamedata.selectedSlot;
+		ship.slot = window.gamedata.selectedSlot as number; // TYPE-ODDITY: null when no slot is selected
 		window.gamedata.ships[a] = ship;
 		//ONE builder for both fleet-list row paths - see gamedata.enhancementListHtml.
 		let enhancementHtml = window.gamedata.enhancementListHtml(ship);
@@ -3298,7 +3302,7 @@ return {
 		return window.mapPreview.teamColor(team, window.gamedata.getLobbyTeams().length);
 	},
 
-	getLobbySlotColor: function getLobbySlotColor(slot?: Any) {
+	getLobbySlotColor: function getLobbySlotColor(slot: Slot) {
 		if (window.gamedata.isLobbyColourRelative()) {
 			if (slot.playerid == window.gamedata.thisplayer) return window.mapPreview.RELATIVE.own;
 			return slot.team == window.gamedata.getLobbyViewerTeam() ? window.mapPreview.RELATIVE.ally : window.mapPreview.RELATIVE.enemy;
@@ -3851,7 +3855,7 @@ return {
 	},
 
 	//May this player buy for the slot? Their own, or - for the creator - a CPU player's.
-	canEditSlot: function canEditSlot(slot?: Any) {
+	canEditSlot: function canEditSlot(slot: Slot) {
 		if (!slot) return false;
 		if (slot.playerid == window.gamedata.thisplayer) return true;
 		return window.gamedata.isCreator === true && window.gamedata.isCpuSlot(slot);
@@ -4138,7 +4142,7 @@ return {
 		let slotFull = window.playerManager.getSlotById(slotid);
 
 		//block if player already has confirmed fleet (in this slot)
-		if (slotFull.lastphase >= "-2") {
+		if ((slotFull.lastphase as Any) >= "-2" /* TYPE-ODDITY: a number compared to a string */) {
 			(window.confirm as Any).error("You have already confirmed your fleet for this slot!", function () { });
 			return;
 		}
@@ -4180,7 +4184,7 @@ return {
 
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
-		if (selectedSlot.lastphase >= "-2") {
+		if ((selectedSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: a number compared to a string */) {
 			(window.confirm as Any).error("This slot has already bought a fleet!", function () { });
 			return false;
 		}
@@ -4502,7 +4506,7 @@ return {
 
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
-		if (selectedSlot.lastphase >= "-2") {
+		if ((selectedSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: a number compared to a string */) {
 			(window.confirm as Any).error("This slot has already bought a fleet!", function () { });
 			return false;
 		}
@@ -4636,7 +4640,7 @@ return {
 
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
-		if (selectedSlot.lastphase >= "-2") {
+		if ((selectedSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: a number compared to a string */) {
 			(window.confirm as Any).error("You have already readied your fleet!", function () { });
 			return false;
 		}
@@ -4895,7 +4899,7 @@ return {
 	editShip: function editShip(ship?: Any) {
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
-		if (selectedSlot.lastphase >= "-2") {
+		if ((selectedSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: a number compared to a string */) {
 			(window.confirm as Any).error("You have already readied your fleet!", function () { });
 			return false;
 		}
@@ -5235,7 +5239,7 @@ return {
 		let slotElement = window.$('.slot.slotid_' + selectedSlot.slot);
 		let forCpu = window.gamedata.isCpuSlot(selectedSlot); //the creator readying a CPU player's fleet
 
-		if (selectedSlot.lastphase >= "-2") {
+		if ((selectedSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: a number compared to a string */) {
 			(window.confirm as Any).error(forCpu ? "This CPU player's fleet is already confirmed!" : "You have already confirmed your fleet for this game!", function () { });
 			return;
 		}

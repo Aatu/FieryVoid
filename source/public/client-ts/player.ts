@@ -1,8 +1,7 @@
 // Port of client/player.js (published as window.playerManager on game.php and gamelobby.php).
-// gamedata is still legacy, read from window at call time.
+// gamedata is read from window at call time.
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Slot = any;
+import type { Slot } from './types/gamedata';
 
 export const playerManager = {
 
@@ -27,13 +26,14 @@ export const playerManager = {
         return false;
     },
 
-    getSlotById: function getSlotById(id: unknown): Slot | null {
+    // TYPE-ODDITY: null when no slot has that id; legacy callers use the result without a guard.
+    getSlotById: function getSlotById(id: unknown): Slot {
         const gamedata = window.gamedata;
         for (const i in gamedata.slots) {
             const slot = gamedata.slots[i];
             if (slot.slot == id) return slot;
         }
 
-        return null;
+        return null as unknown as Slot;
     }
 };

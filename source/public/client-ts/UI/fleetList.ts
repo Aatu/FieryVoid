@@ -1,6 +1,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from '../model/ship';
+import type { Slot } from '../types/gamedata';
 type Any = any;
 
 //Stage 9: look up the per-flight pointCost of a stored craft's phpclass from
@@ -318,7 +319,7 @@ return {
         window.$("#fleetTeamFilterWrap").show();
     },
 
-    createFleetList: function createFleetList(slot?: Any, template?: Any) {
+    createFleetList: function createFleetList(slot: Slot, template?: Any) {
         let shipArray = new Array();
 
         // Clone the template and append to the INFO tab's scrolling body. It used to go
@@ -699,7 +700,7 @@ return {
        updateTurnTakenInFleetHeader - they used to be the same switch and the same three
        strings written out twice, which is how the two spellings of the "Orders committed"
        green (`rgb(50, 205, 50);` vs `rgb(50, 205, 50)`) survived side by side. */
-    turnTakenHtml: function turnTakenHtml(slot?: Any) {
+    turnTakenHtml: function turnTakenHtml(slot: Slot) {
         let phaseLabel = "Initial"
         switch (window.gamedata.gamephase) {
             case -1:

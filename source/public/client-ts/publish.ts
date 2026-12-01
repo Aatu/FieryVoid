@@ -142,7 +142,7 @@ import { createMineSweep } from './mineSweep';
 import { createCombatLog, registerCombatLogBootstrap } from './combatLog';
 import { createSavedOrders, registerSavedOrdersBootstrap } from './savedOrders';
 import { createGamedata } from './gamedata';
-import type { GameData } from './types/gamedata';
+import type { SharedGameData } from './types/gamedata';
 import { createGamelobby, createAnimation as createLobbyAnimation, registerGamelobbyBootstrap } from './gamelobby';
 import { createOfficers } from './officers';
 import { createWeaponManager, _showHitChanceTooltip, _hideHitChanceTooltip } from './weaponManager';
@@ -347,7 +347,7 @@ declare global {
         combatLog: ReturnType<typeof createCombatLog>;
         savedOrders: ReturnType<typeof createSavedOrders>;
         // Batch 32. The page's game state (types track session 6: types/gamedata.ts).
-        gamedata: GameData;
+        gamedata: SharedGameData;
         // Batch 33.
         officers: ReturnType<typeof createOfficers>;
         // Batch 34.
@@ -594,7 +594,7 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/model/hexagon/Cube.js': (target) => { ensureHexagon(target).Cube = Cube; },
     'client/model/hexagon/Offset.js': (target) => { ensureHexagon(target).Offset = Offset; },
     'client/gameRules/SimultaneousMovementRule.js': (target) => { target.SimultaneousMovementRule = simultaneousMovementRule; },
-    'client/gamedata.js': (target) => { target.gamedata = createGamedata() as unknown as GameData; }, // server fields arrive in parseServerData
+    'client/gamedata.js': (target) => { target.gamedata = createGamedata() as unknown as SharedGameData; }, // server fields arrive in parseServerData
     'client/mathlib.js': (target) => { target.mathlib = mathlib; },
     'client/model/EdfNetLinks.js': (target) => { target.EdfNetLinks = createEdfNetLinks(); },
     // Game page only (batch 29). Plain object literals in legacy; nothing they touch runs while loading.
@@ -602,7 +602,7 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     // Lobby only (batch 47): gamelobby.js defined the lobby's window.gamedata and a stub window.animation, then registered
     // a jQuery ready handler (the React ship-window / system-info bootstrap).
     'client/gamelobby.js': (target) => {
-        target.gamedata = createGamelobby() as unknown as GameData; // the lobby's half of GameData (types/gamedata.ts)
+        target.gamedata = createGamelobby() as unknown as SharedGameData; // a LobbyGameData; Window.gamedata is the game page's type (types/gamedata.ts)
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         target.animation = createLobbyAnimation() as any;
         registerGamelobbyBootstrap();

@@ -8,7 +8,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
-import type { ShipList } from './types/gamedata';
+import type { ShipList, Slot } from './types/gamedata';
 type Any = any;
 
 export function createGamedata() {
@@ -810,7 +810,7 @@ return {
     // game and a 4-team game agree about how bright a fleet header is, which brightening
     // only the relative arm would have broken. Now matches getShipLogColorCss exactly;
     // the two are no longer allowed to diverge.
-    getFleetHeaderColorRGB: function getFleetHeaderColorRGB(slot?: Any) {
+    getFleetHeaderColorRGB: function getFleetHeaderColorRGB(slot: Slot) {
         let rgb: [number, number, number];
         if (window.gamedata.isPlayerInGame() && window.gamedata.getDistinctTeamCount() === 2) {
             if (parseInt(slot.playerid, 10) === parseInt(window.gamedata.thisplayer, 10)) {

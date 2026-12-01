@@ -6,7 +6,7 @@
 // Ported by the checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 14).
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { Ship } from '../../model/ship';
-import type { GameData } from '../../types/gamedata';
+import type { GameData, Slot } from '../../types/gamedata';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -764,7 +764,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         });
     }
 
-    function getValidDeploymentCallback(slot?: Any, deploymentData?: Any) {
+    function getValidDeploymentCallback(slot: Slot, deploymentData?: Any) {
         return function (hex: Any) {
             if (slot.deptype != "box") {
                 //TODO: support other deployment types than box;
@@ -870,7 +870,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         };
     }
 
-    function getDeploymentData(slot?: Any) {
+    function getDeploymentData(slot: Slot) {
 
         if (slot.deptype != "box") {
             //TODO: support other deployment types;
