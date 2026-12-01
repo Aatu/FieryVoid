@@ -1,6 +1,6 @@
 ---
 name: ts-port
-description: How to port the next batch of FieryVoid's legacy browser client (source/public/client/*.js) to TypeScript (source/public/client-ts/) on the aava-new-client branch, with legacy-vs-TS comparison tests, a mutation check and a browser check. Use when continuing the TypeScript client port, porting a legacy client file, writing or fixing a *.compare.test.ts, or updating the port's plan, log or refactor list.
+description: How to port the next batch of FieryVoid's legacy browser client (source/public/client/*.js) to TypeScript (source/public/client-ts/) on the aava-new-client branch, with legacy-vs-TS comparison tests, a mutation check and a browser check. Use when continuing the TypeScript client port or its types track (replacing `Any` with real types), porting a legacy client file, writing or fixing a *.compare.test.ts, or updating the port's plan, log or refactor list.
 ---
 
 # Porting the legacy client to TypeScript
@@ -52,6 +52,29 @@ description: How to port the next batch of FieryVoid's legacy browser client (so
 - The TS build is minified (`function(e,t,n)`): never choose a battery's arguments by parameter name (`String(fn)`); use the arity (`fn.length`) or a fixed argument list per method name (batch 23's false difference).
 - game.php fills `gamedata` in its window load handler, after the scripts run: a battery evaluated right after navigating can see `gamedata.ships` empty and compare two empty runs. Wait for it first (`for (...; !gamedata.ships.length; ...) await sleep(250)`). To run one battery on several pages, store its source once in localStorage and `eval` it on each.
 - The local game may be a spectator view: set `gamedata.thisplayer`/`gamedata.turn` inside the battery (restore them after) so "my" units exist. Reload between runs.
+
+## Types track (Phase 2): a session, step by step
+Goal: replace `Any` with types built from what the client reads, checked against real data. Types are erased: no comparison tests or mutation checks; the compiler is the test, and the suite must stay green. Tools: `scripts/ts-port/README.md` 11-16. Existing types: `types/geometry.ts`, `types/ship.ts`, `types/system.ts`, `model/ship.ts` (`Ship`, `ShipBlueprint`), `model/shipSystem.ts` (`ShipSystem`, `Weapon`, `Fighter`).
+1. **Count `Any`** before (code, excluding `types/`; and `types/*.ts` separately).
+2. **Data:** `dump-gamedata.php | survey.mjs --out` (scratch file), then `survey.mjs FILE --root PATH` for the shape.
+3. **Usage:** `harvest.mjs '<names>' --pages game,both --props-json F`. Look at odd property mixes: a same-named variable holding something else gets left out.
+4. **Draft:** `draft-interface.mjs NAME props.json survey.json 'root[]' ...`; write the interface in `types/<area>.ts` (data) or next to its constructor (methods), with the session's escape hatch `[field: string]: Any; // SESSION ESCAPE HATCH: removed before commit`.
+5. **Apply:** a `--rules` file built from the interface's own field list (every used property must be on the type, at least one distinctive), `harvest.mjs ... --suggest --rules R --json S`, `apply-types.mjs S`.
+6. **Fix** what `yarn typecheck` reports, by the decision rules below; remove the escape hatch; fix again (usually fields the type's own methods use through `this`); `yarn test`, `yarn build` (dist JS must stay byte-identical; a source map may change).
+7. **Write up:** the plan's Phase 2 progress line, a log entry, `TYPESCRIPT_CLIENT_TYPES.md` for oddities (with matching `// TYPE-ODDITY:` comments), both `Any` counts before/after. Commit; push only when asked.
+
+Decision rules (types never change behaviour; code lines change only by annotations and `as` casts):
+- **Field types** come from the data: kinds as seen (`number | string` when both occur); a field either half always carries is required. A server object usually has two halves (the class blueprint and per-instance JSON, merged by the constructor): required if either half always has it; the per-instance JSON wins where both have it.
+- **Constructor defaults:** a field the constructor sets when the server omits it (`if (this.x === undefined) this.x = []`) is required.
+- **Read without a guard in its own branch** (flight-only, thruster-only, weapon-class-only fields read inside `if (ship.flight)` / by name / by class): required, with a comment saying where it exists. Same for a value that is null in some data but used in arithmetic or comparisons without a guard: type it without null and add `// TYPE-ODDITY:`.
+- **Guarded reads** (`if (x.foo)`, `x.foo || default`): optional.
+- **Fields owned by a later type:** `Any` with `// provisional: <which session>`.
+- **Id-keyed PHP maps:** `Record<string, T>` (they arrive as `[]` when empty; indexed with string keys).
+- **Subclass hooks:** optional methods; required if code calls them behind a check the compiler can't follow (an `instanceof` of a still-legacy global, a name check) and no "always defined" error follows.
+- **Variables the rules got wrong:** a variable legacy reuses for different things (a for-in key that later holds an object), one assigned only inside a callback or loop (narrowing / definite assignment can't follow), or one that holds several kinds (any system, not only weapons): put `Any` back with a comment saying what it holds. A variable named for the narrower kind (`weapon`) that the rules gave the wider type (`ShipSystem`): the narrower type.
+- **Shared code called from the lobby** gets the wider lobby type (`ShipBlueprint`); follow the compiler's chain of "not assignable" errors.
+- **Legacy patterns the type system rejects** (dynamic copy-by-name `this[key] = json[key]`, `parseInt` on numbers, comparing a typed field to `false`): a type-level fix (`(this as Any)[key]`, a global overload in `legacyGlobals.d.ts`, `(x as Any) === false`) with a comment, never a code change.
+- **Don't chase zero `Any`.** The class files' `this: Any` and `json: Any` stay until they become real classes after the switch-over (refactor list); dialog internals stay until touched.
 
 ## Local test data
 - `tests/client/data/localGames.sql.gz` is the ts-port's test database: the whole local `B5CGM` (melkorium's "DragTest" games, 205 after dropping game 4318, which failed server-side: class `SpawnJumpPointEntrance` not found), dumped 2026-12-01. All users' passwords are `password`; lobby game 4551 is player1's. The games are dev test games, some broken: use them for legacy-vs-TS parity and type surveys, never as evidence of correct behaviour.
