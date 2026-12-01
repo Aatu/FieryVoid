@@ -20,6 +20,7 @@ import type { ThreeObject } from '../../../types/three';
 import type { AnimationConstructor } from './Animation';
 import type { GameData } from '../../../types/gamedata';
 import type { Ship } from '../../../model/ship';
+import type { FireOrder } from '../../../types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -127,7 +128,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                     return entry.fireOrder;
                 }), this.time + this.duration);
 
-                const durations = group.map(function (this: AllWeaponFireAgainstShipAnimation, fire: Any) {
+                const durations = group.map(function (this: AllWeaponFireAgainstShipAnimation, fire: FireOrder) {
                     extraTime += Math.random() * 100 + 300;
                     return buildFireAnimations.call(this, fire, extraTime) + extraTime;
                 }, this);

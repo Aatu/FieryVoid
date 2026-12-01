@@ -8,7 +8,7 @@
 import { mathlib } from '../../mathlib';
 import type { HexCoord } from '../../types/geometry';
 import type { Ship } from '../../model/ship';
-import type { ShipSystem, Weapon } from '../../model/shipSystem';
+import type { Fighter, ShipSystem, Weapon } from '../../model/shipSystem';
 import type { MovementEntry } from '../../types/entries';
 import type { GameData } from '../../types/gamedata';
 import { getMoves, getSystemArray, valuesOf } from '../../model/accessors';
@@ -299,7 +299,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     //structureBar: a section's health bar raised it (onStructureMouseOver) - the card for that block's Structure, which the bar's
     //  own mouse-out takes down again. Until 2026-11-08 this flag was `officersOnly`, the bar's officers-only tooltip.
     //craft: the flight craft card hovered (FighterIcon), so a flight's tooltip lists only the officers one-to-a-craft aboard it
-    PhaseStrategy.prototype.showSystemInfo = function (this: PhaseStrategy, ship: Ship, system: ShipSystem, element: Any, menu: Any, structureBar: Any, craft: Any) {
+    PhaseStrategy.prototype.showSystemInfo = function (this: PhaseStrategy, ship: Ship, system: ShipSystem, element: Any, menu: Any, structureBar: Any, craft: Fighter) {
         if (this.systemInfoState && this.systemInfoState.menu && !menu) {
             return;
         }

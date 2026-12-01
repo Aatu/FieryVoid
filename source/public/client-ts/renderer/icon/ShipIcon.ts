@@ -18,7 +18,6 @@ import type { Point } from '../../types/geometry';
 import type { ThreeObject } from '../../types/three';
 import type { Ship } from '../../model/ship';
 import type { ShipSystem, Weapon } from '../../model/shipSystem';
-import type { MovementEntry } from '../../types/entries';
 import { getSystemArray, valuesOf } from '../../model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -846,7 +845,7 @@ export function createShipIcon(): ShipIconConstructor {
             };
         }
 
-        let lastMovement: Any = null;
+        let lastMovement: Any = null; // TYPE-ODDITY: an icon movement (position an Offset, oldFacings/oldHeadings), not a MovementEntry
 
         /*movements.filter(function (movement) { //This seemed to cause issues when I added Deployment Zones outside Turn 1 - DK
             return movement.type !== 'start';
@@ -864,7 +863,7 @@ export function createShipIcon(): ShipIconConstructor {
             .filter(function (movement: Any) {
                 return !(window.gamedata.replay && (movement.type === 'prefire' || movement.type === 'gravity') && movement.turn === window.gamedata.turn);
             })
-            .filter(function (movement: MovementEntry) {
+            .filter(function (movement: Any) {
                 return movement.commit;
             }).forEach(function (movement: Any) {
 
@@ -1768,7 +1767,7 @@ export function createShipIcon(): ShipIconConstructor {
 
        hideInShipWindow is honoured so the count can never disagree with the window's; no structure
        actually sets it, but the two rules are only worth mirroring if they mirror exactly. */
-    function getSideStructureLabel(ship: Ship, structure: Any) {
+    function getSideStructureLabel(ship: Ship, structure: ShipSystem) {
         // (Asserted, not annotated: assigned inside a callback, which flow analysis can't see.)
         let side = null as { locations: number[]; label: string } | null;
 
@@ -1787,7 +1786,7 @@ export function createShipIcon(): ShipIconConstructor {
         return withStructure.length === 1 ? side.label : null;
     }
 
-    function getStructureArcLabel(ship: Ship, structure: Any) {
+    function getStructureArcLabel(ship: Ship, structure: ShipSystem) {
         return getSideStructureLabel(ship, structure) || STRUCTURE_ARC_LABELS[structure.location] || null;
     }
 

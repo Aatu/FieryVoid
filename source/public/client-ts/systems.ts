@@ -9,12 +9,13 @@
 import type { Ship } from './model/ship';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
 import { getFighters, getSystemArray, getSystemAt, items, valuesOf } from './model/accessors';
+import type { FireOrder } from './types/entries';
 type Any = any;
 
 export function createShipSystems() {
     return {
 
-    selectedShipHasSelectedWeapons: function selectedShipHasSelectedWeapons(ship: Ship, ballistic?: Any) {
+    selectedShipHasSelectedWeapons: function selectedShipHasSelectedWeapons(ship: Ship, ballistic?: Any) { // a boolean: ballistic weapons only
         for (let i in window.gamedata.selectedSystems) {
             let system = window.gamedata.selectedSystems[i];
             if (!ballistic && system.weapon) return true;
@@ -982,7 +983,7 @@ export function createShipSystems() {
         //front-section ('shuttles') bay isn't stranded by the location-0 fighter
         //bay. The Vree/Kowart, whose shuttle-only bay is already on the primary,
         //resolve to the same bay either way.
-        let isShuttleOnly = function (hgr: Any) {
+        let isShuttleOnly = function (hgr: ShipSystem) {
             if (hgr.isCatapult || hgr.isRail) return false;
             let t = ("" + (hgr.hangarType || "")).toLowerCase().trim();
             return t === "shuttles" || t === "minesweeping shuttles";
@@ -1001,7 +1002,7 @@ export function createShipSystems() {
                 if (eligible(hangars[h]) && parseInt(hangars[h].location, 10) === 0) { hasPrimary = true; break; }
             }
         }
-        let inSet = function (hgr: Any) {
+        let inSet = function (hgr: ShipSystem) {
             if (!eligible(hgr)) return false;
             return hasPrimary ? (parseInt(hgr.location, 10) === 0) : true;
         };

@@ -795,7 +795,7 @@ export function createShipPower() {
 	},
 
 	//The grant alone - what getReactorPower adds to the carrier's balance. See the summary above.
-	getDockedPowerShared: function getDockedPowerShared(carrier?: Any): number {
+	getDockedPowerShared: function getDockedPowerShared(carrier: Ship): number {
 		return window.shipManager.power.getDockedPowerSummary(carrier).shared;
 	},
 

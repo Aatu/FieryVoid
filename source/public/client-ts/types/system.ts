@@ -407,15 +407,15 @@ export interface WeaponMethods {
     getModeNameForEnemy(...args: Any[]): Any;
     recalculateForIntercept(...args: Any[]): Any;
     shieldInteractionDefense(...args: Any[]): Any;
-    calculateSpecialHitChanceMod?(...args: Any[]): Any;
+    calculateSpecialHitChanceMod(...args: Any[]): Any; // subclass hook; called behind `specialHitChanceCalculation`, which the compiler cannot follow
     calculateSpecialRangePenalty?(...args: Any[]): Any;
     canDeclareManualIntercept?(...args: Any[]): Any;
     canWeaponInterceptAtAll(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
-    checkReinforcement?(...args: Any[]): Any;
+    checkReinforcement(...args: Any[]): Any; // subclass hook; called behind `reinforceAmount != null`, which the compiler cannot follow
     declareManualIntercept?(...args: Any[]): Any;
     doMultipleHexFireOrders?(...args: Any[]): Any;
-    doSpecialTargeting?(...args: Any[]): Any;
-    getFiringHex?(...args: Any[]): Any;
+    doSpecialTargeting(...args: Any[]): Any; // subclass hook; called behind `hasSpecialTargeting`, which the compiler cannot follow
+    getFiringHex(...args: Any[]): Any; // subclass hook; called behind `hasSpecialLaunchHexCalculation`, which the compiler cannot follow
     getIncomingDiceText?(...args: Any[]): Any;
     getIncomingDisplayName?(...args: Any[]): Any;
     getIncomingShotCount(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow

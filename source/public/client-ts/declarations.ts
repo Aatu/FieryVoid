@@ -1,4 +1,5 @@
 import { getSystemArray, getSystemAt } from './model/accessors';
+import type { Ship } from './model/ship';
 // Port of client/declarations.js (published as window.declarations on game.php).
 //
 // One object literal, as in the legacy file, same keys and order; createDeclarations() builds a fresh one
@@ -374,7 +375,7 @@ return {
 		      let restoreMode = window.weaponManager.setModeForFireOrder(weapon, order);
 		      //`order` passed so a ballistic resolves ITS OWN launch hex - a homing missile on a
 		      //later pass flies in from its target's previous hex, not from its launcher.
-		      let toHit = window.weaponManager.calculateHitChange(ship, targetUnit, weapon, order.calledid, order).hitChance;
+		      let toHit = window.weaponManager.calculateHitChange(ship, targetUnit as Ship, weapon, order.calledid, order).hitChance; // targetUnit: set above when oppId > -1, as here
 		      window.weaponManager.restoreFiringMode(weapon, restoreMode);
 		      if (toHit < dispFireEntry.chanceMin) dispFireEntry.chanceMin = toHit;
 		      if (toHit > dispFireEntry.chanceMax) dispFireEntry.chanceMax = toHit;

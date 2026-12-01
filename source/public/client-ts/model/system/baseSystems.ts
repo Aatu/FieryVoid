@@ -517,7 +517,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     };
 
     //Same player AND same slot: one player may hold several fleets in a game, and each has its own node.
-    CnC.isSameFleet = function (ship: Ship, other: Any) {
+    CnC.isSameFleet = function (ship: Ship, other: Ship) {
     	return !!(ship && other && ship.userid == other.userid && ship.slot == other.slot);
     };
 
@@ -2119,7 +2119,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     /* What the order is worth, in HALF power-turns - the server's own unit (JumpEngine::getAbductionHalves),
        so a supporting drive's half is an integer here too. */
-    JumpEngine.prototype.getAbductionHalves = function (order: Any) {
+    JumpEngine.prototype.getAbductionHalves = function (order: FireOrder) {
     	order = order || this.getAbductionOrder();
     	if (!order || !this.isAbductionPowered(order)) return 0;
     	return this.isExtraDimensional() ? 2 * this.getAbductionPowerLevel(order) : 1;

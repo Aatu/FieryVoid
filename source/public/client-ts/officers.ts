@@ -779,7 +779,7 @@ return {
 	},
 
 	//the officers bought on a lobby unit, by rulesId: {rulesId: how many} - its ship-level officer rows and its placed officers' rows
-	boughtOfficers: function boughtOfficers(unit?: Any) {
+	boughtOfficers: function boughtOfficers(unit: Ship) {
 		let self = this;
 		let out: Any = {};
 		if (!unit || !Array.isArray(unit.enhancementOptions)) return out;
@@ -801,10 +801,10 @@ return {
 		if (!rule) return null;
 		let self = this;
 		let key = this.rulesId(id);
-		let others = (fleet || this.lobbyFleet()).filter(function (u: Any) {
+		let others = (fleet || this.lobbyFleet()).filter(function (u: Ship) {
 			return u && u !== ship && !(ship.id !== undefined && String(u.id) === String(ship.id)) && u.faction === ship.faction;
 		});
-		let name = function (u: Any) { return u.name || u.shipClass || u.phpclass; };
+		let name = function (u: Ship) { return u.name || u.shipClass || u.phpclass; };
 		let held: Any[] = [];
 		let clash: Any = null;
 		others.forEach(function (u: Any) {
@@ -933,7 +933,7 @@ return {
 		let self = this;
 		let found: Any = {}; //faction|rulesId -> {faction, id, rule, ship, names}
 		let order: Any[] = [];
-		(units || []).forEach(function (u: Any) {
+		(units || []).forEach(function (u: Ship) {
 			if (!u || !u.officerFleet) return;
 			let bought = self.boughtOfficers(u);
 			Object.keys(bought).forEach(function (id) {
@@ -1762,7 +1762,7 @@ return {
 
 	/* A unit's player's units in FLEET order - the order the fleet was bought in: in game by unit id (the server inserts them in order), in
 	   the lobby as Fleet Selection lists them (gamedata.ships' own order; its ids are strings). */
-	fleetOf: function fleetOf(unit?: Any) {
+	fleetOf: function fleetOf(unit: Ship) {
 		let all = (window.gamedata && window.gamedata.ships) ? Object.values(window.gamedata.ships) : [];
 		let mine = all.filter(function (u) {
 			return u && String(u.userid) === String(unit.userid) && (u.slot === undefined || unit.slot === undefined || String(u.slot) === String(unit.slot));
@@ -1772,7 +1772,7 @@ return {
 	},
 
 	//a flight's crafts: every craft in game, the one card of a lobby flight standing for flightSize
-	podCraftCount: function podCraftCount(flight?: Any) {
+	podCraftCount: function podCraftCount(flight: Ship) {
 		return Math.max(this.systemsOf(flight).filter(Boolean).length, parseInt(flight.flightSize, 10) || 1);
 	},
 
@@ -1806,7 +1806,7 @@ return {
 
 	/* What his officers give a party from this pod's craft on its d10s: -3 while an Expert Troop Leader serves in it (his ship's 1 among
 	   it - user ruling), else -1 while a Troop Leader ship counts it among its pods, else 0. ⚠️ MIRROR PAIR with Officers::troopBonus (PHP). */
-	troopBonus: function troopBonus(flight?: Any, craft?: Any, turn?: Any) {
+	troopBonus: function troopBonus(flight: Ship, craft?: Any, turn?: Any) {
 		let self = this;
 		if (this.onPost(flight, craft.id).some(function (entry: Any) { return entry.id === 'OFF_TRPOD' && self.serves(entry, turn); })) return -this.TROOP_POD_BONUS;
 		return this.troopAidedCraft(flight, craft, turn) ? -this.TROOP_SHIP_POD_BONUS : 0;
@@ -2555,7 +2555,7 @@ return {
 	/* "The largest aft thruster": the main thruster (direction 2) with the highest rating, the FIRST of equal ones (user ruling 2026-10-25), or
 	   null. ⚠️ MIRROR PAIR with Officers::gravitonThruster (PHP). */
 	gravitonThruster: function gravitonThruster(ship: Ship) {
-		let best: Any = null;
+		let best: Any = null; // a system, assigned inside the callback below (narrowing cannot follow it)
 		this.systemsOf(ship).forEach(function (system: ShipSystem) {
 			if (!system || system.name !== 'thruster' || parseInt(system.direction, 10) !== 2) return;
 			if (best === null || (parseInt(system.output, 10) || 0) > (parseInt(best.output, 10) || 0)) best = system;
@@ -2903,7 +2903,7 @@ return {
 	WARLEADER_ABILITIES: ['taunt', 'anticipate', 'wrath', 'glory'] as Any, //"only one on any turn". ⚠️ MIRROR of Officers::$warLeaderAbilities (PHP)
 
 	//a unit's hull points in the lobby: its row's points less every bought enhancement bucket (the lobby's pointCost invariant), for every unit it stands for
-	unitHullCost: function unitHullCost(unit?: Any) {
+	unitHullCost: function unitHullCost(unit: Ship) {
 		if (!unit) return 0;
 		let hull = (parseFloat(unit.pointCost) || 0) - (parseFloat(unit.pointCostEnh) || 0) - (parseFloat(unit.pointCostEnh2) || 0)
 			- (parseFloat(unit.pointCostSysEnh) || 0);
@@ -2979,7 +2979,7 @@ return {
 	},
 
 	//a unit on the board now: deployed (a reinforcement still in hyperspace is not), not destroyed, not terrain
-	onBoardUnit: function onBoardUnit(unit?: Any) {
+	onBoardUnit: function onBoardUnit(unit: Ship) {
 		if (!unit || !window.shipManager) return false;
 		if (typeof window.shipManager.isDestroyed === 'function' && window.shipManager.isDestroyed(unit)) return false;
 		if (window.gamedata && typeof window.gamedata.isTerrain === 'function' && window.gamedata.isTerrain(unit.shipSizeClass, unit.userid)) return false;
@@ -3076,7 +3076,7 @@ return {
 		return this.fleetKey(unit) === this.fleetKey(ship);
 	},
 
-	fleetKey: function fleetKey(unit?: Any) {
+	fleetKey: function fleetKey(unit: Ship) {
 		return String(unit.userid) + '|' + String(unit.slot);
 	},
 
@@ -3099,7 +3099,7 @@ return {
 
 	/* A unit clicked while his icon waits: an enemy he may still name with his wrath, or a unit of his fleet he may still make the center of glory.
 	   true when it was taken (the pick waits on his C&C); anything else is refused and the icon keeps waiting. */
-	pickWarLeaderUnit: function pickWarLeaderUnit(ship: Ship, unit?: Any) {
+	pickWarLeaderUnit: function pickWarLeaderUnit(ship: Ship, unit: Ship) {
 		if (!this.warLeaderPickingFor(ship) || !unit) return false;
 		let entry = this.warLeaderEntry(ship);
 		let ability = String(unit.team) !== String(ship.team) ? 'wrath' : 'glory';
@@ -3161,7 +3161,7 @@ return {
 	},
 
 	//a "ship" in his rules - never a flight, a mine or terrain. ⚠️ MIRROR PAIR with Officers::isLed (PHP)
-	isLed: function isLed(unit?: Any) {
+	isLed: function isLed(unit: Ship) {
 		if (!unit || unit.flight || unit.mine) return false;
 		return !(window.gamedata && typeof window.gamedata.isTerrain === 'function' && window.gamedata.isTerrain(unit.shipSizeClass, unit.userid));
 	},
@@ -4264,7 +4264,7 @@ return {
 
 	/* His ELINT's blanket points against a ballistic weapon, scaled for the quarter ew.getSupportedBDEW takes: x4/3 while the server
 	   says his blanket counts a third (blanketBallistic). ⚠️ MIRROR PAIR with Officers::ballisticBlanket (PHP). */
-	ballisticBlanket: function ballisticBlanket(elint?: Any, blanket?: Any) {
+	ballisticBlanket: function ballisticBlanket(elint: Ship, blanket?: Any) {
 		let divisor = elint ? parseInt(elint.blanketBallistic, 10) || 0 : 0;
 		if (!divisor) return blanket;
 		return blanket * 4 / divisor;

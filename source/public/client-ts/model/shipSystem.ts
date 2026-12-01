@@ -275,11 +275,11 @@ export function createShipSystemClasses(): ShipSystemClasses {
     Weapon.prototype = Object.create(ShipSystem.prototype);
     Weapon.prototype.constructor = Weapon;
 
-    Weapon.prototype.getAmmo = function (fireOrder: Any) {
+    Weapon.prototype.getAmmo = function (fireOrder: FireOrder) {
         return null;
     };
 
-    Weapon.prototype.getModeNameForEnemy = function (this: Weapon, fireOrder: Any) {
+    Weapon.prototype.getModeNameForEnemy = function (this: Weapon, fireOrder: FireOrder) {
         return (this.weaponClass as Any).firingMode[1]; // TYPE-ODDITY: weaponClass is a string, so this throws (refactor list: getModeNameForEnemy)
     };
 

@@ -50,7 +50,7 @@ export function createHangarShared() {
     // an ordinary hangar/rail is maxhealth minus damage that got past armour; a Docking
     // Bay also nets out the ships it holds and reads 0 on a turn its ships have claimed
     // it (one craft type per turn). Mirrors HangarOps::effectiveCapacity (PHP).
-    function effectiveHangarBoxes(hangar?: Any) {
+    function effectiveHangarBoxes(hangar: ShipSystem) {
         if (!hangar) return 0;
         if (isCatapultSys(hangar)) return 1;
         let netDamage = 0;
@@ -89,7 +89,7 @@ export function createHangarShared() {
     }
 
     // Boxes the bay's ships hold or have claimed: committed + queued deploy-docks + queued docks.
-    function bayShipBoxesHeld(bay?: Any) {
+    function bayShipBoxesHeld(bay: ShipSystem) {
         if (!isDockingBaySys(bay)) return 0;
         let n = 0;
         if (Array.isArray(bay.shipsDocked)) {
@@ -107,7 +107,7 @@ export function createHangarShared() {
     // May $bay take $ship at all? Mirrors HangarOps::bayDocksShipClass - the class is simply listed
     // or it is not. (Until Stage 19 the Waymarker was additionally refused here, because its
     // two-turn procedure was deferred; it now docks like anything else, just slowly.)
-    function bayDocksShipClass(bay?: Any, ship?: Any) {
+    function bayDocksShipClass(bay: ShipSystem, ship?: Any) {
         if (!isDockingBaySys(bay) || !ship || ship.flight) return false;
         let cls = String(ship.phpclass || '');
         return Array.isArray(bay.dockableShipClasses) && bay.dockableShipClasses.indexOf(cls) !== -1;
@@ -121,7 +121,7 @@ export function createHangarShared() {
     }
 
     // One craft TYPE per turn (D17): queued ship dock/launch orders claim the bay for ships...
-    function bayClaimedByShips(bay?: Any) {
+    function bayClaimedByShips(bay: ShipSystem) {
         if (!isDockingBaySys(bay)) return false;
         // Stage 19: a rider holds the bay for the WHOLE manoeuvre, not just the turn it was ordered
         // - the bay is physically occupied by it. Mirrors DockingBay::hasShipOrdersThisTurn.
@@ -131,7 +131,7 @@ export function createHangarShared() {
     }
 
     // ...and queued fighter dock/launch orders claim it for fighters.
-    function bayClaimedByFighters(bay?: Any) {
+    function bayClaimedByFighters(bay: ShipSystem) {
         if (!isDockingBaySys(bay)) return false;
         let docking = Array.isArray(bay.pendingDockOrders)
             && bay.pendingDockOrders.some(function (o: Any) { return parseInt((o && o.count) || 0, 10) > 0; });
@@ -180,7 +180,7 @@ export function createHangarShared() {
     // Mirrors HangarOps::trueSizeOf (PHP): an explicit hangarRequired wins;
     // generic 'fighters'/'normal' falls back to jinkinglimit-based
     // classification (the same buckets checkChoices() in gamelobby.js uses).
-    function categoryForFlight(flight?: Any) {
+    function categoryForFlight(flight: Ship) {
         let req = String(flight.hangarRequired || '').trim();
         let lower = req.toLowerCase();
         if (lower === '' || lower === 'fighters' || lower === 'normal') {
@@ -224,7 +224,7 @@ export function createHangarShared() {
     // flight via the size hierarchy. "Exact" is deliberate — a 'light' bay accepts
     // ultralights but does NOT reserve them; universal 'fighters'/'normal' reserve
     // nothing. Ordering only, never eligibility.
-    function bayReservesFlight(sys: ShipSystem, flight?: Any) {
+    function bayReservesFlight(sys: ShipSystem, flight: Ship) {
         if (!sys) return false;
         if (bayReservesFighterClass(sys, flight)) return true;
         let hType = String(sys.hangarType || '').toLowerCase().trim();
@@ -335,12 +335,12 @@ export function createHangarShared() {
     // labeller — different, stateful shape.)
     function hangarLabelFor(carrier?: Any, hangar?: Any) {
         if (hangar && (hangar.isCatapult || hangar.name === 'catapult')) {
-            let cats = carrier.systems.filter(function (s: Any) { return s && (s.isCatapult || s.name === 'catapult'); });
+            let cats = carrier.systems.filter(function (s: ShipSystem) { return s && (s.isCatapult || s.name === 'catapult'); });
             if (cats.length <= 1) return 'Catapult';
             return 'Catapult ' + (cats.indexOf(hangar) + 1);
         }
         if (hangar && (hangar.isRail || hangar.name === 'fighterRail')) {
-            let rails = carrier.systems.filter(function (s: Any) { return s && (s.isRail || s.name === 'fighterRail'); });
+            let rails = carrier.systems.filter(function (s: ShipSystem) { return s && (s.isRail || s.name === 'fighterRail'); });
             if (rails.length <= 1) return 'Fighter Rail';
             return 'Fighter Rail ' + (rails.indexOf(hangar) + 1);
         }
@@ -358,7 +358,7 @@ export function createHangarShared() {
             if (l === 4 || l === 41 || l === 42) return 'Stbd';
             return 'Hangar';
         })(hangar.location);
-        let siblings = carrier.systems.filter(function (s: Any) {
+        let siblings = carrier.systems.filter(function (s: ShipSystem) {
             if (!s || s.name !== 'hangar') return false;     //hangars only — catapults/rails labelled separately
             return groupOf(parseInt(s.location, 10)) === groupOf(parseInt(hangar.location, 10));
         });

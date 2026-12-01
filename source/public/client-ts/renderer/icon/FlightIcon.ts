@@ -162,7 +162,7 @@ export function createFlightIcon(ShipIcon: ShipIconConstructor): FlightIconConst
         scene.add(this.mesh);
     };
 
-    function positionFighter(fighter: Any, sprite: Any): void { // a craft, or this file's own Fighter entry
+    function positionFighter(fighter: Fighter, sprite: Any): void { // a craft, or this file's own Fighter entry
         const position = window.shipManager.getFighterPosition(fighter.location, 0, 1);
         sprite.setPosition(position);
     }

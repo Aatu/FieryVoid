@@ -9,9 +9,9 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { CriticalEntry } from './types/entries';
-import { valuesOf } from './model/accessors';
+import { getSystemAt, valuesOf } from './model/accessors';
 import type { Ship } from './model/ship';
-import type { ShipSystem } from './model/shipSystem';
+import type { Fighter, ShipSystem } from './model/shipSystem';
 type Any = any;
 
 export function createShipCriticals() {
@@ -138,14 +138,14 @@ export function createShipCriticals() {
         return amount;
     },
 
-    isDisengagedFighter: function (fighter: Any) {
+    isDisengagedFighter: function (fighter: Fighter) {
         return Boolean(window.shipManager.criticals.hasCritical(fighter, "DisengagedFighter"));
     },
 
     //Hangar Ops Stage 9.1: parallel to isDisengagedFighter for fighters that
     //left the flight by entering a hangar (partial dock or partial-launch
     //split). The flight window renders these with a cyan DOCKED label.
-    isDockedFighter: function (fighter: Any) {
+    isDockedFighter: function (fighter: Fighter) {
         return Boolean(window.shipManager.criticals.hasCritical(fighter, "DockedFighter"));
     },
 
@@ -154,7 +154,7 @@ export function createShipCriticals() {
     //which is reserved for combat dropout (took too much damage and left the
     //game, losing its value). Both this and DockedFighter mean "departed to its
     //own row" — used by the fleet list to re-base a remnant's value past them.
-    isSplitLaunchedFighter: function (fighter: Any) {
+    isSplitLaunchedFighter: function (fighter: Fighter) {
         return Boolean(window.shipManager.criticals.hasCritical(fighter, "SplitLaunchedFighter"));
     },
 
@@ -162,7 +162,7 @@ export function createShipCriticals() {
     //structure-tether box was destroyed, so it can never land/reabsorb. UNLIKE the
     //departed-to-own-row states above, a cut-off fighter is STILL ALIVE and fighting;
     //it renders a persistent red "CUT OFF" marker (not gated on destroyed).
-    isCutOffFighter: function (fighter: Any) {
+    isCutOffFighter: function (fighter: Fighter) {
         return Boolean(window.shipManager.criticals.hasCritical(fighter, "ShadowFighterCutOff"));
     },
 
@@ -180,17 +180,17 @@ export function createShipCriticals() {
     },
 
     //The flight's sample craft (systems[1]), or null for anything that is not a flight.
-    getSampleCraft: function (flight: Any) {
-        return (flight && flight.flight && flight.systems && flight.systems[1]) ? flight.systems[1] : null;
+    getSampleCraft: function (flight: Ship) {
+        return (flight && flight.flight && flight.systems && getSystemAt(flight, 1)) ? getSystemAt(flight, 1) : null;
     },
 
-    isSampleCraft: function (flight: Any, craft: Any) {
+    isSampleCraft: function (flight: Ship, craft: Any) {
         let sample = window.shipManager.criticals.getSampleCraft(flight);
         return Boolean(sample && craft) && String(sample.id) === String(craft.id);
     },
 
     //The effects in force on the whole flight this turn: the sample craft's current crits, less its own state markers.
-    getFlightCriticals: function (flight: Any): CriticalEntry[] {
+    getFlightCriticals: function (flight: Ship): CriticalEntry[] {
         let sample = window.shipManager.criticals.getSampleCraft(flight);
         if (!sample) return [];
         return window.shipManager.criticals.getAllCriticals(sample).filter(function (crit: Any) {

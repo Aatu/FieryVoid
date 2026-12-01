@@ -880,7 +880,7 @@ export function createReinforcementEntry() {
 
        Re-checked at the tick rather than only at the click, exactly as createJumpPointOrder is: a
        server poll can land between the two and put something in the hex. */
-    function createExitOrder(opener?: Any, engine?: Any, hex?: Any, facing?: Any) {
+    function createExitOrder(opener: Ship, engine?: Any, hex?: Any, facing?: Any) {
         let block = window.weaponManager.getVortexHexBlock(opener, engine, hex);
         if (block) {
             (window.confirm as Any).error(block);
@@ -1408,7 +1408,7 @@ export function createReinforcementEntry() {
                carrier coming through the SAME doorway on the same turn - the opener, or another rider.
        Both travel with the berth (ajaxInterface) as claims, and InitialOrdersGamePhase::
        persistArrivalOrders clamps the one and re-fits the other before anything is written. */
-    function showManifestDialog(this: Any, opener?: Any) {
+    function showManifestDialog(this: Any, opener: Ship) {
         /* ⭐ STAGE 8 - THE SAME DIALOG SERVES A GATE, and the only differences are words. A gate is
            not itself arriving (it is a fixture on the board, not a unit in hyperspace), so nothing
            is pre-booked and every hyperspace unit is on offer; a drive always rides its own doorway

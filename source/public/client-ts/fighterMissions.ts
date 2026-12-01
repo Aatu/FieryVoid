@@ -175,7 +175,7 @@ return {
 
 	/* ---------------------------------------------------------------- Combat Space Patrol key ships (D7) */
 
-	keyShipValid: function keyShipValid(flight?: Any, key?: Any) {
+	keyShipValid: function keyShipValid(flight: Ship, key?: Any) {
 		if (!flight || !key || key.flight || key.mine) return false;
 		if (window.gamedata.isTerrain(key.shipSizeClass, key.userid)) return false;
 		if (key.team !== flight.team) return false;
@@ -183,7 +183,7 @@ return {
 	},
 
 	//every unit the flight may name, nearest first: [{ ship, distance, inZone }]
-	keyShipCandidates: function keyShipCandidates(flight?: Any) {
+	keyShipCandidates: function keyShipCandidates(flight: Ship) {
 		let list: Any[] = [];
 		for (const s of window.gamedata.ships || []) {
 			if (!this.keyShipValid(flight, s)) continue;
@@ -195,7 +195,7 @@ return {
 	},
 
 	//R3 - within 10 hexes of the key ship, both where they stand now; false while it is not a valid key ship
-	inZone: function inZone(flight?: Any, keyId?: Any) {
+	inZone: function inZone(flight: Ship, keyId?: Any) {
 		let key = keyId ? window.gamedata.getShip(keyId) : null;
 		if (!this.keyShipValid(flight, key)) return false;
 		return window.mathlib.getDistanceBetweenShipsInHex(flight, key) <= this.CSP_RANGE;
@@ -210,7 +210,7 @@ return {
 
 	/* The shooter's offensive bonus for a shot at `target`, before the crit / mine deductions (D5).
 	   ⚠️ MIRROR PAIR with FighterMissions::adjustOffensiveBonus (weaponManager.computeOEW). */
-	adjustOffensiveBonus: function adjustOffensiveBonus(shooter: Ship, target?: Any, weapon?: Any, ob?: Any, turn?: Any) {
+	adjustOffensiveBonus: function adjustOffensiveBonus(shooter: Ship, target: Ship, weapon?: Any, ob?: Any, turn?: Any) {
 		if (!this.isEligible(shooter)) return ob;
 		let s = this.missionOn(shooter, turn);
 		let atFlight = !!(target && target.flight);

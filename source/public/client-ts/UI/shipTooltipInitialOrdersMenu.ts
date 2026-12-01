@@ -1,5 +1,6 @@
 import type { ShipTooltipMenu, ShipTooltipMenuConstructor } from './shipTooltipMenu';
 import type { ShipSystem, Weapon } from '../model/shipSystem';
+import type { Ship } from '../model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -19,7 +20,7 @@ export interface ShipTooltipInitialOrdersMenuConstructor {
 
 export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipMenuConstructor): ShipTooltipInitialOrdersMenuConstructor {
 
-    const ShipTooltipInitialOrdersMenu = function ShipTooltipInitialOrdersMenu(this: ShipTooltipInitialOrdersMenu, selectedShip?: Any, targetedShip?: Any, turn?: Any, hexagon?: Any) {
+    const ShipTooltipInitialOrdersMenu = function ShipTooltipInitialOrdersMenu(this: ShipTooltipInitialOrdersMenu, selectedShip: Ship, targetedShip?: Any, turn?: Any, hexagon?: Any) {
         ShipTooltipMenu.call(this, selectedShip, targetedShip, turn);
         this.hexagon = hexagon;
     } as unknown as ShipTooltipInitialOrdersMenuConstructor;

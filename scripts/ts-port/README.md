@@ -105,3 +105,9 @@ parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
    without probes and check again. Rerun it after a types session: as receivers get typed, more callbacks qualify.
    Only `: Any` text is removed, so the dist JS stays byte-identical. `--report` lists each candidate, removed or kept
    and why (TS7006 = the receiver is untyped, so the callback isn't contextually typed).
+22. `node scripts/ts-port/match-types.mjs ALL.json OUT.json [--pass-on 'name=Type,...'] [--names RE]` (types session 21) -
+   input from `harvest.mjs '.*' --suggest --json ALL.json --json-all`. Types `Any` declarations of any name from the
+   properties used on them: each existing type family's member list is read from its own interfaces (Ship/ShipBlueprint,
+   ShipSystem/Weapon/Fighter, the entry types); a declaration whose properties fit exactly one family gets its type.
+   Prints suggestions grouped by type and name: review them (jQuery `{data}`, `{x, y}` points, client-built literals
+   and same-named records fit by accident) and filter OUT.json before `apply-types.mjs`.

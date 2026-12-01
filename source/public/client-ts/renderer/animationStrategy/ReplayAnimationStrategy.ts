@@ -20,7 +20,7 @@ import { mathlib } from '../../mathlib';
 import type { ThreeObject } from '../../types/three';
 import { AnimationStrategy } from './AnimationStrategy';
 import type { Ship } from '../../model/ship';
-import type { FireOrder } from '../../types/entries';
+import type { FireOrder, MovementEntry } from '../../types/entries';
 import type { GameData } from '../../types/gamedata';
 import { getSystemArray } from '../../model/accessors';
 
@@ -431,7 +431,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
             };
             handledMovementsByShip[ship.id] = handledMovementsByShip[ship.id] || [];
 
-            pulls.forEach(function (this: ReplayAnimationStrategy, movement: Any) {
+            pulls.forEach(function (this: ReplayAnimationStrategy, movement: MovementEntry) {
                 let endState = {
                     position: new window.hexagon.Offset(movement.position),
                     facing: movement.facing,
@@ -496,7 +496,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
            order id, and a launcher dragged into the very hex it lobbed the mine at would
            otherwise match on destination. tac_fireorder.x/y are varchar too, hence Number() on
            both sides rather than hexagon.Offset.equals, which compares with ===. */
-        let isOwnHexPreFireMove = function (movement: Any, ownHexOrders: Any) {
+        let isOwnHexPreFireMove = function (movement: MovementEntry, ownHexOrders: Any) {
             let value = String(movement.value);
 
             if (allFireOrderIds.has(value)) {
@@ -568,7 +568,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
                         // the plain movement.value/fireOrder.id comparison it looks like it
                         // should be.
                         let ownHexOrders = hexes.map(function (h: Any) { return h.fireOrder; })
-                            .filter(function (order: Any) { return order; });
+                            .filter(function (order: FireOrder) { return order; });
 
                         for (let i in shooterIcon.preFireMovements) {
                             let movement = shooterIcon.preFireMovements[i];
@@ -625,7 +625,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
                 true,
                 {
                     //a pulled unit's pull line already played in Pass 0, and it is struck where the pull left it
-                    fireOrderFilter: function (fire: Any) {
+                    fireOrderFilter: function (fire: FireOrder) {
                         return !(pulledTo[ship.id] && isGravityPull(fire));
                     },
                     shiftedTo: pulledTo
@@ -1018,7 +1018,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
      * emitterContainer at absolute times, and the container IS in this.animations. So it is
      * constructed and left alone; only the camera pan is pushed. */
     function animateVortexLifecycle(this: ReplayAnimationStrategy, time: Any) {
-        this.gamedata.ships.forEach(function (this: ReplayAnimationStrategy, vortex: Any) {
+        this.gamedata.ships.forEach(function (this: ReplayAnimationStrategy, vortex: Ship) {
             //EITHER KIND: an exit forms and collapses exactly like an entrance, off the same
             //spawned/removedTurn pair that restoreVortexState writes for both. A replay with no
             //forming animation for the exit would be the least readable moment of the
@@ -1420,7 +1420,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
     }
     */
 
-    const SyncedIconAnimation: Any = function SyncedIconAnimation(this: Any, shipIcon: Any, hostAnimation: Any, detachMove: Any) {
+    const SyncedIconAnimation: Any = function SyncedIconAnimation(this: Any, shipIcon: Any, hostAnimation: Any, detachMove: MovementEntry) {
         window.Animation.call(this);
         this.shipIcon = shipIcon;
         this.hostAnimation = hostAnimation;

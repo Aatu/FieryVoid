@@ -7,7 +7,7 @@
 // the long-gone `drawEntities()` go through legacyBareGlobal, so they still throw a ReferenceError.
 import { legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
-import type { EWEntry } from './types/entries';
+import type { EWEntry, FireOrder } from './types/entries';
 import { valuesOf } from './model/accessors';
 import type { ShipSystem } from './model/shipSystem';
 
@@ -455,7 +455,7 @@ return {
         return Math.max(0, listed);
     },
 
-    isTargetDistByOtherElint: function isTargetDistByOtherElint(elint?: Any, target?: Any) {
+    isTargetDistByOtherElint: function isTargetDistByOtherElint(elint: Ship, target?: Any) {
         for (const ship of window.gamedata.ships || []) {
 
             //if(ship.faction == elint.faction && ship.id != elint.id){
@@ -850,7 +850,7 @@ return {
         return !!(ship && window.shipManager && window.shipManager.isDockingRider(ship));
     },
 
-    AssignOEW: function AssignOEW(selected?: Any, ship?: Any, type?: Any) {
+    AssignOEW: function AssignOEW(selected: Ship, ship?: Any, type?: Any) {
         if (!type) type = "OEW";
 
         //Stage 19: the rider spends nothing, and nothing may be spent AT it. The menu hides these
@@ -1240,7 +1240,7 @@ return {
 
     /* `ballistic`: the blanket against a ballistic weapon, which an Expert ELINT Officer's ELINT divides by 3, not 4 (OFFICERS_PLAN.md
        Stage 20 - officers.ballisticBlanket). ⚠️ MIRROR PAIR with EW::getBlanketDEW (PHP). */
-    getSupportedBDEW: function getSupportedBDEW(ship: Ship, ballistic?: Any) {
+    getSupportedBDEW: function getSupportedBDEW(ship: Ship, ballistic?: Any) { // a boolean: is the shot ballistic
         let amount = 0;
         let elints = window.gamedata.getElintShips();
         for (let i in elints) {

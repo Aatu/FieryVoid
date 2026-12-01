@@ -4,6 +4,7 @@
 import { inheritLegacyConstructor, legacyPrototype } from '../../../legacyCompat';
 import type { AnimationConstructor } from './Animation';
 import type { Ship } from '../../../model/ship';
+import type { FireOrder, MovementEntry } from '../../../types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -39,7 +40,7 @@ export function createLogAnimation(Animation: AnimationConstructor) {
             }
         }
 
-        addLogEntryFire(fire: Any, time: number): void {
+        addLogEntryFire(fire: FireOrder, time: number): void {
             this.entries.push({ time: time, fire: fire, displayed: null });
             calculateDisplay.call(this);
         }
@@ -49,7 +50,7 @@ export function createLogAnimation(Animation: AnimationConstructor) {
             calculateDisplay.call(this);
         }
 
-        addLogEntryMove(movement: Any, time: number): void {
+        addLogEntryMove(movement: MovementEntry, time: number): void {
             this.entries.push({ time: time, movement: movement, displayed: null });
             calculateDisplay.call(this);
         }

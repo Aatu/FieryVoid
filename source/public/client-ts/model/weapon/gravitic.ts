@@ -605,7 +605,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
 
     /* A short human label for a Blaster on $shooter, used in the "slot taken" banner.
      * Prefers the system's displayName/name + a location word; falls back to "another Blaster". */
-    HypergravitonBlaster.prototype.blasterDisplayName = function (shooter: Ship, blaster: Any) {
+    HypergravitonBlaster.prototype.blasterDisplayName = function (shooter: Ship, blaster: ShipSystem) {
         if (!blaster) return 'another Blaster';
         let loc = '';
         switch (parseInt(blaster.location, 10)) {

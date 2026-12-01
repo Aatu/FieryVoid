@@ -5,6 +5,7 @@
 import type { ShipBlueprint } from './model/ship';
 import type { LobbyWindow } from './types/gamedata';
 import { getSystemArray } from './model/accessors';
+import type { ShipSystem } from './model/shipSystem';
 
 // The lobby's own gamedata (types/gamedata.ts): shadows the global's TYPE only; no JS is emitted.
 declare const window: LobbyWindow;
@@ -1368,7 +1369,7 @@ export function createLobbyEnhancements() {
 					case 'ELT_MAR': // Elite marines, mark every Marines system as Elite.
 						if (!flight.elMarEnhFlight) {
 							flight.systems.forEach((ftr: Any) => {
-								ftr.systems.forEach((sys: Any) => {
+								ftr.systems.forEach((sys: ShipSystem) => {
 									if (sys.name == "Marines") {
 										sys.data["Elite"] = "Yes";
 									}
@@ -1396,7 +1397,7 @@ export function createLobbyEnhancements() {
 					case 'EXT_AMMO': // Extra ammo
 						if (!flight.exAmmoEnh) {
 							flight.systems.forEach((ftr: Any) => {
-								ftr.systems.forEach((sys: Any) => {
+								ftr.systems.forEach((sys: ShipSystem) => {
 									if (sys.name == "PairedGatlingGun" ||
 										sys.name == "LtGatlingGun" ||
 										sys.name == "MatterGun" ||
@@ -1417,7 +1418,7 @@ export function createLobbyEnhancements() {
 					case 'EXT_HAMMO': // Extra heavy ammo
 						if (!flight.exHAmmoEnh) {
 							flight.systems.forEach((ftr: Any) => {
-								ftr.systems.forEach((sys: Any) => {
+								ftr.systems.forEach((sys: ShipSystem) => {
 									if (sys.name == "NexusAutocannonFtr" ||
 										sys.name == "NexusLightGasGunFtr") {
 										sys.data["Ammunition"] += enhCount;
@@ -1431,7 +1432,7 @@ export function createLobbyEnhancements() {
 					case 'EXT_MAR': // Extra marines
 						if (!flight.exMarEnhFlight) {
 							flight.systems.forEach((ftr: Any) => {
-								ftr.systems.forEach((sys: Any) => {
+								ftr.systems.forEach((sys: ShipSystem) => {
 									if (sys.name == "Marines") {
 										sys.data["Ammunition"] += enhCount;
 									}
@@ -1500,7 +1501,7 @@ export function createLobbyEnhancements() {
 					case 'VOR_AZURF': // Vorlon Azure Skin Coloring
 						if (!flight.azurfEnh) {
 							flight.systems.forEach((ftr: Any) => {
-								ftr.systems.forEach((sys: Any) => {
+								ftr.systems.forEach((sys: ShipSystem) => {
 									if (sys.name == "FtrShield") {
 										sys.data["Basic Strength"] += enhCount;
 									}
@@ -1515,7 +1516,7 @@ export function createLobbyEnhancements() {
 					case 'AMMO_FB': //Basic Fighter Missile
 						if (!flight.fbEnh) {
 							flight.systems.forEach((ftr: Any) => {
-								ftr.systems.forEach((sys: Any) => {
+								ftr.systems.forEach((sys: ShipSystem) => {
 									if (sys.name == "ammoMagazine") {
 										let special = sys.data["Special"];
 										if (special.includes("- Basic Missile: ")) {
@@ -1535,7 +1536,7 @@ export function createLobbyEnhancements() {
 					case 'AMMO_FH': //Heavy Fighter Missile
 						if (!flight.fhEnh) {
 							flight.systems.forEach((ftr: Any) => {
-								ftr.systems.forEach((sys: Any) => {
+								ftr.systems.forEach((sys: ShipSystem) => {
 									if (sys.name == "ammoMagazine") {
 										sys.data["Special"] += "<br>- Heavy Missile: " + enhCount;
 										totalRounds += enhCount;
@@ -1549,7 +1550,7 @@ export function createLobbyEnhancements() {
 					case 'AMMO_FL': //Long Range Fighter Missile
 						if (!flight.flEnh) {
 							flight.systems.forEach((ftr: Any) => {
-								ftr.systems.forEach((sys: Any) => {
+								ftr.systems.forEach((sys: ShipSystem) => {
 									if (sys.name == "ammoMagazine") {
 										sys.data["Special"] += "<br>- Long Range Missile: " + enhCount;
 										totalRounds += enhCount;
@@ -1563,7 +1564,7 @@ export function createLobbyEnhancements() {
 					case 'AMMO_FY': //Dogfight Fighter Missile
 						if (!flight.fyEnh) {
 							flight.systems.forEach((ftr: Any) => {
-								ftr.systems.forEach((sys: Any) => {
+								ftr.systems.forEach((sys: ShipSystem) => {
 									if (sys.name == "ammoMagazine") {
 										let special = sys.data["Special"];
 										if (special.includes("- Dogfight Missile: ")) { //For some fighter Dogfight are the default
@@ -1583,7 +1584,7 @@ export function createLobbyEnhancements() {
 					case 'AMMO_FD': //Dropout Fighter Missile
 						if (!flight.fdEnh) {
 							flight.systems.forEach((ftr: Any) => {
-								ftr.systems.forEach((sys: Any) => {
+								ftr.systems.forEach((sys: ShipSystem) => {
 									if (sys.name == "ammoMagazine") {
 										sys.data["Special"] += "<br>- Dropout Missile: " + enhCount;
 										totalRounds += enhCount;
@@ -1597,7 +1598,7 @@ export function createLobbyEnhancements() {
 					case 'AMMO_DUM': //Dummy Fighter Missile
 						if (!flight.fdumEnh) {
 							flight.systems.forEach((ftr: Any) => {
-								ftr.systems.forEach((sys: Any) => {
+								ftr.systems.forEach((sys: ShipSystem) => {
 									if (sys.name == "ammoMagazine") {
 										sys.data["Special"] += "<br>- Dummy Missile: " + enhCount;
 										totalRounds += enhCount;
@@ -1614,7 +1615,7 @@ export function createLobbyEnhancements() {
 
 		// Insert update to Total Rounds here.
 		flight.systems.forEach((ftr: Any) => {
-			ftr.systems.forEach((sys: Any) => {
+			ftr.systems.forEach((sys: ShipSystem) => {
 				if (sys.name == "ammoMagazine") {
 					let specialText = sys.data["Special"];
 					if (specialText.includes("Total rounds: ")) { // There will be a number immediately after this text e.g. Total rounds: 180/220        

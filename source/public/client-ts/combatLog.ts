@@ -232,7 +232,7 @@ return {
         // see weaponManager.isTerrainReturnDamage. The replay path already filters it out before it
         // reaches an animation or a log entry; this catches the PRINTED log, which reads fire orders
         // straight from replay.php and so never passes through that filter.
-        if (orders.every(function (fire: Any) { return window.weaponManager.isTerrainReturnDamage(fire); })) {
+        if (orders.every(function (fire: FireOrder) { return window.weaponManager.isTerrainReturnDamage(fire); })) {
             return null;
         }
 

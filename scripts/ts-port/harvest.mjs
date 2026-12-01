@@ -13,6 +13,7 @@
 //   --suggest       for each declaration annotated `Any`, the properties used on THAT variable (scope-resolved
 //                   to the innermost function declaring the name) and a suggested type from RULES below
 //   --json FILE     with --suggest: write [{file, start, end, name, props, type}] for apply-types.mjs
+//   --json-all      with --json: also write the declarations with no suggestion (for match-types.mjs)
 //   --pages LIST    only files of these pages (game,lobby,both,support; support = not in ported.json)
 //   --props-json F  write {prop: {reads, writes, calls, owners, pages}} (for draft-interface.mjs)
 //   --rules FILE    extra --suggest rules, tried first: [{type, from, all: [...], any: [...]}] (see RULES)
@@ -201,7 +202,7 @@ if (suggest) {
     for (const o of out) byType[o.type ?? '(no suggestion)'] = (byType[o.type ?? '(no suggestion)'] ?? 0) + 1;
     console.log(`${out.length} declarations annotated Any: ` + Object.entries(byType).map(([t, n]) => `${t} ${n}`).join(', '));
     for (const o of out) console.log(`  ${(o.type ?? '-').padEnd(9)} ${o.file}:${o.line} ${o.kind} ${o.name}${o.optional ? '?' : ''} {${o.props.join(', ')}}${o.afterOptional ? '  (after an optional parameter)' : ''}`);
-    if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify(out.filter((o) => o.type), null, 1));
+    if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify(args.includes('--json-all') ? out : out.filter((o) => o.type), null, 1));
     process.exit(0);
 }
 

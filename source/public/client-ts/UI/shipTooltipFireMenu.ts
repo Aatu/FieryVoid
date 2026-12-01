@@ -1,8 +1,8 @@
 import type { ShipTooltipMenu, ShipTooltipMenuConstructor } from './shipTooltipMenu';
 import type { Ship } from '../model/ship';
 import type { Fighter, ShipSystem, Weapon } from '../model/shipSystem';
-import type { DamageEntry } from '../types/entries';
-import { getSystemArray, items, valuesOf } from '../model/accessors';
+import type { DamageEntry, MovementEntry } from '../types/entries';
+import { getSystemArray, getSystemAt, items, valuesOf } from '../model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -21,7 +21,7 @@ export interface ShipTooltipFireMenuConstructor {
 
 export function createShipTooltipFireMenu(ShipTooltipMenu: ShipTooltipMenuConstructor, target: Window): ShipTooltipFireMenuConstructor {
 
-    const ShipTooltipFireMenu = function ShipTooltipFireMenu(this: ShipTooltipFireMenu, selectedShip?: Any, targetedShip?: Any, turn?: Any) {
+    const ShipTooltipFireMenu = function ShipTooltipFireMenu(this: ShipTooltipFireMenu, selectedShip: Ship, targetedShip?: Any, turn?: Any) {
         ShipTooltipMenu.call(this, selectedShip, targetedShip, turn);
 		let movement = window.shipManager.movement.getLastCommitedMove(targetedShip);
         this.hexagon = new window.hexagon.Offset(movement.position);
@@ -519,7 +519,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     //   { ship, hangars: [{hangar, capacity}, ...], totalCapacity }
     // for every friendly carrier in the same hex as $flight that can receive at
     // least one craft. Capacity is min(free boxes, output budget) per hangar.
-    target.findEligibleCarriersForDock = function (flight: Any) {
+    target.findEligibleCarriersForDock = function (flight: Ship) {
         let out: Any[] = [];
         if (!flight || !flight.flight) return out;
         if (window.shipManager.isDestroyed(flight)) return out;
@@ -565,7 +565,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             if (hangarsOnShip.length === 0) continue;
 
             let total = 0;
-            hangarsOnShip.forEach(function (h: Any) { total += h.capacity; });
+            hangarsOnShip.forEach(function (h: Any) { total += h.capacity; }); // a hangar: capacity is a provisional field
             if (total <= 0) continue;
             // Kirishiac Warrior regeneration: a regenerating flight docks WHOLE only and
             // the hangar must reserve its FULL potential roster (alive + destroyed) so the
@@ -583,7 +583,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         // Mirrors HangarOps::trueSizeOf (PHP) — canonical body in HangarShared.
         function categoryForFlight(f: Any) { return window.HangarShared.categoryForFlight(f); }
 
-        function collectReceivingHangars(ship: Ship, category: Any, carrierMove: Any) {
+        function collectReceivingHangars(ship: Ship, category: Any, carrierMove: MovementEntry) {
             let hangars: Any = [];
             let flightId = parseInt(flight.id, 10);
             let bpcFlight = window.hangarBoxesPerCraftFromUnitSize(flight.unitSize);   //boxes per craft for THIS flight
@@ -717,7 +717,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         // combat category: ship.fighters[category] minus docked (entries stamped
         // hangarType=category) + queued (pendingDockOrders) across all bays. THIS
         // flight's own queue is reclaimable. Infinity for shared categories.
-        function categoryCapRemainingFor(carrier: Any, category: Any, ownFlightId: Any) {
+        function categoryCapRemainingFor(carrier: Ship, category: Any, ownFlightId: Any) {
             if (!isCustomCombatCategory(category)) return Infinity;
             let cat = String(category).toLowerCase().trim();
             let declared = 0;
@@ -728,7 +728,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             }
             if (declared <= 0) return 0;
             let used = 0;
-            carrier.systems.forEach(function (sys: ShipSystem) {
+            getSystemArray(carrier).forEach(function (sys: ShipSystem) {
                 //Count usage on the whole hangar family (hangar/catapult/fighterRail) —
                 //a custom-named or custom-category flight stored on a rail counts against
                 //the carrier cap too. Mirrors the server collectHangars (instanceof Hangar)
@@ -857,7 +857,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         // but returns only hangars whose capacity holds the FULL active flight —
         // the bulk-recover dialog doesn't split a flight across hangars (splitter
         // remains on the per-flight Dock dialog).
-        function collectReceivingHangarsForRecover(ship: Ship, flight: Any) {
+        function collectReceivingHangarsForRecover(ship: Ship, flight: Ship) {
             let hangars: Any = [];          //bays that each hold the WHOLE flight
             hangars.combinedFit = false;
             let combinedCraft = 0;     //running sum of every eligible bay's craft capacity
@@ -1009,7 +1009,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
 
         // Recover-closure copy of the custom combat category cap (Hunter-Killers).
         // Mirrors HangarOps::categoryCapRemaining (PHP). See the Dock-closure twin.
-        function categoryCapRemainingForRecover(carrier: Any, category: Any, ownFlightId: Any) {
+        function categoryCapRemainingForRecover(carrier: Ship, category: Any, ownFlightId: Any) {
             if (!window.HangarShared.isCustomCombatCategory(category)) return Infinity;   //shared categories: no per-category gate
             let cat = String(category || '').toLowerCase().trim();
             let declared = 0;
@@ -1020,7 +1020,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             }
             if (declared <= 0) return 0;
             let used = 0;
-            carrier.systems.forEach(function (sys: ShipSystem) {
+            getSystemArray(carrier).forEach(function (sys: ShipSystem) {
                 //Count usage on the whole hangar family (hangar/catapult/fighterRail) —
                 //a custom-named or custom-category flight stored on a rail counts against
                 //the carrier cap too. Mirrors the server collectHangars (instanceof Hangar)
@@ -1048,7 +1048,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         function countActiveInFlight(flight: Any) {
             if (!Array.isArray(flight.systems)) return 0;
             let n = 0;
-            flight.systems.forEach(function (ftr: Any) {
+            flight.systems.forEach(function (ftr: Fighter) {
                 if (window.shipManager.systems.isDestroyed(flight, ftr)) return;
                 // Stage S (S-d): cut-off integrated fighters can never land/reabsorb, so they
                 // are not dockable — exclude them so recover-eligibility + capacity match the
@@ -1082,7 +1082,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     };
 
     // Is this rail free (not destroyed, no LCV docked, launch+land budget left)?
-    target.lcvRailFree = function (carrier: Any, rail: Any) {
+    target.lcvRailFree = function (carrier: Ship, rail: ShipSystem) {
         if (!window.isLCVRailSystem(rail)) return false;
         if (window.shipManager.systems.isDestroyed(carrier, rail)) return false;
         if (rail.lcvDocked && rail.lcvDocked.shipId) return false;
@@ -1098,7 +1098,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     // resolution / reload) is launchable — an LCV merely ORDERED to dock this turn is
     // not docked yet (you can't dock and launch in the same turn; mirrors the server
     // canLCVLaunch gate which reads lcvDocked, never the pending dock order).
-    target.lcvRailLaunchable = function (carrier: Any, rail: Any) {
+    target.lcvRailLaunchable = function (carrier: Ship, rail: ShipSystem) {
         if (!window.isLCVRailSystem(rail)) return false;
         if (window.shipManager.systems.isDestroyed(carrier, rail)) return false;
         if (!(rail.lcvDocked && rail.lcvDocked.shipId)) return false;
@@ -1147,7 +1147,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     // Carriers in $lcv's hex with a free LCV rail, satisfying the dock conditions
     // (carrier stationary, same hex, matching heading, LCV has >=1 thrust unspent).
     // Returns [{ ship, rails: [rail,...] }, ...]. Mirrors HangarOps::canLCVDock.
-    target.findEligibleLCVRailsForDock = function (lcv: Any) {
+    target.findEligibleLCVRailsForDock = function (lcv: Ship) {
         let out: Any[] = [];
         if (!lcv || lcv.flight) return out;
         if (String(lcv.hangarRequired || '').toLowerCase() !== 'lcvs') return out;
@@ -1260,7 +1260,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     // (Forward/Aft/Port/Starboard) and the "LCV Rail <Location> N" shape. The trailing
     // N appears only when >1 rail shares the same location group. Used by every LCV
     // dock/launch/recover dialog so a rail reads the same everywhere.
-    target.lcvRailLabel = function (carrier: Any, rail: Any) {
+    target.lcvRailLabel = function (carrier: Any, rail: ShipSystem) {
         if (!carrier || !Array.isArray(carrier.systems) || !rail) return 'LCV Rail';
 
         //Collapse split-arc port/stbd codes (31/32 → 3, 41/42 → 4) so both halves of
@@ -1284,7 +1284,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
 
         let loc = locName(rail.location);
         //Rails sharing this rail's location group, in encounter (construction) order.
-        let siblings = carrier.systems.filter(function (s: Any) {
+        let siblings = carrier.systems.filter(function (s: ShipSystem) {
             return window.isLCVRailSystem(s) && groupOf(s.location) === groupOf(rail.location);
         });
 
@@ -1337,7 +1337,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
 
     // The ship class a queued order has claimed $bay for this turn, ignoring
     // $exceptShipId's own order (so re-editing it does not lock itself out).
-    target.bayShipClassThisTurn = function (bay: Any, exceptShipId: Any) {
+    target.bayShipClassThisTurn = function (bay: ShipSystem, exceptShipId: Any) {
         let except = exceptShipId != null ? parseInt(exceptShipId, 10) : null;
         let lists = [bay.pendingBayShipDockOrders, bay.pendingBayShipLaunchOrders];
         for (let l = 0; l < lists.length; l++) {
@@ -1369,7 +1369,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     // Free boxes a SHIP could use: undamaged boxes, less the ships aboard or queued in
     // (bar $exceptShipId's own queued dock) and every fighter box. A queued LAUNCH frees
     // nothing - the server resolves docks first. Mirrors HangarOps::bayFreeBoxesForShips.
-    target.bayFreeBoxesForShips = function (carrier: Any, bay: Any, exceptShipId: Any) {
+    target.bayFreeBoxesForShips = function (carrier: Ship, bay: ShipSystem, exceptShipId: Any) {
         let except = exceptShipId != null ? parseInt(exceptShipId, 10) : null;
         let netDamage = 0;
         if (Array.isArray(bay.damage)) {
@@ -1389,7 +1389,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     };
 
     // Could $bay take $ship this turn, on its own? Class, damage, the type lock, rate and room.
-    target.bayCanTakeShipNow = function (carrier: Any, bay: Any, ship: Ship) {
+    target.bayCanTakeShipNow = function (carrier: Ship, bay: Any, ship: Ship) {
         if (!window.HangarShared.bayDocksShipClass(bay, ship)) return false;
         if (window.shipManager.systems.isDestroyed(carrier, bay)) return false;
         if (window.HangarShared.bayClaimedByFighters(bay)) return false;   //one craft type per turn
@@ -1407,7 +1407,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         for (const carrier of window.gamedata.ships || []) {
             if (!carrier || carrier.flight || !Array.isArray(carrier.systems)) continue;
             for (let i = 0; i < carrier.systems.length; i++) {
-                if (window.HangarShared.bayDocksShipClass(carrier.systems[i], ship)) return true;
+                if (window.HangarShared.bayDocksShipClass(getSystemAt(carrier, i), ship)) return true;
             }
         }
         return false;
@@ -1507,7 +1507,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     // the launch dialog's own rows, which it rewrites on OK - it lists both and greys whichever type the
     // player has not picked (confirm.hangarLaunchNoSplit), so dropping the ships here would leave no way
     // to switch back to them without cancelling the fighters from another dialog first.
-    target.bayLaunchableShips = function (carrier: Any, bay: Any) {
+    target.bayLaunchableShips = function (carrier: Ship, bay: ShipSystem) {
         if (!window.isDockingBaySystem(bay) || !Array.isArray(bay.shipsDocked)) return [];
         if (window.shipManager.systems.isDestroyed(carrier, bay)) return [];
         if (Array.isArray(bay.pendingDockOrders)

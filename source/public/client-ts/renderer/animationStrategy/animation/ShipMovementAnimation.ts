@@ -12,6 +12,7 @@ import { mathlib } from '../../../mathlib';
 import type { Point } from '../../../types/geometry';
 import type { ThreeObject } from '../../../types/three';
 import type { Animation, AnimationConstructor } from './Animation';
+import type { MovementEntry } from '../../../types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -227,7 +228,7 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
         }
 
         // Filter out moves that don't actually change anything
-        moves = moves.filter(function (move: Any, i: number, arr: Any[]) {
+        moves = moves.filter(function (move: MovementEntry, i: number, arr: Any[]) {
             const prev = i > 0 ? arr[i - 1] : null;
 
             // If no previous, always keep the first
@@ -318,7 +319,7 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
         return distance;
     }
 
-    function calculateTurn(startMove: Any, endMove: Any): TurnData {
+    function calculateTurn(startMove: MovementEntry, endMove: MovementEntry): TurnData {
 
         const endFacing = endMove.facing;
         const angleNew = mathlib.hexFacingToAngle(endFacing);
@@ -341,7 +342,7 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
     // Heading equivalent of calculateTurn: drives the direction-of-movement sprite.
     // Mirrors the facing logic (including multi-pivot oldHeadings) so the heading
     // arrow animates in replay instead of freezing at its pre-replay value.
-    function calculateHeadingTurn(startMove: Any, endMove: Any): TurnData {
+    function calculateHeadingTurn(startMove: MovementEntry, endMove: Any): TurnData {
 
         const endHeading = endMove.heading;
         const angleNew = mathlib.hexFacingToAngle(endHeading);

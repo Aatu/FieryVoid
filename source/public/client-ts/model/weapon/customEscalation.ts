@@ -8,6 +8,7 @@
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
+import type { FireOrder } from '../../types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -456,7 +457,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
     	return this;
     };
 
-    ChoukaMineLauncher.prototype.getModeNameForEnemy = function (fireOrder: Any) {
+    ChoukaMineLauncher.prototype.getModeNameForEnemy = function (fireOrder: FireOrder) {
     	return "Mine";
     };
 

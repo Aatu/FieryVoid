@@ -18,6 +18,7 @@ import { getLastMove, getSystemArray, getSystemAt, items, valuesOf } from './mod
 import type { ShipSystem } from './model/shipSystem';
 import type { Point } from './types/geometry';
 import type { Offset } from './model/hexagon/Offset';
+import type { DamageEntry } from './types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -836,7 +837,7 @@ export function createShipManager() {
         if (!struct) return false;
         let maxHealth = struct.maxhealth;
         let totalDamage = 0;
-        let thisDamage: Any = null;
+        let thisDamage: Any = null; // a damage entry from an untyped list (narrowing cannot follow)
         let jumpEntry = false;
         for (const entry of valuesOf(struct.damage)) {
             thisDamage = entry;
@@ -1099,7 +1100,7 @@ export function createShipManager() {
     },
 
 
-    hasBetterInitive: function hasBetterInitive(a?: Any, b?: Any) {
+    hasBetterInitive: function hasBetterInitive(a: Ship, b?: Any) {
         //console.log(a.name);
         if (a.iniative > b.iniative) return true;
 

@@ -29,7 +29,7 @@
 import type { Ship } from '../model/ship';
 import type { CriticalEntry, FireOrder } from '../types/entries';
 import { valuesOf } from '../model/accessors';
-import type { ShipSystem } from '../model/shipSystem';
+import type { Fighter, ShipSystem } from '../model/shipSystem';
 type Any = any;
 
 export interface ShipTooltip {
@@ -156,7 +156,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         return foldState;
     }
 
-    const ShipTooltip = function ShipTooltip(this: ShipTooltip, selectedShip?: Any, ships?: Any, position?: Any, showTargeting?: Any, menu?: Any, hexagon?: Any, ballisticsMenu?: Any, options?: Any) {
+    const ShipTooltip = function ShipTooltip(this: ShipTooltip, selectedShip: Ship, ships?: Any, position?: Any, showTargeting?: Any, menu?: Any, hexagon?: Any, ballisticsMenu?: Any, options?: Any) {
         this.element = window.jQuery(HTML);
         this.ships = ([] as Any[]).concat(ships);
         this.ships.sort(window.shipManager.hasBetterInitive); //so they're displayed in Ini order
@@ -497,7 +497,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         this.element.find('.fv-shipcard__body').append(window.jQuery('<div class="entry"><span>' + value + '</span></div>'));
     };
 
-    ShipTooltip.prototype.update = function (this: ShipTooltip, ship: Ship, selectedShip?: Any) {
+    ShipTooltip.prototype.update = function (this: ShipTooltip, ship: Ship, selectedShip: Ship) {
         if (selectedShip) {
             this.selectedShip = selectedShip;
         }
@@ -1287,7 +1287,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     }
 
     /* §4.1-§4.2 with §11 / §11.1. Plain data, no DOM. `selectedShip` may be null. */
-    function buildModel(ship: Ship, selectedShip?: Any) {
+    function buildModel(ship: Ship, selectedShip: Ship) {
         let terrain = window.gamedata.isTerrain(ship.shipSizeClass, ship.userid);
         let kind = terrain ? 'terrain' : (ship.mine ? 'mine' : (ship.flight ? 'flight' : (ship.base ? 'base' : 'ship')));
         let own = window.gamedata.isMyShip(ship);
@@ -2344,7 +2344,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     // HK Jamming: true when the flight's sample fighter carries an Uncontrolled crit
     // that is in effect THIS turn. Uncontrolled is a oneturn crit rolled on turn T
     // (turnend = T+1) and active on T+1, so match crit.turn + 1 === current turn.
-    function uncontrolledInEffect(firstFighter?: Any) {
+    function uncontrolledInEffect(firstFighter: Fighter) {
         if (!firstFighter || !firstFighter.criticals) return false;
         for (const crit of valuesOf(firstFighter.criticals)) {
             if (crit.phpclass === "Uncontrolled" && (crit.turn + 1) === window.gamedata.turn) {
@@ -2358,7 +2358,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
        crit rolled in turn T's Critical Hit step (turnend = T+1) and in effect on T+1, so the test
        is the same crit.turn + 1 === current turn as Uncontrolled above. Read off the flight's
        sample fighter, which is where EdfExposure hangs every flight-wide record. */
-    function edfGroundedInEffect(firstFighter?: Any) {
+    function edfGroundedInEffect(firstFighter: Fighter) {
         if (!firstFighter || !firstFighter.criticals) return false;
         for (const crit of valuesOf(firstFighter.criticals)) {
             if (crit.phpclass === "EdfFighterGrounded" && (crit.turn + 1) === window.gamedata.turn) {

@@ -9,7 +9,7 @@ import { legacyBareGlobal } from '../../legacyCompat';
 import type { HexCoord } from '../../types/geometry';
 import type { Offset } from '../hexagon/Offset';
 import type { Ship } from '../ship';
-import type { ShipSystem } from '../shipSystem';
+import type { Fighter, ShipSystem } from '../shipSystem';
 import type { Weapon } from '../shipSystem';
 import type { FireOrder } from '../../types/entries';
 import { getSystemArray, getSystemAt, items, valuesOf } from '../accessors';
@@ -1493,7 +1493,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
     // Friendly mode label in the fire menu (no enemy-facing reveal needed — the
     // burst is visible once fighters appear).
-    ShadowFighterBomb.prototype.getModeNameForEnemy = function (fireOrder: Any) {
+    ShadowFighterBomb.prototype.getModeNameForEnemy = function (fireOrder: FireOrder) {
         return "Fighter Bomb";
     };
 
@@ -1885,7 +1885,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        ⚠️ Mode names themselves stay untouched - firingModes is a shared per-class object and the
        selector still offers exactly two entries (WALKERS_OF_SIGMA_PLAN.md 3.3: the wide beam is a
        toggle, NOT a third mode). This decorates the DISPLAY of a declared shot and nothing else. */
-    LightningArray.prototype.getFiringModeDisplayName = function (fireOrder: Any) {
+    LightningArray.prototype.getFiringModeDisplayName = function (fireOrder: FireOrder) {
     	let name = window.Weapon.prototype.getFiringModeDisplayName.call(this, fireOrder);
     	if (!name || !this.isWideBeamArmed()) return name;
     	return name + "-Wide";
@@ -1959,7 +1959,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
     /* Mirror of the server's combined-fire fire-control delta, in d20 units (weaponManager works in d20
        and multiplies by 5 at the end; the server adds delta*5 to ->needed, which is d100). */
-    LightningArray.prototype.calculateSpecialHitChanceMod = function (shooter: Ship, target: Ship, calledid: Any, fireOrder: Any) {
+    LightningArray.prototype.calculateSpecialHitChanceMod = function (shooter: Ship, target: Ship, calledid: Any, fireOrder: FireOrder) {
     	let n = this.resolveCombinedCount(target, calledid, fireOrder);
     	let row = this.combinedFireControl[n];
     	if (!row) return 0;
@@ -1983,7 +1983,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        threads them through (every other weapon ignores the extra arguments). Without them this half of
        the prediction would be stuck on the single-discharge row while the fire-control half moved with
        the shot, and the two would describe different shots - worse than both being wrong the same way. */
-    LightningArray.prototype.calculateSpecialRangePenalty = function (distance: Any, target: Ship, calledid: Any, fireOrder: Any) {
+    LightningArray.prototype.calculateSpecialRangePenalty = function (distance: Any, target: Ship, calledid: Any, fireOrder: FireOrder) {
     	let n = this.resolveCombinedCount(target, calledid, fireOrder);
     	let perHex = this.combinedRangePenalty[n];
     	//No row for this count (a table that was not extended with the pool): fall back to the weapon's
@@ -1993,7 +1993,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     };
 
     /* The three-way choice both mirrors make - see the block comment above. */
-    LightningArray.prototype.resolveCombinedCount = function (target: Ship, calledid: Any, fireOrder: Any) {
+    LightningArray.prototype.resolveCombinedCount = function (target: Ship, calledid: Any, fireOrder: FireOrder) {
     	if (this.pendingCombinedCount) return this.pendingCombinedCount;
     	let declared = this.getCountForOrder(fireOrder);
     	if (declared !== null) return declared;
@@ -2954,7 +2954,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     /* The probe carrying this mount. ⚠️ A fighter subsystem's `this.ship` is the CRAFT on the client and
        the FLIGHT on the server (Stage 13, finding 1), so neither one is asked - the craft is looked up
        from the flight the caller already has. */
-    MedLightningArrayFtr.prototype.getOwningCraft = function (flight: Any) {
+    MedLightningArrayFtr.prototype.getOwningCraft = function (flight: Ship) {
     	if (!flight || !flight.flight) return null;
     	return window.shipManager.systems.getFighterBySystem(flight, this.id);
     };
@@ -2966,7 +2966,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        which is to say on every craft, most of the time. damageManager.getDamage walks it with a
        `for..in` and is safe on undefined; it is also what FighterIcon.js uses to draw a craft's health
        bar, so this reads the same number the player is looking at. */
-    MedLightningArrayFtr.prototype.getCraftDamage = function (flight: Any, craft: Any) {
+    MedLightningArrayFtr.prototype.getCraftDamage = function (flight: Ship, craft: Fighter) {
     	return window.damageManager.getDamage(flight, craft);
     };
 
@@ -2974,7 +2974,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        copying the obvious isDestroyed() test would let a battered flight keep firing at full strength,
        silently. Mirrors MedLightningArrayFtr::isCraftUndamaged in specialWeapons.php.
        A mount somehow not on a flight answers `true` and lets the server have the last word. */
-    MedLightningArrayFtr.prototype.isCraftEligible = function (flight: Any) {
+    MedLightningArrayFtr.prototype.isCraftEligible = function (flight: Ship) {
     	let craft = this.getOwningCraft(flight);
     	if (!craft) return !flight || !flight.flight;
     	if (craft.destroyed) return false;
@@ -2984,7 +2984,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     /* Every array order this flight has standing this turn, bucketed exactly the way
        MedLightningArrayFtr::planFlightVolley buckets them: same target, same called system, same mode.
        Returns { key: {mode, count} }. */
-    MedLightningArrayFtr.prototype.getFlightVolleyBuckets = function (flight: Any) {
+    MedLightningArrayFtr.prototype.getFlightVolleyBuckets = function (flight: Ship) {
     	let buckets: Any = {};
     	if (!flight || !flight.flight) return buckets;
 
@@ -3011,7 +3011,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        Says the two things a single order cannot: that the group is short, and that nothing declared
        because every probe is damaged. One popup at most - the shortfall is the louder of the two and
        wins when both apply. */
-    MedLightningArrayFtr.prototype.afterTargetingPass = function (flight: Any, target: Ship) {
+    MedLightningArrayFtr.prototype.afterTargetingPass = function (flight: Ship, target: Ship) {
     	if (!flight || !flight.flight) return;
 
     	let buckets: Any = this.getFlightVolleyBuckets(flight);

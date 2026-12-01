@@ -570,7 +570,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        for a weapon that is one gun spread over several systems - a ship's Hyperplasma Cutters, whose
        blueprints letter them A/B/C - so its shots read, and collapse, as one weapon (user request
        2026-10-09). Same typeof guard as modeName below, for the same reason. */
-    function incomingName(weapon: Weapon, fireOrder?: Any) {
+    function incomingName(weapon: Weapon, fireOrder: FireOrder) {
         if (weapon && typeof weapon.getIncomingDisplayName === "function") {
             return weapon.getIncomingDisplayName(fireOrder);
         }

@@ -23,7 +23,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
     MissileLauncher.prototype = Object.create(target.Weapon.prototype);
     MissileLauncher.prototype.constructor = MissileLauncher;
 
-    MissileLauncher.prototype.getAmmo = function (fireOrder: Any) {
+    MissileLauncher.prototype.getAmmo = function (fireOrder: FireOrder) {
         if (!window.mathlib.arrayIsEmpty(this.missileArray)) {
             let mode = this.firingMode;
             if (fireOrder) mode = fireOrder.mode;
@@ -616,7 +616,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    BallisticMineLauncher.prototype.getModeNameForEnemy = function (fireOrder: Any) {
+    BallisticMineLauncher.prototype.getModeNameForEnemy = function (fireOrder: FireOrder) {
     	return "Mine";
     };
 
@@ -638,7 +638,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    AbbaiMineLauncher.prototype.getModeNameForEnemy = function (fireOrder: Any) {
+    AbbaiMineLauncher.prototype.getModeNameForEnemy = function (fireOrder: FireOrder) {
     	return "Mine";
     };
 

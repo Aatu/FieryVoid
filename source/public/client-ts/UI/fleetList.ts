@@ -117,7 +117,7 @@ export function integratedFighterCarrierAdjust(ship: Ship) {
 //keeps its row.) When every craft has docked, the flight's value has folded back into the
 //carrier (integratedFighterCarrierAdjust credits the bay), so the row would only duplicate
 //— and, since docked craft read as destroyed, it would mislabel as "Destroyed".
-export function isFullyReabsorbedIntegratedFlight(flight: Any) {
+export function isFullyReabsorbedIntegratedFlight(flight: Ship) {
     if (!flight || flight.flight !== true || !Array.isArray(flight.systems)) return false;
     //Integrated fighters only (ordinary flights keep their normal docked/destroyed rows).
     if (flight.phpclass !== 'ShadowMediumFighterFlight') return false;

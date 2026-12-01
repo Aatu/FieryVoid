@@ -35,7 +35,7 @@ return {
     },
 
     //"Jinking requires 2 thrust per level, not 1" - a multiplier on what a level costs (a flight's 1, a jinking ship's pivot cost).
-    jinkCostMultiplier: function jinkCostMultiplier(unit?: Any) {
+    jinkCostMultiplier: function jinkCostMultiplier(unit: Ship) {
         return window.nebula.isAdvanced(unit) ? 1 : 2;
     },
 

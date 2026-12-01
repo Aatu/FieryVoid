@@ -112,7 +112,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		   a ship that is not there, to the hex it is about to arrive in. */
 		const exitOrders: Any[] = [];
 
-		ballistics.forEach((ballistic: Any) => {
+		ballistics.forEach((ballistic: FireOrder) => {
 			if (ballistic.turn === gamedata.turn || !replayData) {
 				//Suppress Gravitic Mine icons/lines in live phase 3: the mine has already detonated in
 				//phase 5 PreFire, so it should not render as a pending ballistic. We must do this at the
@@ -1730,7 +1730,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	}
 
 	//To create coloured hexes signifying ballistic launches and other effects.
-	function createBallisticIcon(this: BallisticIconContainer, ballistic: Any, iconContainer: Any, turn: Any, scene: Any, replay: Any = false) {
+	function createBallisticIcon(this: BallisticIconContainer, ballistic: FireOrder, iconContainer: Any, turn: Any, scene: Any, replay: Any = false) {
 
 //		if (ballistic.damageclass === 'Sweeping') return;
 if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subordinate') return;
@@ -1826,7 +1826,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 		const isGateSignal = isVortexDeclaration && window.gamedata.isJumpGate(shooter);
 
 		if (iconTargetId === -1 && ballistic.x !== "null" && ballistic.y !== "null" && !hideTargetAlways) {
-			targetPosition = this.coordinateConverter.fromHexToGame(new window.hexagon.Offset(ballistic.x, ballistic.y));
+			targetPosition = this.coordinateConverter.fromHexToGame(new window.hexagon.Offset(ballistic.x as number, ballistic.y as number));
 		} else if (iconTargetId && iconTargetId !== -1 && !hideTargetAlways) {
 			targetIcon = iconContainer.getById(iconTargetId);
 			//targetPosition = { x: 0, y: 0 }; // placeholder — the mesh will handle it
@@ -2119,7 +2119,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 			   HOMING_MISSILE_PLAN.md. */
 			position: (ballistic.damageclass === 'HomingMissile' && iconTargetId !== -1)
 				? null
-				: new window.hexagon.Offset(ballistic.x, ballistic.y),
+				: new window.hexagon.Offset(ballistic.x as number, ballistic.y as number),
 			launchSprite,
 			targetSprite,
 			used: true,
@@ -2181,7 +2181,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 
 
 	//BALLISTIC LINE FUNCTION BELOW
-	function createOrUpdateBallisticLines(this: BallisticIconContainer, ballistic: Any, iconContainer: Any, turn: Any, replay: Any = false) {
+	function createOrUpdateBallisticLines(this: BallisticIconContainer, ballistic: FireOrder, iconContainer: Any, turn: Any, replay: Any = false) {
 		const icon = getBallisticLineIcon.call(this, ballistic.id);
 
 		if (icon && !['PersistentEffect', 'Split'].includes(ballistic.notes)) {

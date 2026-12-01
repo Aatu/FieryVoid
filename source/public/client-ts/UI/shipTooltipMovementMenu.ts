@@ -11,6 +11,7 @@
  * The rule itself lives in shipManager.movement.canJumpOut; this file only draws the button.
  */
 import type { ShipTooltipMenu, ShipTooltipMenuConstructor } from './shipTooltipMenu';
+import type { Ship } from '../model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -27,7 +28,7 @@ export interface ShipTooltipMovementMenuConstructor {
 
 export function createShipTooltipMovementMenu(ShipTooltipMenu: ShipTooltipMenuConstructor): ShipTooltipMovementMenuConstructor {
 
-    const ShipTooltipMovementMenu = function ShipTooltipMovementMenu(this: ShipTooltipMovementMenu, selectedShip?: Any, targetedShip?: Any, turn?: Any) {
+    const ShipTooltipMovementMenu = function ShipTooltipMovementMenu(this: ShipTooltipMovementMenu, selectedShip: Ship, targetedShip?: Any, turn?: Any) {
         ShipTooltipMenu.call(this, selectedShip, targetedShip, turn);
     } as unknown as ShipTooltipMovementMenuConstructor;
 

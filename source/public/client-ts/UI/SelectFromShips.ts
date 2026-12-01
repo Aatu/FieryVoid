@@ -155,7 +155,7 @@ export function createSelectFromShips(): HexPickerConstructor {
     //  Construction
     // =========================================================================
 
-    const HexPicker = function HexPicker(this: HexPicker, selectedShip?: Any, ships?: Any, payload?: Any, phaseStrategy?: Any) {
+    const HexPicker = function HexPicker(this: HexPicker, selectedShip: Ship, ships?: Any, payload?: Any, phaseStrategy?: Any) {
         this.element = window.jQuery(HTML);
         this.ships = [].concat(ships);
         this.ships.sort(byInitiativeOrder); //ascending Initiative order, matching the INI column
@@ -373,7 +373,7 @@ export function createSelectFromShips(): HexPickerConstructor {
         if (condition === false || condition === 0 || condition === null) return;
     };
 
-    HexPicker.prototype.update = function (this: HexPicker, ship: Ship, selectedShip?: Any) {
+    HexPicker.prototype.update = function (this: HexPicker, ship: Ship, selectedShip: Ship) {
 
     };
 
@@ -598,7 +598,7 @@ export function createSelectFromShips(): HexPickerConstructor {
     // shipManager.hasWorseInitiveSort, which this list used to use. Units with no INI of
     // their own (mines, terrain, not-yet-deployed) sort on their raw total like everything
     // else; mines and terrain are in their own categories anyway.
-    function byInitiativeOrder(a?: Any, b?: Any) {
+    function byInitiativeOrder(a: Ship, b?: Any) {
         if (a.iniative < b.iniative) return -1;
         if (a.iniative > b.iniative) return 1;
         if (a.iniativebonus < b.iniativebonus) return -1;
@@ -613,7 +613,7 @@ export function createSelectFromShips(): HexPickerConstructor {
         return !!(a && b && (a === b || String(a.id) === String(b.id)));
     }
 
-    function describe(ship: Ship, selectedShip?: Any) {
+    function describe(ship: Ship, selectedShip: Ship) {
         let category = categoryOf(ship);
         let label = ship.name;
         let masked = false;
@@ -687,7 +687,7 @@ export function createSelectFromShips(): HexPickerConstructor {
        Part of the run key, so two rows only collapse when they would render the same.
        ⚠️ Null-safe and fail-closed (trap 1): a throw here would take the whole picker down, so any
        read that fails simply draws no badge. */
-    function stateBadges(ship: Ship, selectedShip?: Any, category?: Any, masked?: Any) {
+    function stateBadges(ship: Ship, selectedShip: Ship, category?: Any, masked?: Any) {
         let badges: Any[] = [];
         let phase = Number(window.gamedata.gamephase);
         if (category === 'terrain' || (phase !== 1 && phase !== 3 && phase !== 5)) return badges;
@@ -808,7 +808,7 @@ export function createSelectFromShips(): HexPickerConstructor {
             let isBlocked = false;
             let shipsInHex = window.shipManager.getShipsInSameHex(this.phaseStrategy.selectedShip, this.payload.hex);
 
-            let hasTerrain = shipsInHex.some(function (s: Any) {
+            let hasTerrain = shipsInHex.some(function (s: Ship) {
                 return window.gamedata.isTerrain(s.shipSizeClass, s.userid) || (s.Huge > 0 && s.Huge <= 3);
             });
 
@@ -835,7 +835,7 @@ export function createSelectFromShips(): HexPickerConstructor {
             } else if (!this.phaseStrategy.selectedShip.mine) {
                 //nothing in the hex but mines - the unit itself aside, which getShipsInSameHex lists too
                 let selectedId = this.phaseStrategy.selectedShip.id;
-                isBlocked = shipsInHex.some(function (s: Any) { return s.id !== selectedId && !s.mine; });
+                isBlocked = shipsInHex.some(function (s: Ship) { return s.id !== selectedId && !s.mine; });
             }
 
             //The LCV dock shortcut surfaces this popup WITHOUT pre-validating the
@@ -870,7 +870,7 @@ export function createSelectFromShips(): HexPickerConstructor {
             if (this.phaseStrategy.selectedShip.flight && window.DeploymentDock) {
                 let flight = this.phaseStrategy.selectedShip;
                 let eligibleCarriers: Any[] = [];
-                this.ships.forEach(function (s: Any) {
+                this.ships.forEach(function (s: Ship) {
                     if (!s || s.flight) return;
                     if (!window.gamedata.isMyShip(s)) return;
                     if (!window.DeploymentDock.shipHasOpenableDockDialog(s)) return;

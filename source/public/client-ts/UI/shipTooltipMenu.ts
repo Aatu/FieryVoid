@@ -1,5 +1,6 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Ship } from '../model/ship';
 type Any = any;
 
 export interface ShipTooltipMenu {
@@ -31,7 +32,7 @@ export interface ShipTooltipMenuConstructor {
 
 export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
 
-    const ShipTooltipMenu = function ShipTooltipMenu(this: ShipTooltipMenu, selectedShip?: Any, targetedShip?: Any, turn?: Any) {
+    const ShipTooltipMenu = function ShipTooltipMenu(this: ShipTooltipMenu, selectedShip: Ship, targetedShip?: Any, turn?: Any) {
         this.selectedShip = selectedShip;
         this.targetedShip = targetedShip;
         this.turn = turn;

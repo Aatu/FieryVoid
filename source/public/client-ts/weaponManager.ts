@@ -214,7 +214,7 @@ return {
         if (!weapon || !weapon.flightExclusiveGroup) return null;
         if (!shooter || !shooter.flight) return null;
 
-        let hasOffensiveOrder = function (sys: Any) {
+        let hasOffensiveOrder = function (sys: ShipSystem) {
             for (const fire of valuesOf(sys.fireOrders)) {
                 if (fire.weaponid != sys.id || fire.turn != window.gamedata.turn || fire.rolled) continue;
                 if (fire.type === 'intercept' || fire.type === 'selfIntercept') continue;
@@ -306,7 +306,7 @@ return {
     //those groups contain no hex weapons and "same target UNIT" has no meaning for a hex.
     //
     //Returns null when the candidate is allowed, or an HTML reason string when blocked.
-    getLinkedFiringBlock: function getLinkedFiringBlock(firingUnit?: Any, weapon?: Any, candidateTarget?: Any, candidateHex?: Any) {
+    getLinkedFiringBlock: function getLinkedFiringBlock(firingUnit: Ship, weapon?: Any, candidateTarget?: Any, candidateHex?: Any) {
         if (!weapon.linkedFiringGroup) return null;
 
         let siblings;
@@ -383,7 +383,7 @@ return {
     //are two-weapon turrets in practice, so the first committed member is the relevant one.)
     //A bearing rather than a target ship, so a hex-targeted order (Antimatter Shredder mode 1)
     //centres the wedge just as a ship target does.
-    getLinkedGroupDeclaredBearing: function getLinkedGroupDeclaredBearing(firingUnit?: Any, weapon?: Any) {
+    getLinkedGroupDeclaredBearing: function getLinkedGroupDeclaredBearing(firingUnit: Ship, weapon?: Any) {
         if (!weapon.linkedFiringGroup) return null;
 
         //Prefer this weapon's own committed order, so a locked weapon shows the wedge on its own aim.
@@ -427,7 +427,7 @@ return {
     getMagazineFireableAmmo: function getMagazineFireableAmmo(unit?: Any, weapon?: Any) {
         if (!unit || !unit.systems) return null;
 
-        let magazine: Any = null;
+        let magazine: ShipSystem | null = null;
         for (const system of valuesOf(unit.systems)) {
             if (system.name == "ammoMagazine") { magazine = system; break; }
         }
@@ -1339,7 +1339,7 @@ return {
     /*also, it would be a bit different (simplified) from B5Wars original*/
     /* Refactored DK 2026: returns same shape as calculateHitChange so the
        targeting tooltip can show a per-modifier breakdown. */
-    calculateRamChance: function calculateRamChance(shooter: Ship, target: Ship, weapon?: Any, calledid?: Any) {
+    calculateRamChance: function calculateRamChance(shooter: Ship, target: Ship, weapon: Weapon, calledid?: Any) {
         function makeResult(hitChance?: Any, opts?: Any) {
             opts = opts || {};
             return {
@@ -1539,7 +1539,7 @@ return {
 
     //Slots this unit takes on its section: live pods for a flight, the whole
     //section for a claw ship.
-    getAttachFootprint: function getAttachFootprint(unit?: Any) {
+    getAttachFootprint: function getAttachFootprint(unit: Ship) {
         if (!unit.flight) return 1;
 
         let live = 0;
@@ -1593,7 +1593,7 @@ return {
 
     //Mirror of BaseShip::getBearingOnUnit - the boarder's bearing relative to the target's own
     //facing, mirrored when the target is rolled exactly as the server does.
-    getAttachRelativeBearing: function getAttachRelativeBearing(target: Ship, unit?: Any) {
+    getAttachRelativeBearing: function getAttachRelativeBearing(target: Ship, unit: Ship) {
         let bearing = window.mathlib.addToDirection(
             window.mathlib.getCompassHeadingOfShip(target, unit),
             -window.shipManager.getShipHeadingAngle(target));
@@ -1611,7 +1611,7 @@ return {
        server falls back to its profile-weighted roll there, and we must not claim to know which
        it picks). outerSections carries the same {loc, min, max} arcs as the server's
        getLocations(), minus Primary - which has no arc and is reached only via a breach. */
-    getAttachLocation: function getAttachLocation(shooter: Ship, target?: Any): number | null {
+    getAttachLocation: function getAttachLocation(shooter: Ship, target: Ship): number | null {
         if (!target.outerSections || target.outerSections.length === 0) return 0; //Primary-only hull
 
         let bearing = window.weaponManager.getAttachRelativeBearing(target, shooter);
@@ -1749,7 +1749,7 @@ return {
        When the section is known we test only THAT section - the honest answer, and what lets
        the UI name it. When it ties we fall back to the old conservative test: refuse only if
        EVERY reachable section is blocked, because we must not pretend to know the server's roll. */
-    getBoardingAttachInfo: function getBoardingAttachInfo(shooter: Ship, target?: Any) {
+    getBoardingAttachInfo: function getBoardingAttachInfo(shooter: Ship, target: Ship) {
         let unknown: Any = { section: null, label: null, reason: null, certain: false };
 
         //Targets nothing can attach to anyway - the callers refuse these separately, and terrain
@@ -1944,7 +1944,7 @@ return {
        turn 3: client 0-20%, server -5%-15%).
        Pass the order wherever you have it. Callers that legitimately have none (a shot the player
        has not declared yet) get exactly the old answer. */
-    getFiringHex: function getFiringHex(shooter: Ship, weapon?: Any, fireOrder?: Any) {
+    getFiringHex: function getFiringHex(shooter: Ship, weapon: Weapon, fireOrder?: Any) {
         let sPosLaunch: Any = null;
 
         let homingHex = window.weaponManager.getHomingLaunchHex(fireOrder);
@@ -1971,7 +1971,7 @@ return {
        ============================================================ */
 
     // Mirrors calculateBaseHitChange but returns each component separately.
-    computeBaseDefenceBreakdown: function computeBaseDefenceBreakdown(shooter: Ship, target: Ship, weapon?: Any, base?: Any) {
+    computeBaseDefenceBreakdown: function computeBaseDefenceBreakdown(shooter: Ship, target: Ship, weapon: Weapon, base?: Any) {
         let jink = 0;
         let dew = 0;
         let bdew = 0;
@@ -2067,7 +2067,7 @@ return {
     // Returns shooter's offensive EW: { oew, soew }. Handles fighter offensive bonus path.
     // defensiveEw: the target's DEW + BDEW + SDEW as they stood BEFORE the fighter waiver zeroed
     // them (computeBaseDefenceBreakdown.defensiveEwBeforeWaiver). Stage 12 only; 0 otherwise.
-    computeOEW: function computeOEW(shooter: Ship, target: Ship, weapon?: Any, sPosTarget?: Any, defensiveEw?: Any) {
+    computeOEW: function computeOEW(shooter: Ship, target: Ship, weapon: Weapon, sPosTarget?: Any, defensiveEw?: Any) {
         let oew = 0;
         let soew = 0;
         /* Stealth Coating's LOCK (SHIP_ENHANCEMENTS_PLAN.md D9): a weapon that uses OEW, fired by a
@@ -2166,7 +2166,7 @@ return {
     // Computes jammer + no-lock penalties as a combined pair.
     // Returns { jammermod, noLockMod, soewSuppressed, oewSuppressed }.
     // Caller applies suppression to the OEW result it already holds.
-    computeJammerNoLock: function computeJammerNoLock(shooter: Ship, target: Ship, weapon?: Any, oew?: Any, distance?: Any, rangePenalty?: Any, calledid?: Any, fireOrder?: Any) {
+    computeJammerNoLock: function computeJammerNoLock(shooter: Ship, target: Ship, weapon: Weapon, oew?: Any, distance?: Any, rangePenalty?: Any, calledid?: Any, fireOrder?: Any) {
         let noLockPenalty = 0;
         let noLockMod = 0;
         let jammermod = 0;
@@ -2340,7 +2340,7 @@ return {
        roll is concerned. Plasma also counts each hex twice for its rangeDamagePenalty, but that
        is a damage-time figure the client never previews - and NEITHER class changes the range
        the ordinary range penalty is computed at. Keep this in step with the server. */
-    getEdfPenalty: function getEdfPenalty(shooter: Ship, target: Ship, weapon?: Any, launchPos?: Any, targetPos?: Any) {
+    getEdfPenalty: function getEdfPenalty(shooter: Ship, target: Ship, weapon: Weapon, launchPos?: Any, targetPos?: Any) {
         let hexes = window.weaponManager.getEdfPenaltyHexes(launchPos, targetPos,
                         (shooter && shooter.team !== undefined) ? shooter.team : null);
         if (hexes <= 0) return 0;
@@ -2388,7 +2388,7 @@ return {
         return false;
     },
 
-    computeShotModifiers: function computeShotModifiers(shooter: Ship, target: Ship, weapon?: Any, calledid?: Any, distance?: Any, launchPos?: Any, fireOrder?: Any) {
+    computeShotModifiers: function computeShotModifiers(shooter: Ship, target: Ship, weapon: Weapon, calledid?: Any, distance?: Any, launchPos?: Any, fireOrder?: Any) {
         /* Chromatic Pulse Driver shield adaptation (WALKERS_OF_SIGMA_PLAN.md 3.4). getHitChangeMod
            returns the ADAPTED total - that is what the server rolls and it must not change. But a
            breakdown that silently shows the target's shields one point weaker than their sheet says
@@ -2519,7 +2519,7 @@ return {
     // fireOrder (optional): the ORDER being previewed. Only ballistics care, and only to resolve
     // their launch hex - see getFiringHex. Without it a homing missile's preview is computed from
     // its launcher's hex instead of the hex it is actually flying in from.
-    calculateHitChange: function calculateHitChange(shooter: Ship, target?: Any, weapon?: Any, calledid?: Any, fireOrder?: Any) {
+    calculateHitChange: function calculateHitChange(shooter: Ship, target: Ship, weapon?: Any, calledid?: Any, fireOrder?: Any) {
         function makeResult(hitChance?: Any, opts?: Any) {
             opts = opts || {};
             return {
@@ -3010,7 +3010,7 @@ return {
         return covered ? (Number(target.profileCoatingMod) || 1) : 0;
     },
 
-    getShipHittingSide: function getShipHittingSide(shooter: Ship, target?: Any) {
+    getShipHittingSide: function getShipHittingSide(shooter: Ship, target: Ship) {
         //Marcin Sawicki, October 2017: new approach!
         let shooterCompassHeading = window.mathlib.getCompassHeadingOfShip(target, shooter);
         let targetFacing = window.shipManager.getShipHeadingAngle(target);
@@ -3028,7 +3028,7 @@ return {
     },
 
 
-    getShipDefenceValue: function getShipDefenceValue(shooter: Ship, target?: Any): number {
+    getShipDefenceValue: function getShipDefenceValue(shooter: Ship, target: Ship): number {
         if (target.base) {
             return target.forwardDefense;
         }
@@ -3412,7 +3412,7 @@ return {
     /* The eligible part of the current selection, ordered the way the server ranks interceptors in
        compareInterceptAbility: best rating first, faster-recharging first on a tie. Client and
        server therefore agree on what "strongest" means when the greedy fill spends them. */
-    getSelectedInterceptorsFor: function getSelectedInterceptorsFor(ship: Ship, ball?: Any) {
+    getSelectedInterceptorsFor: function getSelectedInterceptorsFor(ship: Ship, ball?: Any) { // TYPE-ODDITY: a fire order, or an IncomingBallistic record (FirePhaseStrategy) - both reach canInterceptBallistic
         let eligible: Any[] = [];
         for (let i = 0; i < window.gamedata.selectedSystems.length; i++) {
             let weapon = window.gamedata.selectedSystems[i];
@@ -4450,7 +4450,7 @@ return {
     },
 
 
-    checkIsInRange: function checkIsInRange(shooter: Ship, target: Ship, weapon?: Any) {
+    checkIsInRange: function checkIsInRange(shooter: Ship, target: Ship, weapon: Weapon) {
 
         if (weapon.name == "ProximityMine" && window.gamedata.gamephase == 5 && weapon.potentialTargets && weapon.potentialTargets[target.id] !== undefined) {
             return true;
@@ -4793,7 +4793,7 @@ return {
                 let bIdx = (bsys.bombHangarIndex !== undefined && bsys.bombHangarIndex !== null)
                     ? parseInt(bsys.bombHangarIndex, 10) : null;
                 if (bIdx !== bayIndex) continue;   //a bomb only draws from its own bay
-                bsys.fireOrders.forEach(function (fo: Any) {
+                bsys.fireOrders.forEach(function (fo: FireOrder) {
                     if (!fo) return;
                     if (fo.turn != null && typeof window.gamedata !== 'undefined' && fo.turn != window.gamedata.turn) return;
                     pool -= Math.max(0, parseInt(fo.shots || 0, 10));
@@ -4823,7 +4823,7 @@ return {
     // jinking 8) is 9; clamped to $pool so a bay holding fewer (ShadowCruiser: 6)
     // never offers a per-flight size bigger than its stock. This is the MANUAL
     // per-flight ceiling; the AUTOMATIC split groups into smaller chunks (see below).
-    shadowFighterBombFlightCap: function shadowFighterBombFlightCap(carrier?: Any, pool?: Any) {
+    shadowFighterBombFlightCap: function shadowFighterBombFlightCap(carrier: Ship, pool?: Any) {
         let classLimit = 9;
         let p = parseInt(pool, 10);
         if (!isNaN(p) && p > 0 && p < classLimit) return p;
@@ -4834,7 +4834,7 @@ return {
     // HangarOps::bombAutoSplitChunk (6). Distinct from the cap: the auto-split groups
     // fighters into flights of 6 with a trailing remainder (12→6+6, 15→6+6+3, 7→6+1,
     // ≤6→one flight); a manual override may still reach the cap (9). Clamped to $pool.
-    shadowFighterBombAutoChunk: function shadowFighterBombAutoChunk(carrier?: Any, pool?: Any) {
+    shadowFighterBombAutoChunk: function shadowFighterBombAutoChunk(carrier: Ship, pool?: Any) {
         let chunk = 6;
         let p = parseInt(pool, 10);
         if (!isNaN(p) && p > 0 && p < chunk) return p;
@@ -5358,7 +5358,7 @@ return {
     },
 
 
-    hasTargetedThisShip: function hasTargetedThisShip(target: Ship, system?: Any) {
+    hasTargetedThisShip: function hasTargetedThisShip(target: Ship, system: ShipSystem) {
         for (const fire of valuesOf(system.fireOrders)) {
             if (window.weaponManager.isHomingReattack(fire)) continue; //in flight, not declared
             if (window.weaponManager.isMeteorDefenceOrder(fire)) continue; //names its own unit, but aims at nothing
@@ -5482,7 +5482,7 @@ return {
 
                 return targetingShip; // || targetingHex;
             }));
-        }, []).filter(function (fire: Any) {
+        }, []).filter(function (fire: FireOrder) {
             //WALKERS §3.18 (Stage 20): an abduction is not a shot - nothing to intercept, no hit chance. The
             //target's tooltip reports it on a status line of its own instead (ShipTooltip).
             if (fire.damageclass === 'abduction') return false;
@@ -5621,7 +5621,7 @@ return {
             return fires.concat(window.weaponManager.getAllFireOrders(shooter).filter(function (fire: FireOrder) {
                 return fire.targetid === target.id && (fire.type === "prefiring");
             }));
-        }, []).filter(function (fire: Any) {
+        }, []).filter(function (fire: FireOrder) {
             if (window.weaponManager.isTerrainReturnDamage(fire)) return false;
             return window.weaponManager.isResolvedFireOrder(fire);
         }).map(function (fireOrder: FireOrder) {
@@ -5671,7 +5671,7 @@ return {
             return fires.concat(window.weaponManager.getAllFireOrders(shooter).filter(function (fire: FireOrder) {
                 return fire.targetid === target.id && (fire.type === "normal" || fire.type === "ballistic");
             }));
-        }, []).filter(function (fire: Any) {
+        }, []).filter(function (fire: FireOrder) {
             if (window.weaponManager.isTerrainReturnDamage(fire)) return false;
             return window.weaponManager.isResolvedFireOrder(fire);
         }).map(function (fireOrder: FireOrder) {
@@ -5798,7 +5798,7 @@ return {
         let shipsToIterate = ships || window.gamedata.ships;
         let index = new Map();
 
-        function record(ship: Ship, d?: Any) {
+        function record(ship: Ship, d: DamageEntry) {
             let key = window.weaponManager.damageIndexKey(d.fireorderid);
             let perShip = index.get(key);
             if (!perShip) {
@@ -5920,7 +5920,7 @@ return {
         return false;
     },
 
-    getFiringWeapon: function getFiringWeapon(weapon: Weapon, fire?: Any) {
+    getFiringWeapon: function getFiringWeapon(weapon: Weapon, fire: FireOrder) {
 
         return weapon;
     },

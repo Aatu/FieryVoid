@@ -312,7 +312,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
             let shipsInHex = window.shipManager.getShipsInSameHex(this.selectedShip, hex);
             let isBlocked = false;
 
-            let hasTerrain = shipsInHex.some(function (s: Any) {
+            let hasTerrain = shipsInHex.some(function (s: Ship) {
                 return window.gamedata.isTerrain(s.shipSizeClass, s.userid) || (s.Huge > 0 && s.Huge <= 3);
             });
 
@@ -357,7 +357,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
             } else if (!this.selectedShip.mine) {
                 //nothing in the hex but mines - the unit itself aside, which getShipsInSameHex lists too
                 let selectedId = this.selectedShip.id;
-                isBlocked = shipsInHex.some(function (s: Any) { return s.id !== selectedId && !s.mine; });
+                isBlocked = shipsInHex.some(function (s: Ship) { return s.id !== selectedId && !s.mine; });
             }
 
             if (!isBlocked) {
@@ -390,7 +390,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
             //straight past the picker for an arrival too - the same convenience a fighter gets.
             let selIsFighterMine = this.selectedShip.mine || this.selectedShip.flight
                 || window.shipManager.isArrivingReinforcement(this.selectedShip);
-            let allStackedFighterMine = ships.every(function (this: DeploymentPhaseStrategy, s: Any) {
+            let allStackedFighterMine = ships.every(function (this: DeploymentPhaseStrategy, s: Ship) {
                 return s.id === this.selectedShip.id || s.mine || s.flight;
             }, this);
             if (selIsFighterMine || allStackedFighterMine) {

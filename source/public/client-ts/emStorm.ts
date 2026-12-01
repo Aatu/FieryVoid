@@ -17,7 +17,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
 import type { ShipSystem } from './model/shipSystem';
-import { valuesOf } from './model/accessors';
+import { getSystemAt, valuesOf } from './model/accessors';
 type Any = any;
 
 export function createEmStorm() {
@@ -49,9 +49,9 @@ return {
 
     /* A flight's storm OB loss this turn (EMStormOffensive, on its sample fighter - systems[1], as the server's
        getSampleFighter). Already capped at half the bonus when rolled. ⚠️ MIRROR PAIR with Weapon::calculateHitBase. */
-    offensivePenalty: function offensivePenalty(flight?: Any) {
+    offensivePenalty: function offensivePenalty(flight: Ship) {
         if (!flight || !flight.flight || !flight.systems) return 0;
-        return window.emStorm.sumParam(flight.systems[1], 'EMStormOffensive');
+        return window.emStorm.sumParam(getSystemAt(flight, 1), 'EMStormOffensive');
     },
 
     /* ---------------------------------------------------------------- Storm Defence ------------------ */
