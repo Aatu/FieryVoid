@@ -61,7 +61,7 @@ class HelpManager{
 		}
 		catch(Exception $e) {
 			$logid = Debug::error($e);
-			return '{"error": "' .$e->getMessage() . '", "code":"'.$e->getCode().'", "logid":"'.$logid.'"}';
+			return '{"error": "' .Debug::clientMessage($e) . '", "code":"'.$e->getCode().'", "logid":"'.$logid.'"}';
 		}
         return $message;
 	}

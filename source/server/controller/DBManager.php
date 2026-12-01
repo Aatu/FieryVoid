@@ -2112,23 +2112,40 @@ class DBManager
 
     }
 
+    /* ⛔ SECURITY (2026-11-30) - EVERY VALUE IN $EW IS ATTACKER-CONTROLLED. The entries are built
+       from the browser's POST by ShipPayload::buildShip, and EW::validateEW() checks nothing, so
+       this used to splice raw client values into the SQL string: a reported, exploitable SQL
+       injection (any player, at Initial Orders, could read any table through the error text that
+       gamedata.php echoed back). Hence the prepared statement and the explicit casts.
+       ShipPayload now casts these fields too; this stays safe on its own regardless.
+       NEVER go back to building this INSERT by concatenation. */
     public function submitEW($gameid, $shipid, $EW, $turn)
     {
-        try {
+        $stmt = $this->connection->prepare("INSERT INTO `tac_ew` VALUES (null, ?, ?, ?, ?, ?, ?)");
+        if (!$stmt)
+            throw new Exception("DBManager:submitEW, prepare failed: " . $this->connection->error);
 
+        try {
             foreach ($EW as $entry) {
 
                 if ($entry->turn != $turn)
                     continue;
 
-                $sql = "INSERT INTO `tac_ew` VALUES (null, $gameid, " . $entry->shipid . ", $turn, '" . $entry->type . "', " . $entry->amount . ", " . $entry->targetid . ")";
+                $rowGameid   = (int)$gameid;
+                $rowShipid   = (int)$entry->shipid;
+                $rowTurn     = (int)$turn;
+                $rowType     = (string)$entry->type;
+                $rowAmount   = (int)$entry->amount;
+                $rowTargetid = (int)$entry->targetid;
 
-                $this->insert($sql);
+                $stmt->bind_param('iiisii', $rowGameid, $rowShipid, $rowTurn, $rowType, $rowAmount, $rowTargetid);
+
+                //Throw like the old $this->insert() did - a silently dropped EW row would be a lost order.
+                if (!$stmt->execute())
+                    throw new Exception("DBManager:submitEW, insert failed: " . $stmt->error);
             }
-
-        } catch (Exception $e) {
-
-            throw $e;
+        } finally {
+            $stmt->close();
         }
     }
 
@@ -2748,6 +2765,7 @@ class DBManager
 		$stmt = $this->connection->prepare("select g.id as parentGameId, g.name, g.slots, g.gamespace, g.rules, (select count(distinct playerid) from tac_playeringame where gameid = parentGameId and playerid > 0 ) as numberOfPlayers, (select count(*) from tac_playeringame where gameid = parentGameId and playerid > 0 ) as occupiedSlots, (SELECT count(*) FROM tac_playeringame WHERE gameid = g.id AND playerid = ?) as userInGame, (g.password_hash IS NOT NULL) as isPrivate from tac_game g WHERE  g.status = 'LOBBY';");
 
         $games = [];
+        $full = []; //indexes into $games of games with no free slot that the viewer is not in (CPU opponent, below)
 
         if ($stmt) {
             $stmt->bind_param("i", $userid);
@@ -2774,8 +2792,21 @@ class DBManager
                     "test"        => $desc["test"],
                     "private"     => (bool)$isPrivate
                 ];
+                if ($userInGame == 0 && (int)$occupiedSlots >= (int)$slots) $full[] = count($games) - 1;
             }
             $stmt->close();
+        }
+
+        /* CPU opponent (TACTICAL_AI_PLAN.md stage T8 - the user, 2026-11-22: a game with its creator and one CPU slot "appears in
+           games.php screen under Join Games and it shouldn't"): a game with a CPU player whose every slot is taken has no seat for
+           anybody else, so only its own players are shown it - as a Fleet Test game is above (Join Games is also where a player
+           finds his OWN lobby). Asked after the statement is closed: AISeats may query (no APCu). With the feature off no game
+           has a CPU player and nothing is asked. */
+        if (count($full) > 0 && Features::reachable('cpuOpponent')) {
+            foreach ($full as $index) {
+                if (AISeats::gameHasCpu($games[$index]['id'])) unset($games[$index]);
+            }
+            $games = array_values($games);
         }
         return $games;
 
@@ -4801,12 +4832,12 @@ class DBManager
                 p.gameid = g.id
             WHERE
                 $idleRule
-                (DATE_ADD(p.lastactivity, INTERVAL 5 DAY) < NOW()
+                (DATE_ADD(p.lastactivity, INTERVAL 7 DAY) < NOW()
                 AND
                 g.status = 'LOBBY')
 
         ");
-		//28.03.2024: increased delete time for inactive games to 5 days: useful for test games, as well as allows games to be picked up after weekend!
+		//20.11.2026: increased delete time for inactive games to 7 days: since fleet test games cluttering up lobby is no longer a thing!
         if ($stmt) {
             $stmt->bind_result($id);
             $stmt->execute();
