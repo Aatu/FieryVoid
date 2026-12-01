@@ -2,7 +2,7 @@ import type { ShipTooltipMenu, ShipTooltipMenuConstructor } from './shipTooltipM
 import type { Ship } from '../model/ship';
 import type { Fighter, ShipSystem, Weapon } from '../model/shipSystem';
 import type { DamageEntry, MovementEntry } from '../types/entries';
-import { getSystemArray, getSystemAt, items, valuesOf } from '../model/accessors';
+import { getFighters, getSystemArray, getSystemAt, items, valuesOf } from '../model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -102,15 +102,15 @@ export function createShipTooltipFireMenu(ShipTooltipMenu: ShipTooltipMenuConstr
     // (dockRegeneration > 0, serialized on the static blueprint) docks WHOLE only
     // and reserves boxes for its FULL roster so destroyed craft can regrow. Exposed
     // on window because findEligibleCarriersForDock lives outside this IIFE.
-    target.flightRegeneratesWhileDocked = function (flight: Any) {
+    target.flightRegeneratesWhileDocked = function (flight: Ship) {
         return !!(flight && parseInt(flight.dockRegeneration || 0, 10) > 0);
     };
     // Full potential roster = every Fighter system in the flight object, alive or
     // destroyed (the flight's built size). This is what a regen flight reserves.
-    target.flightFullRosterCount = function (flight: Any) {
+    target.flightFullRosterCount = function (flight: Ship) {
         if (!flight || !Array.isArray(flight.systems)) return 0;
         let n = 0;
-        flight.systems.forEach(function (ftr: Fighter) { if (ftr && ftr.fighter) n++; });
+        getFighters(flight).forEach(function (ftr: Fighter) { if (ftr && ftr.fighter) n++; });
         return n;
     };
     // Boxes consumed by a queued dock/deploy order of $count craft of the
@@ -143,9 +143,9 @@ export function createShipTooltipFireMenu(ShipTooltipMenu: ShipTooltipMenuConstr
         let used = 0;
         let bayId = parseInt(sys.id, 10);
         if (Array.isArray(sys.hangarUsage)) {
-            sys.hangarUsage.forEach(function (e: Any) {
+            sys.hangarUsage.forEach(function (e) {
                 if (!isCat && Array.isArray(e.occupancy)) {
-                    e.occupancy.forEach(function (occ: Any) {
+                    e.occupancy.forEach(function (occ) {
                         if (parseInt(occ.systemId, 10) === bayId) used += parseInt(occ.boxes || 0, 10);
                     });
                     return;
@@ -158,9 +158,9 @@ export function createShipTooltipFireMenu(ShipTooltipMenu: ShipTooltipMenuConstr
             ship.systems.forEach(function (other) {
                 if (!other || other === sys || !Array.isArray(other.hangarUsage)) return;
                 if (other.name !== 'hangar' && other.name !== 'fighterRail' && other.name !== 'catapult') return;
-                other.hangarUsage.forEach(function (e: Any) {
+                other.hangarUsage.forEach(function (e) {
                     if (!Array.isArray(e.occupancy)) return;
-                    e.occupancy.forEach(function (occ: Any) {
+                    e.occupancy.forEach(function (occ) {
                         if (parseInt(occ.systemId, 10) === bayId) used += parseInt(occ.boxes || 0, 10);
                     });
                 });
@@ -647,7 +647,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
                 // is in CRAFT; physical free space is in BOXES, so a queued ultralight
                 // dock consumes its (fractional) per-craft box cost.
                 if (Array.isArray(sys.pendingDockOrders)) {
-                    sys.pendingDockOrders.forEach(function (o: Any) {
+                    sys.pendingDockOrders.forEach(function (o) {
                         if (parseInt(o.flightId, 10) === flightId) return;   //own queue is reclaimable
                         let n = parseInt(o.count || 0, 10);
                         usedBoxes += (isCat ? n : window.hangarBoxesForQueuedCraft(o.flightId, n));
@@ -736,13 +736,13 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
                 //catapults/rails and could offer a dock the server then rejects.
                 if (!sys || !window.HangarShared.isDockHangar(sys)) return;
                 if (Array.isArray(sys.hangarUsage)) {
-                    sys.hangarUsage.forEach(function (e: Any) {
+                    sys.hangarUsage.forEach(function (e) {
                         if (String(e.hangarType || '').toLowerCase().trim() !== cat) return;
                         used += parseInt(e.flightSize || 1, 10);
                     });
                 }
                 if (Array.isArray(sys.pendingDockOrders)) {
-                    sys.pendingDockOrders.forEach(function (o: Any) {
+                    sys.pendingDockOrders.forEach(function (o) {
                         if (parseInt(o.flightId, 10) === ownFlightId) return;   //own queue reclaimable
                         let f = window.gamedata.getShip(o.flightId);
                         if (!f || categoryForFlight(f).toLowerCase().trim() !== cat) return;
@@ -772,13 +772,13 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
                 //catapults/rails and could offer a dock the server then rejects.
                 if (!sys || !window.HangarShared.isDockHangar(sys)) return;
                 if (Array.isArray(sys.hangarUsage)) {
-                    sys.hangarUsage.forEach(function (e: Any) {
+                    sys.hangarUsage.forEach(function (e) {
                         if (e.customFtrName !== name) return;
                         used += parseInt(e.flightSize || 1, 10);
                     });
                 }
                 if (Array.isArray(sys.pendingDockOrders)) {
-                    sys.pendingDockOrders.forEach(function (o: Any) {
+                    sys.pendingDockOrders.forEach(function (o) {
                         if (parseInt(o.flightId, 10) === ownFlightId) return;
                         let f = window.gamedata.getShip(o.flightId);
                         if (!f || String(f.customFtrName || '') !== name) return;
@@ -939,7 +939,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
                 // row's hangar dropdown can re-pick it. Budget is in CRAFT; free space
                 // is in BOXES (queued ultralight docks cost a fractional box each).
                 if (Array.isArray(sys.pendingDockOrders)) {
-                    sys.pendingDockOrders.forEach(function (o: Any) {
+                    sys.pendingDockOrders.forEach(function (o) {
                         if (parseInt(o.flightId, 10) === flightId) return;
                         let n = parseInt(o.count || 0, 10);
                         usedBoxes += (isCat ? n : window.hangarBoxesForQueuedCraft(o.flightId, n));
@@ -990,13 +990,13 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
                 //catapults/rails and could offer a dock the server then rejects.
                 if (!sys || !window.HangarShared.isDockHangar(sys)) return;
                 if (Array.isArray(sys.hangarUsage)) {
-                    sys.hangarUsage.forEach(function (e: Any) {
+                    sys.hangarUsage.forEach(function (e) {
                         if (e.customFtrName !== name) return;
                         used += parseInt(e.flightSize || 1, 10);
                     });
                 }
                 if (Array.isArray(sys.pendingDockOrders)) {
-                    sys.pendingDockOrders.forEach(function (o: Any) {
+                    sys.pendingDockOrders.forEach(function (o) {
                         if (parseInt(o.flightId, 10) === ownFlightId) return;
                         let f = window.gamedata.getShip(o.flightId);
                         if (!f || String(f.customFtrName || '') !== name) return;
@@ -1028,13 +1028,13 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
                 //catapults/rails and could offer a dock the server then rejects.
                 if (!sys || !window.HangarShared.isDockHangar(sys)) return;
                 if (Array.isArray(sys.hangarUsage)) {
-                    sys.hangarUsage.forEach(function (e: Any) {
+                    sys.hangarUsage.forEach(function (e) {
                         if (String(e.hangarType || '').toLowerCase().trim() !== cat) return;
                         used += parseInt(e.flightSize || 1, 10);
                     });
                 }
                 if (Array.isArray(sys.pendingDockOrders)) {
-                    sys.pendingDockOrders.forEach(function (o: Any) {
+                    sys.pendingDockOrders.forEach(function (o) {
                         if (parseInt(o.flightId, 10) === ownFlightId) return;
                         let f = window.gamedata.getShip(o.flightId);
                         if (!f || categoryForFlightRecover(f).toLowerCase().trim() !== cat) return;
@@ -1045,10 +1045,10 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             return Math.max(0, declared - used);
         }
 
-        function countActiveInFlight(flight: Any) {
+        function countActiveInFlight(flight: Ship) {
             if (!Array.isArray(flight.systems)) return 0;
             let n = 0;
-            flight.systems.forEach(function (ftr: Fighter) {
+            getFighters(flight).forEach(function (ftr: Fighter) {
                 if (window.shipManager.systems.isDestroyed(flight, ftr)) return;
                 // Stage S (S-d): cut-off integrated fighters can never land/reabsorb, so they
                 // are not dockable — exclude them so recover-eligibility + capacity match the
@@ -1113,14 +1113,14 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     };
 
     // Does $carrier have any LCV rail that could launch an LCV this turn?
-    target.hasLaunchableLCVRail = function (carrier: Any) {
+    target.hasLaunchableLCVRail = function (carrier: Ship) {
         if (!carrier || !Array.isArray(carrier.systems)) return false;
-        return carrier.systems.some(function (s: Any) { return window.lcvRailLaunchable(carrier, s); });
+        return carrier.systems.some(function (s) { return window.lcvRailLaunchable(carrier, s); });
     };
 
     // Does $carrier have any launchable FIGHTER hangar (ordinary/catapult/rail)?
     // Used by openHangarLaunch to decide between the fighter and LCV launch dialogs.
-    target.hasLaunchableFighterHangar = function (carrier: Any) {
+    target.hasLaunchableFighterHangar = function (carrier: Ship) {
         if (!carrier || !Array.isArray(carrier.systems)) return false;
         return carrier.systems.some(function (sys: ShipSystem) {
             let isCat = !!(sys && (sys.isCatapult || sys.name === 'catapult'));
@@ -1130,7 +1130,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             if (sys.isShadowHangar) return false;
             if (window.HangarShared.bayClaimedByShips(sys)) return false;   //ships own this bay's turn
             if (!Array.isArray(sys.hangarUsage) || sys.hangarUsage.length === 0) return false;
-            if (!sys.hangarUsage.some(function (e: Any) { return e && !e.cannotLaunch; })) return false;
+            if (!sys.hangarUsage.some(function (e) { return e && !e.cannotLaunch; })) return false;
             if (isCat) return true;
             let out  = parseInt(sys.output || 0, 10);
             let used = parseInt(sys.launchedThisTurn || 0, 10) + parseInt(sys.landedThisTurn || 0, 10);
@@ -1225,7 +1225,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             for (const sys of items(ship.systems)) {
                 if (!window.isLCVRailSystem(sys)) continue;
                 if (!Array.isArray(sys.pendingLcvDockOrders)) continue;
-                if (sys.pendingLcvDockOrders.some(function (o: Any) { return parseInt(o.shipId, 10) === lcvId; })) {
+                if (sys.pendingLcvDockOrders.some(function (o) { return parseInt(o.shipId, 10) === lcvId; })) {
                     return { carrier: ship, rail: sys };
                 }
             }
@@ -1244,9 +1244,9 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             ship.systems.forEach(function (sys: ShipSystem) {
                 if (!window.isLCVRailSystem(sys)) return;
                 if (!Array.isArray(sys.pendingLcvDockOrders)) return;
-                let had = sys.pendingLcvDockOrders.some(function (o: Any) { return parseInt(o.shipId, 10) === lcvId; });
+                let had = sys.pendingLcvDockOrders.some(function (o) { return parseInt(o.shipId, 10) === lcvId; });
                 if (!had) return;
-                sys.pendingLcvDockOrders = sys.pendingLcvDockOrders.filter(function (o: Any) { return parseInt(o.shipId, 10) !== lcvId; });
+                sys.pendingLcvDockOrders = sys.pendingLcvDockOrders.filter(function (o) { return parseInt(o.shipId, 10) !== lcvId; });
                 sys.pendingLcvDockOrdersDirty = true;
                 if (typeof sys.refreshHangarTooltip === 'function') sys.refreshHangarTooltip();
             });
@@ -1260,7 +1260,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     // (Forward/Aft/Port/Starboard) and the "LCV Rail <Location> N" shape. The trailing
     // N appears only when >1 rail shares the same location group. Used by every LCV
     // dock/launch/recover dialog so a rail reads the same everywhere.
-    target.lcvRailLabel = function (carrier: Any, rail: ShipSystem) {
+    target.lcvRailLabel = function (carrier: Ship, rail: ShipSystem) {
         if (!carrier || !Array.isArray(carrier.systems) || !rail) return 'LCV Rail';
 
         //Collapse split-arc port/stbd codes (31/32 → 3, 41/42 → 4) so both halves of
@@ -1376,7 +1376,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             bay.damage.forEach(function (d: DamageEntry) { netDamage += Math.max(0, parseInt(d.damage || 0, 10) - parseInt(d.armour || 0, 10)); });
         }
         let free = Math.max(0, parseInt(bay.maxhealth, 10) - netDamage);
-        if (Array.isArray(bay.shipsDocked)) bay.shipsDocked.forEach(function (e: Any) { free -= parseInt(e.boxes || 0, 10); });
+        if (Array.isArray(bay.shipsDocked)) bay.shipsDocked.forEach(function (e) { free -= parseInt(e.boxes || 0, 10); });
         [bay.pendingBayShipDockOrders, bay.pendingBayShipDeployStartOrders].forEach(function (list) {
             if (!Array.isArray(list)) return;
             list.forEach(function (o) {
@@ -1511,18 +1511,18 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         if (!window.isDockingBaySystem(bay) || !Array.isArray(bay.shipsDocked)) return [];
         if (window.shipManager.systems.isDestroyed(carrier, bay)) return [];
         if (Array.isArray(bay.pendingDockOrders)
-            && bay.pendingDockOrders.some(function (o: Any) { return parseInt((o && o.count) || 0, 10) > 0; })) return [];
+            && bay.pendingDockOrders.some(function (o) { return parseInt((o && o.count) || 0, 10) > 0; })) return [];
         // Stage 19: nothing is refused by class any more. A two-turn class launches through the ride
         // (it leaves the bay this turn and separates at the end of the next), which is a slower launch,
         // not an ineligible one.
-        return bay.shipsDocked.filter(function (e: Any) {
+        return bay.shipsDocked.filter(function (e) {
             if (!e) return false;
             return parseInt(e.dockTurn, 10) < window.gamedata.turn || !!e.deploy;
         });
     };
 
-    target.hasLaunchableBayShip = function (carrier: Any) {
+    target.hasLaunchableBayShip = function (carrier: Ship) {
         if (!carrier || !Array.isArray(carrier.systems)) return false;
-        return carrier.systems.some(function (s: Any) { return window.bayLaunchableShips(carrier, s).length > 0; });
+        return carrier.systems.some(function (s) { return window.bayLaunchableShips(carrier, s).length > 0; });
     };
 }

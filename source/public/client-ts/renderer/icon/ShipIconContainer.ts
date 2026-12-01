@@ -8,6 +8,7 @@ import type { Point } from '../../types/geometry';
 import type { ThreeObject } from '../../types/three';
 import type { Ship } from '../../model/ship';
 import type { GameData } from '../../types/gamedata';
+import type { ShipIcon } from './ShipIcon';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -25,8 +26,8 @@ type Any = any;
 const ICON_SCALE_FOLLOWS_ZOOM: boolean = false;
 
 export class ShipIconContainer {
-    declare iconsAsObject: Record<string, Any>;
-    declare iconsAsArray: Any[];
+    declare iconsAsObject: Record<string, ShipIcon>;
+    declare iconsAsArray: ShipIcon[];
     declare coordinateConverter: Any;
     declare scene: ThreeObject;
 
@@ -58,12 +59,12 @@ export class ShipIconContainer {
 
     onZoomEvent(payload: { zoom: number }): void {
         const zoom = payload.zoom;
-        this.iconsAsArray.forEach(function (this: ShipIconContainer, icon: Any) {
+        this.iconsAsArray.forEach(function (this: ShipIconContainer, icon) {
             applyZoomToIcon.call(this, icon, zoom);
         }, this);
     }
 
-    getArray(): Any[] {
+    getArray(): ShipIcon[] {
         return this.iconsAsArray;
     }
 
@@ -104,7 +105,7 @@ export class ShipIconContainer {
     }
 
     getIconsInSameHex(hex: Any): Any[] {
-        return this.iconsAsArray.filter(function (this: ShipIconContainer, shipIcon: Any) {
+        return this.iconsAsArray.filter(function (this: ShipIconContainer, shipIcon) {
             return this.coordinateConverter.fromGameToHex(shipIcon.getPosition()).equals(hex);
         }, this);
     }
@@ -116,7 +117,7 @@ export class ShipIconContainer {
     }
 
     positionAndFaceAllIcons(): void {
-        this.getArray().forEach(function (this: ShipIconContainer, icon: Any) {
+        this.getArray().forEach(function (this: ShipIconContainer, icon) {
             icon.positionAndFaceIcon(this.getHexOffset(icon));
         }, this);
     }
@@ -211,7 +212,7 @@ function setShips(this: ShipIconContainer, ships: Any[]): void {
             // zoom to the fresh icon immediately so it matches the others.
             applyZoomToIcon.call(this, icon, getCurrentZoom());
         } else {
-            this.iconsAsObject[ship.id].consumeShipdata(ship);
+            (this.iconsAsObject[ship.id] as ShipIcon).consumeShipdata(ship); // hasIcon checked it
         }
     }, this);
 
@@ -248,7 +249,7 @@ function applyZoomToIcon(this: ShipIconContainer, icon: Any, zoom: number): void
 
 function buildShipArray(this: ShipIconContainer): void {
     this.iconsAsArray = Object.keys(this.iconsAsObject).map(function (this: ShipIconContainer, key: string) {
-        return this.iconsAsObject[key];
+        return this.iconsAsObject[key] as ShipIcon; // a key of the same object
     }, this);
 }
 

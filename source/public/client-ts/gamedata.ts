@@ -909,7 +909,7 @@ return {
             if (!Array.isArray(sys.hangarUsage) || sys.hangarUsage.length === 0) continue;
 
             //Any launchable craft that ISN'T a default shuttle?
-            let hasRealFighter = sys.hangarUsage.some(function (e: Any) {
+            let hasRealFighter = sys.hangarUsage.some(function (e) {
                 return e && !e.cannotLaunch && !window.gamedata.isDefaultShuttleEntry(e);
             });
             if (!hasRealFighter) continue;

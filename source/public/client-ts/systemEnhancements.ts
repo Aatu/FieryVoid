@@ -43,7 +43,8 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship, ShipBlueprint } from './model/ship';
 import type { ShipSystem, Weapon } from './model/shipSystem';
-import { getSystemArray, getSystemAt, valuesOf } from './model/accessors';
+import { entriesNewestFirst, getSystemArray, getSystemAt, valuesOf } from './model/accessors';
+import type { SystemEnhancementRow } from './types/enhancements';
 type Any = any;
 
 export function createSystemEnhancements() {
@@ -210,8 +211,8 @@ return {
 	rowFor: function rowFor(ship: Ship, systemid?: Any, enhID?: Any) {
 		let rows = this.rows(ship);
 		let id = parseInt(systemid, 10);
-		for (let i = 0; i < rows.length; i++) {
-			if (rows[i][0] === enhID && parseInt(rows[i][6], 10) === id) return rows[i];
+		for (const row of rows) {
+			if (row[0] === enhID && parseInt(row[6], 10) === id) return row;
 		}
 		return null;
 	},
@@ -250,7 +251,7 @@ return {
 		//OFFICERS_PLAN.md Stage 25: up to five Hardened Armour are free with an Expert Political Officer, and (Stage 30) one refit
 		//of his kinds with an Expert Quartermaster - priced again before the sum
 		if (window.officers) window.officers.priceFreeRefits(ship);
-		this.rows(ship).forEach(function (row: Any) {
+		this.rows(ship).forEach(function (row) {
 			if ((parseInt(row[2], 10) || 0) > 0) total += parseFloat(row[4]) || 0;
 		});
 		if (ship) ship.pointCostSysEnh = total;
@@ -262,7 +263,7 @@ return {
 	refitCost: function refitCost(ship: ShipBlueprint) {
 		let self = this;
 		let total = 0;
-		this.rows(ship).forEach(function (row: Any) {
+		this.rows(ship).forEach(function (row) {
 			if ((parseInt(row[2], 10) || 0) > 0 && !self.isOfficer(row[0])) total += parseFloat(row[4]) || 0;
 		});
 		return total;
@@ -270,7 +271,7 @@ return {
 
 	officerRows: function officerRows(ship: ShipBlueprint) {
 		let self = this;
-		return this.rows(ship).filter(function (row: Any) {
+		return this.rows(ship).filter(function (row) {
 			return (parseInt(row[2], 10) || 0) > 0 && self.isOfficer(row[0]);
 		});
 	},
@@ -279,7 +280,7 @@ return {
 	   summary line counts SYSTEMS, see systemsEnhanced(). */
 	count: function count(ship: Ship) {
 		let n = 0;
-		this.rows(ship).forEach(function (row: Any) {
+		this.rows(ship).forEach(function (row) {
 			if ((parseInt(row[2], 10) || 0) > 0) n++;
 		});
 		return n;
@@ -295,7 +296,7 @@ return {
 		let self = this;
 		let seen: Any = {};
 		let n = 0;
-		this.rows(ship).forEach(function (row: Any) {
+		this.rows(ship).forEach(function (row) {
 			if ((parseInt(row[2], 10) || 0) < 1) return;
 			if (self.isOfficer(row[0])) return; //a placed officer is no refit (Stage 8)
 			let id = parseInt(row[6], 10);
@@ -323,7 +324,7 @@ return {
 		let id = parseInt(systemid, 10);
 		let self = this;
 		let system: ShipSystem | false | undefined;   //resolved lazily; false once looked up and not found
-		return rows.some(function (row: Any) {
+		return rows.some(function (row) {
 			if (parseInt(row[6], 10) !== id) return false;
 			if ((parseInt(row[2], 10) || 0) < 1) return false;
 			if (self.isOfficer(row[0])) return false; //a placed officer wears the insignia, not the star (D11)
@@ -365,17 +366,17 @@ return {
 		   re-renders the removed row at 0, and its hover note says why. */
 		let group = this.groupOf(enhID);
 		if (n > 0 && group) {
-			for (let g = rows.length - 1; g >= 0; g--) {
-				if (rows[g][0] !== enhID && parseInt(rows[g][6], 10) === id && this.groupOf(rows[g][0]) === group
-					&& this.rankOf(rows[g][0]) !== this.rankOf(enhID)) {
+			for (const [g, other] of entriesNewestFirst(rows)) {
+				if (other[0] !== enhID && parseInt(other[6], 10) === id && this.groupOf(other[0]) === group
+					&& this.rankOf(other[0]) !== this.rankOf(enhID)) {
 					rows.splice(g, 1);
 				}
 			}
 		}
 
 		let index = -1;
-		for (let i = 0; i < rows.length; i++) {
-			if (rows[i][0] === enhID && parseInt(rows[i][6], 10) === id) { index = i; break; }
+		for (const [i, existing] of rows.entries()) {
+			if (existing[0] === enhID && parseInt(existing[6], 10) === id) { index = i; break; }
 		}
 
 		if (n === 0) {
@@ -387,7 +388,7 @@ return {
 		}
 
 		let system = this.systemById(ship, id);
-		let row = [
+		let row: SystemEnhancementRow = [
 			enhID,
 			this.label(enhID),
 			n,
@@ -502,7 +503,7 @@ return {
 
 		let self = this;
 		let swaps: Any[] = [];
-		this.rows(ship).forEach(function (row: Any) {
+		this.rows(ship).forEach(function (row) {
 			let count = parseInt(row[2], 10) || 0;
 			if (count < 1 || !self.groupOf(row[0])) return;
 			let orbital = self.systemById(ship, row[6]);
@@ -596,7 +597,7 @@ return {
 
 	/* Ships carrying any Advanced Gravitic Shield refit - the Fleet Check's 25% row (R6). */
 	carriesAdvGravShields: function carriesAdvGravShields(ship: ShipBlueprint) {
-		return this.rows(ship).some(function (row: Any) {
+		return this.rows(ship).some(function (row) {
 			return (row[0] === 'SYS_AGS' || row[0] === 'SYS_AGS2') && (parseInt(row[2], 10) || 0) > 0;
 		});
 	},
@@ -622,7 +623,7 @@ return {
 		this.applySwaps(ship); //the structural half first, as the server mounts before it applies (D4)
 
 		let self = this;
-		this.rows(ship).forEach(function (row: Any) {
+		this.rows(ship).forEach(function (row) {
 			let count = parseInt(row[2], 10) || 0;
 			if (count < 1) return;
 
@@ -855,7 +856,7 @@ return {
 
 		let self = this;
 		let removed: Any[] = [];
-		let kept = rows.filter(function (row: Any) {
+		let kept = rows.filter(function (row) {
 			let system = self.systemById(ship, row[6]);
 			if (system && system.destroyed) {
 				removed.push({

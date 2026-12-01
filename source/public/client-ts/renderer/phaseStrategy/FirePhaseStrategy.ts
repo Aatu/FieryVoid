@@ -83,7 +83,7 @@ export function createFirePhaseStrategy(BasePhaseStrategy: PhaseStrategyConstruc
         window.PhaseStrategy.prototype.deactivate.call(this);
         this.uiManager.hideShipThrustUI();
         this.shipThrustUIState = null;
-        this.shipIconContainer.getArray().forEach(function (icon: Any) {
+        this.shipIconContainer.getArray().forEach(function (icon) {
             icon.removeHexagonArcs();
         });
     };

@@ -105,6 +105,11 @@ parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
    without probes and check again. Rerun it after a types session: as receivers get typed, more callbacks qualify.
    Only `: Any` text is removed, so the dist JS stays byte-identical. `--report` lists each candidate, removed or kept
    and why (TS7006 = the receiver is untyped, so the callback isn't contextually typed).
+   Since types session 22 each report line also carries, tab-separated, `recv=<receiver> <.method>` (`R.forEach(cb)`
+   -> R, `$.each(R, cb)` -> R, else the callee) and `origin=<where R's root is declared>` (nearest parameter / variable
+   / function of that name with its annotation or initialiser, `this`, or `global X`). Syntactic only; group the kept
+   lines by receiver or origin to rank what to type next, e.g. `grep -v REMOVED R | awk -F'\t' '{print $3}' | sort |
+   uniq -c | sort -rn`.
 22. `node scripts/ts-port/match-types.mjs ALL.json OUT.json [--pass-on 'name=Type,...'] [--names RE]` (types session 21) -
    input from `harvest.mjs '.*' --suggest --json ALL.json --json-all`. Types `Any` declarations of any name from the
    properties used on them: each existing type family's member list is read from its own interfaces (Ship/ShipBlueprint,

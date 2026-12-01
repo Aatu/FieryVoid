@@ -15,6 +15,8 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
+import type { OfficerEntry } from './officers';
+import type { SystemEnhancementRow } from './enhancements';
 import type { EWEntry, MovementEntry } from './entries';
 import type { PreBattleDamage } from './preBattleDamage';
 import type { ShipSystem } from '../model/shipSystem';
@@ -68,13 +70,14 @@ export interface ShipData {
     distanceRangeBonus?: number;
     elintRangeBonus?: number;
     dockedLCVs?: number;
+    dockRegeneration?: number; // flights (FighterFlight blueprint): full turns docked before the flight regenerates; 0 on most
     blanketBallistic?: number;
     turnDelayPenalty?: number;
     integratedFighterCount?: number;
     integratedFighterPerCraft?: number;
     fighterMission?: Any; // provisional: fighter-mission object
-    officers?: Any[]; // provisional: officers session
-    systemEnhancements?: Any[]; // provisional
+    officers?: OfficerEntry[];
+    systemEnhancements?: SystemEnhancementRow[]; // bought per-system rows
     electricianShunt?: Any; // provisional
     attached: PhpMap<Any>; // the constructor sets {} when the server omits it or sends false
     hasAttached: PhpMap<Any>; // likewise
@@ -245,6 +248,9 @@ export interface LobbyShipFields {
     edfRangeEnh?: boolean;
     eethEnh?: boolean;
     elMrnEnhShip?: boolean;
+    elMarEnhFlight?: boolean; // a flight's, set by setEnhancementsFighter (types session 22)
+    exMarEnhFlight?: boolean;
+    fervEnhFlight?: boolean;
     eliteEnh?: boolean;
     engEnh?: boolean;
     essanEnh?: boolean;

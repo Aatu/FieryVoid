@@ -72,7 +72,7 @@ export function createPreFiringPhaseStrategy(BasePhaseStrategy: PhaseStrategyCon
 
     PreFiringPhaseStrategy.prototype.deactivate = function (this: PreFiringPhaseStrategy) {
         window.PhaseStrategy.prototype.deactivate.call(this);
-        this.shipIconContainer.getArray().forEach(function (icon: Any) {
+        this.shipIconContainer.getArray().forEach(function (icon) {
             icon.removeHexagonArcs();
         });
     };

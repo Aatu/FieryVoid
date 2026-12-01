@@ -4,10 +4,11 @@ import type { Weapon } from '../model/shipSystem';
 import type { FireOrder } from '../types/entries';
 import type { Ship } from '../model/ship';
 import { items } from '../model/accessors';
+import type { ShipIconContainer } from '../renderer/icon/ShipIconContainer';
 type Any = any;
 
 export interface ShipTooltipBallisticsMenu {
-    shipIconContainer: Any;
+    shipIconContainer: ShipIconContainer;
     turn: Any;
     allowIntercept: Any;
     selectedShip: Any;

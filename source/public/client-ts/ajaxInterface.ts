@@ -545,7 +545,7 @@ return {
                 //A rail's one LCV, or one of a Docking Bay's ships (WALKERS_OF_SIGMA_PLAN.md 3.14).
                 let aboard = (rail.lcvDocked && parseInt(rail.lcvDocked.shipId, 10) === lcvId)
                     || (rail.isDockingBay && Array.isArray(rail.shipsDocked)
-                        && rail.shipsDocked.some(function (e: Any) { return parseInt(e.shipId, 10) === lcvId; }));
+                        && rail.shipsDocked.some(function (e) { return parseInt(e.shipId, 10) === lcvId; }));
                 if (!aboard) continue;
 
                 /* The same "has it left through a vortex?" pairing fleetList.js uses: a

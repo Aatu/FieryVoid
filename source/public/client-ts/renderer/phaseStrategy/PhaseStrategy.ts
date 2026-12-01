@@ -12,13 +12,14 @@ import type { Fighter, ShipSystem, Weapon } from '../../model/shipSystem';
 import type { MovementEntry } from '../../types/entries';
 import type { GameData } from '../../types/gamedata';
 import { getMoves, getSystemArray, valuesOf } from '../../model/accessors';
+import type { ShipIconContainer } from '../icon/ShipIconContainer';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 export interface PhaseStrategy {
     inactive: Any;
     gamedata: Any;
-    shipIconContainer: Any;
+    shipIconContainer: ShipIconContainer;
     ewIconContainer: Any;
     ballisticIconContainer: Any;
     shipWindowManager: Any;
@@ -152,7 +153,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     const PhaseStrategy = function PhaseStrategy(this: PhaseStrategy, coordinateConverter: Any) {
         this.inactive = true;
         this.gamedata = null;
-        this.shipIconContainer = null;
+        this.shipIconContainer = null as unknown as ShipIconContainer; // TYPE-ODDITY: null until the strategy is activated (set before any use)
         this.ewIconContainer = null;
         this.ballisticIconContainer = null;
         this.shipWindowManager = null;
@@ -263,7 +264,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     PhaseStrategy.prototype.refreshSystemArcs = function (this: PhaseStrategy) {
         if (!this.shipIconContainer) return;
 
-        this.shipIconContainer.getArray().forEach(function (icon: Any) {
+        this.shipIconContainer.getArray().forEach(function (icon) {
             icon.hideWeaponArcs();
         });
 
@@ -435,12 +436,13 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
            whatever arcs it wants itself. */
         this.hoveredArcSystem = null;
         if (this.shipIconContainer) {
-            this.shipIconContainer.getArray().forEach(function (icon: Any) { icon.hideWeaponArcs(); });
+            this.shipIconContainer.getArray().forEach(function (icon) { icon.hideWeaponArcs(); });
         }
 
         this.shipWindowManager.closeAll();
 
-        this.shipIconContainer.getArray((icon: Any) => {
+        // @ts-expect-error -- legacy passes an extra argument (the callback never runs; refactor list)
+        this.shipIconContainer.getArray((icon) => {
             icon.showSideSprite(false);
             icon.setHighlighted(false);
         })
@@ -491,7 +493,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     };
 
     PhaseStrategy.prototype.syncAllDeclaredAreas = function (this: PhaseStrategy) {
-        this.shipIconContainer.getArray().forEach(function (this: PhaseStrategy, icon: Any) {
+        this.shipIconContainer.getArray().forEach(function (this: PhaseStrategy, icon) {
             this.syncDeclaredAreas(icon.ship);
         }, this);
     };
@@ -511,7 +513,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         let anyField = !!(window.gamedata && window.gamedata.edfHexes);
         let changed = false;
 
-        this.shipIconContainer.getArray().forEach(function (icon: Any) {
+        this.shipIconContainer.getArray().forEach(function (icon) {
             /* ⭐ Stage 19 (3.14d): the disc also covers any field projected by a unit STOWED in this
                hull, because a docked ship has no icon of its own to hang one on and its field is
                still operational (user ruling 2026-09-12). The larger of the two wins - they are
@@ -613,11 +615,11 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
             //The live half: only ever populated for the viewer's own side.
             let ids: Any[] = [];
             if (bay.isDockingBay && Array.isArray(bay.shipsDocked)) {
-                bay.shipsDocked.forEach(function (e: Any) { if (e) ids.push(e.shipId); });
+                bay.shipsDocked.forEach(function (e) { if (e) ids.push(e.shipId); });
             }
             if (bay.lcvDocked && bay.lcvDocked.shipId !== undefined) ids.push(bay.lcvDocked.shipId);
             if (Array.isArray(bay.hangarUsage)) {
-                bay.hangarUsage.forEach(function (e: Any) { if (e && e.dockedFlightId) ids.push(e.dockedFlightId); });
+                bay.hangarUsage.forEach(function (e) { if (e && e.dockedFlightId) ids.push(e.dockedFlightId); });
             }
             for (let k = 0; k < ids.length; k++) {
                 let stowed = window.gamedata ? window.gamedata.getShip(ids[k]) : null;
@@ -1128,7 +1130,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
             wanted[mark.unit] = mark.ability === 'wrath' ? window.UI.shipMovement.warLeaderWrathColour : window.UI.shipMovement.warLeaderGloryColour;
         });
         let changed = false;
-        this.shipIconContainer.getArray().forEach(function (icon: Any) {
+        this.shipIconContainer.getArray().forEach(function (icon) {
             let colour = (icon.ship && wanted[icon.ship.id]) || null;
             if ((icon.warLeaderMarkColour || null) !== colour) changed = icon.setWarLeaderMarked(colour) || changed;
         });
@@ -1653,7 +1655,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
        facing wedge without disturbing the weapon-arc show/hide. Since 2026-11-08 it also opens the
        block's Structure card (below); the bar's own mouse-out takes both down. */
     PhaseStrategy.prototype.onStructureMouseOver = function (this: PhaseStrategy, payload: Any) {
-        this.shipIconContainer.getArray().forEach(function (icon: Any) {
+        this.shipIconContainer.getArray().forEach(function (icon) {
             icon.hideStructureArcs();
         });
 
@@ -1671,7 +1673,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     };
 
     PhaseStrategy.prototype.onStructureMouseOut = function (this: PhaseStrategy) {
-        this.shipIconContainer.getArray().forEach(function (icon: Any) {
+        this.shipIconContainer.getArray().forEach(function (icon) {
             icon.hideStructureArcs();
         });
         //only the bar's own card: a menu (or another system's hover) is left alone
@@ -1886,7 +1888,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     };
 
     PhaseStrategy.prototype.showAppropriateEW = function (this: PhaseStrategy) {
-        this.shipIconContainer.getArray().forEach((icon: Any) => {
+        this.shipIconContainer.getArray().forEach((icon) => {
             icon.hideEW();
             icon.hideBDEW();
             icon.hideMDEW();
@@ -1899,7 +1901,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     }
 
     PhaseStrategy.prototype.showAppropriateHighlight = function (this: PhaseStrategy) {
-        this.shipIconContainer.getArray().forEach((icon: Any) => {
+        this.shipIconContainer.getArray().forEach((icon) => {
             icon.showSideSprite(false);
             icon.setHighlighted(false);
         })

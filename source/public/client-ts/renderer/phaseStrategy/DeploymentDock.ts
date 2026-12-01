@@ -134,11 +134,11 @@ export function createDeploymentDock() {
         // boxes (mirrors HangarOps::occupiedBoxes).
         let used = 0;
         if (Array.isArray(hangar.hangarUsage)) {
-            hangar.hangarUsage.forEach(function (e: Any) { used += entryBoxesInHangar(hangar, e); });
+            hangar.hangarUsage.forEach(function (e) { used += entryBoxesInHangar(hangar, e); });
         }
 
         if (Array.isArray(hangar.pendingDeployStartOrders)) {
-            hangar.pendingDeployStartOrders.forEach(function (o: Any) {
+            hangar.pendingDeployStartOrders.forEach(function (o) {
                 if (reclaim != null && parseInt(o.flightId, 10) === reclaim) return;   //own queue is reclaimable
                 let f = window.gamedata.getShip(o.flightId);
                 if (!f) return;
@@ -413,7 +413,7 @@ export function createDeploymentDock() {
                 if (!sys || !isDockHangar(sys)) return;
                 if (!Array.isArray(sys.pendingDeployStartOrders)) return;
                 let before = sys.pendingDeployStartOrders.length;
-                sys.pendingDeployStartOrders = sys.pendingDeployStartOrders.filter(function (o: Any) {
+                sys.pendingDeployStartOrders = sys.pendingDeployStartOrders.filter(function (o) {
                     return parseInt(o.flightId, 10) !== flightId;
                 });
                 if (sys.pendingDeployStartOrders.length !== before) {
@@ -528,13 +528,13 @@ export function createDeploymentDock() {
         getSystemArray(carrier).forEach(function (sys: ShipSystem) {
             if (!sys || !isDockHangar(sys)) return;
             if (Array.isArray(sys.hangarUsage)) {
-                sys.hangarUsage.forEach(function (e: Any) {
+                sys.hangarUsage.forEach(function (e) {
                     if (e.customFtrName !== name) return;
                     used += parseInt(e.flightSize || 1, 10);
                 });
             }
             if (Array.isArray(sys.pendingDeployStartOrders)) {
-                sys.pendingDeployStartOrders.forEach(function (o: Any) {
+                sys.pendingDeployStartOrders.forEach(function (o) {
                     if (parseInt(o.flightId, 10) === ownFlightId) return;
                     let f = window.gamedata.getShip(o.flightId);
                     if (!f || String(f.customFtrName || '') !== name) return;
@@ -567,13 +567,13 @@ export function createDeploymentDock() {
         getSystemArray(carrier).forEach(function (sys: ShipSystem) {
             if (!sys || !isDockHangar(sys)) return;
             if (Array.isArray(sys.hangarUsage)) {
-                sys.hangarUsage.forEach(function (e: Any) {
+                sys.hangarUsage.forEach(function (e) {
                     if (String(e.hangarType || '').toLowerCase().trim() !== cat) return;
                     used += parseInt(e.flightSize || 1, 10);
                 });
             }
             if (Array.isArray(sys.pendingDeployStartOrders)) {
-                sys.pendingDeployStartOrders.forEach(function (o: Any) {
+                sys.pendingDeployStartOrders.forEach(function (o) {
                     if (parseInt(o.flightId, 10) === ownFlightId) return;
                     let f = window.gamedata.getShip(o.flightId);
                     if (!f || categoryForFlight(f).toLowerCase().trim() !== cat) return;

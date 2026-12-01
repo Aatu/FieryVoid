@@ -9,7 +9,7 @@
 import { legacyBareGlobal } from '../legacyCompat';
 import type { Ship } from '../model/ship';
 import type { Fighter, ShipSystem } from '../model/shipSystem';
-import { getSystemArray, valuesOf } from '../model/accessors';
+import { getSystemArray, itemAt, valuesOf } from '../model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -2892,7 +2892,7 @@ return {
     // checked LCVs onto free rails (and clears unchecked ones); the host dialog's
     // OK handler calls it. Returns { count, commit } where count is the number of
     // LCV rows added (0 if none eligible — host shows its own "nothing" message).
-    appendLcvRecoverSection: function appendLcvRecoverSection(container?: Any, carrier?: Any) {
+    appendLcvRecoverSection: function appendLcvRecoverSection(container: Any, carrier: Ship) {
         let noop: Any = { count: 0, commit: function () {} };
         if (!carrier || typeof window.findEligibleLCVsForRecover !== 'function') return noop;
 
@@ -2903,7 +2903,7 @@ return {
         if (Array.isArray(carrier.systems)) {
             carrier.systems.forEach(function (s: ShipSystem) {
                 if (!window.isLCVRailSystem(s) || !Array.isArray(s.pendingLcvDockOrders)) return;
-                s.pendingLcvDockOrders.forEach(function (o: Any) {
+                s.pendingLcvDockOrders.forEach(function (o) {
                     let qid = parseInt(o.shipId, 10);
                     if (queuedLcvIds[qid]) return;
                     queuedLcvIds[qid] = true;
@@ -2917,7 +2917,7 @@ return {
         if (lcvs.length === 0) return noop;
 
         // All LCV rails on the carrier, in encounter order. Each holds 0 or 1 LCV.
-        let rails = carrier.systems.filter(function (s: Any) { return window.isLCVRailSystem(s); });
+        let rails = getSystemArray(carrier).filter(function (s) { return window.isLCVRailSystem(s); });
 
         // A destroyed rail can hold nothing — shown as "destroyed", never 0/1 or 1/1.
         function railDestroyed(rail?: Any) {
@@ -2932,7 +2932,7 @@ return {
         let pinnedRailByLcv: Any = {};   // lcvId → railId
         rails.forEach(function (rail: ShipSystem) {
             if (!Array.isArray(rail.pendingLcvDockOrders)) return;
-            rail.pendingLcvDockOrders.forEach(function (o: Any) {
+            rail.pendingLcvDockOrders.forEach(function (o) {
                 pinnedRailByLcv[parseInt(o.shipId, 10)] = rail.id;
             });
         });
@@ -2950,7 +2950,7 @@ return {
             if (r.lcvDocked && r.lcvDocked.shipId) return false;
             if (Array.isArray(r.pendingLcvDockOrders) && r.pendingLcvDockOrders.length > 0) return false;
             return true;
-        }).map(function (r: Any) { return r.id; });
+        }).map(function (r) { return r.id; });
 
         // Centred section header, then the live capacity pill strip.
         window.$('<div class="multi-value-row" style="justify-content:center;"><span class="hangar-section-name">LCV Rails</span></div>').appendTo(container);
@@ -2978,7 +2978,7 @@ return {
 
             let freeIds = baseFreeRailIds.slice();
             let fillIds: Any = {};
-            for (let i = 0; i < unpinnedChecked && i < freeIds.length; i++) fillIds[freeIds[i]] = true;
+            for (let i = 0; i < unpinnedChecked && i < freeIds.length; i++) fillIds[itemAt(freeIds, i)] = true;
             let overflow = unpinnedChecked > freeIds.length;
 
             //Pinned rails are "filled" only while their own LCV stays checked.
@@ -2989,7 +2989,7 @@ return {
             });
 
             let $pills = window.$('<span class="hangar-capacity-pills"></span>');
-            rails.forEach(function (rail: ShipSystem, idx: Any) {
+            rails.forEach(function (rail: ShipSystem, idx) {
                 if (railDestroyed(rail)) {
                     window.$('<span class="hangar-capacity-pill" style="color:#ff7070;"></span>')
                         .text(railLabel(rail, idx) + ': Destroyed')
@@ -3004,7 +3004,7 @@ return {
                 //of THIS dialog's LCVs is covered by pinnedFill above, gated on its
                 //checkbox.)
                 if (!occupied && Array.isArray(rail.pendingLcvDockOrders)) {
-                    occupied = rail.pendingLcvDockOrders.some(function (o: Any) { return !rowLcvIds[parseInt(o.shipId, 10)]; });
+                    occupied = rail.pendingLcvDockOrders.some(function (o) { return !rowLcvIds[parseInt(o.shipId, 10)]; });
                 }
                 let used = occupied ? 1 : 0;
                 let color = used > 0 ? '#ffff80' : '#bdbdbd';
@@ -3053,7 +3053,7 @@ return {
                 if (!c.$chk.is(':checked')) return;
                 if (pinnedRailByLcv[c.lcvId] != null) return;   //already on its chosen rail — leave it
                 if (slot >= freeIds.length) return;   //overflow — silently skipped (recompute warned)
-                let rail = carrier.systems.filter(function (s: Any) { return s.id === freeIds[slot]; })[0];
+                let rail = getSystemArray(carrier).filter(function (s) { return s.id === freeIds[slot]; })[0];
                 slot++;
                 if (!rail) return;
                 if (!Array.isArray(rail.pendingLcvDockOrders)) rail.pendingLcvDockOrders = [];
@@ -3069,7 +3069,7 @@ return {
 
     // Standalone LCV-recover dialog (used by the LCV-rail icon click and as a
     // fallback). Wraps appendLcvRecoverSection; OK commits, cancel discards.
-    lcvRecover: function lcvRecover(carrier?: Any) {
+    lcvRecover: function lcvRecover(carrier: Ship) {
         if (!carrier) return;
         //Carry the hangarRecover class so the LCV rows inherit the same dialog-
         //specific CSS as the fighter recover dialog ((window.confirm as Any).css).
@@ -3098,17 +3098,17 @@ return {
     // is the natural control; no redundant capacity note). DEFERS commit — the
     // returned commit() writes pendingLcvLaunchOrders on OK. Returns
     // { count, commit } (count 0 if no launchable LCV rail).
-    appendLcvLaunchSection: function appendLcvLaunchSection(container?: Any, carrier?: Any) {
+    appendLcvLaunchSection: function appendLcvLaunchSection(container: Any, carrier: Ship) {
         let noop: Any = { count: 0, commit: function () {} };
         if (!carrier || !Array.isArray(carrier.systems)) return noop;
-        let rails = carrier.systems.filter(function (s: Any) { return window.lcvRailLaunchable(carrier, s); });
+        let rails = carrier.systems.filter(function (s) { return window.lcvRailLaunchable(carrier, s); });
         if (rails.length === 0) return noop;
 
         // Centred section header.
         window.$('<div class="multi-value-row" style="justify-content:center;"><span class="hangar-section-name">LCV Rails</span></div>').appendTo(container);
 
         let rowData: Any[] = [];
-        rails.forEach(function (rail: ShipSystem, i: Any) {
+        rails.forEach(function (rail: ShipSystem, i) {
             let lcvId = rail.lcvDocked && rail.lcvDocked.shipId ? parseInt(rail.lcvDocked.shipId, 10) : null;
             let lcv = lcvId ? window.gamedata.getShip(lcvId) : null;
             let name = lcv ? lcv.name : 'LCV';
@@ -3152,7 +3152,7 @@ return {
     // it). DEFERS commit — the returned commit() applies the un-checks on OK.
     // Returns { count, commit } (count 0 if no deploy-docked LCV rail). Mirrors
     // appendLcvLaunchSection's shape so hangarDeployDock can fold it in.
-    appendLcvDeployDockSection: function appendLcvDeployDockSection(container?: Any, carrier?: Any) {
+    appendLcvDeployDockSection: function appendLcvDeployDockSection(container: Any, carrier: Ship) {
         let noop: Any = { count: 0, commit: function () {} };
         if (!carrier || !Array.isArray(carrier.systems)) return noop;
         if (!window.isLCVRailSystem) return noop;
@@ -3204,7 +3204,7 @@ return {
 
     // Standalone LCV-launch dialog (LCV-rail icon click / fallback). Wraps
     // appendLcvLaunchSection; OK commits, cancel discards.
-    lcvLaunch: function lcvLaunch(carrier?: Any) {
+    lcvLaunch: function lcvLaunch(carrier: Ship) {
         if (!carrier) return;
         //Carry the hangarLaunch class so the LCV rows inherit the same launch-
         //dialog CSS (section-header indent etc.) as the fighter launch dialog.
@@ -3231,9 +3231,9 @@ return {
     // fighters, a launch rate a ship pays in BOXES, and one craft type per turn.
 
     // "Carrier — Docking Bay" (numbered only if a hull ever carries more than one).
-    bayShipLabel: function bayShipLabel(carrier?: Any, bay?: Any) {
+    bayShipLabel: function bayShipLabel(carrier: Ship, bay?: Any) {
         let bays = (carrier && Array.isArray(carrier.systems))
-            ? carrier.systems.filter(function (s: Any) { return window.HangarShared.isDockingBaySys(s); }) : [];
+            ? carrier.systems.filter(function (s) { return window.HangarShared.isDockingBaySys(s); }) : [];
         let name = bays.length > 1 ? 'Docking Bay ' + (bays.indexOf(bay) + 1) : 'Docking Bay';
         return carrier ? carrier.name + ' — ' + name : name;
     },
@@ -3388,7 +3388,7 @@ return {
     // and ships through one bay in the same dialog.
     // $opts (optional): fighterClaim(bay) - see bayShipBayProblem - and onChange(), called after a
     // row is ticked or unticked, so a host dialog can re-grey its own fighter rows.
-    appendBayShipRecoverSection: function appendBayShipRecoverSection(container?: Any, carrier?: Any, opts?: Any) {
+    appendBayShipRecoverSection: function appendBayShipRecoverSection(container: Any, carrier: Ship, opts?: Any) {
         opts = opts || {};
         let noop: Any = { count: 0, commit: function () {}, hasOverflow: function () { return null; }, selectedBayIds: function () { return {}; }, refit: function () {} };
         if (!carrier || !Array.isArray(carrier.systems) || typeof window.findEligibleBayShipsForRecover !== 'function') return noop;
@@ -3500,12 +3500,12 @@ return {
     // Launch section: one checkbox row per ship that may leave a bay this turn. Same shape and
     // return value as appendBayShipRecoverSection. Room is no question for a ship on its way out,
     // only the launch rate, which launches and docks share.
-    appendBayShipLaunchSection: function appendBayShipLaunchSection(container?: Any, carrier?: Any, opts?: Any) {
+    appendBayShipLaunchSection: function appendBayShipLaunchSection(container: Any, carrier: Ship, opts?: Any) {
         opts = opts || {};
         let noop: Any = { count: 0, commit: function () {}, hasOverflow: function () { return null; }, selectedBayIds: function () { return {}; }, refit: function () {} };
         if (!carrier || !Array.isArray(carrier.systems) || typeof window.bayLaunchableShips !== 'function') return noop;
         let rows: Any[] = [];
-        carrier.systems.forEach(function (bay: Any) {
+        carrier.systems.forEach(function (bay) {
             if (!window.HangarShared.isDockingBaySys(bay)) return;
             window.bayLaunchableShips(carrier, bay).forEach(function (entry: Any) { rows.push({ bay: bay, entry: entry }); });
         });
@@ -3599,7 +3599,7 @@ return {
     },
 
     // Standalone ship-launch dialog - a carrier whose only launchable craft are docked ships.
-    bayShipLaunch: function bayShipLaunch(carrier?: Any) {
+    bayShipLaunch: function bayShipLaunch(carrier: Ship) {
         if (!carrier) return;
         let e = window.$('<div class="confirm error multi-value-confirm hangar-confirm hangarLaunch lcvLaunch"><div class="ui"><div class="confirmok"></div><div class="confirmcancel"></div></div></div>');
         window.$('<div class="multi-value-header"></div>').text('Launch ships from ' + carrier.name).prependTo(e);
@@ -3621,7 +3621,7 @@ return {
     // DEPLOYMENT un-dock section: one pre-checked row per ship queued to start the battle in one
     // of $carrier's bays. Unchecking + OK releases it (DeploymentDock.unqueueBayShipDeployDock),
     // back to wherever it was placed, or unplaced. Same shape as appendLcvDeployDockSection.
-    appendBayShipDeployDockSection: function appendBayShipDeployDockSection(container?: Any, carrier?: Any) {
+    appendBayShipDeployDockSection: function appendBayShipDeployDockSection(container: Any, carrier: Ship) {
         let noop: Any = { count: 0, commit: function () {} };
         if (!carrier || !Array.isArray(carrier.systems)) return noop;
         let rows: Any[] = [];
@@ -3785,12 +3785,12 @@ return {
         // occupancy counts its full size on its own bay).
         function boxesUsedInHangar(hangar: ShipSystem) {
             let used = 0;
-            (hangar.hangarUsage || []).forEach(function (e: Any) {
+            (hangar.hangarUsage || []).forEach(function (e) {
                 //Fractional-safe per-craft box cost (ultralight 0.5). Occupancy boxes
                 //are whole ints; non-occupancy entries cost flightSize*bpc.
                 let bpc = e.boxesPerCraft ? (parseFloat(e.boxesPerCraft) || 1) : 1;
                 if (Array.isArray(e.occupancy)) {
-                    e.occupancy.forEach(function (o: Any) {
+                    e.occupancy.forEach(function (o) {
                         if (parseInt(o.systemId, 10) === parseInt(hangar.id, 10)) used += parseInt(o.boxes || 0, 10);
                     });
                 } else {
@@ -3800,9 +3800,9 @@ return {
             // Plus boxes other bays' occupancy places on this one.
             hangars.forEach(function (oh: ShipSystem) {
                 if (oh === hangar) return;
-                (oh.hangarUsage || []).forEach(function (e: Any) {
+                (oh.hangarUsage || []).forEach(function (e) {
                     if (!Array.isArray(e.occupancy)) return;
-                    e.occupancy.forEach(function (o: Any) {
+                    e.occupancy.forEach(function (o) {
                         if (parseInt(o.systemId, 10) === parseInt(hangar.id, 10)) used += parseInt(o.boxes || 0, 10);
                     });
                 });
@@ -3843,7 +3843,7 @@ return {
             let out = parseInt(hangar.output || 0, 10);
             let used = parseInt(hangar.launchedThisTurn || 0, 10) + parseInt(hangar.landedThisTurn || 0, 10);
             if (Array.isArray(hangar.pendingDockOrders)) {
-                hangar.pendingDockOrders.forEach(function (o: Any) { used += parseInt(o.count || 0, 10); });
+                hangar.pendingDockOrders.forEach(function (o) { used += parseInt(o.count || 0, 10); });
             }
             return Math.max(0, out - used);
         }
@@ -4002,7 +4002,7 @@ return {
             let budget = bayBudget.get(hangar) || 0;
 
             // Docked-flight rows (one per dockedFlightId entry).
-            hangar.hangarUsage.forEach(function (entry: Any) {
+            hangar.hangarUsage.forEach(function (entry) {
                 if (!entry || entry.cannotLaunch) return;
                 let dfid = parseInt(entry.dockedFlightId || 0, 10);
                 if (dfid <= 0) return;   // anonymous handled below
@@ -4016,7 +4016,7 @@ return {
                 // Occupancy bays for live budget charging (smallest-first).
                 let occBays: Any[] = [];
                 if (Array.isArray(entry.occupancy)) {
-                    entry.occupancy.forEach(function (o: Any) {
+                    entry.occupancy.forEach(function (o) {
                         occBays.push({ hangarId: parseInt(o.systemId, 10), craft: Math.floor(parseInt(o.boxes || 0, 10) / bpc) });
                     });
                 } else {
@@ -4045,7 +4045,7 @@ return {
             // Anonymous stash rows (auto-filled shuttles / orphans), grouped by
             // phpclass — these fresh-spawn on launch (no dockedFlightId).
             let anon: Any = {};
-            hangar.hangarUsage.forEach(function (entry: Any) {
+            hangar.hangarUsage.forEach(function (entry) {
                 if (!entry || entry.cannotLaunch) return;
                 if (parseInt(entry.dockedFlightId || 0, 10) > 0) return;   // docked, handled above
                 let cls = entry.phpclass || 'unknown';
@@ -4201,7 +4201,7 @@ return {
         hangars.forEach(function (hangar: ShipSystem) {
             if (!(hangar.isCatapult || hangar.name === 'catapult')) return;
             if (!Array.isArray(hangar.hangarUsage)) return;
-            hangar.hangarUsage.forEach(function (entry: Any) {
+            hangar.hangarUsage.forEach(function (entry) {
                 if (!entry) return;
                 let cls = entry.phpclass || 'unknown';
                 catSeen++;
@@ -4252,7 +4252,7 @@ return {
             fighterClaim: function (bay: ShipSystem) {
                 if ((tallyCharges()[parseInt(bay.id, 10)] || 0) > 0) return true;
                 return Array.isArray(bay.pendingDockOrders)
-                    && bay.pendingDockOrders.some(function (o: Any) { return parseInt((o && o.count) || 0, 10) > 0; });
+                    && bay.pendingDockOrders.some(function (o) { return parseInt((o && o.count) || 0, 10) > 0; });
             },
             onChange: refitBayConflicts
         });
@@ -4783,7 +4783,7 @@ return {
             let flightId = parseInt(flight.id, 10);
             newOrdersByHangar.forEach(function (count: Any, hangar: ShipSystem) {
                 if (!Array.isArray(hangar.pendingDockOrders)) hangar.pendingDockOrders = [];
-                hangar.pendingDockOrders = hangar.pendingDockOrders.filter(function (o: Any) {
+                hangar.pendingDockOrders = hangar.pendingDockOrders.filter(function (o) {
                     return parseInt(o.flightId, 10) !== flightId;
                 });
                 if (count > 0) hangar.pendingDockOrders.push({ flightId: flightId, count: parseInt(count, 10) });
@@ -4830,7 +4830,7 @@ return {
     //     unchecking only clears THIS carrier's queue (cross-carrier orders
     //     are left alone — the player can manage those from the other
     //     carrier's tooltip).
-    hangarRecover: function hangarRecover(this: Any, carrier?: Any) {
+    hangarRecover: function hangarRecover(this: Any, carrier: Ship) {
         let baySection: Any; //legacy `var`, hoisted: recomputeCapacity -> refitRecoverConflicts reads it (undefined) while the rows are built, before it is assigned below
         let shipHeldBays: Any; //legacy `var`, hoisted: distributeFlightAcrossBays / recomputeCapacity read it (undefined) while the rows are built, before it is assigned below
         if (!carrier) return;
@@ -4891,7 +4891,7 @@ return {
             s.systems.forEach(function (sys: ShipSystem) {
                 if (!sys || (sys.name !== 'hangar' && sys.name !== 'catapult' && sys.name !== 'fighterRail')) return;
                 if (!Array.isArray(sys.pendingDockOrders)) return;
-                sys.pendingDockOrders.forEach(function (o: Any) {
+                sys.pendingDockOrders.forEach(function (o) {
                     if (parseInt(o.count || 0, 10) > 0) queuedOnOtherCarrier.add(parseInt(o.flightId, 10));
                 });
             });
@@ -4908,7 +4908,7 @@ return {
             carrier.systems.forEach(function (sys: ShipSystem) {
                 if (!sys || (sys.name !== 'hangar' && sys.name !== 'catapult' && sys.name !== 'fighterRail')) return;
                 if (!Array.isArray(sys.pendingDockOrders)) return;
-                sys.pendingDockOrders.forEach(function (o: Any) {
+                sys.pendingDockOrders.forEach(function (o) {
                     let fid = parseInt(o.flightId, 10);
                     let c   = parseInt(o.count || 0, 10);
                     if (c <= 0) return;
@@ -4989,7 +4989,7 @@ return {
         // dialog as committed.
         let baseFreeByHangar = new Map();
         let baseBudgetByHangar = new Map();
-        carrier.systems.forEach(function (sys: ShipSystem) {
+        getSystemArray(carrier).forEach(function (sys: ShipSystem) {
             if (!sys || !isDockHangar(sys)) return;
             let isCat = isCatapultSys(sys);
             if (!isCat && window.shipManager.systems.isDestroyed(carrier, sys)) return;
@@ -5006,10 +5006,10 @@ return {
             if (typeof window.hangarUsedBoxesOnBay === 'function') {
                 committed = window.hangarUsedBoxesOnBay(carrier, sys, isCat);
             } else if (Array.isArray(sys.hangarUsage)) {
-                sys.hangarUsage.forEach(function (entry: Any) { committed += entryBoxesIn(sys, entry); });
+                sys.hangarUsage.forEach(function (entry) { committed += entryBoxesIn(sys, entry); });
             }
             if (Array.isArray(sys.pendingDockOrders)) {
-                sys.pendingDockOrders.forEach(function (o: Any) {
+                sys.pendingDockOrders.forEach(function (o) {
                     let fid = parseInt(o.flightId, 10);
                     if (rowFlightIds.has(fid)) return;        //in dialog → reclaimable
                     let of = window.gamedata.getShip(fid);
@@ -5029,7 +5029,7 @@ return {
             let spent  = parseInt(sys.launchedThisTurn || 0, 10) + parseInt(sys.landedThisTurn || 0, 10);
             let budgetUsed = spent;
             if (Array.isArray(sys.pendingDockOrders)) {
-                sys.pendingDockOrders.forEach(function (o: Any) {
+                sys.pendingDockOrders.forEach(function (o) {
                     let fid = parseInt(o.flightId, 10);
                     if (rowFlightIds.has(fid)) return;        //reclaimable
                     budgetUsed += parseInt(o.count || 0, 10);
@@ -5151,7 +5151,7 @@ return {
                 if ((computePerHangarUsage().get(bay.id) || 0) > 0) return true;
                 let launching = Array.isArray(bay.pendingLaunchOrders)
                     && bay.pendingLaunchOrders.some(function (o: Any) { return parseInt((o && o.size) || 0, 10) > 0; });
-                return launching || (Array.isArray(bay.pendingDockOrders) && bay.pendingDockOrders.some(function (o: Any) {
+                return launching || (Array.isArray(bay.pendingDockOrders) && bay.pendingDockOrders.some(function (o) {
                     return !rowFlightIds.has(parseInt(o.flightId, 10)) && parseInt((o && o.count) || 0, 10) > 0;
                 }));
             },
@@ -5371,7 +5371,7 @@ return {
             //per-craft boxes: >1 superheavy, fractional 0.5 ultralight, else 1.
             let perCraftBoxes = (u > 0 && u < 1) ? Math.ceil(1 / u) : (u > 1 ? 1 / u : 1);
             let bays: Any[] = [];
-            carrier.systems.forEach(function (sys: Any) {
+            getSystemArray(carrier).forEach(function (sys) {
                 if (!sys || !isDockHangar(sys)) return;
                 if (!baseFreeByHangar.has(sys.id)) return;
                 //A Docking Bay a ship is ticked to dock in takes no flight this turn (3.14).
@@ -5432,13 +5432,13 @@ return {
                 getSystemArray(carrier).forEach(function (sys: ShipSystem) {
                     if (!sys || (sys.name !== 'hangar' && sys.name !== 'catapult' && sys.name !== 'fighterRail')) return;
                     if (Array.isArray(sys.hangarUsage)) {
-                        sys.hangarUsage.forEach(function (entry: Ship) {
+                        sys.hangarUsage.forEach(function (entry) {
                             if (entry.customFtrName !== name) return;
                             committed += parseInt(entry.flightSize || 1, 10);
                         });
                     }
                     if (Array.isArray(sys.pendingDockOrders)) {
-                        sys.pendingDockOrders.forEach(function (o: Any) {
+                        sys.pendingDockOrders.forEach(function (o) {
                             if (inDialog.has(parseInt(o.flightId, 10))) return;     //reclaimable
                             let f2 = window.gamedata.getShip(o.flightId);
                             if (!f2 || String(f2.customFtrName || '') !== name) return;
@@ -5457,7 +5457,7 @@ return {
             let per = computePerHangarUsage();
             let anyOverflow = false;
             let $pillContainer = window.$('<span class="hangar-capacity-pills"></span>');
-            carrier.systems.forEach(function (sys: Any) {
+            getSystemArray(carrier).forEach(function (sys) {
                 if (!sys || (sys.name !== 'hangar' && sys.name !== 'catapult' && sys.name !== 'fighterRail')) return;
                 if (!baseFreeByHangar.has(sys.id)) return;
                 let avail = baseFreeByHangar.get(sys.id);
@@ -5500,7 +5500,7 @@ return {
                 if (!sys || (sys.name !== 'hangar' && sys.name !== 'catapult' && sys.name !== 'fighterRail')) return;
                 if (!Array.isArray(sys.pendingDockOrders)) return;
                 let before = sys.pendingDockOrders.length;
-                sys.pendingDockOrders = sys.pendingDockOrders.filter(function (o: Any) {
+                sys.pendingDockOrders = sys.pendingDockOrders.filter(function (o) {
                     return parseInt(o.flightId, 10) !== fid;
                 });
                 if (sys.pendingDockOrders.length !== before) {
@@ -5660,7 +5660,7 @@ return {
         e.appendTo("body").fadeIn(250);
     },
 
-    hangarDeployDock: function hangarDeployDock(carrier?: Any) {
+    hangarDeployDock: function hangarDeployDock(carrier: Ship) {
         if (!carrier) return;
         if (!window.DeploymentDock || typeof window.DeploymentDock.findPendingFlightsForCarrier !== 'function') return;
         if (typeof window.DeploymentDock.eligibleHangarsForFlight !== 'function') return;
@@ -5686,7 +5686,7 @@ return {
             carrier.systems.forEach(function (sys: ShipSystem) {
                 if (!sys || !isDockHangar(sys)) return;
                 if (!Array.isArray(sys.pendingDeployStartOrders)) return;
-                sys.pendingDeployStartOrders.forEach(function (o: Any) {
+                sys.pendingDeployStartOrders.forEach(function (o) {
                     let fid = parseInt(o.flightId, 10);
                     let prior = preCheckedByFlight.get(fid);
                     if (prior) { prior.bayCount += 1; }
@@ -5768,7 +5768,7 @@ return {
         //reclaimable since the dialog will replace them on OK).
         let rowFlightIds = new Set(pending.map(function (f) { return parseInt(f.id, 10); }));
         let baseFreeByHangar = new Map();
-        carrier.systems.forEach(function (sys: ShipSystem) {
+        getSystemArray(carrier).forEach(function (sys: ShipSystem) {
             if (!sys || !isDockHangar(sys)) return;
             if (window.shipManager.systems.isDestroyed(carrier, sys)) return;
             let effective = effectiveHangarBoxes(sys);
@@ -5776,10 +5776,10 @@ return {
             //to whole boxes so free space is whole boxes (mirrors occupiedBoxes).
             let committed = 0;
             if (Array.isArray(sys.hangarUsage)) {
-                sys.hangarUsage.forEach(function (entry: Any) { committed += entryBoxesIn(sys, entry); });
+                sys.hangarUsage.forEach(function (entry) { committed += entryBoxesIn(sys, entry); });
             }
             if (Array.isArray(sys.pendingDeployStartOrders)) {
-                sys.pendingDeployStartOrders.forEach(function (o: Any) {
+                sys.pendingDeployStartOrders.forEach(function (o) {
                     let fid = parseInt(o.flightId, 10);
                     if (rowFlightIds.has(fid)) return;     //in dialog → reclaimable, don't double-count
                     let f = window.gamedata.getShip(fid);
@@ -6078,7 +6078,7 @@ return {
                 getSystemArray(carrier).forEach(function (sys: ShipSystem) {
                     if (!sys || !isDockHangar(sys)) return;
                     if (!Array.isArray(sys.hangarUsage)) return;
-                    sys.hangarUsage.forEach(function (e: Any) {
+                    sys.hangarUsage.forEach(function (e) {
                         if (e.customFtrName !== name) return;
                         committed += parseInt(e.flightSize || 1, 10);
                     });
@@ -6099,7 +6099,7 @@ return {
             //line "A: x/y &middot; B: x/y &middot; C: x/y" string couldn't break
             //and got squashed on multi-hangar carriers.
             let $pillContainer = window.$('<span class="hangar-capacity-pills"></span>');
-            carrier.systems.forEach(function (sys: Any) {
+            getSystemArray(carrier).forEach(function (sys) {
                 if (!sys || !isDockHangar(sys)) return;
                 if (!baseFreeByHangar.has(sys.id)) return;
                 let avail = baseFreeByHangar.get(sys.id);

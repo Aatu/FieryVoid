@@ -3,7 +3,8 @@
 // TypeScript infers a real type from the receiver (`gamedata.ships.forEach(function (ship: Any) ...)`).
 //
 //   node scripts/ts-port/untype-callbacks.mjs [--dry] [--files a.ts,b.ts] [--report FILE]
-//   (--report: one line per candidate, removed or kept and why)
+//   (--report: one line per candidate, removed or kept and why, plus the call's receiver and where its root is
+//    declared, tab-separated: `recv=<expr>  origin=<declaration>`; types session 22, to rank what to type next)
 //
 // A candidate is a plain identifier parameter (not `this`, not optional, no default, not a rest or destructured
 // parameter) annotated exactly `Any`, of a function or arrow written directly as an argument of a call or `new`.
@@ -45,6 +46,67 @@ const isAny = (p) => {
     return t && t.type === 'TSTypeReference' && t.typeName?.type === 'Identifier' && t.typeName.name === 'Any' && !t.typeArguments;
 };
 
+// The call's receiver (`R.forEach(cb)` -> R; `$.each(R, cb)` -> R; `f(cb)` -> f) and where its root identifier is
+// declared: the nearest enclosing parameter / variable / function of that name (its annotation, else its
+// initialiser), `this`, or a global. Syntactic only (this TypeScript has no JS compiler API): a report for ranking.
+const ARRAYISH = new Set(['forEach', 'map', 'filter', 'find', 'findIndex', 'some', 'every', 'reduce', 'sort', 'flatMap', 'findLast']);
+function receiverOf(src, call, stack) {
+    const text = (n) => src.slice(n.start, n.end).replace(/\s+/g, ' ');
+    const callee = call.callee;
+    let recv = callee, kind = 'call';
+    if (callee.type === 'MemberExpression' && !callee.computed) {
+        const obj = callee.object, prop = callee.property.name;
+        if ((obj.type === 'Identifier' && (obj.name === '$' || obj.name === 'jQuery')) && prop === 'each' && call.arguments[0]) {
+            recv = call.arguments[0]; kind = '$.each';
+        } else { recv = obj; kind = '.' + prop; }
+    }
+    let root = recv;
+    for (;;) {
+        if (root.type === 'MemberExpression') root = root.object;
+        else if (root.type === 'CallExpression') root = root.callee;
+        else if (root.type === 'ChainExpression' || root.type === 'TSNonNullExpression' || root.type === 'TSAsExpression' || root.type === 'ParenthesizedExpression') root = root.expression;
+        else break;
+    }
+    let origin;
+    if (root.type === 'ThisExpression') origin = 'this';
+    else if (root.type !== 'Identifier') origin = 'expr ' + root.type;
+    else origin = declOf(src, root.name, stack) || 'global ' + root.name;
+    return { text: text(recv).slice(0, 80), kind, origin };
+}
+function declOf(src, name, stack) {
+    const ann = (id) => id.typeAnnotation ? src.slice(id.typeAnnotation.start, id.typeAnnotation.end).replace(/^:\s*/, '').replace(/\s+/g, ' ') : null;
+    const fromDeclarators = (decl) => {
+        for (const d of decl.declarations || []) {
+            if (d.id.type === 'Identifier' && d.id.name === name) {
+                const a = ann(d.id);
+                return `${decl.kind} ${name}: ` + (a || (d.init ? '= ' + src.slice(d.init.start, d.init.end).replace(/\s+/g, ' ').slice(0, 50) : '(none)'));
+            }
+        }
+        return null;
+    };
+    for (let i = stack.length - 1; i >= 0; i--) {
+        const n = stack[i];
+        if (/Function/.test(n.type)) {
+            for (const p of n.params || []) {
+                const id = p.type === 'AssignmentPattern' ? p.left : p;
+                if (id.type === 'Identifier' && id.name === name) return `param ${name}: ${ann(id) || '(none)'}`;
+            }
+        }
+        if ((n.type === 'ForOfStatement' || n.type === 'ForInStatement') && n.left.type === 'VariableDeclaration') {
+            const r = fromDeclarators(n.left);
+            if (r) return r.replace(/^(\w+)/, `$1 (${n.type === 'ForOfStatement' ? 'for-of' : 'for-in'} ` + src.slice(n.right.start, n.right.end).replace(/\s+/g, ' ').slice(0, 40) + ')');
+        }
+        const body = n.type === 'Program' || n.type === 'BlockStatement' ? n.body : null;
+        for (const st of body || []) {
+            const d = st.type === 'ExportNamedDeclaration' ? st.declaration : st;
+            if (!d) continue;
+            if (d.type === 'VariableDeclaration') { const r = fromDeclarators(d); if (r) return r; }
+            if (d.type === 'FunctionDeclaration' && d.id?.name === name) return `function ${name}`;
+        }
+    }
+    return null;
+}
+
 // Collect candidates per file.
 const files = new Map(); // full -> {src, cands: [{id, name, annStart, annEnd, cb}]}, cb = {fnStart, fnEnd, body, block, callStart, callEnd}
 let nextId = 0;
@@ -54,8 +116,13 @@ for (const full of tsFiles(TS_DIR)) {
     const src = fs.readFileSync(full, 'utf8');
     const ast = parseAst(src, { lang: 'ts' }, rel);
     const cands = [];
+    const stack = []; // ancestors, for the receiver's declaration lookup
     const visit = (node) => {
         if (!node || typeof node.type !== 'string') return;
+        stack.push(node);
+        try { visitInner(node); } finally { stack.pop(); }
+    };
+    const visitInner = (node) => {
         if ((node.type === 'CallExpression' || node.type === 'NewExpression') && node.arguments) {
             for (const arg of node.arguments) {
                 if (arg.type !== 'FunctionExpression' && arg.type !== 'ArrowFunctionExpression') continue;
@@ -64,7 +131,7 @@ for (const full of tsFiles(TS_DIR)) {
                 // take the text from after `=>` to the end of the arrow instead
                 const body = block ? arg.body : { start: src.lastIndexOf('=>', arg.body.start) + 2, end: arg.end };
                 const cb = { fnStart: arg.start, fnEnd: arg.end, body, block,
-                    callStart: node.start, callEnd: node.end, cands: [] };
+                    callStart: node.start, callEnd: node.end, cands: [], recv: receiverOf(src, node, stack) };
                 for (const p of arg.params) {
                     if (p.type !== 'Identifier' || p.name === 'this' || p.optional || !isAny(p)) continue;
                     if (src.slice(p.typeAnnotation.start, p.typeAnnotation.end).replace(/\s+/g, '') !== ':Any') continue;
@@ -218,7 +285,7 @@ if (ok) {
         const lines = all.map((c) => {
             const f = [...files.values()].find((x) => x.rel === c.rel);
             const line = f.src.slice(0, c.annStart).split('\n').length;
-            return `${c.rel}:${line} ${c.name} ${dropped.has(c.id) ? 'REMOVED' : 'kept: ' + why.get(c.id)}`;
+            return `${c.rel}:${line} ${c.name} ${dropped.has(c.id) ? 'REMOVED' : 'kept: ' + why.get(c.id)}\trecv=${c.cb.recv.text} ${c.cb.recv.kind}\torigin=${c.cb.recv.origin}`;
         });
         fs.writeFileSync(args[ri + 1], lines.join('\n') + '\n');
     }

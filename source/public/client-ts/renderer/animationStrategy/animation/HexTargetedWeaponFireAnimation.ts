@@ -14,6 +14,7 @@ import { coordinateConverter } from '../../../lib/coordinateConverter';
 import { Offset } from '../../../model/hexagon/Offset';
 import type { ThreeObject } from '../../../types/three';
 import type { Animation, AnimationConstructor } from './Animation';
+import type { ShipIconContainer } from '../../icon/ShipIconContainer';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -22,7 +23,7 @@ export interface HexTargetedWeaponFireAnimation extends Animation {
     duration: number;
     time: number;
     animations: Any[];
-    shipIconContainer: Any;
+    shipIconContainer: ShipIconContainer;
     movementAnimations: Any;
     particleEmitterContainer: ThreeObject;
     turn: number;

@@ -7,6 +7,7 @@
 // remaining legacy file calls it as a function.
 import { legacyPrototype } from '../../legacyCompat';
 import type { Ship } from '../../model/ship';
+import type { ShipIconContainer } from '../icon/ShipIconContainer';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -34,7 +35,7 @@ export function applyReplayPlaybackRate(audio: HTMLAudioElement | null | undefin
 Object.defineProperty(applyReplayPlaybackRate, 'name', { value: '' });
 
 export class AnimationStrategy {
-    declare shipIconContainer: Any;
+    declare shipIconContainer: ShipIconContainer;
     declare turn: Any;
     declare lastAnimationTime: number;
     declare totalAnimationTime: number;
@@ -45,7 +46,7 @@ export class AnimationStrategy {
     declare speedMultiplier: number;
 
     constructor(shipIcons?: Any, turn?: Any) {
-        this.shipIconContainer = null;
+        this.shipIconContainer = null as unknown as ShipIconContainer; // TYPE-ODDITY: null for a moment: the constructor sets it a few lines on
         this.turn = 0;
         this.lastAnimationTime = 0;
         this.totalAnimationTime = 0;

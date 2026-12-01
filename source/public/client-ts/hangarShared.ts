@@ -93,7 +93,7 @@ export function createHangarShared() {
         if (!isDockingBaySys(bay)) return 0;
         let n = 0;
         if (Array.isArray(bay.shipsDocked)) {
-            bay.shipsDocked.forEach(function (e: Any) { n += parseInt((e && e.boxes) || 0, 10); });
+            bay.shipsDocked.forEach(function (e) { n += parseInt((e && e.boxes) || 0, 10); });
         }
         // Stage 19 (3.14a): a ship RIDING the hull mid-manoeuvre has already claimed its boxes and
         // keeps them for the whole ride - the arrival next turn must have somewhere to go. Mirrors
@@ -134,7 +134,7 @@ export function createHangarShared() {
     function bayClaimedByFighters(bay: ShipSystem) {
         if (!isDockingBaySys(bay)) return false;
         let docking = Array.isArray(bay.pendingDockOrders)
-            && bay.pendingDockOrders.some(function (o: Any) { return parseInt((o && o.count) || 0, 10) > 0; });
+            && bay.pendingDockOrders.some(function (o) { return parseInt((o && o.count) || 0, 10) > 0; });
         let launching = Array.isArray(bay.pendingLaunchOrders)
             && bay.pendingLaunchOrders.some(function (o: Any) { return parseInt((o && o.size) || 0, 10) > 0; });
         return docking || launching;

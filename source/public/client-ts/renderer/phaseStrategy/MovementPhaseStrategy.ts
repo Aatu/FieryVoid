@@ -125,7 +125,7 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
        mover is the one with no offset at all. That falls out for free, but it is the reason the
        number sits over the middle of a pile rather than off on its edge. */
     MovementPhaseStrategy.prototype.refreshNotMovedMarkers = function (this: MovementPhaseStrategy) {
-        this.shipIconContainer.getArray().forEach(function (icon: Any) {
+        this.shipIconContainer.getArray().forEach(function (icon) {
             icon.setNotMoved(false);
             icon.setIniOrderLabel(null);
         });
@@ -340,7 +340,7 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
     };
 
     MovementPhaseStrategy.prototype.showAppropriateEW = function (this: MovementPhaseStrategy) {
-        this.shipIconContainer.getArray().forEach((icon: Any) => {
+        this.shipIconContainer.getArray().forEach((icon) => {
             icon.hideEW();
             icon.hideBDEW();
             icon.hideMDEW();

@@ -37,7 +37,7 @@ export interface ShipSystemData {
     rangeSetting?: number;
     jumpAccelerated?: boolean; // jump engines
     fleetCheckCategory?: string; // e.g. "Mapmaker Probes"
-    shipsDocked?: Any[]; // hangars / docking bays: provisional (docked unit records)
+    shipsDocked?: DockedShipRecord[]; // docking bays
     dockableShipClasses?: Any[];
     sharesDockedPower?: boolean;
     sharesDockedPowerIds?: number[];
@@ -102,7 +102,7 @@ export interface ShipSystemData {
     fixedPower?: boolean;
     flightExclusiveGroup?: string;
     hangarType?: string;
-    hangarUsage?: Any[];
+    hangarUsage?: HangarUsageEntry[];
     hextarget?: boolean;
     hideInShipWindow?: boolean;
     hostShipId?: number;
@@ -186,15 +186,15 @@ export interface ShipSystemData {
     hyachThrusterCut?: Any; // provisional: client-set
     pendingBayShipDeployStartOrders?: Any; // provisional: client-set
     pendingBayShipDeployStartOrdersDirty?: Any; // provisional: client-set
-    pendingDeployStartOrders?: Any; // provisional: client-set
+    pendingDeployStartOrders?: PendingFlightOrder[]; // client-set
     pendingDeployStartOrdersDirty?: Any; // provisional: client-set
-    pendingDockOrders?: Any; // provisional: client-set
+    pendingDockOrders?: PendingFlightOrder[]; // client-set
     pendingDockOrdersDirty?: Any; // provisional: client-set
     pendingLaunchOrders?: Any; // provisional: client-set
     pendingLaunchOrdersDirty?: Any; // provisional: client-set
     pendingLcvDeployStartOrders?: Any; // provisional: client-set
     pendingLcvDeployStartOrdersDirty?: Any; // provisional: client-set
-    pendingLcvDockOrders?: Any; // provisional: client-set
+    pendingLcvDockOrders?: PendingLcvDockOrder[]; // client-set
     pendingLcvDockOrdersDirty?: Any; // provisional: client-set
     reactivated?: Any; // provisional: client-set
     // prototype fields (ShipSystem.prototype)
@@ -436,4 +436,50 @@ export interface WeaponMethods {
     getAnimationColourCss(...args: Any[]): Any;
     getTurnsloaded(...args: Any[]): Any;
     updateFiringModeData(...args: Any[]): Any;
+}
+
+// Hangar records (types track, session 22): from the local games (1,358 hangarUsage entries, 9 docked ships) and
+// HangarOps.php where the data has no example; the pending orders are client-built (UI/confirm.ts, DeploymentDock).
+
+/** One row of a hangar's contents (HangarOps: the auto-filled shuttles, a docked flight, an integrated fighter). */
+export interface HangarUsageEntry {
+    phpclass: string;
+    name: string;
+    flightSize: number;
+    hangarType: string;
+    customFtrName?: string;
+    dockedFlightId?: number; // a flight that docked here
+    dockedTurn?: number;
+    fragment?: boolean; // part of a flight split across hangars
+    occupancy?: HangarOccupancy[]; // how a docked flight spreads across hangars
+    boxesPerCraft?: number; // set when not 1 (0.5, 2, ...)
+    regenTurn?: number;
+    cannotLaunch?: boolean;
+}
+
+/** A docked flight's share of one hangar. */
+export interface HangarOccupancy {
+    systemId: number;
+    boxes: number;
+}
+
+/** A ship docked in a docking bay (`shipsDocked`). */
+export interface DockedShipRecord {
+    shipId: number;
+    phpclass: string;
+    boxes: number;
+    dockTurn: number;
+    deploy?: boolean;
+}
+
+/** A flight's dock or deploy-start order: `count` craft, or the whole flight when absent. */
+export interface PendingFlightOrder {
+    flightId: number;
+    count?: number;
+}
+
+/** An LCV's dock order on a rail. */
+export interface PendingLcvDockOrder {
+    shipId: number;
+    thrustLeft: number;
 }

@@ -21,7 +21,7 @@ export class IdleAnimationStrategy extends AnimationStrategy {
         AnimationStrategy.prototype.update.call(this, gamedata);
         this.positionAndFaceAllIcons();
 
-        this.shipIconContainer.getArray().forEach(function (this: IdleAnimationStrategy, icon: Any) {
+        this.shipIconContainer.getArray().forEach(function (this: IdleAnimationStrategy, icon) {
             const shipManager = window.shipManager;
             const ship = icon.ship;
 
@@ -54,7 +54,7 @@ export class IdleAnimationStrategy extends AnimationStrategy {
     override deactivate(): this {
 
         if (this.shipIconContainer) {
-            this.shipIconContainer.getArray().forEach(function (icon: Any) {
+            this.shipIconContainer.getArray().forEach(function (icon) {
                 icon.show();
             }, this);
         }

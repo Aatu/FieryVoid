@@ -724,9 +724,9 @@ export function createShipManager() {
                 if (!bay) continue;
                 let aboard = (bay.lcvDocked && parseInt(bay.lcvDocked.shipId, 10) === id)
                     || (bay.isDockingBay && Array.isArray(bay.shipsDocked)
-                        && bay.shipsDocked.some(function (e: Any) { return parseInt(e.shipId, 10) === id; }))
+                        && bay.shipsDocked.some(function (e) { return parseInt(e.shipId, 10) === id; }))
                     || (Array.isArray(bay.hangarUsage)
-                        && bay.hangarUsage.some(function (e: Any) { return e && parseInt(e.dockedFlightId, 10) === id; }));
+                        && bay.hangarUsage.some(function (e) { return e && parseInt(e.dockedFlightId, 10) === id; }));
                 if (aboard) return carrier;
             }
         }

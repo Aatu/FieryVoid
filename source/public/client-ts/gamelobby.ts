@@ -812,7 +812,7 @@ return {
 			//rows (OFFICERS_PLAN.md Stage 8), which get a line each below, so the refit line is the refits alone.
 			if (sysEnhLine) lines.push({ text: sysEnhLine, cost: window.systemEnhancements.refitCost(ship) * units });
 			let placed: Any = {};
-			window.systemEnhancements.officerRows(ship).forEach(function (row: Any) {
+			window.systemEnhancements.officerRows(ship).forEach(function (row) {
 				if (!placed[row[0]]) placed[row[0]] = { count: 0, cost: 0 };
 				placed[row[0]].count++;
 				placed[row[0]].cost += parseFloat(row[4]) || 0;

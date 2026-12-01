@@ -13,6 +13,7 @@ import type { Point } from '../../../types/geometry';
 import type { ThreeObject } from '../../../types/three';
 import type { Animation, AnimationConstructor } from './Animation';
 import type { MovementEntry } from '../../../types/entries';
+import type { ShipIconContainer } from '../../icon/ShipIconContainer';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -34,7 +35,7 @@ interface TurnData { turnAngle: number; startAngle: number; endAngle: number }
 export interface ShipMovementAnimation extends Animation {
     shipIcon: Any;
     turn: number;
-    shipIconContainer: Any;
+    shipIconContainer: ShipIconContainer;
     detachMoveToSkipUntil: Any;
     hasPriorSyncedAnimation: boolean;
     hexAnimations: HexAnimation[];

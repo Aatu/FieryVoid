@@ -73,7 +73,7 @@ export function createWaitingPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
     };
 
     WaitingPhaseStrategy.prototype.showAppropriateEW = function() {
-        this.shipIconContainer.getArray().forEach((icon: Any) => {
+        this.shipIconContainer.getArray().forEach((icon) => {
             icon.hideEW();
             icon.hideBDEW();
             icon.hideMDEW();
@@ -83,7 +83,7 @@ export function createWaitingPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
     }
 
     WaitingPhaseStrategy.prototype.showAppropriateHighlight = function (this: WaitingPhaseStrategy) { 
-        this.shipIconContainer.getArray().forEach((icon: Any) => {
+        this.shipIconContainer.getArray().forEach((icon) => {
             icon.showSideSprite(false);
             icon.setHighlighted(false);
         })

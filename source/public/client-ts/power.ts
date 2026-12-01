@@ -765,7 +765,7 @@ export function createShipPower() {
 				   form has none, which is exactly why it is a separate key. */
 				let dockedIds: Any = null;
 				if (Array.isArray(bay.shipsDocked) && bay.shipsDocked.length > 0) {
-					dockedIds = bay.shipsDocked.map(function (e: Any) { return e.shipId; });
+					dockedIds = bay.shipsDocked.map(function (e) { return e.shipId; });
 				} else if (Array.isArray(bay.sharesDockedPowerIds) && bay.sharesDockedPowerIds.length > 0) {
 					dockedIds = bay.sharesDockedPowerIds;
 				}

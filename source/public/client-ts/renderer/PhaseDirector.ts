@@ -5,13 +5,14 @@
 // read from window at call time.
 import { legacyPrototype } from '../legacyCompat';
 import type { GameData } from '../types/gamedata';
+import type { ShipIconContainer } from './icon/ShipIconContainer';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 export class phaseDirector {
     declare graphics: Any;
-    declare shipIconContainer: Any;
+    declare shipIconContainer: ShipIconContainer;
     declare ewIconContainer: Any;
     declare ballisticIconContainer: Any;
     declare timeline: Any[];
@@ -22,7 +23,7 @@ export class phaseDirector {
 
     constructor(graphics: Any) {
         this.graphics = graphics;
-        this.shipIconContainer = null;
+        this.shipIconContainer = null as unknown as ShipIconContainer; // TYPE-ODDITY: null until init sets it (set before any use)
         this.ewIconContainer = null;
         this.ballisticIconContainer = null;
         this.timeline = [];
