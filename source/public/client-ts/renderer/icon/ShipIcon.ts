@@ -18,8 +18,9 @@ import type { Point } from '../../types/geometry';
 import type { ThreeObject } from '../../types/three';
 import type { Ship } from '../../model/ship';
 import type { ShipSystem, Weapon } from '../../model/shipSystem';
-import { getSystemArray, valuesOf } from '../../model/accessors';
+import { getSystemArray, itemAt, lastOf, valuesOf } from '../../model/accessors';
 import type { Loop } from '../HexRegion';
+import type { IconDefaultPosition, IconMovement, IconPosition, MovementEntry } from '../../types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -46,9 +47,9 @@ export interface ShipIcon {
     shipName: Any;
     imagePath: Any;
     ship: Any;
-    movements: Any;
-    preFireMovements: Any[];
-    defaultPosition: Any;
+    movements: IconMovement[]; // TYPE-ODDITY: null until consumeMovement runs
+    preFireMovements: MovementEntry[];
+    defaultPosition: IconDefaultPosition; // TYPE-ODDITY: null until consumeMovement sees a first movement entry
     mesh: ThreeObject;
     size: number;
     mine: boolean;
@@ -92,7 +93,7 @@ export interface ShipIcon {
     setHeading(heading: number): void;
     getHeading(heading?: Any): void;
     setOverlayColorAlpha(alpha: number): void;
-    getMovementsReplay(turn?: number): Any[];
+    getMovementsReplay(turn?: number): IconMovement[];
     setScale(width: number, height: number): void;
     consumeEW(ship: Ship): void;
     showEW(): void;
@@ -108,13 +109,13 @@ export interface ShipIcon {
     getSideSpriteArgs(ship: Ship): { type: string; teamColor: Any };
     create(ship: Ship, scene: ThreeObject): void;
     consumeMovement(movements: Any): void;
-    movesEqual(move1: Any, move2: Any): boolean;
-    getLastMovement(): Any;
-    getFirstMovementOnTurn(turn: number, ignore?: Any): Any;
-    getEndMovementOnTurn(turn: number): Any;
-    getLastMovementOnTurn(turn: number, ignore?: Any): Any;
-    getMovementBefore(move: Any): Any;
-    getMovementAfter(move: Any): Any;
+    movesEqual(move1: IconPosition, move2: IconPosition): boolean;
+    getLastMovement(): IconMovement | IconDefaultPosition;
+    getFirstMovementOnTurn(turn: number, ignore?: Any): IconMovement | IconDefaultPosition;
+    getEndMovementOnTurn(turn: number): IconMovement | IconDefaultPosition;
+    getLastMovementOnTurn(turn: number, ignore?: Any): IconMovement | IconDefaultPosition;
+    getMovementBefore(move: IconPosition): IconMovement | null; // TYPE-ODDITY: undefined before the first record
+    getMovementAfter(move: IconPosition): IconMovement | null;
     showWeaponArc(ship: Ship, weapon: Any): null;
     showRangeArc(maxHexes: number, hexDistance: number, arcsList: Any[], colour: Any, fillOpacity?: number): void;
     showCircularArc(dis: number, arcs: Any, colour: Any, options?: Any): ThreeObject;
@@ -200,9 +201,9 @@ export function createShipIcon(): ShipIconConstructor {
         this.shipName = ship.name;
         this.imagePath = ship.imagePath;
         this.ship = ship;
-        this.movements = null;
+        this.movements = null as unknown as IconMovement[]; // TYPE-ODDITY: null until consumeMovement runs
         this.preFireMovements = [];
-        this.defaultPosition = null;
+        this.defaultPosition = null as unknown as IconDefaultPosition; // TYPE-ODDITY: null until a first movement entry
         this.mesh = null;
         this.size = ship.canvasSize;
         //this.mine = gamedata.isMyOrTeamOneShip(ship); //Old, singular variable.
@@ -439,10 +440,10 @@ export function createShipIcon(): ShipIconConstructor {
         }
 
         // movements from the requested turn
-        let currentTurnMoves = this.movements.filter((m: Any) => m.turn === turn);
+        let currentTurnMoves = this.movements.filter((m) => m.turn === turn);
 
         // find the last movement from the previous turn
-        let prevTurnMoves = this.movements.filter((m: Any) => m.turn === turn - 1);
+        let prevTurnMoves = this.movements.filter((m) => m.turn === turn - 1);
         let lastPrevMove = prevTurnMoves.length > 0 ? prevTurnMoves[prevTurnMoves.length - 1] : null;
 
         // return combined
@@ -803,7 +804,7 @@ export function createShipIcon(): ShipIconConstructor {
 
     ShipIcon.prototype.consumeMovement = function (this: ShipIcon, movements: Any) {
 
-        let movesByHexAndTurn: Any[] = [];
+        let movesByHexAndTurn: IconMovement[] = [];
 
         /* Defensive normalisation. PHP's json_encode emits a JSON OBJECT rather than an
            array whenever the server-side movement array has gaps in its integer keys -
@@ -847,7 +848,7 @@ export function createShipIcon(): ShipIconConstructor {
             };
         }
 
-        let lastMovement: Any = null; // TYPE-ODDITY: an icon movement (position an Offset, oldFacings/oldHeadings), not a MovementEntry
+        let lastMovement: MovementEntry | null = null;
 
         /*movements.filter(function (movement) { //This seemed to cause issues when I added Deployment Zones outside Turn 1 - DK
             return movement.type !== 'start';
@@ -856,18 +857,18 @@ export function createShipIcon(): ShipIconConstructor {
         }).forEach(function (movement) { */
 
         //Replacement code below
-        movements.filter(function (movement: Any) {
+        movements.filter(function (movement: MovementEntry) {
             return movement.type !== 'start';
         })
             // During replay, exclude preFire moves from the main movement path – they will
             // be animated separately in ReplayAnimationStrategy, after the relevant weapon hits.
             // A Gravity Well's pull ('gravity', GRAVITY_WELL_PLAN.md) is animated the same way, after its log line.
-            .filter(function (movement: Any) {
+            .filter(function (movement: MovementEntry) {
                 return !(window.gamedata.replay && (movement.type === 'prefire' || movement.type === 'gravity') && movement.turn === window.gamedata.turn);
             })
-            .filter(function (movement: Any) {
+            .filter(function (movement: MovementEntry) {
                 return movement.commit;
-            }).forEach(function (movement: Any) {
+            }).forEach(function (movement: MovementEntry) {
 
                 if (lastMovement && movement.turn !== lastMovement.turn) {
 
@@ -889,9 +890,9 @@ export function createShipIcon(): ShipIconConstructor {
             });
 
         this.preFireMovements = []; //reset
-        movements.filter(function (m: Any) { return m.type === 'prefire' || m.type === 'gravity'; })
+        movements.filter(function (m: MovementEntry) { return m.type === 'prefire' || m.type === 'gravity'; })
             .forEach(function (this: ShipIcon, m: Any) {
-                if (!this.preFireMovements.some((existing: Any) => existing.id === m.id)) {
+                if (!this.preFireMovements.some((existing) => existing.id === m.id)) {
                     if (m.turn == window.gamedata.turn) this.preFireMovements.push(m);
                 }
             }, this);
@@ -900,9 +901,9 @@ export function createShipIcon(): ShipIconConstructor {
         this.movements = movesByHexAndTurn;
     };
 
-    function addMovementToRegistry(movesByHexAndTurn: Any, movement: Any) {
+    function addMovementToRegistry(movesByHexAndTurn: IconMovement[], movement: MovementEntry | IconMovement) {
 
-        let getPreviousMatchingMove = function (moves: Any, move: Any) {
+        let getPreviousMatchingMove = function (moves: IconMovement[], move: MovementEntry | IconMovement) {
             let previousMove = moves[moves.length - 1];
             if (!previousMove) {
                 return null;
@@ -961,7 +962,7 @@ export function createShipIcon(): ShipIconConstructor {
         }
     }
 
-    ShipIcon.prototype.movesEqual = function (this: ShipIcon, move1: Any, move2: Any) {
+    ShipIcon.prototype.movesEqual = function (this: ShipIcon, move1: IconPosition, move2: IconPosition) {
         return move1.turn === move2.turn && move1.position.equals(move2.position); // &&
         //move1.facing === move2.facing &&
         //move1.heading === move2.heading &&
@@ -974,11 +975,11 @@ export function createShipIcon(): ShipIconConstructor {
             return this.defaultPosition;
         }
 
-        return this.movements[this.movements.length - 1];
+        return lastOf(this.movements);
     };
 
     ShipIcon.prototype.getFirstMovementOnTurn = function (this: ShipIcon, turn: Any, ignore: Any) {
-        let movement = this.movements.filter(function (move: Any) {
+        let movement = this.movements.filter(function (move) {
             return move.turn === turn;
         }).shift();
 
@@ -991,7 +992,7 @@ export function createShipIcon(): ShipIconConstructor {
 
     ShipIcon.prototype.getEndMovementOnTurn = function (this: ShipIcon, turn: Any) {
         // Filter movements on the given turn that are of type 'end'
-        let movementsOnTurn = this.movements.filter(function (move: Any) {
+        let movementsOnTurn = this.movements.filter(function (move) {
             return move.turn === turn && move.type === 'end';
         });
 
@@ -1007,7 +1008,7 @@ export function createShipIcon(): ShipIconConstructor {
     };
 
     ShipIcon.prototype.getLastMovementOnTurn = function (this: ShipIcon, turn: Any, ignore: Any) {
-        let movement = this.movements.filter(function (move: Any) {
+        let movement = this.movements.filter(function (move) {
             return move.turn === turn;
         }).pop(); // Use pop() to get the last element in the filtered array
 
@@ -1022,7 +1023,7 @@ export function createShipIcon(): ShipIconConstructor {
         // `i` is a for...in key, a STRING: `i - 1` coerces it to a number, as in the legacy code.
         for (let i in this.movements) {
             if (this.movements[i] === move) {
-                return this.movements[(i as Any) - 1];
+                return itemAt(this.movements, (i as Any) - 1);
             }
         }
 
@@ -1035,8 +1036,8 @@ export function createShipIcon(): ShipIconConstructor {
     ShipIcon.prototype.getMovementAfter = function (this: ShipIcon, move: Any) {
         for (let i in this.movements) {
             if (this.movements[i] === move) {
-                if (this.movements[i + 1]) {
-                    return this.movements[i + 1];
+                if (itemAt(this.movements, i + 1)) {
+                    return itemAt(this.movements, i + 1);
                 }
                 return null;
             }

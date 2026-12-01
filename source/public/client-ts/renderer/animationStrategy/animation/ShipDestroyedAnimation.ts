@@ -8,6 +8,7 @@ import type { Point } from '../../../types/geometry';
 import type { ThreeObject } from '../../../types/three';
 import type { AnimationConstructor } from './Animation';
 import type { ShipIcon } from '../../icon/ShipIcon';
+import { lastOf } from '../../../model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -124,7 +125,7 @@ export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
        AllWeaponFireAgainstShipAnimation's Firing-phase position. */
     function getDestroyedPosition(shipIcon: ShipIcon, time: number, movementAnimations: Any): Point {
         if (shipIcon.preFireMovements && shipIcon.preFireMovements.length > 0) {
-            const lastMove = shipIcon.preFireMovements[shipIcon.preFireMovements.length - 1];
+            const lastMove = lastOf(shipIcon.preFireMovements);
             return coordinateConverter.fromHexToGame(lastMove.position);
         }
         return window.FireAnimationHelper.getShipPositionAtTime(shipIcon, time, movementAnimations);

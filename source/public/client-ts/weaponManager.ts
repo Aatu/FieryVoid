@@ -9,8 +9,8 @@
 import { legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
-import type { DamageEntry, FireOrder, IncomingBallistic, IncomingFire } from './types/entries';
-import { entriesNewestFirst, getFighters, getSystemArray, getSystemAt, items, lastOf, valuesOf } from './model/accessors';
+import type { BallisticHitQuery, DamageEntry, FireOrder, IncomingBallistic, IncomingFire } from './types/entries';
+import { entriesNewestFirst, firstOf, getFighters, getSystemArray, getSystemAt, itemAt, items, lastOf, valuesOf } from './model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -1251,7 +1251,7 @@ return {
     //`ball.fireOrder`, where the caller has it, is what lets a homing re-attack resolve its own
     //launch hex rather than its launcher's - see getFiringHex. Optional: an entry built without one
     //behaves exactly as before.
-    calculataBallisticHitChange: function calculataBallisticHitChange(ball: Any, calledid?: Any): number {
+    calculataBallisticHitChange: function calculataBallisticHitChange(ball: BallisticHitQuery, calledid?: Any): number {
         let shooter = window.gamedata.getShip(ball.shooterid);
         let weapon = window.shipManager.systems.getSystem(shooter, ball.weaponid);
         let target = window.gamedata.getShip(ball.targetid);
@@ -3117,7 +3117,7 @@ return {
        already recorded as ball.position. Non-ballistic (a Sweeping shot): the server bears on the
        shooter's CURRENT hex, so a start-of-turn position would be the wrong answer. Moot while
        every Sweeping weapon in the game is uninterceptable, but it must not be inherited wrong. */
-    getIncomingSourcePos: function getIncomingSourcePos(ball: Any) {
+    getIncomingSourcePos: function getIncomingSourcePos(ball: IncomingBallistic) {
         let shooter = ball.shooter || window.gamedata.getShip(ball.fireOrder.shooterid);
         if (!ball.weapon || !ball.weapon.ballistic) {
             return shooter ? window.shipManager.getShipPosition(shooter) : null;
@@ -3212,7 +3212,7 @@ return {
        'uninterceptable' is deliberately NOT tested here: canInterceptUninterceptable is a property
        of the INTERCEPTOR, so an uninterceptable shot is a per-weapon question, answered in
        canInterceptBallistic. The row still reports it, from getInterceptDisabledReason. */
-    getShotInterceptRefusal: function getShotInterceptRefusal(ball?: Any) {
+    getShotInterceptRefusal: function getShotInterceptRefusal(ball?: IncomingBallistic) {
         if (!ball || !ball.weapon || !ball.fireOrder) return 'Unknown shot';
         let mode = ball.fireOrder.firingMode;
         if (window.weaponManager.getModeFlag(ball.weapon, 'doNotIntercept', mode)) return 'Cannot be intercepted';
@@ -3299,7 +3299,7 @@ return {
        isLegalIntercept. Both bearings are taken as absolute compass headings rather than relative
        ones: the server's relative transform (facing offset plus the rolled-ship mirror) is applied
        identically to both, and the window is symmetric about the opposite bearing, so it cancels. */
-    isBetweenShooterAndTarget: function isBetweenShooterAndTarget(ship: Ship, target: Ship, ball: Any) {
+    isBetweenShooterAndTarget: function isBetweenShooterAndTarget(ship: Ship, target: Ship, ball: IncomingBallistic) {
         let sourcePos = window.weaponManager.getIncomingSourcePos(ball);
         if (!sourcePos) return false;
 
@@ -3314,7 +3314,7 @@ return {
     /* THE predicate. One weapon, one shot: may this weapon be hand-assigned to intercept it?
        Used by the button-enable test AND by the declaration loop, so the UI can never offer
        something the declaration would silently skip. */
-    canInterceptBallistic: function canInterceptBallistic(ship: Ship, weapon: Weapon, ball?: Any) {
+    canInterceptBallistic: function canInterceptBallistic(ship: Ship, weapon: Weapon, ball?: IncomingBallistic) {
         if (window.gamedata.gamephase !== 3) return false; //R1 - Firing phase only
         if (!ship || !weapon || !weapon.weapon || !ball || !ball.fireOrder) return false;
         if (!window.gamedata.isMyShip(ship)) return false;
@@ -3412,7 +3412,7 @@ return {
     /* The eligible part of the current selection, ordered the way the server ranks interceptors in
        compareInterceptAbility: best rating first, faster-recharging first on a tie. Client and
        server therefore agree on what "strongest" means when the greedy fill spends them. */
-    getSelectedInterceptorsFor: function getSelectedInterceptorsFor(ship: Ship, ball: Any) { // TYPE-ODDITY: a fire order, or an IncomingBallistic record (FirePhaseStrategy) - both reach canInterceptBallistic
+    getSelectedInterceptorsFor: function getSelectedInterceptorsFor(ship: Ship, ball: IncomingBallistic) {
         let eligible: Any[] = [];
         for (let i = 0; i < window.gamedata.selectedSystems.length; i++) {
             let weapon = window.gamedata.selectedSystems[i];
@@ -3443,7 +3443,7 @@ return {
     },
 
     /* Why is the INTERCEPT button on this row disabled? Null when it is not. */
-    getInterceptDisabledReason: function getInterceptDisabledReason(ship: Ship, ball: Any) {
+    getInterceptDisabledReason: function getInterceptDisabledReason(ship: Ship, ball: IncomingBallistic) {
         let shotRefusal = window.weaponManager.getShotInterceptRefusal(ball);
         if (shotRefusal) return shotRefusal;
 
@@ -3534,7 +3534,7 @@ return {
 
        A direct-fire (Sweeping) order does carry its declared chance, so that is preferred where it
        exists - it is what the row's own "normal" branches print. */
-    getIncomingShotHitChance: function getIncomingShotHitChance(ball?: Any): number {
+    getIncomingShotHitChance: function getIncomingShotHitChance(ball?: IncomingBallistic): number {
         if (!ball || !ball.fireOrder) return 0;
 
         if (ball.fireOrder.type === 'normal') {
@@ -3576,14 +3576,14 @@ return {
 
        The server behaves the same way: automateIntercept drops any shot whose
        'needed - totalIntercept' is <= 0, so an over-intercepted shot is simply gone. */
-    getRemainingHitChance: function getRemainingHitChance(ball: Any) {
+    getRemainingHitChance: function getRemainingHitChance(ball: IncomingBallistic) {
         let base = window.weaponManager.getIncomingShotHitChance(ball);
         let committed = window.weaponManager.getDeclaredInterception(ball.fireOrder.id, ball.weapon) * 5;
         return base - committed;
     },
 
     /* Commit ONE weapon to ONE shot. Returns the number of orders created. */
-    declareInterceptWith: function declareInterceptWith(ship: Ship, weapon: Weapon, ball: Any) {
+    declareInterceptWith: function declareInterceptWith(ship: Ship, weapon: Weapon, ball: IncomingBallistic) {
         let mode = window.weaponManager.getInterceptModeFor(weapon);
         if (mode === null) return 0;
 
@@ -3650,7 +3650,7 @@ return {
 
     /* Commit the whole eligible selection to ONE named shot - the expanded sub-row's INTERCEPT,
        where the player has been explicit about which shot they mean. */
-    targetBallistic: function targetBallistic(ship: Ship, ball?: Any) {
+    targetBallistic: function targetBallistic(ship: Ship, ball?: IncomingBallistic) {
         if (window.gamedata.gamephase !== 3) return 0;
         if (!ship || !ball) return 0;
 
@@ -3694,28 +3694,28 @@ return {
        on, so nothing is wasted on a shot that is already suppressed, and the click stops early if
        every member is suppressed. Allocation is at WEAPON granularity: a non-split weapon's guns
        all follow it onto the same shot (R4). */
-    allocateIntercept: function allocateIntercept(ship: Ship, members?: Any) {
+    allocateIntercept: function allocateIntercept(ship: Ship, members?: IncomingBallistic[]) {
         if (window.gamedata.gamephase !== 3) return 0;
         if (!ship || !members || members.length === 0) return 0;
 
-        let ordered = members.slice().sort(function (a: Any, b: Any) {
+        let ordered = members.slice().sort(function (a, b) {
             return String(a.fireOrder.id).localeCompare(String(b.fireOrder.id), undefined, { numeric: true });
         });
 
         //One eligibility pass, against the first member: every member of a group shares shooter,
         //weapon, firing mode and geometry, so eligibility cannot differ between them.
-        let eligible = window.weaponManager.getSelectedInterceptorsFor(ship, ordered[0]);
+        let eligible = window.weaponManager.getSelectedInterceptorsFor(ship, firstOf(ordered));
         let declared = 0;
         let focus = 0;
 
         for (let i = 0; i < eligible.length; i++) {
-            while (focus < ordered.length && window.weaponManager.getRemainingHitChance(ordered[focus]) <= 0) {
+            while (focus < ordered.length && window.weaponManager.getRemainingHitChance(itemAt(ordered, focus)) <= 0) {
                 focus++;
             }
             if (focus >= ordered.length) break; //whole group suppressed - spend nothing more
 
             let weapon = eligible[i];
-            let ball = ordered[focus];
+            let ball = itemAt(ordered, focus);
             if (!window.weaponManager.canInterceptBallistic(ship, weapon, ball)) continue;
 
             if (window.weaponManager.declareInterceptWith(ship, weapon, ball) > 0) {
@@ -5493,7 +5493,7 @@ return {
                 id: fireOrder.id,
                 fireOrder: fireOrder,
                 shooter: shooter,
-                weapon: window.shipManager.systems.getSystem(shooter, fireOrder.weaponid)
+                weapon: window.shipManager.systems.getSystem(shooter, fireOrder.weaponid) as Weapon // TYPE-ODDITY: null when the launcher is not found
             };
         });
     },

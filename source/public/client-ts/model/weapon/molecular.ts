@@ -8,7 +8,7 @@
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
-import type { FireOrder } from '../../types/entries';
+import type { FireOrder, IncomingBallistic } from '../../types/entries';
 import { valuesOf } from '../accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -562,7 +562,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	return (this.getRemainingDice() > 0 || this.getRemainingSetDamage() >= window.SLICER_SET_DAMAGE_BLOCK);
     };
 
-    MolecularSlicerBeamL.prototype.declareManualIntercept = function (ship: Ship, ball: Any, mode: Any) {
+    MolecularSlicerBeamL.prototype.declareManualIntercept = function (ship: Ship, ball: IncomingBallistic, mode: Any) {
     	if (!this.canDeclareManualIntercept(ship)) return 0;
 
     	//Buy the engagement unless one is already paid for. addSelfInterceptOrders is the SAME call

@@ -12,15 +12,25 @@ import { mathlib } from '../../../mathlib';
 import type { Point } from '../../../types/geometry';
 import type { ThreeObject } from '../../../types/three';
 import type { Animation, AnimationConstructor } from './Animation';
-import type { MovementEntry } from '../../../types/entries';
+import type { IconMovement } from '../../../types/entries';
+import { firstOf } from '../../../model/accessors';
 import type { ShipIconContainer } from '../../icon/ShipIconContainer';
 import type { ShipIcon } from '../../icon/ShipIcon';
+import type { Offset } from '../../../model/hexagon/Offset';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
+/** Where a replayed hex move turns from: the previous icon movement, or turn 1's start built from `oldFacings`. */
+interface TurnStart {
+    position: IconMovement['position'];
+    facing: number;
+    heading: number | undefined;
+    turn: number;
+}
+
 interface HexAnimation {
-    move: Any;
+    move: IconMovement;
     curve: ThreeObject;
     turnAngle: number;
     startAngle: number;
@@ -218,8 +228,8 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
         if (this.detachMoveToSkipUntil) {
             let detachIndex = -1;
             const targetPos = this.detachMoveToSkipUntil.position;
-            for (let di = 0; di < moves.length; di++) {
-                if (moves[di].position.q === targetPos.q && moves[di].position.r === targetPos.r) {
+            for (const [di, move] of moves.entries()) {
+                if (move.position.q === targetPos.q && move.position.r === targetPos.r) {
                     detachIndex = di;
                     break;
                 }
@@ -230,7 +240,7 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
         }
 
         // Filter out moves that don't actually change anything
-        moves = moves.filter(function (move: MovementEntry, i: number, arr: Any[]) {
+        moves = moves.filter(function (move, i, arr) {
             const prev = i > 0 ? arr[i - 1] : null;
 
             // If no previous, always keep the first
@@ -246,7 +256,7 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
         //Seems to rule out speed 0 units form being animated mainly.
         if (moves.length <= 1) {
             if (window.gamedata.turn == 1 && moves.length == 1) { //Turn 1 needs a special case so that Speed 0 pivots etc aren't skipped.
-                if (moves[0].oldFacings.length == 0) {
+                if (firstOf(moves).oldFacings.length == 0) {
                     return [];
                 }
             } else {
@@ -254,7 +264,7 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
             }
         }
 
-        return moves.map(function (this: ShipMovementAnimation, move: Any, i: number) {
+        return moves.map(function (this: ShipMovementAnimation, move, i) {
             let start;
 
             if (i === 0) {
@@ -262,9 +272,9 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
                     // For Turn 1 only → synthesize a "start" from oldFacings/oldHeadings
                     start = {
                         position: move.position,
-                        facing: move.oldFacings[0],
+                        facing: firstOf(move.oldFacings),
                         heading: (Array.isArray(move.oldHeadings) && move.oldHeadings.length > 0)
-                            ? move.oldHeadings[0]
+                            ? firstOf(move.oldHeadings)
                             : undefined,
                         turn: 0
                     };
@@ -321,7 +331,7 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
         return distance;
     }
 
-    function calculateTurn(startMove: MovementEntry, endMove: MovementEntry): TurnData {
+    function calculateTurn(startMove: TurnStart | null | undefined, endMove: IconMovement): TurnData {
 
         const endFacing = endMove.facing;
         const angleNew = mathlib.hexFacingToAngle(endFacing);
@@ -344,7 +354,7 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
     // Heading equivalent of calculateTurn: drives the direction-of-movement sprite.
     // Mirrors the facing logic (including multi-pivot oldHeadings) so the heading
     // arrow animates in replay instead of freezing at its pre-replay value.
-    function calculateHeadingTurn(startMove: MovementEntry, endMove: Any): TurnData {
+    function calculateHeadingTurn(startMove: TurnStart | null | undefined, endMove: IconMovement): TurnData {
 
         const endHeading = endMove.heading;
         const angleNew = mathlib.hexFacingToAngle(endHeading);
@@ -367,7 +377,7 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
         };
     }
 
-    function buildTurn(endMove: Any, startFacing: number): number {
+    function buildTurn(endMove: IconMovement, startFacing: number): number {
         return buildDirectionTurn(startFacing, endMove.oldFacings, endMove.facing);
     }
 
@@ -407,7 +417,7 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
         return totalTurn;
     }
 
-    function getMovementPoints(this: ShipMovementAnimation, currentHex: Any, nextHex: Any, lastHex: Any): { start: Point; end: Point; control: Point } {
+    function getMovementPoints(this: ShipMovementAnimation, currentHex: Offset, nextHex: Offset | null, lastHex: Offset | null): { start: Point; end: Point; control: Point } {
 
         let start: Point, end: Point, control: Point;
 

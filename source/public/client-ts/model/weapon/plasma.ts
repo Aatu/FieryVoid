@@ -8,6 +8,7 @@
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
+import type { IncomingBallistic } from '../../types/entries';
 import { items, valuesOf } from '../accessors';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -771,7 +772,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
         return this.getShipPoolRemaining() > 0;
     };
 
-    HyperplasmaCutter.prototype.declareManualIntercept = function (ship: Ship, ball: Any, mode: Any) {
+    HyperplasmaCutter.prototype.declareManualIntercept = function (ship: Ship, ball: IncomingBallistic, mode: Any) {
         if (!this.canDeclareManualIntercept(ship)) return 0;
 
         this.fireOrders.push({

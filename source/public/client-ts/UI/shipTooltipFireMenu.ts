@@ -658,7 +658,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
                 let free = Math.max(0, effective - Math.ceil(usedBoxes));
                 if (isCat) budget = free;
                 if (!isCat && Array.isArray(sys.pendingLaunchOrders)) {
-                    sys.pendingLaunchOrders.forEach(function (o: Any) {
+                    sys.pendingLaunchOrders.forEach(function (o) {
                         budget = Math.max(0, budget - parseInt(o.size || 0, 10));
                     });
                 }
@@ -952,7 +952,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
                 // Queued launch orders consume budget only (no physical boxes since
                 // the craft are leaving).
                 if (!isCat && Array.isArray(sys.pendingLaunchOrders)) {
-                    sys.pendingLaunchOrders.forEach(function (o: Any) {
+                    sys.pendingLaunchOrders.forEach(function (o) {
                         budget = Math.max(0, budget - parseInt(o.size || 0, 10));
                     });
                 }
@@ -1340,11 +1340,11 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     target.bayShipClassThisTurn = function (bay: ShipSystem, exceptShipId: Any) {
         let except = exceptShipId != null ? parseInt(exceptShipId, 10) : null;
         let lists = [bay.pendingBayShipDockOrders, bay.pendingBayShipLaunchOrders];
-        for (let l = 0; l < lists.length; l++) {
-            if (!Array.isArray(lists[l])) continue;
-            for (let i = 0; i < lists[l].length; i++) {
-                if (except !== null && parseInt(lists[l][i].shipId, 10) === except) continue;
-                return window.bayOrderClass(lists[l][i]);
+        for (const list of lists) {
+            if (!Array.isArray(list)) continue;
+            for (const order of list) {
+                if (except !== null && parseInt(order.shipId, 10) === except) continue;
+                return window.bayOrderClass(order);
             }
         }
         return null;
@@ -1475,7 +1475,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             if (!carrier || !Array.isArray(carrier.systems)) continue;
             for (const bay of items(carrier.systems)) {
                 if (!window.isDockingBaySystem(bay) || !Array.isArray(bay.pendingBayShipDockOrders)) continue;
-                if (bay.pendingBayShipDockOrders.some(function (o: Any) { return parseInt(o.shipId, 10) === shipId; })) {
+                if (bay.pendingBayShipDockOrders.some(function (o) { return parseInt(o.shipId, 10) === shipId; })) {
                     return { carrier: carrier, bay: bay };
                 }
             }
@@ -1490,10 +1490,10 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         let shipId = parseInt(ship.id, 10);
         for (const carrier of window.gamedata.ships || []) {
             if (!carrier || !Array.isArray(carrier.systems)) continue;
-            carrier.systems.forEach(function (bay: Any) {
+            carrier.systems.forEach(function (bay) {
                 if (!window.isDockingBaySystem(bay) || !Array.isArray(bay.pendingBayShipDockOrders)) return;
                 let before = bay.pendingBayShipDockOrders.length;
-                bay.pendingBayShipDockOrders = bay.pendingBayShipDockOrders.filter(function (o: Any) { return parseInt(o.shipId, 10) !== shipId; });
+                bay.pendingBayShipDockOrders = bay.pendingBayShipDockOrders.filter(function (o) { return parseInt(o.shipId, 10) !== shipId; });
                 if (bay.pendingBayShipDockOrders.length === before) return;
                 bay.pendingBayShipDockOrdersDirty = true;
                 if (typeof bay.refreshHangarTooltip === 'function') bay.refreshHangarTooltip();

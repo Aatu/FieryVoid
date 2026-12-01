@@ -43,16 +43,16 @@ export interface ShipSystemData {
     dockableShipClasses?: Any[];
     sharesDockedPower?: boolean;
     sharesDockedPowerIds?: number[];
-    lcvDocked?: Any; // provisional: an object, or null on blueprints
+    lcvDocked?: DockedLcvRecord | null; // LCV rails; null on blueprints and empty rails
     stowedEdfRadius?: Any; // provisional: bays carrying an EDF Net (published by the server as a number string)
     turnsloaded?: number; // weapons (required on Weapon); read in loops over all systems with a loading time
     // Read by the code, absent from the local data (client-set or rare): provisional.
     autoCapacity?: Any;
     combinesProngs?: Any;
     maxAmount?: Any;
-    shipsAttaching?: Any;
-    pendingBayShipLaunchOrders?: Any;
-    pendingLcvLaunchOrders?: Any;
+    shipsAttaching?: AttachingShipRecord[]; // docking bays: the rides under way (HangarOps.php)
+    pendingBayShipLaunchOrders?: BayShipOrder[]; // client-set: docking bays (hydrated from pendingBayShipLaunchOrder)
+    pendingLcvLaunchOrders?: LcvShipOrder[]; // client-set: LCV rails (hydrated from pendingLcvLaunchOrder)
     critRollMod: number; // set by the ShipSystem constructor when the server omits it (0)
     abductionMaxPower?: number;
     active?: boolean;
@@ -180,24 +180,27 @@ export interface ShipSystemData {
     hasSpecialTargeting?: Any; // provisional: read by generic code, set by some subclasses
     individualNotesTransfer: string; // set by the ShipSystem constructor when the server omits it ("")
     mode2FiredThisTurn?: Any; // provisional: read by generic code, set by some subclasses
-    pendingBayShipDockOrders?: Any; // provisional: read by generic code, set by some subclasses
+    pendingBayShipDockOrders?: BayShipOrder[]; // client-set: docking bays (hydrated from pendingBayShipDockOrder)
 
     // set by the client (never in the data)
     _armourBoost?: Any; // provisional: client-set
     channeled?: Any; // provisional: client-set
     hyachThrusterCut?: Any; // provisional: client-set
-    pendingBayShipDeployStartOrders?: Any; // provisional: client-set
-    pendingBayShipDeployStartOrdersDirty?: Any; // provisional: client-set
+    pendingBayShipDeployStartOrders?: BayShipOrder[]; // client-set
+    pendingBayShipDeployStartOrdersDirty?: boolean; // client-set
+    pendingBayShipDockOrdersDirty?: boolean; // client-set
+    pendingBayShipLaunchOrdersDirty?: boolean; // client-set
+    pendingLcvLaunchOrdersDirty?: boolean; // client-set
     pendingDeployStartOrders?: PendingFlightOrder[]; // client-set
-    pendingDeployStartOrdersDirty?: Any; // provisional: client-set
+    pendingDeployStartOrdersDirty?: boolean; // client-set
     pendingDockOrders?: PendingFlightOrder[]; // client-set
-    pendingDockOrdersDirty?: Any; // provisional: client-set
-    pendingLaunchOrders?: Any; // provisional: client-set
-    pendingLaunchOrdersDirty?: Any; // provisional: client-set
-    pendingLcvDeployStartOrders?: Any; // provisional: client-set
-    pendingLcvDeployStartOrdersDirty?: Any; // provisional: client-set
+    pendingDockOrdersDirty?: boolean; // client-set
+    pendingLaunchOrders?: HangarLaunchOrder[]; // client-set (hydrated from pendingLaunchOrder)
+    pendingLaunchOrdersDirty?: boolean; // client-set
+    pendingLcvDeployStartOrders?: LcvShipOrder[]; // client-set
+    pendingLcvDeployStartOrdersDirty?: boolean; // client-set
     pendingLcvDockOrders?: PendingLcvDockOrder[]; // client-set
-    pendingLcvDockOrdersDirty?: Any; // provisional: client-set
+    pendingLcvDockOrdersDirty?: boolean; // client-set
     reactivated?: Any; // provisional: client-set
     // prototype fields (ShipSystem.prototype)
     draftStateKeys: Any[] | null; // prototype default null; classes that keep draft state set their own
@@ -478,6 +481,43 @@ export interface DockedShipRecord {
 export interface PendingFlightOrder {
     flightId: number;
     count?: number;
+}
+
+/** A docking bay's queued ship order (dock, launch or deploy-start); `thrustLeft` on docks (bayShipOrderFor). */
+export interface BayShipOrder {
+    shipId: number;
+    boxes: number;
+    phpclass: string;
+    thrustLeft?: number;
+}
+
+/** A ship riding into or out of a docking bay this turn (HangarOps::beginBayShipAttach). */
+export interface AttachingShipRecord {
+    shipId: number;
+    phpclass: string;
+    boxes: number;
+    startTurn: number;
+    dir: 'in' | 'out';
+}
+
+/** An LCV's launch or deploy-start order on a rail. */
+export interface LcvShipOrder {
+    shipId: number;
+}
+
+/** The LCV committed to a rail. */
+export interface DockedLcvRecord {
+    shipId: number;
+    dockTurn: number;
+    railDmgAtDock: number;
+}
+
+/** A hangar's fighter launch order (confirm's launch dialog): `size` craft of `phpclass`. */
+export interface HangarLaunchOrder {
+    phpclass: string;
+    size: number;
+    dockedFlightId?: number;
+    direction?: number;
 }
 
 /** An LCV's dock order on a rail. */

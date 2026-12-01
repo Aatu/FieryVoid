@@ -9,7 +9,9 @@ import type { ThreeObject } from '../../types/three';
 import type { Ship } from '../../model/ship';
 import type { GameData } from '../../types/gamedata';
 import type { ShipIcon } from './ShipIcon';
+import type { IconMovement } from '../../types/entries';
 import { valueAt } from '../../model/accessors';
+import type { Offset } from '../../model/hexagon/Offset';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -111,7 +113,7 @@ export class ShipIconContainer {
         }, this);
     }
 
-    getFinalMovementInSameHex(hex: Any): Any[] {
+    getFinalMovementInSameHex(hex: Offset): Any[] {
         return this.iconsAsArray.filter(function (shipIcon) {
             return !window.shipManager.isDestroyed(shipIcon.ship) && shipIcon.getLastMovement().position.equals(hex);
         }, this);
@@ -162,7 +164,7 @@ export class ShipIconContainer {
             return null;
         }
 
-        const previousHex = icon.getMovementBefore(lastMove).position;
+        const previousHex = (icon.getMovementBefore(lastMove) as IconMovement).position; // checked non-null above
 
         // (The legacy code had a commented-out filter here keeping only icons that came from the
         // same previous hex - so every better-initiative icon in the hex counts. See the plan.)

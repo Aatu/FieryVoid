@@ -11,6 +11,7 @@ type Any = any;
 import type { HexCoord } from './geometry';
 import type { Ship } from '../model/ship';
 import type { ShipSystem, Weapon } from '../model/shipSystem';
+import type { Offset } from '../model/hexagon/Offset';
 
 /** One order to fire: `ships[].systems[].fireOrders[]` (also on a flight's craft systems). */
 export interface FireOrder {
@@ -89,6 +90,28 @@ export interface MovementEntry {
     requiredThrust: Array<number | null>;
 }
 
+/** Where a ShipIcon shows a unit (types track, session 27): the fields every icon movement record carries. */
+export interface IconPosition {
+    turn: MovementEntry['turn'];
+    facing: MovementEntry['facing'];
+    heading: MovementEntry['heading'];
+    position: Offset; // an Offset built from the entry's position (a MovementEntry carries a plain HexCoord)
+}
+
+/** One of ShipIcon's own movement records (`ShipIcon.movements`, built by consumeMovement from the ship's MovementEntry
+ *  list): one per hex and turn, with the facings and headings the unit turned through there. */
+export interface IconMovement extends IconPosition {
+    oldFacings: number[];
+    oldHeadings: number[];
+    type?: MovementEntry['type']; // replay records, and records a later entry in the same hex merged into
+    value?: MovementEntry['value'];
+}
+
+/** ShipIcon.defaultPosition: the ship's first movement entry, with its pixel offset. */
+export interface IconDefaultPosition extends IconPosition {
+    offset: { x: number; y: number };
+}
+
 /** One damage record: `systems[].damage[]`. */
 export interface DamageEntry {
     id: number;
@@ -145,12 +168,34 @@ export interface PowerEntry {
 }
 
 /** One incoming ballistic shot (weaponManager.getAllBallisticsAgainst): a fire order with its shooter and launcher.
- *  TYPE-ODDITY: `shooter` is what gamedata.getShip returned and `weapon` null when the launcher is not found. */
+ *  TYPE-ODDITY: `shooter` is what gamedata.getShip returned and `weapon` null when the launcher is not found;
+ *  `weapon` typed as the Weapon every caller treats it as (types track, session 27). */
 export interface IncomingBallistic {
     id: FireOrder['id'];
     fireOrder: FireOrder;
     shooter: Ship;
-    weapon: ShipSystem | null;
+    weapon: Weapon; // TYPE-ODDITY: null when the launcher is not found (read unguarded by most interception code)
+    position?: Offset; // client-set: the ballistics menu's renderTo stores each member's launch hex; getIncomingSourcePos reads it guarded
+}
+
+/** One row of the ballistics menu (ShipTooltipBallisticsMenu's groupByOriginAndHitChange, types track session 27):
+ *  identical shots grouped under a representative, members sorted by fire order id. */
+export interface BallisticGroup {
+    ballistic: IncomingBallistic;
+    members: IncomingBallistic[];
+    amount: number; // set once the grouping is done: the member count
+}
+
+/** What weaponManager.calculataBallisticHitChange prices (types track, session 27): a client-built query naming the
+ *  shot's shooter, weapon and target by id, with its fire order (for a homing re-attack's launch hex). The ballistics
+ *  menu (getBallisticEntry) adds `fireOrderId` and `position`; getIncomingShotHitChance builds it without them. */
+export interface BallisticHitQuery {
+    weaponid: ShipSystem['id'];
+    targetid: FireOrder['targetid'];
+    shooterid: Ship['id'];
+    fireOrder: FireOrder;
+    fireOrderId?: FireOrder['id'];
+    position?: Offset;
 }
 
 /** One damage entry as the fire display shows it: weaponManager.getAll(Pre)FireOrdersForDisplayingAgainst's

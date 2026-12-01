@@ -1,10 +1,16 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Weapon } from '../model/shipSystem';
-import type { FireOrder, IncomingBallistic } from '../types/entries';
+import type { BallisticGroup, FireOrder, IncomingBallistic } from '../types/entries';
 import type { Ship } from '../model/ship';
-import { items } from '../model/accessors';
+import { firstOf, itemAt, items, valueAt } from '../model/accessors';
 import type { ShipIconContainer } from '../renderer/icon/ShipIconContainer';
+
+/** A shooter's heading in the ballistics list and the group keys under it (renderTo). */
+interface BallisticShooterEntry {
+    shooter: Ship;
+    keys: string[];
+}
 type Any = any;
 
 export interface ShipTooltipBallisticsMenu {
@@ -62,7 +68,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
         this.expandedGroups = {};
     } as unknown as ShipTooltipBallisticsMenuConstructor;
 
-    function getBallisticEntry(this: ShipTooltipBallisticsMenu, ball: Any) {
+    function getBallisticEntry(this: ShipTooltipBallisticsMenu, ball: IncomingBallistic) {
         return {
             weaponid: ball.weapon.id,
             targetid: ball.fireOrder.targetid,
@@ -81,7 +87,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        missiles from one rack chasing two different ships genuinely approach from two different
        directions, and the arc tests in canInterceptBallistic have to be given each one's own.
        See HOMING_MISSILE_PLAN.md and weaponManager.getIncomingSourcePos. */
-    function getLaunchHex(this: ShipTooltipBallisticsMenu, ball: Any) {
+    function getLaunchHex(this: ShipTooltipBallisticsMenu, ball: IncomingBallistic) {
         let homingHex = window.weaponManager.getHomingLaunchHex(ball.fireOrder);
         if (homingHex) return homingHex;
         return this.shipIconContainer.getByShip(ball.shooter).getFirstMovementOnTurn(this.turn).position;
@@ -92,9 +98,9 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
     // except for their fire order ids - and those ids are exactly what a manual intercept order has
     // to name. Without them one click on "3x Missile" could not say which missile it meant.
     function groupByOriginAndHitChange(this: ShipTooltipBallisticsMenu, ballistics: IncomingBallistic[]) {
-        let listObject: Any = {};
+        let listObject: Record<string, BallisticGroup> = {};
 
-        ballistics.forEach((ballistic: Any) => {
+        ballistics.forEach((ballistic) => {
             //const key = ballistic.shooter.id + '-' +  ballistic.weapon.displayName + '-' + weaponManager.calculataBallisticHitChange(getBallisticEntry.call(this, ballistic));
 			//let's differentiate by mode as well!
 			//...and by LAUNCH HEX. Grouped shots are treated as interchangeable - one eligibility
@@ -126,15 +132,15 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
                 listObject[key] = {
                     ballistic,
                     members: [ballistic]
-                }
+                } as BallisticGroup // amount is set once the grouping is done
             }
         }, this)
 
         Object.keys(listObject).forEach(function (key) {
-            listObject[key].members.sort(function (a: Any, b: Any) {
+            valueAt(listObject, key).members.sort(function (a, b) {
                 return String(a.fireOrder.id).localeCompare(String(b.fireOrder.id), undefined, { numeric: true });
             });
-            listObject[key].amount = listObject[key].members.length;
+            valueAt(listObject, key).amount = valueAt(listObject, key).members.length;
         });
 
         return listObject;
@@ -188,12 +194,12 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
 
         // Collect the weapon-groups under their shooter, preserving the order they came out of
         // getAllBallisticsAgainst so the list is stable between renders.
-        let byShooter: Any[] = [];
+        let byShooter: BallisticShooterEntry[] = [];
         Object.keys(grouped).forEach(function (key) {
-            let shooter = grouped[key].ballistic.shooter;
-            let entry: Any = null;
-            for (let i = 0; i < byShooter.length; i++) {
-                if (byShooter[i].shooter.id === shooter.id) { entry = byShooter[i]; break; }
+            let shooter = valueAt(grouped, key).ballistic.shooter;
+            let entry: BallisticShooterEntry | null = null;
+            for (const candidate of byShooter) {
+                if (candidate.shooter.id === shooter.id) { entry = candidate; break; }
             }
             if (!entry) {
                 entry = { shooter: shooter, keys: [] };
@@ -209,10 +215,10 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
                 .attr('title', shooterEntry.shooter.name); //the full name, when the column ellipsises it
             window.jQuery(".incoming", element).append(shipElement);
 
-            shooterEntry.keys.forEach(function (this: ShipTooltipBallisticsMenu, key: Any) {
-                let ball = grouped[key].ballistic;
-                const amount = grouped[key].amount;
-                const members = grouped[key].members;
+            shooterEntry.keys.forEach(function (this: ShipTooltipBallisticsMenu, key) {
+                let ball = valueAt(grouped, key).ballistic;
+                const amount = valueAt(grouped, key).amount;
+                const members = valueAt(grouped, key).members;
                 let ballElement = window.jQuery(template);
 
                 let ballisticEntry = getBallisticEntry.call(this, ball);
@@ -223,7 +229,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
                 // order, so members of one row can differ (HOMING_MISSILE_PLAN.md). The group key
                 // already includes it, so in practice they agree - but nothing downstream should
                 // depend on that.
-                members.forEach(function (this: ShipTooltipBallisticsMenu, member: Any) { member.position = getLaunchHex.call(this, member); }, this);
+                members.forEach(function (this: ShipTooltipBallisticsMenu, member) { member.position = getLaunchHex.call(this, member); }, this);
 
                 // Set correct firing mode, so every per-mode figure read below (damage, range, hit
                 // chance) is the one this SHOT was declared with.
@@ -354,18 +360,18 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
                 // flight has no stored hit chance at all (tac_fireorder has no `chance` column and its
                 // `needed` stays 0 until the shot resolves), so the raw expression reads 0% for every
                 // missile on the board.
-                let interceptD20 = members.map(function (member: Any) {
+                let interceptD20 = members.map(function (member) {
                     return window.weaponManager.getDeclaredInterception(member.fireOrder.id, member.weapon);
                 });
-                let memberBase = members.map(function (member: Any) {
+                let memberBase = members.map(function (member) {
                     return window.weaponManager.getIncomingShotHitChance(member);
                 });
-                let committedD20 = interceptD20.reduce(function (sum: Any, v: Any) { return sum + v; }, 0);
+                let committedD20 = interceptD20.reduce(function (sum, v) { return sum + v; }, 0);
                 // NOT floored at 0 (user direction, 2026-08-20) - see getRemainingHitChance. An
                 // over-intercepted shot reads "-25%", which is the only way the column can say
                 // "you have already spent more than this shot was worth".
-                let remaining = members.map(function (member: Any, i: Any) {
-                    return memberBase[i] - interceptD20[i] * 5;
+                let remaining = members.map(function (member, i) {
+                    return itemAt(memberBase, i) - itemAt(interceptD20, i) * 5;
                 });
 
                 let displayMin = minHitchance;
@@ -399,7 +405,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
                 // answer is the same for every member of a group - they share shooter, weapon, mode and
                 // geometry - so it is asked once and reused by the sub-rows.
                 let offer = this.canOfferIntercept()
-                    ? window.weaponManager.getInterceptDisabledReason(this.selectedShip, members[0])
+                    ? window.weaponManager.getInterceptDisabledReason(this.selectedShip, firstOf(members))
                     : undefined;
 
                 if (offer !== undefined) {
@@ -466,7 +472,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
                 // tooltip delegation attached above covers them too. Each names the weapon rather
                 // than "Shot 1 / Shot 2" - which shot it is only matters inside its own tooltip.
                 if (amount > 1 && this.expandedGroups[key]) {
-                    members.forEach(function (this: ShipTooltipBallisticsMenu, member: Any, index: Any) {
+                    members.forEach(function (this: ShipTooltipBallisticsMenu, member, index) {
                         let subElement = window.jQuery(template);
                         subElement.addClass('ballsub');
 
@@ -480,8 +486,8 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
 
                         let subTip = 'Shot ' + (index + 1) + ' of ' + amount
                             + '\nHit chance: ' + memberBase[index] + '%';
-                        if (interceptD20[index] > 0) {
-                            subTip += '\n• Declared interception: -' + (interceptD20[index] * 5) + '%';
+                        if (itemAt(interceptD20, index) > 0) {
+                            subTip += '\n• Declared interception: -' + (itemAt(interceptD20, index) * 5) + '%';
                         }
                         if (offer !== undefined) {
                             subTip += '\n' + ((offer === null)
@@ -490,7 +496,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
                         }
                         subHit.addClass('hit-chance-tooltip').attr('data-tooltip', subTip);
 
-                        if (interceptD20[index] > 0) subHit.addClass('intercepted');
+                        if (itemAt(interceptD20, index) > 0) subHit.addClass('intercepted');
 
                         // A sub-row is an explicit choice, so it commits everything eligible to THAT
                         // shot - no greedy fill.
@@ -535,7 +541,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        Equal ends collapse to a single number rather than reading "93-93%". Every caller today also
        guards on lo !== hi itself, so this is belt and braces - but a range of one is never the right
        thing to print, and the caller that did print it is how this was found. */
-    function joinRange(lo?: number | null, hi?: Any) {
+    function joinRange(lo?: number | null, hi?: number) {
         if (lo === null || lo === undefined || lo === hi) return hi + '%';
         return (lo < 0) ? lo + '%-' + hi + '%' : lo + '-' + hi + '%';
     }
@@ -545,9 +551,9 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        combined fire) may say so by implementing getIncomingShotCount(fireOrder). Everything else is
        untouched: a bare `|| 1` fallback would be wrong for the Molecular Slicer, whose orders carry
        DICE in ->shots, which is why this is opt-in rather than a sum of ->shots. */
-    function shotsInGroup(weapon: Weapon, members: Any) {
+    function shotsInGroup(weapon: Weapon, members: IncomingBallistic[]) {
         if (!weapon || typeof weapon.getIncomingShotCount !== "function") return members.length;
-        return members.reduce(function (total: Any, member: Any) {
+        return members.reduce(function (total, member) {
             let n = parseInt(weapon.getIncomingShotCount(member.fireOrder), 10);
             return total + ((isNaN(n) || n < 1) ? 1 : n);
         }, 0);
@@ -591,16 +597,16 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        this replaces summed every shot the weapon had made against this target regardless of which
        group it fell into, so a Slicer whose shots landed in two groups over-counted in both. It
        also never mentioned the set-damage half of the allocation at all.) */
-    function diceSuffix(weapon: Weapon, members: Any) {
+    function diceSuffix(weapon: Weapon, members: IncomingBallistic[]) {
         if (weapon && typeof weapon.getIncomingDiceText === "function") {
-            let text = weapon.getIncomingDiceText(members.map(function (member: Any) { return member.fireOrder; }));
+            let text = weapon.getIncomingDiceText(members.map(function (member) { return member.fireOrder; }));
             return text ? ' (' + text + ')' : '';
         }
         if (!weapon || !weapon.data || !weapon.data["Offensive Dice"]) return '';
 
         let dice = 0;
         let setDam = 0;
-        members.forEach(function (member: Any) {
+        members.forEach(function (member) {
             dice += member.fireOrder.shots || 0;
             setDam += getOrderSetDamage(weapon, member.fireOrder);
         });
@@ -640,7 +646,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
 
     // The ▶ / ▼ toggle. Only a real group has anything to open; a single-shot row keeps an empty
     // span so its text still lines up with the grouped rows around it.
-    function renderDisclosure(this: ShipTooltipBallisticsMenu, rowElement: Any, groupKey: Any, amount: Any) {
+    function renderDisclosure(this: ShipTooltipBallisticsMenu, rowElement: Any, groupKey: string, amount: number) {
         let expand = window.jQuery(".ballexpand", rowElement);
 
         if (amount <= 1) {

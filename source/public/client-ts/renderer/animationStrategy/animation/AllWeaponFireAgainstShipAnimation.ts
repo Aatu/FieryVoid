@@ -21,7 +21,7 @@ import type { AnimationConstructor } from './Animation';
 import type { GameData } from '../../../types/gamedata';
 import type { Ship } from '../../../model/ship';
 import type { DisplayedDamage, FireOrder, IncomingFire } from '../../../types/entries';
-import { firstOf, valueAt } from '../../../model/accessors';
+import { firstOf, lastOf, valueAt } from '../../../model/accessors';
 import type { ShipIconContainer } from '../../icon/ShipIconContainer';
 import type { ShipIcon } from '../../icon/ShipIcon';
 
@@ -670,7 +670,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
 
     function getShipPositionAtTime(this: AllWeaponFireAgainstShipAnimation, icon: ShipIcon, time: number): Point {
         if (!this.prefire && icon.preFireMovements && icon.preFireMovements.length > 0) {
-            const lastMove = icon.preFireMovements[icon.preFireMovements.length - 1];
+            const lastMove = lastOf(icon.preFireMovements);
             return coordinateConverter.fromHexToGame(lastMove.position);
         }
         if (this.shiftedTo && this.shiftedTo[icon.shipId]) {

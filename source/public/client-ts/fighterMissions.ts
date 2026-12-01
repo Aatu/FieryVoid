@@ -259,7 +259,7 @@ return {
 	},
 
 	//⚠️ MIRROR PAIR with FighterMissions::isDefensiveIntercept (weaponManager.canInterceptBallistic)
-	isDefensiveIntercept: function isDefensiveIntercept(ship: Ship, turn: Any) {
+	isDefensiveIntercept: function isDefensiveIntercept(ship: Ship, turn: number) {
 		if (!this.isEligible(ship)) return false;
 		return this.missionOn(ship, turn).m === 'DEFINT';
 	},

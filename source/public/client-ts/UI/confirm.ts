@@ -9,7 +9,7 @@
 import { legacyBareGlobal } from '../legacyCompat';
 import type { Ship, ShipBlueprint } from '../model/ship';
 import type { Fighter, ShipSystem } from '../model/shipSystem';
-import { getSystemArray, itemAt, valuesOf } from '../model/accessors';
+import { firstOf, getSystemArray, itemAt, valuesOf } from '../model/accessors';
 import type { ShipLevelRow } from '../types/officers';
 import type { HangarUsageEntry } from '../types/system';
 
@@ -3171,7 +3171,7 @@ return {
 
         let rowData: Any[] = [];
         rails.forEach(function (rail: ShipSystem) {
-            let lcvId = parseInt(rail.pendingLcvDeployStartOrders[0].shipId, 10);
+            let lcvId = parseInt(firstOf(rail.pendingLcvDeployStartOrders).shipId, 10);
             let lcv = lcvId ? window.gamedata.getShip(lcvId) : null;
             let name = (lcv && lcv.name) ? lcv.name : 'LCV';
             //Location-keyed label ("LCV Rail Forward 1" …) shared with all dialogs.
@@ -3399,7 +3399,7 @@ return {
         let queuedHere: Any = {};
         carrier.systems.forEach(function (bay: ShipSystem) {
             if (!window.HangarShared.isDockingBaySys(bay) || !Array.isArray(bay.pendingBayShipDockOrders)) return;
-            bay.pendingBayShipDockOrders.forEach(function (o: Any) {
+            bay.pendingBayShipDockOrders.forEach(function (o) {
                 let qid = parseInt(o.shipId, 10);
                 queuedHere[qid] = true;
                 if (rows.some(function (r: Any) { return parseInt(r.ship.id, 10) === qid; })) return;
@@ -3416,7 +3416,7 @@ return {
         //moves this turn's queued LAUNCHES have already spent from the per-class rate.
         function baseFor(bay: ShipSystem) {
             let free = window.bayFreeBoxesForShips(carrier, bay, null);
-            (bay.pendingBayShipDockOrders || []).forEach(function (o: Any) {
+            (bay.pendingBayShipDockOrders || []).forEach(function (o) {
                 if (rowIds[parseInt(o.shipId, 10)]) free += window.bayOrderBoxes(o);
             });
             return { free: free, used: (bay.pendingBayShipLaunchOrders || []).length };
@@ -3629,7 +3629,7 @@ return {
         let rows: Any[] = [];
         carrier.systems.forEach(function (bay: ShipSystem) {
             if (!window.HangarShared.isDockingBaySys(bay) || !Array.isArray(bay.pendingBayShipDeployStartOrders)) return;
-            bay.pendingBayShipDeployStartOrders.forEach(function (o: Any) {
+            bay.pendingBayShipDeployStartOrders.forEach(function (o) {
                 let s = window.gamedata.getShip(o.shipId);
                 if (s) rows.push({ ship: s, boxes: parseInt(o.boxes || 0, 10) });
             });
@@ -3941,7 +3941,7 @@ return {
         function presetFor(hangar: ShipSystem, matchFn: Any) {
             let n = 0;
             if (Array.isArray(hangar.pendingLaunchOrders)) {
-                hangar.pendingLaunchOrders.forEach(function (o: Any) { if (o && matchFn(o)) n += parseInt(o.size || 0, 10); });
+                hangar.pendingLaunchOrders.forEach(function (o) { if (o && matchFn(o)) n += parseInt(o.size || 0, 10); });
             }
             return n;
         }
@@ -5038,7 +5038,7 @@ return {
                 });
             }
             if (Array.isArray(sys.pendingLaunchOrders)) {
-                sys.pendingLaunchOrders.forEach(function (o: Any) {
+                sys.pendingLaunchOrders.forEach(function (o) {
                     budgetUsed += parseInt(o.size || 0, 10);
                 });
             }
@@ -5152,7 +5152,7 @@ return {
             fighterClaim: function (bay: ShipSystem) {
                 if ((computePerHangarUsage().get(bay.id) || 0) > 0) return true;
                 let launching = Array.isArray(bay.pendingLaunchOrders)
-                    && bay.pendingLaunchOrders.some(function (o: Any) { return parseInt((o && o.size) || 0, 10) > 0; });
+                    && bay.pendingLaunchOrders.some(function (o) { return parseInt((o && o.size) || 0, 10) > 0; });
                 return launching || (Array.isArray(bay.pendingDockOrders) && bay.pendingDockOrders.some(function (o) {
                     return !rowFlightIds.has(parseInt(o.flightId, 10)) && parseInt((o && o.count) || 0, 10) > 0;
                 }));

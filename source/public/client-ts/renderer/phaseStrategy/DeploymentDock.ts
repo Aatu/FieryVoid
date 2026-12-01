@@ -622,7 +622,7 @@ export function createDeploymentDock() {
             if (window.shipManager.systems.isDestroyed(carrier, s)) return false;
             if (s.lcvDocked && s.lcvDocked.shipId) return false;
             if (Array.isArray(s.pendingLcvDeployStartOrders)) {
-                let blocked = s.pendingLcvDeployStartOrders.some(function (o: Any) {
+                let blocked = s.pendingLcvDeployStartOrders.some(function (o) {
                     return parseInt(o.shipId, 10) !== parseInt(reclaimLcvId, 10);
                 });
                 if (blocked) return false;
@@ -698,7 +698,7 @@ export function createDeploymentDock() {
             s.systems.forEach(function (sys: ShipSystem) {
                 if (!isLCVRailSys(sys) || !Array.isArray(sys.pendingLcvDeployStartOrders)) return;
                 let before = sys.pendingLcvDeployStartOrders.length;
-                sys.pendingLcvDeployStartOrders = sys.pendingLcvDeployStartOrders.filter(function (o: Any) {
+                sys.pendingLcvDeployStartOrders = sys.pendingLcvDeployStartOrders.filter(function (o) {
                     return parseInt(o.shipId, 10) !== lcvId;
                 });
                 if (sys.pendingLcvDeployStartOrders.length !== before) {
@@ -750,7 +750,7 @@ export function createDeploymentDock() {
     function bayFreeDeployBoxes(bay: ShipSystem, reclaimShipId?: number) {
         let free = hangarFreeBoxes(bay);
         if (reclaimShipId != null && Array.isArray(bay.pendingBayShipDeployStartOrders)) {
-            bay.pendingBayShipDeployStartOrders.forEach(function (o: Any) {
+            bay.pendingBayShipDeployStartOrders.forEach(function (o) {
                 if (parseInt(o.shipId, 10) === parseInt(reclaimShipId, 10)) free += parseInt(o.boxes || 0, 10);
             });
         }
@@ -793,7 +793,7 @@ export function createDeploymentDock() {
             s.systems.forEach(function (sys: ShipSystem) {
                 if (!HS.isDockingBaySys(sys) || !Array.isArray(sys.pendingBayShipDeployStartOrders)) return;
                 let before = sys.pendingBayShipDeployStartOrders.length;
-                sys.pendingBayShipDeployStartOrders = sys.pendingBayShipDeployStartOrders.filter(function (o: Any) {
+                sys.pendingBayShipDeployStartOrders = sys.pendingBayShipDeployStartOrders.filter(function (o) {
                     return parseInt(o.shipId, 10) !== shipId;
                 });
                 if (sys.pendingBayShipDeployStartOrders.length !== before) {

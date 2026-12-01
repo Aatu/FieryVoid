@@ -4,6 +4,7 @@ import { coordinateConverter } from '../../../lib/coordinateConverter';
 import type { Point } from '../../../types/geometry';
 import type { ShipSystem, Weapon } from '../../../model/shipSystem';
 import type { ShipIcon } from '../../icon/ShipIcon';
+import { lastOf } from '../../../model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -25,15 +26,15 @@ export const FireAnimationHelper = {
         const forcedMoves = icon.preFireMovements || [];
 
         if (weapon.preFires || (fireOrder && fireOrder.type === 'prefiring')) {
-            const pulls = forcedMoves.filter(function (move: Any) { return move.type === 'gravity'; });
+            const pulls = forcedMoves.filter(function (move) { return move.type === 'gravity'; });
             if (pulls.length > 0) {
-                return coordinateConverter.fromHexToGame(pulls[pulls.length - 1].position);
+                return coordinateConverter.fromHexToGame(lastOf(pulls).position);
             }
             return coordinateConverter.fromHexToGame(icon.getEndMovementOnTurn(turn).position);
         }
 
         if (forcedMoves.length > 0) {
-            return coordinateConverter.fromHexToGame(forcedMoves[forcedMoves.length - 1].position);
+            return coordinateConverter.fromHexToGame(lastOf(forcedMoves).position);
         }
 
         return FireAnimationHelper.getShipPositionAtTime(icon, time, movementAnimations);

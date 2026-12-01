@@ -22,7 +22,7 @@ import { AnimationStrategy } from './AnimationStrategy';
 import type { Ship } from '../../model/ship';
 import type { FireOrder, IncomingFire, MovementEntry } from '../../types/entries';
 import type { GameData } from '../../types/gamedata';
-import { getSystemArray } from '../../model/accessors';
+import { getSystemArray, lastOf } from '../../model/accessors';
 import type { ShipMovementAnimation } from './animation/ShipMovementAnimation';
 import type { AnimationConstructor } from './animation/Animation';
 import type { FlightIcon } from '../icon/FlightIcon';
@@ -407,7 +407,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         shipList.forEach(function (this: ReplayAnimationStrategy, ship) {
             let icon = this.shipIconContainer.getByShip(ship);
             if (!icon || !icon.preFireMovements) return;
-            let pulls = icon.preFireMovements.filter(function (m: Any) { return m.type === 'gravity'; });
+            let pulls = icon.preFireMovements.filter(function (m) { return m.type === 'gravity'; });
             if (pulls.length === 0) return;
 
             let startBase = icon.getEndMovementOnTurn(this.turn) || icon.getLastMovementOnTurn(this.turn);
@@ -574,8 +574,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                         let ownHexOrders = hexes.map(function (h: Any) { return h.fireOrder; })
                             .filter(function (order: FireOrder) { return order; });
 
-                        for (let i in shooterIcon.preFireMovements) {
-                            let movement = shooterIcon.preFireMovements[i];
+                        for (const movement of shooterIcon.preFireMovements) {
 
                             if (!isOwnHexPreFireMove(movement, ownHexOrders)) {
                                 continue;
@@ -657,8 +656,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                         heading: startBase.heading
                     };
 
-                    for (let i in preFireMovements) {
-                        let movement = preFireMovements[i]; // Look through movements identified as preFire
+                    for (const movement of preFireMovements) { // Look through movements identified as preFire
 
                         // Skip movements already animated in the hex-targeted pass
                         if (handledMovements.indexOf(movement.id) !== -1) {
@@ -992,7 +990,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         // pre-fire effect is shot at where it ENDED UP, so point at the last pre-fire position
         // rather than at where the movement animation has it.
         if (icon.preFireMovements && icon.preFireMovements.length > 0) {
-            let lastMove = icon.preFireMovements[icon.preFireMovements.length - 1];
+            let lastMove = lastOf(icon.preFireMovements);
             return window.coordinateConverter.fromHexToGame(lastMove.position);
         }
 
