@@ -2945,8 +2945,9 @@ getActiveShipName: function getActiveShipName() {
         for (let i in jsonShips) {
             let json = jsonShips[i];
             const pos = i as unknown as number; // a for...in key (string): indexes the array the same way
-            let existing = (window.gamedata.ships[pos] && window.gamedata.ships[pos]!.id == json.id)
-                ? window.gamedata.ships[pos]
+            const atPos = window.gamedata.ships[pos];
+            let existing = (atPos && atPos.id == json.id)
+                ? atPos
                 : window.gamedata.getShip(json.id);
 
             if (!existing || !existing.phpclass) continue;

@@ -277,9 +277,9 @@ export function createShipPower() {
 		let off = window.shipManager.power.isOffline(ship, system);
 
 		if (window.shipManager.criticals.hasCritical(system, "OutputReducedOneTurn")) {
-			for (let j = 0; j < system.criticals.length; j++) {
-				if (system.criticals[j]!.phpclass == "OutputReducedOneTurn") {
-					if (system.criticals[j]!.turn == window.gamedata.turn - 1 || system.criticals[j]!.turn == window.gamedata.turn) {
+			for (const crit of items(system.criticals)) {
+				if (crit.phpclass == "OutputReducedOneTurn") {
+					if (crit.turn == window.gamedata.turn - 1 || crit.turn == window.gamedata.turn) {
 						systemwindow.addClass("forcedoffline");
 					}
 				}

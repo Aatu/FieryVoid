@@ -1,3 +1,4 @@
+import { valuesOf } from './model/accessors';
 // Port of client/damage.js (published as window.damageManager on game.php and gamelobby.php).
 // shipManager is still legacy, read from window at call time.
 
@@ -13,8 +14,7 @@ export const damageManager = {
         if (system == null) {
             throw new Error("system null");
         }
-        for (const i in system.damage) {
-            const damageEntry = system.damage[i];
+        for (const damageEntry of valuesOf(system.damage)) {
 
             const d = damageEntry.damage - damageEntry.armour;
             //if (d < 0) d = 0; //healing is possible!
@@ -31,8 +31,7 @@ export const damageManager = {
         if (!system) return null;
         let turnDestroyed: number | null = null;
 
-        for (const i in system.damage) {
-            const damageEntry = system.damage[i];
+        for (const damageEntry of valuesOf(system.damage)) {
 
             //can undestroy - so return LAST destroyed... and look for undestroyed, too!
             if (damageEntry.destroyed) {

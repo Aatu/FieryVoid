@@ -8,6 +8,7 @@
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { ShipSystem } from '../shipSystem';
 import type { FireOrder } from '../../types/entries';
+import { valuesOf } from '../accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -643,8 +644,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
 
     ParticleRepeater.prototype.getShotsFired = function () {
         let shots = 0;
-        for (let i in this.fireOrders) {
-            let order = this.fireOrders[i];
+        for (const order of valuesOf(this.fireOrders)) {
             shots += order.shots;
         }
 
@@ -900,8 +900,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
 
     //Parse "MTP|<hit5>|<shots>|<dmg5>" from this turn's normal order (if any) back into the fields.
     MinorThoughtPulsar.prototype.restoreBoostsFromOrder = function () {
-        for (let i in this.fireOrders) {
-            let fo = this.fireOrders[i];
+        for (const fo of valuesOf(this.fireOrders)) {
             if (fo.weaponid != this.id || fo.turn != window.gamedata.turn || fo.type != 'normal') continue;
             if (!fo.notes || fo.notes.indexOf('MTP') !== 0) continue;
             let segs = fo.notes.split('|');
@@ -937,8 +936,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
 
     /* Keep any already-declared normal order's notes in sync after the menu changes the allocation. */
     MinorThoughtPulsar.prototype.updateBoostNotes = function () {
-        for (let i in this.fireOrders) {
-            let fo = this.fireOrders[i];
+        for (const fo of valuesOf(this.fireOrders)) {
             if (fo.weaponid == this.id && fo.turn == window.gamedata.turn && fo.type == 'normal') {
                 fo.notes = this.getBoostNotes();
             }

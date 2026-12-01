@@ -19,7 +19,7 @@ import type { Ship } from '../../model/ship';
 import type { ShipSystem } from '../../model/shipSystem';
 import type { FireOrder } from '../../types/entries';
 import type { GameData } from '../../types/gamedata';
-import { getLastMove } from '../../model/accessors';
+import { getLastMove, valuesOf } from '../../model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -1777,8 +1777,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 		if (replay) {
 			//if (ballistic.damageclass === 'PersistentEffectPlasma' && ballistic.targetid === -1) return;
 			if (weapon?.alwaysHideFireOrders && window.gamedata.getPlayerTeam() !== shooter.team) {
-				for (let i in weapon.fireOrders) {
-					let otherBall = weapon.fireOrders[i];
+				for (const otherBall of valuesOf(weapon.fireOrders)) {
 					if (otherBall.damageclass == "SecondAttack") {
 						hideTargetAlways = false; //stays false effecitvely
 						break;

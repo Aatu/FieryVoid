@@ -38,8 +38,7 @@ return {
     sumParam: function sumParam(system?: Any, phpclass?: Any) {
         if (!system || !system.criticals) return 0;
         let total = 0;
-        for (let i in system.criticals) {
-            let crit = system.criticals[i];
+        for (const crit of valuesOf(system.criticals)) {
             if (crit.phpclass !== phpclass) continue;
             if (crit.inEffect === false) continue;
             if (Number(crit.turn) + 1 !== Number(window.gamedata.turn)) continue;

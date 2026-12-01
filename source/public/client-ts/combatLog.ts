@@ -200,8 +200,7 @@ return {
             if (window.combatLog.critsShown[target.id]?.includes(craft.id)) continue;
 
             let dropped = false;
-            for (let c in craft.criticals) {
-                let crit = craft.criticals[c];
+            for (const crit of valuesOf(craft.criticals)) {
                 if (crit.phpclass === 'DisengagedFighter' && Number(crit.turn) === Number(fire.turn)) {
                     dropped = true;
                     break;

@@ -2484,8 +2484,8 @@ return {
 		window.$(".ship.bought .remove").bind("click", function (this: Any, e: Any) {
 			let id = window.$(this).closest(".ship").data('shipindex');
 
-			for (let i in window.gamedata.ships) {
-				if (window.gamedata.ships[i]!.id == id) { // for...in skips holes
+			for (const [i, fleetShip] of Object.entries(window.gamedata.ships)) { // string keys and holes skipped, as for...in
+				if (fleetShip.id == id) {
 					window.gamedata.ships.splice(i as Any, 1); // TYPE-ODDITY: a for...in key (string)
 					break;
 				}
@@ -4319,9 +4319,9 @@ return {
 
 		//Remove old row from the Fleet List first - updateFleet re-adds it at the end.
 		let id = ship.id;
-		for (let i in window.gamedata.ships) {
-			if (window.gamedata.ships[i]!.id == id) { // for...in skips holes
-				delete window.gamedata.ships[i];
+		for (const [i, fleetShip] of Object.entries(window.gamedata.ships)) { // string keys and holes skipped, as for...in
+			if (fleetShip.id == id) {
+				delete window.gamedata.ships[i as unknown as number]; // the for...in-style string key addresses the same entry
 				break;
 			}
 		}
@@ -4941,9 +4941,9 @@ return {
 
 		//Remove old ship from Fleet List first
 		let id = ship.id;
-		for (let i in window.gamedata.ships) {
-			if (window.gamedata.ships[i]!.id == id) { // for...in skips holes
-				delete window.gamedata.ships[i];
+		for (const [i, fleetShip] of Object.entries(window.gamedata.ships)) { // string keys and holes skipped, as for...in
+			if (fleetShip.id == id) {
+				delete window.gamedata.ships[i as unknown as number]; // the for...in-style string key addresses the same entry
 				break;
 			}
 		}

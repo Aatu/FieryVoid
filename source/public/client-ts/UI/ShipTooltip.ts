@@ -2345,8 +2345,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     // (turnend = T+1) and active on T+1, so match crit.turn + 1 === current turn.
     function uncontrolledInEffect(firstFighter?: Any) {
         if (!firstFighter || !firstFighter.criticals) return false;
-        for (let i in firstFighter.criticals) {
-            let crit = firstFighter.criticals[i];
+        for (const crit of valuesOf(firstFighter.criticals)) {
             if (crit.phpclass === "Uncontrolled" && (crit.turn + 1) === window.gamedata.turn) {
                 return true;
             }
@@ -2360,8 +2359,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
        sample fighter, which is where EdfExposure hangs every flight-wide record. */
     function edfGroundedInEffect(firstFighter?: Any) {
         if (!firstFighter || !firstFighter.criticals) return false;
-        for (let i in firstFighter.criticals) {
-            let crit = firstFighter.criticals[i];
+        for (const crit of valuesOf(firstFighter.criticals)) {
             if (crit.phpclass === "EdfFighterGrounded" && (crit.turn + 1) === window.gamedata.turn) {
                 return true;
             }

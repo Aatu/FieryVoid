@@ -31,8 +31,7 @@ export function createShipCriticals() {
 
     countCriticalOnTurn: function countCriticalOnTurn(system?: Any, name?: Any, turn?: Any) {
         let amount = 0;
-        for (let i in system.criticals) {
-            let crit = system.criticals[i];
+        for (const crit of valuesOf(system.criticals)) {
             if (crit.phpclass == name && 
 			  //crit.turn == turn
 			  ( (crit.turn <= turn) && ( (crit.turnend == 0) || (crit.turnend >= turn) ) )
@@ -44,8 +43,7 @@ export function createShipCriticals() {
     },
 
     hasCriticalOnTurn: function hasCriticalOnTurn(system?: Any, name?: Any, turn?: Any) {
-        for (let i in system.criticals) {
-            let crit = system.criticals[i];
+        for (const crit of valuesOf(system.criticals)) {
             if (crit.phpclass == name && 
 			  //crit.turn == turn
 			  ( (crit.turn <= turn) && ( (crit.turnend == 0) || (crit.turnend >= turn) ) )
@@ -58,8 +56,7 @@ export function createShipCriticals() {
 
     //Called by CombatLog to see if damage has caused a critical hit
     sufferedCritThisTurn: function sufferedCritThisTurn(system?: Any, turn?: Any) {
-        for (let i in system.criticals) {
-            let crit = system.criticals[i];
+        for (const crit of valuesOf(system.criticals)) {
             if (crit.turn == turn){ //Could also add a check to exempt some crit types if they are causing confusion in Log
                 return true;
             }
@@ -69,8 +66,7 @@ export function createShipCriticals() {
 
 
     getCritical: function getCritical(system?: Any, name?: Any) {
-        for (let i in system.criticals) {
-            let crit = system.criticals[i];
+        for (const crit of valuesOf(system.criticals)) {
             if ((crit.phpclass == name) && ( (crit.turn <= window.gamedata.turn) && ( (crit.turnend == 0) || (crit.turnend >= window.gamedata.turn) ) ) ) return crit;
         }
 
@@ -80,8 +76,7 @@ export function createShipCriticals() {
 	/*gets all CURRENT criticals*/
 	getAllCriticals: function getAllCriticals(system?: Any, turn: Any = window.gamedata.turn) {
 		let critArray = Array();
-        for (let i in system.criticals) {
-            let crit = system.criticals[i];
+        for (const crit of valuesOf(system.criticals)) {
             if ( (crit.turn <= turn) && ( (crit.turnend == 0) || (crit.turnend >= turn) ) ) {
 				critArray.push(crit);
 			}
@@ -93,8 +88,7 @@ export function createShipCriticals() {
 
     hasCriticals: function hasCriticals(system?: Any) {
         //return system.criticals.length > 0;
-        for (let i in system.criticals) {
-            let crit = system.criticals[i];
+        for (const crit of valuesOf(system.criticals)) {
             if ( (crit.turn <= window.gamedata.turn) && ( (crit.turnend == 0) || (crit.turnend >= window.gamedata.turn) ) )
 			{
                 return true;
@@ -106,8 +100,7 @@ export function createShipCriticals() {
 	//New function to give more fleixbility for system icon healthbar - 01/25 DK
     hasCriticalsIcon: function hasCriticalsIcon(system?: Any) {
         //return system.criticals.length > 0;
-        for (let i in system.criticals) {
-            let crit = system.criticals[i];
+        for (const crit of valuesOf(system.criticals)) {
             if ( (crit.turn <= window.gamedata.turn) && (( (crit.turnend == 0) || (crit.turnend >= window.gamedata.turn) ) as Any) & (!crit.forInfo as Any) )
 			{
                 return true;
@@ -125,8 +118,7 @@ export function createShipCriticals() {
     //  so the "only critical" test must consider the same set that turns it orange.
     hasOnlyCritical: function hasOnlyCritical(system?: Any, name?: Any, excludeForInfo?: Any) {
         let found = false;
-        for (let i in system.criticals) {
-            let crit = system.criticals[i];
+        for (const crit of valuesOf(system.criticals)) {
             let active = (crit.turn <= window.gamedata.turn) && ((crit.turnend == 0) || (crit.turnend >= window.gamedata.turn));
             if (!active) continue;
             if (excludeForInfo && crit.forInfo) continue;

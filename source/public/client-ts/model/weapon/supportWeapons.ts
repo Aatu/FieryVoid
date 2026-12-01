@@ -482,8 +482,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     	//Use for-in (like weaponManager.hasFiringOrder), NOT a length-indexed loop: fireOrders can be a
     	//plain object (from JSON) rather than a JS array, in which case .length is undefined and an
     	//indexed loop silently finds nothing.
-    	for (let i in this.fireOrders) {
-    		let fo = this.fireOrders[i];
+    	for (const fo of valuesOf(this.fireOrders)) {
     		if (fo.weaponid == this.id && fo.turn == window.gamedata.turn && !fo.rolled) return fo;
     	}
     	return null;
@@ -669,8 +668,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     };
 
     FlareGenerator.prototype.getOrderThisTurn = function () {
-        for (let i in this.fireOrders) {
-            let fo = this.fireOrders[i];
+        for (const fo of valuesOf(this.fireOrders)) {
             if (fo.weaponid == this.id && fo.turn == window.gamedata.turn && !fo.rolled) return fo;
         }
         return null;

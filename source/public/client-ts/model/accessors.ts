@@ -45,24 +45,26 @@ export function getThrust(list: Array<number | null>, index: number | string): n
     return list[index as number] as number;
 }
 
-/** The ship's moves, newest first (a copy; for walking back through the history). Reads `.length` first, as the legacy
- *  `for (i = ship.movement.length - 1; ...)` loops did, so a missing list fails with the same TypeError. */
+/** The ship's moves, newest first (a copy; for walking back through the history): exactly the indices the legacy
+ *  `for (i = ship.movement.length - 1; i >= 0; i--)` loops visited (see entriesNewestFirst). */
 export function getMovesNewestFirst(ship: HasMovement): MovementEntry[] {
-    const count = ship.movement.length;
-    return ship.movement.slice(0, count).reverse();
+    return entriesNewestFirst(ship.movement).map(([, move]) => move);
 }
 
-/** The ship's moves, oldest first (the list itself, not a copy). Reads `.length` first, as the counted
- *  `for (i = 0; i < ship.movement.length; i++)` loops it replaces did, so a missing list fails with the same TypeError. */
+/** The ship's moves, oldest first, for a for...of replacing a counted `for (i = 0; i < ship.movement.length; i++)` loop
+ *  (see items: the same entries, the same failure on a missing list, nothing for a non-array). */
 export function getMoves(ship: HasMovement): MovementEntry[] {
-    void ship.movement.length;
-    return ship.movement;
+    return items(ship.movement);
 }
 
 /** The element type of an array or id-keyed object; `any` when the container itself is `any` (untyped legacy holders keep
  *  their old looseness instead of becoming `unknown`). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type ValuesOf<C> = 0 extends (1 & C) ? any : C extends ArrayLike<infer U> ? U : C extends Record<string, infer U> ? U : never;
+
+/** The element type of an array; `any` when the list itself is `any` (untyped legacy holders stay loose). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type ElementOf<L> = 0 extends (1 & L) ? any : L extends readonly (infer U)[] ? U : never;
 
 /** `Object.values(container || {})`: the values of an array or a PHP id-keyed object, in for...in order (index order for
  *  arrays; holes skipped), and nothing for a missing container - exactly what the old for...in loops walked. */
@@ -88,16 +90,43 @@ export function getSystemAt(holder: HasSystems, key: number | string): ShipSyste
 }
 
 /** A typed list for a `for...of` that replaces a counted `for (i = 0; i < list.length; i++) { let x = list[i]; ... }`
- *  loop: the list itself (an array iterator re-reads the length each step, as the counted loop did). Reads `.length`
- *  first so a missing list fails with the same TypeError. */
-export function items<T>(list: T[]): T[] {
-    void list.length;
-    return list;
+ *  loop. An array: the array itself (its iterator re-reads the length each step, as the loop did). Anything else (a test
+ *  fixture's id-keyed object): what indices 0..length-1 give - nothing when `length` is undefined, as the loop ran zero
+ *  times. A missing list: the same TypeError (`.length` of undefined). */
+export function items<L>(list: L): ElementOf<L>[] {
+    const arr = list as unknown as ElementOf<L>[];
+    const count = arr.length;                // a missing list: the same TypeError as the counted loop
+    if (Array.isArray(arr)) return arr;      // the list itself: its iterator re-reads the length, as the loop did
+    const out: ElementOf<L>[] = [];          // not an array (an id-keyed object): what indices 0..length-1 give -
+    for (let i = 0; i < count; i++) out.push(arr[i] as ElementOf<L>); // nothing when `length` is undefined
+    return out;
 }
 
 /** A flight's craft: its `systems`, used as an array of fighters. TYPE-ODDITY: an id-keyed object on some flights, where
  *  array calls fail exactly as they did in legacy. */
 export function getFighters(flight: HasSystems): Fighter[] {
     return flight.systems as unknown as Fighter[];
+}
+
+/** The first entry of a list: what `list[0]` returned. TYPE-ODDITY: undefined on an empty list. */
+export function firstOf<L>(list: L): ElementOf<L> {
+    return (list as unknown as ElementOf<L>[])[0] as ElementOf<L>;
+}
+
+/** The last entry of a list: what `list[list.length - 1]` returned. TYPE-ODDITY: undefined on an empty list. */
+export function lastOf<L>(list: L): ElementOf<L> {
+    const arr = list as unknown as ElementOf<L>[];
+    return arr[arr.length - 1] as ElementOf<L>;
+}
+
+/** `[index, entry]` pairs from the last to the first, for a backward loop that may splice out the CURRENT entry
+ *  (`for (i = list.length - 1; i >= 0; i--) { let x = list[i]; ... list.splice(i, 1) }`): a snapshot of exactly the
+ *  indices that loop visits (none for a non-array without a length); removing the current entry does not move the ones
+ *  still to come. */
+export function entriesNewestFirst<L>(list: L): Array<[number, ElementOf<L>]> {
+    const arr = list as unknown as ElementOf<L>[];
+    const out: Array<[number, ElementOf<L>]> = [];
+    for (let i = arr.length - 1; i >= 0; i--) out.push([i, arr[i] as ElementOf<L>]); // exactly the counted loop's indices
+    return out;
 }
 

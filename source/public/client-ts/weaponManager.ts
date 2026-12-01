@@ -10,7 +10,7 @@ import { legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
 import type { DamageEntry, FireOrder } from './types/entries';
-import { getFighters, getSystemArray, getSystemAt, items, valuesOf } from './model/accessors';
+import { getFighters, getSystemArray, getSystemAt, items, lastOf, valuesOf } from './model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -215,8 +215,7 @@ return {
         if (!shooter || !shooter.flight) return null;
 
         let hasOffensiveOrder = function (sys: Any) {
-            for (let f in sys.fireOrders) {
-                let fire = sys.fireOrders[f];
+            for (const fire of valuesOf(sys.fireOrders)) {
                 if (fire.weaponid != sys.id || fire.turn != window.gamedata.turn || fire.rolled) continue;
                 if (fire.type === 'intercept' || fire.type === 'selfIntercept') continue;
                 if (window.weaponManager.isHomingReattack(fire)) continue; //in flight, not declared
@@ -335,8 +334,7 @@ return {
             if (!sib || sib.id == weapon.id) continue; //can't link to itself
             if (sib.linkedFiringGroup !== weapon.linkedFiringGroup) continue;
 
-            for (let j in sib.fireOrders) {
-                let fo = sib.fireOrders[j];
+            for (const fo of valuesOf(sib.fireOrders)) {
                 if (fo.turn != window.gamedata.turn || fo.rolled) continue;
 
                 if (spread == null || spread === undefined) {
@@ -369,8 +367,7 @@ return {
     //target OR target hex. Null if the system has no such order.
     getFirstLiveOrderBearing: function getFirstLiveOrderBearing(firingUnit?: Any, system?: Any) {
         if (!system || !system.fireOrders) return null;
-        for (let j in system.fireOrders) {
-            let fo = system.fireOrders[j];
+        for (const fo of valuesOf(system.fireOrders)) {
             if (fo.turn != window.gamedata.turn || fo.rolled) continue;
             let bearing = window.weaponManager.getFireOrderBearing(firingUnit, fo);
             if (bearing !== null) return bearing;
@@ -2382,8 +2379,7 @@ return {
         if (!craft) return false;
         for (const sys of valuesOf(craft.systems)) {
             if (!sys || sys.id == weapon.id || !sys.weapon || sys.isRammingAttack || sys.ballistic) continue;
-            for (let j in sys.fireOrders) {
-                let fire = sys.fireOrders[j];
+            for (const fire of valuesOf(sys.fireOrders)) {
                 if (fire.weaponid != sys.id || fire.turn != window.gamedata.turn) continue;
                 if (fire.type === 'meteorDefence' || String(fire.type).indexOf('ntercept') !== -1) continue;
                 return true;
@@ -5261,7 +5257,7 @@ return {
                 }
             } else {
                 // Default case: Remove only the LAST fire order. No need to adjust hitMod as it's the last order anyway.'
-                let lastFireOrder = system.fireOrders[system.fireOrders.length - 1]!;
+                let lastFireOrder = lastOf(system.fireOrders);
                 if (lastFireOrder.weaponid == system.id && lastFireOrder.turn == window.gamedata.turn
                         && !window.weaponManager.isHomingReattack(lastFireOrder)) { //in flight, not declared
                     system.fireOrders.pop(); // Remove the last firing order
@@ -5332,8 +5328,7 @@ return {
             if (flightEngine && flightEngine !== system) system = flightEngine;
         }
 
-        for (let i in system.fireOrders) {
-            let fire = system.fireOrders[i]!;
+        for (const fire of valuesOf(system.fireOrders)) {
             if (window.weaponManager.isHomingReattack(fire)) continue; //in flight, not declared - see isHomingReattack
             //A Meteor Defence declaration is not a firing order - see hasMeteorDefence, which is what the
             //icon, the selection gate and the menu ask about it instead.
@@ -5350,8 +5345,7 @@ return {
     },
 
     hasOrderForMode: function hasOrderForMode(system: Weapon) {
-        for (let i in system.fireOrders) {
-            let fire = system.fireOrders[i]!;
+        for (const fire of valuesOf(system.fireOrders)) {
             if (window.weaponManager.isHomingReattack(fire)) continue; //in flight, not declared
             if (window.weaponManager.isMeteorDefenceOrder(fire)) continue; //not a firing order
             if (fire.weaponid == system.id && fire.turn == window.gamedata.turn && !fire.rolled) {
@@ -5367,8 +5361,7 @@ return {
 
 
     hasTargetedThisShip: function hasTargetedThisShip(target?: Any, system?: Any) {
-        for (let i in system.fireOrders) {
-            let fire = system.fireOrders[i];
+        for (const fire of valuesOf(system.fireOrders)) {
             if (window.weaponManager.isHomingReattack(fire)) continue; //in flight, not declared
             if (window.weaponManager.isMeteorDefenceOrder(fire)) continue; //names its own unit, but aims at nothing
             if (fire.weaponid == system.id && fire.turn == window.gamedata.turn && !fire.rolled && fire.targetid == target.id) {
@@ -5577,8 +5570,7 @@ return {
 
                 if (weapon.alwaysHideFireOrders && shooter.team !== playerTeam) {
                     let hasSecondAttack = false;
-                    for (let i in weapon.fireOrders) {
-                        let otherBall = weapon.fireOrders[i];
+                    for (const otherBall of valuesOf(weapon.fireOrders)) {
                         if (otherBall.shooterid == shooter.id && otherBall.damageclass == "SecondAttack") {
                             hasSecondAttack = true;
                             break;
@@ -5860,8 +5852,7 @@ return {
 
                 for (let a in ship.systems) {
                     let system = ship.systems[a];
-                    for (let b in system.damage) {
-                        let d = system.damage[b];
+                    for (const d of valuesOf(system.damage)) {
                         if (d.fireorderid == fire.id) {
                             list.push(d);
                         }
@@ -5873,8 +5864,7 @@ return {
                     // fighter recursion as shipManager.systems.getSystem.
                     if (system.fighter) {
                         for (const fighterSystem of valuesOf(system.systems)) {
-                            for (let e in fighterSystem.damage) {
-                                let fd = fighterSystem.damage[e];
+                            for (const fd of valuesOf(fighterSystem.damage)) {
                                 if (fd.fireorderid == fire.id) {
                                     list.push(fd);
                                 }

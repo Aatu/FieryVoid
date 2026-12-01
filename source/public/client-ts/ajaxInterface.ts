@@ -1,7 +1,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
-import { getMoves, getSystemAt, valuesOf } from './model/accessors';
+import { entriesNewestFirst, getMoves, getSystemAt, items, valuesOf } from './model/accessors';
 type Any = any;
 
 export function createAjaxInterface() {
@@ -1105,15 +1105,13 @@ return {
                             let ammoArray: Any = Array();
 
                             //Some fighter systems CAN be boosted now
-                            for (let d = fightersystem.power.length - 1; d >= 0; d--) {
-                                let power = fightersystem.power[d]!; // in range: a backward loop that only removes the current entry
+                            for (const [d, power] of entriesNewestFirst(fightersystem.power)) {
                                 if (power.turn < window.gamedata.turn) {
                                     fightersystem.power.splice(d, 1);
                                 }
                             }
 
-                            for (let b = fightersystem.fireOrders.length - 1; b >= 0; b--) {
-                                let fire = fightersystem.fireOrders[b]!; // in range: a backward loop that only removes the current entry
+                            for (const [b, fire] of entriesNewestFirst(fightersystem.fireOrders)) {
                                 if (fire.turn < window.gamedata.turn) {
                                     fightersystem.fireOrders.splice(b, 1);
                                 }
@@ -1140,16 +1138,14 @@ return {
                         let fires: Any = Array();
                         let ammoArray: Any = Array();
 
-                        for (let b = system.fireOrders.length - 1; b >= 0; b--) {
-                            let fire = system.fireOrders[b]!; // in range: a backward loop that only removes the current entry
+                        for (const [b, fire] of entriesNewestFirst(system.fireOrders)) {
                             if (fire.turn < window.gamedata.turn) {
                                 system.fireOrders.splice(b, 1);
                             }
                         }
                         fires = system.fireOrders;
 
-                        for (let b = system.power.length - 1; b >= 0; b--) {
-                            let power = system.power[b]!; // in range: a backward loop that only removes the current entry
+                        for (const [b, power] of entriesNewestFirst(system.power)) {
                             if (power.turn < window.gamedata.turn) {
                                 system.power.splice(b, 1);
                             }
@@ -1360,8 +1356,7 @@ return {
             if (!Array.isArray(system.fireOrders)) continue;
 
             let orders: Any = Array();
-            for (let b = 0; b < system.fireOrders.length; b++) {
-                let fire = system.fireOrders[b]!; // in range: a backward loop that only removes the current entry
+            for (const fire of items(system.fireOrders)) {
                 if (!fire || fire.turn != window.gamedata.turn) continue;
                 let mode = parseInt(fire.firingMode, 10);
                 if (isNaN(mode) || mode < 1 || mode > 4) continue;
@@ -1409,8 +1404,7 @@ return {
                         for (let c in system.systems) {
                             let fightersystem = system.systems[c];
 
-                            for (let b = fightersystem.fireOrders.length - 1; b >= 0; b--) {
-                                let fire = fightersystem.fireOrders[b]!; // in range: a backward loop that only removes the current entry
+                            for (const [b, fire] of entriesNewestFirst(fightersystem.fireOrders)) {
                                 if (fire.turn < window.gamedata.turn) {
                                     fightersystem.fireOrders.splice(b, 1);
                                 }
@@ -1435,8 +1429,7 @@ return {
                             }
                         } else {
                         */
-                        for (let b = system.fireOrders.length - 1; b >= 0; b--) {
-                            let fire = system.fireOrders[b]!; // in range: a backward loop that only removes the current entry
+                        for (const [b, fire] of entriesNewestFirst(system.fireOrders)) {
                             if (fire.turn < window.gamedata.turn) {
                                 system.fireOrders.splice(b, 1);
                             }
@@ -1444,8 +1437,7 @@ return {
                         fires = system.fireOrders;
                         //}
 
-                        for (let b = system.power.length - 1; b >= 0; b--) {
-                            let power = system.power[b]!; // in range: a backward loop that only removes the current entry
+                        for (const [b, power] of entriesNewestFirst(system.power)) {
                             if (power.turn < window.gamedata.turn) {
                                 system.power.splice(b, 1);
                             }

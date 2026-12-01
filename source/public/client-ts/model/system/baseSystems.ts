@@ -1912,8 +1912,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        ⚠️ THE DAMAGECLASS IS STILL THE TEST, NOT THE MODE: any other order type on this system (an
        abduction carries 'abduction', a gate claim 'gateexit' on a gate's engine) stays excluded for free. */
     JumpEngine.prototype.isUsingVortexThisTurn = function () {
-    	for (let i in this.fireOrders) {
-    		let fire = this.fireOrders[i];
+    	for (const fire of valuesOf(this.fireOrders)) {
     		if (fire.turn != window.gamedata.turn) continue;
     		let damageclass = String(fire.damageclass).toLowerCase();
     		if (damageclass !== 'jumppoint' && damageclass !== 'jumpexit') continue;
@@ -2094,8 +2093,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     //This turn's abduction order on this drive, or null.
     JumpEngine.prototype.getAbductionOrder = function () {
-    	for (let i in this.fireOrders) {
-    		let fire = this.fireOrders[i];
+    	for (const fire of valuesOf(this.fireOrders)) {
     		if (!fire || fire.turn != window.gamedata.turn) continue;
     		if (fire.damageclass === 'abduction') return fire;
     	}
@@ -2418,8 +2416,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     //Does a Maintain declaration for THIS turn stand on this engine?
     JumpEngine.prototype.isMaintainingVortex = function () {
-    	for (let i in this.fireOrders) {
-    		let fire = this.fireOrders[i];
+    	for (const fire of valuesOf(this.fireOrders)) {
     		if (fire.turn != window.gamedata.turn) continue;
     		if (parseInt(fire.firingMode, 10) !== 7) continue;   //JumpEngine::MAINTAIN_MODE
     		return true;

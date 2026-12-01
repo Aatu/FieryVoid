@@ -8,6 +8,7 @@
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
+import { valuesOf } from '../accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -108,8 +109,7 @@ export function createPulseClasses(target: Window): Record<string, Any> {
 
     	if(this.fireOrders.length > 2) return;
 
-        for (let i in this.fireOrders){
-            let thisOrder = this.fireOrders[i];
+        for (const thisOrder of valuesOf(this.fireOrders)){
             if(thisOrder.targetid !== target.id && thisOrder.type !== "selfIntercept") return; //trying to hit a different target!
         }
 

@@ -1372,8 +1372,7 @@ return {
 		let params: Any = {};
 		let includeTransient = Boolean(opts && opts.includeTransient);
 
-		for (let i in system.criticals) {
-			let crit = system.criticals[i];
+		for (const crit of valuesOf(system.criticals)) {
 			if (!crit || !crit.phpclass) continue;
 			if (crit.forInfo) continue;
 			if (window.battleDamage.EXCLUDED_CRITICALS.indexOf(crit.phpclass) !== -1) continue;

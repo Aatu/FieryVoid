@@ -9,7 +9,7 @@ import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { Weapon } from '../shipSystem';
 import type { FireOrder } from '../../types/entries';
-import { valuesOf } from '../accessors';
+import { firstOf, valuesOf } from '../accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -548,8 +548,8 @@ export function createMissileClasses(target: Window): Record<string, Any> {
 
             if (weapon.hextarget){//For when this function called by FRack to check range of hex targeted missiles e.g. J-Missiles - DK
     	        let hexpos = {
-                                x: weapon.fireOrders[0]!.x,
-                                y: weapon.fireOrders[0]!.y,
+                                x: firstOf(weapon.fireOrders).x,
+                                y: firstOf(weapon.fireOrders).y,
                             };        	
     			let targetPosition = new (legacyBareGlobal('hexagon') as Any).Offset(hexpos.x, hexpos.y);
     			distance = window.shipManager.getShipPosition(shooter).distanceTo(targetPosition);        

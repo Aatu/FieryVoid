@@ -9,6 +9,7 @@ import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
 import type { FireOrder } from '../../types/entries';
+import { valuesOf } from '../accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -236,8 +237,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	this.data["Max Set Damage"] = pools.set;
 
     	if (window.gamedata.gamephase == 3) {
-    		for (let i in this.fireOrders) {
-    			let fireOrder = this.fireOrders[i];
+    		for (const fireOrder of valuesOf(this.fireOrders)) {
     			if (fireOrder.type != "selfIntercept") continue;
     			//Each self-intercept order costs one die OR one block of set damage and buys one
     			//engagement, so the two are reported as a single "Defensive Shots" count rather
