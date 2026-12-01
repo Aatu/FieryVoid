@@ -186,6 +186,11 @@ async function run(kind: 'legacy' | 'ts', seed: number): Promise<Run> {
     const pending: Pending = { submits: [], oks: [] };
     const { ajaxInterface, confirm } = makeCollaborators(pending);
     const stopErrors = captureListenerErrors(note);
+    // jQuery 4 hands an error thrown by a ready handler (the bootstrap's refreshSavePanel, e.g. on a broken
+    // ship) to $.readyException, which rethrows it from a fresh setTimeout - after the test, as an unhandled
+    // error. Record it in the log instead, in both worlds, so it is compared like any other step error.
+    const readyException = $.readyException;
+    $.readyException = (error: Any) => note('readyException', [String(error)]);
     let world: PageWorld | undefined;
     try {
         const globals: Any = { gamedata: fx.gamedataAbsent ? ABSENT : fx.gamedata, ajaxInterface, confirm };
@@ -207,6 +212,7 @@ async function run(kind: 'legacy' | 'ts', seed: number): Promise<Run> {
         return { log, shape, final: toPlain({ html: document.body.innerHTML, state: world.g.savedFleets.panelState, pending: [pending.submits.length, pending.oks.length] }) };
     } finally {
         stopErrors();
+        $.readyException = readyException;
         world?.restore();
     }
 }
@@ -241,6 +247,7 @@ describe('client/savedFleets.js (window.savedFleets and the ready handler)', () 
         c.steps = steps.length;
         c.throws = steps.filter((e) => e[2] && 'threw' in e[2]).length;
         c.uncaught = all.filter((e) => e[0] === 'uncaught').length;
+        c.readyException = all.filter((e) => e[0] === 'readyException').length; // the bootstrap's refresh throwing (a broken ship)
         c.readyWithPanel = all.filter((e) => e[0] === 'ready' && e[2] !== null).length;
         c.readyLobby = all.filter((e) => e[0] === 'ready' && e[2] === null).length;
         c.isSaveable = calls('ajaxInterface.isSaveableFleetShip').length;
@@ -274,7 +281,7 @@ describe('client/savedFleets.js (window.savedFleets and the ready handler)', () 
         expect.soft(c.throws / c.steps, 'throw rate').toBeLessThan(0.05);
         for (const [k, v] of Object.entries(c)) {
             if (k === 'steps') continue;
-            expect.soft(v, k).toBeGreaterThanOrEqual(['throws', 'uncaught', 'hangars'].includes(k) ? 2 : 8);
+            expect.soft(v, k).toBeGreaterThanOrEqual(k === 'readyException' ? 1 : ['throws', 'uncaught', 'hangars'].includes(k) ? 2 : 8);
         }
     });
 });
