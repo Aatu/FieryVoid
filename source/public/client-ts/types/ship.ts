@@ -7,6 +7,10 @@
 // server's per-ship JSON, which overrides it. A field is required when either half always carries it. Lobby fleet
 // entries are blueprints, not Ships: they get their own type.
 //
+// A fighter FLIGHT is a Ship too (`flight: true`): the same constructor and fields, plus the flight-only ones below,
+// and its `systems` are the individual fighter craft (each a system with systems of its own). A variable named
+// `ship` that holds one CRAFT (`armour`, `flightid`, ... in baseSystems.ts) is a system, not a Ship.
+//
 // `Any` with `// provisional` marks a field whose own type comes in a later session (systems, EW, movement, ...).
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -41,7 +45,7 @@ export interface ShipData {
     movement: Any; // provisional: movement-entry session. An array, but legacy walks it with for...in (string keys) and splices with them
     EW: Any[]; // provisional: EW-entry session. The constructor sets [] when the server omits it.
     systems: Any; // provisional: ShipSystem session. An array, or an id-keyed object for flights (PhpMap).
-    flightSize: number; // flights only (absent on ships), read in flight branches without a guard
+    flightSize: number; // flights only (absent on non-flight ships), read in flight branches without a guard
     arrivalTurn: number | null;
     arrivalVia: number | null;
     arrivalIniPenalty?: number;
@@ -96,7 +100,7 @@ export interface ShipData {
     ewCapacity?: number;
     detectedSignature?: number;
     minesweeperbonus: number;
-    flight?: boolean;
+    flight?: boolean; // true on fighter flights (which are Ships); absent or false otherwise
     base: boolean;
     smallBase: boolean;
     osat: boolean;
