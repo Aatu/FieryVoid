@@ -8,6 +8,7 @@
 import { legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
 import type { EWEntry } from './types/entries';
+import { valuesOf } from './model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -26,8 +27,7 @@ return {
                 return Math.floor(ship.offensivebonus / 2); //Normal Fighters can assign OB to mine detection and get half (round down) the equivalent in mine detection EW
             }    
         }
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
 
             if (system.outputType === "EW") {
                 let output = window.shipManager.systems.getOutput(ship, system);
@@ -169,8 +169,7 @@ return {
         if (!ship || ship.flight || !ship.systems) return [];
         if (ship._elintModulesOf === ship.systems) return ship._elintModules;
         let modules: Any[] = [];
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
             if (system && system.name === 'KirishiacElintModule') modules.push(system);
         }
         ship._elintModules = modules;
@@ -1337,8 +1336,8 @@ return {
             if (!ship || !ship.systems) continue;
 
             let systems: Any[] = [];
-            for (let s in ship.systems) {
-                if (ship.systems[s] && ship.systems[s].name === 'EWDetector') systems.push(ship.systems[s]);
+            for (const system of valuesOf(ship.systems)) {
+                if (system && system.name === 'EWDetector') systems.push(system);
             }
             if (systems.length === 0) continue;
 

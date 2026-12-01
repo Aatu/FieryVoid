@@ -9,6 +9,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { CriticalEntry } from './types/entries';
+import { valuesOf } from './model/accessors';
 type Any = any;
 
 export function createShipCriticals() {
@@ -137,8 +138,7 @@ export function createShipCriticals() {
 
     hasCriticalInAnySystem: function hasCriticalInAnySystem(ship?: Any, name?: Any) {
         let amount = 0;
-        for (let a in ship.systems) {
-            let system = ship.systems[a];			
+        for (const system of valuesOf(ship.systems)) {
 			amount += window.shipManager.criticals.countCriticalOnTurn(system, name, window.gamedata.turn);
         }
         return amount;

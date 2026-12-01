@@ -8,6 +8,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
+import { valuesOf } from './model/accessors';
 type Any = any;
 
 export function createShipSystems() {
@@ -68,8 +69,7 @@ export function createShipSystems() {
         if (ship.flight || ship.osat) return false;
 
         // Check all engines, as Dilgar have two of them.
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
             if (system.name == "engine") {
                 if (!window.shipManager.systems.isDestroyed(ship, system)) {
                     // At least one of the engines is still alive
@@ -144,22 +144,20 @@ export function createShipSystems() {
     },
 
     getFighterSystem: function getFighterSystem(ship?: Any, fighterid?: Any, systemid?: Any) {
-        for (let i in ship.systems) {
-            let fighter = ship.systems[i];
+        for (const fighter of valuesOf(ship.systems)) {
             if (fighter.id == fighterid) {
-                for (let a in fighter.systems) {
-                    if (fighter.systems[a].id == systemid) return fighter.systems[a];
+                for (const system of valuesOf(fighter.systems)) {
+                    if (system.id == systemid) return system;
                 }
             }
         }
     },
 
     getFighterBySystem: function getFighterBySystem(ship?: Any, systemid?: Any) {
-        for (let i in ship.systems) {
-            let fighter = ship.systems[i];
+        for (const fighter of valuesOf(ship.systems)) {
 
-            for (let a in fighter.systems) {
-                if (fighter.systems[a].id == systemid) return fighter;
+            for (const system of valuesOf(fighter.systems)) {
+                if (system.id == systemid) return fighter;
             }
         }
     },
@@ -170,16 +168,14 @@ export function createShipSystems() {
             return null;
         }
 
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
 
             if (system.id == id) {
                 return system;
             }
 
             if (system.fighter) {
-                for (let i in system.systems) {
-                    let fighter_system = system.systems[i];
+                for (const fighter_system of valuesOf(system.systems)) {
 
                     if (fighter_system.id == id) {
                         return fighter_system;
@@ -229,11 +225,9 @@ export function createShipSystems() {
     },
 
     getSystemByName: function getSystemByName(ship?: Any, name?: Any) {
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
             if (system.fighter) {
-                for (let a in system.systems) {
-                    let figsys = system.systems[a];
+                for (const figsys of valuesOf(system.systems)) {
 
                     if ((figsys.name == name)
                         && (!window.shipManager.systems.isDestroyed(ship, figsys))) { //only on alive fighters!
@@ -252,11 +246,9 @@ export function createShipSystems() {
 
     getSystemListByName: function getSystemByName(ship?: Any, name?: Any) {
         let toReturn = Array();
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
             if (system.fighter) {
-                for (let a in system.systems) {
-                    let figsys = system.systems[a];
+                for (const figsys of valuesOf(system.systems)) {
 
                     if ((figsys.name == name)
                         && (!window.shipManager.systems.isDestroyed(ship, figsys))) { //only on alive fighters!
@@ -279,11 +271,9 @@ export function createShipSystems() {
       clone, but a system built from bare JSON may not have the method at all.*/
     getScannerList: function getScannerList(ship?: Any, includeFighters?: Any) {
         let toReturn = Array();
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
             if (includeFighters && system.fighter) {
-                for (let a in system.systems) {
-                    let figsys = system.systems[a];
+                for (const figsys of valuesOf(system.systems)) {
                     if (figsys.isScanner && figsys.isScanner()
                         && (!window.shipManager.systems.isDestroyed(ship, figsys))) { //only on alive fighters!
                         toReturn.push(figsys);
@@ -299,8 +289,7 @@ export function createShipSystems() {
     },
 
     getSystemByNameInLoc: function getSystemByNameInLoc(ship?: Any, name?: Any, loc?: Any) {
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
 
             if (system.location == loc && system.name == name) {
                 return system;
@@ -398,8 +387,8 @@ export function createShipSystems() {
     getSystemsInLocation: function getSystemsInLocation(ship?: Any, location?: Any) {
         let systems = Array();
 
-        for (let i in ship.systems) {
-            if (ship.systems[i].location == location) systems.push(ship.systems[i]);
+        for (const system of valuesOf(ship.systems)) {
+            if (system.location == location) systems.push(system);
         }
 
         return systems;
@@ -409,10 +398,10 @@ export function createShipSystems() {
 
         let systems = Array();
 
-        for (let i in ship.systems) {
+        for (const system of valuesOf(ship.systems)) {
             //hideInShipWindow: technical-only systems (e.g. InvulnerableThruster) are omitted from the
             //icon grid. Purely cosmetic - thrust mechanics iterate ship.systems directly, not this list.
-            if (ship.systems[i].location == location && ship.systems[i].name != "structure" && !ship.systems[i].hideInShipWindow) systems.push(ship.systems[i]);
+            if (system.location == location && system.name != "structure" && !system.hideInShipWindow) systems.push(system);
         }
 
         return systems;
@@ -428,9 +417,9 @@ export function createShipSystems() {
         }
 
         // Fallback for dynamically created ships (e.g. mines) that don't have structures array serialized
-        for (let i in ship.systems) {
-            if (ship.systems[i].name == "structure" && ship.systems[i].location == location) {
-                return ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
+            if (system.name == "structure" && system.location == location) {
+                return system;
             }
         }
 
@@ -523,8 +512,7 @@ export function createShipSystems() {
     getTotalHangarCapacity: function getTotalHangarCapacity(ship?: Any) {
         let total = 0;
         if (!ship || !ship.systems) return 0;
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
             //Catapults (name "catapult") are excluded: their boxes are structural
             //HP only and never contribute to the default-shuttle pool (Stage 16).
             if (system && system.name == "hangar") total += parseInt(system.maxhealth, 10) || 0;
@@ -539,8 +527,7 @@ export function createShipSystems() {
     //from $totalDeclared when $hasCatapult).
     shipHasCatapult: function shipHasCatapult(ship?: Any) {
         if (!ship || !ship.systems) return false;
-        for (let i in ship.systems) {
-            let s = ship.systems[i];
+        for (const s of valuesOf(ship.systems)) {
             if (s && (s.name == "catapult" || s.isCatapult)) return true;
         }
         return false;
@@ -553,8 +540,7 @@ export function createShipSystems() {
     //HangarOps::getDefaultShuttles. Mirrors HangarOps::shipHasRail / railFighterCategories.
     shipHasRail: function shipHasRail(ship?: Any) {
         if (!ship || !ship.systems) return false;
-        for (let i in ship.systems) {
-            let s = ship.systems[i];
+        for (const s of valuesOf(ship.systems)) {
             if (s && (s.name == "fighterRail" || s.isRail)) return true;
         }
         return false;
@@ -591,8 +577,7 @@ export function createShipSystems() {
     railFighterCategories: function railFighterCategories(ship?: Any) {
         let cats: Any = {};
         if (!ship || !ship.systems) return cats;
-        for (let i in ship.systems) {
-            let s = ship.systems[i];
+        for (const s of valuesOf(ship.systems)) {
             if (s && (s.name == "fighterRail" || s.isRail)) {
                 let cat = String(s.hangarType || "").toLowerCase().trim();
                 if (cat !== "") cats[cat] = true;
@@ -664,8 +649,7 @@ export function createShipSystems() {
     getDefaultShuttleHangar: function getDefaultShuttleHangar(ship?: Any) {
         if (!ship || !ship.systems) return null;
         let firstHangar: Any = null;
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
             if (!system || system.name != "hangar") continue;
             if (firstHangar === null) firstHangar = system;
             if (system.location == 0) return system;
@@ -799,8 +783,7 @@ export function createShipSystems() {
         if (!ship || !ship.systems) return false;
         if (ship._hasRestrictedHangar !== undefined) return ship._hasRestrictedHangar;
         let found = false;
-        for (let i in ship.systems) {
-            let s = ship.systems[i];
+        for (const s of valuesOf(ship.systems)) {
             if (s && s.name == "hangar" && Array.isArray(s.allowedFighterClasses) && s.allowedFighterClasses.length > 0) {
                 found = true;
                 break;
@@ -813,8 +796,7 @@ export function createShipSystems() {
     getReservedFighterComposition: function getReservedFighterComposition(ship?: Any) {
         let rows: Any[] = [];
         if (!window.shipManager.systems.shipHasRestrictedHangar(ship)) return rows;
-        for (let i in ship.systems) {
-            let s = ship.systems[i];
+        for (const s of valuesOf(ship.systems)) {
             if (!s || s.name != "hangar") continue;
             if (s.isCatapult || s.isRail || s.isLCVRail || s.isShadowHangar) continue;
             let allowed = s.allowedFighterClasses;
@@ -959,8 +941,7 @@ export function createShipSystems() {
     getDefaultShuttleCompositionForHangar: function getDefaultShuttleCompositionForHangar(ship?: Any, targetHangar?: Any) {
         if (!ship || !targetHangar || !ship.systems) return [];
         let hangars: Any[] = [];
-        for (let si in ship.systems) {
-            let s = ship.systems[si];
+        for (const s of valuesOf(ship.systems)) {
             //ShadowHangars (integrated-fighter bays) never hold default shuttles —
             //excluded server-side in HangarOps too. Catapults already excluded here.
             if (s && s.name == "hangar" && !s.isCatapult && !s.isShadowHangar) hangars.push(s);
@@ -1114,8 +1095,7 @@ export function createShipSystems() {
 
     getThrusters: function getThrusters(ship?: Any, direction?: Any) {
         let list = Array();
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
 
             if (system.name == "thruster" && system.direction == direction) list.push(system);
         }
@@ -1223,8 +1203,7 @@ export function createShipSystems() {
 
     getSystemListThrustBoosted: function getSystemListThrustBoosted(ship?: Any) { //For Nexus PLasma Charge, but coulod be used for other Thrust-boosted system - DK 25.3.24
         let toReturn = Array();
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
 
             if (system.thrustBoosted) {
                 toReturn.push(system);
@@ -1237,8 +1216,7 @@ export function createShipSystems() {
 
     getSystemListEWBoosted: function getSystemListEWBoosted(ship?: Any) { //Instead of listing weapons like Psionic Lances separately, call one function - DK 25.3.24
         let toReturn = Array();
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
 
             if (system.ewBoosted) {
                 toReturn.push(system);

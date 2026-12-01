@@ -5,6 +5,7 @@ type Any = any;
 import { legacyBareGlobal } from './legacyCompat';
 import type { ShipBlueprint } from './model/ship';
 import type { LobbyWindow, Slot } from './types/gamedata';
+import { getSystemArray, getSystemAt, valuesOf } from './model/accessors';
 
 // The lobby's own gamedata (types/gamedata.ts): shadows the global's TYPE only; no JS is emitted.
 declare const window: LobbyWindow;
@@ -581,8 +582,7 @@ return {
 	hasArrivalJumpEngine: function hasArrivalJumpEngine(ship?: Any) {
 		if (!ship || !ship.systems) return false;
 
-		for (let a in ship.systems) {
-			let s = ship.systems[a];
+		for (const s of valuesOf(ship.systems)) {
 			if (s && s.name === 'jumpEngine') return true;
 		}
 
@@ -1227,8 +1227,7 @@ return {
 			//to the bay's category in the small-craft report below.
 			if (!lship.flight) {
 				fleetShipsForBays.push({ phpclass: String(lship.phpclass), unitSize: lship.unitSize });
-				for (let dbk in lship.systems) {
-					let dbSys = lship.systems[dbk];
+				for (const dbSys of valuesOf(lship.systems)) {
 					if (!dbSys || !dbSys.isDockingBay || !dbSys.fleetCheckCategory) continue;
 					let dbPool = dockingBayPools[dbSys.fleetCheckCategory]
 						|| (dockingBayPools[dbSys.fleetCheckCategory] = { capacity: 0, classes: {} });
@@ -1679,7 +1678,7 @@ return {
 			}
 			if (jumpDrivePresent == false) { //if already found there's no point
 				for (let a in lship.systems) {
-					let sSystem = lship.systems[a];
+					let sSystem = getSystemAt(lship, a);
 					if (sSystem.name == 'jumpEngine') jumpDrivePresent = true;
 
 					/* ⭐ A FLIGHT'S ENGINES ARE ONE LEVEL DOWN (WALKERS_OF_SIGMA_PLAN.md §3.12,
@@ -1690,8 +1689,8 @@ return {
 					   and it should be told the truth. Free for every other flight in the game:
 					   they have no jumpEngine to find. */
 					if (sSystem.fighter && sSystem.systems) {
-						for (let fs in sSystem.systems) {
-							if (sSystem.systems[fs].name == 'jumpEngine') jumpDrivePresent = true;
+						for (const system of valuesOf(sSystem.systems)) {
+							if (system.name == 'jumpEngine') jumpDrivePresent = true;
 						}
 					}
 				}
@@ -3975,11 +3974,10 @@ return {
 	cpuMissingSystemBlock: function cpuMissingSystemBlock(ship: ShipBlueprint) {
 		let list = window.gamedata.CPU_MISSING_SYSTEMS;
 		let mounts: Any[] = [];
-		for (let i in ship.systems) {
-			let system = ship.systems[i];
+		for (const system of valuesOf(ship.systems)) {
 			if (!system) continue;
 			if (system.fighter && system.systems) {
-				for (let j in system.systems) if (system.systems[j]) mounts.push(system.systems[j]);
+				for (let j in system.systems) if (getSystemAt(system, j)) mounts.push(getSystemAt(system, j));
 			} else {
 				mounts.push(system);
 			}
@@ -4601,11 +4599,9 @@ return {
 					// buying of missiles that way.
 					let perLauncher = boughtAmount;
 
-					for (let i in ship.systems) {
-						let fighter = ship.systems[i];
+					for (const fighter of valuesOf(ship.systems)) {
 
-						for (let j in fighter.systems) {
-							let fighterSystem = fighter.systems[j];
+						for (const fighterSystem of valuesOf(fighter.systems)) {
 
 							if (!window.mathlib.arrayIsEmpty(fighterSystem.firingModes) && fighterSystem.missileArray != null) {
 								// find the correct index, depending on the firingMode
@@ -4692,13 +4688,13 @@ return {
 		// Copy ammo counts
 		if (newShip.flight && copiedShip.flight) {
 			for (let i in newShip.systems) {
-				if (copiedShip.systems[i]) {
+				if (getSystemAt(copiedShip, i)) {
 					let fighter = newShip.systems[i];
-					let copiedFighter = copiedShip.systems[i];
+					let copiedFighter = getSystemAt(copiedShip, i);
 					for (let j in fighter.systems) {
-						if (copiedFighter.systems[j]) {
+						if (getSystemAt(copiedFighter, j)) {
 							let weapon = fighter.systems[j];
-							let copiedWeapon = copiedFighter.systems[j];
+							let copiedWeapon = getSystemAt(copiedFighter, j);
 							if (weapon.missileArray && copiedWeapon.missileArray) {
 								for (let k in weapon.missileArray) {
 									if (copiedWeapon.missileArray[k]) {
@@ -4819,11 +4815,9 @@ return {
 					// buying of missiles that way.
 					let perLauncher = boughtAmount;
 
-					for (let i in ship.systems) {
-						let fighter = ship.systems[i];
+					for (const fighter of valuesOf(ship.systems)) {
 
-						for (let j in fighter.systems) {
-							let fighterSystem = fighter.systems[j];
+						for (const fighterSystem of valuesOf(fighter.systems)) {
 
 							if (!window.mathlib.arrayIsEmpty(fighterSystem.firingModes) && fighterSystem.missileArray != null) {
 								// find the correct index, depending on the firingMode
@@ -5075,11 +5069,9 @@ return {
 					// buying of missiles that way.
 					let perLauncher = boughtAmount;
 
-					for (let i in ship.systems) {
-						let fighter = ship.systems[i];
+					for (const fighter of valuesOf(ship.systems)) {
 
-						for (let j in fighter.systems) {
-							let fighterSystem = fighter.systems[j];
+						for (const fighterSystem of valuesOf(fighter.systems)) {
 
 							if (!window.mathlib.arrayIsEmpty(fighterSystem.firingModes) && fighterSystem.missileArray != null) {
 								// find the correct index, depending on the firingMode
@@ -5667,14 +5659,14 @@ return {
 
 			if (ship.flight) {
 				// preserve original indexing for fighters
-				for (let j = 0; j < ship.systems.length; j++) {
-					if (ship.systems[j] === null || ship.systems[j] === undefined) {
-						delete ship.systems[j]; // leaves hole, preserves indices
+				for (let j = 0; j < getSystemArray(ship).length; j++) {
+					if (getSystemAt(ship, j) === null || getSystemAt(ship, j) === undefined) {
+						delete (ship.systems as Any)[j]; // leaves hole, preserves indices
 					}
 				}
 			} else {
 				// regular ships — safe to reindex		
-				ship.systems = ship.systems.filter((sys: Any) => sys !== null && sys !== undefined);
+				ship.systems = getSystemArray(ship).filter((sys: Any) => sys !== null && sys !== undefined);
 			}
 
 			if (ship.flight) {

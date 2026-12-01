@@ -9,6 +9,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
 import type { Slot } from './types/gamedata';
+import { valuesOf } from './model/accessors';
 type Any = any;
 
 export function createGamedata() {
@@ -359,8 +360,7 @@ return {
     getGateJumpEngine: function getGateJumpEngine(gate?: Any) {
         if (!window.gamedata.isJumpGate(gate) || !gate.systems) return null;
 
-        for (let i in gate.systems) {
-            let system = gate.systems[i];
+        for (const system of valuesOf(gate.systems)) {
             if (system && system.name === 'jumpEngine') return system;
         }
 
@@ -898,8 +898,7 @@ return {
     //default shuttles and bays the player has already queued a launch on.
     shipHasUnlaunchedFighters: function shipHasUnlaunchedFighters(ship?: Any) {
         if (!ship || !ship.systems) return false;
-        for (let i in ship.systems) {
-            let sys = ship.systems[i];
+        for (const sys of valuesOf(ship.systems)) {
             if (!sys) continue;
             let isCat = !!(sys.isCatapult || sys.name === 'catapult');
             if (sys.name !== 'hangar' && sys.name !== 'fighterRail' && !isCat) continue;
@@ -1037,8 +1036,7 @@ return {
                     for (let i = 0; i < mines.length; i++) {
                         let mine = mines[i];
                         let hasUnset = false;
-                        for (let j in mine.systems) {
-                            let sys = mine.systems[j];
+                        for (const sys of valuesOf(mine.systems)) {
                             if (sys.name == "CaptorMine" || sys.name == "ProximityMine" || sys.name == "MineControllerDEW") {
                                 if (!sys.mineSet) {
                                     hasUnset = true;

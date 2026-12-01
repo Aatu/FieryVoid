@@ -19,6 +19,7 @@ import type { ThreeObject } from '../../types/three';
 import type { Ship } from '../../model/ship';
 import type { ShipSystem, Weapon } from '../../model/shipSystem';
 import type { MovementEntry } from '../../types/entries';
+import { valuesOf } from '../../model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -2097,8 +2098,7 @@ export function createShipIcon(): ShipIconConstructor {
         let lost: Any[] = [];
         if (!ship || ship.flight || !ship.systems) return lost;
 
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
             if (!system || system.name !== 'structure' || system.location == 0) continue;
             if (lost.indexOf(system.location) !== -1) continue;
 
@@ -2150,8 +2150,7 @@ export function createShipIcon(): ShipIconConstructor {
     function countOuterSections(ship: Any) {
         let seen: Record<string, boolean> = {};
         let count = 0;
-        for (let i in ship.systems) {
-            let s = ship.systems[i];
+        for (const s of valuesOf(ship.systems)) {
             if (!s || s.name !== 'structure' || s.location == 0 || seen[s.location]) continue;
             seen[s.location] = true;
             count++;
@@ -2165,8 +2164,7 @@ export function createShipIcon(): ShipIconConstructor {
 
     //A section's arc as game bearings (clockwise from the prow), after any roll: { location, start, end }.
     function getSectionArc(ship: Any, location: Any) {
-        for (let i in ship.systems) {
-            let s = ship.systems[i];
+        for (const s of valuesOf(ship.systems)) {
             if (!s || s.name !== 'structure' || s.location != location) continue;
             if (typeof s.startArc !== 'number' || typeof s.endArc !== 'number' || s.startArc === s.endArc) continue;
             let arcs = window.shipManager.systems.getArcs(ship, s);

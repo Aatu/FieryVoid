@@ -12,7 +12,7 @@ import type { HexCoord } from './types/geometry';
 import type { Ship } from './model/ship';
 import type { ShipSystem, Weapon } from './model/shipSystem';
 import type { MovementEntry } from './types/entries';
-import { getLastMove, getMoves, getMovesNewestFirst, getPreviousMove, getRotationMove, getThrust } from './model/accessors';
+import { getLastMove, getMoves, getMovesNewestFirst, getPreviousMove, getRotationMove, getSystemArray, getSystemAt, getThrust, valuesOf } from './model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -243,8 +243,7 @@ export function createShipMovement() {
         if (!ship.remoteControl || !ship.flight) return false;
         let firstFighter = window.shipManager.systems.getSystem(ship, 1);
         if (!firstFighter || !firstFighter.criticals) return false;
-        for (let i in firstFighter.criticals) {
-            let crit = firstFighter.criticals[i];
+        for (const crit of valuesOf(firstFighter.criticals)) {
             if (crit.phpclass === "Uncontrolled" && (crit.turn + 1) === window.gamedata.turn) return true;
         }
         return false;
@@ -829,12 +828,10 @@ export function createShipMovement() {
         if (!unit || !unit.systems) return false;
         if (typeof window.gamedata !== 'undefined' && typeof window.gamedata.isJumpGate === 'function' && window.gamedata.isJumpGate(unit)) return false;
 
-        for (let i in unit.systems) {
-            let system = unit.systems[i];
+        for (const system of valuesOf(unit.systems)) {
             if (!system) continue;
             if (unit.flight) {
-                for (let j in system.systems) {
-                    let sub = system.systems[j];
+                for (const sub of valuesOf(system.systems)) {
                     if (sub && sub.name === 'jumpEngine') return window.shipManager.movement.isLegacyJumpEngine(sub);
                 }
                 continue;
@@ -872,12 +869,11 @@ export function createShipMovement() {
             return Boolean(window.shipManager.power.getBoost(system));
         };
 
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
             if (!system) continue;
             if (ship.flight) {
-                for (let j in system.systems) {
-                    if (isJumping(system.systems[j])) return system.systems[j];
+                for (const sub of valuesOf(system.systems)) {
+                    if (isJumping(sub)) return sub;
                 }
                 continue;
             }
@@ -2136,8 +2132,7 @@ export function createShipMovement() {
 
         //needs two undamaged BioThrusters
         let countFreshBiothrusters = 0;
-        for (let i in ship.systems) {
-            let biothruster = ship.systems[i];
+        for (const biothruster of valuesOf(ship.systems)) {
             if (biothruster.name == 'BioThruster') {
                 dmg = window.damageManager.getDamage(ship, biothruster);
                 if (dmg == 0) countFreshBiothrusters++;
@@ -2203,11 +2198,10 @@ export function createShipMovement() {
 
         let canContract = false;
         let contraction = 0;
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
             if (system.hasOwnProperty('contraction')) {
                 canContract = true;
-                contraction = system.contraction;
+                contraction = system.contraction as number; // TYPE-ODDITY: set on the engines this handles
                 break;
             }
         }
@@ -2302,11 +2296,10 @@ export function createShipMovement() {
 
         let mindriderEngine: Any = null;
 
-        for (let i in ship.systems) {
-            let engineSystem = ship.systems[i];
+        for (const engineSystem of valuesOf(ship.systems)) {
             if (engineSystem.hasOwnProperty('contraction')) {
                 engineSystem.contraction += value;
-                if (engineSystem.contraction <= 0) engineSystem.contraction = 0;
+                if ((engineSystem.contraction as number) <= 0) engineSystem.contraction = 0;
                 //Now update ship stats/Engine tooltip	
                 ship.forwardDefense -= value;
                 ship.sideDefense -= value;
@@ -2321,8 +2314,7 @@ export function createShipMovement() {
             // Calculate the new armour boost based on multiples of 3
             let newArmourBoost = Math.floor(mindriderEngine.contraction / 3);
 
-            for (let j in ship.systems) {
-                let system = ship.systems[j];
+            for (const system of valuesOf(ship.systems)) {
 
                 if (system instanceof (legacyBareGlobal('ThoughtShield') as Any)) {
                     // Adjust ThoughtShield health
@@ -2331,8 +2323,8 @@ export function createShipMovement() {
                     // Adjust armour based on the change in contraction
                     if (system.armour === undefined) continue; // Skip systems without armour property
                     let currentBoost = system._armourBoost || 0; // Track previous boost
-                    system.armour -= currentBoost; // Remove previous boost
-                    system.armour += newArmourBoost; // Apply new boost
+                    (system.armour as number) -= currentBoost; // Remove previous boost (a ship system: armour is a number)
+                    (system.armour as number) += newArmourBoost; // Apply new boost
                     system._armourBoost = newArmourBoost; // Store the current boost for future adjustments
                 }
             }
@@ -2733,8 +2725,7 @@ export function createShipMovement() {
             //+ a Redline Pilot's afterburners this turn (OFFICERS_PLAN.md Stage 32), an Expert Electrician's shunted thrust (Stage 36)
             rem = ship.freethrust + (window.officers ? window.officers.redlineThrustBonus(ship) + window.officers.shuntThrust(ship) : 0);
         } else {
-            for (let i in ship.systems) {
-                let system = ship.systems[i];
+            for (const system of valuesOf(ship.systems)) {
                 if (window.shipManager.systems.isDestroyed(ship, system)) continue;
 
                 if (system.name == "engine") {
@@ -2872,8 +2863,7 @@ export function createShipMovement() {
             //+ a Redline Pilot's afterburners this turn (OFFICERS_PLAN.md Stage 32), an Expert Electrician's shunted thrust (Stage 36)
             rem = ship.freethrust + (window.officers ? window.officers.redlineThrustBonus(ship) + window.officers.shuntThrust(ship) : 0);
         } else {
-            for (let i in ship.systems) {
-                let system = ship.systems[i];
+            for (const system of valuesOf(ship.systems)) {
                 if (window.shipManager.systems.isDestroyed(ship, system)) continue;
 
                 if (system.name == "engine") {
@@ -3357,8 +3347,8 @@ export function createShipMovement() {
         } else if (window.gamedata.gamephase != 2) return false;
         if (window.shipManager.movement.extendedTurnForbids(ship, right ? 'turnright' : 'turnleft')) return false;
         if (ship.osat && (!ship.flight)) { //OSAT but not MicroSAT
-            for (let i = 0; i < ship.systems.length; i++) {
-                let system = ship.systems[i];
+            for (let i = 0; i < getSystemArray(ship).length; i++) {
+                let system = getSystemAt(ship, i);
                 if (system.name === "thruster") {
                     if (system.destroyed) {
                         return false;
@@ -3868,11 +3858,9 @@ export function createShipMovement() {
         for (const move of Object.values(ship.movement || [])) {
             if (move.turn == window.gamedata.turn && move.preturn && move.type === 'speedchange') return true;
         }
-        for (let j in ship.systems) {
-            let system = ship.systems[j];
+        for (const system of valuesOf(ship.systems)) {
             if (!system || system.name !== 'engine') continue;
-            for (let k in system.criticals) {
-                let crit = system.criticals[k];
+            for (const crit of valuesOf(system.criticals)) {
                 if (crit.phpclass === 'EngineShorted' && crit.turn >= beginTurn) return true;
             }
         }
@@ -3917,8 +3905,7 @@ export function createShipMovement() {
             return c;
         };
         let thrusters: Any[] = [];
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
             if (system && system.name == "thruster" && !window.shipManager.systems.isDestroyed(ship, system)) thrusters.push(system);
         }
         thrusters.sort(function (a, b) { return cost(a) - cost(b); });
@@ -4090,9 +4077,9 @@ export function createShipMovement() {
         }
 
         //reset "channeled" value for all thrusters on a ship! (don't count on it to be correct BETWEEN assignments)
-        for (let sys in ship.systems) {
-            if (ship.systems[sys].displayName == "Thruster") {
-                let thruster = ship.systems[sys];
+        for (const system of valuesOf(ship.systems)) {
+            if (system.displayName == "Thruster") {
+                let thruster = system;
                 thruster.channeled = window.shipManager.movement.getAmountChanneledReal(ship, thruster);
             }
         }
@@ -4112,18 +4099,18 @@ export function createShipMovement() {
                 } else thrusterLoc = 2;
             }
 
-            for (let sys in ship.systems) {
-                if (ship.systems[sys].displayName == "Thruster") {
-                    if (ship.systems[sys].direction == thrusterLoc && !ship.systems[sys].destroyed) {
+            for (const system of valuesOf(ship.systems)) {
+                if (system.displayName == "Thruster") {
+                    if (system.direction == thrusterLoc && !system.destroyed) {
                         //The rating the thrust panel shows (getOutput - output + outputMod), not the blueprint's: a nebula takes 1 off it (NEBULA_PLAN.md #1).
-                        ship.systems[sys].autoCapacity = window.shipManager.systems.getOutput(ship, ship.systems[sys]);
-                        if (ship.systems[sys].channeled < ship.systems[sys].autoCapacity) { //auto-assignment shall not overhrust
-                            //if (ship.systems[sys].criticals.length == 0) {
+                        system.autoCapacity = window.shipManager.systems.getOutput(ship, system);
+                        if (system.channeled < system.autoCapacity) { //auto-assignment shall not overhrust
+                            //if (system.criticals.length == 0) {
                             //Only two criticals matter for thursters, ignore others - DK Dec 2024
-                            if (window.shipManager.criticals.hasCritical(ship.systems[sys], "HalfEfficiency")) continue;
-                            if (window.shipManager.criticals.hasCritical(ship.systems[sys], "FirstThrustIgnored")) continue;
+                            if (window.shipManager.criticals.hasCritical(system, "HalfEfficiency")) continue;
+                            if (window.shipManager.criticals.hasCritical(system, "FirstThrustIgnored")) continue;
 
-                            thrusters.push(ship.systems[sys]);
+                            thrusters.push(system);
 
                         }
                     }
@@ -4177,7 +4164,7 @@ export function createShipMovement() {
                 return;
             }
 
-            let system = ship.systems.find(function (system: Any) { return system.id === id })
+            let system = getSystemArray(ship).find(function (system: Any) { return system.id === id })
 
             if (!system) {
                 throw new Error("Thruster not found")

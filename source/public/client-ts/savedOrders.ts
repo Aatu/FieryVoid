@@ -58,6 +58,7 @@
 import type { Ship } from './model/ship';
 import type { Weapon } from './model/shipSystem';
 import type { GameData } from './types/gamedata';
+import { valuesOf } from './model/accessors';
 type Any = any;
 
 export function createSavedOrders() {
@@ -305,13 +306,11 @@ return {
 
 		if (ship.flight) {
 			let ftr: Any = {};
-			for (let f in ship.systems) {
-				let fighter = ship.systems[f];
+			for (const fighter of valuesOf(ship.systems)) {
 				if (!fighter) continue;
 				let fsys: Any = {};
 				let any = false;
-				for (let s in fighter.systems) {
-					let fs = fighter.systems[s];
+				for (const fs of valuesOf(fighter.systems)) {
 					let r = fs ? window.savedOrders.captureSystem(fs, turn, phase) : null;
 					if (r) {
 						fsys[fs.id] = r;
@@ -323,8 +322,7 @@ return {
 			if (Object.keys(ftr).length) rec.ftr = ftr;
 		} else {
 			let sys: Any = {};
-			for (let a in ship.systems) {
-				let system = ship.systems[a];
+			for (const system of valuesOf(ship.systems)) {
 				let rs = system ? window.savedOrders.captureSystem(system, turn, phase) : null;
 				if (rs) sys[system.id] = rs;
 			}
@@ -381,8 +379,7 @@ return {
 		if (phase !== 1 || !window.gamedata.isJumpGate(ship)) return null;
 
 		let sys: Any = {};
-		for (let a in ship.systems) {
-			let system = ship.systems[a];
+		for (const system of valuesOf(ship.systems)) {
 			if (!system || system.name !== "jumpEngine") continue;
 			let fire = window.savedOrders.thisTurn(system.fireOrders, turn);
 			if (fire.length) sys[system.id] = { fire: fire };
@@ -572,14 +569,12 @@ return {
 		if (ship.flight) {
 			let ftr = rec.ftr || {};
 			let seenFighters: Any = {};
-			for (let f in ship.systems) {
-				let fighter = ship.systems[f];
+			for (const fighter of valuesOf(ship.systems)) {
 				if (!fighter) continue;
 				seenFighters[fighter.id] = true;
 				let fsys = ftr[fighter.id] || {};
 				let seenSys: Any = {};
-				for (let s in fighter.systems) {
-					let fs = fighter.systems[s];
+				for (const fs of valuesOf(fighter.systems)) {
 					if (!fs) continue;
 					seenSys[fs.id] = true;
 					window.savedOrders.applySystem(ship, fs, fsys[fs.id] || null, turn, phase);
@@ -592,8 +587,7 @@ return {
 		} else {
 			let sys = rec.sys || {};
 			let seen: Any = {};
-			for (let a in ship.systems) {
-				let system = ship.systems[a];
+			for (const system of valuesOf(ship.systems)) {
 				if (!system) continue;
 				seen[system.id] = true;
 				window.savedOrders.applySystem(ship, system, sys[system.id] || null, turn, phase);
@@ -649,8 +643,7 @@ return {
 	   every gate recomputes the delay from the rows.) */
 	refreshMovementCaches: function refreshMovementCaches(ship: Ship) {
 		if (ship.flight) return;
-		for (let s in ship.systems) {
-			let thruster = ship.systems[s];
+		for (const thruster of valuesOf(ship.systems)) {
 			if (thruster && thruster.displayName == "Thruster") {
 				thruster.channeled = window.shipManager.movement.getAmountChanneledReal(ship, thruster);
 			}

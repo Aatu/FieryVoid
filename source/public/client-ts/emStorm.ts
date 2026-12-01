@@ -17,6 +17,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
 import type { ShipSystem } from './model/shipSystem';
+import { valuesOf } from './model/accessors';
 type Any = any;
 
 export function createEmStorm() {
@@ -134,8 +135,8 @@ return {
 
     eachShield: function eachShield(ship?: Any, fn?: Any) {
         if (!ship || !ship.systems) return;
-        for (let i in ship.systems) {
-            if (window.emStorm.isEMShield(ship.systems[i])) fn(ship.systems[i]);
+        for (const system of valuesOf(ship.systems)) {
+            if (window.emStorm.isEMShield(system)) fn(system);
         }
     }
 };

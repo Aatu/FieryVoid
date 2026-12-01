@@ -9,6 +9,7 @@
 import { legacyBareGlobal } from '../legacyCompat';
 import type { Ship } from '../model/ship';
 import type { ShipSystem } from '../model/shipSystem';
+import { getSystemArray, valuesOf } from '../model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -34,11 +35,9 @@ return {
             // also, if you buy missiles for one of them,
             // you buy the same amount for all of them.
 
-            for (let i in ship.systems) {
-                let fighter = ship.systems[i];
+            for (const fighter of valuesOf(ship.systems)) {
 
-                for (let j in fighter.systems) {
-                    let weapon = fighter.systems[j];
+                for (const weapon of valuesOf(fighter.systems)) {
 
                     if (weapon.missileArray != null) {
                         for (let k in weapon.firingModes) {
@@ -64,11 +63,9 @@ return {
 
     getLaunchersPerFighter: function getLaunchersPerFighter(ship?: Any) {
         let launchers = 0;
-        for (let i in ship.systems) {
-            let fighter = ship.systems[i];
+        for (const fighter of valuesOf(ship.systems)) {
 
-            for (let j in fighter.systems) {
-                let weapon = fighter.systems[j];
+            for (const weapon of valuesOf(fighter.systems)) {
                 if (weapon.missileArray != null) {
                     launchers++;
                 }
@@ -91,8 +88,8 @@ return {
                 }
             }
         } else if (baseShip) {
-            for (let i in baseShip.systems) {
-                if (baseShip.systems[i].name == "ammoMagazine") { ammoMag = baseShip.systems[i]; break; }
+            for (const system of valuesOf(baseShip.systems)) {
+                if (system.name == "ammoMagazine") { ammoMag = system; break; }
             }
         }
 
@@ -3725,8 +3722,7 @@ return {
         // an accurate 6/6 header). Stage 21: a flight spanning two rails must show
         // BOTH rails, not just the host.
         let all: Any[] = [];
-        for (let k in ship.systems) {
-            let sys = ship.systems[k];
+        for (const sys of valuesOf(ship.systems)) {
             if (!sys || (sys.name !== 'hangar' && sys.name !== 'catapult' && sys.name !== 'fighterRail')) continue;
             //Stage S (S-f): a ShadowHangar keeps name 'hangar' but never appears as a
             //launch source — its fighters leave only via the Fighter Bomb weapon.
@@ -5433,7 +5429,7 @@ return {
                 let declared = (carrier.customFighter && carrier.customFighter[name])
                     ? parseInt(carrier.customFighter[name], 10) : 0;
                 let committed = 0;
-                carrier.systems.forEach(function (sys: ShipSystem) {
+                getSystemArray(carrier).forEach(function (sys: ShipSystem) {
                     if (!sys || (sys.name !== 'hangar' && sys.name !== 'catapult' && sys.name !== 'fighterRail')) return;
                     if (Array.isArray(sys.hangarUsage)) {
                         sys.hangarUsage.forEach(function (entry: Any) {
@@ -6079,7 +6075,7 @@ return {
                     ? parseInt(carrier.customFighter[name], 10) : 0;
                 //Existing usage from committed dock entries (other turns).
                 let committed = 0;
-                carrier.systems.forEach(function (sys: ShipSystem) {
+                getSystemArray(carrier).forEach(function (sys: ShipSystem) {
                     if (!sys || !isDockHangar(sys)) return;
                     if (!Array.isArray(sys.hangarUsage)) return;
                     sys.hangarUsage.forEach(function (e: Any) {

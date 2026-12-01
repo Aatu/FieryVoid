@@ -9,6 +9,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Weapon } from './model/shipSystem';
 import type { FireOrder } from './types/entries';
+import { valuesOf } from './model/accessors';
 type Any = any;
 
 export function createCombatLog() {
@@ -194,8 +195,7 @@ return {
         if (!target.flight && !(target.flightSize > 0)) return [];
 
         let names: Any[] = [];
-        for (let i in target.systems) {
-            let craft = target.systems[i];
+        for (const craft of valuesOf(target.systems)) {
             if (!craft || !craft.criticals) continue;
             if (window.combatLog.critsShown[target.id]?.includes(craft.id)) continue;
 

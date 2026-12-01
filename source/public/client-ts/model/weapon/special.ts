@@ -12,6 +12,7 @@ import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
 import type { Weapon } from '../shipSystem';
 import type { FireOrder } from '../../types/entries';
+import { getSystemArray, getSystemAt, items, valuesOf } from '../accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -197,8 +198,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         if (window.gamedata.gamephase !== 3) return this;
 
         let myOrder = null;
-        for (let i in this.fireOrders) {
-            let fo = this.fireOrders[i];
+        for (const fo of valuesOf(this.fireOrders)) {
             if (fo.turn !== window.gamedata.turn) continue;
             if (fo.type !== 'normal') continue;
             myOrder = fo;
@@ -236,14 +236,12 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
             let otherSides = (legacyBareGlobal('weaponManager') as Any).getShipHittingSide(otherShip, target);
             if (!sameSides(primarySides, otherSides)) continue;
 
-            for (let sys in otherShip.systems) {
-                let w = otherShip.systems[sys];
+            for (const w of valuesOf(otherShip.systems)) {
                 if (!w || w.name !== "ParticleConcentrator") continue;
                 // System ids are per-ship integers, not global — use object identity to skip the primary.
                 if (w === this) continue;
                 let matched = false;
-                for (let f in w.fireOrders) {
-                    let fo2 = w.fireOrders[f];
+                for (const fo2 of valuesOf(w.fireOrders)) {
                     if (fo2.turn !== window.gamedata.turn) continue;
                     if (fo2.type !== 'normal') continue;
                     if (fo2.id === myOrder.id) continue;
@@ -329,8 +327,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
             let isFiring = (legacyBareGlobal('weaponManager') as Any).hasFiringOrder(this.ship, this);
             this.data["Defensive Shots"] = 0;
             if (isFiring) {
-                for (let i in this.fireOrders) {
-                    let fireOrder = this.fireOrders[i];
+                for (const fireOrder of valuesOf(this.fireOrders)) {
                     if(fireOrder.type == "selfIntercept") this.data["Defensive Shots"]++; 
 
                     //var firing = weaponManager.getFiringOrder(this.ship, this);
@@ -452,8 +449,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
             let isFiring = (legacyBareGlobal('weaponManager') as Any).hasFiringOrder(this.ship, this);
             this.data["Defensive Shots"] = 0;
             if (isFiring) {
-                for (let i in this.fireOrders) {
-                    let fireOrder = this.fireOrders[i];
+                for (const fireOrder of valuesOf(this.fireOrders)) {
                     if(fireOrder.type == "selfIntercept") this.data["Defensive Shots"]++; 
 
                     //var firing = weaponManager.getFiringOrder(this.ship, this);
@@ -775,11 +771,10 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     		if (!ship || ship.flight || ship.faction !== this.FACTION) return [];
 
     		let orders = [];
-    		for (let i = 0; i < ship.systems.length; i++) {
-    			let weapon = ship.systems[i];
+    		for (let i = 0; i < getSystemArray(ship).length; i++) {
+    			let weapon = getSystemAt(ship, i);
     			if (!weapon || !weapon.combinesProngs || !weapon.fireOrders || weapon.fireOrders.length === 0) continue;
-    			for (let j = 0; j < weapon.fireOrders.length; j++) {
-    				let fire = weapon.fireOrders[j];
+    			for (const fire of items(weapon.fireOrders)) {
     				if (fire.type !== 'normal' || fire.turn != window.gamedata.turn) continue;
     				orders.push({ weapon: weapon, fireOrder: fire });
     			}
@@ -2695,8 +2690,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     		let position = window.shipManager.getShipPosition(ship);
     		if (!position || position.q != hex.q || position.r != hex.r) continue;
 
-    		for (let s in ship.systems) {
-    			let system = ship.systems[s];
+    		for (const system of valuesOf(ship.systems)) {
     			if (!system || system.name !== 'SensorChargeTransceiver') continue;
     			if (window.shipManager.systems.isDestroyed(ship, system)) continue;
     			return ship;
@@ -2994,16 +2988,13 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     	let buckets: Any = {};
     	if (!flight || !flight.flight) return buckets;
 
-    	for (let i in flight.systems) {
-    		let craft = flight.systems[i];
+    	for (const craft of valuesOf(flight.systems)) {
     		if (!craft || !craft.systems) continue;
 
-    		for (let a in craft.systems) {
-    			let sys = craft.systems[a];
+    		for (const sys of valuesOf(craft.systems)) {
     			if (!sys || sys.name !== this.name) continue;
 
-    			for (let f in sys.fireOrders) {
-    				let fire = sys.fireOrders[f];
+    			for (const fire of valuesOf(sys.fireOrders)) {
     				if (fire.turn != window.gamedata.turn || fire.rolled) continue;
     				if (fire.type !== 'normal') continue;
 
@@ -3055,11 +3046,10 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     	//Nothing declared. Only speak up when the reason is one the player cannot see - a probe out of
     	//arc or out of range is already obvious, a probe refused for one point of damage is not.
     	let damagedProbes = 0;
-    	for (let i in flight.systems) {
-    		let craft = flight.systems[i];
+    	for (const craft of valuesOf(flight.systems)) {
     		if (!craft || !craft.systems || craft.destroyed) continue;
-    		for (let a in craft.systems) {
-    			if (craft.systems[a].name !== this.name) continue;
+    		for (const system of valuesOf(craft.systems)) {
+    			if (system.name !== this.name) continue;
     			if (this.getCraftDamage(flight, craft) > 0) damagedProbes++;
     		}
     	}

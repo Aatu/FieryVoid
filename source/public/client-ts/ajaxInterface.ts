@@ -1,7 +1,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
-import { getMoves } from './model/accessors';
+import { getMoves, getSystemAt, valuesOf } from './model/accessors';
 type Any = any;
 
 export function createAjaxInterface() {
@@ -1094,26 +1094,26 @@ return {
                 let systems: Any = Array();
 
                 for (let a in ship.systems) {
-                    let system = ship.systems[a];
+                    let system = getSystemAt(ship, a);
 
                     if (ship.flight) {
 
                         let fighterSystems: Any = Array();
 
                         for (let c in system.systems) {
-                            let fightersystem = system.systems[c];
+                            let fightersystem = getSystemAt(system, c);
                             let ammoArray: Any = Array();
 
                             //Some fighter systems CAN be boosted now
                             for (let d = fightersystem.power.length - 1; d >= 0; d--) {
-                                let power = fightersystem.power[d];
+                                let power = fightersystem.power[d]!; // in range: a backward loop that only removes the current entry
                                 if (power.turn < window.gamedata.turn) {
                                     fightersystem.power.splice(d, 1);
                                 }
                             }
 
                             for (let b = fightersystem.fireOrders.length - 1; b >= 0; b--) {
-                                let fire = fightersystem.fireOrders[b];
+                                let fire = fightersystem.fireOrders[b]!; // in range: a backward loop that only removes the current entry
                                 if (fire.turn < window.gamedata.turn) {
                                     fightersystem.fireOrders.splice(b, 1);
                                 }
@@ -1141,7 +1141,7 @@ return {
                         let ammoArray: Any = Array();
 
                         for (let b = system.fireOrders.length - 1; b >= 0; b--) {
-                            let fire = system.fireOrders[b];
+                            let fire = system.fireOrders[b]!; // in range: a backward loop that only removes the current entry
                             if (fire.turn < window.gamedata.turn) {
                                 system.fireOrders.splice(b, 1);
                             }
@@ -1149,7 +1149,7 @@ return {
                         fires = system.fireOrders;
 
                         for (let b = system.power.length - 1; b >= 0; b--) {
-                            let power = system.power[b];
+                            let power = system.power[b]!; // in range: a backward loop that only removes the current entry
                             if (power.turn < window.gamedata.turn) {
                                 system.power.splice(b, 1);
                             }
@@ -1355,14 +1355,13 @@ return {
         if (!window.gamedata.isJumpGate(ship)) return null;
         if (!ship.systems) return null;
 
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
             if (!system || system.name !== 'jumpEngine') continue;
             if (!Array.isArray(system.fireOrders)) continue;
 
             let orders: Any = Array();
             for (let b = 0; b < system.fireOrders.length; b++) {
-                let fire = system.fireOrders[b];
+                let fire = system.fireOrders[b]!; // in range: a backward loop that only removes the current entry
                 if (!fire || fire.turn != window.gamedata.turn) continue;
                 let mode = parseInt(fire.firingMode, 10);
                 if (isNaN(mode) || mode < 1 || mode > 4) continue;
@@ -1411,7 +1410,7 @@ return {
                             let fightersystem = system.systems[c];
 
                             for (let b = fightersystem.fireOrders.length - 1; b >= 0; b--) {
-                                let fire = fightersystem.fireOrders[b];
+                                let fire = fightersystem.fireOrders[b]!; // in range: a backward loop that only removes the current entry
                                 if (fire.turn < window.gamedata.turn) {
                                     fightersystem.fireOrders.splice(b, 1);
                                 }
@@ -1437,7 +1436,7 @@ return {
                         } else {
                         */
                         for (let b = system.fireOrders.length - 1; b >= 0; b--) {
-                            let fire = system.fireOrders[b];
+                            let fire = system.fireOrders[b]!; // in range: a backward loop that only removes the current entry
                             if (fire.turn < window.gamedata.turn) {
                                 system.fireOrders.splice(b, 1);
                             }
@@ -1446,7 +1445,7 @@ return {
                         //}
 
                         for (let b = system.power.length - 1; b >= 0; b--) {
-                            let power = system.power[b];
+                            let power = system.power[b]!; // in range: a backward loop that only removes the current entry
                             if (power.turn < window.gamedata.turn) {
                                 system.power.splice(b, 1);
                             }

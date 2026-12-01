@@ -8,6 +8,7 @@
 import { legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
 import type { ShipSystem, Weapon } from './model/shipSystem';
+import { getSystemArray, getSystemAt, items, valuesOf } from './model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -22,15 +23,14 @@ export function createShipPower() {
 			if (ship.userid != window.gamedata.thisplayer) continue;
 
 			if (ship.flight) {
-				for (let i in ship.systems) {
-					let fighter = ship.systems[i]; //The fighter		
-					for (let j in fighter.systems) {
-						window.shipManager.power.copyLastTurnPower(ship, fighter.systems[j]);
+				for (const fighter of valuesOf(ship.systems)) { //The fighter
+					for (const system of valuesOf(fighter.systems)) {
+						window.shipManager.power.copyLastTurnPower(ship, system);
 					}
 				}
 			} else {
-				for (let a in ship.systems) {
-					window.shipManager.power.copyLastTurnPower(ship, ship.systems[a]);
+				for (const system of valuesOf(ship.systems)) {
+					window.shipManager.power.copyLastTurnPower(ship, system);
 				}
 			}
 		}
@@ -60,8 +60,7 @@ export function createShipPower() {
 
 		//copy last turn power 
 		let powers = Array();
-		for (let i in system.power) {
-			let power = system.power[i]!;
+		for (const power of valuesOf(system.power)) {
 			if (power.turn == window.gamedata.turn - 1) {
 				let newPower = window.jQuery.extend({}, power);
 				newPower.turn = window.gamedata.turn;
@@ -156,8 +155,7 @@ export function createShipPower() {
 	isMaintainingVortex: function isMaintainingVortex(ship?: Any) {
 		if (!ship || !ship.systems) return false;
 
-		for (let i in ship.systems) {
-			let system = ship.systems[i];
+		for (const system of valuesOf(ship.systems)) {
 			if (!system || system.name !== 'jumpEngine') continue;
 			if (typeof system.isMaintainingVortex !== 'function') continue;
 			if (system.isMaintainingVortex()) return true;
@@ -179,8 +177,7 @@ export function createShipPower() {
 	hasVortexUpkeepDrive: function hasVortexUpkeepDrive(ship?: Any) {
 		if (!ship || !ship.systems) return false;
 
-		for (let i in ship.systems) {
-			let system = ship.systems[i];
+		for (const system of valuesOf(ship.systems)) {
 			if (!system || system.name !== 'jumpEngine') continue;
 			if (typeof system.chargesVortexUpkeep !== 'function') continue;
 			if (system.chargesVortexUpkeep()) return true;
@@ -197,8 +194,7 @@ export function createShipPower() {
 		let reserved = 0;
 		if (!ship || !ship.systems) return reserved;
 
-		for (let i in ship.systems) {
-			let system = ship.systems[i];
+		for (const system of valuesOf(ship.systems)) {
 			if (!system || system.name !== 'jumpEngine') continue;
 			if (typeof system.getVortexUpkeepDraw !== 'function') continue;
 			if (window.shipManager.systems.isDestroyed(ship, system)) continue;
@@ -222,8 +218,7 @@ export function createShipPower() {
 		if (!ship || !ship.systems) return blockers;
 		if (window.shipManager.power.hasVortexUpkeepDrive(ship)) return blockers;
 
-		for (let i in ship.systems) {
-			let system = ship.systems[i];
+		for (const system of valuesOf(ship.systems)) {
 			if (!system) continue;
 			if (window.shipManager.power.isVortexExemptSystem(system)) continue;
 			if (!(system.powerReq > 0)) continue;                                //nothing to switch off
@@ -259,8 +254,7 @@ export function createShipPower() {
 		if (!Array.isArray(system.power)) system.power = [];
 
 		let alreadyOffline = false;
-		for (let i in system.power) {
-			let power = system.power[i];
+		for (const power of valuesOf(system.power)) {
 			if (power.turn != window.gamedata.turn) continue;
 			if (power.type == 1) {
 				alreadyOffline = true;
@@ -360,8 +354,7 @@ export function createShipPower() {
 		let highestRating = -1;
 		let highestId = -1;
 
-		for (let i in ship.systems) {
-			let system = ship.systems[i];
+		for (const system of valuesOf(ship.systems)) {
 
 			//if(system.name == "scanner" || system.name == "elintScanner"){
 			if (system.isScanner()) {
@@ -455,8 +448,7 @@ export function createShipPower() {
 	//blocking) from "everything switchable is already off" (0, allow the residual deficit).
 	getRemainingFreeablePower: function getRemainingFreeablePower(ship?: Any) {
 		let freeable = 0;
-		for (let i in ship.systems) {
-			let system = ship.systems[i];
+		for (const system of valuesOf(ship.systems)) {
 			if (system.name == "reactor") continue;
 			if (!(system.powerReq > 0)) continue;            //nothing to free by switching it off
 			if (system.powerLocked) continue;                //deployed orbital beam etc. — draws power but cannot be switched off
@@ -509,8 +501,8 @@ export function createShipPower() {
 
 			let batteryPowerAvailable = 0;
 			//Calculate battery power available (find all batteries that are not destroyed, sum up their contents)
-			for (let i = 0; i < ship.systems.length; i++) {
-				let currBattery = ship.systems[i];
+			for (let i = 0; i < getSystemArray(ship).length; i++) {
+				let currBattery = getSystemAt(ship, i);
 				if (currBattery.name == "PlasmaBattery" && !(window.shipManager.systems.isDestroyed(ship, currBattery))) { //only Plasma Batteries which are not destroyed are of interest 
 					batteryPowerAvailable += window.shipManager.systems.getOutput(ship, currBattery);
 				}
@@ -518,12 +510,11 @@ export function createShipPower() {
 
 			let batteryPowerRequired = 0;
 			//Calculate battery power required (find all Plasma Webs that are firing offensively without being boosted)			
-			for (let i = 0; i < ship.systems.length; i++) {
-				let currWeb = ship.systems[i];
+			for (let i = 0; i < getSystemArray(ship).length; i++) {
+				let currWeb = getSystemAt(ship, i);
 				if (currWeb.name == "PakmaraPlasmaWeb") { //only Plasma Webs  are of interest 
-					for (let k = 0; k < currWeb.fireOrders.length; k++) {
-						let currFireOrder = currWeb.fireOrders[k];
-						if ((currFireOrder.firingMode == "2") && (window.shipManager.power.getBoost(currWeb) == 0)) {
+					for (const currFireOrder of items(currWeb.fireOrders)) {
+						if (((currFireOrder.firingMode as Any) == "2") && (window.shipManager.power.getBoost(currWeb) == 0)) { // TYPE-ODDITY: a number compared to a string
 							batteryPowerRequired += 1;
 						}
 					}
@@ -556,9 +547,9 @@ export function createShipPower() {
 	getAllReactors: function getAllReactors(ship?: Any) {
 		let array: Any[] = [];
 
-		for (let i in ship.systems) {
-			if (ship.systems[i].name == "reactor") {
-				array.push(ship.systems[i]);
+		for (const system of valuesOf(ship.systems)) {
+			if (system.name == "reactor") {
+				array.push(system);
 			}
 		}
 
@@ -622,7 +613,7 @@ export function createShipPower() {
 		}
 
 		for (let s in ship.systems) {
-			let system = ship.systems[s];
+			let system = getSystemAt(ship, s);
 
 			//Some systems only know their true powerReq after initializationUpdate()
 			//runs (e.g. PowerCapacitor sets a NEGATIVE powerReq to inject its stored
@@ -652,8 +643,7 @@ export function createShipPower() {
 				if (isOff == true) {
 					output += system.powerReq; //power off => base power is available after all; ignore boosts, if any
 				} else {
-					for (let i in system.power) {
-						let power = system.power[i];
+					for (const power of valuesOf(system.power)) {
 						if (power.turn != window.gamedata.turn) continue;
 						//types: 1:offline 2:boost, 3:overload
 						if (power.type == 1) isOff = true; //should not happen as it was accounted for earlier
@@ -761,8 +751,8 @@ export function createShipPower() {
 		let donors = 0, surplus = 0;
 		window.shipManager.power.dockedPowerWalk = true;
 		try {
-			for (let s = 0; s < carrier.systems.length; s++) {
-				let bay = carrier.systems[s];
+			for (let s = 0; s < getSystemArray(carrier).length; s++) {
+				let bay = getSystemAt(carrier, s);
 				if (!bay || !bay.sharesDockedPower || !bay.isDockingBay) continue;
 				/* ⭐ EITHER LIST, and an OUTSIDE VIEWER gets the second one (plan 3.16b, user
 				   ruling 2026-09-12). The owner and their team get the real shipsDocked; everyone
@@ -857,8 +847,7 @@ export function createShipPower() {
 		*/
 
 		/*check if all power-using systems are offline - if not, then it's not powerless*/
-		for (let i in ship.systems) {
-			let system = ship.systems[i];
+		for (const system of valuesOf(ship.systems)) {
 			if (system.powerReq > 0) {
 				//system is neither destroyed nor offline
 				if ((!window.shipManager.systems.isDestroyed(ship, system)) && (!window.shipManager.power.isOfflineOnTurn(ship, system, window.gamedata.turn))) {
@@ -879,8 +868,7 @@ export function createShipPower() {
 	countPossiblePower: function countPossiblePower(ship?: Any) {
 		let power = 0;
 
-		for (let i in ship.systems) {
-			let system = ship.systems[i];
+		for (const system of valuesOf(ship.systems)) {
 
 			if (!window.shipManager.systems.isDestroyed(ship, system)) power += system.powerReq;
 		}
@@ -921,8 +909,7 @@ export function createShipPower() {
 		}
 		*/
 
-		for (let i in system.power) {
-			let power = system.power[i];
+		for (const power of valuesOf(system.power)) {
 			if (power.turn != turn) continue;
 			if (power.type == 1) return true;
 		}
@@ -963,8 +950,7 @@ export function createShipPower() {
 
 		if (system.name == "graviticShield") {
 			if (ship.checkShieldGenerator()) {
-				for (let i in ship.systems) {
-					let syst = ship.systems[i];
+				for (const syst of valuesOf(ship.systems)) {
 
 					if (syst.name == "shieldGenerator") {
 						if (syst.destroyed) {
@@ -994,8 +980,7 @@ export function createShipPower() {
 
 	getBoost: function getBoost(system?: Any) {
 		let boost = 0;
-		for (let i in system.power) {
-			let power = system.power[i];
+		for (const power of valuesOf(system.power)) {
 			if (power.turn != window.gamedata.turn) continue;
 
 			if (power.type == 2) {
@@ -1008,8 +993,7 @@ export function createShipPower() {
 
 	getBoostOnTurn: function getBoostOnTurn(system?: Any, turn?: Any) {
 		let boost = 0;
-		for (let i in system.power) {
-			let power = system.power[i];
+		for (const power of valuesOf(system.power)) {
 			if (power.turn != turn) continue;
 
 			if (power.type == 2) {
@@ -1044,8 +1028,7 @@ export function createShipPower() {
 
 			if (sys.isScanner()) {
 				let online = true;
-				for (let j in sys.power) {
-					let power = sys.power[j];
+				for (const power of valuesOf(sys.power)) {
 
 					if (power.turn != window.gamedata.turn) {
 						continue;
@@ -1198,7 +1181,7 @@ export function createShipPower() {
 			let reactorSurplus = window.shipManager.power.getReactorPower(ship, system);
 
 			// Calculate total Plasma Battery power available
-			ship.systems.forEach((currBattery: Any) => {
+			getSystemArray(ship).forEach((currBattery: Any) => {
 				if (currBattery.name === "PlasmaBattery" && !window.shipManager.systems.isDestroyed(ship, currBattery)) {
 					batteryPowerAvailable += window.shipManager.systems.getOutput(ship, currBattery);
 				}
@@ -1224,8 +1207,7 @@ export function createShipPower() {
 			return;
 		}
 
-		for (let i in system.power) {
-			let power = system.power[i];
+		for (const power of valuesOf(system.power)) {
 
 			if (power.turn != window.gamedata.turn) continue;
 
@@ -1290,8 +1272,7 @@ export function createShipPower() {
 			return true;
 		}
 
-		for (let i in system.power) {
-			let power = system.power[i];
+		for (const power of valuesOf(system.power)) {
 			if (power.turn != window.gamedata.turn) continue;
 
 			if (power.type == 3) {
@@ -1388,10 +1369,10 @@ export function createShipPower() {
 	offlineAll: function offlineAll(ship: Ship, system?: Any) {
 		let array: Any[] = [];
 
-		for (let i = 0; i < ship.systems.length; i++) {
-			if (system.name === ship.systems[i].name) {
+		for (let i = 0; i < getSystemArray(ship).length; i++) {
+			if (system.name === getSystemAt(ship, i).name) {
 				//if (system.weapon) { //make this work for non-weapons too
-				array.push(ship.systems[i]);
+				array.push(getSystemAt(ship, i));
 				//}
 			}
 		}
@@ -1429,8 +1410,7 @@ export function createShipPower() {
 	//every craft's system named as `system` - a flight's weapons sit in its craft, not in ship.systems (OFFICERS_PLAN.md Stage 36)
 	flightSystemsNamed: function flightSystemsNamed(ship?: Any, system?: Any) {
 		let out: Any[] = [];
-		for (let c in ship.systems) {
-			let craft = ship.systems[c];
+		for (const craft of valuesOf(ship.systems)) {
 			if (!craft || !craft.systems) continue;
 			for (let s in craft.systems) {
 				if (craft.systems[s] && craft.systems[s].name === system.name) out.push(craft.systems[s]);
@@ -1519,10 +1499,10 @@ export function createShipPower() {
 	onlineAll: function onlineAll(ship: Ship, system?: Any) {
 		let array: Any[] = [];
 
-		for (let i = 0; i < ship.systems.length; i++) {
-			if (system.name === ship.systems[i].name) {
+		for (let i = 0; i < getSystemArray(ship).length; i++) {
+			if (system.name === getSystemAt(ship, i).name) {
 				//if (system.weapon) { //make this work for non-weapons too
-				array.push(ship.systems[i]);
+				array.push(getSystemAt(ship, i));
 				//}
 			}
 		}

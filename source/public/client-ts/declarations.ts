@@ -1,3 +1,4 @@
+import { getSystemArray, getSystemAt } from './model/accessors';
 // Port of client/declarations.js (published as window.declarations on game.php).
 //
 // One object literal, as in the legacy file, same keys and order; createDeclarations() builds a fresh one
@@ -311,17 +312,17 @@ return {
         dispShip.rail = window.gamedata.getShipLogColorCss(ship); //see the note in readDeclarationsEW
         //now all fire entries...either own or incoming!
         if(window.declarations.GlobalDisplay=='Source'){ //by source - display fire dished out by self!  
- 	  for (let sysNo = 0; sysNo < ship.systems.length; sysNo++){
+ 	  for (let sysNo = 0; sysNo < getSystemArray(ship).length; sysNo++){
             let systemsTab = new Array();
             if (!ship.flight){ //actual ship system
-	      systemsTab = [ship.systems[sysNo]];
+	      systemsTab = [getSystemAt(ship, sysNo)];
             }else{ //fighter - with subsystems!
               //BUT both fighter and subsystem numeration is strange (eg. 10-elements table with only 1 or 2 elements)
 	      systemsTab = new Array(); //if fighter does not exist, this will be just left empty
-	      if (ship.systems[sysNo]){ //such fighter exists
-			for (let subSysNo = 0;subSysNo<ship.systems[sysNo].systems.length;subSysNo++){
-			  if ( ship.systems[sysNo].systems[subSysNo]) {  
-			    systemsTab.push(ship.systems[sysNo].systems[subSysNo]); //creating table with actual systems only...
+	      if (getSystemAt(ship, sysNo)){ //such fighter exists
+			for (let subSysNo = 0;subSysNo<getSystemArray(getSystemAt(ship, sysNo)).length;subSysNo++){
+			  if ( getSystemAt(getSystemAt(ship, sysNo), subSysNo)) {  
+			    systemsTab.push(getSystemAt(getSystemAt(ship, sysNo), subSysNo)); //creating table with actual systems only...
 			  }
 			}
 	      }
@@ -386,17 +387,17 @@ return {
         }else{ //by target - display EW dished out at self BY OPPONENT! (for fighters - CCEW)
 	  for (const srcShip of window.gamedata.ships || []){
             if (srcShip.team != ship.team) { //enemy units only!		    
-		  for (let sysNo = 0; sysNo < srcShip.systems.length; sysNo++){
+		  for (let sysNo = 0; sysNo < getSystemArray(srcShip).length; sysNo++){
 		    let systemsTab = new Array();
 		    if (!srcShip.flight){ //actual ship system
-		      systemsTab = [srcShip.systems[sysNo]];
+		      systemsTab = [getSystemAt(srcShip, sysNo)];
 		    }else{ //fighter - with subsystems!
 		      //BUT both fighter and subsystem numeration is strange (eg. 10-elements table with only 1 or 2 elements)
 		      systemsTab = new Array(); //if fighter does not exist, this will be just left empty
-		      if (srcShip.systems[sysNo]){ //such fighter exists
-			for (let subSysNo = 0;subSysNo<srcShip.systems[sysNo].systems.length;subSysNo++){
-			  if ( srcShip.systems[sysNo].systems[subSysNo]) {  
-			    systemsTab.push(srcShip.systems[sysNo].systems[subSysNo]); //creating table with actual systems only...
+		      if (getSystemAt(srcShip, sysNo)){ //such fighter exists
+			for (let subSysNo = 0;subSysNo<getSystemArray(getSystemAt(srcShip, sysNo)).length;subSysNo++){
+			  if ( getSystemAt(getSystemAt(srcShip, sysNo), subSysNo)) {  
+			    systemsTab.push(getSystemAt(getSystemAt(srcShip, sysNo), subSysNo)); //creating table with actual systems only...
 			  }
 			}
 		      }

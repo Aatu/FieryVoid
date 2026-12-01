@@ -8,6 +8,7 @@
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { FireOrder } from '../../types/entries';
+import { valuesOf } from '../accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -526,8 +527,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
      * server rule that only one Blaster per ship may transfer per turn. */
     HypergravitonBlaster.prototype.getOtherTransferringBlaster = function (shooter: Any) {
         if (!shooter || !shooter.systems) return null;
-        for (let i in shooter.systems) {
-            let sys = shooter.systems[i];
+        for (const sys of valuesOf(shooter.systems)) {
             if (!sys || sys === this) continue;
             if (!(sys instanceof HypergravitonBlaster)) continue;
             let fire = (legacyBareGlobal('weaponManager') as Any).getFiringOrder(shooter, sys);

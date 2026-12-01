@@ -7,6 +7,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './ship';
 import type { Fighter } from './shipSystem';
+import { getSystemAt } from './accessors';
 type Any = any;
 
 export function createSystemFactory() {
@@ -30,7 +31,7 @@ export function createSystemFactory() {
                         staticSystem = staticSystemsSource[jsonSystem.id];
                     }
                 } else if (ship.systems) {
-                    staticSystem = ship.flight ? getFirstSystem(ship) : ship.systems[jsonSystem.id];
+                    staticSystem = ship.flight ? getFirstSystem(ship) : getSystemAt(ship, jsonSystem.id);
                 }
 
                 /* ⚠️ NEVER MERGE A SYSTEM ONTO A BLUEPRINT ENTRY OF ANOTHER CLASS

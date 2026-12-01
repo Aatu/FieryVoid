@@ -16,6 +16,8 @@
 type Any = any;
 
 import type { EWEntry, MovementEntry } from './entries';
+import type { ShipSystem } from '../model/shipSystem';
+import { valuesOf } from '../model/accessors';
 
 /**
  * An id-keyed map from PHP. Typed as an object indexed by id (the client indexes it with ids, numeric or string).
@@ -48,7 +50,9 @@ export interface ShipData {
     // model/accessors.ts (getLastMove, getFirstMove, getPreviousMove).
     movement: MovementEntry[];
     EW: EWEntry[]; // The constructor sets [] when the server omits it.
-    systems: Any; // provisional: ShipSystem session. An array, or an id-keyed object for flights (PhpMap).
+    // An array, or an id-keyed object (flights' craft; 908 of 5,695 ships in the data). Walked with
+    // `valuesOf(x.systems)` since session 11 (the exact equivalent of the old for...in for both shapes).
+    systems: ShipSystem[] | PhpMap<ShipSystem>;
     flightSize: number; // flights only (absent on non-flight ships), read in flight branches without a guard
     arrivalTurn: number | null;
     arrivalVia: number | null;

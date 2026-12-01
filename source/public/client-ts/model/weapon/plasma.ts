@@ -8,6 +8,7 @@
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
+import { valuesOf } from '../accessors';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
@@ -250,8 +251,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
         if (this.overloadshots > 0) return true;
 
         if (this.ship) {
-            for (let i in this.ship.systems) {
-                let sys = this.ship.systems[i];
+            for (const sys of valuesOf(this.ship.systems)) {
                 if (!(sys instanceof HyperplasmaCutter) || sys.destroyed) continue;
                 if (sys === this) continue;
                 if (sys.sustainedTarget && Object.keys(sys.sustainedTarget).length > 0) return true;
@@ -272,8 +272,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
 
     HyperplasmaCutter.prototype.getEligibleCutters = function (shooter: Any, target: Any) {
         let cutters = [];
-        for (let i in shooter.systems) {
-            let sys = shooter.systems[i];
+        for (const sys of valuesOf(shooter.systems)) {
             if (!(sys instanceof HyperplasmaCutter)) continue;
             if (sys.destroyed) continue;
             if (target && !(legacyBareGlobal('weaponManager') as Any).isOnWeaponArc(shooter, target, sys)) continue;
@@ -428,8 +427,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
         }
 
         // Block if a sustained shot is already committed this turn
-        for (let i in shooter.systems) {
-            let sys = shooter.systems[i];
+        for (const sys of valuesOf(shooter.systems)) {
             if (!(sys instanceof HyperplasmaCutter) || sys.destroyed) continue;
             for (let j = 0; j < sys.fireOrders.length; j++) {
                 let fo = sys.fireOrders[j];
@@ -534,8 +532,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
      * ------------------------------------------------------------------------ */
     HyperplasmaCutter.prototype.declareSustainedShot = function (shooter: Any, target: Any) {
         let all = [];
-        for (let i in shooter.systems) {
-            let sys = shooter.systems[i];
+        for (const sys of valuesOf(shooter.systems)) {
             if (sys instanceof HyperplasmaCutter && !sys.destroyed) all.push(sys);
         }
 
@@ -606,8 +603,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
         }
 
         let all = [];
-        for (let i in shooter.systems) {
-            let sys = shooter.systems[i];
+        for (const sys of valuesOf(shooter.systems)) {
             if (sys instanceof HyperplasmaCutter && !sys.destroyed) all.push(sys);
         }
         let poolSize = 0;
@@ -901,11 +897,9 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
 
         // Stow all sibling HyperplasmaMatrix weapons and redraw them
         if (shooter.flight && shooter.systems) {
-            for (let i in shooter.systems) {
-                let fighter = shooter.systems[i];
+            for (const fighter of valuesOf(shooter.systems)) {
                 if (!fighter || !fighter.systems) continue;
-                for (let j in fighter.systems) {
-                    let sys = fighter.systems[j];
+                for (const sys of valuesOf(fighter.systems)) {
                     if (!(sys instanceof HyperplasmaMatrix)) continue;
                     if (sys.id === this.id) continue; // skip self
                     sys.stowed = true;

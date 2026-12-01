@@ -1,3 +1,4 @@
+import { valuesOf } from '../accessors';
 // Port of client/model/weapon/matter.js (matter weapons; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
 //
@@ -142,14 +143,12 @@ export function createMatterClasses(target: Window): Record<string, Any> {
         this.outputDisplay = "1/1";
         for (const ship of Object.values(window.gamedata.ships || [])) {
             if (!ship || !ship.systems) continue;
-            for (let fId in ship.systems) {
-                let fighter = ship.systems[fId];
+            for (const fighter of valuesOf(ship.systems)) {
                 if (!fighter || !fighter.systems) continue;
-                for (let wId in fighter.systems) {
-                    if (fighter.systems[wId] === this) {
+                for (const system of valuesOf(fighter.systems)) {
+                    if (system === this) {
                         let alive = 0;
-                        for (let fId2 in ship.systems) {
-                            let f = ship.systems[fId2];
+                        for (const f of valuesOf(ship.systems)) {
                             if (f && !window.shipManager.systems.isDestroyed(ship, f)) {
                                 alive++;
                             }

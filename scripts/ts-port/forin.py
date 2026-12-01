@@ -6,7 +6,7 @@ Usage (from the repo root):
 
   COLL_REGEX  regex for the collection expression, e.g. '(?:window\\.)?(?:this\\.)?gamedata\\.ships'
   VAR         loop variable name used when the body only indexes (`COLL[k].x`)
-  --map       the collection is a PHP map (object): always `Object.values(COLL || {})`
+  --map       the collection is a PHP map (object) or either shape: `valuesOf(COLL)` (accessors.ts; import it)
   --apply     rewrite the safe loops in place; without it, only report
 
 Arrays: files that only game.php loads get `for (const x of COLL)`; files the lobby also loads get
@@ -95,7 +95,7 @@ for path in sorted(files):
             kind = 'DECL'
         else:
             kind = 'INDEX-ONLY'
-            if re.search(r'\b' + var + r'\b', re.sub(idx, '', body)):
+            if re.search(r'\b' + var + r'\b', re.sub(idx, '', body)) or re.search(r'\b' + var + r'\b', coll):
                 kind = 'NAME-CLASH'
         counts[kind] = counts.get(kind, 0) + 1
         if kind not in ('DECL', 'INDEX-ONLY'):
@@ -107,7 +107,7 @@ for path in sorted(files):
         rest = body[dm.end():] if dm else body
         reassigned = re.search(r'\b' + v + r'\s*=[^=>]|\b' + v + r'\s*(\+\+|--)', rest)
         if is_map:
-            it = f'Object.values({coll} || {{}})'
+            it = f'valuesOf({coll})'  # model/accessors.ts: Object.values(c || {}) typed; `any` stays `any` (add the import)
         elif rel in lobby_files:
             it = f'Object.values({coll})'
         else:

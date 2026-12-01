@@ -8,8 +8,9 @@
 
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
-import type { Weapon } from '../shipSystem';
+import type { ShipSystem, Weapon } from '../shipSystem';
 import type { FireOrder, MovementEntry } from '../../types/entries';
+import { getSystemArray, getSystemAt, valuesOf } from '../accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -136,8 +137,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     //The ship's Jealous ELINT array (in any state), or null.
     ElintScanner.getJealousArray = function (ship: Ship) {
     	if (!ship || ship.flight || !ship.systems) return null;
-    	for (let i in ship.systems) {
-    		let system = ship.systems[i];
+    	for (const system of valuesOf(ship.systems)) {
     		if (system instanceof ElintScanner && system.isJealousElint()) return system;
     	}
     	return null;
@@ -373,22 +373,22 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     		this.data["Marine Units"] = 'N/A';
     	} else if (window.gamedata.gamephase == -2) {
     		let structureTotal = 0;
-    		for (let i in ship.systems) {
-    			if (ship.systems[i].name === 'structure') structureTotal += ship.systems[i].maxhealth;
+    		for (const system of valuesOf(ship.systems)) {
+    			if (system.name === 'structure') structureTotal += system.maxhealth;
     		}
     		let multiplier = ship.shipSizeClass === 1 ? 1.2 : 1.1;
     		let marines = Math.floor(Math.ceil(structureTotal * multiplier) / 20);
 
     		if (ship.shipSizeClass !== -1) {
-    			for (let i in ship.systems) {
-    				if (ship.systems[i].name === 'GrapplingClaw') marines += (ship.systems[i].data["Ammunition"] || 0);
+    			for (const system of valuesOf(ship.systems)) {
+    				if (system.name === 'GrapplingClaw') marines += (system.data["Ammunition"] || 0);
     			}
     		}
 
     		if (ship.base) {
     			let sections: Any = {};
-    			for (let i in ship.systems) {
-    				if (ship.systems[i].name === 'structure') sections[ship.systems[i].location] = true;
+    			for (const system of valuesOf(ship.systems)) {
+    				if (system.name === 'structure') sections[system.location] = true;
     			}
     			marines += Object.keys(sections).length;
     		}
@@ -505,8 +505,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     //The ship's Triad C&C (in any state), or null.
     CnC.getTriadNode = function (ship: Ship) {
     	if (!ship || ship.flight || !ship.systems) return null;
-    	for (let i in ship.systems) {
-    		let system = ship.systems[i];
+    	for (const system of valuesOf(ship.systems)) {
     		if (system instanceof CnC && system.isTriadNode()) return system;
     	}
     	return null;
@@ -2003,8 +2002,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	if (!unit || !unit.systems) return;
 
     	let weapons: Any[] = [];
-    	for (let i in unit.systems) {
-    		let system = unit.systems[i];
+    	for (const system of valuesOf(unit.systems)) {
     		if (!system) continue;
     		if (unit.flight) {
     			for (let j in system.systems) weapons.push(system.systems[j]);
@@ -2064,12 +2062,10 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	if (!flight || !flight.flight || !flight.systems) return [];
 
     	let siblings: Any[] = [];
-    	for (let i in flight.systems) {
-    		let craft = flight.systems[i];
+    	for (const craft of valuesOf(flight.systems)) {
     		if (!craft || !craft.systems) continue;
     		if (window.shipManager.systems.isDestroyed(flight, craft)) continue;
-    		for (let j in craft.systems) {
-    			let system = craft.systems[j];
+    		for (const system of valuesOf(craft.systems)) {
     			if (system && system !== this && system.name === 'jumpEngine') siblings.push(system);
     		}
     	}
@@ -2229,8 +2225,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	let unit = this.getOwningUnit() || shooter;
 
     	//One abduction per unit: a second Walker drive on the same hull cannot declare beside this one.
-    	for (let i in unit.systems) {
-    		let other = unit.systems[i];
+    	for (const other of valuesOf(unit.systems)) {
     		if (!other || other === this || other.name !== 'jumpEngine' || typeof other.getAbductionOrder !== 'function') continue;
     		if (other.getAbductionOrder()) {
     			(confirm as Any).error(unit.name + " is already declaring an abduction this turn.");
@@ -2291,8 +2286,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	let target = window.gamedata.getShip(hold.targetid);
     	if (!target || window.shipManager.isDestroyed(target) || target.flight || window.gamedata.isMyorMyTeamShip(target)) return false;
 
-    	for (let i in unit.systems) {
-    		let other = unit.systems[i];
+    	for (const other of valuesOf(unit.systems)) {
     		if (!other || other === this || typeof other.getAbductionOrder !== 'function') continue;
     		if (other.getAbductionOrder()) return false;
     	}
@@ -2344,8 +2338,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	let count = 0;
     	for (const ship of Object.values(window.gamedata.ships || [])) {
     		if (!ship || ship.flight || !window.gamedata.isMyShip(ship)) continue;   //a flight has no Maintain (Stage 13)
-    		for (let j in ship.systems) {
-    			let system = ship.systems[j];
+    		for (const system of valuesOf(ship.systems)) {
     			if (system && typeof system.continueVortexMaintain === 'function' && system.continueVortexMaintain()) count++;
     		}
     	}
@@ -2358,8 +2351,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	let count = 0;
     	for (const ship of Object.values(window.gamedata.ships || [])) {
     		if (!ship || ship.flight || !window.gamedata.isMyShip(ship)) continue;
-    		for (let j in ship.systems) {
-    			let system = ship.systems[j];
+    		for (const system of valuesOf(ship.systems)) {
     			if (system && typeof system.continueAbduction === 'function' && system.continueAbduction()) count++;
     		}
     	}
@@ -2607,8 +2599,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     		return;
     	}
 
-    	for (let i in ship.systems) {
-    		let system = ship.systems[i];
+    	for (const system of valuesOf(ship.systems)) {
     		if (!system) continue;
     		if (window.shipManager.power.isVortexExemptSystem(system)) continue;
     		if (!(system.powerReq > 0)) continue;
@@ -3308,7 +3299,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     		if (this.currchangedAA[c] !== 0) relevantTypes[c] = true;
     	}
 
-    	let collectWeaponClasses = function (sys: Weapon) {
+    	let collectWeaponClasses = function (sys: ShipSystem) { // any system: only weapons have a weaponClass
     		if (sys && sys.weaponClass) relevantTypes[sys.weaponClass] = true;
     	};
 
@@ -3318,15 +3309,15 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     		if (!friendlyFire && ship && !window.gamedata.isEnemy(ship, otherShip)) continue;
 
     		if (otherShip.flight) {
-    			for (let iFtr = 0; iFtr < otherShip.systems.length; iFtr++) {
-    				let ftr = otherShip.systems[iFtr];
-    				if (ftr) for (let iSys = 0; iSys < ftr.systems.length; iSys++) {
-    					collectWeaponClasses(ftr.systems[iSys]);
+    			for (let iFtr = 0; iFtr < getSystemArray(otherShip).length; iFtr++) {
+    				let ftr = getSystemAt(otherShip, iFtr);
+    				if (ftr) for (let iSys = 0; iSys < getSystemArray(ftr).length; iSys++) {
+    					collectWeaponClasses(getSystemAt(ftr, iSys));
     				}
     			}
     		} else {
-    			for (let iSys2 = 0; iSys2 < otherShip.systems.length; iSys2++) {
-    				collectWeaponClasses(otherShip.systems[iSys2]);
+    			for (let iSys2 = 0; iSys2 < getSystemArray(otherShip).length; iSys2++) {
+    				collectWeaponClasses(getSystemAt(otherShip, iSys2));
     			}
     		}
     	}
@@ -3800,8 +3791,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     		case 'Computer'://Make front-end changes to Computer Output
     			//OFFICERS_PLAN.md Stage 26 - its own rules: +1 BFCP, the cap per category unchanged, every point free to move this Firing phase
     			//(HyachComputer.firingMode reads this Specialist's specAllocatedCount)
-    			for (let i in ship.systems) {
-    				let system = ship.systems[i];
+    			for (const system of valuesOf(ship.systems)) {
     				if (system instanceof HyachComputer) {
     					system.output += 1;
     					system.refreshData();
@@ -3813,8 +3803,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     			ship.forwardDefense -= 2;
     			ship.sideDefense -= 2;
 
-    			for (let i in ship.systems) {
-    				let system = ship.systems[i];
+    			for (const system of valuesOf(ship.systems)) {
     				if (typeof system.intercept === "number" && system.intercept > 0) {
     					let newIntercept = (system.intercept + 2) * 5;
     					system.data["Intercept"] = "-" + newIntercept;
@@ -3826,8 +3815,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     			strongestSystem = null;
     			strongestValue = -1;
 
-    			for (let i in ship.systems) {
-    				let system = ship.systems[i];
+    			for (const system of valuesOf(ship.systems)) {
     				if (system instanceof Engine && system.output > strongestValue) {
     					strongestValue = system.output;
     					strongestSystem = system;
@@ -3845,8 +3833,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     			strongestSystem = null;
     			strongestValue = -1;
 
-    			for (let i in ship.systems) {
-    				let system = ship.systems[i];
+    			for (const system of valuesOf(ship.systems)) {
     				if (system instanceof Engine && system.output > strongestValue) {
     					strongestValue = system.output;
     					strongestSystem = system;
@@ -3875,8 +3862,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     		case 'Power'://Make front-end changes to Power output in Initial Orders phase.
     			let powerBoost = 0;
-    			for (let i in ship.systems) {
-    				let system = ship.systems[i];
+    			for (const system of valuesOf(ship.systems)) {
     				if (system instanceof Reactor) {
     					if (ship.shipSizeClass >= 3) powerBoost = 12;//Capital or larger	
     					if (ship.shipSizeClass == 2) powerBoost = 10;//HCV						
@@ -3887,8 +3873,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     			break;
 
     		case 'Sensor'://Make front-end changes to Scanner output in Initial Orders phase.
-    			for (let i in ship.systems) {
-    				let system = ship.systems[i];
+    			for (const system of valuesOf(ship.systems)) {
 
     				if (system instanceof Scanner) {
     					system.output += 1;
@@ -3901,8 +3886,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     			break;
 
     		case 'Thruster': //Make front-end changes to Engine efficiency in Initial Orders phase.
-    			for (let i in ship.systems) {
-    				let system = ship.systems[i];
+    			for (const system of valuesOf(ship.systems)) {
 
     				if (system instanceof Engine) {
     					//Never below 1, as on the server (SHIP_ENHANCEMENTS_PLAN.md D4) - an Advanced Engine
@@ -3919,8 +3903,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     			break;
 
     		case 'Weapon':
-    			for (let i in ship.systems) {
-    				let system = ship.systems[i];
+    			for (const system of valuesOf(ship.systems)) {
     				//jumpEngine is a Weapon subclass with no damage at all (JUMP_POINTS_PLAN.md
     				//section 3.1); Hyach hulls carry one, and without this its tooltip gains a
     				//"Damage: undefined-undefined" line the moment Weapon specialists are allocated.
@@ -3955,8 +3938,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	let strongestSystem: Any, strongestValue: Any; // legacy `var`s re-declared in several cases: one variable each
     	switch (this.specCurrClass) {
     		case 'Computer'://Make front-end changes to Computer Output
-    			for (let i in ship.systems) {
-    				let system = ship.systems[i];
+    			for (const system of valuesOf(ship.systems)) {
 
     				if (system instanceof HyachComputer) {
     					system.output -= 1;
@@ -3969,8 +3951,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     			ship.forwardDefense += 2;
     			ship.sideDefense += 2;
 
-    			for (let i in ship.systems) {
-    				let system = ship.systems[i];
+    			for (const system of valuesOf(ship.systems)) {
     				if (typeof system.intercept === "number" && system.intercept > 0) {
     					let newIntercept = system.intercept * 5;
     					system.data["Intercept"] = "-" + newIntercept;
@@ -3982,8 +3963,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     			strongestSystem = null;
     			strongestValue = -1;
 
-    			for (let i in ship.systems) {
-    				let system = ship.systems[i];
+    			for (const system of valuesOf(ship.systems)) {
     				if (system instanceof Engine && system.output > strongestValue) {
     					strongestValue = system.output;
     					strongestSystem = system;
@@ -4000,8 +3980,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     			strongestSystem = null;
     			strongestValue = -1;
 
-    			for (let i in ship.systems) {
-    				let system = ship.systems[i];
+    			for (const system of valuesOf(ship.systems)) {
     				if (system instanceof Engine && system.output > strongestValue) {
     					strongestValue = system.output;
     					strongestSystem = system;
@@ -4027,8 +4006,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     		case 'Power'://Make front-end changes to Power output in Initial Orders phase.
     			let powerBoost = 0;
-    			for (let i in ship.systems) {
-    				let system = ship.systems[i];
+    			for (const system of valuesOf(ship.systems)) {
     				if (system instanceof Reactor) {
     					if (ship.shipSizeClass >= 3) powerBoost = 12;//Capital or larger	
     					if (ship.shipSizeClass == 2) powerBoost = 10;//HCV						
@@ -4039,8 +4017,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     			break;
 
     		case 'Sensor'://Make front-end changes to Scanner output in Initial Orders phase.
-    			for (let i in ship.systems) {
-    				let system = ship.systems[i];
+    			for (const system of valuesOf(ship.systems)) {
 
     				if (system instanceof Scanner) {
     					system.output -= 1;
@@ -4053,8 +4030,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     			break;
 
     		case 'Thruster': //Make front-end changes to Engine efficiency in Initial Orders phase.
-    			for (let i in ship.systems) {
-    				let system = ship.systems[i];
+    			for (const system of valuesOf(ship.systems)) {
 
     				if (system instanceof Engine) {
     					//exactly what doUse took off; an allocation this page did not make (canDecrease also
@@ -4069,8 +4045,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     			break;
 
     		case 'Weapon':
-    			for (let i in ship.systems) {
-    				let system = ship.systems[i];
+    			for (const system of valuesOf(ship.systems)) {
     				//jumpEngine is a Weapon subclass with no damage at all (JUMP_POINTS_PLAN.md
     				//section 3.1); Hyach hulls carry one, and without this its tooltip gains a
     				//"Damage: undefined-undefined" line the moment Weapon specialists are allocated.
@@ -4627,8 +4602,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	//an Expert Plasma Scientist's extra point, while the battery stands (OFFICERS_PLAN.md Stage 12; PlasmaBattery::getMaxCapacity)
     	if (capacity > 0 && window.officers) capacity += window.officers.batteryCapacityBonus(this.ship, this);
     	let reactorSurplus = window.shipManager.power.getReactorPower(this.ship, this);
-    	for (let s in this.ship.systems) {
-    		let system = this.ship.systems[s];
+    	for (const system of valuesOf(this.ship.systems)) {
     		if (system.displayName == "Plasma Battery") { //no point checking other systems
     			reactorSurplus -= system.powerStoredFront;
     		}
@@ -4931,8 +4905,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     ThoughtShieldGenerator.prototype.constructor = ThoughtShieldGenerator;
 
     ThoughtShieldGenerator.prototype.onTurnOff = function (ship: Any) {
-    	for (let i in ship.systems) {
-    		let system = ship.systems[i];
+    	for (const system of valuesOf(ship.systems)) {
     		if (system.name == 'ThoughtShield') {
     			system.currentHealth = 0;  // Shut it down.
     		}
@@ -4947,8 +4920,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	if (window.shipManager.systems.isDestroyed(ship, CnC2)) CnCvalue = 0.5;//50% if Secondary CnC is destroyed.        
     	if (window.shipManager.systems.isDestroyed(ship, CnC)) CnCvalue = 0;//0% if CnC is destroyed.
 
-    	for (let i in ship.systems) {
-    		let system = ship.systems[i];
+    	for (const system of valuesOf(ship.systems)) {
 
     		if (system.name == 'ThoughtShield') {
     			system.currentHealth = Math.round(system.baseRating * CnCvalue); //Power back up
@@ -5016,10 +4988,9 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     		//If you boost one Shading field in a flight, boost them all.
     		if (flight) {
     			for (let i in flight.systems) {
-    				let system = flight.systems[i]; //The fighter
-    				if (!window.shipManager.systems.isDestroyed(ship, flight.systems[i])) {
-    					for (let j in system.systems) {
-    						let fighterSystem = system.systems[j];	//The fighter's systems.
+    				let system = getSystemAt(flight, i); //The fighter
+    				if (!window.shipManager.systems.isDestroyed(ship, getSystemAt(flight, i))) {
+    					for (const fighterSystem of valuesOf(system.systems)) { //The fighter's systems.
     						if (fighterSystem.name == "ShadingField") { //Is shading Field but not this one
     							if (!fighterSystem.active) { //Is not boosted.
     								fighterSystem.active = true; //Set boost marker for notes.										
@@ -5043,10 +5014,9 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     		//If you boost one Shading field in a flight, boost them all.
     		if (flight) {
     			for (let i in flight.systems) {
-    				let system = flight.systems[i]; //The fighter
-    				if (!window.shipManager.systems.isDestroyed(ship, flight.systems[i])) {
-    					for (let j in system.systems) {
-    						let fighterSystem = system.systems[j];	//The fighter's systems.
+    				let system = getSystemAt(flight, i); //The fighter
+    				if (!window.shipManager.systems.isDestroyed(ship, getSystemAt(flight, i))) {
+    					for (const fighterSystem of valuesOf(system.systems)) { //The fighter's systems.
     						if (fighterSystem.name == "ShadingField") { //Is shading Field but not this one
     							if (fighterSystem.active) { //Is boosted.
     								fighterSystem.active = false; //Set boost marker for notes.										
@@ -5106,12 +5076,11 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     //instance, and it must NOT skip destroyed fighters - shipManager.systems.getSystemByName does skip
     //them, so it would drift onto a default-valued copy once the first fighter dies.
     ShadingField.prototype.getFlightField = function (ship: Any) {
-    	for (let i in ship.systems) {
-    		let fighter = ship.systems[i];
+    	for (const fighter of valuesOf(ship.systems)) {
     		if (!fighter.fighter) continue;
 
-    		for (let a in fighter.systems) {
-    			if (fighter.systems[a].name == "ShadingField") return fighter.systems[a];
+    		for (const system of valuesOf(fighter.systems)) {
+    			if (system.name == "ShadingField") return system;
     		}
     	}
 
@@ -5301,10 +5270,9 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	//If you boost one Petals in a flight, boost them all.
     	if (flight) {
     		for (let i in flight.systems) {
-    			let system = flight.systems[i]; //The fighter	
-    			if (!window.shipManager.systems.isDestroyed(ship, flight.systems[i])) {
-    				for (let j in system.systems) {
-    					let fighterSystem = system.systems[j];	//The fighter's systems.
+    			let system = getSystemAt(flight, i); //The fighter	
+    			if (!window.shipManager.systems.isDestroyed(ship, getSystemAt(flight, i))) {
+    				for (const fighterSystem of valuesOf(system.systems)) { //The fighter's systems.
     					if (fighterSystem.name == "FtrPetals") { //Is shading Field but not this one
     						if (!fighterSystem.active) { //Is not boosted.
     							fighterSystem.active = true; //Set boost marker for notes.										
@@ -5326,10 +5294,9 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	//If you boost one Petals in a flight, boost them all.
     	if (flight) {
     		for (let i in flight.systems) {
-    			let system = flight.systems[i]; //The fighter			
-    			if (!window.shipManager.systems.isDestroyed(ship, flight.systems[i])) {
-    				for (let j in system.systems) {
-    					let fighterSystem = system.systems[j];	//The fighter's systems.
+    			let system = getSystemAt(flight, i); //The fighter			
+    			if (!window.shipManager.systems.isDestroyed(ship, getSystemAt(flight, i))) {
+    				for (const fighterSystem of valuesOf(system.systems)) { //The fighter's systems.
     					if (fighterSystem.name == "FtrPetals") { //Is shading Field but not this one
     						if (fighterSystem.active) { //Is  boosted.
     							fighterSystem.active = false; //Set boost marker for notes.	
@@ -5382,8 +5349,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     MineControllerDEW.prototype.refreshFireControl = function () { //refresh description to show correct values
 
     	let ship = this.ship;
-    	for (let i in ship.systems) {
-    		let weapon = ship.systems[i];
+    	for (const weapon of valuesOf(ship.systems)) {
     		if (weapon instanceof window.Weapon && weapon.name !== "RammingAttack") {
     			if (weapon.fireControl[0] !== null) weapon.fireControl[0] = weapon.fireControl[0] + this.data["Accuracy"];
     			if (weapon.fireControl[1] !== null) weapon.fireControl[1] = weapon.fireControl[1] + this.data["Accuracy"];
@@ -5499,8 +5465,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     		if (dataKeys[dk]!.indexOf(' - ') === 0) delete this.data[dataKeys[dk]!];
     	}
 
-    	for (let i in ship.systems) {
-    		let weapon = ship.systems[i];
+    	for (const weapon of valuesOf(ship.systems)) {
     		if (weapon instanceof window.Weapon && weapon.name !== "RammingAttack") {
     			weapon.data["Fire control (fighter/med/cap)"] = weapon.translateFCtoD100txt(weapon.fireControl);
     			weapon.range = this.rangeSetting;

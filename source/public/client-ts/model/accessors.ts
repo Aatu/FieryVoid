@@ -10,6 +10,8 @@
 // behaviour while the comparison tests run against legacy). After the switch-over they can grow real guards, or
 // become methods of a collection class (refactor list).
 import type { MovementEntry } from '../types/entries';
+import type { PhpMap } from '../types/ship';
+import type { Fighter, ShipSystem } from './shipSystem';
 
 interface HasMovement {
     movement: MovementEntry[];
@@ -55,5 +57,47 @@ export function getMovesNewestFirst(ship: HasMovement): MovementEntry[] {
 export function getMoves(ship: HasMovement): MovementEntry[] {
     void ship.movement.length;
     return ship.movement;
+}
+
+/** The element type of an array or id-keyed object; `any` when the container itself is `any` (untyped legacy holders keep
+ *  their old looseness instead of becoming `unknown`). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type ValuesOf<C> = 0 extends (1 & C) ? any : C extends ArrayLike<infer U> ? U : C extends Record<string, infer U> ? U : never;
+
+/** `Object.values(container || {})`: the values of an array or a PHP id-keyed object, in for...in order (index order for
+ *  arrays; holes skipped), and nothing for a missing container - exactly what the old for...in loops walked. */
+export function valuesOf<C>(container: C): ValuesOf<NonNullable<C>>[] {
+    return Object.values(container || {}) as ValuesOf<NonNullable<C>>[];
+}
+
+interface HasSystems {
+    systems?: ShipSystem[] | PhpMap<ShipSystem>;
+}
+
+/** A holder's systems where legacy treats them as an ARRAY (forEach, filter, for...of, length): the list itself, not a
+ *  copy. TYPE-ODDITY: a flight's craft (or a craft's weapons) may be an id-keyed object, where these calls would fail
+ *  exactly as they did in legacy. */
+export function getSystemArray(holder: HasSystems): ShipSystem[] {
+    return holder.systems as ShipSystem[];
+}
+
+/** One entry of a holder's systems by index or id key: what `holder.systems[key]` returned. TYPE-ODDITY: undefined
+ *  for a missing key. */
+export function getSystemAt(holder: HasSystems, key: number | string): ShipSystem {
+    return (holder.systems as Record<string, ShipSystem>)[key as string] as ShipSystem;
+}
+
+/** A typed list for a `for...of` that replaces a counted `for (i = 0; i < list.length; i++) { let x = list[i]; ... }`
+ *  loop: the list itself (an array iterator re-reads the length each step, as the counted loop did). Reads `.length`
+ *  first so a missing list fails with the same TypeError. */
+export function items<T>(list: T[]): T[] {
+    void list.length;
+    return list;
+}
+
+/** A flight's craft: its `systems`, used as an array of fighters. TYPE-ODDITY: an id-keyed object on some flights, where
+ *  array calls fail exactly as they did in legacy. */
+export function getFighters(flight: HasSystems): Fighter[] {
+    return flight.systems as unknown as Fighter[];
 }
 

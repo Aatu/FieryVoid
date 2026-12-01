@@ -6,6 +6,7 @@
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 import { legacyBareGlobal } from '../../legacyCompat';
+import { valuesOf } from '../accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -132,8 +133,7 @@ export function createCustomDevelopmentClasses(target: Window): Record<string, A
         if (blastersNeeded < 2) return true; //Mode 1 doesn't combine, nothing to gate
         if (!this.isCharged(blastersNeeded)) return false;
         let readyPartners = 0;
-        for (let i in shooter.systems) {
-            let sys = shooter.systems[i];
+        for (const sys of valuesOf(shooter.systems)) {
             if (!sys || sys === this) continue;
             if (!(sys instanceof NeutronBlaster)) continue;
             if (sys.isCharged(blastersNeeded)) readyPartners++;

@@ -59,6 +59,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { HexCoord } from '../../types/geometry';
 import type { Ship } from '../../model/ship';
+import { valuesOf } from '../../model/accessors';
 type Any = any;
 
 export function createReinforcementEntry() {
@@ -142,8 +143,7 @@ export function createReinforcementEntry() {
     function arrivalEngineOf(ship?: Any, checkDestroyed?: Any) {
         if (!ship || !ship.systems) return null;
 
-        for (let i in ship.systems) {
-            let s = ship.systems[i];
+        for (const s of valuesOf(ship.systems)) {
             if (!s || s.name !== 'jumpEngine') continue;
             if (checkDestroyed && window.shipManager.systems.isDestroyed(ship, s)) continue;
             return s;
@@ -636,8 +636,7 @@ export function createReinforcementEntry() {
     //Could Maintain be declared on it at all this turn? False on a young race's four-turn cap turn, out
     //of range, or with the drive offline - JumpEngine.canMaintainVortex is the single place that decides.
     function heldExitMaintainable(ship?: Any) {
-        for (let i in ship.systems) {
-            let s = ship.systems[i];
+        for (const s of valuesOf(ship.systems)) {
             if (s && s.name === 'jumpEngine' && typeof s.canMaintainVortex === 'function' && s.canMaintainVortex()) return true;
         }
         return false;

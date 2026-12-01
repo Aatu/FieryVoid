@@ -35,6 +35,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship, ShipBlueprint } from './model/ship';
 import type { CriticalEntry } from './types/entries';
+import { valuesOf } from './model/accessors';
 type Any = any;
 
 export function createBattleDamage() {
@@ -521,8 +522,8 @@ return {
 
 	systemById: function systemById(ship?: Any, systemid?: Any) {
 		if (!ship || !ship.systems) return null;
-		for (let i in ship.systems) {
-			if (ship.systems[i] && ship.systems[i].id == systemid) return ship.systems[i];
+		for (const system of valuesOf(ship.systems)) {
+			if (system && system.id == systemid) return system;
 		}
 		return null;
 	},
@@ -574,8 +575,7 @@ return {
 	   prototype chain left. */
 	mineStructure: function mineStructure(ship?: Any) {
 		if (!ship || !ship.systems) return null;
-		for (let i in ship.systems) {
-			let system = ship.systems[i];
+		for (const system of valuesOf(ship.systems)) {
 			if (system && system.name === 'structure') return system;
 		}
 		return null;
@@ -1040,14 +1040,13 @@ return {
 		}
 
 		let eachSystem = function (fn: Any) {
-			for (let i in ship.systems) {
-				let system = ship.systems[i];
+			for (const system of valuesOf(ship.systems)) {
 				if (!system) continue;
 				fn(system);
 				//flight: fighters carry their own subsystem arrays
 				if (Array.isArray(system.systems)) {
-					for (let j in system.systems) {
-						if (system.systems[j]) fn(system.systems[j]);
+					for (const sub of valuesOf(system.systems)) {
+						if (sub) fn(sub);
 					}
 				}
 			}
@@ -1139,8 +1138,7 @@ return {
 		//location => that section's structure is destroyed
 		let goneByLocation: Any = {};
 		let anyGone = false;
-		for (let i in ship.systems) {
-			let system = ship.systems[i];
+		for (const system of valuesOf(ship.systems)) {
 			if (!system || system.name !== 'structure' || !system.destroyed) continue;
 			goneByLocation[String(system.location)] = true;
 			anyGone = true;
@@ -1149,8 +1147,7 @@ return {
 
 		let primaryGone = Boolean(goneByLocation['0']);
 
-		for (let j in ship.systems) {
-			let target = ship.systems[j];
+		for (const target of valuesOf(ship.systems)) {
 			if (!target) continue;
 
 			if (target.name === 'structure') {
@@ -1194,8 +1191,7 @@ return {
 	/* Hole-tolerant system lookup by id. */
 	findSystem: function findSystem(ship?: Any, id?: Any) {
 		if (!ship || !ship.systems) return null;
-		for (let i in ship.systems) {
-			let system = ship.systems[i];
+		for (const system of valuesOf(ship.systems)) {
 			if (system && system.id == id) return system;
 		}
 		return null;
@@ -1204,8 +1200,8 @@ return {
 	/* The one blueprint fighter every synthetic row is rendered from. */
 	sampleFighter: function sampleFighter(ship?: Any) {
 		if (!ship || !ship.systems) return null;
-		for (let i in ship.systems) {
-			if (ship.systems[i]) return ship.systems[i];
+		for (const system of valuesOf(ship.systems)) {
+			if (system) return system;
 		}
 		return null;
 	},
@@ -1267,8 +1263,7 @@ return {
 		let alive: Any[] = [];
 		if (!ship || !ship.flight || !ship.systems) return alive;
 
-		for (let i in ship.systems) {
-			let fighter = ship.systems[i];
+		for (const fighter of valuesOf(ship.systems)) {
 			if (!fighter) continue;
 			if (window.shipManager.systems.isDestroyed(ship, fighter)) continue;
 			alive.push(fighter);
@@ -1323,8 +1318,7 @@ return {
 		}
 
 		let sys: Any = {};
-		for (let j in ship.systems) {
-			let system = ship.systems[j];
+		for (const system of valuesOf(ship.systems)) {
 			if (!system) continue;
 			let e = window.battleDamage.summariseSystem(ship, system, false, opts);
 			if (e) sys[String(system.id)] = e;

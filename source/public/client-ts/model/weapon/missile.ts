@@ -9,6 +9,7 @@ import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { Weapon } from '../shipSystem';
 import type { FireOrder } from '../../types/entries';
+import { valuesOf } from '../accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -178,8 +179,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
         let totalAmmoRequired = 0;
         this.ammoUseArray = [];
         //loop through all weapons for current ship (appropriate to phase) - and check for ammo usage
-        for (let i in currShip.systems) {
-            let currWeapon = currShip.systems[i];
+        for (const currWeapon of valuesOf(currShip.systems)) {
             //Manual interception (MANUAL_INTERCEPTION_PLAN.md §4.7c): a BALLISTIC rack may be
             //hand-assigned to intercept in the Firing phase, and every such order draws a round
             //(MissileLauncher::fireDefensively). Those orders sit outside the phase test below - which
@@ -227,8 +227,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
         let totalAmmoRequired = 0;
         this.ammoUseArray = [];
         //loop through all weapons for current ship (appropriate to phase) - and check for ammo usage
-        for (let i in currFighter.systems) {
-            let currWeapon = currFighter.systems[i];
+        for (const currWeapon of valuesOf(currFighter.systems)) {
             //Manual interception (MANUAL_INTERCEPTION_PLAN.md §4.7c): a BALLISTIC rack may be
             //hand-assigned to intercept in the Firing phase, and every such order draws a round
             //(MissileLauncher::fireDefensively). Those orders sit outside the phase test below - which

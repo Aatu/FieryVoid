@@ -10,6 +10,7 @@ import { legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
 import type { DamageEntry, FireOrder } from './types/entries';
+import { getFighters, getSystemArray, getSystemAt, items, valuesOf } from './model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -76,12 +77,12 @@ return {
         //set this mode on ALL similar weapons that aren't declared and can change firing mode
         let allWeapons: Any[] = [];
         if (ship.flight) {
-            allWeapons = ship.systems
+            allWeapons = getFighters(ship)
                 .map((fighter: Fighter) => fighter.systems)
                 .reduce((all: Any, weapons: Any) => all.concat(weapons), [])
                 .filter((system: Any) => system.weapon);
         } else {
-            allWeapons = ship.systems.filter((system: Any) => system.weapon);
+            allWeapons = getSystemArray(ship).filter((system: Any) => system.weapon);
         }
         //group by BASE displayName so paired Kirishiac weapons ('...A'/'...B') count as one type
         let baseName = window.weaponManager.stripPairingSuffix(system.displayName);
@@ -171,8 +172,7 @@ return {
             p = window.shipManager.systems.getFighterBySystem(ship, weapon.id);
         }
 
-        for (let i in p.systems) {
-            let system = p.systems[i];
+        for (const system of valuesOf(p.systems)) {
             if (system.id == weapon.id) continue; //can't conflict itself
 
             if (window.weaponManager.hasFiringOrder(ship, system)) {
@@ -225,12 +225,10 @@ return {
             return false;
         };
 
-        for (let i in shooter.systems) {
-            let craft = shooter.systems[i];
+        for (const craft of valuesOf(shooter.systems)) {
             if (!craft || !craft.systems) continue;
 
-            for (let a in craft.systems) {
-                let sys = craft.systems[a];
+            for (const sys of valuesOf(craft.systems)) {
                 if (!sys || sys.id == weapon.id) continue;
                 if (sys.flightExclusiveGroup !== weapon.flightExclusiveGroup) continue;
                 if (sys.name === weapon.name) continue; //the same weapon on another craft - that is the point
@@ -433,8 +431,8 @@ return {
         if (!unit || !unit.systems) return null;
 
         let magazine: Any = null;
-        for (let i in unit.systems) {
-            if (unit.systems[i].name == "ammoMagazine") { magazine = unit.systems[i]; break; }
+        for (const system of valuesOf(unit.systems)) {
+            if (system.name == "ammoMagazine") { magazine = system; break; }
         }
         if (!magazine || !magazine.ammoCountArray) return null;
 
@@ -477,8 +475,7 @@ return {
             return false;
         }
 
-        for (let i in p.systems) {
-            let system = p.systems[i];
+        for (const system of valuesOf(p.systems)) {
             if (system.id != weapon.id) continue;
 
             if (system.missileArray) {
@@ -594,13 +591,13 @@ return {
 
 
         if (ship.shipSizeClass < 0) {
-            for (let i = 0; i < ship.systems.length; i++) {
-                for (let b = 0; i < ship.systems.systems; b++) {
-                    if (ship.systems[i].systems[b].weapon) {
-                        window.gamedata.selectedSystems.push(ship.systems[i].systems[b].weapon);
+            for (let i = 0; i < getSystemArray(ship).length; i++) {
+                for (let b = 0; i < (ship.systems as Any).systems; b++) { // TYPE-ODDITY: compares i with undefined, never runs (refactor list)
+                    if (getSystemAt(getSystemAt(ship, i), b).weapon) {
+                        window.gamedata.selectedSystems.push(getSystemAt(getSystemAt(ship, i), b).weapon);
                         window.webglScene.customEvent('WeaponSelected', {
                             ship: ship,
-                            weapon: ship.systems[i].systems[b].weapon
+                            weapon: getSystemAt(getSystemAt(ship, i), b).weapon
                         });
                     }
                 }
@@ -658,12 +655,12 @@ return {
         let array: Any[] = [];
         let systems: Any[] = [];
         if (ship.flight) {
-            systems = ship.systems
+            systems = getFighters(ship)
                 .map((fighter: Fighter) => fighter.systems)
                 .reduce((all: Any, weapons: Any) => all.concat(weapons), [])
                 .filter((system: Any) => system.weapon);
         } else {
-            systems = ship.systems.filter((system: Any) => system.weapon);
+            systems = getSystemArray(ship).filter((system: Any) => system.weapon);
         }
 
         //group by BASE displayName so paired Kirishiac weapons ('...A'/'...B') count as one type
@@ -1212,8 +1209,7 @@ return {
         let targetCompassHeading = window.mathlib.getCompassHeadingOfShip(shooter, target);
         let shooterFacing = window.shipManager.getShipHeadingAngle(shooter);
 
-        for (let i in shooter.systems) {
-            let system = shooter.systems[i];
+        for (const system of valuesOf(shooter.systems)) {
             if (system.name === "GrapplingClaw" && !window.shipManager.systems.isDestroyed(shooter, system)) {
                 // If this claw is currently attached to something
                 if (system.hostShipId && system.hostShipId > 0) {
@@ -1550,8 +1546,8 @@ return {
         if (!unit.flight) return 1;
 
         let live = 0;
-        for (let i in unit.systems) {
-            if (!window.shipManager.systems.isDestroyed(unit, unit.systems[i])) live++;
+        for (const system of valuesOf(unit.systems)) {
+            if (!window.shipManager.systems.isDestroyed(unit, system)) live++;
         }
         return live;
     },
@@ -2094,7 +2090,7 @@ return {
         }
 
         if (shooter.flight === true) {
-            let firstFighter = shooter.systems[1];
+            let firstFighter = getSystemAt(shooter, 1);
             let OBcrit = window.shipManager.criticals.hasCritical(firstFighter, "tmpsensordown");
             //an EM storm's 1d3, capped when rolled (EM_STORM_PLAN.md #2) - ⚠️ MIRROR PAIR with the EMStormOffensive term in Weapon::calculateHitBase
             if (window.emStorm && window.emStorm.isActive()) OBcrit += window.emStorm.offensivePenalty(shooter);
@@ -2384,8 +2380,7 @@ return {
     craftFiresOtherWeapon: function craftFiresOtherWeapon(shooter?: Any, weapon?: Any) {
         let craft = window.shipManager.systems.getFighterBySystem(shooter, weapon.id);
         if (!craft) return false;
-        for (let i in craft.systems) {
-            let sys = craft.systems[i];
+        for (const sys of valuesOf(craft.systems)) {
             if (!sys || sys.id == weapon.id || !sys.weapon || sys.isRammingAttack || sys.ballistic) continue;
             for (let j in sys.fireOrders) {
                 let fire = sys.fireOrders[j];
@@ -3253,8 +3248,8 @@ return {
         if (!unit || !unit.systems) return false;
 
         let magazine: Any = null;
-        for (let i in unit.systems) {
-            if (unit.systems[i].name == "ammoMagazine") { magazine = unit.systems[i]; break; }
+        for (const system of valuesOf(unit.systems)) {
+            if (system.name == "ammoMagazine") { magazine = system; break; }
         }
         //Magazine-fed weapon on a unit with no magazine: the server's getAmmoMagazine returns null
         //and canInterceptAtAll refuses, so refuse here too.
@@ -3269,11 +3264,9 @@ return {
         //counting the intercept orders this unit has already declared for the same round.
         let held = magazine.ammoCountArray[modeName] || 0;
         let declared = 0;
-        for (let s in unit.systems) {
-            let other = unit.systems[s];
+        for (const other of valuesOf(unit.systems)) {
             if (!other.fireOrders || !other.checkAmmoMagazine || !other.firingModes) continue;
-            for (let f = 0; f < other.fireOrders.length; f++) {
-                let fire = other.fireOrders[f];
+            for (const fire of items(other.fireOrders)) {
                 if (fire.type !== 'intercept') continue;
                 if (fire.turn != window.gamedata.turn) continue;
                 if (other.firingModes[fire.firingMode] !== modeName) continue;
@@ -3887,12 +3880,12 @@ return {
     onDeclareSelfInterceptSingleAll: function onDeclareSelfInterceptSingleAll(ship: Ship, weapon?: Any) {
         let allWeapons: Any[] = [];
         if (ship.flight) {
-            allWeapons = ship.systems
+            allWeapons = getFighters(ship)
                 .map((fighter: Fighter) => fighter.systems)
                 .reduce((all: Any, weapons: Any) => all.concat(weapons), [])
                 .filter((system: Any) => system.weapon);
         } else {
-            allWeapons = ship.systems.filter((system: Any) => system.weapon);
+            allWeapons = getSystemArray(ship).filter((system: Any) => system.weapon);
         }
         //group by BASE displayName so paired Kirishiac weapons ('...A'/'...B') count as one type
         let baseName = window.weaponManager.stripPairingSuffix(weapon.displayName);
@@ -4104,12 +4097,12 @@ return {
     getSimilarWeapons: function getSimilarWeapons(ship: Ship, weapon?: Any) {
         let allWeapons: Any[] = [];
         if (ship.flight) {
-            allWeapons = ship.systems
+            allWeapons = getFighters(ship)
                 .map((fighter: Fighter) => fighter.systems)
                 .reduce((all: Any, weapons: Any) => all.concat(weapons), [])
                 .filter((system: Any) => system.weapon);
         } else {
-            allWeapons = ship.systems.filter((system: Any) => system.weapon);
+            allWeapons = getSystemArray(ship).filter((system: Any) => system.weapon);
         }
         let baseName = window.weaponManager.stripPairingSuffix(weapon.displayName);
         return allWeapons.filter(function (other) {
@@ -4785,8 +4778,7 @@ return {
         if (!carrier || !carrier.systems) return 0;
         let bayIndex = (weapon && weapon.bombHangarIndex !== undefined && weapon.bombHangarIndex !== null)
             ? parseInt(weapon.bombHangarIndex, 10) : null;
-        for (let i in carrier.systems) {
-            let sys = carrier.systems[i];
+        for (const sys of valuesOf(carrier.systems)) {
             if (!sys || !sys.isShadowHangar || !Array.isArray(sys.hangarUsage)) continue;
             // Scope to this bomb's own bay when a bombHangarIndex was given.
             if (bayIndex !== null && parseInt(sys.bombGroupIndex, 10) !== bayIndex) continue;
@@ -4802,8 +4794,7 @@ return {
         // shots, scoped to the same bay (its bombHangarIndex matches $weapon's, or both
         // unindexed on a single-bay hull).
         if (subtractPending) {
-            for (let j in carrier.systems) {
-                let bsys = carrier.systems[j];
+            for (const bsys of valuesOf(carrier.systems)) {
                 if (!bsys || bsys.name !== 'ShadowFighterBomb' || !Array.isArray(bsys.fireOrders)) continue;
                 let bIdx = (bsys.bombHangarIndex !== undefined && bsys.bombHangarIndex !== null)
                     ? parseInt(bsys.bombHangarIndex, 10) : null;
@@ -5195,8 +5186,7 @@ return {
     // fire order (placed or cleared). Called after a bomb order changes.
     refreshShadowHangarTooltips: function refreshShadowHangarTooltips(carrier?: Any) {
         if (!carrier || !carrier.systems) return;
-        for (let i in carrier.systems) {
-            let sys = carrier.systems[i];
+        for (const sys of valuesOf(carrier.systems)) {
             if (!sys || !sys.isShadowHangar) continue;
             if (typeof sys.refreshHangarTooltip === 'function') sys.refreshHangarTooltip();
             window.webglScene.customEvent('SystemDataChanged', { ship: carrier, system: sys });
@@ -5211,7 +5201,7 @@ return {
            clicked actually clear. */
         if (ship && ship.flight && system && system.name === 'jumpEngine') {
             let flightJumpEngine = window.weaponManager.getFlightJumpEngine(ship);
-            if (flightJumpEngine && flightJumpEngine !== system) system = flightJumpEngine;
+            if (flightJumpEngine && flightJumpEngine !== system) system = flightJumpEngine as Weapon; // TYPE-ODDITY: `system` may hold a jump engine
         }
 
         if (system.multiModeSplit) { //Divert to weapon function for these specific weapons.
@@ -5304,12 +5294,12 @@ return {
         let array: Any[] = [];
         let systems: Any[] = [];
         if (ship.flight) {
-            systems = ship.systems
+            systems = getFighters(ship)
                 .map((fighter: Fighter) => fighter.systems)
                 .reduce((all: Any, weapons: Any) => all.concat(weapons), [])
                 .filter((system: Any) => system.weapon);
         } else {
-            systems = ship.systems.filter((system: Any) => system.weapon);
+            systems = getSystemArray(ship).filter((system: Any) => system.weapon);
         }
 
         //group by BASE displayName so paired Kirishiac weapons ('...A'/'...B') count as one type
@@ -5393,16 +5383,15 @@ return {
     shipHasFiringOrder: function shipHasFiringOrder(ship: Ship) {
         for (let i in ship.systems) {
             if (ship.flight) {
-                let fighter = ship.systems[i];
-                for (let a in fighter.systems) {
-                    let system = fighter.systems[a];
+                let fighter = getSystemAt(ship, i);
+                for (const system of valuesOf(fighter.systems)) {
                     if (system.weapon) {
                         let orders = window.weaponManager.getAllFireOrdersFromSystem(system);
                         if (orders.length > 0) return true;
                     }
                 }
             } else {
-                let system = ship.systems[i];
+                let system = getSystemAt(ship, i);
                 if (system.weapon) {
                     let orders = window.weaponManager.getAllFireOrdersFromSystem(system);
                     if (orders.length > 0) return true;
@@ -5472,14 +5461,13 @@ return {
         let fires = new Array();
         for (let i in ship.systems) {
             if (ship.flight) {
-                let fighter = ship.systems[i];
-                for (let a in fighter.systems) {
-                    let system = fighter.systems[a];
+                let fighter = getSystemAt(ship, i);
+                for (const system of valuesOf(fighter.systems)) {
                     let sysFires = window.weaponManager.getAllFireOrdersFromSystem(system);
                     if (sysFires) fires = fires.concat(sysFires);
                 }
             } else {
-                let system = ship.systems[i];
+                let system = getSystemAt(ship, i);
                 let sysFires = window.weaponManager.getAllFireOrdersFromSystem(system);
                 if (sysFires) fires = fires.concat(sysFires);
             }
@@ -5839,12 +5827,10 @@ return {
 
         for (let i in shipsToIterate) {
             let ship = shipsToIterate[i];
-            for (let a in ship.systems) {
-                let system = ship.systems[a];
+            for (const system of valuesOf(ship.systems)) {
                 for (let b in system.damage) record(ship, system.damage[b]);
                 if (system.fighter) {
-                    for (let c in system.systems) {
-                        let fighterSystem = system.systems[c];
+                    for (const fighterSystem of valuesOf(system.systems)) {
                         for (let e in fighterSystem.damage) record(ship, fighterSystem.damage[e]);
                     }
                 }
@@ -5886,8 +5872,7 @@ return {
                     // log reported a fully absorbed shot against a flight as "damaged for 0". Same
                     // fighter recursion as shipManager.systems.getSystem.
                     if (system.fighter) {
-                        for (let c in system.systems) {
-                            let fighterSystem = system.systems[c];
+                        for (const fighterSystem of valuesOf(system.systems)) {
                             for (let e in fighterSystem.damage) {
                                 let fd = fighterSystem.damage[e];
                                 if (fd.fireorderid == fire.id) {
@@ -6041,16 +6026,16 @@ return {
     getFlightJumpEngine: function getFlightJumpEngine(ship: Ship) {
         if (!ship || !ship.flight || !ship.systems) return null;
 
-        let craftList = ship.systems[1] ? [ship.systems[1]] : [];
-        for (let f in ship.systems) {
-            if (ship.systems[f] && ship.systems[f] !== craftList[0]) craftList.push(ship.systems[f]);
+        let craftList = getSystemAt(ship, 1) ? [getSystemAt(ship, 1)] : [];
+        for (const system of valuesOf(ship.systems)) {
+            if (system && system !== craftList[0]) craftList.push(system);
         }
 
         for (let c = 0; c < craftList.length; c++) {
             let craft = craftList[c];
             if (!craft || !craft.systems) continue;
-            for (let s in craft.systems) {
-                if (craft.systems[s] && craft.systems[s].name === 'jumpEngine') return craft.systems[s];
+            for (const system of valuesOf(craft.systems)) {
+                if (system && system.name === 'jumpEngine') return system;
             }
         }
 
@@ -6256,14 +6241,13 @@ return {
         let fires = new Array();
         for (let i in ship.systems) {
             if (ship.flightSize > 0) { //We can't use ship.flight here, it's not variable passed by combatLog.js in data.ships
-                let fighter = ship.systems[i];
-                for (let a in fighter.systems) {
-                    let system = fighter.systems[a];
+                let fighter = getSystemAt(ship, i);
+                for (const system of valuesOf(fighter.systems)) {
                     let sysFires = window.weaponManager.getAllFireOrdersFromSystem(system);
                     if (sysFires) fires = fires.concat(sysFires);
                 }
             } else {
-                let system = ship.systems[i];
+                let system = getSystemAt(ship, i);
                 let sysFires = window.weaponManager.getAllFireOrdersFromSystemLog(system);
                 if (sysFires) fires = fires.concat(sysFires);
             }

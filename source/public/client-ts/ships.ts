@@ -14,7 +14,7 @@
 //   calls it.
 import { legacyAssignBareGlobal, legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
-import { getLastMove } from './model/accessors';
+import { getLastMove, getSystemArray, getSystemAt, valuesOf } from './model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -514,9 +514,9 @@ export function createShipManager() {
     getPrimaryCnC: function getPrimaryCnC(ship?: Any) {
         let cncs: Any[] = [];
 
-        for (let system in ship.systems) {
-            if (ship.systems[system].displayName == "C&C") {
-                cncs.push(ship.systems[system]);
+        for (const system of valuesOf(ship.systems)) {
+            if (system.displayName == "C&C") {
+                cncs.push(system);
             }
         }
 
@@ -559,9 +559,9 @@ export function createShipManager() {
                 return false;
             }
         } else {
-            for (let i = 0; i < ship.systems.length; i++) {
-                if (ship.systems[i].displayName == "C&C") {
-                    if (window.shipManager.criticals.hasCriticalOnTurn(ship.systems[i], "ShipDisabledOneTurn", window.gamedata.turn - 1) || window.shipManager.criticals.hasCriticalOnTurn(ship.systems[i], "ShipDisabled", window.gamedata.turn - 1)) {
+            for (let i = 0; i < getSystemArray(ship).length; i++) {
+                if (getSystemAt(ship, i).displayName == "C&C") {
+                    if (window.shipManager.criticals.hasCriticalOnTurn(getSystemAt(ship, i), "ShipDisabledOneTurn", window.gamedata.turn - 1) || window.shipManager.criticals.hasCriticalOnTurn(getSystemAt(ship, i), "ShipDisabled", window.gamedata.turn - 1)) {
                         return true;
                     }
                 }
@@ -799,14 +799,12 @@ export function createShipManager() {
             let anyJumped = false;
             let anySurvivor = false;
 
-            for (let f in ship.systems) {
-                let craft = ship.systems[f];
+            for (const craft of valuesOf(ship.systems)) {
                 if (!craft || !craft.damage) continue;
 
                 let craftJumped = false;
                 let craftNonJump = 0;
-                for (let d in craft.damage) {
-                    let craftDamage = craft.damage[d];
+                for (const craftDamage of valuesOf(craft.damage)) {
                     if (craftDamage.damageclass === 'HyperspaceJump') {
                         craftJumped = true;
                         continue;
@@ -837,8 +835,8 @@ export function createShipManager() {
         let totalDamage = 0;
         let thisDamage: Any = null;
         let jumpEntry = false;
-        for (let i in struct.damage) {
-            thisDamage = struct.damage[i];
+        for (const entry of valuesOf(struct.damage)) {
+            thisDamage = entry;
             if (thisDamage.damageclass === 'HyperspaceJump') {
                 jumpEntry = true;
                 continue; //Only count non-jump damage, as jumping destroys ship anyway.
@@ -902,8 +900,7 @@ export function createShipManager() {
         if (ship.destroyed) return true; // Early exit if server-side status is already set - DK 04/26
 
         if (ship.flight) {
-            for (let i in ship.systems) {
-                let fighter = ship.systems[i];
+            for (const fighter of valuesOf(ship.systems)) {
                 if (!window.shipManager.systems.isDestroyed(ship, fighter)) {
                     return false;
                 }
@@ -1013,9 +1010,9 @@ export function createShipManager() {
 
     isEngineless: function isEngineless(ship?: Any) {
         let engines: Any[] = [];
-        for (let sys in ship.systems) {
-            if (ship.systems[sys].displayName == "Engine") {
-                engines.push(ship.systems[sys]);
+        for (const system of valuesOf(ship.systems)) {
+            if (system.displayName == "Engine") {
+                engines.push(system);
             }
         }
 
@@ -1033,7 +1030,7 @@ export function createShipManager() {
         if (!window.shipManager.isDestroyed(ship)) return null; //if ship is not destroyed then it's not destroyed :)
         if (ship.flight) {
 
-            let fightersSurviving = ship.systems.some(function (fighter: Any) {
+            let fightersSurviving = getSystemArray(ship).some(function (fighter: Any) {
                 return window.damageManager.getTurnDestroyed(ship, fighter) === null;
             });
 
@@ -1041,7 +1038,7 @@ export function createShipManager() {
                 return null;
             }
 
-            ship.systems.forEach(function (fighter: Any) {
+            getSystemArray(ship).forEach(function (fighter: Any) {
                 let dturn: Any = window.damageManager.getTurnDestroyed(ship, fighter);
                 if (dturn > turn) turn = dturn;
             });
@@ -1272,8 +1269,7 @@ export function createShipManager() {
     },
 
     getSpecialAbilitySystem: function getSpecialAbilitySystem(ship?: Any, ability?: Any) {
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
 
             if (window.shipManager.systems.isDestroyed(ship, system)) continue;
 
@@ -1597,8 +1593,7 @@ export function createShipManager() {
 
     //Need abridged version of this to prevent false positive returns from main function when a system is offline e.g. cloaking devices
     getSpecialAbilityStealth: function getSpecialAbilityStealth(ship?: Any, ability?: Any) {
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
 
             for (let a in system.specialAbilities) {
                 if (system.specialAbilities[a] == ability) return system;

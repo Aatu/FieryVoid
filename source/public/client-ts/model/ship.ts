@@ -10,6 +10,7 @@ type Any = any;
 
 import type { LobbyShipFields, ShipData } from '../types/ship';
 import type { ShipSystem, Weapon } from './shipSystem';
+import { valuesOf } from './accessors';
 
 /* WALKERS OF SIGMA-957 - Chromatic Pulse Driver shield adaptation (WALKERS_OF_SIGMA_PLAN.md 3.4).
  *
@@ -60,10 +61,14 @@ export function cpdApplyShieldAdaptation(affectingSystems: Any, target: Ship, sh
     return before - after;
 }
 
+// A system that passed checkIsValidAffectingSystem: a defensive system (shield, EM shield...).
+// TYPE-ODDITY: the guard checks `defensiveType`; the hook is assumed on every class that sets it.
+export type DefensiveSystem = ShipSystem & { defensiveType: string; getDefensiveHitChangeMod(...args: Any[]): Any };
+
 export interface Ship extends ShipData {
     getHitChangeMod(shooter: Any, weapon: Any, launchPos?: Any, outDetail?: Any): number;
     getHitChangeModFlight(shooter: Any, weapon: Any, launchPos?: Any, outDetail?: Any): number;
-    checkIsValidAffectingSystem(system: Any, shooter: Any, pos?: Any): boolean;
+    checkIsValidAffectingSystem(system: Any, shooter: Any, pos?: Any): system is DefensiveSystem;
     checkShieldGenerator(): boolean;
 }
 
@@ -206,8 +211,7 @@ export function createShip(): ShipConstructor {
             }
 
             let affectingSystems: Any = Array();
-            for (let i in this.systems) {
-                let system = this.systems[i];
+            for (const system of valuesOf(this.systems)) {
 
                 //if (!this.checkIsValidAffectingSystem(system, shipManager.getShipPosition(shooter)))
 
@@ -260,10 +264,8 @@ export function createShip(): ShipConstructor {
             }
 
             let affectingSystems: Any = Array();
-            for (let i in this.systems) {
-                let fighter = this.systems[i];
-                for (let j in fighter.systems) {
-                    let system = fighter.systems[j];
+            for (const fighter of valuesOf(this.systems)) {
+                for (const system of valuesOf(fighter.systems)) {
 
                     //if (!this.checkIsValidAffectingSystem(system, shipManager.getShipPosition(shooter)))
                     if (!this.checkIsValidAffectingSystem(system, shooter, firingPos)) //Marcin Sawicki: change to unit itself...
@@ -304,7 +306,7 @@ export function createShip(): ShipConstructor {
         //Marcin Sawicki: this should use shooter, not pos - OR insert pos only if necessary!
         //otherwise serious trouble at range 0
         //checkIsValidAffectingSystem: function(system, pos)
-        checkIsValidAffectingSystem: function checkIsValidAffectingSystem(this: Ship, system: ShipSystem, shooter: Any, pos: Any = null) {
+        checkIsValidAffectingSystem: function checkIsValidAffectingSystem(this: Ship, system: ShipSystem, shooter: Any, pos: Any = null): system is DefensiveSystem {
             if (!system.defensiveType) return false;
 
             //If the system was destroyed last turn continue
@@ -341,8 +343,7 @@ export function createShip(): ShipConstructor {
             let shieldCapacity = 0;
             let activeShields = 0;
 
-            for (let i in this.systems) {
-                let system = this.systems[i];
+            for (const system of valuesOf(this.systems)) {
 
                 if (system.name == "shieldGenerator") {
                     if (system.destroyed || window.shipManager.power.isOffline(this, system)) {

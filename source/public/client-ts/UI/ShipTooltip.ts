@@ -28,6 +28,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from '../model/ship';
 import type { CriticalEntry, FireOrder } from '../types/entries';
+import { valuesOf } from '../model/accessors';
 type Any = any;
 
 export interface ShipTooltip {
@@ -1275,8 +1276,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         stats.thrust = hasAny(cnc, ['ShadowPilotPain']);
         stats.dew = hasAny(window.shipManager.getPrimaryCnC(ship), ['RestrictedEW', 'tmpsensordown'])
             || hasAny(window.shipManager.systems.getSystemByName(ship, 'BSGHybrid'), ['SensorLoss']);
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
             if (!system) continue;
             if ((system.name == 'engine' || system.outputType === 'thrust') && matches(system, ENGINE_CRIT)) stats.thrust = true;
             if (hasAny(system, ['swtargetheld'])) stats.thrust = true;

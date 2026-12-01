@@ -4,6 +4,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { ShipBlueprint } from './model/ship';
 import type { LobbyWindow } from './types/gamedata';
+import { getSystemArray } from './model/accessors';
 
 // The lobby's own gamedata (types/gamedata.ts): shadows the global's TYPE only; no JS is emitted.
 declare const window: LobbyWindow;
@@ -242,17 +243,17 @@ export function createLobbyEnhancements() {
 		let scanner = this.strongestOf(window.shipManager.systems.getScannerList(ship), "output");
 		if (scanner && scanner.output > 0) scanner.output += step;
 
-		let engine = this.strongestOf(ship.systems.filter(function (s: Any) { return s.name == "engine"; }), "output");
+		let engine = this.strongestOf(getSystemArray(ship).filter(function (s: Any) { return s.name == "engine"; }), "output");
 		if (engine && engine.output > 0) {
 			engine.output += step * 2;
 			engine.data["Own thrust"] += step * 2;
 		}
 
 		//the biggest reactor rather than the strongest - any malus would be on the main reactor as well
-		let reactor = this.strongestOf(ship.systems.filter(function (s: Any) { return s.name == "reactor"; }), "maxhealth", -1000);
+		let reactor = this.strongestOf(getSystemArray(ship).filter(function (s: Any) { return s.name == "reactor"; }), "maxhealth", -1000);
 		if (reactor) reactor.output += step * 2;
 
-		for (let system of ship.systems) {
+		for (let system of getSystemArray(ship)) {
 			if (system.name == "thruster") system.output += step;
 		}
 	},
@@ -261,7 +262,7 @@ export function createLobbyEnhancements() {
 
 		// Ammo magazine is necessary for some options
 		let ammoMagazine = null;
-		for (let magazine of ship.systems) {
+		for (let magazine of getSystemArray(ship)) {
 			if (magazine.name === 'ammoMagazine') {
 				ammoMagazine = magazine;
 				break;
@@ -289,7 +290,7 @@ export function createLobbyEnhancements() {
 		let advEngTarget = null;
 		for (let entry of rows) {
 			if (entry[0] === 'ADV_ENG' && entry[2] > 0) {
-				advEngTarget = this.strongestOf(ship.systems.filter(function (s: Any) { return s.name == "engine"; }), "output");
+				advEngTarget = this.strongestOf(getSystemArray(ship).filter(function (s: Any) { return s.name == "engine"; }), "output");
 				break;
 			}
 		}
@@ -341,7 +342,7 @@ export function createLobbyEnhancements() {
 
 					case 'EDF_RANGE':
 						if (!ship.edfRangeEnh) {
-							for (let system of ship.systems) {
+							for (let system of getSystemArray(ship)) {
 								if (system.name == "EnergyDrainingField") {
 									system.radius = (parseInt(system.radius, 10) || 0) + enhCount;
 									system.boostRadiusBonus = Math.max(0,
@@ -367,7 +368,7 @@ export function createLobbyEnhancements() {
 
 					case 'ELT_MRN':
 						if (!ship.elMrnEnhShip) {
-							for (let system of ship.systems) {
+							for (let system of getSystemArray(ship)) {
 								if (system.name == "GrapplingClaw") {
 									system.eliteMarines = enhCount;
 									system.data["Elite"] = "Yes";
@@ -379,7 +380,7 @@ export function createLobbyEnhancements() {
 
 					case 'EXT_MRN':
 						if (!ship.exMrnEnhShip) {
-							for (let system of ship.systems) {
+							for (let system of getSystemArray(ship)) {
 								if (system.name == "GrapplingClaw") {
 									system.ammunition += enhCount;
 									system.data["Ammunition"] += enhCount;
@@ -461,7 +462,7 @@ export function createLobbyEnhancements() {
 
 					case 'IMPR_ENG':
 						if (!ship.engEnh) {
-							let strongestEng = this.strongestOf(ship.systems.filter(function (s: Any) { return s.name == "engine"; }), "output");
+							let strongestEng = this.strongestOf(getSystemArray(ship).filter(function (s: Any) { return s.name == "engine"; }), "output");
 							if (strongestEng && strongestEng.output > 0) {
 								strongestEng.output += enhCount;
 								strongestEng.data["Own thrust"] += enhCount;
@@ -472,7 +473,7 @@ export function createLobbyEnhancements() {
 
 					case 'IMPR_PSY':
 						if (!ship.psyEnh) {
-							for (let system of ship.systems) {
+							for (let system of getSystemArray(ship)) {
 								if (system.name == "PsychicField") {
 									system.data["Range"] += enhCount;
 									system.range += enhCount;
@@ -484,7 +485,7 @@ export function createLobbyEnhancements() {
 
 					case 'IMPR_REA':
 						if (!ship.reaEnh) {
-							let strongestReact = this.strongestOf(ship.systems.filter(function (s: Any) { return s.name == "reactor"; }), "maxhealth");
+							let strongestReact = this.strongestOf(getSystemArray(ship).filter(function (s: Any) { return s.name == "reactor"; }), "maxhealth");
 							if (strongestReact && strongestReact.maxhealth > 0) {
 								let addedPower = 0;
 								if (ship.Enormous === true) {
@@ -510,7 +511,7 @@ export function createLobbyEnhancements() {
 
 					case 'IMPR_SR':
 						if (!ship.srEnh) {
-							for (let system of ship.systems) {
+							for (let system of getSystemArray(ship)) {
 								if (system.name == "SelfRepair") {
 									system.output += enhCount;
 								}
@@ -521,7 +522,7 @@ export function createLobbyEnhancements() {
 
 					case 'IMPR_THSD':
 						if (!ship.thsdEnh) {
-							for (let system of ship.systems) {
+							for (let system of getSystemArray(ship)) {
 								if (system.name == "ThirdspaceShield") {
 									system.output += enhCount;
 								}
@@ -535,7 +536,7 @@ export function createLobbyEnhancements() {
 
 					case 'IMPR_TS':
 						if (!ship.tsEnh) {
-							for (let system of ship.systems) {
+							for (let system of getSystemArray(ship)) {
 								if (system.name == "ThoughtShield") {
 									system.output += enhCount;
 								}
@@ -551,7 +552,7 @@ export function createLobbyEnhancements() {
 						if (!ship.eethEnh) {
 							ship.iniativebonus -= enhCount * 5;
 							ship.turndelaycost += 0.1;
-							for (let system of ship.systems) {
+							for (let system of getSystemArray(ship)) {
 								if (system.name == "reactor") {
 									system.output = Math.round(system.output * 1.25);
 									system.critRollMod += 4;
@@ -568,7 +569,7 @@ export function createLobbyEnhancements() {
 
 					case 'IPSH_ESSAN':
 						if (!ship.essanEnh) {
-							for (let system of ship.systems) {
+							for (let system of getSystemArray(ship)) {
 								if (system.name == "scanner") {
 									system.output -= 1;
 									system.maxhealth -= 2;
@@ -577,7 +578,7 @@ export function createLobbyEnhancements() {
 									system.data["Own thrust"] += 1;
 									system.maxhealth += 2;
 								} else if (system.name == "structure") {
-									if (system.armour < 5) system.armour += 1;
+									if ((system.armour as number) < 5) (system.armour as number) += 1; // a ship system's armour is a number (flight craft: an array)
 								}
 							}
 							//ship.notes += "<br>Essan Refit";
@@ -594,9 +595,9 @@ export function createLobbyEnhancements() {
 					   JumpEngine::applyJumpAccelerator / setSystemDataWindow (PHP). */
 					case 'JUMP_ACC':
 						if (!ship.jumpAccEnh && !(ship.factionAge >= 3)) {
-							let reactor = ship.systems.find(function (s: Any) { return s.name == "reactor"; });
-							for (let system of ship.systems) {
-								if (system.name != "jumpEngine" || !(system.range > 0)) continue;
+							let reactor = getSystemArray(ship).find(function (s: Any) { return s.name == "reactor"; });
+							for (let system of getSystemArray(ship)) {
+								if (system.name != "jumpEngine" || !((system.range as number) > 0)) continue; // TYPE-ODDITY: jump engines carry a range
 								let oldRange = parseInt(system.range, 10) || 0;
 								let draw = parseInt(system.powerReq, 10) || 0;
 								system.jumpAccelerated = true; //the flag the server's payload carries
@@ -645,7 +646,7 @@ export function createLobbyEnhancements() {
 
 					case 'MINE_ARM':
 						if (!ship.mineArmEnh) {
-							for (let system of ship.systems) {
+							for (let system of getSystemArray(ship)) {
 								if (system.name === "structure") {
 									system.armour += enhCount;
 								}
@@ -657,7 +658,7 @@ export function createLobbyEnhancements() {
 
 					case 'MINE_DMG':
 						if (!ship.mineDmgEnh) {
-							for (let system of ship.systems) {
+							for (let system of getSystemArray(ship)) {
 								if (system.name === "ProximityMine" || system.name === "CaptorMine") {
 									system.minDamage += enhCount;
 									system.maxDamage += enhCount;
@@ -677,7 +678,7 @@ export function createLobbyEnhancements() {
 
 					case 'MINE_RANG':
 						if (!ship.mineRangEnh) {
-							for (let system of ship.systems) {
+							for (let system of getSystemArray(ship)) {
 								if (system.name === "CaptorMine") {
 									system.range += enhCount;
 									if (system.data && system.data["Range"] !== undefined) {
@@ -714,7 +715,7 @@ export function createLobbyEnhancements() {
 							// untouched, so the carrier still holds a full complement. ceil() and
 							// the <= 1 guard match Enhancements::halveHangarRate - a catapult has
 							// no output budget at all and must not be handed one.
-							for (let system of ship.systems) {
+							for (let system of getSystemArray(ship)) {
 								if (system.name != "hangar") continue;
 								for (let lvl = 0; lvl < enhCount; lvl++) {
 									let out = parseInt(system.output, 10) || 0;
@@ -729,7 +730,7 @@ export function createLobbyEnhancements() {
 
 					case 'SHAD_DIFF':
 						if (!ship.diffEnh) {
-							for (let system of ship.systems) {
+							for (let system of getSystemArray(ship)) {
 								if (system.name == "EnergyDiffuser") {
 									system.output += enhCount;
 								}
@@ -745,7 +746,7 @@ export function createLobbyEnhancements() {
 							// fighter is destroyed (Fighter Bomb), NOT on selection.
 							// Mirrors the server gate (Enhancements::shipHasShadowHangar):
 							// only LEGACY plain-Hangar Shadow ships statically shave structure.
-							let hasShadowHangar = ship.systems.some(
+							let hasShadowHangar = getSystemArray(ship).some(
 								(s: Any) => s && s.name == "hangar" && s.isShadowHangar
 							);
 							if (hasShadowHangar) {
@@ -763,9 +764,9 @@ export function createLobbyEnhancements() {
 
 					case 'SPARK_CURT':
 						if (!ship.sparkEnh) {
-							for (let system of ship.systems) {
+							for (let system of getSystemArray(ship)) {
 								if (system.name === "SparkField") {
-									system.output = system.baseOutput;
+									system.output = system.baseOutput as number; // TYPE-ODDITY: set on the systems this branch handles
 									system.data["Spark Curtain"] = "Yes";
 								}
 							}
@@ -785,7 +786,7 @@ export function createLobbyEnhancements() {
 					case 'VOR_AMETHS': // Vorlon Amethyst Skin (for ship)
 						if (!ship.amethsEnh) {
 							let AActrl = null;
-							for (let system of ship.systems) {
+							for (let system of getSystemArray(ship)) {
 								if (system.name === 'adaptiveArmorController') {
 									AActrl = system;
 									break;
@@ -794,10 +795,10 @@ export function createLobbyEnhancements() {
 
 							if (AActrl) {
 								AActrl.AAtotal += enhCount;
-								AActrl.output = AActrl.AAtotal;
+								AActrl.output = AActrl.AAtotal as number; // TYPE-ODDITY: marine controllers carry AAtotal
 								AActrl.data["Adaptive Armor"] = 0 + "/" + AActrl.AAtotal;
-								AActrl.data[" - per weapon type"] = Math.floor(AActrl.AAtotal / 2);
-								AActrl.data[" - preassigned"] = 0 + "/" + Math.floor(AActrl.AAtotal / 2);
+								AActrl.data[" - per weapon type"] = Math.floor((AActrl.AAtotal as number) / 2);
+								AActrl.data[" - preassigned"] = 0 + "/" + Math.floor((AActrl.AAtotal as number) / 2);
 							}
 							//ship.notes += "<br>Amethyst skin";
 						}
@@ -806,7 +807,7 @@ export function createLobbyEnhancements() {
 
 					case 'VOR_AZURS': // Vorlon Azure Skin (for ship) - +1 Shield rating
 						if (!ship.azursEnh) {
-							for (let system of ship.systems) {
+							for (let system of getSystemArray(ship)) {
 								if (system.name === "eMShield") {
 									system.output += enhCount;
 								}
@@ -819,7 +820,7 @@ export function createLobbyEnhancements() {
 					case 'VOR_CRIMS': // Vorlon Crimson Skin (for ship) - Power Capacitor gains +2 storage points and +1 recharge point
 						if (!ship.crimsEnh) {
 							let capacitor = null;
-							for (let system of ship.systems) {
+							for (let system of getSystemArray(ship)) {
 								if (system.name === 'powerCapacitor') {
 									capacitor = system;
 									break;
@@ -828,7 +829,7 @@ export function createLobbyEnhancements() {
 
 							if (capacitor) {
 								capacitor.output += enhCount;
-								capacitor.data["Power stored/max"] = capacitor.powerMax + (2 * enhCount);
+								capacitor.data["Power stored/max"] = (capacitor.powerMax as number) + (2 * enhCount); // TYPE-ODDITY: capacitors carry powerMax
 							}
 							//ship.notes += "<br>Crimson skin";
 						}
@@ -1799,7 +1800,7 @@ export function createLobbyEnhancements() {
 
 			// Ammo magazine is necessary for some options
 			let ammoMagazine = null;
-			for (let magazine of ship.systems) {
+			for (let magazine of getSystemArray(ship)) {
 				if (magazine.name === 'ammoMagazine') {
 					ammoMagazine = magazine;
 					break;

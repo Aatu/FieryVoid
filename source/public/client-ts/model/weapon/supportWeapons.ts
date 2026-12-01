@@ -10,6 +10,7 @@ import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
 import type { Weapon } from '../shipSystem';
 import type { FireOrder } from '../../types/entries';
+import { valuesOf } from '../accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -110,8 +111,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     	let canTarget = true;
     	let noOfshields = 0;//Initialise
 
-    	for (let i in target.systems) {//Check all systems for Thought Shield
-    		let system = target.systems[i];
+    	for (const system of valuesOf(target.systems)) {//Check all systems for Thought Shield
 
     		if (system instanceof window.ThoughtShield) {
     				    noOfshields += 1;//Shield found, add it to tally.

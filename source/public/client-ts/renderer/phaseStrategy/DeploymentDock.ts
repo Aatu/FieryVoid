@@ -25,6 +25,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from '../../model/ship';
 import type { ShipSystem } from '../../model/shipSystem';
+import { getSystemArray } from '../../model/accessors';
 type Any = any;
 
 export function createDeploymentDock() {
@@ -457,7 +458,7 @@ export function createDeploymentDock() {
         //need a truthy "it docked" signal keep working.
         if (!queueDeployStartDock(carrier, flight)) return null;
         let hid = flight.pendingDeployDock ? flight.pendingDeployDock.hangarId : null;
-        return (hid != null) ? window.gamedata.getShip(carrier.id).systems.find(function (s: Any) { return s && s.id === hid; }) || null : null;
+        return (hid != null) ? getSystemArray(window.gamedata.getShip(carrier.id)).find(function (s: Any) { return s && s.id === hid; }) || null : null;
     }
 
     // Returns {hangar, capacity} entries for every hangar on $carrier that
@@ -524,7 +525,7 @@ export function createDeploymentDock() {
         if (!carrier.customFighter || !carrier.customFighter[name]) return 0;
         let declared = parseInt(carrier.customFighter[name], 10);
         let used = 0;
-        carrier.systems.forEach(function (sys: ShipSystem) {
+        getSystemArray(carrier).forEach(function (sys: ShipSystem) {
             if (!sys || !isDockHangar(sys)) return;
             if (Array.isArray(sys.hangarUsage)) {
                 sys.hangarUsage.forEach(function (e: Any) {

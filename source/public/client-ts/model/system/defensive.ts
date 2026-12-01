@@ -10,6 +10,7 @@ import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
 import type { Weapon } from '../shipSystem';
 import type { FireOrder } from '../../types/entries';
+import { getSystemArray, getSystemAt, valuesOf } from '../accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -150,7 +151,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     			if (window.shipManager.isDestroyed(ship)) return; // Skip destroyed ships
     			if (ship.phpclass == 'alanti' || ship.phpclass == 'pirocia') {  // Only OSAT and Base matter
     				// Process each system in the current ship
-    				ship.systems.forEach((system: Any) => {
+    				getSystemArray(ship).forEach((system: Any) => {
     					if (!(system instanceof window.AbbaiShieldProjector)) return; // Only Shield Reinforcement systems
 
     					// Process all fire orders for the system, should only be one.
@@ -190,8 +191,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     ShieldGenerator.prototype.constructor = ShieldGenerator;
 
     ShieldGenerator.prototype.onTurnOff = function (ship: Any) {
-    	for (let i in ship.systems) {
-    		let system = ship.systems[i];
+    	for (const system of valuesOf(ship.systems)) {
     		if (system.name == 'graviticShield') {
     			// Shut it down.
     			system.power.push({
@@ -207,8 +207,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     };
 
     ShieldGenerator.prototype.onTurnOn = function (ship: Any) {
-    	for (let i in ship.systems) {
-    		let system = ship.systems[i];
+    	for (const system of valuesOf(ship.systems)) {
     		if (system.name == 'graviticShield') {
     			// Turn it all on.
     			window.shipManager.power.setOnline(ship, system);
@@ -406,10 +405,9 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     	let flight = window.gamedata.getShip(ship.flightid);//Need to convert to full ship info.
     	if (flight) {
     		for (let i in flight.systems) {
-    			let system = flight.systems[i]; //The fighter
-    			if (!window.shipManager.systems.isDestroyed(ship, flight.systems[i])) {
-    				for (let j in system.systems) {
-    					let fighterSystem = system.systems[j];	//The fighter's systems.
+    			let system = getSystemAt(flight, i); //The fighter
+    			if (!window.shipManager.systems.isDestroyed(ship, getSystemAt(flight, i))) {
+    				for (const fighterSystem of valuesOf(system.systems)) { //The fighter's systems.
     					if (fighterSystem.name == "FtrGravShield") {
     						fighterSystem.active = dropped; //Set marker for notes.
     					}
@@ -502,9 +500,9 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
 
     ThirdspaceShield.prototype.getGenerator = function () {
     	let ship = this.ship;
-    	for (let i in ship.systems) {
-    		if (ship.systems[i] instanceof window.ThirdspaceShieldGenerator) {
-    			return ship.systems[i];
+    	for (const system of valuesOf(ship.systems)) {
+    		if (system instanceof window.ThirdspaceShieldGenerator) {
+    			return system;
     		}
     	}
     	return null;
@@ -597,7 +595,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     		if (window.shipManager.isDestroyed(ship)) return; // Skip destroyed ships
 
     		// Process each system in the current ship
-    		ship.systems.forEach((system: ShipSystem) => {
+    		getSystemArray(ship).forEach((system: ShipSystem) => {
     			if (!(system instanceof window.ShieldReinforcement)) return; // Only Shield Reinforcement systems
 
     			// Calculate baseOutput once
@@ -612,7 +610,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
 
     				// Check the target ship's systems for Thought Shields
     				const reinforceTarget = window.gamedata.getShip(fireOrder.targetid);
-    				noOfShieldsBoosted += reinforceTarget.systems.filter((s: Any) => s instanceof ThoughtShield).length;
+    				noOfShieldsBoosted += getSystemArray(reinforceTarget).filter((s: Any) => s instanceof ThoughtShield).length;
     			});
 
     			// Handle the case where the Consortium is the target ship

@@ -11,7 +11,7 @@ import type { Ship } from '../../model/ship';
 import type { ShipSystem, Weapon } from '../../model/shipSystem';
 import type { MovementEntry } from '../../types/entries';
 import type { GameData } from '../../types/gamedata';
-import { getMoves } from '../../model/accessors';
+import { getMoves, valuesOf } from '../../model/accessors';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
@@ -605,8 +605,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     PhaseStrategy.getStowedEdfRadius = function (ship: Any) {
         if (!ship || !ship.systems) return 0;
         let best = 0;
-        for (let i in ship.systems) {
-            let bay = ship.systems[i];
+        for (const bay of valuesOf(ship.systems)) {
             if (!bay) continue;
             let published = parseInt(bay.stowedEdfRadius, 10);
             if (!isNaN(published) && published > best) best = published;
@@ -635,8 +634,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
 
         let power = (window.shipManager && window.shipManager.power) ? window.shipManager.power : null;
         let best = 0;
-        for (let i in ship.systems) {
-            let system = ship.systems[i];
+        for (const system of valuesOf(ship.systems)) {
             if (!system || system.name !== 'EnergyDrainingField') continue;
 
             if (power && power.isOffline(ship, system)) continue;   //deactivated: projects nothing
@@ -658,8 +656,8 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
        onSystemDataChanged for the events that carry no system - see the note there. */
     PhaseStrategy.shipCarriesEdf = function (ship: Any) {
         if (!ship || !ship.systems) return false;
-        for (let i in ship.systems) {
-            if (ship.systems[i] && ship.systems[i].name === 'EnergyDrainingField') return true;
+        for (const system of valuesOf(ship.systems)) {
+            if (system && system.name === 'EnergyDrainingField') return true;
         }
         return false;
     };
@@ -693,8 +691,8 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
 
         for (const ship of window.gamedata.ships || []) {
             if (!ship || !ship.systems) continue;
-            for (let s in ship.systems) {
-                if (ship.systems[s] && ship.systems[s].name === 'EnergyDrainingNet') return true;
+            for (const system of valuesOf(ship.systems)) {
+                if (system && system.name === 'EnergyDrainingNet') return true;
             }
         }
         return false;
@@ -762,8 +760,8 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
                "there is a Net", so the preview answers EMPTY below rather than falling back to the
                server's map, which can still hold it at the position it had before it docked. */
             if (PhaseStrategy.isOffBoardForEdf(icon)) {
-                for (let n in ship.systems) {
-                    if (ship.systems[n] && ship.systems[n].name === 'EnergyDrainingNet') { sawOffBoardNet = true; break; }
+                for (const system of valuesOf(ship.systems)) {
+                    if (system && system.name === 'EnergyDrainingNet') { sawOffBoardNet = true; break; }
                 }
                 return;
             }
@@ -792,8 +790,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
 
             let power = (window.shipManager && window.shipManager.power) ? window.shipManager.power : null;
 
-            for (let i in ship.systems) {
-                let system = ship.systems[i];
+            for (const system of valuesOf(ship.systems)) {
                 if (!system || system.name !== 'EnergyDrainingNet') continue;
                 if (window.shipManager.systems.isDestroyed(ship, system)) continue;
                 if (power && power.isOffline(ship, system)) continue;   //deactivated: projects nothing

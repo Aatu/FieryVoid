@@ -2,6 +2,7 @@ import type { ShipTooltipMenu, ShipTooltipMenuConstructor } from './shipTooltipM
 import type { Ship } from '../model/ship';
 import type { Fighter, ShipSystem, Weapon } from '../model/shipSystem';
 import type { DamageEntry } from '../types/entries';
+import { getSystemArray, items, valuesOf } from '../model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -288,8 +289,7 @@ export function createShipTooltipFireMenu(ShipTooltipMenu: ShipTooltipMenuConstr
     function hasLaunchableHangar(this: ShipTooltipFireMenu) {
         let ship = this.targetedShip;
         if (!ship || !ship.systems) return false;
-        for (let i in ship.systems) {
-            let sys = ship.systems[i];
+        for (const sys of valuesOf(ship.systems)) {
             //Stage 16: a catapult (name "catapult") is launchable too. Fighter
             //Rails (name "fighterRail") launch like an ordinary hangar — they
             //have an output budget and respect their own damage, so they fall
@@ -764,7 +764,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             if (!carrier.customFighter || !carrier.customFighter[name]) return 0;
             let declared = parseInt(carrier.customFighter[name], 10);
             let used = 0;
-            carrier.systems.forEach(function (sys: ShipSystem) {
+            getSystemArray(carrier).forEach(function (sys: ShipSystem) {
                 //Count usage on the whole hangar family (hangar/catapult/fighterRail) —
                 //a custom-named or custom-category flight stored on a rail counts against
                 //the carrier cap too. Mirrors the server collectHangars (instanceof Hangar)
@@ -982,7 +982,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             if (!carrier.customFighter || !carrier.customFighter[name]) return 0;
             let declared = parseInt(carrier.customFighter[name], 10);
             let used = 0;
-            carrier.systems.forEach(function (sys: ShipSystem) {
+            getSystemArray(carrier).forEach(function (sys: ShipSystem) {
                 //Count usage on the whole hangar family (hangar/catapult/fighterRail) —
                 //a custom-named or custom-category flight stored on a rail counts against
                 //the carrier cap too. Mirrors the server collectHangars (instanceof Hangar)
@@ -1222,8 +1222,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         let lcvId = parseInt(lcv.id, 10);
         for (const ship of window.gamedata.ships || []) {
             if (!ship || !Array.isArray(ship.systems)) continue;
-            for (let i = 0; i < ship.systems.length; i++) {
-                let sys = ship.systems[i];
+            for (const sys of items(ship.systems)) {
                 if (!window.isLCVRailSystem(sys)) continue;
                 if (!Array.isArray(sys.pendingLcvDockOrders)) continue;
                 if (sys.pendingLcvDockOrders.some(function (o: Any) { return parseInt(o.shipId, 10) === lcvId; })) {
@@ -1474,8 +1473,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         let shipId = parseInt(ship.id, 10);
         for (const carrier of window.gamedata.ships || []) {
             if (!carrier || !Array.isArray(carrier.systems)) continue;
-            for (let i = 0; i < carrier.systems.length; i++) {
-                let bay = carrier.systems[i];
+            for (const bay of items(carrier.systems)) {
                 if (!window.isDockingBaySystem(bay) || !Array.isArray(bay.pendingBayShipDockOrders)) continue;
                 if (bay.pendingBayShipDockOrders.some(function (o: Any) { return parseInt(o.shipId, 10) === shipId; })) {
                     return { carrier: carrier, bay: bay };

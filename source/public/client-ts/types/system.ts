@@ -15,8 +15,36 @@
 type Any = any;
 
 import type { CriticalEntry, DamageEntry, FireOrder, PowerEntry } from './entries';
+import type { PhpMap } from './ship';
+import type { ShipSystem } from '../model/shipSystem';
 
 export interface ShipSystemData {
+    systems?: ShipSystem[] | PhpMap<ShipSystem>; // fighter craft only: the craft's weapons (array or id-keyed object)
+    // Class-specific fields (types session 11: read on a system whose class the code checked by name or flag first).
+    firingModes?: Record<string, Any>; // weapons (required on Weapon)
+    AAtotal?: number; // marine/boarding systems
+    eliteMarines?: boolean;
+    ammoCountArray?: Record<string, number>; // ammo magazines
+    ammoSizeArray?: Record<string, number>;
+    baseOutput?: number;
+    powerMax?: number;
+    boostRadiusBonus?: number; // area-effect systems
+    radius?: number;
+    rangeSetting?: number;
+    jumpAccelerated?: boolean; // jump engines
+    fleetCheckCategory?: string; // e.g. "Mapmaker Probes"
+    shipsDocked?: Any[]; // hangars / docking bays: provisional (docked unit records)
+    dockableShipClasses?: Any[];
+    sharesDockedPower?: boolean;
+    sharesDockedPowerIds?: number[];
+    lcvDocked?: Any; // provisional: an object, or null on blueprints
+    // Read by the code, absent from the local data (client-set or rare): provisional.
+    autoCapacity?: Any;
+    combinesProngs?: Any;
+    maxAmount?: Any;
+    shipsAttaching?: Any;
+    pendingBayShipLaunchOrders?: Any;
+    pendingLcvLaunchOrders?: Any;
     critRollMod: number; // set by the ShipSystem constructor when the server omits it (0)
     abductionMaxPower?: number;
     active?: boolean;
@@ -340,10 +368,10 @@ export interface ShipSystemMethods {
     getRepeatableBoost?(...args: Any[]): Any;
     getVortexUpkeepDraw?(...args: Any[]): Any;
     isCharged?(...args: Any[]): Any;
-    isJealousElint?(...args: Any[]): Any;
+    isJealousElint(...args: Any[]): Any; // required: called right after `instanceof ElintScanner` (still legacy-typed)
     isJumpBoost?(...args: Any[]): Any;
     isMaintainingVortex?(...args: Any[]): Any;
-    isTriadNode?(...args: Any[]): Any;
+    isTriadNode(...args: Any[]): Any; // required: called right after `instanceof CnC`
     onTurnOff(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
     onTurnOn(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
     recalculateFireOrders(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow

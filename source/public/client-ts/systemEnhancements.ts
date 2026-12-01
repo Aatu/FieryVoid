@@ -43,6 +43,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship, ShipBlueprint } from './model/ship';
 import type { ShipSystem, Weapon } from './model/shipSystem';
+import { getSystemAt, valuesOf } from './model/accessors';
 type Any = any;
 
 export function createSystemEnhancements() {
@@ -136,8 +137,7 @@ return {
 	systemById: function systemById(ship?: Any, systemid?: Any) {
 		if (!ship || !ship.systems) return null;
 		let id = parseInt(systemid, 10);
-		for (let i in ship.systems) {
-			let system = ship.systems[i];
+		for (const system of valuesOf(ship.systems)) {
 			if (system && parseInt(system.id, 10) === id) return system;
 		}
 		return null;
@@ -459,8 +459,7 @@ return {
 	revert: function revert(this: Any, ship?: Any) {
 		if (!ship || !ship.systems) return;
 		let key = this.BASE_KEY;
-		for (let i in ship.systems) {
-			let system = ship.systems[i];
+		for (const system of valuesOf(ship.systems)) {
 			if (!system || !system[key]) continue;
 			for (let field in system[key]) {
 				if (!Object.prototype.hasOwnProperty.call(system[key], field)) continue;
@@ -591,7 +590,7 @@ return {
 		let previews = ship.systemEnhancementSwapPreviews;
 		if (!previews || !previews.mounts) return null;
 		let mountId = parseInt(previews.mounts[parseInt(orbitalId, 10)], 10);
-		let system = isNaN(mountId) ? null : ship.systems[mountId];
+		let system = isNaN(mountId) ? null : getSystemAt(ship, mountId);
 		return system ? String(system.name) : null;
 	},
 
