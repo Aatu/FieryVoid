@@ -17,7 +17,7 @@ type Any = any;
 export function createShipCriticals() {
     return {
 
-    hasCritical: function hasCritical(system: ShipSystem, name?: Any) {
+    hasCritical: function hasCritical(system: ShipSystem, name?: Any): number {
 		return window.shipManager.criticals.countCriticalOnTurn(system,name,window.gamedata.turn);
 		/*
         var amount = 0;
@@ -190,7 +190,7 @@ export function createShipCriticals() {
     },
 
     //The effects in force on the whole flight this turn: the sample craft's current crits, less its own state markers.
-    getFlightCriticals: function (flight: Any) {
+    getFlightCriticals: function (flight: Any): CriticalEntry[] {
         let sample = window.shipManager.criticals.getSampleCraft(flight);
         if (!sample) return [];
         return window.shipManager.criticals.getAllCriticals(sample).filter(function (crit: Any) {

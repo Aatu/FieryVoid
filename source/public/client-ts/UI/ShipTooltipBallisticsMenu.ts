@@ -3,6 +3,7 @@
 import type { Weapon } from '../model/shipSystem';
 import type { FireOrder } from '../types/entries';
 import type { Ship } from '../model/ship';
+import { items } from '../model/accessors';
 type Any = any;
 
 export interface ShipTooltipBallisticsMenu {
@@ -269,8 +270,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
                 }
                 */
                 let hitchanceLists: Any = {};   // { firingMode: [hc, hc, ...] }
-                for (let i = 0; i < ballistics.length; i++) {
-                    const b = ballistics[i];
+                for (const b of items(ballistics)) {
 
                     if (ball.weapon.id === b.fireOrder.weaponid &&
                         ball.shooter.id === b.fireOrder.shooterid) {

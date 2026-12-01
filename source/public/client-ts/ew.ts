@@ -9,6 +9,7 @@ import { legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
 import type { EWEntry } from './types/entries';
 import { valuesOf } from './model/accessors';
+import type { ShipSystem } from './model/shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -165,7 +166,7 @@ return {
     ELINT_MODULE_ONLY: { 'SOEW': true, 'SDEW': true, 'BDEW': true, 'DIST': true, 'Detect Stealth': true, 'JAM': true } as Any,
 
     //the ship's ELINT modules, alive or not. Cached against the systems array, which never changes in game.
-    getElintModules: function getElintModules(ship: Ship) {
+    getElintModules: function getElintModules(ship: Ship): ShipSystem[] {
         if (!ship || ship.flight || !ship.systems) return [];
         if (ship._elintModulesOf === ship.systems) return ship._elintModules;
         let modules: Any[] = [];
@@ -181,7 +182,7 @@ return {
         return window.ew.getElintModules(ship).length > 0;
     },
 
-    getLiveElintModules: function getLiveElintModules(ship: Ship) {
+    getLiveElintModules: function getLiveElintModules(ship: Ship): ShipSystem[] {
         return window.ew.getElintModules(ship).filter(function (module: Any) {
             return !window.shipManager.systems.isDestroyed(ship, module) && !window.shipManager.power.isOffline(ship, module);
         });
@@ -198,7 +199,7 @@ return {
 
     /* Is `unit` inside a live module's arc at the ship's CURRENT position and facing? The ship itself
        always is. ⚠️ MIRROR of ElintModules::coversUnit. */
-    isCoveredByElintModule: function isCoveredByElintModule(ship: Ship, unit?: Any) {
+    isCoveredByElintModule: function isCoveredByElintModule(ship: Ship, unit?: Any): boolean {
         if (!unit) return false;
         if (unit.id === ship.id) return true;
         return window.ew.getLiveElintModules(ship).some(function (module: Any) {
@@ -569,7 +570,7 @@ return {
         return amount;
     },
 
-    getEWByType: function getEWByType(type?: Any, ship?: Any, target?: Any) {
+    getEWByType: function getEWByType(type?: Any, ship?: Any, target?: Any): number {
         for (const entry of ship.EW || []) {
             if (entry.turn != window.gamedata.turn) continue;
             if (target && entry.targetid != target.id) continue;
@@ -1425,7 +1426,7 @@ return {
        is lost"). Nothing declares: this is the same function asked at two different moments, and
        because getShipPosition() follows the plot it answers about where the ship WILL be while the
        player is still dragging, then about where it ended up once the Pre-Firing window opens. */
-    getDetectorAllowance: function getDetectorAllowance(ship: Ship, detectors?: Any) {
+    getDetectorAllowance: function getDetectorAllowance(ship: Ship, detectors?: Any): number {
         if (!ship) return 0;
         if (detectors === undefined || detectors === null) detectors = window.ew.collectEwDetectors();
         /* OFFICERS_PLAN.md Stage 3 - an EXPERT SCANNER aboard adds one point ON TOP of the ladder (user

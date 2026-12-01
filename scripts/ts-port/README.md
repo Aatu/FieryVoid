@@ -89,3 +89,7 @@ parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
    of `!` (see the ts-port skill's decision rules). They must return exactly what the replaced read returned, including
    the TypeError message on a missing list (read `.length` first where the old loop did).
 
+19. Methods whose return type infers to `any` (types session 16): `npx tsc -p tsconfig.json --declaration
+   --emitDeclarationOnly --noEmit false --outDir SCRATCH/dts` (ignore its rootDir / private-name errors; the files are
+   written), then `grep -rcE '\)(: | => )any;' SCRATCH/dts`. Most come from the `window.<manager>` inference cycle, so an
+   explicit return annotation fixes them and is checked against the body.

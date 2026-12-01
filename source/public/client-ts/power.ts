@@ -235,7 +235,7 @@ export function createShipPower() {
 	//on - the rule is 'everything off for the whole turn', not 'everything off at the moment you
 	//click'. Enforced in setOnline (so every route is covered) and again in the two canOnline gates
 	//(so the button reads as unavailable rather than warning on click).
-	isVortexLockedOffline: function isVortexLockedOffline(ship: Ship, system: ShipSystem) {
+	isVortexLockedOffline: function isVortexLockedOffline(ship: Ship, system: ShipSystem): boolean {
 		if (!system || window.shipManager.power.isVortexExemptSystem(system)) return false;
 		if (!(system.powerReq > 0)) return false;
 		//Stage H3 (R4): a capacitor-fed Vorlon drive pays an upkeep instead of taking the ship dark,
@@ -564,7 +564,7 @@ export function createShipPower() {
 		return array;
 	},
 
-	getReactorPower: function getReactorPower(ship: Ship, system: ShipSystem) {
+	getReactorPower: function getReactorPower(ship: Ship, system: ShipSystem): number {
 		let fixedPower = false;
 		let output;
 
@@ -795,7 +795,7 @@ export function createShipPower() {
 	},
 
 	//The grant alone - what getReactorPower adds to the carrier's balance. See the summary above.
-	getDockedPowerShared: function getDockedPowerShared(carrier?: Any) {
+	getDockedPowerShared: function getDockedPowerShared(carrier?: Any): number {
 		return window.shipManager.power.getDockedPowerSummary(carrier).shared;
 	},
 
@@ -918,7 +918,7 @@ export function createShipPower() {
 	},
 
 
-	isOffline: function (ship: Ship, system: ShipSystem) {
+	isOffline: function (ship: Ship, system: ShipSystem): boolean {
 		return window.shipManager.power.isOfflineOnTurn(ship, system, window.gamedata.turn);
 	},
 
@@ -1074,7 +1074,7 @@ export function createShipPower() {
 		return effective;
 	},
 
-	countBoostReqPower: function countBoostReqPower(ship: Ship, system: ShipSystem) {
+	countBoostReqPower: function countBoostReqPower(ship: Ship, system: ShipSystem): number | string | undefined { // TYPE-ODDITY: boostEfficiency as is (a number or numeric string); undefined for other labels
 		if (system.boostEfficiency.toString().search(/^[0-9]+$/) == 0) {
 			return system.boostEfficiency;
 		} else if (system.boostEfficiency == "output+1") {
@@ -1087,7 +1087,7 @@ export function createShipPower() {
 		}
 	},
 
-	countBoostPowerUsed: function countBoostPowerUsed(ship: Ship, system: ShipSystem) {
+	countBoostPowerUsed: function countBoostPowerUsed(ship: Ship, system: ShipSystem): number {
 		let boost = window.shipManager.power.getBoost(system); 2;
 
 		if (boost == 0 || window.shipManager.systems.isDestroyed(ship, system)) return 0;

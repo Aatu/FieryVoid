@@ -9,7 +9,7 @@
 import { legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
-import type { DamageEntry, FireOrder } from './types/entries';
+import type { DamageEntry, FireOrder, IncomingBallistic } from './types/entries';
 import { entriesNewestFirst, getFighters, getSystemArray, getSystemAt, items, lastOf, valuesOf } from './model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1110,7 +1110,7 @@ return {
         }
     },
 
-    isPosOnWeaponArc: function isPosOnWeaponArc(shooter: Ship, position?: Any, weapon?: Any) {
+    isPosOnWeaponArc: function isPosOnWeaponArc(shooter: Ship, position?: Any, weapon?: Any): boolean {
         let shooterFacing = window.shipManager.getShipHeadingAngle(shooter);
         let targetCompassHeading = window.mathlib.getCompassHeadingOfPoint(window.shipManager.getShipPosition(shooter), position);
 
@@ -1251,7 +1251,7 @@ return {
     //`ball.fireOrder`, where the caller has it, is what lets a homing re-attack resolve its own
     //launch hex rather than its launcher's - see getFiringHex. Optional: an entry built without one
     //behaves exactly as before.
-    calculataBallisticHitChange: function calculataBallisticHitChange(ball?: Any, calledid?: Any) {
+    calculataBallisticHitChange: function calculataBallisticHitChange(ball?: Any, calledid?: Any): number {
         let shooter = window.gamedata.getShip(ball.shooterid);
         let weapon = window.shipManager.systems.getSystem(shooter, ball.weaponid);
         let target = window.gamedata.getShip(ball.targetid);
@@ -1581,7 +1581,7 @@ return {
 
     //Human-readable structure-section name, for telling the player where a boarder will land.
     //Same labels ShipInfo.js uses for already-attached units, plus Primary.
-    getSectionLabel: function getSectionLabel(loc?: Any) {
+    getSectionLabel: function getSectionLabel(loc?: Any): string {
         let labels: Any = {
             0: "Primary", 1: "Forward", 2: "Aft",
             3: "Port", 31: "Port-Forward", 32: "Port-Aft",
@@ -1611,7 +1611,7 @@ return {
        server falls back to its profile-weighted roll there, and we must not claim to know which
        it picks). outerSections carries the same {loc, min, max} arcs as the server's
        getLocations(), minus Primary - which has no arc and is reached only via a breach. */
-    getAttachLocation: function getAttachLocation(shooter: Ship, target?: Any) {
+    getAttachLocation: function getAttachLocation(shooter: Ship, target?: Any): number | null {
         if (!target.outerSections || target.outerSections.length === 0) return 0; //Primary-only hull
 
         let bearing = window.weaponManager.getAttachRelativeBearing(target, shooter);
@@ -2937,7 +2937,7 @@ return {
     ------------------------------------------------------------ */
 
 
-    getFireControl: function getFireControl(target: Ship, weapon: Weapon) {
+    getFireControl: function getFireControl(target: Ship, weapon: Weapon): number {
         //NB: Gravitic Augmenter Mode 1 modifies fireControl SERVER-SIDE and force-sends the
         //altered value via weapon.php stripForJson (the generic isModified flag), so the values
         //here already include the augmenter mod — no client-side mirror needed.
@@ -2988,7 +2988,7 @@ return {
     },
 
     // 'position' should be in HEX coordinate
-    getShipDefenceValuePos: function getShipDefenceValuePos(position?: Any, target?: Any) {
+    getShipDefenceValuePos: function getShipDefenceValuePos(position?: Any, target?: Any): number {
         return (window.weaponManager.getShipDefenceFacingPos(position, target) === 'side') ? target.sideDefense : target.forwardDefense;
     },
 
@@ -3028,7 +3028,7 @@ return {
     },
 
 
-    getShipDefenceValue: function getShipDefenceValue(shooter: Ship, target?: Any) {
+    getShipDefenceValue: function getShipDefenceValue(shooter: Ship, target?: Any): number {
         if (target.base) {
             return target.forwardDefense;
         }
@@ -3155,7 +3155,7 @@ return {
        gate Firing::getUnassignedInterceptors uses before calling switchModeForIntercept, and without
        it an ordinary multi-mode weapon would silently intercept in a mode it is not set to.
        Returns null when the weapon cannot intercept in any mode. */
-    getInterceptModeFor: function getInterceptModeFor(weapon: Weapon) {
+    getInterceptModeFor: function getInterceptModeFor(weapon: Weapon): number | null {
         if (!weapon || !weapon.weapon) return null;
         if (weapon.intercept > 0) return weapon.firingMode;
         if (!weapon.canModesIntercept) return null;
@@ -3175,7 +3175,7 @@ return {
 
     /* Intercept rating (d20 points) this weapon carries in a given mode - read from interceptArray
        rather than by switching the weapon, for the shared-object reason above. */
-    getInterceptRatingInMode: function getInterceptRatingInMode(weapon: Weapon, mode?: Any) {
+    getInterceptRatingInMode: function getInterceptRatingInMode(weapon: Weapon, mode?: Any): number {
         if (!weapon) return 0;
         let rating = (weapon.interceptArray && weapon.interceptArray[mode] !== undefined) ? weapon.interceptArray[mode] : (weapon.intercept || 0);
         /* A nebula: 1 less as the rating is spent, and an EM gun does not function (NEBULA_PLAN.md #8/#14) - so a gun
@@ -3191,7 +3191,7 @@ return {
     /* This turn's orders on one weapon, split by kind. selfIntercept is counted separately because
        it is a PERMISSION MARKER ("the automation may use me"), not a shot - the server's own gun
        arithmetic makes the same distinction. */
-    countCurrentTurnOrders: function countCurrentTurnOrders(weapon: Weapon) {
+    countCurrentTurnOrders: function countCurrentTurnOrders(weapon: Weapon): { offensive: number; intercept: number; selfIntercept: number } {
         let counts: Any = { offensive: 0, intercept: 0, selfIntercept: 0 };
         if (!weapon || !weapon.fireOrders) return counts;
         for (const fire of items(weapon.fireOrders)) {
@@ -3283,7 +3283,7 @@ return {
        in isLegalIntercept. RETIRED 2026-10-22 for the Defensive Intercept mission and kept for a revert
        (canInterceptBallistic's call is commented out). shipManager.isEscorting tests the start-of-turn
        position ONLY, which is why it could not be reused here: it would offer orders the server then drops. */
-    sharesHexNowAndAtStartOfTurn: function sharesHexNowAndAtStartOfTurn(ship: Ship, other?: Any) {
+    sharesHexNowAndAtStartOfTurn: function sharesHexNowAndAtStartOfTurn(ship: Ship, other?: Any): boolean {
         let nowSelf = window.shipManager.getShipPosition(ship);
         let nowOther = window.shipManager.getShipPosition(other);
         if (!nowSelf || !nowOther || !nowSelf.equals(nowOther)) return false;
@@ -3534,7 +3534,7 @@ return {
 
        A direct-fire (Sweeping) order does carry its declared chance, so that is preferred where it
        exists - it is what the row's own "normal" branches print. */
-    getIncomingShotHitChance: function getIncomingShotHitChance(ball?: Any) {
+    getIncomingShotHitChance: function getIncomingShotHitChance(ball?: Any): number {
         if (!ball || !ball.fireOrder) return 0;
 
         if (ball.fireOrder.type === 'normal') {
@@ -4944,7 +4944,7 @@ return {
        removeFiringOrder. While Initial Orders are open the only current-turn order that can be here
        is one THIS client just made: TacGamedata::hideSystemFireOrders strips every phase-1 ballistic
        order from every payload, its author's included. */
-    getGateSignalOrder: function getGateSignalOrder(gate?: Any) {
+    getGateSignalOrder: function getGateSignalOrder(gate?: Any): FireOrder | null {
         let engine = window.gamedata.getGateJumpEngine(gate);
         if (!engine || !Array.isArray(engine.fireOrders)) return null;
 
@@ -5101,7 +5101,7 @@ return {
                claim wins the contest. Anything else keeps the Phase 2 value ('jumppoint'), so an
                ordinary entrance claim is byte-identical to before. */
             damageclass: exit ? 'gateexit' : engine.data["Weapon type"].toLowerCase()
-        });
+        } as FireOrder); // built by the client: the server fills the rest
 
         window.webglScene.customEvent('SystemDataChanged', { ship: gate, system: engine });
         window.webglScene.customEvent('HexTargeted', { shooter: gate, hexagon: hex });
@@ -5422,7 +5422,7 @@ return {
     },
 
 
-    getFiringOrder: function getFiringOrder(ship: Ship, system: ShipSystem) {
+    getFiringOrder: function getFiringOrder(ship: Ship, system: ShipSystem): FireOrder | false {
         let fires = window.weaponManager.getAllFireOrders(ship);
         for (let i in fires) {
             let fire = fires[i];
@@ -5467,7 +5467,7 @@ return {
     },
 
 
-    getAllBallisticsAgainst: function getAllBallisticsAgainst(ships?: Any, hex?: Any) {
+    getAllBallisticsAgainst: function getAllBallisticsAgainst(ships?: Any, hex?: Any): IncomingBallistic[] {
         ships = [].concat(ships);
 
         return window.gamedata.ships.reduce(function (fires: Any, shooter: Ship) {
@@ -5907,7 +5907,7 @@ return {
         return shortestLoad <= weapon.turnsloaded;
     },
 
-    getFireOrderById: function getFireOrderById(id?: Any) {
+    getFireOrderById: function getFireOrderById(id?: Any): FireOrder | false {
 
         for (const ship of window.gamedata.ships || []) {
             // TYPE-ODDITY: ships have no fireOrders (weapons do); this loop never runs (refactor list).

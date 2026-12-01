@@ -81,7 +81,7 @@ export function createShipSystems() {
         return true;
     },
 
-    isReactorDestroyed: function isReactorDestroyed(ship: Ship) {
+    isReactorDestroyed: function isReactorDestroyed(ship: Ship): boolean {
         if (ship.flight) return false;
         if (ship.base) {
             return window.shipManager.systems.isDestroyed(ship, window.shipManager.systems.getSystemByNameInLoc(ship, "reactor", 0));
@@ -90,7 +90,7 @@ export function createShipSystems() {
         return window.shipManager.systems.isDestroyed(ship, window.shipManager.systems.getSystemByName(ship, "reactor"));
     },
 
-    getOutput: function (ship: Ship, system: ShipSystem) {
+    getOutput: function (ship: Ship, system: ShipSystem): number {
         if (!system) {
             console.log("ERROR: getOutput system missing");
             console.trace();
@@ -407,7 +407,7 @@ export function createShipSystems() {
         return systems;
     },
 
-    getStructureSystem: function getStructureSystem(ship: Ship, location?: Any) {
+    getStructureSystem: function getStructureSystem(ship: Ship, location?: Any): ShipSystem | null {
         if (ship.flight) {
             return null;
         }

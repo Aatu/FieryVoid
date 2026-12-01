@@ -9,6 +9,8 @@
 type Any = any;
 
 import type { HexCoord } from './geometry';
+import type { Ship } from '../model/ship';
+import type { ShipSystem } from '../model/shipSystem';
 
 /** One order to fire: `ships[].systems[].fireOrders[]` (also on a flight's craft systems). */
 export interface FireOrder {
@@ -140,4 +142,13 @@ export interface PowerEntry {
     type: number; // 1, 2 or 3 (1 is by far the most common)
     amount: number;
     updated?: boolean; // absent on the client's new entries
+}
+
+/** One incoming ballistic shot (weaponManager.getAllBallisticsAgainst): a fire order with its shooter and launcher.
+ *  TYPE-ODDITY: `shooter` is what gamedata.getShip returned and `weapon` null when the launcher is not found. */
+export interface IncomingBallistic {
+    id: FireOrder['id'];
+    fireOrder: FireOrder;
+    shooter: Ship;
+    weapon: ShipSystem | null;
 }

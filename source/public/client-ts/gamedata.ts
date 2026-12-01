@@ -10,6 +10,7 @@
 import type { Ship } from './model/ship';
 import type { Slot } from './types/gamedata';
 import { valuesOf } from './model/accessors';
+import type { Weapon } from './model/shipSystem';
 type Any = any;
 
 export function createGamedata() {
@@ -357,11 +358,11 @@ return {
        existing client JumpEngine class is reused with no new JS (plan section 3.2). The client
        tells a gate engine from a ship engine by the SHIP - isJumpGate above - never by the system,
        which is why this asks isJumpGate first rather than looking for a flag on the system. */
-    getGateJumpEngine: function getGateJumpEngine(gate?: Any) {
+    getGateJumpEngine: function getGateJumpEngine(gate?: Any): Weapon | null { // a JumpEngine (a Weapon subclass)
         if (!window.gamedata.isJumpGate(gate) || !gate.systems) return null;
 
         for (const system of valuesOf(gate.systems)) {
-            if (system && system.name === 'jumpEngine') return system;
+            if (system && system.name === 'jumpEngine') return system as Weapon;
         }
 
         return null;

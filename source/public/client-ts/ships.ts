@@ -16,6 +16,8 @@ import { legacyAssignBareGlobal, legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
 import { getLastMove, getSystemArray, getSystemAt, items, valuesOf } from './model/accessors';
 import type { ShipSystem } from './model/shipSystem';
+import type { Point } from './types/geometry';
+import type { Offset } from './model/hexagon/Offset';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -376,7 +378,7 @@ export function createShipManager() {
         return new window.hexagon.Offset(movement.position);
     },
 
-    getShipPositionForDrawing: function getShipPositionForDrawing(ship: Ship) {
+    getShipPositionForDrawing: function getShipPositionForDrawing(ship: Ship): Point {
         let movement: Any = null;
         for (const [i, move] of (ship.movement || []).entries()) {
             if (move.commit == false) break;
@@ -512,7 +514,7 @@ export function createShipManager() {
     */
 
 
-    getPrimaryCnC: function getPrimaryCnC(ship: Ship) {
+    getPrimaryCnC: function getPrimaryCnC(ship: Ship): ShipSystem | undefined {
         let cncs: Any[] = [];
 
         for (const system of valuesOf(ship.systems)) {
@@ -735,7 +737,7 @@ export function createShipManager() {
      * Mirror of HangarOps::projectionOriginFor. ⚠️ THE CARRIER'S HEX, NEVER THE STOWED UNIT'S OWN -
      * a docked ship's last movement row is wherever it happened to dock and stops being true the
      * moment the carrier moves, which is the whole reason this exists. */
-    getProjectionOrigin: function getProjectionOrigin(ship: Ship) {
+    getProjectionOrigin: function getProjectionOrigin(ship: Ship): Offset | null {
         let from = ship;
         if (ship && ship.removed) {
             let carrier = window.shipManager.carrierHolding(ship);
@@ -858,7 +860,7 @@ export function createShipManager() {
     },
 
 
-    isDestroyed: function isDestroyed(ship: Ship) {
+    isDestroyed: function isDestroyed(ship: Ship): boolean | undefined {
 
         if (ship == null) {
             return;
@@ -1024,7 +1026,7 @@ export function createShipManager() {
         return true;
     },
 
-    getTurnDestroyed: function getTurnDestroyed(ship: Ship) {
+    getTurnDestroyed: function getTurnDestroyed(ship: Ship): number | null {
         let turn: Any = null;
         if (!window.shipManager.isDestroyed(ship)) return null; //if ship is not destroyed then it's not destroyed :)
         if (ship.flight) {
@@ -1481,7 +1483,7 @@ export function createShipManager() {
 
       Bases/OSATs/Terrain place and arrive on turn 1, and spawned units (mid-game mines, launched
       flights) never see a Deployment phase at all, so both keep their deploy turn untouched.*/
-    getTurnPlaced: function getTurnPlaced(ship: Ship) {
+    getTurnPlaced: function getTurnPlaced(ship: Ship): number {
         if (ship.osat || ship.base || window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) return 1;
         if (ship.spawned !== undefined && ship.spawned !== -1) return ship.spawned;
 
@@ -1617,7 +1619,7 @@ export function createShipManager() {
       Deliberately own-team only: an enemy's pending toggle is not ours to see, and every
       enemy-facing caller (shouldBeHidden, ballistic icons, replay) must keep reading the
       committed values.*/
-    getStealthToggleForecast: function getStealthToggleForecast(ship: Ship) {
+    getStealthToggleForecast: function getStealthToggleForecast(ship: Ship): boolean | null {
         //Ordered cheapest-first: isDetected() runs this for every ship it is asked about, so the
         //two plain property reads must reject the whole fleet before any function call happens.
         if (!ship.trueStealth) return null; //nothing to forecast - the only ships that can hide
@@ -1678,7 +1680,7 @@ export function createShipManager() {
     },
 
     //Main Front End check on whether a stealth ship is detected or not, called in various places and diverts to appropriate systems.
-    isDetected: function (ship: Ship) {
+    isDetected: function (ship: Ship): boolean {
         //A Shading Field / Cloaking Device the player can still toggle this phase is answered
         //live rather than from the last committed check - see getStealthToggleForecast.
         //trueStealth first so non-stealth callers never pay for the lookup.

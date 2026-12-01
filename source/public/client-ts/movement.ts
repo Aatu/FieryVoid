@@ -293,7 +293,7 @@ export function createShipMovement() {
        which also answers "has this unit plotted anything" for the initiative list's moved styling
        (gamedata.drawIniGUI) and for canDetach - a fully swept move must still read as moved there.
        A unit in Minesweeping Mode cannot cancel a step into a hex even before it is swept (mineSweep.js). */
-    canCancelMove: function canCancelMove(ship: Ship) {
+    canCancelMove: function canCancelMove(ship: Ship): boolean {
         return window.shipManager.movement.hasDeletableMovements(ship) && !window.shipManager.movement.isLastMoveFinal(ship)
             && !(window.mineSweep && window.mineSweep.isLastRowSweptStep(ship));
     },
@@ -824,7 +824,7 @@ export function createShipMovement() {
        and opens no jump point, so its manifest may hold only fighters its hangars can take, and those
        arrive docked (user ruling 2026-09-11). Mirror of JumpEngine::isLegacyOpener. A gate is never
        one; a FLIGHT's engines are one level down, on its craft. */
-    isLegacyOpener: function isLegacyOpener(unit?: Any) {
+    isLegacyOpener: function isLegacyOpener(unit?: Any): boolean {
         if (!unit || !unit.systems) return false;
         if (typeof window.gamedata !== 'undefined' && typeof window.gamedata.isJumpGate === 'function' && window.gamedata.isJumpGate(unit)) return false;
 
@@ -894,7 +894,7 @@ export function createShipMovement() {
     /* Either kind of vortex - for the sites that care that this is a hole in space, not which way
        it points: how deep to draw it, what colour it collapses to when zoomed out, that it must
        stay out of the click/hover sweep, and that it forms and closes on screen. */
-    isAnyJumpVortex: function isAnyJumpVortex(unit?: Any) {
+    isAnyJumpVortex: function isAnyJumpVortex(unit?: Any): boolean {
         return window.shipManager.movement.isJumpVortex(unit) || window.shipManager.movement.isJumpVortexExit(unit);
     },
 
@@ -952,7 +952,7 @@ export function createShipMovement() {
        ⚠️ isJumpVortexExit, NOT isJumpVortex - the two are deliberately separate predicates and
        an ENTRANCE is never a legal arrival hex (§2.6). The open/closed window is getVortexInHex's,
        repeated here rather than delegated because that helper is entrance-only by design. */
-    getArrivalVortex: function getArrivalVortex(ship: Ship) {
+    getArrivalVortex: function getArrivalVortex(ship: Ship): Ship | null {
         if (!window.shipManager.isArrivingReinforcement(ship)) return null;
 
         let openerId = (ship.arrivalVia === null || ship.arrivalVia === undefined)
@@ -979,7 +979,7 @@ export function createShipMovement() {
        ⚠️ vortexHolderId NAMES THE OPENER - a reinforcement's own hull, or the GATE. It is stamped by
        JumpEngine::restoreVortexState from the 'Vortex' note's shipid, so a gate's doorway names the
        gate and a berth on it names the gate too: the join needs nothing new. */
-    getExitHeldBy: function getExitHeldBy(holderId?: Any) {
+    getExitHeldBy: function getExitHeldBy(holderId?: Any): Ship | null {
         if (holderId === null || holderId === undefined) return null;
 
         for (const unit of Object.values(window.gamedata.ships || [])) {
@@ -1010,7 +1010,7 @@ export function createShipMovement() {
        (a legacy drive's, one-shot and invisible), and NOT while the ship is still in hyperspace - its
        exit is forming, and the opener has no hex to hold it from. getExitHeldBy supplies the rest of
        the window: formed (spawned <= turn) and not yet closed. */
-    getMaintainableExitHeldBy: function getMaintainableExitHeldBy(ship: Ship) {
+    getMaintainableExitHeldBy: function getMaintainableExitHeldBy(ship: Ship): Ship | null {
         if (!ship) return null;
         if (typeof window.gamedata.isJumpGate === 'function' && window.gamedata.isJumpGate(ship)) return null;
 
@@ -1093,7 +1093,7 @@ export function createShipMovement() {
     /* The vortex this unit may leave through right now, or null. Both halves of the rule: it has
        to be standing in an open vortex's hex, and the step that put it there has to have been
        travelling into that vortex's mouth. */
-    getUsableVortex: function getUsableVortex(ship: Ship) {
+    getUsableVortex: function getUsableVortex(ship: Ship): Ship | null {
         let vortex = window.shipManager.movement.getVortexInHex(window.shipManager.getShipPosition(ship));
         if (!vortex) return null;
 
@@ -1662,7 +1662,7 @@ export function createShipMovement() {
         return false;
     },
 
-    canCharge: function canCharge(ship: Ship) {
+    canCharge: function canCharge(ship: Ship): boolean {
         if (!ship || ship.flight || window.gamedata.gamephase != 2) return false;
         if (!(window.officers && window.officers.canCharge(ship))) return false;
         if (window.shipManager.movement.getChargeRow(ship)) return false;
@@ -1741,7 +1741,7 @@ export function createShipMovement() {
     /* "Must have beaten him in initiative" = the target moved before him. Standard movement: one unit at a time, in hasBetterInitive's order
        (ties to the bonus, then the id). Simultaneous Movement: a whole bracket moves together (`iniative` IS the bracket), so only a unit of a
        LOWER bracket has moved - never one of his own (user, 2026-10-24). ⚠️ MIRROR PAIR with Officers::chargeBeaten (PHP). */
-    chargeBeaten: function chargeBeaten(ship: Ship, target: Ship) {
+    chargeBeaten: function chargeBeaten(ship: Ship, target: Ship): boolean {
         if (window.gamedata.rules && window.gamedata.rules.initiativeCategories) return ship.iniative > target.iniative;
         return window.shipManager.hasBetterInitive(ship, target);
     },
@@ -2827,7 +2827,7 @@ export function createShipMovement() {
         return ships;
     },
 
-    hasNegativeThrust: function hasNegativeThrust(ship: Ship) {
+    hasNegativeThrust: function hasNegativeThrust(ship: Ship): boolean {
         if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) return false;
         if (ship.unavailable) return false;
         if (ship.flight) return false;
@@ -2897,7 +2897,7 @@ export function createShipMovement() {
         return used;
     },
 
-    getSpeed: function getSpeed(ship: Ship) {
+    getSpeed: function getSpeed(ship: Ship): number {
         return window.shipManager.movement.getLastCommitedMove(ship).speed;
     },
 
@@ -3072,7 +3072,7 @@ export function createShipMovement() {
     },
 
     /*Marcin Sawicki: this seems to be a legacy function, returning directly countAmountChanneled instead of original result...*/
-    getAmountChanneled: function getAmountChanneled(ship: Ship, system: ShipSystem) {
+    getAmountChanneled: function getAmountChanneled(ship: Ship, system: ShipSystem): number {
         let used = window.shipManager.movement.countAmountChanneled(ship, system);
         return used;
     },
@@ -3574,7 +3574,7 @@ export function createShipMovement() {
         return !!move && (move.type === 'extendTurnLeft' || move.type === 'extendTurnRight');
     },
 
-    isExtendedTurnCompletion: function isExtendedTurnCompletion(move?: Any) {
+    isExtendedTurnCompletion: function isExtendedTurnCompletion(move?: Any): boolean {
         return !!move && window.shipManager.movement.isTurn(move) && move.value === 'extendedTurn';
     },
 
@@ -4370,7 +4370,7 @@ export function createShipMovement() {
     }, //endof calculateTurndelayAtMove
 
 
-    calculateCurrentTurndelay: function calculateCurrentTurndelay(ship: Ship) {
+    calculateCurrentTurndelay: function calculateCurrentTurndelay(ship: Ship): number {
         /* Marcin Sawicki, December 2019: this is having trouble when delay is reduced to 0 (by exactly satisfying or by slowing down to 0), and then acceleration happens
         var turndelay = Math.ceil(getLastMove(ship).speed * shipManager.movement.getTurnDelayCost(ship));
         var last = null;
