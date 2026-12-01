@@ -3959,12 +3959,13 @@ return {
 	   ⚠️ MIRROR PAIR with AIConfig::CPU_MISSING_SYSTEMS (source/server/ai/AIConfig.php): change one, change both. */
 	CPU_MISSING_SYSTEMS: {
 		Marines: ["Marines", "flight"],
-		//(the Antiproton Defender's line came out at stage T9's M3, 2026-11-23 - the Raiders' Jia is back)
 		//M9 - every Molecular Slicer
 		MolecularSlicerBeamL: ["Molecular Slicer", "unit"],
 		MolecularSlicerBeamM: ["Molecular Slicer", "unit"],
 		MolecularSlicerBeamH: ["Molecular Slicer", "unit"],
-		MolecularSlicerBeamA: ["Molecular Slicer", "unit"]
+		MolecularSlicerBeamA: ["Molecular Slicer", "unit"],
+		GraviticMine: ["Gravitic Mine", "unit"],
+		IonFieldGenerator: ["Ion Field Generator", "unit"]
 	},
 
 	/* Why a CPU player cannot field a unit of this blueprint for a system the AI does not use yet, or null - the page's half of
