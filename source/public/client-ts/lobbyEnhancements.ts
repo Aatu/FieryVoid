@@ -188,7 +188,7 @@ export function createLobbyEnhancements() {
 	   in whole numbers, floored at 1 (SHIP_ENHANCEMENTS_PLAN.md D13).
 	   ⚠️ MIRROR PAIR with JumpEngine::getAcceleratedJumpDelay (PHP) - the same integer expression, so
 	   the two ends cannot round differently. */
-	acceleratedJumpDelay: function acceleratedJumpDelay(delay: Any) {
+	acceleratedJumpDelay: function acceleratedJumpDelay(delay: number) {
 		return Math.max(1, Math.floor(((parseInt(delay, 10) || 0) * 67 + 50) / 100));
 	},
 
@@ -216,7 +216,7 @@ export function createLobbyEnhancements() {
 	   guard. Ask at the moment of application, never cache the answer - an earlier row can move the
 	   field.
 	   ⚠️ MIRROR PAIR with Enhancements::strongestSystem (PHP). */
-	strongestOf: function strongestOf(systems: Any, field: Any, floor?: Any) {
+	strongestOf: function strongestOf(systems: Any, field: string, floor?: number) {
 		let best = null;
 		let bestValue = (floor === undefined) ? -1 : floor;
 		for (let system of systems) {
@@ -234,7 +234,7 @@ export function createLobbyEnhancements() {
 	   R6/R7 the lobby had drifted on three of them: Elite's critical modifier (-2 per level here,
 	   -1 on the server), Poor's reactor (-1 here, -2 on the server) and Poor's thrusters (left
 	   alone here, -1 on the server). */
-	applyCrewStats: function applyCrewStats(ship: ShipBlueprint, step: Any, critMod: Any) {
+	applyCrewStats: function applyCrewStats(ship: ShipBlueprint, step: Any, critMod: number) {
 		ship.forwardDefense -= step;
 		ship.sideDefense -= step;
 		ship.iniativebonus += step * 5;

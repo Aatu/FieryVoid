@@ -81,7 +81,7 @@ return {
         'GravityWellPull': true //GRAVITY_WELL_PLAN.md: one sentence per unit pulled, 0 shots
     } as Any,
 
-    logKindKey: function logKindKey(fire?: Any, shooter?: Any) {
+    logKindKey: function logKindKey(fire?: FireOrder, shooter?: Ship) {
         if (!fire || !window.weaponManager.doShortLogText(fire, shooter)) return '';
         if (window.combatLog.STANDALONE_LOG_KINDS[fire.damageclass]) return '-' + fire.id;
         return '-' + fire.damageclass;
@@ -103,10 +103,10 @@ return {
        ⚠️ Cheap by design - one indexOf on notes that already exist, and no work at all for the
        overwhelming majority of pubnotes, which name no ship. An unknown id is left exactly as
        it came so a stale note can never blank a name. */
-    colourShipLinksInNotes: function colourShipLinksInNotes(notes?: Any) {
+    colourShipLinksInNotes: function colourShipLinksInNotes(notes?: string) {
         if (!notes || notes.indexOf('shiplink') === -1) return notes;
 
-        return notes.replace(/<span class="shiplink" data-id="(\d+)">/g, function (whole: Any, id: Any) {
+        return notes.replace(/<span class="shiplink" data-id="(\d+)">/g, function (whole, id: Any) {
             let linked = window.gamedata.getShip(parseInt(id, 10));
             if (!linked) return whole;
             return '<span class="shiplink" data-id="' + id + '" style="'
@@ -190,7 +190,7 @@ return {
        entry renders first wins). The two cannot overlap today, because
        EdfExposure::rollDropouts skips a craft already destroyed or disengaged, but entries are
        printed in sort order and the guard costs one array lookup. */
-    getEdfDropoutNames: function getEdfDropoutNames(fire?: Any, target?: Any) {
+    getEdfDropoutNames: function getEdfDropoutNames(fire?: Any, target?: Ship) {
         if (!fire || fire.damageclass !== 'EdfExposure') return [];
         if (!target || !target.systems) return [];
         if (!target.flight && !(target.flightSize > 0)) return [];
@@ -1079,10 +1079,10 @@ return {
        needs no damage index and no second sweep of the fire orders. Ties fall back to the
        group's original index, which keeps the sort STABLE - i.e. within one attacker the
        resolution order survives. */
-    sortGroups: function sortGroups(groups: Any, mode: Any) {
+    sortGroups: function sortGroups(groups: Any, mode: string) {
         if (mode !== 'attacker' && mode !== 'target') return groups;
 
-        let nameOf = function (group: Any, which: Any) {
+        let nameOf = function (group: Any, which: string) {
             let id = which === 'attacker' ? group[0].shooterid : group[0].targetid;
             let s = window.gamedata.getShip(id);
             return s && s.name ? String(s.name).toLowerCase() : '￿'; //no target sorts last
@@ -1282,7 +1282,7 @@ export function registerCombatLogBootstrap(): void {
            than setting aria-pressed on `this` the way the old lone Mine toggle could, because
            the chip that LOSES the state is not the chip that was clicked - painting only the
            clicked one would leave Mine lit while Enemy filtered. */
-        let applySide = function applySide(want: Any) {
+        let applySide = function applySide(want: string) {
             window.combatLog.sideFilter = (window.combatLog.sideFilter === want) ? 'all' : want;
             syncControls();
             window.combatLog.savePrefs();

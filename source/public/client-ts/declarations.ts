@@ -145,7 +145,7 @@ return {
     return m ? 'border-left-color:' + m[1] + ';' : '';
   },
 
-  cardHead: function cardHead(shpEntry: Any, readout: Any) {
+  cardHead: function cardHead(shpEntry: Any, readout: string) {
     return '<div class="decl-card-top">'
       + '<span class="decl-name">' + shpEntry.name + '</span>'
       + '<span class="decl-class">' + shpEntry.class + '</span>'

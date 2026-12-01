@@ -12,7 +12,7 @@ type Any = any;
 
 export function createSystemFactory() {
     return {
-        createSystemsFromJson: function createSystemsFromJson(systemsJson: Any, ship: Ship, fighter?: Any, staticSystemsSource?: Any): Any {
+        createSystemsFromJson: function createSystemsFromJson(systemsJson: Any, ship: Ship, fighter?: Fighter | null, staticSystemsSource?: Any): Any {
 
             if (fighter) {
                 return window.SystemFactory.createSystemsFromJsonFighter(systemsJson, ship, fighter, staticSystemsSource);

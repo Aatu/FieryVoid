@@ -739,7 +739,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         let occupancy: Any = {};
         let ownHexes: Any[] = [];
 
-        let mark = function (map: Any, hex: HexCoord, team: Any, value: Any) {
+        let mark = function (map: Any, hex: HexCoord, team: number, value: number) {
             let key = hex.q + ',' + hex.r;
             if (!map[key]) map[key] = {};
             map[key][team] = (map[key][team] || 0) + value;
@@ -1911,7 +1911,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         }
     }
 
-    function showGlobalEW(this: PhaseStrategy, ships: Any, payload: Any) {
+    function showGlobalEW(this: PhaseStrategy, ships: Ship[], payload: Any) {
         if (payload.up) {
             this.showAppropriateEW();
         } else {
@@ -2212,12 +2212,12 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         this.onStructureMouseOut();
     };
 
-    function toggleBallisticLines(this: PhaseStrategy, ships: Any, payload: Any) {
+    function toggleBallisticLines(this: PhaseStrategy, ships: Ship[], payload: Any) {
         this.ballisticIconContainer.toggleBallisticLines(ships);
         if (!this.gamedata.replay) this.ballisticIconContainer.consumeGamedata(this.gamedata, this.shipIconContainer);
     };
 
-    function showAllBallisticLines(this: PhaseStrategy, ships: Any, payload: Any) {
+    function showAllBallisticLines(this: PhaseStrategy, ships: Ship[], payload: Any) {
         if (payload.up) {
             this.ballisticIconContainer.hideLines(ships);
         } else {

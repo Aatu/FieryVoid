@@ -408,7 +408,7 @@ return {
 	   ONE implementation for the points display and for every affordability check: the two
 	   used to be separate sums, and canAfford's ignored the mine premium entirely, so a
 	   fleet could be bought that the panel already showed as over budget. */
-	fleetCost: function fleetCost(pendingShip?: Any, excludeId?: Any) {
+	fleetCost: function fleetCost(pendingShip?: ShipBlueprint, excludeId?: number | string) {
 		let slotid = window.gamedata.selectedSlot;
 		let points = 0;
 		let unitPoints = 0;
@@ -914,7 +914,7 @@ return {
 		   its name), which is the convention the other four links follow. */
 		//The Store's link grammar (its Add to fleet · Show details): .lb-linkbtn buttons, · between.
 		let sep = '<span class="lb-ship-sep" aria-hidden="true">&middot;</span>';
-		let link = function (cls: Any, text: Any, title?: Any) {
+		let link = function (cls: string, text: string, title?: Any) {
 			return '<button type="button" class="lb-linkbtn ' + cls + '"' + (title ? ' title="' + title + '"' : '') + '>' + text + '</button>';
 		};
 
@@ -2418,7 +2418,7 @@ return {
 	   an <i> hull name a sub-title, a " - " line an indented item, a line carrying a verdict takes
 	   that verdict's rail, and the blank lines that used to space the report are dropped (the CSS
 	   spaces it now). */
-	fleetCheckRowsHtml: function fleetCheckRowsHtml(text: Any) {
+	fleetCheckRowsHtml: function fleetCheckRowsHtml(text: string) {
 		return String(text).split(/<br\s*\/?>/i).map(function (line) {
 			line = line.trim();
 			if (line === "") return "";
@@ -2748,7 +2748,7 @@ return {
 
 		//A group: a disclosure header (its count is filterFactionList's) over a body of rows. Every
 		//group starts open, as the old list's did; a Custom sub-group starts closed.
-		const factionGroup = function (name: Any, isSub: Any) {
+		const factionGroup = function (name: string, isSub: boolean) {
 			const group = window.$('<div class="lb-fgroup"></div>').toggleClass("lb-fgroup--sub", !!isSub)
 				.toggleClass("is-collapsed", !!isSub);
 			const head = window.$('<button type="button" class="lb-fgroup-head"><span class="lb-disclosure" aria-hidden="true"></span>'
@@ -2846,11 +2846,11 @@ return {
 		//The split into `count` runs, in order, whose tallest run is shortest - and of those, the most
 		//even (least sum of squares). Six groups and three columns at most, so every pair of cut
 		//points is simply tried.
-		let sum = function (from: Any, to: Any) { let s = 0; for (let i = from; i < to; i++) s += weights[i]; return s; };
+		let sum = function (from: number, to: number) { let s = 0; for (let i = from; i < to; i++) s += weights[i]; return s; };
 		let n = units.length, best: Any = null;
-		let consider = function (ends: Any) {
+		let consider = function (ends: number[]) {
 			let from = 0, tallest = 0, squares = 0;
-			ends.forEach(function (end: Any) { let h = sum(from, end); tallest = Math.max(tallest, h); squares += h * h; from = end; });
+			ends.forEach(function (end) { let h = sum(from, end); tallest = Math.max(tallest, h); squares += h * h; from = end; });
 			if (!best || tallest < best.tallest || (tallest === best.tallest && squares < best.squares)) {
 				best = { ends: ends, tallest: tallest, squares: squares };
 			}
@@ -2999,7 +2999,7 @@ return {
 	storeFaction: null,
 
 	//The Store's container for one faction's ships, made on first use unless noCreate.
-	storeFactionNode: function storeFactionNode(faction: Any, noCreate?: Any) {
+	storeFactionNode: function storeFactionNode(faction: Any, noCreate?: boolean) {
 		let store: Any = document.getElementById("store");
 		if (!store) return null;
 		for (let i = 0; i < store.children.length; i++) {
@@ -3135,7 +3135,7 @@ return {
 	   focus goes back to whatever opened it. */
 	lobbyModalOpener: {},
 
-	openLobbyModal: function openLobbyModal(id: Any, focusSelector?: Any) {
+	openLobbyModal: function openLobbyModal(id: string, focusSelector?: string | null) {
 		let modal: Any = document.getElementById(id);
 		if (!modal) return;
 		if (modal.hidden) window.gamedata.lobbyModalOpener[id] = document.activeElement;
@@ -3363,13 +3363,13 @@ return {
 		let legend = window.$("#lbMapLegend");
 		if (!legend.length) return;
 
-		let item = function (swatchHtml: Any, text: Any) {
+		let item = function (swatchHtml: string, text: string) {
 			return '<span class="lb-legend-item">' + swatchHtml + text + "</span>";
 		};
 		let teamSwatch = function (rgb: Any) {
 			return '<span class="lb-swatch" style="background:rgb(' + rgb.join(",") + ')"></span>';
 		};
-		let terrainSwatch = function (alpha: Any) {
+		let terrainSwatch = function (alpha: number) {
 			return '<span class="lb-swatch lb-swatch--terrain" style="opacity:' + alpha + '"></span>';
 		};
 
@@ -3562,7 +3562,7 @@ return {
 	   its variant differ only in rowClass ('storeship' / 'variant' - the variant is indented and its
 	   NAME italic, prepareClassName) and in detailsId, the id "Show details" passes (a variant has
 	   always passed its base design's). The links are buttons, so they can be reached by keyboard. */
-	storeShipRow: function storeShipRow(this: Any, ship: ShipBlueprint, rowClass: Any, isCustomFaction?: Any, faction?: Any, isFighter?: Any, detailsId?: Any) {
+	storeShipRow: function storeShipRow(this: Any, ship: ShipBlueprint, rowClass: string, isCustomFaction?: boolean, faction?: string, isFighter?: boolean, detailsId?: number | string) {
 		//"Custom" for the Store's Show Custom = a CUSTOM ship in an OFFICIAL faction (the ones it
 		//highlights). A custom faction's own ships always show: the Faction Picker's Show Custom,
 		//a separate setting, is what let it be picked (Stage 5).
@@ -3812,7 +3812,7 @@ return {
 
 	},
 
-	createNewSlot: function createNewSlot(this: Any, data: Any) {
+	createNewSlot: function createNewSlot(this: Any, data: Slot) {
 		let teamId = data.team;
 		let teamSection = window.$("#lobbyTeamsContainer .team-section[data-team-id='" + teamId + "']");
 
@@ -3843,7 +3843,7 @@ return {
 	   the game's creator may select it and buy, load and ready its fleet exactly as their own.
 	   Units bought for it keep userid = thisplayer here, so every fleet-list path treats them as
 	   the creator's; the server stamps them with the bot's id when the slot is readied. */
-	isCpuSlot: function isCpuSlot(slot?: Any) {
+	isCpuSlot: function isCpuSlot(slot?: Slot) {
 		return !!(slot && window.gamedata.cpuSlots && window.gamedata.cpuSlots[slot.slot]);
 	},
 
@@ -3876,14 +3876,14 @@ return {
 	},
 
 	//A slot's name for a confirm (which renders HTML), escaped.
-	cpuSlotLabel: function cpuSlotLabel(slot: Any) {
+	cpuSlotLabel: function cpuSlotLabel(slot: Slot) {
 		return window.$("<div>").text(slot.name || ("Slot " + slot.slot)).html();
 	},
 
 	/* Why an empty CPU slot cannot be auto-composed, or null (the user, 2026-11-24: "should not be available where a game is set to
 	   Unlimited Points"). The composer builds a fleet to SPEND the slot's points, and an unlimited slot (points -1) has none to spend.
 	   ⚠️ MIRROR of Manager::autoComposeCpuSlot's own refusal - change one, change the other. */
-	cpuComposeBlock: function cpuComposeBlock(slot: Any) {
+	cpuComposeBlock: function cpuComposeBlock(slot: Slot) {
 		if (!(Number(slot.points) > 0)) return "Auto-compose is not available in an Unlimited Points game: it builds a fleet to spend"
 			+ " the CPU player's points, and there is no limit to build to. Buy this CPU player's fleet by hand.";
 		return null;
@@ -3908,7 +3908,7 @@ return {
 	//once the rest are done.
 	autoComposeCpuSlots: function autoComposeCpuSlots(slots: Any, faction: Any) {
 		let refusals: Any[] = [];
-		let next = function (index: Any) {
+		let next = function (index: number) {
 			if (index >= slots.length) {
 				window.ajaxInterface.startPollingGamedata();
 				if (refusals.length > 0) (window.confirm as Any).error(refusals.join("<br>"), function () { });
@@ -3928,7 +3928,7 @@ return {
 	},
 
 	//The creator pressed Ready on a CPU slot with nothing bought: offer to auto-compose it.
-	offerAutoCompose: function offerAutoCompose(slot: Any) {
+	offerAutoCompose: function offerAutoCompose(slot: Slot) {
 		let block = window.gamedata.cpuComposeBlock(slot);
 		if (block !== null) {
 			(window.confirm as Any).error("This CPU player has no fleet yet. " + block, function () { });
@@ -4091,7 +4091,7 @@ return {
 		}
 	},
 
-	setSlotData: function setSlotData(data: Any) {
+	setSlotData: function setSlotData(data: Slot) {
 		let slot = window.$(".slot.slotid_" + data.slot);
 		window.$(".name", slot).html(data.name);
 		if (window.gamedata.rules && window.gamedata.rules.fleetTest === 1) data.points = -1;
@@ -4290,7 +4290,7 @@ return {
 
 	   The arguments come from the dialog's OK handler rather than off `this`, because the
 	   bulk dialog reads its fields and tears itself down before calling back. */
-	doEditBulk: function doEditBulk(results: Any, shipclass: Any, ship?: Any, originalShipData?: Any) {
+	doEditBulk: function doEditBulk(results: Any, shipclass: Any, ship?: ShipBlueprint, originalShipData?: Any) {
 		if (!ship) return;
 
 		//Captured BEFORE pointCost is overwritten - by then it is no longer the bare hull's,
@@ -5753,7 +5753,7 @@ return {
 	/* doLoadFleet's one window for the units it left out of a saved fleet: mines as a single
 	   sentence (a mine fleet can carry dozens), units past the In-Service Date as a list (.fleetNotice*
 	   in confirm.css). The names are the player's own text, so they are escaped. */
-	showLeftOutNotice: function showLeftOutNotice(minesLeftOut?: Any, tooLate?: Any, loadsNothing?: Any, cpuLeftOut?: Any) {
+	showLeftOutNotice: function showLeftOutNotice(minesLeftOut?: boolean, tooLate?: Any, loadsNothing?: boolean, cpuLeftOut?: Any) {
 		let esc = window.scenarioCard.escapeHtml;
 		let html = "";
 		cpuLeftOut = cpuLeftOut || [];
@@ -5860,7 +5860,7 @@ return {
 		if (window.gamedata.canEditSlot(slot)) window.gamedata.selectSlot(slot);
 	},
 
-	selectSlot: function selectSlot(this: Any, slot: Any) {
+	selectSlot: function selectSlot(this: Any, slot: Slot) {
 		// Find previously selected slot and re-show its selectslot element
 		let previous = window.$(".slot.selected");
 		if (previous.length) {
@@ -5886,7 +5886,7 @@ return {
 
 	},
 
-	onShipContextMenu: function onShipContextMenu(phpclass: Any, faction: Any, id: Any, fleetList?: Any) {
+	onShipContextMenu: function onShipContextMenu(phpclass: string, faction: Any, id: Any, fleetList?: boolean) {
 		let ship;
 
 		//Ship object depends on whether it's generic window based on phpclass, or whether it's from player's fleet list.
@@ -5960,7 +5960,7 @@ return {
 		})
 	},
 
-	isTerrain: function isTerrain(shipSizeClass: Any, userid: Any) {
+	isTerrain: function isTerrain(shipSizeClass: number, userid: number) {
 		if (shipSizeClass == 5 || userid == -5) return true;
 		return false;
 
@@ -7207,7 +7207,7 @@ export function registerGamelobbyBootstrap(): void {
 		systemInfoState = { menu: true };
 	};
 
-	let hideInfo = function (force: Any) {
+	let hideInfo = function (force: boolean) {
 		if (!systemInfoState) return;
 		if (systemInfoState.menu && !force) return;
 		uiManager.hideSystemInfo();

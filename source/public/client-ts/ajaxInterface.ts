@@ -896,7 +896,7 @@ return {
        fleet load, or vice versa. battleDamage.loadCatalogue does its own de-duplication
        per ship class. The callback always fires, with {success:false} on failure, so the
        caller can cache the miss and stop asking. */
-    getSystemCriticals: function getSystemCriticals(phpclass: Any, flightSize?: Any, callback?: Any) {
+    getSystemCriticals: function getSystemCriticals(phpclass: string, flightSize?: number, callback?: Any) {
         window.ajaxInterface.ajaxWithRetry({
             type: 'POST',
             url: 'systemCriticals.php',
@@ -982,7 +982,7 @@ return {
 
 
     //New version for PHP8
-    submitSlotAction: function submitSlotAction(action: Any, slotid: Any, callback?: Any) {
+    submitSlotAction: function submitSlotAction(action: string, slotid: Any, callback?: Any) {
         if (window.ajaxInterface.submiting) return;
         window.ajaxInterface.submiting = true;
         window.ajaxInterface.showBlockingOverlay();

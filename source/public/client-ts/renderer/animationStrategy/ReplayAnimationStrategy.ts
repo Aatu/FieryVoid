@@ -23,11 +23,13 @@ import type { Ship } from '../../model/ship';
 import type { FireOrder, MovementEntry } from '../../types/entries';
 import type { GameData } from '../../types/gamedata';
 import { getSystemArray } from '../../model/accessors';
+import type { ShipMovementAnimation } from './animation/ShipMovementAnimation';
+import type { AnimationConstructor } from './animation/Animation';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
+export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstructor) {
 
     interface ReplayAnimationStrategy {
         ballisticIconContainer: Any;
@@ -1204,7 +1206,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
         });
     }
 
-    function setMovementAnimationDuration(this: ReplayAnimationStrategy, moveAnimation: Any) {
+    function setMovementAnimationDuration(this: ReplayAnimationStrategy, moveAnimation: ShipMovementAnimation) {
         if (this.type === ReplayAnimationStrategy.type.INFORMATIVE) {
             moveAnimation.setDuration(moveAnimation.getLength() * this.moveHexDuration);
         } else {

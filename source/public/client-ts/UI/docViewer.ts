@@ -151,7 +151,7 @@ export function runDocViewer(window: Any, document: Document): void {
         ui.panel.focus({ preventScroll: true });
     }
 
-    function close(fromHistory: Any) {
+    function close(fromHistory: boolean) {
         if (!isOpen || mode !== "overlay") return;
         isOpen = false;
         ui.root.classList.remove("is-open", "is-toc-open");
@@ -320,7 +320,7 @@ export function runDocViewer(window: Any, document: Document): void {
     ICON_LINK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.6 9.4l2.8-2.8M5.2 7.4L3.8 8.8a2.4 2.4 0 003.4 3.4l1.4-1.4M10.8 8.6l1.4-1.4a2.4 2.4 0 00-3.4-3.4L7.4 5.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
     EMBLEM = '<svg class="fvd-emblem" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5L27.7 9.25v13.5L16 29.5 4.3 22.75V9.25z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M16 9l6.1 3.5v7L16 23l-6.1-3.5v-7z" fill="currentColor" opacity=".28"/><circle cx="16" cy="16" r="2.1" fill="currentColor"/></svg>';
 
-    function build(asMode: Any, host: Any) {
+    function build(asMode: string, host: Any) {
         mode = asMode;
         let root = document.createElement("div");
         root.className = "fvd";
@@ -583,7 +583,7 @@ export function runDocViewer(window: Any, document: Document): void {
         if (mode === "page") document.title = "Fiery Void - " + d.title;
     }
 
-    function renderStatus(what: Any) {
+    function renderStatus(what: string) {
         ui.crumbs.textContent = DOC[cur.doc].title;
         ui.index.textContent = "";
         ui.copy.hidden = true;
@@ -629,7 +629,7 @@ export function runDocViewer(window: Any, document: Document): void {
         setCount(rec.sections.length, "entry", "entries");
     }
 
-    function setCount(n: Any, one: Any, many: Any) {
+    function setCount(n: Any, one: string, many: string) {
         ui.count.textContent = n + " " + (n === 1 ? one : many);
     }
 
@@ -770,12 +770,12 @@ export function runDocViewer(window: Any, document: Document): void {
         if (!query) keepInView(ui.toc, btn);
     }
 
-    function scrollToSub(i: Any) {
+    function scrollToSub(i: number) {
         let h = ui.content.querySelectorAll("h3")[i];
         if (h) scrollToEl(h);
     }
 
-    function scrollToEl(el: Any, centre?: Any) {
+    function scrollToEl(el: Any, centre?: boolean) {
         if (!el) return;
         let box = ui.scroll.getBoundingClientRect();
         let r = el.getBoundingClientRect();
@@ -867,7 +867,7 @@ export function runDocViewer(window: Any, document: Document): void {
         });
     }
 
-    function renderResults(q: Any) {
+    function renderResults(q: string) {
         let terms = q.split(" ");
         let order = [cur.doc].concat(DOCS.map(function (d) { return d.key; }).filter(function (k) { return k !== cur.doc; }));
         let html = "";
@@ -912,7 +912,7 @@ export function runDocViewer(window: Any, document: Document): void {
         return n;
     }
 
-    function snippet(s: Any, terms: Any) {
+    function snippet(s: Any, terms: string[]) {
         let at = -1;
         for (let i = 0; i < terms.length && at < 0; i++) at = s.lower.indexOf(terms[i]);
         if (at < 0) return esc(s.raw.slice(0, 110)) + (s.raw.length > 110 ? "&hellip;" : "");
@@ -946,7 +946,7 @@ export function runDocViewer(window: Any, document: Document): void {
     }
 
     // Wrap the search terms in the shown entry; returns how many were found.
-    function highlight(box: Any, q: Any) {
+    function highlight(box: Any, q: string) {
         clearHighlight(box);
         let rx = termsRx(q.split(" "));
         let walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, {

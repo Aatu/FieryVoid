@@ -527,7 +527,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
         const hexDirections = [0, 60, 120, 180, 240, 300];
 
-        function isInArc(angle: Any, start: Any, end: Any) {
+        function isInArc(angle: number, start: Any, end: Any) {
             if (start <= end) {
                 return angle >= start && angle <= end;
             } else {
@@ -811,7 +811,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
         const hexDirections = [0, 60, 120, 180, 240, 300];
 
-        function isInArc(angle: Any, start: Any, end: Any) {
+        function isInArc(angle: number, start: Any, end: Any) {
             if (start <= end) {
                 return angle >= start && angle <= end;
             } else {

@@ -63,8 +63,9 @@ parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
    the properties used on THAT variable (scope-resolved) and a type from `RULES` in the script (extend it per type
    session). Variables only passed on show `{}`: they wait until their callees are typed. Parameters after an optional
    parameter are not suggested (typing drops the converter's `?`, which is only legal before every optional one).
-13. `node scripts/ts-port/apply-types.mjs FILE [--only Type,...] [--dry]` - writes the suggestions in, drops their `?`,
-   adds `import type` lines. Then `yarn typecheck` and fix only what it reports (a wider type, a `// TYPE-ODDITY:`
+13. `node scripts/ts-port/apply-types.mjs FILE [--only Type,...] [--dry] [--keep-optional]` - writes the suggestions
+   in, drops their `?` (`--keep-optional` keeps every `?`: `x?: Any` -> `x?: T`, for parameters whose bodies guard
+   them; types session 25), adds `import type` lines (an entry's `imports: [{type, from}]` list for a union). Then `yarn typecheck` and fix only what it reports (a wider type, a `// TYPE-ODDITY:`
    note plus cast). `yarn build` must leave the JS in `dist/` unchanged (only source maps differ).
 14. Real data: `docker compose exec -T php php -d apc.enable_cli=1 /usr/src/current/scripts/ts-port/dump-gamedata.php
    [N | id,id] | node scripts/ts-port/survey.mjs --out survey.json` (every non-lobby local game as each player and a
@@ -126,3 +127,22 @@ parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
    argument puts back the enclosing callee's run. Repeats until clean. Only `?` characters change, so dist JS stays
    byte-identical; check with `cmp <(git show HEAD:F | tr -d '?') <(tr -d '?' < F)` per changed file. Then rerun 22
    and 21: the newly required parameters can be typed.
+24. `node scripts/ts-port/caller-types.mjs OUT.json [--report FILE] [--files a.ts,b.ts] [--names RE]` (types session 25)
+   - types `Any` parameters of named functions from the argument types their TS callers pass. TypeScript 7 has no JS
+   API, so it asks tsc through probes, in layers holding one parameter per function name (tsc reports only the first
+   bad argument of a call): run A turns each annotation into a unique branded `__P_N` (declared in a temporary
+   `client-ts/__probe.d.ts`) and reads "Argument of type 'X' ... '__P_N'" at call arguments (errors elsewhere, e.g.
+   from assignments in the body, are ignored); run B turns them into `never` (and drops the `?` up to that
+   parameter: `never | undefined` would let `any` through) to catch `any` arguments, mapped to the callee by name and
+   argument index (`f.call(t, ..)` / `f.bind(t, ..)` shift by one). Files are restored and compared after each run;
+   ~16 s for all ~3,800 parameters. A suggestion needs at least one typed caller, no `any` / `unknown` / probe
+   argument, no `.apply` or `@ts-expect-error` call of that name (`hidden`), no reassignment in the body, and only
+   primitives (literals widened), `null`, exported client-ts types, DOM types or arrays of them (subtypes folded by
+   `extends`). Calls through untyped receivers (`window.*`) and still-legacy callers are invisible: the report's
+   `calls=SEEN/NAMED` shows how many calls of that name it saw. Review, then give lobby-loaded files `ShipBlueprint`
+   for `Ship` (the compiler's errors show which bodies read game-only fields), apply with 13, then 25. Rerun after a
+   round: newly typed parameters type their own call sites (session 25: 474 then 51 more).
+25. `node scripts/ts-port/revert-on-errors.mjs F.json REVERTED.txt` (types session 25) - after applying F.json, puts
+   `Any` back on the entries the compiler objects to (the nearest entry whose function spans the error line and whose
+   name is on it), round after round; prints the errors it can't pin on an entry, for a fix by hand. Then remove
+   `import type` names left unused.

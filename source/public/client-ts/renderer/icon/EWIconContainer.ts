@@ -9,6 +9,7 @@ import { legacyPrototype } from '../../legacyCompat';
 import type { ThreeObject } from '../../types/three';
 import type { GameData } from '../../types/gamedata';
 import type { Ship } from '../../model/ship';
+import type { ShipIconContainer } from './ShipIconContainer';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -43,7 +44,7 @@ export function createEWIconContainer() {
 
         // (coordinateConverter is accepted and unused, as in the legacy constructor.)
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        constructor(coordinateConverter: unknown, scene: ThreeObject, iconContainer: Any) {
+        constructor(coordinateConverter: unknown, scene: ThreeObject, iconContainer: ShipIconContainer) {
             this.ewIcons = [];
             this.scene = scene;
             this.zoomScale = 1;

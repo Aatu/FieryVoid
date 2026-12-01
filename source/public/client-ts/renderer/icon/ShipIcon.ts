@@ -19,6 +19,7 @@ import type { ThreeObject } from '../../types/three';
 import type { Ship } from '../../model/ship';
 import type { ShipSystem, Weapon } from '../../model/shipSystem';
 import { getSystemArray, valuesOf } from '../../model/accessors';
+import type { Loop } from '../HexRegion';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -1376,7 +1377,7 @@ export function createShipIcon(): ShipIconConstructor {
 
        The word is stroked in near-black before it is filled, so it stays legible where it crosses a
        bright ship sprite or the fill of the arc underneath. */
-    function getArcLabelTexture(text: Any) {
+    function getArcLabelTexture(text: string) {
         if (ARC_LABEL_TEXTURES[text]) return ARC_LABEL_TEXTURES[text]!;
 
         let canvas = document.createElement('canvas');
@@ -1411,7 +1412,7 @@ export function createShipIcon(): ShipIconConstructor {
        eight-section base's quarter arcs) would otherwise hang out over both edges. Past 120 degrees
        the wedge is wider than it is deep and the constraint stops meaning anything, hence the cap -
        which also keeps tan() away from the vertical. The 0.9 leaves a margin off the edges. */
-    function fitArcLabel(height: Any, aspect: Any, radius: Any, arcLength: Any) {
+    function fitArcLabel(height: number, aspect: number, radius: number, arcLength: number) {
         let halfAngle = Math.min(arcLength, 120) / 2;
         let available = 2 * radius * ARC_LABEL_PLACEMENT * Math.tan(mathlib.degreeToRadian(halfAngle)) * 0.9;
 
@@ -1646,7 +1647,7 @@ export function createShipIcon(): ShipIconConstructor {
         return window.HexRegion.buildRegion(range, hexDistance, accept, centreSectors);
     }
 
-    function buildRegionOverlay(loops: Any, colour: Any, fillOpacity: number, borderColour?: Any, borderOpacity?: number) {
+    function buildRegionOverlay(loops: Loop[], colour: Any, fillOpacity: number, borderColour?: Any, borderOpacity?: number) {
         return window.HexRegion.buildOverlay(loops, colour, fillOpacity, borderColour, borderOpacity);
     }
 
@@ -1941,7 +1942,7 @@ export function createShipIcon(): ShipIconConstructor {
        - open (a wedge's curve, running between two solid radii): a dash at BOTH ends, so the dotting
          visibly joins the lines it runs between. That is n dashes with n-1 gaps between them, which
          spans n-1+duty periods, not n. */
-    function dashPolyline(points: Any, dashLength: Any, gapLength: Any, closed: Any) {
+    function dashPolyline(points: Any, dashLength: number, gapLength: number, closed: boolean) {
         let lengths = [];
         let total = 0;
         let i;
@@ -2296,7 +2297,7 @@ export function createShipIcon(): ShipIconConstructor {
        amounts for the sprite shader - RED how much of the hull is torn away, GREEN how charred what
        is left is, BLUE where the torn edge burns. Drawn once per change in what the ship has lost
        (a few milliseconds), never per frame. deeper: the TWO_SECTION factor, or 1. */
-    function drawDamageMap(hull: Any, shipId: Any, sections: Any, deeper: Any) {
+    function drawDamageMap(hull: Any, shipId: Any, sections: Any, deeper: number) {
         let width = hull.width;
         let height = hull.height;
         let alpha = hull.alpha;
@@ -2399,7 +2400,7 @@ export function createShipIcon(): ShipIconConstructor {
 
        deeper: the TWO_SECTION factor on a hull with just two outer sections, otherwise 1. mark: what
        this section writes into cut[]. Returns what easeSteps needs to work in the same frame. */
-    function cutSection(hull: Any, shipId: Any, section: Any, sections: Any, cut: Any, deeper: Any, mark: Any) {
+    function cutSection(hull: Any, shipId: Any, section: Any, sections: Any, cut: Any, deeper: number, mark: Any) {
         let width = hull.width;
         let height = hull.height;
         let alpha = hull.alpha;
@@ -2535,7 +2536,7 @@ export function createShipIcon(): ShipIconConstructor {
         let half = size / 2;
         let si;
 
-        let pixelAt = function (s: Any, pi: Any) { //the pixel at step pi of the line through s, -1 if off the art
+        let pixelAt = function (s: number, pi: number) { //the pixel at step pi of the line through s, -1 if off the art
             let p = pi - half + 0.5;
             let hx = Math.floor(cx + p * dx - s * dy);
             let hy = Math.floor(cy - (p * dy + s * dx));
@@ -2641,7 +2642,7 @@ export function createShipIcon(): ShipIconConstructor {
         let centre = mathlib.getArcCentre(section.start, section.end);
         let angle = -mathlib.degreeToRadian(centre); //game bearings run clockwise; setFacing(-facing)
 
-        let meets = function (bearing: Any, which: Any) {
+        let meets = function (bearing: Any, which: string) {
             return sections.some(function (other: Any) {
                 return other !== section && mathlib.getAngleDistance(other[which], bearing) <= 5;
             });
@@ -2767,7 +2768,7 @@ export function createShipIcon(): ShipIconConstructor {
     /* Two-pass chamfer distance, in place: distance[] comes in 0 at the sources and large everywhere
        else, and leaves as each pixel's distance in pixels from the nearest source. edgeIsSource
        treats everything beyond the image as a source too. */
-    function spreadDistance(width: Any, height: Any, distance: Any, edgeIsSource: Any) {
+    function spreadDistance(width: Any, height: Any, distance: Any, edgeIsSource: boolean) {
         let diagonal = Math.SQRT2;
         let x, y, i, d;
 
@@ -2803,7 +2804,7 @@ export function createShipIcon(): ShipIconConstructor {
         }
     }
 
-    function smoothstep(from: Any, to: Any, value: Any) {
+    function smoothstep(from: number, to: number, value: Any) {
         let t = Math.min(1, Math.max(0, (value - from) / (to - from)));
         return t * t * (3 - 2 * t);
     }
@@ -2814,14 +2815,14 @@ export function createShipIcon(): ShipIconConstructor {
     }
 
     //0..1, the same for the same lattice point and seed on every machine (integer maths only).
-    function hashUnit(x: Any, y: Any, seed: Any) {
+    function hashUnit(x: number, y: number, seed: Any) {
         let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1274126177)) | 0;
         h = Math.imul(h ^ (h >>> 13), 1274126177);
         return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
     }
 
     //Smooth 0..1 noise over the plane; one lattice cell per unit of x and y.
-    function valueNoise(x: Any, y: Any, seed: Any) {
+    function valueNoise(x: number, y: number, seed: Any) {
         let xi = Math.floor(x);
         let yi = Math.floor(y);
         let fx = x - xi;

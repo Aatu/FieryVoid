@@ -1,4 +1,5 @@
 import type { Ship } from '../model/ship';
+import type { OfficerAbilityItem, OfficerEntry } from '../types/officers';
 // --- The legacy file's header ---
 /* OFFICERS_PLAN.md Stage 34 - the menu the War Leader button opens on the player's own ship, from its Initial Orders tooltip (user request
    2026-11-01: it replaced the C&C's React menu, WarLeaderMenu.js). "Once only once during the scenario, the war leader can do each of the
@@ -30,14 +31,14 @@ export function createWarLeaderPicker() {
         return current !== null;
     }
 
-    function make(tag: Any, className?: Any, text?: Any) {
+    function make(tag: string, className?: string, text?: Any) {
         let el: Any = document.createElement(tag);
         if (className) el.className = className;
         if (text !== undefined && text !== null) el.textContent = text;
         return el;
     }
 
-    function choose(ability: Any) {
+    function choose(ability: string | null) {
         if (!current) return;
         let ship = current.ship, onDone = current.onDone;
         close();
@@ -61,7 +62,7 @@ export function createWarLeaderPicker() {
 
     /* one ability's row: its name with a chip (ordered, or when it was used / why it cannot be given now), and what it does. With one order waiting
        the other is still a pick - it REPLACES the waiting one (user request 2026-11-01: saves taking it back first, as the Lucky Captain's menu). */
-    function row(ship: Ship, entry: Any, ability: Any, order: Any) {
+    function row(ship: Ship, entry: OfficerEntry | null, ability: OfficerAbilityItem, order: string | null) {
         let spent = window.officers.spentTurn(entry, ability.id);
         let mine = order === ability.id;
         let chip: Any = null;

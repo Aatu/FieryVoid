@@ -34,14 +34,14 @@ export function createFighterMissionPicker() {
         return current !== null;
     }
 
-    function make(tag: Any, className?: Any, text?: Any) {
+    function make(tag: string, className?: string, text?: Any) {
         let el: Any = document.createElement(tag);
         if (className) el.className = className;
         if (text !== undefined && text !== null) el.textContent = text;
         return el;
     }
 
-    function choose(mission: Any, key: Any) {
+    function choose(mission: string, key: Any) {
         if (!current) return;
         if (!window.fighterMissions.canChoose(current.ship)) { close(); return; }
         window.fighterMissions.setPending(current.ship, mission, key);
@@ -53,7 +53,7 @@ export function createFighterMissionPicker() {
        its own menu: one already on that mission just keeps it (setPending clears its pending pick), and only a flight
        that is changing and did NOT arrive this turn pays the -60 Ini - the notice counts those, since the cost line at
        the top speaks for this flight alone. The server checks every claim as usual (FighterMissions::saveClaim). */
-    function propagate(mission: Any, key?: Any) {
+    function propagate(mission: string, key?: Any) {
         if (!current) return;
         if (!window.fighterMissions.canChoose(current.ship)) { close(); return; }
         let count = 0, paying = 0;
@@ -73,14 +73,14 @@ export function createFighterMissionPicker() {
     /* After a pick the menu stays open and is drawn again where it stands, so the pending rail moves to the new pick;
        then the tooltip redraws so its status line shows it. No position() here: the tooltip's redraw replaces the
        button the menu was anchored to, and position() would then jump the menu to the middle of the screen. */
-    function afterPick(notice?: Any) {
+    function afterPick(notice?: string | null) {
         current.render();
         if (notice) current.el.appendChild(make('div', 'fv-missionpicker__notice', notice));
         if (current.onDone) current.onDone();
     }
 
     //the title on top, the flight it is for underneath
-    function header(title: Any, subtitle: Any, onBack?: Any) {
+    function header(title: string, subtitle: Any, onBack?: Any) {
         let head = make('div', 'fv-missionpicker__header');
         if (onBack) {
             let back = make('button', 'fv-missionpicker__back', '\u2039');
@@ -111,7 +111,7 @@ export function createFighterMissionPicker() {
     /* A row is a focusable div acting as a button, not a <button>: it now holds the Propagate button on its right, and
        a button inside a button is invalid HTML (browsers disagree over which one gets the click). Enter / Space pick it,
        as they did the <button>; a key pressed on the Propagate button is that button's own. */
-    function row(label: Any, note?: Any, opts?: Any) {
+    function row(label: Any, note?: string | null, opts?: Any) {
         let r = make('div', 'fv-missionpicker__row');
         if (opts.pending) r.className += ' fv-missionpicker__row--pending';
         if (opts.disabled) { r.className += ' fv-missionpicker__row--disabled'; r.setAttribute('aria-disabled', 'true'); }
@@ -243,7 +243,7 @@ export function createFighterMissionPicker() {
        each clamped into the viewport: running LEFT from the tile (over the panel's own column only, as a right-hand
        panel's menu runs over its column); right of the card and picker; below them; above them. The first spot that
        then covers neither the card nor the picker wins; null (no clear spot) keeps the old placement. */
-    function clearSpot(anchor: Any, r: Any, w: Any, h: Any, vw: Any, vh: Any) {
+    function clearSpot(anchor: Any, r: Any, w: Any, h: Any, vw: number, vh: number) {
         let avoid: Any[] = [];
         let root = anchor.closest('.shipNameContainer');
         let card = root && root.querySelector('.fv-shipcard__card');

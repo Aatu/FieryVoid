@@ -22,7 +22,8 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
-import { items } from './model/accessors';
+import { itemAt, items } from './model/accessors';
+import type { Weapon } from './model/shipSystem';
 type Any = any;
 
 export function createFighterMissions() {
@@ -64,7 +65,7 @@ return {
 	/* ---------------------------------------------------------------- the rule */
 
 	//the history entry dated `turn`, or null (at most one a turn)
-	entryOn: function entryOn(ship: Ship, turn: Any) {
+	entryOn: function entryOn(ship: Ship, turn: number) {
 		let h = this.history(ship);
 		for (let i = 0; i < h.length; i++) {
 			if (Number(h[i].t) === Number(turn)) return h[i];
@@ -83,7 +84,7 @@ return {
 		return list;
 	},
 
-	latest: function latest(list: Any, turn: Any, strict?: Any) {
+	latest: function latest(list: Any, turn: Any, strict?: boolean) {
 		let best: Any = null;
 		for (let i = 0; i < list.length; i++) {
 			let t = Number(list[i].t);
@@ -149,7 +150,7 @@ return {
 	},
 
 	//Choosing what is already selected clears the pending pick.
-	setPending: function setPending(ship: Ship, mission?: Any, key?: Any) {
+	setPending: function setPending(ship: Ship, mission?: string, key?: Any) {
 		if (!this.canChoose(ship)) return;
 		let sel = this.selected(ship);
 		let k = (mission === 'CSP') ? (Number(key) || 0) : 0;
@@ -175,7 +176,7 @@ return {
 
 	/* ---------------------------------------------------------------- Combat Space Patrol key ships (D7) */
 
-	keyShipValid: function keyShipValid(flight: Ship, key?: Any) {
+	keyShipValid: function keyShipValid(flight: Ship, key?: Ship | null) {
 		if (!flight || !key || key.flight || key.mine) return false;
 		if (window.gamedata.isTerrain(key.shipSizeClass, key.userid)) return false;
 		if (key.team !== flight.team) return false;
@@ -210,7 +211,7 @@ return {
 
 	/* The shooter's offensive bonus for a shot at `target`, before the crit / mine deductions (D5).
 	   ⚠️ MIRROR PAIR with FighterMissions::adjustOffensiveBonus (weaponManager.computeOEW). */
-	adjustOffensiveBonus: function adjustOffensiveBonus(shooter: Ship, target: Ship, weapon?: Any, ob?: Any, turn?: Any) {
+	adjustOffensiveBonus: function adjustOffensiveBonus(shooter: Ship, target: Ship, weapon?: Weapon, ob?: Any, turn?: Any) {
 		if (!this.isEligible(shooter)) return ob;
 		let s = this.missionOn(shooter, turn);
 		let atFlight = !!(target && target.flight);
@@ -325,10 +326,10 @@ return {
 	},
 
 	/* R3 - the CSP flights among `ships` that end their move outside their zone; the Movement commit's passive notice */
-	outsideZone: function outsideZone(ships: Any) {
+	outsideZone: function outsideZone(ships: Ship[]) {
 		let out: Any[] = [];
 		for (let i = 0; i < ships.length; i++) {
-			let s = ships[i];
+			let s = itemAt(ships, i);
 			if (!this.isEligible(s) || !window.gamedata.isMyShip(s)) continue;
 			let state = this.missionOn(s);
 			if (state.m === 'CSP' && state.k && !this.inZone(s, state.k)) out.push(s);

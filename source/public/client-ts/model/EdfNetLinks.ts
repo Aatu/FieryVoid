@@ -34,7 +34,7 @@
 
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-import type { HexCoord } from '../types/geometry';
+import type { HexCoord, Point } from '../types/geometry';
 type Any = any;
 
 export function createEdfNetLinks() {
@@ -71,7 +71,7 @@ export function createEdfNetLinks() {
        centre while still touching that hex - which runs from sqrt(3)/2 = 0.866 for a line at
        0/60 degrees up to 1.0 for one clipping a corner at 30/90. ⚠️ A fixed sqrt(3)/2 misses every
        corner-clipping line; that is not a simplification, it is the bug this replaced. */
-    function touchTolerance(abx: Any, aby: Any) {
+    function touchTolerance(abx: number, aby: number) {
         let len = Math.sqrt(abx * abx + aby * aby);
 
         if (len <= 1e-9) return Math.sqrt(3) / 2; //no line to take a normal from
@@ -84,7 +84,7 @@ export function createEdfNetLinks() {
     }
 
     /* HexZone::pointToSegmentDistance. */
-    function pointToSegmentDistance(p: Any, a: Any, b: Any) {
+    function pointToSegmentDistance(p: Point, a: Point, b: Point) {
         let abx = b.x - a.x;
         let aby = b.y - a.y;
         let lenSq = abx * abx + aby * aby;
@@ -106,13 +106,13 @@ export function createEdfNetLinks() {
     function hull(points: Any) {
         if (points.length < 3) return points.slice();
 
-        let sorted = points.slice().sort(function (a: Any, b: Any) {
+        let sorted = points.slice().sort(function (a: Point, b: Point) {
             if (a.x !== b.x) return a.x - b.x;
 
             return a.y - b.y;
         });
 
-        let cross = function (O: Any, A: Any, B: Any) {
+        let cross = function (O: Point, A: Point, B: Point) {
             return (A.x - O.x) * (B.y - O.y) - (A.y - O.y) * (B.x - O.x);
         };
 
@@ -138,7 +138,7 @@ export function createEdfNetLinks() {
 
     /* HexZone::pointInPolygon. The 1e-9 denominator guard is load-bearing, not defensive: a
        horizontal edge otherwise divides by zero. */
-    function pointInPolygon(p: Any, polygon: Any) {
+    function pointInPolygon(p: Point, polygon: Any) {
         let n = polygon.length;
 
         if (n < 3) return false;
@@ -205,7 +205,7 @@ export function createEdfNetLinks() {
         return paths;
     }
 
-    function walk(current: Any, target: Any, remaining: Any, sofar: Any, paths: Any) {
+    function walk(current: Any, target: Any, remaining: number, sofar: Any, paths: Any) {
         if (remaining <= 1) {
             paths.push(sofar);
 
@@ -225,7 +225,7 @@ export function createEdfNetLinks() {
        already this team's field, then lowest (q,r) hex by hex.
        ⚠️ Rule 3 exists solely to make the order TOTAL - see the PHP. Compared numerically, never
        as a joined string, or the answer would depend on where on the map the fleet is flying. */
-    function pickCorridor(a: Any, b: Any, team: Any, coverage: Any, occupancy: Any) {
+    function pickCorridor(a: Any, b: Any, team: number, coverage: Any, occupancy: Any) {
         let candidates = corridorCandidates(a, b);
 
         if (!candidates.length) return [];
@@ -319,7 +319,7 @@ export function createEdfNetLinks() {
         return Object.keys(core).map(function (key) { return parseInt(key, 10); });
     }
 
-    function fillClosedAreas(teamNets: Any, links: Any, team: Any, coverage: Any, added: Any, refusals: Any) {
+    function fillClosedAreas(teamNets: Any, links: Any, team: number, coverage: Any, added: Any, refusals: Any) {
         let seen: Any = {};
 
         for (let start = 0; start < teamNets.length; start++) {
@@ -369,7 +369,7 @@ export function createEdfNetLinks() {
         }
     }
 
-    function areaCandidates(positions: Any, team: Any, coverage: Any, refusals: Any) {
+    function areaCandidates(positions: Any, team: number, coverage: Any, refusals: Any) {
         let minQ = positions[0].q, maxQ = positions[0].q;
         let minR = positions[0].r, maxR = positions[0].r;
 
@@ -410,7 +410,7 @@ export function createEdfNetLinks() {
 
     /* ---------------------------------------------------------------- entry point ---- */
 
-    function addHex(added: Any, coverage: Any, hex: Any, team: Any, shipId: Any) {
+    function addHex(added: Any, coverage: Any, hex: Any, team: number, shipId: Any) {
         let key = hex.q + ',' + hex.r;
 
         if (coverage[key] && coverage[key][team]) return;

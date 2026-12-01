@@ -323,7 +323,7 @@ return {
     },
 
     //Does this unit drift in this game? Its icon then wears the heading arrow its drift follows.
-    isDriftingTerrain: function isDriftingTerrain(this: Any, unit?: Any) {
+    isDriftingTerrain: function isDriftingTerrain(this: Any, unit?: Ship) {
         let drift = this.rules && this.rules.terrainDrift;
         if (!drift || !unit) return false;
         let kinds = this.DRIFT_KINDS;
@@ -597,7 +597,7 @@ return {
     // Darken them toward black for IniGUI use only, leaving sprites/combat log
     // on the full-strength palette. Returns integer sRGB [r,g,b].
     INI_TEAM_DARKEN: 0.65,
-    getIniTeamColorRGB: function getIniTeamColorRGB(team: Any): [number, number, number] {
+    getIniTeamColorRGB: function getIniTeamColorRGB(team: number): [number, number, number] {
         let rgb = window.gamedata.getTeamColorRGB(team);
         let f = window.gamedata.INI_TEAM_DARKEN;
         return [
@@ -621,7 +621,7 @@ return {
     // whole point is that every team ends up equally bright. Returns integer sRGB [r,g,b].
     MUTED_TEAM_SAT: 0.40,
     MUTED_TEAM_LIGHT: 0.68,
-    getMutedTeamColorRGB: function getMutedTeamColorRGB(team: Any): [number, number, number] {
+    getMutedTeamColorRGB: function getMutedTeamColorRGB(team: number): [number, number, number] {
         let rgb = window.gamedata.getTeamColorRGB(team);
         let r = rgb[0] / 255, g = rgb[1] / 255, b = rgb[2] / 255;
         let max = Math.max(r, g, b), min = Math.min(r, g, b);
@@ -686,7 +686,7 @@ return {
     // list. Change one, recompute the other (blend --fv-own/-ally/-enemy toward
     // --fv-own-bright/-ally-bright/-enemy-bright by the same factor).
     MID_TEAM_MIX: 0.55,
-    getMidTeamColorRGB: function getMidTeamColorRGB(team: Any): [number, number, number] {
+    getMidTeamColorRGB: function getMidTeamColorRGB(team: number): [number, number, number] {
         let toned = window.gamedata.getMutedTeamColorRGB(team);
         let raw = window.gamedata.getTeamColorRGB(team);
         let m = window.gamedata.MID_TEAM_MIX;
@@ -712,7 +712,7 @@ return {
     // visually no fill at all, just a border. The .iniActive* classes sit at roughly
     // 0.30 of their border colour, so match that.
     INI_ACTIVE_FILL: 0.30,
-    getIniActiveTeamStyle: function getIniActiveTeamStyle(team: Any, moved?: Any) {
+    getIniActiveTeamStyle: function getIniActiveTeamStyle(team: number, moved?: Any) {
         let rgb = window.gamedata.getIniTeamColorRGB(team);
         let r = rgb[0];
         let g = rgb[1];
@@ -736,7 +736,7 @@ return {
     },
 
     // Linear-space THREE.Color version of getTeamColorRGB, ready for sprite overlays.
-    getTeamColor: function getTeamColor(team: Any) {
+    getTeamColor: function getTeamColor(team: number) {
         let rgb = window.gamedata.getTeamColorRGB(team);
         return new window.THREE.Color(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255).convertSRGBToLinear();
     },
@@ -745,7 +745,7 @@ return {
     // 2-team participants see the familiar relative mine/ally/enemy scheme;
     // observers AND 3+-team participants see a distinct colour per team instead
     // (a single "ally" colour is ambiguous once there are several teams).
-    getShipOverlayColor: function getShipOverlayColor(ship: Ship, mine?: Any, ally?: Any, terrain?: Any) {
+    getShipOverlayColor: function getShipOverlayColor(ship: Ship, mine?: boolean, ally?: boolean, terrain?: boolean) {
         if (terrain) {
             /* JUMP_POINTS_PLAN.md Stage 6 - a jump point is terrain, but it is not scenery. Zoomed
                out, every icon collapses to its overlay colour, and an off-white blob in the middle
@@ -2395,7 +2395,7 @@ getActiveShipName: function getActiveShipName() {
         return Object.keys(teams).length;
     },
 
-    hasSlotSurrendered: function hasSlotSurrendered(slotid: Any) {
+    hasSlotSurrendered: function hasSlotSurrendered(slotid: number) {
         let slot = window.playerManager.getSlotById(slotid);
 
         if (slot.surrendered !== null) {

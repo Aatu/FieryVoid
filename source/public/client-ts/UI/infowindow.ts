@@ -14,7 +14,7 @@ return {
         window.infowindow.infoElement = window.$("#infowindow");
     },
 
-    informPhase: function informPhase(timeout: Any, callback?: Any) {
+    informPhase: function informPhase(timeout: number, callback?: Any) {
         // The phase banner reports the live game phase, not the replayed one, and
         // overlaps the ReplayUI, so suppress it entirely during replay.
         if (window.gamedata.replay) {

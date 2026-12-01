@@ -467,7 +467,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
     // Play button pauses while playing forward and the Rewind button pauses
     // while rewinding. Pressing a direction button that isn't the active one
     // starts playback that way.
-    function toggleDirection(this: ReplayPhaseStrategy, forward: Any) {
+    function toggleDirection(this: ReplayPhaseStrategy, forward: boolean) {
         if (this.loading) {
             return;
         }
@@ -501,7 +501,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
     // the REPLAY_SPEEDS range. The chosen speed sticks; if motion is already
     // running it's re-applied live in the current direction, otherwise it just
     // takes effect on the next Play/Rewind.
-    function adjustSpeed(this: ReplayPhaseStrategy, direction: Any) {
+    function adjustSpeed(this: ReplayPhaseStrategy, direction: number) {
         if (this.loading) {
             return;
         }

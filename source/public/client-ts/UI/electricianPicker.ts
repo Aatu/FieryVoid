@@ -33,7 +33,7 @@ export function createElectricianPicker() {
         return current !== null;
     }
 
-    function make(tag: Any, className?: Any, text?: Any) {
+    function make(tag: string, className?: string, text?: Any) {
         let el: Any = document.createElement(tag);
         if (className) el.className = className;
         if (text !== undefined && text !== null) el.textContent = text;
@@ -41,14 +41,14 @@ export function createElectricianPicker() {
     }
 
     //a change of the split: redraw this menu, and tell the tooltips and the ship window that the flight's thrust and OB moved
-    function changed(didChange?: Any) {
+    function changed(didChange?: boolean) {
         if (!current || !didChange) return;
         current.changed = true;
         render();
         if (window.webglScene && typeof window.webglScene.customEvent === 'function') window.webglScene.customEvent('SystemDataChanged', { ship: current.ship });
     }
 
-    function header(title: Any, subtitle: Any) {
+    function header(title: string, subtitle: Any) {
         let head = make('div', 'fv-missionpicker__header');
         let heading = make('span', 'fv-missionpicker__heading');
         heading.appendChild(make('span', 'fv-missionpicker__title', title));
@@ -62,7 +62,7 @@ export function createElectricianPicker() {
         return head;
     }
 
-    function stepButton(text: Any, title: Any, enabled?: Any, onStep?: Any) {
+    function stepButton(text: string, title: string, enabled?: boolean, onStep?: Any) {
         let b = make('button', 'fv-missionpicker__step', text);
         b.type = 'button';
         b.title = title;
@@ -72,7 +72,7 @@ export function createElectricianPicker() {
     }
 
     //one stepper row: what the points buy, its value, and - / + for one point fewer / more
-    function stepRow(label: Any, note: Any, value: Any, field: Any, split: Any) {
+    function stepRow(label: string, note: string, value: string, field: string, split: Any) {
         let r = make('div', 'fv-missionpicker__row');
         let text = make('span', 'fv-missionpicker__text');
         text.appendChild(make('span', 'fv-missionpicker__label', label));
@@ -84,7 +84,7 @@ export function createElectricianPicker() {
         return r;
     }
 
-    function footButton(text: Any, onPick: Any) {
+    function footButton(text: string, onPick: Any) {
         let b = make('button', 'fv-missionpicker__button', text);
         b.type = 'button';
         b.addEventListener('click', function (e: Any) { e.stopPropagation(); onPick(); });

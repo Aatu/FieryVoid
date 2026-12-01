@@ -28,14 +28,14 @@ export function createAnalystPicker() {
         return current !== null;
     }
 
-    function make(tag: Any, className?: Any, text?: Any) {
+    function make(tag: string, className?: string, text?: Any) {
         let el: Any = document.createElement(tag);
         if (className) el.className = className;
         if (text !== undefined && text !== null) el.textContent = text;
         return el;
     }
 
-    function choose(ability: Any) {
+    function choose(ability: string | null) {
         if (!current) return;
         let ship = current.ship, target = current.target, onDone = current.onDone;
         close();
@@ -43,7 +43,7 @@ export function createAnalystPicker() {
         if (onDone) onDone();
     }
 
-    function header(title: Any, subtitle: Any) {
+    function header(title: string, subtitle: string) {
         let head = make('div', 'fv-missionpicker__header');
         let heading = make('span', 'fv-missionpicker__heading');
         heading.appendChild(make('span', 'fv-missionpicker__title', title));
@@ -57,7 +57,7 @@ export function createAnalystPicker() {
         return head;
     }
 
-    function row(label: Any, note?: Any, opts?: Any) {
+    function row(label: Any, note?: string, opts?: Any) {
         let r = make('button', 'fv-missionpicker__row');
         r.type = 'button';
         if (opts.pending) r.className += ' fv-missionpicker__row--pending';

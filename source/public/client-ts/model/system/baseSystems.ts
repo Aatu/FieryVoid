@@ -7,7 +7,7 @@
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 
 import { legacyBareGlobal } from '../../legacyCompat';
-import type { Ship } from '../ship';
+import type { Ship, ShipBlueprint } from '../ship';
 import type { ShipSystem, Weapon } from '../shipSystem';
 import type { FireOrder, MovementEntry } from '../../types/entries';
 import { getSystemArray, getSystemAt, valuesOf } from '../accessors';
@@ -646,7 +646,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     CnC.getIniativeProjection = function () {
     	if (window.gamedata.gamephase != 1) return null;
     	let simultaneous = CnC.isSimultaneousMovement();
-    	let onBoard = function (s: Any) { return !window.shipManager.isDestroyed(s) && window.shipManager.getTurnDeployed(s) <= window.gamedata.turn; };
+    	let onBoard = function (s: ShipBlueprint) { return !window.shipManager.isDestroyed(s) && window.shipManager.getTurnDeployed(s) <= window.gamedata.turn; };
     	let projection: Any = null;
     	let changed: Any[] = [];
     	let fleetsDone: Any = {};
@@ -656,7 +656,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     		window.gamedata.ships.forEach(function (s: Any) { projection[s.id] = { iniative: s.iniative, raw: s.unmodifiedIniative }; });
     	};
     	//+amount on the raw total, re-categorised, under simultaneous movement; on the total itself in a classic game
-    	let shift = function (id: Any, amount: Any) {
+    	let shift = function (id: number, amount: number) {
     		let p = projection[id];
     		if (simultaneous) {
     			p.raw = Number(p.raw) + amount;
@@ -666,7 +666,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     		}
     	};
     	//classic movement only: each changed ship steps off an exact tie, +1 winning it or -1 losing it (CnC::breakCommandNodeTies)
-    	let breakTies = function (ids: Any, step: Any) {
+    	let breakTies = function (ids: Any, step: number) {
     		ids.forEach(function (id: Any) {
     			let tied;
     			do {

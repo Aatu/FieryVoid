@@ -9,7 +9,7 @@ type Any = any;
 //of anonymous stash records (orphaned partial-launch records and the like).
 //Returns 0 when the class isn't preloaded (e.g. a ship file forgot to add it
 //to $spawnableClasses) so we degrade silently instead of crashing the row.
-export function pointCostForPhpclass(phpclass: Any) {
+export function pointCostForPhpclass(phpclass: string) {
     if (!phpclass || !window.staticShips) return 0;
     for (let faction in window.staticShips) {
         let bp = window.staticShips[faction] && window.staticShips[faction][phpclass];
@@ -724,7 +724,7 @@ return {
         return "<span class='fv-tag fv-tag--waiting'>Waiting for " + phaseLabel + " orders</span>";
     },
 
-    updateTurnTakenInFleetHeader: function updateTurnTakenInFleetHeader(slot: Any) {
+    updateTurnTakenInFleetHeader: function updateTurnTakenInFleetHeader(slot: Slot) {
         const container = window.$(".slot_" + slot.slot); // Target the correct fleet list block
         const header = container.find(".fleetheader .turnTaken");
 
@@ -733,7 +733,7 @@ return {
         header.html(window.fleetListManager.turnTakenHtml(slot));
     },
 
-    updateFleetReadiness: function updateFleetReadiness(playerId: Any) {
+    updateFleetReadiness: function updateFleetReadiness(playerId: number) {
 
         for (const slot of Object.values(window.gamedata.slots || {})) {
             if (slot.playerid === playerId) {
@@ -973,7 +973,7 @@ return {
        written after .jumped in tactical.css: a docked flight whose carrier jumped read "Jumped"
        in blue and only turned orange at the next turn's rebuild. Set the class, clear the
        others. */
-    setRowState: function setRowState(ship: Ship, state: Any, label: Any) {
+    setRowState: function setRowState(ship: Ship, state: string, label: string) {
         let STATES = ["jumped", "docked", "destroyed", "hyperspace"];
         let row = window.fleetListManager.fleetRow(ship);
         for (let s = 0; s < STATES.length; s++) {

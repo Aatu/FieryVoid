@@ -233,7 +233,7 @@ return {
 
 	/* Cost of buying `count` levels: the SUM of the per-level prices, not count x price.
 	   ⚠️ MIRROR PAIR with Enhancements::systemEnhancementTotalPrice. */
-	priceFor: function priceFor(offer?: Any, count?: Any) {
+	priceFor: function priceFor(offer?: Any, count?: number) {
 		let n = parseInt(count, 10) || 0;
 		if (!offer || n < 1) return 0;
 		let price = parseInt(offer[2], 10) || 0;
@@ -436,7 +436,7 @@ return {
 	   Arrays are copied, not referenced: client system objects share field references
 	   across same-phpclass instances, so stashing the live array would stash a thing that
 	   is about to change underneath us. */
-	rememberBase: function rememberBase(system: Any, field: Any) {
+	rememberBase: function rememberBase(system: Any, field: string) {
 		let key = this.BASE_KEY;
 		if (!system[key]) system[key] = {};
 		if (Object.prototype.hasOwnProperty.call(system[key], field)) return;
@@ -549,7 +549,7 @@ return {
 	   $systemEnhancementSwapPreviews), at `id`, in `arcSource`'s section and arc (R3), named after the
 	   orbital ("Adv. Gravitic Shield A" / "A2"). Built through SystemFactory, so it is a real
 	   KirishiacAdvGravShield / KirishiacElintModule - the same class the game will build. */
-	buildSwapSystem: function buildSwapSystem(ship: ShipBlueprint, orbital: ShipSystem, arcSource: ShipSystem, className?: Any, id?: Any, rating?: Any, ordinal?: Any) {
+	buildSwapSystem: function buildSwapSystem(ship: ShipBlueprint, orbital: ShipSystem, arcSource: ShipSystem, className?: Any, id?: number, rating?: Any, ordinal?: Any) {
 		let previews = ship.systemEnhancementSwapPreviews;
 		let template = previews && previews.templates && previews.templates[className];
 		if (!template || !window.SystemFactory) return null;
@@ -587,7 +587,7 @@ return {
 	},
 
 	//the class name now mounted on an orbital, after applySwaps (null if it cannot tell)
-	mountedName: function mountedName(ship: ShipBlueprint, orbitalId: Any) {
+	mountedName: function mountedName(ship: ShipBlueprint, orbitalId: number) {
 		let previews = ship.systemEnhancementSwapPreviews;
 		if (!previews || !previews.mounts) return null;
 		let mountId = parseInt(previews.mounts[parseInt(orbitalId, 10)], 10);
@@ -747,7 +747,7 @@ return {
 		return Array.isArray(fixed) && fixed.map(Number).indexOf(parseInt(mode, 10)) !== -1;
 	},
 
-	bumpFireControl: function bumpFireControl(fireControl: Any, count: Any) {
+	bumpFireControl: function bumpFireControl(fireControl: Any, count: number) {
 		if (!Array.isArray(fireControl)) return fireControl;
 		return fireControl.map(function (fc) {
 			return (fc === null || fc === undefined) ? fc : (parseInt(fc, 10) || 0) + count;
@@ -809,7 +809,7 @@ return {
 	   several classes override setSystemDataWindow without calling the parent at all - so a key
 	   that is not already there is a system whose tooltip is built some other way, and adding one
 	   would put a line in it the game never shows anywhere else. */
-	setDataEntry: function setDataEntry(system: ShipSystem, key: Any, value: Any) {
+	setDataEntry: function setDataEntry(system: ShipSystem, key: string, value: string) {
 		if (!system || !system.data || typeof system.data !== 'object') return;
 		if (!Object.prototype.hasOwnProperty.call(system.data, key)) return;
 

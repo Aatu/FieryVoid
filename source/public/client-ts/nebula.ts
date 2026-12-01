@@ -30,7 +30,7 @@ return {
     },
 
     //KS 12.5.14: Ancient and Primordial units ignore the thruster and jinking effects. Ask the UNIT, never a weapon.
-    isAdvanced: function isAdvanced(unit?: Any) {
+    isAdvanced: function isAdvanced(unit?: Ship | null) {
         return !!unit && (parseInt(unit.factionAge, 10) || 0) >= 3;
     },
 

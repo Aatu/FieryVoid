@@ -17,8 +17,9 @@
  * player owns at least one deployable mine.
  */
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from '../../model/ship';
+import { itemAt } from '../../model/accessors';
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 export function createMineDeployment() {
@@ -257,14 +258,14 @@ export function createMineDeployment() {
     /**
      * Show a dialog asking how many of each mine class to deploy.
      */
-    function _showCountDialog(mines: Any, validHexes: Any) {
+    function _showCountDialog(mines: Ship[], validHexes: Any) {
         let existing: Any = document.getElementById('mineDeployDialog');
         if (existing) existing.parentNode.removeChild(existing);
 
         // Group mines by class
         let groups: Any = {};
         for (let i = 0; i < mines.length; i++) {
-            let m = mines[i];
+            let m = itemAt(mines, i);
             let c = m.shipClass;
             if (!groups[c]) groups[c] = { name: c, mines: [], max: 0, current: 0 };
             groups[c].mines.push(m);
@@ -540,7 +541,7 @@ export function createMineDeployment() {
     /**
      * Quick non-blocking status toast.
      */
-    function _showToast(msg: Any, duration?: Any) {
+    function _showToast(msg: string, duration?: number) {
         let existing: Any = document.getElementById('mineDeployToast');
         if (existing) existing.parentNode.removeChild(existing);
 

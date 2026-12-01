@@ -44,7 +44,7 @@ export function createLaserEffect(Animation: AnimationConstructor) {
         declare soundVolume: number;
         declare laserSound: HTMLAudioElement | null | undefined;
 
-        constructor(weapon: Weapon, weaponOrigin: Point, shooter: Any, target: Any, scene: ThreeObject, args?: Any) {
+        constructor(weapon: Weapon, weaponOrigin: Point, shooter: Any, target: Point, scene: ThreeObject, args?: Any) {
             super();
             const THREE = window.THREE;
 

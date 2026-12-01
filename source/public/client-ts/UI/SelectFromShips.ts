@@ -134,7 +134,7 @@ export function createSelectFromShips(): HexPickerConstructor {
         return coarse || window.innerWidth <= SHEET_MAX_WIDTH;
     }
 
-    function clamp(value: Any, low: Any, high: Any) {
+    function clamp(value: Any, low: number, high: number) {
         if (high < low) return low;
         return Math.min(Math.max(value, low), high);
     }
@@ -474,7 +474,7 @@ export function createSelectFromShips(): HexPickerConstructor {
     // outside the card, where a caret would be pointing at nothing. The card is anchored
     // beside its hex, so this runs down the card's vertical edge — `top` and `height` are
     // the card's, and the anchor is the hex's viewport point recorded by positionSelf.
-    function placeCaret(this: HexPicker, top: Any, height: Any) {
+    function placeCaret(this: HexPicker, top: number, height: Any) {
         if (!this.caretElement || !this.anchorPoint) return;
 
         let caretY = this.anchorPoint.y - top;
@@ -609,7 +609,7 @@ export function createSelectFromShips(): HexPickerConstructor {
     }
 
     //Ids can arrive as strings (spawned units), so compare them as strings when the objects differ.
-    function isSameUnit(a?: Any, b?: Any) {
+    function isSameUnit(a?: Ship, b?: Ship) {
         return !!(a && b && (a === b || String(a.id) === String(b.id)));
     }
 
@@ -687,7 +687,7 @@ export function createSelectFromShips(): HexPickerConstructor {
        Part of the run key, so two rows only collapse when they would render the same.
        ⚠️ Null-safe and fail-closed (trap 1): a throw here would take the whole picker down, so any
        read that fails simply draws no badge. */
-    function stateBadges(ship: Ship, selectedShip: Ship, category: Any, masked?: Any) {
+    function stateBadges(ship: Ship, selectedShip: Ship, category: string, masked?: boolean) {
         let badges: Any[] = [];
         let phase = Number(window.gamedata.gamephase);
         if (category === 'terrain' || (phase !== 1 && phase !== 3 && phase !== 5)) return badges;
@@ -1153,7 +1153,7 @@ export function createSelectFromShips(): HexPickerConstructor {
         });
     }
 
-    function buildGroupHead(this: HexPicker, group: Any, folded?: Any) {
+    function buildGroupHead(this: HexPicker, group: Any, folded?: boolean) {
         let self = this;
         return window.jQuery('<button type="button" class="fv-hexpicker__grouphead"></button>')
             .attr('role', 'menuitem')
@@ -1737,7 +1737,7 @@ export function createSelectFromShips(): HexPickerConstructor {
             .toArray();
     };
 
-    function moveFocus(list: Any, delta: Any) {
+    function moveFocus(list: Any, delta: number) {
         if (!list.length) return;
         let index = list.indexOf(document.activeElement);
         if (index === -1) {

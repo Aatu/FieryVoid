@@ -362,25 +362,25 @@ export function createShipTooltipFireMenu(ShipTooltipMenu: ShipTooltipMenuConstr
     }
 
     //the speech / anticipation toggles: `declaration` is officers.DECLARATION_OFFICERS' key
-    function canDeclare(declaration: Any) {
+    function canDeclare(declaration: string) {
         return function (this: ShipTooltipFireMenu) {
             return !!window.officers && !!window.officers.declarationCnc(this.targetedShip, declaration);
         };
     }
 
-    function isDeclared(declaration: Any) {
+    function isDeclared(declaration: string) {
         return function (this: ShipTooltipFireMenu) {
             return window.officers.declared(this.targetedShip, declaration);
         };
     }
 
-    function notDeclared(declaration: Any) {
+    function notDeclared(declaration: string) {
         return function (this: ShipTooltipFireMenu) {
             return !window.officers.declared(this.targetedShip, declaration);
         };
     }
 
-    function getDeclarationInfo(declaration: Any) {
+    function getDeclarationInfo(declaration: string) {
         return function (this: ShipTooltipFireMenu) {
             return window.officers.declarationInfo(this.targetedShip, declaration);
         };
@@ -388,7 +388,7 @@ export function createShipTooltipFireMenu(ShipTooltipMenu: ShipTooltipMenuConstr
 
     /* Flip it and redraw, so the button turns into the other half of its pair. The pointer has not moved, so no mouseover fires on the
        replacement - its line is set by hand, as cancelJumpGateSignal's (shipTooltipInitialOrdersMenu.js). */
-    function getToggleDeclaration(declaration: Any) {
+    function getToggleDeclaration(declaration: string) {
         return function (this: ShipTooltipFireMenu) {
             if (!window.officers.toggleDeclaration(this.targetedShip, declaration)) return;
             if (this.shipTooltip) {
@@ -581,9 +581,9 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         return out;
 
         // Mirrors HangarOps::trueSizeOf (PHP) — canonical body in HangarShared.
-        function categoryForFlight(f: Any) { return window.HangarShared.categoryForFlight(f); }
+        function categoryForFlight(f: Ship) { return window.HangarShared.categoryForFlight(f); }
 
-        function collectReceivingHangars(ship: Ship, category: Any, carrierMove: MovementEntry) {
+        function collectReceivingHangars(ship: Ship, category: string, carrierMove: MovementEntry) {
             let hangars: Any = [];
             let flightId = parseInt(flight.id, 10);
             let bpcFlight = window.hangarBoxesPerCraftFromUnitSize(flight.unitSize);   //boxes per craft for THIS flight
@@ -695,7 +695,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
 
         // Truncate a list of {hangar, capacity} entries so their COMBINED capacity
         // doesn't exceed $cap (shared across the carrier's bays). Infinity = no-op.
-        function clampHangarsToCap(hangars: Any, cap: Any) {
+        function clampHangarsToCap(hangars: Any, cap: number) {
             if (cap === Infinity) return hangars;
             if (cap <= 0) return [];
             let running = 0;
@@ -717,7 +717,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         // combat category: ship.fighters[category] minus docked (entries stamped
         // hangarType=category) + queued (pendingDockOrders) across all bays. THIS
         // flight's own queue is reclaimable. Infinity for shared categories.
-        function categoryCapRemainingFor(carrier: Ship, category: Any, ownFlightId: Any) {
+        function categoryCapRemainingFor(carrier: Ship, category: string, ownFlightId: number) {
             if (!isCustomCombatCategory(category)) return Infinity;
             let cat = String(category).toLowerCase().trim();
             let declared = 0;
@@ -759,7 +759,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         // declare $customFighter[name]; declared - used otherwise. Pending dock
         // orders from OTHER flights count against the cap; THIS flight's own
         // pending orders are reclaimable (mirrors physical-capacity reclaim).
-        function customFighterRemainingFor(carrier: Ship, name: Any, ownFlightId: Any) {
+        function customFighterRemainingFor(carrier: Ship, name: string, ownFlightId: number) {
             if (!name) return Infinity;
             if (!carrier.customFighter || !carrier.customFighter[name]) return 0;
             let declared = parseInt(carrier.customFighter[name], 10);
@@ -790,10 +790,10 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         }
 
         // Mirrors HangarOps::hangarAcceptsFighterClass (PHP) — canonical body in HangarShared.
-        function hangarAcceptsFighterClass(sys: Any, theFlight: Any) { return window.HangarShared.hangarAcceptsFighterClass(sys, theFlight); }
+        function hangarAcceptsFighterClass(sys: ShipSystem, theFlight: Ship) { return window.HangarShared.hangarAcceptsFighterClass(sys, theFlight); }
 
         // Mirrors HangarOps::hangarAcceptsCategory (PHP) — canonical body in HangarShared.
-        function hangarAcceptsCategory(hangarType: Any, category: Any, ship: Ship) { return window.HangarShared.hangarAcceptsCategory(hangarType, category, ship); }
+        function hangarAcceptsCategory(hangarType: Any, category: string, ship: Ship) { return window.HangarShared.hangarAcceptsCategory(hangarType, category, ship); }
     };
 
     // Carrier-perspective inverse of findEligibleCarriersForDock: given a carrier,
@@ -977,7 +977,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         // Same shape as the per-flight Dock helper of the same name — duplicated
         // here because the two closures don't share scope and we want each
         // file's helper to be self-contained for readability.
-        function customFighterRemainingForRecover(carrier: Ship, name: Any, ownFlightId: Any) {
+        function customFighterRemainingForRecover(carrier: Ship, name: string, ownFlightId: number) {
             if (!name) return Infinity;
             if (!carrier.customFighter || !carrier.customFighter[name]) return 0;
             let declared = parseInt(carrier.customFighter[name], 10);
@@ -1009,7 +1009,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
 
         // Recover-closure copy of the custom combat category cap (Hunter-Killers).
         // Mirrors HangarOps::categoryCapRemaining (PHP). See the Dock-closure twin.
-        function categoryCapRemainingForRecover(carrier: Ship, category: Any, ownFlightId: Any) {
+        function categoryCapRemainingForRecover(carrier: Ship, category: string, ownFlightId: number) {
             if (!window.HangarShared.isCustomCombatCategory(category)) return Infinity;   //shared categories: no per-category gate
             let cat = String(category || '').toLowerCase().trim();
             let declared = 0;
@@ -1061,11 +1061,11 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
 
         // Recover-closure twins of the Dock helpers above — the two closures don't
         // share scope, so each carries its own name; canonical bodies in HangarShared.
-        function categoryForFlightRecover(f: Any) { return window.HangarShared.categoryForFlight(f); }
+        function categoryForFlightRecover(f: Ship) { return window.HangarShared.categoryForFlight(f); }
 
-        function hangarAcceptsCategoryRecover(hangarType: Any, category: Any, ship: Ship) { return window.HangarShared.hangarAcceptsCategory(hangarType, category, ship); }
+        function hangarAcceptsCategoryRecover(hangarType: Any, category: string, ship: Ship) { return window.HangarShared.hangarAcceptsCategory(hangarType, category, ship); }
 
-        function hangarAcceptsFighterClassRecover(sys: Any, theFlight: Any) { return window.HangarShared.hangarAcceptsFighterClass(sys, theFlight); }
+        function hangarAcceptsFighterClassRecover(sys: ShipSystem, theFlight: Ship) { return window.HangarShared.hangarAcceptsFighterClass(sys, theFlight); }
     };
 
     // ===================================================================== //
@@ -1271,7 +1271,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             if (l === 41 || l === 42) return 4;
             return l;
         };
-        let locName = function (l: Any) {
+        let locName = function (l: number) {
             switch (groupOf(l)) {
                 case 0:  return 'Main';
                 case 1:  return 'Forward';

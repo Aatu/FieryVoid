@@ -699,7 +699,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         if (icon.mineSprite) icon.mineSprite.hide();
     }
 
-    function getSlotById(slotId: Any, deploymentSprites: Any) {
+    function getSlotById(slotId: number, deploymentSprites: Any) {
         return deploymentSprites.filter(function (icon: Any) {
             return icon.slotId == slotId;
         }).pop();
@@ -841,7 +841,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         return true;
     }
 
-    function getMapData(padding?: Any) {
+    function getMapData(padding?: boolean) {
 
         let mapHeight = 0;
         let mapWidth = 0;

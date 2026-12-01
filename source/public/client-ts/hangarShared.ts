@@ -27,6 +27,7 @@
 import type { ShipSystem } from './model/shipSystem';
 import type { DamageEntry } from './types/entries';
 import type { Ship, ShipBlueprint } from './model/ship';
+import type { HangarUsageEntry } from './types/system';
 type Any = any;
 
 export function createHangarShared() {
@@ -107,7 +108,7 @@ export function createHangarShared() {
     // May $bay take $ship at all? Mirrors HangarOps::bayDocksShipClass - the class is simply listed
     // or it is not. (Until Stage 19 the Waymarker was additionally refused here, because its
     // two-turn procedure was deferred; it now docks like anything else, just slowly.)
-    function bayDocksShipClass(bay: ShipSystem, ship?: Any) {
+    function bayDocksShipClass(bay: ShipSystem, ship?: ShipBlueprint) {
         if (!isDockingBaySys(bay) || !ship || ship.flight) return false;
         let cls = String(ship.phpclass || '');
         return Array.isArray(bay.dockableShipClasses) && bay.dockableShipClasses.indexOf(cls) !== -1;
@@ -167,7 +168,7 @@ export function createHangarShared() {
     // multi-bay occupancy lists — callers that need occupancy-aware accounting
     // (the firing-phase dock dialog, window.hangarUsedBoxesOnBay) layer that on
     // top themselves.
-    function entryBoxesInHangar(hangar: Any, entry: Any) {
+    function entryBoxesInHangar(hangar: ShipSystem, entry: HangarUsageEntry) {
         let n = parseInt(entry.flightSize || 1, 10);
         return isCatapultSys(hangar) ? n : n * boxesPerCraftForEntry(entry);
     }
@@ -209,7 +210,7 @@ export function createHangarShared() {
     // SPECIFICALLY reserves this flight's class (non-empty allow-list containing
     // it) — used to sort fill order so a Reska fills the Suom's Reska-only bay
     // before spilling into the universal primary that the medium Koist needs.
-    function bayReservesFighterClass(sys: ShipSystem, flight?: Any) {
+    function bayReservesFighterClass(sys: ShipSystem, flight?: ShipBlueprint) {
         if (!sys) return false;
         let allowed = sys.allowedFighterClasses;
         if (!Array.isArray(allowed) || allowed.length === 0) return false;   //unrestricted — not a reservation
@@ -344,7 +345,7 @@ export function createHangarShared() {
             if (rails.length <= 1) return 'Fighter Rail';
             return 'Fighter Rail ' + (rails.indexOf(hangar) + 1);
         }
-        let groupOf = function (l: Any) {
+        let groupOf = function (l: number) {
             if (l === 31 || l === 32) return 3;
             if (l === 41 || l === 42) return 4;
             return l;

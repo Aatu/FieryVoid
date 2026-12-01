@@ -252,7 +252,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 	/* A scene object rebuilt only when its `signature` changes. `build` returns
 	   { object, release } or null for "nothing to draw"; `release` frees whatever the object owns. */
-	function syncSceneObject(this: BallisticIconContainer, key: Any, signature: Any, build: Any) {
+	function syncSceneObject(this: BallisticIconContainer, key: string, signature: Any, build: Any) {
 		const existing = this.sceneObjects.get(key);
 
 		if (existing && existing.signature === signature) {
@@ -397,7 +397,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   HexRegion.buildRegionFromHexes), so placing it is just the centre hex's game position. No
 	   rotation, so none of ShipIcon's facing-rounding hazards apply; no grid-lock either, since these
 	   hang off the scene rather than off an icon that rescales with zoom. */
-	function buildHexRegionOverlay(this: BallisticIconContainer, centreHex: Any, hexes: Any, type: Any, dim: Any) {
+	function buildHexRegionOverlay(this: BallisticIconContainer, centreHex: Any, hexes: Any, type: string, dim: number) {
 		const colour = HEX_REGION_COLOURS[type];
 		if (colour === undefined) return null; //hexClear and the 'ship' fallback have no region form
 
@@ -485,7 +485,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   ReplayAnimationStrategy's TerrainDriftAnimation carries them along with the rock instead - gamePosition is the game-space
 	   point for the footprint's centre hex. A move, not a rebuild: the footprint's shape is game-space deltas from that centre
 	   (buildHexRegionOverlay), so it lands on whole hexes at either end. Nothing to move for a unit with no overlay. */
-	BallisticIconContainer.prototype.placeTerrainOverlay = function (this: BallisticIconContainer, shipId: Any, gamePosition: Any) {
+	BallisticIconContainer.prototype.placeTerrainOverlay = function (this: BallisticIconContainer, shipId: Any, gamePosition: Point) {
 		const entry = this.sceneObjects.get(TERRAIN_KEY_PREFIX + shipId);
 		if (!entry) return false;
 		entry.object.position.x = gamePosition.x;
@@ -499,7 +499,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   calls this instead. Marks and sweeps only the terrain keys, as refreshSensorChargeCourses does
 	   its own, so ballistics and every other overlay are left alone. The caller requests the frame. */
 	BallisticIconContainer.prototype.refreshTerrainHexes = function (this: BallisticIconContainer, gamedata: GameData) {
-		const isTerrainKey = (key: Any) => key.startsWith(TERRAIN_KEY_PREFIX);
+		const isTerrainKey = (key: string) => key.startsWith(TERRAIN_KEY_PREFIX);
 
 		this.sceneObjects.forEach((entry, key) => {
 			if (isTerrainKey(key)) entry.used = false;
@@ -593,7 +593,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	/* A layer's material. Both meshes carry UVs in GAME UNITS (ShapeGeometry's own; the plane's rewritten to
 	   match), so a texture's repeat - one tile per look.layers[n].tile hexes - serves either. A layer's
 	   texture shares the look's one canvas; it is its own texture only for its repeat and angle. */
-	function buildLayerMaterial(this: BallisticIconContainer, look: Any, layer: Any) {
+	function buildLayerMaterial(this: BallisticIconContainer, look: Any, layer: number) {
 		const spec = look.layers[layer];
 		let texture = look.textures[layer];
 		if (!texture) {
@@ -629,7 +629,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	}
 
 	//A look over the whole board: one plane the size of the board's hex grid, centred where the grid is, at depth z.
-	function buildBoardPlane(this: BallisticIconContainer, look: Any, z: Any) {
+	function buildBoardPlane(this: BallisticIconContainer, look: Any, z: number) {
 		const width = window.HexagonMath.getGridWidth(DUST_GRID_HEXES);
 		const height = window.HexagonMath.getGridHeight(DUST_GRID_HEXES);
 		const geometry = new window.THREE.PlaneGeometry(width, height, 1, 1);
@@ -716,7 +716,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		let seed = 52711;
 		const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647; //the same nebula every load
 
-		const glow = (x: Any, y: Any, radius: Any, stretch: Any, angle: Any, rgb: Any, alpha: Any) => {
+		const glow = (x: number, y: number, radius: number, stretch: number, angle: number, rgb: Any, alpha: number) => {
 			for (let dx = -size; dx <= size; dx += size) {
 				for (let dy = -size; dy <= size; dy += size) {
 					context.save();
@@ -828,7 +828,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		}
 
 		//The bolts: each a list of segments, gathered first so its three strokes trace the same path.
-		const bolt = (x: Any, y: Any, heading: Any, length: Any, depth: Any, segments: Any) => {
+		const bolt = (x: Any, y: Any, heading: Any, length: number, depth: number, segments: Any) => {
 			const points = [[x, y]];
 			for (let s = 0; s < length; s++) {
 				heading += (random() - 0.5) * 1.1;
@@ -1102,7 +1102,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   the conversion to game space happens here so callers only ever speak hexes.
 	   ⚠️ The release function disposes geometry AS WELL AS material: LineSprite.destroy() frees
 	   only the material, and each sprite builds its own PlaneGeometry. */
-	function buildLineChain(this: BallisticIconContainer, segments: Any, colour: Any, opacity: Any, z: Any, arrows: Any) {
+	function buildLineChain(this: BallisticIconContainer, segments: Any, colour: number, opacity: number, z: number, arrows: boolean) {
 		if (!segments.length) return null;
 
 		const group = new window.THREE.Group();
@@ -1199,7 +1199,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   ⚠️ THIS TEXTURE IS NOT SHARED and MUST be disposed - unlike every other sprite in this file,
 	   whose textures are cached statics. It is minted per set of figures, and the figures change on
 	   every click. */
-	function buildFigureLabel(this: BallisticIconContainer, hex: HexCoord, rows: Any) {
+	function buildFigureLabel(this: BallisticIconContainer, hex: HexCoord, rows: string[]) {
 		const canvas = window.AbstractCanvas.create(SCT_LABEL_TEXTURE, SCT_LABEL_TEXTURE);
 		const context = canvas.getContext('2d')!;
 		const middle = SCT_LABEL_TEXTURE / 2;
@@ -1214,7 +1214,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		context.shadowColor = 'rgba(0,0,0,1)';
 		context.shadowBlur = 10;
 		context.font = 'bold ' + SCT_LABEL_FONT_PX + 'px Arial';
-		rows.forEach((row: Any, index: Any) => context.fillText(row, middle, first + index * spacing));
+		rows.forEach((row, index) => context.fillText(row, middle, first + index * spacing));
 
 		const texture = new window.THREE.CanvasTexture(canvas);
 		texture.colorSpace = window.THREE.SRGBColorSpace;
@@ -1343,7 +1343,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	BallisticIconContainer.prototype.refreshSensorChargeCourses = function (this: BallisticIconContainer, gamedata: GameData) {
 		//⚠️ EVERY PREFIX THIS FEATURE OWNS, or the one left out is the one that smears: a marker
 		//whose waypoint has just been withdrawn, or a figure label for a course that shrank.
-		const isCourseKey = (key: Any) => SCT_KEY_PREFIXES.some(prefix => key.startsWith(prefix));
+		const isCourseKey = (key: string) => SCT_KEY_PREFIXES.some(prefix => key.startsWith(prefix));
 
 		this.sceneObjects.forEach((entry, key) => {
 			if (isCourseKey(key)) entry.used = false;
@@ -1471,7 +1471,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 	   The LABEL is part of the signature so a hex that flips from "Jump Point" to "Reinforcement"
 	   when the wave arrives rebuilds its sprite rather than keeping the stale text. */
-	function markReinforcementHex(this: BallisticIconContainer, pos: HexCoord, label: Any, claimed: Any, textColour?: Any) {
+	function markReinforcementHex(this: BallisticIconContainer, pos: HexCoord, label: string, claimed: Any, textColour?: string) {
 		const hexKey = `${pos.q},${pos.r}`;
 		if (claimed.has(hexKey)) return;
 		claimed.add(hexKey);
@@ -1576,7 +1576,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 		claimed = claimed || new Set();   //shared with generateReinforcementHexes - see consumeGamedata
 
-		const draw = (q: Any, r: Any, facing: Any, label: Any) => {
+		const draw = (q: Any, r: Any, facing: number, label: string | null) => {
 			const hex = new window.hexagon.Offset(q, r);
 			const hexKey = `${hex.q},${hex.r}`;
 			if (claimed.has(hexKey)) return;
@@ -1655,7 +1655,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 	   The centre hex keeps its own target sprite, with the weapon's name on it, drawn on top at
 	   z = -100. */
-	function generateSplashHexes(this: BallisticIconContainer, id: Any, position: Any, shooterid: Any, targetid: Any, size: Any, type: Any) {
+	function generateSplashHexes(this: BallisticIconContainer, id: number | string, position: Any, shooterid: number, targetid: number, size: number, type: string) {
 		const centreHex = this.coordinateConverter.fromGameToHex(position);
 		const hexes = [{ q: centreHex.q, r: centreHex.r }].concat(mathlib.getNeighbouringHexes(centreHex, size));
 
@@ -1701,7 +1701,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	*/
 
 
-	function createOrUpdateBallistic(this: BallisticIconContainer, ballistic: Any, iconContainer: Any, turn: Any, replay: Any = false) {
+	function createOrUpdateBallistic(this: BallisticIconContainer, ballistic: Any, iconContainer: Any, turn: number, replay: Any = false) {
 		const icon = getBallisticIcon.call(this, ballistic.id);
 
 		//Sometimes need to force creation of hex sprites, e.g. for persistent effects or splash damage.
@@ -1730,7 +1730,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	}
 
 	//To create coloured hexes signifying ballistic launches and other effects.
-	function createBallisticIcon(this: BallisticIconContainer, ballistic: FireOrder, iconContainer: Any, turn: Any, scene: Any, replay: Any = false) {
+	function createBallisticIcon(this: BallisticIconContainer, ballistic: FireOrder, iconContainer: Any, turn: number, scene: Any, replay: Any = false) {
 
 //		if (ballistic.damageclass === 'Sweeping') return;
 if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subordinate') return;
@@ -2129,7 +2129,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 
 	const getByLaunchPosition = (position: Point, icons: Any) => icons.find((icon: Any) => icon.used && icon.launchPosition && icon.launchPosition.x === position.x && icon.launchPosition.y === position.y)
 
-	const getByTargetIdOrTargetPosition = (position: Point, targetId: Any, icons: Any) => icons.find((icon: Any) => icon.used && ((targetId !== -1 && icon.targetId === targetId) || (position && icon.position && icon.position.x === position.x && icon.position.y === position.y)))
+	const getByTargetIdOrTargetPosition = (position: Point, targetId: number, icons: Any) => icons.find((icon: Any) => icon.used && ((targetId !== -1 && icon.targetId === targetId) || (position && icon.position && icon.position.x === position.x && icon.position.y === position.y)))
 
 
 	// (Called with the ballistic, icon container and turn as well, which it ignores - as in legacy.)
@@ -2181,7 +2181,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 
 
 	//BALLISTIC LINE FUNCTION BELOW
-	function createOrUpdateBallisticLines(this: BallisticIconContainer, ballistic: FireOrder, iconContainer: Any, turn: Any, replay: Any = false) {
+	function createOrUpdateBallisticLines(this: BallisticIconContainer, ballistic: FireOrder, iconContainer: Any, turn: number, replay: Any = false) {
 		const icon = getBallisticLineIcon.call(this, ballistic.id);
 
 		if (icon && !['PersistentEffect', 'Split'].includes(ballistic.notes)) {
@@ -2197,7 +2197,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 
 
 	//To create ballistic lines between launches and targets.
-	function createBallisticLineIcon(this: BallisticIconContainer, ballistic: Any, iconContainer: Any, turn: Any, scene: Any, replay: Any = false) {
+	function createBallisticLineIcon(this: BallisticIconContainer, ballistic: Any, iconContainer: Any, turn: number, scene: Any, replay: Any = false) {
 		//if(ballistic.damageclass == 'Targeter') return;		
 		if (ballistic.targetid === -1 && ballistic.x == "null" && ballistic.y == "null") return; // Skip creation of enemy hidden weapons, can cause visual bugs.	
 
@@ -2371,7 +2371,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 	}
 
 
-	function updateBallisticLineIcon(this: BallisticIconContainer, lineIcon: Any, ballistic: Any, iconContainer: Any, turn: Any) {
+	function updateBallisticLineIcon(this: BallisticIconContainer, lineIcon: Any, ballistic: FireOrder, iconContainer: Any, turn: number) {
 		lineIcon.used = true;
 		if (ballistic.targetid === -1) return;
 
@@ -2486,11 +2486,11 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 		});
 	};
 
-	function getBallisticLineIcon(this: BallisticIconContainer, id: Any) {
+	function getBallisticLineIcon(this: BallisticIconContainer, id: number | string) {
 		return this.ballisticLineIcons.find(icon => icon.id === id);
 	}
 
-	function getLineColorByType(type: Any) {
+	function getLineColorByType(type: string) {
 		if (type == "orange") {
 			return "rgba(250,153,53)";
 		} else if (type == "yellow") {

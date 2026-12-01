@@ -141,7 +141,7 @@ export function createReinforcementEntry() {
        through a wrecked drive, while every later resolution re-reads the engine off a fresh ship
        object and only wants the same system back. (Pre-battle damage can destroy a Jump Engine
        before turn 1, so "destroyed" is reachable on a unit that has never been shot at.) */
-    function arrivalEngineOf(ship: Ship, checkDestroyed?: Any) {
+    function arrivalEngineOf(ship: Ship, checkDestroyed?: boolean) {
         if (!ship || !ship.systems) return null;
 
         for (const s of valuesOf(ship.systems)) {
@@ -242,7 +242,7 @@ export function createReinforcementEntry() {
 
     //Every berth on $opener that is NOT a rider it can carry - kept apart from clearManifest because an
     //opener books ITSELF onto its own doorway (arrivalVia == its own id) and that must survive.
-    function clearManifestExceptOpener(opener: Any) {
+    function clearManifestExceptOpener(opener: Ship) {
         let keep = manifestRiders(opener);
         myHyperspaceUnits().forEach(function (ship: Ship) {
             if (ship.id == opener.id) return;
@@ -377,16 +377,16 @@ export function createReinforcementEntry() {
        Pure: the two callbacks say what is ticked and which carrier (an id, or null for none) each rider
        picked, so the dialog passes its controls and a harness passes whatever it likes.
        Returns { carrierOf: {riderId: hostShip}, evicted: [rider, ...], hosts: [ship, ...] }. */
-    function planManifestHangars(opener: Any, riders: Any, openerArrives?: Any, legacy?: Any, isTicked?: Any, chosenCarrier?: Any) {
+    function planManifestHangars(opener: Ship, riders: Ship[], openerArrives?: boolean, legacy?: Any, isTicked?: Any, chosenCarrier?: Any) {
         let ticked = riders.filter(isTicked);
-        let pickOf = function (s: Any) {
+        let pickOf = function (s: Ship) {
             if (legacy) return opener.id;
             let c = chosenCarrier(s);
             return (c === null || c === undefined || c === '') ? null : c;
         };
 
         let hosts = (openerArrives ? [opener] : [])
-            .concat(legacy ? [] : ticked.filter(function (s: Any) { return pickOf(s) === null; }));
+            .concat(legacy ? [] : ticked.filter(function (s) { return pickOf(s) === null; }));
         let hostById: Any = {};
         hosts.forEach(function (h) { hostById[String(h.id)] = h; });
 
@@ -540,7 +540,7 @@ export function createReinforcementEntry() {
        doorway in - the two are one-way in opposite directions (section 2.6) - and an entrance is exactly
        what an ENEMY winning the claim contest looks like. Widening this would offer the player a
        manifest for a jump point their units can never come out of. */
-    function gateExitOn(gate?: Any) {
+    function gateExitOn(gate?: Ship) {
         if (!gate || !window.gamedata.isJumpGate(gate)) return null;
         return window.shipManager.movement.getExitHeldBy(gate.id);
     }
@@ -587,7 +587,7 @@ export function createReinforcementEntry() {
        one that survives into next turn, or because a claim made this turn is about to open one?
        The two are mutually exclusive in practice (a gate holding a vortex has no charge left to
        signal with) but both are asked, because the rule is "there will be a doorway", not "how". */
-    function gateDoorway(gate: Any) {
+    function gateDoorway(gate: Ship) {
         if (gateClaimOn(gate)) return true;
         return !!gateExitOn(gate) && gateTakesAWave(gate);
     }
@@ -653,7 +653,7 @@ export function createReinforcementEntry() {
 
     /* Un-book everything riding $openerId's doorway, and hand back who it was. The one caller is
        JumpEngine.releaseHeldExitManifest, when Maintain is turned off on a held exit. */
-    function releaseManifest(openerId: Any) {
+    function releaseManifest(openerId: number) {
         let released = manifestOf(openerId);
         released.forEach(unbook);
         if (released.length > 0) window.gamedata.drawIniGUI();
@@ -666,7 +666,7 @@ export function createReinforcementEntry() {
         return _openerId !== null;
     }
 
-    function activate(opener?: Any) {
+    function activate(opener?: Ship) {
         deactivate();
         if (!opener) return;
 
@@ -841,7 +841,7 @@ export function createReinforcementEntry() {
        `exit` flag is the whole of the difference: cyan instead of yellow, and the arrow drawn
        with the outward asset, because an exit's facing is the doorway OUT rather than the mouth
        units cross inbound (§0). */
-    function openFacingControl(opener: Any, hex: Any) {
+    function openFacingControl(opener: Ship, hex: Any) {
         let engine = jumpEngineOf(opener);
         if (!engine) return;
 
@@ -1571,7 +1571,7 @@ export function createReinforcementEntry() {
            ONE rider as if it were ticked and had picked that carrier: the question each dropdown option asks
            ("is there room for it in THIS ship, beside what is already promised?"). An empty `evicted` means
            yes - for it AND for everyone else, so an option that would bump another passenger is not offered. */
-        function planHangars(pretendId?: Any, pretendHost?: Any) {
+        function planHangars(pretendId?: number | null, pretendHost?: Any) {
             return planManifestHangars(opener, riders, openerArrives, legacy,
                 function (s: Any) { return s.id == pretendId || riderBox(s).is(':checked'); },
                 function (s: Any) { return s.id == pretendId ? pretendHost : pickOf(s); });

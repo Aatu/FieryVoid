@@ -3651,7 +3651,7 @@ export function createShipMovement() {
        care which way round the ship was - which is the whole point (D10, T10): a gravitic ship's roll
        or pivot can complete between the two turns and change which thrusters do each job. */
     getExtendedTurnRoles: function getExtendedTurnRoles(stillReq: Any) {
-        let owed = function (slot: Any) { return Math.max(0, stillReq[slot] || 0); };
+        let owed = function (slot: number) { return Math.max(0, stillReq[slot] || 0); };
         return { any: owed(0), rear: owed(1) + owed(2), side: owed(3) + owed(4) };
     },
 
@@ -3664,7 +3664,7 @@ export function createShipMovement() {
             try { snapshot = JSON.parse(snapshot); } catch (e) { snapshot = null; }
         }
         if (snapshot && typeof snapshot === 'object') {
-            let read = function (role: Any) { return Math.max(0, parseInt(snapshot[role], 10) || 0); };
+            let read = function (role: string) { return Math.max(0, parseInt(snapshot[role], 10) || 0); };
             if (['any', 'rear', 'side'].every(function (role) { return snapshot[role] !== undefined; })) {
                 return { any: read('any'), rear: read('rear'), side: read('side') };
             }

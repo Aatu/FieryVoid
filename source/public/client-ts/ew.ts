@@ -284,7 +284,7 @@ return {
     },
 
     //breadth-first from row `start` over the sinks; a full sink hands the search on to the rows drawing on it
-    elintFindPath: function elintFindPath(start: Any, reach: Any, flow: Any, capacity: Any, used: Any) {
+    elintFindPath: function elintFindPath(start: number, reach: Any, flow: Any, capacity: Any, used: Any) {
         let parent: Any = {}; //sink -> [previous sink or -1, the row that moves a point onto this sink]
         let queue: Any[] = [];
         let k;
@@ -321,7 +321,7 @@ return {
     /* R10, refined by the user 2026-10-08: an area function (BDEW, Detect Stealth) reaches `unit` with
        only the points of the modules whose arc holds it - modules add up only where arcs overlap. The
        ship itself sits on every module. ⚠️ MIRROR of ElintModules::areaPointsReaching. */
-    getElintAreaPointsReaching: function getElintAreaPointsReaching(elint: Any, unit?: Any, type?: Any) {
+    getElintAreaPointsReaching: function getElintAreaPointsReaching(elint: Any, unit?: Any, type?: string) {
         if (!unit) return 0;
         if (!window.ew.getEWByType(type, elint)) return 0; //nothing of this type: no routing to run (every hit-chance preview asks)
         let routing = window.ew.routeElintModuleRows(elint);
@@ -1034,7 +1034,7 @@ return {
         window.webglScene.customEvent("ShipEwChanged", { ship: ship });
     },
 
-    deassignEW: function deassignEW(ship: Ship, entry: Any) {
+    deassignEW: function deassignEW(ship: Ship, entry: EWEntry) {
         let amount = 1;
         let mod = 0;
         if (window.shipManager.hasSpecialAbility(ship, "ConstrainedEW")) mod += 1;//Mindrider ships have less efficient ELINT abilities - DK 19.07.24.     
@@ -1070,7 +1070,7 @@ return {
     },
     /* The range of an ELINT function from `elint`: `base` hexes, or an Expert ELINT Officer's 25% more (OFFICERS_PLAN.md Stage 20 -
        officers.elintRange, off the numbers the server publishes to every viewer). Every ELINT range test below asks it. */
-    elintRange: function elintRange(elint: Any, base: Any) {
+    elintRange: function elintRange(elint: Any, base: number) {
         return window.officers ? window.officers.elintRange(elint, base) : base;
     },
 
@@ -1240,7 +1240,7 @@ return {
 
     /* `ballistic`: the blanket against a ballistic weapon, which an Expert ELINT Officer's ELINT divides by 3, not 4 (OFFICERS_PLAN.md
        Stage 20 - officers.ballisticBlanket). ⚠️ MIRROR PAIR with EW::getBlanketDEW (PHP). */
-    getSupportedBDEW: function getSupportedBDEW(ship: Ship, ballistic?: Any) { // a boolean: is the shot ballistic
+    getSupportedBDEW: function getSupportedBDEW(ship: Ship, ballistic?: boolean) { // a boolean: is the shot ballistic
         let amount = 0;
         let elints = window.gamedata.getElintShips();
         for (let i in elints) {
@@ -1561,14 +1561,14 @@ return {
 
        `cost` is the EW the click actually consumes - 1 for everything except Disruption, which is 3
        (4 on a ConstrainedEW hull) and means nothing as a fragment. */
-    canAllocateEwNow: function canAllocateEwNow(ship: Ship, cost?: Any) {
+    canAllocateEwNow: function canAllocateEwNow(ship: Ship, cost?: number) {
         if (window.gamedata.gamephase === 1) return true;
         if (!window.ew.isLateEwWindowOpen(ship)) return false;
 
         return window.ew.getLateEwRemaining(ship) >= (cost || 1);
     },
 
-    canDeallocateEwNow: function canDeallocateEwNow(ship: Ship, cost?: Any) {
+    canDeallocateEwNow: function canDeallocateEwNow(ship: Ship, cost?: number) {
         if (window.gamedata.gamephase === 1) return true;
         if (!window.ew.isLateEwWindowOpen(ship)) return false;
 

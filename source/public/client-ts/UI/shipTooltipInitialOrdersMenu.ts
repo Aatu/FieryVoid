@@ -202,7 +202,7 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
        empty, which on a Mapmaker is not the same pool for OEW as it is for mine detection.
        ew.getEwLeftFor answers with getEWLeft() for every other unit in the game, so the two
        loops are unchanged everywhere else. */
-    function addSelfEW(this: ShipTooltipInitialOrdersMenu, ewType: Any, isMaxClick?: Any) {
+    function addSelfEW(this: ShipTooltipInitialOrdersMenu, ewType: string, isMaxClick?: Any) {
         do {
             let entry = window.ew.getEntryByTargetAndType(this.selectedShip, null, ewType, this.turn);
             let before = window.ew.getEwLeftFor(this.selectedShip, ewType);
@@ -216,7 +216,7 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
         } while (window.ew.getEwLeftFor(this.selectedShip, ewType) > 0);
     }
 
-    function removeSelfEW(this: ShipTooltipInitialOrdersMenu, ewType: Any, isMaxClick: Any) {
+    function removeSelfEW(this: ShipTooltipInitialOrdersMenu, ewType: string, isMaxClick: Any) {
         do {
             let entry = window.ew.getEntryByTargetAndType(this.selectedShip, null, ewType, this.turn);
             if (!entry) return;
@@ -237,7 +237,7 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
         window.ew.removeEW(this.selectedShip);
     }
 
-    function getAddOEW(type: Any) {
+    function getAddOEW(type: string) {
         return function (this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) {
             addOEW.call(this, type, isMaxClick);
         };
@@ -262,7 +262,7 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
         } while (window.ew.getEwLeftFor(this.selectedShip, type, this.targetedShip) > 0);
     }
 
-    function getRemoveOEW(type: Any) {
+    function getRemoveOEW(type: string) {
         return function (this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) {
             removeOEW.call(this, type, isMaxClick);
         };
@@ -655,7 +655,7 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
     }
 
     //the selected ship is the ELINT: an Expert ELINT Officer's ranges are 25% longer (ew.elintRange, OFFICERS_PLAN.md Stage 20)
-    function isInElintDistance(distance: Any) {
+    function isInElintDistance(distance: number) {
         return function (this: ShipTooltipInitialOrdersMenu) {
             return window.ew.checkInELINTDistance(this.selectedShip, this.targetedShip, window.ew.elintRange(this.selectedShip, distance));
         };

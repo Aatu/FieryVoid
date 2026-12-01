@@ -29,13 +29,13 @@ return {
     },
 
     //factionAge 3 or more: immune to the storm's power loss and attacks, -1 on its other rolls. Ask the UNIT.
-    isAdvanced: function isAdvanced(unit?: Any) {
+    isAdvanced: function isAdvanced(unit?: Ship) {
         return !!unit && (parseInt(unit.factionAge, 10) || 0) >= 3;
     },
 
     /* The summed param of the one-turn storm criticals of a class in force on the current turn. The server's
        sumCriticalParam filter exactly - a oneturn crit counts only on crit.turn + 1 - because this feeds a mirror pair. */
-    sumParam: function sumParam(system: ShipSystem, phpclass: Any) {
+    sumParam: function sumParam(system: ShipSystem, phpclass: string) {
         if (!system || !system.criticals) return 0;
         let total = 0;
         for (const crit of valuesOf(system.criticals)) {

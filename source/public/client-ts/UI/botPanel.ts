@@ -140,7 +140,7 @@ return {
 	   grip clamps a live drag to, so a value saved on a taller screen cannot bury this
 	   one's map. Out of range, it is discarded rather than clamped: the stylesheet default
 	   is a better guess for THIS screen than an arbitrary edge of the range. */
-	applyStoredHeight: function applyStoredHeight(el: Any, key: Any, prop: Any) {
+	applyStoredHeight: function applyStoredHeight(el: HTMLElement, key: string, prop: string) {
 		let raw = window.localStorage.getItem(key);
 		if (!raw) return;
 		let h = parseInt(raw, 10);
@@ -271,7 +271,7 @@ return {
 	   right-hand end of each panel's control bar - the per-panel head bars that used to
 	   carry it are gone (user, 2026-08-31): the tab above the panel already names it, and
 	   at the default height a head bar plus a control bar was a third of the body. */
-	setMeta: function setMeta(key: Any, text: Any) {
+	setMeta: function setMeta(key: string, text: string) {
 		let nodes = document.querySelectorAll('[data-log-meta="' + key + '"]');
 		for (let i = 0; i < nodes.length; i++) {
 			nodes[i]!.textContent = text || "";

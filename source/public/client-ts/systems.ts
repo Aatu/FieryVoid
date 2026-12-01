@@ -1028,7 +1028,7 @@ export function createShipSystems() {
         //Least-used hangar in the distribution set; once that's full, overflow to
         //the LEAST-USED overflow bay so spillover spreads evenly (mirrors
         //pickHangarForShuttle + overflowHangars).
-        let pickIdx = function (flightSize: Any) {
+        let pickIdx = function (flightSize: number) {
             let bestIdx = -1, bestUsage = Infinity;
             for (let i = 0; i < per.length; i++) {
                 if (!per[i].pref) continue;
@@ -1051,7 +1051,7 @@ export function createShipSystems() {
         //fairShareCap): Infinity when only one remains so it takes the rest. Once
         //the preferred set is full, fall through to the overflow bays so spillover
         //also rounds out evenly.
-        let fairCap = function (remaining: Any) {
+        let fairCap = function (remaining: number) {
             let withRoom = 0;
             for (let i = 0; i < per.length; i++) {
                 if (per[i].pref && per[i].max - per[i].usage > 0) withRoom++;

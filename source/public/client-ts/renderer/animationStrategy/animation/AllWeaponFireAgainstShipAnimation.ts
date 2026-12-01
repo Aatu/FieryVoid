@@ -22,6 +22,7 @@ import type { GameData } from '../../../types/gamedata';
 import type { Ship } from '../../../model/ship';
 import type { DisplayedDamage, FireOrder, IncomingFire } from '../../../types/entries';
 import { firstOf, valueAt } from '../../../model/accessors';
+import type { ShipIconContainer } from '../../icon/ShipIconContainer';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -78,7 +79,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         declare animations: Any[];
         declare systemDestroyedEffect: Any;
 
-        constructor(ship: Ship, shipIconContainer: Any, particleEmitterContainer: ThreeObject, gamedata: GameData, time: number, scene: ThreeObject, movementAnimations: Any, logAnimation: Any, prefire = false, opts: FireOpts = {}) {
+        constructor(ship: Ship, shipIconContainer: ShipIconContainer, particleEmitterContainer: ThreeObject, gamedata: GameData, time: number, scene: ThreeObject, movementAnimations: Any, logAnimation: Any, prefire = false, opts: FireOpts = {}) {
             super();
 
             this.gamedata = gamedata;

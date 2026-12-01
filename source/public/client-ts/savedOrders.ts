@@ -85,7 +85,7 @@ return {
 	//(DeploymentDock.js). Deployment only.
 	DOCK_KEYS: ['pendingDeployDock', 'pendingLcvDeployDock', 'forcedDeployDock'] as Any,
 
-	phaseName: function phaseName(phase: Any) {
+	phaseName: function phaseName(phase: number) {
 		switch (Number(phase)) {
 			case -1:
 				//The same split the phase header makes (gamedata.getPhasename).
@@ -214,7 +214,7 @@ return {
 		return window.savedOrders.copy(draft);
 	},
 
-	captureShip: function captureShip(ship: Ship, turn?: Any, phase?: Any) {
+	captureShip: function captureShip(ship: Ship, turn?: number, phase?: number) {
 		let rec: Any = {};
 
 		//The Movement commit sends no EW (MovementGamePhase::process stores movement and system notes
@@ -375,7 +375,7 @@ return {
 	   would quietly lose it. Every current-turn order on a gate's engine in phase 1 is one THIS
 	   client made (TacGamedata::hideSystemFireOrders strips the rest from every phase-1 payload -
 	   see ajaxInterface.getGateSignalOrders), so nothing belonging to anyone else is taken. */
-	captureGate: function captureGate(ship: Ship, turn: Any, phase: Any) {
+	captureGate: function captureGate(ship: Ship, turn: number, phase: number) {
 		if (phase !== 1 || !window.gamedata.isJumpGate(ship)) return null;
 
 		let sys: Any = {};
@@ -393,7 +393,7 @@ return {
 	/* Called by PhaseDirector at the end of every phase-strategy activation (plan §1.3). The
 	   pending draft is consumed by the first activation that has the game's data, so a later
 	   phase change in the same session never sees it. */
-	onStrategyActivated: function onStrategyActivated(gd: Any, strategy: Any) {
+	onStrategyActivated: function onStrategyActivated(gd: GameData, strategy: Any) {
 		window.savedOrders.applyPending(gd, strategy);
 		window.savedOrders.syncButton();
 		window.savedOrders.refreshPanel();
@@ -484,7 +484,7 @@ return {
 		return { ships: restored.length, skipped: skipped };
 	},
 
-	applyShip: function applyShip(ship: Ship, rec: Any, turn?: Any, phase?: Any) {
+	applyShip: function applyShip(ship: Ship, rec: Any, turn?: number, phase?: number) {
 		let skipped = 0;
 		let moved = false;
 
@@ -613,7 +613,7 @@ return {
 	     the Thought Shields' armour (amendContractValue, from doneAssignThrust). Replayed once per row.
 	   - a detaching pod carries `detached`, which the mirror, the gates and construcGamedata read.
 	   The thrusters' running totals are refreshed afterwards, by refreshMovementCaches. */
-	applyPlottedMoves: function applyPlottedMoves(ship: ShipBlueprint, moves: Any, turn?: Any) {
+	applyPlottedMoves: function applyPlottedMoves(ship: ShipBlueprint, moves: Any, turn?: number) {
 		for (let r = ship.movement.length - 1; r >= 0; r--) {
 			let row = ship.movement[r];
 			if (row && row.turn == turn && row.id == -1 && !row.preturn) ship.movement.splice(r, 1);
@@ -660,7 +660,7 @@ return {
 		return out;
 	},
 
-	sameIds: function sameIds(a: Any, b: Any) {
+	sameIds: function sameIds(a: Any, b: number[]) {
 		if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
 		let x = a.map(Number).sort(function (p, q) { return p - q; });
 		let y = b.map(Number).sort(function (p, q) { return p - q; });
@@ -673,7 +673,7 @@ return {
 	/* One system: this turn's fire orders (and, in Initial Orders, its power) become exactly the
 	   draft's - nothing at all when the draft has no record for it. Movement touches neither: only a
 	   system's settings (Hyach Specialists used while moving) come back there. */
-	applySystem: function applySystem(ship: Ship, system: ShipSystem, rec?: Any, turn?: Any, phase?: Any) {
+	applySystem: function applySystem(ship: Ship, system: ShipSystem, rec?: Any, turn?: number, phase?: number) {
 		if (phase !== 2) {
 			if (!Array.isArray(system.fireOrders)) system.fireOrders = [];
 			window.savedOrders.replaceThisTurn(system.fireOrders, turn, rec ? rec.fire : null);
@@ -700,7 +700,7 @@ return {
 		}
 	},
 
-	applyGate: function applyGate(ship: Ship, rec: Any, turn: Any, phase: Any) {
+	applyGate: function applyGate(ship: Ship, rec: Any, turn: number, phase: number) {
 		let skipped = 0;
 		if (phase !== 1) return skipped;
 
@@ -937,7 +937,7 @@ return {
 	   restore notice comes up in the same activation as the banner, so the two fade in together -
 	   and where the banner sits otherwise. Its own element, never a line inside #infowindow, which
 	   informFire reuses during replays. */
-	showNotice: function showNotice(text: Any, timeout?: Any) {
+	showNotice: function showNotice(text: string, timeout?: Any) {
 		let el = window.$("#savedOrdersNotice");
 		if (!el.length) return;
 		timeout = timeout || 5000;

@@ -130,20 +130,20 @@ return {
 	/* How many of this critical one damage target may carry. The catalogue's `meta` (when
 	   it has been fetched for this ship class) is authoritative - it is built from the PHP
 	   table - and CRIT_LIMITS is the offline mirror used before it arrives. */
-	critLimit: function critLimit(type: Any): number {
+	critLimit: function critLimit(type: string): number {
 		let meta = window.battleDamage.critMeta(type);
 		if (meta && meta.limit > 0) return meta.limit;
 		let limit = window.battleDamage.CRIT_LIMITS[type];
 		return (limit !== undefined && limit > 0) ? limit : window.battleDamage.MAX_CRIT_COUNT;
 	},
 
-	isParamCritical: function isParamCritical(type?: Any) {
+	isParamCritical: function isParamCritical(type?: string) {
 		return Object.prototype.hasOwnProperty.call(window.battleDamage.PARAM_CRITICALS, type || '');
 	},
 
 	/* A stored param: a positive integer within bounds, or 0 for "none". Mirrors
 	   PreBattleDamage::sanitiseParam. */
-	sanitiseParam: function sanitiseParam(value: Any, type: Any) {
+	sanitiseParam: function sanitiseParam(value: Any, type: string) {
 		let param = parseInt(value, 10);
 		if (!(param > 0)) return 0;
 		let spec = window.battleDamage.PARAM_CRITICALS[type];
@@ -162,7 +162,7 @@ return {
 	        critDesc has never heard of it and the row read as `OutputReduced1` instead of
 	        "Output altered by -1" (user report 2026-08-08).
 	     3. the raw class name, which is what SystemInfo falls back to as well. */
-	critLabel: function critLabel(type?: Any, critDesc?: Any, param?: Any): string {
+	critLabel: function critLabel(type?: Any, critDesc?: Any, param?: number | null): string {
 		let spec = window.battleDamage.PARAM_CRITICALS[type];
 		if (spec) return spec.label + ' ' + (parseInt(param, 10) || 0);
 		if (critDesc && critDesc[type]) return critDesc[type];
@@ -414,12 +414,12 @@ return {
 		return 'sys';
 	},
 
-	isFlightRef: function isFlightRef(kind: Any, ref: Any) {
+	isFlightRef: function isFlightRef(kind: number, ref: Any) {
 		return kind === window.battleDamage.KIND_FIGHTER
 			&& parseInt(ref, 10) === window.battleDamage.REF_FLIGHT;
 	},
 
-	getEntry: function getEntry(ship: ShipBlueprint, kind: Any, ref: Any): PreBattleEntry | null {
+	getEntry: function getEntry(ship: ShipBlueprint, kind: number, ref: Any): PreBattleEntry | null {
 		//The flight-wide critical target is SYNTHETIC - it has no bucket entry of its own,
 		//it is the union of what the ordinals carry (see REF_FLIGHT).
 		if (window.battleDamage.isFlightRef(kind, ref)) return window.battleDamage.flightCritEntry(ship);
@@ -477,7 +477,7 @@ return {
 	/* Merge {d, k} into an entry, PRESERVING any criticals it already carries.
 	   Pass d = 0 and k = 0 to clear the damage half. An entry left with nothing at
 	   all is removed, and an empty bucket with it. */
-	setEntry: function setEntry(ship: ShipBlueprint, kind: Any, ref: Any, patch?: Any): PreBattleEntry {
+	setEntry: function setEntry(ship: ShipBlueprint, kind: number, ref: Any, patch?: Any): PreBattleEntry {
 		let payload = window.battleDamage.get(ship);
 		let bucketName = window.battleDamage.bucketName(kind);
 		let bucket = payload[bucketName] || (payload[bucketName] = {});
@@ -591,7 +591,7 @@ return {
 
 	/* Remaining structure of mine #ordinal. Like a fighter it floors at 1: a mine you lost
 	   is one fewer in the bulk, not a wreck with 0 structure. */
-	mineHealth: function mineHealth(ship: ShipBlueprint, ordinal: Any) {
+	mineHealth: function mineHealth(ship: ShipBlueprint, ordinal: number) {
 		let max = window.battleDamage.mineMaxHealth(ship);
 		let entry = window.battleDamage.getEntry(ship, window.battleDamage.KIND_MINE, ordinal);
 		if (!entry) return max;
@@ -651,7 +651,7 @@ return {
 	   paramMap = {critClass: int} for the PARAM_CRITICALS classes only. A param class
 	   with no usable param is dropped: its magnitude IS the effect, so storing it at 0
 	   would carry a wound that does nothing. */
-	setCriticals: function setCriticals(ship: ShipBlueprint, kind: Any, ref: Any, critMap?: Any, paramMap?: Any): PreBattleEntry | null {
+	setCriticals: function setCriticals(ship: ShipBlueprint, kind: number, ref: number, critMap?: Any, paramMap?: Any): PreBattleEntry | null {
 		//The flight-wide target fans out to every ordinal (REF_FLIGHT). Done here rather
 		//than in the menu so the ONE door criticals enter a payload by stays one door.
 		if (window.battleDamage.isFlightRef(kind, ref)) {
@@ -849,7 +849,7 @@ return {
 
 	   Returns true when something was DISCARDED, so the caller can say so. Padding is not a
 	   loss and is never reported. */
-	onShipRebuilt: function onShipRebuilt(ship: ShipBlueprint, previousSize?: Any) {
+	onShipRebuilt: function onShipRebuilt(ship: ShipBlueprint, previousSize?: number | null) {
 		let discarded = false;
 
 		let currentSize = window.battleDamage.ordinalCount(ship);
@@ -875,7 +875,7 @@ return {
 	/* Drop every ordinal above `count`, along with the editor-only memories keyed to them.
 	   Returns true when anything was actually dropped - shrinking onto ordinals that were
 	   never damaged is not worth warning about. */
-	trimOrdinals: function trimOrdinals(ship: ShipBlueprint, count: Any) {
+	trimOrdinals: function trimOrdinals(ship: ShipBlueprint, count: number) {
 		let payload = window.battleDamage.peek(ship);
 		let bucketName = window.battleDamage.ordinalBucket(ship);
 		if (!payload || !bucketName) return false;
@@ -909,7 +909,7 @@ return {
 	   padding never overwrites. The editor-only crit/health memories are deliberately NOT
 	   copied: they describe an editing session, not the fleet, and a padded ordinal behaves
 	   exactly like a freshly loaded one without them. */
-	padOrdinals: function padOrdinals(ship: ShipBlueprint, from: Any, to: Any) {
+	padOrdinals: function padOrdinals(ship: ShipBlueprint, from: number, to: number) {
 		let payload = window.battleDamage.peek(ship);
 		let bucketName = window.battleDamage.ordinalBucket(ship);
 		if (!payload || !bucketName) return false;
@@ -1192,7 +1192,7 @@ return {
 	 * ---------------------------------------------------------------- */
 
 	/* Hole-tolerant system lookup by id. */
-	findSystem: function findSystem(ship: ShipBlueprint, id: Any) {
+	findSystem: function findSystem(ship: ShipBlueprint, id: number) {
 		if (!ship || !ship.systems) return null;
 		for (const system of valuesOf(ship.systems)) {
 			if (system && system.id == id) return system;
@@ -1215,7 +1215,7 @@ return {
 	},
 
 	/* Remaining health of fighter #ordinal, 1 .. maxhealth (never 0 — see setFighter). */
-	fighterHealth: function fighterHealth(ship: ShipBlueprint, ordinal: Any) {
+	fighterHealth: function fighterHealth(ship: ShipBlueprint, ordinal: number) {
 		let max = window.battleDamage.fighterMaxHealth(ship);
 		let entry = window.battleDamage.getEntry(ship, window.battleDamage.KIND_FIGHTER, ordinal);
 		if (!entry) return max;

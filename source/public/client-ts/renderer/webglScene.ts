@@ -188,7 +188,7 @@ export class webglScene {
         this.requestRender();
     }
 
-    zoomCamera(zoom: number, animationReady?: Any): void {
+    zoomCamera(zoom: number, animationReady?: boolean): void {
         this.zoom = zoom;
 
         if (!this.initialized) {
@@ -520,7 +520,7 @@ export class webglScene {
         }
     }
 
-    fireEvent(_eventName: Any, _payload: Any): void { }
+    fireEvent(_eventName: string, _payload: Any): void { }
 }
 
 legacyPrototype(webglScene, [

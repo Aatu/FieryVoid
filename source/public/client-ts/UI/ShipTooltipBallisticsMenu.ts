@@ -1,7 +1,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Weapon } from '../model/shipSystem';
-import type { FireOrder } from '../types/entries';
+import type { FireOrder, IncomingBallistic } from '../types/entries';
 import type { Ship } from '../model/ship';
 import { items } from '../model/accessors';
 import type { ShipIconContainer } from '../renderer/icon/ShipIconContainer';
@@ -91,7 +91,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
     // already pins shooter, weapon, firing mode and base hit chance, so members are interchangeable
     // except for their fire order ids - and those ids are exactly what a manual intercept order has
     // to name. Without them one click on "3x Missile" could not say which missile it meant.
-    function groupByOriginAndHitChange(this: ShipTooltipBallisticsMenu, ballistics: Any) {
+    function groupByOriginAndHitChange(this: ShipTooltipBallisticsMenu, ballistics: IncomingBallistic[]) {
         let listObject: Any = {};
 
         ballistics.forEach((ballistic: Any) => {
@@ -521,7 +521,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        front of the number. An inline span is exactly as wide as its text, so the dots sit under
        the "45%" and nowhere else. .hitchange keeps the classes, the tooltip and the click handler,
        so the whole column stays clickable and the delegated hover still fires. */
-    function setChanceText($hitchance: Any, text: Any) {
+    function setChanceText($hitchance: Any, text: string) {
         $hitchance.empty().append(window.jQuery('<span class="hitvalue"></span>').text(text));
     }
 
@@ -535,7 +535,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        Equal ends collapse to a single number rather than reading "93-93%". Every caller today also
        guards on lo !== hi itself, so this is belt and braces - but a range of one is never the right
        thing to print, and the caller that did print it is how this was found. */
-    function joinRange(lo?: Any, hi?: Any) {
+    function joinRange(lo?: number | null, hi?: Any) {
         if (lo === null || lo === undefined || lo === hi) return hi + '%';
         return (lo < 0) ? lo + '%-' + hi + '%' : lo + '-' + hi + '%';
     }
@@ -624,7 +624,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        again at CLICK time and declares on that: the row is re-rendered whenever the weapon
        selection changes (PhaseStrategy.onSystemDataChanged), but a row that has gone stale for any
        other reason must still do the right thing rather than fire on an answer minutes old. */
-    function makeInterceptable(this: ShipTooltipBallisticsMenu, $hitchance: Any, ready?: Any, member?: Any, declare?: Any) {
+    function makeInterceptable(this: ShipTooltipBallisticsMenu, $hitchance: Any, ready?: boolean, member?: Any, declare?: Any) {
         if (ready) $hitchance.addClass('intercept-ready');
 
         $hitchance.on('click', function (this: ShipTooltipBallisticsMenu, e: Any) {

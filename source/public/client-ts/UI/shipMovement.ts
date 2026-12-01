@@ -907,7 +907,7 @@ return {
            into a hex - then it glows on for good, or fades further and stays off (mineSweep.getModeState).
            The art has an up, so reposition counter-rotates its canvas as it does the speed figure.
            Returns whether it was drawn, so the icons astern of it can make room. */
-        drawMinesweepIcon: function drawMinesweepIcon(ship: Ship, pos: Any, dis: Any, angle: Any) {
+        drawMinesweepIcon: function drawMinesweepIcon(ship: Ship, pos: Point, dis: Any, angle: Any) {
             let icon = window.UI.shipMovement.minesweepElement;
             let state = window.mineSweep ? window.mineSweep.getModeState(ship) : null;
             if (!state) {
@@ -942,7 +942,7 @@ return {
            faint while a charge may be declared, pulsing while it waits for an enemy to be clicked, red, crosshaired and glowing once declared
            (its label names the unit), a little fainter once the run has begun. The art points the way the ship moves, so it turns with the
            movement UI. */
-        drawChargeIcon: function drawChargeIcon(ship: Ship, pos: Any, angle: Any) {
+        drawChargeIcon: function drawChargeIcon(ship: Ship, pos: Point, angle: Any) {
             let icon = window.UI.shipMovement.chargeElement;
             let state = window.shipManager.movement.getChargeState(ship);
             if (!state) {
@@ -979,7 +979,7 @@ return {
            yellow and faint while Wrath or Center of Glory may be given - a click, then an enemy unit (his wrath) or a unit of his fleet (the
            center of glory) -, pulsing while it waits for that click, red (wrath) or green (glory) and crosshaired once a unit is picked (a
            click takes it back; its label names the unit), and the same, no longer clickable, once committed this turn. */
-        drawWarLeaderIcon: function drawWarLeaderIcon(ship: Ship, pos: Any, angle: Any) {
+        drawWarLeaderIcon: function drawWarLeaderIcon(ship: Ship, pos: Point, angle: Any) {
             let icon = window.UI.shipMovement.warLeaderElement;
             let state = window.officers ? window.officers.warLeaderState(ship) : null;
             if (!state) {
@@ -1023,7 +1023,7 @@ return {
         /* The Gravitic Rotate icon (OFFICERS_PLAN.md Stage 31) for an Expert Graviton Controller's ship, in shipManager.movement.getGravRotateState's state:
            faint while the drive may be rotated - a click asks the server to roll the die -, glowing once it has been this turn (its label says
            the die; the rotation and every move before it are locked). */
-        drawGravRotateIcon: function drawGravRotateIcon(ship: Ship, pos: Any, angle: Any) {
+        drawGravRotateIcon: function drawGravRotateIcon(ship: Ship, pos: Point, angle: Any) {
             let icon = window.UI.shipMovement.gravRotateElement;
             let state = window.shipManager.movement.getGravRotateState(ship);
             if (!state) {
@@ -1051,7 +1051,7 @@ return {
         /* The Redline icon (OFFICERS_PLAN.md Stage 32) for a Redline Pilot's flight, `dis` px astern, in shipManager.movement.getRedlineState's state:
            faint while it may burn (its first order of the turn), glowing while it burns (a click takes it back while it is still the last order), and
            grey on the turn after, while the engines cool - its label then says why the flight cannot manoeuvre. Returns whether it was drawn. */
-        drawRedlineIcon: function drawRedlineIcon(ship: Ship, pos: Any, dis: Any, angle: Any) {
+        drawRedlineIcon: function drawRedlineIcon(ship: Ship, pos: Point, dis: Any, angle: Any) {
             let icon = window.UI.shipMovement.redlineElement;
             let state = window.shipManager.movement.getRedlineState(ship);
             if (!state) {

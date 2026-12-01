@@ -11,6 +11,7 @@ import type { Ship, ShipBlueprint } from '../model/ship';
 import type { Fighter, ShipSystem } from '../model/shipSystem';
 import { getSystemArray, itemAt, valuesOf } from '../model/accessors';
 import type { ShipLevelRow } from '../types/officers';
+import type { HangarUsageEntry } from '../types/system';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -676,10 +677,10 @@ return {
 
         let prices = Array.isArray(enhancement[8]) ? enhancement[8] : null;
         let isOption = Boolean(enhancement[6]);
-        let priceOf = function (idx: Any) {
+        let priceOf = function (idx: number) {
             return prices ? (Number(prices[idx]) || 0) : 0;
         };
-        let setCost = function (idx: Any) {
+        let setCost = function (idx: number) {
             target.data('enhCost', priceOf(idx));
             target.data('enhOptionCost', isOption ? priceOf(idx) : 0);
         };
@@ -1221,7 +1222,7 @@ return {
             }).join('')
             + '</div>';
 
-        let total = function (label: Any, modifier: Any, amountClass: Any) {
+        let total = function (label: string, modifier: string, amountClass: string) {
             return '<span class="buyDialogTotal' + modifier + '">'
                 + '<span class="buyDialogTotalLabel">' + label + '</span>'
                 + '<span class="buyDialogTotalValue"><span class="' + amountClass + '">0</span> pts</span>'
@@ -1407,7 +1408,7 @@ return {
        - a name cannot be repeated. */
     defaultShipName: function defaultShipName(ship: Ship) {
         let nameNumber = window.gamedata.lastShipNumber + 1;
-        let isTaken = function (name: Any) {
+        let isTaken = function (name: string) {
             for (const ship of Object.values(window.gamedata.ships || [])) {
                 if (ship.name == name) return true;
             }
@@ -1468,7 +1469,7 @@ return {
         let current = function () {
             return parseInt(input.val(), 10) || 1;
         };
-        let set = function (value: Any) {
+        let set = function (value: number) {
             input.val(Math.max(1, value));
             (window.confirm as Any).getTotalCost();
         };
@@ -1612,7 +1613,7 @@ return {
     OFFICER_LIMIT_NOTE: 'A flight may carry only one officer type.',
     OFFICER_MIX_NOTE: 'A flight may carry only one officer type - except Breaching Experts and Troop Leaders, one to a pod.',
 
-    addOfficerLimitNote: function addOfficerLimitNote(this: Any, e: Any, ship?: Any) {
+    addOfficerLimitNote: function addOfficerLimitNote(this: Any, e: Any, ship?: ShipBlueprint) {
         if (!ship) return;
         let body = (window.confirm as Any).buySectionBody(e, 'officers');
         if (!window.$(".buyRow", body).length) return;
@@ -2424,7 +2425,7 @@ return {
         let up = window.$('<span class="multi-value-step up"></span>').appendTo(stepper);
         let down = window.$('<span class="multi-value-step down"></span>').appendTo(stepper);
 
-        let nudge = function (direction: Any) {
+        let nudge = function (direction: number) {
             let step = parseInt(field.attr('step'));
             let min = parseInt(field.attr('min'));
             let max = parseInt(field.attr('max'));
@@ -2542,7 +2543,7 @@ return {
                field (or click a spinner). Step snapping only happens on commit, so typing the
                "1" of "12" into a step-6 box isn't instantly rewritten to 0 - but the pool
                readout always reflects the snapped value, since that is what will be spent. */
-            let clampRow = function (commit: Any) {
+            let clampRow = function (commit: boolean) {
                 let val = parseInt(input.val());
                 if (isNaN(val)) {
                     if (input.val() !== "") input.val(mainMin);
@@ -2710,7 +2711,7 @@ return {
 
         /* Only the row being edited is ever clamped - against what the OTHERS hold - so typing into one row can
            never pull another down under the player. A box just emptied is left alone until the player leaves it. */
-        let clampRow = function (r: Any, commit: Any) {
+        let clampRow = function (r: Any, commit: boolean) {
             let room = Math.max(0, pool - (total() - readDice(r.input)));
             let raw = r.input.val();
             if (raw === '') {
@@ -2738,7 +2739,7 @@ return {
             addLink.toggleClass('disabled', left === 0);
         };
 
-        let addRow = function (dice: Any) {
+        let addRow = function (dice: number) {
             let row = window.$('<div class="multi-value-row hpcShotRow"></div>').appendTo(rowsHolder);
             let labelBox = window.$('<span class="multi-value-label"></span>').appendTo(row);
             let label = window.$('<span class="multi-value-name"></span>').appendTo(labelBox);
@@ -2959,7 +2960,7 @@ return {
         container.append($capRow);
 
         let checks: Any[] = [];   // { lcv, lcvId, $chk }
-        function railLabel(rail: Any, idx: Any) {
+        function railLabel(rail: ShipSystem, idx: number) {
             //Location-keyed ("LCV Rail Forward 1" …), shared across all LCV dialogs.
             return window.lcvRailLabel(carrier, rail);
         }
@@ -3764,14 +3765,14 @@ return {
         window.$('<div class="multi-value-header">Launch from ' + ship.name + '</div>').prependTo(e);
         let container = window.$('<div class="multi-value-container"></div>').insertAfter(e.find('.multi-value-header'));
 
-        function launchSizeMaxFor(phpclass?: Any) {
+        function launchSizeMaxFor(phpclass?: string) {
             let lower = (phpclass || '').toLowerCase();
             if (lower.indexOf('shuttle') !== -1) return 6;
             if (lower.indexOf('breachingpod') !== -1 || lower.indexOf('breaching') !== -1) return 2;
             if (lower.indexOf('superheavy') !== -1 || lower.indexOf('shf') !== -1) return 3;
             return 12;   //no-split: a docked flight relaunches up to its full size
         }
-        function locationPrefixFor(loc: Any) {
+        function locationPrefixFor(loc: number) {
             let l = parseInt(loc, 10);
             if (l === 0) return 'Main';
             if (l === 1) return 'Front';
@@ -3864,7 +3865,7 @@ return {
             return out;
         }
         // Craft this row charges to each bay it draws from, for a given value k.
-        function chargesForRow(rd: Any, k: Any) {
+        function chargesForRow(rd: Any, k: number) {
             if (k <= 0) return {};
             if (rd.dockedFlightId > 0 && rd.occBays && rd.occBays.length) {
                 return distributeDockedCharge(rd, k);
@@ -4118,7 +4119,7 @@ return {
                     function renumberSplit(this: Any) {
                         splitRows.find('.launchSplitFlightLabel').each(function (this: Any, idx: Any) { window.$(this).text('Flight ' + (idx + 1)); });
                     }
-                    function addSplitRow(val: Any) {
+                    function addSplitRow(val: number) {
                         let srow = window.$('<div class="multi-value-row launchSplitFlightRow"></div>').appendTo(splitRows);
                         window.$('<span class="multi-value-label"><span class="multi-value-name launchSplitFlightLabel">Flight</span></span>').appendTo(srow);
                         let siw = window.$('<div style="display:flex; align-items:center;"></div>').appendTo(srow);
@@ -4481,7 +4482,7 @@ return {
                 window.$(this).text('Flight ' + (idx + 1));
             });
         }
-        function addFlightRow(preset: Any) {
+        function addFlightRow(preset: number) {
             let row = window.$('<div class="multi-value-row bombFlightRow"></div>').appendTo(flightRowsHolder);
             window.$('<span class="multi-value-label"><span class="multi-value-name bombFlightLabel">Flight</span> <span class="multi-value-max">(Max: ' + cap + ')</span></span>').appendTo(row);
             let inp = window.$('<input type="number" class="multi-value-input bombFlightInput" value="' + Math.max(0, parseInt(preset, 10) || 0) + '" min="0" max="' + cap + '">').appendTo(row);
@@ -4569,7 +4570,7 @@ return {
         e.appendTo("body").fadeIn(250);
     },
 
-    hangarDock: function hangarDock(this: Any, flight?: Any) {
+    hangarDock: function hangarDock(this: Any, flight?: ShipBlueprint) {
         if (!flight || !flight.flight) return;
         if (typeof window.findEligibleCarriersForDock !== 'function') return;
 
@@ -4780,7 +4781,7 @@ return {
         // Atomically rewrite this flight's dock allocation across all hangars in
         // the map. Touches EVERY hangar (even those receiving 0) so "set to 0"
         // clears the prior queue entry rather than leaving a stale order.
-        function replaceDockOrdersForFlight(flight: Any, newOrdersByHangar: Any) {
+        function replaceDockOrdersForFlight(flight: ShipBlueprint, newOrdersByHangar: Any) {
             let flightId = parseInt(flight.id, 10);
             newOrdersByHangar.forEach(function (count: Any, hangar: ShipSystem) {
                 if (!Array.isArray(hangar.pendingDockOrders)) hangar.pendingDockOrders = [];
@@ -4852,10 +4853,10 @@ return {
         // boxes named in its occupancy for THIS bay — its full roster, even though its
         // live flightSize is smaller. Mirrors the server usageCountFor. Non-occupancy
         // entries count flightSize × per-craft. Catapults count craft 1:1.
-        let entryBoxesIn = function (sys: Any, e: Any) {
+        let entryBoxesIn = function (sys: ShipSystem, e: HangarUsageEntry) {
             if (!isCatapultSys(sys) && Array.isArray(e.occupancy)) {
                 let b = 0, bayId = parseInt(sys.id, 10);
-                e.occupancy.forEach(function (occ: Any) { if (parseInt(occ.systemId, 10) === bayId) b += parseInt(occ.boxes || 0, 10); });
+                e.occupancy.forEach(function (occ) { if (parseInt(occ.systemId, 10) === bayId) b += parseInt(occ.boxes || 0, 10); });
                 return b;
             }
             let n = parseInt(e.flightSize || 1, 10);
@@ -4866,7 +4867,7 @@ return {
         // count — so a 4-of-6 Warrior queued dock holds 6 boxes. When the flight is
         // split across bays we scale THIS bay's slice by roster/active so the boxes
         // summed over all its bays equal the roster (no per-bay double-count).
-        let craftBoxesIn = function (sys: Any, count: Any, unitSize: Any, orderFlightId?: Any) {
+        let craftBoxesIn = function (sys: Any, count: Any, unitSize: Any, orderFlightId?: number) {
             let n = parseInt(count || 0, 10);
             if (orderFlightId != null) {
                 let of = window.gamedata.getShip(orderFlightId);
@@ -5367,7 +5368,7 @@ return {
         // launch+land budget maps. Capacity is in BOXES (unitSize<1 craft cost
         // >1 box each); the launch+land budget is in CRAFT. Returns
         // [{hangar, count}] or [] if combined capacity can't hold the flight.
-        function distributeFlightAcrossBays(flight: Ship, count: Any) {
+        function distributeFlightAcrossBays(flight: Ship, count: number) {
             let u = flight ? parseFloat(flight.unitSize) : 1;
             //per-craft boxes: >1 superheavy, fractional 0.5 ultralight, else 1.
             let perCraftBoxes = (u > 0 && u < 1) ? Math.ceil(1 / u) : (u > 1 ? 1 / u : 1);
@@ -5494,7 +5495,7 @@ return {
         // on $carrier. Mirrors the per-flight Dock dialog's
         // replaceDockOrdersForFlight but scoped to a single carrier so we
         // don't disturb queues a player may have set up on OTHER carriers.
-        function stripFlightFromCarrier(carrier: Any, flight: Any) {
+        function stripFlightFromCarrier(carrier: ShipBlueprint, flight: Any) {
             let fid = parseInt(flight.id, 10);
             if (!Array.isArray(carrier.systems)) return;
             carrier.systems.forEach(function (sys: ShipSystem) {
@@ -6022,7 +6023,7 @@ return {
         // auto-distribute rows — their plan never overflows by construction and
         // the server re-validates per-bay capacity at commit time, so counting
         // them in the single-hangar rejection would false-positive.
-        function computePerHangarUsage(forDisplay?: Any) {
+        function computePerHangarUsage(forDisplay?: boolean) {
             let perHangar = new Map();
             rowData.forEach(function ($row) {
                 if (!$row.find('.deployDockCheck').is(':checked')) return;
@@ -6130,7 +6131,7 @@ return {
 
         function hangarLabelByIdFor(carrier: Ship, hangarId: Any) { return window.HangarShared.hangarLabelByIdFor(carrier, hangarId); }
 
-        function queueDeployStartOrder(hangar: ShipSystem, flight: Ship, carrier: Any) {
+        function queueDeployStartOrder(hangar: ShipSystem, flight: Ship, carrier: ShipBlueprint) {
             if (!Array.isArray(hangar.pendingDeployStartOrders)) hangar.pendingDeployStartOrders = [];
             hangar.pendingDeployStartOrders.push({ flightId: parseInt(flight.id, 10) });
             hangar.pendingDeployStartOrdersDirty = true;
@@ -6293,7 +6294,7 @@ return {
         let availLabel = transferLocked ? window.$() : window.$('<div class="hBlasterSectionLabel hBlasterAvailLabel">Available next targets</div>').appendTo(container);
         let availHolder = transferLocked ? window.$() : window.$('<div class="hBlasterList hBlasterAvailList"></div>').appendTo(container);
 
-        function makeRow(this: Any, rd: Any, idx: Any) {
+        function makeRow(this: Any, rd: Any, idx: number) {
             let row = window.$('<div class="multi-value-row hBlasterRow' + (rd.isInitial ? ' hBlasterInitial' : '') + '"></div>');
             row.data('hbRow', rd);
 
@@ -6537,7 +6538,7 @@ return {
 
         // Split rows[] into the pinned initial target's flag + the transfer queue
         // (rows[1..]) for the callback.
-        function buildResult(cancelled?: Any) {
+        function buildResult(cancelled?: boolean) {
             let queue: Any[] = [];
             let initialOnStructure = false;
             rows.forEach(function (rd) {

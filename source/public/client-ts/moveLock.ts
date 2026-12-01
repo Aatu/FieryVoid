@@ -70,7 +70,7 @@ return {
 	   turn's rows go with it as a JSON STRING inside the body (mineSweep.js' T12: the endpoint decodes the body as an array, which
 	   would turn every {} into [] - and it stores the rows as they come). The answer's rows replace the unit's own, and done(reply,
 	   ship) follows. The blocking overlay reads `label` meanwhile. false when another order is still out. */
-	ask: function ask(url: Any, ship?: Any, label?: Any, done?: Any) {
+	ask: function ask(url: string, ship?: Ship, label?: string, done?: Any) {
 		if (window.moveLock.inFlight || !ship) return false;
 		let moves: Any[] = [];
 		for (let i = 0; i < ship.movement.length; i++) {
@@ -102,7 +102,7 @@ return {
 		return true;
 	},
 
-	onReply: function onReply(shipId: Any, reply: Any, done?: Any) {
+	onReply: function onReply(shipId: number, reply: Any, done?: Any) {
 		window.moveLock.inFlight = null;
 		if (window.savedOrders && typeof window.savedOrders.hideOverlay === "function") window.savedOrders.hideOverlay();
 
@@ -121,7 +121,7 @@ return {
 	},
 
 	//The lock's rows in place of the unit's own - Save Orders' applyPlottedMoves (sparse assignedThrust, contraction, detach)
-	apply: function apply(ship: ShipBlueprint, rows: Any, turn: Any) {
+	apply: function apply(ship: ShipBlueprint, rows: Any, turn: number) {
 		window.savedOrders.applyPlottedMoves(ship, window.moveLock.playerRows(rows, turn), turn);
 		window.savedOrders.refreshMovementCaches(ship);
 		window.webglScene.customEvent("ShipMovementChanged", { ship: ship });
@@ -157,7 +157,7 @@ return {
 
 	/* The player's own rows among `moves` - the shape a Save Orders draft keeps (id -1, not preturn, committed). Rows the server
 	   sent stay where the load put them. */
-	playerRows: function playerRows(moves: Any, turn?: Any) {
+	playerRows: function playerRows(moves: Any, turn?: number) {
 		let out: Any[] = [];
 		if (!Array.isArray(moves)) return out;
 		for (let i = 0; i < moves.length; i++) {

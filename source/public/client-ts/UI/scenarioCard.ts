@@ -189,7 +189,7 @@ export function createScenarioCard() {
     ruleChips: function ruleChips(rules: Any, options: Any) {
         let r = rules || {};
         let chips: Any[] = [];
-        let add = function (kind: Any, text: Any) { chips.push({ kind: kind, text: text }); };
+        let add = function (kind: string, text: string) { chips.push({ kind: kind, text: text }); };
         let count = function (value: Any) { return Math.max(0, parseInt(value, 10) || 0); };
 
         if (options && options.isPrivate) add("private", "Private Game");

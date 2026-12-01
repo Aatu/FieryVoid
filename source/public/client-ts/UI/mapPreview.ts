@@ -97,7 +97,7 @@ export function createMapPreview() {
         [240, 230, 60], [51, 173, 255], [230, 40, 230], [255, 80, 80]
     ],
 
-    teamColor: function teamColor(team: Any, teamCount: Any) {
+    teamColor: function teamColor(team: Any, teamCount: number) {
         if (teamCount <= 2) return (team == 1) ? window.mapPreview.RELATIVE.own : window.mapPreview.RELATIVE.enemy;
         let palette = window.mapPreview.TEAM_COLORS_MULTI;
         return palette[(team - 1) % palette.length];
@@ -203,11 +203,11 @@ export function createMapPreview() {
         let mapW = mapWidth * scale, mapH = mapHeight * row * scale;
         let left = (width - mapW) / 2, top = (height - mapH) / 2;
         let centerX = left + mapW / 2, centerY = top + mapH / 2;
-        let snap = function (v: Any) { return Math.round(v * ratio) / ratio; }; //a 1px line (ratio device px) centred here is sharp
+        let snap = function (v: number) { return Math.round(v * ratio) / ratio; }; //a 1px line (ratio device px) centred here is sharp
 
         //Hex column x -> canvas. The map's true centre is half a hex left of x = 0 (plan §12.3), so
         //x sits half a hex right of where the box would put it; y runs up the map, in rows.
-        let toX = function (x: Any) { return centerX + (x + 0.5) * scale; };
+        let toX = function (x: number) { return centerX + (x + 0.5) * scale; };
         let toY = function (y: Any) { return centerY - y * row * scale; };
         //Hex (q, r) -> canvas: an odd row sits half a hex left (fromHexToGame).
         let hexToCanvas = function (q: Any, r: Any) {
@@ -330,7 +330,7 @@ export function createMapPreview() {
        as one path and one stroke, so an edge two hexes share is no darker than the rest. Pointy-top
        hexes `scale` wide, a corner at the top and bottom. The lines thin as the hexes shrink on the
        biggest maps, so the grid stays a texture under the zones rather than a mesh over them. */
-    paintHexGrid: function paintHexGrid(ctx: Any, scale: Any, cols: Any, rows: Any, hexToCanvas: Any) {
+    paintHexGrid: function paintHexGrid(ctx: Any, scale: number, cols: number, rows: number, hexToCanvas: Any) {
         let radius = scale / Math.sqrt(3); //centre to corner
         let corners: Any[] = [];
         let k: Any;   //legacy: one function-level `var k`, reused by the inner loop below
@@ -359,7 +359,7 @@ export function createMapPreview() {
        map template's dust, which joins it then. Before that (Create Game) a 50% / 25% clump has no hexes
        yet, so it is shown by its size and place alone: an ellipse of that share of the map round the
        centre, dashed because the real edge will wander. `box` is the map's centre and size on the canvas. */
-    paintDust: function paintDust(ctx: Any, scale: Any, zone: Any, layout: Any, box: Any, toCanvas: Any) {
+    paintDust: function paintDust(ctx: Any, scale: number, zone: Any, layout: Any, box: Any, toCanvas: Any) {
         let coverage = window.mapPreview.dustCoverage(zone);
         let fill = "rgba(" + window.mapPreview.COLORS.dust + ", " + window.mapPreview.DUST_ALPHA + ")";
 
@@ -454,7 +454,7 @@ export function createMapPreview() {
        marker big enough to carry one gets the mockup's halo - a fainter ring INSIDE the unit's
        footprint, so a moon still reads at its true size. Meteor fields: fainter, no halo. A
        template's dust is not a marker: paintDust draws it as dust. */
-    paintTerrain: function paintTerrain(ctx: Any, scale: Any, layout: Any, toCanvas: Any) {
+    paintTerrain: function paintTerrain(ctx: Any, scale: number, layout: Any, toCanvas: Any) {
         if (!layout || !layout.units) return;
 
         let grey = window.mapPreview.COLORS.terrain;

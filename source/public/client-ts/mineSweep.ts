@@ -46,6 +46,7 @@
 import type { Ship } from './model/ship';
 import type { MovementEntry } from './types/entries';
 import type { GameData } from './types/gamedata';
+import type { MovementPhaseStrategy } from './renderer/phaseStrategy/MovementPhaseStrategy';
 type Any = any;
 
 export function createMineSweep() {
@@ -218,7 +219,7 @@ return {
 
 	/* Every plotted action and every undo, through MovementPhaseStrategy.onShipMovementChanged. Undo
 	   never sends anything: a step taken back before its request left was never asked about. */
-	onMovementChanged: function onMovementChanged(ship: Ship, strategy?: Any) {
+	onMovementChanged: function onMovementChanged(ship: Ship, strategy?: MovementPhaseStrategy) {
 		if (strategy) window.mineSweep.strategy = strategy;
 		if (window.mineSweep.interrupting || !ship) return;
 		if (!window.mineSweep.isSweeper(ship)) return;
@@ -233,7 +234,7 @@ return {
 		window.mineSweep.schedule(window.mineSweep.DEBOUNCE_MS);
 	},
 
-	schedule: function schedule(delay: Any) {
+	schedule: function schedule(delay: number) {
 		clearTimeout(window.mineSweep.timer);
 		window.mineSweep.timer = setTimeout(window.mineSweep.flush, delay);
 	},
@@ -299,7 +300,7 @@ return {
 
 	/* ============================== THE ANSWER ============================== */
 
-	onReply: function onReply(shipId: Any, reply: Any) {
+	onReply: function onReply(shipId: number, reply: Any) {
 		window.mineSweep.inFlight = null;
 
 		/* The unit committed, or the phase or turn moved on, while the request was out (T17). The
@@ -618,7 +619,7 @@ return {
 
 	/* The player's own plotted rows among those stored - the shape a Save Orders draft keeps (id -1,
 	   not preturn, committed). Rows the server sent stay where the load put them. */
-	playerRows: function playerRows(moves: Any, turn?: Any) {
+	playerRows: function playerRows(moves: Any, turn?: number) {
 		let out: Any[] = [];
 		if (!Array.isArray(moves)) return out;
 		for (let i = 0; i < moves.length; i++) {
@@ -630,7 +631,7 @@ return {
 		return out;
 	},
 
-	hexPositions: function hexPositions(moves?: Any, turn?: Any) {
+	hexPositions: function hexPositions(moves?: Any, turn?: number) {
 		let out: Any[] = [];
 		for (let i = 0; i < (moves || []).length; i++) {
 			let move = moves[i];

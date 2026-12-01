@@ -116,7 +116,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     let DRAG_SLOP = 3;     // px of movement before a press on the head becomes a drag
     let MINUS = '−';  // a real minus sign: "−15", not "-15", in every chip and cell
 
-    function clamp(value: Any, low: Any, high: Any) {
+    function clamp(value: Any, low: number, high: number) {
         if (high < low) return low;
         return Math.min(Math.max(value, low), high);
     }
@@ -727,7 +727,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         };
     }
 
-    function chip(chips: Any, text: Any, family: Any, extra?: Any) {
+    function chip(chips: Any, text: Any, family: string, extra?: Any) {
         let entry: Any = { text: text, family: family };
         if (extra) {
             if (extra.title) entry.title = extra.title;
@@ -1136,7 +1136,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         });
     }
 
-    function buildFlightFacing(source: Any, ship: Ship) {
+    function buildFlightFacing(source: Ship, ship: Ship) {
         let arcs = profileArcsAt(source, ship);
         if (!arcs || !arcs.length) return null;
         return {
@@ -1146,7 +1146,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         };
     }
 
-    function buildFacing(source: Any, ship: Ship) {
+    function buildFacing(source: Ship, ship: Ship) {
         if (ship.flight) return buildFlightFacing(source, ship);
         //An OSAT has only a Primary (see PROFILE_ARCS) - its armour arcs still pick the profile a shot meets.
         if (ship.osat && !(ship.outerSections && ship.outerSections.length)) return buildFlightFacing(source, ship);
@@ -1209,7 +1209,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     /* One EW value, as the card prints it. Today's tooltip figures where it had one (OEW raw, DIST
        per third/quarter, BDEW x0.25); the ship window's getAmount for the rows the tooltip never
        printed (SDEW). `source` is the unit spending, `target` the unit it is spent on. */
-    function ewValue(type: Any, source: Any, target?: Any) {
+    function ewValue(type: string, source: Any, target?: Any) {
         switch (type) {
             /*case 'DEW': return ew.getDefensiveEW(source);*/
             case 'CCEW': return window.ew.getCCEW(source);
@@ -1228,7 +1228,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         }
     }
 
-    function ewRow(type: Any, value: Any) {
+    function ewRow(type: string, value: Any) {
         return { type: type, value: value };
     }
 
@@ -1256,7 +1256,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     function critStats(ship: Ship) {
         let criticals = window.shipManager.criticals;
         let inForce = function (system: ShipSystem) { return system ? criticals.getAllCriticals(system) : []; };
-        let hasAny = function (system: ShipSystem, classes: Any) {
+        let hasAny = function (system: ShipSystem, classes: string[]) {
             return inForce(system).some(function (crit: CriticalEntry) { return classes.indexOf(crit.phpclass) !== -1; });
         };
         let matches = function (system: ShipSystem, pattern: Any) {
@@ -1523,7 +1523,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     }
 
     //An <img> that falls back to the plain PNG when the WebP twin is not on the server yet.
-    function iconImg(this: Any, name: Any, className: Any) {
+    function iconImg(this: Any, name: Any, className: string) {
         let fallback = 'img/' + name + '.png';
         return window.jQuery('<img alt="">').addClass(className).attr('src', iconUrl(name))
             .on('error', function (this: ShipTooltip) {
@@ -1975,13 +1975,13 @@ export function createShipTooltip(): ShipTooltipConstructor {
         return count;
     }
 
-    function primaryLabel(count: Any) {
+    function primaryLabel(count: number) {
         if (count === 1) return 'Target selected weapon';
         //return count > 1 ? 'Target ' + count + ' weapons' : 'Target weapons';
         return 'Target selected weapons';
     }
 
-    function primaryButton(this: ShipTooltip, buttonData: Any, count: Any) {
+    function primaryButton(this: ShipTooltip, buttonData: Any, count: number) {
         let menu = this.menu;
         let label = buttonData.label ? captionOf(buttonData, menu) : primaryLabel(count);
         let element = window.jQuery('<button type="button" class="fv-shipcard__fire"></button>').attr('data-action', buttonData.className);
@@ -2028,7 +2028,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     }
 
     //The box an EW type's rows belong in, made if the model did not draw one.
-    function ensureSection(this: ShipTooltip, key: Any) {
+    function ensureSection(this: ShipTooltip, key: string) {
         let body = this.element.find('.fv-shipcard__body');
         if (key === 'relew') {
             //EW spent ON this unit: the From section's last rows (user 2026-11-18). With no From
@@ -2055,7 +2055,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         return section;
     }
 
-    function findOrMakeEwRow(this: ShipTooltip, group: Any) {
+    function findOrMakeEwRow(this: ShipTooltip, group: string) {
         let type = EW_TYPE[group];
         if (!type) return null;
         let row = this.element.find('.fv-shipcard__ewr[data-ew="' + group + '"]');
@@ -2083,7 +2083,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         return row;
     }
 
-    function attachStepper(this: ShipTooltip, row: Any, group: Any, halves: Any) {
+    function attachStepper(this: ShipTooltip, row: Any, group: string, halves: Any) {
         let self = this;
         let type = EW_TYPE[group] || { label: group };
         row.addClass('fv-shipcard__ewr--live');

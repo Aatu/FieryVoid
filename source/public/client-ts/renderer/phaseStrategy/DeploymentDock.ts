@@ -167,7 +167,7 @@ export function createDeploymentDock() {
     // fighter could dock into a turn-2 carrier (user report, game 4302). Slot identity is not a
     // substitute: a base or OSAT always arrives on turn 1 (BaseShip::getTurnDeployed) even in a
     // late slot, so one slot can legitimately hold two different arrival turns.
-    function arrivesOnSameTurn(a: Any, b: Any) {
+    function arrivesOnSameTurn(a: Ship, b: Any) {
         return window.shipManager.getTurnDeployed(a) === window.shipManager.getTurnDeployed(b);
     }
 
@@ -520,7 +520,7 @@ export function createDeploymentDock() {
     // shipTooltipFireMenu (game.php-only).
     //
     // Deployment-phase uses pendingDeployStartOrders instead of pendingDockOrders.
-    function customFighterRemainingFor(carrier: Ship, name?: Any, ownFlightId?: Any) {
+    function customFighterRemainingFor(carrier: Ship, name?: string, ownFlightId?: number) {
         if (!name) return Infinity;
         if (!carrier.customFighter || !carrier.customFighter[name]) return 0;
         let declared = parseInt(carrier.customFighter[name], 10);
@@ -553,7 +553,7 @@ export function createDeploymentDock() {
     // combat category (Hunter-Killers): ship.fighters[category] minus what's docked
     // (stored entries stamped hangarType=category) and pending across all bays.
     // Infinity for shared (size/shuttle) categories — no per-category gate there.
-    function categoryCapRemainingFor(carrier: Ship, category: Any, ownFlightId: Any) {
+    function categoryCapRemainingFor(carrier: Ship, category: string, ownFlightId: number) {
         if (!isCustomCombatCategory(category)) return Infinity;
         let cat = String(category).toLowerCase().trim();
         let declared = 0;
@@ -747,7 +747,7 @@ export function createDeploymentDock() {
     // Boxes free in $bay for a deploy-docking ship. hangarFreeBoxes is already the answer for
     // anything - effectiveHangarBoxes nets out the ships held or queued - so only $reclaimShipId's
     // OWN queued boxes are handed back, for a re-open or a re-route.
-    function bayFreeDeployBoxes(bay: ShipSystem, reclaimShipId?: Any) {
+    function bayFreeDeployBoxes(bay: ShipSystem, reclaimShipId?: number) {
         let free = hangarFreeBoxes(bay);
         if (reclaimShipId != null && Array.isArray(bay.pendingBayShipDeployStartOrders)) {
             bay.pendingBayShipDeployStartOrders.forEach(function (o: Any) {
