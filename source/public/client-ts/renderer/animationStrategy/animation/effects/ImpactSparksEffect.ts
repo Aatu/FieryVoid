@@ -55,7 +55,7 @@ export class ImpactSparksEffect {
         }
     }
 
-    render(now?: number, total?: number, last?: number, delta?: number, zoom?: unknown, back?: unknown, paused?: unknown): void {
+    render(now: number, total: number, last: number, delta: number, zoom: unknown, back: unknown, paused: unknown): void {
         this.emitterContainer.render(now, total, last, delta, zoom, back, paused);
     }
 

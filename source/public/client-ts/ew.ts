@@ -99,7 +99,7 @@ return {
     /* Which EW types come out of the flight pool rather than out of the Offensive Bonus. Exactly
        two: OEW is what a Mapmaker allocates, DEW is what the remainder becomes at commit.
        "Detect Mines" is deliberately absent - it is the OTHER pool. */
-    isFlightEwType: function isFlightEwType(type?: Any) {
+    isFlightEwType: function isFlightEwType(type: Any) {
         return type === 'OEW' || type === 'DEW';
     },
 
@@ -136,7 +136,7 @@ return {
        flight without a pool) and EW::clampFlightEw drops it server-side either way - but the
        two-pool rule has to hold HERE, where the arithmetic is, not only at the two places that
        currently happen to guard it. */
-    getEwLeftFor: function getEwLeftFor(ship: Ship, type?: Any, target?: Any) {
+    getEwLeftFor: function getEwLeftFor(ship: Ship, type: Any, target?: Any) {
         if (ship && ship.flight && window.ew.isFlightEwType(type)) return window.ew.getFlightEwLeft(ship);
         //Kirishiac ELINT Sensor Modules: two pools, and OEW's depends on its target - see below
         if (window.ew.hasElintModules(ship)) return window.ew.getElintModuleEwLeftFor(ship, type, target);
@@ -211,7 +211,7 @@ return {
        ship's facing and mirrored when it is rolled (the server's getBearingOnUnit mirrors the bearing
        instead, which is the same test). Whether the module is live is the caller's question.
        ⚠️ MIRROR of KirishiacElintModule::coversUnit. */
-    elintModuleCovers: function elintModuleCovers(ship: Ship, module?: Any, unit?: Any) {
+    elintModuleCovers: function elintModuleCovers(ship: Ship, module: Any, unit?: Any) {
         if (!unit) return false;
         if (unit.id === ship.id) return true;
         return window.weaponManager.isOnWeaponArc(ship, unit, module);
@@ -262,7 +262,7 @@ return {
     },
 
     //augmenting paths, one point at a time; a step that cannot be carried in full is rolled back
-    elintMaxFlow: function elintMaxFlow(rows?: Any, reach?: Any, capacity?: Any, steps?: Any) {
+    elintMaxFlow: function elintMaxFlow(rows: Any, reach: Any, capacity: Any, steps: Any) {
         let flow = rows.map(function () { return capacity.map(function () { return 0; }); });
         let used = capacity.map(function () { return 0; });
         for (let i = 0; i < rows.length; i++) {
@@ -284,7 +284,7 @@ return {
     },
 
     //breadth-first from row `start` over the sinks; a full sink hands the search on to the rows drawing on it
-    elintFindPath: function elintFindPath(start?: Any, reach?: Any, flow?: Any, capacity?: Any, used?: Any) {
+    elintFindPath: function elintFindPath(start: Any, reach: Any, flow: Any, capacity: Any, used: Any) {
         let parent: Any = {}; //sink -> [previous sink or -1, the row that moves a point onto this sink]
         let queue: Any[] = [];
         let k;
@@ -321,7 +321,7 @@ return {
     /* R10, refined by the user 2026-10-08: an area function (BDEW, Detect Stealth) reaches `unit` with
        only the points of the modules whose arc holds it - modules add up only where arcs overlap. The
        ship itself sits on every module. ⚠️ MIRROR of ElintModules::areaPointsReaching. */
-    getElintAreaPointsReaching: function getElintAreaPointsReaching(elint?: Any, unit?: Any, type?: Any) {
+    getElintAreaPointsReaching: function getElintAreaPointsReaching(elint: Any, unit?: Any, type?: Any) {
         if (!unit) return 0;
         if (!window.ew.getEWByType(type, elint)) return 0; //nothing of this type: no routing to run (every hit-chance preview asks)
         let routing = window.ew.routeElintModuleRows(elint);
@@ -371,7 +371,7 @@ return {
        on a unit in arc, never on one out of it. An ELINT function is never paid late (EW Detector
        window): late points come out of DEW, i.e. the scanner, which may not pay for one (R8) - and
        nothing moves onto the modules late either. */
-    getElintModuleEwLeftFor: function getElintModuleEwLeftFor(ship: Ship, type?: Any, target?: Any) {
+    getElintModuleEwLeftFor: function getElintModuleEwLeftFor(ship: Ship, type: Any, target?: Any) {
         let scannerLeft = window.ew.getEWLeft(ship);
         if (window.gamedata.gamephase != 1) return window.ew.ELINT_MODULE_ONLY[type] ? 0 : scannerLeft;
         let split = window.ew.getElintModuleSplit(ship);
@@ -455,7 +455,7 @@ return {
         return Math.max(0, listed);
     },
 
-    isTargetDistByOtherElint: function isTargetDistByOtherElint(elint: Ship, target?: Any) {
+    isTargetDistByOtherElint: function isTargetDistByOtherElint(elint: Ship, target: Any) {
         for (const ship of window.gamedata.ships || []) {
 
             //if(ship.faction == elint.faction && ship.id != elint.id){
@@ -570,7 +570,7 @@ return {
         return amount;
     },
 
-    getEWByType: function getEWByType(type?: Any, ship?: Any, target?: Any): number {
+    getEWByType: function getEWByType(type: Any, ship: Any, target?: Any): number {
         for (const entry of ship.EW || []) {
             if (entry.turn != window.gamedata.turn) continue;
             if (target && entry.targetid != target.id) continue;
@@ -850,7 +850,7 @@ return {
         return !!(ship && window.shipManager && window.shipManager.isDockingRider(ship));
     },
 
-    AssignOEW: function AssignOEW(selected: Ship, ship?: Any, type?: Any) {
+    AssignOEW: function AssignOEW(selected: Ship, ship: Any, type?: Any) {
         if (!type) type = "OEW";
 
         //Stage 19: the rider spends nothing, and nothing may be spent AT it. The menu hides these
@@ -921,7 +921,7 @@ return {
         window.webglScene.customEvent("ShipEwChanged", { ship: selected });
     },
 
-    buttonAssignEW: function buttonAssignEW(this: Any, e?: Any) {
+    buttonAssignEW: function buttonAssignEW(this: Any, e: Any) {
         e = window.$(this).parent(); //legacy re-declared the parameter with var: same variable
         let ship = e.data("ship");
         let entry = e.data("EW");
@@ -997,7 +997,7 @@ return {
         window.webglScene.customEvent("ShipEwChanged", { ship: ship });
     },
 
-    buttonDeassignEW: function buttonDeassignEW(this: Any, e?: Any) {
+    buttonDeassignEW: function buttonDeassignEW(this: Any, e: Any) {
         /* Stage 10B RELAXED THIS GATE, and only this far: Initial Orders is unchanged, and the
            Pre-Firing/Firing window opens only for a unit that has actually spent a saved point,
            which is what ew.canDeallocateEwNow answers. It still refuses once the player has
@@ -1034,7 +1034,7 @@ return {
         window.webglScene.customEvent("ShipEwChanged", { ship: ship });
     },
 
-    deassignEW: function deassignEW(ship: Ship, entry?: Any) {
+    deassignEW: function deassignEW(ship: Ship, entry: Any) {
         let amount = 1;
         let mod = 0;
         if (window.shipManager.hasSpecialAbility(ship, "ConstrainedEW")) mod += 1;//Mindrider ships have less efficient ELINT abilities - DK 19.07.24.     
@@ -1070,7 +1070,7 @@ return {
     },
     /* The range of an ELINT function from `elint`: `base` hexes, or an Expert ELINT Officer's 25% more (OFFICERS_PLAN.md Stage 20 -
        officers.elintRange, off the numbers the server publishes to every viewer). Every ELINT range test below asks it. */
-    elintRange: function elintRange(elint?: Any, base?: Any) {
+    elintRange: function elintRange(elint: Any, base: Any) {
         return window.officers ? window.officers.elintRange(elint, base) : base;
     },
 
@@ -1386,7 +1386,7 @@ return {
        floor((quarters + 1) / 4):
          1 -> 4q -> 1      4 -> 16q -> 4      5 -> 18q -> 4      8 -> 24q -> 6
          9 -> 25q -> 6    10 -> 26q -> 6     11 -> 27q -> 7     12 -> 28q -> 7   */
-    savedEwAllowanceFromDetectors: function savedEwAllowanceFromDetectors(count?: Any) {
+    savedEwAllowanceFromDetectors: function savedEwAllowanceFromDetectors(count: Any) {
         count = parseInt(count, 10) || 0;
         if (count <= 0) return 0;
 

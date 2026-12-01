@@ -145,7 +145,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
             this.duration += 1000;
         }
 
-        override render(now?: number, total?: number, last?: number, delta?: number, zoom?: unknown, back?: unknown, paused?: unknown): void {
+        override render(now: number, total: number, last: number, delta: number, zoom: unknown, back: unknown, paused: unknown): void {
             this.animations.forEach(function (animation) {
                 animation.render(now, total, last, delta, zoom, back, paused);
             });
@@ -389,7 +389,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
 
             return {
                 playedPullSound: false,
-                render: function (this: { playedPullSound: boolean }, now?: number, total?: number, last?: number, delta?: number, zoom?: unknown, back?: unknown, paused?: unknown) {
+                render: function (this: { playedPullSound: boolean }, now: number, total: number, last: number, delta: number, zoom: unknown, back?: unknown, paused?: unknown) {
                     if ((total as number) >= startTime && !this.playedPullSound && gamedata.playAudio && !paused && !back) {
                         try {
                             const TorpedoEffect = (window as Any).TorpedoEffect;
@@ -432,7 +432,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                     time: startTime
                 }) : null;
                 return {
-                    render: function (now?: number, total?: number, last?: number, delta?: number, zoom?: unknown, back?: unknown, paused?: unknown) {
+                    render: function (now: number, total: number, last: number, delta: number, zoom: unknown, back: unknown, paused: unknown) {
                         _laser.render(now, total, last, delta, zoom, back, paused);
                         if (_laserSparks) _laserSparks.render(now, total, last, delta, zoom, back, paused);
                     },
@@ -473,7 +473,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
 
                     return {
                         playedImpactSound: false,
-                        render: function (this: { playedImpactSound: boolean }, now?: number, total?: number, last?: number, delta?: number, zoom?: unknown, back?: unknown, paused?: unknown) {
+                        render: function (this: { playedImpactSound: boolean }, now: number, total: number, last: number, delta: number, zoom: unknown, back?: unknown, paused?: unknown) {
                             explosion.render(now, total, last, delta, zoom, back, paused);
                             if ((total as number) >= startTime && !this.playedImpactSound && gamedata.playAudio && !paused && !back) {
                                 try {

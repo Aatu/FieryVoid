@@ -27,7 +27,7 @@ export interface ParticleEmitterContainerConstructor {
 /** The legacy IIFE: reads its base class while loading. */
 export function createParticleEmitterContainer(Animation: AnimationConstructor): ParticleEmitterContainerConstructor {
 
-    const ParticleEmitterContainer = function ParticleEmitterContainer(this: ParticleEmitterContainer, scene: ThreeObject, defaultParticleAmount?: number, emitterClass?: ParticleEmitterContainer['emitterClass'], emitterArgs?: object) {
+    const ParticleEmitterContainer = function ParticleEmitterContainer(this: ParticleEmitterContainer, scene: ThreeObject, defaultParticleAmount: number, emitterClass?: ParticleEmitterContainer['emitterClass'], emitterArgs?: object) {
         this.emitters = [];
         this.scene = scene;
         this.defaultParticleAmount = defaultParticleAmount;
@@ -39,7 +39,7 @@ export function createParticleEmitterContainer(Animation: AnimationConstructor):
 
     ParticleEmitterContainer.prototype = Object.create(Animation.prototype);
 
-    ParticleEmitterContainer.prototype.getParticle = function (this: ParticleEmitterContainer, animation?: unknown): ThreeObject {
+    ParticleEmitterContainer.prototype.getParticle = function (this: ParticleEmitterContainer, animation: unknown): ThreeObject {
 
         let particle: ThreeObject;
         let emitter: EmitterEntry | null = null;
@@ -75,7 +75,7 @@ export function createParticleEmitterContainer(Animation: AnimationConstructor):
         });
     };
 
-    ParticleEmitterContainer.prototype.render = function (this: ParticleEmitterContainer, now?: number, total?: number, last?: number, delta?: number, zoom?: unknown): void {
+    ParticleEmitterContainer.prototype.render = function (this: ParticleEmitterContainer, now: number, total: number, last: number, delta: number, zoom: unknown): void {
         this.emitters.forEach(function (emitter) {
             emitter.emitter.render(now, total, last, delta, zoom);
         });

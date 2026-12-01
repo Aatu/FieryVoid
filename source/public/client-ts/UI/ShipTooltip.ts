@@ -116,7 +116,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     let DRAG_SLOP = 3;     // px of movement before a press on the head becomes a drag
     let MINUS = '−';  // a real minus sign: "−15", not "-15", in every chip and cell
 
-    function clamp(value?: Any, low?: Any, high?: Any) {
+    function clamp(value: Any, low: Any, high: Any) {
         if (high < low) return low;
         return Math.min(Math.max(value, low), high);
     }
@@ -156,7 +156,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         return foldState;
     }
 
-    const ShipTooltip = function ShipTooltip(this: ShipTooltip, selectedShip: Ship, ships?: Any, position?: Any, showTargeting?: Any, menu?: Any, hexagon?: Any, ballisticsMenu?: Any, options?: Any) {
+    const ShipTooltip = function ShipTooltip(this: ShipTooltip, selectedShip: Ship, ships: Any, position: Any, showTargeting: Any, menu?: Any, hexagon?: Any, ballisticsMenu?: Any, options?: Any) {
         this.element = window.jQuery(HTML);
         this.ships = ([] as Any[]).concat(ships);
         this.ships.sort(window.shipManager.hasBetterInitive); //so they're displayed in Ini order
@@ -492,7 +492,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     };
 
     //Unreferenced since the card replaced the line list; kept so the public surface is unchanged.
-    ShipTooltip.prototype.addEntryElement = function (this: ShipTooltip, value?: Any, condition?: Any) {
+    ShipTooltip.prototype.addEntryElement = function (this: ShipTooltip, value: Any, condition?: Any) {
         if (condition === false || condition === 0 || condition === null) return;
         this.element.find('.fv-shipcard__body').append(window.jQuery('<div class="entry"><span>' + value + '</span></div>'));
     };
@@ -608,7 +608,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         if (this.dock) this.place(); else this.keepInView();
     };
 
-    ShipTooltip.prototype.isForAnyOf = function (this: ShipTooltip, ships?: Any) {
+    ShipTooltip.prototype.isForAnyOf = function (this: ShipTooltip, ships: Any) {
         ships = ([] as Any[]).concat(ships)
 
         if (this.ships.length > 1) {
@@ -647,7 +647,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
 
     /* A read that walks a unit's SYSTEMS. A WAITING player gets no ship data (plan trap 15), and a
        throw here would take the whole card down (trap 1) - so the read falls back instead. */
-    function readSafely(read?: Any, fallback?: Any) {
+    function readSafely(read: Any, fallback: Any) {
         try {
             return read();
         } catch (e) {
@@ -656,13 +656,13 @@ export function createShipTooltip(): ShipTooltipConstructor {
         }
     }
 
-    function fmt(value?: Any) {
+    function fmt(value: Any) {
         let n = Number(value);
         if (!isFinite(n)) return '—';
         return String(Math.round(n * 100) / 100).replace('-', MINUS);
     }
 
-    function signed(value?: Any) {
+    function signed(value: Any) {
         let n = Number(value) || 0;
         return n < 0 ? MINUS + Math.abs(n) : String(n);
     }
@@ -727,7 +727,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         };
     }
 
-    function chip(chips?: Any, text?: Any, family?: Any, extra?: Any) {
+    function chip(chips: Any, text: Any, family: Any, extra?: Any) {
         let entry: Any = { text: text, family: family };
         if (extra) {
             if (extra.title) entry.title = extra.title;
@@ -1127,7 +1127,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     ];
 
     //The PROFILE_ARCS the selected unit sits in (two on a boundary); null when the bearing can't be read.
-    function profileArcsAt(source?: Any, ship?: Any) {
+    function profileArcsAt(source: Any, ship: Ship) {
         let bearing = readSafely(function () { return window.mathlib.getCompassHeadingOfShip(ship, source); }, null);
         let heading = readSafely(function () { return window.shipManager.getShipHeadingAngle(ship); }, null);
         if (bearing === null || heading === null) return null;
@@ -1136,7 +1136,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         });
     }
 
-    function buildFlightFacing(source?: Any, ship?: Any) {
+    function buildFlightFacing(source: Any, ship: Ship) {
         let arcs = profileArcsAt(source, ship);
         if (!arcs || !arcs.length) return null;
         return {
@@ -1146,7 +1146,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         };
     }
 
-    function buildFacing(source?: Any, ship?: Any) {
+    function buildFacing(source: Any, ship: Ship) {
         if (ship.flight) return buildFlightFacing(source, ship);
         //An OSAT has only a Primary (see PROFILE_ARCS) - its armour arcs still pick the profile a shot meets.
         if (ship.osat && !(ship.outerSections && ship.outerSections.length)) return buildFlightFacing(source, ship);
@@ -1209,7 +1209,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     /* One EW value, as the card prints it. Today's tooltip figures where it had one (OEW raw, DIST
        per third/quarter, BDEW x0.25); the ship window's getAmount for the rows the tooltip never
        printed (SDEW). `source` is the unit spending, `target` the unit it is spent on. */
-    function ewValue(type?: Any, source?: Any, target?: Any) {
+    function ewValue(type: Any, source: Any, target?: Any) {
         switch (type) {
             /*case 'DEW': return ew.getDefensiveEW(source);*/
             case 'CCEW': return window.ew.getCCEW(source);
@@ -1228,7 +1228,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         }
     }
 
-    function ewRow(type?: Any, value?: Any) {
+    function ewRow(type: Any, value: Any) {
         return { type: type, value: value };
     }
 
@@ -1511,19 +1511,19 @@ export function createShipTooltip(): ShipTooltipConstructor {
     //  Rendering
     // =========================================================================
 
-    function ewColor(colorKey?: Any) {
+    function ewColor(colorKey: Any) {
         let map = (window as Any).EW_LABEL_COLORS;
         return (map && map[colorKey]) || 'var(--fv-text-accent)';
     }
 
-    function iconUrl(name?: Any) {
+    function iconUrl(name: Any) {
         let path = 'img/' + name + '.png';
         return (window.AssetManager && typeof window.AssetManager.getSmartImagePath === 'function')
             ? window.AssetManager.getSmartImagePath(path) : path;
     }
 
     //An <img> that falls back to the plain PNG when the WebP twin is not on the server yet.
-    function iconImg(this: Any, name?: Any, className?: Any) {
+    function iconImg(this: Any, name: Any, className: Any) {
         let fallback = 'img/' + name + '.png';
         return window.jQuery('<img alt="">').addClass(className).attr('src', iconUrl(name))
             .on('error', function (this: ShipTooltip) {
@@ -1531,7 +1531,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
             });
     }
 
-    function renderHead(this: ShipTooltip, model?: Any) {
+    function renderHead(this: ShipTooltip, model: Any) {
         let head = this.element.find('.namecontainer');
         let identity = model.identity;
 
@@ -1567,7 +1567,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         this.element[0].style.setProperty('--tt-rail', identity.rail);
     }
 
-    function cellElement(cell?: Any) {
+    function cellElement(cell: Any) {
         let element = window.jQuery('<div class="fv-shipcard__cell"></div>').attr('data-cell', cell.key);
         if (cell.title) element.attr('title', cell.title);
         element.append(window.jQuery('<div class="fv-shipcard__cl"></div>').text(cell.label));
@@ -1605,7 +1605,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     /* `foldKey` (round 12): the heading becomes a button that folds the section away to its heading
        line - the state is folds()[foldKey], shared by every card for the rest of the phase. The click
        is delegated from the card (bindFoldToggle), so it survives every re-render. */
-    function sectionElement(key?: Any, title?: Any, foldKey?: Any) {
+    function sectionElement(key: Any, title?: Any, foldKey?: Any) {
         let section = window.jQuery('<div class="fv-shipcard__sec"></div>').addClass('fv-shipcard__sec--' + key);
         if (title && foldKey) {
             let button = window.jQuery('<button type="button" class="fv-shipcard__fold"></button>')
@@ -1619,7 +1619,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         return section;
     }
 
-    function applyFold(section?: Any, folded?: Any) {
+    function applyFold(section: Any, folded?: Any) {
         let button = section.children('.fv-shipcard__mh').children('.fv-shipcard__fold');
         let title = button.children('.fv-shipcard__foldt').text();
         section.toggleClass('fv-shipcard__sec--folded', folded);
@@ -1650,7 +1650,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         if (this.dock) this.place(); else this.keepInView();
     }
 
-    function specElement(items?: Any) {
+    function specElement(items: Any) {
         let spec = window.jQuery('<div class="fv-shipcard__spec"></div>');
         items.forEach(function (item: Any) {
             let line = window.jQuery('<div></div>');
@@ -1674,7 +1674,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     /* One EW row: icon, label, then the [24px][32px value][24px] block every row ends in, so the
        values form one column whether or not a row has steppers (§11 item 11). The −/+ slots are
        filled by renderActions when the menu offers them. */
-    function ewRowElement(row?: Any) {
+    function ewRowElement(row: Any) {
         let type = EW_TYPE[row.type] || { label: row.type, icon: 'DEW', color: row.type };
         let element = window.jQuery('<div class="fv-shipcard__ewr"></div>').attr('data-ew', row.type);
         //One colour per row (round 3, user 2026-11-10): the label AND its −/+ buttons wear it.
@@ -1688,7 +1688,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         return element;
     }
 
-    function renderBody(this: ShipTooltip, model?: Any) {
+    function renderBody(this: ShipTooltip, model: Any) {
         let body = this.element.find('.fv-shipcard__body').empty();
 
         //renderHull.call(this, body, model.hull);   //D4 RULED NO - see buildHull
@@ -1754,7 +1754,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         if (model.fireAfterMovement) renderFire(body, model);
     }
 
-    function renderFire(body?: Any, model?: Any) {
+    function renderFire(body: Any, model: Any) {
         if (model.fire) {
             //Folds (round 13, user 2026-11-16), open by default - folds().fire.
             let fire = sectionElement('fire', 'Fire orders', 'fire');
@@ -1774,13 +1774,13 @@ export function createShipTooltip(): ShipTooltipConstructor {
 
     /* The footer holds the Ship details button alone now (renderActions puts it there), full width.
        The peek has no button, so its footer is empty and takes no room (`:empty` in the CSS). */
-    function renderFoot(this: ShipTooltip, model?: Any) {
+    function renderFoot(this: ShipTooltip, model: Any) {
         this.element.find('.fv-shipcard__foot').empty();
     }
 
     /* Kept for the day D4 is revisited (see buildHull). The ship window's fill colours; length
        carries the information. */
-    function renderHull(body?: Any, hull?: Any) {
+    function renderHull(body: Any, hull?: Any) {
         if (!hull) return;
         let strip = window.jQuery('<div class="fv-shipcard__hull"></div>');
         hull.forEach(function (bar: Any) {
@@ -1873,7 +1873,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
        the choice kept for the rest of the phase (folds().side). Folded, only the toggle shows, a tab on the card's edge. Drawn
        only while the menu offers a tile. Round 13: it hangs from the rule under the card's head
        band (shipTooltip.css), not beside the head band. */
-    function setSide(this: ShipTooltip, tileCount?: Any) {
+    function setSide(this: ShipTooltip, tileCount: Any) {
         let has = tileCount > 0;
         let folded = has && !!folds().side;
         this.element.toggleClass('fv-shipcard--has-side', has).toggleClass('fv-shipcard--side-folded', folded);
@@ -1905,7 +1905,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
        The scope rule keeps it to the one unit doing the allocating: a self type (CCEW, BDEW, …) only
        on the selected unit's own card, a targeted type (OEW, DIST, …) only on another unit's card
        with a unit selected. Your other ships' EW sections are information, not options. */
-    function greyUnavailableEwRows(this: ShipTooltip, steppers?: Any) {
+    function greyUnavailableEwRows(this: ShipTooltip, steppers: Any) {
         let menu = this.menu;
         let ship = this.ships[0];
         let source = menu.selectedShip;
@@ -1975,13 +1975,13 @@ export function createShipTooltip(): ShipTooltipConstructor {
         return count;
     }
 
-    function primaryLabel(count?: Any) {
+    function primaryLabel(count: Any) {
         if (count === 1) return 'Target selected weapon';
         //return count > 1 ? 'Target ' + count + ' weapons' : 'Target weapons';
         return 'Target selected weapons';
     }
 
-    function primaryButton(this: ShipTooltip, buttonData?: Any, count?: Any) {
+    function primaryButton(this: ShipTooltip, buttonData: Any, count: Any) {
         let menu = this.menu;
         let label = buttonData.label ? captionOf(buttonData, menu) : primaryLabel(count);
         let element = window.jQuery('<button type="button" class="fv-shipcard__fire"></button>').attr('data-action', buttonData.className);
@@ -1995,7 +1995,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
 
     //Same well + label build as the Target button (user, 2026-11-13: same size and layout), in
     //the footer's own colours.
-    function footerButton(this: ShipTooltip, buttonData?: Any) {
+    function footerButton(this: ShipTooltip, buttonData: Any) {
         let menu = this.menu;
         let element = window.jQuery('<button type="button" class="fv-shipcard__btn"></button>').attr('data-action', buttonData.className);
         element.append(window.jQuery('<span class="fv-shipcard__well"></span>').append(window.jQuery('<span class="fv-shipcard__icon"></span>').addClass(buttonData.className)));
@@ -2018,7 +2018,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         return slot;
     }
 
-    function clearButton(this: ShipTooltip, buttonData?: Any) {
+    function clearButton(this: ShipTooltip, buttonData: Any) {
         let element = window.jQuery('<button type="button" class="fv-shipcard__clear"></button>')
             .attr('data-action', buttonData.className).text(captionOf(buttonData, this.menu) || 'Clear EW');
         let info = infoOf(buttonData, this.menu);
@@ -2028,7 +2028,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     }
 
     //The box an EW type's rows belong in, made if the model did not draw one.
-    function ensureSection(this: ShipTooltip, key?: Any) {
+    function ensureSection(this: ShipTooltip, key: Any) {
         let body = this.element.find('.fv-shipcard__body');
         if (key === 'relew') {
             //EW spent ON this unit: the From section's last rows (user 2026-11-18). With no From
@@ -2055,7 +2055,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         return section;
     }
 
-    function findOrMakeEwRow(this: ShipTooltip, group?: Any) {
+    function findOrMakeEwRow(this: ShipTooltip, group: Any) {
         let type = EW_TYPE[group];
         if (!type) return null;
         let row = this.element.find('.fv-shipcard__ewr[data-ew="' + group + '"]');
@@ -2083,7 +2083,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         return row;
     }
 
-    function attachStepper(this: ShipTooltip, row?: Any, group?: Any, halves?: Any) {
+    function attachStepper(this: ShipTooltip, row: Any, group: Any, halves: Any) {
         let self = this;
         let type = EW_TYPE[group] || { label: group };
         row.addClass('fv-shipcard__ewr--live');
@@ -2113,7 +2113,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
        the next card opens on its own unit, so it can never appear somewhere unrelated to the click.
        Once dragged it stops re-anchoring on zoom and scroll (place() returns early), and the hex
        picker stops nudging it (SelectFromShips.placeTooltipClear). */
-    function bindHeadDrag(this: ShipTooltip, handle?: Any) {
+    function bindHeadDrag(this: ShipTooltip, handle: Any) {
         let self = this;
         let origin: Any = null;
 
@@ -2174,7 +2174,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     // "what is in this hex" at a glance and — deliberately — nothing more: this surface is a
     // PREVIEW. Identifying a particular unit is the picker's job, one click away
     // (SELECT_FROM_SHIPS_PLAN.md §2.8). Touch has no hover, so this only ever appears for a mouse.
-    function createForMultipleShips(this: ShipTooltip, ships?: Any) {
+    function createForMultipleShips(this: ShipTooltip, ships: Any) {
         let grid = window.jQuery('<div class="tt-stack"></div>');
 
         ships.forEach(function (ship: Ship) {
@@ -2289,7 +2289,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     // and the stack grid keep the team palette as it is. Without color-mix() nothing changes.
     let CAN_TONE = !!(window.CSS && CSS.supports && CSS.supports('color', 'color-mix(in srgb, red 50%, blue)'));
 
-    function toned(color?: Any) {
+    function toned(color: Any) {
         return CAN_TONE ? 'color-mix(in srgb, ' + color + ' var(--tt-chroma), var(--tt-grey))' : color;
     }
 

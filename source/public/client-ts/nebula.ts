@@ -47,7 +47,7 @@ return {
     },
 
     //A fighter's offensive bonus halves rounding DOWN (D4, revised).
-    offensiveBonus: function offensiveBonus(ob?: Any) {
+    offensiveBonus: function offensiveBonus(ob: Any) {
         if (!(ob > 0)) return ob;
         return Math.floor(ob / 2);
     },
@@ -55,14 +55,14 @@ return {
     /* A flight's offensive bonus as a tooltip SHOWS it (SystemInfo's weapon tooltip, ShipInfo's flight lines): halved in a
        nebula at the point the server halves it - the base, before mine detection is taken off and an Electrician's shunt
        added (Weapon::calculateHitBase, weaponManager.computeOEW). Unchanged in any other game. */
-    showOffensiveBonus: function showOffensiveBonus(ob?: Any) {
+    showOffensiveBonus: function showOffensiveBonus(ob: Any) {
         return window.nebula.isActive() ? window.nebula.offensiveBonus(ob) : ob;
     },
 
     //⚠️ Only a negative fire control VALUE doubles: a called shot and a Piercing shot do not (user, after game 4545 - built and rolled back).
 
     //Intercept rating, as it is SPENT: 1 less, never below 0.
-    interceptRating: function interceptRating(rating?: Any) {
+    interceptRating: function interceptRating(rating: Any) {
         return Math.max(0, rating - 1);
     },
 

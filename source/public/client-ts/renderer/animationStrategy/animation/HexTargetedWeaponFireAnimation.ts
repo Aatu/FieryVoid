@@ -61,7 +61,7 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
 
     HexTargetedWeaponFireAnimation.prototype = Object.create(Animation.prototype);
 
-    HexTargetedWeaponFireAnimation.prototype.render = function (this: HexTargetedWeaponFireAnimation, now?: number, total?: number, last?: number, delta?: number, zoom?: unknown, back?: unknown, paused?: unknown): void {
+    HexTargetedWeaponFireAnimation.prototype.render = function (this: HexTargetedWeaponFireAnimation, now: number, total: number, last: number, delta: number, zoom: unknown, back: unknown, paused: unknown): void {
         this.animations.forEach(function (animation) {
             animation.render(now, total, last, delta, zoom, back, paused);
         });

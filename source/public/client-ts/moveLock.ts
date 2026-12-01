@@ -35,7 +35,7 @@ return {
 
 	inFlight: null as Any, //{ shipId } - ONE order at a time; the blocking overlay holds the board meanwhile
 
-	isLockType: function isLockType(type?: Any) {
+	isLockType: function isLockType(type: Any) {
 		return window.moveLock.LOCK_TYPES.indexOf(String(type)) !== -1;
 	},
 
@@ -59,7 +59,7 @@ return {
 	},
 
 	//What a splice out of the middle asks (doJink(-1), doContraction(-1)): is the row at `index` locked?
-	protects: function protects(ship: Ship, index?: Any) {
+	protects: function protects(ship: Ship, index: Any) {
 		let lock = window.moveLock.lockIndex(ship);
 		return lock >= 0 && Number(index) <= lock;
 	},
@@ -70,7 +70,7 @@ return {
 	   turn's rows go with it as a JSON STRING inside the body (mineSweep.js' T12: the endpoint decodes the body as an array, which
 	   would turn every {} into [] - and it stores the rows as they come). The answer's rows replace the unit's own, and done(reply,
 	   ship) follows. The blocking overlay reads `label` meanwhile. false when another order is still out. */
-	ask: function ask(url?: Any, ship?: Any, label?: Any, done?: Any) {
+	ask: function ask(url: Any, ship?: Any, label?: Any, done?: Any) {
 		if (window.moveLock.inFlight || !ship) return false;
 		let moves: Any[] = [];
 		for (let i = 0; i < ship.movement.length; i++) {
@@ -102,7 +102,7 @@ return {
 		return true;
 	},
 
-	onReply: function onReply(shipId?: Any, reply?: Any, done?: Any) {
+	onReply: function onReply(shipId: Any, reply: Any, done?: Any) {
 		window.moveLock.inFlight = null;
 		if (window.savedOrders && typeof window.savedOrders.hideOverlay === "function") window.savedOrders.hideOverlay();
 
@@ -121,7 +121,7 @@ return {
 	},
 
 	//The lock's rows in place of the unit's own - Save Orders' applyPlottedMoves (sparse assignedThrust, contraction, detach)
-	apply: function apply(ship: ShipBlueprint, rows?: Any, turn?: Any) {
+	apply: function apply(ship: ShipBlueprint, rows: Any, turn: Any) {
 		window.savedOrders.applyPlottedMoves(ship, window.moveLock.playerRows(rows, turn), turn);
 		window.savedOrders.refreshMovementCaches(ship);
 		window.webglScene.customEvent("ShipMovementChanged", { ship: ship });
@@ -157,7 +157,7 @@ return {
 
 	/* The player's own rows among `moves` - the shape a Save Orders draft keeps (id -1, not preturn, committed). Rows the server
 	   sent stay where the load put them. */
-	playerRows: function playerRows(moves?: Any, turn?: Any) {
+	playerRows: function playerRows(moves: Any, turn?: Any) {
 		let out: Any[] = [];
 		if (!Array.isArray(moves)) return out;
 		for (let i = 0; i < moves.length; i++) {
@@ -171,7 +171,7 @@ return {
 
 	/* Does `list` begin with `prefix` - the same type, hex, facing, heading and speed in each place, and a lock-type row's value?
 	   ⚠️ MIRROR PAIR with MoveLock::keepsLock (PHP), which refuses a commit that does not. */
-	beginsWith: function beginsWith(list?: Any, prefix?: Any) {
+	beginsWith: function beginsWith(list: Any, prefix: Any) {
 		if (!Array.isArray(list) || !Array.isArray(prefix) || list.length < prefix.length) return false;
 		for (let i = 0; i < prefix.length; i++) {
 			let a = prefix[i], b = list[i];
@@ -183,7 +183,7 @@ return {
 		return true;
 	},
 
-	escape: function escape(text?: Any) {
+	escape: function escape(text: Any) {
 		return window.$("<div>").text(String(text)).html();
 	}
 };

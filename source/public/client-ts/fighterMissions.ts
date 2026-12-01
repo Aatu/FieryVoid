@@ -46,7 +46,7 @@ return {
 		{ id: 'DEFINT', label: 'Defensive Intercept', summary: 'Intercepts ballistics aimed at a ship in its hex; -15 OB' }
 	],
 
-	getLabel: function getLabel(id?: Any) {
+	getLabel: function getLabel(id: Any) {
 		for (const entry of items(this.REGISTRY)) {
 			if (entry.id === id) return entry.label;
 		}
@@ -64,7 +64,7 @@ return {
 	/* ---------------------------------------------------------------- the rule */
 
 	//the history entry dated `turn`, or null (at most one a turn)
-	entryOn: function entryOn(ship: Ship, turn?: Any) {
+	entryOn: function entryOn(ship: Ship, turn: Any) {
 		let h = this.history(ship);
 		for (let i = 0; i < h.length; i++) {
 			if (Number(h[i].t) === Number(turn)) return h[i];
@@ -74,7 +74,7 @@ return {
 
 	/* The entries the rule reads for `turn`: the history, plus - for the owner, in the Initial Orders still open - the
 	   pending pick as an entry for the current turn. */
-	entries: function entries(ship: Ship, turn?: Any) {
+	entries: function entries(ship: Ship, turn: Any) {
 		let list = this.history(ship).slice();
 		let pending = this.pending(ship);
 		if (pending && Number(turn) >= window.gamedata.turn && !this.entryOn(ship, window.gamedata.turn)) {
@@ -83,7 +83,7 @@ return {
 		return list;
 	},
 
-	latest: function latest(list?: Any, turn?: Any, strict?: Any) {
+	latest: function latest(list: Any, turn: Any, strict?: Any) {
 		let best: Any = null;
 		for (let i = 0; i < list.length; i++) {
 			let t = Number(list[i].t);
@@ -204,7 +204,7 @@ return {
 	/* ---------------------------------------------------------------- combat readers */
 
 	//"minimum 5": never below 1 point, never raising an OB already below 1
-	penalised: function penalised(ob?: Any) {
+	penalised: function penalised(ob: Any) {
 		return Math.max(Math.min(ob, this.OB_FLOOR), ob - this.OB_PENALTY);
 	},
 
@@ -258,7 +258,7 @@ return {
 	},
 
 	//⚠️ MIRROR PAIR with FighterMissions::isDefensiveIntercept (weaponManager.canInterceptBallistic)
-	isDefensiveIntercept: function isDefensiveIntercept(ship: Ship, turn?: Any) {
+	isDefensiveIntercept: function isDefensiveIntercept(ship: Ship, turn: Any) {
 		if (!this.isEligible(ship)) return false;
 		return this.missionOn(ship, turn).m === 'DEFINT';
 	},
@@ -280,7 +280,7 @@ return {
 	/* ---------------------------------------------------------------- what the player reads */
 
 	//"Combat Space Patrol (Omega 1, in zone)" - the key ship only where the payload names it (own team, D8)
-	missionText: function missionText(ship: Ship, state?: Any) {
+	missionText: function missionText(ship: Ship, state: Any) {
 		let label = this.getLabel(state.m);
 		if (state.m === 'CSP' && state.k) {
 			let key = window.gamedata.getShip(state.k);
@@ -325,7 +325,7 @@ return {
 	},
 
 	/* R3 - the CSP flights among `ships` that end their move outside their zone; the Movement commit's passive notice */
-	outsideZone: function outsideZone(ships?: Any) {
+	outsideZone: function outsideZone(ships: Any) {
 		let out: Any[] = [];
 		for (let i = 0; i < ships.length; i++) {
 			let s = ships[i];

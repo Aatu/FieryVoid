@@ -35,7 +35,7 @@ return {
 
     /* The summed param of the one-turn storm criticals of a class in force on the current turn. The server's
        sumCriticalParam filter exactly - a oneturn crit counts only on crit.turn + 1 - because this feeds a mirror pair. */
-    sumParam: function sumParam(system: ShipSystem, phpclass?: Any) {
+    sumParam: function sumParam(system: ShipSystem, phpclass: Any) {
         if (!system || !system.criticals) return 0;
         let total = 0;
         for (const crit of valuesOf(system.criticals)) {
@@ -132,7 +132,7 @@ return {
         window.emStorm.eachShield(ship, function (shield: Any) { window.emStorm.withdraw(ship, shield); });
     },
 
-    eachShield: function eachShield(ship: Ship, fn?: Any) {
+    eachShield: function eachShield(ship: Ship, fn: Any) {
         if (!ship || !ship.systems) return;
         for (const system of valuesOf(ship.systems)) {
             if (window.emStorm.isEMShield(system)) fn(system);

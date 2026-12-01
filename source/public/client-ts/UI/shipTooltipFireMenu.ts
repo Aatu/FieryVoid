@@ -21,7 +21,7 @@ export interface ShipTooltipFireMenuConstructor {
 
 export function createShipTooltipFireMenu(ShipTooltipMenu: ShipTooltipMenuConstructor, target: Window): ShipTooltipFireMenuConstructor {
 
-    const ShipTooltipFireMenu = function ShipTooltipFireMenu(this: ShipTooltipFireMenu, selectedShip: Ship, targetedShip?: Any, turn?: Any) {
+    const ShipTooltipFireMenu = function ShipTooltipFireMenu(this: ShipTooltipFireMenu, selectedShip: Ship, targetedShip: Any, turn: Any) {
         ShipTooltipMenu.call(this, selectedShip, targetedShip, turn);
 		let movement = window.shipManager.movement.getLastCommitedMove(targetedShip);
         this.hexagon = new window.hexagon.Offset(movement.position);
@@ -349,7 +349,7 @@ export function createShipTooltipFireMenu(ShipTooltipMenu: ShipTooltipMenuConstr
     }
 
     //Anchored to the clicked button; the tooltip redraws after a pick, so the button lights up (or greys) and its line shows it
-    function openLuckyPicker(this: ShipTooltipFireMenu, isMaxClick?: Any, event?: Any) {
+    function openLuckyPicker(this: ShipTooltipFireMenu, isMaxClick: Any, event?: Any) {
         let menu = this;
         let anchor = (event && event.currentTarget) ? event.currentTarget : null;
         if (!window.LuckyPicker) return;
@@ -362,25 +362,25 @@ export function createShipTooltipFireMenu(ShipTooltipMenu: ShipTooltipMenuConstr
     }
 
     //the speech / anticipation toggles: `declaration` is officers.DECLARATION_OFFICERS' key
-    function canDeclare(declaration?: Any) {
+    function canDeclare(declaration: Any) {
         return function (this: ShipTooltipFireMenu) {
             return !!window.officers && !!window.officers.declarationCnc(this.targetedShip, declaration);
         };
     }
 
-    function isDeclared(declaration?: Any) {
+    function isDeclared(declaration: Any) {
         return function (this: ShipTooltipFireMenu) {
             return window.officers.declared(this.targetedShip, declaration);
         };
     }
 
-    function notDeclared(declaration?: Any) {
+    function notDeclared(declaration: Any) {
         return function (this: ShipTooltipFireMenu) {
             return !window.officers.declared(this.targetedShip, declaration);
         };
     }
 
-    function getDeclarationInfo(declaration?: Any) {
+    function getDeclarationInfo(declaration: Any) {
         return function (this: ShipTooltipFireMenu) {
             return window.officers.declarationInfo(this.targetedShip, declaration);
         };
@@ -388,7 +388,7 @@ export function createShipTooltipFireMenu(ShipTooltipMenu: ShipTooltipMenuConstr
 
     /* Flip it and redraw, so the button turns into the other half of its pair. The pointer has not moved, so no mouseover fires on the
        replacement - its line is set by hand, as cancelJumpGateSignal's (shipTooltipInitialOrdersMenu.js). */
-    function getToggleDeclaration(declaration?: Any) {
+    function getToggleDeclaration(declaration: Any) {
         return function (this: ShipTooltipFireMenu) {
             if (!window.officers.toggleDeclaration(this.targetedShip, declaration)) return;
             if (this.shipTooltip) {

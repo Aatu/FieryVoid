@@ -17,7 +17,7 @@ export class IdleAnimationStrategy extends AnimationStrategy {
         super(shipIcons, turn);
     }
 
-    override update(gamedata?: Any): this {
+    override update(gamedata: Any): this {
         AnimationStrategy.prototype.update.call(this, gamedata);
         this.positionAndFaceAllIcons();
 

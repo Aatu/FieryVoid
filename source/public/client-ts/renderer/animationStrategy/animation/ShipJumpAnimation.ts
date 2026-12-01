@@ -73,7 +73,7 @@ export function createShipJumpAnimation(Animation: AnimationConstructor) {
             }
         }
 
-        override render(now?: number, total?: number, last?: number, delta?: number, zoom?: unknown, back?: unknown, paused?: unknown): void {
+        override render(now: number, total: number, last: number, delta: number, zoom: unknown, back?: unknown, paused?: unknown): void {
             const t = total as number;
 
             // --- 🔊 Play sound once when jump starts ---

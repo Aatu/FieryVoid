@@ -111,7 +111,7 @@ return {
             e.preventDefault();
         }, true);
 
-        function cancelEvent(e?: Any) {
+        function cancelEvent(e: Any) {
             e.preventDefault();
             e.stopPropagation();
         }
@@ -130,21 +130,21 @@ return {
         return false;
     },
 
-    turnLeftCallback: function turnLeftCallback(e?: Any) {
+    turnLeftCallback: function turnLeftCallback(e: Any) {
         e.preventDefault();
         e.stopPropagation();
         if (window.UI.vortexFacing.swallowDoubleEvent()) return;
         window.UI.vortexFacing.turn(-1);
     },
 
-    turnRightCallback: function turnRightCallback(e?: Any) {
+    turnRightCallback: function turnRightCallback(e: Any) {
         e.preventDefault();
         e.stopPropagation();
         if (window.UI.vortexFacing.swallowDoubleEvent()) return;
         window.UI.vortexFacing.turn(1);
     },
 
-    confirmCallback: function confirmCallback(e?: Any) {
+    confirmCallback: function confirmCallback(e: Any) {
         e.preventDefault();
         e.stopPropagation();
         if (window.UI.vortexFacing.swallowDoubleEvent()) return;
@@ -158,13 +158,13 @@ return {
     /* Identity, not equality: PhaseStrategy registers a one-shot click-away discard against the
        payload it opened, and by the time that fires the control may have been closed by Ok or
        replaced by a NEWER declaration. Only the transaction that registered it may close it. */
-    isOpenFor: function isOpenFor(pending?: Any) {
+    isOpenFor: function isOpenFor(pending: Any) {
         return window.UI.vortexFacing.pending !== null && window.UI.vortexFacing.pending === pending;
     },
 
     /* pending = { ship, weapon, hexpos, type, facing, onConfirm } - raised by
        weaponManager.queueJumpPointOrder and relayed here by PhaseStrategy.onVortexFacingRequested. */
-    open: function open(pending?: Any) {
+    open: function open(pending: Any) {
         window.UI.vortexFacing.initVortexUI();
         window.UI.vortexFacing.close(); //one transaction at a time; a new declaration replaces the old
 
@@ -189,7 +189,7 @@ return {
         if (window.UI.vortexFacing.uiElement) window.UI.vortexFacing.uiElement.hide();
     },
 
-    turn: function turn(step?: Any) {
+    turn: function turn(step: Any) {
         let pending = window.UI.vortexFacing.pending;
         if (!pending) return;
 
@@ -431,7 +431,7 @@ return {
     ARROW_OPACITY: 0.7,
     ARROW_ROTATION: 0,
 
-    drawCurvedArrow: function drawCurvedArrow(canvasId?: Any, box?: Any, base?: Any, clockwise?: Any) {
+    drawCurvedArrow: function drawCurvedArrow(canvasId: Any, box: Any, base: Any, clockwise?: Any) {
         let ctx = window.graphics.getCanvas(canvasId);
         if (!ctx) return;
 
@@ -530,7 +530,7 @@ return {
     CONFIRM_INK: "#1a1206",
     CONFIRM_OPACITY: 0.8,
 
-    drawConfirmIcon: function drawConfirmIcon(canvasId?: Any, box?: Any) {
+    drawConfirmIcon: function drawConfirmIcon(canvasId: Any, box: Any) {
         let ctx = window.graphics.getCanvas(canvasId);
         if (!ctx) return;
 
@@ -642,7 +642,7 @@ return {
        convention: degrees clockwise from east, screen y down, negated into getPointInDirection.
        x/y are implicitly 0 because only the delta from them was ever used; the container itself is
        anchored to the hex by reposition(). */
-    placeElement: function placeElement(e?: Any, dis?: Any, angle?: Any, box?: Any) {
+    placeElement: function placeElement(e: Any, dis: Any, angle: Any, box: Any) {
         let pos = window.mathlib.getPointInDirection(dis, -angle, 0, 0);
         e.css("top", pos.y - box * 0.5 + "px").css("left", pos.x - box * 0.5 + "px");
         e.css("width", box + "px").css("height", box + "px");

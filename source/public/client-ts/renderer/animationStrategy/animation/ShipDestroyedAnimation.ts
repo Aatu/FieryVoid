@@ -50,7 +50,7 @@ export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
             this.duration = 4000; // match explosion duration
         }
 
-        override render(now?: number, total?: number, last?: number, delta?: number, zoom?: unknown, back?: unknown, paused?: unknown): void {
+        override render(now: number, total: number, last: number, delta: number, zoom: unknown, back?: unknown, paused?: unknown): void {
             const t = total as number;
             this.animations.forEach(animation => animation.render(now, total, last, delta, zoom, back, paused));
 

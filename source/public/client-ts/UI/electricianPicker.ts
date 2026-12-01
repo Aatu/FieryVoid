@@ -33,7 +33,7 @@ export function createElectricianPicker() {
         return current !== null;
     }
 
-    function make(tag?: Any, className?: Any, text?: Any) {
+    function make(tag: Any, className?: Any, text?: Any) {
         let el: Any = document.createElement(tag);
         if (className) el.className = className;
         if (text !== undefined && text !== null) el.textContent = text;
@@ -48,7 +48,7 @@ export function createElectricianPicker() {
         if (window.webglScene && typeof window.webglScene.customEvent === 'function') window.webglScene.customEvent('SystemDataChanged', { ship: current.ship });
     }
 
-    function header(title?: Any, subtitle?: Any) {
+    function header(title: Any, subtitle: Any) {
         let head = make('div', 'fv-missionpicker__header');
         let heading = make('span', 'fv-missionpicker__heading');
         heading.appendChild(make('span', 'fv-missionpicker__title', title));
@@ -62,7 +62,7 @@ export function createElectricianPicker() {
         return head;
     }
 
-    function stepButton(text?: Any, title?: Any, enabled?: Any, onStep?: Any) {
+    function stepButton(text: Any, title: Any, enabled?: Any, onStep?: Any) {
         let b = make('button', 'fv-missionpicker__step', text);
         b.type = 'button';
         b.title = title;
@@ -72,7 +72,7 @@ export function createElectricianPicker() {
     }
 
     //one stepper row: what the points buy, its value, and - / + for one point fewer / more
-    function stepRow(label?: Any, note?: Any, value?: Any, field?: Any, split?: Any) {
+    function stepRow(label: Any, note: Any, value: Any, field: Any, split: Any) {
         let r = make('div', 'fv-missionpicker__row');
         let text = make('span', 'fv-missionpicker__text');
         text.appendChild(make('span', 'fv-missionpicker__label', label));
@@ -84,14 +84,14 @@ export function createElectricianPicker() {
         return r;
     }
 
-    function footButton(text?: Any, onPick?: Any) {
+    function footButton(text: Any, onPick: Any) {
         let b = make('button', 'fv-missionpicker__button', text);
         b.type = 'button';
         b.addEventListener('click', function (e: Any) { e.stopPropagation(); onPick(); });
         return b;
     }
 
-    function costText(split?: Any, state?: Any) {
+    function costText(split: Any, state: Any) {
         if (state.off === 0) return 'Switch weapons off in their Power settings (right-click Off: every craft\'s) to shunt their power';
         let line = split.points + ' point' + (split.points === 1 ? '' : 's') + ' from ' + state.off + ' weapon' + (state.off === 1 ? '' : 's')
             + ' switched off' + (state.fried > 0 ? ' (' + state.fried + ' fried)' : '');
@@ -122,7 +122,7 @@ export function createElectricianPicker() {
     }
 
     //under the anchor (or above it when there is no room), clamped into the viewport
-    function position(el?: Any, anchor?: Any) {
+    function position(el: Any, anchor?: Any) {
         let vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
         let w = el.offsetWidth, h = el.offsetHeight;
         let left, top;
@@ -141,7 +141,7 @@ export function createElectricianPicker() {
         el.style.top = Math.round(top) + 'px';
     }
 
-    function open(ship: Ship, anchor?: Any, onDone?: Any) {
+    function open(ship: Ship, anchor: Any, onDone: Any) {
         close();
         if (!window.officers || !window.officers.canElectrify(ship)) return;
         let el = make('div', 'fv-missionpicker fv-missionpicker--electrician');

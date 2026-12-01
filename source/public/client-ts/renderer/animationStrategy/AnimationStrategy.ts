@@ -69,7 +69,7 @@ export class AnimationStrategy {
         return this;
     }
 
-    update(gameData?: Any): this {
+    update(gameData: Any): this {
 
         this.animations.forEach(function (animation) {
             animation.update(gameData);
@@ -79,7 +79,7 @@ export class AnimationStrategy {
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    stop(gameData?: Any): void {
+    stop(gameData: Any): void {
 
         this.lastAnimationTime = 0;
         this.totalAnimationTime = 0;
@@ -143,7 +143,7 @@ export class AnimationStrategy {
         return this;
     }
 
-    render(_coordinateConverter?: Any, _scene?: Any, zoom?: Any): void {
+    render(_coordinateConverter: Any, _scene: Any, zoom: Any): void {
         updateDeltaTime.call(this, this.paused);
         updateTotalAnimationTime.call(this, this.paused);
         // Publish the rate sounds should play at this frame. Effects only fire

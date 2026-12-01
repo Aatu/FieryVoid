@@ -49,7 +49,7 @@ return {
 	inServiceDate: null,
 
 
-	getPowerRating: function getPowerRating(factionName?: Any) {
+	getPowerRating: function getPowerRating(factionName: Any) {
 		let powerRating = '';
 		switch (factionName) {
 			case 'Abbai Matriarchate':
@@ -605,7 +605,7 @@ return {
 	   afterwards. Keeping it out of the buy/edit dialogs also keeps it out of
 	   confirm.snapshotShip, whose fixed field list would otherwise have to learn about it or
 	   silently restore the old value on a cancelled edit. */
-	toggleReinforcement: function toggleReinforcement(id?: Any) {
+	toggleReinforcement: function toggleReinforcement(id: Any) {
 		if (!window.gamedata.reinforcementsAllowed()) return;
 
 		//Same refusal every other row action makes - the fleet has been POSTed by now, so
@@ -697,7 +697,7 @@ return {
 	   the flag actually stamped on the bought unit all saying the same thing.
 
 	   .prop() deliberately does not fire `change`, so the repaint is called explicitly. */
-	setBuyTarget: function setBuyTarget(target?: Any) {
+	setBuyTarget: function setBuyTarget(target: Any) {
 		if (!window.gamedata.reinforcementsAllowed()) return;
 		window.$("#reinforcementModeToggle").prop("checked", target === 'reinforcement');
 		window.gamedata.applyFleetGrouping();
@@ -827,7 +827,7 @@ return {
 
 	/* One unit's cost for one bought ship-level row (enhancementOptions entry), priced as enhancementLines
 	   describes above - what its fleet-list line shows, and what checkChoices totals for its enhancement warning. */
-	enhancementRowCost: function enhancementRowCost(ship: ShipBlueprint, entry?: Any) {
+	enhancementRowCost: function enhancementRowCost(ship: ShipBlueprint, entry: Any) {
 		let crafts = ship.flight ? (parseInt(ship.flightSize, 10) || 1) : 1;
 		if (window.lobbyEnhancements.isOrdnance(entry[0])) crafts = window.lobbyEnhancements.ordnanceCraft(crafts, window.lobbyEnhancements.prowCount(ship)); //ordnance: never for a craft with a Ramming Prow
 		let cost = window.lobbyEnhancements.isCraftCounted(entry[0]) ? window.gamedata.enhancementOptionCost(entry) //bought craft by craft (the Ramming Prow)
@@ -839,7 +839,7 @@ return {
 	},
 
 	//one unit's cost for one bought enhancement option - the sum the buy dialog's spinner builds
-	enhancementOptionCost: function enhancementOptionCost(entry?: Any) {
+	enhancementOptionCost: function enhancementOptionCost(entry: Any) {
 		let count = parseInt(entry[2], 10) || 0;
 		if (count < 1) return 0;
 		if (Array.isArray(entry[7])) return Array.isArray(entry[8]) ? (Number(entry[8][count]) || 0) : 0;
@@ -849,7 +849,7 @@ return {
 	},
 
 	//"+1400p", "−20p" (Poor Crew refunds), "+3.5p" (the half-point mine enhancement)
-	formatEnhancementCost: function formatEnhancementCost(cost?: Any) {
+	formatEnhancementCost: function formatEnhancementCost(cost: Any) {
 		let n = Math.round(cost * 100) / 100;
 		return (n < 0 ? '−' + Math.abs(n) : '+' + n) + 'p';
 	},
@@ -2418,7 +2418,7 @@ return {
 	   an <i> hull name a sub-title, a " - " line an indented item, a line carrying a verdict takes
 	   that verdict's rail, and the blank lines that used to space the report are dropped (the CSS
 	   spaces it now). */
-	fleetCheckRowsHtml: function fleetCheckRowsHtml(text?: Any) {
+	fleetCheckRowsHtml: function fleetCheckRowsHtml(text: Any) {
 		return String(text).split(/<br\s*\/?>/i).map(function (line) {
 			line = line.trim();
 			if (line === "") return "";
@@ -2607,7 +2607,7 @@ return {
 		return ship.userid == window.gamedata.thisplayer;
 	},
 
-	orderShipListOnName: function orderShipListOnName(shipList?: Any) {
+	orderShipListOnName: function orderShipListOnName(shipList: Any) {
 		let swapped = true;
 
 		for (let x = 1; x < shipList.length && swapped; x++) {
@@ -2625,7 +2625,7 @@ return {
 	},
 
 	/*alternate sorting method - by point value*/
-	orderShipListOnPV: function orderShipListOnPV(shipList?: Any) {
+	orderShipListOnPV: function orderShipListOnPV(shipList: Any) {
 		let swapped = true;
 
 		for (let x = 1; x < shipList.length && swapped; x++) {
@@ -2643,7 +2643,7 @@ return {
 		}
 	},
 
-	orderStringList: function orderStringList(stringList?: Any) {
+	orderStringList: function orderStringList(stringList: Any) {
 		let swapped = true;
 
 		for (let x = 1; x < stringList.length && swapped; x++) {
@@ -2685,7 +2685,7 @@ return {
 	],
 
 	//The short tier tag on a picker row.
-	factionTierTag: function factionTierTag(tier?: Any) {
+	factionTierTag: function factionTierTag(tier: Any) {
 		let match = /^Tier ([123])$/.exec(tier);
 		if (match) return "T" + match[1];
 		if (tier === "Tier Ancients") return "Ancient";
@@ -2693,7 +2693,7 @@ return {
 		return "";
 	},
 
-	parseFactions: function parseFactions(jsonFactions?: Any) {
+	parseFactions: function parseFactions(jsonFactions: Any) {
 		let list = window.$("#factionList");
 		list.empty();
 		//The groups are built here, then dealt into fixed columns by layoutPickerColumns.
@@ -2999,7 +2999,7 @@ return {
 	storeFaction: null,
 
 	//The Store's container for one faction's ships, made on first use unless noCreate.
-	storeFactionNode: function storeFactionNode(faction?: Any, noCreate?: Any) {
+	storeFactionNode: function storeFactionNode(faction: Any, noCreate?: Any) {
 		let store: Any = document.getElementById("store");
 		if (!store) return null;
 		for (let i = 0; i < store.children.length; i++) {
@@ -3135,7 +3135,7 @@ return {
 	   focus goes back to whatever opened it. */
 	lobbyModalOpener: {},
 
-	openLobbyModal: function openLobbyModal(id?: Any, focusSelector?: Any) {
+	openLobbyModal: function openLobbyModal(id: Any, focusSelector?: Any) {
 		let modal: Any = document.getElementById(id);
 		if (!modal) return;
 		if (modal.hidden) window.gamedata.lobbyModalOpener[id] = document.activeElement;
@@ -3146,7 +3146,7 @@ return {
 		if (target) target.focus();
 	},
 
-	closeLobbyModal: function closeLobbyModal(id?: Any) {
+	closeLobbyModal: function closeLobbyModal(id: Any) {
 		let modal: Any = document.getElementById(id);
 		if (!modal || modal.hidden) return;
 		modal.hidden = true;
@@ -3292,7 +3292,7 @@ return {
 		return window.gamedata.getLobbyViewerTeam() !== null && window.gamedata.getLobbyTeams().length === 2;
 	},
 
-	getLobbyTeamColor: function getLobbyTeamColor(team?: Any) {
+	getLobbyTeamColor: function getLobbyTeamColor(team: Any) {
 		if (window.gamedata.isLobbyColourRelative()) {
 			return team == window.gamedata.getLobbyViewerTeam() ? window.mapPreview.RELATIVE.own : window.mapPreview.RELATIVE.enemy;
 		}
@@ -3443,7 +3443,7 @@ return {
 	   description, and it is left alone. Nothing here changes in a lobby, so this runs once.
 	   inServiceDate: the game's In-Service Date year, or null - a chip here; gamelobby.php has
 	   already locked the Store's ISD filter to it (Stage 6). */
-	renderScenarioPanel: function renderScenarioPanel(scenarioRaw?: Any, inServiceDate?: Any, isPrivate?: Any) {
+	renderScenarioPanel: function renderScenarioPanel(scenarioRaw: Any, inServiceDate: Any, isPrivate: Any) {
 		let chips = window.$("#lbRuleChips");
 		if (!chips.length) return;
 
@@ -3461,13 +3461,13 @@ return {
 		if (facts) window.$("#lbScenarioFacts").html(facts);
 	},
 
-	getPlayerTeam: function getPlayerTeam(id?: Any) {
+	getPlayerTeam: function getPlayerTeam(id: Any) {
 		for (const slot of Object.values(window.gamedata.slots || {})) {
 			if (slot.playerid == window.gamedata.thisplayer) return slot.team;
 		}
 	},
 
-	getSlotData: function getSlotData(id?: Any) {
+	getSlotData: function getSlotData(id: Any) {
 		for (const slot of Object.values(window.gamedata.slots || {})) {
 			if (slot.slot == id) return slot;
 		}
@@ -3562,7 +3562,7 @@ return {
 	   its variant differ only in rowClass ('storeship' / 'variant' - the variant is indented and its
 	   NAME italic, prepareClassName) and in detailsId, the id "Show details" passes (a variant has
 	   always passed its base design's). The links are buttons, so they can be reached by keyboard. */
-	storeShipRow: function storeShipRow(this: Any, ship: ShipBlueprint, rowClass?: Any, isCustomFaction?: Any, faction?: Any, isFighter?: Any, detailsId?: Any) {
+	storeShipRow: function storeShipRow(this: Any, ship: ShipBlueprint, rowClass: Any, isCustomFaction?: Any, faction?: Any, isFighter?: Any, detailsId?: Any) {
 		//"Custom" for the Store's Show Custom = a CUSTOM ship in an OFFICIAL faction (the ones it
 		//highlights). A custom faction's own ships always show: the Faction Picker's Show Custom,
 		//a separate setting, is what let it be picked (Stage 5).
@@ -3812,7 +3812,7 @@ return {
 
 	},
 
-	createNewSlot: function createNewSlot(this: Any, data?: Any) {
+	createNewSlot: function createNewSlot(this: Any, data: Any) {
 		let teamId = data.team;
 		let teamSection = window.$("#lobbyTeamsContainer .team-section[data-team-id='" + teamId + "']");
 
@@ -3862,7 +3862,7 @@ return {
 		return !!(window.playerManager && window.gamedata.isCpuSlot(window.playerManager.getSlotById(window.gamedata.selectedSlot)));
 	},
 
-	cpuFactionReady: function cpuFactionReady(faction?: Any) {
+	cpuFactionReady: function cpuFactionReady(faction: Any) {
 		return !!(window.gamedata.cpuFactions && window.gamedata.cpuFactions.indexOf(faction) !== -1);
 	},
 
@@ -3876,14 +3876,14 @@ return {
 	},
 
 	//A slot's name for a confirm (which renders HTML), escaped.
-	cpuSlotLabel: function cpuSlotLabel(slot?: Any) {
+	cpuSlotLabel: function cpuSlotLabel(slot: Any) {
 		return window.$("<div>").text(slot.name || ("Slot " + slot.slot)).html();
 	},
 
 	/* Why an empty CPU slot cannot be auto-composed, or null (the user, 2026-11-24: "should not be available where a game is set to
 	   Unlimited Points"). The composer builds a fleet to SPEND the slot's points, and an unlimited slot (points -1) has none to spend.
 	   ⚠️ MIRROR of Manager::autoComposeCpuSlot's own refusal - change one, change the other. */
-	cpuComposeBlock: function cpuComposeBlock(slot?: Any) {
+	cpuComposeBlock: function cpuComposeBlock(slot: Any) {
 		if (!(Number(slot.points) > 0)) return "Auto-compose is not available in an Unlimited Points game: it builds a fleet to spend"
 			+ " the CPU player's points, and there is no limit to build to. Buy this CPU player's fleet by hand.";
 		return null;
@@ -3906,7 +3906,7 @@ return {
 
 	//Compose and commit each slot in turn (of faction, or null for one the server draws); a refusal is shown, with the slot's name,
 	//once the rest are done.
-	autoComposeCpuSlots: function autoComposeCpuSlots(slots?: Any, faction?: Any) {
+	autoComposeCpuSlots: function autoComposeCpuSlots(slots: Any, faction: Any) {
 		let refusals: Any[] = [];
 		let next = function (index: Any) {
 			if (index >= slots.length) {
@@ -3928,7 +3928,7 @@ return {
 	},
 
 	//The creator pressed Ready on a CPU slot with nothing bought: offer to auto-compose it.
-	offerAutoCompose: function offerAutoCompose(slot?: Any) {
+	offerAutoCompose: function offerAutoCompose(slot: Any) {
 		let block = window.gamedata.cpuComposeBlock(slot);
 		if (block !== null) {
 			(window.confirm as Any).error("This CPU player has no fleet yet. " + block, function () { });
@@ -4091,7 +4091,7 @@ return {
 		}
 	},
 
-	setSlotData: function setSlotData(data?: Any) {
+	setSlotData: function setSlotData(data: Any) {
 		let slot = window.$(".slot.slotid_" + data.slot);
 		window.$(".name", slot).html(data.name);
 		if (window.gamedata.rules && window.gamedata.rules.fleetTest === 1) data.points = -1;
@@ -4169,7 +4169,7 @@ return {
 		}
 	},
 
-	buyBulk: function buyBulk(shipclass?: Any) {
+	buyBulk: function buyBulk(shipclass: Any) {
 		let ship = window.gamedata.getShipByType(shipclass);
 
 		let slotid = window.gamedata.selectedSlot;
@@ -4208,7 +4208,7 @@ return {
 	   Every count is rewritten, including back down to 0: an edit that TAKES an enhancement
 	   away has to clear the option it was recorded in, or lobbyEnhancements.apply would
 	   re-apply it to the rebuilt unit for free. */
-	readBulkPurchase: function readBulkPurchase(ship: ShipBlueprint, quantity?: Any, baseCost?: Any) {
+	readBulkPurchase: function readBulkPurchase(ship: ShipBlueprint, quantity: Any, baseCost: Any) {
 		ship.bulkBuy = parseInt(quantity, 10) || 1;
 
 		ship.pointCostEnh = 0;
@@ -4246,7 +4246,7 @@ return {
 		ship.pointCost = baseCost + ship.pointCostEnh + ship.pointCostEnh2 + (ship.pointCostSysEnh || 0);
 	},
 
-	doBuyBulk: function doBuyBulk(results?: Any, shipclass?: Any) {
+	doBuyBulk: function doBuyBulk(results: Any, shipclass: Any) {
 		let ship = window.gamedata.getShipByType(shipclass);
 
 		ship.userid = window.gamedata.thisplayer;
@@ -4290,7 +4290,7 @@ return {
 
 	   The arguments come from the dialog's OK handler rather than off `this`, because the
 	   bulk dialog reads its fields and tears itself down before calling back. */
-	doEditBulk: function doEditBulk(results?: Any, shipclass?: Any, ship?: Any, originalShipData?: Any) {
+	doEditBulk: function doEditBulk(results: Any, shipclass: Any, ship?: Any, originalShipData?: Any) {
 		if (!ship) return;
 
 		//Captured BEFORE pointCost is overwritten - by then it is no longer the bare hull's,
@@ -4458,7 +4458,7 @@ return {
 		(window.confirm as Any).showBuyBulk(newShip, window.gamedata.doCopyBulk, true, 'copy');
 	},
 
-	doCopyBulk: function doCopyBulk(results?: Any, shipclass?: Any, ship?: Any, originalShipData?: Any) {
+	doCopyBulk: function doCopyBulk(results: Any, shipclass: Any, ship?: Any, originalShipData?: Any) {
 		if (!ship) return;
 
 		//`ship` here is already a fresh blueprint clone built by copyBulk, so its systems
@@ -4491,7 +4491,7 @@ return {
 		window.gamedata.drawMapPreview(); // Redraw map to show unitfields
 	},
 
-	buyShip: function buyShip(shipclass?: Any) {
+	buyShip: function buyShip(shipclass: Any) {
 		let ship = window.gamedata.getShipByType(shipclass);
 
 		let slotid = window.gamedata.selectedSlot;
@@ -5178,7 +5178,7 @@ return {
 		return Math.round(base);
 	},
 
-	getShipByType: function getShipByType(type?: Any) {
+	getShipByType: function getShipByType(type: Any) {
 
 		for (let race in window.gamedata.allShips) {
 			for (let i in window.gamedata.allShips[race]) {
@@ -5477,7 +5477,7 @@ return {
 		}
 	},
 
-	checkFleetCost: function checkFleetCost(listId?: Any) {
+	checkFleetCost: function checkFleetCost(listId: Any) {
 		let pointsAvailable = 0;
 
 		const slot = window.playerManager.getSlotById(window.gamedata.selectedSlot);
@@ -5502,7 +5502,7 @@ return {
 
 
 	//`choices` (optional) = {includeDamage, includeCriticals} from the load confirm (D3).
-	loadSavedFleet: function loadSavedFleet(listId?: Any, choices?: Any) {
+	loadSavedFleet: function loadSavedFleet(listId: Any, choices?: Any) {
 
 		let canAfford = window.gamedata.checkFleetCost(listId);
 
@@ -5526,7 +5526,7 @@ return {
 		}
 	},
 
-	loadSavedFleetById: function loadSavedFleetById(listId?: Any) {
+	loadSavedFleetById: function loadSavedFleetById(listId: Any) {
 		//A fleet loaded by typed ID is not in cachedFleets, so whether it carries damage
 		//or criticals is unknown here - showLoadFleet offers both boxes, and a flag for a
 		//kind the fleet does not have is simply a no-op server-side.
@@ -5538,7 +5538,7 @@ return {
 	},
 
 
-	doLoadSavedFleetById: function doLoadSavedFleetById(listId?: Any, choices?: Any) {
+	doLoadSavedFleetById: function doLoadSavedFleetById(listId: Any, choices?: Any) {
 		window.ajaxInterface.loadSavedFleet(listId, choices || {}, function (response: Any) {
 			//console.log("AJAX response:", response.ships); // debug raw response
 			if (response.list && !response.list.isPublic && response.list.userid !== window.gamedata.thisplayer) {
@@ -5573,7 +5573,7 @@ return {
 	   refits against the CURRENT blueprint (WEAPON_ENHANCEMENTS_PLAN.md §4.7.1). Usually
 	   empty; reported once, after the load, because a silent point change on a loaded fleet
 	   is the kind of thing that gets noticed three battles later. */
-	doLoadFleet: function doLoadFleet(fleet?: Any, critDesc?: Any, critTransient?: Any, sysEnhNotice?: Any) {
+	doLoadFleet: function doLoadFleet(fleet: Any, critDesc?: Any, critTransient?: Any, sysEnhNotice?: Any) {
 		if (!Array.isArray(fleet)) {
 			console.error("doLoadFleet: expected array, got", fleet);
 			return;
@@ -5803,7 +5803,7 @@ return {
 	},
 
 	//To change the availability of a saved fleet
-	changeFleetPublic: function changeFleetPublic(listId?: Any) {
+	changeFleetPublic: function changeFleetPublic(listId: Any) {
 		window.ajaxInterface.changeFleetPublic(listId, function (response: Any) {
 			//console.log("AJAX response:", ships); // debug raw response
 			if (response && response.success) {
@@ -5852,7 +5852,7 @@ return {
 		return mySlots;
 	},
 
-	onSelectSlotClicked: function onSelectSlotClicked(this: Any, e?: Any) {
+	onSelectSlotClicked: function onSelectSlotClicked(this: Any, e: Any) {
 		let slotElement = window.$(".slot").has(window.$(this));
 		let slotid = slotElement.data("slotid");
 		let slot = window.playerManager.getSlotById(slotid);
@@ -5860,7 +5860,7 @@ return {
 		if (window.gamedata.canEditSlot(slot)) window.gamedata.selectSlot(slot);
 	},
 
-	selectSlot: function selectSlot(this: Any, slot?: Any) {
+	selectSlot: function selectSlot(this: Any, slot: Any) {
 		// Find previously selected slot and re-show its selectslot element
 		let previous = window.$(".slot.selected");
 		if (previous.length) {
@@ -5886,7 +5886,7 @@ return {
 
 	},
 
-	onShipContextMenu: function onShipContextMenu(phpclass?: Any, faction?: Any, id?: Any, fleetList?: Any) {
+	onShipContextMenu: function onShipContextMenu(phpclass: Any, faction: Any, id: Any, fleetList?: Any) {
 		let ship;
 
 		//Ship object depends on whether it's generic window based on phpclass, or whether it's from player's fleet list.
@@ -5912,7 +5912,7 @@ return {
 	},
 
 
-	getFleetShipById: function getFleetShipById(id?: Any) {
+	getFleetShipById: function getFleetShipById(id: Any) {
 		// Ensure that gamedata.ships is an array and id is compared correctly
 		for (const ship of Object.values(window.gamedata.ships || [])) {
 			if (ship.id === id) {
@@ -5933,7 +5933,7 @@ return {
 	},
 	*/
 
-	getShip: function getShip(phpclass?: Any, faction?: Any) {
+	getShip: function getShip(phpclass: Any, faction?: Any) {
 		let actPhpclass;
 		let actFaction;
 		if (faction != null) { //faction provided
@@ -5953,14 +5953,14 @@ return {
 		return window.gamedata.allShips[actFaction].find((ship: ShipBlueprint) => ship.phpclass == actPhpclass);
 	},
 
-	setShipsFromFaction: function setShipsFromFaction(faction?: Any, jsonShips?: Any) {
+	setShipsFromFaction: function setShipsFromFaction(faction: Any, jsonShips?: Any) {
 		let ships = Array.isArray(jsonShips) ? jsonShips : Object.values(jsonShips);
 		window.gamedata.allShips[faction] = ships.map(function (ship) {
 			return new window.Ship(ship);
 		})
 	},
 
-	isTerrain: function isTerrain(shipSizeClass?: Any, userid?: Any) {
+	isTerrain: function isTerrain(shipSizeClass: Any, userid: Any) {
 		if (shipSizeClass == 5 || userid == -5) return true;
 		return false;
 

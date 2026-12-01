@@ -30,14 +30,14 @@ export function createWarLeaderPicker() {
         return current !== null;
     }
 
-    function make(tag?: Any, className?: Any, text?: Any) {
+    function make(tag: Any, className?: Any, text?: Any) {
         let el: Any = document.createElement(tag);
         if (className) el.className = className;
         if (text !== undefined && text !== null) el.textContent = text;
         return el;
     }
 
-    function choose(ability?: Any) {
+    function choose(ability: Any) {
         if (!current) return;
         let ship = current.ship, onDone = current.onDone;
         close();
@@ -45,7 +45,7 @@ export function createWarLeaderPicker() {
         if (onDone) onDone();
     }
 
-    function header(title?: Any, subtitle?: Any) {
+    function header(title: Any, subtitle: Any) {
         let head = make('div', 'fv-missionpicker__header');
         let heading = make('span', 'fv-missionpicker__heading');
         heading.appendChild(make('span', 'fv-missionpicker__title', title));
@@ -61,7 +61,7 @@ export function createWarLeaderPicker() {
 
     /* one ability's row: its name with a chip (ordered, or when it was used / why it cannot be given now), and what it does. With one order waiting
        the other is still a pick - it REPLACES the waiting one (user request 2026-11-01: saves taking it back first, as the Lucky Captain's menu). */
-    function row(ship: Ship, entry?: Any, ability?: Any, order?: Any) {
+    function row(ship: Ship, entry: Any, ability: Any, order: Any) {
         let spent = window.officers.spentTurn(entry, ability.id);
         let mine = order === ability.id;
         let chip: Any = null;
@@ -110,7 +110,7 @@ export function createWarLeaderPicker() {
     }
 
     //under the anchor (or above it when there is no room), clamped into the viewport
-    function position(el?: Any, anchor?: Any) {
+    function position(el: Any, anchor?: Any) {
         let vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
         let w = el.offsetWidth, h = el.offsetHeight;
         let left, top;
@@ -129,7 +129,7 @@ export function createWarLeaderPicker() {
         el.style.top = Math.round(top) + 'px';
     }
 
-    function open(ship: Ship, anchor?: Any, onDone?: Any) {
+    function open(ship: Ship, anchor: Any, onDone: Any) {
         close();
         if (!window.officers || !window.officers.canWarLeaderOrder(ship)) return;
         let el = make('div', 'fv-missionpicker fv-missionpicker--warleader');

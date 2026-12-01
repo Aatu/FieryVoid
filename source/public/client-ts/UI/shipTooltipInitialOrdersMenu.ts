@@ -20,7 +20,7 @@ export interface ShipTooltipInitialOrdersMenuConstructor {
 
 export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipMenuConstructor): ShipTooltipInitialOrdersMenuConstructor {
 
-    const ShipTooltipInitialOrdersMenu = function ShipTooltipInitialOrdersMenu(this: ShipTooltipInitialOrdersMenu, selectedShip: Ship, targetedShip?: Any, turn?: Any, hexagon?: Any) {
+    const ShipTooltipInitialOrdersMenu = function ShipTooltipInitialOrdersMenu(this: ShipTooltipInitialOrdersMenu, selectedShip: Ship, targetedShip: Any, turn: Any, hexagon: Any) {
         ShipTooltipMenu.call(this, selectedShip, targetedShip, turn);
         this.hexagon = hexagon;
     } as unknown as ShipTooltipInitialOrdersMenuConstructor;
@@ -202,7 +202,7 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
        empty, which on a Mapmaker is not the same pool for OEW as it is for mine detection.
        ew.getEwLeftFor answers with getEWLeft() for every other unit in the game, so the two
        loops are unchanged everywhere else. */
-    function addSelfEW(this: ShipTooltipInitialOrdersMenu, ewType?: Any, isMaxClick?: Any) {
+    function addSelfEW(this: ShipTooltipInitialOrdersMenu, ewType: Any, isMaxClick?: Any) {
         do {
             let entry = window.ew.getEntryByTargetAndType(this.selectedShip, null, ewType, this.turn);
             let before = window.ew.getEwLeftFor(this.selectedShip, ewType);
@@ -216,7 +216,7 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
         } while (window.ew.getEwLeftFor(this.selectedShip, ewType) > 0);
     }
 
-    function removeSelfEW(this: ShipTooltipInitialOrdersMenu, ewType?: Any, isMaxClick?: Any) {
+    function removeSelfEW(this: ShipTooltipInitialOrdersMenu, ewType: Any, isMaxClick: Any) {
         do {
             let entry = window.ew.getEntryByTargetAndType(this.selectedShip, null, ewType, this.turn);
             if (!entry) return;
@@ -224,20 +224,20 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
         } while (isMaxClick);
     }
 
-    function addCCEW(this: ShipTooltipInitialOrdersMenu, isMaxClick?: Any) { addSelfEW.call(this, "CCEW", isMaxClick); }
-    function removeCCEW(this: ShipTooltipInitialOrdersMenu, isMaxClick?: Any) { removeSelfEW.call(this, "CCEW", isMaxClick); }
-    function addMDEW(this: ShipTooltipInitialOrdersMenu, isMaxClick?: Any) { addSelfEW.call(this, "Detect Mines", isMaxClick); }
-    function removeMDEW(this: ShipTooltipInitialOrdersMenu, isMaxClick?: Any) { removeSelfEW.call(this, "Detect Mines", isMaxClick); }
-    function addBDEW(this: ShipTooltipInitialOrdersMenu, isMaxClick?: Any) { addSelfEW.call(this, "BDEW", isMaxClick); }
-    function removeBDEW(this: ShipTooltipInitialOrdersMenu, isMaxClick?: Any) { removeSelfEW.call(this, "BDEW", isMaxClick); }
-    function addDetectSEW(this: ShipTooltipInitialOrdersMenu, isMaxClick?: Any) { addSelfEW.call(this, "Detect Stealth", isMaxClick); }
-    function removeDetectSEW(this: ShipTooltipInitialOrdersMenu, isMaxClick?: Any) { removeSelfEW.call(this, "Detect Stealth", isMaxClick); }
+    function addCCEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) { addSelfEW.call(this, "CCEW", isMaxClick); }
+    function removeCCEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) { removeSelfEW.call(this, "CCEW", isMaxClick); }
+    function addMDEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) { addSelfEW.call(this, "Detect Mines", isMaxClick); }
+    function removeMDEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) { removeSelfEW.call(this, "Detect Mines", isMaxClick); }
+    function addBDEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) { addSelfEW.call(this, "BDEW", isMaxClick); }
+    function removeBDEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) { removeSelfEW.call(this, "BDEW", isMaxClick); }
+    function addDetectSEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) { addSelfEW.call(this, "Detect Stealth", isMaxClick); }
+    function removeDetectSEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) { removeSelfEW.call(this, "Detect Stealth", isMaxClick); }
 
     function removeAllEW(this: ShipTooltipInitialOrdersMenu) {
         window.ew.removeEW(this.selectedShip);
     }
 
-    function getAddOEW(type?: Any) {
+    function getAddOEW(type: Any) {
         return function (this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) {
             addOEW.call(this, type, isMaxClick);
         };
@@ -262,7 +262,7 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
         } while (window.ew.getEwLeftFor(this.selectedShip, type, this.targetedShip) > 0);
     }
 
-    function getRemoveOEW(type?: Any) {
+    function getRemoveOEW(type: Any) {
         return function (this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) {
             removeOEW.call(this, type, isMaxClick);
         };
@@ -437,7 +437,7 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
 
     //Anchored to the clicked button (shipTooltipMenu passes the click event); the tooltip redraws after a choice so
     //its status line shows the pending pick.
-    function openFighterMissionPicker(this: ShipTooltipInitialOrdersMenu, isMaxClick?: Any, event?: Any) {
+    function openFighterMissionPicker(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any, event?: Any) {
         let menu = this;
         let anchor = (event && event.currentTarget) ? event.currentTarget : null;
         if (!window.FighterMissionPicker) return;
@@ -455,7 +455,7 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
     }
 
     //Anchored to the clicked button, as the fighter mission picker; the tooltip redraws after a choice so its line shows the scan waiting
-    function openAnalystPicker(this: ShipTooltipInitialOrdersMenu, isMaxClick?: Any, event?: Any) {
+    function openAnalystPicker(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any, event?: Any) {
         let menu = this;
         let anchor = (event && event.currentTarget) ? event.currentTarget : null;
         if (!window.AnalystPicker) return;
@@ -473,7 +473,7 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
     }
 
     //Anchored to the clicked button, as the Analyst's; the tooltip redraws once it closes after a change, so its line shows the split
-    function openElectricianPicker(this: ShipTooltipInitialOrdersMenu, isMaxClick?: Any, event?: Any) {
+    function openElectricianPicker(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any, event?: Any) {
         let menu = this;
         let anchor = (event && event.currentTarget) ? event.currentTarget : null;
         if (!window.ElectricianPicker) return;
@@ -499,7 +499,7 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
     }
 
     //Anchored to the clicked button, as the Analyst's; the tooltip redraws after a pick, so the button lights up (or greys) and its line shows it
-    function openLuckyPicker(this: ShipTooltipInitialOrdersMenu, isMaxClick?: Any, event?: Any) {
+    function openLuckyPicker(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any, event?: Any) {
         let menu = this;
         let anchor = (event && event.currentTarget) ? event.currentTarget : null;
         if (!window.LuckyPicker) return;
@@ -525,7 +525,7 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
     }
 
     //Anchored to the clicked button, as the Lucky Captain's; the tooltip redraws after a pick, so the button lights up (or greys) and its line names it
-    function openWarLeaderPicker(this: ShipTooltipInitialOrdersMenu, isMaxClick?: Any, event?: Any) {
+    function openWarLeaderPicker(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any, event?: Any) {
         let menu = this;
         let anchor = (event && event.currentTarget) ? event.currentTarget : null;
         if (!window.WarLeaderPicker) return;
@@ -655,7 +655,7 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
     }
 
     //the selected ship is the ELINT: an Expert ELINT Officer's ranges are 25% longer (ew.elintRange, OFFICERS_PLAN.md Stage 20)
-    function isInElintDistance(distance?: Any) {
+    function isInElintDistance(distance: Any) {
         return function (this: ShipTooltipInitialOrdersMenu) {
             return window.ew.checkInELINTDistance(this.selectedShip, this.targetedShip, window.ew.elintRange(this.selectedShip, distance));
         };

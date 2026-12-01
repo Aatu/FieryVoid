@@ -18,7 +18,7 @@ export class Cube {
     /** The six neighbour deltas, on the prototype as in the legacy file. */
     declare neighbours: CubeCoord[];
 
-    constructor(x: number | CubeCoord, y?: number, z?: number) {
+    constructor(x: number | CubeCoord, y: number, z: number) {
         if (typeof x === 'object') {
             const cube = x;
             this.x = this._formatNumber(cube.x);

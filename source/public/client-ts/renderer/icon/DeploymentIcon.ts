@@ -14,7 +14,7 @@ export class DeploymentIcon {
     declare color: ThreeObject;
     declare opacity: number;
 
-    constructor(position: Point, size: SpriteSize, type: string, scene: ThreeObject, avail?: unknown, holes?: Hole[]) {
+    constructor(position: Point, size: SpriteSize, type: string, scene: ThreeObject, avail: unknown, holes?: Hole[]) {
         const THREE = window.THREE;
         this.z = -2;
         this.mesh = null;

@@ -115,7 +115,7 @@ export function createStarParticleEmitter(Animation: AnimationConstructor, StarP
 
         override update(): void { }
 
-        override render(now?: number, total?: number, last?: number, delta?: number, zoom?: unknown): void {
+        override render(now: number, total: number, last: number, delta: number, zoom: unknown): void {
             const THREE = window.THREE;
             this.particleMaterial.uniforms.gameTime.value = total;
 

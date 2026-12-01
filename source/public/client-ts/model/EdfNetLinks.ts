@@ -55,7 +55,7 @@ export function createEdfNetLinks() {
     }
 
     /* CubeCoordinate::distanceTo. round() in the PHP is a no-op for integer input. */
-    function distance(a?: Any, b?: Any) {
+    function distance(a: Any, b: Any) {
         let ca = offsetToCube(a);
         let cb = offsetToCube(b);
 
@@ -71,7 +71,7 @@ export function createEdfNetLinks() {
        centre while still touching that hex - which runs from sqrt(3)/2 = 0.866 for a line at
        0/60 degrees up to 1.0 for one clipping a corner at 30/90. ⚠️ A fixed sqrt(3)/2 misses every
        corner-clipping line; that is not a simplification, it is the bug this replaced. */
-    function touchTolerance(abx?: Any, aby?: Any) {
+    function touchTolerance(abx: Any, aby: Any) {
         let len = Math.sqrt(abx * abx + aby * aby);
 
         if (len <= 1e-9) return Math.sqrt(3) / 2; //no line to take a normal from
@@ -84,7 +84,7 @@ export function createEdfNetLinks() {
     }
 
     /* HexZone::pointToSegmentDistance. */
-    function pointToSegmentDistance(p?: Any, a?: Any, b?: Any) {
+    function pointToSegmentDistance(p: Any, a: Any, b: Any) {
         let abx = b.x - a.x;
         let aby = b.y - a.y;
         let lenSq = abx * abx + aby * aby;
@@ -103,7 +103,7 @@ export function createEdfNetLinks() {
 
     /* HexZone::hull - monotone chain. ⚠️ `<= 0` in the cross test, so collinear middles are
        DISCARDED; containsUnit's edge walk is what covers the degenerate hull that leaves. */
-    function hull(points?: Any) {
+    function hull(points: Any) {
         if (points.length < 3) return points.slice();
 
         let sorted = points.slice().sort(function (a: Any, b: Any) {
@@ -138,7 +138,7 @@ export function createEdfNetLinks() {
 
     /* HexZone::pointInPolygon. The 1e-9 denominator guard is load-bearing, not defensive: a
        horizontal edge otherwise divides by zero. */
-    function pointInPolygon(p?: Any, polygon?: Any) {
+    function pointInPolygon(p: Any, polygon: Any) {
         let n = polygon.length;
 
         if (n < 3) return false;
@@ -160,7 +160,7 @@ export function createEdfNetLinks() {
     /* HexZone::containsUnit - is this hex inside, or touched by, the zone the positions define.
        ⚠️ The `+ 1e-9` on every tolerance is not decoration: a unit exactly on the line lands
        precisely ON the tolerance, where bare floating point decides by ~1e-15. */
-    function containsUnit(unitPos?: Any, positions?: Any) {
+    function containsUnit(unitPos: Any, positions: Any) {
         if (positions.length < 2) return false;
 
         let unitPx = hexCoToPixel(unitPos);
@@ -192,7 +192,7 @@ export function createEdfNetLinks() {
     /* ---------------------------------------------------------------- corridors ------ */
 
     /* Every shortest-path corridor between two hexes, as the hexes STRICTLY BETWEEN them. */
-    function corridorCandidates(a?: Any, b?: Any) {
+    function corridorCandidates(a: Any, b: Any) {
         let span = distance(a, b);
 
         if (span < 2) return [];
@@ -205,7 +205,7 @@ export function createEdfNetLinks() {
         return paths;
     }
 
-    function walk(current?: Any, target?: Any, remaining?: Any, sofar?: Any, paths?: Any) {
+    function walk(current: Any, target: Any, remaining: Any, sofar: Any, paths: Any) {
         if (remaining <= 1) {
             paths.push(sofar);
 
@@ -225,7 +225,7 @@ export function createEdfNetLinks() {
        already this team's field, then lowest (q,r) hex by hex.
        ⚠️ Rule 3 exists solely to make the order TOTAL - see the PHP. Compared numerically, never
        as a joined string, or the answer would depend on where on the map the fleet is flying. */
-    function pickCorridor(a?: Any, b?: Any, team?: Any, coverage?: Any, occupancy?: Any) {
+    function pickCorridor(a: Any, b: Any, team: Any, coverage: Any, occupancy: Any) {
         let candidates = corridorCandidates(a, b);
 
         if (!candidates.length) return [];
@@ -264,7 +264,7 @@ export function createEdfNetLinks() {
         return best;
     }
 
-    function sortHexes(hexes?: Any) {
+    function sortHexes(hexes: Any) {
         hexes.sort(function (a: Any, b: Any) {
             if (a.q !== b.q) return a.q - b.q;
 
@@ -272,7 +272,7 @@ export function createEdfNetLinks() {
         });
     }
 
-    function compareHexes(a?: Any, b?: Any) {
+    function compareHexes(a: Any, b: Any) {
         let shared = Math.min(a.length, b.length);
 
         for (let i = 0; i < shared; i++) {
@@ -290,7 +290,7 @@ export function createEdfNetLinks() {
        ⚠️ A CHAIN IS NOT AN AREA, which is the bug game 4338 found: three Waymarkers linked
        #1-#2-#3 in a line filled hexes that lay beside the chain rather than inside anything.
        The pruning must ITERATE - dropping a chain's ends leaves its middle with no links. */
-    function closedCore(group?: Any, links?: Any) {
+    function closedCore(group: Any, links: Any) {
         let core: Any = {};
 
         group.forEach(function (index: Any) { core[index] = true; });
@@ -319,7 +319,7 @@ export function createEdfNetLinks() {
         return Object.keys(core).map(function (key) { return parseInt(key, 10); });
     }
 
-    function fillClosedAreas(teamNets?: Any, links?: Any, team?: Any, coverage?: Any, added?: Any, refusals?: Any) {
+    function fillClosedAreas(teamNets: Any, links: Any, team: Any, coverage: Any, added: Any, refusals: Any) {
         let seen: Any = {};
 
         for (let start = 0; start < teamNets.length; start++) {
@@ -369,7 +369,7 @@ export function createEdfNetLinks() {
         }
     }
 
-    function areaCandidates(positions?: Any, team?: Any, coverage?: Any, refusals?: Any) {
+    function areaCandidates(positions: Any, team: Any, coverage: Any, refusals: Any) {
         let minQ = positions[0].q, maxQ = positions[0].q;
         let minR = positions[0].r, maxR = positions[0].r;
 
@@ -410,7 +410,7 @@ export function createEdfNetLinks() {
 
     /* ---------------------------------------------------------------- entry point ---- */
 
-    function addHex(added?: Any, coverage?: Any, hex?: Any, team?: Any, shipId?: Any) {
+    function addHex(added: Any, coverage: Any, hex: Any, team: Any, shipId: Any) {
         let key = hex.q + ',' + hex.r;
 
         if (coverage[key] && coverage[key][team]) return;

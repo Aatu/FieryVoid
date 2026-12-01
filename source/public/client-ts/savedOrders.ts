@@ -76,7 +76,7 @@ return {
 	panelState: null as Any,   //last state written to the OPTIONS block - see refreshPanel (trap T12)
 	noticeTimer: null as Any,
 
-	isSavePhase: function isSavePhase(phase?: Any) {
+	isSavePhase: function isSavePhase(phase: Any) {
 		phase = Number(phase);
 		return phase === -1 || phase === 1 || phase === 2 || phase === 5 || phase === 3;
 	},
@@ -85,7 +85,7 @@ return {
 	//(DeploymentDock.js). Deployment only.
 	DOCK_KEYS: ['pendingDeployDock', 'pendingLcvDeployDock', 'forcedDeployDock'] as Any,
 
-	phaseName: function phaseName(phase?: Any) {
+	phaseName: function phaseName(phase: Any) {
 		switch (Number(phase)) {
 			case -1:
 				//The same split the phase header makes (gamedata.getPhasename).
@@ -143,7 +143,7 @@ return {
 			&& window.savedOrders.savedPhase === Number(window.gamedata.gamephase);
 	},
 
-	rememberSave: function rememberSave(savedAt?: Any, turn?: Any, phase?: Any) {
+	rememberSave: function rememberSave(savedAt: Any, turn: Any, phase: Any) {
 		window.savedOrders.savedAt = Number(savedAt) || null;
 		window.savedOrders.savedTurn = Number(turn);
 		window.savedOrders.savedPhase = Number(phase);
@@ -152,7 +152,7 @@ return {
 	/* A fresh, unshared copy. Every array and object that goes into a draft or comes back out of
 	   one goes through here, so nothing in the live game ever holds a reference into a draft and
 	   no two systems ever share one restored object (trap T8). */
-	copy: function copy(value?: Any) {
+	copy: function copy(value: Any) {
 		return JSON.parse(JSON.stringify(value));
 	},
 
@@ -168,7 +168,7 @@ return {
 	/* Drop this turn's entries from a live array IN PLACE, then append fresh copies of the
 	   draft's. In place, not by assigning a new array: a ship window or menu may hold the array
 	   itself, and must see the restored entries rather than an orphaned old list. */
-	replaceThisTurn: function replaceThisTurn(list?: Any, turn?: Any, entries?: Any) {
+	replaceThisTurn: function replaceThisTurn(list: Any, turn: Any, entries?: Any) {
 		for (let i = list.length - 1; i >= 0; i--) {
 			if (list[i] && list[i].turn == turn) list.splice(i, 1);
 		}
@@ -333,7 +333,7 @@ return {
 	},
 
 	/* One system's share of the draft, or null when it holds nothing for this turn. */
-	captureSystem: function captureSystem(system: ShipSystem, turn?: Any, phase?: Any) { // any system (and craft)
+	captureSystem: function captureSystem(system: ShipSystem, turn: Any, phase: Any) { // any system (and craft)
 		let rec: Any = {};
 		let any = false;
 
@@ -375,7 +375,7 @@ return {
 	   would quietly lose it. Every current-turn order on a gate's engine in phase 1 is one THIS
 	   client made (TacGamedata::hideSystemFireOrders strips the rest from every phase-1 payload -
 	   see ajaxInterface.getGateSignalOrders), so nothing belonging to anyone else is taken. */
-	captureGate: function captureGate(ship: Ship, turn?: Any, phase?: Any) {
+	captureGate: function captureGate(ship: Ship, turn: Any, phase: Any) {
 		if (phase !== 1 || !window.gamedata.isJumpGate(ship)) return null;
 
 		let sys: Any = {};
@@ -393,13 +393,13 @@ return {
 	/* Called by PhaseDirector at the end of every phase-strategy activation (plan §1.3). The
 	   pending draft is consumed by the first activation that has the game's data, so a later
 	   phase change in the same session never sees it. */
-	onStrategyActivated: function onStrategyActivated(gd?: Any, strategy?: Any) {
+	onStrategyActivated: function onStrategyActivated(gd: Any, strategy: Any) {
 		window.savedOrders.applyPending(gd, strategy);
 		window.savedOrders.syncButton();
 		window.savedOrders.refreshPanel();
 	},
 
-	applyPending: function applyPending(gd: GameData, strategy?: Any) {
+	applyPending: function applyPending(gd: GameData, strategy: Any) {
 		//Before parseServerData has run there is no phase to compare with - wait for the
 		//activation that has one rather than spending the draft on this one.
 		if (!gd || !gd.gameid) return;
@@ -446,7 +446,7 @@ return {
 
 	/* Put a draft back. Returns {ships, skipped}. Ships are looked up with gamedata.getShip -
 	   the client has no getShipById - and anything that does not resolve is skipped and counted. */
-	apply: function apply(draft?: Any, strategy?: Any) {
+	apply: function apply(draft: Any, strategy: Any) {
 		let turn = Number(window.gamedata.turn);
 		let phase = Number(window.gamedata.gamephase);
 		let restored: Any[] = [];
@@ -484,7 +484,7 @@ return {
 		return { ships: restored.length, skipped: skipped };
 	},
 
-	applyShip: function applyShip(ship: Ship, rec?: Any, turn?: Any, phase?: Any) {
+	applyShip: function applyShip(ship: Ship, rec: Any, turn?: Any, phase?: Any) {
 		let skipped = 0;
 		let moved = false;
 
@@ -613,7 +613,7 @@ return {
 	     the Thought Shields' armour (amendContractValue, from doneAssignThrust). Replayed once per row.
 	   - a detaching pod carries `detached`, which the mirror, the gates and construcGamedata read.
 	   The thrusters' running totals are refreshed afterwards, by refreshMovementCaches. */
-	applyPlottedMoves: function applyPlottedMoves(ship: ShipBlueprint, moves?: Any, turn?: Any) {
+	applyPlottedMoves: function applyPlottedMoves(ship: ShipBlueprint, moves: Any, turn?: Any) {
 		for (let r = ship.movement.length - 1; r >= 0; r--) {
 			let row = ship.movement[r];
 			if (row && row.turn == turn && row.id == -1 && !row.preturn) ship.movement.splice(r, 1);
@@ -651,7 +651,7 @@ return {
 	},
 
 	/* An array with JSON's nulls turned back into holes - see applyPlottedMoves. */
-	sparse: function sparse(list?: Any) {
+	sparse: function sparse(list: Any) {
 		if (!Array.isArray(list)) return [];
 		let out: Any[] = [];
 		for (let i = 0; i < list.length; i++) {
@@ -660,7 +660,7 @@ return {
 		return out;
 	},
 
-	sameIds: function sameIds(a?: Any, b?: Any) {
+	sameIds: function sameIds(a: Any, b: Any) {
 		if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
 		let x = a.map(Number).sort(function (p, q) { return p - q; });
 		let y = b.map(Number).sort(function (p, q) { return p - q; });
@@ -700,7 +700,7 @@ return {
 		}
 	},
 
-	applyGate: function applyGate(ship: Ship, rec?: Any, turn?: Any, phase?: Any) {
+	applyGate: function applyGate(ship: Ship, rec: Any, turn: Any, phase: Any) {
 		let skipped = 0;
 		if (phase !== 1) return skipped;
 
@@ -719,14 +719,14 @@ return {
 
 	/* Orders in draft records that no longer resolve - counted for the notice. Approximate by
 	   design: a fire order is one, and a system's power or settings count as one between them. */
-	countShipOrders: function countShipOrders(rec?: Any) {
+	countShipOrders: function countShipOrders(rec: Any) {
 		let n = (rec.EW ? rec.EW.length : 0) + (rec.move ? rec.move.length : 0) + (rec.mission ? 1 : 0) + (rec.analystScan ? 1 : 0) + (rec.shunt ? 1 : 0);
 		for (let id in (rec.sys || {})) n += window.savedOrders.countOrders(rec.sys[id]);
 		for (let fid in (rec.ftr || {})) n += window.savedOrders.countOrders(rec.ftr[fid]);
 		return n;
 	},
 
-	countUnseen: function countUnseen(records?: Any, seen?: Any) {
+	countUnseen: function countUnseen(records: Any, seen: Any) {
 		let n = 0;
 		for (let id in records) {
 			if (!seen[id]) n += window.savedOrders.countOrders(records[id]);
@@ -747,7 +747,7 @@ return {
 	/* Everything that draws from the arrays the restore just rewrote (plan §1.3). The same
 	   events the order-giving paths raise themselves, so each listener refreshes the way it
 	   already does for a click. */
-	refreshAfterRestore: function refreshAfterRestore(restored?: Any, strategy?: Any) {
+	refreshAfterRestore: function refreshAfterRestore(restored: Any, strategy?: Any) {
 		for (let i = 0; i < restored.length; i++) {
 			let ship = restored[i].ship;
 			window.webglScene.customEvent("ShipEwChanged", { ship: ship });
@@ -793,7 +793,7 @@ return {
 		window.$("#phaseheader").addClass("fv-save-shown");
 	},
 
-	showsWithoutTick: function showsWithoutTick(phase?: Any) {
+	showsWithoutTick: function showsWithoutTick(phase: Any) {
 		phase = Number(phase);
 		return phase === -1 || phase === 2;
 	},
@@ -881,7 +881,7 @@ return {
 		});
 	},
 
-	post: function post(body?: Any, onSuccess?: Any, onFailure?: Any) {
+	post: function post(body: Any, onSuccess: Any, onFailure: Any) {
 		window.$.ajax({
 			type: "POST",
 			url: "saveOrders.php",
@@ -904,7 +904,7 @@ return {
 	   it would read as one. Its label is swapped for the length of the request. */
 	overlayLabel: null as Any,
 
-	showOverlay: function showOverlay(label?: Any) {
+	showOverlay: function showOverlay(label: Any) {
 		let node = window.savedOrders.overlayTextNode();
 		if (node) {
 			if (window.savedOrders.overlayLabel === null) window.savedOrders.overlayLabel = node.nodeValue;
@@ -937,7 +937,7 @@ return {
 	   restore notice comes up in the same activation as the banner, so the two fade in together -
 	   and where the banner sits otherwise. Its own element, never a line inside #infowindow, which
 	   informFire reuses during replays. */
-	showNotice: function showNotice(text?: Any, timeout?: Any) {
+	showNotice: function showNotice(text: Any, timeout?: Any) {
 		let el = window.$("#savedOrdersNotice");
 		if (!el.length) return;
 		timeout = timeout || 5000;
@@ -958,7 +958,7 @@ return {
 	},
 
 	/* "14:32" in the player's own time zone, with the day in front when it was not today. */
-	formatTime: function formatTime(unixSeconds?: Any) {
+	formatTime: function formatTime(unixSeconds: Any) {
 		let d = new Date(Number(unixSeconds) * 1000);
 		if (isNaN(d.getTime())) return "earlier";
 
@@ -968,7 +968,7 @@ return {
 		return d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }) + ", " + time;
 	},
 
-	escape: function escape(text?: Any) {
+	escape: function escape(text: Any) {
 		return window.$("<div>").text(String(text)).html();
 	},
 

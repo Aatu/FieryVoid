@@ -377,7 +377,7 @@ return {
        ⚠️ No `submiting` guard, on purpose: the creator's own Ready sends this straight after submitGamedata (gamedata.
        autoComposeCpuSlots), and ajaxWithRetry's request queue already runs the two in order - the guard would drop it (or drop it
        behind an in-flight poll). A second press is stopped by the confirm and by the server ("already submitted"). */
-    autoComposeCpuFleet: function autoComposeCpuFleet(slotid?: Any, faction?: Any, done?: Any) {
+    autoComposeCpuFleet: function autoComposeCpuFleet(slotid: Any, faction?: Any, done?: Any) {
         window.ajaxInterface.showBlockingOverlay();
 
         let gd: Any = { turn: window.gamedata.turn, phase: window.gamedata.gamephase, activeship: window.gamedata.activeship, gameid: window.gamedata.gameid,
@@ -402,7 +402,7 @@ return {
         });
     },
 
-    submitSavedFleet: function submitSavedFleet(fleetname?: Any, isPublic?: Any, callback?: Any, opts?: Any) {
+    submitSavedFleet: function submitSavedFleet(fleetname: Any, isPublic: Any, callback?: Any, opts?: Any) {
         if (window.ajaxInterface.submiting) return;
         window.ajaxInterface.submiting = true;
         // Build the payload using your existing function
@@ -574,7 +574,7 @@ return {
 
        Returns [{ ship, members }] - `ship` is the representative (the first, whose
        enhancements/ammo/name the row takes), `members` every unit it stands for. */
-    groupSaveableShips: function groupSaveableShips(ships?: Any) {
+    groupSaveableShips: function groupSaveableShips(ships: Any) {
         let groups: Any[] = [];
         let mineGroups: Any = {};
         let groupMines = window.gamedata && window.gamedata.gamephase !== -2;
@@ -618,7 +618,7 @@ return {
        A BULK row (mines, and OSATs since 2026-08-10) is N units at pointCost each. Keyed
        off bulkBuy alone rather than .mine: in a live game every ship reports 1 (the class
        default, never persisted), and its mines are already separate ships. */
-    fleetPointsTotal: function fleetPointsTotal(ships?: Any) {
+    fleetPointsTotal: function fleetPointsTotal(ships: Any) {
         let points = 0;
         let minePoints = 0;
         let mineClasses: Any[] = [];
@@ -650,11 +650,11 @@ return {
     /* The craft a flight's rack missiles are paid for: in the lobby, where a flight is one blueprint craft loaded for all, every craft
        but those with a Ramming Prow (lobbyEnhancements.ordnanceCraft - BuyingGamePhase gives those none). game.php has no
        lobbyEnhancements, and there each craft's racks hold what they hold, so the size is as it was. */
-    missileCraft: function missileCraft(ship: Ship, size?: Any) {
+    missileCraft: function missileCraft(ship: Ship, size: Any) {
         return window.lobbyEnhancements ? window.lobbyEnhancements.ordnanceCraft(size, window.lobbyEnhancements.prowCount(ship)) : size;
     },
 
-    constructSavedShips: function constructSavedShips(fleetname?: Any, isPublic?: Any, opts?: Any) {
+    constructSavedShips: function constructSavedShips(fleetname: Any, isPublic: Any, opts: Any) {
 
         let saveships: Any = Array();
         let saveable: Any[] = [];
@@ -825,7 +825,7 @@ return {
         return Object.keys(mne).length ? { mne: mne } : {};
     },
 
-    getSavedFleets: function getSavedFleets(callback?: Any) {
+    getSavedFleets: function getSavedFleets(callback: Any) {
         if (window.ajaxInterface.submiting) return;
         window.ajaxInterface.submiting = true;
 
@@ -854,7 +854,7 @@ return {
          includeDamage    : load the fleet's saved battle damage      (default true)
          includeCriticals : load the fleet's saved critical effects   (default true)
        Legacy shape loadSavedFleet(listId, callback) still works. */
-    loadSavedFleet: function loadSavedFleet(listId?: Any, opts?: Any, callback?: Any) {
+    loadSavedFleet: function loadSavedFleet(listId: Any, opts?: Any, callback?: Any) {
         if (typeof opts === 'function') { callback = opts; opts = {}; }
         opts = opts || {};
 
@@ -896,7 +896,7 @@ return {
        fleet load, or vice versa. battleDamage.loadCatalogue does its own de-duplication
        per ship class. The callback always fires, with {success:false} on failure, so the
        caller can cache the miss and stop asking. */
-    getSystemCriticals: function getSystemCriticals(phpclass?: Any, flightSize?: Any, callback?: Any) {
+    getSystemCriticals: function getSystemCriticals(phpclass: Any, flightSize?: Any, callback?: Any) {
         window.ajaxInterface.ajaxWithRetry({
             type: 'POST',
             url: 'systemCriticals.php',
@@ -915,7 +915,7 @@ return {
             });
     },
 
-    changeFleetPublic: function changeFleetPublic(id?: Any, callback?: Any) {
+    changeFleetPublic: function changeFleetPublic(id: Any, callback?: Any) {
         if (window.ajaxInterface.submiting) return;
         window.ajaxInterface.submiting = true;
         // Send the POST request
@@ -947,7 +947,7 @@ return {
     },
 
 
-    deleteSavedFleet: function deleteSavedFleet(id?: Any, callback?: Any) {
+    deleteSavedFleet: function deleteSavedFleet(id: Any, callback?: Any) {
         if (window.ajaxInterface.submiting) return;
         window.ajaxInterface.submiting = true;
         // Send the POST request
@@ -982,7 +982,7 @@ return {
 
 
     //New version for PHP8
-    submitSlotAction: function submitSlotAction(action?: Any, slotid?: Any, callback?: Any) {
+    submitSlotAction: function submitSlotAction(action: Any, slotid: Any, callback?: Any) {
         if (window.ajaxInterface.submiting) return;
         window.ajaxInterface.submiting = true;
         window.ajaxInterface.showBlockingOverlay();
@@ -1467,7 +1467,7 @@ return {
         return gd;
     },
 
-    successSubmit: function successSubmit(data?: Any) {
+    successSubmit: function successSubmit(data: Any) {
         window.ajaxInterface.submiting = false;
         if (data.error) {
             (window.confirm as Any).exception(data, function () { });
@@ -1504,7 +1504,7 @@ return {
         window.gamedata.parseServerData(data);
     },
 
-    errorAjax: function errorAjax(jqXHR?: Any, textStatus?: Any, errorThrown?: Any) {
+    errorAjax: function errorAjax(jqXHR: Any, textStatus: Any, errorThrown: Any) {
         console.dir(jqXHR);
         console.dir(errorThrown);
         (window.confirm as Any).exception({ error: "AJAX error: " + textStatus }, function () { });
@@ -1733,7 +1733,7 @@ return {
     // renderer: the window owns its own loading/error states and must NOT raise the
     // global exception dialog on a failed fetch (it shows "Try again" in place instead).
     // Replaces getFirePhaseGames, whose endpoint built a full TacGamedata per row.
-    getRecentGames: function getRecentGames(onSuccess?: Any, onError?: Any) {
+    getRecentGames: function getRecentGames(onSuccess: Any, onError?: Any) {
 
         window.ajaxInterface.ajaxWithRetry({
             type: 'GET',

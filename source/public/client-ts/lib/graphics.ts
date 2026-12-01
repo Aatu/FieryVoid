@@ -32,7 +32,7 @@ export const graphics = {
     },
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    hideCanvas: function hideCanvas(canvasid?: string): void {
+    hideCanvas: function hideCanvas(canvasid: string): void {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (legacyBareGlobal('$') as any)("canvasid").hide(); //.css("opacity", "0");
         (legacyBareGlobal('clearCanvas') as () => void)();
@@ -85,7 +85,7 @@ export const graphics = {
         canvas.stroke();
     },
 
-    drawHollowCircleAndFill: function drawHollowCircleAndFill(canvas: Ctx, x: number, y: number, r: number, r2: number, w?: number): void {
+    drawHollowCircleAndFill: function drawHollowCircleAndFill(canvas: Ctx, x: number, y: number, r: number, r2: number, w: number): void {
         canvas.beginPath();
         canvas.arc(x, y, r2, 0, Math.PI * 2, false); // outer (filled)
         canvas.moveTo(x + r, y);
@@ -189,7 +189,7 @@ export const graphics = {
         canvas.lineTo(x + l, y - l);
         canvas.stroke();
     },
-    drawCenteredHexagon: function drawCenteredHexagon(canvas: Ctx, x: number, y: number, l: number, leftside?: boolean, topleft?: boolean, topright?: boolean): void {
+    drawCenteredHexagon: function drawCenteredHexagon(canvas: Ctx, x: number, y: number, l: number, leftside: boolean, topleft: boolean, topright: boolean): void {
         const a = l * Math.sin(30 / 180 * Math.PI);
         const b = l * Math.cos(30 / 180 * Math.PI);
 
@@ -200,7 +200,7 @@ export const graphics = {
 
     // Does nothing; kept because legacy code calls it.
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    drawCenteredHexagonNumber: function drawCenteredHexagonNumber(canvas: Ctx, x: number, y: number, l: number, number?: unknown): void {
+    drawCenteredHexagonNumber: function drawCenteredHexagonNumber(canvas: Ctx, x: number, y: number, l: number, number: unknown): void {
     },
 
     drawHexagon: function drawHexagon(canvas: Ctx, x: number, y: number, l: number, leftside?: boolean, topleft?: boolean, topright?: boolean): void {

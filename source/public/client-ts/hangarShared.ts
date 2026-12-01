@@ -78,11 +78,11 @@ export function createHangarShared() {
     }
 
     // Box cost of one ship - its unitSize read exactly as a superheavy fighter's (D18).
-    function shipBoxesForUnitSize(unitSize?: Any) {
+    function shipBoxesForUnitSize(unitSize: Any) {
         return Math.ceil(boxesPerCraftFromUnitSize(unitSize));
     }
 
-    function sumOrderBoxes(orders?: Any) {
+    function sumOrderBoxes(orders: Any) {
         let n = 0;
         if (Array.isArray(orders)) orders.forEach(function (o) { n += parseInt((o && o.boxes) || 0, 10); });
         return n;
@@ -167,12 +167,12 @@ export function createHangarShared() {
     // multi-bay occupancy lists — callers that need occupancy-aware accounting
     // (the firing-phase dock dialog, window.hangarUsedBoxesOnBay) layer that on
     // top themselves.
-    function entryBoxesInHangar(hangar?: Any, entry?: Any) {
+    function entryBoxesInHangar(hangar: Any, entry: Any) {
         let n = parseInt(entry.flightSize || 1, 10);
         return isCatapultSys(hangar) ? n : n * boxesPerCraftForEntry(entry);
     }
 
-    function craftBoxesInHangar(hangar?: Any, count?: Any, unitSize?: Any) {
+    function craftBoxesInHangar(hangar: Any, count?: Any, unitSize?: Any) {
         let n = parseInt(count || 0, 10);
         return isCatapultSys(hangar) ? n : n * boxesPerCraftFromUnitSize(unitSize);
     }
@@ -236,12 +236,12 @@ export function createHangarShared() {
     // first (bayReservesFlight), ordinary bays next, a Docking Bay LAST: its boxes are the only ones a
     // ship can use, so fighters leave them free while any other bay has room (user, 2026-09-11).
     // Ordering only, never eligibility.
-    function bayFillRank(sys?: Any, flight?: Any) {
+    function bayFillRank(sys: Any, flight: Ship) {
         if (bayReservesFlight(sys, flight)) return 0;
         return isDockingBaySys(sys) ? 2 : 1;
     }
 
-    function lowerKeys(obj?: Any) {
+    function lowerKeys(obj: Any) {
         let out: Any = {};
         for (let k in obj) {
             if (Object.prototype.hasOwnProperty.call(obj, k)) {
@@ -333,7 +333,7 @@ export function createHangarShared() {
     // per-prefix disambiguation, grouping SixSidedShip sub-locations (31/32,
     // 41/42) under one prefix. (The LAUNCH dialog keeps its own sequential
     // labeller — different, stateful shape.)
-    function hangarLabelFor(carrier?: Any, hangar?: Any) {
+    function hangarLabelFor(carrier: Any, hangar?: Any) {
         if (hangar && (hangar.isCatapult || hangar.name === 'catapult')) {
             let cats = carrier.systems.filter(function (s: ShipSystem) { return s && (s.isCatapult || s.name === 'catapult'); });
             if (cats.length <= 1) return 'Catapult';
@@ -367,7 +367,7 @@ export function createHangarShared() {
         return prefix + ' Hangar ' + (idx + 1);
     }
 
-    function hangarLabelByIdFor(carrier?: Any, hangarId?: Any) {
+    function hangarLabelByIdFor(carrier: Any, hangarId: Any) {
         for (let i = 0; i < carrier.systems.length; i++) {
             let sys = carrier.systems[i];
             if (isDockHangar(sys) && sys.id === hangarId) return hangarLabelFor(carrier, sys);

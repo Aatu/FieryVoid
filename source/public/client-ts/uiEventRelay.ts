@@ -26,7 +26,7 @@ export const uiEvents = {
         this.handler = handler;
     },
 
-    relay: function relay(name: string, payload?: unknown): void {
+    relay: function relay(name: string, payload: unknown): void {
         if (this.handler) {
             this.handler(name, payload);
         }

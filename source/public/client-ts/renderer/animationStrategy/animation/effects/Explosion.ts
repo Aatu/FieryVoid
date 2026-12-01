@@ -176,7 +176,7 @@ export function createExplosion(ParticleAnimation: ParticleAnimationConstructor)
             .setOpacity(opacity).setFadeIn(activation, fadeInSpeed).setFadeOut(fadeOutAt, 500).setColor({ r: 1, g: 1, b: 1 }).setPosition({ x: this.position.x, y: this.position.y }).setTexture(textures().glow).setActivationTime(activation);
     };
 
-    Explosion.prototype.createShootOffs = function (this: Explosion, amount: number, radius: number, args?: ShootOffArgs): void {
+    Explosion.prototype.createShootOffs = function (this: Explosion, amount: number, radius: number, args: ShootOffArgs): void {
         while (amount--) {
             this.createShootOff(radius, args);
         }

@@ -293,7 +293,7 @@ return {
        noise - but a control that comes and goes with the game is worse than one option too
        many, and filtering to one side of a duel is a perfectly ordinary thing to want.
        Only a game with NO teams at all (nothing to pick between) still hides it. */
-    buildTeamFilter: function buildTeamFilter(uniqueTeams?: Any) {
+    buildTeamFilter: function buildTeamFilter(uniqueTeams: Any) {
         let sel = window.$("#fleetTeamFilter");
         if (!sel.length) return;
 
@@ -317,7 +317,7 @@ return {
         window.$("#fleetTeamFilterWrap").show();
     },
 
-    createFleetList: function createFleetList(slot: Slot, template?: Any) {
+    createFleetList: function createFleetList(slot: Slot, template: Any) {
         let shipArray = new Array();
 
         // Clone the template and append to the INFO tab's scrolling body. It used to go
@@ -724,7 +724,7 @@ return {
         return "<span class='fv-tag fv-tag--waiting'>Waiting for " + phaseLabel + " orders</span>";
     },
 
-    updateTurnTakenInFleetHeader: function updateTurnTakenInFleetHeader(slot?: Any) {
+    updateTurnTakenInFleetHeader: function updateTurnTakenInFleetHeader(slot: Any) {
         const container = window.$(".slot_" + slot.slot); // Target the correct fleet list block
         const header = container.find(".fleetheader .turnTaken");
 
@@ -733,7 +733,7 @@ return {
         header.html(window.fleetListManager.turnTakenHtml(slot));
     },
 
-    updateFleetReadiness: function updateFleetReadiness(playerId?: Any) {
+    updateFleetReadiness: function updateFleetReadiness(playerId: Any) {
 
         for (const slot of Object.values(window.gamedata.slots || {})) {
             if (slot.playerid === playerId) {
@@ -751,7 +751,7 @@ return {
     //confirm-dialog ship name both mean "take me to this one so I can do something about it".
     //⚠️ In the carrier branch below it selects the CARRIER, which is the unit actually
     //standing on the board - a stowed unit is not there to be selected.
-    doScrollToShip: function doScrollToShip(e?: Any, options?: Any) {
+    doScrollToShip: function doScrollToShip(e: Any, options?: Any) {
         e.stopPropagation();
 
         //A long press has already opened the window; swallow the click the gesture leaves
@@ -973,7 +973,7 @@ return {
        written after .jumped in tactical.css: a docked flight whose carrier jumped read "Jumped"
        in blue and only turned orange at the next turn's rebuild. Set the class, clear the
        others. */
-    setRowState: function setRowState(ship: Ship, state?: Any, label?: Any) {
+    setRowState: function setRowState(ship: Ship, state: Any, label: Any) {
         let STATES = ["jumped", "docked", "destroyed", "hyperspace"];
         let row = window.fleetListManager.fleetRow(ship);
         for (let s = 0; s < STATES.length; s++) {

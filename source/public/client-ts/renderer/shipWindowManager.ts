@@ -78,7 +78,7 @@ export class ShipWindowManager {
         this.uiManager.renderShipWindows({ ships: this.ships });
     }
 
-    closeAll(_ship?: Any): void {
+    closeAll(_ship: Any): void {
         this.ships = [];
 
         this.uiManager.renderShipWindows({ ships: this.ships });

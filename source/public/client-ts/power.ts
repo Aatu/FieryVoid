@@ -273,7 +273,7 @@ export function createShipPower() {
 		}
 	},
 
-	setPowerClasses: function setPowerClasses(ship: Ship, system: ShipSystem, systemwindow?: Any) {
+	setPowerClasses: function setPowerClasses(ship: Ship, system: ShipSystem, systemwindow: Any) {
 		let off = window.shipManager.power.isOffline(ship, system);
 
 		if (window.shipManager.criticals.hasCritical(system, "OutputReducedOneTurn")) {
@@ -530,7 +530,7 @@ export function createShipPower() {
 	},	//endof getPlasmaBatteryShipsNegativePower
 
 
-	getPowerNeedForSection: function getPowerNeedForSection(ship: Ship, loc?: Any) {
+	getPowerNeedForSection: function getPowerNeedForSection(ship: Ship, loc: Any) {
 		let power = 0;
 
 		for (let i = 0; i < getSystemArray(ship).length; i++) {
@@ -991,7 +991,7 @@ export function createShipPower() {
 		return boost;
 	},
 
-	getBoostOnTurn: function getBoostOnTurn(system: ShipSystem, turn?: Any) {
+	getBoostOnTurn: function getBoostOnTurn(system: ShipSystem, turn: Any) {
 		let boost = 0;
 		for (const power of valuesOf(system.power)) {
 			if (power.turn != turn) continue;

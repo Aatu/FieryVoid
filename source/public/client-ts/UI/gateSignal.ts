@@ -158,7 +158,7 @@ return {
             e.preventDefault();
         }, true);
 
-        function cancelEvent(e?: Any) {
+        function cancelEvent(e: Any) {
             e.preventDefault();
             e.stopPropagation();
         }
@@ -191,7 +191,7 @@ return {
        700ms rather than the ~300ms a ghost click actually takes: the window is only ever consulted
        by a click, and a genuine tap's own touchstart re-stamps it first, so a generous window costs
        a touch user nothing and covers a slow device. */
-    swallowSyntheticClick: function swallowSyntheticClick(key?: Any, e?: Any) {
+    swallowSyntheticClick: function swallowSyntheticClick(key: Any, e: Any) {
         let now = new Date().getTime();
 
         if (e.type === "touchstart") {
@@ -203,21 +203,21 @@ return {
         return key === window.UI.gateSignal.lastTouchKey && now - window.UI.gateSignal.lastTouchTime < 700;
     },
 
-    stepDownCallback: function stepDownCallback(e?: Any) {
+    stepDownCallback: function stepDownCallback(e: Any) {
         e.preventDefault();
         e.stopPropagation();
         if (window.UI.gateSignal.swallowSyntheticClick("down", e)) return;
         window.UI.gateSignal.step(-1);
     },
 
-    stepUpCallback: function stepUpCallback(e?: Any) {
+    stepUpCallback: function stepUpCallback(e: Any) {
         e.preventDefault();
         e.stopPropagation();
         if (window.UI.gateSignal.swallowSyntheticClick("up", e)) return;
         window.UI.gateSignal.step(1);
     },
 
-    confirmCallback: function confirmCallback(e?: Any) {
+    confirmCallback: function confirmCallback(e: Any) {
         e.preventDefault();
         e.stopPropagation();
         if (window.UI.gateSignal.swallowSyntheticClick("confirm", e)) return;
@@ -227,7 +227,7 @@ return {
     /* Enter commits from inside the field, which is where the hand already is after typing a
        duration; Escape discards, matching the click-away. Both stop the key reaching the map's own
        shortcut handling. */
-    keydownCallback: function keydownCallback(e?: Any) {
+    keydownCallback: function keydownCallback(e: Any) {
         if (e.key === "Enter") {
             e.preventDefault();
             e.stopPropagation();
@@ -247,13 +247,13 @@ return {
     },
 
     //Identity, not equality - see `pending` above.
-    isOpenFor: function isOpenFor(pending?: Any) {
+    isOpenFor: function isOpenFor(pending: Any) {
         return window.UI.gateSignal.pending !== null && window.UI.gateSignal.pending === pending;
     },
 
     /* pending = { gate, engine, hexpos, hold, maxHold, exit, onConfirm } - raised by
        weaponManager.queueGateSignalOrder and relayed here by PhaseStrategy.onGateSignalRequested. */
-    open: function open(pending?: Any) {
+    open: function open(pending: Any) {
         window.UI.gateSignal.initGateSignalUI();
         window.UI.gateSignal.close(); //one transaction at a time; a new panel replaces the old
 
@@ -306,7 +306,7 @@ return {
        writeField=false is the TYPING path: rewriting the field on every keystroke fights the caret,
        so an out-of-range value is allowed to sit on screen until change/blur - or until confirm(),
        which re-reads the field precisely so that never reaches an order. */
-    setHold: function setHold(hold?: Any, writeField?: Any) {
+    setHold: function setHold(hold: Any, writeField: Any) {
         let pending = window.UI.gateSignal.pending;
         if (!pending) return;
 
@@ -317,7 +317,7 @@ return {
         window.UI.gateSignal.draw(writeField);
     },
 
-    step: function step(delta?: Any) {
+    step: function step(delta: Any) {
         let pending = window.UI.gateSignal.pending;
         if (!pending) return;
         window.UI.gateSignal.setHold(pending.hold + delta, true);
@@ -338,7 +338,7 @@ return {
         window.UI.gateSignal.setHold(raw, writeField);
     },
 
-    draw: function draw(writeField?: Any) {
+    draw: function draw(writeField: Any) {
         let pending = window.UI.gateSignal.pending;
         if (!pending) return;
 

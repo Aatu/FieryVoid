@@ -439,7 +439,7 @@ export class webglScene {
         this.dragging = false;
     }
 
-    mouseOut(_e?: Any): void {
+    mouseOut(_e: Any): void {
         this.requestRender();
         if (this.dragging) this.fireEvent('DragEvent', { release: true });
 
@@ -449,7 +449,7 @@ export class webglScene {
         this.dragging = false;
     }
 
-    mouseOver(_e?: Any): void { }
+    mouseOver(_e: Any): void { }
 
     mouseMove(event: Any): void {
         this.requestRender();

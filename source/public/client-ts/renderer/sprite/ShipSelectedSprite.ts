@@ -42,7 +42,7 @@ export function createShipSelectedSprite(webglSprite: WebglSpriteClass) {
         declare DEW: number;
         declare CCEW: number;
 
-        constructor(size: SpriteSize, z: number | undefined, type: string, selected?: boolean, teamColor?: number[]) {
+        constructor(size: SpriteSize, z: number | undefined, type: string, selected: boolean, teamColor?: number[]) {
             super(null, size, z);
             this.DEW = 0;
             this.CCEW = 0;

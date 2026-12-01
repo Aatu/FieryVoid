@@ -40,7 +40,7 @@ export function createCameraPositionAnimation(Animation: AnimationConstructor) {
             this.curve = new THREE.CubicBezierCurve(new THREE.Vector2(0, 0), new THREE.Vector2(0.5, 0.0), new THREE.Vector2(0.5, 1), new THREE.Vector2(1, 1));
         }
 
-        override render(now?: number, total?: number, last?: number, delta?: number, zoom?: unknown, back?: unknown): void {
+        override render(now: number, total: number, last: number, delta: number, zoom: unknown, back: unknown): void {
             // `paused` is deliberately NOT passed on, exactly as in the legacy code.
             smoothMove.call(this, now, total, last, delta, zoom, back);
         }
@@ -53,7 +53,7 @@ export function createCameraPositionAnimation(Animation: AnimationConstructor) {
     inheritLegacyConstructor(CameraPositionAnimation);
     legacyPrototype(CameraPositionAnimation, ['render', 'getDuration']);
 
-    function smoothMove(this: CameraPositionAnimation, now?: number, total?: number, last?: number, delta?: number, zoom?: unknown, back?: unknown, paused?: unknown): void {
+    function smoothMove(this: CameraPositionAnimation, now: number, total: number, last: number, delta: number, zoom: unknown, back?: unknown, paused?: unknown): void {
         if (back) {
             return;
         }

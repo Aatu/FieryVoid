@@ -28,14 +28,14 @@ export function createAnalystPicker() {
         return current !== null;
     }
 
-    function make(tag?: Any, className?: Any, text?: Any) {
+    function make(tag: Any, className?: Any, text?: Any) {
         let el: Any = document.createElement(tag);
         if (className) el.className = className;
         if (text !== undefined && text !== null) el.textContent = text;
         return el;
     }
 
-    function choose(ability?: Any) {
+    function choose(ability: Any) {
         if (!current) return;
         let ship = current.ship, target = current.target, onDone = current.onDone;
         close();
@@ -43,7 +43,7 @@ export function createAnalystPicker() {
         if (onDone) onDone();
     }
 
-    function header(title?: Any, subtitle?: Any) {
+    function header(title: Any, subtitle: Any) {
         let head = make('div', 'fv-missionpicker__header');
         let heading = make('span', 'fv-missionpicker__heading');
         heading.appendChild(make('span', 'fv-missionpicker__title', title));
@@ -57,7 +57,7 @@ export function createAnalystPicker() {
         return head;
     }
 
-    function row(label?: Any, note?: Any, opts?: Any) {
+    function row(label: Any, note?: Any, opts?: Any) {
         let r = make('button', 'fv-missionpicker__row');
         r.type = 'button';
         if (opts.pending) r.className += ' fv-missionpicker__row--pending';
@@ -102,7 +102,7 @@ export function createAnalystPicker() {
     }
 
     //under the anchor (or above it when there is no room), clamped into the viewport
-    function position(el?: Any, anchor?: Any) {
+    function position(el: Any, anchor?: Any) {
         let vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
         let w = el.offsetWidth, h = el.offsetHeight;
         let left, top;
@@ -121,7 +121,7 @@ export function createAnalystPicker() {
         el.style.top = Math.round(top) + 'px';
     }
 
-    function open(ship: Ship, target: Ship, anchor?: Any, onDone?: Any) {
+    function open(ship: Ship, target: Ship, anchor: Any, onDone: Any) {
         close();
         if (!window.officers || !window.officers.canAnalyse(ship, target)) return;
         let el = make('div', 'fv-missionpicker fv-missionpicker--analyst');

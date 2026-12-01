@@ -233,7 +233,7 @@ return {
 		window.mineSweep.schedule(window.mineSweep.DEBOUNCE_MS);
 	},
 
-	schedule: function schedule(delay?: Any) {
+	schedule: function schedule(delay: Any) {
 		clearTimeout(window.mineSweep.timer);
 		window.mineSweep.timer = setTimeout(window.mineSweep.flush, delay);
 	},
@@ -299,7 +299,7 @@ return {
 
 	/* ============================== THE ANSWER ============================== */
 
-	onReply: function onReply(shipId?: Any, reply?: Any) {
+	onReply: function onReply(shipId: Any, reply: Any) {
 		window.mineSweep.inFlight = null;
 
 		/* The unit committed, or the phase or turn moved on, while the request was out (T17). The
@@ -441,7 +441,7 @@ return {
 	   throw away the rows being plotted). The page already has the mine - its masked row and its
 	   blueprint - so it needs its real hex and this team in its `detected`. The next full load says
 	   the same: the server's mask lifts for a team in `detected`. */
-	reveal: function reveal(found?: Any) {
+	reveal: function reveal(found: Any) {
 		let mine = window.gamedata.getShip(found.id);
 		if (!mine) return;
 
@@ -494,7 +494,7 @@ return {
 	},
 
 	/* The passive notice (feedback: informational messages fade on their own and take no clicks). */
-	notify: function notify(ship: Ship, count?: Any) {
+	notify: function notify(ship: Ship, count: Any) {
 		let text = (ship.name || "A unit") + " detected " + (count === 1 ? "a mine" : count + " mines") + " - its move stops there.";
 		if (window.savedOrders && typeof window.savedOrders.showNotice === "function") window.savedOrders.showNotice(text);
 	},
@@ -526,7 +526,7 @@ return {
 	   runs once every answer is in - unless one brought a find, which stops the commit there with the
 	   notice so the player can react. That includes a find on the last hex: the unit can still turn
 	   or pivot there. */
-	readyToCommit: function readyToCommit(proceed?: Any) {
+	readyToCommit: function readyToCommit(proceed: Any) {
 		window.gamedata.getMyActiveShips().forEach(function (ship: Ship) {
 			if (window.mineSweep.isSweeper(ship) && window.mineSweep.hexRows(ship).length > window.mineSweep.state(ship).final) {
 				window.mineSweep.pending[String(ship.id)] = true;
@@ -567,7 +567,7 @@ return {
 		if (window.savedOrders && typeof window.savedOrders.hideOverlay === "function") window.savedOrders.hideOverlay();
 	},
 
-	escape: function escape(text?: Any) {
+	escape: function escape(text: Any) {
 		return window.$("<div>").text(String(text)).html();
 	},
 
@@ -618,7 +618,7 @@ return {
 
 	/* The player's own plotted rows among those stored - the shape a Save Orders draft keeps (id -1,
 	   not preturn, committed). Rows the server sent stay where the load put them. */
-	playerRows: function playerRows(moves?: Any, turn?: Any) {
+	playerRows: function playerRows(moves: Any, turn?: Any) {
 		let out: Any[] = [];
 		if (!Array.isArray(moves)) return out;
 		for (let i = 0; i < moves.length; i++) {
@@ -642,7 +642,7 @@ return {
 		return out;
 	},
 
-	beginsWith: function beginsWith(list?: Any, prefix?: Any, count?: Any) {
+	beginsWith: function beginsWith(list: Any, prefix: Any, count?: Any) {
 		if (prefix.length < count || list.length < count) return false;
 		for (let i = 0; i < count; i++) {
 			if (list[i] !== prefix[i]) return false;

@@ -117,7 +117,7 @@ export function createParticleEmitter(Animation: AnimationConstructor, BaseParti
 
         override update(): void { }
 
-        override render(now?: number, total?: number, last?: number, delta?: number, zoom?: unknown): void {
+        override render(now: number, total: number, last: number, delta: number, zoom: unknown): void {
             this.particleMaterial.uniforms.gameTime.value = total;
             this.particleMaterial.uniforms.zoomLevel.value = 1 / (zoom as number);
             this.mesh.material.needsUpdate = true;

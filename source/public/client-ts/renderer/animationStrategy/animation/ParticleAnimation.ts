@@ -28,7 +28,7 @@ type SeededMath = Math & { seedrandom(seed?: unknown): unknown };
 /** The legacy IIFE: reads its base class while loading (`Object.create(Animation.prototype)`). */
 export function createParticleAnimation(Animation: AnimationConstructor): ParticleAnimationConstructor {
 
-    const ParticleAnimation = function ParticleAnimation(this: ParticleAnimation, emitterContainer?: ThreeObject, seed?: unknown) {
+    const ParticleAnimation = function ParticleAnimation(this: ParticleAnimation, emitterContainer: ThreeObject, seed?: unknown) {
         this.seed = seed || Math.random();
         this.emitterContainer = emitterContainer;
         this.create();

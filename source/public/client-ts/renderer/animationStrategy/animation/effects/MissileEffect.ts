@@ -118,7 +118,7 @@ export function createMissileEffect(ParticleAnimation: ParticleAnimationConstruc
             return this.duration + this.fadeOutSpeed;
         }
 
-        override render(now?: number, total?: number, last?: number, delta?: number, zoom?: unknown, back?: unknown, paused?: unknown): void {
+        override render(now: number, total: number, last: number, delta: number, zoom: unknown, back?: unknown, paused?: unknown): void {
             if (this.emitterContainer && this.emitterContainer.render) {
                 this.emitterContainer.render(now, total, last, delta, zoom, back, paused);
             }

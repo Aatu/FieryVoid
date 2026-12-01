@@ -39,7 +39,7 @@ export interface DeploymentPhaseStrategyConstructor {
 // `target` is the loader target: the legacy file also defined three window.validate… globals while loading.
 export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstructor, target: Window): DeploymentPhaseStrategyConstructor {
 
-    const DeploymentPhaseStrategy = function DeploymentPhaseStrategy(this: DeploymentPhaseStrategy, coordinateConverter?: Any) {
+    const DeploymentPhaseStrategy = function DeploymentPhaseStrategy(this: DeploymentPhaseStrategy, coordinateConverter: Any) {
         window.PhaseStrategy.call(this, coordinateConverter);
 
         this.deploymentSprites = [];
@@ -47,7 +47,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
 
     DeploymentPhaseStrategy.prototype = Object.create(BasePhaseStrategy.prototype);
 
-    DeploymentPhaseStrategy.prototype.activate = function (this: DeploymentPhaseStrategy, shipIcons?: Any, ewIconContainer?: Any, ballisticIconContainer?: Any, gamedata?: Any, webglScene?: Any, shipWindowManager?: Any) {
+    DeploymentPhaseStrategy.prototype.activate = function (this: DeploymentPhaseStrategy, shipIcons: Any, ewIconContainer: Any, ballisticIconContainer: Any, gamedata: Any, webglScene: Any, shipWindowManager: Any) {
 
         this.changeAnimationStrategy(new window.IdleAnimationStrategy(shipIcons, gamedata.turn));
 
@@ -290,7 +290,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
     //that so a click which turns out not to be a placement can fall back to the ship tooltip
     //instead of being silently swallowed. The two Shift+Click shortcuts read it too (2026-11-20):
     //a drop it refuses falls through to the SelectFromShips popup.
-    DeploymentPhaseStrategy.prototype.onHexClicked = function (this: DeploymentPhaseStrategy, payload?: Any) {
+    DeploymentPhaseStrategy.prototype.onHexClicked = function (this: DeploymentPhaseStrategy, payload: Any) {
         window.PhaseStrategy.prototype.onHexClicked.call(this, payload);
         let hex = payload.hex;
 
@@ -376,7 +376,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         return false;
     };
 
-    DeploymentPhaseStrategy.prototype.onShipsClicked = function (this: DeploymentPhaseStrategy, ships?: Any, payload?: Any) {
+    DeploymentPhaseStrategy.prototype.onShipsClicked = function (this: DeploymentPhaseStrategy, ships: Any, payload?: Any) {
         // Shift+Click bypass: place directly without showing the SelectFromShips picker when:
         //   - selected unit is a fighter/mine (drops onto stacked ships/mines/fighters), OR
         //   - selected unit is a regular ship and every stacked unit in the hex is a mine/fighter.
@@ -403,7 +403,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         window.PhaseStrategy.prototype.onShipsClicked.call(this, ships, payload);
     };
 
-    DeploymentPhaseStrategy.prototype.onShipClicked = function (this: DeploymentPhaseStrategy, ship: Ship, payload?: Any) {//30 June 2024 - DK - Added for Ally targeting.
+    DeploymentPhaseStrategy.prototype.onShipClicked = function (this: DeploymentPhaseStrategy, ship: Ship, payload: Any) {//30 June 2024 - DK - Added for Ally targeting.
         if (window.shipManager.shouldBeHidden(ship)) return;  //Stealth equipped and undetected enemy, or not deployed yet - DK May 2025
 
         if (window.gamedata.showLoS) {
@@ -593,7 +593,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
     // queue that fit. Base PhaseStrategy.selectShip already creates the
     // standard menu — we recreate it here so we can add the dock button
     // before it's rendered (addButton-after-render is a no-op).
-    DeploymentPhaseStrategy.prototype.selectShip = function (this: DeploymentPhaseStrategy, ship: Ship, payload?: Any) {
+    DeploymentPhaseStrategy.prototype.selectShip = function (this: DeploymentPhaseStrategy, ship: Ship, payload: Any) {
         this.setSelectedShip(ship);
         this.showAppropriateHighlight();
         this.showAppropriateEW();
@@ -621,7 +621,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         this.showShipTooltip(ship, payload, menu, false);
     };
 
-    DeploymentPhaseStrategy.prototype.deselectShip = function (this: DeploymentPhaseStrategy, ship: Ship, keepWeapons?: Any) {
+    DeploymentPhaseStrategy.prototype.deselectShip = function (this: DeploymentPhaseStrategy, ship: Ship, keepWeapons: Any) {
         window.PhaseStrategy.prototype.deselectShip.call(this, ship, keepWeapons);
         // @ts-expect-error -- legacy passes a third argument the function ignores
         hideDeploymentArea(ship, this.deploymentSprites, this.gamedata);
@@ -639,13 +639,13 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
        activate()'s "no ships to deploy" branch below, which creates its own ReplayUI for the
        PRE-TURN ACTIONS case; that branch is now guarded on this.replayUI so the two cannot both
        append #replayUI to #topcontainer. */
-    DeploymentPhaseStrategy.prototype.createReplayUI = function (this: DeploymentPhaseStrategy, gamedata?: Any) {
+    DeploymentPhaseStrategy.prototype.createReplayUI = function (this: DeploymentPhaseStrategy, gamedata: Any) {
         if (gamedata.turn === 1) return;
 
         this.replayUI = new window.ReplayUI().activate();
     };
 
-    function showEnemyDeploymentAreas(deploymentSprites?: Any, gamedata?: Any) {
+    function showEnemyDeploymentAreas(deploymentSprites: Any, gamedata: Any) {
         let team = gamedata.getPlayerTeam();
         let slot = gamedata.getPlayerSlot();
         deploymentSprites.forEach(function (icon: Any) {
@@ -655,7 +655,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         });
     }
 
-    function showAlliedDeploymentAreas(deploymentSprites?: Any, gamedata?: Any) {
+    function showAlliedDeploymentAreas(deploymentSprites: Any, gamedata: Any) {
         let team = gamedata.getPlayerTeam();
         let slot = gamedata.getPlayerSlot();
         deploymentSprites.forEach(function (icon: Any) {
@@ -668,7 +668,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         });
     }
 
-    function showDeploymentArea(ship: Ship, deploymentSprites?: Any, gamedata?: Any) {
+    function showDeploymentArea(ship: Ship, deploymentSprites: Any, gamedata: Any) {
         /* REINFORCEMENTS_PLAN.md STAGE 7 - an arrival's slot box is a LIE and must not be drawn.
            Its legal area is one hex on the far side of the map (the jump point exit), and
            lighting up the fleet's original deployment rectangle would point the player at the one
@@ -690,7 +690,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         }
     }
 
-    function hideDeploymentArea(ship: Ship, deploymentSprites?: Any) {
+    function hideDeploymentArea(ship: Ship, deploymentSprites: Any) {
         let icon = getSlotById(ship.slot, deploymentSprites);
         icon.ownSprite.hide();
         icon.enemySprite.hide();
@@ -699,13 +699,13 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         if (icon.mineSprite) icon.mineSprite.hide();
     }
 
-    function getSlotById(slotId?: Any, deploymentSprites?: Any) {
+    function getSlotById(slotId: Any, deploymentSprites: Any) {
         return deploymentSprites.filter(function (icon: Any) {
             return icon.slotId == slotId;
         }).pop();
     }
 
-    function createSlotSprites(gamedata: GameData, scene?: Any) {
+    function createSlotSprites(gamedata: GameData, scene: Any) {
         let myTeam = gamedata.getPlayerTeam();
         let enemyHoles: Any[] = [];
 
@@ -762,7 +762,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         });
     }
 
-    function getValidDeploymentCallback(slot: Slot, deploymentData?: Any) {
+    function getValidDeploymentCallback(slot: Slot, deploymentData: Any) {
         return function (hex: Any) {
             if (slot.deptype != "box") {
                 //TODO: support other deployment types than box;
@@ -780,7 +780,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         };
     }
 
-    function validateTerrainDeployment(hex?: Any) {
+    function validateTerrainDeployment(hex: Any) {
         let mapData = getMapData(false);
         let hexPositionInGame = window.coordinateConverter.fromHexToGame(hex);
 
@@ -792,7 +792,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         return Math.abs(offsetPosition.x) < Math.floor(mapData.size.width / 2) && Math.abs(offsetPosition.y) < Math.floor(mapData.size.height / 2);
     }
 
-    function validateMineDeployment(hex?: Any, ship?: Any, deploymentSprites?: Any) {
+    function validateMineDeployment(hex: Any, ship: Ship | null, deploymentSprites: Any) {
         // Mines use the +1 hex padded bounds for edge deployment
         let mapData = getMapData(true);
         let hexPositionInGame = window.coordinateConverter.fromHexToGame(hex);
@@ -894,7 +894,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         };
     }
 
-    function validateAllDeployment(gamedata: GameData, deploymentSprites?: Any) {
+    function validateAllDeployment(gamedata: GameData, deploymentSprites: Any) {
         for (const ship of gamedata.ships || []) {
 
             if (!gamedata.isMyShip(ship)) {

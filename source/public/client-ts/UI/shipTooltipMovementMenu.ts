@@ -28,7 +28,7 @@ export interface ShipTooltipMovementMenuConstructor {
 
 export function createShipTooltipMovementMenu(ShipTooltipMenu: ShipTooltipMenuConstructor): ShipTooltipMovementMenuConstructor {
 
-    const ShipTooltipMovementMenu = function ShipTooltipMovementMenu(this: ShipTooltipMovementMenu, selectedShip: Ship, targetedShip?: Any, turn?: Any) {
+    const ShipTooltipMovementMenu = function ShipTooltipMovementMenu(this: ShipTooltipMovementMenu, selectedShip: Ship, targetedShip: Any, turn: Any) {
         ShipTooltipMenu.call(this, selectedShip, targetedShip, turn);
     } as unknown as ShipTooltipMovementMenuConstructor;
 

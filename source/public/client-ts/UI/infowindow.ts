@@ -1,5 +1,6 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { FireOrder } from '../types/entries';
 type Any = any;
 
 export function createInfowindow() {
@@ -13,7 +14,7 @@ return {
         window.infowindow.infoElement = window.$("#infowindow");
     },
 
-    informPhase: function informPhase(timeout?: Any, callback?: Any) {
+    informPhase: function informPhase(timeout: Any, callback?: Any) {
         // The phase banner reports the live game phase, not the replayed one, and
         // overlaps the ReplayUI, so suppress it entirely during replay.
         if (window.gamedata.replay) {
@@ -62,13 +63,13 @@ return {
         }
     },
 
-    hideInfo: function hideInfo(timeout?: Any) {
+    hideInfo: function hideInfo(timeout: Any) {
         setTimeout(function () {
             window.infowindow.infoElement.fadeTo(1000, 0).hide();
         }, timeout);
     },
 
-    informFire: function informFire(timeout?: Any, fire?: Any, firstcallback?: Any, callback?: Any) {
+    informFire: function informFire(timeout: Any, fire: FireOrder, firstcallback?: Any, callback?: Any) {
         window.infowindow.initInfo();
 
         let e = window.infowindow.infoElement;

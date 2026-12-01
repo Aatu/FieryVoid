@@ -18,7 +18,7 @@ export function createShipEWSprite(webglSprite: WebglSpriteClass) {
         declare DEW: number;
         declare CCEW: number;
 
-        constructor(size: SpriteSize, z?: number) {
+        constructor(size: SpriteSize, z: number) {
             super(null, size, z);
             this.DEW = 0;
             this.CCEW = 0;

@@ -145,7 +145,7 @@ return {
     return m ? 'border-left-color:' + m[1] + ';' : '';
   },
 
-  cardHead: function cardHead(shpEntry?: Any, readout?: Any) {
+  cardHead: function cardHead(shpEntry: Any, readout: Any) {
     return '<div class="decl-card-top">'
       + '<span class="decl-name">' + shpEntry.name + '</span>'
       + '<span class="decl-class">' + shpEntry.class + '</span>'
@@ -153,7 +153,7 @@ return {
       + '</div>';
   },
 
-  renderEWCards: function renderEWCards(dispShips?: Any) {
+  renderEWCards: function renderEWCards(dispShips: Any) {
     let out: Any[] = [];
     let relation = (window.declarations.GlobalDisplay == 'Source') ? 'at' : 'by';
 
@@ -203,7 +203,7 @@ return {
     return out.join('');
   },
 
-  renderFireCards: function renderFireCards(dispShips?: Any) {
+  renderFireCards: function renderFireCards(dispShips: Any) {
     let out: Any[] = [];
     let relation = (window.declarations.GlobalDisplay == 'Source') ? 'at' : 'by';
 

@@ -95,7 +95,7 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
     ShipMovementAnimation.prototype.cleanUp = function (): void {
     };
 
-    ShipMovementAnimation.prototype.render = function (this: ShipMovementAnimation, now?: number, total?: number, last?: number, delta?: number, zoom?: unknown, back?: unknown, paused?: unknown): void {
+    ShipMovementAnimation.prototype.render = function (this: ShipMovementAnimation, now: number, total: number, last: number, delta: number, zoom: unknown, back: unknown, paused?: unknown): void {
         const t = total as number;
 
         if (this.hasPriorSyncedAnimation && t < this.time) {

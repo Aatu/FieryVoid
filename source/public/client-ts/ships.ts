@@ -1100,7 +1100,7 @@ export function createShipManager() {
     },
 
 
-    hasBetterInitive: function hasBetterInitive(a: Ship, b?: Any) {
+    hasBetterInitive: function hasBetterInitive(a: Ship, b: Ship) {
         //console.log(a.name);
         if (a.iniative > b.iniative) return true;
 
@@ -1134,7 +1134,7 @@ export function createShipManager() {
         return 0; //shouldn't get here
     },
 
-    hasWorseInitiveSort: function hasWorseInitiveSort(a?: Any, b?: Any) {
+    hasWorseInitiveSort: function hasWorseInitiveSort(a: Any, b: Any) {
         let hasBetterIni = window.shipManager.hasBetterInitive(a, b);
         if (hasBetterIni) return -1; //reverse
         return 1;
@@ -1226,7 +1226,7 @@ export function createShipManager() {
         return shipsInHex;
     },
 
-    getFighterPosition: function getFighterPosition(pos?: Any, angle?: Any, zoom?: Any) {
+    getFighterPosition: function getFighterPosition(pos: Any, angle: Any, zoom: Any) {
 
         let dir = 0;
         if (pos == 0) {
@@ -1270,7 +1270,7 @@ export function createShipManager() {
         return { x: 0, y: 0 };
     },
 
-    getSpecialAbilitySystem: function getSpecialAbilitySystem(ship: Ship, ability?: Any) {
+    getSpecialAbilitySystem: function getSpecialAbilitySystem(ship: Ship, ability: Any) {
         for (const system of valuesOf(ship.systems)) {
 
             if (window.shipManager.systems.isDestroyed(ship, system)) continue;
@@ -1288,7 +1288,7 @@ export function createShipManager() {
         return false;
     },
 
-    hasSpecialAbility: function hasSpecialAbility(ship: Ship, ability?: Any) {
+    hasSpecialAbility: function hasSpecialAbility(ship: Ship, ability: Any) {
         if (window.shipManager.getSpecialAbilitySystem(ship, ability)) return true;
 
         return false;
@@ -1585,7 +1585,7 @@ export function createShipManager() {
     //True if the player still has at least one ship to PLACE this turn — which for a late slot
     //is the turn before it arrives. Anything placing later is excluded; those don't keep the
     //Deployment phase active.
-    hasShipsToDeployThisTurn: function hasShipsToDeployThisTurn(playerid?: Any) {
+    hasShipsToDeployThisTurn: function hasShipsToDeployThisTurn(playerid: Any) {
         for (const ship of window.gamedata.ships) {
             if (ship.userid !== playerid) continue;
             if (window.shipManager.getTurnPlaced(ship) === window.gamedata.turn) return true;
@@ -1594,7 +1594,7 @@ export function createShipManager() {
     },
 
     //Need abridged version of this to prevent false positive returns from main function when a system is offline e.g. cloaking devices
-    getSpecialAbilityStealth: function getSpecialAbilityStealth(ship: Ship, ability?: Any) {
+    getSpecialAbilityStealth: function getSpecialAbilityStealth(ship: Ship, ability: Any) {
         for (const system of valuesOf(ship.systems)) {
 
             for (let a in system.specialAbilities) {
@@ -1654,7 +1654,7 @@ export function createShipManager() {
       test - so the forecast matches what the phase advance will actually record.
       Units that have not deployed yet are skipped on top of the server's skips: they are not
       on the board, and their client-side position is whatever their last movement says.*/
-    isDetectedByAnyEnemy: function isDetectedByAnyEnemy(ship: Ship, getDetectionRange?: Any) {
+    isDetectedByAnyEnemy: function isDetectedByAnyEnemy(ship: Ship, getDetectionRange: Any) {
         let blockedHexes = window.gamedata.blockedHexes;
         let shipPos = window.shipManager.getShipPosition(ship);
 

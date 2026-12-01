@@ -66,7 +66,7 @@ export function createAutoDeploy() {
     /* How many battlegroups the fleet can form - the server's rule (FleetDeployer anchors): one
        per Capital or Enormous hull, or with none, per hull of the largest size present. Only a
        hint for the panel: the server clamps whatever is asked, slot by slot. */
-    function _maxGroups(units?: Any) {
+    function _maxGroups(units: Any) {
         let most = 1;
         let bySlot: Any = {};
         units.forEach(function (ship: Ship) {
@@ -162,7 +162,7 @@ export function createAutoDeploy() {
         });
     }
 
-    function _request(groups?: Any, replace?: Any, seed?: Any) {
+    function _request(groups: Any, replace?: Any, seed?: Any) {
         if (_busy) return; //one plan at a time - Shuffle can be pressed faster than the server answers
         let units = _units();
         let ids: Any[] = [];
@@ -214,7 +214,7 @@ export function createAutoDeploy() {
        onShipMovementChanged, the two calls a hex click makes (DeploymentPhaseStrategy.onHexClicked).
        Facing and speed are then written onto the unit's own deploy move, which is what the
        deployment turn / speed arrows edit. */
-    function _apply(placements?: Any, asked?: Any, shuffled?: Any) {
+    function _apply(placements: Any, asked: Any, shuffled?: Any) {
         if (window.gamedata.gamephase !== -1 || window.gamedata.waiting) return; //the phase moved on while the request was out
 
         let strategy = _strategy();
@@ -263,7 +263,7 @@ export function createAutoDeploy() {
     }
 
     //A passive notice: fades by itself, takes no clicks (the Deploy Minefield toast's look).
-    function _toast(message?: Any, duration?: Any) {
+    function _toast(message: Any, duration?: Any) {
         let existing: Any = document.getElementById('autoDeployToast');
         if (existing) existing.parentNode.removeChild(existing);
 

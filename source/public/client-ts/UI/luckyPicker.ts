@@ -32,14 +32,14 @@ export function createLuckyPicker() {
         return current !== null;
     }
 
-    function make(tag?: Any, className?: Any, text?: Any) {
+    function make(tag: Any, className?: Any, text?: Any) {
         let el: Any = document.createElement(tag);
         if (className) el.className = className;
         if (text !== undefined && text !== null) el.textContent = text;
         return el;
     }
 
-    function choose(ability?: Any) {
+    function choose(ability: Any) {
         if (!current) return;
         let ship = current.ship, onDone = current.onDone;
         close();
@@ -47,7 +47,7 @@ export function createLuckyPicker() {
         if (onDone) onDone();
     }
 
-    function header(title?: Any, subtitle?: Any) {
+    function header(title: Any, subtitle: Any) {
         let head = make('div', 'fv-missionpicker__header');
         let heading = make('span', 'fv-missionpicker__heading');
         heading.appendChild(make('span', 'fv-missionpicker__title', title));
@@ -62,7 +62,7 @@ export function createLuckyPicker() {
     }
 
     //one use's row: its name with a chip (picked / armed, or why it cannot be picked now), and what it does
-    function row(label?: Any, note?: Any, opts?: Any) {
+    function row(label: Any, note?: Any, opts?: Any) {
         let r = make('button', 'fv-missionpicker__row' + (opts.grouped ? ' fv-missionpicker__row--grouped' : ''));
         r.type = 'button';
         if (opts.pending) r.className += ' fv-missionpicker__row--pending';
@@ -78,7 +78,7 @@ export function createLuckyPicker() {
     }
 
     //why a feat cannot be picked now - its chip - or null when it can
-    function stateChip(ship: Ship, entry?: Any, ability?: Any) {
+    function stateChip(ship: Ship, entry: Any, ability: Any) {
         let spent = window.officers.luckySpent(entry, ability.id);
         if (spent) return 'used, turn ' + spent.turn;
         if (window.officers.luckyPhaseAbilities().indexOf(ability.id) === -1) return window.gamedata.gamephase == 1 ? 'firing phase' : 'initial orders';
@@ -91,7 +91,7 @@ export function createLuckyPicker() {
     }
 
     //what a row says: the feat's line, and for a disengage the board's answer (the server's)
-    function noteFor(ship: Ship, ability?: Any) {
+    function noteFor(ship: Ship, ability: Any) {
         if (ability.id !== 'disengage' || window.gamedata.gamephase != 1) return ability.note;
         let state = window.officers.luckyDisengage(ship);
         if (!state) return ability.note;
@@ -114,7 +114,7 @@ export function createLuckyPicker() {
 
     /* one use's row: picked or armed (a pick taken back by clicking it again), else why not now - or, in a feat already spent ($spent, a frame's),
        "used" on the use that spent it and nothing on the others, all of them shut */
-    function useRow(ship: Ship, entry?: Any, id?: Any, choice?: Any, armed?: Any, spent?: Any, grouped?: Any) {
+    function useRow(ship: Ship, entry: Any, id?: Any, choice?: Any, armed?: Any, spent?: Any, grouped?: Any) {
         let ability = window.officers.LUCKY_ABILITIES.filter(function (a) { return a.id === id; })[0] || { id: id, name: id, note: '' };
         let mine = choice === id || armed === id;
         let chip;
@@ -128,7 +128,7 @@ export function createLuckyPicker() {
     }
 
     //a feat with several uses (feat 2): a frame - its name, when it was spent, what it means - around its uses' rows
-    function featGroup(ship: Ship, entry?: Any, feat?: Any, choice?: Any, armed?: Any) {
+    function featGroup(ship: Ship, entry: Any, feat?: Any, choice?: Any, armed?: Any) {
         let ids = valueAt(window.officers.LUCKY_FEATS, feat);
         let spent = window.officers.luckySpent(entry, ids[0]);
         let g = make('div', 'fv-missionpicker__group');
@@ -166,7 +166,7 @@ export function createLuckyPicker() {
     }
 
     //under the anchor (or above it when there is no room), clamped into the viewport
-    function position(el?: Any, anchor?: Any) {
+    function position(el: Any, anchor?: Any) {
         let vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
         let w = el.offsetWidth, h = el.offsetHeight;
         let left, top;
@@ -185,7 +185,7 @@ export function createLuckyPicker() {
         el.style.top = Math.round(top) + 'px';
     }
 
-    function open(ship: Ship, anchor?: Any, onDone?: Any) {
+    function open(ship: Ship, anchor: Any, onDone: Any) {
         close();
         if (!window.officers || !window.officers.canLucky(ship)) return;
         let el = make('div', 'fv-missionpicker fv-missionpicker--lucky');

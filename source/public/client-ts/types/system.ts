@@ -408,7 +408,7 @@ export interface WeaponMethods {
     recalculateForIntercept(...args: Any[]): Any;
     shieldInteractionDefense(...args: Any[]): Any;
     calculateSpecialHitChanceMod(...args: Any[]): Any; // subclass hook; called behind `specialHitChanceCalculation`, which the compiler cannot follow
-    calculateSpecialRangePenalty?(...args: Any[]): Any;
+    calculateSpecialRangePenalty(...args: Any[]): Any; // subclass hook; called behind `specialRangeCalculation`, which the compiler cannot follow
     canDeclareManualIntercept?(...args: Any[]): Any;
     canWeaponInterceptAtAll(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
     checkReinforcement(...args: Any[]): Any; // subclass hook; called behind `reinforceAmount != null`, which the compiler cannot follow
@@ -427,7 +427,7 @@ export interface WeaponMethods {
     getSpareInterceptCapacity?(...args: Any[]): Any;
     isCraftEligible?(...args: Any[]): Any;
     isHexOnFiringArc?(...args: Any[]): Any;
-    isPosOnSpecialArc?(...args: Any[]): Any;
+    isPosOnSpecialArc(...args: Any[]): Any; // subclass hook; called behind `specialArcs`, which the compiler cannot follow
     isSpentLocked?(...args: Any[]): Any;
     onFireOrderCreated?(...args: Any[]): Any;
     resolveFireOrder?(...args: Any[]): Any;

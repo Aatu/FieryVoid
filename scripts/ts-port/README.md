@@ -116,3 +116,13 @@ parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
    ShipSystem/Weapon/Fighter, the entry types); a declaration whose properties fit exactly one family gets its type.
    Prints suggestions grouped by type and name: review them (jQuery `{data}`, `{x, y}` points, client-built literals
    and same-named records fit by accident) and filter OUT.json before `apply-types.mjs`.
+23. `node scripts/ts-port/required-params.mjs [--dry] [--files a.ts,b.ts] [--report FILE]` (types session 24) - drops
+   the converter's needless `?` from a LEADING run of a function's trailing optional parameters, so the harvest no
+   longer skips them as "after an optional parameter". A parameter the body guards (`=== undefined`, `== null`,
+   `typeof x`, `x ||`, `x ??`, `x &&`, `x ?`, `x?.`, `!x`, `if (x)`) keeps its `?`, and so does every one after it
+   (a body reading `arguments` keeps all): the guard is the sign some (unchecked, legacy) caller omits it. tsc's
+   TS2554/TS2555 "Expected N arguments, but got M" errors point at the callee's name (also `f.call(this, ..)`,
+   `new a.B(..)`, `super(..)`): parameter M onwards of every candidate of that name gets its `?` back; a TS2345 on an
+   argument puts back the enclosing callee's run. Repeats until clean. Only `?` characters change, so dist JS stays
+   byte-identical; check with `cmp <(git show HEAD:F | tr -d '?') <(tr -d '?' < F)` per changed file. Then rerun 22
+   and 21: the newly required parameters can be typed.

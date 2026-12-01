@@ -99,7 +99,7 @@ export function createShipJumpPoint(Animation: AnimationConstructor) {
            the effect's own start time (so a replay preload cannot fire it), never while paused or
            scrubbing backwards, and the replay's playback rate applied so a slowed replay pitches the
            clip down with everything else. */
-        override render(now?: number, total?: number, last?: number, delta?: number, zoom?: unknown, back?: unknown, paused?: unknown): void {
+        override render(now: number, total: number, last: number, delta: number, zoom: unknown, back?: unknown, paused?: unknown): void {
             if (!this.playSound || this.playedSound) return;
             if ((total as number) < this.time) return;
             if (paused || back || !window.gamedata.playAudio) return;

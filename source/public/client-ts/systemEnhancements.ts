@@ -79,7 +79,7 @@ return {
 	/* A placed officer's row (OFFICERS_PLAN.md Stage 8), not a refit: the OFF_ prefix every officer id carries
 	   (D7) - the registry's `officer` slot (PHP). No ✦, not in "System Enhancements (n)" (the gold box's
 	   "Officers (n)" counts him through officers.listFor), its own sub-heading in the menu, its own fleet-list line. */
-	isOfficer: function isOfficer(enhID?: Any) {
+	isOfficer: function isOfficer(enhID: Any) {
 		return String(enhID).indexOf('OFF_') === 0;
 	},
 
@@ -109,11 +109,11 @@ return {
 	/* Where a SHIP stashes the systems a swap refit replaced and the ids it appended. See applySwaps. */
 	SWAP_KEY: 'sysEnhSwap',
 
-	groupOf: function groupOf(enhID?: Any) {
+	groupOf: function groupOf(enhID: Any) {
 		return this.GROUPS[enhID] ? this.GROUPS[enhID][0] : '';
 	},
 
-	rankOf: function rankOf(enhID?: Any) {
+	rankOf: function rankOf(enhID: Any) {
 		return this.GROUPS[enhID] ? this.GROUPS[enhID][1] : 0;
 	},
 
@@ -135,7 +135,7 @@ return {
 	/* ⚠️ Own lookup rather than shipManager.systems.getSystem: doLoadFleet leaves null
 	   HOLES in a flight's systems array and getSystem dereferences without a null check.
 	   Same reasoning as battleDamage.findSystem. */
-	systemById: function systemById(ship: ShipBlueprint, systemid?: Any) {
+	systemById: function systemById(ship: ShipBlueprint, systemid: Any) {
 		if (!ship || !ship.systems) return null;
 		let id = parseInt(systemid, 10);
 		for (const system of valuesOf(ship.systems)) {
@@ -187,7 +187,7 @@ return {
 		return window.officers ? window.officers.decorateMenuRows(ship, system, rows) : rows;
 	},
 
-	groupNote: function groupNote(offers?: Any, enhID?: Any) {
+	groupNote: function groupNote(offers: Any, enhID: Any) {
 		let self = this;
 		let group = this.groupOf(enhID);
 		let note = group && this.GROUP_NOTES[group];
@@ -198,7 +198,7 @@ return {
 		return clashes ? note.always + ' ' + note.clash : note.always;
 	},
 
-	offerFor: function offerFor(ship: ShipBlueprint, systemid?: Any, enhID?: Any) {
+	offerFor: function offerFor(ship: ShipBlueprint, systemid: Any, enhID?: Any) {
 		if (!ship || !Array.isArray(ship.systemEnhancementOffers)) return null;
 		let id = parseInt(systemid, 10);
 		for (let i = 0; i < ship.systemEnhancementOffers.length; i++) {
@@ -208,7 +208,7 @@ return {
 		return null;
 	},
 
-	rowFor: function rowFor(ship: Ship, systemid?: Any, enhID?: Any) {
+	rowFor: function rowFor(ship: Ship, systemid: Any, enhID?: Any) {
 		let rows = this.rows(ship);
 		let id = parseInt(systemid, 10);
 		for (const row of rows) {
@@ -217,7 +217,7 @@ return {
 		return null;
 	},
 
-	taken: function taken(ship: Ship, systemid?: Any, enhID?: Any) {
+	taken: function taken(ship: Ship, systemid: Any, enhID: Any) {
 		let row = this.rowFor(ship, systemid, enhID);
 		return row ? (parseInt(row[2], 10) || 0) : 0;
 	},
@@ -317,7 +317,7 @@ return {
 
 	   The systemById lookup runs at most once, and only when a row actually claims this id - the
 	   common case is a ship with no refits at all, which leaves on the first line. */
-	hasAny: function hasAny(ship: Ship, systemid?: Any) {
+	hasAny: function hasAny(ship: Ship, systemid: Any) {
 		let rows = this.rows(ship);
 		if (!rows.length) return false;
 
@@ -339,7 +339,7 @@ return {
 	/* Buy / un-buy / change one refit. Writes the row and re-prices; does NOT apply -
 	   callers run apply() once after a batch of writes. Clamped to the offer's limit.
 	   Returns the count actually stored. */
-	set: function set(ship: Ship, systemid?: Any, enhID?: Any, count?: Any) {
+	set: function set(ship: Ship, systemid: Any, enhID?: Any, count?: Any) {
 		let offer = this.offerFor(ship, systemid, enhID);
 		if (!offer) return 0;
 
@@ -423,7 +423,7 @@ return {
 	/* DEEP copy. ⚠️ Sharing the array - or its ROWS, which every write replaces in place -
 	   would make editing one copied row edit the other, exactly the bug
 	   cloneEnhancementOptions was written to fix. */
-	clone: function clone(payload?: Any) {
+	clone: function clone(payload: Any) {
 		if (!Array.isArray(payload)) return [];
 		return payload.map(function (row) {
 			return Array.isArray(row) ? row.slice() : row;
@@ -436,7 +436,7 @@ return {
 	   Arrays are copied, not referenced: client system objects share field references
 	   across same-phpclass instances, so stashing the live array would stash a thing that
 	   is about to change underneath us. */
-	rememberBase: function rememberBase(system?: Any, field?: Any) {
+	rememberBase: function rememberBase(system: Any, field: Any) {
 		let key = this.BASE_KEY;
 		if (!system[key]) system[key] = {};
 		if (Object.prototype.hasOwnProperty.call(system[key], field)) return;
@@ -549,7 +549,7 @@ return {
 	   $systemEnhancementSwapPreviews), at `id`, in `arcSource`'s section and arc (R3), named after the
 	   orbital ("Adv. Gravitic Shield A" / "A2"). Built through SystemFactory, so it is a real
 	   KirishiacAdvGravShield / KirishiacElintModule - the same class the game will build. */
-	buildSwapSystem: function buildSwapSystem(ship: ShipBlueprint, orbital?: Any, arcSource?: Any, className?: Any, id?: Any, rating?: Any, ordinal?: Any) {
+	buildSwapSystem: function buildSwapSystem(ship: ShipBlueprint, orbital: ShipSystem, arcSource: ShipSystem, className?: Any, id?: Any, rating?: Any, ordinal?: Any) {
 		let previews = ship.systemEnhancementSwapPreviews;
 		let template = previews && previews.templates && previews.templates[className];
 		if (!template || !window.SystemFactory) return null;
@@ -581,13 +581,13 @@ return {
 
 	/* ⚠️ MIRROR PAIR with KirishiacAdvGravShield::ratingLine (PHP) - same words, so the lobby
 	   tooltip reads what the game's will. */
-	agsRatingLine: function agsRatingLine(rating?: Any) {
+	agsRatingLine: function agsRatingLine(rating: Any) {
 		let r = parseInt(rating, 10) || 0;
 		return r + ' (incoming shots -' + (r * 5) + ' to hit, -' + r + ' damage)';
 	},
 
 	//the class name now mounted on an orbital, after applySwaps (null if it cannot tell)
-	mountedName: function mountedName(ship: ShipBlueprint, orbitalId?: Any) {
+	mountedName: function mountedName(ship: ShipBlueprint, orbitalId: Any) {
 		let previews = ship.systemEnhancementSwapPreviews;
 		if (!previews || !previews.mounts) return null;
 		let mountId = parseInt(previews.mounts[parseInt(orbitalId, 10)], 10);
@@ -742,12 +742,12 @@ return {
 	/* May nothing raise this firing mode's fire control? The static blueprint's `fixedFireControlModes` (ShipCompactor writes it -
 	   the Antimatter Shredder's Shredder mode, which has a hit calculation of its own). ⚠️ MIRROR PAIR with Weapon::hasFixedFireControl
 	   (PHP); officers.hasFixedFireControl reads the same key. */
-	hasFixedFireControl: function hasFixedFireControl(system: ShipSystem, mode?: Any) {
+	hasFixedFireControl: function hasFixedFireControl(system: ShipSystem, mode: Any) {
 		let fixed = system ? system.fixedFireControlModes : null;
 		return Array.isArray(fixed) && fixed.map(Number).indexOf(parseInt(mode, 10)) !== -1;
 	},
 
-	bumpFireControl: function bumpFireControl(fireControl?: Any, count?: Any) {
+	bumpFireControl: function bumpFireControl(fireControl: Any, count: Any) {
 		if (!Array.isArray(fireControl)) return fireControl;
 		return fireControl.map(function (fc) {
 			return (fc === null || fc === undefined) ? fc : (parseInt(fc, 10) || 0) + count;
@@ -809,7 +809,7 @@ return {
 	   several classes override setSystemDataWindow without calling the parent at all - so a key
 	   that is not already there is a system whose tooltip is built some other way, and adding one
 	   would put a line in it the game never shows anywhere else. */
-	setDataEntry: function setDataEntry(system: ShipSystem, key?: Any, value?: Any) {
+	setDataEntry: function setDataEntry(system: ShipSystem, key: Any, value: Any) {
 		if (!system || !system.data || typeof system.data !== 'object') return;
 		if (!Object.prototype.hasOwnProperty.call(system.data, key)) return;
 

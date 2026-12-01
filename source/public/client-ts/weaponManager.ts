@@ -49,7 +49,7 @@ return {
         }
     },
 
-    onSetModeClicked: function onSetModeClicked(ship: Ship, system: Weapon, mode?: Any) {
+    onSetModeClicked: function onSetModeClicked(ship: Ship, system: Weapon, mode: Any) {
         if (!system) return;
 
         if (window.gamedata.gamephase != 3 && !system.ballistic && !system.preFires) return;
@@ -66,7 +66,7 @@ return {
         }
     },
 
-    onSetModeAllClicked: function onSetModeAllClicked(ship: Ship, system: ShipSystem, mode?: Any) {
+    onSetModeAllClicked: function onSetModeAllClicked(ship: Ship, system: ShipSystem, mode: Any) {
         if (!system) return;
 
         if (window.gamedata.gamephase != 3 && !system.ballistic && !system.preFires) return;
@@ -242,14 +242,14 @@ return {
 
     //Smallest angular separation (0-180 deg) between two units as seen from a common observer.
     //Used by the firing-link "within N degrees" rule (Vree linked primaries).
-    getBearingSeparation: function getBearingSeparation(observer?: Any, unitA?: Any, unitB?: Any) {
+    getBearingSeparation: function getBearingSeparation(observer: Any, unitA: Any, unitB: Any) {
         let a = window.mathlib.getCompassHeadingOfShip(observer, unitA);
         let b = window.mathlib.getCompassHeadingOfShip(observer, unitB);
         return window.weaponManager.getHeadingSeparation(a, b);
     },
 
     //Smallest angular separation (0-180 deg) between two compass headings.
-    getHeadingSeparation: function getHeadingSeparation(a?: Any, b?: Any) {
+    getHeadingSeparation: function getHeadingSeparation(a: Any, b: Any) {
         let diff = Math.abs(a - b) % 360;
         return diff > 180 ? 360 - diff : diff;
     },
@@ -263,7 +263,7 @@ return {
     //mount, so where its hex-targeting weapon is pointed constrains its mate exactly as a ship
     //target would, and vice versa. Before this, hex orders were skipped entirely and a Vree
     //turret's Shredder and Cannon could point in completely opposite directions.
-    getFireOrderBearing: function getFireOrderBearing(firingUnit?: Any, fo?: Any) {
+    getFireOrderBearing: function getFireOrderBearing(firingUnit: Any, fo?: Any) {
         if (!fo) return null;
         if (fo.targetid > 0) {
             let target = window.gamedata.getShip(fo.targetid);
@@ -306,7 +306,7 @@ return {
     //those groups contain no hex weapons and "same target UNIT" has no meaning for a hex.
     //
     //Returns null when the candidate is allowed, or an HTML reason string when blocked.
-    getLinkedFiringBlock: function getLinkedFiringBlock(firingUnit: Ship, weapon?: Any, candidateTarget?: Any, candidateHex?: Any) {
+    getLinkedFiringBlock: function getLinkedFiringBlock(firingUnit: Ship, weapon: Weapon, candidateTarget: Any, candidateHex?: Any) {
         if (!weapon.linkedFiringGroup) return null;
 
         let siblings;
@@ -365,7 +365,7 @@ return {
 
     //Bearing (from $firingUnit) of the first live order declared this turn by a system — ship
     //target OR target hex. Null if the system has no such order.
-    getFirstLiveOrderBearing: function getFirstLiveOrderBearing(firingUnit?: Any, system?: Any) {
+    getFirstLiveOrderBearing: function getFirstLiveOrderBearing(firingUnit: Any, system?: Any) {
         if (!system || !system.fireOrders) return null;
         for (const fo of valuesOf(system.fireOrders)) {
             if (fo.turn != window.gamedata.turn || fo.rolled) continue;
@@ -383,7 +383,7 @@ return {
     //are two-weapon turrets in practice, so the first committed member is the relevant one.)
     //A bearing rather than a target ship, so a hex-targeted order (Antimatter Shredder mode 1)
     //centres the wedge just as a ship target does.
-    getLinkedGroupDeclaredBearing: function getLinkedGroupDeclaredBearing(firingUnit: Ship, weapon?: Any) {
+    getLinkedGroupDeclaredBearing: function getLinkedGroupDeclaredBearing(firingUnit: Ship, weapon: Weapon) {
         if (!weapon.linkedFiringGroup) return null;
 
         //Prefer this weapon's own committed order, so a locked weapon shows the wedge on its own aim.
@@ -412,7 +412,7 @@ return {
     //entry is null (e.g. AMMO_DUM Dummy Missiles) can never fire, so it must not
     //count as live ammo. Detect by null FC rather than by mode name so any future
     //unfireable ammo is handled automatically.
-    isFireableMode: function isFireableMode(weapon: Weapon, mode?: Any) {
+    isFireableMode: function isFireableMode(weapon: Weapon, mode: Any) {
         if (!weapon.fireControlArray) return true; //no per-mode FC info: assume fireable
         let fc = weapon.fireControlArray[mode];
         if (fc == null) return true; //no entry for this mode: don't exclude it
@@ -645,7 +645,7 @@ return {
         return displayName.replace(/ [A-Z]$/, '');
     },
 
-    selectAllWeapons: function selectAllWeapons(ship: Ship, system: Weapon, touchToggleOverride?: Any) {
+    selectAllWeapons: function selectAllWeapons(ship: Ship, system: Weapon, touchToggleOverride: Any) {
         if (!window.gamedata.isMyShip(ship)) {
             return;
         }
@@ -722,7 +722,7 @@ return {
         if (!result) return '';
         if (result.breakdownReason) return result.breakdownReason;
         if (!result.modifiers || result.modifiers.length === 0) return '';
-        function fmtPct(value?: Any, key?: Any) {
+        function fmtPct(value: Any, key: Any) {
             let pct = Math.round(value * 5 * 10) / 10; //one-decimal %, trailing .0 dropped by toString
             let sign = (pct > 0 && key !== 'base') ? '+' : ''; //base is the starting value, not a modifier; +0 shown as 0
             return sign + pct + '%';
@@ -748,13 +748,13 @@ return {
     // We bind locally rather than on document because the parent ShipTooltip
     // element calls stopPropagation() on mouseover/out, which would otherwise
     // eat the bubbled event before it reaches document.
-    attachHitChanceTooltipDelegation: function attachHitChanceTooltipDelegation($el?: Any) {
+    attachHitChanceTooltipDelegation: function attachHitChanceTooltipDelegation($el: Any) {
         $el.off('.hitchance')
            .on('mouseenter.hitchance touchstart.hitchance', '.hit-chance-tooltip', window._showHitChanceTooltip)
            .on('mouseleave.hitchance touchend.hitchance touchmove.hitchance', '.hit-chance-tooltip', window._hideHitChanceTooltip);
     },
 
-    targetingShipTooltip: function targetingShipTooltip(this: Any, selectedShip: Ship, ship: Ship, e?: Any, calledid?: Any) {
+    targetingShipTooltip: function targetingShipTooltip(this: Any, selectedShip: Ship, ship: Ship, e: Any, calledid?: Any) {
         //e.find(".shipname").html(ship.name);
         let f = window.$(".targeting", e);
         f.html("");
@@ -770,7 +770,7 @@ return {
            with no "Approx:" - every number in the last column is a hit chance. A weapon that cannot
            shoot shows its reason across the last two columns instead; the reason keeps its old
            class, so it keeps its old colour. */
-        function row(weaponName?: Any, statusClass?: Any, statusText?: Any) {
+        function row(weaponName: Any, statusClass: Any, statusText: Any) {
             return '<div class="tt-row"><span class="weapon" title="' + String(weaponName).replace(/"/g, "&quot;") + '">' + weaponName + '</span>'
                 + '<span class="' + statusClass + ' tt-status">' + statusText + '</span></div>';
         }
@@ -1090,7 +1090,7 @@ return {
 
 
 
-    getTargetableThruster: function getTargetableThruster(shooter: Ship, target?: Any) {
+    getTargetableThruster: function getTargetableThruster(shooter: Ship, target: Any) {
         let targetFacing = window.shipManager.getShipHeadingAngle(target);
         let shooterCompassHeading = window.mathlib.getCompassHeadingOfShip(target, shooter);
 
@@ -1110,7 +1110,7 @@ return {
         }
     },
 
-    isPosOnWeaponArc: function isPosOnWeaponArc(shooter: Ship, position?: Any, weapon?: Any): boolean {
+    isPosOnWeaponArc: function isPosOnWeaponArc(shooter: Ship, position: Any, weapon: Weapon): boolean {
         let shooterFacing = window.shipManager.getShipHeadingAngle(shooter);
         let targetCompassHeading = window.mathlib.getCompassHeadingOfPoint(window.shipManager.getShipPosition(shooter), position);
 
@@ -1144,7 +1144,7 @@ return {
         return window.mathlib.isInArc(targetCompassHeading, arcs.start, arcs.end);
     },
 
-    isOnWeaponArc: function isOnWeaponArc(shooter: Ship, target?: Any, weapon?: Any) {
+    isOnWeaponArc: function isOnWeaponArc(shooter: Ship, target: Any, weapon: Weapon) {
         if (weapon.splitArcs) return window.weaponManager.isOnWeaponArcMultiple(shooter, target, weapon);
 
         //console.log("is on arc");
@@ -1168,7 +1168,7 @@ return {
     },
 
     //Weapons like Shadow Heavy Slicer have two distinct arcs to check
-    isOnWeaponArcMultiple: function isOnWeaponArcMultiple(shooter: Ship, target?: Any, weapon?: Any) {
+    isOnWeaponArcMultiple: function isOnWeaponArcMultiple(shooter: Ship, target: Any, weapon: Weapon) {
         const shooterFacing = window.shipManager.getShipHeadingAngle(shooter);
         const targetCompassHeading = window.mathlib.getCompassHeadingOfShip(shooter, target);
 
@@ -1231,12 +1231,12 @@ return {
        Weapon::goalToPercent (PHP) - read its note. The goal is a sum of fractions added in a
        different order on each side, so it is snapped to six decimals before it is rounded, and a
        half rounds away from zero as PHP's round() does (Math.round alone sends -0.5 to 0). */
-    goalToPercent: function goalToPercent(goal?: Any) {
+    goalToPercent: function goalToPercent(goal: Any) {
         let percent = Math.round(goal * 5 * 1e6) / 1e6;
         return percent < 0 ? -Math.round(-percent) : Math.round(percent);
     },
 
-    calculateRangePenalty: function calculateRangePenalty(distance?: Any, weapon?: Any, target?: Any, calledid?: Any, fireOrder?: Any) {
+    calculateRangePenalty: function calculateRangePenalty(distance: Any, weapon: Weapon, target: Any, calledid: Any, fireOrder: FireOrder) {
         let rangePenalty = 0;
 
         if (weapon.specialRangeCalculation) {
@@ -1251,7 +1251,7 @@ return {
     //`ball.fireOrder`, where the caller has it, is what lets a homing re-attack resolve its own
     //launch hex rather than its launcher's - see getFiringHex. Optional: an entry built without one
     //behaves exactly as before.
-    calculataBallisticHitChange: function calculataBallisticHitChange(ball?: Any, calledid?: Any): number {
+    calculataBallisticHitChange: function calculataBallisticHitChange(ball: Any, calledid?: Any): number {
         let shooter = window.gamedata.getShip(ball.shooterid);
         let weapon = window.shipManager.systems.getSystem(shooter, ball.weaponid);
         let target = window.gamedata.getShip(ball.targetid);
@@ -1266,7 +1266,7 @@ return {
         return window.weaponManager.getDeclaredInterception(ball.fireOrderId, ball.weapon);
     },
 
-    calculateBaseHitChange: function calculateBaseHitChange(target: Ship, base?: Any, shooter?: Any, weapon?: Any) {
+    calculateBaseHitChange: function calculateBaseHitChange(target: Ship, base: Any, shooter?: Any, weapon?: Any) {
         let jink = 0;
         let dew = 0;
 
@@ -1339,8 +1339,8 @@ return {
     /*also, it would be a bit different (simplified) from B5Wars original*/
     /* Refactored DK 2026: returns same shape as calculateHitChange so the
        targeting tooltip can show a per-modifier breakdown. */
-    calculateRamChance: function calculateRamChance(shooter: Ship, target: Ship, weapon: Weapon, calledid?: Any) {
-        function makeResult(hitChance?: Any, opts?: Any) {
+    calculateRamChance: function calculateRamChance(shooter: Ship, target: Ship, weapon: Weapon, calledid: Any) {
+        function makeResult(hitChance: Any, opts?: Any) {
             opts = opts || {};
             return {
                 hitChance: hitChance,
@@ -1360,7 +1360,7 @@ return {
         if (shooterHalfphased != targetHalfphased) return makeResult(0, { breakdownReason: 'Ramming: half-phase mismatch' });
 
         let modifiers: Any[] = [];
-        function pushIfNonZero(key?: Any, label?: Any, value?: Any) {
+        function pushIfNonZero(key: Any, label: Any, value: Any) {
             if (value !== 0) modifiers.push({ key: key, label: label, value: value });
         }
 
@@ -1488,7 +1488,7 @@ return {
     //which falls back to Primary (0) for any location with no Structure of its own -
     //so an MCV's locations 1 and 2 are correctly the same section. No destroyed rule
     //here: the server resolves stored attachments the same way, breached or not.
-    resolveAttachSection: function resolveAttachSection(target: Ship, location?: Any) {
+    resolveAttachSection: function resolveAttachSection(target: Ship, location: Any) {
         let loc = parseInt(location, 10);
         if (isNaN(loc) || loc === 0) return 0;
 
@@ -1503,7 +1503,7 @@ return {
     //BaseShip::getHitSection, which redirects to Primary once the facing structure
     //was destroyed as of turn-1 - which is exactly what the client's destroyed flag
     //shows during order entry, since this turn's damage has not resolved yet.
-    resolveAttachCandidate: function resolveAttachCandidate(target: Ship, location?: Any) {
+    resolveAttachCandidate: function resolveAttachCandidate(target: Ship, location: Any) {
         let loc = parseInt(location, 10);
         if (isNaN(loc) || loc === 0) return 0;
 
@@ -1581,7 +1581,7 @@ return {
 
     //Human-readable structure-section name, for telling the player where a boarder will land.
     //Same labels ShipInfo.js uses for already-attached units, plus Primary.
-    getSectionLabel: function getSectionLabel(loc?: Any): string {
+    getSectionLabel: function getSectionLabel(loc: Any): string {
         let labels: Any = {
             0: "Primary", 1: "Forward", 2: "Aft",
             3: "Port", 31: "Port-Forward", 32: "Port-Aft",
@@ -1640,7 +1640,7 @@ return {
 
     //The section a boarder actually lands on: the entry-edge location, then the breached-structure
     //-> Primary redirect. null when getAttachLocation could not commit to one.
-    getAttachSection: function getAttachSection(shooter: Ship, target?: Any) {
+    getAttachSection: function getAttachSection(shooter: Ship, target: Any) {
         let loc = window.weaponManager.getAttachLocation(shooter, target);
         if (loc === null) return null;
 
@@ -1687,7 +1687,7 @@ return {
 
     //Mirror of Marines::isAttachBlocked for ONE resolved section. Returns the reason
     //string if the attachment is refused, or null if it is allowed.
-    getAttachBlockedReason: function getAttachBlockedReason(target: Ship, shooter: Ship, section?: Any, occ?: Any) {
+    getAttachBlockedReason: function getAttachBlockedReason(target: Ship, shooter: Ship, section: Any, occ: Any) {
         let here = occ.sections[section] || { pods: 0, claws: 0, units: 0 };
         let isClaw = !shooter.flight;
 
@@ -1794,15 +1794,15 @@ return {
     },
 
     //True when this unit cannot attach to the target at all. See getBoardingAttachInfo.
-    isBoardingFullyBlocked: function isBoardingFullyBlocked(shooter: Ship, target?: Any) {
+    isBoardingFullyBlocked: function isBoardingFullyBlocked(shooter: Ship, target: Any) {
         return (window.weaponManager.getBoardingAttachInfo(shooter, target).reason !== null);
     },
 
     //calculate hit chance for Boarding Action - different procedure
     /* Refactored DK 2026: returns same shape as calculateHitChange so the
        targeting tooltip can show a per-modifier breakdown. */
-    calculateBoardingAction: function calculateBoardingAction(shooter: Ship, target: Ship, weapon?: Any) {
-        function makeResult(hitChance?: Any, opts?: Any) {
+    calculateBoardingAction: function calculateBoardingAction(shooter: Ship, target: Ship, weapon: Weapon) {
+        function makeResult(hitChance: Any, opts?: Any) {
             opts = opts || {};
             return {
                 hitChance: hitChance,
@@ -1845,7 +1845,7 @@ return {
             : 'Attach section rolled by server (two sections tie on this approach)';
 
         let modifiers: Any[] = [];
-        function pushIfNonZero(key?: Any, label?: Any, value?: Any) {
+        function pushIfNonZero(key: Any, label: Any, value: Any) {
             if (value !== 0) modifiers.push({ key: key, label: label, value: value });
         }
 
@@ -1971,7 +1971,7 @@ return {
        ============================================================ */
 
     // Mirrors calculateBaseHitChange but returns each component separately.
-    computeBaseDefenceBreakdown: function computeBaseDefenceBreakdown(shooter: Ship, target: Ship, weapon: Weapon, base?: Any) {
+    computeBaseDefenceBreakdown: function computeBaseDefenceBreakdown(shooter: Ship, target: Ship, weapon: Weapon, base: Any) {
         let jink = 0;
         let dew = 0;
         let bdew = 0;
@@ -2067,7 +2067,7 @@ return {
     // Returns shooter's offensive EW: { oew, soew }. Handles fighter offensive bonus path.
     // defensiveEw: the target's DEW + BDEW + SDEW as they stood BEFORE the fighter waiver zeroed
     // them (computeBaseDefenceBreakdown.defensiveEwBeforeWaiver). Stage 12 only; 0 otherwise.
-    computeOEW: function computeOEW(shooter: Ship, target: Ship, weapon: Weapon, sPosTarget?: Any, defensiveEw?: Any) {
+    computeOEW: function computeOEW(shooter: Ship, target: Ship, weapon: Weapon, sPosTarget: Any, defensiveEw?: Any) {
         let oew = 0;
         let soew = 0;
         /* Stealth Coating's LOCK (SHIP_ENHANCEMENTS_PLAN.md D9): a weapon that uses OEW, fired by a
@@ -2166,7 +2166,7 @@ return {
     // Computes jammer + no-lock penalties as a combined pair.
     // Returns { jammermod, noLockMod, soewSuppressed, oewSuppressed }.
     // Caller applies suppression to the OEW result it already holds.
-    computeJammerNoLock: function computeJammerNoLock(shooter: Ship, target: Ship, weapon: Weapon, oew?: Any, distance?: Any, rangePenalty?: Any, calledid?: Any, fireOrder?: Any) {
+    computeJammerNoLock: function computeJammerNoLock(shooter: Ship, target: Ship, weapon: Weapon, oew: Any, distance: Any, rangePenalty: Any, calledid: Any, fireOrder: FireOrder) {
         let noLockPenalty = 0;
         let noLockMod = 0;
         let jammermod = 0;
@@ -2233,7 +2233,7 @@ return {
     // Returns weapon fire-control value, including HyachComputer bonus and ballistic LoS-blocked logic.
     // calledid (optional): a called shot at a system carrying fireControlIndexOverride (Kirishiac
     // Orbital: "targeted as if a fighter") uses that FC category instead of the target ship's.
-    computeFireControl: function computeFireControl(shooter: Ship, target: Ship, weapon?: Any, sPosTarget?: Any, calledid?: Any) {
+    computeFireControl: function computeFireControl(shooter: Ship, target: Ship, weapon: Any, sPosTarget: Any, calledid: Any) {
         let fcIndexOverride: Any = null;
         if (calledid > 0) {
             let calledFCSystem = window.shipManager.systems.getSystem(target, calledid);
@@ -2340,7 +2340,7 @@ return {
        roll is concerned. Plasma also counts each hex twice for its rangeDamagePenalty, but that
        is a damage-time figure the client never previews - and NEITHER class changes the range
        the ordinary range penalty is computed at. Keep this in step with the server. */
-    getEdfPenalty: function getEdfPenalty(shooter: Ship, target: Ship, weapon: Weapon, launchPos?: Any, targetPos?: Any) {
+    getEdfPenalty: function getEdfPenalty(shooter: Ship, target: Ship, weapon: Weapon, launchPos: Any, targetPos: Any) {
         let hexes = window.weaponManager.getEdfPenaltyHexes(launchPos, targetPos,
                         (shooter && shooter.team !== undefined) ? shooter.team : null);
         if (hexes <= 0) return 0;
@@ -2374,7 +2374,7 @@ return {
     },
 
     //Weapon::firedOffensivelyOnTurn over the weapon's craft's OTHER direct-fire weapons, this turn
-    craftFiresOtherWeapon: function craftFiresOtherWeapon(shooter: Ship, weapon?: Any) {
+    craftFiresOtherWeapon: function craftFiresOtherWeapon(shooter: Ship, weapon: Any) {
         let craft = window.shipManager.systems.getFighterBySystem(shooter, weapon.id);
         if (!craft) return false;
         for (const sys of valuesOf(craft.systems)) {
@@ -2388,7 +2388,7 @@ return {
         return false;
     },
 
-    computeShotModifiers: function computeShotModifiers(shooter: Ship, target: Ship, weapon: Weapon, calledid?: Any, distance?: Any, launchPos?: Any, fireOrder?: Any) {
+    computeShotModifiers: function computeShotModifiers(shooter: Ship, target: Ship, weapon: Weapon, calledid: Any, distance: Any, launchPos: Any, fireOrder: FireOrder) {
         /* Chromatic Pulse Driver shield adaptation (WALKERS_OF_SIGMA_PLAN.md 3.4). getHitChangeMod
            returns the ADAPTED total - that is what the server rolls and it must not change. But a
            breakdown that silently shows the target's shields one point weaker than their sheet says
@@ -2519,8 +2519,8 @@ return {
     // fireOrder (optional): the ORDER being previewed. Only ballistics care, and only to resolve
     // their launch hex - see getFiringHex. Without it a homing missile's preview is computed from
     // its launcher's hex instead of the hex it is actually flying in from.
-    calculateHitChange: function calculateHitChange(shooter: Ship, target: Ship, weapon?: Any, calledid?: Any, fireOrder?: Any) {
-        function makeResult(hitChance?: Any, opts?: Any) {
+    calculateHitChange: function calculateHitChange(shooter: Ship, target: Ship, weapon: Weapon, calledid: Any, fireOrder?: Any) {
+        function makeResult(hitChance: Any, opts?: Any) {
             opts = opts || {};
             return {
                 hitChance: hitChance,
@@ -2660,7 +2660,7 @@ return {
 
         //Build modifier list (zeros omitted)
         let modifiers: Any[] = [];
-        function pushIfNonZero(key?: Any, label?: Any, value?: Any) {
+        function pushIfNonZero(key: Any, label: Any, value: Any) {
             if (value !== 0) modifiers.push({ key: key, label: label, value: value });
         }
         pushIfNonZero('base',             'Base Defense',      baseBreakdown.base);
@@ -2967,7 +2967,7 @@ return {
        the Stealth Coating's covered-facing test, so the two cannot disagree about a facing.
        ⚠️ MIRROR PAIR with BaseShip::getProfileCoatingFacing (PHP), which tests the same arcs on the
        relative bearing (SHIP_ENHANCEMENTS_PLAN.md §2.2.4/§2.2.6). */
-    getShipDefenceFacingFromHeading: function getShipDefenceFacingFromHeading(shooterCompassHeading?: Any, target?: Any) {
+    getShipDefenceFacingFromHeading: function getShipDefenceFacingFromHeading(shooterCompassHeading: Any, target: Any) {
         let targetFacing = window.shipManager.getShipHeadingAngle(target);
         if (window.mathlib.isInArc(shooterCompassHeading, window.mathlib.addToDirection(330, targetFacing), window.mathlib.addToDirection(30, targetFacing))) {
             return 'front';
@@ -2977,18 +2977,18 @@ return {
         return 'side';
     },
 
-    getShipDefenceFacing: function getShipDefenceFacing(shooter: Ship, target?: Any) {
+    getShipDefenceFacing: function getShipDefenceFacing(shooter: Ship, target: Any) {
         return window.weaponManager.getShipDefenceFacingFromHeading(window.mathlib.getCompassHeadingOfShip(target, shooter), target);
     },
 
     // 'position' should be in HEX coordinate
-    getShipDefenceFacingPos: function getShipDefenceFacingPos(position?: Any, target?: Any) {
+    getShipDefenceFacingPos: function getShipDefenceFacingPos(position: Any, target: Any) {
         let targetPos = window.shipManager.getShipPosition(target);
         return window.weaponManager.getShipDefenceFacingFromHeading(window.mathlib.getCompassHeadingOfPoint(targetPos, position), target);
     },
 
     // 'position' should be in HEX coordinate
-    getShipDefenceValuePos: function getShipDefenceValuePos(position?: Any, target?: Any): number {
+    getShipDefenceValuePos: function getShipDefenceValuePos(position: Any, target: Ship): number {
         return (window.weaponManager.getShipDefenceFacingPos(position, target) === 'side') ? target.sideDefense : target.forwardDefense;
     },
 
@@ -2997,7 +2997,7 @@ return {
        and that no flat called-shot profile replaces the bearing profile. profileCoating rides the payload
        only on a coated ship ('all' / 'fs' / 'front'). sPosLaunch is a ballistic's launch hex (D12).
        ⚠️ MIRROR PAIR with BaseShip::getProfileCoatingReduction (PHP). */
-    getProfileCoatingReduction: function getProfileCoatingReduction(shooter: Ship, target?: Any, sPosLaunch?: Any) {
+    getProfileCoatingReduction: function getProfileCoatingReduction(shooter: Ship, target: Any, sPosLaunch?: Any) {
         let coverage = target.profileCoating;
         if (!coverage) return 0;
         if (shooter && (target.factionAge < 3) && window.shipManager.hasSpecialAbility(shooter, "AdvancedSensors")) return 0;
@@ -3117,7 +3117,7 @@ return {
        already recorded as ball.position. Non-ballistic (a Sweeping shot): the server bears on the
        shooter's CURRENT hex, so a start-of-turn position would be the wrong answer. Moot while
        every Sweeping weapon in the game is uninterceptable, but it must not be inherited wrong. */
-    getIncomingSourcePos: function getIncomingSourcePos(ball?: Any) {
+    getIncomingSourcePos: function getIncomingSourcePos(ball: Any) {
         let shooter = ball.shooter || window.gamedata.getShip(ball.fireOrder.shooterid);
         if (!ball.weapon || !ball.weapon.ballistic) {
             return shooter ? window.shipManager.getShipPosition(shooter) : null;
@@ -3142,7 +3142,7 @@ return {
 
     /* The per-ORDER launch hex of a homing missile re-attack, or null for anything else.
        Mirrors AmmoMissileRackS::getHomingLaunchHex on the server. */
-    getHomingLaunchHex: function getHomingLaunchHex(fire?: Any) {
+    getHomingLaunchHex: function getHomingLaunchHex(fire: Any) {
         if (!window.weaponManager.isHomingReattack(fire)) return null;
         if (fire.x === undefined || fire.y === undefined) return null;
         if (fire.x === null || fire.y === null || fire.x === "null" || fire.y === "null") return null;
@@ -3175,7 +3175,7 @@ return {
 
     /* Intercept rating (d20 points) this weapon carries in a given mode - read from interceptArray
        rather than by switching the weapon, for the shared-object reason above. */
-    getInterceptRatingInMode: function getInterceptRatingInMode(weapon: Weapon, mode?: Any): number {
+    getInterceptRatingInMode: function getInterceptRatingInMode(weapon: Weapon, mode: Any): number {
         if (!weapon) return 0;
         let rating = (weapon.interceptArray && weapon.interceptArray[mode] !== undefined) ? weapon.interceptArray[mode] : (weapon.intercept || 0);
         /* A nebula: 1 less as the rating is spent, and an EM gun does not function (NEBULA_PLAN.md #8/#14) - so a gun
@@ -3233,7 +3233,7 @@ return {
     /* Client mirror of AmmoMagazine::canDrawInterceptor. The server tracks rounds already committed
        to interception in a private per-request counter the client never sees, so count our own
        declared intercept orders for that mode instead. Non-magazine weapons pass trivially. */
-    ammoAvailableForIntercept: function ammoAvailableForIntercept(ship: Ship, weapon: Weapon, mode?: Any) {
+    ammoAvailableForIntercept: function ammoAvailableForIntercept(ship: Ship, weapon: Weapon, mode: Any) {
         if (!weapon || !weapon.checkAmmoMagazine) return true; //not magazine-fed - nothing to check
 
         //The magazine sits on the unit that carries the weapon: the ship itself, or the individual
@@ -3273,7 +3273,7 @@ return {
     },
 
     //Same hex NOW - the Defensive Intercept rule (FIGHTER_MISSIONS_PLAN.md), which replaced the escort rule below
-    sharesHexNow: function sharesHexNow(ship: Ship, other?: Any) {
+    sharesHexNow: function sharesHexNow(ship: Ship, other: Any) {
         let nowSelf = window.shipManager.getShipPosition(ship);
         let nowOther = window.shipManager.getShipPosition(other);
         return !!(nowSelf && nowOther && nowSelf.equals(nowOther));
@@ -3283,7 +3283,7 @@ return {
        in isLegalIntercept. RETIRED 2026-10-22 for the Defensive Intercept mission and kept for a revert
        (canInterceptBallistic's call is commented out). shipManager.isEscorting tests the start-of-turn
        position ONLY, which is why it could not be reused here: it would offer orders the server then drops. */
-    sharesHexNowAndAtStartOfTurn: function sharesHexNowAndAtStartOfTurn(ship: Ship, other?: Any): boolean {
+    sharesHexNowAndAtStartOfTurn: function sharesHexNowAndAtStartOfTurn(ship: Ship, other: Any): boolean {
         let nowSelf = window.shipManager.getShipPosition(ship);
         let nowOther = window.shipManager.getShipPosition(other);
         if (!nowSelf || !nowOther || !nowSelf.equals(nowOther)) return false;
@@ -3299,7 +3299,7 @@ return {
        isLegalIntercept. Both bearings are taken as absolute compass headings rather than relative
        ones: the server's relative transform (facing offset plus the rolled-ship mirror) is applied
        identically to both, and the window is symmetric about the opposite bearing, so it cancels. */
-    isBetweenShooterAndTarget: function isBetweenShooterAndTarget(ship: Ship, target: Ship, ball?: Any) {
+    isBetweenShooterAndTarget: function isBetweenShooterAndTarget(ship: Ship, target: Ship, ball: Any) {
         let sourcePos = window.weaponManager.getIncomingSourcePos(ball);
         if (!sourcePos) return false;
 
@@ -3412,7 +3412,7 @@ return {
     /* The eligible part of the current selection, ordered the way the server ranks interceptors in
        compareInterceptAbility: best rating first, faster-recharging first on a tie. Client and
        server therefore agree on what "strongest" means when the greedy fill spends them. */
-    getSelectedInterceptorsFor: function getSelectedInterceptorsFor(ship: Ship, ball?: Any) { // TYPE-ODDITY: a fire order, or an IncomingBallistic record (FirePhaseStrategy) - both reach canInterceptBallistic
+    getSelectedInterceptorsFor: function getSelectedInterceptorsFor(ship: Ship, ball: Any) { // TYPE-ODDITY: a fire order, or an IncomingBallistic record (FirePhaseStrategy) - both reach canInterceptBallistic
         let eligible: Any[] = [];
         for (let i = 0; i < window.gamedata.selectedSystems.length; i++) {
             let weapon = window.gamedata.selectedSystems[i];
@@ -3443,7 +3443,7 @@ return {
     },
 
     /* Why is the INTERCEPT button on this row disabled? Null when it is not. */
-    getInterceptDisabledReason: function getInterceptDisabledReason(ship: Ship, ball?: Any) {
+    getInterceptDisabledReason: function getInterceptDisabledReason(ship: Ship, ball: Any) {
         let shotRefusal = window.weaponManager.getShotInterceptRefusal(ball);
         if (shotRefusal) return shotRefusal;
 
@@ -3481,7 +3481,7 @@ return {
        This is DECLARED interception only. Automated assignment happens server-side after commit and
        is deliberately not previewed, and a teammate's uncommitted orders are not in this payload -
        hence the "Committed" wording on the row rather than "Interception". */
-    getDeclaredInterception: function getDeclaredInterception(fireOrderId?: Any, interceptedWeapon?: Any) {
+    getDeclaredInterception: function getDeclaredInterception(fireOrderId: Any, interceptedWeapon?: Any) {
         /* ⚠️ AN ORDER WITH NO ROW HAS NO IDENTITY, and crediting interception to it credits it to
            every other order in the same state. A server-generated shot that has not been inserted
            yet carries id -1, and an intercept order declared against one carries targetid -1 too -
@@ -3576,14 +3576,14 @@ return {
 
        The server behaves the same way: automateIntercept drops any shot whose
        'needed - totalIntercept' is <= 0, so an over-intercepted shot is simply gone. */
-    getRemainingHitChance: function getRemainingHitChance(ball?: Any) {
+    getRemainingHitChance: function getRemainingHitChance(ball: Any) {
         let base = window.weaponManager.getIncomingShotHitChance(ball);
         let committed = window.weaponManager.getDeclaredInterception(ball.fireOrder.id, ball.weapon) * 5;
         return base - committed;
     },
 
     /* Commit ONE weapon to ONE shot. Returns the number of orders created. */
-    declareInterceptWith: function declareInterceptWith(ship: Ship, weapon: Weapon, ball?: Any) {
+    declareInterceptWith: function declareInterceptWith(ship: Ship, weapon: Weapon, ball: Any) {
         let mode = window.weaponManager.getInterceptModeFor(weapon);
         if (mode === null) return 0;
 
@@ -3814,7 +3814,7 @@ return {
         }
     },
 
-    confirmSelfIntercept: function confirmSelfIntercept(ship: Ship, valid?: Any, invalid?: Any, message?: Any) {
+    confirmSelfIntercept: function confirmSelfIntercept(ship: Ship, valid: Any, invalid: Any, message: Any) {
         (window.confirm as Any).confirmWithOptions(message, "Yessss", "Nope", function (response: Any) {
             if (response) {
                 window.weaponManager.setSelfIntercept(ship, valid);
@@ -3936,7 +3936,7 @@ return {
     },
 
 
-    setSelfIntercept: function setSelfIntercept(ship: Ship, valid?: Any) {
+    setSelfIntercept: function setSelfIntercept(ship: Ship, valid: Any) {
         let weapon: Any; //legacy: `for (var weapon in valid) { var weapon = valid[weapon];` - one variable, key then weapon (two lets would read the inner one before it is set)
         for (weapon in valid) {
             weapon = valid[weapon];
@@ -3986,7 +3986,7 @@ return {
        the WHOLE turn whether or not a meteor ever arrives: it cannot fire or intercept, and a slow
        weapon loses its charge (D1, D4). It is not a firing order, so hasFiringOrder and its siblings
        look past it - hasMeteorDefence is the question to ask instead. */
-    isMeteorDefenceOrder: function isMeteorDefenceOrder(fire?: Any) {
+    isMeteorDefenceOrder: function isMeteorDefenceOrder(fire: Any) {
         return Boolean(fire) && fire.type === 'meteorDefence';
     },
 
@@ -4508,7 +4508,7 @@ return {
        weapon here, and none of the checks in this loop are about the unit standing on it.
        WALKERS_OF_SIGMA_PLAN.md 3.9: the Sensor Charge Transceiver uses it to record which of the
        units sharing a hex the charge should hit. */
-    targetHex: function targetHex(selectedShip: Ship, hexpos?: Any, preferredTargetId?: Any) {
+    targetHex: function targetHex(selectedShip: Ship, hexpos: Any, preferredTargetId?: Any) {
         if (window.shipManager.isDestroyed(selectedShip)) return;
         if (!selectedShip.flight && window.shipManager.isDisabled(selectedShip)) return;
         let hidden = window.weaponManager.isHidden(selectedShip); //Block invisible ships from firing where appropriate.
@@ -4823,7 +4823,7 @@ return {
     // jinking 8) is 9; clamped to $pool so a bay holding fewer (ShadowCruiser: 6)
     // never offers a per-flight size bigger than its stock. This is the MANUAL
     // per-flight ceiling; the AUTOMATIC split groups into smaller chunks (see below).
-    shadowFighterBombFlightCap: function shadowFighterBombFlightCap(carrier: Ship, pool?: Any) {
+    shadowFighterBombFlightCap: function shadowFighterBombFlightCap(carrier: Ship, pool: Any) {
         let classLimit = 9;
         let p = parseInt(pool, 10);
         if (!isNaN(p) && p > 0 && p < classLimit) return p;
@@ -4834,7 +4834,7 @@ return {
     // HangarOps::bombAutoSplitChunk (6). Distinct from the cap: the auto-split groups
     // fighters into flights of 6 with a trailing remainder (12→6+6, 15→6+6+3, 7→6+1,
     // ≤6→one flight); a manual override may still reach the cap (9). Clamped to $pool.
-    shadowFighterBombAutoChunk: function shadowFighterBombAutoChunk(carrier: Ship, pool?: Any) {
+    shadowFighterBombAutoChunk: function shadowFighterBombAutoChunk(carrier: Ship, pool: Any) {
         let chunk = 6;
         let p = parseInt(pool, 10);
         if (!isNaN(p) && p > 0 && p < chunk) return p;
@@ -4852,7 +4852,7 @@ return {
        straight-ahead projection was OK-and-done), but a fixed, predictable starting point that
        never depends on how the ship happens to be pointing is easier to read and to teach, and the
        turn buttons now flank the facing arrow so stepping round is cheap. */
-    queueJumpPointOrder: function queueJumpPointOrder(ship: Ship, weapon: Weapon, hexpos?: Any, type?: Any) {
+    queueJumpPointOrder: function queueJumpPointOrder(ship: Ship, weapon: Weapon, hexpos: Any, type: Any) {
         window.webglScene.customEvent('VortexFacingRequested', {
             ship: ship,
             weapon: weapon,
@@ -4874,7 +4874,7 @@ return {
 
        Exactly ONE order, not one per weapon.guns: a ship may hold one vortex, and
        Firing::getVortexDeclarationBlock rejects every declaration after the first anyway. */
-    createJumpPointOrder: function createJumpPointOrder(ship: Ship, weapon: Weapon, hexpos?: Any, type?: Any, facing?: Any) {
+    createJumpPointOrder: function createJumpPointOrder(ship: Ship, weapon: Weapon, hexpos: Any, type: Any, facing: Any) {
         //Re-checked at OK, not just at targeting: a server poll can land between the two and move
         //a terrain unit's owner or reveal a unit that was not there when the hex was picked.
         let vortexBlock = window.weaponManager.getVortexHexBlock(ship, weapon, hexpos);
@@ -4944,7 +4944,7 @@ return {
        removeFiringOrder. While Initial Orders are open the only current-turn order that can be here
        is one THIS client just made: TacGamedata::hideSystemFireOrders strips every phase-1 ballistic
        order from every payload, its author's included. */
-    getGateSignalOrder: function getGateSignalOrder(gate?: Any): FireOrder | null {
+    getGateSignalOrder: function getGateSignalOrder(gate: Any): FireOrder | null {
         let engine = window.gamedata.getGateJumpEngine(gate);
         if (!engine || !Array.isArray(engine.fireOrders)) return null;
 
@@ -4961,7 +4961,7 @@ return {
 
     /* Withdraw it again. Turn-scoped for the reason above - removeFiringOrder would take every
        claim this gate has ever carried with it. */
-    removeGateSignalOrder: function removeGateSignalOrder(gate?: Any) {
+    removeGateSignalOrder: function removeGateSignalOrder(gate: Any) {
         let engine = window.gamedata.getGateJumpEngine(gate);
         if (!engine || !Array.isArray(engine.fireOrders)) return;
 
@@ -5004,7 +5004,7 @@ return {
        mistake - a jump point standing open for four turns is a door the enemy may also use (plan
        section 2.6: ANY unit may fly into a gate vortex), so the safe number is the default and
        longer is a deliberate choice. */
-    queueGateSignalOrder: function queueGateSignalOrder(gate?: Any, exit?: Any) {
+    queueGateSignalOrder: function queueGateSignalOrder(gate: Any, exit?: Any) {
         if (!window.gamedata.canSignalJumpGate(gate)) return;
         //REINFORCEMENTS_PLAN.md Stage 8: an ARRIVAL claim needs the reinforcements rule to be on in
         //this game (it no longer needs anything of this player's to be waiting - user ruling
@@ -5055,7 +5055,7 @@ return {
 
        Re-checked at SIGNAL rather than only at the tooltip: a server poll can land between opening
        the panel and pressing the button, and it can move the ships the range test reads. */
-    createGateSignalOrder: function createGateSignalOrder(gate?: Any, hold?: Any, exit?: Any) {
+    createGateSignalOrder: function createGateSignalOrder(gate: Any, hold: Any, exit?: Any) {
         if (!window.gamedata.canSignalJumpGate(gate)) {
             (window.confirm as Any).error("This jump gate can no longer be signalled.");
             return;
@@ -5123,7 +5123,7 @@ return {
     //   - AUTO (checkbox on): ONE fire order with shots = total; the server splits it.
     //   - MANUAL (checkbox off): ONE fire order PER chosen flight, shots = that size.
     // The combat log groups the same-hex orders into one "Fighter Bomb" entry.
-    queueShadowFighterBombOrder: function queueShadowFighterBombOrder(carrier?: Any, weapon?: Any, hexpos?: Any, type?: Any) {
+    queueShadowFighterBombOrder: function queueShadowFighterBombOrder(carrier: Any, weapon: Weapon, hexpos: Any, type: Any) {
         //A carrier that half-phased this turn is partly in hyperspace and cannot
         //form/expel its integrated fighters — the server (ShadowFighterBomb::fire)
         //rejects the launch too, so block the order here for immediate feedback.
@@ -5163,7 +5163,7 @@ return {
                     x: hexpos.q,
                     y: hexpos.r,
                     damageclass: weapon.data["Weapon type"].toLowerCase()
-                });
+                } as FireOrder);
             });
 
             window.weaponManager.unSelectWeapon(carrier, weapon);
@@ -5467,7 +5467,7 @@ return {
     },
 
 
-    getAllBallisticsAgainst: function getAllBallisticsAgainst(ships?: Any, hex?: Any): IncomingBallistic[] {
+    getAllBallisticsAgainst: function getAllBallisticsAgainst(ships: Any, hex?: Any): IncomingBallistic[] {
         ships = [].concat(ships);
 
         return window.gamedata.ships.reduce(function (fires: Any, shooter: Ship) {
@@ -5753,7 +5753,7 @@ return {
         return intercepts;
     },
 
-    changeShots: function changeShots(ship: Ship, system: ShipSystem, mod?: Any) {
+    changeShots: function changeShots(ship: Ship, system: ShipSystem, mod: Any) {
         let fires = window.weaponManager.getAllFireOrders(ship);
         for (let i in fires) {
             let fire = fires[i];
@@ -5907,7 +5907,7 @@ return {
         return shortestLoad <= weapon.turnsloaded;
     },
 
-    getFireOrderById: function getFireOrderById(id?: Any): FireOrder | false {
+    getFireOrderById: function getFireOrderById(id: Any): FireOrder | false {
 
         for (const ship of window.gamedata.ships || []) {
             // TYPE-ODDITY: ships have no fireOrders (weapons do); this loop never runs (refactor list).
@@ -5929,7 +5929,7 @@ return {
     //Function called in Combat Log animation to check if a particular fireORder needs to use the full log message e.g. Reactor overlaods, Hyperspace jumps
     //shooter is optional - only the terrain-crash rule below needs it, and it is the ship the log
     //entry has already resolved from fire.shooterid.
-    doShortLogText: function doShortLogText(fire?: Any, shooter?: Any) {
+    doShortLogText: function doShortLogText(fire: Any, shooter?: Any) {
         const shortLogTypes = [
             //JumpVortex (JUMP_POINTS_PLAN.md Stage 6): a jump point opening or closing. Like every
             //other entry here it is a log line wearing a fire order's clothes - there is no shot,
@@ -6042,7 +6042,7 @@ return {
        The sweep reads gamedata.ships rather than the ready-made gamedata.blockedHexes because the
        two are not the same set: blockedHexes holds ENORMOUS units only, and the Stage 3 vortex is
        Terrain that is deliberately NOT Enormous (so it cannot ram units flying over it). */
-    getVortexHexBlock: function getVortexHexBlock(ship: Ship, weapon: Weapon, hexpos?: Any) {
+    getVortexHexBlock: function getVortexHexBlock(ship: Ship, weapon: Weapon, hexpos: Any) {
         for (const unit of window.gamedata.ships || []) {
             if (!unit || unit.removed) continue;
             if (window.shipManager.isDestroyed(unit)) continue;
@@ -6173,7 +6173,7 @@ return {
     },
 
 
-    getAllFireOrdersForAllShipsForTurn: function getAllFireOrdersForAllShipsForTurn(turn?: Any, type?: Any) {
+    getAllFireOrdersForAllShipsForTurn: function getAllFireOrdersForAllShipsForTurn(turn: Any, type?: Any) {
         let fires: Any[] = [];
         let toReturn = false;
 
@@ -6208,7 +6208,7 @@ return {
         return fires;
     },
 
-    getAllFireOrdersForLogPrint: function getAllFireOrdersForLogPrint(ships?: Any, turn?: Any) {
+    getAllFireOrdersForLogPrint: function getAllFireOrdersForLogPrint(ships: Any, turn?: Any) {
         let fires: Any[] = [];
         let toReturn = false;
 
@@ -6275,7 +6275,7 @@ return {
 // Bound locally on the .targeting div by targetingShipTooltip itself, because
 // the parent ShipTooltip element calls stopPropagation() on mouseover/out,
 // which would prevent any document-level delegation from firing.
-export function _showHitChanceTooltip(this: Any, e?: Any) {
+export function _showHitChanceTooltip(this: Any, e: Any) {
     let tooltip = window.$('#custom-hit-chance-tooltip');
     if (!tooltip.length) {
         tooltip = window.$('<div id="custom-hit-chance-tooltip" class="custom-hit-chance-tooltip"></div>').appendTo('body');

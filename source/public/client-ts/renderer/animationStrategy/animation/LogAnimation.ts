@@ -27,7 +27,7 @@ export function createLogAnimation(Animation: AnimationConstructor) {
             this.currentTime = 0;
         }
 
-        override render(now?: number, total?: number): void {
+        override render(now: number, total: number): void {
 
             const lastCurrentTime = this.currentTime;
             this.currentTime = total as number;
@@ -45,7 +45,7 @@ export function createLogAnimation(Animation: AnimationConstructor) {
             calculateDisplay.call(this);
         }
 
-        addLogEntryDestroyed(ship: Ship, time: number, jumped?: Any): void {
+        addLogEntryDestroyed(ship: Ship, time: number, jumped: Any): void {
             this.entries.push({ time: time, ship: ship, displayed: null, jumped: jumped });
             calculateDisplay.call(this);
         }

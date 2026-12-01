@@ -710,7 +710,7 @@ return {
         return element;
     },
 
-    removeFireOrders: function removeFireOrders(element?: Any) {
+    removeFireOrders: function removeFireOrders(element: Any) {
         window.jQuery(element).remove();
     },
 
@@ -1017,7 +1017,7 @@ return {
         });
     },
 
-    groupByShipAndWeapon: function groupByShipAndWeapon(incomingFire?: Any) {
+    groupByShipAndWeapon: function groupByShipAndWeapon(incomingFire: Any) {
         const grouped: Any = {};
 
         incomingFire.forEach(function (fire: FireOrder) {
@@ -1079,7 +1079,7 @@ return {
        needs no damage index and no second sweep of the fire orders. Ties fall back to the
        group's original index, which keeps the sort STABLE - i.e. within one attacker the
        resolution order survives. */
-    sortGroups: function sortGroups(groups?: Any, mode?: Any) {
+    sortGroups: function sortGroups(groups: Any, mode: Any) {
         if (mode !== 'attacker' && mode !== 'target') return groups;
 
         let nameOf = function (group: Any, which: Any) {
@@ -1109,7 +1109,7 @@ return {
        the three states partition the turn with nothing able to fall down the middle. `enemy`
        was dropped on 2026-08-31 with the segment it was a chip of and came back as a toggle of
        its own on 2026-09-02 - see the note in combatLog.php. */
-    filterGroups: function filterGroups(groups?: Any) {
+    filterGroups: function filterGroups(groups: Any) {
         let side = window.combatLog.sideFilter;
         let find = (window.combatLog.findText || '').trim().toLowerCase();
         let hitsOnly = window.combatLog.hitsOnly;

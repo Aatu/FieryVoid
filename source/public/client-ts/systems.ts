@@ -144,7 +144,7 @@ export function createShipSystems() {
         return output;
     },
 
-    getFighterSystem: function getFighterSystem(ship: Ship, fighterid?: Any, systemid?: Any) {
+    getFighterSystem: function getFighterSystem(ship: Ship, fighterid: Any, systemid: Any) {
         for (const fighter of valuesOf(ship.systems)) {
             if (fighter.id == fighterid) {
                 for (const system of valuesOf(fighter.systems)) {
@@ -154,7 +154,7 @@ export function createShipSystems() {
         }
     },
 
-    getFighterBySystem: function getFighterBySystem(ship: Ship, systemid?: Any) {
+    getFighterBySystem: function getFighterBySystem(ship: Ship, systemid: Any) {
         for (const fighter of valuesOf(ship.systems)) {
 
             for (const system of valuesOf(fighter.systems)) {
@@ -163,7 +163,7 @@ export function createShipSystems() {
         }
     },
 
-    getSystem: function getSystem(ship: Ship, id?: Any) {
+    getSystem: function getSystem(ship: Ship, id: Any) {
 
         if (ship == null) {
             return null;
@@ -225,7 +225,7 @@ export function createShipSystems() {
         return system;
     },
 
-    getSystemByName: function getSystemByName(ship: Ship, name?: Any) {
+    getSystemByName: function getSystemByName(ship: Ship, name: Any) {
         for (const system of valuesOf(ship.systems)) {
             if (system.fighter) {
                 for (const figsys of valuesOf(system.systems)) {
@@ -245,7 +245,7 @@ export function createShipSystems() {
     },
 
 
-    getSystemListByName: function getSystemByName(ship: Ship, name?: Any) {
+    getSystemListByName: function getSystemByName(ship: Ship, name: Any) {
         let toReturn = Array();
         for (const system of valuesOf(ship.systems)) {
             if (system.fighter) {
@@ -289,7 +289,7 @@ export function createShipSystems() {
         return toReturn;
     },
 
-    getSystemByNameInLoc: function getSystemByNameInLoc(ship: Ship, name?: Any, loc?: Any) {
+    getSystemByNameInLoc: function getSystemByNameInLoc(ship: Ship, name: Any, loc?: Any) {
         for (const system of valuesOf(ship.systems)) {
 
             if (system.location == loc && system.name == name) {
@@ -385,7 +385,7 @@ export function createShipSystems() {
         return "error, system location not defined";
     },
 
-    getSystemsInLocation: function getSystemsInLocation(ship: Ship, location?: Any) {
+    getSystemsInLocation: function getSystemsInLocation(ship: Ship, location: Any) {
         let systems = Array();
 
         for (const system of valuesOf(ship.systems)) {
@@ -408,7 +408,7 @@ export function createShipSystems() {
         return systems;
     },
 
-    getStructureSystem: function getStructureSystem(ship: Ship, location?: Any): ShipSystem | null {
+    getStructureSystem: function getStructureSystem(ship: Ship, location: Any): ShipSystem | null {
         if (ship.flight) {
             return null;
         }
@@ -427,7 +427,7 @@ export function createShipSystems() {
         return null;
     },
 
-    groupSystems: function groupSystems(systems?: Any) {
+    groupSystems: function groupSystems(systems: Any) {
         let grouped = Array();
         let found = false;
 
@@ -720,7 +720,7 @@ export function createShipSystems() {
     //HkShiningLight + HkShiningStar → "Hunter-Killer"); any other multi-class set
     //falls back to joining the individual display names with " / ". Keep the group
     //table in sync with any new multi-class restricted bay.
-    displayNameForAllowedClasses: function displayNameForAllowedClasses(allowed?: Any) {
+    displayNameForAllowedClasses: function displayNameForAllowedClasses(allowed: Any) {
         if (!Array.isArray(allowed) || allowed.length === 0) return "";
         if (allowed.length === 1) return window.shipManager.systems.displayNameForFighterClass(allowed[0]);
 
@@ -754,7 +754,7 @@ export function createShipSystems() {
     //reserved-fighter row lands on the same $fighters size slot the carrier
     //declares (e.g. Reska jinkinglimit 10 -> "light", matching gaimSuom's
     //fighters.light). Returns null when the class isn't loaded.
-    fighterSizeCategory: function fighterSizeCategory(phpclass?: Any) {
+    fighterSizeCategory: function fighterSizeCategory(phpclass: Any) {
         let bp = window.shipManager.systems.findFighterBlueprint(phpclass);
         if (!bp) return null;
         if (bp.hangarRequired && bp.hangarRequired != 'fighters') return String(bp.hangarRequired);
@@ -1094,7 +1094,7 @@ export function createShipSystems() {
         return [];
     },
 
-    getThrusters: function getThrusters(ship: Ship, direction?: Any) {
+    getThrusters: function getThrusters(ship: Ship, direction: Any) {
         let list = Array();
         for (const system of valuesOf(ship.systems)) {
 
@@ -1351,7 +1351,7 @@ export function createShipSystems() {
        a phpclass, so a cap stashed on the Jump Engine would leak between two gates in one game
        (JUMP_GATES_PLAN.md trap 9). Reactor damage is sent fresh per ship, so computing it here is
        both correct per instance and free. */
-    getGateMaxHold: function getGateMaxHold(gate?: Any) {
+    getGateMaxHold: function getGateMaxHold(gate: Any) {
         let MAX_VORTEX_TURNS = 4;      //JumpEngine::MAX_VORTEX_TURNS
         let HOLD_PER_DAMAGE = 15;      //JumpEngine::GATE_HOLD_PER_DAMAGE
 

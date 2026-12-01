@@ -7,7 +7,7 @@
 
 
 import { legacyBareGlobal } from '../legacyCompat';
-import type { Ship } from '../model/ship';
+import type { Ship, ShipBlueprint } from '../model/ship';
 import type { Fighter, ShipSystem } from '../model/shipSystem';
 import { getSystemArray, itemAt, valuesOf } from '../model/accessors';
 import type { ShipLevelRow } from '../types/officers';
@@ -20,7 +20,7 @@ return {
 
     whtml: '<div class="confirm"><div class="ui"><div class="confirmok"></div><div class="confirmcancel"></div></div></div>',
 
-    showConfirmOkCancel: function showConfirmOkCancel(message?: Any, okcb?: Any, cancelcb?: Any) { },
+    showConfirmOkCancel: function showConfirmOkCancel(message: Any, okcb: Any, cancelcb: Any) { },
 
     getMissileOptions: function getMissileOptions(ship: Ship) {
         let returnArray = new Array();
@@ -132,7 +132,7 @@ return {
     //        return true;
     //    },
 
-    doOnPlusMissile: function doOnPlusMissile(this: Any, e?: Any) {
+    doOnPlusMissile: function doOnPlusMissile(this: Any, e: Any) {
         e.stopPropagation();
 
         let button = window.$(this);
@@ -157,7 +157,7 @@ return {
         }
     },
 
-    doOnMinusMissile: function doOnMinusMissile(this: Any, e?: Any) {
+    doOnMinusMissile: function doOnMinusMissile(this: Any, e: Any) {
         e.stopPropagation();
 
         let button = window.$(this);
@@ -243,7 +243,7 @@ return {
        plus his per-craft part (officers.flightCost, the one rule; perCraftExtra and standardFlight were
        worked out when the row was built). gamelobby.js's doBuyShip / doCopyShip / doEditShip read rows
        back through this too, so the dialog and the fleet can never charge differently. */
-    enhRowCost: function enhRowCost(target?: Any, flightSize?: Any) {
+    enhRowCost: function enhRowCost(target: Any, flightSize: Any) {
         if ((window.confirm as Any).isCraftCountedRow(target)) return target.data("enhCost") || 0; //bought craft by craft (the Ramming Prow)
         if (window.lobbyEnhancements && window.lobbyEnhancements.isOrdnance(target.data("enhID"))) flightSize = (window.confirm as Any).ordnanceSize(flightSize); //never for a prowed craft
         if (!window.officers) return (target.data("enhCost") || 0) * flightSize;
@@ -256,7 +256,7 @@ return {
     },
 
     //a row a flight buys craft by craft (lobbyEnhancements.isCraftCounted - the Ramming Prow)
-    isCraftCountedRow: function isCraftCountedRow(target?: Any) {
+    isCraftCountedRow: function isCraftCountedRow(target: Any) {
         return Boolean(window.lobbyEnhancements) && window.lobbyEnhancements.isCraftCounted(target.data("enhID"));
     },
 
@@ -268,7 +268,7 @@ return {
     },
 
     //the enhancement spinners of the dialog holding `target`, as officers.freeExpertId and officers.ballisticFreeRounds read rows
-    dialogRows: function dialogRows(this: Any, target?: Any) {
+    dialogRows: function dialogRows(this: Any, target: Any) {
         let dialog = target.closest(".confirm");
         if (!dialog.length) dialog = window.$(".confirm");
         let rows: ShipLevelRow[] = [];
@@ -283,14 +283,14 @@ return {
 
     /* OFFICERS_PLAN.md Stage 25: is this spinner the expert an Expert Political Officer brings at no cost - with him bought in the same
        dialog, the dearest of the Navigator, Helmsman, Engineer and Scanner bought there (officers.freeExpertId)? */
-    isFreeExpert: function isFreeExpert(target?: Any) {
+    isFreeExpert: function isFreeExpert(target: Any) {
         if (!window.officers || window.officers.POLITICAL_EXPERTS.indexOf(target.data("enhID")) === -1) return false;
         return window.officers.freeExpertId((window.confirm as Any).dialogRows(target)) === target.data("enhID");
     },
 
     /* OFFICERS_PLAN.md Stage 29: the points this ammunition spinner is spared - its share of the rounds an Expert Ballistic Officer bought
        in the same dialog makes free, the dearest as many as the hull's blueprint gives him picks (officers.ballisticFreeRounds). */
-    ballisticSaved: function ballisticSaved(target?: Any) {
+    ballisticSaved: function ballisticSaved(target: Any) {
         let id = target.data("enhID");
         if (!window.officers || !window.officers.isBallisticPick(id, target.data("enhPrice"))) return 0;
         let ship = (window.confirm as Any).dialogBlueprint();
@@ -300,14 +300,14 @@ return {
 
     /* OFFICERS_PLAN.md Stage 30: is this spinner the Improved Reactor or Jump Accelerator an Expert Quartermaster bought in the same dialog
        makes free - his refit's dearest option, the refits the edited ship already carries counted too (officers.quartermasterRefit)? */
-    isFreeQuartermasterRow: function isFreeQuartermasterRow(target?: Any) {
+    isFreeQuartermasterRow: function isFreeQuartermasterRow(target: Any) {
         if (!window.officers || window.officers.QM_SHIP_REFITS.indexOf(target.data("enhID")) === -1) return false;
         let refit = window.officers.quartermasterRefit((window.confirm as Any).dialogShip(), (window.confirm as Any).dialogRows(target));
         return Boolean(refit) && refit.option === target.data("enhID");
     },
 
     //Stage 30: the points this ammunition spinner is spared by an Expert Quartermaster bought in the same dialog (officers.quartermasterFreeRounds)
-    quartermasterSaved: function quartermasterSaved(target?: Any) {
+    quartermasterSaved: function quartermasterSaved(target: Any) {
         let id = target.data("enhID");
         if (!window.officers || !window.officers.isQuartermasterPick(id, target.data("enhPrice"))) return 0;
         let ship = (window.confirm as Any).dialogBlueprint();
@@ -323,7 +323,7 @@ return {
     /* OFFICERS_PLAN.md Stage 29: an ordnance row's "up to N, Xpts each" follows its limit (enhRowMax) - an Expert Ballistic Officer ticked in
        this dialog enlarges it (a Solyrn's Heavy: up to 290), unticking him puts the hull's own back. Repainted with every total (getTotalCost).
        So does a row bought craft by craft (the Ramming Prow): "up to 6 levels" for a flight of 6, whatever the blueprint's limit. */
-    paintOrdnanceNote: function paintOrdnanceNote(target?: Any) {
+    paintOrdnanceNote: function paintOrdnanceNote(target: Any) {
         let args = target.data("noteArgs");
         if (!args || (!/^(AMMO_|MINE_)/.test(String(target.data("enhID"))) && !(window.confirm as Any).isCraftCountedRow(target))) return;
         let row = target.closest(".buyRow");
@@ -340,7 +340,7 @@ return {
     /* The most one enhancement row's spinner may take: its limit - and for Expert Pilots, an officer bought as a count
        (OFFICERS_PLAN.md Stage 18), never more than the flight size this dialog shows (officers.rowMax). The + button, the
        typed box and the wheel all ask here; clampEnhRowsToSize takes the extra off when the size goes down. */
-    enhRowMax: function enhRowMax(target?: Any, taken?: Any) {
+    enhRowMax: function enhRowMax(target: Any, taken?: Any) {
         let max = target.data("max");
         //OFFICERS_PLAN.md Stage 29: an Expert Ballistic Officer bought in this dialog - an ordnance row's limit is his enlarged magazine's
         if (window.officers && /^(AMMO_|MINE_)/.test(String(target.data("enhID")))
@@ -357,7 +357,7 @@ return {
 
     /* OFFICERS_PLAN.md Stage 27: the craft the officers this row's officer shares a flight with (`mixesWith` - Breaching Experts and
        Expert Troop Leaders, one to a pod) already hold - his row may take only the rest. */
-    mixedTaken: function mixedTaken(this: Any, target?: Any) {
+    mixedTaken: function mixedTaken(this: Any, target: Any) {
         let officer = window.officers.get(target.data("enhID"));
         if (!officer || !officer.mixesWith) return 0;
         let taken = 0;
@@ -414,7 +414,7 @@ return {
     },
 
     //how many of `size` craft take the flight's ballistic ordnance - all but those with a Ramming Prow (lobbyEnhancements.ordnanceCraft)
-    ordnanceSize: function ordnanceSize(size?: Any) {
+    ordnanceSize: function ordnanceSize(size: Any) {
         let prows = (window.confirm as Any).dialogProws();
         if (!prows || !window.lobbyEnhancements) return size;
         return window.lobbyEnhancements.ordnanceCraft(size, prows);
@@ -427,7 +427,7 @@ return {
        and hidden; fewer prows or a bigger flight give them back, empty. Run with every total, before the sums. The gun rounds
        (EXT_AMMO) are direct fire and stay. */
     RAM_PROW_ORDNANCE_NOTE: 'Every craft has a Ramming Prow: this flight carries no missiles or other ballistic ordnance.',
-    ramProwOrdnanceNote: function ramProwOrdnanceNote(carriers?: Any) {
+    ramProwOrdnanceNote: function ramProwOrdnanceNote(carriers: Any) {
         return 'Ramming Prows fitted: missiles and ordnance are bought for the ' + carriers + ' craft without one.';
     },
     applyRamProwOrdnance: function applyRamProwOrdnance(this: Any) {
@@ -537,7 +537,7 @@ return {
         (window.confirm as Any).paintBuySummary(baseCost, 1);
     },
 
-    increaseFlightSize: function increaseFlightSize(e?: Any) {
+    increaseFlightSize: function increaseFlightSize(e: Any) {
         e.stopPropagation();
 
         let flightSize = window.$(".fighterAmount");
@@ -555,7 +555,7 @@ return {
         (window.confirm as Any).getTotalCost();
     },
 
-    decreaseFlightSize: function decreaseFlightSize(e?: Any) {
+    decreaseFlightSize: function decreaseFlightSize(e: Any) {
         e.stopPropagation();
 
         let flightSize = window.$(".fighterAmount");
@@ -665,7 +665,7 @@ return {
       from its own copy of the list, so a doctored payload cannot name an arbitrary class.
 
       Returns true if it took over the item, false if this is an ordinary counted enhancement.*/
-    applyEnhancementChoiceWidget: function applyEnhancementChoiceWidget(this: Any, item?: Any, enhancement?: Any) {
+    applyEnhancementChoiceWidget: function applyEnhancementChoiceWidget(this: Any, item: Any, enhancement: Any) {
         let choices = enhancement[7];
         if (!Array.isArray(choices) || choices.length < 2) return false;
 
@@ -731,19 +731,19 @@ return {
       they reduce to exactly the expressions they replaced.*/
     enhDisplaySteps: { 'SHAD_TEND': 5 },
 
-    enhStepOf: function enhStepOf($el?: Any) {
+    enhStepOf: function enhStepOf($el: Any) {
         return parseInt($el.data('displayStep'), 10) || 1;
     },
 
     /*The box read back as a LEVEL.*/
-    enhLevelShown: function enhLevelShown($el?: Any) {
+    enhLevelShown: function enhLevelShown($el: Any) {
         let shown = parseInt($el.text(), 10) || 0;
         let step = (window.confirm as Any).enhStepOf($el);
         return (step > 1) ? Math.round(shown / step) : shown;
     },
 
     /*Show a LEVEL in the box, as the quantity that level buys.*/
-    enhShowLevel: function enhShowLevel($el?: Any, level?: Any) {
+    enhShowLevel: function enhShowLevel($el: Any, level: Any) {
         $el.text(level * (window.confirm as Any).enhStepOf($el));
     },
 
@@ -752,7 +752,7 @@ return {
       handler rewrites the box on every keystroke, so with a step of 5 a half-typed "1" of "10"
       would snap to "0" and the second digit could never be entered. The +/- buttons and the wheel
       remain, and a stepped enhancement has only a handful of levels.*/
-    applyEnhancementStep: function applyEnhancementStep($el?: Any, enhID?: Any) {
+    applyEnhancementStep: function applyEnhancementStep($el: Any, enhID: Any) {
         let step = (window.confirm as Any).enhDisplaySteps[enhID] || 1;
         if (step > 1) {
             $el.data('displayStep', step);
@@ -766,7 +766,7 @@ return {
       drift. It is the old "(...)" name suffix, moved under the name: a stepped enhancement is
       described in the quantity its spinner shows, and an ammunition row in rounds rather than
       "levels" (isAmmo - its limit is how many fit the magazine). Otherwise the wording is as it was.*/
-    enhancementPriceNote: function enhancementPriceNote(enhLimit?: Any, enhPrice?: Any, enhPriceStep?: Any, enhStep?: Any, isAmmo?: Any) {
+    enhancementPriceNote: function enhancementPriceNote(enhLimit: Any, enhPrice: Any, enhPriceStep: Any, enhStep: Any, isAmmo?: Any) {
         let out = '';
         if (enhStep > 1) {
             if (enhLimit > 1) out += 'up to ' + (enhLimit * enhStep) + ' capacity, ';
@@ -793,7 +793,7 @@ return {
 
 
     // Helper function to handle input changes
-    handleInputChange: function handleInputChange(this: Any, e?: Any) {
+    handleInputChange: function handleInputChange(this: Any, e: Any) {
         let value = (window.confirm as Any).enhLevelShown(window.$(this)); //in LEVELS; identical to parseInt(text) unless stepped
 
         // Get the min and max limits
@@ -844,7 +844,7 @@ return {
 
 
     // Helper function to prevent non-numeric input
-    preventNonNumericInput: function preventNonNumericInput(e?: Any) {
+    preventNonNumericInput: function preventNonNumericInput(e: Any) {
         // Allow only numbers, backspace, delete, arrows, and enter - and Tab / Escape, or the
         // keyboard could neither leave the box nor close the dialog from it.
         if (
@@ -857,7 +857,7 @@ return {
     },
 
     // Helper function to handle mouse wheel changes
-    handleMouseWheel: function handleMouseWheel(this: Any, e?: Any) {
+    handleMouseWheel: function handleMouseWheel(this: Any, e: Any) {
         e.preventDefault();
         let increment = (e.originalEvent.deltaY < 0) ? 1 : -1;
         let value = (window.confirm as Any).enhLevelShown(window.$(this)); //in LEVELS - min/max and the cost maths both are
@@ -887,7 +887,7 @@ return {
         window.$(this).trigger('input'); // Simulate an input change
     },
 
-    handleMouseWheelFighter: function handleMouseWheelFighter(this: Any, e?: Any) {
+    handleMouseWheelFighter: function handleMouseWheelFighter(this: Any, e: Any) {
         e.preventDefault();
         e.stopPropagation();
 
@@ -951,7 +951,7 @@ return {
     },
 
     // Helper function to handle input changes (edit mode)
-    handleInputChangeEdit: function handleInputChangeEdit(this: Any, e?: Any) {
+    handleInputChangeEdit: function handleInputChangeEdit(this: Any, e: Any) {
         let value = (window.confirm as Any).enhLevelShown(window.$(this)); //in LEVELS; identical to parseInt(text) unless stepped
         let oldCount = window.$(this).data('count');
 
@@ -1122,7 +1122,7 @@ return {
     //Extra shots for a fighter's gun: options by the server's flag, ammunition by what they are.
     BUY_AMMO_IDS: ['EXT_AMMO', 'EXT_HAMMO'],
 
-    buySectionOf: function buySectionOf(enhancement?: Any) {
+    buySectionOf: function buySectionOf(enhancement: Any) {
         //OFFICERS_PLAN.md D10 - the reserved section; an OFF_ id is an officer whatever else it says
         if (window.officers && window.officers.isOfficerId(enhancement[0])) return 'officers';
         if ((window.confirm as Any).BUY_AMMO_TAG.test(enhancement[1]) || (window.confirm as Any).BUY_AMMO_IDS.indexOf(enhancement[0]) !== -1) {
@@ -1135,7 +1135,7 @@ return {
        and "(AMMO)" prefixes are gone (plan §10.5: one colour for every row). Only a magazine SIZE is
        still worth saying, since one ship can carry shells of several:
        "(HEAVY AMMO) Basic Shell" -> "Heavy Ammo — Basic Shell", "(AMMO) Basic Missile" -> "Basic Missile". */
-    buyRowTitle: function buyRowTitle(enhName?: Any) {
+    buyRowTitle: function buyRowTitle(enhName: Any) {
         let name = String(enhName);
         let tag = (window.confirm as Any).BUY_AMMO_TAG.exec(name);
         if (!tag) return name;
@@ -1154,7 +1154,7 @@ return {
        its .shpenh<index> class, which is all (window.confirm as Any).getTotalCost and gamelobby.js read back by. */
     BUY_SIZE_RANK: { 'LIGHT AMMO': 1, 'MEDIUM AMMO': 2, 'HEAVY AMMO': 3 },
 
-    buyRowSortKey: function buyRowSortKey(enhName?: Any) {
+    buyRowSortKey: function buyRowSortKey(enhName: Any) {
         let name = String(enhName);
         let tag = (window.confirm as Any).BUY_AMMO_TAG.exec(name);
         if (!tag) return { rank: 0, name: name };
@@ -1162,13 +1162,13 @@ return {
         return { rank: (window.confirm as Any).BUY_SIZE_RANK[tag[1].toUpperCase()] || 0, name: rest };
     },
 
-    compareBuyRowNames: function compareBuyRowNames(nameA?: Any, nameB?: Any) {
+    compareBuyRowNames: function compareBuyRowNames(nameA: Any, nameB: Any) {
         let a = (window.confirm as Any).buyRowSortKey(nameA), b = (window.confirm as Any).buyRowSortKey(nameB);
         if (a.rank !== b.rank) return a.rank - b.rank;
         return a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
     },
 
-    buyRowOrder: function buyRowOrder(enhancementOptions?: Any) {
+    buyRowOrder: function buyRowOrder(enhancementOptions: Any) {
         let indices: Any[] = [];
         for (let i in enhancementOptions) indices.push(i);
         return indices.sort(function (a, b) {
@@ -1184,7 +1184,7 @@ return {
     },
 
     //"25 pts"; "0.5 pts" (MINE_DMG is priced in halves); a real minus sign on a saving ("−15 pts").
-    formatBuyPts: function formatBuyPts(value?: Any) {
+    formatBuyPts: function formatBuyPts(value: Any) {
         let n = Math.round((Number(value) || 0) * 100) / 100;
         return (n < 0 ? '−' + Math.abs(n) : String(n)) + ' pts';
     },
@@ -1192,7 +1192,7 @@ return {
     /* The window, empty: head, body (unit block, Base Hull line, the sections) and foot (totals
        over the buttons). opts: title, okLabel, bulk - the bulk dialog shows a Per Unit figure
        beside its total. Cancel, the close box and Escape all just remove it, as Cancel always did. */
-    buyDialogShell: function buyDialogShell(this: Any, ship: Ship, opts?: Any) {
+    buyDialogShell: function buyDialogShell(this: Any, ship: Ship, opts: Any) {
         let esc = (window.confirm as Any).escapeBuyText;
 
         let sub = [esc(ship.shipClass)];
@@ -1310,11 +1310,11 @@ return {
         return e;
     },
 
-    buySectionBody: function buySectionBody(e?: Any, key?: Any) {
+    buySectionBody: function buySectionBody(e: Any, key: Any) {
         return window.$('.buySection[data-section="' + key + '"] .buySectionBody', e);
     },
 
-    setBuySectionOpen: function setBuySectionOpen(section?: Any, open?: Any) {
+    setBuySectionOpen: function setBuySectionOpen(section: Any, open?: Any) {
         window.$(".buySectionHead", section).attr("aria-expanded", open ? "true" : "false");
         window.$(".buySectionBody", section).prop("hidden", !open);
     },
@@ -1323,7 +1323,7 @@ return {
        spinner (user, 2026-09-26), so the spinners and dropdowns keep one right edge down the whole
        window. The value box keeps the .selectAmount class every spinner handler and gamelobby.js
        reader looks for. */
-    buyRow: function buyRow(nameHtml?: Any, noteHtml?: Any) {
+    buyRow: function buyRow(nameHtml: Any, noteHtml?: Any) {
         return window.$('<div class="buyRow">'
             + '<span class="selectText">'
             + '<span class="buyRowName">' + nameHtml + '</span>'
@@ -1347,7 +1347,7 @@ return {
        section's colours there. `item` is in the dialog already. */
     buyHelpCount: 0,
 
-    addBuyHelp: function addBuyHelp(item?: Any, enhID?: Any) {
+    addBuyHelp: function addBuyHelp(item: Any, enhID: Any) {
         let text = window.buyHelp ? window.buyHelp.textOf(enhID) : '';
         if (!text) return;
 
@@ -1362,13 +1362,13 @@ return {
             .appendTo(item.closest(".buyDialogSections"));
     },
 
-    openBuyHelp: function openBuyHelp(button?: Any) {
+    openBuyHelp: function openBuyHelp(button: Any) {
         button.setAttribute("aria-expanded", "true");
         document.getElementById((button.getAttribute("aria-controls")) as Any)!.hidden = false;
         (window.confirm as Any).positionBuyHelp(button);
     },
 
-    closeBuyHelp: function closeBuyHelp(this: Any, e?: Any) {
+    closeBuyHelp: function closeBuyHelp(this: Any, e: Any) {
         window.$('.buyHelp[aria-expanded="true"]', e).each(function (this: Any) {
             this.setAttribute("aria-expanded", "false");
             document.getElementById((this.getAttribute("aria-controls")) as Any)!.hidden = true;
@@ -1381,7 +1381,7 @@ return {
        Officers section, whose lines are the longest, is the last one. Either way the body then
        scrolls just enough to show it all, if it can. Offsets are from .buyDialogSections, the
        window's parent, which scrolls with the rows. */
-    positionBuyHelp: function positionBuyHelp(button?: Any) {
+    positionBuyHelp: function positionBuyHelp(button: Any) {
         let bubble: Any = document.getElementById(button.getAttribute("aria-controls"));
         let box = bubble.parentNode.getBoundingClientRect();
         let row = button.closest(".buyRow").getBoundingClientRect();
@@ -1421,7 +1421,7 @@ return {
     },
 
     //Set with .val(), never concatenated in: a player-typed name is not markup.
-    addBuyNameRow: function addBuyNameRow(e?: Any, name?: Any) {
+    addBuyNameRow: function addBuyNameRow(e: Any, name: Any) {
         window.$('<div class="buyNameRow">'
             + '<label class="buyFieldLabel" for="buyShipName">Enter Name</label>'
             + '<input type="text" id="buyShipName" name="shipname" autocomplete="off" spellcheck="false">'
@@ -1438,7 +1438,7 @@ return {
 
     /* The flight-size spinner (1-6, then in threes). perCraft is what getTotalCost prices the flight
        from; the maximum rides on the value box itself, where the three size handlers read it. */
-    addBuyFlightSizeRow: function addBuyFlightSizeRow(e?: Any, ship?: Any, size?: Any, perCraft?: Any) {
+    addBuyFlightSizeRow: function addBuyFlightSizeRow(e: Any, ship: ShipBlueprint, size: Any, perCraft: Any) {
         let item = (window.confirm as Any).buyRow('Flight size', 'All fighters in the flight are outfitted alike.');
         item.addClass("fighterSelectItem");
 
@@ -1456,7 +1456,7 @@ return {
 
     /* The bulk quantity: typed, wheeled or stepped, never below 1. A text box rather than
        type=number - the browser's own spinner is drawn in its own colours, white on this window. */
-    addBuyQuantityRow: function addBuyQuantityRow(e?: Any, quantity?: Any) {
+    addBuyQuantityRow: function addBuyQuantityRow(e: Any, quantity: Any) {
         let item = (window.confirm as Any).buyRow('<label for="bulkQuantity">Quantity</label>',
             'Enhancements apply to every unit in this purchase.');
         item.addClass("buyQtyRow");
@@ -1500,7 +1500,7 @@ return {
 
     /* The bare hull the totals are priced from. It rides on the dialog's own total as
        data("baseCost") - getTotalCost used to fish it off a hidden page template instead. */
-    setBuyBase: function setBuyBase(e?: Any, ship?: Any, baseCost?: Any, perUnit?: Any) {
+    setBuyBase: function setBuyBase(e: Any, ship: ShipBlueprint, baseCost: Any, perUnit: Any) {
         window.$(".buyDialogBase", e).data("shipClass", ship.shipClass).data("perUnit", Boolean(perUnit));
 
         let total = window.$(".totalUnitCostAmount", e);
@@ -1515,7 +1515,7 @@ return {
        the count the unit already carries (an edit or a copy) rather than from zero; `onInput` is the
        typing handler - the edit one adjusts by the DELTA from that seeded count, the buy one
        recomputes from zero. */
-    addBuyEnhancementRows: function addBuyEnhancementRows(e?: Any, ship?: Any, seed?: Any, onInput?: Any) {
+    addBuyEnhancementRows: function addBuyEnhancementRows(e: Any, ship?: Any, seed?: Any, onInput?: Any) {
         //OFFICERS_PLAN.md Stage 33: a blueprint's Expert Evangelist priced off the fleet it is about to join (his static price is 0)
         if (window.officers && typeof window.officers.priceBlueprint === 'function') window.officers.priceBlueprint(ship);
         //Listed alphabetically within each section (buyRowOrder); i is still the option's own index.
@@ -1612,7 +1612,7 @@ return {
     OFFICER_LIMIT_NOTE: 'A flight may carry only one officer type.',
     OFFICER_MIX_NOTE: 'A flight may carry only one officer type - except Breaching Experts and Troop Leaders, one to a pod.',
 
-    addOfficerLimitNote: function addOfficerLimitNote(this: Any, e?: Any, ship?: Any) {
+    addOfficerLimitNote: function addOfficerLimitNote(this: Any, e: Any, ship?: Any) {
         if (!ship) return;
         let body = (window.confirm as Any).buySectionBody(e, 'officers');
         if (!window.$(".buyRow", body).length) return;
@@ -1635,7 +1635,7 @@ return {
        while another officer row of the same dialog is already bought - unless (Stage 27) the two share a
        flight one to a craft (`mixesWith`), whose limit is enhRowMax's. And on a ship, for an officer row
        carrying an officerBlock: he is placed in a weapon already (Stage 8, the Matter Weapons Expert). */
-    officerBlocked: function officerBlocked(this: Any, target?: Any) {
+    officerBlocked: function officerBlocked(this: Any, target: Any) {
         if (!window.officers) return false;
         let dialog = target.closest(".confirm");
         /* Stage 38: a ship officer the rows ticked beside him refuse - his faction's `notWith` on this unit, or one another officer grants
@@ -1670,7 +1670,7 @@ return {
 
     /* A fighter flight's missiles, into Ammo & Ordnance - bought PER LAUNCHER, and every craft in the
        flight is loaded alike. `seed` starts from what the flight already carries (an edit). */
-    addBuyMissileRows: function addBuyMissileRows(e?: Any, ship?: Any, seed?: Any) {
+    addBuyMissileRows: function addBuyMissileRows(e: Any, ship: ShipBlueprint, seed?: Any) {
         let missileOptions = (window.confirm as Any).getMissileOptions(ship);
         if (window.mathlib.arrayIsEmpty(missileOptions)) return;
 
@@ -1715,7 +1715,7 @@ return {
 
     /* Show the sections that were given rows - open, as buyDialogShell builds them; a section never
        starts folded (BUY_SECTIONS) - and the filter box, if there are enough rows to want one. */
-    openBuySections: function openBuySections(this: Any, e?: Any) {
+    openBuySections: function openBuySections(this: Any, e: Any) {
         let used = window.$(".buySection", e).filter(function (this: Any) {
             return window.$(".buyRow", this).not(".is-unavailable").length > 0; //OFFICERS_PLAN.md Stage 38: a section of hidden rows only is not shown
         });
@@ -1735,7 +1735,7 @@ return {
        all still see it, and a purchase made under one chip survives picking another. The choice
        lasts for this dialog only. If the text filter box ever returns, the two combine:
        filterBuyRows only walks the sections that are shown. */
-    addBuyChips: function addBuyChips(this: Any, e?: Any, used?: Any) {
+    addBuyChips: function addBuyChips(this: Any, e: Any, used: Any) {
         let chips = window.$(".buyChips", e);
         if (used.length < 2 || chips.data("ready")) return;
         chips.data("ready", true);
@@ -1751,7 +1751,7 @@ return {
     },
 
     //Show only the section `key` (null = all of them); a picked section is shown open.
-    pickBuyChip: function pickBuyChip(this: Any, e?: Any, used?: Any, key?: Any) {
+    pickBuyChip: function pickBuyChip(this: Any, e: Any, used: Any, key?: Any) {
         window.$(".buyChip", e).each(function (this: Any) {
             let picked = key ? this.getAttribute("data-section") === key : this.getAttribute("data-chip") === "all";
             this.setAttribute("aria-pressed", picked ? "true" : "false");
@@ -1767,7 +1767,7 @@ return {
        player very often does. It sits just above the first section's head, under the Base Hull line
        (user, 2026-09-26 - built first above the body, at the top of the window). Its
        placeholder names the sections this unit actually has. */
-    addBuyFilter: function addBuyFilter(this: Any, e?: Any, used?: Any) {
+    addBuyFilter: function addBuyFilter(this: Any, e: Any, used: Any) {
         if (window.$(".buyRow", used).length < (window.confirm as Any).BUY_FILTER_AT) return;
 
         let words = used.map(function (this: Any) {
@@ -1816,7 +1816,7 @@ return {
        away, as in the Faction Picker's search - and a section with none collapses itself: folded,
        dimmed, its head disabled, its badge still saying what is bought in it. Emptying the box puts
        every section back as the player had it before typing. */
-    filterBuyRows: function filterBuyRows(this: Any, e?: Any) {
+    filterBuyRows: function filterBuyRows(this: Any, e: Any) {
         let query = String(window.$(".buyFilterInput", e).val() || '');
         let words = (window.confirm as Any).buySearchText(query).split(' ').filter(function (w: Any) { return w !== ''; });
         let filtering = words.length > 0;
@@ -1862,7 +1862,7 @@ return {
        fighter officer is scaled by it instead), so Base Hull plus every subtotal is the total. The bulk
        dialog works per unit: there that sum is the Per Unit figure, and the total is it times the
        quantity. */
-    paintBuySummary: function paintBuySummary(this: Any, base?: Any, each?: Any) {
+    paintBuySummary: function paintBuySummary(this: Any, base: Any, each: Any) {
         let dialog = window.$(".confirm.buyDialog");
         if (!dialog.length) return;
 
@@ -1914,7 +1914,7 @@ return {
 
     /* A section's badge: what is bought in it - "2 selected · 45 pts" - whenever anything is, filter
        or no filter; otherwise its row count, or while a filter is typed how many of its rows match. */
-    paintBuyBadge: function paintBuyBadge(section?: Any) {
+    paintBuyBadge: function paintBuyBadge(section: Any) {
         let rows = window.$(".buyRow", section).not(".is-unavailable"); //OFFICERS_PLAN.md Stage 38: a hidden officer row is not "available"
         let taken = section.data("taken") || 0;
         let text = rows.length + ' available';
@@ -1930,7 +1930,7 @@ return {
     },
 
     /* Onto the page: priced, pinned, faded in. Shared by all three dialogs. */
-    openBuyDialog: function openBuyDialog(e?: Any) {
+    openBuyDialog: function openBuyDialog(e: Any) {
         e.appendTo("body");
         (window.confirm as Any).getTotalCost();
         (window.confirm as Any).anchorBuyDialog(e);
@@ -1946,7 +1946,7 @@ return {
        box - so page scroll and a phone's zoomed-out visual viewport do not enter into it. It has to be
        displayed for a moment to be measured, and is hidden again in the same task, before anything
        paints; fadeIn then shows it. */
-    anchorBuyDialog: function anchorBuyDialog(e?: Any) {
+    anchorBuyDialog: function anchorBuyDialog(e: Any) {
         let el = e[0];
         el.style.display = "block";
         let top = parseFloat(window.getComputedStyle(el).top) - el.offsetHeight / 2;
@@ -1963,7 +1963,7 @@ return {
     },
 
     /* A new ship or flight, off the Store. */
-    showShipBuy: function showShipBuy(ship: Ship, callback?: Any) {
+    showShipBuy: function showShipBuy(ship: Ship, callback: Any) {
         let unit = ship.flight ? 'Flight' : 'Ship';
         //"Buy G'Quan Heavy Cruiser" (user, 2026-09-26) - the head names the class, the button the act.
         let e = (window.confirm as Any).buyDialogShell(ship, {
@@ -1998,7 +1998,7 @@ return {
 
     /* A bought ship or flight re-opened: to EDIT it (gamedata.doEditShip), or with mode 'copy' to
        buy a COPY of it starting from its fit (gamedata.doCopyShip). */
-    showShipEdit: function showShipEdit(ship: Ship, callback?: Any, mode?: Any) {
+    showShipEdit: function showShipEdit(ship: Ship, callback: Any, mode: Any) {
         let unit = ship.flight ? 'Flight' : 'Ship';
         let copy = (mode === 'copy');
         let e = (window.confirm as Any).buyDialogShell(ship, {
@@ -2041,7 +2041,7 @@ return {
        copy is re-opened exactly as an edit is. Deliberately not a second showBulkEdit copy - the
        two would have to be kept in step over the quantity field, every enhancement widget and the
        cost plumbing. */
-    showBuyBulk: function showBuyBulk(this: Any, ship: Ship, callback?: Any, existing?: Any, mode?: Any) {
+    showBuyBulk: function showBuyBulk(this: Any, ship: Ship, callback: Any, existing?: Any, mode?: Any) {
         let copy = (mode === 'copy');
         let e = (window.confirm as Any).buyDialogShell(ship, {
             bulk: true,
@@ -2115,7 +2115,7 @@ return {
        The buttons keep their .confirmok / .confirmcancel classes (that is what every
        caller binds to) and take their visible text from data-label, so nothing about the
        click plumbing changes. */
-    fleetDialogShell: function fleetDialogShell(title?: Any, subtitle?: Any, bodyHtml?: Any, okLabel?: Any) {
+    fleetDialogShell: function fleetDialogShell(title: Any, subtitle?: Any, bodyHtml?: Any, okLabel?: Any) {
         let e = window.$((window.confirm as Any).whtml);
         e.addClass("fleetDialog");
 
@@ -2133,14 +2133,14 @@ return {
        "…could not be loaded"). Same shell, one button, no cancel. Kept separate from the
        generic (window.confirm as Any).warning so restyling the fleet family cannot reskin every warning
        in the game. */
-    fleetNotice: function fleetNotice(msg?: Any, title?: Any) {
+    fleetNotice: function fleetNotice(msg: Any, title: Any) {
         (window.confirm as Any).fleetNoticeHtml('<p>' + msg + '</p>', title);
     },
 
     /* fleetNotice with a body of the caller's own markup - several paragraphs, a list - rather
        than one message in a <p>, which cannot hold a list. The saved-fleet load's "Units Not
        Loaded" report is the first (gamedata.showLeftOutNotice; .fleetNotice* in (window.confirm as Any).css). */
-    fleetNoticeHtml: function fleetNoticeHtml(bodyHtml?: Any, title?: Any) {
+    fleetNoticeHtml: function fleetNoticeHtml(bodyHtml: Any, title?: Any) {
         let e = (window.confirm as Any).fleetDialogShell(title || "Saved Fleets", "", bodyHtml, "Close");
         window.$(".confirmcancel", e).remove();
 
@@ -2161,7 +2161,7 @@ return {
        find nothing. This follows showSaveFleet's pattern instead - the callback reads its
        inputs and removes the dialog itself. The callback receives
        {includeDamage, includeCriticals}. */
-    showLoadFleet: function showLoadFleet(fleetName?: Any, opts?: Any, callback?: Any) {
+    showLoadFleet: function showLoadFleet(fleetName: Any, opts?: Any, callback?: Any) {
         opts = opts || {};
         let showDamage = (opts.hasDamage === undefined || opts.hasDamage === null) ? true : Boolean(opts.hasDamage);
         let showCrits = (opts.hasCrits === undefined || opts.hasCrits === null) ? true : Boolean(opts.hasCrits);
@@ -2205,7 +2205,7 @@ return {
     /* opts.offerTransient — show the "temporary critical effects" choice. Only game.php
        passes it: the lobby has no battle to have produced a one-turn critical, so the box
        would be an unanswerable question there. */
-    showSaveFleet: function showSaveFleet(callback?: Any, opts?: Any) {
+    showSaveFleet: function showSaveFleet(callback: Any, opts?: Any) {
         opts = opts || {};
 
         /* Saving out of a LIVE game names the fleet after the battle and the turn it was
@@ -2268,7 +2268,7 @@ return {
        Confirm, red Cancel) in place of the ok.png / cancel.png icons, painted in (window.confirm as Any).css.
        The hangar and allocation dialogs are .confirm.error too, which is why the buttons key
        off their own class rather than off .error. */
-    error: function error(msg?: Any, callback?: Any) {
+    error: function error(msg: Any, callback: Any) {
         let e = window.$('<div class="confirm error promptDialog"><div class="ui"><button type="button" class="confirmok">OK</button></div></div>');
         window.$('<span>' + msg + '</span>').prependTo(e);
         //$('<span>ERROR</span></br>').prependTo(e);
@@ -2284,7 +2284,7 @@ return {
         a.fadeIn(250);
     },
 
-    confirm: function confirm(msg?: Any, callback?: Any, cancelCallback?: Any) {
+    confirm: function confirm(msg: Any, callback: Any, cancelCallback?: Any) {
         let e = window.$('<div class="confirm error promptDialog"><div class="ui"><button type="button" class="confirmok">Confirm</button><button type="button" class="confirmcancel">Cancel</button></div></div>');
         //var e = $('<div class="confirm error"><div class="ui"><div class="confirmok" style="margin:auto;"></div></div></div>');
         window.$('<span>' + msg + '</span>').prependTo(e);
@@ -2307,7 +2307,7 @@ return {
     },
 
     //New window type, simplies provide a wanring to players about a specific action they are taking, does not prevent any.
-    warning: function warning(msg?: Any) {
+    warning: function warning(msg: Any) {
         let e = window.$('<div class="confirm warning"><div class="ui"><div class="confirmok" style="margin:auto;"></div></div></div>');
         window.$('<span>' + msg + '</span>').prependTo(e);
 
@@ -2319,7 +2319,7 @@ return {
     },
 
 
-    confirmWithOptions: function confirmWithOptions(msg?: Any, trueOptionString?: Any, falseOptionString?: Any, callback?: Any) {
+    confirmWithOptions: function confirmWithOptions(msg: Any, trueOptionString: Any, falseOptionString: Any, callback: Any) {
         let e = window.$('<div class="confirm error"><div class="ui"><div class="confirmokoption">' + trueOptionString + '</div><div class="confirmcanceloption">' + falseOptionString + '</div></div></div>');
         window.$('<span>' + msg + '</span>').prependTo(e);
         // As the callback needs a parameter, you can't just bind the callback.
@@ -2346,7 +2346,7 @@ return {
         a.fadeIn(250);
     },
 
-    confirmOrSurrender: function confirmOrSurrender(msg?: Any, callbackCommit?: Any, callbackSurrender?: Any) {
+    confirmOrSurrender: function confirmOrSurrender(msg: Any, callbackCommit: Any, callbackSurrender: Any) {
         let e = window.$('<div class="confirm error promptDialog"><div class="ui"><button type="button" class="confirmok">Confirm</button><div class="surrender"></div><button type="button" class="confirmcancel">Cancel</button></div></div>');
         window.$('<span>' + msg + '</span>').prependTo(e);
 
@@ -2381,7 +2381,7 @@ return {
     //		a.fadeIn(250);
     //	},
 
-    exception: function exception(data?: Any) {
+    exception: function exception(data: Any) {
         let e = window.$('<div style="z-index:999999"class="confirm error"></div>');
         console.dir(data);
         window.$('<h2>SERVER ERROR</h2>').appendTo(e);
@@ -2417,7 +2417,7 @@ return {
        as the rest of the dialog changes (askForMultipleValues' clampRow, the Hyperplasma
        Cutter's shot rows) - and fire `change`, so a click runs exactly the same clamp/readout
        path a native click would. Used by askForMultipleValues and hyperplasmaIntercept. */
-    attachStepper: function attachStepper(field?: Any) {
+    attachStepper: function attachStepper(field: Any) {
         field.addClass('stepper-input');
 
         let stepper = window.$('<span class="multi-value-stepper"></span>');
@@ -2921,7 +2921,7 @@ return {
         let rails = getSystemArray(carrier).filter(function (s) { return window.isLCVRailSystem(s); });
 
         // A destroyed rail can hold nothing — shown as "destroyed", never 0/1 or 1/1.
-        function railDestroyed(rail?: Any) {
+        function railDestroyed(rail: Any) {
             if (rail.isDestroyed && rail.isDestroyed()) return true;   //defensive
             return window.shipManager.systems.isDestroyed(carrier, rail);
         }
@@ -2959,7 +2959,7 @@ return {
         container.append($capRow);
 
         let checks: Any[] = [];   // { lcv, lcvId, $chk }
-        function railLabel(rail?: Any, idx?: Any) {
+        function railLabel(rail: Any, idx: Any) {
             //Location-keyed ("LCV Rail Forward 1" …), shared across all LCV dialogs.
             return window.lcvRailLabel(carrier, rail);
         }
@@ -3232,7 +3232,7 @@ return {
     // fighters, a launch rate a ship pays in BOXES, and one craft type per turn.
 
     // "Carrier — Docking Bay" (numbered only if a hull ever carries more than one).
-    bayShipLabel: function bayShipLabel(carrier: Ship, bay?: Any) {
+    bayShipLabel: function bayShipLabel(carrier: Ship, bay: Any) {
         let bays = (carrier && Array.isArray(carrier.systems))
             ? carrier.systems.filter(function (s) { return window.HangarShared.isDockingBaySys(s); }) : [];
         let name = bays.length > 1 ? 'Docking Bay ' + (bays.indexOf(bay) + 1) : 'Docking Bay';
@@ -3247,7 +3247,7 @@ return {
     // recover dialog, docks for a launch dialog) has claimed the bay for, or null; $fighterClaim(bay)
     // -> true while fighters use the bay this turn (default: their queued orders - a dialog that
     // edits fighter orders of its own passes its LIVE rows instead).
-    bayShipBayProblem: function bayShipBayProblem(checks?: Any, bay?: Any, extra?: Any, baseFor?: Any, otherClass?: Any, fighterClaim?: Any) {
+    bayShipBayProblem: function bayShipBayProblem(checks: Any, bay?: Any, extra?: Any, baseFor?: Any, otherClass?: Any, fighterClaim?: Any) {
         let t: Any = { boxes: 0, count: 0, classes: [] };
         checks.forEach(function (c: Any) {
             if (c.bay !== bay || !(c === extra || c.$chk.is(':checked'))) return;
@@ -3286,7 +3286,7 @@ return {
 
     // The OK-time guard: the first problem with what is ticked, as a message, or null. With the
     // rows greyed (refitBayShipRows) it is only reachable from a state the dialog OPENED in.
-    bayShipSelectionProblem: function bayShipSelectionProblem(checks?: Any, baseFor?: Any, otherClass?: Any, fighterClaim?: Any) {
+    bayShipSelectionProblem: function bayShipSelectionProblem(checks: Any, baseFor: Any, otherClass: Any, fighterClaim: Any) {
         let bays: Any[] = [];
         checks.forEach(function (c: Any) { if (c.$chk.is(':checked') && bays.indexOf(c.bay) === -1) bays.push(c.bay); });
         for (let i = 0; i < bays.length; i++) {
@@ -3300,7 +3300,7 @@ return {
     // (user request 2026-09-11: grey what is no longer valid instead of refusing at OK). The
     // controls are disabled, the row dimmed, and the reason is both its tooltip and a note after
     // its label (a tooltip alone is invisible on a touch screen).
-    setDialogRowBlocked: function setDialogRowBlocked($row?: Any, $controls?: Any, $why?: Any, reason?: Any) {
+    setDialogRowBlocked: function setDialogRowBlocked($row: Any, $controls: Any, $why?: Any, reason?: Any) {
         $controls.prop('disabled', !!reason);
         $row.css('opacity', reason ? 0.5 : '')
             .attr('title', reason ? reason.charAt(0).toUpperCase() + reason.slice(1) : null);
@@ -3310,7 +3310,7 @@ return {
     // Re-grey a Docking Bay section's ship rows: every UNticked row that could not be added to
     // what is ticked (bayShipBayProblem with it as $extra). A ticked row is never greyed, so a
     // selection can always be undone.
-    refitBayShipRows: function refitBayShipRows(checks?: Any, baseFor?: Any, otherClass?: Any, fighterClaim?: Any) {
+    refitBayShipRows: function refitBayShipRows(checks: Any, baseFor: Any, otherClass: Any, fighterClaim: Any) {
         checks.forEach(function (c: Any) {
             let p = c.$chk.is(':checked') ? null
                 : (window.confirm as Any).bayShipBayProblem(checks, c.bay, c, baseFor, otherClass, fighterClaim);
@@ -3660,7 +3660,7 @@ return {
 
     // Deployment: more than one carrier in the hex can take $ship - pick one. $carriers is a list
     // of ships (each already known to accept it).
-    bayShipDeployDockCarrierPicker: function bayShipDeployDockCarrierPicker(ship: Ship, carriers?: Any) {
+    bayShipDeployDockCarrierPicker: function bayShipDeployDockCarrierPicker(ship: Ship, carriers: Any) {
         if (!ship || !Array.isArray(carriers) || carriers.length === 0) return;
         if (!window.DeploymentDock || typeof window.DeploymentDock.queueBayShipDeployDock !== 'function') return;
         let e = window.$('<div class="confirm error multi-value-confirm hangar-confirm hangarDeployCarrierPicker"><div class="ui"><div class="confirmok"></div><div class="confirmcancel"></div></div></div>');
@@ -3758,7 +3758,7 @@ return {
     },
 
     // Renders the Stage-21 per-docked-flight launch dialog.
-    hangarLaunchNoSplit: function hangarLaunchNoSplit(this: Any, ship: Ship, hangars?: Any) {
+    hangarLaunchNoSplit: function hangarLaunchNoSplit(this: Any, ship: Ship, hangars: Any) {
         let bayLaunchSection: Any; //legacy `var`, hoisted: updateBudgets -> refitBayConflicts reads it (undefined) while the rows are built, before it is assigned below
         let e = window.$('<div class="confirm error multi-value-confirm hangar-confirm hangarLaunch"><div class="ui"><div class="confirmok"></div><div class="confirmcancel"></div></div></div>');
         window.$('<div class="multi-value-header">Launch from ' + ship.name + '</div>').prependTo(e);
@@ -3771,7 +3771,7 @@ return {
             if (lower.indexOf('superheavy') !== -1 || lower.indexOf('shf') !== -1) return 3;
             return 12;   //no-split: a docked flight relaunches up to its full size
         }
-        function locationPrefixFor(loc?: Any) {
+        function locationPrefixFor(loc: Any) {
             let l = parseInt(loc, 10);
             if (l === 0) return 'Main';
             if (l === 1) return 'Front';
@@ -3838,7 +3838,7 @@ return {
         let bayBudget = new Map();    // hangar -> base launch budget (number)
         let budgetSpans = new Map();  // hangar -> jQuery .launch-budget-remaining span
         let bayLabels = new Map();    // hangar -> display label (captured once)
-        function hangarLabelForId(hangar?: Any) { return bayLabels.get(hangar) || 'Bay'; }
+        function hangarLabelForId(hangar: Any) { return bayLabels.get(hangar) || 'Bay'; }
 
         function baseBudget(hangar: ShipSystem) {
             let out = parseInt(hangar.output || 0, 10);
@@ -3851,7 +3851,7 @@ return {
         // Distribute K craft of a docked row across its occupancy bays
         // smallest-bay-first → {hangarId: charge}. perCraftBoxes converts boxes
         // to craft; bays drain by craft.
-        function distributeDockedCharge(rd?: Any, k?: Any) {
+        function distributeDockedCharge(rd: Any, k: Any) {
             let out: Any = {};
             let remaining = k;
             (rd.occBays || []).forEach(function (b: Any) {
@@ -3864,7 +3864,7 @@ return {
             return out;
         }
         // Craft this row charges to each bay it draws from, for a given value k.
-        function chargesForRow(rd?: Any, k?: Any) {
+        function chargesForRow(rd: Any, k: Any) {
             if (k <= 0) return {};
             if (rd.dockedFlightId > 0 && rd.occBays && rd.occBays.length) {
                 return distributeDockedCharge(rd, k);
@@ -3877,7 +3877,7 @@ return {
         // kept in sync with the sum of the split sub-inputs (see wireSplit), so
         // reading $input remains correct — but sum the sub-inputs directly here so
         // the tally is right even mid-edit before syncMainFromSplit runs.
-        function rowTotal(rd?: Any) {
+        function rowTotal(rd: Any) {
             if (rd.splitActive && rd.splitInputs) {
                 let t = 0;
                 rd.splitInputs.forEach(function ($i: Any) { let v = parseInt($i.val() || 0, 10); if (v > 0) t += v; });
@@ -3896,7 +3896,7 @@ return {
             return charged;
         }
         // True if the current allocation pushes any bay past its launch budget.
-        function anyBayOverBudget(charged?: Any) {
+        function anyBayOverBudget(charged: Any) {
             let over = false;
             bayBudget.forEach(function (base, hangar) {
                 if ((charged[parseInt(hangar.id, 10)] || 0) > base) over = true;
@@ -3937,7 +3937,7 @@ return {
         }
 
         // Pre-fill helper: sum prior pendingLaunchOrders on a bay matching a key.
-        function presetFor(hangar: ShipSystem, matchFn?: Any) {
+        function presetFor(hangar: ShipSystem, matchFn: Any) {
             let n = 0;
             if (Array.isArray(hangar.pendingLaunchOrders)) {
                 hangar.pendingLaunchOrders.forEach(function (o: Any) { if (o && matchFn(o)) n += parseInt(o.size || 0, 10); });
@@ -4118,7 +4118,7 @@ return {
                     function renumberSplit(this: Any) {
                         splitRows.find('.launchSplitFlightLabel').each(function (this: Any, idx: Any) { window.$(this).text('Flight ' + (idx + 1)); });
                     }
-                    function addSplitRow(val?: Any) {
+                    function addSplitRow(val: Any) {
                         let srow = window.$('<div class="multi-value-row launchSplitFlightRow"></div>').appendTo(splitRows);
                         window.$('<span class="multi-value-label"><span class="multi-value-name launchSplitFlightLabel">Flight</span></span>').appendTo(srow);
                         let siw = window.$('<div style="display:flex; align-items:center;"></div>').appendTo(srow);
@@ -4411,7 +4411,7 @@ return {
     // callback receives { sizes: [n, ...] } — one entry per flight to spawn. In auto
     // mode that's a single [total] (server does the split); in manual mode it's the
     // player's per-flight list. weaponManager builds the fire order(s) from it.
-    shadowFighterBomb: function shadowFighterBomb(this: Any, carrier?: Any, pool?: Any, cap?: Any, chunk?: Any, callback?: Any) {
+    shadowFighterBomb: function shadowFighterBomb(this: Any, carrier: Any, pool?: Any, cap?: Any, chunk?: Any, callback?: Any) {
         // Back-compat: older callers pass (carrier, pool, cap, callback) with no chunk.
         if (typeof chunk === 'function') { callback = chunk; chunk = null; }
         pool  = Math.max(0, parseInt(pool, 10) || 0);
@@ -4481,7 +4481,7 @@ return {
                 window.$(this).text('Flight ' + (idx + 1));
             });
         }
-        function addFlightRow(preset?: Any) {
+        function addFlightRow(preset: Any) {
             let row = window.$('<div class="multi-value-row bombFlightRow"></div>').appendTo(flightRowsHolder);
             window.$('<span class="multi-value-label"><span class="multi-value-name bombFlightLabel">Flight</span> <span class="multi-value-max">(Max: ' + cap + ')</span></span>').appendTo(row);
             let inp = window.$('<input type="number" class="multi-value-input bombFlightInput" value="' + Math.max(0, parseInt(preset, 10) || 0) + '" min="0" max="' + cap + '">').appendTo(row);
@@ -4780,7 +4780,7 @@ return {
         // Atomically rewrite this flight's dock allocation across all hangars in
         // the map. Touches EVERY hangar (even those receiving 0) so "set to 0"
         // clears the prior queue entry rather than leaving a stale order.
-        function replaceDockOrdersForFlight(flight?: Any, newOrdersByHangar?: Any) {
+        function replaceDockOrdersForFlight(flight: Any, newOrdersByHangar: Any) {
             let flightId = parseInt(flight.id, 10);
             newOrdersByHangar.forEach(function (count: Any, hangar: ShipSystem) {
                 if (!Array.isArray(hangar.pendingDockOrders)) hangar.pendingDockOrders = [];
@@ -4792,7 +4792,7 @@ return {
             });
         }
 
-        function countActiveCraftInFlight(flight?: Any) {
+        function countActiveCraftInFlight(flight: Any) {
             if (!Array.isArray(flight.systems)) return 0;
             let n = 0;
             flight.systems.forEach(function (ftr: Fighter) {
@@ -5346,7 +5346,7 @@ return {
         // rows put the whole flight in the chosen/dropdown hangar; an auto-
         // distribute row (flight bigger than any single bay) greedily spreads it
         // across the carrier's bays. Returns [] if nothing is allocable.
-        function planForRow($row?: Any) {
+        function planForRow($row: Any) {
             let count = parseInt($row.data('flightSize') || 0, 10);
             if (count <= 0) return [];
             if ($row.data('autoDistribute')) {
@@ -5367,7 +5367,7 @@ return {
         // launch+land budget maps. Capacity is in BOXES (unitSize<1 craft cost
         // >1 box each); the launch+land budget is in CRAFT. Returns
         // [{hangar, count}] or [] if combined capacity can't hold the flight.
-        function distributeFlightAcrossBays(flight: Ship, count?: Any) {
+        function distributeFlightAcrossBays(flight: Ship, count: Any) {
             let u = flight ? parseFloat(flight.unitSize) : 1;
             //per-craft boxes: >1 superheavy, fractional 0.5 ultralight, else 1.
             let perCraftBoxes = (u > 0 && u < 1) ? Math.ceil(1 / u) : (u > 1 ? 1 / u : 1);
@@ -5410,7 +5410,7 @@ return {
         //to be re-queued) are treated as reclaimable — they get stripped via
         //stripFlightFromCarrier before the new push. Other pending orders on
         //THIS carrier (not in the dialog) stay committed.
-        function checkCustomFighterAggregate(carrier: Ship, rows?: Any) {
+        function checkCustomFighterAggregate(carrier: Ship, rows: Any) {
             let demand = new Map();
             let inDialog = new Set();
             rows.forEach(function ($row: Any) {
@@ -5494,7 +5494,7 @@ return {
         // on $carrier. Mirrors the per-flight Dock dialog's
         // replaceDockOrdersForFlight but scoped to a single carrier so we
         // don't disturb queues a player may have set up on OTHER carriers.
-        function stripFlightFromCarrier(carrier?: Any, flight?: Any) {
+        function stripFlightFromCarrier(carrier: Any, flight: Any) {
             let fid = parseInt(flight.id, 10);
             if (!Array.isArray(carrier.systems)) return;
             carrier.systems.forEach(function (sys: ShipSystem) {
@@ -5510,7 +5510,7 @@ return {
             });
         }
 
-        function countActiveCraftInFlightLocal(flight?: Any) {
+        function countActiveCraftInFlightLocal(flight: Any) {
             if (!Array.isArray(flight.systems)) return 0;
             let n = 0;
             flight.systems.forEach(function (ftr: Fighter) {
@@ -5525,9 +5525,9 @@ return {
 
         // Canonical bodies in hangarShared.js (Catapult N / Fighter Rail N /
         // location-prefixed hangar labels).
-        function hangarLabelFor(carrier: Ship, hangar?: Any) { return window.HangarShared.hangarLabelFor(carrier, hangar); }
+        function hangarLabelFor(carrier: Ship, hangar: Any) { return window.HangarShared.hangarLabelFor(carrier, hangar); }
 
-        function hangarLabelByIdFor(carrier: Ship, hangarId?: Any) { return window.HangarShared.hangarLabelByIdFor(carrier, hangarId); }
+        function hangarLabelByIdFor(carrier: Ship, hangarId: Any) { return window.HangarShared.hangarLabelByIdFor(carrier, hangarId); }
     },
 
     // === Hangar Operations Stage 7: deployment-phase dock dialog ===
@@ -5553,7 +5553,7 @@ return {
     //
     // $carriers is an array of {ship, hangars:[{hangar, capacity}, ...]} as
     // produced by SelectFromShips' eligible-carrier collector.
-    hangarDeployDockCarrierPicker: function hangarDeployDockCarrierPicker(flight: Ship, carriers?: Any) {
+    hangarDeployDockCarrierPicker: function hangarDeployDockCarrierPicker(flight: Ship, carriers: Any) {
         if (!flight || !Array.isArray(carriers) || carriers.length === 0) return;
         if (!window.DeploymentDock || typeof window.DeploymentDock.autoQueueDockOnCarrier !== 'function') return;
 
@@ -6058,7 +6058,7 @@ return {
         //Pending deploy-start orders for OTHER carriers don't affect this
         //carrier's cap; orders queued elsewhere on THIS carrier (from prior
         //unchecked rows) are treated as reclaimable (will be un-queued).
-        function checkCustomFighterAggregate(carrier: Ship, rows?: Any) {
+        function checkCustomFighterAggregate(carrier: Ship, rows: Any) {
             let demand = new Map();      //customFtrName → fighters being docked here
             rows.forEach(function ($row: Any) {
                 if (!$row.find('.deployDockCheck').is(':checked')) return;
@@ -6126,11 +6126,11 @@ return {
 
         // Canonical bodies in hangarShared.js (Catapult N / Fighter Rail N /
         // location-prefixed hangar labels).
-        function hangarLabelFor(carrier: Ship, hangar?: Any) { return window.HangarShared.hangarLabelFor(carrier, hangar); }
+        function hangarLabelFor(carrier: Ship, hangar: Any) { return window.HangarShared.hangarLabelFor(carrier, hangar); }
 
-        function hangarLabelByIdFor(carrier: Ship, hangarId?: Any) { return window.HangarShared.hangarLabelByIdFor(carrier, hangarId); }
+        function hangarLabelByIdFor(carrier: Ship, hangarId: Any) { return window.HangarShared.hangarLabelByIdFor(carrier, hangarId); }
 
-        function queueDeployStartOrder(hangar: ShipSystem, flight: Ship, carrier?: Any) {
+        function queueDeployStartOrder(hangar: ShipSystem, flight: Ship, carrier: Any) {
             if (!Array.isArray(hangar.pendingDeployStartOrders)) hangar.pendingDeployStartOrders = [];
             hangar.pendingDeployStartOrders.push({ flightId: parseInt(flight.id, 10) });
             hangar.pendingDeployStartOrdersDirty = true;
@@ -6216,7 +6216,7 @@ return {
         // excluded (a hop can't target the ship it's transferring FROM), but a ship
         // earlier in the chain is NOT excluded — re-targeting it is legal
         // (A->B->A->B). Other filters: alive, enemy, in-range-of-anchor, in-arc.
-        function getReachable(anchor?: Any) {
+        function getReachable(anchor: Any) {
             let out: Any[] = [];
             for (const c of Object.values(window.gamedata.ships || [])) {
                 if (!c) continue;
@@ -6293,7 +6293,7 @@ return {
         let availLabel = transferLocked ? window.$() : window.$('<div class="hBlasterSectionLabel hBlasterAvailLabel">Available next targets</div>').appendTo(container);
         let availHolder = transferLocked ? window.$() : window.$('<div class="hBlasterList hBlasterAvailList"></div>').appendTo(container);
 
-        function makeRow(this: Any, rd?: Any, idx?: Any) {
+        function makeRow(this: Any, rd: Any, idx: Any) {
             let row = window.$('<div class="multi-value-row hBlasterRow' + (rd.isInitial ? ' hBlasterInitial' : '') + '"></div>');
             row.data('hbRow', rd);
 
@@ -6429,7 +6429,7 @@ return {
         let drag: Any = null;   // active-drag state, or null
         // DORMANT — to re-enable drag-reorder, uncomment this listener attachment:
         // listHolder[0].addEventListener('pointerdown', onListPointerDown);
-        function onListPointerDown(ev?: Any) {
+        function onListPointerDown(ev: Any) {
             if (transferLocked) return;
             if (ev.button != null && ev.button !== 0) return;             //primary button / touch only
             if (!ev.target || !ev.target.closest) return;
@@ -6442,7 +6442,7 @@ return {
             beginDrag(ev, rowEl);
         }
 
-        function beginDrag(ev?: Any, rowEl?: Any) {
+        function beginDrag(ev: Any, rowEl: Any) {
             //Defensive: clear any drag that somehow didn't end (stale listeners).
             if (drag) endDrag();
 
@@ -6458,7 +6458,7 @@ return {
             window.addEventListener('pointercancel', endDrag);
         }
 
-        function onDragMove(ev?: Any) {
+        function onDragMove(ev: Any) {
             if (!drag || ev.pointerId !== drag.pointerId) return;
             let dy = ev.clientY - drag.pointerStartY;
 
@@ -6512,7 +6512,7 @@ return {
         //After the dragged element is moved to a new DOM slot, reset its transform
         //baseline so it stays exactly under the pointer (its natural layout position
         //jumped by one row height). Order numbers are refreshed in place.
-        function rebaselineDrag(this: Any, ev?: Any) {
+        function rebaselineDrag(this: Any, ev: Any) {
             drag.rowEl.style.transform = '';                 //natural position in new slot
             let rect = drag.rowEl.getBoundingClientRect();
             let naturalMid = rect.top + rect.height / 2;

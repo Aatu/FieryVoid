@@ -40,7 +40,7 @@ export function createMineDeployment() {
 
     // ─── Pointer event handlers (stored so we can removeEventListener) ───────────
 
-    function _onPointerDown(e?: Any) {
+    function _onPointerDown(e: Any) {
         if (!_active) return;
         // Only handle primary pointer / left mouse button
         if (e.button !== undefined && e.button !== 0) return;
@@ -76,7 +76,7 @@ export function createMineDeployment() {
         // in case this ends up being a tiny click on a ship rather than a drag.
     }
 
-    function _onPointerMove(e?: Any) {
+    function _onPointerMove(e: Any) {
         if (!_active || !_dragging) return;
 
         let pageContainer: Any = document.getElementById('pagecontainer');
@@ -91,7 +91,7 @@ export function createMineDeployment() {
         e.stopPropagation(); // Stop propagation on move so the WebGL map doesn't pan under us.
     }
 
-    function _onPointerUp(e?: Any) {
+    function _onPointerUp(e: Any) {
         if (!_active || !_dragging) return;
         _dragging = false;
 
@@ -257,7 +257,7 @@ export function createMineDeployment() {
     /**
      * Show a dialog asking how many of each mine class to deploy.
      */
-    function _showCountDialog(mines?: Any, validHexes?: Any) {
+    function _showCountDialog(mines: Any, validHexes: Any) {
         let existing: Any = document.getElementById('mineDeployDialog');
         if (existing) existing.parentNode.removeChild(existing);
 
@@ -335,7 +335,7 @@ export function createMineDeployment() {
             return t;
         }
 
-        function _updateDisplay(className?: Any) {
+        function _updateDisplay(className: Any) {
             let safeId = className.replace(/[^a-zA-Z0-9]/g, '');
             (document.getElementById('count_' + safeId) as Any).value = groups[className].current;
         }
@@ -387,7 +387,7 @@ export function createMineDeployment() {
             });
 
             // Auto-select text on focus or double-click to easily overwrite
-            function selectAll(e?: Any) {
+            function selectAll(e: Any) {
                 e.target.select();
             }
             countEl.addEventListener('focus', selectAll);
@@ -465,7 +465,7 @@ export function createMineDeployment() {
     /**
      * Place `minesToDeploy` randomly across `validHexes`, respecting no-stack preference.
      */
-    function _deployMines(minesToDeploy?: Any, validHexes?: Any) {
+    function _deployMines(minesToDeploy: Any, validHexes: Any) {
         let count = minesToDeploy.length;
 
         // Shuffle validHexes (Fisher-Yates)
@@ -540,7 +540,7 @@ export function createMineDeployment() {
     /**
      * Quick non-blocking status toast.
      */
-    function _showToast(msg?: Any, duration?: Any) {
+    function _showToast(msg: Any, duration?: Any) {
         let existing: Any = document.getElementById('mineDeployToast');
         if (existing) existing.parentNode.removeChild(existing);
 
@@ -560,7 +560,7 @@ export function createMineDeployment() {
     /**
      * Set the deploymentSprites reference (called by DeploymentPhaseStrategy.activate).
      */
-    function setDeploymentSprites(sprites?: Any) {
+    function setDeploymentSprites(sprites: Any) {
         _deploymentSprites = sprites;
     }
 

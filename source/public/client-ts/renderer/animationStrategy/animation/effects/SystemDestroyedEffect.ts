@@ -74,7 +74,7 @@ export function createSystemDestroyedEffect(Animation: AnimationConstructor) {
             return this.sectionLosses;
         }
 
-        override render(now?: number, total?: number, last?: number, delta?: number, zoom?: unknown): void {
+        override render(now: number, total: number, last: number, delta: number, zoom: unknown): void {
             const t = total as number;
             const z = zoom as number;
             this.destroyedTexts.forEach(text => {

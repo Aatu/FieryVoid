@@ -71,14 +71,14 @@ export class BaseParticle {
 
     // The legacy file meant to default `speed` to 1000, but its test
     // (`!(typeof speed) === "undefined"`) is always false, so it never did. Ported as it behaves.
-    setFadeIn(time: number, speed?: number): this {
+    setFadeIn(time: number, speed: number): this {
         changePackedAttribute(this.geometry, this.index, 'fadeData', 4, 0, time);
         changePackedAttribute(this.geometry, this.index, 'fadeData', 4, 1, speed);
         return this;
     }
 
     // Same never-applied default as setFadeIn.
-    setFadeOut(time: number, speed?: number): this {
+    setFadeOut(time: number, speed: number): this {
         changePackedAttribute(this.geometry, this.index, 'fadeData', 4, 2, time);
         changePackedAttribute(this.geometry, this.index, 'fadeData', 4, 3, speed);
         return this;

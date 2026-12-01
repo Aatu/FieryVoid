@@ -125,7 +125,7 @@ export function createReplayUI(): ReplayUIConstructor {
         window.jQuery("#replayUI", this.element).removeClass("loading");
     };
 
-    ReplayUI.prototype.setTurn = function (this: ReplayUI, turn?: Any) {
+    ReplayUI.prototype.setTurn = function (this: ReplayUI, turn: Any) {
         window.jQuery("#replayUI .selected-replay", this.element).html('Turn ' + turn);
     };
 
@@ -135,7 +135,7 @@ export function createReplayUI(): ReplayUIConstructor {
     // single source of truth for both transport buttons' glyph, tooltip and
     // active highlight; the strategy calls it on every play/pause/seek/done.
     //   state: "forward" (playing forward), "rewind" (playing back), "paused".
-    ReplayUI.prototype.setTransportState = function (this: ReplayUI, state?: Any) {
+    ReplayUI.prototype.setTransportState = function (this: ReplayUI, state: Any) {
         let rewind = window.jQuery("#replayUI #back", this.element);
         let play = window.jQuery("#replayUI #playPause", this.element);
 
@@ -153,7 +153,7 @@ export function createReplayUI(): ReplayUIConstructor {
 
     // Update the rate readout to the current playback multiplier.
     // Applies to whichever direction (play/rewind) is currently active.
-    ReplayUI.prototype.setSpeed = function (this: ReplayUI, multiplier?: Any) {
+    ReplayUI.prototype.setSpeed = function (this: ReplayUI, multiplier: Any) {
         window.jQuery("#replayUI .rate", this.element).text(multiplier + "×");
         // Subtle highlight while running off the default rate so it's clear the
         // setting is non-default.

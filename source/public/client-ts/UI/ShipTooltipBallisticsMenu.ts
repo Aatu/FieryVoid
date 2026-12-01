@@ -47,7 +47,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
         + '<span class="hitchange"></span>'
         + '</div>';
 
-    const ShipTooltipBallisticsMenu = function ShipTooltipBallisticsMenu(this: ShipTooltipBallisticsMenu, shipIconContainer?: Any, turn?: Any, allowIntercept?: Any, selectedShip?: Any) {
+    const ShipTooltipBallisticsMenu = function ShipTooltipBallisticsMenu(this: ShipTooltipBallisticsMenu, shipIconContainer: Any, turn: Any, allowIntercept: Any, selectedShip: Ship) {
         this.shipIconContainer = shipIconContainer;
         this.turn = turn;
         // Honoured again (it was hard-wired to false while manual interception was dormant). The
@@ -62,7 +62,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
         this.expandedGroups = {};
     } as unknown as ShipTooltipBallisticsMenuConstructor;
 
-    function getBallisticEntry(this: ShipTooltipBallisticsMenu, ball?: Any) {
+    function getBallisticEntry(this: ShipTooltipBallisticsMenu, ball: Any) {
         return {
             weaponid: ball.weapon.id,
             targetid: ball.fireOrder.targetid,
@@ -81,7 +81,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        missiles from one rack chasing two different ships genuinely approach from two different
        directions, and the arc tests in canInterceptBallistic have to be given each one's own.
        See HOMING_MISSILE_PLAN.md and weaponManager.getIncomingSourcePos. */
-    function getLaunchHex(this: ShipTooltipBallisticsMenu, ball?: Any) {
+    function getLaunchHex(this: ShipTooltipBallisticsMenu, ball: Any) {
         let homingHex = window.weaponManager.getHomingLaunchHex(ball.fireOrder);
         if (homingHex) return homingHex;
         return this.shipIconContainer.getByShip(ball.shooter).getFirstMovementOnTurn(this.turn).position;
@@ -91,7 +91,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
     // already pins shooter, weapon, firing mode and base hit chance, so members are interchangeable
     // except for their fire order ids - and those ids are exactly what a manual intercept order has
     // to name. Without them one click on "3x Missile" could not say which missile it meant.
-    function groupByOriginAndHitChange(this: ShipTooltipBallisticsMenu, ballistics?: Any) {
+    function groupByOriginAndHitChange(this: ShipTooltipBallisticsMenu, ballistics: Any) {
         let listObject: Any = {};
 
         ballistics.forEach((ballistic: Any) => {
@@ -165,7 +165,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
         this.renderTo(this.renderShip, this.renderElement);
     };
 
-    ShipTooltipBallisticsMenu.prototype.renderTo = function (this: ShipTooltipBallisticsMenu, ship: Ship, element?: Any) {
+    ShipTooltipBallisticsMenu.prototype.renderTo = function (this: ShipTooltipBallisticsMenu, ship: Ship, element: Any) {
         this.renderShip = ship;
         this.renderElement = element;
 
@@ -521,7 +521,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        front of the number. An inline span is exactly as wide as its text, so the dots sit under
        the "45%" and nowhere else. .hitchange keeps the classes, the tooltip and the click handler,
        so the whole column stays clickable and the delegated hover still fires. */
-    function setChanceText($hitchance?: Any, text?: Any) {
+    function setChanceText($hitchance: Any, text: Any) {
         $hitchance.empty().append(window.jQuery('<span class="hitvalue"></span>').text(text));
     }
 
@@ -545,7 +545,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        combined fire) may say so by implementing getIncomingShotCount(fireOrder). Everything else is
        untouched: a bare `|| 1` fallback would be wrong for the Molecular Slicer, whose orders carry
        DICE in ->shots, which is why this is opt-in rather than a sum of ->shots. */
-    function shotsInGroup(weapon: Weapon, members?: Any) {
+    function shotsInGroup(weapon: Weapon, members: Any) {
         if (!weapon || typeof weapon.getIncomingShotCount !== "function") return members.length;
         return members.reduce(function (total: Any, member: Any) {
             let n = parseInt(weapon.getIncomingShotCount(member.fireOrder), 10);
@@ -591,7 +591,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        this replaces summed every shot the weapon had made against this target regardless of which
        group it fell into, so a Slicer whose shots landed in two groups over-counted in both. It
        also never mentioned the set-damage half of the allocation at all.) */
-    function diceSuffix(weapon: Weapon, members?: Any) {
+    function diceSuffix(weapon: Weapon, members: Any) {
         if (weapon && typeof weapon.getIncomingDiceText === "function") {
             let text = weapon.getIncomingDiceText(members.map(function (member: Any) { return member.fireOrder; }));
             return text ? ' (' + text + ')' : '';
@@ -624,7 +624,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        again at CLICK time and declares on that: the row is re-rendered whenever the weapon
        selection changes (PhaseStrategy.onSystemDataChanged), but a row that has gone stale for any
        other reason must still do the right thing rather than fire on an answer minutes old. */
-    function makeInterceptable(this: ShipTooltipBallisticsMenu, $hitchance?: Any, ready?: Any, member?: Any, declare?: Any) {
+    function makeInterceptable(this: ShipTooltipBallisticsMenu, $hitchance: Any, ready?: Any, member?: Any, declare?: Any) {
         if (ready) $hitchance.addClass('intercept-ready');
 
         $hitchance.on('click', function (this: ShipTooltipBallisticsMenu, e: Any) {
@@ -640,7 +640,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
 
     // The ▶ / ▼ toggle. Only a real group has anything to open; a single-shot row keeps an empty
     // span so its text still lines up with the grouped rows around it.
-    function renderDisclosure(this: ShipTooltipBallisticsMenu, rowElement?: Any, groupKey?: Any, amount?: Any) {
+    function renderDisclosure(this: ShipTooltipBallisticsMenu, rowElement: Any, groupKey: Any, amount: Any) {
         let expand = window.jQuery(".ballexpand", rowElement);
 
         if (amount <= 1) {

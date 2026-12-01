@@ -108,7 +108,7 @@ export function createWebglSprite() {
 
            The map is filtered exactly as the hull art is, so the two stay in step at every zoom. No
            colour space on it: the channels are amounts, not colours. */
-        setDamageMap(canvas: HTMLCanvasElement | null, scorchStrength?: number): void {
+        setDamageMap(canvas: HTMLCanvasElement | null, scorchStrength: number): void {
             const THREE = window.THREE;
             if (!canvas) {
                 if (this.mesh.material !== this.material) this.mesh.material = this.material;

@@ -96,7 +96,7 @@ export function createFlightIcon(ShipIcon: ShipIconConstructor): FlightIconConst
     };
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    FlightIcon.prototype.getFacing = function (this: FlightIcon, facing?: Any) {
+    FlightIcon.prototype.getFacing = function (this: FlightIcon, facing: Any) {
         const facingActual = this.fighterObject.rotation.z;
         this.shipDirectionOfProwSprite.mesh.rotation.z = facingActual;
         return mathlib.radianToDegree(facingActual);

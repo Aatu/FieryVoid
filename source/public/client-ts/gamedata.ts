@@ -259,7 +259,7 @@ return {
     },
 
     // TYPE-ODDITY: null when no ship has that id; most callers use the result without a guard.
-    getShip: function getShip(id?: Any): Ship {
+    getShip: function getShip(id: Any): Ship {
         for (const ship of window.gamedata.ships || []) {
             if (ship.id == id) {
                 return ship;
@@ -308,7 +308,7 @@ return {
         return target.team !== shooter.team;
     },
 
-    isTerrain: function isTerrain(shipSizeClass?: Any, userid?: Any) {
+    isTerrain: function isTerrain(shipSizeClass: Any, userid: Any) {
         if (shipSizeClass == 5 || userid == -5) return true;
         return false;
 
@@ -358,7 +358,7 @@ return {
        existing client JumpEngine class is reused with no new JS (plan section 3.2). The client
        tells a gate engine from a ship engine by the SHIP - isJumpGate above - never by the system,
        which is why this asks isJumpGate first rather than looking for a flag on the system. */
-    getGateJumpEngine: function getGateJumpEngine(gate?: Any): Weapon | null { // a JumpEngine (a Weapon subclass)
+    getGateJumpEngine: function getGateJumpEngine(gate: Any): Weapon | null { // a JumpEngine (a Weapon subclass)
         if (!window.gamedata.isJumpGate(gate) || !gate.systems) return null;
 
         for (const system of valuesOf(gate.systems)) {
@@ -390,7 +390,7 @@ return {
        authority (plan section 3.3 and trap 4).
 
        Mirrors JumpEngine::getNearestGateSignaller. Keep the two lists in step. */
-    getGateSignalSource: function getGateSignalSource(gate?: Any) {
+    getGateSignalSource: function getGateSignalSource(gate: Any) {
         let engine = window.gamedata.getGateJumpEngine(gate);
         if (!engine) return null;
 
@@ -425,7 +425,7 @@ return {
        Deliberately NOT a test of ownership: ANY player may signal ANY gate, including one the enemy
        bought. That is the whole point of the contested-claim rule (plan section 2.4), and it is why
        the gate had to be let through the POST at all (plan section 3.1). */
-    canSignalJumpGate: function canSignalJumpGate(gate?: Any) {
+    canSignalJumpGate: function canSignalJumpGate(gate: Any) {
         if (window.gamedata.gamephase !== 1) return false;      //declared in Initial Orders and nowhere else
         if (window.gamedata.waiting) return false;
 
@@ -478,7 +478,7 @@ return {
        reinforcements rule"), so without this line the button would be offered and the order would be
        dropped at commit with nothing said. It used to be implicit - myHyperspaceUnits() returns []
        when the rule is off - and it has to be stated now that the count is gone. */
-    canSignalJumpGateForArrival: function canSignalJumpGateForArrival(gate?: Any) {
+    canSignalJumpGateForArrival: function canSignalJumpGateForArrival(gate: Any) {
         if (!window.gamedata.canSignalJumpGate(gate)) return false;
 
         return window.gamedata.reinforcementsAllowed();
@@ -568,7 +568,7 @@ return {
     // wraps it for sprite overlays (linear space). Uses teamBaseColors for an
     // exactly-2-team game (so it matches the 2-team relative mine/ally/enemy
     // scheme elsewhere in this file) and teamBaseColorsMultiTeam otherwise.
-    getTeamColorRGB: function getTeamColorRGB(team?: Any): [number, number, number] {
+    getTeamColorRGB: function getTeamColorRGB(team: Any): [number, number, number] {
         let palette = window.gamedata.getDistinctTeamCount() === 2
             ? window.gamedata.teamBaseColors
             : window.gamedata.teamBaseColorsMultiTeam;
@@ -597,7 +597,7 @@ return {
     // Darken them toward black for IniGUI use only, leaving sprites/combat log
     // on the full-strength palette. Returns integer sRGB [r,g,b].
     INI_TEAM_DARKEN: 0.65,
-    getIniTeamColorRGB: function getIniTeamColorRGB(team?: Any): [number, number, number] {
+    getIniTeamColorRGB: function getIniTeamColorRGB(team: Any): [number, number, number] {
         let rgb = window.gamedata.getTeamColorRGB(team);
         let f = window.gamedata.INI_TEAM_DARKEN;
         return [
@@ -621,7 +621,7 @@ return {
     // whole point is that every team ends up equally bright. Returns integer sRGB [r,g,b].
     MUTED_TEAM_SAT: 0.40,
     MUTED_TEAM_LIGHT: 0.68,
-    getMutedTeamColorRGB: function getMutedTeamColorRGB(team?: Any): [number, number, number] {
+    getMutedTeamColorRGB: function getMutedTeamColorRGB(team: Any): [number, number, number] {
         let rgb = window.gamedata.getTeamColorRGB(team);
         let r = rgb[0] / 255, g = rgb[1] / 255, b = rgb[2] / 255;
         let max = Math.max(r, g, b), min = Math.min(r, g, b);
@@ -651,7 +651,7 @@ return {
         let q = (l < 0.5) ? l * (1 + s) : l + s - l * s;
         let p = 2 * l - q;
 
-        function hueToChannel(t?: Any) {
+        function hueToChannel(t: Any) {
             if (t < 0) t += 1;
             if (t > 1) t -= 1;
             if (t < 1 / 6) return p + (q - p) * 6 * t;
@@ -686,7 +686,7 @@ return {
     // list. Change one, recompute the other (blend --fv-own/-ally/-enemy toward
     // --fv-own-bright/-ally-bright/-enemy-bright by the same factor).
     MID_TEAM_MIX: 0.55,
-    getMidTeamColorRGB: function getMidTeamColorRGB(team?: Any): [number, number, number] {
+    getMidTeamColorRGB: function getMidTeamColorRGB(team: Any): [number, number, number] {
         let toned = window.gamedata.getMutedTeamColorRGB(team);
         let raw = window.gamedata.getTeamColorRGB(team);
         let m = window.gamedata.MID_TEAM_MIX;
@@ -712,7 +712,7 @@ return {
     // visually no fill at all, just a border. The .iniActive* classes sit at roughly
     // 0.30 of their border colour, so match that.
     INI_ACTIVE_FILL: 0.30,
-    getIniActiveTeamStyle: function getIniActiveTeamStyle(team?: Any, moved?: Any) {
+    getIniActiveTeamStyle: function getIniActiveTeamStyle(team: Any, moved?: Any) {
         let rgb = window.gamedata.getIniTeamColorRGB(team);
         let r = rgb[0];
         let g = rgb[1];
@@ -736,7 +736,7 @@ return {
     },
 
     // Linear-space THREE.Color version of getTeamColorRGB, ready for sprite overlays.
-    getTeamColor: function getTeamColor(team?: Any) {
+    getTeamColor: function getTeamColor(team: Any) {
         let rgb = window.gamedata.getTeamColorRGB(team);
         return new window.THREE.Color(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255).convertSRGBToLinear();
     },
@@ -979,7 +979,7 @@ return {
         return '<span class="ship-name clickable" data-shipid="' + ship.id + '">' + text + '</span>';
     },
 
-    onCommitClicked: function onCommitClicked(e?: Any) {
+    onCommitClicked: function onCommitClicked(e: Any) {
 
         if (window.gamedata.waiting == true) return;
 
@@ -1818,7 +1818,7 @@ return {
         }
     },
 
-    onSurrenderClicked: function onSurrenderClicked(e?: Any) {
+    onSurrenderClicked: function onSurrenderClicked(e: Any) {
         (window.confirm as Any).confirm("Are you sure you wish to SURRENDER THIS MATCH?", window.gamedata.doSurrender);
     },
 
@@ -2350,7 +2350,7 @@ return {
         //}
     },
 
-    onCancelClicked: function onCancelClicked(e?: Any) {
+    onCancelClicked: function onCancelClicked(e: Any) {
         /* no longer valid
         if (gamedata.gamephase == 2) {
             var ship = gamedata.getActiveShip();
@@ -2395,7 +2395,7 @@ getActiveShipName: function getActiveShipName() {
         return Object.keys(teams).length;
     },
 
-    hasSlotSurrendered: function hasSlotSurrendered(slotid?: Any) {
+    hasSlotSurrendered: function hasSlotSurrendered(slotid: Any) {
         let slot = window.playerManager.getSlotById(slotid);
 
         if (slot.surrendered !== null) {
@@ -2407,7 +2407,7 @@ getActiveShipName: function getActiveShipName() {
         return false;
     },
 
-    getPlayerNameById: function getPlayerNameById(id?: Any) {
+    getPlayerNameById: function getPlayerNameById(id: Any) {
         for (const slot of Object.values(window.gamedata.slots || {})) {
             if (slot.playerid == id) {
                 return slot.playername;
@@ -3074,7 +3074,7 @@ getActiveShipName: function getActiveShipName() {
         }
     },
 
-    setShipsFromJson: function setShipsFromJson(jsonShips?: Any) {
+    setShipsFromJson: function setShipsFromJson(jsonShips: Any) {
         //gamedata.ships = Array();
 
         for (let i in jsonShips) {

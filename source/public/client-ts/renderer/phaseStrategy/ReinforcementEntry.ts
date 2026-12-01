@@ -59,7 +59,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { HexCoord } from '../../types/geometry';
 import type { Ship } from '../../model/ship';
-import type { Weapon } from '../../model/shipSystem';
+import type { ShipSystem, Weapon } from '../../model/shipSystem';
 import { firstOf, valuesOf } from '../../model/accessors';
 type Any = any;
 
@@ -234,7 +234,7 @@ export function createReinforcementEntry() {
        two phases later, at the end of this turn) and for a gate it may never be created at all if
        the claim is lost. Keying on the opener makes the refund automatic - a manifest that never
        gets a vortex is simply never stamped with an arrival turn (plan §3.1). */
-    function clearManifest(openerId?: Any) {
+    function clearManifest(openerId: Any) {
         myHyperspaceUnits().forEach(function (ship: Ship) {
             if (ship.arrivalVia == openerId) unbook(ship);
         });
@@ -242,7 +242,7 @@ export function createReinforcementEntry() {
 
     //Every berth on $opener that is NOT a rider it can carry - kept apart from clearManifest because an
     //opener books ITSELF onto its own doorway (arrivalVia == its own id) and that must survive.
-    function clearManifestExceptOpener(opener?: Any) {
+    function clearManifestExceptOpener(opener: Any) {
         let keep = manifestRiders(opener);
         myHyperspaceUnits().forEach(function (ship: Ship) {
             if (ship.id == opener.id) return;
@@ -267,7 +267,7 @@ export function createReinforcementEntry() {
        server clamps it again (JumpEngine::clampArrivalSpeed), since a POST can say anything. */
     let ARRIVAL_SPEED_MAX = 10;
 
-    function clampArrivalSpeed(ship: Ship, speed?: Any) {
+    function clampArrivalSpeed(ship: Ship, speed: Any) {
         if (ship.osat || ship.base) return 0;
         let n = parseInt(speed, 10);
         if (isNaN(n)) n = 0;
@@ -302,7 +302,7 @@ export function createReinforcementEntry() {
     /* Bound ONCE on a dialog's root, delegated, because both dialogs re-render their rows in place.
        ⚠️ preventDefault on the ⓘ is load-bearing: the rows are <label>s, and a click anywhere inside a
        label activates its control - without it, opening a window would also tick or pick the row. */
-    function bindShipWindowGestures(this: Any, e?: Any) {
+    function bindShipWindowGestures(this: Any, e: Any) {
         e.on("contextmenu", ".reinforcementRow[data-shipid]", function (this: Any, ev: Any) {
             ev.preventDefault();
             openShipWindow(window.$(this).attr("data-shipid"));
@@ -314,7 +314,7 @@ export function createReinforcementEntry() {
         });
     }
 
-    function manifestOf(openerId?: Any) {
+    function manifestOf(openerId: Any) {
         return myHyperspaceUnits().filter(function (ship: Ship) {
             return ship.arrivalVia == openerId;
         });
@@ -329,7 +329,7 @@ export function createReinforcementEntry() {
        has to ask the same question BEFORE it offers itself: a doorway with nobody left to offer
        would put a button on screen whose only possible outcome is a notice. One rule, two callers,
        so the button and the dialog can never disagree about whether there is anything to choose. */
-    function manifestRiders(opener?: Any) {
+    function manifestRiders(opener: Any) {
         let legacy = isLegacyOpener(opener);
         return myHyperspaceUnits().filter(function (ship: Ship) {
             if (ship.id == opener.id) return false;
@@ -356,7 +356,7 @@ export function createReinforcementEntry() {
 
     //Which of $flights (and Docking Bay ships) fit in $opener TOGETHER, in order - the same packer the
     //Deployment phase will dock them with, so the manifest cannot promise a berth the dock would refuse.
-    function legacyFits(opener?: Any, flights?: Any) {
+    function legacyFits(opener: Any, flights: Any) {
         if (!window.DeploymentDock || typeof window.DeploymentDock.planFlightsIntoCarrier !== 'function') return [];
         return window.DeploymentDock.planFlightsIntoCarrier(opener, flights);
     }
@@ -377,7 +377,7 @@ export function createReinforcementEntry() {
        Pure: the two callbacks say what is ticked and which carrier (an id, or null for none) each rider
        picked, so the dialog passes its controls and a harness passes whatever it likes.
        Returns { carrierOf: {riderId: hostShip}, evicted: [rider, ...], hosts: [ship, ...] }. */
-    function planManifestHangars(opener?: Any, riders?: Any, openerArrives?: Any, legacy?: Any, isTicked?: Any, chosenCarrier?: Any) {
+    function planManifestHangars(opener: Any, riders: Any, openerArrives?: Any, legacy?: Any, isTicked?: Any, chosenCarrier?: Any) {
         let ticked = riders.filter(isTicked);
         let pickOf = function (s: Any) {
             if (legacy) return opener.id;
@@ -554,7 +554,7 @@ export function createReinforcementEntry() {
        Initial Orders are open the only current-turn order that can be sitting here is one THIS
        client just made. (targetid names the claimant, but it is masked for every viewer it does not
        belong to - trusting it would be trusting a field that is deliberately a lie.) */
-    function gateClaimOn(gate?: Any) {
+    function gateClaimOn(gate: Any) {
         let fire = window.weaponManager.getGateSignalOrder(gate);
         return (fire && fire.damageclass === 'gateexit') ? fire : null;
     }
@@ -572,7 +572,7 @@ export function createReinforcementEntry() {
        GATE vortexMaxTurns IS the programmed hold (it is MAX_VORTEX_TURNS only on a ship's). The age
        reaches the hold on the final open turn, so "age < hold" is exactly "one more turn to give".
        Absent - a gate with no vortex at all - parses to NaN and answers false, which is right. */
-    function gateTakesAWave(gate?: Any) {
+    function gateTakesAWave(gate: Any) {
         let engine = window.gamedata.getGateJumpEngine(gate);
         if (!engine) return false;
 
@@ -587,7 +587,7 @@ export function createReinforcementEntry() {
        one that survives into next turn, or because a claim made this turn is about to open one?
        The two are mutually exclusive in practice (a gate holding a vortex has no charge left to
        signal with) but both are asked, because the rule is "there will be a doorway", not "how". */
-    function gateDoorway(gate?: Any) {
+    function gateDoorway(gate: Any) {
         if (gateClaimOn(gate)) return true;
         return !!gateExitOn(gate) && gateTakesAWave(gate);
     }
@@ -653,7 +653,7 @@ export function createReinforcementEntry() {
 
     /* Un-book everything riding $openerId's doorway, and hand back who it was. The one caller is
        JumpEngine.releaseHeldExitManifest, when Maintain is turned off on a held exit. */
-    function releaseManifest(openerId?: Any) {
+    function releaseManifest(openerId: Any) {
         let released = manifestOf(openerId);
         released.forEach(unbook);
         if (released.length > 0) window.gamedata.drawIniGUI();
@@ -774,7 +774,7 @@ export function createReinforcementEntry() {
        catches gates and existing vortices for free, because both are Terrain. It takes ship and
        weapon arguments it does not read, so the opener and its engine are passed through honestly
        rather than faked. */
-    function hexBlock(hex?: Any) {
+    function hexBlock(hex: Any) {
         if (!onMap(hex)) return "A jump point cannot be opened off the map.";
 
         let opener = openerShip();
@@ -810,7 +810,7 @@ export function createReinforcementEntry() {
        an exit (§2.2 forbids terrain, gates, vortices and Enormous units, and nothing else), and
        an arriving wave standing on top of somebody is the normal case. Waiting for onHexClicked
        would silently refuse every hex with a unit in it. */
-    function onMapClick(payload?: Any) {
+    function onMapClick(payload: Any) {
         if (!isActive()) return false;
 
         //Right-click cancels, matching every other bespoke mode on this map.
@@ -841,7 +841,7 @@ export function createReinforcementEntry() {
        `exit` flag is the whole of the difference: cyan instead of yellow, and the arrow drawn
        with the outward asset, because an exit's facing is the doorway OUT rather than the mouth
        units cross inbound (§0). */
-    function openFacingControl(opener?: Any, hex?: Any) {
+    function openFacingControl(opener: Any, hex: Any) {
         let engine = jumpEngineOf(opener);
         if (!engine) return;
 
@@ -880,7 +880,7 @@ export function createReinforcementEntry() {
 
        Re-checked at the tick rather than only at the click, exactly as createJumpPointOrder is: a
        server poll can land between the two and put something in the hex. */
-    function createExitOrder(opener: Ship, engine?: Any, hex?: Any, facing?: Any) {
+    function createExitOrder(opener: Ship, engine: Any, hex: Any, facing: Any) { // Any: a jump engine, used as a weapon here (getVortexHexBlock, a ballistic fire order with its defaultShots)
         let block = window.weaponManager.getVortexHexBlock(opener, engine, hex);
         if (block) {
             (window.confirm as Any).error(block);
@@ -999,7 +999,7 @@ export function createReinforcementEntry() {
            had just changed: the passengers it freed. Now the row loses its OPENING mark, the
            button reverts to Choose Hex, any unit the withdrawal un-booked stops being grey, and
            the same unit is still selected, so re-placing is the very next click. */
-        function render(keepSelectedId?: Any) {
+        function render(keepSelectedId: Any) {
             window.$(".fleetDialogBody", e).html(openerRowsHtml(keepSelectedId));
             syncLabel();
         }
@@ -1295,7 +1295,7 @@ export function createReinforcementEntry() {
        has been ASKED to open one and may yet lose the contest to a nearer enemy claim (section 2.4).
        Both share the OPENING row tint, which is right - each is a doorway this player is counting
        on. */
-    function gateRow(gate?: Any) {
+    function gateRow(gate: Any) {
         let claim  = gateClaimOn(gate);
         let riders = manifestOf(gate.id).length;
         let riderText = riders + ' unit' + (riders === 1 ? '' : 's');

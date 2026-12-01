@@ -53,7 +53,7 @@ export function createShipIniOrderSprite(webglSprite: WebglSpriteClass) {
     class ShipIniOrderSprite extends webglSprite {
         declare label: string | null;
 
-        constructor(size: SpriteSize, z?: number) {
+        constructor(size: SpriteSize, z: number) {
             super(null, size, z);
 
             this.label = null;
