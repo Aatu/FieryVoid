@@ -262,11 +262,11 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    MolecularSlicerBeamL.prototype.isLegalToFireMode = function (shooter: Any) {
+    MolecularSlicerBeamL.prototype.isLegalToFireMode = function (shooter: Ship) {
     	return true;
     };
 
-    MolecularSlicerBeamL.prototype.doMultipleFireOrders = function (shooter: Any, target: Ship, system: ShipSystem) {
+    MolecularSlicerBeamL.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
 
     	if (this.handlingInput) {
     		this.handlingInput = false;
@@ -389,7 +389,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	return [];
     };
 
-    MolecularSlicerBeamL.prototype.resolveFireOrder = function (dice: Any, setDam: Any, shooter: Any, target: Any, fireid: Any, calledid: Any, chance: Any) {
+    MolecularSlicerBeamL.prototype.resolveFireOrder = function (dice: Any, setDam: Any, shooter: Ship, target: Ship, fireid: Any, calledid: Any, chance: Any) {
     	let fire = {
     		id: fireid,
     		type: 'normal',
@@ -656,7 +656,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	if (this.checkFinished()) (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(ship, this);
     };
 
-    MolecularSlicerBeamL.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Ship, calledid: Any) {
+    MolecularSlicerBeamL.prototype.calculateSpecialHitChanceMod = function (shooter: Ship, target: Ship, calledid: Any) {
     	let mod = 0;
     	//Check fireOrders length and deduct (length -1 *5)
     	let currentShots = this.fireOrders.length; //
@@ -669,7 +669,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	return mod;
     };
 
-    MolecularSlicerBeamL.prototype.recalculateFireOrders = function (shooter: Any, fireOrderNo: Any) {
+    MolecularSlicerBeamL.prototype.recalculateFireOrders = function (shooter: Ship, fireOrderNo: Any) {
 
     	for (let i = 0; i < this.fireOrders.length; i++) {
     		const fireOrder = this.fireOrders[i];
@@ -764,7 +764,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    MolecularSlicerBeamH.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Ship, calledid: Any) {
+    MolecularSlicerBeamH.prototype.calculateSpecialHitChanceMod = function (shooter: Ship, target: Ship, calledid: Any) {
     	let mod = 0;
     	//Check fireOrders length and deduct (length -1 *5)
     	let currentShots = this.fireOrders.length; //
@@ -790,7 +790,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
 
     // H inherits doMultipleFireOrders from L now that L handles grouping and delegation.
     // We only need to override isLegalToFireMode.
-    MolecularSlicerBeamH.prototype.isLegalToFireMode = function (shooter: Any) {
+    MolecularSlicerBeamH.prototype.isLegalToFireMode = function (shooter: Ship) {
     	if (this.turnsloaded >= 3) {
     		const currentMode = this.firingMode;
 
@@ -816,7 +816,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	return true;
     };
 
-    MolecularSlicerBeamH.prototype.removeMultiModeSplit = function (ship: Ship, target: Any) {
+    MolecularSlicerBeamH.prototype.removeMultiModeSplit = function (ship: Ship, target: Ship) {
 
     	let removed = false;
 
@@ -890,7 +890,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	return false;
     };
 
-    MultiphasedCutter.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    MultiphasedCutter.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
 
     	let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 

@@ -457,7 +457,7 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    MolecularSlicerBeamA.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Ship, calledid: Any) {
+    MolecularSlicerBeamA.prototype.calculateSpecialHitChanceMod = function (shooter: Ship, target: Ship, calledid: Any) {
     	let mod = 0;
     	//Check fireOrders length and deduct (length -1 *5)
     	let currentShots = this.fireOrders.length; //
@@ -475,7 +475,7 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
 
     // A inherits doMultipleFireOrders from L now that L handles grouping and delegation.
     // We only need to override isLegalToFireMode.
-    MolecularSlicerBeamA.prototype.isLegalToFireMode = function (shooter: Any) {
+    MolecularSlicerBeamA.prototype.isLegalToFireMode = function (shooter: Ship) {
     	if (this.turnsloaded >= 3) {
     		const currentMode = this.firingMode;
 
@@ -500,7 +500,7 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
     	return true;
     };
 
-    MolecularSlicerBeamA.prototype.removeMultiModeSplit = function (ship: Ship, target: Any) {
+    MolecularSlicerBeamA.prototype.removeMultiModeSplit = function (ship: Ship, target: Ship) {
 
     	let removed = false;
 

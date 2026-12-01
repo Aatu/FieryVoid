@@ -42,7 +42,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    TwinArray.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    TwinArray.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 
@@ -114,7 +114,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    QuadArray.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    QuadArray.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
         /*
@@ -194,7 +194,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    HeavyArray.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    HeavyArray.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 
@@ -278,7 +278,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    QuadParticleBeam.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    QuadParticleBeam.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
         /*
@@ -497,7 +497,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    ParticleRepeater.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    ParticleRepeater.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
         let hitmod = 5;
@@ -561,7 +561,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return fireOrdersArray; // Return all fire orders
     };
 
-    ParticleRepeater.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Any, calledid: Any) {
+    ParticleRepeater.prototype.calculateSpecialHitChanceMod = function (shooter: Ship, target: Ship, calledid: Any) {
         let mod = 0;
         let currentShot = this.fireOrders.length + 1;
 
@@ -572,7 +572,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return mod;
     };
 
-    ParticleRepeater.prototype.recalculateFireOrders = function (shooter: Any, fireOrderNo: Any) {
+    ParticleRepeater.prototype.recalculateFireOrders = function (shooter: Ship, fireOrderNo: Any) {
 
         for (let i = 0; i < this.fireOrders.length; i++) {
             const fireOrder = this.fireOrders[i];
@@ -821,7 +821,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    TelekineticCutter.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    TelekineticCutter.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
         /*
@@ -919,12 +919,12 @@ export function createParticleClasses(target: Window): Record<string, Any> {
     };
 
     //Spare thrust available for boosts = remaining engine thrust after movement (== server getSpareThrust).
-    MinorThoughtPulsar.prototype.getSpareThrust = function (shooter: Any) {
+    MinorThoughtPulsar.prototype.getSpareThrust = function (shooter: Ship) {
         return window.shipManager.movement.getRemainingEngineThrust(shooter);
     };
 
     //Max whole steps the spare thrust can pay for (floor(spare / 3)). Matches server noOfBoosts.
-    MinorThoughtPulsar.prototype.getMaxSteps = function (shooter: Any) {
+    MinorThoughtPulsar.prototype.getMaxSteps = function (shooter: Ship) {
         return Math.floor(this.getSpareThrust(shooter) / MinorThoughtPulsar.THRUST_PER_STEP);
     };
 
@@ -952,7 +952,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
 
     //Displayed hit-chance modifier so the menu/target preview matches what the server rolls.
     //Each +5 in the menu = +2 OB. (Server: fireControl += (hitBoost5 / 5) * 2.)
-    MinorThoughtPulsar.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Any, calledid: Any) {
+    MinorThoughtPulsar.prototype.calculateSpecialHitChanceMod = function (shooter: Ship, target: Ship, calledid: Any) {
         let obSteps = (this.hitBoost5 | 0) / 5;
         return obSteps * 2;
     };
@@ -1059,7 +1059,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    AdvParticleBlastGun.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    AdvParticleBlastGun.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 

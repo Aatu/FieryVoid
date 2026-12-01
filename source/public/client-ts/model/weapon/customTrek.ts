@@ -86,7 +86,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
     };
     TrekShieldProjection.prototype = Object.create(target.ShipSystem.prototype);
     TrekShieldProjection.prototype.constructor = TrekShieldProjection;
-    TrekShieldProjection.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Weapon) {
+    TrekShieldProjection.prototype.getDefensiveHitChangeMod = function (target: Ship, shooter: Ship, weapon: Weapon) {
         //this is made to be a shield just to display arc visually, no actual protection
         return 0;
     };
@@ -103,7 +103,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
     TrekShieldProjector.prototype.getMaxBoost = function () {
         return this.maxBoostLevel;
     };
-    TrekShieldProjector.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Weapon) {
+    TrekShieldProjector.prototype.getDefensiveHitChangeMod = function (target: Ship, shooter: Ship, weapon: Weapon) {
         //this is made to be a shield just to display arc visually, no actual protection
         return 0;
     };
@@ -513,7 +513,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
     };
     */
-    MicroJumpSystem.prototype.isPosOnSpecialArc = function (shooter: Any, target: Any) {
+    MicroJumpSystem.prototype.isPosOnSpecialArc = function (shooter: Ship, target: Any) {
         let shooterPos = window.shipManager.getShipPosition(shooter);
         let targetCompassHeading = window.mathlib.getCompassHeadingOfPoint(shooterPos, target);
         let shooterFacing = window.shipManager.getShipHeadingAngle(shooter);
@@ -725,7 +725,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
     };
     TrekShieldProjectionKelly.prototype = Object.create(target.ShipSystem.prototype);
     TrekShieldProjectionKelly.prototype.constructor = TrekShieldProjectionKelly;
-    TrekShieldProjectionKelly.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Weapon) {
+    TrekShieldProjectionKelly.prototype.getDefensiveHitChangeMod = function (target: Ship, shooter: Ship, weapon: Weapon) {
         //this is made to be a shield just to display arc visually, no actual protection
         return 0;
     };
@@ -746,7 +746,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    TrekPhotonTorpMultiKelly.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    TrekPhotonTorpMultiKelly.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
 
     	//Don't add Firing Order and give player error message if they are out of ammo.
     	if(this.data["Number of shots"] <= 0){
@@ -797,7 +797,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
     MicroJumpSystemKelly.prototype = Object.create(target.Weapon.prototype);
     MicroJumpSystemKelly.prototype.constructor = MicroJumpSystemKelly;
 
-    MicroJumpSystemKelly.prototype.isPosOnSpecialArc = function (shooter: Any, target: Any) {
+    MicroJumpSystemKelly.prototype.isPosOnSpecialArc = function (shooter: Ship, target: Any) {
         let shooterPos = window.shipManager.getShipPosition(shooter);
         let targetCompassHeading = window.mathlib.getCompassHeadingOfPoint(shooterPos, target);
         let shooterFacing = window.shipManager.getShipHeadingAngle(shooter);

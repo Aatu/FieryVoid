@@ -327,7 +327,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
         return this;
     };
 
-    EWGraviticTractingRod.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    EWGraviticTractingRod.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
 
         if (this.fireOrders.length > 0) {
@@ -370,7 +370,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
         return fireOrdersArray; // Return all fire orders
     };    
 
-    EWGraviticTractingRod.prototype.doMultipleHexFireOrders = function (shooter: Any, hexpos: Any) {
+    EWGraviticTractingRod.prototype.doMultipleHexFireOrders = function (shooter: Ship, hexpos: Any) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
 

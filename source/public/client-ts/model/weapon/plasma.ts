@@ -8,7 +8,7 @@
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
-import { valuesOf } from '../accessors';
+import { items, valuesOf } from '../accessors';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
@@ -270,7 +270,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
      * Pool helpers
      * ------------------------------------------------------------------------ */
 
-    HyperplasmaCutter.prototype.getEligibleCutters = function (shooter: Any, target: Any) {
+    HyperplasmaCutter.prototype.getEligibleCutters = function (shooter: Ship, target: Ship) {
         let cutters = [];
         for (const sys of valuesOf(shooter.systems)) {
             if (!(sys instanceof HyperplasmaCutter)) continue;
@@ -345,7 +345,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
 
     //Dice the cutters that can reach `target` may still fire - never more than the ship's pool has left (a
     //defensive block bigger than its own cutter leaves the per-cutter counts overstating it).
-    HyperplasmaCutter.prototype.getShipRemainingDice = function (shooter: Any, target: Any) {
+    HyperplasmaCutter.prototype.getShipRemainingDice = function (shooter: Ship, target: Ship) {
         let eligible = this.getEligibleCutters(shooter, target);
         let total = 0;
         for (let i = 0; i < eligible.length; i++) total += eligible[i].getRemainingDice();
@@ -411,7 +411,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
     /* --------------------------------------------------------------------------
      * Firing — Normal mode (1) and Sustained continuation
      * ------------------------------------------------------------------------ */
-    HyperplasmaCutter.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    HyperplasmaCutter.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
         if (this.handlingInput) { this.handlingInput = false; return []; }
 
         // Continuation turn — primary cutter auto-commits sustained shot
@@ -429,8 +429,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
         // Block if a sustained shot is already committed this turn
         for (const sys of valuesOf(shooter.systems)) {
             if (!(sys instanceof HyperplasmaCutter) || sys.destroyed) continue;
-            for (let j = 0; j < sys.fireOrders.length; j++) {
-                let fo = sys.fireOrders[j];
+            for (const fo of items(sys.fireOrders)) {
                 if (fo.turn == window.gamedata.turn && fo.notes && fo.notes.indexOf('HPC-Sustained') >= 0) {
                     (confirm as Any).warning("A sustained shot is already committed. No further fire orders can be declared this turn.");
                     return [];
@@ -530,8 +529,8 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
     /* --------------------------------------------------------------------------
      * Sustained mode — first turn
      * ------------------------------------------------------------------------ */
-    HyperplasmaCutter.prototype.declareSustainedShot = function (shooter: Any, target: Any) {
-        let all = [];
+    HyperplasmaCutter.prototype.declareSustainedShot = function (shooter: Ship, target: Ship) {
+        let all: Any[] = []; // HyperplasmaCutters (their class fields)
         for (const sys of valuesOf(shooter.systems)) {
             if (sys instanceof HyperplasmaCutter && !sys.destroyed) all.push(sys);
         }
@@ -594,7 +593,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
      * autoHit is set before calculateHitChange so the fire order list shows 100%.
      * chance is hardcoded to 100 on the fire order for the same reason.
      * ------------------------------------------------------------------------ */
-    HyperplasmaCutter.prototype.continueSustainedShot = function (shooter: Any, target: Any) {
+    HyperplasmaCutter.prototype.continueSustainedShot = function (shooter: Ship, target: Ship) {
         let sustainedTargetId = Object.keys(this.sustainedTarget)[0];
         if (String(target.id) !== String(sustainedTargetId)) {
             (confirm as Any).warning("In sustained mode you must fire at the same target as the previous turn: " +
@@ -602,7 +601,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
             return;
         }
 
-        let all = [];
+        let all: Any[] = []; // HyperplasmaCutters (their class fields)
         for (const sys of valuesOf(shooter.systems)) {
             if (sys instanceof HyperplasmaCutter && !sys.destroyed) all.push(sys);
         }
@@ -874,7 +873,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
      * (other fighters in the flight) and fires SystemDataChanged so the UI redraws
      * them as grayed out — reflecting that the whole flight fires as one gun.
      * -------------------------------------------------------------------------- */
-    HyperplasmaMatrix.prototype.doMultipleFireOrders = function (shooter: Ship, target: Any, system: ShipSystem) {
+    HyperplasmaMatrix.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
     alert("HPM fired"); // ← add this line
         // Build and submit the fire order via the standard weapon mechanism
         let fireid = shooter.id + '_' + this.id + '_' + (this.fireOrders.length + 1);
@@ -939,7 +938,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    FuserArray.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    FuserArray.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 

@@ -24,7 +24,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     AbbaiShieldProjector.prototype = Object.create(target.Weapon.prototype);
     AbbaiShieldProjector.prototype.constructor = AbbaiShieldProjector;
 
-    AbbaiShieldProjector.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Ship, weapon: Weapon) {
+    AbbaiShieldProjector.prototype.getDefensiveHitChangeMod = function (target: Ship, shooter: Ship, weapon: Weapon) {
         if (!weapon.ballistic) {
             if (shooter.flight && (window.mathlib.getDistanceBetweenShipsInHex(target, shooter) == 0)) return 0;
         }
@@ -88,7 +88,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     	return;	   	
     };    
 
-    ShieldReinforcement.prototype.checkReinforcement = function (shooter: Any, target: Any){
+    ShieldReinforcement.prototype.checkReinforcement = function (shooter: Ship, target: Ship){
 
             if (this.reinforceAmount > 0){ //Check and change reinforce amount for Mindrider Shield Reinforcement!
     			if(!this.confirmReinforcement(shooter, target)){
@@ -106,7 +106,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     	    return true;
     };
 
-    ShieldReinforcement.prototype.confirmReinforcement = function (shooter: Any, target: Any) {
+    ShieldReinforcement.prototype.confirmReinforcement = function (shooter: Ship, target: Ship) {
 
     	let canTarget = true;
     	let noOfshields = 0;//Initialise
@@ -257,7 +257,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     };   
 
     //This creates Fire Orders for Modes 2 and 4.
-    ShadeModulator.prototype.doMultipleFireOrders = function (shooter: Any, target: Ship, system: ShipSystem) {
+    ShadeModulator.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
 
     	if(target.faction !== "Torvalus Speculators"){
     		(confirm as Any).error("Shade Modulator cannot target non-Toralus ships.");		
@@ -319,7 +319,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     }		
 
 
-    ShadeModulator.prototype.removeMultiModeSplit = function (ship: Ship, target: Any) {
+    ShadeModulator.prototype.removeMultiModeSplit = function (ship: Ship, target: Ship) {
 
     	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
             let fireOrder = this.fireOrders[i];	
@@ -377,7 +377,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     TransverseDrive.prototype = Object.create(target.Weapon.prototype);
     TransverseDrive.prototype.constructor = TransverseDrive;
 
-    TransverseDrive.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Weapon) {
+    TransverseDrive.prototype.getDefensiveHitChangeMod = function (target: Ship, shooter: Ship, weapon: Weapon) {
     	if(weapon.ballistic && this.fireOrders.length > 0 && window.gamedata.gamephase == 3){
     		let fireOrder = this.fireOrders[0];
 
@@ -401,7 +401,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
 
     };
 
-    TransverseDrive.prototype.isPosOnSpecialArc = function (shooter: Any, target: Any) {
+    TransverseDrive.prototype.isPosOnSpecialArc = function (shooter: Ship, target: Any) {
         let shooterPos = window.shipManager.getShipPosition(shooter);
         let heading = window.mathlib.getCompassHeadingOfPoint(shooterPos, target);
 
@@ -619,7 +619,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     FlareGenerator.prototype.defensiveType = "Shield";
     FlareGenerator.prototype.defensiveSystem = true;
 
-    FlareGenerator.prototype.getDefensiveHitChangeMod = function(target: Any, shooter: Any, weapon: Weapon) {
+    FlareGenerator.prototype.getDefensiveHitChangeMod = function(target: Ship, shooter: Ship, weapon: Weapon) {
         if (this.mode2FiredThisTurn === window.gamedata.turn) {
             let distance = window.mathlib.getDistanceBetweenShipsInHex(target, shooter);
             if (distance <= 0) return 0;
@@ -630,7 +630,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
         return 4;
     };
 
-    FlareGenerator.prototype.getDefensiveDamageMod = function(target: Any, shooter: Any, weapon: Weapon) {
+    FlareGenerator.prototype.getDefensiveDamageMod = function(target: Ship, shooter: Ship, weapon: Weapon) {
         if (this.mode2FiredThisTurn === window.gamedata.turn) {
             let distance = window.mathlib.getDistanceBetweenShipsInHex(target, shooter);
             if (distance <= 0) return 0;

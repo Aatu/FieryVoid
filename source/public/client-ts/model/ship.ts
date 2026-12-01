@@ -202,7 +202,7 @@ export function createShip(): ShipConstructor {
            real shielding and the scan's credit on separate lines. The RETURN VALUE is unchanged either
            way: it is always the final, adapted sum, so every existing caller and the server mirror are
            untouched. */
-        getHitChangeMod: function getHitChangeMod(this: Ship, shooter: Any, weapon: Weapon, launchPos?: Any, outDetail?: Any) {
+        getHitChangeMod: function getHitChangeMod(this: Ship, shooter: Ship, weapon: Weapon, launchPos?: Any, outDetail?: Any) {
             if (this.flight) return this.getHitChangeModFlight(shooter, weapon, launchPos, outDetail); //separate function for fighter flight - same approach, different loop
 
             let firingPos = null;
@@ -257,7 +257,7 @@ export function createShip(): ShipConstructor {
 
         //loop through ALL fighters - sample fighter should be enough, but let's loop through all in case of eg. criticals
         //launchPos / outDetail: as getHitChangeMod above.
-        getHitChangeModFlight: function getHitChangeModFlight(this: Ship, shooter: Any, weapon: Weapon, launchPos?: Any, outDetail?: Any) {
+        getHitChangeModFlight: function getHitChangeModFlight(this: Ship, shooter: Ship, weapon: Weapon, launchPos?: Any, outDetail?: Any) {
             let firingPos = null;
             if (weapon.ballistic) { //ballistic weapon uses position fron start of turn; direct fire weapons use ship itself rather than any position - important at range 0!
                 firingPos = launchPos || window.shipManager.movement.getPositionAtStartOfTurn(shooter, window.gamedata.turn);
@@ -306,7 +306,7 @@ export function createShip(): ShipConstructor {
         //Marcin Sawicki: this should use shooter, not pos - OR insert pos only if necessary!
         //otherwise serious trouble at range 0
         //checkIsValidAffectingSystem: function(system, pos)
-        checkIsValidAffectingSystem: function checkIsValidAffectingSystem(this: Ship, system: ShipSystem, shooter: Any, pos: Any = null): system is DefensiveSystem {
+        checkIsValidAffectingSystem: function checkIsValidAffectingSystem(this: Ship, system: ShipSystem, shooter: Ship, pos: Any = null): system is DefensiveSystem {
             if (!system.defensiveType) return false;
 
             //If the system was destroyed last turn continue

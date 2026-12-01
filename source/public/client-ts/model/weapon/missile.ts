@@ -285,7 +285,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
     }; 
 
      //For HARM Missile
-    AmmoMissileRackS.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Any, calledid: Any) {
+    AmmoMissileRackS.prototype.calculateSpecialHitChanceMod = function (shooter: Ship, target: Ship, calledid: Any) {
     	let mod = 0;
     	mod = (legacyBareGlobal('ew') as Any).getAllOEWandCCEW(target);
     	return mod; 

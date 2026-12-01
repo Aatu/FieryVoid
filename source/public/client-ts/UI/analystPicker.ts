@@ -121,7 +121,7 @@ export function createAnalystPicker() {
         el.style.top = Math.round(top) + 'px';
     }
 
-    function open(ship: Ship, target?: Any, anchor?: Any, onDone?: Any) {
+    function open(ship: Ship, target: Ship, anchor?: Any, onDone?: Any) {
         close();
         if (!window.officers || !window.officers.canAnalyse(ship, target)) return;
         let el = make('div', 'fv-missionpicker fv-missionpicker--analyst');

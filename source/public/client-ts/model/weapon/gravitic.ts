@@ -130,7 +130,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
     GraviticShifter.prototype = Object.create(Gravitic.prototype);
     GraviticShifter.prototype.constructor = GraviticShifter;
 
-    GraviticShifter.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Ship, calledid: Any) {
+    GraviticShifter.prototype.calculateSpecialHitChanceMod = function (shooter: Ship, target: Ship, calledid: Any) {
         let mod = 0;
 
         if (target.gravitic || target.factionAge >= 3) mod = -3; //-15% to hit gravitic and/or Ancient targets.    
@@ -152,7 +152,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
     GravityNet.prototype = Object.create(Gravitic.prototype);
     GravityNet.prototype.constructor = GravityNet;
 
-    GravityNet.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Ship) {
+    GravityNet.prototype.calculateSpecialHitChanceMod = function (shooter: Ship, target: Ship) {
         let mod = 0;
 
         if (target.gravitic || target.factionAge >= 3) mod = -3; //-15% to hit gravitic and/or Ancient targets.    
@@ -194,7 +194,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    GravityNet.prototype.doMultipleFireOrders = function (shooter: Any, target: Ship, system: ShipSystem) {
+    GravityNet.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
 
         if (this.fireOrders.length > 0) {
@@ -245,7 +245,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return fireOrdersArray; // Return all fire orders
     };
 
-    GravityNet.prototype.doMultipleHexFireOrders = function (shooter: Any, hexpos: Any) {
+    GravityNet.prototype.doMultipleHexFireOrders = function (shooter: Ship, hexpos: Any) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
 
@@ -353,7 +353,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    GraviticLance.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    GraviticLance.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
 
         /*var shotsOnTarget = this.guns; // Default guns initially.  We never want teh palyer to miss firing a shot for such a powerful weapon (and it can't intercept).
         if (this.fireOrders.length == 2) { // Two shots have been locked in, remove the first.
@@ -526,7 +526,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
     /* The OTHER Hypergraviton Blaster on $shooter (not $this) that currently holds the
      * transfer "slot" (a fire order with a non-empty transfer queue), or null. Mirrors the
      * server rule that only one Blaster per ship may transfer per turn. */
-    HypergravitonBlaster.prototype.getOtherTransferringBlaster = function (shooter: Any) {
+    HypergravitonBlaster.prototype.getOtherTransferringBlaster = function (shooter: Ship) {
         if (!shooter || !shooter.systems) return null;
         for (const sys of valuesOf(shooter.systems)) {
             if (!sys || sys === this) continue;
@@ -544,7 +544,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
      * loaded Blaster that can't bear on this target doesn't steal the slot from one that can.
      * Priority: highest turnsloaded wins (a 2-turn-loaded beam beats a 1-turn one); ties
      * break on system id (stable/deterministic). */
-    HypergravitonBlaster.prototype.isPreferredSelectedBlaster = function (shooter: Any, target: Any) {
+    HypergravitonBlaster.prototype.isPreferredSelectedBlaster = function (shooter: Ship, target: Ship) {
         let selected = window.gamedata.selectedSystems || [];
         let best = null;
         for (let i = 0; i < selected.length; i++) {
@@ -563,7 +563,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return best === null || best === this;
     };
 
-    HypergravitonBlaster.prototype.doSpecialTargeting = function (shooter: Any, target: Any, system: ShipSystem) {
+    HypergravitonBlaster.prototype.doSpecialTargeting = function (shooter: Ship, target: Ship, system: ShipSystem) {
         let calledid = -1; //raking weapon, no called shots
         let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
         if (chance < 1) return false; //no declaration made
@@ -591,7 +591,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
     };
 
     /* Count of HypergravitonBlasters on $shooter currently in gamedata.selectedSystems. */
-    HypergravitonBlaster.prototype.countSelectedBlasters = function (shooter: Any) {
+    HypergravitonBlaster.prototype.countSelectedBlasters = function (shooter: Ship) {
         let selected = window.gamedata.selectedSystems || [];
         let n = 0;
         for (let i = 0; i < selected.length; i++) {
@@ -605,7 +605,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
 
     /* A short human label for a Blaster on $shooter, used in the "slot taken" banner.
      * Prefers the system's displayName/name + a location word; falls back to "another Blaster". */
-    HypergravitonBlaster.prototype.blasterDisplayName = function (shooter: Any, blaster: Any) {
+    HypergravitonBlaster.prototype.blasterDisplayName = function (shooter: Ship, blaster: Any) {
         if (!blaster) return 'another Blaster';
         let loc = '';
         switch (parseInt(blaster.location, 10)) {
@@ -624,7 +624,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
      * Returns true if a window was opened (caller should then stop / not toggle selection).
      * Returns FALSE when the existing order is a plain (non-transfer) shot, so the caller
      * falls through to the normal workflow (re-click removes the order / shows the info menu). */
-    HypergravitonBlaster.prototype.reopenSpecialTargeting = function (shooter: Any) {
+    HypergravitonBlaster.prototype.reopenSpecialTargeting = function (shooter: Ship) {
         let fire = (legacyBareGlobal('weaponManager') as Any).getFiringOrder(shooter, this);
         if (!fire) return false;
 
@@ -660,7 +660,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
      * is null normally, or { locked:true, holderName } when another Blaster on the ship holds
      * the transfer slot (window opens with Confirm List disabled). opts is null normally, or
      * { showWeaponId:true } to append "(ID: X)" to the header (Scenario A disambiguation). */
-    HypergravitonBlaster.prototype.openTransferWindow = function (shooter: Any, target: Any, chance: Any, preselect: Any, lockInfo: Any, opts: Any) {
+    HypergravitonBlaster.prototype.openTransferWindow = function (shooter: Ship, target: Ship, chance: Any, preselect: Any, lockInfo: Any, opts: Any) {
         let self = this;
         if (window.confirm && typeof (window.confirm as Any).hBlasterTransferList === 'function') {
             (window.confirm as Any).hBlasterTransferList(shooter, this, target, function (result: Any) {
@@ -715,7 +715,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
      * queue = [{ shipid, transferOnStructure }, ...] (transfer hops, already ordered).
      * initialOnStructure = the initial target's own "transfer on structure loss" flag.
      */
-    HypergravitonBlaster.prototype.declareTransferShot = function (shooter: Any, target: Any, chance: Any, queue: Any, initialOnStructure: Any) {
+    HypergravitonBlaster.prototype.declareTransferShot = function (shooter: Ship, target: Ship, chance: Any, queue: Any, initialOnStructure: Any) {
         let calledid = -1; //raking weapon, no called shots
 
         //Replace any prior declaration (re-click to re-target / re-order).
@@ -838,7 +838,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    MedAntigravityBeam.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    MedAntigravityBeam.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
         /*
@@ -904,7 +904,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    AntigravityBeam.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    AntigravityBeam.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
         /*

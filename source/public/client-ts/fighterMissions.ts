@@ -209,7 +209,7 @@ return {
 
 	/* The shooter's offensive bonus for a shot at `target`, before the crit / mine deductions (D5).
 	   ⚠️ MIRROR PAIR with FighterMissions::adjustOffensiveBonus (weaponManager.computeOEW). */
-	adjustOffensiveBonus: function adjustOffensiveBonus(this: Any, shooter?: Any, target?: Any, weapon?: Any, ob?: Any, turn?: Any) {
+	adjustOffensiveBonus: function adjustOffensiveBonus(this: Any, shooter: Ship, target?: Any, weapon?: Any, ob?: Any, turn?: Any) {
 		if (!this.isEligible(shooter)) return ob;
 		let s = this.missionOn(shooter, turn);
 		let atFlight = !!(target && target.flight);
@@ -226,7 +226,7 @@ return {
 	},
 
 	//Scout Penetration: the TARGET flight's profiles -1. ⚠️ MIRROR PAIR with FighterMissions::profileModifier.
-	profileModifier: function profileModifier(this: Any, target?: Any, turn?: Any) {
+	profileModifier: function profileModifier(this: Any, target: Ship, turn?: Any) {
 		if (!this.isEligible(target)) return 0;
 		return this.missionOn(target, turn).m === 'SCOUT' ? this.SCOUT_PROFILE : 0;
 	},

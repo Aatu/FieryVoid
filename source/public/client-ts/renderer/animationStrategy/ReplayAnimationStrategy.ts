@@ -911,7 +911,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
         let volleys: Any[] = [];
         let byKey: Any = {};
 
-        this.gamedata.ships.forEach(function (this: ReplayAnimationStrategy, shooter: Any) {
+        this.gamedata.ships.forEach(function (this: ReplayAnimationStrategy, shooter: Ship) {
 
             window.weaponManager.getAllFireOrders(shooter).forEach(function (this: ReplayAnimationStrategy, fireOrder: FireOrder) {
 

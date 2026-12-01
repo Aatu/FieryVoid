@@ -95,7 +95,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         return this.maxBoostLevel;
     }
     //needed for Spark Curtain upgrade
-    SparkField.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Weapon) {
+    SparkField.prototype.getDefensiveHitChangeMod = function (target: Ship, shooter: Ship, weapon: Weapon) {
         if (!weapon.ballistic) return 0;//only ballistic weapons are affected
     	let out = window.shipManager.systems.getOutput(target, this);
     	if (window.shipManager.power.getBoost(this) >= out){ //if boost is equal to output - this means base output is 0 = no Spark Curtain mod!
@@ -342,7 +342,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    VorlonDischargeGun.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    VorlonDischargeGun.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 
@@ -613,7 +613,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
     /* One click = one shot. RETURNED rather than pushed: weaponManager.targetShip pushes it, asks
        checkFinished() and unselects the gun once both shots are spent. */
-    VorlonLightningGunSplit.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    VorlonLightningGunSplit.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
     	if (this.getShotsRemaining() <= 0) return [];
 
     	let calledid = -1;
@@ -652,7 +652,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
     /* "<ship>_<weapon>_<n>", skipping any n already taken: withdrawing an earlier order (or the
        selfIntercept marker) shortens the array, and length+1 would then repeat a live order's id. */
-    VorlonLightningGunSplit.prototype.getNewOrderId = function (shooter: Any) {
+    VorlonLightningGunSplit.prototype.getNewOrderId = function (shooter: Ship) {
     	let n = this.fireOrders.length + 1;
     	let taken = function (this: Any, id: Any) {
     		return this.fireOrders.some(function (fire: Any) { return fire.id === id; });
@@ -671,7 +671,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        recent shot in the mode the gun is sitting in - the ship window only offers the button when that
        mode HAS a shot - and failing that the most recent shot in any mode, which is what the enemy ship
        tooltip's button (it passes the target and asks no mode question) needs. */
-    VorlonLightningGunSplit.prototype.removeMultiModeSplit = function (ship: Ship, target: Any) {
+    VorlonLightningGunSplit.prototype.removeMultiModeSplit = function (ship: Ship, target: Ship) {
     	let mode = parseInt(this.firingMode, 10);
     	let index = -1;
     	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
@@ -873,7 +873,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    PsionicConcentrator.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    PsionicConcentrator.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
         /*
@@ -1093,7 +1093,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     ProximityLaser.prototype = Object.create(target.Weapon.prototype);
     ProximityLaser.prototype.constructor = ProximityLaser;
 
-    ProximityLaser.prototype.getFiringHex = function(shooter: Any, weapon: Weapon){ //Need to calculate hit chance from where Launcher targets.	
+    ProximityLaser.prototype.getFiringHex = function(shooter: Ship, weapon: Weapon){ //Need to calculate hit chance from where Launcher targets.	
     	let sPosLaunch; 
         let launcher = this.launcher;
         let ship = this.ship;
@@ -1133,7 +1133,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    ProximityLaserNew.prototype.getFiringHex = function(shooter: Any, weapon: Weapon){ //Need to calculate hit chance from where Launcher targets.	
+    ProximityLaserNew.prototype.getFiringHex = function(shooter: Ship, weapon: Weapon){ //Need to calculate hit chance from where Launcher targets.	
         let sPosLaunch;       
             if (this.fireOrders.length > 0) {	//A hex has been targeted, firing hex changes to those coordinates
                 // legacy re-declared the function-level `var sPosLaunch` here: one variable, so no new binding (shadows.py)
@@ -1152,7 +1152,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     };
 
 
-    ProximityLaserNew.prototype.doMultipleHexFireOrders = function (shooter: Any, hexpos: Any) {
+    ProximityLaserNew.prototype.doMultipleHexFireOrders = function (shooter: Ship, hexpos: Any) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
 
@@ -1187,7 +1187,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         return fireOrdersArray; // Return all fire orders
     };  
 
-    ProximityLaserNew.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    ProximityLaserNew.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
 
@@ -1394,7 +1394,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        rather than testing a wedge. Its arc is not a wedge at all: it is the straight line of hexes off
        the ship's nose, out to $range - the same set the server sweeps in PlanetCrackerBeam::getBeamHexes.
        Same 0.5 degree tolerance as the Transverse Drive, which asks the same shape of question. */
-    PlanetCrackerBeam.prototype.isPosOnSpecialArc = function (shooter: Any, position: Offset) {
+    PlanetCrackerBeam.prototype.isPosOnSpecialArc = function (shooter: Ship, position: Offset) {
     	let shooterPos = window.shipManager.getShipPosition(shooter);
 
     	if (shooterPos.q == position.q && shooterPos.r == position.r) return false; //the ship's own hex is never swept
@@ -1959,7 +1959,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
     /* Mirror of the server's combined-fire fire-control delta, in d20 units (weaponManager works in d20
        and multiplies by 5 at the end; the server adds delta*5 to ->needed, which is d100). */
-    LightningArray.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Any, calledid: Any, fireOrder: Any) {
+    LightningArray.prototype.calculateSpecialHitChanceMod = function (shooter: Ship, target: Ship, calledid: Any, fireOrder: Any) {
     	let n = this.resolveCombinedCount(target, calledid, fireOrder);
     	let row = this.combinedFireControl[n];
     	if (!row) return 0;
@@ -1983,7 +1983,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        threads them through (every other weapon ignores the extra arguments). Without them this half of
        the prediction would be stuck on the single-discharge row while the fire-control half moved with
        the shot, and the two would describe different shots - worse than both being wrong the same way. */
-    LightningArray.prototype.calculateSpecialRangePenalty = function (distance: Any, target: Any, calledid: Any, fireOrder: Any) {
+    LightningArray.prototype.calculateSpecialRangePenalty = function (distance: Any, target: Ship, calledid: Any, fireOrder: Any) {
     	let n = this.resolveCombinedCount(target, calledid, fireOrder);
     	let perHex = this.combinedRangePenalty[n];
     	//No row for this count (a table that was not extended with the pool): fall back to the weapon's
@@ -1993,7 +1993,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     };
 
     /* The three-way choice both mirrors make - see the block comment above. */
-    LightningArray.prototype.resolveCombinedCount = function (target: Any, calledid: Any, fireOrder: Any) {
+    LightningArray.prototype.resolveCombinedCount = function (target: Ship, calledid: Any, fireOrder: Any) {
     	if (this.pendingCombinedCount) return this.pendingCombinedCount;
     	let declared = this.getCountForOrder(fireOrder);
     	if (declared !== null) return declared;
@@ -2024,7 +2024,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        The order is RETURNED rather than pushed: weaponManager.targetShip pushes it, then asks
        checkFinished() and unselects the weapon when the pool is spent. Pushing here and unselecting
        from inside this call would splice gamedata.selectedSystems while targetShip is iterating it. */
-    LightningArray.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    LightningArray.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
     	if (this.getRemainingDischarges() <= 0) {
     		(confirm as Any).error(this.displayName + " has no discharges left this turn.");
     		return [];
@@ -2105,7 +2105,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        doMultipleFireOrders) the discharge already committed was silently converted into a wide beam,
        taking the -2 per die and the cooldown with it. A shot's mode is stamped per order and
        multiModeSplit lets the player switch mid-turn, so shots only ever fuse with their own mode. */
-    LightningArray.prototype.getCombinableOrder = function (target: Any, calledid: Any) {
+    LightningArray.prototype.getCombinableOrder = function (target: Ship, calledid: Any) {
     	if (this.isSingleShotMode()) return null;
     	if (!target) return null;
 
@@ -2132,7 +2132,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        is the hit chance the click produces, rather than a single-discharge number that stops being true
        the moment the shot starts growing. With nothing left in the pool it reports the standing shot,
        because that is what the tables will actually be read at. */
-    LightningArray.prototype.getPreviewCombinedCount = function (target: Any, calledid: Any) {
+    LightningArray.prototype.getPreviewCombinedCount = function (target: Ship, calledid: Any) {
     	let existing = this.getCombinableOrder(target, calledid);
     	let current  = existing ? this.getOrderDischarges(existing) : 0;
     	if (this.getRemainingDischarges() <= 0) return Math.max(1, current);
@@ -2164,7 +2164,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        for one click on a button that says "remove a firing order", and the player has no way to put
        three of them back except by re-declaring. The stored hit chance is recomputed at the new count,
        because fusing moves it. A Single Shots order is one discharge already, so it just goes. */
-    LightningArray.prototype.removeMultiModeSplit = function (ship: Ship, target: Any) {
+    LightningArray.prototype.removeMultiModeSplit = function (ship: Ship, target: Ship) {
     	let fire = this.findWithdrawableOrder(target);
     	if (!fire) return;
 
@@ -2193,7 +2193,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        at all - so with a combined shot standing and the weapon switched to Single Shots, a mode-only
        search would leave that button doing nothing at all, silently. Preferring the current mode keeps
        "each mode owns its own shots" true wherever it can be. */
-    LightningArray.prototype.findWithdrawableOrder = function (target: Any) {
+    LightningArray.prototype.findWithdrawableOrder = function (target: Ship) {
     	let mode = parseInt(this.firingMode, 10);
     	let fallback = null;
 
@@ -2576,7 +2576,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        same number.
        ⚠️ MIRROR PAIR with SensorChargeTransceiver::isLaunchBearingOnArc, which asks the server's own
        getBearingOnPos the identical question about the identical hex. */
-    SensorChargeTransceiver.prototype.isLaunchBearingOnArc = function (shooter: Any, bearing: Any) {
+    SensorChargeTransceiver.prototype.isLaunchBearingOnArc = function (shooter: Ship, bearing: Any) {
     	if (!shooter || bearing === null) return false;
 
     	let origin = window.shipManager.getShipPosition(shooter);
@@ -2588,7 +2588,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     /* The hex bearings a charge may be launched on - the six, less any the mount cannot point at.
        This is what the blue fan draws before the first waypoint is placed, so the fan and the click
        can never disagree about which directions are open. */
-    SensorChargeTransceiver.prototype.getLaunchBearings = function (shooter: Any) {
+    SensorChargeTransceiver.prototype.getLaunchBearings = function (shooter: Ship) {
     	let bearings = [];
     	let all = [0, 60, 120, 180, 240, 300];
 
@@ -2614,7 +2614,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        NOT ON THE ARC, and targetHex drops the click in silence exactly as it does for every other
        straight-arc weapon (that `if` has no else). measureLeg still refuses the same two cases, with
        no reason attached, because it is also what truncates a course replayed out of the database. */
-    SensorChargeTransceiver.prototype.isHexOnFiringArc = function (shooter: Any, hexpos: Any) {
+    SensorChargeTransceiver.prototype.isHexOnFiringArc = function (shooter: Ship, hexpos: Any) {
     	let plan: Any = this.getCoursePlan(shooter);
     	if (!plan) return false;
 
@@ -2786,7 +2786,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        preferredTargetId arrives only from the ship tooltip's "Target Ship" button
        (shipTooltipFireMenu.js); a plain right-click on a hex names nobody and leaves the choice to the
        server's automatic pick, which is what the rules' "one target per hex" defaults to. */
-    SensorChargeTransceiver.prototype.doMultipleHexFireOrders = function (shooter: Any, hexpos: Any, preferredTargetId: Any) {
+    SensorChargeTransceiver.prototype.doMultipleHexFireOrders = function (shooter: Ship, hexpos: Any, preferredTargetId: Any) {
     	let plan: Any = this.getCoursePlan(shooter);
     	if (!plan) return [];
 
@@ -3011,7 +3011,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        Says the two things a single order cannot: that the group is short, and that nothing declared
        because every probe is damaged. One popup at most - the shortfall is the louder of the two and
        wins when both apply. */
-    MedLightningArrayFtr.prototype.afterTargetingPass = function (flight: Any, target: Any) {
+    MedLightningArrayFtr.prototype.afterTargetingPass = function (flight: Any, target: Ship) {
     	if (!flight || !flight.flight) return;
 
     	let buckets: Any = this.getFlightVolleyBuckets(flight);

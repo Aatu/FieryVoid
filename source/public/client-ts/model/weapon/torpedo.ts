@@ -34,7 +34,7 @@ export function createTorpedoClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    BallisticTorpedo.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    BallisticTorpedo.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
 
     	//Don't add Firing Order and give player error message if they are out of ammo.
     	if(this.data["Number of shots"] <= 0){

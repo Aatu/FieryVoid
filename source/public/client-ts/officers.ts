@@ -2028,7 +2028,7 @@ return {
 	/* What his charge adds to the hit chance of one of his ship's shots, in d20 units: +2 at the unit it holds against this turn (`charged`,
 	   judged by the server), with every weapon but the ram. His standing +1 is fire control (fireControlRaise; in game the server's).
 	   ⚠️ MIRROR PAIR with Officers::chargeHitBonus (PHP). */
-	chargeHitBonus: function chargeHitBonus(this: Any, ship: Ship, weapon: Weapon, target?: Any) {
+	chargeHitBonus: function chargeHitBonus(this: Any, ship: Ship, weapon: Weapon, target: Ship) {
 		let entry = this.warriorEntry(ship);
 		if (!entry || !target || !weapon || weapon.isRammingAttack) return 0;
 		return (entry.charged !== undefined && entry.charged !== null && String(entry.charged) === String(target.id)) ? this.CHARGE_HIT : 0;
@@ -2071,7 +2071,7 @@ return {
 	},
 
 	//...and what it adds to that shot: the called shot penalty taken off again, doubled against a base as the penalty is (Officers::precisionStrike)
-	precisionStrike: function precisionStrike(this: Any, ship: Ship, weapon: Weapon, target?: Any, called?: Any) {
+	precisionStrike: function precisionStrike(this: Any, ship: Ship, weapon: Weapon, target: Ship, called?: Any) {
 		if (!this.precisionWeapon(ship, weapon, called)) return 0;
 		let waived = -(Number(weapon.calledShotMod) || 0);
 		return (target && target.base) ? 2 * waived : waived;
@@ -3140,7 +3140,7 @@ return {
 	   that leader's fleet, +2 on every shot of a center of glory, and a taunt's +1 at the taunting ship / -1 at any other "ship" of its fleet for a
 	   unit of another team. Wrath and glory off his team's list (or a pick waiting on an own C&C - the owner's preview), the taunt off the ship
 	   field every viewer is sent once Initial Orders close (warLeaderTaunt). ⚠️ MIRROR PAIR with Officers::warLeaderShotBonus (PHP). */
-	warLeaderShotBonus: function warLeaderShotBonus(this: Any, shooter: Ship, weapon: Weapon, target?: Any) {
+	warLeaderShotBonus: function warLeaderShotBonus(this: Any, shooter: Ship, weapon: Weapon, target: Ship) {
 		if (!shooter || !target || !weapon || weapon.isRammingAttack || weapon.name === 'jumpEngine' || !window.gamedata || !window.gamedata.ships) return 0;
 		let self = this;
 		let turn = this.currentTurn();
@@ -3200,7 +3200,7 @@ return {
 	/* May the Expert Analyst of `ship` scan `target` - with `ability`, when given - all but the lock-on (holdsAnalystLock): Initial Orders, his own
 	   ship on the board, a unit of another team on the board (never terrain or a mine), within 30 hexes, a scan that finds something on it.
 	   ⚠️ MIRROR PAIR with Officers::mayAnalyse (PHP). */
-	mayAnalyse: function mayAnalyse(this: Any, ship: Ship, target?: Any, ability?: Any) {
+	mayAnalyse: function mayAnalyse(this: Any, ship: Ship, target: Ship, ability?: Any) {
 		if (!ship || !target || ship === target || !window.gamedata || window.gamedata.gamephase != 1) return false;
 		if (typeof window.gamedata.isMyShip === 'function' && !window.gamedata.isMyShip(ship)) return false;
 		if (!this.analystEntry(ship) || !this.onBoardUnit(ship) || !this.onBoardUnit(target) || target.mine) return false;
@@ -3210,12 +3210,12 @@ return {
 	},
 
 	//"Requires a lock-on ... with OEW (not CCEW)": his ship's own OEW at the target this turn, 1 point or more. ⚠️ MIRROR of Officers::holdsLock (PHP)
-	holdsAnalystLock: function holdsAnalystLock(ship: Ship, target?: Any) {
+	holdsAnalystLock: function holdsAnalystLock(ship: Ship, target: Ship) {
 		return !!window.ew && (parseFloat((legacyBareGlobal('ew') as Any).getEWByType('OEW', ship, target)) || 0) >= 1;
 	},
 
 	//Does `target`'s Initial Orders tooltip offer `ship` the Analyse button
-	canAnalyse: function canAnalyse(this: Any, ship: Ship, target?: Any) {
+	canAnalyse: function canAnalyse(this: Any, ship: Ship, target: Ship) {
 		return this.mayAnalyse(ship, target) && this.holdsAnalystLock(ship, target);
 	},
 
@@ -3226,7 +3226,7 @@ return {
 	},
 
 	//order `ability` at `target`, or take the scan back (ability null) - true when it changed. A new order replaces the one waiting, at any unit.
-	setAnalystScan: function setAnalystScan(this: Any, ship: Ship, target?: Any, ability?: Any) {
+	setAnalystScan: function setAnalystScan(this: Any, ship: Ship, target: Ship, ability?: Any) {
 		if (!ship || !window.gamedata || window.gamedata.gamephase != 1) return false;
 		if (ability === null) {
 			if (!this.analystScan(ship)) return false;
@@ -3264,7 +3264,7 @@ return {
 	},
 
 	//the Analyse button's line in `target`'s tooltip: the scan waiting there, or the offer
-	analystButtonInfo: function analystButtonInfo(this: Any, ship: Ship, target?: Any) {
+	analystButtonInfo: function analystButtonInfo(this: Any, ship: Ship, target: Ship) {
 		let scan = this.analystScan(ship);
 		if (scan && target && String(scan.t) === String(target.id)) return 'Expert Analyst: ' + this.analystScanLabel(scan.a, target) + ' scan ordered';
 		return scan ? 'Expert Analyst: scan this unit instead' : 'Expert Analyst: scan this unit';

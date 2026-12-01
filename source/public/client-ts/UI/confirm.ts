@@ -6192,7 +6192,7 @@ return {
     // opts (optional): { showWeaponId: true } appends "(ID: <weapon.id>)" to the header so
     // the player can tell which Blaster this window is for (Scenario A: multiple Blasters
     // selected at once).
-    hBlasterTransferList: function hBlasterTransferList(this: Any, shooter?: Any, weapon?: Any, initialTarget?: Any, callback?: Any, preselect?: Any, lockInfo?: Any, opts?: Any) {
+    hBlasterTransferList: function hBlasterTransferList(this: Any, shooter: Ship, weapon?: Any, initialTarget?: Any, callback?: Any, preselect?: Any, lockInfo?: Any, opts?: Any) {
         let transferLocked = !!(lockInfo && lockInfo.locked);
         let showWeaponId = !!(opts && opts.showWeaponId);
         function isHcvPlus(ship: Ship) {

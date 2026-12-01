@@ -488,15 +488,15 @@ export function createShipSystemClasses(): ShipSystemClasses {
     };
 
     //weapon that has special interaction with shield - eg. Phasing Pulse Cannon - redefines this
-    Weapon.prototype.shieldInteractionDefense = function (target: Any, shooter: Any, shield: Any, mod: Any) {
+    Weapon.prototype.shieldInteractionDefense = function (target: Ship, shooter: Ship, shield: Any, mod: Any) {
         return mod;
     };
 
-    Weapon.prototype.removeMultiModeSplit = function (ship: Ship, target: Any) {
+    Weapon.prototype.removeMultiModeSplit = function (ship: Ship, target: Ship) {
         return;
     };
 
-    Weapon.prototype.removeAllMultiModeSplit = function (ship: Ship, target: Any) {
+    Weapon.prototype.removeAllMultiModeSplit = function (ship: Ship, target: Ship) {
         return;
     };
 

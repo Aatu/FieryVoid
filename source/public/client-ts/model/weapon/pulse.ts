@@ -95,7 +95,7 @@ export function createPulseClasses(target: Window): Record<string, Any> {
         return false;
     };
 
-    PointPulsar.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    PointPulsar.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
     	/*
@@ -156,7 +156,7 @@ export function createPulseClasses(target: Window): Record<string, Any> {
         return fireOrdersArray; // Return all fire orders
     };
 
-    PointPulsar.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Ship, calledid: Any) {
+    PointPulsar.prototype.calculateSpecialHitChanceMod = function (shooter: Ship, target: Ship, calledid: Any) {
     	let mod = 0;
         //    var fireOrder = this.fireOrders[i];
             if(target.flight &&  calledid && calledid !== -1){ //Has fireorder against fighter unit, and is a called shot
@@ -253,7 +253,7 @@ export function createPulseClasses(target: Window): Record<string, Any> {
     };
     PhasingPulseCannon.prototype = Object.create(target.Weapon.prototype);
     PhasingPulseCannon.prototype.constructor = PhasingPulseCannon;
-    PhasingPulseCannon.prototype.shieldInteractionDefense = function (target: Ship, shooter: Any, shield: Any, mod: Any) {
+    PhasingPulseCannon.prototype.shieldInteractionDefense = function (target: Ship, shooter: Ship, shield: Any, mod: Any) {
     	//ignores non-Ancient non-EM shield and shield-like systems
     	if (target.factionAge >= 3) return mod;
     	if (shield.name == 'eMShield') return mod;

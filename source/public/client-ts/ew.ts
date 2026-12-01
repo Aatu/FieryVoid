@@ -506,7 +506,7 @@ return {
         return listed;*/
     },
 
-    getTargetingEW: function getTargetingEW(ship: Ship, target?: Any) {
+    getTargetingEW: function getTargetingEW(ship: Ship, target: Ship) {
         let amountOEW = 0;
         if (target.flight) {
             //check range - CCEW works up to 10 hexes!
@@ -522,7 +522,7 @@ return {
         return amountOEW;
     },
 
-    getOffensiveEW: function getOffensiveEW(ship: Ship, target?: Any, type?: Any) {
+    getOffensiveEW: function getOffensiveEW(ship: Ship, target: Ship, type?: Any) {
         type = type || "OEW";
         for (const entry of ship.EW || []) {
             if (entry.turn !== window.gamedata.turn) continue;
@@ -818,7 +818,7 @@ return {
         return null;
     },
 
-    getEntryByTargetAndType: function getEntryByTargetAndType(ship: Ship, target?: Any, type?: Any, turn?: Any) {
+    getEntryByTargetAndType: function getEntryByTargetAndType(ship: Ship, target: Ship | null, type?: Any, turn?: Any) {
         return ship.EW.filter(function (entry: EWEntry) {
             return entry.shipid === ship.id && (target === null || entry.targetid === target.id) && entry.type === type && entry.turn === turn;
         }).pop();
@@ -1073,13 +1073,13 @@ return {
         return window.officers ? window.officers.elintRange(elint, base) : base;
     },
 
-    checkInELINTDistance: function checkInELINTDistance(ship: Ship, target?: Any, distance?: Any) {
+    checkInELINTDistance: function checkInELINTDistance(ship: Ship, target: Ship, distance?: Any) {
         if (!distance) distance = 30;
 
         return window.mathlib.getDistanceBetweenShipsInHex(ship, target) <= distance;
     },
 
-    getJammerValueFromTo: function getJammerValueFromTo(shooter: Ship, target?: Any) {
+    getJammerValueFromTo: function getJammerValueFromTo(shooter: Ship, target: Ship) {
         let jammerSystem: Any = null;
         let jammerValue = 0;
 
@@ -1143,7 +1143,7 @@ return {
         return jammerValue;
     },
 
-    getSupportedOEW: function getSupportedOEW(ship: Ship, target?: Any) {
+    getSupportedOEW: function getSupportedOEW(ship: Ship, target: Ship) {
         let jammerValue = window.ew.getJammerValueFromTo(ship, target);
         if (jammerValue > 0) {
             return 0; //no lock-on on supported ship negates SOEW, if any

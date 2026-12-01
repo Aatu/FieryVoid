@@ -295,7 +295,7 @@ return {
         return false;
     },
 
-    isEnemy: function isEnemy(target: Ship, shooter?: Any) {
+    isEnemy: function isEnemy(target: Ship, shooter: Ship) {
         if (!shooter) {
             throw new Error("You need to give shooter for this one");
         }

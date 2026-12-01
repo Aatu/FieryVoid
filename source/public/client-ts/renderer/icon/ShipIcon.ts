@@ -2933,7 +2933,7 @@ export function createShipIcon(): ShipIconConstructor {
        bearings by the shooter's facing. getArcs() is ship-frame and already roll-corrected. The
        facing is read off the icon rather than the movement data so the overlay follows what is drawn
        on screen while a ship is animating. */
-    ShipIcon.prototype.showTargetedHexagonInArc = function (this: ShipIcon, shooter: Any, shooterIcon: Any, system: ShipSystem, size: Any, color: Any = null, opacity: Any = null) {
+    ShipIcon.prototype.showTargetedHexagonInArc = function (this: ShipIcon, shooter: Ship, shooterIcon: Any, system: ShipSystem, size: Any, color: Any = null, opacity: Any = null) {
 
         //Check if we already have a sprite for this system, if so, remove it.
         if (this.shipHexagonSpritesMap.has(system)) {

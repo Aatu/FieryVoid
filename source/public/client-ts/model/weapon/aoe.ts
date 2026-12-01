@@ -437,7 +437,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    EnergyDrainingMine.prototype.doMultipleHexFireOrders = function (shooter: Any, hexpos: Any) {
+    EnergyDrainingMine.prototype.doMultipleHexFireOrders = function (shooter: Ship, hexpos: Any) {
 
     	if (this.getMinesRemaining() <= 0) {
     		(confirm as Any).error("This <b>" + this.displayName + "</b> has no mines left to launch this turn.");

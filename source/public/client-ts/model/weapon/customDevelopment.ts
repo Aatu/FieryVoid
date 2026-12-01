@@ -130,7 +130,7 @@ export function createCustomDevelopmentClasses(target: Window): Record<string, A
      * 2, Mode 3 needs 3), so no separate lookup table is needed. Used to stop the player from
      * declaring an incomplete combine in the first place, rather than letting it commit and
      * auto-miss (which would still cost every blaster involved its charge). */
-    NeutronBlaster.prototype.readyToCombine = function (shooter: Any) {
+    NeutronBlaster.prototype.readyToCombine = function (shooter: Ship) {
         let blastersNeeded = this.firingMode;
         if (blastersNeeded < 2) return true; //Mode 1 doesn't combine, nothing to gate
         if (!this.isCharged(blastersNeeded)) return false;
@@ -138,14 +138,14 @@ export function createCustomDevelopmentClasses(target: Window): Record<string, A
         for (const sys of valuesOf(shooter.systems)) {
             if (!sys || sys === this) continue;
             if (!(sys instanceof NeutronBlaster)) continue;
-            if (sys.isCharged(blastersNeeded)) readyPartners++;
+            if ((sys as Any).isCharged(blastersNeeded)) readyPartners++; // a NeutronBlaster (instanceof above)
         }
         return readyPartners >= (blastersNeeded - 1);
     };
     /* Only reached at all when canSplitShots is true for the current mode - which, per
      * $canSplitShotsArray, is Modes 2/3. Mode 1 goes through weaponManager.targetShip()'s
      * default (non-split) path instead, which already handles firing twice per turn fine. */
-    NeutronBlaster.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
+    NeutronBlaster.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
         if (!this.readyToCombine(shooter)) return []; //not enough blasters charged - don't commit to firing
         if (this.fireOrders.length >= this.guns) return []; //already declared (guns is 1 for every mode)
 

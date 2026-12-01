@@ -1729,7 +1729,7 @@ export function createShipMovement() {
        away - it has moved, so where it stands is where the run is judged, and from nearer he could never close 4 (exactly 4 holds: he may
        end in its hex - user, 2026-10-24). Never offered otherwise (user, game 4511), so no charge - and no snap turn - the server would not
        let hold. */
-    isChargeTarget: function isChargeTarget(ship: Ship, target?: Any) {
+    isChargeTarget: function isChargeTarget(ship: Ship, target: Ship) {
         if (!ship || !target || target === ship || target.team == ship.team) return false; //loose: team ids drift string/int
         if (window.gamedata.isTerrain(target.shipSizeClass, target.userid)) return false;
         if (window.shipManager.isDestroyed(target) || window.shipManager.getTurnDeployed(target) > window.gamedata.turn) return false;
@@ -1741,19 +1741,19 @@ export function createShipMovement() {
     /* "Must have beaten him in initiative" = the target moved before him. Standard movement: one unit at a time, in hasBetterInitive's order
        (ties to the bonus, then the id). Simultaneous Movement: a whole bracket moves together (`iniative` IS the bracket), so only a unit of a
        LOWER bracket has moved - never one of his own (user, 2026-10-24). ⚠️ MIRROR PAIR with Officers::chargeBeaten (PHP). */
-    chargeBeaten: function chargeBeaten(ship: Ship, target?: Any) {
+    chargeBeaten: function chargeBeaten(ship: Ship, target: Ship) {
         if (window.gamedata.rules && window.gamedata.rules.initiativeCategories) return ship.iniative > target.iniative;
         return window.shipManager.hasBetterInitive(ship, target);
     },
 
     //is there a unit he may charge - no Charge icon without one
     hasChargeTarget: function hasChargeTarget(ship: Ship) {
-        return window.gamedata.ships.some(function (target: Any) {
+        return window.gamedata.ships.some(function (target: Ship) {
             return window.shipManager.movement.isChargeTarget(ship, target);
         });
     },
 
-    doCharge: function doCharge(ship: Ship, target?: Any) {
+    doCharge: function doCharge(ship: Ship, target: Ship) {
         if (!window.shipManager.movement.canCharge(ship) || !window.shipManager.movement.isChargeTarget(ship, target)) return false;
         let lm = getLastMove(ship);
         ship.movement[ship.movement.length] = {
