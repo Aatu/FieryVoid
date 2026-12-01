@@ -139,6 +139,7 @@ export interface ShipData {
     flight?: boolean; // true on fighter flights (which are Ships); absent or false otherwise
     base: boolean;
     smallBase: boolean;
+    SixSidedShip?: boolean; // BaseShip's public field; read with a guard (buildHitChart)
     osat: boolean;
     mine: boolean;
     agile: boolean;
