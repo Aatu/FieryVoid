@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import path from 'path';
+import { jsxInJs, legacyReact } from './scripts/vite-react.mjs';
 
 // Build for the TypeScript client (TYPESCRIPT_CLIENT_PLAN.md). Separate from vite.config.mjs,
 // which builds the legacy React UI bundle in UMD library mode.
@@ -13,8 +14,15 @@ import path from 'path';
 const root = path.resolve(import.meta.dirname, 'source/public/client-ts');
 
 export default defineConfig({
+    // The React UI (Phase 4): the entries import the legacy UIManager, and each React file with a
+    // ported twin in client-ts/UI/reactJs/ is swapped for it (scripts/vite-react.mjs). The legacy
+    // React files still in the bundle are .js with JSX inside.
+    plugins: [jsxInJs(/source\/public\/client\/UI\/reactJs\/.*\.js$/), legacyReact({ redirect: true })],
+    oxc: { jsx: { runtime: 'automatic' } },
     define: {
-        'process.env.NODE_ENV': JSON.stringify('production')
+        'process.env.NODE_ENV': JSON.stringify('production'),
+        // As in vite.config.mjs (the legacy UI.bundle.js build): some libraries read process.env.
+        'process.env': {}
     },
     build: {
         outDir: path.join(root, 'dist'),

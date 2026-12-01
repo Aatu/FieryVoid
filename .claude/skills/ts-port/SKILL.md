@@ -42,6 +42,11 @@ description: How to port the next batch of FieryVoid's legacy browser client (so
 - Initialise what the game always initialises (e.g. `coordinateConverter.init(1600, 900)`; without it every hex maps to (0,0)).
 - **Guards** so a scenario can't go vacuous: enough log entries, key branches reached, both true and false answers, few throws. Check a guard against the baseline before trusting any mutation result.
 
+## React components (Phase 4)
+- Port `client/UI/reactJs/X.js` to `client-ts/UI/reactJs/X.tsx` (`.ts` without JSX), same path: the TS build swaps it in by path alone (`scripts/vite-react.mjs`); no ported.json entry. Still-legacy siblings are imported as `legacyReact/<path>` (add named exports to `legacyReact.d.ts` when needed); switch to the twin once that sibling is ported (`reactSwap.test.ts` checks).
+- Types: class components get a props interface (`React.Component<Props, State>`) and `override render()`; styled components with transient props get `styled.div<Props>`. Type props from the real client types (`Settings`, `Ship`, `ShipSystem`...).
+- Test with `tests/client/support/reactHarness.ts` (`expectSameComponent(Legacy, Ts, scenario)`; legacy imported as `legacyReact/<path>`): `setup(tools)` builds each world's own props and globals from the same seed; `tools.spy`/`tools.recorder` log the calls that leave the component; `outgoing` keeps actions (webglScene.customEvent, manager actions, props callbacks) and drops render-time queries. Never compare internal call logs. Example: `reactSettings.compare.test.ts`.
+
 ## Mutation check
 - A mutation that can make legacy loop forever (cursor wrap, parent cycle) can't be run: a synchronous hang can't be timed out. If EVERY mutation misses, check the run with a deliberate throw first (batch 27).
 - About **8–12 deliberate bugs per file**, aimed at boundaries, conditions and argument order. Apply one at a time, run **only that test file**, restore from a saved copy, and verify with `cmp`. A small script that takes a JSON list `[file, old, new, label]` and prints only CAUGHT/MISSED keeps the output short.

@@ -23,6 +23,9 @@ type Page = keyof typeof PAGES;
  */
 const FILE_LOCAL_HELPERS = ['_typeof'];
 
+/** Globals the React UI's modules define (UI.js, shipWindow/ShipWindowEw.js); see the entry test. */
+const REACT_UI_GLOBALS = ['UIManager', 'EW_LABEL_COLORS'];
+
 /** Stand-in for the browser's built-in Web Animations constructor (not in jsdom). */
 function BrowserAnimation() { /* built-in */ }
 
@@ -142,7 +145,12 @@ describe.each(Object.keys(PAGES) as Page[])('%s page', (page) => {
         window.$ = dollarBefore;
         document.body.innerHTML = '';
         // Added names, plus the browser built-in the entry replaces (Animation).
-        const added = [...windowGlobals()].filter((name) => (!before.has(name) || (name === 'Animation' && (window as unknown as { Animation: unknown }).Animation !== BrowserAnimation)) && name !== 'fvClientTs');
+        // The React UI replaces UI.bundle.js in ts mode (Phase 4) and defines its globals: not
+        // ported.json files. Checked apart, since a module evaluates once and the second page's
+        // import re-uses it. Under Vitest, styled-components' tslib also resolves to its UMD build,
+        // which puts its helpers (__assign...) on the global; neither real bundle has them.
+        for (const name of REACT_UI_GLOBALS) expect((window as unknown as Record<string, unknown>)[name], name).toBeDefined();
+        const added = [...windowGlobals()].filter((name) => (!before.has(name) || (name === 'Animation' && (window as unknown as { Animation: unknown }).Animation !== BrowserAnimation)) && name !== 'fvClientTs' && !REACT_UI_GLOBALS.includes(name) && !/^__[a-z]/.test(name));
         // `hexagon` itself is the namespace; its members are what ported.json lists.
         const published = added.filter((name) => name !== 'hexagon').sort();
         expect(published).toEqual(Object.values(files).flat().sort());

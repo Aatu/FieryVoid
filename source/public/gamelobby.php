@@ -192,7 +192,9 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 		<?php if (!$debug): ?>
 		<link rel="preload" href="<?php echo AssetLoader::getAssetUrl(ClientSelector::legacyBundle('lobby', $useTsClient)); ?>" as="script">
 		<?php endif; ?>
+		<?php if (!$useTsClient): // the TS client builds the React UI into its own entry (TYPESCRIPT_CLIENT_PLAN.md, Phase 4) ?>
 		<link rel="preload" href="<?php echo AssetLoader::getAssetUrl('client/UI/reactJs/UI.bundle.js'); ?>" as="script">
+		<?php endif; ?>
 
 		<!-- Shared fv design tokens (roadmap item 6): MUST load before every other stylesheet. -->
 		<link href="<?php echo AssetLoader::getAssetUrl('styles/tokens.css'); ?>" rel="stylesheet" type="text/css">
@@ -219,7 +221,9 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
         <script src="<?php echo AssetLoader::getAssetUrl('client/lib/jquery-ui-1.14.2.min.js'); ?>"></script>
         <!-- React UI bundle (ship window + system info) — ship-window redesign Stage 3.
              AssetLoader tag, so bundle-legacy.js skips it (same as game.php). -->
+        <?php if (!$useTsClient): // the TS client builds the React UI into its own entry (TYPESCRIPT_CLIENT_PLAN.md, Phase 4) ?>
         <script defer src="<?php echo AssetLoader::getAssetUrl('client/UI/reactJs/UI.bundle.js'); ?>"></script>
+        <?php endif; ?>
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 		
 		<!-- replaced by php include below

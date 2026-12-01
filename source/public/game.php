@@ -97,7 +97,9 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     <!-- jQuery stays a synchronous <script> (the inline bootstrap needs $ at parse time);
          preload it here so the browser fetches it in parallel rather than discovering it mid-head. -->
     <link rel="preload" href="<?php echo AssetLoader::getAssetUrl('client/lib/jquery-4.0.0.min.js'); ?>" as="script">
+    <?php if (!$useTsClient): // the TS client builds the React UI into its own entry (TYPESCRIPT_CLIENT_PLAN.md, Phase 4) ?>
     <link rel="preload" href="<?php echo AssetLoader::getAssetUrl('client/UI/reactJs/UI.bundle.js'); ?>" as="script">
+    <?php endif; ?>
     <?php $debug = (isset($_GET['debug']) || isset($_GET['DEBUG'])); ?>
     <?php if (!$debug): ?>
     <link rel="preload" href="<?php echo AssetLoader::getAssetUrl(ClientSelector::legacyBundle('game', $useTsClient)); ?>" as="script">
@@ -143,7 +145,9 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
          the legacy bundle (it reads window.THREE); document order + defer
          preserve that. -->
     <script defer src="<?php echo AssetLoader::getAssetUrl('client/lib/three.shim.bundle.js'); ?>"></script>
+    <?php if (!$useTsClient): // the TS client builds the React UI into its own entry (TYPESCRIPT_CLIENT_PLAN.md, Phase 4) ?>
     <script defer src="<?php echo AssetLoader::getAssetUrl('client/UI/reactJs/UI.bundle.js'); ?>"></script>
+    <?php endif; ?>
 	<!-- replaced by php include below
     <script src="static/ships.js"></script>
 	-->
@@ -284,7 +288,8 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 <!--	<script src="client/helper.js"></script>-->
     <?php if ($useTsClient): ?>
     <!-- TypeScript client (TYPESCRIPT_CLIENT_PLAN.md). A module script runs in document order with
-         the deferred scripts, so it runs after UI.bundle.js and before the legacy code below. -->
+         the deferred scripts, so it runs before the legacy code below. It also carries the React UI
+         (UIManager), which UI.bundle.js provides on the legacy page. -->
     <script type="module" src="<?php echo AssetLoader::getAssetUrl('client-ts/dist/game.js'); ?>"></script>
     <?php endif; ?>
     <?php if ($debug): ?>

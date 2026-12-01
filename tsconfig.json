@@ -16,8 +16,9 @@
         "resolveJsonModule": true,
         "verbatimModuleSyntax": true,
         "skipLibCheck": true,
-        "types": []
+        "types": [],
+        "jsx": "react-jsx"
     },
-    "include": ["source/public/client-ts/**/*.ts"],
+    "include": ["source/public/client-ts/**/*.ts", "source/public/client-ts/**/*.tsx"],
     "exclude": ["source/public/client-ts/dist"]
 }

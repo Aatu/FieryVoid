@@ -5,6 +5,6 @@
     "compilerOptions": {
         "types": ["node"]
     },
-    "include": ["./**/*.ts", "../../source/public/client-ts/**/*.ts"],
+    "include": ["./**/*.ts", "./**/*.tsx", "../../source/public/client-ts/**/*.ts", "../../source/public/client-ts/**/*.tsx"],
     "exclude": ["../../source/public/client-ts/dist"]
 }
