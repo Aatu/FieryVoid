@@ -4,6 +4,7 @@
 // UIManager, jQuery and the optional savedOrders / mineSweep / moveLock / officers modules are
 // read from window at call time.
 import { legacyPrototype } from '../legacyCompat';
+import type { GameData } from '../types/gamedata';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -40,7 +41,7 @@ export class phaseDirector {
         this.shipWindowManager = new window.ShipWindowManager(new window.UIManager(window.$("body")[0]));
     }
 
-    receiveGamedata(gamedata: Any, webglScene: Any): void {
+    receiveGamedata(gamedata: GameData, webglScene: Any): void {
         resolvePhaseStrategy.call(this, gamedata, webglScene);
     }
 
@@ -82,7 +83,7 @@ export class phaseDirector {
 
 legacyPrototype(phaseDirector, ['init', 'receiveGamedata', 'relayEvent', 'render', 'isAnimating']);
 
-function resolvePhaseStrategy(this: phaseDirector, gamedata: Any, scene: Any): void {
+function resolvePhaseStrategy(this: phaseDirector, gamedata: GameData, scene: Any): void {
     if (!gamedata.isPlayerInGame() || gamedata.replay || gamedata.status === "SURRENDERED" || gamedata.status === "FINISHED") {
         return activatePhaseStrategy.call(this, window.ReplayPhaseStrategy, gamedata, scene);
     }
@@ -107,7 +108,7 @@ function resolvePhaseStrategy(this: phaseDirector, gamedata: Any, scene: Any): v
     }
 }
 
-function activatePhaseStrategy(this: phaseDirector, phaseStrategy: Any, gamedata: Any, scene: Any, onDoneCallback?: Any): void {
+function activatePhaseStrategy(this: phaseDirector, phaseStrategy: Any, gamedata: GameData, scene: Any, onDoneCallback?: Any): void {
     if (this.phaseStrategy && this.phaseStrategy instanceof phaseStrategy) {
         this.phaseStrategy.update(gamedata);
         return;

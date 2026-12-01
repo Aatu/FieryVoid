@@ -5,6 +5,7 @@
 // legacy code named PhaseStrategy at call time, so those uses read window.PhaseStrategy. Ported by the
 // checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13).
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
+import type { GameData } from '../../types/gamedata';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -76,7 +77,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
 
     ReplayPhaseStrategy.prototype = Object.create(BasePhaseStrategy.prototype);
 
-    ReplayPhaseStrategy.prototype.activate = function (this: ReplayPhaseStrategy, shipIcons: Any, ewIconContainer: Any, ballisticIconContainer: Any, gamedata: Any, webglScene: Any, shipWindowManager: Any) {
+    ReplayPhaseStrategy.prototype.activate = function (this: ReplayPhaseStrategy, shipIcons: Any, ewIconContainer: Any, ballisticIconContainer: Any, gamedata: GameData, webglScene: Any, shipWindowManager: Any) {
         this.shipIconContainer = shipIcons;
         this.ewIconContainer = ewIconContainer;
         this.ewIconContainer.hide();
@@ -174,7 +175,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         return this;
     };
 
-    ReplayPhaseStrategy.prototype.update = function (this: ReplayPhaseStrategy, gamedata: Any) {
+    ReplayPhaseStrategy.prototype.update = function (this: ReplayPhaseStrategy, gamedata: GameData) {
         this.gamedata = gamedata;
         this.shipIconContainer.consumeGamedata(this.gamedata);
         this.ewIconContainer.consumeGamedata(this.gamedata, this.shipIconContainer);
@@ -218,7 +219,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         }
     };
 
-    ReplayPhaseStrategy.prototype.createReplayUI = function (this: ReplayPhaseStrategy, gamedata: Any) {
+    ReplayPhaseStrategy.prototype.createReplayUI = function (this: ReplayPhaseStrategy, gamedata: GameData) {
         this.replayUI = new window.ReplayUI(true, {
             playPause: toggleDirection.bind(this, true),
             back: toggleDirection.bind(this, false),

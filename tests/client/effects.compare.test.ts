@@ -186,7 +186,7 @@ describe('effects', () => {
         window.THREE = tsFake.THREE;
         window.Config = { HEX_SIZE: 50 };
         window.ShipIcon = FakeShipIcon as unknown as Window['ShipIcon']; // only instanceof matters here
-        window.gamedata = { playAudio: true };
+        window.gamedata = { playAudio: true } as unknown as Window['gamedata'];
         window.applyReplayPlaybackRate = ((a: { src: string }) => { tsLog.push(['playbackRate', a.src]); }) as unknown as Window['applyReplayPlaybackRate'];
         vi.stubGlobal('Audio', createAudioClass(tsLog));
         vi.spyOn(console, 'warn').mockImplementation((...a: unknown[]) => { tsLog.push(['warn', String(a[0])]); });

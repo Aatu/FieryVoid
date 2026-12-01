@@ -6,6 +6,7 @@
 // checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13).
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { ShipSystem } from '../../model/shipSystem';
+import type { GameData } from '../../types/gamedata';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -51,7 +52,7 @@ export function createPreFiringPhaseStrategy(BasePhaseStrategy: PhaseStrategyCon
         return true;
     };
 
-    PreFiringPhaseStrategy.prototype.activate = function (this: PreFiringPhaseStrategy, shipIcons: Any, ewIconContainer: Any, ballisticIconContainer: Any, gamedata: Any, webglScene: Any, shipWindowManager: Any) {
+    PreFiringPhaseStrategy.prototype.activate = function (this: PreFiringPhaseStrategy, shipIcons: Any, ewIconContainer: Any, ballisticIconContainer: Any, gamedata: GameData, webglScene: Any, shipWindowManager: Any) {
 
         this.changeAnimationStrategy(new window.IdleAnimationStrategy(shipIcons, gamedata.turn));
 

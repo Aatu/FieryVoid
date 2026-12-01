@@ -206,7 +206,7 @@ describe('line-of-sight drawing (compared as recorded THREE/canvas data)', () =>
             window.THREE = fake.THREE;
             window.webglScene = webglScene as unknown as Window['webglScene'];
             window.LosSprite = undefined;
-            window.gamedata = { blockedHexes: [] };
+            window.gamedata = { blockedHexes: [] } as unknown as Window['gamedata'];
             vi.spyOn(document, 'createElement').mockImplementation(fake.document.createElement as never);
         } else {
             world.THREE = fake.THREE;

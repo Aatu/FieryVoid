@@ -7,6 +7,7 @@ import { mathlib } from '../../mathlib';
 import type { Point } from '../../types/geometry';
 import type { ThreeObject } from '../../types/three';
 import type { Ship } from '../../model/ship';
+import type { GameData } from '../../types/gamedata';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -36,7 +37,7 @@ export class ShipIconContainer {
         this.scene = scene;
     }
 
-    consumeGamedata(gamedata: Any): void {
+    consumeGamedata(gamedata: GameData): void {
         setShips.call(this, gamedata.ships);
     }
 

@@ -6,6 +6,7 @@
 // Ported by the checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 14).
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { Ship } from '../../model/ship';
+import type { GameData } from '../../types/gamedata';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -126,7 +127,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
        of the three optional kinds - a reinforcement arriving through a jump point, a flight queued
        for a deploy-start hangar dock, an LCV queued for a rail - is mandatory, and the phase is not
        finishable until it is on the board. */
-    function onlyOptionalPlacementsRemain(gamedata?: Any) {
+    function onlyOptionalPlacementsRemain(gamedata: GameData) {
         for (let i in gamedata.ships) {
             let ship = gamedata.ships[i];
             if (!gamedata.isMyShip(ship)) continue;
@@ -706,7 +707,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         }).pop();
     }
 
-    function createSlotSprites(gamedata?: Any, scene?: Any) {
+    function createSlotSprites(gamedata: GameData, scene?: Any) {
         let myTeam = gamedata.getPlayerTeam();
         let enemyHoles: Any[] = [];
 
@@ -895,7 +896,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         };
     }
 
-    function validateAllDeployment(gamedata?: Any, deploymentSprites?: Any) {
+    function validateAllDeployment(gamedata: GameData, deploymentSprites?: Any) {
         for (let i in gamedata.ships) {
             let ship = gamedata.ships[i];
 

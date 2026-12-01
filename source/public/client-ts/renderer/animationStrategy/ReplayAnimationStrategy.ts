@@ -21,6 +21,7 @@ import type { ThreeObject } from '../../types/three';
 import { AnimationStrategy } from './AnimationStrategy';
 import type { Ship } from '../../model/ship';
 import type { FireOrder } from '../../types/entries';
+import type { GameData } from '../../types/gamedata';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -52,7 +53,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
     class ReplayAnimationStrategy extends AnimationStrategy {
         declare static type: { INFORMATIVE: number; PHASE: number; ALL: number };
 
-        constructor(gamedata: Any, shipIcons: Any, scene: ThreeObject, type?: number, ballisticIcons?: Any) {
+        constructor(gamedata: GameData, shipIcons: Any, scene: ThreeObject, type?: number, ballisticIcons?: Any) {
         super();
         this.shipIconContainer = shipIcons;
         this.ballisticIconContainer = ballisticIcons || null;

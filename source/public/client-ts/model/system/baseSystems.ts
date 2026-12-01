@@ -8,6 +8,7 @@
 
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
+import type { ShipList } from '../../types/gamedata';
 import type { Weapon } from '../shipSystem';
 import type { FireOrder } from '../../types/entries';
 
@@ -726,7 +727,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     //shipManager.getIniativeOrder, ranked on a projection instead of the loaded totals.
     CnC.getProjectedIniativeOrder = function (ship: Any, projection: Any) {
-    	let valid = window.gamedata.ships.filter(function (s: Any) {
+    	let valid: ShipList = window.gamedata.ships.filter(function (s: Any) {
     		return !window.shipManager.isDestroyed(s) && !window.gamedata.isTerrain(s.shipSizeClass, s.userid) && !s.mine && !(window.shipManager.getTurnDeployed(s) > window.gamedata.turn);
     	}).sort(function (a: Any, b: Any) {
     		let d = projection[a.id].iniative - projection[b.id].iniative;

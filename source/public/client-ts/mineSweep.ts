@@ -45,6 +45,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
 import type { MovementEntry } from './types/entries';
+import type { GameData } from './types/gamedata';
 type Any = any;
 
 export function createMineSweep() {
@@ -579,7 +580,7 @@ return {
 	   restored draft that begins with a unit's final hexes is kept - it only extends them; otherwise
 	   the final rows replace it, through Save Orders' own applyPlottedMoves (sparse assignedThrust,
 	   contraction, detach - Stage 7 T16). Spent on first use. */
-	onStrategyActivated: function onStrategyActivated(gd?: Any, strategy?: Any) {
+	onStrategyActivated: function onStrategyActivated(gd: GameData, strategy?: Any) {
 		if (strategy) window.mineSweep.strategy = strategy;
 
 		let pending = window.fvMineSweep;

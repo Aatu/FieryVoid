@@ -1,6 +1,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
+import type { GameData } from './types/gamedata';
 type Any = any;
 
 /*==========================================================================
@@ -131,7 +132,7 @@ return {
 	/* Called by PhaseDirector after every phase-strategy activation, after Save Orders' and Minesweeping Mode's restores (each
 	   REPLACES this turn's rows). game.php inlines this player's locked units as (window as Any).fvMoveLocks; a unit's rows come back unless
 	   what it holds already begins with them (a restored draft that only extends them). Spent on first use. */
-	onStrategyActivated: function onStrategyActivated(gd?: Any, strategy?: Any) {
+	onStrategyActivated: function onStrategyActivated(gd: GameData, strategy?: Any) {
 		let pending = (window as Any).fvMoveLocks;
 		if (!pending || !gd || !gd.gameid) return;
 		(window as Any).fvMoveLocks = null;

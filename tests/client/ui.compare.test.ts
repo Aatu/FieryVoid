@@ -206,7 +206,7 @@ describe('gameOptions', () => {
         const options = createGameOptions();
         window.gameOptions = options;
         window.webglScene = webglScene as unknown as Window['webglScene'];
-        window.gamedata = gamedata;
+        window.gamedata = gamedata as unknown as Window['gamedata'];
         vi.spyOn(window, 'dispatchEvent').mockImplementation(((e: CustomEvent) => { log.push(['event', e.type, toPlain(e.detail)]); return true; }) as never);
         const realJQuery = window.jQuery;
         window.jQuery = jq;
@@ -280,7 +280,7 @@ describe('gameOptions', () => {
             } else {
                 vi.spyOn(window, 'localStorage', 'get').mockReturnValue(throwing as unknown as Storage);
                 vi.spyOn(window, 'dispatchEvent').mockImplementation(((e: CustomEvent) => { log.push(e.type); return true; }) as never);
-                window.gamedata = { playAudio: 1 };
+                window.gamedata = { playAudio: 1 } as unknown as Window['gamedata'];
                 options = createGameOptions();
             }
             const result = [outcome(() => options.get('playSoundEffects')), outcome(() => options.set('playSoundEffects', false)), outcome(() => options.get('playSoundEffects'))];

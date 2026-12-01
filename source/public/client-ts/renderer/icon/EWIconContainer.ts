@@ -7,6 +7,7 @@
 // colours with THREE while loading, which the lobby (no THREE) must never do.
 import { legacyPrototype } from '../../legacyCompat';
 import type { ThreeObject } from '../../types/three';
+import type { GameData } from '../../types/gamedata';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -48,7 +49,7 @@ export function createEWIconContainer() {
             this.shipIconContainer = iconContainer;
         }
 
-        consumeGamedata(gamedata: Any): void {
+        consumeGamedata(gamedata: GameData): void {
             const ew = window.ew;
             this.ewIcons.forEach(function (ewIcon) {
                 ewIcon.used = false;

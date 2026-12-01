@@ -1216,9 +1216,9 @@ export function createReinforcementEntry() {
 
         let pickIndex = -1;
         for (let i = 0; i < rows.length; i++) {
-            if (rows[i].blocked) continue;
+            if (rows[i]!.blocked) continue;
             if (pickIndex === -1) pickIndex = i;
-            if (selectedId !== null && selectedId !== undefined && rows[i].ship.id == selectedId) {
+            if (selectedId !== null && selectedId !== undefined && rows[i]!.ship.id == selectedId) {
                 pickIndex = i;
                 break;
             }

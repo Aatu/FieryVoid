@@ -5,6 +5,7 @@
 // THREE, jQuery, Settings, StarField and mathlib are read from window at call time.
 import { legacyPrototype } from '../legacyCompat';
 import type { Point } from '../types/geometry';
+import type { GameData } from '../types/gamedata';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -79,7 +80,7 @@ export class webglScene {
         this.renderBurst = 4;
     }
 
-    init(canvasId: Any, element: Any, hexGridRenderer: Any, animationTimeline: Any, gamedata: Any, coordinateConverter: Any): void {
+    init(canvasId: Any, element: Any, hexGridRenderer: Any, animationTimeline: Any, gamedata: GameData, coordinateConverter: Any): void {
         const THREE = window.THREE;
         const jQuery = window.jQuery;
         this.element = element;
@@ -143,7 +144,7 @@ export class webglScene {
         _step('first render');
     }
 
-    receiveGamedata(gamedata: Any): void {
+    receiveGamedata(gamedata: GameData): void {
         if (!this.phaseDirector) {
             return;
         }

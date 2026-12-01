@@ -5,6 +5,7 @@
 // legacy code named PhaseStrategy at call time, so those uses read window.PhaseStrategy. Ported by the
 // checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13).
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
+import type { GameData } from '../../types/gamedata';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -32,7 +33,7 @@ export function createWaitingPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
 
     WaitingPhaseStrategy.prototype = Object.create(BasePhaseStrategy.prototype);
 
-    WaitingPhaseStrategy.prototype.activate = function (this: WaitingPhaseStrategy, shipIcons: Any, ewIconContainer: Any, ballisticIconContainer: Any, gamedata: Any, webglScene: Any, shipWindowManager: Any) {
+    WaitingPhaseStrategy.prototype.activate = function (this: WaitingPhaseStrategy, shipIcons: Any, ewIconContainer: Any, ballisticIconContainer: Any, gamedata: GameData, webglScene: Any, shipWindowManager: Any) {
 
         this.changeAnimationStrategy(new window.IdleAnimationStrategy(shipIcons, gamedata.turn));
 

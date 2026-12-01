@@ -18,6 +18,7 @@ import { Offset } from '../../../model/hexagon/Offset';
 import type { Point } from '../../../types/geometry';
 import type { ThreeObject } from '../../../types/three';
 import type { AnimationConstructor } from './Animation';
+import type { GameData } from '../../../types/gamedata';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -74,7 +75,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         declare animations: Any[];
         declare systemDestroyedEffect: Any;
 
-        constructor(ship: Any, shipIconContainer: Any, particleEmitterContainer: ThreeObject, gamedata: Any, time: number, scene: ThreeObject, movementAnimations: Any, logAnimation: Any, prefire = false, opts: FireOpts = {}) {
+        constructor(ship: Any, shipIconContainer: Any, particleEmitterContainer: ThreeObject, gamedata: GameData, time: number, scene: ThreeObject, movementAnimations: Any, logAnimation: Any, prefire = false, opts: FireOpts = {}) {
             super();
 
             this.gamedata = gamedata;

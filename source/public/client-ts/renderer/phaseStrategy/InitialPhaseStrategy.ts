@@ -6,6 +6,7 @@
 // checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13).
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { ShipSystem } from '../../model/shipSystem';
+import type { GameData } from '../../types/gamedata';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -48,14 +49,14 @@ export function createInitialPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
         return true;
     };
 
-    InitialPhaseStrategy.prototype.update = function (this: InitialPhaseStrategy, gamedata: Any) {
+    InitialPhaseStrategy.prototype.update = function (this: InitialPhaseStrategy, gamedata: GameData) {
         window.PhaseStrategy.prototype.update.call(this, gamedata);
         if (this.selectedShip) {
             this.ewIconContainer.showForShip(this.selectedShip);
         }
     };
 
-    InitialPhaseStrategy.prototype.activate = function (this: InitialPhaseStrategy, shipIcons: Any, ewIconContainer: Any, ballisticIconContainer: Any, gamedata: Any, webglScene: Any, shipWindowManager: Any) {
+    InitialPhaseStrategy.prototype.activate = function (this: InitialPhaseStrategy, shipIcons: Any, ewIconContainer: Any, ballisticIconContainer: Any, gamedata: GameData, webglScene: Any, shipWindowManager: Any) {
         window.shipManager.power.repeatLastTurnPower();
         //WALKERS §3.18 (Stage 20): an abduction that took hold last turn is re-declared. After the power
         //copy on purpose - a drive left offline must read offline - and before the icons and windows draw.
@@ -245,7 +246,7 @@ export function createInitialPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
         if (!window.gamedata.showLoS) this.showShipTooltip(ship, payload, menu, false);
     };
 
-    InitialPhaseStrategy.prototype.createReplayUI = function (this: InitialPhaseStrategy, gamedata: Any) {
+    InitialPhaseStrategy.prototype.createReplayUI = function (this: InitialPhaseStrategy, gamedata: GameData) {
         if (gamedata.turn === 1) {
             return;
         }

@@ -8,6 +8,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
+import type { ShipList } from './types/gamedata';
 type Any = any;
 
 export function createGamedata() {
@@ -572,7 +573,7 @@ return {
     // wraps it for sprite overlays (linear space). Uses teamBaseColors for an
     // exactly-2-team game (so it matches the 2-team relative mine/ally/enemy
     // scheme elsewhere in this file) and teamBaseColorsMultiTeam otherwise.
-    getTeamColorRGB: function getTeamColorRGB(team?: Any) {
+    getTeamColorRGB: function getTeamColorRGB(team?: Any): [number, number, number] {
         let palette = window.gamedata.getDistinctTeamCount() === 2
             ? window.gamedata.teamBaseColors
             : window.gamedata.teamBaseColorsMultiTeam;
@@ -601,7 +602,7 @@ return {
     // Darken them toward black for IniGUI use only, leaving sprites/combat log
     // on the full-strength palette. Returns integer sRGB [r,g,b].
     INI_TEAM_DARKEN: 0.65,
-    getIniTeamColorRGB: function getIniTeamColorRGB(team?: Any) {
+    getIniTeamColorRGB: function getIniTeamColorRGB(team?: Any): [number, number, number] {
         let rgb = window.gamedata.getTeamColorRGB(team);
         let f = window.gamedata.INI_TEAM_DARKEN;
         return [
@@ -625,7 +626,7 @@ return {
     // whole point is that every team ends up equally bright. Returns integer sRGB [r,g,b].
     MUTED_TEAM_SAT: 0.40,
     MUTED_TEAM_LIGHT: 0.68,
-    getMutedTeamColorRGB: function getMutedTeamColorRGB(team?: Any) {
+    getMutedTeamColorRGB: function getMutedTeamColorRGB(team?: Any): [number, number, number] {
         let rgb = window.gamedata.getTeamColorRGB(team);
         let r = rgb[0] / 255, g = rgb[1] / 255, b = rgb[2] / 255;
         let max = Math.max(r, g, b), min = Math.min(r, g, b);
@@ -690,7 +691,7 @@ return {
     // list. Change one, recompute the other (blend --fv-own/-ally/-enemy toward
     // --fv-own-bright/-ally-bright/-enemy-bright by the same factor).
     MID_TEAM_MIX: 0.55,
-    getMidTeamColorRGB: function getMidTeamColorRGB(team?: Any) {
+    getMidTeamColorRGB: function getMidTeamColorRGB(team?: Any): [number, number, number] {
         let toned = window.gamedata.getMutedTeamColorRGB(team);
         let raw = window.gamedata.getTeamColorRGB(team);
         let m = window.gamedata.MID_TEAM_MIX;
@@ -810,7 +811,7 @@ return {
     // only the relative arm would have broken. Now matches getShipLogColorCss exactly;
     // the two are no longer allowed to diverge.
     getFleetHeaderColorRGB: function getFleetHeaderColorRGB(slot?: Any) {
-        let rgb;
+        let rgb: [number, number, number];
         if (window.gamedata.isPlayerInGame() && window.gamedata.getDistinctTeamCount() === 2) {
             if (parseInt(slot.playerid, 10) === parseInt(window.gamedata.thisplayer, 10)) {
                 rgb = [50, 205, 50];    // --fv-own-bright   #32cd32 (mine)
@@ -1411,7 +1412,7 @@ return {
                     + "called in: ";
                 html += "<br>";
                 for (let s = 0; s < strandedReinforcements.length; s++) {
-                    html += window.gamedata.shipNameSpan(strandedReinforcements[s]);
+                    html += window.gamedata.shipNameSpan(strandedReinforcements[s]!);
                     html += "<br>";
                 }
                 html += "<br>";
@@ -2508,7 +2509,7 @@ getActiveShipName: function getActiveShipName() {
         ini_gui.appendChild(topicDiv);
 
         //var allShips = gamedata.ships;
-        let ships = window.gamedata.ships.filter(function (ship: Ship) {
+        let ships: ShipList = window.gamedata.ships.filter(function (ship: Ship) {
             return !window.shipManager.isDestroyed(ship)
                 && !window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)
                 && !ship.mine

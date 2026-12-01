@@ -2485,7 +2485,7 @@ return {
 
 			for (let i in window.gamedata.ships) {
 				if (window.gamedata.ships[i].id == id) {
-					window.gamedata.ships.splice(i, 1);
+					window.gamedata.ships.splice(i as Any, 1); // TYPE-ODDITY: a for...in key (string)
 					break;
 				}
 			}
@@ -3422,7 +3422,7 @@ return {
 		container.toggleClass("lb-teams-grid--multi", teams.length > 2);
 		container.find(".team-section").each(function (this: Any) {
 			let team = parseInt(window.$(this).attr("data-team-id"), 10);
-			this.style.setProperty("--rail", "rgb(" + window.gamedata.getLobbyTeamColor(team).join(",") + ")");
+			this.style.setProperty("--rail", "rgb(" + window.gamedata.getLobbyTeamColor(team)!.join(",") + ")");
 		});
 
 		let total = 0, filled = 0, ready = 0;
@@ -5348,6 +5348,7 @@ return {
 	refreshSavedFleets: function refreshSavedFleets() {
 		window.ajaxInterface.getSavedFleets(function (fleets: Any) {
 			cachedFleets = fleets;
+			// @ts-expect-error -- legacy passes an extra argument
 			window.gamedata.populateFleetDropdown(cachedFleets);
 		});
 	},
@@ -5417,6 +5418,7 @@ return {
 				const newStatus = fleet.isPublic ? 0 : 1;
 				(window.confirm as Any).confirm(
 					"Are you sure you wish to change this fleet's availability?",
+					// @ts-expect-error -- legacy passes an extra argument
 					() => window.gamedata.changeFleetPublic(fleet.id, newStatus)
 				);
 			});
@@ -5827,6 +5829,7 @@ return {
 				}
 
 				fleetDropdownButton.textContent = 'LOAD A FLEET';
+				// @ts-expect-error -- legacy passes an extra argument
 				window.gamedata.populateFleetDropdown(cachedFleets);
 				(window.confirm as Any).fleetNotice("Fleet availability changed to " + setting + ".");
 			} else {
@@ -5842,6 +5845,7 @@ return {
 			if (response && response.success) {
 				// ✅ Only update UI after server confirms deletion
 				cachedFleets = cachedFleets.filter((f: Any) => f.id !== listId);
+				// @ts-expect-error -- legacy passes an extra argument
 				window.gamedata.populateFleetDropdown(cachedFleets);
 
 				(window.confirm as Any).fleetNotice(fleetName + " deleted.");

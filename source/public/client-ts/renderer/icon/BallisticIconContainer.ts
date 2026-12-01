@@ -18,6 +18,7 @@ import type { HexCoord, Point } from '../../types/geometry';
 import type { Ship } from '../../model/ship';
 import type { ShipSystem } from '../../model/shipSystem';
 import type { FireOrder } from '../../types/entries';
+import type { GameData } from '../../types/gamedata';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -84,7 +85,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		this.enemyLinesVisible = false;
 	} as unknown as BallisticIconContainerConstructor;
 
-	BallisticIconContainer.prototype.consumeGamedata = function (this: BallisticIconContainer, gamedata: Any, iconContainer: Any, replayData: Any = null) {
+	BallisticIconContainer.prototype.consumeGamedata = function (this: BallisticIconContainer, gamedata: GameData, iconContainer: Any, replayData: Any = null) {
 		this.ballisticIcons.forEach(icon => {
 			if (gamedata.gamephase !== 1) icon.launchPosition = [];
 			icon.used = false;
@@ -456,7 +457,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 	const TERRAIN_KEY_PREFIX = 'terrain:';
 
-	function generateTerrainHexes(this: BallisticIconContainer, gamedata: Any) {
+	function generateTerrainHexes(this: BallisticIconContainer, gamedata: GameData) {
 		gamedata.ships.filter((ship: Ship) => ((ship.Enormous && ship.shipSizeClass == 5) || isFieldTerrain(ship)) && !window.shipManager.isDestroyed(ship) && !isUnplacedTerrain(ship)).forEach((ship: Any) => {
 			const position = window.shipManager.getShipPosition(ship);
 			const move = window.shipManager.movement.getLastCommitedMove(ship);
@@ -496,7 +497,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   hexes used to be switched off in Deployment altogether). PhaseStrategy.onShipMovementChanged
 	   calls this instead. Marks and sweeps only the terrain keys, as refreshSensorChargeCourses does
 	   its own, so ballistics and every other overlay are left alone. The caller requests the frame. */
-	BallisticIconContainer.prototype.refreshTerrainHexes = function (this: BallisticIconContainer, gamedata: Any) {
+	BallisticIconContainer.prototype.refreshTerrainHexes = function (this: BallisticIconContainer, gamedata: GameData) {
 		const isTerrainKey = (key: Any) => key.startsWith(TERRAIN_KEY_PREFIX);
 
 		this.sceneObjects.forEach((entry, key) => {
@@ -665,7 +666,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		return mesh;
 	}
 
-	function generateDustZone(this: BallisticIconContainer, gamedata: Any) {
+	function generateDustZone(this: BallisticIconContainer, gamedata: GameData) {
 		const zone = gamedata.rules && gamedata.rules.dustZone;
 		if (!zone) return;
 
@@ -760,7 +761,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		return nebulaCanvas;
 	}
 
-	function generateNebula(this: BallisticIconContainer, gamedata: Any) {
+	function generateNebula(this: BallisticIconContainer, gamedata: GameData) {
 		if (!(gamedata.rules && gamedata.rules.nebula)) return;
 
 		syncSceneObject.call(this, NEBULA_KEY, 'full', () => {
@@ -871,7 +872,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		return emStormCanvas;
 	}
 
-	function generateEMStorm(this: BallisticIconContainer, gamedata: Any) {
+	function generateEMStorm(this: BallisticIconContainer, gamedata: GameData) {
 		if (!(gamedata.rules && gamedata.rules.emStorm)) return;
 
 		syncSceneObject.call(this, EM_STORM_KEY, 'full', () => {
@@ -908,7 +909,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   ⚠️ Teams are not distinguished here (the shape is the information, and each cluster belongs
 	   to one fleet anyway); anything that needs to know WHOSE field a hex is reads
 	   gamedata.edfHexes, which is team-tagged and is what every actual rule uses. */
-	function generateEdfNetHexes(this: BallisticIconContainer, gamedata: Any) {
+	function generateEdfNetHexes(this: BallisticIconContainer, gamedata: GameData) {
 		//⭐ THE LIVE PREVIEW WINS WHEN THERE IS ONE. PhaseStrategy.syncEdfNetPreview recomputes the
 		//field from PLOTTED positions while the player is moving, so the corridors and the filled
 		//area form as the ship is dragged rather than a commit later (user request, 2026-09-05).
@@ -943,7 +944,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 	   Returns whether anything actually changed, so the caller can decide whether to wake the
 	   idle-gated render loop (trap 10) rather than requesting a frame on every mouse move. */
-	BallisticIconContainer.prototype.refreshEdfNetHexes = function (this: BallisticIconContainer, gamedata: Any) {
+	BallisticIconContainer.prototype.refreshEdfNetHexes = function (this: BallisticIconContainer, gamedata: GameData) {
 		const before = new Map();
 
 		//Clear the claim on this prefix only, and remember what each cluster looked like.
@@ -1242,7 +1243,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   enemy's payload for the turn it was declared on, and getCoursePlan drops a waypoint whose
 	   hex will not parse. An enemy course therefore resolves to an empty plan by construction
 	   rather than by a rule this file has to remember to apply. */
-	function generateSensorChargeCourses(this: BallisticIconContainer, gamedata: Any) {
+	function generateSensorChargeCourses(this: BallisticIconContainer, gamedata: GameData) {
 		if (!window.SensorChargeTransceiver) return; //no such weapon loaded in this build
 
 		gamedata.ships.forEach((ship: Any) => {
@@ -1338,7 +1339,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 	   The caller does not have to request a frame: every path that reaches this one goes through
 	   webglScene.customEvent, which calls requestRender() itself. */
-	BallisticIconContainer.prototype.refreshSensorChargeCourses = function (this: BallisticIconContainer, gamedata: Any) {
+	BallisticIconContainer.prototype.refreshSensorChargeCourses = function (this: BallisticIconContainer, gamedata: GameData) {
 		//⚠️ EVERY PREFIX THIS FEATURE OWNS, or the one left out is the one that smears: a marker
 		//whose waypoint has just been withdrawn, or a figure label for a course that shrank.
 		const isCourseKey = (key: Any) => SCT_KEY_PREFIXES.some(prefix => key.startsWith(prefix));
@@ -1403,7 +1404,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   Jump Points are drawn FIRST so that when a pending arrival and an arriving unit claim the
 	   same hex, the Jump Point wins: the arriving unit is already visible as itself, while the
 	   pending one has nothing else on the map to represent it. */
-	function generateReinforcementHexes(this: BallisticIconContainer, gamedata: Any, claimed: Any) {
+	function generateReinforcementHexes(this: BallisticIconContainer, gamedata: GameData, claimed: Any) {
 		if (gamedata.gamephase == -1) return;
 
 		claimed = claimed || new Set();   //shared with generateExitHexes - see consumeGamedata
@@ -1436,7 +1437,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   No committed deploy move means no marker, which is exactly what keeps unplaced units and
 	   flights queued for a hangar deploy-start dock (they go into a bay, not onto the board) off
 	   the map. */
-	function generateJumpPointHexes(this: BallisticIconContainer, gamedata: Any, claimed: Any) {
+	function generateJumpPointHexes(this: BallisticIconContainer, gamedata: GameData, claimed: Any) {
 		gamedata.ships
 			.filter((ship: Any) => window.shipManager.getTurnDeployed(ship) == gamedata.turn + 1)
 			.filter((ship: Any) => !window.shipManager.isDestroyed(ship) && !ship.removed)
@@ -1564,7 +1565,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   ⚠️ Its own sweep rather than a line inside createBallisticIcon, for the reason
 	   generateJumpPointArrows gives: an existing ballistic icon is UPDATED, not rebuilt, on later
 	   polls, so a syncSceneObject call in there would run once and then let prune reclaim it. */
-	function generateExitHexes(this: BallisticIconContainer, gamedata: Any, orders: Any, claimed: Any) {
+	function generateExitHexes(this: BallisticIconContainer, gamedata: GameData, orders: Any, claimed: Any) {
 		/* ⭐ STAGE 9 EFFICIENCY GATE (user request 2026-08-29). This runs on EVERY ballistic redraw,
 		   and its second half walks gamedata.slots looking for republished hexes that can only exist
 		   in a game with the rule. `orders` is already empty without it (no unit can be in

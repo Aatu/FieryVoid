@@ -6,6 +6,7 @@
 // checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13).
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { Ship } from '../../model/ship';
+import type { GameData } from '../../types/gamedata';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -50,7 +51,7 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
 
     MovementPhaseStrategy.prototype = Object.create(BasePhaseStrategy.prototype);
 
-    MovementPhaseStrategy.prototype.update = function (this: MovementPhaseStrategy, gamedata: Any) {
+    MovementPhaseStrategy.prototype.update = function (this: MovementPhaseStrategy, gamedata: GameData) {
 
         doForcedMovementForActiveShip();
         window.PhaseStrategy.prototype.update.call(this, gamedata);
@@ -69,7 +70,7 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
         this.refreshNotMovedMarkers();
     };
 
-    MovementPhaseStrategy.prototype.activate = function (this: MovementPhaseStrategy, shipIcons: Any, ewIconContainer: Any, ballisticIconContainer: Any, gamedata: Any, webglScene: Any, shipWindowManager: Any) {
+    MovementPhaseStrategy.prototype.activate = function (this: MovementPhaseStrategy, shipIcons: Any, ewIconContainer: Any, ballisticIconContainer: Any, gamedata: GameData, webglScene: Any, shipWindowManager: Any) {
         this.changeAnimationStrategy(new window.IdleAnimationStrategy(shipIcons, gamedata.turn));
 
 
@@ -291,7 +292,7 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
         return true;
     }
 
-    function isMovementReady(gamedata: Any) {
+    function isMovementReady(gamedata: GameData) {
         return gamedata.getMyActiveShips().every(function (ship: Any) {
             return window.shipManager.movement.isMovementReady(ship);
         });

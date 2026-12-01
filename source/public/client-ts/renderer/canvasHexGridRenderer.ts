@@ -6,6 +6,7 @@
 // Not ported: the legacy file's private offsetHexgrid() and fadeHexgrid(). Nothing calls them (both
 // only appear in comments). They stay in the legacy file's git history.
 import { legacyBareGlobal, legacyPrototype } from '../legacyCompat';
+import type { GameData } from '../types/gamedata';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -16,7 +17,7 @@ export class canvasHexGridRenderer {
     declare graphics: Any;
     declare deployment: Any;
 
-    constructor(hexgrid: Any, gamedata: Any, graphics: Any, deployment: Any) {
+    constructor(hexgrid: Any, gamedata: GameData, graphics: Any, deployment: Any) {
         this.hexgrid = hexgrid;
         this.gamedata = gamedata;
         this.graphics = graphics;
@@ -48,7 +49,7 @@ export class canvasHexGridRenderer {
 
 legacyPrototype(canvasHexGridRenderer, ['renderHexGridOnCanvas']);
 
-function drawHexGrid(canvas: Any, graphics: Any, gamedata: Any, hexWidth: Any, hexHeight: Any, hexLength: Any): void {
+function drawHexGrid(canvas: Any, graphics: Any, gamedata: GameData, hexWidth: Any, hexHeight: Any, hexLength: Any): void {
 
     const hl = hexLength * gamedata.zoom;
     const a = hl * 0.5;

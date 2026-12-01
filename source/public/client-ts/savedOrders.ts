@@ -57,6 +57,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
 import type { Weapon } from './model/shipSystem';
+import type { GameData } from './types/gamedata';
 type Any = any;
 
 export function createSavedOrders() {
@@ -402,7 +403,7 @@ return {
 		window.savedOrders.refreshPanel();
 	},
 
-	applyPending: function applyPending(gd?: Any, strategy?: Any) {
+	applyPending: function applyPending(gd: GameData, strategy?: Any) {
 		//Before parseServerData has run there is no phase to compare with - wait for the
 		//activation that has one rather than spending the draft on this one.
 		if (!gd || !gd.gameid) return;

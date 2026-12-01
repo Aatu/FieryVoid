@@ -14,6 +14,7 @@
 //   calls it.
 import { legacyAssignBareGlobal, legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
+import type { ShipList } from './types/gamedata';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -1082,7 +1083,7 @@ export function createShipManager() {
         let order = 0;
 
         // Filter and SORT by initiative before calculating order - DK 04/26
-        let validShips = window.gamedata.ships.filter(function (s: Any) {
+        let validShips: ShipList = window.gamedata.ships.filter(function (s: Any) {
             return !window.shipManager.isDestroyed(s) && !window.gamedata.isTerrain(s.shipSizeClass, s.userid) && !s.mine && !(window.shipManager.getTurnDeployed(s) > window.gamedata.turn);
         }).sort(function (a: Any, b: Any) {
             if (a.iniative > b.iniative) return 1;

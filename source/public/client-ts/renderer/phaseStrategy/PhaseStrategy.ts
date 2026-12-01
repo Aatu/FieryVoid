@@ -10,6 +10,7 @@ import type { HexCoord } from '../../types/geometry';
 import type { Ship } from '../../model/ship';
 import type { ShipSystem, Weapon } from '../../model/shipSystem';
 import type { MovementEntry } from '../../types/entries';
+import type { GameData } from '../../types/gamedata';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
@@ -334,7 +335,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         return Boolean(this.animationStrategy && this.animationStrategy.isAnimating());
     };
 
-    PhaseStrategy.prototype.update = function (this: PhaseStrategy, gamedata: Any) {
+    PhaseStrategy.prototype.update = function (this: PhaseStrategy, gamedata: GameData) {
         this.gamedata = gamedata;
         this.consumeGamedata();
         //this.refreshModifiedShips(); //Fix was actually server side, so comment this out for now in case sueful later - DK.
@@ -365,7 +366,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         }
     };*/
 
-    PhaseStrategy.prototype.activate = function (this: PhaseStrategy, shipIcons: Any, ewIconContainer: Any, ballisticIconContainer: Any, gamedata: Any, webglScene: Any, shipWindowManager: Any, doneCallback: Any) {
+    PhaseStrategy.prototype.activate = function (this: PhaseStrategy, shipIcons: Any, ewIconContainer: Any, ballisticIconContainer: Any, gamedata: GameData, webglScene: Any, shipWindowManager: Any, doneCallback: Any) {
         this.shipIconContainer = shipIcons;
         this.ewIconContainer = ewIconContainer;
         this.ballisticIconContainer = ballisticIconContainer;
@@ -1720,7 +1721,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         }
     };
 
-    PhaseStrategy.prototype.createReplayUI = function (this: PhaseStrategy, gamedata: Any) {
+    PhaseStrategy.prototype.createReplayUI = function (this: PhaseStrategy, gamedata: GameData) {
         this.replayUI = new window.ReplayUI().activate();
     };
 
