@@ -58,6 +58,7 @@ export interface ShipIcon {
     shipSprite: Any;
     shipEWSprite: Any;
     ShipSelectedSprite: Any;
+    hasPriorSyncedAnimation?: boolean; // client-set by ReplayAnimationStrategy on a pod that detaches; read with `|| false`
     ShipSideSprite: Any;
     shipDirectionOfMovementSprite: Any;
     shipDirectionOfProwSprite: Any;

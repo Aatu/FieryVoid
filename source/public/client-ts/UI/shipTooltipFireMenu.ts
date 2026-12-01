@@ -21,7 +21,7 @@ export interface ShipTooltipFireMenuConstructor {
 
 export function createShipTooltipFireMenu(ShipTooltipMenu: ShipTooltipMenuConstructor, target: Window): ShipTooltipFireMenuConstructor {
 
-    const ShipTooltipFireMenu = function ShipTooltipFireMenu(this: ShipTooltipFireMenu, selectedShip: Ship, targetedShip: Any, turn: Any) {
+    const ShipTooltipFireMenu = function ShipTooltipFireMenu(this: ShipTooltipFireMenu, selectedShip: Ship, targetedShip: Ship, turn: number) {
         ShipTooltipMenu.call(this, selectedShip, targetedShip, turn);
 		let movement = window.shipManager.movement.getLastCommitedMove(targetedShip);
         this.hexagon = new window.hexagon.Offset(movement.position);
@@ -306,7 +306,7 @@ export function createShipTooltipFireMenu(ShipTooltipMenu: ShipTooltipMenuConstr
             //Stage 16.5: a cannotLaunch wreck (fighter destroyed landing on a
             //damaged catapult) occupies the bay but can never relaunch — it
             //doesn't count as launchable craft.
-            let hasLaunchableCraft = sys.hangarUsage.some(function (e: Any) { return e && !e.cannotLaunch; });
+            let hasLaunchableCraft = sys.hangarUsage.some(function (e) { return e && !e.cannotLaunch; });
             if (!hasLaunchableCraft) continue;
             //A catapult launches its loaded fighter regardless of output budget
             //or damage (no shared launch+land budget), so skip the budget gate.
@@ -711,7 +711,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         }
 
         // Mirrors HangarOps::isCustomCombatCategory (PHP) — canonical body in HangarShared.
-        function isCustomCombatCategory(category: Any) { return window.HangarShared.isCustomCombatCategory(category); }
+        function isCustomCombatCategory(category: string) { return window.HangarShared.isCustomCombatCategory(category); }
 
         // Mirrors HangarOps::categoryCapRemaining (PHP). Per-CARRIER cap for a custom
         // combat category: ship.fighters[category] minus docked (entries stamped

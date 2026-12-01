@@ -7,6 +7,7 @@ import { inheritLegacyConstructor, legacyPrototype } from '../../../legacyCompat
 import type { Point } from '../../../types/geometry';
 import type { ThreeObject } from '../../../types/three';
 import type { AnimationConstructor } from './Animation';
+import type { ShipIcon } from '../../icon/ShipIcon';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -18,7 +19,7 @@ export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
         declare static playExplosionSound: () => void;
 
         declare time: number;
-        declare shipIcon: Any;
+        declare shipIcon: ShipIcon;
         declare fadeoutTime: number;
         declare fadeoutDuration: number;
         declare currentOpacity: number;
@@ -30,7 +31,7 @@ export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
         declare duration: number;
         declare explosion: Any;
 
-        constructor(time: number, shipIcon: Any, emitterContainer: ThreeObject, movementAnimations: Any) {
+        constructor(time: number, shipIcon: ShipIcon, emitterContainer: ThreeObject, movementAnimations: Any) {
             super();
             this.time = time;
             this.shipIcon = shipIcon;
@@ -121,7 +122,7 @@ export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
        shift, a Gravity Well's pull) blows up where that left it. The movement animation alone stops where its own
        movement ended - which put a unit dragged into a well exploding one hex short of it. Same rule as
        AllWeaponFireAgainstShipAnimation's Firing-phase position. */
-    function getDestroyedPosition(shipIcon: Any, time: number, movementAnimations: Any): Point {
+    function getDestroyedPosition(shipIcon: ShipIcon, time: number, movementAnimations: Any): Point {
         if (shipIcon.preFireMovements && shipIcon.preFireMovements.length > 0) {
             const lastMove = shipIcon.preFireMovements[shipIcon.preFireMovements.length - 1];
             return coordinateConverter.fromHexToGame(lastMove.position);

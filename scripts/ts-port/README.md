@@ -142,6 +142,9 @@ parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
    `calls=SEEN/NAMED` shows how many calls of that name it saw. Review, then give lobby-loaded files `ShipBlueprint`
    for `Ship` (the compiler's errors show which bodies read game-only fields), apply with 13, then 25. Rerun after a
    round: newly typed parameters type their own call sites (session 25: 474 then 51 more).
+   `--any-args FILE` (types session 26): every `any` argument run B found, as `file:line:col<TAB>callee#param<TAB>argument
+   text`, to rank what feeds `any` into parameters, e.g. `awk -F'\t' '{print $2}' FILE | sort | uniq -c | sort -rn` (by
+   callee) or the same over `$3` (by expression).
 25. `node scripts/ts-port/revert-on-errors.mjs F.json REVERTED.txt` (types session 25) - after applying F.json, puts
    `Any` back on the entries the compiler objects to (the nearest entry whose function spans the error line and whose
    name is on it), round after round; prints the errors it can't pin on an entry, for a fix by hand. Then remove

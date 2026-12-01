@@ -31,6 +31,7 @@ export interface GameRules {
     dustAndMeteors?: Any; // provisional: terrain rules
     dustZone?: Any; // provisional: terrain rules
     terrainLayout?: Any; // provisional: terrain rules
+    terrainDrift?: Record<string, number>; // TerrainDriftRule: {asteroids: 1, meteors: 1}, only the kinds ticked; not in the local data
     friendlyFire?: number; // not in the local data; compared to 1 (FriendlyFireRule)
     fleetTest?: number; // not in the local data; compared to 1 (FleetTestRule)
 }

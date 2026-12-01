@@ -9,6 +9,7 @@ import type { ThreeObject } from '../../types/three';
 import type { Ship } from '../../model/ship';
 import type { GameData } from '../../types/gamedata';
 import type { ShipIcon } from './ShipIcon';
+import { valueAt } from '../../model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -42,12 +43,12 @@ export class ShipIconContainer {
         setShips.call(this, gamedata.ships);
     }
 
-    getByShip(ship: Ship): Any {
-        return this.iconsAsObject[ship.id];
+    getByShip(ship: Ship): ShipIcon {
+        return valueAt(this.iconsAsObject, ship.id); // TYPE-ODDITY: undefined for a ship without an icon
     }
 
-    getById(id: unknown): Any {
-        return this.iconsAsObject[id as string];
+    getById(id: unknown): ShipIcon {
+        return valueAt(this.iconsAsObject, id as string);
     }
 
     onEvent(name: string, payload: unknown): void {
@@ -72,8 +73,8 @@ export class ShipIconContainer {
         return Boolean(this.iconsAsObject[shipId as string]);
     }
 
-    getIconById(shipId: unknown): Any {
-        return this.iconsAsObject[shipId as string];
+    getIconById(shipId: unknown): ShipIcon {
+        return valueAt(this.iconsAsObject, shipId as string);
     }
 
     getIconsInProximity(payload: { hex: Any; game: Point }): Any[] {
@@ -133,7 +134,7 @@ export class ShipIconContainer {
         }, this);
     }
 
-    getHexOffset(icon: Any): Point | null {
+    getHexOffset(icon: ShipIcon): Point | null {
         const shipManager = window.shipManager;
         const lastMove = icon.getLastMovement();
         const hex = lastMove.position;

@@ -20,7 +20,7 @@ export interface ShipTooltipInitialOrdersMenuConstructor {
 
 export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipMenuConstructor): ShipTooltipInitialOrdersMenuConstructor {
 
-    const ShipTooltipInitialOrdersMenu = function ShipTooltipInitialOrdersMenu(this: ShipTooltipInitialOrdersMenu, selectedShip: Ship, targetedShip: Any, turn: Any, hexagon: Any) {
+    const ShipTooltipInitialOrdersMenu = function ShipTooltipInitialOrdersMenu(this: ShipTooltipInitialOrdersMenu, selectedShip: Ship, targetedShip: Ship, turn: number, hexagon: Any) {
         ShipTooltipMenu.call(this, selectedShip, targetedShip, turn);
         this.hexagon = hexagon;
     } as unknown as ShipTooltipInitialOrdersMenuConstructor;

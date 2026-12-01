@@ -22,8 +22,10 @@ export interface ShipSystemData {
     systems?: ShipSystem[] | PhpMap<ShipSystem>; // fighter craft only: the craft's weapons (array or id-keyed object)
     // Class-specific fields (types session 11: read on a system whose class the code checked by name or flag first).
     firingModes?: Record<string, Any>; // weapons (required on Weapon)
-    AAtotal?: number; // marine/boarding systems
-    eliteMarines?: boolean;
+    AAtotal: number; // marine/boarding systems only; lobbyEnhancements adds to it unguarded in its name-checked branch
+    eliteMarines?: boolean | number; // TYPE-ODDITY: true from the server; lobbyEnhancements' ELT_MRN sets the bought count
+    bombHangarIndex?: number | null; // bombs and their launchers (multi-bay hangars); read guarded through system- and weapon-named variables
+    variable?: boolean; // boostable systems with a variable output; the blueprint compactor strips it when false
     ammoCountArray?: Record<string, number>; // ammo magazines
     ammoSizeArray?: Record<string, number>;
     baseOutput?: number;
@@ -34,7 +36,7 @@ export interface ShipSystemData {
     warLeaderOrder?: string | null; // client-set by officers.ts on the C&C: the War Leader's taunt / anticipate order
     warLeaderPick?: Any; // client-set by officers.ts on the C&C: { ability, unit } or null
     luckyOrder?: Any; // client-set by officers.ts on the C&C: the Lucky Captain's ability
-    rangeSetting?: number;
+    rangeSetting: number; // mine controllers only; lobbyEnhancements adds to it unguarded in its name-checked branch
     jumpAccelerated?: boolean; // jump engines
     fleetCheckCategory?: string; // e.g. "Mapmaker Probes"
     shipsDocked?: DockedShipRecord[]; // docking bays
@@ -56,7 +58,7 @@ export interface ShipSystemData {
     active?: boolean;
     allowedFighterClasses?: Any[];
     alwaysoverloading?: boolean;
-    ammunition?: number;
+    ammunition: number; // ammunition-carrying systems only (GrapplingClaw...); lobbyEnhancements adds to it unguarded in its name-checked branch
     ancientJump?: boolean;
     armour: number | Any[];
     ballistic?: boolean;
@@ -126,11 +128,11 @@ export interface ShipSystemData {
     loadingtimeArray?: Record<string, Any>;
     location: number;
     maxBoostLevel: null | number;
-    maxDamage?: number; // TYPE-ODDITY: null on a few weapons; compared without a guard (null -> 0)
+    maxDamage: number; // weapons (and mines); TYPE-ODDITY: null on a few weapons; compared and added to without a guard (null -> 0)
     maxDamageArray?: Record<string, Any>;
     maxVariableShots?: number;
     maxhealth: number;
-    minDamage?: number; // TYPE-ODDITY: likewise
+    minDamage: number; // TYPE-ODDITY: likewise
     minDamageArray?: Record<string, Any>;
     mineSet?: boolean;
     missileArray: Record<string, Any>; // missile launchers only; read in their branches without a guard
@@ -148,7 +150,7 @@ export interface ShipSystemData {
     powerStoredFront?: number;
     preFires?: boolean;
     primary?: boolean;
-    range?: number;
+    range: number; // weapons and a few others (PsychicField); lobbyEnhancements adds to it unguarded in name-checked branches
     rangeMod?: number;
     reinforceAmount: number; // reinforcing systems only; read in their branches without a guard
     shots?: number;
@@ -242,7 +244,6 @@ export interface WeaponData extends ShipSystemData {
     autoHit?: boolean;
     ballisticIntercept?: boolean;
     basicFC?: Any[];
-    bombHangarIndex?: number | null;
     calledShotMod: number;
     canInterceptUninterceptable?: boolean;
     canModesIntercept?: boolean;
@@ -352,6 +353,7 @@ export interface ShipSystemMethods {
     doIndividualNotesTransfer(...args: Any[]): Any;
     doMultipleFireOrders(...args: Any[]): Any;
     doMultipleSelfIntercept(...args: Any[]): Any;
+    isDestroyed?(): boolean; // TYPE-ODDITY: no system class defines it; UI/confirm.ts railDestroyed calls it only if present ("defensive")
     getDraftState(...args: Any[]): Any;
     hasMaxBoost(...args: Any[]): Any;
     initBoostableInfo(...args: Any[]): Any;

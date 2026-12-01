@@ -23,6 +23,7 @@ import type { Ship } from '../../../model/ship';
 import type { DisplayedDamage, FireOrder, IncomingFire } from '../../../types/entries';
 import { firstOf, valueAt } from '../../../model/accessors';
 import type { ShipIconContainer } from '../../icon/ShipIconContainer';
+import type { ShipIcon } from '../../icon/ShipIcon';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -39,7 +40,7 @@ function isStructure(system: unknown): boolean {
 }
 
 interface FireOpts {
-    fireOrderFilter?: (entry: Any) => boolean;
+    fireOrderFilter?: (entry: IncomingFire) => boolean;
     skipCamera?: boolean;
     damageIndex?: Any;
     shiftedTo?: Record<string, { position: Any }> | null;
@@ -65,8 +66,8 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
     class AllWeaponFireAgainstShipAnimation extends Animation {
         declare gamedata: Any;
         declare ship: Any;
-        declare shipIcon: Any;
-        declare shipIconContainer: Any;
+        declare shipIcon: ShipIcon;
+        declare shipIconContainer: ShipIconContainer;
         declare particleEmitterContainer: ThreeObject;
         declare time: number;
         declare duration: number;
@@ -667,7 +668,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         return unique;
     }
 
-    function getShipPositionAtTime(this: AllWeaponFireAgainstShipAnimation, icon: Any, time: number): Point {
+    function getShipPositionAtTime(this: AllWeaponFireAgainstShipAnimation, icon: ShipIcon, time: number): Point {
         if (!this.prefire && icon.preFireMovements && icon.preFireMovements.length > 0) {
             const lastMove = icon.preFireMovements[icon.preFireMovements.length - 1];
             return coordinateConverter.fromHexToGame(lastMove.position);

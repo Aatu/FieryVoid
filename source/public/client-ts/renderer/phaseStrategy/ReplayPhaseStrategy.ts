@@ -7,6 +7,7 @@
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { GameData } from '../../types/gamedata';
 import type { Ship } from '../../model/ship';
+import type { ShipIconContainer } from '../icon/ShipIconContainer';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -21,7 +22,7 @@ export interface ReplayPhaseStrategy extends PhaseStrategy {
     loading: Any;
     replaySpeed: Any;
     lastDirectionForward: Any;
-    shipIconContainer: Any;
+    shipIconContainer: ShipIconContainer;
     ewIconContainer: Any;
     ballisticIconContainer: Any;
     gamedata: Any;
@@ -244,7 +245,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
     };
 
     ReplayPhaseStrategy.prototype.showAppropriateEW = function (this: ReplayPhaseStrategy) {
-        this.shipIconContainer.getArray().forEach((icon: Any) => {
+        this.shipIconContainer.getArray().forEach((icon) => {
             icon.hideEW();
             icon.hideBDEW();
             icon.hideMDEW();
@@ -257,7 +258,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
     }
 
     ReplayPhaseStrategy.prototype.showAppropriateHighlight = function (this: ReplayPhaseStrategy) {
-        this.shipIconContainer.getArray().forEach((icon: Any) => {
+        this.shipIconContainer.getArray().forEach((icon) => {
             icon.showSideSprite(false);
             icon.setHighlighted(false);
         })

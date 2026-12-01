@@ -78,10 +78,11 @@ export interface Ship extends ShipData {
  * blueprint's "N/A" and `team` null; plus the lobby-only fields. Every game Ship is also a ShipBlueprint, so shared
  * code the lobby calls takes this type.
  */
-export interface ShipBlueprint extends Omit<Ship, 'id' | 'iniative' | 'team'>, LobbyShipFields {
+export interface ShipBlueprint extends Omit<Ship, 'id' | 'iniative' | 'team' | 'unmodifiedIniative'>, LobbyShipFields {
     id: number | string; // TYPE-ODDITY: a unit bought in the lobby gets a temporary string id (Date.now() + a random suffix)
     iniative: number | string; // TYPE-ODDITY: "N/A" until a game assigns it
     team: number | null;
+    unmodifiedIniative: number | null; // null until a game rolls it
 }
 
 export interface ShipConstructor {

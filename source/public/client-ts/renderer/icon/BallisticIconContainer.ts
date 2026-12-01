@@ -1721,7 +1721,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   - Pre-Firing: the turn's last row that is not a Pre-Firing shift - the end of its own movement, or of a Gravity
 	     Well's pull, which always comes before any Pre-Firing;
 	   - Firing: the turn's last row, after every forced move. */
-	function getOrderFiringHex(shooterIcon: Any, ballistic: Any, turn: Any) {
+	function getOrderFiringHex(shooterIcon: Any, ballistic: Any, turn: number) {
 		const rows = ((shooterIcon.ship && shooterIcon.ship.movement) || []).filter(function (move: Any) {
 			return move.turn == turn && move.type !== 'start' && (ballistic.type !== 'prefiring' || move.type !== 'prefire');
 		});

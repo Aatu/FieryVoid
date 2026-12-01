@@ -79,7 +79,7 @@ export function createLuckyPicker() {
     }
 
     //why a feat cannot be picked now - its chip - or null when it can
-    function stateChip(ship: Ship, entry: Any, ability: Any) {
+    function stateChip(ship: Ship, entry: OfficerEntry | null, ability: Any) {
         let spent = window.officers.luckySpent(entry, ability.id);
         if (spent) return 'used, turn ' + spent.turn;
         if (window.officers.luckyPhaseAbilities().indexOf(ability.id) === -1) return window.gamedata.gamephase == 1 ? 'firing phase' : 'initial orders';

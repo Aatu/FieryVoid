@@ -597,7 +597,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	//During Initial Orders the Ini line already shows the totals AS THEY WILL BE (getIniativeProjection), so
     	//this notice says what the roll was; once the phase has closed the server has applied it.
     	let projecting = !!CnC.getIniativeProjection();
-    	let rolled = function (s: Any) { return CnC.isSimultaneousMovement() ? s.unmodifiedIniative : s.iniative; };
+    	let rolled = function (s: ShipBlueprint) { return CnC.isSimultaneousMovement() ? s.unmodifiedIniative : s.iniative; };
     	let node = CnC.getTriadNode(ship);
     	if (node && node.isCommandNodeThisTurn()) {
     		let line = 'Command Node: +10 Ini' + (projecting ? ' (rolled ' + rolled(ship) + ')' : '');
@@ -653,7 +653,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	let start = function () {
     		if (projection) return;
     		projection = {};
-    		window.gamedata.ships.forEach(function (s: Any) { projection[s.id] = { iniative: s.iniative, raw: s.unmodifiedIniative }; });
+    		window.gamedata.ships.forEach(function (s) { projection[s.id] = { iniative: s.iniative, raw: s.unmodifiedIniative }; });
     	};
     	//+amount on the raw total, re-categorised, under simultaneous movement; on the total itself in a classic game
     	let shift = function (id: number, amount: number) {

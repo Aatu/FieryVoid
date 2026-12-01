@@ -21,7 +21,7 @@
 import { legacyBareGlobal } from './legacyCompat';
 import type { Ship, ShipBlueprint } from './model/ship';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
-import { entriesNewestFirst, firstOf, items, valueAt } from './model/accessors';
+import { entriesNewestFirst, firstOf, itemAt, items, valueAt } from './model/accessors';
 import type { DamageEntry, FireOrder } from './types/entries';
 import type { AnalystScanText, OfficerAbilityItem, OfficerDef, OfficerEntry, OfficerStats, ShipLevelRow } from './types/officers';
 
@@ -622,7 +622,7 @@ return {
 	placedLimit: function placedLimit(ship: Ship, enhID?: Any) {
 		let offers = (ship && Array.isArray(ship.systemEnhancementOffers)) ? ship.systemEnhancementOffers : [];
 		for (let i = 0; i < offers.length; i++) {
-			if (offers[i][0] === enhID && offers[i][5] !== undefined) return parseInt(offers[i][5], 10) || 1;
+			if (itemAt(offers, i)[0] === enhID && itemAt(offers, i)[5] !== undefined) return parseInt(itemAt(offers, i)[5], 10) || 1;
 		}
 		return 1;
 	},
@@ -680,7 +680,7 @@ return {
 	/* Why this placed officer may not be bought on this system right now - a sentence for the menu row's
 	   hover - or null. systemEnhancements.set() refuses while there is one; the server does not trust that
 	   (Officers::pickPlacedPosts, Enhancements::sanitisePlacedOfficers). */
-	placedBlock: function placedBlock(ship: Ship, systemid: Any, enhID: Any) {
+	placedBlock: function placedBlock(ship: Ship, systemid: number, enhID: Any) {
 		let officer = this.get(enhID);
 		if (!ship || !officer || !officer.placed) return null;
 		if (officer.sameAs && Array.isArray(ship.enhancementOptions) && this.isBought(ship, officer.sameAs)) {
@@ -758,7 +758,7 @@ return {
 	/* ...and the system menu's half: an untaken row of a placed officer the fleet has no room for, or of a refit an officer grants while it
 	   would not be free (refitBlock), is left out of the menu (systemEnhancements.menuRowsFor). Every older reason a row is refused for
 	   (a ship's cap, a weapon already hosting one) still shows, greyed, with its sentence. */
-	menuRowUnavailable: function menuRowUnavailable(ship: Ship, systemid: Any, enhID: Any) {
+	menuRowUnavailable: function menuRowUnavailable(ship: Ship, systemid: number, enhID: string) {
 		let officer = this.get(enhID);
 		return Boolean(officer && officer.placed ? this.fleetBlock(ship, enhID) : this.refitBlock(ship, systemid, enhID));
 	},
@@ -783,7 +783,7 @@ return {
 		let self = this;
 		let out: Any = {};
 		if (!unit || !Array.isArray(unit.enhancementOptions)) return out;
-		unit.enhancementOptions.forEach(function (row: Any) {
+		unit.enhancementOptions.forEach(function (row) {
 			let n = row ? (parseInt(row[2]!, 10) || 0) : 0;
 			let officer = row ? self.get(row[0]) : null;
 			if (n > 0 && officer && !officer.placed) out[self.rulesId(row[0])] = (out[self.rulesId(row[0])] || 0) + n;
@@ -865,7 +865,7 @@ return {
 	/* Why a refit an officer grants this unit (the Expert Gambler's Hardened Armour) may not be bought on this system now, or null: his grantor
 	   not aboard (his C&C destroyed counts), Structure where the free ones may not go, or as many placed as he frees - a granted refit is never
 	   paid for (Officers::dropUngrantedRefits drops a row that would cost points). The system menu refuses with it (systemEnhancements.set). */
-	refitBlock: function refitBlock(ship: Ship, systemid: Any, enhID: Any) {
+	refitBlock: function refitBlock(ship: Ship, systemid: number, enhID: Any) {
 		let grant = this.grantOf(ship, enhID);
 		if (!grant) return null;
 		let grantor = this.label(grant.grantor, ship);
@@ -1059,7 +1059,7 @@ return {
 		rotate: 'gravitic rotation', taunt: 'taunt', anticipate: 'anticipation', wrath: 'wrath', glory: 'center of glory', //Stage 34: the War Leader's
 		reroll: 'volley re-roll', sure: 'Sure Shot', dodge: 'Dodge', escape: 'Lucky Escape', initiative: 'Best Initiative', ewlast: 'EW last',
 		disengage: 'disengage' } as Record<string, string>, //Stage 37: the Lucky Captain's
-	abilitiesText: function abilitiesText(this: Any, entry?: Any): string { // `this: Any`: inferring `this` here is circular
+	abilitiesText: function abilitiesText(this: Any, entry?: OfficerEntry): string { // `this: Any`: inferring `this` here is circular
 		let spent = entry && entry.abilities ? entry.abilities : null;
 		if (!spent) return '';
 		let self = this;
@@ -1130,7 +1130,7 @@ return {
 	/* Is this a called shot an officer's called-shot bonus reaches (the Gunner's +3, the Targeter's +4)? Never in a mode whose hit calculation
 	   is its own (hasFixedFireControl - the Antimatter Shredder's Shredder mode, whose attacks at fighters are called shots).
 	   ⚠️ MIRROR PAIR with Officers::bonusCall (PHP). */
-	bonusCall: function bonusCall(weapon: Weapon, called: Any) {
+	bonusCall: function bonusCall(weapon: Weapon, called: boolean) {
 		return Boolean(called) && !this.hasFixedFireControl(weapon, weapon ? weapon.firingMode : null);
 	},
 
@@ -1162,7 +1162,7 @@ return {
 	},
 
 	//his pending (uncommitted) order, or null
-	transferOf: function transferOf(ship: Ship, entry: Any) {
+	transferOf: function transferOf(ship: Ship, entry: OfficerEntry) {
 		let orders = (ship && Array.isArray(ship.officerTransfers)) ? ship.officerTransfers : [];
 		for (let i = 0; i < orders.length; i++) {
 			if (orders[i].id === entry.id && String(orders[i].from) === String(entry.post)) return orders[i];
@@ -1242,7 +1242,7 @@ return {
 		return officer.summary + ' - ' + this.coverName(ship, entry) + ' weapons';
 	},
 
-	coverName: function coverName(ship: Ship, entry: Any) {
+	coverName: function coverName(ship: Ship, entry: OfficerEntry) {
 		if (!this.hasOuterBlock(ship)) return this.sideName(ship, entry.id);
 		let post = this.systemById(ship, entry.post);
 		return (post && this.SECTION_NAMES[post.location] !== undefined) ? this.SECTION_NAMES[post.location] : 'his block\'s';
@@ -1287,7 +1287,7 @@ return {
 
 	/* The side selector, in place of Move, for a Targeter who may switch sides - in game, one whose `targets` hold his own post
 	   (Officers::mayMoveTo); in Fleet Selection, one whose other side this block offers. [{id, name, current}], or null. */
-	sideChoices: function sideChoices(ship: Ship, entry?: Any) {
+	sideChoices: function sideChoices(ship: Ship, entry?: Any) { // Any: an OfficerEntry, guarded through `officer` (narrowing cannot follow)
 		let officer = entry ? this.get(entry.id) : null;
 		if (!ship || !officer || !officer.switchTo) return null;
 		let may = this.isDerived(ship)
@@ -1301,7 +1301,7 @@ return {
 
 	/* Fleet Selection: switch him to his other side now, free - his row traded for the other side's on the same block, both at his
 	   price (Officers::rowPrice), and put back if that is refused. true when he switched. */
-	lobbySwitchSide: function lobbySwitchSide(ship: Ship, entry?: Any) {
+	lobbySwitchSide: function lobbySwitchSide(ship: Ship, entry?: Any) { // Any: an OfficerEntry, guarded through `officer` (narrowing cannot follow)
 		let officer = entry ? this.get(entry.id) : null;
 		if (!officer || !officer.switchTo || !window.systemEnhancements || !this.sideChoices(ship, entry)) return false;
 		let sysBefore = parseFloat(ship.pointCostSysEnh) || 0;
@@ -1330,7 +1330,7 @@ return {
 	   While armed, his destinations are outlined (isPickTarget). */
 	picking: null as Any,
 
-	startPick: function startPick(ship: Ship, entry: Any) {
+	startPick: function startPick(ship: Ship, entry: OfficerEntry) {
 		this.picking = { ship: ship, id: entry.id, from: entry.post };
 		if (this.isDerived(ship)) this.picking.dests = this.lobbyDestinations(ship, entry); //Fleet Selection: nothing changes while he is picked
 		this.notice('Click a highlighted system to move the ' + this.label(entry.id, ship) + ' there - anything else cancels.');
@@ -1384,7 +1384,7 @@ return {
 		this.repaint(ship);
 	},
 
-	cancelTransfer: function cancelTransfer(ship: Ship, entry: Any) {
+	cancelTransfer: function cancelTransfer(ship: Ship, entry: OfficerEntry) {
 		if (!Array.isArray(ship.officerTransfers)) return;
 		ship.officerTransfers = ship.officerTransfers.filter(function (order: Any) {
 			return !(order.id === entry.id && String(order.from) === String(entry.post));
@@ -1424,17 +1424,17 @@ return {
 	   BOUGHT on. */
 
 	//the officers he is, at one post or another (himself and any sameAs twin) - movable ones only
-	moveFamily: function moveFamily(id: Any) {
+	moveFamily: function moveFamily(id: string) {
 		let officer = this.get(id);
 		let kind = officer ? (officer.sameAs || officer.id) : null;
 		return this.REGISTRY.filter(function (o) { return o.movable && (o.sameAs || o.id) === kind; });
 	},
 
 	//a ship-level purchase row [id, label, count, limit, price, step, option], or null when the hull does not offer him
-	shipLevelRow: function shipLevelRow(ship: ShipBlueprint, id: Any) {
+	shipLevelRow: function shipLevelRow(ship: ShipBlueprint, id: string) {
 		let rows = (ship && Array.isArray(ship.enhancementOptions)) ? ship.enhancementOptions : [];
 		for (let i = 0; i < rows.length; i++) {
-			if (rows[i] && rows[i][0] === id) return rows[i];
+			if (rows[i] && itemAt(rows, i)[0] === id) return rows[i];
 		}
 		return null;
 	},
@@ -1443,7 +1443,7 @@ return {
 	   another officer who holds a post (a placed or movable one) is on - one who never moves, such as a Helmsman, simply
 	   shares it. A placed officer where that system offers him and his ship cap allows (himself not counted); a ship-level
 	   one at his own post, on a hull offering him. ⚠️ MIRROR of Officers::postAs + mayMoveTo's occupancy rule (PHP). */
-	lobbyPostAs: function lobbyPostAs(ship: Ship, entry?: Any, system?: ShipSystem | null) {
+	lobbyPostAs: function lobbyPostAs(ship: Ship, entry?: OfficerEntry, system?: ShipSystem | null) {
 		if (!ship || !entry || !system || String(system.id) === String(entry.post) || this.isPostDestroyed(ship, system)) return null;
 		let self = this;
 		let held = this.listFor(ship).some(function (other) {
@@ -1878,7 +1878,7 @@ return {
 	//a ship's rows as freeExpertId and (Stage 29, with each level's price step) ballisticFreeRounds read them
 	shipRows: function shipRows(ship: ShipBlueprint): ShipLevelRow[] {
 		let rows = (ship && Array.isArray(ship.enhancementOptions)) ? ship.enhancementOptions : [];
-		return rows.filter(function (row: Any) { return row && typeof row[0] === 'string'; }).map(function (row: Any) {
+		return rows.filter(function (row) { return row && typeof row[0] === 'string'; }).map(function (row) {
 			return { id: row[0], count: parseInt(row[2]!, 10) || 0, price: parseFloat(row[4]!) || 0, step: parseFloat(row[5]!) || 0 };
 		});
 	},
@@ -2106,7 +2106,7 @@ return {
 	DECLARATION_OFFICERS: { speech: 'OFF_POL', anticipation: 'OFF_WARR' } as Record<string, string>,
 
 	//the C&C `declaration`'s officer serves in on this ship while he may order it now, or null - through his list, so never an enemy's
-	declarationCnc: function declarationCnc(ship: Ship, declaration: Any) {
+	declarationCnc: function declarationCnc(ship: Ship, declaration: string) {
 		let id = this.DECLARATION_OFFICERS[declaration];
 		if (!id || !ship || ship.flight) return null;
 		let turn = this.currentTurn();
@@ -2118,7 +2118,7 @@ return {
 	},
 
 	//is `declaration` ordered for this Firing phase's commit?
-	declared: function declared(ship: Ship, declaration: Any) {
+	declared: function declared(ship: Ship, declaration: string) {
 		let cnc = this.declarationCnc(ship, declaration);
 		return Boolean(cnc && cnc.active);
 	},
@@ -2235,7 +2235,7 @@ return {
 
 	//has this hull ordnance for its magazine - an ammunition offer in its blueprint? ⚠️ MIRROR PAIR with Officers::hasMagazineOrdnance (PHP)
 	hasMagazineOrdnance: function hasMagazineOrdnance(ship: Ship) {
-		return (ship && Array.isArray(ship.enhancementOptions) ? ship.enhancementOptions : []).some(function (row: Any) {
+		return (ship && Array.isArray(ship.enhancementOptions) ? ship.enhancementOptions : []).some(function (row) {
 			return row && typeof row[0] === 'string' && /^(AMMO_|MINE_|SHELL_)/.test(row[0]);
 		});
 	},
@@ -2771,7 +2771,7 @@ return {
 	},
 
 	//Stage 34: which fleet-priced officer a row is - the Evangelist (his twin's rows too: sameAs) or the War Leader - each priced by his own rule
-	fleetFamily: function fleetFamily(id: Any) {
+	fleetFamily: function fleetFamily(id: string) {
 		let officer = this.get(id);
 		if (!officer || !officer.fleet) return null;
 		return officer.sameAs || officer.id;
@@ -2781,7 +2781,7 @@ return {
 	evangelistPaid: function evangelistPaid(ship: Ship) {
 		let self = this;
 		let paid = 0;
-		(Array.isArray(ship.enhancementOptions) ? ship.enhancementOptions : []).forEach(function (row: Any) {
+		(Array.isArray(ship.enhancementOptions) ? ship.enhancementOptions : []).forEach(function (row) {
 			if (row && self.fleetFamily(row[0]) === 'OFF_EVAN') paid += (parseInt(row[2]!, 10) || 0) * (parseFloat(row[4]!) || 0);
 		});
 		this.placedRows(ship).forEach(function (row) { if (self.fleetFamily(row[0]) === 'OFF_EVAN') paid += parseFloat(row[4]!) || 0; });
@@ -2811,12 +2811,12 @@ return {
 		let self = this;
 		let enh = 0;
 		let refits = 0;
-		(Array.isArray(ship.enhancementOptions) ? ship.enhancementOptions : []).forEach(function (row: Any) {
+		(Array.isArray(ship.enhancementOptions) ? ship.enhancementOptions : []).forEach(function (row) {
 			if (!row || self.fleetFamily(row[0]) !== family) return;
 			enh += (parseInt(row[2]!, 10) || 0) * (price - (parseFloat(row[4]!) || 0));
 			row[4] = price;
 		});
-		(Array.isArray(ship.systemEnhancementOffers) ? ship.systemEnhancementOffers : []).forEach(function (offer: Any) {
+		(Array.isArray(ship.systemEnhancementOffers) ? ship.systemEnhancementOffers : []).forEach(function (offer) {
 			if (offer && self.fleetFamily(offer[0]) === family) offer[2] = price;
 		});
 		this.placedRows(ship).forEach(function (row) {
@@ -2952,7 +2952,7 @@ return {
 	},
 
 	//the turn an entry spent `ability`, or null
-	spentTurn: function spentTurn(entry?: Any, ability?: Any) {
+	spentTurn: function spentTurn(entry?: OfficerEntry | null, ability?: Any) {
 		let spent = entry && entry.abilities ? entry.abilities[ability] : undefined;
 		return (spent === undefined || spent === null) ? null : (parseInt(spent, 10) || 0);
 	},
@@ -3536,7 +3536,7 @@ return {
 
 	/* May he use `ability` now: its feat not spent (by any of its abilities), and none of his feats used this turn (so no Firing-phase feat after an
 	   Initial Orders one). ⚠️ MIRROR PAIR with Officers::luckyMay (PHP). */
-	luckyMay: function luckyMay(entry?: Any, ability?: Any) {
+	luckyMay: function luckyMay(entry?: OfficerEntry | null, ability?: Any) {
 		let feat = this.luckyFeat(ability);
 		if (!entry || feat === null) return false;
 		let self = this;
@@ -3548,7 +3548,7 @@ return {
 	},
 
 	//when the feat of `ability` was spent and by which of its abilities - {turn, ability} - or null
-	luckySpent: function luckySpent(entry?: Any, ability?: Any) {
+	luckySpent: function luckySpent(entry?: OfficerEntry | null, ability?: Any) {
 		let feat = this.luckyFeat(ability);
 		if (!entry || feat === null) return null;
 		let self = this;
@@ -4020,7 +4020,7 @@ return {
 		let m = /^\s*(\d+)\s*(?:-\s*(\d+))?\s*$/.exec(String(value));
 		if (!m) return value;
 		let lo = parseInt(m[1]!, 10), hi = (m[2] !== undefined) ? parseInt(m[2]!, 10) : lo;
-		let first = function (arr: Any, fallback: Any) { return (arr && typeof arr === 'object' && arr[1] !== undefined) ? arr[1] : fallback; };
+		let first = function (arr: Any, fallback: number) { return (arr && typeof arr === 'object' && arr[1] !== undefined) ? arr[1] : fallback; };
 		let rollLo = parseInt(first(system.minDamageArray, system.minDamage), 10);
 		let rollHi = parseInt(first(system.maxDamageArray, system.maxDamage), 10);
 		if (!(rollLo >= 0)) rollLo = lo;
@@ -4255,7 +4255,7 @@ return {
 	/* THE range of an ELINT function from `elint`: `base` hexes, his percent longer, fractions of 0.5 or more up - 50 -> 63, 30 -> 38,
 	   20 -> 25.
 	   ⚠️ MIRROR PAIR with Officers::elintRange (PHP). */
-	elintRange: function elintRange(elint: Any, base: Any) {
+	elintRange: function elintRange(elint: Any, base: number) {
 		let pct = this.elintRangeBonus(elint);
 		if (!pct) return base;
 		return Math.floor((base * (100 + pct) + 50) / 100);

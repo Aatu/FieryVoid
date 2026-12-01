@@ -234,7 +234,7 @@ export function createReinforcementEntry() {
        two phases later, at the end of this turn) and for a gate it may never be created at all if
        the claim is lost. Keying on the opener makes the refund automatic - a manifest that never
        gets a vortex is simply never stamped with an arrival turn (plan §3.1). */
-    function clearManifest(openerId: Any) {
+    function clearManifest(openerId: number) {
         myHyperspaceUnits().forEach(function (ship: Ship) {
             if (ship.arrivalVia == openerId) unbook(ship);
         });
@@ -1757,7 +1757,7 @@ export function createReinforcementEntry() {
        writes arrivalVia onto whatever objects IT reads, which are live ones.
 
        Called only from weaponManager, but public because the two files have no other relationship. */
-    function showGateManifest(gate?: Any) {
+    function showGateManifest(gate?: Ship) {
         let live = gate ? window.gamedata.getShip(gate.id) : null;
         if (!live || !window.gamedata.isJumpGate(live)) return;
 
@@ -1773,7 +1773,7 @@ export function createReinforcementEntry() {
        that is ALREADY holding a doorway from an earlier turn takes nothing away, and clearing the
        berths there would cancel a wave the player never asked to cancel. That test lives at the call
        site, where the gate object is in hand. */
-    function clearGateManifest(gate?: Any) {
+    function clearGateManifest(gate?: Ship) {
         if (!gate) return;
 
         clearManifest(gate.id);

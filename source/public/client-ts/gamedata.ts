@@ -259,7 +259,7 @@ return {
     },
 
     // TYPE-ODDITY: null when no ship has that id; most callers use the result without a guard.
-    getShip: function getShip(id: Any): Ship {
+    getShip: function getShip(id: number | string | null | undefined): Ship { // compared with == (ids arrive as numbers or numeric strings)
         for (const ship of window.gamedata.ships || []) {
             if (ship.id == id) {
                 return ship;
@@ -390,7 +390,7 @@ return {
        authority (plan section 3.3 and trap 4).
 
        Mirrors JumpEngine::getNearestGateSignaller. Keep the two lists in step. */
-    getGateSignalSource: function getGateSignalSource(gate: Any) {
+    getGateSignalSource: function getGateSignalSource(gate: Ship) {
         let engine = window.gamedata.getGateJumpEngine(gate);
         if (!engine) return null;
 
@@ -425,7 +425,7 @@ return {
        Deliberately NOT a test of ownership: ANY player may signal ANY gate, including one the enemy
        bought. That is the whole point of the contested-claim rule (plan section 2.4), and it is why
        the gate had to be let through the POST at all (plan section 3.1). */
-    canSignalJumpGate: function canSignalJumpGate(gate: Any) {
+    canSignalJumpGate: function canSignalJumpGate(gate: Ship) {
         if (window.gamedata.gamephase !== 1) return false;      //declared in Initial Orders and nowhere else
         if (window.gamedata.waiting) return false;
 
@@ -478,7 +478,7 @@ return {
        reinforcements rule"), so without this line the button would be offered and the order would be
        dropped at commit with nothing said. It used to be implicit - myHyperspaceUnits() returns []
        when the rule is off - and it has to be stated now that the count is gone. */
-    canSignalJumpGateForArrival: function canSignalJumpGateForArrival(gate: Any) {
+    canSignalJumpGateForArrival: function canSignalJumpGateForArrival(gate: Ship) {
         if (!window.gamedata.canSignalJumpGate(gate)) return false;
 
         return window.gamedata.reinforcementsAllowed();
@@ -568,7 +568,7 @@ return {
     // wraps it for sprite overlays (linear space). Uses teamBaseColors for an
     // exactly-2-team game (so it matches the 2-team relative mine/ally/enemy
     // scheme elsewhere in this file) and teamBaseColorsMultiTeam otherwise.
-    getTeamColorRGB: function getTeamColorRGB(team: Any): [number, number, number] {
+    getTeamColorRGB: function getTeamColorRGB(team: number): [number, number, number] {
         let palette = window.gamedata.getDistinctTeamCount() === 2
             ? window.gamedata.teamBaseColors
             : window.gamedata.teamBaseColorsMultiTeam;

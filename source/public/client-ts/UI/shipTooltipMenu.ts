@@ -4,9 +4,9 @@ import type { Ship } from '../model/ship';
 type Any = any;
 
 export interface ShipTooltipMenu {
-    selectedShip: Any;
-    targetedShip: Any;
-    turn: Any;
+    selectedShip: Ship; // TYPE-ODDITY: the phase strategy's selectedShip, null while nothing is selected
+    targetedShip: Ship;
+    turn: number;
     leadingButtons: Any;
     extraButtons: Any;
     currentInfo: Any;
@@ -32,7 +32,7 @@ export interface ShipTooltipMenuConstructor {
 
 export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
 
-    const ShipTooltipMenu = function ShipTooltipMenu(this: ShipTooltipMenu, selectedShip: Ship, targetedShip: Any, turn: Any) {
+    const ShipTooltipMenu = function ShipTooltipMenu(this: ShipTooltipMenu, selectedShip: Ship, targetedShip: Ship, turn: number) {
         this.selectedShip = selectedShip;
         this.targetedShip = targetedShip;
         this.turn = turn;

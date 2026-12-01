@@ -16,7 +16,7 @@
 type Any = any;
 
 import type { OfficerEntry } from './officers';
-import type { SystemEnhancementRow } from './enhancements';
+import type { EnhancementOption, SystemEnhancementOffer, SystemEnhancementRow } from './enhancements';
 import type { EWEntry, MovementEntry } from './entries';
 import type { PreBattleDamage } from './preBattleDamage';
 import type { ShipSystem } from '../model/shipSystem';
@@ -47,6 +47,7 @@ export interface ShipData {
     iniative: number; // TYPE-ODDITY: "N/A" in the blueprint (and so in lobby entries); always a number on a game ship
     iniativeadded: number;
     iniativebonus: number;
+    unmodifiedIniative: number; // the rolled initiative before modifiers (simultaneous movement); null in the blueprint (ShipBlueprint)
     pointCostEnh: number;
     combatValue: number;
     // Walked with for...of since session 10 (was for...in with string keys); recurring reads go through
@@ -65,7 +66,7 @@ export interface ShipData {
     removed: boolean;
     removedTurn: number | null;
     spawned: number; // the constructor sets -1 when the server omits it
-    signature?: number;
+    signature: number; // mines and a few terrain units only; lobbyEnhancements' MINE_SIGN adds to it unguarded
     crewTurnDelayMod?: number;
     distanceRangeBonus?: number;
     elintRangeBonus?: number;
@@ -73,6 +74,8 @@ export interface ShipData {
     dockRegeneration?: number; // flights (FighterFlight blueprint): full turns docked before the flight regenerates; 0 on most
     blanketBallistic?: number;
     turnDelayPenalty?: number;
+    profileCoating?: 'all' | 'fs' | 'front'; // coated ships only (12 local ships); weaponManager.getProfileCoatingReduction guards it
+    profileCoatingMod?: number; // with profileCoating
     integratedFighterCount?: number;
     integratedFighterPerCraft?: number;
     fighterMission?: Any; // provisional: fighter-mission object
@@ -110,7 +113,7 @@ export interface ShipData {
     unitSize: number;
     maxFlightSize: number; // flights only, read in flight branches without a guard
     ewCapacity?: number;
-    detectedSignature?: number;
+    detectedSignature: number; // DEW mines only; likewise
     minesweeperbonus: number;
     flight?: boolean; // true on fighter flights (which are Ships); absent or false otherwise
     base: boolean;
@@ -136,7 +139,7 @@ export interface ShipData {
     facingArrow?: string;
     hangarRequired: string;
     enhancementTooltip: string;
-    enhancementOptions: Any[]; // provisional: enhancement rows. The constructor sets [] outside the lobby when absent.
+    enhancementOptions: EnhancementOption[]; // the constructor sets [] outside the lobby when absent
     ballisticPicks?: number;
     ballisticSlots?: number;
     quartermasterPicks?: number;
@@ -179,7 +182,7 @@ export interface ShipData {
     preBattleHealthSeen?: Record<string, number>; // "bucket:ref" => remembered remaining health (battleDamage.rememberHealth)
     shuntSplit?: Any;
     troopEnh?: boolean; // lobbyEnhancements' troop marker; officers.ts also clears it in game
-    systemEnhancementOffers?: Any;
+    systemEnhancementOffers?: SystemEnhancementOffer[]; // lobby blueprints only (not in the local data: the server's offer switch is off)
     systemEnhancementSwapPreviews?: Any;
     htmlContainer?: Any;
     shipclickableContainer?: Any;

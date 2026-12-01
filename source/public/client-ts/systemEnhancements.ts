@@ -43,8 +43,8 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship, ShipBlueprint } from './model/ship';
 import type { ShipSystem, Weapon } from './model/shipSystem';
-import { entriesNewestFirst, getSystemArray, getSystemAt, valuesOf } from './model/accessors';
-import type { SystemEnhancementRow } from './types/enhancements';
+import { entriesNewestFirst, getSystemArray, getSystemAt, itemAt, valuesOf } from './model/accessors';
+import type { SystemEnhancementOffer, SystemEnhancementRow } from './types/enhancements';
 type Any = any;
 
 export function createSystemEnhancements() {
@@ -135,7 +135,7 @@ return {
 	/* ⚠️ Own lookup rather than shipManager.systems.getSystem: doLoadFleet leaves null
 	   HOLES in a flight's systems array and getSystem dereferences without a null check.
 	   Same reasoning as battleDamage.findSystem. */
-	systemById: function systemById(ship: ShipBlueprint, systemid: Any) {
+	systemById: function systemById(ship: ShipBlueprint, systemid: number) {
 		if (!ship || !ship.systems) return null;
 		let id = parseInt(systemid, 10);
 		for (const system of valuesOf(ship.systems)) {
@@ -148,7 +148,7 @@ return {
 	offersFor: function offersFor(ship: Ship, system: ShipSystem) {
 		if (!ship || !system || !Array.isArray(ship.systemEnhancementOffers)) return [];
 		let id = parseInt(system.id, 10);
-		return ship.systemEnhancementOffers.filter(function (offer: Any) {
+		return ship.systemEnhancementOffers.filter(function (offer) {
 			return parseInt(offer[4], 10) === id;
 		});
 	},
@@ -160,10 +160,10 @@ return {
 		/* OFFICERS_PLAN.md Stage 38 (user request 2026-10-31): an offer nobody may take now under the fleet rules or an officer's grants -
 		   the Gambler's Hardened Armour before him or past his five, a second fleet's-only Religious Leader - is not shown at all while
 		   untaken (officers.menuRowUnavailable). */
-		let offers = this.offersFor(ship, system).filter(function (offer: Any) {
+		let offers = this.offersFor(ship, system).filter(function (offer) {
 			return !window.officers || self.taken(ship, offer[4], offer[0]) > 0 || !window.officers.menuRowUnavailable(ship, offer[4], offer[0]);
 		});
-		let rows = offers.map(function (offer: Any) {
+		let rows = offers.map(function (offer) {
 			let count = self.taken(ship, offer[4], offer[0]);
 			let officer = self.isOfficer(offer[0]);
 			return {
@@ -187,12 +187,12 @@ return {
 		return window.officers ? window.officers.decorateMenuRows(ship, system, rows) : rows;
 	},
 
-	groupNote: function groupNote(offers: Any, enhID: Any) {
+	groupNote: function groupNote(offers: SystemEnhancementOffer[], enhID: string) {
 		let self = this;
 		let group = this.groupOf(enhID);
 		let note = group && this.GROUP_NOTES[group];
 		if (!note) return '';
-		let clashes = offers.some(function (other: Any) {
+		let clashes = offers.some(function (other) {
 			return self.groupOf(other[0]) === group && self.rankOf(other[0]) !== self.rankOf(enhID);
 		});
 		return clashes ? note.always + ' ' + note.clash : note.always;
@@ -202,13 +202,13 @@ return {
 		if (!ship || !Array.isArray(ship.systemEnhancementOffers)) return null;
 		let id = parseInt(systemid, 10);
 		for (let i = 0; i < ship.systemEnhancementOffers.length; i++) {
-			let offer = ship.systemEnhancementOffers[i];
+			let offer = itemAt(ship.systemEnhancementOffers, i);
 			if (offer[0] === enhID && parseInt(offer[4], 10) === id) return offer;
 		}
 		return null;
 	},
 
-	rowFor: function rowFor(ship: Ship, systemid: Any, enhID?: Any) {
+	rowFor: function rowFor(ship: Ship, systemid: number, enhID?: Any) {
 		let rows = this.rows(ship);
 		let id = parseInt(systemid, 10);
 		for (const row of rows) {
@@ -217,7 +217,7 @@ return {
 		return null;
 	},
 
-	taken: function taken(ship: Ship, systemid: Any, enhID: Any) {
+	taken: function taken(ship: Ship, systemid: number, enhID: Any) {
 		let row = this.rowFor(ship, systemid, enhID);
 		return row ? (parseInt(row[2], 10) || 0) : 0;
 	},
@@ -226,14 +226,14 @@ return {
 
 	/* Cost of the (level+1)th point, 0-based - the same linear rule the server uses.
 	   ⚠️ MIRROR PAIR with Enhancements::systemEnhancementPrice. */
-	priceForLevel: function priceForLevel(offer?: Any, level?: Any) {
+	priceForLevel: function priceForLevel(offer?: SystemEnhancementOffer, level?: Any) {
 		if (!offer) return 0;
 		return (parseInt(offer[2], 10) || 0) + level * (parseInt(offer[3], 10) || 0);
 	},
 
 	/* Cost of buying `count` levels: the SUM of the per-level prices, not count x price.
 	   ⚠️ MIRROR PAIR with Enhancements::systemEnhancementTotalPrice. */
-	priceFor: function priceFor(offer?: Any, count?: number) {
+	priceFor: function priceFor(offer?: SystemEnhancementOffer | null, count?: number) {
 		let n = parseInt(count, 10) || 0;
 		if (!offer || n < 1) return 0;
 		let price = parseInt(offer[2], 10) || 0;

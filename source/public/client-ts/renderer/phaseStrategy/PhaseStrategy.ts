@@ -29,7 +29,7 @@ export interface PhaseStrategy {
     onZoomCallbacks: Any;
     onScrollCallbacks: Any;
     onClickCallbacks: Any;
-    selectedShip: Any;
+    selectedShip: Ship; // TYPE-ODDITY: null while nothing is selected; most readers assume a selection and pass it on unguarded (as gamedata.getShip returns null typed Ship)
     targetedShip: Any;
     chargeMarkedIcon: Any;
     animationStrategy: Any;
@@ -165,7 +165,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         this.onScrollCallbacks = [this.repositionTooltip.bind(this), this.positionMovementUI.bind(this), this.repositionSelectFromShips.bind(this), this.positionVortexFacingUI.bind(this), this.positionGateSignalUI.bind(this)];
         this.onClickCallbacks = [this.hideSystemInfo.bind(this, true)];
 
-        this.selectedShip = null;
+        this.selectedShip = null as unknown as Ship; // TYPE-ODDITY: null while nothing is selected (see the field)
         this.targetedShip = null;
         this.chargeMarkedIcon = null; //the icon wearing the charge crosshair (syncChargeMarker)
         this.animationStrategy = null;
@@ -1087,7 +1087,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
             }, this);
         }
 
-        this.selectedShip = null;
+        this.selectedShip = null as unknown as Ship; // TYPE-ODDITY: null while nothing is selected (see the field)
         this.uiManager.hideWeaponList();
         if (window.gamedata.showLoS) mathlib.clearLosSprite();
         this.syncChargeMarker();
@@ -1693,7 +1693,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         if (!icon) return;
 
         let mines = payload.type === 'MDEW';
-        let sprite = mines ? 'MDEWSprite' : 'BDEWSprite';
+        let sprite: 'MDEWSprite' | 'BDEWSprite' = mines ? 'MDEWSprite' : 'BDEWSprite';
 
         if (payload.active) {
             if (icon[sprite]) return; //already displayed by something else - not ours to sweep

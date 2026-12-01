@@ -136,7 +136,7 @@ return {
        flight without a pool) and EW::clampFlightEw drops it server-side either way - but the
        two-pool rule has to hold HERE, where the arithmetic is, not only at the two places that
        currently happen to guard it. */
-    getEwLeftFor: function getEwLeftFor(ship: Ship, type: Any, target?: Any) {
+    getEwLeftFor: function getEwLeftFor(ship: Ship, type: Any, target?: Ship | null) {
         if (ship && ship.flight && window.ew.isFlightEwType(type)) return window.ew.getFlightEwLeft(ship);
         //Kirishiac ELINT Sensor Modules: two pools, and OEW's depends on its target - see below
         if (window.ew.hasElintModules(ship)) return window.ew.getElintModuleEwLeftFor(ship, type, target);
@@ -199,7 +199,7 @@ return {
 
     /* Is `unit` inside a live module's arc at the ship's CURRENT position and facing? The ship itself
        always is. ⚠️ MIRROR of ElintModules::coversUnit. */
-    isCoveredByElintModule: function isCoveredByElintModule(ship: Ship, unit?: Any): boolean {
+    isCoveredByElintModule: function isCoveredByElintModule(ship: Ship, unit?: Ship): boolean {
         if (!unit) return false;
         if (unit.id === ship.id) return true;
         return window.ew.getLiveElintModules(ship).some(function (module) {
@@ -211,7 +211,7 @@ return {
        ship's facing and mirrored when it is rolled (the server's getBearingOnUnit mirrors the bearing
        instead, which is the same test). Whether the module is live is the caller's question.
        ⚠️ MIRROR of KirishiacElintModule::coversUnit. */
-    elintModuleCovers: function elintModuleCovers(ship: Ship, module: Any, unit?: Any) {
+    elintModuleCovers: function elintModuleCovers(ship: Ship, module: Any, unit?: Ship) {
         if (!unit) return false;
         if (unit.id === ship.id) return true;
         return window.weaponManager.isOnWeaponArc(ship, unit, module);
@@ -321,7 +321,7 @@ return {
     /* R10, refined by the user 2026-10-08: an area function (BDEW, Detect Stealth) reaches `unit` with
        only the points of the modules whose arc holds it - modules add up only where arcs overlap. The
        ship itself sits on every module. ⚠️ MIRROR of ElintModules::areaPointsReaching. */
-    getElintAreaPointsReaching: function getElintAreaPointsReaching(elint: Any, unit?: Any, type?: string) {
+    getElintAreaPointsReaching: function getElintAreaPointsReaching(elint: Any, unit?: Ship, type?: string) {
         if (!unit) return 0;
         if (!window.ew.getEWByType(type, elint)) return 0; //nothing of this type: no routing to run (every hit-chance preview asks)
         let routing = window.ew.routeElintModuleRows(elint);
@@ -371,7 +371,7 @@ return {
        on a unit in arc, never on one out of it. An ELINT function is never paid late (EW Detector
        window): late points come out of DEW, i.e. the scanner, which may not pay for one (R8) - and
        nothing moves onto the modules late either. */
-    getElintModuleEwLeftFor: function getElintModuleEwLeftFor(ship: Ship, type: Any, target?: Any) {
+    getElintModuleEwLeftFor: function getElintModuleEwLeftFor(ship: Ship, type: Any, target?: Ship | null) {
         let scannerLeft = window.ew.getEWLeft(ship);
         if (window.gamedata.gamephase != 1) return window.ew.ELINT_MODULE_ONLY[type] ? 0 : scannerLeft;
         let split = window.ew.getElintModuleSplit(ship);
@@ -570,7 +570,7 @@ return {
         return amount;
     },
 
-    getEWByType: function getEWByType(type: Any, ship: Any, target?: Any): number {
+    getEWByType: function getEWByType(type: string | undefined, ship: Ship, target?: Ship): number {
         for (const entry of ship.EW || []) {
             if (entry.turn != window.gamedata.turn) continue;
             if (target && entry.targetid != target.id) continue;
@@ -819,7 +819,7 @@ return {
         return null;
     },
 
-    getEntryByTargetAndType: function getEntryByTargetAndType(ship: Ship, target: Ship | null, type?: Any, turn?: Any) {
+    getEntryByTargetAndType: function getEntryByTargetAndType(ship: Ship, target: Ship | null, type?: Any, turn?: number) {
         return ship.EW.filter(function (entry: EWEntry) {
             return entry.shipid === ship.id && (target === null || entry.targetid === target.id) && entry.type === type && entry.turn === turn;
         }).pop();
@@ -850,7 +850,7 @@ return {
         return !!(ship && window.shipManager && window.shipManager.isDockingRider(ship));
     },
 
-    AssignOEW: function AssignOEW(selected: Ship, ship: Any, type?: Any) {
+    AssignOEW: function AssignOEW(selected: Ship, ship: Ship, type?: Any) {
         if (!type) type = "OEW";
 
         //Stage 19: the rider spends nothing, and nothing may be spent AT it. The menu hides these

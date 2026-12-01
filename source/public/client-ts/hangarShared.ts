@@ -258,7 +258,7 @@ export function createHangarShared() {
     // ship is provided (handles multi-category carriers like Decurion/Falenna).
     // Keep in sync with the server helper so the eligibility gates match
     // end-of-turn validation.
-    function hangarAcceptsCategory(hangarType?: Any, category?: Any, ship?: Any) {
+    function hangarAcceptsCategory(hangarType?: Any, category?: string, ship?: Any) {
         let hType = String(hangarType || '').toLowerCase().trim();
         let cat   = String(category   || '').toLowerCase().trim();
         if (hType === '' || cat === '') return false;
@@ -319,7 +319,7 @@ export function createHangarShared() {
     // Mirrors HangarOps::isCustomCombatCategory (PHP). A category the fleet-
     // builder routes through its isolated per-name pool (currently only
     // 'Hunter-Killers'), NOT the shared size hierarchy or shuttle/BP families.
-    function isCustomCombatCategory(category?: Any) {
+    function isCustomCombatCategory(category?: string) {
         let cat = String(category || '').toLowerCase().trim();
         if (cat === '') return false;
         let shared: Any = { 'heavy':1,'medium':1,'light':1,'ultralight':1,'normal':1,

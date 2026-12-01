@@ -8,7 +8,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
-import { getFighters, getSystemArray, getSystemAt, items, valuesOf } from './model/accessors';
+import { getFighters, getSystemArray, getSystemAt, itemAt, items, valuesOf } from './model/accessors';
 import type { FireOrder } from './types/entries';
 type Any = any;
 
@@ -895,8 +895,8 @@ export function createShipSystems() {
         let bp = 0, msw = 0;
         if (ship.enhancementOptions) {
             for (let e in ship.enhancementOptions) {
-                let id = ship.enhancementOptions[e][0];
-                let n = parseInt(ship.enhancementOptions[e][2], 10) || 0;
+                let id = itemAt(ship.enhancementOptions, e)[0];
+                let n = parseInt(itemAt(ship.enhancementOptions, e)[2], 10) || 0;
                 if (n <= 0) continue;
                 if (id === "HANG_BP") bp += n;
                 else if (id === "HANG_MSW") msw += n;

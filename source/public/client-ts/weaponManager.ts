@@ -1144,7 +1144,7 @@ return {
         return window.mathlib.isInArc(targetCompassHeading, arcs.start, arcs.end);
     },
 
-    isOnWeaponArc: function isOnWeaponArc(shooter: Ship, target: Any, weapon: Weapon) {
+    isOnWeaponArc: function isOnWeaponArc(shooter: Ship, target: Ship, weapon: Weapon) {
         if (weapon.splitArcs) return window.weaponManager.isOnWeaponArcMultiple(shooter, target, weapon);
 
         //console.log("is on arc");
@@ -1168,7 +1168,7 @@ return {
     },
 
     //Weapons like Shadow Heavy Slicer have two distinct arcs to check
-    isOnWeaponArcMultiple: function isOnWeaponArcMultiple(shooter: Ship, target: Any, weapon: Weapon) {
+    isOnWeaponArcMultiple: function isOnWeaponArcMultiple(shooter: Ship, target: Ship, weapon: Weapon) {
         const shooterFacing = window.shipManager.getShipHeadingAngle(shooter);
         const targetCompassHeading = window.mathlib.getCompassHeadingOfShip(shooter, target);
 
@@ -2967,7 +2967,7 @@ return {
        the Stealth Coating's covered-facing test, so the two cannot disagree about a facing.
        ⚠️ MIRROR PAIR with BaseShip::getProfileCoatingFacing (PHP), which tests the same arcs on the
        relative bearing (SHIP_ENHANCEMENTS_PLAN.md §2.2.4/§2.2.6). */
-    getShipDefenceFacingFromHeading: function getShipDefenceFacingFromHeading(shooterCompassHeading: number, target: Any) {
+    getShipDefenceFacingFromHeading: function getShipDefenceFacingFromHeading(shooterCompassHeading: number, target: Ship) {
         let targetFacing = window.shipManager.getShipHeadingAngle(target);
         if (window.mathlib.isInArc(shooterCompassHeading, window.mathlib.addToDirection(330, targetFacing), window.mathlib.addToDirection(30, targetFacing))) {
             return 'front';
@@ -2977,12 +2977,12 @@ return {
         return 'side';
     },
 
-    getShipDefenceFacing: function getShipDefenceFacing(shooter: Ship, target: Any) {
+    getShipDefenceFacing: function getShipDefenceFacing(shooter: Ship, target: Ship) {
         return window.weaponManager.getShipDefenceFacingFromHeading(window.mathlib.getCompassHeadingOfShip(target, shooter), target);
     },
 
     // 'position' should be in HEX coordinate
-    getShipDefenceFacingPos: function getShipDefenceFacingPos(position: Any, target: Any) {
+    getShipDefenceFacingPos: function getShipDefenceFacingPos(position: Any, target: Ship) {
         let targetPos = window.shipManager.getShipPosition(target);
         return window.weaponManager.getShipDefenceFacingFromHeading(window.mathlib.getCompassHeadingOfPoint(targetPos, position), target);
     },
@@ -2997,7 +2997,7 @@ return {
        and that no flat called-shot profile replaces the bearing profile. profileCoating rides the payload
        only on a coated ship ('all' / 'fs' / 'front'). sPosLaunch is a ballistic's launch hex (D12).
        ⚠️ MIRROR PAIR with BaseShip::getProfileCoatingReduction (PHP). */
-    getProfileCoatingReduction: function getProfileCoatingReduction(shooter: Ship, target: Any, sPosLaunch?: Any) {
+    getProfileCoatingReduction: function getProfileCoatingReduction(shooter: Ship, target: Ship, sPosLaunch?: Any) {
         let coverage = target.profileCoating;
         if (!coverage) return 0;
         if (shooter && (target.factionAge < 3) && window.shipManager.hasSpecialAbility(shooter, "AdvancedSensors")) return 0;
@@ -4508,7 +4508,7 @@ return {
        weapon here, and none of the checks in this loop are about the unit standing on it.
        WALKERS_OF_SIGMA_PLAN.md 3.9: the Sensor Charge Transceiver uses it to record which of the
        units sharing a hex the charge should hit. */
-    targetHex: function targetHex(selectedShip: Ship, hexpos: Any, preferredTargetId?: Any) {
+    targetHex: function targetHex(selectedShip: Ship, hexpos: Any, preferredTargetId?: number | null) {
         if (window.shipManager.isDestroyed(selectedShip)) return;
         if (!selectedShip.flight && window.shipManager.isDisabled(selectedShip)) return;
         let hidden = window.weaponManager.isHidden(selectedShip); //Block invisible ships from firing where appropriate.
@@ -4767,7 +4767,7 @@ return {
     // DISPLAY like "Fighters available" drops immediately after a launch is queued. The
     // launch DIALOG must NOT pass this — it replaces prior orders, so it needs the full
     // pre-order pool as the max (otherwise re-editing an order double-discounts).
-    shadowFighterBombPool: function shadowFighterBombPool(carrier?: Any, weapon?: Weapon, subtractPending?: Any) {
+    shadowFighterBombPool: function shadowFighterBombPool(carrier?: Ship, weapon?: Weapon, subtractPending?: Any) {
         let pool = 0;
         if (!carrier || !carrier.systems) return 0;
         let bayIndex = (weapon && weapon.bombHangarIndex !== undefined && weapon.bombHangarIndex !== null)
@@ -4776,7 +4776,7 @@ return {
             if (!sys || !sys.isShadowHangar || !Array.isArray(sys.hangarUsage)) continue;
             // Scope to this bomb's own bay when a bombHangarIndex was given.
             if (bayIndex !== null && parseInt(sys.bombGroupIndex, 10) !== bayIndex) continue;
-            sys.hangarUsage.forEach(function (e: Any) {
+            sys.hangarUsage.forEach(function (e) {
                 if (!e || e.phpclass !== 'ShadowMediumFighterFlight' || e.cannotLaunch) return;
                 pool += parseInt(e.flightSize || 1, 10);
             });
@@ -4961,7 +4961,7 @@ return {
 
     /* Withdraw it again. Turn-scoped for the reason above - removeFiringOrder would take every
        claim this gate has ever carried with it. */
-    removeGateSignalOrder: function removeGateSignalOrder(gate: Any) {
+    removeGateSignalOrder: function removeGateSignalOrder(gate: Ship) {
         let engine = window.gamedata.getGateJumpEngine(gate);
         if (!engine || !Array.isArray(engine.fireOrders)) return;
 
@@ -5004,7 +5004,7 @@ return {
        mistake - a jump point standing open for four turns is a door the enemy may also use (plan
        section 2.6: ANY unit may fly into a gate vortex), so the safe number is the default and
        longer is a deliberate choice. */
-    queueGateSignalOrder: function queueGateSignalOrder(gate: Any, exit?: boolean) {
+    queueGateSignalOrder: function queueGateSignalOrder(gate: Ship, exit?: boolean) {
         if (!window.gamedata.canSignalJumpGate(gate)) return;
         //REINFORCEMENTS_PLAN.md Stage 8: an ARRIVAL claim needs the reinforcements rule to be on in
         //this game (it no longer needs anything of this player's to be waiting - user ruling
@@ -5055,7 +5055,7 @@ return {
 
        Re-checked at SIGNAL rather than only at the tooltip: a server poll can land between opening
        the panel and pressing the button, and it can move the ships the range test reads. */
-    createGateSignalOrder: function createGateSignalOrder(gate: Any, hold: Any, exit?: boolean) {
+    createGateSignalOrder: function createGateSignalOrder(gate: Ship, hold: Any, exit?: boolean) {
         if (!window.gamedata.canSignalJumpGate(gate)) {
             (window.confirm as Any).error("This jump gate can no longer be signalled.");
             return;

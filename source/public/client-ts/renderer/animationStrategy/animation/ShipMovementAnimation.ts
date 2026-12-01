@@ -14,6 +14,7 @@ import type { ThreeObject } from '../../../types/three';
 import type { Animation, AnimationConstructor } from './Animation';
 import type { MovementEntry } from '../../../types/entries';
 import type { ShipIconContainer } from '../../icon/ShipIconContainer';
+import type { ShipIcon } from '../../icon/ShipIcon';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -33,7 +34,7 @@ interface HexAnimation {
 interface TurnData { turnAngle: number; startAngle: number; endAngle: number }
 
 export interface ShipMovementAnimation extends Animation {
-    shipIcon: Any;
+    shipIcon: ShipIcon;
     turn: number;
     shipIconContainer: ShipIconContainer;
     detachMoveToSkipUntil: Any;
@@ -54,13 +55,13 @@ export interface ShipMovementAnimation extends Animation {
 }
 
 export interface ShipMovementAnimationConstructor {
-    new (shipIcon: Any, turn: number, shipIconContainer: Any, detachMoveToSkipUntil?: Any): ShipMovementAnimation;
+    new (shipIcon: ShipIcon, turn: number, shipIconContainer: ShipIconContainer, detachMoveToSkipUntil?: Any): ShipMovementAnimation;
     prototype: ShipMovementAnimation;
 }
 
 export function createShipMovementAnimation(Animation: AnimationConstructor): ShipMovementAnimationConstructor {
 
-    const ShipMovementAnimation = function ShipMovementAnimation(this: ShipMovementAnimation, shipIcon: Any, turn: number, shipIconContainer: Any, detachMoveToSkipUntil?: Any) {
+    const ShipMovementAnimation = function ShipMovementAnimation(this: ShipMovementAnimation, shipIcon: ShipIcon, turn: number, shipIconContainer: ShipIconContainer, detachMoveToSkipUntil?: Any) {
         const THREE = window.THREE;
         this.shipIcon = shipIcon;
         this.turn = turn;
@@ -210,7 +211,7 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
         return result;
     }
 
-    function buildCurves(this: ShipMovementAnimation, shipIcon: Any, turn: number): HexAnimation[] {
+    function buildCurves(this: ShipMovementAnimation, shipIcon: ShipIcon, turn: number): HexAnimation[] {
         let moves = shipIcon.getMovementsReplay(turn);
 
         // If detachMoveToSkipUntil is provided, only animate from the detach point onward

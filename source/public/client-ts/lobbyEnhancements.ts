@@ -146,7 +146,7 @@ export function createLobbyEnhancements() {
 	   prose so this mirror stays two short lines.
 	   ⚠️ The boosted radius is radius + boostRadiusBonus, and after this refit has spent the bonus
 	   down it is simply the radius - which is the rule, not a rounding error. */
-	syncEdfFieldData: function syncEdfFieldData(system: Any) {
+	syncEdfFieldData: function syncEdfFieldData(system: ShipSystem) {
 		if (!system || !system.data) return;
 		system.data["Field radius"] = this.describeEdfRadius(system.radius);
 		if (system.variable) {
@@ -234,7 +234,7 @@ export function createLobbyEnhancements() {
 	   R6/R7 the lobby had drifted on three of them: Elite's critical modifier (-2 per level here,
 	   -1 on the server), Poor's reactor (-1 here, -2 on the server) and Poor's thrusters (left
 	   alone here, -1 on the server). */
-	applyCrewStats: function applyCrewStats(ship: ShipBlueprint, step: Any, critMod: number) {
+	applyCrewStats: function applyCrewStats(ship: ShipBlueprint, step: number, critMod: number) {
 		ship.forwardDefense -= step;
 		ship.sideDefense -= step;
 		ship.iniativebonus += step * 5;
@@ -281,7 +281,7 @@ export function createLobbyEnhancements() {
 		   systems here and in game: Tratharti with Elite x2 + Poor x2 showed engines 2 / 8 in the
 		   lobby and 6 / 4 in game. Found by tests/replay/enhancementsDifferential.js (§4.2 R7).
 		   A copy, so the buy dialog's rows still render in enhancementOptions order. */
-		let rows = ship.enhancementOptions.slice().sort(function (a: Any, b: Any) {
+		let rows = ship.enhancementOptions.slice().sort(function (a, b) {
 			return a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0);
 		});
 
@@ -649,7 +649,7 @@ export function createLobbyEnhancements() {
 						if (!ship.mineArmEnh) {
 							for (let system of getSystemArray(ship)) {
 								if (system.name === "structure") {
-									system.armour += enhCount;
+									(system.armour as number) += enhCount; // structure: a number (the array form is fighters')
 								}
 							}
 							//ship.notes += "<br>Improved Armour";

@@ -20,11 +20,13 @@ import { mathlib } from '../../mathlib';
 import type { ThreeObject } from '../../types/three';
 import { AnimationStrategy } from './AnimationStrategy';
 import type { Ship } from '../../model/ship';
-import type { FireOrder, MovementEntry } from '../../types/entries';
+import type { FireOrder, IncomingFire, MovementEntry } from '../../types/entries';
 import type { GameData } from '../../types/gamedata';
 import { getSystemArray } from '../../model/accessors';
 import type { ShipMovementAnimation } from './animation/ShipMovementAnimation';
 import type { AnimationConstructor } from './animation/Animation';
+import type { FlightIcon } from '../icon/FlightIcon';
+import type { ShipIconContainer } from '../icon/ShipIconContainer';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -56,7 +58,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
     class ReplayAnimationStrategy extends AnimationStrategy {
         declare static type: { INFORMATIVE: number; PHASE: number; ALL: number };
 
-        constructor(gamedata: GameData, shipIcons: Any, scene: ThreeObject, type?: number, ballisticIcons?: Any) {
+        constructor(gamedata: GameData, shipIcons: ShipIconContainer, scene: ThreeObject, type?: number, ballisticIcons?: Any) {
         super();
         this.shipIconContainer = shipIcons;
         this.ballisticIconContainer = ballisticIcons || null;
@@ -398,7 +400,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
            the unit's OWN movement ended: Passes 1 and 2 start a later forced move from it, and Pass 2 plays the hits
            there - so a unit dragged into the well is struck in the well's hex, after the drag. */
         let pulledTo: Any = {};
-        let isGravityPull = function (fire: Any) {
+        let isGravityPull = function (fire: IncomingFire) {
             return fire.fireOrder && fire.fireOrder.damageclass === 'GravityWellPull';
         };
 
@@ -627,7 +629,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 true,
                 {
                     //a pulled unit's pull line already played in Pass 0, and it is struck where the pull left it
-                    fireOrderFilter: function (fire: FireOrder) {
+                    fireOrderFilter: function (fire: IncomingFire) {
                         return !(pulledTo[ship.id] && isGravityPull(fire));
                     },
                     shiftedTo: pulledTo
@@ -1138,7 +1140,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 return turnDestroyed !== null && turnDestroyed < this.turn;
             }, this);
 
-            this.shipIconContainer.getByShip(ship).hideFighters(fightersToHide);
+            (this.shipIconContainer.getByShip(ship) as FlightIcon).hideFighters(fightersToHide); // flights only (filtered above): their icon is a FlightIcon
         }, this);
 
         animateSectionLoss.call(this, passStart);

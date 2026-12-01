@@ -1042,7 +1042,7 @@ return {
                place - so a shallow [...] snapshot shares those rows with the live ship and
                "restore what it was" would hand back the counts it was just changed to. */
             enhancementOptions: ship.enhancementOptions
-                ? ship.enhancementOptions.map(function (option: Any) {
+                ? ship.enhancementOptions.map(function (option) {
                     return Array.isArray(option) ? option.slice() : option;
                 })
                 : [],
@@ -2922,7 +2922,7 @@ return {
         let rails = getSystemArray(carrier).filter(function (s) { return window.isLCVRailSystem(s); });
 
         // A destroyed rail can hold nothing — shown as "destroyed", never 0/1 or 1/1.
-        function railDestroyed(rail: Any) {
+        function railDestroyed(rail: ShipSystem) {
             if (rail.isDestroyed && rail.isDestroyed()) return true;   //defensive
             return window.shipManager.systems.isDestroyed(carrier, rail);
         }

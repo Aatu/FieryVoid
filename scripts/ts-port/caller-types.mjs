@@ -2,7 +2,7 @@
 // Types track session 25 (TYPESCRIPT_CLIENT_PLAN.md, Phase 2): type `Any` parameters from the argument types their
 // TypeScript callers pass.
 //
-//   node scripts/ts-port/caller-types.mjs OUT.json [--report FILE] [--files a.ts,b.ts] [--names RE]
+//   node scripts/ts-port/caller-types.mjs OUT.json [--report FILE] [--any-args FILE] [--files a.ts,b.ts] [--names RE]
 //
 // TypeScript 7 (the native compiler) has no JS API, so the script asks tsc through probe types:
 //   1. candidates: each named function / method / constructor with a body in client-ts (not types/, not .d.ts) and
@@ -38,8 +38,22 @@ const TS_DIR = path.join(ROOT, 'source/public/client-ts');
 const TSC = path.join(ROOT, 'node_modules/typescript/bin/tsc');
 const PROBE_FILE = path.join(TS_DIR, '__probe.d.ts');
 const args = process.argv.slice(2);
+// --any-args FILE (types session 26): every `any` argument run B found, as `file:line:col <TAB> callee#param <TAB> the
+// argument's source text` (up to the first top-level `,` or `)`), to rank what feeds `any` into typed-able parameters.
+const anyArgs = [];
+function argText(src, off) {
+    let depth = 0, i = off;
+    for (; i < src.length && i < off + 200; i++) {
+        const ch = src[i];
+        if ('([{'.includes(ch)) depth++;
+        else if (')]}'.includes(ch)) { if (depth === 0) break; depth--; }
+        else if (ch === ',' && depth === 0) break;
+        else if (ch === '\n' && depth === 0) break;
+    }
+    return src.slice(off, i).replace(/\s+/g, ' ').trim();
+}
 const opt = (k) => { const i = args.indexOf(k); return i < 0 ? undefined : args[i + 1]; };
-if (!args[0] || args[0].startsWith('--')) { console.error('usage: caller-types.mjs OUT.json [--report FILE] [--files a.ts,b.ts] [--names RE]'); process.exit(2); }
+if (!args[0] || args[0].startsWith('--')) { console.error('usage: caller-types.mjs OUT.json [--report FILE] [--any-args FILE] [--files a.ts,b.ts] [--names RE]'); process.exit(2); }
 const onlyFiles = opt('--files') ? new Set(opt('--files').split(',')) : null;
 const nameRe = opt('--names') ? new RegExp('^(?:' + opt('--names') + ')$') : null;
 
@@ -247,6 +261,7 @@ layers.forEach((layer, k) => {
         const at = argIndex.get(e.file + k).get(offsetOf(src, e.line, e.col));
         const c = at && at.map((r) => inLayer.get(`${r.name}#${r.idx}`)).find(Boolean);
         if (c) obs.get(c.id).push({ type: m[1], at: `${path.relative(TS_DIR, e.file)}:${e.line}` });
+        if (c) anyArgs.push(`${path.relative(TS_DIR, e.file)}:${e.line}:${e.col}\t${c.fn}#${c.idx}\t${argText(src, offsetOf(src, e.line, e.col))}`);
         else unparsed.push(`unmapped any at ${path.relative(TS_DIR, e.file)}:${e.line}:${e.col}`);
     }
     process.stdout.write(`layer ${k + 1}/${layers.length}: ${layer.length} params, A ${A.errs.length} errors, B ${B.errs.length}\n`);
@@ -309,6 +324,7 @@ for (const c of cands) {
     }
 }
 fs.writeFileSync(args[0], JSON.stringify(out, null, 1));
+if (opt('--any-args')) fs.writeFileSync(opt('--any-args'), anyArgs.sort().join('\n') + '\n');
 if (opt('--report')) fs.writeFileSync(opt('--report'), report.sort().join('\n') + '\n');
 console.log(JSON.stringify(tally));
 if (unparsed.length) console.log(`${unparsed.length} unparsed/unmapped probe errors, all: ${unparsed.join(' | ')}`);

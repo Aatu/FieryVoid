@@ -5,7 +5,7 @@ type Any = any;
 import { legacyBareGlobal } from './legacyCompat';
 import type { ShipBlueprint } from './model/ship';
 import type { LobbyWindow, Slot } from './types/gamedata';
-import { getSystemArray, getSystemAt, valuesOf } from './model/accessors';
+import { getSystemArray, getSystemAt, itemAt, valuesOf } from './model/accessors';
 
 // The lobby's own gamedata (types/gamedata.ts): shadows the global's TYPE only; no JS is emitted.
 declare const window: LobbyWindow;
@@ -1264,7 +1264,7 @@ return {
 			}
 			if (!lship.flight && lowTrainExemptFactions.indexOf(lship.faction) === -1) {
 				for (let ltNo in lship.enhancementOptions) {
-					let ltEntry = lship.enhancementOptions[ltNo];
+					let ltEntry = itemAt(lship.enhancementOptions, ltNo);
 					if (ltEntry[0] === 'LOW_TRAIN' && ltEntry[2] > 0) {
 						lowTrainPoints += bracketBaseCost;
 						lowTrainUnits += 1;
@@ -1276,7 +1276,7 @@ return {
 			   and not Ammo & Ordnance - a unit's standard outfit, which the server files as enhancements (user, 2026-11-13).
 			   confirm.buySectionOf is the buy dialog's own sorting, so what warns is what the player bought under those headings. */
 			for (let enhNo in lship.enhancementOptions) {
-				let enhEntry = lship.enhancementOptions[enhNo];
+				let enhEntry = itemAt(lship.enhancementOptions, enhNo);
 				if (enhEntry[6] || !(enhEntry[2] > 0) || (window.confirm as Any).buySectionOf(enhEntry) === 'ammo') continue;
 				enhancementPresent = true;
 				totalEnhancementsValue += window.gamedata.enhancementRowCost(lship, enhEntry) * window.gamedata.bulkCount(lship);
@@ -1367,8 +1367,8 @@ return {
 				}
 				if (lship.enhancementOptions) {
 					for (let preEnh in lship.enhancementOptions) {
-						let preEnhID = lship.enhancementOptions[preEnh][0];
-						let preConvNum = lship.enhancementOptions[preEnh][2] || 0;
+						let preEnhID = itemAt(lship.enhancementOptions, preEnh)[0];
+						let preConvNum = itemAt(lship.enhancementOptions, preEnh)[2] || 0;
 						if (preConvNum <= 0) continue;
 						//HANG_BP — convert default shuttle slots into dedicated Breaching
 						//Pod slots. Default shuttles auto-fill leftover hangar capacity,
@@ -1436,14 +1436,14 @@ return {
 
 				// Check if ship has converted Hangar Space (adjust ship-specific profile too)
 				for (let enh in lship.enhancementOptions) {
-					if (lship.enhancementOptions[enh][6]) { // Hangar conversion is an option
-						let convNum = lship.enhancementOptions[enh][2];
-						if (lship.enhancementOptions[enh][0] === "HANG_F") {
+					if (itemAt(lship.enhancementOptions, enh)[6]) { // Hangar conversion is an option
+						let convNum = itemAt(lship.enhancementOptions, enh)[2];
+						if (itemAt(lship.enhancementOptions, enh)[0] === "HANG_F") {
 							hangarConversionsF += convNum;
 							shipProfile.slots["assault shuttles"] -= convNum;
 							shipProfile.slots["heavy"] += convNum;
 						}
-						if (lship.enhancementOptions[enh][0] === "HANG_AS") {
+						if (itemAt(lship.enhancementOptions, enh)[0] === "HANG_AS") {
 							hangarConversionsAS += convNum;
 							// Deduct from heavy then medium
 							let toDeduct = convNum;
@@ -1517,8 +1517,8 @@ return {
 				//totalHangarAvailable check below, so charging them to totalFtrM is exact
 				//even though the carrier declares its capacity as 'normal'.
 				for (let senh in lship.enhancementOptions) {
-					if (lship.enhancementOptions[senh][0] === "SHAD_FTRL") {
-						let shadFtrBought = lship.enhancementOptions[senh][2] || 0;
+					if (itemAt(lship.enhancementOptions, senh)[0] === "SHAD_FTRL") {
+						let shadFtrBought = itemAt(lship.enhancementOptions, senh)[2] || 0;
 						if (shadFtrBought > 0) totalFtrM += shadFtrBought;
 						break;
 					}
@@ -4192,7 +4192,7 @@ return {
 	cloneEnhancementOptions: function cloneEnhancementOptions(ship: ShipBlueprint) {
 		if (!ship || !ship.enhancementOptions) return [];
 
-		return ship.enhancementOptions.map(function (option: Any) {
+		return ship.enhancementOptions.map(function (option) {
 			return Array.isArray(option) ? option.slice() : option;
 		});
 	},
@@ -4220,10 +4220,10 @@ return {
 		let target = window.$(".selectAmount.shpenh" + enhNo);
 		while (typeof target.data("enhPrice") != 'undefined') { //as long as there are enhancements defined...
 			noTaken = target.data("count");
-			ship.enhancementOptions[enhNo][2] = noTaken > 0 ? noTaken : 0;
+			itemAt(ship.enhancementOptions, enhNo)[2] = noTaken > 0 ? noTaken : 0;
 
 			if (noTaken > 0) { //enhancement picked - note value!
-				if (!ship.enhancementOptions[enhNo][6]) { //this is an actual enhancement (as opposed to option)
+				if (!itemAt(ship.enhancementOptions, enhNo)[6]) { //this is an actual enhancement (as opposed to option)
 					ship.pointCostEnh += target.data("enhCost"); // Cost is per-unit
 				} else { //this is an option
 					ship.pointCostEnh2 += target.data("enhCost"); // Cost is per-unit
@@ -4550,11 +4550,11 @@ return {
 		while (typeof target.data("enhPrice") != 'undefined') { //as long as there are enhancements defined...
 			noTaken = target.data("count");
 			if (noTaken > 0) { //enhancement picked - note!
-				ship.enhancementOptions[enhNo][2] = noTaken;
+				itemAt(ship.enhancementOptions, enhNo)[2] = noTaken;
 				//OFFICERS_PLAN.md Stage 33/34: a fleet-priced officer keeps the price the dialog charged. This unit is a FRESH blueprint clone,
 				//whose offer still reads the static 0 - and repriceFleet moves the points by the difference from the row, so he was charged twice
-				if (window.officers && window.officers.isFleetPriced(ship.enhancementOptions[enhNo][0])) ship.enhancementOptions[enhNo][4] = target.data("enhPrice");
-				if (!ship.enhancementOptions[enhNo][6]) { //this is an actual enhancement (as opposed to option) - note value!
+				if (window.officers && window.officers.isFleetPriced(itemAt(ship.enhancementOptions, enhNo)[0])) itemAt(ship.enhancementOptions, enhNo)[4] = target.data("enhPrice");
+				if (!itemAt(ship.enhancementOptions, enhNo)[6]) { //this is an actual enhancement (as opposed to option) - note value!
 					if (ship.flight) {
 						ship.pointCostEnh += (window.confirm as Any).enhRowCost(target, flightSize); //per craft, but a fighter officer scaled by the flight's size (D8)
 					} else {
@@ -4766,11 +4766,11 @@ return {
 		while (typeof target.data("enhPrice") != 'undefined') { //as long as there are enhancements defined...
 			noTaken = target.data("count");
 			if (noTaken > 0) { //enhancement picked - note!
-				ship.enhancementOptions[enhNo][2] = noTaken;
+				itemAt(ship.enhancementOptions, enhNo)[2] = noTaken;
 				//OFFICERS_PLAN.md Stage 33/34: a fleet-priced officer keeps the price the dialog charged. This unit is a FRESH blueprint clone,
 				//whose offer still reads the static 0 - and repriceFleet moves the points by the difference from the row, so he was charged twice
-				if (window.officers && window.officers.isFleetPriced(ship.enhancementOptions[enhNo][0])) ship.enhancementOptions[enhNo][4] = target.data("enhPrice");
-				if (!ship.enhancementOptions[enhNo][6]) { //this is an actual enhancement (as opposed to option) - note value!
+				if (window.officers && window.officers.isFleetPriced(itemAt(ship.enhancementOptions, enhNo)[0])) itemAt(ship.enhancementOptions, enhNo)[4] = target.data("enhPrice");
+				if (!itemAt(ship.enhancementOptions, enhNo)[6]) { //this is an actual enhancement (as opposed to option) - note value!
 					if (ship.flight) {
 						ship.pointCostEnh += (window.confirm as Any).enhRowCost(target, flightSize); //per craft, but a fighter officer scaled by the flight's size (D8)
 					} else {
@@ -5021,8 +5021,8 @@ return {
 		while (typeof target.data("enhPrice") != 'undefined') { //as long as there are enhancements defined...
 			nowTaken = target.data("count");
 			if (nowTaken > 0) { //enhancement picked - note!
-				ship.enhancementOptions[enhNo][2] = nowTaken;
-				if (!ship.enhancementOptions[enhNo][6]) { //this is an actual enhancement (as opposed to option) - note value!
+				itemAt(ship.enhancementOptions, enhNo)[2] = nowTaken;
+				if (!itemAt(ship.enhancementOptions, enhNo)[6]) { //this is an actual enhancement (as opposed to option) - note value!
 					if (ship.flight) {
 						ship.pointCostEnh += (window.confirm as Any).enhRowCost(target, flightSize); //per craft, but a fighter officer scaled by the flight's size (D8)
 					} else {
@@ -5036,7 +5036,7 @@ return {
 					}
 				}
 			} else {
-				ship.enhancementOptions[enhNo][2] = 0;
+				itemAt(ship.enhancementOptions, enhNo)[2] = 0;
 			}
 			//go to next enhancement
 			enhNo++;
@@ -6181,8 +6181,8 @@ return {
 				}
 				if (lship.enhancementOptions) {
 					for (var preEnh in lship.enhancementOptions) {
-						var preEnhID = lship.enhancementOptions[preEnh][0];
-						var preConvNum = lship.enhancementOptions[preEnh][2] || 0;
+						var preEnhID = itemAt(lship.enhancementOptions, preEnh)[0];
+						var preConvNum = itemAt(lship.enhancementOptions, preEnh)[2] || 0;
 						if (preConvNum <= 0) continue;
 						//HANG_BP — convert default shuttle slots into dedicated Breaching
 						//Pod slots. Default shuttles auto-fill leftover hangar capacity,
@@ -6250,14 +6250,14 @@ return {
 
 				// Check if ship has converted Hangar Space (adjust ship-specific profile too)
 				for (var enh in lship.enhancementOptions) {
-					if (lship.enhancementOptions[enh][6]) { // Hangar conversion is an option
-						var convNum = lship.enhancementOptions[enh][2];
-						if (lship.enhancementOptions[enh][0] === "HANG_F") {
+					if (itemAt(lship.enhancementOptions, enh)[6]) { // Hangar conversion is an option
+						var convNum = itemAt(lship.enhancementOptions, enh)[2];
+						if (itemAt(lship.enhancementOptions, enh)[0] === "HANG_F") {
 							hangarConversionsF += convNum;
 							shipProfile.slots["assault shuttles"] -= convNum;
 							shipProfile.slots["heavy"] += convNum;
 						}
-						if (lship.enhancementOptions[enh][0] === "HANG_AS") {
+						if (itemAt(lship.enhancementOptions, enh)[0] === "HANG_AS") {
 							hangarConversionsAS += convNum;
 							// Deduct from heavy then medium
 							var toDeduct = convNum;
@@ -6331,8 +6331,8 @@ return {
 				//totalHangarAvailable check below, so charging them to totalFtrM is exact
 				//even though the carrier declares its capacity as 'normal'.
 				for (var senh in lship.enhancementOptions) {
-					if (lship.enhancementOptions[senh][0] === "SHAD_FTRL") {
-						var shadFtrBought = lship.enhancementOptions[senh][2] || 0;
+					if (itemAt(lship.enhancementOptions, senh)[0] === "SHAD_FTRL") {
+						var shadFtrBought = itemAt(lship.enhancementOptions, senh)[2] || 0;
 						if (shadFtrBought > 0) totalFtrM += shadFtrBought;
 						break;
 					}
@@ -6477,8 +6477,8 @@ return {
 			if (lship.isCombatUnit != true) nonCombatPresent = true;
 			//check for presence of enhancements
 			if (!enhancementPresent) { //if already found - no point in checking
-				for (var enhNo in lship.enhancementOptions) if (!lship.enhancementOptions[enhNo][6]) { //only if enhancement isn't really an option
-					if (lship.enhancementOptions[enhNo][2] > 0) {
+				for (var enhNo in lship.enhancementOptions) if (!litemAt(ship.enhancementOptions, enhNo)[6]) { //only if enhancement isn't really an option
+					if (litemAt(ship.enhancementOptions, enhNo)[2] > 0) {
 						enhancementPresent = true;
 					}
 				}

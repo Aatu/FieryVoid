@@ -926,7 +926,7 @@ export function runDocViewer(window: Any, document: Document): void {
     }
 
     // Plain text in, escaped HTML out, with the search terms wrapped in <mark>.
-    function marked(text: Any, terms: Any) {
+    function marked(text: Any, terms: string[]) {
         let rx = termsRx(terms);
         let out = "";
         let at = 0;
@@ -939,8 +939,8 @@ export function runDocViewer(window: Any, document: Document): void {
         return out + esc(text.slice(at));
     }
 
-    function termsRx(terms: Any) {
-        return new RegExp(terms.map(function (t: Any) {
+    function termsRx(terms: string[]) {
+        return new RegExp(terms.map(function (t) {
             return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         }).join("|"), "gi");
     }

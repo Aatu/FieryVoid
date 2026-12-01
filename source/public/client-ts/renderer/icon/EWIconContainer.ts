@@ -10,6 +10,7 @@ import type { ThreeObject } from '../../types/three';
 import type { GameData } from '../../types/gamedata';
 import type { Ship } from '../../model/ship';
 import type { ShipIconContainer } from './ShipIconContainer';
+import type { ShipIcon } from './ShipIcon';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -19,7 +20,7 @@ interface EWIcon {
     shipId: unknown;
     targetId: unknown;
     amount: number;
-    shipIcon: Any;
+    shipIcon: ShipIcon;
     targetIcon: Any;
     sprite: Any;
     used: boolean;
@@ -40,7 +41,7 @@ export function createEWIconContainer() {
         declare ewIcons: EWIcon[];
         declare scene: ThreeObject;
         declare zoomScale: number;
-        declare shipIconContainer: Any;
+        declare shipIconContainer: ShipIconContainer;
 
         // (coordinateConverter is accepted and unused, as in the legacy constructor.)
         // eslint-disable-next-line @typescript-eslint/no-unused-vars

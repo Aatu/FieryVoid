@@ -1127,7 +1127,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     ];
 
     //The PROFILE_ARCS the selected unit sits in (two on a boundary); null when the bearing can't be read.
-    function profileArcsAt(source: Any, ship: Ship) {
+    function profileArcsAt(source: Ship, ship: Ship) {
         let bearing = readSafely(function () { return window.mathlib.getCompassHeadingOfShip(ship, source); }, null);
         let heading = readSafely(function () { return window.shipManager.getShipHeadingAngle(ship); }, null);
         if (bearing === null || heading === null) return null;
