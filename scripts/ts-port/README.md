@@ -93,3 +93,6 @@ parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
    --emitDeclarationOnly --noEmit false --outDir SCRATCH/dts` (ignore its rootDir / private-name errors; the files are
    written), then `grep -rcE '\)(: | => )any;' SCRATCH/dts`. Most come from the `window.<manager>` inference cycle, so an
    explicit return annotation fixes them and is checked against the body.
+20. `python3 scripts/ts-port/widen.py FILE FROM TO PARAM_REGEX` - follows the compiler's "FROM is not assignable to TO"
+   errors in FILE (e.g. `ShipBlueprint` -> `Ship` where the lobby calls shared code, `ShipSystem` -> `Weapon` where a
+   predicate is called with any system) and widens the callee's parameter declared in FILE, round after round.

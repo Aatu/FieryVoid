@@ -22,6 +22,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
+import { items } from './model/accessors';
 type Any = any;
 
 export function createFighterMissions() {
@@ -45,9 +46,9 @@ return {
 		{ id: 'DEFINT', label: 'Defensive Intercept', summary: 'Intercepts ballistics aimed at a ship in its hex; -15 OB' }
 	],
 
-	getLabel: function getLabel(this: Any, id?: Any) {
-		for (let i = 0; i < this.REGISTRY.length; i++) {
-			if (this.REGISTRY[i].id === id) return this.REGISTRY[i].label;
+	getLabel: function getLabel(id?: Any) {
+		for (const entry of items(this.REGISTRY)) {
+			if (entry.id === id) return entry.label;
 		}
 		return String(id);
 	},
@@ -63,7 +64,7 @@ return {
 	/* ---------------------------------------------------------------- the rule */
 
 	//the history entry dated `turn`, or null (at most one a turn)
-	entryOn: function entryOn(this: Any, ship: Ship, turn?: Any) {
+	entryOn: function entryOn(ship: Ship, turn?: Any) {
 		let h = this.history(ship);
 		for (let i = 0; i < h.length; i++) {
 			if (Number(h[i].t) === Number(turn)) return h[i];
@@ -73,7 +74,7 @@ return {
 
 	/* The entries the rule reads for `turn`: the history, plus - for the owner, in the Initial Orders still open - the
 	   pending pick as an entry for the current turn. */
-	entries: function entries(this: Any, ship: Ship, turn?: Any) {
+	entries: function entries(ship: Ship, turn?: Any) {
 		let list = this.history(ship).slice();
 		let pending = this.pending(ship);
 		if (pending && Number(turn) >= window.gamedata.turn && !this.entryOn(ship, window.gamedata.turn)) {
@@ -97,7 +98,7 @@ return {
 	     entry dated turn, !free   -> changing: no mission effects, -60 Ini, the new mission from the next turn
 	     otherwise                 -> that entry's mission and key ship
 	   Returns { m, k, changing, to }. */
-	missionOn: function missionOn(this: Any, ship: Ship, turn?: Any) {
+	missionOn: function missionOn(ship: Ship, turn?: Any) {
 		if (turn === undefined || turn === null) turn = window.gamedata.turn;
 		let e = this.isEligible(ship) ? this.latest(this.entries(ship, turn), turn, false) : null;
 		if (!e) return { m: 'NONE', k: 0, changing: false, to: null };
@@ -106,7 +107,7 @@ return {
 	},
 
 	//what the flight had selected before `turn` (default: this turn) - history only: { m, k }
-	selected: function selected(this: Any, ship: Ship, turn?: Any) {
+	selected: function selected(ship: Ship, turn?: Any) {
 		if (turn === undefined || turn === null) turn = window.gamedata.turn;
 		let e = this.latest(this.history(ship), turn, true);
 		return e ? { m: e.m, k: Number(e.k) || 0 } : { m: 'NONE', k: 0 };
@@ -121,7 +122,7 @@ return {
 		return turn;
 	},
 
-	isFreePick: function isFreePick(this: Any, ship: Ship) {
+	isFreePick: function isFreePick(ship: Ship) {
 		return !!ship && this.arrivalTurn(ship) === window.gamedata.turn;
 	},
 
@@ -130,7 +131,7 @@ return {
 	},
 
 	//May this flight take a pick this turn? Own, eligible, on the board, Initial Orders, none committed yet.
-	mayPick: function mayPick(this: Any, ship: Ship) {
+	mayPick: function mayPick(ship: Ship) {
 		if (!ship || window.gamedata.gamephase != 1) return false;
 		if (!this.isEligible(ship) || !window.gamedata.isMyShip(ship)) return false;
 		if (!this.isOnBoard(ship)) return false;
@@ -138,7 +139,7 @@ return {
 	},
 
 	//...and may the player change it now - not once their Initial Orders are committed
-	canChoose: function canChoose(this: Any, ship: Ship) {
+	canChoose: function canChoose(ship: Ship) {
 		return !window.gamedata.waiting && this.mayPick(ship);
 	},
 
@@ -148,7 +149,7 @@ return {
 	},
 
 	//Choosing what is already selected clears the pending pick.
-	setPending: function setPending(this: Any, ship: Ship, mission?: Any, key?: Any) {
+	setPending: function setPending(ship: Ship, mission?: Any, key?: Any) {
 		if (!this.canChoose(ship)) return;
 		let sel = this.selected(ship);
 		let k = (mission === 'CSP') ? (Number(key) || 0) : 0;
@@ -164,7 +165,7 @@ return {
 	},
 
 	//what construcGamedata sends: the pending pick when it differs from the selected mission, else null
-	claim: function claim(this: Any, ship: Ship) {
+	claim: function claim(ship: Ship) {
 		let p = this.pending(ship);
 		if (!p || !this.mayPick(ship)) return null; //never asks `waiting`: the commit may already have set it
 		let sel = this.selected(ship);
@@ -174,7 +175,7 @@ return {
 
 	/* ---------------------------------------------------------------- Combat Space Patrol key ships (D7) */
 
-	keyShipValid: function keyShipValid(this: Any, flight?: Any, key?: Any) {
+	keyShipValid: function keyShipValid(flight?: Any, key?: Any) {
 		if (!flight || !key || key.flight || key.mine) return false;
 		if (window.gamedata.isTerrain(key.shipSizeClass, key.userid)) return false;
 		if (key.team !== flight.team) return false;
@@ -182,7 +183,7 @@ return {
 	},
 
 	//every unit the flight may name, nearest first: [{ ship, distance, inZone }]
-	keyShipCandidates: function keyShipCandidates(this: Any, flight?: Any) {
+	keyShipCandidates: function keyShipCandidates(flight?: Any) {
 		let list: Any[] = [];
 		for (const s of window.gamedata.ships || []) {
 			if (!this.keyShipValid(flight, s)) continue;
@@ -194,7 +195,7 @@ return {
 	},
 
 	//R3 - within 10 hexes of the key ship, both where they stand now; false while it is not a valid key ship
-	inZone: function inZone(this: Any, flight?: Any, keyId?: Any) {
+	inZone: function inZone(flight?: Any, keyId?: Any) {
 		let key = keyId ? window.gamedata.getShip(keyId) : null;
 		if (!this.keyShipValid(flight, key)) return false;
 		return window.mathlib.getDistanceBetweenShipsInHex(flight, key) <= this.CSP_RANGE;
@@ -203,13 +204,13 @@ return {
 	/* ---------------------------------------------------------------- combat readers */
 
 	//"minimum 5": never below 1 point, never raising an OB already below 1
-	penalised: function penalised(this: Any, ob?: Any) {
+	penalised: function penalised(ob?: Any) {
 		return Math.max(Math.min(ob, this.OB_FLOOR), ob - this.OB_PENALTY);
 	},
 
 	/* The shooter's offensive bonus for a shot at `target`, before the crit / mine deductions (D5).
 	   ⚠️ MIRROR PAIR with FighterMissions::adjustOffensiveBonus (weaponManager.computeOEW). */
-	adjustOffensiveBonus: function adjustOffensiveBonus(this: Any, shooter: Ship, target?: Any, weapon?: Any, ob?: Any, turn?: Any) {
+	adjustOffensiveBonus: function adjustOffensiveBonus(shooter: Ship, target?: Any, weapon?: Any, ob?: Any, turn?: Any) {
 		if (!this.isEligible(shooter)) return ob;
 		let s = this.missionOn(shooter, turn);
 		let atFlight = !!(target && target.flight);
@@ -226,13 +227,13 @@ return {
 	},
 
 	//Scout Penetration: the TARGET flight's profiles -1. ⚠️ MIRROR PAIR with FighterMissions::profileModifier.
-	profileModifier: function profileModifier(this: Any, target: Ship, turn?: Any) {
+	profileModifier: function profileModifier(target: Ship, turn?: Any) {
 		if (!this.isEligible(target)) return 0;
 		return this.missionOn(target, turn).m === 'SCOUT' ? this.SCOUT_PROFILE : 0;
 	},
 
 	//D10 - one jinking level beyond the limit on Scout Penetration, paid in thrust as usual (client only; movement.js canJink)
-	extraJinkLevels: function extraJinkLevels(this: Any, ship: Ship) {
+	extraJinkLevels: function extraJinkLevels(ship: Ship) {
 		if (!this.isEligible(ship)) return 0;
 		return this.missionOn(ship).m === 'SCOUT' ? this.SCOUT_JINK : 0;
 	},
@@ -243,7 +244,7 @@ return {
 	   opponent's payload has no key ship (D8); the server measured the zone for it instead (FighterMissions::
 	   addZoneForJson, fighterMission.z) - opponents see the +5 too (user, 2026-10-22).
 	   ⚠️ MIRROR PAIR with FighterMissions::applyInitiative (CnC.getIniativeProjection, ShipTooltip's Ini line). */
-	iniativeModifier: function iniativeModifier(this: Any, ship: Ship) {
+	iniativeModifier: function iniativeModifier(ship: Ship) {
 		if (!this.isEligible(ship) || !this.isOnBoard(ship)) return 0;
 		let s = this.missionOn(ship);
 		if (s.changing) return this.CHANGE_PENALTY;
@@ -257,7 +258,7 @@ return {
 	},
 
 	//⚠️ MIRROR PAIR with FighterMissions::isDefensiveIntercept (weaponManager.canInterceptBallistic)
-	isDefensiveIntercept: function isDefensiveIntercept(this: Any, ship: Ship, turn?: Any) {
+	isDefensiveIntercept: function isDefensiveIntercept(ship: Ship, turn?: Any) {
 		if (!this.isEligible(ship)) return false;
 		return this.missionOn(ship, turn).m === 'DEFINT';
 	},
@@ -279,7 +280,7 @@ return {
 	/* ---------------------------------------------------------------- what the player reads */
 
 	//"Combat Space Patrol (Omega 1, in zone)" - the key ship only where the payload names it (own team, D8)
-	missionText: function missionText(this: Any, ship: Ship, state?: Any) {
+	missionText: function missionText(ship: Ship, state?: Any) {
 		let label = this.getLabel(state.m);
 		if (state.m === 'CSP' && state.k) {
 			let key = window.gamedata.getShip(state.k);
@@ -296,7 +297,7 @@ return {
 
 	/* The tooltip's status line for any viewer: { text, color } or null. Yellow (the Triad's #e1b000) while changing,
 	   cyan otherwise; the owner's uncommitted pick reads "Pending". */
-	tooltipLine: function tooltipLine(this: Any, ship: Ship) {
+	tooltipLine: function tooltipLine(ship: Ship) {
 		if (!this.isEligible(ship) || !this.isOnBoard(ship)) return null;
 		let pending = this.pending(ship);
 		if (pending && window.gamedata.isMyShip(ship)) {
@@ -310,7 +311,7 @@ return {
 	},
 
 	//the ship window's banner: { text, tone: 'warning' (changing) | 'pending' } or null
-	bannerText: function bannerText(this: Any, ship: Ship) {
+	bannerText: function bannerText(ship: Ship) {
 		let line = this.tooltipLine(ship);
 		if (!line) return null;
 		return { text: (line.kind === 'active' ? 'Mission: ' : '') + line.text, tone: line.kind === 'changing' ? 'warning' : 'pending' };
@@ -324,7 +325,7 @@ return {
 	},
 
 	/* R3 - the CSP flights among `ships` that end their move outside their zone; the Movement commit's passive notice */
-	outsideZone: function outsideZone(this: Any, ships?: Any) {
+	outsideZone: function outsideZone(ships?: Any) {
 		let out: Any[] = [];
 		for (let i = 0; i < ships.length; i++) {
 			let s = ships[i];

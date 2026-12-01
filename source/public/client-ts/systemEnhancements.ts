@@ -108,15 +108,15 @@ return {
 	/* Where a SHIP stashes the systems a swap refit replaced and the ids it appended. See applySwaps. */
 	SWAP_KEY: 'sysEnhSwap',
 
-	groupOf: function groupOf(this: Any, enhID?: Any) {
+	groupOf: function groupOf(enhID?: Any) {
 		return this.GROUPS[enhID] ? this.GROUPS[enhID][0] : '';
 	},
 
-	rankOf: function rankOf(this: Any, enhID?: Any) {
+	rankOf: function rankOf(enhID?: Any) {
 		return this.GROUPS[enhID] ? this.GROUPS[enhID][1] : 0;
 	},
 
-	label: function label(this: Any, enhID?: Any) {
+	label: function label(enhID?: Any) {
 		return this.LABELS[enhID] || enhID;
 	},
 
@@ -154,7 +154,7 @@ return {
 
 	/* What the menu renders: one plain object per offer, with the current count folded in.
 	   The section component is a RENDERER - it never asks "what may this system have". */
-	menuRowsFor: function menuRowsFor(this: Any, ship: Ship, system: ShipSystem) {
+	menuRowsFor: function menuRowsFor(ship: Ship, system: ShipSystem) {
 		let self = this;
 		/* OFFICERS_PLAN.md Stage 38 (user request 2026-10-31): an offer nobody may take now under the fleet rules or an officer's grants -
 		   the Gambler's Hardened Armour before him or past his five, a second fleet's-only Religious Leader - is not shown at all while
@@ -186,7 +186,7 @@ return {
 		return window.officers ? window.officers.decorateMenuRows(ship, system, rows) : rows;
 	},
 
-	groupNote: function groupNote(this: Any, offers?: Any, enhID?: Any) {
+	groupNote: function groupNote(offers?: Any, enhID?: Any) {
 		let self = this;
 		let group = this.groupOf(enhID);
 		let note = group && this.GROUP_NOTES[group];
@@ -207,7 +207,7 @@ return {
 		return null;
 	},
 
-	rowFor: function rowFor(this: Any, ship: Ship, systemid?: Any, enhID?: Any) {
+	rowFor: function rowFor(ship: Ship, systemid?: Any, enhID?: Any) {
 		let rows = this.rows(ship);
 		let id = parseInt(systemid, 10);
 		for (let i = 0; i < rows.length; i++) {
@@ -216,7 +216,7 @@ return {
 		return null;
 	},
 
-	taken: function taken(this: Any, ship: Ship, systemid?: Any, enhID?: Any) {
+	taken: function taken(ship: Ship, systemid?: Any, enhID?: Any) {
 		let row = this.rowFor(ship, systemid, enhID);
 		return row ? (parseInt(row[2], 10) || 0) : 0;
 	},
@@ -245,7 +245,7 @@ return {
 	   rewrite both of those from zero off the buy dialog's spinners, and system
 	   enhancements are not in that dialog - so folding them in means an Edit silently
 	   REFUNDS every refit while leaving it applied. */
-	totalCost: function totalCost(this: Any, ship: ShipBlueprint) {
+	totalCost: function totalCost(ship: ShipBlueprint) {
 		let total = 0;
 		//OFFICERS_PLAN.md Stage 25: up to five Hardened Armour are free with an Expert Political Officer, and (Stage 30) one refit
 		//of his kinds with an Expert Quartermaster - priced again before the sum
@@ -259,7 +259,7 @@ return {
 
 	/* The bucket split for the fleet list: what the REFITS cost (the "System Enhancements (n)" line), and the
 	   placed officers' rows, each with a line of its own. pointCostSysEnh holds both. */
-	refitCost: function refitCost(this: Any, ship: ShipBlueprint) {
+	refitCost: function refitCost(ship: ShipBlueprint) {
 		let self = this;
 		let total = 0;
 		this.rows(ship).forEach(function (row: Any) {
@@ -268,7 +268,7 @@ return {
 		return total;
 	},
 
-	officerRows: function officerRows(this: Any, ship: ShipBlueprint) {
+	officerRows: function officerRows(ship: ShipBlueprint) {
 		let self = this;
 		return this.rows(ship).filter(function (row: Any) {
 			return (parseInt(row[2], 10) || 0) > 0 && self.isOfficer(row[0]);
@@ -277,7 +277,7 @@ return {
 
 	/* How many purchased ROWS this ship carries. Used only as a "has it got any?" test - the
 	   summary line counts SYSTEMS, see systemsEnhanced(). */
-	count: function count(this: Any, ship: Ship) {
+	count: function count(ship: Ship) {
 		let n = 0;
 		this.rows(ship).forEach(function (row: Any) {
 			if ((parseInt(row[2], 10) || 0) > 0) n++;
@@ -291,7 +291,7 @@ return {
 	   Targeting is still one enhanced gun (user request, 2026-08-15). Counting rows made the
 	   summary drift away from the badges for exactly the ships that had the most going on.
 	   ⚠️ MIRROR PAIR with the same count in Enhancements::setSystemEnhancements (PHP). */
-	systemsEnhanced: function systemsEnhanced(this: Any, ship: Ship) {
+	systemsEnhanced: function systemsEnhanced(ship: ShipBlueprint) {
 		let self = this;
 		let seen: Any = {};
 		let n = 0;
@@ -316,13 +316,13 @@ return {
 
 	   The systemById lookup runs at most once, and only when a row actually claims this id - the
 	   common case is a ship with no refits at all, which leaves on the first line. */
-	hasAny: function hasAny(this: Any, ship: Ship, systemid?: Any) {
+	hasAny: function hasAny(ship: Ship, systemid?: Any) {
 		let rows = this.rows(ship);
 		if (!rows.length) return false;
 
 		let id = parseInt(systemid, 10);
 		let self = this;
-		let system: ShipSystem;   //resolved lazily; false once looked up and not found
+		let system: ShipSystem | false | undefined;   //resolved lazily; false once looked up and not found
 		return rows.some(function (row: Any) {
 			if (parseInt(row[6], 10) !== id) return false;
 			if ((parseInt(row[2], 10) || 0) < 1) return false;
@@ -338,7 +338,7 @@ return {
 	/* Buy / un-buy / change one refit. Writes the row and re-prices; does NOT apply -
 	   callers run apply() once after a batch of writes. Clamped to the offer's limit.
 	   Returns the count actually stored. */
-	set: function set(this: Any, ship: Ship, systemid?: Any, enhID?: Any, count?: Any) {
+	set: function set(ship: Ship, systemid?: Any, enhID?: Any, count?: Any) {
 		let offer = this.offerFor(ship, systemid, enhID);
 		if (!offer) return 0;
 
@@ -408,7 +408,7 @@ return {
 
 	/* Drop every refit - a phpclass change, where the stored systemids mean nothing any
 	   more. Returns the points refunded. */
-	clear: function clear(this: Any, ship: Ship) {
+	clear: function clear(ship: Ship) {
 		let refunded = this.totalCost(ship);
 		if (ship) {
 			this.revert(ship);
@@ -435,7 +435,7 @@ return {
 	   Arrays are copied, not referenced: client system objects share field references
 	   across same-phpclass instances, so stashing the live array would stash a thing that
 	   is about to change underneath us. */
-	rememberBase: function rememberBase(this: Any, system?: Any, field?: Any) {
+	rememberBase: function rememberBase(system?: Any, field?: Any) {
 		let key = this.BASE_KEY;
 		if (!system[key]) system[key] = {};
 		if (Object.prototype.hasOwnProperty.call(system[key], field)) return;
@@ -456,7 +456,7 @@ return {
 
 	/* Put every touched field back to the value it had before any refit was applied, and
 	   forget the stash. The edit/rebuild path and apply() both use it. */
-	revert: function revert(this: Any, ship: Ship) {
+	revert: function revert(ship: ShipBlueprint) {
 		if (!ship || !ship.systems) return;
 		let key = this.BASE_KEY;
 		for (const system of valuesOf(ship.systems)) {
@@ -472,7 +472,7 @@ return {
 
 	/* Undo applySwaps: drop the appended systems (always the LAST ids - they were pushed after
 	   every hull system) and put the replaced ones back under their ids. */
-	revertSwaps: function revertSwaps(this: Any, ship: Ship) {
+	revertSwaps: function revertSwaps(ship: ShipBlueprint) {
 		let stash = (ship as Any)[this.SWAP_KEY]; // copy by name
 		if (!stash) return;
 		for (let a = stash.appended.length - 1; a >= 0; a--) {
@@ -496,7 +496,7 @@ return {
 	   swaps the mount; after that only a second shield generator beside a first one is added.
 	   ⚠️ Per SHIP: a bought ship's systems array is its own deep copy (gamedata.getShipByType), so
 	   writing ship.systems[id] here can never show on a second hull of the same class. */
-	applySwaps: function applySwaps(this: Any, ship: Ship) {
+	applySwaps: function applySwaps(ship: ShipBlueprint) {
 		let previews = ship.systemEnhancementSwapPreviews;
 		if (!previews || !previews.mounts || !previews.templates) return;
 
@@ -548,7 +548,7 @@ return {
 	   $systemEnhancementSwapPreviews), at `id`, in `arcSource`'s section and arc (R3), named after the
 	   orbital ("Adv. Gravitic Shield A" / "A2"). Built through SystemFactory, so it is a real
 	   KirishiacAdvGravShield / KirishiacElintModule - the same class the game will build. */
-	buildSwapSystem: function buildSwapSystem(this: Any, ship: Ship, orbital?: Any, arcSource?: Any, className?: Any, id?: Any, rating?: Any, ordinal?: Any) {
+	buildSwapSystem: function buildSwapSystem(ship: ShipBlueprint, orbital?: Any, arcSource?: Any, className?: Any, id?: Any, rating?: Any, ordinal?: Any) {
 		let previews = ship.systemEnhancementSwapPreviews;
 		let template = previews && previews.templates && previews.templates[className];
 		if (!template || !window.SystemFactory) return null;
@@ -586,7 +586,7 @@ return {
 	},
 
 	//the class name now mounted on an orbital, after applySwaps (null if it cannot tell)
-	mountedName: function mountedName(ship: Ship, orbitalId?: Any) {
+	mountedName: function mountedName(ship: ShipBlueprint, orbitalId?: Any) {
 		let previews = ship.systemEnhancementSwapPreviews;
 		if (!previews || !previews.mounts) return null;
 		let mountId = parseInt(previews.mounts[parseInt(orbitalId, 10)], 10);
@@ -595,7 +595,7 @@ return {
 	},
 
 	/* Ships carrying any Advanced Gravitic Shield refit - the Fleet Check's 25% row (R6). */
-	carriesAdvGravShields: function carriesAdvGravShields(this: Any, ship: ShipBlueprint) {
+	carriesAdvGravShields: function carriesAdvGravShields(ship: ShipBlueprint) {
 		return this.rows(ship).some(function (row: Any) {
 			return (row[0] === 'SYS_AGS' || row[0] === 'SYS_AGS2') && (parseInt(row[2], 10) || 0) > 0;
 		});
@@ -615,7 +615,7 @@ return {
 
 	   ⚠️ MIRROR PAIR with Enhancements::setSystemEnhancements (PHP). This is the one real
 	   mirror in this file - the appliers. Change both. */
-	apply: function apply(this: Any, ship: ShipBlueprint) {
+	apply: function apply(ship: ShipBlueprint) {
 		if (!ship || !ship.systems) return;
 
 		this.revert(ship);   //back to blueprint, so what follows cannot compound
@@ -633,14 +633,14 @@ return {
 			switch (row[0]) {
 				case 'SYS_ADT':
 					self.rememberBase(system, 'intercept');
-					system.intercept = (parseInt(system[self.BASE_KEY].intercept, 10) || 0) + count;
+					system.intercept = (parseInt((system as Any)[self.BASE_KEY].intercept, 10) || 0) + count;
 					/* Mirror across firing modes. changeFiringMode re-reads interceptArray[mode]
 					   straight over ->intercept, so a bump to the scalar alone evaporates on the
 					   first mode switch. Only NON-ZERO entries: a mode carrying non-interceptor
 					   ammo has rating 0 and must keep it. */
 					if (Array.isArray(system.interceptArray) || (system.interceptArray && typeof system.interceptArray === 'object')) {
 						self.rememberBase(system, 'interceptArray');
-						system.interceptArray = self.bumpMap(system[self.BASE_KEY].interceptArray, count, function (v: Any) {
+						system.interceptArray = self.bumpMap((system as Any)[self.BASE_KEY].interceptArray, count, function (v: Any) {
 							return (parseInt(v, 10) || 0) > 0;
 						});
 					}
@@ -650,14 +650,14 @@ return {
 				case 'SYS_GSGT':
 					self.rememberBase(system, 'fireControl');
 					//never a mode whose fire control is fixed (the Antimatter Shredder's Shredder mode keeps its 0/0/0)
-					system.fireControl = self.hasFixedFireControl(system, system.firingMode) ? system[self.BASE_KEY].fireControl
-						: self.bumpFireControl(system[self.BASE_KEY].fireControl, count);
+					system.fireControl = self.hasFixedFireControl(system, system.firingMode) ? (system as Any)[self.BASE_KEY].fireControl
+						: self.bumpFireControl((system as Any)[self.BASE_KEY].fireControl, count);
 					/* ⚠️ THE single most important trap in this feature. changeFiringMode re-reads
 					   fireControlArray[mode] STRAIGHT OVER fireControl, so a refit that bumps only
 					   fireControl evaporates on the player's first mode switch - silently. */
 					if (system.fireControlArray && typeof system.fireControlArray === 'object') {
 						self.rememberBase(system, 'fireControlArray');
-						let base = system[self.BASE_KEY].fireControlArray;
+						let base = (system as Any)[self.BASE_KEY].fireControlArray;
 						let out: Any = Array.isArray(base) ? [] : {};
 						for (let mode in base) {
 							if (!Object.prototype.hasOwnProperty.call(base, mode)) continue;
@@ -672,7 +672,7 @@ return {
 
 				case 'SYS_HARM':
 					self.rememberBase(system, 'armour');
-					system.armour = (parseInt(system[self.BASE_KEY].armour, 10) || 0) + count;
+					system.armour = (parseInt((system as Any)[self.BASE_KEY].armour, 10) || 0) + count;
 					break;
 
 				/* WALKERS_OF_SIGMA_PLAN.md 3.3 - the purchase is the CAPABILITY, one boolean, and
@@ -713,7 +713,7 @@ return {
 				case 'SYS_HSHLD':
 				case 'SYS_THR':
 					self.rememberBase(system, 'output');
-					system.output = (parseInt(system[self.BASE_KEY].output, 10) || 0) + count;
+					system.output = (parseInt((system as Any)[self.BASE_KEY].output, 10) || 0) + count;
 					/* A shield's to-hit and damage penalties are derived from its output by
 					   Shield::onConstructed server-side; the lobby preview has no such hook, so
 					   keep them in step here or the ship window shows a shield whose rating moved
@@ -721,11 +721,11 @@ return {
 					if (row[0] === 'SYS_HSHLD') {
 						if (system.tohitPenalty !== undefined) {
 							self.rememberBase(system, 'tohitPenalty');
-							system.tohitPenalty = (parseInt(system[self.BASE_KEY].tohitPenalty, 10) || 0) + count;
+							system.tohitPenalty = (parseInt((system as Any)[self.BASE_KEY].tohitPenalty, 10) || 0) + count;
 						}
 						if (system.damagePenalty !== undefined) {
 							self.rememberBase(system, 'damagePenalty');
-							system.damagePenalty = (parseInt(system[self.BASE_KEY].damagePenalty, 10) || 0) + count;
+							system.damagePenalty = (parseInt((system as Any)[self.BASE_KEY].damagePenalty, 10) || 0) + count;
 						}
 					}
 					break;
@@ -776,13 +776,13 @@ return {
 	DATA_KEY_INTERCEPT: 'Intercept',
 	DATA_KEY_FIRECONTROL: 'Fire control (fighter/med/cap)',
 
-	syncInterceptData: function syncInterceptData(this: Any, system: Weapon) {
+	syncInterceptData: function syncInterceptData(system: ShipSystem) {
 		//"-15" - the rating reads as a to-hit PENALTY of 5% per point.
 		this.setDataEntry(system, this.DATA_KEY_INTERCEPT,
 			'-' + ((parseInt(system.intercept, 10) || 0) * 5));
 	},
 
-	syncFireControlData: function syncFireControlData(this: Any, system: Weapon) {
+	syncFireControlData: function syncFireControlData(system: ShipSystem) {
 		if (!Array.isArray(system.fireControl)) return;
 		this.setDataEntry(system, this.DATA_KEY_FIRECONTROL,
 			this.formatFC(system.fireControl[0]) + '/'
@@ -808,7 +808,7 @@ return {
 	   several classes override setSystemDataWindow without calling the parent at all - so a key
 	   that is not already there is a system whose tooltip is built some other way, and adding one
 	   would put a line in it the game never shows anywhere else. */
-	setDataEntry: function setDataEntry(this: Any, system: ShipSystem, key?: Any, value?: Any) {
+	setDataEntry: function setDataEntry(system: ShipSystem, key?: Any, value?: Any) {
 		if (!system || !system.data || typeof system.data !== 'object') return;
 		if (!Object.prototype.hasOwnProperty.call(system.data, key)) return;
 
@@ -848,7 +848,7 @@ return {
 
 	   Returns the rows removed, so the caller can name them in ONE warning - a refund the
 	   player does not see reads as a pricing bug. */
-	dropDestroyed: function dropDestroyed(this: Any, ship: ShipBlueprint) {
+	dropDestroyed: function dropDestroyed(ship: ShipBlueprint) {
 		if (!ship || !ship.systems) return [];
 		let rows = this.rows(ship);
 		if (!rows.length) return [];
@@ -882,7 +882,7 @@ return {
 	},
 
 	/* One sentence naming what went, for confirm.warning. */
-	describeRemoved: function describeRemoved(this: Any, removed?: Any) {
+	describeRemoved: function describeRemoved(removed?: Any) {
 		if (!removed || !removed.length) return '';
 		let self = this;
 		return removed.map(function (r: Any) {
@@ -905,7 +905,7 @@ return {
 	   The number is SYSTEMS ENHANCED, not refits bought - it is the count of ✦ badges on the
 	   ship window, which is what the player can actually go and look at.
 	   ⚠️ MIRROR PAIR with the same line in Enhancements::setSystemEnhancements (PHP). */
-	summaryLine: function summaryLine(this: Any, ship: ShipBlueprint) {
+	summaryLine: function summaryLine(ship: ShipBlueprint) {
 		let n = this.systemsEnhanced(ship);
 		return n > 0 ? 'System Enhancements (' + n + ')' : null;
 	},
@@ -917,7 +917,7 @@ return {
 	   system enhancements are bought long afterwards from an open menu. Rewriting just this
 	   one line - rather than re-running apply(), which would compound every ship-level
 	   effect - is the only version that is safe to call on every keystroke. */
-	syncTooltip: function syncTooltip(this: Any, ship: ShipBlueprint) {
+	syncTooltip: function syncTooltip(ship: ShipBlueprint) {
 		if (!ship) return;
 		let lines = String(ship.enhancementTooltip || '')
 			.split('<br>')
