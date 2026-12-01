@@ -239,7 +239,7 @@ return {
 
     getActiveShips: function getActiveShips() {
         if (Array.isArray(window.gamedata.activeship)) {
-            return window.gamedata.activeship.map(function (id: Any) {
+            return window.gamedata.activeship.map(function (id) {
                 return window.gamedata.getShip(id);
             }).filter(function (ship: Ship) {
                 return ship && !ship.mine && !window.gamedata.isTerrain(ship.shipSizeClass, ship.userid) && !(window.shipManager.getTurnDeployed(ship) > window.gamedata.turn);
@@ -1125,7 +1125,7 @@ return {
                    deploy row, or aboard its carrier. Neither has a client-side deploymove, and both are
                    out of hyperspace - naming them here would be telling the player the opposite of true. */
                 if (arrival.removed) continue;
-                if ((arrival.movement || []).some(function (m: Any) { return m.type === 'deploy' && m.turn == window.gamedata.turn; })) continue;
+                if ((arrival.movement || []).some(function (m) { return m.type === 'deploy' && m.turn == window.gamedata.turn; })) continue;
 
                 leftInHyperspace.push(arrival);
             }
@@ -2288,7 +2288,7 @@ return {
             });
             if (unpaidTurnShips.length > 0) {
                 let unpaidTurnError = "The following ships have a turn whose thrust is not assigned:<br>";
-                unpaidTurnShips.forEach(function (unpaidShip: Any) {
+                unpaidTurnShips.forEach(function (unpaidShip) {
                     unpaidTurnError += window.gamedata.shipNameSpan(unpaidShip, '- ' + unpaidShip.name) + '<br>';
                 });
                 unpaidTurnError += "Assign its thrust, or cancel the turn, before you can commit the turn.";

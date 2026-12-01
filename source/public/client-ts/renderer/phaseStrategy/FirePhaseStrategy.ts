@@ -192,7 +192,7 @@ export function createFirePhaseStrategy(BasePhaseStrategy: PhaseStrategyConstruc
            exactly as it always has, and "Select ship" is the escape hatch. */
         let canEscortIntercept = this.selectedShip && ship !== this.selectedShip
             && this.selectedShip.flight
-            && window.weaponManager.getAllBallisticsAgainst(ship).some(function (this: FirePhaseStrategy, ball: Any) {
+            && window.weaponManager.getAllBallisticsAgainst(ship).some(function (this: FirePhaseStrategy, ball) {
                 return window.weaponManager.getSelectedInterceptorsFor(this.selectedShip, ball).length > 0;
             }, this);
 

@@ -493,7 +493,7 @@ export function createShipSystems() {
         if (!ship || !ship.systems) return 0;
 
         let count = 0;
-        getSystemArray(ship).forEach(function (ftr: Any) {
+        getSystemArray(ship).forEach(function (ftr) {
             let counted;
             if (window.gamedata.replay) {
                 let turnDestroyed = window.damageManager.getTurnDestroyed(ship, ftr);

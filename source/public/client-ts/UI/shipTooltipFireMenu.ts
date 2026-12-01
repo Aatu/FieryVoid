@@ -155,7 +155,7 @@ export function createShipTooltipFireMenu(ShipTooltipMenu: ShipTooltipMenuConstr
             });
         }
         if (!isCat && ship && Array.isArray(ship.systems)) {
-            ship.systems.forEach(function (other: Any) {
+            ship.systems.forEach(function (other) {
                 if (!other || other === sys || !Array.isArray(other.hangarUsage)) return;
                 if (other.name !== 'hangar' && other.name !== 'fighterRail' && other.name !== 'catapult') return;
                 other.hangarUsage.forEach(function (e: Any) {
@@ -1173,7 +1173,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             if (sMove.position.q !== lPos.q || sMove.position.r !== lPos.r) continue;  //same hex
             if (parseInt(sMove.heading, 10) !== lHeading) continue;          //matching heading
 
-            let rails = ship.systems.filter(function (s: Any) { return window.lcvRailFree(ship, s); });
+            let rails = ship.systems.filter(function (s) { return window.lcvRailFree(ship, s); });
             if (rails.length === 0) continue;
             out.push({ ship: ship, rails: rails });
         }
@@ -1188,7 +1188,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         if (!Array.isArray(carrier.systems)) return out;
         if (window.shipManager.isDestroyed(carrier)) return out;
 
-        let freeRails = carrier.systems.filter(function (s: Any) { return window.lcvRailFree(carrier, s); });
+        let freeRails = carrier.systems.filter(function (s) { return window.lcvRailFree(carrier, s); });
         if (freeRails.length === 0) return out;
 
         let cMove = window.shipManager.movement.getLastCommitedMove(carrier);
@@ -1433,7 +1433,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             if (parseInt(cMove.speed, 10) !== 0) continue;
             if (cMove.position.q !== move.position.q || cMove.position.r !== move.position.r) continue;
             if (parseInt(cMove.heading, 10) !== parseInt(move.heading, 10)) continue;
-            let bays = carrier.systems.filter(function (bay: Any) { return window.bayCanTakeShipNow(carrier, bay, ship); });
+            let bays = carrier.systems.filter(function (bay) { return window.bayCanTakeShipNow(carrier, bay, ship); });
             if (bays.length > 0) out.push({ ship: carrier, bays: bays });
         }
         return out;
@@ -1445,7 +1445,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         let out: Any[] = [];
         if (!carrier || carrier.flight || !Array.isArray(carrier.systems)) return out;
         if (window.shipManager.isDestroyed(carrier)) return out;
-        let bays = carrier.systems.filter(function (s: Any) {
+        let bays = carrier.systems.filter(function (s) {
             return window.isDockingBaySystem(s) && !window.shipManager.systems.isDestroyed(carrier, s);
         });
         if (bays.length === 0) return out;
@@ -1461,7 +1461,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             if (move.position.q !== cMove.position.q || move.position.r !== cMove.position.r) continue;
             if (parseInt(move.heading, 10) !== parseInt(cMove.heading, 10)) continue;
             if (window.lcvRemainingThrust(s) < 1) continue;
-            let bay = bays.filter(function (b: Any) { return window.HangarShared.bayDocksShipClass(b, s); })[0];
+            let bay = bays.filter(function (b) { return window.HangarShared.bayDocksShipClass(b, s); })[0];
             if (bay) out.push({ ship: s, bay: bay });
         }
         return out;

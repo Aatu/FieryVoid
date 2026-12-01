@@ -676,7 +676,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     function countFighters(ship: Ship) {
         let total = 0;
         if (ship.systems && typeof ship.systems.forEach === 'function') {
-            ship.systems.forEach(function (fighter: Any) { if (fighter) total++; });
+            ship.systems.forEach(function (fighter) { if (fighter) total++; });
         }
         return total;
     }

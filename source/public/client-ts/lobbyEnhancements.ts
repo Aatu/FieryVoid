@@ -243,14 +243,14 @@ export function createLobbyEnhancements() {
 		let scanner = this.strongestOf(window.shipManager.systems.getScannerList(ship), "output");
 		if (scanner && scanner.output > 0) scanner.output += step;
 
-		let engine = this.strongestOf(getSystemArray(ship).filter(function (s: Any) { return s.name == "engine"; }), "output");
+		let engine = this.strongestOf(getSystemArray(ship).filter(function (s) { return s.name == "engine"; }), "output");
 		if (engine && engine.output > 0) {
 			engine.output += step * 2;
 			engine.data["Own thrust"] += step * 2;
 		}
 
 		//the biggest reactor rather than the strongest - any malus would be on the main reactor as well
-		let reactor = this.strongestOf(getSystemArray(ship).filter(function (s: Any) { return s.name == "reactor"; }), "maxhealth", -1000);
+		let reactor = this.strongestOf(getSystemArray(ship).filter(function (s) { return s.name == "reactor"; }), "maxhealth", -1000);
 		if (reactor) reactor.output += step * 2;
 
 		for (let system of getSystemArray(ship)) {
@@ -290,7 +290,7 @@ export function createLobbyEnhancements() {
 		let advEngTarget = null;
 		for (let entry of rows) {
 			if (entry[0] === 'ADV_ENG' && entry[2] > 0) {
-				advEngTarget = this.strongestOf(getSystemArray(ship).filter(function (s: Any) { return s.name == "engine"; }), "output");
+				advEngTarget = this.strongestOf(getSystemArray(ship).filter(function (s) { return s.name == "engine"; }), "output");
 				break;
 			}
 		}
@@ -462,7 +462,7 @@ export function createLobbyEnhancements() {
 
 					case 'IMPR_ENG':
 						if (!ship.engEnh) {
-							let strongestEng = this.strongestOf(getSystemArray(ship).filter(function (s: Any) { return s.name == "engine"; }), "output");
+							let strongestEng = this.strongestOf(getSystemArray(ship).filter(function (s) { return s.name == "engine"; }), "output");
 							if (strongestEng && strongestEng.output > 0) {
 								strongestEng.output += enhCount;
 								strongestEng.data["Own thrust"] += enhCount;
@@ -485,7 +485,7 @@ export function createLobbyEnhancements() {
 
 					case 'IMPR_REA':
 						if (!ship.reaEnh) {
-							let strongestReact = this.strongestOf(getSystemArray(ship).filter(function (s: Any) { return s.name == "reactor"; }), "maxhealth");
+							let strongestReact = this.strongestOf(getSystemArray(ship).filter(function (s) { return s.name == "reactor"; }), "maxhealth");
 							if (strongestReact && strongestReact.maxhealth > 0) {
 								let addedPower = 0;
 								if (ship.Enormous === true) {
@@ -595,7 +595,7 @@ export function createLobbyEnhancements() {
 					   JumpEngine::applyJumpAccelerator / setSystemDataWindow (PHP). */
 					case 'JUMP_ACC':
 						if (!ship.jumpAccEnh && !(ship.factionAge >= 3)) {
-							let reactor = getSystemArray(ship).find(function (s: Any) { return s.name == "reactor"; });
+							let reactor = getSystemArray(ship).find(function (s) { return s.name == "reactor"; });
 							for (let system of getSystemArray(ship)) {
 								if (system.name != "jumpEngine" || !((system.range as number) > 0)) continue; // TYPE-ODDITY: jump engines carry a range
 								let oldRange = parseInt(system.range, 10) || 0;
@@ -747,7 +747,7 @@ export function createLobbyEnhancements() {
 							// Mirrors the server gate (Enhancements::shipHasShadowHangar):
 							// only LEGACY plain-Hangar Shadow ships statically shave structure.
 							let hasShadowHangar = getSystemArray(ship).some(
-								(s: Any) => s && s.name == "hangar" && s.isShadowHangar
+								(s) => s && s.name == "hangar" && s.isShadowHangar
 							);
 							if (hasShadowHangar) {
 								//ship.notes += "<br>" + enhCount + " integrated fighter(s)";

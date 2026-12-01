@@ -1181,7 +1181,7 @@ export function createShipPower() {
 			let reactorSurplus = window.shipManager.power.getReactorPower(ship, system);
 
 			// Calculate total Plasma Battery power available
-			getSystemArray(ship).forEach((currBattery: Any) => {
+			getSystemArray(ship).forEach((currBattery) => {
 				if (currBattery.name === "PlasmaBattery" && !window.shipManager.systems.isDestroyed(ship, currBattery)) {
 					batteryPowerAvailable += window.shipManager.systems.getOutput(ship, currBattery);
 				}

@@ -1031,7 +1031,7 @@ export function createShipManager() {
         if (!window.shipManager.isDestroyed(ship)) return null; //if ship is not destroyed then it's not destroyed :)
         if (ship.flight) {
 
-            let fightersSurviving = getSystemArray(ship).some(function (fighter: Any) {
+            let fightersSurviving = getSystemArray(ship).some(function (fighter) {
                 return window.damageManager.getTurnDestroyed(ship, fighter) === null;
             });
 
@@ -1039,7 +1039,7 @@ export function createShipManager() {
                 return null;
             }
 
-            getSystemArray(ship).forEach(function (fighter: Any) {
+            getSystemArray(ship).forEach(function (fighter) {
                 let dturn: Any = window.damageManager.getTurnDestroyed(ship, fighter);
                 if (dturn > turn) turn = dturn;
             });
@@ -1079,9 +1079,9 @@ export function createShipManager() {
         let order = 0;
 
         // Filter and SORT by initiative before calculating order - DK 04/26
-        let validShips: Ship[] = window.gamedata.ships.filter(function (s: Any) {
+        let validShips: Ship[] = window.gamedata.ships.filter(function (s) {
             return !window.shipManager.isDestroyed(s) && !window.gamedata.isTerrain(s.shipSizeClass, s.userid) && !s.mine && !(window.shipManager.getTurnDeployed(s) > window.gamedata.turn);
-        }).sort(function (a: Any, b: Any) {
+        }).sort(function (a, b) {
             if (a.iniative > b.iniative) return 1;
             if (a.iniative < b.iniative) return -1;
             return a.id - b.id; // Stability
@@ -1409,7 +1409,7 @@ export function createShipManager() {
             //'start' row, so a flight whose every movement row lies after this turn had not been
             //launched yet. Flights only: other mid-battle spawns carry their own `spawned`.
             if (ship.flight && Array.isArray(ship.movement) && ship.movement.length > 0 &&
-                ship.movement.every(function (move: Any) { return move.turn > window.gamedata.turn; })) return true;
+                ship.movement.every(function (move) { return move.turn > window.gamedata.turn; })) return true;
         }
         if (!window.gamedata.isMyorMyTeamShip(ship) && ship.trueStealth && !window.shipManager.isDetected(ship)) return true; //Enemy, stealth ship and not currently detected
         //Stage 7 (Hangar Ops): a flight queued for deployment-phase dock isn't on the

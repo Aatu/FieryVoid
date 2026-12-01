@@ -205,7 +205,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
         let self = this;
         let getShipMovementsThisTurn = function (ship: Ship) {
             if (!ship.movement) return [];
-            return ship.movement.filter(function (m: Any) { return m.turn === self.turn; });
+            return ship.movement.filter(function (m) { return m.turn === self.turn; });
         };
 
         let getHostIdFromMovements = function (ship: Ship) {
@@ -220,12 +220,12 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
 
         // Helper: check for detach order
         let hasDetachOrder = function (ship: Ship) {
-            return getShipMovementsThisTurn(ship).some(function (m: Any) { return m.type === 'detach'; });
+            return getShipMovementsThisTurn(ship).some(function (m) { return m.type === 'detach'; });
         };
 
         // Helper: get the detach move object (raw)
         let getDetachMove = function (ship: Ship) {
-            return getShipMovementsThisTurn(ship).find(function (m: Any) { return m.type === 'detach'; });
+            return getShipMovementsThisTurn(ship).find(function (m) { return m.type === 'detach'; });
         };
 
         this.gamedata.ships.forEach(function (this: ReplayAnimationStrategy, ship: Ship, index: Any) {
@@ -1131,7 +1131,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
         this.gamedata.ships.filter(function (ship: Ship) {
             return ship.flight;
         }, this).forEach(function (this: ReplayAnimationStrategy, ship: Ship) {
-            let fightersToHide = getSystemArray(ship).filter(function (this: ReplayAnimationStrategy, fighter: Any) {
+            let fightersToHide = getSystemArray(ship).filter(function (this: ReplayAnimationStrategy, fighter) {
                 let turnDestroyed = window.damageManager.getTurnDestroyed(ship, fighter);
                 return turnDestroyed !== null && turnDestroyed < this.turn;
             }, this);
@@ -1178,7 +1178,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
                 return before.indexOf(location) === -1;
             }).map(function (location: Any) {
                 return { location: location, time: times[location] !== undefined ? times[location] : fallbackTime };
-            }).sort(function (a: Any, b: Any) { return a.time - b.time; });
+            }).sort(function (a, b) { return a.time - b.time; });
 
             if (losses.length) entries.push({ icon: icon, before: before, losses: losses, shown: 0 });
         }, this);

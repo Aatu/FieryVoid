@@ -424,7 +424,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
                 // error message ("mathlib.checkLineOfSight is not a function", not "window.mathlib...")
                 const mathlib: Any = window.mathlib;
                 let loSBlocked = mathlib.checkLineOfSight(targetShipHex, targetMoveHex, blockedHexes);
-                if(!loSBlocked && !blockedHexes.some((blocked: Any) => blocked.q === targetMoveHex.q && blocked.r === targetMoveHex.r)){//make sure hexpos is a not a blocked hex and LOS is not blocked      
+                if(!loSBlocked && !blockedHexes.some((blocked) => blocked.q === targetMoveHex.q && blocked.r === targetMoveHex.r)){//make sure hexpos is a not a blocked hex and LOS is not blocked      
                     valid = true ;  
                 }    
             }                 

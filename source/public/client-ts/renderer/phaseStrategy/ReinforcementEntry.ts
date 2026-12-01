@@ -596,7 +596,7 @@ export function createReinforcementEntry() {
        when this client has just claimed one on it - and a doorway on its LAST turn is listed too,
        greyed, so the player can see WHY they cannot use it rather than wondering where it went. */
     function gateCandidates() {
-        return window.gamedata.ships.filter(function (unit: Any) {
+        return window.gamedata.ships.filter(function (unit) {
             if (!window.gamedata.isJumpGate(unit)) return false;
             if (window.shipManager.isDestroyed(unit)) return false;
 
@@ -648,7 +648,7 @@ export function createReinforcementEntry() {
     }
 
     function heldExitCandidates() {
-        return window.gamedata.ships.filter(function (unit: Any) { return !!heldExitOn(unit); });
+        return window.gamedata.ships.filter(function (unit) { return !!heldExitOn(unit); });
     }
 
     /* Un-book everything riding $openerId's doorway, and hand back who it was. The one caller is
@@ -1223,7 +1223,7 @@ export function createReinforcementEntry() {
             }
         }
 
-        let html = rows.map(function (row: Any, i: Any) {
+        let html = rows.map(function (row, i) {
             let ship = row.ship;
 
             return '<label class="reinforcementRow'

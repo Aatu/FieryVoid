@@ -96,3 +96,12 @@ parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
 20. `python3 scripts/ts-port/widen.py FILE FROM TO PARAM_REGEX` - follows the compiler's "FROM is not assignable to TO"
    errors in FILE (e.g. `ShipBlueprint` -> `Ship` where the lobby calls shared code, `ShipSystem` -> `Weapon` where a
    predicate is called with any system) and widens the callee's parameter declared in FILE, round after round.
+21. `node scripts/ts-port/untype-callbacks.mjs [--dry] [--files a.ts,b.ts] [--report FILE]` (types session 20) - drops
+   `: Any` from callback parameters (a function or arrow written as a call argument; plain identifier parameters, not
+   `this`, optional, default or rest) where TypeScript infers a real type from the receiver. Loop: remove every
+   candidate's annotation and put a same-line probe into its callback (`let __anyProbeN: unknown extends typeof x ?
+   'ANYPROBE' : 0 = 0;`, failing when `x` infers `any`/`unknown`), run tsc on both tsconfigs, put back the probed
+   parameter or every candidate of the innermost callback (else call) holding an error, repeat until clean, then write
+   without probes and check again. Rerun it after a types session: as receivers get typed, more callbacks qualify.
+   Only `: Any` text is removed, so the dist JS stays byte-identical. `--report` lists each candidate, removed or kept
+   and why (TS7006 = the receiver is untyped, so the callback isn't contextually typed).

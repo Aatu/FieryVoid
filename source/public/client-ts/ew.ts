@@ -183,7 +183,7 @@ return {
     },
 
     getLiveElintModules: function getLiveElintModules(ship: Ship): ShipSystem[] {
-        return window.ew.getElintModules(ship).filter(function (module: Any) {
+        return window.ew.getElintModules(ship).filter(function (module) {
             return !window.shipManager.systems.isDestroyed(ship, module) && !window.shipManager.power.isOffline(ship, module);
         });
     },
@@ -191,7 +191,7 @@ return {
     //M - what the live modules can pay
     getElintModulePool: function getElintModulePool(ship: Ship) {
         let pool = 0;
-        window.ew.getLiveElintModules(ship).forEach(function (module: Any) {
+        window.ew.getLiveElintModules(ship).forEach(function (module) {
             pool += window.shipManager.systems.getOutput(ship, module);
         });
         return pool;
@@ -202,7 +202,7 @@ return {
     isCoveredByElintModule: function isCoveredByElintModule(ship: Ship, unit?: Any): boolean {
         if (!unit) return false;
         if (unit.id === ship.id) return true;
-        return window.ew.getLiveElintModules(ship).some(function (module: Any) {
+        return window.ew.getLiveElintModules(ship).some(function (module) {
             return window.ew.elintModuleCovers(ship, module, unit);
         });
     },
@@ -239,7 +239,7 @@ return {
         if (!rows.length) return { rows: rows, modules: modules, flow: [] };
 
         let capacity = [Math.max(0, window.ew.getScannerOutput(ship) - scannerOnly - dew)];
-        modules.forEach(function (module: Any) { capacity.push(Math.max(0, window.shipManager.systems.getOutput(ship, module))); });
+        modules.forEach(function (module) { capacity.push(Math.max(0, window.shipManager.systems.getOutput(ship, module))); });
 
         let distStep = window.shipManager.hasSpecialAbility(ship, "ConstrainedEW") ? 4 : 3;
         let reach: Any[] = [], steps: Any[] = [];
@@ -247,10 +247,10 @@ return {
             let sinks: Any[] = [];
             if (entry.type === 'OEW') sinks.push(0);
             if (window.ew.ELINT_AREA_TYPES[entry.type]) {
-                modules.forEach(function (module: Any, k: Any) { sinks.push(k + 1); });
+                modules.forEach(function (module, k) { sinks.push(k + 1); });
             } else {
                 let subject = window.gamedata.getShip(entry.targetid);
-                modules.forEach(function (module: Any, k: Any) {
+                modules.forEach(function (module, k) {
                     if (subject && window.ew.elintModuleCovers(ship, module, subject)) sinks.push(k + 1);
                 });
             }
@@ -327,9 +327,9 @@ return {
         let routing = window.ew.routeElintModuleRows(elint);
         let isSelf = unit.id === elint.id;
         let points = 0;
-        routing.rows.forEach(function (entry: Any, i: Any) {
+        routing.rows.forEach(function (entry, i) {
             if (entry.type !== type) return;
-            routing.modules.forEach(function (module: Any, k: Any) {
+            routing.modules.forEach(function (module, k) {
                 if (isSelf || window.ew.elintModuleCovers(elint, module, unit)) points += routing.flow[i][k + 1];
             });
         });
@@ -400,7 +400,7 @@ return {
         if (window.gamedata.gamephase != 1 || !window.ew.hasElintModules(ship)) return null;
         let routing = window.ew.routeElintModuleRows(ship);
         let short = new Map();
-        routing.rows.forEach(function (entry: Any, i: Any) {
+        routing.rows.forEach(function (entry, i) {
             let carried = routing.flow[i].reduce(function (a: Any, b: Any) { return a + b; }, 0);
             if (carried < entry.amount) short.set(entry, entry.amount - carried);
         });
@@ -1046,7 +1046,7 @@ return {
 
         entry.amount -= amount;
 
-        ship.EW = ship.EW.filter(function (shipEwEntry: Any) {
+        ship.EW = ship.EW.filter(function (shipEwEntry) {
             return shipEwEntry.amount > 0;
         });
 

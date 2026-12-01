@@ -225,7 +225,7 @@ export function createMineDeployment() {
                 //PLACEMENT turn: a turn-2 mine slot picks its hexes during Turn 1's Deployment
                 //phase, so it belongs in the bulk placement tool alongside the turn-1 mines.
                 window.shipManager.getTurnPlaced(ship) <= window.gamedata.turn;
-        }).sort(function (a: Any, b: Any) {
+        }).sort(function (a, b) {
             // Prefer mines without a deploy move (not yet placed)
             let aHasDeploy = !!a.deploymove ? 1 : 0;
             let bHasDeploy = !!b.deploymove ? 1 : 0;

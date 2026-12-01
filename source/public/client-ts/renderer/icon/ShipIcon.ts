@@ -1284,7 +1284,7 @@ export function createShipIcon(): ShipIconConstructor {
     ShipIcon.prototype.showRangeArc = function (this: ShipIcon, maxHexes: Any, hexDistance: Any, arcsList: Any, colour: Any, fillOpacity: Any) {
         if (!maxHexes || !arcsList.length) return; //no reach, or nothing to bear with
 
-        let loops = buildHexRegion(Math.min(maxHexes, MAX_ARC_HEXES), hexDistance, function (x: Any, y: Any) {
+        let loops = buildHexRegion(Math.min(maxHexes, MAX_ARC_HEXES), hexDistance, function (x, y) {
             /* The ship's own hex is not a member in its own right: the centreSectors argument below
                splits it into its six corner-to-corner triangles, each filled exactly when the range-1
                hex it faces is. So the wedge runs unbroken from the ship's centre out to its far edge,
@@ -1778,7 +1778,7 @@ export function createShipIcon(): ShipIconConstructor {
 
         if (!side || !ship.systems) return null;
 
-        let withStructure = side.locations.filter(function (location: Any) {
+        let withStructure = side.locations.filter(function (location) {
             return getSystemArray(ship).some(function (system: ShipSystem) {
                 return system.location == location && system.name === 'structure' && !system.hideInShipWindow;
             });
@@ -2963,7 +2963,7 @@ export function createShipIcon(): ShipIconConstructor {
            overlay here the bearing is taken in world space - hence the offset back onto the target's
            hex centre. A 360 degree arc keeps every hex: getArcs returns start === end for one, and
            isInArc says yes to everything in that case. */
-        let loops = buildHexRegion(size, hexDistance, function (x: Any, y: Any) {
+        let loops = buildHexRegion(size, hexDistance, function (x, y) {
             let bearing = mathlib.getCompassHeadingOfPoint(shooterHexCentre, {
                 x: anchor.centre.x + x,
                 y: anchor.centre.y + y

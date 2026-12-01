@@ -327,10 +327,10 @@ return {
 			return this.strongest(ship, arrays, 'output', -1);
 		}
 		if (post === 'reactor') {
-			return this.strongest(ship, systems.filter(function (s: Any) { return s && s.name === 'reactor'; }), 'maxhealth', -1000);
+			return this.strongest(ship, systems.filter(function (s) { return s && s.name === 'reactor'; }), 'maxhealth', -1000);
 		}
 		if (post === 'engine') {
-			return this.strongest(ship, systems.filter(function (s: Any) { return s && s.name === 'engine'; }), 'output', -1);
+			return this.strongest(ship, systems.filter(function (s) { return s && s.name === 'engine'; }), 'output', -1);
 		}
 		if (post === 'maggrav') {
 			for (let m = 0; m < systems.length; m++) {
@@ -352,7 +352,7 @@ return {
 			return null;
 		}
 		if (post === 'hangar') {
-			return this.strongest(ship, systems.filter(function (s: Any) { return s && s.name === 'hangar' && !s.isDockingBay; }), 'maxhealth', -1);
+			return this.strongest(ship, systems.filter(function (s) { return s && s.name === 'hangar' && !s.isDockingBay; }), 'maxhealth', -1);
 		}
 		return null;
 	},
@@ -384,7 +384,7 @@ return {
 		for (let i = 0; i < store.length; i++) {
 			if (!store[i] || store[i].phpclass !== ship.phpclass || store[i] === ship) continue;
 			let byId: Any = {};
-			this.systemsOf(store[i]).forEach(function (s: Any) { if (s) byId[String(s.id)] = s; });
+			this.systemsOf(store[i]).forEach(function (s) { if (s) byId[String(s.id)] = s; });
 			return byId;
 		}
 		return null;
@@ -414,7 +414,7 @@ return {
 		let craft = this.firstCraft(ship);
 		if (!craft || !craft.systems) return 0;
 		let total = 0;
-		this.systemsOf(craft).forEach(function (s: Any) {
+		this.systemsOf(craft).forEach(function (s) {
 			if (!s) return;
 			if (s.name === 'ammoMagazine') total += parseInt(s.capacity, 10) || 0;
 			else if (s.missileArray && s.maxAmount !== undefined) total += parseInt(s.maxAmount, 10) || 0;
@@ -442,18 +442,18 @@ return {
 			return this.systemsOf(ship).some(function (s: Any) { return self.isMatterWeapon(s); });
 		}
 		if (officer.needs === 'laserWeapon') {
-			return this.systemsOf(ship).some(function (s: Any) { return self.isLaserWeapon(s); });
+			return this.systemsOf(ship).some(function (s) { return self.isLaserWeapon(s); });
 		}
 		if (officer.needs === 'plasmaWeapon') {
-			return this.systemsOf(ship).some(function (s: Any) { return self.isPlasmaWeapon(s); });
+			return this.systemsOf(ship).some(function (s) { return self.isPlasmaWeapon(s); });
 		}
 		if (officer.needs === 'ionWeapon') {
-			return this.systemsOf(ship).some(function (s: Any) { return self.isIonWeapon(s); });
+			return this.systemsOf(ship).some(function (s) { return self.isIonWeapon(s); });
 		}
 		if (officer.needs === 'missiles') return this.missilesPerCraft(ship) > 0;
 		if (officer.needs === 'tailGun') {
 			let craft = ship.flight ? this.firstCraft(ship) : null;
-			return !!craft && this.systemsOf(craft).some(function (s: Any) { return s && s.tailGun === true; });
+			return !!craft && this.systemsOf(craft).some(function (s) { return s && s.tailGun === true; });
 		}
 		if (officer.needs === 'breachingPod') return this.isBreachingPod(ship);
 		if (officer.needs === 'shuntGuns') return this.hasShuntGuns(ship); //Stage 36
@@ -461,15 +461,15 @@ return {
 		if (officer.needs === 'analyst') {
 			if (ship.base) return false;
 			if (String(ship.faction) === 'Llort' && (parseInt(ship.shipSizeClass, 10) || 0) >= 3) return true;
-			return this.systemsOf(ship).some(function (s: Any) { return s && Array.isArray(s.specialAbilities) && s.specialAbilities.indexOf('ELINT') !== -1; });
+			return this.systemsOf(ship).some(function (s) { return s && Array.isArray(s.specialAbilities) && s.specialAbilities.indexOf('ELINT') !== -1; });
 		}
 		if (officer.needs === 'gravitics') {
 			return Boolean(ship.gravitic) || this.systemsOf(ship).some(function (s: Any) { return self.isGraviticWeapon(s); });
 		}
 		if (officer.needs === 'countedBallistic') {
 			let systems = this.systemsOf(ship);
-			if (systems.some(function (s: Any) { return self.isCountedBallistic(s) && s.checkAmmoMagazine !== true; })) return true;
-			return systems.some(function (s: Any) { return self.isCountedBallistic(s); }) && this.hasMagazineOrdnance(ship);
+			if (systems.some(function (s) { return self.isCountedBallistic(s) && s.checkAmmoMagazine !== true; })) return true;
+			return systems.some(function (s) { return self.isCountedBallistic(s); }) && this.hasMagazineOrdnance(ship);
 		}
 		return false;
 	},
@@ -481,7 +481,7 @@ return {
 		if (!ship || !ship.flight) return false;
 		if (ship.hangarRequired !== 'Breaching Pods' && String(ship.shipClass || '').toLowerCase().indexOf('breaching pod') === -1) return false;
 		let craft = this.firstCraft(ship);
-		return !!craft && this.systemsOf(craft).some(function (s: Any) { return s && (s.name === 'Marines' || s.name === 'ExtraMarines'); });
+		return !!craft && this.systemsOf(craft).some(function (s) { return s && (s.name === 'Marines' || s.name === 'ExtraMarines'); });
 	},
 
 	//⚠️ MIRROR PAIR with Officers::isLaserWeapon (PHP)
@@ -562,7 +562,7 @@ return {
 
 	//a flight's k-th craft (1 = the first), or null when it holds fewer - a lobby flight holds one
 	nthCraft: function nthCraft(ship: Ship, k?: Any) {
-		let crafts = this.systemsOf(ship).filter(function (s: Any) { return Boolean(s); });
+		let crafts = this.systemsOf(ship).filter(function (s) { return Boolean(s); });
 		return crafts[k - 1] || null;
 	},
 
@@ -644,7 +644,7 @@ return {
 			if (!officer.placed || (officer.sameAs && aboard[officer.sameAs])) return;
 			rows.filter(function (row: Any) { return row[0] === officer.id; })
 				.map(function (row: Any) { return { row: row, system: self.systemById(ship, row[6]) }; })
-				.filter(function (c: Any) { return c.system && (!c.row[7] || String(c.system.name) === String(c.row[7])); })
+				.filter(function (c) { return c.system && (!c.row[7] || String(c.system.name) === String(c.row[7])); })
 				.sort(function (a: Any, b: Any) { return parseInt(a.system.id, 10) - parseInt(b.system.id, 10); })
 				.forEach(function (c: Any) {
 					let id = parseInt(c.system.id, 10);
@@ -891,7 +891,7 @@ return {
 		let self = this;
 		let removed: Any[] = [];
 		let rows = this.shipRows(ship);
-		rows.forEach(function (row: Any) {
+		rows.forEach(function (row) {
 			let grant = self.grantOf(ship, row.id);
 			if (!grant || row.count < 1 || self.grantFrees(ship, grant.grantor, row.id, rows)) return;
 			let before = parseFloat(ship.pointCost) || 0;
@@ -1077,7 +1077,7 @@ return {
 			let state = move || self.stateText(entry);
 			return self.label(entry.id, ship) + (state ? ' ' + state : '');
 		});
-		this.arrivingAt(ship, systemId).forEach(function (arrival: Any) {
+		this.arrivingAt(ship, systemId).forEach(function (arrival) {
 			lines.push(self.label(arrival.entry.id, ship) + ' ' + self.arrivalText(ship, arrival.entry));
 		});
 		return this.countLines(lines).join('\n');
@@ -1197,7 +1197,7 @@ return {
 		let self = this;
 		let taken = this.listFor(ship).filter(function (other: Any) { return other !== entry; })
 			.map(function (other: Any) { return self.movingTo(ship, other); })
-			.filter(function (to: Any) { return to !== null; }).map(String);
+			.filter(function (to) { return to !== null; }).map(String);
 		return entry.targets.filter(function (id: Any) { return taken.indexOf(String(id)) === -1; });
 	},
 
@@ -1250,7 +1250,7 @@ return {
 
 	//a Structure block outside the Primary section - a hull with none (a Medium ship) posts him in its Primary Structure, by side
 	hasOuterBlock: function hasOuterBlock(ship: Ship) {
-		return this.systemsOf(ship).some(function (s: Any) { return s && s.name === 'structure' && (parseInt(s.location, 10) || 0) !== 0; });
+		return this.systemsOf(ship).some(function (s) { return s && s.name === 'structure' && (parseInt(s.location, 10) || 0) !== 0; });
 	},
 
 	/* "Front" / "Aft", or "Left" / "Right" on a LeftRight hull: the side `id` covers - the hull's hit chart's non-Primary locations in
@@ -1476,8 +1476,8 @@ return {
 		let officer = entry ? this.get(entry.id) : null;
 		if (!ship || !officer || !officer.movable || !this.isDerived(ship)) return [];
 		let self = this;
-		return this.systemsOf(ship).filter(function (s: Any) { return s && self.lobbyPostAs(ship, entry, s) !== null; })
-			.map(function (s: Any) { return parseInt(s.id, 10); });
+		return this.systemsOf(ship).filter(function (s) { return s && self.lobbyPostAs(ship, entry, s) !== null; })
+			.map(function (s) { return parseInt(s.id, 10); });
 	},
 
 	//the officer posted on this system under this id in the lobby's own list, or null
@@ -1714,8 +1714,8 @@ return {
 	//the craft of a flight whose systems include `system` (by id), or null
 	craftHolding: function craftHolding(ship: Ship, system: ShipSystem) {
 		let self = this;
-		return this.systemsOf(ship).filter(function (craft: Any) {
-			return craft && self.systemsOf(craft).some(function (s: Any) { return s && String(s.id) === String(system.id); });
+		return this.systemsOf(ship).filter(function (craft) {
+			return craft && self.systemsOf(craft).some(function (s) { return s && String(s.id) === String(system.id); });
 		})[0] || null;
 	},
 
@@ -1784,7 +1784,7 @@ return {
 		let self = this;
 		let fleet = this.fleetOf(flight);
 		let allowance = 0;
-		fleet.forEach(function (unit: Any) {
+		fleet.forEach(function (unit) {
 			if (unit.flight) return;
 			self.listFor(unit).forEach(function (entry: Any) {
 				if (entry.id !== 'OFF_TROOP' || !self.serves(entry, turn)) return;
@@ -1794,7 +1794,7 @@ return {
 		if (allowance < 1) return false;
 		let index = this.systemsOf(flight).filter(Boolean).indexOf(craft) + 1;
 		let n = 0;
-		let pods = fleet.filter(function (unit: Any) { return self.isBreachingPod(unit); });
+		let pods = fleet.filter(function (unit) { return self.isBreachingPod(unit); });
 		for (const pod of items(pods)) {
 			for (let k = 1; k <= this.podCraftCount(pod); k++) {
 				if (++n > allowance) return false;
@@ -1817,7 +1817,7 @@ return {
 	   game the server sends each Bulkhead's boxes. `sign` +1 or -1. */
 	troopBulkheads: function troopBulkheads(ship: ShipBlueprint, sign?: Any) {
 		let boxes = sign * this.TROOP_BULKHEAD_BOXES;
-		this.systemsOf(ship).forEach(function (s: Any) {
+		this.systemsOf(ship).forEach(function (s) {
 			if (s && s.name === 'Bulkhead') s.maxhealth = (parseInt(s.maxhealth, 10) || 0) + boxes;
 		});
 	},
@@ -1888,7 +1888,7 @@ return {
 	politicalDiscount: function politicalDiscount(ship: ShipBlueprint) {
 		let rows = this.shipRows(ship);
 		let free = this.freeExpertId(rows);
-		return free ? (rows.filter(function (row: Any) { return row.id === free; })[0] as Any).price : 0; // TYPE-ODDITY: the free officer's row is assumed present
+		return free ? (rows.filter(function (row) { return row.id === free; })[0] as Any).price : 0; // TYPE-ODDITY: the free officer's row is assumed present
 	},
 
 	/* One bought ship-level row's points for the fleet list (gamelobby enhancementLines): 0 for the free expert, else `cost` - less, on an
@@ -1921,7 +1921,7 @@ return {
 	armourCandidates: function armourCandidates(ship: ShipBlueprint) {
 		let list: Any[] = [];
 		let spared = this.quartermasterSpared(ship);
-		window.systemEnhancements.rows(ship).forEach(function (row: Any, i: Any) {
+		window.systemEnhancements.rows(ship).forEach(function (row: Any, i) {
 			if (!row || row[0] !== 'SYS_HARM' || (parseInt(row[2]!, 10) || 0) < 1 || spared[i] !== undefined) return;
 			let system = window.systemEnhancements.systemById(ship, row[6]);
 			if (!system || system.name === 'structure') return;
@@ -1940,7 +1940,7 @@ return {
 		let self = this;
 		let spared = this.quartermasterSpared(ship);
 		let free = this.freeArmourRows(ship);
-		ship.systemEnhancements.forEach(function (row: Any, i: Any) {
+		ship.systemEnhancements.forEach(function (row: Any, i) {
 			if (!row || self.QM_REFITS.indexOf(row[0]) === -1) return; //his four per-system kinds - Hardened Armour among them
 			let offer = window.systemEnhancements.offerFor(ship, row[6], row[0]);
 			if (offer) row[4] = free[i] ? 0 : window.systemEnhancements.priceFor(offer, row[2]) - (spared[i] || 0);
@@ -2059,7 +2059,7 @@ return {
 		let mine = parseInt(weapon.id, 10);
 		let turn = this.currentTurn();
 		let self = this;
-		return !this.systemsOf(ship).some(function (other: Any) {
+		return !this.systemsOf(ship).some(function (other) {
 			if (!other || !other.weapon || other.isRammingAttack || parseInt(other.id, 10) >= mine) return false;
 			return (other.fireOrders || []).some(function (order: FireOrder) {
 				if (!order || order.turn != turn || !(parseInt(order.calledid, 10) > 0) || String(order.type).indexOf('ntercept') !== -1) return false;
@@ -2250,7 +2250,7 @@ return {
 	ballisticRowLimit: function ballisticRowLimit(ship: Ship, id?: Any, max?: Any) {
 		let slots = ship ? (parseInt(ship.ballisticSlots, 10) || 0) : 0;
 		if (!slots || typeof id !== 'string' || !/^(AMMO_|MINE_)/.test(id)) return max;
-		let magazine = this.systemsOf(ship).filter(function (s: Any) { return s && s.name === 'ammoMagazine'; })[0];
+		let magazine = this.systemsOf(ship).filter(function (s) { return s && s.name === 'ammoMagazine'; })[0];
 		if (!magazine) return max;
 		let fit = Math.floor(((parseInt(magazine.capacity, 10) || 0) + slots) / (this.BALLISTIC_TWO_SLOT.indexOf(id) !== -1 ? 2 : 1));
 		return this.BALLISTIC_TENTH.indexOf(id) !== -1 ? fit / 10 : fit;
@@ -2366,7 +2366,7 @@ return {
 		let self = this;
 		let candidates: Any = {};
 		//read, never created: a static blueprint in a buy dialog has no refits, and must not be given an array
-		(window.systemEnhancements && Array.isArray(ship.systemEnhancements) ? ship.systemEnhancements : []).forEach(function (row: Any, i: Any) {
+		(window.systemEnhancements && Array.isArray(ship.systemEnhancements) ? ship.systemEnhancements : []).forEach(function (row: Any, i) {
 			let count = row ? (parseInt(row[2]!, 10) || 0) : 0;
 			if (count < 1 || self.QM_REFITS.indexOf(row[0]) === -1) return;
 			let system = window.systemEnhancements.systemById(ship, row[6]);
@@ -2798,7 +2798,7 @@ return {
 		if (max !== -1) return this.percentOf(max, this.EVANGELIST_PCT);
 		let self = this;
 		let base = (window.gamedata && typeof window.gamedata.fleetCost === 'function') ? (Number(window.gamedata.fleetCost()) || 0) : 0;
-		this.lobbyFleet().forEach(function (u: Any) { base -= self.evangelistPaid(u); });
+		this.lobbyFleet().forEach(function (u) { base -= self.evangelistPaid(u); });
 		return this.percentOf(Math.max(0, base + (Number(extra) || 0)), this.EVANGELIST_PCT);
 	},
 
@@ -2838,11 +2838,11 @@ return {
 	repriceFleet: function repriceFleet() {
 		let self = this;
 		let fleet = this.lobbyFleet();
-		let offered = fleet.filter(function (u: Any) {
+		let offered = fleet.filter(function (u) {
 			return !u.flight && (self.shipLevelRow(u, 'OFF_EVAN') !== null || self.hasEvangelist(u));
 		});
 		//Stage 34: and every unit offered an Expert War Leader, at his price on THAT ship (warLeaderPrice - a share of his own hull)
-		let leaders = fleet.filter(function (u: Any) { return !u.flight && self.shipLevelRow(u, 'OFF_WLEAD') !== null; });
+		let leaders = fleet.filter(function (u) { return !u.flight && self.shipLevelRow(u, 'OFF_WLEAD') !== null; });
 		if (!offered.length && !leaders.length) return 0;
 		let price = offered.length ? this.evangelistPrice() : 0;
 		let moved = 0;
@@ -2850,10 +2850,10 @@ return {
 			moved++;
 			if (typeof window.gamedata.refreshFleetRow === 'function') window.gamedata.refreshFleetRow(u);
 		};
-		offered.forEach(function (u: Any) {
+		offered.forEach(function (u) {
 			if (self.setEvangelistPrice(u, price)) refresh(u);
 		});
-		leaders.forEach(function (u: Any) {
+		leaders.forEach(function (u) {
 			if (self.setEvangelistPrice(u, self.warLeaderPrice(u), 'OFF_WLEAD')) refresh(u);
 		});
 		return moved;
@@ -2882,7 +2882,7 @@ return {
 		if (fleet.indexOf(ship) === -1) return 0;
 		let self = this;
 		let turn = this.currentTurn();
-		return fleet.some(function (u: Any) {
+		return fleet.some(function (u) {
 			if (!self.hasEvangelist(u)) return false;
 			return self.listFor(u).some(function (entry: Any) { return self.fleetFamily(entry.id) === 'OFF_EVAN' && self.serves(entry, turn); });
 		}) ? 1 : 0;
@@ -2921,7 +2921,7 @@ return {
 		let fleet = max;
 		if (max === -1) {
 			fleet = Number(extra) || 0;
-			this.lobbyFleet().forEach(function (u: Any) { fleet += self.unitHullCost(u); });
+			this.lobbyFleet().forEach(function (u) { fleet += self.unitHullCost(u); });
 		}
 		let points = fleet * this.WARLEADER_FLEET_PCT + this.unitHullCost(ship) * this.WARLEADER_SHIP_PCT;
 		let home = ship && this.WARLEADER_HOME.indexOf(String(ship.faction)) !== -1;
@@ -2938,7 +2938,7 @@ return {
 		if (fleet.indexOf(ship) === -1) return 0;
 		let self = this;
 		let turn = this.currentTurn();
-		return fleet.some(function (u: Any) {
+		return fleet.some(function (u) {
 			if (u.flight || self.boughtCount(u, 'OFF_WLEAD') < 1) return false;
 			return self.listFor(u).some(function (entry: Any) { return entry.id === 'OFF_WLEAD' && self.serves(entry, turn); });
 		}) ? 1 : 0;
@@ -3318,7 +3318,7 @@ return {
 		let self = this;
 		let systems = this.systemsOf(craft);
 		if (systems.some(function (s: Any) { return self.isHeavyFighterWeapon(s); })) return false;
-		return systems.some(function (s: Any) { return self.isShuntGun(s); });
+		return systems.some(function (s) { return self.isShuntGun(s); });
 	},
 
 	//fried by a shunt before this turn: its ForcedOfflineForTurns critical marked FRIED_PARAM, for good. ⚠️ MIRROR PAIR with Officers::isFried (PHP)
@@ -3348,7 +3348,7 @@ return {
 		let self = this;
 		return this.systemsOf(ship).filter(function (craft: ShipSystem) { // a flight's craft
 			return craft && craft.systems && !(window.shipManager && window.shipManager.systems.isDestroyed(ship, craft));
-		}).map(function (craft: Any) { return { craft: craft, systems: self.systemsOf(craft) }; });
+		}).map(function (craft) { return { craft: craft, systems: self.systemsOf(craft) }; });
 	},
 
 	/* May this weapon be switched off for his shunts - its own Power Off (SystemPowerSettings / SystemInfoButtons canOffline): the player's own flight,
@@ -3379,7 +3379,7 @@ return {
 	shuntState: function shuntState(ship: Ship) {
 		let self = this;
 		let state: Any = { guns: 0, total: 0, off: 0, fried: 0 };
-		this.shuntCrafts(ship).forEach(function (c: Any) {
+		this.shuntCrafts(ship).forEach(function (c) {
 			c.systems.forEach(function (system: ShipSystem) {
 				if (!self.isShuntGun(system)) return;
 				let n = self.gunCount(system);
@@ -3820,7 +3820,7 @@ return {
 			if (serving[i].id !== 'OFF_TECH') continue;
 			let bonus = 2;
 			let self = this;
-			this.systemsOf(ship).forEach(function (s: Any) {
+			this.systemsOf(ship).forEach(function (s) {
 				if (!s || s === system || String(s.id) === String(system.id)) return;
 				let req = parseInt(s.powerReq, 10) || 0;
 				if (req > 0 && self.isPostDestroyed(ship, s)) bonus += Math.floor(req / 3);

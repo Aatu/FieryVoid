@@ -672,7 +672,7 @@ function getPositionObject(view: Any, game: Any, hex?: Any): Any {
  */
 export function installWebglSceneUiEventHandler(target: Window): void {
     if (target.uiEvents) {
-        target.uiEvents.setHandler(function (name: Any, payload: Any) {
+        target.uiEvents.setHandler(function (name, payload: Any) {
             target.webglScene.customEvent(name, payload);
         });
     }

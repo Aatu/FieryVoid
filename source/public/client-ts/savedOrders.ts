@@ -122,7 +122,7 @@ return {
 	activeIds: function activeIds() {
 		return window.gamedata.getMyActiveShips().map(function (ship: Ship) {
 			return Number(ship.id);
-		}).sort(function (a: Any, b: Any) {
+		}).sort(function (a, b) {
 			return a - b;
 		});
 	},

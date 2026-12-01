@@ -145,7 +145,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     //The other units of this ship's fleet - same player, same slot (one player may hold several slots).
     ElintScanner.getFleetShips = function (ship: Ship) {
-    	return window.gamedata.ships.filter(function (other: Any) {
+    	return window.gamedata.ships.filter(function (other) {
     		return other.userid == ship.userid && other.slot == ship.slot;
     	});
     };
@@ -205,7 +205,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	let array = ElintScanner.getJealousArray(ship);
     	if (!array || !array.isJealousElintActive()) return;
     	array.jealousElintTurn = null;
-    	ship.EW = ship.EW.filter(function (entry: Any) {
+    	ship.EW = ship.EW.filter(function (entry) {
     		return !(entry.turn == window.gamedata.turn && ElintScanner.ELINT_EW_TYPES.indexOf(entry.type) !== -1);
     	});
     	window.gamedata.elintShips = Array();
@@ -670,7 +670,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     		ids.forEach(function (id: Any) {
     			let tied;
     			do {
-    				tied = window.gamedata.ships.some(function (other: Any) {
+    				tied = window.gamedata.ships.some(function (other) {
     					return other.id != id && Number(projection[other.id].iniative) === Number(projection[id].iniative);
     				});
     				if (tied) projection[id].iniative = Number(projection[id].iniative) + step;
@@ -723,9 +723,9 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     //shipManager.getIniativeOrder, ranked on a projection instead of the loaded totals.
     CnC.getProjectedIniativeOrder = function (ship: Ship, projection: Any) {
-    	let valid: Ship[] = window.gamedata.ships.filter(function (s: Any) {
+    	let valid: Ship[] = window.gamedata.ships.filter(function (s) {
     		return !window.shipManager.isDestroyed(s) && !window.gamedata.isTerrain(s.shipSizeClass, s.userid) && !s.mine && !(window.shipManager.getTurnDeployed(s) > window.gamedata.turn);
-    	}).sort(function (a: Any, b: Any) {
+    	}).sort(function (a, b) {
     		let d = projection[a.id].iniative - projection[b.id].iniative;
     		return d !== 0 ? d : a.id - b.id;
     	});
@@ -2628,7 +2628,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	let released = window.ReinforcementEntry.releaseManifest(ship.id);
     	if (released.length === 0) return;
 
-    	let names = released.map(function (unit: Any) { return '<b>' + unit.name + '</b>'; }).join(', ');
+    	let names = released.map(function (unit) { return '<b>' + unit.name + '</b>'; }).join(', ');
     	(confirm as Any).warning(ship.name + "'s jump point will close at the end of this turn, so nothing can come "
     		+ "through it next turn. Taken off its manifest and left waiting in hyperspace: " + names + ".");
     };

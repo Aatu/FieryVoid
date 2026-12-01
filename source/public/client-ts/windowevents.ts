@@ -68,7 +68,7 @@ export function registerWindowEventsBootstrap(): void {
         window.$(".cancelturn").on("click", window.gamedata.onCancelClicked);
     });
 
-    window.addEventListener("pageshow", function (event: Any) {
+    window.addEventListener("pageshow", function (event) {
         // persisted === true  → BFCache restore.
         // persisted === false → could be a fresh load OR a disk-cache session restore;
         //                       the navigation type disambiguates ("back_forward").

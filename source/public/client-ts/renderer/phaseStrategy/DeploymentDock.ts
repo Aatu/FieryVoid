@@ -92,7 +92,7 @@ export function createDeploymentDock() {
     // un-checking on those).
     function collectAllHangars(ship: Ship) {
         let out: Any[] = [];
-        getSystemArray(ship).forEach(function (sys: Any) {
+        getSystemArray(ship).forEach(function (sys) {
             if (!sys || !isDockHangar(sys)) return;
             if (window.shipManager.systems.isDestroyed(ship, sys)) return;
             out.push(sys);
@@ -108,7 +108,7 @@ export function createDeploymentDock() {
     // not been queued - see planFlightsIntoCarrier.
     function collectUsableHangars(ship: Ship, reclaimFlightId?: Any, extraReserved?: Any) {
         let out: Any[] = [];
-        getSystemArray(ship).forEach(function (sys: Any) {
+        getSystemArray(ship).forEach(function (sys) {
             if (!sys || !isDockHangar(sys)) return;
             if (window.shipManager.systems.isDestroyed(ship, sys)) return;
             let free = hangarFreeBoxes(sys, reclaimFlightId) - ((extraReserved && extraReserved[sys.id]) || 0);
@@ -458,7 +458,7 @@ export function createDeploymentDock() {
         //need a truthy "it docked" signal keep working.
         if (!queueDeployStartDock(carrier, flight)) return null;
         let hid = flight.pendingDeployDock ? flight.pendingDeployDock.hangarId : null;
-        return (hid != null) ? getSystemArray(window.gamedata.getShip(carrier.id)).find(function (s: Any) { return s && s.id === hid; }) || null : null;
+        return (hid != null) ? getSystemArray(window.gamedata.getShip(carrier.id)).find(function (s) { return s && s.id === hid; }) || null : null;
     }
 
     // Returns {hangar, capacity} entries for every hangar on $carrier that

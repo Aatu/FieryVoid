@@ -301,7 +301,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
                 //var blockedHexes = weaponManager.getBlockedHexes();
                 let blockedHexes = window.gamedata.blockedHexes; //Are there any blocked hexes, no point checking if no.             
                 let loSBlocked = window.mathlib.isLoSBlocked(targetShipHex, targetMoveHex, blockedHexes);
-                if (!loSBlocked && !blockedHexes.some((blocked: Any) => blocked.q === targetMoveHex.q && blocked.r === targetMoveHex.r)) {//make sure hexpos is a not a blocked hex and LOS is not blocked      
+                if (!loSBlocked && !blockedHexes.some((blocked) => blocked.q === targetMoveHex.q && blocked.r === targetMoveHex.r)) {//make sure hexpos is a not a blocked hex and LOS is not blocked      
                     valid = true;
                 }
             }

@@ -87,7 +87,7 @@ export function createScenarioCard() {
     //Every key a stored scenario may carry, in FIELDS order.
     storedKeys: function storedKeys() {
         let keys: Any[] = [];
-        window.scenarioCard.FIELDS.forEach(function (field: Any) {
+        window.scenarioCard.FIELDS.forEach(function (field) {
             keys.push(field.key);
             if (field.otherKey) keys.push(field.otherKey);
             if (field.pointsKey) keys.push(field.pointsKey);
@@ -150,7 +150,7 @@ export function createScenarioCard() {
         if (!data) return "";
 
         let facts = "";
-        window.scenarioCard.FIELDS.forEach(function (field: Any) {
+        window.scenarioCard.FIELDS.forEach(function (field) {
             let value = window.scenarioCard.factValue(field, data);
             if (value === "" || (field.omitNone && /^none$/i.test(value))) return;
 
@@ -265,7 +265,7 @@ export function createScenarioCard() {
 
     //Same as games.js's escapeHtml - that file is not loaded on either page that uses this one.
     escapeHtml: function escapeHtml(value: Any) {
-        return String(value == null ? "" : value).replace(/[&<>"']/g, function (c: Any) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
             return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" } as Any)[c];
         });
     }

@@ -332,7 +332,7 @@ return {
 		//order only matters in that it decides which duplicate is dropped.
 		let seen: Any = {};
 		let out: Any[] = [];
-		own.concat(catalogue.all || []).forEach(function (type: Any) {
+		own.concat(catalogue.all || []).forEach(function (type) {
 			if (!type || seen[type]) return;
 			seen[type] = true;
 			out.push(type);
@@ -1057,7 +1057,7 @@ return {
 
 		//1. strip whatever a previous run left behind (and copy-on-write in the process)
 		eachSystem(function (system: ShipSystem) {
-			system.damage = (system.damage || []).filter(function (d: Any) {
+			system.damage = (system.damage || []).filter(function (d) {
 				return d.damageclass !== window.battleDamage.DAMAGECLASS;
 			});
 			system.criticals = (system.criticals || []).filter(function (c: CriticalEntry) {

@@ -2341,7 +2341,7 @@ return {
 			/* OFFICERS_PLAN.md Stage 38 - the officer rules that span a fleet ($factionRules perFleet / notWith: one Kirishiac War Leader or
 			   Expert Warrior, one Pathfinder's ELINT officer, ...). Reported while the fleet carries such an officer; Officers::sanitiseFleet
 			   drops what breaks them as the fleet is committed. */
-			window.officers.fleetConflicts(fleetUnits).forEach(function (line: Any) {
+			window.officers.fleetConflicts(fleetUnits).forEach(function (line) {
 				checkResult += " " + line.text + (line.ok ? R_OK : R_FAILURE) + "<br>";
 				if (!line.ok) problemFound = true;
 			});
@@ -2774,12 +2774,12 @@ return {
 			if (groupName !== "Custom Factions") {
 				entries.forEach((entry: Any) => body.append(factionRow(entry)));
 			} else {
-				const subBodies = window.gamedata.customSubgroups.map(function (sub: Any) {
+				const subBodies = window.gamedata.customSubgroups.map(function (sub) {
 					return factionGroup(sub.name, true);
 				});
-				const catchAll = window.gamedata.customSubgroups.findIndex((sub: Any) => !sub.test);
+				const catchAll = window.gamedata.customSubgroups.findIndex((sub) => !sub.test);
 				entries.forEach(function (entry: Any) {
-					let index = window.gamedata.customSubgroups.findIndex((sub: Any) => sub.test && sub.test.test(entry.faction));
+					let index = window.gamedata.customSubgroups.findIndex((sub) => sub.test && sub.test.test(entry.faction));
 					if (index === -1) index = catchAll;
 					subBodies[index].children(".lb-fgroup-body").append(factionRow(entry));
 				});
@@ -5667,7 +5667,7 @@ return {
 				}
 			} else {
 				// regular ships — safe to reindex		
-				ship.systems = getSystemArray(ship).filter((sys: Any) => sys !== null && sys !== undefined);
+				ship.systems = getSystemArray(ship).filter((sys) => sys !== null && sys !== undefined);
 			}
 
 			if (ship.flight) {

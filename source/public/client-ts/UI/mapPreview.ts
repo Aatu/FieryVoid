@@ -415,7 +415,7 @@ export function createMapPreview() {
         ctx.save();
         ctx.fillStyle = "rgba(" + window.mapPreview.COLORS.nebula + ", " + window.mapPreview.NEBULA_ALPHA + ")";
         ctx.fillRect(box.x - box.w / 2, box.y - box.h / 2, box.w, box.h);
-        window.mapPreview.NEBULA_BANKS.forEach(function (bank: Any) {
+        window.mapPreview.NEBULA_BANKS.forEach(function (bank) {
             let x = box.x + bank.x * box.w / 2, y = box.y + bank.y * box.h / 2;
             let radius = bank.r * Math.max(box.w, box.h);
             let gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
@@ -434,7 +434,7 @@ export function createMapPreview() {
         ctx.fillRect(box.x - box.w / 2, box.y - box.h / 2, box.w, box.h);
         ctx.lineJoin = "round";
         ctx.lineCap = "round";
-        window.mapPreview.EM_STORM_ARCS.forEach(function (arc: Any) {
+        window.mapPreview.EM_STORM_ARCS.forEach(function (arc) {
             [[4, 0.18], [1.2, 0.55]].forEach(function (pass) {
                 ctx.beginPath();
                 arc.forEach(function (p: Any, i: Any) {

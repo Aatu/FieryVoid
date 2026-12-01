@@ -610,7 +610,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
 
     				// Check the target ship's systems for Thought Shields
     				const reinforceTarget = window.gamedata.getShip(fireOrder.targetid);
-    				noOfShieldsBoosted += getSystemArray(reinforceTarget).filter((s: Any) => s instanceof ThoughtShield).length;
+    				noOfShieldsBoosted += getSystemArray(reinforceTarget).filter((s) => s instanceof ThoughtShield).length;
     			});
 
     			// Handle the case where the Consortium is the target ship

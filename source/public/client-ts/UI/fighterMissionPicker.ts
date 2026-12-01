@@ -152,7 +152,7 @@ export function createFighterMissionPicker() {
         let list = make('div', 'fv-missionpicker__list');
         let sel = window.fighterMissions.selected(ship);
         let pending = window.fighterMissions.pending(ship);
-        window.fighterMissions.REGISTRY.forEach(function (m: Any) {
+        window.fighterMissions.REGISTRY.forEach(function (m) {
             let chip = (sel.m === m.id) ? 'selected' : null;
             let isPending = !!pending && pending.m === m.id;
             list.appendChild(row(m.label, m.summary, {

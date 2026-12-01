@@ -170,7 +170,7 @@ return {
 		   moved is a size the player chose. */
 		let moved = false;
 
-		grip.addEventListener("pointerdown", function (e: Any) {
+		grip.addEventListener("pointerdown", function (e) {
 			dragging = true;
 			moved = false;
 			startY = e.clientY;
@@ -180,7 +180,7 @@ return {
 			e.preventDefault();
 		});
 
-		grip.addEventListener("pointermove", function (e: Any) {
+		grip.addEventListener("pointermove", function (e) {
 			if (!dragging) return;
 			//3px of slop, so the shake a finger or a stiff mouse button puts into a click
 			//does not count as a resize either.
@@ -211,7 +211,7 @@ return {
 		grip.addEventListener("pointercancel", end);
 
 		//Double-click is the shortcut for the same thing the chevron does.
-		grip.addEventListener("dblclick", function (e: Any) {
+		grip.addEventListener("dblclick", function (e) {
 			e.preventDefault();
 			window.botPanel.toggleExpanded();
 		});

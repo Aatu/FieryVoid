@@ -518,7 +518,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
         let targetCompassHeading = window.mathlib.getCompassHeadingOfPoint(shooterPos, target);
         let shooterFacing = window.shipManager.getShipHeadingAngle(shooter);
 
-        if (Object.values(window.gamedata.blockedHexes).some((h: Any) => h.q === target.q && h.r === target.r)) {
+        if (Object.values(window.gamedata.blockedHexes).some((h) => h.q === target.q && h.r === target.r)) {
             let html = "You cannot Warp Jump onto Terrain!";
             (confirm as Any).warning(html);
             return false;
@@ -802,7 +802,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
         let targetCompassHeading = window.mathlib.getCompassHeadingOfPoint(shooterPos, target);
         let shooterFacing = window.shipManager.getShipHeadingAngle(shooter);
 
-        if (Object.values(window.gamedata.blockedHexes).some((h: Any) => h.q === target.q && h.r === target.r)) {
+        if (Object.values(window.gamedata.blockedHexes).some((h) => h.q === target.q && h.r === target.r)) {
             let html = "You cannot Warp Jump onto Terrain!";
             (confirm as Any).warning(html);
             return false;

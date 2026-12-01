@@ -2016,7 +2016,7 @@ export function createShipMovement() {
         let lm = getLastMove(ship);
         let facing = window.mathlib.addToHexFacing(lm.facing, step);
 
-        let alreadyDone = ship.movement.some(function (inspectedMovement: Any) {
+        let alreadyDone = ship.movement.some(function (inspectedMovement) {
             return inspectedMovement.turn === window.gamedata.turn && inspectedMovement.type === name && inspectedMovement.forced === true;
         });
 
