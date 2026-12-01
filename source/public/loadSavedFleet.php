@@ -42,7 +42,7 @@ try {
     if(ob_get_length()) ob_clean();
     echo json_encode([
         'success' => false,
-        'error'   => $e->getMessage(),
+        'error'   => Debug::clientMessage($e),
         'code'    => $e->getCode(),
         'logid'   => $logid
     ]);

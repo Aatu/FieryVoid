@@ -69,7 +69,7 @@ try {
     $logid = Debug::error($e);
     http_response_code(500);
     $ret = [
-        'error' => $e->getMessage(),
+        'error' => Debug::clientMessage($e),
         'code'  => $e->getCode(),
         'logid' => $logid
     ];

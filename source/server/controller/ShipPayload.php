@@ -18,6 +18,24 @@
  */
 class ShipPayload
 {
+    /* ⛔ SECURITY (2026-11-30) - MAY THIS CLIENT-SUPPLIED NAME BE CONSTRUCTED? Only a real unit class.
+       buildShip() (and Manager::getSavedShipsFromJSON) do `new $className(id, userid, name, slot)` on
+       the posted "phpclass", and that used to be unchecked: ANY class the autoloader or PHP knows could
+       be built from a POST with four attacker-chosen arguments - `mysqli` opens a connection to a host
+       of the sender's choosing, and every constructor with side effects was in reach.
+       Same rule as Manager::getSystemCriticals and the is_subclass_of($type, 'Critical') guard on
+       tac_critical: never construct an arbitrary class from client or DB input.
+       The identifier test comes first, so nothing malformed ever reaches the autoloader.
+       Every unit a game can hold passed this on 2026-11-30 (all 2,737 static blueprint classes and every
+       phpclass in the local tac_ship / tac_saved_ship), terrain, mines and jump points included - they
+       are all BaseShip subclasses. A name that fails used to fatal on `new` anyway (class not found). */
+    public static function isShipClass($className)
+    {
+        return is_string($className)
+            && preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $className) === 1
+            && is_subclass_of($className, 'BaseShip');
+    }
+
     /** The whole posted list -> ships keyed by id (or a unique key where the entry has none). */
     public static function buildShips($array)
     {
@@ -66,16 +84,26 @@ class ShipPayload
             }
         }
 
+        /* ⛔ SECURITY (2026-11-30) - CAST EVERY NUMERIC FIELD HERE, AT THE DOOR. This file is the one
+           place posted orders enter the server, and several DBManager writes downstream
+           (submitEW, submitFireorders, submitShip) once spliced these values into SQL unquoted -
+           a reported SQL injection. Casting here makes every such write safe at once, including
+           ones not yet found. JSON already delivers honest numbers as ints, so for a real client
+           nothing changes. Free-text fields (types, notes, x/y, damageclass) stay strings and are
+           escaped where they are written. Adding a numeric field below? Cast it.
+
+           targetid defaults to -1, not the null it used to: -1 is what the client sends for every
+           untargeted entry (ew.js), and a null row could never be written anyway (NOT NULL column). */
         $EW = array();
         if (isset($value["EW"]) && is_array($value["EW"])) {
             foreach($value["EW"] as $i => $EWdata) {
                 $EWentry = new EWentry(
                     -1,
-                    $EWdata["shipid"] ?? -1,
-                    $EWdata["turn"] ?? 0,
-                    $EWdata["type"] ?? "",
-                    $EWdata["amount"] ?? 0,
-                    $EWdata["targetid"] ?? null
+                    (int)($EWdata["shipid"] ?? -1),
+                    (int)($EWdata["turn"] ?? 0),
+                    (string)($EWdata["type"] ?? ""),
+                    (int)($EWdata["amount"] ?? 0),
+                    (int)($EWdata["targetid"] ?? -1)
                 );
                 $EW[$i] = $EWentry;
             }
@@ -83,13 +111,14 @@ class ShipPayload
 
         $className = $value["phpclass"] ?? null;
         if (!$className) return null; // skip if class not defined
+        if (!self::isShipClass($className)) throw new Exception("Unknown unit class."); //see isShipClass
 
         /** @var BaseShip $ship */
         $ship = new $className(
             $value["id"] ?? -1,
             $value["userid"] ?? -1,
             $value["name"] ?? "Unnamed",
-            $value["slot"] ?? 0
+            (int)($value["slot"] ?? 0) //cast: DBManager::submitShip writes slot into SQL unquoted (see the EW note above)
         );
 
 			$ship->team = $value["team"] ?? 0;
@@ -211,13 +240,13 @@ class ShipPayload
                     $fireOrder = new FireOrder(
                         -1,
                         $fo["type"] ?? "",
-                        $fo["shooterid"] ?? -1,
-                        $fo["targetid"] ?? -1,
-                        $fo["weaponid"] ?? -1,
-                        $fo["calledid"] ?? -1,
-                        $fo["turn"] ?? 0,
-                        $fo["firingMode"] ?? 1,
-                        0, 0, $fo["shots"] ?? 0, 0, 0,
+                        (int)($fo["shooterid"] ?? -1),
+                        (int)($fo["targetid"] ?? -1),
+                        (int)($fo["weaponid"] ?? -1),
+                        (int)($fo["calledid"] ?? -1),
+                        (int)($fo["turn"] ?? 0),
+                        (int)($fo["firingMode"] ?? 1),
+                        0, 0, (int)($fo["shots"] ?? 0), 0, 0,
                         $fo["x"] ?? 0,
                         $fo["y"] ?? 0,
                         $fo["damageclass"] ?? null
@@ -247,13 +276,13 @@ class ShipPayload
                             $fireOrder = new FireOrder(
                                 -1,
                                 $fo["type"] ?? "",
-                                $fo["shooterid"] ?? -1,
-                                $fo["targetid"] ?? -1,
-                                $fo["weaponid"] ?? -1,
-                                $fo["calledid"] ?? -1,
-                                $fo["turn"] ?? 0,
-                                $fo["firingMode"] ?? 1,
-                                0, 0, $fo["shots"] ?? 0, 0, 0,
+                                (int)($fo["shooterid"] ?? -1),
+                                (int)($fo["targetid"] ?? -1),
+                                (int)($fo["weaponid"] ?? -1),
+                                (int)($fo["calledid"] ?? -1),
+                                (int)($fo["turn"] ?? 0),
+                                (int)($fo["firingMode"] ?? 1),
+                                0, 0, (int)($fo["shots"] ?? 0), 0, 0,
                                 $fo["x"] ?? 0,
                                 $fo["y"] ?? 0,
                                 $fo["damageclass"] ?? null
