@@ -1302,7 +1302,7 @@ export function createShipSystems() {
             if(shieldCrits > 0){
                 let paramTotal = 0; //sum of `param` across in-effect crits of this type (param-sum crits)
                 for(let i in system.criticals){ 
-                    paramTotal += parseInt(system.criticals[i].param, 10) || 0; 
+                    paramTotal += parseInt(system.criticals[i]!.param, 10) || 0; 
                 }    
 
                 if(paramTotal >= system.output){

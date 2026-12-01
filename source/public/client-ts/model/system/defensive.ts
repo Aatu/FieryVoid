@@ -9,6 +9,7 @@ import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
 import type { Weapon } from '../shipSystem';
+import type { FireOrder } from '../../types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -153,7 +154,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     					if (!(system instanceof window.AbbaiShieldProjector)) return; // Only Shield Reinforcement systems
 
     					// Process all fire orders for the system, should only be one.
-    					system.fireOrders.forEach((fireOrder: Any) => {
+    					system.fireOrders.forEach((fireOrder: FireOrder) => {
     						if (fireOrder.targetid === thisShip.id) {
     							defenceMod += system.output; // Increase defenceMod for this shield
     						}
@@ -604,7 +605,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     			let noOfShieldsBoosted = 0;
 
     			// Process all fire orders for the system
-    			system.fireOrders.forEach((fireOrder: Any) => {
+    			system.fireOrders.forEach((fireOrder: FireOrder) => {
     				if (fireOrder.targetid === thisShip.id) {
     					defenceMod = system.reinforceAmount; // Set defenceMod for this ship
     				}

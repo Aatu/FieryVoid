@@ -11,6 +11,7 @@ import type { Offset } from '../hexagon/Offset';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
 import type { Weapon } from '../shipSystem';
+import type { FireOrder } from '../../types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -1555,7 +1556,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     SpatialCutter.prototype = Object.create(target.Weapon.prototype);
     SpatialCutter.prototype.constructor = SpatialCutter;
 
-    SpatialCutter.prototype.onFireOrderCreated = function (fire: Any) {
+    SpatialCutter.prototype.onFireOrderCreated = function (fire: FireOrder) {
         let shooter = window.gamedata.getShip(fire.shooterid);
         let target  = window.gamedata.getShip(fire.targetid);
         if (!shooter || !target) return;
@@ -2007,7 +2008,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
     /* Discharges an ALREADY DECLARED order carries, or null when there is no such order to read. Null
        rather than 1 on purpose: 1 is a legitimate answer and would shadow the look-ahead. */
-    LightningArray.prototype.getCountForOrder = function (fireOrder: Any) {
+    LightningArray.prototype.getCountForOrder = function (fireOrder: FireOrder) {
     	if (!fireOrder) return null;
     	if (fireOrder.weaponid !== undefined && fireOrder.weaponid != this.id) return null;
     	//A single-shot order - Single Shots or Wide Single - is one discharge whatever ->shots claims;
@@ -2151,7 +2152,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        before it resolves, so nothing about it needs to explain the shot to an opponent - it just has to
        count honestly. Read off ->shots, where the fused count lives until the server resolves the order
        and resets it. */
-    LightningArray.prototype.getIncomingShotCount = function (fireOrder: Any) {
+    LightningArray.prototype.getIncomingShotCount = function (fireOrder: FireOrder) {
     	if (!fireOrder) return 1;
     	//A single-shot order - Single Shots or Wide Single - is one discharge whatever ->shots claims;
     	//the server forces it.
@@ -2233,7 +2234,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        fire control and the range penalty both move with it, so a peeled shot that kept the 4-discharge
        number would show the player a chance the server will not roll. Leaves the chance alone if the
        target has gone (destroyed, withdrawn): a stale number beats a crash. */
-    LightningArray.prototype.setOrderDischarges = function (fireOrder: Any, n: Any) {
+    LightningArray.prototype.setOrderDischarges = function (fireOrder: FireOrder, n: Any) {
     	fireOrder.shots = n;
 
     	let target = window.gamedata.getShip(fireOrder.targetid);
@@ -2418,14 +2419,14 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     };
 
     //The waypoint's place in the course, or null when this order carries no token at all.
-    SensorChargeTransceiver.readWaypointIndex = function (fire: Any) {
+    SensorChargeTransceiver.readWaypointIndex = function (fire: FireOrder) {
     	if (!fire || !fire.notes) return null;
     	let match = /SCT\|w:(\d+)/.exec(fire.notes);
     	return match ? parseInt(match[1]!, 10) : null;
     };
 
     //The unit the player named for this waypoint's hex, or null when they named none.
-    SensorChargeTransceiver.readWaypointTarget = function (fire: Any) {
+    SensorChargeTransceiver.readWaypointTarget = function (fire: FireOrder) {
     	if (!fire || !fire.notes) return null;
     	let match = /SCT\|w:\d+\|t:(\d+)/.exec(fire.notes);
     	return match ? parseInt(match[1]!, 10) : null;

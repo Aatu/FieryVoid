@@ -9,6 +9,7 @@ import { mathlib } from '../../mathlib';
 import type { HexCoord } from '../../types/geometry';
 import type { Ship } from '../../model/ship';
 import type { ShipSystem, Weapon } from '../../model/shipSystem';
+import type { MovementEntry } from '../../types/entries';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
@@ -1575,7 +1576,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
             return;
         }
 
-        if (this.movementUI && this.movementUI.ship.movement.some(function (movement: Any) {
+        if (this.movementUI && this.movementUI.ship.movement.some(function (movement: MovementEntry) {
             return !movement.commit;
         })) {
             this.hideMovementUI();

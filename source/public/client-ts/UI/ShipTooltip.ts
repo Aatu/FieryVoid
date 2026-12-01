@@ -27,6 +27,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from '../model/ship';
+import type { CriticalEntry, FireOrder } from '../types/entries';
 type Any = any;
 
 export interface ShipTooltip {
@@ -1254,10 +1255,10 @@ export function createShipTooltip(): ShipTooltipConstructor {
         let criticals = window.shipManager.criticals;
         let inForce = function (system: Any) { return system ? criticals.getAllCriticals(system) : []; };
         let hasAny = function (system: Any, classes: Any) {
-            return inForce(system).some(function (crit: Any) { return classes.indexOf(crit.phpclass) !== -1; });
+            return inForce(system).some(function (crit: CriticalEntry) { return classes.indexOf(crit.phpclass) !== -1; });
         };
         let matches = function (system: Any, pattern: Any) {
-            return inForce(system).some(function (crit: Any) { return pattern.test(crit.phpclass); });
+            return inForce(system).some(function (crit: CriticalEntry) { return pattern.test(crit.phpclass); });
         };
         let stats: Any = { ini: false, thrust: false, defence: false, dew: false };
 
@@ -1470,7 +1471,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
        Your own orders only. Interception is not a target. */
     function buildFireOrders(ship?: Any) {
         let byTarget: Any[] = [];
-        window.weaponManager.getAllFireOrders(ship).forEach(function (fire: Any) {
+        window.weaponManager.getAllFireOrders(ship).forEach(function (fire: FireOrder) {
             if (!fire || fire.turn != window.gamedata.turn) return;
             if (String(fire.type || '').toLowerCase().indexOf('intercept') !== -1) return;
             let key = (fire.targetid != null && fire.targetid != -1) ? 'ship' + fire.targetid : 'hex';

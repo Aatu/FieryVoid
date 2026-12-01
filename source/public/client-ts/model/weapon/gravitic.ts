@@ -7,6 +7,7 @@
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
+import type { FireOrder } from '../../types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -510,7 +511,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
     /* Returns true if a fire order's notes encode a NON-EMPTY transfer queue (i.e. the order
      * actually carries transfer hops beyond the initial target). "HBT|<initial>:<flag>" alone
      * (initial target only, no hops) is NOT a transfer for slot-ownership purposes. */
-    HypergravitonBlaster.isTransferOrder = function (fire: Any) {
+    HypergravitonBlaster.isTransferOrder = function (fire: FireOrder) {
         if (!fire || !fire.notes || fire.notes.indexOf('HBT') !== 0) return false;
         let segs = fire.notes.split('|');
         //segs[0]='HBT', segs[1]=initial target; a transfer queue needs at least segs[2].

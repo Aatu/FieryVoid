@@ -62,7 +62,7 @@ export function createShipPower() {
 		//copy last turn power 
 		let powers = Array();
 		for (let i in system.power) {
-			let power = system.power[i];
+			let power = system.power[i]!;
 			if (power.turn == window.gamedata.turn - 1) {
 				let newPower = window.jQuery.extend({}, power);
 				newPower.turn = window.gamedata.turn;
@@ -285,8 +285,8 @@ export function createShipPower() {
 
 		if (window.shipManager.criticals.hasCritical(system, "OutputReducedOneTurn")) {
 			for (let j = 0; j < system.criticals.length; j++) {
-				if (system.criticals[j].phpclass == "OutputReducedOneTurn") {
-					if (system.criticals[j].turn == window.gamedata.turn - 1 || system.criticals[j].turn == window.gamedata.turn) {
+				if (system.criticals[j]!.phpclass == "OutputReducedOneTurn") {
+					if (system.criticals[j]!.turn == window.gamedata.turn - 1 || system.criticals[j]!.turn == window.gamedata.turn) {
 						systemwindow.addClass("forcedoffline");
 					}
 				}

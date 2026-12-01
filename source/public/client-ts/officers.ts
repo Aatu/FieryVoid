@@ -21,6 +21,7 @@
 import { legacyBareGlobal } from './legacyCompat';
 import type { Ship, ShipBlueprint } from './model/ship';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
+import type { DamageEntry, FireOrder } from './types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -670,7 +671,7 @@ return {
 			let entry = window.battleDamage.getEntry(ship, window.battleDamage.KIND_SYSTEM, system.id);
 			if (entry && ((parseInt(entry.d, 10) || 0) > 0 || entry.k)) return true;
 		}
-		return Array.isArray(system.damage) && system.damage.some(function (d: Any) {
+		return Array.isArray(system.damage) && system.damage.some(function (d: DamageEntry) {
 			return d && (Number(d.damage) || 0) > (Number(d.armour) || 0);
 		});
 	},
@@ -2060,7 +2061,7 @@ return {
 		let self = this;
 		return !this.systemsOf(ship).some(function (other: Any) {
 			if (!other || !other.weapon || other.isRammingAttack || parseInt(other.id, 10) >= mine) return false;
-			return (other.fireOrders || []).some(function (order: Any) {
+			return (other.fireOrders || []).some(function (order: FireOrder) {
 				if (!order || order.turn != turn || !(parseInt(order.calledid, 10) > 0) || String(order.type).indexOf('ntercept') !== -1) return false;
 				if (self.hasFixedFireControl(other, order.firingMode)) return false;
 				let target = window.gamedata && typeof window.gamedata.getShip === 'function' ? window.gamedata.getShip(order.targetid) : null;

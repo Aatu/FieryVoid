@@ -20,6 +20,7 @@ import { mathlib } from '../../mathlib';
 import type { ThreeObject } from '../../types/three';
 import { AnimationStrategy } from './AnimationStrategy';
 import type { Ship } from '../../model/ship';
+import type { FireOrder } from '../../types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -909,7 +910,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
 
         this.gamedata.ships.forEach(function (this: ReplayAnimationStrategy, shooter: Any) {
 
-            window.weaponManager.getAllFireOrders(shooter).forEach(function (this: ReplayAnimationStrategy, fireOrder: Any) {
+            window.weaponManager.getAllFireOrders(shooter).forEach(function (this: ReplayAnimationStrategy, fireOrder: FireOrder) {
 
                 if (fireOrder.turn != this.turn) return;
                 if (fireOrder.type !== "normal" && fireOrder.type !== "ballistic") return;

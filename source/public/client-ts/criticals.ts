@@ -8,6 +8,7 @@
 // with a bitwise `&`; only the casts were added so the compiler accepts it.
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { CriticalEntry } from './types/entries';
 type Any = any;
 
 export function createShipCriticals() {
@@ -180,7 +181,7 @@ export function createShipCriticals() {
        as its own overlay. A craft's own subsystems carry their own crits too (MissileLost on its magazine). */
     CRAFT_STATE_CRITICALS: ['DisengagedFighter', 'DockedFighter', 'SplitLaunchedFighter', 'ShadowFighterCutOff'],
 
-    isCraftStateCritical: function (crit: Any) {
+    isCraftStateCritical: function (crit: CriticalEntry) {
         return Boolean(crit) && window.shipManager.criticals.CRAFT_STATE_CRITICALS.indexOf(crit.phpclass) !== -1;
     },
 

@@ -25,6 +25,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { ShipSystem } from './model/shipSystem';
+import type { DamageEntry } from './types/entries';
 type Any = any;
 
 export function createHangarShared() {
@@ -53,7 +54,7 @@ export function createHangarShared() {
         if (isCatapultSys(hangar)) return 1;
         let netDamage = 0;
         if (Array.isArray(hangar.damage)) {
-            hangar.damage.forEach(function (d: Any) {
+            hangar.damage.forEach(function (d: DamageEntry) {
                 netDamage += Math.max(0, parseInt(d.damage || 0, 10) - parseInt(d.armour || 0, 10));
             });
         }

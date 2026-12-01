@@ -14,6 +14,8 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
+import type { CriticalEntry, DamageEntry, FireOrder, PowerEntry } from './entries';
+
 export interface ShipSystemData {
     critRollMod: number; // set by the ShipSystem constructor when the server omits it (0)
     abductionMaxPower?: number;
@@ -36,9 +38,9 @@ export interface ShipSystemData {
     checkAmmoMagazine?: boolean;
     contraction?: number;
     critData: Any; // provisional. set by the ShipSystem constructor when the server omits it ([])
-    criticals: Any[]; // provisional: critical entries. set by the ShipSystem constructor when the server omits it ([])
+    criticals: CriticalEntry[]; // set by the ShipSystem constructor when the server omits it ([])
     currentHealth?: number;
-    damage: Any[]; // provisional: damage entries. set by the ShipSystem constructor when the server omits it ([])
+    damage: DamageEntry[]; // set by the ShipSystem constructor when the server omits it ([])
     damagePenalty?: number;
     damageType?: string;
     damageTypeArray?: Record<string, Any>;
@@ -60,7 +62,7 @@ export interface ShipSystemData {
     fighter?: boolean;
     fireControl?: Any[];
     fireControlArray?: Record<string, Any>;
-    fireOrders: Any[];
+    fireOrders: FireOrder[];
     firingMode?: number;
     fixedFireControlModes?: Any[];
     fixedPower?: boolean;
@@ -106,7 +108,7 @@ export interface ShipSystemData {
     overloadable?: boolean;
     overloadshots?: number;
     parentId: number; // only on a fighter craft's systems; read in craft branches without a guard
-    power: Any[]; // provisional: power entries. set by the ShipSystem constructor when the server omits it ([])
+    power: PowerEntry[]; // set by the ShipSystem constructor when the server omits it ([])
     powerLocked?: boolean;
     powerReq: number;
     powerStoredFront?: number;

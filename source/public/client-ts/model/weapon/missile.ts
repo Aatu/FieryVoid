@@ -8,6 +8,7 @@
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { Weapon } from '../shipSystem';
+import type { FireOrder } from '../../types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -388,7 +389,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
 
     // Called by weaponManager when a fire order is created.
     // Auto-allocate the 6-power boost when boost mode is fired.
-    AmmoMissileRackTriad.prototype.onFireOrderCreated = function(fire: Any) {
+    AmmoMissileRackTriad.prototype.onFireOrderCreated = function(fire: FireOrder) {
         if (this.boostModeIndex !== null && fire.firingMode == this.boostModeIndex) {
             fire.skipAmmoCheck = true;
             let ship = window.gamedata.getShip(fire.shooterid);
@@ -548,8 +549,8 @@ export function createMissileClasses(target: Window): Record<string, Any> {
 
             if (weapon.hextarget){//For when this function called by FRack to check range of hex targeted missiles e.g. J-Missiles - DK
     	        let hexpos = {
-                                x: weapon.fireOrders[0].x,
-                                y: weapon.fireOrders[0].y,
+                                x: weapon.fireOrders[0]!.x,
+                                y: weapon.fireOrders[0]!.y,
                             };        	
     			let targetPosition = new (legacyBareGlobal('hexagon') as Any).Offset(hexpos.x, hexpos.y);
     			distance = window.shipManager.getShipPosition(shooter).distanceTo(targetPosition);        

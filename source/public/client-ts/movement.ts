@@ -11,6 +11,7 @@ import { legacyBareGlobal } from './legacyCompat';
 import type { HexCoord } from './types/geometry';
 import type { Ship } from './model/ship';
 import type { ShipSystem, Weapon } from './model/shipSystem';
+import type { MovementEntry } from './types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -394,7 +395,7 @@ export function createShipMovement() {
         return n;
     },
 
-    jinkThrust: function jinkThrust(move?: Any) {
+    jinkThrust: function jinkThrust(move: MovementEntry) {
         let total = 0;
         for (let a in move.assignedThrust) total += Number(move.assignedThrust[a]) || 0;
         return total;
@@ -2556,7 +2557,7 @@ export function createShipMovement() {
 
     /* A combat pivot made without the thrust for it: the row asks the pivot's full cost and pays what the flight had left (doPivot).
        ⚠️ MIRROR PAIR with Movement::isRedlinePivot (PHP). */
-    isRedlinePivot: function isRedlinePivot(move?: Any) {
+    isRedlinePivot: function isRedlinePivot(move: MovementEntry) {
         if (!move || move.value != "combatpivot" || (move.type != "pivotleft" && move.type != "pivotright")) return false;
         let sum = function (thrust: Any) {
             let total = 0;
@@ -3827,7 +3828,7 @@ export function createShipMovement() {
          apart from the thrust test: unticked, enabled;
        - on an uncommitted begin: ticked; untickable only when a normal turn is affordable, which is
          never the case for a begin made from the map icon - that is why its icon appeared. */
-    getExtendedTurnToggle: function getExtendedTurnToggle(ship: Ship, move?: Any) {
+    getExtendedTurnToggle: function getExtendedTurnToggle(ship: Ship, move: MovementEntry) {
         if (!move || move.commit || move !== ship.movement[ship.movement.length - 1]) return null;
 
         if (window.shipManager.movement.isExtendedTurnStart(move)) {

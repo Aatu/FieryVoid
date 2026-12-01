@@ -9,6 +9,7 @@
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { Weapon } from '../shipSystem';
+import type { FireOrder } from '../../types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -2116,7 +2117,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     /* The power level the order applies: an EDJD's firing mode, clamped to the ceiling the server sent;
        a supporting drive's is always 2 ("double power"), the only level Firing accepts on one. */
-    JumpEngine.prototype.getAbductionPowerLevel = function (order: Any) {
+    JumpEngine.prototype.getAbductionPowerLevel = function (order: FireOrder) {
     	order = order || this.getAbductionOrder();
     	if (!order) return 0;
     	if (!this.isExtraDimensional()) return 2;
@@ -2138,7 +2139,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        decides the same thing at resolution (EdjdAbduction::resolveTarget's $continuing) - and can go one way
        the client cannot see coming: if last turn's anchors all fail now while another EDJD qualifies, the
        chain RESTARTS and that turn's power is lost. */
-    JumpEngine.prototype.isAbductionPowered = function (order: Any) {
+    JumpEngine.prototype.isAbductionPowered = function (order: FireOrder) {
     	order = order || this.getAbductionOrder();
     	return Boolean(order && JumpEngine.getAbductionChain(order.targetid));
     };

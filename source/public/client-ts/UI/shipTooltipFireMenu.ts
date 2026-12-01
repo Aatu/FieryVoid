@@ -1,6 +1,7 @@
 import type { ShipTooltipMenu, ShipTooltipMenuConstructor } from './shipTooltipMenu';
 import type { Ship } from '../model/ship';
 import type { Fighter, ShipSystem, Weapon } from '../model/shipSystem';
+import type { DamageEntry } from '../types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -1379,7 +1380,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         let except = exceptShipId != null ? parseInt(exceptShipId, 10) : null;
         let netDamage = 0;
         if (Array.isArray(bay.damage)) {
-            bay.damage.forEach(function (d: Any) { netDamage += Math.max(0, parseInt(d.damage || 0, 10) - parseInt(d.armour || 0, 10)); });
+            bay.damage.forEach(function (d: DamageEntry) { netDamage += Math.max(0, parseInt(d.damage || 0, 10) - parseInt(d.armour || 0, 10)); });
         }
         let free = Math.max(0, parseInt(bay.maxhealth, 10) - netDamage);
         if (Array.isArray(bay.shipsDocked)) bay.shipsDocked.forEach(function (e: Any) { free -= parseInt(e.boxes || 0, 10); });

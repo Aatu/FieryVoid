@@ -44,6 +44,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
+import type { MovementEntry } from './types/entries';
 type Any = any;
 
 export function createMineSweep() {
@@ -402,7 +403,7 @@ return {
 		if (!strategy || typeof strategy.redrawMovementUI !== "function") return;
 		if (strategy.shipThrustUIState || window.$(".confirm").length > 0) return;
 		let ship = strategy.selectedShip;
-		if (!ship || !ship.movement || ship.movement.some(function (move: Any) { return !move.commit; })) return;
+		if (!ship || !ship.movement || ship.movement.some(function (move: MovementEntry) { return !move.commit; })) return;
 		strategy.redrawMovementUI();
 	},
 

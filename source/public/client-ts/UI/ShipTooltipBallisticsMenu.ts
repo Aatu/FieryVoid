@@ -1,6 +1,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Weapon } from '../model/shipSystem';
+import type { FireOrder } from '../types/entries';
 type Any = any;
 
 export interface ShipTooltipBallisticsMenu {
@@ -557,7 +558,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        that roll different dice would otherwise read identically (user report 2026-09-06).
        ⚠️ The typeof guard is not decoration: replay and older payloads can put an object here that
        predates the hook, and a row is not worth a TypeError. */
-    function modeName(weapon: Weapon, fireOrder?: Any) {
+    function modeName(weapon: Weapon, fireOrder: FireOrder) {
         if (weapon && typeof weapon.getFiringModeDisplayName === "function") {
             return weapon.getFiringModeDisplayName(fireOrder);
         }
@@ -609,7 +610,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        but one that has round-tripped through the server has only the encoded "MSB|d:x|s:y" token
        left in ->notes, and MolecularSlicerBeamL.getOrderSetDamage reads both. The fallbacks are
        for anything that reaches here without that prototype. */
-    function getOrderSetDamage(weapon: Weapon, fireOrder?: Any) {
+    function getOrderSetDamage(weapon: Weapon, fireOrder: FireOrder) {
         if (typeof weapon.getOrderSetDamage === 'function') return weapon.getOrderSetDamage(fireOrder) || 0;
         if (typeof fireOrder.setDam === 'number') return fireOrder.setDam;
         return 0;

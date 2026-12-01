@@ -21,6 +21,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from '../model/ship';
+import type { FireOrder } from '../types/entries';
 type Any = any;
 
 export interface HexPicker {
@@ -701,7 +702,7 @@ export function createSelectFromShips(): HexPickerConstructor {
         try {
             if (!masked && window.gamedata.isMyShip(ship) && window.weaponManager) {
                 let targets: Any[] = [];
-                window.weaponManager.getAllFireOrders(ship).forEach(function (fire: Any) {
+                window.weaponManager.getAllFireOrders(ship).forEach(function (fire: FireOrder) {
                     if (!fire || fire.turn != window.gamedata.turn) return;
                     if (String(fire.type || '').toLowerCase().indexOf('intercept') !== -1) return;
                     let key = (fire.targetid != null && fire.targetid != -1) ? String(fire.targetid) : 'hex';

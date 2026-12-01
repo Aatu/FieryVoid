@@ -34,6 +34,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship, ShipBlueprint } from './model/ship';
+import type { CriticalEntry } from './types/entries';
 type Any = any;
 
 export function createBattleDamage() {
@@ -215,7 +216,7 @@ return {
 	   instance the server sent rather than off a probe: `oneturn` and `turnend` both ride
 	   the gamedata payload.
 	   These are what the "save temporary critical effects" checkbox governs. */
-	isTransientCritical: function isTransientCritical(crit?: Any) {
+	isTransientCritical: function isTransientCritical(crit: CriticalEntry) {
 		if (!crit) return false;
 		return Boolean(crit.oneturn) || Boolean(crit.turnend);
 	},
@@ -1058,7 +1059,7 @@ return {
 			system.damage = (system.damage || []).filter(function (d: Any) {
 				return d.damageclass !== window.battleDamage.DAMAGECLASS;
 			});
-			system.criticals = (system.criticals || []).filter(function (c: Any) {
+			system.criticals = (system.criticals || []).filter(function (c: CriticalEntry) {
 				return !c.preBattle && !(c.turn === 0 && (c.turnend === 0 || c.turnend === undefined));
 			});
 			system.destroyed = false;

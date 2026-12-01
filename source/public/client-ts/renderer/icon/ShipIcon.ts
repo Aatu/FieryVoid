@@ -18,6 +18,7 @@ import type { Point } from '../../types/geometry';
 import type { ThreeObject } from '../../types/three';
 import type { Ship } from '../../model/ship';
 import type { ShipSystem, Weapon } from '../../model/shipSystem';
+import type { MovementEntry } from '../../types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -862,7 +863,7 @@ export function createShipIcon(): ShipIconConstructor {
             .filter(function (movement: Any) {
                 return !(window.gamedata.replay && (movement.type === 'prefire' || movement.type === 'gravity') && movement.turn === window.gamedata.turn);
             })
-            .filter(function (movement: Any) {
+            .filter(function (movement: MovementEntry) {
                 return movement.commit;
             }).forEach(function (movement: Any) {
 

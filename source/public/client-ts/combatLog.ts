@@ -8,6 +8,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Weapon } from './model/shipSystem';
+import type { FireOrder } from './types/entries';
 type Any = any;
 
 export function createCombatLog() {
@@ -253,7 +254,7 @@ return {
         let rollsTooltipTextParts: Any[] = [];
         let shotIndex = 1;
 
-        let fire: Any, weapon: Any; // weapon: a Weapon, assigned in the loop (definite-assignment analysis can't follow). Legacy declared both with var inside the loop and reads them after it
+        let fire: Any, weapon: Any; // fire: a FireOrder, weapon: a Weapon, both assigned in the loop (definite-assignment analysis can't follow). Legacy declared both with var inside the loop and reads them after it
         for (let a in orders) {
 
             count++;
@@ -1020,7 +1021,7 @@ return {
     groupByShipAndWeapon: function groupByShipAndWeapon(incomingFire?: Any) {
         const grouped: Any = {};
 
-        incomingFire.forEach(function (fire: Any) {
+        incomingFire.forEach(function (fire: FireOrder) {
             if (fire.type === "intercept" || fire.type === "selfIntercept") return;
             //A Meteor Defence declaration is not a shot: its result is told by the swarm's collision entry.
             if (fire.type === "meteorDefence") return;
@@ -1130,7 +1131,7 @@ return {
             }
 
             if (hitsOnly) {
-                let hit = group.some(function (fire: Any) { return fire.shotshit > 0; });
+                let hit = group.some(function (fire: FireOrder) { return fire.shotshit > 0; });
                 if (!hit) return false;
             }
 

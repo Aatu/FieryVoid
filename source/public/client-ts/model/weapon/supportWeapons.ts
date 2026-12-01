@@ -9,6 +9,7 @@ import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
 import type { Weapon } from '../shipSystem';
+import type { FireOrder } from '../../types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -598,7 +599,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
 
     /* Stamp the rotation notes onto the Mode 3 prefire order at creation time. weaponManager's
      * generic targetShip() builds the order; this hook lets us inject our notes payload. */
-    GraviticAugmenter.prototype.onFireOrderCreated = function (fire: Any) {
+    GraviticAugmenter.prototype.onFireOrderCreated = function (fire: FireOrder) {
     	if (this.firingMode == 3 && fire) {
     		fire.notes = this.getRotationNotes();
     	}

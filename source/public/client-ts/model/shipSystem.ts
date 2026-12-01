@@ -19,6 +19,7 @@ type Any = any;
 
 import type { FighterData, ShipSystemData, ShipSystemMethods, WeaponData, WeaponMethods } from '../types/system';
 import type { Ship } from './ship';
+import type { FireOrder } from '../types/entries';
 
 export interface ShipSystem extends ShipSystemData, ShipSystemMethods {
     ship: Ship; // TYPE-ODDITY: in the lobby, the blueprint-built Ship of a ShipBlueprint (set by the constructor)
@@ -289,7 +290,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
        identically for two shots that roll different dice (user report 2026-09-06).
        ⚠️ Pass the fire order: the mode belongs to the SHOT, not to whatever mode the weapon happens
        to be sitting in now - a multiModeSplit weapon can hold orders in both at once. */
-    Weapon.prototype.getFiringModeDisplayName = function (this: Weapon, fireOrder: Any) {
+    Weapon.prototype.getFiringModeDisplayName = function (this: Weapon, fireOrder: FireOrder) {
         let mode = (fireOrder && fireOrder.firingMode !== undefined) ? fireOrder.firingMode : this.firingMode;
         return this.firingModes ? this.firingModes[mode] : null;
     };

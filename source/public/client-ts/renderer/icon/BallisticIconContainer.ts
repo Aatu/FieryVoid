@@ -17,6 +17,7 @@ import type { ThreeObject } from '../../types/three';
 import type { HexCoord, Point } from '../../types/geometry';
 import type { Ship } from '../../model/ship';
 import type { ShipSystem } from '../../model/shipSystem';
+import type { FireOrder } from '../../types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -1506,7 +1507,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	const VORTEX_ARROW_Z = -99;         //above the ballistic hexes (-100), below terrain (-50)
 
 	function generateJumpPointArrows(this: BallisticIconContainer, orders: Any) {
-		orders.forEach((order: Any) => {
+		orders.forEach((order: FireOrder) => {
 			//Stage 5: mode 7 is MAINTAIN, not a facing. The vortex is already on the board by then
 			//and carries its own permanent facing arrow (ShipIcon.$facingArrow), so drawing a second
 			//one over it - at facing (7-1)%6 = 0, which would usually be the WRONG way round - would
@@ -1514,7 +1515,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 			if (parseInt(order.firingMode, 10) === 7) return;
 
 			const facing = (((parseInt(order.firingMode, 10) || 1) - 1) % 6 + 6) % 6;
-			const hex = new window.hexagon.Offset(order.x, order.y);
+			const hex = new window.hexagon.Offset(order.x as Any, order.y as Any); // TYPE-ODDITY: x/y of a fire order are numeric strings or integers
 
 			syncSceneObject.call(this, `jumppointArrow:${hex.q},${hex.r}`, String(facing), () => {
 				const size = window.HexagonMath.getHexHeight() * VORTEX_ARROW_SCALE;
@@ -1616,7 +1617,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 		//The owner's own orders. firingMode is the storage for the facing - mode = facing + 1 - the
 		//same convention an entrance uses, so the arrow maths is shared verbatim.
-		orders.forEach((order: Any) => {
+		orders.forEach((order: FireOrder) => {
 			const facing = (((parseInt(order.firingMode, 10) || 1) - 1) % 6 + 6) % 6;
 
 			//Resolved once. ⚠️ Through gamedata rather than held, for the reason ReinforcementEntry
@@ -2210,7 +2211,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 		
 		// If this is an Antimine hex shot, skip if there's a follow-on mine shot
 		if (modeName === 'Z - Antimine' && ballistic.targetid === -1) {
-			if (weapon && weapon.fireOrders && weapon.fireOrders.some((order: Any) => order.targetid !== -1 && order.turn === turn)) {
+			if (weapon && weapon.fireOrders && weapon.fireOrders.some((order: FireOrder) => order.targetid !== -1 && order.turn === turn)) {
 				return;
 			}
 		}

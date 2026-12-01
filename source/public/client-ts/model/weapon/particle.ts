@@ -7,6 +7,7 @@
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { ShipSystem } from '../shipSystem';
+import type { FireOrder } from '../../types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -945,7 +946,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
     };
 
     /* Stamp the allocation onto the order at creation time (weaponManager targetShip hook). */
-    MinorThoughtPulsar.prototype.onFireOrderCreated = function (fire: Any) {
+    MinorThoughtPulsar.prototype.onFireOrderCreated = function (fire: FireOrder) {
         if (fire) fire.notes = this.getBoostNotes();
         return fire;
     };

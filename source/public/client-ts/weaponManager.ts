@@ -9,6 +9,7 @@
 import { legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
+import type { DamageEntry, FireOrder } from './types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -279,7 +280,7 @@ return {
     },
 
     //Human-readable name for what a fire order is aimed at, for the "blocked" message.
-    getFireOrderAimLabel: function getFireOrderAimLabel(fo?: Any) {
+    getFireOrderAimLabel: function getFireOrderAimLabel(fo: FireOrder) {
         if (!fo) return 'its paired target';
         if (fo.targetid > 0) return (window.gamedata.getShip(fo.targetid) || {}).name || 'its paired target';
         if (fo.x !== undefined && fo.y !== undefined) return 'the hex at ' + fo.x + ',' + fo.y;
@@ -3083,7 +3084,7 @@ return {
        The cycle is bounded by the number of declared modes: changeFiringMode() wraps around, so an
        order naming a mode this weapon does not have - the Chameleon fire-order remap can produce
        exactly that - would otherwise spin forever and hang the tab. */
-    setModeForFireOrder: function setModeForFireOrder(weapon: Weapon, fireOrder?: Any) {
+    setModeForFireOrder: function setModeForFireOrder(weapon: Weapon, fireOrder: FireOrder) {
         if (!weapon || !fireOrder) return null;
         let previous = weapon.firingMode;
         //A multiModeSplit weapon holds orders in several modes at once, so it is left alone unless it
@@ -5228,7 +5229,7 @@ return {
             //A Meteor Defence declaration has its own remove button (Initial Orders only) and is binding
             //after that, so clearing fire orders must not take it with them.
             if (window.weaponManager.isMeteorDefenceOrder(system.fireOrders[i])) continue;
-            if (system.fireOrders[i].weaponid == system.id) {
+            if (system.fireOrders[i]!.weaponid == system.id) {
                 system.fireOrders.splice(i, 1);
             }
         }
@@ -5254,7 +5255,7 @@ return {
             if (button) {
                 // When a tooltip button is pressed on targeted enemy ship, check for a matching fireOrder and remove
                 for (let i = system.fireOrders.length - 1; i >= 0; i--) {
-                    let fireOrder = system.fireOrders[i];
+                    let fireOrder = system.fireOrders[i]!;
                     if (window.weaponManager.isHomingReattack(fireOrder)) continue; //in flight, not declared
                     // Check if the fire order's target matches the provided target
                     if (fireOrder.targetid == target?.id) {
@@ -5271,7 +5272,7 @@ return {
                 }
             } else {
                 // Default case: Remove only the LAST fire order. No need to adjust hitMod as it's the last order anyway.'
-                let lastFireOrder = system.fireOrders[system.fireOrders.length - 1];
+                let lastFireOrder = system.fireOrders[system.fireOrders.length - 1]!;
                 if (lastFireOrder.weaponid == system.id && lastFireOrder.turn == window.gamedata.turn
                         && !window.weaponManager.isHomingReattack(lastFireOrder)) { //in flight, not declared
                     system.fireOrders.pop(); // Remove the last firing order
@@ -5343,7 +5344,7 @@ return {
         }
 
         for (let i in system.fireOrders) {
-            let fire = system.fireOrders[i];
+            let fire = system.fireOrders[i]!;
             if (window.weaponManager.isHomingReattack(fire)) continue; //in flight, not declared - see isHomingReattack
             //A Meteor Defence declaration is not a firing order - see hasMeteorDefence, which is what the
             //icon, the selection gate and the menu ask about it instead.
@@ -5361,7 +5362,7 @@ return {
 
     hasOrderForMode: function hasOrderForMode(system: Weapon) {
         for (let i in system.fireOrders) {
-            let fire = system.fireOrders[i];
+            let fire = system.fireOrders[i]!;
             if (window.weaponManager.isHomingReattack(fire)) continue; //in flight, not declared
             if (window.weaponManager.isMeteorDefenceOrder(fire)) continue; //not a firing order
             if (fire.weaponid == system.id && fire.turn == window.gamedata.turn && !fire.rolled) {
@@ -5492,7 +5493,7 @@ return {
         ships = [].concat(ships);
 
         return window.gamedata.ships.reduce(function (fires: Any, shooter: Any) {
-            return fires.concat(window.weaponManager.getAllFireOrders(shooter).filter(function (fire: Any) {
+            return fires.concat(window.weaponManager.getAllFireOrders(shooter).filter(function (fire: FireOrder) {
 
                 let targetingShip = ships.some(function (ship: Any) {
                     return ship.id === fire.targetid;
@@ -5508,7 +5509,7 @@ return {
             //target's tooltip reports it on a status line of its own instead (ShipTooltip).
             if (fire.damageclass === 'abduction') return false;
             return fire.type === "ballistic" || (fire.type === "normal" && fire.damageclass === "Sweeping"); //Ballistics and Shadow Slicers
-        }).map(function (fireOrder: Any) {
+        }).map(function (fireOrder: FireOrder) {
             let shooter = window.gamedata.getShip(fireOrder.shooterid);
             return {
                 id: fireOrder.id,
@@ -5566,7 +5567,7 @@ return {
        auto-hit weapons force `max(1, rolled)` purely to satisfy it). Verified equivalent to the
        old test on real data: across the local corpus every persisted order has `rolled` 0 or
        positive - never null, never negative - and no order with a recorded hit has `rolled` 0. */
-    isResolvedFireOrder: function isResolvedFireOrder(fire?: Any) {
+    isResolvedFireOrder: function isResolvedFireOrder(fire: FireOrder) {
         return Number(fire.rolled) > 0;
     },
 
@@ -5631,7 +5632,7 @@ return {
        reports the damage they care about, so it is kept out of both the combat log and the replay
        animation. Scoped to terrain shooters: a SHIP ramming an Enormous unit produces the same
        order shape and still shows its own return damage exactly as before. */
-    isTerrainReturnDamage: function isTerrainReturnDamage(fire?: Any) {
+    isTerrainReturnDamage: function isTerrainReturnDamage(fire: FireOrder) {
         if (!fire || fire.damageclass !== "AutoRam") return false;
         let shooter = window.gamedata.getShip(fire.shooterid);
         return !!shooter && window.gamedata.isTerrain(shooter.shipSizeClass, shooter.userid);
@@ -5642,13 +5643,13 @@ return {
         //fleet sweep per order - see the note above getDamagesCausedBy
         let damageIndex = window.weaponManager.buildDamageIndex(window.gamedata.ships);
         return window.gamedata.ships.reduce(function (fires: Any, shooter: Any) {
-            return fires.concat(window.weaponManager.getAllFireOrders(shooter).filter(function (fire: Any) {
+            return fires.concat(window.weaponManager.getAllFireOrders(shooter).filter(function (fire: FireOrder) {
                 return fire.targetid === target.id && (fire.type === "prefiring");
             }));
         }, []).filter(function (fire: Any) {
             if (window.weaponManager.isTerrainReturnDamage(fire)) return false;
             return window.weaponManager.isResolvedFireOrder(fire);
-        }).map(function (fireOrder: Any) {
+        }).map(function (fireOrder: FireOrder) {
             let shooter = window.gamedata.getShip(fireOrder.shooterid);
             return {
                 id: fireOrder.id,
@@ -5661,7 +5662,7 @@ return {
                 targetSystem: window.shipManager.systems.getSystem(target, fireOrder.calledid),
                 damagesCaused: window.weaponManager.getDamagesCausedBy(fireOrder, null, null, damageIndex).reduce(function (damages: Any, damage: Any) {
                     return damages.concat(damage.damages);
-                }, []).map(function (damage: Any) {
+                }, []).map(function (damage: DamageEntry) {
                     return {
                         armour: damage.armour,
                         damage: damage.damage,
@@ -5692,13 +5693,13 @@ return {
         //fleet sweep per order - see the note above getDamagesCausedBy
         if (!damageIndex) damageIndex = window.weaponManager.buildDamageIndex(window.gamedata.ships);
         return window.gamedata.ships.reduce(function (fires: Any, shooter: Any) {
-            return fires.concat(window.weaponManager.getAllFireOrders(shooter).filter(function (fire: Any) {
+            return fires.concat(window.weaponManager.getAllFireOrders(shooter).filter(function (fire: FireOrder) {
                 return fire.targetid === target.id && (fire.type === "normal" || fire.type === "ballistic");
             }));
         }, []).filter(function (fire: Any) {
             if (window.weaponManager.isTerrainReturnDamage(fire)) return false;
             return window.weaponManager.isResolvedFireOrder(fire);
-        }).map(function (fireOrder: Any) {
+        }).map(function (fireOrder: FireOrder) {
             let shooter = window.gamedata.getShip(fireOrder.shooterid);
             return {
                 id: fireOrder.id,
@@ -5711,7 +5712,7 @@ return {
                 targetSystem: window.shipManager.systems.getSystem(target, fireOrder.calledid),
                 damagesCaused: window.weaponManager.getDamagesCausedBy(fireOrder, null, null, damageIndex).reduce(function (damages: Any, damage: Any) {
                     return damages.concat(damage.damages);
-                }, []).map(function (damage: Any) {
+                }, []).map(function (damage: DamageEntry) {
                     return {
                         armour: damage.armour,
                         damage: damage.damage,

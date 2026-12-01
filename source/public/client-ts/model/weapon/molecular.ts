@@ -8,6 +8,7 @@
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
+import type { FireOrder } from '../../types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -194,7 +195,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
        ->setDam; an order that has round-tripped through the server (page reloaded after
        submitting, before the turn resolves) only has the encoded ->notes token left, so fall
        back to reading that. */
-    MolecularSlicerBeamL.prototype.getOrderSetDamage = function (fireOrder: Any) {
+    MolecularSlicerBeamL.prototype.getOrderSetDamage = function (fireOrder: FireOrder) {
     	if (typeof fireOrder.setDam === 'number') return fireOrder.setDam;
     	if (typeof fireOrder.notes === 'string') {
     		let match = fireOrder.notes.match(/MSB\|d:(\d+)\|s:(\d+)/);
