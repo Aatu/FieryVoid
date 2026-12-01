@@ -125,7 +125,7 @@ return {
 	/* The purchase array, created on demand. The static blueprint deliberately omits it
 	   (ShipCompactor drops the always-empty key), so every ship gets a FRESH array here
 	   rather than inheriting one through a jQuery.extend clone. */
-	rows: function rows(ship: Ship) {
+	rows: function rows(ship: ShipBlueprint) {
 		if (!ship) return [];
 		if (!Array.isArray(ship.systemEnhancements)) ship.systemEnhancements = [];
 		return ship.systemEnhancements;
@@ -134,7 +134,7 @@ return {
 	/* ⚠️ Own lookup rather than shipManager.systems.getSystem: doLoadFleet leaves null
 	   HOLES in a flight's systems array and getSystem dereferences without a null check.
 	   Same reasoning as battleDamage.findSystem. */
-	systemById: function systemById(ship: Ship, systemid?: Any) {
+	systemById: function systemById(ship: ShipBlueprint, systemid?: Any) {
 		if (!ship || !ship.systems) return null;
 		let id = parseInt(systemid, 10);
 		for (const system of valuesOf(ship.systems)) {
@@ -197,7 +197,7 @@ return {
 		return clashes ? note.always + ' ' + note.clash : note.always;
 	},
 
-	offerFor: function offerFor(ship: Ship, systemid?: Any, enhID?: Any) {
+	offerFor: function offerFor(ship: ShipBlueprint, systemid?: Any, enhID?: Any) {
 		if (!ship || !Array.isArray(ship.systemEnhancementOffers)) return null;
 		let id = parseInt(systemid, 10);
 		for (let i = 0; i < ship.systemEnhancementOffers.length; i++) {
@@ -245,7 +245,7 @@ return {
 	   rewrite both of those from zero off the buy dialog's spinners, and system
 	   enhancements are not in that dialog - so folding them in means an Edit silently
 	   REFUNDS every refit while leaving it applied. */
-	totalCost: function totalCost(this: Any, ship: Ship) {
+	totalCost: function totalCost(this: Any, ship: ShipBlueprint) {
 		let total = 0;
 		//OFFICERS_PLAN.md Stage 25: up to five Hardened Armour are free with an Expert Political Officer, and (Stage 30) one refit
 		//of his kinds with an Expert Quartermaster - priced again before the sum
@@ -917,7 +917,7 @@ return {
 	   system enhancements are bought long afterwards from an open menu. Rewriting just this
 	   one line - rather than re-running apply(), which would compound every ship-level
 	   effect - is the only version that is safe to call on every keystroke. */
-	syncTooltip: function syncTooltip(this: Any, ship: Ship) {
+	syncTooltip: function syncTooltip(this: Any, ship: ShipBlueprint) {
 		if (!ship) return;
 		let lines = String(ship.enhancementTooltip || '')
 			.split('<br>')

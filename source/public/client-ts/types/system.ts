@@ -30,6 +30,10 @@ export interface ShipSystemData {
     powerMax?: number;
     boostRadiusBonus?: number; // area-effect systems
     radius?: number;
+    capacity?: number | string; // provisional: ammo magazines (parseInt); in no local data
+    warLeaderOrder?: string | null; // client-set by officers.ts on the C&C: the War Leader's taunt / anticipate order
+    warLeaderPick?: Any; // client-set by officers.ts on the C&C: { ability, unit } or null
+    luckyOrder?: Any; // client-set by officers.ts on the C&C: the Lucky Captain's ability
     rangeSetting?: number;
     jumpAccelerated?: boolean; // jump engines
     fleetCheckCategory?: string; // e.g. "Mapmaker Probes"
