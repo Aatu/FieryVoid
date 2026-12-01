@@ -18,7 +18,7 @@ import { itemAt } from './accessors';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-import type { FighterData, ShipSystemData, ShipSystemMethods, WeaponData, WeaponMethods } from '../types/system';
+import type { DeclaredArea, FighterData, ShipSystemData, ShipSystemMethods, WeaponData, WeaponMethods } from '../types/system';
 import type { Ship, ShipBlueprint } from './ship';
 import type { FireOrder } from '../types/entries';
 
@@ -29,7 +29,7 @@ export interface ShipSystem extends ShipSystemData, ShipSystemMethods {
 /** A weapon: a ShipSystem with Weapon.prototype's methods and the weapon-only fields (assignable to ShipSystem). */
 export interface Weapon extends WeaponData, ShipSystemMethods, WeaponMethods {
     ship: Ship;
-    getDeclaredArea(...args: Any[]): Any; // required on weapons (optional hook on ShipSystem)
+    getDeclaredArea(): DeclaredArea | null; // required on weapons (optional hook on ShipSystem)
 }
 
 /** A fighter craft, one member of a flight (a Ship with `flight: true`); its `systems` are its weapons. */

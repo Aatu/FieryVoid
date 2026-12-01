@@ -4331,7 +4331,7 @@ return {
 		let loss = this.pendingMoveFireControl(ship, system);
 		if (loss && Array.isArray(fc)) fc = fc.map(function (v) { return (v === null || v === undefined) ? v : (parseInt(v, 10) || 0) - loss; });
 		if (fc === system.fireControl) return value;
-		if (typeof system.translateFCtoD100txt === 'function') return system.translateFCtoD100txt(fc);
+		if (typeof system.translateFCtoD100txt === 'function') return system.translateFCtoD100txt(fc as (number | null)[]); // TYPE-ODDITY: an array here (a non-array fc is the system's own value, returned above)
 		return (fc as Any[]).map(function (v: Any) { return (v === null || v === undefined) ? '-' : String(v * 5); }).join('/'); // TYPE-ODDITY: not an array only when displayFireControl returned the system's own value (caught above)
 	}
 };

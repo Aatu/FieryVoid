@@ -14,9 +14,11 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-import type { CriticalEntry, DamageEntry, FireOrder, PowerEntry } from './entries';
+import type { CriticalEntry, DamageEntry, FireOrder, IncomingBallistic, PowerEntry } from './entries';
+import type { HexCoord } from './geometry';
+import type { Offset } from '../model/hexagon/Offset';
 import type { PhpMap } from './ship';
-import type { ShipSystem } from '../model/shipSystem';
+import type { ShipSystem, Weapon } from '../model/shipSystem';
 import type { Ship } from '../model/ship';
 
 export interface ShipSystemData {
@@ -349,99 +351,116 @@ export interface FighterData extends ShipSystemData {
     systems: Any; // provisional: the craft's weapons; id-keyed in the JSON, an array once SystemFactory builds them
 }
 
+/** What `getDeclaredArea` returns: an area a system or weapon declares, drawn on the map. */
+export interface DeclaredArea {
+    shape: string; // 'radius' | 'forward' | 'arc'
+    hexes?: number;
+    color?: string | null; // getAnimationColourCss(), null without an animation colour
+    opacity?: number;
+    borderOpacity?: number;
+}
+
+/** A system's saved draft state: its `draftStateKeys` fields by name (HyachSpecialists: `selected` / `used` lists). */
+export type DraftState = Record<string, Any>; // values are whatever the class's named fields hold
+
+// Method signatures (types track, session 30): read from every definition in model/shipSystem.ts,
+// model/system/*.ts and model/weapon/*.ts. The class files use `this: Any` and prototype assignment, so the
+// compiler does not check their definitions against these; each fits every definition (widest parameters,
+// union of returns, `undefined` where a definition falls off the end or returns bare).
+
 /** Methods every system has (ShipSystem.prototype), and optional ones some system classes add. */
 export interface ShipSystemMethods {
-    applyDraftState(...args: Any[]): Any;
-    canActivate(...args: Any[]): Any;
-    checkSelfInterceptSystem(...args: Any[]): Any;
-    doIndividualNotesTransfer(...args: Any[]): Any;
-    doMultipleFireOrders(...args: Any[]): Any;
-    doMultipleSelfIntercept(...args: Any[]): Any;
+    applyDraftState(state: DraftState | null | undefined, phase?: number): void;
+    canActivate(): boolean;
+    checkSelfInterceptSystem(): boolean;
+    doIndividualNotesTransfer(): boolean | undefined; // most return true/false; 7 fall off the end (undefined)
+    doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem | null | undefined): FireOrder[] | FireOrder | undefined; // TYPE-ODDITY: BallisticTorpedo / TrekPhotonTorpMultiKelly return one order, not an array; weaponManager wraps it
+    doMultipleSelfIntercept(ship: Ship): void;
     isDestroyed?(): boolean; // TYPE-ODDITY: no system class defines it; UI/confirm.ts railDestroyed calls it only if present ("defensive")
-    getDraftState(...args: Any[]): Any;
-    hasMaxBoost(...args: Any[]): Any;
-    initBoostableInfo(...args: Any[]): Any;
-    initializationUpdate(...args: Any[]): Any;
-    isScanner(...args: Any[]): Any;
-    isSpecialAbilityActive(...args: Any[]): Any;
-    onBoostDecrease(...args: Any[]): Any;
-    onBoostIncrease(...args: Any[]): Any;
-    addInfo(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
-    canSelectForAbduction?(...args: Any[]): Any;
-    chargesVortexUpkeep?(...args: Any[]): Any;
-    continueAbduction?(...args: Any[]): Any;
-    continueVortexMaintain?(...args: Any[]): Any;
-    getAbductionOrder?(...args: Any[]): Any;
-    getAbductionPowerDraw?(...args: Any[]): Any;
-    getChargeBoostPowerDraw?(...args: Any[]): Any;
-    getCoursePlan?(...args: Any[]): Any;
-    getDefensiveHitChangeMod?(...args: Any[]): Any;
-    getReachableHexes(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
-    getRepeatableBoost?(...args: Any[]): Any;
-    getVortexUpkeepDraw?(...args: Any[]): Any;
-    isCharged?(...args: Any[]): Any;
-    isJealousElint(...args: Any[]): Any; // required: called right after `instanceof ElintScanner` (still legacy-typed)
-    isJumpBoost?(...args: Any[]): Any;
-    isMaintainingVortex?(...args: Any[]): Any;
-    isTriadNode(...args: Any[]): Any; // required: called right after `instanceof CnC`
-    getDeclaredArea?(...args: Any[]): Any; // area-declaring systems; callers check `typeof` first
-    canMaintainVortex?(...args: Any[]): Any; // jump engines; callers check `typeof` first
-    onTurnOff(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
-    onTurnOn(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
-    recalculateFireOrders(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
-    refreshData?(...args: Any[]): Any;
-    refreshHangarTooltip?(...args: Any[]): Any;
-    removeAbductionOrder(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
-    restoreFiringBase?(...args: Any[]): Any;
+    getDraftState(phase: number): DraftState | null;
+    hasMaxBoost(): boolean | number; // TYPE-ODDITY: PakmaraPlasmaWeb returns its maxBoostLevel (a number); every other definition a boolean
+    initBoostableInfo(): this;
+    initializationUpdate(): this;
+    isScanner(): boolean;
+    isSpecialAbilityActive(ability: string): boolean;
+    onBoostDecrease(): void;
+    onBoostIncrease(): void;
+    addInfo(): void; // subclass hook; called behind class checks the compiler cannot follow
+    canSelectForAbduction?(ship: Ship): boolean;
+    chargesVortexUpkeep?(): boolean;
+    continueAbduction?(): boolean;
+    continueVortexMaintain?(): boolean;
+    getAbductionOrder?(): FireOrder | null;
+    getAbductionPowerDraw?(): number;
+    getChargeBoostPowerDraw?(): number;
+    getCoursePlan?(shooter?: Ship): Any; // SensorChargeTransceiver's course plan (an ad hoc object built in the method) or null
+    getDefensiveHitChangeMod?(target: Ship, shooter: Ship, weapon: Weapon): number;
+    getReachableHexes(plan: Any): HexCoord[]; // subclass hook; called behind class checks the compiler cannot follow. plan: getCoursePlan's
+    getRepeatableBoost?(amount: number): number;
+    getVortexUpkeepDraw?(): number;
+    isCharged?(blastersNeeded: number): boolean;
+    isJealousElint(): boolean; // required: called right after `instanceof ElintScanner` (still legacy-typed)
+    isJumpBoost?(): boolean;
+    isMaintainingVortex?(ship?: Ship): boolean;
+    isTriadNode(): boolean; // required: called right after `instanceof CnC`
+    getDeclaredArea?(): DeclaredArea | null; // area-declaring systems; callers check `typeof` first
+    canMaintainVortex?(): boolean; // jump engines; callers check `typeof` first
+    onTurnOff(ship: Ship): void; // subclass hook; called behind class checks the compiler cannot follow
+    onTurnOn(ship: Ship): void; // subclass hook; called behind class checks the compiler cannot follow
+    recalculateFireOrders(shooter: Ship, fireOrderNo: number): void; // subclass hook; called behind class checks the compiler cannot follow
+    refreshData?(): void;
+    refreshHangarTooltip?(): void;
+    removeAbductionOrder(): void; // subclass hook; called behind class checks the compiler cannot follow
+    restoreFiringBase?(): void;
     // used by ShipSystem.prototype's own methods
-    afterDraftRestore?(...args: Any[]): Any; // optional: classes that keep draft state
-    canDeactivate(...args: Any[]): Any;
+    afterDraftRestore?(phase?: number): void; // optional: classes that keep draft state (no definition reads the phase)
+    canDeactivate(): boolean;
 }
 
 /** Methods every weapon has (Weapon.prototype), and optional ones some weapon classes add. */
 export interface WeaponMethods {
-    getDeclaredArea(...args: Any[]): Any;
-    setFiringMode(...args: Any[]): Any;
-    translateFCtoD100txt(...args: Any[]): Any;
-    removeAllMultiModeSplit(...args: Any[]): Any;
-    changeFiringMode(...args: Any[]): Any;
-    removeMultiModeSplit(...args: Any[]): Any;
-    checkFinished(...args: Any[]): Any;
-    getAmmo(...args: Any[]): Any;
-    getFiringModeDisplayName(...args: Any[]): Any;
-    getInterceptRating(...args: Any[]): Any;
-    getModeNameForEnemy(...args: Any[]): Any;
-    recalculateForIntercept(...args: Any[]): Any;
-    shieldInteractionDefense(...args: Any[]): Any;
-    calculateSpecialHitChanceMod(...args: Any[]): Any; // subclass hook; called behind `specialHitChanceCalculation`, which the compiler cannot follow
-    calculateSpecialRangePenalty(...args: Any[]): Any; // subclass hook; called behind `specialRangeCalculation`, which the compiler cannot follow
-    canDeclareManualIntercept?(...args: Any[]): Any;
-    canWeaponInterceptAtAll(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
-    checkReinforcement(...args: Any[]): Any; // subclass hook; called behind `reinforceAmount != null`, which the compiler cannot follow
-    declareManualIntercept?(...args: Any[]): Any;
-    doMultipleHexFireOrders?(...args: Any[]): Any;
-    doSpecialTargeting(...args: Any[]): Any; // subclass hook; called behind `hasSpecialTargeting`, which the compiler cannot follow
-    getFiringHex(...args: Any[]): Any; // subclass hook; called behind `hasSpecialLaunchHexCalculation`, which the compiler cannot follow
-    getIncomingDiceText?(...args: Any[]): Any;
-    getIncomingDisplayName?(...args: Any[]): Any;
-    getIncomingShotCount(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
-    getInterceptOrderMode?(...args: Any[]): Any;
-    getInterceptPoolKey?(...args: Any[]): Any;
-    getOrderSetDamage?(...args: Any[]): Any;
-    getRemainingDice?(...args: Any[]): Any;
-    getRemainingSetDamage?(...args: Any[]): Any;
-    getSpareInterceptCapacity?(...args: Any[]): Any;
-    isCraftEligible?(...args: Any[]): Any;
-    isHexOnFiringArc?(...args: Any[]): Any;
-    isPosOnSpecialArc(...args: Any[]): Any; // subclass hook; called behind `specialArcs`, which the compiler cannot follow
-    isSpentLocked?(...args: Any[]): Any;
-    onFireOrderCreated?(...args: Any[]): Any;
-    resolveFireOrder?(...args: Any[]): Any;
+    getDeclaredArea(): DeclaredArea | null;
+    setFiringMode(mode: number): void;
+    translateFCtoD100txt(fireControl: (number | null)[]): string;
+    removeAllMultiModeSplit(ship: Ship, target?: Ship | null): void;
+    changeFiringMode(mode?: number): void; // AmmoMissileRackTriad passes a mode on; Weapon.prototype's takes none
+    removeMultiModeSplit(ship: Ship, target: Ship | null): void; // weaponManager.removeFiringOrderMulti passes null (all targets); the definitions that read it check it first
+    checkFinished(fireOrders?: FireOrder[]): boolean; // TYPE-ODDITY: only HyperplasmaMatrix reads an argument (fireOrders.length); weaponManager calls it with none
+    getAmmo(fireOrder?: FireOrder | null): Any; // a missileArray entry (provisional: missileArray is Record<string, Any>) or null
+    getFiringModeDisplayName(fireOrder?: FireOrder | null): string | null;
+    getInterceptRating(): number;
+    getModeNameForEnemy(fireOrder: FireOrder): string;
+    recalculateForIntercept(add: boolean): void;
+    shieldInteractionDefense(target: Ship, shooter: Ship, shield: ShipSystem, mod: number): number;
+    calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid?: number, fireOrder?: FireOrder): number; // subclass hook; called behind `specialHitChanceCalculation`, which the compiler cannot follow
+    calculateSpecialRangePenalty(distance: number, target?: Ship, calledid?: number, fireOrder?: FireOrder): number; // subclass hook; called behind `specialRangeCalculation`, which the compiler cannot follow
+    canDeclareManualIntercept?(ship: Ship): boolean;
+    canWeaponInterceptAtAll(weapon: Weapon): boolean; // subclass hook; called behind class checks the compiler cannot follow
+    checkReinforcement(shooter: Ship, target: Ship): boolean; // subclass hook; called behind `reinforceAmount != null`, which the compiler cannot follow
+    declareManualIntercept?(ship: Ship, ball: IncomingBallistic, mode: number): number;
+    doMultipleHexFireOrders?(shooter: Ship, hexpos: HexCoord, preferredTargetId?: number | null): FireOrder[] | FireOrder | undefined;
+    doSpecialTargeting(shooter: Ship, target: Ship, system: ShipSystem | null | undefined): boolean; // subclass hook; called behind `hasSpecialTargeting`, which the compiler cannot follow
+    getFiringHex(shooter: Ship, weapon: Weapon): Offset; // subclass hook; called behind `hasSpecialLaunchHexCalculation`, which the compiler cannot follow
+    getIncomingDiceText?(fireOrders: FireOrder[]): string;
+    getIncomingDisplayName?(fireOrder?: FireOrder): string; // TYPE-ODDITY: the ballistics menu passes a fire order; the one definition (HyperplasmaCutter) ignores it
+    getIncomingShotCount(fireOrder: FireOrder): number; // subclass hook; called behind class checks the compiler cannot follow
+    getInterceptOrderMode?(mode?: number): number; // TYPE-ODDITY: weaponManager passes the current mode; no definition reads it (each returns a fixed mode)
+    getInterceptPoolKey?(ship: Ship): string;
+    getOrderSetDamage?(fireOrder: FireOrder): number;
+    getRemainingDice?(): number;
+    getRemainingSetDamage?(): number;
+    getSpareInterceptCapacity?(): number;
+    isCraftEligible?(flight: Ship): boolean;
+    isHexOnFiringArc?(shooter: Ship, hexpos: HexCoord): boolean;
+    isPosOnSpecialArc(shooter: Ship, position: HexCoord): boolean; // subclass hook; called behind `specialArcs`, which the compiler cannot follow
+    isSpentLocked?(): boolean;
+    onFireOrderCreated?(fire: FireOrder): FireOrder | undefined;
+    resolveFireOrder?(dice: number, setDam: number, shooter: Ship, target: Ship, fireid: string, calledid: number, chance: number): void; // fireid: "shooter_weapon_n", as weaponManager builds it
     // used by Weapon.prototype's own methods
-    checkForWastedShots(...args: Any[]): Any;
-    getAnimationColourCss(...args: Any[]): Any;
-    getTurnsloaded(...args: Any[]): Any;
-    updateFiringModeData(...args: Any[]): Any;
+    checkForWastedShots(): boolean;
+    getAnimationColourCss(): string | null;
+    getTurnsloaded(): number;
+    updateFiringModeData(): void;
 }
 
 // Hangar records (types track, session 22): from the local games (1,358 hangarUsage entries, 9 docked ships) and
