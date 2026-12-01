@@ -867,8 +867,8 @@ export function createShipTooltip(): ShipTooltipConstructor {
                     if (forecast === null && ship.team == window.gamedata.getPlayerTeam()) { //Only own player needs to see full team list that's detected their ship.
                         // Check if we have more than 2 teams in the game
                         let uniqueTeams: Any[] = [];
-                        for (let i in window.gamedata.slots) {
-                            let team = parseInt(window.gamedata.slots[i].team, 10);
+                        for (const slot of Object.values(window.gamedata.slots || {})) {
+                            let team = parseInt(slot.team, 10);
                             if (team > 0 && !uniqueTeams.includes(team)) {
                                 uniqueTeams.push(team);
                             }

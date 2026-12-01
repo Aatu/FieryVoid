@@ -18,8 +18,7 @@ export const playerManager = {
     isInGame: function isInGame(): boolean {
         const gamedata = window.gamedata;
 
-        for (const i in gamedata.slots) {
-            const slot = gamedata.slots[i];
+        for (const slot of Object.values(gamedata.slots || {})) {
             if (slot.playerid == gamedata.thisplayer) return true;
         }
 
@@ -29,8 +28,7 @@ export const playerManager = {
     // TYPE-ODDITY: null when no slot has that id; legacy callers use the result without a guard.
     getSlotById: function getSlotById(id: unknown): Slot {
         const gamedata = window.gamedata;
-        for (const i in gamedata.slots) {
-            const slot = gamedata.slots[i];
+        for (const slot of Object.values(gamedata.slots || {})) {
             if (slot.slot == id) return slot;
         }
 

@@ -718,7 +718,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         let bufferY = hexHeight * 9.5;
 
         Object.keys(gamedata.slots).forEach(function (key) {
-            let slot = gamedata.slots[key];
+            let slot = gamedata.slots[key]!; // a key from Object.keys
             if (slot.team != myTeam) {
                 let deploymentData = getDeploymentData(slot);
                 enemyHoles.push({
@@ -732,7 +732,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         });
 
         return Object.keys(gamedata.slots).map(function (key) {
-            let slot = gamedata.slots[key];
+            let slot = gamedata.slots[key]!; // a key from Object.keys
 
             let deploymentData = getDeploymentData(slot);
 

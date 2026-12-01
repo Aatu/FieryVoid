@@ -343,8 +343,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
     	if (myTeam === undefined) { // A third player viewing, only show detected ships if ALL teams can see them
             let enemyTeams = [];
-            for (let i in window.gamedata.slots) {
-                let slot = window.gamedata.slots[i];
+            for (const slot of Object.values(window.gamedata.slots || {})) {
                 if (slot.team !== ship.team && enemyTeams.indexOf(slot.team) === -1) {
                     enemyTeams.push(slot.team);
                 }

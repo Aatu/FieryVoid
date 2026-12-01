@@ -259,8 +259,8 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     	let myTeam = parseInt(this.ship.team, 10);
     	let enemyTeams: Any[] = [];
-    	for (let i in window.gamedata.slots) {
-    		let team = parseInt(window.gamedata.slots[i].team, 10);
+    	for (const slot of Object.values(window.gamedata.slots || {})) {
+    		let team = parseInt(slot.team, 10);
     		if (team !== myTeam && enemyTeams.indexOf(team) === -1) enemyTeams.push(team);
     	}
     	if (enemyTeams.length === 0) return false;
@@ -2858,8 +2858,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     	if (myTeam === undefined) { // A third player viewing, only show detected ships if ALL teams can see them
     		let enemyTeams: Any[] = [];
-    		for (let i in window.gamedata.slots) {
-    			let slot = window.gamedata.slots[i];
+    		for (const slot of Object.values(window.gamedata.slots || {})) {
     			if (slot.team !== ship.team && enemyTeams.indexOf(slot.team) === -1) {
     				enemyTeams.push(slot.team);
     			}
@@ -2962,8 +2961,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	//}
     	if (myTeam === undefined) { // A third player viewing, only show detected ships if ALL teams can see them
     		let enemyTeams: Any[] = [];
-    		for (let i in window.gamedata.slots) {
-    			let slot = window.gamedata.slots[i];
+    		for (const slot of Object.values(window.gamedata.slots || {})) {
     			if (slot.team !== ship.team && enemyTeams.indexOf(slot.team) === -1) {
     				enemyTeams.push(slot.team);
     			}
@@ -5180,8 +5178,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     	if (myTeam === undefined) { // A third player viewing, only show detected ships if ALL teams can see them
     		let enemyTeams: Any[] = [];
-    		for (let i in window.gamedata.slots) {
-    			let slot = window.gamedata.slots[i];
+    		for (const slot of Object.values(window.gamedata.slots || {})) {
     			if (slot.team !== ship.team && enemyTeams.indexOf(slot.team) === -1) {
     				enemyTeams.push(slot.team);
     			}

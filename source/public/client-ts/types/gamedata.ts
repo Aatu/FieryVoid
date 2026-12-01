@@ -46,7 +46,7 @@ export interface Slot {
     points: number; // -1 when unset
     lastturn: number;
     lastphase: number;
-    waiting: number; // 0 / 1
+    waiting: number | boolean; // 0 / 1 from the server; TYPE-ODDITY: fleetList sets `true` until the next refresh
     surrendered: number | null; // the turn the slot surrendered, null while it fights
     depx: number;
     depy: number;
@@ -67,9 +67,9 @@ interface CommonFields {
     // TYPE-ODDITY: a ship id, -1 for none, or an array of ids (empty in the local data; getActiveShips checks).
     activeship: number | number[];
     gameid: number;
-    // Slot entries; index reads stay loose (legacy reads `slots[i]` from for...in keys without a guard in ~45 places;
-    // typed, each would need a `!`). Slot variables and parameters carry the type instead.
-    slots: PhpMap<Any>;
+    // By slot number. Walked with `for (const slot of Object.values(slots || {}))` (was for...in; session 8).
+    // TYPE-ODDITY: null in the lobby literal and absent in the game one until the server data arrives.
+    slots: PhpMap<Slot>;
     rules: GameRules;
     thisplayer: number;
     waiting: boolean;

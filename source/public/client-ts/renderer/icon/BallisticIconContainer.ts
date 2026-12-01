@@ -1638,8 +1638,8 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		//ask (hideHyperspaceReinforcements deleted it, engine and all). It is not a disclosure: the
 		//two labels differ only in whether terrain is coming, which the opponent finds out next
 		//turn regardless by looking at the hex.
-		for (const key in gamedata.slots) {
-			const entries = gamedata.slots[key] && gamedata.slots[key].formingExits;
+		for (const slot of Object.values(gamedata.slots || {})) {
+			const entries = slot && slot.formingExits;
 			if (!Array.isArray(entries)) continue;
 
 			entries.forEach(entry => draw(entry.x, entry.y,

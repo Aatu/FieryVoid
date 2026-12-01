@@ -1594,9 +1594,8 @@ return {
             time = 3000;
         } else if (phase === -2) {
             let notReadiedYet = false;
-            for (let i in window.gamedata.slots) {
-                let slot = window.gamedata.slots[i];
-                if (slot.playerid !== null && slot.playerid == window.gamedata.thisplayer && slot.lastphase == "-3") {
+            for (const slot of Object.values(window.gamedata.slots || {})) {
+                if (slot.playerid !== null && slot.playerid == window.gamedata.thisplayer && slot.lastphase == -3) {
                     notReadiedYet = true; //Has not readied all slots yet.
                     break;
                 }

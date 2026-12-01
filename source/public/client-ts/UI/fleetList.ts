@@ -253,8 +253,8 @@ return {
             const template = window.$("#logtemplates .fleetlistentry");
 
             let uniqueTeams: Any[] = [];
-            for (const i in window.gamedata.slots) {
-                let team = parseInt(window.gamedata.slots[i].team, 10);
+            for (const slot of Object.values(window.gamedata.slots || {})) {
+                let team = parseInt(slot.team, 10);
                 if (team > 0 && !uniqueTeams.includes(team)) {
                     uniqueTeams.push(team);
                 }
@@ -263,8 +263,7 @@ return {
 
             for (let t = 0; t < uniqueTeams.length; t++) {
                 let currentTeam = uniqueTeams[t];
-                for (const i in window.gamedata.slots) {
-                    const slot = window.gamedata.slots[i];
+                for (const slot of Object.values(window.gamedata.slots || {})) {
                     if (parseInt(slot.team, 10) === currentTeam) {
                         window.fleetListManager.createFleetList(slot, template);
                     }
@@ -278,8 +277,7 @@ return {
             window.fleetListManager.initialized = true;
         } else if (!window.fleetListManager.refreshed) { //Just refresh whether orders committed or not.
             // Only update turnTaken text if refreshing
-            for (const i in window.gamedata.slots) {
-                const slot = window.gamedata.slots[i];
+            for (const slot of Object.values(window.gamedata.slots || {})) {
                 window.fleetListManager.updateTurnTakenInFleetHeader(slot);
             }
 
@@ -738,8 +736,7 @@ return {
 
     updateFleetReadiness: function updateFleetReadiness(playerId?: Any) {
 
-        for (const i in window.gamedata.slots) {
-            const slot = window.gamedata.slots[i];
+        for (const slot of Object.values(window.gamedata.slots || {})) {
             if (slot.playerid === playerId) {
                 slot.waiting = true; //Set this manually for front end to know, gamedata will not refect it yet with page refresh
                 window.fleetListManager.refreshed = false;

@@ -498,7 +498,7 @@ return {
 		if (typeof window.playerManager === 'undefined' || !window.playerManager) return false;
 
 		let slot = window.playerManager.getSlotById(window.gamedata.selectedSlot);
-		return Boolean(slot) && (slot.lastphase as Any) >= "-2" /* TYPE-ODDITY: a number compared to a string */;
+		return Boolean(slot) && (slot.lastphase as Any) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */;
 	},
 
 	/* ── REINFORCEMENTS (REINFORCEMENTS_PLAN.md §4 Stage 1) ─────────────────────────────
@@ -3275,8 +3275,8 @@ return {
 	   moment they take a slot - which is why they are repainted on every poll. */
 	getLobbyTeams: function getLobbyTeams() {
 		let teams: Any[] = [];
-		for (let i in window.gamedata.slots) {
-			let team = parseInt(window.gamedata.slots[i].team, 10);
+		for (const slot of Object.values(window.gamedata.slots || {})) {
+			let team = parseInt(slot.team, 10);
 			if (teams.indexOf(team) === -1) teams.push(team);
 		}
 		return teams.sort(function (a, b) { return a - b; });
@@ -3285,8 +3285,8 @@ return {
 	//The viewer's team, or null for an observer. Taking a slot on the other team moves a player out
 	//of their old one (DBManager::takeSlot), so a player only ever holds slots on one team.
 	getLobbyViewerTeam: function getLobbyViewerTeam() {
-		for (let i in window.gamedata.slots) {
-			if (window.gamedata.slots[i].playerid == window.gamedata.thisplayer) return parseInt(window.gamedata.slots[i].team, 10);
+		for (const slot of Object.values(window.gamedata.slots || {})) {
+			if (slot.playerid == window.gamedata.thisplayer) return parseInt(slot.team, 10);
 		}
 		return null;
 	},
@@ -3385,8 +3385,7 @@ return {
 
 		//A team-mate's slot is drawn ally blue - say so, when there is one.
 		if (relative) {
-			for (let i in window.gamedata.slots) {
-				let slot = window.gamedata.slots[i];
+			for (const slot of Object.values(window.gamedata.slots || {})) {
 				if (slot.team == viewerTeam && slot.playerid != window.gamedata.thisplayer) {
 					html += item(teamSwatch(window.mapPreview.RELATIVE.ally), "Ally");
 					break;
@@ -3430,12 +3429,11 @@ return {
 		});
 
 		let total = 0, filled = 0, ready = 0;
-		for (let i in window.gamedata.slots) {
-			let slot = window.gamedata.slots[i];
+		for (const slot of Object.values(window.gamedata.slots || {})) {
 			total++;
 			if (window.playerManager.isOccupiedSlot(slot)) {
 				filled++;
-				if (slot.lastphase >= "-2") ready++;
+				if ((slot.lastphase as Any) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) ready++;
 			}
 		}
 		window.$("#lbTeamsMeta").text(filled + " / " + total + " filled" + (ready ? " · " + ready + " ready" : ""));
@@ -3467,15 +3465,13 @@ return {
 	},
 
 	getPlayerTeam: function getPlayerTeam(id?: Any) {
-		for (let i in window.gamedata.slots) {
-			let slot = window.gamedata.slots[i];
+		for (const slot of Object.values(window.gamedata.slots || {})) {
 			if (slot.playerid == window.gamedata.thisplayer) return slot.team;
 		}
 	},
 
 	getSlotData: function getSlotData(id?: Any) {
-		for (let i in window.gamedata.slots) {
-			let slot = window.gamedata.slots[i];
+		for (const slot of Object.values(window.gamedata.slots || {})) {
 			if (slot.slot == id) return slot;
 		}
 	},
@@ -3900,8 +3896,7 @@ return {
 	emptyCpuSlots: function emptyCpuSlots() {
 		if (window.gamedata.isCreator !== true || !window.gamedata.slots) return [];
 		let empty: Any[] = [];
-		for (let i in window.gamedata.slots) {
-			let slot = window.gamedata.slots[i];
+		for (const slot of Object.values(window.gamedata.slots || {})) {
 			if (!window.gamedata.isCpuSlot(slot) || Number(slot.lastphase) >= -2) continue;
 			let bought = false;
 			for (let s in window.gamedata.ships) {
@@ -4042,8 +4037,7 @@ return {
 			window.gamedata.selectedSlot = null;
 		}
 
-		for (let i in window.gamedata.slots) {
-			let slot = window.gamedata.slots[i];
+		for (const slot of Object.values(window.gamedata.slots || {})) {
 			let slotElement = window.$('.slot.slotid_' + slot.slot);
 
 			if (!slotElement.length) {
@@ -4076,7 +4070,7 @@ return {
 				slotElement.toggleClass("lb-slot--cpu", window.gamedata.isCpuSlot(slot));
 				//if() $(".selectslot", slotElement).hide();
 
-				if (slot.lastphase >= "-2") {
+				if ((slot.lastphase as Any) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
 					slotElement.addClass("ready");
 				}
 
@@ -4118,9 +4112,8 @@ return {
 		let newSlot = window.playerManager.getSlotById(slotid);
 
 		// block if player already has confirmed fleet (in any slot)
-		for (let i in window.gamedata.slots) { //check all slots
-			let checkSlot = window.gamedata.slots[i];
-			if (checkSlot.lastphase >= "-2") { //this slot has ready fleet
+		for (const checkSlot of Object.values(window.gamedata.slots || {})) { //check all slots
+			if ((checkSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) { //this slot has ready fleet
 				let player = window.playerManager.getPlayerInSlot(checkSlot);
 				if (player.id == window.gamedata.thisplayer && checkSlot.team !== newSlot.team) { //Player has a readied slot in another team
 					(window.confirm as Any).error("You've confirmed a fleet for this game, you cannot change teams now!", function () { });
@@ -4142,7 +4135,7 @@ return {
 		let slotFull = window.playerManager.getSlotById(slotid);
 
 		//block if player already has confirmed fleet (in this slot)
-		if ((slotFull.lastphase as Any) >= "-2" /* TYPE-ODDITY: a number compared to a string */) {
+		if ((slotFull.lastphase as Any) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
 			(window.confirm as Any).error("You have already confirmed your fleet for this slot!", function () { });
 			return;
 		}
@@ -4184,7 +4177,7 @@ return {
 
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
-		if ((selectedSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: a number compared to a string */) {
+		if ((selectedSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
 			(window.confirm as Any).error("This slot has already bought a fleet!", function () { });
 			return false;
 		}
@@ -4506,7 +4499,7 @@ return {
 
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
-		if ((selectedSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: a number compared to a string */) {
+		if ((selectedSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
 			(window.confirm as Any).error("This slot has already bought a fleet!", function () { });
 			return false;
 		}
@@ -4640,7 +4633,7 @@ return {
 
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
-		if ((selectedSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: a number compared to a string */) {
+		if ((selectedSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
 			(window.confirm as Any).error("You have already readied your fleet!", function () { });
 			return false;
 		}
@@ -4899,7 +4892,7 @@ return {
 	editShip: function editShip(ship?: Any) {
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
-		if ((selectedSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: a number compared to a string */) {
+		if ((selectedSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
 			(window.confirm as Any).error("You have already readied your fleet!", function () { });
 			return false;
 		}
@@ -5239,7 +5232,7 @@ return {
 		let slotElement = window.$('.slot.slotid_' + selectedSlot.slot);
 		let forCpu = window.gamedata.isCpuSlot(selectedSlot); //the creator readying a CPU player's fleet
 
-		if ((selectedSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: a number compared to a string */) {
+		if ((selectedSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
 			(window.confirm as Any).error(forCpu ? "This CPU player's fleet is already confirmed!" : "You have already confirmed your fleet for this game!", function () { });
 			return;
 		}
@@ -5315,8 +5308,7 @@ return {
 		/* Another PLAYER in the game keeps a readied fleet from leaving - a CPU player does not (TACTICAL_AI_PLAN.md stage T8, the
 		   user 2026-11-22: "shouldn't apply when the only other 'players' in the gamelobby are AI opponents"). Leaving takes the CPU
 		   players with it once no human who could ready them is left (AISeats::releaseAbandoned). */
-		for (let i in window.gamedata.slots) {
-			let slot = window.gamedata.slots[i];
+		for (const slot of Object.values(window.gamedata.slots || {})) {
 			if (slot.playerid !== null && slot.playerid !== window.gamedata.thisplayer && !window.gamedata.isCpuSlot(slot)) safeToLeave = false;
 		}
 
@@ -5324,7 +5316,7 @@ return {
 			let mySlots = window.gamedata.getMySlots();
 			for (let i in mySlots) {
 				let slot = mySlots[i];
-				if (slot.lastphase >= "-2") {
+				if ((slot.lastphase as Any) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
 					(window.confirm as Any).error("You have already confirmed a fleet for this game, you cannot now leave!", function () { });
 					return;
 				} else {
@@ -5863,8 +5855,7 @@ return {
 
 	getMySlots: function getMySlots() {
 		let mySlots: Any[] = [];
-		for (let i in window.gamedata.slots) {
-			let slot = window.gamedata.slots[i];
+		for (const slot of Object.values(window.gamedata.slots || {})) {
 			if (slot && slot.playerid == window.gamedata.thisplayer) mySlots.push(slot);
 		}
 		return mySlots;

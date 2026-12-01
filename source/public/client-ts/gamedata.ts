@@ -869,7 +869,7 @@ return {
         }
 
         let slot = Object.keys(window.gamedata.slots).find(function (key) {
-            let slot = window.gamedata.slots[key];
+            let slot = window.gamedata.slots[key]!; // a key from Object.keys
             return slot.playerid === window.gamedata.thisplayer;
         })
         return Boolean(slot);
@@ -2388,15 +2388,13 @@ getActiveShipName: function getActiveShipName() {
 */
 
     getPlayerTeam: function getPlayerTeam() {
-        for (let i in window.gamedata.slots) {
-            let slot = window.gamedata.slots[i];
+        for (const slot of Object.values(window.gamedata.slots || {})) {
             if (slot.playerid == window.gamedata.thisplayer) return slot.team;
         }
     },
 
     getPlayerSlot: function getPlayerSlot() {
-        for (let i in window.gamedata.slots) {
-            let slot = window.gamedata.slots[i];
+        for (const slot of Object.values(window.gamedata.slots || {})) {
             if (slot.playerid == window.gamedata.thisplayer) return slot.slot;
         }
     },
@@ -2406,8 +2404,8 @@ getActiveShipName: function getActiveShipName() {
     // scheme is unambiguous (only meaningful with exactly two sides).
     getDistinctTeamCount: function getDistinctTeamCount() {
         let teams: Any = {};
-        for (let i in window.gamedata.slots) {
-            teams[window.gamedata.slots[i].team] = true;
+        for (const slot of Object.values(window.gamedata.slots || {})) {
+            teams[slot.team] = true;
         }
         return Object.keys(teams).length;
     },
@@ -2425,8 +2423,7 @@ getActiveShipName: function getActiveShipName() {
     },
 
     getPlayerNameById: function getPlayerNameById(id?: Any) {
-        for (let i in window.gamedata.slots) {
-            let slot = window.gamedata.slots[i];
+        for (const slot of Object.values(window.gamedata.slots || {})) {
             if (slot.playerid == id) {
                 return slot.playername;
             }
