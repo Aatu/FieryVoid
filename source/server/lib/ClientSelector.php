@@ -3,12 +3,9 @@
  * Picks which browser client game.php and gamelobby.php load: the legacy JS client or the
  * TypeScript client in public/client-ts/ (TYPESCRIPT_CLIENT_PLAN.md).
  *
- * Two gates, both needed for the TS client:
- *   1. The 'tsClient' feature flag (Features.php) must be on for this player: on for the whole
- *      server, or the player is on the flag's beta-tester list. The live varconfig leaves the
- *      flag out, so live players always get the legacy client and nothing here can change that.
- *   2. The player opted in: ?client=ts on the page URL. The choice is remembered in a cookie,
- *      so later page loads keep it, and ?client=legacy switches back.
+ * One switch, on every server (decided 2026-12-01; there used to be a 'tsClient' feature flag too):
+ * the player opts in with ?client=ts on the page URL. The choice is remembered in a cookie, so
+ * later page loads keep it, and ?client=legacy switches back. Without either, the legacy client.
  *
  * Call useTsClient() before the page prints anything, because it may set the cookie.
  *
@@ -16,14 +13,12 @@
  */
 class ClientSelector
 {
-    const FLAG = 'tsClient';
     const COOKIE = 'fv_client';
     const COOKIE_LIFETIME = 31536000; // one year
 
-    public static function useTsClient($playerid)
+    /** $playerid is unused since the feature flag went (kept so the pages' calls stay as they are). */
+    public static function useTsClient($playerid = null)
     {
-        if (!Features::enabledFor(self::FLAG, $playerid)) return false;
-
         $requested = isset($_GET['client']) ? $_GET['client'] : null;
         if ($requested === 'ts' || $requested === 'legacy') {
             if (!headers_sent()) {

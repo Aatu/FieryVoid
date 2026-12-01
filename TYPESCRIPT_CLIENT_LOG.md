@@ -50,6 +50,7 @@ Built bundles are committed to git: `UI.bundle.js`, `game.legacy.bundle.js`, `ga
 - [x] Add Vitest 5 and jsdom 31 (`vitest.config.mjs`, tests in `tests/client/**/*.test.ts`). `yarn test`, `yarn test:watch`. `.gitignore` un-ignores `tests/client/` but keeps `tests/client/fixtures/` ignored.
 - [x] Add the `client-ts` Vite build: `yarn build:ts` / `yarn watch:ts`, also run by `yarn build`.
 - [x] Add the switch to `game.php` and `gamelobby.php` (`ClientSelector`, `tsClient` flag). Checked: both pages serve the legacy client by default, add the TS entry with `?client=ts` or the cookie, and drop it with `?client=legacy`. Flag off (live) means always legacy, and beta testers work. In the browser, `game.php?client=ts` runs `UI.bundle.js`, then the TS entry, then the legacy bundle.
+  - 2026-12-01: the `tsClient` feature-flag gate removed at the user's request (a test-server deploy showed no TS client because that server's varconfig had no flag; the URL switch is enough). `?client=ts` now works on every server, live included; checked locally with the flag gone: legacy / ts (console message, cookie) / cookie only / back to legacy, game and lobby.
 - Side fix: `scripts/build-three-shim.js` passes `tsconfigRaw: {}`. Otherwise esbuild read the new `tsconfig.json` and prepended `"use strict"` to `three.shim.bundle.js`.
 
 ## Phase 3 batches

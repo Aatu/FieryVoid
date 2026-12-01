@@ -7,7 +7,7 @@ description: How to port the next batch of FieryVoid's legacy browser client (so
 
 ## What we are doing (in brief)
 - The old client (`source/public/client/`, ~230 global-script JS files) is ported file by file to `source/public/client-ts/`, **same paths, same names, same behaviour, bugs included**. Redesign comes after the switch-over.
-- With `?client=ts` (feature flag `tsClient`, local Docker only), a page loads the TS entry, which publishes the ported files' globals on `window`, then a "ts-mode" legacy bundle without those files. So every ported file is play-testable at once, next to unported legacy code.
+- With `?client=ts` (on any server; a cookie remembers it, `?client=legacy` switches back), a page loads the TS entry, which publishes the ported files' globals on `window`, then a "ts-mode" legacy bundle without those files. So every ported file is play-testable at once, next to unported legacy code.
 - The legacy code is the reference: tests check that TS does **exactly** what legacy does, on data (never screenshots).
 - The user started FieryVoid ~15 years ago. Upstream (melkorium, ~200 commits/month) keeps changing legacy files; their comparison tests then fail and the change gets ported.
 
