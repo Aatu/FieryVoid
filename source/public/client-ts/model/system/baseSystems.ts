@@ -9,7 +9,7 @@
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { Weapon } from '../shipSystem';
-import type { FireOrder } from '../../types/entries';
+import type { FireOrder, MovementEntry } from '../../types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -340,13 +340,12 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     		if (Array.isArray(activeShips) ? activeShips.includes(ship.id) : activeShips === ship.id) {
     			this.individualNotesTransfer = Array();
 
-    			for (let i in ship.movement) {
-    				let move = ship.movement[i];
+    			for (const move of Object.values(ship.movement || []) as MovementEntry[]) {
 
     				if (move.turn != window.gamedata.turn) continue;
 
     				if (move.type == "contract") {
-    					contractOnTurn += move.value;//Will +1 depending on Contraction.
+    					contractOnTurn += move.value as number;//Will +1 depending on Contraction.
     				}
     			}
     		}

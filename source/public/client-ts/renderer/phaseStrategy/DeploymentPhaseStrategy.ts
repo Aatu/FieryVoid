@@ -7,6 +7,7 @@
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { Ship } from '../../model/ship';
 import type { GameData, Slot } from '../../types/gamedata';
+import { getFirstMove } from '../../model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -269,8 +270,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
     function hasDeployMoveThisTurn(ship: Ship) {
         if (!ship.movement) return false;
 
-        for (let i = 0; i < ship.movement.length; i++) {
-            let move = ship.movement[i];
+        for (const move of ship.movement) {
             if (move.type === "deploy" && move.turn == window.gamedata.turn) return true;
         }
 
@@ -463,7 +463,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         if (this.selectedShip && this.selectedShip.id !== ship.id) {
             let isPlacedOnMap = false;
             if (ship.movement && ship.movement.length > 0) {
-                isPlacedOnMap = ship.movement[0].commit === true;
+                isPlacedOnMap = getFirstMove(ship).commit === true;
             }
 
             //(LCVs used to be listed beside mines/fighters here, so they could be dropped onto an

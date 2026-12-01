@@ -1833,8 +1833,7 @@ return {
 	   hit chance (weaponManager.computeOEW). A row that Cancel takes away takes the -1 with it. */
 	pendingEvadeOb: function pendingEvadeOb(this: Any, ship: Ship) {
 		if (!this.canEvade(ship) || !window.gamedata) return 0;
-		for (let i in ship.movement) {
-			let move = ship.movement[i];
+		for (const move of Object.values(ship.movement || [])) {
 			if (move && move.type === 'evade' && move.turn == window.gamedata.turn && move.id == -1) return 1;
 		}
 		return 0;

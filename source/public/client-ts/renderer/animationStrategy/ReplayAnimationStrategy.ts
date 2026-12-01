@@ -171,10 +171,11 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
         let drifts: Any[] = [];
         this.gamedata.ships.forEach(function (ship: Ship) {
             let moves = ship.movement || [];
-            for (let i = 1; i < moves.length; i++) {
-                if (moves[i].type === 'drift' && moves[i].turn === turn) {
+            for (const [i, move] of moves.entries()) {
+                if (i === 0) continue; // the loop starts at the second move
+                if (move.type === 'drift' && move.turn === turn) {
                     animatedShips[ship.id] = true;
-                    let from = moves[i - 1], to = moves[i];
+                    let from = moves[i - 1]!, to = move; // i >= 1, so the previous move exists
                     let moved = from.position.q !== to.position.q || from.position.r !== to.position.r || from.heading !== to.heading;
                     drifts.push({ ship: ship, from: from, to: to, moved: moved });
                     break;
@@ -208,9 +209,9 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
 
         let getHostIdFromMovements = function (ship: Any) {
             let moves = getShipMovementsThisTurn(ship);
-            for (let i = 0; i < moves.length; i++) {
-                if (moves[i].type === 'attached' || moves[i].type === 'detach') {
-                    return moves[i].value;
+            for (const move of moves) {
+                if (move.type === 'attached' || move.type === 'detach') {
+                    return move.value;
                 }
             }
             return null;

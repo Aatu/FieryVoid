@@ -19,6 +19,7 @@ import type { Ship } from '../../model/ship';
 import type { ShipSystem } from '../../model/shipSystem';
 import type { FireOrder } from '../../types/entries';
 import type { GameData } from '../../types/gamedata';
+import { getLastMove } from '../../model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -451,7 +452,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   Triad's spawns) is placed BY its 'start' row, the exemption PhaseStrategy.isOffBoardForEdf makes. */
 	function isUnplacedTerrain(ship: Ship) {
 		if (ship.userid == -5) return false;
-		const lastMove = ship.movement[ship.movement.length - 1];
+		const lastMove = getLastMove(ship);
 		return !lastMove || lastMove.type === 'start';
 	}
 
@@ -1457,8 +1458,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	const JUMP_POINT_TEXT_COLOUR = '#00b8e6';
 
 	function getCommittedDeployMove(ship: Ship) {
-		for (const key in ship.movement) {
-			const move = ship.movement[key];
+		for (const move of Object.values(ship.movement || [])) { // Object.values: the list may arrive as an id-keyed object
 			if (move && move.type === 'deploy' && move.commit) return move;
 		}
 		return null;

@@ -14,6 +14,7 @@
 //   calls it.
 import { legacyAssignBareGlobal, legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
+import { getLastMove } from './model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -358,7 +359,7 @@ export function createShipManager() {
         }
 
         if (movement === null && ship.movement.length > 0) {
-            movement = ship.movement[ship.movement.length - 1];
+            movement = getLastMove(ship);
         }
 
         var x = movement.x;
@@ -376,20 +377,20 @@ export function createShipManager() {
 
     getShipPositionForDrawing: function getShipPositionForDrawing(ship: Ship) {
         let movement: Any = null;
-        for (let i in ship.movement) {
-            if (ship.movement[i].commit == false) break;
+        for (const [i, move] of (ship.movement || []).entries()) {
+            if (move.commit == false) break;
 
-            movement = ship.movement[i];
+            movement = move;
 
             if (movement.animated == true) continue;
 
             if (movement.type == "move" || movement.type == "slipright" || movement.type == "slipleft") {
-                let last = ship.movement[(i as Any) - 1];
+                let last = ship.movement[i - 1];
 
                 if (!last) {
                     break;
                 }
-                let lastpos = (legacyBareGlobal('hexgrid') as Any).hexCoToPixel(last.x, last.y);
+                let lastpos = (legacyBareGlobal('hexgrid') as Any).hexCoToPixel((last as Any).x, (last as Any).y); // TYPE-ODDITY: moves have no x/y (refactor list)
                 lastpos.x = lastpos.x + last.xOffset * window.gamedata.zoom;
                 lastpos.y = lastpos.y + last.yOffset * window.gamedata.zoom;
                 let destination = (legacyBareGlobal('hexgrid') as Any).hexCoToPixel(movement.x, movement.y);

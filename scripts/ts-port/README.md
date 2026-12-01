@@ -85,3 +85,7 @@ parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
    hand work (key used, collection mutated, `var` element, name clash, nested). Brace matching is rough (braces in
    strings/comments): check the insert/delete balance of the diff, never trust a rewrite inside a comment, and add
    `|| []` where for...in tolerated a missing collection (session 9: test fixtures probe `{}` ships).
+18. `source/public/client-ts/model/accessors.ts` - named helpers for recurring index reads (types session 10): use one instead
+   of `!` (see the ts-port skill's decision rules). They must return exactly what the replaced read returned, including
+   the TypeError message on a missing list (read `.length` first where the old loop did).
+

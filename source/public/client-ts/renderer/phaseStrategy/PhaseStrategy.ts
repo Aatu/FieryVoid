@@ -11,6 +11,7 @@ import type { Ship } from '../../model/ship';
 import type { ShipSystem, Weapon } from '../../model/shipSystem';
 import type { MovementEntry } from '../../types/entries';
 import type { GameData } from '../../types/gamedata';
+import { getMoves } from '../../model/accessors';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
@@ -1828,9 +1829,9 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
 
                 let newMovements: Any[] = [];
                 // 1. Maintain the pod's movement history for previous turns
-                for (let m = 0; m < attachedShip.movement.length; m++) {
-                    if (attachedShip.movement[m].turn < window.gamedata.turn) {
-                        newMovements.push(attachedShip.movement[m]);
+                for (const move of getMoves(attachedShip)) {
+                    if (move.turn < window.gamedata.turn) {
+                        newMovements.push(move);
                     }
                 }
 

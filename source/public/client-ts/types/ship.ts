@@ -15,7 +15,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-import type { EWEntry } from './entries';
+import type { EWEntry, MovementEntry } from './entries';
 
 /**
  * An id-keyed map from PHP. Typed as an object indexed by id (the client indexes it with ids, numeric or string).
@@ -44,10 +44,9 @@ export interface ShipData {
     iniativebonus: number;
     pointCostEnh: number;
     combatValue: number;
-    // TYPE-ODDITY: an array of MovementEntry, but legacy walks it with for...in (string keys) and splices with them, so typed
-    // as an array every `ship.movement[i]` is `MovementEntry | undefined` (noUncheckedIndexedAccess; ~350 errors in movement.ts).
-    // Left `Any` on purpose; the entries are typed where they sit in variables.
-    movement: Any;
+    // Walked with for...of since session 10 (was for...in with string keys); recurring reads go through
+    // model/accessors.ts (getLastMove, getFirstMove, getPreviousMove).
+    movement: MovementEntry[];
     EW: EWEntry[]; // The constructor sets [] when the server omits it.
     systems: Any; // provisional: ShipSystem session. An array, or an id-keyed object for flights (PhpMap).
     flightSize: number; // flights only (absent on non-flight ships), read in flight branches without a guard

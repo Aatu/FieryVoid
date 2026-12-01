@@ -1,6 +1,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
+import { getMoves } from './model/accessors';
 type Any = any;
 
 export function createAjaxInterface() {
@@ -1074,8 +1075,7 @@ return {
                        consumeMovement read defaultPosition off a phantom move at hex (0,0).
                        Ascending order is required, not incidental: submitMovement inserts in
                        array order and the resulting row ids are what orders replay. */
-                    for (let a = 0; a < ship.movement.length; a++) {
-                        let move = ship.movement[a];
+                    for (const move of getMoves(ship)) {
                         if (move.turn == window.gamedata.turn) {
                             newShip.movement.push(move);
                         }

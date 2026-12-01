@@ -5,6 +5,7 @@ type Any = any;
 import { legacyBareGlobal } from '../legacyCompat';
 import type { Point } from '../types/geometry';
 import type { Ship } from '../model/ship';
+import { getLastMove } from '../model/accessors';
 
 export function createUI() {
 return {
@@ -435,8 +436,8 @@ return {
             let dis = 80; //hexgrid.hexHeight();
 
             let ui = window.UI.shipMovement.uiElement;
-            let shipX = ship.movement[ship.movement.length - 1].x;
-            let shipY = ship.movement[ship.movement.length - 1].y;
+            let shipX = (getLastMove(ship) as Any).x; // TYPE-ODDITY: moves have no x/y (refactor list)
+            let shipY = (getLastMove(ship) as Any).y;
 
             let pos = { x: 400, y: 400 };
 
