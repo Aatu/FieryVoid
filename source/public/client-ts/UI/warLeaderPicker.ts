@@ -46,7 +46,7 @@ export function createWarLeaderPicker() {
         if (onDone) onDone();
     }
 
-    function header(title: Any, subtitle: Any) {
+    function header(title: string, subtitle: Any) {
         let head = make('div', 'fv-missionpicker__header');
         let heading = make('span', 'fv-missionpicker__heading');
         heading.appendChild(make('span', 'fv-missionpicker__title', title));

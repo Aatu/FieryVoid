@@ -226,7 +226,7 @@ return {
 
 	/* Cost of the (level+1)th point, 0-based - the same linear rule the server uses.
 	   ⚠️ MIRROR PAIR with Enhancements::systemEnhancementPrice. */
-	priceForLevel: function priceForLevel(offer?: SystemEnhancementOffer, level?: Any) {
+	priceForLevel: function priceForLevel(offer: SystemEnhancementOffer | undefined, level: number) {
 		if (!offer) return 0;
 		return (parseInt(offer[2], 10) || 0) + level * (parseInt(offer[3], 10) || 0);
 	},
@@ -549,7 +549,7 @@ return {
 	   $systemEnhancementSwapPreviews), at `id`, in `arcSource`'s section and arc (R3), named after the
 	   orbital ("Adv. Gravitic Shield A" / "A2"). Built through SystemFactory, so it is a real
 	   KirishiacAdvGravShield / KirishiacElintModule - the same class the game will build. */
-	buildSwapSystem: function buildSwapSystem(ship: ShipBlueprint, orbital: ShipSystem, arcSource: ShipSystem, className?: Any, id?: number, rating?: Any, ordinal?: Any) {
+	buildSwapSystem: function buildSwapSystem(ship: ShipBlueprint, orbital: ShipSystem, arcSource: ShipSystem, className: string, id: number | undefined, rating: Any, ordinal: number) {
 		let previews = ship.systemEnhancementSwapPreviews;
 		let template = previews && previews.templates && previews.templates[className];
 		if (!template || !window.SystemFactory) return null;
@@ -824,7 +824,7 @@ return {
 	},
 
 	/* +count to every entry of a mode-keyed map that passes `test`, as a NEW map. */
-	bumpMap: function bumpMap(map?: Any, count?: Any, test?: Any) {
+	bumpMap: function bumpMap(map: Any, count: number, test?: Any) {
 		if (!map || typeof map !== 'object') return map;
 		let out: Any = Array.isArray(map) ? [] : {};
 		for (let k in map) {

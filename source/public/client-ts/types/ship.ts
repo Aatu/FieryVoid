@@ -29,6 +29,27 @@ import { valuesOf } from '../model/accessors';
 // undefined just as an empty object would, so the client never notices.
 export type PhpMap<T> = Record<string, T>;
 
+/** One outer section of a ship (`outerSections[]`): its location, its arc and whether called shots may aim at it. */
+export interface OuterSection {
+    loc: number;
+    min: number;
+    max: number;
+    call: boolean;
+}
+
+/** An Expert Analyst's scan order (`ship.analystScan`, client-set): the ability and the target's id. */
+export interface AnalystScan {
+    a: string;
+    t: number;
+}
+
+/** One group of officers or refits a grantor brings free (`officerGrants`, Officers::grantGroups). */
+export interface OfficerGrantGroup {
+    ids: string[];
+    count: number;
+    notStructure: boolean;
+}
+
 export interface ShipData {
     // --- Identity and ownership (server JSON) ---
     id: number;
@@ -143,12 +164,12 @@ export interface ShipData {
     ballisticPicks?: number;
     ballisticSlots?: number;
     quartermasterPicks?: number;
-    hexOffsets?: Any[] | null; // provisional; the constructor sets null when neither half has it
-    outerSections: Any[]; // provisional
-    structures: PhpMap<Any>; // provisional: structure systems by location
-    hitChart: PhpMap<Any>; // provisional: hit chart by location
-    fighters: Any; // provisional: hangar capacity by craft type ({} or [])
-    customFighter: Any; // provisional
+    hexOffsets?: Array<{ q: number; r: number }> | null; // the constructor sets null when neither half has it
+    outerSections: OuterSection[];
+    structures: PhpMap<number>; // structure system ids by location
+    hitChart: PhpMap<PhpMap<string>>; // by location: d20 roll => system name
+    fighters: PhpMap<number>; // hangar capacity by craft type ({} or [])
+    customFighter: PhpMap<number>; // craft by custom fighter name ({} or [])
     // blueprint fields only the lobby reads (every ship carries them in its blueprint half)
     variantOf: string;
     occurence: string; // TYPE-ODDITY: the spelling is the server's
@@ -159,20 +180,20 @@ export interface ShipData {
     notes: string;
     customFtrName?: string; // flights
     noHangarRequired?: boolean; // flights
-    outOfTier: Any; // provisional: [] or an object of tier exceptions
-    officerFleet?: Any; // provisional: officers session
-    officerGrants?: Any;
-    officerLabels?: Any;
+    outOfTier: PhpMap<number>; // [] or an object of tier exceptions (EMINE: 2)
+    officerFleet?: PhpMap<{ max?: number; notWith?: string[] }>; // blueprints: per officer id
+    officerGrants?: PhpMap<OfficerGrantGroup[]>; // blueprints: grantor => the groups it brings free (Officers::grantGroups)
+    officerLabels?: PhpMap<string>; // blueprints: officer id => faction-specific name
 
     // --- Set by the client (never in the data) ---
     // provisional: typed from usage in later sessions; each is written somewhere in the client.
     deploymove?: Any;
-    detached?: Any;
-    arrivalHangar?: Any;
-    arrivalSpeed?: Any;
-    analystScan?: Any;
-    fighterMissionOrder?: Any;
-    forcedDeployDock?: Any;
+    detached?: boolean;
+    arrivalHangar?: number | null; // client-set: reinforcement plan, the carrier it arrives in
+    arrivalSpeed?: number | null; // client-set: reinforcement plan
+    analystScan?: AnalystScan | null; // client-set: an Analyst's scan order (ability, target id)
+    fighterMissionOrder?: { m: string; k: number }; // client-set: the pending fighter-mission pick (fighterMissions)
+    forcedDeployDock?: boolean;
     pendingDeployDock?: Any;
     pendingLcvDeployDock?: Any;
     officerTransfers?: Any;
@@ -303,7 +324,7 @@ export interface LobbyShipFields {
     vulnEnh?: boolean;
     enhancementsApplied?: boolean;
     bpLimitRemaining?: Any; // provisional: checkChoices' Breaching Pod bookkeeping
-    IFFSystem?: Any; // provisional
-    loaded?: Any; // provisional: set when a saved fleet is loaded
+    IFFSystem?: boolean; // lobbyEnhancements' IFF marker
+    loaded?: boolean; // set when a saved fleet is loaded
     preBattleCritTransient?: Any; // provisional
 }

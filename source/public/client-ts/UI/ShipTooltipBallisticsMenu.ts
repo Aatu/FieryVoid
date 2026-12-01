@@ -15,20 +15,20 @@ type Any = any;
 
 export interface ShipTooltipBallisticsMenu {
     shipIconContainer: ShipIconContainer;
-    turn: Any;
-    allowIntercept: Any;
-    selectedShip: Any;
-    expandedGroups: Any;
-    renderShip: Any;
-    renderElement: Any;
-    canOfferIntercept(...args: Any[]): Any;
-    refresh(...args: Any[]): Any;
-    renderTo(...args: Any[]): Any;
+    turn: number;
+    allowIntercept: boolean;
+    selectedShip: Ship; // TYPE-ODDITY: undefined when PhaseStrategy builds the menu without a selection (allowIntercept false)
+    expandedGroups: Record<string, boolean>; // the open groups, by group key
+    renderShip?: Ship; // set by renderTo
+    renderElement?: Any; // set by renderTo: the tooltip's element
+    canOfferIntercept(): boolean;
+    refresh(): void;
+    renderTo(ship: Ship, element: Any): void;
     [member: string]: Any;
 }
 
 export interface ShipTooltipBallisticsMenuConstructor {
-    new (...args: Any[]): ShipTooltipBallisticsMenu;
+    new (shipIconContainer: ShipIconContainer, turn: number, allowIntercept: boolean, selectedShip?: Ship): ShipTooltipBallisticsMenu;
     prototype: ShipTooltipBallisticsMenu;
 }
 
@@ -53,7 +53,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
         + '<span class="hitchange"></span>'
         + '</div>';
 
-    const ShipTooltipBallisticsMenu = function ShipTooltipBallisticsMenu(this: ShipTooltipBallisticsMenu, shipIconContainer: Any, turn: Any, allowIntercept: Any, selectedShip: Ship) {
+    const ShipTooltipBallisticsMenu = function ShipTooltipBallisticsMenu(this: ShipTooltipBallisticsMenu, shipIconContainer: ShipIconContainer, turn: number, allowIntercept: boolean, selectedShip?: Ship) {
         this.shipIconContainer = shipIconContainer;
         this.turn = turn;
         // Honoured again (it was hard-wired to false while manual interception was dormant). The
@@ -61,7 +61,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
         // strategies can keep passing `true` from every call site and a future phase renumber
         // cannot silently re-enable it.
         this.allowIntercept = allowIntercept === true;
-        this.selectedShip = selectedShip;
+        this.selectedShip = selectedShip as Ship; // see the field
         // Disclosure state, keyed by group key. Lives on the menu instance, which outlives the
         // in-place re-render after a click but not a re-selection of the ship - the phase strategy
         // builds a new menu per selectShip. That is deliberate and cheaper than a global.
@@ -454,7 +454,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
                 // The hit chance IS the intercept control. A collapsed group greedy-fills across its
                 // members; a single-shot row commits to that one shot.
                 if (offer !== undefined) {
-                    makeInterceptable.call(this, window.jQuery(".hitchange", ballElement), offer === null, members[0], function (this: ShipTooltipBallisticsMenu) {
+                    makeInterceptable.call(this, window.jQuery(".hitchange", ballElement), offer === null, firstOf(members), function (this: ShipTooltipBallisticsMenu) {
                         if (members.length === 1) {
                             window.weaponManager.targetBallistic(this.selectedShip, members[0]);
                         } else {
@@ -630,7 +630,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        again at CLICK time and declares on that: the row is re-rendered whenever the weapon
        selection changes (PhaseStrategy.onSystemDataChanged), but a row that has gone stale for any
        other reason must still do the right thing rather than fire on an answer minutes old. */
-    function makeInterceptable(this: ShipTooltipBallisticsMenu, $hitchance: Any, ready?: boolean, member?: Any, declare?: Any) {
+    function makeInterceptable(this: ShipTooltipBallisticsMenu, $hitchance: Any, ready: boolean | undefined, member: IncomingBallistic, declare?: Any) {
         if (ready) $hitchance.addClass('intercept-ready');
 
         $hitchance.on('click', function (this: ShipTooltipBallisticsMenu, e: Any) {

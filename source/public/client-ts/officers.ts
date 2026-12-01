@@ -809,7 +809,7 @@ return {
 		let clash: Any = null;
 		others.forEach(function (u: Any) {
 			let bought = self.boughtOfficers(u);
-			(rule.notWith || []).forEach(function (other: Any) { if (!clash && bought[other]) clash = { unit: u, id: other }; });
+			(rule.notWith || []).forEach(function (other) { if (!clash && bought[other]) clash = { unit: u, id: other }; });
 			for (let k = 0; k < (bought[key] || 0); k++) held.push(name(u));
 		});
 		if (clash) {
@@ -843,7 +843,7 @@ return {
 		let taken = rows.filter(function (row) { return row.id !== id && grant.group.ids.indexOf(row.id) !== -1 && row.count > 0; });
 		if (taken.length >= grant.group.count) {
 			return 'The ' + grantor + ' brings ' + (grant.group.count === 1 ? 'one' : grant.group.count) + ' of these free ('
-				+ grant.group.ids.map(function (other: Any) { return self.label(other, ship); }).join(', ') + ') - already chosen.';
+				+ grant.group.ids.map(function (other) { return self.label(other, ship); }).join(', ') + ') - already chosen.';
 		}
 		return null;
 	},
@@ -855,8 +855,8 @@ return {
 		if (!grants) return null;
 		for (let grantor in grants) {
 			let groups = Array.isArray(grants[grantor]) ? grants[grantor] : [];
-			for (let i = 0; i < groups.length; i++) {
-				if (groups[i] && Array.isArray(groups[i].ids) && groups[i].ids.indexOf(id) !== -1) return { grantor: grantor, group: groups[i] };
+			for (const group of groups) {
+				if (group && Array.isArray(group.ids) && group.ids.indexOf(id) !== -1) return { grantor: grantor, group: group };
 			}
 		}
 		return null;
@@ -937,7 +937,7 @@ return {
 			if (!u || !u.officerFleet) return;
 			let bought = self.boughtOfficers(u);
 			Object.keys(bought).forEach(function (id) {
-				let rule = u.officerFleet[id];
+				let rule = valueAt(u.officerFleet, id);
 				if (!rule) return;
 				let key = u.faction + '|' + id;
 				if (!found[key]) {
@@ -993,7 +993,7 @@ return {
 	/* Out on turn N = serves N, gone from N + 1; out at turn 0 (pre-battle damage) never serves. Nor on the turn
 	   he moves to another post (`moving`, sent for the current turn only - Stage 10).
 	   ⚠️ MIRROR PAIR with Officers::serves (PHP). */
-	serves: function serves(entry: OfficerEntry, turn: Any) {
+	serves: function serves(entry: OfficerEntry, turn: number) {
 		if (entry.moving !== undefined && entry.moving !== null) return false;
 		if (entry.out === undefined || entry.out === null) return true;
 		let out = parseInt(entry.out, 10);
@@ -1187,7 +1187,7 @@ return {
 
 	/* where he may be moved: the server's `targets`, less posts another officer has been ordered to this turn. In Fleet
 	   Selection (Stage 15) the lobby's own rule (lobbyDestinations), worked out once when the pick starts. */
-	destinations: function destinations(ship: Ship, entry: Any) {
+	destinations: function destinations(ship: Ship, entry: OfficerEntry) {
 		if (this.isDerived(ship)) {
 			let pick = this.picking;
 			if (pick && pick.ship === ship && pick.id === entry.id && String(pick.from) === String(entry.post) && pick.dests) return pick.dests;
@@ -1198,7 +1198,7 @@ return {
 		let taken = this.listFor(ship).filter(function (other) { return other !== entry; })
 			.map(function (other) { return self.movingTo(ship, other); })
 			.filter(function (to) { return to !== null; }).map(String);
-		return entry.targets.filter(function (id: Any) { return taken.indexOf(String(id)) === -1; });
+		return entry.targets.filter(function (id) { return taken.indexOf(String(id)) === -1; });
 	},
 
 	systemName: function systemName(ship: Ship, systemId: number) {
@@ -1345,7 +1345,7 @@ return {
 
 	isPickTarget: function isPickTarget(ship: Ship, system: ShipSystem) {
 		let entry = system ? this.pickingEntry(ship) : null;
-		return Boolean(entry) && this.destinations(ship, entry).map(String).indexOf(String(system.id)) !== -1;
+		return Boolean(entry) && this.destinations(ship, entry as OfficerEntry).map(String).indexOf(String(system.id)) !== -1;
 	},
 
 	//true when the click was the pick's (and so nothing else should happen)
@@ -1471,7 +1471,7 @@ return {
 	},
 
 	//every system he could be moved to in Fleet Selection (lobbyPostAs), as ids - [] for an officer who does not move
-	lobbyDestinations: function lobbyDestinations(ship: Ship, entry?: Any) {
+	lobbyDestinations: function lobbyDestinations(ship: Ship, entry: OfficerEntry) {
 		let officer = entry ? this.get(entry.id) : null;
 		if (!ship || !officer || !officer.movable || !this.isDerived(ship)) return [];
 		let self = this;
@@ -1713,9 +1713,9 @@ return {
 	//the craft of a flight whose systems include `system` (by id), or null
 	craftHolding: function craftHolding(ship: Ship, system: ShipSystem) {
 		let self = this;
-		return this.systemsOf(ship).filter(function (craft) {
+		return (this.systemsOf(ship).filter(function (craft) {
 			return craft && self.systemsOf(craft).some(function (s) { return s && String(s.id) === String(system.id); });
-		})[0] || null;
+		})[0] || null) as Fighter | null; // a flight's craft
 	},
 
 	/* "No more than 20% of a fleets breaching pods (round fractions of 0.5 or more up) can use these experts" - the Fleet Correctness
@@ -1779,7 +1779,7 @@ return {
 	   breaching pods as his ship's Pod Allowance, in fleet order, craft by craft - fixed, a lost pod's share passing to nobody (user rulings
 	   2026-10-23); several Troop Leader ships of one player add up. Own team only (his list is theirs alone). ⚠️ MIRROR PAIR with
 	   Officers::troopAidedCraft (PHP). */
-	troopAidedCraft: function troopAidedCraft(flight: Ship, craft: Fighter, turn: Any) {
+	troopAidedCraft: function troopAidedCraft(flight: Ship, craft: Fighter, turn: number) {
 		let self = this;
 		let fleet = this.fleetOf(flight);
 		let allowance = 0;
@@ -1805,7 +1805,7 @@ return {
 
 	/* What his officers give a party from this pod's craft on its d10s: -3 while an Expert Troop Leader serves in it (his ship's 1 among
 	   it - user ruling), else -1 while a Troop Leader ship counts it among its pods, else 0. ⚠️ MIRROR PAIR with Officers::troopBonus (PHP). */
-	troopBonus: function troopBonus(flight: Ship, craft: Any, turn: number) {
+	troopBonus: function troopBonus(flight: Ship, craft: Fighter, turn: number) {
 		let self = this;
 		if (this.onPost(flight, craft.id).some(function (entry) { return entry.id === 'OFF_TRPOD' && self.serves(entry, turn); })) return -this.TROOP_POD_BONUS;
 		return this.troopAidedCraft(flight, craft, turn) ? -this.TROOP_SHIP_POD_BONUS : 0;
@@ -1893,7 +1893,7 @@ return {
 	/* One bought ship-level row's points for the fleet list (gamelobby enhancementLines): 0 for the free expert, else `cost` - less, on an
 	   ammunition row, the rounds an Expert Ballistic Officer makes free (Stage 29, ballisticFreeRounds). Stage 30: 0 for an Expert
 	   Quartermaster's free Improved Reactor or Jump Accelerator, and less his free rounds on an ammunition row (quartermasterFreeRounds). */
-	shipRowCost: function shipRowCost(ship: ShipBlueprint, entry?: Any, cost?: Any) {
+	shipRowCost: function shipRowCost(ship: ShipBlueprint, entry: Any, cost: number) {
 		let rows = this.shipRows(ship);
 		if (entry && entry[0] === this.freeExpertId(rows)) return 0;
 		if (entry && this.QM_SHIP_REFITS.indexOf(entry[0]) !== -1) {
@@ -2952,7 +2952,7 @@ return {
 	},
 
 	//the turn an entry spent `ability`, or null
-	spentTurn: function spentTurn(entry?: OfficerEntry | null, ability?: Any) {
+	spentTurn: function spentTurn(entry: OfficerEntry | null | undefined, ability: string) {
 		let spent = entry && entry.abilities ? entry.abilities[ability] : undefined;
 		return (spent === undefined || spent === null) ? null : (parseInt(spent, 10) || 0);
 	},
@@ -2964,7 +2964,7 @@ return {
 
 	/* May he use `ability` now: "Once only once during the scenario ... each of the following, but can only do one on any turn" - not spent, and none
 	   of his four spent this turn. ⚠️ MIRROR PAIR with Officers::warLeaderMay (PHP). */
-	warLeaderMay: function warLeaderMay(entry?: OfficerEntry | null, ability?: Any) {
+	warLeaderMay: function warLeaderMay(entry: OfficerEntry | null | undefined, ability: string) {
 		if (!entry || this.spentTurn(entry, ability) !== null) return false;
 		let turn = this.currentTurn();
 		let self = this;
@@ -3030,7 +3030,7 @@ return {
 	},
 
 	//give `ability` (one of the two), or take the order back (null) - true when it changed
-	setWarLeaderOrder: function setWarLeaderOrder(ship: Ship, ability?: Any) {
+	setWarLeaderOrder: function setWarLeaderOrder(ship: Ship, ability: string | null) {
 		let cnc = this.warLeaderCnc(ship);
 		if (!cnc || !window.gamedata || window.gamedata.gamephase != 1) return false;
 		if (ability !== null && (['taunt', 'anticipate'].indexOf(ability) === -1 || !this.warLeaderMay(this.warLeaderEntry(ship), ability))) return false;
@@ -3251,7 +3251,7 @@ return {
 	},
 
 	//a scan's name and line in the dropdown, by the kind of unit scanned
-	analystScanLabel: function analystScanLabel(ability: Any, target?: Ship | null) {
+	analystScanLabel: function analystScanLabel(ability: string, target?: Ship | null) {
 		let text = this.ANALYST_SCAN_TEXT[ability];
 		if (!text) return String(ability);
 		return (target && target.flight && text.flightLabel) ? text.flightLabel : text.label;
@@ -3523,7 +3523,7 @@ return {
 	},
 
 	//a feat's name in his menu
-	luckyAbilityName: function luckyAbilityName(ability: Any) {
+	luckyAbilityName: function luckyAbilityName(ability: string) {
 		let row = this.LUCKY_ABILITIES.filter(function (a) { return a.id === ability; })[0];
 		return row ? row.name : String(ability);
 	},
@@ -4015,7 +4015,7 @@ return {
 	   officer's flat bonus and a boost on each end: a roll gains min(boost, half of it). The roll is read off the weapon's
 	   own min/max, so a number already raised by the line (a Hyach Weapon Specialist's +3) is carried, not halved. A line
 	   in any other shape is left alone. */
-	raiseDamageLine: function raiseDamageLine(system: ShipSystem, value: Any, flat?: Any, boost?: Any) {
+	raiseDamageLine: function raiseDamageLine(system: ShipSystem, value: Any, flat: number, boost: number) {
 		if (!flat && !boost) return value;
 		let m = /^\s*(\d+)\s*(?:-\s*(\d+))?\s*$/.exec(String(value));
 		if (!m) return value;

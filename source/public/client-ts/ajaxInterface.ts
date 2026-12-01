@@ -377,7 +377,7 @@ return {
        ⚠️ No `submiting` guard, on purpose: the creator's own Ready sends this straight after submitGamedata (gamedata.
        autoComposeCpuSlots), and ajaxWithRetry's request queue already runs the two in order - the guard would drop it (or drop it
        behind an in-flight poll). A second press is stopped by the confirm and by the server ("already submitted"). */
-    autoComposeCpuFleet: function autoComposeCpuFleet(slotid: Any, faction?: Any, done?: Any) {
+    autoComposeCpuFleet: function autoComposeCpuFleet(slotid: Any, faction: string | null, done?: Any) {
         window.ajaxInterface.showBlockingOverlay();
 
         let gd: Any = { turn: window.gamedata.turn, phase: window.gamedata.gamephase, activeship: window.gamedata.activeship, gameid: window.gamedata.gameid,

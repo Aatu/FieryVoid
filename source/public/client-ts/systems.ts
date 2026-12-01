@@ -337,7 +337,7 @@ export function createShipSystems() {
         }
 
         for (let i = 0; i < weapon.startArcArray.length; i++) {
-            const start = weapon.startArcArray[i];
+            const start = itemAt(weapon.startArcArray, i);
             const end = weapon.endArcArray[i];
 
             // Skip unmatched pairs
@@ -565,8 +565,8 @@ export function createShipSystems() {
         let allowed = hangar.allowedFighterClasses;
         if (Array.isArray(allowed) && allowed.length > 0) {
             let shuttleClasses: Any = { "Shuttle": 1, "MinesweepingShuttle": 1, "CargoShuttle": 1, "MedicalShuttle": 1, "Lifeboat": 1, "PresidentialShuttle": 1, "EmperorsYacht": 1, "Flyer": 1, "FlyerProtectorate": 1 };
-            for (let i = 0; i < allowed.length; i++) {
-                if (shuttleClasses[allowed[i]]) return false;   //bay accepts a shuttle class, keep it in the pool
+            for (const cls of allowed) {
+                if (shuttleClasses[cls]) return false;   //bay accepts a shuttle class, keep it in the pool
             }
             return true;
         }

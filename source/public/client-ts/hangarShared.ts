@@ -27,7 +27,8 @@
 import type { ShipSystem } from './model/shipSystem';
 import type { DamageEntry } from './types/entries';
 import type { Ship, ShipBlueprint } from './model/ship';
-import type { HangarUsageEntry } from './types/system';
+import type { BayShipOrder, HangarUsageEntry } from './types/system';
+import { getSystemArray, items } from './model/accessors';
 type Any = any;
 
 export function createHangarShared() {
@@ -83,7 +84,7 @@ export function createHangarShared() {
         return Math.ceil(boxesPerCraftFromUnitSize(unitSize));
     }
 
-    function sumOrderBoxes(orders: Any) {
+    function sumOrderBoxes(orders: BayShipOrder[] | undefined) {
         let n = 0;
         if (Array.isArray(orders)) orders.forEach(function (o) { n += parseInt((o && o.boxes) || 0, 10); });
         return n;
@@ -155,7 +156,7 @@ export function createHangarShared() {
     // Per-craft box cost of a stored hangarUsage entry: the server stamps
     // boxesPerCraft on such entries (float: fractional 0.5 round-trips);
     // fall back to deriving from unitSize. Mirrors HangarOps::boxesPerCraftForEntry.
-    function boxesPerCraftForEntry(entry?: Any) {
+    function boxesPerCraftForEntry(entry: HangarUsageEntry) {
         if (entry && entry.boxesPerCraft) {
             let b = parseFloat(entry.boxesPerCraft);
             return b > 0 ? b : 1;
@@ -334,14 +335,14 @@ export function createHangarShared() {
     // per-prefix disambiguation, grouping SixSidedShip sub-locations (31/32,
     // 41/42) under one prefix. (The LAUNCH dialog keeps its own sequential
     // labeller — different, stateful shape.)
-    function hangarLabelFor(carrier: Any, hangar?: Any) {
+    function hangarLabelFor(carrier: ShipBlueprint, hangar?: Any) {
         if (hangar && (hangar.isCatapult || hangar.name === 'catapult')) {
-            let cats = carrier.systems.filter(function (s: ShipSystem) { return s && (s.isCatapult || s.name === 'catapult'); });
+            let cats = getSystemArray(carrier).filter(function (s: ShipSystem) { return s && (s.isCatapult || s.name === 'catapult'); });
             if (cats.length <= 1) return 'Catapult';
             return 'Catapult ' + (cats.indexOf(hangar) + 1);
         }
         if (hangar && (hangar.isRail || hangar.name === 'fighterRail')) {
-            let rails = carrier.systems.filter(function (s: ShipSystem) { return s && (s.isRail || s.name === 'fighterRail'); });
+            let rails = getSystemArray(carrier).filter(function (s: ShipSystem) { return s && (s.isRail || s.name === 'fighterRail'); });
             if (rails.length <= 1) return 'Fighter Rail';
             return 'Fighter Rail ' + (rails.indexOf(hangar) + 1);
         }
@@ -359,7 +360,7 @@ export function createHangarShared() {
             if (l === 4 || l === 41 || l === 42) return 'Stbd';
             return 'Hangar';
         })(hangar.location);
-        let siblings = carrier.systems.filter(function (s: ShipSystem) {
+        let siblings = getSystemArray(carrier).filter(function (s: ShipSystem) {
             if (!s || s.name !== 'hangar') return false;     //hangars only — catapults/rails labelled separately
             return groupOf(parseInt(s.location, 10)) === groupOf(parseInt(hangar.location, 10));
         });
@@ -368,9 +369,8 @@ export function createHangarShared() {
         return prefix + ' Hangar ' + (idx + 1);
     }
 
-    function hangarLabelByIdFor(carrier: Any, hangarId: Any) {
-        for (let i = 0; i < carrier.systems.length; i++) {
-            let sys = carrier.systems[i];
+    function hangarLabelByIdFor(carrier: ShipBlueprint, hangarId: Any) {
+        for (const sys of items(carrier.systems)) {
             if (isDockHangar(sys) && sys.id === hangarId) return hangarLabelFor(carrier, sys);
         }
         return 'Hangar';

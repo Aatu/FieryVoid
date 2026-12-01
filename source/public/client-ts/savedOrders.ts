@@ -56,6 +56,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship, ShipBlueprint } from './model/ship';
+import type { AnalystScan } from './types/ship';
 import type { ShipSystem, Weapon } from './model/shipSystem';
 import type { GameData } from './types/gamedata';
 import { valuesOf } from './model/accessors';
@@ -296,7 +297,7 @@ return {
 
 		//An Expert Analyst's pending scan (OFFICERS_PLAN.md Stage 35), sent by the Initial Orders commit - a ship-level choice, as the mission
 		if (phase === 1 && !ship.flight && window.officers && window.officers.analystScan(ship)) {
-			rec.analystScan = { a: ship.analystScan.a, t: ship.analystScan.t };
+			rec.analystScan = { a: (ship.analystScan as AnalystScan).a, t: (ship.analystScan as AnalystScan).t }; // officers.analystScan(ship) checked it
 		}
 
 		//An Expert Electrician's split (OFFICERS_PLAN.md Stage 36), sent by the Initial Orders commit - a flight-level choice, as the mission

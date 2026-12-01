@@ -102,7 +102,7 @@ export function createAutoDeploy() {
         if (panel) panel.parentNode.removeChild(panel);
     }
 
-    function _showPanel(maxGroups?: Any, anyPlaced?: boolean) {
+    function _showPanel(maxGroups: number, anyPlaced?: boolean) {
         _closePanel();
 
         let panel: Any = document.createElement('div');
@@ -162,7 +162,7 @@ export function createAutoDeploy() {
         });
     }
 
-    function _request(groups: number, replace?: boolean, seed?: Any) {
+    function _request(groups: number, replace: boolean | undefined, seed: number) {
         if (_busy) return; //one plan at a time - Shuffle can be pressed faster than the server answers
         let units = _units();
         let ids: Any[] = [];

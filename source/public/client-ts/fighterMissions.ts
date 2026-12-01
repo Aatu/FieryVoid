@@ -150,7 +150,7 @@ return {
 	},
 
 	//Choosing what is already selected clears the pending pick.
-	setPending: function setPending(ship: Ship, mission?: string, key?: Any) {
+	setPending: function setPending(ship: Ship, mission: string, key?: Any) {
 		if (!this.canChoose(ship)) return;
 		let sel = this.selected(ship);
 		let k = (mission === 'CSP') ? (Number(key) || 0) : 0;
@@ -205,13 +205,13 @@ return {
 	/* ---------------------------------------------------------------- combat readers */
 
 	//"minimum 5": never below 1 point, never raising an OB already below 1
-	penalised: function penalised(ob: Any) {
+	penalised: function penalised(ob: number) {
 		return Math.max(Math.min(ob, this.OB_FLOOR), ob - this.OB_PENALTY);
 	},
 
 	/* The shooter's offensive bonus for a shot at `target`, before the crit / mine deductions (D5).
 	   ⚠️ MIRROR PAIR with FighterMissions::adjustOffensiveBonus (weaponManager.computeOEW). */
-	adjustOffensiveBonus: function adjustOffensiveBonus(shooter: Ship, target: Ship, weapon?: Weapon, ob?: Any, turn?: Any) {
+	adjustOffensiveBonus: function adjustOffensiveBonus(shooter: Ship, target: Ship, weapon: Weapon | undefined, ob: number, turn?: Any) {
 		if (!this.isEligible(shooter)) return ob;
 		let s = this.missionOn(shooter, turn);
 		let atFlight = !!(target && target.flight);

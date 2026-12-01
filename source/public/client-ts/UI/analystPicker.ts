@@ -1,4 +1,5 @@
 import type { Ship } from '../model/ship';
+import type { AnalystScan } from '../types/ship';
 // --- The legacy file's header ---
 /* OFFICERS_PLAN.md Stage 35 - the dropdown the Initial Orders tooltip's Analyse button opens on an enemy unit: an Expert Analyst's
    scans (officers.analystScansFor - all five at a ship, two at a flight), each with what it shows; the one waiting at this unit
@@ -57,7 +58,7 @@ export function createAnalystPicker() {
         return head;
     }
 
-    function row(label: Any, note?: string, opts?: Any) {
+    function row(label: string, note?: string, opts?: Any) {
         let r = make('button', 'fv-missionpicker__row');
         r.type = 'button';
         if (opts.pending) r.className += ' fv-missionpicker__row--pending';
@@ -77,10 +78,10 @@ export function createAnalystPicker() {
         el.appendChild(header('Expert Analyst', 'Scan ' + target.name));
         let waiting = window.officers.analystScan(ship);
         let elsewhere = !!waiting && String(waiting.t) !== String(target.id);
-        let other = elsewhere && typeof window.gamedata.getShip === 'function' ? window.gamedata.getShip(waiting.t) : null;
+        let other = elsewhere && typeof window.gamedata.getShip === 'function' ? window.gamedata.getShip((waiting as AnalystScan).t) : null; // elsewhere implies a scan
         //a scan waiting at another unit is not in this list, so the line above it says where - and that a pick here replaces it
         el.appendChild(make('div', 'fv-missionpicker__cost', elsewhere
-            ? window.officers.analystScanLabel(waiting.a, other) + ' scan waiting at ' + (other ? other.name : 'another unit') + '; a pick here replaces it'
+            ? window.officers.analystScanLabel((waiting as AnalystScan).a, other) + ' scan waiting at ' + (other ? other.name : 'another unit') + '; a pick here replaces it'
             : 'One scan a turn; its result shows as Initial Orders close'));
         let list = make('div', 'fv-missionpicker__list');
         window.officers.analystScansFor(target).forEach(function (ability) {

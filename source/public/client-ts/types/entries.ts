@@ -55,6 +55,7 @@ export interface FireOrder {
     setDam?: number; // a fixed damage override, read with typeof; written by nothing in the client
     mode?: Any; // TYPE-ODDITY: missile.ts reads `fireOrder.mode`, which no order has (the field is `firingMode`)
     skipAmmoCheck?: boolean;
+    gravNetTargetId?: number; // GravityNet's move-hex orders (gravitic.ts): the captured ship the line starts from
 }
 
 /** One electronic-warfare allocation: `ships[].EW[]`. */

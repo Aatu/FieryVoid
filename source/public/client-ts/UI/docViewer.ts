@@ -44,7 +44,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function runDocViewer(window: Any, document: Document): void {
+export function runDocViewer(window: Window, document: Document): void {
 
     if (window.fvDocs) return; // loaded twice (a bundle and a tag) - the first copy wins
 
@@ -169,8 +169,8 @@ export function runDocViewer(window: Any, document: Document): void {
         returnFocus = null;
     }
 
-    function startPageMode(mount: Any) {
-        let docKey = DOC[mount.getAttribute("data-doc")] ? mount.getAttribute("data-doc") : "faq";
+    function startPageMode(mount: HTMLElement) {
+        let docKey = DOC[mount.getAttribute("data-doc") as string] ? mount.getAttribute("data-doc") : "faq"; // TYPE-ODDITY: a mount without data-doc looks up DOC["null"]
         build("page", mount);
         isOpen = true;
         ui.root.hidden = false;
@@ -320,7 +320,7 @@ export function runDocViewer(window: Any, document: Document): void {
     ICON_LINK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.6 9.4l2.8-2.8M5.2 7.4L3.8 8.8a2.4 2.4 0 003.4 3.4l1.4-1.4M10.8 8.6l1.4-1.4a2.4 2.4 0 00-3.4-3.4L7.4 5.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
     EMBLEM = '<svg class="fvd-emblem" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5L27.7 9.25v13.5L16 29.5 4.3 22.75V9.25z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M16 9l6.1 3.5v7L16 23l-6.1-3.5v-7z" fill="currentColor" opacity=".28"/><circle cx="16" cy="16" r="2.1" fill="currentColor"/></svg>';
 
-    function build(asMode: string, host: Any) {
+    function build(asMode: string, host: HTMLElement) {
         mode = asMode;
         let root = document.createElement("div");
         root.className = "fvd";
@@ -998,7 +998,7 @@ export function runDocViewer(window: Any, document: Document): void {
     }
 
     function cssEscape(s: Any) {
-        return window.CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/["\\\]]/g, "\\$&");
+        return (window as Window & typeof globalThis).CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/["\\\]]/g, "\\$&"); // the page's window, which has CSS
     }
 
     function pad(n: Any) {

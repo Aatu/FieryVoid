@@ -5,7 +5,7 @@ type Any = any;
 import { legacyBareGlobal } from './legacyCompat';
 import type { ShipBlueprint } from './model/ship';
 import type { LobbyWindow, Slot } from './types/gamedata';
-import { getSystemArray, getSystemAt, itemAt, valuesOf } from './model/accessors';
+import { getSystemArray, getSystemAt, itemAt, valueAt, valuesOf } from './model/accessors';
 
 // The lobby's own gamedata (types/gamedata.ts): shadows the global's TYPE only; no JS is emitted.
 declare const window: LobbyWindow;
@@ -1232,7 +1232,7 @@ return {
 					let dbPool = dockingBayPools[dbSys.fleetCheckCategory]
 						|| (dockingBayPools[dbSys.fleetCheckCategory] = { capacity: 0, classes: {} });
 					dbPool.capacity += parseInt(dbSys.maxhealth || 0, 10);
-					(dbSys.dockableShipClasses || []).forEach(function (cls: Any) { dbPool.classes[cls] = true; });
+					(dbSys.dockableShipClasses || []).forEach(function (cls) { dbPool.classes[cls] = true; });
 				}
 			}
 
@@ -1338,7 +1338,7 @@ return {
 
 			//potentially out-of-Tier elements
 			for (let potProblem in lship.outOfTier) {
-				let potProblemCount = lship.outOfTier[potProblem];
+				let potProblemCount = valueAt(lship.outOfTier, potProblem);
 				if (potProblemCount > 0) {
 					let outOfTierEntry = outOfTierList[potProblem];
 					if (outOfTierEntry) outOfTierEntry.count += potProblemCount;
@@ -1466,7 +1466,7 @@ return {
 				if (lship.customFighter) {
 					for (let h in lship.customFighter) {
 						specialHgrName = h;
-						specialHgrAmt = lship.customFighter[h];
+						specialHgrAmt = valueAt(lship.customFighter, h);
 						specialHangars.push([specialHgrName, specialHgrAmt]);
 					}
 					//console.table(specialHangars);
@@ -1475,7 +1475,7 @@ return {
 
 				//check hangar space available...
 				for (let h in lship.fighters) {
-					let amount = lship.fighters[h];
+					let amount = valueAt(lship.fighters, h);
 					if (h == "normal" || h == "heavy") {
 						totalHangarH += amount;
 					} else if (h == "medium") {
@@ -1502,7 +1502,7 @@ return {
 						}
 						if (found != true) { //such craft wasn't encountered yet
 							if(h == "minesweeping shuttles" || h == "cargo shuttles") continue; //These are not bought, don't add to checker.
-							totalHangarOther.push(new Array(h, amount));
+							totalHangarOther.push(new Array<string | number>(h, amount));
 							smallCraftUsed.push(h);
 						}
 					}
@@ -3906,7 +3906,7 @@ return {
 
 	//Compose and commit each slot in turn (of faction, or null for one the server draws); a refusal is shown, with the slot's name,
 	//once the rest are done.
-	autoComposeCpuSlots: function autoComposeCpuSlots(slots: Any, faction: Any) {
+	autoComposeCpuSlots: function autoComposeCpuSlots(slots: Any, faction: string | null) {
 		let refusals: Any[] = [];
 		let next = function (index: number) {
 			if (index >= slots.length) {
@@ -4052,7 +4052,7 @@ return {
 				window.$(".playername", slotElement).html(player.name);
 				//CPU opponent (TACTICAL_AI_PLAN.md stage T8): a CPU player's level beside its name - "CPU Alpha (Hard)"
 				if (window.gamedata.isCpuSlot(slot)) {
-					let cpuSeat = window.gamedata.cpuSlots[slot.slot];
+					let cpuSeat = valueAt(window.gamedata.cpuSlots, slot.slot); // isCpuSlot checked cpuSlots
 					let cpuLevel = (cpuSeat && cpuSeat.level) ? String(cpuSeat.level) : "normal";
 					window.$(".playername", slotElement).append(window.$('<span class="lb-slot-cpu-level"></span>').text(" (" + cpuLevel.charAt(0).toUpperCase() + cpuLevel.slice(1) + ")"));
 				}
@@ -6280,7 +6280,7 @@ return {
 				if (lship.customFighter) {
 					for (var h in lship.customFighter) {
 						specialHgrName = h;
-						specialHgrAmt = lship.customFighter[h];
+						specialHgrAmt = valueAt(lship.customFighter, h);
 						specialHangars.push([specialHgrName, specialHgrAmt]);
 					}
 					//console.table(specialHangars);

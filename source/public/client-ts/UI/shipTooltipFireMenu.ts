@@ -2,6 +2,7 @@ import type { ShipTooltipMenu, ShipTooltipMenuConstructor } from './shipTooltipM
 import type { Ship } from '../model/ship';
 import type { Fighter, ShipSystem, Weapon } from '../model/shipSystem';
 import type { DamageEntry, MovementEntry } from '../types/entries';
+import type { BayShipOrder } from '../types/system';
 import { getFighters, getSystemArray, getSystemAt, items, valuesOf } from '../model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1315,13 +1316,13 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
 
     // Box cost / class of a queued ship order. Orders queued here carry both; orders
     // hydrated from the server were sanitised down to {shipId}, so look those up.
-    target.bayOrderBoxes = function (order: Any) {
+    target.bayOrderBoxes = function (order: BayShipOrder | undefined) {
         if (!order) return 0;
         if (order.boxes != null) return parseInt(order.boxes, 10) || 0;
         let s = window.gamedata.getShip(order.shipId);
         return s ? window.bayShipBoxes(s) : 0;
     };
-    target.bayOrderClass = function (order: Any) {
+    target.bayOrderClass = function (order: BayShipOrder | undefined) {
         if (!order) return '';
         if (order.phpclass) return String(order.phpclass);
         let s = window.gamedata.getShip(order.shipId);

@@ -428,7 +428,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		const hexes = [{ q: position.q, r: position.r }];
 
 		if (ship.hexOffsets && ship.hexOffsets.length) {
-			ship.hexOffsets.forEach((offset: Any) => hexes.push(mathlib.getRotatedHex(position, offset, facing)));
+			ship.hexOffsets.forEach((offset) => hexes.push(mathlib.getRotatedHex(position, offset, facing)));
 		} else if (ship.Huge > 0) {
 			mathlib.getNeighbouringHexes(position, ship.Huge).forEach(hex => hexes.push(hex));
 		}
@@ -986,7 +986,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   Flood fill over mathlib.getNeighbouringHexes, which is the same odd-row offset frame the
 	   server's Mathlib walks - so a corridor the server built as contiguous reads as contiguous
 	   here. O(hexes), and the whole thing only runs when the board actually has a Net on it. */
-	function edfNetClusters(hexes: Any) {
+	function edfNetClusters(hexes: HexCoord[]) {
 		const remaining = new Map();
 
 		hexes.forEach((hex: HexCoord) => remaining.set(`${hex.q},${hex.r}`, hex));
@@ -1576,8 +1576,8 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 		claimed = claimed || new Set();   //shared with generateReinforcementHexes - see consumeGamedata
 
-		const draw = (q: Any, r: Any, facing: number, label: string | null) => {
-			const hex = new window.hexagon.Offset(q, r);
+		const draw = (q: number | string, r: number | string, facing: number, label: string | null) => {
+			const hex = new window.hexagon.Offset(q as number, r as number); // TYPE-ODDITY: a fire order's x / y may be numeric strings (see FireOrder.x)
 			const hexKey = `${hex.q},${hex.r}`;
 			if (claimed.has(hexKey)) return;
 			claimed.add(hexKey);
@@ -1721,7 +1721,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   - Pre-Firing: the turn's last row that is not a Pre-Firing shift - the end of its own movement, or of a Gravity
 	     Well's pull, which always comes before any Pre-Firing;
 	   - Firing: the turn's last row, after every forced move. */
-	function getOrderFiringHex(shooterIcon: Any, ballistic: Any, turn: number) {
+	function getOrderFiringHex(shooterIcon: Any, ballistic: FireOrder, turn: number) {
 		const rows = ((shooterIcon.ship && shooterIcon.ship.movement) || []).filter(function (move: Any) {
 			return move.turn == turn && move.type !== 'start' && (ballistic.type !== 'prefiring' || move.type !== 'prefire');
 		});
@@ -2197,7 +2197,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 
 
 	//To create ballistic lines between launches and targets.
-	function createBallisticLineIcon(this: BallisticIconContainer, ballistic: Any, iconContainer: Any, turn: number, scene: Any, replay: Any = false) {
+	function createBallisticLineIcon(this: BallisticIconContainer, ballistic: FireOrder, iconContainer: Any, turn: number, scene: Any, replay: Any = false) {
 		//if(ballistic.damageclass == 'Targeter') return;		
 		if (ballistic.targetid === -1 && ballistic.x == "null" && ballistic.y == "null") return; // Skip creation of enemy hidden weapons, can cause visual bugs.	
 
@@ -2230,7 +2230,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 
 		// Determine target position
 		if (ballistic.damageclass === 'PersistentEffectPlasma') {
-			targetPosition = this.coordinateConverter.fromHexToGame(new window.hexagon.Offset(ballistic.x, ballistic.y));
+			targetPosition = this.coordinateConverter.fromHexToGame(new window.hexagon.Offset(ballistic.x as number, ballistic.y as number));
 		} else if (ballistic.damageclass === 'jumppoint') {
 			/* ⭐ A VORTEX DECLARATION IS HEX-KEYED, NEVER UNIT-KEYED - see the long note in
 			   createBallisticIcon. A FIXED JUMP GATE's signal order carries the claiming player's
@@ -2240,13 +2240,13 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 			   Forced to the hex, launch and target are the gate's own position, and the
 			   same-position guard further down skips the line entirely - which is right: a gate
 			   signals itself and there is nothing to draw a line to. */
-			targetPosition = this.coordinateConverter.fromHexToGame(new window.hexagon.Offset(ballistic.x, ballistic.y));
+			targetPosition = this.coordinateConverter.fromHexToGame(new window.hexagon.Offset(ballistic.x as number, ballistic.y as number));
 		} else if (replay && targetIcon) {
 			targetPosition = this.coordinateConverter.fromHexToGame(targetIcon.getLastMovementOnTurn(turn)?.position);
 		} else if (targetIcon && ballistic.targetid !== -1) {
 			targetPosition = this.coordinateConverter.fromHexToGame(targetIcon.getLastMovement(turn)?.position);
 		} else {
-			targetPosition = this.coordinateConverter.fromHexToGame(new window.hexagon.Offset(ballistic.x, ballistic.y));
+			targetPosition = this.coordinateConverter.fromHexToGame(new window.hexagon.Offset(ballistic.x as number, ballistic.y as number));
 		}
 
 		// Handle special case where target hex is not used

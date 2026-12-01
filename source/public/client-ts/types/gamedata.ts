@@ -17,6 +17,20 @@ type Any = any;
 
 // `rules`: arrives as `[]` when the game has none (an empty PHP array), read as an object everywhere.
 // TYPE-ODDITY: typed as the object; on `[]` every field read is undefined, which the code treats as "off".
+/** A jump point forming this turn, shown to enemy viewers (`slots[].formingExits[]`, TacGamedata). */
+export interface FormingExit {
+    x: number;
+    y: number;
+    facing: number;
+    phase: number; // 1 for a legacy drive; nothing in the client reads it
+}
+
+/** The Edjd abductions' public state (EdjdAbduction::publish): chains by target id, and the costs. */
+export interface Abductions {
+    chains: PhpMap<{ cost: number; since: number; total: number }>;
+    costs: PhpMap<number>;
+}
+
 export interface GameRules {
     initiativeCategories?: number;
     allowMines?: number;
@@ -58,7 +72,7 @@ export interface Slot {
     fleetValueAdjust: number;
     reinforcementCount: number;
     reinforcementPoints: number;
-    formingExits: Any[]; // provisional: jump points forming (empty in the local data)
+    formingExits: FormingExit[]; // jump points forming, for enemy viewers (TacGamedata: x, y, facing, phase); empty in the local data
 }
 
 // What the server JSON fills in on both pages (each page's parseServerData), or the literals declare as placeholders.
@@ -89,11 +103,11 @@ export interface GameFields extends CommonFields {
     isStealthPresent: boolean;
     areMinesPresent: boolean;
     ships: Ship[]; // walked with for...of (was for...in; session 9)
-    cpdAdaptation: Any; // provisional: Walkers data, null when absent
-    edfHexes: Any; // provisional: Walkers data, null when absent
+    cpdAdaptation: PhpMap<PhpMap<number>> | null; // Walkers: per team, target faction => adaptation points; null when absent
+    edfHexes: PhpMap<{ teams: PhpMap<number> }> | null; // Walkers: "q,r" => the teams whose EDF field covers it; null when absent
     edfNetHexes: HexCoord[] | null;
-    abductions: Any; // provisional: Walkers data, null when absent
-    edfNetPreview: Any; // provisional: Walkers data
+    abductions: Abductions | null; // Walkers: EdjdAbduction::publish; null when absent
+    edfNetPreview: HexCoord[] | null; // client-set: PhaseStrategy.syncEdfNetPreview (buildEdfNetPreview, or null outside its phases)
     // Colour tables, indexed by team without a guard (the index is taken modulo the length).
     teamBaseColors: LooseList<number[]>;
     teamBaseColorsMultiTeam: LooseList<number[]>;
@@ -113,14 +127,14 @@ export interface LobbyFields extends CommonFields {
     maxpoints: number;
     allShips: PhpMap<Any>; // faction name -> blueprint list; TYPE-ODDITY: null until the factions load, read unguarded
     builderMaxPoints: number | null;
-    inServiceDate: Any; // provisional: a date setting (null, string)
-    rolledFaction: Any; // provisional: lobby state
-    storeFaction: Any; // provisional: lobby state
+    inServiceDate: number | null; // the In-Service Date year, or null
+    rolledFaction: string | null; // lobby state: a faction row's data-faction
+    storeFaction: string | null; // lobby state: the Store's faction
     storeCategory: string | null;
     lobbyModalOpener: Record<string, Any>; // modal id -> the element focused when it opened
-    cpuFilterState: Any; // provisional: lobby state
-    cpuSlots: Any; // provisional: CPU seats by slot number; null when the game has none
-    cpuFactions: Any; // provisional: null when the game has none
+    cpuFilterState: boolean | null; // lobby state: cpuSlotSelected() when the filters last ran
+    cpuSlots: PhpMap<{ level: string }> | null; // CPU seats by slot number (Manager::addCpuSlots); null when the game has none
+    cpuFactions: string[] | null; // AIConfig::READY_FACTIONS; null when the game has none
     isCreator: boolean;
     CPU_MISSING_SYSTEMS: Record<string, string[]>; // looked up by any mount name
 }

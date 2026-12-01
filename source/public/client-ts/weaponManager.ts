@@ -306,7 +306,7 @@ return {
     //those groups contain no hex weapons and "same target UNIT" has no meaning for a hex.
     //
     //Returns null when the candidate is allowed, or an HTML reason string when blocked.
-    getLinkedFiringBlock: function getLinkedFiringBlock(firingUnit: Ship, weapon: Weapon, candidateTarget: Any, candidateHex?: Any) {
+    getLinkedFiringBlock: function getLinkedFiringBlock(firingUnit: Ship, weapon: Weapon, candidateTarget: Ship | null, candidateHex?: Any) { // TYPE-ODDITY: candidateTarget is null only with a candidateHex (byHex), where its id is not read
         if (!weapon.linkedFiringGroup) return null;
 
         let siblings;
@@ -343,13 +343,13 @@ return {
                     //candidate is left unconstrained here rather than blocked outright. (No such
                     //group contains a hex weapon today; this just keeps the rule honest.)
                     if (byHex || !(fo.targetid > 0)) continue;
-                    if (fo.targetid == candidateTarget.id) continue; //same unit is always allowed
+                    if (fo.targetid == (candidateTarget as Ship).id) continue; //same unit is always allowed
                     let lockedName = window.weaponManager.getFireOrderAimLabel(fo);
                     return "<b>" + weapon.displayName + "</b> must fire at the same target as its paired weapon (<b>" + lockedName + "</b>).";
                 }
 
                 //Angular-spread rule: any order with a resolvable bearing constrains, hex included.
-                if (!byHex && fo.targetid == candidateTarget.id) continue; //same unit is always allowed
+                if (!byHex && fo.targetid == (candidateTarget as Ship).id) continue; //same unit is always allowed
                 let sibBearing = window.weaponManager.getFireOrderBearing(firingUnit, fo);
                 if (sibBearing === null || candidateBearing === null) continue;
 
@@ -424,7 +424,7 @@ return {
     //its firing modes, drawn from the owning unit's ammoMagazine. Excludes modes
     //that can never fire (see isFireableMode). Returns null if this unit has no
     //magazine (weapon is not magazine-fed after all).
-    getMagazineFireableAmmo: function getMagazineFireableAmmo(unit?: Ship, weapon?: Any) {
+    getMagazineFireableAmmo: function getMagazineFireableAmmo(unit: Ship | undefined, weapon: Weapon) {
         if (!unit || !unit.systems) return null;
 
         let magazine: ShipSystem | null = null;
@@ -1012,7 +1012,7 @@ return {
         //a system may belong to ANOTHER section's structure block than the one it is displayed
         //on (structureHomeLocation - Kirishiac orbitals): it can only be hit from its HOME
         //block's facings, so match section arcs against the home location
-        let sysLoc = (system.structureHomeLocation !== undefined && system.structureHomeLocation !== null) ? system.structureHomeLocation : system.location;
+        let sysLoc = (system.structureHomeLocation !== undefined && system.structureHomeLocation !== null) ? system.structureHomeLocation as number : system.location; // TYPE-ODDITY: the list form of structureHomeLocation is blueprint-only; game systems carry a number or null
 
         if (target.flight) return true; //allow called shots at fighters (in effect it will affect particular fighter, not fighter system)
 
@@ -1032,7 +1032,7 @@ return {
                 if (sysLoc === attachedLocation) {
                     // Check if this section is eligible for called shots
                     for (let j = 0; j < target.outerSections.length; j++) {
-                        if (target.outerSections[j].loc === attachedLocation && target.outerSections[j].call === true) {
+                        if (itemAt(target.outerSections, j).loc === attachedLocation && itemAt(target.outerSections, j).call === true) {
                             return true;
                         }
                     }
@@ -1049,7 +1049,7 @@ return {
         let targetFacing = window.shipManager.getShipHeadingAngle(target);
 
         for (let i = 0; i < target.outerSections.length; i++) {
-            let currSectionData = target.outerSections[i];
+            let currSectionData = itemAt(target.outerSections, i);
             let arcFrom = 0;
             let arcTo = 0;
             if (sysLoc == currSectionData.loc) {
@@ -1620,7 +1620,7 @@ return {
         let tied = false;
 
         for (let i = 0; i < target.outerSections.length; i++) {
-            let arc = target.outerSections[i];
+            let arc = itemAt(target.outerSections, i);
             if (!window.mathlib.isInArc(bearing, arc.min, arc.max)) continue;
 
             let dist = window.mathlib.getAngleDistance(bearing, window.mathlib.getArcCentre(arc.min, arc.max));
@@ -1654,7 +1654,7 @@ return {
     //turn - the client never learns the opponent's declarations. So every answer here is
     //occupancy as of the START of the turn; a section that fills up during resolution is
     //reported by the server in the combat log instead. See Marines::getPendingAttachments.
-    getSectionOccupancy: function getSectionOccupancy(target: Ship, skipId?: Any) {
+    getSectionOccupancy: function getSectionOccupancy(target: Ship, skipId?: number | string) { // compared loosely to the hasAttached keys
         let occ: Any = { sections: {}, podTotal: 0, clawTotal: 0, unitTotal: 0, clawSections: [] };
         if (!target.hasAttached) return occ;
 
@@ -3017,7 +3017,7 @@ return {
         let toReturn: Any[] = [];
 
         for (let i = 0; i < target.outerSections.length; i++) {
-            let currSectionData = target.outerSections[i];
+            let currSectionData = itemAt(target.outerSections, i);
             if (window.mathlib.isInArc(shooterCompassHeading, window.mathlib.addToDirection(currSectionData.min, targetFacing), window.mathlib.addToDirection(currSectionData.max, targetFacing))) {
                 toReturn.push(currSectionData.loc);
             }
@@ -3053,11 +3053,12 @@ return {
        ShipTooltipBallisticsMenu cycles changeFiringMode() to match an order, and weapon objects are
        shared between same-phpclass systems, so mutating one here would corrupt another's display.
        Falls back to the live field for weapons that have no array for that flag. */
-    getModeFlag: function getModeFlag(weapon?: Any, flagName?: Any, mode?: Any) {
+    getModeFlag: function getModeFlag(weapon: Weapon, flagName: string, mode: number) {
         if (!weapon) return undefined;
-        let array = weapon[flagName + 'Array'];
+        let fields = weapon as unknown as Record<string, Any>; // looked up by name
+        let array = fields[flagName + 'Array'];
         if (array && array[mode] !== undefined) return array[mode];
-        return weapon[flagName];
+        return fields[flagName];
     },
 
     /* Put a weapon into the mode one of its fire orders was declared in, for a DISPLAY-ONLY read (a
@@ -3142,7 +3143,7 @@ return {
 
     /* The per-ORDER launch hex of a homing missile re-attack, or null for anything else.
        Mirrors AmmoMissileRackS::getHomingLaunchHex on the server. */
-    getHomingLaunchHex: function getHomingLaunchHex(fire: Any) {
+    getHomingLaunchHex: function getHomingLaunchHex(fire: FireOrder) {
         if (!window.weaponManager.isHomingReattack(fire)) return null;
         if (fire.x === undefined || fire.y === undefined) return null;
         if (fire.x === null || fire.y === null || fire.x === "null" || fire.y === "null") return null;
@@ -6060,7 +6061,7 @@ return {
                 let lastMove = window.shipManager.movement.getLastCommitedMove(unit) || 0;
                 let facing = lastMove.facing || 0;
                 for (let j in unit.hexOffsets) {
-                    occupied.push(window.mathlib.getRotatedHex(position, unit.hexOffsets[j], facing));
+                    occupied.push(window.mathlib.getRotatedHex(position, itemAt(unit.hexOffsets, j), facing));
                 }
             } else if (unit.Huge > 0) {
                 occupied.push(...window.mathlib.getNeighbouringHexes(position, unit.Huge));
@@ -6093,7 +6094,7 @@ return {
                     let facing = lastMove.facing || 0;
 
                     for (let j in ship.hexOffsets) {
-                        let offset = ship.hexOffsets[j];
+                        let offset = itemAt(ship.hexOffsets, j);
 
                         // Use getRotatedHex for accurate positioning
                         let newHex = window.mathlib.getRotatedHex(position, offset, facing);

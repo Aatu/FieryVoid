@@ -14,7 +14,7 @@
 //   calls it.
 import { legacyAssignBareGlobal, legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
-import { getLastMove, getSystemArray, getSystemAt, items, valuesOf } from './model/accessors';
+import { getLastMove, getSystemArray, getSystemAt, itemAt, items, valuesOf } from './model/accessors';
 import type { ShipSystem } from './model/shipSystem';
 import type { Point } from './types/geometry';
 import type { Offset } from './model/hexagon/Offset';
@@ -632,10 +632,9 @@ export function createShipManager() {
         let id = parseInt(ship.id, 10);
         if (isNaN(id)) return null;
 
-        let named = function (orders: Any) {
+        let named = function (orders: Array<{ shipId?: number; flightId?: number }> | undefined) { // a bay's or rail's queued orders, of any kind
             if (!Array.isArray(orders)) return false;
-            for (let i = 0; i < orders.length; i++) {
-                let o = orders[i];
+            for (const o of orders) {
                 if (!o) continue;
                 //flightId on a fighter recovery, shipId on a hull or an LCV - one shape each.
                 let oid = parseInt(o.shipId !== undefined ? o.shipId : o.flightId, 10);
@@ -1185,7 +1184,7 @@ export function createShipManager() {
                 let facing = lastMove ? lastMove.facing : 0;
 
                 for (let j in ship2.hexOffsets) {
-                    let offset = ship2.hexOffsets[j];
+                    let offset = itemAt(ship2.hexOffsets, j);
 
                     // Use getRotatedHex for accurate positioning
                     let newHex = window.mathlib.getRotatedHex(pos2, offset, facing);

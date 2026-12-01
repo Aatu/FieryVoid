@@ -14,6 +14,7 @@
 // Not carried over: two commented-out blocks of dead legacy code (an older Weapon.prototype.changeFiringMode and
 // the "OLD VERSION - CHANGED DEC 2025" copy of the whole file).
 import { legacyBareGlobal } from '../legacyCompat';
+import { itemAt } from './accessors';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
@@ -431,8 +432,8 @@ export function createShipSystemClasses(): ShipSystemClasses {
         //the live pair. The server-side twin of this gate is in Weapon::changeFiringMode, where the
         //invariant is documented.
         if (!this.splitArcs) {
-            if (!window.mathlib.arrayIsEmpty(this.startArcArray)) this.startArc = this.startArcArray[this.firingMode];
-            if (!window.mathlib.arrayIsEmpty(this.endArcArray)) this.endArc = this.endArcArray[this.firingMode];
+            if (!window.mathlib.arrayIsEmpty(this.startArcArray)) this.startArc = itemAt(this.startArcArray, this.firingMode);
+            if (!window.mathlib.arrayIsEmpty(this.endArcArray)) this.endArc = itemAt(this.endArcArray, this.firingMode);
         }
 
         if (!window.mathlib.arrayIsEmpty(this.ignoreJinkingArray)) this.ignoreJinking = this.ignoreJinkingArray[this.firingMode];

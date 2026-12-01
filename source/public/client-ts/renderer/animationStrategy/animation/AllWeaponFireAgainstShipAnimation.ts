@@ -21,7 +21,7 @@ import type { AnimationConstructor } from './Animation';
 import type { GameData } from '../../../types/gamedata';
 import type { Ship } from '../../../model/ship';
 import type { DisplayedDamage, FireOrder, IncomingFire } from '../../../types/entries';
-import { firstOf, lastOf, valueAt } from '../../../model/accessors';
+import { firstOf, itemAt, lastOf, valueAt } from '../../../model/accessors';
 import type { ShipIconContainer } from '../../icon/ShipIconContainer';
 import type { ShipIcon } from '../../icon/ShipIcon';
 
@@ -348,9 +348,9 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
             hasParticle = false;
         } else {
             color = new THREE.Color(
-                weapon.animationColor[0] / 255,
-                weapon.animationColor[1] / 255,
-                weapon.animationColor[2] / 255
+                itemAt(weapon.animationColor, 0) / 255,
+                itemAt(weapon.animationColor, 1) / 255,
+                itemAt(weapon.animationColor, 2) / 255
             );
         }
 

@@ -178,6 +178,7 @@ import { createElectromagneticClasses } from './model/weapon/electromagnetic';
 import { createAoeClasses } from './model/weapon/aoe';
 import { createMolecularClasses } from './model/weapon/molecular';
 import { createGraviticClasses } from './model/weapon/gravitic';
+import type { BayShipOrder } from './types/system';
 
 declare global {
     interface Window {
@@ -297,10 +298,8 @@ declare global {
         isDockingBaySystem: (...args: any[]) => any;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         bayShipBoxes: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        bayOrderBoxes: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        bayOrderClass: (...args: any[]) => any;
+        bayOrderBoxes: (order: BayShipOrder | undefined) => number;
+        bayOrderClass: (order: BayShipOrder | undefined) => string;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         bayShipOrderFor: (...args: any[]) => any;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any

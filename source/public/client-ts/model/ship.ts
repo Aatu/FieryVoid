@@ -10,7 +10,7 @@ type Any = any;
 
 import type { LobbyShipFields, ShipData } from '../types/ship';
 import type { ShipSystem, Weapon } from './shipSystem';
-import { valuesOf } from './accessors';
+import { valueAt, valuesOf } from './accessors';
 
 /* WALKERS OF SIGMA-957 - Chromatic Pulse Driver shield adaptation (WALKERS_OF_SIGMA_PLAN.md 3.4).
  *
@@ -52,7 +52,7 @@ export function cpdApplyShieldAdaptation(affectingSystems: Any, target: Ship, sh
     let byFaction = window.gamedata.cpdAdaptation[shooter.team];
     if (!byFaction) return 0;
 
-    let points = byFaction[target.faction];
+    let points = valueAt(byFaction, target.faction);
     if (!(points > 0)) return 0;
 
     let before = affectingSystems['Shield'];

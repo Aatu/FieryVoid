@@ -11,6 +11,7 @@ import type { Ship } from './model/ship';
 import type { Slot } from './types/gamedata';
 import { valuesOf } from './model/accessors';
 import type { Weapon } from './model/shipSystem';
+import type { HangarUsageEntry } from './types/system';
 type Any = any;
 
 export function createGamedata() {
@@ -882,11 +883,11 @@ return {
     //subclass hierarchy isn't visible client-side, so match the known default
     //shuttle phpclasses by name (same set as systems.js excludesDefaultShuttles)
     //and the default-shuttle pool hangarTypes.
-    isDefaultShuttleEntry: function isDefaultShuttleEntry(entry?: Any) {
+    isDefaultShuttleEntry: function isDefaultShuttleEntry(entry: HangarUsageEntry | Ship) {
         if (!entry) return false;
         let shuttleClasses: Any = { "Shuttle": 1, "MinesweepingShuttle": 1, "CargoShuttle": 1, "Flyer": 1, "FlyerProtectorate": 1, "Lifeboat":1, "MedicalShuttle": 1, "PresidentialShuttle": 1, "EmperorsYacht": 1 };
         if (entry.phpclass && shuttleClasses[entry.phpclass]) return true;
-        let t = String(entry.hangarType || "").toLowerCase().trim();
+        let t = String((entry as HangarUsageEntry).hangarType || "").toLowerCase().trim(); // TYPE-ODDITY: a Ship (ajaxInterface) has no hangarType: reads undefined
         if (t === "shuttles" || t === "minesweeping shuttles") return true;
         return false;
     },

@@ -8,8 +8,8 @@
 import { legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
 import type { EWEntry, FireOrder } from './types/entries';
-import { valuesOf } from './model/accessors';
-import type { ShipSystem } from './model/shipSystem';
+import { itemAt, valuesOf } from './model/accessors';
+import type { ShipSystem, Weapon } from './model/shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -211,10 +211,10 @@ return {
        ship's facing and mirrored when it is rolled (the server's getBearingOnUnit mirrors the bearing
        instead, which is the same test). Whether the module is live is the caller's question.
        ⚠️ MIRROR of KirishiacElintModule::coversUnit. */
-    elintModuleCovers: function elintModuleCovers(ship: Ship, module: Any, unit?: Ship) {
+    elintModuleCovers: function elintModuleCovers(ship: Ship, module: ShipSystem, unit?: Ship) {
         if (!unit) return false;
         if (unit.id === ship.id) return true;
-        return window.weaponManager.isOnWeaponArc(ship, unit, module);
+        return window.weaponManager.isOnWeaponArc(ship, unit, module as Weapon); // TYPE-ODDITY: an ELINT module through the weapon arc test (its splitArcs / ballistic read undefined)
     },
 
     //R10 - no single subject: any live module may pay, and each unit gets only its covering modules' share
@@ -262,11 +262,11 @@ return {
     },
 
     //augmenting paths, one point at a time; a step that cannot be carried in full is rolled back
-    elintMaxFlow: function elintMaxFlow(rows: Any, reach: Any, capacity: Any, steps: Any) {
+    elintMaxFlow: function elintMaxFlow(rows: EWEntry[], reach: Any, capacity: Any, steps: Any) {
         let flow = rows.map(function () { return capacity.map(function () { return 0; }); });
         let used = capacity.map(function () { return 0; });
         for (let i = 0; i < rows.length; i++) {
-            let wholeSteps = Math.floor(Math.max(0, rows[i].amount) / steps[i]);
+            let wholeSteps = Math.floor(Math.max(0, itemAt(rows, i).amount) / steps[i]);
             for (let s = 0; s < wholeSteps; s++) {
                 let flowBefore = flow.map(function (bySink: Any) { return bySink.slice(); });
                 let usedBefore = used.slice();

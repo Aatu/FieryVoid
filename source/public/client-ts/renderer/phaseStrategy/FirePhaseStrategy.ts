@@ -8,6 +8,7 @@ import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { ShipSystem } from '../../model/shipSystem';
 import type { GameData } from '../../types/gamedata';
 import type { Ship } from '../../model/ship';
+import type { ShipTooltipMenu } from '../../UI/shipTooltipMenu';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -200,7 +201,7 @@ export function createFirePhaseStrategy(BasePhaseStrategy: PhaseStrategyConstruc
             let menu = new window.ShipTooltipFireMenu(this.selectedShip, ship, this.gamedata.turn);
             let ballisticsMenu = new window.ShipTooltipBallisticsMenu(this.shipIconContainer, this.gamedata.turn, true, this.selectedShip);
             menu.addButton("selectShip",
-                function (this: FirePhaseStrategy) {
+                function (this: ShipTooltipMenu) { // called with the menu as this
                     return this.selectedShip !== ship;
                 },
                 function (this: FirePhaseStrategy) {
@@ -215,7 +216,7 @@ export function createFirePhaseStrategy(BasePhaseStrategy: PhaseStrategyConstruc
                 let menu = new window.ShipTooltipFireMenu(this.selectedShip, ship, this.gamedata.turn);
                 let ballisticsMenu = new window.ShipTooltipBallisticsMenu(this.shipIconContainer, this.gamedata.turn, true, this.selectedShip);
                 menu.addButton("selectShip",
-                    function (this: FirePhaseStrategy) {
+                    function (this: ShipTooltipMenu) { // called with the menu as this
                         return this.selectedShip !== ship;
                     },
                     function (this: FirePhaseStrategy) {

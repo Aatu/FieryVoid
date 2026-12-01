@@ -643,7 +643,7 @@ return {
 		return out;
 	},
 
-	beginsWith: function beginsWith(list: Any, prefix: Any, count?: Any) {
+	beginsWith: function beginsWith(list: Any, prefix: Any, count: number) {
 		if (prefix.length < count || list.length < count) return false;
 		for (let i = 0; i < count; i++) {
 			if (list[i] !== prefix[i]) return false;

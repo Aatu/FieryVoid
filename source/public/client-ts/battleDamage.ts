@@ -162,7 +162,7 @@ return {
 	        critDesc has never heard of it and the row read as `OutputReduced1` instead of
 	        "Output altered by -1" (user report 2026-08-08).
 	     3. the raw class name, which is what SystemInfo falls back to as well. */
-	critLabel: function critLabel(type?: Any, critDesc?: Any, param?: number | null): string {
+	critLabel: function critLabel(type: string, critDesc?: Any, param?: number | null): string {
 		let spec = window.battleDamage.PARAM_CRITICALS[type];
 		if (spec) return spec.label + ' ' + (parseInt(param, 10) || 0);
 		if (critDesc && critDesc[type]) return critDesc[type];
@@ -297,7 +297,7 @@ return {
 
 	/* {label, limit, param, transient} for one critical class, from whichever catalogue
 	   has been fetched (they all carry the same global `meta`). */
-	critMeta: function critMeta(type?: Any): CritMeta | null {
+	critMeta: function critMeta(type: string): CritMeta | null {
 		return type ? (window.battleDamage.critMetaIndex[type] || null) : null;
 	},
 

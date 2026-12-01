@@ -17,6 +17,7 @@ type Any = any;
 import type { CriticalEntry, DamageEntry, FireOrder, PowerEntry } from './entries';
 import type { PhpMap } from './ship';
 import type { ShipSystem } from '../model/shipSystem';
+import type { Ship } from '../model/ship';
 
 export interface ShipSystemData {
     systems?: ShipSystem[] | PhpMap<ShipSystem>; // fighter craft only: the craft's weapons (array or id-keyed object)
@@ -34,29 +35,29 @@ export interface ShipSystemData {
     radius?: number;
     capacity?: number | string; // provisional: ammo magazines (parseInt); in no local data
     warLeaderOrder?: string | null; // client-set by officers.ts on the C&C: the War Leader's taunt / anticipate order
-    warLeaderPick?: Any; // client-set by officers.ts on the C&C: { ability, unit } or null
-    luckyOrder?: Any; // client-set by officers.ts on the C&C: the Lucky Captain's ability
+    warLeaderPick?: { ability: string; unit: number } | null; // client-set by officers.ts on the C&C
+    luckyOrder?: string | null; // client-set by officers.ts on the C&C: the Lucky Captain's ability
     rangeSetting: number; // mine controllers only; lobbyEnhancements adds to it unguarded in its name-checked branch
     jumpAccelerated?: boolean; // jump engines
     fleetCheckCategory?: string; // e.g. "Mapmaker Probes"
     shipsDocked?: DockedShipRecord[]; // docking bays
-    dockableShipClasses?: Any[];
+    dockableShipClasses?: string[];
     sharesDockedPower?: boolean;
     sharesDockedPowerIds?: number[];
     lcvDocked?: DockedLcvRecord | null; // LCV rails; null on blueprints and empty rails
-    stowedEdfRadius?: Any; // provisional: bays carrying an EDF Net (published by the server as a number string)
+    stowedEdfRadius?: number | string; // bays carrying an EDF Net (an int in the local data; the server may publish a numeric string)
     turnsloaded?: number; // weapons (required on Weapon); read in loops over all systems with a loading time
     // Read by the code, absent from the local data (client-set or rare): provisional.
-    autoCapacity?: Any;
-    combinesProngs?: Any;
-    maxAmount?: Any;
+    autoCapacity: number; // client-set on thrusters (movement.autoAssignThrust: getOutput), read unguarded there
+    combinesProngs?: boolean; // set true by some weapon classes
+    maxAmount?: number; // ammo launchers' missile count (confirm's ammo list); in no local data
     shipsAttaching?: AttachingShipRecord[]; // docking bays: the rides under way (HangarOps.php)
     pendingBayShipLaunchOrders?: BayShipOrder[]; // client-set: docking bays (hydrated from pendingBayShipLaunchOrder)
     pendingLcvLaunchOrders?: LcvShipOrder[]; // client-set: LCV rails (hydrated from pendingLcvLaunchOrder)
     critRollMod: number; // set by the ShipSystem constructor when the server omits it (0)
     abductionMaxPower?: number;
     active?: boolean;
-    allowedFighterClasses?: Any[];
+    allowedFighterClasses?: string[];
     alwaysoverloading?: boolean;
     ammunition: number; // ammunition-carrying systems only (GrapplingClaw...); lobbyEnhancements adds to it unguarded in its name-checked branch
     ancientJump?: boolean;
@@ -85,7 +86,7 @@ export interface ShipSystemData {
     defensiveType?: string;
     destroyed: boolean; // set by the ShipSystem constructor when the server omits it (false)
     direction: number; // thrusters only; read in thruster branches without a guard
-    directions?: Any[];
+    directions?: number[];
     displayName: string;
     edfDrain?: number;
     effectiveRadius?: number;
@@ -96,11 +97,11 @@ export interface ShipSystemData {
     exclusive?: boolean;
     extraoverloadshots?: number;
     fighter?: boolean;
-    fireControl?: Any[];
+    fireControl?: Any[]; // kept: null entries (a size class it cannot target) feed arithmetic and ~15 index reads; a later session
     fireControlArray?: Record<string, Any>;
     fireOrders: FireOrder[];
     firingMode?: number;
-    fixedFireControlModes?: Any[];
+    fixedFireControlModes?: number[];
     fixedPower?: boolean;
     flightExclusiveGroup?: string;
     hangarType?: string;
@@ -155,13 +156,13 @@ export interface ShipSystemData {
     reinforceAmount: number; // reinforcing systems only; read in their branches without a guard
     shots?: number;
     side?: string;
-    specialAbilities: Any[]; // set by the ShipSystem constructor when the server omits it ([])
+    specialAbilities: string[]; // // set by the ShipSystem constructor when the server omits it ([])
     specialHitChanceCalculation?: boolean;
     startArc: number; // TYPE-ODDITY: null on systems without an arc; read only for arc-bearing systems, without a guard
     storedCapacity?: number;
     stormDefence?: boolean;
     stowed?: boolean;
-    structureHomeLocation?: Any; // provisional: a location number, null, or [] (an empty PHP array)
+    structureHomeLocation?: number | number[] | null; // a location number, null, or a list of locations (blueprints; [] when empty)
     survivesStructureDestruction?: boolean;
     sustainedTarget?: Record<string, Any>;
     tailGun?: boolean;
@@ -177,15 +178,15 @@ export interface ShipSystemData {
     wideBeamFitted?: boolean;
 
     // read by generic code, defined only by some system classes
-    hasSpecialTargeting?: Any; // provisional: read by generic code, set by some subclasses
+    hasSpecialTargeting?: boolean; // set true by some subclasses
     individualNotesTransfer: string; // set by the ShipSystem constructor when the server omits it ("")
-    mode2FiredThisTurn?: Any; // provisional: read by generic code, set by some subclasses
+    mode2FiredThisTurn?: number; // supportWeapons' flare: the turn mode 2 fired, -1 otherwise
     pendingBayShipDockOrders?: BayShipOrder[]; // client-set: docking bays (hydrated from pendingBayShipDockOrder)
 
     // set by the client (never in the data)
-    _armourBoost?: Any; // provisional: client-set
-    channeled?: Any; // provisional: client-set
-    hyachThrusterCut?: Any; // provisional: client-set
+    _armourBoost?: number; // client-set: movement's last armour boost
+    channeled: number; // client-set on thrusters (movement.autoAssignThrust resets it before every read); required for the unguarded reads there
+    hyachThrusterCut?: number; // client-set: the thrust a Hyach cut took off boostEfficiency (undefined once restored)
     pendingBayShipDeployStartOrders?: BayShipOrder[]; // client-set
     pendingBayShipDeployStartOrdersDirty?: boolean; // client-set
     pendingBayShipDockOrdersDirty?: boolean; // client-set
@@ -201,7 +202,7 @@ export interface ShipSystemData {
     pendingLcvDeployStartOrdersDirty?: boolean; // client-set
     pendingLcvDockOrders?: PendingLcvDockOrder[]; // client-set
     pendingLcvDockOrdersDirty?: boolean; // client-set
-    reactivated?: Any; // provisional: client-set
+    reactivated?: boolean; // client-set
     // prototype fields (ShipSystem.prototype)
     draftStateKeys: Any[] | null; // prototype default null; classes that keep draft state set their own
     draftStatePhases: Any[] | null; // prototype default null; classes that keep draft state set their own
@@ -220,7 +221,7 @@ export interface WeaponData extends ShipSystemData {
     // optional on ShipSystemData, present on every weapon in the data
     damageType: string;
     defaultShots: number;
-    fireControl: Any[];
+    fireControl: Any[]; // see ShipSystemData.fireControl
     firingMode: number;
     intercept: number;
     loadingtime: number;
@@ -238,7 +239,7 @@ export interface WeaponData extends ShipSystemData {
     alwaysHideFireOrders?: boolean;
     animation: string;
     animationArray: Record<string, Any>;
-    animationColor: Any[];
+    animationColor: number[];
     animationColorArray: Record<string, Any>;
     animationExplosionScale: number;
     animationExplosionScaleArray: Record<string, Any>;
@@ -246,7 +247,7 @@ export interface WeaponData extends ShipSystemData {
     autoFireOnly?: boolean;
     autoHit?: boolean;
     ballisticIntercept?: boolean;
-    basicFC?: Any[];
+    basicFC?: number[];
     calledShotMod: number;
     canInterceptUninterceptable?: boolean;
     canModesIntercept?: boolean;
@@ -256,7 +257,7 @@ export interface WeaponData extends ShipSystemData {
     designedToRam?: boolean;
     distanceRange: number;
     doubleRangeIfNoLock?: boolean;
-    endArcArray: Any[];
+    endArcArray: number[];
     factionAge: number;
     firingModes: Record<string, Any>;
     freeintercept?: boolean;
@@ -284,20 +285,20 @@ export interface WeaponData extends ShipSystemData {
     specialPosNoLauncher?: boolean;
     specialRangeCalculation?: boolean;
     splitArcs?: boolean;
-    startArcArray: Any[];
+    startArcArray: number[];
     stowedArcStart?: number;
     targetsImmobile?: boolean;
     turnsloaded: number; // TYPE-ODDITY: null on some weapons in the data; read in arithmetic without a guard (null -> 0)
     useFlightEW?: boolean;
     useOEW?: boolean;
-    afterTargetingPass?: Any; // provisional: read by generic code, set by some subclasses
-    combinesProngs?: Any; // provisional: read by generic code, set by some subclasses
-    displaysOrdersInOwnMode?: Any; // provisional: read by generic code, set by some subclasses
-    misdeclaredOutcome?: Any; // provisional: read by generic code, set by some subclasses
-    multiModeHexIcon?: Any; // provisional: read by generic code, set by some subclasses
-    noTargetHexIcon?: Any; // provisional: read by generic code, set by some subclasses
-    usesCustomInterceptAllocation?: Any; // provisional: read by generic code, set by some subclasses
-    volleyAnimation?: Any; // provisional: read by generic code, set by some subclasses
+    afterTargetingPass?: (flight: Ship, target: Ship) => void; // MedLightningArrayFtr: a hook called once per targeting click
+    combinesProngs?: boolean; // set true by some subclasses
+    displaysOrdersInOwnMode?: boolean; // set true by some subclasses
+    misdeclaredOutcome?: string; // the Vorlon lightning weapons' text ('' on the prototype)
+    multiModeHexIcon?: boolean; // set true by some subclasses
+    noTargetHexIcon?: boolean; // read guarded; set by no client class
+    usesCustomInterceptAllocation?: boolean; // set true by some subclasses
+    volleyAnimation?: boolean; // set true by some subclasses
     // used by Weapon.prototype's own methods (through this): per-mode arrays and the values copied out of them
     autoFireOnlyArray?: Record<string, Any>; // map:24
     autoHitArray?: Any; // provisional: set per firing mode by updateFiringModeData
@@ -458,6 +459,7 @@ export interface HangarUsageEntry {
     fragment?: boolean; // part of a flight split across hangars
     occupancy?: HangarOccupancy[]; // how a docked flight spreads across hangars
     boxesPerCraft?: number; // set when not 1 (0.5, 2, ...)
+    unitSize?: number; // TYPE-ODDITY: hangarShared.boxesPerCraftForEntry falls back to it, but no server entry carries it (HangarOps uses the class)
     regenTurn?: number;
     cannotLaunch?: boolean;
 }
@@ -483,11 +485,13 @@ export interface PendingFlightOrder {
     count?: number;
 }
 
-/** A docking bay's queued ship order (dock, launch or deploy-start); `thrustLeft` on docks (bayShipOrderFor). */
+/** A docking bay's queued ship order (dock, launch or deploy-start); `thrustLeft` on docks (bayShipOrderFor). Orders queued
+ *  by the client carry `boxes` and `phpclass`; orders hydrated from the server's notes are `{shipId, thrustLeft?}` only
+ *  (DockingBay::cleanShipOrders), so the client looks those two up (bayOrderBoxes / bayOrderClass). */
 export interface BayShipOrder {
     shipId: number;
-    boxes: number;
-    phpclass: string;
+    boxes?: number;
+    phpclass?: string;
     thrustLeft?: number;
 }
 

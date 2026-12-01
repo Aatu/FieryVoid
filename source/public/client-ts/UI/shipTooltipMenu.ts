@@ -1,33 +1,51 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from '../model/ship';
+import type { ShipTooltip } from './ShipTooltip';
 type Any = any;
+
+/** A menu's own test for one of its buttons, called with the menu as `this`. */
+export type MenuCondition<M> = (this: M) => unknown;
+
+/** One button of a ship tooltip menu: the static `buttons` lists, addButton / addLeadingButton. The functions run with
+ *  the menu they are drawn into as `this`; the placement fields (label, kind, group, role) are read only by ShipTooltip. */
+export interface MenuButton<M = ShipTooltipMenu> {
+    className: string;
+    condition: MenuCondition<M> | MenuCondition<M>[] | null;
+    action: (this: M, isMaxClick: boolean, event?: unknown) => unknown; // a long press passes no event
+    info: string | ((this: M) => string);
+    label?: string | ((this: M) => string);
+    kind?: 'footer' | 'primary' | 'clear';
+    group?: string; // an EW stepper's EW type
+    role?: 'add' | 'remove';
+    supportsMaxClick?: boolean;
+}
 
 export interface ShipTooltipMenu {
     selectedShip: Ship; // TYPE-ODDITY: the phase strategy's selectedShip, null while nothing is selected
     targetedShip: Ship;
     turn: number;
-    leadingButtons: Any;
-    extraButtons: Any;
-    currentInfo: Any;
-    shipTooltip: Any;
-    renderTo(...args: Any[]): Any;
-    getVisibleButtons(...args: Any[]): Any;
-    bindAction(...args: Any[]): Any;
-    bindInfo(...args: Any[]): Any;
-    getAllButtons(...args: Any[]): Any;
-    isEmpty(...args: Any[]): Any;
-    addButton(...args: Any[]): Any;
-    addLeadingButton(...args: Any[]): Any;
+    leadingButtons: MenuButton[];
+    extraButtons: MenuButton[];
+    currentInfo: string;
+    shipTooltip: ShipTooltip | null; // set by renderTo
+    renderTo(parent: Any, shipTooltip: ShipTooltip): void;
+    getVisibleButtons(): MenuButton[];
+    bindAction(element: Any, buttonData: MenuButton, shipTooltip: ShipTooltip): void;
+    bindInfo(element: Any, menuElement: Any, info: string): void;
+    getAllButtons(...args: Any[]): Any; // subclasses return their own button lists
+    isEmpty(): boolean;
+    addButton(className: string, condition: MenuButton['condition'], action: MenuButton['action'], info: MenuButton['info']): void;
+    addLeadingButton(className: string, condition: MenuButton['condition'], action: MenuButton['action'], info: MenuButton['info']): void;
     [member: string]: Any;
 }
 
 export interface ShipTooltipMenuConstructor {
-    new (...args: Any[]): ShipTooltipMenu;
+    new (selectedShip: Ship, targetedShip: Ship, turn: number): ShipTooltipMenu;
     prototype: ShipTooltipMenu;
-    template: Any;
-    buttonTemplate: Any;
-    buttons: Any;
+    template: string;
+    buttonTemplate: string;
+    buttons: MenuButton[];
 }
 
 export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
@@ -62,7 +80,7 @@ export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
        Anything without them is drawn as a captioned tile. */
     ShipTooltipMenu.buttons = [{ className: "openSCS", condition: null, action: openSCS, info: "Open ship details", label: "Show ship details", kind: "footer" }];
 
-    ShipTooltipMenu.prototype.renderTo = function (this: ShipTooltipMenu, parent: Any, shipTooltip: Any) {
+    ShipTooltipMenu.prototype.renderTo = function (this: ShipTooltipMenu, parent: Any, shipTooltip: ShipTooltip) {
 
         //Keep a handle on the tooltip that drew this menu so an ACTION can ask for a redraw.
         //ShipTooltip.update() re-runs every button's condition list, which is the only way a
@@ -76,7 +94,7 @@ export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
 
         let menu = window.jQuery(ShipTooltipMenu.template);
 
-        this.getVisibleButtons().forEach(function (this: ShipTooltipMenu, buttonData: Any) {
+        this.getVisibleButtons().forEach(function (this: ShipTooltipMenu, buttonData: MenuButton) {
             let element = window.jQuery(ShipTooltipMenu.buttonTemplate);
             element.addClass(buttonData.className);
             this.bindAction(element, buttonData, shipTooltip);
@@ -104,12 +122,12 @@ export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
        condition throws out of here and takes the whole card with it - every predicate must be
        null-safe ([[arch_tooltip_menu_null_selection]]). */
     ShipTooltipMenu.prototype.getVisibleButtons = function (this: ShipTooltipMenu) {
-        return this.getAllButtons().filter(function (this: ShipTooltipMenu, buttonData: Any) {
+        return this.getAllButtons().filter(function (this: ShipTooltipMenu, buttonData: MenuButton) {
             if (!buttonData.condition) {
                 return true;
             }
 
-            let conditions = ([] as Any[]).concat(buttonData.condition);
+            let conditions = ([] as MenuCondition<ShipTooltipMenu>[]).concat(buttonData.condition);
             return conditions.every(function (this: ShipTooltipMenu, condition) {
                 return condition.call(this);
             }, this);
@@ -119,7 +137,7 @@ export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
     /* Bind one button exactly as renderTo always has: click, right-click max and the 500ms touch
        long press (supportsMaxClick), plus the four touch properties. The ship card binds every
        stepper, tile and button it places through this (SHIP_TOOLTIP_REDESIGN_PLAN.md §5.1). */
-    ShipTooltipMenu.prototype.bindAction = function (this: ShipTooltipMenu, element: Any, buttonData: Any, shipTooltip: Any) {
+    ShipTooltipMenu.prototype.bindAction = function (this: ShipTooltipMenu, element: Any, buttonData: MenuButton, shipTooltip: ShipTooltip) {
         element.css({
             'touch-action': 'manipulation',
             '-webkit-touch-callout': 'none',
@@ -130,7 +148,7 @@ export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
     };
 
     //The hover line under the buttons: this button's info while the pointer rests on it.
-    ShipTooltipMenu.prototype.bindInfo = function (this: ShipTooltipMenu, element: Any, menuElement: Any, info: Any) {
+    ShipTooltipMenu.prototype.bindInfo = function (this: ShipTooltipMenu, element: Any, menuElement: Any, info: string) {
         element.on('mouseover', getMouseOver.call(this, menuElement, info));
         element.on('mouseout', mouseOut.bind(this, menuElement));
     };
@@ -140,30 +158,30 @@ export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
     };
 
     ShipTooltipMenu.prototype.isEmpty = function (this: ShipTooltipMenu) {
-        return this.getAllButtons().filter(function (this: ShipTooltipMenu, buttonData: Any) {
-            let conditions = ([] as Any[]).concat(buttonData.condition);
+        return this.getAllButtons().filter(function (this: ShipTooltipMenu, buttonData: MenuButton) {
+            let conditions = ([] as Array<MenuCondition<ShipTooltipMenu> | null>).concat(buttonData.condition);
             return conditions.every(function (this: ShipTooltipMenu, condition) {
-                return condition.call(this);
+                return (condition as MenuCondition<ShipTooltipMenu>).call(this); // TYPE-ODDITY: a null condition (openSCS) throws here; isEmpty has no caller
             }, this);
         }).length > 0;
     };
 
-    ShipTooltipMenu.prototype.addButton = function (this: ShipTooltipMenu, className: Any, condition: Any, action: Any, info: Any) {
+    ShipTooltipMenu.prototype.addButton = function (this: ShipTooltipMenu, className: string, condition: MenuButton['condition'], action: MenuButton['action'], info: MenuButton['info']) {
         this.extraButtons.push({ className: className, condition: condition, action: action, info: info });
     };
 
     //Same as addButton but places the button to the LEFT of the static
     //base buttons (eg. openSCS). Use for phase-specific buttons that should
     //sit alongside the firing-phase action icons, not after them.
-    ShipTooltipMenu.prototype.addLeadingButton = function (this: ShipTooltipMenu, className: Any, condition: Any, action: Any, info: Any) {
+    ShipTooltipMenu.prototype.addLeadingButton = function (this: ShipTooltipMenu, className: string, condition: MenuButton['condition'], action: MenuButton['action'], info: MenuButton['info']) {
         this.leadingButtons.push({ className: className, condition: condition, action: action, info: info });
     };
 
     let LONG_PRESS_MS = 500;
 
-    function bindButton(this: ShipTooltipMenu, element: Any, shipTooltip: Any, action: Any, supportsMaxClick?: Any) {
+    function bindButton(this: ShipTooltipMenu, element: Any, shipTooltip: ShipTooltip, action: MenuButton['action'], supportsMaxClick?: boolean) {
         let self = this;
-        let longPressTimer: Any = null;
+        let longPressTimer: ReturnType<typeof setTimeout> | null = null;
         let suppressNextClick = false;
 
         function clearLongPress() {
@@ -216,7 +234,7 @@ export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
 
     //The event rides along as a second argument for an action that anchors something to its button (the fighter
     //mission dropdown); every other action ignores it. A long press calls its action with no event.
-    function onClick(this: ShipTooltipMenu, shipTooltip: Any, action: Any, isMaxClick: boolean, event: Any) {
+    function onClick(this: ShipTooltipMenu, shipTooltip: ShipTooltip, action: MenuButton['action'], isMaxClick: boolean, event: Any) {
         event.preventDefault();
         event.stopPropagation();
         action.call(this, isMaxClick, event);
@@ -232,7 +250,7 @@ export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
         window.jQuery(".info", menu).html("");
     }
 
-    function getMouseOver(this: ShipTooltipMenu, menu: Any, info: Any) {
+    function getMouseOver(this: ShipTooltipMenu, menu: Any, info: string) {
         return function (this: ShipTooltipMenu) {
             this.currentInfo = info;
             window.jQuery(".info", menu).html(info);

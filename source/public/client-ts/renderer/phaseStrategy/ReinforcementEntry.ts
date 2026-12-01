@@ -1451,7 +1451,7 @@ export function createReinforcementEntry() {
         let potentialHosts = (openerArrives ? [opener] : []).concat(riders);
         let HS = window.HangarShared;
 
-        function canHost(host?: Any, ship?: Any) {
+        function canHost(host: Any, ship: Ship) {
             if (!HS || !host || host.id == ship.id || !Array.isArray(host.systems)) return false;
             return host.systems.some(function (sys: Any) {
                 if (!sys) return false;

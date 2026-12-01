@@ -9,7 +9,7 @@
 import { legacyBareGlobal } from '../legacyCompat';
 import type { Ship, ShipBlueprint } from '../model/ship';
 import type { Fighter, ShipSystem } from '../model/shipSystem';
-import { firstOf, getSystemArray, itemAt, valuesOf } from '../model/accessors';
+import { firstOf, getFighters, getSystemArray, itemAt, valuesOf } from '../model/accessors';
 import type { ShipLevelRow } from '../types/officers';
 import type { HangarUsageEntry } from '../types/system';
 
@@ -4793,10 +4793,10 @@ return {
             });
         }
 
-        function countActiveCraftInFlight(flight: Any) {
+        function countActiveCraftInFlight(flight: ShipBlueprint) {
             if (!Array.isArray(flight.systems)) return 0;
             let n = 0;
-            flight.systems.forEach(function (ftr: Fighter) {
+            getFighters(flight).forEach(function (ftr: Fighter) {
                 if (window.shipManager.systems.isDestroyed(flight, ftr)) return;
                 // Stage S (S-d): a CUT OFF integrated fighter lost its structure tether and
                 // can never land/reabsorb, so it isn't dockable — exclude it from the max
