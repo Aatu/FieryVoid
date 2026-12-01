@@ -1,6 +1,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Point } from '../types/geometry';
+import { firstElement } from '../model/accessors';
 type Any = any;
 
 /* JUMP_GATES_PLAN.md STAGE 3 - THE FIXED JUMP GATE SIGNAL PANEL.
@@ -154,7 +155,7 @@ return {
         //click-away discard and close the panel from under the finger.
         window.jQuery('#gateSignalUI div, #gateSignalUI button, #gateSignalUI .gateSignalButton').on('mousedown touchend touchmove', cancelEvent);
         window.jQuery('#gateSignalUI div, #gateSignalUI button, #gateSignalUI .gateSignalButton').on('mouseup touchend touchmove', cancelEvent);
-        ui[0].addEventListener('contextmenu', function (e: Any) {
+        firstElement(ui).addEventListener('contextmenu', function (e) {
             e.preventDefault();
         }, true);
 

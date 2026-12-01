@@ -1052,7 +1052,7 @@ export function createReinforcementEntry() {
             //Re-resolved from gamedata rather than from the captured row, and the declaration
             //re-read off the live object: both can have been replaced by a poll while the dialog
             //was open, and acting on a discarded copy would silently do nothing at all.
-            let live = window.gamedata.getShip(id);
+            let live = window.gamedata.getShip(id as string); // a radio's value: a string
             if (!live) { highlight(null); e.remove(); return; }
 
             /* ⭐ THE GATE BRANCH (Stage 8), TAKEN FIRST AND RETURNING. A gate fails isMine() by
@@ -1133,7 +1133,7 @@ export function createReinforcementEntry() {
             let id = window.$("input[name='reinforcementOpener']:checked", e).val();
             if (id === undefined) return;
 
-            let live = window.gamedata.getShip(id);
+            let live = window.gamedata.getShip(id as string); // a radio's value: a string
             if (!live) { highlight(null); e.remove(); return; }
 
             let doorway = window.gamedata.isJumpGate(live) ? !!gateDoorway(live)
@@ -1684,7 +1684,7 @@ export function createReinforcementEntry() {
             let chosen: Any = {};
             window.$(".reinforcementRider:checked", e).each(function (this: Any) { chosen[window.$(this).val()] = true; });
             let speeds: Any = {};
-            window.$(".reinforcementSpeed", e).each(function (this: Any) { speeds[window.$(this).attr("data-shipid")] = window.$(this).val(); });
+            window.$(".reinforcementSpeed", e).each(function () { speeds[window.$(this).attr("data-shipid") as string] = window.$(this).val(); }); // TYPE-ODDITY: every .reinforcementSpeed carries data-shipid
             e.remove();
 
             //A legacy opener's berths must all fit TOGETHER, in list order, exactly as the arrival will

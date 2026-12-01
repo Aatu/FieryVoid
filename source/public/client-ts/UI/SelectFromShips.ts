@@ -1056,14 +1056,14 @@ export function createSelectFromShips(): HexPickerConstructor {
             header.prepend(window.jQuery('<button type="button" class="fv-hexpicker__back"></button>')
                 .append(window.jQuery('<span class="fv-hexpicker__backcaret" aria-hidden="true"></span>').text('‹'))
                 .append(window.jQuery('<span></span>').text(this.ships.length + ' ' + unitWord + ' in hex'))
-                .on('click', function (e: Any) {
+                .on('click', function (e) {
                     e.stopPropagation();
                     self.showList();
                 }));
         }
 
         let close = window.jQuery('<button type="button" class="fv-hexpicker__close" aria-label="Close">✕</button>')
-            .on('click', function (e: Any) {
+            .on('click', function (e) {
                 e.stopPropagation();
                 self.close();
             });
@@ -1082,7 +1082,7 @@ export function createSelectFromShips(): HexPickerConstructor {
                     .attr('role', 'menuitem')
                     .attr('tabindex', '-1')
                     .append(window.jQuery('<span class="fv-hexpicker__actionlabel"></span>').text(action.label))
-                    .on('click', function (e: Any) {
+                    .on('click', function (e) {
                         e.stopPropagation();
                         action.onActivate();
                     });
@@ -1162,7 +1162,7 @@ export function createSelectFromShips(): HexPickerConstructor {
             .append(window.jQuery('<span class="fv-hexpicker__fold"></span>').text(folded ? '▶' : '▼'))
             .append(window.jQuery('<span></span>').text(group.label))
             .append(window.jQuery('<span class="fv-hexpicker__groupcount"></span>').text(group.count))
-            .on('click', function (e: Any) {
+            .on('click', function (e) {
                 e.stopPropagation();
                 let before = self.captureBox();
                 self.foldedGroups[group.category] = !self.foldedGroups[group.category];
@@ -1283,7 +1283,7 @@ export function createSelectFromShips(): HexPickerConstructor {
         let details = window.jQuery('<button type="button" class="fv-hexpicker__details"></button>')
             .attr('tabindex', '-1')
             .attr('aria-label', 'Open ship details')
-            .on('click', function (e: Any) {
+            .on('click', function (e) {
                 e.stopPropagation();
                 self.phaseStrategy.onShipRightClicked(ship, self.payload);
             });
@@ -1342,7 +1342,7 @@ export function createSelectFromShips(): HexPickerConstructor {
             self.phaseStrategy.onMouseOutShips(ship, self.payload);
         });
 
-        row.on('contextmenu', function (e: Any) {
+        row.on('contextmenu', function (e) {
             //Always swallow it, so the browser's own context menu never appears over the card.
             e.preventDefault();
             e.stopPropagation();
@@ -1374,7 +1374,7 @@ export function createSelectFromShips(): HexPickerConstructor {
         row.append(buildIni(descriptor, this.sheet));
         row.append(window.jQuery('<span class="fv-hexpicker__expand"></span>').text('Show ' + item.members.length));
 
-        row.on('click', function (e: Any) {
+        row.on('click', function (e) {
             e.stopPropagation();
             let before = self.captureBox();
             self.expandedRuns[item.id] = true;
@@ -1553,7 +1553,7 @@ export function createSelectFromShips(): HexPickerConstructor {
     // left/right/bottom and a drag would fight the safe-area inset — the fix for that is
     // to UNPIN it on the first real movement (below) rather than to refuse the gesture,
     // since a bottom sheet you cannot move is exactly as obstructive as a card you cannot.
-    function bindHeaderDrag(this: HexPicker, handle: Any) {
+    function bindHeaderDrag(this: HexPicker, handle: JQuery<HTMLElement>) {
         let self = this;
         let origin: Any = null;
 
@@ -1621,7 +1621,7 @@ export function createSelectFromShips(): HexPickerConstructor {
     //  Touch parity — "press to preview, lift to select"
     // =========================================================================
 
-    function bindTouch(this: HexPicker, row: Any, ship: Any) {
+    function bindTouch(this: HexPicker, row: JQuery<HTMLElement>, ship: Any) {
         let self = this;
 
         row.on('pointerdown', function (e: Any) {
@@ -1764,7 +1764,7 @@ export function createSelectFromShips(): HexPickerConstructor {
 
         //Only claim keys while focus is actually inside the card, so a player who has
         //clicked back onto the map keeps every normal shortcut.
-        if (!window.jQuery.contains(this.element[0], document.activeElement)
+        if (!window.jQuery.contains(this.element[0], document.activeElement as Element) // activeElement may be null: jQuery.contains then answers false
             && document.activeElement !== this.element[0]) {
             return;
         }

@@ -1374,7 +1374,7 @@ return {
     //Not sure what this one is for, not used as far as I can see... - DK
     construcGamedata2: function construcGamedata2() {
 
-        let tidyships = window.jQuery.extend(true, {}, window.gamedata.ships);
+        let tidyships: Any = window.jQuery.extend(true, {}, window.gamedata.ships); // a deep copy into a plain object: data without the ships' prototypes (not a Ship; this function is unused)
 
         for (let i in tidyships) {
             let ship = tidyships[i];

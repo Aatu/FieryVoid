@@ -288,7 +288,8 @@ function widen(p) {
     return p;
 }
 const imports = (name) => { const base = name.replace(/\[\]$/, ''); return exported.has(base) ? [{ type: base, from: exported.get(base) }] : []; };
-const known = (p) => { const base = p.replace(/(\[\])+$/, ''); return ['string', 'number', 'boolean', 'null'].includes(base) || exported.has(base) || DOM.test(base); };
+const JQ = /^JQuery(\.\w+)?(<.*>)?$/; // @types/jquery's global types (types session 29): a set, an event
+const known = (p) => { const base = p.replace(/(\[\])+$/, ''); return ['string', 'number', 'boolean', 'null'].includes(base) || exported.has(base) || DOM.test(base) || JQ.test(base); };
 const out = []; const report = []; const tally = {};
 for (const c of cands) {
     const list = obs.get(c.id);

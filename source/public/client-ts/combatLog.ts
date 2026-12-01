@@ -9,7 +9,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { ShipSystem, Weapon } from './model/shipSystem';
 import type { FireOrder } from './types/entries';
-import { getSystemArray, getSystemAt, items, valuesOf } from './model/accessors';
+import { getSystemArray, getSystemAt, itemAt, items, valuesOf } from './model/accessors';
 import type { Ship } from './model/ship';
 type Any = any;
 
@@ -1254,7 +1254,7 @@ export function registerCombatLogBootstrap(): void {
             //Two controls, one state - see the note in combatLog.php. Only one of them is ever
             //on screen, but both are painted so a viewport change never shows a stale one.
             window.$("#combatLogSort").val(window.combatLog.sortMode);
-            window.$("#combatLogSortSeg .fv-log-chip").each(function (this: Any) {
+            window.$("#combatLogSortSeg .fv-log-chip").each(function () {
                 window.$(this).attr("aria-pressed", window.$(this).data("sort") === window.combatLog.sortMode ? "true" : "false");
             });
             window.combatLog.syncSideControl();
@@ -1292,7 +1292,7 @@ export function registerCombatLogBootstrap(): void {
         window.$("#combatLogMineOnly").on("click", function (this: Any) { applySide('mine'); });
         window.$("#combatLogEnemyOnly").on("click", function (this: Any) { applySide('enemy'); });
 
-        window.$("#combatLogHitsOnly").on("click", function (this: Any) {
+        window.$("#combatLogHitsOnly").on("click", function () {
             window.combatLog.hitsOnly = !window.combatLog.hitsOnly;
             window.$(this).attr("aria-pressed", window.combatLog.hitsOnly ? "true" : "false");
             window.combatLog.savePrefs();
@@ -1312,14 +1312,14 @@ export function registerCombatLogBootstrap(): void {
         /* A long damage list starts folded (Stage 2f). Clicking anywhere in the entry opens
            it, except on a ship name - those are marked up as links and will one day behave
            like ones. */
-        window.$("#combatLogContainer").on("click", ".logentry.collapsible", function (this: Any, e: Any) {
+        window.$("#combatLogContainer").on("click", ".logentry.collapsible", function (this: Any, e) {
             if (window.$(e.target).closest(".shiplink").length) return;
             window.$(this).toggleClass("collapsed");
         });
 
         /* Left / right step turns WHILE THE PANEL HAS FOCUS - never globally, so the map keeps
            its own arrow keys, and never while the player is typing in the find box. */
-        window.$(document).on("keydown", function (this: Any, e: Any) {
+        window.$(document).on("keydown", function (e) {
             if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
             let panel = document.getElementById("logcontainer");
             if (!panel || !document.activeElement || !panel.contains(document.activeElement)) return;
@@ -1333,7 +1333,7 @@ export function registerCombatLogBootstrap(): void {
     });
 
     window.jQuery(function () {   //legacy: $(function ...); the same function on the page
-        window.$(document).on('mouseenter touchstart', '.intercept-tooltip', function (this: Any, e: Any) {
+        window.$(document).on('mouseenter touchstart', '.intercept-tooltip', function (this: Any, e) {
             let tooltip = window.$('#custom-intercept-tooltip');
             if (!tooltip.length) {
                 tooltip = window.$('<div id="custom-intercept-tooltip" class="custom-intercept-tooltip"></div>').appendTo('body');
@@ -1343,16 +1343,16 @@ export function registerCombatLogBootstrap(): void {
             let $header = window.$('<div class="hctt-header"></div>').text(lines[0] || '');
             tooltip.empty().append($header);
             for (let i = 1; i < lines.length; i++) {
-                tooltip.append(window.$('<div class="hctt-row"></div>').html(lines[i]));
+                tooltip.append(window.$('<div class="hctt-row"></div>').html(itemAt(lines, i)));
             }
             let rect = this.getBoundingClientRect();
-            let topPos = rect.top - tooltip.outerHeight() - 5;
+            let topPos = rect.top - (tooltip.outerHeight() as number) - 5; // TYPE-ODDITY: outerHeight/outerWidth are undefined on an empty set (NaN here); the element exists
             if (topPos < 0) topPos = rect.bottom + 5;
-            let leftPos = rect.left + rect.width / 2 - tooltip.outerWidth() / 2;
+            let leftPos = rect.left + rect.width / 2 - (tooltip.outerWidth() as number) / 2;
             if (leftPos < 0) leftPos = 5;
-            if (leftPos + tooltip.outerWidth() > window.innerWidth) leftPos = window.innerWidth - tooltip.outerWidth() - 5;
+            if (leftPos + (tooltip.outerWidth() as number) > window.innerWidth) leftPos = window.innerWidth - (tooltip.outerWidth() as number) - 5;
             tooltip.css({ top: topPos + 'px', left: leftPos + 'px' }).show();
-        }).on('mouseleave touchend touchmove', '.intercept-tooltip', function (this: Any, e: Any) {
+        }).on('mouseleave touchend touchmove', '.intercept-tooltip', function (this: Any, e) {
             window.$('#custom-intercept-tooltip').hide();
         });
     });

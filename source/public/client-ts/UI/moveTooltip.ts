@@ -16,7 +16,7 @@ export const moveTooltipHTML = `
 export function registerMoveTooltipBootstrap(): void {
     // Movement tooltip (movetooltip) functionality
     window.jQuery(function() {
-        window.jQuery(".movement-icon").hover(function(this: Any) {
+        window.jQuery(".movement-icon").hover(function() {
             // On hover, display the tooltip with the movement name
             let movementType = window.jQuery(this).data('movement-type');
             let tooltip = window.jQuery(window.moveTooltipHTML);
@@ -37,8 +37,8 @@ export function registerMoveTooltipBootstrap(): void {
 
             // Set tooltip position
             tooltip.css({
-                "top": window.jQuery(this).offset().top - 30 + "px",  // Positioning slightly above the icon
-                "left": window.jQuery(this).offset().left + "px"
+                "top": (window.jQuery(this).offset() as JQuery.Coordinates).top - 30 + "px",  // Positioning slightly above the icon
+                "left": (window.jQuery(this).offset() as JQuery.Coordinates).left + "px"
             }).appendTo('body').fadeIn();
 
         }, function() {
@@ -47,7 +47,7 @@ export function registerMoveTooltipBootstrap(): void {
         });
 
         // Optional: Adjust tooltip position dynamically when moving mouse over the icon
-        window.jQuery(".movement-icon").mousemove(function(event: Any) {
+        window.jQuery(".movement-icon").mousemove(function(event) {
             window.jQuery("#movetooltip").css({
                 "top": event.pageY - 30 + "px",
                 "left": event.pageX + "px"

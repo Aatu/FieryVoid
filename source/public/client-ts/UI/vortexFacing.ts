@@ -2,6 +2,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Point } from '../types/geometry';
 import type { Weapon } from '../model/shipSystem';
+import { firstElement } from '../model/accessors';
 type Any = any;
 
 /* JUMP_POINTS_PLAN.md STAGE 2b - THE VORTEX FACING CONTROL.
@@ -107,7 +108,7 @@ return {
         //a press on a button also reads as a map click - which would run the click-away discard.
         window.jQuery('#vortexFacingUI div').on('mousedown touchend touchmove', cancelEvent);
         window.jQuery('#vortexFacingUI div').on('mouseup touchend touchmove', cancelEvent);
-        ui[0].addEventListener('contextmenu', function (e: Any) {
+        firstElement(ui).addEventListener('contextmenu', function (e) {
             e.preventDefault();
         }, true);
 

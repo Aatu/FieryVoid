@@ -896,7 +896,7 @@ return {
 				return;
 			}
 			onSuccess(response);
-		}).fail(function (xhr: Any, status: Any) {
+		}).fail(function (xhr, status) {
 			onFailure(status === "timeout" ? "The server took too long to answer." : "The server could not be reached.");
 		});
 	},
@@ -946,7 +946,7 @@ return {
 		let top = 130;
 		let banner = window.$("#infowindow");
 		if (banner.length && banner.is(":visible")) {
-			top = (parseFloat(banner.css("top")) || 130) + banner.outerHeight() + 6;
+			top = (parseFloat(banner.css("top")) || 130) + (banner.outerHeight() as number) + 6; // TYPE-ODDITY: outerHeight/outerWidth are undefined on an empty set (NaN here); the element exists
 		}
 
 		clearTimeout(window.savedOrders.noticeTimer);

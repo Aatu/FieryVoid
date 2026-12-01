@@ -28,7 +28,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from '../model/ship';
 import type { CriticalEntry, FireOrder } from '../types/entries';
-import { valuesOf } from '../model/accessors';
+import { firstElement, valuesOf } from '../model/accessors';
 import type { Fighter, ShipSystem } from '../model/shipSystem';
 type Any = any;
 
@@ -1619,7 +1619,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         return section;
     }
 
-    function applyFold(section: Any, folded?: Any) {
+    function applyFold(section: JQuery<HTMLElement>, folded?: Any) {
         let button = section.children('.fv-shipcard__mh').children('.fv-shipcard__fold');
         let title = button.children('.fv-shipcard__foldt').text();
         section.toggleClass('fv-shipcard__sec--folded', folded);
@@ -1678,7 +1678,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         let type = EW_TYPE[row.type] || { label: row.type, icon: 'DEW', color: row.type };
         let element = window.jQuery('<div class="fv-shipcard__ewr"></div>').attr('data-ew', row.type);
         //One colour per row (round 3, user 2026-11-10): the label AND its −/+ buttons wear it.
-        element[0].style.setProperty('--ew-color', ewColor(type.color));
+        firstElement(element).style.setProperty('--ew-color', ewColor(type.color));
         element.append(iconImg(type.icon, 'fv-shipcard__ewi'));
         element.append(window.jQuery('<span class="fv-shipcard__ewl"></span>').text(type.label).attr('title', type.full || type.label));
         element.append(window.jQuery('<span class="fv-shipcard__vb"></span>')
@@ -1937,7 +1937,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         return (typeof buttonData.info === 'function') ? buttonData.info.call(menu) : buttonData.info;
     }
 
-    function tileButton(this: ShipTooltip, buttonData?: Any, menuElement?: Any) {
+    function tileButton(this: ShipTooltip, buttonData: Any, menuElement: JQuery<HTMLElement>) {
         let menu = this.menu;
         let caption = captionOf(buttonData, menu);
         let info = infoOf(buttonData, menu);

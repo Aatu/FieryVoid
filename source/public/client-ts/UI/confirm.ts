@@ -9,7 +9,7 @@
 import { legacyBareGlobal } from '../legacyCompat';
 import type { Ship, ShipBlueprint } from '../model/ship';
 import type { Fighter, ShipSystem } from '../model/shipSystem';
-import { firstOf, getFighters, getSystemArray, itemAt, valuesOf } from '../model/accessors';
+import { firstElement, firstOf, getFighters, getSystemArray, itemAt, valuesOf } from '../model/accessors';
 import type { ShipLevelRow } from '../types/officers';
 import type { HangarUsageEntry } from '../types/system';
 
@@ -205,12 +205,12 @@ return {
         // If it's built-in and NOT free, but included in base cost, it should have been in pristineBaseCost.
 
         // Iterate over all missile/ammo options
-        window.$(".confirm .selectAmount").each(function (this: Any) {
+        window.$(".confirm .selectAmount").each(function () {
             let $amt = window.$(this);
             let firingMode = $amt.data("firingMode");
 
             // Check if it's a missile option (has firingMode and NOT an enhancement)
-            if (typeof firingMode !== 'undefined' && !$amt.hasClass("shpenh0") && !/shpenh\d+/.test($amt.attr('class'))) {
+            if (typeof firingMode !== 'undefined' && !$amt.hasClass("shpenh0") && !/shpenh\d+/.test($amt.attr('class') as string)) { // TYPE-ODDITY: attr('class') is undefined on an element without one: test() then sees "undefined"
                 let amount = $amt.data("value") || 0;
                 let cost = $amt.data("cost") || 0;
                 let launchers = $amt.data("launchers") || 0;
@@ -273,7 +273,7 @@ return {
         let dialog = target.closest(".confirm");
         if (!dialog.length) dialog = window.$(".confirm");
         let rows: ShipLevelRow[] = [];
-        window.$(".selectAmount", dialog).each(function (this: Any) {
+        window.$(".selectAmount", dialog).each(function () {
             let amount = window.$(this);
             if (typeof amount.data("enhPrice") === 'undefined') return;
             rows.push({ id: amount.data("enhID"), count: amount.data("count") || 0, price: amount.data("enhPrice") || 0,
@@ -362,7 +362,7 @@ return {
         let officer = window.officers.get(target.data("enhID"));
         if (!officer || !officer.mixesWith) return 0;
         let taken = 0;
-        window.$(".selectAmount", target.closest(".confirm")).each(function (this: Any) {
+        window.$(".selectAmount", target.closest(".confirm")).each(function () {
             if (this !== target[0] && window.officers.mixes(target.data("enhID"), window.$(this).data("enhID"))) taken += window.$(this).data("count") || 0;
         });
         return taken;
@@ -373,10 +373,10 @@ return {
     clampGrantedRows: function clampGrantedRows(this: Any) {
         if (!window.officers) return;
         let ship: Any = null; // a Ship, assigned inside the jQuery callback below (narrowing can't follow it)
-        window.$(".confirm .selectAmount").each(function (this: Any) { if (!ship) ship = window.$(this).data("dialogRules") || null; });
+        window.$(".confirm .selectAmount").each(function () { if (!ship) ship = window.$(this).data("dialogRules") || null; });
         if (!ship || !ship.officerGrants) return;
         let rows = (window.confirm as Any).dialogRows(window.$(".confirm"));
-        window.$(".confirm .selectAmount").each(function (this: Any) {
+        window.$(".confirm .selectAmount").each(function () {
             let target = window.$(this);
             let grant = window.officers.grantOf(ship, target.data("enhID"));
             if (!grant || !((target.data("count") || 0) > 0)) return;
@@ -396,7 +396,7 @@ return {
     refreshOfficerRows: function refreshOfficerRows(this: Any, e?: Any) {
         if (!window.officers) return;
         let ruled: Any[] = [];
-        (e ? window.$(".selectAmount", e) : window.$(".confirm .selectAmount")).each(function (this: Any) { if (window.$(this).data("dialogRules")) ruled.push(window.$(this)); });
+        (e ? window.$(".selectAmount", e) : window.$(".confirm .selectAmount")).each(function () { if (window.$(this).data("dialogRules")) ruled.push(window.$(this)); });
         if (!ruled.length) return; //nothing here answers to a fleet rule or a grant
         let rows = (window.confirm as Any).dialogRows(e || window.$(".confirm"));
         ruled.forEach(function (target) {
@@ -407,7 +407,7 @@ return {
 
     //the open dialog's Ramming Prow row (empty for a unit that is offered none), and the prows bought on it
     dialogProwRow: function dialogProwRow(this: Any) {
-        return window.$(".confirm .selectAmount").filter(function (this: Any) { return window.$(this).data("enhID") === 'RAM_PROW'; });
+        return window.$(".confirm .selectAmount").filter(function () { return window.$(this).data("enhID") === 'RAM_PROW'; });
     },
     dialogProws: function dialogProws() {
         let prow = (window.confirm as Any).dialogProwRow();
@@ -437,11 +437,11 @@ return {
         let prows = (window.confirm as Any).dialogProws();
         let carriers = (window.confirm as Any).ordnanceSize(parseInt(window.$(".fighterAmount", dialog).html(), 10) || 1);
         let fitted = prows > 0 && carriers === 0; //nothing left to carry ordnance
-        let rows = window.$(".selectAmount", dialog).filter(function (this: Any) {
+        let rows = window.$(".selectAmount", dialog).filter(function () {
             return /^(AMMO_|MINE_)/.test(String(window.$(this).data("enhID"))) || window.$(this).closest(".buyMissileRow").length > 0;
         });
         if (!rows.length) return;
-        rows.each(function (this: Any) {
+        rows.each(function () {
             let amount = window.$(this);
             let row = amount.closest(".buyRow");
             if (fitted) {
@@ -542,7 +542,7 @@ return {
         e.stopPropagation();
 
         let flightSize = window.$(".fighterAmount");
-        let current = flightSize.html();
+        let current = flightSize.html() as Any; // TYPE-ODDITY: the size cell's text, compared with numbers and floored (JS coerces it)
         let max = flightSize.data("maxSize"); //(window.confirm as Any).addBuyFlightSizeRow
 
         if (current < max) {
@@ -560,7 +560,7 @@ return {
         e.stopPropagation();
 
         let flightSize = window.$(".fighterAmount");
-        let current = flightSize.html();
+        let current = flightSize.html() as Any; // TYPE-ODDITY: the size cell's text, compared with numbers and floored (JS coerces it)
 
         if (current > 6) { //allow 1-6 in flight, then by 3s!	
             flightSize.html(Math.floor(current) - 3);
@@ -703,7 +703,7 @@ return {
         target.data('count', selected);
         setCost(selected); //0 for a free choice; overwrites the series seed either way
 
-        select.on("change", function (this: Any) {
+        select.on("change", function () {
             let idx = parseInt(window.$(this).val(), 10) || 0;
             target.data('count', idx);
             setCost(idx);
@@ -1273,7 +1273,7 @@ return {
         };
         window.$(".confirmcancel", e).on("click", cancel);
         window.$(".buyDialogClose", e).on("click", cancel);
-        e.on("keydown", function (ev: Any) {
+        e.on("keydown", function (ev) {
             if (ev.key !== "Escape") return;
             //an open "?" window closes first - the dialog only from the next Escape
             let help = window.$('.buyHelp[aria-expanded="true"]', e)[0];
@@ -1292,7 +1292,7 @@ return {
             (window.confirm as Any).closeBuyHelp(e);
             if (!wasOpen) (window.confirm as Any).openBuyHelp(this);
         });
-        e.on("click", function (ev: Any) {
+        e.on("click", function (ev) {
             if (!window.$(ev.target).closest(".buyHelp, .buyHelpBubble").length) (window.confirm as Any).closeBuyHelp(e);
         });
         //Namespaced and replaced on every open, so dialogs opened one after another bind it once.
@@ -1370,7 +1370,7 @@ return {
     },
 
     closeBuyHelp: function closeBuyHelp(this: Any, e: Any) {
-        window.$('.buyHelp[aria-expanded="true"]', e).each(function (this: Any) {
+        window.$('.buyHelp[aria-expanded="true"]', e).each(function () {
             this.setAttribute("aria-expanded", "false");
             document.getElementById((this.getAttribute("aria-controls")) as Any)!.hidden = true;
         });
@@ -1474,11 +1474,11 @@ return {
             (window.confirm as Any).getTotalCost();
         };
 
-        window.$(".plusButton", item).on("click", function (ev: Any) {
+        window.$(".plusButton", item).on("click", function (ev) {
             ev.stopPropagation();
             set(current() + 1);
         });
-        window.$(".minusButton", item).on("click", function (ev: Any) {
+        window.$(".minusButton", item).on("click", function (ev) {
             ev.stopPropagation();
             set(current() - 1);
         });
@@ -1488,7 +1488,7 @@ return {
         });
         //Digits only while typing; an emptied box is left alone until the player moves on.
         input.on("input", function () {
-            let digits = input.val().replace(/[^0-9]/g, '');
+            let digits = (input.val() as string).replace(/[^0-9]/g, ''); // TYPE-ODDITY: a text input's .val() is a string (typed string | number | string[] | undefined)
             if (digits !== input.val()) input.val(digits);
             (window.confirm as Any).getTotalCost();
         });
@@ -1618,7 +1618,7 @@ return {
         let body = (window.confirm as Any).buySectionBody(e, 'officers');
         if (!window.$(".buyRow", body).length) return;
         if (ship.flight) {
-            let mixable = window.officers && window.$(".selectAmount", body).filter(function (this: Any) {
+            let mixable = window.officers && window.$(".selectAmount", body).filter(function () {
                 let officer = window.officers.get(window.$(this).data("enhID"));
                 return Boolean(officer && officer.mixesWith);
             }).length > 1;
@@ -1626,7 +1626,7 @@ return {
             return;
         }
         //a ship: one line per officer row refused because he is placed in a weapon already (officerBlock)
-        window.$(".selectAmount", body).each(function (this: Any) {
+        window.$(".selectAmount", body).each(function () {
             let reason = window.$(this).data("officerBlock");
             if (reason) window.$('<p class="buySectionNote buyOfficerNote"></p>').text(reason).prependTo(body);
         });
@@ -1648,13 +1648,13 @@ return {
             if (!liveNote.length) liveNote = window.$('<p class="buySectionNote buyOfficerNote buyOfficerLive"></p>').prependTo((window.confirm as Any).buySectionBody(dialog, 'officers'));
             liveNote.text(live);
             liveNote.removeClass("is-flash");
-            void liveNote[0].offsetWidth;
+            void firstElement(liveNote).offsetWidth;
             liveNote.addClass("is-flash");
             return true;
         }
         if (!target.data("officerBlock")) {
             if (!window.officers.isFighterOfficer(target.data("enhID"))) return false;
-            let taken = window.$(".selectAmount", dialog).filter(function (this: Any) {
+            let taken = window.$(".selectAmount", dialog).filter(function () {
                 let other = window.$(this);
                 return this !== target[0] && window.officers.isOfficerId(other.data("enhID")) && (other.data("count") || 0) > 0
                     && !window.officers.mixes(target.data("enhID"), other.data("enhID"));
@@ -1664,7 +1664,7 @@ return {
         let note = window.$(".buyOfficerNote", dialog);
         //restart the flash: drop the class, force a reflow, add it back
         note.removeClass("is-flash");
-        if (note.length) void note[0].offsetWidth;
+        if (note.length) void firstElement(note).offsetWidth;
         note.addClass("is-flash");
         return true;
     },
@@ -1682,10 +1682,9 @@ return {
         let missileOrder = Object.keys(missileOptions).sort(function (a, b) {
             return (window.confirm as Any).compareBuyRowNames(missileOptions[a][0], missileOptions[b][0]);
         });
-        for (let n = 0; n < missileOrder.length; n++) {
-            let i = missileOrder[n];
+        for (const i of missileOrder) { //was a counted loop over the keys (an array, no holes; n not used otherwise)
             //[name, maximum over the flight, cost each, launcher count, amount carried]
-            let missileOption = missileOptions[i!];
+            let missileOption = missileOptions[i];
             let max = Math.round(missileOption[1] / 6 / (missileOption[3] / 6));
             let initial = seed ? (missileOption[4] || 0) : 0;
 
@@ -1717,7 +1716,7 @@ return {
     /* Show the sections that were given rows - open, as buyDialogShell builds them; a section never
        starts folded (BUY_SECTIONS) - and the filter box, if there are enough rows to want one. */
     openBuySections: function openBuySections(this: Any, e: Any) {
-        let used = window.$(".buySection", e).filter(function (this: Any) {
+        let used = window.$(".buySection", e).filter(function () {
             return window.$(".buyRow", this).not(".is-unavailable").length > 0; //OFFICERS_PLAN.md Stage 38: a section of hidden rows only is not shown
         });
 
@@ -1753,7 +1752,7 @@ return {
 
     //Show only the section `key` (null = all of them); a picked section is shown open.
     pickBuyChip: function pickBuyChip(this: Any, e: Any, used: Any, key?: Any) {
-        window.$(".buyChip", e).each(function (this: Any) {
+        window.$(".buyChip", e).each(function () {
             let picked = key ? this.getAttribute("data-section") === key : this.getAttribute("data-chip") === "all";
             this.setAttribute("aria-pressed", picked ? "true" : "false");
         });
@@ -1782,7 +1781,7 @@ return {
         input.on("input", function () {
             (window.confirm as Any).filterBuyRows(e);
         });
-        input.on("keydown", function (ev: Any) {
+        input.on("keydown", function (ev) {
             //Escape empties a filled box - it only closes the window from an empty one.
             if (ev.key === "Escape" && input.val() !== "") {
                 ev.preventDefault();
@@ -1826,11 +1825,11 @@ return {
 
         e.toggleClass("is-filtering", filtering);
 
-        window.$(".buySection", e).filter(function (this: Any) { return !this.hidden; }).each(function (this: Any) {
+        window.$(".buySection", e).filter(function () { return !this.hidden; }).each(function () {
             let section = window.$(this);
             let rows = window.$(".buyRow", this);
 
-            rows.each(function (this: Any) {
+            rows.each(function () {
                 let name = (window.confirm as Any).buySearchText(window.$(".buyRowName", this).text());
                 window.$(this).toggleClass("is-filtered", !words.every(function (w: Any) { return name.indexOf(w) !== -1; }));
             });
@@ -1875,12 +1874,12 @@ return {
         window.$(".buyDialogBaseLabel", dialog).html('' + label);
         window.$(".buyDialogBaseCost", dialog).text((window.confirm as Any).formatBuyPts(base));
 
-        window.$(".buySection", dialog).each(function (this: Any) {
+        window.$(".buySection", dialog).each(function () {
             let rows = window.$(".buyRow", this);
             let taken = 0;
             let subtotal = 0;
 
-            rows.each(function (this: Any) {
+            rows.each(function () {
                 let amount = window.$(".selectAmount", this);
                 let isTaken = false;
                 let cost = 0;
@@ -2068,7 +2067,7 @@ return {
         (window.confirm as Any).addBuyEnhancementRows(e, ship, Boolean(existing), existing ? (window.confirm as Any).handleInputChangeEdit : (window.confirm as Any).handleInputChange);
         (window.confirm as Any).openBuySections(e);
 
-        window.$(".confirmok", e).on("click", function (this: Any) {
+        window.$(".confirmok", e).on("click", function () {
             let q = parseInt(window.$('#bulkQuantity', e).val());
 
             if (isNaN(q) || q < 1) q = 1;
@@ -2444,8 +2443,8 @@ return {
 
         // mousedown rather than click so holding the pointer down doesn't steal focus
         // from the field mid-edit, and so the arrow responds on press like a real spinner.
-        up.on('mousedown', function (ev: Any) { ev.preventDefault(); nudge(1); });
-        down.on('mousedown', function (ev: Any) { ev.preventDefault(); nudge(-1); });
+        up.on('mousedown', function (ev) { ev.preventDefault(); nudge(1); });
+        down.on('mousedown', function (ev) { ev.preventDefault(); nudge(-1); });
 
         stepper.insertAfter(field);
     },
@@ -2613,7 +2612,7 @@ return {
 
         window.$(".confirmok", e).on("click", function () {
             let results: Any = {};
-            window.$(".multiConfirmInput.main-input", e).each(function (this: Any) {
+            window.$(".multiConfirmInput.main-input", e).each(function () {
                 let id = window.$(this).data("id");
                 let val = parseInt(window.$(this).val());
                 let max = parseInt(window.$(this).attr("max"));
@@ -4117,7 +4116,7 @@ return {
                         updateBudgets();
                     }
                     function renumberSplit(this: Any) {
-                        splitRows.find('.launchSplitFlightLabel').each(function (this: Any, idx: Any) { window.$(this).text('Flight ' + (idx + 1)); });
+                        splitRows.find('.launchSplitFlightLabel').each(function (idx) { window.$(this).text('Flight ' + (idx + 1)); });
                     }
                     function addSplitRow(val: number) {
                         let srow = window.$('<div class="multi-value-row launchSplitFlightRow"></div>').appendTo(splitRows);
@@ -4227,7 +4226,7 @@ return {
         });
 
         // Wire direction selects.
-        container.find('.hangarDirSelect').on('change', function (this: Any) {
+        container.find('.hangarDirSelect').on('change', function () {
             let hid = parseInt(window.$(this).attr('data-hid'), 10);
             let val = parseInt(window.$(this).val(), 10);
             hangars.forEach(function (h: Any) { if (parseInt(h.id, 10) === hid) dirChoice.set(h, val); });
@@ -4452,7 +4451,7 @@ return {
         let autoLabel = splittable ? 'Total fighters' : 'Fighters to launch';
         window.$('<span class="multi-value-label"><span class="multi-value-name">' + autoLabel + '</span> <span class="multi-value-max">(Max: ' + pool + ')</span></span>').appendTo(autoRowIn);
         let autoInput = window.$('<input type="number" class="multi-value-input" value="' + pool + '" min="1" max="' + pool + '">').appendTo(autoRowIn);
-        autoInput.on("input change keyup", function (this: Any) {
+        autoInput.on("input change keyup", function () {
             let v = parseInt(window.$(this).val(), 10);
             if (v > pool) window.$(this).val(pool);
             if (v < 1 && window.$(this).val() !== "") window.$(this).val(1);
@@ -4478,7 +4477,7 @@ return {
             return manualInputs.length < pool && manualTotal() < pool;
         }
         function renumberRows(this: Any) {
-            flightRowsHolder.find('.bombFlightLabel').each(function (this: Any, idx: Any) {
+            flightRowsHolder.find('.bombFlightLabel').each(function (idx) {
                 window.$(this).text('Flight ' + (idx + 1));
             });
         }
@@ -4541,7 +4540,7 @@ return {
         });
         refreshManual();
 
-        autoChk.on("change", function (this: Any) {
+        autoChk.on("change", function () {
             if (window.$(this).is(":checked")) { autoSection.show(); manualSection.hide(); }
             else { autoSection.hide(); manualSection.show(); refreshManual(); }
         });
@@ -4717,14 +4716,14 @@ return {
         // the aggregate across all rows can never exceed flightCount.
         function updateDockCaps(this: Any) {
             let total = 0;
-            container.find('.multi-value-row').each(function (this: Any) {
+            container.find('.multi-value-row').each(function () {
                 let r = window.$(this).data('rowData');
                 if (!r) return;
                 total += Math.max(0, parseInt(window.$('.dockCount', this).val() || 0, 10));
             });
             $allocLabel.text(total);
             $allocLabel.css('color', total > flightCount ? '#ff6666' : '');
-            container.find('.multi-value-row').each(function (this: Any) {
+            container.find('.multi-value-row').each(function () {
                 let $row = window.$(this);
                 let r = $row.data('rowData');
                 if (!r) return;
@@ -4742,7 +4741,7 @@ return {
             // any prior queued entry for this flight (cancel path).
             let newOrdersByHangar = new Map();
             allRows.forEach(function (r) { newOrdersByHangar.set(r.hangar, 0); });
-            container.find('.multi-value-row').each(function (this: Any) {
+            container.find('.multi-value-row').each(function () {
                 let $row = window.$(this);
                 let r = $row.data('rowData');
                 if (!r) return;                     // instructions / total rows
@@ -6326,7 +6325,7 @@ return {
             chk.prop('checked', canStruct && !!rd.transferOnStructure);
             chk.prop('disabled', !canStruct);
             if (canStruct) {
-                chk.on('change', function (this: Any) { rd.transferOnStructure = window.$(this).is(':checked'); });
+                chk.on('change', function () { rd.transferOnStructure = window.$(this).is(':checked'); });
             }
             // Label depends on whether the box is usable: HCV+ rows can opt into
             // structure-loss transfer ("Transfer on structure loss"); sub-HCV rows
@@ -6347,7 +6346,7 @@ return {
             if (!rd.isInitial && !transferLocked && idx === rows.length - 1) {
                 window.$('<span class="hBlasterRemove" title="Remove this hop and re-route from the previous target">✕ Remove</span>')
                     .appendTo(row)
-                    .on('click', function (ev: Any) {
+                    .on('click', function (ev) {
                         ev.stopPropagation();
                         rows.pop();
                         renderRows();
@@ -6520,7 +6519,7 @@ return {
             let dy = ev.clientY - naturalMid;
             drag.pointerStartY = ev.clientY - dy;            //so subsequent dy stays consistent
             drag.rowEl.style.transform = 'translateY(' + dy + 'px)';
-            listHolder.children('.hBlasterRow').each(function (this: Any, i: Any) {
+            listHolder.children('.hBlasterRow').each(function (i) {
                 window.$(this).find('.hBlasterOrderNo').text((i + 1) + '.');
             });
         }

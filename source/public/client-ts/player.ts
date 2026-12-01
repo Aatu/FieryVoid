@@ -11,7 +11,7 @@ export const playerManager = {
         return false;
     },
 
-    getPlayerInSlot: function getPlayerInSlot(slot: Slot): { id: unknown; name: unknown } {
+    getPlayerInSlot: function getPlayerInSlot(slot: Slot): { id: Slot['playerid']; name: Slot['playername'] } {
         return { id: slot.playerid, name: slot.playername };
     },
 

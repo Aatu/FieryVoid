@@ -513,14 +513,14 @@ return {
   syncControls: function syncControls(this: Any) {
     let briefing = (window.declarations.GlobalContent == 'Briefing');
 
-    window.$("#declSide .fv-log-chip").each(function (this: Any) {
+    window.$("#declSide .fv-log-chip").each(function () {
       window.$(this).attr("aria-pressed", window.$(this).data("side") === window.declarations.GlobalSide ? "true" : "false");
     });
-    window.$("#declContent .fv-log-chip").each(function (this: Any) {
+    window.$("#declContent .fv-log-chip").each(function () {
       window.$(this).attr("aria-pressed", window.$(this).data("content") === window.declarations.GlobalContent ? "true" : "false");
     });
     window.$("#declBriefing").attr("aria-pressed", briefing ? "true" : "false");
-    window.$("#declDisplay .fv-log-chip").each(function (this: Any) {
+    window.$("#declDisplay .fv-log-chip").each(function () {
       window.$(this).attr("aria-pressed", window.$(this).data("display") === window.declarations.GlobalDisplay ? "true" : "false");
     });
 

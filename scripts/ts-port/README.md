@@ -149,3 +149,10 @@ parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
    `Any` back on the entries the compiler objects to (the nearest entry whose function spans the error line and whose
    name is on it), round after round; prints the errors it can't pin on an entry, for a fix by hand. Then remove
    `import type` names left unused.
+26. `python3 scripts/ts-port/untype-this.py` (types session 29) - drops `this: Any` from function expressions written as
+   call arguments (jQuery `.each` / `.filter` / `.on` callbacks, which type `this` as the element) where TypeScript
+   infers a real `this`. Same loop as 21: remove every candidate's annotation, put a same-line probe after its `{`
+   (fails when `this` is `any` / `unknown`, or implicit through an untyped receiver: TS2683), run tsc on both
+   tsconfigs, put back the innermost candidate spanning each error line, repeat until clean, then write without probes
+   and check again. Only `this: Any` text is removed. Restores every file if it stops on an error it can't pin. Rerun
+   it after receivers get typed (session 29: 70 of 124).

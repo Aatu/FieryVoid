@@ -113,6 +113,11 @@ export function firstOf<L>(list: L): ElementOf<L> {
     return (list as unknown as ElementOf<L>[])[0] as ElementOf<L>;
 }
 
+/** The first DOM element of a jQuery set: what `$set[0]` returned. TYPE-ODDITY: undefined on an empty set. */
+export function firstElement<T>(set: ArrayLike<T>): T {
+    return set[0] as T;
+}
+
 /** One entry of a list by a for...in key: what `list[key]` returned. TYPE-ODDITY: undefined for a missing key. */
 export function itemAt<L>(list: L, key: number | string): ElementOf<L> {
     return (list as unknown as Record<string, ElementOf<L>>)[key as string] as ElementOf<L>;

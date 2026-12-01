@@ -127,9 +127,9 @@ describe.each(Object.keys(PAGES) as Page[])('%s page', (page) => {
         }
         vi.spyOn(console, 'info').mockImplementation(() => {});
         const jQueryBefore = window.jQuery;
-        window.jQuery = () => undefined; // gameOptions registers a ready handler while loading
+        window.jQuery = (() => undefined) as unknown as JQueryStatic; // gameOptions registers a ready handler while loading
         const dollarBefore = window.$;
-        window.$ = () => ({ on: () => undefined }); // fleetList.js binds $(document).on(...) while loading
+        window.$ = (() => ({ on: () => undefined })) as unknown as JQueryStatic; // fleetList.js binds $(document).on(...) while loading
         window.THREE = createFakeRenderer().THREE; // webglSprite builds THREE objects while loading
         window.AssetManager = LOAD_STUBS.AssetManager; // ShipIcon asks it for image paths while loading
         (window as unknown as { Animation: unknown }).Animation = BrowserAnimation; // the browser's built-in, until Animation.js replaces it
@@ -169,9 +169,9 @@ it('every published global has the same name / constructor name as the legacy on
     (window as unknown as { Animation: unknown }).Animation = BrowserAnimation;
     document.body.innerHTML = '<script id="spriteVertexShader"></script><script id="spriteFragmentShader"></script>';
     const jQueryBefore = window.jQuery;
-    window.jQuery = () => undefined;
+    window.jQuery = (() => undefined) as unknown as JQueryStatic;
     const dollarBefore = window.$;
-    window.$ = () => ({ on: () => undefined }); // fleetList.js binds $(document).on(...) while loading
+    window.$ = (() => ({ on: () => undefined })) as unknown as JQueryStatic; // fleetList.js binds $(document).on(...) while loading
     const ts = { Animation: BrowserAnimation, addEventListener: () => undefined } as Record<string, unknown>; // a window has the browser's built-in Animation, and docViewer's init listens on it
     loadPortedFiles(files, ts as unknown as Window);
     window.jQuery = jQueryBefore;
@@ -199,9 +199,9 @@ it('no remaining legacy file .call()s or .apply()s a ported constructor that bec
     (window as unknown as { Animation: unknown }).Animation = BrowserAnimation;
     document.body.innerHTML = '<script id="spriteVertexShader"></script><script id="spriteFragmentShader"></script>';
     const jQueryBefore = window.jQuery;
-    window.jQuery = () => undefined;
+    window.jQuery = (() => undefined) as unknown as JQueryStatic;
     const dollarBefore = window.$;
-    window.$ = () => ({ on: () => undefined }); // fleetList.js binds $(document).on(...) while loading
+    window.$ = (() => ({ on: () => undefined })) as unknown as JQueryStatic; // fleetList.js binds $(document).on(...) while loading
     const ts = { Animation: BrowserAnimation, addEventListener: () => undefined } as Record<string, unknown>; // a window has the browser's built-in Animation, and docViewer's init listens on it
     loadPortedFiles(Object.keys(pageFiles('game')), ts as unknown as Window);
     window.jQuery = jQueryBefore;

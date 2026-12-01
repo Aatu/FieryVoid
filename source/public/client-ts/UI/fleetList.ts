@@ -2,6 +2,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from '../model/ship';
 import type { Slot } from '../types/gamedata';
+import { firstElement } from '../model/accessors';
 type Any = any;
 
 //Stage 9: look up the per-flight pointCost of a stored craft's phpclass from
@@ -688,7 +689,7 @@ return {
            which is each phase's own answer to "could the player have selected this by
            clicking it on the board?", so a row can neither declare a fire order nor jump the
            movement sequence. Same flag the confirm-dialog ship links already pass. */
-        window.$(".clickable", fleetlistentry).on("click", function (e: Any) {
+        window.$(".clickable", fleetlistentry).on("click", function (e) {
             window.fleetListManager.doScrollToShip(e, { select: true });
         });
     },
@@ -1103,7 +1104,7 @@ return {
         let visibleUnits = 0;
         let visibleFleets = 0;
 
-        body.children(".fleetlistentry").each(function (this: Any) {
+        body.children(".fleetlistentry").each(function () {
             let block = window.$(this);
             let blockTeam = parseInt(block.attr("data-team"), 10) || 0;
 
@@ -1113,7 +1114,7 @@ return {
             }
 
             let shown = 0;
-            block.find(".fleetlistline").not(".fleetlisthead").each(function (this: Any) {
+            block.find(".fleetlistline").not(".fleetlisthead").each(function () {
                 let line = window.$(this);
                 let hide = false;
                 if (onMap) {
@@ -1179,19 +1180,19 @@ return {
         let key = window.fleetListManager.sortKey;
         let dir = window.fleetListManager.sortDir;
 
-        window.$("#fleetListBody .fleetlist").each(function (this: Any) {
+        window.$("#fleetListBody .fleetlist").each(function () {
             let list = window.$(this);
             let rows = list.children(".fleetlistline").not(".fleetlisthead");
             if (rows.length < 2) return;
 
             let arr = rows.get();
-            for (let i = 0; i < arr.length; i++) {
-                if (arr[i].getAttribute("data-ord") === null) arr[i].setAttribute("data-ord", i);
+            for (const [i, row] of arr.entries()) { //was a counted loop; String(i) is what setAttribute made of the number
+                if (row.getAttribute("data-ord") === null) row.setAttribute("data-ord", String(i));
             }
 
-            let ord = function (el: Any) { return parseInt(el.getAttribute("data-ord"), 10) || 0; };
+            let ord = function (el: HTMLElement) { return parseInt(el.getAttribute("data-ord"), 10) || 0; };
 
-            arr.sort(function (a: Any, b: Any) {
+            arr.sort(function (a, b) {
                 if (!key) return ord(a) - ord(b);
                 let r;
                 if (key === "ini") {
@@ -1271,13 +1272,13 @@ return {
 
         let $body = window.$(body);
 
-        $body.on("contextmenu", ".unitrow", function (this: Any, e: Any) {
+        $body.on("contextmenu", ".unitrow", function (this: Any, e) {
             e.preventDefault();
             window.fleetListManager.markLongPressFired();
             window.fleetListManager.openRowShipWindow(this);
         });
 
-        $body.on("click", ".rowinfo", function (this: Any, e: Any) {
+        $body.on("click", ".rowinfo", function (this: Any, e) {
             e.preventDefault();
             e.stopPropagation();
             window.fleetListManager.openRowShipWindow(window.$(this).closest(".unitrow").get(0));
@@ -1365,14 +1366,14 @@ return {
 
         //Reflow between the sweep above and the class below, so re-selecting a row that is
         //still mid-flash restarts the animation instead of doing nothing.
-        void line.get(0).offsetWidth;
+        void firstElement(line).offsetWidth;
         line.one("animationend", function () { line.removeClass("rowflash"); });
         line.addClass("rowflash");
 
-        if (window.$("#gameinfo").is(":visible") && line.get(0).scrollIntoView) {
+        if (window.$("#gameinfo").is(":visible") && firstElement(line).scrollIntoView) {
             //"nearest" so an already-visible row does not jump, and so the scroll stays
             //inside #fleetListBody rather than moving the page.
-            line.get(0).scrollIntoView({ block: "nearest" });
+            firstElement(line).scrollIntoView({ block: "nearest" });
         }
     },
 
@@ -1417,7 +1418,7 @@ window.$(function () {
     window.fleetListManager.initRowInteractions();
 
     window.$("#fleetOnMapOnly").attr("aria-pressed", window.fleetListManager.onMapOnly ? "true" : "false")
-        .on("click", function (this: Any) {
+        .on("click", function () {
             window.fleetListManager.onMapOnly = !window.fleetListManager.onMapOnly;
             window.$(this).attr("aria-pressed", window.fleetListManager.onMapOnly ? "true" : "false");
             window.fleetListManager.savePrefs();
@@ -1446,7 +1447,7 @@ window.$(function () {
 //e.currentTarget's .clickable class and data-shipid (jQuery points currentTarget at the
 //delegated match), so the confirm dialogs inherit its shouldBeHidden guard and its
 //docked-flight branch for free.
-window.$(document).on("click", ".confirm .ship-name.clickable", function (e: Any) {
+window.$(document).on("click", ".confirm .ship-name.clickable", function (e) {
     let dialog = window.$(e.currentTarget).closest(".confirm");
 
     //Close the dialog BEFORE scrolling, not after: PhaseStrategy.setSelectedShip bails out

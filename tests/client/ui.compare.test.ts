@@ -193,7 +193,7 @@ describe('gameOptions', () => {
         // jQuery, except that ready handlers are captured so the test decides when they run.
         const jq = function (this: unknown, ...args: unknown[]) {
             if (typeof args[0] === 'function') { readyHandlers.push(args[0] as () => void); return undefined; }
-            return window.jQuery(...args);
+            return (window.jQuery as unknown as (...a: unknown[]) => JQuery)(...args);
         };
         if (world === 'legacy') {
             const w = createLegacyWorld(['client/gameOptions.js'], {
@@ -209,7 +209,7 @@ describe('gameOptions', () => {
         window.gamedata = gamedata as unknown as Window['gamedata'];
         vi.spyOn(window, 'dispatchEvent').mockImplementation(((e: CustomEvent) => { log.push(['event', e.type, toPlain(e.detail)]); return true; }) as never);
         const realJQuery = window.jQuery;
-        window.jQuery = jq;
+        window.jQuery = jq as unknown as JQueryStatic;
         registerGameOptionsBootstrap();
         window.jQuery = realJQuery;
         return { options, gamedata, readyHandlers };
@@ -254,7 +254,7 @@ describe('gameOptions', () => {
             // Re-rendering must not bind a second change handler. Behaviour can't show a duplicate
             // (the second call sets the same value), so read jQuery's own event data.
             const panel = $('#gameOptionsList')[0];
-            const changeHandlers = panel ? (window.jQuery._data(panel, 'events')?.change?.length ?? 0) : null;
+            const changeHandlers = panel ? ((window.jQuery as unknown as { _data(el: Element, key: string): { change?: unknown[] } | undefined })._data(panel, 'events')?.change?.length ?? 0) : null;
 
             vi.restoreAllMocks();
             return {

@@ -527,7 +527,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        front of the number. An inline span is exactly as wide as its text, so the dots sit under
        the "45%" and nowhere else. .hitchange keeps the classes, the tooltip and the click handler,
        so the whole column stays clickable and the delegated hover still fires. */
-    function setChanceText($hitchance: Any, text: string) {
+    function setChanceText($hitchance: JQuery<HTMLElement>, text: string) {
         $hitchance.empty().append(window.jQuery('<span class="hitvalue"></span>').text(text));
     }
 
@@ -630,7 +630,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        again at CLICK time and declares on that: the row is re-rendered whenever the weapon
        selection changes (PhaseStrategy.onSystemDataChanged), but a row that has gone stale for any
        other reason must still do the right thing rather than fire on an answer minutes old. */
-    function makeInterceptable(this: ShipTooltipBallisticsMenu, $hitchance: Any, ready: boolean | undefined, member: IncomingBallistic, declare?: Any) {
+    function makeInterceptable(this: ShipTooltipBallisticsMenu, $hitchance: JQuery<HTMLElement>, ready: boolean | undefined, member: IncomingBallistic, declare?: Any) {
         if (ready) $hitchance.addClass('intercept-ready');
 
         $hitchance.on('click', function (this: ShipTooltipBallisticsMenu, e: Any) {
@@ -646,7 +646,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
 
     // The ▶ / ▼ toggle. Only a real group has anything to open; a single-shot row keeps an empty
     // span so its text still lines up with the grouped rows around it.
-    function renderDisclosure(this: ShipTooltipBallisticsMenu, rowElement: Any, groupKey: string, amount: number) {
+    function renderDisclosure(this: ShipTooltipBallisticsMenu, rowElement: JQuery<HTMLElement>, groupKey: string, amount: number) {
         let expand = window.jQuery(".ballexpand", rowElement);
 
         if (amount <= 1) {

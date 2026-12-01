@@ -2709,7 +2709,7 @@ return {
 		}
 		//under the passive notice the burn has just raised (savedOrders.showNotice places it below the phase banner)
 		let notice = window.$('#savedOrdersNotice');
-		let top = (notice.length && notice.css('display') !== 'none') ? (parseFloat(notice.css('top')) || 130) + notice.outerHeight() + 8 : 170;
+		let top = (notice.length && notice.css('display') !== 'none') ? (parseFloat(notice.css('top')) || 130) + (notice.outerHeight() as number) + 8 : 170; // TYPE-ODDITY: outerHeight/outerWidth are undefined on an empty set (NaN here); the element exists
 		clearTimeout(this.redlineClipTimer);
 		window.$(video).stop(true, true).css({ top: top + 'px', display: 'block', opacity: 0 });
 		video.src = clip.url || clip.src;

@@ -5,7 +5,7 @@ type Any = any;
 import { legacyBareGlobal } from './legacyCompat';
 import type { ShipBlueprint } from './model/ship';
 import type { LobbyWindow, Slot } from './types/gamedata';
-import { getSystemArray, getSystemAt, itemAt, valueAt, valuesOf } from './model/accessors';
+import { firstElement, getSystemArray, getSystemAt, itemAt, valueAt, valuesOf } from './model/accessors';
 
 // The lobby's own gamedata (types/gamedata.ts): shadows the global's TYPE only; no JS is emitted.
 declare const window: LobbyWindow;
@@ -873,7 +873,7 @@ return {
 	refreshFleetRow: function refreshFleetRow(this: Any, ship: ShipBlueprint) {
 		if (!ship) return;
 
-		let row = window.$(".ship.bought").filter(function (this: Any) {
+		let row = window.$(".ship.bought").filter(function () {
 			return window.$(this).data("shipindex") == ship.id;
 		});
 		if (!row.length) return;
@@ -1008,17 +1008,17 @@ return {
 			window.gamedata.populateFleetDropdown();
 		});
 
-		window.$(".showship", h).on("click", function (e: Any) {
+		window.$(".showship", h).on("click", function (e) {
 			window.gamedata.onShipContextMenu(ship.phpclass, ship.faction, ship.id, true);
 		});
 
 		//No .mine guard needed: editShip/copyShip send a bulk row to the bulk dialog and
 		//anything else to the ship one, so this binding is the same for every row.
-		window.$(".editship", h).on("click", function (e: Any) {
+		window.$(".editship", h).on("click", function (e) {
 			window.gamedata.editShip(ship);
 		});
 
-		window.$(".copyship", h).on("click", function (e: Any) {
+		window.$(".copyship", h).on("click", function (e) {
 			window.gamedata.copyShip(ship);
 		});
 
@@ -2481,7 +2481,7 @@ return {
 			h.appendTo("#fleet");
 		}
 
-		window.$(".ship.bought .remove").bind("click", function (this: Any, e: Any) {
+		window.$(".ship.bought .remove").bind("click", function (e) {
 			let id = window.$(this).closest(".ship").data('shipindex');
 
 			for (const [i, fleetShip] of Object.entries(window.gamedata.ships)) { // string keys and holes skipped, as for...in
@@ -2498,7 +2498,7 @@ return {
 			window.gamedata.populateFleetDropdown();
 		});
 
-		window.$("#fleet").off("click", ".showship").on("click", ".showship", function (this: Any, e: Any) {
+		window.$("#fleet").off("click", ".showship").on("click", ".showship", function (this: Any, e) {
 			let id = window.$(this).closest(".ship").data("shipindex");
 			for (const ship of Object.values(window.gamedata.ships || [])) {
 				if (ship.id == id) {
@@ -2509,7 +2509,7 @@ return {
 		});
 
 		//if (ship.mine) {
-		window.$("#fleet").off("click", ".editship").on("click", ".editship", function (this: Any, e: Any) {
+		window.$("#fleet").off("click", ".editship").on("click", ".editship", function (this: Any, e) {
 			let id = window.$(this).closest(".ship").data("shipindex");
 			for (const ship of Object.values(window.gamedata.ships || [])) {
 				if (ship.id == id) {
@@ -2519,7 +2519,7 @@ return {
 			}
 		});
 
-		window.$("#fleet").off("click", ".copyship").on("click", ".copyship", function (this: Any, e: Any) {
+		window.$("#fleet").off("click", ".copyship").on("click", ".copyship", function (this: Any, e) {
 			let id = window.$(this).closest(".ship").data("shipindex");
 			for (const ship of Object.values(window.gamedata.ships || [])) {
 				if (ship.id == id) {
@@ -2534,7 +2534,7 @@ return {
 		   parseServerData at page load, long before anything can be bought, so the handler is
 		   always in place by the time a row exists - and binding it only here means a row added
 		   by updateFleet cannot end up with two handlers and toggle twice. */
-		window.$("#fleet").off("click", ".reinforcetoggle").on("click", ".reinforcetoggle", function (this: Any, e: Any) {
+		window.$("#fleet").off("click", ".reinforcetoggle").on("click", ".reinforcetoggle", function (this: Any, e) {
 			window.gamedata.toggleReinforcement(window.$(this).closest(".ship").data("shipindex"));
 		});
 
@@ -2546,12 +2546,12 @@ return {
 		   control - the "Buy as Reinforcement" tick in the store's filter strip - because that
 		   writes the same checkbox without going through setBuyTarget. Bound on document rather
 		   than on #fleet: the checkbox lives in the store panel, nowhere near the fleet list. */
-		window.$("#fleet").off("click", ".fleet-group-header").on("click", ".fleet-group-header", function (this: Any, e: Any) {
+		window.$("#fleet").off("click", ".fleet-group-header").on("click", ".fleet-group-header", function (this: Any, e) {
 			window.gamedata.setBuyTarget(window.$(this).data("buytarget"));
 		});
 
 		window.$(document).off("change.buytarget", "#reinforcementModeToggle")
-			.on("change.buytarget", "#reinforcementModeToggle", function (e: Any) {
+			.on("change.buytarget", "#reinforcementModeToggle", function (e) {
 				window.gamedata.applyFleetGrouping();
 			});
 		//}
@@ -2781,12 +2781,12 @@ return {
 				entries.forEach(function (entry: Any) {
 					let index = window.gamedata.customSubgroups.findIndex((sub) => sub.test && sub.test.test(entry.faction));
 					if (index === -1) index = catchAll;
-					subBodies[index].children(".lb-fgroup-body").append(factionRow(entry));
+					itemAt(subBodies, index).children(".lb-fgroup-body").append(factionRow(entry));
 				});
 				//Listed alphabetically (user, Stage 5), whatever order the table above is in.
-				subBodies.slice().sort(function (a: Any, b: Any) {
+				subBodies.slice().sort(function (a, b) {
 					return a.find(".lb-fgroup-name").text().localeCompare(b.find(".lb-fgroup-name").text());
-				}).forEach(function (sub: Any) {
+				}).forEach(function (sub) {
 					if (sub.find(".lb-faction").length) body.append(sub);
 				});
 			}
@@ -2831,7 +2831,7 @@ return {
 		//In list order, whichever column each sits in now - as UNITS: a .lb-fgroup--keep group joins the
 		//unit of the group above it (pickerKeepWithPrevious), so no split can put a column top between them.
 		let units: Any[] = [];
-		holder.find(".lb-fgroup").filter(function (this: Any) { return !window.$(this).hasClass("lb-fgroup--sub"); }).each(function (this: Any) {
+		holder.find(".lb-fgroup").filter(function () { return !window.$(this).hasClass("lb-fgroup--sub"); }).each(function () {
 			if (window.$(this).hasClass("lb-fgroup--keep") && units.length) units[units.length - 1].push(this);
 			else units.push([this]);
 		});
@@ -2886,7 +2886,7 @@ return {
 		//All is every tier a chip names - as every tier chip ticked was, so a faction with no power
 		//rating yet still shows under none.
 		let tier = window.$(".tier-filter:checked").attr("data-tier") || "";
-		let tiers = tier !== "" ? [tier] : window.$(".tier-filter").map(function (this: Any) { return this.getAttribute("data-tier"); }).get().filter(Boolean);
+		let tiers = tier !== "" ? [tier] : window.$(".tier-filter").map(function () { return this.getAttribute("data-tier"); }).get().filter(Boolean);
 		let showCustom = window.$("#toggleCustom").is(":checked");
 		let onlyCustom = showCustom && window.$("#customSelect").val() === "showOnlyCustom";
 		let search = String(window.$("#factionSearch").val() || "").trim().toLowerCase();
@@ -2902,14 +2902,14 @@ return {
 			this.hidden = !visible;
 		});
 
-		list.find(".lb-fgroup").each(function (this: Any) {
-			let shown = window.$(this).find(".lb-faction").filter(function (this: Any) { return !this.hidden; }).length;
+		list.find(".lb-fgroup").each(function () {
+			let shown = window.$(this).find(".lb-faction").filter(function () { return !this.hidden; }).length;
 			this.hidden = shown === 0;
 			window.$(this).children(".lb-fgroup-head").find(".lb-fgroup-count").text(shown);
 		});
 
 		list.toggleClass("is-searching", search !== "");
-		let anyShown = list.find(".lb-faction").filter(function (this: Any) { return !this.hidden; }).length > 0;
+		let anyShown = list.find(".lb-faction").filter(function () { return !this.hidden; }).length > 0;
 		window.$("#factionListEmpty").prop("hidden", anyShown);
 
 		//The randomiser rolls from these rows: nothing to roll with none, and a roll the filters now
@@ -2929,19 +2929,19 @@ return {
 
 	rolledFactionRow: function rolledFactionRow(this: Any) {
 		if (window.gamedata.rolledFaction === null) return null;
-		return window.$("#factionList .lb-faction").filter(function (this: Any) {
+		return window.$("#factionList .lb-faction").filter(function () {
 			return this.getAttribute("data-faction") === window.gamedata.rolledFaction;
 		})[0] || null;
 	},
 
 	rollFaction: function rollFaction(this: Any) {
-		let rows = window.$("#factionList .lb-faction").filter(function (this: Any) { return !this.hidden; });
+		let rows = window.$("#factionList .lb-faction").filter(function () { return !this.hidden; });
 		if (!rows.length) return;
 		window.gamedata.showRolledFaction(rows[Math.floor(Math.random() * rows.length)]);
 	},
 
 	//Mark a rolled row and name it in the footer; null forgets the roll.
-	showRolledFaction: function showRolledFaction(row?: Any) {
+	showRolledFaction: function showRolledFaction(row?: HTMLElement | null) {
 		window.$("#factionList .lb-faction.is-rolled").removeClass("is-rolled");
 		window.gamedata.rolledFaction = row ? row.getAttribute("data-faction") : null;
 
@@ -2954,7 +2954,7 @@ return {
 
 		let tag = window.gamedata.factionTierTag(row.getAttribute("data-tier"));
 		text.empty().append("Rolled ",
-			window.$('<b class="lb-roll-name"></b>').text(window.gamedata.rolledFaction)
+			window.$('<b class="lb-roll-name"></b>').text(window.gamedata.rolledFaction as string) // the row's data-faction: every faction row has one (a null would only empty the tag, textContent = null)
 				.toggleClass("lb-roll-name--custom", row.getAttribute("data-custom") === "true"),
 			tag ? window.$('<span class="lb-faction-tag"></span>').text(tag) : null);
 
@@ -2973,7 +2973,7 @@ return {
 
 	//The picker row of the Store's faction reads "current".
 	markStoreFaction: function markStoreFaction(this: Any) {
-		window.$("#factionList .lb-faction").each(function (this: Any) {
+		window.$("#factionList .lb-faction").each(function () {
 			let current = this.getAttribute("data-faction") === window.gamedata.storeFaction;
 			window.$(this).toggleClass("is-current", current).attr("aria-current", current ? "true" : null);
 			let tag = window.gamedata.factionTierTag(this.getAttribute("data-tier"));
@@ -2989,10 +2989,10 @@ return {
 
 		//The Store's faction in view - its closed Custom sub-group opened if need be.
 		let current = window.$("#factionList .lb-faction.is-current");
-		if (!current.length || current[0].hidden) return;
+		if (!current.length || firstElement(current).hidden) return;
 		current.parents(".lb-fgroup.is-collapsed").removeClass("is-collapsed")
 			.children(".lb-fgroup-head").attr("aria-expanded", "true");
-		current[0].scrollIntoView({ block: "nearest" });
+		firstElement(current).scrollIntoView({ block: "nearest" });
 	},
 
 	//The Store's faction: null until one is picked.
@@ -3022,7 +3022,7 @@ return {
 		window.gamedata.storeFaction = faction;
 
 		let node = window.gamedata.storeFactionNode(faction);
-		window.$("#store").children(".lb-store-faction").each(function (this: Any) {
+		window.$("#store").children(".lb-store-faction").each(function () {
 			this.hidden = this !== node;
 		});
 
@@ -3053,7 +3053,7 @@ return {
 	//The faction's loaded ships are kept, hidden, as on any switch of faction.
 	clearStoreFaction: function clearStoreFaction(this: Any) {
 		window.gamedata.storeFaction = null;
-		window.$("#store").children(".lb-store-faction").each(function (this: Any) {
+		window.$("#store").children(".lb-store-faction").each(function () {
 			this.hidden = true;
 		});
 		window.gamedata.markStoreFaction();
@@ -3120,7 +3120,7 @@ return {
 			this.disabled = cat !== "" && !present[cat];
 		});
 
-		window.$("#store .lb-cat").each(function (this: Any) {
+		window.$("#store .lb-cat").each(function () {
 			let match = window.gamedata.storeCategory === null || this.getAttribute("data-cat") === window.gamedata.storeCategory;
 			this.hidden = !match;
 			if (match && window.gamedata.storeCategory !== null) {
@@ -3191,7 +3191,7 @@ return {
 		window.gamedata.initBriefToggle();
 		window.$("#lbSwitchFaction").on("click", window.gamedata.openFactionPicker);
 
-		window.$(".lb-modal").on("click", function (this: Any, e: Any) {
+		window.$(".lb-modal").on("click", function (e) {
 			if (e.target === this) window.gamedata.closeLobbyModal(this.id);
 		}).on("click", "[data-close]", function (this: Any) {
 			window.gamedata.closeLobbyModal(window.$(this).closest(".lb-modal").attr("id"));
@@ -3201,12 +3201,12 @@ return {
 		//otherwise close behind, or a <select>'s list is open (the picker's Show Customs), whose own
 		//Escape closes just the list. :open is not supported everywhere; where it is not, the
 		//browser's native list keeps its keys to itself anyway.
-		window.$(document).on("keydown.lbmodal", function (e: Any) {
+		window.$(document).on("keydown.lbmodal", function (e) {
 			if (e.key !== "Escape" || window.$(".confirm:visible").length) return;
 			try {
 				if (document.querySelector("select:open")) return;
 			} catch (err) { /* no :open */ }
-			let open = window.$(".lb-modal").filter(function (this: Any) { return !this.hidden; }).last();
+			let open = window.$(".lb-modal").filter(function () { return !this.hidden; }).last();
 			if (!open.length) return;
 			e.preventDefault();
 			window.gamedata.closeLobbyModal(open.attr("id"));
@@ -3238,10 +3238,10 @@ return {
 		});
 
 		//Enter in the search box picks the first faction it leaves.
-		window.$("#factionSearch").on("input", window.gamedata.filterFactionList).on("keydown", function (this: Any, e: Any) {
+		window.$("#factionSearch").on("input", window.gamedata.filterFactionList).on("keydown", function (this: Any, e) {
 			if (e.key !== "Enter") return;
 			e.preventDefault();
-			let first = window.$("#factionList .lb-faction").filter(function (this: Any) { return !this.hidden; }).first();
+			let first = window.$("#factionList .lb-faction").filter(function () { return !this.hidden; }).first();
 			if (this.value.trim() !== "" && first.length) first.trigger("click");
 		});
 
@@ -3252,7 +3252,7 @@ return {
 			body.stop(true, true).slideToggle(150);
 		});
 
-		window.$(".lb-cat-chip").on("click", function (this: Any) {
+		window.$(".lb-cat-chip").on("click", function () {
 			window.gamedata.showStoreCategory(this.getAttribute("data-cat"));
 		});
 
@@ -3420,7 +3420,7 @@ return {
 
 		let teams = window.gamedata.getLobbyTeams();
 		container.toggleClass("lb-teams-grid--multi", teams.length > 2);
-		container.find(".team-section").each(function (this: Any) {
+		container.find(".team-section").each(function () {
 			let team = parseInt(window.$(this).attr("data-team-id"), 10);
 			this.style.setProperty("--rail", "rgb(" + window.gamedata.getLobbyTeamColor(team)!.join(",") + ")");
 		});
@@ -3710,15 +3710,15 @@ return {
 		//Cost filter: hide anything that costs MORE than the figure typed. Read once,
 		//outside the per-ship loop, like the other two.
 		const costValue = parseInt(window.$("#costFilter").val(), 10);
-		const nameFilter = window.$("#nameFilter").val().toLowerCase().trim();
+		const nameFilter = (window.$("#nameFilter").val() as string).toLowerCase().trim(); // TYPE-ODDITY: a text input's .val() is a string
 		//Stage T7: a CPU player's slot - the units a CPU cannot fly are left out (data-cpu, storeShipRow)
 		const cpu = window.gamedata.cpuSlotSelected();
 
 		//Every faction the Store has loaded, shown or not, so a switch back finds it filtered.
-		window.$("#store .lb-store-faction").each(function (this: Any) {
+		window.$("#store .lb-store-faction").each(function () {
 			const $faction = window.$(this);
 
-			$faction.find(".ship").each(function (this: Any) {
+			$faction.find(".ship").each(function () {
 				const $ship = window.$(this);
 				const isCustom = $ship.data("custom") === true || $ship.data("custom") === "true";
 				const shipISD = parseInt($ship.data("isd"), 10);
@@ -3742,8 +3742,8 @@ return {
 
 			//A size category the filters have emptied is left out, header and all; the count is
 			//what is left in it.
-			$faction.find(".lb-cat").each(function (this: Any) {
-				const shown = window.$(this).find(".ship").filter(function (this: Any) {
+			$faction.find(".lb-cat").each(function () {
+				const shown = window.$(this).find(".ship").filter(function () {
 					return this.style.display !== "none";
 				}).length;
 				window.$(this).toggleClass("is-empty", shown === 0).find(".lb-cat-count").text(shown);
@@ -3822,7 +3822,7 @@ return {
 			teamTemplate.find(".team-number").text(teamId);
 			//In team order, whatever order the slots come in - a copied team's slots can be numbered
 			//below another team's. Colours are paintLobbyTeams' job.
-			let later = window.$("#lobbyTeamsContainer .team-section").filter(function (this: Any) {
+			let later = window.$("#lobbyTeamsContainer .team-section").filter(function () {
 				return parseInt(window.$(this).attr("data-team-id"), 10) > parseInt(teamId, 10);
 			}).first();
 			if (later.length) teamTemplate.insertBefore(later);
@@ -4344,7 +4344,7 @@ return {
 			   reinforcement:true would then be minted onto every FUTURE purchase of the class,
 			   silently. Exactly the hazard the pointCost line above exists for, and this branch
 			   fires only on a LOADED fleet, which is precisely the reinforcement-heavy case. */
-			delete standIn.reinforcement;
+			delete (standIn as { reinforcement?: unknown }).reinforcement; // a shallow copy of the ship; Ship types the flag as required
 			window.gamedata.setShipsFromFaction(ship.faction, [standIn]);
 			baseShip = window.gamedata.getShipByType(ship.phpclass);
 		}
@@ -4425,7 +4425,7 @@ return {
 			   reinforcement:true would then be minted onto every FUTURE purchase of the class,
 			   silently. Exactly the hazard the pointCost line above exists for, and this branch
 			   fires only on a LOADED fleet, which is precisely the reinforcement-heavy case. */
-			delete standIn.reinforcement;
+			delete (standIn as { reinforcement?: unknown }).reinforcement; // a shallow copy of the ship; Ship types the flag as required
 			window.gamedata.setShipsFromFaction(copiedShip.faction, [standIn]);
 			newShip = window.gamedata.getShipByType(copiedShip.phpclass);
 		}
@@ -4590,8 +4590,8 @@ return {
 				// get all selections of missiles
 				let missileOptions = window.$(".confirm .selectAmount");
 
-				for (let k = 0; k < missileOptions.length; k++) {
-					let firingMode = window.$(missileOptions[k]).data("firingMode");
+				for (const missileOption of missileOptions) { //was a counted loop over the jQuery set (k not used otherwise; jQuery iterates as an array)
+					let firingMode = window.$(missileOption).data("firingMode");
 
 					// divide the bought missiles over the missileArrays
 					let boughtAmount = window.$(".confirm .selectAmount." + firingMode).data("value");
@@ -4653,7 +4653,7 @@ return {
 			   reinforcement:true would then be minted onto every FUTURE purchase of the class,
 			   silently. Exactly the hazard the pointCost line above exists for, and this branch
 			   fires only on a LOADED fleet, which is precisely the reinforcement-heavy case. */
-			delete standIn.reinforcement;
+			delete (standIn as { reinforcement?: unknown }).reinforcement; // a shallow copy of the ship; Ship types the flag as required
 			window.gamedata.setShipsFromFaction(copiedShip.faction, [standIn]);
 			newShip = window.gamedata.getShipByType(copiedShip.phpclass);
 		}
@@ -4806,8 +4806,8 @@ return {
 				// get all selections of missiles
 				let missileOptions = window.$(".confirm .selectAmount");
 
-				for (let k = 0; k < missileOptions.length; k++) {
-					let firingMode = window.$(missileOptions[k]).data("firingMode");
+				for (const missileOption of missileOptions) { //was a counted loop over the jQuery set (k not used otherwise; jQuery iterates as an array)
+					let firingMode = window.$(missileOption).data("firingMode");
 
 					// divide the bought missiles over the missileArrays
 					let boughtAmount = window.$(".confirm .selectAmount." + firingMode).data("value");
@@ -4966,7 +4966,7 @@ return {
 			   reinforcement:true would then be minted onto every FUTURE purchase of the class,
 			   silently. Exactly the hazard the pointCost line above exists for, and this branch
 			   fires only on a LOADED fleet, which is precisely the reinforcement-heavy case. */
-			delete standIn.reinforcement;
+			delete (standIn as { reinforcement?: unknown }).reinforcement; // a shallow copy of the ship; Ship types the flag as required
 			window.gamedata.setShipsFromFaction(ship.faction, [standIn]);
 			baseShip = window.gamedata.getShipByType(ship.phpclass);
 		}
@@ -5060,8 +5060,8 @@ return {
 				// get all selections of missiles
 				let missileOptions = window.$(".confirm .selectAmount");
 
-				for (let k = 0; k < missileOptions.length; k++) {
-					let firingMode = window.$(missileOptions[k]).data("firingMode");
+				for (const missileOption of missileOptions) { //was a counted loop over the jQuery set (k not used otherwise; jQuery iterates as an array)
+					let firingMode = window.$(missileOption).data("firingMode");
 
 					// divide the bought missiles over the missileArrays
 					let boughtAmount = window.$(".confirm .selectAmount." + firingMode).data("value");

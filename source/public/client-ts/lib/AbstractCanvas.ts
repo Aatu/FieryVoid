@@ -1,5 +1,6 @@
 // Port of client/lib/AbstractCanvas.js (published as window.AbstractCanvas, a singleton).
 import { legacyPrototype } from '../legacyCompat';
+import { firstElement } from '../model/accessors';
 
 export class AbstractCanvas {
     create(width: number, height: number, debug?: boolean): HTMLCanvasElement {
@@ -17,8 +18,7 @@ export class AbstractCanvas {
             $(document.body).append(canvas);
         }
 
-        canvas = canvas[0];
-        return canvas;
+        return firstElement(canvas) as HTMLCanvasElement; //was `canvas = canvas[0]; return canvas;` (the variable changed kind)
     }
 }
 

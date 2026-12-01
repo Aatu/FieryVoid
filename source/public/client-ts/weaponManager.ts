@@ -748,7 +748,7 @@ return {
     // We bind locally rather than on document because the parent ShipTooltip
     // element calls stopPropagation() on mouseover/out, which would otherwise
     // eat the bubbled event before it reaches document.
-    attachHitChanceTooltipDelegation: function attachHitChanceTooltipDelegation($el: Any) {
+    attachHitChanceTooltipDelegation: function attachHitChanceTooltipDelegation($el: JQuery<HTMLElement>) {
         $el.off('.hitchance')
            .on('mouseenter.hitchance touchstart.hitchance', '.hit-chance-tooltip', window._showHitChanceTooltip)
            .on('mouseleave.hitchance touchend.hitchance touchmove.hitchance', '.hit-chance-tooltip', window._hideHitChanceTooltip);
@@ -970,7 +970,7 @@ return {
            never cut it, and on the row as data-count, which the ship card's Target button counts. */
         let groups: Any = {};
         let order: Any[] = [];
-        f.children('.tt-row').each(function (this: Any) {
+        f.children('.tt-row').each(function () {
             let key = this.outerHTML;
             if (groups[key]) {
                 groups[key].count++;
@@ -6289,11 +6289,11 @@ export function _showHitChanceTooltip(this: Any, e: Any) {
         tooltip.append(window.$('<div class="hctt-row"></div>').text(lines[i]!));
     }
     let rect = this.getBoundingClientRect();
-    let topPos = rect.top - tooltip.outerHeight() - 5;
+    let topPos = rect.top - (tooltip.outerHeight() as number) - 5; // TYPE-ODDITY: outerHeight/outerWidth are undefined on an empty set (NaN here); the element exists
     if (topPos < 0) topPos = rect.bottom + 5;
-    let leftPos = rect.left + rect.width / 2 - tooltip.outerWidth() / 2;
+    let leftPos = rect.left + rect.width / 2 - (tooltip.outerWidth() as number) / 2;
     if (leftPos < 0) leftPos = 5;
-    if (leftPos + tooltip.outerWidth() > window.innerWidth) leftPos = window.innerWidth - tooltip.outerWidth() - 5;
+    if (leftPos + (tooltip.outerWidth() as number) > window.innerWidth) leftPos = window.innerWidth - (tooltip.outerWidth() as number) - 5;
     tooltip.css({ top: topPos + 'px', left: leftPos + 'px' }).show();
 }
 export function _hideHitChanceTooltip() {

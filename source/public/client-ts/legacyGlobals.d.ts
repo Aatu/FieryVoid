@@ -1,3 +1,4 @@
+/// <reference types="jquery" />
 /**
  * Globals that are still defined by the legacy client (source/public/client) and called into by
  * ported TS code. They're loosely typed on purpose until Phase 2 of TYPESCRIPT_CLIENT_PLAN.md
@@ -25,8 +26,8 @@ declare global {
         /** client/lib/three.shim.bundle.js */
         THREE: LegacyAny;
         /** jQuery 4 (client/lib/jquery-4.0.0.min.js), loaded synchronously before everything. */
-        $: LegacyAny;
-        jQuery: LegacyAny;
+        $: JQueryStatic;
+        jQuery: JQueryStatic;
         /** client/UI/ShipTooltip.js */
         /** client/UI/fleetList.js */
         /** client/assetManager.js (its own deferred script, outside the legacy bundle) */
@@ -57,7 +58,26 @@ export {};
 // Legacy parses fields that are always numbers (`parseInt(ship.slot)`, `parseFloat(ship.pointCost)`), defensively;
 // JS converts the number to a string and back. Allow it here rather than casting at every call site.
 // TYPE-ODDITY: parseInt/parseFloat on number fields (types track, session 2).
+// Also jQuery's `.val()` (`string | number | string[] | undefined` in @types/jquery): legacy parses it as it comes
+// (`parseInt($input.val())`); an input's value is a string, a multi-select's a string array (parseInt stringifies it).
 declare global {
-    function parseInt(value: number | string | null | undefined, radix?: number): number;
+    function parseInt(value: number | string | string[] | null | undefined, radix?: number): number;
     function parseFloat(value: number | string | null | undefined): number;
+}
+
+// jQuery 4 (@types/jquery 4, types track session 29). Legacy calls the types reject but jQuery handles:
+// TYPE-ODDITY: `.html(number)` (flight sizes, missile counts, lobby points): jQuery appends the number as a text
+// node (domManip's buildFragment turns a non-object into `createTextNode`), the same text `.html(String(n))` gives.
+// TYPE-ODDITY: `.append(a, cond ? b : null)`: jQuery skips a null argument (domManip keeps `elem || elem === 0`).
+// TYPE-ODDITY: `.has($(this))`: jQuery's `has()` takes any jQuery set too (it runs `jQuery(target, this)`).
+// TYPE-ODDITY: `$(el)` with `el` possibly null (`document.activeElement`, a lookup's `[0] || null`): an empty set.
+declare global {
+    interface JQuery<TElement = HTMLElement> {
+        html(htmlString: number): this;
+        append(...contents: Array<JQuery.htmlString | JQuery.TypeOrArray<JQuery.Node | JQuery<JQuery.Node>> | null>): this;
+        has(contained: JQuery<any>): this; // eslint-disable-line @typescript-eslint/no-explicit-any
+    }
+    interface JQueryStatic {
+        <T extends Element>(element: T | null): JQuery<T>;
+    }
 }
