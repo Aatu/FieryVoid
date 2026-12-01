@@ -4,7 +4,7 @@ import type { Ship } from '../../../model/ship';
 import type { ShipSystem } from '../../../model/shipSystem';
 
 /** The proximity mine fields and methods this menu uses (model/weapon/aoe.js; SystemInfoButtons opens it for those classes only). */
-interface ProximityMineSystem extends ShipSystem {
+export interface ProximityMineSystem extends ShipSystem {
     allocatedShipTypes: Record<string, boolean>; // target type -> on (the constructor copies it into an object)
     setCurrShipType(type: string): void;
     canSet(): boolean;

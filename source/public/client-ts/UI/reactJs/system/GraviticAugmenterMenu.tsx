@@ -5,7 +5,7 @@ import type { Ship } from '../../../model/ship';
 import type { Weapon } from '../../../model/shipSystem';
 
 /** The GraviticAugmenter fields and methods this menu uses (SystemInfoButtons opens it for that class only). */
-interface GraviticAugmenterSystem extends Weapon {
+export interface GraviticAugmenterSystem extends Weapon {
     rotationDirection?: number; // 1 = CW, 2 = ACW; unset until chosen
     rotationAmount?: number; // 1 = 60deg, 2 = 120deg
     updateRotationNotes?(): void;

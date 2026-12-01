@@ -6,7 +6,7 @@ import type { Weapon } from '../../../model/shipSystem';
 import type { FireOrder } from '../../../types/entries';
 
 /** The JumpEngine fields and methods this menu uses (model/system/baseSystems.js; SystemInfoButtons opens it for that class only). */
-interface JumpEngineSystem extends Weapon { // JumpEngine.prototype = Object.create(Weapon.prototype)
+export interface JumpEngineSystem extends Weapon { // JumpEngine.prototype = Object.create(Weapon.prototype)
     abductionMaxPower?: number; // sent only for an Extra-Dimensional Jump Drive
     getOwningUnit(): Ship | null; // the flight when the drive sits on a fighter, else this.ship
     isMaintainingVortex(): boolean;

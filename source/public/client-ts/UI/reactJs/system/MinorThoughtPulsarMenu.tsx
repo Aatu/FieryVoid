@@ -6,7 +6,7 @@ import type { ShipSystem, Weapon } from '../../../model/shipSystem';
 type BoostKey = 'hitBoost5' | 'shotBoost' | 'dmgBoost5';
 
 /** The MinorThoughtPulsar fields and methods this menu uses (model/weapon/; SystemInfoButtons opens it for that class only). */
-interface PulsarSystem extends Weapon {
+export interface PulsarSystem extends Weapon {
     hitBoost5: number;
     shotBoost: number;
     dmgBoost5: number;

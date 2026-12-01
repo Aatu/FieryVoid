@@ -5,7 +5,7 @@ import type { ShipSystem } from '../../../model/shipSystem';
 
 /** The HyachComputer fields and methods this menu uses (model/system/baseSystems.js; SystemInfoButtons opens it for that class only). */
 // TYPE-ODDITY: HyachComputer.prototype.firingMode is a METHOD (the Firing phase's rule), where every other system's firingMode is a mode number.
-interface HyachComputerSystem extends Omit<ShipSystem, 'firingMode'> {
+export interface HyachComputerSystem extends Omit<ShipSystem, 'firingMode'> {
     allocatedBFCP: Record<string, number>; // points per fire-control class
     BFCPtotal_used: number;
     BFCPpertype: number;

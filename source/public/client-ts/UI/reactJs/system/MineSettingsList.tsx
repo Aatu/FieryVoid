@@ -16,7 +16,7 @@ interface MineWeaponRef {
 }
 
 /** The mine controller fields and methods this menu uses (MineControllerDEW and the mine weapons, model/; SystemInfoButtons opens it for those classes only). */
-interface MineControllerSystem extends ShipSystem {
+export interface MineControllerSystem extends ShipSystem {
     allocatedRanges: Any; // TYPE-ODDITY: flat (target type -> range or null), or with Multiple Targets nested per weapon id (weapon id -> that map)
     validTargets?: string[];
     hasMultiTarget?(): boolean; // MineControllerDEW only; callers check it first

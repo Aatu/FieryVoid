@@ -5,7 +5,7 @@ import type { Ship } from "../../../model/ship";
 import type { ShipSystem } from "../../../model/shipSystem";
 
 /** A StructureSelfRepair / CoopStructureSelfRepair (model/system/baseSystems.js): the fields and methods this menu uses. */
-interface StructureSelfRepairSystem extends ShipSystem {
+export interface StructureSelfRepairSystem extends ShipSystem {
     structureBlocks?: Array<{ id: number; displayName: string; maxhealth: number }>; // sent by PHP stripForJson
     repairOrder?: number[]; // structure system ids, player priority first; the constructor sets [] when absent
     setRepairOrder(orderedIds: number[]): void;

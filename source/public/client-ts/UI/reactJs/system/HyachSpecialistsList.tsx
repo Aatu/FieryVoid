@@ -6,7 +6,7 @@ import type { Ship } from '../../../model/ship';
 import type { ShipSystem } from '../../../model/shipSystem';
 
 /** The HyachSpecialists fields and methods this menu uses (model/system/baseSystems.js; SystemInfoButtons opens it for that class only). */
-interface HyachSpecialistsSystem extends ShipSystem {
+export interface HyachSpecialistsSystem extends ShipSystem {
     specCurrClass: string;
     allSpec?: Record<string, number>; // every class, offered in Deployment
     availableSpec: Record<string, number>; // the classes picked, by count (the constructor copies it into an object)

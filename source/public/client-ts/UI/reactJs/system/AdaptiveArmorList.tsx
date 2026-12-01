@@ -4,7 +4,7 @@ import type { Ship } from '../../../model/ship';
 import type { ShipSystem } from '../../../model/shipSystem';
 
 /** The AdaptiveArmorController fields and methods this menu uses (model/system/baseSystems.js; SystemInfoButtons opens it for that class only). */
-interface AdaptiveArmorSystem extends ShipSystem {
+export interface AdaptiveArmorSystem extends ShipSystem {
     availableAA: Record<string, number>; // per damage type
     allocatedAA: Record<string, number>;
     currchangedAA: Record<string, number>;
