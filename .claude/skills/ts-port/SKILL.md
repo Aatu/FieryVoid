@@ -53,6 +53,13 @@ description: How to port the next batch of FieryVoid's legacy browser client (so
 - game.php fills `gamedata` in its window load handler, after the scripts run: a battery evaluated right after navigating can see `gamedata.ships` empty and compare two empty runs. Wait for it first (`for (...; !gamedata.ships.length; ...) await sleep(250)`). To run one battery on several pages, store its source once in localStorage and `eval` it on each.
 - The local game may be a spectator view: set `gamedata.thisplayer`/`gamedata.turn` inside the battery (restore them after) so "my" units exist. Reload between runs.
 
+## Local test data
+- `tests/client/data/localGames.sql.gz` is the ts-port's test database: the whole local `B5CGM` (melkorium's "DragTest" games, 205 after dropping game 4318, which failed server-side: class `SpawnJumpPointEntrance` not found), dumped 2026-12-01. All users' passwords are `password`; lobby game 4551 is player1's. The games are dev test games, some broken: use them for legacy-vs-TS parity and type surveys, never as evidence of correct behaviour.
+- Restore (replaces the local database): `gzip -dc tests/client/data/localGames.sql.gz | docker compose exec -T mariadb mariadb -uroot -pfieryvoid B5CGM`.
+- Re-dump after deliberate changes (one INSERT per row, so dumps diff): `docker compose exec -T mariadb mariadb-dump -uroot -pfieryvoid --single-transaction --skip-dump-date --skip-extended-insert B5CGM | gzip -9n > tests/client/data/localGames.sql.gz`.
+- On macOS `docker` may not be on PATH: `/Applications/Docker.app/Contents/Resources/bin/docker`.
+- Types track survey of this data: `scripts/ts-port/README.md` 14 (`dump-gamedata.php` | `survey.mjs`).
+
 ## Subagents: brief, don't fork
 - For a batch of several independent files, parallel test-writing can help, but use **fresh agents** (`general-purpose`), **not forks**: a fork copies this whole conversation into each agent. One agent per file or group; at most two or three.
 - A brief carries only what that agent needs:
