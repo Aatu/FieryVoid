@@ -10,6 +10,8 @@ type LegacyAny = any;
 
 declare global {
     interface Window {
+        /** Stamped by the React UI's touchstart handlers (SystemIcon, ShipWindow); read by SystemCard and the ghost-mouse shields. */
+        lastTouchActiveTime?: number;
         /** client/Settings.js */
         Config: { HEX_SIZE: number; [setting: string]: LegacyAny };
         /** client/ships.js: ported (client-ts/ships.ts), with the ported movement, criticals, systems and power namespaces.
