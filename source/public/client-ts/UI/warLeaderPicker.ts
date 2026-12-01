@@ -97,7 +97,7 @@ export function createWarLeaderPicker() {
             ? window.officers.warLeaderAbilityName(order) + ' is ordered for this turn - spent as you commit.'
             : 'Initial Orders: one order this turn, each once per battle.'));
         let list = make('div', 'fv-missionpicker__list');
-        window.officers.WARLEADER_MENU.forEach(function (ability: Any) { list.appendChild(row(ship, entry, ability, order)); });
+        window.officers.WARLEADER_MENU.forEach(function (ability) { list.appendChild(row(ship, entry, ability, order)); });
         el.appendChild(list);
         if (order) {
             let foot = make('div', 'fv-missionpicker__footer');

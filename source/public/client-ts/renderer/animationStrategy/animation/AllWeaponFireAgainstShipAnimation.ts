@@ -20,7 +20,8 @@ import type { ThreeObject } from '../../../types/three';
 import type { AnimationConstructor } from './Animation';
 import type { GameData } from '../../../types/gamedata';
 import type { Ship } from '../../../model/ship';
-import type { FireOrder } from '../../../types/entries';
+import type { DisplayedDamage, FireOrder, IncomingFire } from '../../../types/entries';
+import { firstOf, valueAt } from '../../../model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -73,7 +74,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         declare logAnimation: Any;
         declare prefire: boolean;
         declare shiftedTo: Record<string, { position: Any }> | null;
-        declare incomingFire: Any[][];
+        declare incomingFire: IncomingFire[][];
         declare animations: Any[];
         declare systemDestroyedEffect: Any;
 
@@ -120,7 +121,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                 this.duration += cameraAnimation.getDuration();
             }
 
-            this.incomingFire.forEach(function (this: AllWeaponFireAgainstShipAnimation, group: Any[]) {
+            this.incomingFire.forEach(function (this: AllWeaponFireAgainstShipAnimation, group: IncomingFire[]) {
 
                 let extraTime = 0;
 
@@ -128,7 +129,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                     return entry.fireOrder;
                 }), this.time + this.duration);
 
-                const durations = group.map(function (this: AllWeaponFireAgainstShipAnimation, fire: FireOrder) {
+                const durations = group.map(function (this: AllWeaponFireAgainstShipAnimation, fire: IncomingFire) {
                     extraTime += Math.random() * 100 + 300;
                     return buildFireAnimations.call(this, fire, extraTime) + extraTime;
                 }, this);
@@ -169,11 +170,11 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
     inheritLegacyConstructor(AllWeaponFireAgainstShipAnimation);
     legacyPrototype(AllWeaponFireAgainstShipAnimation, ['render', 'getDuration', 'cleanUp', 'getSectionLosses']);
 
-    function groupByShipAndWeapon(incomingFire: Any[]): Any[][] {
-        const grouped: Record<string, Any[]> = {};
+    function groupByShipAndWeapon(incomingFire: IncomingFire[]): IncomingFire[][] {
+        const grouped: Record<string, IncomingFire[]> = {};
 
         incomingFire.forEach(function (fire) {
-            const key = fire.shooter.id + "-" + fire.weapon.constructor.name + "-" + fire.firingMode + '-' + fire.calledid //split called shots as well!
+            const key = fire.shooter.id + "-" + fire.weapon.constructor.name + "-" + fire.firingMode + '-' + (fire as Any).calledid //split called shots as well! TYPE-ODDITY: an IncomingFire has no calledid (always undefined; its fireOrder has one)
                 + window.combatLog.logKindKey(fire.fireOrder, fire.shooter); //and log lines of different kinds - see combatLog.STANDALONE_LOG_KINDS
             if (grouped[key]) {
                 grouped[key].push(fire);
@@ -186,8 +187,8 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         const groupedKeys = Object.keys(grouped);
         groupedKeys.sort(function (a, b) {
             //compare first object in both groups - every group should contain only fire by one shooter from one weapon, and by default at one target
-            const obj1 = grouped[a]![0];
-            const obj2 = grouped[b]![0];
+            const obj1 = firstOf(valueAt(grouped, a));
+            const obj2 = firstOf(valueAt(grouped, b));
             //Marcin Sawicki September 2019: use actual firing resolution order if possible! Same weapons firing at same target should have consecutive resolution more or less
             if (obj1.fireOrder.resolutionOrder > obj2.fireOrder.resolutionOrder) { //shots resolved earlier displayed earlier
                 return 1;
@@ -203,7 +204,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
             }
             else {
                 let val = obj1.shooter.id - obj2.shooter.id;
-                if (val == 0) val = obj1.id - obj2.id;
+                if (val == 0) val = (obj1.id as number) - (obj2.id as number); // resolved orders carry the server's numeric id
                 return val;
             }
         });
@@ -212,7 +213,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         });
     }
 
-    function buildFireAnimations(this: AllWeaponFireAgainstShipAnimation, incomingFire: Any, extraStartTime: number): number {
+    function buildFireAnimations(this: AllWeaponFireAgainstShipAnimation, incomingFire: IncomingFire, extraStartTime: number): number {
 
         const timeInterval = 50;
 
@@ -274,7 +275,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         return timeInterval * shotsFired + duration;
     }
 
-    function addAnimation(this: AllWeaponFireAgainstShipAnimation, incomingFire: Any, duration: number, hit: boolean, time: number, shotsFired: number, damage?: number, damagedNames?: Any, critNames?: Any): number {
+    function addAnimation(this: AllWeaponFireAgainstShipAnimation, incomingFire: IncomingFire, duration: number, hit: boolean, time: number, shotsFired: number, damage?: number, damagedNames?: Any, critNames?: Any): number {
         const animation = buildAnimation.call(this, incomingFire, hit, time, shotsFired, damage, damagedNames, critNames);
 
 
@@ -286,7 +287,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         return duration;
     }
 
-    function buildAnimation(this: AllWeaponFireAgainstShipAnimation, incomingFire: Any, hit: boolean, time: number, shotsFired: number, damage?: number, damagedNames?: Any, critNames?: Any): Any {
+    function buildAnimation(this: AllWeaponFireAgainstShipAnimation, incomingFire: IncomingFire, hit: boolean, time: number, shotsFired: number, damage?: number, damagedNames?: Any, critNames?: Any): Any {
         const THREE = window.THREE;
         const gamedata = window.gamedata;
         const shipManager = window.shipManager;
@@ -310,9 +311,9 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
 
         let weaponOrigin;
         if (weapon.hasSpecialLaunchHexCalculation) {	//Weapons like proximity laser use a paired launcher weapon to originate the shot from somewhere OTHER than shooter.
-            weaponOrigin = coordinateConverter.fromHexToGame(new Offset(weapon.fireOrders[0].x, weapon.fireOrders[0].y));//First fire order for Prox. laser is hextargeted, use this as origin.
-        } else if (weapon.specialPosNoLauncher && weapon.fireOrders.targetid != -1) { //BL Launcher - So that Mine comes from hex it lands in. (⚠️ fireOrders is an array: always true - see the plan)
-            weaponOrigin = coordinateConverter.fromHexToGame(new Offset(weapon.fireOrders[0].x, weapon.fireOrders[0].y));
+            weaponOrigin = coordinateConverter.fromHexToGame(new Offset(firstOf(weapon.fireOrders).x as number, firstOf(weapon.fireOrders).y as number));//First fire order for Prox. laser is hextargeted, use this as origin.
+        } else if (weapon.specialPosNoLauncher && (weapon.fireOrders as Any).targetid != -1) { //BL Launcher - So that Mine comes from hex it lands in. (⚠️ fireOrders is an array: always true - see the plan)
+            weaponOrigin = coordinateConverter.fromHexToGame(new Offset(firstOf(weapon.fireOrders).x as number, firstOf(weapon.fireOrders).y as number));
         } else if (shipManager.isHiddenUnit(incomingFire.shooter)) {
             //The Dust Zone's unit is parked far off the map; the dust is all round the unit it struck. From the
             //parking hex a trail ran ~23s (MissileEffect: distance / speed) - from here it is a brief impact.
@@ -553,14 +554,14 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         }
     }
 
-    function getSystemNamesDestroyed(incomingFire: Any): Any[] | undefined {
+    function getSystemNamesDestroyed(incomingFire: IncomingFire): Any[] | undefined {
         if (incomingFire.fireOrder.damageclass === "HyperspaceJump" || incomingFire.fireOrder.damageclass === "JumpVortex"
             || incomingFire.fireOrder.damageclass === "JumpVortexExit") {   //the blue twin - see the note above
             return; // Return nothing if "HyperspaceJump", we don't want the text showing Primary Structure to show.
         }
 
-        return incomingFire.damagesCaused.filter((damage: Any) => damage.destroyed)
-            .map((damage: Any) => ({
+        return incomingFire.damagesCaused.filter((damage) => damage.destroyed)
+            .map((damage) => ({
                 name: window.shipManager.systems.getDisplayName(damage.system),
                 structure: isStructure(damage.system),
                 section: getLostSection(damage, incomingFire)
@@ -572,7 +573,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
        note WHEN that text pops - the moment the killing shot lands - and the replay drops the section
        off the icon at exactly that moment (ReplayAnimationStrategy.animateSectionLoss, which reads it
        back through getSectionLosses). */
-    function getLostSection(damage: Any, incomingFire: Any): { shipId: unknown; location: unknown } | null {
+    function getLostSection(damage: DisplayedDamage, incomingFire: IncomingFire): { shipId: unknown; location: unknown } | null {
         if (!isStructure(damage.system) || damage.system.location == 0) return null;
         return {
             shipId: damage.system.ship ? damage.system.ship.id : incomingFire.fireOrder.targetid,
@@ -580,7 +581,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         };
     }
 
-    function getSystemNamesCriticals(incomingFire: Any): Any[] {
+    function getSystemNamesCriticals(incomingFire: IncomingFire): Any[] {
         const shipManager = window.shipManager;
         const turn = incomingFire.fireOrder.turn;
 
@@ -589,7 +590,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
             // tendrils) are now linked to their fire order so the combat log can report them,
             // which also brings them into damagesCaused. Those systems carry no ordinary
             // criticals, so keep them out of the floating crit names.
-            .filter((damage: Any) =>
+            .filter((damage) =>
                 damage.damageclass !== "ThirdspaceShield"
                 && damage.damageclass !== "ThoughtShield"
                 && damage.damageclass !== "TrekShieldProjection"
@@ -597,15 +598,15 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                 && damage.damageclass !== "Tendril"
                 && damage.damageclass !== "TendrilFtr"
             )
-            .filter((damage: Any) =>
+            .filter((damage) =>
                 shipManager.criticals.sufferedCritThisTurn(damage.system, turn)
             )
-            .filter((damage: Any) => {
+            .filter((damage) => {
                 if (!damage.system.ship) return false; // skip fighters
                 const shown = window.combatLog.critAnimations[damage.system.ship.id] || [];
                 return !shown.includes(damage.system.id);
             })
-            .map((damage: Any) => ({
+            .map((damage) => ({
                 name: shipManager.systems.getDisplayName(damage.system),
                 shipid: damage.system.ship.id,
                 systemid: damage.system.id
@@ -631,22 +632,22 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
     // took enough damage to DROP OUT gets a DisengagedFighter crit this turn; surface
     // those as orange floating text (same 'crit' channel as system criticals) keyed
     // on the target flight (fireOrder.targetid) instead of the missing system.ship.id.
-    function getSystemNamesDisengaged(incomingFire: Any): Any[] {
+    function getSystemNamesDisengaged(incomingFire: IncomingFire): Any[] {
         const shipManager = window.shipManager;
         const turn = incomingFire.fireOrder.turn;
         const flightid = incomingFire.fireOrder.targetid;
 
         const dropouts = incomingFire.damagesCaused
-            .filter((damage: Any) =>
+            .filter((damage) =>
                 !damage.system.ship &&
                 shipManager.criticals.sufferedCritThisTurn(damage.system, turn) &&
                 shipManager.criticals.hasCriticalOnTurn(damage.system, "DisengagedFighter", turn)
             )
-            .filter((damage: Any) => {
+            .filter((damage) => {
                 const shown = window.combatLog.critAnimations[flightid] || [];
                 return !shown.includes(damage.system.id);
             })
-            .map((damage: Any) => ({
+            .map((damage) => ({
                 name: shipManager.systems.getDisplayName(damage.system),
                 shipid: flightid,
                 systemid: damage.system.id
@@ -677,7 +678,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
     }
 
     // ⚠️ Re-seeds the shared stream with the fire's id on every call (see the note at the top).
-    function getShotTargetVariance(target: Point, incomingFire: Any, shotsFired: number): Point {
+    function getShotTargetVariance(target: Point, incomingFire: IncomingFire, shotsFired: number): Point {
 
         seedrandom(incomingFire.id);
 
@@ -692,18 +693,18 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         return start;
     }
 
-    function getAmountOfSystemsDestroyed(incomingFire: Any): number {
-        return incomingFire.damagesCaused.filter(function (damage: Any) {
+    function getAmountOfSystemsDestroyed(incomingFire: IncomingFire): number {
+        return incomingFire.damagesCaused.filter(function (damage) {
             return !isStructure(damage.system);
-        }).reduce(function (amount: number, damage: Any) {
+        }).reduce(function (amount: number, damage) {
             return amount + (damage.destroyed ? 1 : 0);
         }, 0);
     }
 
-    function getAmountOfStructuresDestroyed(incomingFire: Any): number {
-        return incomingFire.damagesCaused.filter(function (damage: Any) {
+    function getAmountOfStructuresDestroyed(incomingFire: IncomingFire): number {
+        return incomingFire.damagesCaused.filter(function (damage) {
             return isStructure(damage.system);
-        }).reduce(function (amount: number, damage: Any) {
+        }).reduce(function (amount: number, damage) {
             return amount + (damage.destroyed ? 1 : 0);
         }, 0);
     }

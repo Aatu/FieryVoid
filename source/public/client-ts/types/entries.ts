@@ -10,7 +10,7 @@ type Any = any;
 
 import type { HexCoord } from './geometry';
 import type { Ship } from '../model/ship';
-import type { ShipSystem } from '../model/shipSystem';
+import type { ShipSystem, Weapon } from '../model/shipSystem';
 
 /** One order to fire: `ships[].systems[].fireOrders[]` (also on a flight's craft systems). */
 export interface FireOrder {
@@ -151,4 +151,37 @@ export interface IncomingBallistic {
     fireOrder: FireOrder;
     shooter: Ship;
     weapon: ShipSystem | null;
+}
+
+/** One damage entry as the fire display shows it: weaponManager.getAll(Pre)FireOrdersForDisplayingAgainst's
+ *  `damagesCaused` (types track, session 23) - a client-built copy of a DamageEntry's fields plus the damaged system. */
+export interface DisplayedDamage {
+    armour: DamageEntry['armour'];
+    damage: DamageEntry['damage'];
+    damageclass: DamageEntry['damageclass'];
+    destroyed: DamageEntry['destroyed'];
+    system: ShipSystem; // TYPE-ODDITY: getSystem's result, null for a ship or system not found (never in the data)
+}
+
+/** An intercept of a displayed fire (getAllFireOrdersForDisplayingAgainst's `intercepts`). */
+export interface DisplayedIntercept {
+    fireOrder: FireOrder;
+    shooter: Ship;
+    weapon: Weapon;
+}
+
+/** One resolved fire order against a target, as weaponManager.getAll(Pre)FireOrdersForDisplayingAgainst build it for
+ *  the replay's fire animation (AllWeaponFireAgainstShipAnimation's `incomingFire`): a client-built record that WRAPS
+ *  the fire order (`fireOrder`), not a fire order itself. */
+export interface IncomingFire {
+    id: FireOrder['id'];
+    fireOrder: FireOrder;
+    shots: FireOrder['shots'];
+    hits: FireOrder['shotshit'];
+    firingMode: FireOrder['firingMode'];
+    shooter: Ship; // TYPE-ODDITY: getShip / getSystem results, null when not found (never in the data)
+    weapon: Weapon;
+    targetSystem: ShipSystem | null; // the called system; null when the order calls none
+    damagesCaused: DisplayedDamage[];
+    intercepts?: DisplayedIntercept[]; // the normal fire's only (getAllFireOrdersForDisplayingAgainst)
 }

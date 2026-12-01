@@ -135,3 +135,9 @@ export function entriesNewestFirst<L>(list: L): Array<[number, ElementOf<L>]> {
     return out;
 }
 
+
+/** One value of an id-keyed table or PHP map by key: what `map[key]` returned. TYPE-ODDITY: undefined for a missing
+ *  key (callers pass keys they got from the map itself). */
+export function valueAt<C>(container: C, key: number | string): ValuesOf<NonNullable<C>> {
+    return (container as unknown as Record<string, ValuesOf<NonNullable<C>>>)[key as string] as ValuesOf<NonNullable<C>>;
+}

@@ -83,7 +83,7 @@ export function createAnalystPicker() {
             ? window.officers.analystScanLabel(waiting.a, other) + ' scan waiting at ' + (other ? other.name : 'another unit') + '; a pick here replaces it'
             : 'One scan a turn; its result shows as Initial Orders close'));
         let list = make('div', 'fv-missionpicker__list');
-        window.officers.analystScansFor(target).forEach(function (ability: Any) {
+        window.officers.analystScansFor(target).forEach(function (ability) {
             let isPending = !!waiting && waiting.a === ability && String(waiting.t) === String(target.id);
             list.appendChild(row(window.officers.analystScanLabel(ability, target), window.officers.analystScanNote(ability, target), {
                 chip: isPending ? 'ordered' : null, pending: isPending,

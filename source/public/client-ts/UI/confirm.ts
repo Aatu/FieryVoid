@@ -10,6 +10,7 @@ import { legacyBareGlobal } from '../legacyCompat';
 import type { Ship } from '../model/ship';
 import type { Fighter, ShipSystem } from '../model/shipSystem';
 import { getSystemArray, itemAt, valuesOf } from '../model/accessors';
+import type { ShipLevelRow } from '../types/officers';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -270,7 +271,7 @@ return {
     dialogRows: function dialogRows(this: Any, target?: Any) {
         let dialog = target.closest(".confirm");
         if (!dialog.length) dialog = window.$(".confirm");
-        let rows: Any[] = [];
+        let rows: ShipLevelRow[] = [];
         window.$(".selectAmount", dialog).each(function (this: Any) {
             let amount = window.$(this);
             if (typeof amount.data("enhPrice") === 'undefined') return;

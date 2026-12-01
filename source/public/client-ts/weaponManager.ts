@@ -9,7 +9,7 @@
 import { legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
-import type { DamageEntry, FireOrder, IncomingBallistic } from './types/entries';
+import type { DamageEntry, FireOrder, IncomingBallistic, IncomingFire } from './types/entries';
 import { entriesNewestFirst, getFighters, getSystemArray, getSystemAt, items, lastOf, valuesOf } from './model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -5613,15 +5613,15 @@ return {
         return !!shooter && window.gamedata.isTerrain(shooter.shipSizeClass, shooter.userid);
     },
 
-    getAllPreFireOrdersForDisplayingAgainst: function getAllPreFireOrdersForDisplayingAgainst(target: Ship) {
+    getAllPreFireOrdersForDisplayingAgainst: function getAllPreFireOrdersForDisplayingAgainst(target: Ship): IncomingFire[] {
         //one reverse map for every order resolved against this target, instead of one full
         //fleet sweep per order - see the note above getDamagesCausedBy
         let damageIndex = window.weaponManager.buildDamageIndex(window.gamedata.ships);
-        return window.gamedata.ships.reduce(function (fires: Any, shooter: Ship) {
+        return window.gamedata.ships.reduce(function (fires: FireOrder[], shooter: Ship) {
             return fires.concat(window.weaponManager.getAllFireOrders(shooter).filter(function (fire: FireOrder) {
                 return fire.targetid === target.id && (fire.type === "prefiring");
             }));
-        }, []).filter(function (fire: FireOrder) {
+        }, [] as FireOrder[]).filter(function (fire: FireOrder) {
             if (window.weaponManager.isTerrainReturnDamage(fire)) return false;
             return window.weaponManager.isResolvedFireOrder(fire);
         }).map(function (fireOrder: FireOrder) {
@@ -5646,13 +5646,13 @@ return {
                         system: window.shipManager.systems.getSystem(window.gamedata.getShip(damage.shipid), damage.systemid)
                     };
                 }),
-            };
-        }).sort(function (obj1: Any, obj2: Any) {
+            } as IncomingFire; // the shooter, weapon and damaged systems are found (TYPE-ODDITY in IncomingFire)
+        }).sort(function (obj1: IncomingFire, obj2: IncomingFire) {
             if (obj1.weapon.priority !== obj2.weapon.priority) {
                 return obj1.weapon.priority - obj2.weapon.priority;
             } else {
                 let $val = obj1.shooter.id - obj2.shooter.id;
-                if ($val === 0) $val = obj1.id - obj2.id;
+                if ($val === 0) $val = (obj1.id as number) - (obj2.id as number); // resolved orders carry the server's numeric id
                 return $val;
             }
         });
@@ -5663,15 +5663,15 @@ return {
     // twice - once for multi-target volleys, once for everything else) builds ONE index and
     // passes it in, so the fleet sweep happens once for the whole pass instead of once per
     // target. Callers that pass nothing keep the original per-call sweep.
-    getAllFireOrdersForDisplayingAgainst: function getAllFireOrdersForDisplayingAgainst(target: Ship, damageIndex?: Any) {
+    getAllFireOrdersForDisplayingAgainst: function getAllFireOrdersForDisplayingAgainst(target: Ship, damageIndex?: Any): IncomingFire[] {
         //one reverse map for every order resolved against this target, instead of one full
         //fleet sweep per order - see the note above getDamagesCausedBy
         if (!damageIndex) damageIndex = window.weaponManager.buildDamageIndex(window.gamedata.ships);
-        return window.gamedata.ships.reduce(function (fires: Any, shooter: Ship) {
+        return window.gamedata.ships.reduce(function (fires: FireOrder[], shooter: Ship) {
             return fires.concat(window.weaponManager.getAllFireOrders(shooter).filter(function (fire: FireOrder) {
                 return fire.targetid === target.id && (fire.type === "normal" || fire.type === "ballistic");
             }));
-        }, []).filter(function (fire: FireOrder) {
+        }, [] as FireOrder[]).filter(function (fire: FireOrder) {
             if (window.weaponManager.isTerrainReturnDamage(fire)) return false;
             return window.weaponManager.isResolvedFireOrder(fire);
         }).map(function (fireOrder: FireOrder) {
@@ -5704,13 +5704,13 @@ return {
                         weapon: window.shipManager.systems.getSystem(interceptShooter, intercept.weaponid)
                     };
                 })
-            };
-        }).sort(function (obj1: Any, obj2: Any) {
+            } as IncomingFire; // the shooter, weapon and damaged systems are found (TYPE-ODDITY in IncomingFire)
+        }).sort(function (obj1: IncomingFire, obj2: IncomingFire) {
             if (obj1.weapon.priority !== obj2.weapon.priority) {
                 return obj1.weapon.priority - obj2.weapon.priority;
             } else {
                 let $val = obj1.shooter.id - obj2.shooter.id;
-                if ($val === 0) $val = obj1.id - obj2.id;
+                if ($val === 0) $val = (obj1.id as number) - (obj2.id as number); // resolved orders carry the server's numeric id
                 return $val;
             }
         });

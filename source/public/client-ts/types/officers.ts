@@ -23,3 +23,61 @@ export interface OfficerEntry {
     disengage?: { ok: boolean; range: number; why: string | null };
     targets?: number[]; // posts a movable officer may move to (Initial Orders)
 }
+
+/** The stat additions an officer makes while he serves (officers.REGISTRY `stats`, Officers::apply). */
+export type OfficerStats = Partial<Record<'iniativebonus' | 'forwardDefense' | 'sideDefense' | 'toHitBonus' | 'critRollMod' |
+    'offensivebonus' | 'freethrust', number>>;
+
+/** One entry of officers.REGISTRY (types track, session 23), written from the literal itself: 46 entries, `id`,
+ *  `label` and `summary` on all; the rest only where the officer needs it. MIRROR of Officers::$registry (PHP). */
+export interface OfficerDef {
+    id: string;
+    label: string;
+    summary: string;
+    post?: string; // the post kind ('cnc', 'engine', 'craft', ...); placed officers have none
+    stats?: OfficerStats;
+    needs?: string; // a passesNeeds key ('matterWeapon', 'capital', ...)
+    adjust?: string; // the name of an officers method that rewrites a stat (only 'navigatorStat')
+    movable?: boolean;
+    stock?: boolean;
+    fleet?: boolean;
+    placed?: boolean; // track 2: placed on a system by the player
+    abilities?: boolean;
+    sameAs?: string; // the officer id he counts as
+    anyDamage?: boolean;
+    reload?: boolean;
+    side?: number;
+    switchTo?: string;
+    perTurret?: boolean;
+    flight?: boolean;
+    perMissile?: number;
+    multi?: boolean;
+    unscaled?: boolean;
+    mixesWith?: string[];
+    statsOnce?: boolean;
+}
+
+/** One entry of officers.WARLEADER_MENU / LUCKY_ABILITIES: an ability's button. */
+export interface OfficerAbilityItem {
+    id: string;
+    name: string;
+    note: string;
+    order?: boolean; // ordered in Initial Orders (the War Leader's)
+}
+
+/** One value of officers.ANALYST_SCAN_TEXT. */
+export interface AnalystScanText {
+    label: string;
+    note: string;
+    flightLabel?: string;
+    flight?: string;
+}
+
+/** A ship-level enhancement row as the officers' price rules read it (types track, session 23): officers.shipRows
+ *  (from the blueprint's `enhancementOptions`) or a buy dialog's spinners (confirm.dialogRows). */
+export interface ShipLevelRow {
+    id: string; // the enhancement id ('OFF_QM', 'IMPR_REA', ...)
+    count: number;
+    price: number;
+    step: number;
+}
