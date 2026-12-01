@@ -26,8 +26,10 @@ nano*
 !/tests/client/
 /tests/client/fixtures/
 .claude/*
-# ...except project skills (the TypeScript client port's workflow: .claude/skills/ts-port).
+# ...except the TypeScript client port's workflow skill (.claude/skills/ts-port); other skills stay local.
 !.claude/skills/
+.claude/skills/*
+!.claude/skills/ts-port/
 
 # Local-only Discord secrets for the docker dev container (never commit)
 docker/php/varconfig.local.php
