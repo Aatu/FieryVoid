@@ -153,7 +153,7 @@ export class webglScene {
         this.requestRender();
     }
 
-    customEvent(name: Any, payload: Any): void {
+    customEvent(name: Any, payload?: Any): void { // payload optional: e.g. CloseSystemInfo is sent without one
         if (!this.initialized) {
             return;
         }

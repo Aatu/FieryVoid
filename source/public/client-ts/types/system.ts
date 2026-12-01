@@ -184,6 +184,13 @@ export interface ShipSystemData {
     individualNotesTransfer: string; // set by the ShipSystem constructor when the server omits it ("")
     mode2FiredThisTurn?: number; // supportWeapons' flare: the turn mode 2 fired, -1 otherwise
     pendingBayShipDockOrders?: BayShipOrder[]; // client-set: docking bays (hydrated from pendingBayShipDockOrder)
+    // read by the React system menus (React batch 4), defined only by some classes
+    activationIsToggle?: boolean; // prototype flag (LightningArray)
+    singleActivationButton?: boolean; // prototype flag (KirishiacOrbital)
+    activationMenuPurple?: boolean; // ChameleonSensors
+    iconPath?: string; // weapons with a shared icon (FiringModeSelector)
+    modeLetters?: number;
+    modeLettersArray?: Record<string, number>;
 
     // set by the client (never in the data)
     _armourBoost?: number; // client-set: movement's last armour boost
@@ -415,6 +422,11 @@ export interface ShipSystemMethods {
     // used by ShipSystem.prototype's own methods
     afterDraftRestore?(phase?: number): void; // optional: classes that keep draft state (no definition reads the phase)
     canDeactivate(): boolean;
+    // React system menus (React batch 4)
+    doActivate(): void; // subclass hook: activatable classes only; called after canActivate() (the compiler cannot follow)
+    doDeactivate(): void; // subclass hook: likewise, after canDeactivate()
+    getActivateLabel?(): string; // SystemActivation checks `typeof` first
+    getDeactivateLabel?(): string;
 }
 
 /** Methods every weapon has (Weapon.prototype), and optional ones some weapon classes add. */
