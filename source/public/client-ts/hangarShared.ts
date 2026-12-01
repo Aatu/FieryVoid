@@ -26,6 +26,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { ShipSystem } from './model/shipSystem';
 import type { DamageEntry } from './types/entries';
+import type { Ship, ShipBlueprint } from './model/ship';
 type Any = any;
 
 export function createHangarShared() {
@@ -381,7 +382,7 @@ export function createHangarShared() {
     // blueprint and never sees a server-side crew field, and the derived value the
     // game screen IS sent (ship.crewTurnDelayMod) is a turn-delay modifier, not a level.
     // Mirrors BaseShip::getCrewQuality (PHP).
-    function crewQualityOf(ship?: Any) {
+    function crewQualityOf(ship: ShipBlueprint) {
         if (!ship || !Array.isArray(ship.enhancementOptions)) return 0;
         let level = 0;
         for (let i = 0; i < ship.enhancementOptions.length; i++) {
@@ -400,7 +401,7 @@ export function createHangarShared() {
     // though it still receives its own (unarmed) default shuttles. Server twin:
     // HangarOps::crewBlocksArmedShuttles, which makes the same exclusion on the two
     // server-side paths that apportion bought armed shuttles across carriers.
-    function crewBlocksArmedShuttles(ship?: Any) {
+    function crewBlocksArmedShuttles(ship: ShipBlueprint) {
         return crewQualityOf(ship) < 0;
     }
 

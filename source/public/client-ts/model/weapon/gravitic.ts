@@ -15,13 +15,13 @@ type Any = any;
 
 export function createGraviticClasses(target: Window): Record<string, Any> {
 
-    const Gravitic: Any = function Gravitic(this: Any, json: Any, ship: Any) {
+    const Gravitic: Any = function Gravitic(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     Gravitic.prototype = Object.create(target.Weapon.prototype);
     Gravitic.prototype.constructor = Gravitic;
 
-    const GravitonPulsar: Any = function GravitonPulsar(this: Any, json: Any, ship: Any) {
+    const GravitonPulsar: Any = function GravitonPulsar(this: Any, json: Any, ship: Ship) {
         window.Pulse.call(this, json, ship);
     };
     GravitonPulsar.prototype = Object.create(target.Pulse.prototype);
@@ -63,7 +63,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return this.maxBoostLevel;
     };
 
-    const GraviticBolt: Any = function GraviticBolt(this: Any, json: Any, ship: Any) {
+    const GraviticBolt: Any = function GraviticBolt(this: Any, json: Any, ship: Ship) {
         Gravitic.call(this, json, ship);
     };
     GraviticBolt.prototype = Object.create(Gravitic.prototype);
@@ -105,25 +105,25 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return this.maxBoostLevel;
     };
 
-    const GravitonBeam: Any = function GravitonBeam(this: Any, json: Any, ship: Any) {
+    const GravitonBeam: Any = function GravitonBeam(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     GravitonBeam.prototype = Object.create(target.Weapon.prototype);
     GravitonBeam.prototype.constructor = GravitonBeam;
 
-    const LightGravitonBeam: Any = function LightGravitonBeam(this: Any, json: Any, ship: Any) {
+    const LightGravitonBeam: Any = function LightGravitonBeam(this: Any, json: Any, ship: Ship) {
         Gravitic.call(this, json, ship);
     };
     LightGravitonBeam.prototype = Object.create(Gravitic.prototype);
     LightGravitonBeam.prototype.constructor = LightGravitonBeam;
 
-    const GraviticCannon: Any = function GraviticCannon(this: Any, json: Any, ship: Any) {
+    const GraviticCannon: Any = function GraviticCannon(this: Any, json: Any, ship: Ship) {
         Gravitic.call(this, json, ship);
     };
     GraviticCannon.prototype = Object.create(Gravitic.prototype);
     GraviticCannon.prototype.constructor = GraviticCannon;
 
-    const GraviticShifter: Any = function GraviticShifter(this: Any, json: Any, ship: Any) {
+    const GraviticShifter: Any = function GraviticShifter(this: Any, json: Any, ship: Ship) {
         Gravitic.call(this, json, ship);
     };
     GraviticShifter.prototype = Object.create(Gravitic.prototype);
@@ -145,7 +145,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return mod;
     };
 
-    const GravityNet: Any = function GravityNet(this: Any, json: Any, ship: Any) {
+    const GravityNet: Any = function GravityNet(this: Any, json: Any, ship: Ship) {
         Gravitic.call(this, json, ship);
     };
     GravityNet.prototype = Object.create(Gravitic.prototype);
@@ -314,20 +314,20 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return false;
     };
 
-    const LightGraviticBolt: Any = function LightGraviticBolt(this: Any, json: Any, ship: Any) {
+    const LightGraviticBolt: Any = function LightGraviticBolt(this: Any, json: Any, ship: Ship) {
         Gravitic.call(this, json, ship);
     };
     LightGraviticBolt.prototype = Object.create(Gravitic.prototype);
     LightGraviticBolt.prototype.constructor = LightGraviticBolt;
 
-    const UltraLightGraviticBolt: Any = function UltraLightGraviticBolt(this: Any, json: Any, ship: Any) {
+    const UltraLightGraviticBolt: Any = function UltraLightGraviticBolt(this: Any, json: Any, ship: Ship) {
         Gravitic.call(this, json, ship);
     };
     UltraLightGraviticBolt.prototype = Object.create(Gravitic.prototype);
     UltraLightGraviticBolt.prototype.constructor = UltraLightGraviticBolt;
 
 
-    const GraviticLance: Any = function (this: Any, json: Any, ship: Any) {
+    const GraviticLance: Any = function (this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     GraviticLance.prototype = Object.create(target.Weapon.prototype);
@@ -404,7 +404,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return false;
     };
 
-    const GraviticCutter: Any = function GraviticCutter(this: Any, json: Any, ship: Any) {
+    const GraviticCutter: Any = function GraviticCutter(this: Any, json: Any, ship: Ship) {
         Gravitic.call(this, json, ship);
     };
     GraviticCutter.prototype = Object.create(Gravitic.prototype);
@@ -451,7 +451,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return this.maxBoostLevel;
     };
 
-    const HypergravitonBeam: Any = function HypergravitonBeam(this: Any, json: Any, ship: Any) {
+    const HypergravitonBeam: Any = function HypergravitonBeam(this: Any, json: Any, ship: Ship) {
         Gravitic.call(this, json, ship);
     };
     HypergravitonBeam.prototype = Object.create(Gravitic.prototype);
@@ -473,7 +473,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    const HypergravitonBlaster: Any = function HypergravitonBlaster(this: Any, json: Any, ship: Any) {
+    const HypergravitonBlaster: Any = function HypergravitonBlaster(this: Any, json: Any, ship: Ship) {
         Gravitic.call(this, json, ship);
         this.hasSpecialTargeting = true; //route target selection through doSpecialTargeting (transfer-target UI hook)
     };
@@ -822,7 +822,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    const MedAntigravityBeam: Any = function MedAntigravityBeam(this: Any, json: Any, ship: Any) {
+    const MedAntigravityBeam: Any = function MedAntigravityBeam(this: Any, json: Any, ship: Ship) {
         Gravitic.call(this, json, ship);
     };
     MedAntigravityBeam.prototype = Object.create(Gravitic.prototype);
@@ -888,7 +888,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return false;
     };
 
-    const AntigravityBeam: Any = function AntigravityBeam(this: Any, json: Any, ship: Any) {
+    const AntigravityBeam: Any = function AntigravityBeam(this: Any, json: Any, ship: Ship) {
         Gravitic.call(this, json, ship);
     };
     AntigravityBeam.prototype = Object.create(Gravitic.prototype);
@@ -954,7 +954,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return false;
     };
 
-    const GraviticMine: Any = function GraviticMine(this: Any, json: Any, ship: Any) {
+    const GraviticMine: Any = function GraviticMine(this: Any, json: Any, ship: Ship) {
         Gravitic.call(this, json, ship);
     };
     GraviticMine.prototype = Object.create(Gravitic.prototype);

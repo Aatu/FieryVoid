@@ -3,6 +3,7 @@
 // direction. combatLog is still legacy, read from window at call time.
 import { inheritLegacyConstructor, legacyPrototype } from '../../../legacyCompat';
 import type { AnimationConstructor } from './Animation';
+import type { Ship } from '../../../model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -43,7 +44,7 @@ export function createLogAnimation(Animation: AnimationConstructor) {
             calculateDisplay.call(this);
         }
 
-        addLogEntryDestroyed(ship: Any, time: number, jumped?: Any): void {
+        addLogEntryDestroyed(ship: Ship, time: number, jumped?: Any): void {
             this.entries.push({ time: time, ship: ship, displayed: null, jumped: jumped });
             calculateDisplay.call(this);
         }

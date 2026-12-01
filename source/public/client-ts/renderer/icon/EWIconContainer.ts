@@ -8,6 +8,7 @@
 import { legacyPrototype } from '../../legacyCompat';
 import type { ThreeObject } from '../../types/three';
 import type { GameData } from '../../types/gamedata';
+import type { Ship } from '../../model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -55,7 +56,7 @@ export function createEWIconContainer() {
                 ewIcon.used = false;
             });
 
-            gamedata.ships.forEach(function (this: EWIconContainer, ship: Any) {
+            gamedata.ships.forEach(function (this: EWIconContainer, ship: Ship) {
                 gamedata.ships.forEach(function (this: EWIconContainer, target: Any) {
 
                     createOrUpdateOEW.call(this, ship, target, ew.getOffensiveEW(ship, target));
@@ -78,7 +79,7 @@ export function createEWIconContainer() {
             }, this);
         }
 
-        updateForShip(ship: Any): void {
+        updateForShip(ship: Ship): void {
             const ew = window.ew;
 
             const length = this.ewIcons.length;
@@ -118,7 +119,7 @@ export function createEWIconContainer() {
             });
         }
 
-        showForShip(ship: Any): void {
+        showForShip(ship: Ship): void {
             this.ewIcons.filter(function (icon) {
                 return icon.shipId === ship.id || icon.targetId === ship.id;
             }).forEach(function (icon) {
@@ -127,7 +128,7 @@ export function createEWIconContainer() {
             }, this);
         }
 
-        showByShip(ship: Any): void {
+        showByShip(ship: Ship): void {
             this.ewIcons.filter(function (icon) {
                 return icon.shipId === ship.id;
             }).forEach(function (icon) {
@@ -197,7 +198,7 @@ export function createEWIconContainer() {
         'onEwTargetHighlight', 'onEvent', 'onZoomEvent'
     ]);
 
-    function createOrUpdateOEW(this: EWIconContainer, ship: Any, target: Any, amount: number, type?: string): void {
+    function createOrUpdateOEW(this: EWIconContainer, ship: Ship, target: Any, amount: number, type?: string): void {
         if (amount === 0) {
             return;
         }
@@ -212,7 +213,7 @@ export function createEWIconContainer() {
         }
     }
 
-    function updateOEWIcon(this: EWIconContainer, icon: EWIcon, ship: Any, target: Any, amount: number): void {
+    function updateOEWIcon(this: EWIconContainer, icon: EWIcon, ship: Ship, target: Any, amount: number): void {
 
         const shipIcon = this.shipIconContainer.getByShip(ship);
         const targetIcon = this.shipIconContainer.getByShip(target);
@@ -225,7 +226,7 @@ export function createEWIconContainer() {
         icon.used = true;
     }
 
-    function createOEWIcon(this: EWIconContainer, ship: Any, target: Any, amount: number, scene: ThreeObject, type?: string): EWIcon {
+    function createOEWIcon(this: EWIconContainer, ship: Ship, target: Any, amount: number, scene: ThreeObject, type?: string): EWIcon {
 
         type = type || "OEW";
 
@@ -249,7 +250,7 @@ export function createEWIconContainer() {
         return OEWIcon;
     }
 
-    function getColor(ship: Any, type: string): ThreeObject {
+    function getColor(ship: Ship, type: string): ThreeObject {
         switch (type) {
             case "OEW":
                 return window.gamedata.isMyOrTeamOneShip(ship) ? COLOR_OEW_FRIENDLY : COLOR_OEW_ENEMY;
@@ -269,7 +270,7 @@ export function createEWIconContainer() {
         return this.zoomScale * amount;
     }
 
-    function getOEWIcon(this: EWIconContainer, ship: Any, target: Any, type?: string): EWIcon | undefined {
+    function getOEWIcon(this: EWIconContainer, ship: Ship, target: Any, type?: string): EWIcon | undefined {
         type = type || "OEW";
 
         return this.ewIcons.find(function (icon) {

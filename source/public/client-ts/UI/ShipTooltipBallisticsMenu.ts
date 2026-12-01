@@ -2,6 +2,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Weapon } from '../model/shipSystem';
 import type { FireOrder } from '../types/entries';
+import type { Ship } from '../model/ship';
 type Any = any;
 
 export interface ShipTooltipBallisticsMenu {
@@ -162,7 +163,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
         this.renderTo(this.renderShip, this.renderElement);
     };
 
-    ShipTooltipBallisticsMenu.prototype.renderTo = function (this: ShipTooltipBallisticsMenu, ship?: Any, element?: Any) {
+    ShipTooltipBallisticsMenu.prototype.renderTo = function (this: ShipTooltipBallisticsMenu, ship: Ship, element?: Any) {
         this.renderShip = ship;
         this.renderElement = element;
 

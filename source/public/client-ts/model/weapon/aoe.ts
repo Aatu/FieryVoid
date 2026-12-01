@@ -1,3 +1,4 @@
+import type { Ship } from '../ship';
 // Port of client/model/weapon/aoe.js (area-of-effect weapons and mines; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
 //
@@ -10,27 +11,27 @@ type Any = any;
 
 export function createAoeClasses(target: Window): Record<string, Any> {
 
-    const Aoe: Any = function Aoe(this: Any, json: Any, ship: Any) {
+    const Aoe: Any = function Aoe(this: Any, json: Any, ship: Ship) {
     	window.Weapon.call(this, json, ship);
     };
     Aoe.prototype = Object.create(target.Weapon.prototype);
     Aoe.prototype.constructor = Aoe;
 
-    const EnergyMine: Any = function EnergyMine(this: Any, json: Any, ship: Any) {
+    const EnergyMine: Any = function EnergyMine(this: Any, json: Any, ship: Ship) {
     	Aoe.call(this, json, ship);
     };
     EnergyMine.prototype = Object.create(Aoe.prototype);
     EnergyMine.prototype.constructor = EnergyMine;
 
 
-    const LightEnergyMine: Any = function LightEnergyMine(this: Any, json: Any, ship: Any) {
+    const LightEnergyMine: Any = function LightEnergyMine(this: Any, json: Any, ship: Ship) {
     	Aoe.call(this, json, ship);
     };
     LightEnergyMine.prototype = Object.create(Aoe.prototype);
     LightEnergyMine.prototype.constructor = LightEnergyMine;
 
 
-    const CaptorMine: Any = function CaptorMine(this: Any, json: Any, ship: Any) {
+    const CaptorMine: Any = function CaptorMine(this: Any, json: Any, ship: Ship) {
     	Aoe.call(this, json, ship);
     	this.allocatedRanges = Object.assign({}, this.allocatedRanges);
     	this.data = Object.assign({}, this.data);
@@ -214,7 +215,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
     };
 
 
-    const ProximityMine: Any = function ProximityMine(this: Any, json: Any, ship: Any) {
+    const ProximityMine: Any = function ProximityMine(this: Any, json: Any, ship: Ship) {
     	Aoe.call(this, json, ship);
     	this.allocatedShipTypes = Object.assign({}, this.allocatedShipTypes);
     	this.data = Object.assign({}, this.data);
@@ -391,7 +392,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
     	this.refreshData();
     };
 
-    const AsteroidSalvo: Any = function AsteroidSalvo(this: Any, json: Any, ship: Any) {
+    const AsteroidSalvo: Any = function AsteroidSalvo(this: Any, json: Any, ship: Ship) {
         Aoe.call(this, json, ship);
     };
     AsteroidSalvo.prototype = Object.create(Aoe.prototype);
@@ -412,7 +413,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
      * withdraw path in weaponManager.removeFiringOrderMulti pops the order, which is all this needs).
      * maxVariableShots is still kept in step for the generic UI that reads it.
      */
-    const EnergyDrainingMine: Any = function EnergyDrainingMine(this: Any, json: Any, ship: Any) {
+    const EnergyDrainingMine: Any = function EnergyDrainingMine(this: Any, json: Any, ship: Ship) {
     	Aoe.call(this, json, ship);
     	//Plan trap 6: client system fields are shared BY REFERENCE across same-phpclass instances, and
     	//the store line below is per-instance. Two launchers on one hull would otherwise share a

@@ -40,7 +40,7 @@ export function pointCostForPhpclass(phpclass: Any) {
 //covers the in-request window between destruction and the next setCriticals
 //sweep.) Jumped carriers keep their stash since the jumped-flight preservation
 //path treats the whole carrier+contents as off-board-but-intact.
-export function dockedCraftStashValue(ship: Any) {
+export function dockedCraftStashValue(ship: Ship) {
     if (!Array.isArray(ship.systems)) return 0;
     if (window.shipManager.isDestroyed(ship) && !window.shipManager.hasJumpedNotDestroyed(ship)) return 0;
     let total = 0;
@@ -835,7 +835,7 @@ return {
        numbers, never raw values.
        Costs nothing until something is actually stowed: the early-out rejects every unit that is
        not `removed`, which in a normal turn is all of them. */
-    carrierHolding: function carrierHolding(ship?: Any) {
+    carrierHolding: function carrierHolding(ship: Ship) {
         return window.shipManager.carrierHolding(ship);
     },
 
@@ -878,7 +878,7 @@ return {
        ⚠️ Slightly over-strict in one corner: in a FINISHED game the server discloses
        everything, so an enemy hyperspace row can exist post-mortem and this will still
        refuse it. Safe direction, and post-mortem disclosure is the server's business. */
-    openShipWindowFor: function openShipWindowFor(ship?: Any) {
+    openShipWindowFor: function openShipWindowFor(ship: Ship) {
         if (!ship) return;
         if (!window.gamedata.isMyorMyTeamShip(ship) && window.shipManager.shouldBeHidden(ship)) return;
         /* OpenShipWindowFor rather than onShipRightClicked, still: the window must open for
@@ -961,7 +961,7 @@ return {
        Scoped to the fleet list container rather than renaming the ids: the OoB's own click handler
        reads this.id, and an attribute selector sidesteps the "#123" invalid-CSS-identifier
        question entirely. */
-    fleetRow: function fleetRow(ship?: Any) {
+    fleetRow: function fleetRow(ship: Ship) {
         return window.$("#gameinfo").find("[id='" + ship.id + "']");
     },
 
@@ -973,7 +973,7 @@ return {
        written after .jumped in tactical.css: a docked flight whose carrier jumped read "Jumped"
        in blue and only turned orange at the next turn's rebuild. Set the class, clear the
        others. */
-    setRowState: function setRowState(ship?: Any, state?: Any, label?: Any) {
+    setRowState: function setRowState(ship: Ship, state?: Any, label?: Any) {
         let STATES = ["jumped", "docked", "destroyed", "hyperspace"];
         let row = window.fleetListManager.fleetRow(ship);
         for (let s = 0; s < STATES.length; s++) {
@@ -1339,7 +1339,7 @@ return {
     /* Called by PhaseStrategy.setSelectedShip. Marks the selected unit's row, flashes it
        once, and brings it into view - but only while the INFO tab is actually on screen,
        so selecting a ship on the map cannot scroll a panel nobody is looking at. */
-    revealShipRow: function revealShipRow(ship?: Any) {
+    revealShipRow: function revealShipRow(ship: Ship) {
         if (!ship) return;
         let body = window.$("#fleetListBody");
         if (!body.length) return;

@@ -1,3 +1,4 @@
+import type { Ship } from '../model/ship';
 // --- The legacy file's header ---
 /* FIGHTER MISSIONS (FIGHTER_MISSIONS_PLAN.md §3.10 / D12) - the dropdown the Initial Orders tooltip's Fighter Mission
    button opens. Five rows, each with its one-line effect; the mission already selected is marked, the pending pick
@@ -100,7 +101,7 @@ export function createFighterMissionPicker() {
         return head;
     }
 
-    function costLine(ship?: Any) {
+    function costLine(ship: Ship) {
         let free = window.fighterMissions.isFreePick(ship);
         return make('div', 'fv-missionpicker__cost' + (free ? ' fv-missionpicker__cost--free' : ''),
             free ? 'Arrived this turn: No initiative penalty'
@@ -275,7 +276,7 @@ export function createFighterMissionPicker() {
         return null;
     }
 
-    function open(ship?: Any, anchor?: Any, onDone?: Any) {
+    function open(ship: Ship, anchor?: Any, onDone?: Any) {
         close();
         if (!window.fighterMissions || !window.fighterMissions.canChoose(ship)) return;
         let el = make('div', 'fv-missionpicker');

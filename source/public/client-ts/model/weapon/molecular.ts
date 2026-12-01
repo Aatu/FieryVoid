@@ -16,37 +16,37 @@ type Any = any;
 
 export function createMolecularClasses(target: Window): Record<string, Any> {
 
-    const Molecular: Any = function Molecular(this: Any, json: Any, ship: Any) {
+    const Molecular: Any = function Molecular(this: Any, json: Any, ship: Ship) {
     	window.Weapon.call(this, json, ship);
     };
     Molecular.prototype = Object.create(target.Weapon.prototype);
     Molecular.prototype.constructor = Molecular;
 
-    const FusionCannon: Any = function FusionCannon(this: Any, json: Any, ship: Any) {
+    const FusionCannon: Any = function FusionCannon(this: Any, json: Any, ship: Ship) {
     	Molecular.call(this, json, ship);
     };
     FusionCannon.prototype = Object.create(Molecular.prototype);
     FusionCannon.prototype.constructor = FusionCannon;
 
-    const HeavyFusionCannon: Any = function HeavyFusionCannon(this: Any, json: Any, ship: Any) {
+    const HeavyFusionCannon: Any = function HeavyFusionCannon(this: Any, json: Any, ship: Ship) {
     	Molecular.call(this, json, ship);
     };
     HeavyFusionCannon.prototype = Object.create(Molecular.prototype);
     HeavyFusionCannon.prototype.constructor = HeavyFusionCannon;
 
-    const LightfusionCannon: Any = function LightfusionCannon(this: Any, json: Any, ship: Any) {
+    const LightfusionCannon: Any = function LightfusionCannon(this: Any, json: Any, ship: Ship) {
     	Molecular.call(this, json, ship);
     };
     LightfusionCannon.prototype = Object.create(Molecular.prototype);
     LightfusionCannon.prototype.constructor = LightfusionCannon;
 
-    const MolecularDisruptor: Any = function MolecularDisruptor(this: Any, json: Any, ship: Any) {
+    const MolecularDisruptor: Any = function MolecularDisruptor(this: Any, json: Any, ship: Ship) {
     	Molecular.call(this, json, ship);
     };
     MolecularDisruptor.prototype = Object.create(Molecular.prototype);
     MolecularDisruptor.prototype.constructor = MolecularDisruptor;
 
-    const SuperHeavyMolecularDisruptor: Any = function SuperHeavyMolecularDisruptor(this: Any, json: Any, ship: Any) {
+    const SuperHeavyMolecularDisruptor: Any = function SuperHeavyMolecularDisruptor(this: Any, json: Any, ship: Ship) {
     	Molecular.call(this, json, ship);
     };
     SuperHeavyMolecularDisruptor.prototype = Object.create(Molecular.prototype);
@@ -54,31 +54,31 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
 
 
 
-    const LightMolecularDisruptorShip: Any = function LightMolecularDisruptorShip(this: Any, json: Any, ship: Any) {
+    const LightMolecularDisruptorShip: Any = function LightMolecularDisruptorShip(this: Any, json: Any, ship: Ship) {
     	Molecular.call(this, json, ship);
     };
     LightMolecularDisruptorShip.prototype = Object.create(Molecular.prototype);
     LightMolecularDisruptorShip.prototype.constructor = LightMolecularDisruptorShip;
 
-    const MolecularPenetrator: Any = function MolecularPenetrator(this: Any, json: Any, ship: Any) {
+    const MolecularPenetrator: Any = function MolecularPenetrator(this: Any, json: Any, ship: Ship) {
     	Molecular.call(this, json, ship);
     };
     MolecularPenetrator.prototype = Object.create(Molecular.prototype);
     MolecularPenetrator.prototype.constructor = MolecularPenetrator;
 
-    const DestabilizerBeam: Any = function DestabilizerBeam(this: Any, json: Any, ship: Any) {
+    const DestabilizerBeam: Any = function DestabilizerBeam(this: Any, json: Any, ship: Ship) {
     	Molecular.call(this, json, ship);
     };
     DestabilizerBeam.prototype = Object.create(Molecular.prototype);
     DestabilizerBeam.prototype.constructor = DestabilizerBeam;
 
-    const MolecularFlayer: Any = function MolecularFlayer(this: Any, json: Any, ship: Any) {
+    const MolecularFlayer: Any = function MolecularFlayer(this: Any, json: Any, ship: Ship) {
     	Molecular.call(this, json, ship);
     };
     MolecularFlayer.prototype = Object.create(Molecular.prototype);
     MolecularFlayer.prototype.constructor = MolecularFlayer;
 
-    const FusionAgitator: Any = function FusionAgitator(this: Any, json: Any, ship: Any) {
+    const FusionAgitator: Any = function FusionAgitator(this: Any, json: Any, ship: Ship) {
     	Molecular.call(this, json, ship);
     };
     FusionAgitator.prototype = Object.create(Molecular.prototype);
@@ -122,19 +122,19 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    const EarlyFusionAgitator: Any = function EarlyFusionAgitator(this: Any, json: Any, ship: Any) {
+    const EarlyFusionAgitator: Any = function EarlyFusionAgitator(this: Any, json: Any, ship: Ship) {
     	Molecular.call(this, json, ship);
     };
     EarlyFusionAgitator.prototype = Object.create(Molecular.prototype);
     EarlyFusionAgitator.prototype.constructor = EarlyFusionAgitator;
 
-    const FusionCutter: Any = function FusionCutter(this: Any, json: Any, ship: Any) {
+    const FusionCutter: Any = function FusionCutter(this: Any, json: Any, ship: Ship) {
     	Molecular.call(this, json, ship);
     };
     FusionCutter.prototype = Object.create(Molecular.prototype);
     FusionCutter.prototype.constructor = FusionCutter;
 
-    const FtrPolarityCannon: Any = function FtrPolarityCannon(this: Any, json: Any, ship: Any) {
+    const FtrPolarityCannon: Any = function FtrPolarityCannon(this: Any, json: Any, ship: Ship) {
     	window.Weapon.call(this, json, ship);
     };
     FtrPolarityCannon.prototype = Object.create(target.Weapon.prototype);
@@ -164,7 +164,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     // Legacy top-level vars: globals that the code reads (and reassigns) through the global object.
     target.SLICER_SET_DAMAGE_BLOCK = 6; //points of set damage that buy one self-intercept
 
-    const MolecularSlicerBeamL: Any = function MolecularSlicerBeamL(this: Any, json: Any, ship: Any) {
+    const MolecularSlicerBeamL: Any = function MolecularSlicerBeamL(this: Any, json: Any, ship: Ship) {
     	window.Weapon.call(this, json, ship);
     };
     MolecularSlicerBeamL.prototype = Object.create(target.Weapon.prototype);
@@ -552,7 +552,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	return markers - engagements;
     };
 
-    MolecularSlicerBeamL.prototype.canDeclareManualIntercept = function (ship: Any) {
+    MolecularSlicerBeamL.prototype.canDeclareManualIntercept = function (ship: Ship) {
     	//The Light Slicer has no interception rating and can never be committed to defensive fire.
     	if (this.intercept < 1) return false;
     	//An engagement the player has already paid for through the dialog.
@@ -562,7 +562,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	return (this.getRemainingDice() > 0 || this.getRemainingSetDamage() >= window.SLICER_SET_DAMAGE_BLOCK);
     };
 
-    MolecularSlicerBeamL.prototype.declareManualIntercept = function (ship: Any, ball: Any, mode: Any) {
+    MolecularSlicerBeamL.prototype.declareManualIntercept = function (ship: Ship, ball: Any, mode: Any) {
     	if (!this.canDeclareManualIntercept(ship)) return 0;
 
     	//Buy the engagement unless one is already paid for. addSelfInterceptOrders is the SAME call
@@ -601,7 +601,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	return 1;
     };
 
-    MolecularSlicerBeamL.prototype.doMultipleSelfIntercept = function (ship: Any) {
+    MolecularSlicerBeamL.prototype.doMultipleSelfIntercept = function (ship: Ship) {
     	for (let q = 0; q < window.slicerSelfInterceptQueue.length; q++) {
     		if (window.slicerSelfInterceptQueue[q].weapon === this) return; //already queued this tick
     	}
@@ -616,7 +616,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
        hit-chance display and the server's calculateHitBase derive each offensive shot's
        cumulative -5% from its index in this list, so defensive orders must come first for the
        two ends to agree. */
-    MolecularSlicerBeamL.prototype.addSelfInterceptOrders = function (ship: Any, dice: Any, blocks: Any) {
+    MolecularSlicerBeamL.prototype.addSelfInterceptOrders = function (ship: Ship, dice: Any, blocks: Any) {
     	let total = dice + blocks;
     	if (total <= 0) return;
 
@@ -711,7 +711,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	return (this.getRemainingDice() <= 0 && this.getRemainingSetDamage() <= 0);
     };
 
-    const MolecularSlicerBeamM: Any = function MolecularSlicerBeamM(this: Any, json: Any, ship: Any) {
+    const MolecularSlicerBeamM: Any = function MolecularSlicerBeamM(this: Any, json: Any, ship: Ship) {
     	MolecularSlicerBeamL.call(this, json, ship);
     };
     MolecularSlicerBeamM.prototype = Object.create(MolecularSlicerBeamL.prototype);
@@ -723,7 +723,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	3: { dice: 16, set: 36 }
     };
 
-    const MolecularSlicerBeamH: Any = function MolecularSlicerBeamH(this: Any, json: Any, ship: Any) {
+    const MolecularSlicerBeamH: Any = function MolecularSlicerBeamH(this: Any, json: Any, ship: Ship) {
     	MolecularSlicerBeamL.call(this, json, ship);
     };
     MolecularSlicerBeamH.prototype = Object.create(MolecularSlicerBeamL.prototype);
@@ -816,7 +816,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	return true;
     };
 
-    MolecularSlicerBeamH.prototype.removeMultiModeSplit = function (ship: Any, target: Any) {
+    MolecularSlicerBeamH.prototype.removeMultiModeSplit = function (ship: Ship, target: Any) {
 
     	let removed = false;
 
@@ -854,7 +854,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	}
     };
 
-    MolecularSlicerBeamH.prototype.removeAllMultiModeSplit = function (ship: Any) {
+    MolecularSlicerBeamH.prototype.removeAllMultiModeSplit = function (ship: Ship) {
 
     	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
     		this.fireOrders.splice(i, 1); // Remove the specific fire order
@@ -864,13 +864,13 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
     };
 
-    const MultiphasedCutterL: Any = function MultiphasedCutterL(this: Any, json: Any, ship: Any) {
+    const MultiphasedCutterL: Any = function MultiphasedCutterL(this: Any, json: Any, ship: Ship) {
     	window.Weapon.call(this, json, ship);
     };
     MultiphasedCutterL.prototype = Object.create(target.Weapon.prototype);
     MultiphasedCutterL.prototype.constructor = MultiphasedCutterL;
 
-    const MultiphasedCutter: Any = function MultiphasedCutter(this: Any, json: Any, ship: Any) {
+    const MultiphasedCutter: Any = function MultiphasedCutter(this: Any, json: Any, ship: Ship) {
     	window.Weapon.call(this, json, ship);
     };
     MultiphasedCutter.prototype = Object.create(target.Weapon.prototype);

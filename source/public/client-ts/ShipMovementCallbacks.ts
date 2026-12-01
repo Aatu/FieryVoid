@@ -1,3 +1,4 @@
+import type { Ship } from './model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -51,7 +52,7 @@ export interface ShipMovementCallbacksConstructor {
 
 export function createShipMovementCallbacks(): ShipMovementCallbacksConstructor {
 
-    const ShipMovementCallbacks = function ShipMovementCallbacks(this: ShipMovementCallbacks, ship?: Any, updateCallback?: Any) {
+    const ShipMovementCallbacks = function ShipMovementCallbacks(this: ShipMovementCallbacks, ship: Ship, updateCallback?: Any) {
         this.ship = ship;
         this.updateCallback = updateCallback;
     } as unknown as ShipMovementCallbacksConstructor;

@@ -6,6 +6,7 @@
 // checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13).
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { GameData } from '../../types/gamedata';
+import type { Ship } from '../../model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -189,7 +190,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         window.PhaseStrategy.prototype.onHexClicked.call(this, payload);
     };
 
-    ReplayPhaseStrategy.prototype.selectShip = function (this: ReplayPhaseStrategy, ship: Any, payload: Any) {
+    ReplayPhaseStrategy.prototype.selectShip = function (this: ReplayPhaseStrategy, ship: Ship, payload: Any) {
         let menu = new window.ShipTooltipMenu(this.selectedShip, ship, this.gamedata.turn);
         this.showShipTooltip(ship, payload, menu, false);
     };
@@ -201,19 +202,19 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
        fleet list's rows and the confirm dialogs' ship links would select during playback,
        which no click on the board can do. Same reasoning as MovementPhaseStrategy's
        override: the answer is whatever a click on the board would have done here. */
-    ReplayPhaseStrategy.prototype.canSelectShip = function (this: ReplayPhaseStrategy, ship: Any) {
+    ReplayPhaseStrategy.prototype.canSelectShip = function (this: ReplayPhaseStrategy, ship: Ship) {
         return false;
     };
 
-    ReplayPhaseStrategy.prototype.setSelectShip = function (this: ReplayPhaseStrategy, ship: Any, payload: Any) {
+    ReplayPhaseStrategy.prototype.setSelectShip = function (this: ReplayPhaseStrategy, ship: Ship, payload: Any) {
     };
 
-    ReplayPhaseStrategy.prototype.targetShip = function (this: ReplayPhaseStrategy, ship: Any, payload: Any) {
+    ReplayPhaseStrategy.prototype.targetShip = function (this: ReplayPhaseStrategy, ship: Ship, payload: Any) {
         let menu = new window.ShipTooltipMenu(this.selectedShip, ship, this.gamedata.turn);
         this.showShipTooltip(ship, payload, menu, false);
     };
 
-    ReplayPhaseStrategy.prototype.onMouseOverShip = function (this: ReplayPhaseStrategy, ship: Any, payload: Any) {
+    ReplayPhaseStrategy.prototype.onMouseOverShip = function (this: ReplayPhaseStrategy, ship: Ship, payload: Any) {
         if (this.animationStrategy.isPaused()) {
             window.PhaseStrategy.prototype.onMouseOverShip.call(this, ship, payload);
         }

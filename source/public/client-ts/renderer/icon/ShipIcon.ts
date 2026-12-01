@@ -19,7 +19,7 @@ import type { ThreeObject } from '../../types/three';
 import type { Ship } from '../../model/ship';
 import type { ShipSystem, Weapon } from '../../model/shipSystem';
 import type { MovementEntry } from '../../types/entries';
-import { valuesOf } from '../../model/accessors';
+import { getSystemArray, valuesOf } from '../../model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -80,7 +80,7 @@ export interface ShipIcon {
     edfFieldSprite?: ThreeObject;
     edfFieldKey?: string | null;
 
-    consumeShipdata(ship: Any): void;
+    consumeShipdata(ship: Ship): void;
     setPosition(position: Point): void;
     getPosition(): Point;
     setOpacity(opacity: Any): void;
@@ -93,7 +93,7 @@ export interface ShipIcon {
     setOverlayColorAlpha(alpha: number): void;
     getMovementsReplay(turn?: number): Any[];
     setScale(width: number, height: number): void;
-    consumeEW(ship: Any): void;
+    consumeEW(ship: Ship): void;
     showEW(): void;
     hideEW(): void;
     showSideSprite(value: Any): void;
@@ -104,8 +104,8 @@ export interface ShipIcon {
     setIniOrderZoom(zoom: number): void;
     setChargeMarked(value: Any): boolean;
     setWarLeaderMarked(colour: Any): boolean;
-    getSideSpriteArgs(ship: Any): { type: string; teamColor: Any };
-    create(ship: Any, scene: ThreeObject): void;
+    getSideSpriteArgs(ship: Ship): { type: string; teamColor: Any };
+    create(ship: Ship, scene: ThreeObject): void;
     consumeMovement(movements: Any): void;
     movesEqual(move1: Any, move2: Any): boolean;
     getLastMovement(): Any;
@@ -114,14 +114,14 @@ export interface ShipIcon {
     getLastMovementOnTurn(turn: number, ignore?: Any): Any;
     getMovementBefore(move: Any): Any;
     getMovementAfter(move: Any): Any;
-    showWeaponArc(ship: Any, weapon: Any): null;
+    showWeaponArc(ship: Ship, weapon: Any): null;
     showRangeArc(maxHexes: number, hexDistance: number, arcsList: Any[], colour: Any, fillOpacity?: number): void;
     showCircularArc(dis: number, arcs: Any, colour: Any, options?: Any): ThreeObject;
-    showInterceptArc(ship: Any, weapon: Any): void;
-    showThrusterIcon(ship: Any, weapon: Any): void;
+    showInterceptArc(ship: Ship, weapon: Any): void;
+    showThrusterIcon(ship: Ship, weapon: Any): void;
     showStraightArcs(weapon: Any, hexDistance: number, arcs: Any): void;
     hideWeaponArcs(): void;
-    showStructureArc(ship: Any, structure: Any): null;
+    showStructureArc(ship: Ship, structure: Any): null;
     hideStructureArcs(): void;
     setLostSections(locations: Any): void;
     showBDEW(): null | undefined;
@@ -141,7 +141,7 @@ export interface ShipIcon {
 }
 
 export interface ShipIconConstructor {
-    new (ship: Any, scene: ThreeObject): ShipIcon;
+    new (ship: Ship, scene: ThreeObject): ShipIcon;
     prototype: ShipIcon;
     FACING_ARROW_SCALE: number;
     FACING_ARROW_OPACITY: number;
@@ -162,8 +162,8 @@ export interface ShipIconConstructor {
     SECTION_DAMAGE_FIRE: number;
     SECTION_DAMAGE_LONG_END: number;
     SECTION_DAMAGE_TWO_SECTION: number;
-    isVortex(ship: Any): boolean;
-    getLostSections(ship: Any, beforeTurn?: number): Any[];
+    isVortex(ship: Ship): boolean;
+    getLostSections(ship: Ship, beforeTurn?: number): Any[];
 }
 
 export function createShipIcon(): ShipIconConstructor {
@@ -350,7 +350,7 @@ export function createShipIcon(): ShipIconConstructor {
        EXIT needs it more than an entrance does: arriving reinforcements deliberately stack in its
        hex, so the art has to sit behind them rather than over them
        (REINFORCEMENTS_PLAN.md §4 Stage 3). */
-    ShipIcon.isVortex = function isVortex(ship: Any) {
+    ShipIcon.isVortex = function isVortex(ship: Ship) {
         return !!(window.shipManager && window.shipManager.movement && window.shipManager.movement.isAnyJumpVortex(ship));
     };
 
@@ -1063,7 +1063,7 @@ export function createShipIcon(): ShipIconConstructor {
         return { start: start, end: end };
     }
 
-    ShipIcon.prototype.showWeaponArc = function (this: ShipIcon, ship: Any, weapon: Any) { // a weapon, a thruster or a defensive system (others return early); passed on to Weapon helpers
+    ShipIcon.prototype.showWeaponArc = function (this: ShipIcon, ship: Ship, weapon: Any) { // a weapon, a thruster or a defensive system (others return early); passed on to Weapon helpers
         /* ⭐ WALKERS OF SIGMA-957 - THE EW DETECTOR IS NOT A WEAPON AND STILL HAS A REACH, and it
            is answered FIRST, ahead of the weapon gate below (which would return null on it) and
            ahead of showInterceptArc (which has nothing to say about a support system).
@@ -1552,7 +1552,7 @@ export function createShipIcon(): ShipIconConstructor {
     /* Every arc this weapon can intercept in, as a list - one entry for an ordinary mount, one per
        arc for a split mount. Falls back to the single live arc if a weapon claims splitArcs without
        usable arrays, so a blueprint mistake costs the second wedge rather than the whole overlay. */
-    function getInterceptArcs(ship: Any, weapon: Weapon) {
+    function getInterceptArcs(ship: Ship, weapon: Weapon) {
         if (weapon.splitArcs) {
             let arcs = window.shipManager.systems.getMultipleArcs(ship, weapon);
             if (arcs.length) return arcs;
@@ -1571,7 +1571,7 @@ export function createShipIcon(): ShipIconConstructor {
         return weapon.intercept || 0;
     }
 
-    ShipIcon.prototype.showThrusterIcon = function (this: ShipIcon, ship: Any, weapon: Weapon) {
+    ShipIcon.prototype.showThrusterIcon = function (this: ShipIcon, ship: Ship, weapon: Weapon) {
         let graphicSize = 32;
         let geometry = new THREE.PlaneGeometry(graphicSize, graphicSize);
         let material = new THREE.MeshBasicMaterial({
@@ -1768,7 +1768,7 @@ export function createShipIcon(): ShipIconConstructor {
 
        hideInShipWindow is honoured so the count can never disagree with the window's; no structure
        actually sets it, but the two rules are only worth mirroring if they mirror exactly. */
-    function getSideStructureLabel(ship: Any, structure: Any) {
+    function getSideStructureLabel(ship: Ship, structure: Any) {
         // (Asserted, not annotated: assigned inside a callback, which flow analysis can't see.)
         let side = null as { locations: number[]; label: string } | null;
 
@@ -1779,7 +1779,7 @@ export function createShipIcon(): ShipIconConstructor {
         if (!side || !ship.systems) return null;
 
         let withStructure = side.locations.filter(function (location: Any) {
-            return ship.systems.some(function (system: ShipSystem) {
+            return getSystemArray(ship).some(function (system: ShipSystem) {
                 return system.location == location && system.name === 'structure' && !system.hideInShipWindow;
             });
         });
@@ -1787,7 +1787,7 @@ export function createShipIcon(): ShipIconConstructor {
         return withStructure.length === 1 ? side.label : null;
     }
 
-    function getStructureArcLabel(ship: Any, structure: Any) {
+    function getStructureArcLabel(ship: Ship, structure: Any) {
         return getSideStructureLabel(ship, structure) || STRUCTURE_ARC_LABELS[structure.location] || null;
     }
 
@@ -2147,7 +2147,7 @@ export function createShipIcon(): ShipIconConstructor {
     };
 
     //How many sections the hull has outside its primary (distinct non-primary structure locations).
-    function countOuterSections(ship: Any) {
+    function countOuterSections(ship: Ship) {
         let seen: Record<string, boolean> = {};
         let count = 0;
         for (const s of valuesOf(ship.systems)) {
@@ -2163,7 +2163,7 @@ export function createShipIcon(): ShipIconConstructor {
     }
 
     //A section's arc as game bearings (clockwise from the prow), after any roll: { location, start, end }.
-    function getSectionArc(ship: Any, location: Any) {
+    function getSectionArc(ship: Ship, location: Any) {
         for (const s of valuesOf(ship.systems)) {
             if (!s || s.name !== 'structure' || s.location != location) continue;
             if (typeof s.startArc !== 'number' || typeof s.endArc !== 'number' || s.startArc === s.endArc) continue;

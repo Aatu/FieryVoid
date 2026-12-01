@@ -38,6 +38,8 @@ export interface ShipSystemData {
     sharesDockedPower?: boolean;
     sharesDockedPowerIds?: number[];
     lcvDocked?: Any; // provisional: an object, or null on blueprints
+    stowedEdfRadius?: Any; // provisional: bays carrying an EDF Net (published by the server as a number string)
+    turnsloaded?: number; // weapons (required on Weapon); read in loops over all systems with a loading time
     // Read by the code, absent from the local data (client-set or rare): provisional.
     autoCapacity?: Any;
     combinesProngs?: Any;
@@ -372,6 +374,8 @@ export interface ShipSystemMethods {
     isJumpBoost?(...args: Any[]): Any;
     isMaintainingVortex?(...args: Any[]): Any;
     isTriadNode(...args: Any[]): Any; // required: called right after `instanceof CnC`
+    getDeclaredArea?(...args: Any[]): Any; // area-declaring systems; callers check `typeof` first
+    canMaintainVortex?(...args: Any[]): Any; // jump engines; callers check `typeof` first
     onTurnOff(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
     onTurnOn(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
     recalculateFireOrders(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow

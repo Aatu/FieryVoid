@@ -142,7 +142,7 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
         //whether any OTHER group is present (which is the only thing that earns a '+').
         let byHex: Any = {};
 
-        pending.forEach(function (this: MovementPhaseStrategy, ship: Any) {
+        pending.forEach(function (this: MovementPhaseStrategy, ship: Ship) {
             let icon = this.shipIconContainer.getByShip(ship);
             if (!icon) {
                 return;
@@ -189,7 +189,7 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
         this.hideMovementUI();
         this.uiManager.hideShipThrustUI();
 
-        window.gamedata.ships.forEach(function (this: MovementPhaseStrategy, ship: Any) {
+        window.gamedata.ships.forEach(function (this: MovementPhaseStrategy, ship: Ship) {
             let icon = this.shipIconContainer.getByShip(ship);
             icon.showSideSprite(false);
             icon.setNotMoved(false);
@@ -199,7 +199,7 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
         return this;
     };
 
-    MovementPhaseStrategy.prototype.onShipRightClicked = function (this: MovementPhaseStrategy, ship: Any) {
+    MovementPhaseStrategy.prototype.onShipRightClicked = function (this: MovementPhaseStrategy, ship: Ship) {
         this.shipWindowManager.open(ship);
     };
 
@@ -211,11 +211,11 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
     //can be selected - tighter than the base "any ship of mine". Lives here rather than
     //inline in selectShip so programmatic selection (a commit-dialog ship link routed
     //through PhaseStrategy.onScrollToShip) is held to the same rule as a map click.
-    MovementPhaseStrategy.prototype.canSelectShip = function (this: MovementPhaseStrategy, ship: Any) {
+    MovementPhaseStrategy.prototype.canSelectShip = function (this: MovementPhaseStrategy, ship: Ship) {
         return window.gamedata.getMyActiveShips().includes(ship);
     };
 
-    MovementPhaseStrategy.prototype.selectShip = function (this: MovementPhaseStrategy, ship: Any, payload: Any) {
+    MovementPhaseStrategy.prototype.selectShip = function (this: MovementPhaseStrategy, ship: Ship, payload: Any) {
         if (this.canSelectShip(ship)) {
             this.setSelectedShip(ship);
         }
@@ -226,12 +226,12 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
         if (!window.gamedata.showLoS) this.showShipTooltip(ship, payload, menu, false);
     };
 
-    MovementPhaseStrategy.prototype.setSelectedShip = function (this: MovementPhaseStrategy, ship: Any) {
+    MovementPhaseStrategy.prototype.setSelectedShip = function (this: MovementPhaseStrategy, ship: Ship) {
         window.PhaseStrategy.prototype.setSelectedShip.call(this, ship);
         this.drawMovementUI(this.selectedShip);
     };
 
-    MovementPhaseStrategy.prototype.targetShip = function (this: MovementPhaseStrategy, ship: Any, payload: Any) {
+    MovementPhaseStrategy.prototype.targetShip = function (this: MovementPhaseStrategy, ship: Ship, payload: Any) {
         /* An Expert Warrior's Charge waiting for its target (OFFICERS_PLAN.md Stage 28): the enemy unit clicked - or picked from a stacked
            hex - is the one charged. Anything else clicked leaves it waiting. */
         if (this.selectedShip && window.shipManager.movement.chargePickingFor(this.selectedShip)
@@ -293,7 +293,7 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
     }
 
     function isMovementReady(gamedata: GameData) {
-        return gamedata.getMyActiveShips().every(function (ship: Any) {
+        return gamedata.getMyActiveShips().every(function (ship: Ship) {
             return window.shipManager.movement.isMovementReady(ship);
         });
     }
@@ -357,7 +357,7 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
 
     MovementPhaseStrategy.prototype.selectActiveShip = function (this: MovementPhaseStrategy) {
 
-        let ship = window.gamedata.getMyActiveShips().filter(function (ship: Any) {
+        let ship = window.gamedata.getMyActiveShips().filter(function (ship: Ship) {
             return !window.shipManager.movement.isMovementReady(ship) && !window.shipManager.isDestroyed(ship);
         }).pop();
 
@@ -375,10 +375,10 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
     MovementPhaseStrategy.prototype.highlightUnmovedShips = function (this: MovementPhaseStrategy) {
         window.gamedata.ships
             .filter(window.SimultaneousMovementRule.isActiveMovementShip)
-            .filter(function (ship: Any) {
+            .filter(function (ship: Ship) {
                 return !window.shipManager.movement.isMovementReady(ship) || !window.gamedata.isMyShip(ship);
             })
-            .forEach(function (this: MovementPhaseStrategy, ship: Any) {
+            .forEach(function (this: MovementPhaseStrategy, ship: Ship) {
                 let icon = this.shipIconContainer.getByShip(ship);
                 //                icon.showSideSprite(true); //Shows circle, not dotted circle.
                 icon.setSelected(true); //This actually sets icon for enemy ships that move during same sim phase - DK 10/24

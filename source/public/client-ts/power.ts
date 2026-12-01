@@ -125,7 +125,7 @@ export function createShipPower() {
 	//to forbid the player from re-enabling a cooling weapon — the legacy DOM window used
 	//to silently re-add the offline entry on every render, but the React power UI does
 	//not, so the toggle has to be blocked at the source.
-	isForcedOffline: function isForcedOffline(ship?: Any, system?: Any) {
+	isForcedOffline: function isForcedOffline(ship: Ship, system?: Any) {
 		return Boolean(window.shipManager.criticals.hasCritical(system, "ForcedOfflineOneTurn")
 			|| window.shipManager.criticals.hasCritical(system, "ForcedOfflineForTurns"));
 	},
@@ -152,7 +152,7 @@ export function createShipPower() {
 	//Is this ship's Jump Engine declaring Maintain this turn? The firing-mode-7 ballistic order IS
 	//the declaration - there is no separate flag anywhere - so this answer survives a poll, a page
 	//reload and the commit for free, and it is the same thing the server reads.
-	isMaintainingVortex: function isMaintainingVortex(ship?: Any) {
+	isMaintainingVortex: function isMaintainingVortex(ship: Ship) {
 		if (!ship || !ship.systems) return false;
 
 		for (const system of valuesOf(ship.systems)) {
@@ -174,7 +174,7 @@ export function createShipPower() {
 	   capacitor-fed drive with an ordinary one, and a hull with two Vorlon drives has both marked.
 	   `vortexUpkeep` is sent by JumpEngine::stripForJson only on a drive the server will really
 	   charge, so this is false on every other ship in the game and in the lobby. */
-	hasVortexUpkeepDrive: function hasVortexUpkeepDrive(ship?: Any) {
+	hasVortexUpkeepDrive: function hasVortexUpkeepDrive(ship: Ship) {
 		if (!ship || !ship.systems) return false;
 
 		for (const system of valuesOf(ship.systems)) {
@@ -190,7 +190,7 @@ export function createShipPower() {
 	   summed. Read by PowerCapacitor.doIndividualNotesTransfer, which has to put it back into the
 	   power the capacitor stores because the SERVER is what spends it - see the long note there.
 	   0 on every ship that is not a Vorlon holding a jump point open. */
-	getVortexUpkeepReserved: function getVortexUpkeepReserved(ship?: Any) {
+	getVortexUpkeepReserved: function getVortexUpkeepReserved(ship: Ship) {
 		let reserved = 0;
 		if (!ship || !ship.systems) return reserved;
 
@@ -213,7 +213,7 @@ export function createShipPower() {
 	//all-systems-dark rule (R4), so there is nothing here that would break it - and answering
 	//anything else would have doActivate black the ship out and then isVortexLockedOffline refuse to
 	//give the power back, for a rule that does not apply to it.
-	getVortexMaintainBlockers: function getVortexMaintainBlockers(ship?: Any) {
+	getVortexMaintainBlockers: function getVortexMaintainBlockers(ship: Ship) {
 		let blockers: Any[] = [];
 		if (!ship || !ship.systems) return blockers;
 		if (window.shipManager.power.hasVortexUpkeepDrive(ship)) return blockers;
@@ -235,7 +235,7 @@ export function createShipPower() {
 	//on - the rule is 'everything off for the whole turn', not 'everything off at the moment you
 	//click'. Enforced in setOnline (so every route is covered) and again in the two canOnline gates
 	//(so the button reads as unavailable rather than warning on click).
-	isVortexLockedOffline: function isVortexLockedOffline(ship?: Any, system?: Any) {
+	isVortexLockedOffline: function isVortexLockedOffline(ship: Ship, system?: Any) {
 		if (!system || window.shipManager.power.isVortexExemptSystem(system)) return false;
 		if (!(system.powerReq > 0)) return false;
 		//Stage H3 (R4): a capacitor-fed Vorlon drive pays an upkeep instead of taking the ship dark,
@@ -250,7 +250,7 @@ export function createShipPower() {
 	//runs for every owned ship at turn start (repeatLastTurnPower) regardless of whether
 	//the legacy status window was ever opened. Adds the type:1 offline entry for the
 	//current turn if not already present, resets engine power, and stops overloading.
-	applyForcedOfflineEntry: function applyForcedOfflineEntry(ship?: Any, system?: Any) {
+	applyForcedOfflineEntry: function applyForcedOfflineEntry(ship: Ship, system?: Any) {
 		if (!Array.isArray(system.power)) system.power = [];
 
 		let alreadyOffline = false;
@@ -350,7 +350,7 @@ export function createShipPower() {
 		return false;
 	},
 
-	getHighestSensorsId: function getHighestSensorsId(ship?: Any) {
+	getHighestSensorsId: function getHighestSensorsId(ship: Ship) {
 		let highestRating = -1;
 		let highestId = -1;
 
@@ -446,7 +446,7 @@ export function createShipPower() {
 	//can't be switched off), is not already offline, is not destroyed, and has no firing
 	//order. getShipsNegativePower uses this to tell "you still have load to shed" (> 0, keep
 	//blocking) from "everything switchable is already off" (0, allow the residual deficit).
-	getRemainingFreeablePower: function getRemainingFreeablePower(ship?: Any) {
+	getRemainingFreeablePower: function getRemainingFreeablePower(ship: Ship) {
 		let freeable = 0;
 		for (const system of valuesOf(ship.systems)) {
 			if (system.name == "reactor") continue;
@@ -530,13 +530,13 @@ export function createShipPower() {
 	},	//endof getPlasmaBatteryShipsNegativePower
 
 
-	getPowerNeedForSection: function getPowerNeedForSection(ship?: Any, loc?: Any) {
+	getPowerNeedForSection: function getPowerNeedForSection(ship: Ship, loc?: Any) {
 		let power = 0;
 
-		for (let i = 0; i < ship.systems.length; i++) {
-			if (ship.systems[i].location == loc) {
-				if (!ship.systems[i].destroyed) {
-					power += ship.systems[i].powerReq;
+		for (let i = 0; i < getSystemArray(ship).length; i++) {
+			if (getSystemAt(ship, i).location == loc) {
+				if (!getSystemAt(ship, i).destroyed) {
+					power += getSystemAt(ship, i).powerReq;
 				}
 			}
 		}
@@ -544,7 +544,7 @@ export function createShipPower() {
 		return power;
 	},
 
-	getAllReactors: function getAllReactors(ship?: Any) {
+	getAllReactors: function getAllReactors(ship: Ship) {
 		let array: Any[] = [];
 
 		for (const system of valuesOf(ship.systems)) {
@@ -823,12 +823,12 @@ export function createShipPower() {
 	   ⚠️ POWER PATHS ONLY, and it changes NOTHING for a unit on the board: with `removed` false this
 	   answers exactly what `!shipManager.isDestroyed(ship)` answered. Ownership is still checked
 	   separately at every call site - this predicate is about the unit's state, not about whose it is. */
-	isPowerManageable: function isPowerManageable(ship?: Any) {
+	isPowerManageable: function isPowerManageable(ship: Ship) {
 		if (!ship) return false;
 		return !window.shipManager.isDestroyedByDamage(ship);
 	},
 
-	isPowerless: function isPowerless(ship?: Any) {
+	isPowerless: function isPowerless(ship: Ship) {
 		let reactor = window.shipManager.systems.getSystemByName(ship, "reactor");
 
 		if (window.shipManager.systems.isReactorDestroyed(ship) || window.shipManager.criticals.hasCritical(reactor, "ForcedOfflineOneTurn")) return true;
@@ -865,7 +865,7 @@ export function createShipPower() {
 		return true;
 	},
 
-	countPossiblePower: function countPossiblePower(ship?: Any) {
+	countPossiblePower: function countPossiblePower(ship: Ship) {
 		let power = 0;
 
 		for (const system of valuesOf(ship.systems)) {
@@ -879,7 +879,7 @@ export function createShipPower() {
 
 
 
-	isOfflineOnTurn: function (ship: Any, system: Any, turn: Any) {
+	isOfflineOnTurn: function (ship: Ship, system: Any, turn: Any) {
 		if (window.shipManager.criticals.hasCritical(system, "ForcedOfflineOneTurn")) {
 			return true;
 		}
@@ -918,7 +918,7 @@ export function createShipPower() {
 	},
 
 
-	isOffline: function (ship: Any, system: Any) {
+	isOffline: function (ship: Ship, system: Any) {
 		return window.shipManager.power.isOfflineOnTurn(ship, system, window.gamedata.turn);
 	},
 
@@ -1005,7 +1005,7 @@ export function createShipPower() {
 	},
 
 
-	isBoosted: function (ship: Any, system: Any) {
+	isBoosted: function (ship: Ship, system: Any) {
 
 		let turnToCheck = window.gamedata.turn;
 
@@ -1020,11 +1020,11 @@ export function createShipPower() {
 		return (window.shipManager.power.getBoost(system) !== 0); //is boosted if boost > 0
 	},
 
-	countTotalEffectiveEW: function countTotalEffectiveEW(ship?: Any) {
+	countTotalEffectiveEW: function countTotalEffectiveEW(ship: Ship) {
 		let scanner: Any[] = [];
 
-		for (let i = 0; i < ship.systems.length; i++) {
-			let sys = ship.systems[i];
+		for (let i = 0; i < getSystemArray(ship).length; i++) {
+			let sys = getSystemAt(ship, i);
 
 			if (sys.isScanner()) {
 				let online = true;
@@ -1087,7 +1087,7 @@ export function createShipPower() {
 		}
 	},
 
-	countBoostPowerUsed: function countBoostPowerUsed(ship?: Any, system?: Any) {
+	countBoostPowerUsed: function countBoostPowerUsed(ship: Ship, system?: Any) {
 		let boost = window.shipManager.power.getBoost(system); 2;
 
 		if (boost == 0 || window.shipManager.systems.isDestroyed(ship, system)) return 0;
@@ -1123,7 +1123,7 @@ export function createShipPower() {
 		return 0;
 	},
 
-	canBoost: function canBoost(ship?: Any, system?: Any) {
+	canBoost: function canBoost(ship: Ship, system?: Any) {
 
 		if (window.shipManager.power.isOffline(ship, system)) return false;
 		return true;
@@ -1144,17 +1144,17 @@ export function createShipPower() {
 		*/
 	},
 
-	canDeboost: function canDeboost(ship?: Any, system?: Any) {
+	canDeboost: function canDeboost(ship: Ship, system?: Any) {
 		if (window.shipManager.power.isOffline(ship, system)) return false;
 		return true;
 	},
 
-	canOverload: function canOverload(ship?: Any, system?: Any) {
+	canOverload: function canOverload(ship: Ship, system?: Any) {
 		if (!system.overloadable) return false;
 		return window.shipManager.power.getReactorPower(ship, window.shipManager.systems.getSystemByName(ship, "reactor")) >= system.powerReq;
 	},
 
-	unsetBoost: function unsetBoost(ship?: Any, system?: Any) {
+	unsetBoost: function unsetBoost(ship: Ship, system?: Any) {
 
 		for (let i in system.power) {
 			let power = system.power[i];
@@ -1201,7 +1201,7 @@ export function createShipPower() {
 	},
 
 
-	setBoost: function setBoost(ship?: Any, system?: Any) {
+	setBoost: function setBoost(ship: Ship, system?: Any) {
 		if (!window.shipManager.power.canBoost(ship, system)) {
 			(window.confirm as Any).error("You do not have sufficient energy to boost this system.", function () { });
 			return;
@@ -1220,7 +1220,7 @@ export function createShipPower() {
 		system.power.push({ id: null, shipid: ship.id, systemid: system.id, type: 2, turn: window.gamedata.turn, amount: 1 });
 	},
 
-	setOverloading: function setOverloading(ship?: Any, system?: Any) {
+	setOverloading: function setOverloading(ship: Ship, system?: Any) {
 
 		if (window.shipManager.power.isOverloading(ship, system)) return;
 		/* power is now checked elsewhere - do overload even if power for it is not available
@@ -1229,7 +1229,7 @@ export function createShipPower() {
 		system.power.push({ id: null, shipid: ship.id, systemid: system.id, type: 3, turn: window.gamedata.turn, amount: 0 });
 	},
 
-	stopOverloading: function stopOverloading(ship?: Any, system?: Any) {
+	stopOverloading: function stopOverloading(ship: Ship, system?: Any) {
 		if (system.alwaysoverloading) {
 			return;
 		}
@@ -1264,7 +1264,7 @@ export function createShipPower() {
 	},
 	*/
 
-	isOverloading: function isOverloading(ship?: Any, system?: Any) {
+	isOverloading: function isOverloading(ship: Ship, system?: Any) {
 
 		if (window.shipManager.power.isOfflineOnTurn(ship, system, window.gamedata.turn)) return false;
 
@@ -1283,7 +1283,7 @@ export function createShipPower() {
 		return false;
 	},
 
-	clickPlus: function clickPlus(ship?: Any, system?: Any) {
+	clickPlus: function clickPlus(ship: Ship, system?: Any) {
 
 		//if (gamedata.gamephase !== 1) return;
 
@@ -1332,7 +1332,7 @@ export function createShipPower() {
 		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: system });
 	},
 
-	clickMinus: function clickMinus(ship?: Any, system?: Any) {
+	clickMinus: function clickMinus(ship: Ship, system?: Any) {
 
 		//if (gamedata.gamephase !== 1) return;
 		let isBoostPhase = false;
@@ -1408,12 +1408,12 @@ export function createShipPower() {
 	},
 
 	//every craft's system named as `system` - a flight's weapons sit in its craft, not in ship.systems (OFFICERS_PLAN.md Stage 36)
-	flightSystemsNamed: function flightSystemsNamed(ship?: Any, system?: Any) {
+	flightSystemsNamed: function flightSystemsNamed(ship: Ship, system?: Any) {
 		let out: Any[] = [];
 		for (const craft of valuesOf(ship.systems)) {
 			if (!craft || !craft.systems) continue;
 			for (let s in craft.systems) {
-				if (craft.systems[s] && craft.systems[s].name === system.name) out.push(craft.systems[s]);
+				if (getSystemAt(craft, s) && getSystemAt(craft, s).name === system.name) out.push(getSystemAt(craft, s));
 			}
 		}
 		return out;

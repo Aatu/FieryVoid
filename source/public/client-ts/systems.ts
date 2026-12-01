@@ -8,13 +8,13 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
-import { valuesOf } from './model/accessors';
+import { getFighters, getSystemArray, getSystemAt, valuesOf } from './model/accessors';
 type Any = any;
 
 export function createShipSystems() {
     return {
 
-    selectedShipHasSelectedWeapons: function selectedShipHasSelectedWeapons(ship?: Any, ballistic?: Any) {
+    selectedShipHasSelectedWeapons: function selectedShipHasSelectedWeapons(ship: Ship, ballistic?: Any) {
         for (let i in window.gamedata.selectedSystems) {
             let system = window.gamedata.selectedSystems[i];
             if (!ballistic && system.weapon) return true;
@@ -24,16 +24,16 @@ export function createShipSystems() {
         return false;
     },
 
-    getArmour: function getArmour(ship?: Any, system?: Any) {
+    getArmour: function getArmour(ship: Ship, system?: Any) {
         let armour = system.armour - window.shipManager.criticals.hasCritical(system, "ArmorReduced");
         if (armour < 0) armour = 0;
 
         return armour;
     },
 
-    getFighterForSystem: function getFighterForSystem(ship?: Any, system?: Any) {
+    getFighterForSystem: function getFighterForSystem(ship: Ship, system?: Any) {
 
-        return ship.systems.find(function (fighter: Fighter) {
+        return getFighters(ship).find(function (fighter: Fighter) {
             return fighter && fighter.systems.includes(system);
         })
     },
@@ -90,7 +90,7 @@ export function createShipSystems() {
         return window.shipManager.systems.isDestroyed(ship, window.shipManager.systems.getSystemByName(ship, "reactor"));
     },
 
-    getOutput: function (ship: Any, system: ShipSystem) {
+    getOutput: function (ship: Ship, system: ShipSystem) {
         if (!system) {
             console.log("ERROR: getOutput system missing");
             console.trace();
@@ -121,7 +121,7 @@ export function createShipSystems() {
         return output;
     },
 
-    getOutputNoBoost: function getOutputNoBoost(this: Any, ship?: Any, system?: Any) {
+    getOutputNoBoost: function getOutputNoBoost(this: Any, ship: Ship, system?: Any) {
         if (!system) {
             console.log("ERROR: getOutputNoBoost system missing");
             console.trace();
@@ -143,7 +143,7 @@ export function createShipSystems() {
         return output;
     },
 
-    getFighterSystem: function getFighterSystem(ship?: Any, fighterid?: Any, systemid?: Any) {
+    getFighterSystem: function getFighterSystem(ship: Ship, fighterid?: Any, systemid?: Any) {
         for (const fighter of valuesOf(ship.systems)) {
             if (fighter.id == fighterid) {
                 for (const system of valuesOf(fighter.systems)) {
@@ -153,7 +153,7 @@ export function createShipSystems() {
         }
     },
 
-    getFighterBySystem: function getFighterBySystem(ship?: Any, systemid?: Any) {
+    getFighterBySystem: function getFighterBySystem(ship: Ship, systemid?: Any) {
         for (const fighter of valuesOf(ship.systems)) {
 
             for (const system of valuesOf(fighter.systems)) {
@@ -162,7 +162,7 @@ export function createShipSystems() {
         }
     },
 
-    getSystem: function getSystem(ship?: Any, id?: Any) {
+    getSystem: function getSystem(ship: Ship, id?: Any) {
 
         if (ship == null) {
             return null;
@@ -224,7 +224,7 @@ export function createShipSystems() {
         return system;
     },
 
-    getSystemByName: function getSystemByName(ship?: Any, name?: Any) {
+    getSystemByName: function getSystemByName(ship: Ship, name?: Any) {
         for (const system of valuesOf(ship.systems)) {
             if (system.fighter) {
                 for (const figsys of valuesOf(system.systems)) {
@@ -244,7 +244,7 @@ export function createShipSystems() {
     },
 
 
-    getSystemListByName: function getSystemByName(ship?: Any, name?: Any) {
+    getSystemListByName: function getSystemByName(ship: Ship, name?: Any) {
         let toReturn = Array();
         for (const system of valuesOf(ship.systems)) {
             if (system.fighter) {
@@ -269,7 +269,7 @@ export function createShipSystems() {
       (eg. chameleonSensors) and a name list silently skips them.
       isScanner is guarded because lobby fleet ships are jQuery.extend clones - method calls survive the
       clone, but a system built from bare JSON may not have the method at all.*/
-    getScannerList: function getScannerList(ship?: Any, includeFighters?: Any) {
+    getScannerList: function getScannerList(ship: Ship, includeFighters?: Any) {
         let toReturn = Array();
         for (const system of valuesOf(ship.systems)) {
             if (includeFighters && system.fighter) {
@@ -288,7 +288,7 @@ export function createShipSystems() {
         return toReturn;
     },
 
-    getSystemByNameInLoc: function getSystemByNameInLoc(ship?: Any, name?: Any, loc?: Any) {
+    getSystemByNameInLoc: function getSystemByNameInLoc(ship: Ship, name?: Any, loc?: Any) {
         for (const system of valuesOf(ship.systems)) {
 
             if (system.location == loc && system.name == name) {
@@ -313,7 +313,7 @@ export function createShipSystems() {
        how the rest of the client writes it (isInArc's first line, showCircularArc's arcLength), and
        0..360 is how the blueprints do. Genuine wedges are untouched - 300..60 and 240..120 already
        mirror onto themselves correctly. */
-    getArcs: function getArcs(ship?: Any, weapon?: Any) {
+    getArcs: function getArcs(ship: Ship, weapon?: Any) {
 
         let isFullCircle = weapon.startArc === weapon.endArc || window.mathlib.getArcLength(weapon.startArc, weapon.endArc) >= 360;
 
@@ -325,7 +325,7 @@ export function createShipSystems() {
     },
 
 
-    getMultipleArcs: function getMultipleArcs(ship?: Any, weapon?: Any) {
+    getMultipleArcs: function getMultipleArcs(ship: Ship, weapon?: Any) {
         const arcs: Any[] = [];
 
         const isRolled = window.shipManager.movement.isRolled(ship);
@@ -384,7 +384,7 @@ export function createShipSystems() {
         return "error, system location not defined";
     },
 
-    getSystemsInLocation: function getSystemsInLocation(ship?: Any, location?: Any) {
+    getSystemsInLocation: function getSystemsInLocation(ship: Ship, location?: Any) {
         let systems = Array();
 
         for (const system of valuesOf(ship.systems)) {
@@ -394,7 +394,7 @@ export function createShipSystems() {
         return systems;
     },
 
-    getSystemsForShipStatus: function getSystemsForShipStatus(ship?: Any, location?: Any) {
+    getSystemsForShipStatus: function getSystemsForShipStatus(ship: Ship, location?: Any) {
 
         let systems = Array();
 
@@ -469,10 +469,10 @@ export function createShipSystems() {
         return grouped;
     },
 
-    getFlightArmour: function getFlightArmour(ship?: Any, system?: Any) {
-        let front = ship.systems[1].armour[0];
-        let aft = ship.systems[1].armour[1];
-        let side = ship.systems[1].armour[2];
+    getFlightArmour: function getFlightArmour(ship: Ship, system?: Any) {
+        let front = (getSystemAt(ship, 1).armour as Any[])[0]; // a flight craft: armour is [front, aft, side]
+        let aft = (getSystemAt(ship, 1).armour as Any[])[1];
+        let side = (getSystemAt(ship, 1).armour as Any[])[2];
 
         let armour = front + " / " + side + " / " + aft;
 
@@ -489,11 +489,11 @@ export function createShipSystems() {
     //Counting it out would show a flight that partial-docked 3 of 6 on turn N as "(3)"
     //on turn N itself, when "(6)" is what was on the board. Outside replay there is no
     //past to reconstruct, so the plain destroyed check is the answer.
-    getActiveFighterCount: function getActiveFighterCount(ship?: Any) {
+    getActiveFighterCount: function getActiveFighterCount(ship: Ship) {
         if (!ship || !ship.systems) return 0;
 
         let count = 0;
-        ship.systems.forEach(function (ftr: Any) {
+        getSystemArray(ship).forEach(function (ftr: Any) {
             let counted;
             if (window.gamedata.replay) {
                 let turnDestroyed = window.damageManager.getTurnDestroyed(ship, ftr);
@@ -509,7 +509,7 @@ export function createShipSystems() {
 
     //Total declared hangar slots on a ship (sum of maxhealth across Hangar systems).
     //Includes Hangars but not other system types.
-    getTotalHangarCapacity: function getTotalHangarCapacity(ship?: Any) {
+    getTotalHangarCapacity: function getTotalHangarCapacity(ship: Ship) {
         let total = 0;
         if (!ship || !ship.systems) return 0;
         for (const system of valuesOf(ship.systems)) {
@@ -525,7 +525,7 @@ export function createShipSystems() {
     //'superheavy' fighters declaration must be excluded from the leftover-shuttle
     //math (mirrors HangarOps::populateInitialHangarUsage skipping 'superheavy'
     //from $totalDeclared when $hasCatapult).
-    shipHasCatapult: function shipHasCatapult(ship?: Any) {
+    shipHasCatapult: function shipHasCatapult(ship: Ship) {
         if (!ship || !ship.systems) return false;
         for (const s of valuesOf(ship.systems)) {
             if (s && (s.name == "catapult" || s.isCatapult)) return true;
@@ -538,7 +538,7 @@ export function createShipSystems() {
     //and the rail-borne fighter category (e.g. "light") must be excluded from the
     //declared-shuttle-pool sum so leftover-shuttle math matches the server's
     //HangarOps::getDefaultShuttles. Mirrors HangarOps::shipHasRail / railFighterCategories.
-    shipHasRail: function shipHasRail(ship?: Any) {
+    shipHasRail: function shipHasRail(ship: Ship) {
         if (!ship || !ship.systems) return false;
         for (const s of valuesOf(ship.systems)) {
             if (s && (s.name == "fighterRail" || s.isRail)) return true;
@@ -574,7 +574,7 @@ export function createShipSystems() {
 
     //Lowercased set of ship.fighters category keys (e.g. "light") that ride this
     //ship's rails. Returns a plain object used as a membership set.
-    railFighterCategories: function railFighterCategories(ship?: Any) {
+    railFighterCategories: function railFighterCategories(ship: Ship) {
         let cats: Any = {};
         if (!ship || !ship.systems) return cats;
         for (const s of valuesOf(ship.systems)) {
@@ -646,7 +646,7 @@ export function createShipSystems() {
     //shuttle load (see getDefaultShuttles). Prefers a hangar in the primary
     //section (location 0); otherwise the first hangar found. Returns the
     //system, or null if the ship has no hangars.
-    getDefaultShuttleHangar: function getDefaultShuttleHangar(ship?: Any) {
+    getDefaultShuttleHangar: function getDefaultShuttleHangar(ship: Ship) {
         if (!ship || !ship.systems) return null;
         let firstHangar: Any = null;
         for (const system of valuesOf(ship.systems)) {
@@ -779,7 +779,7 @@ export function createShipSystems() {
     //per-class blueprint lookups entirely. Result is memoised on the ship object
     //(ships are rebuilt per faction-load, so the cache can't go stale) so a
     //carrier's window can be reopened without re-walking systems each time.
-    shipHasRestrictedHangar: function shipHasRestrictedHangar(ship?: Any) {
+    shipHasRestrictedHangar: function shipHasRestrictedHangar(ship: Ship) {
         if (!ship || !ship.systems) return false;
         if (ship._hasRestrictedHangar !== undefined) return ship._hasRestrictedHangar;
         let found = false;
@@ -793,7 +793,7 @@ export function createShipSystems() {
         return found;
     },
 
-    getReservedFighterComposition: function getReservedFighterComposition(ship?: Any) {
+    getReservedFighterComposition: function getReservedFighterComposition(ship: Ship) {
         let rows: Any[] = [];
         if (!window.shipManager.systems.shipHasRestrictedHangar(ship)) return rows;
         for (const s of valuesOf(ship.systems)) {
@@ -938,7 +938,7 @@ export function createShipSystems() {
     //    still shows the whole pool, and side hangars show only overflow.
     //  • No primary hangar (e.g. Marata: two side hangars) → the pool splits
     //    evenly across all hangars (6 default shuttles → 3+3, not 6+0).
-    getDefaultShuttleCompositionForHangar: function getDefaultShuttleCompositionForHangar(ship?: Any, targetHangar?: Any) {
+    getDefaultShuttleCompositionForHangar: function getDefaultShuttleCompositionForHangar(ship: Ship, targetHangar?: Any) {
         if (!ship || !targetHangar || !ship.systems) return [];
         let hangars: Any[] = [];
         for (const s of valuesOf(ship.systems)) {
@@ -1093,7 +1093,7 @@ export function createShipSystems() {
         return [];
     },
 
-    getThrusters: function getThrusters(ship?: Any, direction?: Any) {
+    getThrusters: function getThrusters(ship: Ship, direction?: Any) {
         let list = Array();
         for (const system of valuesOf(ship.systems)) {
 
@@ -1201,7 +1201,7 @@ export function createShipSystems() {
         return ships;
     }, // end of checkShieldGenValue
 
-    getSystemListThrustBoosted: function getSystemListThrustBoosted(ship?: Any) { //For Nexus PLasma Charge, but coulod be used for other Thrust-boosted system - DK 25.3.24
+    getSystemListThrustBoosted: function getSystemListThrustBoosted(ship: Ship) { //For Nexus PLasma Charge, but coulod be used for other Thrust-boosted system - DK 25.3.24
         let toReturn = Array();
         for (const system of valuesOf(ship.systems)) {
 
@@ -1214,7 +1214,7 @@ export function createShipSystems() {
     },
 
 
-    getSystemListEWBoosted: function getSystemListEWBoosted(ship?: Any) { //Instead of listing weapons like Psionic Lances separately, call one function - DK 25.3.24
+    getSystemListEWBoosted: function getSystemListEWBoosted(ship: Ship) { //Instead of listing weapons like Psionic Lances separately, call one function - DK 25.3.24
         let toReturn = Array();
         for (const system of valuesOf(ship.systems)) {
 

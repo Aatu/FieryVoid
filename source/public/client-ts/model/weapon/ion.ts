@@ -1,3 +1,4 @@
+import type { Ship } from '../ship';
 // Port of client/model/weapon/ion.js (ion weapons; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
 //
@@ -10,49 +11,49 @@ type Any = any;
 
 export function createIonClasses(target: Window): Record<string, Any> {
 
-    const Ion: Any = function Ion(this: Any, json: Any, ship: Any) {
+    const Ion: Any = function Ion(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     Ion.prototype = Object.create(target.Weapon.prototype);
     Ion.prototype.constructor = Ion;
 
-    const IonBolt: Any = function IonBolt(this: Any, json: Any, ship: Any) {
+    const IonBolt: Any = function IonBolt(this: Any, json: Any, ship: Ship) {
         Ion.call(this, json, ship);
     };
     IonBolt.prototype = Object.create(Ion.prototype);
     IonBolt.prototype.constructor = IonBolt;
 
-    const IonCannon: Any = function IonCannon(this: Any, json: Any, ship: Any) {
+    const IonCannon: Any = function IonCannon(this: Any, json: Any, ship: Ship) {
         Ion.call(this, json, ship);
     };
     IonCannon.prototype = Object.create(Ion.prototype);
     IonCannon.prototype.constructor = IonCannon;
 
-    const ImprovedIonCannon: Any = function ImprovedIonCannon(this: Any, json: Any, ship: Any) {
+    const ImprovedIonCannon: Any = function ImprovedIonCannon(this: Any, json: Any, ship: Ship) {
         Ion.call(this, json, ship);
     };
     ImprovedIonCannon.prototype = Object.create(Ion.prototype);
     ImprovedIonCannon.prototype.constructor = ImprovedIonCannon;
 
-    const Ionizer: Any = function Ionizer(this: Any, json: Any, ship: Any) {
+    const Ionizer: Any = function Ionizer(this: Any, json: Any, ship: Ship) {
         Ion.call(this, json, ship);
     };
     Ionizer.prototype = Object.create(Ion.prototype);
     Ionizer.prototype.constructor = Ionizer;
 
-    const IonizerHvy: Any = function IonizerHvy(this: Any, json: Any, ship: Any) {
+    const IonizerHvy: Any = function IonizerHvy(this: Any, json: Any, ship: Ship) {
         Ion.call(this, json, ship);
     };
     IonizerHvy.prototype = Object.create(Ion.prototype);
     IonizerHvy.prototype.constructor = IonizerHvy;
 
-    const DualIonBolter: Any = function DualIonBolter(this: Any, json: Any, ship: Any) {
+    const DualIonBolter: Any = function DualIonBolter(this: Any, json: Any, ship: Ship) {
         Ion.call(this, json, ship);
     };
     DualIonBolter.prototype = Object.create(Ion.prototype);
     DualIonBolter.prototype.constructor = DualIonBolter;
 
-    const IonicLaser: Any = function IonicLaser(this: Any, json: Any, ship: Any) {
+    const IonicLaser: Any = function IonicLaser(this: Any, json: Any, ship: Ship) {
         Ion.call(this, json, ship);
     };
     IonicLaser.prototype = Object.create(Ion.prototype);

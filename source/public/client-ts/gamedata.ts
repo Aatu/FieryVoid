@@ -515,7 +515,7 @@ return {
     },
 
 
-    canTargetAlly: function canTargetAlly(ship?: Any) {//30 June 2024 - DK - Added for Ally targeting.
+    canTargetAlly: function canTargetAlly(ship: Ship) {//30 June 2024 - DK - Added for Ally targeting.
         for (let i in window.gamedata.selectedSystems) {
             if (window.gamedata.selectedSystems[i].canTargetAllies || window.gamedata.selectedSystems[i].canTargetAll) return true;
         }
@@ -869,7 +869,7 @@ return {
         return Boolean(slot);
     },
 
-    shipStatusChanged: function shipStatusChanged(this: Any, ship?: Any) {
+    shipStatusChanged: function shipStatusChanged(this: Any, ship: Ship) {
         window.gamedata.checkGameStatus();
         window.webglScene.receiveGamedata(this);
     },
@@ -896,7 +896,7 @@ return {
     //gate in shipTooltipFireMenu.js hasLaunchableHangar (catapult/rail/ShadowHangar
     //handling, cannotLaunch wrecks, output budget) but additionally excludes
     //default shuttles and bays the player has already queued a launch on.
-    shipHasUnlaunchedFighters: function shipHasUnlaunchedFighters(ship?: Any) {
+    shipHasUnlaunchedFighters: function shipHasUnlaunchedFighters(ship: Ship) {
         if (!ship || !ship.systems) return false;
         for (const sys of valuesOf(ship.systems)) {
             if (!sys) continue;
@@ -944,7 +944,7 @@ return {
     //walking every fighter. It must be a LIVE fighter's copy though, which is what that call
     //returns - doActivate/doDeactivate skip destroyed fighters, so a dead one's field keeps
     //whatever it held when it died and would read as unshaded on a flight that IS shaded.
-    getInactivePreOrderSystems: function getInactivePreOrderSystems(ship?: Any) {
+    getInactivePreOrderSystems: function getInactivePreOrderSystems(ship: Ship) {
         let labels: Any[] = [];
         if (!ship || !ship.systems) return labels;
         for (let name in window.gamedata.preOrderToggleSystems) {
@@ -2341,7 +2341,7 @@ return {
     },
 
 
-    autoCommitOnMovement: function autoCommitOnMovement(ship?: Any) {
+    autoCommitOnMovement: function autoCommitOnMovement(ship: Ship) {
         //if (ship.base) {
         //combatLog.logMoves(ship);
         //shipManager.movement.RemoveMovementIndicators();

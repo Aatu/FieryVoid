@@ -1,3 +1,4 @@
+import type { Ship } from '../ship';
 // Port of client/model/weapon/antimatter.js (antimatter weapons; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
 //
@@ -19,7 +20,7 @@ export function createAntimatterClasses(target: Window): Record<string, Any> {
     Antimatter.prototype.constructor = Antimatter;
     */
 
-    const AntimatterWeapon: Any = function AntimatterWeapon(this: Any, json: Any, ship: Any) {
+    const AntimatterWeapon: Any = function AntimatterWeapon(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     AntimatterWeapon.prototype = Object.create(target.Weapon.prototype);
@@ -63,7 +64,7 @@ export function createAntimatterClasses(target: Window): Record<string, Any> {
     */
 
 
-    const AntimatterConverter: Any = function AntimatterConverter(this: Any, json: Any, ship: Any) {
+    const AntimatterConverter: Any = function AntimatterConverter(this: Any, json: Any, ship: Ship) {
         AntimatterWeapon.call(this, json, ship);
     };
     AntimatterConverter.prototype = Object.create(AntimatterWeapon.prototype);
@@ -71,53 +72,53 @@ export function createAntimatterClasses(target: Window): Record<string, Any> {
 
 
 
-    const AntiprotonGun: Any = function AntiprotonGun(this: Any, json: Any, ship: Any) {
+    const AntiprotonGun: Any = function AntiprotonGun(this: Any, json: Any, ship: Ship) {
         AntimatterWeapon.call(this, json, ship);
     };
     AntiprotonGun.prototype = Object.create(AntimatterWeapon.prototype);
     AntiprotonGun.prototype.constructor = AntiprotonGun;
 
-    const AntimatterCannon: Any = function AntimatterCannon(this: Any, json: Any, ship: Any) {
+    const AntimatterCannon: Any = function AntimatterCannon(this: Any, json: Any, ship: Ship) {
         AntimatterWeapon.call(this, json, ship);
     };
     AntimatterCannon.prototype = Object.create(AntimatterWeapon.prototype);
     AntimatterCannon.prototype.constructor = AntimatterCannon;
 
 
-    const AntiprotonDefender: Any = function AntiprotonDefender(this: Any, json: Any, ship: Any) {
+    const AntiprotonDefender: Any = function AntiprotonDefender(this: Any, json: Any, ship: Ship) {
         AntimatterWeapon.call(this, json, ship);
     };
     AntiprotonDefender.prototype = Object.create(AntimatterWeapon.prototype);
     AntiprotonDefender.prototype.constructor = AntiprotonDefender;
 
 
-    const AntimatterTorpedo: Any = function AntimatterTorpedo(this: Any, json: Any, ship: Any) {
+    const AntimatterTorpedo: Any = function AntimatterTorpedo(this: Any, json: Any, ship: Ship) {
         AntimatterWeapon.call(this, json, ship);
     };
     AntimatterTorpedo.prototype = Object.create(AntimatterWeapon.prototype);
     AntimatterTorpedo.prototype.constructor = AntimatterTorpedo;
 
 
-    const LightAntiprotonGun: Any = function LightAntiprotonGun(this: Any, json: Any, ship: Any) {
+    const LightAntiprotonGun: Any = function LightAntiprotonGun(this: Any, json: Any, ship: Ship) {
         AntimatterWeapon.call(this, json, ship);
     };
     LightAntiprotonGun.prototype = Object.create(AntimatterWeapon.prototype);
     LightAntiprotonGun.prototype.constructor = LightAntiprotonGun;
 
 
-    const LtAntimatterCannon: Any = function LtAntimatterCannon(this: Any, json: Any, ship: Any) {
+    const LtAntimatterCannon: Any = function LtAntimatterCannon(this: Any, json: Any, ship: Ship) {
         AntimatterWeapon.call(this, json, ship);
     };
     LtAntimatterCannon.prototype = Object.create(AntimatterWeapon.prototype);
     LtAntimatterCannon.prototype.constructor = LtAntimatterCannon;
 
-    const LtAntimatterCannonUnreliable: Any = function LtAntimatterCannonUnreliable(this: Any, json: Any, ship: Any) {
+    const LtAntimatterCannonUnreliable: Any = function LtAntimatterCannonUnreliable(this: Any, json: Any, ship: Ship) {
         AntimatterWeapon.call(this, json, ship);
     };
     LtAntimatterCannonUnreliable.prototype = Object.create(AntimatterWeapon.prototype);
     LtAntimatterCannonUnreliable.prototype.constructor = LtAntimatterCannonUnreliable;
 
-    const AntimatterShredder: Any = function AntimatterShredder(this: Any, json: Any, ship: Any) {
+    const AntimatterShredder: Any = function AntimatterShredder(this: Any, json: Any, ship: Ship) {
         AntimatterWeapon.call(this, json, ship);
     };
     AntimatterShredder.prototype = Object.create(AntimatterWeapon.prototype);
@@ -130,13 +131,13 @@ export function createAntimatterClasses(target: Window): Record<string, Any> {
      * client prototype - nothing is added to the serialised payload. */
     AntimatterShredder.prototype.volleyAnimation = true;
 
-    const AntimatterWave: Any = function AntimatterWave(this: Any, json: Any, ship: Any) {
+    const AntimatterWave: Any = function AntimatterWave(this: Any, json: Any, ship: Ship) {
         AntimatterWeapon.call(this, json, ship);
     };
     AntimatterWave.prototype = Object.create(AntimatterWeapon.prototype);
     AntimatterWave.prototype.constructor = AntimatterWave;
 
-    const AntimatterSlicer: Any = function AntimatterSlicer(this: Any, json: Any, ship: Any) {
+    const AntimatterSlicer: Any = function AntimatterSlicer(this: Any, json: Any, ship: Ship) {
         AntimatterWeapon.call(this, json, ship);
     };
     AntimatterSlicer.prototype = Object.create(AntimatterWeapon.prototype);

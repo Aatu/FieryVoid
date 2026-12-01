@@ -91,7 +91,7 @@ return {
     },
 
     /* THE GATE, spelled as a predicate because it reads better at the sites that ask it. */
-    isFlightEwPool: function isFlightEwPool(ship?: Any) {
+    isFlightEwPool: function isFlightEwPool(ship: Ship) {
         return window.ew.getFlightEwCapacity(ship) > 0;
     },
 
@@ -177,18 +177,18 @@ return {
         return modules;
     },
 
-    hasElintModules: function hasElintModules(ship?: Any) {
+    hasElintModules: function hasElintModules(ship: Ship) {
         return window.ew.getElintModules(ship).length > 0;
     },
 
-    getLiveElintModules: function getLiveElintModules(ship?: Any) {
+    getLiveElintModules: function getLiveElintModules(ship: Ship) {
         return window.ew.getElintModules(ship).filter(function (module: Any) {
             return !window.shipManager.systems.isDestroyed(ship, module) && !window.shipManager.power.isOffline(ship, module);
         });
     },
 
     //M - what the live modules can pay
-    getElintModulePool: function getElintModulePool(ship?: Any) {
+    getElintModulePool: function getElintModulePool(ship: Ship) {
         let pool = 0;
         window.ew.getLiveElintModules(ship).forEach(function (module: Any) {
             pool += window.shipManager.systems.getOutput(ship, module);
@@ -198,7 +198,7 @@ return {
 
     /* Is `unit` inside a live module's arc at the ship's CURRENT position and facing? The ship itself
        always is. ⚠️ MIRROR of ElintModules::coversUnit. */
-    isCoveredByElintModule: function isCoveredByElintModule(ship?: Any, unit?: Any) {
+    isCoveredByElintModule: function isCoveredByElintModule(ship: Ship, unit?: Any) {
         if (!unit) return false;
         if (unit.id === ship.id) return true;
         return window.ew.getLiveElintModules(ship).some(function (module: Any) {
@@ -210,7 +210,7 @@ return {
        ship's facing and mirrored when it is rolled (the server's getBearingOnUnit mirrors the bearing
        instead, which is the same test). Whether the module is live is the caller's question.
        ⚠️ MIRROR of KirishiacElintModule::coversUnit. */
-    elintModuleCovers: function elintModuleCovers(ship?: Any, module?: Any, unit?: Any) {
+    elintModuleCovers: function elintModuleCovers(ship: Ship, module?: Any, unit?: Any) {
         if (!unit) return false;
         if (unit.id === ship.id) return true;
         return window.weaponManager.isOnWeaponArc(ship, unit, module);
@@ -370,7 +370,7 @@ return {
        on a unit in arc, never on one out of it. An ELINT function is never paid late (EW Detector
        window): late points come out of DEW, i.e. the scanner, which may not pay for one (R8) - and
        nothing moves onto the modules late either. */
-    getElintModuleEwLeftFor: function getElintModuleEwLeftFor(ship?: Any, type?: Any, target?: Any) {
+    getElintModuleEwLeftFor: function getElintModuleEwLeftFor(ship: Ship, type?: Any, target?: Any) {
         let scannerLeft = window.ew.getEWLeft(ship);
         if (window.gamedata.gamephase != 1) return window.ew.ELINT_MODULE_ONLY[type] ? 0 : scannerLeft;
         let split = window.ew.getElintModuleSplit(ship);
@@ -395,7 +395,7 @@ return {
 
        getElintShortfalls(ship) is the BEFORE: null when there is nothing to watch, else a Map of each
        row the routing cannot carry in full -> the points it is short. */
-    getElintShortfalls: function getElintShortfalls(ship?: Any) {
+    getElintShortfalls: function getElintShortfalls(ship: Ship) {
         if (window.gamedata.gamephase != 1 || !window.ew.hasElintModules(ship)) return null;
         let routing = window.ew.routeElintModuleRows(ship);
         let short = new Map();
@@ -407,7 +407,7 @@ return {
     },
 
     //the AFTER: `clicked` is the row the click added to (null for a self-EW type), told about first if it grew
-    noteElintShortfall: function noteElintShortfall(ship?: Any, before?: Any, clicked?: Any) {
+    noteElintShortfall: function noteElintShortfall(ship: Ship, before?: Any, clicked?: Any) {
         if (!before || !window.savedOrders || typeof window.savedOrders.showNotice !== 'function') return;
         let after = window.ew.getElintShortfalls(ship);
         if (!after) return;
@@ -445,7 +445,7 @@ return {
        which is what makes the flight window's DEW figure track the player's clicking.
        ⚠️ NOT getDefensiveEW(), which is an alias for getEWLeft() and would answer with the
        flight's MINE-DETECTION allowance. */
-    getFlightDEW: function getFlightDEW(ship?: Any) {
+    getFlightDEW: function getFlightDEW(ship: Ship) {
         if (!window.ew.isFlightEwPool(ship)) return 0;
 
         let listed = window.ew.getListedDEW(ship);
@@ -485,7 +485,7 @@ return {
         return used;
     },
 
-    getDefensiveEW: function getDefensiveEW(ship?: Any) {
+    getDefensiveEW: function getDefensiveEW(ship: Ship) {
         /* Kirishiac ELINT modules (refits plan §8.2): once the orders are committed the DEW ROW is the
            truth. The after-movement check cuts OEW and ELINT rows but never DEW (R9), and the live
            recompute below re-splits the pools against positions that have since moved. */
@@ -506,7 +506,7 @@ return {
         return listed;*/
     },
 
-    getTargetingEW: function getTargetingEW(ship?: Any, target?: Any) {
+    getTargetingEW: function getTargetingEW(ship: Ship, target?: Any) {
         let amountOEW = 0;
         if (target.flight) {
             //check range - CCEW works up to 10 hexes!
@@ -618,7 +618,7 @@ return {
     /*Ship with LCVSensors trait must have all but 2 EW points set to OEW
         returns false if this is not met
     */
-    checkLCVSensors: function checkLCVSensors(ship?: Any) {
+    checkLCVSensors: function checkLCVSensors(ship: Ship) {
         let toReturn = true;
         if (window.shipManager.hasSpecialAbility(ship, "LCVSensors")) { //otherwise no check
             let totalEW = window.ew.getScannerOutput(ship);
@@ -844,7 +844,7 @@ return {
 
        A NEBULA suspends every unit's (NEBULA_PLAN.md #4: "No ships can use EW of any kind") - and unlike
        a rider, nobody keeps DEW there: getEWLeft answers 0, so there is nothing left to fall into it. */
-    isEwSuspended: function isEwSuspended(ship?: Any) {
+    isEwSuspended: function isEwSuspended(ship: Ship) {
         if (window.nebula && window.nebula.isActive()) return true;
         return !!(ship && window.shipManager && window.shipManager.isDockingRider(ship));
     },
@@ -1073,7 +1073,7 @@ return {
         return window.officers ? window.officers.elintRange(elint, base) : base;
     },
 
-    checkInELINTDistance: function checkInELINTDistance(ship?: Any, target?: Any, distance?: Any) {
+    checkInELINTDistance: function checkInELINTDistance(ship: Ship, target?: Any, distance?: Any) {
         if (!distance) distance = 30;
 
         return window.mathlib.getDistanceBetweenShipsInHex(ship, target) <= distance;
@@ -1215,7 +1215,7 @@ return {
         return amount;
     },
 
-    getSupportedDEW: function getSupportedDEW(ship?: Any) {
+    getSupportedDEW: function getSupportedDEW(ship: Ship) {
         let amount = 0;
         let elints = window.gamedata.getElintShips();
         for (let i in elints) {
@@ -1269,7 +1269,7 @@ return {
         return amount;
     },
 
-    getDistruptionEW: function getDistruptionEW(ship?: Any) {
+    getDistruptionEW: function getDistruptionEW(ship: Ship) {
 
         let amount = 0;
         //var blockedLosHex = weaponManager.getBlockedHexes();        
@@ -1487,7 +1487,7 @@ return {
         return Math.max(0, window.ew.getEWLeft(ship));
     },
 
-    getSavedEwPool: function getSavedEwPool(ship?: Any) {
+    getSavedEwPool: function getSavedEwPool(ship: Ship) {
         if (!ship) return 0;
 
         let listed = window.ew.getListedDEW(ship);
@@ -1499,7 +1499,7 @@ return {
     /* HOW MANY EW POINTS THIS SHIP MAY ACTUALLY HOLD BACK - the ladder, clamped by the pool. This
        is the number the ship window shows and the number the late window budgets to.
        ⚠️ MIRROR PAIR with EW::getSavedEwAllowance (PHP). */
-    getSavedEwAllowance: function getSavedEwAllowance(ship?: Any, detectors?: Any) {
+    getSavedEwAllowance: function getSavedEwAllowance(ship: Ship, detectors?: Any) {
         let allowance = window.ew.getDetectorAllowance(ship, detectors);
         if (allowance <= 0) return 0;
 
@@ -1517,7 +1517,7 @@ return {
     },
 
     /* Is this unit's late-allocation window open right now? */
-    isLateEwWindowOpen: function isLateEwWindowOpen(ship?: Any) {
+    isLateEwWindowOpen: function isLateEwWindowOpen(ship: Ship) {
         if (!ship) return false;
         if (!window.ew.isLateEwPhase()) return false;
         if (window.gamedata.waiting) return false;              //already committed this phase
@@ -1536,7 +1536,7 @@ return {
        exceed the allowance) is the budget; the lower bound (may not go below zero, i.e. getEWLeft
        may not rise above the pool) is what stops the player UNDOING an Initial Orders allocation in
        a phase where the server would ignore the removal anyway. */
-    getLateEwSpent: function getLateEwSpent(ship?: Any) {
+    getLateEwSpent: function getLateEwSpent(ship: Ship) {
         if (!ship) return 0;
 
         //getUnspentEwLive, not getEWLeft: on a flight the latter is the mine-detection pool and
@@ -1545,7 +1545,7 @@ return {
     },
 
     /* What is left of the allowance. */
-    getLateEwRemaining: function getLateEwRemaining(ship?: Any) {
+    getLateEwRemaining: function getLateEwRemaining(ship: Ship) {
         if (!ship) return 0;
 
         return Math.max(0, window.ew.getSavedEwAllowance(ship) - window.ew.getLateEwSpent(ship));
@@ -1560,14 +1560,14 @@ return {
 
        `cost` is the EW the click actually consumes - 1 for everything except Disruption, which is 3
        (4 on a ConstrainedEW hull) and means nothing as a fragment. */
-    canAllocateEwNow: function canAllocateEwNow(ship?: Any, cost?: Any) {
+    canAllocateEwNow: function canAllocateEwNow(ship: Ship, cost?: Any) {
         if (window.gamedata.gamephase === 1) return true;
         if (!window.ew.isLateEwWindowOpen(ship)) return false;
 
         return window.ew.getLateEwRemaining(ship) >= (cost || 1);
     },
 
-    canDeallocateEwNow: function canDeallocateEwNow(ship?: Any, cost?: Any) {
+    canDeallocateEwNow: function canDeallocateEwNow(ship: Ship, cost?: Any) {
         if (window.gamedata.gamephase === 1) return true;
         if (!window.ew.isLateEwWindowOpen(ship)) return false;
 

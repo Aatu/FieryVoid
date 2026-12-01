@@ -55,7 +55,7 @@ export function createSystemFactory() {
             return systems;
         },
 
-        createSystemsFromJsonFighter: function createSystemsFromJsonFighter(systemsJson: Any, ship: Any, fighter: Fighter, staticSystemsSource?: Any): Any {
+        createSystemsFromJsonFighter: function createSystemsFromJsonFighter(systemsJson: Any, ship: Ship, fighter: Fighter, staticSystemsSource?: Any): Any {
             let systems: Any = Array();
 
             Object.keys(systemsJson).forEach((key, index) => {
@@ -95,7 +95,7 @@ export function createSystemFactory() {
             return systems;
         },
 
-        createSystemFromJson: function createSystemFromJson(systemJson: Any, staticSystem: Any, ship: Any): Any {
+        createSystemFromJson: function createSystemFromJson(systemJson: Any, staticSystem: Any, ship: Any): Any { // ship: a ship, or a fighter craft (for its weapons)
             if (staticSystem && staticSystem.fighter) return new window.Fighter(systemJson, staticSystem, ship);
             let name = systemJson.name.charAt(0).toUpperCase() + systemJson.name.slice(1);
 
@@ -144,11 +144,11 @@ export function createSystemFactory() {
         }
     }
 
-    function getFirstSystem(ship: Any) {
+    function getFirstSystem(ship: Ship) {
 
         let system = null;
         Object.keys(ship.systems).find(function (key) {
-            system = ship.systems[key];
+            system = getSystemAt(ship, key);
             return true;
         })
         return system;

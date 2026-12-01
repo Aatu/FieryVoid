@@ -7,96 +7,97 @@
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 import { legacyBareGlobal } from '../../legacyCompat';
 import { valuesOf } from '../accessors';
+import type { Ship } from '../ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 export function createCustomDevelopmentClasses(target: Window): Record<string, Any> {
-    const LaserArray: Any = function  LaserArray(this: Any, json: Any, ship: Any) {
+    const LaserArray: Any = function  LaserArray(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     LaserArray.prototype = Object.create(target.Weapon.prototype);
     LaserArray.prototype.constructor =  LaserArray;
 
-    const PlasmaSiegeCannon: Any = function  PlasmaSiegeCannon(this: Any, json: Any, ship: Any) {
+    const PlasmaSiegeCannon: Any = function  PlasmaSiegeCannon(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     PlasmaSiegeCannon.prototype = Object.create(target.Weapon.prototype);
     PlasmaSiegeCannon.prototype.constructor =  PlasmaSiegeCannon;
 
-    const ImpHeavyLaser: Any = function  ImpHeavyLaser(this: Any, json: Any, ship: Any) {
+    const ImpHeavyLaser: Any = function  ImpHeavyLaser(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     ImpHeavyLaser.prototype = Object.create(target.Weapon.prototype);
     ImpHeavyLaser.prototype.constructor =  ImpHeavyLaser;
 
-    const DirectEMine: Any = function  DirectEMine(this: Any, json: Any, ship: Any) {
+    const DirectEMine: Any = function  DirectEMine(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     DirectEMine.prototype = Object.create(target.Weapon.prototype);
     DirectEMine.prototype.constructor =  DirectEMine;
 
-    const AncientMatterGun: Any = function  AncientMatterGun(this: Any, json: Any, ship: Any) {
+    const AncientMatterGun: Any = function  AncientMatterGun(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     AncientMatterGun.prototype = Object.create(target.Weapon.prototype);
     AncientMatterGun.prototype.constructor =  AncientMatterGun;
 
-    const AncientPlasmaGun: Any = function  AncientPlasmaGun(this: Any, json: Any, ship: Any) {
+    const AncientPlasmaGun: Any = function  AncientPlasmaGun(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     AncientPlasmaGun.prototype = Object.create(target.Weapon.prototype);
     AncientPlasmaGun.prototype.constructor =  AncientPlasmaGun;
 
-    const AncientParticleGun: Any = function  AncientParticleGun(this: Any, json: Any, ship: Any) {
+    const AncientParticleGun: Any = function  AncientParticleGun(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     AncientParticleGun.prototype = Object.create(target.Weapon.prototype);
     AncientParticleGun.prototype.constructor =  AncientParticleGun;
 
-    const AncientParticleCannon: Any = function  AncientParticleCannon(this: Any, json: Any, ship: Any) {
+    const AncientParticleCannon: Any = function  AncientParticleCannon(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     AncientParticleCannon.prototype = Object.create(target.Weapon.prototype);
     AncientParticleCannon.prototype.constructor =  AncientParticleCannon;
 
-    const AncientAntimatter: Any = function AncientAntimatter(this: Any, json: Any, ship: Any) {
+    const AncientAntimatter: Any = function AncientAntimatter(this: Any, json: Any, ship: Ship) {
         window.AntimatterWeapon.call(this, json, ship);
     };
     AncientAntimatter.prototype = Object.create(target.AntimatterWeapon.prototype);
     AncientAntimatter.prototype.constructor = AncientAntimatter;
 
-    const AncientIonTorpedo: Any = function AncientIonTorpedo(this: Any, json: Any, ship: Any) {
+    const AncientIonTorpedo: Any = function AncientIonTorpedo(this: Any, json: Any, ship: Ship) {
         window.Torpedo.call(this, json, ship);
     };
     AncientIonTorpedo.prototype = Object.create(target.Torpedo.prototype);
     AncientIonTorpedo.prototype.constructor = AncientIonTorpedo;
 
-    const AncientBurstBeam: Any = function AncientBurstBeam(this: Any, json: Any, ship: Any) {
+    const AncientBurstBeam: Any = function AncientBurstBeam(this: Any, json: Any, ship: Ship) {
         window.Electromagnetic.call(this, json, ship);
     };
     AncientBurstBeam.prototype = Object.create(target.Electromagnetic.prototype);
     AncientBurstBeam.prototype.constructor = AncientBurstBeam;
 
-    const AncientMolecularDisruptor: Any = function AncientMolecularDisruptor(this: Any, json: Any, ship: Any) {
+    const AncientMolecularDisruptor: Any = function AncientMolecularDisruptor(this: Any, json: Any, ship: Ship) {
         window.Molecular.call(this, json, ship);
     };
     AncientMolecularDisruptor.prototype = Object.create(target.Molecular.prototype);
     AncientMolecularDisruptor.prototype.constructor = AncientMolecularDisruptor;
 
-    const AncientShockCannon: Any = function AncientShockCannon(this: Any, json: Any, ship: Any) {
+    const AncientShockCannon: Any = function AncientShockCannon(this: Any, json: Any, ship: Ship) {
         window.Electromagnetic.call(this, json, ship);
     };
     AncientShockCannon.prototype = Object.create(target.Electromagnetic.prototype);
     AncientShockCannon.prototype.constructor = AncientShockCannon;
 
-    const AncientPlasmaArc: Any = function  AncientPlasmaArc(this: Any, json: Any, ship: Any) {
+    const AncientPlasmaArc: Any = function  AncientPlasmaArc(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     AncientPlasmaArc.prototype = Object.create(target.Weapon.prototype);
     AncientPlasmaArc.prototype.constructor =  AncientPlasmaArc;
 
-    const AncientParticleCutter: Any = function AncientParticleCutter(this: Any, json: Any, ship: Any) {
+    const AncientParticleCutter: Any = function AncientParticleCutter(this: Any, json: Any, ship: Ship) {
         window.Particle.call(this, json, ship);
     };
     AncientParticleCutter.prototype = Object.create(target.Particle.prototype);
@@ -104,7 +105,7 @@ export function createCustomDevelopmentClasses(target: Window): Record<string, A
 
 
 
-    const NeutronBlaster: Any = function NeutronBlaster(this: Any, json: Any, ship: Any) {
+    const NeutronBlaster: Any = function NeutronBlaster(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     NeutronBlaster.prototype = Object.create(target.Weapon.prototype);
@@ -179,61 +180,61 @@ export function createCustomDevelopmentClasses(target: Window): Record<string, A
 
 
 
-    const NeutronBlasterFtr: Any = function NeutronBlasterFtr(this: Any, json: Any, ship: Any) {
+    const NeutronBlasterFtr: Any = function NeutronBlasterFtr(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     NeutronBlasterFtr.prototype = Object.create(target.Weapon.prototype);
     NeutronBlasterFtr.prototype.constructor = NeutronBlasterFtr;
 
-    const NeutronBeam: Any = function NeutronBeam(this: Any, json: Any, ship: Any) {
+    const NeutronBeam: Any = function NeutronBeam(this: Any, json: Any, ship: Ship) {
         window.Laser.call(this, json, ship);
     };
     NeutronBeam.prototype = Object.create(target.Laser.prototype);
     NeutronBeam.prototype.constructor = NeutronBeam;
 
-    const NeutronCannon: Any = function NeutronCannon(this: Any, json: Any, ship: Any) {
+    const NeutronCannon: Any = function NeutronCannon(this: Any, json: Any, ship: Ship) {
         window.Laser.call(this, json, ship);
     };
     NeutronCannon.prototype = Object.create(target.Laser.prototype);
     NeutronCannon.prototype.constructor = NeutronCannon;
 
-    const HvyNeutronCannon: Any = function HvyNeutronCannon(this: Any, json: Any, ship: Any) {
+    const HvyNeutronCannon: Any = function HvyNeutronCannon(this: Any, json: Any, ship: Ship) {
         window.Laser.call(this, json, ship);
     };
     HvyNeutronCannon.prototype = Object.create(target.Laser.prototype);
     HvyNeutronCannon.prototype.constructor = HvyNeutronCannon;
 
-    const PlasmaArray: Any = function PlasmaArray(this: Any, json: Any, ship: Any) {
+    const PlasmaArray: Any = function PlasmaArray(this: Any, json: Any, ship: Ship) {
         window.Plasma.call(this, json, ship);
     };
     PlasmaArray.prototype = Object.create(target.Laser.prototype);
     PlasmaArray.prototype.constructor = PlasmaArray;
 
-    const FusionBomb: Any = function  FusionBomb(this: Any, json: Any, ship: Any) {
+    const FusionBomb: Any = function  FusionBomb(this: Any, json: Any, ship: Ship) {
         window.Torpedo.call(this, json, ship);
     };
     FusionBomb.prototype = Object.create(target.Weapon.prototype);
     FusionBomb.prototype.constructor =  FusionBomb;
 
-    const SeekerTorp: Any = function  SeekerTorp(this: Any, json: Any, ship: Any) {
+    const SeekerTorp: Any = function  SeekerTorp(this: Any, json: Any, ship: Ship) {
         window.Torpedo.call(this, json, ship);
     };
     SeekerTorp.prototype = Object.create(target.Weapon.prototype);
     SeekerTorp.prototype.constructor =  SeekerTorp;
 
-    const HvySeekerTorp: Any = function  HvySeekerTorp(this: Any, json: Any, ship: Any) {
+    const HvySeekerTorp: Any = function  HvySeekerTorp(this: Any, json: Any, ship: Ship) {
         window.Torpedo.call(this, json, ship);
     };
     HvySeekerTorp.prototype = Object.create(target.Weapon.prototype);
     HvySeekerTorp.prototype.constructor =  HvySeekerTorp;
 
-    const PlasmaBolt: Any = function PlasmaBolt(this: Any, json: Any, ship: Any) {
+    const PlasmaBolt: Any = function PlasmaBolt(this: Any, json: Any, ship: Ship) {
         window.Plasma.call(this, json, ship);
     };
     PlasmaBolt.prototype = Object.create(target.Laser.prototype);
     PlasmaBolt.prototype.constructor = PlasmaBolt;
 
-    const LaserCannonLance: Any = function  LaserCannonLance(this: Any, json: Any, ship: Any) {
+    const LaserCannonLance: Any = function  LaserCannonLance(this: Any, json: Any, ship: Ship) {
         window.Laser.call(this, json, ship);
     };
     LaserCannonLance.prototype = Object.create(target.Weapon.prototype);

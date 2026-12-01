@@ -7,6 +7,7 @@
 // shipManager, ShipIcon and FlightIcon are read from window at call time.
 import { inheritLegacyConstructor, legacyPrototype } from '../../legacyCompat';
 import { AnimationStrategy } from './AnimationStrategy';
+import type { Ship } from '../../model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -46,7 +47,7 @@ export class IdleAnimationStrategy extends AnimationStrategy {
         return this;
     }
 
-    override shipMovementChanged(ship?: Any): void {
+    override shipMovementChanged(ship: Ship): void {
         this.shipIconContainer.positionAndFaceShip(ship);
     }
 

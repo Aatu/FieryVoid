@@ -14,152 +14,152 @@ type Any = any;
 
 export function createPlasmaClasses(target: Window): Record<string, Any> {
 
-    const Plasma: Any = function Plasma(this: Any, json: Any, ship: Any) {
+    const Plasma: Any = function Plasma(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     Plasma.prototype = Object.create(target.Weapon.prototype);
     Plasma.prototype.constructor = Plasma;
 
-    const PlasmaAccelerator: Any = function PlasmaAccelerator(this: Any, json: Any, ship: Any) {
+    const PlasmaAccelerator: Any = function PlasmaAccelerator(this: Any, json: Any, ship: Ship) {
         Plasma.call(this, json, ship);
     };
     PlasmaAccelerator.prototype = Object.create(Plasma.prototype);
     PlasmaAccelerator.prototype.constructor = PlasmaAccelerator;
 
-    const MagGun: Any = function MagGun(this: Any, json: Any, ship: Any) {
+    const MagGun: Any = function MagGun(this: Any, json: Any, ship: Ship) {
         Plasma.call(this, json, ship);
     };
     MagGun.prototype = Object.create(Plasma.prototype);
     MagGun.prototype.constructor = MagGun;
 
-    const HeavyPlasma: Any = function HeavyPlasma(this: Any, json: Any, ship: Any) {
+    const HeavyPlasma: Any = function HeavyPlasma(this: Any, json: Any, ship: Ship) {
         Plasma.call(this, json, ship);
     };
     HeavyPlasma.prototype = Object.create(Plasma.prototype);
     HeavyPlasma.prototype.constructor = HeavyPlasma;
 
-    const MediumPlasma: Any = function MediumPlasma(this: Any, json: Any, ship: Any) {
+    const MediumPlasma: Any = function MediumPlasma(this: Any, json: Any, ship: Ship) {
         Plasma.call(this, json, ship);
     };
     MediumPlasma.prototype = Object.create(Plasma.prototype);
     MediumPlasma.prototype.constructor = MediumPlasma;
 
-    const LightPlasma: Any = function LightPlasma(this: Any, json: Any, ship: Any) {
+    const LightPlasma: Any = function LightPlasma(this: Any, json: Any, ship: Ship) {
         Plasma.call(this, json, ship);
     };
     LightPlasma.prototype = Object.create(Plasma.prototype);
     LightPlasma.prototype.constructor = LightPlasma;
 
-    const PlasmaStream: Any = function PlasmaStream(this: Any, json: Any, ship: Any) {
+    const PlasmaStream: Any = function PlasmaStream(this: Any, json: Any, ship: Ship) {
         Plasma.call(this, json, ship);
     };
     PlasmaStream.prototype = Object.create(Plasma.prototype);
     PlasmaStream.prototype.constructor = PlasmaStream;
 
-    const PlasmaTorch: Any = function PlasmaTorch(this: Any, json: Any, ship: Any) {
+    const PlasmaTorch: Any = function PlasmaTorch(this: Any, json: Any, ship: Ship) {
         Plasma.call(this, json, ship);
     };
     PlasmaTorch.prototype = Object.create(Plasma.prototype);
     PlasmaTorch.prototype.constructor = PlasmaTorch;
 
-    const PairedPlasmaBlaster: Any = function PairedPlasmaBlaster(this: Any, json: Any, ship: Any) {
+    const PairedPlasmaBlaster: Any = function PairedPlasmaBlaster(this: Any, json: Any, ship: Ship) {
         Plasma.call(this, json, ship);
     };
     PairedPlasmaBlaster.prototype = Object.create(Plasma.prototype);
     PairedPlasmaBlaster.prototype.constructor = PairedPlasmaBlaster;
 
-    const PlasmaGun: Any = function PlasmaGun(this: Any, json: Any, ship: Any) {
+    const PlasmaGun: Any = function PlasmaGun(this: Any, json: Any, ship: Ship) {
         Plasma.call(this, json, ship);
     };
     PlasmaGun.prototype = Object.create(Plasma.prototype);
     PlasmaGun.prototype.constructor = PlasmaGun;
 
-    const RogolonLtPlasmaGun: Any = function RogolonLtPlasmaGun(this: Any, json: Any, ship: Any) {
+    const RogolonLtPlasmaGun: Any = function RogolonLtPlasmaGun(this: Any, json: Any, ship: Ship) {
         Plasma.call(this, json, ship);
     };
     RogolonLtPlasmaGun.prototype = Object.create(Plasma.prototype);
     RogolonLtPlasmaGun.prototype.constructor = RogolonLtPlasmaGun;
 
-    const RogolonLtPlasmaCannon: Any = function RogolonLtPlasmaCannon(this: Any, json: Any, ship: Any) {
+    const RogolonLtPlasmaCannon: Any = function RogolonLtPlasmaCannon(this: Any, json: Any, ship: Ship) {
         Plasma.call(this, json, ship);
     };
     RogolonLtPlasmaCannon.prototype = Object.create(Plasma.prototype);
     RogolonLtPlasmaCannon.prototype.constructor = RogolonLtPlasmaCannon;
 
-    const LightPlasmaAccelerator: Any = function LightPlasmaAccelerator(this: Any, json: Any, ship: Any) {
+    const LightPlasmaAccelerator: Any = function LightPlasmaAccelerator(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     LightPlasmaAccelerator.prototype = Object.create(target.Weapon.prototype);
     LightPlasmaAccelerator.prototype.constructor = LightPlasmaAccelerator;
 
-    const HeavyPlasmaBolter: Any = function HeavyPlasmaBolter(this: Any, json: Any, ship: Any) {
+    const HeavyPlasmaBolter: Any = function HeavyPlasmaBolter(this: Any, json: Any, ship: Ship) {
         Plasma.call(this, json, ship);
     };
     HeavyPlasmaBolter.prototype = Object.create(Plasma.prototype);
     HeavyPlasmaBolter.prototype.constructor = HeavyPlasmaBolter;
 
-    const MediumPlasmaBolter: Any = function MediumPlasmaBolter(this: Any, json: Any, ship: Any) {
+    const MediumPlasmaBolter: Any = function MediumPlasmaBolter(this: Any, json: Any, ship: Ship) {
         Plasma.call(this, json, ship);
     };
     MediumPlasmaBolter.prototype = Object.create(Plasma.prototype);
     MediumPlasmaBolter.prototype.constructor = MediumPlasmaBolter;
 
-    const LightPlasmaBolter: Any = function LightPlasmaBolter(this: Any, json: Any, ship: Any) {
+    const LightPlasmaBolter: Any = function LightPlasmaBolter(this: Any, json: Any, ship: Ship) {
         Plasma.call(this, json, ship);
     };
     LightPlasmaBolter.prototype = Object.create(Plasma.prototype);
     LightPlasmaBolter.prototype.constructor = LightPlasmaBolter;
 
-    const LightPlasmaBolterFighter: Any = function LightPlasmaBolterFighter(this: Any, json: Any, ship: Any) {
+    const LightPlasmaBolterFighter: Any = function LightPlasmaBolterFighter(this: Any, json: Any, ship: Ship) {
         Plasma.call(this, json, ship);
     };
     LightPlasmaBolterFighter.prototype = Object.create(Plasma.prototype);
     LightPlasmaBolterFighter.prototype.constructor = LightPlasmaBolterFighter;
 
-    const DualPlasmaCannon: Any = function DualPlasmaCannon(this: Any, json: Any, ship: Any) {
+    const DualPlasmaCannon: Any = function DualPlasmaCannon(this: Any, json: Any, ship: Ship) {
         Plasma.call(this, json, ship);
     };
     DualPlasmaCannon.prototype = Object.create(Plasma.prototype);
     DualPlasmaCannon.prototype.constructor = DualPlasmaCannon;
 
-    const MegaPlasma: Any = function MegaPlasma(this: Any, json: Any, ship: Any) {
+    const MegaPlasma: Any = function MegaPlasma(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     MegaPlasma.prototype = Object.create(target.Weapon.prototype);
     MegaPlasma.prototype.constructor = MegaPlasma;
 
-    const PlasmaProjector: Any = function PlasmaProjector(this: Any, json: Any, ship: Any) {
+    const PlasmaProjector: Any = function PlasmaProjector(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     PlasmaProjector.prototype = Object.create(target.Weapon.prototype);
     PlasmaProjector.prototype.constructor = PlasmaProjector;
 
-    const PlasmaBlast: Any = function PlasmaBlast(this: Any, json: Any, ship: Any) {
+    const PlasmaBlast: Any = function PlasmaBlast(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     PlasmaBlast.prototype = Object.create(target.Weapon.prototype);
     PlasmaBlast.prototype.constructor = PlasmaBlast;
 
-    const Fuser: Any = function Fuser(this: Any, json: Any, ship: Any) {
+    const Fuser: Any = function Fuser(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     Fuser.prototype = Object.create(target.Weapon.prototype);
     Fuser.prototype.constructor = Fuser;
 
-    const RangedFuser: Any = function RangedFuser(this: Any, json: Any, ship: Any) {
+    const RangedFuser: Any = function RangedFuser(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     RangedFuser.prototype = Object.create(target.Weapon.prototype);
     RangedFuser.prototype.constructor = RangedFuser;
 
-    const DualPlasmaStream: Any = function DualPlasmaStream(this: Any, json: Any, ship: Any) {
+    const DualPlasmaStream: Any = function DualPlasmaStream(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     DualPlasmaStream.prototype = Object.create(target.Weapon.prototype);
     DualPlasmaStream.prototype.constructor = DualPlasmaStream;
 
 
-    const PakmaraPlasmaWeb: Any = function PakmaraPlasmaWeb(this: Any, json: Any, ship: Any) {
+    const PakmaraPlasmaWeb: Any = function PakmaraPlasmaWeb(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     PakmaraPlasmaWeb.prototype = Object.create(target.Weapon.prototype);
@@ -220,7 +220,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
     target.hpcSelfInterceptQueue  = [];
     target.hpcSelfInterceptTimer  = null;
 
-    const HyperplasmaCutter: Any = function HyperplasmaCutter(this: Any, json: Any, ship: Any) {
+    const HyperplasmaCutter: Any = function HyperplasmaCutter(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     HyperplasmaCutter.prototype = Object.create(target.Weapon.prototype);
@@ -659,7 +659,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
         return this.getShipPoolRemaining() > 0;
     };
 
-    HyperplasmaCutter.prototype.doMultipleSelfIntercept = function (ship: Any) {
+    HyperplasmaCutter.prototype.doMultipleSelfIntercept = function (ship: Ship) {
         if (this.isSustainedThisTurn()) {
             (confirm as Any).warning("Defensive intercept is not available while in sustained mode.");
             return;
@@ -705,7 +705,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
        Unshifted, as defensive orders always have been on this weapon - last-first, so the ship window lists them in
        the dialog's order. That order does not decide anything: the server spends a cutter's blocks LARGEST FIRST
        (hyperplasmaCutter::getOwnDefensiveDice), each on the shot it is worth most against. */
-    HyperplasmaCutter.prototype.addSelfInterceptOrders = function (ship: Any, blocks: Any) {
+    HyperplasmaCutter.prototype.addSelfInterceptOrders = function (ship: Ship, blocks: Any) {
         let left = this.getShipPoolRemaining();
         let accepted = [];
         for (let s = 0; s < blocks.length; s++) {
@@ -762,17 +762,17 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
      * ------------------------------------------------------------------------ */
     HyperplasmaCutter.prototype.usesCustomInterceptAllocation = true;
 
-    HyperplasmaCutter.prototype.getInterceptPoolKey = function (ship: Any) {
+    HyperplasmaCutter.prototype.getInterceptPoolKey = function (ship: Ship) {
         return 'HyperplasmaCutter_' + ship.id;
     };
 
-    HyperplasmaCutter.prototype.canDeclareManualIntercept = function (ship: Any) {
+    HyperplasmaCutter.prototype.canDeclareManualIntercept = function (ship: Ship) {
         if (this.intercept < 1) return false;
         if (this.isSustainedThisTurn()) return false; //sustained fire blocks defensive fire
         return this.getShipPoolRemaining() > 0;
     };
 
-    HyperplasmaCutter.prototype.declareManualIntercept = function (ship: Any, ball: Any, mode: Any) {
+    HyperplasmaCutter.prototype.declareManualIntercept = function (ship: Ship, ball: Any, mode: Any) {
         if (!this.canDeclareManualIntercept(ship)) return 0;
 
         this.fireOrders.push({
@@ -855,7 +855,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
      * stows all sibling HyperplasmaMatrix weapons so they gray out in the UI.
      * =========================================================================== */
 
-    const HyperplasmaMatrix: Any = function HyperplasmaMatrix(this: Any, json: Any, ship: Any) {
+    const HyperplasmaMatrix: Any = function HyperplasmaMatrix(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     HyperplasmaMatrix.prototype = Object.create(target.Weapon.prototype);
@@ -911,19 +911,19 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
         return [fire];
     };
 
-    const PlasmaDriver: Any = function PlasmaDriver(this: Any, json: Any, ship: Any) {
+    const PlasmaDriver: Any = function PlasmaDriver(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     PlasmaDriver.prototype = Object.create(target.Weapon.prototype);
     PlasmaDriver.prototype.constructor = PlasmaDriver;
 
-    const HyperplasmaStream: Any = function HyperplasmaStream(this: Any, json: Any, ship: Any) {
+    const HyperplasmaStream: Any = function HyperplasmaStream(this: Any, json: Any, ship: Ship) {
         Plasma.call(this, json, ship);
     };
     HyperplasmaStream.prototype = Object.create(Plasma.prototype);
     HyperplasmaStream.prototype.constructor = HyperplasmaStream;
 
-    const FuserArray: Any = function FuserArray(this: Any, json: Any, ship: Any) {
+    const FuserArray: Any = function FuserArray(this: Any, json: Any, ship: Ship) {
         Plasma.call(this, json, ship);
     };
     FuserArray.prototype = Object.create(target.Weapon.prototype);

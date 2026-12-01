@@ -7,6 +7,7 @@
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { ShipSystem } from '../../model/shipSystem';
 import type { GameData } from '../../types/gamedata';
+import type { Ship } from '../../model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -127,7 +128,7 @@ export function createFirePhaseStrategy(BasePhaseStrategy: PhaseStrategyConstruc
     /* An Expert War Leader's icon waiting for its unit (OFFICERS_PLAN.md Stage 34): the unit clicked - an enemy, which arrives through targetShip,
        or one of his own fleet, through selectShip - is his wrath or his center of glory, when he may name it (officers.pickWarLeaderUnit). true
        when it was taken; anything else leaves the icon waiting and the click does what it always does. */
-    FirePhaseStrategy.prototype.takeWarLeaderPick = function (this: FirePhaseStrategy, ship: Any) {
+    FirePhaseStrategy.prototype.takeWarLeaderPick = function (this: FirePhaseStrategy, ship: Ship) {
         if (!window.officers || !this.selectedShip || !window.officers.warLeaderPickingFor(this.selectedShip)) return false;
         if (!window.officers.pickWarLeaderUnit(this.selectedShip, ship)) return false;
         this.onShipMovementChanged({ ship: this.selectedShip }); //redraws the movement UI - the icon in its new colour - and the crosshairs
@@ -135,7 +136,7 @@ export function createFirePhaseStrategy(BasePhaseStrategy: PhaseStrategyConstruc
     };
 
     //New version that allows targeting of allies when Friendly Fire Active - DK
-    FirePhaseStrategy.prototype.selectShip = function (this: FirePhaseStrategy, ship: Any, payload: Any) {
+    FirePhaseStrategy.prototype.selectShip = function (this: FirePhaseStrategy, ship: Ship, payload: Any) {
         if (this.takeWarLeaderPick(ship)) return; //Stage 34
 
         if (this.lastClickedShipId === ship.id && window.gamedata.isMyShip(ship) && this.selectedShip !== ship) {
@@ -238,12 +239,12 @@ export function createFirePhaseStrategy(BasePhaseStrategy: PhaseStrategyConstruc
     };
 
 
-    FirePhaseStrategy.prototype.deselectShip = function (this: FirePhaseStrategy, ship: Any, keepWeapons: Any) {
+    FirePhaseStrategy.prototype.deselectShip = function (this: FirePhaseStrategy, ship: Ship, keepWeapons: Any) {
         window.PhaseStrategy.prototype.deselectShip.call(this, ship, keepWeapons);
         this.hideMovementUI();
     };
 
-    FirePhaseStrategy.prototype.targetShip = function (this: FirePhaseStrategy, ship: Any, payload: Any) {
+    FirePhaseStrategy.prototype.targetShip = function (this: FirePhaseStrategy, ship: Ship, payload: Any) {
         if (this.takeWarLeaderPick(ship)) return; //Stage 34: an Expert War Leader's wrath
         /* Same shape as InitialPhaseStrategy.targetShip, and for the same two reasons (user report
            2026-08-29): getTurnDeployed throws outright on null, and a selection that is not on the
@@ -274,7 +275,7 @@ export function createFirePhaseStrategy(BasePhaseStrategy: PhaseStrategyConstruc
         //the selection complete. Switching the selected ship above is all this handler still owns.
     };
 
-    FirePhaseStrategy.prototype.setSelectedShip = function (this: FirePhaseStrategy, ship: Any) {
+    FirePhaseStrategy.prototype.setSelectedShip = function (this: FirePhaseStrategy, ship: Ship) {
         window.PhaseStrategy.prototype.setSelectedShip.call(this, ship);
         //added extra check for combat pivots to allow cancelling these when flight has 0 thrust - DK 10.24
         //...and an Expert Evader's Evade, to give or to cancel (OFFICERS_PLAN.md), and a ship's Expert Anticipator turn (Stage 23)

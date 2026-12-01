@@ -512,7 +512,7 @@ return {
           excludes the carrier itself as departed, so its cargo has to go the same way.
        A carrier that was DESTROYED needs no test here: the server either ejects the contents
        (which un-removes them) or kills them with the ship, so they fail the damage test above. */
-    isSaveableDockedShip: function isSaveableDockedShip(ship?: Any) {
+    isSaveableDockedShip: function isSaveableDockedShip(ship: Ship) {
         if (window.gamedata.isDefaultShuttleEntry(ship)) return false;
         if (window.ajaxInterface.isDepartedWithCarrier(ship)) return false;
         return true;
@@ -650,7 +650,7 @@ return {
     /* The craft a flight's rack missiles are paid for: in the lobby, where a flight is one blueprint craft loaded for all, every craft
        but those with a Ramming Prow (lobbyEnhancements.ordnanceCraft - BuyingGamePhase gives those none). game.php has no
        lobbyEnhancements, and there each craft's racks hold what they hold, so the size is as it was. */
-    missileCraft: function missileCraft(ship?: Any, size?: Any) {
+    missileCraft: function missileCraft(ship: Ship, size?: Any) {
         return window.lobbyEnhancements ? window.lobbyEnhancements.ordnanceCraft(size, window.lobbyEnhancements.prowCount(ship)) : size;
     },
 
@@ -1346,7 +1346,7 @@ return {
        The order's targetid is the claiming player's nearest qualifying unit - a HINT.
        Firing::validateVortexDeclaration re-derives it from $gamedata->forPlayer and overwrites it,
        so nothing here is trusted (plan section 3.3 and trap 4). */
-    getGateSignalOrders: function getGateSignalOrders(ship?: Any) {
+    getGateSignalOrders: function getGateSignalOrders(ship: Ship) {
         if (window.gamedata.gamephase !== 1) return null;
         if (!window.gamedata.isJumpGate(ship)) return null;
         if (!ship.systems) return null;

@@ -443,7 +443,7 @@ return {
 		return points;
 	},
 
-	canAfford: function canAfford(ship?: Any) {
+	canAfford: function canAfford(ship: ShipBlueprint) {
 		let maxPoints = window.gamedata.getMaxPoints();
 		if (maxPoints == -1) return true; // Unlimited points
 
@@ -475,7 +475,7 @@ return {
 	   dialog's DOM, and there is no dialog open here. Same fleetCost() otherwise, with the
 	   ship's own row excluded and itself costed as the pending one, so the refusal and the
 	   pts-left figure the player is looking at can never disagree. */
-	canAffordRefit: function canAffordRefit(ship?: Any) {
+	canAffordRefit: function canAffordRefit(ship: ShipBlueprint) {
 		let maxPoints = window.gamedata.getMaxPoints();
 		if (maxPoints == -1) return true; // Unlimited points
 
@@ -579,7 +579,7 @@ return {
 	   ⚠️ It also counts a FIXED GATE's engine, whose isGateJump() is invisible to the client. That
 	   was true of the old test too and is handled by the caller - see readyReinforcementWarning,
 	   where a gate is exactly what makes a jump-drive-less reinforcement group legal anyway. */
-	hasArrivalJumpEngine: function hasArrivalJumpEngine(ship?: Any) {
+	hasArrivalJumpEngine: function hasArrivalJumpEngine(ship: ShipBlueprint) {
 		if (!ship || !ship.systems) return false;
 
 		for (const s of valuesOf(ship.systems)) {
@@ -751,7 +751,7 @@ return {
 	   edit. The payload lives on the ship, so it always survives - it was only the markup
 	   that was being lost.
 	   Same icon the saved-fleet dropdown uses for a fleet carrying damage. */
-	damagedShipBadge: function damagedShipBadge(ship?: Any) {
+	damagedShipBadge: function damagedShipBadge(ship: ShipBlueprint) {
 		if (!window.battleDamage || window.battleDamage.isEmpty(window.battleDamage.peek(ship))) return '';
 
 		let carried = window.battleDamage.contents(window.battleDamage.peek(ship));
@@ -774,7 +774,7 @@ return {
 	   (WEAPON_ENHANCEMENTS_PLAN.md §6.4).
 	   Each line carries its own cost and the row's cost is the unit WITHOUT them (user
 	   2026-10-08), so the row and its lines add up to what the row charges - see rowDisplay. */
-	enhancementListHtml: function enhancementListHtml(ship?: Any) {
+	enhancementListHtml: function enhancementListHtml(ship: ShipBlueprint) {
 		let lines = window.gamedata.enhancementLines(ship);
 		if (!lines.length) return '';
 
@@ -794,7 +794,7 @@ return {
 	   (confirm.js): level i costs price + i x step, a choice costs its listed price, and a flight
 	   pays per craft (doBuyShip) - except a fighter officer, scaled by the flight's size
 	   (officers.flightCost, the rule the dialog prices by). The refit line is the refit bucket itself. */
-	enhancementLines: function enhancementLines(ship?: Any) {
+	enhancementLines: function enhancementLines(ship: ShipBlueprint) {
 		let lines: Any[] = [];
 		let units = window.gamedata.bulkCount(ship);
 
@@ -870,7 +870,7 @@ return {
 	   line were both only ever written at row-BUILD time, so a refit read as free and
 	   invisible until the player edited the ship or reloaded the fleet - while the panel
 	   subheader had already charged for it (user report 2026-08-16). */
-	refreshFleetRow: function refreshFleetRow(this: Any, ship?: Any) {
+	refreshFleetRow: function refreshFleetRow(this: Any, ship: ShipBlueprint) {
 		if (!ship) return;
 
 		let row = window.$(".ship.bought").filter(function (this: Any) {
@@ -907,7 +907,7 @@ return {
 	   across rows, so the second batch numbers #6, #7... rather than restarting.
 	   ONE builder for both row-writing paths (updateFleet and constructFleetList), which
 	   previously carried two near-identical copies of this markup. */
-	rowActionsHtml: function rowActionsHtml(ship?: Any) {
+	rowActionsHtml: function rowActionsHtml(ship: ShipBlueprint) {
 		/* REINFORCEMENTS_PLAN.md §4 Stage 1 - the re-flag link, offered only when the game
 		   carries the rule so every other lobby's row is byte-identical to before. It reads as
 		   the ACTION, not the state (the state is the group the row sits in and the colour of
@@ -941,7 +941,7 @@ return {
 	   real charge, so the row and its lines always add up to it.
 	   nameHtml is escaped HTML: the unit number of a name ending " #3" (confirm.js names every unit
 	   "<class> #N") or a bulk row's "×10" goes in a dim .boughtNameTag, so the name reads first. */
-	rowDisplay: function rowDisplay(ship?: Any) {
+	rowDisplay: function rowDisplay(ship: ShipBlueprint) {
 		let count = window.gamedata.bulkCount(ship);
 		let enhancements = 0;
 		window.gamedata.enhancementLines(ship).forEach(function (line: Any) { enhancements += line.cost; });
@@ -3998,7 +3998,7 @@ return {
 	},
 
 	//What the Store's CPU filter asks of a blueprint (data-cpu): the hull kinds ShipMover never plots for, then the missing systems.
-	cpuBlueprintBlock: function cpuBlueprintBlock(ship?: Any) {
+	cpuBlueprintBlock: function cpuBlueprintBlock(ship: ShipBlueprint) {
 		return window.gamedata.cpuHullBlock(ship) || window.gamedata.cpuMissingSystemBlock(ship);
 	},
 
@@ -4188,7 +4188,7 @@ return {
 	   every buy/edit path writes that index in place - so a shallow [...] of the outer array
 	   leaves a copied row sharing its counts with the row it was copied from, and editing
 	   one silently rewrote the other. */
-	cloneEnhancementOptions: function cloneEnhancementOptions(ship?: Any) {
+	cloneEnhancementOptions: function cloneEnhancementOptions(ship: ShipBlueprint) {
 		if (!ship || !ship.enhancementOptions) return [];
 
 		return ship.enhancementOptions.map(function (option: Any) {
@@ -4881,7 +4881,7 @@ return {
 	},
 
 
-	editShip: function editShip(ship?: Any) {
+	editShip: function editShip(ship: ShipBlueprint) {
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
 		if ((selectedSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {

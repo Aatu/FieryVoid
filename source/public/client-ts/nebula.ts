@@ -1,3 +1,4 @@
+import type { Ship } from './model/ship';
 // Port of client/nebula.js (published as window.nebula on game.php).
 //
 // One object literal, as in the legacy file, same keys and order; createNebula() builds a fresh one per load.
@@ -67,7 +68,7 @@ return {
     /* "Electromagnetic weapons do not function unless mounted on advanced race ships." For the mode given (or
        the weapon's current one): three BSG guided missiles mix EM and non-EM modes. `ship` is the unit the
        weapon is mounted on - for a fighter's weapon, its flight. */
-    isEmDisabled: function isEmDisabled(ship?: Any, weapon?: Any, mode?: Any) {
+    isEmDisabled: function isEmDisabled(ship: Ship, weapon?: Any, mode?: Any) {
         let weaponClass = weapon.weaponClass;
         if (mode != null && weapon.weaponClassArray && weapon.weaponClassArray[mode] !== undefined) weaponClass = weapon.weaponClassArray[mode];
         if (weaponClass !== 'Electromagnetic') return false;

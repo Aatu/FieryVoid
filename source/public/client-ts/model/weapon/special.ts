@@ -19,51 +19,51 @@ type Any = any;
 
 export function createSpecialClasses(target: Window): Record<string, Any> {
 
-    const TractorBeam: Any = function TractorBeam(this: Any, json: Any, ship: Any) {
+    const TractorBeam: Any = function TractorBeam(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TractorBeam.prototype = Object.create(target.Weapon.prototype);
     TractorBeam.prototype.constructor = TractorBeam;
 
-    const CommDisruptor: Any = function CommDisruptor(this: Any, json: Any, ship: Any) {
+    const CommDisruptor: Any = function CommDisruptor(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CommDisruptor.prototype = Object.create(target.Weapon.prototype);
     CommDisruptor.prototype.constructor = CommDisruptor;
 
-    const CommJammer: Any = function CommJammer(this: Any, json: Any, ship: Any) {
+    const CommJammer: Any = function CommJammer(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CommJammer.prototype = Object.create(target.Weapon.prototype);
     CommJammer.prototype.constructor = CommJammer;
 
-    const ImpCommJammer: Any = function ImpCommJammer(this: Any, json: Any, ship: Any) {
+    const ImpCommJammer: Any = function ImpCommJammer(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     ImpCommJammer.prototype = Object.create(target.Weapon.prototype);
     ImpCommJammer.prototype.constructor = ImpCommJammer;
 
-    const SensorSpear: Any = function SensorSpear(this: Any, json: Any, ship: Any) {
+    const SensorSpear: Any = function SensorSpear(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     SensorSpear.prototype = Object.create(target.Weapon.prototype);
     SensorSpear.prototype.constructor = SensorSpear;
 
-    const SensorSpike: Any = function SensorSpike(this: Any, json: Any, ship: Any) {
+    const SensorSpike: Any = function SensorSpike(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     SensorSpike.prototype = Object.create(target.Weapon.prototype);
     SensorSpike.prototype.constructor = SensorSpike;
 
 
-    const EmBolter: Any = function(this: Any, json: Any, ship: Any)
+    const EmBolter: Any = function(this: Any, json: Any, ship: Ship)
     {
         window.Weapon.call( this, json, ship);
     }
     EmBolter.prototype = Object.create( target.Weapon.prototype );
     EmBolter.prototype.constructor = EmBolter;
 
-    const SparkField: Any = function(this: Any, json: Any, ship: Any)
+    const SparkField: Any = function(this: Any, json: Any, ship: Ship)
     {
         window.Weapon.call( this, json, ship);
     }
@@ -106,21 +106,21 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
 
 
-    const SurgeCannon: Any = function(this: Any, json: Any, ship: Any)
+    const SurgeCannon: Any = function(this: Any, json: Any, ship: Ship)
     {
         window.Weapon.call( this, json, ship);
     }
     SurgeCannon.prototype = Object.create( target.Weapon.prototype );
     SurgeCannon.prototype.constructor = SurgeCannon;
 
-    const SurgeLaser: Any = function(this: Any, json: Any, ship: Any)
+    const SurgeLaser: Any = function(this: Any, json: Any, ship: Ship)
     {
         window.Weapon.call( this, json, ship);
     }
     SurgeLaser.prototype = Object.create( target.Weapon.prototype );
     SurgeLaser.prototype.constructor = SurgeLaser;
 
-    const LtSurgeBlaster: Any = function(this: Any, json: Any, ship: Any)
+    const LtSurgeBlaster: Any = function(this: Any, json: Any, ship: Ship)
     {
         window.Weapon.call( this, json, ship);
     }
@@ -128,7 +128,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     LtSurgeBlaster.prototype.constructor = LtSurgeBlaster;
 
 
-    const EmPulsar: Any = function(this: Any, json: Any, ship: Any)
+    const EmPulsar: Any = function(this: Any, json: Any, ship: Ship)
     {
         window.Weapon.call( this, json, ship);
     }
@@ -136,7 +136,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     EmPulsar.prototype.constructor = EmPulsar;
 
 
-    const ResonanceGenerator: Any = function(this: Any, json: Any, ship: Any)
+    const ResonanceGenerator: Any = function(this: Any, json: Any, ship: Ship)
     {
         window.Weapon.call( this, json, ship);
     }
@@ -144,7 +144,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     ResonanceGenerator.prototype.constructor = ResonanceGenerator;
 
 
-    const SurgeBlaster: Any = function(this: Any, json: Any, ship: Any)
+    const SurgeBlaster: Any = function(this: Any, json: Any, ship: Ship)
     {
         window.Weapon.call( this, json, ship);
     }
@@ -152,7 +152,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     SurgeBlaster.prototype.constructor = SurgeBlaster;
 
 
-    const RammingAttack: Any = function(this: Any, json: Any, ship: Any)
+    const RammingAttack: Any = function(this: Any, json: Any, ship: Ship)
     {
         window.Weapon.call( this, json, ship);
     }
@@ -164,21 +164,21 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         return this;
     }    
 
-    const LtEMWaveDisruptor: Any = function(this: Any, json: Any, ship: Any)
+    const LtEMWaveDisruptor: Any = function(this: Any, json: Any, ship: Ship)
     {
         window.Weapon.call( this, json, ship);
     }
     LtEMWaveDisruptor.prototype = Object.create( target.Weapon.prototype );
     LtEMWaveDisruptor.prototype.constructor = LtEMWaveDisruptor;
 
-    const RadCannon: Any = function(this: Any, json: Any, ship: Any)
+    const RadCannon: Any = function(this: Any, json: Any, ship: Ship)
     {
         window.Weapon.call( this, json, ship);
     }
     RadCannon.prototype = Object.create( target.Weapon.prototype );
     RadCannon.prototype.constructor = RadCannon;
 
-    const IonFieldGenerator: Any = function(this: Any, json: Any, ship: Any)
+    const IonFieldGenerator: Any = function(this: Any, json: Any, ship: Ship)
     {
         window.Weapon.call( this, json, ship);
     }
@@ -186,7 +186,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     IonFieldGenerator.prototype.constructor = IonFieldGenerator;
 
 
-    const ParticleConcentrator: Any = function(this: Any, json: Any, ship: Any)
+    const ParticleConcentrator: Any = function(this: Any, json: Any, ship: Ship)
     {
         window.Weapon.call( this, json, ship);
     }
@@ -308,7 +308,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    const VorlonDischargeGun: Any = function VorlonDischargeGun(this: Any, json: Any, ship: Any) {
+    const VorlonDischargeGun: Any = function VorlonDischargeGun(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     VorlonDischargeGun.prototype = Object.create(target.Weapon.prototype);
@@ -397,7 +397,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        MANUAL_INTERCEPTION_PLAN.md Stage 7. */
     VorlonDischargeGun.prototype.getInterceptOrderMode = function () { return 1; };
 
-    VorlonDischargeGun.prototype.doMultipleSelfIntercept = function(ship: Any) {
+    VorlonDischargeGun.prototype.doMultipleSelfIntercept = function(ship: Ship) {
 
         for (let s = 0; s < 1; s++) {    
             let fireid = ship.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
@@ -428,7 +428,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     };
 
 
-    const VorlonDischargeCannon: Any = function VorlonDischargeCannon(this: Any, json: Any, ship: Any) {
+    const VorlonDischargeCannon: Any = function VorlonDischargeCannon(this: Any, json: Any, ship: Ship) {
         VorlonDischargeGun.call(this, json, ship);
     };
     VorlonDischargeCannon.prototype = Object.create(VorlonDischargeGun.prototype);
@@ -469,7 +469,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         return false;
     };
 
-    const VorlonLightningCannon: Any = function VorlonLightningCannon(this: Any, json: Any, ship: Any) {
+    const VorlonLightningCannon: Any = function VorlonLightningCannon(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     VorlonLightningCannon.prototype = Object.create(target.Weapon.prototype);
@@ -499,14 +499,14 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     VorlonLightningCannon.prototype.misdeclaredOutcome = '';
 
 
-    const VorlonLtDischargeGun: Any = function VorlonLtDischargeGun(this: Any, json: Any, ship: Any) {
+    const VorlonLtDischargeGun: Any = function VorlonLtDischargeGun(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     VorlonLtDischargeGun.prototype = Object.create(target.Weapon.prototype);
     VorlonLtDischargeGun.prototype.constructor = VorlonLtDischargeGun;
 
 
-    const VorlonLightningGun: Any = function VorlonLightningGun(this: Any, json: Any, ship: Any) {
+    const VorlonLightningGun: Any = function VorlonLightningGun(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     VorlonLightningGun.prototype = Object.create(target.Weapon.prototype);
@@ -531,7 +531,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     };
 
 
-    const VorlonLightningGun2: Any = function VorlonLightningGun2(this: Any, json: Any, ship: Any) {
+    const VorlonLightningGun2: Any = function VorlonLightningGun2(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     VorlonLightningGun2.prototype = Object.create(target.Weapon.prototype);
@@ -560,7 +560,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        keeps the mode selector open, so the two shots may go at different targets in different modes.
        Combining prongs from several guns into one heavier shot is resolved SERVER-side, so nothing here
        needs to know about it: the player declares one shot per gun at the same target in the same mode. */
-    const VorlonLightningGunSplit: Any = function VorlonLightningGunSplit(this: Any, json: Any, ship: Any) {
+    const VorlonLightningGunSplit: Any = function VorlonLightningGunSplit(this: Any, json: Any, ship: Ship) {
     	window.Weapon.call(this, json, ship);
     };
     VorlonLightningGunSplit.prototype = Object.create(target.Weapon.prototype);
@@ -671,7 +671,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        recent shot in the mode the gun is sitting in - the ship window only offers the button when that
        mode HAS a shot - and failing that the most recent shot in any mode, which is what the enemy ship
        tooltip's button (it passes the target and asks no mode question) needs. */
-    VorlonLightningGunSplit.prototype.removeMultiModeSplit = function (ship: Any, target: Any) {
+    VorlonLightningGunSplit.prototype.removeMultiModeSplit = function (ship: Ship, target: Any) {
     	let mode = parseInt(this.firingMode, 10);
     	let index = -1;
     	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
@@ -690,7 +690,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
     //Everything this gun has declared this turn, selfIntercept marker included - what removeFiringOrder
     //would have done itself for a weapon without multiModeSplit.
-    VorlonLightningGunSplit.prototype.removeAllMultiModeSplit = function (ship: Any) {
+    VorlonLightningGunSplit.prototype.removeAllMultiModeSplit = function (ship: Ship) {
     	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
     		if (this.fireOrders[i].weaponid == this.id) this.fireOrders.splice(i, 1);
     	}
@@ -708,7 +708,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     	return this.getShotsRemaining() > 0;
     };
 
-    VorlonLightningGunSplit.prototype.doMultipleSelfIntercept = function (ship: Any) {
+    VorlonLightningGunSplit.prototype.doMultipleSelfIntercept = function (ship: Ship) {
     	if (!this.checkSelfInterceptSystem()) return;
     	this.fireOrders.push({
     		id: this.getNewOrderId(ship),
@@ -833,7 +833,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     	}
     };
 
-    const VorlonDischargePulsar: Any = function VorlonDischargePulsar(this: Any, json: Any, ship: Any) {
+    const VorlonDischargePulsar: Any = function VorlonDischargePulsar(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     VorlonDischargePulsar.prototype = Object.create(target.Weapon.prototype);
@@ -858,7 +858,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    const PsionicConcentrator: Any = function PsionicConcentrator(this: Any, json: Any, ship: Any) {
+    const PsionicConcentrator: Any = function PsionicConcentrator(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     PsionicConcentrator.prototype = Object.create(target.Weapon.prototype);
@@ -935,13 +935,13 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         return false;
     };
 
-    const PsionicConcentratorLight: Any = function PsionicConcentratorLight(this: Any, json: Any, ship: Any) {
+    const PsionicConcentratorLight: Any = function PsionicConcentratorLight(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     PsionicConcentratorLight.prototype = Object.create(target.Weapon.prototype);
     PsionicConcentratorLight.prototype.constructor = PsionicConcentratorLight;
 
-    const HeavyPsionicLance: Any = function HeavyPsionicLance(this: Any, json: Any, ship: Any) {
+    const HeavyPsionicLance: Any = function HeavyPsionicLance(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     HeavyPsionicLance.prototype = Object.create(target.Weapon.prototype);
@@ -990,7 +990,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
         return this;
     };
-    const PsionicLance: Any = function PsionicLance(this: Any, json: Any, ship: Any) {
+    const PsionicLance: Any = function PsionicLance(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     PsionicLance.prototype = Object.create(target.Weapon.prototype);
@@ -1036,7 +1036,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    const PsychicField: Any = function PsychicField(this: Any, json: Any, ship: Any)
+    const PsychicField: Any = function PsychicField(this: Any, json: Any, ship: Ship)
     {
         window.Weapon.call( this, json, ship);
     }
@@ -1081,13 +1081,13 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         return this.maxBoostLevel;
     }
 
-    const ProximityLaserLauncher: Any = function ProximityLaserLauncher(this: Any, json: Any, ship: Any) {
+    const ProximityLaserLauncher: Any = function ProximityLaserLauncher(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     ProximityLaserLauncher.prototype = Object.create(target.Weapon.prototype);
     ProximityLaserLauncher.prototype.constructor = ProximityLaserLauncher;
 
-    const ProximityLaser: Any = function ProximityLaser(this: Any, json: Any, ship: Any) {
+    const ProximityLaser: Any = function ProximityLaser(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     ProximityLaser.prototype = Object.create(target.Weapon.prototype);
@@ -1109,7 +1109,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
     	};
 
-    const ProximityLaserNew: Any = function ProximityLaserNew(this: Any, json: Any, ship: Any) {
+    const ProximityLaserNew: Any = function ProximityLaserNew(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     ProximityLaserNew.prototype = Object.create(target.Weapon.prototype);
@@ -1236,7 +1236,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         return false;
     };
 
-    const GromeTargetingArray: Any = function GromeTargetingArray(this: Any, json: Any, ship: Any) {
+    const GromeTargetingArray: Any = function GromeTargetingArray(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     GromeTargetingArray.prototype = Object.create(target.Weapon.prototype);
@@ -1248,13 +1248,13 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     return this;
     };
 
-    const PulsarMine: Any = function PulsarMine(this: Any, json: Any, ship: Any) {
+    const PulsarMine: Any = function PulsarMine(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     PulsarMine.prototype = Object.create(target.Weapon.prototype);
     PulsarMine.prototype.constructor = PulsarMine;
 
-    const AegisSensorPod: Any = function AegisSensorPod(this: Any, json: Any, ship: Any) {
+    const AegisSensorPod: Any = function AegisSensorPod(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     AegisSensorPod.prototype = Object.create(target.Weapon.prototype);
@@ -1266,19 +1266,19 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    const Marines: Any = function Marines(this: Any, json: Any, ship: Any) {
+    const Marines: Any = function Marines(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     Marines.prototype = Object.create(target.Weapon.prototype);
     Marines.prototype.constructor = Marines;
 
-    const ExtraMarines: Any = function ExtraMarines(this: Any, json: Any, ship: Any) {
+    const ExtraMarines: Any = function ExtraMarines(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     ExtraMarines.prototype = Object.create(target.Weapon.prototype);
     ExtraMarines.prototype.constructor = ExtraMarines;
 
-    const SecondSight: Any = function SecondSight(this: Any, json: Any, ship: Any) {
+    const SecondSight: Any = function SecondSight(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     SecondSight.prototype = Object.create(target.Weapon.prototype);
@@ -1331,7 +1331,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     	return { shape: 'radius', hexes: 40, opacity: 0.1, borderOpacity: 0.2 };
     };
 
-    const PlanetCrackerBeam: Any = function PlanetCrackerBeam(this: Any, json: Any, ship: Any) {
+    const PlanetCrackerBeam: Any = function PlanetCrackerBeam(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     PlanetCrackerBeam.prototype = Object.create(target.Weapon.prototype);
@@ -1407,7 +1407,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     	return delta <= 0.5;
     };
 
-    const ThoughtWave: Any = function ThoughtWave(this: Any, json: Any, ship: Any) {
+    const ThoughtWave: Any = function ThoughtWave(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     ThoughtWave.prototype = Object.create(target.Weapon.prototype);
@@ -1461,7 +1461,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     };
 
 
-    const GrapplingClaw: Any = function GrapplingClaw(this: Any, json: Any, ship: Any) {
+    const GrapplingClaw: Any = function GrapplingClaw(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     GrapplingClaw.prototype = Object.create(target.Weapon.prototype);
@@ -1485,7 +1485,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     // json blueprint fields (hextarget:true, range, startArc/endArc) the server
     // ships, so no behaviour override is needed here. The actual fighter burst is
     // resolved server-side (ShadowFighterBomb::fire → HangarOps::performBombLaunch).
-    const ShadowFighterBomb: Any = function ShadowFighterBomb(this: Any, json: Any, ship: Any) {
+    const ShadowFighterBomb: Any = function ShadowFighterBomb(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     ShadowFighterBomb.prototype = Object.create(target.Weapon.prototype);
@@ -1503,7 +1503,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
      * the system objects from JSON without errors.
      * =========================================================================== */
 
-    const SingularityMine: Any = function SingularityMine(this: Any, json: Any, ship: Any) {
+    const SingularityMine: Any = function SingularityMine(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     SingularityMine.prototype = Object.create(target.Weapon.prototype);
@@ -1518,20 +1518,20 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    const SingularityRammingAttack: Any = function SingularityRammingAttack(this: Any, json: Any, ship: Any) {
+    const SingularityRammingAttack: Any = function SingularityRammingAttack(this: Any, json: Any, ship: Ship) {
         RammingAttack.call(this, json, ship);
     };
     SingularityRammingAttack.prototype = Object.create(RammingAttack.prototype);
     SingularityRammingAttack.prototype.constructor = SingularityRammingAttack;
 
     //GRAVITY_WELL_PLAN.md - a Gravity Well's one weapon; the server does everything it does.
-    const GravityWellRammingAttack: Any = function GravityWellRammingAttack(this: Any, json: Any, ship: Any) {
+    const GravityWellRammingAttack: Any = function GravityWellRammingAttack(this: Any, json: Any, ship: Ship) {
         RammingAttack.call(this, json, ship);
     };
     GravityWellRammingAttack.prototype = Object.create(RammingAttack.prototype);
     GravityWellRammingAttack.prototype.constructor = GravityWellRammingAttack;
 
-    const SingularityCore: Any = function SingularityCore(this: Any, json: Any, ship: Any) {
+    const SingularityCore: Any = function SingularityCore(this: Any, json: Any, ship: Ship) {
         window.ShipSystem.call(this, json, ship);
     };
     SingularityCore.prototype = Object.create(target.ShipSystem.prototype);
@@ -1544,7 +1544,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     spawnSingularity.prototype.constructor = spawnSingularity;
 
     // GTS_Triad
-    const SpatialCutter: Any = function SpatialCutter(this: Any, json: Any, ship: Any) {
+    const SpatialCutter: Any = function SpatialCutter(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     SpatialCutter.prototype = Object.create(target.Weapon.prototype);
@@ -1630,7 +1630,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
      * server uses. See getGunsForInterceptAccounting in specialWeapons.php for the derivation.
      * ------------------------------------------------------------------------------------------------ */
 
-    const LightningArray: Any = function LightningArray(this: Any, json: Any, ship: Any) {
+    const LightningArray: Any = function LightningArray(this: Any, json: Any, ship: Ship) {
     	window.Weapon.call(this, json, ship);
     };
     LightningArray.prototype = Object.create(target.Weapon.prototype);
@@ -2164,7 +2164,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        for one click on a button that says "remove a firing order", and the player has no way to put
        three of them back except by re-declaring. The stored hit chance is recomputed at the new count,
        because fusing moves it. A Single Shots order is one discharge already, so it just goes. */
-    LightningArray.prototype.removeMultiModeSplit = function (ship: Any, target: Any) {
+    LightningArray.prototype.removeMultiModeSplit = function (ship: Ship, target: Any) {
     	let fire = this.findWithdrawableOrder(target);
     	if (!fire) return;
 
@@ -2216,7 +2216,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     /* Everything this weapon has declared this turn, in every mode - what
        `weaponManager.removeFiringOrder` would have done itself for a non-multiModeSplit weapon, so it
        takes the selfIntercept markers too. */
-    LightningArray.prototype.removeAllMultiModeSplit = function (ship: Any) {
+    LightningArray.prototype.removeAllMultiModeSplit = function (ship: Ship) {
     	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
     		if (this.fireOrders[i].weaponid == this.id) this.fireOrders.splice(i, 1);
     	}
@@ -2257,7 +2257,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     	return this.getRemainingDischarges() > 0;
     };
 
-    LightningArray.prototype.doMultipleSelfIntercept = function (ship: Any) {
+    LightningArray.prototype.doMultipleSelfIntercept = function (ship: Ship) {
     	if (!this.checkSelfInterceptSystem()) return;
 
     	this.fireOrders.push({
@@ -2298,7 +2298,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     /* Accelerator variant. The pool grows by one discharge per turn charged, so at one turn of charge
        there is exactly one discharge and nothing to combine - the pool, not a rule of its own, is what
        enforces "may not split until charged two turns". It starts the scenario at 1/2, part-charged. */
-    const MediumLightningArray: Any = function MediumLightningArray(this: Any, json: Any, ship: Any) {
+    const MediumLightningArray: Any = function MediumLightningArray(this: Any, json: Any, ship: Ship) {
     	LightningArray.call(this, json, ship);
     };
     MediumLightningArray.prototype = Object.create(LightningArray.prototype);
@@ -2358,7 +2358,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
      * neither applies here: a waypoint is not a shot at a unit, and ->notes is spoken for by the
      * token. The course is drawn by BallisticIconContainer.refreshSensorChargeCourses instead.
      * ===================================================================================== */
-    const SensorChargeTransceiver: Any = function SensorChargeTransceiver(this: Any, json: Any, ship: Any) {
+    const SensorChargeTransceiver: Any = function SensorChargeTransceiver(this: Any, json: Any, ship: Ship) {
     	window.Weapon.call(this, json, ship);
     	//Plan trap 6: client system fields are shared BY REFERENCE across same-phpclass instances,
     	//and the charge lines written below are per instance. Two transceivers on one hull would
@@ -2898,7 +2898,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     };
 
 
-    const LightChromaticPulsar: Any = function LightChromaticPulsar(this: Any, json: Any, ship: Any) {
+    const LightChromaticPulsar: Any = function LightChromaticPulsar(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     LightChromaticPulsar.prototype = Object.create(target.Weapon.prototype);
@@ -2932,7 +2932,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
      * declare.
      * ------------------------------------------------------------------------------------------------ */
 
-    const MedLightningArrayFtr: Any = function MedLightningArrayFtr(this: Any, json: Any, ship: Any) {
+    const MedLightningArrayFtr: Any = function MedLightningArrayFtr(this: Any, json: Any, ship: Ship) {
     	window.Weapon.call(this, json, ship);
     };
     MedLightningArrayFtr.prototype = Object.create(target.Weapon.prototype);

@@ -52,7 +52,7 @@ export class ShipWindowManager {
         this.ships = [];
     }
 
-    open(ship: Any): void {
+    open(ship: Ship): void {
         const isNewShipLeft = isLeftSide(ship);
 
         this.ships = this.ships.filter(function (otherShip) {
@@ -66,11 +66,11 @@ export class ShipWindowManager {
         this.uiManager.renderShipWindows({ ships: this.ships });
     }
 
-    isOpen(ship: Any): boolean {
+    isOpen(ship: Ship): boolean {
         return this.ships.includes(ship);
     }
 
-    close(ship: Any): void {
+    close(ship: Ship): void {
         this.ships = this.ships.filter(function (openShip) {
             return openShip !== ship;
         });

@@ -15,67 +15,67 @@ type Any = any;
 
 export function createPulseClasses(target: Window): Record<string, Any> {
 
-    const Pulse: Any = function Pulse(this: Any, json: Any, ship: Any) {
+    const Pulse: Any = function Pulse(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     Pulse.prototype = Object.create(target.Weapon.prototype);
     Pulse.prototype.constructor = Pulse;
 
-    const EnergyPulsar: Any = function EnergyPulsar(this: Any, json: Any, ship: Any) {
+    const EnergyPulsar: Any = function EnergyPulsar(this: Any, json: Any, ship: Ship) {
         Pulse.call(this, json, ship);
     };
     EnergyPulsar.prototype = Object.create(Pulse.prototype);
     EnergyPulsar.prototype.constructor = EnergyPulsar;
 
-    const ScatterPulsar: Any = function ScatterPulsar(this: Any, json: Any, ship: Any) {
+    const ScatterPulsar: Any = function ScatterPulsar(this: Any, json: Any, ship: Ship) {
         Pulse.call(this, json, ship);
     };
     ScatterPulsar.prototype = Object.create(Pulse.prototype);
     ScatterPulsar.prototype.constructor = ScatterPulsar;
 
-    const ScatterPulsarFtr: Any = function ScatterPulsarFtr(this: Any, json: Any, ship: Any) {
+    const ScatterPulsarFtr: Any = function ScatterPulsarFtr(this: Any, json: Any, ship: Ship) {
         Pulse.call(this, json, ship);
     };
     ScatterPulsarFtr.prototype = Object.create(Pulse.prototype);
     ScatterPulsarFtr.prototype.constructor = ScatterPulsarFtr;
 
-    const QuadPulsar: Any = function QuadPulsar(this: Any, json: Any, ship: Any) {
+    const QuadPulsar: Any = function QuadPulsar(this: Any, json: Any, ship: Ship) {
         Pulse.call(this, json, ship);
     };
     QuadPulsar.prototype = Object.create(Pulse.prototype);
     QuadPulsar.prototype.constructor = QuadPulsar;
 
-    const LightPulse: Any = function LightPulse(this: Any, json: Any, ship: Any) {
+    const LightPulse: Any = function LightPulse(this: Any, json: Any, ship: Ship) {
         Pulse.call(this, json, ship);
     };
     LightPulse.prototype = Object.create(Pulse.prototype);
     LightPulse.prototype.constructor = LightPulse;
 
-    const MediumPulse: Any = function MediumPulse(this: Any, json: Any, ship: Any) {
+    const MediumPulse: Any = function MediumPulse(this: Any, json: Any, ship: Ship) {
         Pulse.call(this, json, ship);
     };
     MediumPulse.prototype = Object.create(Pulse.prototype);
     MediumPulse.prototype.constructor = MediumPulse;
 
-    const HeavyPulse: Any = function HeavyPulse(this: Any, json: Any, ship: Any) {
+    const HeavyPulse: Any = function HeavyPulse(this: Any, json: Any, ship: Ship) {
         Pulse.call(this, json, ship);
     };
     HeavyPulse.prototype = Object.create(Pulse.prototype);
     HeavyPulse.prototype.constructor = HeavyPulse;
 
-    const MolecularPulsar: Any = function MolecularPulsar(this: Any, json: Any, ship: Any) {
+    const MolecularPulsar: Any = function MolecularPulsar(this: Any, json: Any, ship: Ship) {
         Pulse.call(this, json, ship);
     };
     MolecularPulsar.prototype = Object.create(Pulse.prototype);
     MolecularPulsar.prototype.constructor = MolecularPulsar;
 
-    const GatlingPulseCannon: Any = function GatlingPulseCannon(this: Any, json: Any, ship: Any) {
+    const GatlingPulseCannon: Any = function GatlingPulseCannon(this: Any, json: Any, ship: Ship) {
         Pulse.call(this, json, ship);
     };
     GatlingPulseCannon.prototype = Object.create(Pulse.prototype);
     GatlingPulseCannon.prototype.constructor = GatlingPulseCannon;
 
-    const PointPulsar: Any = function PointPulsar(this: Any, json: Any, ship: Any) {
+    const PointPulsar: Any = function PointPulsar(this: Any, json: Any, ship: Ship) {
         Pulse.call(this, json, ship);
     };
     PointPulsar.prototype = Object.create(Pulse.prototype);
@@ -179,7 +179,7 @@ export function createPulseClasses(target: Window): Record<string, Any> {
        MANUAL_INTERCEPTION_PLAN.md Stage 7. */
     PointPulsar.prototype.getInterceptOrderMode = function () { return 1; };
 
-    PointPulsar.prototype.doMultipleSelfIntercept = function(ship: Any) {
+    PointPulsar.prototype.doMultipleSelfIntercept = function(ship: Ship) {
 
         for (let s = 0; s < 1; s++) {    
             let fireid = ship.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
@@ -204,51 +204,51 @@ export function createPulseClasses(target: Window): Record<string, Any> {
         (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });   
     };
 
-    const PairedLightBoltCannon: Any = function PairedLightBoltCannon(this: Any, json: Any, ship: Any) {
+    const PairedLightBoltCannon: Any = function PairedLightBoltCannon(this: Any, json: Any, ship: Ship) {
         Pulse.call(this, json, ship);
     };
     PairedLightBoltCannon.prototype = Object.create(target.Particle.prototype);
     PairedLightBoltCannon.prototype.constructor = PairedLightBoltCannon;
 
-    const ScatterGun: Any = function ScatterGun(this: Any, json: Any, ship: Any) {
+    const ScatterGun: Any = function ScatterGun(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     ScatterGun.prototype = Object.create(target.Weapon.prototype);
     ScatterGun.prototype.constructor = ScatterGun;
 
-    const LightScattergun: Any = function LightScattergun(this: Any, json: Any, ship: Any) {
+    const LightScattergun: Any = function LightScattergun(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     LightScattergun.prototype = Object.create(target.Weapon.prototype);
     LightScattergun.prototype.constructor = LightScattergun;
 
-    const LtBlastCannon: Any = function LtBlastCannon(this: Any, json: Any, ship: Any) {
+    const LtBlastCannon: Any = function LtBlastCannon(this: Any, json: Any, ship: Ship) {
         Pulse.call(this, json, ship);
     };
     LtBlastCannon.prototype = Object.create(Pulse.prototype);
     LtBlastCannon.prototype.constructor = LtBlastCannon;
 
-    const MedBlastCannon: Any = function MedBlastCannon(this: Any, json: Any, ship: Any) {
+    const MedBlastCannon: Any = function MedBlastCannon(this: Any, json: Any, ship: Ship) {
         Pulse.call(this, json, ship);
     };
     MedBlastCannon.prototype = Object.create(Pulse.prototype);
     MedBlastCannon.prototype.constructor = MedBlastCannon;
 
-    const HvyBlastCannon: Any = function HvyBlastCannon(this: Any, json: Any, ship: Any) {
+    const HvyBlastCannon: Any = function HvyBlastCannon(this: Any, json: Any, ship: Ship) {
         Pulse.call(this, json, ship);
     };
     HvyBlastCannon.prototype = Object.create(Pulse.prototype);
     HvyBlastCannon.prototype.constructor = HvyBlastCannon;
 
 
-    const PulseAccelerator: Any = function PulseAccelerator(this: Any, json: Any, ship: Any) {
+    const PulseAccelerator: Any = function PulseAccelerator(this: Any, json: Any, ship: Ship) {
         Pulse.call(this, json, ship);
     };
     PulseAccelerator.prototype = Object.create(Pulse.prototype);
     PulseAccelerator.prototype.constructor = PulseAccelerator;
 
 
-    const PhasingPulseCannon: Any = function PhasingPulseCannon(this: Any, json: Any, ship: Any) {
+    const PhasingPulseCannon: Any = function PhasingPulseCannon(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     PhasingPulseCannon.prototype = Object.create(target.Weapon.prototype);
@@ -260,25 +260,25 @@ export function createPulseClasses(target: Window): Record<string, Any> {
         return Math.min(0,mod);
     };
 
-    const PhasingPulseCannonH: Any = function PhasingPulseCannonH(this: Any, json: Any, ship: Any) {
+    const PhasingPulseCannonH: Any = function PhasingPulseCannonH(this: Any, json: Any, ship: Ship) {
         PhasingPulseCannon.call(this, json, ship);
     };
     PhasingPulseCannonH.prototype = Object.create(PhasingPulseCannon.prototype);
     PhasingPulseCannonH.prototype.constructor = PhasingPulseCannonH;
 
-    const UltraPulseCannon: Any = function UltraPulseCannon(this: Any, json: Any, ship: Any) {
+    const UltraPulseCannon: Any = function UltraPulseCannon(this: Any, json: Any, ship: Ship) {
         Pulse.call(this, json, ship);
     };
     UltraPulseCannon.prototype = Object.create(Pulse.prototype);
     UltraPulseCannon.prototype.constructor = UltraPulseCannon;
 
-    const TriopticPulsar: Any = function TriopticPulsar(this: Any, json: Any, ship: Any) {
+    const TriopticPulsar: Any = function TriopticPulsar(this: Any, json: Any, ship: Ship) {
         Pulse.call(this, json, ship);
     };
     TriopticPulsar.prototype = Object.create(Pulse.prototype);
     TriopticPulsar.prototype.constructor = TriopticPulsar;
 
-    const VolleyLaser: Any = function VolleyLaser(this: Any, json: Any, ship: Any) {
+    const VolleyLaser: Any = function VolleyLaser(this: Any, json: Any, ship: Ship) {
         Pulse.call(this, json, ship);
     };
     VolleyLaser.prototype = Object.create(Pulse.prototype);
@@ -315,7 +315,7 @@ export function createPulseClasses(target: Window): Record<string, Any> {
      * gamedata.cpdAdaptation - so it applies to every weapon in the fleet, not just to this one.
      * ------------------------------------------------------------------------------------------------ */
 
-    const ChromaticPulseDriver: Any = function ChromaticPulseDriver(this: Any, json: Any, ship: Any) {
+    const ChromaticPulseDriver: Any = function ChromaticPulseDriver(this: Any, json: Any, ship: Ship) {
         Pulse.call(this, json, ship);
     };
     ChromaticPulseDriver.prototype = Object.create(Pulse.prototype);

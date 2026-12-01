@@ -1,3 +1,4 @@
+import type { Ship } from '../ship';
 // Port of client/model/weapon/torpedo.js (torpedoes; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
 //
@@ -10,13 +11,13 @@ type Any = any;
 
 export function createTorpedoClasses(target: Window): Record<string, Any> {
 
-    const Torpedo: Any = function Torpedo(this: Any, json: Any, ship: Any) {
+    const Torpedo: Any = function Torpedo(this: Any, json: Any, ship: Ship) {
         window.Ballistic.call(this, json, ship);
     };
     Torpedo.prototype = Object.create(target.Ballistic.prototype);
     Torpedo.prototype.constructor = Torpedo;
 
-    const BallisticTorpedo: Any = function BallisticTorpedo(this: Any, json: Any, ship: Any) {
+    const BallisticTorpedo: Any = function BallisticTorpedo(this: Any, json: Any, ship: Ship) {
         Torpedo.call(this, json, ship);
     };
     BallisticTorpedo.prototype = Object.create(Torpedo.prototype);
@@ -77,25 +78,25 @@ export function createTorpedoClasses(target: Window): Record<string, Any> {
         return false;
     };
 
-    const PhasedGraviticTorpedo: Any = function PhasedGraviticTorpedo(this: Any, json: Any, ship: Any) {
+    const PhasedGraviticTorpedo: Any = function PhasedGraviticTorpedo(this: Any, json: Any, ship: Ship) {
         BallisticTorpedo.call(this, json, ship);
     };
     PhasedGraviticTorpedo.prototype = Object.create(BallisticTorpedo.prototype);
     PhasedGraviticTorpedo.prototype.constructor = PhasedGraviticTorpedo;
 
-    const IonTorpedo: Any = function IonTorpedo(this: Any, json: Any, ship: Any) {
+    const IonTorpedo: Any = function IonTorpedo(this: Any, json: Any, ship: Ship) {
         Torpedo.call(this, json, ship);
     };
     IonTorpedo.prototype = Object.create(Torpedo.prototype);
     IonTorpedo.prototype.constructor = IonTorpedo;
 
-    const PlasmaWaveTorpedo: Any = function PlasmaWaveTorpedo(this: Any, json: Any, ship: Any) {
+    const PlasmaWaveTorpedo: Any = function PlasmaWaveTorpedo(this: Any, json: Any, ship: Ship) {
         Torpedo.call(this, json, ship);
     };
     PlasmaWaveTorpedo.prototype = Object.create(Torpedo.prototype);
     PlasmaWaveTorpedo.prototype.constructor = PlasmaWaveTorpedo;
 
-    const PacketTorpedo: Any = function PacketTorpedo(this: Any, json: Any, ship: Any) {
+    const PacketTorpedo: Any = function PacketTorpedo(this: Any, json: Any, ship: Ship) {
         Torpedo.call(this, json, ship);
     };
     PacketTorpedo.prototype = Object.create(Torpedo.prototype);
@@ -106,7 +107,7 @@ export function createTorpedoClasses(target: Window): Record<string, Any> {
         return rangePenalty;
     };
 
-    const PsionicTorpedo: Any = function PsionicTorpedo(this: Any, json: Any, ship: Any) {
+    const PsionicTorpedo: Any = function PsionicTorpedo(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     PsionicTorpedo.prototype = Object.create(target.Weapon.prototype);
@@ -152,19 +153,19 @@ export function createTorpedoClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    const LimpetBoreTorpedo: Any = function  LimpetBoreTorpedo(this: Any, json: Any, ship: Any) {
+    const LimpetBoreTorpedo: Any = function  LimpetBoreTorpedo(this: Any, json: Any, ship: Ship) {
         Torpedo.call(this, json, ship);
     };
     LimpetBoreTorpedo.prototype = Object.create(Torpedo.prototype);
     LimpetBoreTorpedo.prototype.constructor =  LimpetBoreTorpedo;
 
-    const LimpetBoreTorpedoBase: Any = function  LimpetBoreTorpedoBase(this: Any, json: Any, ship: Any) {
+    const LimpetBoreTorpedoBase: Any = function  LimpetBoreTorpedoBase(this: Any, json: Any, ship: Ship) {
         Torpedo.call(this, json, ship);
     };
     LimpetBoreTorpedoBase.prototype = Object.create(Torpedo.prototype);
     LimpetBoreTorpedoBase.prototype.constructor =  LimpetBoreTorpedoBase;
 
-    const FlexPacketTorpedo: Any = function FlexPacketTorpedo(this: Any, json: Any, ship: Any) {
+    const FlexPacketTorpedo: Any = function FlexPacketTorpedo(this: Any, json: Any, ship: Ship) {
         Torpedo.call(this, json, ship);
     };
     FlexPacketTorpedo.prototype = Object.create(Torpedo.prototype);

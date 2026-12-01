@@ -6,6 +6,9 @@ export default defineConfig({
     test: {
         environment: 'jsdom',
         include: ['tests/client/**/*.test.ts'],
+        // The guard tests replay every scenario through legacy (~2 s each alone); under full-suite parallel load some
+        // crossed the 5 s default (types sessions 12-13). Generous, so a real hang still fails.
+        testTimeout: 20000,
         // A texture that fails to load leaves a rejected promise nobody handles - in the legacy
         // webglSprite and, faithfully, in its port. sprites.compare.test.ts triggers that on
         // purpose with this exact error; every other unhandled error still fails the run.

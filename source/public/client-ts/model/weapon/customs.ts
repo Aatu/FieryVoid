@@ -14,26 +14,26 @@ type Any = any;
 export function createCustomsClasses(target: Window): Record<string, Any> {
 
 
-    let CustomHeavyMatterCannon: Any = function CustomHeavyMatterCannon(this: Any, json: Any, ship: Any) {
+    let CustomHeavyMatterCannon: Any = function CustomHeavyMatterCannon(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomHeavyMatterCannon.prototype = Object.create(target.Weapon.prototype);
     CustomHeavyMatterCannon.prototype.constructor = CustomHeavyMatterCannon;
 
-    const CustomLightMatterCannon: Any = function CustomLightMatterCannon(this: Any, json: Any, ship: Any) {
+    const CustomLightMatterCannon: Any = function CustomLightMatterCannon(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomLightMatterCannon.prototype = Object.create(target.Weapon.prototype);
     CustomLightMatterCannon.prototype.constructor = CustomLightMatterCannon;
 
-    const CustomLightMatterCannonF: Any = function CustomLightMatterCannonF(this: Any, json: Any, ship: Any) {
+    const CustomLightMatterCannonF: Any = function CustomLightMatterCannonF(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomLightMatterCannonF.prototype = Object.create(target.Weapon.prototype);
     CustomLightMatterCannonF.prototype.constructor = CustomLightMatterCannonF;
 
 
-    const CustomMatterStream: Any = function CustomMatterStream(this: Any, json: Any, ship: Any) {
+    const CustomMatterStream: Any = function CustomMatterStream(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomMatterStream.prototype = Object.create(target.Weapon.prototype);
@@ -52,19 +52,19 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    const CustomGatlingMattergunLight: Any = function CustomGatlingMattergunLight(this: Any, json: Any, ship: Any) {
+    const CustomGatlingMattergunLight: Any = function CustomGatlingMattergunLight(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomGatlingMattergunLight.prototype = Object.create(target.Weapon.prototype);
     CustomGatlingMattergunLight.prototype.constructor = CustomGatlingMattergunLight;
 
-    const CustomGatlingMattergunMedium: Any = function CustomGatlingMattergunMedium(this: Any, json: Any, ship: Any) {
+    const CustomGatlingMattergunMedium: Any = function CustomGatlingMattergunMedium(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomGatlingMattergunMedium.prototype = Object.create(target.Weapon.prototype);
     CustomGatlingMattergunMedium.prototype.constructor = CustomGatlingMattergunMedium;
 
-    const CustomGatlingMattergunHeavy: Any = function CustomGatlingMattergunHeavy(this: Any, json: Any, ship: Any) {
+    const CustomGatlingMattergunHeavy: Any = function CustomGatlingMattergunHeavy(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomGatlingMattergunHeavy.prototype = Object.create(target.Weapon.prototype);
@@ -78,75 +78,75 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
     CustomStrikeLaser.prototype.constructor = CustomStrikeLaser;
     */
 
-    const CustomPulsarLaser: Any = function CustomPulsarLaser(this: Any, json: Any, ship: Any) {
+    const CustomPulsarLaser: Any = function CustomPulsarLaser(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomPulsarLaser.prototype = Object.create(target.Weapon.prototype);
     CustomPulsarLaser.prototype.constructor = CustomPulsarLaser;
 
     // legacy defines CustomHeavyMatterCannon twice (`var` both times): one variable, reassigned here
-    CustomHeavyMatterCannon = function CustomHeavyMatterCannon(this: Any, json: Any, ship: Any) {
+    CustomHeavyMatterCannon = function CustomHeavyMatterCannon(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomHeavyMatterCannon.prototype = Object.create(target.Weapon.prototype);
     CustomHeavyMatterCannon.prototype.constructor = CustomHeavyMatterCannon;
 
-    const Hlpa: Any = function Hlpa(this: Any, json: Any, ship: Any) {
+    const Hlpa: Any = function Hlpa(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     Hlpa.prototype = Object.create(target.Weapon.prototype);
     Hlpa.prototype.constructor = Hlpa;
 
-    const Mlpa: Any = function Mlpa(this: Any, json: Any, ship: Any) {
+    const Mlpa: Any = function Mlpa(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     Mlpa.prototype = Object.create(target.Weapon.prototype);
     Mlpa.prototype.constructor = Mlpa;
 
-    const CustomPhaseDisruptor: Any = function CustomPhaseDisruptor(this: Any, json: Any, ship: Any) {
+    const CustomPhaseDisruptor: Any = function CustomPhaseDisruptor(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomPhaseDisruptor.prototype = Object.create(target.Weapon.prototype);
     CustomPhaseDisruptor.prototype.constructor = CustomPhaseDisruptor;
 
 
-    const CustomLtPhaseDisruptorShip: Any = function CustomLtPhaseDisruptorShip(this: Any, json: Any, ship: Any) {
+    const CustomLtPhaseDisruptorShip: Any = function CustomLtPhaseDisruptorShip(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomLtPhaseDisruptorShip.prototype = Object.create(target.Weapon.prototype);
     CustomLtPhaseDisruptorShip.prototype.constructor = CustomLtPhaseDisruptorShip;
 
-    const CustomMphasedBeamAcc: Any = function CustomMphasedBeamAcc(this: Any, json: Any, ship: Any) {
+    const CustomMphasedBeamAcc: Any = function CustomMphasedBeamAcc(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomMphasedBeamAcc.prototype = Object.create(target.Weapon.prototype);
     CustomMphasedBeamAcc.prototype.constructor = CustomMphasedBeamAcc;
 
-    const CustomLtPolarityPulsar: Any = function CustomLtPolarityPulsar(this: Any, json: Any, ship: Any) {
+    const CustomLtPolarityPulsar: Any = function CustomLtPolarityPulsar(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomLtPolarityPulsar.prototype = Object.create(target.Weapon.prototype);
     CustomLtPolarityPulsar.prototype.constructor = CustomLtPolarityPulsar;
 
-    const CustomMedPolarityPulsar: Any = function CustomMedPolarityPulsar(this: Any, json: Any, ship: Any) {
+    const CustomMedPolarityPulsar: Any = function CustomMedPolarityPulsar(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomMedPolarityPulsar.prototype = Object.create(target.Weapon.prototype);
     CustomMedPolarityPulsar.prototype.constructor = CustomMedPolarityPulsar;
 
-    const CustomHeavyPolarityPulsar: Any = function CustomHeavyPolarityPulsar(this: Any, json: Any, ship: Any) {
+    const CustomHeavyPolarityPulsar: Any = function CustomHeavyPolarityPulsar(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomHeavyPolarityPulsar.prototype = Object.create(target.Weapon.prototype);
     CustomHeavyPolarityPulsar.prototype.constructor = CustomHeavyPolarityPulsar;
 
-    const CustomLtPhaseDisruptor: Any = function CustomLtPhaseDisruptor(this: Any, json: Any, ship: Any) {
+    const CustomLtPhaseDisruptor: Any = function CustomLtPhaseDisruptor(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomLtPhaseDisruptor.prototype = Object.create(target.Weapon.prototype);
     CustomLtPhaseDisruptor.prototype.constructor = CustomLtPhaseDisruptor;
 
-    const CustomPhaseSweeper: Any = function CustomLtPhaseDisruptor(this: Any, json: Any, ship: Any) {
+    const CustomPhaseSweeper: Any = function CustomLtPhaseDisruptor(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomPhaseSweeper.prototype = Object.create(target.Weapon.prototype);
@@ -159,7 +159,7 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
     LightScattergun.prototype.constructor = LightScattergun;
     */
 
-    const CustomERLightPBeam: Any = function CustomERLightPBeam(this: Any, json: Any, ship: Any) {
+    const CustomERLightPBeam: Any = function CustomERLightPBeam(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomERLightPBeam.prototype = Object.create(target.Weapon.prototype);
@@ -167,77 +167,77 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
 
 
 
-    const CustomBPALight: Any = function  CustomBPALight(this: Any, json: Any, ship: Any) {
+    const CustomBPALight: Any = function  CustomBPALight(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomBPALight.prototype = Object.create(target.Weapon.prototype);
     CustomBPALight.prototype.constructor =  CustomBPALight;
 
 
-    const CustomBPAMedium: Any = function  CustomBPAMedium(this: Any, json: Any, ship: Any) {
+    const CustomBPAMedium: Any = function  CustomBPAMedium(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomBPAMedium.prototype = Object.create(target.Weapon.prototype);
     CustomBPAMedium.prototype.constructor =  CustomBPAMedium;
 
 
-    const CustomBPAHeavy: Any = function  CustomBPAHeavy(this: Any, json: Any, ship: Any) {
+    const CustomBPAHeavy: Any = function  CustomBPAHeavy(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomBPAHeavy.prototype = Object.create(target.Weapon.prototype);
     CustomBPAHeavy.prototype.constructor =  CustomBPAHeavy;
 
 
-    const CustomIndustrialGrappler: Any = function  CustomIndustrialGrappler(this: Any, json: Any, ship: Any) {
+    const CustomIndustrialGrappler: Any = function  CustomIndustrialGrappler(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomIndustrialGrappler.prototype = Object.create(target.Weapon.prototype);
     CustomIndustrialGrappler.prototype.constructor =  CustomIndustrialGrappler;
 
-    const CustomMiningCutter: Any = function  CustomMiningCutter(this: Any, json: Any, ship: Any) {
+    const CustomMiningCutter: Any = function  CustomMiningCutter(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomMiningCutter.prototype = Object.create(target.Weapon.prototype);
     CustomMiningCutter.prototype.constructor =  CustomMiningCutter;
 
-    const CustomLightOMissileRack: Any = function  CustomLightOMissileRack(this: Any, json: Any, ship: Any) {
+    const CustomLightOMissileRack: Any = function  CustomLightOMissileRack(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomLightOMissileRack.prototype = Object.create(target.Weapon.prototype);
     CustomLightOMissileRack.prototype.constructor =  CustomLightOMissileRack;
 
-    const CustomLightSoMissileRack: Any = function  CustomLightSoMissileRack(this: Any, json: Any, ship: Any) {
+    const CustomLightSoMissileRack: Any = function  CustomLightSoMissileRack(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomLightSoMissileRack.prototype = Object.create(target.Weapon.prototype);
     CustomLightSoMissileRack.prototype.constructor =  CustomLightSoMissileRack;
 
-    const CustomLightSMissileRack: Any = function  CustomLightSMissileRack(this: Any, json: Any, ship: Any) {
+    const CustomLightSMissileRack: Any = function  CustomLightSMissileRack(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomLightSMissileRack.prototype = Object.create(target.Weapon.prototype);
     CustomLightSMissileRack.prototype.constructor =  CustomLightSMissileRack;
 
-    const GromeLgtRailgun: Any = function GromeLgtRailgun(this: Any, json: Any, ship: Any) {
+    const GromeLgtRailgun: Any = function GromeLgtRailgun(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     GromeLgtRailgun.prototype = Object.create(target.Weapon.prototype);
     GromeLgtRailgun.prototype.constructor = GromeLgtRailgun;
 
-    const GromeMedRailgun: Any = function GromeMedRailgun(this: Any, json: Any, ship: Any) {
+    const GromeMedRailgun: Any = function GromeMedRailgun(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     GromeMedRailgun.prototype = Object.create(target.Weapon.prototype);
     GromeMedRailgun.prototype.constructor = GromeMedRailgun;
 
-    const GromeHvyRailgun: Any = function GromeHvyRailgun(this: Any, json: Any, ship: Any) {
+    const GromeHvyRailgun: Any = function GromeHvyRailgun(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     GromeHvyRailgun.prototype = Object.create(target.Weapon.prototype);
     GromeHvyRailgun.prototype.constructor = GromeHvyRailgun;
 
 
-    const CustomLtParticleCutter: Any = function CustomLtParticleCutter(this: Any, json: Any, ship: Any) {
+    const CustomLtParticleCutter: Any = function CustomLtParticleCutter(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomLtParticleCutter.prototype = Object.create(target.Weapon.prototype);
@@ -256,26 +256,26 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    const CustomEarlyLtParticleCutter: Any = function CustomEarlyLtParticleCutter(this: Any, json: Any, ship: Any) {
+    const CustomEarlyLtParticleCutter: Any = function CustomEarlyLtParticleCutter(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CustomEarlyLtParticleCutter.prototype = Object.create(target.Weapon.prototype);
     CustomEarlyLtParticleCutter.prototype.constructor = CustomEarlyLtParticleCutter;
 
-    const GaimPhotonBomb: Any = function GaimPhotonBomb(this: Any, json: Any, ship: Any) {
+    const GaimPhotonBomb: Any = function GaimPhotonBomb(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     GaimPhotonBomb.prototype = Object.create(target.Weapon.prototype);
     GaimPhotonBomb.prototype.constructor = GaimPhotonBomb;
 
 
-    const TestLaser: Any = function TestLaser(this: Any, json: Any, ship: Any) {
+    const TestLaser: Any = function TestLaser(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TestLaser.prototype = Object.create(target.Weapon.prototype);
     TestLaser.prototype.constructor = TestLaser;
 
-    const FtrDefenseGun: Any = function FtrDefenseGun(this: Any, json: Any, ship: Any) {
+    const FtrDefenseGun: Any = function FtrDefenseGun(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     FtrDefenseGun.prototype = Object.create(target.Weapon.prototype);
@@ -284,43 +284,43 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
 
 
 
-    const WarLance: Any = function WarLance(this: Any, json: Any, ship: Any) {
+    const WarLance: Any = function WarLance(this: Any, json: Any, ship: Ship) {
         window.Laser.call(this, json, ship);
     };
     WarLance.prototype = Object.create(target.Laser.prototype);
     WarLance.prototype.constructor = WarLance;
 
-    const LightLaserLance: Any = function LightLaserLance(this: Any, json: Any, ship: Any) {
+    const LightLaserLance: Any = function LightLaserLance(this: Any, json: Any, ship: Ship) {
         window.Laser.call(this, json, ship);
     };
     LightLaserLance.prototype = Object.create(target.Laser.prototype);
     LightLaserLance.prototype.constructor = LightLaserLance;
 
-    const ImpRapidGatling: Any = function ImpRapidGatling(this: Any, json: Any, ship: Any) {
+    const ImpRapidGatling: Any = function ImpRapidGatling(this: Any, json: Any, ship: Ship) {
         window.Matter.call(this, json, ship);
     };
     ImpRapidGatling.prototype = Object.create(target.Matter.prototype);
     ImpRapidGatling.prototype.constructor = ImpRapidGatling;
 
-    const GaussRifle: Any = function GaussRifle(this: Any, json: Any, ship: Any) {
+    const GaussRifle: Any = function GaussRifle(this: Any, json: Any, ship: Ship) {
         window.Matter.call(this, json, ship);
     };
     GaussRifle.prototype = Object.create(target.Matter.prototype);
     GaussRifle.prototype.constructor = GaussRifle;
 
-    const HeavyGaussRifle: Any = function HeavyGaussRifle(this: Any, json: Any, ship: Any) {
+    const HeavyGaussRifle: Any = function HeavyGaussRifle(this: Any, json: Any, ship: Ship) {
         window.Matter.call(this, json, ship);
     };
     HeavyGaussRifle.prototype = Object.create(target.Matter.prototype);
     HeavyGaussRifle.prototype.constructor = HeavyGaussRifle;
 
-    const OrieniFlakArray: Any = function OrieniFlakArray(this: Any, json: Any, ship: Any) {
+    const OrieniFlakArray: Any = function OrieniFlakArray(this: Any, json: Any, ship: Ship) {
         window.Matter.call(this, json, ship);
     };
     OrieniFlakArray.prototype = Object.create(target.Matter.prototype);
     OrieniFlakArray.prototype.constructor = OrieniFlakArray;
 
-    const HvyGraviticBolt: Any = function HvyGraviticBolt(this: Any, json: Any, ship: Any) {
+    const HvyGraviticBolt: Any = function HvyGraviticBolt(this: Any, json: Any, ship: Ship) {
         window.Gravitic.call(this, json, ship);
     };
     HvyGraviticBolt.prototype = Object.create(target.Gravitic.prototype);
@@ -362,55 +362,55 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
         return this.maxBoostLevel;
     };
 
-    const BoltRailgun: Any = function BoltRailgun(this: Any, json: Any, ship: Any) {
+    const BoltRailgun: Any = function BoltRailgun(this: Any, json: Any, ship: Ship) {
         window.Matter.call(this, json, ship);
     };
     BoltRailgun.prototype = Object.create(target.Matter.prototype);
     BoltRailgun.prototype.constructor = BoltRailgun;
 
-    const EarlyParticleCannon: Any = function EarlyParticleCannon(this: Any, json: Any, ship: Any) {
+    const EarlyParticleCannon: Any = function EarlyParticleCannon(this: Any, json: Any, ship: Ship) {
         window.Particle.call(this, json, ship);
     };
     EarlyParticleCannon.prototype = Object.create(target.Particle.prototype);
     EarlyParticleCannon.prototype.constructor = EarlyParticleCannon;
 
-    const LightParticleGun: Any = function LightParticleGun(this: Any, json: Any, ship: Any) {
+    const LightParticleGun: Any = function LightParticleGun(this: Any, json: Any, ship: Ship) {
         window.Particle.call(this, json, ship);
     };
     LightParticleGun.prototype = Object.create(target.Particle.prototype);
     LightParticleGun.prototype.constructor = LightParticleGun;
 
-    const ChargedParticleGun: Any = function ChargedParticleGun(this: Any, json: Any, ship: Any) {
+    const ChargedParticleGun: Any = function ChargedParticleGun(this: Any, json: Any, ship: Ship) {
         window.Particle.call(this, json, ship);
     };
     ChargedParticleGun.prototype = Object.create(target.Particle.prototype);
     ChargedParticleGun.prototype.constructor = ChargedParticleGun;
 
-    const InterceptorArray: Any = function InterceptorArray(this: Any, json: Any, ship: Any) {
+    const InterceptorArray: Any = function InterceptorArray(this: Any, json: Any, ship: Ship) {
     	window.Weapon.call(this, json, ship);
     };
     InterceptorArray.prototype = Object.create(target.Weapon.prototype);
     InterceptorArray.prototype.constructor = InterceptorArray;
 
-    const HvyPlasmaGunFtr: Any = function HvyPlasmaGunFtr(this: Any, json: Any, ship: Any) {
+    const HvyPlasmaGunFtr: Any = function HvyPlasmaGunFtr(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     HvyPlasmaGunFtr.prototype = Object.create(target.Weapon.prototype);
     HvyPlasmaGunFtr.prototype.constructor = HvyPlasmaGunFtr;
 
-    const FusionGun: Any = function FusionGun(this: Any, json: Any, ship: Any) {
+    const FusionGun: Any = function FusionGun(this: Any, json: Any, ship: Ship) {
     	window.Molecular.call(this, json, ship);
     };
     FusionGun.prototype = Object.create(target.Molecular.prototype);
     FusionGun.prototype.constructor = FusionGun;
 
-    const HeavySlugCannon: Any = function HeavySlugCannon(this: Any, json: Any, ship: Any) {
+    const HeavySlugCannon: Any = function HeavySlugCannon(this: Any, json: Any, ship: Ship) {
         window.Matter.call(this, json, ship);
     };
     HeavySlugCannon.prototype = Object.create(target.Matter.prototype);
     HeavySlugCannon.prototype.constructor = HeavySlugCannon;
 
-    const AttackLaser: Any = function AttackLaser(this: Any, json: Any, ship: Any) {
+    const AttackLaser: Any = function AttackLaser(this: Any, json: Any, ship: Ship) {
         window.Laser.call(this, json, ship);
     };
     AttackLaser.prototype = Object.create(target.Laser.prototype);
@@ -418,7 +418,7 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
 
 
 
-    const MolecularSlicerBeamA: Any = function MolecularSlicerBeamA(this: Any, json: Any, ship: Any) {
+    const MolecularSlicerBeamA: Any = function MolecularSlicerBeamA(this: Any, json: Any, ship: Ship) {
     	window.MolecularSlicerBeamL.call(this, json, ship);
     };
     MolecularSlicerBeamA.prototype = Object.create(target.MolecularSlicerBeamL.prototype);
@@ -500,7 +500,7 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
     	return true;
     };
 
-    MolecularSlicerBeamA.prototype.removeMultiModeSplit = function (ship: Any, target: Any) {
+    MolecularSlicerBeamA.prototype.removeMultiModeSplit = function (ship: Ship, target: Any) {
 
     	let removed = false;
 
@@ -538,7 +538,7 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
     	}
     };
 
-    MolecularSlicerBeamA.prototype.removeAllMultiModeSplit = function (ship: Any) {
+    MolecularSlicerBeamA.prototype.removeAllMultiModeSplit = function (ship: Ship) {
 
     	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
     		this.fireOrders.splice(i, 1); // Remove the specific fire order

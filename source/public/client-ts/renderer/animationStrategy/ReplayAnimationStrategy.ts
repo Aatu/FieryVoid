@@ -22,6 +22,7 @@ import { AnimationStrategy } from './AnimationStrategy';
 import type { Ship } from '../../model/ship';
 import type { FireOrder } from '../../types/entries';
 import type { GameData } from '../../types/gamedata';
+import { getSystemArray } from '../../model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -97,7 +98,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
 
         this.emitterContainer.cleanUp();
 
-        this.gamedata.ships.forEach(function (this: ReplayAnimationStrategy, ship: Any) {
+        this.gamedata.ships.forEach(function (this: ReplayAnimationStrategy, ship: Ship) {
             // Guard: gamedata is a singleton mutated in place by parseServerData,
             // so by the time deactivate runs the ship list may include new units
             // (e.g. flights/mines launched in a Pre-Turn Orders phase the local
@@ -207,7 +208,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
             return ship.movement.filter(function (m: Any) { return m.turn === self.turn; });
         };
 
-        let getHostIdFromMovements = function (ship: Any) {
+        let getHostIdFromMovements = function (ship: Ship) {
             let moves = getShipMovementsThisTurn(ship);
             for (const move of moves) {
                 if (move.type === 'attached' || move.type === 'detach') {
@@ -218,12 +219,12 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
         };
 
         // Helper: check for detach order
-        let hasDetachOrder = function (ship: Any) {
+        let hasDetachOrder = function (ship: Ship) {
             return getShipMovementsThisTurn(ship).some(function (m: Any) { return m.type === 'detach'; });
         };
 
         // Helper: get the detach move object (raw)
-        let getDetachMove = function (ship: Any) {
+        let getDetachMove = function (ship: Ship) {
             return getShipMovementsThisTurn(ship).find(function (m: Any) { return m.type === 'detach'; });
         };
 
@@ -835,7 +836,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
 
             // Visit victims in the same order the per-target pass would, so a volley never
             // re-orders units relative to the rest of the exchange.
-            let victims = shipList.filter(function (ship: Any) {
+            let victims = shipList.filter(function (ship: Ship) {
                 return volley.targetIds.has(String(ship.id));
             });
 
@@ -859,7 +860,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
 
             let volleyDuration = 0;
 
-            victims.forEach(function (this: ReplayAnimationStrategy, ship: Any, index: Any) {
+            victims.forEach(function (this: ReplayAnimationStrategy, ship: Ship, index: Any) {
                 let offset = index * VOLLEY_STAGGER;
 
                 let animation = new window.AllWeaponFireAgainstShipAnimation(
@@ -1064,7 +1065,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
 //GTS_Triad
 //            return shipManager.getTurnDestroyed(ship) === this.turn && !ship.flight && !ship.mine;
 			  return window.shipManager.getTurnDestroyed(ship) === this.turn && !ship.flight && !ship.mine && ship.phpclass !== 'spawnHyperspaceWaveform';
-        }, this).forEach(function (this: ReplayAnimationStrategy, ship: Any) {
+        }, this).forEach(function (this: ReplayAnimationStrategy, ship: Ship) {
             let jumped = window.shipManager.hasJumpedNotDestroyed(ship);
             let animation: Any; // `var` in legacy: declared in both branches below, used after them
             if (jumped) {
@@ -1123,14 +1124,14 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
                 (turnDestroyed === null && destroyed && !removedFuture) ||
                 (window.shipManager.shouldBeHidden(ship))
             );
-        }, this).forEach(function (this: ReplayAnimationStrategy, ship: Any) {
+        }, this).forEach(function (this: ReplayAnimationStrategy, ship: Ship) {
             this.shipIconContainer.getByShip(ship).hide();
         }, this);
 
         this.gamedata.ships.filter(function (ship: Ship) {
             return ship.flight;
-        }, this).forEach(function (this: ReplayAnimationStrategy, ship: Any) {
-            let fightersToHide = ship.systems.filter(function (this: ReplayAnimationStrategy, fighter: Any) {
+        }, this).forEach(function (this: ReplayAnimationStrategy, ship: Ship) {
+            let fightersToHide = getSystemArray(ship).filter(function (this: ReplayAnimationStrategy, fighter: Any) {
                 let turnDestroyed = window.damageManager.getTurnDestroyed(ship, fighter);
                 return turnDestroyed !== null && turnDestroyed < this.turn;
             }, this);

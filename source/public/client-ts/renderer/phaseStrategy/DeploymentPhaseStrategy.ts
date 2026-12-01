@@ -574,7 +574,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         if (!window.gamedata.showLoS) this.targetShip(ship, payload);
     };
 
-    DeploymentPhaseStrategy.prototype.setSelectedShip = function (this: DeploymentPhaseStrategy, ship?: Any) {
+    DeploymentPhaseStrategy.prototype.setSelectedShip = function (this: DeploymentPhaseStrategy, ship: Ship) {
         window.PhaseStrategy.prototype.setSelectedShip.call(this, ship);
         let placeTurn = window.shipManager.getTurnPlaced(ship);
         if (placeTurn < window.gamedata.turn) return;
@@ -593,7 +593,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
     // queue that fit. Base PhaseStrategy.selectShip already creates the
     // standard menu — we recreate it here so we can add the dock button
     // before it's rendered (addButton-after-render is a no-op).
-    DeploymentPhaseStrategy.prototype.selectShip = function (this: DeploymentPhaseStrategy, ship?: Any, payload?: Any) {
+    DeploymentPhaseStrategy.prototype.selectShip = function (this: DeploymentPhaseStrategy, ship: Ship, payload?: Any) {
         this.setSelectedShip(ship);
         this.showAppropriateHighlight();
         this.showAppropriateEW();
@@ -621,7 +621,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         this.showShipTooltip(ship, payload, menu, false);
     };
 
-    DeploymentPhaseStrategy.prototype.deselectShip = function (this: DeploymentPhaseStrategy, ship?: Any, keepWeapons?: Any) {
+    DeploymentPhaseStrategy.prototype.deselectShip = function (this: DeploymentPhaseStrategy, ship: Ship, keepWeapons?: Any) {
         window.PhaseStrategy.prototype.deselectShip.call(this, ship, keepWeapons);
         // @ts-expect-error -- legacy passes a third argument the function ignores
         hideDeploymentArea(ship, this.deploymentSprites, this.gamedata);

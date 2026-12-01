@@ -6,6 +6,7 @@
 // A class: its subclasses (IdleAnimationStrategy, ReplayAnimationStrategy) are ported too, and no
 // remaining legacy file calls it as a function.
 import { legacyPrototype } from '../../legacyCompat';
+import type { Ship } from '../../model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -173,7 +174,7 @@ export class AnimationStrategy {
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    shipMovementChanged(ship?: Any): void { }
+    shipMovementChanged(ship: Ship): void { }
 }
 
 legacyPrototype(AnimationStrategy, [

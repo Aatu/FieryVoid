@@ -18,7 +18,7 @@ import { legacyBareGlobal } from '../legacyCompat';
 type Any = any;
 
 import type { FighterData, ShipSystemData, ShipSystemMethods, WeaponData, WeaponMethods } from '../types/system';
-import type { Ship } from './ship';
+import type { Ship, ShipBlueprint } from './ship';
 import type { FireOrder } from '../types/entries';
 
 export interface ShipSystem extends ShipSystemData, ShipSystemMethods {
@@ -28,6 +28,7 @@ export interface ShipSystem extends ShipSystemData, ShipSystemMethods {
 /** A weapon: a ShipSystem with Weapon.prototype's methods and the weapon-only fields (assignable to ShipSystem). */
 export interface Weapon extends WeaponData, ShipSystemMethods, WeaponMethods {
     ship: Ship;
+    getDeclaredArea(...args: Any[]): Any; // required on weapons (optional hook on ShipSystem)
 }
 
 /** A fighter craft, one member of a flight (a Ship with `flight: true`); its `systems` are its weapons. */
@@ -36,20 +37,20 @@ export interface Fighter extends FighterData, ShipSystemMethods {
 }
 
 export interface ShipSystemConstructor {
-    new (json: Any, ship: Any): ShipSystem;
-    (this: ShipSystem, json: Any, ship: Any): void;
+    new (json: Any, ship: Ship): ShipSystem;
+    (this: ShipSystem, json: Any, ship: Ship): void;
     prototype: ShipSystem;
 }
 
 export interface FighterConstructor {
-    new (json: Any, staticFighter: Any, ship: Any): Fighter;
-    (this: Fighter, json: Any, staticFighter: Any, ship: Any): void;
+    new (json: Any, staticFighter: Any, ship: Ship): Fighter;
+    (this: Fighter, json: Any, staticFighter: Any, ship: Ship): void;
     prototype: Fighter;
 }
 
 export interface WeaponConstructor {
-    new (json: Any, ship: Any): Weapon;
-    (this: Weapon, json: Any, ship: Any): void;
+    new (json: Any, ship: Ship): Weapon;
+    (this: Weapon, json: Any, ship: Ship): void;
     prototype: Weapon;
 }
 
@@ -62,7 +63,7 @@ export interface ShipSystemClasses {
 }
 
 export function createShipSystemClasses(): ShipSystemClasses {
-    const ShipSystem = function ShipSystem(this: ShipSystem, json: Any, ship: Any) {
+    const ShipSystem = function ShipSystem(this: ShipSystem, json: Any, ship: Ship) {
         this.ship = ship;
 
         for (let i in json) {
@@ -191,7 +192,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
         if (typeof this.afterDraftRestore === 'function') this.afterDraftRestore(phase);
     };
 
-    const Fighter = function Fighter(this: Fighter, json: Any, staticFighter: Any, ship: Any) {
+    const Fighter = function Fighter(this: Fighter, json: Any, staticFighter: Any, ship: Ship) {
 
         Object.keys(staticFighter).forEach(function (this: ShipSystem, key: string) {
             //this[key] = staticFighter[key];	//Old method that didn't slice arrays - DK 11.1.26
@@ -214,7 +215,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
     Fighter.prototype = Object.create(ShipSystem.prototype);
     Fighter.prototype.constructor = Fighter;
 
-    const SuperHeavyFighter = function SuperHeavyFighter(this: Fighter, json: Any, ship: Any) {
+    const SuperHeavyFighter = function SuperHeavyFighter(this: Fighter, json: Any, ship: Ship) {
         // Legacy reads an undeclared `staticFighter` here (no such parameter): a ReferenceError unless some
         // global of that name exists. Kept as is (TYPESCRIPT_CLIENT_REFACTOR.md).
         const staticFighter = legacyBareGlobal('staticFighter') as Any;
@@ -239,7 +240,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
     SuperHeavyFighter.prototype = Object.create(ShipSystem.prototype);
     SuperHeavyFighter.prototype.constructor = SuperHeavyFighter;
 
-    const Weapon = function Weapon(this: Weapon, json: Any, ship: Any) {
+    const Weapon = function Weapon(this: Weapon, json: Any, ship: Ship) {
         window.ShipSystem.call(this, json, ship);
 
         // Optimization #2: Server omits zero/empty weapon properties.
@@ -491,11 +492,11 @@ export function createShipSystemClasses(): ShipSystemClasses {
         return mod;
     };
 
-    Weapon.prototype.removeMultiModeSplit = function (ship: Any, target: Any) {
+    Weapon.prototype.removeMultiModeSplit = function (ship: Ship, target: Any) {
         return;
     };
 
-    Weapon.prototype.removeAllMultiModeSplit = function (ship: Any, target: Any) {
+    Weapon.prototype.removeAllMultiModeSplit = function (ship: Ship, target: Any) {
         return;
     };
 
@@ -553,7 +554,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
         return 'rgb(' + colour[0] + ',' + colour[1] + ',' + colour[2] + ')';
     };
 
-    const Ballistic = function Ballistic(this: Weapon, json: Any, ship: Any) {
+    const Ballistic = function Ballistic(this: Weapon, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     } as unknown as WeaponConstructor;
 

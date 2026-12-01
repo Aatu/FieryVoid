@@ -1,3 +1,4 @@
+import type { Ship } from '../model/ship';
 // --- The legacy file's header ---
 /* OFFICERS_PLAN.md Stage 36 - the menu the Initial Orders tooltip's Electrician button opens on the player's own flight: an Expert Electrician's
    points this turn (officers.shuntPoints - the maximum damage of every gun switched off, over the flight's guns, rounded half up) and two rows of
@@ -140,7 +141,7 @@ export function createElectricianPicker() {
         el.style.top = Math.round(top) + 'px';
     }
 
-    function open(ship?: Any, anchor?: Any, onDone?: Any) {
+    function open(ship: Ship, anchor?: Any, onDone?: Any) {
         close();
         if (!window.officers || !window.officers.canElectrify(ship)) return;
         let el = make('div', 'fv-missionpicker fv-missionpicker--electrician');

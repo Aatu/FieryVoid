@@ -6,6 +6,7 @@
 // checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13).
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { GameData } from '../../types/gamedata';
+import type { Ship } from '../../model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -61,12 +62,12 @@ export function createWaitingPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
         window.PhaseStrategy.prototype.onHexClicked.call(this, payload);           
     };
 
-    WaitingPhaseStrategy.prototype.selectShip = function (this: WaitingPhaseStrategy, ship: Any, payload: Any) {
+    WaitingPhaseStrategy.prototype.selectShip = function (this: WaitingPhaseStrategy, ship: Ship, payload: Any) {
         let menu = new window.ShipTooltipMenu(this.selectedShip, ship, this.gamedata.turn);
         if (!window.gamedata.showLoS) this.showShipTooltip(ship, payload, menu, false);
     };
 
-    WaitingPhaseStrategy.prototype.targetShip = function (this: WaitingPhaseStrategy, ship: Any, payload: Any) {
+    WaitingPhaseStrategy.prototype.targetShip = function (this: WaitingPhaseStrategy, ship: Ship, payload: Any) {
         let menu = new window.ShipTooltipMenu(this.selectedShip, ship, this.gamedata.turn);
         this.showShipTooltip(ship, payload, menu, false);
     };

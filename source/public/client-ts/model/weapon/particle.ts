@@ -9,19 +9,20 @@ import { legacyBareGlobal } from '../../legacyCompat';
 import type { ShipSystem } from '../shipSystem';
 import type { FireOrder } from '../../types/entries';
 import { valuesOf } from '../accessors';
+import type { Ship } from '../ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 export function createParticleClasses(target: Window): Record<string, Any> {
 
-    const Particle: Any = function Particle(this: Any, json: Any, ship: Any) {
+    const Particle: Any = function Particle(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     Particle.prototype = Object.create(target.Weapon.prototype);
     Particle.prototype.constructor = Particle;
 
-    const TwinArray: Any = function TwinArray(this: Any, json: Any, ship: Any) {
+    const TwinArray: Any = function TwinArray(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     TwinArray.prototype = Object.create(Particle.prototype);
@@ -98,7 +99,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return false;
     };
 
-    const QuadArray: Any = function QuadArray(this: Any, json: Any, ship: Any) {
+    const QuadArray: Any = function QuadArray(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     QuadArray.prototype = Object.create(Particle.prototype);
@@ -178,7 +179,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return false;
     };
 
-    const HeavyArray: Any = function HeavyArray(this: Any, json: Any, ship: Any) {
+    const HeavyArray: Any = function HeavyArray(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     HeavyArray.prototype = Object.create(Particle.prototype);
@@ -250,19 +251,19 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return false;
     };
 
-    const HeavyParticleBeam: Any = function HeavyParticleBeam(this: Any, json: Any, ship: Any) {
+    const HeavyParticleBeam: Any = function HeavyParticleBeam(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     HeavyParticleBeam.prototype = Object.create(Particle.prototype);
     HeavyParticleBeam.prototype.constructor = HeavyParticleBeam;
 
-    const StdParticleBeam: Any = function StdParticleBeam(this: Any, json: Any, ship: Any) {
+    const StdParticleBeam: Any = function StdParticleBeam(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     StdParticleBeam.prototype = Object.create(Particle.prototype);
     StdParticleBeam.prototype.constructor = StdParticleBeam;
 
-    const QuadParticleBeam: Any = function QuadParticleBeam(this: Any, json: Any, ship: Any) {
+    const QuadParticleBeam: Any = function QuadParticleBeam(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     QuadParticleBeam.prototype = Object.create(Particle.prototype);
@@ -342,55 +343,55 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return false;
     };
 
-    const AdvParticleBeam: Any = function AdvParticleBeam(this: Any, json: Any, ship: Any) {
+    const AdvParticleBeam: Any = function AdvParticleBeam(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     AdvParticleBeam.prototype = Object.create(Particle.prototype);
     AdvParticleBeam.prototype.constructor = AdvParticleBeam;
 
-    const PairedParticleGun: Any = function PairedParticleGun(this: Any, json: Any, ship: Any) {
+    const PairedParticleGun: Any = function PairedParticleGun(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     PairedParticleGun.prototype = Object.create(Particle.prototype);
     PairedParticleGun.prototype.constructor = PairedParticleGun;
 
-    const GuardianArray: Any = function GuardianArray(this: Any, json: Any, ship: Any) {
+    const GuardianArray: Any = function GuardianArray(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     GuardianArray.prototype = Object.create(Particle.prototype);
     GuardianArray.prototype.constructor = GuardianArray;
 
-    const ParticleCannon: Any = function ParticleCannon(this: Any, json: Any, ship: Any) {
+    const ParticleCannon: Any = function ParticleCannon(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     ParticleCannon.prototype = Object.create(Particle.prototype);
     ParticleCannon.prototype.constructor = ParticleCannon;
 
-    const ParticleBlaster: Any = function ParticleBlaster(this: Any, json: Any, ship: Any) {
+    const ParticleBlaster: Any = function ParticleBlaster(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     ParticleBlaster.prototype = Object.create(Particle.prototype);
     ParticleBlaster.prototype.constructor = ParticleBlaster;
 
-    const ParticleBlasterFtr: Any = function ParticleBlasterFtr(this: Any, json: Any, ship: Any) {
+    const ParticleBlasterFtr: Any = function ParticleBlasterFtr(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     ParticleBlasterFtr.prototype = Object.create(Particle.prototype);
     ParticleBlasterFtr.prototype.constructor = ParticleBlasterFtr;
 
-    const HvyParticleCannon: Any = function HvyParticleCannon(this: Any, json: Any, ship: Any) {
+    const HvyParticleCannon: Any = function HvyParticleCannon(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     HvyParticleCannon.prototype = Object.create(Particle.prototype);
     HvyParticleCannon.prototype.constructor = HvyParticleCannon;
 
-    const LightParticleCannon: Any = function LightParticleCannon(this: Any, json: Any, ship: Any) {
+    const LightParticleCannon: Any = function LightParticleCannon(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     LightParticleCannon.prototype = Object.create(Particle.prototype);
     LightParticleCannon.prototype.constructor = LightParticleCannon;
 
-    const ParticleCutter: Any = function ParticleCutter(this: Any, json: Any, ship: Any) {
+    const ParticleCutter: Any = function ParticleCutter(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     ParticleCutter.prototype = Object.create(Particle.prototype);
@@ -409,32 +410,32 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    const SolarCannon: Any = function SolarCannon(this: Any, json: Any, ship: Any) {
+    const SolarCannon: Any = function SolarCannon(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     SolarCannon.prototype = Object.create(Particle.prototype);
     SolarCannon.prototype.constructor = SolarCannon;
 
-    const LightParticleBlaster: Any = function LightParticleBlaster(this: Any, json: Any, ship: Any) {
+    const LightParticleBlaster: Any = function LightParticleBlaster(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     LightParticleBlaster.prototype = Object.create(Particle.prototype);
     LightParticleBlaster.prototype.constructor = LightParticleBlaster;
 
-    const LightParticleBeam: Any = function LightParticleBeam(this: Any, json: Any, ship: Any) {
+    const LightParticleBeam: Any = function LightParticleBeam(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     LightParticleBeam.prototype = Object.create(Particle.prototype);
     LightParticleBeam.prototype.constructor = LightParticleBeam;
 
-    const LightParticleBeamShip: Any = function LightParticleBeamShip(this: Any, json: Any, ship: Any) {
+    const LightParticleBeamShip: Any = function LightParticleBeamShip(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     LightParticleBeamShip.prototype = Object.create(Particle.prototype);
     LightParticleBeamShip.prototype.constructor = LightParticleBeamShip;
 
 
-    const ParticleRepeater: Any = function ParticleRepeater(this: Any, json: Any, ship: Any) {
+    const ParticleRepeater: Any = function ParticleRepeater(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     ParticleRepeater.prototype = Object.create(Particle.prototype);
@@ -652,7 +653,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
     };
 
 
-    const RepeaterGun: Any = function RepeaterGun(this: Any, json: Any, ship: Any) {
+    const RepeaterGun: Any = function RepeaterGun(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     RepeaterGun.prototype = Object.create(Particle.prototype);
@@ -686,37 +687,37 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    const HeavyBolter: Any = function HeavyBolter(this: Any, json: Any, ship: Any) {
+    const HeavyBolter: Any = function HeavyBolter(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     HeavyBolter.prototype = Object.create(Particle.prototype);
     HeavyBolter.prototype.constructor = HeavyBolter;
 
-    const MediumBolter: Any = function MediumBolter(this: Any, json: Any, ship: Any) {
+    const MediumBolter: Any = function MediumBolter(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     MediumBolter.prototype = Object.create(Particle.prototype);
     MediumBolter.prototype.constructor = MediumBolter;
 
-    const LightBolter: Any = function LightBolter(this: Any, json: Any, ship: Any) {
+    const LightBolter: Any = function LightBolter(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     LightBolter.prototype = Object.create(Particle.prototype);
     LightBolter.prototype.constructor = LightBolter;
 
-    const SentinelPointDefense: Any = function SentinelPointDefense(this: Any, json: Any, ship: Any) {
+    const SentinelPointDefense: Any = function SentinelPointDefense(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     SentinelPointDefense.prototype = Object.create(Particle.prototype);
     SentinelPointDefense.prototype.constructor = SentinelPointDefense;
 
-    const ParticleProjector: Any = function ParticleProjector(this: Any, json: Any, ship: Any) {
+    const ParticleProjector: Any = function ParticleProjector(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     ParticleProjector.prototype = Object.create(Particle.prototype);
     ParticleProjector.prototype.constructor = ParticleProjector;
 
-    const EMWaveDisruptor: Any = function EMWaveDisruptor(this: Any, json: Any, ship: Any) {
+    const EMWaveDisruptor: Any = function EMWaveDisruptor(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     EMWaveDisruptor.prototype = Object.create(Particle.prototype);
@@ -735,77 +736,77 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    const BAInterceptorMkI: Any = function BAInterceptorMkI(this: Any, json: Any, ship: Any) {
+    const BAInterceptorMkI: Any = function BAInterceptorMkI(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     BAInterceptorMkI.prototype = Object.create(Particle.prototype);
     BAInterceptorMkI.prototype.constructor = BAInterceptorMkI;
 
-    const BAInterceptorPrototype: Any = function BAInterceptorPrototype(this: Any, json: Any, ship: Any) {
+    const BAInterceptorPrototype: Any = function BAInterceptorPrototype(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     BAInterceptorPrototype.prototype = Object.create(Particle.prototype);
     BAInterceptorPrototype.prototype.constructor = BAInterceptorPrototype;
 
-    const ParticleHammer: Any = function ParticleHammer(this: Any, json: Any, ship: Any) {
+    const ParticleHammer: Any = function ParticleHammer(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     ParticleHammer.prototype = Object.create(Particle.prototype);
     ParticleHammer.prototype.constructor = ParticleHammer;
 
-    const HvyParticleProjector: Any = function HvyParticleProjector(this: Any, json: Any, ship: Any) {
+    const HvyParticleProjector: Any = function HvyParticleProjector(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     HvyParticleProjector.prototype = Object.create(Particle.prototype);
     HvyParticleProjector.prototype.constructor = HvyParticleProjector;
 
-    const LightParticleProjector: Any = function LightParticleProjector(this: Any, json: Any, ship: Any) {
+    const LightParticleProjector: Any = function LightParticleProjector(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     LightParticleProjector.prototype = Object.create(Particle.prototype);
     LightParticleProjector.prototype.constructor = LightParticleProjector;
 
-    const PentagonArray: Any = function PentagonArray(this: Any, json: Any, ship: Any) {
+    const PentagonArray: Any = function PentagonArray(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     PentagonArray.prototype = Object.create(target.Weapon.prototype);
     PentagonArray.prototype.constructor = PentagonArray;
 
 
-    const ParticleAccelerator: Any = function ParticleAccelerator(this: Any, json: Any, ship: Any) {
+    const ParticleAccelerator: Any = function ParticleAccelerator(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     ParticleAccelerator.prototype = Object.create(target.Weapon.prototype);
     ParticleAccelerator.prototype.constructor = ParticleAccelerator;
 
 
-    const LightParticleAccelerator: Any = function LightParticleAccelerator(this: Any, json: Any, ship: Any) {
+    const LightParticleAccelerator: Any = function LightParticleAccelerator(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     LightParticleAccelerator.prototype = Object.create(target.Weapon.prototype);
     LightParticleAccelerator.prototype.constructor = LightParticleAccelerator;
 
 
-    const LightParticleBolt: Any = function LightParticleBolt(this: Any, json: Any, ship: Any) {
+    const LightParticleBolt: Any = function LightParticleBolt(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     LightParticleBolt.prototype = Object.create(target.Weapon.prototype);
     LightParticleBolt.prototype.constructor = LightParticleBolt;
 
 
-    const UnreliableTwinArray: Any = function UnreliableTwinArray(this: Any, json: Any, ship: Any) {
+    const UnreliableTwinArray: Any = function UnreliableTwinArray(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     UnreliableTwinArray.prototype = Object.create(Particle.prototype);
     UnreliableTwinArray.prototype.constructor = UnreliableTwinArray;
 
-    const BoltAccelerator: Any = function BoltAccelerator(this: Any, json: Any, ship: Any) {
+    const BoltAccelerator: Any = function BoltAccelerator(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     BoltAccelerator.prototype = Object.create(Particle.prototype);
     BoltAccelerator.prototype.constructor = BoltAccelerator;
 
-    const TelekineticCutter: Any = function TelekineticCutter(this: Any, json: Any, ship: Any) {
+    const TelekineticCutter: Any = function TelekineticCutter(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     TelekineticCutter.prototype = Object.create(Particle.prototype);
@@ -872,7 +873,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return false;
     };
 
-    const MinorThoughtPulsar: Any = function MinorThoughtPulsar(this: Any, json: Any, ship: Any) {
+    const MinorThoughtPulsar: Any = function MinorThoughtPulsar(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
         //Free thrust allocation (replaces the old firing-mode presets). Each unit below costs
         //THRUST_PER_STEP (3) of spare movement thrust:
@@ -1042,7 +1043,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
     };
     --- end OLD firing-mode preset logic --- */
 
-    const AdvParticleBlastGun: Any = function AdvParticleBlastGun(this: Any, json: Any, ship: Any) {
+    const AdvParticleBlastGun: Any = function AdvParticleBlastGun(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     AdvParticleBlastGun.prototype = Object.create(Particle.prototype);
@@ -1115,7 +1116,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return false;
     };
 
-    const SolarBlaster: Any = function SolarBlaster(this: Any, json: Any, ship: Any) {
+    const SolarBlaster: Any = function SolarBlaster(this: Any, json: Any, ship: Ship) {
         Particle.call(this, json, ship);
     };
     SolarBlaster.prototype = Object.create(Particle.prototype);

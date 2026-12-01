@@ -41,7 +41,7 @@ export class ShipIconContainer {
         setShips.call(this, gamedata.ships);
     }
 
-    getByShip(ship: Any): Any {
+    getByShip(ship: Ship): Any {
         return this.iconsAsObject[ship.id];
     }
 
@@ -121,7 +121,7 @@ export class ShipIconContainer {
         }, this);
     }
 
-    positionAndFaceShip(ship: Any): void {
+    positionAndFaceShip(ship: Ship): void {
         const icon = this.getByShip(ship);
         icon.positionAndFaceIcon(this.getHexOffset(icon));
     }
@@ -199,7 +199,7 @@ legacyPrototype(ShipIconContainer, [
 ]);
 
 function setShips(this: ShipIconContainer, ships: Any[]): void {
-    ships.forEach(function (this: ShipIconContainer, ship: Any) {
+    ships.forEach(function (this: ShipIconContainer, ship: Ship) {
         if (!this.hasIcon(ship.id)) {
             const icon = createIcon(ship, this.scene);
             this.iconsAsObject[ship.id] = icon;

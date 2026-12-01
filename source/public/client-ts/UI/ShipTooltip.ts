@@ -496,7 +496,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         this.element.find('.fv-shipcard__body').append(window.jQuery('<div class="entry"><span>' + value + '</span></div>'));
     };
 
-    ShipTooltip.prototype.update = function (this: ShipTooltip, ship?: Any, selectedShip?: Any) {
+    ShipTooltip.prototype.update = function (this: ShipTooltip, ship: Ship, selectedShip?: Any) {
         if (selectedShip) {
             this.selectedShip = selectedShip;
         }
@@ -614,7 +614,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
             return false;
         }
 
-        return this.ships.some(function (ship: Any) {
+        return this.ships.some(function (ship: Ship) {
             return ships.includes(ship)
         })
 
@@ -624,7 +624,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     //  Single unit
     // =========================================================================
 
-    function createForSingleShip(this: ShipTooltip, ship?: Any) {
+    function createForSingleShip(this: ShipTooltip, ship: Ship) {
         this.model = buildModel(ship, this.selectedShip);
 
         renderHead.call(this, this.model);
@@ -672,7 +672,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         return !!(stealthSystem && !stealthSystem.isMineRevealed(ship));
     }
 
-    function countFighters(ship?: Any) {
+    function countFighters(ship: Ship) {
         let total = 0;
         if (ship.systems && typeof ship.systems.forEach === 'function') {
             ship.systems.forEach(function (fighter: Any) { if (fighter) total++; });
@@ -1469,7 +1469,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
 
     /* Own unit, Pre-Firing / Firing (§4.2): where its guns are pointed this turn, one row per target.
        Your own orders only. Interception is not a target. */
-    function buildFireOrders(ship?: Any) {
+    function buildFireOrders(ship: Ship) {
         let byTarget: Any[] = [];
         window.weaponManager.getAllFireOrders(ship).forEach(function (fire: FireOrder) {
             if (!fire || fire.turn != window.gamedata.turn) return;
@@ -2297,7 +2297,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     // unless the colour is toned (above): a class cannot be toned for one surface, so then
     // both arms take the inline colour.
     // The two arms agree on BRIGHTNESS as well as on scheme (2026-08-20): keep them level.
-    function getNameStyle(ship?: Any) {
+    function getNameStyle(ship: Ship) {
         if (!usesTeamColor(ship) && !CAN_TONE) {
             return '';
         }
@@ -2307,7 +2307,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     // The colour the name will ACTUALLY render in — the same decision as getNameStyle,
     // but resolved to a value on both arms. The "From" heading paints a selected unit's
     // name with it.
-    function getNameColor(ship?: Any) {
+    function getNameColor(ship: Ship) {
         if (!usesTeamColor(ship)) {
             return toned(ALLEGIANCE_NAME[getAllyClass(ship)] || 'var(--fv-text)');
         }
@@ -2317,7 +2317,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     // The rail and border colour - the same gate again. The raw team colour on the team arm, as
     // the picker's rows put it on their rail (getTeamColorVars): a full-chroma value reads as a
     // signal precisely because there is so little of it. Toned since 2026-11-21 (above).
-    function getRailColor(ship?: Any) {
+    function getRailColor(ship: Ship) {
         if (!usesTeamColor(ship)) {
             return toned(ALLEGIANCE_RAIL[getAllyClass(ship)] || 'var(--fv-line-scs)');
         }

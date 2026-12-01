@@ -17,7 +17,7 @@ type Any = any;
 
 export function createSupportWeaponsClasses(target: Window): Record<string, Any> {
 
-    const AbbaiShieldProjector: Any = function AbbaiShieldProjector(this: Any, json: Any, ship: Any) {
+    const AbbaiShieldProjector: Any = function AbbaiShieldProjector(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
         this.defensiveType = "Shield";    
     };
@@ -33,7 +33,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
         return window.shipManager.systems.getOutput(target, this);
     };
 
-    const ShieldReinforcement: Any = function ShieldReinforcement(this: Any, json: Any, ship: Any) {
+    const ShieldReinforcement: Any = function ShieldReinforcement(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship); 
     };
     ShieldReinforcement.prototype = Object.create(target.Weapon.prototype);
@@ -158,7 +158,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     ShieldReinforcement.prototype.draftStateKeys = ['reinforceAmount'];
     ShieldReinforcement.prototype.draftStatePhases = [1];
 
-    const ShadeModulator: Any = function ShadeModulator(this: Any, json: Any, ship: Any) {
+    const ShadeModulator: Any = function ShadeModulator(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship); 
     };
     ShadeModulator.prototype = Object.create(target.Weapon.prototype);
@@ -319,7 +319,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     }		
 
 
-    ShadeModulator.prototype.removeMultiModeSplit = function (ship: Any, target: Any) {
+    ShadeModulator.prototype.removeMultiModeSplit = function (ship: Ship, target: Any) {
 
     	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
             let fireOrder = this.fireOrders[i];	
@@ -346,7 +346,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     	}  
     };
 
-    ShadeModulator.prototype.removeAllMultiModeSplit = function (ship: Any) {
+    ShadeModulator.prototype.removeAllMultiModeSplit = function (ship: Ship) {
 
     	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
             let fireOrder = this.fireOrders[i];	
@@ -370,7 +370,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     };
 
 
-    const TransverseDrive: Any = function TransverseDrive(this: Any, json: Any, ship: Any) {
+    const TransverseDrive: Any = function TransverseDrive(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
         this.defensiveType = "Blink"; 	 
     };
@@ -423,7 +423,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     };
 
 
-    const GraviticAugmenter: Any = function GraviticAugmenter(this: Any, json: Any, ship: Any) {
+    const GraviticAugmenter: Any = function GraviticAugmenter(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship); 
     };
     GraviticAugmenter.prototype = Object.create(target.Weapon.prototype);
@@ -609,7 +609,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
 
 
     // GTS_Triad
-    const FlareGenerator: Any = function FlareGenerator(this: Any, json: Any, ship: Any) {
+    const FlareGenerator: Any = function FlareGenerator(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
         this.mode2FiredThisTurn = json.mode2FiredThisTurn ? window.gamedata.turn : -1;
     };

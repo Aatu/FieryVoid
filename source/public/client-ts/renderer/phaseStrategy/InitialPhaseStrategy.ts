@@ -7,6 +7,7 @@
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { ShipSystem } from '../../model/shipSystem';
 import type { GameData } from '../../types/gamedata';
+import type { Ship } from '../../model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -151,7 +152,7 @@ export function createInitialPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
     */
 
     //New version that allows targeting of allies when friendly fire option active - DK
-    InitialPhaseStrategy.prototype.selectShip = function (this: InitialPhaseStrategy, ship: Any, payload: Any) {
+    InitialPhaseStrategy.prototype.selectShip = function (this: InitialPhaseStrategy, ship: Ship, payload: Any) {
         let position = this.coordinateConverter.fromGameToHex(this.shipIconContainer.getByShip(ship).getPosition());
         let menu: Any; // `var` in legacy: assigned below before its declarations in the if/else, used after them
 
@@ -206,7 +207,7 @@ export function createInitialPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
     };
 
 
-    InitialPhaseStrategy.prototype.deselectShip = function (this: InitialPhaseStrategy, ship: Any, keepWeapons: Any) {
+    InitialPhaseStrategy.prototype.deselectShip = function (this: InitialPhaseStrategy, ship: Ship, keepWeapons: Any) {
         window.PhaseStrategy.prototype.deselectShip.call(this, ship, keepWeapons);
         this.hideShipEW(ship);
     };
@@ -218,7 +219,7 @@ export function createInitialPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
         }
     };
 
-    InitialPhaseStrategy.prototype.targetShip = function (this: InitialPhaseStrategy, ship: Any, payload: Any) {
+    InitialPhaseStrategy.prototype.targetShip = function (this: InitialPhaseStrategy, ship: Ship, payload: Any) {
         //TODO: Targeting ship with ballistic weapons
         //TODO: Targeting ship with support EW (defensive or offensive)
 

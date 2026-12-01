@@ -105,7 +105,7 @@ export function createLobbyEnhancements() {
 	isOrdnance: function isOrdnance(enhID: Any) {
 		return /^(AMMO_|MINE_)/.test(String(enhID));
 	},
-	prowCount: function prowCount(ship: Any) {
+	prowCount: function prowCount(ship: ShipBlueprint) {
 		for (let entry of ((ship && ship.enhancementOptions) || [])) {
 			if (entry[0] === 'RAM_PROW') return Math.max(0, parseInt(entry[2], 10) || 0);
 		}
@@ -168,12 +168,12 @@ export function createLobbyEnhancements() {
 	   the flag is protected and never rides the blueprint. It does not need one: this only
 	   rewrites loadingtime/turnsloaded, which a Nacelle's tooltip does not use as a jump delay,
 	   and the authoritative number in game is derived server-side from $delay. */
-	applyCrewJumpDelay: function applyCrewJumpDelay(ship: Any, levels: Any) {
+	applyCrewJumpDelay: function applyCrewJumpDelay(ship: ShipBlueprint, levels: Any) {
 		levels = parseInt(levels, 10) || 0;
 		if (levels === 0) return;
 		let factor = (levels > 0) ? 0.8 : 1.2;
 		let steps = Math.abs(levels);
-		for (let system of ship.systems) {
+		for (let system of getSystemArray(ship)) {
 			if (system.name != "jumpEngine") continue;
 			let delay = parseInt(system.loadingtime, 10) || 0;
 			if (delay <= 0) continue;
@@ -195,8 +195,8 @@ export function createLobbyEnhancements() {
 	   JUMP_ACC case fitted. Written to loadingtime/turnsloaded like applyCrewJumpDelay; skipped on a
 	   delay of 0 or less, as the server skips it.
 	   ⚠️ MIRROR PAIR with JumpEngine::applyJumpAcceleratorDelay (PHP). */
-	applyJumpAcceleratorDelay: function applyJumpAcceleratorDelay(ship: Any) {
-		for (let system of ship.systems) {
+	applyJumpAcceleratorDelay: function applyJumpAcceleratorDelay(ship: ShipBlueprint) {
+		for (let system of getSystemArray(ship)) {
 			if (system.name != "jumpEngine" || !system.jumpAccelerated) continue;
 			let delay = parseInt(system.loadingtime, 10) || 0;
 			if (delay <= 0) continue;

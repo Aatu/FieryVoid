@@ -78,15 +78,15 @@ return {
     },
 
     //The button's condition: a storm, a phase that takes declarations, my live non-advanced unit, a live EM shield not yet declared.
-    canDeclare: function canDeclare(ship?: Any, system?: Any) {
+    canDeclare: function canDeclare(ship: Ship, system?: Any) {
         return window.emStorm.canChange(ship, system) && !window.emStorm.isDeclared(system);
     },
 
-    canWithdraw: function canWithdraw(ship?: Any, system?: Any) {
+    canWithdraw: function canWithdraw(ship: Ship, system?: Any) {
         return window.emStorm.canChange(ship, system) && window.emStorm.isDeclared(system);
     },
 
-    canChange: function canChange(ship?: Any, system?: Any) {
+    canChange: function canChange(ship: Ship, system?: Any) {
         return !window.gamedata.waiting && window.emStorm.isEligible(ship, system);
     },
 
@@ -104,35 +104,35 @@ return {
         return true;
     },
 
-    declare: function declare(ship?: Any, system?: Any) {
+    declare: function declare(ship: Ship, system?: Any) {
         if (!window.emStorm.canDeclare(ship, system)) return;
         system.stormDefence = true;
         window.emStorm.refresh(ship, system);
     },
 
-    withdraw: function withdraw(ship?: Any, system?: Any) {
+    withdraw: function withdraw(ship: Ship, system?: Any) {
         if (!window.emStorm.canWithdraw(ship, system)) return;
         system.stormDefence = false;
         window.emStorm.refresh(ship, system);
     },
 
     //Redraw the shield's icon (its ⚡ badge), as a Meteor Defence declaration does.
-    refresh: function refresh(ship?: Any, system?: Any) {
+    refresh: function refresh(ship: Ship, system?: Any) {
         if (window.webglScene && typeof window.webglScene.customEvent === 'function') {
             window.webglScene.customEvent('SystemDataChanged', { ship: ship, system: system });
         }
     },
 
     //Right-click: every EM shield on the unit, the same way (declare all, or withdraw all).
-    declareAll: function declareAll(ship?: Any) {
+    declareAll: function declareAll(ship: Ship) {
         window.emStorm.eachShield(ship, function (shield: Any) { window.emStorm.declare(ship, shield); });
     },
 
-    withdrawAll: function withdrawAll(ship?: Any) {
+    withdrawAll: function withdrawAll(ship: Ship) {
         window.emStorm.eachShield(ship, function (shield: Any) { window.emStorm.withdraw(ship, shield); });
     },
 
-    eachShield: function eachShield(ship?: Any, fn?: Any) {
+    eachShield: function eachShield(ship: Ship, fn?: Any) {
         if (!ship || !ship.systems) return;
         for (const system of valuesOf(ship.systems)) {
             if (window.emStorm.isEMShield(system)) fn(system);

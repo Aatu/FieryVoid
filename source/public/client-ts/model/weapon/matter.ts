@@ -1,4 +1,5 @@
 import { valuesOf } from '../accessors';
+import type { Ship } from '../ship';
 // Port of client/model/weapon/matter.js (matter weapons; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
 //
@@ -11,128 +12,128 @@ type Any = any;
 
 export function createMatterClasses(target: Window): Record<string, Any> {
 
-    const Matter: Any = function Matter(this: Any, json: Any, ship: Any) {
+    const Matter: Any = function Matter(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     Matter.prototype = Object.create(target.Weapon.prototype);
     Matter.prototype.constructor = Matter;
 
-    const MatterCannon: Any = function MatterCannon(this: Any, json: Any, ship: Any) {
+    const MatterCannon: Any = function MatterCannon(this: Any, json: Any, ship: Ship) {
         Matter.call(this, json, ship);
     };
     MatterCannon.prototype = Object.create(Matter.prototype);
     MatterCannon.prototype.constructor = MatterCannon;
 
-    const HeavyRailGun: Any = function HeavyRailGun(this: Any, json: Any, ship: Any) {
+    const HeavyRailGun: Any = function HeavyRailGun(this: Any, json: Any, ship: Ship) {
         Matter.call(this, json, ship);
     };
     HeavyRailGun.prototype = Object.create(Matter.prototype);
     HeavyRailGun.prototype.constructor = HeavyRailGun;
 
-    const RailGun: Any = function RailGun(this: Any, json: Any, ship: Any) {
+    const RailGun: Any = function RailGun(this: Any, json: Any, ship: Ship) {
         Matter.call(this, json, ship);
     };
     RailGun.prototype = Object.create(Matter.prototype);
     RailGun.prototype.constructor = RailGun;
 
-    const LightRailGun: Any = function LightRailGun(this: Any, json: Any, ship: Any) {
+    const LightRailGun: Any = function LightRailGun(this: Any, json: Any, ship: Ship) {
         Matter.call(this, json, ship);
     };
     LightRailGun.prototype = Object.create(Matter.prototype);
     LightRailGun.prototype.constructor = LightRailGun;
 
-    const MassDriver: Any = function MassDriver(this: Any, json: Any, ship: Any) {
+    const MassDriver: Any = function MassDriver(this: Any, json: Any, ship: Ship) {
         Matter.call(this, json, ship);
     };
     MassDriver.prototype = Object.create(Matter.prototype);
     MassDriver.prototype.constructor = MassDriver;
 
-    const GaussCannon: Any = function GaussCannon(this: Any, json: Any, ship: Any) {
+    const GaussCannon: Any = function GaussCannon(this: Any, json: Any, ship: Ship) {
         Matter.call(this, json, ship);
     };
     GaussCannon.prototype = Object.create(Matter.prototype);
     GaussCannon.prototype.constructor = GaussCannon;
 
-    const HeavyGaussCannon: Any = function HeavyGaussCannon(this: Any, json: Any, ship: Any) {
+    const HeavyGaussCannon: Any = function HeavyGaussCannon(this: Any, json: Any, ship: Ship) {
         Matter.call(this, json, ship);
     };
     HeavyGaussCannon.prototype = Object.create(Matter.prototype);
     HeavyGaussCannon.prototype.constructor = HeavyGaussCannon;
 
-    const RapidGatling: Any = function RapidGatling(this: Any, json: Any, ship: Any) {
+    const RapidGatling: Any = function RapidGatling(this: Any, json: Any, ship: Ship) {
         Matter.call(this, json, ship);
     };
     RapidGatling.prototype = Object.create(Matter.prototype);
     RapidGatling.prototype.constructor = RapidGatling;
 
-    const PairedGatlingGun: Any = function PairedGatlingGun(this: Any, json: Any, ship: Any) {
+    const PairedGatlingGun: Any = function PairedGatlingGun(this: Any, json: Any, ship: Ship) {
         Matter.call(this, json, ship);
     };
     PairedGatlingGun.prototype = Object.create(Matter.prototype);
     PairedGatlingGun.prototype.constructor = PairedGatlingGun;
 
-    const LtGatlingGun: Any = function LtGatlingGun(this: Any, json: Any, ship: Any) {
+    const LtGatlingGun: Any = function LtGatlingGun(this: Any, json: Any, ship: Ship) {
         Matter.call(this, json, ship);
     };
     LtGatlingGun.prototype = Object.create(Matter.prototype);
     LtGatlingGun.prototype.constructor = LtGatlingGun;
 
-    const MatterGun: Any = function MatterGun(this: Any, json: Any, ship: Any) {
+    const MatterGun: Any = function MatterGun(this: Any, json: Any, ship: Ship) {
         Matter.call(this, json, ship);
     };
     MatterGun.prototype = Object.create(Matter.prototype);
     MatterGun.prototype.constructor = MatterGun;
 
-    const GromeFlakCannon: Any = function GromeFlakCannon(this: Any, json: Any, ship: Any) {
+    const GromeFlakCannon: Any = function GromeFlakCannon(this: Any, json: Any, ship: Ship) {
         Matter.call(this, json, ship);
     };
     GromeFlakCannon.prototype = Object.create(Matter.prototype);
     GromeFlakCannon.prototype.constructor = GromeFlakCannon;
 
-    const SlugCannon: Any = function SlugCannon(this: Any, json: Any, ship: Any) {
+    const SlugCannon: Any = function SlugCannon(this: Any, json: Any, ship: Ship) {
         Matter.call(this, json, ship);
     };
     SlugCannon.prototype = Object.create(Matter.prototype);
     SlugCannon.prototype.constructor = SlugCannon;
 
-    const SingleSlugCannon: Any = function SingleSlugCannon(this: Any, json: Any, ship: Any) {
+    const SingleSlugCannon: Any = function SingleSlugCannon(this: Any, json: Any, ship: Ship) {
         Matter.call(this, json, ship);
     };
     SingleSlugCannon.prototype = Object.create(Matter.prototype);
     SingleSlugCannon.prototype.constructor = SingleSlugCannon;
 
-    const UnreliableMatterCannon: Any = function UnreliableMatterCannon(this: Any, json: Any, ship: Any) {
+    const UnreliableMatterCannon: Any = function UnreliableMatterCannon(this: Any, json: Any, ship: Ship) {
         Matter.call(this, json, ship);
     };
     UnreliableMatterCannon.prototype = Object.create(Matter.prototype);
     UnreliableMatterCannon.prototype.constructor = UnreliableMatterCannon;
 
-    const UltraMatterCannon: Any = function UltraMatterCannon(this: Any, json: Any, ship: Any) {
+    const UltraMatterCannon: Any = function UltraMatterCannon(this: Any, json: Any, ship: Ship) {
         Matter.call(this, json, ship);
     };
     UltraMatterCannon.prototype = Object.create(Matter.prototype);
     UltraMatterCannon.prototype.constructor = UltraMatterCannon;
 
-    const SniperCannon: Any = function SniperCannon(this: Any, json: Any, ship: Any) {
+    const SniperCannon: Any = function SniperCannon(this: Any, json: Any, ship: Ship) {
         Matter.call(this, json, ship);
     };
     SniperCannon.prototype = Object.create(Matter.prototype);
     SniperCannon.prototype.constructor = SniperCannon;
 
-    const GlancingRam: Any = function GlancingRam(this: Any, json: Any, ship: Any) {
+    const GlancingRam: Any = function GlancingRam(this: Any, json: Any, ship: Ship) {
         Matter.call(this, json, ship);
     };
     GlancingRam.prototype = Object.create(Matter.prototype);
     GlancingRam.prototype.constructor = GlancingRam;
 
-    const WarriorRam: Any = function WarriorRam(this: Any, json: Any, ship: Any) {
+    const WarriorRam: Any = function WarriorRam(this: Any, json: Any, ship: Ship) {
         Matter.call(this, json, ship);
     };
     WarriorRam.prototype = Object.create(Matter.prototype);
     WarriorRam.prototype.constructor = WarriorRam;
 
     // GTS_Triad
-    const MatterBolt: Any = function MatterBolt(this: Any, json: Any, ship: Any) {
+    const MatterBolt: Any = function MatterBolt(this: Any, json: Any, ship: Ship) {
         Matter.call(this, json, ship);
     };
     MatterBolt.prototype = Object.create(Matter.prototype);

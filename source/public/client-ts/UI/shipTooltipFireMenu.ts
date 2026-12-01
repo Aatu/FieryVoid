@@ -139,7 +139,7 @@ export function createShipTooltipFireMenu(ShipTooltipMenu: ShipTooltipMenuConstr
     // mid-dwell docked Warrior still holds all 6 boxes against another docking flight.
     // A no-occupancy entry (ordinary flight / legacy) counts flightSize × per-craft.
     // Catapults count craft 1:1 and never participate in occupancy.
-    target.hangarUsedBoxesOnBay = function (ship: Any, sys: ShipSystem, isCat: Any) {
+    target.hangarUsedBoxesOnBay = function (ship: Ship, sys: ShipSystem, isCat: Any) {
         let used = 0;
         let bayId = parseInt(sys.id, 10);
         if (Array.isArray(sys.hangarUsage)) {
@@ -583,13 +583,13 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         // Mirrors HangarOps::trueSizeOf (PHP) — canonical body in HangarShared.
         function categoryForFlight(f: Any) { return window.HangarShared.categoryForFlight(f); }
 
-        function collectReceivingHangars(ship: Any, category: Any, carrierMove: Any) {
+        function collectReceivingHangars(ship: Ship, category: Any, carrierMove: Any) {
             let hangars: Any = [];
             let flightId = parseInt(flight.id, 10);
             let bpcFlight = window.hangarBoxesPerCraftFromUnitSize(flight.unitSize);   //boxes per craft for THIS flight
             let carrierHeading = carrierMove ? parseInt(carrierMove.heading, 10) : null;
             let carrierFacing  = carrierMove ? parseInt(carrierMove.facing, 10)  : null;
-            ship.systems.forEach(function (sys: ShipSystem) {
+            getSystemArray(ship).forEach(function (sys: ShipSystem) {
                 // Stage 16: a catapult (name "catapult") recovers its fighter from the
                 // REAR, holds exactly one craft, ignores its own damage and has no
                 // launch+land budget.
@@ -793,7 +793,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         function hangarAcceptsFighterClass(sys: Any, theFlight: Any) { return window.HangarShared.hangarAcceptsFighterClass(sys, theFlight); }
 
         // Mirrors HangarOps::hangarAcceptsCategory (PHP) — canonical body in HangarShared.
-        function hangarAcceptsCategory(hangarType: Any, category: Any, ship: Any) { return window.HangarShared.hangarAcceptsCategory(hangarType, category, ship); }
+        function hangarAcceptsCategory(hangarType: Any, category: Any, ship: Ship) { return window.HangarShared.hangarAcceptsCategory(hangarType, category, ship); }
     };
 
     // Carrier-perspective inverse of findEligibleCarriersForDock: given a carrier,
@@ -857,7 +857,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         // but returns only hangars whose capacity holds the FULL active flight —
         // the bulk-recover dialog doesn't split a flight across hangars (splitter
         // remains on the per-flight Dock dialog).
-        function collectReceivingHangarsForRecover(ship: Any, flight: Any) {
+        function collectReceivingHangarsForRecover(ship: Ship, flight: Any) {
             let hangars: Any = [];          //bays that each hold the WHOLE flight
             hangars.combinedFit = false;
             let combinedCraft = 0;     //running sum of every eligible bay's craft capacity
@@ -895,7 +895,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             let rCarrierHeading = carrierMove ? parseInt(carrierMove.heading, 10) : null;
             let rCarrierFacing  = carrierMove ? parseInt(carrierMove.facing, 10)  : null;
 
-            ship.systems.forEach(function (sys: ShipSystem) {
+            getSystemArray(ship).forEach(function (sys: ShipSystem) {
                 // Stage 16: a catapult recovers from the REAR, holds one craft,
                 // ignores its own damage and has no launch+land budget.
                 let isCat = !!(sys && (sys.isCatapult || sys.name === 'catapult'));
@@ -1063,7 +1063,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         // share scope, so each carries its own name; canonical bodies in HangarShared.
         function categoryForFlightRecover(f: Any) { return window.HangarShared.categoryForFlight(f); }
 
-        function hangarAcceptsCategoryRecover(hangarType: Any, category: Any, ship: Any) { return window.HangarShared.hangarAcceptsCategory(hangarType, category, ship); }
+        function hangarAcceptsCategoryRecover(hangarType: Any, category: Any, ship: Ship) { return window.HangarShared.hangarAcceptsCategory(hangarType, category, ship); }
 
         function hangarAcceptsFighterClassRecover(sys: Any, theFlight: Any) { return window.HangarShared.hangarAcceptsFighterClass(sys, theFlight); }
     };
@@ -1468,7 +1468,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     };
 
     // The bay (and carrier) holding a queued dock order for $ship this turn, or null.
-    target.bayQueuedDock = function (ship: Any) {
+    target.bayQueuedDock = function (ship: Ship) {
         if (!ship) return null;
         let shipId = parseInt(ship.id, 10);
         for (const carrier of window.gamedata.ships || []) {
@@ -1485,7 +1485,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
 
     // Remove any queued dock order for $ship from every bay, dirtying each one touched so an
     // emptied list is still submitted (the cancel path).
-    target.clearQueuedBayShipDock = function (ship: Any) {
+    target.clearQueuedBayShipDock = function (ship: Ship) {
         if (!ship) return;
         let shipId = parseInt(ship.id, 10);
         for (const carrier of window.gamedata.ships || []) {

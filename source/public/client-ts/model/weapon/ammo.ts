@@ -1,3 +1,4 @@
+import type { Ship } from '../ship';
 // Port of client/model/weapon/ammo.js (ammunition-firing weapons; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
 //
@@ -10,7 +11,7 @@ type Any = any;
 
 export function createAmmoClasses(target: Window): Record<string, Any> {
 
-    const Ammo: Any = function Ammo(this: Any, json: Any, ship: Any) {
+    const Ammo: Any = function Ammo(this: Any, json: Any, ship: Ship) {
         this.range = 0;
         this.hitChanceMod = 0;
         this.damage = 0;
@@ -41,7 +42,7 @@ export function createAmmoClasses(target: Window): Record<string, Any> {
     BasicMissile.prototype = Object.create(Ammo.prototype);
     BasicMissile.prototype.constructor = BasicMissile;
 
-    const MissileFB: Any = function MissileFB(this: Any, json: Any, ship: Any) {
+    const MissileFB: Any = function MissileFB(this: Any, json: Any, ship: Ship) {
         Ammo.call(this, json, ship);
         this.range = 10;
         this.hitChanceMod = 0;
@@ -50,7 +51,7 @@ export function createAmmoClasses(target: Window): Record<string, Any> {
     MissileFB.prototype = Object.create(Ammo.prototype);
     MissileFB.prototype.constructor = MissileFB;
 
-    const MissileFY: Any = function MissileFY(this: Any, json: Any, ship: Any) {
+    const MissileFY: Any = function MissileFY(this: Any, json: Any, ship: Ship) {
         Ammo.call(this, json, ship);
         this.range = 8;
         this.hitChanceMod = 0;
@@ -59,7 +60,7 @@ export function createAmmoClasses(target: Window): Record<string, Any> {
     MissileFY.prototype = Object.create(Ammo.prototype);
     MissileFY.prototype.constructor = MissileFY;
 
-    const LightBallisticTorpedo: Any = function LightBallisticTorpedo(this: Any, json: Any, ship: Any) {
+    const LightBallisticTorpedo: Any = function LightBallisticTorpedo(this: Any, json: Any, ship: Ship) {
         Ammo.call(this, json, ship);
         this.range = 25;
         this.hitChanceMod = 0;
@@ -67,7 +68,7 @@ export function createAmmoClasses(target: Window): Record<string, Any> {
     LightBallisticTorpedo.prototype = Object.create(Ammo.prototype);
     LightBallisticTorpedo.prototype.constructor = LightBallisticTorpedo;
 
-    const LightIonTorpedo: Any = function LightIonTorpedo(this: Any, json: Any, ship: Any) {
+    const LightIonTorpedo: Any = function LightIonTorpedo(this: Any, json: Any, ship: Ship) {
         Ammo.call(this, json, ship);
         this.range = 20;
         this.hitChanceMod = 0;

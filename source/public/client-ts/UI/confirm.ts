@@ -61,7 +61,7 @@ return {
         return returnArray;
     },
 
-    getLaunchersPerFighter: function getLaunchersPerFighter(ship?: Any) {
+    getLaunchersPerFighter: function getLaunchersPerFighter(ship: Ship) {
         let launchers = 0;
         for (const fighter of valuesOf(ship.systems)) {
 
@@ -3659,7 +3659,7 @@ return {
 
     // Deployment: more than one carrier in the hex can take $ship - pick one. $carriers is a list
     // of ships (each already known to accept it).
-    bayShipDeployDockCarrierPicker: function bayShipDeployDockCarrierPicker(ship?: Any, carriers?: Any) {
+    bayShipDeployDockCarrierPicker: function bayShipDeployDockCarrierPicker(ship: Ship, carriers?: Any) {
         if (!ship || !Array.isArray(carriers) || carriers.length === 0) return;
         if (!window.DeploymentDock || typeof window.DeploymentDock.queueBayShipDeployDock !== 'function') return;
         let e = window.$('<div class="confirm error multi-value-confirm hangar-confirm hangarDeployCarrierPicker"><div class="ui"><div class="confirmok"></div><div class="confirmcancel"></div></div></div>');
@@ -3715,7 +3715,7 @@ return {
     //
     // Catapults (single fighter, no dockedFlightId/occupancy) keep the simple
     // per-phpclass rows since they launch via the legacy per-bay path.
-    hangarLaunch: function hangarLaunch(ship?: Any) {
+    hangarLaunch: function hangarLaunch(ship: Ship) {
         // Collect every hangar-family system. A bay is shown if it holds its own
         // craft OR is referenced by another bay's multi-bay occupancy (so a rail
         // holding 6 boxes of a flight hosted on a sibling rail still appears with
@@ -3757,7 +3757,7 @@ return {
     },
 
     // Renders the Stage-21 per-docked-flight launch dialog.
-    hangarLaunchNoSplit: function hangarLaunchNoSplit(this: Any, ship?: Any, hangars?: Any) {
+    hangarLaunchNoSplit: function hangarLaunchNoSplit(this: Any, ship: Ship, hangars?: Any) {
         let bayLaunchSection: Any; //legacy `var`, hoisted: updateBudgets -> refitBayConflicts reads it (undefined) while the rows are built, before it is assigned below
         let e = window.$('<div class="confirm error multi-value-confirm hangar-confirm hangarLaunch"><div class="ui"><div class="confirmok"></div><div class="confirmcancel"></div></div></div>');
         window.$('<div class="multi-value-header">Launch from ' + ship.name + '</div>').prependTo(e);
@@ -6202,7 +6202,7 @@ return {
         // calledid -1). Same calc the fire order uses. NOT capped at 100 — intercept
         // and other factors can push the raw chance above 100%, and the player wants
         // the true unmodified value. Only floored at 0 (a negative % reads oddly).
-        function hitChancePct(ship?: Any) {
+        function hitChancePct(ship: Ship) {
             let r = (legacyBareGlobal('weaponManager') as Any).calculateHitChange(shooter, ship, weapon, -1);
             let pct = (r && typeof r === 'object') ? r.hitChance : r;
             pct = Math.round(parseFloat(pct) || 0);
@@ -6362,7 +6362,7 @@ return {
         // Builds a clickable "available next target" row. Clicking it locks the ship
         // in as the next hop (default structure flag off) and re-renders from the new
         // anchor. The structure flag is set afterwards via the chain row's checkbox.
-        function makeAvailRow(ship?: Any) {
+        function makeAvailRow(ship: Ship) {
             let row = window.$('<div class="multi-value-row hBlasterRow hBlasterAvailRow" title="Lock in as the next transfer target"></div>');
             window.$('<span class="hBlasterOrderNo">+</span>').appendTo(row);
             window.$('<span class="hBlasterName hangar-craft-name">' + ship.name + '</span>').appendTo(row);

@@ -10,76 +10,76 @@ import type { Ship } from '../ship';
 type Any = any;
 
 export function createCustomTrekClasses(target: Window): Record<string, Any> {
-    const TrekLtPhaseCannon: Any = function TrekLtPhaseCannon(this: Any, json: Any, ship: Any) {
+    const TrekLtPhaseCannon: Any = function TrekLtPhaseCannon(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekLtPhaseCannon.prototype = Object.create(target.Weapon.prototype);
     TrekLtPhaseCannon.prototype.constructor = TrekLtPhaseCannon;
 
-    const TrekFtrPhaseCannon: Any = function TrekFtrPhaseCannon(this: Any, json: Any, ship: Any) {
+    const TrekFtrPhaseCannon: Any = function TrekFtrPhaseCannon(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekFtrPhaseCannon.prototype = Object.create(target.Weapon.prototype);
     TrekFtrPhaseCannon.prototype.constructor = TrekFtrPhaseCannon;
 
-    const TrekFtrPhaser: Any = function TrekFtrPhaser(this: Any, json: Any, ship: Any) {
+    const TrekFtrPhaser: Any = function TrekFtrPhaser(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekFtrPhaser.prototype = Object.create(target.Weapon.prototype);
     TrekFtrPhaser.prototype.constructor = TrekFtrPhaser;
 
-    const TrekPhaseCannon: Any = function TrekPhaseCannon(this: Any, json: Any, ship: Any) {
+    const TrekPhaseCannon: Any = function TrekPhaseCannon(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekPhaseCannon.prototype = Object.create(target.Weapon.prototype);
     TrekPhaseCannon.prototype.constructor = TrekPhaseCannon;
 
-    const TrekHvyPhaseCannon: Any = function TrekHvyPhaseCannon(this: Any, json: Any, ship: Any) {
+    const TrekHvyPhaseCannon: Any = function TrekHvyPhaseCannon(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekHvyPhaseCannon.prototype = Object.create(target.Weapon.prototype);
     TrekHvyPhaseCannon.prototype.constructor = TrekHvyPhaseCannon;
 
 
-    const TrekPhasedPulseAccelerator: Any = function TrekPhasedPulseAccelerator(this: Any, json: Any, ship: Any) {
+    const TrekPhasedPulseAccelerator: Any = function TrekPhasedPulseAccelerator(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekPhasedPulseAccelerator.prototype = Object.create(target.Weapon.prototype);
     TrekPhasedPulseAccelerator.prototype.constructor = TrekPhasedPulseAccelerator;
 
-    const TrekPhasedPulseCannon: Any = function TrekPhasedPulseCannon(this: Any, json: Any, ship: Any) {
+    const TrekPhasedPulseCannon: Any = function TrekPhasedPulseCannon(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekPhasedPulseCannon.prototype = Object.create(target.Weapon.prototype);
     TrekPhasedPulseCannon.prototype.constructor = TrekPhasedPulseCannon;
 
 
-    const TrekPhotonicTorp: Any = function TrekPhotonicTorp(this: Any, json: Any, ship: Any) {
+    const TrekPhotonicTorp: Any = function TrekPhotonicTorp(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekPhotonicTorp.prototype = Object.create(target.Weapon.prototype);
     TrekPhotonicTorp.prototype.constructor = TrekPhotonicTorp;
 
-    const TrekSpatialTorp: Any = function TrekSpatialTorp(this: Any, json: Any, ship: Any) {
+    const TrekSpatialTorp: Any = function TrekSpatialTorp(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekSpatialTorp.prototype = Object.create(target.Weapon.prototype);
     TrekSpatialTorp.prototype.constructor = TrekSpatialTorp;
 
 
-    const TrekWarpDrive: Any = function TrekWarpDrive(this: Any, json: Any, ship: Any) {
+    const TrekWarpDrive: Any = function TrekWarpDrive(this: Any, json: Any, ship: Ship) {
         window.ShipSystem.call(this, json, ship);
     };
     TrekWarpDrive.prototype = Object.create(target.ShipSystem.prototype);
     TrekWarpDrive.prototype.constructor = TrekWarpDrive;
 
-    const TrekImpulseDrive: Any = function TrekImpulseDrive(this: Any, json: Any, ship: Any) {
+    const TrekImpulseDrive: Any = function TrekImpulseDrive(this: Any, json: Any, ship: Ship) {
         window.Engine.call(this, json, ship);
     };
     TrekImpulseDrive.prototype = Object.create(target.Engine.prototype);
     TrekImpulseDrive.prototype.constructor = TrekImpulseDrive;
 
-    const TrekShieldProjection: Any = function TrekShieldProjection(this: Any, json: Any, ship: Any) {
+    const TrekShieldProjection: Any = function TrekShieldProjection(this: Any, json: Any, ship: Ship) {
         window.ShipSystem.call(this, json, ship);
         this.defensiveType = "none";
     };
@@ -90,7 +90,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
         return 0;
     };
 
-    const TrekShieldProjector: Any = function TrekShieldProjector(this: Any, json: Any, ship: Any) {
+    const TrekShieldProjector: Any = function TrekShieldProjector(this: Any, json: Any, ship: Ship) {
         window.ShipSystem.call(this, json, ship);
         this.defensiveType = "none";
     };
@@ -107,56 +107,56 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
         return 0;
     };
 
-    const TrekShieldFtr: Any = function TrekShieldFtr(this: Any, json: Any, ship: Any) {
+    const TrekShieldFtr: Any = function TrekShieldFtr(this: Any, json: Any, ship: Ship) {
         window.ShipSystem.call(this, json, ship);
     };
     TrekShieldFtr.prototype = Object.create(target.ShipSystem.prototype);
     TrekShieldFtr.prototype.constructor = TrekShieldFtr;
 
 
-    const TrekPhotonTorp: Any = function TrekPhotonTorp(this: Any, json: Any, ship: Any) {
+    const TrekPhotonTorp: Any = function TrekPhotonTorp(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekPhotonTorp.prototype = Object.create(target.Weapon.prototype);
     TrekPhotonTorp.prototype.constructor = TrekPhotonTorp;
 
-    const TrekPhaser: Any = function TrekPhaser(this: Any, json: Any, ship: Any) {
+    const TrekPhaser: Any = function TrekPhaser(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekPhaser.prototype = Object.create(target.Weapon.prototype);
     TrekPhaser.prototype.constructor = TrekPhaser;
 
-    const TrekPhaserLance: Any = function TrekPhaserLance(this: Any, json: Any, ship: Any) {
+    const TrekPhaserLance: Any = function TrekPhaserLance(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekPhaserLance.prototype = Object.create(target.Weapon.prototype);
     TrekPhaserLance.prototype.constructor = TrekPhaserLance;
 
-    const TrekLightPhaser: Any = function TrekLightPhaser(this: Any, json: Any, ship: Any) {
+    const TrekLightPhaser: Any = function TrekLightPhaser(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekLightPhaser.prototype = Object.create(target.Weapon.prototype);
     TrekLightPhaser.prototype.constructor = TrekLightPhaser;
 
-    const TrekLightPhaserLance: Any = function TrekLightPhaserLance(this: Any, json: Any, ship: Any) {
+    const TrekLightPhaserLance: Any = function TrekLightPhaserLance(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekLightPhaserLance.prototype = Object.create(target.Weapon.prototype);
     TrekLightPhaserLance.prototype.constructor = TrekLightPhaserLance;
 
-    const HvyPlasmaProjector: Any = function HvyPlasmaProjector(this: Any, json: Any, ship: Any) {
+    const HvyPlasmaProjector: Any = function HvyPlasmaProjector(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     HvyPlasmaProjector.prototype = Object.create(target.Weapon.prototype);
     HvyPlasmaProjector.prototype.constructor = HvyPlasmaProjector;
 
-    const LtPlasmaProjector: Any = function LtPlasmaProjector(this: Any, json: Any, ship: Any) {
+    const LtPlasmaProjector: Any = function LtPlasmaProjector(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     LtPlasmaProjector.prototype = Object.create(target.Weapon.prototype);
     LtPlasmaProjector.prototype.constructor = LtPlasmaProjector;
 
-    const TrekPlasmaBurst: Any = function TrekPlasmaBurst(this: Any, json: Any, ship: Any) {
+    const TrekPlasmaBurst: Any = function TrekPlasmaBurst(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekPlasmaBurst.prototype = Object.create(target.Weapon.prototype);
@@ -187,13 +187,13 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
     };
 
 
-    const TrekFtrPhotonTorpedo: Any = function TrekFtrPhotonTorpedo(this: Any, json: Any, ship: Any) {
+    const TrekFtrPhotonTorpedo: Any = function TrekFtrPhotonTorpedo(this: Any, json: Any, ship: Ship) {
         window.FighterMissileRack.call(this, json, ship);
     };
     TrekFtrPhotonTorpedo.prototype = Object.create(target.FighterMissileRack.prototype);
     TrekFtrPhotonTorpedo.prototype.constructor = TrekFtrPhotonTorpedo;
 
-    const TrekFtrPhotonTorpedoAmmo: Any = function TrekFtrPhotonTorpedoAmmo(this: Any, json: Any, ship: Any) {
+    const TrekFtrPhotonTorpedoAmmo: Any = function TrekFtrPhotonTorpedoAmmo(this: Any, json: Any, ship: Ship) {
         window.Ammo.call(this, json, ship);
         this.range = 10;
         this.distanceRange = 20;
@@ -204,33 +204,33 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
 
 
-    const TrekEarlyFighterDisabler: Any = function TrekEarlyFighterDisabler(this: Any, json: Any, ship: Any) {
+    const TrekEarlyFighterDisabler: Any = function TrekEarlyFighterDisabler(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekEarlyFighterDisabler.prototype = Object.create(target.Weapon.prototype);
     TrekEarlyFighterDisabler.prototype.constructor = TrekEarlyFighterDisabler;
 
-    const TrekFighterDisabler: Any = function TrekFighterDisabler(this: Any, json: Any, ship: Any) {
+    const TrekFighterDisabler: Any = function TrekFighterDisabler(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekFighterDisabler.prototype = Object.create(target.Weapon.prototype);
     TrekFighterDisabler.prototype.constructor = TrekFighterDisabler;
 
 
-    const TrekLightDisabler: Any = function TrekLightDisabler(this: Any, json: Any, ship: Any) {
+    const TrekLightDisabler: Any = function TrekLightDisabler(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekLightDisabler.prototype = Object.create(target.Weapon.prototype);
     TrekLightDisabler.prototype.constructor = TrekLightDisabler;
 
-    const TrekMediumDisabler: Any = function TrekMediumDisabler(this: Any, json: Any, ship: Any) {
+    const TrekMediumDisabler: Any = function TrekMediumDisabler(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekMediumDisabler.prototype = Object.create(target.Weapon.prototype);
     TrekMediumDisabler.prototype.constructor = TrekMediumDisabler;
 
 
-    const CloakingDevice: Any = function CloakingDevice(this: Any, json: Any, ship: Any) {
+    const CloakingDevice: Any = function CloakingDevice(this: Any, json: Any, ship: Ship) {
         window.ShipSystem.call(this, json, ship);
     };
     CloakingDevice.prototype = Object.create(target.ShipSystem.prototype);
@@ -301,7 +301,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
       uncloaked ship is marked detected by every enemy team, a cloaked one only by teams
       whose scanner rating reaches it with line of sight. Called only through
       shipManager.getStealthToggleForecast, which owns the phase/ownership gating.*/
-    CloakingDevice.prototype.forecastDetectionTrek = function (ship: Any) {
+    CloakingDevice.prototype.forecastDetectionTrek = function (ship: Ship) {
         //A cloak that cannot work at all can't hide the ship, whatever the toggle says.
         if (window.shipManager.systems.isDestroyed(ship, this)) return true;
         if (window.shipManager.power.isOffline(ship, this)) return true;
@@ -422,49 +422,49 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
     };
 
 
-    const TrekEarlyDisruptor: Any = function TrekEarlyDisruptor(this: Any, json: Any, ship: Any) {
+    const TrekEarlyDisruptor: Any = function TrekEarlyDisruptor(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekEarlyDisruptor.prototype = Object.create(target.Weapon.prototype);
     TrekEarlyDisruptor.prototype.constructor = TrekEarlyDisruptor;
 
-    const TrekLightDisruptorArray: Any = function TrekLightDisruptorArray(this: Any, json: Any, ship: Any) {
+    const TrekLightDisruptorArray: Any = function TrekLightDisruptorArray(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekLightDisruptorArray.prototype = Object.create(target.Weapon.prototype);
     TrekLightDisruptorArray.prototype.constructor = TrekLightDisruptorArray;
 
-    const TrekLightDisruptor: Any = function TrekLightDisruptor(this: Any, json: Any, ship: Any) {
+    const TrekLightDisruptor: Any = function TrekLightDisruptor(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekLightDisruptor.prototype = Object.create(target.Weapon.prototype);
     TrekLightDisruptor.prototype.constructor = TrekLightDisruptor;
 
-    const TrekEarlyLightDisruptor: Any = function TrekEarlyLightDisruptor(this: Any, json: Any, ship: Any) {
+    const TrekEarlyLightDisruptor: Any = function TrekEarlyLightDisruptor(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekEarlyLightDisruptor.prototype = Object.create(target.Weapon.prototype);
     TrekEarlyLightDisruptor.prototype.constructor = TrekEarlyLightDisruptor;
 
-    const TrekMedDisruptor: Any = function TrekMedDisruptor(this: Any, json: Any, ship: Any) {
+    const TrekMedDisruptor: Any = function TrekMedDisruptor(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekMedDisruptor.prototype = Object.create(target.Weapon.prototype);
     TrekMedDisruptor.prototype.constructor = TrekMedDisruptor;
 
-    const TrekEarlyMedDisruptor: Any = function TrekEarlyMedDisruptor(this: Any, json: Any, ship: Any) {
+    const TrekEarlyMedDisruptor: Any = function TrekEarlyMedDisruptor(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekEarlyMedDisruptor.prototype = Object.create(target.Weapon.prototype);
     TrekEarlyMedDisruptor.prototype.constructor = TrekEarlyMedDisruptor;
 
-    const TrekDisruptorCannon: Any = function TrekDisruptorCannon(this: Any, json: Any, ship: Any) {
+    const TrekDisruptorCannon: Any = function TrekDisruptorCannon(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekDisruptorCannon.prototype = Object.create(target.Weapon.prototype);
     TrekDisruptorCannon.prototype.constructor = TrekDisruptorCannon;
 
-    const TrekKlingonLauncher: Any = function TrekKlingonLauncher(this: Any, json: Any, ship: Any) {
+    const TrekKlingonLauncher: Any = function TrekKlingonLauncher(this: Any, json: Any, ship: Ship) {
         window.Torpedo.call(this, json, ship);
     };
     TrekKlingonLauncher.prototype = Object.create(target.Torpedo.prototype);
@@ -475,13 +475,13 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
         return rangePenalty;
     };
 
-    const CombatTransporter: Any = function CombatTransporter(this: Any, json: Any, ship: Any) {
+    const CombatTransporter: Any = function CombatTransporter(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     CombatTransporter.prototype = Object.create(target.Weapon.prototype);
     CombatTransporter.prototype.constructor = CombatTransporter;
 
-    const MicroJumpSystem: Any = function MicroJumpSystem(this: Any, json: Any, ship: Any) {
+    const MicroJumpSystem: Any = function MicroJumpSystem(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
         //this.defensiveType = "Blink";
     };
@@ -555,14 +555,14 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
         return false;
     };
 
-    const TrekPhotonTorpKelly: Any = function TrekPhotonTorpKelly(this: Any, json: Any, ship: Any) {
+    const TrekPhotonTorpKelly: Any = function TrekPhotonTorpKelly(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekPhotonTorpKelly.prototype = Object.create(target.Weapon.prototype);
     TrekPhotonTorpKelly.prototype.constructor = TrekPhotonTorpKelly;
 
 
-    const TrekPhaserKelly: Any = function TrekPhaserKelly(this: Any, json: Any, ship: Any) {
+    const TrekPhaserKelly: Any = function TrekPhaserKelly(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekPhaserKelly.prototype = Object.create(target.Weapon.prototype);
@@ -617,7 +617,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
 
 
-    const TrekPhaserKellyType7: Any = function TrekPhaserKellyType7(this: Any, json: Any, ship: Any) {
+    const TrekPhaserKellyType7: Any = function TrekPhaserKellyType7(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
         //Part-way through a Sustained sequence (S1) the phaser is committed to Sustained mode - a Normal
         //shot would throw away the second Sustained shot. Rebuilt from the server's overloadshots on every
@@ -694,7 +694,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    const TrekPhaserKellyType4: Any = function TrekPhaserKellyType4(this: Any, json: Any, ship: Any) {
+    const TrekPhaserKellyType4: Any = function TrekPhaserKellyType4(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     TrekPhaserKellyType4.prototype = Object.create(target.Weapon.prototype);
@@ -718,7 +718,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    const TrekShieldProjectionKelly: Any = function TrekShieldProjectionKelly(this: Any, json: Any, ship: Any) {
+    const TrekShieldProjectionKelly: Any = function TrekShieldProjectionKelly(this: Any, json: Any, ship: Ship) {
         window.ShipSystem.call(this, json, ship);
         this.defensiveType = "none";
     };
@@ -729,7 +729,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
         return 0;
     };
 
-    const TrekPhotonTorpMultiKelly: Any = function TrekPhotonTorpMultiKelly(this: Any, json: Any, ship: Any) {
+    const TrekPhotonTorpMultiKelly: Any = function TrekPhotonTorpMultiKelly(this: Any, json: Any, ship: Ship) {
         window.Torpedo.call(this, json, ship);
     };
     TrekPhotonTorpMultiKelly.prototype = Object.create(target.Torpedo.prototype);
@@ -790,7 +790,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
         return false;
     };
 
-    const MicroJumpSystemKelly: Any = function MicroJumpSystemKelly(this: Any, json: Any, ship: Any) {
+    const MicroJumpSystemKelly: Any = function MicroJumpSystemKelly(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     MicroJumpSystemKelly.prototype = Object.create(target.Weapon.prototype);

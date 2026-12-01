@@ -9,7 +9,8 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Weapon } from './model/shipSystem';
 import type { FireOrder } from './types/entries';
-import { valuesOf } from './model/accessors';
+import { getSystemArray, getSystemAt, items, valuesOf } from './model/accessors';
+import type { Ship } from './model/ship';
 type Any = any;
 
 export function createCombatLog() {
@@ -128,22 +129,22 @@ return {
         window.combatLog.updateTurnControls();
     },
 
-    logDestroyedShip: function logDestroyedShip(ship?: Any, jumped?: Any) {
+    logDestroyedShip: function logDestroyedShip(ship: Ship, jumped?: Any) {
 
         let html = '<div class="logentry"><span class="destroyed">';
 
         // When the name is only a number, it might not be interpreted as a string.
         // In that case, the toUpperCase goes wrong.
         // Make certain the name is a string.
-        if (typeof ship.name == 'string' || ship.name instanceof String) {
+        if (typeof ship.name == 'string' || (ship.name as Any) instanceof String) {
             if (jumped) {
-                html += '<span class="shiplink" data-id="' + ship.id + '" >' + ship.name.toUpperCase() + '</span> <span style="color: #cc8500; font-weight: bold;">HAS JUMPED TO HYPERSPACE</span></span>';
+                html += '<span class="shiplink" data-id="' + ship.id + '" >' + (ship.name as Any).toUpperCase() + '</span> <span style="color: #cc8500; font-weight: bold;">HAS JUMPED TO HYPERSPACE</span></span>';
             } else {
                 html += '<span class="shiplink" data-id="' + ship.id + '" >' + ship.name.toUpperCase() + '</span> IS DESTROYED</span>';
             }
         } else {
             if (jumped) {
-                html += '<span class="shiplink" data-id="' + ship.id + '" >' + ship.name.toUpperCase() + '</span> <span style="color: #cc8500; font-weight: bold;">HAS JUMPED TO HYPERSPACE</span></span>';
+                html += '<span class="shiplink" data-id="' + ship.id + '" >' + (ship.name as Any).toUpperCase() + '</span> <span style="color: #cc8500; font-weight: bold;">HAS JUMPED TO HYPERSPACE</span></span>';
             } else {
                 html += '<span class="shiplink" data-id="' + ship.id + '" >' + ship.name + '</span> IS DESTROYED</span>';
             }
@@ -169,7 +170,7 @@ return {
        colour - so the rail follows getShipLogColorCss through all three of its arms
        (observer / 2-team participant / 3+-team participant) instead of being a second,
        CSS-only gate that only 2-team games would ever see. See arch_team_colour_logic. */
-    logRailStyle: function logRailStyle(ship?: Any) {
+    logRailStyle: function logRailStyle(ship: Ship) {
         if (!ship) return '';
         let m = /color\s*:\s*([^;]+)/.exec(window.gamedata.getShipLogColorCss(ship));
         return m ? 'border-left-color:' + m[1] + ';' : '';
@@ -713,7 +714,7 @@ return {
         window.jQuery(element).remove();
     },
 
-    logAmmoExplosion: function logAmmoExplosion(ship?: Any, system?: Any) {
+    logAmmoExplosion: function logAmmoExplosion(ship: Ship, system?: Any) {
 
         let dmg;
 
@@ -726,10 +727,9 @@ return {
             dmg = 120;
         } else dmg = 70;
 
-        for (let i = 0; i < ship.systems.length; i++) {
-            let sys = ship.systems[i];
-            for (let j = 0; j < sys.damage.length; j++) {
-                let entry = sys.damage[j];
+        for (let i = 0; i < getSystemArray(ship).length; i++) {
+            let sys = getSystemAt(ship, i);
+            for (const entry of items(sys.damage)) {
                 if (entry.destroyed == 1) {
                     if (entry.fireorderid == -1 && entry.turn == window.gamedata.turn) {
                         destroyed += '<span class="damage">' + window.shipManager.systems.getDisplayName(sys) + '</span>';
@@ -760,7 +760,7 @@ return {
         window.$(html).prependTo("#logLive");
     },
 
-    logSubReactorExplosion: function logSubReactorExplosion(ship?: Any, system?: Any) {
+    logSubReactorExplosion: function logSubReactorExplosion(ship: Ship, system?: Any) {
         let html = '<div class="logentry">';
         html += '<span class="shiplink" data-id="' + ship.id + '" >' + ship.name + '</span>';
         html += ' lost parts of its outer structure due to a chain reaction after a reactor exploded.';
@@ -781,7 +781,7 @@ return {
     },
     */
 
-    logMoves: function logMoves(ship?: Any) {
+    logMoves: function logMoves(ship: Ship) {
 
         let e = window.$('.logentry.' + ship.id + ' .move.t' + window.gamedata.turn);
         if (e.length > 0) return;

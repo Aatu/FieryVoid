@@ -357,7 +357,7 @@ return {
 	},
 
 	//lobbyEnhancements.strongestOf's semantics (the first wins a tie), on the BLUEPRINT value of `field`
-	strongest: function strongest(this: Any, ship?: Any, systems?: Any, field?: Any, floor?: Any) {
+	strongest: function strongest(this: Any, ship: Ship, systems?: Any, field?: Any, floor?: Any) {
 		let pristine = this.pristineSystems(ship);
 		let best: Any = null;
 		let bestValue = floor;
@@ -390,13 +390,13 @@ return {
 	},
 
 	//ship.systems as an array: an array in game, keyed by id on a lobby blueprint
-	systemsOf: function systemsOf(ship?: Any) {
+	systemsOf: function systemsOf(ship: Ship) {
 		if (!ship || !ship.systems) return [];
 		return Array.isArray(ship.systems) ? ship.systems : Object.values(ship.systems);
 	},
 
 	//a flight's first craft: its systems are keyed by id (holes allowed - doLoadFleet leaves them), id 1 first
-	firstCraft: function firstCraft(this: Any, ship?: Any) {
+	firstCraft: function firstCraft(this: Any, ship: Ship) {
 		let systems = this.systemsOf(ship);
 		for (let i = 0; i < systems.length; i++) {
 			if (systems[i]) return systems[i];
@@ -550,7 +550,7 @@ return {
 		return list;
 	},
 
-	derivedEntry: function derivedEntry(this: Any, ship?: Any, id?: Any, post?: Any) {
+	derivedEntry: function derivedEntry(this: Any, ship: Ship, id?: Any, post?: Any) {
 		let entry: Any = { id: id, post: post.id };
 		if (this.isPostDestroyed(ship, post)) {
 			entry.out = 0; //pre-battle damage: he never serves (Officers::serves)
@@ -560,13 +560,13 @@ return {
 	},
 
 	//a flight's k-th craft (1 = the first), or null when it holds fewer - a lobby flight holds one
-	nthCraft: function nthCraft(this: Any, ship?: Any, k?: Any) {
+	nthCraft: function nthCraft(this: Any, ship: Ship, k?: Any) {
 		let crafts = this.systemsOf(ship).filter(function (s: Any) { return Boolean(s); });
 		return crafts[k - 1] || null;
 	},
 
 	//the limit his bought row carries (the offer's: Officers::maxCount), 1 when it says none
-	rowLimit: function rowLimit(ship?: Any, id?: Any) {
+	rowLimit: function rowLimit(ship: Ship, id?: Any) {
 		for (let i = 0; i < ship.enhancementOptions.length; i++) {
 			let row = ship.enhancementOptions[i];
 			if (row && row[0] === id) return Math.max(1, parseInt(row[3]!, 10) || 1);
@@ -607,7 +607,7 @@ return {
 	},
 
 	//⚠️ own lookup, not shipManager.systems.getSystem: a lobby flight's systems have holes (systemEnhancements.systemById)
-	systemById: function systemById(this: Any, ship?: Any, systemid?: Any) {
+	systemById: function systemById(this: Any, ship: Ship, systemid?: Any) {
 		let systems = this.systemsOf(ship);
 		let id = parseInt(systemid, 10);
 		for (let i = 0; i < systems.length; i++) {
@@ -632,7 +632,7 @@ return {
 	   destroys his weapon refunds him (D11, the row is gone); damage that does not still disables the Matter
 	   expert from the start (anyDamage).
 	   ⚠️ MIRROR PAIR with Officers::pickPlacedPosts / ::keepPlacedRows (PHP). */
-	placedEntries: function placedEntries(this: Any, ship?: Any, shipLevel?: Any) {
+	placedEntries: function placedEntries(this: Any, ship: Ship, shipLevel?: Any) {
 		let rows = this.placedRows(ship);
 		if (!rows.length) return [];
 		let self = this;
@@ -665,7 +665,7 @@ return {
 	},
 
 	//any pre-battle damage on this system - the lobby's only damage (battleDamage's payload, else the system's rows)
-	isPostDamaged: function isPostDamaged(this: Any, ship?: Any, system?: Any) {
+	isPostDamaged: function isPostDamaged(this: Any, ship: Ship, system?: Any) {
 		if (this.isPostDestroyed(ship, system)) return true;
 		if (window.battleDamage && typeof window.battleDamage.getEntry === 'function') {
 			let entry = window.battleDamage.getEntry(ship, window.battleDamage.KIND_SYSTEM, system.id);
@@ -679,7 +679,7 @@ return {
 	/* Why this placed officer may not be bought on this system right now - a sentence for the menu row's
 	   hover - or null. systemEnhancements.set() refuses while there is one; the server does not trust that
 	   (Officers::pickPlacedPosts, Enhancements::sanitisePlacedOfficers). */
-	placedBlock: function placedBlock(this: Any, ship?: Any, systemid?: Any, enhID?: Any) {
+	placedBlock: function placedBlock(this: Any, ship: Ship, systemid?: Any, enhID?: Any) {
 		let officer = this.get(enhID);
 		if (!ship || !officer || !officer.placed) return null;
 		if (officer.sameAs && Array.isArray(ship.enhancementOptions) && this.isBought(ship, officer.sameAs)) {
@@ -717,7 +717,7 @@ return {
 
 	/* The buy dialog's half: why a ship-level officer may not be bought because he is already placed in a
 	   weapon (sameAs) - or null. confirm.js refuses the row and shows this in the Officers section. */
-	shipLevelBlock: function shipLevelBlock(this: Any, ship?: Any, enhID?: Any) {
+	shipLevelBlock: function shipLevelBlock(this: Any, ship: Ship, enhID?: Any) {
 		let self = this;
 		let placed = this.REGISTRY.filter(function (o: Any) { return o.placed && o.sameAs === enhID; });
 		for (let i = 0; i < placed.length; i++) {
@@ -750,14 +750,14 @@ return {
 	/* Stage 38: is this ship-level officer not to be offered in a buy dialog now - the rest of the fleet has no room for him (fleetBlock) or
 	   the rows ticked beside him rule him out (dialogBlock)? confirm.refreshOfficerRows hides such a row while it is untaken (user request
 	   2026-10-31: unavailable options do not appear). */
-	offerUnavailable: function offerUnavailable(this: Any, ship?: Any, id?: Any, rows?: Any) {
+	offerUnavailable: function offerUnavailable(this: Any, ship: Ship, id?: Any, rows?: Any) {
 		return Boolean(this.fleetBlock(ship, id) || this.dialogBlock(ship, id, rows || []));
 	},
 
 	/* ...and the system menu's half: an untaken row of a placed officer the fleet has no room for, or of a refit an officer grants while it
 	   would not be free (refitBlock), is left out of the menu (systemEnhancements.menuRowsFor). Every older reason a row is refused for
 	   (a ship's cap, a weapon already hosting one) still shows, greyed, with its sentence. */
-	menuRowUnavailable: function menuRowUnavailable(this: Any, ship?: Any, systemid?: Any, enhID?: Any) {
+	menuRowUnavailable: function menuRowUnavailable(this: Any, ship: Ship, systemid?: Any, enhID?: Any) {
 		let officer = this.get(enhID);
 		return Boolean(officer && officer.placed ? this.fleetBlock(ship, enhID) : this.refitBlock(ship, systemid, enhID));
 	},
@@ -864,7 +864,7 @@ return {
 	/* Why a refit an officer grants this unit (the Expert Gambler's Hardened Armour) may not be bought on this system now, or null: his grantor
 	   not aboard (his C&C destroyed counts), Structure where the free ones may not go, or as many placed as he frees - a granted refit is never
 	   paid for (Officers::dropUngrantedRefits drops a row that would cost points). The system menu refuses with it (systemEnhancements.set). */
-	refitBlock: function refitBlock(this: Any, ship?: Any, systemid?: Any, enhID?: Any) {
+	refitBlock: function refitBlock(this: Any, ship: Ship, systemid?: Any, enhID?: Any) {
 		let grant = this.grantOf(ship, enhID);
 		if (!grant) return null;
 		let grantor = this.label(grant.grantor, ship);
@@ -920,7 +920,7 @@ return {
 	},
 
 	//does his grantor make this granted officer free on these rows - the Political Officer's free expert (freeExpertId), today the only one
-	grantFrees: function grantFrees(this: Any, ship?: Any, grantor?: Any, id?: Any, rows?: Any) {
+	grantFrees: function grantFrees(this: Any, ship: Ship, grantor?: Any, id?: Any, rows?: Any) {
 		if (grantor === 'OFF_POL') return this.freeExpertId(rows) === id;
 		return false;
 	},
@@ -963,12 +963,12 @@ return {
 		return Boolean(ship) && !Array.isArray(ship.officers);
 	},
 
-	isBought: function isBought(this: Any, ship?: Any, id?: Any) {
+	isBought: function isBought(this: Any, ship: Ship, id?: Any) {
 		return this.boughtCount(ship, id) > 0;
 	},
 
 	//the count on his bought row (0 when none)
-	boughtCount: function boughtCount(ship?: Any, id?: Any) {
+	boughtCount: function boughtCount(ship: Ship, id?: Any) {
 		for (let i = 0; i < ship.enhancementOptions.length; i++) {
 			let row = ship.enhancementOptions[i];
 			let n = row ? (parseInt(row[2]!, 10) || 0) : 0;
@@ -977,7 +977,7 @@ return {
 		return 0;
 	},
 
-	isPostDestroyed: function isPostDestroyed(ship?: Any, post?: Any) {
+	isPostDestroyed: function isPostDestroyed(ship: Ship, post?: Any) {
 		if (window.shipManager && window.shipManager.systems && typeof window.shipManager.systems.isDestroyed === 'function') {
 			return Boolean(window.shipManager.systems.isDestroyed(ship, post));
 		}
@@ -985,7 +985,7 @@ return {
 	},
 
 	//the officers posted on one system
-	onPost: function onPost(this: Any, ship?: Any, systemId?: Any) {
+	onPost: function onPost(this: Any, ship: Ship, systemId?: Any) {
 		return this.listFor(ship).filter(function (entry: Any) { return String(entry.post) === String(systemId); });
 	},
 
@@ -1015,7 +1015,7 @@ return {
 	   the officers posted there, so any serving officer keeps it gold (D11). 'moving' (Stage 10): an officer
 	   leaving this post this turn - ordered now, or committed - and the post one is moving TO. null with
 	   nobody posted or arriving. */
-	postState: function postState(this: Any, ship?: Any, systemId?: Any) {
+	postState: function postState(this: Any, ship: Ship, systemId?: Any) {
 		let entries = this.onPost(ship, systemId);
 		let turn = this.currentTurn();
 		let state: Any = null;
@@ -1069,7 +1069,7 @@ return {
 
 	/* "Expert Helmsman (disabled, turn 3)" - the insignia's title, one officer per line; Stage 10 adds an
 	   officer moving off this post and one moving onto it */
-	describePost: function describePost(this: Any, ship?: Any, systemId?: Any) {
+	describePost: function describePost(this: Any, ship: Ship, systemId?: Any) {
 		let self = this;
 		let lines = this.onPost(ship, systemId).map(function (entry: Any) {
 			let move = self.moveText(ship, entry);
@@ -1142,7 +1142,7 @@ return {
 	   (ajaxInterface.construcGamedata -> transferClaims); the server checks it again before writing it. */
 
 	//the movable officers posted here who may be ordered to move now (serving, not already moving, somewhere to go)
-	movableOn: function movableOn(this: Any, ship?: Any, systemId?: Any) {
+	movableOn: function movableOn(this: Any, ship: Ship, systemId?: Any) {
 		if (!ship || this.isDerived(ship)) return [];
 		let self = this;
 		let turn = this.currentTurn();
@@ -1154,7 +1154,7 @@ return {
 
 	/* The Officers menu (SystemInfoButtons): Initial Orders, the player's own ship, and an officer here who may move
 	   - or one already ordered to (so the order can be cancelled). */
-	canManage: function canManage(this: Any, ship?: Any, system?: Any) {
+	canManage: function canManage(this: Any, ship: Ship, system?: Any) {
 		if (!ship || !system || !window.gamedata || window.gamedata.gamephase !== 1 || window.gamedata.waiting || window.gamedata.replay) return false;
 		if (typeof window.gamedata.isMyShip === 'function' && !window.gamedata.isMyShip(ship)) return false;
 		return this.movableOn(ship, system.id).length > 0;
@@ -1170,14 +1170,14 @@ return {
 	},
 
 	//the post he is moving to this turn - committed (the server's `moving`) or ordered now - or null
-	movingTo: function movingTo(this: Any, ship?: Any, entry?: Any) {
+	movingTo: function movingTo(this: Any, ship: Ship, entry?: Any) {
 		if (entry.moving !== undefined && entry.moving !== null) return parseInt(entry.moving, 10);
 		let order = this.transferOf(ship, entry);
 		return order ? parseInt(order.to, 10) : null;
 	},
 
 	//the officers moving onto this post this turn, as [{entry}]
-	arrivingAt: function arrivingAt(this: Any, ship?: Any, systemId?: Any) {
+	arrivingAt: function arrivingAt(this: Any, ship: Ship, systemId?: Any) {
 		let self = this;
 		return this.listFor(ship).filter(function (entry: Any) {
 			return String(self.movingTo(ship, entry)) === String(systemId) && String(entry.post) !== String(systemId);
@@ -1186,7 +1186,7 @@ return {
 
 	/* where he may be moved: the server's `targets`, less posts another officer has been ordered to this turn. In Fleet
 	   Selection (Stage 15) the lobby's own rule (lobbyDestinations), worked out once when the pick starts. */
-	destinations: function destinations(this: Any, ship?: Any, entry?: Any) {
+	destinations: function destinations(this: Any, ship: Ship, entry?: Any) {
 		if (this.isDerived(ship)) {
 			let pick = this.picking;
 			if (pick && pick.ship === ship && pick.id === entry.id && String(pick.from) === String(entry.post) && pick.dests) return pick.dests;
@@ -1200,7 +1200,7 @@ return {
 		return entry.targets.filter(function (id: Any) { return taken.indexOf(String(id)) === -1; });
 	},
 
-	systemName: function systemName(this: Any, ship?: Any, systemId?: Any) {
+	systemName: function systemName(this: Any, ship: Ship, systemId?: Any) {
 		let s = this.systemById(ship, systemId);
 		return (s ? this.postName(s) : 'system') + ' #' + systemId;
 	},
@@ -1216,7 +1216,7 @@ return {
 	},
 
 	//"(moving to Heavy Laser #12 - serves there from turn 5)", or '' while he is not moving
-	moveText: function moveText(this: Any, ship?: Any, entry?: Any) {
+	moveText: function moveText(this: Any, ship: Ship, entry?: Any) {
 		let to = this.movingTo(ship, entry);
 		if (to === null) return '';
 		let pending = (entry.moving === undefined || entry.moving === null);
@@ -1232,7 +1232,7 @@ return {
 	/* His effect line, with the weapons he covers: "... - Aft weapons" (his block's section), or a Medium ship's side - "Front
 	   weapons". What those weapons are is the server's (`covers`). Stage 25: an Expert Political Officer's in the lobby says what he has
 	   brought so far (politicalStatus). Every other officer: his registry summary. */
-	summaryOf: function summaryOf(this: Any, ship?: Any, entry?: Any) {
+	summaryOf: function summaryOf(this: Any, ship: Ship, entry?: Any) {
 		let officer = this.get(entry.id);
 		if (!officer) return '';
 		if (officer.id === 'OFF_POL' && this.isDerived(ship)) return officer.summary + '. ' + this.politicalStatus(ship);
@@ -1241,21 +1241,21 @@ return {
 		return officer.summary + ' - ' + this.coverName(ship, entry) + ' weapons';
 	},
 
-	coverName: function coverName(this: Any, ship?: Any, entry?: Any) {
+	coverName: function coverName(this: Any, ship: Ship, entry?: Any) {
 		if (!this.hasOuterBlock(ship)) return this.sideName(ship, entry.id);
 		let post = this.systemById(ship, entry.post);
 		return (post && this.SECTION_NAMES[post.location] !== undefined) ? this.SECTION_NAMES[post.location] : 'his block\'s';
 	},
 
 	//a Structure block outside the Primary section - a hull with none (a Medium ship) posts him in its Primary Structure, by side
-	hasOuterBlock: function hasOuterBlock(this: Any, ship?: Any) {
+	hasOuterBlock: function hasOuterBlock(this: Any, ship: Ship) {
 		return this.systemsOf(ship).some(function (s: Any) { return s && s.name === 'structure' && (parseInt(s.location, 10) || 0) !== 0; });
 	},
 
 	/* "Front" / "Aft", or "Left" / "Right" on a LeftRight hull: the side `id` covers - the hull's hit chart's non-Primary locations in
 	   order, his `side` picking the first or the second (Officers::hullSides, PHP). */
 	SIDE_NAMES: { 1: 'Front', 2: 'Aft', 3: 'Left', 4: 'Right' } as Any,
-	sideName: function sideName(this: Any, ship?: Any, id?: Any) {
+	sideName: function sideName(this: Any, ship: Ship, id?: Any) {
 		let officer = this.get(id);
 		let sides = Object.keys((ship && ship.hitChart) || {}).map(function (k) { return parseInt(k, 10); })
 			.filter(function (k) { return k !== 0 && !isNaN(k); }).sort(function (a, b) { return a - b; });
@@ -1265,7 +1265,7 @@ return {
 
 	/* The serving Targeter covering this weapon - not one ordered to move or switch this turn (he serves nowhere then, as the server
 	   will rule once the order is sent) - or null. In game only: `covers` comes with the server's list. */
-	targeterCovering: function targeterCovering(this: Any, ship?: Any, weapon?: Any) {
+	targeterCovering: function targeterCovering(this: Any, ship: Ship, weapon?: Any) {
 		let turn = this.currentTurn();
 		let self = this;
 		return this.listFor(ship).filter(function (e: Any) {
@@ -1286,7 +1286,7 @@ return {
 
 	/* The side selector, in place of Move, for a Targeter who may switch sides - in game, one whose `targets` hold his own post
 	   (Officers::mayMoveTo); in Fleet Selection, one whose other side this block offers. [{id, name, current}], or null. */
-	sideChoices: function sideChoices(this: Any, ship?: Any, entry?: Any) {
+	sideChoices: function sideChoices(this: Any, ship: Ship, entry?: Any) {
 		let officer = entry ? this.get(entry.id) : null;
 		if (!ship || !officer || !officer.switchTo) return null;
 		let may = this.isDerived(ship)
@@ -1315,12 +1315,12 @@ return {
 
 	/* Has the viewer an officer to read about on this system (posted, or arriving this turn)? The Structure bar's officers-only
 	   tooltip (ShipSection) shows only then - a block has nothing else to say. */
-	hasPostTooltip: function hasPostTooltip(this: Any, ship?: Any, system?: Any) {
+	hasPostTooltip: function hasPostTooltip(this: Any, ship: Ship, system?: Any) {
 		return Boolean(ship && system) && (this.onPost(ship, system.id).length > 0 || this.arrivingAt(ship, system.id).length > 0);
 	},
 
 	//"(arriving from Medium Laser #8 - serves here from turn 5)"
-	arrivalText: function arrivalText(this: Any, ship?: Any, entry?: Any) {
+	arrivalText: function arrivalText(this: Any, ship: Ship, entry?: Any) {
 		return '(arriving from ' + this.systemName(ship, entry.post) + ' - serves here from turn ' + (this.currentTurn() + 1) + ')';
 	},
 
@@ -1329,26 +1329,26 @@ return {
 	   While armed, his destinations are outlined (isPickTarget). */
 	picking: null as Any,
 
-	startPick: function startPick(this: Any, ship?: Any, entry?: Any) {
+	startPick: function startPick(this: Any, ship: Ship, entry?: Any) {
 		this.picking = { ship: ship, id: entry.id, from: entry.post };
 		if (this.isDerived(ship)) this.picking.dests = this.lobbyDestinations(ship, entry); //Fleet Selection: nothing changes while he is picked
 		this.notice('Click a highlighted system to move the ' + this.label(entry.id, ship) + ' there - anything else cancels.');
 		this.repaint(ship);
 	},
 
-	pickingEntry: function pickingEntry(this: Any, ship?: Any) {
+	pickingEntry: function pickingEntry(this: Any, ship: Ship) {
 		let pick = this.picking;
 		if (!pick || pick.ship !== ship) return null;
 		return this.onPost(ship, pick.from).filter(function (entry: Any) { return entry.id === pick.id; })[0] || null;
 	},
 
-	isPickTarget: function isPickTarget(this: Any, ship?: Any, system?: Any) {
+	isPickTarget: function isPickTarget(this: Any, ship: Ship, system?: Any) {
 		let entry = system ? this.pickingEntry(ship) : null;
 		return Boolean(entry) && this.destinations(ship, entry).map(String).indexOf(String(system.id)) !== -1;
 	},
 
 	//true when the click was the pick's (and so nothing else should happen)
-	pickTarget: function pickTarget(this: Any, ship?: Any, system?: Any) {
+	pickTarget: function pickTarget(this: Any, ship: Ship, system?: Any) {
 		if (!this.picking) return false;
 		let entry = this.pickingEntry(ship);
 		if (!entry) { this.cancelPick(); return false; } //another ship's system: the pick ends, the click goes on
@@ -1401,7 +1401,7 @@ return {
 		}).map(function (order: Any) { return { id: order.id, from: order.from, to: order.to }; });
 	},
 
-	repaint: function repaint(ship?: Any, system?: Any) {
+	repaint: function repaint(ship: Ship, system?: Any) {
 		if (window.webglScene && typeof window.webglScene.customEvent === 'function') (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: system });
 		if (window.shipWindowManagerReact && typeof window.shipWindowManagerReact.update === 'function') window.shipWindowManagerReact.update();
 	},
@@ -1430,7 +1430,7 @@ return {
 	},
 
 	//a ship-level purchase row [id, label, count, limit, price, step, option], or null when the hull does not offer him
-	shipLevelRow: function shipLevelRow(ship?: Any, id?: Any) {
+	shipLevelRow: function shipLevelRow(ship: Ship, id?: Any) {
 		let rows = (ship && Array.isArray(ship.enhancementOptions)) ? ship.enhancementOptions : [];
 		for (let i = 0; i < rows.length; i++) {
 			if (rows[i] && rows[i][0] === id) return rows[i];
@@ -1442,7 +1442,7 @@ return {
 	   another officer who holds a post (a placed or movable one) is on - one who never moves, such as a Helmsman, simply
 	   shares it. A placed officer where that system offers him and his ship cap allows (himself not counted); a ship-level
 	   one at his own post, on a hull offering him. ⚠️ MIRROR of Officers::postAs + mayMoveTo's occupancy rule (PHP). */
-	lobbyPostAs: function lobbyPostAs(this: Any, ship?: Any, entry?: Any, system?: Any) {
+	lobbyPostAs: function lobbyPostAs(this: Any, ship: Ship, entry?: Any, system?: Any) {
 		if (!ship || !entry || !system || String(system.id) === String(entry.post) || this.isPostDestroyed(ship, system)) return null;
 		let self = this;
 		let held = this.listFor(ship).some(function (other: Any) {
@@ -1471,7 +1471,7 @@ return {
 	},
 
 	//every system he could be moved to in Fleet Selection (lobbyPostAs), as ids - [] for an officer who does not move
-	lobbyDestinations: function lobbyDestinations(this: Any, ship?: Any, entry?: Any) {
+	lobbyDestinations: function lobbyDestinations(this: Any, ship: Ship, entry?: Any) {
 		let officer = entry ? this.get(entry.id) : null;
 		if (!ship || !officer || !officer.movable || !this.isDerived(ship)) return [];
 		let self = this;
@@ -1480,7 +1480,7 @@ return {
 	},
 
 	//the officer posted on this system under this id in the lobby's own list, or null
-	lobbyEntryAt: function lobbyEntryAt(this: Any, ship?: Any, systemId?: Any, id?: Any) {
+	lobbyEntryAt: function lobbyEntryAt(this: Any, ship: Ship, systemId?: Any, id?: Any) {
 		return this.onPost(ship, systemId).filter(function (entry: Any) { return entry.id === id; })[0] || null;
 	},
 
@@ -1536,7 +1536,7 @@ return {
 	},
 
 	//the fleet list, the points panel and every open ship window, after a lobby write
-	afterLobbyChange: function afterLobbyChange(this: Any, ship?: Any) {
+	afterLobbyChange: function afterLobbyChange(this: Any, ship: Ship) {
 		if (window.gamedata && typeof window.gamedata.refreshFleetRow === 'function') window.gamedata.refreshFleetRow(ship);
 		if (window.gamedata && typeof window.gamedata.calculateFleet === 'function') window.gamedata.calculateFleet();
 		this.repaint(ship);
@@ -1611,7 +1611,7 @@ return {
 	},
 
 	//Is this officer aboard and serving now? ⚠️ MIRROR PAIR with Officers::isActive (PHP).
-	isActive: function isActive(this: Any, ship?: Any, id?: Any) {
+	isActive: function isActive(this: Any, ship: Ship, id?: Any) {
 		let list = this.listFor(ship);
 		for (let i = 0; i < list.length; i++) {
 			if (list[i].id === id) return this.serves(list[i], this.currentTurn());
@@ -1621,7 +1621,7 @@ return {
 
 	/* How many of this officer serve now - an officer bought as a count (Stage 18) is one entry per craft, and isActive answers
 	   for the first only. ⚠️ MIRROR PAIR with Officers::servingCount (PHP). */
-	servingCount: function servingCount(this: Any, ship?: Any, id?: Any) {
+	servingCount: function servingCount(this: Any, ship: Ship, id?: Any) {
 		let turn = this.currentTurn();
 		let self = this;
 		return this.listFor(ship).filter(function (entry: Any) { return entry.id === id && self.serves(entry, turn); }).length;
@@ -1639,7 +1639,7 @@ return {
 	/* Expert Scanner: the EW points he adds to the late-EW allowance, on top of the EW Detector ladder
 	   (ew.getDetectorAllowance). In game the list is the server's, so an enemy ship answers 0.
 	   ⚠️ MIRROR PAIR with Officers::savedEwBonus (PHP). */
-	savedEwBonus: function savedEwBonus(this: Any, ship?: Any) {
+	savedEwBonus: function savedEwBonus(this: Any, ship: Ship) {
 		//Stage 34: an Expert War Leader who anticipated this turn holds back ALL his ship's EW - the pool clamps it to what is unspent
 		//Stage 37: and so does a Lucky Captain who set his EW last this turn
 		return (this.isActive(ship, 'OFF_SCAN') ? 1 : 0) + (this.warLeaderUsed(ship, 'anticipate') ? this.WARLEADER_EW_HOLD : 0)
@@ -1711,7 +1711,7 @@ return {
 	},
 
 	//the craft of a flight whose systems include `system` (by id), or null
-	craftHolding: function craftHolding(this: Any, ship?: Any, system?: Any) {
+	craftHolding: function craftHolding(this: Any, ship: Ship, system?: Any) {
 		let self = this;
 		return this.systemsOf(ship).filter(function (craft: Any) {
 			return craft && self.systemsOf(craft).some(function (s: Any) { return s && String(s.id) === String(system.id); });
@@ -1814,7 +1814,7 @@ return {
 	/* The lobby's preview of "all bulkheads on the ship are considered to have 1 extra box": lobbyEnhancements.apply adds it once per build
 	   (its maxhealth is read in too many places for a read-time preview), and dropDestroyedPosts takes it back with a refunded officer. In
 	   game the server sends each Bulkhead's boxes. `sign` +1 or -1. */
-	troopBulkheads: function troopBulkheads(this: Any, ship?: Any, sign?: Any) {
+	troopBulkheads: function troopBulkheads(this: Any, ship: ShipBlueprint, sign?: Any) {
 		let boxes = sign * this.TROOP_BULKHEAD_BOXES;
 		this.systemsOf(ship).forEach(function (s: Any) {
 			if (s && s.name === 'Bulkhead') s.maxhealth = (parseInt(s.maxhealth, 10) || 0) + boxes;
@@ -1876,7 +1876,7 @@ return {
 	},
 
 	//a ship's rows as freeExpertId and (Stage 29, with each level's price step) ballisticFreeRounds read them
-	shipRows: function shipRows(ship?: Any) {
+	shipRows: function shipRows(ship: Ship) {
 		let rows = (ship && Array.isArray(ship.enhancementOptions)) ? ship.enhancementOptions : [];
 		return rows.filter(function (row: Any) { return row && typeof row[0] === 'string'; }).map(function (row: Any) {
 			return { id: row[0], count: parseInt(row[2]!, 10) || 0, price: parseFloat(row[4]!) || 0, step: parseFloat(row[5]!) || 0 };
@@ -1884,7 +1884,7 @@ return {
 	},
 
 	//what the free expert would have cost this ship - the points it is spared (0 without one)
-	politicalDiscount: function politicalDiscount(this: Any, ship?: Any) {
+	politicalDiscount: function politicalDiscount(this: Any, ship: Ship) {
 		let rows = this.shipRows(ship);
 		let free = this.freeExpertId(rows);
 		return free ? rows.filter(function (row: Any) { return row.id === free; })[0].price : 0;
@@ -1908,7 +1908,7 @@ return {
 	/* ⭐ Which Hardened Armour is free, as the indexes of ship.systemEnhancements: with a Political Officer bought and his C&C standing,
 	   the POLITICAL_ARMOUR_SYSTEMS dearest SYS_HARM rows that are not on Structure, a tie to the lower system id. Priced by the offer
 	   (the blueprint, D10). ⚠️ MIRROR PAIR with Officers::freeArmourRows (PHP). */
-	freeArmourRows: function freeArmourRows(this: Any, ship?: Any) {
+	freeArmourRows: function freeArmourRows(this: Any, ship: Ship) {
 		let free: Any = {};
 		if (!this.armourFreeOpen(ship)) return free;
 		this.armourCandidates(ship).slice(0, this.POLITICAL_ARMOUR_SYSTEMS).forEach(function (c: Any) { free[c.index] = true; });
@@ -1917,7 +1917,7 @@ return {
 
 	/* his armour's candidates - every bought Hardened Armour not on Structure, dearest first ({index, price, id}) - but one an Expert
 	   Quartermaster's free refit already spares (Stage 30: his comes first, as on the server - Officers::priceFreeRefits) */
-	armourCandidates: function armourCandidates(this: Any, ship?: Any) {
+	armourCandidates: function armourCandidates(this: Any, ship: Ship) {
 		let list: Any[] = [];
 		let spared = this.quartermasterSpared(ship);
 		window.systemEnhancements.rows(ship).forEach(function (row: Any, i: Any) {
@@ -1948,7 +1948,7 @@ return {
 
 	/* What buying a Hardened Armour on `system` would add to the ship (the system menu's price): its offer's price, less what his five
 	   free ones absorb - free while fewer than five are placed, and past that the cheapest of them goes back to full price. */
-	armourNextCost: function armourNextCost(this: Any, ship?: Any, system?: Any, price?: Any) {
+	armourNextCost: function armourNextCost(this: Any, ship: Ship, system?: Any, price?: Any) {
 		if (!this.armourFreeOpen(ship) || !system || system.name === 'structure') return price;
 		let max = this.POLITICAL_ARMOUR_SYSTEMS;
 		let top = function (prices: Any) {
@@ -1968,7 +1968,7 @@ return {
 
 	/* The lobby's line on what he has brought so far - his SystemInfo summary (summaryOf): "Free expert: Expert Navigator. Free
 	   Hardened Armour: 3 of 5 placed - the rest go on random systems when the fleet is committed." */
-	politicalStatus: function politicalStatus(this: Any, ship?: Any) {
+	politicalStatus: function politicalStatus(this: Any, ship: Ship) {
 		let free = this.freeExpertId(this.shipRows(ship));
 		let placed = this.armourFreeOpen(ship) ? Object.keys(this.freeArmourRows(ship)).length : 0;
 		let text = 'Free expert: ' + (free ? this.label(free, ship) : 'none bought - one is picked at random when the fleet is committed') + '. ';
@@ -1978,7 +1978,7 @@ return {
 
 	/* The system menu's Hardened Armour row on his ship (decorateMenuRows): what it costs now (the price it is charged - 0 when free),
 	   what buying it would add (armourNextCost), and a note saying so. */
-	decorateArmourRow: function decorateArmourRow(this: Any, ship?: Any, system?: Any, row?: Any) {
+	decorateArmourRow: function decorateArmourRow(this: Any, ship: Ship, system?: Any, row?: Any) {
 		if (row.enhID !== 'SYS_HARM' || !this.armourFreeOpen(ship)) return;
 		if (system.name === 'structure') {
 			row.note = 'The ' + this.label('OFF_POL', ship) + '\'s free Hardened Armour cannot go on Structure.';
@@ -2020,7 +2020,7 @@ return {
 	},
 
 	//Is this C&C an Expert Warrior's post? Its `active` is then his Supreme Anticipation, not a speech (CnC.doIndividualNotesTransfer, model/system/baseSystems.js)
-	isWarriorPost: function isWarriorPost(this: Any, ship?: Any, system?: Any) {
+	isWarriorPost: function isWarriorPost(this: Any, ship: Ship, system?: Any) {
 		if (!ship || !system) return false;
 		return this.listFor(ship).some(function (entry: Any) { return entry.id === 'OFF_WARR' && String(entry.post) === String(system.id); });
 	},
@@ -2028,7 +2028,7 @@ return {
 	/* What his charge adds to the hit chance of one of his ship's shots, in d20 units: +2 at the unit it holds against this turn (`charged`,
 	   judged by the server), with every weapon but the ram. His standing +1 is fire control (fireControlRaise; in game the server's).
 	   ⚠️ MIRROR PAIR with Officers::chargeHitBonus (PHP). */
-	chargeHitBonus: function chargeHitBonus(this: Any, ship?: Any, weapon?: Any, target?: Any) {
+	chargeHitBonus: function chargeHitBonus(this: Any, ship: Ship, weapon?: Any, target?: Any) {
 		let entry = this.warriorEntry(ship);
 		if (!entry || !target || !weapon || weapon.isRammingAttack) return 0;
 		return (entry.charged !== undefined && entry.charged !== null && String(entry.charged) === String(target.id)) ? this.CHARGE_HIT : 0;
@@ -2036,7 +2036,7 @@ return {
 
 	/* May his precision strike still be made this turn: not spent on an earlier turn, and no other of his abilities this turn - not a charge
 	   (its movement row), not his Supreme Anticipation (spent, or ordered now - his C&C's `active`). */
-	precisionOpen: function precisionOpen(this: Any, ship?: Any) {
+	precisionOpen: function precisionOpen(this: Any, ship: Ship) {
 		let entry = this.warriorEntry(ship);
 		if (!entry) return false;
 		let turn = this.currentTurn();
@@ -2071,7 +2071,7 @@ return {
 	},
 
 	//...and what it adds to that shot: the called shot penalty taken off again, doubled against a base as the penalty is (Officers::precisionStrike)
-	precisionStrike: function precisionStrike(this: Any, ship?: Any, weapon?: Any, target?: Any, called?: Any) {
+	precisionStrike: function precisionStrike(this: Any, ship: Ship, weapon?: Any, target?: Any, called?: Any) {
 		if (!this.precisionWeapon(ship, weapon, called)) return 0;
 		let waived = -(Number(weapon.calledShotMod) || 0);
 		return (target && target.base) ? 2 * waived : waived;
@@ -2079,7 +2079,7 @@ return {
 
 	/* May this ship declare a charge now (movement.js canCharge, its Charge icon): his own team's, he serves, and he has not charged on an earlier
 	   turn. Through his list, so never an enemy's. ⚠️ MIRROR PAIR with Officers::validateCharge's test (PHP). */
-	canCharge: function canCharge(this: Any, ship?: Any) {
+	canCharge: function canCharge(this: Any, ship: Ship) {
 		let entry = this.warriorEntry(ship);
 		if (!entry || (window.gamedata && typeof window.gamedata.isMyShip === 'function' && !window.gamedata.isMyShip(ship))) return false;
 		let spent = entry.abilities ? entry.abilities.charge : undefined;
@@ -2089,7 +2089,7 @@ return {
 	/* May he order his Supreme Anticipation now, from `system` - the C&C he is posted in (declarationCnc): the Firing Phase, his own team's ship,
 	   he serves, it is unspent, and his ship did not charge this turn ("cannot do more than one of them in a given turn").
 	   ⚠️ MIRROR PAIR with Officers::anticipatorIndex (PHP). */
-	canAnticipateSupreme: function canAnticipateSupreme(this: Any, ship?: Any, system?: Any) {
+	canAnticipateSupreme: function canAnticipateSupreme(this: Any, ship: Ship, system?: Any) {
 		if (!system || !window.gamedata || window.gamedata.gamephase != 3) return false;
 		if (typeof window.gamedata.isMyShip === 'function' && !window.gamedata.isMyShip(ship)) return false;
 		let entry = this.warriorEntry(ship);
@@ -2118,13 +2118,13 @@ return {
 	},
 
 	//is `declaration` ordered for this Firing phase's commit?
-	declared: function declared(this: Any, ship?: Any, declaration?: Any) {
+	declared: function declared(this: Any, ship: Ship, declaration?: Any) {
 		let cnc = this.declarationCnc(ship, declaration);
 		return Boolean(cnc && cnc.active);
 	},
 
 	//the toggle: order it, or take it back - true when it changed
-	toggleDeclaration: function toggleDeclaration(this: Any, ship?: Any, declaration?: Any) {
+	toggleDeclaration: function toggleDeclaration(this: Any, ship: Ship, declaration?: Any) {
 		let cnc = this.declarationCnc(ship, declaration);
 		if (!cnc) return false;
 		cnc.active = !cnc.active;
@@ -2132,7 +2132,7 @@ return {
 	},
 
 	//the toggle's line in the tooltip: what it gives, or that it is ordered
-	declarationInfo: function declarationInfo(this: Any, ship?: Any, declaration?: Any) {
+	declarationInfo: function declarationInfo(this: Any, ship: Ship, declaration?: Any) {
 		let on = this.declared(ship, declaration);
 		if (declaration === 'speech') {
 			return this.label('OFF_POL', ship) + (on ? ': Speech! ordered - click to cancel' : ': give a speech - +30 initiative next turn (once per battle)');
@@ -2149,7 +2149,7 @@ return {
 	/* May the player hold one of `computer`'s points back to the Firing phase - its Expert Software Engineer serving in it? The Computer's
 	   Firing-phase menu (HyachComputer.firingMode) and the Initial Orders commit's unassigned-BFCP warning (bfcpHeldBack) ask it. Through his
 	   list, so never an enemy's. ⚠️ MIRROR PAIR with Officers::holdsFiringBFCP (PHP). */
-	holdsFiringBFCP: function holdsFiringBFCP(this: Any, ship?: Any, computer?: Any) {
+	holdsFiringBFCP: function holdsFiringBFCP(this: Any, ship: Ship, computer?: Any) {
 		if (!ship || !computer) return false;
 		let turn = this.currentTurn();
 		let self = this;
@@ -2159,14 +2159,14 @@ return {
 	},
 
 	//Is what Initial Orders leaves unassigned no more than the point he may hold to the Firing phase? Then the commit does not warn about it.
-	bfcpHeldBack: function bfcpHeldBack(this: Any, ship?: Any, computer?: Any) {
+	bfcpHeldBack: function bfcpHeldBack(this: Any, ship: Ship, computer?: Any) {
 		if (!this.holdsFiringBFCP(ship, computer)) return false;
 		return (Number(computer.output) || 0) - (Number(computer.BFCPtotal_used) || 0) <= this.SOFTWARE_BFCP;
 	},
 
 	/* In the lobby: his +1 BFCP on his Computer, 0 anywhere else - in game the server raised `output`. The tooltip's BFCP line shows it
 	   (bfcpLine). ⚠️ MIRROR PAIR with Officers::applySoftwareEngineer (PHP). */
-	computerBonus: function computerBonus(this: Any, ship?: Any, system?: Any) {
+	computerBonus: function computerBonus(this: Any, ship: Ship, system?: Any) {
 		if (!system) return 0;
 		let serving = this.servingDerived(ship);
 		for (let i = 0; i < serving.length; i++) {
@@ -2176,7 +2176,7 @@ return {
 	},
 
 	//the Computer's "Bonus Fire Control Points (BFCP)" line, "used/total", with the lobby's preview of his point
-	bfcpLine: function bfcpLine(this: Any, ship?: Any, system?: Any, value?: Any) {
+	bfcpLine: function bfcpLine(this: Any, ship: Ship, system?: Any, value?: Any) {
 		let bonus = this.computerBonus(ship, system);
 		let parts = String(value).split('/');
 		if (!bonus || parts.length !== 2) return value;
@@ -2185,7 +2185,7 @@ return {
 
 	/* The software Specialists his ship may use a second time now: the server's list (Officers::specialistReuse - each used once, on an
 	   earlier turn; none once one has been used twice), sent to his own team while he serves. [] without him. */
-	specialistReuseList: function specialistReuseList(this: Any, ship?: Any) {
+	specialistReuseList: function specialistReuseList(this: Any, ship: Ship) {
 		let turn = this.currentTurn();
 		let self = this;
 		let entry = this.listFor(ship).filter(function (e: Any) { return e.id === 'OFF_SOFT' && self.serves(e, turn); })[0];
@@ -2194,7 +2194,7 @@ return {
 
 	/* May `type` be used again this turn, through him: on the server's list, and no OTHER Specialist of that list already being used again
 	   this turn ("This only works for one specialist per scenario")? HyachSpecialists canUse / canDecrease and the Specialists menu ask it. */
-	specialistReusable: function specialistReusable(this: Any, ship?: Any, specialists?: Any, type?: Any) {
+	specialistReusable: function specialistReusable(this: Any, ship: Ship, specialists?: Any, type?: Any) {
 		let list = this.specialistReuseList(ship);
 		if (list.indexOf(type) === -1) return false;
 		let used = (specialists && specialists.specAllocatedCount) ? specialists.specAllocatedCount : {};
@@ -2234,7 +2234,7 @@ return {
 	},
 
 	//has this hull ordnance for its magazine - an ammunition offer in its blueprint? ⚠️ MIRROR PAIR with Officers::hasMagazineOrdnance (PHP)
-	hasMagazineOrdnance: function hasMagazineOrdnance(ship?: Any) {
+	hasMagazineOrdnance: function hasMagazineOrdnance(ship: Ship) {
 		return (ship && Array.isArray(ship.enhancementOptions) ? ship.enhancementOptions : []).some(function (row: Any) {
 			return row && typeof row[0] === 'string' && /^(AMMO_|MINE_|SHELL_)/.test(row[0]);
 		});
@@ -2293,7 +2293,7 @@ return {
 	},
 
 	//is he bought on this LOBBY ship (its rows, as the server's raiseMagazines reads them)? false in game, where the server applied him
-	ballisticAboard: function ballisticAboard(this: Any, ship?: Any) {
+	ballisticAboard: function ballisticAboard(this: Any, ship: Ship) {
 		return this.isDerived(ship) && this.listFor(ship).some(function (entry: Any) { return entry.id === 'OFF_BALL'; });
 	},
 
@@ -2313,7 +2313,7 @@ return {
 
 	/* A ballistic weapon's Range line ("30/70", or "30" where the distance range is the launch range) with his +5 on the distance part:
 	   "30/75", "30/35". Anything not in that shape, or a range of 0 (unlimited), is left as it is. */
-	ballisticRangeLine: function ballisticRangeLine(this: Any, ship?: Any, system?: Any, value?: Any) {
+	ballisticRangeLine: function ballisticRangeLine(this: Any, ship: Ship, system?: Any, value?: Any) {
 		let bonus = this.distanceRangeBonus(ship, system);
 		let parts = bonus ? /^\s*(\d+)\s*(?:\/\s*(\d+))?\s*$/.exec(String(value)) : null;
 		if (!parts) return value;
@@ -2324,14 +2324,14 @@ return {
 	},
 
 	//in the lobby: a counted weapon's Ammunition line with the round the commit will give it (in game the server's count has it)
-	ballisticAmmunitionLine: function ballisticAmmunitionLine(this: Any, ship?: Any, system?: Any, value?: Any) {
+	ballisticAmmunitionLine: function ballisticAmmunitionLine(this: Any, ship: Ship, system?: Any, value?: Any) {
 		if (!this.ballisticAboard(ship) || system.checkAmmoMagazine === true || !this.isCountedBallistic(system)) return value;
 		let n = parseInt(value, 10);
 		return isNaN(n) ? value : n + this.BALLISTIC_EXTRA_ROUND;
 	},
 
 	//in the lobby: the magazine's "Total rounds: 280/280" with his slots - 280/290 (in game the server's capacity has them)
-	ballisticMagazineSpecial: function ballisticMagazineSpecial(this: Any, ship?: Any, value?: Any) {
+	ballisticMagazineSpecial: function ballisticMagazineSpecial(this: Any, ship: Ship, value?: Any) {
 		let slots = this.ballisticSlots(ship);
 		if (!slots) return value;
 		return String(value).replace(/Total rounds: (\d+)\/(\d+)/, function (all, rounds, capacity) {
@@ -2416,14 +2416,14 @@ return {
 	},
 
 	//the rows his free refit spares on this ship's refits ({row index: points}) - what priceFreeRefits takes off, and the Political Officer's armour never counts
-	quartermasterSpared: function quartermasterSpared(this: Any, ship?: Any) {
+	quartermasterSpared: function quartermasterSpared(this: Any, ship: Ship) {
 		let refit = this.quartermasterRefit(ship, this.shipRows(ship));
 		return refit ? refit.free : {};
 	},
 
 	/* what his free Improved Reactor or Jump Accelerator spares the SHIP-LEVEL bucket (pointCostEnh): 0 when his refit is a system's, or none.
 	   Whatever his C&C's state, as the Political Officer's free expert (politicalDiscount) - see quartermasterRefit's `anyPost`. */
-	quartermasterShipSaving: function quartermasterShipSaving(this: Any, ship?: Any, rows?: Any) {
+	quartermasterShipSaving: function quartermasterShipSaving(this: Any, ship: ShipBlueprint, rows?: Any) {
 		let refit = ship ? this.quartermasterRefit(ship, rows || this.shipRows(ship), true) : null;
 		return (refit && this.QM_SHIP_REFITS.indexOf(refit.option) !== -1) ? refit.points : 0;
 	},
@@ -2505,7 +2505,7 @@ return {
 
 	/* The system menu's row of one of his refits (decorateMenuRows): what it costs now (the price it is charged, his part taken off), what one
 	   more level would add (refitTryCost - it may outbid his free reactor, or take a free Gunsight's place), and a note saying which is free. */
-	decorateQuartermasterRow: function decorateQuartermasterRow(this: Any, ship?: Any, system?: Any, row?: Any) {
+	decorateQuartermasterRow: function decorateQuartermasterRow(this: Any, ship: Ship, system?: Any, row?: Any) {
 		if (this.QM_REFITS.indexOf(row.enhID) === -1 || !this.quartermasterOpen(ship)) return;
 		let bought = window.systemEnhancements.rowFor(ship, system.id, row.enhID);
 		if (bought) row.price = parseFloat(bought[4]!) || 0;
@@ -2514,7 +2514,7 @@ return {
 	},
 
 	//"Free refit: Gunsights (2 of 2)" - or what the commit will do with what is missing
-	quartermasterRefitText: function quartermasterRefitText(this: Any, ship?: Any) {
+	quartermasterRefitText: function quartermasterRefitText(this: Any, ship: Ship) {
 		let refit = this.quartermasterRefit(ship, this.shipRows(ship));
 		if (!refit) return 'Free refit: none bought - one is picked at random when the fleet is committed';
 		let text = 'Free refit: ' + this.QM_REFIT_LABELS[refit.option];
@@ -2553,7 +2553,7 @@ return {
 
 	/* "The largest aft thruster": the main thruster (direction 2) with the highest rating, the FIRST of equal ones (user ruling 2026-10-25), or
 	   null. ⚠️ MIRROR PAIR with Officers::gravitonThruster (PHP). */
-	gravitonThruster: function gravitonThruster(this: Any, ship?: Any) {
+	gravitonThruster: function gravitonThruster(this: Any, ship: Ship) {
 		let best: Any = null;
 		this.systemsOf(ship).forEach(function (system: ShipSystem) {
 			if (!system || system.name !== 'thruster' || parseInt(system.direction, 10) !== 2) return;
@@ -2590,7 +2590,7 @@ return {
 		return this.isActive(ship, 'OFF_GRAV') ? this.GRAV_BEAM_DAMAGE : 0;
 	},
 
-	gravitonDamageLine: function gravitonDamageLine(this: Any, ship?: Any, system?: Any, value?: Any) {
+	gravitonDamageLine: function gravitonDamageLine(this: Any, ship: Ship, system?: Any, value?: Any) {
 		return this.hitBonusLine(system, value, this.gravitonBeamBonus(ship, system));
 	},
 
@@ -2622,12 +2622,12 @@ return {
 
 	/* May this flight burn its afterburners now (movement.js canRedline asks the rest - its first order, not cooling): the player's own flight, and
 	   he serves. And, in the Firing phase, pivot without the thrust (movement.js canPivot). ⚠️ MIRROR of Officers::validateRedline's test (PHP). */
-	canRedline: function canRedline(this: Any, ship?: Any) {
+	canRedline: function canRedline(this: Any, ship: Ship) {
 		if (window.gamedata && typeof window.gamedata.isMyShip === 'function' && !window.gamedata.isMyShip(ship)) return false;
 		return this.redlineEntry(ship) !== null;
 	},
 
-	mayRedlinePivot: function mayRedlinePivot(this: Any, ship?: Any) {
+	mayRedlinePivot: function mayRedlinePivot(this: Any, ship: Ship) {
 		return this.canRedline(ship);
 	},
 
@@ -2643,7 +2643,7 @@ return {
 	/* May this flight land beyond its thrust tolerance this turn - the Dock dialog offers such a carrier (findEligibleCarriersForDock): he serves,
 	   his craft still flies, and it did not burn ("The fight cannot use the afterburners during this attempt"). The server rolls the d20 as
 	   firing resolves. ⚠️ MIRROR of Officers::rollRedlineLandings' test (PHP). */
-	mayRedlineLand: function mayRedlineLand(this: Any, ship?: Any) {
+	mayRedlineLand: function mayRedlineLand(this: Any, ship: Ship) {
 		let entry = this.redlineEntry(ship);
 		if (!entry || window.shipManager.movement.getRedlineRow(ship)) return false;
 		let craft = this.systemById(ship, entry.post);
@@ -2652,7 +2652,7 @@ return {
 
 	/* A burn's feedback (movement.js toggleRedline): a passive notice of what it gives and what it costs, and - on the first burn of a Movement
 	   phase, whichever flight - the clip under it (the user's "fun thing"). */
-	redlineBurnFeedback: function redlineBurnFeedback(this: Any, ship?: Any) {
+	redlineBurnFeedback: function redlineBurnFeedback(this: Any, ship: Ship) {
 		this.notice('Afterburners! ' + ship.name + ' has +' + this.redlineThrustBonus(ship) + ' thrust this turn - next turn it must fly straight ahead while its engines cool.');
 		if (this.redlineClipShown === window.gamedata.turn) return;
 		this.redlineClipShown = window.gamedata.turn;
@@ -2778,7 +2778,7 @@ return {
 	},
 
 	//what his rows cost this unit now: the bought ship-level row (count x price) and the bought twin rows' totals
-	evangelistPaid: function evangelistPaid(this: Any, ship?: Any) {
+	evangelistPaid: function evangelistPaid(this: Any, ship: Ship) {
 		let self = this;
 		let paid = 0;
 		(Array.isArray(ship.enhancementOptions) ? ship.enhancementOptions : []).forEach(function (row: Any) {
@@ -2958,7 +2958,7 @@ return {
 	},
 
 	//Did this ship's serving War Leader use `ability` THIS turn (the server's record)?
-	warLeaderUsed: function warLeaderUsed(this: Any, ship?: Any, ability?: Any) {
+	warLeaderUsed: function warLeaderUsed(this: Any, ship: Ship, ability?: Any) {
 		return this.spentTurn(this.warLeaderEntry(ship), ability) === this.currentTurn();
 	},
 
@@ -2972,7 +2972,7 @@ return {
 	},
 
 	//the C&C he is posted in - where his orders wait for the commit (CnC.doIndividualNotesTransfer)
-	warLeaderCnc: function warLeaderCnc(this: Any, ship?: Any) {
+	warLeaderCnc: function warLeaderCnc(this: Any, ship: Ship) {
 		let entry = this.warLeaderEntry(ship);
 		return entry ? this.systemById(ship, entry.post) : null;
 	},
@@ -3008,7 +3008,7 @@ return {
 
 	/* Does his own ship's Initial Orders tooltip offer the War Leader button: Initial Orders, the player's own ship on the board, he serves, and
 	   Taunt or Anticipate is still his to give - or one is given, to show. Grey until one is given (styles/shipTooltip.css). */
-	canWarLeaderOrder: function canWarLeaderOrder(this: Any, ship?: Any) {
+	canWarLeaderOrder: function canWarLeaderOrder(this: Any, ship: Ship) {
 		if (!ship || !window.gamedata || window.gamedata.gamephase != 1) return false;
 		if (typeof window.gamedata.isMyShip === 'function' && !window.gamedata.isMyShip(ship)) return false;
 		let entry = this.warLeaderEntry(ship);
@@ -3017,20 +3017,20 @@ return {
 	},
 
 	//the button's line in the tooltip: the order given, if any
-	warLeaderButtonInfo: function warLeaderButtonInfo(this: Any, ship?: Any) {
+	warLeaderButtonInfo: function warLeaderButtonInfo(this: Any, ship: Ship) {
 		let order = this.warLeaderOrder(ship);
 		let name = this.label('OFF_WLEAD', ship);
 		return order ? name + ': ' + this.warLeaderAbilityName(order) + ' ordered' : name;
 	},
 
 	//the order waiting on his C&C this Initial Orders: 'taunt', 'anticipate' or null
-	warLeaderOrder: function warLeaderOrder(this: Any, ship?: Any) {
+	warLeaderOrder: function warLeaderOrder(this: Any, ship: Ship) {
 		let cnc = this.warLeaderCnc(ship);
 		return (cnc && (cnc.warLeaderOrder === 'taunt' || cnc.warLeaderOrder === 'anticipate')) ? cnc.warLeaderOrder : null;
 	},
 
 	//give `ability` (one of the two), or take the order back (null) - true when it changed
-	setWarLeaderOrder: function setWarLeaderOrder(this: Any, ship?: Any, ability?: Any) {
+	setWarLeaderOrder: function setWarLeaderOrder(this: Any, ship: Ship, ability?: Any) {
 		let cnc = this.warLeaderCnc(ship);
 		if (!cnc || !window.gamedata || window.gamedata.gamephase != 1) return false;
 		if (ability !== null && (['taunt', 'anticipate'].indexOf(ability) === -1 || !this.warLeaderMay(this.warLeaderEntry(ship), ability))) return false;
@@ -3045,7 +3045,7 @@ return {
 	warLeaderPicking: null as Any, //the id of the ship whose icon waits for a unit to be clicked
 
 	//the pick waiting on his C&C this Firing phase: {ability, unit} or null
-	warLeaderPick: function warLeaderPick(this: Any, ship?: Any) {
+	warLeaderPick: function warLeaderPick(this: Any, ship: Ship) {
 		let cnc = this.warLeaderCnc(ship);
 		let pick = cnc ? cnc.warLeaderPick : null;
 		return (pick && (pick.ability === 'wrath' || pick.ability === 'glory') && pick.unit !== undefined && pick.unit !== null) ? pick : null;
@@ -3054,7 +3054,7 @@ return {
 	/* The War Leader icon's state for this ship in the Firing phase, or null for no icon: 'off' (yellow - a click starts the pick), 'picking' (waits
 	   for the unit), 'wrath' / 'glory' (red / green, crosshaired - picked; a click takes it back), 'wrathDone' / 'gloryDone' (given and committed this
 	   turn). None on a turn he taunted or anticipated ("only one on any turn"), nor once both are spent. */
-	warLeaderState: function warLeaderState(this: Any, ship?: Any) {
+	warLeaderState: function warLeaderState(this: Any, ship: Ship) {
 		if (!ship || !window.gamedata || window.gamedata.gamephase != 3) return null;
 		if (typeof window.gamedata.isMyShip === 'function' && !window.gamedata.isMyShip(ship)) return null;
 		let entry = this.warLeaderEntry(ship);
@@ -3080,7 +3080,7 @@ return {
 	},
 
 	//the icon was clicked: take a pick back, stop waiting, or start waiting for the unit. true when anything changed.
-	toggleWarLeaderPick: function toggleWarLeaderPick(this: Any, ship?: Any) {
+	toggleWarLeaderPick: function toggleWarLeaderPick(this: Any, ship: Ship) {
 		let state = this.warLeaderState(ship);
 		if (state === 'wrath' || state === 'glory') {
 			this.warLeaderCnc(ship).warLeaderPick = null;
@@ -3092,7 +3092,7 @@ return {
 	},
 
 	//is `ship`'s icon waiting for the unit to be clicked?
-	warLeaderPickingFor: function warLeaderPickingFor(this: Any, ship?: Any) {
+	warLeaderPickingFor: function warLeaderPickingFor(this: Any, ship: Ship) {
 		return this.warLeaderState(ship) === 'picking';
 	},
 
@@ -3122,7 +3122,7 @@ return {
 	},
 
 	//the units this ship's War Leader named this turn, ability => unit id: the server's record, or the pick waiting on his C&C
-	warLeaderNamed: function warLeaderNamed(this: Any, ship?: Any) {
+	warLeaderNamed: function warLeaderNamed(this: Any, ship: Ship) {
 		let entry = this.warLeaderEntry(ship);
 		let named: Any = {};
 		if (!entry) return named;
@@ -3210,12 +3210,12 @@ return {
 	},
 
 	//"Requires a lock-on ... with OEW (not CCEW)": his ship's own OEW at the target this turn, 1 point or more. ⚠️ MIRROR of Officers::holdsLock (PHP)
-	holdsAnalystLock: function holdsAnalystLock(ship?: Any, target?: Any) {
+	holdsAnalystLock: function holdsAnalystLock(ship: Ship, target?: Any) {
 		return !!window.ew && (parseFloat((legacyBareGlobal('ew') as Any).getEWByType('OEW', ship, target)) || 0) >= 1;
 	},
 
 	//Does `target`'s Initial Orders tooltip offer `ship` the Analyse button
-	canAnalyse: function canAnalyse(this: Any, ship?: Any, target?: Any) {
+	canAnalyse: function canAnalyse(this: Any, ship: Ship, target?: Any) {
 		return this.mayAnalyse(ship, target) && this.holdsAnalystLock(ship, target);
 	},
 
@@ -3242,7 +3242,7 @@ return {
 
 	/* The claim the commit posts (ajaxInterface.construcGamedata), or null: the scan waiting, if still allowed - an OEW taken off its unit since, or
 	   the unit gone, drops it. The server judges it again (Officers::saveAnalystScan). */
-	analystClaim: function analystClaim(this: Any, ship?: Any) {
+	analystClaim: function analystClaim(this: Any, ship: Ship) {
 		let scan = this.analystScan(ship);
 		if (!scan || !window.gamedata || typeof window.gamedata.getShip !== 'function') return null;
 		let target = window.gamedata.getShip(scan.t);
@@ -3264,7 +3264,7 @@ return {
 	},
 
 	//the Analyse button's line in `target`'s tooltip: the scan waiting there, or the offer
-	analystButtonInfo: function analystButtonInfo(this: Any, ship?: Any, target?: Any) {
+	analystButtonInfo: function analystButtonInfo(this: Any, ship: Ship, target?: Any) {
 		let scan = this.analystScan(ship);
 		if (scan && target && String(scan.t) === String(target.id)) return 'Expert Analyst: ' + this.analystScanLabel(scan.a, target) + ' scan ordered';
 		return scan ? 'Expert Analyst: scan this unit instead' : 'Expert Analyst: scan this unit';
@@ -3343,7 +3343,7 @@ return {
 	},
 
 	//the flight's craft still flying, each with its systems as an array
-	shuntCrafts: function shuntCrafts(this: Any, ship?: Any) {
+	shuntCrafts: function shuntCrafts(this: Any, ship: Ship) {
 		let self = this;
 		return this.systemsOf(ship).filter(function (craft: Fighter) {
 			return craft && craft.systems && !(window.shipManager && window.shipManager.systems.isDestroyed(ship, craft));
@@ -3362,20 +3362,20 @@ return {
 	},
 
 	//...in Initial Orders, the only phase a weapon is switched off in
-	mayShunt: function mayShunt(this: Any, ship?: Any, system?: Any) {
+	mayShunt: function mayShunt(this: Any, ship: Ship, system?: Any) {
 		return !!window.gamedata && window.gamedata.gamephase == 1 && this.shuntAllowed(ship, system);
 	},
 
 	/* THE POINTS this turn: the maximum damage of every gun switched off (each of a weapon's shots a gun), over the flight's guns, rounded half up -
 	   its craft still flying, while he serves. Two of six Frazi's Particle Guns off = 44/12 -> 4. ⚠️ MIRROR PAIR with Officers::shuntPoints (PHP). */
-	shuntPoints: function shuntPoints(this: Any, ship?: Any) {
+	shuntPoints: function shuntPoints(this: Any, ship: Ship) {
 		if (!this.electricianEntry(ship)) return 0;
 		let state = this.shuntState(ship);
 		return state.guns > 0 ? Math.floor((2 * state.total + state.guns) / (2 * state.guns)) : 0;
 	},
 
 	//what his menu says of the flight: its guns, the damage switched off, the weapons switched off and how many of them are fried
-	shuntState: function shuntState(this: Any, ship?: Any) {
+	shuntState: function shuntState(this: Any, ship: Ship) {
 		let self = this;
 		let state: Any = { guns: 0, total: 0, off: 0, fried: 0 };
 		this.shuntCrafts(ship).forEach(function (c: Any) {
@@ -3406,7 +3406,7 @@ return {
 	},
 
 	//this turn's points and the split waiting, cut to them: {points, ob, thrust, free}
-	shuntSplit: function shuntSplit(this: Any, ship?: Any) {
+	shuntSplit: function shuntSplit(this: Any, ship: Ship) {
 		let points = this.shuntPoints(ship);
 		let split = this.shuntPending(ship) || { ob: 0, thrust: 0 };
 		let ob = Math.min(points, split.ob);
@@ -3415,7 +3415,7 @@ return {
 	},
 
 	//one point more (+1) or fewer (-1) on 'ob' or 'thrust' - true when it changed
-	stepShunt: function stepShunt(this: Any, ship?: Any, field?: Any, step?: Any) {
+	stepShunt: function stepShunt(this: Any, ship: Ship, field?: Any, step?: Any) {
 		if (!this.canElectrify(ship) || (field !== 'ob' && field !== 'thrust')) return false;
 		let split = this.shuntSplit(ship);
 		let next: Any = { ob: split.ob, thrust: split.thrust };
@@ -3426,7 +3426,7 @@ return {
 	},
 
 	//every point on 'ob' or on 'thrust' - true when it changed
-	allShunt: function allShunt(this: Any, ship?: Any, field?: Any) {
+	allShunt: function allShunt(this: Any, ship: Ship, field?: Any) {
 		if (!this.canElectrify(ship)) return false;
 		let split = this.shuntSplit(ship);
 		let next: Any = { ob: field === 'ob' ? split.points : 0, thrust: field === 'thrust' ? split.points : 0 };
@@ -3436,7 +3436,7 @@ return {
 	},
 
 	//nothing placed - his menu's Cancel all (play test 4526) - true when it changed
-	clearShunt: function clearShunt(this: Any, ship?: Any) {
+	clearShunt: function clearShunt(this: Any, ship: Ship) {
 		if (!this.canElectrify(ship)) return false;
 		let split = this.shuntSplit(ship);
 		if (split.ob + split.thrust === 0) return false;
@@ -3446,7 +3446,7 @@ return {
 
 	/* The claim the commit posts (ajaxInterface.construcGamedata), or null with no points: the split as it stands. The server judges it again, and
 	   puts down at random whatever is left unplaced (Officers::saveElectricianShunt). */
-	shuntClaim: function shuntClaim(this: Any, ship?: Any) {
+	shuntClaim: function shuntClaim(this: Any, ship: Ship) {
 		if (!this.electricianEntry(ship)) return null;
 		let split = this.shuntSplit(ship);
 		return split.points > 0 ? { ob: split.ob, thrust: split.thrust } : null;
@@ -3464,13 +3464,13 @@ return {
 	},
 
 	//the OB his points give this turn's DIRECT fire (weaponManager.computeOEW, the tooltips). ⚠️ MIRROR PAIR with Officers::shuntOb (PHP)
-	shuntOb: function shuntOb(this: Any, ship?: Any) {
+	shuntOb: function shuntOb(this: Any, ship: Ship) {
 		let shunt = this.shuntNow(ship);
 		return shunt ? shunt.ob : 0;
 	},
 
 	//...and the thrust they give the flight (movement.js getRemainingEngineThrust / getFullEngineThrust). ⚠️ MIRROR PAIR with Officers::shuntThrust (PHP)
-	shuntThrust: function shuntThrust(this: Any, ship?: Any) {
+	shuntThrust: function shuntThrust(this: Any, ship: Ship) {
 		let shunt = this.shuntNow(ship);
 		return shunt ? shunt.thrust : 0;
 	},
@@ -3484,7 +3484,7 @@ return {
 	},
 
 	//the button's line in the tooltip: the split waiting, or how to get points
-	electricianButtonInfo: function electricianButtonInfo(this: Any, ship?: Any) {
+	electricianButtonInfo: function electricianButtonInfo(this: Any, ship: Ship) {
 		let split = this.shuntSplit(ship);
 		if (split.points <= 0) return 'Expert Electrician: switch weapons off to shunt their power';
 		return 'Expert Electrician: ' + split.points + ' point' + (split.points === 1 ? '' : 's') + ' - OB +' + split.ob + ', thrust +' + split.thrust
@@ -3561,12 +3561,12 @@ return {
 	},
 
 	//Did this ship's serving Lucky Captain use `ability` THIS turn (the server's record)?
-	luckyUsed: function luckyUsed(this: Any, ship?: Any, ability?: Any) {
+	luckyUsed: function luckyUsed(this: Any, ship: Ship, ability?: Any) {
 		return this.spentTurn(this.luckyEntry(ship), ability) === this.currentTurn();
 	},
 
 	//the C&C he is posted in - where his pick waits for the commit (CnC.doIndividualNotesTransfer)
-	luckyCnc: function luckyCnc(this: Any, ship?: Any) {
+	luckyCnc: function luckyCnc(this: Any, ship: Ship) {
 		let entry = this.luckyEntry(ship);
 		return entry ? this.systemById(ship, entry.post) : null;
 	},
@@ -3592,26 +3592,26 @@ return {
 	},
 
 	//the feat waiting on his C&C for this phase's commit, or null
-	luckyChoice: function luckyChoice(this: Any, ship?: Any) {
+	luckyChoice: function luckyChoice(this: Any, ship: Ship) {
 		let cnc = this.luckyCnc(ship);
 		let choice = cnc ? cnc.luckyOrder : null;
 		return (choice && this.luckyPhaseAbilities().indexOf(choice) !== -1) ? choice : null;
 	},
 
 	//the Firing-phase feat the server holds armed for this turn (the payload's `armed`), or null
-	luckyArmed: function luckyArmed(this: Any, ship?: Any) {
+	luckyArmed: function luckyArmed(this: Any, ship: Ship) {
 		let entry = this.luckyEntry(ship);
 		return (entry && entry.armed && window.gamedata && window.gamedata.gamephase == 3) ? entry.armed : null;
 	},
 
 	//the server's word on his disengage this Initial Orders - {ok, range, why} (Officers::luckyDisengageState) - or null
-	luckyDisengage: function luckyDisengage(this: Any, ship?: Any) {
+	luckyDisengage: function luckyDisengage(this: Any, ship: Ship) {
 		let entry = this.luckyEntry(ship);
 		return (entry && entry.disengage) ? entry.disengage : null;
 	},
 
 	//may `ability` be picked now: this phase's, still his, nothing armed yet - and a disengage only where the server says he may
-	luckyPickable: function luckyPickable(this: Any, ship?: Any, ability?: Any) {
+	luckyPickable: function luckyPickable(this: Any, ship: Ship, ability?: Any) {
 		let entry = this.luckyEntry(ship);
 		if (!entry || this.luckyPhaseAbilities().indexOf(ability) === -1 || !this.luckyMay(entry, ability) || this.luckyArmed(ship)) return false;
 		if (ability === 'disengage') {
@@ -3622,7 +3622,7 @@ return {
 	},
 
 	//pick `ability` for this phase's commit, or take the pick back (null) - true when it changed. The server judges it again.
-	setLuckyChoice: function setLuckyChoice(this: Any, ship?: Any, ability?: Any) {
+	setLuckyChoice: function setLuckyChoice(this: Any, ship: Ship, ability?: Any) {
 		let cnc = this.luckyCnc(ship);
 		if (!cnc) return false;
 		if (ability !== null && !this.luckyPickable(ship, ability)) return false;
@@ -3632,12 +3632,12 @@ return {
 	},
 
 	//the feat picked or armed for this phase, or null - what lights his tooltip button (shipTooltip*Menu.js luckyCaptain / luckyCaptainOn)
-	luckyPick: function luckyPick(this: Any, ship?: Any) {
+	luckyPick: function luckyPick(this: Any, ship: Ship) {
 		return this.luckyArmed(ship) || this.luckyChoice(ship);
 	},
 
 	//the button's line in the tooltip: the feat picked or armed, if any
-	luckyButtonInfo: function luckyButtonInfo(this: Any, ship?: Any) {
+	luckyButtonInfo: function luckyButtonInfo(this: Any, ship: Ship) {
 		let armed = this.luckyArmed(ship);
 		let choice = this.luckyPick(ship);
 		if (!choice) return 'Lucky Captain';
@@ -3656,7 +3656,7 @@ return {
 	/* The per-craft points a fighter officer adds on top of his scaled price: the Missileer's 1 per
 	   missile each craft can carry ("+1 per missile the flight can take", user ruling 2026-10-11). The
 	   offer tuple carries only the scaled part, since this one grows with the flight. */
-	perCraftExtra: function perCraftExtra(this: Any, ship?: Any, enhID?: Any) {
+	perCraftExtra: function perCraftExtra(this: Any, ship: ShipBlueprint, enhID?: Any) {
 		let officer = this.get(enhID);
 		if (!officer || !officer.perMissile || !officer.flight) return 0;
 		return officer.perMissile * this.missilesPerCraft(ship);
@@ -3724,7 +3724,7 @@ return {
 	   and an enemy's derived list is empty - so this is empty everywhere but the lobby. Added at READ time,
 	   never written into the ship, so a post destroyed in the pre-battle editor takes the bonus away on the
 	   next render and an edit cannot compound it. */
-	servingDerived: function servingDerived(this: Any, ship?: Any) {
+	servingDerived: function servingDerived(this: Any, ship: Ship) {
 		if (!this.isDerived(ship)) return [];
 		let turn = this.currentTurn();
 		let self = this;
@@ -3735,8 +3735,8 @@ return {
 	   flight's offensivebonus and (Stage 24) freethrust, and the Navigator's turncost, pivotcost, rollcost and accelcost. ⚠️ MIRROR
 	   PAIR with Officers::apply's stat changes (PHP) - enhancementsDifferential.js compares the two through
 	   this function. */
-	displayStat: function displayStat(this: Any, ship?: Any, field?: Any) {
-		let value = Number(ship && ship[field]) || 0;
+	displayStat: function displayStat(this: Any, ship: Ship, field?: Any) {
+		let value = Number(ship && (ship as Any)[field]) || 0; // copy by name
 		let serving = this.servingDerived(ship);
 		let counted: Any = {}; //Stage 27: an officer whose stats count once however many serve (`statsOnce` - the Breaching Experts' thrust)
 		for (let i = 0; i < serving.length; i++) {
@@ -3799,7 +3799,7 @@ return {
 		return value;
 	},
 
-	displayIniativeBonus: function displayIniativeBonus(this: Any, ship?: Any) {
+	displayIniativeBonus: function displayIniativeBonus(this: Any, ship: Ship) {
 		return this.displayStat(ship, 'iniativebonus');
 	},
 
@@ -3809,7 +3809,7 @@ return {
 	   ⚠️ MIRROR PAIR with Officers::technicianBonus (PHP).
 	   Stage 16: an Expert Surge Officer's power on his Mag-Gravitic Reactor too (surgePower) - one may share it with a
 	   Technician, so the two add up. */
-	reactorBonus: function reactorBonus(this: Any, ship?: Any, system?: Any) {
+	reactorBonus: function reactorBonus(this: Any, ship: Ship, system?: Any) {
 		if (!system) return 0;
 		let serving = this.servingDerived(ship);
 		let total = 0;
@@ -3868,7 +3868,7 @@ return {
 	       2026-10-21, 2026-10-23), never adds.
 	   Gunsights is already in system.fireControl (systemEnhancements.apply), so the two show stacked.
 	   ⚠️ MIRROR PAIR with Officers::applyGunner / applyMatterExpert / applyWeaponMatterExpert / applyTurretOfficer / applyWarrior (PHP). */
-	displayFireControl: function displayFireControl(this: Any, ship?: Any, system?: Any) {
+	displayFireControl: function displayFireControl(this: Any, ship: Ship, system?: Any) {
 		let fc = system ? system.fireControl : null;
 		if (!Array.isArray(fc)) return fc;
 		let raise = this.fireControlRaise(ship, this.servingDerived(ship), system);
@@ -3878,7 +3878,7 @@ return {
 
 	/* how much the officers in `serving` raise this weapon's fire control in its current mode (displayFireControl's rule): 0, 1 or more -
 	   0 in a mode whose fire control is fixed (the Antimatter Shredder's Shredder mode), as the server never raises one */
-	fireControlRaise: function fireControlRaise(this: Any, ship?: Any, serving?: Any, system?: Any) {
+	fireControlRaise: function fireControlRaise(this: Any, ship: Ship, serving?: Any, system?: Any) {
 		if (this.hasFixedFireControl(system, system.firingMode)) return 0;
 		let self = this;
 		let on = function (id: Any) {
@@ -3927,7 +3927,7 @@ return {
 	   from the die roll" - 17+ reads 19+), and his name. The server writes the blueprint's line; only his own team sees this one. A turret
 	   already jammed ("JAMMED - locked to ...") has no roll left to show. */
 	TURRET_JAM_RELIEF: 2,
-	turretMountLine: function turretMountLine(this: Any, ship?: Any, system?: Any, value?: Any) {
+	turretMountLine: function turretMountLine(this: Any, ship: Ship, system?: Any, value?: Any) {
 		let text = String(value);
 		let roll = /on a (\d+)\+ \(d20\)/.exec(text);
 		if (!roll || !this.turretOfficerOn(ship, system)) return value;
@@ -3954,7 +3954,7 @@ return {
 	   and the derived list is empty there. ⚠️ MIRROR PAIR with Officers::JUMP_RANGE /
 	   JumpEngine::applyJumpOfficer (PHP). */
 	JUMP_RANGE: 1,
-	jumpRangeBonus: function jumpRangeBonus(this: Any, ship?: Any, system?: Any) {
+	jumpRangeBonus: function jumpRangeBonus(this: Any, ship: Ship, system?: Any) {
 		if (!system) return 0;
 		let serving = this.servingDerived(ship);
 		for (let i = 0; i < serving.length; i++) {
@@ -3981,7 +3981,7 @@ return {
 	},
 
 	//a serving Expert Gunner holds this weapon, and is not ordered off it this turn - his +1 per die replaces another officer's flat bonus there
-	gunnerServesOn: function gunnerServesOn(this: Any, ship?: Any, system?: Any) {
+	gunnerServesOn: function gunnerServesOn(this: Any, ship: Ship, system?: Any) {
 		let self = this;
 		let turn = this.currentTurn();
 		return this.listFor(ship).some(function (entry: Any) {
@@ -3999,14 +3999,14 @@ return {
 	},
 
 	//SystemInfo's "Laser boost" line, or null with no boost
-	laserBoostText: function laserBoostText(this: Any, ship?: Any, system?: Any) {
+	laserBoostText: function laserBoostText(this: Any, ship: Ship, system?: Any) {
 		let boost = this.laserBoost(ship, system);
 		if (!boost) return null;
 		return '+' + boost + ' damage this turn, never more than half a hit\'s roll';
 	},
 
 	//a laser's Damage line with his flat bonus and this turn's boost (raiseDamageLine); a line describing a non-laser mode 1 is left alone
-	laserDamageLine: function laserDamageLine(this: Any, ship?: Any, system?: Any, value?: Any) {
+	laserDamageLine: function laserDamageLine(this: Any, ship: Ship, system?: Any, value?: Any) {
 		if (!this.isLaserMode(system, 1)) return value;
 		return this.raiseDamageLine(system, value, this.laserDamageBonus(ship, system), this.laserBoost(ship, system));
 	},
@@ -4063,7 +4063,7 @@ return {
 	},
 
 	//a plasma weapon's Damage line with his flat bonus (raiseDamageLine); a line describing a non-plasma mode 1 is left alone
-	plasmaDamageLine: function plasmaDamageLine(this: Any, ship?: Any, system?: Any, value?: Any) {
+	plasmaDamageLine: function plasmaDamageLine(this: Any, ship: Ship, system?: Any, value?: Any) {
 		if (!this.isPlasmaMode(system, 1)) return value;
 		return this.raiseDamageLine(system, value, this.plasmaDamageBonus(ship, system), 0);
 	},
@@ -4105,7 +4105,7 @@ return {
 	/* A Damage line ("min-max", or one number) with his +1 - on the low end only when the lowest roll is above 0, since a
 	   hit rolling 0 gains nothing (the server's rule). Applied after a Laser Technician's or Plasma Scientist's raise, so
 	   the bonuses add up. A line in any other shape is left alone. */
-	religiousDamageLine: function religiousDamageLine(this: Any, ship?: Any, system?: Any, value?: Any) {
+	religiousDamageLine: function religiousDamageLine(this: Any, ship: Ship, system?: Any, value?: Any) {
 		return this.hitBonusLine(system, value, this.religiousDamageBonus(ship, system));
 	},
 
@@ -4137,7 +4137,7 @@ return {
 		return this.isActive(ship, 'OFF_SURG') ? this.SURGE_DAMAGE : 0;
 	},
 
-	surgeDamageLine: function surgeDamageLine(this: Any, ship?: Any, system?: Any, value?: Any) {
+	surgeDamageLine: function surgeDamageLine(this: Any, ship: Ship, system?: Any, value?: Any) {
 		return this.hitBonusLine(system, value, this.surgeDamageBonus(ship, system));
 	},
 
@@ -4188,12 +4188,12 @@ return {
 	},
 
 	//power.js clickPlus asks it: this ion gun already holds his one boost level this turn. ⚠️ MIRROR PAIR with Officers::ION_BOOST_MAX (PHP)
-	ionBoostFull: function ionBoostFull(this: Any, ship?: Any, system?: Any) {
+	ionBoostFull: function ionBoostFull(this: Any, ship: Ship, system?: Any) {
 		return this.ionBoost(ship, system) >= this.ION_BOOST_MAX;
 	},
 
 	//SystemInfo's "Thrust boost" line, or null with no boost - with the rule a boosted gun lives by (Officers::ionDischarged)
-	ionBoostText: function ionBoostText(this: Any, ship?: Any, system?: Any) {
+	ionBoostText: function ionBoostText(this: Any, ship: Ship, system?: Any) {
 		let n = this.ionBoost(ship, system);
 		if (!n) return null;
 		return '+' + n + 'd10+' + n + ' damage if it hits (' + (n * this.ION_BOOST_THRUST) + ' thrust). It must fire this turn, or it discharges as if it had';
@@ -4235,7 +4235,7 @@ return {
 	/* In the lobby: what he adds to THIS array's output - +1 on his own post, 0 anywhere else. shipManager.systems.getOutput adds it,
 	   so the icon and the EW pool show it. In game the server raised `output` (servingDerived is empty there).
 	   ⚠️ MIRROR PAIR with Officers::applyElintOfficer (PHP). */
-	sensorBonus: function sensorBonus(this: Any, ship?: Any, system?: Any) {
+	sensorBonus: function sensorBonus(this: Any, ship: Ship, system?: Any) {
 		if (!system) return 0;
 		let serving = this.servingDerived(ship);
 		for (let i = 0; i < serving.length; i++) {
@@ -4299,7 +4299,7 @@ return {
 	   line, under a Breaching Expert (marinesEliteLine). Stage 26: the Hyach Computer's BFCP line in the lobby, with an Expert Software
 	   Engineer's point (bfcpLine). */
 	DATA_KEY_FIRECONTROL: 'Fire control (fighter/med/cap)',
-	adjustDataDisplay: function adjustDataDisplay(this: Any, ship?: Any, system?: Any, key?: Any, value?: Any) {
+	adjustDataDisplay: function adjustDataDisplay(this: Any, ship: Ship, system?: Any, key?: Any, value?: Any) {
 		if (!system) return value;
 		if (key === 'Damage') {
 			let line = value;

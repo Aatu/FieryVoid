@@ -19,7 +19,7 @@ import type { Ship } from '../../model/ship';
 import type { ShipSystem } from '../../model/shipSystem';
 import type { FireOrder } from '../../types/entries';
 import type { GameData } from '../../types/gamedata';
-import { getLastMove, valuesOf } from '../../model/accessors';
+import { getLastMove, getSystemArray, valuesOf } from '../../model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -53,7 +53,7 @@ export interface BallisticIconContainer {
     toggleBallisticLines(ships: Any[]): BallisticIconContainer;
     hideLines(ships: Any[]): BallisticIconContainer;
     showLines(ships: Any[]): BallisticIconContainer;
-    updateLinesForShip(ship: Any, iconContainer: Any): void;
+    updateLinesForShip(ship: Ship, iconContainer: Any): void;
     createHexNumbers(scene: ThreeObject): void;
 }
 
@@ -197,8 +197,8 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 		// Phase 3: rebuild Flare hex grid from mode2FiredThisTurn since ballistic order is gone GTS_Change
 		if (gamedata.gamephase === 3 && !replayData) {
-			gamedata.ships.forEach((ship: Any) => {
-				ship.systems.forEach((system: ShipSystem) => {
+			gamedata.ships.forEach((ship: Ship) => {
+				getSystemArray(ship).forEach((system: ShipSystem) => {
 					if (system.name !== 'FlareGenerator') return;
 					if (system.mode2FiredThisTurn !== gamedata.turn) return;
 
@@ -459,7 +459,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	const TERRAIN_KEY_PREFIX = 'terrain:';
 
 	function generateTerrainHexes(this: BallisticIconContainer, gamedata: GameData) {
-		gamedata.ships.filter((ship: Ship) => ((ship.Enormous && ship.shipSizeClass == 5) || isFieldTerrain(ship)) && !window.shipManager.isDestroyed(ship) && !isUnplacedTerrain(ship)).forEach((ship: Any) => {
+		gamedata.ships.filter((ship: Ship) => ((ship.Enormous && ship.shipSizeClass == 5) || isFieldTerrain(ship)) && !window.shipManager.isDestroyed(ship) && !isUnplacedTerrain(ship)).forEach((ship: Ship) => {
 			const position = window.shipManager.getShipPosition(ship);
 			const move = window.shipManager.movement.getLastCommitedMove(ship);
 			const facing = move ? move.facing : 0;
@@ -1247,10 +1247,10 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	function generateSensorChargeCourses(this: BallisticIconContainer, gamedata: GameData) {
 		if (!window.SensorChargeTransceiver) return; //no such weapon loaded in this build
 
-		gamedata.ships.forEach((ship: Any) => {
+		gamedata.ships.forEach((ship: Ship) => {
 			if (!ship.systems || window.shipManager.isDestroyed(ship)) return;
 
-			ship.systems.forEach((system: ShipSystem) => {
+			getSystemArray(ship).forEach((system: ShipSystem) => {
 				if (!system || system.name !== 'SensorChargeTransceiver') return;
 				if (typeof system.getCoursePlan !== 'function') return;
 
@@ -1416,8 +1416,8 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		   spawned units (mid-game mines), which have no deploy move of their own - hence the
 		   position coming from getPositionAtStartOfTurn rather than the movement row. */
 		gamedata.ships
-			.filter((ship: Any) => window.shipManager.getTurnDeployed(ship) == gamedata.turn && gamedata.turn > 1 && !window.shipManager.shouldBeHidden(ship))
-			.forEach((ship: Any) => {
+			.filter((ship: Ship) => window.shipManager.getTurnDeployed(ship) == gamedata.turn && gamedata.turn > 1 && !window.shipManager.shouldBeHidden(ship))
+			.forEach((ship: Ship) => {
 				const pos = window.shipManager.movement.getPositionAtStartOfTurn(ship, gamedata.turn);
 
 				markReinforcementHex.call(this, pos, 'Reinforcement', claimed);
@@ -1440,11 +1440,11 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   the map. */
 	function generateJumpPointHexes(this: BallisticIconContainer, gamedata: GameData, claimed: Any) {
 		gamedata.ships
-			.filter((ship: Any) => window.shipManager.getTurnDeployed(ship) == gamedata.turn + 1)
-			.filter((ship: Any) => !window.shipManager.isDestroyed(ship) && !ship.removed)
+			.filter((ship: Ship) => window.shipManager.getTurnDeployed(ship) == gamedata.turn + 1)
+			.filter((ship: Ship) => !window.shipManager.isDestroyed(ship) && !ship.removed)
 			.filter((ship: Ship) => !ship.pendingDeployDock && !ship.pendingLcvDeployDock)
 			.filter((ship: Ship) => ship.spawned === undefined || ship.spawned === -1) //spawns never pre-place
-			.forEach((ship: Any) => {
+			.forEach((ship: Ship) => {
 				const move = getCommittedDeployMove(ship);
 				if (!move) return;
 
@@ -2448,7 +2448,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 	};
 
 	//Called during movement phase to recreate lines after a target ship moves.
-	BallisticIconContainer.prototype.updateLinesForShip = function (this: BallisticIconContainer, ship: Any, iconContainer: Any) {
+	BallisticIconContainer.prototype.updateLinesForShip = function (this: BallisticIconContainer, ship: Ship, iconContainer: Any) {
 
 		let wasVisibleTarget = false; //Variable to track if destroyed lines were visible. If one was, they all were.
 

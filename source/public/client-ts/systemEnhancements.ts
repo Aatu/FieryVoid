@@ -43,7 +43,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship, ShipBlueprint } from './model/ship';
 import type { ShipSystem, Weapon } from './model/shipSystem';
-import { getSystemAt, valuesOf } from './model/accessors';
+import { getSystemArray, getSystemAt, valuesOf } from './model/accessors';
 type Any = any;
 
 export function createSystemEnhancements() {
@@ -134,7 +134,7 @@ return {
 	/* ⚠️ Own lookup rather than shipManager.systems.getSystem: doLoadFleet leaves null
 	   HOLES in a flight's systems array and getSystem dereferences without a null check.
 	   Same reasoning as battleDamage.findSystem. */
-	systemById: function systemById(ship?: Any, systemid?: Any) {
+	systemById: function systemById(ship: Ship, systemid?: Any) {
 		if (!ship || !ship.systems) return null;
 		let id = parseInt(systemid, 10);
 		for (const system of valuesOf(ship.systems)) {
@@ -154,7 +154,7 @@ return {
 
 	/* What the menu renders: one plain object per offer, with the current count folded in.
 	   The section component is a RENDERER - it never asks "what may this system have". */
-	menuRowsFor: function menuRowsFor(this: Any, ship?: Any, system?: Any) {
+	menuRowsFor: function menuRowsFor(this: Any, ship: Ship, system?: Any) {
 		let self = this;
 		/* OFFICERS_PLAN.md Stage 38 (user request 2026-10-31): an offer nobody may take now under the fleet rules or an officer's grants -
 		   the Gambler's Hardened Armour before him or past his five, a second fleet's-only Religious Leader - is not shown at all while
@@ -207,7 +207,7 @@ return {
 		return null;
 	},
 
-	rowFor: function rowFor(this: Any, ship?: Any, systemid?: Any, enhID?: Any) {
+	rowFor: function rowFor(this: Any, ship: Ship, systemid?: Any, enhID?: Any) {
 		let rows = this.rows(ship);
 		let id = parseInt(systemid, 10);
 		for (let i = 0; i < rows.length; i++) {
@@ -216,7 +216,7 @@ return {
 		return null;
 	},
 
-	taken: function taken(this: Any, ship?: Any, systemid?: Any, enhID?: Any) {
+	taken: function taken(this: Any, ship: Ship, systemid?: Any, enhID?: Any) {
 		let row = this.rowFor(ship, systemid, enhID);
 		return row ? (parseInt(row[2], 10) || 0) : 0;
 	},
@@ -259,7 +259,7 @@ return {
 
 	/* The bucket split for the fleet list: what the REFITS cost (the "System Enhancements (n)" line), and the
 	   placed officers' rows, each with a line of its own. pointCostSysEnh holds both. */
-	refitCost: function refitCost(this: Any, ship?: Any) {
+	refitCost: function refitCost(this: Any, ship: ShipBlueprint) {
 		let self = this;
 		let total = 0;
 		this.rows(ship).forEach(function (row: Any) {
@@ -268,7 +268,7 @@ return {
 		return total;
 	},
 
-	officerRows: function officerRows(this: Any, ship?: Any) {
+	officerRows: function officerRows(this: Any, ship: ShipBlueprint) {
 		let self = this;
 		return this.rows(ship).filter(function (row: Any) {
 			return (parseInt(row[2], 10) || 0) > 0 && self.isOfficer(row[0]);
@@ -277,7 +277,7 @@ return {
 
 	/* How many purchased ROWS this ship carries. Used only as a "has it got any?" test - the
 	   summary line counts SYSTEMS, see systemsEnhanced(). */
-	count: function count(this: Any, ship?: Any) {
+	count: function count(this: Any, ship: Ship) {
 		let n = 0;
 		this.rows(ship).forEach(function (row: Any) {
 			if ((parseInt(row[2], 10) || 0) > 0) n++;
@@ -291,7 +291,7 @@ return {
 	   Targeting is still one enhanced gun (user request, 2026-08-15). Counting rows made the
 	   summary drift away from the badges for exactly the ships that had the most going on.
 	   ⚠️ MIRROR PAIR with the same count in Enhancements::setSystemEnhancements (PHP). */
-	systemsEnhanced: function systemsEnhanced(this: Any, ship?: Any) {
+	systemsEnhanced: function systemsEnhanced(this: Any, ship: Ship) {
 		let self = this;
 		let seen: Any = {};
 		let n = 0;
@@ -316,7 +316,7 @@ return {
 
 	   The systemById lookup runs at most once, and only when a row actually claims this id - the
 	   common case is a ship with no refits at all, which leaves on the first line. */
-	hasAny: function hasAny(this: Any, ship?: Any, systemid?: Any) {
+	hasAny: function hasAny(this: Any, ship: Ship, systemid?: Any) {
 		let rows = this.rows(ship);
 		if (!rows.length) return false;
 
@@ -338,7 +338,7 @@ return {
 	/* Buy / un-buy / change one refit. Writes the row and re-prices; does NOT apply -
 	   callers run apply() once after a batch of writes. Clamped to the offer's limit.
 	   Returns the count actually stored. */
-	set: function set(this: Any, ship?: Any, systemid?: Any, enhID?: Any, count?: Any) {
+	set: function set(this: Any, ship: Ship, systemid?: Any, enhID?: Any, count?: Any) {
 		let offer = this.offerFor(ship, systemid, enhID);
 		if (!offer) return 0;
 
@@ -456,34 +456,34 @@ return {
 
 	/* Put every touched field back to the value it had before any refit was applied, and
 	   forget the stash. The edit/rebuild path and apply() both use it. */
-	revert: function revert(this: Any, ship?: Any) {
+	revert: function revert(this: Any, ship: Ship) {
 		if (!ship || !ship.systems) return;
 		let key = this.BASE_KEY;
 		for (const system of valuesOf(ship.systems)) {
-			if (!system || !system[key]) continue;
-			for (let field in system[key]) {
-				if (!Object.prototype.hasOwnProperty.call(system[key], field)) continue;
-				system[field] = this.copyValue(system[key][field]);
+			if (!system || !(system as Any)[key]) continue; // copy by name
+			for (let field in (system as Any)[key]) { // copy by name
+				if (!Object.prototype.hasOwnProperty.call((system as Any)[key], field)) continue;
+				(system as Any)[field] = this.copyValue((system as Any)[key][field]); // copy by name
 			}
-			delete system[key];
+			delete (system as Any)[key]; // copy by name
 		}
 		this.revertSwaps(ship);
 	},
 
 	/* Undo applySwaps: drop the appended systems (always the LAST ids - they were pushed after
 	   every hull system) and put the replaced ones back under their ids. */
-	revertSwaps: function revertSwaps(this: Any, ship?: Any) {
-		let stash = ship[this.SWAP_KEY];
+	revertSwaps: function revertSwaps(this: Any, ship: Ship) {
+		let stash = (ship as Any)[this.SWAP_KEY]; // copy by name
 		if (!stash) return;
 		for (let a = stash.appended.length - 1; a >= 0; a--) {
 			let appendedId = stash.appended[a];
 			if (Array.isArray(ship.systems) && appendedId === ship.systems.length - 1) ship.systems.pop();
-			else delete ship.systems[appendedId];
+			else delete (ship.systems as Any)[appendedId]; // copy by name
 		}
 		for (let id in stash.replaced) {
-			if (Object.prototype.hasOwnProperty.call(stash.replaced, id)) ship.systems[id] = stash.replaced[id];
+			if (Object.prototype.hasOwnProperty.call(stash.replaced, id)) (ship.systems as Any)[id] = stash.replaced[id]; // copy by name
 		}
-		delete ship[this.SWAP_KEY];
+		delete (ship as Any)[this.SWAP_KEY]; // copy by name
 	},
 
 	/* ---------------------------------------------------------------- swap refits (R15) */
@@ -496,7 +496,7 @@ return {
 	   swaps the mount; after that only a second shield generator beside a first one is added.
 	   ⚠️ Per SHIP: a bought ship's systems array is its own deep copy (gamedata.getShipByType), so
 	   writing ship.systems[id] here can never show on a second hull of the same class. */
-	applySwaps: function applySwaps(this: Any, ship?: Any) {
+	applySwaps: function applySwaps(this: Any, ship: Ship) {
 		let previews = ship.systemEnhancementSwapPreviews;
 		if (!previews || !previews.mounts || !previews.templates) return;
 
@@ -518,27 +518,27 @@ return {
 
 		let stash: Any = { replaced: {}, appended: [] };
 		let seconds: Any = {}; //orbital id -> its second generator is in
-		ship[this.SWAP_KEY] = stash;
+		(ship as Any)[this.SWAP_KEY] = stash; // copy by name
 		swaps.forEach(function (swap) {
 			let mountId = parseInt(previews.mounts[swap.orbitalId], 10);
 			if (isNaN(mountId)) return;
 			let className = (swap.enhID === 'SYS_ELINT') ? 'KirishiacElintModule' : 'KirishiacAdvGravShield';
 			if (!stash.replaced[mountId]) {
-				let old = ship.systems[mountId];
+				let old = getSystemAt(ship, mountId);
 				if (!old) return;
 				let first = self.buildSwapSystem(ship, swap.orbital, old, className, mountId, swap.count, 1);
 				if (!first) return;
 				stash.replaced[mountId] = old;
-				ship.systems[mountId] = first;
+				(ship.systems as Any)[mountId] = first; // copy by name
 				return;
 			}
 			//the mount is already swapped: only a second generator may join a first one, never a third
-			let current = ship.systems[mountId];
+			let current = getSystemAt(ship, mountId);
 			if (className !== 'KirishiacAdvGravShield' || !current || current.name !== className || seconds[swap.orbitalId]) return;
-			let newId = ship.systems.length;
+			let newId = getSystemArray(ship).length;
 			let second = self.buildSwapSystem(ship, swap.orbital, current, className, newId, swap.count, 2);
 			if (!second) return;
-			ship.systems[newId] = second;
+			(ship.systems as Any)[newId] = second; // copy by name
 			stash.appended.push(newId);
 			seconds[swap.orbitalId] = true;
 		});
@@ -595,7 +595,7 @@ return {
 	},
 
 	/* Ships carrying any Advanced Gravitic Shield refit - the Fleet Check's 25% row (R6). */
-	carriesAdvGravShields: function carriesAdvGravShields(this: Any, ship?: Any) {
+	carriesAdvGravShields: function carriesAdvGravShields(this: Any, ship: ShipBlueprint) {
 		return this.rows(ship).some(function (row: Any) {
 			return (row[0] === 'SYS_AGS' || row[0] === 'SYS_AGS2') && (parseInt(row[2], 10) || 0) > 0;
 		});
@@ -615,7 +615,7 @@ return {
 
 	   ⚠️ MIRROR PAIR with Enhancements::setSystemEnhancements (PHP). This is the one real
 	   mirror in this file - the appliers. Change both. */
-	apply: function apply(this: Any, ship?: Any) {
+	apply: function apply(this: Any, ship: ShipBlueprint) {
 		if (!ship || !ship.systems) return;
 
 		this.revert(ship);   //back to blueprint, so what follows cannot compound
@@ -905,7 +905,7 @@ return {
 	   The number is SYSTEMS ENHANCED, not refits bought - it is the count of ✦ badges on the
 	   ship window, which is what the player can actually go and look at.
 	   ⚠️ MIRROR PAIR with the same line in Enhancements::setSystemEnhancements (PHP). */
-	summaryLine: function summaryLine(this: Any, ship?: Any) {
+	summaryLine: function summaryLine(this: Any, ship: ShipBlueprint) {
 		let n = this.systemsEnhanced(ship);
 		return n > 0 ? 'System Enhancements (' + n + ')' : null;
 	},

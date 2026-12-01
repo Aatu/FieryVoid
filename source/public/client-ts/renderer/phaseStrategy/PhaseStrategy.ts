@@ -11,7 +11,7 @@ import type { Ship } from '../../model/ship';
 import type { ShipSystem, Weapon } from '../../model/shipSystem';
 import type { MovementEntry } from '../../types/entries';
 import type { GameData } from '../../types/gamedata';
-import { getMoves, valuesOf } from '../../model/accessors';
+import { getMoves, getSystemArray, valuesOf } from '../../model/accessors';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
@@ -270,7 +270,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         let drawn: Any[] = [];
         let container = this.shipIconContainer;
 
-        let draw = function (ship: Any, system: Any) {
+        let draw = function (ship: Ship, system: Any) {
             if (!ship || !system) return;
             if (drawn.indexOf(system) !== -1) return;  //never twice - two fills would alpha-compound
             let icon = container.getByShip(ship);
@@ -299,7 +299,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     //structureBar: a section's health bar raised it (onStructureMouseOver) - the card for that block's Structure, which the bar's
     //  own mouse-out takes down again. Until 2026-11-08 this flag was `officersOnly`, the bar's officers-only tooltip.
     //craft: the flight craft card hovered (FighterIcon), so a flight's tooltip lists only the officers one-to-a-craft aboard it
-    PhaseStrategy.prototype.showSystemInfo = function (this: PhaseStrategy, ship: Any, system: Any, element: Any, menu: Any, structureBar: Any, craft: Any) {
+    PhaseStrategy.prototype.showSystemInfo = function (this: PhaseStrategy, ship: Ship, system: Any, element: Any, menu: Any, structureBar: Any, craft: Any) {
         if (this.systemInfoState && this.systemInfoState.menu && !menu) {
             return;
         }
@@ -473,14 +473,14 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
        that a future opt-in whose orders AREN'T masked cannot quietly become an info leak.
 
        On the base strategy so it holds in every phase. */
-    PhaseStrategy.prototype.syncDeclaredAreas = function (this: PhaseStrategy, ship: Any) {
+    PhaseStrategy.prototype.syncDeclaredAreas = function (this: PhaseStrategy, ship: Ship) {
         if (!ship || !ship.systems) return;
         if (!window.gamedata.isMyorMyTeamShip(ship)) return;
 
         let icon = this.shipIconContainer.getByShip(ship);
         if (!icon) return;
 
-        ship.systems.forEach(function (system: Weapon) {
+        getSystemArray(ship).forEach(function (system: ShipSystem) { // any system; only some have getDeclaredArea
             if (typeof system.getDeclaredArea !== 'function') return;
 
             let spec = system.getDeclaredArea();
@@ -602,7 +602,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
        two are maxed: the owner gets the live figure, the opponent gets the committed one, and
        neither can see a field that is not really there. Same shape as Stage 18's D47 and for the
        same reason - a derived figure with a MASKED input needs a published twin, not a wider mask. */
-    PhaseStrategy.getStowedEdfRadius = function (ship: Any) {
+    PhaseStrategy.getStowedEdfRadius = function (ship: Ship) {
         if (!ship || !ship.systems) return 0;
         let best = 0;
         for (const bay of valuesOf(ship.systems)) {
@@ -629,7 +629,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         return best;
     };
 
-    PhaseStrategy.getEdfRadiusForShip = function (ship: Any) {
+    PhaseStrategy.getEdfRadiusForShip = function (ship: Ship) {
         if (!ship || !ship.systems) return 0;
 
         let power = (window.shipManager && window.shipManager.power) ? window.shipManager.power : null;
@@ -654,7 +654,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
 
     /* Does this unit mount an Energy Draining Field at all? Only used as the gate in
        onSystemDataChanged for the events that carry no system - see the note there. */
-    PhaseStrategy.shipCarriesEdf = function (ship: Any) {
+    PhaseStrategy.shipCarriesEdf = function (ship: Ship) {
         if (!ship || !ship.systems) return false;
         for (const system of valuesOf(ship.systems)) {
             if (system && system.name === 'EnergyDrainingField') return true;
@@ -924,7 +924,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     PhaseStrategy.prototype.onShipsClicked = function (this: PhaseStrategy, ships: Any, payload: Any) {
 
         // Filter out ships that are not yours or your team's + are stealth ships + not detected + not deployed yet.
-        const filteredShips = ships.filter((ship: Any) =>
+        const filteredShips = ships.filter((ship: Ship) =>
             !(window.shipManager.shouldBeHidden(ship))
         );
 
@@ -976,7 +976,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         }
     };
 
-    PhaseStrategy.prototype.onShipRightClicked = function (this: PhaseStrategy, ship: Any) {
+    PhaseStrategy.prototype.onShipRightClicked = function (this: PhaseStrategy, ship: Ship) {
 
         if (window.shipManager.shouldBeHidden(ship)) return;  //Stealth equipped and undetected enemy, or not deployed yet - DK May 2025
 
@@ -992,7 +992,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         this.shipWindowManager.open(ship);
     };
 
-    PhaseStrategy.prototype.onShipClicked = function (this: PhaseStrategy, ship: Any, payload: Any) {//30 June 2024 - DK - Added for Ally targeting.
+    PhaseStrategy.prototype.onShipClicked = function (this: PhaseStrategy, ship: Ship, payload: Any) {//30 June 2024 - DK - Added for Ally targeting.
         if (window.shipManager.shouldBeHidden(ship)){
             if(window.weaponManager.hasHexWeaponsSelected()){
                 window.weaponManager.targetHex(this.selectedShip, payload.hex);
@@ -1022,7 +1022,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         }
     };
 
-    PhaseStrategy.prototype.selectShip = function (this: PhaseStrategy, ship: Any, payload: Any) {
+    PhaseStrategy.prototype.selectShip = function (this: PhaseStrategy, ship: Ship, payload: Any) {
         this.setSelectedShip(ship);
         this.showAppropriateHighlight();
         this.showAppropriateEW();
@@ -1037,11 +1037,11 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     //targetShip instead. Phases with a tighter rule override this (MovementPhaseStrategy).
     //Exists so programmatic selection - onScrollToShip, which has no map click to push
     //through onShipClicked - obeys the same rule the player would hit on the board.
-    PhaseStrategy.prototype.canSelectShip = function (this: PhaseStrategy, ship: Any) {
+    PhaseStrategy.prototype.canSelectShip = function (this: PhaseStrategy, ship: Ship) {
         return this.gamedata.isMyShip(ship);
     };
 
-    PhaseStrategy.prototype.setSelectedShip = function (this: PhaseStrategy, ship: Any) {
+    PhaseStrategy.prototype.setSelectedShip = function (this: PhaseStrategy, ship: Ship) {
         if (window.$(".confirm").length > 0) return;
 
         if (this.selectedShip) {
@@ -1076,7 +1076,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     /* keepWeapons: leave gamedata.selectedSystems alone. Passed ONLY by setSelectedShip when the
        ship being selected is the one already selected - see the note there. Every other caller
        omits it and gets the original clear-everything behaviour. */
-    PhaseStrategy.prototype.deselectShip = function (this: PhaseStrategy, ship: Any, keepWeapons: Any) {
+    PhaseStrategy.prototype.deselectShip = function (this: PhaseStrategy, ship: Ship, keepWeapons: Any) {
         this.shipIconContainer.getById(ship.id).setSelected(false);
 
         if (!keepWeapons) {
@@ -1135,7 +1135,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         if (changed && window.webglScene && window.webglScene.requestRender) window.webglScene.requestRender();
     };
 
-    PhaseStrategy.prototype.targetShip = function (this: PhaseStrategy, ship: Any, payload: Any) {
+    PhaseStrategy.prototype.targetShip = function (this: PhaseStrategy, ship: Ship, payload: Any) {
         let menu = new window.ShipTooltipMenu(this.selectedShip, ship, this.gamedata.turn);
         this.showShipTooltip(ship, payload, menu, false);
     };
@@ -1246,7 +1246,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         // Filter out ships that are not visible or shouldn't show tooltips
         if (window.gamedata.showLoS) mathlib.showLoS(this._startHexRuler, payload.hex)
 
-        const visibleShips = ships.filter((ship: Any) => {
+        const visibleShips = ships.filter((ship: Ship) => {
             if (window.shipManager.shouldBeHidden(ship)) return false;  //Enemy, stealth equipped and undetected, or not deployed yet - DK May 2025
             return true;
         });
@@ -1311,12 +1311,12 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         if (window.webglScene) window.webglScene.requestRender();
     };
 
-    PhaseStrategy.prototype.showShipEW = function (this: PhaseStrategy, ship: Any) {
+    PhaseStrategy.prototype.showShipEW = function (this: PhaseStrategy, ship: Ship) {
         this.shipIconContainer.getByShip(ship).showEW();
         this.ewIconContainer.showForShip(ship);
     };
 
-    PhaseStrategy.prototype.hideShipEW = function (this: PhaseStrategy, ship: Any) {
+    PhaseStrategy.prototype.hideShipEW = function (this: PhaseStrategy, ship: Ship) {
         this.shipIconContainer.getByShip(ship).hideEW();
         this.ewIconContainer.hide();
     };
@@ -1381,7 +1381,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         // Mobile/Tablet specific logic: Highlight ships (shows direction sprites) when tooltip is shown
         // Only if not 'hide' (i.e. persistent tooltip from click/tap), to avoid highlighting on spurious touches/scrolling
         if (!hide && window.matchMedia("(pointer: coarse)").matches) {
-            ships.forEach((ship: Any) => {
+            ships.forEach((ship: Ship) => {
                 this.shipIconContainer.getByShip(ship).setHighlighted(true);
             });
         }
@@ -1583,7 +1583,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         this.drawMovementUI(this.selectedShip);
     };
 
-    PhaseStrategy.prototype.drawMovementUI = function (this: PhaseStrategy, ship: Any) {
+    PhaseStrategy.prototype.drawMovementUI = function (this: PhaseStrategy, ship: Ship) {
         if (window.gamedata.waiting) return;
 
         let drawn = window.UI.shipMovement.drawShipMovementUI(ship, new window.ShipMovementCallbacks(ship, this.onShipMovementChanged.bind(this)));
@@ -1878,11 +1878,11 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     };
 
     PhaseStrategy.prototype.onShowFriendlyEW = function (this: PhaseStrategy, payload: Any) {
-        showGlobalEW.call(this, window.gamedata.ships.filter(function (ship: Any) { return window.gamedata.isMyOrTeamOneShip(ship) }), payload);
+        showGlobalEW.call(this, window.gamedata.ships.filter(function (ship: Ship) { return window.gamedata.isMyOrTeamOneShip(ship) }), payload);
     };
 
     PhaseStrategy.prototype.onShowEnemyEW = function (this: PhaseStrategy, payload: Any) {
-        showGlobalEW.call(this, window.gamedata.ships.filter(function (ship: Any) { return !window.gamedata.isMyOrTeamOneShip(ship) }), payload);
+        showGlobalEW.call(this, window.gamedata.ships.filter(function (ship: Ship) { return !window.gamedata.isMyOrTeamOneShip(ship) }), payload);
     };
 
     PhaseStrategy.prototype.showAppropriateEW = function (this: PhaseStrategy) {
@@ -1913,7 +1913,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         if (payload.up) {
             this.showAppropriateEW();
         } else {
-            ships.forEach(function (this: PhaseStrategy, ship: Any) {
+            ships.forEach(function (this: PhaseStrategy, ship: Ship) {
                 let icon = this.shipIconContainer.getById(ship.id);
                 this.ewIconContainer.showByShip(ship);
                 icon.showEW();
@@ -2145,11 +2145,11 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     };
 
     PhaseStrategy.prototype.onToggleFriendlyBallisticLines = function (this: PhaseStrategy, payload: Any) {
-        toggleBallisticLines.call(this, window.gamedata.ships.filter(function (ship: Any) { return window.gamedata.isMyOrTeamOneShip(ship) }), payload);
+        toggleBallisticLines.call(this, window.gamedata.ships.filter(function (ship: Ship) { return window.gamedata.isMyOrTeamOneShip(ship) }), payload);
     };
 
     PhaseStrategy.prototype.onToggleEnemyBallisticLines = function (this: PhaseStrategy, payload: Any) {
-        toggleBallisticLines.call(this, window.gamedata.ships.filter(function (ship: Any) { return !window.gamedata.isMyOrTeamOneShip(ship) }), payload);
+        toggleBallisticLines.call(this, window.gamedata.ships.filter(function (ship: Ship) { return !window.gamedata.isMyOrTeamOneShip(ship) }), payload);
     };
 
     PhaseStrategy.prototype.onShowAllBallistics = function (this: PhaseStrategy, payload: Any) {
@@ -2157,11 +2157,11 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     };
 
     PhaseStrategy.prototype.onShowFriendlyBallistics = function (this: PhaseStrategy, payload: Any) {
-        showAllBallisticLines.call(this, window.gamedata.ships.filter(function (ship: Any) { return window.gamedata.isMyOrTeamOneShip(ship) }), payload);
+        showAllBallisticLines.call(this, window.gamedata.ships.filter(function (ship: Ship) { return window.gamedata.isMyOrTeamOneShip(ship) }), payload);
     };
 
     PhaseStrategy.prototype.onShowEnemyBallistics = function (this: PhaseStrategy, payload: Any) {
-        showAllBallisticLines.call(this, window.gamedata.ships.filter(function (ship: Any) { return !window.gamedata.isMyOrTeamOneShip(ship) }), payload);
+        showAllBallisticLines.call(this, window.gamedata.ships.filter(function (ship: Ship) { return !window.gamedata.isMyOrTeamOneShip(ship) }), payload);
     };
 
     PhaseStrategy.prototype.onToggleLoS = function (this: PhaseStrategy, payload: Any) {

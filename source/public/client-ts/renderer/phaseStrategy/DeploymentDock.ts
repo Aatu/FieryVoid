@@ -59,7 +59,7 @@ export function createDeploymentDock() {
     }
 
     // True if any LCV rail on $ship currently holds a pending deploy-dock LCV.
-    function shipHasDeployDockedLcv(ship?: Any) {
+    function shipHasDeployDockedLcv(ship: Ship) {
         if (!ship || !Array.isArray(ship.systems)) return false;
         return ship.systems.some(function (sys: ShipSystem) {
             return isLCVRailSys(sys)
@@ -90,9 +90,9 @@ export function createDeploymentDock() {
     // Used by shipHasOpenableDockDialog (Issue 7) so the button surfaces even
     // for fully-loaded hangars (the dialog still needs to expose docked-flight
     // un-checking on those).
-    function collectAllHangars(ship?: Any) {
+    function collectAllHangars(ship: Ship) {
         let out: Any[] = [];
-        ship.systems.forEach(function (sys: Any) {
+        getSystemArray(ship).forEach(function (sys: Any) {
             if (!sys || !isDockHangar(sys)) return;
             if (window.shipManager.systems.isDestroyed(ship, sys)) return;
             out.push(sys);
@@ -106,9 +106,9 @@ export function createDeploymentDock() {
     // reclaimable (for re-planning an already-queued flight).
     // $extraReserved (optional): {hangarId: boxes} already promised to other flights by a PLAN that has
     // not been queued - see planFlightsIntoCarrier.
-    function collectUsableHangars(ship?: Any, reclaimFlightId?: Any, extraReserved?: Any) {
+    function collectUsableHangars(ship: Ship, reclaimFlightId?: Any, extraReserved?: Any) {
         let out: Any[] = [];
-        ship.systems.forEach(function (sys: Any) {
+        getSystemArray(ship).forEach(function (sys: Any) {
             if (!sys || !isDockHangar(sys)) return;
             if (window.shipManager.systems.isDestroyed(ship, sys)) return;
             let free = hangarFreeBoxes(sys, reclaimFlightId) - ((extraReserved && extraReserved[sys.id]) || 0);
@@ -224,7 +224,7 @@ export function createDeploymentDock() {
     // shipManager.getShipPosition can throw if the ship has no movement entries.
     // BuyingGamePhase seeds every unit with one, but be defensive — a malformed
     // ship row shouldn't take out the whole dock-eligibility check.
-    function safeShipPosition(ship?: Any) {
+    function safeShipPosition(ship: Ship) {
         try { return window.shipManager.getShipPosition(ship); }
         catch (e) { return null; }
     }
@@ -726,7 +726,7 @@ export function createDeploymentDock() {
     // un-docked and left for the player to place.
 
     // May $carrier's bays hold $ship from the start of the battle? Returns the bay, or null.
-    function freeBayForShipDeploy(carrier: Ship, ship?: Any) {
+    function freeBayForShipDeploy(carrier: Ship, ship: Ship) {
         if (!carrier || !ship || ship.flight || ship.mine || carrier.flight) return null;
         if (!window.gamedata.isMyShip(carrier) || !Array.isArray(carrier.systems)) return null;
         if (window.gamedata.isTerrain && window.gamedata.isTerrain(carrier.shipSizeClass, carrier.userid)) return null;

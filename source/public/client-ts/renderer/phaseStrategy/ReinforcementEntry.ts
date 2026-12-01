@@ -59,7 +59,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { HexCoord } from '../../types/geometry';
 import type { Ship } from '../../model/ship';
-import { valuesOf } from '../../model/accessors';
+import { firstOf, valuesOf } from '../../model/accessors';
 type Any = any;
 
 export function createReinforcementEntry() {
@@ -128,7 +128,7 @@ export function createReinforcementEntry() {
        it is signalled rather than aimed, and it belongs to nobody. gateCandidates() below is its
        list; this one is "whose drive can I spend?". Merging them would put a gate in front of the
        hex picker. */
-    function canOpen(ship?: Any) {
+    function canOpen(ship: Ship) {
         if (!ship || !ship.systems) return false;
         if (window.gamedata.isJumpGate(ship)) return false;
 
@@ -140,7 +140,7 @@ export function createReinforcementEntry() {
        through a wrecked drive, while every later resolution re-reads the engine off a fresh ship
        object and only wants the same system back. (Pre-battle damage can destroy a Jump Engine
        before turn 1, so "destroyed" is reachable on a unit that has never been shot at.) */
-    function arrivalEngineOf(ship?: Any, checkDestroyed?: Any) {
+    function arrivalEngineOf(ship: Ship, checkDestroyed?: Any) {
         if (!ship || !ship.systems) return null;
 
         for (const s of valuesOf(ship.systems)) {
@@ -152,7 +152,7 @@ export function createReinforcementEntry() {
         return null;
     }
 
-    function jumpEngineOf(ship?: Any) {
+    function jumpEngineOf(ship: Ship) {
         return arrivalEngineOf(ship, false);
     }
 
@@ -181,7 +181,7 @@ export function createReinforcementEntry() {
        the ones from earlier turns are history. While Initial Orders are open the only current-turn
        order that can be here is one THIS client just made - TacGamedata::hideSystemFireOrders
        strips every phase-1 ballistic order from every payload, its author's included. */
-    function declarationOn(ship?: Any) {
+    function declarationOn(ship: Ship) {
         let engine = jumpEngineOf(ship);
         if (!engine || !Array.isArray(engine.fireOrders)) return null;
 
@@ -198,7 +198,7 @@ export function createReinforcementEntry() {
     /* Every exit this player has declared this turn, as {ship, order} pairs. */
     function declarations() {
         let out: Any[] = [];
-        myHyperspaceUnits().forEach(function (ship: Any) {
+        myHyperspaceUnits().forEach(function (ship: Ship) {
             let order = declarationOn(ship);
             if (order) out.push({ ship: ship, order: order });
         });
@@ -209,7 +209,7 @@ export function createReinforcementEntry() {
        every order the engine has ever carried with it. The manifest goes back to unassigned in the
        same breath: an exit that no longer exists cannot be ridden through, and leaving
        arrivalVia pointing at a withdrawn opener would post a manifest for nothing. */
-    function withdraw(ship?: Any) {
+    function withdraw(ship: Ship) {
         let engine = jumpEngineOf(ship);
         if (!engine || !Array.isArray(engine.fireOrders)) return;
 
@@ -392,7 +392,7 @@ export function createReinforcementEntry() {
         let plan: Any = { carrierOf: {}, evicted: [], hosts: hosts };
         let aboard: Any = {};
 
-        ticked.forEach(function (ship: Any) {
+        ticked.forEach(function (ship: Ship) {
             let pick = pickOf(ship);
             if (pick === null) return;
 
@@ -494,7 +494,7 @@ export function createReinforcementEntry() {
         let leaving = waiting.filter(ridingOut);
         if (leaving.length === 0) return [];
 
-        let left = waiting.filter(function (ship: Any) { return !ridingOut(ship); });
+        let left = waiting.filter(function (ship: Ship) { return !ridingOut(ship); });
         if (left.some(canOpen)) return [];
         if (anyLiveGate()) return [];
         //Stage H5 - a ship holding its exit open this turn may hold it for the next wave too. As loose
@@ -621,7 +621,7 @@ export function createReinforcementEntry() {
      *
      * ⚠️ Like every reader in this file, these take a LIVE ship object and re-read it - see _openerId. */
 
-    function heldExitOn(ship?: Any) {
+    function heldExitOn(ship: Ship) {
         if (!ship || !window.gamedata.isMyShip(ship) || window.shipManager.isDestroyed(ship)) return null;
         //Guarded: harnesses drive this module against a stubbed shipManager.movement.
         if (typeof window.shipManager.movement.getMaintainableExitHeldBy !== 'function') return null;
@@ -629,20 +629,20 @@ export function createReinforcementEntry() {
     }
 
     //This turn's Maintain declaration, on whichever of the ship's drives made it.
-    function heldExitMaintained(ship?: Any) {
+    function heldExitMaintained(ship: Ship) {
         return typeof window.shipManager.power.isMaintainingVortex === 'function' && window.shipManager.power.isMaintainingVortex(ship);
     }
 
     //Could Maintain be declared on it at all this turn? False on a young race's four-turn cap turn, out
     //of range, or with the drive offline - JumpEngine.canMaintainVortex is the single place that decides.
-    function heldExitMaintainable(ship?: Any) {
+    function heldExitMaintainable(ship: Ship) {
         for (const s of valuesOf(ship.systems)) {
             if (s && s.name === 'jumpEngine' && typeof s.canMaintainVortex === 'function' && s.canMaintainVortex()) return true;
         }
         return false;
     }
 
-    function heldExitTakesAWave(ship?: Any) {
+    function heldExitTakesAWave(ship: Ship) {
         return !!heldExitOn(ship) && heldExitMaintained(ship);
     }
 
@@ -777,7 +777,7 @@ export function createReinforcementEntry() {
         if (!onMap(hex)) return "A jump point cannot be opened off the map.";
 
         let opener = openerShip();
-        return window.weaponManager.getVortexHexBlock(opener, jumpEngineOf(opener), hex);
+        return window.weaponManager.getVortexHexBlock(opener as Ship, jumpEngineOf(opener as Ship), hex); // TYPE-ODDITY: null when there is no opener (as legacy passed it)
     }
 
     /* Is this hex inside the playing area? The server re-derives the same bounds from
@@ -956,7 +956,7 @@ export function createReinforcementEntry() {
            ⚠️ AND NOT WHEN A GATE IS LISTED (Stage 8). With a doorway standing there is a second
            real answer, so the shortcut would be choosing for the player - and it would choose the
            harder-to-reverse of the two. The same goes for a ship holding its exit open (Stage H5). */
-        if (gates.length === 0 && held.length === 0 && candidates.length === 1 && !declarationOn(candidates[0])) {
+        if (gates.length === 0 && held.length === 0 && candidates.length === 1 && !declarationOn(firstOf(candidates))) {
             activate(candidates[0]);
             return;
         }
@@ -1336,7 +1336,7 @@ export function createReinforcementEntry() {
              the ship out of range of its doorway, or the drive offline.
 
        ⚠️ manifest FALSE, as on the gate's open row: the primary button already IS the manifest. */
-    function heldExitRow(ship?: Any) {
+    function heldExitRow(ship: Ship) {
         let takesAWave = heldExitTakesAWave(ship);
         let riders = manifestOf(ship.id).length;
 
@@ -1369,7 +1369,7 @@ export function createReinforcementEntry() {
        Each says which state it is in, in the same words the group above uses: riding somebody's
        doorway, or nothing yet. */
     function passengerRowsHtml() {
-        let passengers = myHyperspaceUnits().filter(function (ship: Any) { return !canOpen(ship); });
+        let passengers = myHyperspaceUnits().filter(function (ship: Ship) { return !canOpen(ship); });
         if (passengers.length === 0) return '';
 
         let rows = passengers.map(function (ship: Ship) {
@@ -1458,7 +1458,7 @@ export function createReinforcementEntry() {
             });
         }
 
-        function canEverDock(ship?: Any) {
+        function canEverDock(ship: Ship) {
             if (legacy) return true;
             return potentialHosts.some(function (host) { return canHost(host, ship); });
         }
@@ -1467,7 +1467,7 @@ export function createReinforcementEntry() {
            spinner took half the box, so it is hidden - tactical.css). A <span> and NOT a <label>: a label's
            control is its FIRST labelable descendant, and a <button> is one, so clicking the word "Speed"
            would have clicked the minus. */
-        function speedControlHtml(ship?: Any) {
+        function speedControlHtml(ship: Ship) {
             let id = ship.id;
             return '<span class="reinforcementSpeedPick" title="The speed it comes out of hyperspace at">Speed:'
                 + '<button type="button" class="reinforcementSpeedStep" data-shipid="' + id + '" data-step="-1"'
@@ -1558,13 +1558,13 @@ export function createReinforcementEntry() {
         //explicit Cancel would only be ambiguous about whether it undid the declaration too.
         window.$(".confirmcancel", e).remove();
 
-        function riderBox(ship?: Any)      { return window.$(".reinforcementRider[value='" + ship.id + "']", e); }
-        function hangarSelect(ship?: Any)  { return window.$(".reinforcementHangar[data-shipid='" + ship.id + "']", e); }
-        function pickOf(ship?: Any) {
+        function riderBox(ship: Ship)      { return window.$(".reinforcementRider[value='" + ship.id + "']", e); }
+        function hangarSelect(ship: Ship)  { return window.$(".reinforcementHangar[data-shipid='" + ship.id + "']", e); }
+        function pickOf(ship: Ship) {
             let v = hangarSelect(ship).attr("data-picked");
             return (v === undefined || v === '') ? null : v;
         }
-        function setPick(ship?: Any, v?: Any) { hangarSelect(ship).attr("data-picked", (v === null || v === undefined) ? '' : String(v)); }
+        function setPick(ship: Ship, v?: Any) { hangarSelect(ship).attr("data-picked", (v === null || v === undefined) ? '' : String(v)); }
 
         /* The ticks and picks as they stand, handed to planManifestHangars. ($pretendId, $pretendHost) plans
            ONE rider as if it were ticked and had picked that carrier: the question each dropdown option asks
@@ -1586,7 +1586,7 @@ export function createReinforcementEntry() {
             let notes: Any[] = [];
 
             if (plan.evicted.length > 0) {
-                plan.evicted.forEach(function (ship: Any) {
+                plan.evicted.forEach(function (ship: Ship) {
                     if (legacy) {
                         riderBox(ship).prop('checked', false);
                         notes.push('<b>' + ship.name + '</b> no longer fits aboard ' + opener.name
@@ -1604,7 +1604,7 @@ export function createReinforcementEntry() {
             let carrying: Any = {};
             Object.keys(plan.carrierOf).forEach(function (id) { carrying[String(plan.carrierOf[id].id)] = true; });
 
-            riders.forEach(function (ship: Any) {
+            riders.forEach(function (ship: Ship) {
                 let isTicked = riderBox(ship).is(':checked');
                 let host = plan.carrierOf[ship.id] || null;
                 let $sel = hangarSelect(ship);

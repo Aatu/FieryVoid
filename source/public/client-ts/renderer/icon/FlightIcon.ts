@@ -15,6 +15,7 @@ import type { ThreeObject } from '../../types/three';
 import type { ShipIcon, ShipIconConstructor } from './ShipIcon';
 import type { Ship } from '../../model/ship';
 import type { Fighter as FighterCraft } from '../../model/shipSystem';
+import { getFighters } from '../../model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -30,7 +31,7 @@ export interface FlightIcon extends ShipIcon {
 }
 
 export interface FlightIconConstructor {
-    new (ship: Any, scene: ThreeObject): FlightIcon;
+    new (ship: Ship, scene: ThreeObject): FlightIcon;
     prototype: FlightIcon;
 }
 
@@ -38,18 +39,18 @@ export function createFlightIcon(ShipIcon: ShipIconConstructor): FlightIconConst
 
     const FIGHTER_SPRITE_SIZE = 34;
 
-    const FlightIcon = function FlightIcon(this: FlightIcon, ship: Any, scene: ThreeObject) {
+    const FlightIcon = function FlightIcon(this: FlightIcon, ship: Ship, scene: ThreeObject) {
         this.fighters = consumeFighters.call(this, ship);
         this.fighterSprites = [];
         this.fighterObject = new window.THREE.Object3D();
 
-        (window.ShipIcon as unknown as (this: FlightIcon, ship: Any, scene: ThreeObject) => void).call(this, ship, scene);
+        (window.ShipIcon as unknown as (this: FlightIcon, ship: Ship, scene: ThreeObject) => void).call(this, ship, scene);
         this.size = FIGHTER_SPRITE_SIZE;
     } as unknown as FlightIconConstructor;
 
     FlightIcon.prototype = Object.create(ShipIcon.prototype);
 
-    FlightIcon.prototype.consumeShipdata = function (this: FlightIcon, ship: Any) {
+    FlightIcon.prototype.consumeShipdata = function (this: FlightIcon, ship: Ship) {
         window.ShipIcon.prototype.consumeShipdata.call(this, ship);
         this.fighters = consumeFighters.call(this, ship);
     };
@@ -166,8 +167,8 @@ export function createFlightIcon(ShipIcon: ShipIconConstructor): FlightIconConst
         sprite.setPosition(position);
     }
 
-    function consumeFighters(this: FlightIcon, ship: Any): Fighter[] {
-        return ship.systems.map(function (fighter: FighterCraft) {
+    function consumeFighters(this: FlightIcon, ship: Ship): Fighter[] {
+        return getFighters(ship).map(function (fighter: FighterCraft) {
             return {
                 id: fighter.id,
                 imagePath: fighter.imagePath,

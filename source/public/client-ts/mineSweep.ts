@@ -75,7 +75,7 @@ return {
 	},
 
 	/* This turn's state for one unit - all of it is dropped when the turn changes. */
-	state: function state(ship?: Any) {
+	state: function state(ship: Ship) {
 		let turn = Number(window.gamedata.turn);
 		if (window.mineSweep.turn !== turn) {
 			window.mineSweep.turn = turn;
@@ -92,7 +92,7 @@ return {
 
 	/* Does this unit sweep as it moves? It can (canSweep), and the player has put it in Minesweeping
 	   Mode. A unit that does not never asks, and plots exactly as before. */
-	isSweeper: function isSweeper(ship?: Any) {
+	isSweeper: function isSweeper(ship: Ship) {
 		return window.mineSweep.canSweep(ship) && window.mineSweep.state(ship).mode === true;
 	},
 
@@ -150,7 +150,7 @@ return {
 	/* The icon's click: on or off, while the unit has not yet moved into a hex (getModeState), so
 	   there is never anything already plotted to sweep, or waiting to be sent. Returns whether
 	   anything changed. */
-	toggleMode: function toggleMode(ship?: Any) {
+	toggleMode: function toggleMode(ship: Ship) {
 		let state = window.mineSweep.getModeState(ship);
 		if (state !== 'off' && state !== 'on') return false;
 
@@ -176,13 +176,13 @@ return {
 
 	/* Locked from the moment a request leaves, because the server may make those hexes final before
 	   its answer arrives; the answer then shrinks the lock to what is final. */
-	lockedHexes: function lockedHexes(ship?: Any) {
+	lockedHexes: function lockedHexes(ship: Ship) {
 		let st = window.mineSweep.state(ship);
 		return Math.max(st.final, st.sent);
 	},
 
 	/* Index in ship.movement of the last locked row, or -1 when nothing is locked. */
-	lockIndex: function lockIndex(ship?: Any) {
+	lockIndex: function lockIndex(ship: Ship) {
 		if (!window.mineSweep.isLive()) return -1; //switched off: nothing binds, a step swept before included
 		if (!window.gamedata || Number(window.gamedata.gamephase) !== 2 || !ship) return -1;
 		let locked = window.mineSweep.lockedHexes(ship);
@@ -199,7 +199,7 @@ return {
 		return index >= 0 && ship.movement.length - 1 <= index;
 	},
 
-	hasLockedRows: function hasLockedRows(ship?: Any) {
+	hasLockedRows: function hasLockedRows(ship: Ship) {
 		return window.mineSweep.lockIndex(ship) >= 0;
 	},
 
@@ -218,7 +218,7 @@ return {
 
 	/* Every plotted action and every undo, through MovementPhaseStrategy.onShipMovementChanged. Undo
 	   never sends anything: a step taken back before its request left was never asked about. */
-	onMovementChanged: function onMovementChanged(ship?: Any, strategy?: Any) {
+	onMovementChanged: function onMovementChanged(ship: Ship, strategy?: Any) {
 		if (strategy) window.mineSweep.strategy = strategy;
 		if (window.mineSweep.interrupting || !ship) return;
 		if (!window.mineSweep.isSweeper(ship)) return;
@@ -494,7 +494,7 @@ return {
 	},
 
 	/* The passive notice (feedback: informational messages fade on their own and take no clicks). */
-	notify: function notify(ship?: Any, count?: Any) {
+	notify: function notify(ship: Ship, count?: Any) {
 		let text = (ship.name || "A unit") + " detected " + (count === 1 ? "a mine" : count + " mines") + " - its move stops there.";
 		if (window.savedOrders && typeof window.savedOrders.showNotice === "function") window.savedOrders.showNotice(text);
 	},
@@ -512,7 +512,7 @@ return {
 		if (window.savedOrders && typeof window.savedOrders.showNotice === "function") {
 			window.savedOrders.showNotice("Live mine sweeping is switched off - mines a unit finds now show when it commits.");
 		}
-		window.gamedata.getMyActiveShips().forEach(function (ship: Any) {
+		window.gamedata.getMyActiveShips().forEach(function (ship: Ship) {
 			window.webglScene.customEvent("ShipMovementChanged", { ship: ship });
 		});
 
@@ -527,7 +527,7 @@ return {
 	   notice so the player can react. That includes a find on the last hex: the unit can still turn
 	   or pivot there. */
 	readyToCommit: function readyToCommit(proceed?: Any) {
-		window.gamedata.getMyActiveShips().forEach(function (ship: Any) {
+		window.gamedata.getMyActiveShips().forEach(function (ship: Ship) {
 			if (window.mineSweep.isSweeper(ship) && window.mineSweep.hexRows(ship).length > window.mineSweep.state(ship).final) {
 				window.mineSweep.pending[String(ship.id)] = true;
 			}

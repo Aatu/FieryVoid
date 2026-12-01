@@ -327,7 +327,7 @@ export function createSelectFromShips(): HexPickerConstructor {
          - the sheet (touch): a TAP in a sticky phase drills down - the card replaces the list inside
            the sheet (D9). A press is only the preview, which stays where it was.
        showShipTooltip only honours a dock from the picker that is open right now. */
-    HexPicker.prototype.rowPayload = function (this: HexPicker, ship?: Any, activating?: Any) {
+    HexPicker.prototype.rowPayload = function (this: HexPicker, ship: Ship, activating?: Any) {
         let keepOpen = !!(this.phaseStrategy && typeof this.phaseStrategy.keepsSelectFromShipsOpen === 'function'
             && this.phaseStrategy.keepsSelectFromShipsOpen());
         let dock: Any = { picker: this, shipId: ship.id };
@@ -373,7 +373,7 @@ export function createSelectFromShips(): HexPickerConstructor {
         if (condition === false || condition === 0 || condition === null) return;
     };
 
-    HexPicker.prototype.update = function (this: HexPicker, ship?: Any, selectedShip?: Any) {
+    HexPicker.prototype.update = function (this: HexPicker, ship: Ship, selectedShip?: Any) {
 
     };
 
@@ -588,7 +588,7 @@ export function createSelectFromShips(): HexPickerConstructor {
     // actually worth knowing in a stacked hex. null (rendered as an em dash) for anything
     // with no group of its own; see SimultaneousMovementRule.getMovementGroup, which is
     // also what the movement-phase map badge numbers itself from.
-    function iniOrderOf(ship?: Any) {
+    function iniOrderOf(ship: Ship) {
         return window.SimultaneousMovementRule.getMovementGroup(ship);
     }
 
@@ -687,7 +687,7 @@ export function createSelectFromShips(): HexPickerConstructor {
        Part of the run key, so two rows only collapse when they would render the same.
        ⚠️ Null-safe and fail-closed (trap 1): a throw here would take the whole picker down, so any
        read that fails simply draws no badge. */
-    function stateBadges(ship?: Any, selectedShip?: Any, category?: Any, masked?: Any) {
+    function stateBadges(ship: Ship, selectedShip?: Any, category?: Any, masked?: Any) {
         let badges: Any[] = [];
         let phase = Number(window.gamedata.gamephase);
         if (category === 'terrain' || (phase !== 1 && phase !== 3 && phase !== 5)) return badges;
@@ -766,7 +766,7 @@ export function createSelectFromShips(): HexPickerConstructor {
 
     function buildModel(this: HexPicker) {
         let selectedShip = this.phaseStrategy ? this.phaseStrategy.selectedShip : null;
-        let descriptors = this.ships.map(function (ship: Any) {
+        let descriptors = this.ships.map(function (ship: Ship) {
             return describe(ship, selectedShip);
         });
 
@@ -1385,7 +1385,7 @@ export function createSelectFromShips(): HexPickerConstructor {
         return row;
     }
 
-    HexPicker.prototype.activateShip = function (this: HexPicker, ship?: Any) {
+    HexPicker.prototype.activateShip = function (this: HexPicker, ship: Ship) {
         if (window.gamedata.gamephase === -1) {
             if (this.phaseStrategy.selectedShip) {
                 this.phaseStrategy.deselectShip(this.phaseStrategy.selectedShip);
@@ -1693,7 +1693,7 @@ export function createSelectFromShips(): HexPickerConstructor {
     // targeting tooltip that a click puts up (showShipTooltip with hide=false), and kill
     // it the moment the cursor left the row. Touch is safe because pointerup runs BEFORE
     // the click that would create such a tooltip.
-    HexPicker.prototype.endTouchPreview = function (this: HexPicker, ship?: Any) {
+    HexPicker.prototype.endTouchPreview = function (this: HexPicker, ship: Ship) {
         //Ignore a STALE end. Dragging a finger from one row to the next can deliver row A's
         //pointerleave after row B's pointerdown has already started B's preview, and tearing
         //down then would cancel the preview that just began — or, with the highlight reset

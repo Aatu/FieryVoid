@@ -1,3 +1,4 @@
+import type { Ship } from '../model/ship';
 // --- The legacy file's header ---
 /* OFFICERS_PLAN.md Stage 37 - the menu the Lucky Captain button opens on the player's own ship, from its Initial Orders tooltip and its Firing-phase
    one: his four once-per-battle feats ("He may not perform more than one in any given turn") in the rules' order (officers.LUCKY_FEATS) - feat 2, one
@@ -76,7 +77,7 @@ export function createLuckyPicker() {
     }
 
     //why a feat cannot be picked now - its chip - or null when it can
-    function stateChip(ship?: Any, entry?: Any, ability?: Any) {
+    function stateChip(ship: Ship, entry?: Any, ability?: Any) {
         let spent = window.officers.luckySpent(entry, ability.id);
         if (spent) return 'used, turn ' + spent.turn;
         if (window.officers.luckyPhaseAbilities().indexOf(ability.id) === -1) return window.gamedata.gamephase == 1 ? 'firing phase' : 'initial orders';
@@ -89,7 +90,7 @@ export function createLuckyPicker() {
     }
 
     //what a row says: the feat's line, and for a disengage the board's answer (the server's)
-    function noteFor(ship?: Any, ability?: Any) {
+    function noteFor(ship: Ship, ability?: Any) {
         if (ability.id !== 'disengage' || window.gamedata.gamephase != 1) return ability.note;
         let state = window.officers.luckyDisengage(ship);
         if (!state) return ability.note;
@@ -112,7 +113,7 @@ export function createLuckyPicker() {
 
     /* one use's row: picked or armed (a pick taken back by clicking it again), else why not now - or, in a feat already spent ($spent, a frame's),
        "used" on the use that spent it and nothing on the others, all of them shut */
-    function useRow(ship?: Any, entry?: Any, id?: Any, choice?: Any, armed?: Any, spent?: Any, grouped?: Any) {
+    function useRow(ship: Ship, entry?: Any, id?: Any, choice?: Any, armed?: Any, spent?: Any, grouped?: Any) {
         let ability = window.officers.LUCKY_ABILITIES.filter(function (a: Any) { return a.id === id; })[0] || { id: id, name: id, note: '' };
         let mine = choice === id || armed === id;
         let chip;
@@ -126,7 +127,7 @@ export function createLuckyPicker() {
     }
 
     //a feat with several uses (feat 2): a frame - its name, when it was spent, what it means - around its uses' rows
-    function featGroup(ship?: Any, entry?: Any, feat?: Any, choice?: Any, armed?: Any) {
+    function featGroup(ship: Ship, entry?: Any, feat?: Any, choice?: Any, armed?: Any) {
         let ids = window.officers.LUCKY_FEATS[feat];
         let spent = window.officers.luckySpent(entry, ids[0]);
         let g = make('div', 'fv-missionpicker__group');
@@ -183,7 +184,7 @@ export function createLuckyPicker() {
         el.style.top = Math.round(top) + 'px';
     }
 
-    function open(ship?: Any, anchor?: Any, onDone?: Any) {
+    function open(ship: Ship, anchor?: Any, onDone?: Any) {
         close();
         if (!window.officers || !window.officers.canLucky(ship)) return;
         let el = make('div', 'fv-missionpicker fv-missionpicker--lucky');

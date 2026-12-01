@@ -63,7 +63,7 @@ return {
 	/* ---------------------------------------------------------------- the rule */
 
 	//the history entry dated `turn`, or null (at most one a turn)
-	entryOn: function entryOn(this: Any, ship?: Any, turn?: Any) {
+	entryOn: function entryOn(this: Any, ship: Ship, turn?: Any) {
 		let h = this.history(ship);
 		for (let i = 0; i < h.length; i++) {
 			if (Number(h[i].t) === Number(turn)) return h[i];
@@ -73,7 +73,7 @@ return {
 
 	/* The entries the rule reads for `turn`: the history, plus - for the owner, in the Initial Orders still open - the
 	   pending pick as an entry for the current turn. */
-	entries: function entries(this: Any, ship?: Any, turn?: Any) {
+	entries: function entries(this: Any, ship: Ship, turn?: Any) {
 		let list = this.history(ship).slice();
 		let pending = this.pending(ship);
 		if (pending && Number(turn) >= window.gamedata.turn && !this.entryOn(ship, window.gamedata.turn)) {
@@ -97,7 +97,7 @@ return {
 	     entry dated turn, !free   -> changing: no mission effects, -60 Ini, the new mission from the next turn
 	     otherwise                 -> that entry's mission and key ship
 	   Returns { m, k, changing, to }. */
-	missionOn: function missionOn(this: Any, ship?: Any, turn?: Any) {
+	missionOn: function missionOn(this: Any, ship: Ship, turn?: Any) {
 		if (turn === undefined || turn === null) turn = window.gamedata.turn;
 		let e = this.isEligible(ship) ? this.latest(this.entries(ship, turn), turn, false) : null;
 		if (!e) return { m: 'NONE', k: 0, changing: false, to: null };
@@ -106,7 +106,7 @@ return {
 	},
 
 	//what the flight had selected before `turn` (default: this turn) - history only: { m, k }
-	selected: function selected(this: Any, ship?: Any, turn?: Any) {
+	selected: function selected(this: Any, ship: Ship, turn?: Any) {
 		if (turn === undefined || turn === null) turn = window.gamedata.turn;
 		let e = this.latest(this.history(ship), turn, true);
 		return e ? { m: e.m, k: Number(e.k) || 0 } : { m: 'NONE', k: 0 };
@@ -121,16 +121,16 @@ return {
 		return turn;
 	},
 
-	isFreePick: function isFreePick(this: Any, ship?: Any) {
+	isFreePick: function isFreePick(this: Any, ship: Ship) {
 		return !!ship && this.arrivalTurn(ship) === window.gamedata.turn;
 	},
 
-	isOnBoard: function isOnBoard(ship?: Any) {
+	isOnBoard: function isOnBoard(ship: Ship) {
 		return !!ship && !window.shipManager.isDestroyed(ship) && window.shipManager.getTurnDeployed(ship) <= window.gamedata.turn;
 	},
 
 	//May this flight take a pick this turn? Own, eligible, on the board, Initial Orders, none committed yet.
-	mayPick: function mayPick(this: Any, ship?: Any) {
+	mayPick: function mayPick(this: Any, ship: Ship) {
 		if (!ship || window.gamedata.gamephase != 1) return false;
 		if (!this.isEligible(ship) || !window.gamedata.isMyShip(ship)) return false;
 		if (!this.isOnBoard(ship)) return false;
@@ -138,7 +138,7 @@ return {
 	},
 
 	//...and may the player change it now - not once their Initial Orders are committed
-	canChoose: function canChoose(this: Any, ship?: Any) {
+	canChoose: function canChoose(this: Any, ship: Ship) {
 		return !window.gamedata.waiting && this.mayPick(ship);
 	},
 
@@ -164,7 +164,7 @@ return {
 	},
 
 	//what construcGamedata sends: the pending pick when it differs from the selected mission, else null
-	claim: function claim(this: Any, ship?: Any) {
+	claim: function claim(this: Any, ship: Ship) {
 		let p = this.pending(ship);
 		if (!p || !this.mayPick(ship)) return null; //never asks `waiting`: the commit may already have set it
 		let sel = this.selected(ship);
@@ -232,7 +232,7 @@ return {
 	},
 
 	//D10 - one jinking level beyond the limit on Scout Penetration, paid in thrust as usual (client only; movement.js canJink)
-	extraJinkLevels: function extraJinkLevels(this: Any, ship?: Any) {
+	extraJinkLevels: function extraJinkLevels(this: Any, ship: Ship) {
 		if (!this.isEligible(ship)) return 0;
 		return this.missionOn(ship).m === 'SCOUT' ? this.SCOUT_JINK : 0;
 	},
@@ -257,7 +257,7 @@ return {
 	},
 
 	//⚠️ MIRROR PAIR with FighterMissions::isDefensiveIntercept (weaponManager.canInterceptBallistic)
-	isDefensiveIntercept: function isDefensiveIntercept(this: Any, ship?: Any, turn?: Any) {
+	isDefensiveIntercept: function isDefensiveIntercept(this: Any, ship: Ship, turn?: Any) {
 		if (!this.isEligible(ship)) return false;
 		return this.missionOn(ship, turn).m === 'DEFINT';
 	},
@@ -279,7 +279,7 @@ return {
 	/* ---------------------------------------------------------------- what the player reads */
 
 	//"Combat Space Patrol (Omega 1, in zone)" - the key ship only where the payload names it (own team, D8)
-	missionText: function missionText(this: Any, ship?: Any, state?: Any) {
+	missionText: function missionText(this: Any, ship: Ship, state?: Any) {
 		let label = this.getLabel(state.m);
 		if (state.m === 'CSP' && state.k) {
 			let key = window.gamedata.getShip(state.k);
@@ -296,7 +296,7 @@ return {
 
 	/* The tooltip's status line for any viewer: { text, color } or null. Yellow (the Triad's #e1b000) while changing,
 	   cyan otherwise; the owner's uncommitted pick reads "Pending". */
-	tooltipLine: function tooltipLine(this: Any, ship?: Any) {
+	tooltipLine: function tooltipLine(this: Any, ship: Ship) {
 		if (!this.isEligible(ship) || !this.isOnBoard(ship)) return null;
 		let pending = this.pending(ship);
 		if (pending && window.gamedata.isMyShip(ship)) {
@@ -310,14 +310,14 @@ return {
 	},
 
 	//the ship window's banner: { text, tone: 'warning' (changing) | 'pending' } or null
-	bannerText: function bannerText(this: Any, ship?: Any) {
+	bannerText: function bannerText(this: Any, ship: Ship) {
 		let line = this.tooltipLine(ship);
 		if (!line) return null;
 		return { text: (line.kind === 'active' ? 'Mission: ' : '') + line.text, tone: line.kind === 'changing' ? 'warning' : 'pending' };
 	},
 
 	//the tooltip button's hover line - short, so it never widens the tooltip
-	buttonInfo: function buttonInfo(ship?: Any) {
+	buttonInfo: function buttonInfo(ship: Ship) {
 		if (!ship) return 'Fighter Mission';
 		//return this.isFreePick(ship) ? 'Fighter Mission' : 'Fighter Mission (' + this.CHANGE_PENALTY + ' Ini to change)';
 		return 'Pick Mission';		

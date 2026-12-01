@@ -17,7 +17,7 @@ type Any = any;
 
 export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
-    const Reactor: Any = function Reactor(this: Any, json: Any, ship: Any) {
+    const Reactor: Any = function Reactor(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     Reactor.prototype = Object.create(target.ShipSystem.prototype);
@@ -26,7 +26,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return true;
     };
 
-    const MagGravReactor: Any = function MagGravReactor(this: Any, json: Any, ship: Any) {
+    const MagGravReactor: Any = function MagGravReactor(this: Any, json: Any, ship: Ship) {
     	Reactor.call(this, json, ship);
     };
     MagGravReactor.prototype = Object.create(Reactor.prototype);
@@ -35,7 +35,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return true;
     };
 
-    const MagGravReactorTechnical: Any = function MagGravReactorTechnical(this: Any, json: Any, ship: Any) {
+    const MagGravReactorTechnical: Any = function MagGravReactorTechnical(this: Any, json: Any, ship: Ship) {
     	Reactor.call(this, json, ship);
     };
     MagGravReactorTechnical.prototype = Object.create(Reactor.prototype);
@@ -44,7 +44,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return true;
     };
 
-    const AdvancedSingularityDrive: Any = function AdvancedSingularityDrive(this: Any, json: Any, ship: Any) {
+    const AdvancedSingularityDrive: Any = function AdvancedSingularityDrive(this: Any, json: Any, ship: Ship) {
     	Reactor.call(this, json, ship);
     };
     AdvancedSingularityDrive.prototype = Object.create(Reactor.prototype);
@@ -53,14 +53,14 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return true;
     };
 
-    const SubReactorUniversal: Any = function (this: Any, json: Any, ship: Any) {
+    const SubReactorUniversal: Any = function (this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     }
     SubReactorUniversal.prototype = Object.create(target.ShipSystem.prototype);
     SubReactorUniversal.prototype.constructor = SubReactorUniversal;
 
 
-    const Scanner: Any = function Scanner(this: Any, json: Any, ship: Any) {
+    const Scanner: Any = function Scanner(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     Scanner.prototype = Object.create(target.ShipSystem.prototype);
@@ -77,7 +77,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	}
     };
 
-    const SWScanner: Any = function SWScanner(this: Any, json: Any, ship: Any) {
+    const SWScanner: Any = function SWScanner(this: Any, json: Any, ship: Ship) {
     	Scanner.call(this, json, ship);
     };
     SWScanner.prototype = Object.create(Scanner.prototype);
@@ -86,7 +86,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return true;
     };
 
-    const AntiquatedScanner: Any = function AntiquatedScanner(this: Any, json: Any, ship: Any) {
+    const AntiquatedScanner: Any = function AntiquatedScanner(this: Any, json: Any, ship: Ship) {
     	Scanner.call(this, json, ship);
     };
     AntiquatedScanner.prototype = Object.create(Scanner.prototype);
@@ -95,7 +95,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return true;
     };
 
-    const ElintScanner: Any = function ElintScanner(this: Any, json: Any, ship: Any) {
+    const ElintScanner: Any = function ElintScanner(this: Any, json: Any, ship: Ship) {
     	Scanner.call(this, json, ship);
     };
     ElintScanner.prototype = Object.create(Scanner.prototype);
@@ -152,7 +152,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     //ceil(N/4), N = the fleet's live, deployed ships with an intact Jealous array. Mirrors
     //ElintScanner::getJealousElintQuota, which is what the server enforces.
-    ElintScanner.getJealousQuota = function (ship: Any) {
+    ElintScanner.getJealousQuota = function (ship: Ship) {
     	let count = 0;
     	ElintScanner.getFleetShips(ship).forEach(function (other: Any) {
     		if (window.shipManager.isDestroyed(other)) return;
@@ -163,7 +163,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return Math.ceil(count / 4);
     };
 
-    ElintScanner.countJealousDesignated = function (ship: Any) {
+    ElintScanner.countJealousDesignated = function (ship: Ship) {
     	let count = 0;
     	ElintScanner.getFleetShips(ship).forEach(function (other: Any) {
     		let array = ElintScanner.getJealousArray(other);
@@ -174,7 +174,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     /* May this ship be designated now? Own ship, Initial Orders, not yet committed, on the board, with a
        working Jealous array, not already designated - and a place left in the fleet's quota. */
-    ElintScanner.canDesignateJealous = function (ship: Any) {
+    ElintScanner.canDesignateJealous = function (ship: Ship) {
     	if (window.gamedata.gamephase != 1 || window.gamedata.waiting) return false;
     	if (!ship || !window.gamedata.isMyShip(ship) || window.shipManager.isDestroyed(ship)) return false;
     	if (window.shipManager.getTurnDeployed(ship) > window.gamedata.turn) return false;
@@ -184,13 +184,13 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return ElintScanner.countJealousDesignated(ship) < ElintScanner.getJealousQuota(ship);
     };
 
-    ElintScanner.isDesignatedJealous = function (ship: Any) {
+    ElintScanner.isDesignatedJealous = function (ship: Ship) {
     	if (!ship || !window.gamedata.isMyShip(ship)) return false;
     	let array = ElintScanner.getJealousArray(ship);
     	return !!(array && array.isJealousElintActive());
     };
 
-    ElintScanner.designateJealous = function (ship: Any) {
+    ElintScanner.designateJealous = function (ship: Ship) {
     	if (!ElintScanner.canDesignateJealous(ship)) return;
     	ElintScanner.getJealousArray(ship).jealousElintTurn = window.gamedata.turn;
     	window.gamedata.elintShips = Array(); //lazy cache of ELINT ships - rebuilt on next read
@@ -216,7 +216,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        baseSystems.php. Deliberately NOT a Scanner (no isScanner): its points are a pool of their own,
        never part of the ship's normal EW (plan D10, §8.1). It carries the "ELINT" special ability, which
        is what makes shipManager.isElint answer true for its ship. */
-    const KirishiacElintModule: Any = function KirishiacElintModule(this: Any, json: Any, ship: Any) {
+    const KirishiacElintModule: Any = function KirishiacElintModule(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     KirishiacElintModule.prototype = Object.create(target.ShipSystem.prototype);
@@ -224,7 +224,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     //Chameleon Sensor Suite - mirrors ChameleonSensors in baseSystems.php. Extends ElintScanner so
     //isScanner() stays true; the distinct class exists because createSystemFromJson does new window[Name].
-    const ChameleonSensors: Any = function ChameleonSensors(this: Any, json: Any, ship: Any) {
+    const ChameleonSensors: Any = function ChameleonSensors(this: Any, json: Any, ship: Ship) {
     	ElintScanner.call(this, json, ship);
     	//Opt-in flag read by reactJs/system/SystemActivation.js: render the Disguise / Drop Disguise
     	//menu in the Hyach Computer purple rather than standard ship chrome, so the exotic abilities
@@ -318,7 +318,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     ChameleonSensors.prototype.draftStateKeys = ['active'];
     ChameleonSensors.prototype.draftStatePhases = [1];
 
-    const Engine: Any = function Engine(this: Any, json: Any, ship: Any) {
+    const Engine: Any = function Engine(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     Engine.prototype = Object.create(target.ShipSystem.prototype);
@@ -360,7 +360,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     };
 
 
-    const CnC: Any = function CnC(this: Any, json: Any, ship: Any) {
+    const CnC: Any = function CnC(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     CnC.prototype = Object.create(target.ShipSystem.prototype);
@@ -522,7 +522,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     };
 
     //May this ship be nominated? An own Triad capital ship, alive, on the board, with an intact C&C.
-    CnC.canNominate = function (ship: Any) {
+    CnC.canNominate = function (ship: Ship) {
     	if (!CnC.canEditCommandNode()) return false;
     	if (!ship || !window.gamedata.isMyShip(ship) || window.shipManager.isDestroyed(ship)) return false;
     	if (window.shipManager.getTurnDeployed(ship) > window.gamedata.turn) return false;
@@ -530,13 +530,13 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return !!(node && !window.shipManager.systems.isDestroyed(ship, node));
     };
 
-    CnC.isCommandNode = function (ship: Any) {
+    CnC.isCommandNode = function (ship: Ship) {
     	let node = CnC.getTriadNode(ship);
     	return !!(node && node.isCommandNodeThisTurn());
     };
 
     //The Command Node of this ship's fleet this turn, or null.
-    CnC.getFleetCommandNode = function (ship: Any) {
+    CnC.getFleetCommandNode = function (ship: Ship) {
     	for (const other of Object.values(window.gamedata.ships || [])) {
     		if (CnC.isSameFleet(ship, other) && CnC.isCommandNode(other)) return other;
     	}
@@ -544,7 +544,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     };
 
     //One node per fleet: nominating a ship withdraws whichever ship held it.
-    CnC.nominate = function (ship: Any) {
+    CnC.nominate = function (ship: Ship) {
     	if (!CnC.canNominate(ship)) return;
     	let current = CnC.getFleetCommandNode(ship);
     	if (current) CnC.withdraw(current);
@@ -553,7 +553,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	node.commandNodeSwap = null;
     };
 
-    CnC.withdraw = function (ship: Any) {
+    CnC.withdraw = function (ship: Ship) {
     	if (!CnC.canEditCommandNode()) return;
     	let node = CnC.getTriadNode(ship);
     	if (!node) return;
@@ -564,7 +564,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     /* May the Command Node `ship` swap initiative totals with `other`? Another Triad capital ship of the same
        fleet, alive and on the board. The partner's own C&C state does not matter - it is not the one doing
        the commanding. Also what keeps the selection when the node clicks it (InitialPhaseStrategy.selectShip). */
-    CnC.canSwapWith = function (ship: Any, other: Any) {
+    CnC.canSwapWith = function (ship: Ship, other: Any) {
     	if (!CnC.canEditCommandNode()) return false;
     	if (!ship || !other || ship === other) return false;
     	if (!CnC.isCommandNode(ship) || !CnC.isSameFleet(ship, other)) return false;
@@ -572,17 +572,17 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return !!CnC.getTriadNode(other);
     };
 
-    CnC.isSwappingWith = function (ship: Any, other: Any) {
+    CnC.isSwappingWith = function (ship: Ship, other: Any) {
     	let node = CnC.getTriadNode(ship);
     	return !!(node && other && node.isCommandNodeThisTurn() && node.commandNodeSwap == other.id);
     };
 
-    CnC.setSwap = function (ship: Any, other: Any) {
+    CnC.setSwap = function (ship: Ship, other: Any) {
     	if (!CnC.canSwapWith(ship, other)) return;
     	CnC.getTriadNode(ship).commandNodeSwap = other.id;
     };
 
-    CnC.clearSwap = function (ship: Any) {
+    CnC.clearSwap = function (ship: Ship) {
     	if (!CnC.canEditCommandNode()) return;
     	let node = CnC.getTriadNode(ship);
     	if (node) node.commandNodeSwap = null;
@@ -706,7 +706,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     	if (window.fighterMissions) {
     		let up: Any[] = [], down: Any[] = [];
-    		window.gamedata.ships.forEach(function (ship: Any) {
+    		window.gamedata.ships.forEach(function (ship: Ship) {
     			let amount = window.fighterMissions.iniativeModifier(ship);
     			if (!amount) return;
     			start();
@@ -722,7 +722,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     };
 
     //shipManager.getIniativeOrder, ranked on a projection instead of the loaded totals.
-    CnC.getProjectedIniativeOrder = function (ship: Any, projection: Any) {
+    CnC.getProjectedIniativeOrder = function (ship: Ship, projection: Any) {
     	let valid: Ship[] = window.gamedata.ships.filter(function (s: Any) {
     		return !window.shipManager.isDestroyed(s) && !window.gamedata.isTerrain(s.shipSizeClass, s.userid) && !s.mine && !(window.shipManager.getTurnDeployed(s) > window.gamedata.turn);
     	}).sort(function (a: Any, b: Any) {
@@ -741,56 +741,56 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return 0;
     };
 
-    const ProtectedCnC: Any = function ProtectedCnC(this: Any, json: Any, ship: Any) {
+    const ProtectedCnC: Any = function ProtectedCnC(this: Any, json: Any, ship: Ship) {
     	CnC.call(this, json, ship);
     };
     ProtectedCnC.prototype = Object.create(CnC.prototype);
     ProtectedCnC.prototype.constructor = ProtectedCnC;
 
-    const PakmaraCnC: Any = function PakmaraCnC(this: Any, json: Any, ship: Any) {
+    const PakmaraCnC: Any = function PakmaraCnC(this: Any, json: Any, ship: Ship) {
     	CnC.call(this, json, ship);
     };
     PakmaraCnC.prototype = Object.create(CnC.prototype);
     PakmaraCnC.prototype.constructor = PakmaraCnC;
 
-    const SecondaryCnC: Any = function SecondaryCnC(this: Any, json: Any, ship: Any) {
+    const SecondaryCnC: Any = function SecondaryCnC(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     SecondaryCnC.prototype = Object.create(target.ShipSystem.prototype);
     SecondaryCnC.prototype.constructor = SecondaryCnC;
 
-    const OSATCnC: Any = function OSATCnC(this: Any, json: Any, ship: Any) {
+    const OSATCnC: Any = function OSATCnC(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     OSATCnC.prototype = Object.create(target.ShipSystem.prototype);
     OSATCnC.prototype.constructor = OSATCnC;
 
-    const Thruster: Any = function Thruster(this: Any, json: Any, ship: Any) {
+    const Thruster: Any = function Thruster(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     	this.channeled = 0;
     };
     Thruster.prototype = Object.create(target.ShipSystem.prototype);
     Thruster.prototype.constructor = Thruster;
 
-    const GraviticThruster: Any = function GraviticThruster(this: Any, json: Any, ship: Any) {
+    const GraviticThruster: Any = function GraviticThruster(this: Any, json: Any, ship: Ship) {
     	Thruster.call(this, json, ship);
     };
     GraviticThruster.prototype = Object.create(Thruster.prototype);
     GraviticThruster.prototype.constructor = GraviticThruster;
 
-    const MindriderThruster: Any = function MindriderThruster(this: Any, json: Any, ship: Any) {
+    const MindriderThruster: Any = function MindriderThruster(this: Any, json: Any, ship: Ship) {
     	Thruster.call(this, json, ship);
     };
     MindriderThruster.prototype = Object.create(Thruster.prototype);
     MindriderThruster.prototype.constructor = MindriderThruster;
 
-    const MagGraviticThruster: Any = function (this: Any, json: Any, ship: Any) {
+    const MagGraviticThruster: Any = function (this: Any, json: Any, ship: Ship) {
     	Thruster.call(this, json, ship);
     }
     MagGraviticThruster.prototype = Object.create(Thruster.prototype);
     MagGraviticThruster.prototype.constructor = MagGraviticThruster;
 
-    const Hangar: Any = function (this: Any, json: Any, ship: Any) {
+    const Hangar: Any = function (this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     	//SystemFactory.createSystemFromJson uses Object.assign (shallow), and the
     	//server's stripForJson doesn't transmit `data` (it's computed client-side
@@ -1430,7 +1430,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	this.data["Stored Craft"] = "<br>" + lines.join("<br>");
     };
 
-    const MindriderHangar: Any = function MindriderHangar(this: Any, json: Any, ship: Any) {
+    const MindriderHangar: Any = function MindriderHangar(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     MindriderHangar.prototype = Object.create(target.ShipSystem.prototype);
@@ -1447,7 +1447,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     // pending-order hydration, refreshHangarTooltip, and doIndividualNotesTransfer.
     // The launch/dock UI helpers all gate on name === 'hangar', so a catapult is
     // not yet offered launch/dock dialogs (16.3-16.5 wire those up).
-    const Catapult: Any = function Catapult(this: Any, json: Any, ship: Any) {
+    const Catapult: Any = function Catapult(this: Any, json: Any, ship: Ship) {
     	Hangar.call(this, json, ship);
     	// Set the discriminator client-side so the tooltip / dialogs don't depend on
     	// it round-tripping through the gamedata JSON. Hangar.call already ran
@@ -1468,7 +1468,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     // capacity shrinks with damage — so refreshHangarTooltip's non-catapult branch
     // is already correct and the "(N destroyed)" line works from box-loss damage
     // rows. The launch/dock UI helpers gate on name (added alongside 'catapult').
-    const FighterRail: Any = function FighterRail(this: Any, json: Any, ship: Any) {
+    const FighterRail: Any = function FighterRail(this: Any, json: Any, ship: Ship) {
     	Hangar.call(this, json, ship);
     	// Set the discriminator client-side so the tooltip / dialogs don't depend on
     	// it round-tripping through the gamedata JSON (matches Catapult). Hangar.call
@@ -1489,13 +1489,13 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     // (e.g. systems.js shuttle-pool exclusion). Crit-immunity is server-authoritative
     // (ShadowHangar::testCritical), so the client needs no behaviour here.
 
-    const CargoBay: Any = function CargoBay(this: Any, json: Any, ship: Any) {
+    const CargoBay: Any = function CargoBay(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     CargoBay.prototype = Object.create(target.ShipSystem.prototype);
     CargoBay.prototype.constructor = CargoBay;
 
-    const Quarters: Any = function Quarters(this: Any, json: Any, ship: Any) {
+    const Quarters: Any = function Quarters(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     Quarters.prototype = Object.create(target.ShipSystem.prototype);
@@ -1507,7 +1507,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     // dock order pipeline — instead it tracks a single pending LCV dock/launch order
     // and ships them under lcvDocks/lcvLaunches keys. isLCVRail is the discriminator
     // the dock/launch UI gates on (parallel to isCatapult / isRail).
-    const DockingCollar: Any = function DockingCollar(this: Any, json: Any, ship: Any) {
+    const DockingCollar: Any = function DockingCollar(this: Any, json: Any, ship: Ship) {
     	Hangar.call(this, json, ship);
     	this.isLCVRail = true;
     	// Pending whole-ship orders for this turn (one LCV per rail).
@@ -1616,7 +1616,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	else delete this.data["Stored Craft"];
     };
 
-    const Magazine: Any = function Magazine(this: Any, json: Any, ship: Any) {
+    const Magazine: Any = function Magazine(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     Magazine.prototype = Object.create(target.ShipSystem.prototype);
@@ -1630,7 +1630,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        is set on the map, not by cycling a letter).
        Defined AFTER shipSystem.js in game.php / gamelobby.php script order, which is what makes
        Weapon.prototype available at eval time here. */
-    const JumpEngine: Any = function JumpEngine(this: Any, json: Any, ship: Any) {
+    const JumpEngine: Any = function JumpEngine(this: Any, json: Any, ship: Ship) {
     	window.Weapon.call(this, json, ship);
     	/* WALKERS_OF_SIGMA_PLAN.md §3.18 (Stage 20) - a drive that can join an abduction builds its own
     	   order through weaponManager.targetShip's doSpecialTargeting divert. Per INSTANCE and keyed off
@@ -2152,7 +2152,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        neither weaponManager.selectWeapon nor SystemIcon.clickSystem would ever select one in Initial Orders
        (it is not ballistic either) - both ask this instead of relaxing those flags for every legacy drive.
        ⚠️ A drive set to Jump to Hyperspace is refused: its boost is the jump. */
-    JumpEngine.prototype.canSelectForAbduction = function (ship: Any) {
+    JumpEngine.prototype.canSelectForAbduction = function (ship: Ship) {
     	if (typeof window.gamedata === 'undefined' || window.gamedata.gamephase !== 1) return false;
     	if (!this.canJoinAbduction()) return false;
     	let unit = this.getOwningUnit() || ship;
@@ -2620,7 +2620,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        An entrance has no riders, and a ship still in hyperspace has no Maintain to turn off, so this is a
        no-op everywhere but a held exit. Guarded on the module: harnesses and the lobby load this file
        without ReinforcementEntry. */
-    JumpEngine.prototype.releaseHeldExitManifest = function (ship: Any) {
+    JumpEngine.prototype.releaseHeldExitManifest = function (ship: Ship) {
     	if (!ship || !window.ReinforcementEntry || typeof window.ReinforcementEntry.releaseManifest !== 'function') return;
     	if (typeof window.shipManager.movement.getMaintainableExitHeldBy !== 'function') return;
     	if (!window.shipManager.movement.getMaintainableExitHeldBy(ship)) return;
@@ -2633,19 +2633,19 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     		+ "through it next turn. Taken off its manifest and left waiting in hyperspace: " + names + ".");
     };
 
-    const Structure: Any = function Structure(this: Any, json: Any, ship: Any) {
+    const Structure: Any = function Structure(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     Structure.prototype = Object.create(target.ShipSystem.prototype);
     Structure.prototype.constructor = Structure;
 
-    const StructureTechnical: Any = function StructureTechnical(this: Any, json: Any, ship: Any) {
+    const StructureTechnical: Any = function StructureTechnical(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     StructureTechnical.prototype = Object.create(target.ShipSystem.prototype);
     StructureTechnical.prototype.constructor = StructureTechnical;
 
-    const KirishiacOrbital: Any = function KirishiacOrbital(this: Any, json: Any, ship: Any){
+    const KirishiacOrbital: Any = function KirishiacOrbital(this: Any, json: Any, ship: Ship){
     	window.ShipSystem.call(this, json, ship);
     };
 
@@ -2777,7 +2777,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     };
 
     //lighter Orbital variant (Kirishiac Conqueror) - identical client behaviour
-    const KirishiacOrbitalLight: Any = function KirishiacOrbitalLight(this: Any, json: Any, ship: Any){
+    const KirishiacOrbitalLight: Any = function KirishiacOrbitalLight(this: Any, json: Any, ship: Ship){
     	KirishiacOrbital.call(this, json, ship);
     };
 
@@ -2789,7 +2789,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     //never shows the [n/5] counter). Its mounted weapon stays operational while docked (reduced
     //arc via the weapon's stowedArcStart/End) and its attached Self Repair is restricted to the
     //orbital's systems (repairRestrictedTo, honoured by SelfRepairList).
-    const KirishiacHeavyOrbital: Any = function KirishiacHeavyOrbital(this: Any, json: Any, ship: Any){
+    const KirishiacHeavyOrbital: Any = function KirishiacHeavyOrbital(this: Any, json: Any, ship: Ship){
     	KirishiacOrbital.call(this, json, ship);
     };
 
@@ -2814,13 +2814,13 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
 
 
-    const Jammer: Any = function Jammer(this: Any, json: Any, ship: Any) {
+    const Jammer: Any = function Jammer(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     Jammer.prototype = Object.create(target.ShipSystem.prototype);
     Jammer.prototype.constructor = Jammer;
 
-    const Stealth: Any = function Stealth(this: Any, json: Any, ship: Any) {
+    const Stealth: Any = function Stealth(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     Stealth.prototype = Object.create(target.ShipSystem.prototype);
@@ -2921,7 +2921,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return false;
     };
 
-    const MineStealth: Any = function MineStealth(this: Any, json: Any, ship: Any) {
+    const MineStealth: Any = function MineStealth(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     MineStealth.prototype = Object.create(target.ShipSystem.prototype);
@@ -3003,31 +3003,31 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return this.revealInfo.some(function (team: Any) { return team != myTeam; });
     };
 
-    const Fighteradvsensors: Any = function Fighteradvsensors(this: Any, json: Any, ship: Any) {
+    const Fighteradvsensors: Any = function Fighteradvsensors(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     Fighteradvsensors.prototype = Object.create(target.ShipSystem.prototype);
     Fighteradvsensors.prototype.constructor = Fighteradvsensors;
 
-    const Fighterimprsensors: Any = function Fighterimprsensors(this: Any, json: Any, ship: Any) {
+    const Fighterimprsensors: Any = function Fighterimprsensors(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     Fighterimprsensors.prototype = Object.create(target.ShipSystem.prototype);
     Fighterimprsensors.prototype.constructor = Fighterimprsensors;
 
-    const HkControlNode: Any = function HkControlNode(this: Any, json: Any, ship: Any) {
+    const HkControlNode: Any = function HkControlNode(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     HkControlNode.prototype = Object.create(target.ShipSystem.prototype);
     HkControlNode.prototype.constructor = HkControlNode;
 
-    const HkControlNodeOrieni: Any = function HkControlNodeOrieni(this: Any, json: Any, ship: Any) {
+    const HkControlNodeOrieni: Any = function HkControlNodeOrieni(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     HkControlNodeOrieni.prototype = Object.create(target.ShipSystem.prototype);
     HkControlNodeOrieni.prototype.constructor = HkControlNodeOrieni;
 
-    const DrakhRaiderController: Any = function DrakhRaiderController(this: Any, json: Any, ship: Any) {
+    const DrakhRaiderController: Any = function DrakhRaiderController(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     DrakhRaiderController.prototype = Object.create(target.ShipSystem.prototype);
@@ -3036,7 +3036,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return true;
     };
 
-    const NexusLCVController: Any = function NexusLCVController(this: Any, json: Any, ship: Any) {
+    const NexusLCVController: Any = function NexusLCVController(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     NexusLCVController.prototype = Object.create(target.ShipSystem.prototype);
@@ -3045,7 +3045,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return true;
     };
 
-    const NexusPolarenLCVController: Any = function NexusPolarenLCVController(this: Any, json: Any, ship: Any) {
+    const NexusPolarenLCVController: Any = function NexusPolarenLCVController(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     NexusPolarenLCVController.prototype = Object.create(target.ShipSystem.prototype);
@@ -3054,13 +3054,13 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return true;
     };
 
-    const ConnectionStrut: Any = function (this: Any, json: Any, ship: Any) {
+    const ConnectionStrut: Any = function (this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     }
     ConnectionStrut.prototype = Object.create(target.ShipSystem.prototype);
     ConnectionStrut.prototype.constructor = ConnectionStrut;
 
-    const AdaptiveArmorController: Any = function AdaptiveArmorController(this: Any, json: Any, ship: Any) {
+    const AdaptiveArmorController: Any = function AdaptiveArmorController(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     	this.availableAA = Object.assign({}, this.availableAA);
     	this.allocatedAA = Object.assign({}, this.allocatedAA);
@@ -3281,7 +3281,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     //(or are already allocated/changed this turn). This is the SINGLE SOURCE OF TRUTH for both
     //the AA UI rows and the commit-time "unassigned AA" warning, so the two can never disagree.
     //`ship` is the owning unit (flight for fighter ACs), used only for friendly-fire filtering.
-    AdaptiveArmorController.prototype.getRelevantArmorTypes = function (ship: Any) {
+    AdaptiveArmorController.prototype.getRelevantArmorTypes = function (ship: Ship) {
     	if (!this.availableAA) return [];
     	ship = ship || this.ship;
 
@@ -3327,7 +3327,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return result;
     };
 
-    AdaptiveArmorController.prototype.canIncreaseAnything = function (ship: Any) { //returns true if any AA points can currently be allocated
+    AdaptiveArmorController.prototype.canIncreaseAnything = function (ship: Ship) { //returns true if any AA points can currently be allocated
     	//only consider types the player can actually act on (visible in the UI); otherwise the
     	//commit warning fires for unlocked-but-unreachable types and can never be cleared.
     	let relevantTypes = this.getRelevantArmorTypes(ship);
@@ -3346,7 +3346,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
 
 
-    const HyachComputer: Any = function HyachComputer(this: Any, json: Any, ship: Any) {
+    const HyachComputer: Any = function HyachComputer(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     	this.allocatedBFCP = Object.assign({}, this.allocatedBFCP);
     	this.data = Object.assign({}, this.data);
@@ -3561,7 +3561,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     };//Endof HyachComputer
 
 
-    const HyachSpecialists: Any = function HyachSpecialists(this: Any, json: Any, ship: Any) {
+    const HyachSpecialists: Any = function HyachSpecialists(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     	this.availableSpec = Object.assign({}, this.availableSpec);
     	this.currSelectedSpec = Object.assign({}, this.currSelectedSpec);
@@ -4188,17 +4188,17 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     };//endof HyachSpecialists
 
 
-    const DiffuserTendril: Any = function DiffuserTendril(this: Any, json: Any, ship: Any) {
+    const DiffuserTendril: Any = function DiffuserTendril(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     DiffuserTendril.prototype = Object.create(target.ShipSystem.prototype);
     DiffuserTendril.prototype.constructor = DiffuserTendril;
-    const DiffuserTendrilFtr: Any = function DiffuserTendrilFtr(this: Any, json: Any, ship: Any) {
+    const DiffuserTendrilFtr: Any = function DiffuserTendrilFtr(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     DiffuserTendrilFtr.prototype = Object.create(target.ShipSystem.prototype);
     DiffuserTendrilFtr.prototype.constructor = DiffuserTendrilFtr;
-    const EnergyDiffuser: Any = function EnergyDiffuser(this: Any, json: Any, ship: Any) {
+    const EnergyDiffuser: Any = function EnergyDiffuser(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     EnergyDiffuser.prototype = Object.create(target.ShipSystem.prototype);
@@ -4206,7 +4206,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
 
 
-    const SelfRepair: Any = function SelfRepair(this: Any, json: Any, ship: Any) {
+    const SelfRepair: Any = function SelfRepair(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     	this.data = Object.assign({}, this.data);
     };
@@ -4337,7 +4337,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	}
     };
 
-    const ThirdspaceSelfRepair: Any = function ThirdspaceSelfRepair(this: Any, json: Any, ship: Any) {
+    const ThirdspaceSelfRepair: Any = function ThirdspaceSelfRepair(this: Any, json: Any, ship: Ship) {
     	SelfRepair.call(this, json, ship);
     };
     ThirdspaceSelfRepair.prototype = Object.create(SelfRepair.prototype);
@@ -4347,26 +4347,26 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return this.maxBoostLevel;
     };
 
-    const BioDrive: Any = function BioDrive(this: Any, json: Any, ship: Any) {
+    const BioDrive: Any = function BioDrive(this: Any, json: Any, ship: Ship) {
     	Engine.call(this, json, ship);
     };
     BioDrive.prototype = Object.create(Engine.prototype);
     BioDrive.prototype.constructor = BioDrive;
-    const BioThruster: Any = function BioThruster(this: Any, json: Any, ship: Any) {
+    const BioThruster: Any = function BioThruster(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     BioThruster.prototype = Object.create(target.ShipSystem.prototype);
     BioThruster.prototype.constructor = BioThruster;
 
 
-    const ShadowPilot: Any = function ShadowPilot(this: Any, json: Any, ship: Any) {
+    const ShadowPilot: Any = function ShadowPilot(this: Any, json: Any, ship: Ship) {
     	CnC.call(this, json, ship);
     };
     ShadowPilot.prototype = Object.create(CnC.prototype);
     ShadowPilot.prototype.constructor = ShadowPilot;
 
 
-    const PhasingDrive: Any = function PhasingDrive(this: Any, json: Any, ship: Any) {
+    const PhasingDrive: Any = function PhasingDrive(this: Any, json: Any, ship: Ship) {
     	JumpEngine.call(this, json, ship);
     };
     PhasingDrive.prototype = Object.create(JumpEngine.prototype);
@@ -4374,7 +4374,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
 
 
-    const Bulkhead: Any = function (this: Any, json: Any, ship: Any) {
+    const Bulkhead: Any = function (this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     }
     Bulkhead.prototype = Object.create(target.ShipSystem.prototype);
@@ -4389,7 +4389,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
 
 
-    const PowerCapacitor: Any = function PowerCapacitor(this: Any, json: Any, ship: Any) {
+    const PowerCapacitor: Any = function PowerCapacitor(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     	this.data = Object.assign({}, this.data);
     };
@@ -4578,14 +4578,14 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
     };
 
-    const BSGHybrid: Any = function BSGHybrid(this: Any, json: Any, ship: Any) {
+    const BSGHybrid: Any = function BSGHybrid(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     BSGHybrid.prototype = Object.create(target.ShipSystem.prototype);
     BSGHybrid.prototype.constructor = BSGHybrid;
 
 
-    const PlasmaBattery: Any = function PlasmaBattery(this: Any, json: Any, ship: Any) {
+    const PlasmaBattery: Any = function PlasmaBattery(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     PlasmaBattery.prototype = Object.create(target.ShipSystem.prototype);
@@ -4615,7 +4615,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     };
 
 
-    const ThirdspaceShieldGenerator: Any = function ThirdspaceShieldGenerator(this: Any, json: Any, ship: Any) {
+    const ThirdspaceShieldGenerator: Any = function ThirdspaceShieldGenerator(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     	this.data = Object.assign({}, this.data);
     };
@@ -4895,13 +4895,13 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	}
     };
 
-    const ThoughtShieldGenerator: Any = function ThoughtShieldGenerator(this: Any, json: Any, ship: Any) {
+    const ThoughtShieldGenerator: Any = function ThoughtShieldGenerator(this: Any, json: Any, ship: Ship) {
     	ThirdspaceShieldGenerator.call(this, json, ship);
     };
     ThoughtShieldGenerator.prototype = Object.create(ThirdspaceShieldGenerator.prototype);
     ThoughtShieldGenerator.prototype.constructor = ThoughtShieldGenerator;
 
-    ThoughtShieldGenerator.prototype.onTurnOff = function (ship: Any) {
+    ThoughtShieldGenerator.prototype.onTurnOff = function (ship: Ship) {
     	for (const system of valuesOf(ship.systems)) {
     		if (system.name == 'ThoughtShield') {
     			system.currentHealth = 0;  // Shut it down.
@@ -4909,7 +4909,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	}
     };
 
-    ThoughtShieldGenerator.prototype.onTurnOn = function (ship: Any) {
+    ThoughtShieldGenerator.prototype.onTurnOn = function (ship: Ship) {
     	let CnCvalue = 1;
     	let CnC = window.shipManager.systems.getSystemByName(ship, "cnC");
     	let CnC2 = window.shipManager.systems.getSystemByName(ship, "SecondaryCnC");
@@ -4920,12 +4920,12 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	for (const system of valuesOf(ship.systems)) {
 
     		if (system.name == 'ThoughtShield') {
-    			system.currentHealth = Math.round(system.baseRating * CnCvalue); //Power back up
+    			system.currentHealth = Math.round((system.baseRating as number) * CnCvalue); //Power back up (TYPE-ODDITY: ThoughtShield carries baseRating)
     		}
     	}
     };
 
-    const ShadingField: Any = function ShadingField(this: Any, json: Any, ship: Any) {
+    const ShadingField: Any = function ShadingField(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     	this.defensiveType = "Shield";
     };
@@ -5072,7 +5072,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     //Every other copy keeps the class default detected=true. So detection MUST be read from this one
     //instance, and it must NOT skip destroyed fighters - shipManager.systems.getSystemByName does skip
     //them, so it would drift onto a default-valued copy once the first fighter dies.
-    ShadingField.prototype.getFlightField = function (ship: Any) {
+    ShadingField.prototype.getFlightField = function (ship: Ship) {
     	for (const fighter of valuesOf(ship.systems)) {
     		if (!fighter.fighter) continue;
 
@@ -5087,7 +5087,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     //Collective shading: if one Shading Field is active they all are, and vice versa, so losing one
     //fighter's field does not unshade the flight - only once EVERY field is destroyed or offline does
     //shading stop. getSystemListByName already excludes destroyed fighters' systems.
-    ShadingField.prototype.flightHasLiveField = function (ship: Any) {
+    ShadingField.prototype.flightHasLiveField = function (ship: Ship) {
     	let fields = window.shipManager.systems.getSystemListByName(ship, "ShadingField");
     	for (let i = 0; i < fields.length; i++) {
     		if (!window.shipManager.power.isOffline(ship, fields[i])) return true;
@@ -5196,7 +5196,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     };
 
 
-    const FtrPetals: Any = function FtrPetals(this: Any, json: Any, ship: Any) {
+    const FtrPetals: Any = function FtrPetals(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
     FtrPetals.prototype = Object.create(target.ShipSystem.prototype);
@@ -5324,7 +5324,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     FtrPetals.prototype.draftStatePhases = [1];
 
 
-    const MineControllerDEW: Any = function MineControllerDEW(this: Any, json: Any, ship: Any) {
+    const MineControllerDEW: Any = function MineControllerDEW(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     	this.allocatedRanges = Object.assign({}, this.allocatedRanges);
     	this.data = Object.assign({}, this.data);
@@ -5718,7 +5718,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     };
 
     // GTS_Triad
-    const StructureSelfRepair: Any = function StructureSelfRepair(this: Any, json: Any, ship: Any) {
+    const StructureSelfRepair: Any = function StructureSelfRepair(this: Any, json: Any, ship: Ship) {
         window.ShipSystem.call(this, json, ship);
         this.data = Object.assign({}, this.data);
         // repairOrder: array of structure system IDs in player-specified priority order.
@@ -5763,7 +5763,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         return (this.maxBoostLevel > 0);
     };
 
-    const CoopStructureSelfRepair: Any = function CoopStructureSelfRepair(this: Any, json: Any, ship: Any) {
+    const CoopStructureSelfRepair: Any = function CoopStructureSelfRepair(this: Any, json: Any, ship: Ship) {
         StructureSelfRepair.call(this, json, ship);
     };
     CoopStructureSelfRepair.prototype = Object.create(StructureSelfRepair.prototype);
@@ -5795,7 +5795,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        ⚠️ ShipCompactor strips FALSE booleans out of a blueprint (plan trap 8), so `this.variable`
        arrives as UNDEFINED on a fixed field, never as false. Read it as truthy - never `=== false`.
        ======================================================================================= */
-    const EnergyDrainingField: Any = function EnergyDrainingField(this: Any, json: Any, ship: Any) {
+    const EnergyDrainingField: Any = function EnergyDrainingField(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     	/* Trap 6 - client system fields are shared by reference across same-phpclass instances.
     	   A hull mounting a fixed AND a variable field would otherwise show one tooltip on both.
@@ -5862,7 +5862,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        (where BallisticIconContainer draws it). The escalating power requirement arrives the same way,
        as the ordinary published powerReq, so the power UI needs nothing either.
        ======================================================================================= */
-    const EnergyDrainingNet: Any = function EnergyDrainingNet(this: Any, json: Any, ship: Any) {
+    const EnergyDrainingNet: Any = function EnergyDrainingNet(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     	/* Trap 6 - client system fields are shared by reference across same-phpclass instances, so
     	   two Nets on one hull would otherwise share one tooltip object and the second built would
@@ -5893,7 +5893,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        is the in-game payload and the static blueprint never runs it. Same fallback shape as the EDF's
        effectiveRadius.
        ======================================================================================= */
-    const EWDetector: Any = function EWDetector(this: Any, json: Any, ship: Any) {
+    const EWDetector: Any = function EWDetector(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     	/* Trap 6 - client system fields are shared by reference across same-phpclass instances, so two
     	   detectors on one hull would otherwise share one tooltip object and the second built would

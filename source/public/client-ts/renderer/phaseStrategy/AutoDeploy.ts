@@ -219,7 +219,7 @@ export function createAutoDeploy() {
 
         let strategy = _strategy();
         let allowed: Any = {};
-        _units().forEach(function (ship: Any) { allowed[ship.id] = ship; });
+        _units().forEach(function (ship: Ship) { allowed[ship.id] = ship; });
 
         let placed = 0;
         placements.forEach(function (place: Any) {

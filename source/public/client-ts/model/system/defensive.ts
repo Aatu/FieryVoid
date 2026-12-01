@@ -17,7 +17,7 @@ type Any = any;
 
 export function createDefensiveClasses(target: Window): Record<string, Any> {
 
-    const InterceptorMkI: Any = function InterceptorMkI(this: Any, json: Any, ship: Any) {
+    const InterceptorMkI: Any = function InterceptorMkI(this: Any, json: Any, ship: Ship) {
     	window.Weapon.call(this, json, ship);
     	this.defensiveType = "Interceptor";
     };
@@ -44,7 +44,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     	return window.shipManager.systems.getOutputNoBoost(target, this);
     };
 
-    const InterceptorMkII: Any = function InterceptorMkII(this: Any, json: Any, ship: Any) {
+    const InterceptorMkII: Any = function InterceptorMkII(this: Any, json: Any, ship: Ship) {
     	InterceptorMkI.call(this, json, ship);
     };
     InterceptorMkII.prototype = Object.create(InterceptorMkI.prototype);
@@ -59,13 +59,13 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    const InterceptorPrototype: Any = function InterceptorPrototype(this: Any, json: Any, ship: Any) {
+    const InterceptorPrototype: Any = function InterceptorPrototype(this: Any, json: Any, ship: Ship) {
     	InterceptorMkI.call(this, json, ship);
     };
     InterceptorPrototype.prototype = Object.create(InterceptorMkI.prototype);
     InterceptorPrototype.prototype.constructor = InterceptorPrototype;
 
-    const Shield: Any = function Shield(this: Any, json: Any, ship: Any) {
+    const Shield: Any = function Shield(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     	this.defensiveType = "Shield";
     };
@@ -79,7 +79,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     	return window.shipManager.systems.getOutput(target, this);
     };
 
-    const EMShield: Any = function EMShield(this: Any, json: Any, ship: Any) {
+    const EMShield: Any = function EMShield(this: Any, json: Any, ship: Ship) {
     	Shield.call(this, json, ship);
     	this.defensiveType = "Shield";
     };
@@ -113,21 +113,21 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     EMShield.prototype.draftStatePhases = [-1, 1];
 
     // GTS_Triad
-    const FlareShielding: Any = function FlareShielding(this: Any, json: Any, ship: Any) {
+    const FlareShielding: Any = function FlareShielding(this: Any, json: Any, ship: Ship) {
     	Shield.call(this, json, ship);
     	this.defensiveType = "Shield";
     };
     FlareShielding.prototype = Object.create(Shield.prototype);
     FlareShielding.prototype.constructor = FlareShielding;
 
-    const AlphaShadingField: Any = function AlphaShadingField(this: Any, json: Any, ship: Any) {
+    const AlphaShadingField: Any = function AlphaShadingField(this: Any, json: Any, ship: Ship) {
     	EMShield.call(this, json, ship);
     	this.defensiveType = "Shield";
     };
     AlphaShadingField.prototype = Object.create(EMShield.prototype);
     AlphaShadingField.prototype.constructor = AlphaShadingField;
 
-    const GraviticShield: Any = function GraviticShield(this: Any, json: Any, ship: Any) {
+    const GraviticShield: Any = function GraviticShield(this: Any, json: Any, ship: Ship) {
     	Shield.call(this, json, ship);
     	this.defensiveType = "Shield";
     };
@@ -174,7 +174,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
        ship's shield bucket keeps only the strongest. Its name differs from graviticShield on purpose -
        the Shield Generator coupling in ship.js / power.js is keyed on that name, and this shield needs
        no generator (A1). The class exists because SystemFactory builds `new window[Name]`. */
-    const KirishiacAdvGravShield: Any = function KirishiacAdvGravShield(this: Any, json: Any, ship: Any) {
+    const KirishiacAdvGravShield: Any = function KirishiacAdvGravShield(this: Any, json: Any, ship: Ship) {
     	GraviticShield.call(this, json, ship);
     };
     KirishiacAdvGravShield.prototype = Object.create(GraviticShield.prototype);
@@ -183,14 +183,14 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     //blueprint; this one is built from its own game payload (plan D6), which does not carry it.
     KirishiacAdvGravShield.prototype.defensiveSystem = true;
 
-    const ShieldGenerator: Any = function ShieldGenerator(this: Any, json: Any, ship: Any) {
+    const ShieldGenerator: Any = function ShieldGenerator(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     };
 
     ShieldGenerator.prototype = Object.create(target.ShipSystem.prototype);
     ShieldGenerator.prototype.constructor = ShieldGenerator;
 
-    ShieldGenerator.prototype.onTurnOff = function (ship: Any) {
+    ShieldGenerator.prototype.onTurnOff = function (ship: Ship) {
     	for (const system of valuesOf(ship.systems)) {
     		if (system.name == 'graviticShield') {
     			// Shut it down.
@@ -206,7 +206,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     	}
     };
 
-    ShieldGenerator.prototype.onTurnOn = function (ship: Any) {
+    ShieldGenerator.prototype.onTurnOn = function (ship: Ship) {
     	for (const system of valuesOf(ship.systems)) {
     		if (system.name == 'graviticShield') {
     			// Turn it all on.
@@ -215,7 +215,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     	}
     };
 
-    const Swrayshield: Any = function Swrayshield(this: Any, json: Any, ship: Any) {
+    const Swrayshield: Any = function Swrayshield(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     	this.defensiveType = "Shield";
     };
@@ -231,7 +231,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     	return this.maxBoostLevel;
     };
 
-    const CWShield: Any = function CWShield(this: Any, json: Any, ship: Any) {
+    const CWShield: Any = function CWShield(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     	this.defensiveType = "Shield";
     };
@@ -247,7 +247,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     	return this.maxBoostLevel;
     };
 
-    const SatyraShield: Any = function SatyraShield(this: Any, json: Any, ship: Any) {
+    const SatyraShield: Any = function SatyraShield(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     	this.defensiveType = "Shield";
     };
@@ -263,7 +263,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     	return this.maxBoostLevel;
     };
 
-    const Absorbtionshield: Any = function Absorbtionshield(this: Any, json: Any, ship: Any) {
+    const Absorbtionshield: Any = function Absorbtionshield(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     	this.defensiveType = "Shield";
     };
@@ -279,7 +279,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     	return this.maxBoostLevel;
     };
 
-    const Particleimpeder: Any = function Particleimpeder(this: Any, json: Any, ship: Any) {
+    const Particleimpeder: Any = function Particleimpeder(this: Any, json: Any, ship: Ship) {
     	window.Weapon.call(this, json, ship);
     	this.defensiveType = "Impeder";
     };
@@ -329,7 +329,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     	return 3 + window.shipManager.power.getBoost(this);
     };
 
-    const FtrShield: Any = function (this: Any, json: Any, ship: Any) {
+    const FtrShield: Any = function (this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     	this.defensiveType = "Shield";
     }
@@ -344,7 +344,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     	to gain +2 thrust; whilst dropped the shield provides no defensive benefit. Toggle persistence
     	and flight-wide replication mirror FtrPetals.
     */
-    const FtrGravShield: Any = function (this: Any, json: Any, ship: Any) {
+    const FtrGravShield: Any = function (this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
     	this.defensiveType = "Shield";
     	this.activeMeansOff = true; //when active, the system is switched OFF (shield dropped) - drives a distinct icon state
@@ -432,7 +432,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     FtrGravShield.prototype.draftStateKeys = ['active'];
     FtrGravShield.prototype.draftStatePhases = [1];
 
-    const HeavyInterceptorBattery: Any = function HeavyInterceptorBattery(this: Any, json: Any, ship: Any) {
+    const HeavyInterceptorBattery: Any = function HeavyInterceptorBattery(this: Any, json: Any, ship: Ship) {
     	InterceptorMkI.call(this, json, ship);
     };
     HeavyInterceptorBattery.prototype = Object.create(InterceptorMkI.prototype);
@@ -447,13 +447,13 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    const Interdictor: Any = function Interdictor(this: Any, json: Any, ship: Any) {
+    const Interdictor: Any = function Interdictor(this: Any, json: Any, ship: Ship) {
     	window.Weapon.call(this, json, ship);
     };
     Interdictor.prototype = Object.create(target.Weapon.prototype);
     Interdictor.prototype.constructor = Interdictor;
 
-    const FtrInterdictor: Any = function FtrInterdictor(this: Any, json: Any, ship: Any) {
+    const FtrInterdictor: Any = function FtrInterdictor(this: Any, json: Any, ship: Ship) {
     	window.Weapon.call(this, json, ship);
     	this.name = "FtrInterdictor";
     	this.displayName = "Light Interdictor";
@@ -477,7 +477,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     FtrInterdictor.prototype.constructor = FtrInterdictor;
 
 
-    const ThirdspaceShield: Any = function ThirdspaceShield(this: Any, json: Any, ship: Any) {
+    const ThirdspaceShield: Any = function ThirdspaceShield(this: Any, json: Any, ship: Ship) {
     	Shield.call(this, json, ship);
     	this.defensiveType = "none";
     };
@@ -577,7 +577,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
 
 
     //MINDRIDER THOUGHT SHIELDS
-    const ThoughtShield: Any = function ThoughtShield(this: Any, json: Any, ship: Any) {
+    const ThoughtShield: Any = function ThoughtShield(this: Any, json: Any, ship: Ship) {
     	ThirdspaceShield.call(this, json, ship);
     	this.defensiveType = "none";
     };

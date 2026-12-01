@@ -55,8 +55,8 @@
 
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-import type { Ship } from './model/ship';
-import type { Weapon } from './model/shipSystem';
+import type { Ship, ShipBlueprint } from './model/ship';
+import type { ShipSystem, Weapon } from './model/shipSystem';
 import type { GameData } from './types/gamedata';
 import { valuesOf } from './model/accessors';
 type Any = any;
@@ -120,7 +120,7 @@ return {
 	   still perfectly good. This player's share cannot change until they commit, and a commit
 	   deletes the draft. */
 	activeIds: function activeIds() {
-		return window.gamedata.getMyActiveShips().map(function (ship: Any) {
+		return window.gamedata.getMyActiveShips().map(function (ship: Ship) {
 			return Number(ship.id);
 		}).sort(function (a: Any, b: Any) {
 			return a - b;
@@ -190,7 +190,7 @@ return {
 		   and a draft entry for it would replace that unit's rows on restore. */
 		if (phase === 2) {
 			draft.active = window.savedOrders.activeIds();
-			window.gamedata.getMyActiveShips().forEach(function (ship: Any) {
+			window.gamedata.getMyActiveShips().forEach(function (ship: Ship) {
 				if (window.savedOrders.isRiding(ship)) return;
 				draft.ships[ship.id] = window.savedOrders.captureShip(ship, turn, phase);
 			});
@@ -214,7 +214,7 @@ return {
 		return window.savedOrders.copy(draft);
 	},
 
-	captureShip: function captureShip(ship?: Any, turn?: Any, phase?: Any) {
+	captureShip: function captureShip(ship: Ship, turn?: Any, phase?: Any) {
 		let rec: Any = {};
 
 		//The Movement commit sends no EW (MovementGamePhase::process stores movement and system notes
@@ -268,7 +268,7 @@ return {
 			//...and a unit queued to start inside a carrier rather than on the board (Stage 6).
 			let dock: Any = {};
 			window.savedOrders.DOCK_KEYS.forEach(function (key: Any) {
-				if (ship[key] !== undefined && ship[key] !== null && ship[key] !== false) dock[key] = ship[key];
+				if ((ship as Any)[key] !== undefined && (ship as Any)[key] !== null && (ship as Any)[key] !== false) dock[key] = (ship as Any)[key]; // copy by name
 			});
 			if (Object.keys(dock).length) rec.dock = dock;
 		}
@@ -333,7 +333,7 @@ return {
 	},
 
 	/* One system's share of the draft, or null when it holds nothing for this turn. */
-	captureSystem: function captureSystem(system: Weapon, turn?: Any, phase?: Any) {
+	captureSystem: function captureSystem(system: ShipSystem, turn?: Any, phase?: Any) { // any system (and craft)
 		let rec: Any = {};
 		let any = false;
 
@@ -375,7 +375,7 @@ return {
 	   would quietly lose it. Every current-turn order on a gate's engine in phase 1 is one THIS
 	   client made (TacGamedata::hideSystemFireOrders strips the rest from every phase-1 payload -
 	   see ajaxInterface.getGateSignalOrders), so nothing belonging to anyone else is taken. */
-	captureGate: function captureGate(ship?: Any, turn?: Any, phase?: Any) {
+	captureGate: function captureGate(ship: Ship, turn?: Any, phase?: Any) {
 		if (phase !== 1 || !window.gamedata.isJumpGate(ship)) return null;
 
 		let sys: Any = {};
@@ -484,7 +484,7 @@ return {
 		return { ships: restored.length, skipped: skipped };
 	},
 
-	applyShip: function applyShip(ship?: Any, rec?: Any, turn?: Any, phase?: Any) {
+	applyShip: function applyShip(ship: Ship, rec?: Any, turn?: Any, phase?: Any) {
 		let skipped = 0;
 		let moved = false;
 
@@ -540,8 +540,8 @@ return {
 
 			let dock = rec.dock || {};
 			window.savedOrders.DOCK_KEYS.forEach(function (key: Any) {
-				if (dock[key] !== undefined) ship[key] = window.savedOrders.copy(dock[key]);
-				else delete ship[key];
+				if (dock[key] !== undefined) (ship as Any)[key] = window.savedOrders.copy(dock[key]); // copy by name
+				else delete (ship as Any)[key]; // copy by name
 			});
 		}
 
@@ -613,7 +613,7 @@ return {
 	     the Thought Shields' armour (amendContractValue, from doneAssignThrust). Replayed once per row.
 	   - a detaching pod carries `detached`, which the mirror, the gates and construcGamedata read.
 	   The thrusters' running totals are refreshed afterwards, by refreshMovementCaches. */
-	applyPlottedMoves: function applyPlottedMoves(ship: Ship, moves?: Any, turn?: Any) {
+	applyPlottedMoves: function applyPlottedMoves(ship: ShipBlueprint, moves?: Any, turn?: Any) {
 		for (let r = ship.movement.length - 1; r >= 0; r--) {
 			let row = ship.movement[r];
 			if (row && row.turn == turn && row.id == -1 && !row.preturn) ship.movement.splice(r, 1);
@@ -641,7 +641,7 @@ return {
 	   autoAssignThrust resets from the rows and revertAutoThrust subtracts from. (ship.currentturndelay
 	   is NOT one: the click paths write it, but its only reader is adjustTurnDelay, which nothing calls -
 	   every gate recomputes the delay from the rows.) */
-	refreshMovementCaches: function refreshMovementCaches(ship: Ship) {
+	refreshMovementCaches: function refreshMovementCaches(ship: ShipBlueprint) {
 		if (ship.flight) return;
 		for (const thruster of valuesOf(ship.systems)) {
 			if (thruster && thruster.displayName == "Thruster") {
@@ -673,7 +673,7 @@ return {
 	/* One system: this turn's fire orders (and, in Initial Orders, its power) become exactly the
 	   draft's - nothing at all when the draft has no record for it. Movement touches neither: only a
 	   system's settings (Hyach Specialists used while moving) come back there. */
-	applySystem: function applySystem(ship?: Any, system?: Any, rec?: Any, turn?: Any, phase?: Any) {
+	applySystem: function applySystem(ship: Ship, system?: Any, rec?: Any, turn?: Any, phase?: Any) {
 		if (phase !== 2) {
 			if (!Array.isArray(system.fireOrders)) system.fireOrders = [];
 			window.savedOrders.replaceThisTurn(system.fireOrders, turn, rec ? rec.fire : null);
@@ -700,7 +700,7 @@ return {
 		}
 	},
 
-	applyGate: function applyGate(ship?: Any, rec?: Any, turn?: Any, phase?: Any) {
+	applyGate: function applyGate(ship: Ship, rec?: Any, turn?: Any, phase?: Any) {
 		let skipped = 0;
 		if (phase !== 1) return skipped;
 

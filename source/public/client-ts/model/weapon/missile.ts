@@ -16,7 +16,7 @@ type Any = any;
 
 export function createMissileClasses(target: Window): Record<string, Any> {
 
-    const MissileLauncher: Any = function MissileLauncher(this: Any, json: Any, ship: Any) {
+    const MissileLauncher: Any = function MissileLauncher(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
 
@@ -70,13 +70,13 @@ export function createMissileClasses(target: Window): Record<string, Any> {
         }
     };
 
-    const SMissileRack: Any = function SMissileRack(this: Any, json: Any, ship: Any) {
+    const SMissileRack: Any = function SMissileRack(this: Any, json: Any, ship: Ship) {
         MissileLauncher.call(this, json, ship);
     };
     SMissileRack.prototype = Object.create(MissileLauncher.prototype);
     SMissileRack.prototype.constructor = SMissileRack;
 
-    const SoMissileRack: Any = function SoMissileRack(this: Any, json: Any, ship: Any) {
+    const SoMissileRack: Any = function SoMissileRack(this: Any, json: Any, ship: Ship) {
         MissileLauncher.call(this, json, ship);
     };
     SoMissileRack.prototype = Object.create(MissileLauncher.prototype);
@@ -88,67 +88,67 @@ export function createMissileClasses(target: Window): Record<string, Any> {
         return rangePenalty;
     };
 
-    const RMissileRack: Any = function RMissileRack(this: Any, json: Any, ship: Any) {
+    const RMissileRack: Any = function RMissileRack(this: Any, json: Any, ship: Ship) {
         MissileLauncher.call(this, json, ship);
     };
     RMissileRack.prototype = Object.create(MissileLauncher.prototype);
     RMissileRack.prototype.constructor = RMissileRack;
 
-    const LMissileRack: Any = function LMissileRack(this: Any, json: Any, ship: Any) {
+    const LMissileRack: Any = function LMissileRack(this: Any, json: Any, ship: Ship) {
         MissileLauncher.call(this, json, ship);
     };
     LMissileRack.prototype = Object.create(MissileLauncher.prototype);
     LMissileRack.prototype.constructor = LMissileRack;
 
-    const LHMissileRack: Any = function LHMissileRack(this: Any, json: Any, ship: Any) {
+    const LHMissileRack: Any = function LHMissileRack(this: Any, json: Any, ship: Ship) {
         MissileLauncher.call(this, json, ship);
     };
     LHMissileRack.prototype = Object.create(MissileLauncher.prototype);
     LHMissileRack.prototype.constructor = LHMissileRack;
 
-    const BMissileRack: Any = function BMissileRack(this: Any, json: Any, ship: Any) {
+    const BMissileRack: Any = function BMissileRack(this: Any, json: Any, ship: Ship) {
         MissileLauncher.call(this, json, ship);
     };
     BMissileRack.prototype = Object.create(MissileLauncher.prototype);
     BMissileRack.prototype.constructor = BMissileRack;
 
-    const FighterMissileRack: Any = function FighterMissileRack(this: Any, json: Any, ship: Any) {
+    const FighterMissileRack: Any = function FighterMissileRack(this: Any, json: Any, ship: Ship) {
         MissileLauncher.call(this, json, ship);
     };
     FighterMissileRack.prototype = Object.create(MissileLauncher.prototype);
     FighterMissileRack.prototype.constructor = FighterMissileRack;
 
-    const FighterTorpedoLauncher: Any = function FighterTorpedoLauncher(this: Any, json: Any, ship: Any) {
+    const FighterTorpedoLauncher: Any = function FighterTorpedoLauncher(this: Any, json: Any, ship: Ship) {
         FighterMissileRack.call(this, json, ship);
     };
     FighterTorpedoLauncher.prototype = Object.create(FighterMissileRack.prototype);
     FighterTorpedoLauncher.prototype.constructor = FighterTorpedoLauncher;
 
-    const ReloadRack: Any = function ReloadRack(this: Any, json: Any, ship: Any) {
+    const ReloadRack: Any = function ReloadRack(this: Any, json: Any, ship: Ship) {
         window.ShipSystem.call(this, json, ship);
     };
     ReloadRack.prototype = Object.create(target.ShipSystem.prototype);
     ReloadRack.prototype.constructor = ReloadRack;
 
-    const BombRack: Any = function BombRack(this: Any, json: Any, ship: Any) {
+    const BombRack: Any = function BombRack(this: Any, json: Any, ship: Ship) {
         MissileLauncher.call(this, json, ship);
     };
     BombRack.prototype = Object.create(MissileLauncher.prototype);
     BombRack.prototype.constructor = BombRack;
 
-    const MultiMissileLauncher: Any = function MultiMissileLauncher(this: Any, json: Any, ship: Any) {
+    const MultiMissileLauncher: Any = function MultiMissileLauncher(this: Any, json: Any, ship: Ship) {
         window.Ballistic.call(this, json, ship);
     };
     MultiMissileLauncher.prototype = Object.create(target.Ballistic.prototype);
     MultiMissileLauncher.prototype.constructor = MultiMissileLauncher;
 
-    const MultiBombRack: Any = function MultiBombRack(this: Any, json: Any, ship: Any) {
+    const MultiBombRack: Any = function MultiBombRack(this: Any, json: Any, ship: Ship) {
         window.Ballistic.call(this, json, ship);
     };
     MultiBombRack.prototype = Object.create(target.Ballistic.prototype);
     MultiBombRack.prototype.constructor = MultiBombRack;
 
-    const AMissileRack: Any = function AMissileRack(this: Any, json: Any, ship: Any) {
+    const AMissileRack: Any = function AMissileRack(this: Any, json: Any, ship: Ship) {
         window.Ballistic.call(this, json, ship);
     };
     AMissileRack.prototype = Object.create(target.Ballistic.prototype);
@@ -156,7 +156,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
 
 
     //this is actually a core (technical) system, not a weapon - but closely cooperates with weapons, hence placed here
-    const AmmoMagazine: Any = function AmmoMagazine(this: Any, json: Any, ship: Any) {
+    const AmmoMagazine: Any = function AmmoMagazine(this: Any, json: Any, ship: Ship) {
         window.ShipSystem.call(this, json, ship);
     };
     AmmoMagazine.prototype = Object.create(target.ShipSystem.prototype);
@@ -271,7 +271,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
     };
 
 
-    const AmmoMissileRackS: Any = function AmmoMissileRackS(this: Any, json: Any, ship: Any) {
+    const AmmoMissileRackS: Any = function AmmoMissileRackS(this: Any, json: Any, ship: Ship) {
         window.Ballistic.call(this, json, ship);
     };
     AmmoMissileRackS.prototype = Object.create(target.Ballistic.prototype);
@@ -307,55 +307,55 @@ export function createMissileClasses(target: Window): Record<string, Any> {
     };
 
 
-    const AmmoMissileRackSO: Any = function AmmoMissileRackSO(this: Any, json: Any, ship: Any) {
+    const AmmoMissileRackSO: Any = function AmmoMissileRackSO(this: Any, json: Any, ship: Ship) {
         AmmoMissileRackS.call(this, json, ship);
     };
     AmmoMissileRackSO.prototype = Object.create(AmmoMissileRackS.prototype);
     AmmoMissileRackSO.prototype.constructor = AmmoMissileRackSO;
 
-    const AmmoMissileRackO: Any = function AmmoMissileRackO(this: Any, json: Any, ship: Any) {
+    const AmmoMissileRackO: Any = function AmmoMissileRackO(this: Any, json: Any, ship: Ship) {
         AmmoMissileRackS.call(this, json, ship);
     };
     AmmoMissileRackO.prototype = Object.create(AmmoMissileRackS.prototype);
     AmmoMissileRackO.prototype.constructor = AmmoMissileRackO;
 
-    const AmmoMissileRackL: Any = function AmmoMissileRackL(this: Any, json: Any, ship: Any) {
+    const AmmoMissileRackL: Any = function AmmoMissileRackL(this: Any, json: Any, ship: Ship) {
         AmmoMissileRackS.call(this, json, ship);
     };
     AmmoMissileRackL.prototype = Object.create(AmmoMissileRackS.prototype);
     AmmoMissileRackL.prototype.constructor = AmmoMissileRackL;
 
-    const AmmoMissileRackLH: Any = function AmmoMissileRackLH(this: Any, json: Any, ship: Any) {
+    const AmmoMissileRackLH: Any = function AmmoMissileRackLH(this: Any, json: Any, ship: Ship) {
         AmmoMissileRackS.call(this, json, ship);
     };
     AmmoMissileRackLH.prototype = Object.create(AmmoMissileRackS.prototype);
     AmmoMissileRackLH.prototype.constructor = AmmoMissileRackLH;
 
-    const AmmoMissileRackR: Any = function AmmoMissileRackR(this: Any, json: Any, ship: Any) {
+    const AmmoMissileRackR: Any = function AmmoMissileRackR(this: Any, json: Any, ship: Ship) {
         AmmoMissileRackS.call(this, json, ship);
     };
     AmmoMissileRackR.prototype = Object.create(AmmoMissileRackS.prototype);
     AmmoMissileRackR.prototype.constructor = AmmoMissileRackR;
 
-    const AmmoMissileRackD: Any = function AmmoMissileRackD(this: Any, json: Any, ship: Any) {
+    const AmmoMissileRackD: Any = function AmmoMissileRackD(this: Any, json: Any, ship: Ship) {
         AmmoMissileRackS.call(this, json, ship);
     };
     AmmoMissileRackD.prototype = Object.create(AmmoMissileRackS.prototype);
     AmmoMissileRackD.prototype.constructor = AmmoMissileRackD;
 
-    const AmmoMissileRackB: Any = function AmmoMissileRackB(this: Any, json: Any, ship: Any) {
+    const AmmoMissileRackB: Any = function AmmoMissileRackB(this: Any, json: Any, ship: Ship) {
         AmmoMissileRackS.call(this, json, ship);
     };
     AmmoMissileRackB.prototype = Object.create(AmmoMissileRackS.prototype);
     AmmoMissileRackB.prototype.constructor = AmmoMissileRackB;
 
-    const AmmoMissileRackA: Any = function AmmoMissileRackA(this: Any, json: Any, ship: Any) {
+    const AmmoMissileRackA: Any = function AmmoMissileRackA(this: Any, json: Any, ship: Ship) {
         AmmoMissileRackS.call(this, json, ship);
     };
     AmmoMissileRackA.prototype = Object.create(AmmoMissileRackS.prototype);
     AmmoMissileRackA.prototype.constructor = AmmoMissileRackA;
 
-    const AmmoMissileRackG: Any = function AmmoMissileRackG(this: Any, json: Any, ship: Any) {
+    const AmmoMissileRackG: Any = function AmmoMissileRackG(this: Any, json: Any, ship: Ship) {
         AmmoMissileRackS.call(this, json, ship);
     };
     AmmoMissileRackG.prototype = Object.create(AmmoMissileRackS.prototype);
@@ -366,7 +366,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
 
     // GTS_Triad
 
-    const AmmoMissileRackTriad: Any = function AmmoMissileRackTriad(this: Any, json: Any, ship: Any) {
+    const AmmoMissileRackTriad: Any = function AmmoMissileRackTriad(this: Any, json: Any, ship: Ship) {
         AmmoMissileRackS.call(this, json, ship);
     };
     AmmoMissileRackTriad.prototype = Object.create(AmmoMissileRackS.prototype);
@@ -445,13 +445,13 @@ export function createMissileClasses(target: Window): Record<string, Any> {
 
 
 
-    const AmmoBombRack: Any = function AmmoBombRack(this: Any, json: Any, ship: Any) {
+    const AmmoBombRack: Any = function AmmoBombRack(this: Any, json: Any, ship: Ship) {
         window.Ballistic.call(this, json, ship);//I don't think Bomb Rack ever needs any AmmoMissileRackS function?
     };
     AmmoBombRack.prototype = Object.create(target.Ballistic.prototype);
     AmmoBombRack.prototype.constructor = AmmoBombRack;
 
-    const AmmoFighterRack: Any = function AmmoFighterRack(this: Any, json: Any, ship: Any) {
+    const AmmoFighterRack: Any = function AmmoFighterRack(this: Any, json: Any, ship: Ship) {
         window.Ballistic.call(this, json, ship);//I don't think AmmoFighterRack ever needs any AmmoMissileRackS function?
     };
     AmmoFighterRack.prototype = Object.create(target.Ballistic.prototype);
@@ -465,7 +465,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
     */
 
 
-    const AmmoMissileRackF: Any = function  AmmoMissileRackF(this: Any, json: Any, ship: Any) {
+    const AmmoMissileRackF: Any = function  AmmoMissileRackF(this: Any, json: Any, ship: Ship) {
         AmmoMissileRackS.call(this, json, ship);
     };
     AmmoMissileRackF.prototype = Object.create(AmmoMissileRackS.prototype);
@@ -595,7 +595,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
             return distance <= range;
         };	
 
-    const BallisticMineLauncher: Any = function BallisticMineLauncher(this: Any, json: Any, ship: Any) {
+    const BallisticMineLauncher: Any = function BallisticMineLauncher(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     BallisticMineLauncher.prototype = Object.create(target.Weapon.prototype);
@@ -620,7 +620,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
     	return "Mine";
     };
 
-    const AbbaiMineLauncher: Any = function AbbaiMineLauncher(this: Any, json: Any, ship: Any) {
+    const AbbaiMineLauncher: Any = function AbbaiMineLauncher(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     AbbaiMineLauncher.prototype = Object.create(target.Weapon.prototype);

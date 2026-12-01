@@ -7,6 +7,7 @@
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { ShipSystem } from '../../model/shipSystem';
 import type { GameData } from '../../types/gamedata';
+import type { Ship } from '../../model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -95,7 +96,7 @@ export function createPreFiringPhaseStrategy(BasePhaseStrategy: PhaseStrategyCon
     };
 
     //New version that allows targeting of allies when Friendly Fire Active - DK
-    PreFiringPhaseStrategy.prototype.selectShip = function (this: PreFiringPhaseStrategy, ship: Any, payload: Any) {
+    PreFiringPhaseStrategy.prototype.selectShip = function (this: PreFiringPhaseStrategy, ship: Ship, payload: Any) {
 
         if (this.lastClickedShipId === ship.id && window.gamedata.isMyShip(ship) && this.selectedShip !== ship) {
             this.setSelectedShip(ship);
@@ -177,12 +178,12 @@ export function createPreFiringPhaseStrategy(BasePhaseStrategy: PhaseStrategyCon
 
     };
 
-    PreFiringPhaseStrategy.prototype.deselectShip = function (this: PreFiringPhaseStrategy, ship: Any, keepWeapons: Any) {
+    PreFiringPhaseStrategy.prototype.deselectShip = function (this: PreFiringPhaseStrategy, ship: Ship, keepWeapons: Any) {
         window.PhaseStrategy.prototype.deselectShip.call(this, ship, keepWeapons);
         this.hideMovementUI();
     };
 
-    PreFiringPhaseStrategy.prototype.targetShip = function (this: PreFiringPhaseStrategy, ship: Any, payload: Any) {
+    PreFiringPhaseStrategy.prototype.targetShip = function (this: PreFiringPhaseStrategy, ship: Ship, payload: Any) {
 
         /* Same shape as InitialPhaseStrategy.targetShip, and for the same two reasons (user report
            2026-08-29): getTurnDeployed throws outright on null, and a selection that is not on the
@@ -213,7 +214,7 @@ export function createPreFiringPhaseStrategy(BasePhaseStrategy: PhaseStrategyCon
         //the selection complete. Switching the selected ship above is all this handler still owns.
     };
 
-    PreFiringPhaseStrategy.prototype.setSelectedShip = function (this: PreFiringPhaseStrategy, ship: Any) {
+    PreFiringPhaseStrategy.prototype.setSelectedShip = function (this: PreFiringPhaseStrategy, ship: Ship) {
         window.PhaseStrategy.prototype.setSelectedShip.call(this, ship);
         //added extra check for combat pivots to allow cancelling these when flight has 0 thrust - DK 10.24
         if (window.shipManager.movement.canPivot(ship) || (window.shipManager.movement.countCombatPivot(ship) > 0)) {

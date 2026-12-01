@@ -3,6 +3,7 @@
 // the jQuery ready handler is registerBotPanelBootstrap(). Bare reads of the #backDiv / #iniGui element globals keep
 // legacy's ReferenceError (legacyBareGlobal).
 import { legacyBareGlobal } from '../legacyCompat';
+import type { Ship } from '../model/ship';
 
 // --- The legacy file's header ---
 /* The bottom log panel's shell: tab switching, the expand toggle, and the drag-resize
@@ -277,7 +278,7 @@ return {
 		}
 	},
 
-	onShipStatusChanged: function onShipStatusChanged(ship: Any) {
+	onShipStatusChanged: function onShipStatusChanged(ship: Ship) {
 		if (window.botPanel.updateCallback) {
 			window.botPanel.updateCallback(ship);
 		}

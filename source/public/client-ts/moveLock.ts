@@ -1,6 +1,6 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-import type { Ship } from './model/ship';
+import type { Ship, ShipBlueprint } from './model/ship';
 import type { GameData } from './types/gamedata';
 type Any = any;
 
@@ -59,7 +59,7 @@ return {
 	},
 
 	//What a splice out of the middle asks (doJink(-1), doContraction(-1)): is the row at `index` locked?
-	protects: function protects(ship?: Any, index?: Any) {
+	protects: function protects(ship: Ship, index?: Any) {
 		let lock = window.moveLock.lockIndex(ship);
 		return lock >= 0 && Number(index) <= lock;
 	},
@@ -121,7 +121,7 @@ return {
 	},
 
 	//The lock's rows in place of the unit's own - Save Orders' applyPlottedMoves (sparse assignedThrust, contraction, detach)
-	apply: function apply(ship?: Any, rows?: Any, turn?: Any) {
+	apply: function apply(ship: ShipBlueprint, rows?: Any, turn?: Any) {
 		window.savedOrders.applyPlottedMoves(ship, window.moveLock.playerRows(rows, turn), turn);
 		window.savedOrders.refreshMovementCaches(ship);
 		window.webglScene.customEvent("ShipMovementChanged", { ship: ship });

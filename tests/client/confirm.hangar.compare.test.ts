@@ -575,5 +575,5 @@ describe('client/UI/confirm.js part C (hangar launch / dock / recover / deploy-d
         for (const field of ['"pendingLaunchOrders":[{', '"pendingLaunchOrdersDirty":true', '"pendingDockOrdersDirty":true', '"pendingDeployStartOrdersDirty":true', '"pdd":{"carrierId"']) {
             expect.soft(steps.filter((e) => e[4].includes(field)).length, field).toBeGreaterThanOrEqual(50);
         }
-    }, 20000); // replays every scenario through legacy: ~2 s alone, past the 5 s default under full-suite load
+    });
 });

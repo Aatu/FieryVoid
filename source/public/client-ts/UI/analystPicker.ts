@@ -1,3 +1,4 @@
+import type { Ship } from '../model/ship';
 // --- The legacy file's header ---
 /* OFFICERS_PLAN.md Stage 35 - the dropdown the Initial Orders tooltip's Analyse button opens on an enemy unit: an Expert Analyst's
    scans (officers.analystScansFor - all five at a ship, two at a flight), each with what it shows; the one waiting at this unit
@@ -120,7 +121,7 @@ export function createAnalystPicker() {
         el.style.top = Math.round(top) + 'px';
     }
 
-    function open(ship?: Any, target?: Any, anchor?: Any, onDone?: Any) {
+    function open(ship: Ship, target?: Any, anchor?: Any, onDone?: Any) {
         close();
         if (!window.officers || !window.officers.canAnalyse(ship, target)) return;
         let el = make('div', 'fv-missionpicker fv-missionpicker--analyst');
