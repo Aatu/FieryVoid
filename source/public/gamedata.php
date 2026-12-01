@@ -171,7 +171,7 @@ try {
 } catch (Exception $e) {
     $logid = Debug::error($e);
     $ret = json_encode([
-        "error" => $e->getMessage(),
+        "error" => Debug::clientMessage($e),
         "code"  => $e->getCode(),
         "logid" => $logid,
         "file" => $e->getFile(),

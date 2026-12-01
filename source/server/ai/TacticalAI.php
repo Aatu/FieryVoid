@@ -117,9 +117,9 @@ class TacticalAI
                     }
                 }
                 else if ($phase == 5) {
-                    //stage T9, M6: Pre-Firing - the Gravity Nets (a seat is owed this phase only with a pre-firing weapon ready)
-                    $entries = GravityNetDecider::orders($gamedata, $botId, $seat);
-                    $summary = GravityNetDecider::$lastSummary; //null when no net fired
+                    //stage T9, M6 + W10: Pre-Firing - the Gravity Nets and Gravitic Shifters (a seat is owed this phase only with a pre-firing weapon ready)
+                    $entries = self::preFiring($gamedata, $botId, $seat);
+                    $summary = self::$lastSummary; //null when nothing fired
                 }
                 else if ($phase == 3) {
                     $entries = FireDecider::orders($gamedata, $botId, $seat);
@@ -158,6 +158,37 @@ class TacticalAI
         return self::result('rejected', $error);
     }
 
+    /* PRE-FIRING (stage T9, M6; W10): the Gravity Nets (GravityNetDecider) and the Gravitic Shifters (GraviticShifterDecider), on ONE
+       masked view of the bot's (principle P2 - the mask is put on once: prepareForPlayer must never run twice on a load). No faction
+       carries both, and neither prices the other's effect (a net moves a unit, a shifter turns one). Returns the entries, one per unit
+       the bot owns, its nets' and shifters' orders on them; the line for tac_ai_log is left in $lastSummary (null when nothing fired). */
+    public static function preFiring(TacGamedata $gamedata, $botId, array $seat)
+    {
+        $gamedata->prepareForPlayer();
+        $view = new AIView($gamedata, $botId, AIConfig::seatLevel($seat), AIConfig::seatSeed($seat));
+        $nets = GravityNetDecider::plan($view);
+        $shifts = GraviticShifterDecider::plan($view);
+
+        $systems = GravityNetDecider::systems($nets, $view->turn);
+        foreach (GraviticShifterDecider::systems($shifts, $view->turn) as $unitId => $rows) {
+            foreach ($rows as $systemId => $system) $systems[$unitId][$systemId] = $system;
+        }
+        $entries = array();
+        foreach (AIFallback::ownUnits($gamedata, $botId) as $unit) {
+            $entry = AIOrderBuilder::entry($unit);
+            if (isset($systems[(int)$unit->id])) {
+                foreach ($systems[(int)$unit->id] as $systemId => $system) $entry['systems'][$systemId] = $system;
+            }
+            $entries[] = $entry;
+        }
+
+        $lines = array();
+        if (count($nets) > 0) $lines[] = GravityNetDecider::describe($nets);
+        if (count($shifts) > 0) $lines[] = GraviticShifterDecider::describe($shifts);
+        self::$lastSummary = (count($lines) > 0) ? implode('; ', $lines) : null;
+        return $entries;
+    }
+
     /* INITIAL ORDERS (stage T3): power first, then electronic warfare - a scanner switched off for
        want of power has no points to give. Returns the entries, one per unit the bot owns; the
        line for tac_ai_log is left in $lastSummary.
@@ -174,6 +205,9 @@ class TacticalAI
         $view = new AIView($gamedata, $botId, AIConfig::seatLevel($seat), AIConfig::seatSeed($seat));
         //(2026-11-26, Normal and Hard - the skill 'powerReach') a deficit paid again with the enemy in view: guns out of reach first
         $power = PowerDecider::replan($view, $power);
+        /* W11 (every level): the Ipsha Spark Fields - off while no enemy is likely in reach, boosted to reach one - after the deficit's
+           decisions (what a field frees goes back to them) and before Hard's boosts (which spend what is left) */
+        $power = PowerDecider::sparkFields($view, $power);
         //Can the side still fight (stage T6b)? Asked first, on the masked view; play() keeps the count of turns and surrenders
         Posture::assess($view);
         /* Stage T6c: ships that leave the battle - their jump points declared now, flown into this turn, left through next turn.
@@ -183,6 +217,9 @@ class TacticalAI
         $jumps = JumpDecider::plan($view, new Hazards($view), $power);
         //Hard's boosts (stage T5f-4): on the masked view, as they depend on where the enemy is - and before EW, which spends a boosted scanner
         $power = PowerDecider::boost($view, $power);
+        /* W1 (every level - the page's commit gate): shields over the shield generator's capacity switched off, least useful first.
+           After boost() (Hard's generator levels) and after every deficit decision (one may have switched the generator off). */
+        $power = PowerDecider::shields($view, $power);
         /* Hard's Interceptors turned to offence against a fighter-heavy enemy (stage T7): after boost() - a boost row would make its
            understands() refuse the ship - and before EW, which then sees them as the anti-fighter guns they will be this turn. */
         $power = PowerDecider::interceptors($view, $power);
@@ -206,6 +243,18 @@ class TacticalAI
         $launches = BallisticDecider::systems(BallisticDecider::plan($view), $gamedata->turn);
         //stage T9 (the user's note 4): area-effect weapons - Energy Mines - launched at the hex an enemy is guessed to end in
         $mines = AoEDecider::systems(AoEDecider::plan($view), $gamedata->turn);
+        //W7: the Proximity Lasers - a hex to fire from by each ship's guessed end, then the shot at it (two orders a laser)
+        foreach (ProximityLaserDecider::systems(ProximityLaserDecider::plan($view), $gamedata->turn) as $unitId => $rows) {
+            foreach ($rows as $systemId => $system) $mines[$unitId][$systemId] = $system;
+        }
+        /* W7 (the user, 2026-11-28): the Plasma Batteries' charge, as the page posts it at this commit - last, on the ships as every power
+           decision above has left them (PowerDecider::batteries) - so a Plasma Web may fire Anti-Fighter in the Fire phase. */
+        $batteries = array();
+        foreach (AIFallback::ownUnits($gamedata, $botId) as $unit) {
+            foreach (PowerDecider::batteries($unit, $gamedata->turn) as $batteryId => $charge) {
+                $batteries[(int)$unit->id][$batteryId] = array('id' => $batteryId, 'individualNotesTransfer' => array($charge));
+            }
+        }
         //stage T9, M13: Adaptive Armour - turn 1's pre-allocated points, and every turn the points the hits have unlocked
         $armour = AdaptiveArmourDecider::plan($view);
 
@@ -234,6 +283,11 @@ class TacticalAI
                     $entry['systems'][$systemId] = isset($entry['systems'][$systemId]) ? array_merge($entry['systems'][$systemId], $system) : $system;
                 }
             }
+            if (isset($batteries[$id])) {
+                foreach ($batteries[$id] as $systemId => $system) {
+                    $entry['systems'][$systemId] = isset($entry['systems'][$systemId]) ? array_merge($entry['systems'][$systemId], $system) : $system;
+                }
+            }
             if (isset($armour[$id])) {
                 foreach ($armour[$id] as $systemId => $system) {
                     if (!isset($entry['systems'][$systemId])) $entry['systems'][$systemId] = $system;
@@ -249,13 +303,19 @@ class TacticalAI
         $p = PowerDecider::$last;
         $b = BallisticDecider::$last;
         self::$lastSummary = 'EW: ' . $e['offensive'] . ' of ' . $e['points'] . ' points offensive, on ' . $e['targets'] . ' enemies (' . $e['ships'] . ' ships)'
+            . (!empty($e['elint']) ? '; ELINT: ' . implode('; ', $e['elint']) : '') //plan 10.10 G2
             . ($p['off'] > 0 ? '; power: ' . $p['off'] . ' systems switched off' : '')
             . ($p['short'] > 0 ? ', ' . $p['short'] . ' ships still short' : '')
-            . ($p['scanner'] + $p['engine'] > 0 ? '; boosts: scanner +' . $p['scanner'] . ', engine +' . $p['engine'] . ' (' . $p['idle'] . ' idle guns switched off)' : '')
+            . ($p['scanner'] + $p['engine'] + $p['generator'] + $p['weapons'] > 0 ? '; boosts: scanner +' . $p['scanner'] . ', engine +' . $p['engine']
+                . ($p['generator'] > 0 ? ', shield generator +' . $p['generator'] : '') . ($p['weapons'] > 0 ? ', weapons +' . $p['weapons'] : '') //W11
+                . ' (' . $p['idle'] . ' idle guns switched off)' : '')
+            . ($p['sparkOff'] + $p['sparkLevels'] > 0 ? '; Spark Fields: ' . $p['sparkOff'] . ' off, +' . $p['sparkLevels'] . ' boost levels' : '') //W11
+            . ($p['shields'] > 0 ? '; ' . $p['shields'] . ' shields switched off over the generators\' capacity' : '')
             . ($p['interceptors'] > 0 ? '; ' . $p['interceptors'] . ' Interceptors boosted to fire at fighters' : '')
             . (count($p['overload']) > 0 ? '; off the map, reactor overloaded: ' . implode(', ', $p['overload']) : '')
             . ($b['launches'] > 0 ? '; ballistics: ' . $b['launches'] . ' launchers at ' . $b['targets'] . ' enemies' : '')
             . (AoEDecider::$last['launches'] > 0 ? '; area-effect: ' . AoEDecider::$last['launches'] . ' mines at the guessed hexes of ' . AoEDecider::$last['targets'] . ' enemies' : '')
+            . (ProximityLaserDecider::$last['lasers'] > 0 ? '; proximity lasers: ' . ProximityLaserDecider::$last['lasers'] . ' at ' . ProximityLaserDecider::$last['targets'] . ' ships' : '')
             . (AdaptiveArmourDecider::$last['points'] > 0 ? '; adaptive armour: ' . AdaptiveArmourDecider::$last['points'] . ' points on ' . AdaptiveArmourDecider::$last['controllers'] . ' units' : '')
             . (count(JumpDecider::$last) > 0 ? '; ' . implode('; ', JumpDecider::$last) : '');
 
