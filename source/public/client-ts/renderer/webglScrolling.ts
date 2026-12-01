@@ -2,6 +2,7 @@
 // A singleton game.php still loads but nothing uses: webglScene scrolls the camera itself. Ported as
 // it is; scrollTo() calls this.dispatch, which nothing defines, so it throws as the legacy one does.
 import { legacyPrototype } from '../legacyCompat';
+import type { Point } from '../types/geometry';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -45,7 +46,7 @@ class Scrolling {
         this.position.y += payload.delta.game.y;
     }
 
-    scrollTo(pos: Any): void {
+    scrollTo(pos: Point): void {
         this.position.x = pos.x;
         this.position.y = pos.y;
 

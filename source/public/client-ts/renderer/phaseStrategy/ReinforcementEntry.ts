@@ -57,6 +57,7 @@
  */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { HexCoord } from '../../types/geometry';
 type Any = any;
 
 export function createReinforcementEntry() {
@@ -787,7 +788,7 @@ export function createReinforcementEntry() {
 
        Offset coordinates are centred on 0,0 and the game space is stated as a full width and
        height, so the legal band is half of each either side. */
-    function onMap(hex?: Any) {
+    function onMap(hex: HexCoord) {
         let width = 60, height = 40;
 
         let match = (window.gamedata.gamespace || '').match(/^(-?\d+)x(-?\d+)$/);

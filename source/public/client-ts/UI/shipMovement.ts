@@ -3,6 +3,7 @@
 type Any = any;
 
 import { legacyBareGlobal } from '../legacyCompat';
+import type { Point } from '../types/geometry';
 
 export function createUI() {
 return {
@@ -1124,7 +1125,7 @@ return {
             canvas.restore();
         },
 
-        reposition: function reposition(position?: Any, heading?: Any) {
+        reposition: function reposition(position: Point, heading?: Any) {
             let element = window.UI.shipMovement.uiElement;
 
             let currentPosition = window.UI.shipMovement.currentPosition;

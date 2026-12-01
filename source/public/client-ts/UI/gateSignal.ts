@@ -1,5 +1,6 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Point } from '../types/geometry';
 type Any = any;
 
 /* JUMP_GATES_PLAN.md STAGE 3 - THE FIXED JUMP GATE SIGNAL PANEL.
@@ -378,7 +379,7 @@ return {
        CSS (translate + a fixed gap), so nothing here has to know the hex's on-screen size. That is
        the one place this control is simpler than UI.vortexFacing, whose ring has to be re-laid-out
        on every zoom because it is measured off the hex radius. */
-    reposition: function reposition(position?: Any) {
+    reposition: function reposition(position: Point) {
         if (!window.UI.gateSignal.uiElement || !window.UI.gateSignal.pending) return;
 
         let current = window.UI.gateSignal.currentPosition;

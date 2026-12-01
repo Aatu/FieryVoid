@@ -4,6 +4,7 @@
 // also installed the window.uiEvents handler after its IIFE: see installWebglSceneUiEventHandler.
 // THREE, jQuery, Settings, StarField and mathlib are read from window at call time.
 import { legacyPrototype } from '../legacyCompat';
+import type { Point } from '../types/geometry';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -160,7 +161,7 @@ export class webglScene {
         this.requestRender();
     }
 
-    moveCamera(position: Any): void {
+    moveCamera(position: Point): void {
         if (!this.initialized) {
             return;
         }
@@ -173,7 +174,7 @@ export class webglScene {
         this.requestRender();
     }
 
-    moveCameraTo(position: Any): void {
+    moveCameraTo(position: Point): void {
         if (!this.initialized) {
             return;
         }

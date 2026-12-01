@@ -6,6 +6,8 @@
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 import { legacyBareGlobal } from '../../legacyCompat';
+import type { HexCoord } from '../../types/geometry';
+import type { Offset } from '../hexagon/Offset';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -1394,7 +1396,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        rather than testing a wedge. Its arc is not a wedge at all: it is the straight line of hexes off
        the ship's nose, out to $range - the same set the server sweeps in PlanetCrackerBeam::getBeamHexes.
        Same 0.5 degree tolerance as the Transverse Drive, which asks the same shape of question. */
-    PlanetCrackerBeam.prototype.isPosOnSpecialArc = function (shooter: Any, position: Any) {
+    PlanetCrackerBeam.prototype.isPosOnSpecialArc = function (shooter: Any, position: Offset) {
     	let shooterPos = window.shipManager.getShipPosition(shooter);
 
     	if (shooterPos.q == position.q && shooterPos.r == position.r) return false; //the ship's own hex is never swept
@@ -2547,7 +2549,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     	let markers: Any = [];
     	let seen: Any = {};
 
-    	function add(hex: Any) {
+    	function add(hex: HexCoord) {
     		let key = hex.q + ',' + hex.r;
     		if (seen[key]) return;                 //a course may cross itself; one marker per hex
     		seen[key] = true;
@@ -2635,7 +2637,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        ⚠️ MIRROR PAIR with the validation loop in SensorChargeTransceiver::getChargeOutcome, down to
        the single overspend expression - hexes overspent and manoeuvres overspent come out of the
        same pool of boost levels, which is what lets the player decide the split by flying. */
-    SensorChargeTransceiver.prototype.measureLeg = function (plan: Any, to: Any) {
+    SensorChargeTransceiver.prototype.measureLeg = function (plan: Any, to: HexCoord) {
     	let start = new (legacyBareGlobal('hexagon') as Any).Offset(plan.head.q, plan.head.r);
     	let end = new (legacyBareGlobal('hexagon') as Any).Offset(to.q, to.r);
     	let length = start.distanceTo(end);
@@ -2681,7 +2683,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     /* The friendly ship on `hex` whose transceiver could take the charge, or null. Mirrors
        SensorChargeTransceiver::findReceiver - same TEAM, still alive, transceiver not destroyed,
        and the firing ship's own hex counts ("or possibly returning to the originator"). */
-    SensorChargeTransceiver.prototype.findReceiver = function (shooter: Any, hex: Any) {
+    SensorChargeTransceiver.prototype.findReceiver = function (shooter: Any, hex: HexCoord) {
     	for (let i in window.gamedata.ships) {
     		let ship = window.gamedata.ships[i];
     		if (!ship || ship.team != shooter.team) continue;

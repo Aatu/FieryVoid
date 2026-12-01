@@ -356,7 +356,7 @@ export function createShipIcon(): ShipIconConstructor {
         this.consumeEW(ship);
     };
 
-    ShipIcon.prototype.setPosition = function (this: ShipIcon, position: Any) {
+    ShipIcon.prototype.setPosition = function (this: ShipIcon, position: Point) {
         this.mesh.position.x = position.x;
         this.mesh.position.y = position.y;
     };
@@ -3246,7 +3246,7 @@ export function createShipIcon(): ShipIconConstructor {
         return true;
     };
 
-    ShipIcon.prototype.positionAndFaceIcon = function (this: ShipIcon, offset: Any) {
+    ShipIcon.prototype.positionAndFaceIcon = function (this: ShipIcon, offset: Point) {
         let movement = this.getLastMovement();
         let gamePosition = window.coordinateConverter.fromHexToGame(movement.position);
 

@@ -34,6 +34,7 @@
 
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { HexCoord } from '../types/geometry';
 type Any = any;
 
 export function createEdfNetLinks() {
@@ -47,7 +48,7 @@ export function createEdfNetLinks() {
     /* Identical to OffsetCoordinate::toCube() and to HexRegion.offsetToCube. `r & 1` behaves the
        same in JS and PHP for negative r (both are two's complement), which matters: half the board
        has negative coordinates. */
-    function offsetToCube(hex?: Any) {
+    function offsetToCube(hex: HexCoord) {
         let x = hex.q - ((hex.r + (hex.r & 1)) / 2);
 
         return { x: x, y: -x - hex.r, z: hex.r };
@@ -62,7 +63,7 @@ export function createEdfNetLinks() {
     }
 
     /* Mathlib::hexCoToPixel - pointy-top hexes of circumradius 1, NOT screen pixels. */
-    function hexCoToPixel(hex?: Any) {
+    function hexCoToPixel(hex: HexCoord) {
         return { x: Math.sqrt(3) * (hex.q - 0.5 * (hex.r & 1)), y: 1.5 * hex.r };
     }
 
@@ -211,7 +212,7 @@ export function createEdfNetLinks() {
             return;
         }
 
-        window.mathlib.getNeighbouringHexes(current, 1).forEach(function (neighbour: Any) {
+        window.mathlib.getNeighbouringHexes(current, 1).forEach(function (neighbour: HexCoord) {
             let hex = { q: neighbour.q, r: neighbour.r };
 
             if (distance(hex, target) !== remaining - 1) return;
@@ -238,7 +239,7 @@ export function createEdfNetLinks() {
             let enemies = 0;
             let fresh = 0;
 
-            path.forEach(function (hex: Any) {
+            path.forEach(function (hex: HexCoord) {
                 let key = hex.q + ',' + hex.r;
 
                 if (occupancy[key]) {
@@ -372,7 +373,7 @@ export function createEdfNetLinks() {
         let minQ = positions[0].q, maxQ = positions[0].q;
         let minR = positions[0].r, maxR = positions[0].r;
 
-        positions.forEach(function (pos: Any) {
+        positions.forEach(function (pos: HexCoord) {
             minQ = Math.min(minQ, pos.q); maxQ = Math.max(maxQ, pos.q);
             minR = Math.min(minR, pos.r); maxR = Math.max(maxR, pos.r);
         });

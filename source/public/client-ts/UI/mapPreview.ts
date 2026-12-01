@@ -23,6 +23,7 @@
  */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { HexCoord } from '../types/geometry';
 type Any = any;
 
 export function createMapPreview() {
@@ -142,7 +143,7 @@ export function createMapPreview() {
     /* Mathlib::getRotatedHex (server), which BuyingGamePhase uses for the same footprint: hex ->
        pixel, turn the offset by facing * -60 degrees, pixel -> nearest hex (odd-r offset).
        Verified identical to the server on all 32 irregular units of the terrain maps (plan §12.3). */
-    rotatedHex: function rotatedHex(center: Any, offset: Any, facing: Any) {
+    rotatedHex: function rotatedHex(center: Any, offset: HexCoord, facing: Any) {
         let s3 = Math.sqrt(3);
         let toPx = function (q: Any, r: Any) { return { x: s3 * (q - 0.5 * (r & 1)), y: 1.5 * r }; };
         let c = toPx(center.q, center.r), o = toPx(offset.q, offset.r), z = toPx(0, 0);

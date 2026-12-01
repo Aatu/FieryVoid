@@ -8,6 +8,7 @@
 // Ported as it is (TYPESCRIPT_CLIENT_REFACTOR.md): the turn-delay re-check reads the undeclared `last`
 // for agile ships, so it throws a ReferenceError there (legacyBareGlobal keeps that).
 import { legacyBareGlobal } from './legacyCompat';
+import type { HexCoord } from './types/geometry';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -912,7 +913,7 @@ export function createShipMovement() {
         return window.shipManager.movement.isJumpVortex(unit) || window.shipManager.movement.isJumpVortexExit(unit);
     },
 
-    getVortexInHex: function getVortexInHex(pos?: Any) {
+    getVortexInHex: function getVortexInHex(pos: HexCoord) {
         for (let i in window.gamedata.ships) {
             let unit = window.gamedata.ships[i];
             if (!window.shipManager.movement.isJumpVortex(unit)) continue;

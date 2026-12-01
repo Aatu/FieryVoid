@@ -50,3 +50,24 @@ Publish with `publishAll(target, createNameClasses(target))` in `publish.ts`; te
    legacy threw a ReferenceError there, `window.X` would read undefined. Lines the TS up with the legacy file and changes
    only reads that were bare in legacy (`window.X` and `typeof X` in legacy stay). Check its edit count against a grep of
    legacy's bare reads (batch 24).
+
+## Types track (TYPESCRIPT_CLIENT_PLAN.md, Phase 2)
+Node scripts (`~/.local/node/bin`). TypeScript 7 has no JS compiler API, so `harvest.mjs` parses with rolldown's oxc
+parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
+
+11. `node scripts/ts-port/harvest.mjs '<name regex>' [--min N] [--files] [--decls] [--where prop]` - every property
+   read / written / called on variables with those names, with pages (game / lobby / both / support, from
+   `ported.json`) and how the variables are declared. Same-named things that differ (a `target` that is a ship or the
+   publish window; a lobby `ship` that is a blueprint) show up as odd property mixes: give them their own types.
+12. `node scripts/ts-port/harvest.mjs '<name regex>' --suggest [--json FILE]` - for each declaration annotated `Any`,
+   the properties used on THAT variable (scope-resolved) and a type from `RULES` in the script (extend it per type
+   session). Variables only passed on show `{}`: they wait until their callees are typed. Parameters after an optional
+   parameter are not suggested (typing drops the converter's `?`, which is only legal before every optional one).
+13. `node scripts/ts-port/apply-types.mjs FILE [--only Type,...] [--dry]` - writes the suggestions in, drops their `?`,
+   adds `import type` lines. Then `yarn typecheck` and fix only what it reports (a wider type, a `// TYPE-ODDITY:`
+   note plus cast). `yarn build` must leave the JS in `dist/` unchanged (only source maps differ).
+14. Real data: `docker compose exec -T php php -d apc.enable_cli=1 /usr/src/current/scripts/ts-port/dump-gamedata.php
+   [N | id,id] | node scripts/ts-port/survey.mjs --out survey.json` (every non-lobby local game as each player and a
+   spectator, read-only; about 5 s), then `node scripts/ts-port/survey.mjs survey.json [--root 'ships[]'] [--depth N]
+   [--grep RE]`: per field path, presence when the parent is present, value kinds (`numstr` = numeric string) and
+   small value sets. Keep the survey file out of the repo (scratch).

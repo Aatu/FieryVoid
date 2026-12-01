@@ -1,5 +1,6 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Point } from '../types/geometry';
 type Any = any;
 
 /* JUMP_POINTS_PLAN.md STAGE 2b - THE VORTEX FACING CONTROL.
@@ -653,7 +654,7 @@ return {
         return window.UI.vortexFacing.gamePosition;
     },
 
-    reposition: function reposition(position?: Any) {
+    reposition: function reposition(position: Point) {
         if (!window.UI.vortexFacing.uiElement || !window.UI.vortexFacing.pending) return;
 
         //The button ring is measured off the hex's on-screen size, so a ZOOM has to re-lay it out

@@ -14,6 +14,7 @@
 import { legacyBareGlobal } from '../../legacyCompat';
 import { mathlib } from '../../mathlib';
 import type { ThreeObject } from '../../types/three';
+import type { HexCoord, Point } from '../../types/geometry';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -418,7 +419,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   mathlib.getPerimeterHexes, which returns only the ring at exactly distance == Huge, so a
 	   radius-3 moon drew its centre hex and its rim with two unmarked rings in between - while the
 	   server counted all 37 hexes as occupied. */
-	function getTerrainOccupiedHexes(ship: Any, position: Any, facing: Any) {
+	function getTerrainOccupiedHexes(ship: Any, position: HexCoord, facing: Any) {
 		const hexes = [{ q: position.q, r: position.r }];
 
 		if (ship.hexOffsets && ship.hexOffsets.length) {
@@ -917,7 +918,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 			//The cluster's own first hex anchors it, and the cluster list is built in a stable
 			//order - so both the key and the signature stay put while nothing moves.
 			const centre = { q: cluster[0].q, r: cluster[0].r };
-			const signature = cluster.map((hex: Any) => `${hex.q},${hex.r}`).join('|');
+			const signature = cluster.map((hex: HexCoord) => `${hex.q},${hex.r}`).join('|');
 
 			syncSceneObject.call(this, `edfnet:${centre.q},${centre.r}`, signature, () => {
 				const overlay = buildHexRegionOverlay.call(this, centre, cluster, 'hexPurple', 1);
@@ -983,11 +984,11 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	function edfNetClusters(hexes: Any) {
 		const remaining = new Map();
 
-		hexes.forEach((hex: Any) => remaining.set(`${hex.q},${hex.r}`, hex));
+		hexes.forEach((hex: HexCoord) => remaining.set(`${hex.q},${hex.r}`, hex));
 
 		const clusters: Any[] = [];
 
-		hexes.forEach((hex: Any) => {
+		hexes.forEach((hex: HexCoord) => {
 			const key = `${hex.q},${hex.r}`;
 			if (!remaining.has(key)) return; //already swallowed by an earlier cluster
 
@@ -1135,7 +1136,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   near the coordinate converter: the leg is straight, so one hex of it is gameLength/hexes
 	   whatever the zoom or the bearing. Walked BACKWARDS from the waypoint so that every leg -
 	   including a one-hex slide - ends with an arrow pointing into its corner. */
-	function addDirectionArrows(addSprite: Any, from: Any, to: Any, hexes: Any) {
+	function addDirectionArrows(addSprite: Any, from: Point, to: Point, hexes: Any) {
 		const span = mathlib.distance(from, to);
 		if (!span || !hexes) return;
 
@@ -1193,7 +1194,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   ⚠️ THIS TEXTURE IS NOT SHARED and MUST be disposed - unlike every other sprite in this file,
 	   whose textures are cached statics. It is minted per set of figures, and the figures change on
 	   every click. */
-	function buildFigureLabel(this: BallisticIconContainer, hex: Any, rows: Any) {
+	function buildFigureLabel(this: BallisticIconContainer, hex: HexCoord, rows: Any) {
 		const canvas = window.AbstractCanvas.create(SCT_LABEL_TEXTURE, SCT_LABEL_TEXTURE);
 		const context = canvas.getContext('2d')!;
 		const middle = SCT_LABEL_TEXTURE / 2;
@@ -1312,7 +1313,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 				//Anchored on the head, which is where buildRegionFromHexes measures its sweep from -
 				//and the fan is symmetric about it, so that is also the smallest sweep available.
 				const reachSignature = `${plan.head.q},${plan.head.r}|` + reachable
-					.map((hex: Any) => `${hex.q},${hex.r}`).join('|');
+					.map((hex: HexCoord) => `${hex.q},${hex.r}`).join('|');
 
 				syncSceneObject.call(this, `sctray:${ship.id}:${system.id}`, reachSignature, () => {
 					const overlay = buildHexRegionOverlay.call(this, plan.head, reachable, 'hexArcBlue', SCT_FAN_DIM);
@@ -1466,7 +1467,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 	   The LABEL is part of the signature so a hex that flips from "Jump Point" to "Reinforcement"
 	   when the wave arrives rebuilds its sprite rather than keeping the stale text. */
-	function markReinforcementHex(this: BallisticIconContainer, pos: Any, label: Any, claimed: Any, textColour?: Any) {
+	function markReinforcementHex(this: BallisticIconContainer, pos: HexCoord, label: Any, claimed: Any, textColour?: Any) {
 		const hexKey = `${pos.q},${pos.r}`;
 		if (claimed.has(hexKey)) return;
 		claimed.add(hexKey);
@@ -2123,9 +2124,9 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 		});
 	}
 
-	const getByLaunchPosition = (position: Any, icons: Any) => icons.find((icon: Any) => icon.used && icon.launchPosition && icon.launchPosition.x === position.x && icon.launchPosition.y === position.y)
+	const getByLaunchPosition = (position: Point, icons: Any) => icons.find((icon: Any) => icon.used && icon.launchPosition && icon.launchPosition.x === position.x && icon.launchPosition.y === position.y)
 
-	const getByTargetIdOrTargetPosition = (position: Any, targetId: Any, icons: Any) => icons.find((icon: Any) => icon.used && ((targetId !== -1 && icon.targetId === targetId) || (position && icon.position && icon.position.x === position.x && icon.position.y === position.y)))
+	const getByTargetIdOrTargetPosition = (position: Point, targetId: Any, icons: Any) => icons.find((icon: Any) => icon.used && ((targetId !== -1 && icon.targetId === targetId) || (position && icon.position && icon.position.x === position.x && icon.position.y === position.y)))
 
 
 	// (Called with the ballistic, icon container and turn as well, which it ignores - as in legacy.)
