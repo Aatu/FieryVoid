@@ -3,6 +3,7 @@
 type Any = any;
 
 import { legacyBareGlobal } from './legacyCompat';
+import type { ShipBlueprint } from './model/ship';
 
 // Lexical (`let`/`const`) globals of gamelobby.php's inline script: not window properties, so read bare, as legacy did.
 // TYPE-ODDITY: page-script lexicals typed Any.
@@ -367,7 +368,7 @@ return {
 	   flight-size selector, which the bulk dialog has no equivalent for. Flights are
 	   therefore excluded here, EXCEPT the flight-shaped mines (MineClass), which have been
 	   bought in bulk all along and must keep behaving exactly as they do. */
-	isBulkRow: function isBulkRow(ship?: Any) {
+	isBulkRow: function isBulkRow(ship: ShipBlueprint) {
 		if (!ship) return false;
 		if (ship.mine) return true;
 
@@ -375,7 +376,7 @@ return {
 	},
 
 	/* How many units this one row stands for (always >= 1). */
-	bulkCount: function bulkCount(ship?: Any) {
+	bulkCount: function bulkCount(ship: ShipBlueprint) {
 		if (!window.gamedata.isBulkRow(ship)) return 1;
 		let count = parseInt(ship.bulkBuy, 10);
 		return (isNaN(count) || count < 1) ? 1 : count;
@@ -391,7 +392,7 @@ return {
 	   mine bulk.
 	   The mines-only 100pt premium and per-class surcharge are FLEET-level and live in
 	   fleetCost, not here. */
-	rowPointCost: function rowPointCost(ship?: Any) {
+	rowPointCost: function rowPointCost(ship: ShipBlueprint) {
 		return ship.pointCost * window.gamedata.bulkCount(ship);
 	},
 
@@ -408,7 +409,7 @@ return {
 		let unitPoints = 0;
 		let uniqueUnitClasses: Any[] = [];
 
-		let tally = function (lship: Any) {
+		let tally = function (lship: ShipBlueprint) {
 			if (lship.mine) {
 				unitPoints += window.gamedata.rowPointCost(lship);
 				if (uniqueUnitClasses.indexOf(lship.mineType) === -1) {
@@ -444,7 +445,7 @@ return {
 		return window.gamedata.fleetCost(ship) <= maxPoints;
 	},
 
-	canAffordEdit: function canAffordEdit(ship?: Any) {
+	canAffordEdit: function canAffordEdit(ship: ShipBlueprint) {
 		let maxPoints = window.gamedata.getMaxPoints();
 		if (maxPoints == -1) return true; // Unlimited points
 
@@ -533,7 +534,7 @@ return {
 	   builders, the grouping sweep and the Ready warning. The rule gate is folded in so that
 	   a fleet carrying the flag from a game that HAD the rule reads as ordinary in one that
 	   does not - which is also what the server will do with it. */
-	isReinforcementRow: function isReinforcementRow(ship?: Any) {
+	isReinforcementRow: function isReinforcementRow(ship: ShipBlueprint) {
 		return Boolean(ship && ship.reinforcement) && window.gamedata.reinforcementsAllowed()
 			&& window.gamedata.canBeReinforcement(ship);
 	},
@@ -549,7 +550,7 @@ return {
 	   handing its owner an empty PRE-TURN ACTIONS phase every turn its jump point stood.
 	   BuyingGamePhase::process refuses the same purchases server-side; this is here so the
 	   player never sees a row in a group it cannot belong to. */
-	canBeReinforcement: function canBeReinforcement(ship?: Any) {
+	canBeReinforcement: function canBeReinforcement(ship: ShipBlueprint) {
 		if (!ship) return false;
 		if (ship.base || ship.osat) return false;
 		return !window.gamedata.isTerrain(ship.shipSizeClass, ship.userid);
@@ -587,7 +588,7 @@ return {
 	/* Is this unit a fixed jump gate? Mirrors gamedata.isJumpGate in game.php's gamedata.js -
 	   JumpgateCapital ONLY. jumpgateNew and the civilian Jumpgate are obsolete, hidden from the
 	   store by variantOf, and must never match (JUMP_GATES_PLAN.md trap 12). */
-	isJumpGateRow: function isJumpGateRow(ship?: Any) {
+	isJumpGateRow: function isJumpGateRow(ship: ShipBlueprint) {
 		return Boolean(ship) && ship.phpclass === 'JumpgateCapital';
 	},
 
@@ -823,7 +824,7 @@ return {
 
 	/* One unit's cost for one bought ship-level row (enhancementOptions entry), priced as enhancementLines
 	   describes above - what its fleet-list line shows, and what checkChoices totals for its enhancement warning. */
-	enhancementRowCost: function enhancementRowCost(ship?: Any, entry?: Any) {
+	enhancementRowCost: function enhancementRowCost(ship: ShipBlueprint, entry?: Any) {
 		let crafts = ship.flight ? (parseInt(ship.flightSize, 10) || 1) : 1;
 		if (window.lobbyEnhancements.isOrdnance(entry[0])) crafts = window.lobbyEnhancements.ordnanceCraft(crafts, window.lobbyEnhancements.prowCount(ship)); //ordnance: never for a craft with a Ramming Prow
 		let cost = window.lobbyEnhancements.isCraftCounted(entry[0]) ? window.gamedata.enhancementOptionCost(entry) //bought craft by craft (the Ramming Prow)
@@ -956,7 +957,7 @@ return {
 		};
 	},
 
-	updateFleet: function updateFleet(ship?: Any) {
+	updateFleet: function updateFleet(ship: ShipBlueprint) {
 		let a: Any = 0;
 		for (let i in window.gamedata.ships) {
 			a = i;
@@ -1075,7 +1076,7 @@ return {
 	*/
 
 	/*returns ship variant as a single letter*/
-	variantLetter: function (ship: Any) {
+	variantLetter: function (ship: ShipBlueprint) {
 		let vLetter = '';
 		switch (ship.occurence) {
 			case 'unique':
@@ -2601,7 +2602,7 @@ return {
 	},
 
 
-	isMyShip: function isMyShip(ship?: Any) {
+	isMyShip: function isMyShip(ship: ShipBlueprint) {
 		return ship.userid == window.gamedata.thisplayer;
 	},
 
@@ -3497,7 +3498,7 @@ return {
 	},*/
 
 	/*prepares ship class name for display - will contain lots of information besides class name itself!*/
-	prepareClassName: function (ship: Any) {
+	prepareClassName: function (ship: ShipBlueprint) {
 		//name: actualname (limited variant custom)
 		//italics if actual variant!
 		let displayName = ship.shipClass;
@@ -3542,7 +3543,7 @@ return {
 	/*returns a small size-class tag for fighter entries, eg. [L] or [H].
 	  Mirrors the fleet checker: explicit hangarRequired wins; default 'fighters'
 	  falls back to jinkinglimit classification.*/
-	getFighterSizeTag: function (ship: Any) {
+	getFighterSizeTag: function (ship: ShipBlueprint) {
 		let size = ship.hangarRequired;
 		if (size === 'fighters' || size === '' || size == null) {
 			if (ship.jinkinglimit >= 99) size = 'ultralight';
@@ -3564,13 +3565,13 @@ return {
 	   its variant differ only in rowClass ('storeship' / 'variant' - the variant is indented and its
 	   NAME italic, prepareClassName) and in detailsId, the id "Show details" passes (a variant has
 	   always passed its base design's). The links are buttons, so they can be reached by keyboard. */
-	storeShipRow: function storeShipRow(this: Any, ship?: Any, rowClass?: Any, isCustomFaction?: Any, faction?: Any, isFighter?: Any, detailsId?: Any) {
+	storeShipRow: function storeShipRow(this: Any, ship: ShipBlueprint, rowClass?: Any, isCustomFaction?: Any, faction?: Any, isFighter?: Any, detailsId?: Any) {
 		//"Custom" for the Store's Show Custom = a CUSTOM ship in an OFFICIAL faction (the ones it
 		//highlights). A custom faction's own ships always show: the Faction Picker's Show Custom,
 		//a separate setting, is what let it be picked (Stage 5).
 		let isCustomShip = !isCustomFaction && ship.unofficial === true;
 		let customShipHighlight = isCustomShip ? ' highlight-custom-ship' : '';
-		let pointCostFull = ship.pointCost;
+		let pointCostFull: number | string = ship.pointCost; // a display string for flights
 		if (ship.flight && (ship.maxFlightSize != 1)) pointCostFull = pointCostFull + ' (' + pointCostFull / 6 + ' ea.)';//for fighters: display price per craft, too!
 		let sizeTag = isFighter ? this.getFighterSizeTag(ship) : '';
 
@@ -3598,7 +3599,7 @@ return {
 		for (let faction in jsonShips) {
 			//The Store's container for this faction (gamedata.selectStoreFaction).
 			let targetNode = window.gamedata.storeFactionNode(faction);
-			let ship: Any;
+			let ship: ShipBlueprint;
 			let shipV;
 			let shipList: Any[] = Object.values(jsonShips[faction]);
 			let powerRating = window.gamedata.getPowerRating(faction);
@@ -3946,7 +3947,7 @@ return {
 
 	/* Why a CPU player cannot fly a unit of this blueprint, or null - the kinds ShipMover never plots for.
 	   ⚠️ MIRROR PAIR with ShipMover::unsupportedHullReason (source/server/ai/ShipMover.php): add a kind there, add it here. */
-	cpuHullBlock: function cpuHullBlock(ship?: Any) {
+	cpuHullBlock: function cpuHullBlock(ship: ShipBlueprint) {
 		//(stage T9, M2 - 2026-11-24: remote-controlled flights, the Orieni Hunter-Killers, are flown by the AI since)
 		if (ship.shipSizeClass == 5) return "terrain";
 		if (ship.base || ship.smallBase) return "a base";
@@ -3974,7 +3975,7 @@ return {
 	   AIConfig::missingSystemBlock (same rules, same wording): a flight whose craft carry a system marked "flight" (a boarding craft);
 	   any unit carrying a system marked "unit"; a unit that carries weapons, every one of them on the list (the Ramming Attack and the
 	   jump engine not counted). */
-	cpuMissingSystemBlock: function cpuMissingSystemBlock(ship?: Any) {
+	cpuMissingSystemBlock: function cpuMissingSystemBlock(ship: ShipBlueprint) {
 		let list = window.gamedata.CPU_MISSING_SYSTEMS;
 		let mounts: Any[] = [];
 		for (let i in ship.systems) {
@@ -4007,7 +4008,7 @@ return {
 	},
 
 	//Why a CPU player cannot field this unit, or null - the page's half of AIConfig::cpuUnitBlock (same wording).
-	cpuUnitBlock: function cpuUnitBlock(ship?: Any) {
+	cpuUnitBlock: function cpuUnitBlock(ship: ShipBlueprint) {
 		if (!window.gamedata.cpuFactionReady(ship.faction)) return ship.faction + " is not a CPU faction yet";
 		return window.gamedata.cpuBlueprintBlock(ship);
 	},
@@ -4213,7 +4214,7 @@ return {
 	   Every count is rewritten, including back down to 0: an edit that TAKES an enhancement
 	   away has to clear the option it was recorded in, or lobbyEnhancements.apply would
 	   re-apply it to the rebuilt unit for free. */
-	readBulkPurchase: function readBulkPurchase(ship?: Any, quantity?: Any, baseCost?: Any) {
+	readBulkPurchase: function readBulkPurchase(ship: ShipBlueprint, quantity?: Any, baseCost?: Any) {
 		ship.bulkBuy = parseInt(quantity, 10) || 1;
 
 		ship.pointCostEnh = 0;
@@ -4416,7 +4417,7 @@ return {
 	/* Copy a bought bulk row. Opens the bulk dialog pre-filled with what the original
 	   carries, so the player can vary the quantity or the enhancements before accepting -
 	   which is the point of copying rather than raising the original's quantity. */
-	copyBulk: function copyBulk(copiedShip?: Any) {
+	copyBulk: function copyBulk(copiedShip: ShipBlueprint) {
 		let newShip = window.gamedata.getShipByType(copiedShip.phpclass);
 		if (!newShip) {
 			//Loaded fleets may not have their faction set yet, so register the class now - at
@@ -4631,7 +4632,7 @@ return {
 	},
 
 
-	copyShip: function copyShip(copiedShip?: Any) {
+	copyShip: function copyShip(copiedShip: ShipBlueprint) {
 
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
@@ -5175,7 +5176,7 @@ return {
 	  This is not cosmetic. The edit dialog totals as base + enhancements, so a "base" that already
 	  contains the enhancements counts them twice: saved fleet 55 (Primus, hull 830 + 85 of
 	  enhancements = 915) opened its edit window at 1000 and cost 1000 if accepted unchanged.*/
-	getPristinePointCost: function getPristinePointCost(ship?: Any) {
+	getPristinePointCost: function getPristinePointCost(ship: ShipBlueprint) {
 		let blueprint = window.gamedata.getShipByType(ship.phpclass);
 		if (blueprint) return blueprint.pointCost;
 
@@ -5642,7 +5643,7 @@ return {
 			let listShip = fleet[i];
 			if (!listShip) continue; // skip holes
 
-			let ship: Any = new window.Ship(listShip); // provisional: a lobby fleet unit (ShipBlueprint session)
+			let ship: ShipBlueprint = new window.Ship(listShip); // provisional: a lobby fleet unit (ShipBlueprint session)
 
 			// make sure these are present and are the correct type
 			ship.userid = parseInt(window.gamedata.thisplayer, 10);
@@ -5796,7 +5797,7 @@ return {
 			html += '<p class="fleetNoticeReason">These units entered service after this game\'s In-Service Date of '
 				+ '<span class="fleetNoticeYear">' + esc(window.gamedata.inServiceDate) + '</span>, so they were not loaded:</p>'
 				+ '<ul class="fleetNoticeList">'
-				+ tooLate.map(function (listShip: Any) {
+				+ tooLate.map(function (listShip: ShipBlueprint) {
 					let shipClass = String(listShip.shipClass || "");
 					let name = String(listShip.name || shipClass);
 					return '<li class="fleetNoticeItem">'
@@ -5959,7 +5960,7 @@ return {
 			throw new Error("Unable to find faction " + actFaction)
 		}
 
-		return window.gamedata.allShips[actFaction].find((ship: Any) => ship.phpclass == actPhpclass);
+		return window.gamedata.allShips[actFaction].find((ship: ShipBlueprint) => ship.phpclass == actPhpclass);
 	},
 
 	setShipsFromFaction: function setShipsFromFaction(faction?: Any, jsonShips?: Any) {

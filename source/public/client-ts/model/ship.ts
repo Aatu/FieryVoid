@@ -8,7 +8,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-import type { ShipData } from '../types/ship';
+import type { LobbyShipFields, ShipData } from '../types/ship';
 
 /* WALKERS OF SIGMA-957 - Chromatic Pulse Driver shield adaptation (WALKERS_OF_SIGMA_PLAN.md 3.4).
  *
@@ -64,6 +64,18 @@ export interface Ship extends ShipData {
     getHitChangeModFlight(shooter: Any, weapon: Any, launchPos?: Any, outDetail?: Any): number;
     checkIsValidAffectingSystem(system: Any, shooter: Any, pos?: Any): boolean;
     checkShieldGenerator(): boolean;
+}
+
+/**
+ * A lobby unit: a Store blueprint (`new Ship(blueprintJson)`, setShipsFromFaction) or a fleet entry copied from one.
+ * The same constructor as a game Ship, but built from the blueprint half alone, so `iniative` is still the
+ * blueprint's "N/A" and `team` null; plus the lobby-only fields. Every game Ship is also a ShipBlueprint, so shared
+ * code the lobby calls takes this type.
+ */
+export interface ShipBlueprint extends Omit<Ship, 'id' | 'iniative' | 'team'>, LobbyShipFields {
+    id: number | string; // TYPE-ODDITY: a unit bought in the lobby gets a temporary string id (Date.now() + a random suffix)
+    iniative: number | string; // TYPE-ODDITY: "N/A" until a game assigns it
+    team: number | null;
 }
 
 export interface ShipConstructor {

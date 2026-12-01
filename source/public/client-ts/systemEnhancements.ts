@@ -41,7 +41,7 @@
   ==========================================================================*/
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-import type { Ship } from './model/ship';
+import type { Ship, ShipBlueprint } from './model/ship';
 type Any = any;
 
 export function createSystemEnhancements() {
@@ -848,7 +848,7 @@ return {
 
 	   Returns the rows removed, so the caller can name them in ONE warning - a refund the
 	   player does not see reads as a pricing bug. */
-	dropDestroyed: function dropDestroyed(this: Any, ship: Ship) {
+	dropDestroyed: function dropDestroyed(this: Any, ship: ShipBlueprint) {
 		if (!ship || !ship.systems) return [];
 		let rows = this.rows(ship);
 		if (!rows.length) return [];

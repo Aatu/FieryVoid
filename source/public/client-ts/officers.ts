@@ -19,7 +19,7 @@
    player destroys there leaves its officer disabled from the start (§4.9), as the server will rule. */
 
 import { legacyBareGlobal } from './legacyCompat';
-import type { Ship } from './model/ship';
+import type { Ship, ShipBlueprint } from './model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -1548,7 +1548,7 @@ return {
 	   pre-battle damage never destroys a fighter (a lost fighter is a smaller flight). Returns dropDestroyed's shape, for
 	   systemEnhancements.describeRemoved. Stage 25: what each one gave back is what the unit's points moved by - an Expert Political
 	   Officer's free expert and free armour priced again (setShipLevelRow). */
-	dropDestroyedPosts: function dropDestroyedPosts(this: Any, ship: Ship) {
+	dropDestroyedPosts: function dropDestroyedPosts(this: Any, ship: ShipBlueprint) {
 		if (!ship || ship.flight || !ship.systems || !Array.isArray(ship.enhancementOptions)) return [];
 		let self = this;
 		let removed: Any[] = [];
@@ -1892,7 +1892,7 @@ return {
 	/* One bought ship-level row's points for the fleet list (gamelobby enhancementLines): 0 for the free expert, else `cost` - less, on an
 	   ammunition row, the rounds an Expert Ballistic Officer makes free (Stage 29, ballisticFreeRounds). Stage 30: 0 for an Expert
 	   Quartermaster's free Improved Reactor or Jump Accelerator, and less his free rounds on an ammunition row (quartermasterFreeRounds). */
-	shipRowCost: function shipRowCost(this: Any, ship: Ship, entry?: Any, cost?: Any) {
+	shipRowCost: function shipRowCost(this: Any, ship: ShipBlueprint, entry?: Any, cost?: Any) {
 		let rows = this.shipRows(ship);
 		if (entry && entry[0] === this.freeExpertId(rows)) return 0;
 		if (entry && this.QM_SHIP_REFITS.indexOf(entry[0]) !== -1) {
@@ -2430,7 +2430,7 @@ return {
 	/* After a refit write (systemEnhancements.set, dropDestroyed): his free refit may have moved between a system and a ship-level row - two
 	   Gunsights that outbid his free Improved Reactor make the reactor paid again - so pointCostEnh and pointCost move by what the ship-level
 	   saving changed by. `before`: quartermasterShipSaving read before the write. The refit bucket the caller settles itself. */
-	settleQuartermaster: function settleQuartermaster(this: Any, ship: Ship, before?: Any) {
+	settleQuartermaster: function settleQuartermaster(this: Any, ship: ShipBlueprint, before?: Any) {
 		let delta = before - this.quartermasterShipSaving(ship);
 		if (!delta) return;
 		ship.pointCostEnh = (parseFloat(ship.pointCostEnh) || 0) + delta;
@@ -3650,7 +3650,7 @@ return {
 	/* How many craft a flight's pointCost is for, so the flight a fighter officer's listed price is for:
 	   1 on a single superheavy (maxFlightSize 1), otherwise 6 - the lobby's own convention
 	   (confirm.getVariableSize). ⚠️ MIRROR PAIR with Officers::standardFlight (PHP). */
-	standardFlight: function standardFlight(ship: Ship) {
+	standardFlight: function standardFlight(ship: ShipBlueprint) {
 		return (ship && Number(ship.maxFlightSize) === 1) ? 1 : 6;
 	},
 

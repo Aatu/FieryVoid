@@ -16,4 +16,5 @@ Possible bugs, bad patterns and illogical code go to TYPESCRIPT_CLIENT_REFACTOR.
   - Legacy calls `parseInt` / `parseFloat` on fields that are always numbers (~70 places); allowed globally rather than cast.
   - `flightSize`, `maxFlightSize`, `offensivebonus`, `freethrust` exist on flights only but are read in flight branches without a guard; typed required, with a note.
   - `movement` is an array that legacy walks with `for...in` and splices with the string keys; left `Any` for the movement session.
+- ShipBlueprint (session 3): a unit bought in the lobby gets a temporary STRING id (`Date.now() + Math.random().toString(36)...`), so lobby ids are `number | string`; `occurence` is the server's spelling; `unofficial` is a boolean or a label string (3 of 2,990 blueprints); the lobby's enhancement markers are 94 separate boolean fields on the unit.
 

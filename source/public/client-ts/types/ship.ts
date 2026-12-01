@@ -134,6 +134,17 @@ export interface ShipData {
     hitChart: PhpMap<Any>; // provisional: hit chart by location
     fighters: Any; // provisional: hangar capacity by craft type ({} or [])
     customFighter: Any; // provisional
+    // blueprint fields only the lobby reads (every ship carries them in its blueprint half)
+    variantOf: string;
+    occurence: string; // TYPE-ODDITY: the spelling is the server's
+    limited: number;
+    unofficial: boolean | string; // TYPE-ODDITY: a boolean, or a label string (3 of 2,990 blueprints)
+    isCombatUnit: boolean;
+    critRollMod: number;
+    notes: string;
+    customFtrName?: string; // flights
+    noHangarRequired?: boolean; // flights
+    outOfTier: Any; // provisional: [] or an object of tier exceptions
     officerFleet?: Any; // provisional: officers session
     officerGrants?: Any;
     officerLabels?: Any;
@@ -155,7 +166,7 @@ export interface ShipData {
     preBattleCritSeen?: Any;
     preBattleHealthSeen?: Any;
     shuntSplit?: Any;
-    troopEnh?: Any;
+    troopEnh?: boolean; // lobbyEnhancements' troop marker; officers.ts also clears it in game
     systemEnhancementOffers?: Any;
     systemEnhancementSwapPreviews?: Any;
     htmlContainer?: Any;
@@ -165,4 +176,110 @@ export interface ShipData {
     _elintModulesOf?: Any;
     _hasRestrictedHangar?: Any;
     _initializingSystems?: boolean; // model/ship.ts: guards the lazy systems getter
+}
+
+/**
+ * Fields only lobby units have: lobbyEnhancements' once-only markers (`engEnh`, `ammoAEnh`, `elMrnEnhShip`, ...;
+ * set to true when applied, back to false on reset) and a few fields the fleet-building code sets.
+ */
+export interface LobbyShipFields {
+    advEngEnh?: boolean;
+    amethsEnh?: boolean;
+    ammoAEnh?: boolean;
+    ammoAMLEnh?: boolean;
+    ammoBEnh?: boolean;
+    ammoBLBEnh?: boolean;
+    ammoBLHEnh?: boolean;
+    ammoBLWEnh?: boolean;
+    ammoBMLEnh?: boolean;
+    ammoCEnh?: boolean;
+    ammoCMLEnh?: boolean;
+    ammoDEnh?: boolean;
+    ammoFEnh?: boolean;
+    ammoHEnh?: boolean;
+    ammoHFEnh?: boolean;
+    ammoHHEnh?: boolean;
+    ammoHLREnh?: boolean;
+    ammoHMEnh?: boolean;
+    ammoHSEnh?: boolean;
+    ammoHULREnh?: boolean;
+    ammoIEnh?: boolean;
+    ammoJEnh?: boolean;
+    ammoKEnh?: boolean;
+    ammoKKEnh?: boolean;
+    ammoLEnh?: boolean;
+    ammoLFEnh?: boolean;
+    ammoLHEnh?: boolean;
+    ammoLSEnh?: boolean;
+    ammoMEnh?: boolean;
+    ammoMFEnh?: boolean;
+    ammoMHEnh?: boolean;
+    ammoMLBEnh?: boolean;
+    ammoMLREnh?: boolean;
+    ammoMLWEnh?: boolean;
+    ammoMSEnh?: boolean;
+    ammoPEnh?: boolean;
+    ammoSEnh?: boolean;
+    ammoXEnh?: boolean;
+    ammoZEnh?: boolean;
+    azurfEnh?: boolean;
+    azursEnh?: boolean;
+    crimsEnh?: boolean;
+    deployEnh?: boolean;
+    diffEnh?: boolean;
+    edfRangeEnh?: boolean;
+    eethEnh?: boolean;
+    elMrnEnhShip?: boolean;
+    eliteEnh?: boolean;
+    engEnh?: boolean;
+    essanEnh?: boolean;
+    exAmmoEnh?: boolean;
+    exHAmmoEnh?: boolean;
+    exMrnEnhShip?: boolean;
+    fbEnh?: boolean;
+    fdEnh?: boolean;
+    fdumEnh?: boolean;
+    fervEnh?: boolean;
+    fhEnh?: boolean;
+    flEnh?: boolean;
+    ftrlEnh?: boolean;
+    fyEnh?: boolean;
+    gunsightEnh?: boolean;
+    hangASEnh?: boolean;
+    hangBPEnh?: boolean;
+    hangFEnh?: boolean;
+    hangMswEnh?: boolean;
+    hangOrdEnh?: boolean;
+    iffEnh?: boolean;
+    jumpAccEnh?: boolean;
+    marContEnh?: boolean;
+    mineAccEnh?: boolean;
+    mineArmEnh?: boolean;
+    mineDmgEnh?: boolean;
+    mineRangEnh?: boolean;
+    mineSignEnh?: boolean;
+    navEnh?: boolean;
+    obEnh?: boolean;
+    poorEnh?: boolean;
+    poorTrEnh?: boolean;
+    psyEnh?: boolean;
+    reaEnh?: boolean;
+    sensEnh?: boolean;
+    shadCtrlEnh?: boolean;
+    shellHBEnh?: boolean;
+    shellLBEnh?: boolean;
+    shellMBEnh?: boolean;
+    slugEnh?: boolean;
+    sparkEnh?: boolean;
+    srEnh?: boolean;
+    swEnh?: boolean;
+    thrEnh?: boolean;
+    thsdEnh?: boolean;
+    tsEnh?: boolean;
+    vulnEnh?: boolean;
+    enhancementsApplied?: boolean;
+    bpLimitRemaining?: Any; // provisional: checkChoices' Breaching Pod bookkeeping
+    IFFSystem?: Any; // provisional
+    loaded?: Any; // provisional: set when a saved fleet is loaded
+    preBattleCritTransient?: Any; // provisional
 }

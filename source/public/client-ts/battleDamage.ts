@@ -33,7 +33,7 @@
   ==========================================================================*/
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-import type { Ship } from './model/ship';
+import type { Ship, ShipBlueprint } from './model/ship';
 type Any = any;
 
 export function createBattleDamage() {
@@ -251,7 +251,7 @@ return {
 	   route must fill this too, or critMeta will not see it. */
 	critMetaIndex: {} as Any,
 
-	catalogueKey: function catalogueKey(ship: Ship) {
+	catalogueKey: function catalogueKey(ship: ShipBlueprint) {
 		if (!ship || !ship.phpclass) return null;
 		return ship.phpclass + '/' + (ship.flight ? (parseInt(ship.flightSize, 10) || 1) : 1);
 	},
@@ -265,7 +265,7 @@ return {
 	   caller can re-render exactly once; already-cached is a synchronous no-op returning
 	   the catalogue. Failures are cached as an EMPTY catalogue so a broken endpoint costs
 	   one request per ship class, not one per menu open. */
-	loadCatalogue: function loadCatalogue(ship: Ship, onLoaded?: Any) {
+	loadCatalogue: function loadCatalogue(ship: ShipBlueprint, onLoaded?: Any) {
 		let key = window.battleDamage.catalogueKey(ship);
 		if (!key) return null;
 		if (window.battleDamage.catalogues[key]) return window.battleDamage.catalogues[key];
@@ -398,7 +398,7 @@ return {
 	},
 
 	/* Read-only peek — never creates the object (so isEmpty tests stay side-effect free). */
-	peek: function peek(ship: Ship) {
+	peek: function peek(ship: ShipBlueprint) {
 		return (ship && ship.preBattleDamage && typeof ship.preBattleDamage === 'object')
 			? ship.preBattleDamage : null;
 	},
@@ -1021,7 +1021,7 @@ return {
 	   `damage` / `criticals` / `critData` must be REPLACED with fresh copies before the
 	   first write — otherwise damaging one Omega damages every Omega in the fleet. The
 	   filter/assign below is that copy: it always produces a new array. */
-	applyToShip: function applyToShip(ship: Ship) {
+	applyToShip: function applyToShip(ship: ShipBlueprint) {
 		if (!ship) return;
 
 		let payload = window.battleDamage.peek(ship) || {};
@@ -1133,7 +1133,7 @@ return {
 	       the whole ship with it.
 	   ⚠️ Duck-type on name, never `instanceof Structure`: lobby fleet ships are
 	   jQuery.extend clones whose systems have lost their prototype chain. */
-	cascadeStructure: function cascadeStructure(ship: Ship) {
+	cascadeStructure: function cascadeStructure(ship: ShipBlueprint) {
 		if (!ship || ship.flight) return;
 
 		//location => that section's structure is destroyed

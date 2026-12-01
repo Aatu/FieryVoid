@@ -2,6 +2,7 @@
 // createLobbyEnhancements(). Bare global reads are `window.` reads.
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { ShipBlueprint } from './model/ship';
 type Any = any;
 
 export function createLobbyEnhancements() {
@@ -23,7 +24,7 @@ export function createLobbyEnhancements() {
 	  marker guards) so tooltips duplicated, and its line separator was written to
 	  `this` instead of the ship so the lines ran together. Building fresh from
 	  enhancementOptions fixes both.*/
-	apply: function apply(ship: Any) {
+	apply: function apply(ship: ShipBlueprint) {
 		if (!ship || !ship.enhancementOptions) return;
 		if (ship.enhancementsApplied) return;
 		ship.enhancementsApplied = true;
@@ -227,7 +228,7 @@ export function createLobbyEnhancements() {
 	   R6/R7 the lobby had drifted on three of them: Elite's critical modifier (-2 per level here,
 	   -1 on the server), Poor's reactor (-1 here, -2 on the server) and Poor's thrusters (left
 	   alone here, -1 on the server). */
-	applyCrewStats: function applyCrewStats(ship: Any, step: Any, critMod: Any) {
+	applyCrewStats: function applyCrewStats(ship: ShipBlueprint, step: Any, critMod: Any) {
 		ship.forwardDefense -= step;
 		ship.sideDefense -= step;
 		ship.iniativebonus += step * 5;
@@ -252,7 +253,7 @@ export function createLobbyEnhancements() {
 		}
 	},
 
-	setEnhancementsShip: function setEnhancementsShip(ship: Any) {
+	setEnhancementsShip: function setEnhancementsShip(ship: ShipBlueprint) {
 
 		// Ammo magazine is necessary for some options
 		let ammoMagazine = null;
@@ -1649,7 +1650,7 @@ export function createLobbyEnhancements() {
 	},//end of setEnhancementsFighter()	
 
 
-	resetEnhancementMarkersShip: function resetEnhancementMarkersShip(ship: Any) {
+	resetEnhancementMarkersShip: function resetEnhancementMarkersShip(ship: ShipBlueprint) {
 
 		//let apply() run again (systems/stats are being reset to blueprint values)
 		ship.enhancementsApplied = false;
