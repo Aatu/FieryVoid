@@ -26,6 +26,7 @@
  */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Ship } from '../model/ship';
 type Any = any;
 
 export interface ShipTooltip {
@@ -663,7 +664,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         return n < 0 ? MINUS + Math.abs(n) : String(n);
     }
 
-    function isMaskedMine(ship?: Any) {
+    function isMaskedMine(ship: Ship) {
         if (!ship.mine) return false;
         let stealthSystem = window.shipManager.systems.getSystemByName(ship, "mineStealth");
         return !!(stealthSystem && !stealthSystem.isMineRevealed(ship));
@@ -684,7 +685,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     //Round 3 (user, 2026-11-10): the header is ONE row, so the sub line rides on the name's line -
     //a flight's strength as a short "4/6" (it must never be the part that is cut), the class as text
     //that gives way to the name.
-    function buildIdentity(ship?: Any) {
+    function buildIdentity(ship: Ship) {
         let masked = isMaskedMine(ship);
         let name = masked ? "Mine" : ship.name;
         let sub = '';
@@ -735,7 +736,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     /* Every status line the tooltip used to run together into one bold-italic sentence, as a chip
        each (plan §4.3). The predicates are today's, in today's order; only what they emit changed.
        Families map to classes in shipTooltip.css that keep today's hues. */
-    function buildChips(ship?: Any, movement?: Any) {
+    function buildChips(ship: Ship, movement?: Any) {
         let chips: Any[] = [];
         let jinking = window.shipManager.movement.getJinking(ship) * 5;
 
@@ -1032,7 +1033,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
 
     /* The movement figures, verbatim from the old Speed / Turn / Thrust lines. Null for a mine,
        which never had them. */
-    function buildMovement(ship?: Any) {
+    function buildMovement(ship: Ship) {
         if (ship.mine) return null;
 
         let currDelay = window.shipManager.movement.calculateCurrentTurndelay(ship);
@@ -1076,7 +1077,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
        nominated node is shown AS IT WILL BE once applied - the order and total, for every ship it
        re-ranks. A fighter mission's -60 / CSP +5 is applied when Initial Orders close, on top of
        the loaded modifiers (FIGHTER_MISSIONS_PLAN.md §3.6). */
-    function buildIni(ship?: Any) {
+    function buildIni(ship: Ship) {
         let iniProjection = (typeof window.CnC !== 'undefined' && typeof window.CnC.getIniativeProjection === 'function') ? window.CnC.getIniativeProjection() : null;
         if (iniProjection && !iniProjection[ship.id]) iniProjection = null;
         let order = iniProjection ? window.CnC.getProjectedIniativeOrder(ship, iniProjection) : window.shipManager.getIniativeOrder(ship);
@@ -1086,7 +1087,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     }
 
     //Scout Penetration: both profiles -1 against every shot (FIGHTER_MISSIONS_PLAN.md §3.5); the printed profile stays in the title
-    function buildDefence(ship?: Any) {
+    function buildDefence(ship: Ship) {
         let missionProfile = (ship.flight && window.fighterMissions) ? window.fighterMissions.profileModifier(ship) : 0;
         //Amended because Mindrider Constrained EW can create over 2 decimal places! DK - 20.7.24
         let fDef = window.weaponManager.calculateBaseHitChange(ship, Number(ship.forwardDefense) + missionProfile) * 5;
@@ -1171,7 +1172,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     /* Enemy DEW in Initial Orders (D6, §11.1 R2.5): another player's EW for THIS turn is hidden until
        they commit, so getEWLeft answers with their whole pool as if it were all DEW. Unknown is
        "no row of theirs for this turn yet" - a committed unit always has at least its DEW row. */
-    function isEwUnknown(ship?: Any) {
+    function isEwUnknown(ship: Ship) {
         if (window.gamedata.gamephase != 1 || window.gamedata.isMyShip(ship)) return false;
         let entries = ship.EW || [];
         for (let i in entries) {
@@ -1249,7 +1250,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     let ENGINE_CRIT = /^(Output(Halved|Reduced)\w*|EdfThrustDrain|ForcedOffline(OneTurn|ForTurns))$/;
     let SCANNER_CRIT = /^(Output(Halved|Reduced)\w*|EdfEwDrain|EMStormSensors|ForcedOffline(OneTurn|ForTurns))$/;
 
-    function critStats(ship?: Any) {
+    function critStats(ship: Ship) {
         let criticals = window.shipManager.criticals;
         let inForce = function (system: Any) { return system ? criticals.getAllCriticals(system) : []; };
         let hasAny = function (system: Any, classes: Any) {
@@ -1284,7 +1285,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     }
 
     /* §4.1-§4.2 with §11 / §11.1. Plain data, no DOM. `selectedShip` may be null. */
-    function buildModel(ship?: Any, selectedShip?: Any) {
+    function buildModel(ship: Ship, selectedShip?: Any) {
         let terrain = window.gamedata.isTerrain(ship.shipSizeClass, ship.userid);
         let kind = terrain ? 'terrain' : (ship.mine ? 'mine' : (ship.flight ? 'flight' : (ship.base ? 'base' : 'ship')));
         let own = window.gamedata.isMyShip(ship);
@@ -1492,7 +1493,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
        line in buildModel and the renderHull call in renderBody. Fighter pips went with it (they are
        a health bar too); a flight's "4 of 6" stays in the header. */
     let HULL_ORDER = [1, 31, 41, 3, 4, 32, 42, 2, 0];
-    function buildHull(ship?: Any) {
+    function buildHull(ship: Ship) {
         if (ship.flight || ship.mine || window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) return null;
         let bars: Any[] = [];
         HULL_ORDER.forEach(function (location) {
@@ -2174,7 +2175,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     function createForMultipleShips(this: ShipTooltip, ships?: Any) {
         let grid = window.jQuery('<div class="tt-stack"></div>');
 
-        ships.forEach(function (ship: Any) {
+        ships.forEach(function (ship: Ship) {
             let shipNameDisplay = ship.name;
             let masked = false;
             if (ship.mine) {
@@ -2236,7 +2237,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         return window.coordinateConverter.fromGameToViewPort(position);
     }
 
-    function getAllyClass(ship?: Any) {
+    function getAllyClass(ship: Ship) {
         //Let's make allied team ships blue text, and terrain white - DK May 2025
         return window.gamedata.isTerrain(ship.shipSizeClass, ship.userid) ? 'terrain' : (window.gamedata.isMyShip(ship) ? 'mine' : (window.gamedata.isMyorMyTeamShip(ship) ? 'ally' : 'enemy'));
     }
@@ -2267,12 +2268,12 @@ export function createShipTooltip(): ShipTooltipConstructor {
     //     fleet reads green whichever team number you happen to be.
     //   - Observer, OR 3+-team participant: absolute per-team palette, so each team is
     //     identifiable rather than everyone collapsing to two colours.
-    function usesTeamColor(ship?: Any) {
+    function usesTeamColor(ship: Ship) {
         if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) return false;
         return !(window.gamedata.isPlayerInGame() && window.gamedata.getDistinctTeamCount() === 2);
     }
 
-    function teamRgb(ship?: Any) {
+    function teamRgb(ship: Ship) {
         let rgb = window.gamedata.getTeamColorRGB(ship.team);
         return 'rgb(' + Math.round(rgb[0]) + ',' + Math.round(rgb[1]) + ',' + Math.round(rgb[2]) + ')';
     }
@@ -2326,7 +2327,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     // Byte-for-byte the same idea as SelectFromShips.getTeamColorVars: the RAW team
     // colour on the 3px rail, and a tone-mapped twin on the count badge, so an
     // arbitrary team colour lands in the same brightness band as the four fixed tints.
-    function getTeamColorVars(ship?: Any) {
+    function getTeamColorVars(ship: Ship) {
         if (!usesTeamColor(ship)) return '';
 
         let raw = window.gamedata.getTeamColorRGB(ship.team);

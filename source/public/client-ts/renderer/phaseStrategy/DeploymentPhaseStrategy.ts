@@ -5,6 +5,7 @@
 // globals then, so the loader passes both in. Everywhere else legacy names are read from window at call time.
 // Ported by the checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 14).
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
+import type { Ship } from '../../model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -266,7 +267,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
 
     //A deploy row already committed for THIS turn, as the server counts them
     //(DeploymentGamePhase::releaseUnplacedReinforcements asks the same question of the same rows).
-    function hasDeployMoveThisTurn(ship?: Any) {
+    function hasDeployMoveThisTurn(ship: Ship) {
         if (!ship.movement) return false;
 
         for (let i = 0; i < ship.movement.length; i++) {
@@ -403,7 +404,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         window.PhaseStrategy.prototype.onShipsClicked.call(this, ships, payload);
     };
 
-    DeploymentPhaseStrategy.prototype.onShipClicked = function (this: DeploymentPhaseStrategy, ship?: Any, payload?: Any) {//30 June 2024 - DK - Added for Ally targeting.
+    DeploymentPhaseStrategy.prototype.onShipClicked = function (this: DeploymentPhaseStrategy, ship: Ship, payload?: Any) {//30 June 2024 - DK - Added for Ally targeting.
         if (window.shipManager.shouldBeHidden(ship)) return;  //Stealth equipped and undetected enemy, or not deployed yet - DK May 2025
 
         if (window.gamedata.showLoS) {
@@ -668,7 +669,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         });
     }
 
-    function showDeploymentArea(ship?: Any, deploymentSprites?: Any, gamedata?: Any) {
+    function showDeploymentArea(ship: Ship, deploymentSprites?: Any, gamedata?: Any) {
         /* REINFORCEMENTS_PLAN.md STAGE 7 - an arrival's slot box is a LIE and must not be drawn.
            Its legal area is one hex on the far side of the map (the jump point exit), and
            lighting up the fleet's original deployment rectangle would point the player at the one
@@ -690,7 +691,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         }
     }
 
-    function hideDeploymentArea(ship?: Any, deploymentSprites?: Any) {
+    function hideDeploymentArea(ship: Ship, deploymentSprites?: Any) {
         let icon = getSlotById(ship.slot, deploymentSprites);
         icon.ownSprite.hide();
         icon.enemySprite.hide();
@@ -931,7 +932,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         return true;
     }
 
-    function validateDeploymentPosition(ship?: Any, hex?: Any, deploymentSprites?: Any) {
+    function validateDeploymentPosition(ship: Ship, hex?: Any, deploymentSprites?: Any) {
         if (!hex) {
             hex = new window.hexagon.Offset(window.shipManager.getShipPosition(ship));
         }

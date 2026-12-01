@@ -7,6 +7,7 @@
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 
 import { legacyBareGlobal } from '../../legacyCompat';
+import type { Ship } from '../ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -131,7 +132,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     ElintScanner.prototype.draftStatePhases = [1];
 
     //The ship's Jealous ELINT array (in any state), or null.
-    ElintScanner.getJealousArray = function (ship: Any) {
+    ElintScanner.getJealousArray = function (ship: Ship) {
     	if (!ship || ship.flight || !ship.systems) return null;
     	for (let i in ship.systems) {
     		let system = ship.systems[i];
@@ -141,7 +142,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     };
 
     //The other units of this ship's fleet - same player, same slot (one player may hold several slots).
-    ElintScanner.getFleetShips = function (ship: Any) {
+    ElintScanner.getFleetShips = function (ship: Ship) {
     	return window.gamedata.ships.filter(function (other: Any) {
     		return other.userid == ship.userid && other.slot == ship.slot;
     	});
@@ -197,7 +198,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     /* Stand the ship down - and take back what only an ELINT could have allocated this turn, or it would
        sit in the EW panel spending points the ship can no longer use. */
     ElintScanner.ELINT_EW_TYPES = ["SOEW", "SDEW", "BDEW", "DIST", "JAM", "Detect Stealth"];
-    ElintScanner.standDownJealous = function (ship: Any) {
+    ElintScanner.standDownJealous = function (ship: Ship) {
     	if (window.gamedata.gamephase != 1 || window.gamedata.waiting) return;
     	let array = ElintScanner.getJealousArray(ship);
     	if (!array || !array.isJealousElintActive()) return;
@@ -501,7 +502,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     CnC.prototype.draftStatePhases = [1, 3];
 
     //The ship's Triad C&C (in any state), or null.
-    CnC.getTriadNode = function (ship: Any) {
+    CnC.getTriadNode = function (ship: Ship) {
     	if (!ship || ship.flight || !ship.systems) return null;
     	for (let i in ship.systems) {
     		let system = ship.systems[i];
@@ -516,7 +517,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     };
 
     //Same player AND same slot: one player may hold several fleets in a game, and each has its own node.
-    CnC.isSameFleet = function (ship: Any, other: Any) {
+    CnC.isSameFleet = function (ship: Ship, other: Any) {
     	return !!(ship && other && ship.userid == other.userid && ship.slot == other.slot);
     };
 
@@ -592,7 +593,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        tooltip's status notices (ShipTooltip), while the Ini line carries the total it produces. During Initial
        Orders it is the owner's plan, nothing applied yet; once the phase closes it is the server's record of what
        was applied, for every viewer. In FV's d100 initiative, +2 is +10. */
-    CnC.getTooltipLine = function (ship: Any) {
+    CnC.getTooltipLine = function (ship: Ship) {
     	if (!ship || ship.flight) return '';
     	//During Initial Orders the Ini line already shows the totals AS THEY WILL BE (getIniativeProjection), so
     	//this notice says what the roll was; once the phase has closed the server has applied it.
@@ -678,7 +679,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     		});
     	};
 
-    	window.gamedata.ships.forEach(function (ship: Any) {
+    	window.gamedata.ships.forEach(function (ship: Ship) {
     		let node = CnC.getTriadNode(ship);
     		if (!node || !node.isCommandNodeThisTurn()) return;
     		if (window.shipManager.systems.isDestroyed(ship, node) || !onBoard(ship)) return;
@@ -2188,7 +2189,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        abduction this drive already declared this turn - one per unit, and re-clicking another enemy is how
        a player changes their mind. A new EDJD order starts at power level 1; the level is then set in the
        drive's own menu (JumpEngineMenu). A called shot is not a thing: the whole unit is taken. */
-    JumpEngine.prototype.doSpecialTargeting = function (shooter: Any, target: Any, system: Any) {
+    JumpEngine.prototype.doSpecialTargeting = function (shooter: Any, target: Ship, system: Any) {
     	if (!this.canSelectForAbduction(shooter)) return false;
 
     	if (!target || window.gamedata.isMyorMyTeamShip(target)) {
@@ -2397,7 +2398,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        ⚠️ NO TEAM TEST HERE. Terrain belongs to nobody - gamedata.isMyorMyTeamShip answers false for every
        terrain unit outside deployment, whoever bought it - and whether an ordinary unit is a legal target
        is the caller's question, not this one's. */
-    JumpEngine.isAbductableTarget = function (target: Any) {
+    JumpEngine.isAbductableTarget = function (target: Ship) {
     	if (!target) return false;
     	if (target.flight) return false;                                                    //D61
     	if (!window.shipManager.isTargetable(target)) return false;                                //the Energy Draining Mine's orb
@@ -2839,7 +2840,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     Stealth.prototype = Object.create(target.ShipSystem.prototype);
     Stealth.prototype.constructor = Stealth;
 
-    Stealth.prototype.isDetectedStealth = function (ship: Any) {
+    Stealth.prototype.isDetectedStealth = function (ship: Ship) {
     	if (window.gamedata.gamephase == -1 && window.gamedata.turn == 1) return true;  //Do not hide in Turn 1 Deployment Phase.          
     	//if (ship.team === gamedata.getPlayerTeam()) return true; // Friendly ships are always visible
     	if (this.detected === true) return true; // Fallback support for boolean
@@ -2948,7 +2949,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return this
     }
 
-    MineStealth.prototype.isDetectedMine = function (ship: Any) {
+    MineStealth.prototype.isDetectedMine = function (ship: Ship) {
     	if (window.gamedata.gamephase == -1 && window.gamedata.turn == 1) return true;  //Do not hide in Turn 1 Deployment Phase.          
     	let myTeam = window.gamedata.getPlayerTeam();
     	if (Array.isArray(this.detected)) {
@@ -2985,7 +2986,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return false;
     };
 
-    MineStealth.prototype.isMineRevealed = function (ship: Any) {
+    MineStealth.prototype.isMineRevealed = function (ship: Ship) {
     	let myTeam = window.gamedata.getPlayerTeam();
 
     	// Always revealed to friendly players
@@ -3006,7 +3007,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
       you want to know is whether the enemy has scanned it yet. Detection and identification are
       separate server-side (`detected` = teams that found it, `revealInfo` = teams that locked it
       with OEW to learn its type), so a mine can sit detected-but-anonymous for turns.*/
-    MineStealth.prototype.isMineRevealedToOpponent = function (ship: Any) {
+    MineStealth.prototype.isMineRevealedToOpponent = function (ship: Ship) {
     	let myTeam = window.gamedata.getPlayerTeam();
 
     	if (ship.team !== myTeam) return this.isMineRevealed(ship); //someone else's mine: has MY team scanned it
@@ -4989,7 +4990,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return this;
     }
 
-    ShadingField.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Any) {
+    ShadingField.prototype.getDefensiveHitChangeMod = function (target: Ship, shooter: Any, weapon: Any) {
     	if (target.flight) {
     		if (this.active) {
     			return this.output; //No modifiers for fighters, just return basic output.			
@@ -5084,7 +5085,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     ShadingField.prototype.draftStateKeys = ['active'];
     ShadingField.prototype.draftStatePhases = [-1];
 
-    ShadingField.prototype.getOutput = function (ship: Any, system: Any) {
+    ShadingField.prototype.getOutput = function (ship: Ship, system: Any) {
     	if (!system) {
     		console.log("ERROR: getOutput system missing");
     		console.trace();
@@ -5141,7 +5142,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
       with a unit inside 15 hexes and line of sight. Called only through
       shipManager.getStealthToggleForecast, which owns the phase/ownership gating - this
       function just states the rule.*/
-    ShadingField.prototype.forecastDetectionTorvalus = function (ship: Any, detection = 15) {
+    ShadingField.prototype.forecastDetectionTorvalus = function (ship: Ship, detection = 15) {
     	//A field that cannot work at all can't shade, whatever the toggle says.
     	if (ship.flight) {
     		if (!this.flightHasLiveField(ship)) return true;
@@ -5161,7 +5162,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return window.shipManager.isDetectedByAnyEnemy(ship, function () { return detection; });
     };
 
-    ShadingField.prototype.isDetectedTorvalus = function (ship: Any, detection = 15) {
+    ShadingField.prototype.isDetectedTorvalus = function (ship: Ship, detection = 15) {
     	if (window.gamedata.gamephase == -1 && window.gamedata.turn == 1) return true;  //Do not hide in Turn 1 Deployment Phase.
     	if (window.shipManager.isDestroyed(ship)) return true;//It's blown up, assume revealed.
 

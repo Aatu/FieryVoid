@@ -8,6 +8,7 @@
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { HexCoord } from '../../types/geometry';
 import type { Offset } from '../hexagon/Offset';
+import type { Ship } from '../ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -768,7 +769,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     	FACTION: "Vorlon Empire",
 
     	/* Every order on this ship that will not find enough partners, as {weapon, fireOrder}. */
-    	getMisdeclaredShots: function (ship: Any) {
+    	getMisdeclaredShots: function (ship: Ship) {
     		if (!ship || ship.flight || ship.faction !== this.FACTION) return [];
 
     		let orders = [];
@@ -2449,7 +2450,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
          head                the hex a further leg would start from
          receiver            the friendly ship whose transceiver would take the charge, or null
          markers             [{q, r, text}] - the hexes worth marking on the map (getCourseMarkers) */
-    SensorChargeTransceiver.prototype.getCoursePlan = function (shooter: Any) {
+    SensorChargeTransceiver.prototype.getCoursePlan = function (shooter: Ship) {
     	if (!shooter) shooter = this.ship;
     	if (!shooter || !shooter.movement || shooter.movement.length === 0) return null;
 
@@ -2683,7 +2684,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     /* The friendly ship on `hex` whose transceiver could take the charge, or null. Mirrors
        SensorChargeTransceiver::findReceiver - same TEAM, still alive, transceiver not destroyed,
        and the firing ship's own hex counts ("or possibly returning to the originator"). */
-    SensorChargeTransceiver.prototype.findReceiver = function (shooter: Any, hex: HexCoord) {
+    SensorChargeTransceiver.prototype.findReceiver = function (shooter: Ship, hex: HexCoord) {
     	for (let i in window.gamedata.ships) {
     		let ship = window.gamedata.ships[i];
     		if (!ship || ship.team != shooter.team) continue;
@@ -2769,7 +2770,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        ⚠️ The client is not the authority and does not try to be: every one of these is re-tested at
        resolution, against positions that cannot have changed (the Fire phase is after movement) but
        against a unit that may since have been destroyed by an earlier shot. */
-    SensorChargeTransceiver.prototype.resolveHexTargetChoice = function (shooter: Any, hexpos: Any, targetId: Any) {
+    SensorChargeTransceiver.prototype.resolveHexTargetChoice = function (shooter: Ship, hexpos: Any, targetId: Any) {
     	if (targetId === null || targetId === undefined || targetId === -1) return null;
 
     	let target = window.gamedata.getShip(targetId);

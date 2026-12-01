@@ -33,6 +33,7 @@
   ==========================================================================*/
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Ship } from './model/ship';
 type Any = any;
 
 export function createBattleDamage() {
@@ -250,7 +251,7 @@ return {
 	   route must fill this too, or critMeta will not see it. */
 	critMetaIndex: {} as Any,
 
-	catalogueKey: function catalogueKey(ship?: Any) {
+	catalogueKey: function catalogueKey(ship: Ship) {
 		if (!ship || !ship.phpclass) return null;
 		return ship.phpclass + '/' + (ship.flight ? (parseInt(ship.flightSize, 10) || 1) : 1);
 	},
@@ -264,7 +265,7 @@ return {
 	   caller can re-render exactly once; already-cached is a synchronous no-op returning
 	   the catalogue. Failures are cached as an EMPTY catalogue so a broken endpoint costs
 	   one request per ship class, not one per menu open. */
-	loadCatalogue: function loadCatalogue(ship?: Any, onLoaded?: Any) {
+	loadCatalogue: function loadCatalogue(ship: Ship, onLoaded?: Any) {
 		let key = window.battleDamage.catalogueKey(ship);
 		if (!key) return null;
 		if (window.battleDamage.catalogues[key]) return window.battleDamage.catalogues[key];
@@ -365,7 +366,7 @@ return {
 	   Normalise the payload itself, then its two buckets: ordinary-ship system ids start at
 	   0 (BaseShip::addSystem uses sizeof($systems)), so a bucket whose keys run 0,1,2… comes
 	   back from PHP as an array too. */
-	get: function get(ship?: Any) {
+	get: function get(ship: Ship) {
 		if (!ship) return {};
 		if (!ship.preBattleDamage || typeof ship.preBattleDamage !== 'object'
 			|| Array.isArray(ship.preBattleDamage)) {
@@ -397,7 +398,7 @@ return {
 	},
 
 	/* Read-only peek — never creates the object (so isEmpty tests stay side-effect free). */
-	peek: function peek(ship?: Any) {
+	peek: function peek(ship: Ship) {
 		return (ship && ship.preBattleDamage && typeof ship.preBattleDamage === 'object')
 			? ship.preBattleDamage : null;
 	},
@@ -434,7 +435,7 @@ return {
 	   about what the flight is carrying. Editing then levels them (see setFlightCriticals) -
 	   which is the trade the one-section layout makes, and is what "apply to the flight"
 	   has to mean when the lobby draws a flight as a single card. */
-	flightCritEntry: function flightCritEntry(ship?: Any) {
+	flightCritEntry: function flightCritEntry(ship: Ship) {
 		let size = parseInt(ship && ship.flightSize, 10) || 0;
 		let entry: Any = { c: {}, p: {} };
 
@@ -460,7 +461,7 @@ return {
 	/* Write one critical map to EVERY fighter in the flight, through the ordinary
 	   per-ordinal door so the clamps, the deny list and the param collapse all still
 	   apply. Each ordinal's damage is preserved (setCriticals only ever touches c/p). */
-	setFlightCriticals: function setFlightCriticals(ship?: Any, critMap?: Any, paramMap?: Any) {
+	setFlightCriticals: function setFlightCriticals(ship: Ship, critMap?: Any, paramMap?: Any) {
 		let size = parseInt(ship && ship.flightSize, 10) || 0;
 		for (let ordinal = 1; ordinal <= size; ordinal++) {
 			window.battleDamage.setCriticals(ship, window.battleDamage.KIND_FIGHTER, ordinal, critMap, paramMap);
@@ -561,7 +562,7 @@ return {
 	 * ---------------------------------------------------------------- */
 
 	/* How many mines this one lobby object stands for. */
-	mineCount: function mineCount(ship?: Any) {
+	mineCount: function mineCount(ship: Ship) {
 		if (!ship || !ship.mine) return 0;
 		let count = parseInt(ship.bulkBuy, 10);
 		return (count > 0) ? count : 1;
@@ -713,7 +714,7 @@ return {
 	   constructSavedShips copy `preBattleDamage` and nothing else. A fleet reload or a
 	   lobby Edit builds a new ship object and so starts clean, which is right - the
 	   memory is about an editing session, not about the fleet. */
-	critMemory: function critMemory(ship?: Any, kind?: Any, ref?: Any) {
+	critMemory: function critMemory(ship: Ship, kind?: Any, ref?: Any) {
 		if (!ship) return [];
 		if (!ship.preBattleCritSeen || typeof ship.preBattleCritSeen !== 'object') {
 			ship.preBattleCritSeen = {};
@@ -754,13 +755,13 @@ return {
 	   into the buy/save payloads), dropped by clear() and, per ordinal, by trimOrdinals,
 	   and gone when the ship object is rebuilt - the memory is about an editing session,
 	   not about the fleet. */
-	healthMemory: function healthMemory(ship?: Any, kind?: Any, ref?: Any) {
+	healthMemory: function healthMemory(ship: Ship, kind?: Any, ref?: Any) {
 		if (!ship || !ship.preBattleHealthSeen) return 0;
 		let value = parseInt(ship.preBattleHealthSeen[window.battleDamage.bucketName(kind) + ':' + ref], 10);
 		return (value > 0) ? value : 0;
 	},
 
-	rememberHealth: function rememberHealth(ship?: Any, kind?: Any, ref?: Any, value?: Any) {
+	rememberHealth: function rememberHealth(ship: Ship, kind?: Any, ref?: Any, value?: Any) {
 		if (!ship) return;
 		if (!ship.preBattleHealthSeen || typeof ship.preBattleHealthSeen !== 'object') {
 			ship.preBattleHealthSeen = {};
@@ -780,7 +781,7 @@ return {
 	   still refers to anything real.
 	   NOT for a resize any more - a flight or bulk row that changes size is reshaped by
 	   onShipRebuilt (trimOrdinals / padOrdinals) rather than emptied. */
-	clear: function clear(ship?: Any) {
+	clear: function clear(ship: Ship) {
 		if (!ship) return;
 		ship.preBattleDamage = {};
 		delete ship.preBattleCritSeen;
@@ -806,7 +807,7 @@ return {
 	   A bulk OSAT is deliberately null: its payload is per-SYSTEM and applies to every copy
 	   in the row (canApplyPreBattleDamage excludes mines only), so changing the quantity
 	   does not invalidate any of it. */
-	ordinalCount: function ordinalCount(ship?: Any) {
+	ordinalCount: function ordinalCount(ship: Ship) {
 		if (!ship) return null;
 		if (ship.mine) return window.battleDamage.mineCount(ship);
 		if (ship.flight) return ship.flightSize;
@@ -816,7 +817,7 @@ return {
 	/* Which bucket an ordinal-keyed unit's payload lives in, or null if it has none.
 	   ⚠️ MINE FIRST, for the same reason as ordinalCount: the flight-shaped MineClass
 	   customs are both, and their damage is keyed by copy ordinal in `mne`. */
-	ordinalBucket: function ordinalBucket(ship?: Any) {
+	ordinalBucket: function ordinalBucket(ship: Ship) {
 		if (!ship) return null;
 		if (ship.mine) return 'mne';
 		if (ship.flight) return 'ftr';
@@ -870,7 +871,7 @@ return {
 	/* Drop every ordinal above `count`, along with the editor-only memories keyed to them.
 	   Returns true when anything was actually dropped - shrinking onto ordinals that were
 	   never damaged is not worth warning about. */
-	trimOrdinals: function trimOrdinals(ship?: Any, count?: Any) {
+	trimOrdinals: function trimOrdinals(ship: Ship, count?: Any) {
 		let payload = window.battleDamage.peek(ship);
 		let bucketName = window.battleDamage.ordinalBucket(ship);
 		if (!payload || !bucketName) return false;
@@ -1020,7 +1021,7 @@ return {
 	   `damage` / `criticals` / `critData` must be REPLACED with fresh copies before the
 	   first write — otherwise damaging one Omega damages every Omega in the fleet. The
 	   filter/assign below is that copy: it always produces a new array. */
-	applyToShip: function applyToShip(ship?: Any) {
+	applyToShip: function applyToShip(ship: Ship) {
 		if (!ship) return;
 
 		let payload = window.battleDamage.peek(ship) || {};
@@ -1132,7 +1133,7 @@ return {
 	       the whole ship with it.
 	   ⚠️ Duck-type on name, never `instanceof Structure`: lobby fleet ships are
 	   jQuery.extend clones whose systems have lost their prototype chain. */
-	cascadeStructure: function cascadeStructure(ship?: Any) {
+	cascadeStructure: function cascadeStructure(ship: Ship) {
 		if (!ship || ship.flight) return;
 
 		//location => that section's structure is destroyed
@@ -1238,7 +1239,7 @@ return {
 	/* Flight-level state for the ONE fighter card the lobby draws:
 	   {percent, remaining, total, size}. Every fighter in the flight is alive by
 	   construction — a destroyed one would simply not be in it. */
-	flightSummary: function flightSummary(ship?: Any) {
+	flightSummary: function flightSummary(ship: Ship) {
 		let size = parseInt(ship && ship.flightSize, 10) || 0;
 		let max = window.battleDamage.fighterMaxHealth(ship);
 		let summary = { percent: 100, remaining: max * size, total: max * size, size: size };
@@ -1262,7 +1263,7 @@ return {
 	   dropped-out, docked and split-off craft are not part of the flight any more, so
 	   this is the flightSize the fleet is saved with — a lost fighter shrinks the flight
 	   rather than riding along as a wreck. */
-	survivingFighters: function survivingFighters(ship?: Any) {
+	survivingFighters: function survivingFighters(ship: Ship) {
 		let alive: Any[] = [];
 		if (!ship || !ship.flight || !ship.systems) return alive;
 
@@ -1288,7 +1289,7 @@ return {
 	/* opts.includeTransient — carry one-turn / self-expiring criticals too. Driven by the
 	   "save temporary critical effects" checkbox in the Save Fleet dialog, OFF by default:
 	   most of the time a wound is worth carrying and a one-turn effect is not. */
-	summariseShip: function summariseShip(ship?: Any, opts?: Any) {
+	summariseShip: function summariseShip(ship: Ship, opts?: Any) {
 		let payload: Any = {};
 		if (!ship || !ship.systems) return payload;
 

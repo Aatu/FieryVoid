@@ -6,6 +6,7 @@
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 import { legacyBareGlobal } from '../../legacyCompat';
+import type { Ship } from '../ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -291,7 +292,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
     EWGraviticTractingRod.prototype = Object.create(target.Gravitic.prototype);
     EWGraviticTractingRod.prototype.constructor = EWGraviticTractingRod;
 
-    EWGraviticTractingRod.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Any) {
+    EWGraviticTractingRod.prototype.calculateSpecialHitChanceMod = function (shooter: Ship, target: Ship) {
     	let mod = 0;
 
         if(target.gravitic || target.factionAge >= 3) mod = -3; //-15% to hit gravitic and/or Ancient targets.    

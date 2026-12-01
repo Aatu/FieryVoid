@@ -6,6 +6,7 @@
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 import { legacyBareGlobal } from '../../legacyCompat';
+import type { Ship } from '../ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -263,7 +264,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	return true;
     };
 
-    MolecularSlicerBeamL.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    MolecularSlicerBeamL.prototype.doMultipleFireOrders = function (shooter: Any, target: Ship, system: Any) {
 
     	if (this.handlingInput) {
     		this.handlingInput = false;
@@ -653,7 +654,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	if (this.checkFinished()) (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(ship, this);
     };
 
-    MolecularSlicerBeamL.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Any, calledid: Any) {
+    MolecularSlicerBeamL.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Ship, calledid: Any) {
     	let mod = 0;
     	//Check fireOrders length and deduct (length -1 *5)
     	let currentShots = this.fireOrders.length; //
@@ -761,7 +762,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    MolecularSlicerBeamH.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Any, calledid: Any) {
+    MolecularSlicerBeamH.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Ship, calledid: Any) {
     	let mod = 0;
     	//Check fireOrders length and deduct (length -1 *5)
     	let currentShots = this.fireOrders.length; //

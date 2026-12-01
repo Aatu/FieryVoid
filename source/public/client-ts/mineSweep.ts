@@ -43,6 +43,7 @@
   ==========================================================================*/
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Ship } from './model/ship';
 type Any = any;
 
 export function createMineSweep() {
@@ -98,7 +99,7 @@ return {
 	   while at least one enemy mine is still unfound. Public data only, so the gate itself reveals
 	   nothing. ⚠️ The rating, not the Detect Mines EW: a minesweeper's bonus counts with no EW at all
 	   (D12), and ew.getDetectMEW adds it - it is the same figure the purple MDEW overlay draws. */
-	canSweep: function canSweep(ship?: Any) {
+	canSweep: function canSweep(ship: Ship) {
 		if (!window.mineSweep.isLive()) return false;
 		if (!window.gamedata || !ship) return false;
 		if (window.gamedata.replay || window.gamedata.waiting || Number(window.gamedata.gamephase) !== 2) return false;
@@ -133,7 +134,7 @@ return {
 	   mode can take its moves back to its starting hex and turn it on then. A unit with swept steps
 	   keeps its icon even once there is nothing left to find, so the player can see why those steps
 	   will not undo. */
-	getModeState: function getModeState(ship?: Any) {
+	getModeState: function getModeState(ship: Ship) {
 		if (!window.mineSweep.isLive() || !window.gamedata || !ship) return null;
 		if (Number(window.gamedata.gamephase) !== 2 || window.gamedata.replay || window.gamedata.waiting) return null;
 		if (ship.userid !== window.gamedata.thisplayer || window.gamedata.getMyActiveShips().indexOf(ship) === -1) return null;
@@ -161,7 +162,7 @@ return {
 	/* Indexes into ship.movement of this turn's rows that ENTERED a hex, in order: committed moves and
 	   slips. An uncommitted slip is still on its thrust panel - it has not been entered yet, and the
 	   panel's Cancel must be able to take it back. */
-	hexRows: function hexRows(ship?: Any) {
+	hexRows: function hexRows(ship: Ship) {
 		let out: Any[] = [];
 		let moves = ship.movement || [];
 		for (let i = 0; i < moves.length; i++) {
@@ -191,7 +192,7 @@ return {
 	},
 
 	/* What deleteMove and deleteSpeedChange ask: is the row they would remove a final one? */
-	isLastRowLocked: function isLastRowLocked(ship?: Any) {
+	isLastRowLocked: function isLastRowLocked(ship: Ship) {
 		if (!ship || !ship.movement || !ship.movement.length) return false;
 		let index = window.mineSweep.lockIndex(ship);
 		return index >= 0 && ship.movement.length - 1 <= index;
@@ -206,7 +207,7 @@ return {
 	   Cancel that showed for 0.4s and then did nothing read as broken. The button only: deleteMove
 	   still allows an unsent step, because the interrupt (D13) takes back steps that were plotted
 	   behind a find and never sent (T21). */
-	isLastRowSweptStep: function isLastRowSweptStep(ship?: Any) {
+	isLastRowSweptStep: function isLastRowSweptStep(ship: Ship) {
 		if (!ship || !ship.movement || !ship.movement.length || !window.mineSweep.isSweeper(ship)) return false;
 		let rows = window.mineSweep.hexRows(ship);
 		return rows.length > 0 && rows[rows.length - 1] === ship.movement.length - 1;
@@ -257,7 +258,7 @@ return {
 		window.mineSweep.settle();
 	},
 
-	send: function send(ship?: Any) {
+	send: function send(ship: Ship) {
 		let st = window.mineSweep.state(ship);
 		let rows = window.mineSweep.hexRows(ship);
 		let last = rows[rows.length - 1];
@@ -409,7 +410,7 @@ return {
 	   through the same deleteMove the Cancel button uses. The thrust panel first if it is open on
 	   this unit (T23): its row is always the unit's last, and cancelAssignThrustEvent removes it and
 	   closes the panel as the panel's own Cancel does. A panel open on another unit is left alone. */
-	interrupt: function interrupt(ship?: Any) {
+	interrupt: function interrupt(ship: Ship) {
 		let keep = window.mineSweep.lockIndex(ship);
 		if (keep < 0) return;
 

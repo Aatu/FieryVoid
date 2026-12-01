@@ -58,6 +58,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { HexCoord } from '../../types/geometry';
+import type { Ship } from '../../model/ship';
 type Any = any;
 
 export function createReinforcementEntry() {
@@ -86,7 +87,7 @@ export function createReinforcementEntry() {
        server: null means "no exit has been assigned to it yet". Once the Stage 6 sweep stamps
        an arrival turn the unit stops being a reinforcement in this sense - it becomes an ordinary
        unit with a late deploy turn, and it must not be offered for a second ride. */
-    function isMine(ship?: Any) {
+    function isMine(ship: Ship) {
         return !!ship && ship.reinforcement === true
             && (ship.arrivalTurn === null || ship.arrivalTurn === undefined)
             && window.gamedata.isMyShip(ship)
@@ -233,7 +234,7 @@ export function createReinforcementEntry() {
        the claim is lost. Keying on the opener makes the refund automatic - a manifest that never
        gets a vortex is simply never stamped with an arrival turn (plan §3.1). */
     function clearManifest(openerId?: Any) {
-        myHyperspaceUnits().forEach(function (ship: Any) {
+        myHyperspaceUnits().forEach(function (ship: Ship) {
             if (ship.arrivalVia == openerId) unbook(ship);
         });
     }
@@ -242,7 +243,7 @@ export function createReinforcementEntry() {
     //opener books ITSELF onto its own doorway (arrivalVia == its own id) and that must survive.
     function clearManifestExceptOpener(opener?: Any) {
         let keep = manifestRiders(opener);
-        myHyperspaceUnits().forEach(function (ship: Any) {
+        myHyperspaceUnits().forEach(function (ship: Ship) {
             if (ship.id == opener.id) return;
             if (ship.arrivalVia == opener.id && keep.indexOf(ship) === -1) unbook(ship);
         });
@@ -252,7 +253,7 @@ export function createReinforcementEntry() {
        beside arrivalVia - the speed the unit comes out at and the carrier it starts inside - and a berth
        taken away must take them too, or a later booking would post a hangar on a ship it no longer
        arrives with. Every un-booking in this file goes through here. */
-    function unbook(ship?: Any) {
+    function unbook(ship: Ship) {
         ship.arrivalVia = null;
         ship.arrivalSpeed = null;
         ship.arrivalHangar = null;
@@ -265,14 +266,14 @@ export function createReinforcementEntry() {
        server clamps it again (JumpEngine::clampArrivalSpeed), since a POST can say anything. */
     let ARRIVAL_SPEED_MAX = 10;
 
-    function clampArrivalSpeed(ship?: Any, speed?: Any) {
+    function clampArrivalSpeed(ship: Ship, speed?: Any) {
         if (ship.osat || ship.base) return 0;
         let n = parseInt(speed, 10);
         if (isNaN(n)) n = 0;
         return Math.max(0, Math.min(ARRIVAL_SPEED_MAX, n));
     }
 
-    function arrivalSpeedOf(ship?: Any) {
+    function arrivalSpeedOf(ship: Ship) {
         if (ship.arrivalSpeed !== null && ship.arrivalSpeed !== undefined) return clampArrivalSpeed(ship, ship.arrivalSpeed);
         let moves = Array.isArray(ship.movement) ? ship.movement : [];
         let last = moves.length > 0 ? moves[moves.length - 1] : null;
@@ -313,7 +314,7 @@ export function createReinforcementEntry() {
     }
 
     function manifestOf(openerId?: Any) {
-        return myHyperspaceUnits().filter(function (ship: Any) {
+        return myHyperspaceUnits().filter(function (ship: Ship) {
             return ship.arrivalVia == openerId;
         });
     }
@@ -329,7 +330,7 @@ export function createReinforcementEntry() {
        so the button and the dialog can never disagree about whether there is anything to choose. */
     function manifestRiders(opener?: Any) {
         let legacy = isLegacyOpener(opener);
-        return myHyperspaceUnits().filter(function (ship: Any) {
+        return myHyperspaceUnits().filter(function (ship: Ship) {
             if (ship.id == opener.id) return false;
             if (!(ship.arrivalVia === null || ship.arrivalVia === undefined || ship.arrivalVia == opener.id)) return false;
             //A legacy opener takes only fighters that fit its hangars and ships its Docking Bay can
@@ -414,7 +415,7 @@ export function createReinforcementEntry() {
        exit it names has to still exist. withdraw() clears the manifest it opened, but a
        declaration can also be replaced (createExitOrder withdraws first), so the order is
        the authority and arrivalVia is only the pointer to it. */
-    function ridingOut(ship?: Any) {
+    function ridingOut(ship: Ship) {
         if (ship.arrivalVia === null || ship.arrivalVia === undefined) return false;
 
         let opener = window.gamedata.getShip(ship.arrivalVia);
@@ -451,7 +452,7 @@ export function createReinforcementEntry() {
        Riding is undone by withdrawing the exit that carries it (withdraw() clears its whole
        manifest), which is why nothing has to un-grey a row by hand: the next render simply finds
        no standing declaration to ride. */
-    function ridingWith(ship?: Any) {
+    function ridingWith(ship: Ship) {
         if (!ridingOut(ship)) return null;
         if (ship.arrivalVia == ship.id) return null;
 
@@ -1251,7 +1252,7 @@ export function createReinforcementEntry() {
     }
 
     /* A HYPERSPACE DRIVE'S ROW - the original three states, unchanged in every visible respect. */
-    function openerRow(ship?: Any) {
+    function openerRow(ship: Ship) {
         let order  = declarationOn(ship);
         let host   = ridingWith(ship);
         let riders = order ? manifestOf(ship.id).length : 0;
@@ -1373,7 +1374,7 @@ export function createReinforcementEntry() {
         let passengers = myHyperspaceUnits().filter(function (ship: Any) { return !canOpen(ship); });
         if (passengers.length === 0) return '';
 
-        let rows = passengers.map(function (ship: Any) {
+        let rows = passengers.map(function (ship: Ship) {
             let host = ridingWith(ship);
 
             return '<label class="reinforcementRow reinforcementRowPassenger" data-shipid="' + ship.id + '">'
@@ -1485,7 +1486,7 @@ export function createReinforcementEntry() {
            dock's own auto-allocation (HangarOps::performDeployStartDockFromOrders on arrival). Built empty and
            filled by refit(), because who can carry depends on the ticks and is rebuilt on every change. The
            pick itself rides in data-picked, so a rebuild cannot lose it. */
-        function hangarControlHtml(ship?: Any) {
+        function hangarControlHtml(ship: Ship) {
             //An empty cell of the same width keeps the Speed column lined up down the list.
             if (!canEverDock(ship)) return '<span class="reinforcementHangarPick"></span>';
 
@@ -1515,7 +1516,7 @@ export function createReinforcementEntry() {
         /* ⚠️ A <div> ROW WITH A <label> INSIDE IT, not the whole row as a label like the menu's: the row
            holds three controls, and a click anywhere in a label activates its FIRST control - so picking a
            Hangar, or clicking into Speed, would also have toggled the ride. Only the name toggles the ride. */
-        let rows = openerRowHtml + riders.map(function (ship: Any) {
+        let rows = openerRowHtml + riders.map(function (ship: Ship) {
             return '<div class="reinforcementRow reinforcementManifestRow" data-shipid="' + ship.id + '">'
                 + '<label class="reinforcementRowPick">'
                 + '<input type="checkbox" class="reinforcementRider" value="' + ship.id + '"'
@@ -1695,7 +1696,7 @@ export function createReinforcementEntry() {
                 clearManifestExceptOpener(opener);
             }
 
-            riders.forEach(function (ship: Any) {
+            riders.forEach(function (ship: Ship) {
                 if (chosen[ship.id]) {
                     ship.arrivalVia = opener.id;
                     ship.arrivalSpeed = clampArrivalSpeed(ship, speeds[ship.id]);

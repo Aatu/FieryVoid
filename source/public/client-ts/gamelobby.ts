@@ -5642,7 +5642,7 @@ return {
 			let listShip = fleet[i];
 			if (!listShip) continue; // skip holes
 
-			let ship = new window.Ship(listShip);
+			let ship: Any = new window.Ship(listShip); // provisional: a lobby fleet unit (ShipBlueprint session)
 
 			// make sure these are present and are the correct type
 			ship.userid = parseInt(window.gamedata.thisplayer, 10);

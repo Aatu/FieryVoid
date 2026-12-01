@@ -56,7 +56,7 @@ async function collect(outFile) {
         if (!line.trim()) continue;
         let doc;
         try { doc = JSON.parse(line); } catch (e) { errors++; if (errorSamples.length < 5) errorSamples.push('unparsable line: ' + line.slice(0, 120)); continue; }
-        if (doc.error || !doc.data || typeof doc.data !== 'object' || !doc.data.ships) { errors++; if (errorSamples.length < 5) errorSamples.push(`${doc.gameid}/${doc.viewer}: ${doc.error ?? JSON.stringify(doc.data).slice(0, 80)}`); continue; }
+        if (doc.error || !doc.data || typeof doc.data !== 'object' || !(doc.data.ships || doc.data.blueprints)) { errors++; if (errorSamples.length < 5) errorSamples.push(`${doc.gameid}/${doc.viewer}: ${doc.error ?? JSON.stringify(doc.data).slice(0, 80)}`); continue; }
         docs++;
         walk(doc.data, '');
     }

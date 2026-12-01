@@ -15,6 +15,7 @@
    lobby and its shared React components never see it). */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Ship } from './model/ship';
 type Any = any;
 
 export function createEmStorm() {
@@ -90,7 +91,7 @@ return {
 
     /* Whether this shield's order may be set in the phase now open - the buttons' test, less `waiting` (the commit asks
        it too, for what to post). */
-    isEligible: function isEligible(ship?: Any, system?: Any) {
+    isEligible: function isEligible(ship: Ship, system?: Any) {
         if (!window.emStorm.isActive() || window.emStorm.declarationPhase() === null) return false;
         if (!ship || ship.flight || !window.gamedata.isMyShip(ship) || window.emStorm.isAdvanced(ship)) return false;
         if (window.shipManager.isDestroyed(ship)) return false;

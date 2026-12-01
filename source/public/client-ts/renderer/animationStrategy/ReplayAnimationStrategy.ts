@@ -19,6 +19,7 @@ import { inheritLegacyConstructor, legacyPrototype } from '../../legacyCompat';
 import { mathlib } from '../../mathlib';
 import type { ThreeObject } from '../../types/three';
 import { AnimationStrategy } from './AnimationStrategy';
+import type { Ship } from '../../model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -166,7 +167,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
     function animateTerrainDrift(this: ReplayAnimationStrategy, time: Any, animatedShips: Any) {
         let turn = this.turn;
         let drifts: Any[] = [];
-        this.gamedata.ships.forEach(function (ship: Any) {
+        this.gamedata.ships.forEach(function (ship: Ship) {
             let moves = ship.movement || [];
             for (let i = 1; i < moves.length; i++) {
                 if (moves[i].type === 'drift' && moves[i].turn === turn) {
@@ -198,7 +199,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
 
         // Helper: get host ID from this ship's raw movement orders
         let self = this;
-        let getShipMovementsThisTurn = function (ship: Any) {
+        let getShipMovementsThisTurn = function (ship: Ship) {
             if (!ship.movement) return [];
             return ship.movement.filter(function (m: Any) { return m.turn === self.turn; });
         };
@@ -223,7 +224,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
             return getShipMovementsThisTurn(ship).find(function (m: Any) { return m.type === 'detach'; });
         };
 
-        this.gamedata.ships.forEach(function (this: ReplayAnimationStrategy, ship: Any, index: Any) {
+        this.gamedata.ships.forEach(function (this: ReplayAnimationStrategy, ship: Ship, index: Any) {
             if (animatedShips[ship.id]) return;
 
             // Detect attachment from movement orders (ship.attached is cleared by server after detach)
@@ -264,7 +265,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
 
             if (!isDetachingPodAfterHost) {
                 // Find pods attached to this ship via their movement orders
-                this.gamedata.ships.forEach(function (otherShip: Any) {
+                this.gamedata.ships.forEach(function (otherShip: Ship) {
                     if (animatedShips[otherShip.id] || otherShip.id === ship.id) return;
 
                     let otherHostId = getHostIdFromMovements(otherShip);
@@ -1056,7 +1057,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
     function animateShipDestruction(this: ReplayAnimationStrategy, time: Any, logAnimation: Any) {
         let passStart = time; //when a section lost with no shot animated for it comes off - see animateSectionLoss
 
-        this.gamedata.ships.filter(function (this: ReplayAnimationStrategy, ship: Any) {
+        this.gamedata.ships.filter(function (this: ReplayAnimationStrategy, ship: Ship) {
 //GTS_Triad
 //            return shipManager.getTurnDestroyed(ship) === this.turn && !ship.flight && !ship.mine;
 			  return window.shipManager.getTurnDestroyed(ship) === this.turn && !ship.flight && !ship.mine && ship.phpclass !== 'spawnHyperspaceWaveform';
@@ -1082,7 +1083,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
             this.animations.push(animation);
         }, this);
 
-        this.gamedata.ships.filter(function (this: ReplayAnimationStrategy, ship: Any) {
+        this.gamedata.ships.filter(function (this: ReplayAnimationStrategy, ship: Ship) {
             let turnDestroyed = window.shipManager.getTurnDestroyed(ship);
             let destroyed = window.shipManager.isDestroyed(ship);
 
@@ -1123,7 +1124,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
             this.shipIconContainer.getByShip(ship).hide();
         }, this);
 
-        this.gamedata.ships.filter(function (ship: Any) {
+        this.gamedata.ships.filter(function (ship: Ship) {
             return ship.flight;
         }, this).forEach(function (this: ReplayAnimationStrategy, ship: Any) {
             let fightersToHide = ship.systems.filter(function (this: ReplayAnimationStrategy, fighter: Any) {
@@ -1160,7 +1161,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: Any) {
 
         let entries: Any[] = [];
 
-        this.gamedata.ships.forEach(function (this: ReplayAnimationStrategy, ship: Any) {
+        this.gamedata.ships.forEach(function (this: ReplayAnimationStrategy, ship: Ship) {
             if (ship.flight) return;
             let icon = this.shipIconContainer.getByShip(ship);
             if (!icon) return;

@@ -7,6 +7,7 @@
 
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Ship } from './model/ship';
 type Any = any;
 
 export function createGamedata() {
@@ -242,7 +243,7 @@ return {
         if (Array.isArray(window.gamedata.activeship)) {
             return window.gamedata.activeship.map(function (id: Any) {
                 return window.gamedata.getShip(id);
-            }).filter(function (ship: Any) {
+            }).filter(function (ship: Ship) {
                 return ship && !ship.mine && !window.gamedata.isTerrain(ship.shipSizeClass, ship.userid) && !(window.shipManager.getTurnDeployed(ship) > window.gamedata.turn);
             });
         } else {
@@ -256,7 +257,7 @@ return {
         //Uncontrolled (HK-jammed) remote-controlled flights are moved by the server (drift),
         //so exclude them here the way mines/terrain are excluded from getActiveShips: the player
         //must never get the movement UI / become the active ship for one. Gated on remoteControl.
-        return window.gamedata.getActiveShips().filter((ship: Any) => window.gamedata.isMyShip(ship) && !ship.mine && !window.shipManager.movement.isUncontrolled(ship));
+        return window.gamedata.getActiveShips().filter((ship: Ship) => window.gamedata.isMyShip(ship) && !ship.mine && !window.shipManager.movement.isUncontrolled(ship));
     },
 
     getShip: function getShip(id?: Any) {
@@ -282,13 +283,13 @@ return {
         return false;
     },
 
-    isMyShip: function isMyShip(ship?: Any) {
+    isMyShip: function isMyShip(ship: Ship) {
         if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid) && (window.gamedata.gamephase !== -1)) return false; //Players can purchase Terrain, and will need to select to deploy it.
         //if (ship.mine && (gamedata.gamephase !== -1)) return false;           
         return ship.userid === window.gamedata.thisplayer;
     },
 
-    isMyorMyTeamShip: function isMyorMyTeamShip(ship?: Any) {
+    isMyorMyTeamShip: function isMyorMyTeamShip(ship: Ship) {
         if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid) && (window.gamedata.gamephase !== -1)) return false; //Players can purchase Terrain, and will need to select to deploy it. 
         //if (ship.mine && (gamedata.gamephase !== -1)) return false;        
         if (ship.userid === window.gamedata.thisplayer) return true;
@@ -297,7 +298,7 @@ return {
         return false;
     },
 
-    isEnemy: function isEnemy(target?: Any, shooter?: Any) {
+    isEnemy: function isEnemy(target: Ship, shooter?: Any) {
         if (!shooter) {
             throw new Error("You need to give shooter for this one");
         }
@@ -506,7 +507,7 @@ return {
         return !!(window.gamedata.rules && ('allowReinforcements' in window.gamedata.rules));
     },
 
-    isMyOrTeamOneShip: function isMyOrTeamOneShip(ship?: Any) {
+    isMyOrTeamOneShip: function isMyOrTeamOneShip(ship: Ship) {
         if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) {
             return false; // Ensure terrain units are never considered friendly
         }
@@ -748,7 +749,7 @@ return {
     // 2-team participants see the familiar relative mine/ally/enemy scheme;
     // observers AND 3+-team participants see a distinct colour per team instead
     // (a single "ally" colour is ambiguous once there are several teams).
-    getShipOverlayColor: function getShipOverlayColor(ship?: Any, mine?: Any, ally?: Any, terrain?: Any) {
+    getShipOverlayColor: function getShipOverlayColor(ship: Ship, mine?: Any, ally?: Any, terrain?: Any) {
         if (terrain) {
             /* JUMP_POINTS_PLAN.md Stage 6 - a jump point is terrain, but it is not scenery. Zoomed
                out, every icon collapses to its overlay colour, and an off-white blob in the middle
@@ -842,7 +843,7 @@ return {
     // getFleetHeaderColorRGB ABOVE has been brought BACK to those same values on both
     // arms, so the two functions no longer disagree: they are now the same scheme in
     // two output shapes. Keep them in step.
-    getShipLogColorCss: function getShipLogColorCss(ship?: Any) {
+    getShipLogColorCss: function getShipLogColorCss(ship: Ship) {
         if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) {
             // ⚠️ DELIBERATELY pure white, NOT --fv-neutral (#b4c2cf) as the ship tooltip
             // and the hex picker use for terrain. Ruled intentional by the user
@@ -969,7 +970,7 @@ return {
     //stays inert, so a caller with only a name string (or a ship class, or a hidden ship)
     //still renders normally instead of producing a click that leaks a position or throws.
     //`label` overrides the default "Name (Class)" text for the "- Name" list style.
-    shipNameSpan: function shipNameSpan(ship?: Any, label?: Any) {
+    shipNameSpan: function shipNameSpan(ship: Ship, label?: Any) {
         if (!ship || !ship.id) {
             return '<span class="ship-name">' + (label || ship || '') + '</span>';
         }
@@ -1021,7 +1022,7 @@ return {
             // in. Only warn about mines being placed THIS turn - otherwise a later (delayed)
             // deployment phase re-lists already-placed mines whose transient mineSet flag was
             // reset on page reload.
-            let playerHasMines = window.gamedata.ships.some(function (ship: Any) {
+            let playerHasMines = window.gamedata.ships.some(function (ship: Ship) {
                 return ship.mine &&
                     ship.userid == window.gamedata.thisplayer &&
                     !window.shipManager.isDestroyed(ship) &&
@@ -2296,7 +2297,7 @@ return {
             }
 
             //An Expert Anticipator's turn (OFFICERS_PLAN.md Stage 23) is an ordinary turn row: it is not made until its thrust is assigned
-            let unpaidTurnShips = window.gamedata.ships.filter(function (ship: Any) {
+            let unpaidTurnShips = window.gamedata.ships.filter(function (ship: Ship) {
                 return ship.userid == window.gamedata.thisplayer && window.shipManager.movement.hasAnticipated(ship) && window.shipManager.movement.checkHasUncommitted(ship);
             });
             if (unpaidTurnShips.length > 0) {
@@ -2507,7 +2508,7 @@ getActiveShipName: function getActiveShipName() {
         ini_gui.appendChild(topicDiv);
 
         //var allShips = gamedata.ships;
-        let ships = window.gamedata.ships.filter(function (ship: Any) {
+        let ships = window.gamedata.ships.filter(function (ship: Ship) {
             return !window.shipManager.isDestroyed(ship)
                 && !window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)
                 && !ship.mine
@@ -2685,7 +2686,7 @@ getActiveShipName: function getActiveShipName() {
         if (existingMineBtn) existingMineBtn.parentNode.removeChild(existingMineBtn);
 
         if (window.gamedata.gamephase === -1 && window.gamedata.turn == 1) {
-            let playerHasMines = window.gamedata.ships.some(function (ship: Any) {
+            let playerHasMines = window.gamedata.ships.some(function (ship: Ship) {
                 return ship.mine &&
                     ship.userid == window.gamedata.thisplayer &&
                     !window.shipManager.isDestroyed(ship) &&
@@ -3098,7 +3099,7 @@ getActiveShipName: function getActiveShipName() {
     },
 
     checkPlayerHasDeployedShips: function checkPlayerHasDeployedShips() {
-        return window.gamedata.ships.some((ship: Any) =>
+        return window.gamedata.ships.some((ship: Ship) =>
             window.shipManager.getTurnDeployed(ship) <= window.gamedata.turn && window.gamedata.isMyShip(ship) && !window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)
         );
     },

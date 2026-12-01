@@ -21,6 +21,7 @@
    iniativeModifier (applyInitiative) and the REGISTRY. The server writes the initiative; the client only shows it. */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Ship } from './model/ship';
 type Any = any;
 
 export function createFighterMissions() {
@@ -51,11 +52,11 @@ return {
 		return String(id);
 	},
 
-	isEligible: function isEligible(ship?: Any) {
+	isEligible: function isEligible(ship: Ship) {
 		return !!(ship && ship.flight && ship.fighterMission);
 	},
 
-	history: function history(ship?: Any) {
+	history: function history(ship: Ship) {
 		return (ship && ship.fighterMission && Array.isArray(ship.fighterMission.h)) ? ship.fighterMission.h : [];
 	},
 
@@ -114,7 +115,7 @@ return {
 	/* ---------------------------------------------------------------- arrival and choosing */
 
 	//§3.3 - a label only; the server decides `free` when it writes the note
-	arrivalTurn: function arrivalTurn(ship?: Any) {
+	arrivalTurn: function arrivalTurn(ship: Ship) {
 		let turn = window.shipManager.getTurnDeployed(ship);
 		if (ship.hangarLaunchTurn !== undefined && ship.hangarLaunchTurn !== null) turn = Math.max(turn, Number(ship.hangarLaunchTurn) + 1);
 		return turn;
@@ -141,13 +142,13 @@ return {
 		return !window.gamedata.waiting && this.mayPick(ship);
 	},
 
-	pending: function pending(ship?: Any) {
+	pending: function pending(ship: Ship) {
 		if (!ship || !ship.fighterMissionOrder || window.gamedata.gamephase != 1) return null;
 		return ship.fighterMissionOrder;
 	},
 
 	//Choosing what is already selected clears the pending pick.
-	setPending: function setPending(this: Any, ship?: Any, mission?: Any, key?: Any) {
+	setPending: function setPending(this: Any, ship: Ship, mission?: Any, key?: Any) {
 		if (!this.canChoose(ship)) return;
 		let sel = this.selected(ship);
 		let k = (mission === 'CSP') ? (Number(key) || 0) : 0;
@@ -158,7 +159,7 @@ return {
 		ship.fighterMissionOrder = { m: mission, k: k };
 	},
 
-	clearPending: function clearPending(ship?: Any) {
+	clearPending: function clearPending(ship: Ship) {
 		if (ship) delete ship.fighterMissionOrder;
 	},
 
@@ -243,7 +244,7 @@ return {
 	   opponent's payload has no key ship (D8); the server measured the zone for it instead (FighterMissions::
 	   addZoneForJson, fighterMission.z) - opponents see the +5 too (user, 2026-10-22).
 	   ⚠️ MIRROR PAIR with FighterMissions::applyInitiative (CnC.getIniativeProjection, ShipTooltip's Ini line). */
-	iniativeModifier: function iniativeModifier(this: Any, ship?: Any) {
+	iniativeModifier: function iniativeModifier(this: Any, ship: Ship) {
 		if (!this.isEligible(ship) || !this.isOnBoard(ship)) return 0;
 		let s = this.missionOn(ship);
 		if (s.changing) return this.CHANGE_PENALTY;
@@ -263,7 +264,7 @@ return {
 	},
 
 	//the friendly ships a Defensive Intercept flight covers now: non-flight units of its team in its hex
-	covering: function covering(ship?: Any) {
+	covering: function covering(ship: Ship) {
 		let out: Any[] = [];
 		let pos = window.shipManager.getShipPosition(ship);
 		if (!pos) return out;

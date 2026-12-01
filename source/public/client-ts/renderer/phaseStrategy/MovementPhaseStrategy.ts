@@ -5,6 +5,7 @@
 // legacy code named PhaseStrategy at call time, so those uses read window.PhaseStrategy. Ported by the
 // checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13).
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
+import type { Ship } from '../../model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -298,7 +299,7 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
 
 
     function doForcedMovementForActiveShip() {
-        window.gamedata.getMyActiveShips().forEach(function (ship: Any) {
+        window.gamedata.getMyActiveShips().forEach(function (ship: Ship) {
             window.shipManager.movement.doForcedPivot(ship, true);
 
             /* EXTENDED_TURNS_PLAN.md §5.4 - an extended turn owed from last turn that can no longer be

@@ -53,3 +53,11 @@ declare global {
 }
 
 export {};
+
+// Legacy parses fields that are always numbers (`parseInt(ship.slot)`, `parseFloat(ship.pointCost)`), defensively;
+// JS converts the number to a string and back. Allow it here rather than casting at every call site.
+// TYPE-ODDITY: parseInt/parseFloat on number fields (types track, session 2).
+declare global {
+    function parseInt(value: number | string | null | undefined, radix?: number): number;
+    function parseFloat(value: number | string | null | undefined): number;
+}

@@ -7,6 +7,7 @@
 // re-declared as the loop's own key) are one `let` before the loop; `ballistics.updateList()` reads a global that
 // no longer exists, through legacyBareGlobal, so it still throws a ReferenceError.
 import { legacyBareGlobal } from './legacyCompat';
+import type { Ship } from './model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -62,7 +63,7 @@ return {
         }
     },
 
-    onSetModeAllClicked: function onSetModeAllClicked(ship?: Any, system?: Any, mode?: Any) {
+    onSetModeAllClicked: function onSetModeAllClicked(ship: Ship, system?: Any, mode?: Any) {
         if (!system) return;
 
         if (window.gamedata.gamephase != 3 && !system.ballistic && !system.preFires) return;
@@ -162,7 +163,7 @@ return {
         return !!fire && fire.damageclass === 'HomingMissile';
     },
 
-    checkConflictingFireOrder: function checkConflictingFireOrder(ship?: Any, weapon?: Any, alert?: Any) {
+    checkConflictingFireOrder: function checkConflictingFireOrder(ship: Ship, weapon?: Any, alert?: Any) {
         let p = ship;
         if (ship.flight) {
             p = window.shipManager.systems.getFighterBySystem(ship, weapon.id);
@@ -207,7 +208,7 @@ return {
 
        Free for every other weapon in the game: `flightExclusiveGroup` is declared on the two
        Mapmaker classes only, so the first line returns for everything else. */
-    getFlightExclusivityBlock: function getFlightExclusivityBlock(shooter?: Any, weapon?: Any) {
+    getFlightExclusivityBlock: function getFlightExclusivityBlock(shooter: Ship, weapon?: Any) {
         if (!weapon || !weapon.flightExclusiveGroup) return null;
         if (!shooter || !shooter.flight) return null;
 
@@ -445,7 +446,7 @@ return {
         return total;
     },
 
-    checkOutOfAmmo: function checkOutOfAmmo(ship?: Any, weapon?: Any, silent?: Any): Any {
+    checkOutOfAmmo: function checkOutOfAmmo(ship: Ship, weapon?: Any, silent?: Any): Any {
 
         let p = ship;
         if (ship.flight) {
@@ -494,7 +495,7 @@ return {
 
 
     //checks whether a shipborne weapon has ran out of ammo
-    checkOutOfAmmoShip: function checkOutOfAmmoShip(ship?: Any, weapon?: Any, silent?: Any): Any {
+    checkOutOfAmmoShip: function checkOutOfAmmoShip(ship: Ship, weapon?: Any, silent?: Any): Any {
         if (ship.flight) {
             return window.weaponManager.checkOutOfAmmo(ship, weapon, silent);
         }
@@ -522,7 +523,7 @@ return {
     },
 
 
-    selectWeapon: function selectWeapon(ship?: Any, weapon?: Any) {
+    selectWeapon: function selectWeapon(ship: Ship, weapon?: Any) {
         if (window.weaponManager.checkOutOfAmmo(ship, weapon)) {
             return;
         }
@@ -648,7 +649,7 @@ return {
         return displayName.replace(/ [A-Z]$/, '');
     },
 
-    selectAllWeapons: function selectAllWeapons(ship?: Any, system?: Any, touchToggleOverride?: Any) {
+    selectAllWeapons: function selectAllWeapons(ship: Ship, system?: Any, touchToggleOverride?: Any) {
         if (!window.gamedata.isMyShip(ship)) {
             return;
         }
@@ -757,7 +758,7 @@ return {
            .on('mouseleave.hitchance touchend.hitchance touchmove.hitchance', '.hit-chance-tooltip', window._hideHitChanceTooltip);
     },
 
-    targetingShipTooltip: function targetingShipTooltip(this: Any, selectedShip?: Any, ship?: Any, e?: Any, calledid?: Any) {
+    targetingShipTooltip: function targetingShipTooltip(this: Any, selectedShip: Ship, ship?: Any, e?: Any, calledid?: Any) {
         //e.find(".shipname").html(ship.name);
         let f = window.$(".targeting", e);
         f.html("");
@@ -1006,7 +1007,7 @@ return {
         return false;
     },
 
-    canCalledshot: function canCalledshot(target?: Any, system?: Any, shooter?: Any) {
+    canCalledshot: function canCalledshot(target: Ship, system?: Any, shooter?: Any) {
         /*Marcin Sawicki, new version $outerSections-based - October 2017*/
         let sectionEligible = false; //section that system is mounted on is eligible for caled shots
         if (!shooter) return false;
@@ -1202,7 +1203,7 @@ return {
         return false;
     },
 
-    isTargetInGrapplingClawBlindSpot: function isTargetInGrapplingClawBlindSpot(shooter?: Any, target?: Any) {
+    isTargetInGrapplingClawBlindSpot: function isTargetInGrapplingClawBlindSpot(shooter: Ship, target?: Any) {
         if (shooter.flight) return false;
         if (!shooter.attached || Object.keys(shooter.attached).length === 0) return false;
 
@@ -1270,7 +1271,7 @@ return {
         return window.weaponManager.getDeclaredInterception(ball.fireOrderId, ball.weapon);
     },
 
-    calculateBaseHitChange: function calculateBaseHitChange(target?: Any, base?: Any, shooter?: Any, weapon?: Any) {
+    calculateBaseHitChange: function calculateBaseHitChange(target: Ship, base?: Any, shooter?: Any, weapon?: Any) {
         let jink = 0;
         let dew = 0;
 
@@ -1343,7 +1344,7 @@ return {
     /*also, it would be a bit different (simplified) from B5Wars original*/
     /* Refactored DK 2026: returns same shape as calculateHitChange so the
        targeting tooltip can show a per-modifier breakdown. */
-    calculateRamChance: function calculateRamChance(shooter?: Any, target?: Any, weapon?: Any, calledid?: Any) {
+    calculateRamChance: function calculateRamChance(shooter: Ship, target?: Any, weapon?: Any, calledid?: Any) {
         function makeResult(hitChance?: Any, opts?: Any) {
             opts = opts || {};
             return {
@@ -1554,7 +1555,7 @@ return {
     },
 
     //An LCV or OSAT supports a single attached craft, pod flight or claw ship.
-    isSingleAttachHull: function isSingleAttachHull(target?: Any) {
+    isSingleAttachHull: function isSingleAttachHull(target: Ship) {
         return (target.hangarRequired === 'LCVs' || !!target.osat);
     },
 
@@ -1562,7 +1563,7 @@ return {
        many-sectioned hull (a Vree saucer has six outer Structure blocks plus Primary) can
        never hold more than its size class allows. Enormous units and bases are exempt from
        the class table and take 12. Mirrors Marines::getHullPodCap. */
-    getHullPodCap: function getHullPodCap(target?: Any) {
+    getHullPodCap: function getHullPodCap(target: Ship) {
         if (target.base || target.Enormous) return 12;
         if (target.shipSizeClass >= 3) return 8;   //capital
         if (target.shipSizeClass == 2) return 4;   //HCV
@@ -1658,7 +1659,7 @@ return {
     //turn - the client never learns the opponent's declarations. So every answer here is
     //occupancy as of the START of the turn; a section that fills up during resolution is
     //reported by the server in the combat log instead. See Marines::getPendingAttachments.
-    getSectionOccupancy: function getSectionOccupancy(target?: Any, skipId?: Any) {
+    getSectionOccupancy: function getSectionOccupancy(target: Ship, skipId?: Any) {
         let occ: Any = { sections: {}, podTotal: 0, clawTotal: 0, unitTotal: 0, clawSections: [] };
         if (!target.hasAttached) return occ;
 
@@ -1691,7 +1692,7 @@ return {
 
     //Mirror of Marines::isAttachBlocked for ONE resolved section. Returns the reason
     //string if the attachment is refused, or null if it is allowed.
-    getAttachBlockedReason: function getAttachBlockedReason(target?: Any, shooter?: Any, section?: Any, occ?: Any) {
+    getAttachBlockedReason: function getAttachBlockedReason(target: Ship, shooter?: Any, section?: Any, occ?: Any) {
         let here = occ.sections[section] || { pods: 0, claws: 0, units: 0 };
         let isClaw = !shooter.flight;
 
@@ -1805,7 +1806,7 @@ return {
     //calculate hit chance for Boarding Action - different procedure
     /* Refactored DK 2026: returns same shape as calculateHitChange so the
        targeting tooltip can show a per-modifier breakdown. */
-    calculateBoardingAction: function calculateBoardingAction(shooter?: Any, target?: Any, weapon?: Any) {
+    calculateBoardingAction: function calculateBoardingAction(shooter: Ship, target?: Any, weapon?: Any) {
         function makeResult(hitChance?: Any, opts?: Any) {
             opts = opts || {};
             return {
@@ -1975,7 +1976,7 @@ return {
        ============================================================ */
 
     // Mirrors calculateBaseHitChange but returns each component separately.
-    computeBaseDefenceBreakdown: function computeBaseDefenceBreakdown(shooter?: Any, target?: Any, weapon?: Any, base?: Any) {
+    computeBaseDefenceBreakdown: function computeBaseDefenceBreakdown(shooter: Ship, target?: Any, weapon?: Any, base?: Any) {
         let jink = 0;
         let dew = 0;
         let bdew = 0;
@@ -2071,7 +2072,7 @@ return {
     // Returns shooter's offensive EW: { oew, soew }. Handles fighter offensive bonus path.
     // defensiveEw: the target's DEW + BDEW + SDEW as they stood BEFORE the fighter waiver zeroed
     // them (computeBaseDefenceBreakdown.defensiveEwBeforeWaiver). Stage 12 only; 0 otherwise.
-    computeOEW: function computeOEW(shooter?: Any, target?: Any, weapon?: Any, sPosTarget?: Any, defensiveEw?: Any) {
+    computeOEW: function computeOEW(shooter: Ship, target?: Any, weapon?: Any, sPosTarget?: Any, defensiveEw?: Any) {
         let oew = 0;
         let soew = 0;
         /* Stealth Coating's LOCK (SHIP_ENHANCEMENTS_PLAN.md D9): a weapon that uses OEW, fired by a
@@ -2170,7 +2171,7 @@ return {
     // Computes jammer + no-lock penalties as a combined pair.
     // Returns { jammermod, noLockMod, soewSuppressed, oewSuppressed }.
     // Caller applies suppression to the OEW result it already holds.
-    computeJammerNoLock: function computeJammerNoLock(shooter?: Any, target?: Any, weapon?: Any, oew?: Any, distance?: Any, rangePenalty?: Any, calledid?: Any, fireOrder?: Any) {
+    computeJammerNoLock: function computeJammerNoLock(shooter: Ship, target?: Any, weapon?: Any, oew?: Any, distance?: Any, rangePenalty?: Any, calledid?: Any, fireOrder?: Any) {
         let noLockPenalty = 0;
         let noLockMod = 0;
         let jammermod = 0;
@@ -2237,7 +2238,7 @@ return {
     // Returns weapon fire-control value, including HyachComputer bonus and ballistic LoS-blocked logic.
     // calledid (optional): a called shot at a system carrying fireControlIndexOverride (Kirishiac
     // Orbital: "targeted as if a fighter") uses that FC category instead of the target ship's.
-    computeFireControl: function computeFireControl(shooter?: Any, target?: Any, weapon?: Any, sPosTarget?: Any, calledid?: Any) {
+    computeFireControl: function computeFireControl(shooter: Ship, target?: Any, weapon?: Any, sPosTarget?: Any, calledid?: Any) {
         let fcIndexOverride: Any = null;
         if (calledid > 0) {
             let calledFCSystem = window.shipManager.systems.getSystem(target, calledid);
@@ -2344,7 +2345,7 @@ return {
        roll is concerned. Plasma also counts each hex twice for its rangeDamagePenalty, but that
        is a damage-time figure the client never previews - and NEITHER class changes the range
        the ordinary range penalty is computed at. Keep this in step with the server. */
-    getEdfPenalty: function getEdfPenalty(shooter?: Any, target?: Any, weapon?: Any, launchPos?: Any, targetPos?: Any) {
+    getEdfPenalty: function getEdfPenalty(shooter: Ship, target?: Any, weapon?: Any, launchPos?: Any, targetPos?: Any) {
         let hexes = window.weaponManager.getEdfPenaltyHexes(launchPos, targetPos,
                         (shooter && shooter.team !== undefined) ? shooter.team : null);
         if (hexes <= 0) return 0;
@@ -2361,7 +2362,7 @@ return {
        declared so far: a tail gun declared BEFORE its craft's other guns shows no penalty, though the server's resolution has it.
        ⚠️ MIRROR PAIR with Weapon::getTailGunMod (PHP). */
     TAIL_GUN_PENALTY: 2,
-    getTailGunMod: function getTailGunMod(shooter?: Any, weapon?: Any) {
+    getTailGunMod: function getTailGunMod(shooter: Ship, weapon?: Any) {
         if (!weapon || !weapon.tailGun || !shooter || !shooter.flight) return 0;
         let penalised = !shooter.hasNavigator;
         if (window.officers && window.officers.hasTailgunner(shooter)) return penalised ? 0 : window.officers.TAILGUNNER_BONUS;
@@ -2394,7 +2395,7 @@ return {
         return false;
     },
 
-    computeShotModifiers: function computeShotModifiers(shooter?: Any, target?: Any, weapon?: Any, calledid?: Any, distance?: Any, launchPos?: Any, fireOrder?: Any) {
+    computeShotModifiers: function computeShotModifiers(shooter: Ship, target?: Any, weapon?: Any, calledid?: Any, distance?: Any, launchPos?: Any, fireOrder?: Any) {
         /* Chromatic Pulse Driver shield adaptation (WALKERS_OF_SIGMA_PLAN.md 3.4). getHitChangeMod
            returns the ADAPTED total - that is what the server rolls and it must not change. But a
            breakdown that silently shows the target's shields one point weaker than their sheet says
@@ -2943,7 +2944,7 @@ return {
     ------------------------------------------------------------ */
 
 
-    getFireControl: function getFireControl(target?: Any, weapon?: Any) {
+    getFireControl: function getFireControl(target: Ship, weapon?: Any) {
         //NB: Gravitic Augmenter Mode 1 modifies fireControl SERVER-SIDE and force-sends the
         //altered value via weapon.php stripForJson (the generic isModified flag), so the values
         //here already include the augmenter mod — no client-side mirror needed.
@@ -2960,7 +2961,7 @@ return {
         return weapon.fireControl[0];
     },
 
-    getFireControlIndex: function getFireControlIndex(target?: Any) {
+    getFireControlIndex: function getFireControlIndex(target: Ship) {
         if (target.shipSizeClass >= 2) return 2;
         if (target.shipSizeClass >= 0) return 1;
         if (target.shipSizeClass < 0) return 0;
@@ -3240,7 +3241,7 @@ return {
     /* Client mirror of AmmoMagazine::canDrawInterceptor. The server tracks rounds already committed
        to interception in a private per-request counter the client never sees, so count our own
        declared intercept orders for that mode instead. Non-magazine weapons pass trivially. */
-    ammoAvailableForIntercept: function ammoAvailableForIntercept(ship?: Any, weapon?: Any, mode?: Any) {
+    ammoAvailableForIntercept: function ammoAvailableForIntercept(ship: Ship, weapon?: Any, mode?: Any) {
         if (!weapon || !weapon.checkAmmoMagazine) return true; //not magazine-fed - nothing to check
 
         //The magazine sits on the unit that carries the weapon: the ship itself, or the individual
@@ -3323,7 +3324,7 @@ return {
     /* THE predicate. One weapon, one shot: may this weapon be hand-assigned to intercept it?
        Used by the button-enable test AND by the declaration loop, so the UI can never offer
        something the declaration would silently skip. */
-    canInterceptBallistic: function canInterceptBallistic(ship?: Any, weapon?: Any, ball?: Any) {
+    canInterceptBallistic: function canInterceptBallistic(ship: Ship, weapon?: Any, ball?: Any) {
         if (window.gamedata.gamephase !== 3) return false; //R1 - Firing phase only
         if (!ship || !weapon || !weapon.weapon || !ball || !ball.fireOrder) return false;
         if (!window.gamedata.isMyShip(ship)) return false;
@@ -3882,7 +3883,7 @@ return {
     },
 
     /*declare self-intercept for all similar undeclared weapons*/
-    onDeclareSelfInterceptSingleAll: function onDeclareSelfInterceptSingleAll(ship?: Any, weapon?: Any) {
+    onDeclareSelfInterceptSingleAll: function onDeclareSelfInterceptSingleAll(ship: Ship, weapon?: Any) {
         let allWeapons: Any[] = [];
         if (ship.flight) {
             allWeapons = ship.systems
@@ -4015,7 +4016,7 @@ return {
 
     /* The client mirror of Firing::getMeteorDefenceBlock - the normal intercept identification without
        the consent rule, because the declaration IS the consent. */
-    canDeclareMeteorDefence: function canDeclareMeteorDefence(ship?: Any, weapon?: Any) {
+    canDeclareMeteorDefence: function canDeclareMeteorDefence(ship: Ship, weapon?: Any) {
         if (window.gamedata.gamephase !== 1) return false; //"announced at the start of the turn"
         if (!ship || !weapon || !weapon.weapon) return false;
         if (!window.gamedata.isMyShip(ship)) return false;
@@ -4099,7 +4100,7 @@ return {
 
     //Every weapon on the unit - on every craft, for a flight - sharing this one's BASE displayName (see
     //stripPairingSuffix), this one included. The grouping the "all similar weapons" actions use.
-    getSimilarWeapons: function getSimilarWeapons(ship?: Any, weapon?: Any) {
+    getSimilarWeapons: function getSimilarWeapons(ship: Ship, weapon?: Any) {
         let allWeapons: Any[] = [];
         if (ship.flight) {
             allWeapons = ship.systems
@@ -4117,7 +4118,7 @@ return {
 
 
     //system is for called shot!
-    targetShip: function targetShip(selectedShip?: Any, ship?: Any, system?: Any) {
+    targetShip: function targetShip(selectedShip: Ship, ship?: Any, system?: Any) {
         let debug = false;
 
         debug && console.log("weaponManager target ship", ship, system);
@@ -4461,7 +4462,7 @@ return {
     },
 
 
-    checkIsInRange: function checkIsInRange(shooter?: Any, target?: Any, weapon?: Any) {
+    checkIsInRange: function checkIsInRange(shooter: Ship, target?: Any, weapon?: Any) {
 
         if (weapon.name == "ProximityMine" && window.gamedata.gamephase == 5 && weapon.potentialTargets && weapon.potentialTargets[target.id] !== undefined) {
             return true;
@@ -4519,7 +4520,7 @@ return {
        weapon here, and none of the checks in this loop are about the unit standing on it.
        WALKERS_OF_SIGMA_PLAN.md 3.9: the Sensor Charge Transceiver uses it to record which of the
        units sharing a hex the charge should hit. */
-    targetHex: function targetHex(selectedShip?: Any, hexpos?: Any, preferredTargetId?: Any) {
+    targetHex: function targetHex(selectedShip: Ship, hexpos?: Any, preferredTargetId?: Any) {
         if (window.shipManager.isDestroyed(selectedShip)) return;
         if (!selectedShip.flight && window.shipManager.isDisabled(selectedShip)) return;
         let hidden = window.weaponManager.isHidden(selectedShip); //Block invisible ships from firing where appropriate.
@@ -5201,7 +5202,7 @@ return {
         }
     },
 
-    removeFiringOrder: function removeFiringOrder(ship?: Any, system?: Any) {
+    removeFiringOrder: function removeFiringOrder(ship: Ship, system?: Any) {
         /* Stage 13 - THE MIRROR OF hasFiringOrder's DIVERT, and it has to be here or the rule is a
            trap: all six of a flight's Jump Engine icons report the declaration, so the player will
            withdraw it from whichever one they are looking at - and on five of them the order is not
@@ -5241,7 +5242,7 @@ return {
         if (window.gamedata.gamephase == 3 && ship.flight) window.webglScene.customEvent("ShipMovementChanged", { ship: ship }); //Redraw movement for Combat Pivots
     },
 
-    removeFiringOrderMulti: function removeFiringOrderMulti(ship?: Any, system?: Any, target: Any = null, button: Any = false) {
+    removeFiringOrderMulti: function removeFiringOrderMulti(ship: Ship, system?: Any, target: Any = null, button: Any = false) {
 
         if (system.multiModeSplit) { //Divert to weapon function for these specific weapons.
             system.removeMultiModeSplit(ship, target);
@@ -5291,7 +5292,7 @@ return {
     },
 
 
-    removeFiringOrderAll: function removeFiringOrderAll(ship?: Any, system?: Any) { //remove firing orders for ALL similar weapons that have them
+    removeFiringOrderAll: function removeFiringOrderAll(ship: Ship, system?: Any) { //remove firing orders for ALL similar weapons that have them
         if (!window.gamedata.isMyShip(ship)) {
             return;
         }
@@ -5326,7 +5327,7 @@ return {
     },
 
 
-    hasFiringOrder: function hasFiringOrder(ship?: Any, system?: Any) {
+    hasFiringOrder: function hasFiringOrder(ship: Ship, system?: Any) {
         /* ⭐ WALKERS_OF_SIGMA_PLAN.md §3.12 (Stage 13) - "IF ONE JUMP ENGINE HAS A fireOrder THEY
            ALL DO" (user, D13), literally. A flight declares with its ONE engine (see
            getFlightJumpEngine), so the other five craft would otherwise draw an un-ordered icon for
@@ -5388,7 +5389,7 @@ return {
         return false;
     },
 
-    shipHasFiringOrder: function shipHasFiringOrder(ship?: Any) {
+    shipHasFiringOrder: function shipHasFiringOrder(ship: Ship) {
         for (let i in ship.systems) {
             if (ship.flight) {
                 let fighter = ship.systems[i];
@@ -5411,7 +5412,7 @@ return {
     },
 
 
-    canCombatTurn: function canCombatTurn(ship?: Any) {
+    canCombatTurn: function canCombatTurn(ship: Ship) {
         let fires = window.weaponManager.getAllFireOrders(ship);
         if (Object.values(ship.skinDancing).includes(true) || Object.values(ship.skinDancing).includes("Failed")) return false; //Cannot combat pivot while skindancing or after failure      
         for (let i in fires) {
@@ -5466,7 +5467,7 @@ return {
     },
 
 
-    getAllFireOrders: function getAllFireOrders(ship?: Any) {
+    getAllFireOrders: function getAllFireOrders(ship: Ship) {
         let fires = new Array();
         for (let i in ship.systems) {
             if (ship.flight) {
@@ -6038,7 +6039,7 @@ return {
 
        Returns null for a hull (which does not need it - its engines are its own systems) and for
        every flight in the game but a Mapmaker's. */
-    getFlightJumpEngine: function getFlightJumpEngine(ship?: Any) {
+    getFlightJumpEngine: function getFlightJumpEngine(ship: Ship) {
         if (!ship || !ship.flight || !ship.systems) return null;
 
         let craftList = ship.systems[1] ? [ship.systems[1]] : [];
@@ -6140,7 +6141,7 @@ return {
     },
 
 
-    isHidden: function isHidden(ship?: Any) {
+    isHidden: function isHidden(ship: Ship) {
         if (ship.faction == "Torvalus Speculators") {
             let shadingField = window.shipManager.systems.getSystemByName(ship, "ShadingField");
             if (shadingField.active) {
@@ -6160,7 +6161,7 @@ return {
         return false;
     },
 
-    checkSkindancing: function checkSkindancing(selectedShip?: Any, ship?: Any) {
+    checkSkindancing: function checkSkindancing(selectedShip: Ship, ship?: Any) {
         // 0. Pre-calculate Shared Skindancing State
         let sharedSkinDancing = false;
         if (ship.skinDancing && Object.values(ship.skinDancing).includes(true)) {
@@ -6254,7 +6255,7 @@ return {
         return fires;
     },
 
-    getAllFireOrdersLog: function getAllFireOrdersLog(ship?: Any) {
+    getAllFireOrdersLog: function getAllFireOrdersLog(ship: Ship) {
         let fires = new Array();
         for (let i in ship.systems) {
             if (ship.flightSize > 0) { //We can't use ship.flight here, it's not variable passed by combatLog.js in data.ships

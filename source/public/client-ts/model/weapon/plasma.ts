@@ -6,6 +6,7 @@
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 import { legacyBareGlobal } from '../../legacyCompat';
+import type { Ship } from '../ship';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
@@ -876,7 +877,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
      * (other fighters in the flight) and fires SystemDataChanged so the UI redraws
      * them as grayed out — reflecting that the whole flight fires as one gun.
      * -------------------------------------------------------------------------- */
-    HyperplasmaMatrix.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    HyperplasmaMatrix.prototype.doMultipleFireOrders = function (shooter: Ship, target: Any, system: Any) {
     alert("HPM fired"); // ← add this line
         // Build and submit the fire order via the standard weapon mechanism
         let fireid = shooter.id + '_' + this.id + '_' + (this.fireOrders.length + 1);

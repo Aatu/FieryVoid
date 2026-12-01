@@ -6,6 +6,7 @@
 // confirm, ...) are read from window at call time.
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Ship } from './model/ship';
 type Any = any;
 
 export function createShipSystems() {
@@ -35,7 +36,7 @@ export function createShipSystems() {
         })
     },
 
-    isDestroyed: function isDestroyed(ship?: Any, system?: Any) {
+    isDestroyed: function isDestroyed(ship: Ship, system?: Any) {
         if (!system) return false;
         if (system.parentId > 0) {
             let parentSystem = system;
@@ -62,7 +63,7 @@ export function createShipSystems() {
         return system.destroyed;
     },
 
-    isEngineDestroyed: function isEngineDestroyed(ship?: Any) {
+    isEngineDestroyed: function isEngineDestroyed(ship: Ship) {
         if (ship.flight || ship.osat) return false;
 
         // Check all engines, as Dilgar have two of them.
@@ -79,7 +80,7 @@ export function createShipSystems() {
         return true;
     },
 
-    isReactorDestroyed: function isReactorDestroyed(ship?: Any) {
+    isReactorDestroyed: function isReactorDestroyed(ship: Ship) {
         if (ship.flight) return false;
         if (ship.base) {
             return window.shipManager.systems.isDestroyed(ship, window.shipManager.systems.getSystemByNameInLoc(ship, "reactor", 0));
@@ -416,7 +417,7 @@ export function createShipSystems() {
         return systems;
     },
 
-    getStructureSystem: function getStructureSystem(ship?: Any, location?: Any) {
+    getStructureSystem: function getStructureSystem(ship: Ship, location?: Any) {
         if (ship.flight) {
             return null;
         }
@@ -632,7 +633,7 @@ export function createShipSystems() {
     //  type — display string ("Shuttles" / "Flyers" / "Minesweeping Shuttles")
     //  key  — matching ship.fighters slot key ("shuttles" / "minesweeping shuttles")
     //  count — leftover slot count (>= 0)
-    getDefaultShuttles: function getDefaultShuttles(ship?: Any) {
+    getDefaultShuttles: function getDefaultShuttles(ship: Ship) {
         if (window.shipManager.systems.getTotalHangarCapacity(ship) <= 0) {
             return { count: 0, type: "Shuttles", key: "shuttles" };
         }
@@ -850,7 +851,7 @@ export function createShipSystems() {
     //lockstep whenever a faction-specific default shuttle subclass is added
     //(e.g. Flyer for Minbari). Plural form, used in the ship-info window
     //and in the gamelobby fleet check report.
-    factionDefaultShuttleLabel: function factionDefaultShuttleLabel(ship?: Any) {
+    factionDefaultShuttleLabel: function factionDefaultShuttleLabel(ship: Ship) {
         let faction = ship && ship.faction ? String(ship.faction) : "";
         switch (faction) {
             case "Minbari Federation":
@@ -874,7 +875,7 @@ export function createShipSystems() {
     //(snapshotting the pre-bake shape in ship._originalFighters), so using
     //_originalFighters when present keeps this correct regardless of whether the
     //fleet check has run — and avoids double-subtracting the converted slots.
-    getDefaultShuttleComposition: function getDefaultShuttleComposition(ship?: Any) {
+    getDefaultShuttleComposition: function getDefaultShuttleComposition(ship: Ship) {
         let rows: Any[] = [];
         let capacity = window.shipManager.systems.getTotalHangarCapacity(ship);
         if (capacity <= 0) return rows;
@@ -1272,7 +1273,7 @@ export function createShipSystems() {
         return !!system && window.shipManager.systems.ARC_VISIBLE_WHEN_SELECTED.indexOf(system.name) !== -1;
     },
 
-    hasBorderHighlight: function hasBorderHighlight(ship?: Any, system?: Any) {
+    hasBorderHighlight: function hasBorderHighlight(ship: Ship, system?: Any) {
         // Try to prioritise effects and optimise performance. Can only return ONE border highlight colour.
 
         // Check Abbai faction-specific conditions

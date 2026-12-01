@@ -6,13 +6,14 @@
 // `var foew`/`var fdew` declared in both branches of an if became one `let` before it, and the two calls to
 // the long-gone `drawEntities()` go through legacyBareGlobal, so they still throw a ReferenceError.
 import { legacyBareGlobal } from './legacyCompat';
+import type { Ship } from './model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 export function createEw() {
 return {
-    getScannerOutput: function getScannerOutput(ship?: Any) {
+    getScannerOutput: function getScannerOutput(ship: Ship) {
         let ret = 0;
 
         if (window.shipManager.isAdrift(ship)) return 0;
@@ -81,7 +82,7 @@ return {
        ship (a ship's pool is its scanner output). ship.ewCapacity rides the STATIC BLUEPRINT - see
        FighterFlight::$ewCapacity - so on a blueprint that predates Stage 12 it is undefined, and
        undefined fails the > 0 test, which is the wanted answer. */
-    getFlightEwCapacity: function getFlightEwCapacity(ship?: Any) {
+    getFlightEwCapacity: function getFlightEwCapacity(ship: Ship) {
         if (!ship || !ship.flight) return 0;
 
         let capacity = parseInt(ship.ewCapacity, 10);
@@ -104,7 +105,7 @@ return {
        REMAINDER rather than an allocation - which is what lets convertUnusedToDEW rewrite the DEW
        row on every commit without the number drifting.
        ⚠️ MIRROR PAIR with EW::getFlightEwLeft (PHP). */
-    getFlightEwLeft: function getFlightEwLeft(ship?: Any) {
+    getFlightEwLeft: function getFlightEwLeft(ship: Ship) {
         let capacity = window.ew.getFlightEwCapacity(ship);
         if (capacity <= 0) return 0;
 
@@ -134,7 +135,7 @@ return {
        flight without a pool) and EW::clampFlightEw drops it server-side either way - but the
        two-pool rule has to hold HERE, where the arithmetic is, not only at the two places that
        currently happen to guard it. */
-    getEwLeftFor: function getEwLeftFor(ship?: Any, type?: Any, target?: Any) {
+    getEwLeftFor: function getEwLeftFor(ship: Ship, type?: Any, target?: Any) {
         if (ship && ship.flight && window.ew.isFlightEwType(type)) return window.ew.getFlightEwLeft(ship);
         //Kirishiac ELINT Sensor Modules: two pools, and OEW's depends on its target - see below
         if (window.ew.hasElintModules(ship)) return window.ew.getElintModuleEwLeftFor(ship, type, target);
@@ -164,7 +165,7 @@ return {
     ELINT_MODULE_ONLY: { 'SOEW': true, 'SDEW': true, 'BDEW': true, 'DIST': true, 'Detect Stealth': true, 'JAM': true } as Any,
 
     //the ship's ELINT modules, alive or not. Cached against the systems array, which never changes in game.
-    getElintModules: function getElintModules(ship?: Any) {
+    getElintModules: function getElintModules(ship: Ship) {
         if (!ship || ship.flight || !ship.systems) return [];
         if (ship._elintModulesOf === ship.systems) return ship._elintModules;
         let modules: Any[] = [];
@@ -226,7 +227,7 @@ return {
        ⚠️ MIRROR of ElintModules::route / maxFlow / findPath: the same rows in the same order (the
        server loads them by id, i.e. in the order they were committed), the same search order, and
        Disruption carried in whole steps. Used to split an area function between the modules. */
-    routeElintModuleRows: function routeElintModuleRows(ship?: Any) {
+    routeElintModuleRows: function routeElintModuleRows(ship: Ship) {
         let modules = window.ew.getLiveElintModules(ship);
         let rows = [], scannerOnly = 0, dew = 0;
         for (let i in ship.EW) {
@@ -345,7 +346,7 @@ return {
          nUsed  scanner points used = S + Ou + inN
          freeM  module points nobody has used
        ⚠️ N ignores EW-boosted systems (getEWLeft subtracts them afterwards); no Kirishiac hull has one. */
-    getElintModuleSplit: function getElintModuleSplit(ship?: Any) {
+    getElintModuleSplit: function getElintModuleSplit(ship: Ship) {
         let N = window.ew.getScannerOutput(ship);
         let M = window.ew.getElintModulePool(ship);
         let E = 0, S = 0, Oc = 0, Ou = 0;
@@ -477,7 +478,7 @@ return {
         return false;
     },
 
-    getUsedEW: function getUsedEW(ship?: Any) {
+    getUsedEW: function getUsedEW(ship: Ship) {
         let used = 0;
 
         for (let i in ship.EW) {
@@ -527,7 +528,7 @@ return {
         return amountOEW;
     },
 
-    getOffensiveEW: function getOffensiveEW(ship?: Any, target?: Any, type?: Any) {
+    getOffensiveEW: function getOffensiveEW(ship: Ship, target?: Any, type?: Any) {
         type = type || "OEW";
         for (let i in ship.EW) {
             let entry = ship.EW[i];
@@ -537,7 +538,7 @@ return {
         return 0;
     },
 
-    getAllOffensiveEW: function getAllOffensiveEW(ship?: Any) {
+    getAllOffensiveEW: function getAllOffensiveEW(ship: Ship) {
         let amount = 0;
         for (let i in ship.EW) {
             let entry = ship.EW[i];
@@ -547,7 +548,7 @@ return {
         return amount;
     },
 
-    getAllOEWandCCEW: function getAllOffensiveEW(ship?: Any) { //Required for HARM missile hit calculations
+    getAllOEWandCCEW: function getAllOffensiveEW(ship: Ship) { //Required for HARM missile hit calculations
         let amount = 0;
         for (let i in ship.EW) {
             let entry = ship.EW[i];
@@ -558,7 +559,7 @@ return {
         return amount;
     },
 
-    getAllEWExceptDEW: function getAllEWExceptDEW(ship?: Any) { //Required for HARM missile hit calculations
+    getAllEWExceptDEW: function getAllEWExceptDEW(ship: Ship) { //Required for HARM missile hit calculations
         let amount = 0;
         for (let i in ship.EW) {
             let entry = ship.EW[i];
@@ -569,7 +570,7 @@ return {
         return amount;
     },
 
-    getNumOfOffensiveTargets: function getNumOfOffensiveTargets(ship?: Any) {
+    getNumOfOffensiveTargets: function getNumOfOffensiveTargets(ship: Ship) {
         let amount = 0;
         for (let i in ship.EW) {
             let entry = ship.EW[i];
@@ -591,7 +592,7 @@ return {
         return 0;
     },
 
-    convertUnusedToDEW: function convertUnusedToDEW(ship?: Any) {
+    convertUnusedToDEW: function convertUnusedToDEW(ship: Ship) {
         /* Stage 12 (3.11): a Mapmaker's unspent points become DEW the way a ship's do - which is
            the whole of "3 OEW or DEW per turn, like a ship", since nothing allocates flight DEW
            explicitly. Every OTHER flight is still refused outright, and that refusal is
@@ -647,7 +648,7 @@ return {
     /*checks whether RestrictedEW crit is conformed to (can get around setting lock by clever boosting and deboosting)
     obviously LCV Sensors cannot ever get this critical! relying oc C&C being unhittable in this case
     */
-    checkRestrictedEW: function checkRestrictedEW(ship?: Any) {
+    checkRestrictedEW: function checkRestrictedEW(ship: Ship) {
         let toReturn = true;
         if ((!ship.flight) && (!ship.osat)) {
             if (window.shipManager.criticals.hasCritical(window.shipManager.systems.getSystemByName(ship, "cnC"), "RestrictedEW")) {
@@ -660,7 +661,7 @@ return {
         return toReturn;
     },
 
-    getListedDEW: function getListedDEW(ship?: Any) {
+    getListedDEW: function getListedDEW(ship: Ship) {
         for (let i in ship.EW) {
             let entry = ship.EW[i];
             if (entry.turn != window.gamedata.turn) continue;
@@ -672,7 +673,7 @@ return {
 
 
     /*returns real amount of EW points free to allocate - by free to allocate DEW or unallocated are understood*/
-    getEWLeft: function getEWLeft(ship?: Any) {
+    getEWLeft: function getEWLeft(ship: Ship) {
         /* Stage 12 (3.11): on a Mapmaker this function still answers about the MINE-DETECTION
            pool, so its OEW rows - spent out of the separate flight EW pool - must not count as
            having used any of it. Without this, allocating OEW would silently shrink the flight's
@@ -728,7 +729,7 @@ return {
         return leftEW;
     },
 
-    getBDEW: function getBDEW(ship?: Any) {
+    getBDEW: function getBDEW(ship: Ship) {
         for (let i in ship.EW) {
             let EWentry = ship.EW[i];
             if (EWentry.turn != window.gamedata.turn) continue;
@@ -741,7 +742,7 @@ return {
         return 0;
     },
 
-    getBDEWentry: function getBDEWentry(ship?: Any) {
+    getBDEWentry: function getBDEWentry(ship: Ship) {
 
         for (let i in ship.EW) {
             let EWentry = ship.EW[i];
@@ -755,7 +756,7 @@ return {
         return null;
     },
 
-    getCCEW: function getCCEW(ship?: Any) {
+    getCCEW: function getCCEW(ship: Ship) {
 
         for (let i in ship.EW) {
             let EWentry = ship.EW[i];
@@ -769,7 +770,7 @@ return {
         return 0;
     },
 
-    getCCEWentry: function getCCEWentry(ship?: Any) {
+    getCCEWentry: function getCCEWentry(ship: Ship) {
 
         for (let i in ship.EW) {
             let EWentry = ship.EW[i];
@@ -783,7 +784,7 @@ return {
         return null;
     },
 
-    getDetectSEW: function getDetectSEW(ship?: Any) {
+    getDetectSEW: function getDetectSEW(ship: Ship) {
 
         for (let i in ship.EW) {
             let EWentry = ship.EW[i];
@@ -797,7 +798,7 @@ return {
         return 0;
     },
 
-    getDetectSEWentry: function geDetectSEWentry(ship?: Any) {
+    getDetectSEWentry: function geDetectSEWentry(ship: Ship) {
 
         for (let i in ship.EW) {
             let EWentry = ship.EW[i];
@@ -812,7 +813,7 @@ return {
     },
 
 
-    getDetectMEW: function getDetectMEW(ship?: Any) {
+    getDetectMEW: function getDetectMEW(ship: Ship) {
 
         for (let i in ship.EW) {
             let EWentry = ship.EW[i];
@@ -826,7 +827,7 @@ return {
         return ship.minesweeperbonus;
     },
 
-    getDetectMEWentry: function getDetectMEWentry(ship?: Any) {
+    getDetectMEWentry: function getDetectMEWentry(ship: Ship) {
 
         for (let i in ship.EW) {
             let EWentry = ship.EW[i];
@@ -840,7 +841,7 @@ return {
         return null;
     },
 
-    getEntryByTargetAndType: function getEntryByTargetAndType(ship?: Any, target?: Any, type?: Any, turn?: Any) {
+    getEntryByTargetAndType: function getEntryByTargetAndType(ship: Ship, target?: Any, type?: Any, turn?: Any) {
         return ship.EW.filter(function (entry: Any) {
             return entry.shipid === ship.id && (target === null || entry.targetid === target.id) && entry.type === type && entry.turn === turn;
         }).pop();
@@ -950,7 +951,7 @@ return {
         window.ew.assignEW(ship, entry);
     },
 
-    assignEW: function assignEW(ship?: Any, entry?: Any) {
+    assignEW: function assignEW(ship: Ship, entry?: Any) {
         /* `entry` is a TYPE STRING for the self-EW types and an EW ENTRY OBJECT for the rest (the
            increment paths), so the type has to be resolved defensively before it can be budgeted.
            Stage 12 (3.11): on a Mapmaker an OEW/DEW increment is measured against the 3-point
@@ -1056,7 +1057,7 @@ return {
         window.webglScene.customEvent("ShipEwChanged", { ship: ship });
     },
 
-    deassignEW: function deassignEW(ship?: Any, entry?: Any) {
+    deassignEW: function deassignEW(ship: Ship, entry?: Any) {
         let amount = 1;
         let mod = 0;
         if (window.shipManager.hasSpecialAbility(ship, "ConstrainedEW")) mod += 1;//Mindrider ships have less efficient ELINT abilities - DK 19.07.24.     
@@ -1075,7 +1076,7 @@ return {
         window.webglScene.customEvent("ShipEwChanged", { ship: ship });
     },
 
-    removeEW: function removeEW(ship?: Any) {
+    removeEW: function removeEW(ship: Ship) {
         /* ⚠️ STAGE 10B - INITIAL ORDERS ONLY, AND THAT IS A REAL RESTRICTION RATHER THAN CAUTION.
            "Remove All EW" clears every entry for the turn, Initial Orders allocations included. In
            the late window those are committed rows the server will not un-write (EW::diffLateEw
@@ -1102,7 +1103,7 @@ return {
         return window.mathlib.getDistanceBetweenShipsInHex(ship, target) <= distance;
     },
 
-    getJammerValueFromTo: function getJammerValueFromTo(shooter?: Any, target?: Any) {
+    getJammerValueFromTo: function getJammerValueFromTo(shooter: Ship, target?: Any) {
         let jammerSystem: Any = null;
         let jammerValue = 0;
 
@@ -1166,7 +1167,7 @@ return {
         return jammerValue;
     },
 
-    getSupportedOEW: function getSupportedOEW(ship?: Any, target?: Any) {
+    getSupportedOEW: function getSupportedOEW(ship: Ship, target?: Any) {
         let jammerValue = window.ew.getJammerValueFromTo(ship, target);
         if (jammerValue > 0) {
             return 0; //no lock-on on supported ship negates SOEW, if any
@@ -1263,7 +1264,7 @@ return {
 
     /* `ballistic`: the blanket against a ballistic weapon, which an Expert ELINT Officer's ELINT divides by 3, not 4 (OFFICERS_PLAN.md
        Stage 20 - officers.ballisticBlanket). ⚠️ MIRROR PAIR with EW::getBlanketDEW (PHP). */
-    getSupportedBDEW: function getSupportedBDEW(ship?: Any, ballistic?: Any) {
+    getSupportedBDEW: function getSupportedBDEW(ship: Ship, ballistic?: Any) {
         let amount = 0;
         let elints = window.gamedata.getElintShips();
         for (let i in elints) {
@@ -1451,7 +1452,7 @@ return {
        is lost"). Nothing declares: this is the same function asked at two different moments, and
        because getShipPosition() follows the plot it answers about where the ship WILL be while the
        player is still dragging, then about where it ended up once the Pre-Firing window opens. */
-    getDetectorAllowance: function getDetectorAllowance(ship?: Any, detectors?: Any) {
+    getDetectorAllowance: function getDetectorAllowance(ship: Ship, detectors?: Any) {
         if (!ship) return 0;
         if (detectors === undefined || detectors === null) detectors = window.ew.collectEwDetectors();
         /* OFFICERS_PLAN.md Stage 3 - an EXPERT SCANNER aboard adds one point ON TOP of the ladder (user
@@ -1506,7 +1507,7 @@ return {
        must be getFlightEwLeft(), because getEWLeft() answers about the flight's MINE-DETECTION
        allowance, which has nothing to do with the EW a saved point is held back from. Every late
        window sum below runs through here so the two can never drift apart. */
-    getUnspentEwLive: function getUnspentEwLive(ship?: Any) {
+    getUnspentEwLive: function getUnspentEwLive(ship: Ship) {
         if (!ship) return 0;
         if (ship.flight) return Math.max(0, window.ew.getFlightEwLeft(ship));
 

@@ -6,6 +6,7 @@
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 import { legacyBareGlobal } from '../../legacyCompat';
+import type { Ship } from '../ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -19,7 +20,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     AbbaiShieldProjector.prototype = Object.create(target.Weapon.prototype);
     AbbaiShieldProjector.prototype.constructor = AbbaiShieldProjector;
 
-    AbbaiShieldProjector.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Any) {
+    AbbaiShieldProjector.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Ship, weapon: Any) {
         if (!weapon.ballistic) {
             if (shooter.flight && (window.mathlib.getDistanceBetweenShipsInHex(target, shooter) == 0)) return 0;
         }
@@ -253,7 +254,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     };   
 
     //This creates Fire Orders for Modes 2 and 4.
-    ShadeModulator.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    ShadeModulator.prototype.doMultipleFireOrders = function (shooter: Any, target: Ship, system: Any) {
 
     	if(target.faction !== "Torvalus Speculators"){
     		(confirm as Any).error("Shade Modulator cannot target non-Toralus ships.");		

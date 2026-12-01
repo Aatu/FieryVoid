@@ -13,6 +13,7 @@
 import { mathlib } from '../../mathlib';
 import type { ThreeObject } from '../../types/three';
 import type { ShipIcon, ShipIconConstructor } from './ShipIcon';
+import type { Ship } from '../../model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -105,7 +106,7 @@ export function createFlightIcon(ShipIcon: ShipIconConstructor): FlightIconConst
         this.fighterObject.rotation.z = facingActual;//mathlib.degreeToRadian(facing);
     };
 
-    FlightIcon.prototype.create = function (this: FlightIcon, ship: Any, scene: ThreeObject) {
+    FlightIcon.prototype.create = function (this: FlightIcon, ship: Ship, scene: ThreeObject) {
         const THREE = window.THREE;
         const imagePath = ship.imagePath;
         this.mesh = new THREE.Object3D();

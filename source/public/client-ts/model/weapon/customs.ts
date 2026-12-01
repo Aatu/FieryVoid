@@ -6,6 +6,7 @@
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 import { legacyBareGlobal } from '../../legacyCompat';
+import type { Ship } from '../ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -456,7 +457,7 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    MolecularSlicerBeamA.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Any, calledid: Any) {
+    MolecularSlicerBeamA.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Ship, calledid: Any) {
     	let mod = 0;
     	//Check fireOrders length and deduct (length -1 *5)
     	let currentShots = this.fireOrders.length; //

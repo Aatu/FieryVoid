@@ -18,6 +18,7 @@
  */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Ship } from '../../model/ship';
 type Any = any;
 
 export function createMineDeployment() {
@@ -215,7 +216,7 @@ export function createMineDeployment() {
      * Collect the player's own un-destroyed mines, sorted so un-deployed ones come first.
      */
     function _getPlayerMines() {
-        return window.gamedata.ships.filter(function (ship: Any) {
+        return window.gamedata.ships.filter(function (ship: Ship) {
             return ship.mine &&
                 ship.userid == window.gamedata.thisplayer &&
                 !window.shipManager.isDestroyed(ship) &&

@@ -6,6 +6,7 @@ import { legacyPrototype } from '../../legacyCompat';
 import { mathlib } from '../../mathlib';
 import type { Point } from '../../types/geometry';
 import type { ThreeObject } from '../../types/three';
+import type { Ship } from '../../model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -250,7 +251,7 @@ function buildShipArray(this: ShipIconContainer): void {
     }, this);
 }
 
-function createIcon(ship: Any, scene: ThreeObject): Any {
+function createIcon(ship: Ship, scene: ThreeObject): Any {
     if (ship.flight) {
         //TODO: not the best place to create SCS
         return new window.FlightIcon(ship, scene);

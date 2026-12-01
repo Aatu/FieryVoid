@@ -15,6 +15,7 @@ import { legacyBareGlobal } from '../../legacyCompat';
 import { mathlib } from '../../mathlib';
 import type { ThreeObject } from '../../types/three';
 import type { HexCoord, Point } from '../../types/geometry';
+import type { Ship } from '../../model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -419,7 +420,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   mathlib.getPerimeterHexes, which returns only the ring at exactly distance == Huge, so a
 	   radius-3 moon drew its centre hex and its rim with two unmarked rings in between - while the
 	   server counted all 37 hexes as occupied. */
-	function getTerrainOccupiedHexes(ship: Any, position: HexCoord, facing: Any) {
+	function getTerrainOccupiedHexes(ship: Ship, position: HexCoord, facing: Any) {
 		const hexes = [{ q: position.q, r: position.r }];
 
 		if (ship.hexOffsets && ship.hexOffsets.length) {
@@ -436,7 +437,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	//it is on every ship, blueprint or not.
 	const FIELD_TERRAIN_CLASSES = ['DustField', 'DustCloudThreeHex', 'DustCloudFiveHex', 'DustCloudSevenHex',
 		'MeteorSwarm', 'spawnDustField', 'spawnMeteoroid'];
-	function isFieldTerrain(ship: Any) {
+	function isFieldTerrain(ship: Ship) {
 		return FIELD_TERRAIN_CLASSES.includes(ship.phpclass);
 	}
 
@@ -445,7 +446,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	   ENEMY one throughout, since the server strips enemy placements in phase -1 - so drawing it
 	   would lay a footprint over the deployment box. Generated Terrain (userid -5, which includes the
 	   Triad's spawns) is placed BY its 'start' row, the exemption PhaseStrategy.isOffBoardForEdf makes. */
-	function isUnplacedTerrain(ship: Any) {
+	function isUnplacedTerrain(ship: Ship) {
 		if (ship.userid == -5) return false;
 		const lastMove = ship.movement[ship.movement.length - 1];
 		return !lastMove || lastMove.type === 'start';
@@ -454,7 +455,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	const TERRAIN_KEY_PREFIX = 'terrain:';
 
 	function generateTerrainHexes(this: BallisticIconContainer, gamedata: Any) {
-		gamedata.ships.filter((ship: Any) => ((ship.Enormous && ship.shipSizeClass == 5) || isFieldTerrain(ship)) && !window.shipManager.isDestroyed(ship) && !isUnplacedTerrain(ship)).forEach((ship: Any) => {
+		gamedata.ships.filter((ship: Ship) => ((ship.Enormous && ship.shipSizeClass == 5) || isFieldTerrain(ship)) && !window.shipManager.isDestroyed(ship) && !isUnplacedTerrain(ship)).forEach((ship: Any) => {
 			const position = window.shipManager.getShipPosition(ship);
 			const move = window.shipManager.movement.getLastCommitedMove(ship);
 			const facing = move ? move.facing : 0;
@@ -1437,8 +1438,8 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		gamedata.ships
 			.filter((ship: Any) => window.shipManager.getTurnDeployed(ship) == gamedata.turn + 1)
 			.filter((ship: Any) => !window.shipManager.isDestroyed(ship) && !ship.removed)
-			.filter((ship: Any) => !ship.pendingDeployDock && !ship.pendingLcvDeployDock)
-			.filter((ship: Any) => ship.spawned === undefined || ship.spawned === -1) //spawns never pre-place
+			.filter((ship: Ship) => !ship.pendingDeployDock && !ship.pendingLcvDeployDock)
+			.filter((ship: Ship) => ship.spawned === undefined || ship.spawned === -1) //spawns never pre-place
 			.forEach((ship: Any) => {
 				const move = getCommittedDeployMove(ship);
 				if (!move) return;
@@ -1452,7 +1453,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	//FV's one "not here yet" cyan - the exit vortex, the fleet list's hyperspace row and these markers.
 	const JUMP_POINT_TEXT_COLOUR = '#00b8e6';
 
-	function getCommittedDeployMove(ship: Any) {
+	function getCommittedDeployMove(ship: Ship) {
 		for (const key in ship.movement) {
 			const move = ship.movement[key];
 			if (move && move.type === 'deploy' && move.commit) return move;

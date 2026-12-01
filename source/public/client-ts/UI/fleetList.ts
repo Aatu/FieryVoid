@@ -1,5 +1,6 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Ship } from '../model/ship';
 type Any = any;
 
 //Stage 9: look up the per-flight pointCost of a stored craft's phpclass from
@@ -78,7 +79,7 @@ export function dockedCraftStashValue(ship: Any) {
 //ships. The carrier's own value (base + enhValue) keeps the HELD fighters' share; the
 //launched flight rows (pointCost * craft/6 via activeFlightValue) carry the rest, so the
 //fleet total is conserved and reabsorbed fighters silently fold back into the carrier.
-export function integratedFighterCarrierAdjust(ship: Any) {
+export function integratedFighterCarrierAdjust(ship: Ship) {
     let purchased = parseInt(ship.integratedFighterCount || 0, 10);
     if (purchased <= 0 || !Array.isArray(ship.systems)) return 0;
     let perCraft = parseInt(ship.integratedFighterPerCraft || 0, 10);
@@ -174,7 +175,7 @@ export function isFullyReabsorbedIntegratedFlight(flight: Any) {
 //    (active craft worth 1, >50%-damaged worth 0.75, destroyed/dropped-out worth 0) —
 //    just without the intermediate integer rounding. (FighterFlight CV has none of the
 //    structure/engine/sensor modifiers the ship CV does, so this is faithful.)
-export function activeFlightValue(ship: Any) {
+export function activeFlightValue(ship: Ship) {
     if (!ship || ship.flight !== true || !Array.isArray(ship.systems)) return null;
 
     let totalCraft = 0;  //all fighters in this ship (full roster)
@@ -362,7 +363,7 @@ return {
         let mineGroups: Any = {};
 
         // Build list of ships for this player
-        let ship: Any; //legacy: `var ship` here is the one the shipArray loop below reassigns
+        let ship: Ship; //legacy: `var ship` here is the one the shipArray loop below reassigns
         for (let i in window.gamedata.ships) {
             ship = window.gamedata.ships[i];
             if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) continue;
@@ -844,7 +845,7 @@ return {
     /* "Off the board, but yours and still coming back" - the two states whose row opens a
        window on EITHER click, because scroll-to-ship has nothing to do for them. NOT the
        same question as shouldBeHidden, which also covers units that are gone for good. */
-    isOffBoardButOurs: function isOffBoardButOurs(ship?: Any) {
+    isOffBoardButOurs: function isOffBoardButOurs(ship: Ship) {
         /* ⚠️ A DOCKED FLIGHT USED TO BE THE FIRST CLAUSE HERE and is not any more (Stage 19, user
            2026-09-12): it now scrolls to its carrier like every other stowed unit, which means it
            has to fall THROUGH to the carrierHolding branch below. What is left is the one state

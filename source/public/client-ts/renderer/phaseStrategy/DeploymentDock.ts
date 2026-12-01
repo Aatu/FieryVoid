@@ -23,6 +23,7 @@
 // {deployStarts: [...]} in the system note transfer payload.
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Ship } from '../../model/ship';
 type Any = any;
 
 export function createDeploymentDock() {
@@ -39,7 +40,7 @@ export function createDeploymentDock() {
     // turn BEFORE it arrives, and that is the only phase in which it can queue a
     // deploy-start dock — reading getTurnDeployed here silently withheld the
     // "Deploy Flights in Hangar" button from every reinforcement carrier.
-    function shipHasOpenableDockDialog(ship?: Any) {
+    function shipHasOpenableDockDialog(ship: Ship) {
         if (!ship || !Array.isArray(ship.systems)) return false;
         if (!window.gamedata.isMyShip(ship)) return false;
         if (ship.flight) return false;                                   //flights can't carry flights
@@ -180,7 +181,7 @@ export function createDeploymentDock() {
     //     their old position so the player can amend/cancel the queue.
     // (Named for the dialog's API contract — confirm.js calls this to build the
     // deploy-dock row list.)
-    function findPendingFlightsForCarrier(carrier?: Any) {
+    function findPendingFlightsForCarrier(carrier: Ship) {
         let out: Any[] = [];
         let carrierPos = safeShipPosition(carrier);
         for (let key in window.gamedata.ships) {
@@ -519,7 +520,7 @@ export function createDeploymentDock() {
     // shipTooltipFireMenu (game.php-only).
     //
     // Deployment-phase uses pendingDeployStartOrders instead of pendingDockOrders.
-    function customFighterRemainingFor(carrier?: Any, name?: Any, ownFlightId?: Any) {
+    function customFighterRemainingFor(carrier: Ship, name?: Any, ownFlightId?: Any) {
         if (!name) return Infinity;
         if (!carrier.customFighter || !carrier.customFighter[name]) return 0;
         let declared = parseInt(carrier.customFighter[name], 10);
@@ -634,7 +635,7 @@ export function createDeploymentDock() {
     // my ships being PLACED THIS turn (LCVs deploy-dock onto same-turn carriers,
     // like fighters) and has a free LCV rail. $lcv must be an LCV unit.
     // Placement turn, not arrival turn — see shipHasOpenableDockDialog.
-    function carrierAcceptsLcvDeployDock(carrier?: Any, lcv?: Any) {
+    function carrierAcceptsLcvDeployDock(carrier: Ship, lcv?: Any) {
         if (!carrier || !lcv) return false;
         if (!window.gamedata.isMyShip(carrier)) return false;
         if (carrier.flight) return false;
@@ -726,7 +727,7 @@ export function createDeploymentDock() {
     // un-docked and left for the player to place.
 
     // May $carrier's bays hold $ship from the start of the battle? Returns the bay, or null.
-    function freeBayForShipDeploy(carrier?: Any, ship?: Any) {
+    function freeBayForShipDeploy(carrier: Ship, ship?: Any) {
         if (!carrier || !ship || ship.flight || ship.mine || carrier.flight) return null;
         if (!window.gamedata.isMyShip(carrier) || !Array.isArray(carrier.systems)) return null;
         if (window.gamedata.isTerrain && window.gamedata.isTerrain(carrier.shipSizeClass, carrier.userid)) return null;
@@ -782,7 +783,7 @@ export function createDeploymentDock() {
 
     // Release $ship from every bay's deploy queue and clear its marker. Idempotent. No snap -
     // a hull may not share its carrier's hex, so it goes back to wherever it was (or unplaced).
-    function unqueueBayShipDeployDock(ship?: Any) {
+    function unqueueBayShipDeployDock(ship: Ship) {
         if (!ship) return;
         //Arrived aboard a legacy-drive opener (a reinforcement): docked by rule, not by choice, and
         //has nowhere else to be - same as unqueueDeployStartDock's guard for a fighter.

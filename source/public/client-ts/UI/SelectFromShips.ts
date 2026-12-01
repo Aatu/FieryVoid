@@ -20,6 +20,7 @@
  */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Ship } from '../model/ship';
 type Any = any;
 
 export interface HexPicker {
@@ -574,7 +575,7 @@ export function createSelectFromShips(): HexPickerConstructor {
     //  Model
     // =========================================================================
 
-    function categoryOf(ship?: Any) {
+    function categoryOf(ship: Ship) {
         if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) return 'terrain';
         if (ship.mine) return 'mine';
         if (ship.flight) return 'flight';
@@ -611,7 +612,7 @@ export function createSelectFromShips(): HexPickerConstructor {
         return !!(a && b && (a === b || String(a.id) === String(b.id)));
     }
 
-    function describe(ship?: Any, selectedShip?: Any) {
+    function describe(ship: Ship, selectedShip?: Any) {
         let category = categoryOf(ship);
         let label = ship.name;
         let masked = false;
@@ -1806,7 +1807,7 @@ export function createSelectFromShips(): HexPickerConstructor {
     //  Colour
     // =========================================================================
 
-    function getAllyClass(ship?: Any) {
+    function getAllyClass(ship: Ship) {
         return window.gamedata.isTerrain(ship.shipSizeClass, ship.userid) ? 'terrain' : (window.gamedata.isMyShip(ship) ? 'mine' : (window.gamedata.isMyorMyTeamShip(ship) ? 'ally' : 'enemy'))
     }
 
@@ -1823,7 +1824,7 @@ export function createSelectFromShips(): HexPickerConstructor {
     // colour on the 3px bar, and a tone-mapped twin on the name, so an arbitrary team
     // colour lands in the same brightness band as the four fixed allegiance tints.
     // Inline custom properties beat the class, and both follow.
-    function getTeamColorVars(ship?: Any) {
+    function getTeamColorVars(ship: Ship) {
         if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) return '';
         if (window.gamedata.isPlayerInGame() && window.gamedata.getDistinctTeamCount() === 2) return '';
 

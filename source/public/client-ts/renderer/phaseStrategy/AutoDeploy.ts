@@ -25,6 +25,7 @@
  */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Ship } from '../../model/ship';
 type Any = any;
 
 export function createAutoDeploy() {
@@ -44,7 +45,7 @@ export function createAutoDeploy() {
 
     //The player's units Auto-Deploy may place this phase, placed already or not.
     function _units() {
-        return window.gamedata.ships.filter(function (ship: Any) {
+        return window.gamedata.ships.filter(function (ship: Ship) {
             if (!window.gamedata.isMyShip(ship) || window.shipManager.isDestroyed(ship)) return false;
             if (ship.mine || ship.base || ship.smallBase || ship.osat) return false;
             if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) return false;
@@ -68,7 +69,7 @@ export function createAutoDeploy() {
     function _maxGroups(units?: Any) {
         let most = 1;
         let bySlot: Any = {};
-        units.forEach(function (ship: Any) {
+        units.forEach(function (ship: Ship) {
             if (ship.flight) return;
             (bySlot[ship.slot] = bySlot[ship.slot] || []).push(ship.shipSizeClass);
         });
@@ -85,7 +86,7 @@ export function createAutoDeploy() {
 
         let units = _units();
         let maxGroups = _maxGroups(units);
-        let anyPlaced = units.some(function (ship: Any) { return !!ship.deploymove; });
+        let anyPlaced = units.some(function (ship: Ship) { return !!ship.deploymove; });
 
         //Nothing to choose: one possible battlegroup and nothing placed yet.
         if (maxGroups <= 1 && !anyPlaced) {
@@ -167,7 +168,7 @@ export function createAutoDeploy() {
         let ids: Any[] = [];
         let occupied: Any[] = [];
 
-        units.forEach(function (ship: Any) {
+        units.forEach(function (ship: Ship) {
             if (ship.deploymove && !replace) return;
             ids.push(ship.id);
         });
@@ -177,7 +178,7 @@ export function createAutoDeploy() {
            the mines, bases and OSATs Auto-Deploy never moves. */
         let moving: Any = {};
         ids.forEach(function (id) { moving[id] = true; });
-        window.gamedata.ships.forEach(function (ship: Any) {
+        window.gamedata.ships.forEach(function (ship: Ship) {
             if (!window.gamedata.isMyShip(ship) || !ship.deploymove || moving[ship.id]) return;
             let hex = new window.hexagon.Offset(ship.deploymove.position);
             occupied.push({ q: hex.q, r: hex.r, flight: !!(ship.flight || ship.mine) });

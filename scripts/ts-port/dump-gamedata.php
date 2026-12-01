@@ -9,11 +9,15 @@
  *   docker compose exec -T php php -d apc.enable_cli=1 /usr/src/current/scripts/ts-port/dump-gamedata.php [maxGames] \
  *     | node scripts/ts-port/survey.mjs --out survey.json
  *
- * Each line: {"gameid":..,"viewer":..,"data":<the gamedata object>} or {"gameid":..,"viewer":..,"error":".."}.
+ * Each line: {"gameid":..,"viewer":..,"data":<the gamedata object>} or {"gameid":..,"viewer":..,"error":".."};
+ * after each game's viewers, {"gameid":..,"viewer":"static","data":{"blueprints":[...]}}: window.staticShips for the
+ * game's classes (BlueprintCache, as game.php inlines it), flattened. The client merges the two halves (model/ship.ts).
  */
 $root = '/usr/src/current/source';
 chdir($root . '/public');
 require_once $root . '/autoload.php';
+require_once $root . '/server/lib/BlueprintCache.php';
+require_once $root . '/server/lib/ShipCompactor.php';
 
 set_error_handler(function ($errno, $errstr, $file, $line) {
     if (!(error_reporting() & $errno)) return false;
@@ -46,14 +50,29 @@ foreach ($games as $gameid) {
     $pres = mysqli_query($raw, "SELECT DISTINCT playerid FROM tac_playeringame WHERE gameid = $gameid AND playerid > 0 ORDER BY playerid");
     while ($p = mysqli_fetch_assoc($pres)) $viewers[] = (int)$p['playerid'];
     $viewers[] = -1;
+    $shipClasses = array();
     foreach ($viewers as $viewer) {
         try {
             // turn -1, as slot.php: turn null (game.php) first runs Manager::deleteOldGames(), which inside this
             // never-committed transaction deletes the older games before they are read (rolled back at exit).
             $json = Manager::getTacGamedataJSON($gameid, $viewer, -1, 0, -1, true);
             echo '{"gameid":' . $gameid . ',"viewer":' . $viewer . ',"data":' . $json . "}\n";
+            $decoded = json_decode($json);
+            if ($decoded && isset($decoded->ships)) foreach ($decoded->ships as $ship) $shipClasses[] = $ship->phpclass;
         } catch (Throwable $e) {
             echo json_encode(array('gameid' => $gameid, 'viewer' => $viewer, 'error' => get_class($e) . ': ' . $e->getMessage())) . "\n";
+        }
+    }
+    // The blueprint half of every ship (window.staticShips, as game.php builds it), flattened to a list:
+    // {"gameid":..,"viewer":"static","data":{"blueprints":[...]}}.
+    if ($shipClasses) {
+        try {
+            $static = json_decode(BlueprintCache::getStaticShipsJson(array_values(array_unique($shipClasses))));
+            $flat = array();
+            foreach ($static as $faction => $classes) foreach ($classes as $phpclass => $bp) $flat[] = $bp;
+            echo json_encode(array('gameid' => $gameid, 'viewer' => 'static', 'data' => array('blueprints' => $flat))) . "\n";
+        } catch (Throwable $e) {
+            echo json_encode(array('gameid' => $gameid, 'viewer' => 'static', 'error' => get_class($e) . ': ' . $e->getMessage())) . "\n";
         }
     }
 }

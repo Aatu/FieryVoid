@@ -1,5 +1,6 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Ship } from './model/ship';
 type Any = any;
 
 export function createAjaxInterface() {
@@ -466,7 +467,7 @@ return {
        (fleetList.js renders them as "Docked", combat value included). Leaving them out saved a
        carrier without its air wing. isDestroyedByDamage is what makes that possible: plain
        isDestroyed folds `removed` in, so it cannot tell a stowed unit from a dead one. */
-    isSaveableFleetShip: function isSaveableFleetShip(ship?: Any) {
+    isSaveableFleetShip: function isSaveableFleetShip(ship: Ship) {
         if (!ship) return false;
         if (ship.userid !== window.gamedata.thisplayer) return false;
 
@@ -526,7 +527,7 @@ return {
        flight early-out the caller can only be holding a rail-parked LCV - and a fleet has at
        most a handful, so the walk costs nothing until the viewer actually stows one.
        Own units only, so the own-team hangar-contents mask is never in the way. */
-    isDepartedWithCarrier: function isDepartedWithCarrier(ship?: Any) {
+    isDepartedWithCarrier: function isDepartedWithCarrier(ship: Ship) {
         if (ship.jumpedWithCarrier) return true;
         if (ship.flight) return false;   //a docked flight is fully answered by the flag above
 

@@ -5,11 +5,12 @@
 // named by each system's JSON) are read from window at call time, where the legacy code named them. The
 // legacy file's commented-out "OLD VERSION - CHANGED DEC 2025" copy is not carried over.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Ship } from './ship';
 type Any = any;
 
 export function createSystemFactory() {
     return {
-        createSystemsFromJson: function createSystemsFromJson(systemsJson: Any, ship: Any, fighter?: Any, staticSystemsSource?: Any): Any {
+        createSystemsFromJson: function createSystemsFromJson(systemsJson: Any, ship: Ship, fighter?: Any, staticSystemsSource?: Any): Any {
 
             if (fighter) {
                 return window.SystemFactory.createSystemsFromJsonFighter(systemsJson, ship, fighter, staticSystemsSource);

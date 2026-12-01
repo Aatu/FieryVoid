@@ -6,6 +6,7 @@
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 import { legacyBareGlobal } from '../../legacyCompat';
+import type { Ship } from '../ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -540,7 +541,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
 
     };
 
-    AmmoMissileRackF.prototype.checkIsInRangeFRack = function (shooter: Any, target: Any, weapon: Any) { 
+    AmmoMissileRackF.prototype.checkIsInRangeFRack = function (shooter: Ship, target: Ship, weapon: Any) { 
             let range = weapon.range;
             let distance: Any = 0;
 

@@ -6,6 +6,7 @@
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 import { legacyBareGlobal } from '../../legacyCompat';
+import type { Ship } from '../ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -126,7 +127,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
     GraviticShifter.prototype = Object.create(Gravitic.prototype);
     GraviticShifter.prototype.constructor = GraviticShifter;
 
-    GraviticShifter.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Any, calledid: Any) {
+    GraviticShifter.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Ship, calledid: Any) {
         let mod = 0;
 
         if (target.gravitic || target.factionAge >= 3) mod = -3; //-15% to hit gravitic and/or Ancient targets.    
@@ -148,7 +149,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
     GravityNet.prototype = Object.create(Gravitic.prototype);
     GravityNet.prototype.constructor = GravityNet;
 
-    GravityNet.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Any) {
+    GravityNet.prototype.calculateSpecialHitChanceMod = function (shooter: Any, target: Ship) {
         let mod = 0;
 
         if (target.gravitic || target.factionAge >= 3) mod = -3; //-15% to hit gravitic and/or Ancient targets.    
@@ -190,7 +191,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    GravityNet.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    GravityNet.prototype.doMultipleFireOrders = function (shooter: Any, target: Ship, system: Any) {
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
 
         if (this.fireOrders.length > 0) {

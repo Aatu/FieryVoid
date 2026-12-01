@@ -6,3 +6,14 @@ Possible bugs, bad patterns and illogical code go to TYPESCRIPT_CLIENT_REFACTOR.
 
 - gamelobby.ts: gamelobby.php's inline-script lexicals `cachedFleets`, `fleetDropdownList`, `fleetDropdownButton` are ambient `declare`s typed `Any` (`// TYPE-ODDITY:` at the top of the file); `slot.lastphase` arrives as a number or a string (compared with `>= "-2"`).
 - Fire orders (survey 2026-12-01): `ships[].systems[].fireOrders[].x` / `.y` arrive as numeric strings (118) or integers (56). Type them `number | string` (or the hex-target sentinel the code uses) in the fire-order session, with a `// TYPE-ODDITY:` note where the client compares them.
+- Ship (session 2), all marked `// TYPE-ODDITY:` in `types/ship.ts` / `model/ship.ts` / `legacyGlobals.d.ts`:
+  - id-keyed maps (`attached`, `hasAttached`, `hasAttachedFacing`, `skinDancing`, `structures`, `hitChart`) arrive as `[]` when empty (PHP `json_encode` of an empty array); typed `PhpMap<T>` = `Record<string, T>`.
+  - `iniative`: "N/A" in every blueprint (so in lobby entries), a number on every game ship. `team`: null in blueprints.
+  - `isd`: a number, a label ("Ancient"...) or a numeric string (7 of 2,990 blueprints).
+  - `Huge` is a number while its sibling `Enormous` is a boolean.
+  - `rollcost` / `pivotcost`: null in 8 blueprints, read without a guard (null -> 0 in arithmetic); typed `number`.
+  - `hasAttached` / `attached` may come as `false` (the constructor normalises it; none in the local games).
+  - Legacy calls `parseInt` / `parseFloat` on fields that are always numbers (~70 places); allowed globally rather than cast.
+  - `flightSize`, `maxFlightSize`, `offensivebonus`, `freethrust` exist on flights only but are read in flight branches without a guard; typed required, with a note.
+  - `movement` is an array that legacy walks with `for...in` and splices with the string keys; left `Any` for the movement session.
+

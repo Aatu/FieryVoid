@@ -41,6 +41,7 @@
   ==========================================================================*/
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Ship } from './model/ship';
 type Any = any;
 
 export function createSystemEnhancements() {
@@ -122,7 +123,7 @@ return {
 	/* The purchase array, created on demand. The static blueprint deliberately omits it
 	   (ShipCompactor drops the always-empty key), so every ship gets a FRESH array here
 	   rather than inheriting one through a jQuery.extend clone. */
-	rows: function rows(ship?: Any) {
+	rows: function rows(ship: Ship) {
 		if (!ship) return [];
 		if (!Array.isArray(ship.systemEnhancements)) ship.systemEnhancements = [];
 		return ship.systemEnhancements;
@@ -142,7 +143,7 @@ return {
 	},
 
 	/* Every offer for ONE system, as raw offer tuples. */
-	offersFor: function offersFor(ship?: Any, system?: Any) {
+	offersFor: function offersFor(ship: Ship, system?: Any) {
 		if (!ship || !system || !Array.isArray(ship.systemEnhancementOffers)) return [];
 		let id = parseInt(system.id, 10);
 		return ship.systemEnhancementOffers.filter(function (offer: Any) {
@@ -195,7 +196,7 @@ return {
 		return clashes ? note.always + ' ' + note.clash : note.always;
 	},
 
-	offerFor: function offerFor(ship?: Any, systemid?: Any, enhID?: Any) {
+	offerFor: function offerFor(ship: Ship, systemid?: Any, enhID?: Any) {
 		if (!ship || !Array.isArray(ship.systemEnhancementOffers)) return null;
 		let id = parseInt(systemid, 10);
 		for (let i = 0; i < ship.systemEnhancementOffers.length; i++) {
@@ -243,7 +244,7 @@ return {
 	   rewrite both of those from zero off the buy dialog's spinners, and system
 	   enhancements are not in that dialog - so folding them in means an Edit silently
 	   REFUNDS every refit while leaving it applied. */
-	totalCost: function totalCost(this: Any, ship?: Any) {
+	totalCost: function totalCost(this: Any, ship: Ship) {
 		let total = 0;
 		//OFFICERS_PLAN.md Stage 25: up to five Hardened Armour are free with an Expert Political Officer, and (Stage 30) one refit
 		//of his kinds with an Expert Quartermaster - priced again before the sum
@@ -406,7 +407,7 @@ return {
 
 	/* Drop every refit - a phpclass change, where the stored systemids mean nothing any
 	   more. Returns the points refunded. */
-	clear: function clear(this: Any, ship?: Any) {
+	clear: function clear(this: Any, ship: Ship) {
 		let refunded = this.totalCost(ship);
 		if (ship) {
 			this.revert(ship);
@@ -547,7 +548,7 @@ return {
 	   $systemEnhancementSwapPreviews), at `id`, in `arcSource`'s section and arc (R3), named after the
 	   orbital ("Adv. Gravitic Shield A" / "A2"). Built through SystemFactory, so it is a real
 	   KirishiacAdvGravShield / KirishiacElintModule - the same class the game will build. */
-	buildSwapSystem: function buildSwapSystem(this: Any, ship?: Any, orbital?: Any, arcSource?: Any, className?: Any, id?: Any, rating?: Any, ordinal?: Any) {
+	buildSwapSystem: function buildSwapSystem(this: Any, ship: Ship, orbital?: Any, arcSource?: Any, className?: Any, id?: Any, rating?: Any, ordinal?: Any) {
 		let previews = ship.systemEnhancementSwapPreviews;
 		let template = previews && previews.templates && previews.templates[className];
 		if (!template || !window.SystemFactory) return null;
@@ -585,7 +586,7 @@ return {
 	},
 
 	//the class name now mounted on an orbital, after applySwaps (null if it cannot tell)
-	mountedName: function mountedName(ship?: Any, orbitalId?: Any) {
+	mountedName: function mountedName(ship: Ship, orbitalId?: Any) {
 		let previews = ship.systemEnhancementSwapPreviews;
 		if (!previews || !previews.mounts) return null;
 		let mountId = parseInt(previews.mounts[parseInt(orbitalId, 10)], 10);
@@ -847,7 +848,7 @@ return {
 
 	   Returns the rows removed, so the caller can name them in ONE warning - a refund the
 	   player does not see reads as a pricing bug. */
-	dropDestroyed: function dropDestroyed(this: Any, ship?: Any) {
+	dropDestroyed: function dropDestroyed(this: Any, ship: Ship) {
 		if (!ship || !ship.systems) return [];
 		let rows = this.rows(ship);
 		if (!rows.length) return [];
@@ -916,7 +917,7 @@ return {
 	   system enhancements are bought long afterwards from an open menu. Rewriting just this
 	   one line - rather than re-running apply(), which would compound every ship-level
 	   effect - is the only version that is safe to call on every keystroke. */
-	syncTooltip: function syncTooltip(this: Any, ship?: Any) {
+	syncTooltip: function syncTooltip(this: Any, ship: Ship) {
 		if (!ship) return;
 		let lines = String(ship.enhancementTooltip || '')
 			.split('<br>')

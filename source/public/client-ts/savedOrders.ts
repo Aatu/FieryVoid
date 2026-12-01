@@ -55,6 +55,7 @@
 
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Ship } from './model/ship';
 type Any = any;
 
 export function createSavedOrders() {
@@ -127,7 +128,7 @@ return {
 	   list), and its rows are the host's mirrored by PhaseStrategy.onShipMovementChanged - so a draft
 	   leaves it alone and the host's restore re-mirrors it. A pod that has DETACHED this turn plots
 	   for itself and is drafted like any other unit. */
-	isRiding: function isRiding(ship?: Any) {
+	isRiding: function isRiding(ship: Ship) {
 		return Object.keys(ship.attached || {}).length !== 0 && !ship.detached;
 	},
 
@@ -617,7 +618,7 @@ return {
 	     the Thought Shields' armour (amendContractValue, from doneAssignThrust). Replayed once per row.
 	   - a detaching pod carries `detached`, which the mirror, the gates and construcGamedata read.
 	   The thrusters' running totals are refreshed afterwards, by refreshMovementCaches. */
-	applyPlottedMoves: function applyPlottedMoves(ship?: Any, moves?: Any, turn?: Any) {
+	applyPlottedMoves: function applyPlottedMoves(ship: Ship, moves?: Any, turn?: Any) {
 		for (let r = ship.movement.length - 1; r >= 0; r--) {
 			let row = ship.movement[r];
 			if (row && row.turn == turn && row.id == -1 && !row.preturn) ship.movement.splice(r, 1);
@@ -645,7 +646,7 @@ return {
 	   autoAssignThrust resets from the rows and revertAutoThrust subtracts from. (ship.currentturndelay
 	   is NOT one: the click paths write it, but its only reader is adjustTurnDelay, which nothing calls -
 	   every gate recomputes the delay from the rows.) */
-	refreshMovementCaches: function refreshMovementCaches(ship?: Any) {
+	refreshMovementCaches: function refreshMovementCaches(ship: Ship) {
 		if (ship.flight) return;
 		for (let s in ship.systems) {
 			let thruster = ship.systems[s];

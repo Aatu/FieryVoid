@@ -16,6 +16,7 @@
 import { mathlib } from '../../mathlib';
 import type { Point } from '../../types/geometry';
 import type { ThreeObject } from '../../types/three';
+import type { Ship } from '../../model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -189,7 +190,7 @@ export function createShipIcon(): ShipIconConstructor {
        carrying it: parent it for position, but compensate the parent's z. */
     const EDF_FIELD_Z = -20;
 
-    const ShipIcon = function ShipIcon(this: ShipIcon, ship: Any, scene: ThreeObject) {
+    const ShipIcon = function ShipIcon(this: ShipIcon, ship: Ship, scene: ThreeObject) {
 
         this.shipId = ship.id;
         this.shipName = ship.name;
@@ -350,7 +351,7 @@ export function createShipIcon(): ShipIconConstructor {
         return !!(window.shipManager && window.shipManager.movement && window.shipManager.movement.isAnyJumpVortex(ship));
     };
 
-    ShipIcon.prototype.consumeShipdata = function (this: ShipIcon, ship: Any) {
+    ShipIcon.prototype.consumeShipdata = function (this: ShipIcon, ship: Ship) {
         this.ship = ship;
         this.consumeMovement(ship.movement);
         this.consumeEW(ship);
@@ -491,7 +492,7 @@ export function createShipIcon(): ShipIconConstructor {
         normaliseGridLockedChildren(this.mesh);
     };
 
-    ShipIcon.prototype.consumeEW = function (this: ShipIcon, ship: Any) {
+    ShipIcon.prototype.consumeEW = function (this: ShipIcon, ship: Ship) {
         let dew = window.ew.getDefensiveEW(ship);
         //if (ship.flight) {
         if (ship.flight) {
@@ -673,7 +674,7 @@ export function createShipIcon(): ShipIconConstructor {
     // participants get the friend/foe type; observers AND 3+-team participants
     // get a per-team key + colour so the filled side circle matches the
     // team-coloured ship overlay. Terrain is unaffected.
-    ShipIcon.prototype.getSideSpriteArgs = function (this: ShipIcon, ship: Any) {
+    ShipIcon.prototype.getSideSpriteArgs = function (this: ShipIcon, ship: Ship) {
         if (this.terrain) {
             return { type: 'terrain', teamColor: null };
         }
@@ -688,7 +689,7 @@ export function createShipIcon(): ShipIconConstructor {
         };
     };
 
-    ShipIcon.prototype.create = function (this: ShipIcon, ship: Any, scene: Any) {
+    ShipIcon.prototype.create = function (this: ShipIcon, ship: Ship, scene: Any) {
         let imagePath = ship.imagePath;
         this.mesh = new THREE.Object3D();
         this.mesh.position.set(500, 0, this.baseZ);
@@ -1500,7 +1501,7 @@ export function createShipIcon(): ShipIconConstructor {
 
        Deliberately small, faint and neutral: it sits on top of the firing arc, so it has to be
        legible without competing with it. Ships that can't intercept never see it. */
-    ShipIcon.prototype.showInterceptArc = function (this: ShipIcon, ship: Any, weapon: Any) {
+    ShipIcon.prototype.showInterceptArc = function (this: ShipIcon, ship: Ship, weapon: Any) {
         if (weapon instanceof window.Thruster || weapon.defensiveSystem) return; //no interception from either
         if (weapon.specialArcs) return; //arc isn't a wedge at all (isPosOnSpecialArc decides it) - a wedge would misdescribe it
         if (getInterceptRating(weapon) <= 0) return;
@@ -1796,7 +1797,7 @@ export function createShipIcon(): ShipIconConstructor {
        Unlike a weapon, a structure has no range to size the wedge from - it uses a fixed radius
        that clears the icon silhouette (the selection circle sits at size * 0.375) with a floor
        for the smallest hulls. Own array + own hide, so weapon and structure arcs are independent. */
-    ShipIcon.prototype.showStructureArc = function (this: ShipIcon, ship: Any, structure: Any) {
+    ShipIcon.prototype.showStructureArc = function (this: ShipIcon, ship: Ship, structure: Any) {
         if (!structure || structure.name !== 'structure') return null;
         if (structure.location == 0 && ship.shipSizeClass > 1) return null; //PRIMARY is hit from every facing - no wedge to draw
         if (ship.flight) return null; //fighter flights have no sections
@@ -2090,7 +2091,7 @@ export function createShipIcon(): ShipIconConstructor {
        location - a Vree section has an outer ring block as well as its own). Primary never appears:
        losing it loses the ship. beforeTurn, if given, counts only blocks destroyed on an EARLIER turn,
        which is what a replay of that turn opens with. Terrain and flights have no sections to lose. */
-    ShipIcon.getLostSections = function (ship: Any, beforeTurn: Any) {
+    ShipIcon.getLostSections = function (ship: Ship, beforeTurn: Any) {
         let lost: Any[] = [];
         if (!ship || ship.flight || !ship.systems) return lost;
 

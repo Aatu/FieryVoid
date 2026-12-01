@@ -13,6 +13,7 @@
 // - getShipPositionForDrawing reads the bare `hexgrid` global, which no longer exists. Nothing
 //   calls it.
 import { legacyAssignBareGlobal, legacyBareGlobal } from './legacyCompat';
+import type { Ship } from './model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -373,7 +374,7 @@ export function createShipManager() {
         return new window.hexagon.Offset(movement.position);
     },
 
-    getShipPositionForDrawing: function getShipPositionForDrawing(ship?: Any) {
+    getShipPositionForDrawing: function getShipPositionForDrawing(ship: Ship) {
         let movement: Any = null;
         for (let i in ship.movement) {
             if (ship.movement[i].commit == false) break;
@@ -544,12 +545,12 @@ export function createShipManager() {
        field marker, so it stays on the map, keeps its window and its notes, and a blast that
        happens to cover its hex still resolves there. Consulted only where a target is CHOSEN -
        weaponManager's tooltip line and its targetShip click. */
-    isTargetable: function isTargetable(ship?: Any) {
+    isTargetable: function isTargetable(ship: Ship) {
         if (!ship) return false;
         return !ship.unTargetable;
     },
 
-    isDisabled: function isDisabled(ship?: Any) {
+    isDisabled: function isDisabled(ship: Ship) {
         if (ship.base) {
             let primary = window.shipManager.getPrimaryCnC(ship);
 
@@ -677,7 +678,7 @@ export function createShipManager() {
      * question every "it is docking, not being boarded" branch asks - the map tooltip, the ship
      * window banner and the weapon menu all key off it, and none of them may read `attached` on its
      * own, because a breaching pod wears that too. */
-    isDockingRider: function isDockingRider(ship?: Any) {
+    isDockingRider: function isDockingRider(ship: Ship) {
         /* ⚠️ THE EARLY-OUT IS LOAD-BEARING, not tidiness. Stage 19's EW rule (3.14f) asks this of
            the source AND the target of every EW button in the Initial Orders menu, and
            weaponManager.selectWeapon asks it on every weapon click - so the fleet walk inside
@@ -783,7 +784,7 @@ export function createShipManager() {
     },
 
     //Used by RelayAnimationStrategy/fleetList to check if ship has jumped, if so different destroyed sprite/entry
-    hasJumpedNotDestroyed: function (ship: Any) {
+    hasJumpedNotDestroyed: function (ship: Ship) {
         /* JUMP_POINTS_PLAN.md Stage 6 - A FLIGHT HAS NO PRIMARY STRUCTURE, so the hull test below
            cannot answer for one. Movement::applyJumpOut takes a flight off the board by destroying
            every CRAFT with a HyperspaceJump entry instead, so that is what is asked here: some
@@ -883,7 +884,7 @@ export function createShipManager() {
        BallisticIconContainer; the unit stands off the map. isDestroyed answers true for it, which hides its
        icon and keeps it out of targeting and hex occupancy as it does a docked flight; the combat log still
        names it as the source of dust damage. By phpclass, which is on every ship, blueprint or not. */
-    isHiddenUnit: function isHiddenUnit(ship?: Any) {
+    isHiddenUnit: function isHiddenUnit(ship: Ship) {
         return Boolean(ship) && ship.phpclass === 'DustZone';
     },
 
@@ -893,7 +894,7 @@ export function createShipManager() {
        "gone" from "stowed" apart (Save Fleet, ajaxInterface.isSaveableFleetShip) ask
        this instead. Everything else wants isDestroyed and its Stage 5 shortcut.
        Mirrors BaseShip::isDestroyed minus its own $removed line. */
-    isDestroyedByDamage: function isDestroyedByDamage(ship?: Any) {
+    isDestroyedByDamage: function isDestroyedByDamage(ship: Ship) {
 
         if (ship == null) {
             return;
@@ -992,7 +993,7 @@ export function createShipManager() {
         } else return null;
     },
 
-    isAdrift: function isAdrift(ship?: Any) {
+    isAdrift: function isAdrift(ship: Ship) {
         if (ship.flight || ship.osat || ship.base) return false;
 
         if (window.shipManager.criticals.hasCriticalInAnySystem(ship, "ShipDisabledOneTurn") || window.shipManager.criticals.hasCriticalInAnySystem(ship, "ShipDisabled")) return true;
@@ -1028,7 +1029,7 @@ export function createShipManager() {
         return true;
     },
 
-    getTurnDestroyed: function getTurnDestroyed(ship?: Any) {
+    getTurnDestroyed: function getTurnDestroyed(ship: Ship) {
         let turn: Any = null;
         if (!window.shipManager.isDestroyed(ship)) return null; //if ship is not destroyed then it's not destroyed :)
         if (ship.flight) {
@@ -1308,7 +1309,7 @@ export function createShipManager() {
 
     //⚠️ ESCORTING RETIRED 2026-10-22 for the Defensive Intercept mission (FIGHTER_MISSIONS_PLAN.md). This and
     //listEscorting are kept for a revert; their one caller, ShipTooltip's "Escorting:" line, is commented out.
-    isEscorting: function isEscorting(ship?: Any, target?: Any) {
+    isEscorting: function isEscorting(ship: Ship, target?: Any) {
         if (!ship.flight) return false;
         //var ships = shipManager.getShipsInSameHex(ship);
         //for (var i in ships) {
@@ -1336,7 +1337,7 @@ export function createShipManager() {
     },
 
     /*list of names of escorted ships*/
-    listEscorting: function listEscorting(ship?: Any) {
+    listEscorting: function listEscorting(ship: Ship) {
         let resultTxt = '';
         if (!ship.flight) return resultTxt;
 
@@ -1362,7 +1363,7 @@ export function createShipManager() {
     */
 
     //Generic function called from various front end functions.  Checks if ships should be shown/interactable or not.
-    shouldBeHidden: function (ship: Any) {
+    shouldBeHidden: function (ship: Ship) {
         if (!window.gamedata.replay && window.shipManager.isDestroyed(ship)) return true; //Prevents lots of things from happening when a ship collides and dies to Terrain.
         /* A unit that has COMMITTED a jump-out has left the battle (JUMP_POINTS_PLAN.md section 2.5).
            The server does not remove it until the end of the Movement phase, but movement is
@@ -1427,7 +1428,7 @@ export function createShipManager() {
         return false;
     },
 
-    getTurnDeployed: function getTurnDeployed(ship?: Any) {
+    getTurnDeployed: function getTurnDeployed(ship: Ship) {
 
         if (ship.osat || ship.base || window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) {
             return 1; //Bases and OSATs never 'jump in', returns Turn 1.
@@ -1489,7 +1490,7 @@ export function createShipManager() {
 
       Bases/OSATs/Terrain place and arrive on turn 1, and spawned units (mid-game mines, launched
       flights) never see a Deployment phase at all, so both keep their deploy turn untouched.*/
-    getTurnPlaced: function getTurnPlaced(ship?: Any) {
+    getTurnPlaced: function getTurnPlaced(ship: Ship) {
         if (ship.osat || ship.base || window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) return 1;
         if (ship.spawned !== undefined && ship.spawned !== -1) return ship.spawned;
 
@@ -1512,7 +1513,7 @@ export function createShipManager() {
        (the server's isReinforcement); this is the single turn between that and being an ordinary
        deployed ship. A unit that arrived on an earlier turn must answer false, or it would be
        offered for re-placement every Deployment phase for the rest of the game. */
-    isArrivingReinforcement: function isArrivingReinforcement(ship?: Any) {
+    isArrivingReinforcement: function isArrivingReinforcement(ship: Ship) {
         if (!ship || ship.reinforcement !== true) return false;
         if (ship.arrivalTurn === null || ship.arrivalTurn === undefined) return false;
 
@@ -1553,7 +1554,7 @@ export function createShipManager() {
        ⚠️ NO ORDERS COME OUT OF THIS. weaponManager.selectWeapon and targetHex measure range from
        getHexPos(), and a unit in hyperspace has none, so they already fail closed - which is what
        keeps this a power change and not an orders change. */
-    canManagePowerFromHyperspace: function canManagePowerFromHyperspace(ship?: Any) {
+    canManagePowerFromHyperspace: function canManagePowerFromHyperspace(ship: Ship) {
         if (!ship || ship.reinforcement !== true) return false;
         if (ship.arrivalTurn !== null && ship.arrivalTurn !== undefined) return false;
         if (typeof window.gamedata === 'undefined') return false;
@@ -1580,7 +1581,7 @@ export function createShipManager() {
 
        The single reader for the tooltip line and the ship-window banner both, so the two cannot
        drift apart. */
-    getArrivalIniPenalty: function getArrivalIniPenalty(ship?: Any) {
+    getArrivalIniPenalty: function getArrivalIniPenalty(ship: Ship) {
         if (!ship || ship.arrivalIniPenalty === undefined || ship.arrivalIniPenalty === null) return 0;
 
         return parseInt(ship.arrivalIniPenalty, 10) || 0;
@@ -1626,7 +1627,7 @@ export function createShipManager() {
       Deliberately own-team only: an enemy's pending toggle is not ours to see, and every
       enemy-facing caller (shouldBeHidden, ballistic icons, replay) must keep reading the
       committed values.*/
-    getStealthToggleForecast: function getStealthToggleForecast(ship?: Any) {
+    getStealthToggleForecast: function getStealthToggleForecast(ship: Ship) {
         //Ordered cheapest-first: isDetected() runs this for every ship it is asked about, so the
         //two plain property reads must reject the whole fleet before any function call happens.
         if (!ship.trueStealth) return null; //nothing to forecast - the only ships that can hide
@@ -1660,7 +1661,7 @@ export function createShipManager() {
       test - so the forecast matches what the phase advance will actually record.
       Units that have not deployed yet are skipped on top of the server's skips: they are not
       on the board, and their client-side position is whatever their last movement says.*/
-    isDetectedByAnyEnemy: function isDetectedByAnyEnemy(ship?: Any, getDetectionRange?: Any) {
+    isDetectedByAnyEnemy: function isDetectedByAnyEnemy(ship: Ship, getDetectionRange?: Any) {
         let blockedHexes = window.gamedata.blockedHexes;
         let shipPos = window.shipManager.getShipPosition(ship);
 
@@ -1688,7 +1689,7 @@ export function createShipManager() {
     },
 
     //Main Front End check on whether a stealth ship is detected or not, called in various places and diverts to appropriate systems.
-    isDetected: function (ship: Any) {
+    isDetected: function (ship: Ship) {
         //A Shading Field / Cloaking Device the player can still toggle this phase is answered
         //live rather than from the last committed check - see getStealthToggleForecast.
         //trueStealth first so non-stealth callers never pay for the lookup.

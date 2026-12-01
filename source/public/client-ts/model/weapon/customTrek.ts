@@ -6,6 +6,7 @@
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Ship } from '../ship';
 type Any = any;
 
 export function createCustomTrekClasses(target: Window): Record<string, Any> {
@@ -313,7 +314,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
       (customTrek.php): scanner output (ELINT scanners included - ElintScanner extends
       Scanner server-side), x1.5 for bases and ELINT ships, unmodified for everyone else;
       a fighter flight uses half its offensive bonus. Disabled ships see nothing.*/
-    CloakingDevice.prototype.getDetectionRating = function (otherShip: Any) {
+    CloakingDevice.prototype.getDetectionRating = function (otherShip: Ship) {
         if (otherShip.flight) return Math.ceil((otherShip.offensivebonus || 0) / 2);
         if (window.shipManager.isDisabled(otherShip)) return 0;
 
@@ -333,7 +334,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
         return Math.floor(totalDetection);
     };
 
-    CloakingDevice.prototype.isDetectedTrek = function (ship: Any) {
+    CloakingDevice.prototype.isDetectedTrek = function (ship: Ship) {
         if (window.gamedata.gamephase == -1 && window.gamedata.turn == 1) return true;  //Do not hide in Turn 1 Deployment Phase.  
         if (window.shipManager.isDestroyed(ship)) return true;//It's blown up, assume revealed.       
         if (this.detected === true) return true; // Fallback support for boolean legacy saves

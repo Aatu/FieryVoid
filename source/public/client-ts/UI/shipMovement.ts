@@ -4,6 +4,7 @@ type Any = any;
 
 import { legacyBareGlobal } from '../legacyCompat';
 import type { Point } from '../types/geometry';
+import type { Ship } from '../model/ship';
 
 export function createUI() {
 return {
@@ -419,7 +420,7 @@ return {
             window.UI.shipMovement.callbackHandler. graviticTurnCallback(e, right);
         },        
 
-        drawShipMovementUI: function drawShipMovementUI(ship?: Any, callbackHandler?: Any) {
+        drawShipMovementUI: function drawShipMovementUI(ship: Ship, callbackHandler?: Any) {
 
             window.UI.shipMovement.callbackHandler = callbackHandler;
 

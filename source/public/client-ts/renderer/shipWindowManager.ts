@@ -2,6 +2,7 @@
 // and gamelobby.php). Keeps the list of open ship windows, one per screen side, and hands it to the
 // React UIManager. gamedata is read from window at call time.
 import { legacyPrototype } from '../legacyCompat';
+import type { Ship } from '../model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -15,7 +16,7 @@ type Any = any;
 
   Exposed as ShipWindowManager.isLeftSide so the React ShipWindow can place its
   container on the same side the filter reserves (single source of truth).*/
-function isLeftSide(ship: Any): boolean {
+function isLeftSide(ship: Ship): boolean {
     if (window.gamedata && window.gamedata.gamephase === -2) {
         return ship.userid == 0;
     }

@@ -8,6 +8,8 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
+import type { ShipData } from '../types/ship';
+
 /* WALKERS OF SIGMA-957 - Chromatic Pulse Driver shield adaptation (WALKERS_OF_SIGMA_PLAN.md 3.4).
  *
  * Client mirror of CpdScanRegistry::applyToShieldBucket (server/lib/CpdScanRegistry.php). A CPD
@@ -39,7 +41,7 @@ type Any = any;
  * 1-point shield removes 1, not 3. Reporting `points` would put a -15% line in a tooltip whose
  * total only moved 5%, and calculateHitChange's sum-equals-hitChance invariant would start
  * warning. Always return the difference the bucket actually saw. */
-export function cpdApplyShieldAdaptation(affectingSystems: Any, target: Any, shooter: Any) {
+export function cpdApplyShieldAdaptation(affectingSystems: Any, target: Ship, shooter: Ship) {
     // Legacy: `typeof gamedata === 'undefined'`, the bare global.
     if (typeof window.gamedata === 'undefined' || !window.gamedata.cpdAdaptation) return 0;
     if (!target || !shooter) return 0;
@@ -57,8 +59,7 @@ export function cpdApplyShieldAdaptation(affectingSystems: Any, target: Any, sho
     return before - after;
 }
 
-export interface Ship {
-    [field: string]: Any;
+export interface Ship extends ShipData {
     getHitChangeMod(shooter: Any, weapon: Any, launchPos?: Any, outDetail?: Any): number;
     getHitChangeModFlight(shooter: Any, weapon: Any, launchPos?: Any, outDetail?: Any): number;
     checkIsValidAffectingSystem(system: Any, shooter: Any, pos?: Any): boolean;
@@ -81,9 +82,9 @@ export function createShip(): ShipConstructor {
                 if (key !== 'systems') {
                     if (staticShip[key] !== null && typeof staticShip[key] === 'object') {
                         // Deep clone arrays and objects to prevent shared references
-                        this[key] = JSON.parse(JSON.stringify(staticShip[key]));
+                        (this as Any)[key] = JSON.parse(JSON.stringify(staticShip[key])); // fields copied by name: no static type
                     } else {
-                        this[key] = staticShip[key]; // Copy other props
+                        (this as Any)[key] = staticShip[key]; // Copy other props
                     }
                 } else {
                     staticSystems = staticShip[key]; // Preserve static systems
@@ -95,7 +96,7 @@ export function createShip(): ShipConstructor {
             if (i == 'systems') {
                 inputSystems = json[i];
             } else {
-                this[i] = json[i];
+                (this as Any)[i] = json[i];
             }
         }
 
@@ -105,8 +106,9 @@ export function createShip(): ShipConstructor {
         if (this.EW === undefined || this.EW === null) this.EW = [];
         if (this.spawned === undefined) this.spawned = -1;
         if (this.skinDancing === undefined) this.skinDancing = false;
-        if (this.hasAttached === undefined || this.hasAttached === false) this.hasAttached = {};
-        if (this.attached === undefined || this.attached === false) this.attached = {};
+        // TYPE-ODDITY: the server may send hasAttached/attached as false (none seen in the local games); normalised here.
+        if (this.hasAttached === undefined || (this.hasAttached as Any) === false) this.hasAttached = {};
+        if (this.attached === undefined || (this.attached as Any) === false) this.attached = {};
 
         if (json.enhancementOptions === undefined && (window.gamedata && window.gamedata.status !== 'LOBBY')) {
             this.enhancementOptions = [];
@@ -347,7 +349,7 @@ export function createShip(): ShipConstructor {
             return shieldCapacity >= activeShields;
         }
 
-    } as Ship;
+    } as unknown as Ship; // the prototype carries the methods only; the data fields come from each instance
 
     return Ship;
 }

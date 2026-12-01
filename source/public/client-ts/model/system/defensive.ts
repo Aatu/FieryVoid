@@ -6,6 +6,7 @@
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 import { legacyBareGlobal } from '../../legacyCompat';
+import type { Ship } from '../ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -67,7 +68,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
 
     Shield.prototype = Object.create(target.ShipSystem.prototype);
     Shield.prototype.constructor = Shield;
-    Shield.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Any) {
+    Shield.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Ship, weapon: Any) {
     	if (!weapon.ballistic) {
     		if (shooter.flight && (window.mathlib.getDistanceBetweenShipsInHex(target, shooter) == 0)) return 0;
     	}
@@ -129,7 +130,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     GraviticShield.prototype = Object.create(Shield.prototype);
     GraviticShield.prototype.constructor = GraviticShield;
 
-    GraviticShield.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Any) {
+    GraviticShield.prototype.getDefensiveHitChangeMod = function (target: Ship, shooter: Ship, weapon: Any) {
     	if (!weapon.ballistic) {
     		if (shooter.flight && (window.mathlib.getDistanceBetweenShipsInHex(target, shooter) == 0)) return 0;
     	}
@@ -140,7 +141,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     	let thisShip = this.ship;
     	if (thisShip.faction == "Abbai Matriarchate") {
 
-    		window.gamedata.ships.forEach((ship: Any) => {
+    		window.gamedata.ships.forEach((ship: Ship) => {
     			if (ship.faction !== "Abbai Matriarchate") return; //Only Abbai have Projectors.
     			if (ship.team !== target.team) return; // On same team as the target
     			if (window.shipManager.isDestroyed(ship)) return; // Skip destroyed ships
@@ -582,12 +583,12 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     ThoughtShield.prototype = Object.create(ThirdspaceShield.prototype);
     ThoughtShield.prototype.constructor = ThoughtShield;
 
-    ThoughtShield.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Any) {
+    ThoughtShield.prototype.getDefensiveHitChangeMod = function (target: Ship, shooter: Any, weapon: Any) {
     	let thisShip = this.ship;
     	let defenceMod = 0; // Default value
 
     	// Iterate through all ships
-    	window.gamedata.ships.forEach((ship: Any) => {
+    	window.gamedata.ships.forEach((ship: Ship) => {
     		if (ship.phpclass !== 'Consortium') return; // Only Consortium ships
     		if (ship.team !== target.team) return; // Same team as the target
     		if (window.shipManager.isDestroyed(ship)) return; // Skip destroyed ships

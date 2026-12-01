@@ -1,4 +1,5 @@
 import type { ShipTooltipMenu, ShipTooltipMenuConstructor } from './shipTooltipMenu';
+import type { Ship } from '../model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -416,12 +417,12 @@ export function createShipTooltipFireMenu(ShipTooltipMenu: ShipTooltipMenuConstr
 
     // An LCV is a full ship (not a flight) that docks onto an LCV rail. The
     // "Enter Hangar" (dockFlight) button is reused for it — see isDockableUnit.
-    function isLCVUnit(ship?: Any) {
+    function isLCVUnit(ship: Ship) {
         return !!(ship && !ship.flight && String(ship.hangarRequired || '').toLowerCase() === 'lcvs');
     }
 
     // A ship some Docking Bay in this game docks whole (WALKERS_OF_SIGMA_PLAN.md 3.14).
-    function isBayDockableShip(ship?: Any) {
+    function isBayDockableShip(ship: Ship) {
         return !!(ship && !ship.flight && !isLCVUnit(ship) && window.isShipDockableInSomeBay(ship));
     }
 
@@ -757,7 +758,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         // declare $customFighter[name]; declared - used otherwise. Pending dock
         // orders from OTHER flights count against the cap; THIS flight's own
         // pending orders are reclaimable (mirrors physical-capacity reclaim).
-        function customFighterRemainingFor(carrier: Any, name: Any, ownFlightId: Any) {
+        function customFighterRemainingFor(carrier: Ship, name: Any, ownFlightId: Any) {
             if (!name) return Infinity;
             if (!carrier.customFighter || !carrier.customFighter[name]) return 0;
             let declared = parseInt(carrier.customFighter[name], 10);
@@ -808,7 +809,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     // Used by:
     //   - shipTooltipFireMenu's hasReceivableFlights condition (boolean gate)
     //   - confirm.hangarRecover (full row data with hangar dropdown options)
-    target.findEligibleFlightsForDocking = function (carrier: Any) {
+    target.findEligibleFlightsForDocking = function (carrier: Ship) {
         let out: Any[] = [];
         if (!carrier || !Array.isArray(carrier.systems)) return out;
         if (carrier.flight) return out;
@@ -976,7 +977,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         // Same shape as the per-flight Dock helper of the same name — duplicated
         // here because the two closures don't share scope and we want each
         // file's helper to be self-contained for readability.
-        function customFighterRemainingForRecover(carrier: Any, name: Any, ownFlightId: Any) {
+        function customFighterRemainingForRecover(carrier: Ship, name: Any, ownFlightId: Any) {
             if (!name) return Infinity;
             if (!carrier.customFighter || !carrier.customFighter[name]) return 0;
             let declared = parseInt(carrier.customFighter[name], 10);
@@ -1182,7 +1183,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
 
     // LCVs in $carrier's hex eligible to dock onto one of its free rails (the
     // carrier-side mirror of findEligibleLCVRailsForDock). Returns [lcv, ...].
-    target.findEligibleLCVsForRecover = function (carrier: Any) {
+    target.findEligibleLCVsForRecover = function (carrier: Ship) {
         let out: Any[] = [];
         if (!carrier || carrier.flight) return out;
         if (!Array.isArray(carrier.systems)) return out;
@@ -1313,7 +1314,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     };
 
     // Boxes one ship costs - its unitSize, as a superheavy fighter's (D18).
-    target.bayShipBoxes = function (ship: Any) {
+    target.bayShipBoxes = function (ship: Ship) {
         return window.HangarShared.shipBoxesForUnitSize(ship ? ship.unitSize : 1);
     };
 
@@ -1333,7 +1334,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     };
 
     // A fresh queued order for $ship, carrying the client's own box projection.
-    target.bayShipOrderFor = function (ship: Any, withThrust: Any) {
+    target.bayShipOrderFor = function (ship: Ship, withThrust: Any) {
         let o: Any = { shipId: parseInt(ship.id, 10), boxes: window.bayShipBoxes(ship), phpclass: String(ship.phpclass) };
         if (withThrust) o.thrustLeft = window.lcvRemainingThrust(ship);
         return o;
@@ -1393,7 +1394,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     };
 
     // Could $bay take $ship this turn, on its own? Class, damage, the type lock, rate and room.
-    target.bayCanTakeShipNow = function (carrier: Any, bay: Any, ship: Any) {
+    target.bayCanTakeShipNow = function (carrier: Any, bay: Any, ship: Ship) {
         if (!window.HangarShared.bayDocksShipClass(bay, ship)) return false;
         if (window.shipManager.systems.isDestroyed(carrier, bay)) return false;
         if (window.HangarShared.bayClaimedByFighters(bay)) return false;   //one craft type per turn
@@ -1405,7 +1406,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
 
     // Is $ship a class some Docking Bay in this game lists at all? The menu's cheap gate:
     // only a hull with unitSize < 1 can be one, so every other ship stops at the first test.
-    target.isShipDockableInSomeBay = function (ship: Any) {
+    target.isShipDockableInSomeBay = function (ship: Ship) {
         if (!ship || ship.flight || ship.mine) return false;
         if (!(parseFloat(ship.unitSize) < 1)) return false;
         for (let key in window.gamedata.ships) {
@@ -1420,7 +1421,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
 
     // Friendly carriers $ship could dock into right now, on the LCV-rail conditions (carrier at
     // speed 0, same hex, same heading, the ship with thrust to spare). [{ ship: carrier, bays }].
-    target.findEligibleBaysForShipDock = function (ship: Any) {
+    target.findEligibleBaysForShipDock = function (ship: Ship) {
         let out: Any[] = [];
         if (!ship || ship.flight || ship.mine) return out;
         if (window.shipManager.isDestroyed(ship)) return out;
@@ -1447,7 +1448,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
 
     // The carrier-side mirror: ships in $carrier's hex that meet the conditions for one of its
     // bays. Room and rate are left to the dialog, which prices every checked row together.
-    target.findEligibleBayShipsForRecover = function (carrier: Any) {
+    target.findEligibleBayShipsForRecover = function (carrier: Ship) {
         let out: Any[] = [];
         if (!carrier || carrier.flight || !Array.isArray(carrier.systems)) return out;
         if (window.shipManager.isDestroyed(carrier)) return out;

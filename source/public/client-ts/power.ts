@@ -6,6 +6,7 @@
 // from window at call time. webglScene is read as the legacy bare name (legacyBareGlobal): the lobby has
 // none, and legacy then throws a ReferenceError, not a TypeError.
 import { legacyBareGlobal } from './legacyCompat';
+import type { Ship } from './model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -35,7 +36,7 @@ export function createShipPower() {
 		}
 	},
 
-	copyLastTurnPower: function copyLastTurnPower(ship?: Any, system?: Any) {
+	copyLastTurnPower: function copyLastTurnPower(ship: Ship, system?: Any) {
 		if (window.shipManager.systems.isDestroyed(ship, system)) return;
 
 		//Defensive: mid-game-spawned fighter systems can arrive without
@@ -278,7 +279,7 @@ export function createShipPower() {
 		}
 	},
 
-	setPowerClasses: function setPowerClasses(ship?: Any, system?: Any, systemwindow?: Any) {
+	setPowerClasses: function setPowerClasses(ship: Ship, system?: Any, systemwindow?: Any) {
 		let off = window.shipManager.power.isOffline(ship, system);
 
 		if (window.shipManager.criticals.hasCritical(system, "OutputReducedOneTurn")) {
@@ -576,7 +577,7 @@ export function createShipPower() {
 		return array;
 	},
 
-	getReactorPower: function getReactorPower(ship?: Any, system?: Any) {
+	getReactorPower: function getReactorPower(ship: Ship, system?: Any) {
 		let fixedPower = false;
 		let output;
 
@@ -752,7 +753,7 @@ export function createShipPower() {
 	   ⚠️ THE LOBBY HAS A DIFFERENT gamedata.getShip - `getShip(phpclass, faction)`, answering with a
 	   BLUEPRINT - so this walk must never start there. Two things guarantee it does not: the
 	   gamephase -2 early-out, and a bay bought in the lobby having an empty shipsDocked. */
-	getDockedPowerSummary: function getDockedPowerSummary(carrier?: Any) {
+	getDockedPowerSummary: function getDockedPowerSummary(carrier: Ship) {
 		let none = { donors: 0, surplus: 0, shared: 0 };
 		if (!carrier || carrier.flight || !carrier.systems) return none;
 		if (window.gamedata.gamephase === -2) return none;          //the lobby - see the ⚠️ above
@@ -938,7 +939,7 @@ export function createShipPower() {
 		return window.shipManager.power.isOfflineOnTurn(ship, system, window.gamedata.turn);
 	},
 
-	setOnline: function setOnline(ship?: Any, system?: Any, skipMessage: Any = false) {
+	setOnline: function setOnline(ship: Ship, system?: Any, skipMessage: Any = false) {
 		//JumpEngine is a Weapon subclass only so it can declare a hex-targeted vortex
 		//(JUMP_POINTS_PLAN.md section 3.1) - the Vorlon Power Capacitor rule is about weapons and
 		//shields, and 11 Vorlon hulls carry a jump engine. Without this it could not be powered
@@ -1094,7 +1095,7 @@ export function createShipPower() {
 		return effective;
 	},
 
-	countBoostReqPower: function countBoostReqPower(ship?: Any, system?: Any) {
+	countBoostReqPower: function countBoostReqPower(ship: Ship, system?: Any) {
 		if (system.boostEfficiency.toString().search(/^[0-9]+$/) == 0) {
 			return system.boostEfficiency;
 		} else if (system.boostEfficiency == "output+1") {
@@ -1192,7 +1193,7 @@ export function createShipPower() {
 	},
 
 
-	checkBoostValid: function checkBoostValid(ship?: Any, system?: Any) {
+	checkBoostValid: function checkBoostValid(ship: Ship, system?: Any) {
 		let validBoost = true;
 
 		if (ship.faction === "Pak'ma'ra Confederacy" && system instanceof window.Scanner) {
@@ -1388,7 +1389,7 @@ export function createShipPower() {
 		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: system });
 	},
 
-	offlineAll: function offlineAll(ship?: Any, system?: Any) {
+	offlineAll: function offlineAll(ship: Ship, system?: Any) {
 		let array: Any[] = [];
 
 		for (let i = 0; i < ship.systems.length; i++) {
@@ -1442,7 +1443,7 @@ export function createShipPower() {
 		return out;
 	},
 
-	onOfflineClicked: function onOfflineClicked(ship?: Any, system?: Any) {
+	onOfflineClicked: function onOfflineClicked(ship: Ship, system?: Any) {
 		/*
 		if (system.duoWeapon) {
 			// create an iconMask at the top of the DOM for the system.
@@ -1519,7 +1520,7 @@ export function createShipPower() {
 		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: system });
 	},
 
-	onlineAll: function onlineAll(ship?: Any, system?: Any) {
+	onlineAll: function onlineAll(ship: Ship, system?: Any) {
 		let array: Any[] = [];
 
 		for (let i = 0; i < ship.systems.length; i++) {
@@ -1545,7 +1546,7 @@ export function createShipPower() {
 		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship });
 	},
 
-	onOnlineClicked: function onOnlineClicked(ship?: Any, system?: Any) {
+	onOnlineClicked: function onOnlineClicked(ship: Ship, system?: Any) {
 
 		if (system.parentId > 0) {
 			system = window.shipManager.systems.getSystem(ship, system.parentId);
@@ -1572,7 +1573,7 @@ export function createShipPower() {
 		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: system });
 	},
 
-	onOverloadClicked: function onOverloadClicked(ship?: Any, system?: Any) {
+	onOverloadClicked: function onOverloadClicked(ship: Ship, system?: Any) {
 		if (window.gamedata.gamephase != 1) return;
 
 		if (!window.shipManager.power.isPowerManageable(ship) || window.shipManager.systems.isDestroyed(ship, system)) return;
@@ -1587,7 +1588,7 @@ export function createShipPower() {
 		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: system });
 	},
 
-	onStopOverloadClicked: function onStopOverloadClicked(ship?: Any, system?: Any) {
+	onStopOverloadClicked: function onStopOverloadClicked(ship: Ship, system?: Any) {
 
 		if (window.gamedata.gamephase != 1) return;
 

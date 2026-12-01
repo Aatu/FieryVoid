@@ -7,6 +7,7 @@
 
 
 import { legacyBareGlobal } from '../legacyCompat';
+import type { Ship } from '../model/ship';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -18,7 +19,7 @@ return {
 
     showConfirmOkCancel: function showConfirmOkCancel(message?: Any, okcb?: Any, cancelcb?: Any) { },
 
-    getMissileOptions: function getMissileOptions(ship?: Any) {
+    getMissileOptions: function getMissileOptions(ship: Ship) {
         let returnArray = new Array();
         let numberOfLaunchers = 1;
 
@@ -76,7 +77,7 @@ return {
         }
     },
 
-    getMaxAmmoFit: function (ship: Any, currentID: Any) {
+    getMaxAmmoFit: function (ship: Ship, currentID: Any) {
         let baseShip = window.gamedata.getShipByType(window.$(".confirmok").data("shipclass") || ship.phpclass);
         if (!baseShip) baseShip = ship;
 
@@ -261,7 +262,7 @@ return {
     },
 
     //the team of the slot the dialog's unit is (or is being) bought for, or null
-    dialogTeam: function dialogTeam(ship?: Any) {
+    dialogTeam: function dialogTeam(ship: Ship) {
         if (!window.playerManager) return null;
         let slot = window.playerManager.getSlotById((ship && ship.slot) || window.gamedata.selectedSlot);
         return slot ? slot.team : null;
@@ -371,7 +372,7 @@ return {
        free, and only he does) is untaken once his grantor's row is. Run with every total, as the flight-size clamp below is. */
     clampGrantedRows: function clampGrantedRows(this: Any) {
         if (!window.officers) return;
-        let ship: Any = null;
+        let ship: Any = null; // a Ship, assigned inside the jQuery callback below (narrowing can't follow it)
         window.$(".confirm .selectAmount").each(function (this: Any) { if (!ship) ship = window.$(this).data("dialogRules") || null; });
         if (!ship || !ship.officerGrants) return;
         let rows = (window.confirm as Any).dialogRows(window.$(".confirm"));
@@ -1031,7 +1032,7 @@ return {
        asked the question, and it reads those three - a snapshot without them answers null
        for every unit, so a flight resized to 3 or a mine bulk cut from 10 to 5 would keep a
        payload addressing ordinals that no longer exist. */
-    snapshotShip: function snapshotShip(ship?: Any) {
+    snapshotShip: function snapshotShip(ship: Ship) {
         return {
             name: ship.name,
             pointCost: ship.pointCost,
@@ -1192,7 +1193,7 @@ return {
     /* The window, empty: head, body (unit block, Base Hull line, the sections) and foot (totals
        over the buttons). opts: title, okLabel, bulk - the bulk dialog shows a Per Unit figure
        beside its total. Cancel, the close box and Escape all just remove it, as Cancel always did. */
-    buyDialogShell: function buyDialogShell(this: Any, ship?: Any, opts?: Any) {
+    buyDialogShell: function buyDialogShell(this: Any, ship: Ship, opts?: Any) {
         let esc = (window.confirm as Any).escapeBuyText;
 
         let sub = [esc(ship.shipClass)];
@@ -1405,7 +1406,7 @@ return {
 
     /* "G'Quan Heavy Cruiser #3": the class and the next number no unit on the page already carries
        - a name cannot be repeated. */
-    defaultShipName: function defaultShipName(ship?: Any) {
+    defaultShipName: function defaultShipName(ship: Ship) {
         let nameNumber = window.gamedata.lastShipNumber + 1;
         let isTaken = function (name: Any) {
             for (let i in window.gamedata.ships) {
@@ -1431,7 +1432,7 @@ return {
     },
 
     //A flight's largest size: its design's own, else 9 - or 12 for a nimble fighter.
-    maxFlightSizeOf: function maxFlightSizeOf(ship?: Any) {
+    maxFlightSizeOf: function maxFlightSizeOf(ship: Ship) {
         if (ship.maxFlightSize != 0) return ship.maxFlightSize;
         return (ship.jinkinglimit > 9) ? 12 : 9;
     },
@@ -1955,7 +1956,7 @@ return {
         e.addClass("is-anchored");
     },
 
-    getVariableSize: function getVariableSize(ship?: Any) {
+    getVariableSize: function getVariableSize(ship: Ship) {
         //if (ship.flight && !ship.superheavy) { //superheavy is no longer a good marker
         if (ship.flight && ship.maxFlightSize != 1) { //max flight size = 1 indicates single superheavy fighter
             return true;
@@ -1963,7 +1964,7 @@ return {
     },
 
     /* A new ship or flight, off the Store. */
-    showShipBuy: function showShipBuy(ship?: Any, callback?: Any) {
+    showShipBuy: function showShipBuy(ship: Ship, callback?: Any) {
         let unit = ship.flight ? 'Flight' : 'Ship';
         //"Buy G'Quan Heavy Cruiser" (user, 2026-09-26) - the head names the class, the button the act.
         let e = (window.confirm as Any).buyDialogShell(ship, {
@@ -1998,7 +1999,7 @@ return {
 
     /* A bought ship or flight re-opened: to EDIT it (gamedata.doEditShip), or with mode 'copy' to
        buy a COPY of it starting from its fit (gamedata.doCopyShip). */
-    showShipEdit: function showShipEdit(ship?: Any, callback?: Any, mode?: Any) {
+    showShipEdit: function showShipEdit(ship: Ship, callback?: Any, mode?: Any) {
         let unit = ship.flight ? 'Flight' : 'Ship';
         let copy = (mode === 'copy');
         let e = (window.confirm as Any).buyDialogShell(ship, {
@@ -2041,7 +2042,7 @@ return {
        copy is re-opened exactly as an edit is. Deliberately not a second showBulkEdit copy - the
        two would have to be kept in step over the quantity field, every enhancement widget and the
        cost plumbing. */
-    showBuyBulk: function showBuyBulk(this: Any, ship?: Any, callback?: Any, existing?: Any, mode?: Any) {
+    showBuyBulk: function showBuyBulk(this: Any, ship: Ship, callback?: Any, existing?: Any, mode?: Any) {
         let copy = (mode === 'copy');
         let e = (window.confirm as Any).buyDialogShell(ship, {
             bulk: true,
@@ -3320,7 +3321,7 @@ return {
 
     // Dock dialog from a ship's own "Enter Hangar" button: one row per eligible bay, mutually
     // exclusive. Unchecking the queued one un-declares the dock.
-    bayShipDock: function bayShipDock(ship?: Any) {
+    bayShipDock: function bayShipDock(ship: Ship) {
         if (!ship || typeof window.findEligibleBaysForShipDock !== 'function') return;
         let choices: Any[] = [];   // { carrier, bay }
         window.findEligibleBaysForShipDock(ship).forEach(function (c: Any) {
@@ -5412,7 +5413,7 @@ return {
         //to be re-queued) are treated as reclaimable — they get stripped via
         //stripFlightFromCarrier before the new push. Other pending orders on
         //THIS carrier (not in the dialog) stay committed.
-        function checkCustomFighterAggregate(carrier?: Any, rows?: Any) {
+        function checkCustomFighterAggregate(carrier: Ship, rows?: Any) {
             let demand = new Map();
             let inDialog = new Set();
             rows.forEach(function ($row: Any) {
@@ -6060,7 +6061,7 @@ return {
         //Pending deploy-start orders for OTHER carriers don't affect this
         //carrier's cap; orders queued elsewhere on THIS carrier (from prior
         //unchecked rows) are treated as reclaimable (will be un-queued).
-        function checkCustomFighterAggregate(carrier?: Any, rows?: Any) {
+        function checkCustomFighterAggregate(carrier: Ship, rows?: Any) {
             let demand = new Map();      //customFtrName → fighters being docked here
             rows.forEach(function ($row: Any) {
                 if (!$row.find('.deployDockCheck').is(':checked')) return;
@@ -6198,7 +6199,7 @@ return {
     hBlasterTransferList: function hBlasterTransferList(this: Any, shooter?: Any, weapon?: Any, initialTarget?: Any, callback?: Any, preselect?: Any, lockInfo?: Any, opts?: Any) {
         let transferLocked = !!(lockInfo && lockInfo.locked);
         let showWeaponId = !!(opts && opts.showWeaponId);
-        function isHcvPlus(ship?: Any) {
+        function isHcvPlus(ship: Ship) {
             return (parseInt(ship.shipSizeClass, 10) || 0) >= 2;
         }
         // Rounded hit chance for this Blaster vs a target (raking → no called shot,

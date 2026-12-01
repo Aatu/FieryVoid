@@ -7,6 +7,7 @@
 // time. The generated interface lists its fields and methods; tightening those types is later work.
 import { mathlib } from '../../mathlib';
 import type { HexCoord } from '../../types/geometry';
+import type { Ship } from '../../model/ship';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
@@ -1264,7 +1265,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         if (!window.gamedata.showLoS) this.showShipTooltip(visibleShips, payload, null, true);
     };
 
-    PhaseStrategy.prototype.onMouseOverShip = function (this: PhaseStrategy, ship: Any, payload: Any) {
+    PhaseStrategy.prototype.onMouseOverShip = function (this: PhaseStrategy, ship: Ship, payload: Any) {
 
         if (window.gamedata.showLoS) mathlib.showLoS(this._startHexRuler, payload.hex);
 

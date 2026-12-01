@@ -13,6 +13,9 @@
 //   --suggest       for each declaration annotated `Any`, the properties used on THAT variable (scope-resolved
 //                   to the innermost function declaring the name) and a suggested type from RULES below
 //   --json FILE     with --suggest: write [{file, start, end, name, props, type}] for apply-types.mjs
+//   --pages LIST    only files of these pages (game,lobby,both,support; support = not in ported.json)
+//   --props-json F  write {prop: {reads, writes, calls, owners, pages}} (for draft-interface.mjs)
+//   --rules FILE    extra --suggest rules, tried first: [{type, from, all: [...], any: [...]}] (see RULES)
 //
 // A use is `name.prop` or `name?.prop` where `name` is an identifier matching the regex; `this.name.prop` is
 // counted under `this.name`. Computed access (`name[x]`) is counted as `[]`. A write is an assignment or ++/--
@@ -36,6 +39,9 @@ const where = opt('--where');
 const showFiles = args.includes('--files');
 const showDecls = args.includes('--decls');
 const suggest = args.includes('--suggest');
+const pageFilter = opt('--pages') ? new Set(opt('--pages').split(',')) : null; // game,lobby,both,support
+const propsJson = opt('--props-json');
+const rulesFile = opt('--rules');
 const jsonOut = opt('--json');
 
 // Page of each TS file, from ported.json (legacy client/X.js -> client-ts/X.ts).
@@ -90,6 +96,7 @@ for (const full of tsFiles(TS_DIR)) {
     fileCount++;
     const starts = lineStarts(src);
     const page = pageTag(rel);
+    if (pageFilter && !pageFilter.has(page)) continue;
 
     const scopes = [{ names: new Map() }]; // innermost last; names: name -> decl record (for --suggest)
     const addDecl = (idNode, kind, scope = scopes[scopes.length - 1], afterOptional = false) => {
@@ -167,6 +174,12 @@ const RULES = [
     { type: 'Cube', from: 'model/hexagon/Cube', any: ['toOffset', 'getNeighbours', 'add', 'subtract', 'scale', 'round', 'distanceTo', 'moveToDirection', 'equals'], all: ['x', 'y', 'z', 'toOffset', 'getNeighbours', 'add', 'subtract', 'scale', 'round', 'distanceTo', 'moveToDirection', 'equals', 'getFacing', 'clone'] },
     { type: 'Point', from: 'types/geometry', any: ['x', 'y'], all: ['x', 'y'] },
 ];
+if (rulesFile) RULES.unshift(...JSON.parse(fs.readFileSync(rulesFile, 'utf8')));
+if (propsJson) {
+    const o = {};
+    for (const [p, r] of props) o[p] = { reads: r.reads, writes: r.writes, calls: r.calls, owners: [...r.owners].sort(), pages: [...r.pages].sort() };
+    fs.writeFileSync(propsJson, JSON.stringify(o, null, 1));
+}
 if (suggest) {
     const out = [];
     for (const d of decls.get('Any') ?? []) {

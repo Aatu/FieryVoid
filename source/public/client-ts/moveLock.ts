@@ -1,5 +1,6 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Ship } from './model/ship';
 type Any = any;
 
 /*==========================================================================
@@ -40,7 +41,7 @@ return {
 	/* ============================== THE LOCK ============================== */
 
 	/* Index in ship.movement of the last locked row - this turn's last lock-type row, in the Movement phase - or -1. */
-	lockIndex: function lockIndex(ship?: Any) {
+	lockIndex: function lockIndex(ship: Ship) {
 		if (!ship || !ship.movement || !window.gamedata || Number(window.gamedata.gamephase) !== 2) return -1;
 		for (let i = ship.movement.length - 1; i >= 0; i--) {
 			let move = ship.movement[i];
@@ -50,7 +51,7 @@ return {
 	},
 
 	//What deleteMove and deleteSpeedChange ask, through isLastMoveFinal: is the row they would remove a locked one?
-	isLastRowLocked: function isLastRowLocked(ship?: Any) {
+	isLastRowLocked: function isLastRowLocked(ship: Ship) {
 		if (!ship || !ship.movement || !ship.movement.length) return false;
 		let index = window.moveLock.lockIndex(ship);
 		return index >= 0 && ship.movement.length - 1 <= index;
