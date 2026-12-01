@@ -33,7 +33,7 @@ description: How to port the next batch of FieryVoid's legacy browser client (so
 8. **Run** `yarn typecheck`, `yarn test`, `yarn build` (Node in `~/.local/node/bin`; the build rewrites `client-ts/dist/` and the ts-mode bundles, which are committed). The normal legacy bundles must not change.
 9. **Browser check**, see below.
 10. **Write it up:** one line in the plan's Phase 3 list (and status numbers, next candidates); a full entry in `TYPESCRIPT_CLIENT_LOG.md` (what was special, tests, mutation numbers, browser check); dubious legacy code appended to `TYPESCRIPT_CLIENT_REFACTOR.md` (record, never fix in the port).
-11. **Commit** once the batch is done (typecheck, tests, build and browser check pass, write-up done): one commit per batch on `aava-new-client`, including the rebuilt `client-ts/dist/` and ts-mode bundles. No need to ask first (the user's standing OK, 2026-11-29). Before committing, make sure no subagent is still running and no mutation is left applied. Don't push unless asked (pushing needs the user's OK each time, 2026-11-29).
+11. **Commit** once the batch is done (typecheck, tests, build and browser check pass, write-up done): one commit per batch on `aava-new-client`, including the rebuilt `client-ts/dist/` and ts-mode bundles. No need to ask first (the user's standing OK, 2026-11-29). Before committing, make sure no subagent is still running and no mutation is left applied. Then push `aava-new-client`, also without asking (the user's standing OK, 2026-12-01).
 
 ## Comparison tests
 - Legacy side: `createLegacyWorld(files, globals)` runs the real legacy files in a `vm` sandbox. TS side: `loadPortedFiles(files, window)` (or a fresh target object). Same seeded inputs into both; compare with `outcome()`/`toPlain()`, including thrown errors, `for...in` keys and function names.
@@ -61,7 +61,7 @@ Goal: replace `Any` with types built from what the client reads, checked against
 4. **Draft:** `draft-interface.mjs NAME props.json survey.json 'root[]' ...`; write the interface in `types/<area>.ts` (data) or next to its constructor (methods), with the session's escape hatch `[field: string]: Any; // SESSION ESCAPE HATCH: removed before commit`.
 5. **Apply:** a `--rules` file built from the interface's own field list (every used property must be on the type, at least one distinctive), `harvest.mjs ... --suggest --rules R --json S`, `apply-types.mjs S`.
 6. **Fix** what `yarn typecheck` reports, by the decision rules below; remove the escape hatch; fix again (usually fields the type's own methods use through `this`); `yarn test`, `yarn build` (dist JS must stay byte-identical; a source map may change).
-7. **Write up:** the plan's Phase 2 progress line, a log entry, `TYPESCRIPT_CLIENT_TYPES.md` for oddities (with matching `// TYPE-ODDITY:` comments), both `Any` counts before/after. Commit; push only when asked.
+7. **Write up:** the plan's Phase 2 progress line, a log entry, `TYPESCRIPT_CLIENT_TYPES.md` for oddities (with matching `// TYPE-ODDITY:` comments), both `Any` counts before/after. Commit and push (no need to ask).
 
 Decision rules (types never change behaviour; code lines change only by annotations and `as` casts):
 - **Field types** come from the data: kinds as seen (`number | string` when both occur); a field either half always carries is required. A server object usually has two halves (the class blueprint and per-instance JSON, merged by the constructor): required if either half always has it; the per-instance JSON wins where both have it.
