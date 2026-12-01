@@ -4,7 +4,7 @@ Port the FieryVoid browser client (the code loaded by `game.php` and `gamelobby.
 
 - **Branch:** `aava-new-client`
 - **Started:** 2026-11-27
-- **Status:** Phase 0 done. Swap plumbing done. 146 files ported (as of 2026-11-30), about 91% of the in-scope script files and about 86% of the lines (97.7k of the 113k lines; counted since batch 10 as the lines in the client scripts game.php and gamelobby.php load, vendored `client/lib` excluded; earlier figures were rougher). The big files are still ahead. The batch list is in section 5, Phase 3. Game-data fixtures (Phase 1) are waiting for test games from melkorium.
+- **Status:** Phase 0 done. Swap plumbing done. 147 files ported (as of 2026-12-01), about 92% of the in-scope script files and about 93% of the lines (105k of the 113k lines; counted since batch 10 as the lines in the client scripts game.php and gamelobby.php load, vendored `client/lib` excluded; earlier figures were rougher). The big files are still ahead. The batch list is in section 5, Phase 3. Game-data fixtures (Phase 1) are waiting for test games from melkorium.
 
 ---
 
@@ -175,16 +175,17 @@ Finished batches (details in `TYPESCRIPT_CLIENT_LOG.md`):
 - [x] Batch 44 (2026-11-30): the five officer pickers (`UI/fighterMissionPicker.js`, `analystPicker.js`, `electricianPicker.js`, `luckyPicker.js`, `warLeaderPicker.js`), `UI/replayUI.js`, `UI/botPanel.js`, `UI/moveTooltip.js`, `windowevents.js` (game).
 - [x] Batch 45 (2026-11-30): `UI/docViewer.js`, `UI/scenarioCard.js`, `savedFleets.js` (game and lobby).
 - [x] Batch 46 (2026-11-30): `lobbyEnhancements.js`, `buyHelp.js`, `UI/mapPreview.js` (lobby).
+- [x] Batch 47 (2026-12-01): `gamelobby.js` (7.3k lines, lobby), in one port with three range-split comparison tests; the first lobby browser check.
 
 - Skipped on purpose:
   - `client/helper.js` is dead: every `<script>` tag for it is commented out.
   - `client/lib/seedRandom.js` is vendored third-party code (David Bau's seedrandom 2.2) that patches `Math.seedrandom`. Leave it legacy, or later replace it with the npm package after checking the random sequences match (they drive animations).
 - The `shipManager` namespaces are all ported (batches 16-19). `nebula.js` and `emStorm.js` mirror server rules over game data, so port them with the real-game fixtures.
-- [ ] Next candidates (2026-11-30, after batch 46: 1 file, 7.0k lines left): `gamelobby.js`, lobby only - split it over two or three batches by line range (as weaponManager.js was, batch 34), with the user signed in to the local lobby for the browser checks (batches 45 and 46 were not browser-checked on the lobby for lack of a login). Check each manager's load-time needs (the load-order rule) and who calls it as `X.call(this`. Testing balance (agreed 2026-11-29): one seeded comparison test per file, about 5 mutations aimed at the hand edits for mechanical ports, full mutation checks only where the port restructures code; class-specific logic the generic harness can't reach gets a targeted test (batch 27).
+- [ ] Next candidates (2026-12-01, after batch 47): the Phase 3 script list is done apart from `nebula.js` and `emStorm.js` (waiting for real-game fixtures, above). Next by the plan: the types track (`TYPESCRIPT_CLIENT_TYPES.md`, one type per session, harvested from client usage), then Phase 4. Lobby browser checks: log in to the local site as player1 (test password) and use lobby game 4551. Testing balance (agreed 2026-11-29): one seeded comparison test per file, about 5 mutations aimed at the hand edits for mechanical ports, full mutation checks only where the port restructures code; class-specific logic the generic harness can't reach gets a targeted test (batch 27).
 - [ ] `model/`: base systems (`ship`, `shipSystem`, `systemFactory`, `EdfNetLinks` done in batch 20).
 - [ ] `systemFactory` registry and dropping the empty classes. Port the about 190 classes with real behaviour.
 - [ ] Managers: `ships`, `systems`, `power`, `ew`, `movement`, `weaponManager`, `criticals`, `damage`, `officers` …
-- [ ] Lobby logic: `gamelobby`, `buyHelp`, `lobbyEnhancements`, `savedFleets`.
+- [x] Lobby logic: `gamelobby`, `buyHelp`, `lobbyEnhancements`, `savedFleets` (batches 45-47).
 - [ ] Each file is guarded by comparison tests before the next one starts.
 
 ### Phase 4: UI and renderer

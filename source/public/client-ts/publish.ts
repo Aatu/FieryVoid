@@ -142,6 +142,7 @@ import { createMineSweep } from './mineSweep';
 import { createCombatLog, registerCombatLogBootstrap } from './combatLog';
 import { createSavedOrders, registerSavedOrdersBootstrap } from './savedOrders';
 import { createGamedata } from './gamedata';
+import { createGamelobby, createAnimation as createLobbyAnimation, registerGamelobbyBootstrap } from './gamelobby';
 import { createOfficers } from './officers';
 import { createWeaponManager, _showHitChanceTooltip, _hideHitChanceTooltip } from './weaponManager';
 import { createShipMovement } from './movement';
@@ -598,6 +599,14 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/model/EdfNetLinks.js': (target) => { target.EdfNetLinks = createEdfNetLinks(); },
     // Game page only (batch 29). Plain object literals in legacy; nothing they touch runs while loading.
     // Both pages (batch 37). The legacy file also added a visibilitychange listener while loading.
+    // Lobby only (batch 47): gamelobby.js defined the lobby's window.gamedata and a stub window.animation, then registered
+    // a jQuery ready handler (the React ship-window / system-info bootstrap).
+    'client/gamelobby.js': (target) => {
+        target.gamedata = createGamelobby();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        target.animation = createLobbyAnimation() as any;
+        registerGamelobbyBootstrap();
+    },
     'client/ajaxInterface.js': (target) => {
         target.ajaxInterface = createAjaxInterface();
         registerAjaxInterfaceBootstrap();

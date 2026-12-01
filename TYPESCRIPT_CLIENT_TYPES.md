@@ -4,4 +4,4 @@ The types are built from how the old client USES the data (TYPESCRIPT_CLIENT_PLA
 
 Possible bugs, bad patterns and illogical code go to TYPESCRIPT_CLIENT_REFACTOR.md instead. Append only; don't read this file otherwise.
 
-*(No entries yet: the types track starts after the lobby.)*
+- gamelobby.ts: gamelobby.php's inline-script lexicals `cachedFleets`, `fleetDropdownList`, `fleetDropdownButton` are ambient `declare`s typed `Any` (`// TYPE-ODDITY:` at the top of the file); `slot.lastphase` arrives as a number or a string (compared with `>= "-2"`).

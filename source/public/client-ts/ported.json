@@ -1256,6 +1256,7 @@
         ]
     },
     "lobby": {
+        "client/gamelobby.js": ["gamedata", "animation"],
         "client/ajaxInterface.js": ["ajaxInterface"],
         "client/lobbyEnhancements.js": ["lobbyEnhancements"],
         "client/uiEventRelay.js": [
