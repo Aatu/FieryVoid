@@ -16,6 +16,7 @@
 type Any = any;
 
 import type { EWEntry, MovementEntry } from './entries';
+import type { PreBattleDamage } from './preBattleDamage';
 import type { ShipSystem } from '../model/shipSystem';
 import { valuesOf } from '../model/accessors';
 
@@ -169,10 +170,10 @@ export interface ShipData {
     pendingDeployDock?: Any;
     pendingLcvDeployDock?: Any;
     officerTransfers?: Any;
-    preBattleDamage?: Any;
-    preBattleCritDesc?: Any;
-    preBattleCritSeen?: Any;
-    preBattleHealthSeen?: Any;
+    preBattleDamage?: PreBattleDamage; // TYPE-ODDITY: `[]` when empty (PHP array()); see types/preBattleDamage.ts
+    preBattleCritDesc?: Record<string, string>; // critical class => description (a loaded fleet's critDesc)
+    preBattleCritSeen?: Record<string, string[]>; // "bucket:ref" => critical classes once offered (battleDamage.critMemory)
+    preBattleHealthSeen?: Record<string, number>; // "bucket:ref" => remembered remaining health (battleDamage.rememberHealth)
     shuntSplit?: Any;
     troopEnh?: boolean; // lobbyEnhancements' troop marker; officers.ts also clears it in game
     systemEnhancementOffers?: Any;

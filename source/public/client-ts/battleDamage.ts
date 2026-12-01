@@ -35,6 +35,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship, ShipBlueprint } from './model/ship';
 import type { CriticalEntry, DamageEntry } from './types/entries';
+import type { CritCatalogue, CritCountMap, CritMeta, PreBattleBucket, PreBattleBucketName, PreBattleDamage, PreBattleEntry } from './types/preBattleDamage';
 import { valuesOf } from './model/accessors';
 import type { ShipSystem } from './model/shipSystem';
 type Any = any;
@@ -71,7 +72,7 @@ return {
 
 	/* bucket name => kind. THE list every loop walks, so a fourth kind is one line here.
 	   Mirrors PreBattleDamage::BUCKETS. */
-	BUCKETS: { sys: 0, ftr: 1, mne: 2 } as Any,
+	BUCKETS: { sys: 0, ftr: 1, mne: 2 } as Record<PreBattleBucketName, number>,
 
 	/* PARAM-CARRYING CRITICALS. MIRRORS PreBattleDamage::$paramCriticals in PHP - add or
 	   remove a class in BOTH, exactly like the deny list below.
@@ -89,7 +90,7 @@ return {
 	   here. `max` bounds the editor; the server clamps to MAX_CRIT_PARAM regardless. */
 	PARAM_CRITICALS: {
 		DamageReductionReduced: { label: 'Damage reduction reduced by', max: 100 }
-	} as Any,
+	} as Record<string, { label: string; max: number }>,
 
 	/* ⭐ PER-CLASS CRITICAL LIMITS. MIRRORS PreBattleDamage::$critLimits in PHP - edit
 	   BOTH, exactly like the deny list. Anything not named here may be carried up to
@@ -124,16 +125,16 @@ return {
 		OutputHalved: 1,
 		OutputHalvedOneTurn: 1,
 		DamageReductionReduced: 1
-	} as Any,
+	} as Record<string, number>,
 
 	/* How many of this critical one damage target may carry. The catalogue's `meta` (when
 	   it has been fetched for this ship class) is authoritative - it is built from the PHP
 	   table - and CRIT_LIMITS is the offline mirror used before it arrives. */
-	critLimit: function critLimit(type?: Any) {
+	critLimit: function critLimit(type?: Any): number {
 		let meta = window.battleDamage.critMeta(type);
 		if (meta && meta.limit > 0) return meta.limit;
 		let limit = window.battleDamage.CRIT_LIMITS[type];
-		return (limit > 0) ? limit : window.battleDamage.MAX_CRIT_COUNT;
+		return (limit !== undefined && limit > 0) ? limit : window.battleDamage.MAX_CRIT_COUNT;
 	},
 
 	isParamCritical: function isParamCritical(type?: Any) {
@@ -161,7 +162,7 @@ return {
 	        critDesc has never heard of it and the row read as `OutputReduced1` instead of
 	        "Output altered by -1" (user report 2026-08-08).
 	     3. the raw class name, which is what SystemInfo falls back to as well. */
-	critLabel: function critLabel(type?: Any, critDesc?: Any, param?: Any) {
+	critLabel: function critLabel(type?: Any, critDesc?: Any, param?: Any): string {
 		let spec = window.battleDamage.PARAM_CRITICALS[type];
 		if (spec) return spec.label + ' ' + (parseInt(param, 10) || 0);
 		if (critDesc && critDesc[type]) return critDesc[type];
@@ -211,7 +212,7 @@ return {
 		//momentary combat effect that is neither forInfo nor self-expiring, so nothing
 		//generic catches it - one exchange of fire, not a campaign
 		'tmphitreduction'
-	] as Any,
+	] as string[],
 
 	/* Is this critical INSTANCE a temporary one - in effect for a single turn and then
 	   gone? Mirrors PreBattleDamage::isTransientCriticalType, but measured off the live
@@ -241,8 +242,8 @@ return {
 	        static REGEN, so a shield projection went dark with its section on any tree
 	        whose bundle had not been rebuilt (user report 2026-08-08). Reading it here
 	        makes the preview right regardless of the bundle's age. */
-	catalogues: {} as Any,
-	catalogueRequests: {} as Any,
+	catalogues: {} as Record<string, CritCatalogue>,
+	catalogueRequests: {} as Record<string, boolean>,
 
 	/* {critClass: meta} flattened across every catalogue fetched so far. Every catalogue
 	   carries the same global `meta`, so a per-class question does not need to know which
@@ -252,14 +253,14 @@ return {
 	   ⚠️ INVARIANT: loadCatalogue below is the ONLY thing that writes `catalogues`, and it
 	   fills this in the same breath. Anything that ever populates `catalogues` by another
 	   route must fill this too, or critMeta will not see it. */
-	critMetaIndex: {} as Any,
+	critMetaIndex: {} as Record<string, CritMeta>,
 
 	catalogueKey: function catalogueKey(ship: ShipBlueprint) {
 		if (!ship || !ship.phpclass) return null;
 		return ship.phpclass + '/' + (ship.flight ? (parseInt(ship.flightSize, 10) || 1) : 1);
 	},
 
-	catalogueFor: function catalogueFor(ship: ShipBlueprint) {
+	catalogueFor: function catalogueFor(ship: ShipBlueprint): CritCatalogue | null {
 		let key = window.battleDamage.catalogueKey(ship);
 		return key ? (window.battleDamage.catalogues[key] || null) : null;
 	},
@@ -268,7 +269,7 @@ return {
 	   caller can re-render exactly once; already-cached is a synchronous no-op returning
 	   the catalogue. Failures are cached as an EMPTY catalogue so a broken endpoint costs
 	   one request per ship class, not one per menu open. */
-	loadCatalogue: function loadCatalogue(ship: ShipBlueprint, onLoaded?: Any) {
+	loadCatalogue: function loadCatalogue(ship: ShipBlueprint, onLoaded?: Any): CritCatalogue | null {
 		let key = window.battleDamage.catalogueKey(ship);
 		if (!key) return null;
 		if (window.battleDamage.catalogues[key]) return window.battleDamage.catalogues[key];
@@ -296,7 +297,7 @@ return {
 
 	/* {label, limit, param, transient} for one critical class, from whichever catalogue
 	   has been fetched (they all carry the same global `meta`). */
-	critMeta: function critMeta(type?: Any) {
+	critMeta: function critMeta(type?: Any): CritMeta | null {
 		return type ? (window.battleDamage.critMetaIndex[type] || null) : null;
 	},
 
@@ -310,7 +311,7 @@ return {
 	   this system can do in its own right. Replacing was the first implementation and it
 	   was wrong in the obvious way: ticking "All" on a weapon HID Gun Lost and Turret
 	   jammed, the two effects most worth authoring there (user report 2026-08-08). */
-	offerableCriticals: function offerableCriticals(ship: Ship, kind?: Any, ref?: Any, all?: Any) {
+	offerableCriticals: function offerableCriticals(ship: ShipBlueprint, kind?: Any, ref?: Any, all?: Any): string[] {
 		let catalogue = window.battleDamage.catalogueFor(ship);
 		if (!catalogue) return [];
 
@@ -369,16 +370,17 @@ return {
 	   Normalise the payload itself, then its two buckets: ordinary-ship system ids start at
 	   0 (BaseShip::addSystem uses sizeof($systems)), so a bucket whose keys run 0,1,2… comes
 	   back from PHP as an array too. */
-	get: function get(ship: Ship) {
+	get: function get(ship: ShipBlueprint): PreBattleDamage {
 		if (!ship) return {};
 		if (!ship.preBattleDamage || typeof ship.preBattleDamage !== 'object'
 			|| Array.isArray(ship.preBattleDamage)) {
 			ship.preBattleDamage = window.battleDamage.toPlainObject(ship.preBattleDamage);
 		}
-		Object.keys(window.battleDamage.BUCKETS).forEach(function (bucketName) {
-			if (Array.isArray(ship.preBattleDamage[bucketName])) {
-				ship.preBattleDamage[bucketName] =
-					window.battleDamage.toPlainObject(ship.preBattleDamage[bucketName]);
+		(Object.keys(window.battleDamage.BUCKETS) as PreBattleBucketName[]).forEach(function (bucketName) {
+			let payload = ship.preBattleDamage as PreBattleDamage; // TS-ONLY: set just above; the closure loses the narrowing
+			if (Array.isArray(payload[bucketName])) {
+				payload[bucketName] =
+					window.battleDamage.toPlainObject(payload[bucketName]);
 			}
 		});
 		return ship.preBattleDamage;
@@ -387,7 +389,7 @@ return {
 	/* Array (or anything else) -> plain object, keyed by index, holes dropped. Named
 	   properties already hanging off an array are carried across too, so calling this on a
 	   payload that has ALREADY been written to in memory loses nothing. */
-	toPlainObject: function toPlainObject(value?: Any) {
+	toPlainObject: function toPlainObject(value?: Any): Record<string, Any> {
 		let out: Any = {};
 		if (!value || typeof value !== 'object') return out;
 
@@ -401,12 +403,12 @@ return {
 	},
 
 	/* Read-only peek — never creates the object (so isEmpty tests stay side-effect free). */
-	peek: function peek(ship: ShipBlueprint) {
+	peek: function peek(ship: ShipBlueprint): PreBattleDamage | null {
 		return (ship && ship.preBattleDamage && typeof ship.preBattleDamage === 'object')
 			? ship.preBattleDamage : null;
 	},
 
-	bucketName: function bucketName(kind?: Any) {
+	bucketName: function bucketName(kind?: Any): PreBattleBucketName {
 		if (kind === window.battleDamage.KIND_FIGHTER || kind === 'ftr') return 'ftr';
 		if (kind === window.battleDamage.KIND_MINE || kind === 'mne') return 'mne';
 		return 'sys';
@@ -417,7 +419,7 @@ return {
 			&& parseInt(ref, 10) === window.battleDamage.REF_FLIGHT;
 	},
 
-	getEntry: function getEntry(ship: Ship, kind?: Any, ref?: Any) {
+	getEntry: function getEntry(ship: ShipBlueprint, kind?: Any, ref?: Any): PreBattleEntry | null {
 		//The flight-wide critical target is SYNTHETIC - it has no bucket entry of its own,
 		//it is the union of what the ordinals carry (see REF_FLIGHT).
 		if (window.battleDamage.isFlightRef(kind, ref)) return window.battleDamage.flightCritEntry(ship);
@@ -438,20 +440,20 @@ return {
 	   about what the flight is carrying. Editing then levels them (see setFlightCriticals) -
 	   which is the trade the one-section layout makes, and is what "apply to the flight"
 	   has to mean when the lobby draws a flight as a single card. */
-	flightCritEntry: function flightCritEntry(ship: Ship) {
+	flightCritEntry: function flightCritEntry(ship: ShipBlueprint): PreBattleEntry | null {
 		let size = parseInt(ship && ship.flightSize, 10) || 0;
 		let entry: Any = { c: {}, p: {} };
 
 		for (let ordinal = 1; ordinal <= size; ordinal++) {
 			let each = window.battleDamage.getEntry(ship, window.battleDamage.KIND_FIGHTER, ordinal) || {};
 			for (let type in (each.c || {})) {
-				if (!each.c.hasOwnProperty(type)) continue;
-				let count = parseInt(each.c[type], 10) || 0;
+				if (!(each.c as CritCountMap).hasOwnProperty(type)) continue; // the loop runs only when each.c is set
+				let count = parseInt((each.c as CritCountMap)[type], 10) || 0;
 				if (count > (entry.c[type] || 0)) entry.c[type] = count;
 			}
 			for (let ptype in (each.p || {})) {
-				if (!each.p.hasOwnProperty(ptype)) continue;
-				let param = parseInt(each.p[ptype], 10) || 0;
+				if (!(each.p as CritCountMap).hasOwnProperty(ptype)) continue; // the loop runs only when each.p is set
+				let param = parseInt((each.p as CritCountMap)[ptype], 10) || 0;
 				if (param > (entry.p[ptype] || 0)) entry.p[ptype] = param;
 			}
 		}
@@ -464,7 +466,7 @@ return {
 	/* Write one critical map to EVERY fighter in the flight, through the ordinary
 	   per-ordinal door so the clamps, the deny list and the param collapse all still
 	   apply. Each ordinal's damage is preserved (setCriticals only ever touches c/p). */
-	setFlightCriticals: function setFlightCriticals(ship: Ship, critMap?: Any, paramMap?: Any) {
+	setFlightCriticals: function setFlightCriticals(ship: ShipBlueprint, critMap?: Any, paramMap?: Any): PreBattleEntry | null {
 		let size = parseInt(ship && ship.flightSize, 10) || 0;
 		for (let ordinal = 1; ordinal <= size; ordinal++) {
 			window.battleDamage.setCriticals(ship, window.battleDamage.KIND_FIGHTER, ordinal, critMap, paramMap);
@@ -475,7 +477,7 @@ return {
 	/* Merge {d, k} into an entry, PRESERVING any criticals it already carries.
 	   Pass d = 0 and k = 0 to clear the damage half. An entry left with nothing at
 	   all is removed, and an empty bucket with it. */
-	setEntry: function setEntry(ship: Ship, kind?: Any, ref?: Any, patch?: Any) {
+	setEntry: function setEntry(ship: ShipBlueprint, kind?: Any, ref?: Any, patch?: Any): PreBattleEntry {
 		let payload = window.battleDamage.get(ship);
 		let bucketName = window.battleDamage.bucketName(kind);
 		let bucket = payload[bucketName] || (payload[bucketName] = {});
@@ -514,14 +516,14 @@ return {
 
 	   MIRRORS PreBattleDamage::$indestructibleSystems - the server is the boundary that
 	   enforces, this copy stops the editor offering what the server would clamp. EDIT BOTH. */
-	INDESTRUCTIBLE_SYSTEMS: ['reactor', 'SubReactorUniversal'] as Any,
+	INDESTRUCTIBLE_SYSTEMS: ['reactor', 'SubReactorUniversal'] as string[],
 
 	isIndestructible: function isIndestructible(system: ShipSystem | null) {
 		return Boolean(system)
 			&& window.battleDamage.INDESTRUCTIBLE_SYSTEMS.indexOf((system as ShipSystem).name) !== -1; // Boolean(system) checked first
 	},
 
-	systemById: function systemById(ship: Ship, systemid?: Any) {
+	systemById: function systemById(ship: ShipBlueprint, systemid?: Any) {
 		if (!ship || !ship.systems) return null;
 		for (const system of valuesOf(ship.systems)) {
 			if (system && system.id == systemid) return system;
@@ -531,7 +533,7 @@ return {
 
 	/* The one write point for per-system damage, so an indestructible system cannot be
 	   killed by any route into it - the menu's Destroy tick, typing 0, or wheeling down. */
-	setSystem: function setSystem(ship: Ship, systemid?: Any, entry?: Any) {
+	setSystem: function setSystem(ship: ShipBlueprint, systemid?: Any, entry?: Any): PreBattleEntry {
 		let system = window.battleDamage.systemById(ship, systemid);
 
 		if (window.battleDamage.isIndestructible(system)) {
@@ -551,7 +553,7 @@ return {
 	   that - it is freely editable in the lobby, and Part 2's in-game save records only
 	   the SURVIVING craft. So damage caps one point short of the fighter's structure and
 	   `k` is forced off; the PHP twin (PreBattleDamage::sanitise) does the same. */
-	setFighter: function setFighter(ship: Ship, ordinal?: Any, entry?: Any) {
+	setFighter: function setFighter(ship: ShipBlueprint, ordinal?: Any, entry?: Any): PreBattleEntry {
 		let cap = Math.max(0, window.battleDamage.fighterMaxHealth(ship) - 1);
 		let patch: Any = { k: 0 };
 		if (entry && entry.hasOwnProperty('d')) {
@@ -565,7 +567,7 @@ return {
 	 * ---------------------------------------------------------------- */
 
 	/* How many mines this one lobby object stands for. */
-	mineCount: function mineCount(ship: Ship) {
+	mineCount: function mineCount(ship: ShipBlueprint) {
 		if (!ship || !ship.mine) return 0;
 		let count = parseInt(ship.bulkBuy, 10);
 		return (count > 0) ? count : 1;
@@ -574,7 +576,7 @@ return {
 	/* The only system on a mine that takes damage. Duck-typed on `name`, never
 	   `instanceof Structure`: lobby fleet ships are jQuery.extend clones with no
 	   prototype chain left. */
-	mineStructure: function mineStructure(ship: Ship) {
+	mineStructure: function mineStructure(ship: ShipBlueprint) {
 		if (!ship || !ship.systems) return null;
 		for (const system of valuesOf(ship.systems)) {
 			if (system && system.name === 'structure') return system;
@@ -582,21 +584,21 @@ return {
 		return null;
 	},
 
-	mineMaxHealth: function mineMaxHealth(ship: Ship) {
+	mineMaxHealth: function mineMaxHealth(ship: ShipBlueprint) {
 		let structure = window.battleDamage.mineStructure(ship);
 		return structure ? structure.maxhealth : 0;
 	},
 
 	/* Remaining structure of mine #ordinal. Like a fighter it floors at 1: a mine you lost
 	   is one fewer in the bulk, not a wreck with 0 structure. */
-	mineHealth: function mineHealth(ship: Ship, ordinal?: Any) {
+	mineHealth: function mineHealth(ship: ShipBlueprint, ordinal?: Any) {
 		let max = window.battleDamage.mineMaxHealth(ship);
 		let entry = window.battleDamage.getEntry(ship, window.battleDamage.KIND_MINE, ordinal);
 		if (!entry) return max;
 		return Math.max(0, max - (parseInt(entry.d, 10) || 0));
 	},
 
-	setMine: function setMine(ship: Ship, ordinal?: Any, entry?: Any) {
+	setMine: function setMine(ship: ShipBlueprint, ordinal?: Any, entry?: Any): PreBattleEntry {
 		let cap = Math.max(0, window.battleDamage.mineMaxHealth(ship) - 1);
 		let patch: Any = { k: 0 };
 		if (entry && entry.hasOwnProperty('d')) {
@@ -606,7 +608,7 @@ return {
 	},
 
 	/* {remaining, total, size} across every mine in the bulk, for the window's caption. */
-	mineSummary: function mineSummary(ship: Ship) {
+	mineSummary: function mineSummary(ship: ShipBlueprint) {
 		let size = window.battleDamage.mineCount(ship);
 		let max = window.battleDamage.mineMaxHealth(ship);
 		let summary = { remaining: max * size, total: max * size, size: size };
@@ -623,7 +625,7 @@ return {
 	   {d}, so copying it wholesale copies exactly what the row shows.
 	   The FIGHTER menu deliberately does NOT use this: since criticals there are authored
 	   for the whole flight at once (REF_FLIGHT), its propagate copies damage only. */
-	setWholeEntry: function setWholeEntry(ship: Ship, kind?: Any, ref?: Any, entry?: Any) {
+	setWholeEntry: function setWholeEntry(ship: ShipBlueprint, kind?: Any, ref?: Any, entry?: Any): PreBattleEntry | null {
 		let payload = window.battleDamage.get(ship);
 		let bucketName = window.battleDamage.bucketName(kind);
 		let key = String(ref);
@@ -638,7 +640,7 @@ return {
 
 		let bucket = payload[bucketName] || (payload[bucketName] = {});
 		bucket[key] = JSON.parse(JSON.stringify(entry));
-		return bucket[key];
+		return bucket[key] as PreBattleEntry; // just assigned
 	},
 
 	/* Writes the `c` (and `p`) keys — the ONE door criticals enter a payload by on the
@@ -649,7 +651,7 @@ return {
 	   paramMap = {critClass: int} for the PARAM_CRITICALS classes only. A param class
 	   with no usable param is dropped: its magnitude IS the effect, so storing it at 0
 	   would carry a wound that does nothing. */
-	setCriticals: function setCriticals(ship: Ship, kind?: Any, ref?: Any, critMap?: Any, paramMap?: Any) {
+	setCriticals: function setCriticals(ship: ShipBlueprint, kind?: Any, ref?: Any, critMap?: Any, paramMap?: Any): PreBattleEntry | null {
 		//The flight-wide target fans out to every ordinal (REF_FLIGHT). Done here rather
 		//than in the menu so the ONE door criticals enter a payload by stays one door.
 		if (window.battleDamage.isFlightRef(kind, ref)) {
@@ -716,7 +718,7 @@ return {
 	   constructSavedShips copy `preBattleDamage` and nothing else. A fleet reload or a
 	   lobby Edit builds a new ship object and so starts clean, which is right - the
 	   memory is about an editing session, not about the fleet. */
-	critMemory: function critMemory(ship: Ship, kind?: Any, ref?: Any) {
+	critMemory: function critMemory(ship: ShipBlueprint, kind?: Any, ref?: Any): string[] {
 		if (!ship) return [];
 		if (!ship.preBattleCritSeen || typeof ship.preBattleCritSeen !== 'object') {
 			ship.preBattleCritSeen = {};
@@ -728,7 +730,7 @@ return {
 
 	/* Append any class not seen before, preserving first-seen order, and hand the whole
 	   ordered list back. */
-	rememberCriticals: function rememberCriticals(ship: Ship, kind?: Any, ref?: Any, types?: Any) {
+	rememberCriticals: function rememberCriticals(ship: ShipBlueprint, kind?: Any, ref?: Any, types?: Any): string[] {
 		let seen = window.battleDamage.critMemory(ship, kind, ref);
 		(types || []).forEach(function (type: Any) {
 			if (type && seen.indexOf(type) === -1) seen.push(type);
@@ -757,13 +759,13 @@ return {
 	   into the buy/save payloads), dropped by clear() and, per ordinal, by trimOrdinals,
 	   and gone when the ship object is rebuilt - the memory is about an editing session,
 	   not about the fleet. */
-	healthMemory: function healthMemory(ship: Ship, kind?: Any, ref?: Any) {
+	healthMemory: function healthMemory(ship: ShipBlueprint, kind?: Any, ref?: Any) {
 		if (!ship || !ship.preBattleHealthSeen) return 0;
 		let value = parseInt(ship.preBattleHealthSeen[window.battleDamage.bucketName(kind) + ':' + ref], 10);
 		return (value > 0) ? value : 0;
 	},
 
-	rememberHealth: function rememberHealth(ship: Ship, kind?: Any, ref?: Any, value?: Any) {
+	rememberHealth: function rememberHealth(ship: ShipBlueprint, kind?: Any, ref?: Any, value?: Any) {
 		if (!ship) return;
 		if (!ship.preBattleHealthSeen || typeof ship.preBattleHealthSeen !== 'object') {
 			ship.preBattleHealthSeen = {};
@@ -783,7 +785,7 @@ return {
 	   still refers to anything real.
 	   NOT for a resize any more - a flight or bulk row that changes size is reshaped by
 	   onShipRebuilt (trimOrdinals / padOrdinals) rather than emptied. */
-	clear: function clear(ship: Ship) {
+	clear: function clear(ship: ShipBlueprint) {
 		if (!ship) return;
 		ship.preBattleDamage = {};
 		delete ship.preBattleCritSeen;
@@ -791,7 +793,7 @@ return {
 		window.battleDamage.applyToShip(ship);
 	},
 
-	clone: function clone(payload?: Any) {
+	clone: function clone<T extends object>(payload?: T | null): T | Record<string, never> {
 		if (!payload || typeof payload !== 'object') return {};
 		return JSON.parse(JSON.stringify(payload));
 	},
@@ -809,7 +811,7 @@ return {
 	   A bulk OSAT is deliberately null: its payload is per-SYSTEM and applies to every copy
 	   in the row (canApplyPreBattleDamage excludes mines only), so changing the quantity
 	   does not invalidate any of it. */
-	ordinalCount: function ordinalCount(ship: Ship) {
+	ordinalCount: function ordinalCount(ship: ShipBlueprint) {
 		if (!ship) return null;
 		if (ship.mine) return window.battleDamage.mineCount(ship);
 		if (ship.flight) return ship.flightSize;
@@ -819,7 +821,7 @@ return {
 	/* Which bucket an ordinal-keyed unit's payload lives in, or null if it has none.
 	   ⚠️ MINE FIRST, for the same reason as ordinalCount: the flight-shaped MineClass
 	   customs are both, and their damage is keyed by copy ordinal in `mne`. */
-	ordinalBucket: function ordinalBucket(ship: Ship) {
+	ordinalBucket: function ordinalBucket(ship: ShipBlueprint): PreBattleBucketName | null {
 		if (!ship) return null;
 		if (ship.mine) return 'mne';
 		if (ship.flight) return 'ftr';
@@ -847,7 +849,7 @@ return {
 
 	   Returns true when something was DISCARDED, so the caller can say so. Padding is not a
 	   loss and is never reported. */
-	onShipRebuilt: function onShipRebuilt(ship: Ship, previousSize?: Any) {
+	onShipRebuilt: function onShipRebuilt(ship: ShipBlueprint, previousSize?: Any) {
 		let discarded = false;
 
 		let currentSize = window.battleDamage.ordinalCount(ship);
@@ -873,7 +875,7 @@ return {
 	/* Drop every ordinal above `count`, along with the editor-only memories keyed to them.
 	   Returns true when anything was actually dropped - shrinking onto ordinals that were
 	   never damaged is not worth warning about. */
-	trimOrdinals: function trimOrdinals(ship: Ship, count?: Any) {
+	trimOrdinals: function trimOrdinals(ship: ShipBlueprint, count?: Any) {
 		let payload = window.battleDamage.peek(ship);
 		let bucketName = window.battleDamage.ordinalBucket(ship);
 		if (!payload || !bucketName) return false;
@@ -907,7 +909,7 @@ return {
 	   padding never overwrites. The editor-only crit/health memories are deliberately NOT
 	   copied: they describe an editing session, not the fleet, and a padded ordinal behaves
 	   exactly like a freshly loaded one without them. */
-	padOrdinals: function padOrdinals(ship: Ship, from?: Any, to?: Any) {
+	padOrdinals: function padOrdinals(ship: ShipBlueprint, from?: Any, to?: Any) {
 		let payload = window.battleDamage.peek(ship);
 		let bucketName = window.battleDamage.ordinalBucket(ship);
 		if (!payload || !bucketName) return false;
@@ -921,8 +923,8 @@ return {
 		let padded = false;
 
 		for (let ordinal = start + 1; ordinal <= end; ordinal++) {
-			if (bucket[String(ordinal)]) continue;
-			bucket[String(ordinal)] = window.battleDamage.clone(sample);
+			if ((bucket as PreBattleBucket)[String(ordinal)]) continue; // bucket is set: sample came from it
+			(bucket as PreBattleBucket)[String(ordinal)] = window.battleDamage.clone(sample);
 			padded = true;
 		}
 
@@ -958,7 +960,7 @@ return {
 	/* Mirrors PreBattleDamage::filter. Kept for symmetry and for any client-side
 	   preview of a partial load; the AUTHORITATIVE split happens server-side so the
 	   two can never disagree about what actually gets written. */
-	filter: function filter(payload?: Any, withDamage?: Any, withCriticals?: Any) {
+	filter: function filter(payload?: Any, withDamage?: Any, withCriticals?: Any): PreBattleDamage {
 		let out: Any = {};
 		if (!payload || typeof payload !== 'object') return out;
 
@@ -1093,8 +1095,8 @@ return {
 			if (destroyed) system.destroyed = true;
 
 			for (let type in (entry.c || {})) {
-				if (!entry.c.hasOwnProperty(type)) continue;
-				let count = parseInt(entry.c[type], 10) || 0;
+				if (!(entry.c as CritCountMap).hasOwnProperty(type)) continue; // the loop runs only when entry.c is set
+				let count = parseInt((entry.c as CritCountMap)[type], 10) || 0;
 				//Param crits carry their magnitude, not their multiplicity - SystemInfo and
 				//the shield colour test both SUM system.criticals[].param.
 				let param = (entry.p && entry.p[type] !== undefined)
@@ -1181,7 +1183,7 @@ return {
 	/* Strip the preview and rebuild it from the payload. applyToShip already begins with
 	   the strip, so this is that operation named for its intent (used after an edit that
 	   may have REMOVED entries). */
-	revertShip: function revertShip(ship: Ship) {
+	revertShip: function revertShip(ship: ShipBlueprint) {
 		window.battleDamage.applyToShip(ship);
 	},
 
@@ -1199,7 +1201,7 @@ return {
 	},
 
 	/* The one blueprint fighter every synthetic row is rendered from. */
-	sampleFighter: function sampleFighter(ship: Ship) {
+	sampleFighter: function sampleFighter(ship: ShipBlueprint) {
 		if (!ship || !ship.systems) return null;
 		for (const system of valuesOf(ship.systems)) {
 			if (system) return system;
@@ -1207,13 +1209,13 @@ return {
 		return null;
 	},
 
-	fighterMaxHealth: function fighterMaxHealth(ship: Ship) {
+	fighterMaxHealth: function fighterMaxHealth(ship: ShipBlueprint) {
 		let sample = window.battleDamage.sampleFighter(ship);
 		return sample ? sample.maxhealth : 0;
 	},
 
 	/* Remaining health of fighter #ordinal, 1 .. maxhealth (never 0 — see setFighter). */
-	fighterHealth: function fighterHealth(ship: Ship, ordinal?: Any) {
+	fighterHealth: function fighterHealth(ship: ShipBlueprint, ordinal?: Any) {
 		let max = window.battleDamage.fighterMaxHealth(ship);
 		let entry = window.battleDamage.getEntry(ship, window.battleDamage.KIND_FIGHTER, ordinal);
 		if (!entry) return max;
@@ -1222,13 +1224,13 @@ return {
 
 	/* {critClass: count} for one ordinal, or for the WHOLE FLIGHT when passed REF_FLIGHT —
 	   which is what the menu's single Critical Effects section asks for. */
-	fighterCriticals: function fighterCriticals(ship: Ship, ordinal?: Any) {
+	fighterCriticals: function fighterCriticals(ship: ShipBlueprint, ordinal?: Any): CritCountMap {
 		let entry = window.battleDamage.getEntry(ship, window.battleDamage.KIND_FIGHTER, ordinal);
 		return (entry && entry.c) ? entry.c : {};
 	},
 
 	/* {critClass: param}, same references — only the PARAM_CRITICALS classes appear. */
-	fighterCriticalParams: function fighterCriticalParams(ship: Ship, ordinal?: Any) {
+	fighterCriticalParams: function fighterCriticalParams(ship: ShipBlueprint, ordinal?: Any): CritCountMap {
 		let entry = window.battleDamage.getEntry(ship, window.battleDamage.KIND_FIGHTER, ordinal);
 		return (entry && entry.p) ? entry.p : {};
 	},
@@ -1236,7 +1238,7 @@ return {
 	/* Flight-level state for the ONE fighter card the lobby draws:
 	   {percent, remaining, total, size}. Every fighter in the flight is alive by
 	   construction — a destroyed one would simply not be in it. */
-	flightSummary: function flightSummary(ship: Ship) {
+	flightSummary: function flightSummary(ship: ShipBlueprint) {
 		let size = parseInt(ship && ship.flightSize, 10) || 0;
 		let max = window.battleDamage.fighterMaxHealth(ship);
 		let summary = { percent: 100, remaining: max * size, total: max * size, size: size };
@@ -1285,7 +1287,7 @@ return {
 	/* opts.includeTransient — carry one-turn / self-expiring criticals too. Driven by the
 	   "save temporary critical effects" checkbox in the Save Fleet dialog, OFF by default:
 	   most of the time a wound is worth carrying and a one-turn effect is not. */
-	summariseShip: function summariseShip(ship: Ship, opts?: Any) {
+	summariseShip: function summariseShip(ship: Ship, opts?: Any): PreBattleDamage {
 		let payload: Any = {};
 		if (!ship || !ship.systems) return payload;
 
@@ -1331,7 +1333,7 @@ return {
 
 	/* $damageOnly (fighters): cap the damage one point short of destruction and never
 	   emit `k`. Mirrors PreBattleDamage::sanitiseEntry's third argument. */
-	summariseSystem: function summariseSystem(ship: Ship, system: ShipSystem, damageOnly?: Any, opts?: Any) {
+	summariseSystem: function summariseSystem(ship: Ship, system: ShipSystem, damageOnly?: Any, opts?: Any): PreBattleEntry | null {
 		if (!system || !(system.maxhealth > 0)) return null;
 
 		//A reactor is carried wounded, never as a wreck - the same rule the lobby editor
