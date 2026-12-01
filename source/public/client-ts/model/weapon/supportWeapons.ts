@@ -257,7 +257,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     };   
 
     //This creates Fire Orders for Modes 2 and 4.
-    ShadeModulator.prototype.doMultipleFireOrders = function (shooter: Any, target: Ship, system: Any) {
+    ShadeModulator.prototype.doMultipleFireOrders = function (shooter: Any, target: Ship, system: ShipSystem) {
 
     	if(target.faction !== "Torvalus Speculators"){
     		(confirm as Any).error("Shade Modulator cannot target non-Toralus ships.");		
@@ -619,7 +619,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     FlareGenerator.prototype.defensiveType = "Shield";
     FlareGenerator.prototype.defensiveSystem = true;
 
-    FlareGenerator.prototype.getDefensiveHitChangeMod = function(target: Any, shooter: Any, weapon: Any) {
+    FlareGenerator.prototype.getDefensiveHitChangeMod = function(target: Any, shooter: Any, weapon: Weapon) {
         if (this.mode2FiredThisTurn === window.gamedata.turn) {
             let distance = window.mathlib.getDistanceBetweenShipsInHex(target, shooter);
             if (distance <= 0) return 0;
@@ -630,7 +630,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
         return 4;
     };
 
-    FlareGenerator.prototype.getDefensiveDamageMod = function(target: Any, shooter: Any, weapon: Any) {
+    FlareGenerator.prototype.getDefensiveDamageMod = function(target: Any, shooter: Any, weapon: Weapon) {
         if (this.mode2FiredThisTurn === window.gamedata.turn) {
             let distance = window.mathlib.getDistanceBetweenShipsInHex(target, shooter);
             if (distance <= 0) return 0;

@@ -196,7 +196,7 @@ export function createShipTooltipFireMenu(ShipTooltipMenu: ShipTooltipMenuConstr
        plain hex order it has always been, and saying otherwise would promise a choice the order
        does not carry. */
     function hexButtonLabel(this: ShipTooltipFireMenu) {
-        let sensorCharge = window.gamedata.selectedSystems.some(function (system: Any) {
+        let sensorCharge = window.gamedata.selectedSystems.some(function (system: ShipSystem) {
             return system instanceof window.Weapon && system.name === 'SensorChargeTransceiver';
         });
 

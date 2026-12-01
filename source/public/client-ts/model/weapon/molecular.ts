@@ -266,7 +266,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	return true;
     };
 
-    MolecularSlicerBeamL.prototype.doMultipleFireOrders = function (shooter: Any, target: Ship, system: Any) {
+    MolecularSlicerBeamL.prototype.doMultipleFireOrders = function (shooter: Any, target: Ship, system: ShipSystem) {
 
     	if (this.handlingInput) {
     		this.handlingInput = false;

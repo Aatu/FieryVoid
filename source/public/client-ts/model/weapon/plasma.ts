@@ -411,7 +411,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
     /* --------------------------------------------------------------------------
      * Firing — Normal mode (1) and Sustained continuation
      * ------------------------------------------------------------------------ */
-    HyperplasmaCutter.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    HyperplasmaCutter.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
         if (this.handlingInput) { this.handlingInput = false; return []; }
 
         // Continuation turn — primary cutter auto-commits sustained shot
@@ -874,7 +874,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
      * (other fighters in the flight) and fires SystemDataChanged so the UI redraws
      * them as grayed out — reflecting that the whole flight fires as one gun.
      * -------------------------------------------------------------------------- */
-    HyperplasmaMatrix.prototype.doMultipleFireOrders = function (shooter: Ship, target: Any, system: Any) {
+    HyperplasmaMatrix.prototype.doMultipleFireOrders = function (shooter: Ship, target: Any, system: ShipSystem) {
     alert("HPM fired"); // ← add this line
         // Build and submit the fire order via the standard weapon mechanism
         let fireid = shooter.id + '_' + this.id + '_' + (this.fireOrders.length + 1);

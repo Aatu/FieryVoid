@@ -10,7 +10,7 @@ import { legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
 import type { DamageEntry, FireOrder } from './types/entries';
-import { getFighters, getSystemArray, getSystemAt, items, lastOf, valuesOf } from './model/accessors';
+import { entriesNewestFirst, getFighters, getSystemArray, getSystemAt, items, lastOf, valuesOf } from './model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -28,7 +28,7 @@ return {
         return weapon.turnsloaded;
     },
 
-    onModeClicked: function onModeClicked(ship: Ship, system?: Any) {
+    onModeClicked: function onModeClicked(ship: Ship, system: Weapon) {
         //throw new Error("Route trough phase strategy to get selected ship");
         if (!system) return;
 
@@ -49,7 +49,7 @@ return {
         }
     },
 
-    onSetModeClicked: function onSetModeClicked(ship: Ship, system?: Any, mode?: Any) {
+    onSetModeClicked: function onSetModeClicked(ship: Ship, system: Weapon, mode?: Any) {
         if (!system) return;
 
         if (window.gamedata.gamephase != 3 && !system.ballistic && !system.preFires) return;
@@ -80,9 +80,9 @@ return {
             allWeapons = getFighters(ship)
                 .map((fighter: Fighter) => fighter.systems)
                 .reduce((all: Any, weapons: Any) => all.concat(weapons), [])
-                .filter((system: Any) => system.weapon);
+                .filter((system: ShipSystem) => system.weapon);
         } else {
-            allWeapons = getSystemArray(ship).filter((system: Any) => system.weapon);
+            allWeapons = getSystemArray(ship).filter((system: ShipSystem) => system.weapon);
         }
         //group by BASE displayName so paired Kirishiac weapons ('...A'/'...B') count as one type
         let baseName = window.weaponManager.stripPairingSuffix(system.displayName);
@@ -116,13 +116,13 @@ return {
         window.webglScene.customEvent('SystemDataChanged', { ship: ship, system: system });
     },
 
-    cancelFire: function cancelFire(ship: Ship, system?: Any) {
+    cancelFire: function cancelFire(ship: Ship, system: Weapon) {
         window.weaponManager.removeFiringOrder(ship, system);
         (legacyBareGlobal('ballistics') as Any).updateList(); //no such global any more: legacy throws a ReferenceError here
         window.gamedata.shipStatusChanged(ship);
     },
 
-    unSelectWeapon: function unSelectWeapon(ship: Ship, weapon?: Any) {
+    unSelectWeapon: function unSelectWeapon(ship: Ship, weapon: Weapon) {
         for (let i = window.gamedata.selectedSystems.length - 1; i >= 0; i--) {
             if (window.gamedata.selectedSystems[i] == weapon) {
                 window.gamedata.selectedSystems.splice(i, 1);
@@ -443,7 +443,7 @@ return {
         return total;
     },
 
-    checkOutOfAmmo: function checkOutOfAmmo(ship: Ship, weapon?: Any, silent?: Any): Any {
+    checkOutOfAmmo: function checkOutOfAmmo(ship: Ship, weapon: Weapon, silent?: Any): Any {
 
         let p = ship;
         if (ship.flight) {
@@ -453,7 +453,7 @@ return {
         }
 
         if (weapon.hasOwnProperty("ammunition")) {
-            if (weapon.ammunition > 0) {
+            if ((weapon.ammunition as number) > 0) { // hasOwnProperty("ammunition") checked above
                 return false;
             } else {
                 //(window.confirm as Any).error("This fighter gun is out of ammunition.");
@@ -491,13 +491,13 @@ return {
 
 
     //checks whether a shipborne weapon has ran out of ammo
-    checkOutOfAmmoShip: function checkOutOfAmmoShip(ship: Ship, weapon?: Any, silent?: Any): Any {
+    checkOutOfAmmoShip: function checkOutOfAmmoShip(ship: Ship, weapon: Weapon, silent?: Any): Any {
         if (ship.flight) {
             return window.weaponManager.checkOutOfAmmo(ship, weapon, silent);
         }
 
         if (weapon.hasOwnProperty("ammunition")) {
-            if (weapon.ammunition > 0) {
+            if ((weapon.ammunition as number) > 0) { // hasOwnProperty("ammunition") checked above
                 return false;
             } else {
                 if (!silent) (window.confirm as Any).error("This weapon is out of ammunition.");
@@ -619,7 +619,7 @@ return {
         window.webglScene.customEvent('SystemDataChanged', { ship: ship, system: weapon });
     },
 
-    isSelectedWeapon: function isSelectedWeapon(weapon?: Any) {
+    isSelectedWeapon: function isSelectedWeapon(weapon: Weapon) {
         if (window.$.inArray(weapon, window.gamedata.selectedSystems) >= 0) return true;
 
         return false;
@@ -645,7 +645,7 @@ return {
         return displayName.replace(/ [A-Z]$/, '');
     },
 
-    selectAllWeapons: function selectAllWeapons(ship: Ship, system?: Any, touchToggleOverride?: Any) {
+    selectAllWeapons: function selectAllWeapons(ship: Ship, system: Weapon, touchToggleOverride?: Any) {
         if (!window.gamedata.isMyShip(ship)) {
             return;
         }
@@ -655,9 +655,9 @@ return {
             systems = getFighters(ship)
                 .map((fighter: Fighter) => fighter.systems)
                 .reduce((all: Any, weapons: Any) => all.concat(weapons), [])
-                .filter((system: Any) => system.weapon);
+                .filter((system: ShipSystem) => system.weapon);
         } else {
-            systems = getSystemArray(ship).filter((system: Any) => system.weapon);
+            systems = getSystemArray(ship).filter((system: ShipSystem) => system.weapon);
         }
 
         //group by BASE displayName so paired Kirishiac weapons ('...A'/'...B') count as one type
@@ -3191,11 +3191,10 @@ return {
     /* This turn's orders on one weapon, split by kind. selfIntercept is counted separately because
        it is a PERMISSION MARKER ("the automation may use me"), not a shot - the server's own gun
        arithmetic makes the same distinction. */
-    countCurrentTurnOrders: function countCurrentTurnOrders(weapon?: Any) {
+    countCurrentTurnOrders: function countCurrentTurnOrders(weapon: Weapon) {
         let counts: Any = { offensive: 0, intercept: 0, selfIntercept: 0 };
         if (!weapon || !weapon.fireOrders) return counts;
-        for (let i = 0; i < weapon.fireOrders.length; i++) {
-            let fire = weapon.fireOrders[i];
+        for (const fire of items(weapon.fireOrders)) {
             if (fire.turn != window.gamedata.turn) continue;
             //A homing missile in flight is not a shot this launcher took this turn, which is exactly
             //what AmmoMissileRackS::firedOnTurn decides on the server. Counted, it would read as an
@@ -3584,7 +3583,7 @@ return {
     },
 
     /* Commit ONE weapon to ONE shot. Returns the number of orders created. */
-    declareInterceptWith: function declareInterceptWith(ship: Ship, weapon?: Any, ball?: Any) {
+    declareInterceptWith: function declareInterceptWith(ship: Ship, weapon: Weapon, ball?: Any) {
         let mode = window.weaponManager.getInterceptModeFor(weapon);
         if (mode === null) return 0;
 
@@ -3642,7 +3641,7 @@ return {
                 x: "null",
                 y: "null",
                 damageclass: damageClass
-            });
+            } as FireOrder); // built by the client: the server fills the rest
         }
 
         window.webglScene.customEvent('SystemDataChanged', { ship: ship, system: weapon });
@@ -3676,7 +3675,7 @@ return {
 
     /* A weapon with shots left stays selected so the player can keep spending it; one that is out
        is unselected, matching what targetShip does through checkFinished. */
-    isWeaponSpentForIntercept: function isWeaponSpentForIntercept(ship: Ship, weapon?: Any) {
+    isWeaponSpentForIntercept: function isWeaponSpentForIntercept(ship: Ship, weapon: Weapon) {
         //A custom-allocation weapon knows exactly when its pool is empty, and neither ->guns nor
         //the generic order count means anything to it (a Slicer's ->guns is 1, which would retire
         //it after a single engagement with most of its dice still in hand).
@@ -3738,7 +3737,7 @@ return {
 
        Withdrawing a manual intercept is deliberately NOT offered in the ballistics tooltip: it is an
        ordinary fire order, so the ship window's existing remove button clears it like any other. */
-    isInterceptOnly: function isInterceptOnly(ship: Ship, weapon?: Any) {
+    isInterceptOnly: function isInterceptOnly(ship: Ship, weapon: Weapon) {
         if (!weapon || !weapon.weapon) return false;
         let counts = window.weaponManager.countCurrentTurnOrders(weapon);
         return counts.offensive === 0 && (counts.intercept + counts.selfIntercept) > 0;
@@ -3751,7 +3750,7 @@ return {
 
        Note this asks only "is it selectable"; whether it may take a PARTICULAR shot is
        canInterceptBallistic's question, and the two agree on every test they share. */
-    canManuallyInterceptWith: function canManuallyInterceptWith(ship: Ship, weapon?: Any) {
+    canManuallyInterceptWith: function canManuallyInterceptWith(ship: Ship, weapon: Weapon) {
         if (window.gamedata.gamephase !== 3) return false;
         if (!ship || !weapon || !weapon.weapon) return false;
         if (!window.gamedata.isMyShip(ship)) return false;
@@ -3827,7 +3826,7 @@ return {
     },
 
     /*check whether a long-recharge weapon is eligible for interception*/
-    canSelfInterceptSingle: function checkSelfIntercept(ship: Ship, weapon?: Any) {
+    canSelfInterceptSingle: function checkSelfIntercept(ship: Ship, weapon: Weapon) {
         if (window.gamedata.gamephase != 3) return false;//declaration in firing phase only
         if (!weapon.weapon) return false;//only weapons can intercept ;)
         if (weapon.stowed) return false;//stowed (Kirishiac Orbital docked) - non-operational
@@ -3844,7 +3843,7 @@ return {
         return true;
     },
 
-    onDeclareSelfInterceptSingle: function onDeclareSelfInterceptSingle(ship: Ship, weapon?: Any) {
+    onDeclareSelfInterceptSingle: function onDeclareSelfInterceptSingle(ship: Ship, weapon: Weapon) {
         if (!window.weaponManager.canSelfInterceptSingle(ship, weapon)) return; //last check whether weapon is eligible for that!
         if (weapon.canSplitShots) { //Discharge Gun/Slicers use their own logic here, so diverge to their own methods.
             weapon.doMultipleSelfIntercept(ship);
@@ -3873,15 +3872,15 @@ return {
     },
 
     /*declare self-intercept for all similar undeclared weapons*/
-    onDeclareSelfInterceptSingleAll: function onDeclareSelfInterceptSingleAll(ship: Ship, weapon?: Any) {
+    onDeclareSelfInterceptSingleAll: function onDeclareSelfInterceptSingleAll(ship: Ship, weapon: Weapon) {
         let allWeapons: Any[] = [];
         if (ship.flight) {
             allWeapons = getFighters(ship)
                 .map((fighter: Fighter) => fighter.systems)
                 .reduce((all: Any, weapons: Any) => all.concat(weapons), [])
-                .filter((system: Any) => system.weapon);
+                .filter((system: ShipSystem) => system.weapon);
         } else {
-            allWeapons = getSystemArray(ship).filter((system: Any) => system.weapon);
+            allWeapons = getSystemArray(ship).filter((system: ShipSystem) => system.weapon);
         }
         //group by BASE displayName so paired Kirishiac weapons ('...A'/'...B') count as one type
         let baseName = window.weaponManager.stripPairingSuffix(weapon.displayName);
@@ -3898,11 +3897,11 @@ return {
     },
 
     //Some split shots weapons add self-intercepts at beginning of fireorders, this lets us check if such an order exists - DK
-    canRemInterceptSingle: function canRemInterceptSingle(ship: Ship, weapon?: Any) {
+    canRemInterceptSingle: function canRemInterceptSingle(ship: Ship, weapon: Weapon) {
         if (window.gamedata.gamephase != 3) return false;//declaration in firing phase only
         if (!weapon.weapon) return false;//only weapons can intercept ;)        
-        for (let i = 0; i < weapon.fireOrders.length; i++) {
-            if (weapon.fireOrders[i].type == "selfIntercept") {
+        for (const fire of items(weapon.fireOrders)) {
+            if (fire.type == "selfIntercept") {
                 return true; //An order found
             }
         }
@@ -3910,9 +3909,9 @@ return {
     },
 
     //Some split shots weapons add self-intercepts at beginning of fireorders, this lets us remove them without deleting all offensive orders - DK
-    removeSelfInterceptSingle: function removeSelfInterceptSingle(ship: Ship, weapon?: Any) {
-        for (let i = 0; i < weapon.fireOrders.length; i++) {
-            if (weapon.fireOrders[i].type == "selfIntercept") {
+    removeSelfInterceptSingle: function removeSelfInterceptSingle(ship: Ship, weapon: Weapon) {
+        for (const [i, fire] of items(weapon.fireOrders).entries()) {
+            if (fire.type == "selfIntercept") {
                 weapon.fireOrders.splice(i, 1);
                 break; //we are only remove one order
             }
@@ -3924,8 +3923,8 @@ return {
         //while engagements <= markers, so a stranded intercept order is worth exactly 0 - it would
         //still sit in the ship window looking committed. Withdraw it with the marker that bought it.
         if (typeof weapon.getSpareInterceptCapacity === 'function' && weapon.getSpareInterceptCapacity() < 0) {
-            for (let j = weapon.fireOrders.length - 1; j >= 0; j--) {
-                if (weapon.fireOrders[j].type == "intercept") {
+            for (const [j, fire] of entriesNewestFirst(weapon.fireOrders)) {
+                if (fire.type == "intercept") {
                     weapon.fireOrders.splice(j, 1);
                     break; //one marker bought one engagement - withdraw one
                 }
@@ -3991,16 +3990,15 @@ return {
         return Boolean(fire) && fire.type === 'meteorDefence';
     },
 
-    getMeteorDefenceOrder: function getMeteorDefenceOrder(weapon?: Any) {
+    getMeteorDefenceOrder: function getMeteorDefenceOrder(weapon: Weapon) {
         if (!weapon || !weapon.fireOrders) return null;
-        for (let i = 0; i < weapon.fireOrders.length; i++) {
-            let fire = weapon.fireOrders[i];
+        for (const fire of items(weapon.fireOrders)) {
             if (window.weaponManager.isMeteorDefenceOrder(fire) && fire.turn == window.gamedata.turn) return fire;
         }
         return null;
     },
 
-    hasMeteorDefence: function hasMeteorDefence(ship: Ship, weapon?: Any) {
+    hasMeteorDefence: function hasMeteorDefence(ship: Ship, weapon: Weapon) {
         return window.weaponManager.getMeteorDefenceOrder(weapon) !== null;
     },
 
@@ -4034,7 +4032,7 @@ return {
         return window.weaponManager.ammoAvailableForIntercept(ship, weapon, mode); //an Interceptor round aboard
     },
 
-    onDeclareMeteorDefence: function onDeclareMeteorDefence(ship: Ship, weapon?: Any) {
+    onDeclareMeteorDefence: function onDeclareMeteorDefence(ship: Ship, weapon: Weapon) {
         if (!window.weaponManager.canDeclareMeteorDefence(ship, weapon)) return; //last check whether weapon is eligible for that!
         //The mode it defends in - a launcher's Interceptor mode. Stamped on the order only: the weapon
         //object is shared between same-class systems, so its own mode is left alone.
@@ -4055,34 +4053,34 @@ return {
             x: "null",
             y: "null",
             damageclass: 'MeteorDefence'
-        });
+        } as FireOrder); // built by the client: the server fills the rest
         window.webglScene.customEvent('SystemDataChanged', { ship: ship, system: weapon });
     },
 
     /*declare meteor defence for all similar eligible weapons - every craft's, for a flight*/
-    onDeclareMeteorDefenceAll: function onDeclareMeteorDefenceAll(ship: Ship, weapon?: Any) {
+    onDeclareMeteorDefenceAll: function onDeclareMeteorDefenceAll(ship: Ship, weapon: Weapon) {
         window.weaponManager.getSimilarWeapons(ship, weapon).forEach(function (otherWeapon: Any) {
             window.weaponManager.onDeclareMeteorDefence(ship, otherWeapon); //checks eligibility itself
         });
     },
 
-    canRemoveMeteorDefence: function canRemoveMeteorDefence(ship: Ship, weapon?: Any) {
+    canRemoveMeteorDefence: function canRemoveMeteorDefence(ship: Ship, weapon: Weapon) {
         if (window.gamedata.gamephase !== 1) return false; //binding once Initial Orders are committed
         if (!ship || !weapon || !window.gamedata.isMyShip(ship)) return false;
         return window.weaponManager.hasMeteorDefence(ship, weapon);
     },
 
-    removeMeteorDefence: function removeMeteorDefence(ship: Ship, weapon?: Any) {
+    removeMeteorDefence: function removeMeteorDefence(ship: Ship, weapon: Weapon) {
         if (!window.weaponManager.canRemoveMeteorDefence(ship, weapon)) return;
-        for (let i = weapon.fireOrders.length - 1; i >= 0; i--) {
-            if (window.weaponManager.isMeteorDefenceOrder(weapon.fireOrders[i]) && weapon.fireOrders[i].turn == window.gamedata.turn) {
+        for (const [i, fire] of entriesNewestFirst(weapon.fireOrders)) {
+            if (window.weaponManager.isMeteorDefenceOrder(fire) && fire.turn == window.gamedata.turn) {
                 weapon.fireOrders.splice(i, 1);
             }
         }
         window.webglScene.customEvent('SystemDataChanged', { ship: ship, system: weapon });
     },
 
-    removeMeteorDefenceAll: function removeMeteorDefenceAll(ship: Ship, weapon?: Any) {
+    removeMeteorDefenceAll: function removeMeteorDefenceAll(ship: Ship, weapon: Weapon) {
         window.weaponManager.getSimilarWeapons(ship, weapon).forEach(function (otherWeapon: Any) {
             window.weaponManager.removeMeteorDefence(ship, otherWeapon);
         });
@@ -4090,15 +4088,15 @@ return {
 
     //Every weapon on the unit - on every craft, for a flight - sharing this one's BASE displayName (see
     //stripPairingSuffix), this one included. The grouping the "all similar weapons" actions use.
-    getSimilarWeapons: function getSimilarWeapons(ship: Ship, weapon?: Any) {
+    getSimilarWeapons: function getSimilarWeapons(ship: Ship, weapon: Weapon) {
         let allWeapons: Any[] = [];
         if (ship.flight) {
             allWeapons = getFighters(ship)
                 .map((fighter: Fighter) => fighter.systems)
                 .reduce((all: Any, weapons: Any) => all.concat(weapons), [])
-                .filter((system: Any) => system.weapon);
+                .filter((system: ShipSystem) => system.weapon);
         } else {
-            allWeapons = getSystemArray(ship).filter((system: Any) => system.weapon);
+            allWeapons = getSystemArray(ship).filter((system: ShipSystem) => system.weapon);
         }
         let baseName = window.weaponManager.stripPairingSuffix(weapon.displayName);
         return allWeapons.filter(function (other) {
@@ -4108,7 +4106,7 @@ return {
 
 
     //system is for called shot!
-    targetShip: function targetShip(selectedShip: Ship, ship: Ship, system?: Any) {
+    targetShip: function targetShip(selectedShip: Ship, ship: Ship, system?: ShipSystem) {
         let debug = false;
 
         debug && console.log("weaponManager target ship", ship, system);
@@ -4368,7 +4366,7 @@ return {
                                 // When the system is a subsystem, make all damage go through
                                 // the parent.
                                 while (system.parentId > 0) {
-                                    system = window.shipManager.systems.getSystem(ship, system.parentId);
+                                    system = window.shipManager.systems.getSystem(ship, system.parentId) as ShipSystem; // TYPE-ODDITY: undefined for a missing parent (legacy then throws on .parentId)
                                 }
 
                                 calledid = system.id;
@@ -4854,7 +4852,7 @@ return {
        straight-ahead projection was OK-and-done), but a fixed, predictable starting point that
        never depends on how the ship happens to be pointing is easier to read and to teach, and the
        turn buttons now flank the facing arrow so stepping round is cheap. */
-    queueJumpPointOrder: function queueJumpPointOrder(ship: Ship, weapon?: Any, hexpos?: Any, type?: Any) {
+    queueJumpPointOrder: function queueJumpPointOrder(ship: Ship, weapon: Weapon, hexpos?: Any, type?: Any) {
         window.webglScene.customEvent('VortexFacingRequested', {
             ship: ship,
             weapon: weapon,
@@ -4876,7 +4874,7 @@ return {
 
        Exactly ONE order, not one per weapon.guns: a ship may hold one vortex, and
        Firing::getVortexDeclarationBlock rejects every declaration after the first anyway. */
-    createJumpPointOrder: function createJumpPointOrder(ship: Ship, weapon?: Any, hexpos?: Any, type?: Any, facing?: Any) {
+    createJumpPointOrder: function createJumpPointOrder(ship: Ship, weapon: Weapon, hexpos?: Any, type?: Any, facing?: Any) {
         //Re-checked at OK, not just at targeting: a server poll can land between the two and move
         //a terrain unit's owner or reveal a unit that was not there when the hex was picked.
         let vortexBlock = window.weaponManager.getVortexHexBlock(ship, weapon, hexpos);
@@ -4901,7 +4899,7 @@ return {
             x: hexpos.q,
             y: hexpos.r,
             damageclass: weapon.data["Weapon type"].toLowerCase()
-        });
+        } as FireOrder); // built by the client: the server fills the rest
 
         window.weaponManager.unSelectWeapon(ship, weapon);
 
@@ -5279,7 +5277,7 @@ return {
     },
 
 
-    removeFiringOrderAll: function removeFiringOrderAll(ship: Ship, system?: Any) { //remove firing orders for ALL similar weapons that have them
+    removeFiringOrderAll: function removeFiringOrderAll(ship: Ship, system: ShipSystem) { //remove firing orders for ALL similar weapons that have them
         if (!window.gamedata.isMyShip(ship)) {
             return;
         }
@@ -5293,9 +5291,9 @@ return {
             systems = getFighters(ship)
                 .map((fighter: Fighter) => fighter.systems)
                 .reduce((all: Any, weapons: Any) => all.concat(weapons), [])
-                .filter((system: Any) => system.weapon);
+                .filter((system: ShipSystem) => system.weapon);
         } else {
-            systems = getSystemArray(ship).filter((system: Any) => system.weapon);
+            systems = getSystemArray(ship).filter((system: ShipSystem) => system.weapon);
         }
 
         //group by BASE displayName so paired Kirishiac weapons ('...A'/'...B') count as one type
@@ -5379,14 +5377,14 @@ return {
                 let fighter = getSystemAt(ship, i);
                 for (const system of valuesOf(fighter.systems)) {
                     if (system.weapon) {
-                        let orders = window.weaponManager.getAllFireOrdersFromSystem(system);
+                        let orders = window.weaponManager.getAllFireOrdersFromSystem(system) as FireOrder[]; // a weapon (checked above): its list
                         if (orders.length > 0) return true;
                     }
                 }
             } else {
                 let system = getSystemAt(ship, i);
                 if (system.weapon) {
-                    let orders = window.weaponManager.getAllFireOrdersFromSystem(system);
+                    let orders = window.weaponManager.getAllFireOrdersFromSystem(system) as FireOrder[]; // a weapon (checked above): its list
                     if (orders.length > 0) return true;
                 }
             }
@@ -5424,7 +5422,7 @@ return {
     },
 
 
-    getFiringOrder: function getFiringOrder(ship: Ship, system?: Any) {
+    getFiringOrder: function getFiringOrder(ship: Ship, system: ShipSystem) {
         let fires = window.weaponManager.getAllFireOrders(ship);
         for (let i in fires) {
             let fire = fires[i];
@@ -5435,7 +5433,7 @@ return {
         return false;
     },
 
-    getCalledShotInfo: function getCalledShotInfo(ship: Ship, system?: Any) {
+    getCalledShotInfo: function getCalledShotInfo(ship: Ship, system: ShipSystem) {
         let fire = window.weaponManager.getFiringOrder(ship, system);
         if (!fire || fire.calledid == null || fire.calledid == -1) return null;
         let targetShip = window.gamedata.getShip(fire.targetid);
@@ -5718,7 +5716,7 @@ return {
         });
     },
 
-    getAllFireOrdersFromSystem: function getAllFireOrdersFromSystem(system?: Any) {
+    getAllFireOrdersFromSystem: function getAllFireOrdersFromSystem(system: ShipSystem) {
         if (!system.weapon) return;
 
         let fires = system.fireOrders;
@@ -5755,7 +5753,7 @@ return {
         return intercepts;
     },
 
-    changeShots: function changeShots(ship: Ship, system?: Any, mod?: Any) {
+    changeShots: function changeShots(ship: Ship, system: ShipSystem, mod?: Any) {
         let fires = window.weaponManager.getAllFireOrders(ship);
         for (let i in fires) {
             let fire = fires[i];
@@ -5922,7 +5920,7 @@ return {
         return false;
     },
 
-    getFiringWeapon: function getFiringWeapon(weapon?: Any, fire?: Any) {
+    getFiringWeapon: function getFiringWeapon(weapon: Weapon, fire?: Any) {
 
         return weapon;
     },
@@ -6044,7 +6042,7 @@ return {
        The sweep reads gamedata.ships rather than the ready-made gamedata.blockedHexes because the
        two are not the same set: blockedHexes holds ENORMOUS units only, and the Stage 3 vortex is
        Terrain that is deliberately NOT Enormous (so it cannot ram units flying over it). */
-    getVortexHexBlock: function getVortexHexBlock(ship: Ship, weapon?: Any, hexpos?: Any) {
+    getVortexHexBlock: function getVortexHexBlock(ship: Ship, weapon: Weapon, hexpos?: Any) {
         for (const unit of window.gamedata.ships || []) {
             if (!unit || unit.removed) continue;
             if (window.shipManager.isDestroyed(unit)) continue;
@@ -6245,7 +6243,7 @@ return {
         return fires;
     },
 
-    getAllFireOrdersFromSystemLog: function getAllFireOrdersFromSystemLog(system?: Any) {
+    getAllFireOrdersFromSystemLog: function getAllFireOrdersFromSystemLog(system: ShipSystem) {
         if (!system.fireOrders) return;
 
         let fires = system.fireOrders;

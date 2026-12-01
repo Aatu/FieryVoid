@@ -1671,7 +1671,7 @@ export function createShipIcon(): ShipIconConstructor {
 
        In axial terms the six grid lines are exactly the hexes with a, b or a+b zero, so membership
        is that plus the same arc test every other overlay uses. */
-    ShipIcon.prototype.showStraightArcs = function (this: ShipIcon, weapon: Any, hexDistance: Any, arcs: Any) {
+    ShipIcon.prototype.showStraightArcs = function (this: ShipIcon, weapon: Weapon, hexDistance: Any, arcs: Any) {
         let maxHexes = getWeaponReachInHexes(weapon);
         if (!maxHexes) return; //genuinely no reach (e.g. a Warp Jump whose nacelle damage has taken its range to 0) - nothing to highlight
 
@@ -2933,7 +2933,7 @@ export function createShipIcon(): ShipIconConstructor {
        bearings by the shooter's facing. getArcs() is ship-frame and already roll-corrected. The
        facing is read off the icon rather than the movement data so the overlay follows what is drawn
        on screen while a ship is animating. */
-    ShipIcon.prototype.showTargetedHexagonInArc = function (this: ShipIcon, shooter: Any, shooterIcon: Any, system: Any, size: Any, color: Any = null, opacity: Any = null) {
+    ShipIcon.prototype.showTargetedHexagonInArc = function (this: ShipIcon, shooter: Any, shooterIcon: Any, system: ShipSystem, size: Any, color: Any = null, opacity: Any = null) {
 
         //Check if we already have a sprite for this system, if so, remove it.
         if (this.shipHexagonSpritesMap.has(system)) {
@@ -3075,7 +3075,7 @@ export function createShipIcon(): ShipIconConstructor {
        poll and every SystemDataChanged, so rebuilding blindly would churn geometry constantly, while
        never rebuilding would leave a stale overlay behind a combat pivot (which turns the ship, and so
        turns 'forward' and 'arc' with it) or behind an arc narrowed by a jamming critical. */
-    ShipIcon.prototype.resolveDeclaredArea = function (this: ShipIcon, system: Any, spec: Any) {
+    ShipIcon.prototype.resolveDeclaredArea = function (this: ShipIcon, system: ShipSystem, spec: Any) {
         let shape = spec ? DECLARED_AREA_SHAPES[spec.shape] : null;
         if (!shape) return null;
 
@@ -3087,7 +3087,7 @@ export function createShipIcon(): ShipIconConstructor {
 
         let resolved: Any = {
             shape: spec.shape,
-            hexes: spec.hexes === undefined ? getWeaponReachInHexes(system) : spec.hexes,
+            hexes: spec.hexes === undefined ? getWeaponReachInHexes(system as Weapon) : spec.hexes,
             arcs: arcs,
             //null as well as undefined falls back - getAnimationColourCss returns null for a weapon
             //that declares no animation colour, and THREE.Color(null) is not a colour
@@ -3109,7 +3109,7 @@ export function createShipIcon(): ShipIconConstructor {
         return resolved;
     };
 
-    ShipIcon.prototype.showDeclaredArea = function (this: ShipIcon, system: Any, spec: Any) {
+    ShipIcon.prototype.showDeclaredArea = function (this: ShipIcon, system: ShipSystem, spec: Any) {
         let resolved = this.resolveDeclaredArea(system, spec);
 
         if (!resolved) {
@@ -3142,7 +3142,7 @@ export function createShipIcon(): ShipIconConstructor {
         this.declaredAreas.set(system.id, { mesh: overlay, signature: resolved.signature });
     };
 
-    ShipIcon.prototype.removeDeclaredArea = function (this: ShipIcon, system: Any) {
+    ShipIcon.prototype.removeDeclaredArea = function (this: ShipIcon, system: ShipSystem) {
         let existing = this.declaredAreas.get(system.id);
         if (!existing) return;
 
@@ -3151,7 +3151,7 @@ export function createShipIcon(): ShipIconConstructor {
         this.declaredAreas.delete(system.id);
     };
 
-    ShipIcon.prototype.removeTargetedHexagonInArc = function (this: ShipIcon, system: Any) {
+    ShipIcon.prototype.removeTargetedHexagonInArc = function (this: ShipIcon, system: ShipSystem) {
         if (this.shipHexagonSpritesMap.has(system)) {
             this.mesh.remove(this.shipHexagonSpritesMap.get(system));
             disposeOverlay(this.shipHexagonSpritesMap.get(system));

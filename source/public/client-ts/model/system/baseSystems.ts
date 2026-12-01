@@ -2183,7 +2183,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        abduction this drive already declared this turn - one per unit, and re-clicking another enemy is how
        a player changes their mind. A new EDJD order starts at power level 1; the level is then set in the
        drive's own menu (JumpEngineMenu). A called shot is not a thing: the whole unit is taken. */
-    JumpEngine.prototype.doSpecialTargeting = function (shooter: Any, target: Ship, system: Any) {
+    JumpEngine.prototype.doSpecialTargeting = function (shooter: Any, target: Ship, system: ShipSystem) {
     	if (!this.canSelectForAbduction(shooter)) return false;
 
     	if (!target || window.gamedata.isMyorMyTeamShip(target)) {
@@ -4953,7 +4953,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return this;
     }
 
-    ShadingField.prototype.getDefensiveHitChangeMod = function (target: Ship, shooter: Any, weapon: Any) {
+    ShadingField.prototype.getDefensiveHitChangeMod = function (target: Ship, shooter: Any, weapon: Weapon) {
     	if (target.flight) {
     		if (this.active) {
     			return this.output; //No modifiers for fighters, just return basic output.			
@@ -5046,7 +5046,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     ShadingField.prototype.draftStateKeys = ['active'];
     ShadingField.prototype.draftStatePhases = [-1];
 
-    ShadingField.prototype.getOutput = function (ship: Ship, system: Any) {
+    ShadingField.prototype.getOutput = function (ship: Ship, system: ShipSystem) {
     	if (!system) {
     		console.log("ERROR: getOutput system missing");
     		console.trace();

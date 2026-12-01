@@ -36,6 +36,7 @@
 import type { Ship, ShipBlueprint } from './model/ship';
 import type { CriticalEntry, DamageEntry } from './types/entries';
 import { valuesOf } from './model/accessors';
+import type { ShipSystem } from './model/shipSystem';
 type Any = any;
 
 export function createBattleDamage() {
@@ -342,7 +343,7 @@ return {
 	/* Does this system survive its structure block being destroyed? Catalogue first (always
 	   current), then the static blueprint's own flag (present once the ship bundle has been
 	   regenerated). */
-	survivesStructureDestruction: function survivesStructureDestruction(ship: ShipBlueprint, system?: Any) {
+	survivesStructureDestruction: function survivesStructureDestruction(ship: ShipBlueprint, system: ShipSystem) {
 		if (!system) return false;
 		if (system.survivesStructureDestruction) return true;
 
@@ -515,9 +516,9 @@ return {
 	   enforces, this copy stops the editor offering what the server would clamp. EDIT BOTH. */
 	INDESTRUCTIBLE_SYSTEMS: ['reactor', 'SubReactorUniversal'] as Any,
 
-	isIndestructible: function isIndestructible(system?: Any) {
+	isIndestructible: function isIndestructible(system: ShipSystem | null) {
 		return Boolean(system)
-			&& window.battleDamage.INDESTRUCTIBLE_SYSTEMS.indexOf(system.name) !== -1;
+			&& window.battleDamage.INDESTRUCTIBLE_SYSTEMS.indexOf((system as ShipSystem).name) !== -1; // Boolean(system) checked first
 	},
 
 	systemById: function systemById(ship: Ship, systemid?: Any) {
@@ -1053,7 +1054,7 @@ return {
 		};
 
 		//1. strip whatever a previous run left behind (and copy-on-write in the process)
-		eachSystem(function (system: Any) {
+		eachSystem(function (system: ShipSystem) {
 			system.damage = (system.damage || []).filter(function (d: Any) {
 				return d.damageclass !== window.battleDamage.DAMAGECLASS;
 			});
@@ -1330,7 +1331,7 @@ return {
 
 	/* $damageOnly (fighters): cap the damage one point short of destruction and never
 	   emit `k`. Mirrors PreBattleDamage::sanitiseEntry's third argument. */
-	summariseSystem: function summariseSystem(ship: Ship, system?: Any, damageOnly?: Any, opts?: Any) {
+	summariseSystem: function summariseSystem(ship: Ship, system: ShipSystem, damageOnly?: Any, opts?: Any) {
 		if (!system || !(system.maxhealth > 0)) return null;
 
 		//A reactor is carried wounded, never as a wreck - the same rule the lobby editor
@@ -1367,7 +1368,7 @@ return {
 	   its magnitude is the sum of the params, so one row carrying the total is exactly
 	   equivalent (and is the same collapse PreBattleDamage::sanitiseEntry enforces).
 	   Mirrors PreBattleDamage::isValidCriticalType + isTransientCriticalType. */
-	summariseCriticals: function summariseCriticals(system?: Any, opts?: Any) {
+	summariseCriticals: function summariseCriticals(system: ShipSystem, opts?: Any) {
 		let counts: Any = {};
 		let params: Any = {};
 		let includeTransient = Boolean(opts && opts.includeTransient);

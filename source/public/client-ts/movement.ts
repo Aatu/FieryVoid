@@ -3041,7 +3041,7 @@ export function createShipMovement() {
         return movedPos;
     },
 
-    getAmountChanneledReal: function getAmountChanneledReal(ship: Ship, system?: Any, ignoreUncommitted?: Any) {
+    getAmountChanneledReal: function getAmountChanneledReal(ship: Ship, system: ShipSystem, ignoreUncommitted?: Any) {
         let used = 0;
         for (const movement of Object.values(ship.movement || [])) {
             if (movement.turn != window.gamedata.turn) continue;
@@ -3054,7 +3054,7 @@ export function createShipMovement() {
         return used;
     },
 
-    countAmountChanneled: function countAmountChanneled(ship: Ship, system?: Any) {
+    countAmountChanneled: function countAmountChanneled(ship: Ship, system: ShipSystem) {
         let used = 0;
         for (const movement of Object.values(ship.movement || [])) {
             if (movement.turn != window.gamedata.turn) continue;
@@ -3072,12 +3072,12 @@ export function createShipMovement() {
     },
 
     /*Marcin Sawicki: this seems to be a legacy function, returning directly countAmountChanneled instead of original result...*/
-    getAmountChanneled: function getAmountChanneled(ship: Ship, system?: Any) {
+    getAmountChanneled: function getAmountChanneled(ship: Ship, system: ShipSystem) {
         let used = window.shipManager.movement.countAmountChanneled(ship, system);
         return used;
     },
 
-    getAmountWastedByCrits: function getAmountWastedByCrits(ship: Ship, system?: Any) {
+    getAmountWastedByCrits: function getAmountWastedByCrits(ship: Ship, system: ShipSystem) {
         return system.thrustwasted;
     },
 
@@ -4164,7 +4164,7 @@ export function createShipMovement() {
                 return;
             }
 
-            let system = getSystemArray(ship).find(function (system: Any) { return system.id === id })
+            let system = getSystemArray(ship).find(function (system: ShipSystem) { return system.id === id })
 
             if (!system) {
                 throw new Error("Thruster not found")

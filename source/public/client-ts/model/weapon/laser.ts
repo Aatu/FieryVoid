@@ -1,4 +1,5 @@
 import type { Ship } from '../ship';
+import type { ShipSystem } from '../shipSystem';
 // Port of client/model/weapon/laser.js (laser weapons; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
 //
@@ -274,7 +275,7 @@ export function createLaserClasses(target: Window): Record<string, Any> {
      * target multiple times or different targets for each shot.
      * Modes 2-5: single shot - handled by the engine's default path (canSplitShots=false).
      * Only Mode 1 reaches doMultipleFireOrders since canSplitShotsArray[1]=true only. */
-    PhotonicPrismBeam.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    PhotonicPrismBeam.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
         let shotsOnTarget = 1; //one shot per click
 
         //Cap at guns (3 for Mode 1, reduced by GunLost crits if ever applicable).

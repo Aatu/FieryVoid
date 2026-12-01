@@ -14,7 +14,8 @@
 //   calls it.
 import { legacyAssignBareGlobal, legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
-import { getLastMove, getSystemArray, getSystemAt, valuesOf } from './model/accessors';
+import { getLastMove, getSystemArray, getSystemAt, items, valuesOf } from './model/accessors';
+import type { ShipSystem } from './model/shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -941,11 +942,10 @@ export function createShipManager() {
 
         for (let j = 0; j < getSystemArray(ship).length; j++) {
             // Legacy assigns the undeclared `system` (no such global exists, so this throws); see the header.
-            const system: Any = legacyAssignBareGlobal('system', getSystemAt(ship, j));
+            const system: ShipSystem = legacyAssignBareGlobal('system', getSystemAt(ship, j));
             if (system.displayName == "Structure" && system.location != 0) {
                 if (system.destroyed) {
-                    for (let k = 0; k < system.damage.length; k++) {
-                        let dmg = system.damage[k];
+                    for (const dmg of items(system.damage)) {
                         if (dmg.destroyed) {
                             if (window.gamedata.turn == dmg.turn) {
                                 array.push(system);
@@ -968,11 +968,10 @@ export function createShipManager() {
 
         for (let j = 0; j < getSystemArray(ship).length; j++) {
             // Legacy assigns the undeclared `system` (no such global exists, so this throws); see the header.
-            const system: Any = legacyAssignBareGlobal('system', getSystemAt(ship, j));
+            const system: ShipSystem = legacyAssignBareGlobal('system', getSystemAt(ship, j));
             if (system.displayName == "Reactor" && system.location != 0) {
                 if (system.destroyed) {
-                    for (let k = 0; k < system.damage.length; k++) {
-                        let dmg = system.damage[k];
+                    for (const dmg of items(system.damage)) {
                         if (dmg.destroyed) {
                             if (window.gamedata.turn == dmg.turn) {
                                 array.push(system);

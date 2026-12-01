@@ -12,7 +12,7 @@ import type { HexCoord } from './geometry';
 
 /** One order to fire: `ships[].systems[].fireOrders[]` (also on a flight's craft systems). */
 export interface FireOrder {
-    id: number;
+    id: number | string; // TYPE-ODDITY: a database id from the server; "shipid_weaponid_n" on an order the client builds
     type: string; // "ballistic", "prefiring" in the local data; "normal", "intercept" ... are made by the client
     shooterid: number;
     targetid: number;

@@ -7,7 +7,7 @@
 
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-import type { Weapon } from './model/shipSystem';
+import type { ShipSystem, Weapon } from './model/shipSystem';
 import type { FireOrder } from './types/entries';
 import { getSystemArray, getSystemAt, items, valuesOf } from './model/accessors';
 import type { Ship } from './model/ship';
@@ -714,7 +714,7 @@ return {
         window.jQuery(element).remove();
     },
 
-    logAmmoExplosion: function logAmmoExplosion(ship: Ship, system?: Any) {
+    logAmmoExplosion: function logAmmoExplosion(ship: Ship, system: ShipSystem) {
 
         let dmg;
 
@@ -760,7 +760,7 @@ return {
         window.$(html).prependTo("#logLive");
     },
 
-    logSubReactorExplosion: function logSubReactorExplosion(ship: Ship, system?: Any) {
+    logSubReactorExplosion: function logSubReactorExplosion(ship: Ship, system: ShipSystem) {
         let html = '<div class="logentry">';
         html += '<span class="shiplink" data-id="' + ship.id + '" >' + ship.name + '</span>';
         html += ' lost parts of its outer structure due to a chain reaction after a reactor exploded.';

@@ -821,7 +821,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    TelekineticCutter.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    TelekineticCutter.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
         /*

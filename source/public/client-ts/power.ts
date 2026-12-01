@@ -8,7 +8,7 @@
 import { legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
 import type { ShipSystem, Weapon } from './model/shipSystem';
-import { getSystemArray, getSystemAt, items, valuesOf } from './model/accessors';
+import { getSystemArray, getSystemAt, itemAt, items, valuesOf } from './model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -125,7 +125,7 @@ export function createShipPower() {
 	//to forbid the player from re-enabling a cooling weapon — the legacy DOM window used
 	//to silently re-add the offline entry on every render, but the React power UI does
 	//not, so the toggle has to be blocked at the source.
-	isForcedOffline: function isForcedOffline(ship: Ship, system?: Any) {
+	isForcedOffline: function isForcedOffline(ship: Ship, system: ShipSystem) {
 		return Boolean(window.shipManager.criticals.hasCritical(system, "ForcedOfflineOneTurn")
 			|| window.shipManager.criticals.hasCritical(system, "ForcedOfflineForTurns"));
 	},
@@ -145,7 +145,7 @@ export function createShipPower() {
 	   system needlessly shut down, never a rule that differs. */
 	vortexMaintainExemptNames: ['jumpEngine', 'reactor', 'scanner', 'elintScanner', 'SWScanner', 'AntiquatedScanner'],
 
-	isVortexExemptSystem: function isVortexExemptSystem(system?: Any) {
+	isVortexExemptSystem: function isVortexExemptSystem(system: ShipSystem) {
 		return Boolean(system) && window.shipManager.power.vortexMaintainExemptNames.indexOf(system.name) !== -1;
 	},
 
@@ -235,7 +235,7 @@ export function createShipPower() {
 	//on - the rule is 'everything off for the whole turn', not 'everything off at the moment you
 	//click'. Enforced in setOnline (so every route is covered) and again in the two canOnline gates
 	//(so the button reads as unavailable rather than warning on click).
-	isVortexLockedOffline: function isVortexLockedOffline(ship: Ship, system?: Any) {
+	isVortexLockedOffline: function isVortexLockedOffline(ship: Ship, system: ShipSystem) {
 		if (!system || window.shipManager.power.isVortexExemptSystem(system)) return false;
 		if (!(system.powerReq > 0)) return false;
 		//Stage H3 (R4): a capacitor-fed Vorlon drive pays an upkeep instead of taking the ship dark,
@@ -250,7 +250,7 @@ export function createShipPower() {
 	//runs for every owned ship at turn start (repeatLastTurnPower) regardless of whether
 	//the legacy status window was ever opened. Adds the type:1 offline entry for the
 	//current turn if not already present, resets engine power, and stops overloading.
-	applyForcedOfflineEntry: function applyForcedOfflineEntry(ship: Ship, system?: Any) {
+	applyForcedOfflineEntry: function applyForcedOfflineEntry(ship: Ship, system: ShipSystem) {
 		if (!Array.isArray(system.power)) system.power = [];
 
 		let alreadyOffline = false;
@@ -564,7 +564,7 @@ export function createShipPower() {
 		return array;
 	},
 
-	getReactorPower: function getReactorPower(ship: Ship, system?: Any) {
+	getReactorPower: function getReactorPower(ship: Ship, system: ShipSystem) {
 		let fixedPower = false;
 		let output;
 
@@ -879,7 +879,7 @@ export function createShipPower() {
 
 
 
-	isOfflineOnTurn: function (ship: Ship, system: Any, turn: Any) {
+	isOfflineOnTurn: function (ship: Ship, system: ShipSystem, turn: Any) {
 		if (window.shipManager.criticals.hasCritical(system, "ForcedOfflineOneTurn")) {
 			return true;
 		}
@@ -918,11 +918,11 @@ export function createShipPower() {
 	},
 
 
-	isOffline: function (ship: Ship, system: Any) {
+	isOffline: function (ship: Ship, system: ShipSystem) {
 		return window.shipManager.power.isOfflineOnTurn(ship, system, window.gamedata.turn);
 	},
 
-	setOnline: function setOnline(ship: Ship, system?: Any, skipMessage: Any = false) {
+	setOnline: function setOnline(ship: Ship, system: ShipSystem, skipMessage: Any = false) {
 		//JumpEngine is a Weapon subclass only so it can declare a hex-targeted vortex
 		//(JUMP_POINTS_PLAN.md section 3.1) - the Vorlon Power Capacitor rule is about weapons and
 		//shields, and 11 Vorlon hulls carry a jump engine. Without this it could not be powered
@@ -968,17 +968,17 @@ export function createShipPower() {
 		}
 
 		for (let i in system.power) {
-			let power = system.power[i];
+			let power = itemAt(system.power, i);
 			if (power.turn != window.gamedata.turn) continue;
 
 			if (power.type == 1) {
-				system.power.splice(i, 1);
+				system.power.splice(i as Any, 1); // a for...in key; splice converts it
 				//				return;
 			}
 		}
 	},
 
-	getBoost: function getBoost(system?: Any) {
+	getBoost: function getBoost(system: ShipSystem) {
 		let boost = 0;
 		for (const power of valuesOf(system.power)) {
 			if (power.turn != window.gamedata.turn) continue;
@@ -991,7 +991,7 @@ export function createShipPower() {
 		return boost;
 	},
 
-	getBoostOnTurn: function getBoostOnTurn(system?: Any, turn?: Any) {
+	getBoostOnTurn: function getBoostOnTurn(system: ShipSystem, turn?: Any) {
 		let boost = 0;
 		for (const power of valuesOf(system.power)) {
 			if (power.turn != turn) continue;
@@ -1005,7 +1005,7 @@ export function createShipPower() {
 	},
 
 
-	isBoosted: function (ship: Ship, system: Any) {
+	isBoosted: function (ship: Ship, system: ShipSystem) {
 
 		let turnToCheck = window.gamedata.turn;
 
@@ -1087,7 +1087,7 @@ export function createShipPower() {
 		}
 	},
 
-	countBoostPowerUsed: function countBoostPowerUsed(ship: Ship, system?: Any) {
+	countBoostPowerUsed: function countBoostPowerUsed(ship: Ship, system: ShipSystem) {
 		let boost = window.shipManager.power.getBoost(system); 2;
 
 		if (boost == 0 || window.shipManager.systems.isDestroyed(ship, system)) return 0;
@@ -1100,7 +1100,7 @@ export function createShipPower() {
 		if (typeof system.getChargeBoostPowerDraw === 'function') return system.getChargeBoostPowerDraw();
 
 		if (system.boostEfficiency.toString().search(/^[0-9]+$/) == 0) {
-			return system.boostEfficiency * boost;
+			return (system.boostEfficiency as number) * boost; // a number or numeric string (the regex above); legacy multiplies either
 		} else if (system.boostEfficiency == "output+1") {
 			let power = 0;
 
@@ -1123,7 +1123,7 @@ export function createShipPower() {
 		return 0;
 	},
 
-	canBoost: function canBoost(ship: Ship, system?: Any) {
+	canBoost: function canBoost(ship: Ship, system: ShipSystem) {
 
 		if (window.shipManager.power.isOffline(ship, system)) return false;
 		return true;
@@ -1144,26 +1144,26 @@ export function createShipPower() {
 		*/
 	},
 
-	canDeboost: function canDeboost(ship: Ship, system?: Any) {
+	canDeboost: function canDeboost(ship: Ship, system: ShipSystem) {
 		if (window.shipManager.power.isOffline(ship, system)) return false;
 		return true;
 	},
 
-	canOverload: function canOverload(ship: Ship, system?: Any) {
+	canOverload: function canOverload(ship: Ship, system: ShipSystem) {
 		if (!system.overloadable) return false;
 		return window.shipManager.power.getReactorPower(ship, window.shipManager.systems.getSystemByName(ship, "reactor")) >= system.powerReq;
 	},
 
-	unsetBoost: function unsetBoost(ship: Ship, system?: Any) {
+	unsetBoost: function unsetBoost(ship: Ship, system: ShipSystem) {
 
 		for (let i in system.power) {
-			let power = system.power[i];
+			let power = itemAt(system.power, i);
 			if (power.turn != window.gamedata.turn) continue;
 
 			if (power.type == 2) {
 				power.amount--;
 
-				if (power.amount == 0) system.power.splice(i, 1);
+				if (power.amount == 0) system.power.splice(i as Any, 1); // a for...in key; splice converts it
 
 				return;
 			}
@@ -1172,7 +1172,7 @@ export function createShipPower() {
 	},
 
 
-	checkBoostValid: function checkBoostValid(ship: Ship, system?: Any) {
+	checkBoostValid: function checkBoostValid(ship: Ship, system: ShipSystem) {
 		let validBoost = true;
 
 		if (ship.faction === "Pak'ma'ra Confederacy" && system instanceof window.Scanner) {
@@ -1201,7 +1201,7 @@ export function createShipPower() {
 	},
 
 
-	setBoost: function setBoost(ship: Ship, system?: Any) {
+	setBoost: function setBoost(ship: Ship, system: ShipSystem) {
 		if (!window.shipManager.power.canBoost(ship, system)) {
 			(window.confirm as Any).error("You do not have sufficient energy to boost this system.", function () { });
 			return;
@@ -1220,7 +1220,7 @@ export function createShipPower() {
 		system.power.push({ id: null, shipid: ship.id, systemid: system.id, type: 2, turn: window.gamedata.turn, amount: 1 });
 	},
 
-	setOverloading: function setOverloading(ship: Ship, system?: Any) {
+	setOverloading: function setOverloading(ship: Ship, system: ShipSystem) {
 
 		if (window.shipManager.power.isOverloading(ship, system)) return;
 		/* power is now checked elsewhere - do overload even if power for it is not available
@@ -1229,17 +1229,17 @@ export function createShipPower() {
 		system.power.push({ id: null, shipid: ship.id, systemid: system.id, type: 3, turn: window.gamedata.turn, amount: 0 });
 	},
 
-	stopOverloading: function stopOverloading(ship: Ship, system?: Any) {
+	stopOverloading: function stopOverloading(ship: Ship, system: ShipSystem) {
 		if (system.alwaysoverloading) {
 			return;
 		}
 
 		for (let i in system.power) {
-			let power = system.power[i];
+			let power = itemAt(system.power, i);
 			if (power.turn != window.gamedata.turn) continue;
 
 			if (power.type == 3) {
-				system.power.splice(i, 1);
+				system.power.splice(i as Any, 1); // a for...in key; splice converts it
 				return;
 			}
 		}
@@ -1264,7 +1264,7 @@ export function createShipPower() {
 	},
 	*/
 
-	isOverloading: function isOverloading(ship: Ship, system?: Any) {
+	isOverloading: function isOverloading(ship: Ship, system: ShipSystem) {
 
 		if (window.shipManager.power.isOfflineOnTurn(ship, system, window.gamedata.turn)) return false;
 
@@ -1283,7 +1283,7 @@ export function createShipPower() {
 		return false;
 	},
 
-	clickPlus: function clickPlus(ship: Ship, system?: Any) {
+	clickPlus: function clickPlus(ship: Ship, system: ShipSystem) {
 
 		//if (gamedata.gamephase !== 1) return;
 
@@ -1313,7 +1313,7 @@ export function createShipPower() {
 		*/
 
 		if (system.hasMaxBoost()) {
-			if (system.maxBoostLevel <= window.shipManager.power.getBoost(system)) {
+			if ((system.maxBoostLevel as number) <= window.shipManager.power.getBoost(system)) { // hasMaxBoost() checked above
 				(confirm as Any).error("You can not boost this system any further.");
 				return;
 			}
@@ -1332,7 +1332,7 @@ export function createShipPower() {
 		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: system });
 	},
 
-	clickMinus: function clickMinus(ship: Ship, system?: Any) {
+	clickMinus: function clickMinus(ship: Ship, system: ShipSystem) {
 
 		//if (gamedata.gamephase !== 1) return;
 		let isBoostPhase = false;
@@ -1366,7 +1366,7 @@ export function createShipPower() {
 		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: system });
 	},
 
-	offlineAll: function offlineAll(ship: Ship, system?: Any) {
+	offlineAll: function offlineAll(ship: Ship, system: ShipSystem) {
 		let array: Any[] = [];
 
 		for (let i = 0; i < getSystemArray(ship).length; i++) {
@@ -1408,7 +1408,7 @@ export function createShipPower() {
 	},
 
 	//every craft's system named as `system` - a flight's weapons sit in its craft, not in ship.systems (OFFICERS_PLAN.md Stage 36)
-	flightSystemsNamed: function flightSystemsNamed(ship: Ship, system?: Any) {
+	flightSystemsNamed: function flightSystemsNamed(ship: Ship, system: ShipSystem) {
 		let out: Any[] = [];
 		for (const craft of valuesOf(ship.systems)) {
 			if (!craft || !craft.systems) continue;
@@ -1461,7 +1461,7 @@ export function createShipPower() {
 		}
 
 		if (system.weapon) {
-			window.weaponManager.unSelectWeapon(ship, system);
+			window.weaponManager.unSelectWeapon(ship, system as Weapon); // system.weapon checked above
 		}
 
 		/* WALKERS_OF_SIGMA_PLAN.md 3.18 (Stage 20, user ruling 2026-09-13): deactivating a jump drive CANCELS
@@ -1474,7 +1474,7 @@ export function createShipPower() {
 
 		//Same rule, same reason, for a weapon declared against meteors (METEOR_DEFENCE_PLAN.md): an
 		//offline weapon cannot defend, and the server would drop the declaration anyway.
-		if (system.weapon && window.weaponManager.hasMeteorDefence(ship, system)) window.weaponManager.removeMeteorDefence(ship, system);
+		if (system.weapon && window.weaponManager.hasMeteorDefence(ship, system as Weapon)) window.weaponManager.removeMeteorDefence(ship, system as Weapon);
 
 		//Add new warning for when people ignore tooltip and try to deactivate Jump Drive before they should - DK 10/24
 		if (system instanceof window.JumpEngine) {
@@ -1496,7 +1496,7 @@ export function createShipPower() {
 		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: system });
 	},
 
-	onlineAll: function onlineAll(ship: Ship, system?: Any) {
+	onlineAll: function onlineAll(ship: Ship, system: ShipSystem) {
 		let array: Any[] = [];
 
 		for (let i = 0; i < getSystemArray(ship).length; i++) {
@@ -1549,7 +1549,7 @@ export function createShipPower() {
 		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: system });
 	},
 
-	onOverloadClicked: function onOverloadClicked(ship: Ship, system?: Any) {
+	onOverloadClicked: function onOverloadClicked(ship: Ship, system: ShipSystem) {
 		if (window.gamedata.gamephase != 1) return;
 
 		if (!window.shipManager.power.isPowerManageable(ship) || window.shipManager.systems.isDestroyed(ship, system)) return;

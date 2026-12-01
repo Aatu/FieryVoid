@@ -7,6 +7,7 @@
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from '../ship';
+import type { ShipSystem, Weapon } from '../shipSystem';
 type Any = any;
 
 export function createCustomTrekClasses(target: Window): Record<string, Any> {
@@ -85,7 +86,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
     };
     TrekShieldProjection.prototype = Object.create(target.ShipSystem.prototype);
     TrekShieldProjection.prototype.constructor = TrekShieldProjection;
-    TrekShieldProjection.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Any) {
+    TrekShieldProjection.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Weapon) {
         //this is made to be a shield just to display arc visually, no actual protection
         return 0;
     };
@@ -102,7 +103,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
     TrekShieldProjector.prototype.getMaxBoost = function () {
         return this.maxBoostLevel;
     };
-    TrekShieldProjector.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Any) {
+    TrekShieldProjector.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Weapon) {
         //this is made to be a shield just to display arc visually, no actual protection
         return 0;
     };
@@ -724,7 +725,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
     };
     TrekShieldProjectionKelly.prototype = Object.create(target.ShipSystem.prototype);
     TrekShieldProjectionKelly.prototype.constructor = TrekShieldProjectionKelly;
-    TrekShieldProjectionKelly.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Any) {
+    TrekShieldProjectionKelly.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Weapon) {
         //this is made to be a shield just to display arc visually, no actual protection
         return 0;
     };
@@ -745,7 +746,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    TrekPhotonTorpMultiKelly.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    TrekPhotonTorpMultiKelly.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
 
     	//Don't add Firing Order and give player error message if they are out of ammo.
     	if(this.data["Number of shots"] <= 0){

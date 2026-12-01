@@ -59,6 +59,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { HexCoord } from '../../types/geometry';
 import type { Ship } from '../../model/ship';
+import type { Weapon } from '../../model/shipSystem';
 import { firstOf, valuesOf } from '../../model/accessors';
 type Any = any;
 
@@ -777,7 +778,7 @@ export function createReinforcementEntry() {
         if (!onMap(hex)) return "A jump point cannot be opened off the map.";
 
         let opener = openerShip();
-        return window.weaponManager.getVortexHexBlock(opener as Ship, jumpEngineOf(opener as Ship), hex); // TYPE-ODDITY: null when there is no opener (as legacy passed it)
+        return window.weaponManager.getVortexHexBlock(opener as Ship, jumpEngineOf(opener as Ship) as Weapon, hex); // TYPE-ODDITY: opener and engine null when there is no opener (as legacy passed them)
     }
 
     /* Is this hex inside the playing area? The server re-derives the same bounds from

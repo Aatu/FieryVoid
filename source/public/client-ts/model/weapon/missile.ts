@@ -292,7 +292,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
     };
 
     //For Intercept Missile, to allow Missile Racks to select canSelfIntercept in Firing phase.
-    AmmoMissileRackS.prototype.canWeaponInterceptAtAll = function (weapon: Any) {
+    AmmoMissileRackS.prototype.canWeaponInterceptAtAll = function (weapon: Weapon) {
       let canIntercept = false;
 
       // Check if weapon intercept rating is greater than 0

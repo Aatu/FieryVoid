@@ -270,7 +270,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         let drawn: Any[] = [];
         let container = this.shipIconContainer;
 
-        let draw = function (ship: Ship, system: Any) {
+        let draw = function (ship: Ship, system: ShipSystem) {
             if (!ship || !system) return;
             if (drawn.indexOf(system) !== -1) return;  //never twice - two fills would alpha-compound
             let icon = container.getByShip(ship);
@@ -282,7 +282,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         if (this.hoveredArcSystem) draw(this.hoveredArcSystem.ship, this.hoveredArcSystem.system);
 
         if (!window.gamedata.selectedSystems) return;
-        window.gamedata.selectedSystems.forEach(function (system: Any) {
+        window.gamedata.selectedSystems.forEach(function (system: ShipSystem) {
             if (!window.shipManager.systems.showsArcWhenSelected(system)) return;
             draw(system.ship, system);
         });
@@ -299,7 +299,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     //structureBar: a section's health bar raised it (onStructureMouseOver) - the card for that block's Structure, which the bar's
     //  own mouse-out takes down again. Until 2026-11-08 this flag was `officersOnly`, the bar's officers-only tooltip.
     //craft: the flight craft card hovered (FighterIcon), so a flight's tooltip lists only the officers one-to-a-craft aboard it
-    PhaseStrategy.prototype.showSystemInfo = function (this: PhaseStrategy, ship: Ship, system: Any, element: Any, menu: Any, structureBar: Any, craft: Any) {
+    PhaseStrategy.prototype.showSystemInfo = function (this: PhaseStrategy, ship: Ship, system: ShipSystem, element: Any, menu: Any, structureBar: Any, craft: Any) {
         if (this.systemInfoState && this.systemInfoState.menu && !menu) {
             return;
         }

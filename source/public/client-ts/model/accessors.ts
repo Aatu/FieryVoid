@@ -113,6 +113,11 @@ export function firstOf<L>(list: L): ElementOf<L> {
     return (list as unknown as ElementOf<L>[])[0] as ElementOf<L>;
 }
 
+/** One entry of a list by a for...in key: what `list[key]` returned. TYPE-ODDITY: undefined for a missing key. */
+export function itemAt<L>(list: L, key: number | string): ElementOf<L> {
+    return (list as unknown as Record<string, ElementOf<L>>)[key as string] as ElementOf<L>;
+}
+
 /** The last entry of a list: what `list[list.length - 1]` returned. TYPE-ODDITY: undefined on an empty list. */
 export function lastOf<L>(list: L): ElementOf<L> {
     const arr = list as unknown as ElementOf<L>[];

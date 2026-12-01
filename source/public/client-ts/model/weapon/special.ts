@@ -342,7 +342,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    VorlonDischargeGun.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    VorlonDischargeGun.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 
@@ -613,7 +613,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
     /* One click = one shot. RETURNED rather than pushed: weaponManager.targetShip pushes it, asks
        checkFinished() and unselects the gun once both shots are spent. */
-    VorlonLightningGunSplit.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    VorlonLightningGunSplit.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
     	if (this.getShotsRemaining() <= 0) return [];
 
     	let calledid = -1;
@@ -1093,7 +1093,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     ProximityLaser.prototype = Object.create(target.Weapon.prototype);
     ProximityLaser.prototype.constructor = ProximityLaser;
 
-    ProximityLaser.prototype.getFiringHex = function(shooter: Any, weapon: Any){ //Need to calculate hit chance from where Launcher targets.	
+    ProximityLaser.prototype.getFiringHex = function(shooter: Any, weapon: Weapon){ //Need to calculate hit chance from where Launcher targets.	
     	let sPosLaunch; 
         let launcher = this.launcher;
         let ship = this.ship;
@@ -1133,7 +1133,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    ProximityLaserNew.prototype.getFiringHex = function(shooter: Any, weapon: Any){ //Need to calculate hit chance from where Launcher targets.	
+    ProximityLaserNew.prototype.getFiringHex = function(shooter: Any, weapon: Weapon){ //Need to calculate hit chance from where Launcher targets.	
         let sPosLaunch;       
             if (this.fireOrders.length > 0) {	//A hex has been targeted, firing hex changes to those coordinates
                 // legacy re-declared the function-level `var sPosLaunch` here: one variable, so no new binding (shadows.py)
@@ -1187,7 +1187,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         return fireOrdersArray; // Return all fire orders
     };  
 
-    ProximityLaserNew.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    ProximityLaserNew.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
 
@@ -2024,7 +2024,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        The order is RETURNED rather than pushed: weaponManager.targetShip pushes it, then asks
        checkFinished() and unselects the weapon when the pool is spent. Pushing here and unselecting
        from inside this call would splice gamedata.selectedSystems while targetShip is iterating it. */
-    LightningArray.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    LightningArray.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
     	if (this.getRemainingDischarges() <= 0) {
     		(confirm as Any).error(this.displayName + " has no discharges left this turn.");
     		return [];

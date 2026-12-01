@@ -29,6 +29,7 @@
 import type { Ship } from '../model/ship';
 import type { CriticalEntry, FireOrder } from '../types/entries';
 import { valuesOf } from '../model/accessors';
+import type { ShipSystem } from '../model/shipSystem';
 type Any = any;
 
 export interface ShipTooltip {
@@ -1254,11 +1255,11 @@ export function createShipTooltip(): ShipTooltipConstructor {
 
     function critStats(ship: Ship) {
         let criticals = window.shipManager.criticals;
-        let inForce = function (system: Any) { return system ? criticals.getAllCriticals(system) : []; };
-        let hasAny = function (system: Any, classes: Any) {
+        let inForce = function (system: ShipSystem) { return system ? criticals.getAllCriticals(system) : []; };
+        let hasAny = function (system: ShipSystem, classes: Any) {
             return inForce(system).some(function (crit: CriticalEntry) { return classes.indexOf(crit.phpclass) !== -1; });
         };
-        let matches = function (system: Any, pattern: Any) {
+        let matches = function (system: ShipSystem, pattern: Any) {
             return inForce(system).some(function (crit: CriticalEntry) { return pattern.test(crit.phpclass); });
         };
         let stats: Any = { ini: false, thrust: false, defence: false, dew: false };

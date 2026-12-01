@@ -1,4 +1,5 @@
 import type { Ship } from '../ship';
+import type { ShipSystem } from '../shipSystem';
 // Port of client/model/weapon/torpedo.js (torpedoes; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
 //
@@ -33,7 +34,7 @@ export function createTorpedoClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    BallisticTorpedo.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    BallisticTorpedo.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
 
     	//Don't add Firing Order and give player error message if they are out of ammo.
     	if(this.data["Number of shots"] <= 0){

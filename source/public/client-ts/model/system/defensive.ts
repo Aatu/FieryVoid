@@ -40,7 +40,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    InterceptorMkI.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Any) {
+    InterceptorMkI.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Weapon) {
     	return window.shipManager.systems.getOutputNoBoost(target, this);
     };
 
@@ -151,7 +151,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     			if (window.shipManager.isDestroyed(ship)) return; // Skip destroyed ships
     			if (ship.phpclass == 'alanti' || ship.phpclass == 'pirocia') {  // Only OSAT and Base matter
     				// Process each system in the current ship
-    				getSystemArray(ship).forEach((system: Any) => {
+    				getSystemArray(ship).forEach((system: ShipSystem) => {
     					if (!(system instanceof window.AbbaiShieldProjector)) return; // Only Shield Reinforcement systems
 
     					// Process all fire orders for the system, should only be one.
@@ -221,7 +221,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     };
     Swrayshield.prototype = Object.create(target.ShipSystem.prototype);
     Swrayshield.prototype.constructor = Swrayshield;
-    Swrayshield.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Any) {
+    Swrayshield.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Weapon) {
     	return 0; //Ray shield does not affect hit chance
     };
     Swrayshield.prototype.hasMaxBoost = function () {
@@ -237,7 +237,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     };
     CWShield.prototype = Object.create(target.ShipSystem.prototype);
     CWShield.prototype.constructor = CWShield;
-    CWShield.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Any) {
+    CWShield.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Weapon) {
     	return 0; //Ray shield does not affect hit chance
     };
     CWShield.prototype.hasMaxBoost = function () {
@@ -253,7 +253,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     };
     SatyraShield.prototype = Object.create(target.ShipSystem.prototype);
     SatyraShield.prototype.constructor = SatyraShield;
-    SatyraShield.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Any) {
+    SatyraShield.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Weapon) {
     	return 0; //Ray shield does not affect hit chance
     };
     SatyraShield.prototype.hasMaxBoost = function () {
@@ -269,7 +269,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     };
     Absorbtionshield.prototype = Object.create(target.ShipSystem.prototype);
     Absorbtionshield.prototype.constructor = Absorbtionshield;
-    Absorbtionshield.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Any) {
+    Absorbtionshield.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Weapon) {
     	return 0; //absorbtion shield does not affect hit chance
     };
     Absorbtionshield.prototype.hasMaxBoost = function () {
@@ -285,7 +285,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     };
     Particleimpeder.prototype = Object.create(target.Weapon.prototype);
     Particleimpeder.prototype.constructor = Particleimpeder;
-    Particleimpeder.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Any) {
+    Particleimpeder.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Weapon) {
     	return window.shipManager.systems.getOutput(target, this);
     	/* now it affects everything!
     	if (shooter.flight) {
@@ -335,7 +335,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     }
     FtrShield.prototype = Object.create(target.ShipSystem.prototype);
     FtrShield.prototype.constructor = FtrShield;
-    FtrShield.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Any) {
+    FtrShield.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Weapon) {
     	return window.shipManager.systems.getOutput(target, this);
     }
 
@@ -353,7 +353,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     FtrGravShield.prototype.constructor = FtrGravShield;
 
     //while dropped (active) the shield provides no defensive benefit
-    FtrGravShield.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Any) {
+    FtrGravShield.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Weapon) {
     	if (this.active) return 0;
     	return window.shipManager.systems.getOutput(target, this);
     }
@@ -483,7 +483,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     };
     ThirdspaceShield.prototype = Object.create(Shield.prototype);
     ThirdspaceShield.prototype.constructor = ThirdspaceShield;
-    ThirdspaceShield.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Any) {
+    ThirdspaceShield.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Weapon) {
     	//this is made to be a shield just to display arc visually, no actual protection
     	return 0;
     };
@@ -584,7 +584,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     ThoughtShield.prototype = Object.create(ThirdspaceShield.prototype);
     ThoughtShield.prototype.constructor = ThoughtShield;
 
-    ThoughtShield.prototype.getDefensiveHitChangeMod = function (target: Ship, shooter: Any, weapon: Any) {
+    ThoughtShield.prototype.getDefensiveHitChangeMod = function (target: Ship, shooter: Any, weapon: Weapon) {
     	let thisShip = this.ship;
     	let defenceMod = 0; // Default value
 

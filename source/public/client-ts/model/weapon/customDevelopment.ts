@@ -8,6 +8,7 @@
 import { legacyBareGlobal } from '../../legacyCompat';
 import { valuesOf } from '../accessors';
 import type { Ship } from '../ship';
+import type { ShipSystem } from '../shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -144,7 +145,7 @@ export function createCustomDevelopmentClasses(target: Window): Record<string, A
     /* Only reached at all when canSplitShots is true for the current mode - which, per
      * $canSplitShotsArray, is Modes 2/3. Mode 1 goes through weaponManager.targetShip()'s
      * default (non-split) path instead, which already handles firing twice per turn fine. */
-    NeutronBlaster.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    NeutronBlaster.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
         if (!this.readyToCombine(shooter)) return []; //not enough blasters charged - don't commit to firing
         if (this.fireOrders.length >= this.guns) return []; //already declared (guns is 1 for every mode)
 

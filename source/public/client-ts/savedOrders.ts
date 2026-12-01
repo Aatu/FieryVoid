@@ -673,7 +673,7 @@ return {
 	/* One system: this turn's fire orders (and, in Initial Orders, its power) become exactly the
 	   draft's - nothing at all when the draft has no record for it. Movement touches neither: only a
 	   system's settings (Hyach Specialists used while moving) come back there. */
-	applySystem: function applySystem(ship: Ship, system?: Any, rec?: Any, turn?: Any, phase?: Any) {
+	applySystem: function applySystem(ship: Ship, system: ShipSystem, rec?: Any, turn?: Any, phase?: Any) {
 		if (phase !== 2) {
 			if (!Array.isArray(system.fireOrders)) system.fireOrders = [];
 			window.savedOrders.replaceThisTurn(system.fireOrders, turn, rec ? rec.fire : null);
@@ -692,7 +692,7 @@ return {
 		   bounded so a mode the weapon does not have cannot spin. */
 		if (rec.mode !== undefined && rec.mode !== null && system.firingMode !== undefined
 			&& window.weaponManager && typeof window.weaponManager.restoreFiringMode === "function") {
-			window.weaponManager.restoreFiringMode(system, rec.mode);
+			window.weaponManager.restoreFiringMode(system as Weapon, rec.mode); // a system with a firing mode
 		}
 
 		if (rec.state && typeof system.applyDraftState === "function") {

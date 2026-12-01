@@ -16,6 +16,8 @@
 //   --pages LIST    only files of these pages (game,lobby,both,support; support = not in ported.json)
 //   --props-json F  write {prop: {reads, writes, calls, owners, pages}} (for draft-interface.mjs)
 //   --rules FILE    extra --suggest rules, tried first: [{type, from, all: [...], any: [...]}] (see RULES)
+//   --pass-on SPEC  with --suggest: a type for variables used with no property (only passed on), by name:
+//                   'name=Type@from,...' (e.g. 'weapon=Weapon@model/shipSystem'); the compiler checks the callees
 //
 // A use is `name.prop` or `name?.prop` where `name` is an identifier matching the regex; `this.name.prop` is
 // counted under `this.name`. Computed access (`name[x]`) is counted as `[]`. A write is an assignment or ++/--
@@ -174,6 +176,11 @@ const RULES = [
     { type: 'Cube', from: 'model/hexagon/Cube', any: ['toOffset', 'getNeighbours', 'add', 'subtract', 'scale', 'round', 'distanceTo', 'moveToDirection', 'equals'], all: ['x', 'y', 'z', 'toOffset', 'getNeighbours', 'add', 'subtract', 'scale', 'round', 'distanceTo', 'moveToDirection', 'equals', 'getFacing', 'clone'] },
     { type: 'Point', from: 'types/geometry', any: ['x', 'y'], all: ['x', 'y'] },
 ];
+const passOn = {};
+for (const e of (opt('--pass-on') ?? '').split(',').filter(Boolean)) {
+    const [name, rest] = e.split('='); const [type, from] = rest.split('@');
+    passOn[name] = { type, from };
+}
 if (rulesFile) RULES.unshift(...JSON.parse(fs.readFileSync(rulesFile, 'utf8')));
 if (propsJson) {
     const o = {};
@@ -186,7 +193,7 @@ if (suggest) {
         const used = [...d.props];
         // An optional parameter (`x?: Any`, a converter artefact: legacy callers always pass it) loses its `?` when
         // typed; that is only legal when no earlier parameter is optional, so those are left for later.
-        const rule = d.afterOptional ? undefined : used.length ? RULES.find((r) => used.every((p) => r.all.includes(p)) && used.some((p) => r.any.includes(p))) : undefined;
+        const rule = d.afterOptional ? undefined : used.length ? RULES.find((r) => used.every((p) => r.all.includes(p)) && used.some((p) => r.any.includes(p))) : passOn[d.name];
         out.push({ file: d.file, line: d.line, start: d.annStart, end: d.annEnd, name: d.name, kind: d.kind, optional: d.optional, afterOptional: d.afterOptional, props: used.sort(), type: rule?.type ?? null, from: rule?.from ?? null });
     }
     out.sort((a, b) => (a.type ?? '~').localeCompare(b.type ?? '~') || a.file.localeCompare(b.file) || a.line - b.line);

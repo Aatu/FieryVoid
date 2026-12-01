@@ -9,6 +9,7 @@ import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { FireOrder } from '../../types/entries';
 import { valuesOf } from '../accessors';
+import type { ShipSystem } from '../shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -193,7 +194,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    GravityNet.prototype.doMultipleFireOrders = function (shooter: Any, target: Ship, system: Any) {
+    GravityNet.prototype.doMultipleFireOrders = function (shooter: Any, target: Ship, system: ShipSystem) {
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
 
         if (this.fireOrders.length > 0) {
@@ -352,7 +353,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    GraviticLance.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    GraviticLance.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
 
         /*var shotsOnTarget = this.guns; // Default guns initially.  We never want teh palyer to miss firing a shot for such a powerful weapon (and it can't intercept).
         if (this.fireOrders.length == 2) { // Two shots have been locked in, remove the first.
@@ -562,7 +563,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return best === null || best === this;
     };
 
-    HypergravitonBlaster.prototype.doSpecialTargeting = function (shooter: Any, target: Any, system: Any) {
+    HypergravitonBlaster.prototype.doSpecialTargeting = function (shooter: Any, target: Any, system: ShipSystem) {
         let calledid = -1; //raking weapon, no called shots
         let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
         if (chance < 1) return false; //no declaration made
@@ -837,7 +838,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    MedAntigravityBeam.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    MedAntigravityBeam.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
         /*
@@ -903,7 +904,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    AntigravityBeam.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    AntigravityBeam.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
         /*

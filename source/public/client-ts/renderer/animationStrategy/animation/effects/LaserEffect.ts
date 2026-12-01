@@ -8,6 +8,7 @@ import { mathlib } from '../../../../mathlib';
 import type { Point } from '../../../../types/geometry';
 import type { ThreeObject } from '../../../../types/three';
 import type { AnimationConstructor } from '../Animation';
+import type { Weapon } from '../../../../model/shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -25,7 +26,7 @@ export function createLaserEffect(Animation: AnimationConstructor) {
         declare color: ThreeObject;
         declare shooter: Any;
         declare startOffset: Point;
-        declare weapon: Any;
+        declare weapon: Weapon;
         declare weaponOrigin: Point;
         declare damage: number;
         declare size: number;
@@ -43,7 +44,7 @@ export function createLaserEffect(Animation: AnimationConstructor) {
         declare soundVolume: number;
         declare laserSound: HTMLAudioElement | null | undefined;
 
-        constructor(weapon: Any, weaponOrigin: Point, shooter: Any, target: Any, scene: ThreeObject, args?: Any) {
+        constructor(weapon: Weapon, weaponOrigin: Point, shooter: Any, target: Any, scene: ThreeObject, args?: Any) {
             super();
             const THREE = window.THREE;
 

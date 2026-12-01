@@ -1,4 +1,5 @@
 import type { Ship } from './model/ship';
+import type { ShipSystem, Weapon } from './model/shipSystem';
 // Port of client/nebula.js (published as window.nebula on game.php).
 //
 // One object literal, as in the legacy file, same keys and order; createNebula() builds a fresh one per load.
@@ -68,7 +69,7 @@ return {
     /* "Electromagnetic weapons do not function unless mounted on advanced race ships." For the mode given (or
        the weapon's current one): three BSG guided missiles mix EM and non-EM modes. `ship` is the unit the
        weapon is mounted on - for a fighter's weapon, its flight. */
-    isEmDisabled: function isEmDisabled(ship: Ship, weapon?: Any, mode?: Any) {
+    isEmDisabled: function isEmDisabled(ship: Ship | null, weapon: Weapon, mode?: Any) {
         let weaponClass = weapon.weaponClass;
         if (mode != null && weapon.weaponClassArray && weapon.weaponClassArray[mode] !== undefined) weaponClass = weapon.weaponClassArray[mode];
         if (weaponClass !== 'Electromagnetic') return false;
@@ -79,8 +80,8 @@ return {
        flight (SystemFactory builds a fighter's systems with (args, fighter)), and the craft carries no factionAge -
        so join on flightid, as JumpEngine.prototype.getOwningUnit does. gamedata.getShip: the client has no
        getShipById. */
-    owningUnit: function owningUnit(system?: Any) {
-        let host = system ? system.ship : null;
+    owningUnit: function owningUnit(system: ShipSystem) {
+        let host: Any = system ? system.ship : null; // a ship, or for a fighter's system its craft (see above)
         if (host && host.fighter && host.flightid != null && window.gamedata && typeof window.gamedata.getShip === 'function') {
             return window.gamedata.getShip(host.flightid) || host;
         }

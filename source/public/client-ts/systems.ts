@@ -8,7 +8,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
-import { getFighters, getSystemArray, getSystemAt, valuesOf } from './model/accessors';
+import { getFighters, getSystemArray, getSystemAt, items, valuesOf } from './model/accessors';
 type Any = any;
 
 export function createShipSystems() {
@@ -24,21 +24,21 @@ export function createShipSystems() {
         return false;
     },
 
-    getArmour: function getArmour(ship: Ship, system?: Any) {
-        let armour = system.armour - window.shipManager.criticals.hasCritical(system, "ArmorReduced");
+    getArmour: function getArmour(ship: Ship, system: ShipSystem) {
+        let armour = (system.armour as number) - window.shipManager.criticals.hasCritical(system, "ArmorReduced");
         if (armour < 0) armour = 0;
 
         return armour;
     },
 
-    getFighterForSystem: function getFighterForSystem(ship: Ship, system?: Any) {
+    getFighterForSystem: function getFighterForSystem(ship: Ship, system: ShipSystem) {
 
         return getFighters(ship).find(function (fighter: Fighter) {
             return fighter && fighter.systems.includes(system);
         })
     },
 
-    isDestroyed: function isDestroyed(ship: Ship, system: Any) { // any system, or a fighter craft (narrowed by instanceof below)
+    isDestroyed: function isDestroyed(ship: Ship, system: ShipSystem) { // any system, or a fighter craft (narrowed by instanceof below)
         if (!system) return false;
         if (system.parentId > 0) {
             let parentSystem = system;
@@ -121,7 +121,7 @@ export function createShipSystems() {
         return output;
     },
 
-    getOutputNoBoost: function getOutputNoBoost(this: Any, ship: Ship, system?: Any) {
+    getOutputNoBoost: function getOutputNoBoost(this: Any, ship: Ship, system: ShipSystem) {
         if (!system) {
             console.log("ERROR: getOutputNoBoost system missing");
             console.trace();
@@ -313,7 +313,7 @@ export function createShipSystems() {
        how the rest of the client writes it (isInArc's first line, showCircularArc's arcLength), and
        0..360 is how the blueprints do. Genuine wedges are untouched - 300..60 and 240..120 already
        mirror onto themselves correctly. */
-    getArcs: function getArcs(ship: Ship, weapon?: Any) {
+    getArcs: function getArcs(ship: Ship, weapon: Weapon) {
 
         let isFullCircle = weapon.startArc === weapon.endArc || window.mathlib.getArcLength(weapon.startArc, weapon.endArc) >= 360;
 
@@ -325,7 +325,7 @@ export function createShipSystems() {
     },
 
 
-    getMultipleArcs: function getMultipleArcs(ship: Ship, weapon?: Any) {
+    getMultipleArcs: function getMultipleArcs(ship: Ship, weapon: Weapon) {
         const arcs: Any[] = [];
 
         const isRolled = window.shipManager.movement.isRolled(ship);
@@ -360,7 +360,7 @@ export function createShipSystems() {
     },
 
 
-    getDisplayName: function getDisplayName(system?: Any) {
+    getDisplayName: function getDisplayName(system: ShipSystem) {
 
         if (system.name == "structure") {
             if (system.location == 0) return "Primary structure";
@@ -373,7 +373,7 @@ export function createShipSystems() {
         return system.displayName;
     },
 
-    getLocationName: function getLocationName(system?: Any) {
+    getLocationName: function getLocationName(system: ShipSystem) {
 
         if (system.location == 0) return "Primary";
         if (system.location == 1) return "Forward";
@@ -469,7 +469,7 @@ export function createShipSystems() {
         return grouped;
     },
 
-    getFlightArmour: function getFlightArmour(ship: Ship, system?: Any) {
+    getFlightArmour: function getFlightArmour(ship: Ship, system: ShipSystem) {
         let front = (getSystemAt(ship, 1).armour as Any[])[0]; // a flight craft: armour is [front, aft, side]
         let aft = (getSystemAt(ship, 1).armour as Any[])[1];
         let side = (getSystemAt(ship, 1).armour as Any[])[2];
@@ -1103,11 +1103,11 @@ export function createShipSystems() {
         return list;
     },
 
-    getTotalDamage: function getTotalDamage(system?: Any) {
+    getTotalDamage: function getTotalDamage(system: ShipSystem) {
         let total = 0;
 
-        for (let i = 0; i < system.damage.length; i++) {
-            let damage = system.damage[i].damage - system.damage[i].armour;
+        for (const entry of items(system.damage)) {
+            let damage = entry.damage - entry.armour;
             //if (damage > 0) {// healing is a thing!
             total += damage;
             //}
@@ -1245,7 +1245,7 @@ export function createShipSystems() {
        ONCE here so the arc sweep in PhaseStrategy and any future caller cannot drift apart. */
     ARC_VISIBLE_WHEN_SELECTED: ['jumpEngine', 'TransverseDrive', 'MicroJumpSystem'],
 
-    showsArcWhenSelected: function showsArcWhenSelected(system?: Any) {
+    showsArcWhenSelected: function showsArcWhenSelected(system: ShipSystem) {
         return !!system && window.shipManager.systems.ARC_VISIBLE_WHEN_SELECTED.indexOf(system.name) !== -1;
     },
 
@@ -1322,7 +1322,7 @@ export function createShipSystems() {
     },
 
 
-    getRemainingHealth: function getRemainingHealth(system?: Any) {
+    getRemainingHealth: function getRemainingHealth(system: ShipSystem) {
         let damage = window.shipManager.systems.getTotalDamage(system);
         let max = system.maxhealth;
 

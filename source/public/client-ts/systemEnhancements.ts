@@ -144,7 +144,7 @@ return {
 	},
 
 	/* Every offer for ONE system, as raw offer tuples. */
-	offersFor: function offersFor(ship: Ship, system?: Any) {
+	offersFor: function offersFor(ship: Ship, system: ShipSystem) {
 		if (!ship || !system || !Array.isArray(ship.systemEnhancementOffers)) return [];
 		let id = parseInt(system.id, 10);
 		return ship.systemEnhancementOffers.filter(function (offer: Any) {
@@ -154,7 +154,7 @@ return {
 
 	/* What the menu renders: one plain object per offer, with the current count folded in.
 	   The section component is a RENDERER - it never asks "what may this system have". */
-	menuRowsFor: function menuRowsFor(this: Any, ship: Ship, system?: Any) {
+	menuRowsFor: function menuRowsFor(this: Any, ship: Ship, system: ShipSystem) {
 		let self = this;
 		/* OFFICERS_PLAN.md Stage 38 (user request 2026-10-31): an offer nobody may take now under the fleet rules or an officer's grants -
 		   the Gambler's Hardened Armour before him or past his five, a second fleet's-only Religious Leader - is not shown at all while
@@ -322,7 +322,7 @@ return {
 
 		let id = parseInt(systemid, 10);
 		let self = this;
-		let system: Any;   //resolved lazily; false once looked up and not found
+		let system: ShipSystem;   //resolved lazily; false once looked up and not found
 		return rows.some(function (row: Any) {
 			if (parseInt(row[6], 10) !== id) return false;
 			if ((parseInt(row[2], 10) || 0) < 1) return false;
@@ -808,7 +808,7 @@ return {
 	   several classes override setSystemDataWindow without calling the parent at all - so a key
 	   that is not already there is a system whose tooltip is built some other way, and adding one
 	   would put a line in it the game never shows anywhere else. */
-	setDataEntry: function setDataEntry(this: Any, system?: Any, key?: Any, value?: Any) {
+	setDataEntry: function setDataEntry(this: Any, system: ShipSystem, key?: Any, value?: Any) {
 		if (!system || !system.data || typeof system.data !== 'object') return;
 		if (!Object.prototype.hasOwnProperty.call(system.data, key)) return;
 

@@ -1,6 +1,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Point } from '../types/geometry';
+import type { Weapon } from '../model/shipSystem';
 type Any = any;
 
 /* JUMP_POINTS_PLAN.md STAGE 2b - THE VORTEX FACING CONTROL.
@@ -202,7 +203,7 @@ return {
        weaponManager.unSelectWeapon, which is the choke point every deselect route funnels through:
        the weapon-list icon toggle, selecting another ship, and the phase teardown sweep alike.
        Weapon identity is the whole test; a system object belongs to exactly one ship. */
-    closeForWeapon: function closeForWeapon(weapon?: Any) {
+    closeForWeapon: function closeForWeapon(weapon: Weapon) {
         if (!window.UI.vortexFacing.pending) return;
         if (window.UI.vortexFacing.pending.weapon !== weapon) return;
 

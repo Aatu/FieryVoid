@@ -71,7 +71,7 @@ parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
    spectator, read-only; about 5 s), then `node scripts/ts-port/survey.mjs survey.json [--root 'ships[]'] [--depth N]
    [--grep RE]`: per field path, presence when the parent is present, value kinds (`numstr` = numeric string) and
    small value sets. Keep the survey file out of the repo (scratch).
-15. `harvest.mjs` options for a type session: `--pages game,both` (skip lobby-only and support files), `--props-json F`
+15. `harvest.mjs` options for a type session: `--pages game,both` (skip lobby-only and support files), `--pass-on 'name=Type@from,...'` (a type for variables only passed on; session 14), `--props-json F`
    (the usage per property, for 16) and `--rules F` (a rule built from the interface's own field list, tried first).
 16. `node scripts/ts-port/draft-interface.mjs NAME props.json survey.json 'ships[]' 'blueprints[]' [--methods FILE.ts]`
    - a draft interface for review: each used property typed from the data (with presence and kinds), methods,

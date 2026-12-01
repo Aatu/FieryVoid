@@ -35,7 +35,7 @@ return {
 
     /* The summed param of the one-turn storm criticals of a class in force on the current turn. The server's
        sumCriticalParam filter exactly - a oneturn crit counts only on crit.turn + 1 - because this feeds a mirror pair. */
-    sumParam: function sumParam(system?: Any, phpclass?: Any) {
+    sumParam: function sumParam(system: ShipSystem, phpclass?: Any) {
         if (!system || !system.criticals) return 0;
         let total = 0;
         for (const crit of valuesOf(system.criticals)) {
@@ -69,7 +69,7 @@ return {
         return null;
     },
 
-    isEMShield: function isEMShield(system?: Any) {
+    isEMShield: function isEMShield(system: ShipSystem) {
         return !!system && (system.name === 'eMShield' || system.name === 'FlareShielding');
     },
 
@@ -78,21 +78,21 @@ return {
     },
 
     //The button's condition: a storm, a phase that takes declarations, my live non-advanced unit, a live EM shield not yet declared.
-    canDeclare: function canDeclare(ship: Ship, system?: Any) {
+    canDeclare: function canDeclare(ship: Ship, system: ShipSystem) {
         return window.emStorm.canChange(ship, system) && !window.emStorm.isDeclared(system);
     },
 
-    canWithdraw: function canWithdraw(ship: Ship, system?: Any) {
+    canWithdraw: function canWithdraw(ship: Ship, system: ShipSystem) {
         return window.emStorm.canChange(ship, system) && window.emStorm.isDeclared(system);
     },
 
-    canChange: function canChange(ship: Ship, system?: Any) {
+    canChange: function canChange(ship: Ship, system: ShipSystem) {
         return !window.gamedata.waiting && window.emStorm.isEligible(ship, system);
     },
 
     /* Whether this shield's order may be set in the phase now open - the buttons' test, less `waiting` (the commit asks
        it too, for what to post). */
-    isEligible: function isEligible(ship: Ship, system?: Any) {
+    isEligible: function isEligible(ship: Ship, system: ShipSystem) {
         if (!window.emStorm.isActive() || window.emStorm.declarationPhase() === null) return false;
         if (!ship || ship.flight || !window.gamedata.isMyShip(ship) || window.emStorm.isAdvanced(ship)) return false;
         if (window.shipManager.isDestroyed(ship)) return false;
@@ -104,20 +104,20 @@ return {
         return true;
     },
 
-    declare: function declare(ship: Ship, system?: Any) {
+    declare: function declare(ship: Ship, system: ShipSystem) {
         if (!window.emStorm.canDeclare(ship, system)) return;
         system.stormDefence = true;
         window.emStorm.refresh(ship, system);
     },
 
-    withdraw: function withdraw(ship: Ship, system?: Any) {
+    withdraw: function withdraw(ship: Ship, system: ShipSystem) {
         if (!window.emStorm.canWithdraw(ship, system)) return;
         system.stormDefence = false;
         window.emStorm.refresh(ship, system);
     },
 
     //Redraw the shield's icon (its ⚡ badge), as a Meteor Defence declaration does.
-    refresh: function refresh(ship: Ship, system?: Any) {
+    refresh: function refresh(ship: Ship, system: ShipSystem) {
         if (window.webglScene && typeof window.webglScene.customEvent === 'function') {
             window.webglScene.customEvent('SystemDataChanged', { ship: ship, system: system });
         }

@@ -11,12 +11,13 @@
 import type { CriticalEntry } from './types/entries';
 import { valuesOf } from './model/accessors';
 import type { Ship } from './model/ship';
+import type { ShipSystem } from './model/shipSystem';
 type Any = any;
 
 export function createShipCriticals() {
     return {
 
-    hasCritical: function hasCritical(system?: Any, name?: Any) {
+    hasCritical: function hasCritical(system: ShipSystem, name?: Any) {
 		return window.shipManager.criticals.countCriticalOnTurn(system,name,window.gamedata.turn);
 		/*
         var amount = 0;
@@ -30,7 +31,7 @@ export function createShipCriticals() {
 		*/
     },	
 
-    countCriticalOnTurn: function countCriticalOnTurn(system?: Any, name?: Any, turn?: Any) {
+    countCriticalOnTurn: function countCriticalOnTurn(system: ShipSystem, name?: Any, turn?: Any) {
         let amount = 0;
         for (const crit of valuesOf(system.criticals)) {
             if (crit.phpclass == name && 
@@ -43,7 +44,7 @@ export function createShipCriticals() {
         return amount;
     },
 
-    hasCriticalOnTurn: function hasCriticalOnTurn(system?: Any, name?: Any, turn?: Any) {
+    hasCriticalOnTurn: function hasCriticalOnTurn(system: ShipSystem, name?: Any, turn?: Any) {
         for (const crit of valuesOf(system.criticals)) {
             if (crit.phpclass == name && 
 			  //crit.turn == turn
@@ -56,7 +57,7 @@ export function createShipCriticals() {
     },
 
     //Called by CombatLog to see if damage has caused a critical hit
-    sufferedCritThisTurn: function sufferedCritThisTurn(system?: Any, turn?: Any) {
+    sufferedCritThisTurn: function sufferedCritThisTurn(system: ShipSystem, turn?: Any) {
         for (const crit of valuesOf(system.criticals)) {
             if (crit.turn == turn){ //Could also add a check to exempt some crit types if they are causing confusion in Log
                 return true;
@@ -66,7 +67,7 @@ export function createShipCriticals() {
     },
 
 
-    getCritical: function getCritical(system?: Any, name?: Any) {
+    getCritical: function getCritical(system: ShipSystem, name?: Any) {
         for (const crit of valuesOf(system.criticals)) {
             if ((crit.phpclass == name) && ( (crit.turn <= window.gamedata.turn) && ( (crit.turnend == 0) || (crit.turnend >= window.gamedata.turn) ) ) ) return crit;
         }
@@ -75,7 +76,7 @@ export function createShipCriticals() {
     },
 	
 	/*gets all CURRENT criticals*/
-	getAllCriticals: function getAllCriticals(system?: Any, turn: Any = window.gamedata.turn) {
+	getAllCriticals: function getAllCriticals(system: ShipSystem, turn: Any = window.gamedata.turn) {
 		let critArray = Array();
         for (const crit of valuesOf(system.criticals)) {
             if ( (crit.turn <= turn) && ( (crit.turnend == 0) || (crit.turnend >= turn) ) ) {
@@ -87,7 +88,7 @@ export function createShipCriticals() {
     },
 	
 
-    hasCriticals: function hasCriticals(system?: Any) {
+    hasCriticals: function hasCriticals(system: ShipSystem) {
         //return system.criticals.length > 0;
         for (const crit of valuesOf(system.criticals)) {
             if ( (crit.turn <= window.gamedata.turn) && ( (crit.turnend == 0) || (crit.turnend >= window.gamedata.turn) ) )
@@ -99,7 +100,7 @@ export function createShipCriticals() {
     },
 
 	//New function to give more fleixbility for system icon healthbar - 01/25 DK
-    hasCriticalsIcon: function hasCriticalsIcon(system?: Any) {
+    hasCriticalsIcon: function hasCriticalsIcon(system: ShipSystem) {
         //return system.criticals.length > 0;
         for (const crit of valuesOf(system.criticals)) {
             if ( (crit.turn <= window.gamedata.turn) && (( (crit.turnend == 0) || (crit.turnend >= window.gamedata.turn) ) as Any) & (!crit.forInfo as Any) )
@@ -117,7 +118,7 @@ export function createShipCriticals() {
     //  excludeForInfo mirrors hasCriticalsIcon vs hasCriticals: the SystemIcon
     //  ignores forInfo criticals when colouring, the fighter healthbar does not,
     //  so the "only critical" test must consider the same set that turns it orange.
-    hasOnlyCritical: function hasOnlyCritical(system?: Any, name?: Any, excludeForInfo?: Any) {
+    hasOnlyCritical: function hasOnlyCritical(system: ShipSystem, name?: Any, excludeForInfo?: Any) {
         let found = false;
         for (const crit of valuesOf(system.criticals)) {
             let active = (crit.turn <= window.gamedata.turn) && ((crit.turnend == 0) || (crit.turnend >= window.gamedata.turn));
