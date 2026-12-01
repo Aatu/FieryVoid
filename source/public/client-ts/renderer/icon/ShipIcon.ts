@@ -17,6 +17,7 @@ import { mathlib } from '../../mathlib';
 import type { Point } from '../../types/geometry';
 import type { ThreeObject } from '../../types/three';
 import type { Ship } from '../../model/ship';
+import type { ShipSystem, Weapon } from '../../model/shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -1060,7 +1061,7 @@ export function createShipIcon(): ShipIconConstructor {
         return { start: start, end: end };
     }
 
-    ShipIcon.prototype.showWeaponArc = function (this: ShipIcon, ship: Any, weapon: Any) {
+    ShipIcon.prototype.showWeaponArc = function (this: ShipIcon, ship: Any, weapon: Any) { // a weapon, a thruster or a defensive system (others return early); passed on to Weapon helpers
         /* ⭐ WALKERS OF SIGMA-957 - THE EW DETECTOR IS NOT A WEAPON AND STILL HAS A REACH, and it
            is answered FIRST, ahead of the weapon gate below (which would return null on it) and
            ahead of showInterceptArc (which has nothing to say about a support system).
@@ -1186,7 +1187,7 @@ export function createShipIcon(): ShipIconConstructor {
        without being weapons at all (shields) have neither, and fall back to a single hex as they always
        did. 0 means "no reach at all" - e.g. a Warp Jump whose nacelle damage has taken its range to
        0 - and the callers draw nothing for it. */
-    function getWeaponReachInHexes(weapon: Any) {
+    function getWeaponReachInHexes(weapon: Weapon) {
         /* ⭐ A WEAPON WHOSE REACH IS NOT ITS RANGE. `range` 0 means "no range limit" and
            `rangePenalty` 0 means "no penalty", and a weapon carrying BOTH works out to a reach of
            zero here - so nothing was drawn at all. The Sensor Charge Transceiver is exactly that:
@@ -1260,7 +1261,7 @@ export function createShipIcon(): ShipIconConstructor {
        `range` is the blueprint value the lobby has instead. A destroyed or offlined detector
        publishes effectiveRange 0, so it draws nothing - which is the honest answer, since it is
        granting nobody an allowance either. */
-    function getEwDetectorReach(system: Any) {
+    function getEwDetectorReach(system: Weapon) {
         if (!system || system.name !== 'EWDetector') return 0;
 
         let published = parseInt(system.effectiveRange, 10);
@@ -1501,7 +1502,7 @@ export function createShipIcon(): ShipIconConstructor {
 
        Deliberately small, faint and neutral: it sits on top of the firing arc, so it has to be
        legible without competing with it. Ships that can't intercept never see it. */
-    ShipIcon.prototype.showInterceptArc = function (this: ShipIcon, ship: Ship, weapon: Any) {
+    ShipIcon.prototype.showInterceptArc = function (this: ShipIcon, ship: Ship, weapon: Weapon) {
         if (weapon instanceof window.Thruster || weapon.defensiveSystem) return; //no interception from either
         if (weapon.specialArcs) return; //arc isn't a wedge at all (isPosOnSpecialArc decides it) - a wedge would misdescribe it
         if (getInterceptRating(weapon) <= 0) return;
@@ -1549,7 +1550,7 @@ export function createShipIcon(): ShipIconConstructor {
     /* Every arc this weapon can intercept in, as a list - one entry for an ordinary mount, one per
        arc for a split mount. Falls back to the single live arc if a weapon claims splitArcs without
        usable arrays, so a blueprint mistake costs the second wedge rather than the whole overlay. */
-    function getInterceptArcs(ship: Any, weapon: Any) {
+    function getInterceptArcs(ship: Any, weapon: Weapon) {
         if (weapon.splitArcs) {
             let arcs = window.shipManager.systems.getMultipleArcs(ship, weapon);
             if (arcs.length) return arcs;
@@ -1562,13 +1563,13 @@ export function createShipIcon(): ShipIconConstructor {
        whose rating isn't a constant computes it (a Particle Impeder's climbs with its boost), and
        plain Weapons just return this.intercept from it - but shields and thrusters reach this code
        too and are not Weapons at all, hence the guard. */
-    function getInterceptRating(weapon: Any) {
+    function getInterceptRating(weapon: Weapon) {
         if (typeof weapon.getInterceptRating === 'function') return weapon.getInterceptRating() || 0;
 
         return weapon.intercept || 0;
     }
 
-    ShipIcon.prototype.showThrusterIcon = function (this: ShipIcon, ship: Any, weapon: Any) {
+    ShipIcon.prototype.showThrusterIcon = function (this: ShipIcon, ship: Any, weapon: Weapon) {
         let graphicSize = 32;
         let geometry = new THREE.PlaneGeometry(graphicSize, graphicSize);
         let material = new THREE.MeshBasicMaterial({
@@ -1776,7 +1777,7 @@ export function createShipIcon(): ShipIconConstructor {
         if (!side || !ship.systems) return null;
 
         let withStructure = side.locations.filter(function (location: Any) {
-            return ship.systems.some(function (system: Any) {
+            return ship.systems.some(function (system: ShipSystem) {
                 return system.location == location && system.name === 'structure' && !system.hideInShipWindow;
             });
         });
@@ -1797,7 +1798,7 @@ export function createShipIcon(): ShipIconConstructor {
        Unlike a weapon, a structure has no range to size the wedge from - it uses a fixed radius
        that clears the icon silhouette (the selection circle sits at size * 0.375) with a floor
        for the smallest hulls. Own array + own hide, so weapon and structure arcs are independent. */
-    ShipIcon.prototype.showStructureArc = function (this: ShipIcon, ship: Ship, structure: Any) {
+    ShipIcon.prototype.showStructureArc = function (this: ShipIcon, ship: Ship, structure: ShipSystem) {
         if (!structure || structure.name !== 'structure') return null;
         if (structure.location == 0 && ship.shipSizeClass > 1) return null; //PRIMARY is hit from every facing - no wedge to draw
         if (ship.flight) return null; //fighter flights have no sections

@@ -7,6 +7,7 @@
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
+import type { ShipSystem } from '../shipSystem';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
@@ -944,7 +945,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    FuserArray.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    FuserArray.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 

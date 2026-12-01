@@ -2,6 +2,7 @@
 // window.FireAnimationHelper). Where a ship is when it fires, during a replay.
 import { coordinateConverter } from '../../../lib/coordinateConverter';
 import type { Point } from '../../../types/geometry';
+import type { ShipSystem, Weapon } from '../../../model/shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -15,7 +16,7 @@ export const FireAnimationHelper = {
          (ReplayAnimationStrategy Pass 0, GRAVITY_WELL_PLAN.md);
        - Firing: after every forced move of the turn (Pre-Firing shifts and pulls alike), the rule
          AllWeaponFireAgainstShipAnimation, ShipDestroyedAnimation and ShipJumpAnimation use. */
-    getShipPositionForFiring: function getShipPositionForFiring(icon: Any, time: number, movementAnimations: Any, weapon: Any, turn: number, fireOrder?: Any): Point {
+    getShipPositionForFiring: function getShipPositionForFiring(icon: Any, time: number, movementAnimations: Any, weapon: Weapon, turn: number, fireOrder?: Any): Point {
         if (weapon.ballistic) {
             return coordinateConverter.fromHexToGame(icon.getFirstMovementOnTurn(turn).position);
         }

@@ -1,4 +1,5 @@
 import type { ShipTooltipMenu, ShipTooltipMenuConstructor } from './shipTooltipMenu';
+import type { ShipSystem, Weapon } from '../model/shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -151,20 +152,20 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
     }
 
     function hasShipWeaponsSelected() {
-        return window.gamedata.selectedSystems.some(function (system: Any) {
+        return window.gamedata.selectedSystems.some(function (system: ShipSystem) {
             //return system instanceof Weapon && system.targetsShips === true;
             return system instanceof window.Weapon && system.hextarget !== true;
         });
     }
 
     function hasSplitWeaponFiringOrder(this: ShipTooltipInitialOrdersMenu) {
-        return window.gamedata.selectedSystems.some(function (this: ShipTooltipInitialOrdersMenu, system: Any) {
+        return window.gamedata.selectedSystems.some(function (this: ShipTooltipInitialOrdersMenu, system: ShipSystem) {
             return system instanceof window.Weapon && system.canSplitShots && window.weaponManager.hasTargetedThisShip(this.targetedShip, system);
         }.bind(this)); // Bind `this` to the callback
     }
 
     function hasHexWeaponsSelected() {
-        return window.gamedata.selectedSystems.some(function (system: Any) {
+        return window.gamedata.selectedSystems.some(function (system: ShipSystem) {
             //return system instanceof Weapon && system.targetsShips === false;
             return system instanceof window.Weapon && system.hextarget === true;
         });
@@ -180,7 +181,7 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
 
     function removeFiringOrderMulti(this: ShipTooltipInitialOrdersMenu) {
         // Loop through selected systems and check for systems that have canSplitShots set to true
-        window.gamedata.selectedSystems.forEach(function (this: ShipTooltipInitialOrdersMenu, system: Any) {
+        window.gamedata.selectedSystems.forEach(function (this: ShipTooltipInitialOrdersMenu, system: Weapon) {
             if (system.canSplitShots) {
                 // Call weaponManager.removeFiringOrderMulti for each system that meets the condition
                 window.weaponManager.removeFiringOrderMulti(this.selectedShip, system, this.targetedShip, true);
@@ -191,7 +192,7 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
     function FFWeaponSelected() {
         if (window.gamedata.rules && window.gamedata.rules.friendlyFire === 1) return true; //To let ballistics target
 
-        return window.gamedata.selectedSystems.some((system: Any) => {
+        return window.gamedata.selectedSystems.some((system: ShipSystem) => {
             return system.canTargetAllies === true || system.canTargetAll === true;
         });
     }
@@ -563,7 +564,7 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
         if (window.gamedata.rules && window.gamedata.rules.friendlyFire === 1) return true;
         if (window.shipManager.hasSpecialAbility(this.selectedShip, "alliedEW")) return true;
 
-        let hexWeaponSelected = window.gamedata.selectedSystems.some(function (system: Any) {
+        let hexWeaponSelected = window.gamedata.selectedSystems.some(function (system: ShipSystem) {
             return system instanceof window.Weapon && system.hextarget === true;
         });
 

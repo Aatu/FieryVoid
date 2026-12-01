@@ -20,6 +20,7 @@
 
 import { legacyBareGlobal } from './legacyCompat';
 import type { Ship, ShipBlueprint } from './model/ship';
+import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -482,7 +483,7 @@ return {
 	},
 
 	//⚠️ MIRROR PAIR with Officers::isLaserWeapon (PHP)
-	isLaserWeapon: function isLaserWeapon(system?: Any) {
+	isLaserWeapon: function isLaserWeapon(system: Weapon) {
 		if (!system || !system.weapon) return false;
 		if (system.weaponClass === 'Laser') return true;
 		let classes = system.weaponClassArray;
@@ -491,14 +492,14 @@ return {
 	},
 
 	//a mode missing from weaponClassArray keeps the weapon's own class (as the server's changeFiringMode leaves it)
-	isLaserMode: function isLaserMode(system?: Any, mode?: Any) {
+	isLaserMode: function isLaserMode(system: Weapon, mode?: Any) {
 		let classes = system.weaponClassArray;
 		let cls = (classes && typeof classes === 'object' && classes[mode] !== undefined) ? classes[mode] : system.weaponClass;
 		return cls === 'Laser';
 	},
 
 	//⚠️ MIRROR PAIR with Officers::isMatterWeapon / ::isMatterMode
-	isMatterWeapon: function isMatterWeapon(system?: Any) {
+	isMatterWeapon: function isMatterWeapon(system: Weapon) {
 		if (!system || !system.weapon) return false;
 		if (system.weaponClass === 'Matter') return true;
 		let classes = system.weaponClassArray;
@@ -506,7 +507,7 @@ return {
 		return Object.keys(classes).some(function (mode) { return classes[mode] === 'Matter'; });
 	},
 
-	isMatterMode: function isMatterMode(system?: Any, mode?: Any) {
+	isMatterMode: function isMatterMode(system: Weapon, mode?: Any) {
 		let classes = system.weaponClassArray;
 		let cls = (classes && typeof classes === 'object' && classes[mode] !== undefined) ? classes[mode] : system.weaponClass;
 		return cls === 'Matter';
@@ -1102,7 +1103,7 @@ return {
 	   list. ⚠️ MIRROR PAIR with Officers::gunnerShotBonus (PHP). */
 	GUNNER_CALLED_BONUS: 3,
 	PIERCE_PENALTY: 4,
-	gunnerShotBonus: function gunnerShotBonus(this: Any, ship: Ship, weapon?: Any, called?: Any) {
+	gunnerShotBonus: function gunnerShotBonus(this: Any, ship: Ship, weapon: Weapon, called?: Any) {
 		if (!ship || !weapon || ship.flight) return 0;
 		let turn = this.currentTurn();
 		let self = this;
@@ -1127,7 +1128,7 @@ return {
 	/* Is this a called shot an officer's called-shot bonus reaches (the Gunner's +3, the Targeter's +4)? Never in a mode whose hit calculation
 	   is its own (hasFixedFireControl - the Antimatter Shredder's Shredder mode, whose attacks at fighters are called shots).
 	   ⚠️ MIRROR PAIR with Officers::bonusCall (PHP). */
-	bonusCall: function bonusCall(this: Any, weapon?: Any, called?: Any) {
+	bonusCall: function bonusCall(this: Any, weapon: Weapon, called?: Any) {
 		return Boolean(called) && !this.hasFixedFireControl(weapon, weapon ? weapon.firingMode : null);
 	},
 
@@ -2052,7 +2053,7 @@ return {
 	/* Is this weapon's called shot his precision strike - "a single 'called shot', with only one weapon": his ship's first called shot, so of this
 	   turn's the one by his lowest-numbered weapon (the server prices them in that order). `called`: the shot asked about is a standard called
 	   shot. ⚠️ MIRROR PAIR with Officers::precisionShot (PHP). */
-	precisionWeapon: function precisionWeapon(this: Any, ship: Ship, weapon?: Any, called?: Any) {
+	precisionWeapon: function precisionWeapon(this: Any, ship: Ship, weapon: Weapon, called?: Any) {
 		if (!ship || !weapon || ship.flight || weapon.isRammingAttack || !this.bonusCall(weapon, called) || !this.precisionOpen(ship)) return false;
 		let mine = parseInt(weapon.id, 10);
 		let turn = this.currentTurn();
@@ -2227,7 +2228,7 @@ return {
 	/* A system his `needs` counts: a magazine-fed ballistic launcher (a missile rack, a Bomb Rack, a mine launcher - checkAmmoMagazine), or a
 	   ballistic weapon keeping its own count of rounds (a Proximity Laser, a Limpet Bore). Never the jump drive. A launcher counts only where its
 	   magazine has ordnance to buy (hasMagazineOrdnance - user ruling after play test 4512). ⚠️ MIRROR PAIR with Officers::hasCountedBallisticAmmo (PHP). */
-	isCountedBallistic: function isCountedBallistic(system?: Any) {
+	isCountedBallistic: function isCountedBallistic(system: ShipSystem) {
 		if (!system || !system.weapon || !system.ballistic || system.name === 'jumpEngine') return false;
 		return system.checkAmmoMagazine === true || (parseInt(system.ammunition, 10) || 0) > 0;
 	},
@@ -2304,7 +2305,7 @@ return {
 	/* ⭐ HIS +5 - what a ballistic weapon of this ship adds to its distance range (never its launch range), never a Proximity Laser: in game
 	   the number the server published to every viewer while he serves (Officers::addForJson), in the lobby his own while he would serve.
 	   ⚠️ MIRROR PAIR with Officers::distanceRangeBonus (PHP). */
-	distanceRangeBonus: function distanceRangeBonus(this: Any, ship: Ship, weapon?: Any) {
+	distanceRangeBonus: function distanceRangeBonus(this: Any, ship: Ship, weapon: Weapon) {
 		if (!ship || !weapon || !weapon.ballistic || weapon.name === 'ProximityLaserNew' || weapon.name === 'jumpEngine') return 0;
 		if (ship.distanceRangeBonus !== undefined) return parseInt(ship.distanceRangeBonus, 10) || 0;
 		return this.servingDerived(ship).some(function (entry: Any) { return entry.id === 'OFF_BALL'; }) ? this.BALLISTIC_RANGE : 0;
@@ -2542,7 +2543,7 @@ return {
 	GRAV_ROTATION_PENALTY: 3, //...GRAV_ROTATION_PENALTY - d20 units, the hit-chance preview's "Gravitic Rotation"
 
 	//a weapon with a Gravitic mode - its class, or any mode's. ⚠️ MIRROR PAIR with Officers::isGraviticWeapon (PHP)
-	isGraviticWeapon: function isGraviticWeapon(system?: Any) {
+	isGraviticWeapon: function isGraviticWeapon(system: Weapon) {
 		if (!system || !system.weapon) return false;
 		if (system.weaponClass === 'Gravitic') return true;
 		let classes = system.weaponClassArray;
@@ -2554,7 +2555,7 @@ return {
 	   null. ⚠️ MIRROR PAIR with Officers::gravitonThruster (PHP). */
 	gravitonThruster: function gravitonThruster(this: Any, ship?: Any) {
 		let best: Any = null;
-		this.systemsOf(ship).forEach(function (system: Any) {
+		this.systemsOf(ship).forEach(function (system: ShipSystem) {
 			if (!system || system.name !== 'thruster' || parseInt(system.direction, 10) !== 2) return;
 			if (best === null || (parseInt(system.output, 10) || 0) > (parseInt(best.output, 10) || 0)) best = system;
 		});
@@ -2579,7 +2580,7 @@ return {
 	/* What he adds to a hit from this weapon in mode 1 (the mode its Damage line describes): +1 for a Raking Gravitic mode while he serves - the
 	   Graviton Beam, the Gravitic Lance, the Gravitic Cutter. The lobby's derived list and the owner's server list both answer; an enemy's is empty.
 	   ⚠️ MIRROR PAIR with Officers::gravitonBeamBonus (PHP). */
-	gravitonBeamBonus: function gravitonBeamBonus(this: Any, ship: Ship, system?: Any) {
+	gravitonBeamBonus: function gravitonBeamBonus(this: Any, ship: Ship, system: Weapon) {
 		if (!ship || ship.flight || !system || !system.weapon) return 0;
 		let classes = system.weaponClassArray, types = system.damageTypeArray;
 		let cls = (classes && typeof classes === 'object' && classes[1] !== undefined) ? classes[1] : system.weaponClass;
@@ -3140,7 +3141,7 @@ return {
 	   that leader's fleet, +2 on every shot of a center of glory, and a taunt's +1 at the taunting ship / -1 at any other "ship" of its fleet for a
 	   unit of another team. Wrath and glory off his team's list (or a pick waiting on an own C&C - the owner's preview), the taunt off the ship
 	   field every viewer is sent once Initial Orders close (warLeaderTaunt). ⚠️ MIRROR PAIR with Officers::warLeaderShotBonus (PHP). */
-	warLeaderShotBonus: function warLeaderShotBonus(this: Any, shooter: Ship, weapon?: Any, target?: Any) {
+	warLeaderShotBonus: function warLeaderShotBonus(this: Any, shooter: Ship, weapon: Weapon, target?: Any) {
 		if (!shooter || !target || !weapon || weapon.isRammingAttack || weapon.name === 'jumpEngine' || !window.gamedata || !window.gamedata.ships) return 0;
 		let self = this;
 		let turn = this.currentTurn();
@@ -3285,7 +3286,7 @@ return {
 	},
 
 	//"the maximum damage it can cause" on a hit: the highest of its modes. ⚠️ MIRROR PAIR with Officers::gunMaxDamage (PHP)
-	gunMaxDamage: function gunMaxDamage(system?: Any) {
+	gunMaxDamage: function gunMaxDamage(system: Weapon) {
 		let max = Number(system && system.maxDamage) || 0;
 		let modes = (system && system.maxDamageArray) || {};
 		for (let k in modes) max = Math.max(max, Number(modes[k]) || 0);
@@ -3293,17 +3294,17 @@ return {
 	},
 
 	//a gun he shunts, and divides by: a direct-fire weapon that deals damage (user ruling 2026-10-30). ⚠️ MIRROR PAIR with Officers::isShuntGun (PHP)
-	isShuntGun: function isShuntGun(this: Any, system?: Any) {
+	isShuntGun: function isShuntGun(this: Any, system: ShipSystem) {
 		return !!system && !!system.weapon && !system.isRammingAttack && !system.ballistic && this.gunMaxDamage(system) > 0;
 	},
 
 	//each of a weapon's shots one gun - a Particle Gun firing two is two. ⚠️ MIRROR PAIR with Officers::gunCount (PHP)
-	gunCount: function gunCount(system?: Any) {
+	gunCount: function gunCount(system: Weapon) {
 		return Math.max(1, parseInt(system.shots, 10) || 0);
 	},
 
 	//"heavy weapons": not ballistic and loading in more than one turn, in any mode (the user's note). ⚠️ MIRROR PAIR with Officers::isHeavyWeapon (PHP)
-	isHeavyFighterWeapon: function isHeavyFighterWeapon(system?: Any) {
+	isHeavyFighterWeapon: function isHeavyFighterWeapon(system: Weapon) {
 		if (!system || !system.weapon || system.isRammingAttack || system.ballistic) return false;
 		let load = Number(system.loadingtime) || 0;
 		let modes = system.loadingtimeArray || {};
@@ -3346,7 +3347,7 @@ return {
 	//the flight's craft still flying, each with its systems as an array
 	shuntCrafts: function shuntCrafts(this: Any, ship?: Any) {
 		let self = this;
-		return this.systemsOf(ship).filter(function (craft: Any) {
+		return this.systemsOf(ship).filter(function (craft: Fighter) {
 			return craft && craft.systems && !(window.shipManager && window.shipManager.systems.isDestroyed(ship, craft));
 		}).map(function (craft: Any) { return { craft: craft, systems: self.systemsOf(craft) }; });
 	},
@@ -3898,14 +3899,14 @@ return {
 
 	/* May nothing raise this firing mode's fire control? The static blueprint's `fixedFireControlModes` (the Antimatter Shredder's
 	   Shredder mode). ⚠️ MIRROR PAIR with Weapon::hasFixedFireControl (PHP); systemEnhancements.hasFixedFireControl reads the same key. */
-	hasFixedFireControl: function hasFixedFireControl(system?: Any, mode?: Any) {
+	hasFixedFireControl: function hasFixedFireControl(system: ShipSystem, mode?: Any) {
 		let fixed = system ? system.fixedFireControlModes : null;
 		return Array.isArray(fixed) && fixed.map(Number).indexOf(parseInt(mode, 10)) !== -1;
 	},
 
 	/* Which turret a weapon is on (Stage 22): its linked firing group, or the weapon alone - "a turret of one". The static blueprint carries
 	   linkedFiringGroup wherever it is set. null for no system. ⚠️ MIRROR PAIR with Officers::turretKey (PHP). */
-	turretKey: function turretKey(system?: Any) {
+	turretKey: function turretKey(system: ShipSystem) {
 		if (!system) return null;
 		let group = system.linkedFiringGroup;
 		return (group !== undefined && group !== null) ? 'group:' + group : 'mount:' + parseInt(system.id, 10);
@@ -4016,7 +4017,7 @@ return {
 	   officer's flat bonus and a boost on each end: a roll gains min(boost, half of it). The roll is read off the weapon's
 	   own min/max, so a number already raised by the line (a Hyach Weapon Specialist's +3) is carried, not halved. A line
 	   in any other shape is left alone. */
-	raiseDamageLine: function raiseDamageLine(system?: Any, value?: Any, flat?: Any, boost?: Any) {
+	raiseDamageLine: function raiseDamageLine(system: Weapon, value?: Any, flat?: Any, boost?: Any) {
 		if (!flat && !boost) return value;
 		let m = /^\s*(\d+)\s*(?:-\s*(\d+))?\s*$/.exec(String(value));
 		if (!m) return value;
@@ -4041,7 +4042,7 @@ return {
 		TrekPlasmaBurst: 0, PakmaraPlasmaWeb: 0 },
 
 	//⚠️ MIRROR PAIR with Officers::isPlasmaWeapon (PHP)
-	isPlasmaWeapon: function isPlasmaWeapon(system?: Any) {
+	isPlasmaWeapon: function isPlasmaWeapon(system: Weapon) {
 		if (!system || !system.weapon) return false;
 		if (system.weaponClass === 'Plasma') return true;
 		let classes = system.weaponClassArray;
@@ -4049,7 +4050,7 @@ return {
 		return Object.keys(classes).some(function (mode) { return classes[mode] === 'Plasma'; });
 	} as Any,
 
-	isPlasmaMode: function isPlasmaMode(system?: Any, mode?: Any) {
+	isPlasmaMode: function isPlasmaMode(system: Weapon, mode?: Any) {
 		let classes = system.weaponClassArray;
 		let cls = (classes && typeof classes === 'object' && classes[mode] !== undefined) ? classes[mode] : system.weaponClass;
 		return cls === 'Plasma';
@@ -4087,7 +4088,7 @@ return {
 	   cannot pass 0 (an Electro-Pulse Gun, a Stun Beam: their effect is not damage) and a ram gain nothing.
 	   ⚠️ MIRROR PAIR with Officers::religiousDamageBonus (PHP). */
 	RELIGIOUS_DAMAGE: 1,
-	religiousDamageBonus: function religiousDamageBonus(this: Any, ship: Ship, system?: Any) {
+	religiousDamageBonus: function religiousDamageBonus(this: Any, ship: Ship, system: Weapon) {
 		if (!ship || ship.flight || !system || !system.weapon || system.name === 'RammingAttack') return 0;
 		if (!(parseInt(this.modeOneDamage(system.maxDamageArray, system.maxDamage), 10) > 0)) return 0;
 		let list = this.listFor(ship), turn = this.currentTurn();
@@ -4111,7 +4112,7 @@ return {
 	},
 
 	//a Damage line with a flat bonus on every hit - religiousDamageLine's rule, shared with surgeDamageLine (Stage 16)
-	hitBonusLine: function hitBonusLine(this: Any, system?: Any, value?: Any, bonus?: Any) {
+	hitBonusLine: function hitBonusLine(this: Any, system: Weapon, value?: Any, bonus?: Any) {
 		if (!bonus) return value;
 		let m = /^\s*(\d+)\s*(?:-\s*(\d+))?\s*$/.exec(String(value));
 		if (!m) return value;
@@ -4129,7 +4130,7 @@ return {
 	   derived list and the owner's server list both answer; an enemy's list is empty.
 	   ⚠️ MIRROR PAIR with Officers::surgeDamageBonus (PHP). */
 	SURGE_DAMAGE: 1,
-	surgeDamageBonus: function surgeDamageBonus(this: Any, ship: Ship, system?: Any) {
+	surgeDamageBonus: function surgeDamageBonus(this: Any, ship: Ship, system: Weapon) {
 		if (!ship || ship.flight || !system || !system.weapon) return 0;
 		let classes = system.weaponClassArray;
 		let cls = (classes && typeof classes === 'object' && classes[1] !== undefined) ? classes[1] : system.weaponClass;
@@ -4145,7 +4146,7 @@ return {
 	/* ------------------------------------------------------------------ Expert Ion Technician (Stage 17) */
 
 	//⚠️ MIRROR PAIR with Officers::isIonWeapon (PHP): an Ion mode, or the Ion Torpedo (a Ballistic weapon in FV)
-	isIonWeapon: function isIonWeapon(system?: Any) {
+	isIonWeapon: function isIonWeapon(system: Weapon) {
 		if (!system || !system.weapon) return false;
 		if (system.name === 'ionTorpedo' || system.weaponClass === 'Ion') return true;
 		let classes = system.weaponClassArray;
@@ -4153,7 +4154,7 @@ return {
 		return Object.keys(classes).some(function (mode) { return classes[mode] === 'Ion'; });
 	},
 
-	isIonMode: function isIonMode(system?: Any, mode?: Any) {
+	isIonMode: function isIonMode(system: Weapon, mode?: Any) {
 		if (system.name === 'ionTorpedo') return true;
 		let classes = system.weaponClassArray;
 		let cls = (classes && typeof classes === 'object' && classes[mode] !== undefined) ? classes[mode] : system.weaponClass;
@@ -4161,7 +4162,7 @@ return {
 	},
 
 	//its mode-1 damage is one number. ⚠️ MIRROR PAIR with Officers::scoresFlat (PHP)
-	ionScoresFlat: function ionScoresFlat(this: Any, system?: Any) {
+	ionScoresFlat: function ionScoresFlat(this: Any, system: Weapon) {
 		return parseInt(this.modeOneDamage(system.minDamageArray, system.minDamage), 10) === parseInt(this.modeOneDamage(system.maxDamageArray, system.maxDamage), 10);
 	},
 
@@ -4170,7 +4171,7 @@ return {
 	   number of Structure boxes; its roll is 0). His +1 per die is not shown, as Elite Crew's and a Gunner's are not. The lobby's derived
 	   list and the owner's server list both answer; an enemy's list is empty. ⚠️ MIRROR PAIR with Officers::ionFlatBonus (PHP). */
 	ION_FLAT_BONUS: 1,
-	ionDamageBonus: function ionDamageBonus(this: Any, ship: Ship, system?: Any) {
+	ionDamageBonus: function ionDamageBonus(this: Any, ship: Ship, system: Weapon) {
 		if (!ship || ship.flight || !this.isIonWeapon(system) || !this.isIonMode(system, 1) || system.name === 'RadCannon') return 0;
 		if (!this.ionScoresFlat(system) || !(parseInt(this.modeOneDamage(system.maxDamageArray, system.maxDamage), 10) > 0)) return 0;
 		if (!this.isActive(ship, 'OFF_ION') || this.gunnerServesOn(ship, system)) return 0;

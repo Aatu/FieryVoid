@@ -1,0 +1,401 @@
+// The data fields of a ship system, a weapon and a fighter craft (the interfaces with methods are in
+// model/shipSystem.ts, which extend these).
+//
+// Types track, session 4 (TYPESCRIPT_CLIENT_PLAN.md Phase 2): the fields the game-page client reads on system-,
+// weapon- and craft-named variables (scripts/ts-port/harvest.mjs), typed from the real data (survey.mjs over every
+// local game: ships' and blueprints' `systems[]`, and a flight's craft and their systems). Like a ship, a system
+// is the blueprint's system with the server's per-system JSON over it (SystemFactory), so a field is required when
+// either half always carries it. Fields that only some system classes have are optional here: generic code reads
+// them through a ShipSystem. A flight (a Ship with `flight: true`) keeps its craft in `systems`; each craft is a
+// Fighter, itself a system whose `systems` are its weapons.
+//
+// `Any` with `// provisional` marks a field or a signature that a later session types (fire orders, criticals,
+// damage entries, power entries; method signatures with the managers).
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+
+export interface ShipSystemData {
+    critRollMod: number; // set by the ShipSystem constructor when the server omits it (0)
+    abductionMaxPower?: number;
+    active?: boolean;
+    allowedFighterClasses?: Any[];
+    alwaysoverloading?: boolean;
+    ammunition?: number;
+    ancientJump?: boolean;
+    armour: number | Any[];
+    ballistic?: boolean;
+    baseRating?: number;
+    bombGroupIndex?: number | null;
+    boostEfficiency: number | string; // TYPE-ODDITY: null on non-boostable systems (never read there); a number or a numeric/label string otherwise
+    boostable?: boolean;
+    boostedRadius?: number;
+    canOffLine?: boolean;
+    canSplitShots?: boolean;
+    canTargetAll?: boolean;
+    canTargetAllies?: boolean;
+    checkAmmoMagazine?: boolean;
+    contraction?: number;
+    critData: Any; // provisional. set by the ShipSystem constructor when the server omits it ([])
+    criticals: Any[]; // provisional: critical entries. set by the ShipSystem constructor when the server omits it ([])
+    currentHealth?: number;
+    damage: Any[]; // provisional: damage entries. set by the ShipSystem constructor when the server omits it ([])
+    damagePenalty?: number;
+    damageType?: string;
+    damageTypeArray?: Record<string, Any>;
+    data: Any;
+    defaultShots?: number;
+    defensiveType?: string;
+    destroyed: boolean; // set by the ShipSystem constructor when the server omits it (false)
+    direction: number; // thrusters only; read in thruster branches without a guard
+    directions?: Any[];
+    displayName: string;
+    edfDrain?: number;
+    effectiveRadius?: number;
+    effectiveRange?: number;
+    endArc: number; // TYPE-ODDITY: likewise
+    ewBoosted?: boolean;
+    excludeFromDefaultShuttles?: boolean;
+    exclusive?: boolean;
+    extraoverloadshots?: number;
+    fighter?: boolean;
+    fireControl?: Any[];
+    fireControlArray?: Record<string, Any>;
+    fireOrders: Any[];
+    firingMode?: number;
+    fixedFireControlModes?: Any[];
+    fixedPower?: boolean;
+    flightExclusiveGroup?: string;
+    hangarType?: string;
+    hangarUsage?: Any[];
+    hextarget?: boolean;
+    hideInShipWindow?: boolean;
+    hostShipId?: number;
+    id: number;
+    initializeOnLoad?: boolean;
+    intercept?: number;
+    interceptArray?: Record<string, Any>;
+    isCatapult?: boolean;
+    isDockingBay?: boolean;
+    isLCVRail?: boolean;
+    isModified?: boolean;
+    isPrimaryTargetable?: boolean;
+    isRail?: boolean;
+    isRammingAttack?: boolean;
+    isShadowHangar?: boolean;
+    isTargetable: boolean;
+    landedThisTurn?: number;
+    launchedThisTurn?: number;
+    linkedFiringGroup: string; // linked weapons only; read in linked branches without a guard
+    loadingtime?: number;
+    loadingtimeArray?: Record<string, Any>;
+    location: number;
+    maxBoostLevel: null | number;
+    maxDamage?: number; // TYPE-ODDITY: null on a few weapons; compared without a guard (null -> 0)
+    maxDamageArray?: Record<string, Any>;
+    maxVariableShots?: number;
+    maxhealth: number;
+    minDamage?: number; // TYPE-ODDITY: likewise
+    minDamageArray?: Record<string, Any>;
+    mineSet?: boolean;
+    missileArray: Record<string, Any>; // missile launchers only; read in their branches without a guard
+    multiModeSplit?: boolean;
+    name: string;
+    output: number;
+    outputMod: number; // set by the ShipSystem constructor when the server omits it (0)
+    outputType?: string | null;
+    overloadable?: boolean;
+    overloadshots?: number;
+    parentId: number; // only on a fighter craft's systems; read in craft branches without a guard
+    power: Any[]; // provisional: power entries. set by the ShipSystem constructor when the server omits it ([])
+    powerLocked?: boolean;
+    powerReq: number;
+    powerStoredFront?: number;
+    preFires?: boolean;
+    primary?: boolean;
+    range?: number;
+    rangeMod?: number;
+    reinforceAmount: number; // reinforcing systems only; read in their branches without a guard
+    shots?: number;
+    side?: string;
+    specialAbilities: Any[]; // set by the ShipSystem constructor when the server omits it ([])
+    specialHitChanceCalculation?: boolean;
+    startArc: number; // TYPE-ODDITY: null on systems without an arc; read only for arc-bearing systems, without a guard
+    storedCapacity?: number;
+    stormDefence?: boolean;
+    stowed?: boolean;
+    structureHomeLocation?: Any; // provisional: a location number, null, or [] (an empty PHP array)
+    survivesStructureDestruction?: boolean;
+    sustainedTarget?: Record<string, Any>;
+    tailGun?: boolean;
+    thrustBoosted?: boolean;
+    thrustwasted: number; // thrusters only; read in thruster branches without a guard
+    tohitPenalty?: number;
+    vortexMaxTurns?: number;
+    vortexTurnsOpen?: number;
+    walkerJump?: boolean;
+    weapon?: boolean;
+    weaponClass?: string;
+    weaponClassArray?: Record<string, Any>;
+    wideBeamFitted?: boolean;
+
+    // read by generic code, defined only by some system classes
+    hasSpecialTargeting?: Any; // provisional: read by generic code, set by some subclasses
+    individualNotesTransfer: string; // set by the ShipSystem constructor when the server omits it ("")
+    mode2FiredThisTurn?: Any; // provisional: read by generic code, set by some subclasses
+    pendingBayShipDockOrders?: Any; // provisional: read by generic code, set by some subclasses
+
+    // set by the client (never in the data)
+    _armourBoost?: Any; // provisional: client-set
+    channeled?: Any; // provisional: client-set
+    hyachThrusterCut?: Any; // provisional: client-set
+    pendingBayShipDeployStartOrders?: Any; // provisional: client-set
+    pendingBayShipDeployStartOrdersDirty?: Any; // provisional: client-set
+    pendingDeployStartOrders?: Any; // provisional: client-set
+    pendingDeployStartOrdersDirty?: Any; // provisional: client-set
+    pendingDockOrders?: Any; // provisional: client-set
+    pendingDockOrdersDirty?: Any; // provisional: client-set
+    pendingLaunchOrders?: Any; // provisional: client-set
+    pendingLaunchOrdersDirty?: Any; // provisional: client-set
+    pendingLcvDeployStartOrders?: Any; // provisional: client-set
+    pendingLcvDeployStartOrdersDirty?: Any; // provisional: client-set
+    pendingLcvDockOrders?: Any; // provisional: client-set
+    pendingLcvDockOrdersDirty?: Any; // provisional: client-set
+    reactivated?: Any; // provisional: client-set
+    // prototype fields (ShipSystem.prototype)
+    draftStateKeys: Any[] | null; // prototype default null; classes that keep draft state set their own
+    draftStatePhases: Any[] | null; // prototype default null; classes that keep draft state set their own
+}
+
+/** Fields only weapons have (read through weapon-named variables). */
+export interface WeaponData extends ShipSystemData {
+    rangePenaltyArray: Record<string, Any>; // set by the Weapon constructor when the server omits it ([])
+    rangeArray: Record<string, Any>; // set by the Weapon constructor when the server omits it ([])
+    fireControlArray: Record<string, Any>; // set by the Weapon constructor when the server omits it ([])
+    sustainedTarget: Record<string, Any>; // set by the Weapon constructor when the server omits it ([])
+    extraoverloadshotsArray: Record<string, Any>; // set by the Weapon constructor when the server omits it ([])
+    extraoverloadshots: number; // set by the Weapon constructor when the server omits it (0)
+    overloadshots: number; // set by the Weapon constructor when the server omits it (0)
+    turnsloadedArray: Record<string, Any>; // set by the Weapon constructor when the server omits it ([])
+    // optional on ShipSystemData, present on every weapon in the data
+    damageType: string;
+    defaultShots: number;
+    fireControl: Any[];
+    firingMode: number;
+    intercept: number;
+    loadingtime: number;
+    maxDamage: number;
+    maxDamageArray: Record<string, Any>; // set by the Weapon constructor when the server omits it ([])
+    maxVariableShots: number;
+    minDamage: number;
+    minDamageArray: Record<string, Any>; // set by the Weapon constructor when the server omits it ([])
+    parentId: number;
+    range: number;
+    shots: number;
+    weapon: boolean;
+    weaponClass: string;
+    // weapon-only fields
+    alwaysHideFireOrders?: boolean;
+    animation: string;
+    animationArray: Record<string, Any>;
+    animationColor: Any[];
+    animationColorArray: Record<string, Any>;
+    animationExplosionScale: number;
+    animationExplosionScaleArray: Record<string, Any>;
+    arcDisplayRange: number; // TYPE-ODDITY: absent on most weapons; compared `> 0` without a guard (undefined -> false)
+    autoFireOnly?: boolean;
+    autoHit?: boolean;
+    ballisticIntercept?: boolean;
+    basicFC?: Any[];
+    bombHangarIndex?: number | null;
+    calledShotMod: number;
+    canInterceptUninterceptable?: boolean;
+    canModesIntercept?: boolean;
+    canOnlyCalledShot?: boolean;
+    canShootMines?: boolean;
+    defensiveSystem?: boolean;
+    designedToRam?: boolean;
+    distanceRange: number;
+    doubleRangeIfNoLock?: boolean;
+    endArcArray: Any[];
+    factionAge: number;
+    firingModes: Record<string, Any>;
+    freeintercept?: boolean;
+    freeinterceptspecial?: boolean;
+    guns: number;
+    hasSpecialLaunchHexCalculation?: boolean;
+    hideFiringModeSelector?: boolean;
+    ignoreAllEW?: boolean;
+    ignoreJinking?: boolean;
+    ignoresLoS?: boolean;
+    isBoardingAction?: boolean;
+    linkedFiringSpread?: number;
+    maxAmount?: number;
+    noLockPenalty?: boolean;
+    noProjectile?: boolean;
+    noProjectileArray?: Record<string, Any>;
+    normalload: number;
+    overloadturns: number; // set by the Weapon constructor when the server omits it (0)
+    overrideCallingRestrictions?: boolean;
+    potentialTargets?: Any[];
+    ramProw?: boolean;
+    rangePenalty: number;
+    shootsStraight?: boolean;
+    specialArcs?: boolean;
+    specialPosNoLauncher?: boolean;
+    specialRangeCalculation?: boolean;
+    splitArcs?: boolean;
+    startArcArray: Any[];
+    stowedArcStart?: number;
+    targetsImmobile?: boolean;
+    turnsloaded: number; // TYPE-ODDITY: null on some weapons in the data; read in arithmetic without a guard (null -> 0)
+    useFlightEW?: boolean;
+    useOEW?: boolean;
+    afterTargetingPass?: Any; // provisional: read by generic code, set by some subclasses
+    combinesProngs?: Any; // provisional: read by generic code, set by some subclasses
+    displaysOrdersInOwnMode?: Any; // provisional: read by generic code, set by some subclasses
+    misdeclaredOutcome?: Any; // provisional: read by generic code, set by some subclasses
+    multiModeHexIcon?: Any; // provisional: read by generic code, set by some subclasses
+    noTargetHexIcon?: Any; // provisional: read by generic code, set by some subclasses
+    usesCustomInterceptAllocation?: Any; // provisional: read by generic code, set by some subclasses
+    volleyAnimation?: Any; // provisional: read by generic code, set by some subclasses
+    // used by Weapon.prototype's own methods (through this): per-mode arrays and the values copied out of them
+    autoFireOnlyArray?: Record<string, Any>; // map:24
+    autoHitArray?: Any; // provisional: set per firing mode by updateFiringModeData
+    ballisticInterceptArray?: Record<string, Any>; // map:2333
+    calledShotModArray?: Record<string, Any>; // map:2333
+    canSplitShotsArray?: Record<string, Any>; // map:1784
+    canTargetAlliesArray?: Record<string, Any>; // map:60
+    defaultShotsArray?: Record<string, Any>; // map:670
+    distanceRangeArray?: Record<string, Any>; // map:2333
+    dmgEquation?: string; // str:164
+    dmgEquationArray?: Record<string, Any>; // map:16; array:148
+    doNotIntercept?: boolean; // bool:3696
+    doNotInterceptArray?: Record<string, Any>; // map:2333
+    grouping?: Any; // provisional: set per firing mode by updateFiringModeData
+    groupingArray?: Record<string, Any>; // map:176
+    gunsArray?: Record<string, Any>; // map:308
+    hextargetArray?: Record<string, Any>; // map:2373
+    hidetarget?: boolean; // bool:349
+    hidetargetArray?: Record<string, Any>; // map:2333
+    ignoreAllEWArray?: Record<string, Any>; // map:16
+    ignoreJinkingArray?: Record<string, Any>; // map:16
+    maxX?: number; // int:164
+    maxXArray?: Record<string, Any>; // map:16; array:148
+    noLockPenaltyArray?: Record<string, Any>; // map:2355
+    priority: number; // int:11515
+    priorityAF: number; // int:11515
+    priorityAFArray: Record<string, Any>; // map:13506
+    priorityArray?: Record<string, Any>; // map:3170
+    raking: number; // int:11515
+    rakingArray?: Record<string, Any>; // map:94
+    rangeDamagePenalty?: Any; // provisional: set per firing mode by updateFiringModeData
+    rangeDamagePenaltyArray?: Any; // provisional: set per firing mode by updateFiringModeData
+    rngNoPenalty?: number; // int:164
+    rngNoPenaltyArray?: Record<string, Any>; // map:16; array:148
+    rngNormalPenalty?: number; // int:164
+    rngNormalPenaltyArray?: Record<string, Any>; // map:16; array:148
+    shotsArray?: Any; // provisional: set per firing mode by updateFiringModeData
+    specialHitChanceCalculationArray?: Record<string, Any>; // map:2333
+    specialRangeCalculationArray?: Record<string, Any>; // map:2333
+    uninterceptable?: boolean; // bool:1994
+    uninterceptableArray?: Record<string, Any>; // map:2385
+}
+
+/** A fighter craft: one member of a flight. */
+export interface FighterData extends ShipSystemData {
+    fighter: boolean;
+    imagePath: string;
+    systems: Any; // provisional: the craft's weapons; id-keyed in the JSON, an array once SystemFactory builds them
+}
+
+/** Methods every system has (ShipSystem.prototype), and optional ones some system classes add. */
+export interface ShipSystemMethods {
+    applyDraftState(...args: Any[]): Any;
+    canActivate(...args: Any[]): Any;
+    checkSelfInterceptSystem(...args: Any[]): Any;
+    doIndividualNotesTransfer(...args: Any[]): Any;
+    doMultipleFireOrders(...args: Any[]): Any;
+    doMultipleSelfIntercept(...args: Any[]): Any;
+    getDraftState(...args: Any[]): Any;
+    hasMaxBoost(...args: Any[]): Any;
+    initBoostableInfo(...args: Any[]): Any;
+    initializationUpdate(...args: Any[]): Any;
+    isScanner(...args: Any[]): Any;
+    isSpecialAbilityActive(...args: Any[]): Any;
+    onBoostDecrease(...args: Any[]): Any;
+    onBoostIncrease(...args: Any[]): Any;
+    addInfo(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
+    canSelectForAbduction?(...args: Any[]): Any;
+    chargesVortexUpkeep?(...args: Any[]): Any;
+    continueAbduction?(...args: Any[]): Any;
+    continueVortexMaintain?(...args: Any[]): Any;
+    getAbductionOrder?(...args: Any[]): Any;
+    getAbductionPowerDraw?(...args: Any[]): Any;
+    getChargeBoostPowerDraw?(...args: Any[]): Any;
+    getCoursePlan?(...args: Any[]): Any;
+    getDefensiveHitChangeMod?(...args: Any[]): Any;
+    getReachableHexes(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
+    getRepeatableBoost?(...args: Any[]): Any;
+    getVortexUpkeepDraw?(...args: Any[]): Any;
+    isCharged?(...args: Any[]): Any;
+    isJealousElint?(...args: Any[]): Any;
+    isJumpBoost?(...args: Any[]): Any;
+    isMaintainingVortex?(...args: Any[]): Any;
+    isTriadNode?(...args: Any[]): Any;
+    onTurnOff(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
+    onTurnOn(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
+    recalculateFireOrders(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
+    refreshData?(...args: Any[]): Any;
+    refreshHangarTooltip?(...args: Any[]): Any;
+    removeAbductionOrder(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
+    restoreFiringBase?(...args: Any[]): Any;
+    // used by ShipSystem.prototype's own methods
+    afterDraftRestore?(...args: Any[]): Any; // optional: classes that keep draft state
+    canDeactivate(...args: Any[]): Any;
+}
+
+/** Methods every weapon has (Weapon.prototype), and optional ones some weapon classes add. */
+export interface WeaponMethods {
+    getDeclaredArea(...args: Any[]): Any;
+    setFiringMode(...args: Any[]): Any;
+    translateFCtoD100txt(...args: Any[]): Any;
+    removeAllMultiModeSplit(...args: Any[]): Any;
+    changeFiringMode(...args: Any[]): Any;
+    removeMultiModeSplit(...args: Any[]): Any;
+    checkFinished(...args: Any[]): Any;
+    getAmmo(...args: Any[]): Any;
+    getFiringModeDisplayName(...args: Any[]): Any;
+    getInterceptRating(...args: Any[]): Any;
+    getModeNameForEnemy(...args: Any[]): Any;
+    recalculateForIntercept(...args: Any[]): Any;
+    shieldInteractionDefense(...args: Any[]): Any;
+    calculateSpecialHitChanceMod?(...args: Any[]): Any;
+    calculateSpecialRangePenalty?(...args: Any[]): Any;
+    canDeclareManualIntercept?(...args: Any[]): Any;
+    canWeaponInterceptAtAll(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
+    checkReinforcement?(...args: Any[]): Any;
+    declareManualIntercept?(...args: Any[]): Any;
+    doMultipleHexFireOrders?(...args: Any[]): Any;
+    doSpecialTargeting?(...args: Any[]): Any;
+    getFiringHex?(...args: Any[]): Any;
+    getIncomingDiceText?(...args: Any[]): Any;
+    getIncomingDisplayName?(...args: Any[]): Any;
+    getIncomingShotCount(...args: Any[]): Any; // subclass hook; called behind class checks the compiler cannot follow
+    getInterceptOrderMode?(...args: Any[]): Any;
+    getInterceptPoolKey?(...args: Any[]): Any;
+    getOrderSetDamage?(...args: Any[]): Any;
+    getRemainingDice?(...args: Any[]): Any;
+    getRemainingSetDamage?(...args: Any[]): Any;
+    getSpareInterceptCapacity?(...args: Any[]): Any;
+    isCraftEligible?(...args: Any[]): Any;
+    isHexOnFiringArc?(...args: Any[]): Any;
+    isPosOnSpecialArc?(...args: Any[]): Any;
+    isSpentLocked?(...args: Any[]): Any;
+    onFireOrderCreated?(...args: Any[]): Any;
+    resolveFireOrder?(...args: Any[]): Any;
+    // used by Weapon.prototype's own methods
+    checkForWastedShots(...args: Any[]): Any;
+    getAnimationColourCss(...args: Any[]): Any;
+    getTurnsloaded(...args: Any[]): Any;
+    updateFiringModeData(...args: Any[]): Any;
+}

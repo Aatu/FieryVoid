@@ -7,6 +7,7 @@
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
+import type { ShipSystem } from '../shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -93,7 +94,7 @@ export function createPulseClasses(target: Window): Record<string, Any> {
         return false;
     };
 
-    PointPulsar.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    PointPulsar.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
     	/*

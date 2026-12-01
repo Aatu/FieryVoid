@@ -8,6 +8,7 @@
 
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
+import type { Weapon } from '../shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -3313,7 +3314,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     		if (this.currchangedAA[c] !== 0) relevantTypes[c] = true;
     	}
 
-    	let collectWeaponClasses = function (sys: Any) {
+    	let collectWeaponClasses = function (sys: Weapon) {
     		if (sys && sys.weaponClass) relevantTypes[sys.weaponClass] = true;
     	};
 

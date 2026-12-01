@@ -56,6 +56,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
+import type { Weapon } from './model/shipSystem';
 type Any = any;
 
 export function createSavedOrders() {
@@ -334,7 +335,7 @@ return {
 	},
 
 	/* One system's share of the draft, or null when it holds nothing for this turn. */
-	captureSystem: function captureSystem(system?: Any, turn?: Any, phase?: Any) {
+	captureSystem: function captureSystem(system: Weapon, turn?: Any, phase?: Any) {
 		let rec: Any = {};
 		let any = false;
 

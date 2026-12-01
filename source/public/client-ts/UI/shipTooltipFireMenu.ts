@@ -1,5 +1,6 @@
 import type { ShipTooltipMenu, ShipTooltipMenuConstructor } from './shipTooltipMenu';
 import type { Ship } from '../model/ship';
+import type { Fighter, ShipSystem, Weapon } from '../model/shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -107,7 +108,7 @@ export function createShipTooltipFireMenu(ShipTooltipMenu: ShipTooltipMenuConstr
     target.flightFullRosterCount = function (flight: Any) {
         if (!flight || !Array.isArray(flight.systems)) return 0;
         let n = 0;
-        flight.systems.forEach(function (ftr: Any) { if (ftr && ftr.fighter) n++; });
+        flight.systems.forEach(function (ftr: Fighter) { if (ftr && ftr.fighter) n++; });
         return n;
     };
     // Boxes consumed by a queued dock/deploy order of $count craft of the
@@ -136,7 +137,7 @@ export function createShipTooltipFireMenu(ShipTooltipMenu: ShipTooltipMenuConstr
     // mid-dwell docked Warrior still holds all 6 boxes against another docking flight.
     // A no-occupancy entry (ordinary flight / legacy) counts flightSize × per-craft.
     // Catapults count craft 1:1 and never participate in occupancy.
-    target.hangarUsedBoxesOnBay = function (ship: Any, sys: Any, isCat: Any) {
+    target.hangarUsedBoxesOnBay = function (ship: Any, sys: ShipSystem, isCat: Any) {
         let used = 0;
         let bayId = parseInt(sys.id, 10);
         if (Array.isArray(sys.hangarUsage)) {
@@ -201,14 +202,14 @@ export function createShipTooltipFireMenu(ShipTooltipMenu: ShipTooltipMenuConstr
     }
 
 	function hasSplitWeaponFiringOrder(this: ShipTooltipFireMenu) {
-	    return window.gamedata.selectedSystems.some(function (this: ShipTooltipFireMenu, system: Any) {
+	    return window.gamedata.selectedSystems.some(function (this: ShipTooltipFireMenu, system: ShipSystem) {
 	        return system instanceof window.Weapon && system.canSplitShots && window.weaponManager.hasTargetedThisShip(this.targetedShip, system);
 	    }.bind(this)); // Bind `this` to the callback
 	}
 	
 	function removeFiringOrderMulti(this: ShipTooltipFireMenu){
 	    // Loop through selected systems and check for systems that have canSplitShots set to true
-	    window.gamedata.selectedSystems.forEach(function(this: ShipTooltipFireMenu, system: Any) {
+	    window.gamedata.selectedSystems.forEach(function(this: ShipTooltipFireMenu, system: Weapon) {
 	        if (system.canSplitShots) {
 	            // Call weaponManager.removeFiringOrderMulti for each system that meets the condition
 	            window.weaponManager.removeFiringOrderMulti(this.selectedShip, system, this.targetedShip, true);
@@ -245,21 +246,21 @@ export function createShipTooltipFireMenu(ShipTooltipMenu: ShipTooltipMenuConstr
     }        
 
     function hasWeaponsSelected() {
-        return window.gamedata.selectedSystems.some(function (system: Any) {
+        return window.gamedata.selectedSystems.some(function (system: ShipSystem) {
             //return system instanceof Weapon && system.targetsShips === false;
             return system instanceof window.Weapon && system.hextarget !== true;
         });
     }
 	
     function hasHexWeaponsSelected() {
-        return window.gamedata.selectedSystems.some(function (system: Any) {
+        return window.gamedata.selectedSystems.some(function (system: ShipSystem) {
             //return system instanceof Weapon && system.targetsShips === false;
             return system instanceof window.Weapon && system.hextarget === true;
         });
     }
 
     function FFWeaponSelected() {
-        return window.gamedata.selectedSystems.some((system: Any) => {
+        return window.gamedata.selectedSystems.some((system: ShipSystem) => {
             return system.canTargetAllies === true || system.canTargetAll === true ||  (window.gamedata.rules && window.gamedata.rules.friendlyFire  === 1);
         });
     }
@@ -588,7 +589,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             let bpcFlight = window.hangarBoxesPerCraftFromUnitSize(flight.unitSize);   //boxes per craft for THIS flight
             let carrierHeading = carrierMove ? parseInt(carrierMove.heading, 10) : null;
             let carrierFacing  = carrierMove ? parseInt(carrierMove.facing, 10)  : null;
-            ship.systems.forEach(function (sys: Any) {
+            ship.systems.forEach(function (sys: ShipSystem) {
                 // Stage 16: a catapult (name "catapult") recovers its fighter from the
                 // REAR, holds exactly one craft, ignores its own damage and has no
                 // launch+land budget.
@@ -727,7 +728,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             }
             if (declared <= 0) return 0;
             let used = 0;
-            carrier.systems.forEach(function (sys: Any) {
+            carrier.systems.forEach(function (sys: ShipSystem) {
                 //Count usage on the whole hangar family (hangar/catapult/fighterRail) —
                 //a custom-named or custom-category flight stored on a rail counts against
                 //the carrier cap too. Mirrors the server collectHangars (instanceof Hangar)
@@ -763,7 +764,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             if (!carrier.customFighter || !carrier.customFighter[name]) return 0;
             let declared = parseInt(carrier.customFighter[name], 10);
             let used = 0;
-            carrier.systems.forEach(function (sys: Any) {
+            carrier.systems.forEach(function (sys: ShipSystem) {
                 //Count usage on the whole hangar family (hangar/catapult/fighterRail) —
                 //a custom-named or custom-category flight stored on a rail counts against
                 //the carrier cap too. Mirrors the server collectHangars (instanceof Hangar)
@@ -895,7 +896,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             let rCarrierHeading = carrierMove ? parseInt(carrierMove.heading, 10) : null;
             let rCarrierFacing  = carrierMove ? parseInt(carrierMove.facing, 10)  : null;
 
-            ship.systems.forEach(function (sys: Any) {
+            ship.systems.forEach(function (sys: ShipSystem) {
                 // Stage 16: a catapult recovers from the REAR, holds one craft,
                 // ignores its own damage and has no launch+land budget.
                 let isCat = !!(sys && (sys.isCatapult || sys.name === 'catapult'));
@@ -982,7 +983,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             if (!carrier.customFighter || !carrier.customFighter[name]) return 0;
             let declared = parseInt(carrier.customFighter[name], 10);
             let used = 0;
-            carrier.systems.forEach(function (sys: Any) {
+            carrier.systems.forEach(function (sys: ShipSystem) {
                 //Count usage on the whole hangar family (hangar/catapult/fighterRail) —
                 //a custom-named or custom-category flight stored on a rail counts against
                 //the carrier cap too. Mirrors the server collectHangars (instanceof Hangar)
@@ -1020,7 +1021,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
             }
             if (declared <= 0) return 0;
             let used = 0;
-            carrier.systems.forEach(function (sys: Any) {
+            carrier.systems.forEach(function (sys: ShipSystem) {
                 //Count usage on the whole hangar family (hangar/catapult/fighterRail) —
                 //a custom-named or custom-category flight stored on a rail counts against
                 //the carrier cap too. Mirrors the server collectHangars (instanceof Hangar)
@@ -1077,7 +1078,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     // ===================================================================== //
 
     // True if a system is an LCV rail (DockingCollar).
-    target.isLCVRailSystem = function (sys: Any) {
+    target.isLCVRailSystem = function (sys: ShipSystem) {
         return !!(sys && (sys.isLCVRail || sys.name === 'dockingCollar'));
     };
 
@@ -1122,7 +1123,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
     // Used by openHangarLaunch to decide between the fighter and LCV launch dialogs.
     target.hasLaunchableFighterHangar = function (carrier: Any) {
         if (!carrier || !Array.isArray(carrier.systems)) return false;
-        return carrier.systems.some(function (sys: Any) {
+        return carrier.systems.some(function (sys: ShipSystem) {
             let isCat = !!(sys && (sys.isCatapult || sys.name === 'catapult'));
             if (!sys || (sys.name !== 'hangar' && sys.name !== 'fighterRail' && !isCat)) return false;
             //Stage S (S-f): ShadowHangars launch only via the Fighter Bomb weapon, not
@@ -1246,7 +1247,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
         for (let key in window.gamedata.ships) {
             let ship = window.gamedata.ships[key];
             if (!ship || !Array.isArray(ship.systems)) continue;
-            ship.systems.forEach(function (sys: Any) {
+            ship.systems.forEach(function (sys: ShipSystem) {
                 if (!window.isLCVRailSystem(sys)) return;
                 if (!Array.isArray(sys.pendingLcvDockOrders)) return;
                 let had = sys.pendingLcvDockOrders.some(function (o: Any) { return parseInt(o.shipId, 10) === lcvId; });

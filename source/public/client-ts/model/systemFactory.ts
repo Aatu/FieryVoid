@@ -6,6 +6,7 @@
 // legacy file's commented-out "OLD VERSION - CHANGED DEC 2025" copy is not carried over.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './ship';
+import type { Fighter } from './shipSystem';
 type Any = any;
 
 export function createSystemFactory() {
@@ -53,7 +54,7 @@ export function createSystemFactory() {
             return systems;
         },
 
-        createSystemsFromJsonFighter: function createSystemsFromJsonFighter(systemsJson: Any, ship: Any, fighter: Any, staticSystemsSource?: Any): Any {
+        createSystemsFromJsonFighter: function createSystemsFromJsonFighter(systemsJson: Any, ship: Any, fighter: Fighter, staticSystemsSource?: Any): Any {
             let systems: Any = Array();
 
             Object.keys(systemsJson).forEach((key, index) => {

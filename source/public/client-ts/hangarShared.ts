@@ -24,6 +24,7 @@
 // ============================================================================
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { ShipSystem } from './model/shipSystem';
 type Any = any;
 
 export function createHangarShared() {
@@ -38,7 +39,7 @@ export function createHangarShared() {
         return !!(sys && (sys.name === 'hangar' || sys.name === 'catapult' || sys.name === 'fighterRail'));
     }
 
-    function isCatapultSys(sys?: Any) {
+    function isCatapultSys(sys: ShipSystem) {
         return !!(sys && (sys.isCatapult || sys.name === 'catapult'));
     }
 
@@ -70,7 +71,7 @@ export function createHangarShared() {
     // with a server-stamped box cost; a QUEUED ship order carries its own `boxes` (stamped
     // by the client when it queues, ignored by the server, which prices the ship itself) so
     // these stay pure.
-    function isDockingBaySys(sys?: Any) {
+    function isDockingBaySys(sys: ShipSystem) {
         return !!(sys && sys.isDockingBay);
     }
 
@@ -194,7 +195,7 @@ export function createHangarShared() {
     // Mirrors HangarOps::hangarAcceptsFighterClass (PHP). A hangar that declares
     // a non-empty allowedFighterClasses list accepts ONLY flights whose phpclass
     // is in it (e.g. the GaimSuom's Reska-only bays); empty/absent = unrestricted.
-    function hangarAcceptsFighterClass(sys?: Any, flight?: Any) {
+    function hangarAcceptsFighterClass(sys: ShipSystem, flight?: Any) {
         if (!sys) return false;
         let allowed = sys.allowedFighterClasses;
         if (!Array.isArray(allowed) || allowed.length === 0) return true;   //unrestricted bay
@@ -206,7 +207,7 @@ export function createHangarShared() {
     // SPECIFICALLY reserves this flight's class (non-empty allow-list containing
     // it) — used to sort fill order so a Reska fills the Suom's Reska-only bay
     // before spilling into the universal primary that the medium Koist needs.
-    function bayReservesFighterClass(sys?: Any, flight?: Any) {
+    function bayReservesFighterClass(sys: ShipSystem, flight?: Any) {
         if (!sys) return false;
         let allowed = sys.allowedFighterClasses;
         if (!Array.isArray(allowed) || allowed.length === 0) return false;   //unrestricted — not a reservation
@@ -221,7 +222,7 @@ export function createHangarShared() {
     // flight via the size hierarchy. "Exact" is deliberate — a 'light' bay accepts
     // ultralights but does NOT reserve them; universal 'fighters'/'normal' reserve
     // nothing. Ordering only, never eligibility.
-    function bayReservesFlight(sys?: Any, flight?: Any) {
+    function bayReservesFlight(sys: ShipSystem, flight?: Any) {
         if (!sys) return false;
         if (bayReservesFighterClass(sys, flight)) return true;
         let hType = String(sys.hangarType || '').toLowerCase().trim();

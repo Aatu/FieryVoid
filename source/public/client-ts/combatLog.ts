@@ -7,6 +7,7 @@
 
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Weapon } from './model/shipSystem';
 type Any = any;
 
 export function createCombatLog() {
@@ -252,7 +253,7 @@ return {
         let rollsTooltipTextParts: Any[] = [];
         let shotIndex = 1;
 
-        let fire: Any, weapon: Any; //legacy declared both with var inside the loop and reads them after it
+        let fire: Any, weapon: Any; // weapon: a Weapon, assigned in the loop (definite-assignment analysis can't follow). Legacy declared both with var inside the loop and reads them after it
         for (let a in orders) {
 
             count++;

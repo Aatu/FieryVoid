@@ -16,6 +16,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
+import type { ShipSystem } from './model/shipSystem';
 type Any = any;
 
 export function createEmStorm() {
@@ -72,7 +73,7 @@ return {
         return !!system && (system.name === 'eMShield' || system.name === 'FlareShielding');
     },
 
-    isDeclared: function isDeclared(system?: Any) {
+    isDeclared: function isDeclared(system: ShipSystem) {
         return !!system && system.stormDefence === true;
     },
 

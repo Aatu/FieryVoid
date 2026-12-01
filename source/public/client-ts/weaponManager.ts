@@ -8,6 +8,7 @@
 // no longer exists, through legacyBareGlobal, so it still throws a ReferenceError.
 import { legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
+import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -21,7 +22,7 @@ return {
     currentShip: null,
     ramWarning: false,
 
-    getWeaponCurrentLoading: function getWeaponCurrentLoading(weapon?: Any) {
+    getWeaponCurrentLoading: function getWeaponCurrentLoading(weapon: Weapon) {
         return weapon.turnsloaded;
     },
 
@@ -63,7 +64,7 @@ return {
         }
     },
 
-    onSetModeAllClicked: function onSetModeAllClicked(ship: Ship, system?: Any, mode?: Any) {
+    onSetModeAllClicked: function onSetModeAllClicked(ship: Ship, system: ShipSystem, mode?: Any) {
         if (!system) return;
 
         if (window.gamedata.gamephase != 3 && !system.ballistic && !system.preFires) return;
@@ -75,7 +76,7 @@ return {
         let allWeapons: Any[] = [];
         if (ship.flight) {
             allWeapons = ship.systems
-                .map((fighter: Any) => fighter.systems)
+                .map((fighter: Fighter) => fighter.systems)
                 .reduce((all: Any, weapons: Any) => all.concat(weapons), [])
                 .filter((system: Any) => system.weapon);
         } else {
@@ -163,7 +164,7 @@ return {
         return !!fire && fire.damageclass === 'HomingMissile';
     },
 
-    checkConflictingFireOrder: function checkConflictingFireOrder(ship: Ship, weapon?: Any, alert?: Any) {
+    checkConflictingFireOrder: function checkConflictingFireOrder(ship: Ship, weapon: Weapon, alert?: Any) {
         let p = ship;
         if (ship.flight) {
             p = window.shipManager.systems.getFighterBySystem(ship, weapon.id);
@@ -208,7 +209,7 @@ return {
 
        Free for every other weapon in the game: `flightExclusiveGroup` is declared on the two
        Mapmaker classes only, so the first line returns for everything else. */
-    getFlightExclusivityBlock: function getFlightExclusivityBlock(shooter: Ship, weapon?: Any) {
+    getFlightExclusivityBlock: function getFlightExclusivityBlock(shooter: Ship, weapon: Weapon) {
         if (!weapon || !weapon.flightExclusiveGroup) return null;
         if (!shooter || !shooter.flight) return null;
 
@@ -415,7 +416,7 @@ return {
     //entry is null (e.g. AMMO_DUM Dummy Missiles) can never fire, so it must not
     //count as live ammo. Detect by null FC rather than by mode name so any future
     //unfireable ammo is handled automatically.
-    isFireableMode: function isFireableMode(weapon?: Any, mode?: Any) {
+    isFireableMode: function isFireableMode(weapon: Weapon, mode?: Any) {
         if (!weapon.fireControlArray) return true; //no per-mode FC info: assume fireable
         let fc = weapon.fireControlArray[mode];
         if (fc == null) return true; //no entry for this mode: don't exclude it
@@ -523,7 +524,7 @@ return {
     },
 
 
-    selectWeapon: function selectWeapon(ship: Ship, weapon?: Any) {
+    selectWeapon: function selectWeapon(ship: Ship, weapon: Weapon) {
         if (window.weaponManager.checkOutOfAmmo(ship, weapon)) {
             return;
         }
@@ -631,7 +632,7 @@ return {
 
     //For use if we allow targeting allies to toggle type of tooltips - DK
     hasShipWeaponsSelected: function hasShipWeaponsSelected() {
-        return window.gamedata.selectedSystems.some(function (system: Any) {
+        return window.gamedata.selectedSystems.some(function (system: ShipSystem) {
             //return system instanceof Weapon && system.targetsShips === true;
             return system instanceof window.Weapon && system.hextarget !== true;
         });
@@ -657,7 +658,7 @@ return {
         let systems: Any[] = [];
         if (ship.flight) {
             systems = ship.systems
-                .map((fighter: Any) => fighter.systems)
+                .map((fighter: Fighter) => fighter.systems)
                 .reduce((all: Any, weapons: Any) => all.concat(weapons), [])
                 .filter((system: Any) => system.weapon);
         } else {
@@ -994,7 +995,7 @@ return {
     },
 
 
-    canWeaponCall: function canWeaponCall(weapon?: Any) {
+    canWeaponCall: function canWeaponCall(weapon: Weapon) {
         //is this weapon eleigible for calling precision shot?...
         //Standard or Pulse, not Ballistic!
         //18 August 2022 (Geoffrey Stano) - With Marcin's input a new flag was created "overrideCallingRestrictions"
@@ -1007,7 +1008,7 @@ return {
         return false;
     },
 
-    canCalledshot: function canCalledshot(target: Ship, system?: Any, shooter?: Any) {
+    canCalledshot: function canCalledshot(target: Ship, system: ShipSystem, shooter?: Any) {
         /*Marcin Sawicki, new version $outerSections-based - October 2017*/
         let sectionEligible = false; //section that system is mounted on is eligible for caled shots
         if (!shooter) return false;
@@ -2362,7 +2363,7 @@ return {
        declared so far: a tail gun declared BEFORE its craft's other guns shows no penalty, though the server's resolution has it.
        ⚠️ MIRROR PAIR with Weapon::getTailGunMod (PHP). */
     TAIL_GUN_PENALTY: 2,
-    getTailGunMod: function getTailGunMod(shooter: Ship, weapon?: Any) {
+    getTailGunMod: function getTailGunMod(shooter: Ship, weapon: Weapon) {
         if (!weapon || !weapon.tailGun || !shooter || !shooter.flight) return 0;
         let penalised = !shooter.hasNavigator;
         if (window.officers && window.officers.hasTailgunner(shooter)) return penalised ? 0 : window.officers.TAILGUNNER_BONUS;
@@ -2374,7 +2375,7 @@ return {
        arrives with the payload too, and a ballistic one may not be fired at all (selectWeapon).
        ⚠️ MIRROR PAIR with Weapon::getRamProwMod (PHP). */
     RAM_PROW_PENALTY: 2,
-    getRamProwMod: function getRamProwMod(weapon?: Any) {
+    getRamProwMod: function getRamProwMod(weapon: Weapon) {
         return (weapon && weapon.ramProw) ? -window.weaponManager.RAM_PROW_PENALTY : 0;
     },
 
@@ -2944,7 +2945,7 @@ return {
     ------------------------------------------------------------ */
 
 
-    getFireControl: function getFireControl(target: Ship, weapon?: Any) {
+    getFireControl: function getFireControl(target: Ship, weapon: Weapon) {
         //NB: Gravitic Augmenter Mode 1 modifies fireControl SERVER-SIDE and force-sends the
         //altered value via weapon.php stripForJson (the generic isModified flag), so the values
         //here already include the augmenter mod — no client-side mirror needed.
@@ -3082,7 +3083,7 @@ return {
        The cycle is bounded by the number of declared modes: changeFiringMode() wraps around, so an
        order naming a mode this weapon does not have - the Chameleon fire-order remap can produce
        exactly that - would otherwise spin forever and hang the tab. */
-    setModeForFireOrder: function setModeForFireOrder(weapon?: Any, fireOrder?: Any) {
+    setModeForFireOrder: function setModeForFireOrder(weapon: Weapon, fireOrder?: Any) {
         if (!weapon || !fireOrder) return null;
         let previous = weapon.firingMode;
         //A multiModeSplit weapon holds orders in several modes at once, so it is left alone unless it
@@ -3100,7 +3101,7 @@ return {
     },
 
     /* Undo setModeForFireOrder - put the weapon back in the mode the PLAYER left it in. */
-    restoreFiringMode: function restoreFiringMode(weapon?: Any, mode?: Any) {
+    restoreFiringMode: function restoreFiringMode(weapon: Weapon, mode?: Any) {
         if (!weapon || mode === null || mode === undefined) return;
         if (weapon.firingMode === mode) return;
         if (typeof weapon.setFiringMode === 'function') weapon.setFiringMode(mode);
@@ -3162,7 +3163,7 @@ return {
        gate Firing::getUnassignedInterceptors uses before calling switchModeForIntercept, and without
        it an ordinary multi-mode weapon would silently intercept in a mode it is not set to.
        Returns null when the weapon cannot intercept in any mode. */
-    getInterceptModeFor: function getInterceptModeFor(weapon?: Any) {
+    getInterceptModeFor: function getInterceptModeFor(weapon: Weapon) {
         if (!weapon || !weapon.weapon) return null;
         if (weapon.intercept > 0) return weapon.firingMode;
         if (!weapon.canModesIntercept) return null;
@@ -3182,7 +3183,7 @@ return {
 
     /* Intercept rating (d20 points) this weapon carries in a given mode - read from interceptArray
        rather than by switching the weapon, for the shared-object reason above. */
-    getInterceptRatingInMode: function getInterceptRatingInMode(weapon?: Any, mode?: Any) {
+    getInterceptRatingInMode: function getInterceptRatingInMode(weapon: Weapon, mode?: Any) {
         if (!weapon) return 0;
         let rating = (weapon.interceptArray && weapon.interceptArray[mode] !== undefined) ? weapon.interceptArray[mode] : (weapon.intercept || 0);
         /* A nebula: 1 less as the rating is spent, and an EM gun does not function (NEBULA_PLAN.md #8/#14) - so a gun
@@ -3241,7 +3242,7 @@ return {
     /* Client mirror of AmmoMagazine::canDrawInterceptor. The server tracks rounds already committed
        to interception in a private per-request counter the client never sees, so count our own
        declared intercept orders for that mode instead. Non-magazine weapons pass trivially. */
-    ammoAvailableForIntercept: function ammoAvailableForIntercept(ship: Ship, weapon?: Any, mode?: Any) {
+    ammoAvailableForIntercept: function ammoAvailableForIntercept(ship: Ship, weapon: Weapon, mode?: Any) {
         if (!weapon || !weapon.checkAmmoMagazine) return true; //not magazine-fed - nothing to check
 
         //The magazine sits on the unit that carries the weapon: the ship itself, or the individual
@@ -3324,7 +3325,7 @@ return {
     /* THE predicate. One weapon, one shot: may this weapon be hand-assigned to intercept it?
        Used by the button-enable test AND by the declaration loop, so the UI can never offer
        something the declaration would silently skip. */
-    canInterceptBallistic: function canInterceptBallistic(ship: Ship, weapon?: Any, ball?: Any) {
+    canInterceptBallistic: function canInterceptBallistic(ship: Ship, weapon: Weapon, ball?: Any) {
         if (window.gamedata.gamephase !== 3) return false; //R1 - Firing phase only
         if (!ship || !weapon || !weapon.weapon || !ball || !ball.fireOrder) return false;
         if (!window.gamedata.isMyShip(ship)) return false;
@@ -3462,13 +3463,13 @@ return {
         //Nothing eligible - say which of the two reasons it is, since they call for opposite actions.
         //A custom-allocation weapon counts as an interceptor only if it implements the manual hooks
         //(the Slicer and the Hyperplasma Cutter both do).
-        let anyInterceptorSelected = window.gamedata.selectedSystems.some(function (weapon: Any) {
+        let anyInterceptorSelected = window.gamedata.selectedSystems.some(function (weapon: Weapon) {
             if (weapon.usesCustomInterceptAllocation
                 && typeof weapon.canDeclareManualIntercept !== 'function') return false;
             return window.weaponManager.getInterceptModeFor(weapon) !== null;
         });
         if (!anyInterceptorSelected) {
-            let anyCustom = window.gamedata.selectedSystems.some(function (weapon: Any) {
+            let anyCustom = window.gamedata.selectedSystems.some(function (weapon: Weapon) {
                 return weapon.usesCustomInterceptAllocation
                     && typeof weapon.canDeclareManualIntercept !== 'function';
             });
@@ -3887,7 +3888,7 @@ return {
         let allWeapons: Any[] = [];
         if (ship.flight) {
             allWeapons = ship.systems
-                .map((fighter: Any) => fighter.systems)
+                .map((fighter: Fighter) => fighter.systems)
                 .reduce((all: Any, weapons: Any) => all.concat(weapons), [])
                 .filter((system: Any) => system.weapon);
         } else {
@@ -3977,7 +3978,7 @@ return {
     },
 
 
-    canWeaponInterceptAtAll: function canWeaponInterceptAtAll(weapon?: Any) {
+    canWeaponInterceptAtAll: function canWeaponInterceptAtAll(weapon: Weapon) {
         let canIntercept = false;
         let loadingTimeActual = Math.max(weapon.loadingtime, weapon.normalload);//Accelerator (or multi-mode) weapons may have loading time of 1, yet reach full potential only after longer charging
 
@@ -4016,7 +4017,7 @@ return {
 
     /* The client mirror of Firing::getMeteorDefenceBlock - the normal intercept identification without
        the consent rule, because the declaration IS the consent. */
-    canDeclareMeteorDefence: function canDeclareMeteorDefence(ship: Ship, weapon?: Any) {
+    canDeclareMeteorDefence: function canDeclareMeteorDefence(ship: Ship, weapon: Weapon) {
         if (window.gamedata.gamephase !== 1) return false; //"announced at the start of the turn"
         if (!ship || !weapon || !weapon.weapon) return false;
         if (!window.gamedata.isMyShip(ship)) return false;
@@ -4104,7 +4105,7 @@ return {
         let allWeapons: Any[] = [];
         if (ship.flight) {
             allWeapons = ship.systems
-                .map((fighter: Any) => fighter.systems)
+                .map((fighter: Fighter) => fighter.systems)
                 .reduce((all: Any, weapons: Any) => all.concat(weapons), [])
                 .filter((system: Any) => system.weapon);
         } else {
@@ -4163,7 +4164,7 @@ return {
            afterTargetingPass hook below the loop. Collected before any `continue` so a weapon that
            declared nothing at all still gets to say why. */
         let passHooks: Any[] = [];
-        let weapon: Any; //legacy declared it with var inside the loop; the ram warning after the loop reads the last one
+        let weapon: Any; // a Weapon; assigned in the loop (definite-assignment analysis can't follow). Legacy declared it with var inside the loop; the ram warning after the loop reads the last one
         for (let i in window.gamedata.selectedSystems) {
             weapon = window.gamedata.selectedSystems[i];
 
@@ -5202,7 +5203,7 @@ return {
         }
     },
 
-    removeFiringOrder: function removeFiringOrder(ship: Ship, system?: Any) {
+    removeFiringOrder: function removeFiringOrder(ship: Ship, system: Weapon) {
         /* Stage 13 - THE MIRROR OF hasFiringOrder's DIVERT, and it has to be here or the rule is a
            trap: all six of a flight's Jump Engine icons report the declaration, so the player will
            withdraw it from whichever one they are looking at - and on five of them the order is not
@@ -5242,7 +5243,7 @@ return {
         if (window.gamedata.gamephase == 3 && ship.flight) window.webglScene.customEvent("ShipMovementChanged", { ship: ship }); //Redraw movement for Combat Pivots
     },
 
-    removeFiringOrderMulti: function removeFiringOrderMulti(ship: Ship, system?: Any, target: Any = null, button: Any = false) {
+    removeFiringOrderMulti: function removeFiringOrderMulti(ship: Ship, system: Weapon, target: Any = null, button: Any = false) {
 
         if (system.multiModeSplit) { //Divert to weapon function for these specific weapons.
             system.removeMultiModeSplit(ship, target);
@@ -5304,7 +5305,7 @@ return {
         let systems: Any[] = [];
         if (ship.flight) {
             systems = ship.systems
-                .map((fighter: Any) => fighter.systems)
+                .map((fighter: Fighter) => fighter.systems)
                 .reduce((all: Any, weapons: Any) => all.concat(weapons), [])
                 .filter((system: Any) => system.weapon);
         } else {
@@ -5327,7 +5328,7 @@ return {
     },
 
 
-    hasFiringOrder: function hasFiringOrder(ship: Ship, system?: Any) {
+    hasFiringOrder: function hasFiringOrder(ship: Ship, system: ShipSystem) {
         /* ⭐ WALKERS_OF_SIGMA_PLAN.md §3.12 (Stage 13) - "IF ONE JUMP ENGINE HAS A fireOrder THEY
            ALL DO" (user, D13), literally. A flight declares with its ONE engine (see
            getFlightJumpEngine), so the other five craft would otherwise draw an un-ordered icon for
@@ -5358,7 +5359,7 @@ return {
         return false;
     },
 
-    hasOrderForMode: function hasOrderForMode(system?: Any) {
+    hasOrderForMode: function hasOrderForMode(system: Weapon) {
         for (let i in system.fireOrders) {
             let fire = system.fireOrders[i];
             if (window.weaponManager.isHomingReattack(fire)) continue; //in flight, not declared
@@ -5922,10 +5923,10 @@ return {
         return damages;
     },
 
-    isLoaded: function isLoaded(weapon?: Any) {
+    isLoaded: function isLoaded(weapon: Weapon) {
         return weapon.loadingtime <= weapon.turnsloaded || weapon.loadingtime <= weapon.overloadturns;
     },
-    isLoadedAlternate: function isLoaded(weapon?: Any) {
+    isLoadedAlternate: function isLoaded(weapon: Weapon) {
         //check if ANY mode's loading time is satisfied
         let shortestLoad = 999;
         for (let currTime in weapon.loadingtimeArray) {
@@ -6283,7 +6284,7 @@ return {
     },
 
     hasHexWeaponsSelected: function hasHexWeaponsSelected() {
-        return window.gamedata.selectedSystems.some(function (system: Any) {
+        return window.gamedata.selectedSystems.some(function (system: ShipSystem) {
             return system instanceof window.Weapon && system.hextarget === true;
         });
     },
@@ -6293,7 +6294,7 @@ return {
        asks before applying the refusal that holds for everything else. canSelectForAbduction carries
        the phase, ownership, damage, power and charge rules, so there is nothing to restate here. */
     hasAbductionSelection: function hasAbductionSelection(shooter?: Any) {
-        return window.gamedata.selectedSystems.some(function (system: Any) {
+        return window.gamedata.selectedSystems.some(function (system: ShipSystem) {
             return typeof system.canSelectForAbduction === 'function' && system.canSelectForAbduction(shooter);
         });
     },

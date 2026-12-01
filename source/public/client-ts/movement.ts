@@ -10,6 +10,7 @@
 import { legacyBareGlobal } from './legacyCompat';
 import type { HexCoord } from './types/geometry';
 import type { Ship } from './model/ship';
+import type { ShipSystem, Weapon } from './model/shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -827,7 +828,7 @@ export function createShipMovement() {
        It used to pick the blue exit marker's word; that marker now says "Jump Point" for every
        drive. It is NOT the gate test - a gate's engine passes all three - and it must never be used
        to decide whether an arrival is legal, which is a server rule with no legacy test in it. */
-    isLegacyJumpEngine: function isLegacyJumpEngine(system?: Any) {
+    isLegacyJumpEngine: function isLegacyJumpEngine(system: Weapon) {
         if (!system || system.name !== 'jumpEngine') return false;
         return !system.ballistic || !system.hextarget || !(system.range > 0);
     },
@@ -878,7 +879,7 @@ export function createShipMovement() {
 
         /* Stage H4 - isJumpBoost, not a bare boost test: on an Ancient-charging drive a boost may be
            EXTRA CHARGING, which takes nobody anywhere (JumpEngine::isJumpOutBoost is the server's twin). */
-        let isJumping = function (system: Any) {
+        let isJumping = function (system: ShipSystem) {
             if (!system || system.name !== 'jumpEngine') return false;
             if (typeof system.isJumpBoost === 'function') return system.isJumpBoost();
             return Boolean(window.shipManager.power.getBoost(system));
@@ -3209,7 +3210,7 @@ export function createShipMovement() {
         window.webglScene.customEvent("AssignThrust", false)
     },
 
-    assignThrust: function assignThrust(ship: Ship, system?: Any) {
+    assignThrust: function assignThrust(ship: Ship, system: ShipSystem) {
         if (window.shipManager.isDestroyed(ship) || window.shipManager.isAdrift(ship)) return false;
         if (window.shipManager.systems.isEngineDestroyed(ship)) return false;
         if (window.shipManager.systems.isDestroyed(ship, system)) return false;
@@ -3280,7 +3281,7 @@ export function createShipMovement() {
        A dry run of the real assignThrust, so there is no second copy of its rules to drift: the point
        is assigned, and the row is then put back exactly as it was - the entry, its absence, and the
        array's length, which a new id past the end would otherwise leave stretched. */
-    wouldAcceptThrust: function wouldAcceptThrust(ship: Ship, system?: Any) {
+    wouldAcceptThrust: function wouldAcceptThrust(ship: Ship, system: ShipSystem) {
         let movement = ship.movement[ship.movement.length - 1];
         if (!movement || movement.commit || !movement.assignedThrust) return false;
 
@@ -3299,7 +3300,7 @@ export function createShipMovement() {
     },
 
 
-    unAssignThrust: function unAssignThrust(ship: Ship, system?: Any) {
+    unAssignThrust: function unAssignThrust(ship: Ship, system: ShipSystem) {
         if (window.shipManager.isDestroyed(ship) || window.shipManager.isAdrift(ship)) return false;
         if (window.shipManager.systems.isEngineDestroyed(ship)) return false;
         if (window.shipManager.systems.isDestroyed(ship, system)) return false;

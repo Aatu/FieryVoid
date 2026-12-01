@@ -5,6 +5,7 @@
 // legacy code named PhaseStrategy at call time, so those uses read window.PhaseStrategy. Ported by the
 // checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13).
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
+import type { ShipSystem } from '../../model/shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -104,7 +105,7 @@ export function createFirePhaseStrategy(BasePhaseStrategy: PhaseStrategyConstruc
             return;
         }
 
-        let hexTarget = window.gamedata.selectedSystems.some(function (system: Any) {
+        let hexTarget = window.gamedata.selectedSystems.some(function (system: ShipSystem) {
             return system instanceof window.Weapon && system.hextarget === true;
         });
 
@@ -145,7 +146,7 @@ export function createFirePhaseStrategy(BasePhaseStrategy: PhaseStrategyConstruc
 
         this.lastClickedShipId = ship.id;
 
-        let hexWeaponSelected = window.gamedata.selectedSystems.some(function (system: Any) {
+        let hexWeaponSelected = window.gamedata.selectedSystems.some(function (system: ShipSystem) {
             return system instanceof window.Weapon && system.hextarget === true;
         });
 

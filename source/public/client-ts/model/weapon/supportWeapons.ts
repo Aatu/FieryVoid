@@ -7,6 +7,8 @@
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
+import type { ShipSystem } from '../shipSystem';
+import type { Weapon } from '../shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -20,7 +22,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     AbbaiShieldProjector.prototype = Object.create(target.Weapon.prototype);
     AbbaiShieldProjector.prototype.constructor = AbbaiShieldProjector;
 
-    AbbaiShieldProjector.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Ship, weapon: Any) {
+    AbbaiShieldProjector.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Ship, weapon: Weapon) {
         if (!weapon.ballistic) {
             if (shooter.flight && (window.mathlib.getDistanceBetweenShipsInHex(target, shooter) == 0)) return 0;
         }
@@ -374,7 +376,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     TransverseDrive.prototype = Object.create(target.Weapon.prototype);
     TransverseDrive.prototype.constructor = TransverseDrive;
 
-    TransverseDrive.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Any) {
+    TransverseDrive.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Weapon) {
     	if(weapon.ballistic && this.fireOrders.length > 0 && window.gamedata.gamephase == 3){
     		let fireOrder = this.fireOrders[0];
 

@@ -7,6 +7,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
+import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
 type Any = any;
 
 export function createShipSystems() {
@@ -31,12 +32,12 @@ export function createShipSystems() {
 
     getFighterForSystem: function getFighterForSystem(ship?: Any, system?: Any) {
 
-        return ship.systems.find(function (fighter: Any) {
+        return ship.systems.find(function (fighter: Fighter) {
             return fighter && fighter.systems.includes(system);
         })
     },
 
-    isDestroyed: function isDestroyed(ship: Ship, system?: Any) {
+    isDestroyed: function isDestroyed(ship: Ship, system: Any) { // any system, or a fighter craft (narrowed by instanceof below)
         if (!system) return false;
         if (system.parentId > 0) {
             let parentSystem = system;
@@ -89,7 +90,7 @@ export function createShipSystems() {
         return window.shipManager.systems.isDestroyed(ship, window.shipManager.systems.getSystemByName(ship, "reactor"));
     },
 
-    getOutput: function (ship: Any, system: Any) {
+    getOutput: function (ship: Any, system: ShipSystem) {
         if (!system) {
             console.log("ERROR: getOutput system missing");
             console.trace();
@@ -190,7 +191,7 @@ export function createShipSystems() {
         return null;
     },
 
-    initializeSystem: function initializeSystem(system?: Any) {
+    initializeSystem: function initializeSystem(system: Weapon) {
 
         if (system.boostable) {
             system = system.initBoostableInfo();
@@ -565,7 +566,7 @@ export function createShipSystems() {
     //count toward total capacity (so the leftover COUNT is unchanged) but the
     //shuttles pile into the other hangar(s). Catapults/rails are excluded from
     //the pool wholesale elsewhere and never reach this flag.
-    excludesDefaultShuttles: function excludesDefaultShuttles(hangar?: Any) {
+    excludesDefaultShuttles: function excludesDefaultShuttles(hangar: ShipSystem) {
         if (!hangar) return false;
         if (hangar.isCatapult || hangar.isRail || hangar.isLCVRail) return false;
         if (hangar.excludeFromDefaultShuttles) return true;
@@ -1273,7 +1274,7 @@ export function createShipSystems() {
         return !!system && window.shipManager.systems.ARC_VISIBLE_WHEN_SELECTED.indexOf(system.name) !== -1;
     },
 
-    hasBorderHighlight: function hasBorderHighlight(ship: Ship, system?: Any) {
+    hasBorderHighlight: function hasBorderHighlight(ship: Ship, system: ShipSystem) {
         // Try to prioritise effects and optimise performance. Can only return ONE border highlight colour.
 
         // Check Abbai faction-specific conditions

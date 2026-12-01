@@ -24,6 +24,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from '../../model/ship';
+import type { ShipSystem } from '../../model/shipSystem';
 type Any = any;
 
 export function createDeploymentDock() {
@@ -59,7 +60,7 @@ export function createDeploymentDock() {
     // True if any LCV rail on $ship currently holds a pending deploy-dock LCV.
     function shipHasDeployDockedLcv(ship?: Any) {
         if (!ship || !Array.isArray(ship.systems)) return false;
-        return ship.systems.some(function (sys: Any) {
+        return ship.systems.some(function (sys: ShipSystem) {
             return isLCVRailSys(sys)
                 && Array.isArray(sys.pendingLcvDeployStartOrders)
                 && sys.pendingLcvDeployStartOrders.length > 0;
@@ -122,7 +123,7 @@ export function createDeploymentDock() {
     // as reclaimable (not committed) so a re-edit/re-plan of an already-queued
     // flight sees the capacity it had before queuing — mirrors
     // eligibleHangarsForFlight's own-order reclaim.
-    function hangarFreeBoxes(hangar?: Any, reclaimFlightId?: Any) {
+    function hangarFreeBoxes(hangar: ShipSystem, reclaimFlightId?: Any) {
         let effective = effectiveHangarBoxes(hangar);
         let reclaim = (reclaimFlightId != null) ? parseInt(reclaimFlightId, 10) : null;
 
@@ -409,7 +410,7 @@ export function createDeploymentDock() {
         for (let key in window.gamedata.ships) {
             let s = window.gamedata.ships[key];
             if (!s || !Array.isArray(s.systems)) continue;
-            s.systems.forEach(function (sys: Any) {
+            s.systems.forEach(function (sys: ShipSystem) {
                 if (!sys || !isDockHangar(sys)) return;
                 if (!Array.isArray(sys.pendingDeployStartOrders)) return;
                 let before = sys.pendingDeployStartOrders.length;
@@ -490,7 +491,7 @@ export function createDeploymentDock() {
         if (catCap < size) return [];
 
         let out: Any[] = [];
-        carrier.systems.forEach(function (sys: Any) {
+        carrier.systems.forEach(function (sys: ShipSystem) {
             if (!sys || !isDockHangar(sys)) return;
             if (window.shipManager.systems.isDestroyed(carrier, sys)) return;
             //Stage S: an integrated-fighter bay (ShadowHangar keeps name 'hangar')
@@ -525,7 +526,7 @@ export function createDeploymentDock() {
         if (!carrier.customFighter || !carrier.customFighter[name]) return 0;
         let declared = parseInt(carrier.customFighter[name], 10);
         let used = 0;
-        carrier.systems.forEach(function (sys: Any) {
+        carrier.systems.forEach(function (sys: ShipSystem) {
             if (!sys || !isDockHangar(sys)) return;
             if (Array.isArray(sys.hangarUsage)) {
                 sys.hangarUsage.forEach(function (e: Any) {
@@ -564,7 +565,7 @@ export function createDeploymentDock() {
         }
         if (declared <= 0) return 0;
         let used = 0;
-        carrier.systems.forEach(function (sys: Any) {
+        carrier.systems.forEach(function (sys: ShipSystem) {
             if (!sys || !isDockHangar(sys)) return;
             if (Array.isArray(sys.hangarUsage)) {
                 sys.hangarUsage.forEach(function (e: Any) {
@@ -598,7 +599,7 @@ export function createDeploymentDock() {
     // {lcvDeployStarts:[{shipId}]}; the server marks the LCV removed + writes the
     // rail's lcvDocked note (HangarOps::processLcvDeployStartTransfer).
 
-    function isLCVRailSys(sys?: Any) {
+    function isLCVRailSys(sys: ShipSystem) {
         return !!(sys && (sys.isLCVRail || sys.name === 'dockingCollar'));
     }
 
@@ -696,7 +697,7 @@ export function createDeploymentDock() {
         for (let key in window.gamedata.ships) {
             let s = window.gamedata.ships[key];
             if (!s || !Array.isArray(s.systems)) continue;
-            s.systems.forEach(function (sys: Any) {
+            s.systems.forEach(function (sys: ShipSystem) {
                 if (!isLCVRailSys(sys) || !Array.isArray(sys.pendingLcvDeployStartOrders)) return;
                 let before = sys.pendingLcvDeployStartOrders.length;
                 sys.pendingLcvDeployStartOrders = sys.pendingLcvDeployStartOrders.filter(function (o: Any) {
@@ -792,7 +793,7 @@ export function createDeploymentDock() {
         for (let key in window.gamedata.ships) {
             let s = window.gamedata.ships[key];
             if (!s || !Array.isArray(s.systems)) continue;
-            s.systems.forEach(function (sys: Any) {
+            s.systems.forEach(function (sys: ShipSystem) {
                 if (!HS.isDockingBaySys(sys) || !Array.isArray(sys.pendingBayShipDeployStartOrders)) return;
                 let before = sys.pendingBayShipDeployStartOrders.length;
                 sys.pendingBayShipDeployStartOrders = sys.pendingBayShipDeployStartOrders.filter(function (o: Any) {
@@ -847,7 +848,7 @@ export function publishDeploymentDockGlobals(target: Window): void {
             for (let key in window.gamedata.ships) {
                 let s = window.gamedata.ships[key];
                 if (!s || !Array.isArray(s.systems)) continue;
-                s.systems.forEach(function (sys: Any) {
+                s.systems.forEach(function (sys: ShipSystem) {
                     if (sys && (sys.name === 'hangar' || sys.name === 'catapult' || sys.name === 'fighterRail' || sys.name === 'dockingCollar') && typeof sys.refreshHangarTooltip === 'function') {
                         sys.refreshHangarTooltip();
                     }

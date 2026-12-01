@@ -6,6 +6,7 @@
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 import { legacyBareGlobal } from '../../legacyCompat';
+import type { ShipSystem } from '../shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -38,7 +39,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    TwinArray.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    TwinArray.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 
@@ -110,7 +111,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    QuadArray.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    QuadArray.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
         /*
@@ -190,7 +191,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    HeavyArray.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    HeavyArray.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 
@@ -274,7 +275,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    QuadParticleBeam.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    QuadParticleBeam.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
         /*
@@ -493,7 +494,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    ParticleRepeater.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    ParticleRepeater.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
         let hitmod = 5;
@@ -1058,7 +1059,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         return this;
     };
 
-    AdvParticleBlastGun.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    AdvParticleBlastGun.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 

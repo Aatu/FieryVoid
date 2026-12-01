@@ -17,8 +17,21 @@ import { legacyBareGlobal } from '../legacyCompat';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export interface ShipSystem {
-    [field: string]: Any;
+import type { FighterData, ShipSystemData, ShipSystemMethods, WeaponData, WeaponMethods } from '../types/system';
+import type { Ship } from './ship';
+
+export interface ShipSystem extends ShipSystemData, ShipSystemMethods {
+    ship: Ship; // TYPE-ODDITY: in the lobby, the blueprint-built Ship of a ShipBlueprint (set by the constructor)
+}
+
+/** A weapon: a ShipSystem with Weapon.prototype's methods and the weapon-only fields (assignable to ShipSystem). */
+export interface Weapon extends WeaponData, ShipSystemMethods, WeaponMethods {
+    ship: Ship;
+}
+
+/** A fighter craft, one member of a flight (a Ship with `flight: true`); its `systems` are its weapons. */
+export interface Fighter extends FighterData, ShipSystemMethods {
+    ship: Ship;
 }
 
 export interface ShipSystemConstructor {
@@ -28,17 +41,23 @@ export interface ShipSystemConstructor {
 }
 
 export interface FighterConstructor {
-    new (json: Any, staticFighter: Any, ship: Any): ShipSystem;
-    (this: ShipSystem, json: Any, staticFighter: Any, ship: Any): void;
-    prototype: ShipSystem;
+    new (json: Any, staticFighter: Any, ship: Any): Fighter;
+    (this: Fighter, json: Any, staticFighter: Any, ship: Any): void;
+    prototype: Fighter;
+}
+
+export interface WeaponConstructor {
+    new (json: Any, ship: Any): Weapon;
+    (this: Weapon, json: Any, ship: Any): void;
+    prototype: Weapon;
 }
 
 export interface ShipSystemClasses {
     ShipSystem: ShipSystemConstructor;
     Fighter: FighterConstructor;
-    SuperHeavyFighter: ShipSystemConstructor;
-    Weapon: ShipSystemConstructor;
-    Ballistic: ShipSystemConstructor;
+    SuperHeavyFighter: FighterConstructor;
+    Weapon: WeaponConstructor;
+    Ballistic: WeaponConstructor;
 }
 
 export function createShipSystemClasses(): ShipSystemClasses {
@@ -46,7 +65,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
         this.ship = ship;
 
         for (let i in json) {
-            this[i] = json[i];
+            (this as Any)[i] = json[i];
         }
 
         // Optimization #2: Server omits empty arrays/default values to reduce JSON.
@@ -66,7 +85,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
     ShipSystem.prototype = {
 
         constructor: ShipSystem
-    };
+    } as unknown as ShipSystem; // the methods are assigned below; the data fields come from each instance
 
     ShipSystem.prototype.initBoostableInfo = function (this: ShipSystem) {
         return this;
@@ -147,8 +166,8 @@ export function createShipSystemClasses(): ShipSystemClasses {
         let state: Any = {};
         let any = false;
         for (let i = 0; i < keys.length; i++) {
-            if (this[keys[i]] === undefined) continue;
-            state[keys[i]] = this[keys[i]];   //copied by savedOrders.capture's JSON pass
+            if ((this as Any)[keys[i]] === undefined) continue; // draft-state fields are named by the class: no static type
+            state[keys[i]] = (this as Any)[keys[i]];   //copied by savedOrders.capture's JSON pass
             any = true;
         }
         return any ? state : null;
@@ -165,20 +184,20 @@ export function createShipSystemClasses(): ShipSystemClasses {
         for (let i = 0; i < keys.length; i++) {
             if (!Object.prototype.hasOwnProperty.call(state, keys[i])) continue;
             let value = state[keys[i]];
-            this[keys[i]] = (value !== null && typeof value === 'object') ? JSON.parse(JSON.stringify(value)) : value;
+            (this as Any)[keys[i]] = (value !== null && typeof value === 'object') ? JSON.parse(JSON.stringify(value)) : value;
         }
 
         if (typeof this.afterDraftRestore === 'function') this.afterDraftRestore(phase);
     };
 
-    const Fighter = function Fighter(this: ShipSystem, json: Any, staticFighter: Any, ship: Any) {
+    const Fighter = function Fighter(this: Fighter, json: Any, staticFighter: Any, ship: Any) {
 
         Object.keys(staticFighter).forEach(function (this: ShipSystem, key: string) {
             //this[key] = staticFighter[key];	//Old method that didn't slice arrays - DK 11.1.26
             if (Array.isArray(staticFighter[key])) {
-                this[key] = staticFighter[key].slice();  //Slices arrays like Armour etc so they can be modified for individual ships
+                (this as Any)[key] = staticFighter[key].slice();  //Slices arrays like Armour etc so they can be modified for individual ships
             } else {
-                this[key] = staticFighter[key];
+                (this as Any)[key] = staticFighter[key];
             }
         }, this)
 
@@ -186,7 +205,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
             if (i == 'systems') {
                 this.systems = window.SystemFactory.createSystemsFromJson(json[i], ship, this, staticFighter.systems);
             } else {
-                this[i] = json[i];
+                (this as Any)[i] = json[i];
             }
         }
     } as unknown as FighterConstructor;
@@ -194,16 +213,16 @@ export function createShipSystemClasses(): ShipSystemClasses {
     Fighter.prototype = Object.create(ShipSystem.prototype);
     Fighter.prototype.constructor = Fighter;
 
-    const SuperHeavyFighter = function SuperHeavyFighter(this: ShipSystem, json: Any, ship: Any) {
+    const SuperHeavyFighter = function SuperHeavyFighter(this: Fighter, json: Any, ship: Any) {
         // Legacy reads an undeclared `staticFighter` here (no such parameter): a ReferenceError unless some
         // global of that name exists. Kept as is (TYPESCRIPT_CLIENT_REFACTOR.md).
         const staticFighter = legacyBareGlobal('staticFighter') as Any;
         Object.keys(staticFighter).forEach(function (this: ShipSystem, key: string) {
             //this[key] = staticFighter[key];		//Old method that didn't slice arrays - DK 11.1.26
             if (Array.isArray(staticFighter[key])) {
-                this[key] = staticFighter[key].slice(); //Slices arrays like Armour etc so they can be modified for individual ships
+                (this as Any)[key] = staticFighter[key].slice(); //Slices arrays like Armour etc so they can be modified for individual ships
             } else {
-                this[key] = staticFighter[key];
+                (this as Any)[key] = staticFighter[key];
             }
         }, this)
 
@@ -211,15 +230,15 @@ export function createShipSystemClasses(): ShipSystemClasses {
             if (i == 'systems') {
                 this.systems = window.SystemFactory.createSystemsFromJson(json[i], ship, this);
             } else {
-                this[i] = json[i];
+                (this as Any)[i] = json[i];
             }
         }
-    } as unknown as ShipSystemConstructor;
+    } as unknown as FighterConstructor;
 
     SuperHeavyFighter.prototype = Object.create(ShipSystem.prototype);
     SuperHeavyFighter.prototype.constructor = SuperHeavyFighter;
 
-    const Weapon = function Weapon(this: ShipSystem, json: Any, ship: Any) {
+    const Weapon = function Weapon(this: Weapon, json: Any, ship: Any) {
         window.ShipSystem.call(this, json, ship);
 
         // Optimization #2: Server omits zero/empty weapon properties.
@@ -249,7 +268,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
            `data` by now (SystemFactory.createSystemFromJson), so the tooltip lines it rewrites stay its own. */
         if (this.checkAmmoMagazine && this.firingModes && this.data) this.updateFiringModeData();
 
-    } as unknown as ShipSystemConstructor;
+    } as unknown as WeaponConstructor;
 
     Weapon.prototype = Object.create(ShipSystem.prototype);
     Weapon.prototype.constructor = Weapon;
@@ -258,8 +277,8 @@ export function createShipSystemClasses(): ShipSystemClasses {
         return null;
     };
 
-    Weapon.prototype.getModeNameForEnemy = function (this: ShipSystem, fireOrder: Any) {
-        return this.weaponClass.firingMode[1];
+    Weapon.prototype.getModeNameForEnemy = function (this: Weapon, fireOrder: Any) {
+        return (this.weaponClass as Any).firingMode[1]; // TYPE-ODDITY: weaponClass is a string, so this throws (refactor list: getModeNameForEnemy)
     };
 
     /* How a DECLARED shot's firing mode is named in the UI - the INCOMING list's
@@ -270,7 +289,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
        identically for two shots that roll different dice (user report 2026-09-06).
        ⚠️ Pass the fire order: the mode belongs to the SHOT, not to whatever mode the weapon happens
        to be sitting in now - a multiModeSplit weapon can hold orders in both at once. */
-    Weapon.prototype.getFiringModeDisplayName = function (this: ShipSystem, fireOrder: Any) {
+    Weapon.prototype.getFiringModeDisplayName = function (this: Weapon, fireOrder: Any) {
         let mode = (fireOrder && fireOrder.firingMode !== undefined) ? fireOrder.firingMode : this.firingMode;
         return this.firingModes ? this.firingModes[mode] : null;
     };
@@ -300,7 +319,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
     }; //endof Weapon.prototype.translateFCtoD100txt
 
 
-    Weapon.prototype.changeFiringMode = function (this: ShipSystem) {
+    Weapon.prototype.changeFiringMode = function (this: Weapon) {
         let mode = this.firingMode + 1;
 
         if (this.firingModes[mode]) {
@@ -312,14 +331,14 @@ export function createShipSystemClasses(): ShipSystemClasses {
         this.updateFiringModeData();
     };
 
-    Weapon.prototype.setFiringMode = function (this: ShipSystem, mode: Any) {
+    Weapon.prototype.setFiringMode = function (this: Weapon, mode: Any) {
         if (this.firingModes[mode]) {
             this.firingMode = mode;
             this.updateFiringModeData();
         }
     };
 
-    Weapon.prototype.updateFiringModeData = function (this: ShipSystem) {
+    Weapon.prototype.updateFiringModeData = function (this: Weapon) {
         //set data for that firing mode...
         //change both attributes (used in various situations) and .data array (used for display)
         if (!window.mathlib.arrayIsEmpty(this.maxDamageArray)) this.maxDamage = this.maxDamageArray[this.firingMode];
@@ -454,11 +473,11 @@ export function createShipSystemClasses(): ShipSystemClasses {
     }; //end of Weapon.prototype.updateFiringModeData
 
 
-    Weapon.prototype.getTurnsloaded = function (this: ShipSystem) {
+    Weapon.prototype.getTurnsloaded = function (this: Weapon) {
         return this.turnsloaded;
     };
 
-    Weapon.prototype.getInterceptRating = function (this: ShipSystem) {
+    Weapon.prototype.getInterceptRating = function (this: Weapon) {
         return this.intercept;
     };
 
@@ -525,7 +544,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
        bundle's window.THREE shim) and so it drops straight into a declared-area rebuild signature.
        animationColor is [r,g,b] over 0-255 and may be overridden per firing mode, exactly as
        AllWeaponFireAgainstShipAnimation reads it. Returns null when the weapon declares no colour. */
-    Weapon.prototype.getAnimationColourCss = function (this: ShipSystem) {
+    Weapon.prototype.getAnimationColourCss = function (this: Weapon) {
         let colour = (this.animationColorArray && this.animationColorArray[this.firingMode]) || this.animationColor;
 
         if (!Array.isArray(colour) || colour.length < 3) return null;
@@ -533,9 +552,9 @@ export function createShipSystemClasses(): ShipSystemClasses {
         return 'rgb(' + colour[0] + ',' + colour[1] + ',' + colour[2] + ')';
     };
 
-    const Ballistic = function Ballistic(this: ShipSystem, json: Any, ship: Any) {
+    const Ballistic = function Ballistic(this: Weapon, json: Any, ship: Any) {
         window.Weapon.call(this, json, ship);
-    } as unknown as ShipSystemConstructor;
+    } as unknown as WeaponConstructor;
 
     Ballistic.prototype = Object.create(Weapon.prototype);
     Ballistic.prototype.constructor = Ballistic;

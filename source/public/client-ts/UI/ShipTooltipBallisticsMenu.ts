@@ -1,5 +1,6 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { Weapon } from '../model/shipSystem';
 type Any = any;
 
 export interface ShipTooltipBallisticsMenu {
@@ -541,7 +542,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        combined fire) may say so by implementing getIncomingShotCount(fireOrder). Everything else is
        untouched: a bare `|| 1` fallback would be wrong for the Molecular Slicer, whose orders carry
        DICE in ->shots, which is why this is opt-in rather than a sum of ->shots. */
-    function shotsInGroup(weapon?: Any, members?: Any) {
+    function shotsInGroup(weapon: Weapon, members?: Any) {
         if (!weapon || typeof weapon.getIncomingShotCount !== "function") return members.length;
         return members.reduce(function (total: Any, member: Any) {
             let n = parseInt(weapon.getIncomingShotCount(member.fireOrder), 10);
@@ -556,7 +557,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        that roll different dice would otherwise read identically (user report 2026-09-06).
        ⚠️ The typeof guard is not decoration: replay and older payloads can put an object here that
        predates the hook, and a row is not worth a TypeError. */
-    function modeName(weapon?: Any, fireOrder?: Any) {
+    function modeName(weapon: Weapon, fireOrder?: Any) {
         if (weapon && typeof weapon.getFiringModeDisplayName === "function") {
             return weapon.getFiringModeDisplayName(fireOrder);
         }
@@ -567,7 +568,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        for a weapon that is one gun spread over several systems - a ship's Hyperplasma Cutters, whose
        blueprints letter them A/B/C - so its shots read, and collapse, as one weapon (user request
        2026-10-09). Same typeof guard as modeName below, for the same reason. */
-    function incomingName(weapon?: Any, fireOrder?: Any) {
+    function incomingName(weapon: Weapon, fireOrder?: Any) {
         if (weapon && typeof weapon.getIncomingDisplayName === "function") {
             return weapon.getIncomingDisplayName(fireOrder);
         }
@@ -587,7 +588,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        this replaces summed every shot the weapon had made against this target regardless of which
        group it fell into, so a Slicer whose shots landed in two groups over-counted in both. It
        also never mentioned the set-damage half of the allocation at all.) */
-    function diceSuffix(weapon?: Any, members?: Any) {
+    function diceSuffix(weapon: Weapon, members?: Any) {
         if (weapon && typeof weapon.getIncomingDiceText === "function") {
             let text = weapon.getIncomingDiceText(members.map(function (member: Any) { return member.fireOrder; }));
             return text ? ' (' + text + ')' : '';
@@ -608,7 +609,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        but one that has round-tripped through the server has only the encoded "MSB|d:x|s:y" token
        left in ->notes, and MolecularSlicerBeamL.getOrderSetDamage reads both. The fallbacks are
        for anything that reaches here without that prototype. */
-    function getOrderSetDamage(weapon?: Any, fireOrder?: Any) {
+    function getOrderSetDamage(weapon: Weapon, fireOrder?: Any) {
         if (typeof weapon.getOrderSetDamage === 'function') return weapon.getOrderSetDamage(fireOrder) || 0;
         if (typeof fireOrder.setDam === 'number') return fireOrder.setDam;
         return 0;

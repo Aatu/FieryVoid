@@ -7,6 +7,8 @@
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
+import type { ShipSystem } from '../shipSystem';
+import type { Weapon } from '../shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -68,7 +70,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
 
     Shield.prototype = Object.create(target.ShipSystem.prototype);
     Shield.prototype.constructor = Shield;
-    Shield.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Ship, weapon: Any) {
+    Shield.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Ship, weapon: Weapon) {
     	if (!weapon.ballistic) {
     		if (shooter.flight && (window.mathlib.getDistanceBetweenShipsInHex(target, shooter) == 0)) return 0;
     	}
@@ -130,7 +132,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     GraviticShield.prototype = Object.create(Shield.prototype);
     GraviticShield.prototype.constructor = GraviticShield;
 
-    GraviticShield.prototype.getDefensiveHitChangeMod = function (target: Ship, shooter: Ship, weapon: Any) {
+    GraviticShield.prototype.getDefensiveHitChangeMod = function (target: Ship, shooter: Ship, weapon: Weapon) {
     	if (!weapon.ballistic) {
     		if (shooter.flight && (window.mathlib.getDistanceBetweenShipsInHex(target, shooter) == 0)) return 0;
     	}
@@ -594,7 +596,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     		if (window.shipManager.isDestroyed(ship)) return; // Skip destroyed ships
 
     		// Process each system in the current ship
-    		ship.systems.forEach((system: Any) => {
+    		ship.systems.forEach((system: ShipSystem) => {
     			if (!(system instanceof window.ShieldReinforcement)) return; // Only Shield Reinforcement systems
 
     			// Calculate baseOutput once

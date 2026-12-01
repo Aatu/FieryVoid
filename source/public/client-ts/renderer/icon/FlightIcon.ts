@@ -14,6 +14,7 @@ import { mathlib } from '../../mathlib';
 import type { ThreeObject } from '../../types/three';
 import type { ShipIcon, ShipIconConstructor } from './ShipIcon';
 import type { Ship } from '../../model/ship';
+import type { Fighter as FighterCraft } from '../../model/shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -160,13 +161,13 @@ export function createFlightIcon(ShipIcon: ShipIconConstructor): FlightIconConst
         scene.add(this.mesh);
     };
 
-    function positionFighter(fighter: Fighter, sprite: Any): void {
+    function positionFighter(fighter: Any, sprite: Any): void { // a craft, or this file's own Fighter entry
         const position = window.shipManager.getFighterPosition(fighter.location, 0, 1);
         sprite.setPosition(position);
     }
 
     function consumeFighters(this: FlightIcon, ship: Any): Fighter[] {
-        return ship.systems.map(function (fighter: Any) {
+        return ship.systems.map(function (fighter: FighterCraft) {
             return {
                 id: fighter.id,
                 imagePath: fighter.imagePath,

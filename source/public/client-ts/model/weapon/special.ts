@@ -9,6 +9,8 @@ import { legacyBareGlobal } from '../../legacyCompat';
 import type { HexCoord } from '../../types/geometry';
 import type { Offset } from '../hexagon/Offset';
 import type { Ship } from '../ship';
+import type { ShipSystem } from '../shipSystem';
+import type { Weapon } from '../shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -91,7 +93,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         return this.maxBoostLevel;
     }
     //needed for Spark Curtain upgrade
-    SparkField.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Any) {
+    SparkField.prototype.getDefensiveHitChangeMod = function (target: Any, shooter: Any, weapon: Weapon) {
         if (!weapon.ballistic) return 0;//only ballistic weapons are affected
     	let out = window.shipManager.systems.getOutput(target, this);
     	if (window.shipManager.power.getBoost(this) >= out){ //if boost is equal to output - this means base output is 0 = no Spark Curtain mod!
@@ -876,7 +878,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     	return this;
     };
 
-    PsionicConcentrator.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: Any) {
+    PsionicConcentrator.prototype.doMultipleFireOrders = function (shooter: Any, target: Any, system: ShipSystem) {
 
         let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
         /*

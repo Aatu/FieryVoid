@@ -42,6 +42,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship, ShipBlueprint } from './model/ship';
+import type { ShipSystem, Weapon } from './model/shipSystem';
 type Any = any;
 
 export function createSystemEnhancements() {
@@ -741,7 +742,7 @@ return {
 	/* May nothing raise this firing mode's fire control? The static blueprint's `fixedFireControlModes` (ShipCompactor writes it -
 	   the Antimatter Shredder's Shredder mode, which has a hit calculation of its own). ⚠️ MIRROR PAIR with Weapon::hasFixedFireControl
 	   (PHP); officers.hasFixedFireControl reads the same key. */
-	hasFixedFireControl: function hasFixedFireControl(system?: Any, mode?: Any) {
+	hasFixedFireControl: function hasFixedFireControl(system: ShipSystem, mode?: Any) {
 		let fixed = system ? system.fixedFireControlModes : null;
 		return Array.isArray(fixed) && fixed.map(Number).indexOf(parseInt(mode, 10)) !== -1;
 	},
@@ -776,13 +777,13 @@ return {
 	DATA_KEY_INTERCEPT: 'Intercept',
 	DATA_KEY_FIRECONTROL: 'Fire control (fighter/med/cap)',
 
-	syncInterceptData: function syncInterceptData(this: Any, system?: Any) {
+	syncInterceptData: function syncInterceptData(this: Any, system: Weapon) {
 		//"-15" - the rating reads as a to-hit PENALTY of 5% per point.
 		this.setDataEntry(system, this.DATA_KEY_INTERCEPT,
 			'-' + ((parseInt(system.intercept, 10) || 0) * 5));
 	},
 
-	syncFireControlData: function syncFireControlData(this: Any, system?: Any) {
+	syncFireControlData: function syncFireControlData(this: Any, system: Weapon) {
 		if (!Array.isArray(system.fireControl)) return;
 		this.setDataEntry(system, this.DATA_KEY_FIRECONTROL,
 			this.formatFC(system.fireControl[0]) + '/'

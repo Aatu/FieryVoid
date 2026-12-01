@@ -7,6 +7,7 @@
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 import { legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
+import type { Weapon } from '../shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -471,7 +472,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
     AmmoMissileRackF.prototype.constructor =  AmmoMissileRackF;
 
     //For Intercept Missile, to allow Missile Racks to select canSelfIntercept in Firing phase.
-    AmmoMissileRackF.prototype.canWeaponInterceptAtAll = function (weapon: Any) {
+    AmmoMissileRackF.prototype.canWeaponInterceptAtAll = function (weapon: Weapon) {
       let canIntercept = false;
 
     		if (weapon.fireControl[1] == null) { //To stop F-Racks being able to manually intercept after firing Long Range shot.  Technically other modes coul have null FC1, but by the time you get to Firing Phase, F-Rack will default to Basic ammo (which should NOT have null FC unless fired LR last turn).
@@ -541,7 +542,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
 
     };
 
-    AmmoMissileRackF.prototype.checkIsInRangeFRack = function (shooter: Ship, target: Ship, weapon: Any) { 
+    AmmoMissileRackF.prototype.checkIsInRangeFRack = function (shooter: Ship, target: Ship, weapon: Weapon) { 
             let range = weapon.range;
             let distance: Any = 0;
 

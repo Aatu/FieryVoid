@@ -147,7 +147,7 @@ import { createOfficers } from './officers';
 import { createWeaponManager, _showHitChanceTooltip, _hideHitChanceTooltip } from './weaponManager';
 import { createShipMovement } from './movement';
 import { createShip, cpdApplyShieldAdaptation, type ShipConstructor } from './model/ship';
-import { createShipSystemClasses, type ShipSystemConstructor, type FighterConstructor } from './model/shipSystem';
+import { createShipSystemClasses, type ShipSystemConstructor, type FighterConstructor, type WeaponConstructor } from './model/shipSystem';
 import { createSystemFactory, type SystemFactory } from './model/systemFactory';
 import { createEdfNetLinks } from './model/EdfNetLinks';
 import { createBaseSystemsClasses } from './model/system/baseSystems';
@@ -359,9 +359,9 @@ declare global {
         Ship: ShipConstructor;
         ShipSystem: ShipSystemConstructor;
         Fighter: FighterConstructor;
-        SuperHeavyFighter: ShipSystemConstructor;
-        Weapon: ShipSystemConstructor;
-        Ballistic: ShipSystemConstructor;
+        SuperHeavyFighter: FighterConstructor;
+        Weapon: WeaponConstructor;
+        Ballistic: WeaponConstructor;
         SystemFactory: SystemFactory;
         EdfNetLinks: ReturnType<typeof createEdfNetLinks>;
         // System and weapon class files (batch 21): constructor functions, loosely typed until Phase 2. Only the

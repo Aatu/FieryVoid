@@ -8,6 +8,7 @@
 import { mathlib } from '../../mathlib';
 import type { HexCoord } from '../../types/geometry';
 import type { Ship } from '../../model/ship';
+import type { ShipSystem, Weapon } from '../../model/shipSystem';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
@@ -477,7 +478,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         let icon = this.shipIconContainer.getByShip(ship);
         if (!icon) return;
 
-        ship.systems.forEach(function (system: Any) {
+        ship.systems.forEach(function (system: Weapon) {
             if (typeof system.getDeclaredArea !== 'function') return;
 
             let spec = system.getDeclaredArea();
@@ -2119,7 +2120,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
                 }
         */
 
-        if (payload.weapons.some(function (weapon: Any) {
+        if (payload.weapons.some(function (weapon: Weapon) {
             return weapon.ballistic || weapon.canSplitShots || weapon.abductionMaxPower; //abduction: see onSystemDataChanged
         })) {
             this.ballisticIconContainer.consumeGamedata(this.gamedata, this.shipIconContainer);

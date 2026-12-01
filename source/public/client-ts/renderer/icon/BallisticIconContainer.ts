@@ -16,6 +16,7 @@ import { mathlib } from '../../mathlib';
 import type { ThreeObject } from '../../types/three';
 import type { HexCoord, Point } from '../../types/geometry';
 import type { Ship } from '../../model/ship';
+import type { ShipSystem } from '../../model/shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -194,7 +195,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		// Phase 3: rebuild Flare hex grid from mode2FiredThisTurn since ballistic order is gone GTS_Change
 		if (gamedata.gamephase === 3 && !replayData) {
 			gamedata.ships.forEach((ship: Any) => {
-				ship.systems.forEach((system: Any) => {
+				ship.systems.forEach((system: ShipSystem) => {
 					if (system.name !== 'FlareGenerator') return;
 					if (system.mode2FiredThisTurn !== gamedata.turn) return;
 
@@ -1246,7 +1247,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		gamedata.ships.forEach((ship: Any) => {
 			if (!ship.systems || window.shipManager.isDestroyed(ship)) return;
 
-			ship.systems.forEach((system: Any) => {
+			ship.systems.forEach((system: ShipSystem) => {
 				if (!system || system.name !== 'SensorChargeTransceiver') return;
 				if (typeof system.getCoursePlan !== 'function') return;
 

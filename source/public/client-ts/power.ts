@@ -7,6 +7,7 @@
 // none, and legacy then throws a ReferenceError, not a TypeError.
 import { legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
+import type { ShipSystem, Weapon } from './model/shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -36,7 +37,7 @@ export function createShipPower() {
 		}
 	},
 
-	copyLastTurnPower: function copyLastTurnPower(ship: Ship, system?: Any) {
+	copyLastTurnPower: function copyLastTurnPower(ship: Ship, system: Weapon) {
 		if (window.shipManager.systems.isDestroyed(ship, system)) return;
 
 		//Defensive: mid-game-spawned fighter systems can arrive without
@@ -279,7 +280,7 @@ export function createShipPower() {
 		}
 	},
 
-	setPowerClasses: function setPowerClasses(ship: Ship, system?: Any, systemwindow?: Any) {
+	setPowerClasses: function setPowerClasses(ship: Ship, system: ShipSystem, systemwindow?: Any) {
 		let off = window.shipManager.power.isOffline(ship, system);
 
 		if (window.shipManager.criticals.hasCritical(system, "OutputReducedOneTurn")) {
@@ -1095,7 +1096,7 @@ export function createShipPower() {
 		return effective;
 	},
 
-	countBoostReqPower: function countBoostReqPower(ship: Ship, system?: Any) {
+	countBoostReqPower: function countBoostReqPower(ship: Ship, system: ShipSystem) {
 		if (system.boostEfficiency.toString().search(/^[0-9]+$/) == 0) {
 			return system.boostEfficiency;
 		} else if (system.boostEfficiency == "output+1") {
@@ -1443,7 +1444,7 @@ export function createShipPower() {
 		return out;
 	},
 
-	onOfflineClicked: function onOfflineClicked(ship: Ship, system?: Any) {
+	onOfflineClicked: function onOfflineClicked(ship: Ship, system: ShipSystem) {
 		/*
 		if (system.duoWeapon) {
 			// create an iconMask at the top of the DOM for the system.
@@ -1546,7 +1547,7 @@ export function createShipPower() {
 		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship });
 	},
 
-	onOnlineClicked: function onOnlineClicked(ship: Ship, system?: Any) {
+	onOnlineClicked: function onOnlineClicked(ship: Ship, system: ShipSystem) {
 
 		if (system.parentId > 0) {
 			system = window.shipManager.systems.getSystem(ship, system.parentId);
@@ -1588,7 +1589,7 @@ export function createShipPower() {
 		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: system });
 	},
 
-	onStopOverloadClicked: function onStopOverloadClicked(ship: Ship, system?: Any) {
+	onStopOverloadClicked: function onStopOverloadClicked(ship: Ship, system: Weapon) {
 
 		if (window.gamedata.gamephase != 1) return;
 

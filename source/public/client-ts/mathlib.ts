@@ -33,7 +33,9 @@ export const mathlib = {
         return function () { return (seed = lcg(seed as number)) / 2147483648; };
     },
 
-    arrayIsEmpty: function arrayIsEmpty(array: object): boolean {
+    // Called on optional per-mode arrays (weapon.fireControlArray, ...) that are often absent: undefined counts as
+    // empty. As a type guard, a false result means the array exists (true also covers an empty one).
+    arrayIsEmpty: function arrayIsEmpty(array: object | null | undefined): array is null | undefined {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         for (const i in array) {
             return false;
