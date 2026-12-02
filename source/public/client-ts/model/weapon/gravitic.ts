@@ -11,6 +11,26 @@ import type { Ship } from '../ship';
 import type { FireOrder } from '../../types/entries';
 import { valuesOf } from '../accessors';
 import type { ShipSystem } from '../shipSystem';
+import type { Offset } from '../hexagon/Offset';
+
+/** One hop of a Hypergraviton Blaster's transfer queue (the HBT notes' `id:flag` pairs). */
+interface HBlasterTransferHop {
+    shipid: number;
+    transferOnStructure: boolean;
+}
+/** The transfer window's preselect (parsed back from the notes) and its callback's answer. */
+interface HBlasterPreselect {
+    queue: HBlasterTransferHop[];
+    initialOnStructure: boolean;
+}
+interface HBlasterTransferResult extends HBlasterPreselect {
+    cancelled?: boolean;
+}
+/** The window's "slot taken" banner (another Blaster on the ship holds the transfer slot). */
+interface HBlasterLockInfo {
+    locked: boolean;
+    holderName: string;
+}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -136,7 +156,7 @@ export function createGraviticClasses(target: Window) {
             super(json, ship);
         }
 
-        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
+        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid?: number) {
             let mod = 0;
 
             if (target.gravitic || target.factionAge >= 3) mod = -3; //-15% to hit gravitic and/or Ancient targets.    
@@ -155,8 +175,8 @@ export function createGraviticClasses(target: Window) {
     legacyPrototype(GraviticShifter, ['constructor', 'calculateSpecialHitChanceMod']);
 
     class GravityNet extends Gravitic {
-        declare moveDistance: Any;
-        declare target: Any;
+        declare moveDistance: number;
+        declare target?: Ship; //the ship the net's first order targets
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -203,7 +223,7 @@ export function createGraviticClasses(target: Window) {
             return this;
         }
 
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
 
             if (this.fireOrders.length > 0) {
@@ -251,10 +271,10 @@ export function createGraviticClasses(target: Window) {
                 this.hextarget = true; //switch gravNet from shipTarget mode to hexTarget mode.        
             }
 
-            return fireOrdersArray; // Return all fire orders
+            return fireOrdersArray as unknown as FireOrder[]; // Return all fire orders (TYPE-ODDITY: client-built order literals, as special.ts)
         }
 
-        override doMultipleHexFireOrders(this: Any, shooter: Ship, hexpos: Any): Any {
+        override doMultipleHexFireOrders(shooter: Ship, hexpos: Offset) { //weaponManager.targetHex passes an Offset
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
 
@@ -270,7 +290,7 @@ export function createGraviticClasses(target: Window) {
                     let fireid = shooter.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
                     // Capture the target ship ID from the first fire order so BallisticIconContainer 
                     // can draw the line starting from the target ship rather than the firing ship.
-                    let gravNetTargetId = (this.fireOrders.length > 0) ? this.fireOrders[0].targetid : -1;
+                    let gravNetTargetId = (this.fireOrders.length > 0) ? (this.fireOrders[0] as FireOrder).targetid : -1; // length > 0
                     let fire = {
                         id: fireid,
                         type: 'prefiring',
@@ -291,10 +311,10 @@ export function createGraviticClasses(target: Window) {
                 }
                 legacyBareGlobal('webglScene').customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });
             }
-            return fireOrdersArray; // Return all fire orders
+            return fireOrdersArray as unknown as FireOrder[]; // Return all fire orders (TYPE-ODDITY: client-built order literals, as special.ts)
         }
 
-        validateTargetMoveHex(hexpos: Any, maxmoverange: Any) { //function to validate desired target movement hex, will check LOS from target ship to move hex and range and make sure no collisions occur.
+        validateTargetMoveHex(hexpos: Offset, maxmoverange: number) { //function to validate desired target movement hex, will check LOS from target ship to move hex and range and make sure no collisions occur.
 
             //get gravNetTargetHex to check range and LOS for gravNetTargetMovementHex
             //Target of grav net which will be used as shooter for grav net target hex.
@@ -364,7 +384,7 @@ export function createGraviticClasses(target: Window) {
             return this;
         }
 
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
 
             /*var shotsOnTarget = this.guns; // Default guns initially.  We never want teh palyer to miss firing a shot for such a powerful weapon (and it can't intercept).
             if (this.fireOrders.length == 2) { // Two shots have been locked in, remove the first.
@@ -408,7 +428,7 @@ export function createGraviticClasses(target: Window) {
                 fireOrdersArray.push(fire); // Store each fire order
             }
 
-            return fireOrdersArray; // Return all fire orders
+            return fireOrdersArray as unknown as FireOrder[]; // Return all fire orders (TYPE-ODDITY: client-built order literals, as special.ts)
         }
 
         override checkFinished() {
@@ -491,7 +511,7 @@ export function createGraviticClasses(target: Window) {
     legacyPrototype(HypergravitonBeam, ['constructor', 'initBoostableInfo']);
 
     class HypergravitonBlaster extends Gravitic {
-        declare static isTransferOrder: Any;
+        declare static isTransferOrder: (fire: FireOrder | false | null | undefined) => boolean; //weaponManager.getFiringOrder's answer
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
             this.hasSpecialTargeting = true; //route target selection through doSpecialTargeting (transfer-target UI hook)
@@ -634,10 +654,10 @@ export function createGraviticClasses(target: Window) {
          * is null normally, or { locked:true, holderName } when another Blaster on the ship holds
          * the transfer slot (window opens with Confirm List disabled). opts is null normally, or
          * { showWeaponId:true } to append "(ID: X)" to the header (Scenario A disambiguation). */
-        openTransferWindow(shooter: Ship, target: Ship, chance: Any, preselect: Any, lockInfo: Any, opts?: Any) {
+        openTransferWindow(shooter: Ship, target: Ship, chance: number, preselect: HBlasterPreselect | null, lockInfo: HBlasterLockInfo | null, opts?: { showWeaponId: boolean } | null) {
             let self = this;
             if (window.confirm && typeof (window.confirm as typeof confirm).hBlasterTransferList === 'function') {
-                (window.confirm as typeof confirm).hBlasterTransferList(shooter, this, target, function (result: Any) {
+                (window.confirm as typeof confirm).hBlasterTransferList(shooter, this, target, function (result: HBlasterTransferResult) {
                     if (result.cancelled) {
                         //"Cancel Shot": remove any existing order and leave the weapon SELECTED so
                         //the player can retarget immediately. The weapon is (re)selected when the
@@ -662,15 +682,15 @@ export function createGraviticClasses(target: Window) {
          * preselect shape: { queue:[{shipid,transferOnStructure}], initialOnStructure }. The first
          * entry (matching initialTargetId) becomes initialOnStructure; the rest become the queue.
          * Returns null if the notes aren't our format (so the window opens with fresh defaults). */
-        parseTransferNotes(notes: Any, initialTargetId: Any) {
+        parseTransferNotes(notes: string | undefined, initialTargetId: number | string) {
             if (!notes || notes.indexOf('HBT') !== 0) return null;
             let segments = notes.split('|');
             segments.shift(); //drop leading 'HBT'
 
-            let result: Any = { queue: [], initialOnStructure: false };
+            let result: HBlasterPreselect = { queue: [], initialOnStructure: false };
             for (let i = 0; i < segments.length; i++) {
                 if (segments[i] === '') continue;
-                let parts = segments[i].split(':');
+                let parts = (segments[i] as string).split(':'); // i < length
                 let shipid = parseInt(parts[0], 10);
                 let flag = (parts.length > 1) && (parseInt(parts[1], 10) === 1);
                 if (!shipid) continue;
@@ -689,7 +709,7 @@ export function createGraviticClasses(target: Window) {
          * queue = [{ shipid, transferOnStructure }, ...] (transfer hops, already ordered).
          * initialOnStructure = the initial target's own "transfer on structure loss" flag.
          */
-        declareTransferShot(this: Any, shooter: Ship, target: Ship, chance: Any, queue: Any, initialOnStructure: Any) {
+        declareTransferShot(shooter: Ship, target: Ship, chance: number, queue: HBlasterTransferHop[], initialOnStructure: boolean) {
             let calledid = -1; //raking weapon, no called shots
 
             //Replace any prior declaration (re-click to re-target / re-order).
@@ -700,8 +720,8 @@ export function createGraviticClasses(target: Window) {
             let notes = "HBT|" + parseInt(target.id, 10) + ":" + (initialOnStructure ? 1 : 0);
             if (Array.isArray(queue)) {
                 for (let i = 0; i < queue.length; i++) {
-                    let flag = queue[i].transferOnStructure ? 1 : 0;
-                    notes += "|" + parseInt(queue[i].shipid, 10) + ":" + flag;
+                    let flag = (queue[i] as HBlasterTransferHop).transferOnStructure ? 1 : 0; // i < length
+                    notes += "|" + parseInt((queue[i] as HBlasterTransferHop).shipid, 10) + ":" + flag;
                 }
             }
 
@@ -725,7 +745,7 @@ export function createGraviticClasses(target: Window) {
                 notes: notes
             };
 
-            this.fireOrders.push(fire);
+            this.fireOrders.push(fire as unknown as FireOrder); // TYPE-ODDITY: a client-built order literal, as special.ts
 
             //Mirror the post-declaration refresh from weaponManager.targetShip(): unselect
             //the weapon and notify the UI so the order's sprite/weapon-list/tooltip update.
@@ -831,7 +851,7 @@ export function createGraviticClasses(target: Window) {
     /* Returns true if a fire order's notes encode a NON-EMPTY transfer queue (i.e. the order
      * actually carries transfer hops beyond the initial target). "HBT|<initial>:<flag>" alone
      * (initial target only, no hops) is NOT a transfer for slot-ownership purposes. */
-    HypergravitonBlaster.isTransferOrder = function (fire: FireOrder) {
+    HypergravitonBlaster.isTransferOrder = function (fire: FireOrder | false | null | undefined) {
         if (!fire || !fire.notes || fire.notes.indexOf('HBT') !== 0) return false;
         let segs = fire.notes.split('|');
         //segs[0]='HBT', segs[1]=initial target; a transfer queue needs at least segs[2].
@@ -855,7 +875,7 @@ export function createGraviticClasses(target: Window) {
             return this;
         }
 
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
             /*
@@ -898,7 +918,7 @@ export function createGraviticClasses(target: Window) {
                 fireOrdersArray.push(fire); // Store each fire order
             }
 
-            return fireOrdersArray; // Return all fire orders
+            return fireOrdersArray as unknown as FireOrder[]; // Return all fire orders (TYPE-ODDITY: client-built order literals, as special.ts)
         }
 
         override checkFinished() {
@@ -922,7 +942,7 @@ export function createGraviticClasses(target: Window) {
             return this;
         }
 
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
             /*
@@ -965,7 +985,7 @@ export function createGraviticClasses(target: Window) {
                 fireOrdersArray.push(fire); // Store each fire order
             }
 
-            return fireOrdersArray; // Return all fire orders
+            return fireOrdersArray as unknown as FireOrder[]; // Return all fire orders (TYPE-ODDITY: client-built order literals, as special.ts)
         }
 
         override checkFinished() {

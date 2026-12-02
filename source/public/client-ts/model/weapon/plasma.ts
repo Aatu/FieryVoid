@@ -19,6 +19,11 @@ export function createPlasmaClasses(target: Window) {
     // Legacy top-level vars: globals that the code reads and reassigns through the global object.
     target.hpcSelfInterceptQueue  = [];
     target.hpcSelfInterceptTimer  = null;
+    /** One queued click of a cutter in the Firing phase (window.hpcSelfInterceptQueue): the ship and the cutter. */
+    interface HpcSelfInterceptEntry {
+        ship: Ship;
+        weapon: HyperplasmaCutter;
+    }
     // Moved here from between HyperplasmaCutter's methods (classes batch 7): hoisted in legacy.
     function openHpcSelfInterceptDialog() {
         window.hpcSelfInterceptTimer = null;
@@ -29,8 +34,8 @@ export function createPlasmaClasses(target: Window) {
         //A single click queues only the cutter clicked; a right-click queues every cutter of the ship, and then the
         //lowest id leads. Either way it is ONE ship - the selected one - and its one pool is what the dialog offers;
         //the shots go on that ship's first queued cutter.
-        queued.sort(function (a: Any, b: Any) { return parseInt(a.weapon.id, 10) - parseInt(b.weapon.id, 10); });
-        let entry = queued[0];
+        queued.sort(function (a: HpcSelfInterceptEntry, b: HpcSelfInterceptEntry) { return parseInt(a.weapon.id, 10) - parseInt(b.weapon.id, 10); });
+        let entry: HpcSelfInterceptEntry = queued[0]; // length checked above
         let poolDice = entry.weapon.getShipPoolRemaining();
 
         if (poolDice <= 0) {
@@ -38,7 +43,7 @@ export function createPlasmaClasses(target: Window) {
             return;
         }
 
-        confirm.hyperplasmaIntercept(entry.ship.name, poolDice, function (blocks: Any) {
+        confirm.hyperplasmaIntercept(entry.ship.name, poolDice, function (blocks: Array<number | string>) {
             entry.weapon.addSelfInterceptOrders(entry.ship, blocks);
         });
     }
@@ -228,8 +233,8 @@ export function createPlasmaClasses(target: Window) {
         	return this;
         }
 
-        override hasMaxBoost(): Any {
-        	return this.maxBoostLevel;
+        override hasMaxBoost(): boolean | number {
+        	return this.maxBoostLevel as number; // TYPE-ODDITY: null in a blueprint without a boost cap
         }
     }
     legacyPrototype(PakmaraPlasmaWeb, ['constructor', 'initializationUpdate', 'hasMaxBoost']);
@@ -273,9 +278,9 @@ export function createPlasmaClasses(target: Window) {
 
     class HyperplasmaCutter extends target.Weapon {
         declare fireOrders: Any; // TYPE-ODDITY: holds hand-built order literals (selfIntercept/intercept), not full FireOrders
-        declare maxDice: Any;
+        declare maxDice?: number; // read with an undefined check (default 10)
         declare outputDisplay: string | number;
-        declare handlingInput: Any;
+        declare handlingInput?: boolean;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -321,7 +326,7 @@ export function createPlasmaClasses(target: Window) {
          * Pool helpers
          * ------------------------------------------------------------------------ */
 
-        getEligibleCutters(shooter: Ship, target: Ship): Any {
+        getEligibleCutters(shooter: Ship, target: Ship | null): Any { // HyperplasmaCutters (its callers index it unguarded in counted loops); target null: every intact cutter
             let cutters = [];
             for (const sys of valuesOf(shooter.systems)) {
                 if (!(sys instanceof HyperplasmaCutter)) continue;
@@ -351,7 +356,7 @@ export function createPlasmaClasses(target: Window) {
 
         //The cutters sharing this one's pool: every intact cutter on the ship (itself at least).
         getPoolCutters() {
-            let cutters = this.ship ? this.getEligibleCutters(this.ship, null as Any) : [];
+            let cutters = this.ship ? this.getEligibleCutters(this.ship, null) : [];
             return cutters.length > 0 ? cutters : [this];
         }
 
@@ -520,8 +525,8 @@ export function createPlasmaClasses(target: Window) {
                     min:   1,
                     value: totalDice
                 }],
-                function (results: Any) {
-                    let dice = parseInt(results['dice'], 10);
+                function (results: Record<string, number>) {
+                    let dice = parseInt(results['dice'] as number, 10); // the one row's id
                     if (isNaN(dice) || dice < 1) return;
                     dice = Math.min(dice, totalDice);
 
@@ -732,7 +737,7 @@ export function createPlasmaClasses(target: Window) {
            Unshifted, as defensive orders always have been on this weapon - last-first, so the ship window lists them in
            the dialog's order. That order does not decide anything: the server spends a cutter's blocks LARGEST FIRST
            (hyperplasmaCutter::getOwnDefensiveDice), each on the shot it is worth most against. */
-        addSelfInterceptOrders(ship: Ship, blocks: Any) {
+        addSelfInterceptOrders(ship: Ship, blocks: Array<number | string>) {
             let left = this.getShipPoolRemaining();
             let accepted = [];
             for (let s = 0; s < blocks.length; s++) {
@@ -800,7 +805,7 @@ export function createPlasmaClasses(target: Window) {
             //they have nothing left to give either.
             if (this.getShipPoolRemaining() <= 0) {
                 let self = this;
-                window.gamedata.selectedSystems.slice().forEach(function (sys: Any) {
+                window.gamedata.selectedSystems.slice().forEach(function (sys: ShipSystem) {
                     if (sys !== self && sys instanceof HyperplasmaCutter && sys.ship === ship) legacyBareGlobal('weaponManager').unSelectWeapon(ship, sys);
                 });
             }
@@ -825,11 +830,11 @@ export function createPlasmaClasses(target: Window) {
             return legacyBareGlobal('weaponManager').stripPairingSuffix(this.displayName);
         }
 
-        override getIncomingDiceText(fireOrders: Any) {
+        override getIncomingDiceText(fireOrders: FireOrder[]) {
             let dice = 0;
             for (let i = 0; i < fireOrders.length; i++) {
-                if (legacyBareGlobal('weaponManager').isResolvedFireOrder(fireOrders[i])) return '';
-                dice += parseInt(fireOrders[i].shots, 10) || 0;
+                if (legacyBareGlobal('weaponManager').isResolvedFireOrder(fireOrders[i] as FireOrder)) return ''; // i < length
+                dice += parseInt((fireOrders[i] as FireOrder).shots, 10) || 0;
             }
             return dice > 0 ? dice + 'd10' : '';
         }
@@ -843,7 +848,7 @@ export function createPlasmaClasses(target: Window) {
             return this.getShipPoolRemaining() <= 0;
         }
     }
-    (HyperplasmaCutter.prototype as Any).defensiveType = null;
+    (HyperplasmaCutter.prototype as { defensiveType: string | null }).defensiveType = null; // TYPE-ODDITY: null where the field is a string
     HyperplasmaCutter.prototype.defensiveSystem = false;
     /* --------------------------------------------------------------------------
      * Manual interception (TRIAD_ADVANCED_FEATURES_PLAN.md §2, ruling H2)
@@ -892,7 +897,7 @@ export function createPlasmaClasses(target: Window) {
         }
 
         // One fire order from any fighter in the flight is sufficient — PHP combines them.
-        override checkFinished(fireOrders: Any) {
+        override checkFinished(fireOrders: FireOrder[]) { // TYPE-ODDITY: weaponManager calls checkFinished with no argument
             return fireOrders.length >= 1;
         }
 

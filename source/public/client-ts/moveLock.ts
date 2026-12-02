@@ -2,7 +2,28 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship, ShipBlueprint } from './model/ship';
 import type { GameData } from './types/gamedata';
+import type { MovementEntry } from './types/entries';
+import type { PhaseStrategy } from './renderer/phaseStrategy/PhaseStrategy';
 type Any = any;
+
+/** gravRotate.php's answer (or the client's own on a failed request): the unit's rows up to and including the lock. */
+export interface MoveLockReply {
+	error?: string;
+	rows?: MovementEntry[]; //checked with Array.isArray
+}
+
+/** What ask() calls once the lock's rows are in place. */
+export type MoveLockDone = (reply: MoveLockReply, ship: Ship) => void;
+
+/** game.php's window.fvMoveLocks: this player's locked units, by ship id. */
+interface MoveLockPending {
+	turn: number | string; //read through Number()
+	ships?: Record<string, MovementEntry[]>;
+}
+type MoveLockWindow = Window & { fvMoveLocks?: MoveLockPending | null };
+
+/** The strategy PhaseDirector just activated; the Movement one's selectActiveShip is read behind a guard. */
+type MoveLockStrategy = PhaseStrategy & { selectActiveShip?: () => void };
 
 /*==========================================================================
   MOVEMENT LOCKS (OFFICERS_PLAN.md Stage 31, §9.38) - the client half of the server's MoveLock
@@ -33,9 +54,9 @@ return {
 	//⚠️ MIRROR PAIR with MoveLock::LOCK_TYPES (PHP): the row types only a lock may hold - today shipManager.movement.GRAV_ROTATE
 	LOCK_TYPES: ['gravRotate'],
 
-	inFlight: null as Any, //{ shipId } - ONE order at a time; the blocking overlay holds the board meanwhile
+	inFlight: null as { shipId: string } | null, //{ shipId } - ONE order at a time; the blocking overlay holds the board meanwhile
 
-	isLockType: function isLockType(type: Any) {
+	isLockType: function isLockType(type: unknown) {
 		return window.moveLock.LOCK_TYPES.indexOf(String(type)) !== -1;
 	},
 
@@ -59,7 +80,7 @@ return {
 	},
 
 	//What a splice out of the middle asks (doJink(-1), doContraction(-1)): is the row at `index` locked?
-	protects: function protects(ship: Ship, index: Any) {
+	protects: function protects(ship: Ship, index: number | string) { //a row index, or a for...in key (movement.ts doContraction)
 		let lock = window.moveLock.lockIndex(ship);
 		return lock >= 0 && Number(index) <= lock;
 	},
@@ -70,9 +91,9 @@ return {
 	   turn's rows go with it as a JSON STRING inside the body (mineSweep.js' T12: the endpoint decodes the body as an array, which
 	   would turn every {} into [] - and it stores the rows as they come). The answer's rows replace the unit's own, and done(reply,
 	   ship) follows. The blocking overlay reads `label` meanwhile. false when another order is still out. */
-	ask: function ask(url: string, ship?: Ship, label?: string, done?: Any) {
+	ask: function ask(url: string, ship?: Ship, label?: string, done?: MoveLockDone) {
 		if (window.moveLock.inFlight || !ship) return false;
-		let moves: Any[] = [];
+		let moves: MovementEntry[] = [];
 		for (let i = 0; i < ship.movement.length; i++) {
 			let move = ship.movement[i];
 			if (move && move.turn == window.gamedata.turn) moves.push(move);
@@ -93,7 +114,7 @@ return {
 				moves: JSON.stringify(moves)
 			}),
 			timeout: 15000
-		}).done(function (reply: Any) {
+		}).done(function (reply: MoveLockReply | null) {
 			window.moveLock.onReply(ship.id, reply || {}, done);
 		}).fail(function () {
 			//asked again, the server answers what it already decided - never a second roll
@@ -102,7 +123,7 @@ return {
 		return true;
 	},
 
-	onReply: function onReply(shipId: number, reply: Any, done?: Any) {
+	onReply: function onReply(shipId: number, reply: MoveLockReply, done?: MoveLockDone) {
 		window.moveLock.inFlight = null;
 		if (window.savedOrders && typeof window.savedOrders.hideOverlay === "function") window.savedOrders.hideOverlay();
 
@@ -112,7 +133,7 @@ return {
 
 		if (reply.error || !Array.isArray(reply.rows)) {
 			let text = reply.error || "The order could not be given.";
-			if (window.confirm && typeof (window.confirm as Any).error === "function") (window.confirm as Any).error(window.moveLock.escape(text), function () {});
+			if (window.confirm && typeof (window.confirm as typeof confirm).error === "function") (window.confirm as typeof confirm).error(window.moveLock.escape(text), function () {});
 			return;
 		}
 
@@ -121,7 +142,7 @@ return {
 	},
 
 	//The lock's rows in place of the unit's own - Save Orders' applyPlottedMoves (sparse assignedThrust, contraction, detach)
-	apply: function apply(ship: ShipBlueprint, rows: Any, turn: number) {
+	apply: function apply(ship: ShipBlueprint, rows: MovementEntry[], turn: number) {
 		window.savedOrders.applyPlottedMoves(ship, window.moveLock.playerRows(rows, turn), turn);
 		window.savedOrders.refreshMovementCaches(ship);
 		window.webglScene.customEvent("ShipMovementChanged", { ship: ship });
@@ -130,19 +151,19 @@ return {
 	/* ============================== THE RESTORE ============================== */
 
 	/* Called by PhaseDirector after every phase-strategy activation, after Save Orders' and Minesweeping Mode's restores (each
-	   REPLACES this turn's rows). game.php inlines this player's locked units as (window as Any).fvMoveLocks; a unit's rows come back unless
+	   REPLACES this turn's rows). game.php inlines this player's locked units as window.fvMoveLocks; a unit's rows come back unless
 	   what it holds already begins with them (a restored draft that only extends them). Spent on first use. */
-	onStrategyActivated: function onStrategyActivated(gd: GameData, strategy?: Any) {
-		let pending = (window as Any).fvMoveLocks;
+	onStrategyActivated: function onStrategyActivated(gd: GameData, strategy?: MoveLockStrategy) {
+		let pending = (window as MoveLockWindow).fvMoveLocks;
 		if (!pending || !gd || !gd.gameid) return;
-		(window as Any).fvMoveLocks = null;
+		(window as MoveLockWindow).fvMoveLocks = null;
 		if (gd.replay || gd.waiting || Number(gd.gamephase) !== 2 || Number(pending.turn) !== Number(gd.turn)) return;
 
 		let reselect = false;
 		for (let id in (pending.ships || {})) {
 			let ship = window.gamedata.getShip(id);
 			if (!ship || ship.userid !== window.gamedata.thisplayer || window.gamedata.getMyActiveShips().indexOf(ship) === -1) continue;
-			let rows = window.moveLock.playerRows(pending.ships[id], gd.turn);
+			let rows = window.moveLock.playerRows((pending.ships as Record<string, MovementEntry[]>)[id], gd.turn); //id is a key of pending.ships
 			if (!rows.length) continue;
 			if (window.moveLock.beginsWith(window.moveLock.playerRows(ship.movement, gd.turn), rows)) continue;
 			window.savedOrders.applyPlottedMoves(ship, rows, gd.turn);
@@ -157,8 +178,8 @@ return {
 
 	/* The player's own rows among `moves` - the shape a Save Orders draft keeps (id -1, not preturn, committed). Rows the server
 	   sent stay where the load put them. */
-	playerRows: function playerRows(moves: Any, turn?: number) {
-		let out: Any[] = [];
+	playerRows: function playerRows(moves: MovementEntry[] | null | undefined, turn?: number) {
+		let out: MovementEntry[] = [];
 		if (!Array.isArray(moves)) return out;
 		for (let i = 0; i < moves.length; i++) {
 			let move = moves[i];
@@ -171,7 +192,7 @@ return {
 
 	/* Does `list` begin with `prefix` - the same type, hex, facing, heading and speed in each place, and a lock-type row's value?
 	   ⚠️ MIRROR PAIR with MoveLock::keepsLock (PHP), which refuses a commit that does not. */
-	beginsWith: function beginsWith(list: Any, prefix: Any) {
+	beginsWith: function beginsWith(list: MovementEntry[], prefix: MovementEntry[]) {
 		if (!Array.isArray(list) || !Array.isArray(prefix) || list.length < prefix.length) return false;
 		for (let i = 0; i < prefix.length; i++) {
 			let a = prefix[i], b = list[i];
@@ -183,7 +204,7 @@ return {
 		return true;
 	},
 
-	escape: function escape(text: Any) {
+	escape: function escape(text: unknown) {
 		return window.$("<div>").text(String(text)).html();
 	}
 };
