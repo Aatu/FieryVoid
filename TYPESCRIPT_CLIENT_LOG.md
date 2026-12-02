@@ -1038,6 +1038,14 @@ Built bundles are committed to git: `UI.bundle.js`, `game.legacy.bundle.js`, `ga
 - Left `Any`: the dust/nebula/storm drawing internals (`look`, spans, bolts, clusters), `getModeNameForEnemy`'s cast, onEvent's dynamic handler lookup.
 - `Any` in code 4,119 -> 4,032 (-87), BallisticIconContainer.ts 113 -> 26 (word count), `types/` 108 unchanged. Typecheck clean, 5,712 tests pass (reactFighterIcon timed out once under full-suite load again, passes alone), build OK, dist JS byte-identical (one source map). Annotation/cast-only, so no spot-check or browser run. ReplayAnimationStrategy (73) not started: over the 30-minute budget.
 
+### Types holes 27: savedOrders (2026-12-02)
+- `savedOrders.ts`: the draft format as interfaces (`Draft`, `DraftShip`, `DraftSystem`, `PendingDraft` for game.php's `fvSavedOrders`), `DockKey[]` (the dock copy now reads `ship[key]` without casts), `copy<T>` / `thisTurn<T>` / `replaceThisTurn<T>` / `sparse<T>`, `SaveOrdersResponse` for `post`, `RestoreStrategy` (PhaseStrategy + Movement's `selectActiveShip`), `RestoredShip`, the state fields, `typeof confirm` for the dialogs.
+- Casts only (index reads after a length / for...in check); dist JS byte-identical (one source map). No spot-check or browser run.
+- TYPE-ODDITY: JSON `copy` loses class instances; `getDraftState` phase; moveLock's possibly undefined overlay label.
+- Left `Any` (3 + alias): the `catch (e)`, the dock restore's per-key value, `fvSavedOrders` stays `LegacyAny` in legacyGlobals.
+- combatLog.ts (64) not started: the session ran to its time budget on savedOrders. Its `critsShown` map is pushed to after `if (!m[k]) m[k] = []`, which narrowing can't follow (needs casts or an accessor).
+- `Any` in code 3,835 -> 3,756 (-79), savedOrders 83 -> 4; `types/` 108 unchanged. Typecheck clean, 5,712 tests pass, build OK.
+
 ### Types holes 26: replay animations (2026-12-02)
 - `renderer/animationStrategy/animation/`: Animation.ts gains `PositionedAnimation`, `MovementAnimations` (ship id -> movement animation, used by FireAnimationHelper, the fire, destroyed and jump animations) and `ReplayPiece` ({render, getDuration, cleanUp}: the effects and AllWeaponFire's ad hoc records). HexTargetedWeaponFireAnimation takes `HexTargetedFire[]`; LogAnimation's `LogEntry` typed (`fire` is one order or a group: logFireOrders `[].concat`s; `displayed` `unknown`, the log's own handle); AllWeaponFire's fields, `DamageIndex`, `CritName`, `DestroyedName` (exported from SystemDestroyedEffect, whose `section` may be null), `shiftedTo` positions; ShipMovementAnimation's `detachMoveToSkipUntil: MovementEntry | null`; LaserEffect's `LaserArgs`, `LineSprite[]`, emitter; SystemDestroyedEffect's `TextSprite`.
 - Code edits: 5 index reads through `itemAt` (crit loop, the hex shot's two `animationColor` colours). Mutation 3/3 caught (crit entry, shot colour channel, emp colour channel). Dist differs only by those reads.

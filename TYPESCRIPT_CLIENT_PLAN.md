@@ -359,6 +359,8 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 
 **Types holes 26 (2026-12-02):** the replay animations (`renderer/animationStrategy/animation/`) typed: shared `MovementAnimations` / `ReplayPiece` in Animation.ts, `HexTargetedFire[]`, `LogAnimation` entries, crit/destroyed names, `LaserArgs`; 5 `itemAt` reads (mutation 3/3 caught); `Any` 3,907 -> 3,835, folder 85 -> 13.
 
+**Types holes 27 (2026-12-02):** `savedOrders.ts` typed: the draft format (`Draft`, `DraftShip`, `DraftSystem`, `PendingDraft`), generic `copy` / `thisTurn` / `replaceThisTurn`, the save/clear response, the restore strategy; `Any` 3,835 -> 3,756, savedOrders 83 -> 4; combatLog.ts left for holes 28.
+
 **Stop rule retired (2026-12-02, user):** the "-100 `Any` per session" stop rule applied only to the earlier Phase 2 sweeps; types work is now chosen by game domain and F12 navigability, not by count.
 
 **Open next (not started; needs the user's pick):** real `this`/`json` types on the class methods (the `this: Any` / `declare X: Any` left by batches 1-13); whether to accept the key-order or own-constructor deviation and make the three remaining functions classes; removing the static-inheritance deviation (only if a reader ever appears).

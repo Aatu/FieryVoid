@@ -60,7 +60,65 @@ import type { AnalystScan } from './types/ship';
 import type { ShipSystem, Weapon } from './model/shipSystem';
 import type { GameData } from './types/gamedata';
 import { valuesOf } from './model/accessors';
+import type { EWEntry, FireOrder, MovementEntry, PowerEntry } from './types/entries';
+import type { DraftState } from './types/system';
+import type { PhaseStrategy } from './renderer/phaseStrategy/PhaseStrategy';
 type Any = any;
+
+/** The deploy-dock markers a unit carries while queued to start inside a carrier (Deployment only). */
+type DockKey = 'pendingDeployDock' | 'pendingLcvDeployDock' | 'forcedDeployDock';
+
+/** One system's share of a draft (captureSystem). */
+export interface DraftSystem {
+	power?: PowerEntry[];
+	fire?: FireOrder[];
+	mode?: number;
+	state?: DraftState;
+}
+
+/** One ship's record in a draft (captureShip), or an unowned jump gate's (captureGate: gate + sys). */
+export interface DraftShip {
+	EW?: EWEntry[];
+	move?: MovementEntry[];
+	ship?: { arrivalVia: number | null; arrivalSpeed: number | null; arrivalHangar: number | null };
+	dock?: Partial<Record<DockKey, unknown>>;
+	mission?: { m: string; k: number };
+	analystScan?: { a: string; t: number };
+	shunt?: { ob: number; thrust: number };
+	sys?: Record<string, DraftSystem>;
+	ftr?: Record<string, Record<string, DraftSystem>>; // fighter id -> system id -> record
+	gate?: boolean; // true when present
+}
+
+/** A draft, version 1 (see the header). */
+export interface Draft {
+	v: number;
+	turn: number;
+	phase: number;
+	active?: number[]; // Movement only
+	ships: Record<string, DraftShip>;
+}
+
+/** game.php's inline window.fvSavedOrders. */
+export interface PendingDraft {
+	draft?: Draft | null;
+	savedAt: number | string;
+}
+
+/** The phase strategy PhaseDirector hands over; selectActiveShip is Movement's. */
+type RestoreStrategy = (PhaseStrategy & { selectActiveShip?: () => void }) | null | undefined;
+
+/** saveOrders.php's answer (actions save and clear). */
+interface SaveOrdersResponse {
+	savedAt?: number | string;
+	error?: string;
+}
+
+/** A row the restore put back: the ship, and whether its movement rows changed. */
+interface RestoredShip {
+	ship: Ship;
+	moved: boolean;
+}
 
 export function createSavedOrders() {
 return {
@@ -69,22 +127,22 @@ return {
 
 	//What this page knows about the server's copy: when it was saved, and for which turn and
 	//phase. Set from game.php's inline draft on load, or by a save made on this page.
-	savedAt: null as Any,
-	savedTurn: null as Any,
-	savedPhase: null as Any,
+	savedAt: null as number | null,
+	savedTurn: null as number | null,
+	savedPhase: null as number | null,
 
 	busy: false,        //a save or discard request is in flight
-	panelState: null as Any,   //last state written to the OPTIONS block - see refreshPanel (trap T12)
-	noticeTimer: null as Any,
+	panelState: null as string | null,   //last state written to the OPTIONS block - see refreshPanel (trap T12)
+	noticeTimer: null as ReturnType<typeof setTimeout> | null,
 
-	isSavePhase: function isSavePhase(phase: Any) {
+	isSavePhase: function isSavePhase(phase: number | string) {
 		phase = Number(phase);
 		return phase === -1 || phase === 1 || phase === 2 || phase === 5 || phase === 3;
 	},
 
 	//The deploy-dock markers a unit carries while it is queued to start the battle inside a carrier
 	//(DeploymentDock.js). Deployment only.
-	DOCK_KEYS: ['pendingDeployDock', 'pendingLcvDeployDock', 'forcedDeployDock'] as Any,
+	DOCK_KEYS: ['pendingDeployDock', 'pendingLcvDeployDock', 'forcedDeployDock'] as DockKey[],
 
 	phaseName: function phaseName(phase: number) {
 		switch (Number(phase)) {
@@ -144,7 +202,7 @@ return {
 			&& window.savedOrders.savedPhase === Number(window.gamedata.gamephase);
 	},
 
-	rememberSave: function rememberSave(savedAt: Any, turn: Any, phase: Any) {
+	rememberSave: function rememberSave(savedAt: number | string | null | undefined, turn: number | string, phase: number | string) {
 		window.savedOrders.savedAt = Number(savedAt) || null;
 		window.savedOrders.savedTurn = Number(turn);
 		window.savedOrders.savedPhase = Number(phase);
@@ -153,15 +211,15 @@ return {
 	/* A fresh, unshared copy. Every array and object that goes into a draft or comes back out of
 	   one goes through here, so nothing in the live game ever holds a reference into a draft and
 	   no two systems ever share one restored object (trap T8). */
-	copy: function copy(value: Any) {
+	copy: function copy<T>(value: T): T { // TYPE-ODDITY: through JSON, so class instances (a hexagon.Offset position) come back as plain objects
 		return JSON.parse(JSON.stringify(value));
 	},
 
-	thisTurn: function thisTurn(list?: Any, turn?: Any) {
-		let out: Any[] = [];
+	thisTurn: function thisTurn<T extends { turn: number }>(list?: Array<T | null | undefined> | null, turn?: number): T[] {
+		let out: T[] = [];
 		if (!list) return out;
 		for (let i = 0; i < list.length; i++) {
-			if (list[i] && list[i].turn == turn) out.push(list[i]);
+			if (list[i] && (list[i] as T).turn == turn) out.push(list[i] as T); // checked on the left
 		}
 		return out;
 	},
@@ -169,13 +227,13 @@ return {
 	/* Drop this turn's entries from a live array IN PLACE, then append fresh copies of the
 	   draft's. In place, not by assigning a new array: a ship window or menu may hold the array
 	   itself, and must see the restored entries rather than an orphaned old list. */
-	replaceThisTurn: function replaceThisTurn(list: Any, turn: Any, entries?: Any) {
+	replaceThisTurn: function replaceThisTurn<T extends { turn: number }>(list: T[], turn?: number, entries?: T[] | null) {
 		for (let i = list.length - 1; i >= 0; i--) {
-			if (list[i] && list[i].turn == turn) list.splice(i, 1);
+			if (list[i] && (list[i] as T).turn == turn) list.splice(i, 1); // i < length
 		}
 		if (entries && entries.length) {
 			let copies = window.savedOrders.copy(entries);
-			for (let c = 0; c < copies.length; c++) list.push(copies[c]);
+			for (let c = 0; c < copies.length; c++) list.push(copies[c] as T); // c < length
 		}
 	},
 
@@ -184,7 +242,7 @@ return {
 	capture: function capture() {
 		let turn = Number(window.gamedata.turn);
 		let phase = Number(window.gamedata.gamephase);
-		let draft: Any = { v: window.savedOrders.VERSION, turn: turn, phase: phase, ships: {} };
+		let draft: Draft = { v: window.savedOrders.VERSION, turn: turn, phase: phase, ships: {} };
 
 		/* MOVEMENT (Stage 7): the units of the activation and nothing else. Every other unit of this
 		   player's has either committed its movement already or will get an activation of its own,
@@ -216,11 +274,11 @@ return {
 	},
 
 	captureShip: function captureShip(ship: Ship, turn?: number, phase?: number) {
-		let rec: Any = {};
+		let rec: DraftShip = {};
 
 		//The Movement commit sends no EW (MovementGamePhase::process stores movement and system notes
 		//only), and this turn's EW was settled in Initial Orders.
-		let ew = (phase === 2) ? [] : window.savedOrders.thisTurn(ship.EW, turn);
+		let ew: EWEntry[] = (phase === 2) ? [] : window.savedOrders.thisTurn(ship.EW, turn);
 		if (ew.length) rec.EW = ew;
 
 		/* Movement (Stage 7): the activation's plotted rows - moves, turns, pivots, rolls, slips, speed
@@ -233,7 +291,7 @@ return {
 		   open on it). The panel cannot be brought back on a fresh page, and nothing can be plotted
 		   after such a row anyway - the movement icons hide until it is paid or cancelled. */
 		if (phase === 2) {
-			let plotted: Any[] = [];
+			let plotted: MovementEntry[] = [];
 			for (let p = 0; p < (ship.movement || []).length; p++) {
 				let step = ship.movement[p];
 				if (!step || step.turn != turn || step.id != -1 || step.preturn) continue;
@@ -246,7 +304,7 @@ return {
 		//Of the three core phases only Firing's commit carries movement - the combat pivots
 		//(movement.js doPivot). A row the server sent has a real id; only id -1 is ours.
 		if (phase === 3) {
-			let moves: Any[] = [];
+			let moves: MovementEntry[] = [];
 			for (let m = 0; m < (ship.movement || []).length; m++) {
 				let move = ship.movement[m];
 				if (move && move.turn == turn && move.id == -1 && window.shipManager.movement.isFiringPhaseMove(move)) moves.push(move); //pivots and an Evade
@@ -259,7 +317,7 @@ return {
 		   edit in place and which carries a base's rotation in its `value`. `ship.deploymove` is that
 		   same object and is re-pointed at the restored copy (applyShip). */
 		if (phase === -1) {
-			let placed: Any[] = [];
+			let placed: MovementEntry[] = [];
 			for (let d = 0; d < (ship.movement || []).length; d++) {
 				let row = ship.movement[d];
 				if (row && row.turn == turn && row.id == -1) placed.push(row);
@@ -267,9 +325,9 @@ return {
 			if (placed.length) rec.move = placed;
 
 			//...and a unit queued to start inside a carrier rather than on the board (Stage 6).
-			let dock: Any = {};
-			window.savedOrders.DOCK_KEYS.forEach(function (key: Any) {
-				if ((ship as Any)[key] !== undefined && (ship as Any)[key] !== null && (ship as Any)[key] !== false) dock[key] = (ship as Any)[key]; // copy by name
+			let dock: Partial<Record<DockKey, unknown>> = {};
+			window.savedOrders.DOCK_KEYS.forEach(function (key: DockKey) {
+				if (ship[key] !== undefined && ship[key] !== null && (ship[key] as unknown) !== false) dock[key] = ship[key]; // copy by name
 			});
 			if (Object.keys(dock).length) rec.dock = dock;
 		}
@@ -279,7 +337,7 @@ return {
 		//doorway - every other unit carries the blueprint's nulls - so it is kept for those, and for
 		//anything that somehow holds a value. A cleared berth is null, which is why a reinforcement
 		//is kept even with all three empty.
-		let hasManifest = function (v: Any) { return v !== undefined && v !== null; };
+		let hasManifest = function (v: unknown) { return v !== undefined && v !== null; };
 		if (phase === 1 && (ship.reinforcement
 			|| hasManifest(ship.arrivalVia) || hasManifest(ship.arrivalSpeed) || hasManifest(ship.arrivalHangar))) {
 			rec.ship = {
@@ -302,14 +360,14 @@ return {
 
 		//An Expert Electrician's split (OFFICERS_PLAN.md Stage 36), sent by the Initial Orders commit - a flight-level choice, as the mission
 		if (phase === 1 && ship.flight && window.officers && window.officers.shuntPending(ship)) {
-			rec.shunt = window.officers.shuntPending(ship);
+			rec.shunt = window.officers.shuntPending(ship) as { ob: number; thrust: number }; // checked just above
 		}
 
 		if (ship.flight) {
-			let ftr: Any = {};
+			let ftr: Record<string, Record<string, DraftSystem>> = {};
 			for (const fighter of valuesOf(ship.systems)) {
 				if (!fighter) continue;
-				let fsys: Any = {};
+				let fsys: Record<string, DraftSystem> = {};
 				let any = false;
 				for (const fs of valuesOf(fighter.systems)) {
 					let r = fs ? window.savedOrders.captureSystem(fs, turn, phase) : null;
@@ -322,7 +380,7 @@ return {
 			}
 			if (Object.keys(ftr).length) rec.ftr = ftr;
 		} else {
-			let sys: Any = {};
+			let sys: Record<string, DraftSystem> = {};
 			for (const system of valuesOf(ship.systems)) {
 				let rs = system ? window.savedOrders.captureSystem(system, turn, phase) : null;
 				if (rs) sys[system.id] = rs;
@@ -334,8 +392,8 @@ return {
 	},
 
 	/* One system's share of the draft, or null when it holds nothing for this turn. */
-	captureSystem: function captureSystem(system: ShipSystem, turn: Any, phase: Any) { // any system (and craft)
-		let rec: Any = {};
+	captureSystem: function captureSystem(system: ShipSystem, turn?: number, phase?: number) { // any system (and craft)
+		let rec: DraftSystem = {};
 		let any = false;
 
 		//Power is committed by Initial Orders alone - PreFiringGamePhase and FireGamePhase both
@@ -350,7 +408,7 @@ return {
 
 		//Movement gives no fire orders: this turn's ballistic launches were committed in Initial Orders,
 		//and the Movement commit does not send any.
-		let fire = (phase === 2) ? [] : window.savedOrders.thisTurn(system.fireOrders, turn);
+		let fire: FireOrder[] = (phase === 2) ? [] : window.savedOrders.thisTurn(system.fireOrders, turn);
 		if (fire.length) {
 			rec.fire = fire;
 			any = true;
@@ -360,7 +418,7 @@ return {
 
 		//Stage 3 (plan §1.4): settings a few systems hold outside the arrays above.
 		if (typeof system.getDraftState === "function") {
-			let state = system.getDraftState(phase);
+			let state = system.getDraftState(phase as number); // TYPE-ODDITY: callers always pass the phase
 			if (state) {
 				rec.state = state;
 				any = true;
@@ -379,7 +437,7 @@ return {
 	captureGate: function captureGate(ship: Ship, turn: number, phase: number) {
 		if (phase !== 1 || !window.gamedata.isJumpGate(ship)) return null;
 
-		let sys: Any = {};
+		let sys: Record<string, DraftSystem> = {};
 		for (const system of valuesOf(ship.systems)) {
 			if (!system || system.name !== "jumpEngine") continue;
 			let fire = window.savedOrders.thisTurn(system.fireOrders, turn);
@@ -394,18 +452,18 @@ return {
 	/* Called by PhaseDirector at the end of every phase-strategy activation (plan §1.3). The
 	   pending draft is consumed by the first activation that has the game's data, so a later
 	   phase change in the same session never sees it. */
-	onStrategyActivated: function onStrategyActivated(gd: GameData, strategy: Any) {
+	onStrategyActivated: function onStrategyActivated(gd: GameData, strategy: RestoreStrategy) {
 		window.savedOrders.applyPending(gd, strategy);
 		window.savedOrders.syncButton();
 		window.savedOrders.refreshPanel();
 	},
 
-	applyPending: function applyPending(gd: GameData, strategy: Any) {
+	applyPending: function applyPending(gd: GameData, strategy: RestoreStrategy) {
 		//Before parseServerData has run there is no phase to compare with - wait for the
 		//activation that has one rather than spending the draft on this one.
 		if (!gd || !gd.gameid) return;
 
-		let pending = window.fvSavedOrders;
+		let pending: PendingDraft | null | undefined = window.fvSavedOrders;
 		if (!pending) return;
 		window.fvSavedOrders = null;
 
@@ -447,10 +505,10 @@ return {
 
 	/* Put a draft back. Returns {ships, skipped}. Ships are looked up with gamedata.getShip -
 	   the client has no getShipById - and anything that does not resolve is skipped and counted. */
-	apply: function apply(draft: Any, strategy: Any) {
+	apply: function apply(draft: Draft, strategy: RestoreStrategy) {
 		let turn = Number(window.gamedata.turn);
 		let phase = Number(window.gamedata.gamephase);
-		let restored: Any[] = [];
+		let restored: RestoredShip[] = [];
 		let skipped = 0;
 
 		for (let shipId in draft.ships) {
@@ -485,7 +543,7 @@ return {
 		return { ships: restored.length, skipped: skipped };
 	},
 
-	applyShip: function applyShip(ship: Ship, rec: Any, turn?: number, phase?: number) {
+	applyShip: function applyShip(ship: Ship, rec: DraftShip, turn?: number, phase?: number) {
 		let skipped = 0;
 		let moved = false;
 
@@ -510,7 +568,7 @@ return {
 			}
 			if (rec.move && rec.move.length) {
 				let moves = window.savedOrders.copy(rec.move);
-				for (let c = 0; c < moves.length; c++) ship.movement.push(moves[c]);
+				for (let c = 0; c < moves.length; c++) ship.movement.push(moves[c] as MovementEntry); // c < length
 				moved = true;
 			}
 		}
@@ -533,16 +591,16 @@ return {
 			if (rec.move && rec.move.length) {
 				let rows = window.savedOrders.copy(rec.move);
 				for (let k = 0; k < rows.length; k++) {
-					ship.movement.push(rows[k]);
-					if (rows[k].type === "deploy") ship.deploymove = rows[k];
+					ship.movement.push(rows[k] as MovementEntry); // k < length
+					if ((rows[k] as MovementEntry).type === "deploy") ship.deploymove = rows[k];
 				}
 			}
 			moved = moved || hadRows || !!(rec.move && rec.move.length);
 
 			let dock = rec.dock || {};
-			window.savedOrders.DOCK_KEYS.forEach(function (key: Any) {
-				if (dock[key] !== undefined) (ship as Any)[key] = window.savedOrders.copy(dock[key]); // copy by name
-				else delete (ship as Any)[key]; // copy by name
+			window.savedOrders.DOCK_KEYS.forEach(function (key: DockKey) {
+				if (dock[key] !== undefined) ship[key] = window.savedOrders.copy(dock[key]) as Any; // copy by name: each key's own kind
+				else delete ship[key]; // copy by name
 			});
 		}
 
@@ -569,12 +627,12 @@ return {
 
 		if (ship.flight) {
 			let ftr = rec.ftr || {};
-			let seenFighters: Any = {};
+			let seenFighters: Record<string, boolean> = {};
 			for (const fighter of valuesOf(ship.systems)) {
 				if (!fighter) continue;
 				seenFighters[fighter.id] = true;
 				let fsys = ftr[fighter.id] || {};
-				let seenSys: Any = {};
+				let seenSys: Record<string, boolean> = {};
 				for (const fs of valuesOf(fighter.systems)) {
 					if (!fs) continue;
 					seenSys[fs.id] = true;
@@ -587,7 +645,7 @@ return {
 			}
 		} else {
 			let sys = rec.sys || {};
-			let seen: Any = {};
+			let seen: Record<string, boolean> = {};
 			for (const system of valuesOf(ship.systems)) {
 				if (!system) continue;
 				seen[system.id] = true;
@@ -614,7 +672,7 @@ return {
 	     the Thought Shields' armour (amendContractValue, from doneAssignThrust). Replayed once per row.
 	   - a detaching pod carries `detached`, which the mirror, the gates and construcGamedata read.
 	   The thrusters' running totals are refreshed afterwards, by refreshMovementCaches. */
-	applyPlottedMoves: function applyPlottedMoves(ship: ShipBlueprint, moves: Any, turn?: number) {
+	applyPlottedMoves: function applyPlottedMoves(ship: ShipBlueprint, moves: MovementEntry[], turn?: number) {
 		for (let r = ship.movement.length - 1; r >= 0; r--) {
 			let row = ship.movement[r];
 			if (row && row.turn == turn && row.id == -1 && !row.preturn) ship.movement.splice(r, 1);
@@ -623,7 +681,7 @@ return {
 		let rows = window.savedOrders.copy(moves);
 		let detached = false;
 		for (let i = 0; i < rows.length; i++) {
-			let move = rows[i];
+			let move = rows[i] as MovementEntry; // i < length
 			//A click puts a hexagon.Offset here, and the map icons call .equals() on positions.
 			if (move.position && window.hexagon && window.hexagon.Offset) move.position = new window.hexagon.Offset(move.position);
 			move.assignedThrust = window.savedOrders.sparse(move.assignedThrust);
@@ -634,7 +692,7 @@ return {
 		if (detached) ship.detached = true;
 
 		for (let c = 0; c < rows.length; c++) {
-			if (rows[c].type === "contract" && rows[c].commit) window.shipManager.movement.amendContractValue(ship as Ship, rows[c].value); // game page: a Ship
+			if ((rows[c] as MovementEntry).type === "contract" && (rows[c] as MovementEntry).commit) window.shipManager.movement.amendContractValue(ship as Ship, (rows[c] as MovementEntry).value as number); // game page: a Ship; c < length; a contract row's value is a number
 		}
 	},
 
@@ -652,16 +710,16 @@ return {
 	},
 
 	/* An array with JSON's nulls turned back into holes - see applyPlottedMoves. */
-	sparse: function sparse(list: Any) {
+	sparse: function sparse<T>(list: Array<T | null | undefined> | unknown): T[] {
 		if (!Array.isArray(list)) return [];
-		let out: Any[] = [];
+		let out: T[] = [];
 		for (let i = 0; i < list.length; i++) {
 			if (list[i] !== null && list[i] !== undefined) out[i] = list[i];
 		}
 		return out;
 	},
 
-	sameIds: function sameIds(a: Any, b: number[]) {
+	sameIds: function sameIds(a: unknown, b: number[]) {
 		if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
 		let x = a.map(Number).sort(function (p, q) { return p - q; });
 		let y = b.map(Number).sort(function (p, q) { return p - q; });
@@ -674,7 +732,7 @@ return {
 	/* One system: this turn's fire orders (and, in Initial Orders, its power) become exactly the
 	   draft's - nothing at all when the draft has no record for it. Movement touches neither: only a
 	   system's settings (Hyach Specialists used while moving) come back there. */
-	applySystem: function applySystem(ship: Ship, system: ShipSystem, rec?: Any, turn?: number, phase?: number) {
+	applySystem: function applySystem(ship: Ship, system: ShipSystem, rec?: DraftSystem | null, turn?: number, phase?: number) {
 		if (phase !== 2) {
 			if (!Array.isArray(system.fireOrders)) system.fireOrders = [];
 			window.savedOrders.replaceThisTurn(system.fireOrders, turn, rec ? rec.fire : null);
@@ -701,7 +759,7 @@ return {
 		}
 	},
 
-	applyGate: function applyGate(ship: Ship, rec: Any, turn: number, phase: number) {
+	applyGate: function applyGate(ship: Ship, rec: DraftShip, turn: number, phase: number) {
 		let skipped = 0;
 		if (phase !== 1) return skipped;
 
@@ -713,21 +771,21 @@ return {
 				continue;
 			}
 			if (!Array.isArray(system.fireOrders)) system.fireOrders = [];
-			window.savedOrders.replaceThisTurn(system.fireOrders, turn, sys[id].fire);
+			window.savedOrders.replaceThisTurn(system.fireOrders, turn, (sys[id] as DraftSystem).fire); // id from the for...in
 		}
 		return skipped;
 	},
 
 	/* Orders in draft records that no longer resolve - counted for the notice. Approximate by
 	   design: a fire order is one, and a system's power or settings count as one between them. */
-	countShipOrders: function countShipOrders(rec: Any) {
+	countShipOrders: function countShipOrders(rec: DraftShip) {
 		let n = (rec.EW ? rec.EW.length : 0) + (rec.move ? rec.move.length : 0) + (rec.mission ? 1 : 0) + (rec.analystScan ? 1 : 0) + (rec.shunt ? 1 : 0);
-		for (let id in (rec.sys || {})) n += window.savedOrders.countOrders(rec.sys[id]);
-		for (let fid in (rec.ftr || {})) n += window.savedOrders.countOrders(rec.ftr[fid]);
+		for (let id in (rec.sys || {})) n += window.savedOrders.countOrders((rec.sys as Record<string, DraftSystem>)[id]); // inside the for...in over it
+		for (let fid in (rec.ftr || {})) n += window.savedOrders.countOrders((rec.ftr as Record<string, Record<string, DraftSystem>>)[fid]); // inside the for...in over it
 		return n;
 	},
 
-	countUnseen: function countUnseen(records: Any, seen: Any) {
+	countUnseen: function countUnseen(records: Record<string, DraftSystem | Record<string, DraftSystem>>, seen: Record<string, boolean>) {
 		let n = 0;
 		for (let id in records) {
 			if (!seen[id]) n += window.savedOrders.countOrders(records[id]);
@@ -735,25 +793,25 @@ return {
 		return n;
 	},
 
-	countOrders: function countOrders(rec?: Any) {
+	countOrders: function countOrders(rec?: DraftSystem | Record<string, DraftSystem>): number { // a system's record, or a fighter's map of them (told apart by the fields)
 		if (!rec) return 0;
-		if (rec.fire || rec.power || rec.state || rec.mode !== undefined) {
-			return Math.max(1, (rec.fire ? rec.fire.length : 0));
+		if ((rec as DraftSystem).fire || (rec as DraftSystem).power || (rec as DraftSystem).state || (rec as DraftSystem).mode !== undefined) {
+			return Math.max(1, ((rec as DraftSystem).fire ? ((rec as DraftSystem).fire as FireOrder[]).length : 0));
 		}
 		let n = 0;   //a fighter's map of systems
-		for (let id in rec) n += window.savedOrders.countOrders(rec[id]);
+		for (let id in rec) n += window.savedOrders.countOrders((rec as Record<string, DraftSystem>)[id]);
 		return n;
 	},
 
 	/* Everything that draws from the arrays the restore just rewrote (plan §1.3). The same
 	   events the order-giving paths raise themselves, so each listener refreshes the way it
 	   already does for a click. */
-	refreshAfterRestore: function refreshAfterRestore(restored: Any, strategy?: Any) {
+	refreshAfterRestore: function refreshAfterRestore(restored: RestoredShip[], strategy?: RestoreStrategy) {
 		for (let i = 0; i < restored.length; i++) {
-			let ship = restored[i].ship;
+			let ship = (restored[i] as RestoredShip).ship; // i < length
 			window.webglScene.customEvent("ShipEwChanged", { ship: ship });
 			window.webglScene.customEvent("SystemDataChanged", { ship: ship });
-			if (restored[i].moved) window.webglScene.customEvent("ShipMovementChanged", { ship: ship });
+			if ((restored[i] as RestoredShip).moved) window.webglScene.customEvent("ShipMovementChanged", { ship: ship });
 		}
 
 		//Launch and target markers for ballistic and hex-targeted orders. SystemDataChanged only
@@ -794,7 +852,7 @@ return {
 		window.$("#phaseheader").addClass("fv-save-shown");
 	},
 
-	showsWithoutTick: function showsWithoutTick(phase: Any) {
+	showsWithoutTick: function showsWithoutTick(phase: number | string) {
 		phase = Number(phase);
 		return phase === -1 || phase === 2;
 	},
@@ -823,9 +881,9 @@ return {
 		let draft;
 		try {
 			draft = window.savedOrders.capture();
-		} catch (e: Any) {
+		} catch (e: Any) { // anything thrown
 			console.error("Save Orders: capture failed", e);
-			(window.confirm as Any).error("Your orders could not be saved: " + window.savedOrders.escape(e.message || String(e)), function () { });
+			(window.confirm as typeof confirm).error("Your orders could not be saved: " + window.savedOrders.escape(e.message || String(e)), function () { });
 			return;
 		}
 
@@ -843,17 +901,17 @@ return {
 			//A STRING inside the body, as submitGamedata sends `ships`: saveOrders.php decodes the
 			//body as an array, which would turn every empty {} in the draft into [].
 			orders: JSON.stringify(draft)
-		}, function (response: Any) {
+		}, function (response: SaveOrdersResponse) {
 			window.savedOrders.busy = false;
 			window.savedOrders.hideOverlay();
 
 			window.savedOrders.rememberSave(response.savedAt, draft.turn, draft.phase);
 			window.savedOrders.refreshPanel();
 			window.savedOrders.showNotice("Orders saved (" + window.savedOrders.formatTime(response.savedAt) + ")");
-		}, function (message: Any) {
+		}, function (message: string) {
 			window.savedOrders.busy = false;
 			window.savedOrders.hideOverlay();
-			(window.confirm as Any).error("Your orders could not be saved. " + window.savedOrders.escape(message), function () { });
+			(window.confirm as typeof confirm).error("Your orders could not be saved. " + window.savedOrders.escape(message), function () { });
 		});
 	},
 
@@ -863,7 +921,7 @@ return {
 		if (window.savedOrders.busy) return;
 
 		//"not yet committed": in Movement the activations already committed this phase stay as they are.
-		(window.confirm as Any).confirm("Discard your saved orders? This also resets every order you have given this phase "
+		(window.confirm as typeof confirm).confirm("Discard your saved orders? This also resets every order you have given this phase "
 			+ "that is not yet committed, including changes you have not saved, and reloads the game.", function () {
 			window.savedOrders.busy = true;
 			window.savedOrders.showOverlay("DISCARDING SAVED ORDERS...");
@@ -874,15 +932,15 @@ return {
 				   same path as opening the game with nothing saved, so it cannot miss a field. The
 				   overlay stays up until the page goes. */
 				window.location.reload();
-			}, function (message: Any) {
+			}, function (message: string) {
 				window.savedOrders.busy = false;
 				window.savedOrders.hideOverlay();
-				(window.confirm as Any).error("Your saved orders could not be discarded. " + window.savedOrders.escape(message), function () { });
+				(window.confirm as typeof confirm).error("Your saved orders could not be discarded. " + window.savedOrders.escape(message), function () { });
 			});
 		});
 	},
 
-	post: function post(body: Any, onSuccess: Any, onFailure: Any) {
+	post: function post(body: object, onSuccess: (response: SaveOrdersResponse) => void, onFailure: (message: string) => void) {
 		window.$.ajax({
 			type: "POST",
 			url: "saveOrders.php",
@@ -890,7 +948,7 @@ return {
 			dataType: "json",
 			data: JSON.stringify(body),
 			timeout: 15000
-		}).done(function (response: Any) {
+		}).done(function (response: SaveOrdersResponse | null) {
 			if (!response || response.error) {
 				onFailure((response && response.error) || "The server did not answer.");
 				return;
@@ -903,13 +961,13 @@ return {
 
 	/* The blocking overlay reads "TRANSMITTING ORDERS..." - right for a commit, wrong here, where
 	   it would read as one. Its label is swapped for the length of the request. */
-	overlayLabel: null as Any,
+	overlayLabel: null as string | null,
 
-	showOverlay: function showOverlay(label: Any) {
+	showOverlay: function showOverlay(label?: string) {
 		let node = window.savedOrders.overlayTextNode();
 		if (node) {
 			if (window.savedOrders.overlayLabel === null) window.savedOrders.overlayLabel = node.nodeValue;
-			node.nodeValue = label;
+			node.nodeValue = label as string; // TYPE-ODDITY: moveLock may pass none
 		}
 		window.ajaxInterface.showBlockingOverlay();
 	},
@@ -922,11 +980,11 @@ return {
 	},
 
 	overlayTextNode: function overlayTextNode() {
-		let span: Any = document.querySelector("#global-blocking-overlay > span");
+		let span = document.querySelector("#global-blocking-overlay > span");
 		if (!span) return null;
 		for (let i = 0; i < span.childNodes.length; i++) {
 			let node = span.childNodes[i];
-			if (node.nodeType === 3 && node.nodeValue.trim() !== "") return node;
+			if ((node as ChildNode).nodeType === 3 && ((node as ChildNode).nodeValue as string).trim() !== "") return node; // i < length; a text node's value is a string
 		}
 		return null;
 	},
@@ -938,7 +996,7 @@ return {
 	   restore notice comes up in the same activation as the banner, so the two fade in together -
 	   and where the banner sits otherwise. Its own element, never a line inside #infowindow, which
 	   informFire reuses during replays. */
-	showNotice: function showNotice(text: string, timeout?: Any) {
+	showNotice: function showNotice(text: string, timeout?: number) {
 		let el = window.$("#savedOrdersNotice");
 		if (!el.length) return;
 		timeout = timeout || 5000;
@@ -949,7 +1007,7 @@ return {
 			top = (parseFloat(banner.css("top")) || 130) + (banner.outerHeight() as number) + 6; // TYPE-ODDITY: outerHeight/outerWidth are undefined on an empty set (NaN here); the element exists
 		}
 
-		clearTimeout(window.savedOrders.noticeTimer);
+		clearTimeout(window.savedOrders.noticeTimer as ReturnType<typeof setTimeout> | undefined); // null clears nothing, as undefined
 		el.stop(true, true).text(text).css({ top: top + "px", display: "block", opacity: 0 }).fadeTo(1000, 0.65);
 		window.savedOrders.noticeTimer = setTimeout(function () {
 			el.fadeTo(1000, 0, function () {
@@ -959,7 +1017,7 @@ return {
 	},
 
 	/* "14:32" in the player's own time zone, with the day in front when it was not today. */
-	formatTime: function formatTime(unixSeconds: Any) {
+	formatTime: function formatTime(unixSeconds: number | string | null | undefined) {
 		let d = new Date(Number(unixSeconds) * 1000);
 		if (isNaN(d.getTime())) return "earlier";
 
@@ -969,7 +1027,7 @@ return {
 		return d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }) + ", " + time;
 	},
 
-	escape: function escape(text: Any) {
+	escape: function escape(text: unknown) {
 		return window.$("<div>").text(String(text)).html();
 	},
 
@@ -1015,11 +1073,11 @@ export function registerSavedOrdersBootstrap(): void {
 
     	if (!window.$("#savedOrdersPanel").length) return;
 
-    	window.$("#savedOrdersDiscard").on("click", function (this: Any) {
+    	window.$("#savedOrdersDiscard").on("click", function () {
     		window.savedOrders.discard();
     	});
 
-    	window.$("#gameoptions").on("onshow", function (this: Any) {
+    	window.$("#gameoptions").on("onshow", function () {
     		window.savedOrders.refreshPanel();
     	});
     });
