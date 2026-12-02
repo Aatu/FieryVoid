@@ -169,6 +169,7 @@ export interface ShipSystemData {
     primary?: boolean;
     range: number; // weapons and a few others (PsychicField); lobbyEnhancements adds to it unguarded in name-checked branches
     rangeMod?: number;
+    repairPriority: number; // blueprint field on every system (server default 4; 0 = cannot be repaired)
     reinforceAmount: number; // reinforcing systems only; read in their branches without a guard
     shots?: number;
     side?: string;
@@ -524,7 +525,14 @@ export interface HangarUsageEntry {
     boxesPerCraft?: number; // set when not 1 (0.5, 2, ...)
     unitSize?: number; // TYPE-ODDITY: hangarShared.boxesPerCraftForEntry falls back to it, but no server entry carries it (HangarOps uses the class)
     regenTurn?: number;
+    regenerated?: boolean; // HangarOps: set once the docked flight has regrown (one-shot per dock cycle)
     cannotLaunch?: boolean;
+    displayName?: string; // TYPE-ODDITY: the Hangar tooltip reads it as a label before `name`, but neither the server nor the client sets it
+}
+
+/** A Hangar tooltip row: a committed hangarUsage entry, or a pending deploy/dock projected into the bay. */
+export interface HangarDisplayEntry extends HangarUsageEntry {
+    _pending?: 'deploying' | 'recovering';
 }
 
 /** A docked flight's share of one hangar. */

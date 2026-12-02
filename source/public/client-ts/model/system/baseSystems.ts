@@ -6,11 +6,11 @@
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 
-import type { BayShipOrder, HangarLaunchOrder, LcvShipOrder, PendingFlightOrder, PendingLcvDockOrder, ShipSystemData, WeaponData } from '../../types/system';
+import type { BayShipOrder, HangarDisplayEntry, HangarLaunchOrder, HangarOccupancy, HangarUsageEntry, LcvShipOrder, PendingFlightOrder, PendingLcvDockOrder, ShipSystemData, WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship, ShipBlueprint } from '../ship';
 import type { Fighter, ShipSystem, SystemHost, Weapon } from '../shipSystem';
-import type { FireOrder, MovementEntry } from '../../types/entries';
+import type { DamageEntry, FireOrder, MovementEntry } from '../../types/entries';
 import { countOf, getSystemArray, getSystemAt, valuesOf } from '../accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -348,7 +348,7 @@ export function createBaseSystemsClasses(target: Window) {
     legacyPrototype(ChameleonSensors, ['constructor', 'isTogglePhase', 'initializationUpdate', 'isFullyRevealed', 'canActivate', 'canDeactivate', 'getActivateLabel', 'getDeactivateLabel', 'doActivate', 'doDeactivate', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases']);
 
     class Engine extends target.ShipSystem {
-        declare boostEfficiency: Any; // number | string in types/system.ts; the Hyach specialists do arithmetic on it through `instanceof Engine` (batch 13)
+        declare boostEfficiency: number; // number | string in types/system.ts, but Engine::__construct casts it to int (every engine class goes through it); the Hyach specialists do arithmetic on it through `instanceof Engine`
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
@@ -850,6 +850,7 @@ export function createBaseSystemsClasses(target: Window) {
     legacyPrototype(MagGraviticThruster, ['constructor']);
 
     class Hangar extends target.ShipSystem {
+        declare hangarType: string; // server default 'fighters', never empty (Hangar::__construct)
         declare hangarUsageHidden?: boolean;
         declare marinePoolCapacity?: number;
         declare marinePoolSpent: number;
@@ -978,7 +979,7 @@ export function createBaseSystemsClasses(target: Window) {
         //   - pendingLaunchOrders (Stage 4, firing-phase launch): SUBTRACTIVE — these
         //     consume stored craft, so they shrink "Carrying" and render as a separate
         //     "(Launching)" line beneath the stored-craft listing.
-        override refreshHangarTooltip(this: Any) {
+        override refreshHangarTooltip() {
         	if (!this.data) this.data = {};
         	if (!Array.isArray(this.hangarUsage)) this.hangarUsage = [];
 
@@ -1040,11 +1041,11 @@ export function createBaseSystemsClasses(target: Window) {
         	// both bring craft INTO the hangar. The committed $hangarUsage list is
         	// the baseline; the two pending arrays each contribute extra entries
         	// flagged with a `_pending` variant that drives the suffix at render time.
-        	let displayEntries = this.hangarUsage.slice();
+        	let displayEntries: HangarDisplayEntry[] = this.hangarUsage.slice();
 
         	if (Array.isArray(this.pendingDeployStartOrders) && this.pendingDeployStartOrders.length > 0) {
         		for (let q = 0; q < this.pendingDeployStartOrders.length; q++) {
-        			let order = this.pendingDeployStartOrders[q];
+        			let order = this.pendingDeployStartOrders[q] as PendingFlightOrder; // q < length
         			let flight = order && order.flightId != null ? window.gamedata.getShip(order.flightId) : null;
         			if (!flight) continue;
         			//A Fighter-Rail auto-distribute spread sends a per-bay `count` slice
@@ -1070,7 +1071,7 @@ export function createBaseSystemsClasses(target: Window) {
         	// source flight so the player sees which flight is incoming.
         	if (Array.isArray(this.pendingDockOrders) && this.pendingDockOrders.length > 0) {
         		for (let d = 0; d < this.pendingDockOrders.length; d++) {
-        			let dockOrder = this.pendingDockOrders[d];
+        			let dockOrder = this.pendingDockOrders[d] as PendingFlightOrder; // d < length
         			let dockFlight = dockOrder && dockOrder.flightId != null ? window.gamedata.getShip(dockOrder.flightId) : null;
         			if (!dockFlight) continue;
         			let dockCount = parseInt(dockOrder.count || 0, 10);
@@ -1123,7 +1124,7 @@ export function createBaseSystemsClasses(target: Window) {
         					let oe = fsys.hangarUsage[ei];
         					if (!oe || !Array.isArray(oe.occupancy)) continue;
         					for (let oj = 0; oj < oe.occupancy.length; oj++) {
-        						if (parseInt(oe.occupancy[oj].systemId, 10) === myId) totalStored += parseInt(oe.occupancy[oj].boxes || 0, 10);
+        						if (parseInt((oe.occupancy[oj] as HangarOccupancy).systemId, 10) === myId) totalStored += parseInt((oe.occupancy[oj] as HangarOccupancy).boxes || 0, 10); // oj < length
         					}
         				}
         			}
@@ -1154,9 +1155,9 @@ export function createBaseSystemsClasses(target: Window) {
         			let launchDisplayName = lphpclass;
         			let launchBpc = 1;
         			for (let s = 0; s < this.hangarUsage.length; s++) {
-        				if (this.hangarUsage[s] && this.hangarUsage[s].phpclass === lphpclass) {
-        					launchDisplayName = this.hangarUsage[s].name || lphpclass;
-        					launchBpc = boxesPerCraftOf(this.hangarUsage[s]);
+        				if (this.hangarUsage[s] && (this.hangarUsage[s] as HangarUsageEntry).phpclass === lphpclass) { // s < length
+        					launchDisplayName = (this.hangarUsage[s] as HangarUsageEntry).name || lphpclass;
+        					launchBpc = boxesPerCraftOf(this.hangarUsage[s] as HangarUsageEntry);
         					break;
         				}
         			}
@@ -1195,8 +1196,8 @@ export function createBaseSystemsClasses(target: Window) {
         			//Held integrated fighters are flightSize-1 ShadowMediumFighterFlights → 1 box each.
         			let bombName = 'Integrated Fighter';
         			for (let bhi = 0; bhi < this.hangarUsage.length; bhi++) {
-        				if (this.hangarUsage[bhi] && this.hangarUsage[bhi].phpclass === 'ShadowMediumFighterFlight') {
-        					bombName = this.hangarUsage[bhi].name || bombName;
+        				if (this.hangarUsage[bhi] && (this.hangarUsage[bhi] as HangarUsageEntry).phpclass === 'ShadowMediumFighterFlight') { // bhi < length
+        					bombName = (this.hangarUsage[bhi] as HangarUsageEntry).name || bombName;
         					break;
         				}
         			}
@@ -1250,7 +1251,7 @@ export function createBaseSystemsClasses(target: Window) {
         	let netDamage = 0;
         	if (Array.isArray(this.damage)) {
         		for (let di = 0; di < this.damage.length; di++) {
-        			let dmg = this.damage[di];
+        			let dmg = this.damage[di] as DamageEntry; // di < length
         			netDamage += Math.max(0, parseInt(dmg.damage || 0, 10) - parseInt(dmg.armour || 0, 10));
         		}
         	}
@@ -1309,7 +1310,7 @@ export function createBaseSystemsClasses(target: Window) {
         				let hfoe = hfsys.hangarUsage[hfei];
         				if (!hfoe || !Array.isArray(hfoe.occupancy)) continue;
         				for (let hfoj = 0; hfoj < hfoe.occupancy.length; hfoj++) {
-        					if (parseInt(hfoe.occupancy[hfoj].systemId, 10) === myId) { hasForeignOccupancy = true; break; }
+        					if (parseInt((hfoe.occupancy[hfoj] as HangarOccupancy).systemId, 10) === myId) { hasForeignOccupancy = true; break; } // hfoj < length
         				}
         				if (hasForeignOccupancy) break;
         			}
@@ -1365,7 +1366,7 @@ export function createBaseSystemsClasses(target: Window) {
         	}
         	let byClass: Any = {};
         	for (let ei = 0; ei < displayEntries.length; ei++) {
-        		let entry = displayEntries[ei];
+        		let entry = displayEntries[ei] as HangarDisplayEntry; // ei < length
         		let entryCraftHere = entryCraftOnThis(entry);
         		if (entryCraftHere <= 0) continue;   // none of this entry's craft live in this bay
         		let phpKey = (entry.phpclass && entry.phpclass !== "")
@@ -1425,7 +1426,7 @@ export function createBaseSystemsClasses(target: Window) {
         				let fbpc = boxesPerCraftOf(foe);
         				let fboxes = 0;
         				for (let foj = 0; foj < foe.occupancy.length; foj++) {
-        					if (parseInt(foe.occupancy[foj].systemId, 10) === myId) fboxes += parseInt(foe.occupancy[foj].boxes || 0, 10);
+        					if (parseInt((foe.occupancy[foj] as HangarOccupancy).systemId, 10) === myId) fboxes += parseInt((foe.occupancy[foj] as HangarOccupancy).boxes || 0, 10); // foj < length
         				}
         				let fcraft = Math.floor(fboxes / (fbpc > 0 ? fbpc : 1));
         				if (fcraft <= 0) continue;
@@ -1635,7 +1636,7 @@ export function createBaseSystemsClasses(target: Window) {
         // is known from the server-sent lcvDocked link, adjusted by any pending order.
         // Mirrors the fighter "Stored Craft" line so the player sees the LCV name plus a
         // "(Recovering)" / "(Launching)" projection for queued orders this turn.
-        override refreshHangarTooltip(this: Any) {
+        override refreshHangarTooltip() {
         	if (!this.data) this.data = {};
 
         	// Safety net, not a live path: an LCV rail is an EXTERNAL mount, so Hangar::stripForJson
@@ -1668,12 +1669,12 @@ export function createBaseSystemsClasses(target: Window) {
         	if (pendingDeploy) {
         		// Deployment-phase deploy-dock: the LCV starts docked here this turn.
         		dockedNow = 1;
-        		storedLine = lcvName(this.pendingLcvDeployStartOrders[0].shipId) + ' (Deploying)';
+        		storedLine = lcvName((this.pendingLcvDeployStartOrders as LcvShipOrder[])[0]!.shipId) + ' (Deploying)'; // pendingDeploy: length > 0
         	} else if (pendingDock) {
         		// An incoming LCV this turn — shows as "(Recovering)" even if the rail was
         		// empty (the order claims it). Takes precedence over a stale committed link.
         		dockedNow = 1;
-        		storedLine = lcvName(this.pendingLcvDockOrders[0].shipId) + ' (Recovering)';
+        		storedLine = lcvName((this.pendingLcvDockOrders as PendingLcvDockOrder[])[0]!.shipId) + ' (Recovering)'; // pendingDock: length > 0
         	} else if (this.lcvDocked && this.lcvDocked.shipId) {
         		dockedNow = 1;
         		storedLine = lcvName(this.lcvDocked.shipId) + (pendingLaunch ? ' (Launching)' : '');
@@ -2070,7 +2071,7 @@ export function createBaseSystemsClasses(target: Window) {
            weaponManager.selectWeapon refuses a new one (shipManager.movement.isJumpFireForbidden).
            The drive itself holds no orders (a legacy engine is autoFireOnly), and on a flight
            getOwningUnit is the flight, whose weapons are one level down on the craft. */
-        override onBoostIncrease(this: Any) {
+        override onBoostIncrease() {
         	/* §3.18 (Stage 20) - a Walker drive's boost IS its jump, and it cannot pour the same power into an
         	   abduction as well: setting the jump withdraws this turn's abduction, the way Maintain withdraws a
         	   shot. The server ignores a jumping unit's abduction anyway (EdjdAbduction::isDriveWorking), and
@@ -2095,7 +2096,7 @@ export function createBaseSystemsClasses(target: Window) {
         	for (const system of valuesOf(unit.systems)) {
         		if (!system) continue;
         		if (unit.flight) {
-        			for (let j in system.systems) weapons.push(system.systems[j]);
+        			for (let j in system.systems) weapons.push((system.systems as Record<string, ShipSystem>)[j]); // a flight's craft
         		} else {
         			weapons.push(system);
         		}
@@ -2332,7 +2333,7 @@ export function createBaseSystemsClasses(target: Window) {
         }
 
         //The abduction order itself - shared by a player's click (doSpecialTargeting) and continueAbduction.
-        pushAbductionOrder(this: Any, unit: Any, target: Ship, level: Any) {
+        pushAbductionOrder(unit: Any, target: Ship, level: Any) {
         	this.fireOrders.push({
         		id: unit.id + "_" + this.id + "_" + (this.fireOrders.length + 1),
         		type: 'ballistic',
@@ -2347,7 +2348,7 @@ export function createBaseSystemsClasses(target: Window) {
         		y: "null",
         		damageclass: 'abduction',
         		chance: 100
-        	});
+        	} as unknown as FireOrder); // TYPE-ODDITY: a client-built order lacks the server-only result fields
         }
 
         /* ⭐ AN ABDUCTION THAT TOOK HOLD KEEPS GOING (user request 2026-09-13, play test 4352) - "the player
@@ -2456,9 +2457,9 @@ export function createBaseSystemsClasses(target: Window) {
         //Drop it again. Scoped to THIS turn's mode-7 order rather than going through
         //weaponManager.removeFiringOrder, which clears every order the weapon holds - on a jump engine
         //that would also take the opening declaration made earlier in the game.
-        removeVortexMaintainOrder(this: Any) {
+        removeVortexMaintainOrder() {
         	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
-        		let fire = this.fireOrders[i];
+        		let fire = this.fireOrders[i] as FireOrder; // 0 <= i < length
         		if (fire.turn != window.gamedata.turn) continue;
         		if (parseInt(fire.firingMode, 10) !== 7) continue;
         		this.fireOrders.splice(i, 1);
@@ -2550,7 +2551,7 @@ export function createBaseSystemsClasses(target: Window) {
            firing UI events at a phase strategy that has not activated yet: the ballistic marker is rebuilt from
            the fire orders when it does (PhaseStrategy -> ballisticIconContainer.consumeGamedata).
            Returns the vortex hex on success, null when Maintain cannot be declared. */
-        declareVortexMaintain(this: Any) {
+        declareVortexMaintain() {
         	if (!this.canActivate()) return null;
 
         	let ship = this.getOwningUnit();
@@ -2573,7 +2574,7 @@ export function createBaseSystemsClasses(target: Window) {
         		x: hex.q,
         		y: hex.r,
         		damageclass: this.data["Weapon type"].toLowerCase()
-        	});
+        	} as unknown as FireOrder); // TYPE-ODDITY: a client-built order lacks the server-only result fields
 
         	/* ⭐⭐ STAGE H3 / R4 - A CAPACITOR-FED (VORLON) DRIVE SHUTS NOTHING DOWN. It pays an upkeep out
         	   of the Power Capacitor INSTEAD of taking the ship dark, so this loop must not run for one -
@@ -3721,6 +3722,7 @@ export function createBaseSystemsClasses(target: Window) {
 
 
     class HyachSpecialists extends target.ShipSystem {
+        declare draftStatePhases: number[]; // set on the prototype below
         declare allSpec: Record<string, number>; // count by class name ([] when empty): index reads through countOf
         declare allocatedSpec: Record<string, number>; // count by class name ([] when empty): index reads through countOf
         declare availableSpec: Record<string, number>; // count by class name ([] when empty): index reads through countOf
@@ -4269,7 +4271,7 @@ export function createBaseSystemsClasses(target: Window) {
         	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
         }
 
-        override doIndividualNotesTransfer(this: Any) {
+        override doIndividualNotesTransfer() {
         	this.individualNotesTransfer = {}; // Change to object for better key-value pairing
         	let specClasses = Object.keys(this.allSpec);
 
@@ -4281,21 +4283,21 @@ export function createBaseSystemsClasses(target: Window) {
 
         		// Check specSelected for 'selected' and specUsed for 'allocated'
         		if (this.currSelectedSpec[currType] === 'selected') {
-        			this.individualNotesTransfer[currType].push(1); // Push 1 if 'selected'
+        			(this.individualNotesTransfer[currType] as number[]).push(1); // Push 1 if 'selected'
         		} else {
-        			this.individualNotesTransfer[currType].push(0); // Push 0 otherwise
+        			(this.individualNotesTransfer[currType] as number[]).push(0); // Push 0 otherwise
         		}
 
         		if (this.currAllocatedSpec[currType] === 'allocated') {
-        			this.individualNotesTransfer[currType].push(2); // Push 2 if 'allocated'
+        			(this.individualNotesTransfer[currType] as number[]).push(2); // Push 2 if 'allocated'
         		} else {
-        			this.individualNotesTransfer[currType].push(0); // Push 0 otherwise
+        			(this.individualNotesTransfer[currType] as number[]).push(0); // Push 0 otherwise
         		}
         	}
         	return true;
         }
 
-        override getDraftState(this: Any, phase: Any) {
+        override getDraftState(phase: Any) {
         	if (this.draftStatePhases.indexOf(phase) === -1) return null;
 
         	let field = (phase === -1) ? this.currSelectedSpec : this.currAllocatedSpec;
@@ -4381,7 +4383,7 @@ export function createBaseSystemsClasses(target: Window) {
 
 
     class SelfRepair extends target.ShipSystem {
-        declare ID: Any;
+        declare ID?: number; // TYPE-ODDITY: never set by the server or the client, so setRepairPriority's `i != this.ID` is always true (refactor list)
         declare currentlyDisplayedSystem: number;
         declare outputDisplay: string | number;
         declare outputDoubled?: boolean;
@@ -4421,9 +4423,9 @@ export function createBaseSystemsClasses(target: Window) {
         	return this.currentlyDisplayedSystem;
         }
 
-        getNextSystem(this: Any) { //gets system ID of next damaged system
+        getNextSystem() { //gets system ID of next damaged system
         	if (this.currentlyDisplayedSystem != -2) { //-2 means there's no point looking
-        		let count = this.ship.systems.length;
+        		let count = (this.ship.systems as ShipSystem[]).length; // a ship's systems array
         		let searchID = this.currentlyDisplayedSystem;
         		let startID = searchID;
         		if (startID < 0) { //search up to last system in this case!
@@ -4432,7 +4434,7 @@ export function createBaseSystemsClasses(target: Window) {
         		do {
         			searchID++;
         			if (searchID >= count) searchID = 0;
-        			let checkedSystem = this.ship.systems[searchID];
+        			let checkedSystem = (this.ship.systems as ShipSystem[])[searchID] as ShipSystem; // 0 <= searchID < count
         			if (checkedSystem.repairPriority == 0) continue; //this system cannot be repaired
         			//belongs here if is damaged or is on modified priorities list
         			if (searchID in this.priorityChanges) { //already modified
@@ -4459,16 +4461,16 @@ export function createBaseSystemsClasses(target: Window) {
         	return this.currentlyDisplayedSystem;
         }
 
-        getCurrSystemDescription(this: Any) { //gets description onmouseover for currently displayed system
+        getCurrSystemDescription() { //gets description onmouseover for currently displayed system
         	let description = '';
         	if (this.currentlyDisplayedSystem >= 0) { //something is displayed!
-        		let displayedSystem = this.ship.systems[this.currentlyDisplayedSystem];
+        		let displayedSystem = (this.ship.systems as ShipSystem[])[this.currentlyDisplayedSystem] as ShipSystem; // TYPE-ODDITY: assumes currentlyDisplayedSystem (>= 0 here) is still a valid index
         		//first, ID name
         		description += displayedSystem.displayName;
         		description += ', ID ' + displayedSystem.id;
         		//Priority
         		let priority = displayedSystem.repairPriority;
-        		if (this.currentlyDisplayedSystem in this.priorityChanges) if (this.priorityChanges[this.currentlyDisplayedSystem] >= 0) priority = this.priorityChanges[this.currentlyDisplayedSystem];
+        		if (this.currentlyDisplayedSystem in this.priorityChanges) if ((this.priorityChanges[this.currentlyDisplayedSystem] as number) >= 0) priority = this.priorityChanges[this.currentlyDisplayedSystem] as number; // checked with `in` above
         		description += ', priority ' + priority;
         		//current damage
         		description += ', dmg ' + window.shipManager.systems.getTotalDamage(displayedSystem) + '/' + displayedSystem.maxhealth;
@@ -4480,10 +4482,10 @@ export function createBaseSystemsClasses(target: Window) {
         	return description;
         }
 
-        getCurrSystemIcon(this: Any) { //gets description onmouseover for currently displayed system
+        getCurrSystemIcon() { //gets description onmouseover for currently displayed system
         	let icon = '';
         	if (this.currentlyDisplayedSystem >= 0) { //something is displayed!
-        		let displayedSystem = this.ship.systems[this.currentlyDisplayedSystem];
+        		let displayedSystem = (this.ship.systems as ShipSystem[])[this.currentlyDisplayedSystem] as ShipSystem; // TYPE-ODDITY: assumes currentlyDisplayedSystem (>= 0 here) is still a valid index
         		if ((displayedSystem.iconPath != null) && (displayedSystem.iconPath != '')) {
         			icon = displayedSystem.iconPath;
         		} else {
@@ -4494,16 +4496,16 @@ export function createBaseSystemsClasses(target: Window) {
         	return icon;
         }
 
-        setRepairPriority(this: Any, newPriority: Any) { //sets priorityoverride for current system
+        setRepairPriority(newPriority: Any) { //sets priorityoverride for current system
         	if (this.currentlyDisplayedSystem >= 0) { //something is displayed!
         		this.priorityChanges[this.currentlyDisplayedSystem] = newPriority;
         		//propagate the change to ALL other self-repair systems on ship!
-        		let count = this.ship.systems.length;
+        		let count = (this.ship.systems as ShipSystem[]).length; // a ship's systems array
         		let i = 0;
         		for (i = 0; i < count; i++) if (i != this.ID) {
-        			let displayedSystem = this.ship.systems[i];
+        			let displayedSystem = (this.ship.systems as ShipSystem[])[i] as ShipSystem; // i < count
         			if (displayedSystem.name == 'SelfRepair') {
-        				displayedSystem.priorityChanges[this.currentlyDisplayedSystem] = newPriority;
+        				(displayedSystem as SelfRepair).priorityChanges[this.currentlyDisplayedSystem] = newPriority; // name == 'SelfRepair'
         			}
         		}
         	}
@@ -4613,7 +4615,7 @@ export function createBaseSystemsClasses(target: Window) {
         	return this;
         };
         */
-        override initializationUpdate(this: Any) {
+        override initializationUpdate() {
         	// Needed because it can change during initial phase  
         	let effectiveOutput = this.powerCurr;
         	let regeneration = this.getRegeneration();
@@ -4627,7 +4629,7 @@ export function createBaseSystemsClasses(target: Window) {
         	effectiveOutput += this.getTurnStartTopUp();
         	if (window.gamedata.gamephase > 1) {//later phases - actually ADD power used by other systems - that's boosts that are already subtracted from power held!
         		//ACTUALLY only Engine and Sensors can have meaningful boosts; still, check everything except obvious exceptions
-        		this.ship.systems.forEach(function (this: Any, systemToCheck: Any) {
+        		(this.ship.systems as ShipSystem[]).forEach(function (this: PowerCapacitor, systemToCheck: ShipSystem) { // a ship's systems array
         			if ((systemToCheck.name != 'powerCapacitor') && (systemToCheck.name != 'reactor')) { //checking these might end badly!
         				effectiveOutput += window.shipManager.power.countBoostPowerUsed(this.ship, systemToCheck);
         			}
@@ -4687,7 +4689,7 @@ export function createBaseSystemsClasses(target: Window) {
         	return this.maxBoostLevel;
         }
 
-        override doIndividualNotesTransfer(this: Any) { //prepare individualNotesTransfer variable - if relevant for this particular system
+        override doIndividualNotesTransfer() { //prepare individualNotesTransfer variable - if relevant for this particular system
         	this.individualNotesTransfer = Array();
         	//note power currently remaining ON REACTOR as charge held
         	let powerRemaining = window.shipManager.power.getReactorPower(this.ship, this);
@@ -4715,7 +4717,7 @@ export function createBaseSystemsClasses(target: Window) {
         	   Orders spending up to the recharge cost nothing at all: 32 - 18 banked 28, and turn 5 opened on 32.
         	   The two agree whenever the recharge fits under the cap, which is why the H3 play test (upkeep only,
         	   added back above) never told them apart. */
-        	powerRemaining = Math.min(powerRemaining, this.powerMax);
+        	powerRemaining = Math.min(powerRemaining, this.powerMax as number); // TYPE-ODDITY: unguarded here (NaN when absent), guarded above
         	//this.individualNotesTransfer.push(powerRemaining);
         	this.individualNotesTransfer = {
         		powerRemaining: powerRemaining,
@@ -4789,11 +4791,12 @@ export function createBaseSystemsClasses(target: Window) {
 
 
     class PlasmaBattery extends target.ShipSystem {
+        declare powerStoredFront: number; // server default 0
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
-        override doIndividualNotesTransfer(this: Any) { //prepare individualNotesTransfer variable - if relevant for this particular system
+        override doIndividualNotesTransfer() { //prepare individualNotesTransfer variable - if relevant for this particular system
         	this.individualNotesTransfer = Array();
         	//note power currently remaining ON REACTOR as charge held, but no more than remaining structure - and split between batteries
         	let capacity = window.shipManager.systems.getRemainingHealth(this);
@@ -4802,7 +4805,7 @@ export function createBaseSystemsClasses(target: Window) {
         	let reactorSurplus = window.shipManager.power.getReactorPower(this.ship, this);
         	for (const system of valuesOf(this.ship.systems)) {
         		if (system.displayName == "Plasma Battery") { //no point checking other systems
-        			reactorSurplus -= system.powerStoredFront;
+        			reactorSurplus -= system.powerStoredFront as number; // a Plasma Battery's (server default 0)
         		}
         	}
 
@@ -4819,6 +4822,7 @@ export function createBaseSystemsClasses(target: Window) {
 
 
     class ThirdspaceShieldGenerator extends target.ShipSystem {
+        declare storedCapacity: number; // server default 0
         declare outputDisplay: string | number;
         declare presetCurrClass: string;
         declare shieldPresets: string[];
@@ -4828,13 +4832,13 @@ export function createBaseSystemsClasses(target: Window) {
         	this.data = Object.assign({}, this.data);
         }
 
-        override initializationUpdate(this: Any) {
+        override initializationUpdate() {
         	let ship = this.ship;
         	let shieldCount = 0;
         	let currentShieldHealth = 0;
 
-        	for (let i = 0; i < ship.systems.length; i++) {
-        		let system = ship.systems[i];
+        	for (let i = 0; i < (ship.systems as ShipSystem[]).length; i++) { // a ship's systems array
+        		let system = (ship.systems as ShipSystem[])[i];
 
         		// Find total pool of shield energy
         		if (system instanceof window.ThirdspaceShield) {
@@ -4938,14 +4942,14 @@ export function createBaseSystemsClasses(target: Window) {
         	return;
         }
 
-        doEqualise(this: Any) { //Check if there is extra power still in Generator.
+        doEqualise() { //Check if there is extra power still in Generator.
 
         	let totalShieldPool = 0;
         	let shieldsAvailable: Any[] = [];
 
         	let ship = this.ship;
-        	for (let i = 0; i < ship.systems.length; i++) {
-        		let system = ship.systems[i];
+        	for (let i = 0; i < (ship.systems as ShipSystem[]).length; i++) { // a ship's systems array
+        		let system = (ship.systems as ShipSystem[])[i];
 
         		// Find total pool of shield energy
         		if (system instanceof window.ThirdspaceShield) {
@@ -5006,7 +5010,7 @@ export function createBaseSystemsClasses(target: Window) {
         	}
         }
 
-        doPreset(this: Any, presetCurrClass: Any) { // Check if there is extra power still in Generator.
+        doPreset(presetCurrClass: Any) { // Check if there is extra power still in Generator.
         	let totalShieldPool = 0;
         	let shieldsAvailable: Any[] = [];
         	let priorityShield = null; // Single priority shield
@@ -5024,8 +5028,8 @@ export function createBaseSystemsClasses(target: Window) {
 
         	let ship = this.ship;
         	// Find total pool of shield energy		 	
-        	for (let i = 0; i < ship.systems.length; i++) {
-        		let system = ship.systems[i];
+        	for (let i = 0; i < (ship.systems as ShipSystem[]).length; i++) { // a ship's systems array
+        		let system = (ship.systems as ShipSystem[])[i];
         		if (system instanceof window.ThirdspaceShield) {
         			if (system.side == reinforceLocation && window.shipManager.systems.isDestroyed(ship, system)) return; // Priority Shield is destroyed, cannot reinforce!				
         			if (window.shipManager.systems.isDestroyed(ship, system)) continue; //Non-priority Shield is destroyed.			
@@ -5325,7 +5329,7 @@ export function createBaseSystemsClasses(target: Window) {
         	return window.shipManager.isDetectedByAnyEnemy(ship, function () { return detection; });
         }
 
-        override isDetectedTorvalus(this: Any, ship: Ship, detection = 15) {
+        override isDetectedTorvalus(ship: Ship, detection = 15) {
         	if (window.gamedata.gamephase == -1 && window.gamedata.turn == 1) return true;  //Do not hide in Turn 1 Deployment Phase.
         	if (window.shipManager.isDestroyed(ship)) return true;//It's blown up, assume revealed.
 
@@ -5336,7 +5340,7 @@ export function createBaseSystemsClasses(target: Window) {
 
         	if (field.detected === true) return true; // Fallback support for boolean legacy saves
         	let myTeam = window.gamedata.getPlayerTeam();
-        	if (Array.isArray(field.detectedNew) && field.detectedNew.includes(myTeam)) return true; // Already detected by our team.
+        	if (Array.isArray(field.detectedNew) && field.detectedNew.includes(myTeam as number)) return true; // Already detected by our team.
 
         	if (myTeam === undefined) { // A third player viewing, only show detected ships if ALL teams can see them
         		let enemyTeams: Any[] = [];
@@ -5803,12 +5807,12 @@ export function createBaseSystemsClasses(target: Window) {
         	return false;
         }
 
-        getMineWeapons(this: Any) {
+        getMineWeapons() {
         	let ship = this.ship;
         	if (!ship || !ship.systems) return [];
         	let totals: Any = {};
-        	for (let i = 0; i < ship.systems.length; i++) {
-        		let sys = ship.systems[i];
+        	for (let i = 0; i < (ship.systems as ShipSystem[]).length; i++) { // a ship's systems array
+        		let sys = (ship.systems as ShipSystem[])[i];
         		if (sys instanceof window.Weapon && sys.name !== 'RammingAttack') {
         			let d = sys.displayName || sys.name;
         			totals[d] = (totals[d] || 0) + 1;
@@ -5816,8 +5820,8 @@ export function createBaseSystemsClasses(target: Window) {
         	}
         	let counts: Any = {};
         	let out: Any[] = [];
-        	for (let i = 0; i < ship.systems.length; i++) {
-        		let sys = ship.systems[i];
+        	for (let i = 0; i < (ship.systems as ShipSystem[]).length; i++) { // a ship's systems array
+        		let sys = (ship.systems as ShipSystem[])[i];
         		if (sys instanceof window.Weapon && sys.name !== 'RammingAttack') {
         			let d = sys.displayName || sys.name;
         			counts[d] = (counts[d] || 0) + 1;
@@ -5938,7 +5942,7 @@ export function createBaseSystemsClasses(target: Window) {
         declare getRemainingHealth: () => number; // TYPE-ODDITY: never assigned on the system (only shipManager.systems has it): getCurrentMaxRepairPoints would throw
         declare outputDisplay: string | number;
         declare outputDoubled?: boolean;
-        declare repairOrder: Any;
+        declare repairOrder: number[]; // structure system ids, player priority first; the constructor sets [] when absent
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
             this.data = Object.assign({}, this.data);
@@ -5960,7 +5964,7 @@ export function createBaseSystemsClasses(target: Window) {
 
         /* Set a new repair order (array of structure system IDs, highest priority first).
            Pass an empty array to restore the server default. */
-        setRepairOrder(orderedIds: Any) {
+        setRepairOrder(orderedIds: number[] | null | undefined) {
             this.repairOrder = orderedIds ? orderedIds.slice() : [];
         }
 
