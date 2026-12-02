@@ -128,6 +128,7 @@ export interface ShipData {
     pivotcost: number; // TYPE-ODDITY: likewise
     turncost: number;
     turndelaycost: number;
+    turndelay?: number | null; // flights (FighterFlight::$turndelay; 0 or unset on most). TYPE-ODDITY: ShipInfo renders `turndelay && ...`, so a 0 prints "0"
     freethrust: number; // flights only, read in flight branches without a guard
     halfPhaseThrust: number;
     jinkinglimit: number;

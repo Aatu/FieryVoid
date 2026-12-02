@@ -51,7 +51,7 @@ interface CurrClassSystem extends ShipSystem {
 }
 
 /** Fields and hooks some system classes carry, read here behind a typeof check or as a flag. */
-interface ButtonsSystem extends ShipSystem {
+export interface ButtonsSystem extends ShipSystem {
 	isSpentLocked?(): boolean; // GraviticAugmenter; typeof-tested
 	getHeldVortex?(): unknown; // jumpEngine; typeof-tested
 	canChangeShots?: boolean; // weapons with a variable shot count

@@ -6,3 +6,12 @@ declare module 'legacyReact/*' {
     const legacyModule: any;
     export default legacyModule;
 }
+
+// CriticalEffectsSection (still legacy, React batch 8): FighterDamageMenu also takes its named row builder.
+declare module 'legacyReact/system/CriticalEffectsSection' {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const CriticalEffectsSection: any;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    export const critRowsFromMap: (critMap: any, critDesc: any, transientMap: any, paramMap: any) => any[];
+    export default CriticalEffectsSection;
+}
