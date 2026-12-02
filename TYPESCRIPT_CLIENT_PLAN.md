@@ -353,6 +353,8 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 
 **Types holes 23 (2026-12-02):** `ShipMovementCallbacks` typed (ship, updateCallback as the strategy's `(ShipPayload) => void`, the 38 click callbacks on `JQuery.TriggeredEvent` / `right: boolean`, constructor signature; index signature dropped); annotations/casts only, dist JS byte-identical; Any 4,246 -> 4,119.
 
+**Types holes 24 (2026-12-02):** `BallisticIconContainer` typed (`BallisticIcon` / `BallisticLineIcon` entries, CoordinateConverter, ShipIconContainer, GameData, FireOrder[] replay data, Ship[] line toggles, hex segments/markers, claim sets, canvases); annotations/casts only, dist JS byte-identical; Any 4,119 -> 4,032. ReplayAnimationStrategy left for holes 25.
+
 **Stop rule retired (2026-12-02, user):** the "-100 `Any` per session" stop rule applied only to the earlier Phase 2 sweeps; types work is now chosen by game domain and F12 navigability, not by count.
 
 **Open next (not started; needs the user's pick):** real `this`/`json` types on the class methods (the `this: Any` / `declare X: Any` left by batches 1-13); whether to accept the key-order or own-constructor deviation and make the three remaining functions classes; removing the static-inheritance deviation (only if a reader ever appears).

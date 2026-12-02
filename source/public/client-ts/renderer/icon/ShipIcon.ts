@@ -147,6 +147,8 @@ export interface ShipIcon {
     consumeMovement(movements: MovementEntry[] | Record<string, MovementEntry> | null | undefined): void; // a PHP map when the server array has gaps
     movesEqual(move1: IconPosition, move2: IconPosition): boolean;
     getLastMovement(): IconMovement | IconDefaultPosition;
+    /** TYPE-ODDITY: BallisticIconContainer passes a turn, which this ignores (it always gives the last movement). */
+    getLastMovement(ignoredTurn: number | undefined): IconMovement | IconDefaultPosition;
     getFirstMovementOnTurn(turn: number, ignore?: unknown): IconMovement | IconDefaultPosition;
     getEndMovementOnTurn(turn: number): IconMovement | IconDefaultPosition;
     getLastMovementOnTurn(turn: number, ignore?: unknown): IconMovement | IconDefaultPosition;
