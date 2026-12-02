@@ -2922,7 +2922,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        isDetectedStealth(ship: Ship) {
+        override isDetectedStealth(ship: Ship) {
         	if (window.gamedata.gamephase == -1 && window.gamedata.turn == 1) return true;  //Do not hide in Turn 1 Deployment Phase.          
         	//if (ship.team === gamedata.getPlayerTeam()) return true; // Friendly ships are always visible
         	if (this.detected === true) return true; // Fallback support for boolean
@@ -3033,7 +3033,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	return this
         }
 
-        isDetectedMine(ship: Ship) {
+        override isDetectedMine(ship: Ship) {
         	if (window.gamedata.gamephase == -1 && window.gamedata.turn == 1) return true;  //Do not hide in Turn 1 Deployment Phase.          
         	let myTeam = window.gamedata.getPlayerTeam();
         	if (Array.isArray(this.detected)) {
@@ -3069,7 +3069,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	return false;
         }
 
-        isMineRevealed(ship: Ship) {
+        override isMineRevealed(ship: Ship) {
         	let myTeam = window.gamedata.getPlayerTeam();
 
         	// Always revealed to friendly players
@@ -3090,7 +3090,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
           you want to know is whether the enemy has scanned it yet. Detection and identification are
           separate server-side (`detected` = teams that found it, `revealInfo` = teams that locked it
           with OEW to learn its type), so a mine can sit detected-but-anonymous for turns.*/
-        isMineRevealedToOpponent(ship: Ship) {
+        override isMineRevealedToOpponent(ship: Ship) {
         	let myTeam = window.gamedata.getPlayerTeam();
 
         	if (ship.team !== myTeam) return this.isMineRevealed(ship); //someone else's mine: has MY team scanned it
@@ -3622,7 +3622,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	return this.allocatedBFCP[this.currClass];
         }
 
-        getFCAllocated(FCIndex: Any) { //returns setting for current FC type
+        override getFCAllocated(FCIndex: Any) { //returns setting for current FC type
 
         	let bonusfirecontrol = 0;
         	let FCvalues: Any = Object.values(this.allocatedBFCP);
@@ -3667,9 +3667,9 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	if (!window.gamedata || window.gamedata.gamephase !== 3) return null;
         	let ship = this.ship;
         	if (!ship || (typeof window.gamedata.isMyShip === 'function' && !window.gamedata.isMyShip(ship))) return null;
-        	if (window.shipManager.systems.isDestroyed(ship, this)) return null;
+        	if (window.shipManager.systems.isDestroyed(ship, this as unknown as ShipSystem)) return null;
         	let specialists = window.shipManager.systems.getSystemByName(ship, 'hyachSpecialists');
-        	if (specialists && specialists.specAllocatedCount && specialists.specAllocatedCount['Computer'] > 0) return 'reshuffle';
+        	if (specialists && specialists.specAllocatedCount && (specialists.specAllocatedCount['Computer'] as number) > 0) return 'reshuffle'; // undefined > 0 is false
         	if (window.officers && window.officers.holdsFiringBFCP(ship, this)) return 'hold';
         	return null;
         }
@@ -4328,7 +4328,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	this.specCurrClass = shownClass;
         }
 
-        canSelectAnything() { //returns true if any AA points can currently be allocated
+        override canSelectAnything() { //returns true if any AA points can currently be allocated
         	let toReturn = false;
         	let startingFrom = this.getCurrClass(); //so we know where we should stop checking
         	let lookingAt = startingFrom;
@@ -5305,7 +5305,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
           with a unit inside 15 hexes and line of sight. Called only through
           shipManager.getStealthToggleForecast, which owns the phase/ownership gating - this
           function just states the rule.*/
-        forecastDetectionTorvalus(ship: Ship, detection = 15) {
+        override forecastDetectionTorvalus(ship: Ship, detection = 15) {
         	//A field that cannot work at all can't shade, whatever the toggle says.
         	if (ship.flight) {
         		if (!this.flightHasLiveField(ship)) return true;
@@ -5325,7 +5325,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	return window.shipManager.isDetectedByAnyEnemy(ship, function () { return detection; });
         }
 
-        isDetectedTorvalus(this: Any, ship: Ship, detection = 15) {
+        override isDetectedTorvalus(this: Any, ship: Ship, detection = 15) {
         	if (window.gamedata.gamephase == -1 && window.gamedata.turn == 1) return true;  //Do not hide in Turn 1 Deployment Phase.
         	if (window.shipManager.isDestroyed(ship)) return true;//It's blown up, assume revealed.
 

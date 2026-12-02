@@ -20,6 +20,7 @@ import { mathlib } from '../../mathlib';
 import type { ThreeObject } from '../../types/three';
 import { AnimationStrategy } from './AnimationStrategy';
 import type { Ship } from '../../model/ship';
+import type { Weapon } from '../../model/shipSystem';
 import type { FireOrder, IncomingFire, MovementEntry } from '../../types/entries';
 import type { GameData } from '../../types/gamedata';
 import { getSystemArray, lastOf } from '../../model/accessors';
@@ -920,7 +921,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 if (fireOrder.turn != this.turn) return;
                 if (fireOrder.type !== "normal" && fireOrder.type !== "ballistic") return;
 
-                let weapon = window.shipManager.systems.getSystem(shooter, fireOrder.weaponid);
+                let weapon = window.shipManager.systems.getSystem(shooter, fireOrder.weaponid) as Weapon | null;
                 if (!weapon || !weapon.volleyAnimation) return;
 
                 let key = shooter.id + "-" + fireOrder.weaponid;

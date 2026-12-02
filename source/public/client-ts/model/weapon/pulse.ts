@@ -137,7 +137,7 @@ export function createPulseClasses(target: Window): Record<string, Any> {
                     // When the system is a subsystem, make all damage go through
                     // the parent.
                     while (system.parentId > 0) {
-                        system = window.shipManager.systems.getSystem(legacyBareGlobal('ship'), system.parentId);
+                        system = window.shipManager.systems.getSystem(legacyBareGlobal('ship'), system.parentId) as ShipSystem; // TYPE-ODDITY: assumes the parent system exists
                     }
 
                     calledid = system.id;

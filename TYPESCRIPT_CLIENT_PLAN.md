@@ -346,6 +346,8 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 
 **Types holes 19 (2026-12-02):** `shipManager.power` typed (`ReturnType<typeof createShipPower>`, ~390 call sites); casts/annotations only, dist JS byte-identical; `systems` tried and reverted (135 errors left after getSystem `: ShipSystem`, groups in the log); Any 4,254 -> 4,254.
 
+**Types holes 20 (2026-12-02):** `shipManager.systems` typed (`ReturnType<typeof createShipSystems>`, ~520 call sites; the last loose namespace); casts/annotations only, getSystem/getSystemByName stay honest `ShipSystem | null`, dist JS byte-identical; Any 4,254 -> 4,259.
+
 **Stop rule retired (2026-12-02, user):** the "-100 `Any` per session" stop rule applied only to the earlier Phase 2 sweeps; types work is now chosen by game domain and F12 navigability, not by count.
 
 **Open next (not started; needs the user's pick):** real `this`/`json` types on the class methods (the `this: Any` / `declare X: Any` left by batches 1-13); whether to accept the key-order or own-constructor deviation and make the three remaining functions classes; removing the static-inheritance deviation (only if a reader ever appears).

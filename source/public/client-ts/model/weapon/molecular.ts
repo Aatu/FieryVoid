@@ -440,7 +440,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
         				let calledSystem = system;
         				// When the system is a subsystem, make all damage go through the parent.
         				while (calledSystem.parentId > 0) {
-        					calledSystem = window.shipManager.systems.getSystem(target, calledSystem.parentId);
+        					calledSystem = window.shipManager.systems.getSystem(target, calledSystem.parentId) as ShipSystem; // TYPE-ODDITY: assumes the parent system exists
         				}
         				calledid = calledSystem.id;
         			}
@@ -924,7 +924,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
         			// When the system is a subsystem, make all damage go through
         			// the parent.
         			while (system.parentId > 0) {
-        				system = window.shipManager.systems.getSystem(legacyBareGlobal('ship'), system.parentId);
+        				system = window.shipManager.systems.getSystem(legacyBareGlobal('ship'), system.parentId) as ShipSystem; // TYPE-ODDITY: assumes the parent system exists
         			}
 
         			calledid = system.id;

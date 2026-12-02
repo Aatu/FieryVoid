@@ -1543,7 +1543,7 @@ return {
 						}
 					}
 					if (!foundDefault) {
-						totalHangarOther.push(new Array(defaultKey, defaultShuttles.count));
+						totalHangarOther.push(new Array<string | number>(defaultKey, defaultShuttles.count));
 					}
 					//POOR CREW "cannot purchase Armed Shuttles, or accommodate them in Fleet Checker":
 					//this hull contributes NO armed-shuttle berths to the fleet. It still RECEIVES its
@@ -6357,7 +6357,7 @@ return {
 						}
 					}
 					if (!foundDefault) {
-						totalHangarOther.push(new Array(defaultKey, defaultShuttles.count));
+						totalHangarOther.push(new Array<string | number>(defaultKey, defaultShuttles.count));
 					}
 					//POOR CREW "cannot purchase Armed Shuttles, or accommodate them in Fleet Checker":
 					//this hull contributes NO armed-shuttle berths to the fleet. It still RECEIVES its

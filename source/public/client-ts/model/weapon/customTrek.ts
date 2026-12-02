@@ -339,7 +339,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
           uncloaked ship is marked detected by every enemy team, a cloaked one only by teams
           whose scanner rating reaches it with line of sight. Called only through
           shipManager.getStealthToggleForecast, which owns the phase/ownership gating.*/
-        forecastDetectionTrek(ship: Ship) {
+        override forecastDetectionTrek(ship: Ship) {
             //A cloak that cannot work at all can't hide the ship, whatever the toggle says.
             if (window.shipManager.systems.isDestroyed(ship, this)) return true;
             if (window.shipManager.power.isOffline(ship, this)) return true;
@@ -372,7 +372,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
             return Math.floor(totalDetection);
         }
 
-        isDetectedTrek(ship: Ship) {
+        override isDetectedTrek(ship: Ship) {
             if (window.gamedata.gamephase == -1 && window.gamedata.turn == 1) return true;  //Do not hide in Turn 1 Deployment Phase.  
             if (window.shipManager.isDestroyed(ship)) return true;//It's blown up, assume revealed.       
             if (this.detected === true) return true; // Fallback support for boolean legacy saves

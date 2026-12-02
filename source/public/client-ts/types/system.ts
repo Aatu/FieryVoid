@@ -27,6 +27,15 @@ export interface ShipSystemData {
     firingModes?: Record<string, Any>; // weapons (required on Weapon)
     AAtotal: number; // marine/boarding systems only; lobbyEnhancements adds to it unguarded in its name-checked branch
     eliteMarines?: boolean | number; // TYPE-ODDITY: true from the server; lobbyEnhancements' ELT_MRN sets the bought count
+    // Types holes 20: fields read on a system found by id or name (getSystem / getSystemByName), all behind a truthiness or != null guard.
+    BFCPtotal_used: number; // Hyach computer only: read in its name-checked branch without a guard (getNegativeBFCP)
+    calledShotBonus?: number | null; // a called system's to-hit bonus (weaponManager; checked != null)
+    detected?: (number | undefined)[] | boolean; // stealth/cloak/mine systems: the teams that detected the ship (true in old saves). TYPE-ODDITY: mineSweep pushes getPlayerTeam(), undefined for a spectator
+    detectedNew?: number[] | boolean; // stealth/cloak systems: likewise, this turn
+    fireControlIndexOverride?: number | null; // a called system's fire-control index (weaponManager; checked != null)
+    noJumpPointAnimation?: boolean; // jump engines of a few factions
+    specAllocatedCount?: Record<string, number>; // Hyach specialists: count per specialist type
+    targetProfile?: number | null; // a called system's flat defence profile (Kirishiac Orbital; checked != null)
     repairOrder?: number[]; // StructureSelfRepair only: structure system ids in the player's repair priority (read guarded by its constructor)
     bombHangarIndex?: number | null; // bombs and their launchers (multi-bay hangars); read guarded through system- and weapon-named variables
     variable?: boolean; // boostable systems with a variable output; the blueprint compactor strips it when false
@@ -398,6 +407,17 @@ export interface ShipSystemMethods {
     onBoostDecrease(): void;
     onBoostIncrease(): void;
     addInfo(): void; // subclass hook; called behind class checks the compiler cannot follow
+    // Types holes 20: subclass hooks called on a system looked up by name (getSystemByName), which the compiler cannot follow.
+    canSelectAnything(): boolean; // hyachSpecialists
+    forecastDetectionTorvalus(ship: Ship, detection?: number): boolean; // ShadingField
+    forecastDetectionTrek(ship: Ship): boolean; // CloakingDevice
+    getFCAllocated(FCIndex: number): number; // hyachComputer
+    isDetectedMine(ship: Ship): boolean; // mineStealth
+    isDetectedStealth(ship: Ship): boolean; // stealth
+    isDetectedTorvalus(ship: Ship, detection?: number): boolean; // ShadingField
+    isDetectedTrek(ship: Ship): boolean; // CloakingDevice
+    isMineRevealed(ship: Ship): boolean; // mineStealth
+    isMineRevealedToOpponent(ship: Ship): boolean; // mineStealth
     canSelectForAbduction?(ship: Ship): boolean;
     chargesVortexUpkeep?(): boolean;
     continueAbduction?(): boolean;

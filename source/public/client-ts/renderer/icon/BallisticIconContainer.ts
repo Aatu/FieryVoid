@@ -1764,10 +1764,10 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 			launchPosition = this.coordinateConverter.fromHexToGame(shooterIcon.getFirstMovementOnTurn(turn).position);
 		}
 
-		let weapon = null;
+		let weapon: Weapon | null = null;
 		let modeName = null;
 
-		weapon = window.shipManager.systems.getSystem(shooter, ballistic.weaponid);
+		weapon = window.shipManager.systems.getSystem(shooter, ballistic.weaponid) as Weapon | null;
 		if (weapon) {
 			modeName = weapon?.firingModes?.[ballistic.firingMode] || null;
 		}
@@ -1879,7 +1879,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 			};
 
 			if (modeName == 'Transverse Jump' && !window.gamedata.isMyorMyTeamShip(shooter)) {
-				let shadingField = window.shipManager.systems.getSystemByName(shooter, "ShadingField");
+				let shadingField = window.shipManager.systems.getSystemByName(shooter, "ShadingField") as ShipSystem; // TYPE-ODDITY: assumes a Transverse Jump shooter has one
 				if (!shadingField.isDetectedTorvalus(shooter, 20)) return;
 			}
 
@@ -1973,7 +1973,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 				switch (effectiveDamageClass) {
 					case 'MultiModeHex':
 						const isFriendly = window.gamedata.isMyOrTeamOneShip(shooter);
-						let modeText = isFriendly ? modeName : weapon.getModeNameForEnemy();
+						let modeText = isFriendly ? modeName : (weapon as Any).getModeNameForEnemy(); // TYPE-ODDITY: assumes the weapon exists, and passes no fire order (getModeNameForEnemy(fireOrder: FireOrder); no definition reads it)
 
 						targetType = 'hexRed';
 						text = modeText;
@@ -2206,7 +2206,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 		if (!shooterIcon) return;
 
 		let shooter = shooterIcon.ship;
-		let weapon = window.shipManager.systems.getSystem(shooter, ballistic.weaponid);
+		let weapon = window.shipManager.systems.getSystem(shooter, ballistic.weaponid) as Weapon | null;
 		let modeName = weapon?.firingModes?.[ballistic.firingMode] ?? null; 
 		
 		// If this is an Antimine hex shot, skip if there's a follow-on mine shot

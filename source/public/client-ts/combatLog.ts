@@ -1026,7 +1026,7 @@ return {
             if (fire.type === "meteorDefence") return;
 
             const ship = window.gamedata.getShip(fire.shooterid);
-            const weapon = window.shipManager.systems.getSystem(ship, fire.weaponid);
+            const weapon = window.shipManager.systems.getSystem(ship, fire.weaponid) as Weapon; // TYPE-ODDITY: assumes the fire order's weapon exists (null would throw)
             const key = `${fire.shooterid}-${weapon.constructor.name}-${fire.firingMode}-${fire.targetid}` + window.combatLog.logKindKey(fire, ship);
 
             grouped[key] = grouped[key] || [];
@@ -1041,8 +1041,8 @@ return {
 
             const s1 = window.gamedata.getShip(obj1.shooterid);
             const s2 = window.gamedata.getShip(obj2.shooterid);
-            const w1 = window.shipManager.systems.getSystem(s1, obj1.weaponid);
-            const w2 = window.shipManager.systems.getSystem(s2, obj2.weaponid);
+            const w1 = window.shipManager.systems.getSystem(s1, obj1.weaponid) as Weapon; // TYPE-ODDITY: assumes the fire order's weapon exists (null would throw)
+            const w2 = window.shipManager.systems.getSystem(s2, obj2.weaponid) as Weapon; // TYPE-ODDITY: assumes the fire order's weapon exists (null would throw)
             /*    
                         // Sort by resolution order first
                         if (obj1.resolutionOrder !== obj2.resolutionOrder) {

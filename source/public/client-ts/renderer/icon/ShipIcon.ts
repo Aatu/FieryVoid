@@ -1173,7 +1173,7 @@ export function createShipIcon(): ShipIconConstructor {
             this.showRangeArc(getWeaponReachInHexes(weapon), hexDistance, window.shipManager.systems.getMultipleArcs(ship, weapon), "rgb(20,80,128)");
 
         } else { //Normal weapons with circular weapon arcs
-            let arcs = window.shipManager.systems.getArcs(ship, weapon);
+            let arcs: ArcBounds | null = window.shipManager.systems.getArcs(ship, weapon);
             /* JUMP_POINTS_PLAN.md Stage 6 - THE JUMP ENGINE'S REACH IS YELLOW, not the cobalt every
                gun uses (user request 2026-08-22). It is not a firing arc: it is where this ship can
                project a jump point, and it reads in the same --fv-warn yellow as everything else in

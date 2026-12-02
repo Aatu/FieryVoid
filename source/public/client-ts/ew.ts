@@ -639,7 +639,7 @@ return {
     checkRestrictedEW: function checkRestrictedEW(ship: Ship) {
         let toReturn = true;
         if ((!ship.flight) && (!ship.osat)) {
-            if (window.shipManager.criticals.hasCritical(window.shipManager.systems.getSystemByName(ship, "cnC"), "RestrictedEW")) {
+            if (window.shipManager.criticals.hasCritical(window.shipManager.systems.getSystemByName(ship, "cnC") as ShipSystem, "RestrictedEW")) { // TYPE-ODDITY: legacy assumes every ship has one (a null would throw)
                 let def = window.ew.getDefensiveEW(ship);
                 let all = window.ew.getScannerOutput(ship);
 
@@ -901,7 +901,7 @@ return {
                         return false;
                     }
                 }
-            } else if (window.shipManager.criticals.hasCritical(window.shipManager.systems.getSystemByName(selected, "cnC"), "RestrictedEW")) {
+            } else if (window.shipManager.criticals.hasCritical(window.shipManager.systems.getSystemByName(selected, "cnC") as ShipSystem, "RestrictedEW")) { // TYPE-ODDITY: legacy assumes every ship has one (a null would throw)
                 let def = window.ew.getDefensiveEW(selected);
                 let all = window.ew.getScannerOutput(selected);
 
@@ -954,7 +954,7 @@ return {
         if (left < 1) return;
 
         if (!ship.osat && !ship.flight) {
-            if (window.shipManager.criticals.hasCritical(window.shipManager.systems.getSystemByName(ship, "cnC"), "RestrictedEW")) {
+            if (window.shipManager.criticals.hasCritical(window.shipManager.systems.getSystemByName(ship, "cnC") as ShipSystem, "RestrictedEW")) { // TYPE-ODDITY: legacy assumes every ship has one (a null would throw)
                 let def = window.ew.getDefensiveEW(ship);
                 let all = window.ew.getScannerOutput(ship);
 

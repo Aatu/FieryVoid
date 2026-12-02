@@ -169,7 +169,7 @@ return {
     },
 
     checkConflictingFireOrder: function checkConflictingFireOrder(ship: Ship, weapon: Weapon, alert?: boolean | typeof window.alert) { // TYPE-ODDITY: selectWeapon passes the global alert function (always truthy)
-        let p = ship;
+        let p: Any = ship; // the ship, or a flight's craft carrying the weapon
         if (ship.flight) {
             p = window.shipManager.systems.getFighterBySystem(ship, weapon.id);
         }
@@ -311,7 +311,7 @@ return {
     getLinkedFiringBlock: function getLinkedFiringBlock(firingUnit: Ship, weapon: Weapon, candidateTarget: Ship | null, candidateHex?: Offset) { // TYPE-ODDITY: candidateTarget is null only with a candidateHex (byHex), where its id is not read
         if (!weapon.linkedFiringGroup) return null;
 
-        let siblings;
+        let siblings: Any; // a craft's or the ship's systems (array or id-keyed map)
         if (firingUnit.flight) {
             let fighter = window.shipManager.systems.getFighterBySystem(firingUnit, weapon.id);
             siblings = fighter ? fighter.systems : [];
@@ -392,7 +392,7 @@ return {
         let own = window.weaponManager.getFirstLiveOrderBearing(firingUnit, weapon);
         if (own !== null) return own;
 
-        let siblings;
+        let siblings: Any; // a craft's or the ship's systems (array or id-keyed map)
         if (firingUnit.flight) {
             let fighter = window.shipManager.systems.getFighterBySystem(firingUnit, weapon.id);
             siblings = fighter ? fighter.systems : [];
@@ -447,7 +447,7 @@ return {
 
     checkOutOfAmmo: function checkOutOfAmmo(ship: Ship, weapon: Weapon, silent?: boolean): boolean {
 
-        let p = ship;
+        let p: Any = ship; // the ship, or a flight's craft carrying the weapon
         if (ship.flight) {
             p = window.shipManager.systems.getFighterBySystem(ship, weapon.id);
         } else {
@@ -1253,7 +1253,7 @@ return {
     //behaves exactly as before.
     calculataBallisticHitChange: function calculataBallisticHitChange(ball: BallisticHitQuery, calledid?: number): number {
         let shooter = window.gamedata.getShip(ball.shooterid);
-        let weapon = window.shipManager.systems.getSystem(shooter, ball.weaponid);
+        let weapon = window.shipManager.systems.getSystem(shooter, ball.weaponid) as Weapon; // TYPE-ODDITY: assumes the fire order's weapon exists (null would throw)
         let target = window.gamedata.getShip(ball.targetid);
         return window.weaponManager.calculateHitChange(shooter, target, weapon, calledid, ball.fireOrder).hitChance;
     },//endof calculataBallisticHitChange
@@ -2254,7 +2254,7 @@ return {
         if (nebulaActive) firecontrol = window.nebula.fireControl(firecontrol);
 
         if (window.shipManager.hasSpecialAbility(shooter, "HyachComputer")) {
-            let computer = window.shipManager.systems.getSystemByName(shooter, "hyachComputer");
+            let computer = window.shipManager.systems.getSystemByName(shooter, "hyachComputer") as ShipSystem; // TYPE-ODDITY: assumes a HyachComputer ship has the system (checked by special ability only)
             let FCIndex = (fcIndexOverride != null) ? fcIndexOverride : window.weaponManager.getFireControlIndex(target);
             let bonusfirecontrol = computer.getFCAllocated(FCIndex);
             firecontrol += bonusfirecontrol;
@@ -2449,7 +2449,7 @@ return {
                 otherDetail.push({ label: 'Crew Quality', value: shooter.toHitBonus });
             }
             if (!shooter.osat) {
-                let cnC = window.shipManager.systems.getSystemByName(shooter, "cnC");
+                let cnC = window.shipManager.systems.getSystemByName(shooter, "cnC") as ShipSystem; // TYPE-ODDITY: legacy assumes the ship has one (a null would throw)
                 let penaltyToHit = -window.shipManager.criticals.hasCritical(cnC, "PenaltyToHit");
                 let tmpHitReduction = -window.shipManager.criticals.hasCritical(cnC, "tmphitreduction");
                 let shadowPilotPain = -window.shipManager.criticals.hasCritical(cnC, "ShadowPilotPain");
@@ -3239,7 +3239,7 @@ return {
 
         //The magazine sits on the unit that carries the weapon: the ship itself, or the individual
         //fighter of a flight. Same lookup by name that getMagazineFireableAmmo uses.
-        let unit = ship;
+        let unit: Ship | Fighter | undefined = ship;
         if (ship.flight) unit = window.shipManager.systems.getFighterBySystem(ship, weapon.id);
         if (!unit || !unit.systems) return false;
 
@@ -3510,7 +3510,7 @@ return {
                 if (fire.turn != window.gamedata.turn) continue;
                 if (fire.targetid != fireOrderId) continue;
 
-                let weapon = window.shipManager.systems.getSystem(ship, fire.weaponid);
+                let weapon = window.shipManager.systems.getSystem(ship, fire.weaponid) as Weapon | null;
                 if (!weapon) continue;
 
                 let rating = window.weaponManager.getInterceptRatingInMode(weapon, fire.firingMode);
@@ -5393,7 +5393,7 @@ return {
         if (Object.values(ship.skinDancing).includes(true) || Object.values(ship.skinDancing).includes("Failed")) return false; //Cannot combat pivot while skindancing or after failure      
         for (let i in fires) {
             let fire = fires[i];
-            let weapon = window.shipManager.systems.getSystem(ship, fire.weaponid);
+            let weapon = window.shipManager.systems.getSystem(ship, fire.weaponid) as Weapon; // TYPE-ODDITY: assumes the fire order's weapon exists (null would throw)
 
             /* ⚠️⚠️ A LEGACY JUMP DRIVE'S DECLARATION IS NOT A SHOT (user report 2026-09-20, game 4371).
                markLegacy() clears `ballistic` on every Walker, Ancient and Shadow drive, so an ABDUCTION
@@ -5559,7 +5559,7 @@ return {
                 if (fireOrder.targetid !== -1) continue;
                 if (!window.weaponManager.isResolvedFireOrder(fireOrder)) continue;
 
-                let weapon = window.shipManager.systems.getSystem(shooter, fireOrder.weaponid);
+                let weapon = window.shipManager.systems.getSystem(shooter, fireOrder.weaponid) as Weapon; // TYPE-ODDITY: assumes the fire order's weapon exists (null would throw)
 
                 if (weapon.alwaysHideFireOrders && shooter.team !== playerTeam) {
                     let hasSecondAttack = false;
@@ -6108,14 +6108,14 @@ return {
 
     isHidden: function isHidden(ship: Ship) {
         if (ship.faction == "Torvalus Speculators") {
-            let shadingField = window.shipManager.systems.getSystemByName(ship, "ShadingField");
+            let shadingField = window.shipManager.systems.getSystemByName(ship, "ShadingField") as ShipSystem; // TYPE-ODDITY: assumes every Torvalus ship has one
             if (shadingField.active) {
                 return true; //Shading Field active this turn, ship cannot fire.   If one Field active on fighters, all should be.
             }
         }
 
         if (window.shipManager.hasSpecialAbility(ship, "Cloaking")) {
-            let cloakingDevice = window.shipManager.systems.getSystemByName(ship, "CloakingDevice");
+            let cloakingDevice = window.shipManager.systems.getSystemByName(ship, "CloakingDevice") as ShipSystem; // TYPE-ODDITY: assumes a Cloaking ship has one
             if (cloakingDevice.active) {
                 //var html = "You cannot fire weapons on a turn when your Cloaking Device was active.";
                 //(window.confirm as typeof confirm).warning(html);

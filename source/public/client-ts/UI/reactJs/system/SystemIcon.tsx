@@ -57,7 +57,7 @@ interface SystemStyleProps {
     $background?: string;
     $mirror?: boolean;
     $destroyed?: boolean;
-    $highlight?: string | false; // hasBorderHighlight: a colour name or false
+    $highlight?: string | false | null; // hasBorderHighlight: a colour name, false or null
     $offline?: boolean;
     $loading?: boolean;
     $loadedAlternate?: boolean;

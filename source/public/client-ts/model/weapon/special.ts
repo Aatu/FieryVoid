@@ -738,7 +738,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         	if (system && legacyBareGlobal('weaponManager').canWeaponCall(this)) {
         		let calledSystem = system;
         		while (calledSystem.parentId > 0) {
-        			calledSystem = window.shipManager.systems.getSystem(target, calledSystem.parentId);
+        			calledSystem = window.shipManager.systems.getSystem(target, calledSystem.parentId) as ShipSystem; // TYPE-ODDITY: assumes the parent system exists
         		}
         		calledid = calledSystem.id;
         	}
@@ -926,7 +926,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
                 if (system) {
                     // When the system is a subsystem, make all damage go through the parent.
                     while (system.parentId > 0) {
-                        system = window.shipManager.systems.getSystem(legacyBareGlobal('ship'), system.parentId);
+                        system = window.shipManager.systems.getSystem(legacyBareGlobal('ship'), system.parentId) as ShipSystem; // TYPE-ODDITY: assumes the parent system exists
                     }
 
                     calledid = system.id;
@@ -2041,7 +2041,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         	if (system && legacyBareGlobal('weaponManager').canWeaponCall(this)) {
         		let calledSystem = system;
         		while (calledSystem.parentId > 0) {
-        			calledSystem = window.shipManager.systems.getSystem(target, calledSystem.parentId);
+        			calledSystem = window.shipManager.systems.getSystem(target, calledSystem.parentId) as ShipSystem; // TYPE-ODDITY: assumes the parent system exists
         		}
         		calledid = calledSystem.id;
         	}

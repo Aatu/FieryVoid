@@ -184,8 +184,7 @@ import type { BayShipOrder } from './types/system';
 export type ShipManager = ReturnType<typeof createShipManager> & {
     movement: ReturnType<typeof createShipMovement>;
     criticals: ReturnType<typeof createShipCriticals>;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    systems: any; // provisional: typed in a later session
+    systems: ReturnType<typeof createShipSystems>;
     power: ReturnType<typeof createShipPower>;
     /** Set to 0 by gamedata's reset (ships.ts's own `initiated` field is commented out). */
     initiated?: number;

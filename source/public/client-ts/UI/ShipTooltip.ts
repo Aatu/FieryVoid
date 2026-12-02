@@ -763,7 +763,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         //add info of flight-wide criticals!
         if (ship.flight === true) {
             //get first fighter in flight
-            let firstFighter = window.shipManager.systems.getSystem(ship, 1);
+            let firstFighter = window.shipManager.systems.getSystem(ship, 1) as Fighter | null; // a flight's first craft
             let sensorDown = firstFighter ? window.shipManager.criticals.hasCritical(firstFighter, "tmpsensordown") : 0;
             if (sensorDown > 0) {
                 sensorDown = sensorDown * 5;

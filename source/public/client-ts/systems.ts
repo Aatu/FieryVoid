@@ -6,7 +6,7 @@
 // confirm, ...) are read from window at call time.
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-import type { Ship } from './model/ship';
+import type { Ship, ShipBlueprint } from './model/ship';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
 import { getFighters, getSystemArray, getSystemAt, itemAt, items, valuesOf } from './model/accessors';
 import type { FireOrder } from './types/entries';
@@ -31,20 +31,20 @@ export function createShipSystems() {
         return armour;
     },
 
-    getFighterForSystem: function getFighterForSystem(ship: Ship, system: ShipSystem) {
+    getFighterForSystem: function getFighterForSystem(ship: ShipBlueprint, system: ShipSystem) {
 
         return getFighters(ship).find(function (fighter: Fighter) {
             return fighter && fighter.systems.includes(system);
         })
     },
 
-    isDestroyed: function isDestroyed(ship: Ship, system: ShipSystem) { // any system, or a fighter craft (narrowed by instanceof below)
+    isDestroyed: function isDestroyed(ship: ShipBlueprint, system: ShipSystem | null): boolean { // any system, or a fighter craft (narrowed by instanceof below)
         if (!system) return false;
         if (system.parentId > 0) {
             let parentSystem = system;
 
             while (parentSystem.parentId > 0) {
-                parentSystem = window.shipManager.systems.getSystem(ship, parentSystem.parentId);
+                parentSystem = window.shipManager.systems.getSystem(ship, parentSystem.parentId) as ShipSystem; // TYPE-ODDITY: assumes the parent system exists (null would throw on .parentId)
             }
 
             return parentSystem.destroyed;
@@ -157,12 +157,12 @@ export function createShipSystems() {
         for (const fighter of valuesOf(ship.systems)) {
 
             for (const system of valuesOf(fighter.systems)) {
-                if (system.id == systemid) return fighter;
+                if (system.id == systemid) return fighter as Fighter; // a flight's systems are its craft
             }
         }
     },
 
-    getSystem: function getSystem(ship: Ship, id: Any) {
+    getSystem: function getSystem(ship: ShipBlueprint, id: Any) {
 
         if (ship == null) {
             return null;
@@ -187,7 +187,7 @@ export function createShipSystems() {
         return null;
     },
 
-    initializeSystem: function initializeSystem(system: Weapon) {
+    initializeSystem: function initializeSystem(system: ShipSystem) { // any system (power.ts, SystemIcon); weapon-only reads are guarded
 
         if (system.boostable) {
             system = system.initBoostableInfo();
@@ -208,7 +208,7 @@ export function createShipSystems() {
         }
 
         if (system.missileArray !== null && cnt > 0) {
-            system.range = system.missileArray[system.firingMode].range + system.rangeMod;
+            system.range = system.missileArray[system.firingMode as number].range + system.rangeMod; // missile launchers: firingMode is set
         }
 
         //When a system altered this weapon's fire control mid-game (e.g. Gravitic Augmenter
@@ -217,8 +217,8 @@ export function createShipSystems() {
         //on every load so the modified value shows. Server force-sends the modified fireControl.
         //...and in a NEBULA, whose fire control translateFCtoD100txt shows halved / doubled (NEBULA_PLAN.md #5) - the
         //blueprint's line was written without it.
-        if ((system.isModified || (window.nebula && window.nebula.isActive())) && system.weapon && typeof system.translateFCtoD100txt === 'function') {
-            system.data["Fire control (fighter/med/cap)"] = system.translateFCtoD100txt(system.fireControl);
+        if ((system.isModified || (window.nebula && window.nebula.isActive())) && system.weapon && typeof (system as Weapon).translateFCtoD100txt === 'function') {
+            system.data["Fire control (fighter/med/cap)"] = (system as Weapon).translateFCtoD100txt((system as Weapon).fireControl);
         }
 
         return system;
@@ -269,7 +269,7 @@ export function createShipSystems() {
       (eg. chameleonSensors) and a name list silently skips them.
       isScanner is guarded because lobby fleet ships are jQuery.extend clones - method calls survive the
       clone, but a system built from bare JSON may not have the method at all.*/
-    getScannerList: function getScannerList(ship: Ship, includeFighters?: Any) {
+    getScannerList: function getScannerList(ship: ShipBlueprint, includeFighters?: Any) {
         let toReturn = Array();
         for (const system of valuesOf(ship.systems)) {
             if (includeFighters && system.fighter) {
@@ -313,7 +313,7 @@ export function createShipSystems() {
        how the rest of the client writes it (isInArc's first line, showCircularArc's arcLength), and
        0..360 is how the blueprints do. Genuine wedges are untouched - 300..60 and 240..120 already
        mirror onto themselves correctly. */
-    getArcs: function getArcs(ship: Ship, weapon: Weapon) {
+    getArcs: function getArcs(ship: Ship, weapon: ShipSystem) { // any arc-bearing system (ShipIcon passes structures)
 
         let isFullCircle = weapon.startArc === weapon.endArc || window.mathlib.getArcLength(weapon.startArc, weapon.endArc) >= 360;
 
@@ -407,7 +407,7 @@ export function createShipSystems() {
         return systems;
     },
 
-    getStructureSystem: function getStructureSystem(ship: Ship, location: Any): ShipSystem | null {
+    getStructureSystem: function getStructureSystem(ship: ShipBlueprint, location: Any): ShipSystem | null {
         if (ship.flight) {
             return null;
         }
@@ -469,7 +469,7 @@ export function createShipSystems() {
         return grouped;
     },
 
-    getFlightArmour: function getFlightArmour(ship: Ship, system: ShipSystem) {
+    getFlightArmour: function getFlightArmour(ship: Ship, system?: ShipSystem) { // system unused
         let front = (getSystemAt(ship, 1).armour as Any[])[0]; // a flight craft: armour is [front, aft, side]
         let aft = (getSystemAt(ship, 1).armour as Any[])[1];
         let side = (getSystemAt(ship, 1).armour as Any[])[2];
@@ -509,7 +509,7 @@ export function createShipSystems() {
 
     //Total declared hangar slots on a ship (sum of maxhealth across Hangar systems).
     //Includes Hangars but not other system types.
-    getTotalHangarCapacity: function getTotalHangarCapacity(ship: Ship) {
+    getTotalHangarCapacity: function getTotalHangarCapacity(ship: ShipBlueprint) {
         let total = 0;
         if (!ship || !ship.systems) return 0;
         for (const system of valuesOf(ship.systems)) {
@@ -619,7 +619,7 @@ export function createShipSystems() {
     //  type — display string ("Shuttles" / "Flyers" / "Minesweeping Shuttles")
     //  key  — matching ship.fighters slot key ("shuttles" / "minesweeping shuttles")
     //  count — leftover slot count (>= 0)
-    getDefaultShuttles: function getDefaultShuttles(ship: Ship) {
+    getDefaultShuttles: function getDefaultShuttles(ship: ShipBlueprint) {
         if (window.shipManager.systems.getTotalHangarCapacity(ship) <= 0) {
             return { count: 0, type: "Shuttles", key: "shuttles" };
         }
@@ -779,7 +779,7 @@ export function createShipSystems() {
     //per-class blueprint lookups entirely. Result is memoised on the ship object
     //(ships are rebuilt per faction-load, so the cache can't go stale) so a
     //carrier's window can be reopened without re-walking systems each time.
-    shipHasRestrictedHangar: function shipHasRestrictedHangar(ship: Ship) {
+    shipHasRestrictedHangar: function shipHasRestrictedHangar(ship: ShipBlueprint) {
         if (!ship || !ship.systems) return false;
         if (ship._hasRestrictedHangar !== undefined) return ship._hasRestrictedHangar;
         let found = false;
@@ -793,7 +793,7 @@ export function createShipSystems() {
         return found;
     },
 
-    getReservedFighterComposition: function getReservedFighterComposition(ship: Ship) {
+    getReservedFighterComposition: function getReservedFighterComposition(ship: ShipBlueprint) {
         let rows: Any[] = [];
         if (!window.shipManager.systems.shipHasRestrictedHangar(ship)) return rows;
         for (const s of valuesOf(ship.systems)) {
@@ -834,7 +834,7 @@ export function createShipSystems() {
     //lockstep whenever a faction-specific default shuttle subclass is added
     //(e.g. Flyer for Minbari). Plural form, used in the ship-info window
     //and in the gamelobby fleet check report.
-    factionDefaultShuttleLabel: function factionDefaultShuttleLabel(ship: Ship) {
+    factionDefaultShuttleLabel: function factionDefaultShuttleLabel(ship: ShipBlueprint) {
         let faction = ship && ship.faction ? String(ship.faction) : "";
         switch (faction) {
             case "Minbari Federation":
@@ -858,7 +858,7 @@ export function createShipSystems() {
     //(snapshotting the pre-bake shape in ship._originalFighters), so using
     //_originalFighters when present keeps this correct regardless of whether the
     //fleet check has run — and avoids double-subtracting the converted slots.
-    getDefaultShuttleComposition: function getDefaultShuttleComposition(ship: Ship) {
+    getDefaultShuttleComposition: function getDefaultShuttleComposition(ship: ShipBlueprint) {
         let rows: Any[] = [];
         let capacity = window.shipManager.systems.getTotalHangarCapacity(ship);
         if (capacity <= 0) return rows;
@@ -1131,7 +1131,7 @@ export function createShipSystems() {
             if (ship.userid != window.gamedata.thisplayer) continue;
             if (!(window.shipManager.systems.getSystemByName(ship, "hyachComputer"))) continue; //Does it have a computer?
             if (window.shipManager.isDestroyed(ship)) continue;
-            let computer = (window.shipManager.systems.getSystemByName(ship, "hyachComputer"));
+            let computer = (window.shipManager.systems.getSystemByName(ship, "hyachComputer")) as ShipSystem; // checked by name above
             if (window.shipManager.systems.isDestroyed(ship, computer)) continue;
             if (computer.BFCPtotal_used > computer.output) { //Is the total BFCP used greater than output and Computer NOT destroyed, usually due to damage to Computer.
                 ships[counter] = ship;
@@ -1161,7 +1161,7 @@ export function createShipSystems() {
             if (ship.userid != window.gamedata.thisplayer) continue;
             if (!(window.shipManager.systems.getSystemByName(ship, "hyachSpecialists"))) continue; //Does it Specialists?
 
-            let specialists = (window.shipManager.systems.getSystemByName(ship, "hyachSpecialists"));
+            let specialists = (window.shipManager.systems.getSystemByName(ship, "hyachSpecialists")) as ShipSystem; // checked by name above
             if (specialists.canSelectAnything()) { //Can anymore Specialists be selected?
                 ships[counter] = ship;
                 counter++;

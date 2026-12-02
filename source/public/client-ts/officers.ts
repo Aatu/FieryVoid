@@ -2068,7 +2068,7 @@ return {
 				if (self.hasFixedFireControl(other, order.firingMode)) return false;
 				let target = window.gamedata && typeof window.gamedata.getShip === 'function' ? window.gamedata.getShip(order.targetid) : null;
 				let calledSystem = (target && window.shipManager) ? window.shipManager.systems.getSystem(target, order.calledid) : null;
-				return Boolean(calledSystem) && calledSystem.targetProfile == null;
+				return Boolean(calledSystem) && (calledSystem as ShipSystem).targetProfile == null; // checked by Boolean() first
 			});
 		});
 	},

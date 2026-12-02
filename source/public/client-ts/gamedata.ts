@@ -10,7 +10,7 @@
 import type { Ship } from './model/ship';
 import type { Slot } from './types/gamedata';
 import { valuesOf } from './model/accessors';
-import type { Weapon } from './model/shipSystem';
+import type { ShipSystem, Weapon } from './model/shipSystem';
 import type { HangarUsageEntry } from './types/system';
 type Any = any;
 
@@ -1241,7 +1241,7 @@ return {
                     }
 
                     //checking for power surplus
-                    if (window.shipManager.power.getReactorPower(myShips[ship], window.shipManager.systems.getSystemByName(myShips[ship], "reactor")) > 0) {
+                    if (window.shipManager.power.getReactorPower(myShips[ship], window.shipManager.systems.getSystemByName(myShips[ship], "reactor") as ShipSystem) > 0) { // TYPE-ODDITY: legacy assumes every ship has one (a null would throw)
                         powerSurplus.push(myShips[ship]);
                     }
 
@@ -1472,7 +1472,7 @@ return {
                 html += "<br>";
                 for (let ship in powerSurplus) {
                     //show actual surplus, too - like: Surplusser (PowerShip) - <10>
-                    let surplusVal = window.shipManager.power.getReactorPower(powerSurplus[ship], window.shipManager.systems.getSystemByName(powerSurplus[ship], "reactor"));
+                    let surplusVal = window.shipManager.power.getReactorPower(powerSurplus[ship], window.shipManager.systems.getSystemByName(powerSurplus[ship], "reactor") as ShipSystem); // TYPE-ODDITY: legacy assumes every ship has one (a null would throw)
                     //html += powerSurplus[ship].name + " (" + powerSurplus[ship].shipClass + "): <b>&#60;" + surplusVal + '&#62;</b>';
                     html += window.gamedata.shipNameSpan(powerSurplus[ship], powerSurplus[ship].name + ' (' + powerSurplus[ship].shipClass + '): <b>&#60;' + surplusVal + '&#62;</b>');
                     html += "<br>";

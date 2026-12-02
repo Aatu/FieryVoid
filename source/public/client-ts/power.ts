@@ -427,7 +427,7 @@ export function createShipPower() {
 			//player has at least one eligible system left to switch off. Once every switchable
 			//system is already off, the residual deficit is unavoidable (locked draw only) and
 			//the commit is allowed — the player is not blocked with no legal move.
-			let reactorPower = window.shipManager.power.getReactorPower(ship, window.shipManager.systems.getSystemByName(ship, "reactor"));
+			let reactorPower = window.shipManager.power.getReactorPower(ship, window.shipManager.systems.getSystemByName(ship, "reactor") as ShipSystem); // TYPE-ODDITY: legacy assumes every ship has one (a null would throw)
 
 			if (reactorPower < 0 && window.shipManager.power.getRemainingFreeablePower(ship) > 0) {
 				ships[counter] = ship;
@@ -475,7 +475,7 @@ export function createShipPower() {
 			if (deployTurn > window.gamedata.turn && !window.shipManager.canManagePowerFromHyperspace(ship)) continue;  //...including in hyperspace - see getShipsNegativePower above.
 			if (!(window.shipManager.systems.getSystemByName(ship, "powerCapacitor"))) continue;
 			if (window.shipManager.isDestroyed(ship) || window.shipManager.power.isPowerless(ship)) continue;
-			if (window.shipManager.power.getReactorPower(ship, window.shipManager.systems.getSystemByName(ship, "reactor")) < 0) {
+			if (window.shipManager.power.getReactorPower(ship, window.shipManager.systems.getSystemByName(ship, "reactor") as ShipSystem) < 0) { // TYPE-ODDITY: legacy assumes every ship has one (a null would throw)
 				ships[counter] = ship;
 				counter++;
 			}
@@ -565,7 +565,7 @@ export function createShipPower() {
 	},
 
 	getReactorPower: function getReactorPower(ship: Ship, system: ShipSystem): number {
-		let fixedPower = false;
+		let fixedPower: boolean | undefined = false; // a reactor's fixedPower may be absent
 		let output;
 
 
@@ -596,7 +596,7 @@ export function createShipPower() {
 				}
 			}
 		} else {
-			let reactor = window.shipManager.systems.getSystemByName(ship, "reactor");
+			let reactor = window.shipManager.systems.getSystemByName(ship, "reactor") as ShipSystem; // TYPE-ODDITY: legacy assumes the ship has one (a null would throw)
 			output = reactor.output + reactor.outputMod;
 			if (window.officers) output += window.officers.reactorBonus(ship, reactor); //Expert Technician - see the base branch
 			/* Walkers of Sigma-957 (WALKERS_OF_SIGMA_PLAN.md 2.2): the Energy Draining Field takes
@@ -829,7 +829,7 @@ export function createShipPower() {
 	},
 
 	isPowerless: function isPowerless(ship: Ship) {
-		let reactor = window.shipManager.systems.getSystemByName(ship, "reactor");
+		let reactor = window.shipManager.systems.getSystemByName(ship, "reactor") as ShipSystem; // TYPE-ODDITY: legacy assumes the ship has one (a null would throw)
 
 		if (window.shipManager.systems.isReactorDestroyed(ship) || window.shipManager.criticals.hasCritical(reactor, "ForcedOfflineOneTurn")) return true;
 
@@ -1151,7 +1151,7 @@ export function createShipPower() {
 
 	canOverload: function canOverload(ship: Ship, system: ShipSystem) {
 		if (!system.overloadable) return false;
-		return window.shipManager.power.getReactorPower(ship, window.shipManager.systems.getSystemByName(ship, "reactor")) >= system.powerReq;
+		return window.shipManager.power.getReactorPower(ship, window.shipManager.systems.getSystemByName(ship, "reactor") as ShipSystem) >= system.powerReq; // TYPE-ODDITY: legacy assumes every ship has one (a null would throw)
 	},
 
 	unsetBoost: function unsetBoost(ship: Ship | null, system: ShipSystem) { // ship unused; the weapon classes pass null
@@ -1430,7 +1430,7 @@ export function createShipPower() {
 		*/
 
 		if (system.parentId > 0) {
-			system = window.shipManager.systems.getSystem(ship, system.parentId);
+			system = window.shipManager.systems.getSystem(ship, system.parentId) as ShipSystem; // TYPE-ODDITY: assumes the parent system exists
 		}
 
 		if (system.active) return; //Prevent powering off systems that were activated in Pre-Turn orders e.g. Shading Field
@@ -1525,7 +1525,7 @@ export function createShipPower() {
 	onOnlineClicked: function onOnlineClicked(ship: Ship, system: ShipSystem) {
 
 		if (system.parentId > 0) {
-			system = window.shipManager.systems.getSystem(ship, system.parentId);
+			system = window.shipManager.systems.getSystem(ship, system.parentId) as ShipSystem; // TYPE-ODDITY: assumes the parent system exists
 		}
 
 		if (window.gamedata.gamephase != 1) return;

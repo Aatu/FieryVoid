@@ -1,6 +1,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { FireOrder } from '../types/entries';
+import type { Weapon } from '../model/shipSystem';
 type Any = any;
 
 export function createInfowindow() {
@@ -76,7 +77,7 @@ return {
         let h = window.$("h2", e);
         let target = window.gamedata.getShip(fire.targetid);
         let shooter = window.gamedata.getShip(fire.shooterid);
-        let weapon = window.shipManager.systems.getSystem(shooter, fire.weaponid);
+        let weapon = window.shipManager.systems.getSystem(shooter, fire.weaponid) as Weapon; // TYPE-ODDITY: assumes the fire order's weapon exists (null would throw)
         let header = "";
 
         if (fire.rolled <= fire.needed) {
