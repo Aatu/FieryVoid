@@ -9,7 +9,7 @@
 import type { ShipSystemData, WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship, ShipBlueprint } from '../ship';
-import type { Fighter, ShipSystem, Weapon } from '../shipSystem';
+import type { Fighter, ShipSystem, SystemHost, Weapon } from '../shipSystem';
 import type { FireOrder, MovementEntry } from '../../types/entries';
 import { getSystemArray, getSystemAt, valuesOf } from '../accessors';
 
@@ -252,7 +252,7 @@ export function createBaseSystemsClasses(target: Window) {
     //Chameleon Sensor Suite - mirrors ChameleonSensors in baseSystems.php. Extends ElintScanner so
     //isScanner() stays true; the distinct class exists because createSystemFromJson does new window[Name].
     class ChameleonSensors extends ElintScanner {
-        declare hasDisguise: Any;
+        declare hasDisguise?: boolean;
         declare revealedTeams: Any;
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
@@ -395,7 +395,7 @@ export function createBaseSystemsClasses(target: Window) {
     class CnC extends target.ShipSystem {
         declare commandNodeSwap: Any;
         declare commandNodeTurn: Any;
-        declare marines: Any;
+        declare marines?: number;
         declare static getTriadNode: Any;
         declare static canEditCommandNode: Any;
         declare static isSameFleet: Any;
@@ -850,15 +850,15 @@ export function createBaseSystemsClasses(target: Window) {
     legacyPrototype(MagGraviticThruster, ['constructor']);
 
     class Hangar extends target.ShipSystem {
-        declare hangarUsageHidden: Any;
-        declare marinePoolCapacity: Any;
-        declare marinePoolSpent: Any;
+        declare hangarUsageHidden?: boolean;
+        declare marinePoolCapacity?: number;
+        declare marinePoolSpent: number;
         declare pendingBayShipDockOrder: Any;
         declare pendingBayShipLaunchOrder: Any;
         declare pendingDockOrder: Any;
         declare pendingLaunchOrder: Any;
-        declare reloadPoolCapacity: Any;
-        declare reloadPoolSpent: Any;
+        declare reloadPoolCapacity?: number;
+        declare reloadPoolSpent: number;
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	//SystemFactory.createSystemFromJson uses Object.assign (shallow), and the
@@ -1583,7 +1583,7 @@ export function createBaseSystemsClasses(target: Window) {
     // and ships them under lcvDocks/lcvLaunches keys. isLCVRail is the discriminator
     // the dock/launch UI gates on (parallel to isCatapult / isRail).
     class DockingCollar extends Hangar {
-        declare hangarUsageHidden: Any;
+        declare hangarUsageHidden?: boolean;
         declare pendingLcvDockOrder: Any;
         declare pendingLcvLaunchOrder: Any;
         constructor(json: ShipSystemData, ship: Ship) {
@@ -1711,12 +1711,12 @@ export function createBaseSystemsClasses(target: Window) {
        Weapon.prototype available at eval time here. */
     class JumpEngine extends target.Weapon {
         declare abductionLastHold: Any;
-        declare advancedCharging: Any;
-        declare chargeBoostMax: Any;
-        declare extraDimensional: Any;
+        declare advancedCharging?: boolean;
+        declare chargeBoostMax?: number;
+        declare extraDimensional?: boolean;
         declare outputDisplay: string | number;
-        declare vortexUpkeep: Any;
-        declare vortexUpkeepCost: Any;
+        declare vortexUpkeep?: boolean;
+        declare vortexUpkeepCost?: number;
         declare static continueVortexMaintains: Any;
         declare static continueAbductions: Any;
         declare static isAbductableTarget: Any;
@@ -1879,8 +1879,8 @@ export function createBaseSystemsClasses(target: Window) {
 
            The join is `flightid`, which Fighter::stripForJson has always published. Falls back to this.ship
            for every ship-mounted engine in the game, so their behaviour is unchanged. */
-        getOwningUnit(this: Any) { // this: Any - this.ship is a fighter CRAFT here (fighter, flightid, armour), not a Ship
-        	let host = this.ship;
+        getOwningUnit() { // this.ship may be a fighter CRAFT here (SystemHost)
+        	let host = this.ship as SystemHost;
         	if (host && host.fighter && host.flightid !== undefined && host.flightid !== null && window.gamedata) {
         		/* ⚠️ gamedata.getShip - THE CLIENT HAS NO getShipById (that is the SERVER's name). This used to
         		   ask for getShipById behind a typeof guard, so on every real client it silently fell back to the
@@ -1888,9 +1888,9 @@ export function createBaseSystemsClasses(target: Window) {
         		   Mapmaker drive never boosted the others (user report 2026-09-11, game 4347). */
         		let lookup = (typeof window.gamedata.getShip === 'function') ? window.gamedata.getShip
         			: ((typeof window.gamedata.getShipById === 'function') ? window.gamedata.getShipById : null);
-        		if (lookup) return lookup.call(window.gamedata, host.flightid) || host;
+        		if (lookup) return (lookup.call(window.gamedata, host.flightid) || host) as Ship; // TYPE-ODDITY: the craft itself when the flight is not found
         	}
-        	return host;
+        	return host as Ship; // TYPE-ODDITY: a craft whose flight lookup failed (lobby, no gamedata) comes back as itself
         }
 
         /* The open vortex this ship is holding, or null. Also the source of the target hex.
@@ -1964,8 +1964,8 @@ export function createBaseSystemsClasses(target: Window) {
            JumpEngine::isFlightMounted(), and it asks the DIRECT fact - SystemFactory hands a fighter's
            systems the CRAFT as their `ship` - rather than going through getOwningUnit(), so it cannot be
            wrong even when the flight lookup finds nothing (the lobby, a mid-poll payload). */
-        isFlightMounted(this: Any) { // this: Any - this.ship is a fighter CRAFT here (fighter, flightid, armour), not a Ship
-        	return Boolean(this.ship && this.ship.fighter);
+        isFlightMounted() { // this.ship may be a fighter CRAFT here (SystemHost)
+        	return Boolean(this.ship && (this.ship as SystemHost).fighter);
         }
 
         /* ⭐⭐ HYPERSPACE_IMPROVEMENTS_PLAN.md §4 (Stage H3) - IS THIS A CAPACITOR-FED (VORLON) JUMP DRIVE?
@@ -2741,9 +2741,9 @@ export function createBaseSystemsClasses(target: Window) {
     legacyPrototype(StructureTechnical, ['constructor']);
 
     class KirishiacOrbital extends target.ShipSystem {
-        declare activeEffective: Any;
+        declare activeEffective: boolean;
         declare outputDisplay: string | number;
-        declare turnsDocked: Any;
+        declare turnsDocked: number;
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
@@ -3173,15 +3173,15 @@ export function createBaseSystemsClasses(target: Window) {
     legacyPrototype(ConnectionStrut, ['constructor']);
 
     class AdaptiveArmorController extends target.ShipSystem {
-        declare AApertype: Any;
-        declare AApreallocated: Any;
-        declare AApreallocated_used: Any;
-        declare AAtotal_used: Any;
-        declare allocatedAA: Any;
-        declare availableAA: Any;
+        declare AApertype: number;
+        declare AApreallocated: number;
+        declare AApreallocated_used: number;
+        declare AAtotal_used: number;
+        declare allocatedAA: Any; // Record<string, number> by data (count by class name; [] when empty): its index reads by currClass need an accessor first
+        declare availableAA: Any; // Record<string, number> by data (count by class name; [] when empty): its index reads by currClass need an accessor first
         declare currClass: string; // TYPE-ODDITY: undefined after next/prevCurrClass when the current class is not among the keys (classes[-1]); it then indexes the "undefined" key, as legacy
-        declare currchangedAA: Any;
-        declare pressignedReset: Any;
+        declare currchangedAA: Any; // Record<string, number> by data (count by class name; [] when empty): its index reads by currClass need an accessor first
+        declare pressignedReset: boolean;
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.availableAA = Object.assign({}, this.availableAA);
@@ -3190,8 +3190,8 @@ export function createBaseSystemsClasses(target: Window) {
         	this.data = Object.assign({}, this.data);
         }
 
-        override initializationUpdate(this: Any) { // this: Any - this.ship is a fighter CRAFT here (fighter, flightid, armour), not a Ship
-        	let ship = this.ship;
+        override initializationUpdate() { // this.ship may be a fighter CRAFT here (SystemHost)
+        	let ship = this.ship as SystemHost;
 
         	let deployTurn = 1;
         	if (window.gamedata.gamephase == -2) {//Buying phase
@@ -3202,7 +3202,7 @@ export function createBaseSystemsClasses(target: Window) {
         		for (const checkShip of Object.values(window.gamedata.ships || [])) {
         			if (ship.flightid == checkShip.id) ship = checkShip;
         		}
-        		deployTurn = window.shipManager.getTurnDeployed(ship);
+        		deployTurn = window.shipManager.getTurnDeployed(ship as Ship); // TYPE-ODDITY: still the craft if no ship matched its flightid
         	}
         	//If a ship deploys later in game, it DOES get a chance to pre-allocate.
         	if (window.gamedata.turn <= deployTurn && this.pressignedReset == false) {
@@ -3481,9 +3481,9 @@ export function createBaseSystemsClasses(target: Window) {
 
 
     class HyachComputer extends target.ShipSystem {
-        declare BFCPpertype: Any;
-        declare BFCPtotal_used: Any;
-        declare allocatedBFCP: Any;
+        declare BFCPpertype: number;
+        declare BFCPtotal_used: number;
+        declare allocatedBFCP: Any; // Record<string, number> by data (count by class name; [] when empty): its index reads by currClass need an accessor first
         declare currClass: string; // TYPE-ODDITY: undefined after next/prevCurrClass when the current class is not among the keys (classes[-1]); it then indexes the "undefined" key, as legacy
         declare ioBFCP: Any;
         declare lockedBFCP: Any;
@@ -3721,18 +3721,18 @@ export function createBaseSystemsClasses(target: Window) {
 
 
     class HyachSpecialists extends target.ShipSystem {
-        declare allSpec: Any;
-        declare allocatedSpec: Any;
-        declare availableSpec: Any;
+        declare allSpec: Any; // Record<string, number> by data (count by class name; [] when empty): its index reads by currClass need an accessor first
+        declare allocatedSpec: Any; // Record<string, number> by data (count by class name; [] when empty): its index reads by currClass need an accessor first
+        declare availableSpec: Any; // Record<string, number> by data (count by class name; [] when empty): its index reads by currClass need an accessor first
         declare currAllocatedSpec: Any;
         declare currSelectedSpec: Any;
-        declare specAllocatedCount: Any;
-        declare specCurrClass: Any;
+        declare specAllocatedCount: Any; // Record<string, number> by data (count by class name; [] when empty): its index reads by currClass need an accessor first
+        declare specCurrClass: string;
         declare specDecreased: Any;
         declare specIncreased: Any;
-        declare specPertype: Any;
-        declare specTotal: Any;
-        declare specTotal_used: Any;
+        declare specPertype: number;
+        declare specTotal: number;
+        declare specTotal_used: number;
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.availableSpec = Object.assign({}, this.availableSpec);
@@ -3749,12 +3749,12 @@ export function createBaseSystemsClasses(target: Window) {
         	if ((window.gamedata.turn === window.shipManager.getTurnPlaced(ship)) && window.gamedata.gamephase == -1 && this.specCurrClass == '') {
         		let classes = Object.keys(this.allSpec);
         		if (classes.length > 0) {
-        			this.specCurrClass = classes[0];
+        			this.specCurrClass = classes[0] as string; // length checked above
         		}
         	} else if (this.specCurrClass == '') {
         		let classes = Object.keys(this.availableSpec);
         		if (classes.length > 0) {
-        			this.specCurrClass = classes[0];
+        			this.specCurrClass = classes[0] as string; // length checked above
         		}
         	}
         	return this.specCurrClass;
@@ -4382,9 +4382,9 @@ export function createBaseSystemsClasses(target: Window) {
 
     class SelfRepair extends target.ShipSystem {
         declare ID: Any;
-        declare currentlyDisplayedSystem: Any;
+        declare currentlyDisplayedSystem: number;
         declare outputDisplay: string | number;
-        declare outputDoubled: Any;
+        declare outputDoubled?: boolean;
         declare priorityChanges: Any;
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
@@ -4582,9 +4582,9 @@ export function createBaseSystemsClasses(target: Window) {
 
 
     class PowerCapacitor extends target.ShipSystem {
-        declare nominalOutput: Any;
-        declare powerCurr: Any;
-        declare rechargedThisTurn: Any;
+        declare nominalOutput: number;
+        declare powerCurr: number;
+        declare rechargedThisTurn?: boolean;
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.data = Object.assign({}, this.data);
@@ -4737,14 +4737,14 @@ export function createBaseSystemsClasses(target: Window) {
         	return false;
         }
 
-        override doActivate(this: Any) { // this: Any - this.ship is a fighter CRAFT here (fighter, flightid, armour), not a Ship
-        	let ship = this.ship;
+        override doActivate() { // this.ship may be a fighter CRAFT here (SystemHost)
+        	let ship = this.ship as SystemHost;
         	let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
         	//If you boost one Shading field in a flight, boost them all.
         	if (ship) {
         		for (let i in ship.systems) {
         			let system = ship.systems[i]; //The fighter
-        			if (window.shipManager.systems.isDestroyed(ship, system)) continue;
+        			if (window.shipManager.systems.isDestroyed(ship as Ship, system)) continue; // TYPE-ODDITY: on a fighter craft, the craft is passed as the ship
         			//jumpEngine joins RammingAttack as a Weapon-by-inheritance that is not a gun
         			//(JUMP_POINTS_PLAN.md section 3.1): the Vorlon capacitor takes weapons and shields
         			//offline, never the jump engine.
@@ -4758,20 +4758,20 @@ export function createBaseSystemsClasses(target: Window) {
         	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: flight, system: this });
         }
 
-        override doDeactivate(this: Any) { // this: Any - this.ship is a fighter CRAFT here (fighter, flightid, armour), not a Ship
-        	let ship = this.ship;
+        override doDeactivate() { // this.ship may be a fighter CRAFT here (SystemHost)
+        	let ship = this.ship as SystemHost;
         	let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
         	//If you boost one Shading field in a flight, boost them all.
         	this.active = false;
         	if (ship) {
         		for (let i in ship.systems) {
         			let system = ship.systems[i]; //The fighter
-        			if (window.shipManager.systems.isDestroyed(ship, system)) continue;
+        			if (window.shipManager.systems.isDestroyed(ship as Ship, system)) continue; // TYPE-ODDITY: on a fighter craft, the craft is passed as the ship
         			//jumpEngine joins RammingAttack as a Weapon-by-inheritance that is not a gun
         			//(JUMP_POINTS_PLAN.md section 3.1): the Vorlon capacitor takes weapons and shields
         			//offline, never the jump engine.
         			if (system.name == "eMShield" || system instanceof window.Weapon && system.name !== "RammingAttack" && system.name !== "jumpEngine") { //Is shading Field but not this one
-        				window.shipManager.power.setOnline(ship, system);
+        				window.shipManager.power.setOnline(ship as Ship, system); // TYPE-ODDITY: the craft on a fighter
         			}
         		}
         	}
@@ -4820,7 +4820,7 @@ export function createBaseSystemsClasses(target: Window) {
 
     class ThirdspaceShieldGenerator extends target.ShipSystem {
         declare outputDisplay: string | number;
-        declare presetCurrClass: Any;
+        declare presetCurrClass: string;
         declare shieldPresets: Any;
         declare totalOutput: Any;
         constructor(json: ShipSystemData, ship: Ship) {
@@ -5186,15 +5186,15 @@ export function createBaseSystemsClasses(target: Window) {
         	return false;
         }
 
-        override doActivate(this: Any) { // this: Any - this.ship is a fighter CRAFT here (fighter, flightid, armour), not a Ship
-        	let ship = this.ship;
+        override doActivate() { // this.ship may be a fighter CRAFT here (SystemHost)
+        	let ship = this.ship as SystemHost;
         	if (ship.fighter) {
         		let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
         		//If you boost one Shading field in a flight, boost them all.
         		if (flight) {
         			for (let i in flight.systems) {
         				let system = getSystemAt(flight, i); //The fighter
-        				if (!window.shipManager.systems.isDestroyed(ship, getSystemAt(flight, i))) {
+        				if (!window.shipManager.systems.isDestroyed(ship as unknown as Ship, getSystemAt(flight, i))) { // TYPE-ODDITY: passes the CRAFT as the ship (no `flight`, so isDestroyed skips its flight branch)
         					for (const fighterSystem of valuesOf(system.systems)) { //The fighter's systems.
         						if (fighterSystem.name == "ShadingField") { //Is shading Field but not this one
         							if (!fighterSystem.active) { //Is not boosted.
@@ -5212,15 +5212,15 @@ export function createBaseSystemsClasses(target: Window) {
         	}
         }
 
-        override doDeactivate(this: Any) { // this: Any - this.ship is a fighter CRAFT here (fighter, flightid, armour), not a Ship
-        	let ship = this.ship;
+        override doDeactivate() { // this.ship may be a fighter CRAFT here (SystemHost)
+        	let ship = this.ship as SystemHost;
         	if (ship.fighter) {
         		let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
         		//If you boost one Shading field in a flight, boost them all.
         		if (flight) {
         			for (let i in flight.systems) {
         				let system = getSystemAt(flight, i); //The fighter
-        				if (!window.shipManager.systems.isDestroyed(ship, getSystemAt(flight, i))) {
+        				if (!window.shipManager.systems.isDestroyed(ship as unknown as Ship, getSystemAt(flight, i))) { // TYPE-ODDITY: passes the CRAFT as the ship (no `flight`, so isDestroyed skips its flight branch)
         					for (const fighterSystem of valuesOf(system.systems)) { //The fighter's systems.
         						if (fighterSystem.name == "ShadingField") { //Is shading Field but not this one
         							if (fighterSystem.active) { //Is boosted.
@@ -5412,10 +5412,10 @@ export function createBaseSystemsClasses(target: Window) {
         }
 
         //As well as usualy places this is also called from systemFactory.js so tooltip updates on hover without having to open shipwindow - DK
-        override initializationUpdate(this: Any) { // this: Any - this.ship is a fighter CRAFT here (fighter, flightid, armour), not a Ship
+        override initializationUpdate() { // this.ship may be a fighter CRAFT here (SystemHost)
         	if (this.active) {
         		this.outputDisplay = "OPEN";
-        		let ship = this.ship;
+        		let ship = this.ship as unknown as Fighter; // FtrPetals is fighter-only: always the craft
         		let flight = window.gamedata.getShip(ship.flightid);//Need to convert to full ship info.
 
         		//Incredibly specific here, but it avoids alot of issues trying to pass effects from server
@@ -5434,7 +5434,7 @@ export function createBaseSystemsClasses(target: Window) {
         		}
         	} else {
         		this.outputDisplay = "-";
-        		let ship = this.ship;
+        		let ship = this.ship as unknown as Fighter; // FtrPetals is fighter-only: always the craft
         		let flight = window.gamedata.getShip(ship.flightid);//Need to convert to full ship info.			
         		//Incredibly specific here, but it avoids alot of issues trying to pass effects from server
         		if (ship.name == "VorlonHeavyFighterFlight") {
@@ -5469,14 +5469,14 @@ export function createBaseSystemsClasses(target: Window) {
         	return false;
         }
 
-        override doActivate(this: Any) { // this: Any - this.ship is a fighter CRAFT here (fighter, flightid, armour), not a Ship
-        	let ship = this.ship;
+        override doActivate() { // this.ship may be a fighter CRAFT here (SystemHost)
+        	let ship = this.ship as SystemHost;
         	let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
         	//If you boost one Petals in a flight, boost them all.
         	if (flight) {
         		for (let i in flight.systems) {
         			let system = getSystemAt(flight, i); //The fighter	
-        			if (!window.shipManager.systems.isDestroyed(ship, getSystemAt(flight, i))) {
+        			if (!window.shipManager.systems.isDestroyed(ship as unknown as Ship, getSystemAt(flight, i))) { // TYPE-ODDITY: passes the CRAFT as the ship (no `flight`, so isDestroyed skips its flight branch)
         				for (const fighterSystem of valuesOf(system.systems)) { //The fighter's systems.
         					if (fighterSystem.name == "FtrPetals") { //Is shading Field but not this one
         						if (!fighterSystem.active) { //Is not boosted.
@@ -5493,14 +5493,14 @@ export function createBaseSystemsClasses(target: Window) {
 
         }
 
-        override doDeactivate(this: Any) { // this: Any - this.ship is a fighter CRAFT here (fighter, flightid, armour), not a Ship
-        	let ship = this.ship;
+        override doDeactivate() { // this.ship may be a fighter CRAFT here (SystemHost)
+        	let ship = this.ship as SystemHost;
         	let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
         	//If you boost one Petals in a flight, boost them all.
         	if (flight) {
         		for (let i in flight.systems) {
         			let system = getSystemAt(flight, i); //The fighter			
-        			if (!window.shipManager.systems.isDestroyed(ship, getSystemAt(flight, i))) {
+        			if (!window.shipManager.systems.isDestroyed(ship as unknown as Ship, getSystemAt(flight, i))) { // TYPE-ODDITY: passes the CRAFT as the ship (no `flight`, so isDestroyed skips its flight branch)
         				for (const fighterSystem of valuesOf(system.systems)) { //The fighter's systems.
         					if (fighterSystem.name == "FtrPetals") { //Is shading Field but not this one
         						if (fighterSystem.active) { //Is  boosted.
@@ -5538,7 +5538,7 @@ export function createBaseSystemsClasses(target: Window) {
         declare allocatedRanges: Any;
         declare currClass: string; // TYPE-ODDITY: undefined after next/prevCurrClass when the current class is not among the keys (classes[-1]); it then indexes the "undefined" key, as legacy
         declare currWeaponId: Any;
-        declare multiTargetEnabled: Any;
+        declare multiTargetEnabled: boolean;
         declare validTargets: Any;
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
@@ -5937,7 +5937,7 @@ export function createBaseSystemsClasses(target: Window) {
     class StructureSelfRepair extends target.ShipSystem {
         declare getRemainingHealth: Any;
         declare outputDisplay: string | number;
-        declare outputDoubled: Any;
+        declare outputDoubled?: boolean;
         declare repairOrder: Any;
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);

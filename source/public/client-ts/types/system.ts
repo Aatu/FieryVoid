@@ -367,7 +367,9 @@ export interface WeaponData extends ShipSystemData {
 
 /** A fighter craft: one member of a flight. */
 export interface FighterData extends ShipSystemData {
+    armour: number[]; // a craft's armour by facing (FtrPetals writes [2] / [3])
     fighter: boolean;
+    flightid: number; // the flight's (Ship's) id; 0 in the blueprint
     imagePath: string;
     systems: Any; // provisional: the craft's weapons; id-keyed in the JSON, an array once SystemFactory builds them
 }

@@ -364,6 +364,8 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 **Types holes 28 (2026-12-02):** `combatLog.ts` typed: fire groups as `FireOrder[][]`, `ShipDamages`, `CachedLog`, `ReplayResponse`, the crit trackers as id maps, the turn stepper's `this`, DOM locals; `Any` 3,756 -> 3,701, combatLog 64 -> 9. Then `battleDamage.ts`: `Kind` / `Ref` params, `PreBattleEntry` / `CritCountMap` / `PreBattleBucket` locals, catalogue callback, `SummariseOpts`; `Any` 3,701 -> 3,633, battleDamage 54 -> 6.
 **Types holes 29 (2026-12-02):** `renderer/webglScene.ts` (53 -> 3: THREE camera/scene/renderer, collaborators, input event and drag payload types) and `systems.ts` (40 -> 1: id/name/location params, hangar row interfaces); `Any` 3,633 -> 3,544. `systemEnhancements.ts` (61) is next.
 
+**Types holes 30 (2026-12-02):** `baseSystems.ts` (245 -> 191): `SystemHost` (Ship or fighter craft) for the 10 craft-host methods (`this: Any` 31 -> 21), 34 scalar data fields typed from the survey; `Any` 3,544 -> 3,490. Next: the class-name count maps (need an accessor), then `special.ts`.
+
 **Stop rule retired (2026-12-02, user):** the "-100 `Any` per session" stop rule applied only to the earlier Phase 2 sweeps; types work is now chosen by game domain and F12 navigability, not by count.
 
 **Open next (not started; needs the user's pick):** real `this`/`json` types on the class methods (the `this: Any` / `declare X: Any` left by batches 1-13); whether to accept the key-order or own-constructor deviation and make the three remaining functions classes; removing the static-inheritance deviation (only if a reader ever appears).

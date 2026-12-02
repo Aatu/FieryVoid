@@ -40,6 +40,11 @@ export interface Fighter extends FighterData, ShipSystemMethods {
     ship: Ship;
 }
 
+/** What a system's `ship` holds: its Ship, or on a fighter craft's own systems (SystemFactory passes the craft as
+ *  `ship`) the CRAFT. A Ship has no `fighter` / `flightid`, so `if (host.fighter)` narrows to the craft. ShipSystem's
+ *  `ship` stays `Ship`; methods that run on craft systems read `this.ship as SystemHost`. */
+export type SystemHost = (Ship & { fighter?: undefined; flightid?: undefined }) | Fighter;
+
 export interface ShipSystemConstructor {
     new (json: ShipSystemData, ship: Ship): ShipSystem;
     prototype: ShipSystem;
