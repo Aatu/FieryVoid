@@ -284,7 +284,7 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 
 **How a batch runs:** `classify.py FILE` on each file, tsc fixes (`override`, casts), `classFields.test.ts` and `classfiles.compare` green, at most 5 mutations in boundary mode, one browser digest only when a game uses the file's classes, commit + push. Pace from pilot B: about 650 lines per 30-minute batch. Globals other files call as `X.call(this, …)` (the bases: `Pulse`, `Laser`, `Particle`, `Plasma`, `Torpedo`, `Matter`, `Molecular`, `MolecularSlicerBeamL`, `Gravitic`, `AntimatterWeapon`, `Electromagnetic`, `MissileLauncher`, `FighterMissileRack`, `Ammo`, `Engine`) are left functions by classify.py automatically, so file order is free; an ES class may extend a still-function base. They are converted together in batch 20, after every caller is a class.
 
-**classify.py gaps:** the three found by pilot C's dry run were fixed in batch 1 (two-space header, prototype data fields, a method assigned twice). Batch 1's dry run over the remaining files still leaves, for the batch that meets them (fix in classify.py if it recurs, else by hand): an anonymous `function (this: Any, …)` header (gravitic `GraviticLance`, special `EmBolter`); a multi-line static method `X.f = function (…) {` (gravitic `HypergravitonBlaster.isTransferOrder`); file-level `target.X = …` globals and local `function` helpers between classes (molecular, plasma, aoe/customs `FtrPolarityCannon`); an object-literal global (special `VorlonLightningCombination`); a method whose closing line is not at the class indent (missile `AmmoMissileRackF.checkIsInRangeFRack`); "no prototype/constructor lines" (missile `MissileLauncher`, customEscalation `EWPulseTorpedo`: look first).
+**classify.py gaps:** the three found by pilot C's dry run were fixed in batch 1 (two-space header, prototype data fields, a method assigned twice). Batch 1's dry run over the remaining files still leaves, for the batch that meets them (fix in classify.py if it recurs, else by hand): an anonymous `function (this: Any, …)` header (gravitic `GraviticLance`, special `EmBolter`); a multi-line static method `X.f = function (…) {` (gravitic `HypergravitonBlaster.isTransferOrder`); file-level `target.X = …` globals and local `function` helpers between classes (molecular, plasma, aoe/customs `FtrPolarityCannon`); an object-literal global (special `VorlonLightningCombination`); a method whose closing line is not at the class indent (missile `AmmoMissileRackF.checkIsInRangeFRack`: re-indented by hand in batch 4); "no prototype/constructor lines" (missile `MissileLauncher`, customEscalation `EWPulseTorpedo`: look first).
 
 **Special cases (stay functions unless the user decides otherwise):**
 - Fields set before the parent call: `Ammo` (ammo.ts: `range`, `hitChanceMod`, `damage` = 0, then `Weapon.call`, so json overrides them). A class can't do that before `super`; after `super` it would overwrite json. Keep a function, or set them after `super` only when json lacks them (check against the ShipSystem constructor).
@@ -298,7 +298,7 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 | 1 | done: classify.py gaps; `ammo`, `ammoWeapons`, `ion`, `antimatter`, `matter` (496) | Ammo, AntimatterWeapon, Matter left functions (bases) |
 | 2 | done: `laser`, `torpedo`, `electromagnetic`, `aoe` (1108); classify accepts a method closed by `}` without `;` | Laser, Torpedo, Electromagnetic left functions (bases); EmBolter is in special.ts (batches 12-14), not here |
 | 3 | done: `customBSG`, `customCW`, `customSW`, `customDevelopment`, `customEscalation` (1225); classify accepts trailing spaces after a method's `};`, skips dist/bundles in its grep | left functions: customDevelopment's 6 calls-other-parent; `EWPulseTorpedo` (no own `prototype.constructor` in legacy: it inherits Weapon's; a class would add one) |
-| 4 | `missile` 646, `customs` 552 (1198) | MissileLauncher, AmmoMissileRackF; CustomHeavyMatterCannon twice |
+| 4 | done: `missile`, `customs` (1198); classify accepts a parent call with a trailing `//` comment | left functions: `MissileLauncher`, `FighterMissileRack` (bases, `.call`ed elsewhere), `CustomPhaseSweeper` (function named `CustomLtPhaseDisruptor`); AmmoMissileRackF's mis-indented method end re-indented by hand; CustomHeavyMatterCannon: only the second (published) definition kept |
 | 5 | `supportWeapons` 733, `system/defensive` 635 (1368) | |
 | 6 | `customTrek` 844 | |
 | 7 | `molecular` 943 | file-level `target.*` globals |
@@ -313,7 +313,7 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 
 **Decision for the user (before batch 20):** the 11 calls-other-parent globals (and `Ammo`) block five bases from becoming classes. Either keep them and those bases as functions behind the bridge for good, or fix them to call their real parent (a behaviour change, upstream should agree since the PHP side may differ).
 
-**Next classes batch:** batch 4 (missile, customs; about 1,200 TS lines).
+**Next classes batch:** batch 5 (supportWeapons, system/defensive; about 1,370 TS lines).
 
 ---
 

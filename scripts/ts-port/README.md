@@ -165,7 +165,7 @@ parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
    too) stay assignments after the class, before `legacyPrototype`, and are listed at their legacy key position; a
    method assigned twice gets the last body at the first key position (reported); a missing `legacyCompat` import is
    added; `X.prototype.constructor =  X` with extra spaces is accepted. Leaves a function
-   (and says why) when another client file calls `X.call(`/`X.apply(`, the body doesn't start with the parent call or
+   (and says why) when another client file calls `X.call(`/`X.apply(`, the body doesn't start with the parent call (a trailing `//` comment on it is kept, batch 4) or
    calls another parent than it inherits from, the tail holds other statements, or a same-file subclass left a
    function calls it. Then runs `yarn typecheck` and adds `override` where tsc asks (needs node on PATH). Remaining
    tsc errors are fixed by hand, type-only.

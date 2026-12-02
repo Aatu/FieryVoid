@@ -48,7 +48,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HEADER = re.compile(r'^(\s*)const (\w+): Any = function\s+(\w+)\(this: Any(?:, ([^)]*))?\) \{\s*$')
 PROTO = re.compile(r'^\s*(\w+)\.prototype = Object\.create\(((?:target\.|window\.)?)(\w+)\.prototype\);\s*$')
 CTOR = re.compile(r'^\s*(\w+)\.prototype\.constructor =\s+(\w+);\s*$')
-PARENT_CALL = re.compile(r'^\s*((?:window\.|target\.)?)(\w+)\.call\(this(?:, ([^)]*))?\);\s*$')
+PARENT_CALL = re.compile(r'^\s*((?:window\.|target\.)?)(\w+)\.call\(this(?:, ([^)]*))?\);\s*(//.*)?$')  # trailing comment kept (missile AmmoBombRack)
 METHOD = re.compile(r'^(\s*)(\w+)\.prototype\.(\w+) = function(?: \w+)? ?\(([^)]*)\) ?\{(.*)$')
 STATIC = re.compile(r'^\s*(\w+)\.([A-Za-z_]\w*)\s*=\s*(.*);\s*$')
 RETURN = re.compile(r'^\s*return \{')
@@ -125,6 +125,7 @@ def plan_block(b, lines):
         b['why'] = f'calls {pc.group(2)} but inherits from {b["baseName"]}'
         return
     b['superArgs'] = pc.group(3) or ''
+    b['superComment'] = pc.group(4) or ''
     b['rest'] = body[first + 1:]
     # tail
     methods, statics, pending, order, data = [], [], [], [], []
@@ -209,7 +210,7 @@ def render(b):
     for sname, _ in b['statics']:
         out.append(f'{ind}    declare static {sname}: Any;')
     out.append(f'{ind}    constructor({b["params"]}) {{')
-    out.append(f'{ind}        super({b["superArgs"]});')
+    out.append(f'{ind}        super({b["superArgs"]});{b.get("superComment", "")}')
     out += [('    ' + l) if l.strip() else l for l in b['rest']]
     out.append(f'{ind}    }}')
     for m in b['methods']:
