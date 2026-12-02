@@ -6,31 +6,28 @@
 // checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13).
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { ShipSystem } from '../../model/shipSystem';
-import type { GameData } from '../../types/gamedata';
 import type { Ship } from '../../model/ship';
 import type { ShipTooltipMenu } from '../../UI/shipTooltipMenu';
-import type { BoardPayload } from '../../types/events';
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
+import type { BoardPayload, SystemPayload } from '../../types/events';
+import type { WeaponSelectedPayload, TargetedHexagonPayload } from './FirePhaseStrategy';
 
 export interface PreFiringPhaseStrategy extends PhaseStrategy {
-    deploymentSprites: Any;
-    lastClickedShipId: Any;
-    onWeaponSelected(payload: Any): void;
-    onSystemTargeted(payload: Any): void;
-    onShowTargetedHexagonInArc(payload: Any): void;
-    onRemoveTargetedHexagonInArc(payload: Any): void;
+    deploymentSprites: unknown[]; // set empty by the constructor; nothing in this phase reads it
+    lastClickedShipId: number; // -1: none
+    onWeaponSelected(payload: WeaponSelectedPayload): void;
+    onSystemTargeted(payload: SystemPayload): void;
+    onShowTargetedHexagonInArc(payload: TargetedHexagonPayload): void;
+    onRemoveTargetedHexagonInArc(payload: Omit<TargetedHexagonPayload, 'shooter'>): void;
 }
 
 export interface PreFiringPhaseStrategyConstructor {
-    new (...args: Any[]): PreFiringPhaseStrategy;
+    new (coordinateConverter: Window['coordinateConverter']): PreFiringPhaseStrategy;
     prototype: PreFiringPhaseStrategy;
 }
 
 export function createPreFiringPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstructor): PreFiringPhaseStrategyConstructor {
 
-    const PreFiringPhaseStrategy = function PreFiringPhaseStrategy(this: PreFiringPhaseStrategy, coordinateConverter: Any) {
+    const PreFiringPhaseStrategy = function PreFiringPhaseStrategy(this: PreFiringPhaseStrategy, coordinateConverter: Window['coordinateConverter']) {
         window.PhaseStrategy.call(this, coordinateConverter);
         this.animationStrategy = new window.IdleAnimationStrategy();
 
@@ -45,7 +42,7 @@ export function createPreFiringPhaseStrategy(BasePhaseStrategy: PhaseStrategyCon
         return true;
     };
 
-    PreFiringPhaseStrategy.prototype.activate = function (this: PreFiringPhaseStrategy, shipIcons: Any, ewIconContainer: Any, ballisticIconContainer: Any, gamedata: GameData, webglScene: Any, shipWindowManager: Any) {
+    PreFiringPhaseStrategy.prototype.activate = function (this: PreFiringPhaseStrategy, shipIcons, ewIconContainer, ballisticIconContainer, gamedata, webglScene, shipWindowManager) { // params typed by PhaseStrategy.activate
 
         this.changeAnimationStrategy(new window.IdleAnimationStrategy(shipIcons, gamedata.turn));
 
@@ -170,7 +167,7 @@ export function createPreFiringPhaseStrategy(BasePhaseStrategy: PhaseStrategyCon
 
     };
 
-    PreFiringPhaseStrategy.prototype.deselectShip = function (this: PreFiringPhaseStrategy, ship: Ship, keepWeapons: Any) {
+    PreFiringPhaseStrategy.prototype.deselectShip = function (this: PreFiringPhaseStrategy, ship: Ship, keepWeapons?: boolean) {
         window.PhaseStrategy.prototype.deselectShip.call(this, ship, keepWeapons);
         this.hideMovementUI();
     };
@@ -189,7 +186,7 @@ export function createPreFiringPhaseStrategy(BasePhaseStrategy: PhaseStrategyCon
         this.showShipTooltip(ship, payload, menu, false);
     };
 
-    PreFiringPhaseStrategy.prototype.onWeaponSelected = function (this: PreFiringPhaseStrategy, payload: Any) {
+    PreFiringPhaseStrategy.prototype.onWeaponSelected = function (this: PreFiringPhaseStrategy, payload: WeaponSelectedPayload) {
         let ship = payload.ship;
         let weapon = payload.weapon;
 
@@ -214,11 +211,11 @@ export function createPreFiringPhaseStrategy(BasePhaseStrategy: PhaseStrategyCon
         }
     };
 
-    PreFiringPhaseStrategy.prototype.onMouseOutShips = function (this: PreFiringPhaseStrategy, ships: Any, payload: BoardPayload) {
+    PreFiringPhaseStrategy.prototype.onMouseOutShips = function (this: PreFiringPhaseStrategy, ships, payload) { // params typed by PhaseStrategy.onMouseOutShips
         window.PhaseStrategy.prototype.onMouseOutShips.call(this, ships, payload);
     };
 
-    PreFiringPhaseStrategy.prototype.onSystemTargeted = function (this: PreFiringPhaseStrategy, payload: Any) {
+    PreFiringPhaseStrategy.prototype.onSystemTargeted = function (this: PreFiringPhaseStrategy, payload: SystemPayload) {
         let ship = payload.ship;
         let system = payload.system;
 
@@ -235,14 +232,14 @@ export function createPreFiringPhaseStrategy(BasePhaseStrategy: PhaseStrategyCon
         window.PhaseStrategy.prototype.onSystemDataChanged.call(this, { ship: ship });
     };
 
-    PreFiringPhaseStrategy.prototype.onShowTargetedHexagonInArc = function (this: PreFiringPhaseStrategy, payload: Any) { //When a gravity designates a target add a hexagon equal to move range around target ship.              
+    PreFiringPhaseStrategy.prototype.onShowTargetedHexagonInArc = function (this: PreFiringPhaseStrategy, payload: TargetedHexagonPayload) { //When a gravity designates a target add a hexagon equal to move range around target ship.              
         let shooterIcon = this.shipIconContainer.getByShip(payload.shooter);
         let targetIcon = this.shipIconContainer.getByShip(payload.target);
         let size = payload.size !== undefined ? payload.size : payload.system.moveDistance;
         targetIcon.showTargetedHexagonInArc(payload.shooter, shooterIcon, payload.system, size, payload.color, payload.opacity);
     };
 
-    PreFiringPhaseStrategy.prototype.onRemoveTargetedHexagonInArc = function (this: PreFiringPhaseStrategy, payload: Any) { //When a gravity designates a move target location for its target, remove the hexgon(equal to move range)
+    PreFiringPhaseStrategy.prototype.onRemoveTargetedHexagonInArc = function (this: PreFiringPhaseStrategy, payload: Omit<TargetedHexagonPayload, 'shooter'>) { //When a gravity designates a move target location for its target, remove the hexgon(equal to move range)
         let targetIcon = this.shipIconContainer.getByShip(payload.target);
         targetIcon.removeTargetedHexagonInArc(payload.system);
     };

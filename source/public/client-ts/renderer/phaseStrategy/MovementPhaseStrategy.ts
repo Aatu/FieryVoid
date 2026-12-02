@@ -8,27 +8,33 @@ import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { Ship } from '../../model/ship';
 import type { GameData } from '../../types/gamedata';
 import type { BoardPayload, ShipPayload } from '../../types/events';
+import type { ShipIcon } from '../icon/ShipIcon';
+import type { ShipThrustProps } from '../../UI/reactJs/shipThrust/ShipThrust';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
+/* The thrust panel's state: ShipThrust's props (onAssignThrust builds it from the AssignThrust payload). */
+export type ShipThrustUIState = ShipThrustProps;
+/* shipManager.movement's "AssignThrust" event payload (movement.ts updateAssignThrust), or false to close the panel. */
+export type AssignThrustPayload = Omit<ShipThrustProps, 'position' | 'rotation'> | false;
+/* refreshNotMovedMarkers' per-hex badge. */
+interface NotMovedHexEntry { icon: ShipIcon; group: number; mixed: boolean }
 
 export interface MovementPhaseStrategy extends PhaseStrategy {
-    shipThrustUIState: Any;
+    shipThrustUIState: ShipThrustUIState | null;
     refreshNotMovedMarkers(): void;
-    onAssignThrust(payload: Any): void;
+    onAssignThrust(payload: AssignThrustPayload): void;
     repositionThrustUi(): boolean;
     selectActiveShip(): void;
     highlightUnmovedShips(): void;
 }
 
 export interface MovementPhaseStrategyConstructor {
-    new (...args: Any[]): MovementPhaseStrategy;
+    new (coordinateConverter: Window['coordinateConverter']): MovementPhaseStrategy;
     prototype: MovementPhaseStrategy;
 }
 
 export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstructor): MovementPhaseStrategyConstructor {
 
-    const MovementPhaseStrategy = function MovementPhaseStrategy(this: MovementPhaseStrategy, coordinateConverter: Any) {
+    const MovementPhaseStrategy = function MovementPhaseStrategy(this: MovementPhaseStrategy, coordinateConverter: Window['coordinateConverter']) {
         window.PhaseStrategy.call(this, coordinateConverter);
 
         this.onZoomCallbacks.push(this.repositionThrustUi.bind(this));
@@ -57,7 +63,7 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
         this.refreshNotMovedMarkers();
     };
 
-    MovementPhaseStrategy.prototype.activate = function (this: MovementPhaseStrategy, shipIcons: Any, ewIconContainer: Any, ballisticIconContainer: Any, gamedata: GameData, webglScene: Any, shipWindowManager: Any) {
+    MovementPhaseStrategy.prototype.activate = function (this: MovementPhaseStrategy, shipIcons, ewIconContainer, ballisticIconContainer, gamedata, webglScene, shipWindowManager) { // params typed by PhaseStrategy.activate
         this.changeAnimationStrategy(new window.IdleAnimationStrategy(shipIcons, gamedata.turn));
 
 
@@ -127,7 +133,7 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
 
         //Keyed by hex: the lowest group standing there, the icon that carries its badge, and
         //whether any OTHER group is present (which is the only thing that earns a '+').
-        let byHex: Any = {};
+        let byHex: Record<string, NotMovedHexEntry> = {};
 
         pending.forEach(function (this: MovementPhaseStrategy, ship: Ship) {
             let icon = this.shipIconContainer.getByShip(ship);
@@ -166,7 +172,7 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
         }, this);
 
         Object.keys(byHex).forEach(function (key) {
-            let entry = byHex[key];
+            let entry = byHex[key] as NotMovedHexEntry; // a key of byHex
             entry.icon.setIniOrderLabel(entry.group + (entry.mixed ? '+' : ''));
         });
     };
@@ -230,8 +236,8 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
         this.showShipTooltip(ship, payload, menu, false);
     };
 
-    MovementPhaseStrategy.prototype.showShipTooltip = function (this: MovementPhaseStrategy, ships: Any, payload: BoardPayload, menu: Any, hide: Any, ballisticsMenu: Any) {
-        ships = [].concat(ships);
+    MovementPhaseStrategy.prototype.showShipTooltip = function (this: MovementPhaseStrategy, ships, payload, menu, hide, ballisticsMenu) { // params typed by PhaseStrategy.showShipTooltip
+        ships = ([] as Ship[]).concat(ships);
 
         if (this.selectedShip && this.shipThrustUIState) {
             return;
@@ -240,7 +246,7 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
         window.PhaseStrategy.prototype.showShipTooltip.call(this, ships, payload, menu, hide, ballisticsMenu);
     };
 
-    MovementPhaseStrategy.prototype.onAssignThrust = function (this: MovementPhaseStrategy, payload: Any) {
+    MovementPhaseStrategy.prototype.onAssignThrust = function (this: MovementPhaseStrategy, payload: AssignThrustPayload) {
         if (payload === false) {
             this.uiManager.hideShipThrustUI();
             this.shipThrustUIState = null;
@@ -316,7 +322,7 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
             this.gamedata.hideCommitButton();
         }
 
-        this.onClickCallbacks = this.onClickCallbacks.filter(function (callback: Any) {
+        this.onClickCallbacks = this.onClickCallbacks.filter(function (callback) {
             return callback();
         });
 

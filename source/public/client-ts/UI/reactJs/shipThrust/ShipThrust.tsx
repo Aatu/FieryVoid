@@ -11,7 +11,7 @@ import type { MovementEntry } from "../../../types/entries";
    port, starboard; null = direction not involved. */
 type ThrustArray = Array<number | null>;
 
-interface ShipThrustProps {
+export interface ShipThrustProps {
     ship: Ship;
     position: { x: number; y: number };
     rotation: number;

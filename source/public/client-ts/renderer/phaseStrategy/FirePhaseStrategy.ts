@@ -14,13 +14,13 @@ import type { ShipTooltipMenu } from '../../UI/shipTooltipMenu';
 import type { BoardPayload, SystemPayload } from '../../types/events';
 
 /** WeaponSelected (weaponManager.selectWeapon). */
-interface WeaponSelectedPayload {
+export interface WeaponSelectedPayload {
     ship: Ship;
     weapon: Weapon;
 }
 
 /** Show/RemoveTargetedHexagonInArc (gravitic, customEscalation, particle): a system's move-range hexagon around its target. */
-interface TargetedHexagonPayload {
+export interface TargetedHexagonPayload {
     shooter: Ship; // Show only
     target: Ship;
     system: ShipSystem & { moveDistance: number }; // moveDistance: read when no size is given (no emitter gives one)

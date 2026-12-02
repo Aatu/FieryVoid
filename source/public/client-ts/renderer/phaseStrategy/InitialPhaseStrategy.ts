@@ -9,24 +9,23 @@ import type { ShipSystem } from '../../model/shipSystem';
 import type { GameData } from '../../types/gamedata';
 import type { Ship } from '../../model/ship';
 import type { BoardPayload, SystemPayload } from '../../types/events';
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
+import type { WeaponSelectedPayload } from './FirePhaseStrategy';
+import type { ShipTooltipMenu } from '../../UI/shipTooltipMenu';
 
 export interface InitialPhaseStrategy extends PhaseStrategy {
-    lastClickedShipId: Any;
-    onWeaponSelected(payload: Any): void;
-    onSystemTargeted(payload: Any): void;
+    lastClickedShipId: number; // -1: none
+    onWeaponSelected(payload: WeaponSelectedPayload): void;
+    onSystemTargeted(payload: SystemPayload): void;
 }
 
 export interface InitialPhaseStrategyConstructor {
-    new (...args: Any[]): InitialPhaseStrategy;
+    new (coordinateConverter: Window['coordinateConverter']): InitialPhaseStrategy;
     prototype: InitialPhaseStrategy;
 }
 
 export function createInitialPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstructor): InitialPhaseStrategyConstructor {
 
-    const InitialPhaseStrategy = function InitialPhaseStrategy(this: InitialPhaseStrategy, coordinateConverter: Any) {
+    const InitialPhaseStrategy = function InitialPhaseStrategy(this: InitialPhaseStrategy, coordinateConverter: Window['coordinateConverter']) {
         window.PhaseStrategy.call(this, coordinateConverter);
     } as unknown as InitialPhaseStrategyConstructor;
 
@@ -45,7 +44,7 @@ export function createInitialPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
         }
     };
 
-    InitialPhaseStrategy.prototype.activate = function (this: InitialPhaseStrategy, shipIcons: Any, ewIconContainer: Any, ballisticIconContainer: Any, gamedata: GameData, webglScene: Any, shipWindowManager: Any) {
+    InitialPhaseStrategy.prototype.activate = function (this: InitialPhaseStrategy, shipIcons, ewIconContainer, ballisticIconContainer, gamedata, webglScene, shipWindowManager) { // params typed by PhaseStrategy.activate
         window.shipManager.power.repeatLastTurnPower();
         //WALKERS §3.18 (Stage 20): an abduction that took hold last turn is re-declared. After the power
         //copy on purpose - a drive left offline must read offline - and before the icons and windows draw.
@@ -142,7 +141,7 @@ export function createInitialPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
     //New version that allows targeting of allies when friendly fire option active - DK
     InitialPhaseStrategy.prototype.selectShip = function (this: InitialPhaseStrategy, ship: Ship, payload: BoardPayload) {
         let position = this.coordinateConverter.fromGameToHex(this.shipIconContainer.getByShip(ship).getPosition());
-        let menu: Any; // `var` in legacy: assigned below before its declarations in the if/else, used after them
+        let menu: ShipTooltipMenu | undefined; // `var` in legacy: assigned below before its declarations in the if/else, used after them
 
         //Method to double click to instant own ships always, or single select and get EW/Firing Menus for ELINTs, Hex Weapons and alliedEW weapons 
         if (this.lastClickedShipId === ship.id && window.gamedata.isMyShip(ship) && this.selectedShip !== ship) {
@@ -174,7 +173,7 @@ export function createInitialPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
 
             menu = new window.ShipTooltipInitialOrdersMenu(this.selectedShip, ship, this.gamedata.turn, position);
             menu.addButton("selectShip",
-                function (this: InitialPhaseStrategy) {
+                function (this: ShipTooltipMenu) { // called with the menu as `this` (its selectedShip, the same ship)
                     return this.selectedShip !== ship;
                 },
                 function (this: InitialPhaseStrategy) {
@@ -191,16 +190,16 @@ export function createInitialPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
             this.showShipEW(this.selectedShip);
         }
 
-        if (!window.gamedata.showLoS) this.showShipTooltip(ship, payload, menu, false);
+        if (!window.gamedata.showLoS) this.showShipTooltip(ship, payload, menu as ShipTooltipMenu, false); // TYPE-ODDITY: undefined when no branch above built a menu (an enemy clicked with nothing special selected)
     };
 
 
-    InitialPhaseStrategy.prototype.deselectShip = function (this: InitialPhaseStrategy, ship: Ship, keepWeapons: Any) {
+    InitialPhaseStrategy.prototype.deselectShip = function (this: InitialPhaseStrategy, ship: Ship, keepWeapons?: boolean) {
         window.PhaseStrategy.prototype.deselectShip.call(this, ship, keepWeapons);
         this.hideShipEW(ship);
     };
 
-    InitialPhaseStrategy.prototype.onMouseOutShips = function (this: InitialPhaseStrategy, ships: Any) {
+    InitialPhaseStrategy.prototype.onMouseOutShips = function (this: InitialPhaseStrategy, ships) { // params typed by PhaseStrategy.onMouseOutShips
         window.PhaseStrategy.prototype.onMouseOutShips.call(this, ships);
         if (this.selectedShip) {
             this.showShipEW(this.selectedShip);
@@ -243,7 +242,7 @@ export function createInitialPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
         this.replayUI = new window.ReplayUI().activate();
     };
 
-    InitialPhaseStrategy.prototype.onWeaponSelected = function (this: InitialPhaseStrategy, payload: Any) {
+    InitialPhaseStrategy.prototype.onWeaponSelected = function (this: InitialPhaseStrategy, payload: WeaponSelectedPayload) {
         let ship = payload.ship;
         let weapon = payload.weapon;
 
@@ -269,7 +268,7 @@ export function createInitialPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
         if (window.ReinforcementEntry && typeof window.ReinforcementEntry.refreshMenu === 'function') window.ReinforcementEntry.refreshMenu();
     };
 
-    InitialPhaseStrategy.prototype.onSystemTargeted = function (this: InitialPhaseStrategy, payload: Any) { //25.11.23 - Added onSystemTargeted here to allow Called Shots in Initial Orders phase e.g. Limpet Bore.
+    InitialPhaseStrategy.prototype.onSystemTargeted = function (this: InitialPhaseStrategy, payload: SystemPayload) { //25.11.23 - Added onSystemTargeted here to allow Called Shots in Initial Orders phase e.g. Limpet Bore.
         let ship = payload.ship;
         let system = payload.system;
 
