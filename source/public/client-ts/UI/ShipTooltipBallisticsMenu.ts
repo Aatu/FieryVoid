@@ -5,6 +5,7 @@ import type { BallisticGroup, FireOrder, IncomingBallistic } from '../types/entr
 import type { Ship } from '../model/ship';
 import { firstOf, itemAt, items, valueAt } from '../model/accessors';
 import type { ShipIconContainer } from '../renderer/icon/ShipIconContainer';
+import type { HitChanceDetail, HitChanceModifier, HitChanceResult } from '../weaponManager';
 
 /** A shooter's heading in the ballistics list and the group keys under it (renderTo). */
 interface BallisticShooterEntry {
@@ -20,10 +21,10 @@ export interface ShipTooltipBallisticsMenu {
     selectedShip: Ship; // TYPE-ODDITY: undefined when PhaseStrategy builds the menu without a selection (allowIntercept false)
     expandedGroups: Record<string, boolean>; // the open groups, by group key
     renderShip?: Ship; // set by renderTo
-    renderElement?: Any; // set by renderTo: the tooltip's element
+    renderElement?: JQuery<HTMLElement>; // set by renderTo: the tooltip's element
     canOfferIntercept(): boolean;
     refresh(): void;
-    renderTo(ship: Ship, element: Any): void;
+    renderTo(ship: Ship, element: JQuery<HTMLElement>): void;
     [member: string]: Any;
 }
 
@@ -171,7 +172,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
         this.renderTo(this.renderShip, this.renderElement);
     };
 
-    ShipTooltipBallisticsMenu.prototype.renderTo = function (this: ShipTooltipBallisticsMenu, ship: Ship, element: Any) {
+    ShipTooltipBallisticsMenu.prototype.renderTo = function (this: ShipTooltipBallisticsMenu, ship: Ship, element: JQuery<HTMLElement>) {
         this.renderShip = ship;
         this.renderElement = element;
 
@@ -265,10 +266,10 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
                 // biggest single term in the goal - is resolved against the wrong bearing, so the
                 // tooltip disagrees with what the server rolls against (HOMING_MISSILE_PLAN.md).
                 let ballTarget = window.gamedata.getShip(ball.fireOrder.targetid);
-                let hitChanceResult: Any = window.weaponManager.calculateHitChange(ball.shooter, ballTarget, ball.weapon, undefined, ball.fireOrder);
+                let hitChanceResult: HitChanceResult = window.weaponManager.calculateHitChange(ball.shooter, ballTarget, ball.weapon, undefined, ball.fireOrder);
 
                 // Build hitchance list manually, based on number of ballistics.
-                /*let hitchanceList: Any[] = [];
+                /*let hitchanceList: number[] = [];
                 for (let i = 0; i < ballistics.length; i++) {
                     if(ball.weapon.id == ballistics[i].fireOrder.weaponid && ball.shooter.id == ballistics[i].fireOrder.shooterid){
                         let hc = ballistics[i].fireOrder.chance ?? ballistics[i].fireOrder.needed;
@@ -276,7 +277,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
                     }
                 }
                 */
-                let hitchanceLists: Any = {};   // { firingMode: [hc, hc, ...] }
+                let hitchanceLists: Record<string, number[]> = {};   // { firingMode: [hc, hc, ...] }
                 for (const b of items(ballistics)) {
 
                     if (ball.weapon.id === b.fireOrder.weaponid &&
@@ -290,7 +291,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
                             hitchanceLists[mode] = [];
                         }
                         // Push the hit chance into the array for this firing mode
-                        hitchanceLists[mode].push(hc);
+                        (hitchanceLists[mode] as number[]).push(hc); // created just above
                     }
                 }
 
@@ -318,15 +319,15 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
                     let liveSplitD20 = 0;
                     if (hitChanceResult._otherDetail) {
                         for (let d = 0; d < hitChanceResult._otherDetail.length; d++) {
-                            if (hitChanceResult._otherDetail[d].label === 'Weapon Special') {
-                                liveSplitD20 = hitChanceResult._otherDetail[d].value;
+                            if ((hitChanceResult._otherDetail[d] as HitChanceDetail).label === 'Weapon Special') { // d < length
+                                liveSplitD20 = (hitChanceResult._otherDetail[d] as HitChanceDetail).value;
                                 break;
                             }
                         }
                     }
-                    let otherMod: Any = null;
+                    let otherMod: HitChanceModifier | null = null;
                     for (let mI = 0; mI < hitChanceResult.modifiers.length; mI++) {
-                        if (hitChanceResult.modifiers[mI].key === 'other') { otherMod = hitChanceResult.modifiers[mI]; break; }
+                        if ((hitChanceResult.modifiers[mI] as HitChanceModifier).key === 'other') { otherMod = hitChanceResult.modifiers[mI] as HitChanceModifier; break; } // mI < length
                     }
                     let nonSplitD20 = (otherMod ? otherMod.value : 0) - liveSplitD20;
 
@@ -342,7 +343,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
                         if (otherMod) hitChanceResult.modifiers.splice(hitChanceResult.modifiers.indexOf(otherMod), 1);
                     } else {
                         if (!otherMod) {
-                            otherMod = { key: 'other', label: 'Other' };
+                            otherMod = { key: 'other', label: 'Other' } as HitChanceModifier; // TYPE-ODDITY: value is set just below
                             hitChanceResult.modifiers.push(otherMod);
                         }
                         otherMod.value = otherHigh;
@@ -630,10 +631,10 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
        again at CLICK time and declares on that: the row is re-rendered whenever the weapon
        selection changes (PhaseStrategy.onSystemDataChanged), but a row that has gone stale for any
        other reason must still do the right thing rather than fire on an answer minutes old. */
-    function makeInterceptable(this: ShipTooltipBallisticsMenu, $hitchance: JQuery<HTMLElement>, ready: boolean | undefined, member: IncomingBallistic, declare?: Any) {
+    function makeInterceptable(this: ShipTooltipBallisticsMenu, $hitchance: JQuery<HTMLElement>, ready: boolean | undefined, member: IncomingBallistic, declare: (this: ShipTooltipBallisticsMenu) => void) {
         if (ready) $hitchance.addClass('intercept-ready');
 
-        $hitchance.on('click', function (this: ShipTooltipBallisticsMenu, e: Any) {
+        $hitchance.on('click', function (this: ShipTooltipBallisticsMenu, e: JQuery.ClickEvent) {
             e.stopPropagation();
             if (window.weaponManager.getInterceptDisabledReason(this.selectedShip, member) === null) {
                 declare.call(this);
@@ -657,7 +658,7 @@ export function createShipTooltipBallisticsMenu(): ShipTooltipBallisticsMenuCons
         expand.html(this.expandedGroups[groupKey] ? '&#9660;' : '&#9654;')
             .addClass('ballexpand-active')
             .attr('title', this.expandedGroups[groupKey] ? 'Collapse' : 'Show individual shots')
-            .on('click', function (this: ShipTooltipBallisticsMenu, e: Any) {
+            .on('click', function (this: ShipTooltipBallisticsMenu, e: JQuery.ClickEvent) {
                 e.stopPropagation();
                 this.expandedGroups[groupKey] = !this.expandedGroups[groupKey];
                 this.refresh();

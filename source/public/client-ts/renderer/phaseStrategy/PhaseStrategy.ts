@@ -6,6 +6,7 @@
 // legacy source with types added, `var` -> `let`, and the client globals it names read from window at call
 // time. The generated interface lists its fields and methods; tightening those types is later work.
 import { mathlib } from '../../mathlib';
+import type { VortexFacingPending } from '../../UI/vortexFacing';
 import type { HexCoord, Point } from '../../types/geometry';
 import type { Offset } from '../../model/hexagon/Offset';
 import type { Ship } from '../../model/ship';
@@ -137,8 +138,8 @@ export interface PhaseStrategy {
     repositionSelectFromShips(): boolean;
     repositionTooltip(): boolean;
     positionMovementUI(): boolean;
-    onVortexFacingRequested(payload: Any): void; // provisional: vortexFacing's pending transaction (still Any in UI/vortexFacing.ts)
-    hideVortexFacingUI(pending: Any): void;
+    onVortexFacingRequested(payload: VortexFacingPending): void;
+    hideVortexFacingUI(pending: VortexFacingPending): void;
     positionVortexFacingUI(): boolean;
     onGateSignalRequested(payload: GateSignalPending): void;
     hideGateSignalUI(pending: GateSignalPending): void;
@@ -1547,7 +1548,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
        and run BEFORE the click is dispatched to onHexClicked, so a click that opens a NEW
        declaration first discards the pending one, and the callback pushed here lands on the fresh
        array and survives to the next click. */
-    PhaseStrategy.prototype.onVortexFacingRequested = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onVortexFacingRequested = function (this: PhaseStrategy, payload: VortexFacingPending) {
         /* CLOSE THE TOOLTIP THAT LAUNCHED THIS, exactly as onGateSignalRequested does below and for
            the same reason (user request 2026-08-24). The declaration can be started from the "Target
            selected weapons on hexagon" button in a ship tooltip, and that tooltip is anchored to a
@@ -1564,7 +1565,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     //Token-matched (like hideShipTooltip): by the time this fires the transaction may already have
     //been closed by OK, or replaced by a newer one that must not be torn down by the old click.
     //Returns undefined so onClickCallbacks filters it out - it is a one-shot.
-    PhaseStrategy.prototype.hideVortexFacingUI = function (this: PhaseStrategy, pending: Any) {
+    PhaseStrategy.prototype.hideVortexFacingUI = function (this: PhaseStrategy, pending: VortexFacingPending) {
         if (window.UI.vortexFacing.isOpenFor(pending)) {
             window.UI.vortexFacing.close();
         }

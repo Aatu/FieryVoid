@@ -12,9 +12,8 @@ import type { ShipIcon } from './ShipIcon';
 import type { IconMovement } from '../../types/entries';
 import { valueAt } from '../../model/accessors';
 import type { Offset } from '../../model/hexagon/Offset';
+import type { CoordinateConverter } from '../../lib/coordinateConverter';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
 
 /* Icons used to be scaled down below zoom 0.5 (scale = 2 * zoom) so a ship held a constant size
    on screen however far you zoomed in. The cost was that it decoupled the ship from the grid: at
@@ -31,10 +30,10 @@ const ICON_SCALE_FOLLOWS_ZOOM: boolean = false;
 export class ShipIconContainer {
     declare iconsAsObject: Record<string, ShipIcon>;
     declare iconsAsArray: ShipIcon[];
-    declare coordinateConverter: Any;
+    declare coordinateConverter: CoordinateConverter;
     declare scene: ThreeObject;
 
-    constructor(coordinateConverter: Any, scene: ThreeObject) {
+    constructor(coordinateConverter: CoordinateConverter, scene: ThreeObject) {
         this.iconsAsObject = {};
         this.iconsAsArray = [];
         this.coordinateConverter = coordinateConverter;
@@ -54,7 +53,7 @@ export class ShipIconContainer {
     }
 
     onEvent(name: string, payload: unknown): void {
-        const target = (this as Any)['on' + name];
+        const target = (this as unknown as Record<string, unknown>)['on' + name];
         if (target && typeof target === 'function') {
             target.call(this, payload);
         }
@@ -79,17 +78,17 @@ export class ShipIconContainer {
         return valueAt(this.iconsAsObject, shipId as string);
     }
 
-    getIconsInProximity(payload: { hex: Any; game: Point }): Any[] {
+    getIconsInProximity(payload: { hex: Offset; game: Point }): ShipIcon[] {
         const hexHeight = this.coordinateConverter.getHexHeightViewport();
         const distance = hexHeight / 10;
 
-        let icons: Any[] = [];
+        let icons: ShipIcon[] = [];
 
         if (distance < 30) {
 
             icons = this.getIconsInSameHex(payload.hex);
         } else {
-            let closest: Any = null;
+            let closest: ShipIcon | null = null;
             let closestDistance: number | null = null;
 
             this.iconsAsArray.forEach(function (shipIcon) {
@@ -107,13 +106,13 @@ export class ShipIconContainer {
         return icons;
     }
 
-    getIconsInSameHex(hex: Any): Any[] {
+    getIconsInSameHex(hex: Offset): ShipIcon[] {
         return this.iconsAsArray.filter(function (this: ShipIconContainer, shipIcon) {
             return this.coordinateConverter.fromGameToHex(shipIcon.getPosition()).equals(hex);
         }, this);
     }
 
-    getFinalMovementInSameHex(hex: Offset): Any[] {
+    getFinalMovementInSameHex(hex: Offset): ShipIcon[] {
         return this.iconsAsArray.filter(function (shipIcon) {
             return !window.shipManager.isDestroyed(shipIcon.ship) && shipIcon.getLastMovement().position.equals(hex);
         }, this);
@@ -202,7 +201,7 @@ legacyPrototype(ShipIconContainer, [
     'positionAndFaceShip', 'setAllSelected', 'getHexOffset'
 ]);
 
-function setShips(this: ShipIconContainer, ships: Any[]): void {
+function setShips(this: ShipIconContainer, ships: Ship[]): void {
     ships.forEach(function (this: ShipIconContainer, ship: Ship) {
         if (!this.hasIcon(ship.id)) {
             const icon = createIcon(ship, this.scene);
@@ -230,7 +229,7 @@ function getCurrentZoom(): number {
 
 // Single source of truth for the per-zoom icon uniforms, shared by onZoomEvent
 // (all icons) and setShips (a single freshly-created icon).
-function applyZoomToIcon(this: ShipIconContainer, icon: Any, zoom: number): void {
+function applyZoomToIcon(this: ShipIconContainer, icon: ShipIcon, zoom: number): void {
     // Set unconditionally. The old code only assigned inside the zoom <= 0.5 branch and never
     // restored it, so a deep zoom-in left icons shrunk at every zoom after it - it only looked
     // right because the zoom animation steps through the 0.5 boundary on the way back out and
@@ -256,7 +255,7 @@ function buildShipArray(this: ShipIconContainer): void {
     }, this);
 }
 
-function createIcon(ship: Ship, scene: ThreeObject): Any {
+function createIcon(ship: Ship, scene: ThreeObject): ShipIcon {
     if (ship.flight) {
         //TODO: not the best place to create SCS
         return new window.FlightIcon(ship, scene);

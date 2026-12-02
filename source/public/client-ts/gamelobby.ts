@@ -3456,7 +3456,6 @@ return {
 			isPrivate: isPrivate
 		})));
 
-		// @ts-expect-error -- legacy passes one argument (options is optional in practice)
 		let facts = window.scenarioCard.render(scenarioRaw);
 		if (facts) window.$("#lbScenarioFacts").html(facts);
 	},

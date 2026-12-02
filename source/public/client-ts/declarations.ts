@@ -1,6 +1,7 @@
 import { getSystemArray, getSystemAt } from './model/accessors';
 import type { Ship } from './model/ship';
 import type { Slot } from './types/gamedata';
+type RuleTag = { kind: string; text: string }; // scenarioCard.ruleChips entry
 // Port of client/declarations.js (published as window.declarations on game.php).
 //
 // One object literal, as in the legacy file, same keys and order; createDeclarations() builds a fresh one
@@ -622,7 +623,7 @@ return {
     if (tags.length) {
       for (let i = 0; i < tags.length; i++) {
         //Escaped: a Terrain Map chip carries the creator's template name.
-        html += '<span class="fv-tag fv-tag--' + tags[i].kind + '">' + window.scenarioCard.escapeHtml(tags[i].text) + '</span>';
+        html += '<span class="fv-tag fv-tag--' + (tags[i] as RuleTag).kind + '">' + window.scenarioCard.escapeHtml((tags[i] as RuleTag).text) + '</span>'; // i < length
       }
     } else {
       html += '<span class="fv-tag">Standard</span>';

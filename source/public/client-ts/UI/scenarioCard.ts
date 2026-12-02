@@ -29,6 +29,32 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+import type { GameRules } from "../types/gamedata";
+
+/** One FIELDS entry: a scenario key, its labels and (optionally) its choices and companion keys. */
+interface ScenarioField {
+    key: string;
+    label: string;
+    factLabel: string;
+    options?: string[];
+    otherKey?: string;
+    pointsKey?: string;
+    omitNone?: boolean;
+    multiline?: boolean;
+    wide?: boolean;
+    help?: string;
+}
+
+/** normalise()'s answer: the version and every known key as a trimmed string. */
+type ScenarioData = { v: number; [key: string]: string | number };
+
+interface RuleChip { kind: string; text: string }
+
+interface RuleChipOptions {
+    isPrivate?: boolean;
+    unlimitedPoints?: boolean;
+    inServiceDate?: number | string | null;
+}
 
 export function createScenarioCard() {
     return {
@@ -37,7 +63,7 @@ export function createScenarioCard() {
     //before the field existed simply has no value for it, and render() skips empty facts.
     VERSION: 1,
 
-    FIELDS: [
+    FIELDS: <ScenarioField[]>[
         {
             key: "tier", label: "Expected Power Level", factLabel: "Tier",
             options: ["Any", "Tier 1", "Tier 2", "Tier 3", "Ancient", "Other"],
@@ -86,7 +112,7 @@ export function createScenarioCard() {
 
     //Every key a stored scenario may carry, in FIELDS order.
     storedKeys: function storedKeys() {
-        let keys: Any[] = [];
+        let keys: string[] = [];
         window.scenarioCard.FIELDS.forEach(function (field) {
             keys.push(field.key);
             if (field.otherKey) keys.push(field.otherKey);
@@ -105,8 +131,8 @@ export function createScenarioCard() {
      * becomes 12 - which no amount of client-side care undoes. The server side's answer is to
      * publish the column as raw JSON text; see db/createGameRedesign.sql.)
      */
-    normalise: function normalise(raw: Any) {
-        let data = raw;
+    normalise: function normalise(raw: unknown): ScenarioData | null {
+        let data: Any = raw; // TYPE-ODDITY: a JSON string, a parsed object, or nothing; parsed in place
         if (typeof data === "string") {
             if (data.trim() === "") return null;
             try {
@@ -117,8 +143,8 @@ export function createScenarioCard() {
         }
         if (!data || typeof data !== "object" || Array.isArray(data)) return null;
 
-        let clean: Any = { v: Number(data.v) || window.scenarioCard.VERSION };
-        window.scenarioCard.storedKeys().forEach(function (key: Any) {
+        let clean: ScenarioData = { v: Number(data.v) || window.scenarioCard.VERSION };
+        window.scenarioCard.storedKeys().forEach(function (key: string) {
             if (data[key] != null) clean[key] = String(data[key]).trim();
         });
         return clean;
@@ -126,10 +152,10 @@ export function createScenarioCard() {
 
     //The text a fact card shows for one field: an "Other" or "Up to X points" choice is replaced
     //by what the creator typed for it, and left as the bare option when they typed nothing.
-    factValue: function factValue(field: Any, data: Any) {
-        let value = data[field.key] || "";
+    factValue: function factValue(field: ScenarioField, data: ScenarioData): string {
+        let value = (data[field.key] || "") as string; // stored keys are strings (normalise)
         if (field.otherKey && value === "Other" && data[field.otherKey]) {
-            return data[field.otherKey];
+            return data[field.otherKey] as string;
         }
         if (field.pointsKey && value === "Up to X points" && data[field.pointsKey]) {
             return "Up to " + data[field.pointsKey] + " pts";
@@ -145,7 +171,7 @@ export function createScenarioCard() {
      * options.plain: drop each fact's own card chrome, for a grid that already sits INSIDE a card
      * (the wizard's Summary step). The Gamelobby panel uses the default carded grid.
      */
-    render: function render(raw: Any, options: Any) {
+    render: function render(raw: unknown, options?: { plain?: boolean }) {
         let data = window.scenarioCard.normalise(raw);
         if (!data) return "";
 
@@ -186,11 +212,11 @@ export function createScenarioCard() {
      * movement green, reinforcements cyan, mines purple, private yellow (the Load a Fleet menu's
      * private padlock), anything else the page's blue.
      */
-    ruleChips: function ruleChips(rules: Any, options: Any) {
-        let r = rules || {};
-        let chips: Any[] = [];
+    ruleChips: function ruleChips(rules: GameRules | null | undefined, options?: RuleChipOptions): RuleChip[] {
+        let r: GameRules = rules || {};
+        let chips: RuleChip[] = [];
         let add = function (kind: string, text: string) { chips.push({ kind: kind, text: text }); };
-        let count = function (value: Any) { return Math.max(0, parseInt(value, 10) || 0); };
+        let count = function (value: unknown) { return Math.max(0, parseInt(value as string, 10) || 0); }; // a number or a numeric string (JSON_NUMERIC_CHECK)
 
         if (options && options.isPrivate) add("private", "Private Game");
         if (r.ladder) add("ladder", "Ladder Game");
@@ -199,7 +225,7 @@ export function createScenarioCard() {
         if (r.allowMines) add("mines", "Mines Allowed");
         if (r.allowReinforcements) add("reinforcements", "Reinforcements Allowed");
         if (r.desperate != null) {
-            let teams = parseInt(r.desperate, 10);
+            let teams = parseInt(r.desperate as unknown as string, 10); // a number here, parseInt kept as legacy
             add("rule", "Desperate Scenario (" + (teams === 1 ? "Team 1" : teams === 2 ? "Team 2" : "Both teams") + ")");
         }
         if (r.friendlyFire) add("rule", "Friendly Fire");
@@ -212,9 +238,9 @@ export function createScenarioCard() {
         let terrain = [];
         if (count(r.asteroids) > 0) terrain.push("Asteroids (" + count(r.asteroids) + ")");
         if (r.moons) {
-            let moons = [["small", "Small"], ["medium", "Medium"], ["large", "Large"]]
-                .filter(function (size: Any) { return count(r.moons[size[0]]) > 0; })
-                .map(function (size: Any) { return count(r.moons[size[0]]) + " " + size[1]; });
+            let moons = ([["small", "Small"], ["medium", "Medium"], ["large", "Large"]] as [string, string][])
+                .filter(function (size: [string, string]) { return count(r.moons[size[0]]) > 0; })
+                .map(function (size: [string, string]) { return count(r.moons[size[0]]) + " " + size[1]; });
             if (moons.length) terrain.push("Moons (" + moons.join(", ") + ")");
         }
         if (r.dustAndMeteors) {
@@ -254,19 +280,19 @@ export function createScenarioCard() {
     },
 
     //ruleChips() as the <li>s of a .fv-rule-chips list; one dashed "No optional rules" when empty.
-    renderRuleChips: function renderRuleChips(chips: Any) {
+    renderRuleChips: function renderRuleChips(chips: RuleChip[] | null | undefined) {
         if (!chips || !chips.length) {
             return '<li class="fv-rule-chip fv-rule-chip--none">No optional rules</li>';
         }
-        return chips.map(function (chip: Any) {
+        return chips.map(function (chip: RuleChip) {
             return '<li class="fv-rule-chip fv-rule-chip--' + chip.kind + '">' + window.scenarioCard.escapeHtml(chip.text) + "</li>";
         }).join("");
     },
 
     //Same as games.js's escapeHtml - that file is not loaded on either page that uses this one.
-    escapeHtml: function escapeHtml(value: Any) {
+    escapeHtml: function escapeHtml(value: unknown) {
         return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
-            return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" } as Any)[c];
+            return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" } as Record<string, string>)[c] as string; // c is one of the five the regex matched
         });
     }
 };

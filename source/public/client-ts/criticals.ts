@@ -12,12 +12,11 @@ import type { CriticalEntry } from './types/entries';
 import { getSystemAt, valuesOf } from './model/accessors';
 import type { Ship } from './model/ship';
 import type { Fighter, ShipSystem } from './model/shipSystem';
-type Any = any;
 
 export function createShipCriticals() {
     return {
 
-    hasCritical: function hasCritical(system: ShipSystem, name: Any): number {
+    hasCritical: function hasCritical(system: ShipSystem, name: string): number {
 		return window.shipManager.criticals.countCriticalOnTurn(system,name,window.gamedata.turn);
 		/*
         var amount = 0;
@@ -31,7 +30,7 @@ export function createShipCriticals() {
 		*/
     },	
 
-    countCriticalOnTurn: function countCriticalOnTurn(system: ShipSystem, name?: Any, turn?: Any) {
+    countCriticalOnTurn: function countCriticalOnTurn(system: ShipSystem, name: string, turn: number) {
         let amount = 0;
         for (const crit of valuesOf(system.criticals)) {
             if (crit.phpclass == name && 
@@ -44,7 +43,7 @@ export function createShipCriticals() {
         return amount;
     },
 
-    hasCriticalOnTurn: function hasCriticalOnTurn(system: ShipSystem, name?: Any, turn?: Any) {
+    hasCriticalOnTurn: function hasCriticalOnTurn(system: ShipSystem, name: string, turn: number) {
         for (const crit of valuesOf(system.criticals)) {
             if (crit.phpclass == name && 
 			  //crit.turn == turn
@@ -57,7 +56,7 @@ export function createShipCriticals() {
     },
 
     //Called by CombatLog to see if damage has caused a critical hit
-    sufferedCritThisTurn: function sufferedCritThisTurn(system: ShipSystem, turn: Any) {
+    sufferedCritThisTurn: function sufferedCritThisTurn(system: ShipSystem, turn: number) {
         for (const crit of valuesOf(system.criticals)) {
             if (crit.turn == turn){ //Could also add a check to exempt some crit types if they are causing confusion in Log
                 return true;
@@ -67,7 +66,7 @@ export function createShipCriticals() {
     },
 
 
-    getCritical: function getCritical(system: ShipSystem, name: Any) {
+    getCritical: function getCritical(system: ShipSystem, name: string) {
         for (const crit of valuesOf(system.criticals)) {
             if ((crit.phpclass == name) && ( (crit.turn <= window.gamedata.turn) && ( (crit.turnend == 0) || (crit.turnend >= window.gamedata.turn) ) ) ) return crit;
         }
@@ -76,8 +75,8 @@ export function createShipCriticals() {
     },
 	
 	/*gets all CURRENT criticals*/
-	getAllCriticals: function getAllCriticals(system: ShipSystem, turn: Any = window.gamedata.turn) {
-		let critArray = Array();
+	getAllCriticals: function getAllCriticals(system: ShipSystem, turn: number = window.gamedata.turn) {
+		let critArray: CriticalEntry[] = Array();
         for (const crit of valuesOf(system.criticals)) {
             if ( (crit.turn <= turn) && ( (crit.turnend == 0) || (crit.turnend >= turn) ) ) {
 				critArray.push(crit);
@@ -103,7 +102,7 @@ export function createShipCriticals() {
     hasCriticalsIcon: function hasCriticalsIcon(system: ShipSystem) {
         //return system.criticals.length > 0;
         for (const crit of valuesOf(system.criticals)) {
-            if ( (crit.turn <= window.gamedata.turn) && (( (crit.turnend == 0) || (crit.turnend >= window.gamedata.turn) ) as Any) & (!crit.forInfo as Any) )
+            if ( (crit.turn <= window.gamedata.turn) && (( (crit.turnend == 0) || (crit.turnend >= window.gamedata.turn) ) as unknown as number) & (!crit.forInfo as unknown as number) ) // TYPE-ODDITY: bitwise & on two booleans (0 or 1)
 			{
                 return true;
             }
@@ -118,7 +117,7 @@ export function createShipCriticals() {
     //  excludeForInfo mirrors hasCriticalsIcon vs hasCriticals: the SystemIcon
     //  ignores forInfo criticals when colouring, the fighter healthbar does not,
     //  so the "only critical" test must consider the same set that turns it orange.
-    hasOnlyCritical: function hasOnlyCritical(system: ShipSystem, name: Any, excludeForInfo?: Any) {
+    hasOnlyCritical: function hasOnlyCritical(system: ShipSystem, name: string, excludeForInfo?: boolean) {
         let found = false;
         for (const crit of valuesOf(system.criticals)) {
             let active = (crit.turn <= window.gamedata.turn) && ((crit.turnend == 0) || (crit.turnend >= window.gamedata.turn));
@@ -130,7 +129,7 @@ export function createShipCriticals() {
         return found;
     },
 
-    hasCriticalInAnySystem: function hasCriticalInAnySystem(ship: Ship, name: Any) {
+    hasCriticalInAnySystem: function hasCriticalInAnySystem(ship: Ship, name: string) {
         let amount = 0;
         for (const system of valuesOf(ship.systems)) {
 			amount += window.shipManager.criticals.countCriticalOnTurn(system, name, window.gamedata.turn);
@@ -184,16 +183,16 @@ export function createShipCriticals() {
         return (flight && flight.flight && flight.systems && getSystemAt(flight, 1)) ? getSystemAt(flight, 1) : null;
     },
 
-    isSampleCraft: function (flight: Ship, craft: Any) {
+    isSampleCraft: function (flight: Ship, craft: ShipSystem | null | undefined) {
         let sample = window.shipManager.criticals.getSampleCraft(flight);
-        return Boolean(sample && craft) && String((sample as ShipSystem).id) === String(craft.id); // Boolean() hides the null check from narrowing
+        return Boolean(sample && craft) && String((sample as ShipSystem).id) === String((craft as ShipSystem).id); // Boolean() hides the null check from narrowing
     },
 
     //The effects in force on the whole flight this turn: the sample craft's current crits, less its own state markers.
     getFlightCriticals: function (flight: Ship): CriticalEntry[] {
         let sample = window.shipManager.criticals.getSampleCraft(flight);
         if (!sample) return [];
-        return window.shipManager.criticals.getAllCriticals(sample).filter(function (crit: Any) {
+        return window.shipManager.criticals.getAllCriticals(sample).filter(function (crit: CriticalEntry) {
             return !window.shipManager.criticals.isCraftStateCritical(crit);
         });
     }
