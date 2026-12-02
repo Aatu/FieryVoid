@@ -29,11 +29,11 @@ export interface ShipTooltipMenu {
     extraButtons: MenuButton[];
     currentInfo: string;
     shipTooltip: ShipTooltip | null; // set by renderTo
-    renderTo(parent: Any, shipTooltip: ShipTooltip): void;
+    renderTo(parent: JQuery, shipTooltip: ShipTooltip): void;
     getVisibleButtons(): MenuButton[];
-    bindAction(element: Any, buttonData: MenuButton, shipTooltip: ShipTooltip): void;
-    bindInfo(element: Any, menuElement: Any, info: string): void;
-    getAllButtons(...args: Any[]): Any; // subclasses return their own button lists
+    bindAction(element: JQuery, buttonData: MenuButton, shipTooltip: ShipTooltip): void;
+    bindInfo(element: JQuery, menuElement: JQuery, info: string): void;
+    getAllButtons(): MenuButton<Any>[]; // Any: each subclass returns buttons whose `this` is that subclass
     isEmpty(): boolean;
     addButton(className: string, condition: MenuButton['condition'], action: MenuButton['action'], info: MenuButton['info']): void;
     addLeadingButton(className: string, condition: MenuButton['condition'], action: MenuButton['action'], info: MenuButton['info']): void;
@@ -80,7 +80,7 @@ export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
        Anything without them is drawn as a captioned tile. */
     ShipTooltipMenu.buttons = [{ className: "openSCS", condition: null, action: openSCS, info: "Open ship details", label: "Show ship details", kind: "footer" }];
 
-    ShipTooltipMenu.prototype.renderTo = function (this: ShipTooltipMenu, parent: Any, shipTooltip: ShipTooltip) {
+    ShipTooltipMenu.prototype.renderTo = function (this: ShipTooltipMenu, parent: JQuery, shipTooltip: ShipTooltip) {
 
         //Keep a handle on the tooltip that drew this menu so an ACTION can ask for a redraw.
         //ShipTooltip.update() re-runs every button's condition list, which is the only way a
@@ -137,7 +137,7 @@ export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
     /* Bind one button exactly as renderTo always has: click, right-click max and the 500ms touch
        long press (supportsMaxClick), plus the four touch properties. The ship card binds every
        stepper, tile and button it places through this (SHIP_TOOLTIP_REDESIGN_PLAN.md §5.1). */
-    ShipTooltipMenu.prototype.bindAction = function (this: ShipTooltipMenu, element: Any, buttonData: MenuButton, shipTooltip: ShipTooltip) {
+    ShipTooltipMenu.prototype.bindAction = function (this: ShipTooltipMenu, element: JQuery, buttonData: MenuButton, shipTooltip: ShipTooltip) {
         element.css({
             'touch-action': 'manipulation',
             '-webkit-touch-callout': 'none',
@@ -148,7 +148,7 @@ export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
     };
 
     //The hover line under the buttons: this button's info while the pointer rests on it.
-    ShipTooltipMenu.prototype.bindInfo = function (this: ShipTooltipMenu, element: Any, menuElement: Any, info: string) {
+    ShipTooltipMenu.prototype.bindInfo = function (this: ShipTooltipMenu, element: JQuery, menuElement: JQuery, info: string) {
         element.on('mouseover', getMouseOver.call(this, menuElement, info));
         element.on('mouseout', mouseOut.bind(this, menuElement));
     };
@@ -179,7 +179,7 @@ export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
 
     let LONG_PRESS_MS = 500;
 
-    function bindButton(this: ShipTooltipMenu, element: Any, shipTooltip: ShipTooltip, action: MenuButton['action'], supportsMaxClick?: boolean) {
+    function bindButton(this: ShipTooltipMenu, element: JQuery, shipTooltip: ShipTooltip, action: MenuButton['action'], supportsMaxClick?: boolean) {
         let self = this;
         let longPressTimer: ReturnType<typeof setTimeout> | null = null;
         let suppressNextClick = false;
@@ -191,7 +191,7 @@ export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
             }
         }
 
-        element.on('click', function (event: Any) {
+        element.on('click', function (event: JQuery.TriggeredEvent) {
             if (suppressNextClick) {
                 suppressNextClick = false;
                 event.preventDefault();
@@ -206,7 +206,7 @@ export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
             return;
         }
 
-        element.on('contextmenu', function (event: Any) {
+        element.on('contextmenu', function (event: JQuery.TriggeredEvent) {
             clearLongPress();
             suppressNextClick = false;
             onClick.call(self, shipTooltip, action, true, event);
@@ -222,7 +222,7 @@ export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
             }, LONG_PRESS_MS);
         });
 
-        element.on('touchend', function (event: Any) {
+        element.on('touchend', function (event: JQuery.TriggeredEvent) {
             clearLongPress();
             if (suppressNextClick) {
                 event.preventDefault();
@@ -234,23 +234,23 @@ export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
 
     //The event rides along as a second argument for an action that anchors something to its button (the fighter
     //mission dropdown); every other action ignores it. A long press calls its action with no event.
-    function onClick(this: ShipTooltipMenu, shipTooltip: ShipTooltip, action: MenuButton['action'], isMaxClick: boolean, event: Any) {
+    function onClick(this: ShipTooltipMenu, shipTooltip: ShipTooltip, action: MenuButton['action'], isMaxClick: boolean, event: JQuery.TriggeredEvent) {
         event.preventDefault();
         event.stopPropagation();
         action.call(this, isMaxClick, event);
     }
 
-    function suppressContextMenu(event: Any) {
+    function suppressContextMenu(event: JQuery.TriggeredEvent) {
         event.preventDefault();
         event.stopPropagation();
     }
 
-    function mouseOut(this: ShipTooltipMenu, menu: Any) {
+    function mouseOut(this: ShipTooltipMenu, menu: JQuery) {
         this.currentInfo = "";
         window.jQuery(".info", menu).html("");
     }
 
-    function getMouseOver(this: ShipTooltipMenu, menu: Any, info: string) {
+    function getMouseOver(this: ShipTooltipMenu, menu: JQuery, info: string) {
         return function (this: ShipTooltipMenu) {
             this.currentInfo = info;
             window.jQuery(".info", menu).html(info);

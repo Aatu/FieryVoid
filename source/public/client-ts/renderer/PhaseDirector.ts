@@ -6,35 +6,41 @@
 import { legacyPrototype } from '../legacyCompat';
 import type { GameData } from '../types/gamedata';
 import type { ShipIconContainer } from './icon/ShipIconContainer';
+import type { BallisticIconContainer } from './icon/BallisticIconContainer';
+import type { ShipWindowManager } from './shipWindowManager';
+import type { CoordinateConverter } from '../lib/coordinateConverter';
+import type { EWIconContainer, PhaseStrategy } from './phaseStrategy/PhaseStrategy';
+import type { AnimationStrategy } from './animationStrategy/AnimationStrategy';
+import type { Scene } from 'three';
+import type { webglScene as WebglScene } from './webglScene';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
+type PhaseStrategyClass = new (coordinateConverter: CoordinateConverter) => PhaseStrategy; // any of the window.*PhaseStrategy constructors
 
 export class phaseDirector {
-    declare graphics: Any;
+    declare graphics: Window['graphics'];
     declare shipIconContainer: ShipIconContainer;
-    declare ewIconContainer: Any;
-    declare ballisticIconContainer: Any;
-    declare timeline: Any[];
-    declare animationStrategy: Any;
-    declare phaseStrategy: Any;
-    declare coordinateConverter: Any;
-    declare shipWindowManager: Any;
+    declare ewIconContainer: EWIconContainer; // TYPE-ODDITY: null until init sets it
+    declare ballisticIconContainer: BallisticIconContainer; // TYPE-ODDITY: null until init sets it
+    declare timeline: unknown[]; // never filled
+    declare animationStrategy: AnimationStrategy | null; // never set beyond null
+    declare phaseStrategy: PhaseStrategy | null;
+    declare coordinateConverter: CoordinateConverter; // TYPE-ODDITY: null until init sets it
+    declare shipWindowManager: ShipWindowManager; // TYPE-ODDITY: null until init sets it
 
-    constructor(graphics: Any) {
+    constructor(graphics: Window['graphics']) {
         this.graphics = graphics;
         this.shipIconContainer = null as unknown as ShipIconContainer; // TYPE-ODDITY: null until init sets it (set before any use)
-        this.ewIconContainer = null;
-        this.ballisticIconContainer = null;
+        this.ewIconContainer = null as unknown as EWIconContainer; // TYPE-ODDITY: see the field
+        this.ballisticIconContainer = null as unknown as BallisticIconContainer; // TYPE-ODDITY: see the field
         this.timeline = [];
 
         this.animationStrategy = null;
         this.phaseStrategy = null;
-        this.coordinateConverter = null;
-        this.shipWindowManager = null;
+        this.coordinateConverter = null as unknown as CoordinateConverter; // TYPE-ODDITY: see the field
+        this.shipWindowManager = null as unknown as ShipWindowManager; // TYPE-ODDITY: see the field
     }
 
-    init(coordinateConverter: Any, scene: Any): void {
+    init(coordinateConverter: CoordinateConverter, scene: Scene): void {
         this.coordinateConverter = coordinateConverter;
         this.shipIconContainer = new window.ShipIconContainer(this.coordinateConverter, scene);
         this.ewIconContainer = new window.EWIconContainer(this.coordinateConverter, scene, this.shipIconContainer);
@@ -42,22 +48,22 @@ export class phaseDirector {
         this.shipWindowManager = new window.ShipWindowManager(new window.UIManager(window.$("body")[0]));
     }
 
-    receiveGamedata(gamedata: GameData, webglScene: Any): void {
+    receiveGamedata(gamedata: GameData, webglScene: WebglScene): void {
         resolvePhaseStrategy.call(this, gamedata, webglScene);
     }
 
-    relayEvent(name: Any, payload: Any): void {
+    relayEvent(name: string | undefined, payload: unknown): void { // name undefined for an unbound key (webglScene.customEvent)
         if (!this.phaseStrategy || this.phaseStrategy.inactive) {
             return;
         }
 
-        this.phaseStrategy.onEvent(name, payload);
-        this.shipIconContainer.onEvent(name, payload);
-        this.ewIconContainer.onEvent(name, payload);
-        this.ballisticIconContainer.onEvent(name, payload);
+        this.phaseStrategy.onEvent(name as string, payload); // TYPE-ODDITY: may be undefined (unbound key); on'undefined' is then looked up
+        this.shipIconContainer.onEvent(name as string, payload);
+        this.ewIconContainer.onEvent(name as string, payload);
+        this.ballisticIconContainer.onEvent(name as string, payload);
     }
 
-    render(scene: Any, coordinateConverter: Any, zoom: Any): void {
+    render(scene: Scene, coordinateConverter: CoordinateConverter, zoom: number): void {
         if (!this.phaseStrategy || this.phaseStrategy.inactive) {
             return;
         }
@@ -69,7 +75,7 @@ export class phaseDirector {
     // (playing animations). webglScene uses this to decide whether the next
     // frame needs a full render or can be skipped. Conservatively returns true
     // if the strategy is missing the accessor.
-    isAnimating(): Any {
+    isAnimating(): boolean {
         if (!this.phaseStrategy || this.phaseStrategy.inactive) {
             return false;
         }
@@ -84,7 +90,7 @@ export class phaseDirector {
 
 legacyPrototype(phaseDirector, ['init', 'receiveGamedata', 'relayEvent', 'render', 'isAnimating']);
 
-function resolvePhaseStrategy(this: phaseDirector, gamedata: GameData, scene: Any): void {
+function resolvePhaseStrategy(this: phaseDirector, gamedata: GameData, scene: WebglScene): void {
     if (!gamedata.isPlayerInGame() || gamedata.replay || gamedata.status === "SURRENDERED" || gamedata.status === "FINISHED") {
         return activatePhaseStrategy.call(this, window.ReplayPhaseStrategy, gamedata, scene);
     }
@@ -109,8 +115,8 @@ function resolvePhaseStrategy(this: phaseDirector, gamedata: GameData, scene: An
     }
 }
 
-function activatePhaseStrategy(this: phaseDirector, phaseStrategy: Any, gamedata: GameData, scene: Any, onDoneCallback?: Any): void {
-    if (this.phaseStrategy && this.phaseStrategy instanceof phaseStrategy) {
+function activatePhaseStrategy(this: phaseDirector, phaseStrategy: PhaseStrategyClass, gamedata: GameData, scene: WebglScene, onDoneCallback?: (() => void) | null): void {
+    if (this.phaseStrategy && (this.phaseStrategy as unknown) instanceof phaseStrategy) { // as unknown: keeps the else branch from narrowing to never
         this.phaseStrategy.update(gamedata);
         return;
     }

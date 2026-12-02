@@ -261,8 +261,8 @@ export function createMineDeployment() {
      * Show a dialog asking how many of each mine class to deploy.
      */
     function _showCountDialog(mines: Ship[], validHexes: Offset[]) {
-        let existing: Any = document.getElementById('mineDeployDialog');
-        if (existing) existing.parentNode.removeChild(existing);
+        let existing = document.getElementById('mineDeployDialog');
+        if (existing) (existing.parentNode as Node).removeChild(existing); // in the document
 
         // Group mines by class
         let groups: Any = {}; // Any: class name -> { name, mines, max, current }, read by key all over the dialog
@@ -289,7 +289,7 @@ export function createMineDeployment() {
             }
         }
 
-        let dialog: Any = document.createElement('div');
+        let dialog = document.createElement('div');
         dialog.id = 'mineDeployDialog';
 
         let html =
@@ -340,12 +340,12 @@ export function createMineDeployment() {
 
         function _updateDisplay(className: string) {
             let safeId = className.replace(/[^a-zA-Z0-9]/g, '');
-            (document.getElementById('count_' + safeId) as Any).value = groups[className].current;
+            (document.getElementById('count_' + safeId) as HTMLInputElement).value = groups[className].current;
         }
 
         for (let mIdx = 0; mIdx < minusBtns.length; mIdx++) {
-            minusBtns[mIdx].addEventListener('click', function (e: Any) {
-                let cName = e.target.getAttribute('data-class');
+            (minusBtns[mIdx] as Element).addEventListener('click', function (e: Event) { // index < length
+                let cName = (e.target as HTMLElement).getAttribute('data-class') as string; // the buttons carry data-class
                 if (groups[cName].current > 0) {
                     groups[cName].current--;
                     _updateDisplay(cName);
@@ -354,8 +354,8 @@ export function createMineDeployment() {
         }
 
         for (let pIdx = 0; pIdx < plusBtns.length; pIdx++) {
-            plusBtns[pIdx].addEventListener('click', function (e: Any) {
-                let cName = e.target.getAttribute('data-class');
+            (plusBtns[pIdx] as Element).addEventListener('click', function (e: Event) { // index < length
+                let cName = (e.target as HTMLElement).getAttribute('data-class') as string; // the buttons carry data-class
                 if (groups[cName].current < groups[cName].max) {
                     groups[cName].current++;
                     _updateDisplay(cName);
@@ -365,20 +365,20 @@ export function createMineDeployment() {
 
         let maxBtns = dialog.querySelectorAll('.btn-max');
         for (let maxIdx = 0; maxIdx < maxBtns.length; maxIdx++) {
-            maxBtns[maxIdx].addEventListener('click', function (e: Any) {
-                let cName = e.target.getAttribute('data-class');
+            (maxBtns[maxIdx] as Element).addEventListener('click', function (e: Event) { // index < length
+                let cName = (e.target as HTMLElement).getAttribute('data-class') as string; // the buttons carry data-class
                 groups[cName].current = groups[cName].max;
                 _updateDisplay(cName);
             });
         }
 
         for (let iIdx = 0; iIdx < countInputs.length; iIdx++) {
-            let countEl = countInputs[iIdx];
+            let countEl = countInputs[iIdx] as HTMLInputElement; // iIdx < length
 
             // Handle free-typing
-            countEl.addEventListener('input', function (e: Any) {
-                let cName = e.target.getAttribute('data-class');
-                let val = parseInt(e.target.value, 10);
+            countEl.addEventListener('input', function (e: Event) {
+                let cName = (e.target as HTMLInputElement).getAttribute('data-class') as string; // the inputs carry data-class
+                let val = parseInt((e.target as HTMLInputElement).value, 10);
 
                 if (isNaN(val) || val < 0) val = 0;
 
@@ -390,16 +390,16 @@ export function createMineDeployment() {
             });
 
             // Auto-select text on focus or double-click to easily overwrite
-            function selectAll(e: Any) {
-                e.target.select();
+            function selectAll(e: Event) {
+                (e.target as HTMLInputElement).select();
             }
             countEl.addEventListener('focus', selectAll);
             countEl.addEventListener('dblclick', selectAll);
 
             // Handle mouse wheel
-            countEl.addEventListener('wheel', function (e: Any) {
+            countEl.addEventListener('wheel', function (e: WheelEvent) {
                 e.preventDefault();
-                let cName = e.target.getAttribute('data-class');
+                let cName = (e.target as HTMLInputElement).getAttribute('data-class') as string; // the inputs carry data-class
 
                 if (e.deltaY < 0) {
                     // Scroll up = plus
@@ -461,8 +461,8 @@ export function createMineDeployment() {
     }
 
     function _closeDialog() {
-        let d: Any = document.getElementById('mineDeployDialog');
-        if (d) d.parentNode.removeChild(d);
+        let d = document.getElementById('mineDeployDialog');
+        if (d) (d.parentNode as Node).removeChild(d); // in the document
     }
 
     /**
@@ -480,10 +480,10 @@ export function createMineDeployment() {
 
         // Build list of hexes to use (avoid stacking where possible)
         let usedKeys: Record<string, boolean> = {};
-        let hexAssignments: Any[] = []; // one entry per mine to deploy
+        let hexAssignments: (Offset | null)[] = []; // one entry per mine to deploy
 
         for (let m = 0; m < count; m++) {
-            let assigned: Any = null;
+            let assigned: Offset | null = null;
 
             // First pass: find a hex not yet used
             for (let h = 0; h < shuffled.length; h++) {
@@ -506,7 +506,7 @@ export function createMineDeployment() {
         // Deploy each mine
         for (let k = 0; k < minesToDeploy.length; k++) {
             let mine = minesToDeploy[k];
-            let hex = hexAssignments[k];
+            let hex = hexAssignments[k] as Offset; // TYPE-ODDITY: null/undefined only with no valid hex (shuffled empty)
 
             window.shipManager.movement.deploy(mine as Ship, hex); // k < minesToDeploy.length
 
@@ -515,7 +515,7 @@ export function createMineDeployment() {
                 window.webglScene.phaseDirector &&
                 window.webglScene.phaseDirector.phaseStrategy;
             if (strategy && strategy.onShipMovementChanged) {
-                strategy.onShipMovementChanged({ ship: mine });
+                strategy.onShipMovementChanged({ ship: mine as Ship }); // k < minesToDeploy.length
             }
         }
 
@@ -544,8 +544,8 @@ export function createMineDeployment() {
      * Quick non-blocking status toast.
      */
     function _showToast(msg: string, duration?: number) {
-        let existing: Any = document.getElementById('mineDeployToast');
-        if (existing) existing.parentNode.removeChild(existing);
+        let existing = document.getElementById('mineDeployToast');
+        if (existing) (existing.parentNode as Node).removeChild(existing); // in the document
 
         let toast = document.createElement('div');
         toast.id = 'mineDeployToast';
@@ -601,7 +601,7 @@ export function createMineDeployment() {
                 window.webglScene.phaseDirector &&
                 window.webglScene.phaseDirector.phaseStrategy;
             if (strategy && typeof strategy.setSelectedShip === 'function') {
-                strategy.setSelectedShip(mines[0]);
+                strategy.setSelectedShip(mines[0] as Ship); // mines.length > 0
             }
         }
     }
