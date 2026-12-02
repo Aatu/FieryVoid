@@ -1,0 +1,41 @@
+{
+  "test": "tests/client/classfiles.compare.test.ts",
+  "note": "Classes batch 8: particle, customNexus as ES classes (classify.py). Aimed at what the conversion could get wrong: MinorThoughtPulsar's static and its method whose second definition is inside a legacy comment, NexusHeavyMaser (defined twice; only the second, Laser-based one kept), NexusLightRadCannon (anonymous header with the brace on the next line, converted by hand), a method assigned twice (initBoostableInfo) kept at its first key position.",
+  "mutations": [
+    {
+      "label": "MinorThoughtPulsar.THRUST_PER_STEP 3 -> 2",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/particle.ts",
+      "old": "    MinorThoughtPulsar.THRUST_PER_STEP = 3;",
+      "new": "    MinorThoughtPulsar.THRUST_PER_STEP = 2;"
+    },
+    {
+      "label": "MinorThoughtPulsar.calculateSpecialHitChanceMod: OB step x2 -> x3",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/particle.ts",
+      "old": "            return obSteps * 2;",
+      "new": "            return obSteps * 3;"
+    },
+    {
+      "label": "NexusHeavyMaser extends Weapon (the dropped first definition) instead of Laser",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/customNexus.ts",
+      "old": "class NexusHeavyMaser extends target.Laser {",
+      "new": "class NexusHeavyMaser extends target.Weapon {"
+    },
+    {
+      "label": "NexusLightRadCannon (hand-converted) extends Laser instead of Weapon",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/customNexus.ts",
+      "old": "class NexusLightRadCannon extends target.Weapon {",
+      "new": "class NexusLightRadCannon extends target.Laser {"
+    },
+    {
+      "label": "NexusPlasmaCharge: twice-assigned initBoostableInfo listed at its last position",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/customNexus.ts",
+      "old": "legacyPrototype(NexusPlasmaCharge, ['constructor', 'initBoostableInfo', 'hasMaxBoost', 'getMaxBoost']);",
+      "new": "legacyPrototype(NexusPlasmaCharge, ['constructor', 'hasMaxBoost', 'getMaxBoost', 'initBoostableInfo']);"
+    }
+  ]
+}

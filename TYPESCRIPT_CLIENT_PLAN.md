@@ -302,8 +302,7 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 | 5 | done: `supportWeapons`, `system/defensive` (1368); classify: the factory `return {` only at the class indent, anonymous `function (this: Any, …)` headers, a constructor closed by `}`, blank lines before the prototype line | left function: `ShieldGenerator` (`.call`ed by baseSystems); first `ShipSystem`-based classes, no bridge change needed |
 | 6 | done (rows 6-7 merged): `customTrek`, `molecular` (1787); molecular's file-level `target.*` globals and helper function moved above the classes by hand; the recorder treats a class method passed as a value as anonymous | left functions: `Molecular`, `MolecularSlicerBeamL` (bases, `.call`ed by customs/customDevelopment.js) |
 | 7 | done (rows 8-9 merged): `gravitic`, `plasma` (1966); classify.py keeps a multi-line static method (`X.f = function (…) {` … `};`) as an assignment after the class; plasma's file-level `target.hpc*` globals and helper function moved above the classes by hand | left functions: `Gravitic`, `Plasma` (bases), `FuserArray` (calls Plasma, inherits Weapon) |
-| 10 | `particle` 1126 | MinorThoughtPulsar twice (now handled) |
-| 11 | `customNexus` 1278 | NexusHeavyMaser, 3 calls-other-parent, initBoostableInfo twice (now handled) |
+| 8 | done (rows 10-11 merged): `particle`, `customNexus` (2404); MinorThoughtPulsar's second `calculateSpecialHitChanceMod` is inside a legacy `/* */` comment (kept as a comment); NexusHeavyMaser: only the second (Laser) definition kept; NexusLightRadCannon (anonymous header, brace on the next line) converted by hand | left functions: `Particle` (base), customNexus's 3 calls-other-parent (`NexusParticleBolter`, `NexusLtEnhPlasmaFtr`, `NexusSmallXrayLaser`) |
 | 12-14 | `special` 3063 (3 x ~1020; needs classify `--from/--to`, added in batch 12) | the Walkers arsenal, LightningArray family, VorlonLightningCombination |
 | 15-19 | `system/baseSystems` 5917 (5 x ~1200) | the upstream hot file; PowerCapacitor twice |
 | 20 | The bases left as functions (list above, in 10 files; `Pulse` in pulse.ts) | every caller is a class by now, EXCEPT the calls-other-parent functions: while they stay functions, `Pulse`, `Plasma`, `Torpedo`, `Laser`, `Particle` must stay functions too (the decision below) |
@@ -311,7 +310,7 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 
 **Decision for the user (before batch 20):** the 11 calls-other-parent globals (and `Ammo`) block five bases from becoming classes. Either keep them and those bases as functions behind the bridge for good, or fix them to call their real parent (a behaviour change, upstream should agree since the PHP side may differ).
 
-**Next classes batch:** batch 8 (row 10, particle; about 1,126 TS lines; MinorThoughtPulsar twice). Batch 7 took ~25 minutes for 1,966 lines, so batch 8 may also take row 11 (customNexus) if particle goes quickly.
+**Next classes batch:** batch 9 (row 12, the first third of `special`, about 1,020 TS lines; needs classify.py `--from/--to`). Batch 8 took ~15 minutes for 2,404 lines.
 
 ---
 
