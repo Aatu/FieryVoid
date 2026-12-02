@@ -11,6 +11,7 @@ import type { ShipBlueprint } from '../../../model/ship';
 interface FighterDamageMenuProps {
     ship: ShipBlueprint;
     boundingBox: Box & { height: number };
+    fighter?: unknown; // TYPE-ODDITY: the lobby passes the clicked fighter; the menu never reads it (synthetic rows)
 }
 
 /* Pre-battle damage editor for a bought FLIGHT. Design: PREBATTLE_DAMAGE_PLAN.md §5.2.

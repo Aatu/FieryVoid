@@ -105,7 +105,7 @@ describe('Animation and the particle system', () => {
         const legacyResult = scenario(legacy, (s) => runInWorld(legacy, `Math.seedrandom(${JSON.stringify(s)})`), legacyFake.log);
 
         const tsFake = createFakeRenderer();
-        window.THREE = tsFake.THREE;
+        window.THREE = tsFake.THREE as unknown as typeof window.THREE;
         window.webglScene = { width: 1280, height: 806 } as unknown as Window['webglScene'];
         const target = {} as LegacyWorld;
         loadPortedFiles(FILES, target as unknown as Window);
@@ -120,7 +120,7 @@ describe('Animation and the particle system', () => {
 
     it('Animation stays callable the legacy way (Base.call(this)) - an ES class would throw', () => {
         const target = {} as LegacyWorld;
-        window.THREE = createFakeRenderer().THREE;
+        window.THREE = createFakeRenderer().THREE as unknown as typeof window.THREE;
         loadPortedFiles([FILES[0]!], target as unknown as Window);
         const self: Record<string, unknown> = {};
         expect(outcome(() => target.Animation.call(self))).toEqual({ ok: undefined });

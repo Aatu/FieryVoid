@@ -333,7 +333,7 @@ describe('BallisticIconContainer', () => {
         const tsLog: unknown[] = [];
         const tsFake = createFakeRenderer();
         const tsResult = run(tsLog, tsFake, (globals) => {
-            window.THREE = tsFake.THREE;
+            window.THREE = tsFake.THREE as unknown as typeof window.THREE;
             Object.assign(window, globals);
             loadPortedFiles(FILES, window);
             return window as unknown as LegacyWorld;

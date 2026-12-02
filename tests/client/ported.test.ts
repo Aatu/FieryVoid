@@ -133,7 +133,7 @@ describe.each(Object.keys(PAGES) as Page[])('%s page', (page) => {
         window.jQuery = (() => undefined) as unknown as JQueryStatic; // gameOptions registers a ready handler while loading
         const dollarBefore = window.$;
         window.$ = (() => ({ on: () => undefined })) as unknown as JQueryStatic; // fleetList.js binds $(document).on(...) while loading
-        window.THREE = createFakeRenderer().THREE; // webglSprite builds THREE objects while loading
+        window.THREE = createFakeRenderer().THREE as unknown as typeof window.THREE; // webglSprite builds THREE objects while loading
         window.AssetManager = LOAD_STUBS.AssetManager; // ShipIcon asks it for image paths while loading
         (window as unknown as { Animation: unknown }).Animation = BrowserAnimation; // the browser's built-in, until Animation.js replaces it
         document.body.innerHTML = '<script id="spriteVertexShader"></script><script id="spriteFragmentShader"></script>';
@@ -172,7 +172,7 @@ it('every published global has the same name / constructor name as the legacy on
     const files = Object.keys(pageFiles('game'));
     const legacy = createLegacyWorld(files, LOAD_STUBS);
     const { loadPortedFiles } = await import('../../source/public/client-ts/publish');
-    window.THREE = createFakeRenderer().THREE;
+    window.THREE = createFakeRenderer().THREE as unknown as typeof window.THREE;
     window.AssetManager = LOAD_STUBS.AssetManager;
     (window as unknown as { Animation: unknown }).Animation = BrowserAnimation;
     document.body.innerHTML = '<script id="spriteVertexShader"></script><script id="spriteFragmentShader"></script>';
@@ -204,7 +204,7 @@ it('no remaining legacy file .call()s or .apply()s a ported constructor that bec
     const live = new Set((Object.keys(PAGES) as Page[]).flatMap((page) => scriptSources(PAGES[page])));
     const remaining = allLegacyClientFiles().filter((file) => !portedPaths.has(path.relative(PUBLIC_DIR, file)) && live.has(path.relative(PUBLIC_DIR, file)));
     const { loadPortedFiles } = await import('../../source/public/client-ts/publish');
-    window.THREE = createFakeRenderer().THREE;
+    window.THREE = createFakeRenderer().THREE as unknown as typeof window.THREE;
     window.AssetManager = LOAD_STUBS.AssetManager;
     (window as unknown as { Animation: unknown }).Animation = BrowserAnimation;
     document.body.innerHTML = '<script id="spriteVertexShader"></script><script id="spriteFragmentShader"></script>';

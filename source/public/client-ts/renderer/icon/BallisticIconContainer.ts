@@ -633,8 +633,8 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		const width = window.HexagonMath.getGridWidth(DUST_GRID_HEXES);
 		const height = window.HexagonMath.getGridHeight(DUST_GRID_HEXES);
 		const geometry = new window.THREE.PlaneGeometry(width, height, 1, 1);
-		const positions = geometry.attributes.position;
-		const uvs = geometry.attributes.uv;
+		const positions = geometry.attributes.position!; // a PlaneGeometry always has position and uv
+		const uvs = geometry.attributes.uv!;
 		for (let i = 0; i < uvs.count; i++) uvs.setXY(i, positions.getX(i), positions.getY(i));
 		uvs.needsUpdate = true;
 

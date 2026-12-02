@@ -349,6 +349,7 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 **Types holes 20 (2026-12-02):** `shipManager.systems` typed (`ReturnType<typeof createShipSystems>`, ~520 call sites; the last loose namespace); casts/annotations only, getSystem/getSystemByName stay honest `ShipSystem | null`, dist JS byte-identical; Any 4,254 -> 4,259.
 
 **Types holes 21 (2026-12-02):** loose `window` globals: 23 system/weapon base classes as their loader's class type (`ReturnType<typeof createXClasses>['X']`, loaders' `Record<string, Any>` return annotation dropped), plus SensorChargeTransceiver/AbbaiShieldProjector/ShieldReinforcement, `staticShips`, `AssetManager`, `shipWindowManagerReact` (~460 call sites); dist JS byte-identical; Any 4,259 -> 4,246. THREE (285) and UIManager left loose.
+**Types holes 22 (2026-12-02):** `window.THREE` typed as a `Pick` of three's module limited to the shim's exports (~300 call sites; a symbol the shim lacks is now a type error) and `window.UIManager` as the UI.tsx class; colour/blending params take three's `ColorRepresentation`/`Blending`; 28 + 2 errors fixed by annotations, casts and one accessor edit (dist differs only there); Any 4,246 unchanged.
 
 **Stop rule retired (2026-12-02, user):** the "-100 `Any` per session" stop rule applied only to the earlier Phase 2 sweeps; types work is now chosen by game domain and F12 navigability, not by count.
 

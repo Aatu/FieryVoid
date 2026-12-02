@@ -5,7 +5,7 @@
 // createStarParticleEmitter() is the legacy IIFE, run by the game loader: it starts the effect
 // texture load and reads the base class, as the legacy file did while loading.
 import { legacyPrototype } from '../../../legacyCompat';
-import type { ThreeObject } from '../../../types/three';
+import type { Blending, ThreeObject } from '../../../types/three';
 import type { AnimationConstructor } from './Animation';
 import type { StarParticle } from './StarParticle';
 
@@ -27,7 +27,7 @@ export function createStarParticleEmitter(Animation: AnimationConstructor, StarP
         declare needsUpdate: boolean;
         declare onDoneCallback?: () => void;
 
-        constructor(scene: ThreeObject, particleCount?: number, args?: { blending?: unknown; z?: number }) {
+        constructor(scene: ThreeObject, particleCount?: number, args?: { blending?: Blending; z?: number }) {
             super();
             const THREE = window.THREE;
 
@@ -130,7 +130,7 @@ export function createStarParticleEmitter(Animation: AnimationConstructor, StarP
                 camera.top = height / 2;
                 camera.bottom = height / -2;
 
-                camera.setPosition = new THREE.Vector3(0, 0, 500);
+                (camera as ThreeObject).setPosition = new THREE.Vector3(0, 0, 500); // TYPE-ODDITY: setPosition is no Camera member (an expando nothing reads); the position stays (0, 0, 0)
 
                 camera.updateProjectionMatrix();
 

@@ -6,6 +6,9 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type ThreeObject = any;
 
+/** three's own value types for what FV passes to its constructors (colours, blending modes). */
+export type { Blending, BufferGeometry, ColorRepresentation, LineBasicMaterial, Mesh, MeshBasicMaterial, Vector2 } from 'three';
+
 /** A sprite's width and height in game units. */
 export interface SpriteSize {
     width: number;

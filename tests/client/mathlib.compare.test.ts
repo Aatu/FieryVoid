@@ -203,7 +203,7 @@ describe('line-of-sight drawing (compared as recorded THREE/canvas data)', () =>
         const scene = { added: [] as unknown[], add(o: unknown) { this.added.push(o); } };
         const webglScene = { scene, zoom: 1.6 };
         if (isTs) {
-            window.THREE = fake.THREE;
+            window.THREE = fake.THREE as unknown as typeof window.THREE;
             window.webglScene = webglScene as unknown as Window['webglScene'];
             window.LosSprite = undefined;
             window.gamedata = { blockedHexes: [] } as unknown as Window['gamedata'];

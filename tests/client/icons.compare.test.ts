@@ -178,7 +178,7 @@ describe('icons', () => {
         installCanvasRecorder(tsLog);
         const tsFake = createFakeRenderer();
         const tsStubs = stubs(tsLog);
-        window.THREE = tsFake.THREE;
+        window.THREE = tsFake.THREE as unknown as typeof window.THREE;
         window.Config = { HEX_SIZE: 50 };
         Object.assign(window, tsStubs.globals, { __oew: tsStubs.oew });
         loadPortedFiles(FILES, window);

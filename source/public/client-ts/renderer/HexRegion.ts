@@ -16,7 +16,7 @@
    Loading this module only does arithmetic (the corner table); THREE is read from window when a
    mesh is built. */
 import type { HexCoord, Point } from '../types/geometry';
-import type { ThreeObject } from '../types/three';
+import type { ColorRepresentation, ThreeObject } from '../types/three';
 
 export type Loop = Point[];
 export type AcceptFn = (x: number, y: number, a: number, b: number) => unknown;
@@ -303,7 +303,7 @@ function traceLoop(path: ThreeObject, loop: Loop): ThreeObject {
 
    DoubleSide because the triangulator's winding is its own business and this is a flat unlit
    overlay: there is no cost to being visible from both sides and no way to be caught out. */
-function buildFill(loops: Loop[], colour: unknown, opacity: number): ThreeObject {
+function buildFill(loops: Loop[], colour: ColorRepresentation, opacity: number): ThreeObject {
     const THREE = window.THREE;
     const shapes: Array<{ loop: Loop; shape: ThreeObject }> = [];
 
@@ -342,7 +342,7 @@ function buildFill(loops: Loop[], colour: unknown, opacity: number): ThreeObject
    Two triangles per boundary point: 132 for a radius-5 disc, still one draw call. Joining at the
    shared miter vertices rather than overlapping quads matters for a TRANSPARENT ribbon, where an
    overlap would show as a darker blob on every corner. */
-function buildRibbon(loops: Loop[], colour?: unknown, opacity?: number, width?: number): ThreeObject {
+function buildRibbon(loops: Loop[], colour?: ColorRepresentation, opacity?: number, width?: number): ThreeObject {
     const THREE = window.THREE;
     const positions: number[] = [];
     const half = (width as number) / 2;
@@ -427,7 +427,7 @@ function buildRibbon(loops: Loop[], colour?: unknown, opacity?: number, width?: 
 
    Colour and opacity default to the straight arcs' cobalt; every other overlay passes its own so
    it keeps the colour it is recognised by. */
-function buildOutline(loops: Loop[], colour?: unknown, opacity?: number, width?: number): ThreeObject {
+function buildOutline(loops: Loop[], colour?: ColorRepresentation, opacity?: number, width?: number): ThreeObject {
     const THREE = window.THREE;
     if ((width as number) > 0) {
         const ribbon = buildRibbon(loops, colour, opacity, width);
@@ -466,7 +466,7 @@ function buildOutline(loops: Loop[], colour?: unknown, opacity?: number, width?:
    fill so it inherits its rotation, its grid-lock correction and its removal.
 
    borderWidth is in game units and optional - omit it for the one-device-pixel line. */
-function buildOverlay(loops: Loop[], colour: unknown, fillOpacity: number, borderColour?: unknown, borderOpacity?: number, borderWidth?: number): ThreeObject {
+function buildOverlay(loops: Loop[], colour: ColorRepresentation, fillOpacity: number, borderColour?: ColorRepresentation, borderOpacity?: number, borderWidth?: number): ThreeObject {
     const fill = buildFill(loops, colour, fillOpacity);
 
     fill.add(buildOutline(loops, borderColour, borderOpacity, borderWidth));

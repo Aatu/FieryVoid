@@ -15,7 +15,7 @@ import FighterDamageMenu from "./shipWindow/FighterDamageMenu";
 import MineDamageMenu from "./shipWindow/MineDamageMenu";
 import type { Ship } from "../../model/ship";
 
-class UIManager {
+export class UIManager {
     declare parentElement: JQuery.Selector | Element | Document | JQuery | undefined; // the context jQuery looks the mount points up in (undefined: the document)
     declare roots: Map<Element, Root>;
 

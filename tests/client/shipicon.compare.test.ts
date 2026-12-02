@@ -482,7 +482,7 @@ describe('ShipIcon and FlightIcon', () => {
         const tsFake = createFakeRenderer();
         Object.assign(tsFake.THREE, { Vector3 });
         const tsState = fresh();
-        window.THREE = tsFake.THREE;
+        window.THREE = tsFake.THREE as unknown as typeof window.THREE;
         Object.assign(window, stubs(tsLog, tsState));
         loadPortedFiles(FILES, window);
         window.coordinateConverter = converter(window as unknown as LegacyWorld) as unknown as Window['coordinateConverter'];

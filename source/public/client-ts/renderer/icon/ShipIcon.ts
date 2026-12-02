@@ -15,10 +15,10 @@
 // are read from window at call time. Oddities kept as they are: see TYPESCRIPT_CLIENT_REFACTOR.md.
 import { mathlib } from '../../mathlib';
 import type { Point } from '../../types/geometry';
-import type { ThreeObject } from '../../types/three';
+import type { ColorRepresentation, ThreeObject } from '../../types/three';
 import type { Ship } from '../../model/ship';
 import type { ShipSystem, Weapon } from '../../model/shipSystem';
-import { getSystemArray, itemAt, lastOf, valuesOf } from '../../model/accessors';
+import { firstOf, getSystemArray, itemAt, lastOf, valuesOf } from '../../model/accessors';
 import type { Loop } from '../HexRegion';
 import type { IconDefaultPosition, IconMovement, IconPosition, MovementEntry } from '../../types/entries';
 import type { DeclaredArea } from '../../types/system';
@@ -1685,7 +1685,7 @@ export function createShipIcon(): ShipIconConstructor {
         return window.HexRegion.buildRegion(range, hexDistance, accept, centreSectors);
     }
 
-    function buildRegionOverlay(loops: Loop[], colour: unknown, fillOpacity: number, borderColour?: unknown, borderOpacity?: number) {
+    function buildRegionOverlay(loops: Loop[], colour: ColorRepresentation, fillOpacity: number, borderColour?: ColorRepresentation, borderOpacity?: number) {
         return window.HexRegion.buildOverlay(loops, colour, fillOpacity, borderColour, borderOpacity);
     }
 
@@ -1911,7 +1911,7 @@ export function createShipIcon(): ShipIconConstructor {
        where it is only so the wedge can be seen at all. Dotting says so. A full circle has no radii
        and is dotted all the way round. `opacity` defaults to the 0.9 the structure wedge has
        always used. */
-    function buildArcOutline(radius: number, thetaStart: number, thetaLength: number, color: string, dashed?: boolean, opacity?: number) {
+    function buildArcOutline(radius: number, thetaStart: number, thetaLength: number, color: ColorRepresentation, dashed?: boolean, opacity?: number) {
         let segments = 32;
         let curve = [];
         let fullCircle = thetaLength >= Math.PI * 2 - 0.0001;
@@ -1945,9 +1945,9 @@ export function createShipIcon(): ShipIconConstructor {
         let positions = dashPolyline(curve, radius * ARC_DASH_LENGTH, radius * ARC_DASH_GAP, fullCircle);
 
         if (!fullCircle) {
-            let last = curve[curve.length - 1];
+            let last = lastOf(curve);
 
-            positions.push(apex.x, apex.y, 0, curve[0].x, curve[0].y, 0);
+            positions.push(apex.x, apex.y, 0, firstOf(curve).x, firstOf(curve).y, 0);
             positions.push(last.x, last.y, 0, apex.x, apex.y, 0);
         }
 

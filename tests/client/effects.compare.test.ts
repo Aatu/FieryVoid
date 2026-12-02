@@ -183,7 +183,7 @@ describe('effects', () => {
         document.body.innerHTML = SHADERS;
         installCanvasRecorder(tsLog);
         const tsFake = createFakeRenderer();
-        window.THREE = tsFake.THREE;
+        window.THREE = tsFake.THREE as unknown as typeof window.THREE;
         window.Config = { HEX_SIZE: 50 };
         window.ShipIcon = FakeShipIcon as unknown as Window['ShipIcon']; // only instanceof matters here
         window.gamedata = { playAudio: true } as unknown as Window['gamedata'];

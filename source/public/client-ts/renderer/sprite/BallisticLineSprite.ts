@@ -2,7 +2,7 @@
 // A ballistic's path, drawn as a row of arrows. Standalone: not a webglSprite.
 import { legacyPrototype } from '../../legacyCompat';
 import { mathlib } from '../../mathlib';
-import type { ThreeObject } from '../../types/three';
+import type { BufferGeometry, ColorRepresentation, LineBasicMaterial, Mesh, MeshBasicMaterial, ThreeObject } from '../../types/three';
 
 interface LinePoint { x: number; y: number; z?: number }
 
@@ -14,12 +14,12 @@ export function createBallisticLineSprite() {
         declare start: LinePoint;
         declare end: LinePoint;
         declare width: number;
-        declare color: unknown;
+        declare color: ColorRepresentation | undefined;
         declare opacity: number;
         declare arrowCount: number;
         declare arrowSpacing: number;
 
-        constructor(start: LinePoint, end: LinePoint, lineWidth: number, z?: number, color?: unknown, opacity?: number, args?: object) {
+        constructor(start: LinePoint, end: LinePoint, lineWidth: number, z?: number, color?: ColorRepresentation, opacity?: number, args?: object) {
             const THREE = window.THREE;
             if (!args) {
                 args = {};
@@ -71,10 +71,10 @@ export function createBallisticLineSprite() {
             );
 
             // Modify the arrow material's opacity
-            arrow.line.material.transparent = true;
-            arrow.line.material.opacity = this.opacity;
-            arrow.children[1].material.transparent = true;     //Cause issues with other render if I try to make arrows transparent
-            arrow.children[1].material.opacity = this.opacity;
+            (arrow.line.material as LineBasicMaterial).transparent = true; // TYPE-ODDITY: ArrowHelper's line and cone (children[1], also arrow.cone) are typed with three's generic material
+            (arrow.line.material as LineBasicMaterial).opacity = this.opacity;
+            (arrow.children[1] as Mesh<BufferGeometry, MeshBasicMaterial>).material.transparent = true;     //Cause issues with other render if I try to make arrows transparent
+            (arrow.children[1] as Mesh<BufferGeometry, MeshBasicMaterial>).material.opacity = this.opacity;
 
             return arrow;
         }

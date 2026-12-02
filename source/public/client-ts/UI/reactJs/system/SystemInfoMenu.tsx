@@ -12,7 +12,7 @@ import type { ButtonsSystem } from "./SystemInfoButtons";
 interface SystemInfoMenuProps {
     ship: Ship;
     system: ButtonsSystem;
-    selectedShip?: Ship;
+    selectedShip?: Ship | null; // the lobby passes null
     boundingBox: Box & { height: number };
     avoidBox?: Box | null;
 }

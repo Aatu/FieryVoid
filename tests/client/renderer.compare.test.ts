@@ -102,7 +102,7 @@ describe('HexRegion', () => {
         }));
         const run = (world: LegacyWorld, isTs: boolean) => (c: (typeof cases)[number]) => {
             const fake = createFakeRenderer();
-            if (isTs) window.THREE = fake.THREE; else world.THREE = fake.THREE;
+            if (isTs) window.THREE = fake.THREE as unknown as typeof window.THREE; else world.THREE = fake.THREE;
             const loops = JSON.parse(JSON.stringify(c.loops)); // plain copies in this realm for both
             const fill = world.HexRegion.buildFill(loops, c.colour, c.opacity);
             const outline = world.HexRegion.buildOutline(loops, c.borderColour, c.borderOpacity, c.width);
@@ -126,7 +126,7 @@ describe('HexRegion', () => {
         });
         const run = (world: LegacyWorld, isTs: boolean) => (c: (typeof cases)[number]) => {
             const fake = createFakeRenderer();
-            if (isTs) window.THREE = fake.THREE; else world.THREE = fake.THREE;
+            if (isTs) window.THREE = fake.THREE as unknown as typeof window.THREE; else world.THREE = fake.THREE;
             world.HexRegion.buildRibbon([c.loop], 0xabcdef, 0.5, c.width);
             return toPlain(fake.log);
         };
@@ -160,7 +160,7 @@ describe('HexagonTexture', () => {
         const tsLog: unknown[] = [];
         const tsFake = createFakeRenderer();
         installCanvasRecorder(tsLog);
-        window.THREE = tsFake.THREE;
+        window.THREE = tsFake.THREE as unknown as typeof window.THREE;
         window.Config = { HEX_SIZE: 50 };
         const tsResult = scenario(createHexagonTexture(graphics) as unknown as LegacyWorld, tsFake, tsLog);
 

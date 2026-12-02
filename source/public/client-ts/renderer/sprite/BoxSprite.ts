@@ -2,7 +2,7 @@
 // A hollow rectangle. Inherits webglSprite's methods but never calls its constructor (it builds
 // its own mesh), exactly as the legacy file did.
 import { inheritLegacyConstructor, legacyPrototype } from '../../legacyCompat';
-import type { SpriteSize, ThreeObject } from '../../types/three';
+import type { ColorRepresentation, SpriteSize, ThreeObject } from '../../types/three';
 import type { WebglSpriteClass } from './webglSprite';
 
 interface Vec3 { x: number; y: number; z: number }
@@ -13,15 +13,15 @@ export function createBoxSprite(webglSprite: WebglSpriteClass) {
     // WITHOUT running webglSprite's constructor, which an ES class (super() is mandatory) can't
     // express. Its prototype chain is the same as a subclass's.
     interface BoxSprite extends InstanceType<WebglSpriteClass> {
-        color: unknown;
+        color: ColorRepresentation | undefined;
         opacity: number;
     }
     interface BoxSpriteConstructor {
-        new (size: SpriteSize, lineWidth: number, z?: number, color?: unknown, opacity?: number): BoxSprite;
+        new (size: SpriteSize, lineWidth: number, z?: number, color?: ColorRepresentation, opacity?: number): BoxSprite;
         prototype: BoxSprite;
     }
 
-    const BoxSprite = function BoxSprite(this: BoxSprite, size: SpriteSize, lineWidth: number, z?: number, color?: unknown, opacity?: number) {
+    const BoxSprite = function BoxSprite(this: BoxSprite, size: SpriteSize, lineWidth: number, z?: number, color?: ColorRepresentation, opacity?: number) {
         this.z = z || 0;
         this.mesh = null;
         this.size = { width: size.width + lineWidth, height: size.height + lineWidth };

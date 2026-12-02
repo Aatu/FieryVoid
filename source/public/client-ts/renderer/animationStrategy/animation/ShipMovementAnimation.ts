@@ -10,7 +10,7 @@
 import { coordinateConverter } from '../../../lib/coordinateConverter';
 import { mathlib } from '../../../mathlib';
 import type { Point } from '../../../types/geometry';
-import type { ThreeObject } from '../../../types/three';
+import type { ThreeObject, Vector2 } from '../../../types/three';
 import type { Animation, AnimationConstructor } from './Animation';
 import type { IconMovement } from '../../../types/entries';
 import { firstOf } from '../../../model/accessors';
@@ -459,7 +459,7 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
 
     function buildCurve(start: Point, end: Point, control: Point): ThreeObject {
         const THREE = window.THREE;
-        return new THREE.QuadraticBezierCurve(new THREE.Vector3(start.x, start.y), new THREE.Vector3(control.x, control.y), new THREE.Vector3(end.x, end.y));
+        return new THREE.QuadraticBezierCurve(new THREE.Vector3(start.x, start.y) as unknown as Vector2, new THREE.Vector3(control.x, control.y) as unknown as Vector2, new THREE.Vector3(end.x, end.y) as unknown as Vector2); // TYPE-ODDITY: three's 2D curve takes Vector2; FV passes Vector3s (z 0), it reads only x and y
     }
 
     function calculateTotalCurveLength(hexAnimations: HexAnimation[]): number {

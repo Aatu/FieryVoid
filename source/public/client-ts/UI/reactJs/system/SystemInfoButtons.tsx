@@ -39,7 +39,7 @@ interface ButtonProps {
 
 interface SystemInfoButtonsProps {
 	ship: Ship;
-	selectedShip?: Ship; // passed by SystemInfoMenu, read into a const and unused
+	selectedShip?: Ship | null; // passed by SystemInfoMenu (null from the lobby), read into a const and unused
 	system: ButtonsSystem;
 }
 

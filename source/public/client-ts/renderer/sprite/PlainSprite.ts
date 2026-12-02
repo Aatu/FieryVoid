@@ -2,7 +2,7 @@
 // A flat coloured plane, optionally labelled "Turn N". Like BoxSprite it inherits webglSprite's
 // methods without running its constructor, so it stays a constructor function.
 import { inheritLegacyConstructor, legacyPrototype } from '../../legacyCompat';
-import type { SpriteSize, ThreeObject } from '../../types/three';
+import type { ColorRepresentation, SpriteSize, ThreeObject } from '../../types/three';
 import type { WebglSpriteClass } from './webglSprite';
 
 export function createPlainSprite(webglSprite: WebglSpriteClass) {
@@ -11,11 +11,11 @@ export function createPlainSprite(webglSprite: WebglSpriteClass) {
         addTextSprite(avail: number): void;
     }
     interface PlainSpriteConstructor {
-        new (size: SpriteSize, z?: number, color?: unknown, opacity?: number, avail?: unknown): PlainSprite;
+        new (size: SpriteSize, z?: number, color?: ColorRepresentation, opacity?: number, avail?: unknown): PlainSprite;
         prototype: PlainSprite;
     }
 
-    const PlainSprite = function PlainSprite(this: PlainSprite, size: SpriteSize, z?: number, color?: unknown, opacity?: number, avail?: unknown) {
+    const PlainSprite = function PlainSprite(this: PlainSprite, size: SpriteSize, z?: number, color?: ColorRepresentation, opacity?: number, avail?: unknown) {
         this.z = z || 0;
         this.size = size;
 
@@ -30,7 +30,7 @@ export function createPlainSprite(webglSprite: WebglSpriteClass) {
 
     PlainSprite.prototype = Object.create(webglSprite.prototype);
 
-    function createPlane(this: PlainSprite, size: SpriteSize, color: unknown, opacity: number | undefined): ThreeObject {
+    function createPlane(this: PlainSprite, size: SpriteSize, color: ColorRepresentation | undefined, opacity: number | undefined): ThreeObject {
         const THREE = window.THREE;
         const mesh = new THREE.Mesh(
             new THREE.PlaneGeometry(size.width, size.height, 1, 1),

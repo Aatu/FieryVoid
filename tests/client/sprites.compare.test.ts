@@ -63,7 +63,7 @@ function legacyClasses(env: Environment): LegacyWorld {
 }
 
 function tsClasses(env: Environment): LegacyWorld {
-    window.THREE = env.fake.THREE;
+    window.THREE = env.fake.THREE as unknown as typeof window.THREE;
     window.Config = env.Config;
     window.AssetManager = env.AssetManager;
     window.HexagonTexture = env.HexagonTexture as unknown as Window['HexagonTexture'];

@@ -9,7 +9,7 @@
 // createParticleEmitter() is the legacy IIFE, run by the game loader: it starts the effect texture
 // load and reads the base class, as the legacy file did while loading.
 import { legacyPrototype } from '../../../legacyCompat';
-import type { ThreeObject } from '../../../types/three';
+import type { Blending, ThreeObject } from '../../../types/three';
 import type { AnimationConstructor } from './Animation';
 import type { BaseParticle } from './BaseParticle';
 
@@ -31,7 +31,7 @@ export function createParticleEmitter(Animation: AnimationConstructor, BaseParti
         declare needsUpdate: boolean;
         declare onDoneCallback?: () => void;
 
-        constructor(scene: ThreeObject, particleCount?: number, args?: { blending?: unknown; z?: number }) {
+        constructor(scene: ThreeObject, particleCount?: number, args?: { blending?: Blending; z?: number }) {
             super();
             const THREE = window.THREE;
 

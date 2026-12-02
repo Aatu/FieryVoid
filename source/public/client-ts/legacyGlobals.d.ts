@@ -8,6 +8,26 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type LegacyAny = any;
 
+/** The `three` symbols client/lib/three-global-shim.src.js puts on window.THREE (keep in step with its list). */
+type ThreeShimSymbol =
+    | 'Color' | 'Vector2' | 'Vector3' | 'Matrix4' | 'Plane' | 'Triangle'
+    | 'Object3D' | 'Group' | 'Scene' | 'Mesh' | 'Line' | 'LineSegments' | 'Sprite' | 'Points'
+    | 'OrthographicCamera'
+    | 'WebGLRenderer'
+    | 'BufferGeometry' | 'PlaneGeometry' | 'ShapeGeometry' | 'CircleGeometry' | 'InstancedBufferGeometry'
+    | 'BufferAttribute' | 'Float32BufferAttribute' | 'InterleavedBufferAttribute'
+    | 'Shape' | 'Path' | 'CubicBezierCurve' | 'QuadraticBezierCurve'
+    | 'Material' | 'MeshBasicMaterial' | 'LineBasicMaterial' | 'ShaderMaterial' | 'RawShaderMaterial' | 'SpriteMaterial'
+    | 'Texture' | 'DataTexture' | 'CanvasTexture' | 'TextureLoader' | 'ImageBitmapLoader'
+    | 'ArrowHelper' | 'PlaneHelper'
+    | 'AmbientLight' | 'Raycaster' | 'MathUtils'
+    | 'NormalBlending' | 'AdditiveBlending' | 'SubtractiveBlending' | 'MultiplyBlending'
+    | 'DoubleSide' | 'RepeatWrapping' | 'LinearFilter' | 'NearestFilter' | 'LinearMipmapLinearFilter'
+    | 'SRGBColorSpace' | 'DynamicDrawUsage'
+    | 'AlwaysStencilFunc' | 'EqualStencilFunc' | 'ReplaceStencilOp';
+/** window.THREE: a plain mutable object, plus FV's own AdditiveAlphaBlending (= 4, not a three export; the particle emitters reassign it). */
+type ThreeShim = Pick<typeof import('three'), ThreeShimSymbol> & { AdditiveAlphaBlending: number };
+
 declare global {
     interface Window {
         /** Stamped by the React UI's touchstart handlers (SystemIcon, ShipWindow); read by SystemCard and the ghost-mouse shields. */
@@ -24,8 +44,8 @@ declare global {
         staticShips: Record<string, Record<string, import('./model/ship').ShipBlueprint>>;
         /** Line-of-sight ruler group, created on demand by mathlib.drawRuler. */
         LosSprite: LegacyAny;
-        /** client/lib/three.shim.bundle.js */
-        THREE: LegacyAny;
+        /** client/lib/three.shim.bundle.js: only the symbols the shim exports (client/lib/three-global-shim.src.js), so one it lacks is a type error. */
+        THREE: ThreeShim;
         /** jQuery 4 (client/lib/jquery-4.0.0.min.js), loaded synchronously before everything. */
         $: JQueryStatic;
         jQuery: JQueryStatic;
@@ -48,7 +68,8 @@ declare global {
         /** Still-legacy globals the ported phase strategies read at call time (UI menus, managers, panels). */
         _deploymentSprites: import('./renderer/phaseStrategy/DeploymentPhaseStrategy').DeploymentSprite[] | null; // set while the Deployment phase is active
         fvFeatures: LegacyAny;
-        UIManager: LegacyAny;
+        /** client/UI/reactJs/UI.js: the React UI class (a fresh instance per call site) */
+        UIManager: typeof import('./UI/reactJs/UI').UIManager;
         /** client/moveLock.js */
         /** the React ship window manager (UI bundle) */
         shipWindowManagerReact: InstanceType<typeof import('./renderer/shipWindowManager').ShipWindowManager>;

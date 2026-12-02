@@ -203,7 +203,7 @@ describe('replay animations', () => {
 
         const tsLog: unknown[] = [];
         const tsFake = threeWithRealCurves();
-        window.THREE = tsFake.THREE;
+        window.THREE = tsFake.THREE as unknown as typeof window.THREE;
         window.Config = { HEX_SIZE: 50 };
         const stubs = legacyStubs(tsLog);
         vi.stubGlobal('Audio', stubs.Audio);

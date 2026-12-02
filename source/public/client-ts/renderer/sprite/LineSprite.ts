@@ -3,7 +3,7 @@
 import { legacyPrototype } from '../../legacyCompat';
 import { mathlib } from '../../mathlib';
 import type { Point } from '../../types/geometry';
-import type { ThreeObject } from '../../types/three';
+import type { Blending, ColorRepresentation, ThreeObject } from '../../types/three';
 
 export function createLineSprite() {
 
@@ -12,12 +12,12 @@ export function createLineSprite() {
         declare mesh: ThreeObject;
         declare start: Point;
         declare end: Point;
-        declare color: unknown;
+        declare color: ColorRepresentation | undefined;
         declare opacity: number;
         declare geometry: ThreeObject;
         declare material: ThreeObject;
 
-        constructor(start: Point, end: Point, lineWidth: number, z?: number, color?: unknown, opacity?: number, args?: { texture?: ThreeObject; blending?: unknown }) {
+        constructor(start: Point, end: Point, lineWidth: number, z?: number, color?: ColorRepresentation, opacity?: number, args?: { texture?: ThreeObject; blending?: Blending }) {
             const THREE = window.THREE;
             if (!args) {
                 args = {};
