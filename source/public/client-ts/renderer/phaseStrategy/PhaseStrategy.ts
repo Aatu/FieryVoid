@@ -13,126 +13,140 @@ import type { MovementEntry } from '../../types/entries';
 import type { GameData } from '../../types/gamedata';
 import { getMoves, getSystemArray, valuesOf } from '../../model/accessors';
 import type { ShipIconContainer } from '../icon/ShipIconContainer';
+import type { BallisticIconContainer } from '../icon/BallisticIconContainer';
+import type { ShipWindowManager } from '../shipWindowManager';
+import type { CoordinateConverter } from '../../lib/coordinateConverter';
+import type { ReplayUI } from '../../UI/replayUI';
+import type { ShipTooltip } from '../../UI/ShipTooltip';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
+/** What showSystemInfo records about the open system info box (hideSystemInfo and the hover handlers read it). */
+export interface SystemInfoState {
+    menu: Any; // the system's menu, when opened by a click (a truthy flag at onSystemClicked)
+    element: Any; // the hovered DOM element (jQuery or plain)
+    system: ShipSystem;
+    structureBar: boolean;
+    craft: Fighter | null;
+}
+
 export interface PhaseStrategy {
-    inactive: Any;
-    gamedata: Any;
+    inactive: boolean;
+    gamedata: GameData; // TYPE-ODDITY: null until the strategy is activated (set before any use)
     shipIconContainer: ShipIconContainer;
     ewIconContainer: Any;
-    ballisticIconContainer: Any;
-    shipWindowManager: Any;
-    coordinateConverter: Any;
-    currentlyMouseOveredIds: Any;
-    onMouseOutCallbacks: Any;
-    onZoomCallbacks: Any;
-    onScrollCallbacks: Any;
-    onClickCallbacks: Any;
+    ballisticIconContainer: BallisticIconContainer; // TYPE-ODDITY: null until activated
+    shipWindowManager: ShipWindowManager; // TYPE-ODDITY: null until activated
+    coordinateConverter: CoordinateConverter;
+    currentlyMouseOveredIds: string | null; // the hovered icons' shipIds concatenated
+    onMouseOutCallbacks: ((payload: Any) => unknown)[]; // kept while the callback returns truthy
+    onZoomCallbacks: ((payload: Any) => unknown)[]; // kept while the callback returns truthy
+    onScrollCallbacks: ((payload: Any) => unknown)[]; // kept while the callback returns truthy
+    onClickCallbacks: ((payload: Any) => unknown)[]; // kept while the callback returns truthy
     selectedShip: Ship; // TYPE-ODDITY: null while nothing is selected; most readers assume a selection and pass it on unguarded (as gamedata.getShip returns null typed Ship)
-    targetedShip: Any;
+    targetedShip: Ship | null;
     chargeMarkedIcon: Any;
-    animationStrategy: Any;
-    replayUI: Any;
-    shipTooltip: Any;
+    animationStrategy: Any; // the phase's AnimationStrategy subclass (Replay adds isDone/toMovementPhase...); null until activated
+    replayUI: ReplayUI | null;
+    shipTooltip: ShipTooltip | null;
     selectFromShips: Any;
     movementUI: Any;
-    onDoneCallback: Any;
-    systemInfoState: Any;
+    onDoneCallback: (() => void) | null;
+    systemInfoState: SystemInfoState | null;
     _lastHoveredHex: Any;
     _startHexRuler: Any;
     uiManager: Any;
-    hoveredArcSystem: Any;
+    hoveredArcSystem: { ship: Ship; system: ShipSystem } | null;
     ewRangeHover: Any;
-    onOpenShipWindowFor(...args: Any[]): Any;
-    onCloseShipWindow(...args: Any[]): Any;
-    onCloseSystemInfo(...args: Any[]): Any;
-    hideSystemInfo(...args: Any[]): Any;
-    refreshSystemArcs(...args: Any[]): Any;
-    showSystemInfo(...args: Any[]): Any;
-    consumeGamedata(...args: Any[]): Any;
-    render(...args: Any[]): Any;
-    isAnimating(...args: Any[]): Any;
-    update(...args: Any[]): Any;
-    activate(...args: Any[]): Any;
-    deactivate(...args: Any[]): Any;
-    onEvent(...args: Any[]): Any;
-    syncDeclaredAreas(...args: Any[]): Any;
-    syncAllDeclaredAreas(...args: Any[]): Any;
-    syncAllEdfFields(...args: Any[]): Any;
-    syncEdfNetPreview(...args: Any[]): Any;
-    onScrollToShip(...args: Any[]): Any;
-    onScrollEvent(...args: Any[]): Any;
-    onZoomEvent(...args: Any[]): Any;
-    onClickEvent(...args: Any[]): Any;
-    onMouseDownEvent(...args: Any[]): Any;
-    onHexClicked(...args: Any[]): Any;
-    onShipsClicked(...args: Any[]): Any;
-    onShipRightClicked(...args: Any[]): Any;
-    onShipClicked(...args: Any[]): Any;
-    selectShip(...args: Any[]): Any;
-    canSelectShip(...args: Any[]): Any;
-    setSelectedShip(...args: Any[]): Any;
-    deselectShip(...args: Any[]): Any;
-    syncChargeMarker(...args: Any[]): Any;
-    syncWarLeaderMarkers(...args: Any[]): Any;
-    targetShip(...args: Any[]): Any;
-    onMouseMoveEvent(...args: Any[]): Any;
-    onMouseOutShips(...args: Any[]): Any;
-    onMouseOverShips(...args: Any[]): Any;
-    onMouseOverShip(...args: Any[]): Any;
-    showShipEW(...args: Any[]): Any;
-    hideShipEW(...args: Any[]): Any;
-    showShipTooltip(...args: Any[]): Any;
-    showSelectFromShips(...args: Any[]): Any;
-    keepsSelectFromShipsOpen(...args: Any[]): Any;
-    onMapClickForSelectFromShips(...args: Any[]): Any;
-    refreshSelectFromShips(...args: Any[]): Any;
-    hideShipTooltip(...args: Any[]): Any;
-    hideSelectFromShips(...args: Any[]): Any;
-    repositionSelectFromShips(...args: Any[]): Any;
-    repositionTooltip(...args: Any[]): Any;
-    positionMovementUI(...args: Any[]): Any;
-    onVortexFacingRequested(...args: Any[]): Any;
-    hideVortexFacingUI(...args: Any[]): Any;
-    positionVortexFacingUI(...args: Any[]): Any;
-    onGateSignalRequested(...args: Any[]): Any;
-    hideGateSignalUI(...args: Any[]): Any;
-    positionGateSignalUI(...args: Any[]): Any;
-    redrawMovementUI(...args: Any[]): Any;
-    drawMovementUI(...args: Any[]): Any;
-    hideMovementUI(...args: Any[]): Any;
-    selectFirstOwnShipOrActiveShip(...args: Any[]): Any;
-    done(...args: Any[]): Any;
-    onSystemMouseOver(...args: Any[]): Any;
-    onSystemMouseOut(...args: Any[]): Any;
-    onStructureMouseOver(...args: Any[]): Any;
-    onStructureMouseOut(...args: Any[]): Any;
-    onEwRangeHover(...args: Any[]): Any;
-    createReplayUI(...args: Any[]): Any;
-    changeAnimationStrategy(...args: Any[]): Any;
-    setPhaseHeader(...args: Any[]): Any;
-    onShipEwChanged(...args: Any[]): Any;
-    onShipMovementChanged(...args: Any[]): Any;
-    onShowAllEW(...args: Any[]): Any;
-    onShowFriendlyEW(...args: Any[]): Any;
-    onShowEnemyEW(...args: Any[]): Any;
-    showAppropriateEW(...args: Any[]): Any;
-    showAppropriateHighlight(...args: Any[]): Any;
-    onSystemDataChanged(...args: Any[]): Any;
-    onSystemClicked(...args: Any[]): Any;
-    onHexTargeted(...args: Any[]): Any;
-    onShipTargeted(...args: Any[]): Any;
-    onSplitOrderRemoved(...args: Any[]): Any;
-    onToggleFriendlyBallisticLines(...args: Any[]): Any;
-    onToggleEnemyBallisticLines(...args: Any[]): Any;
-    onShowAllBallistics(...args: Any[]): Any;
-    onShowFriendlyBallistics(...args: Any[]): Any;
-    onShowEnemyBallistics(...args: Any[]): Any;
-    onToggleLoS(...args: Any[]): Any;
-    onToggleHexNumbers(...args: Any[]): Any;
-    onToggleBackground(...args: Any[]): Any;
-    onCloseAllWindows(...args: Any[]): Any;
+    onOpenShipWindowFor(payload: Any): void;
+    onCloseShipWindow(payload: Any): void;
+    onCloseSystemInfo(): void;
+    hideSystemInfo(force?: boolean): boolean;
+    refreshSystemArcs(): void;
+    showSystemInfo(ship: Ship, system: ShipSystem, element: Any, menu: Any, structureBar?: Any, craft?: Fighter | null): void;
+    consumeGamedata(): void;
+    render(coordinateConverter: Any, scene: Any, zoom: Any): void;
+    isAnimating(): boolean;
+    update(gamedata: GameData): void;
+    activate(shipIcons: Any, ewIconContainer: Any, ballisticIconContainer: Any, gamedata: GameData, webglScene: Any, shipWindowManager: Any, doneCallback?: Any): PhaseStrategy;
+    deactivate(ignored?: unknown): PhaseStrategy; // TYPE-ODDITY: Initial/Movement/Replay pass `true`, which nothing reads
+    onEvent(name: Any, payload: Any): void;
+    syncDeclaredAreas(ship: Ship): void;
+    syncAllDeclaredAreas(): void;
+    syncAllEdfFields(): void;
+    syncEdfNetPreview(): void;
+    onScrollToShip(payload: Any): void;
+    onScrollEvent(payload: Any): void;
+    onZoomEvent(payload: Any): void;
+    onClickEvent(payload: Any): void;
+    onMouseDownEvent(payload: Any): void;
+    onHexClicked(payload: Any): void;
+    onShipsClicked(ships: Any, payload: Any): void;
+    onShipRightClicked(ship: Ship, ignored?: unknown): void; // TYPE-ODDITY: onClickEvent passes the payload, which nothing reads
+    onShipClicked(ship: Ship, payload: Any): void;
+    selectShip(ship: Ship, payload: Any): void;
+    canSelectShip(ship: Ship): boolean;
+    setSelectedShip(ship: Ship): void;
+    deselectShip(ship: Ship, keepWeapons?: Any): void;
+    syncChargeMarker(): void;
+    syncWarLeaderMarkers(): void;
+    targetShip(ship: Ship, payload: Any): void;
+    onMouseMoveEvent(payload: Any): void;
+    onMouseOutShips(ships: Any, payload?: Any): void;
+    onMouseOverShips(ships: Any, payload: Any): void;
+    onMouseOverShip(ship: Ship, payload: Any): void;
+    showShipEW(ship: Ship): void;
+    hideShipEW(ship: Ship): void;
+    showShipTooltip(ships: Any, payload: Any, menu: Any, hide: Any, ballisticsMenu?: Any): void;
+    showSelectFromShips(ships: Any, payload: Any): void;
+    keepsSelectFromShipsOpen(): boolean;
+    onMapClickForSelectFromShips(selectFromShips: Any, click: Any): boolean;
+    refreshSelectFromShips(): void;
+    hideShipTooltip(shipTooltip: Any): void;
+    hideSelectFromShips(selectFromShips: Any): void;
+    repositionSelectFromShips(): boolean;
+    repositionTooltip(): boolean;
+    positionMovementUI(): boolean;
+    onVortexFacingRequested(payload: Any): void;
+    hideVortexFacingUI(pending: Any): void;
+    positionVortexFacingUI(): boolean;
+    onGateSignalRequested(payload: Any): void;
+    hideGateSignalUI(pending: Any): void;
+    positionGateSignalUI(): boolean;
+    redrawMovementUI(ignored?: unknown): void; // TYPE-ODDITY: onShipMovementChanged passes the ship, which nothing reads
+    drawMovementUI(ship: Ship): void;
+    hideMovementUI(): void;
+    selectFirstOwnShipOrActiveShip(): void;
+    done(): void;
+    onSystemMouseOver(payload: Any): void;
+    onSystemMouseOut(): void;
+    onStructureMouseOver(payload: Any): void;
+    onStructureMouseOut(): void;
+    onEwRangeHover(payload: Any): void;
+    createReplayUI(gamedata: GameData): void;
+    changeAnimationStrategy(newAnimationStartegy: Any): void;
+    setPhaseHeader(name: Any, shipName?: Any): void;
+    onShipEwChanged(payload: Any): void;
+    onShipMovementChanged(payload: Any): void;
+    onShowAllEW(payload: Any): void;
+    onShowFriendlyEW(payload: Any): void;
+    onShowEnemyEW(payload: Any): void;
+    showAppropriateEW(): void;
+    showAppropriateHighlight(): void;
+    onSystemDataChanged(payload: Any): void;
+    onSystemClicked(payload: Any): void;
+    onHexTargeted(payload: Any): void;
+    onShipTargeted(payload: Any): void;
+    onSplitOrderRemoved(payload: Any): void;
+    onToggleFriendlyBallisticLines(payload: Any): void;
+    onToggleEnemyBallisticLines(payload: Any): void;
+    onShowAllBallistics(payload: Any): void;
+    onShowFriendlyBallistics(payload: Any): void;
+    onShowEnemyBallistics(payload: Any): void;
+    onToggleLoS(payload: Any): void;
+    onToggleHexNumbers(payload: Any): void;
+    onToggleBackground(payload: Any): void;
+    onCloseAllWindows(payload: Any): void;
     [member: string]: Any;
 }
 
@@ -152,11 +166,11 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
 
     const PhaseStrategy = function PhaseStrategy(this: PhaseStrategy, coordinateConverter: Any) {
         this.inactive = true;
-        this.gamedata = null;
+        this.gamedata = null as unknown as GameData; // TYPE-ODDITY: null until activated (see the field)
         this.shipIconContainer = null as unknown as ShipIconContainer; // TYPE-ODDITY: null until the strategy is activated (set before any use)
         this.ewIconContainer = null;
-        this.ballisticIconContainer = null;
-        this.shipWindowManager = null;
+        this.ballisticIconContainer = null as unknown as BallisticIconContainer; // TYPE-ODDITY: null until activated
+        this.shipWindowManager = null as unknown as ShipWindowManager; // TYPE-ODDITY: null until activated
         this.coordinateConverter = coordinateConverter;
         this.currentlyMouseOveredIds = null;
 
@@ -1225,7 +1239,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         if (ships.length > 1) {
             this.onMouseOverShips(ships, payload);
         } else {
-            this.onMouseOverShip(ships[0], payload);
+            this.onMouseOverShip(ships[0] as Ship, payload); // icons is non-empty here (returned above when empty)
         }
     };
 
