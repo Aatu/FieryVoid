@@ -21,7 +21,7 @@
 import { legacyBareGlobal } from './legacyCompat';
 import type { Ship, ShipBlueprint } from './model/ship';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
-import { entriesNewestFirst, firstOf, itemAt, items, valueAt } from './model/accessors';
+import { countOf, entriesNewestFirst, firstOf, itemAt, items, valueAt } from './model/accessors';
 import type { DamageEntry, FireOrder } from './types/entries';
 import type { AnalystScanText, OfficerAbilityItem, OfficerDef, OfficerEntry, OfficerStats, ShipLevelRow } from './types/officers';
 import type { EnhancementMenuRow, EnhancementOption, RemovedEnhancement, SystemEnhancementRow } from './types/enhancements';
@@ -37,6 +37,7 @@ interface HostedRow { row: SystemEnhancementRow; system: ShipSystem }
 /** fleetConflicts: one ruled officer of one faction across the slot's units. */
 /** sideChoices: one side an Expert Targeter may serve. */
 interface SideChoice { id: string; name: string; current: boolean }
+interface RedlineClip { turn: number; src: string; url: string | null } // the redline clip picked for a turn, and its blob URL once fetched
 /** officers.picking: the armed "Move Officer" pick (startPick); `dests` only in Fleet Selection. */
 interface OfficerPick { ship: Ship; id: string; from: number; dests?: number[] }
 /** armourCandidates: a bought Hardened Armour row (index into ship.systemEnhancements), its price and system id. */
@@ -384,14 +385,13 @@ return {
 	},
 
 	//lobbyEnhancements.strongestOf's semantics (the first wins a tie), on the BLUEPRINT value of `field`
-	strongest: function strongest(ship: ShipBlueprint, systems: Any, field: string, floor: number) { // Any: systems read by field name (`system[field]`)
+	strongest: function strongest(ship: ShipBlueprint, systems: ShipSystem[], field: string, floor: number) {
 		let pristine = this.pristineSystems(ship);
 		let best: ShipSystem | null = null;
 		let bestValue = floor;
-		for (let i = 0; i < systems.length; i++) {
-			let system = systems[i];
+		for (const system of systems) {
 			let original = (pristine ? pristine[String(system.id)] : null) as unknown as Record<string, unknown> | null | undefined; // read by field name
-			let value = Number(original && original[field] !== undefined ? original[field] : system[field]);
+			let value = Number(original && original[field] !== undefined ? original[field] : (system as unknown as Record<string, unknown>)[field]); // read by field name
 			if (value > bestValue) {
 				bestValue = value;
 				best = system;
@@ -535,7 +535,7 @@ return {
 		return Object.keys(classes).some(function (mode) { return classes[mode] === 'Matter'; });
 	},
 
-	isMatterMode: function isMatterMode(system: Weapon, mode: Any) {
+	isMatterMode: function isMatterMode(system: Weapon, mode: number) {
 		let classes = system.weaponClassArray;
 		let cls = (classes && typeof classes === 'object' && classes[mode] !== undefined) ? classes[mode] : system.weaponClass;
 		return cls === 'Matter';
@@ -714,7 +714,7 @@ return {
 		let self = this;
 		let id = parseInt(systemid, 10);
 		let elsewhere: SystemEnhancementRow[] = [];
-		let reason: Any = null; // Any: a string assigned inside the callback below (narrowing cannot follow it)
+		let reason = null as string | null; // assigned inside the callback below (a cast, so narrowing does not fix it at null)
 		this.placedRows(ship).forEach(function (row) {
 			let rowSystem = parseInt(row[6]!, 10);
 			if (rowSystem === id && row[0] !== enhID) reason = 'This weapon already hosts the ' + self.label(row[0], ship) + ': a weapon hosts one officer.';
@@ -831,7 +831,7 @@ return {
 		});
 		let name = function (u: ShipBlueprint) { return u.name || u.shipClass || u.phpclass; };
 		let held: string[] = [];
-		let clash: Any = null; // Any: {unit, id}, assigned inside the callback below (narrowing cannot follow it)
+		let clash = null as { unit: ShipBlueprint; id: string } | null; // assigned inside the callback below (a cast, so narrowing does not fix it at null)
 		others.forEach(function (u) {
 			let bought = self.boughtOfficers(u);
 			(rule.notWith || []).forEach(function (other) { if (!clash && bought[other]) clash = { unit: u, id: other }; });
@@ -1891,7 +1891,7 @@ u.name || u.shipClass || u.phpclass);
 			return rows.filter(function (row) { return row.id === id && row.count > 0; })[0] || null;
 		};
 		if (!bought('OFF_POL')) return null;
-		let best: Any = null;
+		let best = null as string | null; // assigned inside the callback below
 		let bestPrice = -1;
 		this.POLITICAL_EXPERTS.forEach(function (id) {
 			let row = bought(id);
@@ -2177,7 +2177,7 @@ u.name || u.shipClass || u.phpclass);
 	/* May the player hold one of `computer`'s points back to the Firing phase - its Expert Software Engineer serving in it? The Computer's
 	   Firing-phase menu (HyachComputer.firingMode) and the Initial Orders commit's unassigned-BFCP warning (bfcpHeldBack) ask it. Through his
 	   list, so never an enemy's. ⚠️ MIRROR PAIR with Officers::holdsFiringBFCP (PHP). */
-	holdsFiringBFCP: function holdsFiringBFCP(ship: Ship, computer?: Any) {
+	holdsFiringBFCP: function holdsFiringBFCP(ship: Ship, computer?: Pick<ShipSystem, 'id'> | null) {
 		if (!ship || !computer) return false;
 		let turn = this.currentTurn();
 		let self = this;
@@ -2187,7 +2187,7 @@ u.name || u.shipClass || u.phpclass);
 	},
 
 	//Is what Initial Orders leaves unassigned no more than the point he may hold to the Firing phase? Then the commit does not warn about it.
-	bfcpHeldBack: function bfcpHeldBack(ship: Ship, computer: Any) {
+	bfcpHeldBack: function bfcpHeldBack(ship: Ship, computer: Pick<ShipSystem, 'id' | 'output' | 'BFCPtotal_used'>) {
 		if (!this.holdsFiringBFCP(ship, computer)) return false;
 		return (Number(computer.output) || 0) - (Number(computer.BFCPtotal_used) || 0) <= this.SOFTWARE_BFCP;
 	},
@@ -2222,11 +2222,11 @@ u.name || u.shipClass || u.phpclass);
 
 	/* May `type` be used again this turn, through him: on the server's list, and no OTHER Specialist of that list already being used again
 	   this turn ("This only works for one specialist per scenario")? HyachSpecialists canUse / canDecrease and the Specialists menu ask it. */
-	specialistReusable: function specialistReusable(ship: Ship, specialists?: Any, type?: Any) {
+	specialistReusable: function specialistReusable(ship: Ship, specialists: ShipSystem | undefined, type: string) {
 		let list = this.specialistReuseList(ship);
 		if (list.indexOf(type) === -1) return false;
-		let used = (specialists && specialists.specAllocatedCount) ? specialists.specAllocatedCount : {};
-		return !list.some(function (other) { return other !== type && used[other] > 0; });
+		let used: Record<string, number> = (specialists && specialists.specAllocatedCount) ? specialists.specAllocatedCount : {};
+		return !list.some(function (other) { return other !== type && countOf(used, other) > 0; });
 	},
 
 	/* "Officers (2)" - the one line the ship window's gold Enhancements block shows for them (user request
@@ -2583,7 +2583,7 @@ u.name || u.shipClass || u.phpclass);
 	/* "The largest aft thruster": the main thruster (direction 2) with the highest rating, the FIRST of equal ones (user ruling 2026-10-25), or
 	   null. ⚠️ MIRROR PAIR with Officers::gravitonThruster (PHP). */
 	gravitonThruster: function gravitonThruster(ship: Ship) {
-		let best: Any = null; // a system, assigned inside the callback below (narrowing cannot follow it)
+		let best = null as ShipSystem | null; // assigned inside the callback below (a cast, so narrowing does not fix it at null)
 		this.systemsOf(ship).forEach(function (system: ShipSystem) {
 			if (!system || system.name !== 'thruster' || parseInt(system.direction, 10) !== 2) return;
 			if (best === null || (parseInt(system.output, 10) || 0) > (parseInt(best.output, 10) || 0)) best = system;
@@ -2694,8 +2694,8 @@ u.name || u.shipClass || u.phpclass);
 	   notice, click-through, for its REDLINE_CLIP_MS, then faded out. */
 	REDLINE_CLIPS: 5,
 	REDLINE_CLIP_MS: { 1: 2200, 2: 2200, 3: 2200, 4: 2200, 5: 2200 } as Record<string, number>, //by clip number, ms before the fade - each a second less than at first (user, play test 4515)
-	redlineClip: null as Any,       //{ turn, src, url } - this turn's pick, and its blob URL once fetched
-	redlineClipShown: null as Any,  //the turn whose Movement phase has played it
+	redlineClip: null as RedlineClip | null, //{ turn, src, url } - this turn's pick, and its blob URL once fetched
+	redlineClipShown: null as number | null, //the turn whose Movement phase has played it
 	redlineClipTimer: null as Any,
 
 	redlineClipSource: function redlineClipSource() {
@@ -2711,7 +2711,7 @@ u.name || u.shipClass || u.phpclass);
 		});
 		if (!any) return;
 		if (this.redlineClip && this.redlineClip.url) URL.revokeObjectURL(this.redlineClip.url);
-		let clip: Any = this.redlineClip = { turn: window.gamedata.turn, src: this.redlineClipSource(), url: null };
+		let clip: RedlineClip = this.redlineClip = { turn: window.gamedata.turn, src: this.redlineClipSource(), url: null };
 		let load = function () {
 			if (typeof fetch !== 'function' || self.redlineClip !== clip) return;
 			fetch(clip.src).then(function (response) { return response.ok ? response.blob() : null; }).then(function (blob) {
@@ -2724,7 +2724,7 @@ u.name || u.shipClass || u.phpclass);
 
 	playRedlineClip: function playRedlineClip() {
 		let clip = (this.redlineClip && this.redlineClip.turn === window.gamedata.turn) ? this.redlineClip : { src: this.redlineClipSource(), url: null };
-		let video: Any = document.getElementById('redlineClip');
+		let video = document.getElementById('redlineClip') as HTMLVideoElement | null;
 		if (!video) {
 			video = document.createElement('video');
 			video.id = 'redlineClip';
@@ -2754,7 +2754,7 @@ u.name || u.shipClass || u.phpclass);
 	},
 
 	//how long a clip stays up before it fades: its REDLINE_CLIP_MS, by the number in its name
-	redlineClipTime: function redlineClipTime(src: Any) {
+	redlineClipTime: function redlineClipTime(src: string) {
 		let n = (String(src).match(/redline(\d+)\.mp4$/) || [])[1];
 		return this.REDLINE_CLIP_MS[n!] || 3200;
 	},
@@ -2834,7 +2834,7 @@ u.name || u.shipClass || u.phpclass);
 	   it, so a lobby Move stays free) and his bought rows', moving pointCostEnh / pointCostSysEnh and pointCost by the difference - the lobby's
 	   invariant pointCost = hull + pointCostEnh + pointCostEnh2 + pointCostSysEnh (setShipLevelRow's). true when a BOUGHT row's points moved.
 	   `family` (Stage 34): whose rows - OFF_EVAN (default, his twin's with them) or OFF_WLEAD, each priced by his own rule. */
-	setEvangelistPrice: function setEvangelistPrice(ship: ShipBlueprint, price: number, family?: Any) {
+	setEvangelistPrice: function setEvangelistPrice(ship: ShipBlueprint, price: number, family?: string) {
 		if (!ship) return false;
 		family = family || 'OFF_EVAN';
 		let self = this;
@@ -3071,7 +3071,7 @@ u.name || u.shipClass || u.phpclass);
 	/* --- Firing phase: Wrath and Center of Glory, from the War Leader icon (UI/shipMovement.js): click it, then an enemy unit (his wrath) or a unit of
 	   his own fleet (the center of glory). The pick waits on his C&C (warLeaderPick) for the commit; the server judges it (Officers::saveWarLeaderPick). */
 
-	warLeaderPicking: null as Any, //the id of the ship whose icon waits for a unit to be clicked
+	warLeaderPicking: null as number | null, //the id of the ship whose icon waits for a unit to be clicked
 
 	//the pick waiting on his C&C this Firing phase: {ability, unit} or null
 	warLeaderPick: function warLeaderPick(ship: Ship) {
@@ -3142,10 +3142,10 @@ u.name || u.shipClass || u.phpclass);
 	warLeaderMarks: function warLeaderMarks() {
 		if (!window.gamedata || window.gamedata.gamephase != 3 || !window.gamedata.ships) return [];
 		let self = this;
-		let marks: Any[] = [];
+		let marks: { unit: number; ability: string }[] = [];
 		Object.values(window.gamedata.ships).forEach(function (ship) {
 			let named = self.warLeaderNamed(ship);
-			Object.keys(named).forEach(function (ability) { marks.push({ unit: named[ability], ability: ability }); });
+			Object.keys(named).forEach(function (ability) { marks.push({ unit: valueAt(named, ability), ability: ability }); });
 		});
 		return marks;
 	},
@@ -3153,12 +3153,12 @@ u.name || u.shipClass || u.phpclass);
 	//the units this ship's War Leader named this turn, ability => unit id: the server's record, or the pick waiting on his C&C
 	warLeaderNamed: function warLeaderNamed(ship: Ship) {
 		let entry = this.warLeaderEntry(ship);
-		let named: Any = {};
+		let named: Record<string, number> = {};
 		if (!entry) return named;
 		let turn = this.currentTurn();
 		let self = this;
 		['wrath', 'glory'].forEach(function (ability) {
-			if (self.spentTurn(entry, ability) === turn && entry.units && entry.units[ability] !== undefined) named[ability] = entry.units[ability];
+			if (self.spentTurn(entry, ability) === turn && entry.units && entry.units[ability] !== undefined) named[ability] = valueAt(entry.units, ability);
 		});
 		let pick = this.warLeaderPick(ship);
 		if (pick && named[pick.ability] === undefined) named[pick.ability] = pick.unit;
@@ -3229,7 +3229,7 @@ u.name || u.shipClass || u.phpclass);
 	/* May the Expert Analyst of `ship` scan `target` - with `ability`, when given - all but the lock-on (holdsAnalystLock): Initial Orders, his own
 	   ship on the board, a unit of another team on the board (never terrain or a mine), within 30 hexes, a scan that finds something on it.
 	   ⚠️ MIRROR PAIR with Officers::mayAnalyse (PHP). */
-	mayAnalyse: function mayAnalyse(ship: Ship, target: Ship, ability?: Any) {
+	mayAnalyse: function mayAnalyse(ship: Ship, target: Ship, ability?: string) {
 		if (!ship || !target || ship === target || !window.gamedata || window.gamedata.gamephase != 1) return false;
 		if (typeof window.gamedata.isMyShip === 'function' && !window.gamedata.isMyShip(ship)) return false;
 		if (!this.analystEntry(ship) || !this.onBoardUnit(ship) || !this.onBoardUnit(target) || target.mine) return false;
@@ -3255,7 +3255,7 @@ u.name || u.shipClass || u.phpclass);
 	},
 
 	//order `ability` at `target`, or take the scan back (ability null) - true when it changed. A new order replaces the one waiting, at any unit.
-	setAnalystScan: function setAnalystScan(ship: Ship, target: Ship, ability?: Any) {
+	setAnalystScan: function setAnalystScan(ship: Ship, target: Ship, ability: string | null) {
 		if (!ship || !window.gamedata || window.gamedata.gamephase != 1) return false;
 		if (ability === null) {
 			if (!this.analystScan(ship)) return false;
@@ -3345,7 +3345,7 @@ u.name || u.shipClass || u.phpclass);
 		if (!craft) return false;
 		let self = this;
 		let systems = this.systemsOf(craft);
-		if (systems.some(function (s: Any) { return self.isHeavyFighterWeapon(s); })) return false;
+		if (systems.some(function (s) { return self.isHeavyFighterWeapon(s as Weapon); })) return false;
 		return systems.some(function (s) { return self.isShuntGun(s); });
 	},
 
@@ -3406,7 +3406,7 @@ u.name || u.shipClass || u.phpclass);
 	//what his menu says of the flight: its guns, the damage switched off, the weapons switched off and how many of them are fried
 	shuntState: function shuntState(ship: Ship) {
 		let self = this;
-		let state: Any = { guns: 0, total: 0, off: 0, fried: 0 };
+		let state = { guns: 0, total: 0, off: 0, fried: 0 };
 		this.shuntCrafts(ship).forEach(function (c) {
 			c.systems.forEach(function (system: ShipSystem) {
 				if (!self.isShuntGun(system)) return;
@@ -3428,7 +3428,7 @@ u.name || u.shipClass || u.phpclass);
 	},
 
 	//set the split as asked (cut to the points when it is read - switching a weapon back on can leave it short), or clear it (null)
-	setShuntSplit: function setShuntSplit(ship: Ship, split?: Any) {
+	setShuntSplit: function setShuntSplit(ship: Ship, split?: { ob: number | string; thrust: number | string } | null) {
 		if (!ship) return;
 		if (!split) { delete ship.shuntSplit; return; }
 		ship.shuntSplit = { turn: this.currentTurn(), ob: Math.max(0, parseInt(split.ob, 10) || 0), thrust: Math.max(0, parseInt(split.thrust, 10) || 0) };
@@ -3447,7 +3447,7 @@ u.name || u.shipClass || u.phpclass);
 	stepShunt: function stepShunt(ship: Ship, field: string, step: number) {
 		if (!this.canElectrify(ship) || (field !== 'ob' && field !== 'thrust')) return false;
 		let split = this.shuntSplit(ship);
-		let next: Any = { ob: split.ob, thrust: split.thrust };
+		let next = { ob: split.ob, thrust: split.thrust };
 		next[field] += step;
 		if (next[field] < 0 || next.ob + next.thrust > split.points) return false;
 		this.setShuntSplit(ship, next);
@@ -3458,7 +3458,7 @@ u.name || u.shipClass || u.phpclass);
 	allShunt: function allShunt(ship: Ship, field: string) {
 		if (!this.canElectrify(ship)) return false;
 		let split = this.shuntSplit(ship);
-		let next: Any = { ob: field === 'ob' ? split.points : 0, thrust: field === 'thrust' ? split.points : 0 };
+		let next = { ob: field === 'ob' ? split.points : 0, thrust: field === 'thrust' ? split.points : 0 };
 		if (next.ob === split.ob && next.thrust === split.thrust) return false;
 		this.setShuntSplit(ship, next);
 		return true;
@@ -3558,14 +3558,14 @@ u.name || u.shipClass || u.phpclass);
 	},
 
 	//the feat `ability` spends, or null
-	luckyFeat: function luckyFeat(ability: Any) {
+	luckyFeat: function luckyFeat(ability: string) {
 		let self = this;
 		return Object.keys(this.LUCKY_FEATS).filter(function (feat) { return valueAt(self.LUCKY_FEATS, feat).indexOf(ability) !== -1; })[0] || null;
 	},
 
 	/* May he use `ability` now: its feat not spent (by any of its abilities), and none of his feats used this turn (so no Firing-phase feat after an
 	   Initial Orders one). ⚠️ MIRROR PAIR with Officers::luckyMay (PHP). */
-	luckyMay: function luckyMay(entry?: OfficerEntry | null, ability?: Any) {
+	luckyMay: function luckyMay(entry: OfficerEntry | null | undefined, ability: string) {
 		let feat = this.luckyFeat(ability);
 		if (!entry || feat === null) return false;
 		let self = this;
@@ -3577,11 +3577,11 @@ u.name || u.shipClass || u.phpclass);
 	},
 
 	//when the feat of `ability` was spent and by which of its abilities - {turn, ability} - or null
-	luckySpent: function luckySpent(entry?: OfficerEntry | null, ability?: Any) {
+	luckySpent: function luckySpent(entry: OfficerEntry | null | undefined, ability: string) {
 		let feat = this.luckyFeat(ability);
 		if (!entry || feat === null) return null;
 		let self = this;
-		let found: Any = null;
+		let found = null as { turn: number; ability: string } | null; // assigned inside the callback below
 		valueAt(this.LUCKY_FEATS, feat).forEach(function (a) {
 			let turn = self.spentTurn(entry, a);
 			if (turn !== null && (found === null || turn < found.turn)) found = { turn: turn, ability: a };
@@ -3640,7 +3640,7 @@ u.name || u.shipClass || u.phpclass);
 	},
 
 	//may `ability` be picked now: this phase's, still his, nothing armed yet - and a disengage only where the server says he may
-	luckyPickable: function luckyPickable(ship: Ship, ability: Any) {
+	luckyPickable: function luckyPickable(ship: Ship, ability: string) {
 		let entry = this.luckyEntry(ship);
 		if (!entry || this.luckyPhaseAbilities().indexOf(ability) === -1 || !this.luckyMay(entry, ability) || this.luckyArmed(ship)) return false;
 		if (ability === 'disengage') {
@@ -3651,10 +3651,10 @@ u.name || u.shipClass || u.phpclass);
 	},
 
 	//pick `ability` for this phase's commit, or take the pick back (null) - true when it changed. The server judges it again.
-	setLuckyChoice: function setLuckyChoice(ship: Ship, ability?: Any) {
+	setLuckyChoice: function setLuckyChoice(ship: Ship, ability?: string | null) {
 		let cnc = this.luckyCnc(ship);
 		if (!cnc) return false;
-		if (ability !== null && !this.luckyPickable(ship, ability)) return false;
+		if (ability !== null && !this.luckyPickable(ship, ability as string)) return false; // TYPE-ODDITY: undefined reaches here from luckyPicker.choose (luckyPickable answers false)
 		if ((this.luckyChoice(ship) || null) === ability) return false;
 		cnc.luckyOrder = ability;
 		return true;
@@ -3701,7 +3701,7 @@ u.name || u.shipClass || u.phpclass);
 	   the row, as Officers::flightPrice's $count; `extra` is perCraftExtra(ship, enhID), worked out once by the caller.
 	   Stage 24: an `unscaled` officer costs his listed price at any size (a Breaching Expert serves in his one pod).
 	   ⚠️ MIRROR PAIR with Officers::flightPrice (PHP). */
-	flightCost: function flightCost(enhID: string, count: Any, enhCost: Any, size: Any, extra: Any, standard: Any) {
+	flightCost: function flightCost(enhID: string, count: number | string, enhCost: number | string, size: number | string, extra: number | string, standard: number | string) {
 		let cost = Number(enhCost) || 0;
 		size = Number(size) || 1;
 		if (!this.isFighterOfficer(enhID)) return cost * size;
@@ -3714,7 +3714,7 @@ u.name || u.shipClass || u.phpclass);
 	/* The buy dialog's price note for a fighter officer's row: "29pts per 6 craft", "40pts per 6 craft + 6pts
 	   per craft"; a single superheavy's is just its price; "57pts each per 6 craft, one per craft" for an
 	   officer bought as a count (Stage 18). null for anything else. */
-	priceNote: function priceNote(ship: ShipBlueprint, enhancement: Any) {
+	priceNote: function priceNote(ship: ShipBlueprint, enhancement: EnhancementOption) {
 		//Stage 38: an officer another one grants (`grants` - the Expert Gambler's free expert) is never bought at a price
 		let grant = this.grantOf(ship, enhancement[0]);
 		if (grant) return 'free, only with the ' + this.label(grant.grantor, ship) + ' (' + (grant.group.count === 1 ? 'one' : grant.group.count) + ' of '
@@ -3793,7 +3793,7 @@ u.name || u.shipClass || u.phpclass);
 
 	/* One movement cost with the Navigator's change - turn cost one level down the ladder (compared in
 	   hundredths; 0.1 and 0 stay), pivot and roll -1 (minimum 1, a 0 stays 0), accel/decel x0.75 with its
-	   fraction kept (movement.js getSpeedChangeCost rounds a turn's total up). Any other field unchanged.
+	   fraction kept (movement.js getSpeedChangeCost rounds a turn's total up). Every other field unchanged.
 	   ⚠️ MIRROR PAIR with Officers::turnCostLevelDown / navigatorThrustCost / navigatorAccelCost (PHP). */
 	navigatorStat: function navigatorStat(field: string, value: number) {
 		if (!(value > 0) || value >= this.NAV_CANNOT) return value;
@@ -3920,13 +3920,13 @@ u.name || u.shipClass || u.phpclass);
 		let everyWeapon = !system.isRammingAttack && system.name !== 'jumpEngine';
 		let warrior = (everyWeapon && serving.some(function (entry) { return entry.id === 'OFF_WARR'; })) ? 1 : 0;
 		let morale = everyWeapon ? this.moraleBonus(ship) * this.EVANGELIST_HIT : 0; //Stage 33: his fleet's Expert Evangelist
-		return turret + warrior + morale + ((this.isMatterWeapon(system) && this.isMatterMode(system as Weapon, system.firingMode)
+		return turret + warrior + morale + ((this.isMatterWeapon(system) && this.isMatterMode(system as Weapon, (system as Weapon).firingMode)
 			&& (on('OFF_MWEW') || serving.some(function (entry) { return entry.id === 'OFF_MWE'; }))) ? 1 : 0);
 	},
 
 	/* May nothing raise this firing mode's fire control? The static blueprint's `fixedFireControlModes` (the Antimatter Shredder's
 	   Shredder mode). ⚠️ MIRROR PAIR with Weapon::hasFixedFireControl (PHP); systemEnhancements.hasFixedFireControl reads the same key. */
-	hasFixedFireControl: function hasFixedFireControl(system: ShipSystem, mode: Any) {
+	hasFixedFireControl: function hasFixedFireControl(system: ShipSystem, mode: number | string | null | undefined) {
 		let fixed = system ? system.fixedFireControlModes : null;
 		return Array.isArray(fixed) && fixed.map(Number).indexOf(parseInt(mode, 10)) !== -1;
 	},
@@ -3995,7 +3995,7 @@ u.name || u.shipClass || u.phpclass);
 	/* ------------------------------------------------------------------ Expert Laser Technician (Stage 11) */
 
 	/* His flat bonus on each laser, by the class's `name`. ⚠️ MIRROR PAIR with Officers::$laserClassBonus (PHP), which
-	   is keyed by class - officersHarness compares the two over every laser in the statics. Any other laser: +1. */
+	   is keyed by class - officersHarness compares the two over every laser in the statics. Every other laser: +1. */
 	LASER_BONUS: { SpinalLaser: 3, BlastLaser: 2, improvedBlastLaser: 2, LtBlastLaser: 2 } as Record<string, number>,
 
 	/* What he adds to a hit from this laser: 0 unless he serves, and 0 on a laser a serving Expert Gunner holds - the
@@ -4102,7 +4102,7 @@ u.name || u.shipClass || u.phpclass);
 	   takes the charge as sent. In game only, so own team. ⚠️ MIRROR PAIR with Officers::PLASMA_BATTERY_BONUS /
 	   PlasmaBattery::getMaxCapacity (PHP). */
 	PLASMA_BATTERY_BONUS: 1,
-	batteryCapacityBonus: function batteryCapacityBonus(ship: Ship, battery?: Any) {
+	batteryCapacityBonus: function batteryCapacityBonus(ship: Ship, battery?: ShipSystem) {
 		if (!ship || ship.flight || this.isDerived(ship) || !this.isActive(ship, 'OFF_PLAS')) return 0;
 		if (!battery || battery.destroyed) return 0;
 		return this.PLASMA_BATTERY_BONUS;
@@ -4284,7 +4284,7 @@ u.name || u.shipClass || u.phpclass);
 	/* THE range of an ELINT function from `elint`: `base` hexes, his percent longer, fractions of 0.5 or more up - 50 -> 63, 30 -> 38,
 	   20 -> 25.
 	   ⚠️ MIRROR PAIR with Officers::elintRange (PHP). */
-	elintRange: function elintRange(elint: Any, base: number) {
+	elintRange: function elintRange(elint: Ship, base: number) {
 		let pct = this.elintRangeBonus(elint);
 		if (!pct) return base;
 		return Math.floor((base * (100 + pct) + 50) / 100);

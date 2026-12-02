@@ -153,7 +153,7 @@ export function createLuckyPicker() {
     //a feat with several uses (feat 2): a frame - its name, when it was spent, what it means - around its uses' rows
     function featGroup(ship: Ship, entry: OfficerEntry | null, feat: string, choice: string | null, armed?: string | null) {
         let ids = valueAt(window.officers.LUCKY_FEATS, feat);
-        let spent = window.officers.luckySpent(entry, ids[0]);
+        let spent = window.officers.luckySpent(entry, ids[0] as string); // TYPE-ODDITY: a feat lists one ability at least (LUCKY_FEATS)
         let g = make('div', 'fv-missionpicker__group');
         let head = make('div', 'fv-missionpicker__grouphead');
         let title = make('span', 'fv-missionpicker__label', window.officers.LUCKY_FEAT_NAMES[feat] || feat);
