@@ -1,7 +1,11 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
-import type { CritCatalogue } from './types/preBattleDamage';
+import type { CritCatalogue, PreBattleBucket, PreBattleDamage } from './types/preBattleDamage';
+import type { EWEntry, FireOrder, MovementEntry, PowerEntry } from './types/entries';
+import type { ShipSystemData } from './types/system';
+import type { PhpMap } from './types/ship';
+import type { ShipSystem } from './model/shipSystem';
 import { entriesNewestFirst, getMoves, getSystemAt, items, valuesOf } from './model/accessors';
 type Any = any;
 
@@ -34,6 +38,35 @@ interface GamedataPost {
     turn: GD['turn']; phase: GD['gamephase']; activeship: GD['activeship']; gameid: GD['gameid']; playerid: GD['thisplayer'];
     slotid: GD['selectedSlot']; status?: GD['status']; ships: string; autoCompose?: number; faction?: string; cpuSlot?: number;
 }
+/** A system row of a ship POST. The builders send different subsets: a fighter flight's row has `systems` (its craft's rows), a
+    ship system's has power / fireOrders / ammo; construcGamedata2 sends only id plus orders. */
+interface SystemRowPost {
+    id: number; power?: PowerEntry[]; fireOrders?: FireOrder[]; ammo?: AmmoPost;
+    individualNotesTransfer?: ShipSystemData['individualNotesTransfer']; systems?: SystemRowsPost;
+}
+/** TYPE-ODDITY: an `Array()` filled at for...in keys (system ids, craft keys): numeric strings, so JSON gives an array with null
+    holes at the missing ids (PHP reads it by index). The jump-gate branch sends `{}` instead (one entry, no holes). Typed as the
+    string-keyed map it is written as. */
+type SystemRowsPost = Record<string, SystemRowPost>;
+/** A launcher's rounds per missile key (an `Array()` filled at missileArray's keys, as SystemRowsPost). */
+type AmmoPost = Record<string, number>;
+type Officers = Window['officers'];
+/** A ship row of the save-fleet POST (constructSavedShips) and the gamedata.php POST (construcGamedata), built field by field;
+    the optional fields are sent only when set. */
+interface ShipRowPost {
+    phpclass: Ship['phpclass']; userid: Ship['userid']; team: Ship['team']; id: Ship['id']; name: Ship['name'];
+    pointCostEnh: Ship['pointCostEnh']; pointCostEnh2: Ship['pointCostEnh2']; slot?: Ship['slot'];
+    bulkBuy?: number; reinforcement?: true; systems: SystemRowsPost; movement?: MovementEntry[]; EW?: EWEntry[];
+    flightSize?: number; enhancementOptions?: Ship['enhancementOptions']; preBattleDamage?: PreBattleDamage;
+    systemEnhancements?: Ship['systemEnhancements']; officerTransfers?: ReturnType<Officers['transferClaims']>;
+    analystScan?: NonNullable<ReturnType<Officers['analystClaim']>>; electricianShunt?: NonNullable<ReturnType<Officers['shuntClaim']>>;
+    fighterMission?: NonNullable<ReturnType<Window['fighterMissions']['claim']>>;
+    arrivalVia?: number; arrivalSpeed?: number; arrivalHangar?: number;
+}
+/** groupSaveableShips' row: the representative ship and every unit it stands for. */
+interface SaveGroup { ship: Ship; members: Ship[] }
+/** constructSavedShips' payload; saveFleet turns `ships` into its JSON before posting. */
+interface SavedFleetPost { name: SavedFleetName; userid: number; points: number; isPublic: boolean; ships: ShipRowPost[] | string }
 /** ajaxWithRetry's options: jQuery's settings plus the retry knobs. The callbacks are methods, so each caller names its own
     reply type (method params are bivariant); errorAjax is also called with a null xhr and status. */
 export interface RetryAjaxOptions extends Omit<JQuery.AjaxSettings, 'success' | 'error' | 'complete'> {
@@ -615,13 +648,13 @@ return {
 
        Returns [{ ship, members }] - `ship` is the representative (the first, whose
        enhancements/ammo/name the row takes), `members` every unit it stands for. */
-    groupSaveableShips: function groupSaveableShips(ships: Any) {
-        let groups: Any[] = [];
-        let mineGroups: Any = {};
+    groupSaveableShips: function groupSaveableShips(ships: Ship[]) {
+        let groups: SaveGroup[] = [];
+        let mineGroups: Record<string, SaveGroup> = {};
         let groupMines = window.gamedata && window.gamedata.gamephase !== -2;
 
         for (let i = 0; i < ships.length; i++) {
-            let ship = ships[i];
+            let ship = ships[i] as Ship; // i < length
 
             if (groupMines && ship.mine) {
                 /* Keyed on the reinforcement flag as well as the class (REINFORCEMENTS_PLAN.md
@@ -633,9 +666,9 @@ return {
                 let key = ship.phpclass + '|' + (ship.reinforcement ? 1 : 0);
                 if (!mineGroups[key]) {
                     mineGroups[key] = { ship: ship, members: [] };
-                    groups.push(mineGroups[key]);
+                    groups.push(mineGroups[key] as SaveGroup); // just set
                 }
-                mineGroups[key].members.push(ship);
+                (mineGroups[key] as SaveGroup).members.push(ship); // set just above
                 continue;
             }
 
@@ -659,13 +692,13 @@ return {
        A BULK row (mines, and OSATs since 2026-08-10) is N units at pointCost each. Keyed
        off bulkBuy alone rather than .mine: in a live game every ship reports 1 (the class
        default, never persisted), and its mines are already separate ships. */
-    fleetPointsTotal: function fleetPointsTotal(ships: Any) {
+    fleetPointsTotal: function fleetPointsTotal(ships: Ship[]) {
         let points = 0;
         let minePoints = 0;
-        let mineClasses: Any[] = [];
+        let mineClasses: Ship['mineType'][] = [];
 
         for (let i = 0; i < ships.length; i++) {
-            let lship = ships[i];
+            let lship = ships[i] as Ship; // i < length
             let cost = lship.pointCost * (parseInt(lship.bulkBuy, 10) || 1);
 
             if (lship.mine) {
@@ -691,14 +724,14 @@ return {
     /* The craft a flight's rack missiles are paid for: in the lobby, where a flight is one blueprint craft loaded for all, every craft
        but those with a Ramming Prow (lobbyEnhancements.ordnanceCraft - BuyingGamePhase gives those none). game.php has no
        lobbyEnhancements, and there each craft's racks hold what they hold, so the size is as it was. */
-    missileCraft: function missileCraft(ship: Ship, size: Any) {
+    missileCraft: function missileCraft(ship: Ship, size: number) {
         return window.lobbyEnhancements ? window.lobbyEnhancements.ordnanceCraft(size, window.lobbyEnhancements.prowCount(ship)) : size;
     },
 
     constructSavedShips: function constructSavedShips(fleetname: SavedFleetName, isPublic: boolean, opts?: SaveFleetOptions) {
 
-        let saveships: Any = Array();
-        let saveable: Any[] = [];
+        let saveships: ShipRowPost[] = Array();
+        let saveable: Ship[] = [];
 
         /* ONE pass, one isSaveableFleetShip call per ship: it is the filter for BOTH the
            units written and the points figure - the SAME set, so the dropdown's points can
@@ -716,9 +749,9 @@ return {
 
         let groups = window.ajaxInterface.groupSaveableShips(saveable);
         for (let g = 0; g < groups.length; g++) {
-            let ship = groups[g].ship;
-            let members = groups[g].members;
-            let newShip: Any = {
+            let ship = (groups[g] as SaveGroup).ship; // g < length
+            let members = (groups[g] as SaveGroup).members; // g < length
+            let newShip = {
                 'phpclass': ship.phpclass,
                 'userid': ship.userid,
                 'team': ship.team,
@@ -733,7 +766,7 @@ return {
                    trip - see db/fractionalEnhancementValue.sql. */
                 'pointCostEnh': ship.pointCostEnh,
                 'pointCostEnh2': ship.pointCostEnh2
-            };
+            } as ShipRowPost; // systems is set just below
 
             if (ship.bulkBuy !== undefined) newShip.bulkBuy = ship.bulkBuy;
             //A regrouped set of live mines is bought back as one bulk of that many.
@@ -749,11 +782,11 @@ return {
                that sends nothing simply saves everything front-line. */
             if (ship.reinforcement) newShip.reinforcement = true;
 
-            newShip.systems = Array();
+            newShip.systems = Array() as unknown as SystemRowsPost; // TYPE-ODDITY: an Array() used as a map (see SystemRowsPost)
 
             if (ship.userid === window.gamedata.thisplayer) {
 
-                let systems: Any = Array();
+                let systems: SystemRowsPost = Array() as unknown as SystemRowsPost; // TYPE-ODDITY: an Array() used as a map (see SystemRowsPost)
                 //Saving OUT of a live game records the SURVIVING flight size (D8): a lost
                 //fighter is expressed by a smaller flight, not by a wreck riding along. In
                 //the lobby every fighter is alive, so the two agree.
@@ -763,15 +796,15 @@ return {
                         : ship.flightSize);
 
                 for (let a in ship.systems) {
-                    let system = ship.systems[a];
+                    let system = (ship.systems as PhpMap<ShipSystem>)[a] as ShipSystem; // a for...in key
 
                     if (ship.flight) {
 
-                        let fighterSystems: Any = Array();
+                        let fighterSystems: SystemRowsPost = Array() as unknown as SystemRowsPost; // TYPE-ODDITY: an Array() used as a map (see SystemRowsPost)
 
                         for (let c in system.systems) {
-                            let fightersystem = system.systems[c];
-                            let ammoArray: Any = Array();
+                            let fightersystem = (system.systems as PhpMap<ShipSystem>)[c] as ShipSystem; // c a for...in key
+                            let ammoArray: AmmoPost = Array() as unknown as AmmoPost; // TYPE-ODDITY: an Array() used as a map (see AmmoPost)
 
                             if (fightersystem.missileArray != null) {
                                 for (let index in fightersystem.missileArray) {
@@ -787,8 +820,8 @@ return {
                         //system.doIndividualNotesTransfer();
                         systems[a] = { 'id': system.id, 'systems': fighterSystems, "individualNotesTransfer": system.individualNotesTransfer };
                     } else {
-                        let ammoArray: Any = Array();
-                        let fires: Any = Array();
+                        let ammoArray: AmmoPost = Array() as unknown as AmmoPost; // TYPE-ODDITY: an Array() used as a map (see AmmoPost)
+                        let fires: FireOrder[] = Array();
                         systems[a] = { 'id': system.id, 'power': system.power, 'fireOrders': fires };
 
                         if (system.missileArray != null) {
@@ -836,7 +869,7 @@ return {
             }
         }
 
-        let saveData: Any = {
+        let saveData: SavedFleetPost = {
             name: fleetname,
             userid: window.gamedata.thisplayer,
             points: points,
@@ -855,7 +888,7 @@ return {
         if (!members || members.length === 0) return {};
         if (members.length === 1) return window.battleDamage.summariseShip(members[0] as Ship, opts); // length checked
 
-        let mne: Any = {};
+        let mne: PreBattleBucket = {};
         for (let i = 0; i < members.length; i++) {
             let payload = window.battleDamage.summariseShip(members[i] as Ship, opts); // i < length
             //summariseShip gives a live mine its damage as ordinal 1 of a bulk of one.
@@ -1076,10 +1109,10 @@ return {
 
     construcGamedata: function construcGamedata() {
 
-        let tidyships: Any = Array();
+        let tidyships: ShipRowPost[] = Array();
 
         for (const ship of Object.values(window.gamedata.ships || [])) {
-            let newShip: Any = {
+            let newShip = {
                 'phpclass': ship.phpclass,
                 'userid': ship.userid,
                 'team': ship.team,
@@ -1095,13 +1128,13 @@ return {
                    trip - see db/fractionalEnhancementValue.sql. */
                 'pointCostEnh': ship.pointCostEnh,
                 'pointCostEnh2': ship.pointCostEnh2
-            };
+            } as ShipRowPost; // systems is set just below
 
             if (ship.bulkBuy !== undefined) newShip.bulkBuy = ship.bulkBuy;
 
             newShip.movement = Array();
             newShip.EW = Array();
-            newShip.systems = Array();
+            newShip.systems = Array() as unknown as SystemRowsPost; // TYPE-ODDITY: an Array() used as a map (see SystemRowsPost)
 
             if (ship.userid === window.gamedata.thisplayer) {
                 if (!(Object.keys(ship.attached).length !== 0 && !ship.detached)) {
@@ -1132,18 +1165,18 @@ return {
                     }
                 }
 
-                let systems: Any = Array();
+                let systems: SystemRowsPost = Array() as unknown as SystemRowsPost; // TYPE-ODDITY: an Array() used as a map (see SystemRowsPost)
 
                 for (let a in ship.systems) {
                     let system = getSystemAt(ship, a);
 
                     if (ship.flight) {
 
-                        let fighterSystems: Any = Array();
+                        let fighterSystems: SystemRowsPost = Array() as unknown as SystemRowsPost; // TYPE-ODDITY: an Array() used as a map (see SystemRowsPost)
 
                         for (let c in system.systems) {
                             let fightersystem = getSystemAt(system, c);
-                            let ammoArray: Any = Array();
+                            let ammoArray: AmmoPost = Array() as unknown as AmmoPost; // TYPE-ODDITY: an Array() used as a map (see AmmoPost)
 
                             //Some fighter systems CAN be boosted now
                             for (const [d, power] of entriesNewestFirst(fightersystem.power)) {
@@ -1176,8 +1209,8 @@ return {
                         system.doIndividualNotesTransfer();
                         systems[a] = { 'id': system.id, 'systems': fighterSystems, "individualNotesTransfer": system.individualNotesTransfer };
                     } else {
-                        let fires: Any = Array();
-                        let ammoArray: Any = Array();
+                        let fires: FireOrder[] = Array();
+                        let ammoArray: AmmoPost = Array() as unknown as AmmoPost; // TYPE-ODDITY: an Array() used as a map (see AmmoPost)
 
                         for (const [b, fire] of entriesNewestFirst(system.fireOrders)) {
                             if (fire.turn < window.gamedata.turn) {
@@ -1396,7 +1429,7 @@ return {
             if (!system || system.name !== 'jumpEngine') continue;
             if (!Array.isArray(system.fireOrders)) continue;
 
-            let orders: Any = Array();
+            let orders: FireOrder[] = Array();
             for (const fire of items(system.fireOrders)) {
                 if (!fire || fire.turn != window.gamedata.turn) continue;
                 let mode = parseInt(fire.firingMode, 10);
@@ -1435,13 +1468,13 @@ return {
                         ship.EW.splice(a, 1);
                     }
                 }
-                let systems: Any = Array();
+                let systems: SystemRowsPost = Array() as unknown as SystemRowsPost; // TYPE-ODDITY: an Array() used as a map (see SystemRowsPost)
 
                 for (let a in ship.systems) {
                     let system = ship.systems[a];
 
                     if (ship.flight) {
-                        let fighterSystems: Any = Array();
+                        let fighterSystems: SystemRowsPost = Array() as unknown as SystemRowsPost; // TYPE-ODDITY: an Array() used as a map (see SystemRowsPost)
                         for (let c in system.systems) {
                             let fightersystem = system.systems[c];
 
@@ -1455,7 +1488,7 @@ return {
 
                         systems[a] = { 'id': system.id, 'systems': fighterSystems };
                     } else {
-                        let fires: Any = Array();
+                        let fires: FireOrder[] = Array();
                         /* Cleaned 19.8.25 - DK	                        
                         if (system.dualWeapon) {
                             for (var c in system.weapons) {
