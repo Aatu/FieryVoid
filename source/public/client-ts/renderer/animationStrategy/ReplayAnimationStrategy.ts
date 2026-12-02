@@ -25,28 +25,104 @@ import type { FireOrder, IncomingFire, MovementEntry } from '../../types/entries
 import type { GameData } from '../../types/gamedata';
 import { getSystemArray, lastOf } from '../../model/accessors';
 import type { ShipMovementAnimation } from './animation/ShipMovementAnimation';
-import type { AnimationConstructor } from './animation/Animation';
+import type { Animation, AnimationConstructor } from './animation/Animation';
+import type { ParticleEmitterContainer } from './animation/ParticleEmitterContainer';
 import type { FlightIcon } from '../icon/FlightIcon';
+import type { ShipIcon } from '../icon/ShipIcon';
 import type { ShipIconContainer } from '../icon/ShipIconContainer';
+import type { BallisticIconContainer } from '../icon/BallisticIconContainer';
+import type { Offset } from '../../model/hexagon/Offset';
+import type { Point } from '../../types/geometry';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
+type LogAnimation = InstanceType<Window['LogAnimation']>;
+type DamageIndex = ReturnType<Window['weaponManager']['buildDamageIndex']>;
+
+/** Where a unit stands at one end of a pre-fire move or a drift: built from a movement entry or an icon record
+ *  (an Offset), or a drift's raw movement entry itself (a plain HexCoord). */
+interface MoveState {
+    position: Offset | MovementEntry['position'];
+    facing: number;
+    heading: number;
+}
+
+/** PreFireMovementAnimation: one icon from one movement state to another, in its own time window. */
+interface PreFireMovementAnimation extends Animation {
+    shipIcon: ShipIcon;
+    startState: MoveState;
+    endState: MoveState;
+    time: number;
+    duration: number;
+    getDuration(): number;
+    setTime(time: number): void;
+    render(now: number, total: number, last?: number, delta?: number, zoom?: unknown, back?: unknown, paused?: unknown): void;
+}
+interface PreFireMovementAnimationConstructor {
+    new (shipIcon: ShipIcon, startState: MoveState, endState: MoveState, startTime: number, duration: number): PreFireMovementAnimation;
+    (this: PreFireMovementAnimation, shipIcon: ShipIcon, startState: MoveState, endState: MoveState, startTime: number, duration: number): void;
+    prototype: PreFireMovementAnimation;
+}
+
+/** TerrainDriftAnimation: a PreFireMovementAnimation that also carries the field's terrain hexes. */
+interface TerrainDriftAnimation extends PreFireMovementAnimation {
+    ballisticIconContainer: BallisticIconContainer | null;
+}
+interface TerrainDriftAnimationConstructor {
+    new (shipIcon: ShipIcon, startState: MoveState, endState: MoveState, startTime: number, duration: number, ballisticIconContainer: BallisticIconContainer | null): TerrainDriftAnimation;
+    prototype: TerrainDriftAnimation;
+}
+
+/** SyncedIconAnimation: an attached pod's icon riding its host's movement animation. */
+interface SyncedIconAnimation extends Animation {
+    shipIcon: ShipIcon;
+    hostAnimation: ShipMovementAnimation;
+    detachMove: MovementEntry | null | undefined;
+    detachFraction: number;
+    duration: number;
+    time: number;
+    getDuration(): number;
+    setTime(time: number): void;
+    render(now: number, total: number, last?: number, delta?: number, zoom?: unknown, back?: unknown, paused?: unknown): void;
+    getPositionAndFacingAtTime(time: number): { position: Point; facing: number; heading: number };
+}
+interface SyncedIconAnimationConstructor {
+    new (shipIcon: ShipIcon, hostAnimation: ShipMovementAnimation, detachMove: MovementEntry | null | undefined): SyncedIconAnimation;
+    prototype: SyncedIconAnimation;
+}
+
+/** One multi-target volley (collectVolleys): a shooter's volley-animated weapon and the orders it fired this turn. */
+interface Volley {
+    shooter: Ship;
+    weapon: Weapon;
+    orderIds: Set<string>;
+    targetIds: Set<string>;
+    hex: Offset | null; // the Shredder's aim point, from its aiming order
+}
+
+/** A section a fire animation shows destroyed (AllWeaponFireAgainstShipAnimation.getSectionLosses). */
+interface SectionLoss {
+    shipId: number;
+    location: number;
+    time: number;
+}
+
 export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstructor) {
 
     interface ReplayAnimationStrategy {
-        ballisticIconContainer: Any;
-        gamedata: Any;
-        emitterContainer: Any;
+        ballisticIconContainer: BallisticIconContainer | null;
+        gamedata: GameData;
+        emitterContainer: ParticleEmitterContainer;
         scene: ThreeObject;
-        movementAnimations: Record<string, Any>;
+        movementAnimations: Record<string, ShipMovementAnimation | SyncedIconAnimation>;
         moveHexDuration: number;
         moveAnimationDuration: number;
         type: number;
         currentTime: number;
-        endTime: Any;
-        movementPhaseStartTime: Any;
-        firingPhaseStartTime: Any;
+        endTime: number | null; // null until activate builds the timeline
+        movementPhaseStartTime: number | null; // the same
+        firingPhaseStartTime: number | null; // the same
         isDone(): boolean;
         toFiringPhase(): this;
         toMovementPhase(): this;
@@ -59,7 +135,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
     class ReplayAnimationStrategy extends AnimationStrategy {
         declare static type: { INFORMATIVE: number; PHASE: number; ALL: number };
 
-        constructor(gamedata: GameData, shipIcons: ShipIconContainer, scene: ThreeObject, type?: number, ballisticIcons?: Any) {
+        constructor(gamedata: GameData, shipIcons: ShipIconContainer, scene: ThreeObject, type?: number, ballisticIcons?: BallisticIconContainer) {
         super();
         this.shipIconContainer = shipIcons;
         this.ballisticIconContainer = ballisticIcons || null;
@@ -96,7 +172,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         return this;
     };
 
-    ReplayAnimationStrategy.prototype.deactivate = function (this: ReplayAnimationStrategy, scene: Any) {
+    ReplayAnimationStrategy.prototype.deactivate = function (this: ReplayAnimationStrategy, scene: ThreeObject) {
         this.animations.forEach(function (animation) {
             animation.cleanUp(scene);
         });
@@ -128,7 +204,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         if (this.goingBack) {
             return this.totalAnimationTime < 0;
         }
-        return this.endTime < this.totalAnimationTime;
+        return (this.endTime as number) < this.totalAnimationTime; // TYPE-ODDITY: null before activate (null < n compares as 0)
     };
 
     ReplayAnimationStrategy.prototype.update = function (this: ReplayAnimationStrategy) {
@@ -136,12 +212,12 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
     };
 
     ReplayAnimationStrategy.prototype.toFiringPhase = function (this: ReplayAnimationStrategy) {
-        this.goToTime(this.firingPhaseStartTime)
+        this.goToTime(this.firingPhaseStartTime as number)
         return this;
     };
 
     ReplayAnimationStrategy.prototype.toMovementPhase = function (this: ReplayAnimationStrategy) {
-        this.goToTime(this.movementPhaseStartTime)
+        this.goToTime(this.movementPhaseStartTime as number)
         return this;
     };
 
@@ -172,9 +248,9 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
        too - a still one. Taking a unit out of the loop takes away the one thing that places its icon in a replay: a
        field that stayed on turn 2 kept the hex the live turn-3 board had left it on, a hex away from its white outline
        (user report, game 4552). The drift step only takes time when something actually moved. */
-    function animateTerrainDrift(this: ReplayAnimationStrategy, time: Any, animatedShips: Any) {
+    function animateTerrainDrift(this: ReplayAnimationStrategy, time: number, animatedShips: Record<string, boolean>) {
         let turn = this.turn;
-        let drifts: Any[] = [];
+        let drifts: { ship: Ship; from: MovementEntry; to: MovementEntry; moved: boolean }[] = [];
         this.gamedata.ships.forEach(function (ship: Ship) {
             let moves = ship.movement || [];
             for (const [i, move] of moves.entries()) {
@@ -202,8 +278,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         return (informative && anyMoved) ? time + duration : time;
     }
 
-    function animateMovement(this: ReplayAnimationStrategy, time: Any) {
-        let animatedShips: Any = {}; // Track ships already fully processed
+    function animateMovement(this: ReplayAnimationStrategy, time: number) {
+        let animatedShips: Record<string, boolean> = {}; // Track ships already fully processed
         time = animateTerrainDrift.call(this, time, animatedShips);
 
         // Helper: get host ID from this ship's raw movement orders
@@ -233,7 +309,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             return getShipMovementsThisTurn(ship).find(function (m) { return m.type === 'detach'; });
         };
 
-        this.gamedata.ships.forEach(function (this: ReplayAnimationStrategy, ship: Ship, index: Any) {
+        this.gamedata.ships.forEach(function (this: ReplayAnimationStrategy, ship: Ship, index: number) {
             if (animatedShips[ship.id]) return;
 
             // Detect attachment from movement orders (ship.attached is cleared by server after detach)
@@ -270,7 +346,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
 
             // Build the group: the ship itself, plus any pods to sync
             let group = [ship];
-            let podsToSync: Any[] = [];
+            let podsToSync: { ship: Ship; detaches: boolean }[] = [];
 
             if (!isDetachingPodAfterHost) {
                 // Find pods attached to this ship via their movement orders
@@ -290,9 +366,9 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
 
 
             let maxDuration = 0;
-            let groupAnimations: Any[] = [];
-            let startPosition: Any = null;
-            let hostAnimation: Any = null;
+            let groupAnimations: { ship: Ship; animation: ShipMovementAnimation | SyncedIconAnimation }[] = [];
+            let startPosition = null as Point | null; // cast, not annotation: both are set inside the forEach callback below, which narrowing can't follow
+            let hostAnimation = null as ShipMovementAnimation | null;
 
             // First pass: create movement animations for the group
             group.forEach(function (this: ReplayAnimationStrategy, member) {
@@ -342,7 +418,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 podsToSync.forEach(function (this: ReplayAnimationStrategy, entry) {
                     let podIcon = this.shipIconContainer.getByShip(entry.ship);
                     let detachMove = entry.detaches ? getDetachMove(entry.ship) : null;
-                    let syncedAnim = new SyncedIconAnimation(podIcon, hostAnimation, detachMove);
+                    let syncedAnim = new SyncedIconAnimation(podIcon, hostAnimation as ShipMovementAnimation, detachMove); // set: checked just above, outside this callback
 
                     groupAnimations.push({ ship: entry.ship, animation: syncedAnim });
 
@@ -380,9 +456,9 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
     }
 
 
-    function animateWeaponPreFire(this: ReplayAnimationStrategy, time: Any, logAnimation: Any) {
-        let shipList: Any[] = [];
-        this.gamedata.ships.forEach(function (shp: Any) { shipList.push(shp); });
+    function animateWeaponPreFire(this: ReplayAnimationStrategy, time: number, logAnimation: LogAnimation) {
+        let shipList: Ship[] = [];
+        this.gamedata.ships.forEach(function (shp) { shipList.push(shp); });
 
         shipList.sort(function (a, b) {
             if (a.flight && !b.flight) return -1;
@@ -393,14 +469,14 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         });
 
         // Per-ship map of movement IDs already animated (to avoid duplicates across passes)
-        let handledMovementsByShip: Any = {};
+        let handledMovementsByShip: Record<string, MovementEntry['id'][]> = {};
 
         /* Pass 0: GRAVITY WELL PULLS (GRAVITY_WELL_PLAN.md). The pull happens as Movement closes, before any
            Pre-Firing weapon, so it plays first: each pulled unit's log line, then its drag. pulledTo keeps where the
            drag left it, because everything after this reads positions from the movement animation, which stops where
            the unit's OWN movement ended: Passes 1 and 2 start a later forced move from it, and Pass 2 plays the hits
            there - so a unit dragged into the well is struck in the well's hex, after the drag. */
-        let pulledTo: Any = {};
+        let pulledTo: Record<string, MoveState> = {};
         let isGravityPull = function (fire: IncomingFire) {
             return fire.fireOrder && fire.fireOrder.damageclass === 'GravityWellPull';
         };
@@ -448,7 +524,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                     pullMoveTime += pullAnimation.getDuration();
                 }
                 currentStartState = endState;
-                handledMovementsByShip[ship.id].push(movement.id);
+                (handledMovementsByShip[ship.id] as MovementEntry['id'][]).push(movement.id); // set above
             }, this);
 
             pulledTo[ship.id] = currentStartState;
@@ -461,13 +537,13 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         // Pass 1: Hex Targeted PreFire (always first, matching animateWeaponFire ordering)
         let allHexBallistics = window.weaponManager.getAllHexTargetedBallistics();
         // Track which hex fire order IDs are handled in prefire so animateWeaponFire can skip them
-        let handledHexFireOrderIds: Any = {};
+        let handledHexFireOrderIds: Record<string, boolean> = {};
 
         /* Every fire order id in play, so isOwnHexPreFireMove below can tell a movement.value
            that REFERENCES a fire order from one that merely happens to hold a number. */
-        let allFireOrderIds = new Set();
-        this.gamedata.ships.forEach(function (shp: Any) {
-            window.weaponManager.getAllFireOrders(shp).forEach(function (f: Any) {
+        let allFireOrderIds = new Set<string>();
+        this.gamedata.ships.forEach(function (shp) {
+            window.weaponManager.getAllFireOrders(shp).forEach(function (f) {
                 allFireOrderIds.add(String(f.id));
             });
         });
@@ -501,11 +577,11 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
            order id, and a launcher dragged into the very hex it lobbed the mine at would
            otherwise match on destination. tac_fireorder.x/y are varchar too, hence Number() on
            both sides rather than hexagon.Offset.equals, which compares with ===. */
-        let isOwnHexPreFireMove = function (movement: MovementEntry, ownHexOrders: Any) {
+        let isOwnHexPreFireMove = function (movement: MovementEntry, ownHexOrders: FireOrder[]) {
             let value = String(movement.value);
 
             if (allFireOrderIds.has(value)) {
-                return ownHexOrders.some(function (order: Any) {
+                return ownHexOrders.some(function (order) {
                     return String(order.id) === value;
                 });
             }
@@ -514,19 +590,19 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             let destR = Number(movement.position ? movement.position.r : NaN);
             if (!isFinite(destQ) || !isFinite(destR)) return false;
 
-            return ownHexOrders.some(function (order: Any) {
+            return ownHexOrders.some(function (order) {
                 return Number(order.x) === destQ && Number(order.y) === destR;
             });
         };
 
         shipList.forEach(function (this: ReplayAnimationStrategy, ship) {
-            let firesForThisShip = allHexBallistics.filter(function (f: Any) {
-                return f && (f.shooter === ship || f.shooter === ship.id);
+            let firesForThisShip = allHexBallistics.filter(function (f) {
+                return f && (f.shooter === ship || (f.shooter as Ship | Ship['id']) === ship.id); // TYPE-ODDITY: shooter is always the Ship, so the id test never matches
             });
 
             // Accept "prefiring" type, or "ballistic" with preFires weapon (e.g. GraviticMine):
             // the DB may not persist the type promotion from "ballistic" → "prefiring".
-            let hexes = firesForThisShip.filter((f: Any) => f.fireOrder?.type == "prefiring" || (f.fireOrder?.type == "ballistic" && f.weapon?.preFires));
+            let hexes = firesForThisShip.filter((f) => f.fireOrder?.type == "prefiring" || (f.fireOrder?.type == "ballistic" && f.weapon?.preFires));
 
             if (hexes.length > 0) {
                 let hexAnim = new window.HexTargetedWeaponFireAnimation(
@@ -572,7 +648,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                         // non-launcher pulled ships). See isOwnHexPreFireMove for why this is not
                         // the plain movement.value/fireOrder.id comparison it looks like it
                         // should be.
-                        let ownHexOrders = hexes.map(function (h: Any) { return h.fireOrder; })
+                        let ownHexOrders = hexes.map(function (h) { return h.fireOrder; })
                             .filter(function (order: FireOrder) { return order; });
 
                         for (const movement of shooterIcon.preFireMovements) {
@@ -602,7 +678,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                             }
 
                             currentStartState = endState;
-                            handledMovementsByShip[ship.id].push(movement.id);
+                            (handledMovementsByShip[ship.id] as MovementEntry['id'][]).push(movement.id); // set above
                         }
                     }
                 }
@@ -639,7 +715,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             this.animations.push(perShipAnimation);
 
             let preFireMovements = perShipAnimation.shipIcon.preFireMovements;
-            let fireOrders: Any = perShipAnimation.incomingFire;
+            let fireOrders: Any = perShipAnimation.incomingFire; // IncomingFire[][], walked by for...in below (string keys)
             let preFireMoveTime = time + perShipAnimation.getDuration(); // Start after weapon fire animation
 
             if (preFireMovements.length > 0) {
@@ -715,9 +791,9 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
     }
 
 
-    function animateWeaponFire(this: ReplayAnimationStrategy, time: Any, logAnimation: Any) {
-        let shipList: Any[] = [];
-        this.gamedata.ships.forEach(function (shp: Any) { shipList.push(shp); });
+    function animateWeaponFire(this: ReplayAnimationStrategy, time: number, logAnimation: LogAnimation) {
+        let shipList: Ship[] = [];
+        this.gamedata.ships.forEach(function (shp) { shipList.push(shp); });
 
         shipList.sort(function (a, b) {
             if (a.flight && !b.flight) return -1;
@@ -731,12 +807,12 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         let allHexBallistics = window.weaponManager.getAllHexTargetedBallistics();
 
         shipList.forEach(function (this: ReplayAnimationStrategy, ship) {
-            let firesForThisShip = allHexBallistics.filter(function (f: Any) {
-                return f && (f.shooter === ship || f.shooter === ship.id);
+            let firesForThisShip = allHexBallistics.filter(function (f) {
+                return f && (f.shooter === ship || (f.shooter as Ship | Ship['id']) === ship.id); // TYPE-ODDITY: shooter is always the Ship, so the id test never matches
             });
 
             // Exclude "prefiring" and preFires "ballistic" — those are handled in animateWeaponPreFire.
-            let normals = firesForThisShip.filter((f: Any) => f.fireOrder?.type !== "prefiring" && !(f.fireOrder?.type == "ballistic" && f.weapon?.preFires));
+            let normals = firesForThisShip.filter((f) => f.fireOrder?.type !== "prefiring" && !(f.fireOrder?.type == "ballistic" && f.weapon?.preFires));
 
             if (normals.length > 0) {
                 let hexAnim = new window.HexTargetedWeaponFireAnimation(
@@ -786,7 +862,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 false,
                 {
                     damageIndex: damageIndex,
-                    fireOrderFilter: function (fire: Any) {
+                    fireOrderFilter: function (fire: IncomingFire) {
                         return !volleys.handledIds.has(String(fire.id));
                     }
                 }
@@ -831,15 +907,15 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
      * Opting in is the volleyAnimation flag on the client weapon prototype. The whole mechanism
      * is presentational, so nothing changes server-side or in the serialised payload.
      */
-    function animateWeaponVolleys(this: ReplayAnimationStrategy, time: Any, logAnimation: Any, shipList: Any, damageIndex: Any) {
+    function animateWeaponVolleys(this: ReplayAnimationStrategy, time: number, logAnimation: LogAnimation, shipList: Ship[], damageIndex: DamageIndex) {
 
-        let handledIds = new Set();
+        let handledIds = new Set<string>();
 
         collectVolleys.call(this).forEach(function (this: ReplayAnimationStrategy, volley) {
 
             // Visit victims in the same order the per-target pass would, so a volley never
             // re-orders units relative to the rest of the exchange.
-            let victims = shipList.filter(function (ship: Ship) {
+            let victims = shipList.filter(function (ship) {
                 return volley.targetIds.has(String(ship.id));
             });
 
@@ -849,7 +925,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 return;
             }
 
-            volley.orderIds.forEach(function (id: Any) {
+            volley.orderIds.forEach(function (id) {
                 handledIds.add(id);
             });
 
@@ -863,7 +939,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
 
             let volleyDuration = 0;
 
-            victims.forEach(function (this: ReplayAnimationStrategy, ship: Ship, index: Any) {
+            victims.forEach(function (this: ReplayAnimationStrategy, ship: Ship, index: number) {
                 let offset = index * VOLLEY_STAGGER;
 
                 let animation = new window.AllWeaponFireAgainstShipAnimation(
@@ -879,7 +955,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                     {
                         damageIndex: damageIndex,
                         skipCamera: true, //one shared pan for the whole volley, above
-                        fireOrderFilter: function (fire: Any) {
+                        fireOrderFilter: function (fire: IncomingFire) {
                             return volley.orderIds.has(String(fire.id));
                         }
                     }
@@ -911,8 +987,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
      */
     function collectVolleys(this: ReplayAnimationStrategy) {
 
-        let volleys: Any[] = [];
-        let byKey: Any = {};
+        let volleys: Volley[] = [];
+        let byKey: Record<string, Volley> = {};
 
         this.gamedata.ships.forEach(function (this: ReplayAnimationStrategy, shooter: Ship) {
 
@@ -930,8 +1006,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                     volley = {
                         shooter: shooter,
                         weapon: weapon,
-                        orderIds: new Set(),
-                        targetIds: new Set(),
+                        orderIds: new Set<string>(),
+                        targetIds: new Set<string>(),
                         hex: null
                     };
                     byKey[key] = volley;
@@ -973,7 +1049,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
      * carries it on its aiming order, which is the right anchor - the burst is the event, not
      * any one victim. The Blaster has no hex, so fall back to the first victim: the beam starts
      * there and hops outward from it. */
-    function getVolleyCameraPosition(this: ReplayAnimationStrategy, volley: Any, victims: Any, time: Any) {
+    function getVolleyCameraPosition(this: ReplayAnimationStrategy, volley: Volley, victims: Ship[], time: number) {
 
         if (volley.hex) {
             let hexPosition = window.coordinateConverter.fromHexToGame(volley.hex);
@@ -982,7 +1058,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             }
         }
 
-        let icon = this.shipIconContainer.getByShip(victims[0]);
+        let icon = this.shipIconContainer.getByShip(victims[0] as Ship); // at least two victims (animateWeaponVolleys)
         if (!icon) {
             return null;
         }
@@ -1020,7 +1096,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
      * ShipJumpPoint is not an Animation - it has no render() - it just seeds Explosions into the
      * emitterContainer at absolute times, and the container IS in this.animations. So it is
      * constructed and left alone; only the camera pan is pushed. */
-    function animateVortexLifecycle(this: ReplayAnimationStrategy, time: Any) {
+    function animateVortexLifecycle(this: ReplayAnimationStrategy, time: number) {
         this.gamedata.ships.forEach(function (this: ReplayAnimationStrategy, vortex: Ship) {
             //EITHER KIND: an exit forms and collapses exactly like an entrance, off the same
             //spawned/removedTurn pair that restoreVortexState writes for both. A replay with no
@@ -1061,7 +1137,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         return time;
     }
 
-    function animateShipDestruction(this: ReplayAnimationStrategy, time: Any, logAnimation: Any) {
+    function animateShipDestruction(this: ReplayAnimationStrategy, time: number, logAnimation: LogAnimation) {
         let passStart = time; //when a section lost with no shot animated for it comes off - see animateSectionLoss
 
         this.gamedata.ships.filter(function (this: ReplayAnimationStrategy, ship: Ship) {
@@ -1070,7 +1146,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
 			  return window.shipManager.getTurnDestroyed(ship) === this.turn && !ship.flight && !ship.mine && ship.phpclass !== 'spawnHyperspaceWaveform';
         }, this).forEach(function (this: ReplayAnimationStrategy, ship: Ship) {
             let jumped = window.shipManager.hasJumpedNotDestroyed(ship);
-            let animation: Any; // `var` in legacy: declared in both branches below, used after them
+            let animation: InstanceType<Window['ShipJumpAnimation']> | InstanceType<Window['ShipDestroyedAnimation']>; // `var` in legacy: declared in both branches below, used after them
             if (jumped) {
                 /* A SHADOW HULL JUST FADES OUT - no cyan vortex (user ruling 2026-08-25). The flag
                    is a blueprint property of the Phasing Drive itself (PhasingDrive in
@@ -1154,19 +1230,19 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
        (AllWeaponFireAgainstShipAnimation.getSectionLosses). A loss no animated shot announces - a
        collision, damage with no fire animation of its own - falls back to fallbackTime, the start of
        the destruction pass. Time-driven rather than set once, so a rewind puts sections back. */
-    function animateSectionLoss(this: ReplayAnimationStrategy, fallbackTime: Any) {
+    function animateSectionLoss(this: ReplayAnimationStrategy, fallbackTime: number) {
         let turn = this.turn;
 
-        let shotOff: Any = {}; //shipId -> location -> earliest time a fire animation shows it destroyed
+        let shotOff: Record<string, Record<string, number>> = {}; //shipId -> location -> earliest time a fire animation shows it destroyed
         this.animations.forEach(function (animation) {
             if (typeof animation.getSectionLosses !== 'function') return;
-            animation.getSectionLosses().forEach(function (loss: Any) {
+            animation.getSectionLosses().forEach(function (loss: SectionLoss) {
                 let times = shotOff[loss.shipId] || (shotOff[loss.shipId] = {});
-                if (times[loss.location] === undefined || loss.time < times[loss.location]) times[loss.location] = loss.time;
+                if (times[loss.location] === undefined || loss.time < (times[loss.location] as number)) times[loss.location] = loss.time;
             });
         });
 
-        let entries: Any[] = [];
+        let entries: { icon: ShipIcon; before: number[]; losses: { location: number; time: number }[]; shown: number }[] = [];
 
         this.gamedata.ships.forEach(function (this: ReplayAnimationStrategy, ship: Ship) {
             if (ship.flight) return;
@@ -1177,9 +1253,9 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             icon.setLostSections(before);
 
             let times = shotOff[ship.id] || {};
-            let losses = window.ShipIcon.getLostSections(ship, turn + 1).filter(function (location: Any) {
+            let losses = window.ShipIcon.getLostSections(ship, turn + 1).filter(function (location) {
                 return before.indexOf(location) === -1;
-            }).map(function (location: Any) {
+            }).map(function (location) {
                 return { location: location, time: times[location] !== undefined ? times[location] : fallbackTime };
             }).sort(function (a, b) { return a.time - b.time; });
 
@@ -1192,16 +1268,16 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             update: function () { },
             cleanUp: function () { },
             getDuration: function () { return 0; },
-            render: function (now: Any, total: Any) {
+            render: function (now: number, total: number) {
                 entries.forEach(function (entry) {
                     //losses are in time order, so what is off at `total` is always a leading run of them
                     let shown = 0;
-                    while (shown < entry.losses.length && total >= entry.losses[shown].time) shown++;
+                    while (shown < entry.losses.length && total >= (entry.losses[shown] as SectionLoss).time) shown++; // shown < length
                     if (shown === entry.shown) return;
                     entry.shown = shown;
-                    entry.icon.setLostSections(entry.before.concat(entry.losses.slice(0, shown).map(function (loss: Any) {
+                    entry.icon.setLostSections(entry.before.concat(entry.losses.slice(0, shown).map(function (loss) {
                         return loss.location;
-                    })).sort(function (a: Any, b: Any) { return a - b; }));
+                    })).sort(function (a, b) { return a - b; }));
                 });
             }
         });
@@ -1223,27 +1299,27 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
      * overrides position/facing for its own time window, so non-preFire movement
      * animations and other phases remain unaffected.
      */
-    const PreFireMovementAnimation: Any = function PreFireMovementAnimation(this: Any, shipIcon: Any, startState: Any, endState: Any, startTime: Any, duration: Any) {
-        window.Animation.call(this);
+    const PreFireMovementAnimation = function PreFireMovementAnimation(this: PreFireMovementAnimation, shipIcon: ShipIcon, startState: MoveState, endState: MoveState, startTime: number, duration: number) {
+        (window.Animation as unknown as AnimationConstructor).call(this); // window.Animation is the game's by now, not the DOM one the type names
 
         this.shipIcon = shipIcon;
         this.startState = startState;
         this.endState = endState;
         this.time = startTime || 0;
         this.duration = duration || 400;
-    };
+    } as unknown as PreFireMovementAnimationConstructor;
 
     PreFireMovementAnimation.prototype = Object.create(BuiltinAnimation.prototype);
 
-    PreFireMovementAnimation.prototype.getDuration = function (this: Any) {
+    PreFireMovementAnimation.prototype.getDuration = function (this: PreFireMovementAnimation) {
         return this.duration;
     };
 
-    PreFireMovementAnimation.prototype.setTime = function (this: Any, time: Any) {
+    PreFireMovementAnimation.prototype.setTime = function (this: PreFireMovementAnimation, time: number) {
         this.time = time;
     };
 
-    PreFireMovementAnimation.prototype.render = function (this: Any, now: Any, total: Any, last: Any, delta: Any, zoom: Any, back: Any, paused: Any) {
+    PreFireMovementAnimation.prototype.render = function (this: PreFireMovementAnimation, now: number, total: number, last?: number, delta?: number, zoom?: unknown, back?: unknown, paused?: unknown) {
 
         // Outside our time window → let other animations control the icon.
         if (total < this.time) {
@@ -1289,7 +1365,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         this.shipIcon.setHeading(-headingAngle);
     };
 
-    PreFireMovementAnimation.prototype.cleanUp = function (this: Any, scene: Any) {
+    PreFireMovementAnimation.prototype.cleanUp = function (this: PreFireMovementAnimation, scene: ThreeObject) {
         // No persistent resources to clean up - this animation only manipulates
         // the shipIcon which is managed elsewhere
     };
@@ -1299,14 +1375,14 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
        opened with the hexes already a hex ahead of the rock (user report 2026-11-08). They follow the hex CENTRE between
        the two rows, not the icon, which may sit offset in a shared hex. The container puts them back on their own hex
        whenever it next regenerates, so leaving a replay mid-drift leaves nothing displaced. */
-    const TerrainDriftAnimation: Any = function TerrainDriftAnimation(this: Any, shipIcon: Any, startState: Any, endState: Any, startTime: Any, duration: Any, ballisticIconContainer: Any) {
+    const TerrainDriftAnimation = function TerrainDriftAnimation(this: TerrainDriftAnimation, shipIcon: ShipIcon, startState: MoveState, endState: MoveState, startTime: number, duration: number, ballisticIconContainer: BallisticIconContainer | null) {
         PreFireMovementAnimation.call(this, shipIcon, startState, endState, startTime, duration);
         this.ballisticIconContainer = ballisticIconContainer || null;
-    };
+    } as unknown as TerrainDriftAnimationConstructor;
 
     TerrainDriftAnimation.prototype = Object.create(PreFireMovementAnimation.prototype);
 
-    TerrainDriftAnimation.prototype.render = function (this: Any, now: Any, total: Any, last: Any, delta: Any, zoom: Any, back: Any, paused: Any) {
+    TerrainDriftAnimation.prototype.render = function (this: TerrainDriftAnimation, now: number, total: number, last?: number, delta?: number, zoom?: unknown, back?: unknown, paused?: unknown) {
         PreFireMovementAnimation.prototype.render.call(this, now, total, last, delta, zoom, back, paused);
         if (!this.ballisticIconContainer || total < this.time) return; //before its window, as the icon
 
@@ -1320,7 +1396,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
     /* //Old version before Pre-Firing - DK Nov 2025
     function animateWeaponFire(time, logAnimation) {
     
-        let shipList: Any[] = [];
+        let shipList = [];
         this.gamedata.ships.forEach(function (shp) { shipList.push(shp); });
     
         shipList.sort(function (a, b) {
@@ -1423,8 +1499,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
     }
     */
 
-    const SyncedIconAnimation: Any = function SyncedIconAnimation(this: Any, shipIcon: Any, hostAnimation: Any, detachMove: MovementEntry) {
-        window.Animation.call(this);
+    const SyncedIconAnimation = function SyncedIconAnimation(this: SyncedIconAnimation, shipIcon: ShipIcon, hostAnimation: ShipMovementAnimation, detachMove: MovementEntry | null | undefined) {
+        (window.Animation as unknown as AnimationConstructor).call(this); // window.Animation is the game's by now, not the DOM one the type names
         this.shipIcon = shipIcon;
         this.hostAnimation = hostAnimation;
         this.detachMove = detachMove;
@@ -1434,7 +1510,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             let hostLengthToDetach = 0;
             let found = false;
             for (let i = 0; i < this.hostAnimation.hexAnimations.length; i++) {
-                let hexAnim = this.hostAnimation.hexAnimations[i];
+                let hexAnim = this.hostAnimation.hexAnimations[i] as ShipMovementAnimation['hexAnimations'][number]; // i < length
                 hostLengthToDetach += hexAnim.length;
                 if (hexAnim.move.position.equals(detachMove.position)) {
                     found = true;
@@ -1452,19 +1528,19 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
 
         this.duration = this.hostAnimation.getDuration();
         this.time = 0;
-    };
+    } as unknown as SyncedIconAnimationConstructor;
 
     SyncedIconAnimation.prototype = Object.create(BuiltinAnimation.prototype);
 
-    SyncedIconAnimation.prototype.getDuration = function (this: Any) {
+    SyncedIconAnimation.prototype.getDuration = function (this: SyncedIconAnimation) {
         return this.duration;
     };
 
-    SyncedIconAnimation.prototype.setTime = function (this: Any, time: Any) {
+    SyncedIconAnimation.prototype.setTime = function (this: SyncedIconAnimation, time: number) {
         this.time = time;
     };
 
-    SyncedIconAnimation.prototype.render = function (this: Any, now: Any, total: Any, last: Any, delta: Any, zoom: Any, back: Any, paused: Any) {
+    SyncedIconAnimation.prototype.render = function (this: SyncedIconAnimation, now: number, total: number, last?: number, delta?: number, zoom?: unknown, back?: unknown, paused?: unknown) {
         // Compute position using the same math as the host animation
         // (no render-order dependency)
         let hostPosAndFacing = this.getPositionAndFacingAtTime(total);
@@ -1472,7 +1548,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         this.shipIcon.setFacing(-hostPosAndFacing.facing);
     };
 
-    SyncedIconAnimation.prototype.getPositionAndFacingAtTime = function (this: Any, time: Any) {
+    SyncedIconAnimation.prototype.getPositionAndFacingAtTime = function (this: SyncedIconAnimation, time: number) {
         // For detaching pods, clamp the query time to the detach point
         // so the pod stays at the separation position after detach
         let queryTime = time;
@@ -1484,7 +1560,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         return this.hostAnimation.getPositionAndFacingAtTime(queryTime);
     };
 
-    SyncedIconAnimation.prototype.cleanUp = function (this: Any, scene: Any) {};
+    SyncedIconAnimation.prototype.cleanUp = function (this: SyncedIconAnimation, scene: ThreeObject) {};
 
     legacyPrototype(ReplayAnimationStrategy, ['activate', 'deactivate', 'isDone', 'update', 'toFiringPhase', 'toMovementPhase']);
     inheritLegacyConstructor(ReplayAnimationStrategy);

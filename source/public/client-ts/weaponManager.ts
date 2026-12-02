@@ -11,7 +11,7 @@ import type { Ship } from './model/ship';
 import type { HexCoord } from './types/geometry';
 import type { Offset } from './model/hexagon/Offset';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
-import type { BallisticHitQuery, DamageEntry, FireOrder, IncomingBallistic, IncomingFire } from './types/entries';
+import type { BallisticHitQuery, DamageEntry, FireOrder, HexTargetedFire, IncomingBallistic, IncomingFire } from './types/entries';
 import { entriesNewestFirst, firstOf, getFighters, getSystemArray, getSystemAt, itemAt, items, lastOf, valuesOf } from './model/accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -5546,7 +5546,7 @@ return {
 
     getAllHexTargetedBallistics: function () {
 
-        let results: Any[] = [];
+        let results: HexTargetedFire[] = [];
         let playerTeam = window.gamedata.getPlayerTeam();
 
         for (const shooter of window.gamedata.ships) {

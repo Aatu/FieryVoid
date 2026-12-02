@@ -179,6 +179,16 @@ export interface IncomingBallistic {
     position?: Offset; // client-set: the ballistics menu's renderTo stores each member's launch hex; getIncomingSourcePos reads it guarded
 }
 
+/** One hex-targeted fire order as weaponManager.getAllHexTargetedBallistics lists it (all hex-targeted weapons, not
+ *  only ballistics): read by HexTargetedWeaponFireAnimation and ReplayAnimationStrategy. */
+export interface HexTargetedFire {
+    id: FireOrder['id'];
+    fireOrder: FireOrder;
+    shots: FireOrder['shots'];
+    shooter: Ship;
+    weapon: Weapon; // TYPE-ODDITY: assumed found (getAllHexTargetedBallistics reads it unguarded)
+}
+
 /** One row of the ballistics menu (ShipTooltipBallisticsMenu's groupByOriginAndHitChange, types track session 27):
  *  identical shots grouped under a representative, members sorted by fire order id. */
 export interface BallisticGroup {
