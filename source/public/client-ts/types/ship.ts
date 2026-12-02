@@ -18,7 +18,7 @@ type Any = any;
 import type { OfficerEntry, OfficerTransfer } from './officers';
 import type { EnhancementOption, SysEnhSwapPreviews, SysEnhSwapStash, SystemEnhancementOffer, SystemEnhancementRow } from './enhancements';
 import type { EWEntry, MovementEntry } from './entries';
-import type { PreBattleDamage } from './preBattleDamage';
+import type { PreBattleContents, PreBattleDamage } from './preBattleDamage';
 import type { ShipSystem } from '../model/shipSystem';
 import { valuesOf } from '../model/accessors';
 
@@ -345,3 +345,7 @@ export interface FighterMissionState {
     h: FighterMissionEntry[];
     z?: number;
 }
+
+/** One unit row of a loaded saved fleet (ajaxInterface.loadSavedFleet's `ships`): the server's ship JSON before
+ *  `new Ship`, plus which pre-battle damage kinds the saved fleet had. */
+export type SavedFleetUnit = ShipData & { preBattleAvailable?: PreBattleContents };

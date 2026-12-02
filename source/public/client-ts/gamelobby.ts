@@ -5,15 +5,31 @@ type Any = any;
 import { legacyBareGlobal } from './legacyCompat';
 import type { ShipBlueprint } from './model/ship';
 import type { LobbyWindow, Slot } from './types/gamedata';
+import type { SavedFleetUnit } from './types/ship';
+import type { PreBattleContents } from './types/preBattleDamage';
 import type { LoadFleetOptions, LoadFleetReply, SavedFleetRow } from './ajaxInterface';
 import type { createConfirm } from './UI/confirm';
-import { firstElement, getSystemArray, getSystemAt, itemAt, valueAt, valuesOf } from './model/accessors';
+import { firstElement, getSystemArray, getSystemAt, itemAt, lastOf, valueAt, valuesOf } from './model/accessors';
 
 // The lobby's own gamedata (types/gamedata.ts): shadows the global's TYPE only; no JS is emitted.
 declare const window: LobbyWindow;
 
 // The bulk dialog's OK handler result (confirm.showBuyBulk), and the dialog's copy of a unit before an edit (confirm.snapshotShip).
 interface BulkPurchaseResults { quantity: number }
+/** A saved-fleet unit a CPU slot cannot field, and why (cpuUnitBlock). */
+interface LeftOutUnit { ship: SavedFleetUnit; reason: string }
+/** Fleet check: one hull's row in the per-hull variant table. */
+interface FleetCheckHullRow { name: string; Total: number; Q: number; R: number; U: number; C: number; X: number; isFtr: boolean; hangarRequired: boolean }
+/** Fleet check: an out-of-tier element's count, limit and warning. */
+interface OutOfTierEntry { count: number; limit: number; text: string }
+/** Fleet check: a [hangar or craft name, amount] pair (custom fighters / hangars). */
+type NamedAmount = [string, number];
+/** Fleet check: one docking-bay category's box capacity and the ship classes its bays take. */
+interface DockingBayPool { capacity: number; classes: Record<string, boolean> }
+/** Fleet check: one carrier's hangar slots, for placing breaching pods. */
+interface ShipHangarProfile { id: number | string; name: string; bpLimit: number; bpDedicated: number; bpLimitRemaining: number; slots: Record<'heavy' | 'medium' | 'assault shuttles' | 'breaching pods', number> }
+/** Fleet check: one fighter-size row of the hangar report. */
+interface FighterReportRow { label: string; ftr: number; hangar: number; disclaimer: string }
 // enhancementOptions: row-by-row slice() copies, so the rows keep the blueprint's tuple shape (map/slice widen it in the type).
 // A faction picker row's data (parseFactions).
 type FactionGroupName = "Major Factions" | "League of Non-Aligned Worlds" | "Minor Factions" | "Ancients" | "Other Factions" | "Custom Factions";
@@ -1114,12 +1130,12 @@ return {
 	/*checks fleet composition and displays alert with result*/
 	checkChoices: function () {
 		// Deliberate: legacy declared `var j` in two for-in loops and assigned the same function-scoped j (and `var i` likewise) in later for loops; one `let j` here keeps it one variable.
-		let i: Any, j: Any;
+		let i: number, j: Any; // j: a for...in key (string) over shipTable, then a number index
 		/*this is for interaction with $outOfTier array in ship SCS
 		indicates PROBLEM => (count->current count; limit->accepted count max; text->warning text if over limit)
 		*/
 		let outOfTierArray = new Array('WARLOCK', 'EMINE'); //list of allowed entries - must match object below
-		let outOfTierList: Any = {
+		let outOfTierList: Record<string, OutOfTierEntry> = {
 			'WARLOCK': { count: 0, limit: 0, text: 'Warlock is above Tier 1' }, //Warlock: not allowed
 			'EMINE': { count: 0, limit: 6, text: 'Massed EMines are above Tier 1 (up to 6 are allowed)' } //EMines: up to 6 EMines allowed
 		};
@@ -1169,11 +1185,11 @@ return {
 		let specialVariantPresent = false;
 		let staticPresent = false;
 		let nonCombatPresent = false;
-		let shipTable: Any[] = [];
+		let shipTable: FleetCheckHullRow[] = [];
 		let noSmallFlights = 0;
 
-		let specialFighters: Any[] = [];
-		let specialHangars: Any[] = [];
+		let specialFighters: NamedAmount[] = [];
+		let specialHangars: NamedAmount[] = [];
 		let specialFtrAmt = 0;
 		let specialFtrName = '';
 		let specialHgrAmt = 0;
@@ -1214,18 +1230,18 @@ return {
 		   fills the slots it could physically sit in, so a lone Pathfinder cannot satisfy its own
 		   6-probe minimum, and a second Traveler's worth of ships adds nothing without a second
 		   Traveler. The Waymarker counts although it cannot dock in play yet (3.14a deferred). */
-		let dockingBayPools: Any = {};     //category -> {capacity, classes: {phpclass: true}}
-		let fleetShipsForBays: Any[] = [];   //every non-flight unit's {phpclass, unitSize}
-		let dockedShipBoxesByCategory: Any = {};   //category -> boxes the report credits to docked ships
+		let dockingBayPools: Record<string, DockingBayPool> = {};     //category -> {capacity, classes: {phpclass: true}}
+		let fleetShipsForBays: Array<{ phpclass: string; unitSize: ShipBlueprint['unitSize'] }> = [];   //every non-flight unit's {phpclass, unitSize}
+		let dockedShipBoxesByCategory: Record<string, number> = {};   //category -> boxes the report credits to docked ships
 		let totalShuttleCapacity = 0; //sum of default shuttle/flyer pool capacity across the fleet (excludes minesweeping shuttles)
-		let defaultShuttleKeyList: Any[] = []; //distinct lship.fighters keys used by default shuttle pools (e.g. "shuttles", "minbari flyers")
+		let defaultShuttleKeyList: string[] = []; //distinct lship.fighters keys used by default shuttle pools (e.g. "shuttles", "minbari flyers")
 
 		let totalEnhancementsValue = 0;
 		let totalBPSizeCap = 0;     //sum of per-ship size-based BP caps (1/2/4 with x2 for Assault hulls)
 		let totalBPDedicated = 0;   //sum of dedicated "Breaching Pods" slots declared in ship.fighters
 		let totalBPUsage = 0;
-		let shipHangarProfiles: Any[] = [];
-		let breachingPodsList: Any[] = [];
+		let shipHangarProfiles: ShipHangarProfile[] = [];
+		let breachingPodsList: Array<{ id: number | string }> = [];
 
 		for (const lship of Object.values(window.gamedata.ships || [])) {
 			if (lship.slot != slotid) continue;
@@ -1305,9 +1321,9 @@ return {
 			// never resets); isFtr is only meaningful at creation. Behaviour —
 			// including the Item 10 fix (special variants increment THIS row's X
 			// and set specialVariantPresent) — is unchanged.
-			let hullRow: Any = null;
+			let hullRow: FleetCheckHullRow | null = null;
 			for (j in shipTable) {
-				if (shipTable[j].name == hull) { hullRow = shipTable[j]; break; }
+				if (itemAt(shipTable, j).name == hull) { hullRow = itemAt(shipTable, j); break; }
 			}
 			if (hullRow === null) {
 				hullRow = { name: hull, Total: 0, Q: 0, R: 0, U: 0, C: 0, X: 0, isFtr: lship.flight ? lship.flight : false, hangarRequired: false };
@@ -1586,7 +1602,7 @@ return {
 							}
 						}
 						if (found != true) { //such craft wasn't encountered yet
-							totalFtrOther.push(new Array<Any>(lship.hangarRequired, 1 / lship.unitSize));
+							totalFtrOther.push(new Array<string | number>(lship.hangarRequired, 1 / lship.unitSize));
 							smallCraftUsed.push(lship.hangarRequired);
 						}
 					}
@@ -1597,7 +1613,7 @@ return {
 				//check for presence of small flights: if for something flight size of 6 is allowed, then anything less counts as small flight
 				if ((lship.flightSize < 6) && (lship.maxFlightSize >= 6)) noSmallFlights++;
 
-				let smallCraftSize: Any = '';
+				let smallCraftSize: string = '';
 				if (lship.hangarRequired != 'fighters') { //classify based on explicit info from craft
 					smallCraftSize = lship.hangarRequired;
 				} else {//classify depending on jinking limit...
@@ -1681,7 +1697,7 @@ return {
 							}
 						}
 						if (found != true) { //such craft wasn't encountered yet
-							totalFtrOther.push(new Array(smallCraftSize, lship.flightSize / lship.unitSize));
+							totalFtrOther.push(new Array<string | number>(smallCraftSize, lship.flightSize / lship.unitSize));
 							smallCraftUsed.push(smallCraftSize);
 						}
 					}
@@ -1917,7 +1933,7 @@ return {
 		let currUlimit = 0;
 		let sumVar = 0;
 		for (j in shipTable) {
-			let currHull = shipTable[j];
+			let currHull = itemAt(shipTable, j);
 			checkResult += " <b>" + currHull.name + "</b><br>";
 			checkResult += " - Total: " + currHull.Total;
 			//if ((!currHull.isFtr) && (!currHull.hangarRequired)){ //fighter total is not limited; also, let's not limit units requiring hangar slots! (this isn't in the rules but I think LCV logic demands it)
@@ -2020,7 +2036,7 @@ return {
 		for (let bpIdx = 0; bpIdx < breachingPodsList.length; bpIdx++) {
 			let assigned = false;
 			for (let shIdx = 0; shIdx < shipHangarProfiles.length; shIdx++) {
-				let ship = shipHangarProfiles[shIdx];
+				let ship = itemAt(shipHangarProfiles, shIdx);
 				if (ship.slots["breaching pods"] > 0) {
 					ship.slots["breaching pods"]--;
 					assigned = true;
@@ -2029,7 +2045,7 @@ return {
 			}
 			if (!assigned) {
 				for (let shIdx = 0; shIdx < shipHangarProfiles.length; shIdx++) {
-					let ship = shipHangarProfiles[shIdx];
+					let ship = itemAt(shipHangarProfiles, shIdx);
 					if (ship.bpLimitRemaining > 0) {
 						// Check for suitable slot: AS > Heavy > Medium
 						if (ship.slots["assault shuttles"] > 0) {
@@ -2085,7 +2101,7 @@ return {
 		// at build time, so the figures — and the order — are identical. The loop
 		// leaves totalFtrCurr/totalHangarCurr holding the Heavy (last) row's
 		// values, matching the previous fall-through that later code relies on.
-		let fighterRows: Any[] = [
+		let fighterRows: FighterReportRow[] = [
 			{ label: "Ultralight Fighters", ftr: totalFtrXL,
 			  hangar: (totalHangarH + totalHangarM + totalHangarL + hangarConversionNet) * 2 + totalHangarXL,
 			  disclaimer: ((totalFtrXL > 0) || (totalHangarXL > 0)) ? " [Ultralights only require half a normal hangar slot]" : "" },
@@ -2097,12 +2113,12 @@ return {
 			  hangar: totalHangarH + hangarConversionNet, disclaimer: "" }
 		];
 		for (let fr = 0; fr < fighterRows.length; fr++) {
-			totalFtrCurr = fighterRows[fr].ftr;
-			totalHangarCurr = fighterRows[fr].hangar;
+			totalFtrCurr = itemAt(fighterRows, fr).ftr;
+			totalHangarCurr = itemAt(fighterRows, fr).hangar;
 			if (totalFtrCurr > 0 || totalHangarCurr > 0) { //do not show if there are no fighters/hangars in this segment
-				checkResult += " - " + fighterRows[fr].label + ": " + totalFtrCurr;
+				checkResult += " - " + itemAt(fighterRows, fr).label + ": " + totalFtrCurr;
 				checkResult += " (allowed up to " + totalHangarCurr + ")";
-				checkResult += fighterRows[fr].disclaimer; //empty for all but Ultralight
+				checkResult += itemAt(fighterRows, fr).disclaimer; //empty for all but Ultralight
 				if (totalFtrCurr > totalHangarCurr) { //fighter total is not within limits
 					checkResult += R_TOOMANY;
 					problemFound = true;
@@ -2138,14 +2154,14 @@ return {
 				// sorts the same way (Array.sort's default string coercion of each
 				// [name, amount] pair) and merges adjacent equal names, yielding the
 				// identical grouped array in the identical order.
-				let sumByName = function (pairs: Any) {
+				let sumByName = function (pairs: NamedAmount[]) {
 					pairs.sort();
-					let out: Any[] = [];
+					let out: NamedAmount[] = [];
 					for (let p = 0; p < pairs.length; p++) {
-						if (out.length > 0 && out[out.length - 1][0] == pairs[p][0]) {
-							out[out.length - 1][1] += pairs[p][1];
+						if (out.length > 0 && lastOf(out)[0] == itemAt(pairs, p)[0]) {
+							lastOf(out)[1] += itemAt(pairs, p)[1];
 						} else {
-							out.push([pairs[p][0], pairs[p][1]]);
+							out.push([itemAt(pairs, p)[0], itemAt(pairs, p)[1]]);
 						}
 					}
 					return out;
@@ -2156,10 +2172,10 @@ return {
 				for (i = 0; i < totalSpecialFighters.length; i++) {
 					let match = false;
 					for (j = 0; j < totalSpecialHangars.length; j++) {
-						if (totalSpecialFighters[i][0] == totalSpecialHangars[j][0]) {
-							checkResult += " - " + totalSpecialFighters[i][0] + ": " + totalSpecialFighters[i][1];
-							checkResult += " (allowed up to " + totalSpecialHangars[j][1] + ")";
-							if (totalSpecialFighters[i][1] > totalSpecialHangars[j][1]) { //fighter total is not within limits
+						if (itemAt(totalSpecialFighters, i)[0] == itemAt(totalSpecialHangars, j)[0]) {
+							checkResult += " - " + itemAt(totalSpecialFighters, i)[0] + ": " + itemAt(totalSpecialFighters, i)[1];
+							checkResult += " (allowed up to " + itemAt(totalSpecialHangars, j)[1] + ")";
+							if (itemAt(totalSpecialFighters, i)[1] > itemAt(totalSpecialHangars, j)[1]) { //fighter total is not within limits
 								checkResult += R_FAILURE;
 								problemFound = true;
 							} else {
@@ -2170,7 +2186,7 @@ return {
 						}
 					}
 					if (match == false) {
-						checkResult += " - " + totalSpecialFighters[i][0] + ": " + totalSpecialFighters[i][1];
+						checkResult += " - " + itemAt(totalSpecialFighters, i)[0] + ": " + itemAt(totalSpecialFighters, i)[1];
 						checkResult += " (allowed up to 0) <span class='fc-bad'>FAILURE!</span><br>";
 						problemFound = true;
 					}
@@ -3282,7 +3298,7 @@ return {
 	   NUMBER (mapPreview.teamColor). The lobby's colours are therefore the VIEWER's, and change the
 	   moment they take a slot - which is why they are repainted on every poll. */
 	getLobbyTeams: function getLobbyTeams() {
-		let teams: Any[] = [];
+		let teams: number[] = [];
 		for (const slot of Object.values(window.gamedata.slots || {})) {
 			let team = parseInt(slot.team, 10);
 			if (teams.indexOf(team) === -1) teams.push(team);
@@ -3303,7 +3319,7 @@ return {
 		return window.gamedata.getLobbyViewerTeam() !== null && window.gamedata.getLobbyTeams().length === 2;
 	},
 
-	getLobbyTeamColor: function getLobbyTeamColor(team: Any) {
+	getLobbyTeamColor: function getLobbyTeamColor(team: number) {
 		if (window.gamedata.isLobbyColourRelative()) {
 			return team == window.gamedata.getLobbyViewerTeam() ? window.mapPreview.RELATIVE.own : window.mapPreview.RELATIVE.enemy;
 		}
@@ -3331,12 +3347,12 @@ return {
 	   pre-placed terrain (rules.terrainLayout), drawn by mapPreview.js - the same drawing as Create
 	   Game's Teams & Map step. Random terrain has no markers: it is not placed until the game starts. */
 	drawMapPreview: function drawMapPreview() {
-		let canvas: Any = document.getElementById("mapPreview");
+		let canvas = document.getElementById("mapPreview") as HTMLCanvasElement | null;
 		if (!canvas || !window.mapPreview) return;
 
 		let me = window.gamedata.thisplayer;
-		let slots: Any[] = [];
-		for (let i in window.gamedata.slots) slots.push(window.gamedata.slots[i]);
+		let slots: Slot[] = [];
+		for (let i in window.gamedata.slots) slots.push(valueAt(window.gamedata.slots, i));
 		//The viewer's own zones last, so they sit on top where zones overlap.
 		slots.sort(function (a, b) {
 			return (((a.playerid == me) as Any) - ((b.playerid == me) as Any)) || (a.slot - b.slot);
@@ -3344,7 +3360,7 @@ return {
 
 		//One label per team, on its first slot's zone - the viewer's own, on their team. Team-mates
 		//usually share a zone, and a label per slot would print them over each other.
-		let labelSlot: Any = {};
+		let labelSlot: Record<string, Slot> = {};
 		slots.forEach(function (slot) {
 			let current = labelSlot[slot.team];
 			if (!current || (slot.playerid == me && current.playerid != me)) labelSlot[slot.team] = slot;
@@ -3377,7 +3393,7 @@ return {
 		let item = function (swatchHtml: string, text: string) {
 			return '<span class="lb-legend-item">' + swatchHtml + text + "</span>";
 		};
-		let teamSwatch = function (rgb: Any) {
+		let teamSwatch = function (rgb: number[]) {
 			return '<span class="lb-swatch" style="background:rgb(' + rgb.join(",") + ')"></span>';
 		};
 		let terrainSwatch = function (alpha: number) {
@@ -3387,7 +3403,7 @@ return {
 		let relative = window.gamedata.isLobbyColourRelative();
 		let viewerTeam = window.gamedata.getLobbyViewerTeam();
 		let html = "";
-		window.gamedata.getLobbyTeams().forEach(function (team: Any) {
+		window.gamedata.getLobbyTeams().forEach(function (team: number) {
 			html += item(teamSwatch(window.gamedata.getLobbyTeamColor(team)), "Team " + team + (relative && team === viewerTeam ? " (you)" : ""));
 		});
 
@@ -3454,12 +3470,12 @@ return {
 	   description, and it is left alone. Nothing here changes in a lobby, so this runs once.
 	   inServiceDate: the game's In-Service Date year, or null - a chip here; gamelobby.php has
 	   already locked the Store's ISD filter to it (Stage 6). */
-	renderScenarioPanel: function renderScenarioPanel(scenarioRaw: Any, inServiceDate: Any, isPrivate: Any) {
+	renderScenarioPanel: function renderScenarioPanel(scenarioRaw: string | null, inServiceDate: number | null, isPrivate: boolean) { // scenarioRaw: gamelobby.php's JSON-encoded scenario text, or null
 		let chips = window.$("#lbRuleChips");
 		if (!chips.length) return;
 
-		let slots: Any[] = [];
-		for (let i in window.gamedata.slots) slots.push(window.gamedata.slots[i]);
+		let slots: Slot[] = [];
+		for (let i in window.gamedata.slots) slots.push(valueAt(window.gamedata.slots, i));
 		let unlimited = slots.length > 0 && slots.every(function (slot) { return slot.points == -1; });
 		chips.html(window.scenarioCard.renderRuleChips(window.scenarioCard.ruleChips(window.gamedata.rules, {
 			unlimitedPoints: unlimited,
@@ -5583,7 +5599,7 @@ return {
 	   refits against the CURRENT blueprint (WEAPON_ENHANCEMENTS_PLAN.md §4.7.1). Usually
 	   empty; reported once, after the load, because a silent point change on a loaded fleet
 	   is the kind of thing that gets noticed three battles later. */
-	doLoadFleet: function doLoadFleet(fleet: Any, critDesc?: ShipBlueprint['preBattleCritDesc'], critTransient?: Record<string, boolean>, sysEnhNotice?: unknown) {
+	doLoadFleet: function doLoadFleet(fleet: Array<SavedFleetUnit | null>, critDesc?: ShipBlueprint['preBattleCritDesc'], critTransient?: Record<string, boolean>, sysEnhNotice?: unknown) {
 		if (!Array.isArray(fleet)) {
 			console.error("doLoadFleet: expected array, got", fleet);
 			return;
@@ -5602,15 +5618,15 @@ return {
 		     and an ISD of 0 or text ("Ancient") always passes. */
 		let minesBarred = !!(window.gamedata.rules && !window.gamedata.rules.allowMines && !window.gamedata.rules.fleetTest);
 		let minesLeftOut = false;
-		let tooLate: Any[] = [];
+		let tooLate: SavedFleetUnit[] = [];
 		/* - Stage T7 (the user, 2026-11-21): loaded into a CPU player's slot, a unit the CPU cannot field (cpuUnitBlock - a
 		     faction not on the readiness list, a base, an OSAT, a mine...) is left out the same way; the server would refuse
 		     it when the slot is readied. */
 		let forCpu = window.gamedata.cpuSlotSelected();
-		let cpuLeftOut: Any[] = [];
+		let cpuLeftOut: LeftOutUnit[] = [];
 		fleet = fleet.filter(function (listShip) {
 			if (!listShip) return true; // holes are skipped below
-			let cpuBlock = forCpu ? window.gamedata.cpuUnitBlock(listShip) : null;
+			let cpuBlock = forCpu ? window.gamedata.cpuUnitBlock(listShip as unknown as ShipBlueprint) : null; // TYPE-ODDITY: a raw saved-fleet row (before new Ship) checked by the blueprint tests, which read only its data fields
 			if (cpuBlock !== null) {
 				cpuLeftOut.push({ ship: listShip, reason: cpuBlock });
 				return false;
@@ -5627,7 +5643,7 @@ return {
 		});
 
 		if (minesLeftOut || tooLate.length || cpuLeftOut.length) {
-			let loadsNothing = !fleet.some(function (listShip: Any) { return !!listShip; });
+			let loadsNothing = !fleet.some(function (listShip) { return !!listShip; });
 			window.gamedata.showLeftOutNotice(minesLeftOut, tooLate, loadsNothing, cpuLeftOut);
 			if (loadsNothing) return;
 		}
@@ -5636,7 +5652,7 @@ return {
 		//Reported once, after the load, so a mis-click is obvious rather than silent.
 		let declinedDamage = false;
 		let declinedCriticals = false;
-		let destroyedPostsDropped: Any[] = []; //OFFICERS_PLAN.md Stage 15 - see the sweep after applyToShip below
+		let destroyedPostsDropped: ReturnType<LobbyWindow['officers']['dropDestroyedPosts']> = []; //OFFICERS_PLAN.md Stage 15 - see the sweep after applyToShip below
 
 		for (let i = 0; i < fleet.length; i++) {
 			let listShip = fleet[i];
@@ -5715,7 +5731,7 @@ return {
 				//label them "turn 1 only" instead of showing them as lasting wounds.
 				ship.preBattleCritTransient = critTransient || {};
 
-				let available = listShip.preBattleAvailable || {};
+				let available = listShip.preBattleAvailable || ({} as Partial<PreBattleContents>);
 				let loaded = window.battleDamage.contents(ship.preBattleDamage);
 				if (available.damage && !loaded.damage) declinedDamage = true;
 				if (available.criticals && !loaded.criticals) declinedCriticals = true;
@@ -5763,7 +5779,7 @@ return {
 	/* doLoadFleet's one window for the units it left out of a saved fleet: mines as a single
 	   sentence (a mine fleet can carry dozens), units past the In-Service Date as a list (.fleetNotice*
 	   in confirm.css). The names are the player's own text, so they are escaped. */
-	showLeftOutNotice: function showLeftOutNotice(minesLeftOut?: boolean, tooLate?: Any, loadsNothing?: boolean, cpuLeftOut?: Any) {
+	showLeftOutNotice: function showLeftOutNotice(minesLeftOut: boolean, tooLate: SavedFleetUnit[], loadsNothing: boolean, cpuLeftOut: LeftOutUnit[]) {
 		let esc = window.scenarioCard.escapeHtml;
 		let html = "";
 		cpuLeftOut = cpuLeftOut || [];
@@ -5777,7 +5793,7 @@ return {
 		if (cpuLeftOut.length) {
 			html += '<p class="fleetNoticeReason">A CPU player cannot use these units, so they were not loaded:</p>'
 				+ '<ul class="fleetNoticeList">'
-				+ cpuLeftOut.map(function (entry: Any) {
+				+ cpuLeftOut.map(function (entry) {
 					let shipClass = String(entry.ship.shipClass || "");
 					let name = String(entry.ship.name || shipClass);
 					return '<li class="fleetNoticeItem">'
@@ -5796,7 +5812,7 @@ return {
 			html += '<p class="fleetNoticeReason">These units entered service after this game\'s In-Service Date of '
 				+ '<span class="fleetNoticeYear">' + esc(window.gamedata.inServiceDate) + '</span>, so they were not loaded:</p>'
 				+ '<ul class="fleetNoticeList">'
-				+ tooLate.map(function (listShip: ShipBlueprint) {
+				+ tooLate.map(function (listShip: SavedFleetUnit) {
 					let shipClass = String(listShip.shipClass || "");
 					let name = String(listShip.name || shipClass);
 					return '<li class="fleetNoticeItem">'

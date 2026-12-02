@@ -4,7 +4,7 @@ import type { Ship } from './model/ship';
 import type { CritCatalogue, PreBattleBucket, PreBattleDamage } from './types/preBattleDamage';
 import type { EWEntry, FireOrder, MovementEntry, PowerEntry } from './types/entries';
 import type { ShipSystemData } from './types/system';
-import type { PhpMap } from './types/ship';
+import type { PhpMap, SavedFleetUnit } from './types/ship';
 import type { ShipSystem } from './model/shipSystem';
 import { entriesNewestFirst, getMoves, getSystemAt, items, valuesOf } from './model/accessors';
 type Any = any;
@@ -23,7 +23,7 @@ interface PendingFactionRequest { factionRequest: string; callback: FactionCallb
 export interface SavedFleetRow { id: number; name: string; userid: number; points: number; isPublic: number | boolean; hasDamage?: number | boolean; hasCrits?: number | boolean }
 type SavedFleetsReply = ErrorReply & { fleets?: SavedFleetRow[]; success?: boolean };
 /** loadSavedFleet.php; gamedata.doLoadFleet reshapes `ships`. */
-export type LoadFleetReply = ErrorReply & { success?: boolean; list?: SavedFleetRow | null; ships?: unknown[]; critDesc?: Record<string, string>; critTransient?: Record<string, boolean>; systemEnhancementNotice?: unknown };
+export type LoadFleetReply = ErrorReply & { success?: boolean; list?: SavedFleetRow | null; ships?: Array<SavedFleetUnit | null>; /* ships: the saved fleet's raw unit rows (server JSON, before new Ship); null for a hole */ critDesc?: Record<string, string>; critTransient?: Record<string, boolean>; systemEnhancementNotice?: unknown };
 // TYPE-ODDITY: a failed or empty load calls back with [] rather than a reply (cast: every reply field is optional and reads undefined on it).
 // critDesc: a PHP map, [] when empty.
 type LoadFleetCallback = (response: LoadFleetReply) => void;
