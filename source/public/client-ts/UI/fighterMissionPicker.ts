@@ -17,10 +17,28 @@ import type { Ship } from '../model/ship';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
+/** keyShipCandidates' rows (fighterMissions.ts builds them untyped). */
+interface KeyShipCandidate {
+    ship: Ship;
+    distance: number;
+    inZone: boolean;
+}
+
+/** row()'s options: its chip and state, and what a pick or a Propagate does. */
+interface MissionRowOpts {
+    chip?: string | null;
+    pending?: boolean;
+    disabled?: boolean;
+    onPick?: () => void;
+    onPropagate?: (() => void) | null;
+}
+
+type Box = { l: number; t: number; r: number; b: number };
+
 export function createFighterMissionPicker() {
 
     let INSET = 8; //viewport clamp
-    let current: Any = null; //{ el, ship, onDone, anchor, render, onDocDown, onKey }
+    let current: Any = null; //{ el, ship, onDone, anchor, render, onDocDown, onKey }; Any: null when closed, read unguarded by the render functions
 
     function close() {
         if (!current) return;
@@ -34,14 +52,14 @@ export function createFighterMissionPicker() {
         return current !== null;
     }
 
-    function make(tag: string, className?: string, text?: Any) {
-        let el: Any = document.createElement(tag);
+    function make<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string | null) {
+        let el = document.createElement(tag);
         if (className) el.className = className;
         if (text !== undefined && text !== null) el.textContent = text;
         return el;
     }
 
-    function choose(mission: string, key: Any) {
+    function choose(mission: string, key: number) {
         if (!current) return;
         if (!window.fighterMissions.canChoose(current.ship)) { close(); return; }
         window.fighterMissions.setPending(current.ship, mission, key);
@@ -53,7 +71,7 @@ export function createFighterMissionPicker() {
        its own menu: one already on that mission just keeps it (setPending clears its pending pick), and only a flight
        that is changing and did NOT arrive this turn pays the -60 Ini - the notice counts those, since the cost line at
        the top speaks for this flight alone. The server checks every claim as usual (FighterMissions::saveClaim). */
-    function propagate(mission: string, key?: Any) {
+    function propagate(mission: string, key?: number) {
         if (!current) return;
         if (!window.fighterMissions.canChoose(current.ship)) { close(); return; }
         let count = 0, paying = 0;
@@ -80,13 +98,13 @@ export function createFighterMissionPicker() {
     }
 
     //the title on top, the flight it is for underneath
-    function header(title: string, subtitle: Any, onBack?: Any) {
+    function header(title: string, subtitle: string, onBack?: () => void) {
         let head = make('div', 'fv-missionpicker__header');
         if (onBack) {
             let back = make('button', 'fv-missionpicker__back', '\u2039');
             back.type = 'button';
             back.title = 'Back to the missions';
-            back.addEventListener('click', function (e: Any) { e.stopPropagation(); onBack(); });
+            back.addEventListener('click', function (e: MouseEvent) { e.stopPropagation(); onBack(); });
             head.appendChild(back);
         }
         let heading = make('span', 'fv-missionpicker__heading');
@@ -96,7 +114,7 @@ export function createFighterMissionPicker() {
         let x = make('button', 'fv-missionpicker__close', '\u00d7');
         x.type = 'button';
         x.title = 'Close';
-        x.addEventListener('click', function (e: Any) { e.stopPropagation(); close(); });
+        x.addEventListener('click', function (e: MouseEvent) { e.stopPropagation(); close(); });
         head.appendChild(x);
         return head;
     }
@@ -111,7 +129,7 @@ export function createFighterMissionPicker() {
     /* A row is a focusable div acting as a button, not a <button>: it now holds the Propagate button on its right, and
        a button inside a button is invalid HTML (browsers disagree over which one gets the click). Enter / Space pick it,
        as they did the <button>; a key pressed on the Propagate button is that button's own. */
-    function row(label: Any, note?: string | null, opts?: Any) {
+    function row(label: string, note: string | null, opts: MissionRowOpts) {
         let r = make('div', 'fv-missionpicker__row');
         if (opts.pending) r.className += ' fv-missionpicker__row--pending';
         if (opts.disabled) { r.className += ' fv-missionpicker__row--disabled'; r.setAttribute('aria-disabled', 'true'); }
@@ -124,12 +142,12 @@ export function createFighterMissionPicker() {
         if (opts.onPick) {
             r.setAttribute('role', 'button');
             r.tabIndex = 0;
-            r.addEventListener('click', function (e: Any) { e.stopPropagation(); opts.onPick(); });
-            r.addEventListener('keydown', function (e: Any) {
+            r.addEventListener('click', function (e: MouseEvent) { e.stopPropagation(); (opts.onPick as () => void)(); }); // set: checked above
+            r.addEventListener('keydown', function (e: KeyboardEvent) {
                 if (e.target !== r || (e.key !== 'Enter' && e.key !== ' ')) return;
                 e.preventDefault();
                 e.stopPropagation();
-                opts.onPick();
+                (opts.onPick as () => void)(); // set: checked above
             });
         }
         if (opts.onPropagate) {
@@ -137,7 +155,7 @@ export function createFighterMissionPicker() {
             p.type = 'button';
             p.title = 'Propagate to all Flights';
             p.setAttribute('aria-label', 'Propagate ' + label + ' to all Flights');
-            p.addEventListener('click', function (e: Any) { e.stopPropagation(); opts.onPropagate(); });
+            p.addEventListener('click', function (e: MouseEvent) { e.stopPropagation(); (opts.onPropagate as () => void)(); }); // set: checked above
             r.appendChild(p);
         }
         return r;
@@ -188,7 +206,7 @@ export function createFighterMissionPicker() {
         if (!candidates.length) {
             list.appendChild(row('No friendly ship on the board', null, { disabled: true }));
         }
-        candidates.forEach(function (c: Any) {
+        candidates.forEach(function (c: KeyShipCandidate) {
             let dist = Math.round(c.distance) + (Math.round(c.distance) === 1 ? ' hex' : ' hexes');
             list.appendChild(row(c.ship.name, dist + (c.inZone ? '' : ' \u2014 outside zone'), {
                 chip: (sel.m === 'CSP' && sel.k === Number(c.ship.id)) ? 'selected' : null,
@@ -206,7 +224,7 @@ export function createFighterMissionPicker() {
        tooltip redraw after it replaces the button it was anchored to, and the key ship list opened after that would
        otherwise jump to the middle of the screen.
        While the card's ORDERS panel is on its LEFT (the card docked left of the hex picker), clearSpot() places it. */
-    function position(el: Any, anchor?: Any) {
+    function position(el: HTMLElement, anchor?: HTMLElement | null) {
         let vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
         let w = el.offsetWidth, h = el.offsetHeight;
         let left, top;
@@ -233,7 +251,7 @@ export function createFighterMissionPicker() {
         el.style.top = Math.round(top) + 'px';
     }
 
-    function box(node: Any) {
+    function box(node: Element): Box {
         let b = node.getBoundingClientRect();
         return { l: b.left, t: b.top, r: b.right, b: b.bottom };
     }
@@ -243,14 +261,14 @@ export function createFighterMissionPicker() {
        each clamped into the viewport: running LEFT from the tile (over the panel's own column only, as a right-hand
        panel's menu runs over its column); right of the card and picker; below them; above them. The first spot that
        then covers neither the card nor the picker wins; null (no clear spot) keeps the old placement. */
-    function clearSpot(anchor: Any, r: Any, w: Any, h: Any, vw: number, vh: number) {
-        let avoid: Any[] = [];
+    function clearSpot(anchor: HTMLElement, r: DOMRect, w: number, h: number, vw: number, vh: number) {
+        let avoid: Box[] = [];
         let root = anchor.closest('.shipNameContainer');
         let card = root && root.querySelector('.fv-shipcard__card');
         if (card) avoid.push(box(card));
-        let pickers: Any = document.querySelectorAll('.fv-hexpicker');
+        let pickers = document.querySelectorAll('.fv-hexpicker');
         for (let i = 0; i < pickers.length; i++) {
-            if (pickers[i].getClientRects().length) avoid.push(box(pickers[i]));
+            if ((pickers[i] as Element).getClientRects().length) avoid.push(box(pickers[i] as Element)); // i < length
         }
         if (!avoid.length) return null;
         let all = avoid.reduce(function (u, b) {
@@ -276,19 +294,19 @@ export function createFighterMissionPicker() {
         return null;
     }
 
-    function open(ship: Ship, anchor: Any, onDone: Any) {
+    function open(ship: Ship, anchor: HTMLElement | null, onDone?: () => void) {
         close();
         if (!window.fighterMissions || !window.fighterMissions.canChoose(ship)) return;
         let el = make('div', 'fv-missionpicker');
         el.setAttribute('role', 'menu');
         //the tooltip and the map must not see clicks that land in here
         ['mousedown', 'mouseup', 'click', 'pointerdown', 'contextmenu'].forEach(function (type) {
-            el.addEventListener(type, function (e: Any) { e.stopPropagation(); });
+            el.addEventListener(type, function (e: Event) { e.stopPropagation(); });
         });
         current = {
             el: el, ship: ship, onDone: onDone, anchor: anchor,
-            onDocDown: function (e: Any) { if (current && !current.el.contains(e.target)) close(); },
-            onKey: function (e: Any) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
+            onDocDown: function (e: PointerEvent) { if (current && !current.el.contains(e.target)) close(); },
+            onKey: function (e: KeyboardEvent) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
         };
         document.body.appendChild(el);
         renderMissions();
