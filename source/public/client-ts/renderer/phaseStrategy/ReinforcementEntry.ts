@@ -2,7 +2,7 @@
 //
 // A singleton module, as in the legacy file: createReinforcementEntry() is the legacy IIFE (private state, returns an
 // object of functions). Legacy globals are read from window at call time; bare `confirm` (the legacy
-// confirm.js object that replaces the browser's) is `(window.confirm as Any)`.
+// confirm.js object that replaces the browser's) is `(window.confirm as typeof confirm)`.
 // Ported by the checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 14).
 
 // --- The legacy file's header ---
@@ -61,7 +61,16 @@ import type { HexCoord } from '../../types/geometry';
 import type { Ship } from '../../model/ship';
 import type { ShipSystem, Weapon } from '../../model/shipSystem';
 import { firstOf, valuesOf } from '../../model/accessors';
+import type { Offset } from '../../model/hexagon/Offset';
+import type { BoardPayload } from '../../types/events';
 type Any = any;
+
+/** planManifestHangars' answer: who starts inside whom, who was bumped, and the carriers on offer. */
+interface ManifestHangarPlan {
+    carrierOf: Record<string, Ship>; // rider id -> its host
+    evicted: Ship[];
+    hosts: Ship[];
+}
 
 export function createReinforcementEntry() {
 
@@ -74,8 +83,8 @@ export function createReinforcementEntry() {
        would never reach the POST and the declaration would simply not happen. The mode is armed
        across exactly the window in which a poll lands (the player is looking at the map, choosing
        a hex), so this is the normal case and not a corner one. Resolve fresh at every use. */
-    let _openerId: Any = null;
-    let _banner: Any = null;
+    let _openerId: Ship['id'] | null = null;
+    let _banner: HTMLDivElement | null = null;
 
     function openerShip() {
         return _openerId === null ? null : window.gamedata.getShip(_openerId);
@@ -198,7 +207,7 @@ export function createReinforcementEntry() {
 
     /* Every exit this player has declared this turn, as {ship, order} pairs. */
     function declarations() {
-        let out: Any[] = [];
+        let out: { ship: Ship; order: NonNullable<ReturnType<typeof declarationOn>> }[] = [];
         myHyperspaceUnits().forEach(function (ship: Ship) {
             let order = declarationOn(ship);
             if (order) out.push({ ship: ship, order: order });
@@ -267,7 +276,7 @@ export function createReinforcementEntry() {
        server clamps it again (JumpEngine::clampArrivalSpeed), since a POST can say anything. */
     let ARRIVAL_SPEED_MAX = 10;
 
-    function clampArrivalSpeed(ship: Ship, speed: Any) {
+    function clampArrivalSpeed(ship: Ship, speed: Parameters<typeof parseInt>[0]) { // a number, or an input's string value
         if (ship.osat || ship.base) return 0;
         let n = parseInt(speed, 10);
         if (isNaN(n)) n = 0;
@@ -292,7 +301,7 @@ export function createReinforcementEntry() {
         return '<span class="reinforcementRowInfo" title="Open ship window" role="button">&#9432;</span>';
     }
 
-    function openShipWindow(shipId?: Any) {
+    function openShipWindow(shipId?: string) { // a row's data-shipid
         if (shipId === null || shipId === undefined || shipId === '') return;
         let ship = window.gamedata.getShip(shipId);
         if (!ship || !window.fleetListManager || typeof window.fleetListManager.openShipWindowFor !== 'function') return;
@@ -302,19 +311,19 @@ export function createReinforcementEntry() {
     /* Bound ONCE on a dialog's root, delegated, because both dialogs re-render their rows in place.
        ⚠️ preventDefault on the ⓘ is load-bearing: the rows are <label>s, and a click anywhere inside a
        label activates its control - without it, opening a window would also tick or pick the row. */
-    function bindShipWindowGestures(this: Any, e: Any) {
-        e.on("contextmenu", ".reinforcementRow[data-shipid]", function (this: Any, ev: Any) {
+    function bindShipWindowGestures(e: JQuery<HTMLElement>) {
+        e.on("contextmenu", ".reinforcementRow[data-shipid]", function (this: HTMLElement, ev: JQuery.TriggeredEvent) {
             ev.preventDefault();
             openShipWindow(window.$(this).attr("data-shipid"));
         });
-        e.on("click", ".reinforcementRowInfo", function (this: Any, ev: Any) {
+        e.on("click", ".reinforcementRowInfo", function (this: HTMLElement, ev: JQuery.TriggeredEvent) {
             ev.preventDefault();
             ev.stopPropagation();
             openShipWindow(window.$(this).closest(".reinforcementRow").attr("data-shipid"));
         });
     }
 
-    function manifestOf(openerId: Any) {
+    function manifestOf(openerId: Ship['id']) {
         return myHyperspaceUnits().filter(function (ship: Ship) {
             return ship.arrivalVia == openerId;
         });
@@ -329,7 +338,7 @@ export function createReinforcementEntry() {
        has to ask the same question BEFORE it offers itself: a doorway with nobody left to offer
        would put a button on screen whose only possible outcome is a notice. One rule, two callers,
        so the button and the dialog can never disagree about whether there is anything to choose. */
-    function manifestRiders(opener: Any) {
+    function manifestRiders(opener: Ship) {
         let legacy = isLegacyOpener(opener);
         return myHyperspaceUnits().filter(function (ship: Ship) {
             if (ship.id == opener.id) return false;
@@ -348,7 +357,7 @@ export function createReinforcementEntry() {
        is never one. Server twins: JumpEngine::isLegacyOpener + InitialOrdersGamePhase::legacyBerthFits.
        ⭐ AND THE SHIPS A DOCKING BAY TAKES (WALKERS_OF_SIGMA_PLAN.md 3.14b, user 2026-09-11) - a Traveler
        brings Scribes, Pathfinders and Guideships in its Docking Bay beside its Mapmakers. */
-    function isLegacyOpener(opener?: Any) {
+    function isLegacyOpener(opener?: Ship) {
         if (!opener || window.gamedata.isJumpGate(opener)) return false;
         //Guarded: this module is also driven by harnesses that stub shipManager.movement.
         return typeof window.shipManager.movement.isLegacyOpener === 'function' && window.shipManager.movement.isLegacyOpener(opener);
@@ -356,7 +365,7 @@ export function createReinforcementEntry() {
 
     //Which of $flights (and Docking Bay ships) fit in $opener TOGETHER, in order - the same packer the
     //Deployment phase will dock them with, so the manifest cannot promise a berth the dock would refuse.
-    function legacyFits(opener: Any, flights: Any) {
+    function legacyFits(opener: Ship, flights: Ship[]) {
         if (!window.DeploymentDock || typeof window.DeploymentDock.planFlightsIntoCarrier !== 'function') return [];
         return window.DeploymentDock.planFlightsIntoCarrier(opener, flights);
     }
@@ -377,7 +386,7 @@ export function createReinforcementEntry() {
        Pure: the two callbacks say what is ticked and which carrier (an id, or null for none) each rider
        picked, so the dialog passes its controls and a harness passes whatever it likes.
        Returns { carrierOf: {riderId: hostShip}, evicted: [rider, ...], hosts: [ship, ...] }. */
-    function planManifestHangars(opener: Ship, riders: Ship[], openerArrives?: boolean, legacy?: Any, isTicked?: Any, chosenCarrier?: Any) {
+    function planManifestHangars(opener: Ship, riders: Ship[], openerArrives: boolean, legacy: boolean, isTicked: (s: Ship) => boolean, chosenCarrier: (s: Ship) => Ship['id'] | string | null | undefined) { // chosenCarrier: an id, or a hangar <select>'s string
         let ticked = riders.filter(isTicked);
         let pickOf = function (s: Ship) {
             if (legacy) return opener.id;
@@ -387,11 +396,11 @@ export function createReinforcementEntry() {
 
         let hosts = (openerArrives ? [opener] : [])
             .concat(legacy ? [] : ticked.filter(function (s) { return pickOf(s) === null; }));
-        let hostById: Any = {};
+        let hostById: Record<string, Ship> = {};
         hosts.forEach(function (h) { hostById[String(h.id)] = h; });
 
-        let plan: Any = { carrierOf: {}, evicted: [], hosts: hosts };
-        let aboard: Any = {};
+        let plan: ManifestHangarPlan = { carrierOf: {}, evicted: [], hosts: hosts };
+        let aboard: Record<string, Ship[]> = {};
 
         ticked.forEach(function (ship: Ship) {
             let pick = pickOf(ship);
@@ -554,7 +563,7 @@ export function createReinforcementEntry() {
        Initial Orders are open the only current-turn order that can be sitting here is one THIS
        client just made. (targetid names the claimant, but it is masked for every viewer it does not
        belong to - trusting it would be trusting a field that is deliberately a lie.) */
-    function gateClaimOn(gate: Any) {
+    function gateClaimOn(gate: Ship) {
         let fire = window.weaponManager.getGateSignalOrder(gate);
         return (fire && fire.damageclass === 'gateexit') ? fire : null;
     }
@@ -572,7 +581,7 @@ export function createReinforcementEntry() {
        GATE vortexMaxTurns IS the programmed hold (it is MAX_VORTEX_TURNS only on a ship's). The age
        reaches the hold on the final open turn, so "age < hold" is exactly "one more turn to give".
        Absent - a gate with no vortex at all - parses to NaN and answers false, which is right. */
-    function gateTakesAWave(gate: Any) {
+    function gateTakesAWave(gate: Ship) {
         let engine = window.gamedata.getGateJumpEngine(gate);
         if (!engine) return false;
 
@@ -703,7 +712,7 @@ export function createReinforcementEntry() {
        ⚠️ AN INT. The value arrives from `$(...).val()`, which is a STRING, and it is compared with
        `===` here (to skip a pointless rebuild) and against `order.shooterid` in the renderer. One
        normalisation, at the door. */
-    let _highlightId: Any = null;
+    let _highlightId: number | null = null;
 
     function getHighlightedOpener() {
         return _highlightId;
@@ -720,8 +729,8 @@ export function createReinforcementEntry() {
        ship that does not exist. An absent property matches neither a null nor a ship.
        webglScene.customEvent calls requestRender() itself, so the idle-gated render loop wakes
        without a second call ([[arch_render_loop_idle_gating]]). */
-    function highlight(shipId?: Any) {
-        let id: Any = null;
+    function highlight(shipId?: string | number | string[] | null) { // a radio's val()
+        let id: number | null = null;
 
         if (shipId !== null && shipId !== undefined) {
             let parsed = parseInt(shipId, 10);
@@ -751,7 +760,7 @@ export function createReinforcementEntry() {
             + 'click the hex it should form in.<span class="reinforcementEntryCancel">Cancel</span>';
         document.getElementById('pagecontainer')!.appendChild(_banner);
 
-        _banner.querySelector('.reinforcementEntryCancel').addEventListener('click', function (e: Any) {
+        (_banner.querySelector('.reinforcementEntryCancel') as HTMLElement).addEventListener('click', function (e) {
             e.stopPropagation();
             deactivate();
         });
@@ -774,7 +783,7 @@ export function createReinforcementEntry() {
        catches gates and existing vortices for free, because both are Terrain. It takes ship and
        weapon arguments it does not read, so the opener and its engine are passed through honestly
        rather than faked. */
-    function hexBlock(hex: Any) {
+    function hexBlock(hex: Offset) {
         if (!onMap(hex)) return "A jump point cannot be opened off the map.";
 
         let opener = openerShip();
@@ -810,7 +819,7 @@ export function createReinforcementEntry() {
        an exit (§2.2 forbids terrain, gates, vortices and Enormous units, and nothing else), and
        an arriving wave standing on top of somebody is the normal case. Waiting for onHexClicked
        would silently refuse every hex with a unit in it. */
-    function onMapClick(payload: Any) {
+    function onMapClick(payload: BoardPayload) {
         if (!isActive()) return false;
 
         //Right-click cancels, matching every other bespoke mode on this map.
@@ -822,7 +831,7 @@ export function createReinforcementEntry() {
         let hex = payload.hex;
         let block = hexBlock(hex);
         if (block) {
-            (window.confirm as Any).error(block);
+            (window.confirm as typeof confirm).error(block);
             return true;   //consumed: the mode stays armed so the player can just click elsewhere
         }
 
@@ -841,7 +850,7 @@ export function createReinforcementEntry() {
        `exit` flag is the whole of the difference: cyan instead of yellow, and the arrow drawn
        with the outward asset, because an exit's facing is the doorway OUT rather than the mouth
        units cross inbound (§0). */
-    function openFacingControl(opener: Ship, hex: Any) {
+    function openFacingControl(opener: Ship, hex: Offset) {
         let engine = jumpEngineOf(opener);
         if (!engine) return;
 
@@ -857,7 +866,7 @@ export function createReinforcementEntry() {
                object - so pushing the order onto the captured `engine` would push it onto a
                discarded copy and lose the declaration without a word. The id is stable; the
                objects are not. */
-            onConfirm: function (facing: Any) {
+            onConfirm: function (facing: number) {
                 let live = window.gamedata.getShip(opener.id);
                 let liveEngine = jumpEngineOf(live);
                 if (!live || !liveEngine) return;
@@ -880,10 +889,10 @@ export function createReinforcementEntry() {
 
        Re-checked at the tick rather than only at the click, exactly as createJumpPointOrder is: a
        server poll can land between the two and put something in the hex. */
-    function createExitOrder(opener: Ship, engine: Any, hex: Any, facing: Any) { // Any: a jump engine, used as a weapon here (getVortexHexBlock, a ballistic fire order with its defaultShots)
+    function createExitOrder(opener: Ship, engine: Any, hex: Offset, facing: number) { // Any: a jump engine, used as a weapon here (getVortexHexBlock, a ballistic fire order with its defaultShots)
         let block = window.weaponManager.getVortexHexBlock(opener, engine, hex);
         if (block) {
-            (window.confirm as Any).error(block);
+            (window.confirm as typeof confirm).error(block);
             return;
         }
 
@@ -944,7 +953,7 @@ export function createReinforcementEntry() {
         let held       = heldExitCandidates();   //Stage H5
 
         if (candidates.length === 0 && gates.length === 0 && held.length === 0) {
-            (window.confirm as Any).error("None of your reinforcements can open a jump point, and no jump gate or "
+            (window.confirm as typeof confirm).error("None of your reinforcements can open a jump point, and no jump gate or "
                 + "ship of yours is holding one open for you.");
             return;
         }
@@ -962,7 +971,7 @@ export function createReinforcementEntry() {
             return;
         }
 
-        let e = (window.confirm as Any).fleetDialogShell(
+        let e = (window.confirm as typeof confirm).fleetDialogShell(
             "Manage Reinforcements",
             "Which doorway do you want to work with? A unit already holding a jump point open is "
             + "marked, as is a jump gate holding one for you; a unit already booked to ride "
@@ -999,7 +1008,7 @@ export function createReinforcementEntry() {
            had just changed: the passengers it freed. Now the row loses its OPENING mark, the
            button reverts to Choose Hex, any unit the withdrawal un-booked stops being grey, and
            the same unit is still selected, so re-placing is the very next click. */
-        function render(keepSelectedId: Any) {
+        function render(keepSelectedId: Parameters<typeof openerRowsHtml>[0]) {
             window.$(".fleetDialogBody", e).html(openerRowsHtml(keepSelectedId));
             syncLabel();
         }
@@ -1167,7 +1176,7 @@ export function createReinforcementEntry() {
     }
 
     //The open Manage Reinforcements dialog's re-render, or null. Set by manageReinforcements.
-    let _menuRefresh: Any = null;
+    let _menuRefresh: (() => void) | null = null;
 
     function refreshMenu() {
         if (_menuRefresh) _menuRefresh();
@@ -1194,7 +1203,7 @@ export function createReinforcementEntry() {
        different unit could not move the selection off it - the dialog would be stuck. And
        pickIndex indexes the JUMP-CAPABLE rows alone: the passenger group is appended after the
        selection has already been decided, so it cannot shift it. */
-    function openerRowsHtml(selectedId?: Any) {
+    function openerRowsHtml(selectedId?: Ship['id'] | string | string[] | null) { // a ship id, or a radio's val()
         /* ⭐ ONE LIST, TWO KINDS OF DOORWAY (Stage 8). A row is now described by four things rather
            than three, and every difference between a gate and a hyperspace drive is carried in
            them - the rendering below has no second branch and no second markup:
@@ -1295,7 +1304,7 @@ export function createReinforcementEntry() {
        has been ASKED to open one and may yet lose the contest to a nearer enemy claim (section 2.4).
        Both share the OPENING row tint, which is right - each is a doorway this player is counting
        on. */
-    function gateRow(gate: Any) {
+    function gateRow(gate: Ship) {
         let claim  = gateClaimOn(gate);
         let riders = manifestOf(gate.id).length;
         let riderText = riders + ' unit' + (riders === 1 ? '' : 's');
@@ -1408,7 +1417,7 @@ export function createReinforcementEntry() {
                carrier coming through the SAME doorway on the same turn - the opener, or another rider.
        Both travel with the berth (ajaxInterface) as claims, and InitialOrdersGamePhase::
        persistArrivalOrders clamps the one and re-fits the other before anything is written. */
-    function showManifestDialog(this: Any, opener: Ship) {
+    function showManifestDialog(opener: Ship) {
         /* ⭐ STAGE 8 - THE SAME DIALOG SERVES A GATE, and the only differences are words. A gate is
            not itself arriving (it is a fixture on the board, not a unit in hyperspace), so nothing
            is pre-booked and every hyperspace unit is on offer; a drive always rides its own doorway
@@ -1432,7 +1441,7 @@ export function createReinforcementEntry() {
            different facts (the 2026-09-02 ruling lets a gate be signalled for arrival by a player with
            nothing of their own waiting). A drive in hyperspace no longer lands here: it has its own row. */
         if (riders.length === 0 && !openerArrives) {
-            (window.confirm as Any).warning(isHeldDoor
+            (window.confirm as typeof confirm).warning(isHeldDoor
                 ? "<b>" + opener.name + "</b> is holding its jump point open, but everything you have in "
                   + "hyperspace is already riding another one."
                 : (myHyperspaceUnits().length === 0
@@ -1451,9 +1460,9 @@ export function createReinforcementEntry() {
         let potentialHosts = (openerArrives ? [opener] : []).concat(riders);
         let HS = window.HangarShared;
 
-        function canHost(host: Any, ship: Ship) {
+        function canHost(host: Ship, ship: Ship) {
             if (!HS || !host || host.id == ship.id || !Array.isArray(host.systems)) return false;
-            return host.systems.some(function (sys: Any) {
+            return host.systems.some(function (sys: ShipSystem) {
                 if (!sys) return false;
                 return ship.flight ? HS.isDockHangar(sys) : HS.bayDocksShipClass(sys, ship);
             });
@@ -1534,7 +1543,7 @@ export function createReinforcementEntry() {
             : " Set the speed each comes out at, or pick a Hangar to start a unit inside a carrier arriving "
               + "with it.";
 
-        let e = (window.confirm as Any).fleetDialogShell(
+        let e = (window.confirm as typeof confirm).fleetDialogShell(
             "Jump Point Manifest",
             (isGateDoor
                 ? opener.name + " holds a jump point open. Which of your reinforcements ride "
@@ -1565,16 +1574,16 @@ export function createReinforcementEntry() {
             let v = hangarSelect(ship).attr("data-picked");
             return (v === undefined || v === '') ? null : v;
         }
-        function setPick(ship: Ship, v?: Any) { hangarSelect(ship).attr("data-picked", (v === null || v === undefined) ? '' : String(v)); }
+        function setPick(ship: Ship, v?: Ship['id'] | null) { hangarSelect(ship).attr("data-picked", (v === null || v === undefined) ? '' : String(v)); }
 
         /* The ticks and picks as they stand, handed to planManifestHangars. ($pretendId, $pretendHost) plans
            ONE rider as if it were ticked and had picked that carrier: the question each dropdown option asks
            ("is there room for it in THIS ship, beside what is already promised?"). An empty `evicted` means
            yes - for it AND for everyone else, so an option that would bump another passenger is not offered. */
-        function planHangars(pretendId?: number | null, pretendHost?: Any) {
+        function planHangars(pretendId?: Ship['id'] | null, pretendHost?: Ship['id'] | string | null) {
             return planManifestHangars(opener, riders, openerArrives, legacy,
-                function (s: Any) { return s.id == pretendId || riderBox(s).is(':checked'); },
-                function (s: Any) { return s.id == pretendId ? pretendHost : pickOf(s); });
+                function (s: Ship) { return s.id == pretendId || riderBox(s).is(':checked'); },
+                function (s: Ship) { return s.id == pretendId ? pretendHost : pickOf(s); });
         }
 
         /* Every row's controls follow the plan. ⚠️ AND A PICK THAT HAS JUST BECOME IMPOSSIBLE IS TAKEN BACK AND
@@ -1584,7 +1593,7 @@ export function createReinforcementEntry() {
            is no map for it to arrive on. */
         function refit() {
             let plan = planHangars(null, null);
-            let notes: Any[] = [];
+            let notes: string[] = [];
 
             if (plan.evicted.length > 0) {
                 plan.evicted.forEach(function (ship: Ship) {
@@ -1602,8 +1611,8 @@ export function createReinforcementEntry() {
             }
 
             //Who is carrying somebody: such a rider cannot go aboard anything itself (no carrier in a carrier).
-            let carrying: Any = {};
-            Object.keys(plan.carrierOf).forEach(function (id) { carrying[String(plan.carrierOf[id].id)] = true; });
+            let carrying: Record<string, boolean> = {};
+            Object.keys(plan.carrierOf).forEach(function (id) { carrying[String((plan.carrierOf[id] as Ship).id)] = true; }); // id: a key of the same map
 
             riders.forEach(function (ship: Ship) {
                 let isTicked = riderBox(ship).is(':checked');
@@ -1622,7 +1631,7 @@ export function createReinforcementEntry() {
                     let options = '<option value="">None</option>';
                     let anyRoom = false;
 
-                    plan.hosts.forEach(function (candidate: Any) {
+                    plan.hosts.forEach(function (candidate: Ship) {
                         if (!canHost(candidate, ship)) return;
                         let isCurrent = current !== null && String(candidate.id) === String(current);
                         let room = isCurrent || planHangars(ship.id, candidate.id).evicted.length === 0;
@@ -1650,20 +1659,20 @@ export function createReinforcementEntry() {
         }
 
         e.on("change", ".reinforcementRider", refit);
-        e.on("change", ".reinforcementHangar", function (this: Any) {
-            window.$(this).attr("data-picked", window.$(this).val());
+        e.on("change", ".reinforcementHangar", function (this: HTMLElement) {
+            window.$(this).attr("data-picked", window.$(this).val() as string); // a single <select>: a string
             refit();
         });
 
         //The number box accepts anything the keyboard gives it; the manifest does not.
-        e.on("change", ".reinforcementSpeed", function (this: Any) {
+        e.on("change", ".reinforcementSpeed", function (this: Any) { // Any: an <input>, assigned a number (the DOM stringifies it)
             let unit = window.gamedata.getShip(window.$(this).attr("data-shipid"));
             this.value = clampArrivalSpeed(unit || {}, this.value);
         });
 
         //The − and + either side of it. The opener's pair works too: its row is not a rider, so refit never
         //disables it.
-        e.on("click", ".reinforcementSpeedStep", function (this: Any, ev: Any) {
+        e.on("click", ".reinforcementSpeedStep", function (this: HTMLButtonElement, ev: JQuery.TriggeredEvent) {
             ev.preventDefault();
             if (this.disabled) return;
             let id = window.$(this).attr("data-shipid");
@@ -1678,12 +1687,12 @@ export function createReinforcementEntry() {
 
         //THE TICK LIST, WRITTEN. Both buttons run it - see the Back button for why neither of them
         //discards. Split out only so the two cannot drift apart.
-        function applyManifest(this: Any) {
+        function applyManifest() {
             let plan = planHangars(null, null);
 
-            let chosen: Any = {};
-            window.$(".reinforcementRider:checked", e).each(function (this: Any) { chosen[window.$(this).val()] = true; });
-            let speeds: Any = {};
+            let chosen: Record<string, boolean> = {};
+            window.$(".reinforcementRider:checked", e).each(function (this: HTMLElement) { chosen[window.$(this).val() as string] = true; }); // a checkbox's value: a string
+            let speeds: Record<string, Parameters<typeof clampArrivalSpeed>[1]> = {};
             window.$(".reinforcementSpeed", e).each(function () { speeds[window.$(this).attr("data-shipid") as string] = window.$(this).val(); }); // TYPE-ODDITY: every .reinforcementSpeed carries data-shipid
             e.remove();
 
@@ -1699,7 +1708,7 @@ export function createReinforcementEntry() {
                 if (chosen[ship.id]) {
                     ship.arrivalVia = opener.id;
                     ship.arrivalSpeed = clampArrivalSpeed(ship, speeds[ship.id]);
-                    ship.arrivalHangar = plan.carrierOf[ship.id] ? parseInt(plan.carrierOf[ship.id].id, 10) : null;
+                    ship.arrivalHangar = plan.carrierOf[ship.id] ? parseInt((plan.carrierOf[ship.id] as Ship).id, 10) : null; // checked just before
                 } else if (ship.arrivalVia == opener.id) {
                     unbook(ship);
                 }

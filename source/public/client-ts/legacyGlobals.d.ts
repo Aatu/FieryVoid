@@ -136,6 +136,7 @@ declare global {
         const hBlasterTransferList: ConfirmDialogs['hBlasterTransferList'];
         const confirmWithOptions: ConfirmDialogs['confirmWithOptions'];
         const shadowFighterBomb: ConfirmDialogs['shadowFighterBomb'];
+        const fleetDialogShell: ConfirmDialogs['fleetDialogShell'];
     }
 }
 type ConfirmDialogs = ReturnType<typeof import('./UI/confirm').createConfirm>;

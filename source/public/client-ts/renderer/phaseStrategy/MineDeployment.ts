@@ -19,13 +19,14 @@
 
 import type { Ship } from '../../model/ship';
 import { itemAt } from '../../model/accessors';
+import type { Offset } from '../../model/hexagon/Offset';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 export function createMineDeployment() {
 
     let _active = false;
-    let _deploymentSprites: Any = null; // Set by DeploymentPhaseStrategy when it activates
+    let _deploymentSprites: Any = null; // Set by DeploymentPhaseStrategy when it activates; provisional: DeploymentPhaseStrategy.deploymentSprites
 
     // Drag state
     let _dragging = false;
@@ -37,18 +38,18 @@ export function createMineDeployment() {
     let _startClientY = 0;
     let _currentClientX = 0;
     let _currentClientY = 0;
-    let _rectEl: Any = null;
+    let _rectEl: HTMLDivElement | null = null;
 
     // ─── Pointer event handlers (stored so we can removeEventListener) ───────────
 
-    function _onPointerDown(e: Any) {
+    function _onPointerDown(e: PointerEvent) {
         if (!_active) return;
         // Only handle primary pointer / left mouse button
         if (e.button !== undefined && e.button !== 0) return;
 
         _dragging = true;
 
-        let pageContainer: Any = document.getElementById('pagecontainer');
+        let pageContainer = document.getElementById('pagecontainer') as HTMLElement; // always on game.php
         let rect = pageContainer.getBoundingClientRect();
         // Store both: container-relative for the overlay div, and viewport-absolute for coordinate conversion
         _startX = e.clientX - rect.left;
@@ -77,10 +78,10 @@ export function createMineDeployment() {
         // in case this ends up being a tiny click on a ship rather than a drag.
     }
 
-    function _onPointerMove(e: Any) {
+    function _onPointerMove(e: PointerEvent) {
         if (!_active || !_dragging) return;
 
-        let pageContainer: Any = document.getElementById('pagecontainer');
+        let pageContainer = document.getElementById('pagecontainer') as HTMLElement; // always on game.php
         let rect = pageContainer.getBoundingClientRect();
         _currentX = e.clientX - rect.left;
         _currentY = e.clientY - rect.top;
@@ -92,7 +93,7 @@ export function createMineDeployment() {
         e.stopPropagation(); // Stop propagation on move so the WebGL map doesn't pan under us.
     }
 
-    function _onPointerUp(e: Any) {
+    function _onPointerUp(e: PointerEvent) {
         if (!_active || !_dragging) return;
         _dragging = false;
 
@@ -111,7 +112,7 @@ export function createMineDeployment() {
             // Fire the click artificially straight into the Strategy pipeline as gracefully requested!
             let strategy = window.webglScene && window.webglScene.phaseDirector && window.webglScene.phaseDirector.phaseStrategy;
             if (strategy && typeof strategy.onClickEvent === 'function') {
-                let pageContainer: Any = document.getElementById('pagecontainer');
+                let pageContainer = document.getElementById('pagecontainer') as HTMLElement; // always on game.php
                 let rect = pageContainer.getBoundingClientRect();
                 let viewPos = {
                     x: e.clientX - rect.left,
@@ -178,8 +179,8 @@ export function createMineDeployment() {
         let hexWidth = window.HexagonMath.getHexWidth();
         let hexRowHeight = window.HexagonMath.getHexRowHeight();
 
-        let validHexes: Any[] = [];
-        let seen: Any = {};
+        let validHexes: Offset[] = [];
+        let seen: Record<string, boolean> = {};
 
         // Step through game-space points and snap each to the nearest hex
         let stepX = hexWidth * 0.6;
@@ -258,12 +259,12 @@ export function createMineDeployment() {
     /**
      * Show a dialog asking how many of each mine class to deploy.
      */
-    function _showCountDialog(mines: Ship[], validHexes: Any) {
+    function _showCountDialog(mines: Ship[], validHexes: Offset[]) {
         let existing: Any = document.getElementById('mineDeployDialog');
         if (existing) existing.parentNode.removeChild(existing);
 
         // Group mines by class
-        let groups: Any = {};
+        let groups: Any = {}; // Any: class name -> { name, mines, max, current }, read by key all over the dialog
         for (let i = 0; i < mines.length; i++) {
             let m = itemAt(mines, i);
             let c = m.shipClass;
@@ -336,7 +337,7 @@ export function createMineDeployment() {
             return t;
         }
 
-        function _updateDisplay(className: Any) {
+        function _updateDisplay(className: string) {
             let safeId = className.replace(/[^a-zA-Z0-9]/g, '');
             (document.getElementById('count_' + safeId) as Any).value = groups[className].current;
         }
@@ -427,7 +428,7 @@ export function createMineDeployment() {
 
             _closeDialog();
 
-            let minesToDeploy: Any[] = [];
+            let minesToDeploy: Ship[] = [];
             for (let c in groups) {
                 let count = groups[c].current;
                 let list = groups[c].mines;
@@ -444,7 +445,7 @@ export function createMineDeployment() {
             _closeDialog();
 
             // Build the final array of exact mines to deploy
-            let minesToDeploy: Any[] = [];
+            let minesToDeploy: Ship[] = [];
             for (let c in groups) {
                 let count = groups[c].current;
                 let list = groups[c].mines;
@@ -466,18 +467,18 @@ export function createMineDeployment() {
     /**
      * Place `minesToDeploy` randomly across `validHexes`, respecting no-stack preference.
      */
-    function _deployMines(minesToDeploy: Any, validHexes: Any) {
+    function _deployMines(minesToDeploy: Ship[], validHexes: Offset[]) {
         let count = minesToDeploy.length;
 
         // Shuffle validHexes (Fisher-Yates)
-        let shuffled = validHexes.slice();
+        let shuffled: Any[] = validHexes.slice(); // Any: hexes (Offset) swapped and read by index
         for (let i = shuffled.length - 1; i > 0; i--) {
             let j = Math.floor(Math.random() * (i + 1));
             let tmp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = tmp;
         }
 
         // Build list of hexes to use (avoid stacking where possible)
-        let usedKeys: Any = {};
+        let usedKeys: Record<string, boolean> = {};
         let hexAssignments: Any[] = []; // one entry per mine to deploy
 
         for (let m = 0; m < count; m++) {
@@ -545,7 +546,7 @@ export function createMineDeployment() {
         let existing: Any = document.getElementById('mineDeployToast');
         if (existing) existing.parentNode.removeChild(existing);
 
-        let toast: Any = document.createElement('div');
+        let toast = document.createElement('div');
         toast.id = 'mineDeployToast';
         toast.textContent = msg;
         document.body.appendChild(toast);
@@ -580,12 +581,12 @@ export function createMineDeployment() {
         if (_active) return;
         _active = true;
 
-        let btn: Any = document.getElementById('mineDeployBtn');
+        let btn = document.getElementById('mineDeployBtn');
         if (btn) btn.classList.add('active');
 
         _showToast('Select the area you wish to deploy mines by dragging the mouse.', 3000);
 
-        let pageContainer: Any = document.getElementById('pagecontainer');
+        let pageContainer = document.getElementById('pagecontainer');
         if (pageContainer) {
             pageContainer.addEventListener('pointerdown', _onPointerDown, { capture: true });
             pageContainer.addEventListener('pointermove', _onPointerMove, { capture: true, passive: false });
@@ -609,10 +610,10 @@ export function createMineDeployment() {
         _active = false;
         _dragging = false;
 
-        let btn: Any = document.getElementById('mineDeployBtn');
+        let btn = document.getElementById('mineDeployBtn');
         if (btn) btn.classList.remove('active');
 
-        let pageContainer: Any = document.getElementById('pagecontainer');
+        let pageContainer = document.getElementById('pagecontainer');
         if (pageContainer) {
             pageContainer.removeEventListener('pointerdown', _onPointerDown, { capture: true });
             pageContainer.removeEventListener('pointermove', _onPointerMove, { capture: true });
