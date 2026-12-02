@@ -21,6 +21,11 @@ import type { ShipSystem, Weapon } from '../../model/shipSystem';
 import { getSystemArray, itemAt, lastOf, valuesOf } from '../../model/accessors';
 import type { Loop } from '../HexRegion';
 import type { IconDefaultPosition, IconMovement, IconPosition, MovementEntry } from '../../types/entries';
+import type { DeclaredArea } from '../../types/system';
+import type { WebglSprite } from '../sprite/webglSprite';
+import type { createShipEWSprite } from '../sprite/ShipEWSprite';
+import type { createShipSelectedSprite } from '../sprite/ShipSelectedSprite';
+import type { createShipIniOrderSprite } from '../sprite/ShipIniOrderSprite';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -40,13 +45,44 @@ interface Hull {
 }
 
 /* A lost section's arc in game bearings: { location, start, end }. */
-interface SectionArc { location: Any; start: number; end: number }
+interface SectionArc { location: number; start: number; end: number }
+
+/* A bearing arc, ship-frame (shipManager.systems.getArcs / getMultipleArcs): start === end is the full circle. */
+interface ArcBounds { start: number; end: number }
+
+/* showCircularArc's trimmings (see there). */
+interface CircularArcOptions {
+    fillOpacity?: number;
+    borderColour?: string;
+    dashedBorder?: boolean;
+    borderOpacity?: number;
+    label?: { texture: ThreeObject; aspect: number }; // a getArcLabelTexture entry
+}
+
+/* A weapon's declared area as getDeclaredArea gives it; `arcs` is read but no class sets it today. */
+type DeclaredAreaSpec = DeclaredArea & { arcs?: ArcBounds };
+
+/* resolveDeclaredArea's answer: the spec with every default filled in, and the signature that says whether a drawn overlay is still right. */
+interface ResolvedDeclaredArea {
+    shape: string;
+    hexes: number;
+    arcs: ArcBounds;
+    colour: string;
+    opacity: number;
+    borderOpacity: number;
+    facing: number;
+    signature: string;
+}
+
+type ShipEWSprite = InstanceType<ReturnType<typeof createShipEWSprite>>;
+type ShipSelectedSprite = InstanceType<ReturnType<typeof createShipSelectedSprite>>;
+type ShipIniOrderSprite = InstanceType<ReturnType<typeof createShipIniOrderSprite>>;
 
 export interface ShipIcon {
-    shipId: Any;
-    shipName: Any;
-    imagePath: Any;
-    ship: Any;
+    shipId: number;
+    shipName: string;
+    imagePath: string;
+    ship: Ship;
     movements: IconMovement[]; // TYPE-ODDITY: null until consumeMovement runs
     preFireMovements: MovementEntry[];
     defaultPosition: IconDefaultPosition; // TYPE-ODDITY: null until consumeMovement sees a first movement entry
@@ -56,28 +92,28 @@ export interface ShipIcon {
     ally: boolean;
     terrain: boolean;
     scene: ThreeObject;
-    shipSprite: Any;
-    shipEWSprite: Any;
-    ShipSelectedSprite: Any;
+    shipSprite: WebglSprite; // TYPE-ODDITY: null until create() runs, and on a flight for good (FlightIcon draws fighterSprites instead)
+    shipEWSprite: ShipEWSprite;
+    ShipSelectedSprite: ShipSelectedSprite;
     hasPriorSyncedAnimation?: boolean; // client-set by ReplayAnimationStrategy on a pod that detaches; read with `|| false`
-    ShipSideSprite: Any;
-    shipDirectionOfMovementSprite: Any;
-    shipDirectionOfProwSprite: Any;
-    facingArrowSprite: Any;
+    ShipSideSprite: ShipSelectedSprite;
+    shipDirectionOfMovementSprite: WebglSprite; // TYPE-ODDITY: null on terrain other than a drifting field; read behind `!this.terrain` or a truthiness check
+    shipDirectionOfProwSprite: WebglSprite; // TYPE-ODDITY: null on terrain; read behind `!this.terrain`
+    facingArrowSprite: WebglSprite | null;
     weaponArcs: ThreeObject[];
     structureArcs: ThreeObject[];
     hidden: boolean;
     BDEWSprite: ThreeObject;
     MDEWSprite: ThreeObject;
-    shipHexagonSpritesMap: Map<Any, ThreeObject>;
-    iniOrderSprite: Any;
-    declaredAreas: Map<Any, { mesh: ThreeObject; signature: string }>;
-    NotMovedSprite: Any;
-    chargeMarkSprite: Any;
-    warLeaderMarkSprite: Any;
-    warLeaderMarkColour: Any;
+    shipHexagonSpritesMap: Map<ShipSystem, ThreeObject>; // keyed by the system OBJECT (declaredAreas keys by id - see the constructor)
+    iniOrderSprite: ShipIniOrderSprite | null;
+    declaredAreas: Map<number, { mesh: ThreeObject; signature: string }>;
+    NotMovedSprite: ShipSelectedSprite;
+    chargeMarkSprite: WebglSprite | null;
+    warLeaderMarkSprite: WebglSprite | null;
+    warLeaderMarkColour: string | null;
     lostSectionsKey: string;
-    selected: Any;
+    selected: boolean;
     baseZ: number;
     edfFieldSprite?: ThreeObject;
     edfFieldKey?: string | null;
@@ -85,58 +121,58 @@ export interface ShipIcon {
     consumeShipdata(ship: Ship): void;
     setPosition(position: Point): void;
     getPosition(): Point;
-    setOpacity(opacity: Any): void;
+    setOpacity(opacity: number): void;
     hide(): void;
     show(): void;
-    getFacing(facing?: Any): number;
+    getFacing(facing?: unknown): number; // the argument is ignored
     setFacing(facing: number): void;
     setHeading(heading: number): void;
-    getHeading(heading?: Any): void;
+    getHeading(heading: number): void;
     setOverlayColorAlpha(alpha: number): void;
     getMovementsReplay(turn?: number): IconMovement[];
     setScale(width: number, height: number): void;
     consumeEW(ship: Ship): void;
     showEW(): void;
     hideEW(): void;
-    showSideSprite(value: Any): void;
-    setHighlighted(value: Any): void;
-    setSelected(value: Any, showMobileSprites?: Any): void;
-    setNotMoved(value: Any): void;
-    setIniOrderLabel(label: Any): void;
+    showSideSprite(value: boolean): void;
+    setHighlighted(value: boolean): void;
+    setSelected(value: boolean, showMobileSprites?: boolean): void;
+    setNotMoved(value: boolean): void;
+    setIniOrderLabel(label: string | null): void;
     setIniOrderZoom(zoom: number): void;
-    setChargeMarked(value: Any): boolean;
-    setWarLeaderMarked(colour: Any): boolean;
-    getSideSpriteArgs(ship: Ship): { type: string; teamColor: Any };
+    setChargeMarked(value: boolean): boolean;
+    setWarLeaderMarked(colour: string | null): boolean;
+    getSideSpriteArgs(ship: Ship): { type: string; teamColor: number[] | null };
     create(ship: Ship, scene: ThreeObject): void;
-    consumeMovement(movements: Any): void;
+    consumeMovement(movements: MovementEntry[] | Record<string, MovementEntry> | null | undefined): void; // a PHP map when the server array has gaps
     movesEqual(move1: IconPosition, move2: IconPosition): boolean;
     getLastMovement(): IconMovement | IconDefaultPosition;
-    getFirstMovementOnTurn(turn: number, ignore?: Any): IconMovement | IconDefaultPosition;
+    getFirstMovementOnTurn(turn: number, ignore?: unknown): IconMovement | IconDefaultPosition;
     getEndMovementOnTurn(turn: number): IconMovement | IconDefaultPosition;
-    getLastMovementOnTurn(turn: number, ignore?: Any): IconMovement | IconDefaultPosition;
+    getLastMovementOnTurn(turn: number, ignore?: unknown): IconMovement | IconDefaultPosition;
     getMovementBefore(move: IconPosition): IconMovement | null; // TYPE-ODDITY: undefined before the first record
     getMovementAfter(move: IconPosition): IconMovement | null;
-    showWeaponArc(ship: Ship, weapon: Any): null;
-    showRangeArc(maxHexes: number, hexDistance: number, arcsList: Any[], colour: Any, fillOpacity?: number): void;
-    showCircularArc(dis: number, arcs: Any, colour: Any, options?: Any): ThreeObject;
-    showInterceptArc(ship: Ship, weapon: Any): void;
-    showThrusterIcon(ship: Ship, weapon: Any): void;
-    showStraightArcs(weapon: Any, hexDistance: number, arcs: Any): void;
+    showWeaponArc(ship: Ship, weapon: Any): null; // any system: a weapon, a thruster or a defensive system draw, others return early
+    showRangeArc(maxHexes: number, hexDistance: number, arcsList: ArcBounds[], colour: string, fillOpacity?: number): void;
+    showCircularArc(dis: number, arcs: ArcBounds, colour: string, options?: CircularArcOptions): ThreeObject;
+    showInterceptArc(ship: Ship, weapon: Weapon): void;
+    showThrusterIcon(ship: Ship, weapon: Weapon): void;
+    showStraightArcs(weapon: Weapon, hexDistance: number, arcs: ArcBounds): void;
     hideWeaponArcs(): void;
-    showStructureArc(ship: Ship, structure: Any): null;
+    showStructureArc(ship: Ship, structure: ShipSystem | null): null; // null when the hover is not on a structure block
     hideStructureArcs(): void;
-    setLostSections(locations: Any): void;
+    setLostSections(locations: number[] | null | undefined): void;
     showBDEW(): null | undefined;
     hideBDEW(): void;
     showMDEW(): null | undefined;
     hideMDEW(): void;
-    showTargetedHexagonInArc(shooter: Any, shooterIcon: Any, system: Any, size: Any, color?: Any, opacity?: Any): void;
-    resolveDeclaredArea(system: Any, spec: Any): Any;
-    showDeclaredArea(system: Any, spec: Any): void;
-    removeDeclaredArea(system: Any): void;
-    removeTargetedHexagonInArc(system: Any): void;
+    showTargetedHexagonInArc(shooter: Ship, shooterIcon: ShipIcon, system: ShipSystem, size: number, color?: ThreeObject, opacity?: number | null): void; // color: a CSS colour or a THREE.Color
+    resolveDeclaredArea(system: ShipSystem, spec: DeclaredAreaSpec): ResolvedDeclaredArea | null;
+    showDeclaredArea(system: ShipSystem, spec: DeclaredAreaSpec): void;
+    removeDeclaredArea(system: ShipSystem): void;
+    removeTargetedHexagonInArc(system: ShipSystem): void;
     removeHexagonArcs(): void;
-    showEdfField(radius: Any, color?: Any, opacity?: Any): boolean;
+    showEdfField(radius: number, color?: ThreeObject, opacity?: number | null): boolean; // color: a CSS colour or a THREE.Color
     updateEdfFieldZ(): void;
     removeEdfField(): boolean;
     positionAndFaceIcon(offset?: Point | null): void;
@@ -165,7 +201,7 @@ export interface ShipIconConstructor {
     SECTION_DAMAGE_LONG_END: number;
     SECTION_DAMAGE_TWO_SECTION: number;
     isVortex(ship: Ship): boolean;
-    getLostSections(ship: Ship, beforeTurn?: number): Any[];
+    getLostSections(ship: Ship, beforeTurn?: number): number[];
 }
 
 export function createShipIcon(): ShipIconConstructor {
@@ -211,12 +247,12 @@ export function createShipIcon(): ShipIconConstructor {
         this.ally = window.gamedata.isMyorMyTeamShip(ship);
         this.terrain = window.gamedata.isTerrain(ship.shipSizeClass, ship.userid);
         this.scene = scene;
-        this.shipSprite = null;
-        this.shipEWSprite = null;
-        this.ShipSelectedSprite = null;
-        this.ShipSideSprite = null;
-        this.shipDirectionOfMovementSprite = null;
-        this.shipDirectionOfProwSprite = null;
+        this.shipSprite = null as unknown as ShipIcon['shipSprite']; // TYPE-ODDITY: null until create() builds it
+        this.shipEWSprite = null as unknown as ShipIcon['shipEWSprite']; // TYPE-ODDITY: null until create() builds it
+        this.ShipSelectedSprite = null as unknown as ShipIcon['ShipSelectedSprite']; // TYPE-ODDITY: null until create() builds it
+        this.ShipSideSprite = null as unknown as ShipIcon['ShipSideSprite']; // TYPE-ODDITY: null until create() builds it
+        this.shipDirectionOfMovementSprite = null as unknown as ShipIcon['shipDirectionOfMovementSprite']; // TYPE-ODDITY: null until create() builds it
+        this.shipDirectionOfProwSprite = null as unknown as ShipIcon['shipDirectionOfProwSprite']; // TYPE-ODDITY: null until create() builds it
         //Always-on facing arrow — see create(). Only units whose blueprint sets ship.facingArrow
         //have one (currently the jump vortex); it is null on everything else.
         this.facingArrowSprite = null;
@@ -233,7 +269,7 @@ export function createShipIcon(): ShipIconConstructor {
         //object: a gamedata poll rebuilds every ship and its systems, so an object key would go stale
         //each poll and leak the old mesh while a duplicate was drawn over it.
         this.declaredAreas = new Map();
-        this.NotMovedSprite = null;
+        this.NotMovedSprite = null as unknown as ShipIcon['NotMovedSprite']; // TYPE-ODDITY: null until create() builds it
         //The crosshair on a unit an Expert Warrior's charge names (setChargeMarked) - built on first use, as most units never wear it.
         this.chargeMarkSprite = null;
         //...and on a unit an Expert War Leader named (setWarLeaderMarked, Stage 34), with the colour it wears
@@ -312,7 +348,7 @@ export function createShipIcon(): ShipIconConstructor {
     }
 
     //Stage 34: the crosshair in any colour - the Charge's, and an Expert War Leader's wrath and center of glory
-    function getMarkTexture(colour: Any) {
+    function getMarkTexture(colour: string) {
         if (markTextures[colour]) return markTextures[colour];
         let S = 256;
         let canvas = window.AbstractCanvas.create(S, S);
@@ -371,7 +407,7 @@ export function createShipIcon(): ShipIconConstructor {
         return { x: this.mesh.position.x, y: this.mesh.position.y };
     };
 
-    ShipIcon.prototype.setOpacity = function (this: ShipIcon, opacity: Any) {
+    ShipIcon.prototype.setOpacity = function (this: ShipIcon, opacity: number) {
         this.shipSprite.setOpacity(opacity);
     };
 
@@ -394,13 +430,13 @@ export function createShipIcon(): ShipIconConstructor {
     };
 
     //shouldn't use provided heading as it's GET method
-    ShipIcon.prototype.getFacing = function (this: ShipIcon, facing: Any) {
+    ShipIcon.prototype.getFacing = function (this: ShipIcon, facing?: unknown) {
         let facingActual = this.shipSprite.mesh.rotation.z;
         if (!this.terrain) this.shipDirectionOfProwSprite.mesh.rotation.z = facingActual;
         return mathlib.radianToDegree(facingActual);
     };
 
-    ShipIcon.prototype.setFacing = function (this: ShipIcon, facing: Any) {
+    ShipIcon.prototype.setFacing = function (this: ShipIcon, facing: number) {
 
         let facingActual = mathlib.degreeToRadian(facing);
         if (!this.terrain) this.shipDirectionOfProwSprite.mesh.rotation.z = facingActual;  //No sprite for Terrain
@@ -410,18 +446,18 @@ export function createShipIcon(): ShipIconConstructor {
 
     };
 
-    ShipIcon.prototype.setHeading = function (this: ShipIcon, heading: Any) {
+    ShipIcon.prototype.setHeading = function (this: ShipIcon, heading: number) {
         if (this.shipDirectionOfMovementSprite) { //No sprite for Terrain - except drifting terrain (see create())
             this.shipDirectionOfMovementSprite.mesh.rotation.z = mathlib.degreeToRadian(heading);
         }
     };
 
     //this function is never used actually... and certainly shouldn't use provided heading as it's GET method
-    ShipIcon.prototype.getHeading = function (this: ShipIcon, heading: Any) {
+    ShipIcon.prototype.getHeading = function (this: ShipIcon, heading: number) {
         if (this.shipDirectionOfMovementSprite) this.shipDirectionOfMovementSprite.mesh.rotation.z = mathlib.degreeToRadian(heading);
     };
 
-    ShipIcon.prototype.setOverlayColorAlpha = function (this: ShipIcon, alpha: Any) {
+    ShipIcon.prototype.setOverlayColorAlpha = function (this: ShipIcon, alpha: number) {
         this.shipSprite.setOverlayColorAlpha(alpha);
     };
     //No longer called 
@@ -434,7 +470,7 @@ export function createShipIcon(): ShipIconConstructor {
     */
 
     //New function to fix pivot facing bug in Replay 
-    ShipIcon.prototype.getMovementsReplay = function (this: ShipIcon, turn: Any) {
+    ShipIcon.prototype.getMovementsReplay = function (this: ShipIcon, turn?: number) {
         if (turn === undefined) {
             return this.movements; // fallback: return everything
         }
@@ -468,11 +504,11 @@ export function createShipIcon(): ShipIconConstructor {
 
        Anything sized in ICON units stays out of this - the thruster icons and the direction arrows
        are part of the ship's iconography and are meant to shrink with it. */
-    function normaliseGridLockedChildren(mesh: Any) {
+    function normaliseGridLockedChildren(mesh: ThreeObject) {
         let scaleX = mesh.scale.x || 1;
         let scaleY = mesh.scale.y || 1;
 
-        mesh.children.forEach(function (child: Any) {
+        mesh.children.forEach(function (child: ThreeObject) {
             let offset = child.userData.gridLockedOffset;
 
             if (!offset) return;
@@ -492,7 +528,7 @@ export function createShipIcon(): ShipIconConstructor {
         normaliseGridLockedChildren(mesh);
     }
 
-    ShipIcon.prototype.setScale = function (this: ShipIcon, width: Any, height: Any) {
+    ShipIcon.prototype.setScale = function (this: ShipIcon, width: number, height: number) {
         this.mesh.scale.set(width, height, 1);
         normaliseGridLockedChildren(this.mesh);
     };
@@ -519,7 +555,7 @@ export function createShipIcon(): ShipIconConstructor {
         }
     };
 
-    ShipIcon.prototype.showSideSprite = function (this: ShipIcon, value: Any) {
+    ShipIcon.prototype.showSideSprite = function (this: ShipIcon, value: boolean) {
         if (value) {
             this.ShipSideSprite.show();
         } else {
@@ -527,7 +563,7 @@ export function createShipIcon(): ShipIconConstructor {
         }
     };
 
-    ShipIcon.prototype.setHighlighted = function (this: ShipIcon, value: Any) {
+    ShipIcon.prototype.setHighlighted = function (this: ShipIcon, value: boolean) {
         if (value) {
             this.mesh.position.z = this.baseZ + (this.terrain ? 10 : 499);
             if (!this.terrain) { //No sprite for Terrain
@@ -558,7 +594,7 @@ export function createShipIcon(): ShipIconConstructor {
         //this.selected = value; //Removed when I added code for mobile browsers to show direction sprites.        
     };
 
-    ShipIcon.prototype.setSelected = function (this: ShipIcon, value: Any, showMobileSprites: Any) {
+    ShipIcon.prototype.setSelected = function (this: ShipIcon, value: boolean, showMobileSprites?: boolean) {
         if (!this.terrain) { // Don't show selection circle for terrain.
             if (value) {
                 this.ShipSelectedSprite.show();
@@ -587,7 +623,7 @@ export function createShipIcon(): ShipIconConstructor {
         this.selected = value;
     };
 
-    ShipIcon.prototype.setNotMoved = function (this: ShipIcon, value: Any) {
+    ShipIcon.prototype.setNotMoved = function (this: ShipIcon, value: boolean) {
         if (!this.terrain) {
             if (value) {
                 this.NotMovedSprite.show();
@@ -614,7 +650,7 @@ export function createShipIcon(): ShipIconConstructor {
 
        ⚠️ It suppresses the NUMBER ONLY. The neutral dotted ring over an unmoved unit is the
        NotMovedSprite and a separate marker (setNotMoved); the option does not touch it. */
-    ShipIcon.prototype.setIniOrderLabel = function (this: ShipIcon, label: Any) {
+    ShipIcon.prototype.setIniOrderLabel = function (this: ShipIcon, label: string | null) {
         if (this.iniOrderSprite) {
             let show = !window.gameOptions || window.gameOptions.get("showIniOverlay");
             this.iniOrderSprite.setLabel(show ? label : null);
@@ -623,7 +659,7 @@ export function createShipIcon(): ShipIconConstructor {
 
     //The badge is the one thing on an icon that gets BIGGER as the board is zoomed out; the
     //reasoning lives in ShipIniOrderSprite.js. Fed from ShipIconContainer.applyZoomToIcon.
-    ShipIcon.prototype.setIniOrderZoom = function (this: ShipIcon, zoom: Any) {
+    ShipIcon.prototype.setIniOrderZoom = function (this: ShipIcon, zoom: number) {
         if (this.iniOrderSprite) {
             this.iniOrderSprite.setZoom(zoom);
         }
@@ -631,12 +667,12 @@ export function createShipIcon(): ShipIconConstructor {
 
     /* Put the charge crosshair on this unit, or take it off (ShipIcon.CHARGE_MARK_*). Driven ONLY from PhaseStrategy.syncChargeMarker,
        which knows the selected ship. Returns whether anything changed, so the caller knows to kick a render. */
-    ShipIcon.prototype.setChargeMarked = function (this: ShipIcon, value: Any) {
+    ShipIcon.prototype.setChargeMarked = function (this: ShipIcon, value: boolean) {
         if (!this.chargeMarkSprite) {
             if (!value) return false;
             let size = Math.max(window.HexagonMath.getHexHeight() * ShipIcon.CHARGE_MARK_MIN_HEX, this.size * ShipIcon.CHARGE_MARK_SCALE);
             this.chargeMarkSprite = new window.webglSprite(null, { width: size, height: size }, ShipIcon.CHARGE_MARK_Z).hide();
-            this.chargeMarkSprite.uniforms.spriteTexture.value = getChargeMarkTexture();
+            this.chargeMarkSprite.uniforms.spriteTexture!.value = getChargeMarkTexture(); // webglSprite always sets spriteTexture (as ShipSelectedSprite reads it)
             this.mesh.add(this.chargeMarkSprite.mesh);
         }
         if (this.chargeMarkSprite.mesh.visible === Boolean(value)) return false;
@@ -654,7 +690,7 @@ export function createShipIcon(): ShipIconConstructor {
     /* Put an Expert War Leader's crosshair on this unit in `colour` (his wrath's red, his center of glory's green), or take it off (null) -
        OFFICERS_PLAN.md Stage 34. Driven ONLY from PhaseStrategy.syncWarLeaderMarkers. The Charge's crosshair's shape, a little wider and its
        own sprite, so a unit wearing both shows both. Returns whether anything changed, so the caller knows to kick a render. */
-    ShipIcon.prototype.setWarLeaderMarked = function (this: ShipIcon, colour: Any) {
+    ShipIcon.prototype.setWarLeaderMarked = function (this: ShipIcon, colour: string | null) {
         if (!this.warLeaderMarkSprite) {
             if (!colour) return false;
             let size = Math.max(window.HexagonMath.getHexHeight() * ShipIcon.CHARGE_MARK_MIN_HEX, this.size * ShipIcon.WAR_LEADER_MARK_SCALE);
@@ -664,7 +700,7 @@ export function createShipIcon(): ShipIconConstructor {
         if ((this.warLeaderMarkColour || null) === (colour || null)) return false;
         this.warLeaderMarkColour = colour || null;
         if (colour) {
-            this.warLeaderMarkSprite.uniforms.spriteTexture.value = getMarkTexture(colour);
+            this.warLeaderMarkSprite.uniforms.spriteTexture!.value = getMarkTexture(colour); // webglSprite always sets spriteTexture
             //read each time it is put on, so a changed knob shows at the next mark
             let opacity = Number(window.UI && window.UI.shipMovement ? window.UI.shipMovement.warLeaderTargetOpacity : NaN);
             this.warLeaderMarkSprite.setOpacity(isFinite(opacity) ? opacity : 0.65);
@@ -694,7 +730,7 @@ export function createShipIcon(): ShipIconConstructor {
         };
     };
 
-    ShipIcon.prototype.create = function (this: ShipIcon, ship: Ship, scene: Any) {
+    ShipIcon.prototype.create = function (this: ShipIcon, ship: Ship, scene: ThreeObject) {
         let imagePath = ship.imagePath;
         this.mesh = new THREE.Object3D();
         this.mesh.position.set(500, 0, this.baseZ);
@@ -802,7 +838,7 @@ export function createShipIcon(): ShipIconConstructor {
     };
 
 
-    ShipIcon.prototype.consumeMovement = function (this: ShipIcon, movements: Any) {
+    ShipIcon.prototype.consumeMovement = function (this: ShipIcon, movements: MovementEntry[] | Record<string, MovementEntry> | null | undefined) {
 
         let movesByHexAndTurn: IconMovement[] = [];
 
@@ -824,7 +860,7 @@ export function createShipIcon(): ShipIconConstructor {
             // Also repair the shared gamedata ship, otherwise every array-only consumer
             // (shipManager.movement's .length/.splice, ajaxInterface.construcGamedata,
             // the attached-pod mirroring in PhaseStrategy) still trips over the object.
-            if (this.ship && this.ship.movement === movements) {
+            if (this.ship && this.ship.movement === (movements as unknown)) { // the ship holds the same map: Ship types movement as an array
                 this.ship.movement = normalised;
             }
             movements = normalised;
@@ -891,7 +927,7 @@ export function createShipIcon(): ShipIconConstructor {
 
         this.preFireMovements = []; //reset
         movements.filter(function (m: MovementEntry) { return m.type === 'prefire' || m.type === 'gravity'; })
-            .forEach(function (this: ShipIcon, m: Any) {
+            .forEach(function (this: ShipIcon, m: MovementEntry) {
                 if (!this.preFireMovements.some((existing) => existing.id === m.id)) {
                     if (m.turn == window.gamedata.turn) this.preFireMovements.push(m);
                 }
@@ -978,7 +1014,7 @@ export function createShipIcon(): ShipIconConstructor {
         return lastOf(this.movements);
     };
 
-    ShipIcon.prototype.getFirstMovementOnTurn = function (this: ShipIcon, turn: Any, ignore: Any) {
+    ShipIcon.prototype.getFirstMovementOnTurn = function (this: ShipIcon, turn: number, ignore?: unknown) {
         let movement = this.movements.filter(function (move) {
             return move.turn === turn;
         }).shift();
@@ -990,7 +1026,7 @@ export function createShipIcon(): ShipIconConstructor {
         return movement;
     };
 
-    ShipIcon.prototype.getEndMovementOnTurn = function (this: ShipIcon, turn: Any) {
+    ShipIcon.prototype.getEndMovementOnTurn = function (this: ShipIcon, turn: number) {
         // Filter movements on the given turn that are of type 'end'
         let movementsOnTurn = this.movements.filter(function (move) {
             return move.turn === turn && move.type === 'end';
@@ -1007,7 +1043,7 @@ export function createShipIcon(): ShipIconConstructor {
         return lastMovement;
     };
 
-    ShipIcon.prototype.getLastMovementOnTurn = function (this: ShipIcon, turn: Any, ignore: Any) {
+    ShipIcon.prototype.getLastMovementOnTurn = function (this: ShipIcon, turn: number, ignore?: unknown) {
         let movement = this.movements.filter(function (move) {
             return move.turn === turn;
         }).pop(); // Use pop() to get the last element in the filtered array
@@ -1019,7 +1055,7 @@ export function createShipIcon(): ShipIconConstructor {
         return movement;
     };
 
-    ShipIcon.prototype.getMovementBefore = function (this: ShipIcon, move: Any) {
+    ShipIcon.prototype.getMovementBefore = function (this: ShipIcon, move: IconPosition) {
         // `i` is a for...in key, a STRING: `i - 1` coerces it to a number, as in the legacy code.
         for (let i in this.movements) {
             if (this.movements[i] === move) {
@@ -1033,7 +1069,7 @@ export function createShipIcon(): ShipIconConstructor {
     // ⚠️ `i` is a for...in key, a STRING, so `i + 1` CONCATENATES ("2" + 1 = "21") and the next move
     // is never found: this returns null (or a far-off move once there are 21+ of them). Ported as it
     // behaves; see TYPESCRIPT_CLIENT_REFACTOR.md.
-    ShipIcon.prototype.getMovementAfter = function (this: ShipIcon, move: Any) {
+    ShipIcon.prototype.getMovementAfter = function (this: ShipIcon, move: IconPosition) {
         for (let i in this.movements) {
             if (this.movements[i] === move) {
                 if (itemAt(this.movements, i + 1)) {
@@ -1055,7 +1091,7 @@ export function createShipIcon(): ShipIconConstructor {
        single contiguous piece: two arcs can only overlap at BOTH ends (two separate pieces) when
        their lengths sum past a full circle. Every mount this is used for is far below that (a 60
        degree jam arc plus a 120 degree spread wedge), so the single-piece result is exact. */
-    function intersectArcs(a: Any, b: Any) {
+    function intersectArcs(a: ArcBounds, b: ArcBounds) {
         let start = mathlib.isInArc(b.start, a.start, a.end) ? b.start
                   : (mathlib.isInArc(a.start, b.start, b.end) ? a.start : null);
         let end = mathlib.isInArc(b.end, a.start, a.end) ? b.end
@@ -1283,7 +1319,7 @@ export function createShipIcon(): ShipIconConstructor {
        facing (a pointy-top hex maps onto itself under any 60 degree turn, and facings are always
        multiples of 60). No facing arithmetic on the arc bounds, and so no chance of float dust on
        one - the trap that cost showTargetedHexagonInArc a whole wedge edge. */
-    ShipIcon.prototype.showRangeArc = function (this: ShipIcon, maxHexes: Any, hexDistance: Any, arcsList: Any, colour: Any, fillOpacity: Any) {
+    ShipIcon.prototype.showRangeArc = function (this: ShipIcon, maxHexes: number, hexDistance: number, arcsList: Any, colour: string, fillOpacity?: number) { // arcsList: ArcBounds[] (as the interface says), Any because the index loop below reads arcsList[i] unchecked
         if (!maxHexes || !arcsList.length) return; //no reach, or nothing to bear with
 
         let loops = buildHexRegion(Math.min(maxHexes, MAX_ARC_HEXES), hexDistance, function (x, y) {
@@ -1447,7 +1483,7 @@ export function createShipIcon(): ShipIconConstructor {
        borderColour, dashedBorder, label (a getArcLabelTexture entry) - and left out entirely gives
        the plain half-opaque wedge outlined solid in its own colour, which is what a shield was
        before any of this. */
-    ShipIcon.prototype.showCircularArc = function (this: ShipIcon, dis: Any, arcs: Any, colour: Any, options: Any) {
+    ShipIcon.prototype.showCircularArc = function (this: ShipIcon, dis: number, arcs: ArcBounds, colour: string, options?: CircularArcOptions) {
         options = options || {};
 
         let arcLength = arcs.start === arcs.end ? 360 : mathlib.getArcLength(arcs.start, arcs.end);
@@ -1631,7 +1667,7 @@ export function createShipIcon(): ShipIconConstructor {
        same answer as mathlib.getCompassHeadingOfPoint, without an object allocated per call and
        without its two instanceof checks. An arc filter runs this once per hex in range, which at the
        60-hex cap is nearly eleven thousand times. */
-    function bearingFromOrigin(x: Any, y: Any) {
+    function bearingFromOrigin(x: number, y: number) {
         let heading = mathlib.radianToDegree(Math.atan2(y, x));
 
         return heading > 0 ? 360 - heading : Math.abs(heading);
@@ -1649,7 +1685,7 @@ export function createShipIcon(): ShipIconConstructor {
         return window.HexRegion.buildRegion(range, hexDistance, accept, centreSectors);
     }
 
-    function buildRegionOverlay(loops: Loop[], colour: Any, fillOpacity: number, borderColour?: Any, borderOpacity?: number) {
+    function buildRegionOverlay(loops: Loop[], colour: unknown, fillOpacity: number, borderColour?: unknown, borderOpacity?: number) {
         return window.HexRegion.buildOverlay(loops, colour, fillOpacity, borderColour, borderOpacity);
     }
 
@@ -1658,7 +1694,7 @@ export function createShipIcon(): ShipIconConstructor {
        it sits between hexes mid-animation. This is the centre of the hex the icon is currently over,
        plus the offset from the icon to it - the offset addGridLockedOverlay records so that
        normaliseGridLockedChildren can hold both position and scale right through a zoom rescale. */
-    function getHexAnchor(icon: Any) {
+    function getHexAnchor(icon: ShipIcon) {
         let position = icon.getPosition();
         let centre = window.coordinateConverter.fromHexToGame(window.coordinateConverter.fromGameToHex(position));
 
@@ -1673,7 +1709,7 @@ export function createShipIcon(): ShipIconConstructor {
 
        In axial terms the six grid lines are exactly the hexes with a, b or a+b zero, so membership
        is that plus the same arc test every other overlay uses. */
-    ShipIcon.prototype.showStraightArcs = function (this: ShipIcon, weapon: Weapon, hexDistance: Any, arcs: Any) {
+    ShipIcon.prototype.showStraightArcs = function (this: ShipIcon, weapon: Weapon, hexDistance: number, arcs: ArcBounds) {
         let maxHexes = getWeaponReachInHexes(weapon);
         if (!maxHexes) return; //genuinely no reach (e.g. a Warp Jump whose nacelle damage has taken its range to 0) - nothing to highlight
 
@@ -1704,7 +1740,7 @@ export function createShipIcon(): ShipIconConstructor {
        (the thruster icon), and Material.dispose() leaves those alone.
 
        Implementation moved to HexRegion.js with the rest of the pipeline; see the note there. */
-    function disposeOverlay(overlay: Any) {
+    function disposeOverlay(overlay: ThreeObject) {
         window.HexRegion.dispose(overlay);
     }
 
@@ -1802,7 +1838,7 @@ export function createShipIcon(): ShipIconConstructor {
        Unlike a weapon, a structure has no range to size the wedge from - it uses a fixed radius
        that clears the icon silhouette (the selection circle sits at size * 0.375) with a floor
        for the smallest hulls. Own array + own hide, so weapon and structure arcs are independent. */
-    ShipIcon.prototype.showStructureArc = function (this: ShipIcon, ship: Ship, structure: ShipSystem) {
+    ShipIcon.prototype.showStructureArc = function (this: ShipIcon, ship: Ship, structure: ShipSystem | null) {
         if (!structure || structure.name !== 'structure') return null;
         if (structure.location == 0 && ship.shipSizeClass > 1) return null; //PRIMARY is hit from every facing - no wedge to draw
         if (ship.flight) return null; //fighter flights have no sections
@@ -1875,7 +1911,7 @@ export function createShipIcon(): ShipIconConstructor {
        where it is only so the wedge can be seen at all. Dotting says so. A full circle has no radii
        and is dotted all the way round. `opacity` defaults to the 0.9 the structure wedge has
        always used. */
-    function buildArcOutline(radius: number, thetaStart: number, thetaLength: number, color: Any, dashed?: boolean, opacity?: number) {
+    function buildArcOutline(radius: number, thetaStart: number, thetaLength: number, color: string, dashed?: boolean, opacity?: number) {
         let segments = 32;
         let curve = [];
         let fullCircle = thetaLength >= Math.PI * 2 - 0.0001;
@@ -1944,7 +1980,7 @@ export function createShipIcon(): ShipIconConstructor {
        - open (a wedge's curve, running between two solid radii): a dash at BOTH ends, so the dotting
          visibly joins the lines it runs between. That is n dashes with n-1 gaps between them, which
          spans n-1+duty periods, not n. */
-    function dashPolyline(points: Any, dashLength: number, gapLength: number, closed: boolean) {
+    function dashPolyline(points: ThreeObject[], dashLength: number, gapLength: number, closed: boolean) {
         let lengths = [];
         let total = 0;
         let i;
@@ -2096,8 +2132,8 @@ export function createShipIcon(): ShipIconConstructor {
        location - a Vree section has an outer ring block as well as its own). Primary never appears:
        losing it loses the ship. beforeTurn, if given, counts only blocks destroyed on an EARLIER turn,
        which is what a replay of that turn opens with. Terrain and flights have no sections to lose. */
-    ShipIcon.getLostSections = function (ship: Ship, beforeTurn: Any) {
-        let lost: Any[] = [];
+    ShipIcon.getLostSections = function (ship: Ship, beforeTurn?: number) {
+        let lost: number[] = [];
         if (!ship || ship.flight || !ship.systems) return lost;
 
         for (const system of valuesOf(ship.systems)) {
@@ -2119,14 +2155,14 @@ export function createShipIcon(): ShipIconConstructor {
     /* Show exactly these locations as lost (and every other section intact). Cheap to call on every
        poll and every replay frame - it returns at once unless the set, or a rolled ship's arcs,
        changed. The art may still be loading on a fresh icon, so the map waits for it. */
-    ShipIcon.prototype.setLostSections = function (this: ShipIcon, locations: Any) {
+    ShipIcon.prototype.setLostSections = function (this: ShipIcon, locations: number[] | null | undefined) {
         if (!this.shipSprite || this.terrain) return;
 
         let ship = this.ship;
-        let sections = (locations || []).map(function (location: Any) {
+        let sections = (locations || []).map(function (location: number) {
             return getSectionArc(ship, location);
         });
-        let key = sections.map(function (s: Any) { return s.location + '@' + Math.round(s.start) + '-' + Math.round(s.end); }).join(',');
+        let key = sections.map(function (s: SectionArc) { return s.location + '@' + Math.round(s.start) + '-' + Math.round(s.end); }).join(',');
         if (key === this.lostSectionsKey) return;
         this.lostSectionsKey = key;
 
@@ -2139,7 +2175,7 @@ export function createShipIcon(): ShipIconConstructor {
 
         let self = this;
         let deeper = countOuterSections(ship) === 2 ? ShipIcon.SECTION_DAMAGE_TWO_SECTION : 1;
-        sprite.whenTextureReady(function (texture: Any) {
+        sprite.whenTextureReady(function (texture: ThreeObject) {
             if (self.lostSectionsKey !== key) return; //superseded while the art was loading
             let hull = getHullAlpha(texture);
             if (!hull) return;
@@ -2165,7 +2201,7 @@ export function createShipIcon(): ShipIconConstructor {
     }
 
     //A section's arc as game bearings (clockwise from the prow), after any roll: { location, start, end }.
-    function getSectionArc(ship: Ship, location: Any) {
+    function getSectionArc(ship: Ship, location: number) {
         for (const s of valuesOf(ship.systems)) {
             if (!s || s.name !== 'structure' || s.location != location) continue;
             if (typeof s.startArc !== 'number' || typeof s.endArc !== 'number' || s.startArc === s.endArc) continue;
@@ -2181,7 +2217,7 @@ export function createShipIcon(): ShipIconConstructor {
     /* The hull art's alpha, read once per IMAGE (cached on the shared texture) and only for a class
        that has actually lost a section - an intact fleet never pays for it. texture.image is the
        cleaned canvas webglSprite built the texture from. */
-    function getHullAlpha(texture: Any) {
+    function getHullAlpha(texture: ThreeObject) {
         let data = texture.userData || (texture.userData = {});
         if (data.hullAlpha !== undefined) return data.hullAlpha;
         data.hullAlpha = null;
@@ -2224,7 +2260,7 @@ export function createShipIcon(): ShipIconConstructor {
        it is wide isn't charred right through by a scorch sized for its length - and slenderness,
        the bulk's length over its AVERAGE width (see SECTION_DAMAGE_LONG_END). Average, not the
        box's: a Tinashi's swept wings make its box nearly square, but the hull is a long spine. */
-    function measureBulk(hull: Any) {
+    function measureBulk(hull: Any) { // hull: a Hull (above), left Any here and in the pixel helpers below: their typed-array index reads (alpha[i] >= ...) would need a `!` each under noUncheckedIndexedAccess
         let width = hull.width;
         let height = hull.height;
         let alpha = hull.alpha;
@@ -2299,13 +2335,13 @@ export function createShipIcon(): ShipIconConstructor {
        amounts for the sprite shader - RED how much of the hull is torn away, GREEN how charred what
        is left is, BLUE where the torn edge burns. Drawn once per change in what the ship has lost
        (a few milliseconds), never per frame. deeper: the TWO_SECTION factor, or 1. */
-    function drawDamageMap(hull: Any, shipId: Any, sections: Any, deeper: number) {
+    function drawDamageMap(hull: Any, shipId: number, sections: SectionArc[], deeper: number) { // hull: see measureBulk
         let width = hull.width;
         let height = hull.height;
         let alpha = hull.alpha;
         let cut = new Uint8Array(width * height);
         //cut[] marks each torn pixel with the section that took it (1, 2, ... in order) or CUT_DROPPED
-        let parts = sections.map(function (section: Any, index: Any) {
+        let parts = sections.map(function (section: SectionArc, index: number) {
             return cutSection(hull, shipId, section, sections, cut, deeper, index + 1);
         });
         dropLooseFragments(hull, cut);
@@ -2402,7 +2438,7 @@ export function createShipIcon(): ShipIconConstructor {
 
        deeper: the TWO_SECTION factor on a hull with just two outer sections, otherwise 1. mark: what
        this section writes into cut[]. Returns what easeSteps needs to work in the same frame. */
-    function cutSection(hull: Any, shipId: Any, section: Any, sections: Any, cut: Any, deeper: number, mark: Any) {
+    function cutSection(hull: Any, shipId: number, section: SectionArc, sections: SectionArc[], cut: Any, deeper: number, mark: number) { // hull, cut: see measureBulk
         let width = hull.width;
         let height = hull.height;
         let alpha = hull.alpha;
@@ -2639,13 +2675,13 @@ export function createShipIcon(): ShipIconConstructor {
        taperStart / taperEnd: whether the band fades out toward that end of the arc - it does unless
        the section next door is lost too (its arc starts or ends on the same bearing). margin is
        the width of that fade, in degrees. */
-    function getSectionFrame(hull: Any, section: Any, sections: Any) {
+    function getSectionFrame(hull: Any, section: SectionArc, sections: SectionArc[]) {
         let span = mathlib.getArcLength(section.start % 360, section.end % 360) || 360;
         let centre = mathlib.getArcCentre(section.start, section.end);
         let angle = -mathlib.degreeToRadian(centre); //game bearings run clockwise; setFacing(-facing)
 
-        let meets = function (bearing: Any, which: string) {
-            return sections.some(function (other: Any) {
+        let meets = function (bearing: number, which: 'start' | 'end') {
+            return sections.some(function (other: SectionArc) {
                 return other !== section && mathlib.getAngleDistance(other[which], bearing) <= 5;
             });
         };
@@ -2730,7 +2766,7 @@ export function createShipIcon(): ShipIconConstructor {
     /* The joined-up pieces of a mask (1 per member pixel): { labels, sizes } - labels[pixel] is its
        piece's number (0 = not a member), sizes[number] that piece's pixel count. Joined means
        touching, corners included. */
-    function labelPieces(width: Any, height: Any, member: Any) {
+    function labelPieces(width: number, height: number, member: Uint8Array) {
         let labels = new Int32Array(width * height);
         let sizes = [0];
         let stack = new Int32Array(width * height);
@@ -2806,25 +2842,25 @@ export function createShipIcon(): ShipIconConstructor {
         }
     }
 
-    function smoothstep(from: number, to: number, value: Any) {
+    function smoothstep(from: number, to: number, value: number) {
         let t = Math.min(1, Math.max(0, (value - from) / (to - from)));
         return t * t * (3 - 2 * t);
     }
 
     //Stable per ship and section, so a tear looks the same every poll, every replay and to every player.
-    function getDamageSeed(shipId: Any, location: Any) {
+    function getDamageSeed(shipId: number, location: number) {
         return (Math.imul(Number(shipId) || 0, 40503) + Math.imul(location + 1, 9973)) | 0;
     }
 
     //0..1, the same for the same lattice point and seed on every machine (integer maths only).
-    function hashUnit(x: number, y: number, seed: Any) {
+    function hashUnit(x: number, y: number, seed: number) {
         let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1274126177)) | 0;
         h = Math.imul(h ^ (h >>> 13), 1274126177);
         return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
     }
 
     //Smooth 0..1 noise over the plane; one lattice cell per unit of x and y.
-    function valueNoise(x: number, y: number, seed: Any) {
+    function valueNoise(x: number, y: number, seed: number) {
         let xi = Math.floor(x);
         let yi = Math.floor(y);
         let fx = x - xi;
@@ -2935,7 +2971,7 @@ export function createShipIcon(): ShipIconConstructor {
        bearings by the shooter's facing. getArcs() is ship-frame and already roll-corrected. The
        facing is read off the icon rather than the movement data so the overlay follows what is drawn
        on screen while a ship is animating. */
-    ShipIcon.prototype.showTargetedHexagonInArc = function (this: ShipIcon, shooter: Ship, shooterIcon: Any, system: ShipSystem, size: Any, color: Any = null, opacity: Any = null) {
+    ShipIcon.prototype.showTargetedHexagonInArc = function (this: ShipIcon, shooter: Ship, shooterIcon: ShipIcon, system: ShipSystem, size: number, color: ThreeObject = null, opacity: number | null = null) {
 
         //Check if we already have a sprite for this system, if so, remove it.
         if (this.shipHexagonSpritesMap.has(system)) {
@@ -3031,19 +3067,19 @@ export function createShipIcon(): ShipIconConstructor {
        how much of it there is: a four-hex line wants a solid edge to be findable at all, while the
        perimeter of a forty-hex blanket at the same strength is a bright ring around the whole map
        - and the fainter the fill, the more the outline is all you see. */
-    const DECLARED_AREA_SHAPES: Record<string, { directional: boolean; borderOpacity: number; accept: (spec: Any) => (x: number, y: number, a: number, b: number) => boolean }> = {
+    const DECLARED_AREA_SHAPES: Record<string, { directional: boolean; borderOpacity: number; accept: (spec: ResolvedDeclaredArea) => (x: number, y: number, a: number, b: number) => boolean }> = {
         forward: {
             directional: true,
             borderOpacity: 0.8,
             //starts one hex out - the firing ship's own hex is never a declared target
-            accept: function (spec: Any) {
-                return function (x: Any, y: Any, a: Any, b: Any) { return b === 0 && a >= 1; };
+            accept: function (spec: ResolvedDeclaredArea) {
+                return function (x: number, y: number, a: number, b: number) { return b === 0 && a >= 1; };
             }
         },
         arc: {
             directional: true,
             borderOpacity: 0.3,
-            accept: function (spec: Any) {
+            accept: function (spec: ResolvedDeclaredArea) {
                 //The ship's own hex counts, whatever the arc says - a unit sharing your hex is at
                 //range 0, inside every reach, and its bearing is genuinely undefined.
                 //
@@ -3053,7 +3089,7 @@ export function createShipIcon(): ShipIconConstructor {
                 //points, not what it may hit. A declared area names a shot that has actually been
                 //committed, and a unit in the firing ship's own hex is a legal target of it - so the
                 //whole hex stays in the region however the arc runs.
-                return function (x: Any, y: Any, a: Any, b: Any) {
+                return function (x: number, y: number, a: number, b: number) {
                     if (a === 0 && b === 0) return true;
 
                     return mathlib.isInArc(bearingFromOrigin(x, y), spec.arcs.start, spec.arcs.end);
@@ -3064,7 +3100,7 @@ export function createShipIcon(): ShipIconConstructor {
             directional: false,
             borderOpacity: 0.3,
             //everything in reach, centre hex included
-            accept: function (spec: Any) {
+            accept: function (spec: ResolvedDeclaredArea) {
                 return function () { return true; };
             }
         }
@@ -3077,7 +3113,7 @@ export function createShipIcon(): ShipIconConstructor {
        poll and every SystemDataChanged, so rebuilding blindly would churn geometry constantly, while
        never rebuilding would leave a stale overlay behind a combat pivot (which turns the ship, and so
        turns 'forward' and 'arc' with it) or behind an arc narrowed by a jamming critical. */
-    ShipIcon.prototype.resolveDeclaredArea = function (this: ShipIcon, system: ShipSystem, spec: Any) {
+    ShipIcon.prototype.resolveDeclaredArea = function (this: ShipIcon, system: ShipSystem, spec: DeclaredAreaSpec) {
         let shape = spec ? DECLARED_AREA_SHAPES[spec.shape] : null;
         if (!shape) return null;
 
@@ -3087,7 +3123,7 @@ export function createShipIcon(): ShipIconConstructor {
         if (arcs === undefined && spec.shape === 'arc') arcs = window.shipManager.systems.getArcs(this.ship, system);
         if (!arcs) arcs = { start: 0, end: 0 }; //start === end - isInArc reads that as the full circle
 
-        let resolved: Any = {
+        let resolved = { // signature is filled in below, hence the cast
             shape: spec.shape,
             hexes: spec.hexes === undefined ? getWeaponReachInHexes(system as Weapon) : spec.hexes,
             arcs: arcs,
@@ -3099,7 +3135,7 @@ export function createShipIcon(): ShipIconConstructor {
             //rounded: getFacing() reads the sprite's rotation back out of radians, and mid-animation it
             //is between facings - see showTargetedHexagonInArc for the same round trip
             facing: shape.directional ? Math.round(this.getFacing()) : 0
-        };
+        } as ResolvedDeclaredArea;
 
         resolved.hexes = Math.floor(resolved.hexes);
         if (isNaN(resolved.hexes) || resolved.hexes < 1) return null; //no reach - nothing to show
@@ -3111,7 +3147,7 @@ export function createShipIcon(): ShipIconConstructor {
         return resolved;
     };
 
-    ShipIcon.prototype.showDeclaredArea = function (this: ShipIcon, system: ShipSystem, spec: Any) {
+    ShipIcon.prototype.showDeclaredArea = function (this: ShipIcon, system: ShipSystem, spec: DeclaredAreaSpec) {
         let resolved = this.resolveDeclaredArea(system, spec);
 
         if (!resolved) {
@@ -3198,7 +3234,7 @@ export function createShipIcon(): ShipIconConstructor {
        described by its RADIUS and the HEX it is anchored on, so those two are the cache key.
        ⚠️ The return value is also what stops a standing field waking the idle-gated render loop
        on every poll (trap 10 in reverse): requestRender is for changes, and nothing changed. */
-    ShipIcon.prototype.showEdfField = function (this: ShipIcon, radius: Any, color: Any, opacity: Any) {
+    ShipIcon.prototype.showEdfField = function (this: ShipIcon, radius: number, color?: ThreeObject, opacity?: number | null) {
         radius = Math.floor(radius);
         if (isNaN(radius) || radius < 0) return this.removeEdfField();
 

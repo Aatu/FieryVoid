@@ -130,7 +130,7 @@ export class ShipIconContainer {
         icon.positionAndFaceIcon(this.getHexOffset(icon));
     }
 
-    setAllSelected(selected: unknown): void {
+    setAllSelected(selected: boolean): void {
         this.getArray().forEach(function (icon) {
             icon.setSelected(selected);
         }, this);
