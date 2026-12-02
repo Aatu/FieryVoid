@@ -1,6 +1,6 @@
 import type { Ship } from '../model/ship';
 import { valueAt } from '../model/accessors';
-import type { OfficerEntry } from '../types/officers';
+import type { OfficerEntry, OfficerAbilityItem } from '../types/officers';
 // --- The legacy file's header ---
 /* OFFICERS_PLAN.md Stage 37 - the menu the Lucky Captain button opens on the player's own ship, from its Initial Orders tooltip and its Firing-phase
    one: his four once-per-battle feats ("He may not perform more than one in any given turn") in the rules' order (officers.LUCKY_FEATS) - feat 2, one
@@ -13,13 +13,35 @@ import type { OfficerEntry } from '../types/officers';
    The Analyst's picker's surface (styles/hexPicker.css .fv-missionpicker) in the Lucky Captain's green (.fv-missionpicker--lucky, the colour of his
    img/luckyCaptain.png button): a BODY-LEVEL popover anchored to the clicked button, closed by a click outside it, Escape, its x or a choice; a choice
    made after the phase moved on does nothing (officers.setLuckyChoice asks luckyPickable). */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
+
+/** The open picker. */
+interface LuckyPickerState {
+    el: HTMLDivElement;
+    ship: Ship;
+    onDone: (() => void) | null | undefined;
+    anchor: HTMLElement | null | undefined;
+    onDocDown: (e: PointerEvent) => void;
+    onKey: (e: KeyboardEvent) => void;
+}
+
+/** A row's chip and pick (row's opts). */
+interface LuckyRowOpts {
+    chip: string | null;
+    pending: boolean;
+    onPick: (() => void) | null;
+    grouped?: boolean;
+}
+
+/** officers.luckySpent's answer: when a feat was spent and by which of its uses. */
+interface LuckySpent {
+    turn: number;
+    ability: string;
+}
 
 export function createLuckyPicker() {
 
     let INSET = 8; //viewport clamp
-    let current: Any = null; //{ el, ship, onDone, anchor, onDocDown, onKey }
+    let current: LuckyPickerState | null = null;
 
     function close() {
         if (!current) return;
@@ -33,14 +55,14 @@ export function createLuckyPicker() {
         return current !== null;
     }
 
-    function make(tag: string, className?: string, text?: Any) {
-        let el: Any = document.createElement(tag);
+    function make<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string | null) {
+        let el = document.createElement(tag);
         if (className) el.className = className;
         if (text !== undefined && text !== null) el.textContent = text;
         return el;
     }
 
-    function choose(ability: Any) {
+    function choose(ability: string | null | undefined) {
         if (!current) return;
         let ship = current.ship, onDone = current.onDone;
         close();
@@ -48,7 +70,7 @@ export function createLuckyPicker() {
         if (onDone) onDone();
     }
 
-    function header(title: string, subtitle: Any) {
+    function header(title: string, subtitle: string) {
         let head = make('div', 'fv-missionpicker__header');
         let heading = make('span', 'fv-missionpicker__heading');
         heading.appendChild(make('span', 'fv-missionpicker__title', title));
@@ -57,13 +79,13 @@ export function createLuckyPicker() {
         let x = make('button', 'fv-missionpicker__close', '×');
         x.type = 'button';
         x.title = 'Close';
-        x.addEventListener('click', function (e: Any) { e.stopPropagation(); close(); });
+        x.addEventListener('click', function (e: MouseEvent) { e.stopPropagation(); close(); });
         head.appendChild(x);
         return head;
     }
 
     //one use's row: its name with a chip (picked / armed, or why it cannot be picked now), and what it does
-    function row(label: Any, note?: Any, opts?: Any) {
+    function row(label: string, note: string, opts: LuckyRowOpts) {
         let r = make('button', 'fv-missionpicker__row' + (opts.grouped ? ' fv-missionpicker__row--grouped' : ''));
         r.type = 'button';
         if (opts.pending) r.className += ' fv-missionpicker__row--pending';
@@ -74,12 +96,12 @@ export function createLuckyPicker() {
         text.appendChild(top);
         if (note) text.appendChild(make('span', 'fv-missionpicker__note', note));
         r.appendChild(text);
-        if (opts.onPick) r.addEventListener('click', function (e: Any) { e.stopPropagation(); opts.onPick(); });
+        if (opts.onPick) r.addEventListener('click', function (e: MouseEvent) { e.stopPropagation(); (opts.onPick as () => void)(); }); // checked just before
         return r;
     }
 
     //why a feat cannot be picked now - its chip - or null when it can
-    function stateChip(ship: Ship, entry: OfficerEntry | null, ability: Any) {
+    function stateChip(ship: Ship, entry: OfficerEntry | null, ability: OfficerAbilityItem) {
         let spent = window.officers.luckySpent(entry, ability.id);
         if (spent) return 'used, turn ' + spent.turn;
         if (window.officers.luckyPhaseAbilities().indexOf(ability.id) === -1) return window.gamedata.gamephase == 1 ? 'firing phase' : 'initial orders';
@@ -92,7 +114,7 @@ export function createLuckyPicker() {
     }
 
     //what a row says: the feat's line, and for a disengage the board's answer (the server's)
-    function noteFor(ship: Ship, ability: Any) {
+    function noteFor(ship: Ship, ability: OfficerAbilityItem) {
         if (ability.id !== 'disengage' || window.gamedata.gamephase != 1) return ability.note;
         let state = window.officers.luckyDisengage(ship);
         if (!state) return ability.note;
@@ -115,14 +137,14 @@ export function createLuckyPicker() {
 
     /* one use's row: picked or armed (a pick taken back by clicking it again), else why not now - or, in a feat already spent ($spent, a frame's),
        "used" on the use that spent it and nothing on the others, all of them shut */
-    function useRow(ship: Ship, entry: OfficerEntry | null, id: string | undefined, choice: string | null, armed?: string | null, spent?: Any, grouped?: boolean) {
+    function useRow(ship: Ship, entry: OfficerEntry | null, id: string, choice: string | null, armed?: string | null, spent?: LuckySpent | null, grouped?: boolean) {
         let ability = window.officers.LUCKY_ABILITIES.filter(function (a) { return a.id === id; })[0] || { id: id, name: id, note: '' };
         let mine = choice === id || armed === id;
         let chip;
         if (mine) chip = armed ? 'armed' : 'picked';
         else if (spent) chip = spent.ability === id ? 'used' : null;
         else chip = stateChip(ship, entry, ability);
-        let onPick: Any = null;
+        let onPick: (() => void) | null = null;
         if (mine && !armed) onPick = function () { choose(null); };
         else if (!mine && !spent && chip === null) onPick = function () { choose(id); };
         return row(ability.name, noteFor(ship, ability), { chip: chip, pending: mine, onPick: onPick, grouped: grouped });
@@ -144,7 +166,7 @@ export function createLuckyPicker() {
     }
 
     function render() {
-        let ship = current.ship, el = current.el;
+        let ship = (current as LuckyPickerState).ship, el = (current as LuckyPickerState).el; // TYPE-ODDITY: unguarded; called only while open
         let entry = window.officers.luckyEntry(ship);
         el.innerHTML = '';
         el.appendChild(header('Lucky Captain', ship.name));
@@ -153,21 +175,21 @@ export function createLuckyPicker() {
         let list = make('div', 'fv-missionpicker__list');
         Object.keys(window.officers.LUCKY_FEATS).forEach(function (feat) {
             let ids = valueAt(window.officers.LUCKY_FEATS, feat);
-            list.appendChild(ids.length > 1 ? featGroup(ship, entry, feat, choice, armed) : useRow(ship, entry, ids[0], choice, armed, null, false));
+            list.appendChild(ids.length > 1 ? featGroup(ship, entry, feat, choice, armed) : useRow(ship, entry, ids[0] as string, choice, armed, null, false)); // every feat has a use
         });
         el.appendChild(list);
         if (choice && !armed) {
             let foot = make('div', 'fv-missionpicker__footer');
             let cancel = make('button', 'fv-missionpicker__button', 'Cancel');
             cancel.type = 'button';
-            cancel.addEventListener('click', function (e: Any) { e.stopPropagation(); choose(null); });
+            cancel.addEventListener('click', function (e: MouseEvent) { e.stopPropagation(); choose(null); });
             foot.appendChild(cancel);
             el.appendChild(foot);
         }
     }
 
     //under the anchor (or above it when there is no room), clamped into the viewport
-    function position(el: Any, anchor?: Any) {
+    function position(el: HTMLElement, anchor?: HTMLElement | null) {
         let vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
         let w = el.offsetWidth, h = el.offsetHeight;
         let left, top;
@@ -186,19 +208,19 @@ export function createLuckyPicker() {
         el.style.top = Math.round(top) + 'px';
     }
 
-    function open(ship: Ship, anchor: Any, onDone: Any) {
+    function open(ship: Ship, anchor: HTMLElement | null | undefined, onDone: (() => void) | null | undefined) {
         close();
         if (!window.officers || !window.officers.canLucky(ship)) return;
         let el = make('div', 'fv-missionpicker fv-missionpicker--lucky');
         el.setAttribute('role', 'menu');
         //the tooltip and the map must not see clicks that land in here
         ['mousedown', 'mouseup', 'click', 'pointerdown', 'contextmenu'].forEach(function (type) {
-            el.addEventListener(type, function (e: Any) { e.stopPropagation(); });
+            el.addEventListener(type, function (e: Event) { e.stopPropagation(); });
         });
         current = {
             el: el, ship: ship, onDone: onDone, anchor: anchor,
-            onDocDown: function (e: Any) { if (current && !current.el.contains(e.target)) close(); },
-            onKey: function (e: Any) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
+            onDocDown: function (e: PointerEvent) { if (current && !current.el.contains(e.target as Node | null)) close(); },
+            onKey: function (e: KeyboardEvent) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
         };
         document.body.appendChild(el);
         render();
