@@ -1,0 +1,120 @@
+{
+  "test": "tests/client/shipTooltip.compare.test.ts",
+  "mutations": [
+    {
+      "label": "getAllyClass asks all three allegiance questions up front",
+      "kind": "refactor",
+      "file": "source/public/client-ts/UI/ShipTooltip.ts",
+      "old": "return window.gamedata.isTerrain(ship.shipSizeClass, ship.userid) ? 'terrain' : (window.gamedata.isMyShip(ship) ? 'mine' : (window.gamedata.isMyorMyTeamShip(ship) ? 'ally' : 'enemy'));",
+      "new": "const isTerrain = window.gamedata.isTerrain(ship.shipSizeClass, ship.userid), isMine = window.gamedata.isMyShip(ship), isTeam = window.gamedata.isMyorMyTeamShip(ship);\n        return isTerrain ? 'terrain' : (isMine ? 'mine' : (isTeam ? 'ally' : 'enemy'));",
+      "note": "more lookups, same answer (the fixture's isMyShip / isMyorMyTeamShip don't throw on a ship)"
+    },
+    {
+      "label": "buildModel asks ownership before terrain",
+      "kind": "refactor",
+      "file": "source/public/client-ts/UI/ShipTooltip.ts",
+      "old": "let terrain = window.gamedata.isTerrain(ship.shipSizeClass, ship.userid);\n        let kind = terrain ? 'terrain' : (ship.mine ? 'mine' : (ship.flight ? 'flight' : (ship.base ? 'base' : 'ship')));\n        let own = window.gamedata.isMyShip(ship);\n        let team = window.gamedata.isMyorMyTeamShip(ship);",
+      "new": "let own = window.gamedata.isMyShip(ship);\n        let team = window.gamedata.isMyorMyTeamShip(ship);\n        let terrain = window.gamedata.isTerrain(ship.shipSizeClass, ship.userid);\n        let kind = terrain ? 'terrain' : (ship.mine ? 'mine' : (ship.flight ? 'flight' : (ship.base ? 'base' : 'ship')));"
+    },
+    {
+      "label": "usesTeamColor asks the team count before whether I play",
+      "kind": "refactor",
+      "file": "source/public/client-ts/UI/ShipTooltip.ts",
+      "old": "return !(window.gamedata.isPlayerInGame() && window.gamedata.getDistinctTeamCount() === 2);",
+      "new": "return !(window.gamedata.getDistinctTeamCount() === 2 && window.gamedata.isPlayerInGame());"
+    },
+    {
+      "label": "profileArcsAt turns the arc's max edge before its min edge",
+      "kind": "refactor",
+      "file": "source/public/client-ts/UI/ShipTooltip.ts",
+      "old": "return window.mathlib.isInArc(bearing, window.mathlib.addToDirection(arc.min, heading), window.mathlib.addToDirection(arc.max, heading));",
+      "new": "const hi = window.mathlib.addToDirection(arc.max, heading);\n            const lo = window.mathlib.addToDirection(arc.min, heading);\n            return window.mathlib.isInArc(bearing, lo, hi);"
+    },
+    {
+      "label": "addSelfEW reads the EW left before looking the entry up",
+      "kind": "refactor",
+      "file": "source/public/client-ts/UI/shipTooltipInitialOrdersMenu.ts",
+      "old": "let entry = window.ew.getEntryByTargetAndType(this.selectedShip, null, ewType, this.turn);\n            let before = window.ew.getEwLeftFor(this.selectedShip, ewType);",
+      "new": "let before = window.ew.getEwLeftFor(this.selectedShip, ewType);\n            let entry = window.ew.getEntryByTargetAndType(this.selectedShip, null, ewType, this.turn);"
+    },
+    {
+      "label": "the ship-window button opens without toggling",
+      "kind": "bug",
+      "file": "source/public/client-ts/UI/shipTooltipMenu.ts",
+      "old": "window.webglScene.customEvent(\"OpenShipWindowFor\", {ship: this.targetedShip, toggle: true});",
+      "new": "window.webglScene.customEvent(\"OpenShipWindowFor\", {ship: this.targetedShip, toggle: false});"
+    },
+    {
+      "label": "allies and enemies swap colours",
+      "kind": "bug",
+      "file": "source/public/client-ts/UI/ShipTooltip.ts",
+      "old": "(window.gamedata.isMyorMyTeamShip(ship) ? 'ally' : 'enemy'));",
+      "new": "(window.gamedata.isMyorMyTeamShip(ship) ? 'enemy' : 'ally'));"
+    },
+    {
+      "label": "a max-click removal of EW on another ship takes off only one point",
+      "kind": "bug",
+      "file": "source/public/client-ts/UI/shipTooltipInitialOrdersMenu.ts",
+      "old": "this.targetedShip, type, this.turn);\n            if (!entry) return;\n            window.ew.deassignEW(this.selectedShip, entry);\n        } while (isMaxClick);",
+      "new": "this.targetedShip, type, this.turn);\n            if (!entry) return;\n            window.ew.deassignEW(this.selectedShip, entry);\n        } while (false);"
+    },
+    {
+      "label": "team colour: green channel painted from blue",
+      "kind": "bug",
+      "file": "source/public/client-ts/UI/ShipTooltip.ts",
+      "old": "let rgb = window.gamedata.getTeamColorRGB(ship.team);\n        return 'rgb(' + Math.round(rgb[0]) + ',' + Math.round(rgb[1]) + ',' + Math.round(rgb[2]) + ')';",
+      "new": "let rgb = window.gamedata.getTeamColorRGB(ship.team);\n        return 'rgb(' + Math.round(rgb[0]) + ',' + Math.round(rgb[2]) + ',' + Math.round(rgb[2]) + ')';"
+    },
+    {
+      "label": "two-team games use team colours too",
+      "kind": "bug",
+      "file": "source/public/client-ts/UI/ShipTooltip.ts",
+      "old": "window.gamedata.getDistinctTeamCount() === 2);",
+      "new": "window.gamedata.getDistinctTeamCount() >= 2);"
+    },
+    {
+      "label": "the fire menu's target button swaps shooter and target",
+      "kind": "bug",
+      "file": "source/public/client-ts/UI/shipTooltipFireMenu.ts",
+      "old": "window.weaponManager.targetShip(this.selectedShip, this.targetedShip);",
+      "new": "window.weaponManager.targetShip(this.targetedShip, this.selectedShip);"
+    },
+    {
+      "label": "rename (typo-fix style) the module-private getAllyClass -> getAllegianceClass",
+      "kind": "refactor",
+      "note": "internal: a function inside the module, not published",
+      "edits": [
+        {
+          "file": "source/public/client-ts/UI/ShipTooltip.ts",
+          "old": "getAllyClass(",
+          "new": "getAllegianceClass(",
+          "all": true
+        }
+      ]
+    },
+    {
+      "label": "split teamRgb: the rgb() formatting moves to a new helper",
+      "kind": "refactor",
+      "edits": [
+        {
+          "file": "source/public/client-ts/UI/ShipTooltip.ts",
+          "old": "        let rgb = window.gamedata.getTeamColorRGB(ship.team);\n        return 'rgb(' + Math.round(rgb[0]) + ',' + Math.round(rgb[1]) + ',' + Math.round(rgb[2]) + ')';\n    }",
+          "new": "        return rgbCss(window.gamedata.getTeamColorRGB(ship.team));\n    }\n\n    function rgbCss(rgb: Any) {\n        return 'rgb(' + Math.round(rgb[0]) + ',' + Math.round(rgb[1]) + ',' + Math.round(rgb[2]) + ')';\n    }"
+        }
+      ]
+    },
+    {
+      "label": "rename (typo-fix style) ShipTooltip.prototype.isForAnyOf -> isForAny, with this file's call sites",
+      "kind": "bug",
+      "note": "a real boundary change: PhaseStrategy calls tooltip.isForAnyOf by name",
+      "edits": [
+        {
+          "file": "source/public/client-ts/UI/ShipTooltip.ts",
+          "old": "isForAnyOf",
+          "new": "isForAny",
+          "all": true
+        }
+      ]
+    }
+  ]
+}

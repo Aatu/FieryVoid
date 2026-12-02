@@ -15,7 +15,8 @@ import ported from '../../source/public/client-ts/ported.json';
 import { loadJQuery, type LegacyWorld } from './support/legacyWorld';
 import { compareStrategies, type Extension } from './support/phaseScenario';
 import { outcome, toPlain } from './support/plain';
-import { recorderPath, summarise } from './support/recorder';
+import { compareView, QUERY_VERBS, recorderPath, summarise, type LogPolicy } from './support/recorder';
+import { expectSameLog } from './support/compare';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -186,6 +187,24 @@ afterEach(() => {
     document.body.innerHTML = '';
 });
 
+/**
+ * Boundary mode (the test-dependability audit): every lookup the strategy makes of its collaborators is an
+ * input, answered from the fixture; its effect shows in the event results, the steps, the grid, the DOM and
+ * the strategy's state, all still compared. Compared of the recorder log: what the strategy DOES (icons,
+ * zones, ship windows, menus, EW and ballistic layers, deploy and docking orders, gamedata writes), in order.
+ * FV_LOG_MODE=strict compares the whole log as before.
+ */
+const POLICY: LogPolicy = {
+    mode: 'boundary',
+    markers: ['=== strategy'],
+    // QUERY_VERBS covers get* / is* / has* / can* / should* / check* (shipManager.*, UI.*.isOpen / getPosition,
+    // shipWindows.isOpen, weaponManager.hasHexWeaponsSelected, the animation's isAnimating, power.isOffline / getBoost).
+    queries: [QUERY_VERBS, 'shipManager.systems.showsArcWhenSelected', 'shipManager.systems.selectedShipHasSelectedWeapons',
+        'shipManager.movement.chargePickingFor', 'officers.warLeaderMarks', 'EdfNetLinks.resolve', 'matchMedia',
+        'DeploymentDock.shipHasOpenableDockDialog', 'DeploymentDock.carrierAcceptsLcvDeployDock',
+        'DeploymentDock.carrierAcceptsBayShipDeployDock', 'DeploymentDock.arrivesOnSameTurn']
+};
+
 describe('DeploymentPhaseStrategy', () => {
     it.each([[true, false], [false, false], [true, true]])('makes exactly the calls the legacy one makes (ships to deploy: %s, wave only: %s)', (toDeploy, wave) => {
         const { legacyResult, tsResult } = compareStrategies(FILES, STRATEGIES, PHASE, extension({ toDeploy, wave }));
@@ -201,8 +220,16 @@ describe('DeploymentPhaseStrategy', () => {
         expect(grid.filter((g) => g === true || g?.ok === true).length).toBeGreaterThan(100);
         expect(grid.filter((g) => g === false || g?.ok === false).length).toBeGreaterThan(100);
 
+        // The boundary view keeps the strategy's actions on the scene (icons, zones, menus, docking orders).
+        const kept = compareView(legacyResult.log as unknown[], { ...POLICY, mode: 'boundary' }) as Any[];
+        expect(kept.length).toBeGreaterThan(1000);
+        for (const path of ['shipManager.movement.deploy', 'zone1.show', 'DeploymentDock.queueDeployStartDock', 'webglScene.requestRender']) {
+            expect(kept.filter((e) => e[1] === path || String(e[1]).replace(/\d+/, '1') === path).length, path).toBeGreaterThan(0);
+        }
+
         for (const key of Object.keys(legacyResult)) {
-            expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
+            if (key === 'log') expectSameLog(tsResult.log as unknown[], legacyResult.log as unknown[], POLICY, 'call log');
+            else expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
         }
     });
 });

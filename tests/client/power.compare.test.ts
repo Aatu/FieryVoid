@@ -23,7 +23,8 @@ import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createLegacyWorld, loadJQuery, type LegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
-import { summarise } from './support/recorder';
+import { compareView, effectiveMode, QUERY_VERBS, summarise, type LogPolicy } from './support/recorder';
+import { expectSameLog } from './support/compare';
 import { createRandom } from './support/random';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -334,6 +335,29 @@ function subSystemsOf(ship: Any): Any[] {
     return out;
 }
 
+/**
+ * The members something outside power.js calls by name (legacy and TS client files, the React power UI, system
+ * classes; grep of client/ and client-ts/, 2026-12-02). In boundary mode only these (and the data members) are
+ * driven and shape-compared, so renaming, inlining or splitting any OTHER member (internal: checkBoostValid,
+ * countBoostReqPower, setOverloading, getAllReactors... - 14 of the 53 methods today) is a refactor: their behaviour is still
+ * compared through the public members that use them. Renaming a PUBLIC member fails (its step throws in TS).
+ * When a file outside starts calling an internal member, add it here.
+ */
+const PUBLIC = ['repeatLastTurnPower', 'copyLastTurnPower', 'isForcedOffline', 'isVortexExemptSystem', 'isMaintainingVortex',
+    'getVortexUpkeepReserved', 'getVortexMaintainBlockers', 'isVortexLockedOffline', 'setPowerClasses', 'getHighestSensorsId',
+    'getShipsGraviticShield', 'getShipsNegativePower', 'getCapacitorShipsNegativePower', 'getPlasmaBatteryShipsNegativePower', 'getReactorPower',
+    'getDockedPowerSummary', 'isPowerless', 'isOfflineOnTurn', 'isOffline', 'setOnline', 'getBoost', 'isBoosted', 'countBoostPowerUsed', 'canBoost',
+    'canDeboost', 'canOverload', 'unsetBoost', 'setBoost', 'stopOverloading', 'isOverloading', 'isOverloading', 'clickPlus', 'clickMinus',
+    'offlineAll', 'onOfflineClicked', 'onlineAll', 'onOnlineClicked', 'onOverloadClicked', 'onStopOverloadClicked'];
+/** Whether the scenario drives (and the shape test names) this member in the mode in force. */
+const driven = (name: string) => effectiveMode(POLICY) === 'strict' || PUBLIC.includes(name);
+/** The published shape as compared: in boundary mode without the internal members' names. */
+function comparedShape(shape: Any) {
+    if (effectiveMode(POLICY) === 'strict') return shape;
+    const keep = (k: string) => typeof shape.plain[k] !== 'string' || !String(shape.plain[k]).startsWith('[function') || PUBLIC.includes(k);
+    return { ...shape, keys: shape.keys.filter(keep), plain: Object.fromEntries(Object.entries(shape.plain).filter(([k]) => keep(k))) };
+}
+
 const MUTATORS = ['setPowerClasses', 'setOnline', 'setBoost', 'unsetBoost', 'setOverloading', 'stopOverloading', 'clickPlus', 'clickMinus', 'offlineAll',
     'onlineAll', 'onOfflineClicked', 'onOnlineClicked', 'onOverloadClicked', 'onStopOverloadClicked', 'applyForcedOfflineEntry', 'copyLastTurnPower'];
 
@@ -342,6 +366,7 @@ function runSteps(P: Any, fx: Fixture, spec: Spec, env: Env, G: Any) {
     const R = createRandom(spec.seed * 13 + 5);
     const gd = G.gamedata;
     const step = (name: string, args: unknown[], edge = false) => {
+        if (!driven(name)) return undefined;
         const out = outcome(() => digest(P[name](...args)));
         env.log.push(['step', name, summarise(args), out, edge]);
         return out;
@@ -350,7 +375,9 @@ function runSteps(P: Any, fx: Fixture, spec: Spec, env: Env, G: Any) {
     const T = fx.game.turn;
 
     // Edge values: null / empty arguments, where most methods throw.
-    const methods = Object.keys(P).filter((k) => typeof P[k] === 'function' && k !== 'repeatLastTurnPower');
+    const methods = effectiveMode(POLICY) === 'strict'
+        ? Object.keys(P).filter((k) => typeof P[k] === 'function' && k !== 'repeatLastTurnPower')
+        : PUBLIC.filter((k) => k !== 'repeatLastTurnPower'); // a fixed list: a renamed internal member must not change the steps
     for (const m of methods) {
         for (const args of [[], [null], [null, null], [{}], [{}, {}], [{ systems: [] }, { power: [] }], [{ systems: [null] }, { id: 1, name: 'x', power: [] }],
             [{ systems: [] }, { id: '7', name: 'reactor', power: [{ type: '1', turn: String(T), amount: '1' }] }, String(T)]]) step(m, args, true);
@@ -512,12 +539,30 @@ const SPECS: Spec[] = Array.from({ length: Number(process.env.POWER_N || 48) }, 
 const allLegacySteps: Any[] = [];
 const allLegacyLog: Any[] = [];
 
+/**
+ * Boundary mode (the test-dependability audit): the collaborators' lookups are inputs, not outcomes. Their
+ * answers drive what each step returns, the power entries logged after every mutating step and the final
+ * fixture state, all still compared. What is compared of the log: the calls that change something or leave
+ * power.js (unSelectWeapon, removeMeteorDefence, onBoost*, onTurnOn/Off, removeAbductionOrder, confirm.*,
+ * webglScene.customEvent, console.log), in their order. FV_LOG_MODE=strict
+ * compares the whole log as before.
+ */
+const POLICY: LogPolicy = {
+    mode: 'boundary',
+    markers: ['step', 'power', 'dom'],
+    // QUERY_VERBS: systems.get* / is*, criticals.has*, shipManager.is* / get* / can*, gamedata.*, weaponManager
+    // isLoaded / hasFiringOrder / hasMeteorDefence, sys.isScanner / hasMaxBoost, je.get* / is*, ship.checkShieldGenerator.
+    queries: [QUERY_VERBS, 'officers', 'systems.initializeSystem', 'je.chargesVortexUpkeep']
+};
+
 describe('client/power.js (window.shipManager.power)', () => {
     it('publishes the same members, in the same order, with the same names', () => {
         const legacy = runLegacy(SPECS[0]!);
         const ts = runTs(SPECS[0]!);
-        expect(ts.shape).toEqual(legacy.shape);
+        expect(comparedShape(ts.shape)).toEqual(comparedShape(legacy.shape));
         expect((legacy.shape as Any).keys.length).toBe(54);
+        // PUBLIC names only members legacy has (a typo there would silently drop a member from the boundary run).
+        for (const m of PUBLIC) expect(typeof (legacy.shape as Any).plain[m], m).toBe('string');
         expect((legacy.shape as Any).plain.vortexMaintainExemptNames).toEqual(['jumpEngine', 'reactor', 'scanner', 'elintScanner', 'SWScanner', 'AntiquatedScanner']);
         expect((legacy.shape as Any).plain.dockedPowerWalk).toBe(false);
     });
@@ -526,8 +571,7 @@ describe('client/power.js (window.shipManager.power)', () => {
         it('gives the same results, call logs and final fixture state', () => {
             const legacy = runLegacy(spec);
             const ts = runTs(spec);
-            expect(ts.log.length).toBe(legacy.log.length);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
+            expectSameLog(ts.log, legacy.log, POLICY);
             expect(ts.state).toEqual(legacy.state);
             for (const e of legacy.log as Any[]) { allLegacyLog.push(e); if (e[0] === 'step') allLegacySteps.push(e); }
         });
@@ -556,11 +600,11 @@ describe('client/power.js (window.shipManager.power)', () => {
         }
         expect.soft(steps.length).toBeGreaterThan(80000);
         const W = createLegacyWorld(['client/power.js'], { shipManager: {} });
-        const legacyMethods = Object.keys(W.shipManager.power).filter((k) => typeof W.shipManager.power[k] === 'function');
+        const legacyMethods = Object.keys(W.shipManager.power).filter((k) => typeof W.shipManager.power[k] === 'function' && driven(k));
         for (const m of legacyMethods) expect.soft(stats.get(m)?.n ?? 0, m).toBeGreaterThanOrEqual(m === 'repeatLastTurnPower' ? 100 : 400);
         const BOOLEAN = ['isForcedOffline', 'isVortexExemptSystem', 'isMaintainingVortex', 'hasVortexUpkeepDrive', 'isVortexLockedOffline', 'isPowerManageable',
             'isPowerless', 'isOfflineOnTurn', 'isOffline', 'isBoosted', 'canBoost', 'canDeboost', 'canOverload', 'isOverloading', 'checkBoostValid'];
-        for (const m of BOOLEAN) {
+        for (const m of BOOLEAN.filter(driven)) {
             expect.soft(stats.get(m)!.t, `${m} true`).toBeGreaterThanOrEqual(20);
             expect.soft(stats.get(m)!.f, `${m} false`).toBeGreaterThanOrEqual(20);
         }
@@ -577,11 +621,21 @@ describe('client/power.js (window.shipManager.power)', () => {
             expect.soft(st.threw / st.n, `${m} throw rate`).toBeLessThan(THROWY[m] ?? 0.15);
         }
         // Named rare branches and messages.
+        // The boundary view is not vacuous: what it keeps of the call log (beyond the step / power / dom markers).
+        const kept = new Map<string, number>();
+        for (const e of compareView(allLegacyLog, { ...POLICY, mode: 'boundary' }) as Any[]) if (!POLICY.markers!.includes(e[0])) kept.set(e[0], (kept.get(e[0]) ?? 0) + 1);
+        if (process.env.POWER_STATS) process.stderr.write('boundary keeps ' + JSON.stringify(Object.fromEntries(kept)) + ' of ' + allLegacyLog.length + '\n');
+        for (const name of ['weaponManager.unSelectWeapon', 'sys.onBoostIncrease', 'sys.onBoostDecrease', 'confirm.error', 'webglScene.customEvent']) {
+            expect.soft(kept.get(name) ?? 0, `boundary keeps ${name}`).toBeGreaterThanOrEqual(20);
+        }
         const logText = allLegacyLog.map((e) => JSON.stringify(e));
         const count = (text: string) => logText.filter((t) => t.includes(text)).length;
         for (const msg of ['while Power Capacitor is doubling', 'while the Jump Engine is maintaining', 'shield generator has been destroyed',
             'Power up your shield generator first', 'Plasma Batteries cannot be used', 'sufficient energy to boost', 'can not boost this system any further',
             'Jump Drive should only be deactivated', 'I am boosting!']) {
+            // Boundary mode: checkBoostValid (internal) is reached only through clickPlus, and no scenario yet gets a Pak'ma'ra
+            // scanner that far - a known gap of the boundary run (the audit's pilot), covered in strict mode only.
+            if (msg === 'Plasma Batteries cannot be used' && !driven('checkBoostValid')) continue;
             expect.soft(count(msg), msg).toBeGreaterThanOrEqual(3);
         }
         const doms = allLegacyLog.filter((e) => e[0] === 'dom').map((e) => e[1] as string);
@@ -603,6 +657,6 @@ describe('client/power.js (window.shipManager.power)', () => {
         expect.soft(okOf('getDockedPowerSummary').filter((v) => v.shared > 0).length, 'docked share').toBeGreaterThanOrEqual(5);
         expect.soft(okOf('getVortexUpkeepReserved').filter((v) => v > 0).length, 'upkeep reserved').toBeGreaterThanOrEqual(10);
         expect.soft(okOf('getReactorPower').filter((v) => typeof v === 'number' && v < 0).length, 'negative balance').toBeGreaterThanOrEqual(50);
-        expect.soft(okOf('getAllReactors').filter((v) => v.length > 1).length, 'two reactors').toBeGreaterThanOrEqual(10);
+        if (driven('getAllReactors')) expect.soft(okOf('getAllReactors').filter((v) => v.length > 1).length, 'two reactors').toBeGreaterThanOrEqual(10);
     });
 });

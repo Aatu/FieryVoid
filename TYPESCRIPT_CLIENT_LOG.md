@@ -736,3 +736,26 @@ Built bundles are committed to git: `UI.bundle.js`, `game.legacy.bundle.js`, `ga
 - Mutation check: ShipThrust 23/25 (equivalents: `remainingRequired[0] < 0` -> `<= -1`, thrust is whole; the speedchange `index > 0` -> `>= 0`, `movement[-1]` is undefined and the title stays "Accelerate"); UI.tsx 13/14 (equivalent: getRoot returning undefined instead of null, only read as `if (root)`). No port differences found.
 - Build: typecheck, 5,697 tests, build green; legacy bundles and UI.bundle.js unchanged.
 - Browser (final build, viewport 1400x900): games 4255, 4455, 4226, `?client=ts` then `?client=legacy`, a battery fetched from a temporary file (removed) that mounts ShipThrust through a fresh `new UIManager(box)` in its own in-page box (not the game's mount), with the six `shipManager.movement` action functions replaced by loggers (restored after; no server writes): up to 8 ships (7 with thrusters, 1 without) x 13 manoeuvre types x 4 thrust-array pairs x 4 positions x 3 zooms (rotation and zoom restored), each digested (text, inline style incl. the ring variables and the panel's left/top, title/disabled, 15 computed styles plus ::before/::after) before and after clicking every tile, right-clicking it, Confirm, Cancel, the toggle, a resize and a relayout event; then hide, remount, double hide; plus `canShowSystemInfoMenu` over the first systems of 5 ships. 286 renders, 1,112 tiles, 4,867 logged actions, 0 errors; all three digests identical in both modes. Lobby 4551: UIManager defined in both modes, UI.bundle.js absent only in ts-mode, no console errors (the game mounts are absent on the lobby, so its mount digest is empty in both modes).
+
+### Test-dependability audit, pilot (2026-12-02)
+- Why: the user allowed refactoring the TS client area by area once its tests are dependable (plan section 1, "Revised 2026-12-01"); clarified mid-session: a test must pass when the TS code calls different functions but the results are the same (a typo-fix rename must not fail it). Plan section 5, "The test-dependability audit", has the survey, approach, pilot table and conversion order.
+- Survey: the suite run once with a counting recorder (scratch instrumentation, not committed) plus greps of the hand-written stubs. 7 tests compare outcomes only, 41 outcomes plus outgoing calls only, and 49 compare internal call logs entry by entry (20 recorder worlds, 29 hand-written stubs). All 49 also compare outcomes.
+- Support code:
+  - `recorder.ts` gains `LogPolicy` (`mode` boundary/strict, `queries`, `markers`, `order`), `compareView`, `QUERY_VERBS`, `matchesPath` and `effectiveMode` (`FV_LOG_MODE=strict` forces strict).
+  - `compare.ts` gains `expectSameLog`.
+  - Recording is unchanged, so every unconverted test runs as before.
+  - `scripts/ts-port/mutate.mjs` with `tests/client/mutations/*.json` runs saved lists in both modes. Multi-place mutations (renames, inlines) use `edits`.
+- Pilots converted:
+  - `power.compare` (manager, hand stubs; markers step/power/dom). It also gets the `PUBLIC` list: in boundary mode only the 39 members other files call are driven and shape-compared.
+  - `deployment.compare` (phase strategy, `phaseScenario`; the `log` part only).
+  - `shipTooltip.compare` (ship card and menus; recorder and `logFn` stubs). The EW ledger is now in every step snapshot, and the `ew.deassignEW` stub in `shipTooltipScenario.ts` starts from the shown amount instead of 1 (also used by `shipTooltipMenu.compare`, still green).
+  - Each pilot gained a guard that the boundary view still holds its actions.
+- Order: the first design kept order only per collaborator. Changed to total order of the kept calls after the power mutation "SystemDataChanged before onBoostIncrease", a real bug (the redraw would see the old state). `order: 'channel'` is opt-in.
+- Mutations (final runs, both modes):
+  - Power: 6 refactors pass in boundary (5 caught in strict); 8/8 bugs caught in both.
+  - Deployment: 6 refactors pass (4 caught in strict); 7/7 bugs caught; 1 equivalent.
+  - Ship card: 7 refactors pass (5 caught in strict); 7/7 bugs caught.
+  - The refactors include one internal rename and one inline or split per pilot. The bugs include one PUBLIC rename per pilot.
+  - Before the ledger fix, the ship-card bug "max-click removal takes off only one point" was missed in boundary mode only.
+  - Deployment "allied boxes from the turn after" is missed in both modes (scenario gap), so the list retargets it at the enemy boxes.
+- Not done (user decides): converting the other 46 call-log tests; `PUBLIC` lists for the deployment and ship-card prototype methods; mutation lists for the rest.

@@ -23,6 +23,8 @@ import {
     type Any, type Collaborators, type Env, type Fixture, type Spec, type World, bump, deepPlain, dispatchCollect, installLayout, jq, layout, logFn, Offset,
     pointer, runLegacy, runTs, SPEC_DEFAULTS, summarise, uninstallLayout, Weapon
 } from './support/shipTooltipScenario';
+import { expectSameLog } from './support/compare';
+import { compareView, QUERY_VERBS, type LogPolicy } from './support/recorder';
 
 beforeAll(installLayout);
 afterAll(uninstallLayout);
@@ -52,7 +54,10 @@ function drive(world: World, fx: Fixture, spec: Spec, C: Collaborators, env: Env
         return deepPlain(v);
     };
     const fields = (o: Any) => (o ? Object.fromEntries(Object.keys(o).map((k) => [k, fieldOf(k, o[k])])) : null);
-    const snap = () => [document.body.innerHTML, fields(current), menu ? fields(menu) : null, tips.length, picker ? [picker.destroyed, picker.placement] : null];
+    // The EW ledger the menus spend from is an outcome too (the audit's pilot: without it, a max-click removal that stops after
+    // one point differed only in the lookups after it, which boundary mode drops). Non-zero entries, sorted.
+    const ledger = () => [...C.state.ew].filter(([, v]) => v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    const snap = () => [document.body.innerHTML, fields(current), menu ? fields(menu) : null, tips.length, picker ? [picker.destroyed, picker.placement] : null, ledger()];
     const fix = (o: Any) => ('threw' in o ? { threw: String(o.threw).replace(/window\./g, '') } : o);
     const record = (what: unknown, f: () => unknown) => {
         const o = fix(outcome(() => {
@@ -398,6 +403,24 @@ function drive(world: World, fx: Fixture, spec: Spec, C: Collaborators, env: Env
     record(['statics'], () => ({ lastReadError: world.ST.lastReadError, EDF: world.ST.EDF_PURPLE }));
 }
 
+/**
+ * Boundary mode (the test-dependability audit): every step's result and snapshot (the whole DOM, the card's
+ * and menu's fields, open cards, the picker) is compared, so the lookups the card makes to draw itself are
+ * inputs, not outcomes. Compared of the call log: what the card DOES - scene events, EW and fire orders, jump
+ * orders, officer declarations, hangar launches, the menu buttons' actions, onClose and the picker's docking
+ * hooks, the TARGETING rows and ballistics it asks to be drawn - in order. Dropped: the collaborators' lookups,
+ * mathlib and coordinateConverter (pure), and the button definitions' own conditions, labels and info texts.
+ * FV_LOG_MODE=strict compares the whole log as before.
+ */
+const POLICY: LogPolicy = {
+    mode: 'boundary',
+    queries: [QUERY_VERBS, 'mathlib', 'coordinateConverter', 'gameOptions.get', 'cond', 'label', 'info', 'isMineRevealed',
+        'shipManager.movement.applyCrewTurnDelay', 'shipManager.movement.combatPivotPenalty', 'shipManager.systems.selectedShipHasSelectedWeapons',
+        'JumpEngine.formatAbductionHalves', 'fighterMissions.tooltipLine', 'fighterMissions.profileModifier', 'fighterMissions.iniativeModifier',
+        'officers.declarationCnc', 'officers.declared', 'officers.declarationInfo', 'officers.luckyButtonInfo', 'officers.luckyPick',
+        'officers.redlineThrustBonus', 'officers.mayRedlineLand', 'ew.elintRange', 'HangarShared.bayClaimedByShips', 'HangarShared.categoryForFlight']
+};
+
 const SPECS: Spec[] = Array.from({ length: Number(process.env.ST_N || 20) }, (_, i) => SPEC_DEFAULTS(i, 9101 + i * 53, 110));
 
 describe('client/UI/ShipTooltip.js', () => {
@@ -416,8 +439,7 @@ describe('client/UI/ShipTooltip.js', () => {
         it('gives the same results, call logs, DOM and card state', () => {
             const legacy = runLegacy(spec, drive);
             const ts = runTs(spec, drive);
-            ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
-            expect(ts.log.length).toBe(legacy.log.length);
+            expectSameLog(ts.log, legacy.log, POLICY);
         });
     });
 
@@ -433,6 +455,17 @@ describe('client/UI/ShipTooltip.js', () => {
                 else { const k = e[0] === 'call' ? e[1] : e[0]; calls[k] = (calls[k] ?? 0) + 1; }
             }
         }
+        const kept: Record<string, number> = {};
+        for (const spec of SPECS.slice(0, 6)) {
+            for (const e of compareView(runLegacy(spec, drive).log, { ...POLICY, mode: 'boundary' }) as Any[]) {
+                if (e[0] !== 'step') { const k = e[0] === 'call' ? e[1] : e[0]; kept[k] = (kept[k] ?? 0) + 1; }
+            }
+        }
+        if (process.env.ST_STATS) process.stderr.write('boundary keeps ' + JSON.stringify(kept) + '\n');
+        for (const k of ['webglScene.customEvent', 'ew.assignEW', 'weaponManager.targetShip', 'weaponManager.targetingShipTooltip', 'onClose']) {
+            expect.soft(kept[k] ?? 0, `boundary keeps ${k}`).toBeGreaterThanOrEqual(5);
+        }
+        expect.soft(Object.keys(kept).filter((k) => k.startsWith('act.')).length, 'boundary keeps the buttons\' actions').toBeGreaterThanOrEqual(3);
         const counts: Record<string, number> = {};
         const soft = (name: string, n: number, min: number) => { counts[name] = n; expect.soft(n, name).toBeGreaterThanOrEqual(min); };
         const sum = (re: RegExp) => Object.entries(total).filter(([k]) => re.test(k)).reduce((a, [, v]) => a + v, 0);

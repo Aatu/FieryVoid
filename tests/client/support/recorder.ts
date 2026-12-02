@@ -84,3 +84,84 @@ export function createRecorder(log: unknown[], answers: Record<string, unknown> 
 
     return make;
 }
+
+// ── Boundary and strict comparison (the test-dependability audit, TYPESCRIPT_CLIENT_PLAN.md section 5) ──
+//
+// Worlds still RECORD every call (guards keep counting queries); a policy decides what is COMPARED.
+// - strict: the whole log, entry by entry (today's behaviour; areas still ported 1:1).
+// - boundary: outcomes plus the calls that LEAVE the code under test. Calls the policy declares as queries
+//   (lookups whose answers feed the code, e.g. `shipManager.systems.getSystem`) are dropped: their effect
+//   shows in the results, state and DOM the test compares anyway. Everything not declared a query is kept,
+//   so a refactor that adds an unlisted lookup fails loudly (fix: declare it) and a new effect never hides.
+//   The kept calls stay in order by default: what a page does first is usually observable (an effect before
+//   or after the redraw event). `order: 'channel'` relaxes that to the order within each collaborator (by
+//   default the path's first segment) between markers (the scenario's own entries, e.g. `step`), for areas
+//   whose collaborators are independent of each other.
+// `FV_LOG_MODE=strict` in the environment forces strict everywhere (the mutation runner uses it to run a
+// boundary test both ways).
+
+export type LogMode = 'strict' | 'boundary';
+/** A path matcher: a string matches that path and every path below it (`a` matches `a`, `a.b`, `a#2`); a
+ * RegExp is tested against the full path; a function decides. */
+export type PathMatcher = string | RegExp | ((path: string) => boolean);
+
+export interface LogPolicy {
+    mode: LogMode;
+    /** Calls dropped in boundary mode. Keep this a list of lookups: anything with an effect stays out. */
+    queries?: PathMatcher[];
+    /** Heads of the scenario's own entries (`['step', ...]`): kept, and they end a segment. Default `['step']`. */
+    markers?: string[];
+    /** 'total' (default): the kept calls in their order. 'channel': order only within each collaborator. */
+    order?: 'total' | 'channel';
+    /** With order 'channel': the collaborator a call belongs to. Default: the first path segment. */
+    channel?: (path: string) => string;
+}
+
+/** The usual query verbs at the end of a path (`.getSystem`, `.isDestroyed`, `.hasCritical`...). A
+ * convenience for `queries`: check the list it covers against the collaborator's code once. */
+export const QUERY_VERBS = /(^|\.)(get|is|has|can|should|find|calculate|count|check)[A-Z0-9_]\w*$/;
+
+export function matchesPath(matchers: readonly PathMatcher[], path: string): boolean {
+    return matchers.some((m) => {
+        if (typeof m === 'function') return m(path);
+        if (m instanceof RegExp) return m.test(path);
+        return path === m || path.startsWith(m + '.') || path.startsWith(m + '#');
+    });
+}
+
+/** The mode in force: the policy's, unless FV_LOG_MODE=strict forces strict. */
+export function effectiveMode(policy: LogPolicy): LogMode {
+    return process.env.FV_LOG_MODE === 'strict' ? 'strict' : policy.mode;
+}
+
+const RECORDER_KINDS = new Set(['call', 'new', 'set']);
+
+/** What a policy compares of a log: the log itself in strict mode; in boundary mode, without queries (and
+ * with order 'channel', each segment's calls grouped by channel, stable, so the order within one stays). */
+export function compareView(log: readonly unknown[], policy: LogPolicy): unknown[] {
+    if (effectiveMode(policy) === 'strict') return [...log];
+    const queries = policy.queries ?? [];
+    const markers = new Set(policy.markers ?? ['step']);
+    const channel = policy.order === 'channel' ? (policy.channel ?? ((path: string) => path.split(/[.#]/)[0]!)) : () => '';
+    const out: unknown[] = [];
+    let segment: Array<{ ch: string; entry: unknown }> = [];
+    const flush = () => {
+        const order = [...new Set(segment.map((s) => s.ch))];
+        for (const ch of order) for (const s of segment) if (s.ch === ch) out.push(s.entry);
+        segment = [];
+    };
+    for (const entry of log) {
+        const e = entry as Any[];
+        const head = Array.isArray(e) ? e[0] : undefined;
+        let path: string | undefined;
+        if (typeof head === 'string' && !markers.has(head)) {
+            path = RECORDER_KINDS.has(head) && typeof e[1] === 'string' ? e[1] : head;
+        }
+        if (path === undefined) { flush(); out.push(entry); continue; }
+        // A set changes a collaborator's state: always an effect, never a query.
+        if (head !== 'set' && matchesPath(queries, path)) continue;
+        segment.push({ ch: channel(path), entry });
+    }
+    flush();
+    return out;
+}

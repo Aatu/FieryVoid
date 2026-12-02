@@ -226,6 +226,56 @@ The legacy client **stays the default**. The TS client is opt-in (`?client=ts`, 
 - [ ] The comparison tests stay LIVE against the legacy client for as long as it exists: they are what guards every refactor and every upstream sync. Only if legacy is ever deleted: freeze them first (decided 2026-11-29): run each one a last time and commit legacy's outputs per seed (results, thrown errors, call logs, state; a digest per seed plus a way to regenerate the details), then switch the tests to compare against those.
 - [ ] Port the remaining pages (games list, ladder, game creation, recent games) when wanted.
 
+### The test-dependability audit (started 2026-12-02): before an area is refactored
+Goal (section 1, "Revised 2026-12-01"): a comparison test must survive a structural refactor of the TS code and still catch a behaviour change. A test that compares every call to a still-legacy collaborator, lookups included (`shipManager.systems.getSystem`, `criticals.hasCritical`), fails on a refactor that only asks differently.
+
+**Survey (97 `*.compare.test.ts`, 2026-12-02).** Measured by running the suite with the recorder counting what it logs (lookup = a get/is/has/can/should/find/calculate/count/check verb), plus a read of the hand-written stubs:
+
+| What a test compares | Files | Depends on internal call order |
+|---|---|---|
+| Outcomes only (results, thrown errors, state, DOM) | 7 | no |
+| Outcomes + outgoing calls only (React `outgoing` filter 22; THREE/scene/audio/icon fakes ~10; AJAX, timers, storage; page events) | 41 | only the outgoing calls' order |
+| Outcomes + the whole recorder log, lookups included (`createRecorder` worlds: phase strategies, ship card, lobby, gamedata commit, class files...; 14-100% of logged calls are lookups) | 20 | yes |
+| Outcomes + the whole log of hand-written logging stubs (`note`/`logged` + `summarise`: the managers - weaponManager x3, movement x3, power, ew, ships, systems, officers, gamedata queries - and dialogs) | 29 | yes |
+
+So about half (49) compare internal calls entry by entry; every one of them also compares outcomes, so none rests on the call log alone.
+
+**Approach: one log, two views** (`tests/client/support/recorder.ts`: `LogPolicy`, `compareView`, `QUERY_VERBS`; `support/compare.ts`: `expectSameLog`). Worlds keep recording everything (guards keep counting lookups); a test's `POLICY` decides what is compared.
+- **boundary** (default for refactor-ready areas): outcomes plus the calls that leave the code under test. A test declares its collaborators' **lookups** as `queries` (`QUERY_VERBS` plus named paths); they are dropped, since their answers' effect shows in the compared results, state and DOM. Everything NOT declared stays compared, so an unlisted new lookup fails loudly (fix: declare it) and a new effect can't hide. Kept calls stay in order (an effect before or after the redraw event is observable: pilot mutation "clickPlus fires SystemDataChanged before onBoostIncrease"); `order: 'channel'` relaxes that per collaborator where they are independent. Recorder `set`s are always kept.
+- **strict**: the whole log, today's behaviour, for areas still deliberately 1:1. `FV_LOG_MODE=strict` forces it everywhere (used to run one test both ways).
+- Why declare queries rather than boundaries: the safe direction. A missed classification shows up as a false failure on a refactor, never as a missed behaviour change.
+- Unconverted tests are untouched (they still compare the whole log): converting is one `POLICY` plus one comparison line per test.
+
+**Saved mutations** (`tests/client/mutations/<test>.compare.json`, run by `scripts/ts-port/mutate.mjs`, README 27): kinds `bug` (must be caught), `refactor` (internal only: must pass in boundary), `equivalent`. The earlier lists were scratch files and are lost; from now on every list is committed, so a conversion (or a refactor) can re-run them.
+
+**Names are not outcomes (user, 2026-12-02):** if the TS code stops calling the exact same functions, a test must still pass as long as the results are the same; a typo-fix rename must not fail it. Two kinds of name:
+- internal: a module-private function, or a member of a published object that nothing outside the file calls. Renaming, inlining or splitting one is a refactor. Boundary mode must neither call it directly nor compare its name.
+- public: what legacy code, React or the page calls by name (a published global, a method a base class or another file invokes). Renaming one is a real boundary change and must fail.
+- Tests that drive or shape-compare EVERY member by name (`Object.keys(P)`, prototype keys) pin internal names. Power now drives and shape-compares, in boundary mode, a fixed `PUBLIC` list (39 of 53 methods; the 14 others are reached through them). Cost: one rare branch ("Plasma Batteries cannot be used", only in the internal `checkBoostValid`) is no longer reached in boundary mode (scenario gap, noted in the test). The deployment and ship-card tests still compare every prototype key and call every method, so for them only module-private functions are free to rename today; their prototype methods need the same `PUBLIC` treatment when the area is converted.
+
+**Pilot (2026-12-02), three shapes.** Refactor = internal-only change (lookup order, extra/cached lookup, rename of an internal name, inlined/split helper): must pass in boundary. Bug: must be caught.
+
+| Test | Shape | Log (legacy, all seeds) / kept in boundary | refactor: pass in boundary / caught in strict | bug caught: boundary / strict |
+|---|---|---|---|---|
+| `power.compare` | manager, hand-written stubs | 1.49M entries / ~9.1k calls + markers | 6/6 / 5 of 6 | 8/8 / 8/8 |
+| `deployment.compare` | phase strategy, `phaseScenario` recorder world | ~112k recorder calls / ~60% kept | 6/6 / 4 of 6 | 7/7 / 7/7 (+1 equivalent, missed in both) |
+| `shipTooltip.compare` | UI component (ship card + 4 menus), recorder + stubs | ~306k recorder calls / ~7% kept | 7/7 / 5 of 7 | 7/7 / 7/7 |
+
+- Structural checks in each pilot (refactors, all pass in boundary): power renames the internal member `checkBoostValid` and inlines the internal `isPowerManageable` at its 4 call sites; deployment renames the module-private `onlyOptionalPlacementsRemain` and inlines `showEnemyDeploymentAreas`; ship card renames the module-private `getAllyClass` and splits `teamRgb`. The renames and inlines of private functions pass even in strict mode, because they change no logged call. The rename of the internal power member fails strict mode, which drives every member by name.
+- Public renames (bugs, caught in both modes): `shipManager.power.getHighestSensorsId` (React calls it), `DeploymentPhaseStrategy.prototype.setSelectedShip` (the base class calls it; the override stops being used), `ShipTooltip.prototype.isForAnyOf` (PhaseStrategy calls it).
+- Each list has a bug visible only through a lookup's ARGUMENT (`hasCriticalOnTurn(..., turn - 1)` -> `turn`; `getShipPosition(vortex)` -> `(ship)`), caught through the outcome, and power has one that only reorders two outgoing calls (caught: kept calls stay in order).
+- Boundary mode exposed outcome gaps that strict mode hid behind lookups. The ship card's "max-click removal takes off only one EW point" was first missed in boundary mode and caught in strict mode. The EW ledger the menus spend from was not part of the step snapshots, and the `ew.deassignEW` stub wiped a whole amount in one removal (`?? 1`). Both are fixed, and the bug is now caught in both modes. Lesson for conversions: every state a stub keeps is an outcome and must be snapshotted.
+- Deployment "allied boxes from the turn after they open" is missed in BOTH modes (the fixture never shows an allied box). This is a scenario gap, so the list retargets the mutation at the enemy boxes and notes the gap.
+React: the 22 React tests already compare only `outgoing` calls (their harness was designed that way); they need no conversion, only saved mutation lists.
+
+**Proposed order for converting the rest** (each: a `POLICY`, the boundary-keeps guard, a saved list with >= 3 refactor mutations, run in both modes; by area, a refactor of the area waits for its tests):
+1. Managers (hand-written stubs, the most central code and the heaviest internal logs): weaponManager (orders, select, hitchance), movement (orders, thrust, officers), ew, ships/systems, gamedata.queries, officers, then the smaller ones (battleDamage, combatLog, savedOrders, systemEnhancements, fighterMissions, declarations).
+2. Phase strategies: `phase.compare` (one `POLICY` through `phaseScenario` covers every strategy), `strategies.compare`.
+3. UI: `shipTooltipMenu`, `shipTooltipBallisticsMenu`, `shipTooltipFireMenu.hangar`, `selectFromShips`, `shipMovement`, `vortexGate`, `minedeploy`, `reinforcement`, confirm dialogs, `infowindow`, `botPanel`, `fleetList`, `officerPickers`.
+4. Lobby and pages: `gamelobby.*`, `lobbyEnhancements`, `savedFleets`, `officers.lobby`, `docViewer`.
+5. Class files (`classfiles`, `basesystems-*`, `systems`, `model`): mostly lookups by the class methods; boundary works (outcomes are the methods' results), but they become real classes only after the switch-over (refactor list), so they can stay strict until then.
+- Stay as they are: outcome-only tests, React tests, renderer/THREE/audio fakes and the AJAX scenarios (what they log IS outgoing). No area was found that can't be made boundary-only; the risk is a lookup with a side effect wrongly declared a query (each `POLICY` names its queries explicitly for review).
+
 ---
 
 *(Section 5b, "Refactor later", is in `TYPESCRIPT_CLIENT_REFACTOR.md`.)*

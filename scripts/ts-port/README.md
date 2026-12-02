@@ -156,3 +156,14 @@ parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
    tsconfigs, put back the innermost candidate spanning each error line, repeat until clean, then write without probes
    and check again. Only `this: Any` text is removed. Restores every file if it stops on an error it can't pin. Rerun
    it after receivers get typed (session 29: 70 of 124).
+
+## Comparison tests (the test-dependability audit, TYPESCRIPT_CLIENT_PLAN.md section 5)
+
+27. `node scripts/ts-port/mutate.mjs tests/client/mutations/X.compare.json [...] [--mode boundary|strict|both] [--only text]`
+   (2026-12-02) - runs a SAVED mutation list: one JSON per test file (`{ test, mutations: [{ label, kind, file, old,
+   new, note?, occurrence? }] }`), each mutation applied alone, only that test run (`FV_LOG_MODE=strict` for strict),
+   the file restored and checked byte-for-byte; a baseline per mode first. Kinds: `bug` must be CAUGHT in every mode,
+   `refactor` (internal calls only) must be MISSED in boundary mode, `equivalent` MISSED everywhere. Prints
+   CAUGHT/MISSED per mode and marks anything not as its kind says with `(!)` (exit 1). `old` must be unique in the
+   file (or give `occurrence`). A change in several places (a rename with its call sites, an inlined or split helper)
+   uses `edits: [{ file, old, new, all?, occurrence? }]`, applied together; `all: true` replaces every occurrence. A mutation that can loop forever can't be run (a synchronous hang can't be timed out).

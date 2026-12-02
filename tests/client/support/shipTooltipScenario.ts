@@ -324,7 +324,9 @@ export function makeCollaborators(fx: Fixture, spec: Spec, env: Env) {
         'ew.getEwLeftFor()': (s: Any) => Math.max(0, s.ewPool - used(s)),
         'ew.assignEW()': (s: Any, e: Any) => { if (s.ewPool - used(s) <= 0) return; const k = typeof e === 'string' ? key(s, null, e) : e.key; state.ew.set(k, (state.ew.get(k) ?? 0) + 1); },
         'ew.AssignOEW()': (s: Any, t: Any, type: Any) => { if (s.ewPool - used(s) <= 0) return; const k = key(s, t, type); state.ew.set(k, (state.ew.get(k) ?? ewOf(s, t, type)) + 1); },
-        'ew.deassignEW()': (s: Any, e: Any) => { state.ew.set(e.key, Math.max(0, (state.ew.get(e.key) ?? 1) - 1)); },
+        // From the amount the card shows (ewOf's default for a target never written yet), not from 1: the max-click loops then
+        // take off more than one point (the audit's pilot found the old `?? 1` made every removal a full one).
+        'ew.deassignEW()': (s: Any, e: Any) => { const [, tgt, type] = String(e.key).split('|'); state.ew.set(e.key, Math.max(0, (state.ew.get(e.key) ?? ewOf(s, tgt ? byId(tgt) : null, type)) - 1)); },
         'ew.removeEW()': (s: Any) => { for (const k of [...state.ew.keys()]) if (k.startsWith(`${s.id}|`)) state.ew.set(k, 0); },
         'weaponManager.calculateBaseHitChange()': (s: Any, n: Any) => n + s.hitMod,
         'weaponManager.getShipHittingSide()': (src: Any, s: Any) => { if (s.sides === 'throw') throw new Error('sides'); return s.sides; },
