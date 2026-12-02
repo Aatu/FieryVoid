@@ -54,7 +54,7 @@ export interface BoardClick {
 
 /** What showSystemInfo records about the open system info box (hideSystemInfo and the hover handlers read it). */
 export interface SystemInfoState {
-    menu: Any; // the system's menu, when opened by a click (a truthy flag at onSystemClicked)
+    menu: boolean; // opened by a click (the system's menu) rather than a hover
     element: Any; // the hovered DOM element (jQuery or plain)
     system: ShipSystem;
     structureBar: boolean;
@@ -94,7 +94,7 @@ export interface PhaseStrategy {
     onCloseSystemInfo(): void;
     hideSystemInfo(force?: boolean): boolean;
     refreshSystemArcs(): void;
-    showSystemInfo(ship: Ship, system: ShipSystem, element: Any, menu: Any, structureBar?: Any, craft?: Fighter | null): void;
+    showSystemInfo(ship: Ship, system: ShipSystem, element: Any, menu: boolean, structureBar?: boolean, craft?: Fighter | null): void;
     consumeGamedata(): void;
     render(coordinateConverter: CoordinateConverter, scene: Scene, zoom: number): void;
     isAnimating(): boolean;
@@ -190,7 +190,7 @@ export interface PhaseStrategyConstructor {
     shipCarriesEdf(ship: Ship): boolean;
     EDF_NET_PREVIEW_PHASES: number[];
     anyEdfNetPresent(): boolean;
-    buildEdfNetPreview: Any; // provisional: its preview object (nets, coverage, occupancy) still untyped
+    buildEdfNetPreview(iconContainer: ShipIconContainer | null): HexCoord[] | null; // the Nets' own hexes to draw; [] / null when no Net is on the board
 }
 
 export function createPhaseStrategy(): PhaseStrategyConstructor {
@@ -313,7 +313,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
             icon.hideWeaponArcs();
         });
 
-        let drawn: Any[] = [];
+        let drawn: ShipSystem[] = [];
         let container = this.shipIconContainer;
 
         let draw = function (ship: Ship, system: ShipSystem) {
@@ -345,7 +345,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     //structureBar: a section's health bar raised it (onStructureMouseOver) - the card for that block's Structure, which the bar's
     //  own mouse-out takes down again. Until 2026-11-08 this flag was `officersOnly`, the bar's officers-only tooltip.
     //craft: the flight craft card hovered (FighterIcon), so a flight's tooltip lists only the officers one-to-a-craft aboard it
-    PhaseStrategy.prototype.showSystemInfo = function (this: PhaseStrategy, ship: Ship, system: ShipSystem, element: Any, menu: Any, structureBar: Any, craft: Fighter) {
+    PhaseStrategy.prototype.showSystemInfo = function (this: PhaseStrategy, ship: Ship, system: ShipSystem, element: Any, menu: boolean, structureBar: boolean | undefined, craft: Fighter) {
         if (this.systemInfoState && this.systemInfoState.menu && !menu) {
             return;
         }
@@ -659,7 +659,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
             if (!isNaN(published) && published > best) best = published;
 
             //The live half: only ever populated for the viewer's own side.
-            let ids: Any[] = [];
+            let ids: Array<number | string> = [];
             if (bay.isDockingBay && Array.isArray(bay.shipsDocked)) {
                 bay.shipsDocked.forEach(function (e) { if (e) ids.push(e.shipId); });
             }
@@ -783,7 +783,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         let nets: EdfNet[] = [];
         let coverage: Record<string, Record<number, number>> = {};
         let occupancy: Record<string, Record<number, number>> = {};
-        let ownHexes: Any[] = [];
+        let ownHexes: HexCoord[] = [];
 
         let mark = function (map: Record<string, Record<number, number>>, hex: HexCoord, team: number, value: number) {
             let key = hex.q + ',' + hex.r;
@@ -1177,7 +1177,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         let replay = typeof window.ReplayPhaseStrategy === 'function' && this instanceof window.ReplayPhaseStrategy;
         let marks = (!this.inactive && !replay && window.officers) ? window.officers.warLeaderMarks() : [];
         let wanted: Record<string, string> = {};
-        marks.forEach(function (mark: Any) {
+        marks.forEach(function (mark) {
             wanted[mark.unit] = mark.ability === 'wrath' ? window.UI.shipMovement.warLeaderWrathColour : window.UI.shipMovement.warLeaderGloryColour;
         });
         let changed = false;
