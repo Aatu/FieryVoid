@@ -51,7 +51,7 @@ Publish with `publishAll(target, createNameClasses(target))` in `publish.ts`; te
    only reads that were bare in legacy (`window.X` and `typeof X` in legacy stay). Check its edit count against a grep of
    legacy's bare reads (batch 24).
 
-## Types track (TYPESCRIPT_CLIENT_PLAN.md, Phase 2)
+## Types track (TYPESCRIPT_CLIENT_LOG.md, Phase 2)
 Node scripts (`~/.local/node/bin`). TypeScript 7 has no JS compiler API, so `harvest.mjs` parses with rolldown's oxc
 parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
 
@@ -171,7 +171,7 @@ parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
    function calls it. Then runs `yarn typecheck` and adds `override` where tsc asks (needs node on PATH). Remaining
    tsc errors are fixed by hand, type-only.
 
-## Comparison tests (the test-dependability audit, TYPESCRIPT_CLIENT_PLAN.md section 5)
+## Comparison tests (the test-dependability audit, TYPESCRIPT_CLIENT_LOG.md section 5)
 
 27. `node scripts/ts-port/mutate.mjs tests/client/mutations/X.compare.json [...] [--mode boundary|strict|both] [--only text]`
    (2026-12-02) - runs a SAVED mutation list: one JSON per test file (`{ test, mutations: [{ label, kind, file, old,

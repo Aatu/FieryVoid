@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Types track session 24 (TYPESCRIPT_CLIENT_PLAN.md, Phase 2): drop the converter's needless `?` from parameters.
+// Types track session 24 (TYPESCRIPT_CLIENT_LOG.md, Phase 2): drop the converter's needless `?` from parameters.
 //
 //   node scripts/ts-port/required-params.mjs [--dry] [--files a.ts,b.ts] [--report FILE]
 //

@@ -1,5 +1,5 @@
 /**
- * Stands in for the legacy files that have a TS version (TYPESCRIPT_CLIENT_PLAN.md, incremental
+ * Stands in for the legacy files that have a TS version (.claude/skills/ts-port/SKILL.md, incremental
  * swapping). For each ported file, its loader does what loading the legacy file did: publish the
  * same globals, and repeat any load-time side effects (e.g. gameOptions.js registering a jQuery
  * ready handler). Unported legacy code then keeps working unchanged.

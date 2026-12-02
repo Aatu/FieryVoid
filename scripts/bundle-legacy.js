@@ -73,7 +73,7 @@ const bundles = [
     }
 ];
 
-// TypeScript client, incremental swapping (TYPESCRIPT_CLIENT_PLAN.md). For each page, also build
+// TypeScript client, incremental swapping (.claude/skills/ts-port/SKILL.md). For each page, also build
 // a "ts-mode" bundle that leaves out the legacy files listed in client-ts/ported.json, because the
 // TS entry provides those globals instead. Pages load it only when the tsClient switch is on
 // (ClientSelector.php). The normal bundles above are built exactly as before.

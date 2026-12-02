@@ -1,6 +1,6 @@
 /**
  * Legacy vs TS: hexagon.Offset, hexagon.Cube, HexagonMath and coordinateConverter.
- * The legacy files are the reference (TYPESCRIPT_CLIENT_PLAN.md section 4).
+ * The legacy files are the reference (.claude/skills/ts-port/SKILL.md section 4).
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { coordinateConverter } from '../../source/public/client-ts/lib/coordinateConverter';

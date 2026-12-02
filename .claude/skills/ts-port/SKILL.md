@@ -1,121 +1,96 @@
 ---
 name: ts-port
-description: How to port the next batch of FieryVoid's legacy browser client (source/public/client/*.js) to TypeScript (source/public/client-ts/) on the aava-new-client branch, with legacy-vs-TS comparison tests, a mutation check and a browser check. Use when continuing the TypeScript client port or its types track (replacing `Any` with real types), porting a legacy client file, writing or fixing a *.compare.test.ts, or updating the port's plan, log or refactor list.
+description: How FieryVoid's TypeScript client (source/public/client-ts/, branch aava-new-client) was built and how it works - the ?client=ts switch, ported.json/publish.ts, the comparison tests against the legacy client, the conversion and typing tools, browser parity checks and the local test data. Use when working on the TS client: porting an upstream legacy change, refactoring, typing, writing or fixing a *.compare.test.ts, or checking the TS client against legacy.
 ---
 
-# Porting the legacy client to TypeScript
+# The TypeScript client: how it works and how it was built
 
-## Session limits (user, 2026-12-02): these override the step lists below
-1. **About 30 minutes per session.** At about 45 minutes, commit what is finished, report the rest as the next batch, and stop. Over an hour is a failure, unless the brief explicitly authorises a longer session for that subject.
-2. **One bounded result per session**, named in the brief. Nothing else gets added along the way.
-3. **No helper agents by default**; at most one, and only if the brief says so.
-4. **At most 5 targeted mutations, run in one mode.** No exhaustive lists. The mutation counts below are older defaults that these limits replace.
-5. **A short browser check on one game**, and only when the batch changes code that runs on the page.
-6. **No open-ended waiting.** If a run doesn't finish within a few minutes, kill it and report.
-7. **A report of at most 5 lines.**
+This describes what was done and how. It sets no rules: how to work now is decided in each brief. History, batch by batch, is in `TYPESCRIPT_CLIENT_LOG.md` (grep it, don't read it whole).
 
-## What we are doing (in brief)
-- The old client (`source/public/client/`, ~230 global-script JS files) is ported file by file to `source/public/client-ts/`, **same paths, same names, same behaviour, bugs included**. Redesign comes after the switch-over.
-- With `?client=ts` (on any server; a cookie remembers it, `?client=legacy` switches back), a page loads the TS entry, which publishes the ported files' globals on `window`, then a "ts-mode" legacy bundle without those files. So every ported file is play-testable at once, next to unported legacy code.
-- The legacy code is the reference: tests check that TS does **exactly** what legacy does, on data (never screenshots).
-- The user started FieryVoid ~15 years ago. Upstream (melkorium, ~200 commits/month) keeps changing legacy files; their comparison tests then fail and the change gets ported.
-- **Porting an upstream change (user, 2026-12-02):** type the ported code to the same level as the code around it: new or changed functions, params, fields and locals get real types like their neighbours, `Any` only where the neighbours would use it (with a comment). Report the touched files' `Any` count before and after; a port must not add holes.
+## Where things stand (2026-12-03)
+- The whole legacy client (`source/public/client/`, game and lobby pages, React UI included) has a TypeScript twin in `source/public/client-ts/`, at the same paths with the same names. The port was 1:1 (bugs included) so that the comparison tests could prove sameness.
+- The weapon/system classes are real ES classes (see "Classes" below).
+- Types: about 520 `Any` left in code (count: `git grep -wo Any -- '*.ts' '*.tsx' ':!types/' ':!dist/' | wc -l` from `client-ts`, or `python3 scripts/ts-port/any-audit.py` for a categorised, code-only count). It started at 12,735.
+- The legacy client is still the default. Play-testing the TS client in real games is the next step.
 
-## Files, and when to read them
-| File | Read when |
+## Files
+| File | What it holds |
 |---|---|
-| `TYPESCRIPT_CLIENT_PLAN.md` | Start of a session: decisions, architecture, status, the phase checklist, next candidates. |
-| `TYPESCRIPT_CLIENT_LOG.md` | Only for a specific earlier batch (its files, or reusing its test approach). Grep for the batch, don't read it whole. |
-| `TYPESCRIPT_CLIENT_REFACTOR.md` | Only to append dubious code found while porting. Don't read it otherwise. |
-| `TYPESCRIPT_CLIENT_TYPES.md` | Only to append type findings (mixed value types, sentinels, usage vs real JSON, provisional types, casts) with a matching `// TYPE-ODDITY:` comment. Bugs and bad patterns go to the refactor list. Don't read it otherwise. |
-| `scripts/ts-port/README.md` | Before using the conversion tools. |
-| `tests/client/support/classFiles.ts` | Porting a system/weapon class file: add it to `classfiles.compare.test.ts` (`FILES`), no new test needed. |
-| `tests/client/support/*.ts` | When writing a test: `legacyWorld` (sandbox, jQuery, seedrandom), `plain` (`toPlain`, `outcome`, `forInKeys`), `compare` (`expectSameForAll`, `generate`), `random` (seeded), `recorder` (proxy that logs every call), `fakeThree`, `recordingContext`, `phaseScenario` (the phase-strategy harness). |
+| `TYPESCRIPT_CLIENT_LOG.md` | The survey of the old client, every batch and types session (what was special, tests, checks), the upstream sync log. |
+| `TYPESCRIPT_CLIENT_REFACTOR.md` | Dubious legacy code found while porting and typing (likely bugs, dead code, refactor ideas), recorded rather than fixed in the port. |
+| `TYPESCRIPT_CLIENT_TYPES.md` | Type oddities (mixed value types, sentinels, usage vs real JSON, casts), each with a matching `// TYPE-ODDITY:` comment in the code. |
+| `scripts/ts-port/README.md` | The conversion, typing and mutation tools. |
+| `tests/client/README.md` | The comparison tests and how mutation checks are used on them. |
 
-## A batch, step by step
-1. **Pick** from the plan's "Next candidates". Keep a batch to about **2,000–3,000 legacy lines**; split bigger families.
-2. **Check it's portable now** (load-order rule): the TS entry runs before the whole legacy bundle, so a ported file may touch legacy globals only inside functions, never while loading, unless those globals are themselves ported and listed earlier. A file whose load-time work needs THREE (absent on the lobby) becomes a factory run by the game loader. Grep how other files use what it defines (`new`, `.call(this`, `instanceof`, `for...in`, prototype patching, reassignment).
-3. **Convert** with `scripts/ts-port/` (flat class files: `flat.py`, `loadtime.py`, `flatdiff.py`, see its README; IIFEs: `globals.py`, `convert.py [--base X --base-param Y | --module 1]`, `fix.py` until "0 edits", `normdiff.py`. Then fix the remaining compiler errors **type-only**: `Any` on string-indexed literals, `!` on DOM lookups and array reads, `@ts-expect-error -- legacy passes an extra argument` for extra-argument calls. Never change behaviour; `normdiff.py` must show only the wrapper, types and commented deliberate changes. For class files, then run `barelobby.py` with the lobby-absent globals (`weaponManager webglScene ew hexagon emStorm`, plus any new one). Run `shadows.py` and `tdz.py` and look at every hit (`tdz.py`: a legacy `var` read before its line through a hoisted inner function - as `let` it throws; batch 35's three hangar-dialog bugs): a `var` re-declared in a nested block is one variable in legacy but a new one as `let` (batch 19's `doForcedPivot` bug; `normdiff.py` can't see it). Check closures over loop variables (`var` vs `let`), and bare reads of globals one page lacks (`legacyBareGlobal`, including `instanceof` targets).
-4. **Shape rules:** keep a constructor FUNCTION while any unported legacy file calls it as `Name.call(this, …)`, or when it sets fields before calling its parent (key order / `create()` timing). Otherwise classes with `declare` fields, `legacyPrototype(Class, [legacy method order])` for enumerable methods, `inheritLegacyConstructor()` for `Object.create` subclasses. Keep loose `==`, `parseInt`, object literals and comments.
-   **Weapon/system ES classes (classes pilots A/B, 2026-12-02):** convert a flat class file with `scripts/ts-port/classify.py FILE` (README 28); it leaves as functions the classes another file `.call`s. **Field rules** (tsconfig is ES2022 with standard class fields, so a declared field would reset what the parent constructor copied from the server JSON): (1) fields from the server or set by the parent are `declare` only; (2) no field initialisers - defaults are assigned in the constructor after the parent call, in legacy's order (statics: assigned after the class, with `declare static`); (3) `tests/client/classFields.test.ts` fails on any non-`declare` field in `model/weapon/`, `model/system/`, `model/shipSystem.ts`.
-5. **Publish:** add the file and the globals it defines to `client-ts/ported.json` for every page that loads it, **in the page's script order**; add a loader in `publish.ts` that repeats what loading the legacy file did (globals, load-time side effects, anything defined after the IIFE). Declare still-legacy globals in `legacyGlobals.d.ts`, ported ones in `publish.ts`.
-6. **Comparison tests** (`tests/client/<area>.compare.test.ts`), see below.
-7. **Mutation check**, see below.
-8. **Run** `yarn typecheck`, `yarn test`, `yarn build` (Node in `~/.local/node/bin`; the build rewrites `client-ts/dist/` and the ts-mode bundles, which are committed). The normal legacy bundles must not change.
-9. **Browser check**, see below.
-10. **Write it up:** one line in the plan's Phase 3 list (and status numbers, next candidates); a full entry in `TYPESCRIPT_CLIENT_LOG.md` (what was special, tests, mutation numbers, browser check); dubious legacy code appended to `TYPESCRIPT_CLIENT_REFACTOR.md` (record, never fix in the port).
-11. **Commit** once the batch is done (typecheck, tests, build and browser check pass, write-up done): one commit per batch on `aava-new-client`, including the rebuilt `client-ts/dist/` and ts-mode bundles. No need to ask first (the user's standing OK, 2026-11-29). Before committing, make sure no subagent is still running and no mutation is left applied. Then push `aava-new-client`, also without asking (the user's standing OK, 2026-12-01).
+## Architecture
+- **The switch:** `source/server/lib/ClientSelector.php`, called by `game.php` and `gamelobby.php`. `?client=ts` opts in on any server, a one-year `fv_client` cookie remembers it, and `?client=legacy` switches back.
+- **Page assembly in ts-mode:** the page loads `client-ts/dist/<page>.js` (a module script, so it runs before the deferred legacy scripts), then a "ts-mode" legacy bundle (`game.ts-mode.legacy.bundle.js`, `gamelobby.ts-mode.legacy.bundle.js`) built by `scripts/bundle-legacy.js` without the files listed in `client-ts/ported.json`. In ts-mode `UI.bundle.js` is skipped, because the TS entry carries the React UI. In `gamelobby.php?debug` the legacy scripts are listed one by one and skip ported files via the same list.
+- **`ported.json` and `publish.ts`:** `ported.json` lists, per page and in the page's script order, the legacy files that have a TS version and the globals each defines. `publish.ts` puts those globals on `window`, repeating what loading the legacy file did (load-time side effects included), so code that still reaches for globals (PHP inline scripts, HTML attributes, other files) keeps working. `legacyGlobals.d.ts` declares globals that come from elsewhere.
+- **Load order:** the TS entry runs before the legacy bundle, so ported code touches other globals only inside functions, never while loading. A file whose load-time work needs `THREE` (absent on the lobby) is a factory run by the game loader.
+- **Build:** `vite.client-ts.config.mjs` (`yarn build:ts`), one entry per page (`client-ts/entry/game.ts`, `client-ts/entry/lobby.ts`), output in `client-ts/dist/` with hashed chunks. Built output is committed (deploys copy `source/` as is), as are the ts-mode legacy bundles. `yarn build` rebuilds everything; the normal legacy bundles must come out unchanged.
+- **React UI:** each legacy `client/UI/reactJs/X.js` has a twin `client-ts/UI/reactJs/X.tsx` at the same path; the twin's existence is the switch (`scripts/vite-react.mjs`, checked by `reactSwap.test.ts`, which also fails when upstream adds a legacy React file with no twin). The tests' legacy side imports legacy React files as `legacyReact/<path>`.
+- **`model/accessors.ts`:** pure helpers (`lastOf`, `itemAt`, `valueAt`, `countOf`, `getLastMove`...) used instead of `!` on index reads. They return exactly what the index read returned. They're the one kind of real `import` between client files.
 
-## Comparison tests
-- Legacy side: `createLegacyWorld(files, globals)` runs the real legacy files in a `vm` sandbox. TS side: `loadPortedFiles(files, window)` (or a fresh target object). Same seeded inputs into both; compare with `outcome()`/`toPlain()`, including thrown errors, `for...in` keys and function names.
-- Collaborators that are still legacy: a **recorder** per world from the same `answers` (or hand-written logging stubs), so both worlds log the same calls. Share the real jQuery and jsdom DOM; snapshot the DOM after each step.
-- **Compare logs through a policy, boundary by default (decided 2026-12-02, the test-dependability audit; plan section 5).** Record everything, compare with `expectSameLog(ts.log, legacy.log, POLICY)` (`support/compare.ts`), never `ts.log.forEach(...toEqual(legacy.log[i]))`. `POLICY: LogPolicy` (`support/recorder.ts`): `mode: 'boundary'`; `queries`: the collaborators' lookups, which are inputs and are dropped (`QUERY_VERBS` for get*/is*/has*/can*/should*/find*/calculate*/count*/check*, plus path strings for the rest - pure helpers like `mathlib`/`coordinateConverter`, non-verb lookups; check each against the collaborator's code: a lookup with a side effect is NOT a query); `markers`: the scenario's own entry heads (`step`, state snapshots) - default `['step']`. Everything not declared a query is kept and compared in order (`order: 'channel'` relaxes it to per collaborator, only where collaborators are independent). A `set` on a recorder is always kept. Because lookups are dropped, **the outcome must be visible elsewhere**: each step's result, the touched state after each mutating step, the final fixture state, the DOM. Add a guard that the boundary view still keeps the expected actions (`compareView(log, { ...POLICY, mode: 'boundary' })`, a few outgoing paths with minimum counts). `mode: 'strict'` (the whole log) only for an area still deliberately 1:1; `FV_LOG_MODE=strict` forces strict everywhere.
-- **Names are not outcomes (user, 2026-12-02): if the TS code stops calling the exact same functions, the test must still pass as long as the results are the same** - a typo-fix rename must not fail a test. So, in boundary mode, drive and shape-compare only the **public surface**: what code outside the file calls by name (legacy and TS client files, React, the page; find it with `grep -rlw NAME source/public/client source/public/client-ts`, minus the file itself and bundles/dist). A test that calls every member by name (`Object.keys(P)`) or compares every prototype key pins internal names: give it a fixed `PUBLIC` list and drive the rest only through the public members (pattern: `power.compare.test.ts`, `PUBLIC` / `driven` / `comparedShape`). Renaming a public member must still fail (legacy calls it by name).
-- **Every state a collaborator stub keeps is an outcome**: snapshot it after each step (an EW ledger, a fire-order list, the fixture's ships). Under strict mode a missing one hides behind the lookups that read it; boundary mode drops those lookups, so the gap becomes a missed bug (pilot: the ship card's EW ledger, and a stub that wiped a whole EW amount in one removal).
-- **Save the mutation list** as `tests/client/mutations/<test>.compare.json` and run it with `node scripts/ts-port/mutate.mjs` (README 27). Kinds: `bug` (must be caught), `refactor` (an internal-only change: another lookup order, an extra or cached lookup; must PASS in boundary), `equivalent` (changes nothing; a record). Write about 8-12 per test: at least 3 refactors - always including a typo-fix-style RENAME of an internal function or member with its call sites, and an INLINED or SPLIT internal helper (multi-place changes use `edits`, a rename `all: true`) - a rename of a PUBLIC name as a bug, and the rest bugs, including at least one bug visible ONLY through a lookup's argument (e.g. `turn - 1` -> `turn` passed to a query) and one that only reorders two outgoing calls. A bug missed in both modes is a scenario gap: widen the scenario or retarget, and say so in the mutation's `note`.
-- Mutating code: give each world its own copy of the same seeded fixture and compare the final state too.
-- Initialise what the game always initialises (e.g. `coordinateConverter.init(1600, 900)`; without it every hex maps to (0,0)).
-- **Guards** so a scenario can't go vacuous: enough log entries, key branches reached, both true and false answers, few throws. Check a guard against the baseline before trusting any mutation result.
+## Classes
+- Every weapon/system global is an ES class published on `window` as itself. They were converted by `scripts/ts-port/classify.py`.
+- Methods stay enumerable in legacy order (`legacyPrototype`), because the lobby copies with `jQuery.extend` and code loops with `for...in`.
+- Fields are `declare` only, with defaults assigned after `super`, because tsconfig is ES2022 with standard class fields: a declared field with an initializer would reset what the parent constructor copied from the server JSON. `tests/client/classFields.test.ts` checks this.
+- Three globals stay constructor functions because a class would change something legacy code can see: `Ammo` (sets fields before its parent call), `EWPulseTorpedo` (no own `prototype.constructor`) and `CustomPhaseSweeper` (its function is named `CustomLtPhaseDisruptor`). They call `window.Weapon.init(this, json, ship)`.
+- One known difference: an ES subclass inherits its parent's statics, so `for...in` over a subclass lists them too. No reader depends on it.
+- Legacy `dualWeapon.js`/`duoWeapon.js` are commented out in game.php and not ported.
 
-## React components (Phase 4)
-- Port `client/UI/reactJs/X.js` to `client-ts/UI/reactJs/X.tsx` (`.ts` without JSX), same path: the TS build swaps it in by path alone (`scripts/vite-react.mjs`); no ported.json entry. Still-legacy siblings are imported as `legacyReact/<path>` (add named exports to `legacyReact.d.ts` when needed); switch to the twin once that sibling is ported (`reactSwap.test.ts` checks).
-- Types: class components get a props interface (`React.Component<Props, State>`) and `override render()`; styled components with transient props get `styled.div<Props>`. Type props from the real client types (`Settings`, `Ship`, `ShipSystem`...).
-- Test with `tests/client/support/reactHarness.ts` (`expectSameComponent(Legacy, Ts, scenario)`; legacy imported as `legacyReact/<path>`): `setup(tools)` builds each world's own props and globals from the same seed; `tools.spy`/`tools.recorder` log the calls that leave the component; `outgoing` keeps actions (webglScene.customEvent, manager actions, props callbacks) and drops render-time queries. Never compare internal call logs. Example: `reactSettings.compare.test.ts`.
+## Porting an upstream change
+- `origin/master` is merged (not rebased: the branch is published) into `aava-new-client`. Legacy `client/` files never conflict because they're never edited on the branch. The legacy bundles are regenerated, and should come out identical to master's.
+- `git log <last-sync>..origin/master -- source/public/client` lists what changed. The last sync is in the LOG's sync table.
+- The comparison tests of the changed legacy files fail after the merge. Porting the change into the TS twin makes them pass again. A change that doesn't fail a test points at a test gap.
+- The ported code has been typed to the same level as the code around it.
 
-## Mutation check
-- Saved lists and the runner: see Comparison tests above (`tests/client/mutations/`, `scripts/ts-port/mutate.mjs`). Run a list again before refactoring its area and after changing its test.
-- A mutation that can make legacy loop forever (cursor wrap, parent cycle) can't be run: a synchronous hang can't be timed out. If EVERY mutation misses, check the run with a deliberate throw first (batch 27).
-- About **8–12 deliberate bugs per file**, aimed at boundaries, conditions and argument order, saved as a mutation list (above); the runner applies one at a time, runs only that test file, restores and verifies the file.
-- A survivor is either **equivalent** (can't change behaviour; say why and mutate something observable) or a **scenario gap** (widen the inputs until it's caught). Record the numbers in the log.
+## How a legacy file was ported (for a new upstream file)
+- **Tools** (`scripts/ts-port/README.md`):
+  - flat class files: `flat.py`, `loadtime.py`, `flatdiff.py`, then `classify.py`;
+  - IIFE files: `globals.py`, `convert.py`, `fix.py` (until "0 edits") and `normdiff.py`, which should show only the wrapper, types and commented deliberate changes;
+  - `barelobby.py` finds bare reads of globals the lobby lacks (`weaponManager webglScene ew hexagon emStorm`).
+- **Traps found the hard way:**
+  - A `var` re-declared in a nested block is one variable in legacy but a new one as `let`; `shadows.py` finds it (batch 19).
+  - A `var` read before its line through a hoisted inner function throws as `let`; `tdz.py` finds it (batch 35).
+  - Closures over loop variables behave differently with `var` and `let`.
+  - Bare reads of a global one page lacks, `instanceof` targets included, go through `legacyBareGlobal`.
+- **Then:** add it to `ported.json` and `publish.ts`, write a comparison test (`tests/client/README.md`), and run typecheck, test and build.
+- A system/weapon class file only needs adding to `classfiles.compare.test.ts` (`FILES`).
 
-## Browser check
-- Docker app at http://localhost (`docker compose up -d`). Open `game.php?gameid=<id>&client=ts`, run a JS battery that drives the ported code against the page's real objects and returns a JSON digest, save it to localStorage, then repeat with `&client=legacy` and diff. Only wall-clock timestamps, legacy bundle-renamed function names (`LineSprite2`) and error messages naming a minified local (`e.toCube is not a function`) may differ.
-- The TS build is minified (`function(e,t,n)`): never choose a battery's arguments by parameter name (`String(fn)`); use the arity (`fn.length`) or a fixed argument list per method name (batch 23's false difference).
-- game.php fills `gamedata` in its window load handler, after the scripts run: a battery evaluated right after navigating can see `gamedata.ships` empty and compare two empty runs. Wait for it first (`for (...; !gamedata.ships.length; ...) await sleep(250)`). To run one battery on several pages, store its source once in localStorage and `eval` it on each.
-- The local game may be a spectator view: set `gamedata.thisplayer`/`gamedata.turn` inside the battery (restore them after) so "my" units exist. Reload between runs.
+## Types
+- The types were built from how the client uses the data, checked against real game JSON:
+  - `scripts/ts-port/dump-gamedata.php | survey.mjs` gives the value types seen at each path;
+  - `harvest.mjs` gives the properties read per variable name;
+  - `draft-interface.mjs` and `apply-types.mjs` apply types by name, then the compiler errors are fixed.
+- **Where the types live:**
+  - data: `types/*.ts` (`geometry`, `ship`, `system`, `events`, the ajax reply types...);
+  - classes: `model/ship.ts` (`Ship`, `ShipBlueprint`), `model/shipSystem.ts` (`ShipSystem`, `Weapon`, `Fighter`).
+- **Behaviour-preserving rewrites** were made where they let a type be honest:
+  - `for...in` became `for...of`, or `Object.values(map || {})` for PHP maps, which arrive as `[]` when empty. Holes and `splice` need care.
+  - Index reads go through the accessors.
+- **Annotation-only changes leave the dist JS byte-identical**, which is a cheap check that nothing changed.
+- **What the remaining `Any` are:** `any-audit.py` categorises them. They are mostly untyped parameters and locals, DOM/jQuery events, and a residue of legacy patterns: copying properties by name, `this` in object literals, and variables legacy reuses for different things.
 
-## Types track (Phase 2): a session, step by step
-Goal: replace `Any` with types built from what the client reads, checked against real data. Types are erased, but sessions may also make behaviour-PRESERVING code edits that let a type be honest (rule below), so the comparison tests are the guard: the suite must stay green, plus a spot-check that the edited code is exercised. No new comparison tests per type. Tools: `scripts/ts-port/README.md` 11-16. Existing types: `types/geometry.ts`, `types/ship.ts`, `types/system.ts`, `model/ship.ts` (`Ship`, `ShipBlueprint`), `model/shipSystem.ts` (`ShipSystem`, `Weapon`, `Fighter`).
-1. **Count `Any`** before (code, excluding `types/`; and `types/*.ts` separately).
-2. **Data:** `dump-gamedata.php | survey.mjs --out` (scratch file), then `survey.mjs FILE --root PATH` for the shape.
-3. **Usage:** `harvest.mjs '<names>' --pages game,both --props-json F`. Look at odd property mixes: a same-named variable holding something else gets left out.
-4. **Draft:** `draft-interface.mjs NAME props.json survey.json 'root[]' ...`; write the interface in `types/<area>.ts` (data) or next to its constructor (methods), with the session's escape hatch `[field: string]: Any; // SESSION ESCAPE HATCH: removed before commit`.
-5. **Apply:** a `--rules` file built from the interface's own field list (every used property must be on the type, at least one distinctive), `harvest.mjs ... --suggest --rules R --json S`, `apply-types.mjs S`.
-6. **Fix** what `yarn typecheck` reports, by the decision rules below; remove the escape hatch; fix again (usually fields the type's own methods use through `this`); `yarn test`, `yarn build`. If code lines changed beyond annotations/casts: a **spot-check** - break 3-5 of the edited spots on purpose (skip an entry, stop a loop early) with the mutation script and confirm a test fails each time; then a **browser parity run** (see Browser check) aimed at the edited code, first at what has no comparison test and the spots nothing caught. Kept per session by the user's decision (2026-12-01): it costs about 2-5% of a batch's tokens and is the only check on real data and the real page. Annotation-only sessions: dist JS should stay byte-identical (a cheap check).
-7. **Write up:** the plan's Phase 2 progress line, a log entry, `TYPESCRIPT_CLIENT_TYPES.md` for oddities (with matching `// TYPE-ODDITY:` comments), both `Any` counts before/after. Commit and push (no need to ask).
-
-Decision rules (types never change behaviour):
-- **Behaviour-preserving edits are allowed (decided 2026-12-01)** where they let a type be honest instead of loose: e.g. `for (let i in xs) { let x = xs[i]; ... }` -> `for (const x of xs)` (arrays) or `for (const x of Object.values(map || {}))` (PHP maps; `|| {}` because for...in over null/undefined is a no-op, `Object.values` throws). Use **`for...of`, never `forEach`** (a `return`/`break`/`continue` in the body must keep its meaning). Only transforms whose equivalence you can state: watch holes (`delete xs[i]` leaves one: for...in skips it, for...of over the array yields undefined - use `Object.values`), the key used beyond indexing (`splice(i, 1)`, arithmetic on `i`), mutation during the loop, a `var` read after the loop. Prefer a script for the mechanical cases; do the odd ones by hand and list them in the log. Bug fixes and real behaviour changes still go to `TYPESCRIPT_CLIENT_REFACTOR.md`, not into the code.
-- **Index reads without `!` (decided 2026-12-01, user):** `!` is an unchecked claim, so avoid it. Loops: `for...of`, or `for (const [i, x] of arr.entries())` when the index is needed. Recurring reads (`ship.movement[ship.movement.length - 1]`): a named helper in `model/accessors.ts` (pure functions, no `window`; the one kind of real `import` allowed before the switch-over - they have no collaborator to swap). Helpers must keep behaviour (no throw/log yet; they return what the index read returned); they state the assumption once. Apply the same pattern to similar structures (EW, fire orders, systems...). Later (refactor list): domain collection classes (`MovementList` with `last()`...) once legacy and live comparison tests are gone. Use `!` only for a genuine one-off, with a comment.
-- Otherwise code lines change only by annotations and `as` casts. A `//` note added by script goes at the END of the line (after the `{` or `;`), never mid-line: mid-line it comments out the rest (happened in sessions 13 and 17).
-- **Field types** come from the data: kinds as seen (`number | string` when both occur); a field either half always carries is required. A server object usually has two halves (the class blueprint and per-instance JSON, merged by the constructor): required if either half always has it; the per-instance JSON wins where both have it.
-- **Constructor defaults:** a field the constructor sets when the server omits it (`if (this.x === undefined) this.x = []`) is required.
-- **Read without a guard in its own branch** (flight-only, thruster-only, weapon-class-only fields read inside `if (ship.flight)` / by name / by class): required, with a comment saying where it exists. Same for a value that is null in some data but used in arithmetic or comparisons without a guard: type it without null and add `// TYPE-ODDITY:`.
-- **Guarded reads** (`if (x.foo)`, `x.foo || default`): optional.
-- **Fields owned by a later type:** `Any` with `// provisional: <which session>`.
-- **Id-keyed PHP maps:** `Record<string, T>` (they arrive as `[]` when empty; indexed with string keys).
-- **Subclass hooks:** optional methods; required if code calls them behind a check the compiler can't follow (an `instanceof` of a still-legacy global, a name check) and no "always defined" error follows.
-- **Variables the rules got wrong:** a variable legacy reuses for different things (a for-in key that later holds an object), one assigned only inside a callback or loop (narrowing / definite assignment can't follow), or one that holds several kinds (any system, not only weapons): put `Any` back with a comment saying what it holds. A variable named for the narrower kind (`weapon`) that the rules gave the wider type (`ShipSystem`): the narrower type.
-- **Shared code called from the lobby** gets the wider lobby type (`ShipBlueprint`); follow the compiler's chain of "not assignable" errors.
-- **Legacy patterns the type system rejects** (dynamic copy-by-name `this[key] = json[key]`, `parseInt` on numbers, comparing a typed field to `false`): a type-level fix (`(this as Any)[key]`, a global overload in `legacyGlobals.d.ts`, `(x as Any) === false`) with a comment, never a code change.
+## Checking the TS client against legacy
+- **Commands:** `yarn typecheck`, `yarn test` and `yarn build`. Node is in `~/.local/node/bin`.
+- **Known flake:** `reactFighterIcon` can time out in a full run and passes alone.
+- **Browser parity:**
+  - Start the Docker app (`docker compose up -d`, http://localhost; on macOS `docker` may be `/Applications/Docker.app/Contents/Resources/bin/docker`).
+  - Open `game.php?gameid=<id>&client=ts`, run a JS battery that drives the code against the page's real objects and returns a JSON digest, keep it in localStorage, then repeat with `&client=legacy` and diff.
+  - Expected differences: wall-clock timestamps, legacy bundle-renamed function names (`LineSprite2`), and errors naming a minified local.
+- **Browser parity traps:**
+  - The TS build is minified, so a battery chooses arguments by arity or a fixed list, never by parameter name.
+  - `gamedata.ships` fills in the window load handler, so the battery waits for it.
+  - A local game may be a spectator view, so the battery sets `gamedata.thisplayer`/`turn` and restores them.
 
 ## Local test data
-- `tests/client/data/localGames.sql.gz` is the ts-port's test database: the whole local `B5CGM` (melkorium's "DragTest" games, 205 after dropping game 4318, which failed server-side: class `SpawnJumpPointEntrance` not found), dumped 2026-12-01. All users' passwords are `password`; lobby game 4551 is player1's. The games are dev test games, some broken: use them for legacy-vs-TS parity and type surveys, never as evidence of correct behaviour.
-- Restore (replaces the local database): `gzip -dc tests/client/data/localGames.sql.gz | docker compose exec -T mariadb mariadb -uroot -pfieryvoid B5CGM`.
-- Re-dump after deliberate changes (one INSERT per row, so dumps diff): `docker compose exec -T mariadb mariadb-dump -uroot -pfieryvoid --single-transaction --skip-dump-date --skip-extended-insert B5CGM | gzip -9n > tests/client/data/localGames.sql.gz`.
-- On macOS `docker` may not be on PATH: `/Applications/Docker.app/Contents/Resources/bin/docker`.
-- Types track survey of this data: `scripts/ts-port/README.md` 14 (`dump-gamedata.php` | `survey.mjs`).
+- `tests/client/data/localGames.sql.gz` is the whole local `B5CGM`: melkorium's "DragTest" games, 205 of them, dumped 2026-12-01.
+  - All passwords are `password`; lobby game 4551 is player1's.
+  - These are dev test games and some are broken, so they're good for parity and type surveys, not as evidence of correct behaviour.
+- Restore: `gzip -dc tests/client/data/localGames.sql.gz | docker compose exec -T mariadb mariadb -uroot -pfieryvoid B5CGM`.
+- Re-dump: `docker compose exec -T mariadb mariadb-dump -uroot -pfieryvoid --single-transaction --skip-dump-date --skip-extended-insert B5CGM | gzip -9n > tests/client/data/localGames.sql.gz`.
 
-## Subagents: brief, don't fork
-- For a batch of several independent files, parallel test-writing can help, but use **fresh agents** (`general-purpose`), **not forks**: a fork copies this whole conversation into each agent. One agent per file or group; at most two or three.
-- A brief carries only what that agent needs:
-  - the goal in one line, and that this skill exists (it should read **this file**, not the plan, log or refactor list);
-  - its legacy file and TS file paths, which collaborators to load for real and which to record, and an existing test to copy the style from;
-  - the concurrency rules: run only its own test file, mutate only its own TS file and restore it, no edits to other source/tests/support files (new support files OK, reported), scratch files with unique names;
-  - what to report: coverage in a few lines, guard numbers, mutation numbers, port bugs, legacy oddities for the refactor list. **No file dumps.**
-- Don't put in a brief: the plan's history, other batches, the refactor list, or your own conclusions about what the code does (let it read the code).
-
-## Keeping the context small
-- Read big legacy files in the parts you need (`grep -n` first, then ranges), not whole.
-- Keep command output short: `| tail`, `| head`, `grep` for failures; never print bundles or full logs.
-- Don't re-read files you just edited; don't re-run the whole suite after every small change (run the one test file).
+## Working notes that helped
+- Read big files in parts (`grep -n`, then ranges), and keep command output short.
+- Briefs for helper agents worked best when they carried only the agent's own files, a test to copy the style from, and what to report, not the project's history.

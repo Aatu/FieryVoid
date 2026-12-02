@@ -22,7 +22,7 @@ nano*
 !/tests/shipdata/
 /tests/shipdata/*
 !/tests/shipdata/baseline.txt
-# ...and the TypeScript client's tests (TYPESCRIPT_CLIENT_PLAN.md). Generated fixtures stay ignored.
+# ...and the TypeScript client's tests (.claude/skills/ts-port/SKILL.md). Generated fixtures stay ignored.
 !/tests/client/
 /tests/client/fixtures/
 .claude/*

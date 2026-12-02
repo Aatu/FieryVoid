@@ -1,7 +1,7 @@
 /// <reference types="jquery" />
 /**
  * Globals that are still defined by the legacy client (source/public/client) and called into by
- * ported TS code. They're loosely typed on purpose until Phase 2 of TYPESCRIPT_CLIENT_PLAN.md
+ * ported TS code. They're loosely typed on purpose until Phase 2 of .claude/skills/ts-port/SKILL.md
  * gives them real types. Search for `LegacyAny` to find what's left.
  */
 

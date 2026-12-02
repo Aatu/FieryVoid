@@ -1,6 +1,6 @@
 /**
  * Helpers that keep ported TS code observably identical to the legacy JS it replaces
- * (TYPESCRIPT_CLIENT_PLAN.md, incremental swapping). Unported legacy code keeps running against
+ * (.claude/skills/ts-port/SKILL.md, incremental swapping). Unported legacy code keeps running against
  * the TS objects, so anything it could notice has to match, not just return values.
  */
 

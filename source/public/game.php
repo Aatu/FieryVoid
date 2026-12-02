@@ -25,7 +25,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 		$thisplayer = $_SESSION["user"];
 	}
 
-	// Legacy or TypeScript client (TYPESCRIPT_CLIENT_PLAN.md). Decided before any output: it may set a cookie.
+	// Legacy or TypeScript client (.claude/skills/ts-port/SKILL.md). Decided before any output: it may set a cookie.
 	require_once dirname(__DIR__) . '/server/lib/ClientSelector.php';
 	$useTsClient = ClientSelector::useTsClient($thisplayer);
 
@@ -97,7 +97,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     <!-- jQuery stays a synchronous <script> (the inline bootstrap needs $ at parse time);
          preload it here so the browser fetches it in parallel rather than discovering it mid-head. -->
     <link rel="preload" href="<?php echo AssetLoader::getAssetUrl('client/lib/jquery-4.0.0.min.js'); ?>" as="script">
-    <?php if (!$useTsClient): // the TS client builds the React UI into its own entry (TYPESCRIPT_CLIENT_PLAN.md, Phase 4) ?>
+    <?php if (!$useTsClient): // the TS client builds the React UI into its own entry (.claude/skills/ts-port/SKILL.md, Phase 4) ?>
     <link rel="preload" href="<?php echo AssetLoader::getAssetUrl('client/UI/reactJs/UI.bundle.js'); ?>" as="script">
     <?php endif; ?>
     <?php $debug = (isset($_GET['debug']) || isset($_GET['DEBUG'])); ?>
@@ -145,7 +145,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
          the legacy bundle (it reads window.THREE); document order + defer
          preserve that. -->
     <script defer src="<?php echo AssetLoader::getAssetUrl('client/lib/three.shim.bundle.js'); ?>"></script>
-    <?php if (!$useTsClient): // the TS client builds the React UI into its own entry (TYPESCRIPT_CLIENT_PLAN.md, Phase 4) ?>
+    <?php if (!$useTsClient): // the TS client builds the React UI into its own entry (.claude/skills/ts-port/SKILL.md, Phase 4) ?>
     <script defer src="<?php echo AssetLoader::getAssetUrl('client/UI/reactJs/UI.bundle.js'); ?>"></script>
     <?php endif; ?>
 	<!-- replaced by php include below
@@ -287,7 +287,7 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     </script>
 <!--	<script src="client/helper.js"></script>-->
     <?php if ($useTsClient): ?>
-    <!-- TypeScript client (TYPESCRIPT_CLIENT_PLAN.md). A module script runs in document order with
+    <!-- TypeScript client (.claude/skills/ts-port/SKILL.md). A module script runs in document order with
          the deferred scripts, so it runs before the legacy code below. It also carries the React UI
          (UIManager), which UI.bundle.js provides on the legacy page. -->
     <script type="module" src="<?php echo AssetLoader::getAssetUrl('client-ts/dist/game.js'); ?>"></script>

@@ -1,5 +1,5 @@
 /**
- * Identifies the TypeScript client at runtime (TYPESCRIPT_CLIENT_PLAN.md).
+ * Identifies the TypeScript client at runtime (.claude/skills/ts-port/SKILL.md).
  *
  * Phase 0 scaffolding: the TS client has no game code yet. game.php / gamelobby.php load it
  * BEFORE the legacy bundle when the tsClient switch is on, so the page still runs entirely on the

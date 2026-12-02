@@ -1339,3 +1339,30 @@ Built bundles are committed to git: `UI.bundle.js`, `game.legacy.bundle.js`, `ga
 - Mutations (5): round->floor snap (caught after a set of 89 was added), reposition dropped, readout from the raw value, the map-zoom curve, the `> 0` size guard: all caught.
 - `Any` in the four files unchanged (ShipTooltip 74, PhaseStrategy 119, SystemCard 0, gameOptions 0): the port added none. typecheck and build green; 5,712 tests pass (reactFighterIcon timed out once under full-suite load, passes alone).
 - Browser (game 4312, `?client=ts` vs `legacy`, localStorage only): slider readout 75%, `--tt-scale` 0.75 then 0.66 at zoom 3.4, stored JSON, the system card's zoom 0.75 / 1.05 / 0.6 at 100 / 140 / 80%; identical.
+
+
+## From the retired plan (2026-12-03)
+
+TYPESCRIPT_CLIENT_PLAN.md was retired on 2026-12-03 (the port is essentially done; git history keeps it). Its still-useful tail is kept here.
+
+### Upstream sync log
+
+Record each sync with `master`: the upstream commit merged up to, and which old-client changes were ported.
+
+| Date | Synced to `master` commit | Old-client changes ported |
+|---|---|---|
+| 2026-11-27 | `72ea66069` (branch point) | — |
+| 2026-11-30 | `ba216207c` (53 commits, 18 touching the client) | `officers.js` (a summary text), `savedFleets.js` (lobby notice), `ajaxInterface.js` (`autoComposeCpuFleet`, the lobby's per-slot saveable rule, one points filter), `UI/SelectFromShips.js` and `DeploymentPhaseStrategy.js` (fighters no longer stack in deployment), `UI/fighterMissionPicker.js` (Propagate, stays open after a pick, clear-spot placement), `UI/ShipTooltip.js` (card zoom, profile arcs, OSAT facing, toned colours, base rates). Unported files changed too: `gamelobby.js`, `games.js`, `UI/createGame.js`, three React files. |
+| 2026-12-01 | `af1018d19` (24 commits, 6 touching the client; merged, not rebased: the branch is published) | `gamelobby.js` (`CPU_MISSING_SYSTEMS`: Gravitic Mine and Ion Field Generator added, a comment dropped). Unported: two React files and the React bundle; the legacy bundles regenerated identical to master's (the one merge conflict, in `gamelobby.legacy.bundle.js`, was build output). The lobby comparison tests caught the change before the port (252 failures), pass after; browser: `cpuMissingSystemBlock` on seven blueprints, identical in both modes. |
+| 2026-12-02 | `7f7f700e4` (16 commits, 4 client files; merged, not rebased, no conflicts) | `gameOptions.js` (two `type: "range"` sliders, Ship tooltip size 60-130% and System tooltip size 80-150%: stored numbers clamped and snapped, slider row render, `input` handler), `UI/ShipTooltip.js` (`applyScale`: the player's size x a map-zoom shrink to 80% at zoom 7, written as `--tt-scale` on `<html>`; Movement rows reordered, Ini base/mod last), `PhaseStrategy.js` (`onZoomEvent` calls `ShipTooltip.applyScale(zoom)` first), `UI/reactJs/system/SystemCard.js` (card zoom x `systemCardSize`). The legacy bundles regenerated identical to master's. Tests: shipTooltip and ui (gameOptions) failed before the port; reactSystemCard and phase did not (test gaps, scenarios extended). Browser (game 4312): slider, readout, map-zoom shrink, storage and the system card's zoom identical in both modes. |
+
+### Backlog: separate tracks (not part of the client port)
+
+Decided with the user 2026-11-29. Each is its own piece of work; none blocks the port. (Server-side typing was discussed and is OUT of scope, 2026-11-30: not a backlog item.)
+
+- [ ] **CI.** There is none today. Run `yarn typecheck`, `yarn test` and `yarn build` on every push, and fail if the committed `client-ts/dist/` and legacy bundles differ from a fresh build. Later, also the PHP tests. Since melkorium and the user both work through Claude, an always-read instruction file (`CLAUDE.md`) should also say which checks to run before committing. That's cheap and covers the gap until CI exists.
+
+### Open questions
+- Talk with the other contributors (melkorium and others): are they OK with a `client-ts/` folder, merging early with the switch off, and the system-registry convention for new weapons?
+- Where the class chain for the system-factory fallback comes from: server JSON or a generated map.
+

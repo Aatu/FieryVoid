@@ -1,7 +1,7 @@
 /**
  * A recording stand-in for THREE (and a minimal fake `document` for <canvas>), so rendering code
  * can be compared on DATA - what it builds, sets and calls - never pixels
- * (TYPESCRIPT_CLIENT_PLAN.md section 4). Covers what the ported files use; extend it as more
+ * (.claude/skills/ts-port/SKILL.md section 4). Covers what the ported files use; extend it as more
  * renderer code is ported.
  *
  * Every fake object gets an id in creation order and records its kind and constructor arguments.

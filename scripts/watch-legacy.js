@@ -15,7 +15,7 @@ const clientDir = path.join(rootDir, 'source/public/client');
 const gamePhp = path.join(rootDir, 'source/public/game.php');
 const gameLobbyPhp = path.join(rootDir, 'source/public/gamelobby.php');
 const bundleScript = path.join(rootDir, 'scripts/bundle-legacy.js');
-// Which files the ts-mode bundles leave out (TYPESCRIPT_CLIENT_PLAN.md).
+// Which files the ts-mode bundles leave out (.claude/skills/ts-port/SKILL.md).
 const portedJson = path.join(rootDir, 'source/public/client-ts/ported.json');
 
 let isBuilding = false;

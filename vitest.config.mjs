@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import { jsxInJs, legacyReact } from './scripts/vite-react.mjs';
 
-// Client tests (TYPESCRIPT_CLIENT_PLAN.md section 4). Kept apart from vite.config.mjs so the
+// Client tests (.claude/skills/ts-port/SKILL.md section 4). Kept apart from vite.config.mjs so the
 // legacy UI bundle's library-mode build settings don't leak into the test run.
 export default defineConfig({
     // React comparison tests (Phase 4) import the legacy components (.js with JSX) as

@@ -3,7 +3,7 @@
 // Kept as one object literal with the legacy method names and order, because legacy code calls
 // it as `mathlib.foo(...)` and a few methods use `this`. Globals that are still legacy are read
 // from `window` at call time, never while this module loads (load-order rule in
-// TYPESCRIPT_CLIENT_PLAN.md).
+// .claude/skills/ts-port/SKILL.md).
 import { coordinateConverter } from './lib/coordinateConverter';
 import { Offset } from './model/hexagon/Offset';
 import type { HexCoord, Point } from './types/geometry';

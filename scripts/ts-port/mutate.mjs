@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Saved mutation lists for the comparison tests (TYPESCRIPT_CLIENT_PLAN.md, section 5: the test-dependability
+// Saved mutation lists for the comparison tests (TYPESCRIPT_CLIENT_LOG.md, section 5: the test-dependability
 // audit). One JSON per test file in tests/client/mutations/:
 //
 //   { "test": "tests/client/power.compare.test.ts",

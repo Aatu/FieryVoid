@@ -1,4 +1,4 @@
-// The data entries of a ship's lists, as the server sends them (types track, session 5, TYPESCRIPT_CLIENT_PLAN.md
+// The data entries of a ship's lists, as the server sends them (types track, session 5, TYPESCRIPT_CLIENT_LOG.md
 // Phase 2): fire orders, EW, movement, damage, criticals and power entries. Fields typed from the real data
 // (scripts/ts-port/survey.mjs over every local game) and from what the game-page client reads
 // (scripts/ts-port/harvest.mjs).

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Real-data survey for the types track (TYPESCRIPT_CLIENT_PLAN.md, Phase 2, step 2): the value types seen at each
+// Real-data survey for the types track (TYPESCRIPT_CLIENT_LOG.md, Phase 2, step 2): the value types seen at each
 // field path of the client game data, from dump-gamedata.php's output. Two modes:
 //
 //   ... dump-gamedata.php | node scripts/ts-port/survey.mjs --out survey.json      collect (stdin, one doc per line)

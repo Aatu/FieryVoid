@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Types track session 25 (TYPESCRIPT_CLIENT_PLAN.md, Phase 2): after `apply-types.mjs F.json`, puts `Any` back on the
+// Types track session 25 (TYPESCRIPT_CLIENT_LOG.md, Phase 2): after `apply-types.mjs F.json`, puts `Any` back on the
 // applied annotations the compiler objects to, round after round, until no error names one.
 //
 //   node scripts/ts-port/revert-on-errors.mjs F.json REVERTED.txt

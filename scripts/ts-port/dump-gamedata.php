@@ -1,6 +1,6 @@
 <?php
 /*
- * Types track (TYPESCRIPT_CLIENT_PLAN.md, Phase 2, step 2): prints the client game data JSON of every local game,
+ * Types track (TYPESCRIPT_CLIENT_LOG.md, Phase 2, step 2): prints the client game data JSON of every local game,
  * one JSON document per line, exactly as game.php hands it to the client (Manager::getTacGamedataJSON, so private
  * information is hidden per viewer): once per player in the game and once as a spectator. Read-only: the DBManager
  * runs in test mode (nothing can be committed). Run inside the php container (APCu must be on in the CLI: the server takes an APCu lock, and without it every

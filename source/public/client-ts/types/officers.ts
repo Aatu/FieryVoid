@@ -1,4 +1,4 @@
-// An officer entry (types track, session 22, TYPESCRIPT_CLIENT_PLAN.md Phase 2): one element of `ship.officers`
+// An officer entry (types track, session 22, TYPESCRIPT_CLIENT_LOG.md Phase 2): one element of `ship.officers`
 // (the server's list, Officers::officersForJson) or of officers.listFor's derived lobby list (officers.derivedEntry:
 // `{id, post}`, plus `out`/`how` for a post destroyed before battle). Typed from officers.ts's reads and the local
 // games (186 entries: `id` string and `post` integer always; the rest rare or absent), field kinds from the PHP

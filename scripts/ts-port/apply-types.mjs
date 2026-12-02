@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Applies harvest.mjs --suggest --json output: replaces each listed `Any` annotation with its suggested type and
-// adds the `import type` it needs (types track, TYPESCRIPT_CLIENT_PLAN.md Phase 2; `import type` only until the
+// adds the `import type` it needs (types track, TYPESCRIPT_CLIENT_LOG.md Phase 2; `import type` only until the
 // switch-over). Afterwards run `yarn typecheck` and fix what the compiler reports.
 //
 //   node scripts/ts-port/apply-types.mjs suggestions.json [--only Type,Type] [--dry] [--keep-optional]

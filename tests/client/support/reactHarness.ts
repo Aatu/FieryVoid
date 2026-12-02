@@ -1,5 +1,5 @@
 /**
- * Comparison harness for the React UI (TYPESCRIPT_CLIENT_PLAN.md, Phase 4).
+ * Comparison harness for the React UI (.claude/skills/ts-port/SKILL.md, Phase 4).
  *
  * The legacy component (client/UI/reactJs/*.js, JSX compiled by the fv:jsx-in-js plugin) and its
  * TS port (client-ts/UI/reactJs/*.tsx) are each rendered with react-dom into jsdom, from the same

@@ -14,7 +14,7 @@ const WHY =
     'must only call its parent: the calls-other-parent weapons (PairedLightBoltCannon, PlasmaArray, PlasmaBolt, FusionBomb, ' +
     'SeekerTorp, HvySeekerTorp, LaserCannonLance, NexusParticleBolter, NexusLtEnhPlasmaFtr, NexusSmallXrayLaser, FuserArray) ' +
     'extend a different parent in TS and would silently skip anything else this constructor does. Port the change to those ' +
-    'classes by hand (see TYPESCRIPT_CLIENT_PLAN.md, the classes batches decision table), then update this test.';
+    'classes by hand (see .claude/skills/ts-port/SKILL.md, the classes batches decision table), then update this test.';
 
 // [name, file (without extension, under client/ and client-ts/), the parent its constructor must call]
 const PARENTS: [string, string, string][] = [

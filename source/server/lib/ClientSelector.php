@@ -1,7 +1,7 @@
 <?php
 /**
  * Picks which browser client game.php and gamelobby.php load: the legacy JS client or the
- * TypeScript client in public/client-ts/ (TYPESCRIPT_CLIENT_PLAN.md).
+ * TypeScript client in public/client-ts/ (.claude/skills/ts-port/SKILL.md).
  *
  * One switch, on every server (decided 2026-12-01; there used to be a 'tsClient' feature flag too):
  * the player opts in with ?client=ts on the page URL. The choice is remembered in a cookie, so

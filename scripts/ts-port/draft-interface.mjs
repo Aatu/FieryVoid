@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Drafts a TypeScript interface for the types track (TYPESCRIPT_CLIENT_PLAN.md, Phase 2): the properties the client
+// Drafts a TypeScript interface for the types track (TYPESCRIPT_CLIENT_LOG.md, Phase 2): the properties the client
 // uses (harvest.mjs --props-json) typed from the real data (survey.mjs --out), one row per property, for review.
 //
 //   node scripts/ts-port/draft-interface.mjs NAME props.json survey.json 'root[]' ['root2[]' ...] [--methods FILE.ts]

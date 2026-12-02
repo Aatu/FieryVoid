@@ -1,6 +1,6 @@
 // The data fields of a game-page ship (the methods are on `Ship` in model/ship.ts, which extends this).
 //
-// Types track, session 2 (TYPESCRIPT_CLIENT_PLAN.md Phase 2): the fields the game-page client reads on ship
+// Types track, session 2 (TYPESCRIPT_CLIENT_LOG.md Phase 2): the fields the game-page client reads on ship
 // variables (scripts/ts-port/harvest.mjs, owners `ship`, `shooter`, `targetShip`, ...), typed from the real data
 // (scripts/ts-port/survey.mjs over every local game). A ship on the board is two halves merged by the Ship
 // constructor: the blueprint (`window.staticShips[faction][phpclass]`, the same for every ship of a class) and the

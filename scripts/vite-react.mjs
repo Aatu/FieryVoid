@@ -1,4 +1,4 @@
-// Vite plugins shared by the React builds and the client tests (TYPESCRIPT_CLIENT_PLAN.md, Phase 4).
+// Vite plugins shared by the React builds and the client tests (.claude/skills/ts-port/SKILL.md, Phase 4).
 //
 // jsxInJs: FV's legacy React files are .js with JSX inside. Vite 8 reads .js as plain JavaScript,
 // so this compiles their JSX first (it used to live in vite.config.mjs alone).

@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import path from 'path';
 
-// Build for the TypeScript client (TYPESCRIPT_CLIENT_PLAN.md). Separate from vite.config.mjs,
+// Build for the TypeScript client (.claude/skills/ts-port/SKILL.md). Separate from vite.config.mjs,
 // which builds the legacy React UI bundle in UMD library mode.
 //
 // Output is plain ES modules, one per page, loaded with <script type="module"> by game.php and

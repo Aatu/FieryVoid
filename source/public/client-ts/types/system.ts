@@ -1,7 +1,7 @@
 // The data fields of a ship system, a weapon and a fighter craft (the interfaces with methods are in
 // model/shipSystem.ts, which extend these).
 //
-// Types track, session 4 (TYPESCRIPT_CLIENT_PLAN.md Phase 2): the fields the game-page client reads on system-,
+// Types track, session 4 (TYPESCRIPT_CLIENT_LOG.md Phase 2): the fields the game-page client reads on system-,
 // weapon- and craft-named variables (scripts/ts-port/harvest.mjs), typed from the real data (survey.mjs over every
 // local game: ships' and blueprints' `systems[]`, and a flight's craft and their systems). Like a ship, a system
 // is the blueprint's system with the server's per-system JSON over it (SystemFactory), so a field is required when

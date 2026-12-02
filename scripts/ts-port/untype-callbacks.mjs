@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Types track session 20 (TYPESCRIPT_CLIENT_PLAN.md, Phase 2): drop `: Any` from callback parameters where
+// Types track session 20 (TYPESCRIPT_CLIENT_LOG.md, Phase 2): drop `: Any` from callback parameters where
 // TypeScript infers a real type from the receiver (`gamedata.ships.forEach(function (ship: Any) ...)`).
 //
 //   node scripts/ts-port/untype-callbacks.mjs [--dry] [--files a.ts,b.ts] [--report FILE]

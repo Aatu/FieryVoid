@@ -1,4 +1,4 @@
-// The pre-battle damage payload (types track, session 19, TYPESCRIPT_CLIENT_PLAN.md Phase 2): `ship.preBattleDamage`,
+// The pre-battle damage payload (types track, session 19, TYPESCRIPT_CLIENT_LOG.md Phase 2): `ship.preBattleDamage`,
 // what battleDamage.ts reads and writes, plus the per-class critical catalogue it fetches (systemCriticals.php).
 // PHP twin: source/server/model/PreBattleDamage.php (wire format in its header). Typed from battleDamage.ts and its
 // callers and from the local saved fleets (Manager::loadSavedFleet over every tac_saved_list with damage: lists 65,

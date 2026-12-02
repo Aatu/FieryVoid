@@ -1,7 +1,7 @@
 /**
  * Runs real legacy client files (source/public/client) in an isolated sandbox, the way the page
  * runs them: classic scripts sharing one global object that is also `window`.
- * TYPESCRIPT_CLIENT_PLAN.md section 4: the legacy code is the reference the TS port must match.
+ * .claude/skills/ts-port/SKILL.md section 4: the legacy code is the reference the TS port must match.
  */
 import fs from 'node:fs';
 import path from 'node:path';

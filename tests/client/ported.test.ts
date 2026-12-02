@@ -1,5 +1,5 @@
 /**
- * Keeps client-ts/ported.json honest (TYPESCRIPT_CLIENT_PLAN.md, incremental swapping):
+ * Keeps client-ts/ported.json honest (.claude/skills/ts-port/SKILL.md, incremental swapping):
  * - every listed file is really loaded by that page (not just mentioned in a commented-out tag)
  * - the list follows the page's script order, so load-time effects keep their order
  * - every listed file defines exactly the globals listed for it

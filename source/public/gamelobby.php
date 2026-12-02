@@ -8,7 +8,7 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"] == false){
     exit;
 }
 
-// Legacy or TypeScript client (TYPESCRIPT_CLIENT_PLAN.md). Decided before any output: it may set a cookie.
+// Legacy or TypeScript client (.claude/skills/ts-port/SKILL.md). Decided before any output: it may set a cookie.
 require_once dirname(__DIR__) . '/server/lib/ClientSelector.php';
 $useTsClient = ClientSelector::useTsClient($_SESSION["user"]);
 
@@ -192,7 +192,7 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 		<?php if (!$debug): ?>
 		<link rel="preload" href="<?php echo AssetLoader::getAssetUrl(ClientSelector::legacyBundle('lobby', $useTsClient)); ?>" as="script">
 		<?php endif; ?>
-		<?php if (!$useTsClient): // the TS client builds the React UI into its own entry (TYPESCRIPT_CLIENT_PLAN.md, Phase 4) ?>
+		<?php if (!$useTsClient): // the TS client builds the React UI into its own entry (.claude/skills/ts-port/SKILL.md, Phase 4) ?>
 		<link rel="preload" href="<?php echo AssetLoader::getAssetUrl('client/UI/reactJs/UI.bundle.js'); ?>" as="script">
 		<?php endif; ?>
 
@@ -221,7 +221,7 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
         <script src="<?php echo AssetLoader::getAssetUrl('client/lib/jquery-ui-1.14.2.min.js'); ?>"></script>
         <!-- React UI bundle (ship window + system info) — ship-window redesign Stage 3.
              AssetLoader tag, so bundle-legacy.js skips it (same as game.php). -->
-        <?php if (!$useTsClient): // the TS client builds the React UI into its own entry (TYPESCRIPT_CLIENT_PLAN.md, Phase 4) ?>
+        <?php if (!$useTsClient): // the TS client builds the React UI into its own entry (.claude/skills/ts-port/SKILL.md, Phase 4) ?>
         <script defer src="<?php echo AssetLoader::getAssetUrl('client/UI/reactJs/UI.bundle.js'); ?>"></script>
         <?php endif; ?>
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -237,7 +237,7 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
 <!--		<script src="client/helper.js"></script>-->
     <!--		<script src="client/helper.js"></script>-->
     <?php if ($useTsClient): ?>
-    <!-- TypeScript client (TYPESCRIPT_CLIENT_PLAN.md). A module script runs in document order with
+    <!-- TypeScript client (.claude/skills/ts-port/SKILL.md). A module script runs in document order with
          the deferred legacy bundle, so it runs first. In ?debug mode the lobby's legacy scripts are
          plain synchronous scripts, which run before any module script. -->
     <script type="module" src="<?php echo AssetLoader::getAssetUrl('client-ts/dist/lobby.js'); ?>"></script>

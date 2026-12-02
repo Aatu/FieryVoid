@@ -91,7 +91,7 @@ export function createRecorder(log: unknown[], answers: Record<string, unknown> 
     return make;
 }
 
-// ── Boundary and strict comparison (the test-dependability audit, TYPESCRIPT_CLIENT_PLAN.md section 5) ──
+// ── Boundary and strict comparison (the test-dependability audit, .claude/skills/ts-port/SKILL.md section 5) ──
 //
 // Worlds still RECORD every call (guards keep counting queries); a policy decides what is COMPARED.
 // - strict: the whole log, entry by entry (today's behaviour; areas still ported 1:1).

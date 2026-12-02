@@ -1,5 +1,5 @@
 /**
- * Keeps the React swap honest (scripts/vite-react.mjs, TYPESCRIPT_CLIENT_PLAN.md Phase 4): in the TS
+ * Keeps the React swap honest (scripts/vite-react.mjs, .claude/skills/ts-port/SKILL.md Phase 4): in the TS
  * build a legacy React file is replaced by its twin in client-ts/UI/reactJs/, found by path alone.
  * - every TS file there twins a legacy file at the same path (a typo would silently never swap in);
  * - no ported file still imports a sibling through `legacyReact/...` once that sibling is ported.

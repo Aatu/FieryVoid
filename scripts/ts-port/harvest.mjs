@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Usage harvest for the types track (TYPESCRIPT_CLIENT_PLAN.md, Phase 2): which properties the ported client
+// Usage harvest for the types track (TYPESCRIPT_CLIENT_LOG.md, Phase 2): which properties the ported client
 // reads, writes and calls on variables with given names, grouped by page (game / lobby / both), with how those
 // variables are declared. Syntax only (rolldown's oxc parser; TypeScript 7 has no JS compiler API).
 //

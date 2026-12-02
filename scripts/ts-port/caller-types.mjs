@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Types track session 25 (TYPESCRIPT_CLIENT_PLAN.md, Phase 2): type `Any` parameters from the argument types their
+// Types track session 25 (TYPESCRIPT_CLIENT_LOG.md, Phase 2): type `Any` parameters from the argument types their
 // TypeScript callers pass.
 //
 //   node scripts/ts-port/caller-types.mjs OUT.json [--report FILE] [--any-args FILE] [--files a.ts,b.ts] [--names RE]
