@@ -146,3 +146,10 @@ export function entriesNewestFirst<L>(list: L): Array<[number, ElementOf<L>]> {
 export function valueAt<C>(container: C, key: number | string): ValuesOf<NonNullable<C>> {
     return (container as unknown as Record<string, ValuesOf<NonNullable<C>>>)[key as string] as ValuesOf<NonNullable<C>>;
 }
+
+/** A count by key from a class-name count map (`allocatedAA`, `availableSpec`, ...: PHP `[]` when empty, an object of
+ *  numbers by weapon class / specialist name otherwise): what `map[key]` returned. TYPE-ODDITY: undefined for a key the
+ *  map lacks (legacy compares or adds it without a guard: undefined > 0 is false, undefined + 1 is NaN). */
+export function countOf(map: Record<string, number>, key: string): number {
+    return map[key] as number;
+}

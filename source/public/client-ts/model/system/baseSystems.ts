@@ -6,12 +6,12 @@
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 
-import type { ShipSystemData, WeaponData } from '../../types/system';
+import type { BayShipOrder, HangarLaunchOrder, LcvShipOrder, PendingFlightOrder, PendingLcvDockOrder, ShipSystemData, WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship, ShipBlueprint } from '../ship';
 import type { Fighter, ShipSystem, SystemHost, Weapon } from '../shipSystem';
 import type { FireOrder, MovementEntry } from '../../types/entries';
-import { getSystemArray, getSystemAt, valuesOf } from '../accessors';
+import { countOf, getSystemArray, getSystemAt, valuesOf } from '../accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -112,7 +112,7 @@ export function createBaseSystemsClasses(target: Window) {
     legacyPrototype(AntiquatedScanner, ['constructor', 'hasMaxBoost']);
 
     class ElintScanner extends Scanner {
-        declare jealousElintTurn: Any;
+        declare jealousElintTurn?: number | null; // client-set (designateJealous / standDownJealous)
         declare static getJealousArray: Any;
         declare static getFleetShips: Any;
         declare static getJealousQuota: Any;
@@ -253,7 +253,7 @@ export function createBaseSystemsClasses(target: Window) {
     //isScanner() stays true; the distinct class exists because createSystemFromJson does new window[Name].
     class ChameleonSensors extends ElintScanner {
         declare hasDisguise?: boolean;
-        declare revealedTeams: Any;
+        declare revealedTeams?: number[]; // team ids; guarded by Array.isArray
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	//Opt-in flag read by reactJs/system/SystemActivation.js: render the Disguise / Drop Disguise
@@ -393,8 +393,8 @@ export function createBaseSystemsClasses(target: Window) {
 
 
     class CnC extends target.ShipSystem {
-        declare commandNodeSwap: Any;
-        declare commandNodeTurn: Any;
+        declare commandNodeSwap?: number | string | null; // a ship id (client-set)
+        declare commandNodeTurn?: number | null; // client-set
         declare marines?: number;
         declare static getTriadNode: Any;
         declare static canEditCommandNode: Any;
@@ -853,10 +853,10 @@ export function createBaseSystemsClasses(target: Window) {
         declare hangarUsageHidden?: boolean;
         declare marinePoolCapacity?: number;
         declare marinePoolSpent: number;
-        declare pendingBayShipDockOrder: Any;
-        declare pendingBayShipLaunchOrder: Any;
-        declare pendingDockOrder: Any;
-        declare pendingLaunchOrder: Any;
+        declare pendingBayShipDockOrder?: BayShipOrder[] | null; // server: null when none (hydrated into pendingBayShipDockOrders)
+        declare pendingBayShipLaunchOrder?: BayShipOrder[] | null; // server: null when none
+        declare pendingDockOrder?: PendingFlightOrder[] | null; // server: null when none
+        declare pendingLaunchOrder?: HangarLaunchOrder[] | null; // server: null when none
         declare reloadPoolCapacity?: number;
         declare reloadPoolSpent: number;
         constructor(json: ShipSystemData, ship: Ship) {
@@ -1584,8 +1584,8 @@ export function createBaseSystemsClasses(target: Window) {
     // the dock/launch UI gates on (parallel to isCatapult / isRail).
     class DockingCollar extends Hangar {
         declare hangarUsageHidden?: boolean;
-        declare pendingLcvDockOrder: Any;
-        declare pendingLcvLaunchOrder: Any;
+        declare pendingLcvDockOrder?: PendingLcvDockOrder[] | null; // server: null when none
+        declare pendingLcvLaunchOrder?: LcvShipOrder[] | null; // server: null when none
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.isLCVRail = true;
@@ -1710,7 +1710,7 @@ export function createBaseSystemsClasses(target: Window) {
        Defined AFTER shipSystem.js in game.php / gamelobby.php script order, which is what makes
        Weapon.prototype available at eval time here. */
     class JumpEngine extends target.Weapon {
-        declare abductionLastHold: Any;
+        declare abductionLastHold?: { level: number; targetid: number; turn: number } | null;
         declare advancedCharging?: boolean;
         declare chargeBoostMax?: number;
         declare extraDimensional?: boolean;
@@ -2916,8 +2916,8 @@ export function createBaseSystemsClasses(target: Window) {
     legacyPrototype(Jammer, ['constructor']);
 
     class Stealth extends target.ShipSystem {
-        declare detected: Any;
-        declare detectedNew: Any;
+        declare detected?: boolean | number[]; // TYPE-ODDITY: a boolean on these, a team-id list on mines (the data has both)
+        declare detectedNew?: number[]; // team ids
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
@@ -2927,7 +2927,7 @@ export function createBaseSystemsClasses(target: Window) {
         	//if (ship.team === gamedata.getPlayerTeam()) return true; // Friendly ships are always visible
         	if (this.detected === true) return true; // Fallback support for boolean
         	let myTeam = window.gamedata.getPlayerTeam();
-        	if (Array.isArray(this.detectedNew) && this.detectedNew.includes(myTeam)) return true; // Already detected by our team.
+        	if (Array.isArray(this.detectedNew) && this.detectedNew.includes(myTeam as number)) return true; // Already detected by our team.
 
         	// If the ship used offensive or ELINT EW, it is revealed
         	const usedEW = legacyBareGlobal('ew').getAllEWExceptDEW(ship); //Has used any EW abilities except DEW?
@@ -3020,8 +3020,8 @@ export function createBaseSystemsClasses(target: Window) {
     legacyPrototype(Stealth, ['constructor', 'isDetectedStealth']);
 
     class MineStealth extends target.ShipSystem {
-        declare detected: Any;
-        declare revealInfo: Any;
+        declare detected?: boolean | number[]; // TYPE-ODDITY: a team-id list, or a boolean (legacy fallback)
+        declare revealInfo?: boolean | number[]; // TYPE-ODDITY: a team-id list, or true (legacy fallback)
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
@@ -3037,7 +3037,7 @@ export function createBaseSystemsClasses(target: Window) {
         	if (window.gamedata.gamephase == -1 && window.gamedata.turn == 1) return true;  //Do not hide in Turn 1 Deployment Phase.          
         	let myTeam = window.gamedata.getPlayerTeam();
         	if (Array.isArray(this.detected)) {
-        		if (this.detected.includes(myTeam)) return true;
+        		if (this.detected.includes(myTeam as number)) return true; // myTeam: undefined for a spectator (includes then finds nothing)
         	} //else if (this.detected === true) {
         	//return true; //Already detected (legacy/fallback).
         	//}
@@ -3076,7 +3076,7 @@ export function createBaseSystemsClasses(target: Window) {
         	if (ship.team === myTeam) return true;
 
         	if (Array.isArray(this.revealInfo)) {
-        		if (this.revealInfo.includes(myTeam)) return true;
+        		if (this.revealInfo.includes(myTeam as number)) return true; // myTeam: undefined for a spectator (includes then finds nothing)
         	} else if (this.revealInfo === true) {
         		return true; // Legacy fallback
         	}
@@ -3177,10 +3177,10 @@ export function createBaseSystemsClasses(target: Window) {
         declare AApreallocated: number;
         declare AApreallocated_used: number;
         declare AAtotal_used: number;
-        declare allocatedAA: Any; // Record<string, number> by data (count by class name; [] when empty): its index reads by currClass need an accessor first
-        declare availableAA: Any; // Record<string, number> by data (count by class name; [] when empty): its index reads by currClass need an accessor first
+        declare allocatedAA: Record<string, number>; // count by class name ([] when empty): index reads cast, not countOf (no test covers this class: holes 31)
+        declare availableAA: Record<string, number>; // count by class name ([] when empty): index reads cast (see allocatedAA)
         declare currClass: string; // TYPE-ODDITY: undefined after next/prevCurrClass when the current class is not among the keys (classes[-1]); it then indexes the "undefined" key, as legacy
-        declare currchangedAA: Any; // Record<string, number> by data (count by class name; [] when empty): its index reads by currClass need an accessor first
+        declare currchangedAA: Record<string, number>; // count by class name ([] when empty): index reads cast (see allocatedAA)
         declare pressignedReset: boolean;
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
@@ -3264,13 +3264,13 @@ export function createBaseSystemsClasses(target: Window) {
         	if (this.AAtotal_used >= this.AAtotal) return false;
 
         	//how many are allocated?
-        	let allocated = this.allocatedAA[this.currClass];
+        	let allocated = (this.allocatedAA[this.currClass] as number);
         	//how many are allowed?
         	let allowed = this.AApertype;
         	if (allocated >= allowed) return false; //full allowance for this damage type filled
 
         	//availability for this dmg type remaining - or preallocated points remaining? (eg. false if both are full)
-        	let available = this.availableAA[this.currClass];
+        	let available = (this.availableAA[this.currClass] as number);
         	if ((this.AApreallocated <= this.AApreallocated_used) //preallocated pool filled
         		&& (available <= allocated) //pool for this damage type filled
         	) {
@@ -3283,7 +3283,7 @@ export function createBaseSystemsClasses(target: Window) {
         canDecrease() { //can decrease if something was increased
         	this.getCurrClass();
         	if (this.currClass == '') return false; //this would mean there are no damage classes whatsover!
-        	if (this.currchangedAA[this.currClass] > 0) return true;
+        	if ((this.currchangedAA[this.currClass] as number) > 0) return true;
         	return false;
         }
 
@@ -3293,18 +3293,18 @@ export function createBaseSystemsClasses(target: Window) {
         	//if preallocated are available - use them
         	if (this.AApreallocated > this.AApreallocated_used) {
         		this.AApreallocated_used++;
-        		this.allocatedAA[this.currClass]++;
-        		this.availableAA[this.currClass]++; //preallocated assignment increases availability as well
-        		if (this.currchangedAA[this.currClass] > 0) {
-        			this.currchangedAA[this.currClass]++;
+        		(this.allocatedAA[this.currClass] as number)++;
+        		(this.availableAA[this.currClass] as number)++; //preallocated assignment increases availability as well
+        		if ((this.currchangedAA[this.currClass] as number) > 0) {
+        			(this.currchangedAA[this.currClass] as number)++;
         		} else {
         			this.currchangedAA[this.currClass] = 1;
         		}
         		this.AAtotal_used++;
-        	} else if (this.allocatedAA[this.currClass] < this.availableAA[this.currClass]) { //else use regular pool 
-        		this.allocatedAA[this.currClass]++;
-        		if (this.currchangedAA[this.currClass] > 0) {
-        			this.currchangedAA[this.currClass]++;
+        	} else if ((this.allocatedAA[this.currClass] as number) < (this.availableAA[this.currClass] as number)) { //else use regular pool 
+        		(this.allocatedAA[this.currClass] as number)++;
+        		if ((this.currchangedAA[this.currClass] as number) > 0) {
+        			(this.currchangedAA[this.currClass] as number)++;
         		} else {
         			this.currchangedAA[this.currClass] = 1;
         		}
@@ -3318,18 +3318,18 @@ export function createBaseSystemsClasses(target: Window) {
         	if (this.currClass == '') return false; //this would mean there are no damage classes whatsover!
         	//in first turn use preallocated points, later regular pool
         	let ship = this.ship;
-        	if (this.currchangedAA[this.currClass] > 0) {
+        	if ((this.currchangedAA[this.currClass] as number) > 0) {
         		if (window.gamedata.turn == window.shipManager.getTurnDeployed(ship)) {
         			if (this.AApreallocated_used > 0) {
         				this.AApreallocated_used--;
-        				this.currchangedAA[this.currClass]--;
-        				this.allocatedAA[this.currClass]--;
-        				this.availableAA[this.currClass]--;
+        				(this.currchangedAA[this.currClass] as number)--;
+        				(this.allocatedAA[this.currClass] as number)--;
+        				(this.availableAA[this.currClass] as number)--;
         				this.AAtotal_used--;
         			}
         		} else {
-        			this.currchangedAA[this.currClass]--;
-        			this.allocatedAA[this.currClass]--;
+        			(this.currchangedAA[this.currClass] as number)--;
+        			(this.allocatedAA[this.currClass] as number)--;
         			this.AAtotal_used--;
         		}
         	}
@@ -3357,7 +3357,7 @@ export function createBaseSystemsClasses(target: Window) {
 
         canPropagate() { //can propagate if set to >0
         	if (this.currClass == '') return false; //this would mean there are no damage classes whatsover!
-        	if (this.allocatedAA[this.currClass] > 0) return true;
+        	if ((this.allocatedAA[this.currClass] as number) > 0) return true;
         	return false;
         }
 
@@ -3390,7 +3390,7 @@ export function createBaseSystemsClasses(target: Window) {
         	let currType = '';
         	for (let i = 0; i < dmgClasses.length; i++) {
         		currType = dmgClasses[i] as string;
-        		for (let j = 0; j < this.currchangedAA[currType]; j++) this.individualNotesTransfer.push(currType);
+        		for (let j = 0; j < (this.currchangedAA[currType] as number); j++) this.individualNotesTransfer.push(currType);
         	}
         	return true;
         }
@@ -3413,7 +3413,7 @@ export function createBaseSystemsClasses(target: Window) {
 
         	//always include types we already allocated or changed this turn (player must keep seeing them)
         	for (let t in this.allocatedAA) {
-        		if (this.allocatedAA[t] > 0) relevantTypes[t] = true;
+        		if ((this.allocatedAA[t] as number) > 0) relevantTypes[t] = true;
         	}
         	for (let c in this.currchangedAA) {
         		if (this.currchangedAA[c] !== 0) relevantTypes[c] = true;
@@ -3483,10 +3483,10 @@ export function createBaseSystemsClasses(target: Window) {
     class HyachComputer extends target.ShipSystem {
         declare BFCPpertype: number;
         declare BFCPtotal_used: number;
-        declare allocatedBFCP: Any; // Record<string, number> by data (count by class name; [] when empty): its index reads by currClass need an accessor first
+        declare allocatedBFCP: Record<string, number>; // count by class name ([] when empty): index reads through countOf
         declare currClass: string; // TYPE-ODDITY: undefined after next/prevCurrClass when the current class is not among the keys (classes[-1]); it then indexes the "undefined" key, as legacy
-        declare ioBFCP: Any;
-        declare lockedBFCP: Any;
+        declare ioBFCP?: Record<string, number>; // count by class name, like allocatedBFCP
+        declare lockedBFCP: Record<string, number>; // count by class name; set in the constructor
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.allocatedBFCP = Object.assign({}, this.allocatedBFCP);
@@ -3542,7 +3542,7 @@ export function createBaseSystemsClasses(target: Window) {
         	if (this.BFCPtotal_used >= (this.output)) return false; //Is the number of BFCP points used more than possible by this HC?	
 
         	//how many are allocated?
-        	let allocated = this.allocatedBFCP[this.currClass];
+        	let allocated = countOf(this.allocatedBFCP, this.currClass);
         	//how many are allowed?
         	let allowed = this.BFCPpertype;
         	if (allocated >= allowed) return false; //full allowance for this FC type filled	
@@ -3561,10 +3561,10 @@ export function createBaseSystemsClasses(target: Window) {
         	if (window.gamedata.gamephase === 3) { //Stage 26: in the Firing phase only what may move there - with a held point, only that point
         		let mode = this.firingMode();
         		if (!mode) return false;
-        		if (mode === 'hold') return this.allocatedBFCP[this.currClass] > (this.lockedBFCP[this.currClass] || 0);
+        		if (mode === 'hold') return countOf(this.allocatedBFCP, this.currClass) > (this.lockedBFCP[this.currClass] || 0);
         	}
 
-        	if (this.allocatedBFCP[this.currClass] > 0) return true;
+        	if (countOf(this.allocatedBFCP, this.currClass) > 0) return true;
         	return false;
         }
 
@@ -3572,8 +3572,8 @@ export function createBaseSystemsClasses(target: Window) {
         	this.getCurrClass();
         	if (this.currClass == '') return false; //this would mean there are no FC classes whatsover! Should never happen.
 
-        	if (this.allocatedBFCP[this.currClass] < this.BFCPpertype) { //else use regular pool 
-        		this.allocatedBFCP[this.currClass]++;
+        	if (countOf(this.allocatedBFCP, this.currClass) < this.BFCPpertype) { //else use regular pool 
+        		(this.allocatedBFCP[this.currClass] as number)++;
 
         		this.BFCPtotal_used++;
         	}
@@ -3584,9 +3584,9 @@ export function createBaseSystemsClasses(target: Window) {
         	this.getCurrClass();
         	if (this.currClass == '') return false; //this would mean there are no FC classes whatsover!
         	//Decrease could be in current turn, or from previous turn allocation.
-        	if (this.allocatedBFCP[this.currClass] > 0) {
+        	if (countOf(this.allocatedBFCP, this.currClass) > 0) {
 
-        		this.allocatedBFCP[this.currClass]--;
+        		(this.allocatedBFCP[this.currClass] as number)--;
         		this.BFCPtotal_used--;
         	}
         	this.refreshData();
@@ -3609,7 +3609,7 @@ export function createBaseSystemsClasses(target: Window) {
 
         canPropagate() { //can propagate if set to >0
         	if (this.currClass == '') return false; //this would mean there are no FC classes whatsover!
-        	if (this.allocatedBFCP[this.currClass] > 0) return true;
+        	if (countOf(this.allocatedBFCP, this.currClass) > 0) return true;
         	return false;
         }
 
@@ -3653,7 +3653,7 @@ export function createBaseSystemsClasses(target: Window) {
         	let currType = '';
         	for (let i = 0; i < FCCategories.length; i++) {
         		currType = FCCategories[i] as string;
-        		for (let j = 0; j < this.allocatedBFCP[currType]; j++) this.individualNotesTransfer.push(currType); //Passes a equal number of currType notes as the value of each FC Type in allocatedBFCP
+        		for (let j = 0; j < countOf(this.allocatedBFCP, currType); j++) this.individualNotesTransfer.push(currType); //Passes a equal number of currType notes as the value of each FC Type in allocatedBFCP
         	}
         	return true;
         }
@@ -3721,15 +3721,15 @@ export function createBaseSystemsClasses(target: Window) {
 
 
     class HyachSpecialists extends target.ShipSystem {
-        declare allSpec: Any; // Record<string, number> by data (count by class name; [] when empty): its index reads by currClass need an accessor first
-        declare allocatedSpec: Any; // Record<string, number> by data (count by class name; [] when empty): its index reads by currClass need an accessor first
-        declare availableSpec: Any; // Record<string, number> by data (count by class name; [] when empty): its index reads by currClass need an accessor first
-        declare currAllocatedSpec: Any;
-        declare currSelectedSpec: Any;
-        declare specAllocatedCount: Any; // Record<string, number> by data (count by class name; [] when empty): its index reads by currClass need an accessor first
+        declare allSpec: Record<string, number>; // count by class name ([] when empty): index reads through countOf
+        declare allocatedSpec: Record<string, number>; // count by class name ([] when empty): index reads through countOf
+        declare availableSpec: Record<string, number>; // count by class name ([] when empty): index reads through countOf
+        declare currAllocatedSpec: Record<string, string>; // 'allocated' or '' by specialist name ([] when empty)
+        declare currSelectedSpec: Record<string, string>; // 'selected' or '' by specialist name ([] when empty)
+        declare specAllocatedCount: Record<string, number>; // count by class name ([] when empty): index reads through countOf
         declare specCurrClass: string;
-        declare specDecreased: Any;
-        declare specIncreased: Any;
+        declare specDecreased: Record<string, boolean>; // by specialist name ([] when empty)
+        declare specIncreased: Record<string, boolean>; // by specialist name ([] when empty)
         declare specPertype: number;
         declare specTotal: number;
         declare specTotal_used: number;
@@ -3832,7 +3832,7 @@ export function createBaseSystemsClasses(target: Window) {
         	let totalSpecSelected: Any = Object.values(this.availableSpec).reduce((accumulator: Any, currentValue: Any) => accumulator + currentValue, 0);
         	if (totalSpecSelected >= this.specTotal) return false;
 
-        	let selected = this.availableSpec[this.specCurrClass];//0 or 1			
+        	let selected = countOf(this.availableSpec, this.specCurrClass);//0 or 1			
         	//how many are allowed?
         	let allowed = this.specPertype;	//Always 1.		
         	if (selected >= allowed) return false; //full allowance for this damage type filled			
@@ -3862,7 +3862,7 @@ export function createBaseSystemsClasses(target: Window) {
 
         	//total pool of Specialists used?
         	if (!reuse && !this.availableSpec[this.specCurrClass]) return false; //Not selected, can't increase or decrease on Turn 1.
-        	if (!reuse && this.availableSpec[this.specCurrClass] < 1) return false; //Not selected, can't increase or decrease on Turn 1.
+        	if (!reuse && countOf(this.availableSpec, this.specCurrClass) < 1) return false; //Not selected, can't increase or decrease on Turn 1.
 
         	if (window.gamedata.gamephase !== 1 &&
         		(this.specCurrClass == 'Power' ||
@@ -3878,12 +3878,12 @@ export function createBaseSystemsClasses(target: Window) {
 
 
         	//Has it been allocated?
-        	let allocatedThisTurn = this.specAllocatedCount[this.specCurrClass];//0 or 1
+        	let allocatedThisTurn = countOf(this.specAllocatedCount, this.specCurrClass);//0 or 1
         	if (reuse) return !(allocatedThisTurn > 0); //Stage 26: its first use was an earlier turn - only this turn's counts
         	let allocatedPreviousTurns = 0;
-        	if (this.allocatedSpec && this.allocatedSpec[this.specCurrClass] !== undefined && this.allocatedSpec[this.specCurrClass] !== null && this.allocatedSpec[this.specCurrClass] !== "") {
+        	if (this.allocatedSpec && countOf(this.allocatedSpec, this.specCurrClass) !== undefined && countOf(this.allocatedSpec, this.specCurrClass) !== null && (countOf(this.allocatedSpec, this.specCurrClass) as unknown) !== "") { // TYPE-ODDITY: the data holds numbers only; the "" check is a legacy guard
         		// allocatedSpec is not null, we can use it here
-        		allocatedPreviousTurns = this.allocatedSpec[this.specCurrClass]; //0 or 1 (legacy re-declared the outer `var` here: one variable, shadows.py)
+        		allocatedPreviousTurns = countOf(this.allocatedSpec, this.specCurrClass); //0 or 1 (legacy re-declared the outer `var` here: one variable, shadows.py)
         	}
         	let allocated = allocatedThisTurn + allocatedPreviousTurns;	//Should still only ever be 0 or 1!						
         	let allowed = this.specPertype;	//Always 1
@@ -3898,9 +3898,9 @@ export function createBaseSystemsClasses(target: Window) {
         	if (this.specCurrClass == '') return false; //this would mean there are no Specialists whatsover!
         	let reuse = window.officers ? window.officers.specialistReusable(this.ship, this, this.specCurrClass) : false; //Stage 26: a second use, cancelled
         	if (!reuse && !this.availableSpec[this.specCurrClass]) return false; //Not selected, can't increase or decrease on Turn 1.
-        	if (!reuse && this.availableSpec[this.specCurrClass] < 1) return false; //Not selected, can't increase or decrease on Turn 1.
+        	if (!reuse && countOf(this.availableSpec, this.specCurrClass) < 1) return false; //Not selected, can't increase or decrease on Turn 1.
 
-        	if (this.specAllocatedCount[this.specCurrClass] > 0) return true;	//If it's been increased, you can decrease.
+        	if (countOf(this.specAllocatedCount, this.specCurrClass) > 0) return true;	//If it's been increased, you can decrease.
 
         	return false;
         }
@@ -4241,13 +4241,13 @@ export function createBaseSystemsClasses(target: Window) {
         		entryName = ' - ' + currType;
 
         		if (!this.specAllocatedCount[currType]) this.specAllocatedCount[currType] = 0; //Will show 1 if selected but not used, 0 if selected and used.
-        		this.data[entryName] = Math.max(0, this.availableSpec[currType] - this.specAllocatedCount[currType]);
+        		this.data[entryName] = Math.max(0, countOf(this.availableSpec, currType) - countOf(this.specAllocatedCount, currType));
 
         		if (this.availableSpec[currType] == 0 && (window.gamedata.turn == window.shipManager.getTurnPlaced(ship)) && window.gamedata.gamephase == -1) { //This way it's removed form list on Turn 1 whenever it's deselected.
         			delete this.data[entryName];
         		}
 
-        		if (this.specAllocatedCount[currType] > 0) { //add entry showing which Specialists are being used this turn.
+        		if (countOf(this.specAllocatedCount, currType) > 0) { //add entry showing which Specialists are being used this turn.
         			usedList.push(currType);
         		}
         	}
@@ -4385,7 +4385,7 @@ export function createBaseSystemsClasses(target: Window) {
         declare currentlyDisplayedSystem: number;
         declare outputDisplay: string | number;
         declare outputDoubled?: boolean;
-        declare priorityChanges: Any;
+        declare priorityChanges: Record<string, number>; // priority by system id ([] when empty)
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.data = Object.assign({}, this.data);
@@ -4821,8 +4821,8 @@ export function createBaseSystemsClasses(target: Window) {
     class ThirdspaceShieldGenerator extends target.ShipSystem {
         declare outputDisplay: string | number;
         declare presetCurrClass: string;
-        declare shieldPresets: Any;
-        declare totalOutput: Any;
+        declare shieldPresets: string[];
+        declare totalOutput: number; // client-set
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.data = Object.assign({}, this.data);
@@ -4877,7 +4877,7 @@ export function createBaseSystemsClasses(target: Window) {
         	if (this.presetCurrClass == '') {
         		let classes = this.shieldPresets; //
         		if (classes.length > 0) {
-        			this.presetCurrClass = classes[0];
+        			this.presetCurrClass = classes[0] as string; // after the length check
         		}
         	}
         	return this.presetCurrClass;
@@ -4895,7 +4895,7 @@ export function createBaseSystemsClasses(target: Window) {
         		}
         	}
         	if (currId >= classes.length) currId = 0;
-        	this.presetCurrClass = classes[currId];
+        	this.presetCurrClass = classes[currId] as string; // TYPE-ODDITY: undefined when the current preset is not in the list (classes[-1]), as legacy
         	return this.presetCurrClass;
         }
 
@@ -4913,7 +4913,7 @@ export function createBaseSystemsClasses(target: Window) {
         	}
 
         	if (currId < 0) currId = classes.length - 1;
-        	this.presetCurrClass = classes[currId];
+        	this.presetCurrClass = classes[currId] as string; // TYPE-ODDITY: undefined only for an empty preset list
 
 
         	return this.presetCurrClass;
@@ -5534,12 +5534,12 @@ export function createBaseSystemsClasses(target: Window) {
 
 
     class MineControllerDEW extends target.ShipSystem {
-        declare FCRefreshed: Any;
+        declare FCRefreshed?: boolean; // client-set
         declare allocatedRanges: Any;
         declare currClass: string; // TYPE-ODDITY: undefined after next/prevCurrClass when the current class is not among the keys (classes[-1]); it then indexes the "undefined" key, as legacy
-        declare currWeaponId: Any;
+        declare currWeaponId?: number | string | null; // a weapon id (client-set)
         declare multiTargetEnabled: boolean;
-        declare validTargets: Any;
+        declare validTargets?: string[] | null;
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.allocatedRanges = Object.assign({}, this.allocatedRanges);
@@ -5935,7 +5935,7 @@ export function createBaseSystemsClasses(target: Window) {
 
     // GTS_Triad
     class StructureSelfRepair extends target.ShipSystem {
-        declare getRemainingHealth: Any;
+        declare getRemainingHealth: () => number; // TYPE-ODDITY: never assigned on the system (only shipManager.systems has it): getCurrentMaxRepairPoints would throw
         declare outputDisplay: string | number;
         declare outputDoubled?: boolean;
         declare repairOrder: Any;

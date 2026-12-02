@@ -1,2 +1,2 @@
-import{n as e,r as t,t as n}from"./chunks/publish-ftJNaf0l.js";n(Object.keys(e.game)),t(`game`),console.info(`[FieryVoid] TypeScript client loaded (game)`);
+import{n as e,r as t,t as n}from"./chunks/publish-Cy1sGU-_.js";n(Object.keys(e.game)),t(`game`),console.info(`[FieryVoid] TypeScript client loaded (game)`);
 //# sourceMappingURL=game.js.map

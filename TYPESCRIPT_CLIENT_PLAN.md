@@ -365,6 +365,7 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 **Types holes 29 (2026-12-02):** `renderer/webglScene.ts` (53 -> 3: THREE camera/scene/renderer, collaborators, input event and drag payload types) and `systems.ts` (40 -> 1: id/name/location params, hangar row interfaces); `Any` 3,633 -> 3,544. `systemEnhancements.ts` (61) is next.
 
 **Types holes 30 (2026-12-02):** `baseSystems.ts` (245 -> 191): `SystemHost` (Ship or fighter craft) for the 10 craft-host methods (`this: Any` 31 -> 21), 34 scalar data fields typed from the survey; `Any` 3,544 -> 3,490. Next: the class-name count maps (need an accessor), then `special.ts`.
+**Types holes 31 (2026-12-02):** `baseSystems.ts` (191 -> 155): the 8 class-name count maps `Record<string, number>` with a new `countOf` accessor (Hyach classes; the untested Adaptive Armor reads cast instead), 28 more data fields from the survey; `Any` 3,490 -> 3,454. Next: baseSystems' 21 `this: Any` (94 errors when dropped, 53 in Hangar refreshHangarTooltip), then `special.ts`.
 
 **Stop rule retired (2026-12-02, user):** the "-100 `Any` per session" stop rule applied only to the earlier Phase 2 sweeps; types work is now chosen by game domain and F12 navigability, not by count.
 
