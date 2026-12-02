@@ -45,7 +45,8 @@
     /* Half of an EW row's [stepper][value][stepper] block, (22 + 36 + 22) / 2 - 49px on touch. Read
        by the value column (.fv-shipcard__vb) and by Clear EW, which centres on that column. */
     --tt-vb-half: 40px;
-    /* The card's CSS zoom - 1 here, smaller on smaller screens ("Smaller screens" below). */
+    /* The card's CSS zoom - 1 here; where zoom works it is the screen-size step x --tt-scale (the
+       map zoom and the player's size option, ShipTooltip.js applyScale) - "Smaller screens" below. */
     --tt-zoom: 1;
     /* THE TONING KNOBS (user, 2026-11-21: the allegiance colours read "a bit rich"). ShipTooltip.js
        toned() mixes every allegiance colour it hands the card - the rail/border it writes inline as
@@ -1364,19 +1365,30 @@
    the ORDERS panel (above), and onto the hex picker's sheet, which narrows to the card's zoomed
    width while it shows one (hexPicker.css --hp-sheet-max-w). ShipTooltip.js alignEwRows divides its
    screen-px measurement by the zoom; place() reads the card's width from its rect.
-   Only where zoom works, so a browser without it never gets the divided vh caps. */
+   Only where zoom works, so a browser without it never gets the divided vh caps.
+
+   2026-12-02 (user: "a bit too large when I zoom out"): the screen-size step is --tt-screen-zoom
+   now, and --tt-zoom is that x --tt-scale - the map-zoom shrink times the OPTIONS tab's "Ship
+   tooltip size", which ShipTooltip.js applyScale writes on <html> so the card and the sheet inherit
+   the same number. Declared on BOTH (a custom property's var()s resolve where it is declared). */
 @supports (zoom: 0.5) {
+    .shipNameContainer.fv-shipcard,
+    .fv-hexpicker--sheet {
+        --tt-screen-zoom: 1;
+        --tt-zoom: calc(var(--tt-screen-zoom) * var(--tt-scale, 1));
+    }
+
     @media (max-width: 1023px), (max-height: 639px) {
         .shipNameContainer.fv-shipcard,
         .fv-hexpicker--sheet {
-            --tt-zoom: 0.85;
+            --tt-screen-zoom: 0.85;
         }
     }
 
     @media (max-width: 767px), (max-height: 479px) {
         .shipNameContainer.fv-shipcard,
         .fv-hexpicker--sheet {
-            --tt-zoom: 0.75;
+            --tt-screen-zoom: 0.75;
         }
     }
 }

@@ -714,6 +714,11 @@ window.PhaseStrategy = function () {
     };
 
     PhaseStrategy.prototype.onZoomEvent = function (payload) {
+        //The ship card shrinks a little as the map zooms out (ShipTooltip applyScale). FIRST, so
+        //repositionTooltip and the hex picker below measure the card at its new size.
+        if (window.ShipTooltip && ShipTooltip.applyScale && payload) {
+            ShipTooltip.applyScale(payload.zoom);
+        }
         this.onZoomCallbacks = this.onZoomCallbacks.filter(function (callback) {
             return callback(payload);
         });
