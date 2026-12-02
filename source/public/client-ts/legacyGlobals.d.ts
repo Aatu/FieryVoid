@@ -152,6 +152,8 @@ declare global {
 declare global {
     namespace confirm {
         const error: ConfirmDialogs['error'];
+        const exception: ConfirmDialogs['exception'];
+        const fleetNotice: ConfirmDialogs['fleetNotice'];
         const warning: ConfirmDialogs['warning'];
         const confirm: ConfirmDialogs['confirm'];
         const askForMultipleValues: ConfirmDialogs['askForMultipleValues'];

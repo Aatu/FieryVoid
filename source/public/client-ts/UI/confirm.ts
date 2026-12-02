@@ -2133,7 +2133,7 @@ return {
        "…could not be loaded"). Same shell, one button, no cancel. Kept separate from the
        generic (window.confirm as Any).warning so restyling the fleet family cannot reskin every warning
        in the game. */
-    fleetNotice: function fleetNotice(msg: Any, title: Any) {
+    fleetNotice: function fleetNotice(msg: Any, title?: Any) {
         (window.confirm as Any).fleetNoticeHtml('<p>' + msg + '</p>', title);
     },
 

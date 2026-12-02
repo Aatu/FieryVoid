@@ -1294,7 +1294,7 @@ return {
 	/* opts.includeTransient — carry one-turn / self-expiring criticals too. Driven by the
 	   "save temporary critical effects" checkbox in the Save Fleet dialog, OFF by default:
 	   most of the time a wound is worth carrying and a one-turn effect is not. */
-	summariseShip: function summariseShip(ship: Ship, opts: SummariseOpts): PreBattleDamage {
+	summariseShip: function summariseShip(ship: Ship, opts?: SummariseOpts): PreBattleDamage {
 		let payload: PreBattleDamage = {};
 		if (!ship || !ship.systems) return payload;
 

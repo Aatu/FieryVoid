@@ -1,43 +1,84 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
+import type { CritCatalogue } from './types/preBattleDamage';
 import { entriesNewestFirst, getMoves, getSystemAt, items, valuesOf } from './model/accessors';
 type Any = any;
+
+/* Server traffic (types holes 48). Replies are typed at the boundary from what this file and its callers read (the PHP
+   side was read only to learn the shapes); `error` is Debug::clientMessage's text on a failure reply. */
+type ErrorReply = { error?: string; code?: number; logid?: number };
+/** A reply parseServerData / confirm.exception take whole: game data (gamedata.php, slot.php, allgames.php...), or an error. */
+type ServerReply = ErrorReply & { chatIds?: unknown } & Record<string, unknown>;
+/** gamelobbyloader.php: the faction's blueprint file (static/json/<faction>.json), reshaped by gamedata.parseShips. */
+type FactionShipsReply = ErrorReply & Record<string, unknown>;
+type AjaxErrorCallback = (xhr: JQuery.jqXHR | null, status: string | null, error: string) => void;
+type FactionCallback = (data: FactionShipsReply) => void;
+interface PendingFactionRequest { factionRequest: string; callback: FactionCallback; errorCallback: AjaxErrorCallback }
+/** getSavedFleets.php: tac_saved_list rows (DBManager::getSavedFleets). */
+export interface SavedFleetRow { id: number; name: string; userid: number; points: number; isPublic: number | boolean; hasDamage?: number | boolean; hasCrits?: number | boolean }
+type SavedFleetsReply = ErrorReply & { fleets?: SavedFleetRow[]; success?: boolean };
+/** loadSavedFleet.php; gamedata.doLoadFleet reshapes `ships`. */
+type LoadFleetReply = ErrorReply & { success?: boolean; list?: unknown; ships?: unknown[]; critDesc?: unknown; critTransient?: Record<string, boolean>; systemEnhancementNotice?: unknown };
+// TYPE-ODDITY: a failed or empty load calls back with [] rather than a reply (the lobby's response.ships read is then undefined).
+type LoadFleetCallback = (response: LoadFleetReply | []) => void;
+interface LoadFleetOptions { includeDamage?: boolean; includeCriticals?: boolean }
+interface SaveFleetOptions { includeTransient?: boolean }
+/** The fleet-name input's `.val()` (savedFleets.ts). */
+type SavedFleetName = string | number | string[] | undefined;
+/** changeAvailabilityFleet.php (Manager::changeAvailabilityFleet). */
+type FleetPublicReply = ErrorReply & { id?: number; success?: boolean; newStatus?: number | boolean };
+type GD = Window['gamedata'];
+/** The gamedata.php POST (construcGamedata / autoComposeCpuFleet); `ships` is the JSON of the ship rows. */
+interface GamedataPost {
+    turn: GD['turn']; phase: GD['gamephase']; activeship: GD['activeship']; gameid: GD['gameid']; playerid: GD['thisplayer'];
+    slotid: GD['selectedSlot']; status?: GD['status']; ships: string; autoCompose?: number; faction?: string; cpuSlot?: number;
+}
+/** ajaxWithRetry's options: jQuery's settings plus the retry knobs. The callbacks are methods, so each caller names its own
+    reply type (method params are bivariant); errorAjax is also called with a null xhr and status. */
+export interface RetryAjaxOptions extends Omit<JQuery.AjaxSettings, 'success' | 'error' | 'complete'> {
+    retryCodes?: number[];
+    maxAttempts?: number;
+    success?(data: unknown, textStatus: string, xhr: JQuery.jqXHR): void;
+    error?(xhr: JQuery.jqXHR | null, textStatus: string | null, errorThrown: string): void;
+    complete?(xhr: JQuery.jqXHR, status: string): void;
+}
+type ChatPollWindow = { fvChatPoll?: { observe?: (ids: unknown) => void } };
 
 export function createAjaxInterface() {
 return {
 
-    poll: null as Any,
+    poll: null as ReturnType<typeof setTimeout> | null,
     pollActive: false,
     pollcount: 0,
     submiting: false,
 
     // Home screen
     submitingGames: false,
-    currentRequest: null as Any,
-    nextRequest: null as Any,
+    currentRequest: null as object | null,
+    nextRequest: null as object | null,
     lastRequestTimeGames: 0,
     debounceDelayGames: 300,
 
     // Fleet selection
-    currentFaction: null as Any,
-    nextFaction: null as Any,
-    lastClickTime: {} as Any,
+    currentFaction: null as string | null,
+    nextFaction: null as PendingFactionRequest | null,
+    lastClickTime: {} as Record<string, number>,
     debounceDelay: 300,
 
     // GLOBAL AJAX SERIAL QUEUE 🔥
-    requestQueue: Promise.resolve() as Any,
+    requestQueue: Promise.resolve() as Promise<void>,
 
     // Blocking overlay helpers to prevent navigation during critical submissions
     showBlockingOverlay: function () {
-        let overlay: Any = document.getElementById('global-blocking-overlay');
+        let overlay = document.getElementById('global-blocking-overlay');
         if (overlay) {
             overlay.style.display = 'flex';
         }
     },
 
     hideBlockingOverlay: function () {
-        let overlay: Any = document.getElementById('global-blocking-overlay');
+        let overlay = document.getElementById('global-blocking-overlay');
         if (overlay) {
             overlay.style.display = 'none';
         }
@@ -58,7 +99,7 @@ return {
         }
     },    
     */
-    getShipsForFaction: function (factionRequest: Any, callback: Any, errorCallback: Any) {
+    getShipsForFaction: function (factionRequest: string, callback: FactionCallback, errorCallback: AjaxErrorCallback) {
         const now = Date.now();
 
         if (this.lastClickTime[factionRequest] &&
@@ -87,7 +128,7 @@ return {
                 callback(parsed);
                 return;
             }
-        } catch (e: Any) {
+        } catch (e) {
             // Cache read failed, proceed with request
             console.warn('Cache read failed:', e);
         }
@@ -96,7 +137,7 @@ return {
         this._sendRequest(factionRequest, callback, errorCallback);
     },
 
-    _sendRequest: function (factionRequest: Any, callback: Any, errorCallback: Any) {
+    _sendRequest: function (factionRequest: string, callback: FactionCallback, errorCallback: AjaxErrorCallback): void {
         // Validate faction before sending request
         if (!factionRequest) {
             console.warn('_sendRequest called with empty faction, ignoring');
@@ -114,7 +155,7 @@ return {
         // URL changes and the browser cannot serve a stale cached response —
         // robust where ETag/Last-Modified revalidation gets skipped (mobile/BFCache).
         let loaderUrl = 'gamelobbyloader.php';
-        let factionVersion = ((window as Any).factionVersions || {})[factionRequest];
+        let factionVersion = ((window as unknown as { factionVersions?: Record<string, number> }).factionVersions || {})[factionRequest];
         if (factionVersion) {
             loaderUrl += '?v=' + encodeURIComponent(factionVersion);
         }
@@ -131,7 +172,7 @@ return {
             retryCodes: [503, 507], // 400 is fatal, do not retry
             maxAttempts: 3, // Limit retries to prevent piling on load
 
-            success: (data: Any) => {
+            success: (data: FactionShipsReply) => {
                 if (data.error) {
                     this.errorAjax(null, null, data.error);
                 } else {
@@ -140,9 +181,9 @@ return {
                     try {
                         const jsonData = JSON.stringify(data);
                         sessionStorage.setItem(cacheKey, jsonData);
-                    } catch (e: Any) {
+                    } catch (e) {
                         // Quota exceeded - try clearing old faction caches first
-                        if (e.name === 'QuotaExceededError') {
+                        if ((e as Error).name === 'QuotaExceededError') {
                             try {
                                 for (let i = sessionStorage.length - 1; i >= 0; i--) {
                                     const key = sessionStorage.key(i);
@@ -160,7 +201,7 @@ return {
                 }
             },
 
-            error: (xhr: Any, status: Any, error: Any) => {
+            error: (xhr: JQuery.jqXHR | null, status: string | null, error: string) => {
                 // Silently ignore transient errors - user can try again
                 const ignoredStatuses = [400, 503, 507]; // 400=bad request (no popup), 503/507=server busy
                 if (xhr && ignoredStatuses.includes(xhr.status)) {
@@ -191,7 +232,7 @@ return {
 
 
 
-    ajaxWithRetry: function (options: Any, attempt = 1) {
+    ajaxWithRetry: function (options: RetryAjaxOptions, attempt = 1) {
         const deferred = window.$.Deferred();
 
         // Chain execution onto the queue - only the initial request goes through queue
@@ -199,8 +240,8 @@ return {
             return new Promise<void>((resolve) => {
                 // Call internal method that handles the actual request and retries
                 window.ajaxInterface._doAjaxWithRetry(options, attempt)
-                    .done(function (this: Any) { deferred.resolveWith(this, arguments); })
-                    .fail(function (this: Any) { deferred.rejectWith(this, arguments); })
+                    .done(function (this: object) { deferred.resolveWith(this, arguments); })
+                    .fail(function (this: object) { deferred.rejectWith(this, arguments); })
                     .always(() => resolve()); // Queue resolved when complete (success or fail)
             });
         });
@@ -209,7 +250,7 @@ return {
     },
 
     // Internal method - handles the actual AJAX call and retries (bypasses queue)
-    _doAjaxWithRetry: function (options: Any, attempt: Any) {
+    _doAjaxWithRetry: function (options: RetryAjaxOptions, attempt: number): JQuery.Promise<unknown> {
         const maxAttempts = options.maxAttempts || 5;
         const baseDelay = 200;
         const deferred = window.$.Deferred();
@@ -218,12 +259,12 @@ return {
         window.$.ajax({
             ...options,
 
-            success: function (data: Any, textStatus: Any, xhr: Any) {
+            success: function (data: unknown, textStatus: JQuery.Ajax.SuccessTextStatus, xhr: JQuery.jqXHR) {
                 if (options.success) options.success(data, textStatus, xhr);
                 deferred.resolve(data, textStatus, xhr);
             },
 
-            error: function (xhr: Any, textStatus: Any, errorThrown: Any) {
+            error: function (xhr: JQuery.jqXHR, textStatus: JQuery.Ajax.ErrorTextStatus, errorThrown: string) {
                 // Retry if status matches allowed codes and attempts remain
                 const retryCodes = options.retryCodes || [503, 507];
 
@@ -240,8 +281,8 @@ return {
                     setTimeout(() => {
                         // RECURSION: Call self directly, bypassing the queue
                         window.ajaxInterface._doAjaxWithRetry(options, attempt + 1)
-                            .done(function (this: Any) { deferred.resolveWith(this, arguments); })
-                            .fail(function (this: Any) { deferred.rejectWith(this, arguments); });
+                            .done(function (this: object) { deferred.resolveWith(this, arguments); })
+                            .fail(function (this: object) { deferred.rejectWith(this, arguments); });
                     }, delay);
                     return;
                 }
@@ -251,7 +292,7 @@ return {
                 deferred.reject(xhr, textStatus, errorThrown);
             },
 
-            complete: function (xhr: Any, status: Any) {
+            complete: function (xhr: JQuery.jqXHR, status: JQuery.Ajax.TextStatus) {
                 // Only call complete when not retrying
                 if (!isRetrying && options.complete) {
                     options.complete(xhr, status);
@@ -348,7 +389,7 @@ return {
             dataType: 'json',                               // ✅ expect JSON back
             data: JSON.stringify(gd),                       // ✅ encode full payload
             timeout: 15000,                                 // ✅ prevent long hangs
-            success: function (response: Any) {
+            success: function (response: ServerReply) {
                 window.ajaxInterface.submiting = false;
                 window.ajaxInterface.hideBlockingOverlay();
 
@@ -359,7 +400,7 @@ return {
                     window.ajaxInterface.successSubmit(response);
                 }
             },
-            error: function (xhr: Any, status: Any, error: Any) {
+            error: function (xhr: JQuery.jqXHR | null, status: string | null, error: string) {
                 window.ajaxInterface.submiting = false;
                 window.ajaxInterface.hideBlockingOverlay();
                 window.ajaxInterface.errorAjax(xhr, status, error);
@@ -377,10 +418,10 @@ return {
        ⚠️ No `submiting` guard, on purpose: the creator's own Ready sends this straight after submitGamedata (gamedata.
        autoComposeCpuSlots), and ajaxWithRetry's request queue already runs the two in order - the guard would drop it (or drop it
        behind an in-flight poll). A second press is stopped by the confirm and by the server ("already submitted"). */
-    autoComposeCpuFleet: function autoComposeCpuFleet(slotid: Any, faction: string | null, done?: Any) {
+    autoComposeCpuFleet: function autoComposeCpuFleet(slotid: GD['selectedSlot'], faction: string | null, done: (error: string | null) => void) {
         window.ajaxInterface.showBlockingOverlay();
 
-        let gd: Any = { turn: window.gamedata.turn, phase: window.gamedata.gamephase, activeship: window.gamedata.activeship, gameid: window.gamedata.gameid,
+        let gd: GamedataPost = { turn: window.gamedata.turn, phase: window.gamedata.gamephase, activeship: window.gamedata.activeship, gameid: window.gamedata.gameid,
             playerid: window.gamedata.thisplayer, slotid: slotid, status: window.gamedata.status, ships: '[]', autoCompose: 1 };
         if (faction) gd.faction = faction;
 
@@ -391,18 +432,18 @@ return {
             dataType: 'json',
             data: JSON.stringify(gd),
             timeout: 30000,
-            success: function (response: Any) {
+            success: function (response: ErrorReply | null) {
                 window.ajaxInterface.hideBlockingOverlay();
                 done((response && response.error) ? String(response.error) : null);
             },
-            error: function (xhr: Any, status: Any, error: Any) {
+            error: function (xhr: JQuery.jqXHR | null, status: string | null, error: string) {
                 window.ajaxInterface.hideBlockingOverlay();
                 done(String(error || status || "The server did not answer."));
             }
         });
     },
 
-    submitSavedFleet: function submitSavedFleet(fleetname: Any, isPublic: Any, callback?: Any, opts?: Any) {
+    submitSavedFleet: function submitSavedFleet(fleetname: SavedFleetName, isPublic: boolean, callback?: (response: ServerReply) => void, opts?: SaveFleetOptions) {
         if (window.ajaxInterface.submiting) return;
         window.ajaxInterface.submiting = true;
         // Build the payload using your existing function
@@ -417,13 +458,13 @@ return {
         let shipsArray;
         try {
             shipsArray = JSON.parse(saveData.ships);
-        } catch (e: Any) {
+        } catch (e) {
             shipsArray = [];
         }
 
         if (!Array.isArray(shipsArray) || shipsArray.length === 0) {
             window.ajaxInterface.submiting = false;
-            (window.confirm as Any).fleetNotice("You must have at least one unit before saving a fleet.");
+            (window.confirm as typeof confirm).fleetNotice("You must have at least one unit before saving a fleet.");
             return; // stop execution
         }
 
@@ -435,7 +476,7 @@ return {
             dataType: 'json',
             data: JSON.stringify(saveData),
             timeout: 15000,
-            success: function (response: Any) {
+            success: function (response: ServerReply) {
                 window.ajaxInterface.submiting = false;
 
                 if (response && response.error) {
@@ -450,7 +491,7 @@ return {
                     }
                 }
             },
-            error: function (xhr: Any, status: Any, error: Any) {
+            error: function (xhr: JQuery.jqXHR | null, status: string | null, error: string) {
                 window.ajaxInterface.submiting = false;
                 window.ajaxInterface.errorAjax(xhr, status, error);
             }
@@ -654,7 +695,7 @@ return {
         return window.lobbyEnhancements ? window.lobbyEnhancements.ordnanceCraft(size, window.lobbyEnhancements.prowCount(ship)) : size;
     },
 
-    constructSavedShips: function constructSavedShips(fleetname: Any, isPublic: Any, opts: Any) {
+    constructSavedShips: function constructSavedShips(fleetname: SavedFleetName, isPublic: boolean, opts?: SaveFleetOptions) {
 
         let saveships: Any = Array();
         let saveable: Any[] = [];
@@ -810,13 +851,13 @@ return {
        summariseShip; a REGROUPED set of live mines has each copy's structure damage
        renumbered as its ordinal in the bulk, matching how BuyingGamePhase writes the
        rows back out (one tac_ship per ordinal). */
-    summariseGroup: function summariseGroup(members?: Any, opts?: Any) {
+    summariseGroup: function summariseGroup(members?: Ship[], opts?: SaveFleetOptions) {
         if (!members || members.length === 0) return {};
-        if (members.length === 1) return window.battleDamage.summariseShip(members[0], opts);
+        if (members.length === 1) return window.battleDamage.summariseShip(members[0] as Ship, opts); // length checked
 
         let mne: Any = {};
         for (let i = 0; i < members.length; i++) {
-            let payload = window.battleDamage.summariseShip(members[i], opts);
+            let payload = window.battleDamage.summariseShip(members[i] as Ship, opts); // i < length
             //summariseShip gives a live mine its damage as ordinal 1 of a bulk of one.
             let entry = payload && payload.mne && payload.mne['1'];
             if (entry && entry.d) mne[String(i + 1)] = { d: entry.d };
@@ -825,7 +866,7 @@ return {
         return Object.keys(mne).length ? { mne: mne } : {};
     },
 
-    getSavedFleets: function getSavedFleets(callback: Any) {
+    getSavedFleets: function getSavedFleets(callback: (fleets: SavedFleetRow[]) => void) {
         if (window.ajaxInterface.submiting) return;
         window.ajaxInterface.submiting = true;
 
@@ -836,13 +877,13 @@ return {
             cache: false,
             timeout: 15000
         })
-            .done(function (response: Any) {
+            .done(function (response: SavedFleetsReply | null) {
                 window.ajaxInterface.submiting = false;
                 if (!response || !response.fleets) return callback([]);
 
                 callback(response.fleets);
             })
-            .fail(function (xhr: Any, textStatus: Any, errorThrown: Any) {
+            .fail(function (xhr: JQuery.jqXHR, textStatus: JQuery.Ajax.ErrorTextStatus, errorThrown: string) {
                 window.ajaxInterface.submiting = false;
                 console.error("Failed to load fleets:", errorThrown || textStatus);
                 callback([]);
@@ -854,14 +895,14 @@ return {
          includeDamage    : load the fleet's saved battle damage      (default true)
          includeCriticals : load the fleet's saved critical effects   (default true)
        Legacy shape loadSavedFleet(listId, callback) still works. */
-    loadSavedFleet: function loadSavedFleet(listId: Any, opts?: Any, callback?: Any) {
+    loadSavedFleet: function loadSavedFleet(listId: number, opts?: LoadFleetOptions | LoadFleetCallback, callback?: LoadFleetCallback) {
         if (typeof opts === 'function') { callback = opts; opts = {}; }
         opts = opts || {};
 
         if (window.ajaxInterface.submiting) return;
         window.ajaxInterface.submiting = true;
 
-        let body: Any = { listid: listId };
+        let body: { listid: number } & LoadFleetOptions = { listid: listId };
         if (opts.includeDamage !== undefined) body.includeDamage = Boolean(opts.includeDamage);
         if (opts.includeCriticals !== undefined) body.includeCriticals = Boolean(opts.includeCriticals);
 
@@ -874,15 +915,15 @@ return {
             cache: false,
             timeout: 15000
         })
-            .done(function (response: Any) {
+            .done(function (response: LoadFleetReply | null) {
                 window.ajaxInterface.submiting = false;
-                if (!response || !response.ships) return callback([]);
-                callback(response);
+                if (!response || !response.ships) return (callback as LoadFleetCallback)([]); // every caller passes one
+                (callback as LoadFleetCallback)(response);
             })
-            .fail(function (xhr: Any, textStatus: Any, errorThrown: Any) {
+            .fail(function (xhr: JQuery.jqXHR, textStatus: JQuery.Ajax.ErrorTextStatus, errorThrown: string) {
                 window.ajaxInterface.submiting = false;
                 console.error("Failed to load fleet:", textStatus, errorThrown);
-                callback([]);
+                (callback as LoadFleetCallback)([]);
             });
     },
 
@@ -896,7 +937,7 @@ return {
        fleet load, or vice versa. battleDamage.loadCatalogue does its own de-duplication
        per ship class. The callback always fires, with {success:false} on failure, so the
        caller can cache the miss and stop asking. */
-    getSystemCriticals: function getSystemCriticals(phpclass: string, flightSize?: number, callback?: Any) {
+    getSystemCriticals: function getSystemCriticals(phpclass: string, flightSize: number | undefined, callback: (response: CritCatalogue) => void) {
         window.ajaxInterface.ajaxWithRetry({
             type: 'POST',
             url: 'systemCriticals.php',
@@ -906,16 +947,16 @@ return {
             cache: false,
             timeout: 15000
         })
-            .done(function (response: Any) {
+            .done(function (response: CritCatalogue | null) {
                 callback(response || { success: false });
             })
-            .fail(function (xhr: Any, textStatus: Any, errorThrown: Any) {
+            .fail(function (xhr: JQuery.jqXHR, textStatus: JQuery.Ajax.ErrorTextStatus, errorThrown: string) {
                 console.error("Failed to load system criticals:", textStatus, errorThrown);
                 callback({ success: false });
             });
     },
 
-    changeFleetPublic: function changeFleetPublic(id: Any, callback?: Any) {
+    changeFleetPublic: function changeFleetPublic(id: number, callback?: (response: FleetPublicReply) => void) {
         if (window.ajaxInterface.submiting) return;
         window.ajaxInterface.submiting = true;
         // Send the POST request
@@ -926,7 +967,7 @@ return {
             dataType: 'json',
             data: JSON.stringify({ id: id }),
             timeout: 15000,
-            success: function (response: Any) {
+            success: function (response: FleetPublicReply) {
                 window.ajaxInterface.submiting = false;
 
                 if (response && response.error) {
@@ -939,7 +980,7 @@ return {
                     callback(response);
                 }
             },
-            error: function (xhr: Any, status: Any, error: Any) {
+            error: function (xhr: JQuery.jqXHR | null, status: string | null, error: string) {
                 window.ajaxInterface.submiting = false;
                 window.ajaxInterface.errorAjax(xhr, status, error);
             }
@@ -947,7 +988,7 @@ return {
     },
 
 
-    deleteSavedFleet: function deleteSavedFleet(id: Any, callback?: Any) {
+    deleteSavedFleet: function deleteSavedFleet(id: number, callback?: (response: ServerReply) => void) {
         if (window.ajaxInterface.submiting) return;
         window.ajaxInterface.submiting = true;
         // Send the POST request
@@ -958,7 +999,7 @@ return {
             dataType: 'json',
             data: JSON.stringify({ id: id }),
             timeout: 15000,
-            success: function (response: Any) {
+            success: function (response: ServerReply) {
                 window.ajaxInterface.submiting = false;
 
                 if (response && response.error) {
@@ -973,7 +1014,7 @@ return {
                     }
                 }
             },
-            error: function (xhr: Any, status: Any, error: Any) {
+            error: function (xhr: JQuery.jqXHR | null, status: string | null, error: string) {
                 window.ajaxInterface.submiting = false;
                 window.ajaxInterface.errorAjax(xhr, status, error);
             }
@@ -982,7 +1023,7 @@ return {
 
 
     //New version for PHP8
-    submitSlotAction: function submitSlotAction(action: string, slotid: Any, callback?: Any) {
+    submitSlotAction: function submitSlotAction(action: string, slotid: GD['selectedSlot'], callback?: (response: ServerReply) => void) {
         if (window.ajaxInterface.submiting) return;
         window.ajaxInterface.submiting = true;
         window.ajaxInterface.showBlockingOverlay();
@@ -999,7 +1040,7 @@ return {
             }),
             timeout: 15000, // ✅ prevent hanging requests
         })
-            .done(function (response: Any, textStatus: Any, xhr: Any) {
+            .done(function (response: ServerReply, textStatus: JQuery.Ajax.SuccessTextStatus, xhr: JQuery.jqXHR) {
                 window.ajaxInterface.submiting = false;
                 window.ajaxInterface.hideBlockingOverlay();
 
@@ -1014,7 +1055,7 @@ return {
                 // player (a private game's slot before its password), so show them as they are.
                 if (response && response.error) {
                     console.warn("Slot action error:", response.error);
-                    (window.confirm as Any).error(window.$("<div>").text(String(response.error)).html(), function () { });
+                    (window.confirm as typeof confirm).error(window.$("<div>").text(String(response.error)).html(), function () { });
                     return;
                 }
 
@@ -1022,7 +1063,7 @@ return {
                 window.ajaxInterface.successSubmit(response);
                 if (typeof callback === "function") callback(response);
             })
-            .fail(function (xhr: Any, textStatus: Any, errorThrown: Any) {
+            .fail(function (xhr: JQuery.jqXHR, textStatus: JQuery.Ajax.ErrorTextStatus, errorThrown: string) {
                 window.ajaxInterface.submiting = false;
                 window.ajaxInterface.hideBlockingOverlay();
                 let message = errorThrown || textStatus || "Unknown network error";
@@ -1302,7 +1343,7 @@ return {
             }
         }
 
-        let gd: Any = {
+        let gd: GamedataPost = {
             turn: window.gamedata.turn,
             phase: window.gamedata.gamephase,
             activeship: window.gamedata.activeship,
@@ -1454,7 +1495,7 @@ return {
             }
         }
 
-        let gd: Any = {
+        let gd: GamedataPost = {
             turn: window.gamedata.turn,
             phase: window.gamedata.gamephase,
             activeship: window.gamedata.activeship,
@@ -1467,17 +1508,18 @@ return {
         return gd;
     },
 
-    successSubmit: function successSubmit(data: Any) {
+    successSubmit: function successSubmit(data: ServerReply) {
         window.ajaxInterface.submiting = false;
         if (data.error) {
-            (window.confirm as Any).exception(data, function () { });
+            // @ts-expect-error -- legacy passes an extra argument
+            (window.confirm as typeof confirm).exception(data, function () { });
             window.gamedata.waiting = false;
         } else {
             window.gamedata.parseServerData(data);
         }
     },
 
-    successRequest: function successRequest(data?: Any) {
+    successRequest: function successRequest(data?: ServerReply) {
         window.ajaxInterface.submiting = false;
 
         // gamedata.php's APCu fast-poll reply carries the chat watermarks as a free
@@ -1485,9 +1527,9 @@ return {
         // it skip its own request entirely while this game is being actively polled.
         // Guarded because chat is not present on every page that reaches this handler,
         // and the coordinator is only built once chat.php has been included.
-        if (data && data.chatIds && (window as Any).fvChatPoll &&
-            typeof (window as Any).fvChatPoll.observe === 'function') {
-            (window as Any).fvChatPoll.observe(data.chatIds);
+        if (data && data.chatIds && (window as ChatPollWindow).fvChatPoll &&
+            typeof (window as ChatPollWindow).fvChatPoll!.observe === 'function') { // checked just before
+            (window as ChatPollWindow).fvChatPoll!.observe!(data.chatIds); // both checked just above
         }
 
         if (data && data.error) {
@@ -1497,17 +1539,19 @@ return {
             // next poll cycle will refetch once a gameid exists. Ignore quietly.
             if (data.error === "Omitting required data") return;
 
-            (window.confirm as Any).exception(data, function () { });
+            // @ts-expect-error -- legacy passes an extra argument
+            (window.confirm as typeof confirm).exception(data, function () { });
             window.gamedata.waiting = false;
             return;
         }
         window.gamedata.parseServerData(data);
     },
 
-    errorAjax: function errorAjax(jqXHR: Any, textStatus: Any, errorThrown: Any) {
+    errorAjax: function errorAjax(jqXHR: JQuery.jqXHR | null, textStatus: string | null, errorThrown: unknown) {
         console.dir(jqXHR);
         console.dir(errorThrown);
-        (window.confirm as Any).exception({ error: "AJAX error: " + textStatus }, function () { });
+        // @ts-expect-error -- legacy passes an extra argument
+        (window.confirm as typeof confirm).exception({ error: "AJAX error: " + textStatus }, function () { });
     },
 
     startPollingGamedata: function startPollingGamedata() {
@@ -1549,8 +1593,8 @@ return {
         }
 
         // Safety: Reset stuck submiting flag (e.g. after tab sleep killed the XHR)
-        if (window.ajaxInterface.submiting && (window.ajaxInterface as Any)._lastPollTime &&
-            Date.now() - (window.ajaxInterface as Any)._lastPollTime > 30000) {
+        if (window.ajaxInterface.submiting && (window.ajaxInterface as { _lastPollTime?: number })._lastPollTime &&
+            Date.now() - ((window.ajaxInterface as { _lastPollTime?: number })._lastPollTime as number) > 30000) { // checked just before
             console.warn("Polling: Resetting stuck submiting flag");
             window.ajaxInterface.submiting = false;
         }
@@ -1628,13 +1672,13 @@ return {
 
         // F5 Spam protection: 500ms debounce across reloads
         if (now - lastRequest < 500) return;
-        localStorage.setItem('fv_lastTacGamedataRequest', now as Any);
+        localStorage.setItem('fv_lastTacGamedataRequest', now as unknown as string) // legacy stores the number; setItem stringifies it;
 
         // prevent overlap if already running
         if (window.ajaxInterface.submiting) return;
 
         window.ajaxInterface.submiting = true;
-        (window.ajaxInterface as Any)._lastPollTime = now;
+        (window.ajaxInterface as { _lastPollTime?: number })._lastPollTime = now;
 
         window.ajaxInterface.ajaxWithRetry({
             type: 'GET',
@@ -1652,7 +1696,7 @@ return {
                 time: Date.now()
             },
             success: window.ajaxInterface.successRequest,
-            error: function (xhr: Any, textStatus: Any, errorThrown: Any) {
+            error: function (xhr: JQuery.jqXHR | null, textStatus: string | null, errorThrown: string) {
                 // Silent for polling — next poll cycle will retry automatically
                 console.warn("Gamedata poll failed:", textStatus, errorThrown);
             },
@@ -1682,7 +1726,7 @@ return {
 
         // Debounce rapid triggers (using persistent storage for F5 spam protection)
         if (now - lastRequest < window.ajaxInterface.debounceDelayGames) return;
-        localStorage.setItem('fv_lastGamesRequest', now as Any);
+        localStorage.setItem('fv_lastGamesRequest', now as unknown as string) // legacy stores the number; setItem stringifies it;
 
         window.ajaxInterface.lastRequestTimeGames = now;
 
@@ -1733,7 +1777,7 @@ return {
     // renderer: the window owns its own loading/error states and must NOT raise the
     // global exception dialog on a failed fetch (it shows "Try again" in place instead).
     // Replaces getFirePhaseGames, whose endpoint built a full TacGamedata per row.
-    getRecentGames: function getRecentGames(onSuccess: Any, onError?: Any) {
+    getRecentGames: function getRecentGames(onSuccess: (data: unknown) => void, onError?: AjaxErrorCallback) {
 
         window.ajaxInterface.ajaxWithRetry({
             type: 'GET',
@@ -1745,7 +1789,7 @@ return {
         });
     },
 
-    callServer: function (method: Any, args: Any, callback: Any, errorCallback: Any) {
+    callServer: function (method: string, args: unknown[], callback: (data: unknown) => void, errorCallback?: AjaxErrorCallback) {
         // Simplified generic call, similar to older versions or expected by some simpler logic
         // This is a wrapper to use standard ajax or the retry mechanism
 
@@ -1771,10 +1815,10 @@ return {
                 type: 'GET',
                 url: 'ladderstandings.php',
                 dataType: 'json',
-                success: function (data: Any) {
+                success: function (data: unknown) {
                     if (callback) callback(data);
                 },
-                error: function (xhr: Any, status: Any, error: Any) {
+                error: function (xhr: JQuery.jqXHR | null, status: string | null, error: string) {
                     if (errorCallback) errorCallback(xhr, status, error);
                     else window.ajaxInterface.errorAjax(xhr, status, error);
                 }
@@ -1789,10 +1833,10 @@ return {
                 url: 'ladderstandings.php',
                 data: { action: 'history', playerid: playerid },
                 dataType: 'json',
-                success: function (data: Any) {
+                success: function (data: unknown) {
                     if (callback) callback(data);
                 },
-                error: function (xhr: Any, status: Any, error: Any) {
+                error: function (xhr: JQuery.jqXHR | null, status: string | null, error: string) {
                     if (errorCallback) errorCallback(xhr, status, error);
                     else window.ajaxInterface.errorAjax(xhr, status, error);
                 }
