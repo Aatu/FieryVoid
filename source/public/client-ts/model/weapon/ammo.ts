@@ -1,4 +1,5 @@
 import type { Ship } from '../ship';
+import { legacyPrototype } from '../../legacyCompat';
 // Port of client/model/weapon/ammo.js (ammunition-firing weapons; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
 //
@@ -33,48 +34,53 @@ export function createAmmoClasses(target: Window): Record<string, Any> {
         return this.damage;
     };
 
-    const BasicMissile: Any = function BasicMissile(this: Any) {
-        Ammo.call(this);
-        this.range = 20;
-        this.hitChanceMod = 3;
-        this.damage = 20;
-    };
-    BasicMissile.prototype = Object.create(Ammo.prototype);
-    BasicMissile.prototype.constructor = BasicMissile;
+    class BasicMissile extends Ammo {
+        constructor() {
+            super();
+            this.range = 20;
+            this.hitChanceMod = 3;
+            this.damage = 20;
+        }
+    }
+    legacyPrototype(BasicMissile, ['constructor']);
 
-    const MissileFB: Any = function MissileFB(this: Any, json: Any, ship: Ship) {
-        Ammo.call(this, json, ship);
-        this.range = 10;
-        this.hitChanceMod = 0;
-        this.damage = 10;
-    };
-    MissileFB.prototype = Object.create(Ammo.prototype);
-    MissileFB.prototype.constructor = MissileFB;
+    class MissileFB extends Ammo {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+            this.range = 10;
+            this.hitChanceMod = 0;
+            this.damage = 10;
+        }
+    }
+    legacyPrototype(MissileFB, ['constructor']);
 
-    const MissileFY: Any = function MissileFY(this: Any, json: Any, ship: Ship) {
-        Ammo.call(this, json, ship);
-        this.range = 8;
-        this.hitChanceMod = 0;
-        this.damage = 6;
-    };
-    MissileFY.prototype = Object.create(Ammo.prototype);
-    MissileFY.prototype.constructor = MissileFY;
+    class MissileFY extends Ammo {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+            this.range = 8;
+            this.hitChanceMod = 0;
+            this.damage = 6;
+        }
+    }
+    legacyPrototype(MissileFY, ['constructor']);
 
-    const LightBallisticTorpedo: Any = function LightBallisticTorpedo(this: Any, json: Any, ship: Ship) {
-        Ammo.call(this, json, ship);
-        this.range = 25;
-        this.hitChanceMod = 0;
-    };
-    LightBallisticTorpedo.prototype = Object.create(Ammo.prototype);
-    LightBallisticTorpedo.prototype.constructor = LightBallisticTorpedo;
+    class LightBallisticTorpedo extends Ammo {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+            this.range = 25;
+            this.hitChanceMod = 0;
+        }
+    }
+    legacyPrototype(LightBallisticTorpedo, ['constructor']);
 
-    const LightIonTorpedo: Any = function LightIonTorpedo(this: Any, json: Any, ship: Ship) {
-        Ammo.call(this, json, ship);
-        this.range = 20;
-        this.hitChanceMod = 0;
-    };
-    LightIonTorpedo.prototype = Object.create(Ammo.prototype);
-    LightIonTorpedo.prototype.constructor = LightIonTorpedo;
+    class LightIonTorpedo extends Ammo {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+            this.range = 20;
+            this.hitChanceMod = 0;
+        }
+    }
+    legacyPrototype(LightIonTorpedo, ['constructor']);
 
     return { Ammo, BasicMissile, MissileFB, MissileFY, LightBallisticTorpedo, LightIonTorpedo };
 }

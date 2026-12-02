@@ -1,4 +1,5 @@
 import type { Ship } from '../ship';
+import { legacyPrototype } from '../../legacyCompat';
 // Port of client/model/weapon/ammoWeapons.js (direct-fire ammunition weapons; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
 //
@@ -11,29 +12,33 @@ type Any = any;
 
 export function createAmmoWeaponsClasses(target: Window): Record<string, Any> {
 
-    const DirectWeaponAmmo: Any = function DirectWeaponAmmo(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    DirectWeaponAmmo.prototype = Object.create(target.Weapon.prototype);
-    DirectWeaponAmmo.prototype.constructor = DirectWeaponAmmo;
+    class DirectWeaponAmmo extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(DirectWeaponAmmo, ['constructor']);
 
-    const AmmoHeavyRailGun: Any = function AmmoHeavyRailGun(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    AmmoHeavyRailGun.prototype = Object.create(target.Weapon.prototype);
-    AmmoHeavyRailGun.prototype.constructor = AmmoHeavyRailGun;
+    class AmmoHeavyRailGun extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(AmmoHeavyRailGun, ['constructor']);
 
-    const AmmoMediumRailGun: Any = function AmmoMediumRailGun(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    AmmoMediumRailGun.prototype = Object.create(target.Weapon.prototype);
-    AmmoMediumRailGun.prototype.constructor = AmmoMediumRailGun;
+    class AmmoMediumRailGun extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(AmmoMediumRailGun, ['constructor']);
 
-    const AmmoLightRailGun: Any = function AmmoLightRailGun(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    AmmoLightRailGun.prototype = Object.create(target.Weapon.prototype);
-    AmmoLightRailGun.prototype.constructor = AmmoLightRailGun;
+    class AmmoLightRailGun extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(AmmoLightRailGun, ['constructor']);
 
     return { DirectWeaponAmmo, AmmoHeavyRailGun, AmmoMediumRailGun, AmmoLightRailGun };
 }

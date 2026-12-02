@@ -24,7 +24,8 @@ Output, per convertible X:
 
         m(a) { ... }
     }
-    legacyPrototype(X, ['constructor', 'm']);  // enumerable, legacy key order (as the assigned methods were)
+    (X.prototype as Any).field = value;    // prototype data fields: still assignments, before the key-order call
+    legacyPrototype(X, ['constructor', 'm', 'field']);  // enumerable, legacy key order (methods and data fields)
     X.NAME = value;
 
 Field rules (user, 2026-12-02): no class field initialisers; fields only as `declare`.
@@ -33,7 +34,8 @@ X is LEFT a constructor function (reported) when:
   - some other client file calls `X.call(`/`X.apply(` (an ES class throws when called without `new`);
   - its body doesn't start with the parent call, or the parent called is not the prototype's parent
     (e.g. legacy calls Pulse but inherits from Particle);
-  - its tail holds anything but methods, one-line statics, comments and blank lines, or a method twice;
+  - its tail holds anything but methods, prototype data fields, one-line statics, comments and blank lines.
+A method assigned twice gets the LAST body at the FIRST key position (legacy assignment order); reported.
   - a same-file subclass that stays a function calls it with `.call` (checked to a fixed point).
 """
 import re
@@ -43,13 +45,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-HEADER = re.compile(r'^(\s*)const (\w+): Any = function (\w+)\(this: Any(?:, ([^)]*))?\) \{\s*$')
+HEADER = re.compile(r'^(\s*)const (\w+): Any = function\s+(\w+)\(this: Any(?:, ([^)]*))?\) \{\s*$')
 PROTO = re.compile(r'^\s*(\w+)\.prototype = Object\.create\(((?:target\.|window\.)?)(\w+)\.prototype\);\s*$')
-CTOR = re.compile(r'^\s*(\w+)\.prototype\.constructor = (\w+);\s*$')
+CTOR = re.compile(r'^\s*(\w+)\.prototype\.constructor =\s+(\w+);\s*$')
 PARENT_CALL = re.compile(r'^\s*((?:window\.|target\.)?)(\w+)\.call\(this(?:, ([^)]*))?\);\s*$')
 METHOD = re.compile(r'^(\s*)(\w+)\.prototype\.(\w+) = function(?: \w+)? ?\(([^)]*)\) ?\{(.*)$')
 STATIC = re.compile(r'^\s*(\w+)\.([A-Za-z_]\w*)\s*=\s*(.*);\s*$')
 RETURN = re.compile(r'^\s*return \{')
+DATA = re.compile(r'^(\s*)(\w+)\.prototype\.(\w+) = (?!function\b)(.*)$')
+
+
+def balanced(text):
+    return sum(text.count(c) for c in '([{') == sum(text.count(c) for c in ')]}')
 
 
 def param_names(params):
@@ -120,7 +127,7 @@ def plan_block(b, lines):
     b['superArgs'] = pc.group(3) or ''
     b['rest'] = body[first + 1:]
     # tail
-    methods, statics, pending, order = [], [], [], []
+    methods, statics, pending, order, data = [], [], [], [], []
     a, z = b['tail']
     n = a
     in_comment = False
@@ -147,14 +154,38 @@ def plan_block(b, lines):
                     return
                 mlines = [f'{indent}{mm.group(3)}({mm.group(4)}) {{{after}'.rstrip()] + lines[n + 1:e] + [indent + '}']
                 n = e + 1
-            if mm.group(3) in order:
-                b['why'] = f'method {mm.group(3)} assigned twice'
-                return
-            order.append(mm.group(3))
             while pending and not pending[0].strip():
                 pending.pop(0)
-            methods.append(pending + mlines)
+            if mm.group(3) in order:
+                # assigned twice: legacy keeps the key at the FIRST position with the LAST body
+                at = order.index(mm.group(3))
+                methods[at] = pending + mlines
+                b.setdefault('twice', []).append(mm.group(3))
+            else:
+                order.append(mm.group(3))
+                methods.append(pending + mlines)
             pending = []
+            continue
+        dm = DATA.match(line)
+        if dm and dm.group(2) == name and dm.group(1) == indent and dm.group(3) != 'constructor':
+            # prototype data field: kept as an assignment after the class, listed in legacyPrototype at its position
+            e, text = n, line
+            while not (balanced(text) and lines[e].rstrip().endswith(';')):
+                e += 1
+                if e >= z:
+                    b['why'] = f'data field {dm.group(3)} has no end'
+                    return
+                text += lines[e]
+            if dm.group(3) in order:
+                b['why'] = f'{dm.group(3)} assigned twice'
+                return
+            order.append(dm.group(3))
+            while pending and not pending[0].strip():
+                pending.pop(0)
+            first_line = line.replace(f'{name}.prototype.', f'({name}.prototype as Any).', 1)
+            data.append(pending + [first_line] + lines[n + 1:e + 1])
+            pending = []
+            n = e + 1
             continue
         sm = STATIC.match(line)
         if sm and sm.group(1) == name and '.prototype' not in line:
@@ -169,7 +200,7 @@ def plan_block(b, lines):
             continue
         b['why'] = f'unexpected tail line {n + 1}: {s[:60]}'
         return
-    b['methods'], b['statics'], b['trailing'], b['order'] = methods, statics, pending, order
+    b['methods'], b['statics'], b['trailing'], b['order'], b['data'] = methods, statics, pending, order, data
 
 
 def render(b):
@@ -185,6 +216,8 @@ def render(b):
         out.append('')
         out += [('    ' + l) if l.strip() else '' for l in m]
     out.append(f'{ind}}}')
+    for d in b['data']:
+        out += d
     keys = ', '.join(repr(k) for k in ['constructor'] + b['order'])
     out.append(f'{ind}legacyPrototype({b["name"]}, [{keys}]);')
     for _, slines in b['statics']:
@@ -227,13 +260,19 @@ def main():
     for b in blocks:
         if b['why']:
             print(f'left {b["name"]}: {b["why"]}')
+        elif b.get('twice'):
+            print(f'{b["name"]}: assigned twice, last body kept at the first key position: {" ".join(b["twice"])}')
     if done and not any('legacyPrototype' in l for l in out if l.startswith('import')):
         for n, l in enumerate(out):
             if re.match(r"^import \{[^}]*\} from '[./]*legacyCompat';", l):
                 out[n] = l.replace('{ ', '{ legacyPrototype, ', 1)
                 break
         else:
-            sys.exit('add `legacyPrototype` to the legacyCompat import by hand')
+            # no legacyCompat import yet: add one after the first import (or at the top)
+            import os
+            rel = os.path.relpath(ROOT / 'source/public/client-ts/legacyCompat', Path(file).resolve().parent)
+            at = next((n + 1 for n, l in enumerate(out) if l.startswith('import ')), 0)
+            out.insert(at, f"import {{ legacyPrototype }} from '{rel}';")
     if not dry:
         Path(file).write_text('\n'.join(out))
         fix_overrides(file)

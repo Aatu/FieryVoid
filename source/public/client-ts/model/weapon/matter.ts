@@ -1,4 +1,5 @@
 import { valuesOf } from '../accessors';
+import { legacyPrototype } from '../../legacyCompat';
 import type { Ship } from '../ship';
 // Port of client/model/weapon/matter.js (matter weapons; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
@@ -18,150 +19,170 @@ export function createMatterClasses(target: Window): Record<string, Any> {
     Matter.prototype = Object.create(target.Weapon.prototype);
     Matter.prototype.constructor = Matter;
 
-    const MatterCannon: Any = function MatterCannon(this: Any, json: Any, ship: Ship) {
-        Matter.call(this, json, ship);
-    };
-    MatterCannon.prototype = Object.create(Matter.prototype);
-    MatterCannon.prototype.constructor = MatterCannon;
+    class MatterCannon extends Matter {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(MatterCannon, ['constructor']);
 
-    const HeavyRailGun: Any = function HeavyRailGun(this: Any, json: Any, ship: Ship) {
-        Matter.call(this, json, ship);
-    };
-    HeavyRailGun.prototype = Object.create(Matter.prototype);
-    HeavyRailGun.prototype.constructor = HeavyRailGun;
+    class HeavyRailGun extends Matter {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(HeavyRailGun, ['constructor']);
 
-    const RailGun: Any = function RailGun(this: Any, json: Any, ship: Ship) {
-        Matter.call(this, json, ship);
-    };
-    RailGun.prototype = Object.create(Matter.prototype);
-    RailGun.prototype.constructor = RailGun;
+    class RailGun extends Matter {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(RailGun, ['constructor']);
 
-    const LightRailGun: Any = function LightRailGun(this: Any, json: Any, ship: Ship) {
-        Matter.call(this, json, ship);
-    };
-    LightRailGun.prototype = Object.create(Matter.prototype);
-    LightRailGun.prototype.constructor = LightRailGun;
+    class LightRailGun extends Matter {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(LightRailGun, ['constructor']);
 
-    const MassDriver: Any = function MassDriver(this: Any, json: Any, ship: Ship) {
-        Matter.call(this, json, ship);
-    };
-    MassDriver.prototype = Object.create(Matter.prototype);
-    MassDriver.prototype.constructor = MassDriver;
+    class MassDriver extends Matter {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(MassDriver, ['constructor']);
 
-    const GaussCannon: Any = function GaussCannon(this: Any, json: Any, ship: Ship) {
-        Matter.call(this, json, ship);
-    };
-    GaussCannon.prototype = Object.create(Matter.prototype);
-    GaussCannon.prototype.constructor = GaussCannon;
+    class GaussCannon extends Matter {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(GaussCannon, ['constructor']);
 
-    const HeavyGaussCannon: Any = function HeavyGaussCannon(this: Any, json: Any, ship: Ship) {
-        Matter.call(this, json, ship);
-    };
-    HeavyGaussCannon.prototype = Object.create(Matter.prototype);
-    HeavyGaussCannon.prototype.constructor = HeavyGaussCannon;
+    class HeavyGaussCannon extends Matter {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(HeavyGaussCannon, ['constructor']);
 
-    const RapidGatling: Any = function RapidGatling(this: Any, json: Any, ship: Ship) {
-        Matter.call(this, json, ship);
-    };
-    RapidGatling.prototype = Object.create(Matter.prototype);
-    RapidGatling.prototype.constructor = RapidGatling;
+    class RapidGatling extends Matter {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(RapidGatling, ['constructor']);
 
-    const PairedGatlingGun: Any = function PairedGatlingGun(this: Any, json: Any, ship: Ship) {
-        Matter.call(this, json, ship);
-    };
-    PairedGatlingGun.prototype = Object.create(Matter.prototype);
-    PairedGatlingGun.prototype.constructor = PairedGatlingGun;
+    class PairedGatlingGun extends Matter {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(PairedGatlingGun, ['constructor']);
 
-    const LtGatlingGun: Any = function LtGatlingGun(this: Any, json: Any, ship: Ship) {
-        Matter.call(this, json, ship);
-    };
-    LtGatlingGun.prototype = Object.create(Matter.prototype);
-    LtGatlingGun.prototype.constructor = LtGatlingGun;
+    class LtGatlingGun extends Matter {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(LtGatlingGun, ['constructor']);
 
-    const MatterGun: Any = function MatterGun(this: Any, json: Any, ship: Ship) {
-        Matter.call(this, json, ship);
-    };
-    MatterGun.prototype = Object.create(Matter.prototype);
-    MatterGun.prototype.constructor = MatterGun;
+    class MatterGun extends Matter {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(MatterGun, ['constructor']);
 
-    const GromeFlakCannon: Any = function GromeFlakCannon(this: Any, json: Any, ship: Ship) {
-        Matter.call(this, json, ship);
-    };
-    GromeFlakCannon.prototype = Object.create(Matter.prototype);
-    GromeFlakCannon.prototype.constructor = GromeFlakCannon;
+    class GromeFlakCannon extends Matter {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(GromeFlakCannon, ['constructor']);
 
-    const SlugCannon: Any = function SlugCannon(this: Any, json: Any, ship: Ship) {
-        Matter.call(this, json, ship);
-    };
-    SlugCannon.prototype = Object.create(Matter.prototype);
-    SlugCannon.prototype.constructor = SlugCannon;
+    class SlugCannon extends Matter {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SlugCannon, ['constructor']);
 
-    const SingleSlugCannon: Any = function SingleSlugCannon(this: Any, json: Any, ship: Ship) {
-        Matter.call(this, json, ship);
-    };
-    SingleSlugCannon.prototype = Object.create(Matter.prototype);
-    SingleSlugCannon.prototype.constructor = SingleSlugCannon;
+    class SingleSlugCannon extends Matter {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SingleSlugCannon, ['constructor']);
 
-    const UnreliableMatterCannon: Any = function UnreliableMatterCannon(this: Any, json: Any, ship: Ship) {
-        Matter.call(this, json, ship);
-    };
-    UnreliableMatterCannon.prototype = Object.create(Matter.prototype);
-    UnreliableMatterCannon.prototype.constructor = UnreliableMatterCannon;
+    class UnreliableMatterCannon extends Matter {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(UnreliableMatterCannon, ['constructor']);
 
-    const UltraMatterCannon: Any = function UltraMatterCannon(this: Any, json: Any, ship: Ship) {
-        Matter.call(this, json, ship);
-    };
-    UltraMatterCannon.prototype = Object.create(Matter.prototype);
-    UltraMatterCannon.prototype.constructor = UltraMatterCannon;
+    class UltraMatterCannon extends Matter {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(UltraMatterCannon, ['constructor']);
 
-    const SniperCannon: Any = function SniperCannon(this: Any, json: Any, ship: Ship) {
-        Matter.call(this, json, ship);
-    };
-    SniperCannon.prototype = Object.create(Matter.prototype);
-    SniperCannon.prototype.constructor = SniperCannon;
+    class SniperCannon extends Matter {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SniperCannon, ['constructor']);
 
-    const GlancingRam: Any = function GlancingRam(this: Any, json: Any, ship: Ship) {
-        Matter.call(this, json, ship);
-    };
-    GlancingRam.prototype = Object.create(Matter.prototype);
-    GlancingRam.prototype.constructor = GlancingRam;
+    class GlancingRam extends Matter {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(GlancingRam, ['constructor']);
 
-    const WarriorRam: Any = function WarriorRam(this: Any, json: Any, ship: Ship) {
-        Matter.call(this, json, ship);
-    };
-    WarriorRam.prototype = Object.create(Matter.prototype);
-    WarriorRam.prototype.constructor = WarriorRam;
+    class WarriorRam extends Matter {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(WarriorRam, ['constructor']);
 
     // GTS_Triad
-    const MatterBolt: Any = function MatterBolt(this: Any, json: Any, ship: Ship) {
-        Matter.call(this, json, ship);
-    };
-    MatterBolt.prototype = Object.create(Matter.prototype);
-    MatterBolt.prototype.constructor = MatterBolt;
+    class MatterBolt extends Matter {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
 
-    MatterBolt.prototype.initializationUpdate = function () {
-        delete this.data["Turns arming"];
-        this.outputDisplay = "1/1";
-        for (const ship of Object.values(window.gamedata.ships || [])) {
-            if (!ship || !ship.systems) continue;
-            for (const fighter of valuesOf(ship.systems)) {
-                if (!fighter || !fighter.systems) continue;
-                for (const system of valuesOf(fighter.systems)) {
-                    if (system === this) {
-                        let alive = 0;
-                        for (const f of valuesOf(ship.systems)) {
-                            if (f && !window.shipManager.systems.isDestroyed(ship, f)) {
-                                alive++;
+        initializationUpdate() {
+            delete this.data["Turns arming"];
+            this.outputDisplay = "1/1";
+            for (const ship of Object.values(window.gamedata.ships || [])) {
+                if (!ship || !ship.systems) continue;
+                for (const fighter of valuesOf(ship.systems)) {
+                    if (!fighter || !fighter.systems) continue;
+                    for (const system of valuesOf(fighter.systems)) {
+                        if (system === (this as Any)) {
+                            let alive = 0;
+                            for (const f of valuesOf(ship.systems)) {
+                                if (f && !window.shipManager.systems.isDestroyed(ship, f)) {
+                                    alive++;
+                                }
                             }
+                            ship.offensivebonus = alive;
+                            return this;
                         }
-                        ship.offensivebonus = alive;
-                        return this;
                     }
                 }
             }
+            return this;
         }
-        return this;
-    };
+    }
+    legacyPrototype(MatterBolt, ['constructor', 'initializationUpdate']);
 
     return { Matter, MatterCannon, HeavyRailGun, RailGun, LightRailGun, MassDriver, GaussCannon, HeavyGaussCannon, RapidGatling, PairedGatlingGun, LtGatlingGun, MatterGun, GromeFlakCannon, SlugCannon, SingleSlugCannon, UnreliableMatterCannon, UltraMatterCannon, SniperCannon, GlancingRam, WarriorRam, MatterBolt };
 }

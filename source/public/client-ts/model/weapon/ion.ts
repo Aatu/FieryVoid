@@ -1,4 +1,5 @@
 import type { Ship } from '../ship';
+import { legacyPrototype } from '../../legacyCompat';
 // Port of client/model/weapon/ion.js (ion weapons; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
 //
@@ -11,53 +12,61 @@ type Any = any;
 
 export function createIonClasses(target: Window): Record<string, Any> {
 
-    const Ion: Any = function Ion(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    Ion.prototype = Object.create(target.Weapon.prototype);
-    Ion.prototype.constructor = Ion;
+    class Ion extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(Ion, ['constructor']);
 
-    const IonBolt: Any = function IonBolt(this: Any, json: Any, ship: Ship) {
-        Ion.call(this, json, ship);
-    };
-    IonBolt.prototype = Object.create(Ion.prototype);
-    IonBolt.prototype.constructor = IonBolt;
+    class IonBolt extends Ion {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(IonBolt, ['constructor']);
 
-    const IonCannon: Any = function IonCannon(this: Any, json: Any, ship: Ship) {
-        Ion.call(this, json, ship);
-    };
-    IonCannon.prototype = Object.create(Ion.prototype);
-    IonCannon.prototype.constructor = IonCannon;
+    class IonCannon extends Ion {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(IonCannon, ['constructor']);
 
-    const ImprovedIonCannon: Any = function ImprovedIonCannon(this: Any, json: Any, ship: Ship) {
-        Ion.call(this, json, ship);
-    };
-    ImprovedIonCannon.prototype = Object.create(Ion.prototype);
-    ImprovedIonCannon.prototype.constructor = ImprovedIonCannon;
+    class ImprovedIonCannon extends Ion {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(ImprovedIonCannon, ['constructor']);
 
-    const Ionizer: Any = function Ionizer(this: Any, json: Any, ship: Ship) {
-        Ion.call(this, json, ship);
-    };
-    Ionizer.prototype = Object.create(Ion.prototype);
-    Ionizer.prototype.constructor = Ionizer;
+    class Ionizer extends Ion {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(Ionizer, ['constructor']);
 
-    const IonizerHvy: Any = function IonizerHvy(this: Any, json: Any, ship: Ship) {
-        Ion.call(this, json, ship);
-    };
-    IonizerHvy.prototype = Object.create(Ion.prototype);
-    IonizerHvy.prototype.constructor = IonizerHvy;
+    class IonizerHvy extends Ion {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(IonizerHvy, ['constructor']);
 
-    const DualIonBolter: Any = function DualIonBolter(this: Any, json: Any, ship: Ship) {
-        Ion.call(this, json, ship);
-    };
-    DualIonBolter.prototype = Object.create(Ion.prototype);
-    DualIonBolter.prototype.constructor = DualIonBolter;
+    class DualIonBolter extends Ion {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(DualIonBolter, ['constructor']);
 
-    const IonicLaser: Any = function IonicLaser(this: Any, json: Any, ship: Ship) {
-        Ion.call(this, json, ship);
-    };
-    IonicLaser.prototype = Object.create(Ion.prototype);
-    IonicLaser.prototype.constructor = IonicLaser;
+    class IonicLaser extends Ion {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(IonicLaser, ['constructor']);
 
     return { Ion, IonBolt, IonCannon, ImprovedIonCannon, Ionizer, IonizerHvy, DualIonBolter, IonicLaser };
 }
