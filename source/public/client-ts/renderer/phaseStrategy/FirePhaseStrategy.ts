@@ -9,31 +9,22 @@ import type { ShipSystem } from '../../model/shipSystem';
 import type { GameData } from '../../types/gamedata';
 import type { Ship } from '../../model/ship';
 import type { ShipTooltipMenu } from '../../UI/shipTooltipMenu';
+import type { BoardPayload } from '../../types/events';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 export interface FirePhaseStrategy extends PhaseStrategy {
-    animationStrategy: Any;
     deploymentSprites: Any;
     shipThrustUIState: Any;
     lastClickedShipId: Any;
-    keepsSelectFromShipsOpen(...args: Any[]): Any;
-    activate(...args: Any[]): Any;
-    deactivate(...args: Any[]): Any;
-    onAssignThrust(...args: Any[]): Any;
-    repositionThrustUi(...args: Any[]): Any;
-    onHexClicked(...args: Any[]): Any;
-    takeWarLeaderPick(...args: Any[]): Any;
-    selectShip(...args: Any[]): Any;
-    deselectShip(...args: Any[]): Any;
-    targetShip(...args: Any[]): Any;
-    onWeaponSelected(...args: Any[]): Any;
-    setSelectedShip(...args: Any[]): Any;
-    onMouseOutShips(...args: Any[]): Any;
-    onSystemTargeted(...args: Any[]): Any;
-    onShowTargetedHexagonInArc(...args: Any[]): Any;
-    onRemoveTargetedHexagonInArc(...args: Any[]): Any;
+    onAssignThrust(payload: Any): void;
+    repositionThrustUi(): boolean;
+    takeWarLeaderPick(ship: Ship): boolean;
+    onWeaponSelected(payload: Any): void;
+    onSystemTargeted(payload: Any): void;
+    onShowTargetedHexagonInArc(payload: Any): void;
+    onRemoveTargetedHexagonInArc(payload: Any): void;
 }
 
 export interface FirePhaseStrategyConstructor {
@@ -99,7 +90,7 @@ export function createFirePhaseStrategy(BasePhaseStrategy: PhaseStrategyConstruc
         return window.MovementPhaseStrategy.prototype.repositionThrustUi.call(this);
     };
 
-    FirePhaseStrategy.prototype.onHexClicked = function (this: FirePhaseStrategy, payload: Any) {
+    FirePhaseStrategy.prototype.onHexClicked = function (this: FirePhaseStrategy, payload: BoardPayload) {
         this.lastClickedShipId = -1;
         window.PhaseStrategy.prototype.onHexClicked.call(this, payload);
         let hex = payload.hex;
@@ -137,7 +128,7 @@ export function createFirePhaseStrategy(BasePhaseStrategy: PhaseStrategyConstruc
     };
 
     //New version that allows targeting of allies when Friendly Fire Active - DK
-    FirePhaseStrategy.prototype.selectShip = function (this: FirePhaseStrategy, ship: Ship, payload: Any) {
+    FirePhaseStrategy.prototype.selectShip = function (this: FirePhaseStrategy, ship: Ship, payload: BoardPayload) {
         if (this.takeWarLeaderPick(ship)) return; //Stage 34
 
         if (this.lastClickedShipId === ship.id && window.gamedata.isMyShip(ship) && this.selectedShip !== ship) {
@@ -245,7 +236,7 @@ export function createFirePhaseStrategy(BasePhaseStrategy: PhaseStrategyConstruc
         this.hideMovementUI();
     };
 
-    FirePhaseStrategy.prototype.targetShip = function (this: FirePhaseStrategy, ship: Ship, payload: Any) {
+    FirePhaseStrategy.prototype.targetShip = function (this: FirePhaseStrategy, ship: Ship, payload: BoardPayload) {
         if (this.takeWarLeaderPick(ship)) return; //Stage 34: an Expert War Leader's wrath
         /* Same shape as InitialPhaseStrategy.targetShip, and for the same two reasons (user report
            2026-08-29): getTurnDeployed throws outright on null, and a selection that is not on the
@@ -288,7 +279,7 @@ export function createFirePhaseStrategy(BasePhaseStrategy: PhaseStrategyConstruc
         }
     };
 
-    FirePhaseStrategy.prototype.onMouseOutShips = function (this: FirePhaseStrategy, ships: Any, payload: Any) {
+    FirePhaseStrategy.prototype.onMouseOutShips = function (this: FirePhaseStrategy, ships: Any, payload: BoardPayload) {
         window.PhaseStrategy.prototype.onMouseOutShips.call(this, ships, payload);
     };
 

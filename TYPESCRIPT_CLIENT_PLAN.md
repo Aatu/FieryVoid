@@ -332,6 +332,7 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 **Types holes 8 (2026-12-02):** `gamedata.selectedSystems` `Weapon[]` (+ `selectedShips`/`targetedShips` `Ship[]`) with its for...in loops -> for...of, gamedata.ts' confirm casts / params / DOM locals, ew.ts' EW type strings and ELINT params; `Any` 5,489 -> 5,394, gamedata.ts 127 -> 60, ew.ts 57 -> 35, weaponManager.ts 110 -> 104.
 
 **Types holes 9 (2026-12-02):** PhaseStrategy's 89 method signatures from their implementations (params, `void`/`boolean`/`PhaseStrategy` returns) and its fields (gamedata, containers, converter, window manager, callbacks, tooltip, system-info state); `Any` 5,394 -> 5,280, PhaseStrategy.ts 320 -> 206, phaseStrategy/ 848 -> 734; dist JS unchanged.
+**Types holes 10 (2026-12-02):** event payloads (`types/events.ts`: board, key, zoom, ship, system, targeting payloads) on PhaseStrategy's ~80 handlers and the subclasses' overrides; the subclasses' `(...args: Any[]): Any` overrides of base methods and their `Any` re-declarations of base fields removed (they inherit the base signatures), their own methods typed from the implementations; `Any` 5,280 -> 4,981, `phaseStrategy/` 734 -> 435; dist JS unchanged.
 
 **Stop rule retired (2026-12-02, user):** the "-100 `Any` per session" stop rule applied only to the earlier Phase 2 sweeps; types work is now chosen by game domain and F12 navigability, not by count.
 

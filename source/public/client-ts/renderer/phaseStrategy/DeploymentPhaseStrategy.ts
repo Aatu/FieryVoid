@@ -8,27 +8,17 @@ import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { Ship } from '../../model/ship';
 import type { GameData, Slot } from '../../types/gamedata';
 import { getFirstMove } from '../../model/accessors';
+import type { BoardPayload } from '../../types/events';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 export interface DeploymentPhaseStrategy extends PhaseStrategy {
+    onHexClicked(payload: BoardPayload): boolean; // true when the selected unit was deployed there (callers then stop)
     deploymentSprites: Any;
-    replayUI: Any;
-    _startHexRuler: Any;
     _lastShipClickId: Any;
     _lastShipClickTime: Any;
-    activate(...args: Any[]): Any;
-    deactivate(...args: Any[]): Any;
-    autoPlaceArrivingReinforcements(...args: Any[]): Any;
-    selectFirstOwnShipOrActiveShip(...args: Any[]): Any;
-    onHexClicked(...args: Any[]): Any;
-    onShipsClicked(...args: Any[]): Any;
-    onShipClicked(...args: Any[]): Any;
-    setSelectedShip(...args: Any[]): Any;
-    selectShip(...args: Any[]): Any;
-    deselectShip(...args: Any[]): Any;
-    createReplayUI(...args: Any[]): Any;
+    autoPlaceArrivingReinforcements(): Ship[];
 }
 
 export interface DeploymentPhaseStrategyConstructor {
@@ -196,7 +186,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
      * to hyperspace with nothing spent. That is the only route by which a reinforcement can now
      * fail to arrive, so it must stay open. */
     DeploymentPhaseStrategy.prototype.autoPlaceArrivingReinforcements = function (this: DeploymentPhaseStrategy) {
-        let placed: Any[] = [];
+        let placed: Ship[] = [];
         let dockedAny = false;
 
         for (const ship of window.gamedata.ships || []) {
@@ -290,7 +280,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
     //that so a click which turns out not to be a placement can fall back to the ship tooltip
     //instead of being silently swallowed. The two Shift+Click shortcuts read it too (2026-11-20):
     //a drop it refuses falls through to the SelectFromShips popup.
-    DeploymentPhaseStrategy.prototype.onHexClicked = function (this: DeploymentPhaseStrategy, payload: Any) {
+    DeploymentPhaseStrategy.prototype.onHexClicked = function (this: DeploymentPhaseStrategy, payload: BoardPayload) {
         window.PhaseStrategy.prototype.onHexClicked.call(this, payload);
         let hex = payload.hex;
 
@@ -376,7 +366,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         return false;
     };
 
-    DeploymentPhaseStrategy.prototype.onShipsClicked = function (this: DeploymentPhaseStrategy, ships: Any, payload?: Any) {
+    DeploymentPhaseStrategy.prototype.onShipsClicked = function (this: DeploymentPhaseStrategy, ships: Any, payload: BoardPayload) {
         // Shift+Click bypass: place directly without showing the SelectFromShips picker when:
         //   - selected unit is a fighter/mine (drops onto stacked ships/mines/fighters), OR
         //   - selected unit is a regular ship and every stacked unit in the hex is a mine/fighter.
@@ -403,7 +393,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
         window.PhaseStrategy.prototype.onShipsClicked.call(this, ships, payload);
     };
 
-    DeploymentPhaseStrategy.prototype.onShipClicked = function (this: DeploymentPhaseStrategy, ship: Ship, payload: Any) {//30 June 2024 - DK - Added for Ally targeting.
+    DeploymentPhaseStrategy.prototype.onShipClicked = function (this: DeploymentPhaseStrategy, ship: Ship, payload: BoardPayload) {//30 June 2024 - DK - Added for Ally targeting.
         if (window.shipManager.shouldBeHidden(ship)) return;  //Stealth equipped and undetected enemy, or not deployed yet - DK May 2025
 
         if (window.gamedata.showLoS) {
@@ -593,7 +583,7 @@ export function createDeploymentPhaseStrategy(BasePhaseStrategy: PhaseStrategyCo
     // queue that fit. Base PhaseStrategy.selectShip already creates the
     // standard menu — we recreate it here so we can add the dock button
     // before it's rendered (addButton-after-render is a no-op).
-    DeploymentPhaseStrategy.prototype.selectShip = function (this: DeploymentPhaseStrategy, ship: Ship, payload: Any) {
+    DeploymentPhaseStrategy.prototype.selectShip = function (this: DeploymentPhaseStrategy, ship: Ship, payload: BoardPayload) {
         this.setSelectedShip(ship);
         this.showAppropriateHighlight();
         this.showAppropriateEW();

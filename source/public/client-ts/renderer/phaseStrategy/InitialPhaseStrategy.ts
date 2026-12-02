@@ -8,27 +8,15 @@ import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { ShipSystem } from '../../model/shipSystem';
 import type { GameData } from '../../types/gamedata';
 import type { Ship } from '../../model/ship';
+import type { BoardPayload, SystemPayload } from '../../types/events';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 export interface InitialPhaseStrategy extends PhaseStrategy {
     lastClickedShipId: Any;
-    replayUI: Any;
-    keepsSelectFromShipsOpen(...args: Any[]): Any;
-    update(...args: Any[]): Any;
-    activate(...args: Any[]): Any;
-    deactivate(...args: Any[]): Any;
-    onClickEvent(...args: Any[]): Any;
-    onHexClicked(...args: Any[]): Any;
-    selectShip(...args: Any[]): Any;
-    deselectShip(...args: Any[]): Any;
-    onMouseOutShips(...args: Any[]): Any;
-    targetShip(...args: Any[]): Any;
-    createReplayUI(...args: Any[]): Any;
-    onWeaponSelected(...args: Any[]): Any;
-    onSystemDataChanged(...args: Any[]): Any;
-    onSystemTargeted(...args: Any[]): Any;
+    onWeaponSelected(payload: Any): void;
+    onSystemTargeted(payload: Any): void;
 }
 
 export interface InitialPhaseStrategyConstructor {
@@ -99,7 +87,7 @@ export function createInitialPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
 
        Consuming the click also means the ordinary select/target dispatch never runs, so arming the
        mode cannot select a ship by accident on the way to picking a hex. */
-    InitialPhaseStrategy.prototype.onClickEvent = function (this: InitialPhaseStrategy, payload: Any) {
+    InitialPhaseStrategy.prototype.onClickEvent = function (this: InitialPhaseStrategy, payload: BoardPayload) {
         if (window.ReinforcementEntry && window.ReinforcementEntry.isActive()
             && window.ReinforcementEntry.onMapClick(payload)) {
             return;
@@ -108,7 +96,7 @@ export function createInitialPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
         window.PhaseStrategy.prototype.onClickEvent.call(this, payload);
     };
 
-    InitialPhaseStrategy.prototype.onHexClicked = function (this: InitialPhaseStrategy, payload: Any) {
+    InitialPhaseStrategy.prototype.onHexClicked = function (this: InitialPhaseStrategy, payload: BoardPayload) {
         this.lastClickedShipId = -1;
         window.PhaseStrategy.prototype.onHexClicked.call(this, payload);
         if (!this.selectedShip) {
@@ -152,7 +140,7 @@ export function createInitialPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
     */
 
     //New version that allows targeting of allies when friendly fire option active - DK
-    InitialPhaseStrategy.prototype.selectShip = function (this: InitialPhaseStrategy, ship: Ship, payload: Any) {
+    InitialPhaseStrategy.prototype.selectShip = function (this: InitialPhaseStrategy, ship: Ship, payload: BoardPayload) {
         let position = this.coordinateConverter.fromGameToHex(this.shipIconContainer.getByShip(ship).getPosition());
         let menu: Any; // `var` in legacy: assigned below before its declarations in the if/else, used after them
 
@@ -219,7 +207,7 @@ export function createInitialPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
         }
     };
 
-    InitialPhaseStrategy.prototype.targetShip = function (this: InitialPhaseStrategy, ship: Ship, payload: Any) {
+    InitialPhaseStrategy.prototype.targetShip = function (this: InitialPhaseStrategy, ship: Ship, payload: BoardPayload) {
         //TODO: Targeting ship with ballistic weapons
         //TODO: Targeting ship with support EW (defensive or offensive)
 
@@ -276,7 +264,7 @@ export function createInitialPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
        rows. Maintain on/off, a drive powered down: every change that opens or greys a held exit's row
        raises SystemDataChanged, and the dialog stays open beside the ship window it was made in. A
        no-op when the dialog is closed. */
-    InitialPhaseStrategy.prototype.onSystemDataChanged = function (this: InitialPhaseStrategy, payload: Any) {
+    InitialPhaseStrategy.prototype.onSystemDataChanged = function (this: InitialPhaseStrategy, payload: SystemPayload) {
         window.PhaseStrategy.prototype.onSystemDataChanged.call(this, payload);
         if (window.ReinforcementEntry && typeof window.ReinforcementEntry.refreshMenu === 'function') window.ReinforcementEntry.refreshMenu();
     };

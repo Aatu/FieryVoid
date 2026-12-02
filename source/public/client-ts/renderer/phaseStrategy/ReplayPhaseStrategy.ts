@@ -8,6 +8,8 @@ import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { GameData } from '../../types/gamedata';
 import type { Ship } from '../../model/ship';
 import type { ShipIconContainer } from '../icon/ShipIconContainer';
+import type { BoardPayload } from '../../types/events';
+import type { ReplayUI } from '../../UI/replayUI';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -23,28 +25,11 @@ export interface ReplayPhaseStrategy extends PhaseStrategy {
     replaySpeed: Any;
     lastDirectionForward: Any;
     shipIconContainer: ShipIconContainer;
-    ewIconContainer: Any;
-    ballisticIconContainer: Any;
-    gamedata: Any;
-    inactive: Any;
-    shipWindowManager: Any;
-    replayUI: Any;
-    activate(...args: Any[]): Any;
-    deactivate(...args: Any[]): Any;
-    update(...args: Any[]): Any;
-    done(...args: Any[]): Any;
-    onHexClicked(...args: Any[]): Any;
-    selectShip(...args: Any[]): Any;
-    canSelectShip(...args: Any[]): Any;
-    setSelectShip(...args: Any[]): Any;
-    targetShip(...args: Any[]): Any;
-    onMouseOverShip(...args: Any[]): Any;
-    createReplayUI(...args: Any[]): Any;
-    render(...args: Any[]): Any;
-    showAppropriateEW(...args: Any[]): Any;
-    showAppropriateHighlight(...args: Any[]): Any;
-    onTogglePlayPause(...args: Any[]): Any;
-    onToggleSound(...args: Any[]): Any;
+    replayUI: ReplayUI; // TYPE-ODDITY: null until activate's createReplayUI; read unguarded after it
+    createReplayUI(gamedata?: GameData): void; // TYPE-ODDITY: this override reads no gamedata, and activate passes none
+    setSelectShip(ship: Ship | null, payload?: BoardPayload): void; // TYPE-ODDITY: empty body; activate calls it with null
+    onTogglePlayPause(payload: Any): void;
+    onToggleSound(payload: Any): void;
 }
 
 export interface ReplayPhaseStrategyConstructor {
@@ -187,11 +172,11 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
 
     ReplayPhaseStrategy.prototype.done = function (this: ReplayPhaseStrategy) { };
 
-    ReplayPhaseStrategy.prototype.onHexClicked = function (this: ReplayPhaseStrategy, payload: Any) {
+    ReplayPhaseStrategy.prototype.onHexClicked = function (this: ReplayPhaseStrategy, payload: BoardPayload) {
         window.PhaseStrategy.prototype.onHexClicked.call(this, payload);
     };
 
-    ReplayPhaseStrategy.prototype.selectShip = function (this: ReplayPhaseStrategy, ship: Ship, payload: Any) {
+    ReplayPhaseStrategy.prototype.selectShip = function (this: ReplayPhaseStrategy, ship: Ship, payload: BoardPayload) {
         let menu = new window.ShipTooltipMenu(this.selectedShip, ship, this.gamedata.turn);
         this.showShipTooltip(ship, payload, menu, false);
     };
@@ -207,21 +192,21 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         return false;
     };
 
-    ReplayPhaseStrategy.prototype.setSelectShip = function (this: ReplayPhaseStrategy, ship: Ship, payload: Any) {
+    ReplayPhaseStrategy.prototype.setSelectShip = function (this: ReplayPhaseStrategy, ship: Ship | null, payload?: BoardPayload) {
     };
 
-    ReplayPhaseStrategy.prototype.targetShip = function (this: ReplayPhaseStrategy, ship: Ship, payload: Any) {
+    ReplayPhaseStrategy.prototype.targetShip = function (this: ReplayPhaseStrategy, ship: Ship, payload: BoardPayload) {
         let menu = new window.ShipTooltipMenu(this.selectedShip, ship, this.gamedata.turn);
         this.showShipTooltip(ship, payload, menu, false);
     };
 
-    ReplayPhaseStrategy.prototype.onMouseOverShip = function (this: ReplayPhaseStrategy, ship: Ship, payload: Any) {
+    ReplayPhaseStrategy.prototype.onMouseOverShip = function (this: ReplayPhaseStrategy, ship: Ship, payload: BoardPayload) {
         if (this.animationStrategy.isPaused()) {
             window.PhaseStrategy.prototype.onMouseOverShip.call(this, ship, payload);
         }
     };
 
-    ReplayPhaseStrategy.prototype.createReplayUI = function (this: ReplayPhaseStrategy, gamedata: GameData) {
+    ReplayPhaseStrategy.prototype.createReplayUI = function (this: ReplayPhaseStrategy, gamedata?: GameData) {
         this.replayUI = new window.ReplayUI(true, {
             playPause: toggleDirection.bind(this, true),
             back: toggleDirection.bind(this, false),

@@ -6,7 +6,8 @@
 // legacy source with types added, `var` -> `let`, and the client globals it names read from window at call
 // time. The generated interface lists its fields and methods; tightening those types is later work.
 import { mathlib } from '../../mathlib';
-import type { HexCoord } from '../../types/geometry';
+import type { HexCoord, Point } from '../../types/geometry';
+import type { Offset } from '../../model/hexagon/Offset';
 import type { Ship } from '../../model/ship';
 import type { Fighter, ShipSystem, Weapon } from '../../model/shipSystem';
 import type { MovementEntry } from '../../types/entries';
@@ -18,6 +19,7 @@ import type { ShipWindowManager } from '../shipWindowManager';
 import type { CoordinateConverter } from '../../lib/coordinateConverter';
 import type { ReplayUI } from '../../UI/replayUI';
 import type { ShipTooltip } from '../../UI/ShipTooltip';
+import type { BoardPayload, EwRangeHoverPayload, HexTargetedPayload, KeyPayload, OpenShipWindowPayload, ScrollToShipPayload, ShipPayload, ShipTargetedPayload, SplitOrderRemovedPayload, StructurePayload, SystemPayload, SystemDataChangedPayload, ZoomPayload } from '../../types/events';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
@@ -58,8 +60,8 @@ export interface PhaseStrategy {
     uiManager: Any;
     hoveredArcSystem: { ship: Ship; system: ShipSystem } | null;
     ewRangeHover: Any;
-    onOpenShipWindowFor(payload: Any): void;
-    onCloseShipWindow(payload: Any): void;
+    onOpenShipWindowFor(payload: OpenShipWindowPayload): void;
+    onCloseShipWindow(payload: ShipPayload): void;
     onCloseSystemInfo(): void;
     hideSystemInfo(force?: boolean): boolean;
     refreshSystemArcs(): void;
@@ -69,36 +71,36 @@ export interface PhaseStrategy {
     isAnimating(): boolean;
     update(gamedata: GameData): void;
     activate(shipIcons: Any, ewIconContainer: Any, ballisticIconContainer: Any, gamedata: GameData, webglScene: Any, shipWindowManager: Any, doneCallback?: Any): PhaseStrategy;
-    deactivate(ignored?: unknown): PhaseStrategy; // TYPE-ODDITY: Initial/Movement/Replay pass `true`, which nothing reads
+    deactivate(ignored?: unknown): PhaseStrategy | void; // TYPE-ODDITY: Initial/Movement/Replay pass `true`, which nothing reads; the Deployment/Fire/PreFiring overrides return nothing (no caller reads it)
     onEvent(name: Any, payload: Any): void;
     syncDeclaredAreas(ship: Ship): void;
     syncAllDeclaredAreas(): void;
     syncAllEdfFields(): void;
     syncEdfNetPreview(): void;
-    onScrollToShip(payload: Any): void;
-    onScrollEvent(payload: Any): void;
-    onZoomEvent(payload: Any): void;
-    onClickEvent(payload: Any): void;
-    onMouseDownEvent(payload: Any): void;
-    onHexClicked(payload: Any): void;
-    onShipsClicked(ships: Any, payload: Any): void;
+    onScrollToShip(payload: ScrollToShipPayload): void;
+    onScrollEvent(payload: Point): void;
+    onZoomEvent(payload: ZoomPayload): void;
+    onClickEvent(payload: BoardPayload): void;
+    onMouseDownEvent(payload: BoardPayload): void;
+    onHexClicked(payload: BoardPayload): void;
+    onShipsClicked(ships: Any, payload: BoardPayload): void;
     onShipRightClicked(ship: Ship, ignored?: unknown): void; // TYPE-ODDITY: onClickEvent passes the payload, which nothing reads
-    onShipClicked(ship: Ship, payload: Any): void;
-    selectShip(ship: Ship, payload: Any): void;
+    onShipClicked(ship: Ship, payload: BoardPayload): void;
+    selectShip(ship: Ship, payload: BoardPayload): void;
     canSelectShip(ship: Ship): boolean;
     setSelectedShip(ship: Ship): void;
     deselectShip(ship: Ship, keepWeapons?: Any): void;
     syncChargeMarker(): void;
     syncWarLeaderMarkers(): void;
-    targetShip(ship: Ship, payload: Any): void;
-    onMouseMoveEvent(payload: Any): void;
-    onMouseOutShips(ships: Any, payload?: Any): void;
-    onMouseOverShips(ships: Any, payload: Any): void;
-    onMouseOverShip(ship: Ship, payload: Any): void;
+    targetShip(ship: Ship, payload: BoardPayload): void;
+    onMouseMoveEvent(payload: BoardPayload): void;
+    onMouseOutShips(ships: Any, payload?: BoardPayload): void;
+    onMouseOverShips(ships: Any, payload: BoardPayload): void;
+    onMouseOverShip(ship: Ship, payload: BoardPayload): void;
     showShipEW(ship: Ship): void;
     hideShipEW(ship: Ship): void;
-    showShipTooltip(ships: Any, payload: Any, menu: Any, hide: Any, ballisticsMenu?: Any): void;
-    showSelectFromShips(ships: Any, payload: Any): void;
+    showShipTooltip(ships: Any, payload: BoardPayload, menu: Any, hide: Any, ballisticsMenu?: Any): void;
+    showSelectFromShips(ships: Any, payload: BoardPayload): void;
     keepsSelectFromShipsOpen(): boolean;
     onMapClickForSelectFromShips(selectFromShips: Any, click: Any): boolean;
     refreshSelectFromShips(): void;
@@ -118,35 +120,35 @@ export interface PhaseStrategy {
     hideMovementUI(): void;
     selectFirstOwnShipOrActiveShip(): void;
     done(): void;
-    onSystemMouseOver(payload: Any): void;
+    onSystemMouseOver(payload: SystemPayload): void;
     onSystemMouseOut(): void;
-    onStructureMouseOver(payload: Any): void;
+    onStructureMouseOver(payload: StructurePayload): void;
     onStructureMouseOut(): void;
-    onEwRangeHover(payload: Any): void;
+    onEwRangeHover(payload: EwRangeHoverPayload): void;
     createReplayUI(gamedata: GameData): void;
     changeAnimationStrategy(newAnimationStartegy: Any): void;
     setPhaseHeader(name: Any, shipName?: Any): void;
-    onShipEwChanged(payload: Any): void;
-    onShipMovementChanged(payload: Any): void;
-    onShowAllEW(payload: Any): void;
-    onShowFriendlyEW(payload: Any): void;
-    onShowEnemyEW(payload: Any): void;
+    onShipEwChanged(payload: ShipPayload): void;
+    onShipMovementChanged(payload: ShipPayload): void;
+    onShowAllEW(payload: KeyPayload): void;
+    onShowFriendlyEW(payload: KeyPayload): void;
+    onShowEnemyEW(payload: KeyPayload): void;
     showAppropriateEW(): void;
     showAppropriateHighlight(): void;
-    onSystemDataChanged(payload: Any): void;
-    onSystemClicked(payload: Any): void;
-    onHexTargeted(payload: Any): void;
-    onShipTargeted(payload: Any): void;
-    onSplitOrderRemoved(payload: Any): void;
-    onToggleFriendlyBallisticLines(payload: Any): void;
-    onToggleEnemyBallisticLines(payload: Any): void;
-    onShowAllBallistics(payload: Any): void;
-    onShowFriendlyBallistics(payload: Any): void;
-    onShowEnemyBallistics(payload: Any): void;
-    onToggleLoS(payload: Any): void;
-    onToggleHexNumbers(payload: Any): void;
-    onToggleBackground(payload: Any): void;
-    onCloseAllWindows(payload: Any): void;
+    onSystemDataChanged(payload: SystemDataChangedPayload): void;
+    onSystemClicked(payload: SystemPayload): void;
+    onHexTargeted(payload: HexTargetedPayload): void;
+    onShipTargeted(payload: ShipTargetedPayload): void;
+    onSplitOrderRemoved(payload: SplitOrderRemovedPayload): void;
+    onToggleFriendlyBallisticLines(payload: KeyPayload): void;
+    onToggleEnemyBallisticLines(payload: KeyPayload): void;
+    onShowAllBallistics(payload: KeyPayload): void;
+    onShowFriendlyBallistics(payload: KeyPayload): void;
+    onShowEnemyBallistics(payload: KeyPayload): void;
+    onToggleLoS(payload: KeyPayload): void;
+    onToggleHexNumbers(payload: KeyPayload): void;
+    onToggleBackground(payload: KeyPayload): void;
+    onCloseAllWindows(payload: KeyPayload): void;
     [member: string]: Any;
 }
 
@@ -213,7 +215,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
        ⚠️ The guards are around the SELECTION, never around the window. Opening a window
        reveals no board position, which is the only thing those guards exist to protect - and
        for a docked unit the window is the only route to its contents at all. */
-    PhaseStrategy.prototype.onOpenShipWindowFor = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onOpenShipWindowFor = function (this: PhaseStrategy, payload: OpenShipWindowPayload) {
         //The ship card's "Ship details" button is a toggle: pressed while that ship's window is
         //open, it closes it (payload.toggle - shipTooltipMenu.js openSCS).
         if (payload.toggle && payload.ship && this.shipWindowManager.isOpen(payload.ship)) {
@@ -232,7 +234,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         }
     }
 
-    PhaseStrategy.prototype.onCloseShipWindow = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onCloseShipWindow = function (this: PhaseStrategy, payload: ShipPayload) {
         this.shipWindowManager.close(payload.ship);
         //a window closed under the cursor never fires mouse-out on its health bar - sweep any
         //structure wedge it left behind
@@ -836,7 +838,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         return hexes;
     };
 
-    PhaseStrategy.prototype.onScrollToShip = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onScrollToShip = function (this: PhaseStrategy, payload: ScrollToShipPayload) {
         let icon = this.shipIconContainer.getById(payload.shipId)
         //A ship with no icon has no position to scroll to (docked flight, undeployed,
         //stale id). Callers guard for this, but a stray id must be a no-op, not a throw.
@@ -865,19 +867,19 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         }
     }
 
-    PhaseStrategy.prototype.onScrollEvent = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onScrollEvent = function (this: PhaseStrategy, payload: Point) {
         this.onScrollCallbacks = this.onScrollCallbacks.filter(function (callback: Any) {
             return callback(payload);
         });
     };
 
-    PhaseStrategy.prototype.onZoomEvent = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onZoomEvent = function (this: PhaseStrategy, payload: ZoomPayload) {
         this.onZoomCallbacks = this.onZoomCallbacks.filter(function (callback: Any) {
             return callback(payload);
         });
     };
 
-    PhaseStrategy.prototype.onClickEvent = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onClickEvent = function (this: PhaseStrategy, payload: BoardPayload) {
         let icons = getInterestingStuffInPosition.call(this, payload, this.gamedata.turn);
 
         /* What the click landed on, handed to every callback (SHIP_TOOLTIP_REDESIGN_PLAN.md Stage 1).
@@ -917,14 +919,14 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         }
     };
 
-    PhaseStrategy.prototype.onMouseDownEvent = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onMouseDownEvent = function (this: PhaseStrategy, payload: BoardPayload) {
         if (window.gamedata.showLoS) {
             this._startHexRuler = payload.hex;
             mathlib.clearLosSprite();
         }
     };
 
-    PhaseStrategy.prototype.onHexClicked = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onHexClicked = function (this: PhaseStrategy, payload: BoardPayload) {
         if (window.gamedata.showLoS) {
             if (payload.button == 2) { //Right click, just clear and reset to this.selectedShip
                 this._startHexRuler = null; //reset.
@@ -937,7 +939,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         }
     };
 
-    PhaseStrategy.prototype.onShipsClicked = function (this: PhaseStrategy, ships: Any, payload: Any) {
+    PhaseStrategy.prototype.onShipsClicked = function (this: PhaseStrategy, ships: Any, payload: BoardPayload) {
 
         // Filter out ships that are not yours or your team's + are stealth ships + not detected + not deployed yet.
         const filteredShips = ships.filter((ship: Ship) =>
@@ -1008,7 +1010,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         this.shipWindowManager.open(ship);
     };
 
-    PhaseStrategy.prototype.onShipClicked = function (this: PhaseStrategy, ship: Ship, payload: Any) {//30 June 2024 - DK - Added for Ally targeting.
+    PhaseStrategy.prototype.onShipClicked = function (this: PhaseStrategy, ship: Ship, payload: BoardPayload) {//30 June 2024 - DK - Added for Ally targeting.
         if (window.shipManager.shouldBeHidden(ship)){
             if(window.weaponManager.hasHexWeaponsSelected()){
                 window.weaponManager.targetHex(this.selectedShip, payload.hex);
@@ -1038,7 +1040,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         }
     };
 
-    PhaseStrategy.prototype.selectShip = function (this: PhaseStrategy, ship: Ship, payload: Any) {
+    PhaseStrategy.prototype.selectShip = function (this: PhaseStrategy, ship: Ship, payload: BoardPayload) {
         this.setSelectedShip(ship);
         this.showAppropriateHighlight();
         this.showAppropriateEW();
@@ -1151,7 +1153,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         if (changed && window.webglScene && window.webglScene.requestRender) window.webglScene.requestRender();
     };
 
-    PhaseStrategy.prototype.targetShip = function (this: PhaseStrategy, ship: Ship, payload: Any) {
+    PhaseStrategy.prototype.targetShip = function (this: PhaseStrategy, ship: Ship, payload: BoardPayload) {
         let menu = new window.ShipTooltipMenu(this.selectedShip, ship, this.gamedata.turn);
         this.showShipTooltip(ship, payload, menu, false);
     };
@@ -1171,7 +1173,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     };
     */
 
-    PhaseStrategy.prototype.onMouseMoveEvent = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onMouseMoveEvent = function (this: PhaseStrategy, payload: BoardPayload) {
         let icons = getInterestingStuffInPosition.call(this, payload, this.gamedata.turn);
 
         // Initialize _lastHoveredHex if null
@@ -1243,7 +1245,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         }
     };
 
-    PhaseStrategy.prototype.onMouseOutShips = function (this: PhaseStrategy, ships: Any, payload: Any) {
+    PhaseStrategy.prototype.onMouseOutShips = function (this: PhaseStrategy, ships: Any, payload: BoardPayload) {
         this.showAppropriateHighlight();
         this.showAppropriateEW();
 
@@ -1258,7 +1260,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         if (window.webglScene) window.webglScene.requestRender();
     };
 
-    PhaseStrategy.prototype.onMouseOverShips = function (this: PhaseStrategy, ships: Any, payload: Any) {
+    PhaseStrategy.prototype.onMouseOverShips = function (this: PhaseStrategy, ships: Any, payload: BoardPayload) {
         // Filter out ships that are not visible or shouldn't show tooltips
         if (window.gamedata.showLoS) mathlib.showLoS(this._startHexRuler, payload.hex)
 
@@ -1280,7 +1282,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         if (!window.gamedata.showLoS) this.showShipTooltip(visibleShips, payload, null, true);
     };
 
-    PhaseStrategy.prototype.onMouseOverShip = function (this: PhaseStrategy, ship: Ship, payload: Any) {
+    PhaseStrategy.prototype.onMouseOverShip = function (this: PhaseStrategy, ship: Ship, payload: BoardPayload) {
 
         if (window.gamedata.showLoS) mathlib.showLoS(this._startHexRuler, payload.hex);
 
@@ -1337,7 +1339,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         this.ewIconContainer.hide();
     };
 
-    PhaseStrategy.prototype.showShipTooltip = function (this: PhaseStrategy, ships: Any, payload: Any, menu: Any, hide: Any, ballisticsMenu: Any) {
+    PhaseStrategy.prototype.showShipTooltip = function (this: PhaseStrategy, ships: Any, payload: BoardPayload, menu: Any, hide: Any, ballisticsMenu: Any) {
 
         // Suppress hover tooltip while the SelectFromShips picker is open — they show overlapping info.
         // Click-driven tooltips (hide=false) must still appear; the picker routes ship clicks to onShipClicked,
@@ -1353,7 +1355,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
 
         ships = [].concat(ships);
 
-        let position = payload.hex;
+        let position: Offset | Point = payload.hex; // the hex, or the single ship's icon position
         if (ships.length === 1) {
             position = this.shipIconContainer.getByShip(ships[0]).getPosition();
         }
@@ -1403,7 +1405,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         }
     };
 
-    PhaseStrategy.prototype.showSelectFromShips = function (this: PhaseStrategy, ships: Any, payload: Any) {
+    PhaseStrategy.prototype.showSelectFromShips = function (this: PhaseStrategy, ships: Any, payload: BoardPayload) {
         /* ONE PICKER AT A TIME. This used to come for free: the map click that opened a second
            picker had already closed the first through onClickCallbacks. A picker that survives
            clicks on units (Stage 1, below) survives exactly that click, so close it here. */
@@ -1639,7 +1641,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         }
     };
 
-    PhaseStrategy.prototype.onSystemMouseOver = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onSystemMouseOver = function (this: PhaseStrategy, payload: SystemPayload) {
         let ship = payload.ship;
         let system = payload.system;
         let element = payload.element;
@@ -1668,7 +1670,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
        raise their OWN event rather than SystemMouseOver, so hovering a bar draws the section's
        facing wedge without disturbing the weapon-arc show/hide. Since 2026-11-08 it also opens the
        block's Structure card (below); the bar's own mouse-out takes both down. */
-    PhaseStrategy.prototype.onStructureMouseOver = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onStructureMouseOver = function (this: PhaseStrategy, payload: StructurePayload) {
         this.shipIconContainer.getArray().forEach(function (icon) {
             icon.hideStructureArcs();
         });
@@ -1702,7 +1704,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
        clearing a display this hover never created. showBDEW/showMDEW are no-ops when the ship has
        no rating (or, for mines, when none are on the board), hence testing the sprite afterwards
        rather than assuming one appeared. */
-    PhaseStrategy.prototype.onEwRangeHover = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onEwRangeHover = function (this: PhaseStrategy, payload: EwRangeHoverPayload) {
         let icon = this.shipIconContainer.getById(payload.shipId);
         if (!icon) return;
 
@@ -1796,7 +1798,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         window.$("#phaseheader").show();
     };
 
-    PhaseStrategy.prototype.onShipEwChanged = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onShipEwChanged = function (this: PhaseStrategy, payload: ShipPayload) {
         let ship = payload.ship;
 
         if (this.shipTooltip) {
@@ -1809,7 +1811,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         this.refreshSelectFromShips(); //the open picker's "OEW n" badges (SHIP_TOOLTIP_REDESIGN_PLAN.md Stage 5)
     };
 
-    PhaseStrategy.prototype.onShipMovementChanged = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onShipMovementChanged = function (this: PhaseStrategy, payload: ShipPayload) {
         let ship = payload.ship;
         this.shipIconContainer.getByShip(ship).consumeMovement(ship.movement);
         if (this.animationStrategy) {
@@ -1857,7 +1859,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
 
                 // 2. Clone parent movements for the CURRENT turn
                 for (let i = 0; i < ship.movement.length; i++) {
-                    let move = ship.movement[i];
+                    let move = ship.movement[i] as MovementEntry; // i < length
                     if (move.turn != window.gamedata.turn) continue;
 
                     let attachedMove = JSON.parse(JSON.stringify(move));
@@ -1889,15 +1891,15 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         }
     };
 
-    PhaseStrategy.prototype.onShowAllEW = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onShowAllEW = function (this: PhaseStrategy, payload: KeyPayload) {
         showGlobalEW.call(this, window.gamedata.ships, payload);
     };
 
-    PhaseStrategy.prototype.onShowFriendlyEW = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onShowFriendlyEW = function (this: PhaseStrategy, payload: KeyPayload) {
         showGlobalEW.call(this, window.gamedata.ships.filter(function (ship: Ship) { return window.gamedata.isMyOrTeamOneShip(ship) }), payload);
     };
 
-    PhaseStrategy.prototype.onShowEnemyEW = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onShowEnemyEW = function (this: PhaseStrategy, payload: KeyPayload) {
         showGlobalEW.call(this, window.gamedata.ships.filter(function (ship: Ship) { return !window.gamedata.isMyOrTeamOneShip(ship) }), payload);
     };
 
@@ -1939,7 +1941,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         }
     }
 
-    PhaseStrategy.prototype.onSystemDataChanged = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onSystemDataChanged = function (this: PhaseStrategy, payload: SystemDataChangedPayload) {
         let ship = payload.ship;
         let system = payload.system;
 
@@ -2091,7 +2093,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         this.shipWindowManager.update();
     }
 
-    PhaseStrategy.prototype.onSystemClicked = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onSystemClicked = function (this: PhaseStrategy, payload: SystemPayload) {
         let ship = payload.ship;
         let system = payload.system;
         let element = payload.element;
@@ -2119,7 +2121,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         PhaseStrategy.prototype.onSystemDataChanged.call(this, { ship: ship, system: system });
     };
 
-    PhaseStrategy.prototype.onHexTargeted = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onHexTargeted = function (this: PhaseStrategy, payload: HexTargetedPayload) {
         this.ballisticIconContainer.consumeGamedata(this.gamedata, this.shipIconContainer);
         this.shipWindowManager.update();
 
@@ -2128,7 +2130,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         }
     };
 
-    PhaseStrategy.prototype.onShipTargeted = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onShipTargeted = function (this: PhaseStrategy, payload: ShipTargetedPayload) {
         /*        if (payload.weapons.some(function(weapon) {return weapon.ballistic})) {
                     this.ballisticIconContainer.consumeGamedata(this.gamedata, this.shipIconContainer);
                 }
@@ -2151,7 +2153,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         this.shipWindowManager.update();
     };
 
-    PhaseStrategy.prototype.onSplitOrderRemoved = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onSplitOrderRemoved = function (this: PhaseStrategy, payload: SplitOrderRemovedPayload) {
 
         if (this.shipTooltip && this.shipTooltip.ships.includes(payload.target) && this.shipTooltip.ships.length === 1) {
             this.shipTooltip.update(payload.target, this.selectedShip);
@@ -2160,27 +2162,27 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         this.shipWindowManager.update();
     };
 
-    PhaseStrategy.prototype.onToggleFriendlyBallisticLines = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onToggleFriendlyBallisticLines = function (this: PhaseStrategy, payload: KeyPayload) {
         toggleBallisticLines.call(this, window.gamedata.ships.filter(function (ship: Ship) { return window.gamedata.isMyOrTeamOneShip(ship) }), payload);
     };
 
-    PhaseStrategy.prototype.onToggleEnemyBallisticLines = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onToggleEnemyBallisticLines = function (this: PhaseStrategy, payload: KeyPayload) {
         toggleBallisticLines.call(this, window.gamedata.ships.filter(function (ship: Ship) { return !window.gamedata.isMyOrTeamOneShip(ship) }), payload);
     };
 
-    PhaseStrategy.prototype.onShowAllBallistics = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onShowAllBallistics = function (this: PhaseStrategy, payload: KeyPayload) {
         showAllBallisticLines.call(this, window.gamedata.ships, payload);
     };
 
-    PhaseStrategy.prototype.onShowFriendlyBallistics = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onShowFriendlyBallistics = function (this: PhaseStrategy, payload: KeyPayload) {
         showAllBallisticLines.call(this, window.gamedata.ships.filter(function (ship: Ship) { return window.gamedata.isMyOrTeamOneShip(ship) }), payload);
     };
 
-    PhaseStrategy.prototype.onShowEnemyBallistics = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onShowEnemyBallistics = function (this: PhaseStrategy, payload: KeyPayload) {
         showAllBallisticLines.call(this, window.gamedata.ships.filter(function (ship: Ship) { return !window.gamedata.isMyOrTeamOneShip(ship) }), payload);
     };
 
-    PhaseStrategy.prototype.onToggleLoS = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onToggleLoS = function (this: PhaseStrategy, payload: KeyPayload) {
         if (payload.up) return;
 
         if (!window.gamedata.showLoS) {
@@ -2196,7 +2198,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         window.dispatchEvent(new CustomEvent("LoSToggled"));
     };
 
-    PhaseStrategy.prototype.onToggleHexNumbers = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onToggleHexNumbers = function (this: PhaseStrategy, payload: KeyPayload) {
 
         if (payload.up) return; // Prevent repeating on key hold or keyup
 
@@ -2205,7 +2207,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         window.dispatchEvent(new CustomEvent("HexNumbersToggled"));
     };
 
-    PhaseStrategy.prototype.onToggleBackground = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onToggleBackground = function (this: PhaseStrategy, payload: KeyPayload) {
         if (payload.up) return;
         window.dispatchEvent(new CustomEvent("BackgroundToggled"));
     };
@@ -2214,7 +2216,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     //system info panel and the hex stack picker come down in one press. The picker's own Esc
     //closes it and lets the key carry on to here, so the rest follow it. A confirm dialog
     //over the map owns the key - nothing beneath it is torn down.
-    PhaseStrategy.prototype.onCloseAllWindows = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onCloseAllWindows = function (this: PhaseStrategy, payload: KeyPayload) {
         if (payload.up) return;
         if (window.$(".confirm:visible").length) return;
 

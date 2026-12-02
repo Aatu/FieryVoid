@@ -9,27 +9,18 @@ import type { ShipSystem } from '../../model/shipSystem';
 import type { GameData } from '../../types/gamedata';
 import type { Ship } from '../../model/ship';
 import type { ShipTooltipMenu } from '../../UI/shipTooltipMenu';
+import type { BoardPayload } from '../../types/events';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 export interface PreFiringPhaseStrategy extends PhaseStrategy {
-    animationStrategy: Any;
     deploymentSprites: Any;
     lastClickedShipId: Any;
-    keepsSelectFromShipsOpen(...args: Any[]): Any;
-    activate(...args: Any[]): Any;
-    deactivate(...args: Any[]): Any;
-    onHexClicked(...args: Any[]): Any;
-    selectShip(...args: Any[]): Any;
-    deselectShip(...args: Any[]): Any;
-    targetShip(...args: Any[]): Any;
-    onWeaponSelected(...args: Any[]): Any;
-    setSelectedShip(...args: Any[]): Any;
-    onMouseOutShips(...args: Any[]): Any;
-    onSystemTargeted(...args: Any[]): Any;
-    onShowTargetedHexagonInArc(...args: Any[]): Any;
-    onRemoveTargetedHexagonInArc(...args: Any[]): Any;
+    onWeaponSelected(payload: Any): void;
+    onSystemTargeted(payload: Any): void;
+    onShowTargetedHexagonInArc(payload: Any): void;
+    onRemoveTargetedHexagonInArc(payload: Any): void;
 }
 
 export interface PreFiringPhaseStrategyConstructor {
@@ -78,7 +69,7 @@ export function createPreFiringPhaseStrategy(BasePhaseStrategy: PhaseStrategyCon
         });
     };
 
-    PreFiringPhaseStrategy.prototype.onHexClicked = function (this: PreFiringPhaseStrategy, payload: Any) {
+    PreFiringPhaseStrategy.prototype.onHexClicked = function (this: PreFiringPhaseStrategy, payload: BoardPayload) {
         this.lastClickedShipId = -1;
         window.PhaseStrategy.prototype.onHexClicked.call(this, payload);
         let hex = payload.hex;
@@ -97,7 +88,7 @@ export function createPreFiringPhaseStrategy(BasePhaseStrategy: PhaseStrategyCon
     };
 
     //New version that allows targeting of allies when Friendly Fire Active - DK
-    PreFiringPhaseStrategy.prototype.selectShip = function (this: PreFiringPhaseStrategy, ship: Ship, payload: Any) {
+    PreFiringPhaseStrategy.prototype.selectShip = function (this: PreFiringPhaseStrategy, ship: Ship, payload: BoardPayload) {
 
         if (this.lastClickedShipId === ship.id && window.gamedata.isMyShip(ship) && this.selectedShip !== ship) {
             this.setSelectedShip(ship);
@@ -184,7 +175,7 @@ export function createPreFiringPhaseStrategy(BasePhaseStrategy: PhaseStrategyCon
         this.hideMovementUI();
     };
 
-    PreFiringPhaseStrategy.prototype.targetShip = function (this: PreFiringPhaseStrategy, ship: Ship, payload: Any) {
+    PreFiringPhaseStrategy.prototype.targetShip = function (this: PreFiringPhaseStrategy, ship: Ship, payload: BoardPayload) {
 
         /* Same shape as InitialPhaseStrategy.targetShip, and for the same two reasons (user report
            2026-08-29): getTurnDeployed throws outright on null, and a selection that is not on the
@@ -223,7 +214,7 @@ export function createPreFiringPhaseStrategy(BasePhaseStrategy: PhaseStrategyCon
         }
     };
 
-    PreFiringPhaseStrategy.prototype.onMouseOutShips = function (this: PreFiringPhaseStrategy, ships: Any, payload: Any) {
+    PreFiringPhaseStrategy.prototype.onMouseOutShips = function (this: PreFiringPhaseStrategy, ships: Any, payload: BoardPayload) {
         window.PhaseStrategy.prototype.onMouseOutShips.call(this, ships, payload);
     };
 

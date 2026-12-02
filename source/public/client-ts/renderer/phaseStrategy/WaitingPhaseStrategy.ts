@@ -7,18 +7,13 @@
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { GameData } from '../../types/gamedata';
 import type { Ship } from '../../model/ship';
+import type { BoardPayload } from '../../types/events';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 export interface WaitingPhaseStrategy extends PhaseStrategy {
-    activate(...args: Any[]): Any;
-    deactivate(...args: Any[]): Any;
-    onHexClicked(...args: Any[]): Any;
-    selectShip(...args: Any[]): Any;
-    targetShip(...args: Any[]): Any;
-    showAppropriateEW(...args: Any[]): Any;
-    showAppropriateHighlight(...args: Any[]): Any;
+
 }
 
 export interface WaitingPhaseStrategyConstructor {
@@ -58,16 +53,16 @@ export function createWaitingPhaseStrategy(BasePhaseStrategy: PhaseStrategyConst
         return this;
     };
 
-    WaitingPhaseStrategy.prototype.onHexClicked = function (this: WaitingPhaseStrategy, payload: Any) {
+    WaitingPhaseStrategy.prototype.onHexClicked = function (this: WaitingPhaseStrategy, payload: BoardPayload) {
         window.PhaseStrategy.prototype.onHexClicked.call(this, payload);           
     };
 
-    WaitingPhaseStrategy.prototype.selectShip = function (this: WaitingPhaseStrategy, ship: Ship, payload: Any) {
+    WaitingPhaseStrategy.prototype.selectShip = function (this: WaitingPhaseStrategy, ship: Ship, payload: BoardPayload) {
         let menu = new window.ShipTooltipMenu(this.selectedShip, ship, this.gamedata.turn);
         if (!window.gamedata.showLoS) this.showShipTooltip(ship, payload, menu, false);
     };
 
-    WaitingPhaseStrategy.prototype.targetShip = function (this: WaitingPhaseStrategy, ship: Ship, payload: Any) {
+    WaitingPhaseStrategy.prototype.targetShip = function (this: WaitingPhaseStrategy, ship: Ship, payload: BoardPayload) {
         let menu = new window.ShipTooltipMenu(this.selectedShip, ship, this.gamedata.turn);
         this.showShipTooltip(ship, payload, menu, false);
     };

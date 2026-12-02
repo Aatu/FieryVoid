@@ -7,31 +7,18 @@
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { Ship } from '../../model/ship';
 import type { GameData } from '../../types/gamedata';
+import type { BoardPayload, ShipPayload } from '../../types/events';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 export interface MovementPhaseStrategy extends PhaseStrategy {
     shipThrustUIState: Any;
-    onClickCallbacks: Any;
-    update(...args: Any[]): Any;
-    activate(...args: Any[]): Any;
-    refreshNotMovedMarkers(...args: Any[]): Any;
-    deactivate(...args: Any[]): Any;
-    onShipRightClicked(...args: Any[]): Any;
-    onHexClicked(...args: Any[]): Any;
-    canSelectShip(...args: Any[]): Any;
-    selectShip(...args: Any[]): Any;
-    setSelectedShip(...args: Any[]): Any;
-    targetShip(...args: Any[]): Any;
-    showShipTooltip(...args: Any[]): Any;
-    onAssignThrust(...args: Any[]): Any;
-    repositionThrustUi(...args: Any[]): Any;
-    onShipMovementChanged(...args: Any[]): Any;
-    showAppropriateEW(...args: Any[]): Any;
-    showAppropriateHighlight(...args: Any[]): Any;
-    selectActiveShip(...args: Any[]): Any;
-    highlightUnmovedShips(...args: Any[]): Any;
+    refreshNotMovedMarkers(): void;
+    onAssignThrust(payload: Any): void;
+    repositionThrustUi(): boolean;
+    selectActiveShip(): void;
+    highlightUnmovedShips(): void;
 }
 
 export interface MovementPhaseStrategyConstructor {
@@ -203,7 +190,7 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
         this.shipWindowManager.open(ship);
     };
 
-    MovementPhaseStrategy.prototype.onHexClicked = function (this: MovementPhaseStrategy, payload: Any) {
+    MovementPhaseStrategy.prototype.onHexClicked = function (this: MovementPhaseStrategy, payload: BoardPayload) {
         window.PhaseStrategy.prototype.onHexClicked.call(this, payload);
     };
 
@@ -215,7 +202,7 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
         return window.gamedata.getMyActiveShips().includes(ship);
     };
 
-    MovementPhaseStrategy.prototype.selectShip = function (this: MovementPhaseStrategy, ship: Ship, payload: Any) {
+    MovementPhaseStrategy.prototype.selectShip = function (this: MovementPhaseStrategy, ship: Ship, payload: BoardPayload) {
         if (this.canSelectShip(ship)) {
             this.setSelectedShip(ship);
         }
@@ -231,7 +218,7 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
         this.drawMovementUI(this.selectedShip);
     };
 
-    MovementPhaseStrategy.prototype.targetShip = function (this: MovementPhaseStrategy, ship: Ship, payload: Any) {
+    MovementPhaseStrategy.prototype.targetShip = function (this: MovementPhaseStrategy, ship: Ship, payload: BoardPayload) {
         /* An Expert Warrior's Charge waiting for its target (OFFICERS_PLAN.md Stage 28): the enemy unit clicked - or picked from a stacked
            hex - is the one charged. Anything else clicked leaves it waiting. */
         if (this.selectedShip && window.shipManager.movement.chargePickingFor(this.selectedShip)
@@ -243,7 +230,7 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
         this.showShipTooltip(ship, payload, menu, false);
     };
 
-    MovementPhaseStrategy.prototype.showShipTooltip = function (this: MovementPhaseStrategy, ships: Any, payload: Any, menu: Any, hide: Any, ballisticsMenu: Any) {
+    MovementPhaseStrategy.prototype.showShipTooltip = function (this: MovementPhaseStrategy, ships: Any, payload: BoardPayload, menu: Any, hide: Any, ballisticsMenu: Any) {
         ships = [].concat(ships);
 
         if (this.selectedShip && this.shipThrustUIState) {
@@ -321,7 +308,7 @@ export function createMovementPhaseStrategy(BasePhaseStrategy: PhaseStrategyCons
         });
     }
 
-    MovementPhaseStrategy.prototype.onShipMovementChanged = function (this: MovementPhaseStrategy, payload: Any) {
+    MovementPhaseStrategy.prototype.onShipMovementChanged = function (this: MovementPhaseStrategy, payload: ShipPayload) {
         window.PhaseStrategy.prototype.onShipMovementChanged.call(this, payload);
         if (isMovementReady(this.gamedata)) {
             this.gamedata.showCommitButton();
