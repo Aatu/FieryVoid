@@ -147,7 +147,7 @@ def plan_block(b, lines):
                 n += 1
             else:
                 e = n + 1
-                while e < z and lines[e] != indent + '};':
+                while e < z and lines[e] not in (indent + '};', indent + '}'):  # `}` alone: a method without its `;` (aoe)
                     e += 1
                 if e >= z:
                     b['why'] = f'method {mm.group(3)} has no closing line'

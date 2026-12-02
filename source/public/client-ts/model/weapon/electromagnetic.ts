@@ -1,4 +1,5 @@
 import type { Ship } from '../ship';
+import { legacyPrototype } from '../../legacyCompat';
 // Port of client/model/weapon/electromagnetic.js (electromagnetic weapons; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
 //
@@ -17,59 +18,68 @@ export function createElectromagneticClasses(target: Window): Record<string, Any
     Electromagnetic.prototype = Object.create(target.Weapon.prototype);
     Electromagnetic.prototype.constructor = Electromagnetic;
 
-    const BurstBeam: Any = function BurstBeam(this: Any, json: Any, ship: Ship) {
-        Electromagnetic.call(this, json, ship);
-    };
-    BurstBeam.prototype = Object.create(Electromagnetic.prototype);
-    BurstBeam.prototype.constructor = BurstBeam;
+    class BurstBeam extends Electromagnetic {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(BurstBeam, ['constructor']);
 
-    const ShockCannon: Any = function ShockCannon(this: Any, json: Any, ship: Ship) {
-        Electromagnetic.call(this, json, ship);
-    };
-    ShockCannon.prototype = Object.create(Electromagnetic.prototype);
-    ShockCannon.prototype.constructor = ShockCannon;
+    class ShockCannon extends Electromagnetic {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(ShockCannon, ['constructor']);
 
-    const ElectroPulseGun: Any = function ElectroPulseGun(this: Any, json: Any, ship: Ship) {
-        Electromagnetic.call(this, json, ship);
-    };
-    ElectroPulseGun.prototype = Object.create(Electromagnetic.prototype);
-    ElectroPulseGun.prototype.constructor = ElectroPulseGun;
+    class ElectroPulseGun extends Electromagnetic {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(ElectroPulseGun, ['constructor']);
 
-    const DualBurstBeam: Any = function DualBurstBeam(this: Any, json: Any, ship: Ship) {
-        Electromagnetic.call(this, json, ship);
-    };
-    DualBurstBeam.prototype = Object.create(Electromagnetic.prototype);
-    DualBurstBeam.prototype.constructor = DualBurstBeam;
+    class DualBurstBeam extends Electromagnetic {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(DualBurstBeam, ['constructor']);
 
-    const MediumBurstBeam: Any = function MediumBurstBeam(this: Any, json: Any, ship: Ship) {
-        Electromagnetic.call(this, json, ship);
-    };
-    MediumBurstBeam.prototype = Object.create(Electromagnetic.prototype);
-    MediumBurstBeam.prototype.constructor = MediumBurstBeam;
+    class MediumBurstBeam extends Electromagnetic {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(MediumBurstBeam, ['constructor']);
 
-    const HeavyBurstBeam: Any = function HeavyBurstBeam(this: Any, json: Any, ship: Ship) {
-        Electromagnetic.call(this, json, ship);
-    };
-    HeavyBurstBeam.prototype = Object.create(Electromagnetic.prototype);
-    HeavyBurstBeam.prototype.constructor = HeavyBurstBeam;
+    class HeavyBurstBeam extends Electromagnetic {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(HeavyBurstBeam, ['constructor']);
 
-    const BurstPulseCannon: Any = function BurstPulseCannon(this: Any, json: Any, ship: Ship) {
-        window.Pulse.call(this, json, ship);
-    };
-    BurstPulseCannon.prototype = Object.create(target.Pulse.prototype);
-    BurstPulseCannon.prototype.constructor = BurstPulseCannon;
+    class BurstPulseCannon extends target.Pulse {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(BurstPulseCannon, ['constructor']);
 
-    const StunBeam: Any = function StunBeam(this: Any, json: Any, ship: Ship) {
-        Electromagnetic.call(this, json, ship);
-    };
-    StunBeam.prototype = Object.create(Electromagnetic.prototype);
-    StunBeam.prototype.constructor = StunBeam;
+    class StunBeam extends Electromagnetic {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(StunBeam, ['constructor']);
 
-    const VortexDisruptor: Any = function VortexDisruptor(this: Any, json: Any, ship: Ship) {
-        Electromagnetic.call(this, json, ship);
-    };
-    VortexDisruptor.prototype = Object.create(Electromagnetic.prototype);
-    VortexDisruptor.prototype.constructor = VortexDisruptor;
+    class VortexDisruptor extends Electromagnetic {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(VortexDisruptor, ['constructor']);
 
     /* =============================================================================
      * NeutronBurst
@@ -88,11 +98,12 @@ export function createElectromagneticClasses(target: Window): Record<string, Any
      *   - Unaffected by advanced armor and EM resistance (Primordial tier)
      * =========================================================================== */
 
-    const NeutronBurst: Any = function NeutronBurst(this: Any, json: Any, ship: Ship) {
-        Electromagnetic.call(this, json, ship);
-    };
-    NeutronBurst.prototype = Object.create(Electromagnetic.prototype);
-    NeutronBurst.prototype.constructor = NeutronBurst;
+    class NeutronBurst extends Electromagnetic {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(NeutronBurst, ['constructor']);
 
     return { Electromagnetic, BurstBeam, ShockCannon, ElectroPulseGun, DualBurstBeam, MediumBurstBeam, HeavyBurstBeam, BurstPulseCannon, StunBeam, VortexDisruptor, NeutronBurst };
 }

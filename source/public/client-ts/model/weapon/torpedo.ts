@@ -1,4 +1,5 @@
 import type { Ship } from '../ship';
+import { legacyPrototype } from '../../legacyCompat';
 import type { ShipSystem } from '../shipSystem';
 // Port of client/model/weapon/torpedo.js (torpedoes; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
@@ -18,188 +19,199 @@ export function createTorpedoClasses(target: Window): Record<string, Any> {
     Torpedo.prototype = Object.create(target.Ballistic.prototype);
     Torpedo.prototype.constructor = Torpedo;
 
-    const BallisticTorpedo: Any = function BallisticTorpedo(this: Any, json: Any, ship: Ship) {
-        Torpedo.call(this, json, ship);
-    };
-    BallisticTorpedo.prototype = Object.create(Torpedo.prototype);
-    BallisticTorpedo.prototype.constructor = BallisticTorpedo;
-
-    BallisticTorpedo.prototype.initializationUpdate = function() {
-    	if(this.fireOrders.length == 0){
-    		this.data["Number of shots"] = this.turnsloaded;
-    		this.maxVariableShots = this.turnsloaded; 
-    	}else{
-    		this.data["Number of shots"] = this.maxVariableShots;
-    	}
-    	return this;
-    };
-
-    BallisticTorpedo.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
-
-    	//Don't add Firing Order and give player error message if they are out of ammo.
-    	if(this.data["Number of shots"] <= 0){
-    		(confirm as Any).error("A Ballistic Torpedo launcher does not have enough ammo to target another shot.");		
-    		return; //No more shots to allocated!
-    	}
-
-    	for (let s = 0; s < this.guns; s++) {
-    		let fireid = shooter.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
-
-    		let calledid = -1; //Ballistic Topredo CANNOT make called shots.
-
-    	    let damageClass = this.data["Weapon type"].toLowerCase();
-    	    let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
-
-    	    let fire = {
-    	        id: fireid,
-    	        type: 'ballistic',
-    	        shooterid: shooter.id,
-    	        targetid: target.id,
-    	        weaponid: this.id,
-    	        calledid: calledid,
-    	        turn: window.gamedata.turn,
-    	        firingMode: this.firingMode,
-    	        shots: this.defaultShots,
-    	        x: "null",
-    	        y: "null",
-    	        damageclass: damageClass,
-    	        chance: chance,
-    			hitmod: 0,	        
-    	        notes: "Split"	        
-    	        };
-
-    		this.maxVariableShots -= fire.shots; 
-
-        	return fire;
-    	}
-    };
-
-    BallisticTorpedo.prototype.checkFinished = function () {
-    	if(this.fireOrders.length == this.turnsloaded) return true; 
-        return false;
-    };
-
-    const PhasedGraviticTorpedo: Any = function PhasedGraviticTorpedo(this: Any, json: Any, ship: Ship) {
-        BallisticTorpedo.call(this, json, ship);
-    };
-    PhasedGraviticTorpedo.prototype = Object.create(BallisticTorpedo.prototype);
-    PhasedGraviticTorpedo.prototype.constructor = PhasedGraviticTorpedo;
-
-    const IonTorpedo: Any = function IonTorpedo(this: Any, json: Any, ship: Ship) {
-        Torpedo.call(this, json, ship);
-    };
-    IonTorpedo.prototype = Object.create(Torpedo.prototype);
-    IonTorpedo.prototype.constructor = IonTorpedo;
-
-    const PlasmaWaveTorpedo: Any = function PlasmaWaveTorpedo(this: Any, json: Any, ship: Ship) {
-        Torpedo.call(this, json, ship);
-    };
-    PlasmaWaveTorpedo.prototype = Object.create(Torpedo.prototype);
-    PlasmaWaveTorpedo.prototype.constructor = PlasmaWaveTorpedo;
-
-    const PacketTorpedo: Any = function PacketTorpedo(this: Any, json: Any, ship: Ship) {
-        Torpedo.call(this, json, ship);
-    };
-    PacketTorpedo.prototype = Object.create(Torpedo.prototype);
-    PacketTorpedo.prototype.constructor = PacketTorpedo;
-    PacketTorpedo.prototype.calculateSpecialRangePenalty = function (distance: Any) {
-        let distancePenalized = Math.max(0,distance - 10); //ignore first 10 hexes
-        let rangePenalty = this.rangePenalty * distancePenalized;
-        return rangePenalty;
-    };
-
-    const PsionicTorpedo: Any = function PsionicTorpedo(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    PsionicTorpedo.prototype = Object.create(target.Weapon.prototype);
-    PsionicTorpedo.prototype.constructor = PsionicTorpedo;
-
-    PsionicTorpedo.prototype.hasMaxBoost = function () {
-        return true;
-    };
-
-    PsionicTorpedo.prototype.getMaxBoost = function () {
-        return this.maxBoostLevel;
-    };
-
-    PsionicTorpedo.prototype.initBoostableInfo = function () {
-        if (window.weaponManager.isLoaded(this)) {} else {
-            let count = window.shipManager.power.getBoost(this);
-            for (let i = 0; i < count; i++) {
-                window.shipManager.power.unsetBoost(null, this);
-            }
-        }	
-
-        this.data.Boostlevel = window.shipManager.power.getBoost(this);
-
-        switch (window.shipManager.power.getBoost(this)) {
-            case 0:
-                this.data["Damage"] = '13 - 22';
-                this.data["Boostlevel"] = '0';
-                break;
-            case 1:
-                this.data["Damage"] = '17 - 26';
-                this.data["Boostlevel"] = '1';
-                break;
-            case 2:
-                this.data["Damage"] = '21 - 30';
-                this.data["Boostlevel"] = '2';
-                break;          
-            default:
-                this.data["Damage"] = '13 - 22';
-                this.data["Boostlevel"] = '0';
-                break;
+    class BallisticTorpedo extends Torpedo {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
         }
 
-        return this;
-    };
+        initializationUpdate() {
+        	if(this.fireOrders.length == 0){
+        		this.data["Number of shots"] = this.turnsloaded;
+        		this.maxVariableShots = this.turnsloaded; 
+        	}else{
+        		this.data["Number of shots"] = this.maxVariableShots;
+        	}
+        	return this;
+        }
 
-    const LimpetBoreTorpedo: Any = function  LimpetBoreTorpedo(this: Any, json: Any, ship: Ship) {
-        Torpedo.call(this, json, ship);
-    };
-    LimpetBoreTorpedo.prototype = Object.create(Torpedo.prototype);
-    LimpetBoreTorpedo.prototype.constructor =  LimpetBoreTorpedo;
+        doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
 
-    const LimpetBoreTorpedoBase: Any = function  LimpetBoreTorpedoBase(this: Any, json: Any, ship: Ship) {
-        Torpedo.call(this, json, ship);
-    };
-    LimpetBoreTorpedoBase.prototype = Object.create(Torpedo.prototype);
-    LimpetBoreTorpedoBase.prototype.constructor =  LimpetBoreTorpedoBase;
+        	//Don't add Firing Order and give player error message if they are out of ammo.
+        	if(this.data["Number of shots"] <= 0){
+        		(confirm as Any).error("A Ballistic Torpedo launcher does not have enough ammo to target another shot.");		
+        		return; //No more shots to allocated!
+        	}
 
-    const FlexPacketTorpedo: Any = function FlexPacketTorpedo(this: Any, json: Any, ship: Ship) {
-        Torpedo.call(this, json, ship);
-    };
-    FlexPacketTorpedo.prototype = Object.create(Torpedo.prototype);
-    FlexPacketTorpedo.prototype.constructor = FlexPacketTorpedo;
-    FlexPacketTorpedo.prototype.calculateSpecialRangePenalty = function (distance: Any) {
+        	for (let s = 0; s < this.guns; s++) {
+        		let fireid = shooter.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
 
-    	if(this.turnsloaded == 1 || this.firedInRapidMode){ //TurnsLoaded for Intial Orders, Rapid marker for rest of turn.
-    	    let distancePenalized = Math.max(0,distance - 5); //Normal range penalty in rapid mode
-    	    let rangePenalty = this.rangePenalty * distancePenalized;
-    	    return rangePenalty;				
-    	}else{	
-    	    let distancePenalized = Math.max(0,distance - 20); //ignore first 10 hexes
-    	    let rangePenalty = this.rangePenalty * distancePenalized;
-    	    return rangePenalty;
-    	}
-    };
+        		let calledid = -1; //Ballistic Topredo CANNOT make called shots.
 
-    FlexPacketTorpedo.prototype.doIndividualNotesTransfer = function () { //prepare individualNotesTransfer variable
-        // here: transfer information about firing in Rapid mode (e.g., weapon is being fired after 1 turn of arming)
-    	let toReturn = false;
-     	this.individualNotesTransfer = Array();	
-      	//Check for fire order and check Initial Orders  	
-        if ((this.fireOrders.length > 0) && (window.gamedata.gamephase == 1)) {		
-    		//Check for 1 turn loaded, as this will mean it has to be fired in Rapid Mode.	
-    		if (this.turnsloaded == 1) {
-    			this.individualNotesTransfer.push('R');
-    			toReturn = true;
-    		}	
-    	}	
+        	    let damageClass = this.data["Weapon type"].toLowerCase();
+        	    let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
 
-    	return toReturn;
+        	    let fire = {
+        	        id: fireid,
+        	        type: 'ballistic',
+        	        shooterid: shooter.id,
+        	        targetid: target.id,
+        	        weaponid: this.id,
+        	        calledid: calledid,
+        	        turn: window.gamedata.turn,
+        	        firingMode: this.firingMode,
+        	        shots: this.defaultShots,
+        	        x: "null",
+        	        y: "null",
+        	        damageclass: damageClass,
+        	        chance: chance,
+        			hitmod: 0,	        
+        	        notes: "Split"	        
+        	        };
 
-    };
+        		this.maxVariableShots -= fire.shots; 
+
+            	return fire;
+        	}
+        }
+
+        checkFinished() {
+        	if(this.fireOrders.length == this.turnsloaded) return true; 
+            return false;
+        }
+    }
+    legacyPrototype(BallisticTorpedo, ['constructor', 'initializationUpdate', 'doMultipleFireOrders', 'checkFinished']);
+
+    class PhasedGraviticTorpedo extends BallisticTorpedo {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(PhasedGraviticTorpedo, ['constructor']);
+
+    class IonTorpedo extends Torpedo {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(IonTorpedo, ['constructor']);
+
+    class PlasmaWaveTorpedo extends Torpedo {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(PlasmaWaveTorpedo, ['constructor']);
+
+    class PacketTorpedo extends Torpedo {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+
+        calculateSpecialRangePenalty(distance: Any) {
+            let distancePenalized = Math.max(0,distance - 10); //ignore first 10 hexes
+            let rangePenalty = this.rangePenalty * distancePenalized;
+            return rangePenalty;
+        }
+    }
+    legacyPrototype(PacketTorpedo, ['constructor', 'calculateSpecialRangePenalty']);
+
+    class PsionicTorpedo extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+
+        override hasMaxBoost() {
+            return true;
+        }
+
+        getMaxBoost() {
+            return this.maxBoostLevel;
+        }
+
+        override initBoostableInfo() {
+            if (window.weaponManager.isLoaded(this)) {} else {
+                let count = window.shipManager.power.getBoost(this);
+                for (let i = 0; i < count; i++) {
+                    window.shipManager.power.unsetBoost(null, this);
+                }
+            }	
+
+            this.data.Boostlevel = window.shipManager.power.getBoost(this);
+
+            switch (window.shipManager.power.getBoost(this)) {
+                case 0:
+                    this.data["Damage"] = '13 - 22';
+                    this.data["Boostlevel"] = '0';
+                    break;
+                case 1:
+                    this.data["Damage"] = '17 - 26';
+                    this.data["Boostlevel"] = '1';
+                    break;
+                case 2:
+                    this.data["Damage"] = '21 - 30';
+                    this.data["Boostlevel"] = '2';
+                    break;          
+                default:
+                    this.data["Damage"] = '13 - 22';
+                    this.data["Boostlevel"] = '0';
+                    break;
+            }
+
+            return this;
+        }
+    }
+    legacyPrototype(PsionicTorpedo, ['constructor', 'hasMaxBoost', 'getMaxBoost', 'initBoostableInfo']);
+
+    class LimpetBoreTorpedo extends Torpedo {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(LimpetBoreTorpedo, ['constructor']);
+
+    class LimpetBoreTorpedoBase extends Torpedo {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(LimpetBoreTorpedoBase, ['constructor']);
+
+    class FlexPacketTorpedo extends Torpedo {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+
+        calculateSpecialRangePenalty(distance: Any) {
+
+        	if(this.turnsloaded == 1 || this.firedInRapidMode){ //TurnsLoaded for Intial Orders, Rapid marker for rest of turn.
+        	    let distancePenalized = Math.max(0,distance - 5); //Normal range penalty in rapid mode
+        	    let rangePenalty = this.rangePenalty * distancePenalized;
+        	    return rangePenalty;				
+        	}else{	
+        	    let distancePenalized = Math.max(0,distance - 20); //ignore first 10 hexes
+        	    let rangePenalty = this.rangePenalty * distancePenalized;
+        	    return rangePenalty;
+        	}
+        }
+
+        doIndividualNotesTransfer() { //prepare individualNotesTransfer variable
+            // here: transfer information about firing in Rapid mode (e.g., weapon is being fired after 1 turn of arming)
+        	let toReturn = false;
+         	this.individualNotesTransfer = Array();	
+          	//Check for fire order and check Initial Orders  	
+            if ((this.fireOrders.length > 0) && (window.gamedata.gamephase == 1)) {		
+        		//Check for 1 turn loaded, as this will mean it has to be fired in Rapid Mode.	
+        		if (this.turnsloaded == 1) {
+        			this.individualNotesTransfer.push('R');
+        			toReturn = true;
+        		}	
+        	}	
+
+        	return toReturn;
+
+        }
+    }
+    legacyPrototype(FlexPacketTorpedo, ['constructor', 'calculateSpecialRangePenalty', 'doIndividualNotesTransfer']);
 
     return { Torpedo, BallisticTorpedo, PhasedGraviticTorpedo, IonTorpedo, PlasmaWaveTorpedo, PacketTorpedo, PsionicTorpedo, LimpetBoreTorpedo, LimpetBoreTorpedoBase, FlexPacketTorpedo };
 }

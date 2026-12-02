@@ -1,0 +1,43 @@
+{
+  "test": "tests/client/classfiles.compare.test.ts",
+  "note": "Classes batch 2: laser, torpedo, electromagnetic, aoe as ES classes (classify.py). Aimed at what the conversion could get wrong.",
+  "mutations": [
+    {
+      "label": "StunBeam extends Weapon instead of Electromagnetic",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/electromagnetic.ts",
+      "old": "class StunBeam extends Electromagnetic {",
+      "new": "class StunBeam extends target.Weapon {"
+    },
+    {
+      "label": "ProximityMine's draftStateKeys changed (classify's kept prototype data field)",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/aoe.ts",
+      "old": "(ProximityMine.prototype as Any).draftStateKeys = ['allocatedShipTypes', 'mineSet'];",
+      "new": "(ProximityMine.prototype as Any).draftStateKeys = ['allocatedShipTypes'];"
+    },
+    {
+      "label": "CaptorMine's legacyPrototype list drops draftStateKeys (key order / enumerability)",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/aoe.ts",
+      "old": "'setCurrShipType', 'doIndividualNotesTransfer', 'draftStateKeys'",
+      "new": "'setCurrShipType', 'doIndividualNotesTransfer'",
+      "occurrence": 1
+    },
+    {
+      "label": "CaptorMine's default after super changed",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/aoe.ts",
+      "old": "\tthis.currClass = '';\n",
+      "new": "\tthis.currClass = 'x';\n",
+      "occurrence": 1
+    },
+    {
+      "label": "BallisticTorpedo's constructor drops the ship argument to its parent",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/torpedo.ts",
+      "old": "    class BallisticTorpedo extends Torpedo {\n        constructor(json: Any, ship: Ship) {\n            super(json, ship);",
+      "new": "    class BallisticTorpedo extends Torpedo {\n        constructor(json: Any, ship: Ship) {\n            super(json, null);"
+    }
+  ]
+}
