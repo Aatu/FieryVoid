@@ -21,18 +21,20 @@ export function createAntimatterClasses(target: Window): Record<string, Any> {
     Antimatter.prototype.constructor = Antimatter;
     */
 
-    const AntimatterWeapon: Any = function AntimatterWeapon(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    AntimatterWeapon.prototype = Object.create(target.Weapon.prototype);
-    AntimatterWeapon.prototype.constructor = AntimatterWeapon;
-    AntimatterWeapon.prototype.calculateSpecialRangePenalty = function (distance: Any) {
-    	let rangePenalty = 0;
-    	let distanceEffective = distance + 3*window.shipManager.criticals.hasCritical(this, 'ReducedRangeAntimatter');//account for range reduced critical(s)
-        rangePenalty += this.rangePenalty * Math.max(0,distanceEffective - this.rngNoPenalty);
-        rangePenalty += this.rangePenalty * Math.max(0,distanceEffective - this.rngNormalPenalty);
-        return rangePenalty;
-    };
+    class AntimatterWeapon extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+
+        override calculateSpecialRangePenalty(this: Any, distance: Any) {
+        	let rangePenalty = 0;
+        	let distanceEffective = distance + 3*window.shipManager.criticals.hasCritical(this, 'ReducedRangeAntimatter');//account for range reduced critical(s)
+            rangePenalty += this.rangePenalty * Math.max(0,distanceEffective - this.rngNoPenalty);
+            rangePenalty += this.rangePenalty * Math.max(0,distanceEffective - this.rngNormalPenalty);
+            return rangePenalty;
+        }
+    }
+    legacyPrototype(AntimatterWeapon, ['constructor', 'calculateSpecialRangePenalty']);
     /* I don't know how to make this work - calling parent eludes me ATM; moving entire code to shipSystem.js!
     AntimatterWeapon.prototype.changeFiringMode = function () { //additional arrays to change during mode change - Antimatter-specific
     Weapon.prototype.changeFiringMode(this);

@@ -42,11 +42,12 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
         });
     }
 
-    const Plasma: Any = function Plasma(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    Plasma.prototype = Object.create(target.Weapon.prototype);
-    Plasma.prototype.constructor = Plasma;
+    class Plasma extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(Plasma, ['constructor']);
 
     class PlasmaAccelerator extends Plasma {
         constructor(json: Any, ship: Ship) {
@@ -955,79 +956,80 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
     }
     legacyPrototype(HyperplasmaStream, ['constructor']);
 
-    const FuserArray: Any = function FuserArray(this: Any, json: Any, ship: Ship) {
-        Plasma.call(this, json, ship);
-    };
-    FuserArray.prototype = Object.create(target.Weapon.prototype);
-    FuserArray.prototype.constructor = FuserArray;
-
-    FuserArray.prototype.initializationUpdate = function () {
-        if (this.firingMode == 2) {
-            this.data["Shots Remaining"] = this.guns - this.fireOrders.length;
-        } else {
-            delete this.data["Shots Remaining"];
+    class FuserArray extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship); // legacy calls Plasma here (same constructor, classParents.test.ts)
         }
 
-        return this;
-    };
-
-    FuserArray.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
-
-        let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
-
-        if (this.firingMode == 2 && this.fireOrders.length >= this.guns) return; //one split shot per gun (guns is reduced by GunLost crits).
-
-        let fireOrdersArray = []; // Store multiple fire orders
-
-        for (let s = 0; s < shotsOnTarget; s++) {
-            let fireid = shooter.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
-            let calledid = -1;
-
-            if (system) {
-                //check if weapon is eligible for called shot!
-                // Legacy reads undeclared `weapon` and `ship` here (bare globals: a ReferenceError unless one exists).
-                if (!(legacyBareGlobal('weaponManager') as Any).canWeaponCall(legacyBareGlobal('weapon'))) continue;
-
-                // When the system is a subsystem, make all damage go through
-                // the parent.
-                while (system.parentId > 0) {
-                    system = window.shipManager.systems.getSystem(legacyBareGlobal('ship'), system.parentId);
-                }
-
-                calledid = system.id;
+        override initializationUpdate() {
+            if (this.firingMode == 2) {
+                this.data["Shots Remaining"] = this.guns - this.fireOrders.length;
+            } else {
+                delete this.data["Shots Remaining"];
             }
 
-            let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
-            if (chance < 1) continue;
-
-            let fire = {
-                id: fireid,
-                type: 'normal',
-                shooterid: shooter.id,
-                targetid: target.id,
-                weaponid: this.id,
-                calledid: calledid,
-                turn: window.gamedata.turn,
-                firingMode: this.firingMode,
-                shots: 1,
-                x: "null",
-                y: "null",
-                damageclass: 'Sweeping',
-                chance: chance,
-                hitmod: 0,
-                notes: "Split"
-            };
-
-            fireOrdersArray.push(fire); // Store each fire order
+            return this;
         }
 
-        return fireOrdersArray; // Return all fire orders
-    };
+        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem): Any {
 
-    FuserArray.prototype.checkFinished = function () {
-        if (this.firingMode == 2 && this.fireOrders.length >= this.guns) return true; //one split shot per gun (guns is reduced by GunLost crits).
-        return false;
-    };
+            let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
+
+            if (this.firingMode == 2 && this.fireOrders.length >= this.guns) return; //one split shot per gun (guns is reduced by GunLost crits).
+
+            let fireOrdersArray = []; // Store multiple fire orders
+
+            for (let s = 0; s < shotsOnTarget; s++) {
+                let fireid = shooter.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
+                let calledid = -1;
+
+                if (system) {
+                    //check if weapon is eligible for called shot!
+                    // Legacy reads undeclared `weapon` and `ship` here (bare globals: a ReferenceError unless one exists).
+                    if (!(legacyBareGlobal('weaponManager') as Any).canWeaponCall(legacyBareGlobal('weapon'))) continue;
+
+                    // When the system is a subsystem, make all damage go through
+                    // the parent.
+                    while (system.parentId > 0) {
+                        system = window.shipManager.systems.getSystem(legacyBareGlobal('ship'), system.parentId);
+                    }
+
+                    calledid = system.id;
+                }
+
+                let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
+                if (chance < 1) continue;
+
+                let fire = {
+                    id: fireid,
+                    type: 'normal',
+                    shooterid: shooter.id,
+                    targetid: target.id,
+                    weaponid: this.id,
+                    calledid: calledid,
+                    turn: window.gamedata.turn,
+                    firingMode: this.firingMode,
+                    shots: 1,
+                    x: "null",
+                    y: "null",
+                    damageclass: 'Sweeping',
+                    chance: chance,
+                    hitmod: 0,
+                    notes: "Split"
+                };
+
+                fireOrdersArray.push(fire); // Store each fire order
+            }
+
+            return fireOrdersArray; // Return all fire orders
+        }
+
+        override checkFinished() {
+            if (this.firingMode == 2 && this.fireOrders.length >= this.guns) return true; //one split shot per gun (guns is reduced by GunLost crits).
+            return false;
+        }
+    }
+    legacyPrototype(FuserArray, ['constructor', 'initializationUpdate', 'doMultipleFireOrders', 'checkFinished']);
 
     return { Plasma, PlasmaAccelerator, MagGun, HeavyPlasma, MediumPlasma, LightPlasma, PlasmaStream, PlasmaTorch, PairedPlasmaBlaster, PlasmaGun, RogolonLtPlasmaGun, RogolonLtPlasmaCannon, LightPlasmaAccelerator, HeavyPlasmaBolter, MediumPlasmaBolter, LightPlasmaBolter, LightPlasmaBolterFighter, DualPlasmaCannon, MegaPlasma, PlasmaProjector, PlasmaBlast, Fuser, RangedFuser, DualPlasmaStream, PakmaraPlasmaWeb, HyperplasmaCutter, openHpcSelfInterceptDialog, HyperplasmaMatrix, PlasmaDriver, HyperplasmaStream, FuserArray };
 }

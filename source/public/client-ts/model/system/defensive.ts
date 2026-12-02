@@ -193,37 +193,37 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     (KirishiacAdvGravShield.prototype as Any).defensiveSystem = true;
     legacyPrototype(KirishiacAdvGravShield, ['constructor', 'defensiveSystem']);
 
-    const ShieldGenerator: Any = function ShieldGenerator(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
+    class ShieldGenerator extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
 
-    ShieldGenerator.prototype = Object.create(target.ShipSystem.prototype);
-    ShieldGenerator.prototype.constructor = ShieldGenerator;
+        override onTurnOff(ship: Ship) {
+        	for (const system of valuesOf(ship.systems)) {
+        		if (system.name == 'graviticShield') {
+        			// Shut it down.
+        			system.power.push({
+        				id: null,
+        				shipid: ship.id,
+        				systemid: system.id,
+        				type: 1,
+        				turn: window.gamedata.turn,
+        				amount: 0
+        			});
+        		}
+        	}
+        }
 
-    ShieldGenerator.prototype.onTurnOff = function (ship: Ship) {
-    	for (const system of valuesOf(ship.systems)) {
-    		if (system.name == 'graviticShield') {
-    			// Shut it down.
-    			system.power.push({
-    				id: null,
-    				shipid: ship.id,
-    				systemid: system.id,
-    				type: 1,
-    				turn: window.gamedata.turn,
-    				amount: 0
-    			});
-    		}
-    	}
-    };
-
-    ShieldGenerator.prototype.onTurnOn = function (ship: Ship) {
-    	for (const system of valuesOf(ship.systems)) {
-    		if (system.name == 'graviticShield') {
-    			// Turn it all on.
-    			window.shipManager.power.setOnline(ship, system);
-    		}
-    	}
-    };
+        override onTurnOn(ship: Ship) {
+        	for (const system of valuesOf(ship.systems)) {
+        		if (system.name == 'graviticShield') {
+        			// Turn it all on.
+        			window.shipManager.power.setOnline(ship, system);
+        		}
+        	}
+        }
+    }
+    legacyPrototype(ShieldGenerator, ['constructor', 'onTurnOff', 'onTurnOn']);
 
     class Swrayshield extends target.ShipSystem {
         constructor(json: Any, ship: Ship) {

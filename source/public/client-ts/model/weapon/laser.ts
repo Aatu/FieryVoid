@@ -13,18 +13,19 @@ type Any = any;
 
 export function createLaserClasses(target: Window): Record<string, Any> {
 
-    const Laser: Any = function Laser(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    Laser.prototype = Object.create(target.Weapon.prototype);
-    Laser.prototype.constructor = Laser;
+    class Laser extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(Laser, ['constructor']);
 
     class HeavyLaser extends Laser {
         constructor(json: Any, ship: Ship) {
             super(json, ship);
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
             let ship = this.ship;
         	if(window.shipManager.power.isOverloading(ship, this) && Object.keys(this.sustainedTarget).length > 0){
                 const targetId = Object.keys(this.sustainedTarget)[0];
@@ -86,7 +87,7 @@ export function createLaserClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
             let ship = this.ship;
         	if(window.shipManager.power.isOverloading(ship, this) && Object.keys(this.sustainedTarget).length > 0){
                 const targetId = Object.keys(this.sustainedTarget)[0];
@@ -106,7 +107,7 @@ export function createLaserClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
             let ship = this.ship;
         	if(window.shipManager.power.isOverloading(ship, this) && Object.keys(this.sustainedTarget).length > 0){
                 const targetId = Object.keys(this.sustainedTarget)[0];
@@ -126,7 +127,7 @@ export function createLaserClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
             let ship = this.ship;
         	if(window.shipManager.power.isOverloading(ship, this) && Object.keys(this.sustainedTarget).length > 0){
                 const targetId = Object.keys(this.sustainedTarget)[0];
@@ -146,7 +147,7 @@ export function createLaserClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
             let ship = this.ship;
         	if(window.shipManager.power.isOverloading(ship, this) && Object.keys(this.sustainedTarget).length > 0){
                 const targetId = Object.keys(this.sustainedTarget)[0];
@@ -244,7 +245,7 @@ export function createLaserClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
             let ship = this.ship;
         	if(window.shipManager.power.isOverloading(ship, this) && Object.keys(this.sustainedTarget).length > 0){
                 const targetId = Object.keys(this.sustainedTarget)[0];

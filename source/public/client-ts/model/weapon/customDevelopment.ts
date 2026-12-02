@@ -230,41 +230,47 @@ export function createCustomDevelopmentClasses(target: Window): Record<string, A
     }
     legacyPrototype(HvyNeutronCannon, ['constructor']);
 
-    const PlasmaArray: Any = function PlasmaArray(this: Any, json: Any, ship: Ship) {
-        window.Plasma.call(this, json, ship);
-    };
-    PlasmaArray.prototype = Object.create(target.Laser.prototype);
-    PlasmaArray.prototype.constructor = PlasmaArray;
+    class PlasmaArray extends target.Laser {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship); // legacy calls Plasma here (same constructor, classParents.test.ts)
+        }
+    }
+    legacyPrototype(PlasmaArray, ['constructor']);
 
-    const FusionBomb: Any = function  FusionBomb(this: Any, json: Any, ship: Ship) {
-        window.Torpedo.call(this, json, ship);
-    };
-    FusionBomb.prototype = Object.create(target.Weapon.prototype);
-    FusionBomb.prototype.constructor =  FusionBomb;
+    class FusionBomb extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship); // legacy calls Torpedo here (same constructor, classParents.test.ts)
+        }
+    }
+    legacyPrototype(FusionBomb, ['constructor']);
 
-    const SeekerTorp: Any = function  SeekerTorp(this: Any, json: Any, ship: Ship) {
-        window.Torpedo.call(this, json, ship);
-    };
-    SeekerTorp.prototype = Object.create(target.Weapon.prototype);
-    SeekerTorp.prototype.constructor =  SeekerTorp;
+    class SeekerTorp extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship); // legacy calls Torpedo here (same constructor, classParents.test.ts)
+        }
+    }
+    legacyPrototype(SeekerTorp, ['constructor']);
 
-    const HvySeekerTorp: Any = function  HvySeekerTorp(this: Any, json: Any, ship: Ship) {
-        window.Torpedo.call(this, json, ship);
-    };
-    HvySeekerTorp.prototype = Object.create(target.Weapon.prototype);
-    HvySeekerTorp.prototype.constructor =  HvySeekerTorp;
+    class HvySeekerTorp extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship); // legacy calls Torpedo here (same constructor, classParents.test.ts)
+        }
+    }
+    legacyPrototype(HvySeekerTorp, ['constructor']);
 
-    const PlasmaBolt: Any = function PlasmaBolt(this: Any, json: Any, ship: Ship) {
-        window.Plasma.call(this, json, ship);
-    };
-    PlasmaBolt.prototype = Object.create(target.Laser.prototype);
-    PlasmaBolt.prototype.constructor = PlasmaBolt;
+    class PlasmaBolt extends target.Laser {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship); // legacy calls Plasma here (same constructor, classParents.test.ts)
+        }
+    }
+    legacyPrototype(PlasmaBolt, ['constructor']);
 
-    const LaserCannonLance: Any = function  LaserCannonLance(this: Any, json: Any, ship: Ship) {
-        window.Laser.call(this, json, ship);
-    };
-    LaserCannonLance.prototype = Object.create(target.Weapon.prototype);
-    LaserCannonLance.prototype.constructor =  LaserCannonLance;
+    class LaserCannonLance extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship); // legacy calls Laser here (same constructor, classParents.test.ts)
+        }
+    }
+    legacyPrototype(LaserCannonLance, ['constructor']);
 
     return { LaserArray, PlasmaSiegeCannon, ImpHeavyLaser, DirectEMine, AncientMatterGun, AncientPlasmaGun, AncientParticleGun, AncientParticleCannon, AncientAntimatter, AncientIonTorpedo, AncientBurstBeam, AncientMolecularDisruptor, AncientShockCannon, AncientPlasmaArc, AncientParticleCutter, NeutronBlaster, NeutronBlasterFtr, NeutronBeam, NeutronCannon, HvyNeutronCannon, PlasmaArray, FusionBomb, SeekerTorp, HvySeekerTorp, PlasmaBolt, LaserCannonLance };
 }

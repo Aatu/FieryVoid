@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn a flat class file's constructor functions into ES classes (classes pilot B, 2026-12-02).
 
-Usage: classify.py FILE.ts [--dry] [--from N] [--to M]   (rewrites FILE in place; prints what it converted and what it left)
+Usage: classify.py FILE.ts [--dry] [--from N] [--to M] [--other-parent]   (rewrites FILE in place; prints what it converted and what it left)
   --from/--to (1-based, inclusive; classes batch 10): convert only the globals whose header line is in that range;
   the others stay functions (unreported), and an in-range class a still-function one calls with `.call` stays one too.
 
@@ -69,12 +69,14 @@ def param_names(params):
 def external_callers(name, file):
     """Other client files that call NAME as a plain function."""
     out = subprocess.run(
-        ['grep', '-rlE', '--exclude-dir=dist', '--exclude=*bundle*', '--exclude=*.min.js', r'(^|[^.\w])(window\.|target\.)?' + name + r'\.(call|apply)\(',
+        ['grep', '-rlE', '--exclude-dir=dist', '--exclude=*bundle*', '--exclude=*.min.js', r'(^|[^.[:alnum:]_])(window\.|target\.)?' + name + r'\.(call|apply)\(',
          'source/public/client', 'source/public/client-ts'],
         cwd=ROOT, capture_output=True, text=True).stdout.split()
     twin = str(Path(file).resolve().relative_to(ROOT)).replace('client-ts/', 'client/').replace('.ts', '.js')
     me = str(Path(file).resolve().relative_to(ROOT))
-    return [f for f in out if f not in (me, twin) and '/dist/' not in f and 'bundle' not in f and not f.endswith('.min.js')]
+    # a legacy file with a client-ts twin is never loaded with the TS client (classes batch 13): its caller is the twin
+    ported = lambda f: f.startswith('source/public/client/') and (ROOT / f.replace('client/', 'client-ts/', 1).replace('.js', '.ts')).exists()
+    return [f for f in out if f not in (me, twin) and '/dist/' not in f and 'bundle' not in f and not f.endswith('.min.js') and not ported(f)]
 
 
 def parse(lines):
@@ -127,11 +129,16 @@ def plan_block(b, lines):
         b['why'] = 'body does not start with a parent call'
         return
     b['calls'] = pc.group(2)
-    if pc.group(2) != b['baseName']:
-        b['why'] = f'calls {pc.group(2)} but inherits from {b["baseName"]}'
-        return
     b['superArgs'] = pc.group(3) or ''
     b['superComment'] = pc.group(4) or ''
+    if pc.group(2) != b['baseName']:
+        # --other-parent (classes batch 13): these parents' constructors only call Weapon (Torpedo: Ballistic, which only
+        # calls Weapon), so calling one and inheriting another runs the same constructor; tests/client/classParents.test.ts guards it.
+        if OTHER_PARENT and pc.group(2).replace('window.', '') in WEAPON_ONLY_PARENTS:
+            b['superComment'] = f' // legacy calls {pc.group(2).replace("window.", "")} here (same constructor, classParents.test.ts){b["superComment"]}'
+        else:
+            b['why'] = f'calls {pc.group(2)} but inherits from {b["baseName"]}'
+            return
     b['rest'] = body[first + 1:]
     # tail
     methods, statics, pending, order, data = [], [], [], [], []
@@ -244,6 +251,10 @@ def render(b):
         out += slines
     out += b['trailing']
     return out
+
+
+OTHER_PARENT = '--other-parent' in sys.argv
+WEAPON_ONLY_PARENTS = {'Pulse', 'Particle', 'Plasma', 'Laser', 'Torpedo', 'Ballistic', 'Weapon'}
 
 
 def main():

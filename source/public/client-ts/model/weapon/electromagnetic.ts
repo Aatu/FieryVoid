@@ -12,11 +12,12 @@ type Any = any;
 
 export function createElectromagneticClasses(target: Window): Record<string, Any> {
 
-    const Electromagnetic: Any = function Electromagnetic(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    Electromagnetic.prototype = Object.create(target.Weapon.prototype);
-    Electromagnetic.prototype.constructor = Electromagnetic;
+    class Electromagnetic extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(Electromagnetic, ['constructor']);
 
     class BurstBeam extends Electromagnetic {
         constructor(json: Any, ship: Ship) {

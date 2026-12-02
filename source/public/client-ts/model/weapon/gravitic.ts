@@ -16,11 +16,12 @@ type Any = any;
 
 export function createGraviticClasses(target: Window): Record<string, Any> {
 
-    const Gravitic: Any = function Gravitic(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    Gravitic.prototype = Object.create(target.Weapon.prototype);
-    Gravitic.prototype.constructor = Gravitic;
+    class Gravitic extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(Gravitic, ['constructor']);
 
     class GravitonPulsar extends target.Pulse {
         constructor(json: Any, ship: Ship) {
@@ -70,7 +71,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initBoostableInfo() {
+        override initBoostableInfo() {
             // Needed because it can chance during initial phase
             // because of adding extra power.
 
@@ -94,11 +95,11 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             return this;
         }
 
-        getInterceptRating() {
+        override getInterceptRating() {
             return 1 + window.shipManager.power.getBoost(this);
         }
 
-        hasMaxBoost() {
+        override hasMaxBoost() {
             return true;
         }
 
@@ -134,7 +135,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
+        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
             let mod = 0;
 
             if (target.gravitic || target.factionAge >= 3) mod = -3; //-15% to hit gravitic and/or Ancient targets.    
@@ -153,11 +154,13 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
     legacyPrototype(GraviticShifter, ['constructor', 'calculateSpecialHitChanceMod']);
 
     class GravityNet extends Gravitic {
+        declare moveDistance: Any;
+        declare target: Any;
         constructor(json: Any, ship: Ship) {
             super(json, ship);
         }
 
-        calculateSpecialHitChanceMod(shooter: Ship, target: Ship) {
+        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship) {
             let mod = 0;
 
             if (target.gravitic || target.factionAge >= 3) mod = -3; //-15% to hit gravitic and/or Ancient targets.    
@@ -173,7 +176,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             return mod;
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
             if (window.gamedata.gamephase == 1 || window.gamedata.gamephase == 5) { //update weapon data field to show this gravity net's max movement distance or return to TBD
                 this.data["Move Distance"] = this.moveDistance;
             }
@@ -199,7 +202,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             return this;
         }
 
-        doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
+        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem): Any {
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
 
             if (this.fireOrders.length > 0) {
@@ -250,7 +253,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             return fireOrdersArray; // Return all fire orders
         }
 
-        doMultipleHexFireOrders(shooter: Ship, hexpos: Any) {
+        override doMultipleHexFireOrders(this: Any, shooter: Ship, hexpos: Any): Any {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
 
@@ -314,7 +317,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             return valid;
         }
 
-        checkFinished() {
+        override checkFinished() {
             if (this.fireOrders.length > 1) return true;
             return false;
         }
@@ -419,7 +422,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initBoostableInfo() {
+        override initBoostableInfo() {
             // Needed because it can chance during initial phase
             // because of adding extra power.
 
@@ -453,7 +456,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             return this;
         }
 
-        hasMaxBoost() {
+        override hasMaxBoost() {
             return true;
         }
 
@@ -468,7 +471,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initBoostableInfo() {
+        override initBoostableInfo() {
             // Needed because it can change during initial phase
             // because of adding extra power.
 
@@ -533,7 +536,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             return best === null || best === this;
         }
 
-        doSpecialTargeting(shooter: Ship, target: Ship, system: ShipSystem) {
+        override doSpecialTargeting(shooter: Ship, target: Ship, system: ShipSystem) {
             let calledid = -1; //raking weapon, no called shots
             let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
             if (chance < 1) return false; //no declaration made
@@ -685,7 +688,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
          * queue = [{ shipid, transferOnStructure }, ...] (transfer hops, already ordered).
          * initialOnStructure = the initial target's own "transfer on structure loss" flag.
          */
-        declareTransferShot(shooter: Ship, target: Ship, chance: Any, queue: Any, initialOnStructure: Any) {
+        declareTransferShot(this: Any, shooter: Ship, target: Ship, chance: Any, queue: Any, initialOnStructure: Any) {
             let calledid = -1; //raking weapon, no called shots
 
             //Replace any prior declaration (re-click to re-target / re-order).
@@ -730,7 +733,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             (legacyBareGlobal('webglScene') as Any).customEvent('ShipTargeted', { shooter: shooter, target: target, weapons: [this] });
         }
 
-        initBoostableInfo() {
+        override initBoostableInfo() {
             // Needed because it can change during initial phase
             // because of adding extra power.
             if(window.gamedata.gamephase !== -2){
@@ -770,7 +773,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         /* Surfaces a "Transfer Shot" row in the system info menu when this Blaster holds a
          * transfer fire order (a declared order whose notes encode a non-empty transfer
          * queue). Runs on every system-data refresh via systems.initializeSystem. */
-        initializationUpdate() {
+        override initializationUpdate() {
             if(window.gamedata.gamephase !== -2){
                 let fire = (this.ship && window.weaponManager)
                 ? (legacyBareGlobal('weaponManager') as Any).getFiringOrder(this.ship, this)
@@ -842,7 +845,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
             if (this.firingMode == 2) {
                 this.data["Shots Remaining"] = this.guns - this.fireOrders.length;
             } else {
@@ -851,7 +854,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             return this;
         }
 
-        doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
+        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem): Any {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
             /*
@@ -897,7 +900,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             return fireOrdersArray; // Return all fire orders
         }
 
-        checkFinished() {
+        override checkFinished() {
             if (this.firingMode == 2 && this.fireOrders.length >= this.guns) return true;
             return false;
         }
@@ -909,7 +912,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
             if (this.firingMode == 2) {
                 this.data["Shots Remaining"] = this.guns - this.fireOrders.length;
             } else {
@@ -918,7 +921,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             return this;
         }
 
-        doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
+        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem): Any {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
             /*
@@ -964,7 +967,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             return fireOrdersArray; // Return all fire orders
         }
 
-        checkFinished() {
+        override checkFinished() {
             if (this.firingMode == 2 && this.fireOrders.length >= this.guns) return true;
             return false;
         }

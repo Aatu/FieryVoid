@@ -4,9 +4,9 @@
 // Converted by scripts/ts-port/flat.py + fix.py + loadtime.py (TYPESCRIPT_CLIENT_LOG.md, batch 21): the legacy top level
 // is the factory body. Then made ES classes by scripts/ts-port/classify.py (classes pilot B, 2026-12-02): constructors
 // in the classes, methods kept enumerable in legacy order (legacyPrototype), statics assigned after the class (field
-// rules: `declare` only, no initialisers). Two stay constructor functions: Pulse (gravitic.ts and electromagnetic.ts
-// call `Pulse.call(this, …)`; an ES class throws when called without `new`) and PairedLightBoltCannon (legacy calls
-// Pulse but inherits from Particle, which a class can't express). Base classes are read from the loader target while
+// rules: `declare` only, no initialisers). Pulse and PairedLightBoltCannon followed in classes batch 13; legacy
+// PairedLightBoltCannon calls Pulse but inherits Particle, so the class extends Particle (both constructors only call
+// Weapon; tests/client/classParents.test.ts). Base classes are read from the loader target while
 // loading, other client globals from window at call time, same-file classes as local bindings. `super()` calls
 // target.Weapon where the old body called window.Weapon (the same object on the page).
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
@@ -19,11 +19,12 @@ type Any = any;
 
 export function createPulseClasses(target: Window): Record<string, Any> {
 
-    const Pulse: Any = function Pulse(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    Pulse.prototype = Object.create(target.Weapon.prototype);
-    Pulse.prototype.constructor = Pulse;
+    class Pulse extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(Pulse, ['constructor']);
 
     class EnergyPulsar extends Pulse {
         constructor(json: Any, ship: Ship) {
@@ -93,7 +94,7 @@ export function createPulseClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
         	if (this.firingMode == 2) {
         		this.data["Shots Remaining"] = this.guns - this.fireOrders.length;
         	} else {
@@ -102,12 +103,12 @@ export function createPulseClasses(target: Window): Record<string, Any> {
         	return this;
         }
 
-        checkFinished() {
+        override checkFinished() {
         	if(this.fireOrders.length > 2) return true;
             return false;
         }
 
-        doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
+        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem): Any {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
         	/*
@@ -168,7 +169,7 @@ export function createPulseClasses(target: Window): Record<string, Any> {
             return fireOrdersArray; // Return all fire orders
         }
 
-        calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
+        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
         	let mod = 0;
             //    var fireOrder = this.fireOrders[i];
                 if(target.flight &&  calledid && calledid !== -1){ //Has fireorder against fighter unit, and is a called shot
@@ -178,7 +179,7 @@ export function createPulseClasses(target: Window): Record<string, Any> {
         	return mod; 
         }
 
-        checkSelfInterceptSystem() {
+        override checkSelfInterceptSystem() {
         	if(this.fireOrders.length > 2) return false;
             return true;
         }
@@ -189,9 +190,9 @@ export function createPulseClasses(target: Window): Record<string, Any> {
            weaponManager.declareInterceptWith asks here rather than using the current mode.
            Safe because the rating is a flat ->intercept with no interceptArray - mode does not change it.
            MANUAL_INTERCEPTION_PLAN.md Stage 7. */
-        getInterceptOrderMode() { return 1; }
+        override getInterceptOrderMode() { return 1; }
 
-        doMultipleSelfIntercept(ship: Ship) {
+        override doMultipleSelfIntercept(this: Any, ship: Ship) {
 
             for (let s = 0; s < 1; s++) {    
                 let fireid = ship.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
@@ -218,11 +219,12 @@ export function createPulseClasses(target: Window): Record<string, Any> {
     }
     legacyPrototype(PointPulsar, ['constructor', 'initializationUpdate', 'checkFinished', 'doMultipleFireOrders', 'calculateSpecialHitChanceMod', 'checkSelfInterceptSystem', 'getInterceptOrderMode', 'doMultipleSelfIntercept']);
 
-    const PairedLightBoltCannon: Any = function PairedLightBoltCannon(this: Any, json: Any, ship: Ship) {
-        Pulse.call(this, json, ship);
-    };
-    PairedLightBoltCannon.prototype = Object.create(target.Particle.prototype);
-    PairedLightBoltCannon.prototype.constructor = PairedLightBoltCannon;
+    class PairedLightBoltCannon extends target.Particle {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship); // legacy calls Pulse here (same constructor, classParents.test.ts)
+        }
+    }
+    legacyPrototype(PairedLightBoltCannon, ['constructor']);
 
     class ScatterGun extends target.Weapon {
         constructor(json: Any, ship: Ship) {

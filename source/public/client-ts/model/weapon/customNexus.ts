@@ -89,11 +89,12 @@ export function createCustomNexusClasses(target: Window): Record<string, Any> {
     }
     legacyPrototype(NexusLightProjectorArray, ['constructor']);
 
-    const NexusParticleBolter: Any = function NexusParticleBolter(this: Any, json: Any, ship: Ship) {
-        window.Particle.call(this, json, ship);
-    };
-    NexusParticleBolter.prototype = Object.create(target.Weapon.prototype);
-    NexusParticleBolter.prototype.constructor = NexusParticleBolter;
+    class NexusParticleBolter extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship); // legacy calls Particle here (same constructor, classParents.test.ts)
+        }
+    }
+    legacyPrototype(NexusParticleBolter, ['constructor']);
 
     class NexusGasGun extends target.Weapon {
         constructor(json: Any, ship: Ship) {
@@ -1132,17 +1133,19 @@ export function createCustomNexusClasses(target: Window): Record<string, Any> {
     }
     legacyPrototype(NexusWaterCaster, ['constructor']);
 
-    const NexusLtEnhPlasmaFtr: Any = function  NexusLtEnhPlasmaFtr(this: Any, json: Any, ship: Ship) {
-        window.Plasma.call(this, json, ship);
-    };
-    NexusLtEnhPlasmaFtr.prototype = Object.create(target.Weapon.prototype);
-    NexusLtEnhPlasmaFtr.prototype.constructor =  NexusLtEnhPlasmaFtr;
+    class NexusLtEnhPlasmaFtr extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship); // legacy calls Plasma here (same constructor, classParents.test.ts)
+        }
+    }
+    legacyPrototype(NexusLtEnhPlasmaFtr, ['constructor']);
 
-    const NexusSmallXrayLaser: Any = function  NexusSmallXrayLaser(this: Any, json: Any, ship: Ship) {
-        window.Plasma.call(this, json, ship);
-    };
-    NexusSmallXrayLaser.prototype = Object.create(target.Weapon.prototype);
-    NexusSmallXrayLaser.prototype.constructor =  NexusSmallXrayLaser;
+    class NexusSmallXrayLaser extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship); // legacy calls Plasma here (same constructor, classParents.test.ts)
+        }
+    }
+    legacyPrototype(NexusSmallXrayLaser, ['constructor']);
 
 
 

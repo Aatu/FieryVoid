@@ -346,46 +346,49 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     (ChameleonSensors.prototype as Any).draftStatePhases = [1];
     legacyPrototype(ChameleonSensors, ['constructor', 'isTogglePhase', 'initializationUpdate', 'isFullyRevealed', 'canActivate', 'canDeactivate', 'getActivateLabel', 'getDeactivateLabel', 'doActivate', 'doDeactivate', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases']);
 
-    const Engine: Any = function Engine(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    Engine.prototype = Object.create(target.ShipSystem.prototype);
-    Engine.prototype.constructor = Engine;
-    Engine.prototype.addInfo = function () {
-    	//this.data["Effiency"] = this.boostEfficiency;
-    	this.data["Efficiency"] = this.boostEfficiency;
-    };
+    class Engine extends target.ShipSystem {
+        declare boostEfficiency: Any; // number | string in types/system.ts; the Hyach specialists do arithmetic on it through `instanceof Engine` (batch 13)
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
 
-    Engine.prototype.doIndividualNotesTransfer = function () { //prepare individualNotesTransfer variable - if relevant for this particular system
+        override addInfo() {
+        	//this.data["Effiency"] = this.boostEfficiency;
+        	this.data["Efficiency"] = this.boostEfficiency;
+        }
 
-    	if (!this.hasOwnProperty('contraction')) return;//Method below only relates to ships which can Contract.
+        override doIndividualNotesTransfer(this: Any) { //prepare individualNotesTransfer variable - if relevant for this particular system
 
-    	let ship = this.ship;
-    	let activeShips = window.gamedata.activeship;
-    	let contractOnTurn = 0;
+        	if (!this.hasOwnProperty('contraction')) return;//Method below only relates to ships which can Contract.
 
-    	if (window.gamedata.gamephase == 2) {
-    		if (Array.isArray(activeShips) ? activeShips.includes(ship.id) : activeShips === ship.id) {
-    			this.individualNotesTransfer = Array();
+        	let ship = this.ship;
+        	let activeShips = window.gamedata.activeship;
+        	let contractOnTurn = 0;
 
-    			for (const move of Object.values(ship.movement || []) as MovementEntry[]) {
+        	if (window.gamedata.gamephase == 2) {
+        		if (Array.isArray(activeShips) ? activeShips.includes(ship.id) : activeShips === ship.id) {
+        			this.individualNotesTransfer = Array();
 
-    				if (move.turn != window.gamedata.turn) continue;
+        			for (const move of Object.values(ship.movement || []) as MovementEntry[]) {
 
-    				if (move.type == "contract") {
-    					contractOnTurn += move.value as number;//Will +1 depending on Contraction.
-    				}
-    			}
-    		}
-    	}
+        				if (move.turn != window.gamedata.turn) continue;
 
-    	//Now pass a note to amend Contraction level in backend and make stat changes.
-    	if (contractOnTurn != 0) {
-    		this.individualNotesTransfer.push(contractOnTurn); //Push change in shield strength to back end for Damage Entry creation if required e.g. over or under 0.
-    	}
+        				if (move.type == "contract") {
+        					contractOnTurn += move.value as number;//Will +1 depending on Contraction.
+        				}
+        			}
+        		}
+        	}
 
-    	return true;
-    };
+        	//Now pass a note to amend Contraction level in backend and make stat changes.
+        	if (contractOnTurn != 0) {
+        		this.individualNotesTransfer.push(contractOnTurn); //Push change in shield strength to back end for Damage Entry creation if required e.g. over or under 0.
+        	}
+
+        	return true;
+        }
+    }
+    legacyPrototype(Engine, ['constructor', 'addInfo', 'doIndividualNotesTransfer']);
 
 
     class CnC extends target.ShipSystem {

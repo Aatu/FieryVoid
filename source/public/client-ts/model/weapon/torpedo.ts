@@ -13,18 +13,19 @@ type Any = any;
 
 export function createTorpedoClasses(target: Window): Record<string, Any> {
 
-    const Torpedo: Any = function Torpedo(this: Any, json: Any, ship: Ship) {
-        window.Ballistic.call(this, json, ship);
-    };
-    Torpedo.prototype = Object.create(target.Ballistic.prototype);
-    Torpedo.prototype.constructor = Torpedo;
+    class Torpedo extends target.Ballistic {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(Torpedo, ['constructor']);
 
     class BallisticTorpedo extends Torpedo {
         constructor(json: Any, ship: Ship) {
             super(json, ship);
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
         	if(this.fireOrders.length == 0){
         		this.data["Number of shots"] = this.turnsloaded;
         		this.maxVariableShots = this.turnsloaded; 
@@ -34,7 +35,7 @@ export function createTorpedoClasses(target: Window): Record<string, Any> {
         	return this;
         }
 
-        doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
+        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem): Any {
 
         	//Don't add Firing Order and give player error message if they are out of ammo.
         	if(this.data["Number of shots"] <= 0){
@@ -74,7 +75,7 @@ export function createTorpedoClasses(target: Window): Record<string, Any> {
         	}
         }
 
-        checkFinished() {
+        override checkFinished() {
         	if(this.fireOrders.length == this.turnsloaded) return true; 
             return false;
         }
@@ -107,7 +108,7 @@ export function createTorpedoClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        calculateSpecialRangePenalty(distance: Any) {
+        override calculateSpecialRangePenalty(distance: Any) {
             let distancePenalized = Math.max(0,distance - 10); //ignore first 10 hexes
             let rangePenalty = this.rangePenalty * distancePenalized;
             return rangePenalty;
@@ -177,11 +178,12 @@ export function createTorpedoClasses(target: Window): Record<string, Any> {
     legacyPrototype(LimpetBoreTorpedoBase, ['constructor']);
 
     class FlexPacketTorpedo extends Torpedo {
+        declare firedInRapidMode: Any;
         constructor(json: Any, ship: Ship) {
             super(json, ship);
         }
 
-        calculateSpecialRangePenalty(distance: Any) {
+        override calculateSpecialRangePenalty(distance: Any) {
 
         	if(this.turnsloaded == 1 || this.firedInRapidMode){ //TurnsLoaded for Intial Orders, Rapid marker for rest of turn.
         	    let distancePenalized = Math.max(0,distance - 5); //Normal range penalty in rapid mode
@@ -194,7 +196,7 @@ export function createTorpedoClasses(target: Window): Record<string, Any> {
         	}
         }
 
-        doIndividualNotesTransfer() { //prepare individualNotesTransfer variable
+        override doIndividualNotesTransfer(this: Any) { //prepare individualNotesTransfer variable
             // here: transfer information about firing in Rapid mode (e.g., weapon is being fired after 1 turn of arming)
         	let toReturn = false;
          	this.individualNotesTransfer = Array();	

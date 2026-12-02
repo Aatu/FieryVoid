@@ -16,59 +16,60 @@ type Any = any;
 
 export function createMissileClasses(target: Window): Record<string, Any> {
 
-    const MissileLauncher: Any = function MissileLauncher(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-
-    MissileLauncher.prototype = Object.create(target.Weapon.prototype);
-    MissileLauncher.prototype.constructor = MissileLauncher;
-
-    MissileLauncher.prototype.getAmmo = function (fireOrder: FireOrder) {
-        if (!window.mathlib.arrayIsEmpty(this.missileArray)) {
-            let mode = this.firingMode;
-            if (fireOrder) mode = fireOrder.mode;
-
-            //console.log("returning ammo: " + this.missileArray[mode].name);
-            return this.missileArray[mode];
-        } else {
-            return null;
+    class MissileLauncher extends target.Weapon {
+        declare missileCount: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
         }
-    };
 
-    MissileLauncher.prototype.changeFiringMode = function () {
-        let mode = this.firingMode;
+        override getAmmo(fireOrder: FireOrder) {
+            if (!window.mathlib.arrayIsEmpty(this.missileArray)) {
+                let mode = this.firingMode;
+                if (fireOrder) mode = fireOrder.mode;
 
-        let next = false;
-        let nextround = false;
-        for (let i = 0; i < this.missileCount.length; i++) {
-            if (next) {
-                if (this.missileCount[i] > 0) {
-                    this.firingMode = i;
-                    return;
-                } else {
-                    if (i == this.missileCount.length - 1) {
-                        if (nextround) {
-                            this.firingMode = 1;
-                            return;
+                //console.log("returning ammo: " + this.missileArray[mode].name);
+                return this.missileArray[mode];
+            } else {
+                return null;
+            }
+        }
+
+        override changeFiringMode() {
+            let mode = this.firingMode;
+
+            let next = false;
+            let nextround = false;
+            for (let i = 0; i < this.missileCount.length; i++) {
+                if (next) {
+                    if (this.missileCount[i] > 0) {
+                        this.firingMode = i;
+                        return;
+                    } else {
+                        if (i == this.missileCount.length - 1) {
+                            if (nextround) {
+                                this.firingMode = 1;
+                                return;
+                            }
+                            nextround = true;
+                            i = -1;
                         }
-                        nextround = true;
-                        i = -1;
                     }
                 }
+
+                if (i == mode) next = true;
             }
 
-            if (i == mode) next = true;
-        }
-
-        while (true) {
-            mode = this.firingMode + 1; // legacy re-declared the function-level `var mode`: one variable
-            if (this.firingModes[mode]) {
-                this.firingMode = mode;
-            } else {
-                this.firingMode = 1;
+            while (true) {
+                mode = this.firingMode + 1; // legacy re-declared the function-level `var mode`: one variable
+                if (this.firingModes[mode]) {
+                    this.firingMode = mode;
+                } else {
+                    this.firingMode = 1;
+                }
             }
         }
-    };
+    }
+    legacyPrototype(MissileLauncher, ['constructor', 'getAmmo', 'changeFiringMode']);
 
     class SMissileRack extends MissileLauncher {
         constructor(json: Any, ship: Ship) {
@@ -82,7 +83,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        calculateSpecialRangePenalty(distance: Any) { //Added here for KK Missile calculation only.  Not normally used.
+        override calculateSpecialRangePenalty(distance: Any) { //Added here for KK Missile calculation only.  Not normally used.
             let distancePenalized = Math.max(0,distance - 15); //ignore first 15 hexes
             let rangePenalty = this.rangePenalty * distancePenalized;
             return rangePenalty;
@@ -118,11 +119,12 @@ export function createMissileClasses(target: Window): Record<string, Any> {
     }
     legacyPrototype(BMissileRack, ['constructor']);
 
-    const FighterMissileRack: Any = function FighterMissileRack(this: Any, json: Any, ship: Ship) {
-        MissileLauncher.call(this, json, ship);
-    };
-    FighterMissileRack.prototype = Object.create(MissileLauncher.prototype);
-    FighterMissileRack.prototype.constructor = FighterMissileRack;
+    class FighterMissileRack extends MissileLauncher {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(FighterMissileRack, ['constructor']);
 
     class FighterTorpedoLauncher extends FighterMissileRack {
         constructor(json: Any, ship: Ship) {

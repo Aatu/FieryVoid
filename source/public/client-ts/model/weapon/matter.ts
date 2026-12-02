@@ -13,11 +13,12 @@ type Any = any;
 
 export function createMatterClasses(target: Window): Record<string, Any> {
 
-    const Matter: Any = function Matter(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    Matter.prototype = Object.create(target.Weapon.prototype);
-    Matter.prototype.constructor = Matter;
+    class Matter extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(Matter, ['constructor']);
 
     class MatterCannon extends Matter {
         constructor(json: Any, ship: Ship) {
@@ -154,11 +155,12 @@ export function createMatterClasses(target: Window): Record<string, Any> {
 
     // GTS_Triad
     class MatterBolt extends Matter {
+        declare outputDisplay: Any;
         constructor(json: Any, ship: Ship) {
             super(json, ship);
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
             delete this.data["Turns arming"];
             this.outputDisplay = "1/1";
             for (const ship of Object.values(window.gamedata.ships || [])) {

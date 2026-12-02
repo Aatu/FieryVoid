@@ -16,18 +16,19 @@ type Any = any;
 
 export function createParticleClasses(target: Window): Record<string, Any> {
 
-    const Particle: Any = function Particle(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    Particle.prototype = Object.create(target.Weapon.prototype);
-    Particle.prototype.constructor = Particle;
+    class Particle extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(Particle, ['constructor']);
 
     class TwinArray extends Particle {
         constructor(json: Any, ship: Ship) {
             super(json, ship);
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
             if (this.firingMode == 2) {
                 this.data["Shots Remaining"] = this.guns - this.fireOrders.length;
             } else {
@@ -41,7 +42,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             return this;
         }
 
-        doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
+        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem): Any {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 
@@ -93,7 +94,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             return fireOrdersArray; // Return all fire orders
         }
 
-        checkFinished() {
+        override checkFinished() {
             if (this.firingMode == 2 && this.fireOrders.length >= this.guns) return true; //one split shot per gun (guns is reduced by GunLost crits).
             return false;
         }
@@ -105,7 +106,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
             if (this.firingMode == 5) {
                 this.data["Shots Remaining"] = this.guns - this.fireOrders.length;
             } else {
@@ -114,7 +115,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             return this;
         }
 
-        doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
+        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem): Any {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
             /*
@@ -174,7 +175,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             return fireOrdersArray; // Return all fire orders
         }
 
-        checkFinished() {
+        override checkFinished() {
             if (this.firingMode == 5 && this.fireOrders.length >= this.guns) return true; //one split shot per gun (guns is reduced by GunLost crits).
             return false;
         }
@@ -186,7 +187,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
             if (this.firingMode == 2) {
                 this.data["Shots Remaining"] = this.guns - this.fireOrders.length;
             } else {
@@ -195,7 +196,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             return this;
         }
 
-        doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
+        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem): Any {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 
@@ -247,7 +248,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             return fireOrdersArray; // Return all fire orders
         }
 
-        checkFinished() {
+        override checkFinished() {
             if (this.firingMode == 2 && this.fireOrders.length >= this.guns) return true;
             return false;
         }
@@ -273,7 +274,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
             if (this.firingMode == 2) {
                 this.data["Shots Remaining"] = this.guns - this.fireOrders.length;
             } else {
@@ -282,7 +283,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             return this;
         }
 
-        doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
+        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem): Any {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
             /*
@@ -342,7 +343,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             return fireOrdersArray; // Return all fire orders
         }
 
-        checkFinished() {
+        override checkFinished() {
             if (this.firingMode == 2 && this.fireOrders.length > 3) return true;
             return false;
         }
@@ -410,7 +411,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
             let ship = this.ship;
             if (window.gamedata.gamephase !== -2 && window.shipManager.power.isOverloading(ship, this) && Object.keys(this.sustainedTarget).length > 0) {
                 const targetId = Object.keys(this.sustainedTarget)[0];
@@ -455,11 +456,12 @@ export function createParticleClasses(target: Window): Record<string, Any> {
 
 
     class ParticleRepeater extends Particle {
+        declare target: Any;
         constructor(json: Any, ship: Ship) {
             super(json, ship);
         }
 
-        initBoostableInfo() {
+        override initBoostableInfo() {
             // Needed because it can chance during initial phase
             // because of adding extra power.
             /*
@@ -488,7 +490,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             return this;
         }
 
-        initializationUpdate() {
+        override initializationUpdate(this: Any) {
 
             if (window.gamedata.gamephase == 3) {
                 this.data["Shots Remaining"] = (this.data["Number of shots"] - this.getShotsFired());
@@ -515,7 +517,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             return this;
         }
 
-        doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
+        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem): Any {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
             let hitmod = 5;
@@ -579,7 +581,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             return fireOrdersArray; // Return all fire orders
         }
 
-        calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
+        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
             let mod = 0;
             let currentShot = this.fireOrders.length + 1;
 
@@ -590,7 +592,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             return mod;
         }
 
-        recalculateFireOrders(shooter: Ship, fireOrderNo: Any) {
+        override recalculateFireOrders(this: Any, shooter: Ship, fireOrderNo: Any) {
 
             for (let i = 0; i < this.fireOrders.length; i++) {
                 const fireOrder = this.fireOrders[i];
@@ -653,7 +655,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             }
         }
 
-        checkFinished() {
+        override checkFinished() {
             if (this.getShotsFired() == this.data["Number of shots"]) {
                 (legacyBareGlobal('webglScene') as Any).customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });
                 return true;
@@ -678,7 +680,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initBoostableInfo() {
+        override initBoostableInfo() {
             // Needed because it can chance during initial phase
             // because of adding extra power.
             /*
@@ -749,7 +751,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initBoostableInfo() {
+        override initBoostableInfo() {
             // Needed because it can chance during initial phase
             // because of adding extra power.
             //in this case: increase number of "guns" (that is, separate shots)
@@ -850,7 +852,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
             if (this.firingMode == 2) {
                 this.data["Shots Remaining"] = this.guns - this.fireOrders.length;
             } else {
@@ -859,7 +861,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             return this;
         }
 
-        doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
+        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem): Any {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
             /*
@@ -906,7 +908,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             return fireOrdersArray; // Return all fire orders
         }
 
-        checkFinished() {
+        override checkFinished() {
             if (this.firingMode == 2 && this.fireOrders.length > 1) return true;
             return false;
         }
@@ -914,6 +916,9 @@ export function createParticleClasses(target: Window): Record<string, Any> {
     legacyPrototype(TelekineticCutter, ['constructor', 'initializationUpdate', 'doMultipleFireOrders', 'checkFinished']);
 
     class MinorThoughtPulsar extends Particle {
+        declare dmgBoost5: Any;
+        declare hitBoost5: Any;
+        declare shotBoost: Any;
         declare static THRUST_PER_STEP: Any;
         constructor(json: Any, ship: Ship) {
             super(json, ship);
@@ -982,14 +987,14 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         }
 
         /* Stamp the allocation onto the order at creation time (weaponManager targetShip hook). */
-        onFireOrderCreated(fire: FireOrder) {
+        override onFireOrderCreated(fire: FireOrder) {
             if (fire) fire.notes = this.getBoostNotes();
             return fire;
         }
 
         //Displayed hit-chance modifier so the menu/target preview matches what the server rolls.
         //Each +5 in the menu = +2 OB. (Server: fireControl += (hitBoost5 / 5) * 2.)
-        calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
+        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
             let obSteps = (this.hitBoost5 | 0) / 5;
             return obSteps * 2;
         }
@@ -1090,7 +1095,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
             if (this.firingMode == 2) {
                 this.data["Shots Remaining"] = this.guns - this.fireOrders.length;
             } else {
@@ -1100,7 +1105,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             return this;
         }
 
-        doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
+        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem): Any {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 
@@ -1152,7 +1157,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             return fireOrdersArray; // Return all fire orders
         }
 
-        checkFinished() {
+        override checkFinished() {
             if (this.firingMode == 2 && this.fireOrders.length >= this.guns) return true; //one split shot per gun (guns is reduced by GunLost crits).
             return false;
         }

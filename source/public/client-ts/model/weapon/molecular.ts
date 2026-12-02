@@ -89,11 +89,12 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	});
     }
 
-    const Molecular: Any = function Molecular(this: Any, json: Any, ship: Ship) {
-    	window.Weapon.call(this, json, ship);
-    };
-    Molecular.prototype = Object.create(target.Weapon.prototype);
-    Molecular.prototype.constructor = Molecular;
+    class Molecular extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(Molecular, ['constructor']);
 
     class FusionCannon extends Molecular {
         constructor(json: Any, ship: Ship) {
@@ -165,7 +166,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        hasMaxBoost() {
+        override hasMaxBoost() {
         	return true;
         }
 
@@ -173,7 +174,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
         	return this.maxBoostLevel;
         }
 
-        initBoostableInfo() {
+        override initBoostableInfo() {
         	switch (window.shipManager.power.getBoost(this)) {
         		case 0:
         			this.data["Damage"] = '15 - 60';
@@ -248,278 +249,475 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
      * Slicer may engage). The Light Slicer has no interception rating and is excluded.
      * ------------------------------------------------------------------------------- */
 
-    const MolecularSlicerBeamL: Any = function MolecularSlicerBeamL(this: Any, json: Any, ship: Ship) {
-    	window.Weapon.call(this, json, ship);
-    };
-    MolecularSlicerBeamL.prototype = Object.create(target.Weapon.prototype);
-    MolecularSlicerBeamL.prototype.constructor = MolecularSlicerBeamL;
+    class MolecularSlicerBeamL extends target.Weapon {
+        declare handlingInput: Any;
+        declare slicerPools: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
 
+        getPools() {
+        	let turns = Math.min(3, Math.max(1, this.turnsloaded));
+        	if(window.gamedata.gamephase == -2) turns = 3; //Always max charge in gamelobby.
+        	return this.slicerPools[turns];
+        }
+
+        getShotsUsed(this: Any) {
+        	let shotsUsed = 0;
+        	for (let i = 0; i < this.fireOrders.length; i++) {
+        		shotsUsed += this.fireOrders[i].shots;
+        	}
+        	return shotsUsed;
+        }
+
+        /* Set damage committed to a single fire order. Freshly declared orders carry it in
+           ->setDam; an order that has round-tripped through the server (page reloaded after
+           submitting, before the turn resolves) only has the encoded ->notes token left, so fall
+           back to reading that. */
+        override getOrderSetDamage(fireOrder: FireOrder) {
+        	if (typeof fireOrder.setDam === 'number') return fireOrder.setDam;
+        	if (typeof fireOrder.notes === 'string') {
+        		let match = fireOrder.notes.match(/MSB\|d:(\d+)\|s:(\d+)/);
+        		if (match) return parseInt(match[2], 10);
+        	}
+        	return 0;
+        }
+
+        getSetDamageUsed(this: Any) {
+        	let used = 0;
+        	for (let i = 0; i < this.fireOrders.length; i++) {
+        		used += this.getOrderSetDamage(this.fireOrders[i]);
+        	}
+        	return used;
+        }
+
+        override getRemainingDice() {
+        	return Math.max(0, this.getPools().dice - this.getShotsUsed());
+        }
+
+        override getRemainingSetDamage() {
+        	return Math.max(0, this.getPools().set - this.getSetDamageUsed());
+        }
+
+        override checkForWastedShots() {
+        	//Drives the "this ship still has shots left" warning at commit. Unspent capacity in
+        	//either pool is simply lost, so flag both.
+        	return (this.getRemainingDice() > 0 || this.getRemainingSetDamage() > 0);
+        }
+
+        override initializationUpdate() {
+        	let pools = this.getPools();
+        	let defensiveDice = 0;
+        	let defensiveSet = 0;
+        	let defensiveShots = 0;
+
+        	this.data["Max number of Dice"] = pools.dice;
+        	this.data["Max Set Damage"] = pools.set;
+
+        	if (window.gamedata.gamephase == 3) {
+        		for (const fireOrder of valuesOf(this.fireOrders)) {
+        			if (fireOrder.type != "selfIntercept") continue;
+        			//Each self-intercept order costs one die OR one block of set damage and buys one
+        			//engagement, so the two are reported as a single "Defensive Shots" count rather
+        			//than as two separate lines the player has to add up.
+        			defensiveShots++;
+        			defensiveDice += fireOrder.shots;
+        			defensiveSet += this.getOrderSetDamage(fireOrder);
+        		}
+
+        		this.data["Defensive Shots"] = defensiveShots;
+        		this.data["Offensive Dice"] = this.getShotsUsed() - defensiveDice;
+        		this.data["Remaining Dice"] = this.getRemainingDice();
+        		this.data["Remaining Set Damage"] = this.getRemainingSetDamage();
+        	}
+
+        	//Displayed damage is what the OFFENSIVE half of the volley can still produce, so
+        	//anything already committed to self-interception comes off the top.
+        	let dice = Math.max(0, pools.dice - defensiveDice);
+        	let set = Math.max(0, pools.set - defensiveSet);
+        	this.data["Damage"] = "" + (dice + set) + "-" + (dice * 10 + set);
+
+        	return this;
+        }
+
+        isLegalToFireMode(shooter: Ship) {
+        	return true;
+        }
+
+        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem) {
+
+        	if (this.handlingInput) {
+        		this.handlingInput = false;
+        		return [];
+        	}
+
+        	// Identify all Molecular Slicers currently selected
+        	let slicers: Any[] = [];
+        	let systems = window.gamedata.selectedSystems;
+        	for (let i in systems) {
+        		let sys = systems[i];
+        		if (sys instanceof MolecularSlicerBeamL) {
+        			if ((legacyBareGlobal('weaponManager') as Any).isOnWeaponArc(shooter, target, sys)) {
+        				slicers.push(sys);
+        			}
+        		}
+        	}
+
+        	// Validity Checks
+        	let inputs = [];
+        	let isFlight = target.flight;
+        	for (let i in slicers) {
+        		let slicer = slicers[i];
+
+        		// Mode check (for Heavy Slicer)
+        		if (!slicer.isLegalToFireMode(shooter)) {
+        			return [];
+        		}
+
+        		// Ammo check - either pool on its own is enough to declare a shot with
+        		let remainingDice = slicer.getRemainingDice();
+        		let remainingSet = slicer.getRemainingSetDamage();
+        		if (remainingDice <= 0 && remainingSet <= 0) continue; //Skip empty
+
+        		inputs.push({
+        			id: slicer.id,
+        			label: slicer.displayName,
+        			max: remainingDice,
+        			//A shot may be made of set damage alone, so committing 0 dice is legal.
+        			min: 0,
+        			value: isFlight ? Math.min(1, remainingDice) : remainingDice,
+        			multiplier: isFlight,
+        			extra: {
+        				max: remainingSet,
+        				//Ships: pour the whole remaining set-damage pool into this shot by default,
+        				//mirroring the dice box. Fighters: default to none, since a flight rarely
+        				//needs it and spending it here would starve the rest of the volley.
+        				value: isFlight ? 0 : remainingSet,
+        				min: 0,
+        				label: 'damage'
+        			}
+        		});
+        	}
+
+        	if (inputs.length === 0) {
+        		(confirm as Any).error("Molecular Slicer does not have enough damage dice or set damage to target another shot.");
+        		return;
+        	}
+
+        	// Mark peers as handled
+        	for (let i in slicers) {
+        		if (slicers[i].id !== this.id) {
+        			slicers[i].handlingInput = true;
+        		}
+        	}
+
+        	// Callback function
+        	let onConfirm = function (results: Any) {
+        		for (let id in results) {
+        			let val = results[id];
+        			let weapon = null;
+
+        			// Find weapon instance - look in selectedSystems
+        			for (let k in slicers) {
+        				if (slicers[k].id == id) {
+        					weapon = slicers[k];
+        					break;
+        				}
+        			}
+        			if (!weapon) continue;
+
+        			let damagePerShot = val.value;
+        			let setPerShot = val.extra || 0;
+        			let shotsToFire = val.count || 1;
+
+        			if (damagePerShot <= 0 && setPerShot <= 0) continue; //nothing allocated to this weapon
+
+        			//Resolve the called system per weapon - don't reassign the shared `system`, or
+        			//the second Slicer in the dialog would inherit the first one's walked-up parent.
+        			let calledid = -1;
+        			if (system && target.flight) { //Slicers CAN target individual fighters!
+        				let calledSystem = system;
+        				// When the system is a subsystem, make all damage go through the parent.
+        				while (calledSystem.parentId > 0) {
+        					calledSystem = window.shipManager.systems.getSystem(target, calledSystem.parentId);
+        				}
+        				calledid = calledSystem.id;
+        			}
+
+        			//Check valid shot?
+        			let chance = window.weaponManager.calculateHitChange(shooter, target, weapon, calledid).hitChance;
+        			if (chance < 1) continue;
+
+        			for (let s = 0; s < shotsToFire; s++) {
+        				//Recalculated per shot: every order this weapon has already declared adds a
+        				//further cumulative -5% (calculateSpecialHitChanceMod counts existing orders).
+        				chance = window.weaponManager.calculateHitChange(shooter, target, weapon, calledid).hitChance;
+        				let fireid = shooter.id + "_" + weapon.id + "_" + (weapon.fireOrders.length + 1);
+        				weapon.resolveFireOrder(damagePerShot, setPerShot, shooter, target, fireid, calledid, chance);
+        			}
+        		}
+        	};
+
+        	if (isFlight) {
+        		(confirm as Any).askForMultipleValues("Allocate damage dice (d10), shots and set damage", inputs, onConfirm);
+        	} else {
+        		(confirm as Any).askForMultipleValues("Allocate damage dice (d10) and set damage", inputs, onConfirm);
+        	}
+
+        	return [];
+        }
+
+        override resolveFireOrder(this: Any, dice: Any, setDam: Any, shooter: Ship, target: Ship, fireid: Any, calledid: Any, chance: Any) {
+        	let fire = {
+        		id: fireid,
+        		type: 'normal',
+        		shooterid: shooter.id,
+        		targetid: target.id,
+        		weaponid: this.id,
+        		calledid: calledid,
+        		turn: window.gamedata.turn,
+        		firingMode: this.firingMode,
+        		shots: dice,
+        		setDam: setDam,
+        		x: "null",
+        		y: "null",
+        		damageclass: 'Sweeping',
+        		chance: chance,
+        		hitmod: 5,
+        		//"Split" stays as the long-standing split-shot marker; the MSB token carries this
+        		//shot's dice/set-damage allocation to molecular.php, which strips it back out
+        		//before anything is written to the fire order log.
+        		notes: "Split MSB|d:" + dice + "|s:" + setDam
+        	};
+
+        	this.fireOrders.push(fire);
+
+        	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: this.ship, system: this });
+
+        	// Check if finished
+        	if (this.checkFinished()) {
+        		(legacyBareGlobal('weaponManager') as Any).unSelectWeapon(this.ship, this);
+        	}
+        	let weaponArray = [] //onShipTargeted() expects an array, so convert.
+        	weaponArray.push(this);
+            (legacyBareGlobal('webglScene') as Any).customEvent('ShipTargeted', {shooter: this.ship, target: target, weapons: weaponArray})	
+        }
+
+        override checkSelfInterceptSystem() {
+        	//The Light Slicer has no interception rating and can never be committed to defensive
+        	//fire (weaponManager.canSelfInterceptSingle rejects it on that basis too - stated here
+        	//as well so the rule lives with the weapon).
+        	if (this.intercept < 1) return false;
+        	//Needs a spare die, or a whole spare block of set damage, to commit anything.
+        	if (this.getRemainingDice() <= 0 && this.getRemainingSetDamage() < window.SLICER_SET_DAMAGE_BLOCK) return false;
+        	return true;
+        }
+
+        /* ── Manual interception (MANUAL_INTERCEPTION_PLAN.md Stage 7) ─────────────────────────────────
+           THE SERVER'S ARITHMETIC IS WHAT DICTATES THE SHAPE. MolecularSlicerBeamL::getInterceptionMod
+           (molecular.php) counts selfIntercept orders as how many shots the Slicer is ALLOWED to engage
+           and distinct 'intercept' targetids as how many it HAS engaged, and pays out the full rating only
+           while engaged <= allowed. A bare 'intercept' order with no marker behind it is therefore worth
+           EXACTLY NOTHING - which is why the Slicer could not simply be let onto the generic path.
+
+           So one manual intercept is TWO orders:
+             - a selfIntercept order, which spends one die or one whole block of set damage and buys one
+               engagement (identical to what the self-interception dialog produces), and
+             - the targeted intercept order, which names the shot to spend it on.
+
+           Capacity the player already bought through the dialog is REUSED rather than paid for twice: an
+           unmatched marker is spare capacity. That is D4's conversion expressed in this weapon's own
+           currency - the generic path deletes the marker it finds, this one spends it.
+
+           Capacity is counted per intercept ORDER, not per distinct target: one order is one engagement and
+           costs one die, whether or not it lands on a shot this weapon is already engaging.
+
+           ⚠ THE SERVER HAD TO BE TAUGHT THE SAME (bug found in game 4306, 2026-08-20). Its own
+           getInterceptionMod compares DISTINCT targetids against the marker count, so 22 engagements
+           stacked on 2 shots read as "2 of 22 spent" - and the automation cheerfully spent the other 20
+           markers all over again, 44 defensive shots against 4 missiles. The correction is in
+           MolecularSlicerBeamL::beforeFiringOrderResolution, which no longer pads $guns for an 'intercept'
+           order, so automateIntercept's budget comes out as (markers - manual intercepts + spare). Do NOT
+           "fix" it at this end by counting distinct targets here - that would undercharge the pool instead,
+           letting one die buy any number of engagements against the same shot.
+           See MANUAL_INTERCEPTION_PLAN.md §16. */
+        override getSpareInterceptCapacity(this: Any) {
+        	let markers = 0;
+        	let engagements = 0;
+        	for (let i = 0; i < this.fireOrders.length; i++) {
+        		let fire = this.fireOrders[i];
+        		if (fire.turn != window.gamedata.turn) continue;
+        		if (fire.type === 'selfIntercept') markers++;
+        		else if (fire.type === 'intercept') engagements++;
+        	}
+        	return markers - engagements;
+        }
+
+        override canDeclareManualIntercept(ship: Ship) {
+        	//The Light Slicer has no interception rating and can never be committed to defensive fire.
+        	if (this.intercept < 1) return false;
+        	//An engagement the player has already paid for through the dialog.
+        	if (this.getSpareInterceptCapacity() > 0) return true;
+        	//Otherwise there has to be a die, or a WHOLE block of set damage, left to spend. Same test
+        	//checkSelfInterceptSystem makes - a part-block buys nothing.
+        	return (this.getRemainingDice() > 0 || this.getRemainingSetDamage() >= window.SLICER_SET_DAMAGE_BLOCK);
+        }
+
+        override declareManualIntercept(this: Any, ship: Ship, ball: IncomingBallistic, mode: Any) {
+        	if (!this.canDeclareManualIntercept(ship)) return 0;
+
+        	//Buy the engagement unless one is already paid for. addSelfInterceptOrders is the SAME call
+        	//the dialog makes: it unshifts the marker to the front of the array (index order drives the
+        	//cumulative -5%, so defensive orders must lead) and runs recalculateForIntercept(true) to
+        	//charge the offensive shots for it. Dice first, exactly as the dialog spends them.
+        	if (this.getSpareInterceptCapacity() <= 0) {
+        		if (this.getRemainingDice() > 0) {
+        			this.addSelfInterceptOrders(ship, 1, 0);
+        		} else {
+        			this.addSelfInterceptOrders(ship, 0, 1);
+        		}
+        	}
+
+        	this.fireOrders.push({
+        		id: ship.id + "_" + this.id + "_" + (this.fireOrders.length + 1),
+        		type: 'intercept',
+        		shooterid: ship.id,
+        		//An intercept order's targetid is the id of the FIRE ORDER it is stopping.
+        		targetid: ball.fireOrder.id,
+        		weaponid: this.id,
+        		calledid: -1,
+        		turn: window.gamedata.turn,
+        		firingMode: mode,
+        		//ZERO of both pools. The die (or block) was spent by the marker above, and getShotsUsed /
+        		//getSetDamageUsed sum EVERY order in the array - carrying a 1 here would charge the pool
+        		//twice and silently eat a die out of the offensive volley.
+        		shots: 0,
+        		setDam: 0,
+        		x: "null",
+        		y: "null",
+        		damageclass: this.data["Weapon type"].toLowerCase()
+        	});
+
+        	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+        	return 1;
+        }
+
+        override doMultipleSelfIntercept(ship: Ship) {
+        	for (let q = 0; q < window.slicerSelfInterceptQueue.length; q++) {
+        		if (window.slicerSelfInterceptQueue[q].weapon === this) return; //already queued this tick
+        	}
+        	window.slicerSelfInterceptQueue.push({ ship: ship, weapon: this });
+
+        	if (window.slicerSelfInterceptTimer !== null) return;
+        	window.slicerSelfInterceptTimer = window.setTimeout(openSlicerSelfInterceptDialog, 0);
+        }
+
+        /* Creates one selfIntercept fire order per committed die and per committed block of set
+           damage. Orders are unshifted so they sit at the FRONT of the array: both the client's
+           hit-chance display and the server's calculateHitBase derive each offensive shot's
+           cumulative -5% from its index in this list, so defensive orders must come first for the
+           two ends to agree. */
+        addSelfInterceptOrders(this: Any, ship: Ship, dice: Any, blocks: Any) {
+        	let total = dice + blocks;
+        	if (total <= 0) return;
+
+        	for (let i = 0; i < total; i++) {
+        		//Dice first, then the set-damage blocks. Each order spends exactly one or the other.
+        		let usesDie = (i < dice);
+        		let diceSpent = usesDie ? 1 : 0;
+        		let setSpent = usesDie ? 0 : window.SLICER_SET_DAMAGE_BLOCK;
+        		let fireid = ship.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
+
+        		this.fireOrders.unshift({
+        			id: fireid,
+        			type: "selfIntercept",
+        			shooterid: ship.id,
+        			targetid: ship.id,
+        			weaponid: this.id,
+        			calledid: -1,
+        			turn: window.gamedata.turn,
+        			firingMode: this.firingMode,
+        			shots: diceSpent,
+        			setDam: setSpent,
+        			x: "null",
+        			y: "null",
+        			addToDB: true,
+        			damageclass: this.data["Weapon type"].toLowerCase(),
+        			//Self-intercept orders never pass through the server's calculateHitBase, so this
+        			//token survives in the stored row (harmless - the combat log only prints orders
+        			//with rolled !== 0). It is also what getOrderSetDamage reads back if the page is
+        			//reloaded after submitting but before the turn resolves.
+        			notes: "MSB|d:" + diceSpent + "|s:" + setSpent
+        		});
+
+        		this.recalculateForIntercept(true); //each defensive order costs the offensive shots 5%
+        	}
+
+        	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+        	if (this.checkFinished()) (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(ship, this);
+        }
+
+        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
+        	let mod = 0;
+        	//Check fireOrders length and deduct (length -1 *5)
+        	let currentShots = this.fireOrders.length; //
+        	mod -= Math.max(0, currentShots); //This is called when considering the NEXT shot.  So can just use current length as mod.
+
+            if(target.flight &&  calledid && calledid !== -1){ //Has fireorder against fighter unit, and is a called shot
+                mod += 8; //CalledShotmod is -8, so just compensate for that.            
+            }
+
+        	return mod;
+        }
+
+        override recalculateFireOrders(this: Any, shooter: Ship, fireOrderNo: Any) {
+
+        	for (let i = 0; i < this.fireOrders.length; i++) {
+        		const fireOrder = this.fireOrders[i];
+
+        		// Ensure we only include fireOrders for the current turn and weapon, and only fireORders AFTER the one we are currently removing.
+        		if (fireOrder.weaponid === this.id && fireOrder.turn === window.gamedata.turn && i > fireOrderNo) {
+        			fireOrder.chance += fireOrder.hitmod;
+        		}
+        	}
+
+        }
+
+        /* Re-prices the OFFENSIVE shots when a defensive order is added or withdrawn: each one costs them
+           a further cumulative 5%.
+
+           Both defensive kinds are skipped. selfIntercept always was; 'intercept' was added with the manual
+           path (Stage 7) because a manual intercept order carries neither ->chance nor ->hitmod, so the
+           arithmetic below would write NaN into it - harmless in itself (nothing reads an intercept order's
+           chance, and Manager.php drops the field on POST) but it would surface as "NaN%" the moment
+           anything did. */
+        override recalculateForIntercept(this: Any, add: Any) {
+        	for (let i = 0; i < this.fireOrders.length; i++) {
+        		const fireOrder = this.fireOrders[i];
+        		if (fireOrder.type !== "selfIntercept" && fireOrder.type !== "intercept") {
+        			if (add) {
+        				fireOrder.chance -= fireOrder.hitmod;
+        			} else {
+        				fireOrder.chance += fireOrder.hitmod;
+        			}
+        		}
+        	}
+
+        }
+
+        override checkFinished() {
+        	//Nothing left to declare only once BOTH pools are spent - leftover set damage can still
+        	//be poured into a dice-less shot, so dice running out alone isn't "finished".
+        	return (this.getRemainingDice() <= 0 && this.getRemainingSetDamage() <= 0);
+        }
+    }
     //Dice / set-damage available by turns charged. Overridden by the heavier varieties; kept
     //in step with maxDiceArray + setDamageArray in molecular.php.
-    MolecularSlicerBeamL.prototype.slicerPools = {
+    (MolecularSlicerBeamL.prototype as Any).slicerPools = {
     	1: { dice: 4, set: 4 },
     	2: { dice: 6, set: 6 },
     	3: { dice: 8, set: 8 }
     };
-
-    MolecularSlicerBeamL.prototype.getPools = function () {
-    	let turns = Math.min(3, Math.max(1, this.turnsloaded));
-    	if(window.gamedata.gamephase == -2) turns = 3; //Always max charge in gamelobby.
-    	return this.slicerPools[turns];
-    };
-
-    MolecularSlicerBeamL.prototype.getShotsUsed = function () {
-    	let shotsUsed = 0;
-    	for (let i = 0; i < this.fireOrders.length; i++) {
-    		shotsUsed += this.fireOrders[i].shots;
-    	}
-    	return shotsUsed;
-    };
-
-    /* Set damage committed to a single fire order. Freshly declared orders carry it in
-       ->setDam; an order that has round-tripped through the server (page reloaded after
-       submitting, before the turn resolves) only has the encoded ->notes token left, so fall
-       back to reading that. */
-    MolecularSlicerBeamL.prototype.getOrderSetDamage = function (fireOrder: FireOrder) {
-    	if (typeof fireOrder.setDam === 'number') return fireOrder.setDam;
-    	if (typeof fireOrder.notes === 'string') {
-    		let match = fireOrder.notes.match(/MSB\|d:(\d+)\|s:(\d+)/);
-    		if (match) return parseInt(match[2], 10);
-    	}
-    	return 0;
-    };
-
-    MolecularSlicerBeamL.prototype.getSetDamageUsed = function () {
-    	let used = 0;
-    	for (let i = 0; i < this.fireOrders.length; i++) {
-    		used += this.getOrderSetDamage(this.fireOrders[i]);
-    	}
-    	return used;
-    };
-
-    MolecularSlicerBeamL.prototype.getRemainingDice = function () {
-    	return Math.max(0, this.getPools().dice - this.getShotsUsed());
-    };
-
-    MolecularSlicerBeamL.prototype.getRemainingSetDamage = function () {
-    	return Math.max(0, this.getPools().set - this.getSetDamageUsed());
-    };
-
-    MolecularSlicerBeamL.prototype.checkForWastedShots = function () {
-    	//Drives the "this ship still has shots left" warning at commit. Unspent capacity in
-    	//either pool is simply lost, so flag both.
-    	return (this.getRemainingDice() > 0 || this.getRemainingSetDamage() > 0);
-    };
-
-    MolecularSlicerBeamL.prototype.initializationUpdate = function () {
-    	let pools = this.getPools();
-    	let defensiveDice = 0;
-    	let defensiveSet = 0;
-    	let defensiveShots = 0;
-
-    	this.data["Max number of Dice"] = pools.dice;
-    	this.data["Max Set Damage"] = pools.set;
-
-    	if (window.gamedata.gamephase == 3) {
-    		for (const fireOrder of valuesOf(this.fireOrders)) {
-    			if (fireOrder.type != "selfIntercept") continue;
-    			//Each self-intercept order costs one die OR one block of set damage and buys one
-    			//engagement, so the two are reported as a single "Defensive Shots" count rather
-    			//than as two separate lines the player has to add up.
-    			defensiveShots++;
-    			defensiveDice += fireOrder.shots;
-    			defensiveSet += this.getOrderSetDamage(fireOrder);
-    		}
-
-    		this.data["Defensive Shots"] = defensiveShots;
-    		this.data["Offensive Dice"] = this.getShotsUsed() - defensiveDice;
-    		this.data["Remaining Dice"] = this.getRemainingDice();
-    		this.data["Remaining Set Damage"] = this.getRemainingSetDamage();
-    	}
-
-    	//Displayed damage is what the OFFENSIVE half of the volley can still produce, so
-    	//anything already committed to self-interception comes off the top.
-    	let dice = Math.max(0, pools.dice - defensiveDice);
-    	let set = Math.max(0, pools.set - defensiveSet);
-    	this.data["Damage"] = "" + (dice + set) + "-" + (dice * 10 + set);
-
-    	return this;
-    };
-
-    MolecularSlicerBeamL.prototype.isLegalToFireMode = function (shooter: Ship) {
-    	return true;
-    };
-
-    MolecularSlicerBeamL.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
-
-    	if (this.handlingInput) {
-    		this.handlingInput = false;
-    		return [];
-    	}
-
-    	// Identify all Molecular Slicers currently selected
-    	let slicers = [];
-    	let systems = window.gamedata.selectedSystems;
-    	for (let i in systems) {
-    		let sys = systems[i];
-    		if (sys instanceof MolecularSlicerBeamL) {
-    			if ((legacyBareGlobal('weaponManager') as Any).isOnWeaponArc(shooter, target, sys)) {
-    				slicers.push(sys);
-    			}
-    		}
-    	}
-
-    	// Validity Checks
-    	let inputs = [];
-    	let isFlight = target.flight;
-    	for (let i in slicers) {
-    		let slicer = slicers[i];
-
-    		// Mode check (for Heavy Slicer)
-    		if (!slicer.isLegalToFireMode(shooter)) {
-    			return [];
-    		}
-
-    		// Ammo check - either pool on its own is enough to declare a shot with
-    		let remainingDice = slicer.getRemainingDice();
-    		let remainingSet = slicer.getRemainingSetDamage();
-    		if (remainingDice <= 0 && remainingSet <= 0) continue; //Skip empty
-
-    		inputs.push({
-    			id: slicer.id,
-    			label: slicer.displayName,
-    			max: remainingDice,
-    			//A shot may be made of set damage alone, so committing 0 dice is legal.
-    			min: 0,
-    			value: isFlight ? Math.min(1, remainingDice) : remainingDice,
-    			multiplier: isFlight,
-    			extra: {
-    				max: remainingSet,
-    				//Ships: pour the whole remaining set-damage pool into this shot by default,
-    				//mirroring the dice box. Fighters: default to none, since a flight rarely
-    				//needs it and spending it here would starve the rest of the volley.
-    				value: isFlight ? 0 : remainingSet,
-    				min: 0,
-    				label: 'damage'
-    			}
-    		});
-    	}
-
-    	if (inputs.length === 0) {
-    		(confirm as Any).error("Molecular Slicer does not have enough damage dice or set damage to target another shot.");
-    		return;
-    	}
-
-    	// Mark peers as handled
-    	for (let i in slicers) {
-    		if (slicers[i].id !== this.id) {
-    			slicers[i].handlingInput = true;
-    		}
-    	}
-
-    	// Callback function
-    	let onConfirm = function (results: Any) {
-    		for (let id in results) {
-    			let val = results[id];
-    			let weapon = null;
-
-    			// Find weapon instance - look in selectedSystems
-    			for (let k in slicers) {
-    				if (slicers[k].id == id) {
-    					weapon = slicers[k];
-    					break;
-    				}
-    			}
-    			if (!weapon) continue;
-
-    			let damagePerShot = val.value;
-    			let setPerShot = val.extra || 0;
-    			let shotsToFire = val.count || 1;
-
-    			if (damagePerShot <= 0 && setPerShot <= 0) continue; //nothing allocated to this weapon
-
-    			//Resolve the called system per weapon - don't reassign the shared `system`, or
-    			//the second Slicer in the dialog would inherit the first one's walked-up parent.
-    			let calledid = -1;
-    			if (system && target.flight) { //Slicers CAN target individual fighters!
-    				let calledSystem = system;
-    				// When the system is a subsystem, make all damage go through the parent.
-    				while (calledSystem.parentId > 0) {
-    					calledSystem = window.shipManager.systems.getSystem(target, calledSystem.parentId);
-    				}
-    				calledid = calledSystem.id;
-    			}
-
-    			//Check valid shot?
-    			let chance = window.weaponManager.calculateHitChange(shooter, target, weapon, calledid).hitChance;
-    			if (chance < 1) continue;
-
-    			for (let s = 0; s < shotsToFire; s++) {
-    				//Recalculated per shot: every order this weapon has already declared adds a
-    				//further cumulative -5% (calculateSpecialHitChanceMod counts existing orders).
-    				chance = window.weaponManager.calculateHitChange(shooter, target, weapon, calledid).hitChance;
-    				let fireid = shooter.id + "_" + weapon.id + "_" + (weapon.fireOrders.length + 1);
-    				weapon.resolveFireOrder(damagePerShot, setPerShot, shooter, target, fireid, calledid, chance);
-    			}
-    		}
-    	};
-
-    	if (isFlight) {
-    		(confirm as Any).askForMultipleValues("Allocate damage dice (d10), shots and set damage", inputs, onConfirm);
-    	} else {
-    		(confirm as Any).askForMultipleValues("Allocate damage dice (d10) and set damage", inputs, onConfirm);
-    	}
-
-    	return [];
-    };
-
-    MolecularSlicerBeamL.prototype.resolveFireOrder = function (dice: Any, setDam: Any, shooter: Ship, target: Ship, fireid: Any, calledid: Any, chance: Any) {
-    	let fire = {
-    		id: fireid,
-    		type: 'normal',
-    		shooterid: shooter.id,
-    		targetid: target.id,
-    		weaponid: this.id,
-    		calledid: calledid,
-    		turn: window.gamedata.turn,
-    		firingMode: this.firingMode,
-    		shots: dice,
-    		setDam: setDam,
-    		x: "null",
-    		y: "null",
-    		damageclass: 'Sweeping',
-    		chance: chance,
-    		hitmod: 5,
-    		//"Split" stays as the long-standing split-shot marker; the MSB token carries this
-    		//shot's dice/set-damage allocation to molecular.php, which strips it back out
-    		//before anything is written to the fire order log.
-    		notes: "Split MSB|d:" + dice + "|s:" + setDam
-    	};
-
-    	this.fireOrders.push(fire);
-
-    	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: this.ship, system: this });
-
-    	// Check if finished
-    	if (this.checkFinished()) {
-    		(legacyBareGlobal('weaponManager') as Any).unSelectWeapon(this.ship, this);
-    	}
-    	let weaponArray = [] //onShipTargeted() expects an array, so convert.
-    	weaponArray.push(this);
-        (legacyBareGlobal('webglScene') as Any).customEvent('ShipTargeted', {shooter: this.ship, target: target, weapons: weaponArray})	
-    };
-
-    MolecularSlicerBeamL.prototype.checkSelfInterceptSystem = function () {
-    	//The Light Slicer has no interception rating and can never be committed to defensive
-    	//fire (weaponManager.canSelfInterceptSingle rejects it on that basis too - stated here
-    	//as well so the rule lives with the weapon).
-    	if (this.intercept < 1) return false;
-    	//Needs a spare die, or a whole spare block of set damage, to commit anything.
-    	if (this.getRemainingDice() <= 0 && this.getRemainingSetDamage() < window.SLICER_SET_DAMAGE_BLOCK) return false;
-    	return true;
-    };
-
-
     /* The Slicer does not spend GUNS on interception: it spends dice and set damage out of a shared
        pool, and each defensive order costs the offensive shots 5% through recalculateForIntercept. A
        generic "one order per gun" allocation would misprice all three sizes and corrupt the pool
@@ -527,206 +725,8 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
        interception - it declares through the two hooks below (Stage 7). The Hyperplasma Cutter sets
        the same flag and implements the same two hooks in its own currency (one die per click,
        TRIAD_ADVANCED_FEATURES_PLAN.md §2). */
-    MolecularSlicerBeamL.prototype.usesCustomInterceptAllocation = true;
-
-    /* ── Manual interception (MANUAL_INTERCEPTION_PLAN.md Stage 7) ─────────────────────────────────
-       THE SERVER'S ARITHMETIC IS WHAT DICTATES THE SHAPE. MolecularSlicerBeamL::getInterceptionMod
-       (molecular.php) counts selfIntercept orders as how many shots the Slicer is ALLOWED to engage
-       and distinct 'intercept' targetids as how many it HAS engaged, and pays out the full rating only
-       while engaged <= allowed. A bare 'intercept' order with no marker behind it is therefore worth
-       EXACTLY NOTHING - which is why the Slicer could not simply be let onto the generic path.
-
-       So one manual intercept is TWO orders:
-         - a selfIntercept order, which spends one die or one whole block of set damage and buys one
-           engagement (identical to what the self-interception dialog produces), and
-         - the targeted intercept order, which names the shot to spend it on.
-
-       Capacity the player already bought through the dialog is REUSED rather than paid for twice: an
-       unmatched marker is spare capacity. That is D4's conversion expressed in this weapon's own
-       currency - the generic path deletes the marker it finds, this one spends it.
-
-       Capacity is counted per intercept ORDER, not per distinct target: one order is one engagement and
-       costs one die, whether or not it lands on a shot this weapon is already engaging.
-
-       ⚠ THE SERVER HAD TO BE TAUGHT THE SAME (bug found in game 4306, 2026-08-20). Its own
-       getInterceptionMod compares DISTINCT targetids against the marker count, so 22 engagements
-       stacked on 2 shots read as "2 of 22 spent" - and the automation cheerfully spent the other 20
-       markers all over again, 44 defensive shots against 4 missiles. The correction is in
-       MolecularSlicerBeamL::beforeFiringOrderResolution, which no longer pads $guns for an 'intercept'
-       order, so automateIntercept's budget comes out as (markers - manual intercepts + spare). Do NOT
-       "fix" it at this end by counting distinct targets here - that would undercharge the pool instead,
-       letting one die buy any number of engagements against the same shot.
-       See MANUAL_INTERCEPTION_PLAN.md §16. */
-    MolecularSlicerBeamL.prototype.getSpareInterceptCapacity = function () {
-    	let markers = 0;
-    	let engagements = 0;
-    	for (let i = 0; i < this.fireOrders.length; i++) {
-    		let fire = this.fireOrders[i];
-    		if (fire.turn != window.gamedata.turn) continue;
-    		if (fire.type === 'selfIntercept') markers++;
-    		else if (fire.type === 'intercept') engagements++;
-    	}
-    	return markers - engagements;
-    };
-
-    MolecularSlicerBeamL.prototype.canDeclareManualIntercept = function (ship: Ship) {
-    	//The Light Slicer has no interception rating and can never be committed to defensive fire.
-    	if (this.intercept < 1) return false;
-    	//An engagement the player has already paid for through the dialog.
-    	if (this.getSpareInterceptCapacity() > 0) return true;
-    	//Otherwise there has to be a die, or a WHOLE block of set damage, left to spend. Same test
-    	//checkSelfInterceptSystem makes - a part-block buys nothing.
-    	return (this.getRemainingDice() > 0 || this.getRemainingSetDamage() >= window.SLICER_SET_DAMAGE_BLOCK);
-    };
-
-    MolecularSlicerBeamL.prototype.declareManualIntercept = function (ship: Ship, ball: IncomingBallistic, mode: Any) {
-    	if (!this.canDeclareManualIntercept(ship)) return 0;
-
-    	//Buy the engagement unless one is already paid for. addSelfInterceptOrders is the SAME call
-    	//the dialog makes: it unshifts the marker to the front of the array (index order drives the
-    	//cumulative -5%, so defensive orders must lead) and runs recalculateForIntercept(true) to
-    	//charge the offensive shots for it. Dice first, exactly as the dialog spends them.
-    	if (this.getSpareInterceptCapacity() <= 0) {
-    		if (this.getRemainingDice() > 0) {
-    			this.addSelfInterceptOrders(ship, 1, 0);
-    		} else {
-    			this.addSelfInterceptOrders(ship, 0, 1);
-    		}
-    	}
-
-    	this.fireOrders.push({
-    		id: ship.id + "_" + this.id + "_" + (this.fireOrders.length + 1),
-    		type: 'intercept',
-    		shooterid: ship.id,
-    		//An intercept order's targetid is the id of the FIRE ORDER it is stopping.
-    		targetid: ball.fireOrder.id,
-    		weaponid: this.id,
-    		calledid: -1,
-    		turn: window.gamedata.turn,
-    		firingMode: mode,
-    		//ZERO of both pools. The die (or block) was spent by the marker above, and getShotsUsed /
-    		//getSetDamageUsed sum EVERY order in the array - carrying a 1 here would charge the pool
-    		//twice and silently eat a die out of the offensive volley.
-    		shots: 0,
-    		setDam: 0,
-    		x: "null",
-    		y: "null",
-    		damageclass: this.data["Weapon type"].toLowerCase()
-    	});
-
-    	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
-    	return 1;
-    };
-
-    MolecularSlicerBeamL.prototype.doMultipleSelfIntercept = function (ship: Ship) {
-    	for (let q = 0; q < window.slicerSelfInterceptQueue.length; q++) {
-    		if (window.slicerSelfInterceptQueue[q].weapon === this) return; //already queued this tick
-    	}
-    	window.slicerSelfInterceptQueue.push({ ship: ship, weapon: this });
-
-    	if (window.slicerSelfInterceptTimer !== null) return;
-    	window.slicerSelfInterceptTimer = window.setTimeout(openSlicerSelfInterceptDialog, 0);
-    };
-
-    /* Creates one selfIntercept fire order per committed die and per committed block of set
-       damage. Orders are unshifted so they sit at the FRONT of the array: both the client's
-       hit-chance display and the server's calculateHitBase derive each offensive shot's
-       cumulative -5% from its index in this list, so defensive orders must come first for the
-       two ends to agree. */
-    MolecularSlicerBeamL.prototype.addSelfInterceptOrders = function (ship: Ship, dice: Any, blocks: Any) {
-    	let total = dice + blocks;
-    	if (total <= 0) return;
-
-    	for (let i = 0; i < total; i++) {
-    		//Dice first, then the set-damage blocks. Each order spends exactly one or the other.
-    		let usesDie = (i < dice);
-    		let diceSpent = usesDie ? 1 : 0;
-    		let setSpent = usesDie ? 0 : window.SLICER_SET_DAMAGE_BLOCK;
-    		let fireid = ship.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
-
-    		this.fireOrders.unshift({
-    			id: fireid,
-    			type: "selfIntercept",
-    			shooterid: ship.id,
-    			targetid: ship.id,
-    			weaponid: this.id,
-    			calledid: -1,
-    			turn: window.gamedata.turn,
-    			firingMode: this.firingMode,
-    			shots: diceSpent,
-    			setDam: setSpent,
-    			x: "null",
-    			y: "null",
-    			addToDB: true,
-    			damageclass: this.data["Weapon type"].toLowerCase(),
-    			//Self-intercept orders never pass through the server's calculateHitBase, so this
-    			//token survives in the stored row (harmless - the combat log only prints orders
-    			//with rolled !== 0). It is also what getOrderSetDamage reads back if the page is
-    			//reloaded after submitting but before the turn resolves.
-    			notes: "MSB|d:" + diceSpent + "|s:" + setSpent
-    		});
-
-    		this.recalculateForIntercept(true); //each defensive order costs the offensive shots 5%
-    	}
-
-    	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
-    	if (this.checkFinished()) (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(ship, this);
-    };
-
-    MolecularSlicerBeamL.prototype.calculateSpecialHitChanceMod = function (shooter: Ship, target: Ship, calledid: Any) {
-    	let mod = 0;
-    	//Check fireOrders length and deduct (length -1 *5)
-    	let currentShots = this.fireOrders.length; //
-    	mod -= Math.max(0, currentShots); //This is called when considering the NEXT shot.  So can just use current length as mod.
-
-        if(target.flight &&  calledid && calledid !== -1){ //Has fireorder against fighter unit, and is a called shot
-            mod += 8; //CalledShotmod is -8, so just compensate for that.            
-        }
-
-    	return mod;
-    };
-
-    MolecularSlicerBeamL.prototype.recalculateFireOrders = function (shooter: Ship, fireOrderNo: Any) {
-
-    	for (let i = 0; i < this.fireOrders.length; i++) {
-    		const fireOrder = this.fireOrders[i];
-
-    		// Ensure we only include fireOrders for the current turn and weapon, and only fireORders AFTER the one we are currently removing.
-    		if (fireOrder.weaponid === this.id && fireOrder.turn === window.gamedata.turn && i > fireOrderNo) {
-    			fireOrder.chance += fireOrder.hitmod;
-    		}
-    	}
-
-    };
-
-    /* Re-prices the OFFENSIVE shots when a defensive order is added or withdrawn: each one costs them
-       a further cumulative 5%.
-
-       Both defensive kinds are skipped. selfIntercept always was; 'intercept' was added with the manual
-       path (Stage 7) because a manual intercept order carries neither ->chance nor ->hitmod, so the
-       arithmetic below would write NaN into it - harmless in itself (nothing reads an intercept order's
-       chance, and Manager.php drops the field on POST) but it would surface as "NaN%" the moment
-       anything did. */
-    MolecularSlicerBeamL.prototype.recalculateForIntercept = function (add: Any) {
-    	for (let i = 0; i < this.fireOrders.length; i++) {
-    		const fireOrder = this.fireOrders[i];
-    		if (fireOrder.type !== "selfIntercept" && fireOrder.type !== "intercept") {
-    			if (add) {
-    				fireOrder.chance -= fireOrder.hitmod;
-    			} else {
-    				fireOrder.chance += fireOrder.hitmod;
-    			}
-    		}
-    	}
-
-    };
-
-
-    MolecularSlicerBeamL.prototype.checkFinished = function () {
-    	//Nothing left to declare only once BOTH pools are spent - leftover set damage can still
-    	//be poured into a dice-less shot, so dice running out alone isn't "finished".
-    	return (this.getRemainingDice() <= 0 && this.getRemainingSetDamage() <= 0);
-    };
+    (MolecularSlicerBeamL.prototype as Any).usesCustomInterceptAllocation = true;
+    legacyPrototype(MolecularSlicerBeamL, ['constructor', 'slicerPools', 'getPools', 'getShotsUsed', 'getOrderSetDamage', 'getSetDamageUsed', 'getRemainingDice', 'getRemainingSetDamage', 'checkForWastedShots', 'initializationUpdate', 'isLegalToFireMode', 'doMultipleFireOrders', 'resolveFireOrder', 'checkSelfInterceptSystem', 'usesCustomInterceptAllocation', 'getSpareInterceptCapacity', 'canDeclareManualIntercept', 'declareManualIntercept', 'doMultipleSelfIntercept', 'addSelfInterceptOrders', 'calculateSpecialHitChanceMod', 'recalculateFireOrders', 'recalculateForIntercept', 'checkFinished']);
 
     class MolecularSlicerBeamM extends MolecularSlicerBeamL {
         constructor(json: Any, ship: Ship) {
@@ -741,11 +741,12 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     legacyPrototype(MolecularSlicerBeamM, ['constructor', 'slicerPools']);
 
     class MolecularSlicerBeamH extends MolecularSlicerBeamL {
+        declare slicerPools: Any;
         constructor(json: Any, ship: Ship) {
             super(json, ship);
         }
 
-        getPools() {
+        override getPools() {
         	let turns = Math.min(3, Math.max(1, this.turnsloaded));
         	//Raking mode can never draw on a three-turn charge - it is capped at two turns' output
         	//(see setSystemDataWindow). Mirrored server-side by getEffectiveTurnsLoaded().
@@ -754,7 +755,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
         	return this.slicerPools[turns];
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
         	this.fireControl = this.fireControlArray[this.firingMode]; //reset
 
         	//Pool sizes and the damage readout (including the Raking-at-full-charge cap) all come
@@ -774,7 +775,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
         	return this;
         }
 
-        calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
+        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
         	let mod = 0;
         	//Check fireOrders length and deduct (length -1 *5)
         	let currentShots = this.fireOrders.length; //
@@ -792,7 +793,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
 
         // H inherits doMultipleFireOrders from L now that L handles grouping and delegation.
         // We only need to override isLegalToFireMode.
-        isLegalToFireMode(shooter: Ship) {
+        override isLegalToFireMode(this: Any, shooter: Ship) {
         	if (this.turnsloaded >= 3) {
         		const currentMode = this.firingMode;
 
@@ -818,7 +819,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
         	return true;
         }
 
-        removeMultiModeSplit(ship: Ship, target: Ship) {
+        override removeMultiModeSplit(this: Any, ship: Ship, target: Ship) {
 
         	let removed = false;
 
@@ -856,7 +857,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
         	}
         }
 
-        removeAllMultiModeSplit(ship: Ship) {
+        override removeAllMultiModeSplit(ship: Ship) {
 
         	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
         		this.fireOrders.splice(i, 1); // Remove the specific fire order
