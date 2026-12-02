@@ -36,7 +36,7 @@ export function createTorpedoClasses(target: Window): Record<string, Any> {
         	return this;
         }
 
-        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
 
         	//Don't add Firing Order and give player error message if they are out of ammo.
         	if(this.data["Number of shots"] <= 0){
@@ -197,7 +197,7 @@ export function createTorpedoClasses(target: Window): Record<string, Any> {
         	}
         }
 
-        override doIndividualNotesTransfer(this: Any) { //prepare individualNotesTransfer variable
+        override doIndividualNotesTransfer() { //prepare individualNotesTransfer variable
             // here: transfer information about firing in Rapid mode (e.g., weapon is being fired after 1 turn of arming)
         	let toReturn = false;
          	this.individualNotesTransfer = Array();	

@@ -37,7 +37,6 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
 
     class ShieldReinforcement extends target.Weapon {
         declare outputDisplay: Any;
-        declare individualNotesTransfer: Any; // TYPE-ODDITY: an array here, a string on ShipSystem
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }

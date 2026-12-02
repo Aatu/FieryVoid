@@ -894,3 +894,9 @@ Built bundles are committed to git: `UI.bundle.js`, `game.legacy.bundle.js`, `ga
 - One field added: `ShipSystemData.repairOrder?: number[]` (StructureSelfRepair reads it guarded). `classParents.test.ts` matched the constructor text `json: Any`; now `json: \w+`.
 - `Any` in code 6,832 -> 5,981 (-851); `types/` 111 unchanged. Typecheck clean, 5,712 tests pass, build OK, dist JS byte-identical (one source map). Annotation-only, so no spot-check or browser run.
 
+
+### Types holes 3: `this: Any` in `model/` (2026-12-02)
+- Scripted: drop `this: Any` from every class method in `model/`, typecheck, put it back on each method with an error. 42 removed, 90 kept (baseSystems 31, special 28, molecular 10, ...). Kept for real mismatches: `this.ship` is a fighter CRAFT in fighter-system methods (`fighter`, `flightid`, `armour`; commented on the 10 baseSystems ones), `for (i < systems.length) systems[i]` on `ShipSystem[] | PhpMap`, hand-built FireOrder literals, `draftStatePhases` null, HangarUsageEntry extras (`_pending`, `regenerated`, `displayName`).
+- `ShipSystem.individualNotesTransfer`: `string` -> `string | unknown[] | Record<string, unknown>` (TYPE-ODDITY; only passed on to the server by ajaxInterface); the 7 subclass `declare individualNotesTransfer: Any` overrides removed (defensive 3, missile 2, customTrek, supportWeapons). One `(x as unknown[]).push` where the assignment is in another branch.
+- `maxBoostLevel` (`null | number`) compared with `> 0`: `(this.maxBoostLevel as number) > 0` at 5 hasMaxBoost sites (TYPE-ODDITY: null > 0 is false).
+- `Any` in code 5,981 -> 5,942 (-39), `model/` 987 -> 948, `types/` 111 unchanged. Typecheck clean, 5,712 tests pass, build OK, dist JS byte-identical (one source map). Annotation-only, so no spot-check or browser run.

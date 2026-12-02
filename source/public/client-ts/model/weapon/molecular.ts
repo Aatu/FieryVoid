@@ -345,7 +345,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
         	return true;
         }
 
-        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem) {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
 
         	if (this.handlingInput) {
         		this.handlingInput = false;

@@ -272,7 +272,6 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
         declare outputDisplay: Any;
         declare detected: Any;
         declare detectedNew: Any;
-        declare individualNotesTransfer: Any; // TYPE-ODDITY: an array here, a string on ShipSystem
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }

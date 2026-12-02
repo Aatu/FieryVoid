@@ -182,7 +182,7 @@ export interface ShipSystemData {
 
     // read by generic code, defined only by some system classes
     hasSpecialTargeting?: boolean; // set true by some subclasses
-    individualNotesTransfer: string; // set by the ShipSystem constructor when the server omits it ("")
+    individualNotesTransfer: string | unknown[] | Record<string, unknown>; // TYPE-ODDITY: "" by default (ShipSystem constructor), an array or keyed object on classes that send notes; only passed on to the server
     mode2FiredThisTurn?: number; // supportWeapons' flare: the turn mode 2 fired, -1 otherwise
     pendingBayShipDockOrders?: BayShipOrder[]; // client-set: docking bays (hydrated from pendingBayShipDockOrder)
     // read by the React system menus (React batch 4), defined only by some classes

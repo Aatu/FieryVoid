@@ -79,8 +79,8 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	return true;
         }
 
-        override hasMaxBoost(this: Any) {
-        	if (this.maxBoostLevel > 0) {
+        override hasMaxBoost() {
+        	if ((this.maxBoostLevel as number) > 0) { // TYPE-ODDITY: maxBoostLevel may be null (null > 0 is false)
         		return true;
         	} else {
         		return false;
@@ -147,7 +147,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	return true;
         }
 
-        override doIndividualNotesTransfer(this: Any) {
+        override doIndividualNotesTransfer() {
         	this.individualNotesTransfer = "";
         	if (window.gamedata.gamephase != 1 || !this.isJealousElint() || !window.gamedata.isMyShip(this.ship)) return false;
         	this.individualNotesTransfer = [this.isJealousElintActive() ? 1 : 0];
@@ -331,7 +331,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	this.active = false;
         }
 
-        override doIndividualNotesTransfer(this: Any) {
+        override doIndividualNotesTransfer() {
         	if (!this.isTogglePhase()) return false;
         	/*`active` arrives as the EFFECTIVE projection state (ChameleonSensors::stripForJson), so it
         	  reads false for a suite with no simulacrum and for one every enemy team has seen through -
@@ -358,7 +358,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	this.data["Efficiency"] = this.boostEfficiency;
         }
 
-        override doIndividualNotesTransfer(this: Any) { //prepare individualNotesTransfer variable - if relevant for this particular system
+        override doIndividualNotesTransfer() { //prepare individualNotesTransfer variable - if relevant for this particular system
 
         	if (!this.hasOwnProperty('contraction')) return;//Method below only relates to ships which can Contract.
 
@@ -383,7 +383,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
         	//Now pass a note to amend Contraction level in backend and make stat changes.
         	if (contractOnTurn != 0) {
-        		this.individualNotesTransfer.push(contractOnTurn); //Push change in shield strength to back end for Damage Entry creation if required e.g. over or under 0.
+        		(this.individualNotesTransfer as unknown[]).push(contractOnTurn); //Push change in shield strength to back end for Damage Entry creation if required e.g. over or under 0.
         	}
 
         	return true;
@@ -485,7 +485,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	return this.commandNodeTurn !== undefined && this.commandNodeTurn !== null && this.commandNodeTurn == window.gamedata.turn;
         }
 
-        override doIndividualNotesTransfer(this: Any) {
+        override doIndividualNotesTransfer() {
         	this.individualNotesTransfer = "";
         	if (!window.gamedata.isMyShip(this.ship)) return false;
         	//OFFICERS_PLAN.md Stage 34: an Expert War Leader's order on this C&C - Taunt / Anticipate in Initial Orders, Wrath / Center of Glory (with
@@ -917,7 +917,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         // Stage 7 adds: {deployStarts: [{flightId}]}.
         // Any key may be empty / omitted; the server-side Hangar::doIndividualNotesTransfer
         // also accepts the legacy Stage 4 launches-only list shape for safety.
-        override doIndividualNotesTransfer(this: Any): Any {
+        override doIndividualNotesTransfer(): Any {
         	// Send IF any of the three is non-empty OR the dialog explicitly touched it.
         	// The dirty flag lets a "clear all orders" pass through — without it, the
         	// server would keep replaying the prior turn's launch/dock note.
@@ -1879,7 +1879,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
            The join is `flightid`, which Fighter::stripForJson has always published. Falls back to this.ship
            for every ship-mounted engine in the game, so their behaviour is unchanged. */
-        getOwningUnit(this: Any) {
+        getOwningUnit(this: Any) { // this: Any - this.ship is a fighter CRAFT here (fighter, flightid, armour), not a Ship
         	let host = this.ship;
         	if (host && host.fighter && host.flightid !== undefined && host.flightid !== null && window.gamedata) {
         		/* ⚠️ gamedata.getShip - THE CLIENT HAS NO getShipById (that is the SERVER's name). This used to
@@ -1964,7 +1964,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
            JumpEngine::isFlightMounted(), and it asks the DIRECT fact - SystemFactory hands a fighter's
            systems the CRAFT as their `ship` - rather than going through getOwningUnit(), so it cannot be
            wrong even when the flight lookup finds nothing (the lobby, a mid-poll payload). */
-        isFlightMounted(this: Any) {
+        isFlightMounted(this: Any) { // this: Any - this.ship is a fighter CRAFT here (fighter, flightid, armour), not a Ship
         	return Boolean(this.ship && this.ship.fighter);
         }
 
@@ -2844,7 +2844,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	this.updateDockingStatus();
         }
 
-        override doIndividualNotesTransfer(this: Any): Any {
+        override doIndividualNotesTransfer(): Any {
         	//always send the ordered state explicitly (1 = docked, 0 = deployed) so the server can
         	//persist it without guessing; absence of a transfer means "no orbital input this request"
         	if (window.gamedata.gamephase == -1 || window.gamedata.gamephase == 3) {
@@ -3190,7 +3190,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	this.data = Object.assign({}, this.data);
         }
 
-        override initializationUpdate(this: Any) {
+        override initializationUpdate(this: Any) { // this: Any - this.ship is a fighter CRAFT here (fighter, flightid, armour), not a Ship
         	let ship = this.ship;
 
         	let deployTurn = 1;
@@ -3383,7 +3383,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	}
         }
 
-        override doIndividualNotesTransfer(this: Any) { //prepare individualNotesTransfer variable - if relevant for this particular system
+        override doIndividualNotesTransfer() { //prepare individualNotesTransfer variable - if relevant for this particular system
         	this.individualNotesTransfer = Array();
         	//every point is denoted as single entry with damage class name
         	let dmgClasses = Object.keys(this.currchangedAA);
@@ -3643,7 +3643,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	}
         }
 
-        override doIndividualNotesTransfer(this: Any) { //prepare individualNotesTransfer variable - if relevant for this particular system
+        override doIndividualNotesTransfer() { //prepare individualNotesTransfer variable - if relevant for this particular system
         	this.individualNotesTransfer = Array();
         	/* Stage 26: in the Firing phase an allocation that changed there goes marked - ['firingBFCP', one FC type per point], written as one
         	   note (HyachComputer::saveFirePhaseDeclaration) and judged on the loaded ship (settleFiringBFCP). Unchanged, it goes as ever below. */
@@ -3941,7 +3941,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	this.refreshData();
         }
 
-        doUse(this: Any) { //Mark Specialist as used.
+        doUse() { //Mark Specialist as used.
         	this.getCurrClass();
         	if (this.specCurrClass == '') return false; //this would mean there are no Specialist classes whatsover!
 
@@ -4090,7 +4090,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
         }
 
-        doDecrease(this: Any) { //decrease Specialist allocation in current phase.
+        doDecrease() { //decrease Specialist allocation in current phase.
         	this.getCurrClass();
         	if (this.specCurrClass == '') return false; //this would mean there are no Specialist classes whatsover!
 
@@ -4397,7 +4397,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	return this;
         }
 
-        override doIndividualNotesTransfer(this: Any) { //prepare individualNotesTransfer variable - if relevant for this particular system
+        override doIndividualNotesTransfer() { //prepare individualNotesTransfer variable - if relevant for this particular system
         	this.individualNotesTransfer = Array();
         	//every entry contains one system override, in format: systemID;overrideValue
         	let overridedArray = Object.keys(this.priorityChanges);
@@ -4509,8 +4509,8 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	}
         }
 
-        override hasMaxBoost(this: Any) {
-        	if (this.maxBoostLevel > 0) {
+        override hasMaxBoost() {
+        	if ((this.maxBoostLevel as number) > 0) { // TYPE-ODDITY: maxBoostLevel may be null (null > 0 is false)
         		return true;
         	} else {
         		return false;
@@ -4737,7 +4737,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	return false;
         }
 
-        override doActivate(this: Any) {
+        override doActivate(this: Any) { // this: Any - this.ship is a fighter CRAFT here (fighter, flightid, armour), not a Ship
         	let ship = this.ship;
         	let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
         	//If you boost one Shading field in a flight, boost them all.
@@ -4758,7 +4758,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: flight, system: this });
         }
 
-        override doDeactivate(this: Any) {
+        override doDeactivate(this: Any) { // this: Any - this.ship is a fighter CRAFT here (fighter, flightid, armour), not a Ship
         	let ship = this.ship;
         	let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
         	//If you boost one Shading field in a flight, boost them all.
@@ -4865,8 +4865,8 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	return this;
         }
 
-        override hasMaxBoost(this: Any) {
-        	if (this.maxBoostLevel > 0) {
+        override hasMaxBoost() {
+        	if ((this.maxBoostLevel as number) > 0) { // TYPE-ODDITY: maxBoostLevel may be null (null > 0 is false)
         		return true;
         	} else {
         		return false;
@@ -5161,7 +5161,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	return this;
         }
 
-        override getDefensiveHitChangeMod(this: Any, target: Ship, shooter: Ship, weapon: Weapon) {
+        override getDefensiveHitChangeMod(target: Ship, shooter: Ship, weapon: Weapon) {
         	if (target.flight) {
         		if (this.active) {
         			return this.output; //No modifiers for fighters, just return basic output.			
@@ -5186,7 +5186,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	return false;
         }
 
-        override doActivate(this: Any) {
+        override doActivate(this: Any) { // this: Any - this.ship is a fighter CRAFT here (fighter, flightid, armour), not a Ship
         	let ship = this.ship;
         	if (ship.fighter) {
         		let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
@@ -5212,7 +5212,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	}
         }
 
-        override doDeactivate(this: Any) {
+        override doDeactivate(this: Any) { // this: Any - this.ship is a fighter CRAFT here (fighter, flightid, armour), not a Ship
         	let ship = this.ship;
         	if (ship.fighter) {
         		let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
@@ -5238,7 +5238,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	}
         }
 
-        override doIndividualNotesTransfer(this: Any): Any {
+        override doIndividualNotesTransfer(): Any {
 
         	if (window.gamedata.gamephase == -1) {
         		let active = this.active; //Was shaded this turn.		
@@ -5412,7 +5412,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         }
 
         //As well as usualy places this is also called from systemFactory.js so tooltip updates on hover without having to open shipwindow - DK
-        override initializationUpdate(this: Any) {
+        override initializationUpdate(this: Any) { // this: Any - this.ship is a fighter CRAFT here (fighter, flightid, armour), not a Ship
         	if (this.active) {
         		this.outputDisplay = "OPEN";
         		let ship = this.ship;
@@ -5469,7 +5469,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	return false;
         }
 
-        override doActivate(this: Any) {
+        override doActivate(this: Any) { // this: Any - this.ship is a fighter CRAFT here (fighter, flightid, armour), not a Ship
         	let ship = this.ship;
         	let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
         	//If you boost one Petals in a flight, boost them all.
@@ -5493,7 +5493,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
         }
 
-        override doDeactivate(this: Any) {
+        override doDeactivate(this: Any) { // this: Any - this.ship is a fighter CRAFT here (fighter, flightid, armour), not a Ship
         	let ship = this.ship;
         	let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
         	//If you boost one Petals in a flight, boost them all.
@@ -5516,7 +5516,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	}
         }
 
-        override doIndividualNotesTransfer(this: Any): Any {
+        override doIndividualNotesTransfer(): Any {
 
         	if (window.gamedata.gamephase == 1) {
         		let active = this.active; //Was shaded this turn.
@@ -5751,7 +5751,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	}
         }
 
-        override doIndividualNotesTransfer(this: Any) { //prepare individualNotesTransfer variable
+        override doIndividualNotesTransfer() { //prepare individualNotesTransfer variable
         	if (window.gamedata.gamephase != -1) return true;
 
         	this.individualNotesTransfer = {};
@@ -5966,7 +5966,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
         /* Serialize repairOrder for transfer to PHP in Initial Orders phase.
            Each entry: "order;<systemId>" — one entry per block in priority order. */
-        override doIndividualNotesTransfer(this: Any) {
+        override doIndividualNotesTransfer() {
             this.individualNotesTransfer = Array();
             for (let i = 0; i < this.repairOrder.length; i++) {
                 this.individualNotesTransfer.push('order;' + this.repairOrder[i]);
@@ -5974,8 +5974,8 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
             return true;
         }
 
-        override hasMaxBoost(this: Any) {
-            return (this.maxBoostLevel > 0);
+        override hasMaxBoost() {
+            return ((this.maxBoostLevel as number) > 0);
         }
     }
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4): the player's block order.
@@ -6028,8 +6028,8 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         }
 
         /* Only a variable field offers the double-power boost. maxBoostLevel rides the blueprint. */
-        override hasMaxBoost(this: Any) {
-        	return (this.variable ? this.maxBoostLevel > 0 : false);
+        override hasMaxBoost() {
+        	return (this.variable ? (this.maxBoostLevel as number) > 0 : false);
         }
 
         /* The number on the SCS icon while a variable field is boosted: the radius double power buys.

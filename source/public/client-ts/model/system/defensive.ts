@@ -86,7 +86,6 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     legacyPrototype(Shield, ['constructor', 'getDefensiveHitChangeMod']);
 
     class EMShield extends Shield {
-        declare individualNotesTransfer: Any; // TYPE-ODDITY: an array here, a string on ShipSystem
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "Shield";
@@ -383,7 +382,6 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     class FtrGravShield extends target.ShipSystem {
         declare activeMeansOff: boolean;
         declare outputDisplay: Any;
-        declare individualNotesTransfer: Any; // TYPE-ODDITY: an array here, a string on ShipSystem
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "Shield";
@@ -522,7 +520,6 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     class ThirdspaceShield extends Shield {
         declare outputDisplay: Any;
         declare currentHealth: number; // sent by the server for this class (optional on ShipSystem)
-        declare individualNotesTransfer: Any; // TYPE-ODDITY: an array here, a string on ShipSystem
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "none";

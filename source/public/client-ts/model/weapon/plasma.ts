@@ -972,7 +972,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
             return this;
         }
 
-        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 

@@ -319,6 +319,8 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 
 **Types holes 2 (2026-12-02):** the class constructors take typed server JSON (`WeaponData` under Weapon, `ShipSystemData` for systems, `FighterData` for fighters, `ShipData` for Ship); `Any` in code 6,832 -> 5,981. Next: the managers (`weaponManager`, `movement`, `gamedata`).
 
+**Types holes 3 (2026-12-02):** `this: Any` removed from 42 class methods in `model/` (132 -> 90; the rest have real mismatches: a fighter CRAFT in `this.ship`, `systems` indexed as array/map, FireOrder literals); `individualNotesTransfer` typed `string | unknown[] | Record<string, unknown>` (7 `declare ...: Any` dropped); `Any` in code 5,981 -> 5,942, `model/` 987 -> 948; dist JS unchanged. Next: `model/` params (`outputDisplay`, `distance`, `calledid`, `plan`), `as Any` casts, the remaining 90 `this: Any`.
+
 **Open next (not started; needs the user's pick):** real `this`/`json` types on the class methods (the `this: Any` / `declare X: Any` left by batches 1-13); whether to accept the key-order or own-constructor deviation and make the three remaining functions classes; removing the static-inheritance deviation (only if a reader ever appears).
 
 ---

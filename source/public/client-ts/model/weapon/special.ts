@@ -444,7 +444,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
             return this;
         }
 
-        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 
@@ -731,7 +731,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
         /* One click = one shot. RETURNED rather than pushed: weaponManager.targetShip pushes it, asks
            checkFinished() and unselects the gun once both shots are spent. */
-        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
         	if (this.getShotsRemaining() <= 0) return [];
 
         	let calledid = -1;
@@ -903,7 +903,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         	return this;
         }
 
-        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
             /*
@@ -1225,7 +1225,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
             return fireOrdersArray; // Return all fire orders
         }
 
-        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
 
@@ -1872,7 +1872,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
            system that fills it in, on every commit, in every phase - Manager::parseShips reads it back and
            hands it to the PHP doIndividualNotesTransfer(). Returning false posts nothing.
            ⚠️ Fire phase only, and only on a fitted array: an ordinary game must never write a note. */
-        override doIndividualNotesTransfer(this: Any) {
+        override doIndividualNotesTransfer() {
         	this.individualNotesTransfer = "";   //never leave an earlier phase's value standing
         	if (!this.hasWideBeam()) return false;
         	if (window.gamedata.gamephase != 3) return false;
@@ -2031,7 +2031,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
            The order is RETURNED rather than pushed: weaponManager.targetShip pushes it, then asks
            checkFinished() and unselects the weapon when the pool is spent. Pushing here and unselecting
            from inside this call would splice gamedata.selectedSystems while targetShip is iterating it. */
-        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
         	if (this.getRemainingDischarges() <= 0) {
         		(confirm as Any).error(this.displayName + " has no discharges left this turn.");
         		return [];
@@ -2235,7 +2235,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
            fire control and the range penalty both move with it, so a peeled shot that kept the 4-discharge
            number would show the player a chance the server will not roll. Leaves the chance alone if the
            target has gone (destroyed, withdrawn): a stale number beats a crash. */
-        setOrderDischarges(this: Any, fireOrder: FireOrder, n: Any) {
+        setOrderDischarges(fireOrder: FireOrder, n: Any) {
         	fireOrder.shots = n;
 
         	let target = window.gamedata.getShip(fireOrder.targetid);

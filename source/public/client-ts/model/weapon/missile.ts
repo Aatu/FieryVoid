@@ -172,7 +172,6 @@ export function createMissileClasses(target: Window): Record<string, Any> {
 
     //this is actually a core (technical) system, not a weapon - but closely cooperates with weapons, hence placed here
     class AmmoMagazine extends target.ShipSystem {
-        declare individualNotesTransfer: Any; // TYPE-ODDITY: an array here, a string on ShipSystem
         declare ammoUseArray: Any; // set by the server JSON
         declare remainingAmmo: Any; // set by the server JSON
         constructor(json: WeaponData, ship: Ship) {
@@ -503,7 +502,6 @@ export function createMissileClasses(target: Window): Record<string, Any> {
 
 
     class AmmoMissileRackF extends AmmoMissileRackS {
-        declare individualNotesTransfer: Any; // TYPE-ODDITY: an array here, a string on ShipSystem
         declare firedInRapidMode: Any; // set by the server JSON
         declare firedInLongRangeMode: Any; // set by the server JSON
         constructor(json: WeaponData, ship: Ship) {
