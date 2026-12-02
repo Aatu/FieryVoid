@@ -134,6 +134,8 @@ declare global {
         const askForMultipleValues: ConfirmDialogs['askForMultipleValues'];
         const hyperplasmaIntercept: ConfirmDialogs['hyperplasmaIntercept'];
         const hBlasterTransferList: ConfirmDialogs['hBlasterTransferList'];
+        const confirmWithOptions: ConfirmDialogs['confirmWithOptions'];
+        const shadowFighterBomb: ConfirmDialogs['shadowFighterBomb'];
     }
 }
 type ConfirmDialogs = ReturnType<typeof import('./UI/confirm').createConfirm>;

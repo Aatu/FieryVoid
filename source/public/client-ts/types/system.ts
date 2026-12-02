@@ -220,6 +220,8 @@ export interface ShipSystemData {
 
 /** Fields only weapons have (read through weapon-named variables). */
 export interface WeaponData extends ShipSystemData {
+    doInterceptDegradation?: boolean; // server (ShipCompactor): a ballistic intercepted with degradation
+    noInterceptDegradation?: boolean; // server (ShipCompactor)
     rangePenaltyArray: Record<string, Any>; // set by the Weapon constructor when the server omits it ([])
     rangeArray: Record<string, Any>; // set by the Weapon constructor when the server omits it ([])
     fireControlArray: Record<string, Any>; // set by the Weapon constructor when the server omits it ([])
@@ -455,7 +457,7 @@ export interface WeaponMethods {
     doSpecialTargeting(shooter: Ship, target: Ship, system: ShipSystem | null | undefined): boolean; // subclass hook; called behind `hasSpecialTargeting`, which the compiler cannot follow
     getFiringHex(shooter: Ship, weapon: Weapon): Offset; // subclass hook; called behind `hasSpecialLaunchHexCalculation`, which the compiler cannot follow
     getIncomingDiceText?(fireOrders: FireOrder[]): string;
-    getIncomingDisplayName?(fireOrder?: FireOrder): string; // TYPE-ODDITY: the ballistics menu passes a fire order; the one definition (HyperplasmaCutter) ignores it
+    getIncomingDisplayName?(fireOrder?: FireOrder): string | undefined; // TYPE-ODDITY: the ballistics menu passes a fire order; the one definition (HyperplasmaCutter) ignores it
     getIncomingShotCount(fireOrder: FireOrder): number; // subclass hook; called behind class checks the compiler cannot follow
     getInterceptOrderMode?(mode?: number): number; // TYPE-ODDITY: weaponManager passes the current mode; no definition reads it (each returns a fixed mode)
     getInterceptPoolKey?(ship: Ship): string;

@@ -325,6 +325,8 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 
 **Types holes 5 (2026-12-02):** the `model/` modelling items: `confirm` typed (a global namespace merged onto lib.dom's `confirm` function, from `createConfirm`'s methods; 51 `(confirm as Any)` gone), `CoursePlan` / `CourseLeg` / `CoursePlanDraft` for SensorChargeTransceiver's 10 `plan`s, `currClass` / `currType` `string` (TYPE-ODDITY: next/prevCurrClass can set undefined), `isPosOnSpecialArc` / `isPosOnWeaponArc` take `Offset` (every source is one); `Any` in code 5,774 -> 5,694, `model/` 791 -> 721; dist JS unchanged. What is left in `model/` (90 `this: Any`, ~50 casts on `this`, a thin per-name tail) waits for the class files' `this: Weapon` work.
 
+**Types holes 6 (2026-12-02):** weaponManager.ts' parameters (~55: modes, calledid, hexes `Offset`, fire orders, `Ship` targets, flags) and its 30 `(window.confirm as Any)` -> `as typeof confirm`; `Any` 5,694 -> 5,594, weaponManager.ts 210 -> 110; dist JS unchanged.
+
 **Stop rule retired (2026-12-02, user):** the "-100 `Any` per session" stop rule applied only to the earlier Phase 2 sweeps; types work is now chosen by game domain and F12 navigability, not by count.
 
 **Open next (not started; needs the user's pick):** real `this`/`json` types on the class methods (the `this: Any` / `declare X: Any` left by batches 1-13); whether to accept the key-order or own-constructor deviation and make the three remaining functions classes; removing the static-inheritance deviation (only if a reader ever appears).

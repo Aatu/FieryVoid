@@ -344,7 +344,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
 
             if(shooter.team == target.team){
                 let distance = window.mathlib.getDistanceBetweenShipsInHex(shooter, target).toFixed(2);        
-                let rangePenalty = legacyBareGlobal('weaponManager').calculateRangePenalty(distance, this as unknown as Weapon); // window.Gravitic is still typed any, so `this` is not seen as a Weapon
+                let rangePenalty = legacyBareGlobal('weaponManager').calculateRangePenalty(distance as unknown as number, this as unknown as Weapon); // TYPE-ODDITY: distance is a toFixed string (coerced by the arithmetic); // window.Gravitic is still typed any, so `this` is not seen as a Weapon
                 mod += rangePenalty; //refund range penalty for friendly units since OEW lock on allies not possible.
             }    
 
