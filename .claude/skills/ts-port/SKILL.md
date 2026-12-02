@@ -19,7 +19,6 @@ description: How to port the next batch of FieryVoid's legacy browser client (so
 - With `?client=ts` (on any server; a cookie remembers it, `?client=legacy` switches back), a page loads the TS entry, which publishes the ported files' globals on `window`, then a "ts-mode" legacy bundle without those files. So every ported file is play-testable at once, next to unported legacy code.
 - The legacy code is the reference: tests check that TS does **exactly** what legacy does, on data (never screenshots).
 - The user started FieryVoid ~15 years ago. Upstream (melkorium, ~200 commits/month) keeps changing legacy files; their comparison tests then fail and the change gets ported.
-- **No PHP edits (user, 2026-12-02):** a separate worktree session adds PHPDoc/PHPStan to the backend. Client sessions never edit a PHP file (`source/**/*.php`, `scripts/ts-port/*.php`); merging master in a sync is fine. If a task seems to need a PHP change, stop and report.
 - **Porting an upstream change (user, 2026-12-02):** type the ported code to the same level as the code around it: new or changed functions, params, fields and locals get real types like their neighbours, `Any` only where the neighbours would use it (with a comment). Report the touched files' `Any` count before and after; a port must not add holes.
 
 ## Files, and when to read them
@@ -99,7 +98,6 @@ Decision rules (types never change behaviour):
 - **Variables the rules got wrong:** a variable legacy reuses for different things (a for-in key that later holds an object), one assigned only inside a callback or loop (narrowing / definite assignment can't follow), or one that holds several kinds (any system, not only weapons): put `Any` back with a comment saying what it holds. A variable named for the narrower kind (`weapon`) that the rules gave the wider type (`ShipSystem`): the narrower type.
 - **Shared code called from the lobby** gets the wider lobby type (`ShipBlueprint`); follow the compiler's chain of "not assignable" errors.
 - **Legacy patterns the type system rejects** (dynamic copy-by-name `this[key] = json[key]`, `parseInt` on numbers, comparing a typed field to `false`): a type-level fix (`(this as Any)[key]`, a global overload in `legacyGlobals.d.ts`, `(x as Any) === false`) with a comment, never a code change.
-- **Don't chase zero `Any`.** The class files' `this: Any` and `json: Any` stay until they become real classes after the switch-over (refactor list); dialog internals stay until touched.
 
 ## Local test data
 - `tests/client/data/localGames.sql.gz` is the ts-port's test database: the whole local `B5CGM` (melkorium's "DragTest" games, 205 after dropping game 4318, which failed server-side: class `SpawnJumpPointEntrance` not found), dumped 2026-12-01. All users' passwords are `password`; lobby game 4551 is player1's. The games are dev test games, some broken: use them for legacy-vs-TS parity and type surveys, never as evidence of correct behaviour.
