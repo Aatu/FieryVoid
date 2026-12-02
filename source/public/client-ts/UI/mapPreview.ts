@@ -22,13 +22,32 @@
  * the wide box the game draws, not 42:30.
  */
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-import type { HexCoord } from '../types/geometry';
+import type { HexCoord, Point } from '../types/geometry';
 import type { LobbyWindow } from '../types/gamedata';
 
 // The lobby's own gamedata (types/gamedata.ts): shadows the global's TYPE only; no JS is emitted.
 declare const window: LobbyWindow;
-type Any = any;
+/** A TERRAIN_TYPES entry: `huge` the disc radius (0 = one hex), `offsets` an irregular shape, `moon` / `field` its look. */
+interface TerrainType { huge?: number; offsets?: HexCoord[]; moon?: boolean; field?: boolean }
+/** One pre-placed unit of rules.terrainLayout (server: TerrainLayoutRule): `type` a TERRAIN_TYPES key, `h` its facing. */
+interface TerrainUnit extends HexCoord { type: string; h?: number }
+/** rules.terrainLayout (gamedata's own type is still provisional). */
+interface TerrainLayout { units?: TerrainUnit[] }
+/** rules.dustZone (server: DustZoneRule): coverage in percent (parseInt'ed), the grown clump as [r, firstQ, lastQ] rows. */
+type DustSpan = [number, number, number];
+interface DustZone { coverage?: number | string; spans?: DustSpan[] }
+/** One deployment zone of paint's map: (x, y) its centre in hexes, w / h its size (each parseInt'ed). */
+interface MapZone { x: number | string; y: number | string; w: number | string; h: number | string; rgb: number[]; label?: string | null }
+/** paint's map (see the comment on paint). */
+interface PreviewMap {
+    width?: number; height?: number; zones?: MapZone[]; terrain?: TerrainLayout | null; dust?: DustZone | null;
+    nebula?: boolean; emStorm?: boolean;
+}
+/** The map's centre and size on the canvas. */
+interface CanvasBox { x: number; y: number; w: number; h: number }
+type HexToCanvas = (q: number, r: number) => Point;
+interface ZoneLabel { text: string; rgb: string; zx: number; zy: number; zw: number; zh: number; right: boolean; bottom: boolean }
+interface LabelBox { text: string; l: number; r: number; t: number; b: number }
 
 export function createMapPreview() {
     return {
@@ -51,7 +70,7 @@ export function createMapPreview() {
        fixed forked arcs, so it reads as a storm rather than a second tint. Points are fractions of the map's half-size
        from its centre. */
     EM_STORM_ALPHA: 0.12,
-    EM_STORM_ARCS: [
+    EM_STORM_ARCS: <[number, number][][]>[
         [[-0.85, -0.55], [-0.6, -0.42], [-0.52, -0.2], [-0.3, -0.12]],
         [[0.2, -0.8], [0.32, -0.55], [0.22, -0.38], [0.45, -0.18]],
         [[0.55, 0.25], [0.7, 0.4], [0.62, 0.62], [0.82, 0.78]],
@@ -97,10 +116,10 @@ export function createMapPreview() {
         [240, 230, 60], [51, 173, 255], [230, 40, 230], [255, 80, 80]
     ],
 
-    teamColor: function teamColor(team: Any, teamCount: number) {
+    teamColor: function teamColor(team: number, teamCount: number) {
         if (teamCount <= 2) return (team == 1) ? window.mapPreview.RELATIVE.own : window.mapPreview.RELATIVE.enemy;
         let palette = window.mapPreview.TEAM_COLORS_MULTI;
-        return palette[(team - 1) % palette.length];
+        return palette[(team - 1) % palette.length] as number[]; // TYPE-ODDITY: a team number below 1 gives a negative index (undefined); team numbers start at 1
     },
 
     /* ── Pre-placed terrain (Maps with Terrain) ────────────────────────────────────────────
@@ -109,7 +128,7 @@ export function createMapPreview() {
        TerrainLayoutRule::$types key - keep the two lists in step. Here each type only needs its
        footprint, to be drawn: `huge` is the disc radius (0 = one hex), `offsets` an irregular shape
        turned by the unit's facing `h`, and `field` marks the fainter Dust / Meteor Swarm markers. */
-    TERRAIN_TYPES: <Any>{
+    TERRAIN_TYPES: <Record<string, TerrainType>>{
         asteroidS: { huge: 0 },
         asteroidM: { huge: 0 },
         asteroidL: { huge: 0 },
@@ -129,27 +148,27 @@ export function createMapPreview() {
     /* Which kinds of marker a layout draws, for a legend: {solid, fields, dust}. A template's dust is drawn
        as dust (paintDust) - it joins the Dust Zone when the game is created - so `fields` is the Meteor
        Swarms alone. */
-    terrainKinds: function terrainKinds(layout: Any) {
+    terrainKinds: function terrainKinds(layout: TerrainLayout | null | undefined) {
         let units = (layout && layout.units) || [];
         let types = window.mapPreview.TERRAIN_TYPES;
         return {
-            solid: units.some(function (unit: Any) { return types[unit.type] && !types[unit.type].field; }),
-            fields: units.some(function (unit: Any) { return types[unit.type] && types[unit.type].field && unit.type !== 'dust'; }),
-            dust: units.some(function (unit: Any) { return unit.type === 'dust'; })
+            solid: units.some(function (unit) { return types[unit.type] && !(types[unit.type] as TerrainType).field; }), // checked just before
+            fields: units.some(function (unit) { return types[unit.type] && (types[unit.type] as TerrainType).field && unit.type !== 'dust'; }), // checked just before
+            dust: units.some(function (unit) { return unit.type === 'dust'; })
         };
     },
 
     //A rules.dustZone's coverage: 100, 50, 25, or 0 for none (or only a template's dust hexes).
-    dustCoverage: function dustCoverage(zone: Any) {
+    dustCoverage: function dustCoverage(zone: DustZone | null | undefined) {
         return zone ? (parseInt(zone.coverage, 10) || 0) : 0;
     },
 
     /* Mathlib::getRotatedHex (server), which BuyingGamePhase uses for the same footprint: hex ->
        pixel, turn the offset by facing * -60 degrees, pixel -> nearest hex (odd-r offset).
        Verified identical to the server on all 32 irregular units of the terrain maps (plan §12.3). */
-    rotatedHex: function rotatedHex(center: Any, offset: HexCoord, facing: Any) {
+    rotatedHex: function rotatedHex(center: HexCoord, offset: HexCoord, facing: number) {
         let s3 = Math.sqrt(3);
-        let toPx = function (q: Any, r: Any) { return { x: s3 * (q - 0.5 * (r & 1)), y: 1.5 * r }; };
+        let toPx = function (q: number, r: number) { return { x: s3 * (q - 0.5 * (r & 1)), y: 1.5 * r }; };
         let c = toPx(center.q, center.r), o = toPx(offset.q, offset.r), z = toPx(0, 0);
         let vx = o.x - z.x, vy = o.y - z.y;
         let a = -facing * Math.PI / 3;
@@ -177,7 +196,7 @@ export function createMapPreview() {
      * The canvas takes the map's own proportions (height/width clamped 0.45-1.0, letterboxed
      * beyond), so a caller sizes it with CSS width alone.
      */
-    paint: function paint(canvas: Any, map: Any) {
+    paint: function paint(canvas: HTMLCanvasElement | null, map: PreviewMap) {
         if (!canvas) return;
         let ctx = canvas.getContext("2d");
         if (!ctx) return;
@@ -208,9 +227,9 @@ export function createMapPreview() {
         //Hex column x -> canvas. The map's true centre is half a hex left of x = 0 (plan §12.3), so
         //x sits half a hex right of where the box would put it; y runs up the map, in rows.
         let toX = function (x: number) { return centerX + (x + 0.5) * scale; };
-        let toY = function (y: Any) { return centerY - y * row * scale; };
+        let toY = function (y: number) { return centerY - y * row * scale; };
         //Hex (q, r) -> canvas: an odd row sits half a hex left (fromHexToGame).
-        let hexToCanvas = function (q: Any, r: Any) {
+        let hexToCanvas = function (q: number, r: number) {
             return { x: toX(q - 0.5 * (r & 1)), y: toY(r) };
         };
 
@@ -226,8 +245,8 @@ export function createMapPreview() {
         window.mapPreview.paintHexGrid(ctx, scale, Math.ceil(mapW / 2 / scale) + 2, Math.ceil(mapH / 2 / (row * scale)) + 1, hexToCanvas);
         window.mapPreview.paintDust(ctx, scale, map.dust, map.terrain, { x: centerX, y: centerY, w: mapW, h: mapH }, hexToCanvas);
 
-        let labels: Any[] = [];
-        (map.zones || []).forEach(function (zone: Any) {
+        let labels: ZoneLabel[] = [];
+        (map.zones || []).forEach(function (zone) {
             let zxHex = parseInt(zone.x, 10) || 0;
             let zyHex = parseInt(zone.y, 10) || 0;
             let w = parseInt(zone.w, 10) || 0;
@@ -244,7 +263,7 @@ export function createMapPreview() {
             //Dashed on the sides facing into the map; a side lying on the rim is left to the rim,
             //as in the mockup. Inset by half the line, which is 1.5px.
             let x0 = zx + 0.75, y0 = zy + 0.75, x1 = zx + zw - 0.75, y1 = zy + zh - 0.75;
-            let sides = [
+            let sides: [number, number, number, number, boolean][] = [
                 [x0, y0, x1, y0, zy <= top + 0.5],
                 [x1, y0, x1, y1, zx + zw >= left + mapW - 0.5],
                 [x0, y1, x1, y1, zy + zh >= top + mapH - 0.5],
@@ -288,12 +307,12 @@ export function createMapPreview() {
         //(down from a top corner, up from a bottom one) until it is clear: a list, in team order
         //read top to bottom either way. A label touching one with the SAME text is left out -
         //Create Game labels every slot, and two slots of one team often share a zone.
-        let byName = function (a: Any, b: Any) { return a.text.localeCompare(b.text, undefined, { numeric: true }); };
+        let byName = function (a: { text: string }, b: { text: string }) { return a.text.localeCompare(b.text, undefined, { numeric: true }); };
         labels.sort(function (a, b) {
             if (a.bottom !== b.bottom) return a.bottom ? 1 : -1;
             return a.bottom ? byName(b, a) : byName(a, b);
         });
-        let placed: Any[] = [];
+        let placed: LabelBox[] = [];
         let lineHeight = Math.round(labelSize * 1.25);
         labels.forEach(function (label) {
             let textWidth = ctx.measureText(label.text).width;
@@ -303,7 +322,7 @@ export function createMapPreview() {
                 let l = label.right ? x - textWidth : x;
                 return { text: label.text, l: l, r: l + textWidth, t: y - labelSize * 0.85, b: y + labelSize * 0.25 };
             };
-            let clashes = function (other: Any) {
+            let clashes = function (other: LabelBox) {
                 let own = box();
                 return own.l < other.r && other.l < own.r && own.t < other.b && other.t < own.b;
             };
@@ -330,10 +349,10 @@ export function createMapPreview() {
        as one path and one stroke, so an edge two hexes share is no darker than the rest. Pointy-top
        hexes `scale` wide, a corner at the top and bottom. The lines thin as the hexes shrink on the
        biggest maps, so the grid stays a texture under the zones rather than a mesh over them. */
-    paintHexGrid: function paintHexGrid(ctx: Any, scale: number, cols: number, rows: number, hexToCanvas: Any) {
+    paintHexGrid: function paintHexGrid(ctx: CanvasRenderingContext2D, scale: number, cols: number, rows: number, hexToCanvas: HexToCanvas) {
         let radius = scale / Math.sqrt(3); //centre to corner
-        let corners: Any[] = [];
-        let k: Any;   //legacy: one function-level `var k`, reused by the inner loop below
+        let corners: Point[] = [];
+        let k: number;   //legacy: one function-level `var k`, reused by the inner loop below
         for (k = 0; k < 6; k++) {
             let angle = (60 * k + 30) * Math.PI / 180;
             corners.push({ x: radius * Math.cos(angle), y: radius * Math.sin(angle) });
@@ -344,8 +363,8 @@ export function createMapPreview() {
         for (let r = -rows; r <= rows; r++) {
             for (let q = -cols; q <= cols; q++) {
                 let c = hexToCanvas(q, r);
-                ctx.moveTo(c.x + corners[5].x, c.y + corners[5].y);
-                for (k = 0; k < 6; k++) ctx.lineTo(c.x + corners[k].x, c.y + corners[k].y);
+                ctx.moveTo(c.x + (corners[5] as Point).x, c.y + (corners[5] as Point).y); // six corners pushed above
+                for (k = 0; k < 6; k++) ctx.lineTo(c.x + (corners[k] as Point).x, c.y + (corners[k] as Point).y); // k < 6 corners
             }
         }
         ctx.strokeStyle = window.mapPreview.COLORS.hex;
@@ -359,7 +378,7 @@ export function createMapPreview() {
        map template's dust, which joins it then. Before that (Create Game) a 50% / 25% clump has no hexes
        yet, so it is shown by its size and place alone: an ellipse of that share of the map round the
        centre, dashed because the real edge will wander. `box` is the map's centre and size on the canvas. */
-    paintDust: function paintDust(ctx: Any, scale: number, zone: Any, layout: Any, box: Any, toCanvas: Any) {
+    paintDust: function paintDust(ctx: CanvasRenderingContext2D, scale: number, zone: DustZone | null | undefined, layout: TerrainLayout | null | undefined, box: CanvasBox, toCanvas: HexToCanvas) {
         let coverage = window.mapPreview.dustCoverage(zone);
         let fill = "rgba(" + window.mapPreview.COLORS.dust + ", " + window.mapPreview.DUST_ALPHA + ")";
 
@@ -371,15 +390,15 @@ export function createMapPreview() {
             return;
         }
 
-        let hexes: Any[] = [];
-        ((zone && zone.spans) || []).forEach(function (span: Any) {
+        let hexes: HexCoord[] = [];
+        ((zone && zone.spans) || []).forEach(function (span) {
             for (let q = span[1]; q <= span[2]; q++) hexes.push({ q: q, r: span[0] });
         });
-        ((layout && layout.units) || []).forEach(function (unit: Any) {
+        ((layout && layout.units) || []).forEach(function (unit) {
             if (unit.type === 'dust') hexes.push({ q: unit.q, r: unit.r });
         });
 
-        if (coverage > 0 && !(zone.spans && zone.spans.length)) {
+        if (coverage > 0 && !((zone as DustZone).spans && ((zone as DustZone).spans as DustSpan[]).length)) { // a coverage above 0 comes only from a zone; spans checked just before
             let k = Math.sqrt(4 * (coverage / 100) / Math.PI); //an ellipse inscribed in the map has pi/4 of its area
             ctx.beginPath();
             ctx.ellipse(box.x, box.y, box.w / 2 * k, box.h / 2 * k, 0, 0, Math.PI * 2);
@@ -394,7 +413,7 @@ export function createMapPreview() {
         //Every hex in one path and one fill, so neighbours meet without a seam.
         if (hexes.length) {
             let radius = scale / Math.sqrt(3);
-            let corners: Any[] = [];
+            let corners: Point[] = [];
             for (let c = 0; c < 6; c++) {
                 let angle = (60 * c + 30) * Math.PI / 180;
                 corners.push({ x: radius * Math.cos(angle), y: radius * Math.sin(angle) });
@@ -402,8 +421,8 @@ export function createMapPreview() {
             ctx.beginPath();
             hexes.forEach(function (hex) {
                 let p = toCanvas(hex.q, hex.r);
-                ctx.moveTo(p.x + corners[5].x, p.y + corners[5].y);
-                for (let i = 0; i < 6; i++) ctx.lineTo(p.x + corners[i].x, p.y + corners[i].y);
+                ctx.moveTo(p.x + (corners[5] as Point).x, p.y + (corners[5] as Point).y); // six corners pushed above
+                for (let i = 0; i < 6; i++) ctx.lineTo(p.x + (corners[i] as Point).x, p.y + (corners[i] as Point).y); // i < 6 corners
             });
             ctx.fill("nonzero");
         }
@@ -411,7 +430,7 @@ export function createMapPreview() {
     },
 
     //The Nebula: the whole map in its wash, then the banks. `box` is the map's centre and size on the canvas.
-    paintNebula: function paintNebula(ctx: Any, box: Any) {
+    paintNebula: function paintNebula(ctx: CanvasRenderingContext2D, box: CanvasBox) {
         ctx.save();
         ctx.fillStyle = "rgba(" + window.mapPreview.COLORS.nebula + ", " + window.mapPreview.NEBULA_ALPHA + ")";
         ctx.fillRect(box.x - box.w / 2, box.y - box.h / 2, box.w, box.h);
@@ -428,16 +447,16 @@ export function createMapPreview() {
     },
 
     //The EM Storm: the whole map in its wash, then the arcs, each a soft glow under a thin bright core.
-    paintEMStorm: function paintEMStorm(ctx: Any, box: Any) {
+    paintEMStorm: function paintEMStorm(ctx: CanvasRenderingContext2D, box: CanvasBox) {
         ctx.save();
         ctx.fillStyle = "rgba(" + window.mapPreview.COLORS.emStorm + ", " + window.mapPreview.EM_STORM_ALPHA + ")";
         ctx.fillRect(box.x - box.w / 2, box.y - box.h / 2, box.w, box.h);
         ctx.lineJoin = "round";
         ctx.lineCap = "round";
         window.mapPreview.EM_STORM_ARCS.forEach(function (arc) {
-            [[4, 0.18], [1.2, 0.55]].forEach(function (pass) {
+            (<[number, number][]>[[4, 0.18], [1.2, 0.55]]).forEach(function (pass) {
                 ctx.beginPath();
-                arc.forEach(function (p: Any, i: Any) {
+                arc.forEach(function (p, i) {
                     let x = box.x + p[0] * box.w / 2, y = box.y + p[1] * box.h / 2;
                     if (i === 0) ctx.moveTo(x, y);
                     else ctx.lineTo(x, y);
@@ -454,19 +473,19 @@ export function createMapPreview() {
        marker big enough to carry one gets the mockup's halo - a fainter ring INSIDE the unit's
        footprint, so a moon still reads at its true size. Meteor fields: fainter, no halo. A
        template's dust is not a marker: paintDust draws it as dust. */
-    paintTerrain: function paintTerrain(ctx: Any, scale: number, layout: Any, toCanvas: Any) {
+    paintTerrain: function paintTerrain(ctx: CanvasRenderingContext2D, scale: number, layout: TerrainLayout | null | undefined, toCanvas: HexToCanvas) {
         if (!layout || !layout.units) return;
 
         let grey = window.mapPreview.COLORS.terrain;
         ctx.save();
-        layout.units.forEach(function (unit: Any) {
+        layout.units.forEach(function (unit) {
             let type = window.mapPreview.TERRAIN_TYPES[unit.type];
             if (!type || unit.type === 'dust') return;
 
             let alpha = type.field ? window.mapPreview.FIELD_TERRAIN_ALPHA : window.mapPreview.TERRAIN_ALPHA;
             let hexes = [{ q: unit.q, r: unit.r }];
             if (type.offsets) {
-                type.offsets.forEach(function (offset: Any) {
+                type.offsets.forEach(function (offset) {
                     hexes.push(window.mapPreview.rotatedHex(unit, offset, unit.h || 0));
                 });
             }
