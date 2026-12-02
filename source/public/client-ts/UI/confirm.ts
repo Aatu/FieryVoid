@@ -290,14 +290,14 @@ return {
 
     /* OFFICERS_PLAN.md Stage 25: is this spinner the expert an Expert Political Officer brings at no cost - with him bought in the same
        dialog, the dearest of the Navigator, Helmsman, Engineer and Scanner bought there (officers.freeExpertId)? */
-    isFreeExpert: function isFreeExpert(target: Any) {
+    isFreeExpert: function isFreeExpert(target: JQuery<HTMLElement>) {
         if (!window.officers || window.officers.POLITICAL_EXPERTS.indexOf(target.data("enhID")) === -1) return false;
         return window.officers.freeExpertId((window.confirm as unknown as ConfirmSelf).dialogRows(target)) === target.data("enhID");
     },
 
     /* OFFICERS_PLAN.md Stage 29: the points this ammunition spinner is spared - its share of the rounds an Expert Ballistic Officer bought
        in the same dialog makes free, the dearest as many as the hull's blueprint gives him picks (officers.ballisticFreeRounds). */
-    ballisticSaved: function ballisticSaved(target: Any) {
+    ballisticSaved: function ballisticSaved(target: JQuery<HTMLElement>) {
         let id = target.data("enhID");
         if (!window.officers || !window.officers.isBallisticPick(id, target.data("enhPrice"))) return 0;
         let ship = (window.confirm as unknown as ConfirmSelf).dialogBlueprint();
@@ -307,14 +307,14 @@ return {
 
     /* OFFICERS_PLAN.md Stage 30: is this spinner the Improved Reactor or Jump Accelerator an Expert Quartermaster bought in the same dialog
        makes free - his refit's dearest option, the refits the edited ship already carries counted too (officers.quartermasterRefit)? */
-    isFreeQuartermasterRow: function isFreeQuartermasterRow(target: Any) {
+    isFreeQuartermasterRow: function isFreeQuartermasterRow(target: JQuery<HTMLElement>) {
         if (!window.officers || window.officers.QM_SHIP_REFITS.indexOf(target.data("enhID")) === -1) return false;
         let refit = window.officers.quartermasterRefit((window.confirm as unknown as ConfirmSelf).dialogShip(), (window.confirm as unknown as ConfirmSelf).dialogRows(target));
         return Boolean(refit) && (refit as NonNullable<typeof refit>).option === target.data("enhID"); // Boolean() does not narrow
     },
 
     //Stage 30: the points this ammunition spinner is spared by an Expert Quartermaster bought in the same dialog (officers.quartermasterFreeRounds)
-    quartermasterSaved: function quartermasterSaved(target: Any) {
+    quartermasterSaved: function quartermasterSaved(target: JQuery<HTMLElement>) {
         let id = target.data("enhID");
         if (!window.officers || !window.officers.isQuartermasterPick(id, target.data("enhPrice"))) return 0;
         let ship = (window.confirm as unknown as ConfirmSelf).dialogBlueprint();
@@ -347,7 +347,7 @@ return {
     /* The most one enhancement row's spinner may take: its limit - and for Expert Pilots, an officer bought as a count
        (OFFICERS_PLAN.md Stage 18), never more than the flight size this dialog shows (officers.rowMax). The + button, the
        typed box and the wheel all ask here; clampEnhRowsToSize takes the extra off when the size goes down. */
-    enhRowMax: function enhRowMax(target: Any, taken?: Any) {
+    enhRowMax: function enhRowMax(target: JQuery<HTMLElement>, taken?: Any) {
         let max = target.data("max");
         //OFFICERS_PLAN.md Stage 29: an Expert Ballistic Officer bought in this dialog - an ordnance row's limit is his enlarged magazine's
         if (window.officers && /^(AMMO_|MINE_)/.test(String(target.data("enhID")))
@@ -399,7 +399,7 @@ return {
        ticked, a granted expert before his grantor or past what he frees - is hidden (officers.offerUnavailable). A taken row always
        shows, so it can be untaken. Hidden by class, as the filter's rows are, so every spinner stays in the dialog. Run once the rows are
        built (before openBuySections counts them) and with every total. */
-    refreshOfficerRows: function refreshOfficerRows(e?: Any) {
+    refreshOfficerRows: function refreshOfficerRows(e?: JQuery<HTMLElement>) {
         if (!window.officers) return;
         let ruled: Any[] = [];
         (e ? window.$(".selectAmount", e) : window.$(".confirm .selectAmount")).each(function () { if (window.$(this).data("dialogRules")) ruled.push(window.$(this)); });
@@ -738,7 +738,7 @@ return {
       they reduce to exactly the expressions they replaced.*/
     enhDisplaySteps: { 'SHAD_TEND': 5 } as Record<string, number>,
 
-    enhStepOf: function enhStepOf($el: Any) {
+    enhStepOf: function enhStepOf($el: JQuery<HTMLElement>) {
         return parseInt($el.data('displayStep'), 10) || 1;
     },
 
@@ -1129,7 +1129,7 @@ return {
     //Extra shots for a fighter's gun: options by the server's flag, ammunition by what they are.
     BUY_AMMO_IDS: ['EXT_AMMO', 'EXT_HAMMO'],
 
-    buySectionOf: function buySectionOf(enhancement: Any) {
+    buySectionOf: function buySectionOf(enhancement: EnhancementOption) {
         //OFFICERS_PLAN.md D10 - the reserved section; an OFF_ id is an officer whatever else it says
         if (window.officers && window.officers.isOfficerId(enhancement[0])) return 'officers';
         if ((window.confirm as unknown as ConfirmSelf).BUY_AMMO_TAG.test(enhancement[1]) || (window.confirm as unknown as ConfirmSelf).BUY_AMMO_IDS.indexOf(enhancement[0]) !== -1) {
@@ -1142,7 +1142,7 @@ return {
        and "(AMMO)" prefixes are gone (plan §10.5: one colour for every row). Only a magazine SIZE is
        still worth saying, since one ship can carry shells of several:
        "(HEAVY AMMO) Basic Shell" -> "Heavy Ammo — Basic Shell", "(AMMO) Basic Missile" -> "Basic Missile". */
-    buyRowTitle: function buyRowTitle(enhName: Any) {
+    buyRowTitle: function buyRowTitle(enhName: string) {
         let name = String(enhName);
         let tag = (window.confirm as unknown as ConfirmSelf).BUY_AMMO_TAG.exec(name);
         if (!tag) return name;
@@ -1354,7 +1354,7 @@ return {
        section's colours there. `item` is in the dialog already. */
     buyHelpCount: 0,
 
-    addBuyHelp: function addBuyHelp(item: JQuery<HTMLElement>, enhID: Any) {
+    addBuyHelp: function addBuyHelp(item: JQuery<HTMLElement>, enhID: string) {
         let text = window.buyHelp ? window.buyHelp.textOf(enhID) : '';
         if (!text) return;
 
@@ -1618,7 +1618,7 @@ return {
     OFFICER_LIMIT_NOTE: 'A flight may carry only one officer type.',
     OFFICER_MIX_NOTE: 'A flight may carry only one officer type - except Breaching Experts and Troop Leaders, one to a pod.',
 
-    addOfficerLimitNote: function addOfficerLimitNote(e: Any, ship?: ShipBlueprint) {
+    addOfficerLimitNote: function addOfficerLimitNote(e: JQuery<HTMLElement>, ship?: ShipBlueprint) {
         if (!ship) return;
         let body = (window.confirm as unknown as ConfirmSelf).buySectionBody(e, 'officers');
         if (!window.$(".buyRow", body).length) return;
@@ -1740,12 +1740,12 @@ return {
        all still see it, and a purchase made under one chip survives picking another. The choice
        lasts for this dialog only. If the text filter box ever returns, the two combine:
        filterBuyRows only walks the sections that are shown. */
-    addBuyChips: function addBuyChips(e: Any, used: JQuery<HTMLElement>) {
+    addBuyChips: function addBuyChips(e: JQuery<HTMLElement>, used: JQuery<HTMLElement>) {
         let chips = window.$(".buyChips", e);
         if (used.length < 2 || chips.data("ready")) return;
         chips.data("ready", true);
 
-        used.each(function (this: Any) {
+        used.each(function () {
             window.$('.buyChip[data-section="' + this.getAttribute("data-section") + '"]', chips).prop("hidden", false);
         });
         chips.prop("hidden", false);
@@ -1756,12 +1756,12 @@ return {
     },
 
     //Show only the section `key` (null = all of them); a picked section is shown open.
-    pickBuyChip: function pickBuyChip(e: Any, used: Any, key?: Any) {
+    pickBuyChip: function pickBuyChip(e: Any, used: JQuery<HTMLElement>, key?: Any) {
         window.$(".buyChip", e).each(function () {
             let picked = key ? this.getAttribute("data-section") === key : this.getAttribute("data-chip") === "all";
             this.setAttribute("aria-pressed", picked ? "true" : "false");
         });
-        used.each(function (this: Any) {
+        used.each(function () {
             let show = !key || this.getAttribute("data-section") === key;
             this.hidden = !show;
             if (show && key) (window.confirm as unknown as ConfirmSelf).setBuySectionOpen(window.$(this), true);
@@ -1772,10 +1772,10 @@ return {
        player very often does. It sits just above the first section's head, under the Base Hull line
        (user, 2026-09-26 - built first above the body, at the top of the window). Its
        placeholder names the sections this unit actually has. */
-    addBuyFilter: function addBuyFilter(e: Any, used: JQuery<HTMLElement>) {
+    addBuyFilter: function addBuyFilter(e: JQuery<HTMLElement>, used: JQuery<HTMLElement>) {
         if (window.$(".buyRow", used).length < (window.confirm as unknown as ConfirmSelf).BUY_FILTER_AT) return;
 
-        let words = used.map(function (this: Any) {
+        let words = used.map(function () {
             let key = this.getAttribute("data-section");
             return (window.confirm as unknown as ConfirmSelf).BUY_SECTIONS.filter(function (s) { return s.key === key; })[0]!.word; // every chip's data-section is a BUY_SECTIONS key
         }).get();
@@ -1951,8 +1951,8 @@ return {
        box - so page scroll and a phone's zoomed-out visual viewport do not enter into it. It has to be
        displayed for a moment to be measured, and is hidden again in the same task, before anything
        paints; fadeIn then shows it. */
-    anchorBuyDialog: function anchorBuyDialog(e: Any) {
-        let el = e[0];
+    anchorBuyDialog: function anchorBuyDialog(e: JQuery<HTMLElement>) {
+        let el = e[0] as HTMLElement; // the dialog just built
         el.style.display = "block";
         let top = parseFloat(window.getComputedStyle(el).top) - el.offsetHeight / 2;
         el.style.display = "";
@@ -2688,7 +2688,7 @@ return {
        change, so its stepper stops there too), "+ Add another intercept shot" is live while a die is unspent,
        and a new row starts on one die. Each row prices itself ("-45%"); the footer counts what is left.
        callback receives the dice of each row with any, in order - [9, 5, 3]. Green, as .hpcConfirm. */
-    hyperplasmaIntercept: function hyperplasmaIntercept(shipName?: Any, pool?: Any, callback?: Any) {
+    hyperplasmaIntercept: function hyperplasmaIntercept(shipName?: string, pool?: Any, callback?: Any) {
         pool = Math.max(0, parseInt(pool, 10) || 0);
         if (pool <= 0) return;
 
@@ -2816,7 +2816,7 @@ return {
     // unchecks the others (an LCV docks to one carrier). Leaving all unchecked
     // (or unchecking the queued one) un-declares the dock. Pre-checks the carrier
     // this LCV is already queued to.
-    lcvDock: function lcvDock(lcv?: Any) {
+    lcvDock: function lcvDock(lcv?: Ship) {
         if (!lcv || typeof window.findEligibleLCVRailsForDock !== 'function') return;
         let carriers = window.findEligibleLCVRailsForDock(lcv);
         // The LCV's already-queued rail (if any) is excluded from "free" rails by
@@ -2898,14 +2898,14 @@ return {
     // checked LCVs onto free rails (and clears unchecked ones); the host dialog's
     // OK handler calls it. Returns { count, commit } where count is the number of
     // LCV rows added (0 if none eligible — host shows its own "nothing" message).
-    appendLcvRecoverSection: function appendLcvRecoverSection(container: Any, carrier: Ship) {
+    appendLcvRecoverSection: function appendLcvRecoverSection(container: JQuery<HTMLElement>, carrier: Ship) {
         let noop: Any = { count: 0, commit: function () {} };
         if (!carrier || typeof window.findEligibleLCVsForRecover !== 'function') return noop;
 
         let lcvs = window.findEligibleLCVsForRecover(carrier);
         // Also include LCVs already queued to THIS carrier this turn (so they can
         // be un-declared on re-open) even though their rail is no longer "free".
-        let queuedLcvIds: Any = {};
+        let queuedLcvIds: Record<number, boolean> = {};
         if (Array.isArray(carrier.systems)) {
             carrier.systems.forEach(function (s: ShipSystem) {
                 if (!window.isLCVRailSystem(s) || !Array.isArray(s.pendingLcvDockOrders)) return;
@@ -2945,7 +2945,7 @@ return {
 
         // rowLcvIds: the LCVs this dialog has a row for. A pending dock order for an
         // LCV NOT in this set is a cross-LCV order on some other rail we leave alone.
-        let rowLcvIds: Any = {};
+        let rowLcvIds: Record<number, boolean> = {};
         lcvs.forEach(function (l: Any) { rowLcvIds[parseInt(l.id, 10)] = true; });
 
         // Rails available for the dialog to greedily assign newly-checked, NOT-yet-
@@ -2983,7 +2983,7 @@ return {
             }).length;
 
             let freeIds = baseFreeRailIds.slice();
-            let fillIds: Any = {};
+            let fillIds: Record<number, boolean> = {};
             for (let i = 0; i < unpinnedChecked && i < freeIds.length; i++) fillIds[itemAt(freeIds, i)] = true;
             let overflow = unpinnedChecked > freeIds.length;
 
@@ -3104,7 +3104,7 @@ return {
     // is the natural control; no redundant capacity note). DEFERS commit — the
     // returned commit() writes pendingLcvLaunchOrders on OK. Returns
     // { count, commit } (count 0 if no launchable LCV rail).
-    appendLcvLaunchSection: function appendLcvLaunchSection(container: Any, carrier: Ship) {
+    appendLcvLaunchSection: function appendLcvLaunchSection(container: JQuery<HTMLElement>, carrier: Ship) {
         let noop: Any = { count: 0, commit: function () {} };
         if (!carrier || !Array.isArray(carrier.systems)) return noop;
         let rails = carrier.systems.filter(function (s) { return window.lcvRailLaunchable(carrier, s); });
@@ -3158,7 +3158,7 @@ return {
     // it). DEFERS commit — the returned commit() applies the un-checks on OK.
     // Returns { count, commit } (count 0 if no deploy-docked LCV rail). Mirrors
     // appendLcvLaunchSection's shape so hangarDeployDock can fold it in.
-    appendLcvDeployDockSection: function appendLcvDeployDockSection(container: Any, carrier: Ship) {
+    appendLcvDeployDockSection: function appendLcvDeployDockSection(container: JQuery<HTMLElement>, carrier: Ship) {
         let noop: Any = { count: 0, commit: function () {} };
         if (!carrier || !Array.isArray(carrier.systems)) return noop;
         if (!window.isLCVRailSystem) return noop;
@@ -3394,13 +3394,13 @@ return {
     // and ships through one bay in the same dialog.
     // $opts (optional): fighterClaim(bay) - see bayShipBayProblem - and onChange(), called after a
     // row is ticked or unticked, so a host dialog can re-grey its own fighter rows.
-    appendBayShipRecoverSection: function appendBayShipRecoverSection(container: Any, carrier: Ship, opts?: Any) {
+    appendBayShipRecoverSection: function appendBayShipRecoverSection(container: JQuery<HTMLElement>, carrier: Ship, opts?: Any) {
         opts = opts || {};
         let noop: Any = { count: 0, commit: function () {}, hasOverflow: function () { return null; }, selectedBayIds: function () { return {}; }, refit: function () {} };
         if (!carrier || !Array.isArray(carrier.systems) || typeof window.findEligibleBayShipsForRecover !== 'function') return noop;
 
         let rows = window.findEligibleBayShipsForRecover(carrier);   //[{ship, bay}]
-        let queuedHere: Any = {};
+        let queuedHere: Record<number, boolean> = {};
         carrier.systems.forEach(function (bay: ShipSystem) {
             if (!window.HangarShared.isDockingBaySys(bay) || !Array.isArray(bay.pendingBayShipDockOrders)) return;
             bay.pendingBayShipDockOrders.forEach(function (o) {
@@ -3413,7 +3413,7 @@ return {
         });
         if (rows.length === 0) return noop;
 
-        let rowIds: Any = {};
+        let rowIds: Record<number, boolean> = {};
         rows.forEach(function (r: Any) { rowIds[parseInt(r.ship.id, 10)] = true; });
 
         //Room with THIS dialog's queued rows handed back - they are what it edits - and the ship
@@ -3490,7 +3490,7 @@ return {
             if (typeof window.refreshFiringHangarTooltips === 'function') window.refreshFiringHangarTooltips();
         }
         function selectedBayIds() {
-            let ids: Any = {};
+            let ids: Record<number, boolean> = {};
             checks.forEach(function (c) { if (c.$chk.is(':checked')) ids[c.bay.id] = true; });
             return ids;
         }
@@ -3506,7 +3506,7 @@ return {
     // Launch section: one checkbox row per ship that may leave a bay this turn. Same shape and
     // return value as appendBayShipRecoverSection. Room is no question for a ship on its way out,
     // only the launch rate, which launches and docks share.
-    appendBayShipLaunchSection: function appendBayShipLaunchSection(container: Any, carrier: Ship, opts?: Any) {
+    appendBayShipLaunchSection: function appendBayShipLaunchSection(container: JQuery<HTMLElement>, carrier: Ship, opts?: Any) {
         opts = opts || {};
         let noop: Any = { count: 0, commit: function () {}, hasOverflow: function () { return null; }, selectedBayIds: function () { return {}; }, refit: function () {} };
         if (!carrier || !Array.isArray(carrier.systems) || typeof window.bayLaunchableShips !== 'function') return noop;
@@ -3591,7 +3591,7 @@ return {
             if (typeof window.refreshFiringHangarTooltips === 'function') window.refreshFiringHangarTooltips();
         }
         function selectedBayIds() {
-            let ids: Any = {};
+            let ids: Record<number, boolean> = {};
             checks.forEach(function (c) { if (c.$chk.is(':checked')) ids[c.bay.id] = true; });
             return ids;
         }
@@ -3627,7 +3627,7 @@ return {
     // DEPLOYMENT un-dock section: one pre-checked row per ship queued to start the battle in one
     // of $carrier's bays. Unchecking + OK releases it (DeploymentDock.unqueueBayShipDeployDock),
     // back to wherever it was placed, or unplaced. Same shape as appendLcvDeployDockSection.
-    appendBayShipDeployDockSection: function appendBayShipDeployDockSection(container: Any, carrier: Ship) {
+    appendBayShipDeployDockSection: function appendBayShipDeployDockSection(container: JQuery<HTMLElement>, carrier: Ship) {
         let noop: Any = { count: 0, commit: function () {} };
         if (!carrier || !Array.isArray(carrier.systems)) return noop;
         let rows: Any[] = [];
@@ -3740,7 +3740,7 @@ return {
             all.push(sys);
         }
         // Set of system ids referenced by any occupancy list on the ship.
-        let occupiedIds: Any = {};
+        let occupiedIds: Record<number, boolean> = {};
         all.forEach(function (h) {
             if (!Array.isArray(h.hangarUsage)) return;
             h.hangarUsage.forEach(function (e: Any) {
@@ -3763,7 +3763,7 @@ return {
     },
 
     // Renders the Stage-21 per-docked-flight launch dialog.
-    hangarLaunchNoSplit: function hangarLaunchNoSplit(this: Any, ship: Ship, hangars: Any) {
+    hangarLaunchNoSplit: function hangarLaunchNoSplit(ship: Ship, hangars: Any) {
         let bayLaunchSection: Any; //legacy `var`, hoisted: updateBudgets -> refitBayConflicts reads it (undefined) while the rows are built, before it is assigned below
         let e = window.$('<div class="confirm error multi-value-confirm hangar-confirm hangarLaunch"><div class="ui"><div class="confirmok"></div><div class="confirmcancel"></div></div></div>');
         window.$('<div class="multi-value-header">Launch from ' + ship.name + '</div>').prependTo(e);
@@ -4416,7 +4416,7 @@ return {
     // callback receives { sizes: [n, ...] } — one entry per flight to spawn. In auto
     // mode that's a single [total] (server does the split); in manual mode it's the
     // player's per-flight list. weaponManager builds the fire order(s) from it.
-    shadowFighterBomb: function shadowFighterBomb(this: Any, carrier: Any, pool?: Any, cap?: Any, chunk?: Any, callback?: Any) {
+    shadowFighterBomb: function shadowFighterBomb(carrier: Ship, pool?: Any, cap?: Any, chunk?: Any, callback?: Any) {
         // Back-compat: older callers pass (carrier, pool, cap, callback) with no chunk.
         if (typeof chunk === 'function') { callback = chunk; chunk = null; }
         pool  = Math.max(0, parseInt(pool, 10) || 0);
@@ -4574,7 +4574,7 @@ return {
         e.appendTo("body").fadeIn(250);
     },
 
-    hangarDock: function hangarDock(this: Any, flight?: ShipBlueprint) {
+    hangarDock: function hangarDock(flight?: ShipBlueprint) {
         if (!flight || !flight.flight) return;
         if (typeof window.findEligibleCarriersForDock !== 'function') return;
 
@@ -4836,7 +4836,7 @@ return {
     //     unchecking only clears THIS carrier's queue (cross-carrier orders
     //     are left alone — the player can manage those from the other
     //     carrier's tooltip).
-    hangarRecover: function hangarRecover(this: Any, carrier: Ship) {
+    hangarRecover: function hangarRecover(carrier: Ship) {
         let baySection: Any; //legacy `var`, hoisted: recomputeCapacity -> refitRecoverConflicts reads it (undefined) while the rows are built, before it is assigned below
         let shipHeldBays: Any; //legacy `var`, hoisted: distributeFlightAcrossBays / recomputeCapacity read it (undefined) while the rows are built, before it is assigned below
         if (!carrier) return;
@@ -6131,7 +6131,7 @@ return {
 
         // Canonical bodies in hangarShared.js (Catapult N / Fighter Rail N /
         // location-prefixed hangar labels).
-        function hangarLabelFor(carrier: Ship, hangar: Any) { return window.HangarShared.hangarLabelFor(carrier, hangar); }
+        function hangarLabelFor(carrier: Ship, hangar: ShipSystem) { return window.HangarShared.hangarLabelFor(carrier, hangar); }
 
         function hangarLabelByIdFor(carrier: Ship, hangarId: Any) { return window.HangarShared.hangarLabelByIdFor(carrier, hangarId); }
 
@@ -6198,7 +6198,7 @@ return {
     // opts (optional): { showWeaponId: true } appends "(ID: <weapon.id>)" to the header so
     // the player can tell which Blaster this window is for (Scenario A: multiple Blasters
     // selected at once).
-    hBlasterTransferList: function hBlasterTransferList(this: Any, shooter: Ship, weapon?: Any, initialTarget?: Any, callback?: Any, preselect?: Any, lockInfo?: Any, opts?: Any) {
+    hBlasterTransferList: function hBlasterTransferList(shooter: Ship, weapon?: Any, initialTarget?: Ship, callback?: Any, preselect?: Any, lockInfo?: Any, opts?: Any) {
         let transferLocked = !!(lockInfo && lockInfo.locked);
         let showWeaponId = !!(opts && opts.showWeaponId);
         function isHcvPlus(ship: Ship) {
