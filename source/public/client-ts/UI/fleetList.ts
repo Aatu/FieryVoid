@@ -2,8 +2,8 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from '../model/ship';
 import type { Slot } from '../types/gamedata';
+import type { PhpMap } from '../types/ship';
 import { firstElement } from '../model/accessors';
-type Any = any;
 
 //Stage 9: look up the per-flight pointCost of a stored craft's phpclass from
 //window.staticShips so the carrier's fleet-list line can include the value
@@ -241,7 +241,7 @@ return {
        are all built, and these decide which of them are on screen and in what order. */
     teamFilter: 0,          //0 = all teams
     onMapOnly: false,
-    sortKey: null as Any,          //null = build order (initiative order within the slot)
+    sortKey: null as string | null,          //null = build order (initiative order within the slot)
     sortDir: 1,
 
     PREF_KEY: 'fv.fleetList.view',
@@ -253,7 +253,7 @@ return {
             window.$("#fleetListBody").empty();
             const template = window.$("#logtemplates .fleetlistentry");
 
-            let uniqueTeams: Any[] = [];
+            let uniqueTeams: number[] = [];
             for (const slot of Object.values(window.gamedata.slots || {})) {
                 let team = parseInt(slot.team, 10);
                 if (team > 0 && !uniqueTeams.includes(team)) {
@@ -294,7 +294,7 @@ return {
        noise - but a control that comes and goes with the game is worse than one option too
        many, and filtering to one side of a duel is a perfectly ordinary thing to want.
        Only a game with NO teams at all (nothing to pick between) still hides it. */
-    buildTeamFilter: function buildTeamFilter(uniqueTeams: Any) {
+    buildTeamFilter: function buildTeamFilter(uniqueTeams: number[]) {
         let sel = window.$("#fleetTeamFilter");
         if (!sel.length) return;
 
@@ -318,7 +318,7 @@ return {
         window.$("#fleetTeamFilterWrap").show();
     },
 
-    createFleetList: function createFleetList(slot: Slot, template: Any) {
+    createFleetList: function createFleetList(slot: Slot, template: JQuery) {
         let shipArray = new Array();
 
         // Clone the template and append to the INFO tab's scrolling body. It used to go
@@ -354,13 +354,13 @@ return {
 
            setProperty, not .attr("style", ...): .attr would REPLACE the style attribute,
            and this element is the one the row templates are cloned out of. */
-        fleetlistentry.get(0).style.setProperty("--fv-fleet-rail", headerColor);
+        (fleetlistentry.get(0) as HTMLElement).style.setProperty("--fv-fleet-rail", headerColor); // a clone of the one template element
         fleetlistentry.find(".fleetheader")
             .html(
                 "<span class='headername' style='" + headerColorStyle + "'>" + teamName + "</span><span class='playername'>" + slot.playername + "</span>"
             );
 
-        let mineGroups: Any = {};
+        let mineGroups: Record<string, Ship[]> = {};
 
         // Build list of ships for this player
         let ship: Ship; //legacy: `var ship` here is the one the shipArray loop below reassigns
@@ -394,7 +394,7 @@ return {
                         mineGroups[shipClass] = [];
                     }
 
-                    mineGroups[shipClass].push(ship);
+                    (mineGroups[shipClass] as Ship[]).push(ship); // set just above
                 } else {
                     shipArray.push(ship);
                 }
@@ -533,8 +533,8 @@ return {
 
         // Add grouped mines to the list
         for (let mineClass in mineGroups) {
-            let mines = mineGroups[mineClass];
-            let firstMine = mines[0];
+            let mines = mineGroups[mineClass] as Ship[]; // a for...in key
+            let firstMine = mines[0] as Ship; // a group is made with its first mine
             let bulkBuy = 0;
 
             fleetlistline = template.clone(true);
@@ -544,7 +544,7 @@ return {
             let combinedCurrValue = 0;
 
             for (let m in mines) {
-                let mine = mines[m];
+                let mine = (mines as unknown as PhpMap<Ship>)[m] as Ship; // a for...in key over the array
                 let mCount = mine.bulkBuy || 1;
                 bulkBuy += mCount;
                 let mBaseValue = Math.round(((mine.pointCost || 0) + (mine.pointCostEnh || 0) + (mine.pointCostEnh2 || 0)) * mCount);
@@ -562,8 +562,8 @@ return {
             let rawTotalMineCost = 0;
             for (let mC in mineGroups) {
                 for (let mm in mineGroups[mC]) {
-                    let mmCount = mineGroups[mC][mm].bulkBuy || 1;
-                    rawTotalMineCost += Math.round(((mineGroups[mC][mm].pointCost || 0) + (mineGroups[mC][mm].pointCostEnh || 0) + (mineGroups[mC][mm].pointCostEnh2 || 0)) * mmCount);
+                    let mmCount = ((mineGroups[mC] as unknown as PhpMap<Ship>)[mm] as Ship).bulkBuy || 1; // for...in keys
+                    rawTotalMineCost += Math.round(((((mineGroups[mC] as unknown as PhpMap<Ship>)[mm] as Ship).pointCost || 0) + (((mineGroups[mC] as unknown as PhpMap<Ship>)[mm] as Ship).pointCostEnh || 0) + (((mineGroups[mC] as unknown as PhpMap<Ship>)[mm] as Ship).pointCostEnh2 || 0)) * mmCount); // for...in keys
                 }
             }
 
@@ -752,7 +752,7 @@ return {
     //confirm-dialog ship name both mean "take me to this one so I can do something about it".
     //⚠️ In the carrier branch below it selects the CARRIER, which is the unit actually
     //standing on the board - a stowed unit is not there to be selected.
-    doScrollToShip: function doScrollToShip(e: Any, options?: Any) {
+    doScrollToShip: function doScrollToShip(e: JQuery.TriggeredEvent, options?: { select?: boolean }) {
         e.stopPropagation();
 
         //A long press has already opened the window; swallow the click the gesture leaves
@@ -910,7 +910,7 @@ return {
     //which updateFleetList ORs in below. Both are kept: the flag needs a round trip,
     //while this walk flips the owner's own rows the instant they commit the jump.
     getJumpedDockedFlightIds: function getJumpedDockedFlightIds() {
-        let ids: Any = {};
+        let ids: Record<string, boolean> = {};
         for (const carrier of Object.values(window.gamedata.ships || [])) {
             if (window.shipManager.isDestroyed(carrier)) {
                 //OUT OF PLAY: the damage entries are the record and the pending order is history.
@@ -1095,7 +1095,7 @@ return {
        Runs at the END of updateFleetList, which is the only place the four out-of-play
        state classes are painted - so the filter READS that state rather than re-deriving
        it, and the two cannot drift apart. */
-    applyView: function applyView(this: Any) {
+    applyView: function applyView() {
         let body = window.$("#fleetListBody");
         if (!body.length) return;
 
@@ -1176,7 +1176,7 @@ return {
        row keeps its state classes, its handlers and its selection highlight. data-ord is
        stamped on first use and is what "no sort" restores - the build order, which is the
        slot's own initiative order. */
-    applySort: function applySort(this: Any) {
+    applySort: function applySort() {
         let key = window.fleetListManager.sortKey;
         let dir = window.fleetListManager.sortDir;
 
@@ -1241,7 +1241,7 @@ return {
 
     /* Open the ship window for a row. The row carries the id; the entitlement question is
        openShipWindowFor's, not this one's. */
-    openRowShipWindow: function openRowShipWindow(rowElement?: Any) {
+    openRowShipWindow: function openRowShipWindow(rowElement?: Element | null) {
         if (!rowElement) return;
         let id = rowElement.getAttribute("data-shipid");
         if (!id) return;
@@ -1265,26 +1265,26 @@ return {
        ⚠️ TOUCH: an Android long press fires `contextmenu` BY ITSELF, so that path needs no
        timer - but iOS Safari does not, hence the pointerdown timer as a fallback, with
        longPressFired stopping the two routes from both firing (arch_hex_stack_picker). */
-    initRowInteractions: function initRowInteractions(this: Any) {
-        let body: Any = document.getElementById("fleetListBody");
+    initRowInteractions: function initRowInteractions() {
+        let body = document.getElementById("fleetListBody");
         if (!body || body.getAttribute("data-fv-bound")) return;
         body.setAttribute("data-fv-bound", "1");
 
         let $body = window.$(body);
 
-        $body.on("contextmenu", ".unitrow", function (this: Any, e) {
+        $body.on("contextmenu", ".unitrow", function (this: HTMLElement, e) {
             e.preventDefault();
             window.fleetListManager.markLongPressFired();
             window.fleetListManager.openRowShipWindow(this);
         });
 
-        $body.on("click", ".rowinfo", function (this: Any, e) {
+        $body.on("click", ".rowinfo", function (this: HTMLElement, e) {
             e.preventDefault();
             e.stopPropagation();
             window.fleetListManager.openRowShipWindow(window.$(this).closest(".unitrow").get(0));
         });
 
-        let timer: Any = null;
+        let timer: ReturnType<typeof setTimeout> | null = null;
         let startX = 0;
         let startY = 0;
 
@@ -1292,11 +1292,11 @@ return {
             if (timer) { clearTimeout(timer); timer = null; }
         };
 
-        $body.on("pointerdown", ".unitrow", function (this: Any, e: Any) {
+        $body.on("pointerdown", ".unitrow", function (this: HTMLElement, e: JQuery.TriggeredEvent) {
             if (e.pointerType !== "touch") return;   //mouse has contextmenu
             let row = this;
-            startX = e.clientX;
-            startY = e.clientY;
+            startX = e.clientX as number; // a pointer event carries it
+            startY = e.clientY as number; // a pointer event carries it
             cancel();
             timer = setTimeout(function () {
                 timer = null;
@@ -1306,22 +1306,22 @@ return {
             }, 450);
         });
 
-        $body.on("pointermove", ".unitrow", function (e: Any) {
+        $body.on("pointermove", ".unitrow", function (e: JQuery.TriggeredEvent) {
             if (!timer) return;
-            if (Math.abs(e.clientX - startX) > 8 || Math.abs(e.clientY - startY) > 8) cancel();
+            if (Math.abs((e.clientX as number) - startX) > 8 || Math.abs((e.clientY as number) - startY) > 8) cancel(); // a pointer event carries them
         });
 
         $body.on("pointerup pointercancel pointerleave", ".unitrow", cancel);
 
         //Collapsible fleets. The header is the whole affordance - there is no separate
         //twisty to hit on a phone.
-        $body.on("click", ".fleetheader", function (this: Any) {
+        $body.on("click", ".fleetheader", function (this: HTMLElement) {
             window.$(this).closest(".fleetlistentry").toggleClass("collapsed");
         });
 
         //Sortable column heads: same column again reverses, a different column starts
         //ascending, and a third click on the same column drops back to build order.
-        $body.on("click", ".fleetlisthead .header[data-sort]", function (this: Any) {
+        $body.on("click", ".fleetlisthead .header[data-sort]", function (this: HTMLElement) {
             let key = String(window.$(this).data("sort"));
             if (window.fleetListManager.sortKey !== key) {
                 window.fleetListManager.sortKey = key;
@@ -1425,7 +1425,7 @@ window.$(function () {
             window.fleetListManager.applyView();
         });
 
-    window.$("#fleetTeamFilter").on("change", function (this: Any) {
+    window.$("#fleetTeamFilter").on("change", function (this: HTMLSelectElement) {
         window.fleetListManager.teamFilter = parseInt(this.value, 10) || 0;
         window.fleetListManager.savePrefs();
         window.fleetListManager.applyView();
