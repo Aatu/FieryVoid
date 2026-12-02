@@ -1061,7 +1061,7 @@ export function createShipIcon(): ShipIconConstructor {
         // `i` is a for...in key, a STRING: `i - 1` coerces it to a number, as in the legacy code.
         for (let i in this.movements) {
             if (this.movements[i] === move) {
-                return itemAt(this.movements, (i as Any) - 1);
+                return itemAt(this.movements, Number(i) - 1); // Number(i) - 1 is what legacy's `i - 1` coerced to
             }
         }
 
@@ -1321,7 +1321,7 @@ export function createShipIcon(): ShipIconConstructor {
        facing (a pointy-top hex maps onto itself under any 60 degree turn, and facings are always
        multiples of 60). No facing arithmetic on the arc bounds, and so no chance of float dust on
        one - the trap that cost showTargetedHexagonInArc a whole wedge edge. */
-    ShipIcon.prototype.showRangeArc = function (this: ShipIcon, maxHexes: number, hexDistance: number, arcsList: Any, colour: string, fillOpacity?: number) { // arcsList: ArcBounds[] (as the interface says), Any because the index loop below reads arcsList[i] unchecked
+    ShipIcon.prototype.showRangeArc = function (this: ShipIcon, maxHexes: number, hexDistance: number, arcsList: ArcBounds[], colour: string, fillOpacity?: number) {
         if (!maxHexes || !arcsList.length) return; //no reach, or nothing to bear with
 
         let loops = buildHexRegion(Math.min(maxHexes, MAX_ARC_HEXES), hexDistance, function (x, y) {
@@ -1345,8 +1345,8 @@ export function createShipIcon(): ShipIconConstructor {
                DECLARED_AREA_SHAPES. */
             let bearing = bearingFromOrigin(x, y);
 
-            for (let i = 0; i < arcsList.length; i++) {
-                if (mathlib.isInArc(bearing, arcsList[i].start, arcsList[i].end)) return true;
+            for (const arc of arcsList) {
+                if (mathlib.isInArc(bearing, arc.start, arc.end)) return true;
             }
 
             return false;
@@ -2348,7 +2348,7 @@ export function createShipIcon(): ShipIconConstructor {
         });
         dropLooseFragments(hull, cut);
         let eased = false;
-        parts.forEach(function (part: Any) {
+        parts.forEach(function (part) {
             if (easeSteps(hull, part, cut)) eased = true;
         });
         if (eased) dropLooseFragments(hull, cut); //a stub the easing cut through at its root
@@ -2808,7 +2808,7 @@ export function createShipIcon(): ShipIconConstructor {
     /* Two-pass chamfer distance, in place: distance[] comes in 0 at the sources and large everywhere
        else, and leaves as each pixel's distance in pixels from the nearest source. edgeIsSource
        treats everything beyond the image as a source too. */
-    function spreadDistance(width: Any, height: Any, distance: Any, edgeIsSource: boolean) {
+    function spreadDistance(width: number, height: number, distance: Any, edgeIsSource: boolean) {
         let diagonal = Math.SQRT2;
         let x, y, i, d;
 
