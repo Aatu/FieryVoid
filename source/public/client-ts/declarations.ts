@@ -1,14 +1,46 @@
 import { getSystemArray, getSystemAt } from './model/accessors';
 import type { Ship } from './model/ship';
+import type { Slot } from './types/gamedata';
 // Port of client/declarations.js (published as window.declarations on game.php).
 //
 // One object literal, as in the legacy file, same keys and order; createDeclarations() builds a fresh one
 // per load (it holds the panel's mode). registerDeclarationsBootstrap() is the jQuery ready handler the legacy
 // file registered after the object. The inner constructor functions (dispShipNew...) are called as
-// `new (X as Any)()`, a type-only change.
+// `new (X as unknown as new () => T)()`, a type-only change.
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
+/** Fields both card builders set on a unit (the inner dispShipNew constructors). */
+interface DeclShipBase {
+  id: number;
+  name: string;
+  class: string;
+  value: number | string; // "" from the constructor, then pointCost || 0
+  flight: boolean | undefined; // false from the constructor, then ship.flight (absent on ships)
+  rail?: string; // getShipLogColorCss, set after construction
+}
+/** One EW line on a unit's card (readDeclarationsEW's dispEWNew). */
+interface DeclEWEntry {
+  name: string;
+  targetName: string; // '' for passive DEW / jinking
+  targetClass: string;
+  value: number;
+}
+interface DeclEWShip extends DeclShipBase {
+  EW: DeclEWEntry[];
+}
+/** One salvo line, weapons of one name at one unit counted together (readDeclarationsFire's dispFireNew). */
+interface DeclFireEntry {
+  wpnName: string;
+  oppName: string;
+  oppClass: string;
+  oppId: number; // TYPE-ODDITY: the by-target sweep stores the firing Ship here (compared only by ==)
+  calledid: number;
+  count: number;
+  chanceMin: number;
+  chanceMax: number;
+}
+interface DeclFireShip extends DeclShipBase {
+  fire: DeclFireEntry[];
+}
 
 export function createDeclarations() {
 return {
@@ -20,8 +52,8 @@ return {
    lastDataContent : 'EW',
 
   //reads appropriate EW declarations into table
-  readDeclarationsEW: function readDeclarationsEW(this: Any){
-	function dispShipNew(this: Any) {
+  readDeclarationsEW: function readDeclarationsEW(){
+	function dispShipNew(this: DeclEWShip) {
 		this.id = -1;
 		this.name = "";
 		this.class = "";
@@ -29,16 +61,16 @@ return {
 		this.flight = false;
 		this.EW = new Array();
 	}
-	function dispEWNew(this: Any) {
+	function dispEWNew(this: DeclEWEntry) {
 		this.name = "";
 		this.targetName = "";
 		this.targetClass = "";
 		this.value = 0;
 	}
 	
-    let dispShips = new Array(); 
-    let dispShip = new (dispShipNew as Any)();
-    let dispEWEntry = new (dispEWNew as Any)();
+    let dispShips: DeclEWShip[] = new Array(); 
+    let dispShip = new (dispShipNew as unknown as new () => DeclEWShip)();
+    let dispEWEntry = new (dispEWNew as unknown as new () => DeclEWEntry)();
     for (const ship of window.gamedata.ships || []){
 	  if(window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) continue;
 	  if(window.shipManager.shouldBeHidden(ship)) continue; //Enemy, stealth equipped and undetected, or not deployed yet.	  
@@ -47,7 +79,7 @@ return {
         || (window.declarations.GlobalSide=='Own' && window.declarations.GlobalDisplay!='Source' && !window.gamedata.isMyShip(ship)) //enemy ship, own ew, by target
         || (window.declarations.GlobalSide!='Own' && window.declarations.GlobalDisplay!='Source' && window.gamedata.isMyShip(ship)) //own ship, enemy EW, by target
       ){
-	dispShip = new (dispShipNew as Any)();
+	dispShip = new (dispShipNew as unknown as new () => DeclEWShip)();
         dispShip.id = ship.id;
         dispShip.name = ship.name;
         dispShip.class = ship.shipClass;
@@ -60,14 +92,14 @@ return {
         //now all EW entries...either own or incoming!
         if (ship.flight || ship.jinkinglimit > 0){//for fighters (or jinking ships), show jinking in all circumstances
 	  dispShip.flight = ship.flight;
-	  dispEWEntry = new (dispEWNew as Any)();	
+	  dispEWEntry = new (dispEWNew as unknown as new () => DeclEWEntry)();	
           dispEWEntry.name = 'jinking';
           dispEWEntry.targetName = '';
           dispEWEntry.targetClass = '';
           dispEWEntry.value = window.shipManager.movement.getJinking(ship);
           dispShip.EW.push(dispEWEntry);
         }else{//for ships, show DEW in all circumstances
-          dispEWEntry = new (dispEWNew as Any)();	
+          dispEWEntry = new (dispEWNew as unknown as new () => DeclEWEntry)();	
           dispEWEntry.name = 'DEW';
           dispEWEntry.targetName = '';
           dispEWEntry.targetClass = '';
@@ -79,7 +111,7 @@ return {
             for (const EWentry of ship.EW || []) {
 		if (EWentry.turn != window.gamedata.turn) continue;
 		  if (EWentry.type != 'DEW'){ //DEW already listed
-		      dispEWEntry = new (dispEWNew as Any)();		    
+		      dispEWEntry = new (dispEWNew as unknown as new () => DeclEWEntry)();		    
 		      dispEWEntry.name = EWentry.type;
 		      dispEWEntry.value = EWentry.amount;
 		      if (EWentry.targetid>0){
@@ -102,7 +134,7 @@ return {
                 if (EWentry.targetid == ship.id //self is target
                   || (ship.flight && EWentry.type == 'CCEW') //self is fighter and EWentry is CCEW
                 ){
-		  dispEWEntry = new (dispEWNew as Any)();	 	
+		  dispEWEntry = new (dispEWNew as unknown as new () => DeclEWEntry)();	 	
                   dispEWEntry.name = EWentry.type;
                   dispEWEntry.value = EWentry.amount;
                   dispEWEntry.targetName = srcShip.name; //source, in this case
@@ -140,12 +172,12 @@ return {
      The relation word ("at" / "by") is its own dim span with a real gap after it: run
      together with the name, "OEW 3 at Vorchan Talon" reads as one token rather than as
      three fields. */
-  railStyle: function railStyle(logColorCss?: Any) {
+  railStyle: function railStyle(logColorCss?: string) {
     let m = /color\s*:\s*([^;]+)/.exec(logColorCss || '');
     return m ? 'border-left-color:' + m[1] + ';' : '';
   },
 
-  cardHead: function cardHead(shpEntry: Any, readout: string) {
+  cardHead: function cardHead(shpEntry: DeclShipBase, readout: string) {
     return '<div class="decl-card-top">'
       + '<span class="decl-name">' + shpEntry.name + '</span>'
       + '<span class="decl-class">' + shpEntry.class + '</span>'
@@ -153,12 +185,11 @@ return {
       + '</div>';
   },
 
-  renderEWCards: function renderEWCards(dispShips: Any) {
-    let out: Any[] = [];
+  renderEWCards: function renderEWCards(dispShips: DeclEWShip[]) {
+    let out: string[] = [];
     let relation = (window.declarations.GlobalDisplay == 'Source') ? 'at' : 'by';
 
-    for (let i in dispShips) {
-      let shpEntry = dispShips[i];
+    for (const shpEntry of dispShips || []) { // was for...in: a no-op on null/undefined (the comparison test passes both)
 
       /* PER-UNIT TOTALS - currently a mental sum. Passive DEW/jinking is reported on its
          own because it is a property of the unit, not something aimed anywhere; the
@@ -176,7 +207,7 @@ return {
         }
       }
 
-      let readout: Any[] = [];
+      let readout: string[] = [];
       if (passiveName) readout.push(passiveName.toUpperCase() + ' ' + passive);
       readout.push((relation === 'at' ? 'EMITTED ' : 'RECEIVED ') + directed);
 
@@ -203,35 +234,33 @@ return {
     return out.join('');
   },
 
-  renderFireCards: function renderFireCards(dispShips: Any) {
-    let out: Any[] = [];
+  renderFireCards: function renderFireCards(dispShips: DeclFireShip[]) {
+    let out: string[] = [];
     let relation = (window.declarations.GlobalDisplay == 'Source') ? 'at' : 'by';
 
-    for (let i in dispShips) {
-      let shpEntry = dispShips[i];
+    for (const shpEntry of dispShips || []) { // was for...in: a no-op on null/undefined (the comparison test passes both)
 
       /* PER-TARGET ROLL-UP: the salvos are grouped by the unit at the other end, so
          "everything shooting at my Vorchan" is one heading rather than a scan down a flat
          list. Insertion order is preserved so the grouping never reorders the salvos
          themselves. */
-      let groups: Any = {};
-      let order: Any[] = [];
+      let groups: Record<string, DeclFireEntry[]> = {};
+      let order: string[] = [];
       let salvos = 0;
       let weapons = 0;
 
-      for (let f in shpEntry.fire) {
-        let salvo = shpEntry.fire[f];
+      for (const salvo of shpEntry.fire) {
         let key = salvo.oppName !== '' ? (salvo.oppName + ' \u0001 ' + salvo.oppClass) : '\u0001hex';
         if (!groups[key]) { groups[key] = []; order.push(key); }
-        groups[key].push(salvo);
+        (groups[key] as DeclFireEntry[]).push(salvo); // set just above when missing
         salvos++;
         weapons += (parseInt(salvo.count, 10) || 0);
       }
 
       let body = '';
       for (let g = 0; g < order.length; g++) {
-        let list = groups[order[g]];
-        let head = order[g].split(' \u0001 ');
+        let list = groups[order[g] as string] as DeclFireEntry[]; // g < length; every key in order has a group
+        let head = (order[g] as string).split(' \u0001 ');
 
         if (order[g] !== '\u0001hex') {
           body += '<div class="decl-group">'
@@ -245,7 +274,7 @@ return {
 
         body += '<ul class="decl-rows">';
         for (let s = 0; s < list.length; s++) {
-          let sal = list[s];
+          let sal = list[s] as DeclFireEntry; // s < length
           let chance = '';
           let meter = '';
           if (sal.oppName !== '') {
@@ -276,8 +305,8 @@ return {
 	
  
   //reads appropriate Fire declarations into table
-  readDeclarationsFire: function readDeclarationsEW(this: Any){
-	function dispShipNew(this: Any) {
+  readDeclarationsFire: function readDeclarationsEW(){
+	function dispShipNew(this: DeclFireShip) {
 		this.id = -1;
 		this.name = "";
 		this.class = "";
@@ -285,7 +314,7 @@ return {
 		this.flight = false;
 		this.fire = new Array();
 	}
-	function dispFireNew(this: Any) {
+	function dispFireNew(this: DeclFireEntry) {
 		this.wpnName = "";
 		this.oppName = "";
 		this.oppClass = "";
@@ -296,15 +325,15 @@ return {
 		this.chanceMax = -1000;
 	}
 	  
-    let dispShips = new Array(); 
-    let dispShip = new (dispShipNew as Any)();    
+    let dispShips: DeclFireShip[] = new Array(); 
+    let dispShip = new (dispShipNew as unknown as new () => DeclFireShip)();    
     for (const ship of window.gamedata.ships || []){
       if ( (!window.shipManager.isDestroyed(ship)) || ((window.shipManager.getTurnDestroyed(ship) as number)>=window.gamedata.turn) /* TYPE-ODDITY: null when not destroyed (null >= turn is false) */ ) if( (window.declarations.GlobalSide=='Own' && window.declarations.GlobalDisplay=='Source' && window.gamedata.isMyShip(ship)) //own ship, own fire, by source
         || (window.declarations.GlobalSide!='Own' && window.declarations.GlobalDisplay=='Source' && !window.gamedata.isMyShip(ship)) //enemy ship, enemy fire, by source
         || (window.declarations.GlobalSide=='Own' && window.declarations.GlobalDisplay!='Source' && !window.gamedata.isMyShip(ship)) //enemy ship, own fire, by target
         || (window.declarations.GlobalSide!='Own' && window.declarations.GlobalDisplay!='Source' && window.gamedata.isMyShip(ship)) //own ship, enemy fire, by target
       ){
-	dispShip = new (dispShipNew as Any)();
+	dispShip = new (dispShipNew as unknown as new () => DeclFireShip)();
         dispShip.id = ship.id;
         dispShip.name = ship.name;
         dispShip.class = ship.shipClass;
@@ -339,7 +368,7 @@ return {
 		  if (order.damageclass === 'EMStorm') continue; //an EM storm's log line written as Deployment closed (EM_STORM_PLAN.md) - not fire either
 		  if (order.damageclass === 'GravityWellPull') continue; //a Gravity Well's pull line, written as Movement closed (GRAVITY_WELL_PLAN.md) - nor this
 		  if (order.type.indexOf('ntercept') == -1){ //this is actual offensive fire! skip 'intercept' and 'selfIntercept' orders
-		    let dispFireEntry = new (dispFireNew as Any)();
+		    let dispFireEntry = new (dispFireNew as unknown as new () => DeclFireEntry)();
 		    dispFireEntry.wpnName = weapon.displayName + ' ('+ weapon.firingModes[order.firingMode] +')';
 	            if (order.calledid > -1 ){
 		      dispFireEntry.wpnName += ' CALLED';
@@ -348,8 +377,7 @@ return {
 		    dispFireEntry.oppId = order.targetid;
 	            //if such order exists, on list, find it; else fill basic data and add to list
 	            let alreadyExists = false;
-	            for (let existingEntry in dispShip.fire){
-		      let extEntry = dispShip.fire[existingEntry];
+	            for (const extEntry of dispShip.fire){
 		      if ( extEntry.wpnName == dispFireEntry.wpnName && extEntry.oppId == dispFireEntry.oppId ){
 			dispFireEntry = extEntry;    
 			alreadyExists = true;
@@ -411,17 +439,16 @@ return {
 			  let order = actSys.fireOrders[fireNo]; 
 		  	  if (order.turn != window.gamedata.turn) continue;
 			  if (order.type.indexOf('ntercept') == -1 && order.targetid == ship.id){ //fire at self! skip 'intercept' and 'selfIntercept' orders
-			    let dispFireEntry = new (dispFireNew as Any)();
+			    let dispFireEntry = new (dispFireNew as unknown as new () => DeclFireEntry)();
 			    dispFireEntry.wpnName = weapon.displayName + ' ('+ weapon.firingModes[order.firingMode] +')';
 			    if (order.calledid > -1 ){
 			      dispFireEntry.wpnName += ' CALLED';
 			      dispFireEntry.calledid = order.calledid;
 			    }
-			    dispFireEntry.oppId = srcShip; //actually, here firing ship id!
+			    dispFireEntry.oppId = srcShip as unknown as number; //actually, here firing ship id! TYPE-ODDITY: the Ship itself, not its id
 			    //if such order exists, on list, find it; else fill basic data and add to list
 			    let alreadyExists = false;
-			    for (let existingEntry in dispShip.fire){
-			      let extEntry = dispShip.fire[existingEntry];
+			    for (const extEntry of dispShip.fire){
 			      if ( extEntry.wpnName == dispFireEntry.wpnName && extEntry.oppId == dispFireEntry.oppId ){
 				dispFireEntry = extEntry;    
 				alreadyExists = true;
@@ -500,7 +527,7 @@ return {
     //display text. The mode used to be restated as an underlined <big> heading above the
     //data; the chips say it, and the panel readout says it again, so a third copy was one
     //line of a 150px panel spent repeating the controls.
-    let targetDiv: Any = document.getElementById("declarationsActual"); //$(".declarationsActual");
+    let targetDiv = document.getElementById("declarationsActual") as HTMLElement; //$(".declarationsActual"); always on game.php
     targetDiv.style.display = "block";
     targetDiv.innerHTML = srcData;
 
@@ -510,7 +537,7 @@ return {
   /* Paint the chips from the state and write the panel readout. Called after every mode
      change and when the tab is shown, so the controls can never disagree with the content
      the way the old "Show description" button did. */
-  syncControls: function syncControls(this: Any) {
+  syncControls: function syncControls() {
     let briefing = (window.declarations.GlobalContent == 'Briefing');
 
     window.$("#declSide .fv-log-chip").each(function () {
@@ -579,8 +606,8 @@ return {
      its colour (logPanel.css). In-Service Date and Private Game never appear here: both are
      page-level reads on gamelobby.php, not part of gamedata. */
   callGameDescriptionActual: function callGameDescriptionActual() {
-    let slots: Any[] = [];
-    for (let s in window.gamedata.slots) slots.push(window.gamedata.slots[s]);
+    let slots: Slot[] = [];
+    for (let s in window.gamedata.slots) slots.push(window.gamedata.slots[s] as Slot); // s is a key of slots
     let tags = window.scenarioCard.ruleChips(window.gamedata.rules, {
       unlimitedPoints: slots.length > 0 && slots.every(function (slot) { return slot.points == -1; })
     });
@@ -608,7 +635,7 @@ return {
     }
     html += '</div>';
 
-    let targetDiv: Any = document.getElementById("declarationsActual");
+    let targetDiv = document.getElementById("declarationsActual") as HTMLElement; // always on game.php
     targetDiv.style.display = "block";
     targetDiv.innerHTML = html;
   }
@@ -621,13 +648,13 @@ return {
    its axis and re-runs the same dispatch the old buttons did. */
 export function registerDeclarationsBootstrap(): void {
     window.jQuery(function () {   //legacy: $(function ...); the same function on the page
-        window.$("#declSide").on("click", ".fv-log-chip", function (this: Any) {
+        window.$("#declSide").on("click", ".fv-log-chip", function (this: HTMLElement) {
             if (window.$("#declSide").hasClass("is-disabled")) return;
             window.declarations.GlobalSide = String(window.$(this).data("side"));
             window.declarations.fillDeclarationsActual();
         });
 
-        window.$("#declContent").on("click", ".fv-log-chip", function (this: Any) {
+        window.$("#declContent").on("click", ".fv-log-chip", function (this: HTMLElement) {
             if (window.$("#declContent").hasClass("is-disabled")) return;
             window.declarations.GlobalContent = String(window.$(this).data("content"));
             window.declarations.fillDeclarationsActual();
@@ -645,7 +672,7 @@ export function registerDeclarationsBootstrap(): void {
             window.declarations.fillDeclarationsActual();
         });
 
-        window.$("#declDisplay").on("click", ".fv-log-chip", function (this: Any) {
+        window.$("#declDisplay").on("click", ".fv-log-chip", function (this: HTMLElement) {
             if (window.$("#declDisplay").hasClass("is-disabled")) return;
             window.declarations.GlobalDisplay = String(window.$(this).data("display"));
             window.declarations.fillDeclarationsActual();

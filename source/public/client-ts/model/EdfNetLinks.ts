@@ -35,7 +35,23 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { HexCoord, Point } from '../types/geometry';
-type Any = any;
+
+/** One working Net on the board (built by PhaseStrategy.buildEdfNetPreview). */
+export interface EdfNet {
+    shipId: number;
+    systemId: number;
+    team: number;
+    pos: HexCoord;
+}
+/** A hex the resolver adds to a team's field; shipId is the lower ship id of the linking pair / group. */
+export interface EdfAddedHex extends HexCoord {
+    team: number;
+    shipId: number;
+}
+/** "q,r" -> team -> count (addHex writes 1 into coverage). */
+export type EdfTeamCountMap = Record<string, Record<number, number>>;
+/** Net index -> linked Net index -> true, within one team's sorted list. */
+type EdfLinkMap = Record<number, Record<number, boolean>>;
 
 export function createEdfNetLinks() {
 
@@ -103,7 +119,7 @@ export function createEdfNetLinks() {
 
     /* HexZone::hull - monotone chain. ⚠️ `<= 0` in the cross test, so collinear middles are
        DISCARDED; containsUnit's edge walk is what covers the degenerate hull that leaves. */
-    function hull(points: Any) {
+    function hull(points: Point[]) {
         if (points.length < 3) return points.slice();
 
         let sorted = points.slice().sort(function (a: Point, b: Point) {
@@ -116,17 +132,17 @@ export function createEdfNetLinks() {
             return (A.x - O.x) * (B.y - O.y) - (A.y - O.y) * (B.x - O.x);
         };
 
-        let lower: Any[] = [];
+        let lower: Point[] = [];
 
-        sorted.forEach(function (p: Any) {
-            while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+        sorted.forEach(function (p: Point) {
+            while (lower.length >= 2 && cross(lower[lower.length - 2] as Point, lower[lower.length - 1] as Point, p) <= 0) lower.pop(); // length >= 2
             lower.push(p);
         });
 
-        let upper: Any[] = [];
+        let upper: Point[] = [];
 
-        sorted.slice().reverse().forEach(function (p: Any) {
-            while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+        sorted.slice().reverse().forEach(function (p: Point) {
+            while (upper.length >= 2 && cross(upper[upper.length - 2] as Point, upper[upper.length - 1] as Point, p) <= 0) upper.pop(); // length >= 2
             upper.push(p);
         });
 
@@ -138,7 +154,7 @@ export function createEdfNetLinks() {
 
     /* HexZone::pointInPolygon. The 1e-9 denominator guard is load-bearing, not defensive: a
        horizontal edge otherwise divides by zero. */
-    function pointInPolygon(p: Point, polygon: Any) {
+    function pointInPolygon(p: Point, polygon: Point[]) {
         let n = polygon.length;
 
         if (n < 3) return false;
@@ -146,8 +162,8 @@ export function createEdfNetLinks() {
         let inside = false;
 
         for (let i = 0, j = n - 1; i < n; j = i++) {
-            let xi = polygon[i].x, yi = polygon[i].y;
-            let xj = polygon[j].x, yj = polygon[j].y;
+            let xi = (polygon[i] as Point).x, yi = (polygon[i] as Point).y; // i, j < n
+            let xj = (polygon[j] as Point).x, yj = (polygon[j] as Point).y;
             let denom = (yj - yi) || 1e-9;
             let intersect = ((yi > p.y) !== (yj > p.y)) && (p.x < (xj - xi) * (p.y - yi) / denom + xi);
 
@@ -160,16 +176,16 @@ export function createEdfNetLinks() {
     /* HexZone::containsUnit - is this hex inside, or touched by, the zone the positions define.
        ⚠️ The `+ 1e-9` on every tolerance is not decoration: a unit exactly on the line lands
        precisely ON the tolerance, where bare floating point decides by ~1e-15. */
-    function containsUnit(unitPos: Any, positions: Any) {
+    function containsUnit(unitPos: HexCoord, positions: HexCoord[]) {
         if (positions.length < 2) return false;
 
         let unitPx = hexCoToPixel(unitPos);
         let px = positions.map(hexCoToPixel);
 
         if (positions.length === 2) {
-            let tolerance = touchTolerance(px[1].x - px[0].x, px[1].y - px[0].y) + 1e-9;
+            let tolerance = touchTolerance((px[1] as Point).x - (px[0] as Point).x, (px[1] as Point).y - (px[0] as Point).y) + 1e-9; // length === 2
 
-            return pointToSegmentDistance(unitPx, px[0], px[1]) <= tolerance;
+            return pointToSegmentDistance(unitPx, (px[0] as Point), (px[1] as Point)) <= tolerance; // length === 2
         }
 
         let shape = hull(px);
@@ -181,9 +197,9 @@ export function createEdfNetLinks() {
         let sides = shape.length;
 
         for (let i = 0, j = sides - 1; i < sides; j = i++) {
-            let edgeTolerance = touchTolerance(shape[i].x - shape[j].x, shape[i].y - shape[j].y) + 1e-9;
+            let edgeTolerance = touchTolerance((shape[i] as Point).x - (shape[j] as Point).x, (shape[i] as Point).y - (shape[j] as Point).y) + 1e-9; // i, j < sides
 
-            if (pointToSegmentDistance(unitPx, shape[j], shape[i]) <= edgeTolerance) return true;
+            if (pointToSegmentDistance(unitPx, (shape[j] as Point), (shape[i] as Point)) <= edgeTolerance) return true; // i, j < sides
         }
 
         return false;
@@ -197,7 +213,7 @@ export function createEdfNetLinks() {
 
         if (span < 2) return [];
 
-        let paths: Any[] = [];
+        let paths: HexCoord[][] = [];
 
         walk(a, b, span, [], paths);
         paths.forEach(sortHexes);
@@ -205,7 +221,7 @@ export function createEdfNetLinks() {
         return paths;
     }
 
-    function walk(current: Any, target: Any, remaining: number, sofar: Any, paths: Any) {
+    function walk(current: HexCoord, target: HexCoord, remaining: number, sofar: HexCoord[], paths: HexCoord[][]) {
         if (remaining <= 1) {
             paths.push(sofar);
 
@@ -225,13 +241,13 @@ export function createEdfNetLinks() {
        already this team's field, then lowest (q,r) hex by hex.
        ⚠️ Rule 3 exists solely to make the order TOTAL - see the PHP. Compared numerically, never
        as a joined string, or the answer would depend on where on the map the fleet is flying. */
-    function pickCorridor(a: Any, b: Any, team: number, coverage: Any, occupancy: Any) {
+    function pickCorridor(a: HexCoord, b: HexCoord, team: number, coverage: EdfTeamCountMap, occupancy: EdfTeamCountMap) {
         let candidates = corridorCandidates(a, b);
 
         if (!candidates.length) return [];
-        if (candidates.length === 1) return candidates[0];
+        if (candidates.length === 1) return candidates[0] as HexCoord[]; // length === 1
 
-        let best: Any = null;
+        let best: HexCoord[] | null = null;
         let bestEnemies = -1;
         let bestNew = -1;
 
@@ -244,7 +260,7 @@ export function createEdfNetLinks() {
 
                 if (occupancy[key]) {
                     Object.keys(occupancy[key]).forEach(function (otherTeam) {
-                        if (parseInt(otherTeam, 10) !== team) enemies += occupancy[key][otherTeam];
+                        if (parseInt(otherTeam, 10) !== team) enemies += (occupancy[key] as Record<string, number>)[otherTeam] as number; // guarded above; otherTeam is one of its keys
                     });
                 }
 
@@ -261,10 +277,10 @@ export function createEdfNetLinks() {
             }
         });
 
-        return best;
+        return best as unknown as HexCoord[]; // set by the first of the 2+ candidates
     }
 
-    function sortHexes(hexes: Any) {
+    function sortHexes(hexes: HexCoord[]) {
         hexes.sort(function (a: HexCoord, b: HexCoord) {
             if (a.q !== b.q) return a.q - b.q;
 
@@ -272,12 +288,12 @@ export function createEdfNetLinks() {
         });
     }
 
-    function compareHexes(a: Any, b: Any) {
+    function compareHexes(a: HexCoord[], b: HexCoord[]) {
         let shared = Math.min(a.length, b.length);
 
         for (let i = 0; i < shared; i++) {
-            if (a[i].q !== b[i].q) return a[i].q - b[i].q;
-            if (a[i].r !== b[i].r) return a[i].r - b[i].r;
+            if ((a[i] as HexCoord).q !== (b[i] as HexCoord).q) return (a[i] as HexCoord).q - (b[i] as HexCoord).q; // i < shared
+            if ((a[i] as HexCoord).r !== (b[i] as HexCoord).r) return (a[i] as HexCoord).r - (b[i] as HexCoord).r; // i < shared
         }
 
         return a.length - b.length;
@@ -290,10 +306,10 @@ export function createEdfNetLinks() {
        ⚠️ A CHAIN IS NOT AN AREA, which is the bug game 4338 found: three Waymarkers linked
        #1-#2-#3 in a line filled hexes that lay beside the chain rather than inside anything.
        The pruning must ITERATE - dropping a chain's ends leaves its middle with no links. */
-    function closedCore(group: Any, links: Any) {
-        let core: Any = {};
+    function closedCore(group: number[], links: EdfLinkMap) {
+        let core: Record<string, boolean> = {};
 
-        group.forEach(function (index: Any) { core[index] = true; });
+        group.forEach(function (index: number) { core[index] = true; });
 
         let changed = true;
 
@@ -319,13 +335,13 @@ export function createEdfNetLinks() {
         return Object.keys(core).map(function (key) { return parseInt(key, 10); });
     }
 
-    function fillClosedAreas(teamNets: Any, links: Any, team: number, coverage: Any, added: Any, refusals: Any) {
-        let seen: Any = {};
+    function fillClosedAreas(teamNets: EdfNet[], links: EdfLinkMap, team: number, coverage: EdfTeamCountMap, added: EdfAddedHex[], refusals: string[]) {
+        let seen: Record<string, boolean> = {};
 
         for (let start = 0; start < teamNets.length; start++) {
             if (seen[start]) continue;
 
-            let group: Any[] = [];
+            let group: number[] = [];
             let stack = [start];
 
             seen[start] = true;
@@ -350,8 +366,8 @@ export function createEdfNetLinks() {
 
             group.sort(function (a, b) { return a - b; });
 
-            let positions = group.map(function (index) { return teamNets[index].pos; });
-            let shipId = teamNets[group[0]].shipId;
+            let positions = group.map(function (index) { return (teamNets[index] as EdfNet).pos; }); // group holds indices into teamNets
+            let shipId = (teamNets[group[0] as number] as EdfNet).shipId; // group.length >= FILL_MIN_NETS
             let cap = 2 * group.length - 1;
             let candidates = areaCandidates(positions, team, coverage, refusals);
 
@@ -365,13 +381,13 @@ export function createEdfNetLinks() {
                 continue;
             }
 
-            keys.forEach(function (key) { addHex(added, coverage, candidates[key], team, shipId); });
+            keys.forEach(function (key) { addHex(added, coverage, candidates[key] as HexCoord, team, shipId); }); // key from Object.keys(candidates)
         }
     }
 
-    function areaCandidates(positions: Any, team: number, coverage: Any, refusals: Any) {
-        let minQ = positions[0].q, maxQ = positions[0].q;
-        let minR = positions[0].r, maxR = positions[0].r;
+    function areaCandidates(positions: HexCoord[], team: number, coverage: EdfTeamCountMap, refusals: string[]) {
+        let minQ = (positions[0] as HexCoord).q, maxQ = (positions[0] as HexCoord).q; // a closed group has FILL_MIN_NETS+ positions
+        let minR = (positions[0] as HexCoord).r, maxR = (positions[0] as HexCoord).r;
 
         positions.forEach(function (pos: HexCoord) {
             minQ = Math.min(minQ, pos.q); maxQ = Math.max(maxQ, pos.q);
@@ -389,7 +405,7 @@ export function createEdfNetLinks() {
             return null;
         }
 
-        let candidates: Any = {};
+        let candidates: Record<string, HexCoord> = {};
 
         for (let r = minR; r <= maxR; r++) {
             for (let q = minQ; q <= maxQ; q++) {
@@ -410,7 +426,7 @@ export function createEdfNetLinks() {
 
     /* ---------------------------------------------------------------- entry point ---- */
 
-    function addHex(added: Any, coverage: Any, hex: Any, team: number, shipId: Any) {
+    function addHex(added: EdfAddedHex[], coverage: EdfTeamCountMap, hex: HexCoord, team: number, shipId: number) {
         let key = hex.q + ',' + hex.r;
 
         if (coverage[key] && coverage[key][team]) return;
@@ -430,53 +446,53 @@ export function createEdfNetLinks() {
      * @param occupancy {"q,r": {team: count}} - where the units are, for tie-break rule 1.
      * @return          [{q, r, team, shipId}]
      */
-    function resolve(nets?: Any, coverage?: Any, occupancy?: Any) {
+    function resolve(nets: EdfNet[] | null | undefined, coverage: EdfTeamCountMap, occupancy: EdfTeamCountMap) { // coverage/occupancy read unguarded once there are 2+ nets
         if (!nets || nets.length < 2) return [];
 
-        let byTeam: Any = {};
+        let byTeam: Record<number, EdfNet[]> = {};
 
-        nets.forEach(function (net: Any) {
+        nets.forEach(function (net: EdfNet) {
             if (!byTeam[net.team]) byTeam[net.team] = [];
-            byTeam[net.team].push(net);
+            (byTeam[net.team] as EdfNet[]).push(net); // set just above
         });
 
-        let added: Any[] = [];
-        let refusals: Any[] = [];
+        let added: EdfAddedHex[] = [];
+        let refusals: string[] = [];
 
         Object.keys(byTeam).map(Number).sort(function (a, b) { return a - b; }).forEach(function (team) {
-            let teamNets = byTeam[team];
+            let teamNets = byTeam[team] as EdfNet[]; // team from Object.keys(byTeam)
 
             if (teamNets.length < 2) return;
 
             //The stable order everything below depends on - see the PHP.
-            teamNets.sort(function (a: Any, b: Any) {
+            teamNets.sort(function (a: EdfNet, b: EdfNet) {
                 if (a.shipId !== b.shipId) return a.shipId - b.shipId;
 
                 return a.systemId - b.systemId;
             });
 
-            let links: Any = {};
+            let links: EdfLinkMap = {};
 
             for (let i = 0; i < teamNets.length; i++) {
                 for (let j = i + 1; j < teamNets.length; j++) {
-                    if (distance(teamNets[i].pos, teamNets[j].pos) > LINK_RANGE) continue;
+                    if (distance((teamNets[i] as EdfNet).pos, (teamNets[j] as EdfNet).pos) > LINK_RANGE) continue; // i, j < length
 
                     if (!links[i]) links[i] = {};
                     if (!links[j]) links[j] = {};
-                    links[i][j] = true;
-                    links[j][i] = true;
+                    (links[i] as Record<number, boolean>)[j] = true; // set just above
+                    (links[j] as Record<number, boolean>)[i] = true; // set just above
 
-                    let shipId = teamNets[i].shipId; //lower id of the pair, by the sort above
+                    let shipId = (teamNets[i] as EdfNet).shipId; //lower id of the pair, by the sort above; i < length
 
-                    pickCorridor(teamNets[i].pos, teamNets[j].pos, team, coverage, occupancy)
-                        .forEach(function (hex: Any) { addHex(added, coverage, hex, team, shipId); });
+                    pickCorridor((teamNets[i] as EdfNet).pos, (teamNets[j] as EdfNet).pos, team, coverage, occupancy) // i, j < length
+                        .forEach(function (hex: HexCoord) { addHex(added, coverage, hex, team, shipId); });
                 }
             }
 
             fillClosedAreas(teamNets, links, team, coverage, added, refusals);
         });
 
-        (resolve as Any).refusals = refusals;
+        (resolve as typeof resolve & { refusals?: string[] }).refusals = refusals; // read by the comparison test
 
         return added;
     }

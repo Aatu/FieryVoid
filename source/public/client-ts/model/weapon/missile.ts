@@ -8,8 +8,8 @@
 import type { WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
-import type { Weapon } from '../shipSystem';
-import type { FireOrder } from '../../types/entries';
+import type { ShipSystem, Weapon } from '../shipSystem';
+import type { FireOrder, PowerEntry } from '../../types/entries';
 import { firstOf, valuesOf } from '../accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -18,7 +18,7 @@ type Any = any;
 export function createMissileClasses(target: Window) {
 
     class MissileLauncher extends target.Weapon {
-        declare missileCount: Any;
+        declare missileCount: number[]; // TYPE-ODDITY: no server class sends it; changeFiringMode reads it unguarded
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -42,7 +42,7 @@ export function createMissileClasses(target: Window) {
             let nextround = false;
             for (let i = 0; i < this.missileCount.length; i++) {
                 if (next) {
-                    if (this.missileCount[i] > 0) {
+                    if ((this.missileCount[i] as number) > 0) { // i < length
                         this.firingMode = i;
                         return;
                     } else {
@@ -84,7 +84,7 @@ export function createMissileClasses(target: Window) {
             super(json, ship);
         }
 
-        override calculateSpecialRangePenalty(distance: Any) { //Added here for KK Missile calculation only.  Not normally used.
+        override calculateSpecialRangePenalty(distance: number) { //Added here for KK Missile calculation only.  Not normally used.
             let distancePenalized = Math.max(0,distance - 15); //ignore first 15 hexes
             let rangePenalty = this.rangePenalty * distancePenalized;
             return rangePenalty;
@@ -172,8 +172,10 @@ export function createMissileClasses(target: Window) {
 
     //this is actually a core (technical) system, not a weapon - but closely cooperates with weapons, hence placed here
     class AmmoMagazine extends target.ShipSystem {
-        declare ammoUseArray: Any; // set by the server JSON
-        declare remainingAmmo: Any; // set by the server JSON
+        declare ammoUseArray: Record<string, number>; // set by the server JSON (empty: []); mode name -> rounds, rebuilt by the verify methods
+        declare remainingAmmo: number; // set by the server JSON
+        declare ammoSizeArray: Record<string, number>; // every AmmoMagazine sends both
+        declare ammoCountArray: Record<string, number>;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -184,7 +186,7 @@ export function createMissileClasses(target: Window) {
             let ammoKeysArray = Object.keys(this.ammoUseArray);
             for (let i = 0; i < ammoKeysArray.length; i++) {
         		let currAmmoKey = ammoKeysArray[i]!;
-                let currAmmoUsed = this.ammoUseArray[currAmmoKey];
+                let currAmmoUsed = this.ammoUseArray[currAmmoKey] as number; // key from Object.keys
         		for (let j=0; j<currAmmoUsed; j++){
         		    this.individualNotesTransfer.push(currAmmoKey);
                 }
@@ -192,12 +194,12 @@ export function createMissileClasses(target: Window) {
         	return true;
         }
 
-        override doVerifyAmmoUsage(currShip: Any) { //verify whether desired ammo usage is sustainable by rounds actually present in magazine
+        override doVerifyAmmoUsage(currShip: Ship) { //verify whether desired ammo usage is sustainable by rounds actually present in magazine
             let toReturn = true;
             let totalAmmoRequired = 0;
-            this.ammoUseArray = [];
+            this.ammoUseArray = [] as unknown as Record<string, number>; // TYPE-ODDITY: an array, then used as a mode-name map
             //loop through all weapons for current ship (appropriate to phase) - and check for ammo usage
-            for (const currWeapon of valuesOf(currShip.systems)) {
+            for (const currWeapon of valuesOf(currShip.systems) as Weapon[]) { // any system; checkAmmoMagazine picks the weapons
                 //Manual interception (MANUAL_INTERCEPTION_PLAN.md §4.7c): a BALLISTIC rack may be
                 //hand-assigned to intercept in the Firing phase, and every such order draws a round
                 //(MissileLauncher::fireDefensively). Those orders sit outside the phase test below - which
@@ -210,7 +212,7 @@ export function createMissileClasses(target: Window) {
                 ) {
                     //loop through firing orders
                     for (let fo = 0; fo < currWeapon.fireOrders.length; fo++) {
-                        let currFireOrder = currWeapon.fireOrders[fo];
+                        let currFireOrder = currWeapon.fireOrders[fo] as FireOrder; // fo < length
                         //On the intercept-only pass this weapon's launch orders are NOT ours to count -
                         //they belong to Initial Orders and were charged there.
                         if (interceptOnly && !(currFireOrder.type == 'intercept' && currFireOrder.turn == window.gamedata.turn)) continue;
@@ -223,7 +225,7 @@ export function createMissileClasses(target: Window) {
                             this.ammoUseArray[modeName] = 1;
                         }
                         //mark ammo drawn (total capacity)
-                        let ammoSize = (this as Any).ammoSizeArray[modeName];
+                        let ammoSize = this.ammoSizeArray[modeName] as number; // TYPE-ODDITY: a mode the magazine lacks reads undefined (NaN total)
                         totalAmmoRequired += ammoSize;
                     }
                 }
@@ -234,19 +236,19 @@ export function createMissileClasses(target: Window) {
             let ammoKeysArray = Object.keys(this.ammoUseArray);
             for (let a = 0; a < ammoKeysArray.length; a++) {
                 let currAmmoKey = ammoKeysArray[a]!;
-                let ammoPresent = (this as Any).ammoCountArray[currAmmoKey];
-                let ammoRequired = this.ammoUseArray[currAmmoKey];
+                let ammoPresent = this.ammoCountArray[currAmmoKey] as number; // TYPE-ODDITY: as ammoSize (undefined < n is false)
+                let ammoRequired = this.ammoUseArray[currAmmoKey] as number; // key from Object.keys
                 if (ammoPresent < ammoRequired) toReturn = false;
             }
             return toReturn;
         }
 
-        override doVerifyAmmoUsageFighter(currFighter: Any) { //verify whether desired ammo usage is sustainable by rounds actually present in magazine
+        override doVerifyAmmoUsageFighter(currFighter: ShipSystem) { //verify whether desired ammo usage is sustainable by rounds actually present in magazine
             let toReturn = true;
             let totalAmmoRequired = 0;
-            this.ammoUseArray = [];
+            this.ammoUseArray = [] as unknown as Record<string, number>; // TYPE-ODDITY: an array, then used as a mode-name map
             //loop through all weapons for current ship (appropriate to phase) - and check for ammo usage
-            for (const currWeapon of valuesOf(currFighter.systems)) {
+            for (const currWeapon of valuesOf(currFighter.systems) as Weapon[]) { // any craft system; checkAmmoMagazine picks the weapons
                 //Manual interception (MANUAL_INTERCEPTION_PLAN.md §4.7c): a BALLISTIC rack may be
                 //hand-assigned to intercept in the Firing phase, and every such order draws a round
                 //(MissileLauncher::fireDefensively). Those orders sit outside the phase test below - which
@@ -259,7 +261,7 @@ export function createMissileClasses(target: Window) {
                 ) {
                     //loop through firing orders
                     for (let fo = 0; fo < currWeapon.fireOrders.length; fo++) {
-                        let currFireOrder = currWeapon.fireOrders[fo];
+                        let currFireOrder = currWeapon.fireOrders[fo] as FireOrder; // fo < length
                         //On the intercept-only pass this weapon's launch orders are NOT ours to count -
                         //they belong to Initial Orders and were charged there.
                         if (interceptOnly && !(currFireOrder.type == 'intercept' && currFireOrder.turn == window.gamedata.turn)) continue;
@@ -271,7 +273,7 @@ export function createMissileClasses(target: Window) {
                             this.ammoUseArray[modeName] = 1;
                         }
                         //mark ammo drawn (total capacity)
-                        let ammoSize = (this as Any).ammoSizeArray[modeName];
+                        let ammoSize = this.ammoSizeArray[modeName] as number; // TYPE-ODDITY: a mode the magazine lacks reads undefined (NaN total)
                         totalAmmoRequired += ammoSize;
                     }
                 }
@@ -282,8 +284,8 @@ export function createMissileClasses(target: Window) {
             let ammoKeysArray = Object.keys(this.ammoUseArray);
             for (let a = 0; a < ammoKeysArray.length; a++) {
                 let currAmmoKey = ammoKeysArray[a]!;
-                let ammoPresent = (this as Any).ammoCountArray[currAmmoKey];
-                let ammoRequired = this.ammoUseArray[currAmmoKey];
+                let ammoPresent = this.ammoCountArray[currAmmoKey] as number; // TYPE-ODDITY: as ammoSize (undefined < n is false)
+                let ammoRequired = this.ammoUseArray[currAmmoKey] as number; // key from Object.keys
                 if (ammoPresent < ammoRequired) toReturn = false;
             }
             return toReturn;
@@ -297,7 +299,7 @@ export function createMissileClasses(target: Window) {
             super(json, ship);
         }
 
-        override calculateSpecialRangePenalty(distance: Any) { //Added here for Orieni KK Missile calculation only.
+        override calculateSpecialRangePenalty(distance: number) { //Added here for Orieni KK Missile calculation only.
             let distancePenalized = Math.max(0,distance - 15); //ignore first 15 hexes
             let rangePenalty = this.rangePenalty * distancePenalized;
 
@@ -305,7 +307,7 @@ export function createMissileClasses(target: Window) {
         }
 
          //For HARM Missile
-        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
+        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid?: number) {
         	let mod = 0;
         	mod = legacyBareGlobal('ew').getAllOEWandCCEW(target);
         	return mod; 
@@ -320,8 +322,8 @@ export function createMissileClasses(target: Window) {
             canIntercept = true;
           }else {
             // Check if any value in the interceptArray is greater than 0
-            let interceptArray = Object.values((this as Any).interceptArray);
-            canIntercept = interceptArray.some((element: Any) => element > 0);
+            let interceptArray = Object.values(this.interceptArray as Record<string, number>); // read unguarded: racks carry one
+            canIntercept = interceptArray.some((element: number) => element > 0);
           }
           return canIntercept;
         }
@@ -398,8 +400,8 @@ export function createMissileClasses(target: Window) {
     // GTS_Triad
 
     class AmmoMissileRackTriad extends AmmoMissileRackS {
-        declare powerReqArray: Any; // set by the server JSON
-        declare boostModeIndex: Any; // set by the server JSON
+        declare powerReqArray?: Record<string, number>; // set by the server JSON, only when not empty; mode -> power
+        declare boostModeIndex: number | null; // set by the server JSON
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -420,7 +422,7 @@ export function createMissileClasses(target: Window) {
 
         // Called by weaponManager when a fire order is created.
         // Auto-allocate the 6-power boost when boost mode is fired.
-        override onFireOrderCreated(fire: FireOrder): Any {
+        override onFireOrderCreated(fire: FireOrder): undefined {
             if (this.boostModeIndex !== null && fire.firingMode == this.boostModeIndex) {
                 fire.skipAmmoCheck = true;
                 let ship = window.gamedata.getShip(fire.shooterid);
@@ -433,10 +435,10 @@ export function createMissileClasses(target: Window) {
 
         clearBoost() {
             for (let i in this.power) {
-                let power = (this as Any).power[i];
+                let power = this.power[i as unknown as number] as PowerEntry; // for...in key over the power array
                 if (power.turn != window.gamedata.turn) continue;
                 if (power.type == 2) {
-                    (this as Any).power.splice(i, 1);
+                    this.power.splice(i as unknown as number, 1); // the for...in key (a string; splice coerces it)
                     return;
                 }
             }
@@ -458,7 +460,7 @@ export function createMissileClasses(target: Window) {
             if (boost > 0) {
                 let hasBoostOrder = false;
                 for (let i = 0; i < this.fireOrders.length; i++) {
-                    let fo = (this as Any).fireOrders[i];
+                    let fo = this.fireOrders[i] as FireOrder; // i < length
                     if (fo.turn == window.gamedata.turn && fo.firingMode == this.boostModeIndex) {
                         hasBoostOrder = true;
                         break;
@@ -502,8 +504,8 @@ export function createMissileClasses(target: Window) {
 
 
     class AmmoMissileRackF extends AmmoMissileRackS {
-        declare firedInRapidMode: Any; // set by the server JSON
-        declare firedInLongRangeMode: Any; // set by the server JSON
+        declare firedInRapidMode?: boolean; // TYPE-ODDITY: private in PHP, never sent; read with == true
+        declare firedInLongRangeMode?: boolean; // likewise
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -520,8 +522,8 @@ export function createMissileClasses(target: Window) {
             canIntercept = true;
           }else {
             // Check if any value in the interceptArray is greater than 0
-            let interceptArray = Object.values((this as Any).interceptArray);
-            canIntercept = interceptArray.some((element: Any) => element > 0);
+            let interceptArray = Object.values(this.interceptArray as Record<string, number>); // read unguarded: racks carry one
+            canIntercept = interceptArray.some((element: number) => element > 0);
           }
           return canIntercept;
         }
@@ -542,7 +544,7 @@ export function createMissileClasses(target: Window) {
         	// Code below is for Long Ranged shot conditions.		
         		if (this.turnsloaded == 2) {
 
-        		    let aFireOrder = (this as Any).fireOrders[0]; 		    
+        		    let aFireOrder = this.fireOrders[0] as FireOrder; // fireOrders.length > 0 checked above 		    
 
         		    let firingShip = window.gamedata.getShip(aFireOrder.shooterid);
 
@@ -580,7 +582,7 @@ export function createMissileClasses(target: Window) {
 
         checkIsInRangeFRack(shooter: Ship, target: Ship, weapon: Weapon) {
                 let range = weapon.range;
-                let distance: Any = 0;
+                let distance: Any = 0; // mixed: a number (hex target) or a toFixed(2) string, compared with > and <=
 
                 if (weapon.hextarget){//For when this function called by FRack to check range of hex targeted missiles e.g. J-Missiles - DK
         	        let hexpos = {

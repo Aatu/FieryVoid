@@ -30,6 +30,7 @@ import type { AnimationStrategy } from '../animationStrategy/AnimationStrategy';
 import type { UIManager } from '../../UI/reactJs/UI';
 import type { ShipMovementUI } from '../../UI/shipMovement';
 import type { BoardPayload, EwRangeHoverPayload, HexTargetedPayload, KeyPayload, OpenShipWindowPayload, ScrollToShipPayload, ShipPayload, ShipTargetedPayload, SplitOrderRemovedPayload, StructurePayload, SystemPayload, SystemDataChangedPayload, ZoomPayload } from '../../types/events';
+import type { EdfNet } from '../../model/EdfNetLinks';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
@@ -777,7 +778,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     PhaseStrategy.buildEdfNetPreview = function (iconContainer: ShipIconContainer | null) {
         if (!window.EdfNetLinks || !iconContainer) return null;
 
-        let nets: Any[] = [];
+        let nets: EdfNet[] = [];
         let coverage: Record<string, Record<number, number>> = {};
         let occupancy: Record<string, Record<number, number>> = {};
         let ownHexes: Any[] = [];
