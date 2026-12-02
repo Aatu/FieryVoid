@@ -15,6 +15,7 @@ import type { ReplayUI } from '../../UI/replayUI';
 type Any = any;
 
 export interface ReplayPhaseStrategy extends PhaseStrategy {
+    animationStrategy: Any; // a ReplayAnimationStrategy, or an IdleAnimationStrategy before the first replay data; Replay-only members (isDone, toMovementPhase, animations...) read on either
     webglScene: Any;
     currentTurn: Any;
     currentPhase: Any;
@@ -165,6 +166,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
     ReplayPhaseStrategy.prototype.update = function (this: ReplayPhaseStrategy, gamedata: GameData) {
         this.gamedata = gamedata;
         this.shipIconContainer.consumeGamedata(this.gamedata);
+        // @ts-expect-error -- legacy passes an extra argument (the icon container), which consumeGamedata ignores
         this.ewIconContainer.consumeGamedata(this.gamedata, this.shipIconContainer);
 
         startReplayOrRequestGamedata.call(this);

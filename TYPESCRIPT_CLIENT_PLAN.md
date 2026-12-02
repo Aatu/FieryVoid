@@ -370,6 +370,8 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 **Types holes 33 (2026-12-02):** `officers.ts` (168 -> 61): local maps as Records, row types (`EnhancementMenuRow` moved to types/enhancements.ts, `HostedRow`, `ArmourCandidate`, `QmCandidate` / `QmRefit`, `FreeRounds`), `OfficerPick`, `OfficerTransfer` (ship.officerTransfers), both `this: Any` gone, the `*Line` helpers take `DataValue`; `Any` 3,363 -> 3,256.
 **Types holes 34 (2026-12-02):** `weaponManager.ts` (107 -> 42): craft-weapon reduces (`system is Weapon`), `HitChanceResult` / `HitChanceModifier` / `HitChanceDetail`, `AttachOccupancy` / `BoardingAttachInfo` (discriminated on `certain`), self-intercept lists `Weapon[]`, local maps as Records; `Any` 3,256 -> 3,191.
 
+**Types holes 35 (2026-12-02):** `PhaseStrategy.ts` (119 -> 32): handles typed (`EWIconContainer`, `AnimationStrategy`, `UIManager`, `PhaseMovementUI`, `chargeMarkedIcon`/`ewRangeHover` ShipIcon), the four callback arrays per payload (`BoardClick` new), activate/render/tooltip/ships params, EDF statics; `Any` 3,191 -> 3,105.
+
 **Stop rule retired (2026-12-02, user):** the "-100 `Any` per session" stop rule applied only to the earlier Phase 2 sweeps; types work is now chosen by game domain and F12 navigability, not by count.
 
 **Open next (not started; needs the user's pick):** real `this`/`json` types on the class methods (the `this: Any` / `declare X: Any` left by batches 1-13); whether to accept the key-order or own-constructor deviation and make the three remaining functions classes; removing the static-inheritance deviation (only if a reader ever appears).
