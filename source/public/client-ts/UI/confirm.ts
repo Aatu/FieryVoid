@@ -263,7 +263,7 @@ return {
     },
 
     //a row a flight buys craft by craft (lobbyEnhancements.isCraftCounted - the Ramming Prow)
-    isCraftCountedRow: function isCraftCountedRow(target: Any) {
+    isCraftCountedRow: function isCraftCountedRow(target: JQuery<HTMLElement>) {
         return Boolean(window.lobbyEnhancements) && window.lobbyEnhancements.isCraftCounted(target.data("enhID"));
     },
 
@@ -275,7 +275,7 @@ return {
     },
 
     //the enhancement spinners of the dialog holding `target`, as officers.freeExpertId and officers.ballisticFreeRounds read rows
-    dialogRows: function dialogRows(target: Any) {
+    dialogRows: function dialogRows(target: JQuery<HTMLElement>) {
         let dialog = target.closest(".confirm");
         if (!dialog.length) dialog = window.$(".confirm");
         let rows: ShipLevelRow[] = [];
@@ -364,7 +364,7 @@ return {
 
     /* OFFICERS_PLAN.md Stage 27: the craft the officers this row's officer shares a flight with (`mixesWith` - Breaching Experts and
        Expert Troop Leaders, one to a pod) already hold - his row may take only the rest. */
-    mixedTaken: function mixedTaken(target: Any) {
+    mixedTaken: function mixedTaken(target: JQuery<HTMLElement>) {
         let officer = window.officers.get(target.data("enhID"));
         if (!officer || !officer.mixesWith) return 0;
         let taken = 0;
@@ -1317,7 +1317,7 @@ return {
         return e;
     },
 
-    buySectionBody: function buySectionBody(e: Any, key: string) {
+    buySectionBody: function buySectionBody(e: JQuery<HTMLElement>, key: string) {
         return window.$('.buySection[data-section="' + key + '"] .buySectionBody', e);
     },
 
@@ -1756,7 +1756,7 @@ return {
     },
 
     //Show only the section `key` (null = all of them); a picked section is shown open.
-    pickBuyChip: function pickBuyChip(e: Any, used: JQuery<HTMLElement>, key?: Any) {
+    pickBuyChip: function pickBuyChip(e: JQuery<HTMLElement>, used: JQuery<HTMLElement>, key?: Any) {
         window.$(".buyChip", e).each(function () {
             let picked = key ? this.getAttribute("data-section") === key : this.getAttribute("data-chip") === "all";
             this.setAttribute("aria-pressed", picked ? "true" : "false");
@@ -1821,7 +1821,7 @@ return {
        away, as in the Faction Picker's search - and a section with none collapses itself: folded,
        dimmed, its head disabled, its badge still saying what is bought in it. Emptying the box puts
        every section back as the player had it before typing. */
-    filterBuyRows: function filterBuyRows(e: Any) {
+    filterBuyRows: function filterBuyRows(e: JQuery<HTMLElement>) {
         let query = String(window.$(".buyFilterInput", e).val() || '');
         let words = (window.confirm as unknown as ConfirmSelf).buySearchText(query).split(' ').filter(function (w) { return w !== ''; });
         let filtering = words.length > 0;
@@ -2836,8 +2836,8 @@ return {
         // player picks the exact rail rather than letting the dialog auto-pick the
         // carrier's first free one.
         let choices: Any[] = [];   // { carrier, rail }
-        carriers.forEach(function (c: Any) {
-            c.rails.forEach(function (rail: Any) { choices.push({ carrier: c.ship, rail: rail }); });
+        carriers.forEach(function (c) {
+            c.rails.forEach(function (rail) { choices.push({ carrier: c.ship, rail: rail }); });
         });
         // Ensure the already-queued rail appears (and reads checked) even though
         // lcvRailFree excludes it from the "free" list — it's the one we'd reuse.
@@ -2913,7 +2913,7 @@ return {
                     let qid = parseInt(o.shipId, 10);
                     if (queuedLcvIds[qid]) return;
                     queuedLcvIds[qid] = true;
-                    if (!lcvs.some(function (l: Any) { return parseInt(l.id, 10) === qid; })) {
+                    if (!lcvs.some(function (l) { return parseInt(l.id, 10) === qid; })) {
                         let qs = window.gamedata.getShip(qid);
                         if (qs) lcvs.push(qs);
                     }
@@ -2946,7 +2946,7 @@ return {
         // rowLcvIds: the LCVs this dialog has a row for. A pending dock order for an
         // LCV NOT in this set is a cross-LCV order on some other rail we leave alone.
         let rowLcvIds: Record<number, boolean> = {};
-        lcvs.forEach(function (l: Any) { rowLcvIds[parseInt(l.id, 10)] = true; });
+        lcvs.forEach(function (l) { rowLcvIds[parseInt(l.id, 10)] = true; });
 
         // Rails available for the dialog to greedily assign newly-checked, NOT-yet-
         // pinned LCVs onto: not destroyed, not committed-occupied (lcvDocked), and
@@ -3023,7 +3023,7 @@ return {
             return overflow;
         }
 
-        lcvs.forEach(function (lcv: Any) {
+        lcvs.forEach(function (lcv) {
             let lcvId = parseInt(lcv.id, 10);
             let preChecked = !!queuedLcvIds[lcvId];
             // Checkbox + name kept together, centred (center + gap; the row
@@ -3328,8 +3328,8 @@ return {
     bayShipDock: function bayShipDock(ship: Ship) {
         if (!ship || typeof window.findEligibleBaysForShipDock !== 'function') return;
         let choices: Any[] = [];   // { carrier, bay }
-        window.findEligibleBaysForShipDock(ship).forEach(function (c: Any) {
-            c.bays.forEach(function (bay: Any) { choices.push({ carrier: c.ship, bay: bay }); });
+        window.findEligibleBaysForShipDock(ship).forEach(function (c) {
+            c.bays.forEach(function (bay) { choices.push({ carrier: c.ship, bay: bay }); });
         });
         //The queued bay stays offered even if it no longer qualifies, so it can be undone.
         let queued = window.bayQueuedDock(ship);
@@ -3406,7 +3406,7 @@ return {
             bay.pendingBayShipDockOrders.forEach(function (o) {
                 let qid = parseInt(o.shipId, 10);
                 queuedHere[qid] = true;
-                if (rows.some(function (r: Any) { return parseInt(r.ship.id, 10) === qid; })) return;
+                if (rows.some(function (r) { return parseInt(r.ship.id, 10) === qid; })) return;
                 let qs = window.gamedata.getShip(qid);
                 if (qs) rows.push({ ship: qs, bay: bay });
             });
@@ -3414,7 +3414,7 @@ return {
         if (rows.length === 0) return noop;
 
         let rowIds: Record<number, boolean> = {};
-        rows.forEach(function (r: Any) { rowIds[parseInt(r.ship.id, 10)] = true; });
+        rows.forEach(function (r) { rowIds[parseInt(r.ship.id, 10)] = true; });
 
         //Room with THIS dialog's queued rows handed back - they are what it edits - and the ship
         //moves this turn's queued LAUNCHES have already spent from the per-class rate.
@@ -3456,7 +3456,7 @@ return {
             if (opts.onChange) opts.onChange();
         }
 
-        rows.forEach(function (r: Any) {
+        rows.forEach(function (r) {
             let shipId = parseInt(r.ship.id, 10);
             let boxes = window.bayShipBoxes(r.ship);
             let row = window.$('<div class="multi-value-row" style="justify-content:center; gap:8px;"></div>');
@@ -3513,7 +3513,7 @@ return {
         let rows: Any[] = [];
         carrier.systems.forEach(function (bay) {
             if (!window.HangarShared.isDockingBaySys(bay)) return;
-            window.bayLaunchableShips(carrier, bay).forEach(function (entry: Any) { rows.push({ bay: bay, entry: entry }); });
+            window.bayLaunchableShips(carrier, bay).forEach(function (entry) { rows.push({ bay: bay, entry: entry }); });
         });
         if (rows.length === 0) return noop;
 
@@ -3665,13 +3665,13 @@ return {
 
     // Deployment: more than one carrier in the hex can take $ship - pick one. $carriers is a list
     // of ships (each already known to accept it).
-    bayShipDeployDockCarrierPicker: function bayShipDeployDockCarrierPicker(ship: Ship, carriers: Any) {
+    bayShipDeployDockCarrierPicker: function bayShipDeployDockCarrierPicker(ship: Ship, carriers: Ship[]) {
         if (!ship || !Array.isArray(carriers) || carriers.length === 0) return;
         if (!window.DeploymentDock || typeof window.DeploymentDock.queueBayShipDeployDock !== 'function') return;
         let e = window.$('<div class="confirm error multi-value-confirm hangar-confirm hangarDeployCarrierPicker"><div class="ui"><div class="confirmok"></div><div class="confirmcancel"></div></div></div>');
         window.$('<div class="multi-value-header"></div>').text('Dock ' + ship.name + ' — choose carrier').prependTo(e);
         let container = window.$('<div class="multi-value-container"></div>').insertAfter(e.find('.multi-value-header'));
-        let rowChecks: Any[] = [];
+        let rowChecks: { $chk: JQuery<HTMLElement>; carrier: Ship }[] = [];
         carriers.forEach(function (carrier, idx) {
             let row = window.$('<div class="multi-value-row" style="justify-content:center; gap:8px;"></div>');
             let $chk = window.$('<input type="checkbox" class="lcvDeployDockCheck">');
@@ -3727,7 +3727,7 @@ return {
         // holding 6 boxes of a flight hosted on a sibling rail still appears with
         // an accurate 6/6 header). Stage 21: a flight spanning two rails must show
         // BOTH rails, not just the host.
-        let all: Any[] = [];
+        let all: ShipSystem[] = [];
         for (const sys of valuesOf(ship.systems)) {
             if (!sys || (sys.name !== 'hangar' && sys.name !== 'catapult' && sys.name !== 'fighterRail')) continue;
             //Stage S (S-f): a ShadowHangar keeps name 'hangar' but never appears as a
@@ -3743,8 +3743,8 @@ return {
         let occupiedIds: Record<number, boolean> = {};
         all.forEach(function (h) {
             if (!Array.isArray(h.hangarUsage)) return;
-            h.hangarUsage.forEach(function (e: Any) {
-                if (Array.isArray(e.occupancy)) e.occupancy.forEach(function (o: Any) { occupiedIds[parseInt(o.systemId, 10)] = true; });
+            h.hangarUsage.forEach(function (e) {
+                if (Array.isArray(e.occupancy)) e.occupancy.forEach(function (o) { occupiedIds[parseInt(o.systemId, 10)] = true; });
             });
         });
         let hangars = all.filter(function (h) {
@@ -3763,7 +3763,7 @@ return {
     },
 
     // Renders the Stage-21 per-docked-flight launch dialog.
-    hangarLaunchNoSplit: function hangarLaunchNoSplit(ship: Ship, hangars: Any) {
+    hangarLaunchNoSplit: function hangarLaunchNoSplit(ship: Ship, hangars: ShipSystem[]) {
         let bayLaunchSection: Any; //legacy `var`, hoisted: updateBudgets -> refitBayConflicts reads it (undefined) while the rows are built, before it is assigned below
         let e = window.$('<div class="confirm error multi-value-confirm hangar-confirm hangarLaunch"><div class="ui"><div class="confirmok"></div><div class="confirmcancel"></div></div></div>');
         window.$('<div class="multi-value-header">Launch from ' + ship.name + '</div>').prependTo(e);
@@ -4234,7 +4234,7 @@ return {
         container.find('.hangarDirSelect').on('change', function () {
             let hid = parseInt(window.$(this).attr('data-hid'), 10);
             let val = parseInt(window.$(this).val(), 10);
-            hangars.forEach(function (h: Any) { if (parseInt(h.id, 10) === hid) dirChoice.set(h, val); });
+            hangars.forEach(function (h) { if (parseInt(h.id, 10) === hid) dirChoice.set(h, val); });
         });
 
         if (rowData.length === 0) {
@@ -4307,7 +4307,7 @@ return {
             // bay we showed (incl. catapults) so a cleared row ships an explicit
             // empty list and cancels any prior queued order.
             let byHangar = new Map();
-            hangars.forEach(function (h: Any) { byHangar.set(h, []); });
+            hangars.forEach(function (h) { byHangar.set(h, []); });
 
             // Validate per-bay budget (each bay's output is its own launch rate;
             // a multi-bay docked launch charges its occupancy bays smallest-first).
@@ -4574,7 +4574,7 @@ return {
         e.appendTo("body").fadeIn(250);
     },
 
-    hangarDock: function hangarDock(flight?: ShipBlueprint) {
+    hangarDock: function hangarDock(flight?: Ship) {
         if (!flight || !flight.flight) return;
         if (typeof window.findEligibleCarriersForDock !== 'function') return;
 
@@ -4602,14 +4602,14 @@ return {
             return 'Hangar';
         };
         let allRows: Any[] = [];
-        carriers.forEach(function (c: Any) {
+        carriers.forEach(function (c) {
             let multiHangar = c.hangars.length > 1;
             //Stage 16: catapults labelled "Catapult"/"Catapult N", counted apart
             //from the hangar prefix tallies.
             let prefixCounts: Any = {};
             let catapultTotal = 0;
             let railTotal = 0;
-            c.hangars.forEach(function (h: Any) {
+            c.hangars.forEach(function (h) {
                 if (h.hangar.isCatapult || h.hangar.name === 'catapult') { catapultTotal++; return; }
                 if (h.hangar.isRail || h.hangar.name === 'fighterRail') { railTotal++; return; }
                 let p = locationPrefixFor(h.hangar.location);
@@ -4618,10 +4618,10 @@ return {
             let prefixSeen: Any = {};
             let catapultSeen = 0;
             let railSeen = 0;
-            c.hangars.forEach(function (h: Any, idx: Any) {
+            c.hangars.forEach(function (h, idx) {
                 let preset = 0;
                 if (Array.isArray(h.hangar.pendingDockOrders)) {
-                    h.hangar.pendingDockOrders.forEach(function (o: Any) {
+                    h.hangar.pendingDockOrders.forEach(function (o) {
                         if (parseInt(o.flightId, 10) === parseInt(flight.id, 10)) {
                             preset += parseInt(o.count || 0, 10);
                         }
@@ -4666,7 +4666,7 @@ return {
             : flightCount;
 
         let headerText = carriers.length === 1
-            ? 'Dock ' + flight.name + ' (' + flightCount + ' craft) into ' + carriers[0].ship.name
+            ? 'Dock ' + flight.name + ' (' + flightCount + ' craft) into ' + carriers[0]!.ship.name // ! : length checked just above
             : 'Dock ' + flight.name + ' (' + flightCount + ' craft) — allocate across carriers';
         //if (mustDockWhole) headerText += ' — must dock as a whole flight';
 
@@ -4685,7 +4685,7 @@ return {
 
         /* OFFICERS_PLAN.md Stage 32: a carrier beyond the flight's thrust is offered only for a Redline Pilot's landing (findEligibleCarriersForDock) -
            the risk spelt out, as the server rolls it once firing resolves. */
-        carriers.forEach(function (c: Any) {
+        carriers.forEach(function (c) {
             let excess = parseInt(c.redlineExcess, 10) || 0;
             if (excess <= 0) return;
             window.$('<div class="multi-value-row" style="font-style:italic;padding-bottom:4px;color:#ffb070;"><span>Redline landing on ' + c.ship.name + ': ' + excess
@@ -4842,7 +4842,7 @@ return {
         if (!carrier) return;
         if (typeof window.findEligibleFlightsForDocking !== 'function') return;
 
-        let eligibleEntries = window.findEligibleFlightsForDocking(carrier);
+        let eligibleEntries: (Omit<ReturnType<Window['findEligibleFlightsForDocking']>[number], 'combinedFit'> & { combinedFit?: boolean; stale?: boolean })[] = window.findEligibleFlightsForDocking(carrier); // stale: a queued flight no longer in the hex, added below without combinedFit
 
         // Shared pure helpers (canonical bodies in hangarShared.js). Stage 16:
         // isDockHangar treats a Catapult as a dock-capable hangar that holds
@@ -4902,7 +4902,7 @@ return {
                 });
             });
         }
-        eligibleEntries = eligibleEntries.filter(function (e: Any) {
+        eligibleEntries = eligibleEntries.filter(function (e) {
             return !queuedOnOtherCarrier.has(parseInt(e.flight.id, 10));
         });
 
@@ -4938,7 +4938,7 @@ return {
         // eligibility (carrier or flight moved this turn after queuing) so
         // the player can still uncheck/cancel from this dialog. Walking
         // pendingDockOrders on THIS carrier covers that.
-        let eligibleIds = new Set(eligibleEntries.map(function (e: Any) { return parseInt(e.flight.id, 10); }));
+        let eligibleIds = new Set(eligibleEntries.map(function (e) { return parseInt(e.flight.id, 10); }));
         queuedByFlight.forEach(function (_v, fid) {
             if (eligibleIds.has(fid)) return;
             if (queuedOnOtherCarrier.has(fid)) return;        //don't reintroduce the cross-carrier case
@@ -4988,7 +4988,7 @@ return {
         let $capacityHeader = window.$('<div class="multi-value-row hangarCapacityHeader" style="font-style:normal;"></div>');
         container.append($capacityHeader);
 
-        let rowFlightIds = new Set(eligibleEntries.map(function (e: Any) { return parseInt(e.flight.id, 10); }));
+        let rowFlightIds = new Set(eligibleEntries.map(function (e) { return parseInt(e.flight.id, 10); }));
         // baseFreeByHangar tracks the *physical box* free count usable by THIS
         // dialog. baseBudgetByHangar tracks the shared launch+land budget.
         // Both treat rows IN the dialog as reclaimable, rows NOT in the

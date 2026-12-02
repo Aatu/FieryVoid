@@ -113,7 +113,7 @@ import { createShipTooltip, type ShipTooltipConstructor } from './UI/ShipTooltip
 import { createShipTooltipMenu, type ShipTooltipMenuConstructor } from './UI/shipTooltipMenu';
 import { createShipTooltipMovementMenu, type ShipTooltipMovementMenuConstructor } from './UI/shipTooltipMovementMenu';
 import { createShipTooltipInitialOrdersMenu, type ShipTooltipInitialOrdersMenuConstructor } from './UI/shipTooltipInitialOrdersMenu';
-import { createShipTooltipFireMenu, publishShipTooltipFireMenuGlobals, type ShipTooltipFireMenuConstructor } from './UI/shipTooltipFireMenu';
+import { createShipTooltipFireMenu, publishShipTooltipFireMenuGlobals, type ShipTooltipFireMenuConstructor, type HangarCapacity } from './UI/shipTooltipFireMenu';
 import { createShipTooltipBallisticsMenu, type ShipTooltipBallisticsMenuConstructor } from './UI/ShipTooltipBallisticsMenu';
 import { createFighterMissionPicker } from './UI/fighterMissionPicker';
 import { createAnalystPicker } from './UI/analystPicker';
@@ -148,7 +148,7 @@ import { createOfficers } from './officers';
 import { createWeaponManager, _showHitChanceTooltip, _hideHitChanceTooltip } from './weaponManager';
 import { createShipMovement } from './movement';
 import { createShip, cpdApplyShieldAdaptation, type Ship, type ShipConstructor } from './model/ship';
-import { createShipSystemClasses, type ShipSystemConstructor, type FighterConstructor, type WeaponConstructor } from './model/shipSystem';
+import { createShipSystemClasses, type ShipSystem, type ShipSystemConstructor, type FighterConstructor, type WeaponConstructor } from './model/shipSystem';
 import { createSystemFactory, type SystemFactory } from './model/systemFactory';
 import { createEdfNetLinks } from './model/EdfNetLinks';
 import { createBaseSystemsClasses } from './model/system/baseSystems';
@@ -178,7 +178,7 @@ import { createElectromagneticClasses } from './model/weapon/electromagnetic';
 import { createAoeClasses } from './model/weapon/aoe';
 import { createMolecularClasses } from './model/weapon/molecular';
 import { createGraviticClasses } from './model/weapon/gravitic';
-import type { BayShipOrder } from './types/system';
+import type { BayShipOrder, DockedShipRecord } from './types/system';
 
 /** window.shipManager: ships.ts plus the namespaces the loader adds (types holes 18). */
 export type ShipManager = ReturnType<typeof createShipManager> & {
@@ -266,74 +266,41 @@ declare global {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         fvDocs: any;
         // Defined by shipTooltipFireMenu.js, inside its IIFE and after it.
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        hangarBoxesPerCraftFromUnitSize: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        hangarBoxesPerCraftForEntry: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        flightRegeneratesWhileDocked: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        flightFullRosterCount: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        hangarBoxesForQueuedCraft: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        hangarUsedBoxesOnBay: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        findEligibleCarriersForDock: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        findEligibleFlightsForDocking: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        isLCVRailSystem: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        lcvRailFree: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        lcvRailLaunchable: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        hasLaunchableLCVRail: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        hasLaunchableFighterHangar: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        lcvRemainingThrust: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        findEligibleLCVRailsForDock: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        findEligibleLCVsForRecover: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        lcvQueuedDockRail: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        clearQueuedLcvDock: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        lcvRailLabel: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        isDockingBaySystem: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        bayShipBoxes: (...args: any[]) => any;
+        hangarBoxesPerCraftFromUnitSize: ReturnType<typeof createHangarShared>['boxesPerCraftFromUnitSize'];
+        hangarBoxesPerCraftForEntry: ReturnType<typeof createHangarShared>['boxesPerCraftForEntry'];
+        flightRegeneratesWhileDocked: (flight: Ship) => boolean;
+        flightFullRosterCount: (flight: Ship) => number;
+        hangarBoxesForQueuedCraft: (flightId: number | string | null | undefined, count: number | string | undefined) => number;
+        hangarUsedBoxesOnBay: (ship: Ship, sys: ShipSystem, isCat: boolean) => number;
+        findEligibleCarriersForDock: (flight: Ship) => { ship: Ship; hangars: HangarCapacity[]; totalCapacity: number; redlineExcess: number }[];
+        findEligibleFlightsForDocking: (carrier: Ship) => { flight: Ship; hangars: HangarCapacity[]; combinedFit: boolean }[];
+        isLCVRailSystem: (sys: ShipSystem) => boolean;
+        lcvRailFree: (carrier: Ship, rail: ShipSystem) => boolean;
+        lcvRailLaunchable: (carrier: Ship, rail: ShipSystem) => boolean;
+        hasLaunchableLCVRail: (carrier: Ship) => boolean;
+        hasLaunchableFighterHangar: (carrier: Ship) => boolean;
+        lcvRemainingThrust: (lcv: Ship) => number;
+        findEligibleLCVRailsForDock: (lcv: Ship) => { ship: Ship; rails: ShipSystem[] }[];
+        findEligibleLCVsForRecover: (carrier: Ship) => Ship[];
+        lcvQueuedDockRail: (lcv: Ship | null | undefined) => { carrier: Ship; rail: ShipSystem } | null;
+        clearQueuedLcvDock: (lcv: Ship | null | undefined) => void;
+        lcvRailLabel: (carrier: Ship, rail: ShipSystem) => string;
+        isDockingBaySystem: (sys: ShipSystem) => boolean;
+        bayShipBoxes: (ship: Ship) => number;
         bayOrderBoxes: (order: BayShipOrder | undefined) => number;
         bayOrderClass: (order: BayShipOrder | undefined) => string;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        bayShipOrderFor: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        bayShipClassThisTurn: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        bayShipRateLeft: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        bayFreeBoxesForShips: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        bayCanTakeShipNow: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        isShipDockableInSomeBay: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        findEligibleBaysForShipDock: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        findEligibleBayShipsForRecover: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        bayQueuedDock: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        clearQueuedBayShipDock: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        bayLaunchableShips: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        hasLaunchableBayShip: (...args: any[]) => any;
+        bayShipOrderFor: (ship: Ship, withThrust?: boolean) => BayShipOrder;
+        bayShipClassThisTurn: (bay: ShipSystem, exceptShipId?: number | string | null) => string | null;
+        bayShipRateLeft: (bay: ShipSystem, phpclass: string, exceptShipId?: number | string | null) => number;
+        bayFreeBoxesForShips: (carrier: Ship, bay: ShipSystem, exceptShipId?: number | string | null) => number;
+        bayCanTakeShipNow: (carrier: Ship, bay: ShipSystem, ship: Ship) => boolean;
+        isShipDockableInSomeBay: (ship: Ship) => boolean;
+        findEligibleBaysForShipDock: (ship: Ship) => { ship: Ship; bays: ShipSystem[] }[];
+        findEligibleBayShipsForRecover: (carrier: Ship) => { ship: Ship; bay: ShipSystem }[];
+        bayQueuedDock: (ship: Ship) => { carrier: Ship; bay: ShipSystem } | null;
+        clearQueuedBayShipDock: (ship: Ship) => void;
+        bayLaunchableShips: (carrier: Ship, bay: ShipSystem) => DockedShipRecord[];
+        hasLaunchableBayShip: (carrier: Ship) => boolean;
         // baseSystems.js (batch 27), read by the Initial Orders menu.
         ElintScanner: ReturnType<typeof createBaseSystemsClasses>['ElintScanner'];
         fleetListManager: ReturnType<typeof createFleetListManager>;

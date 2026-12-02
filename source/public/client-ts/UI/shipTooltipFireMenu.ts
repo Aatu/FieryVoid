@@ -12,7 +12,7 @@ export interface ShipTooltipFireMenu extends ShipTooltipMenu {
 }
 
 /** One bay a docking flight could use, with the craft it can take there (collectReceivingHangars*). */
-interface HangarCapacity {
+export interface HangarCapacity {
     hangar: ShipSystem;
     capacity: number;
 }
