@@ -11,13 +11,21 @@ import type { OfficerAbilityItem, OfficerEntry } from '../types/officers';
    The Lucky Captain's picker's shape (luckyPicker.js, styles/hexPicker.css .fv-missionpicker) in the old menu's Narn red and gold
    (.fv-missionpicker--warleader): a BODY-LEVEL popover anchored to the clicked button, closed by a click outside it, Escape, its x or a choice;
    a choice made after the phase moved on does nothing (officers.setWarLeaderOrder asks the phase). */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
+
+/** The open picker. */
+interface WarLeaderPickerState {
+    el: HTMLDivElement;
+    ship: Ship;
+    onDone: (() => void) | null | undefined;
+    anchor: HTMLElement | null | undefined;
+    onDocDown: (e: PointerEvent) => void;
+    onKey: (e: KeyboardEvent) => void;
+}
 
 export function createWarLeaderPicker() {
 
     let INSET = 8; //viewport clamp
-    let current: Any = null; //{ el, ship, onDone, anchor, onDocDown, onKey }
+    let current: WarLeaderPickerState | null = null;
 
     function close() {
         if (!current) return;
@@ -31,8 +39,8 @@ export function createWarLeaderPicker() {
         return current !== null;
     }
 
-    function make(tag: string, className?: string, text?: Any) {
-        let el: Any = document.createElement(tag);
+    function make<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string | null) {
+        let el = document.createElement(tag);
         if (className) el.className = className;
         if (text !== undefined && text !== null) el.textContent = text;
         return el;
@@ -46,7 +54,7 @@ export function createWarLeaderPicker() {
         if (onDone) onDone();
     }
 
-    function header(title: string, subtitle: Any) {
+    function header(title: string, subtitle: string) {
         let head = make('div', 'fv-missionpicker__header');
         let heading = make('span', 'fv-missionpicker__heading');
         heading.appendChild(make('span', 'fv-missionpicker__title', title));
@@ -55,7 +63,7 @@ export function createWarLeaderPicker() {
         let x = make('button', 'fv-missionpicker__close', '×');
         x.type = 'button';
         x.title = 'Close';
-        x.addEventListener('click', function (e: Any) { e.stopPropagation(); close(); });
+        x.addEventListener('click', function (e: MouseEvent) { e.stopPropagation(); close(); });
         head.appendChild(x);
         return head;
     }
@@ -65,12 +73,12 @@ export function createWarLeaderPicker() {
     function row(ship: Ship, entry: OfficerEntry | null, ability: OfficerAbilityItem, order: string | null) {
         let spent = window.officers.spentTurn(entry, ability.id);
         let mine = order === ability.id;
-        let chip: Any = null;
+        let chip: string | null = null;
         if (spent !== null) chip = 'used, turn ' + spent;
         else if (mine) chip = 'ordered';
         else if (!ability.order) chip = 'firing phase';
         else if (!window.officers.warLeaderMay(entry, ability.id)) chip = 'one a turn';
-        let onPick: Any = null;
+        let onPick: (() => void) | null = null;
         if (mine) onPick = function () { choose(null); };
         else if (chip === null) onPick = function () { choose(ability.id); };
 
@@ -84,12 +92,12 @@ export function createWarLeaderPicker() {
         text.appendChild(top);
         text.appendChild(make('span', 'fv-missionpicker__note', ability.note));
         r.appendChild(text);
-        if (onPick) r.addEventListener('click', function (e: Any) { e.stopPropagation(); onPick(); });
+        if (onPick) r.addEventListener('click', function (e: MouseEvent) { e.stopPropagation(); (onPick as () => void)(); }); // set above, never reassigned
         return r;
     }
 
     function render() {
-        let ship = current.ship, el = current.el;
+        let ship = (current as WarLeaderPickerState).ship, el = (current as WarLeaderPickerState).el; // TYPE-ODDITY: unguarded; called only while open
         let entry = window.officers.warLeaderEntry(ship);
         let order = window.officers.warLeaderOrder(ship);
         el.innerHTML = '';
@@ -104,14 +112,14 @@ export function createWarLeaderPicker() {
             let foot = make('div', 'fv-missionpicker__footer');
             let cancel = make('button', 'fv-missionpicker__button', 'Cancel');
             cancel.type = 'button';
-            cancel.addEventListener('click', function (e: Any) { e.stopPropagation(); choose(null); });
+            cancel.addEventListener('click', function (e: MouseEvent) { e.stopPropagation(); choose(null); });
             foot.appendChild(cancel);
             el.appendChild(foot);
         }
     }
 
     //under the anchor (or above it when there is no room), clamped into the viewport
-    function position(el: Any, anchor?: Any) {
+    function position(el: HTMLElement, anchor?: HTMLElement | null) {
         let vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
         let w = el.offsetWidth, h = el.offsetHeight;
         let left, top;
@@ -130,19 +138,19 @@ export function createWarLeaderPicker() {
         el.style.top = Math.round(top) + 'px';
     }
 
-    function open(ship: Ship, anchor: Any, onDone: Any) {
+    function open(ship: Ship, anchor: HTMLElement | null | undefined, onDone: (() => void) | null | undefined) {
         close();
         if (!window.officers || !window.officers.canWarLeaderOrder(ship)) return;
         let el = make('div', 'fv-missionpicker fv-missionpicker--warleader');
         el.setAttribute('role', 'menu');
         //the tooltip and the map must not see clicks that land in here
         ['mousedown', 'mouseup', 'click', 'pointerdown', 'contextmenu'].forEach(function (type) {
-            el.addEventListener(type, function (e: Any) { e.stopPropagation(); });
+            el.addEventListener(type, function (e: Event) { e.stopPropagation(); });
         });
         current = {
             el: el, ship: ship, onDone: onDone, anchor: anchor,
-            onDocDown: function (e: Any) { if (current && !current.el.contains(e.target)) close(); },
-            onKey: function (e: Any) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
+            onDocDown: function (e: PointerEvent) { if (current && !current.el.contains(e.target as Node | null)) close(); },
+            onKey: function (e: KeyboardEvent) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
         };
         document.body.appendChild(el);
         render();

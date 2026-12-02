@@ -380,6 +380,8 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 **Types holes 41 (2026-12-02):** `model/ship` 31 -> 8, `model/shipSystem` 26 -> 17, `particle` 24 -> 12, `plasma` 21 -> 19, `pulse` 8 -> 6 (word counts); `Any` 2,618 -> 2,570. Not reached: `molecular` 29 (dropping its `this: Any` gives ~30 errors), `FirePhaseStrategy` 23, `UI/luckyPicker` 23.
 **Types holes 42 (2026-12-02):** `molecular` 29 -> 0, `FirePhaseStrategy` 23 -> 0, `UI/luckyPicker` 23 -> 0 (word counts); `Any` 2,570 -> 2,495. Next: PreFiring/Initial phase strategies (Fire's pattern), warLeader/electrician/analyst pickers (luckyPicker's), gravitic, movement, moveLock.
 
+**Types holes 43 (2026-12-02):** Movement / PreFiring / Initial phase strategies and the electrician / warLeader / analyst pickers 0 `Any` each; `Any` 2,495 -> 2,390. Next: moveLock, gravitic, plasma, BallisticIconContainer, PhaseDirector, shipTooltipMenu, MineDeployment, AutoDeploy.
+
 **Stop rule retired (2026-12-02, user):** the "-100 `Any` per session" stop rule applied only to the earlier Phase 2 sweeps; types work is now chosen by game domain and F12 navigability, not by count.
 
 **Open next (not started; needs the user's pick):** real `this`/`json` types on the class methods (the `this: Any` / `declare X: Any` left by batches 1-13); whether to accept the key-order or own-constructor deviation and make the three remaining functions classes; removing the static-inheritance deviation (only if a reader ever appears).

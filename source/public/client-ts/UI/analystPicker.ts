@@ -9,13 +9,29 @@ import type { AnalystScan } from '../types/ship';
    The Fighter Missions picker's surface (styles/hexPicker.css .fv-missionpicker) in the Analyst's violet (.fv-missionpicker--analyst,
    the colour of his img/analyst.png button): a BODY-LEVEL popover anchored to the clicked button, closed by a click outside it,
    Escape, or a choice; a choice made after the phase moved on is ignored (officers.setAnalystScan asks canAnalyse). */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
+
+/** The open picker. */
+interface AnalystPickerState {
+    el: HTMLDivElement;
+    ship: Ship;
+    target: Ship;
+    onDone: (() => void) | null | undefined;
+    anchor: HTMLElement | null | undefined;
+    onDocDown: (e: PointerEvent) => void;
+    onKey: (e: KeyboardEvent) => void;
+}
+
+/** A scan row's chip and pick. */
+interface AnalystRowOpts {
+    chip: string | null;
+    pending: boolean;
+    onPick: () => void;
+}
 
 export function createAnalystPicker() {
 
     let INSET = 8; //viewport clamp
-    let current: Any = null; //{ el, ship, target, onDone, anchor, onDocDown, onKey }
+    let current: AnalystPickerState | null = null;
 
     function close() {
         if (!current) return;
@@ -29,8 +45,8 @@ export function createAnalystPicker() {
         return current !== null;
     }
 
-    function make(tag: string, className?: string, text?: Any) {
-        let el: Any = document.createElement(tag);
+    function make<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string | null) {
+        let el = document.createElement(tag);
         if (className) el.className = className;
         if (text !== undefined && text !== null) el.textContent = text;
         return el;
@@ -53,12 +69,12 @@ export function createAnalystPicker() {
         let x = make('button', 'fv-missionpicker__close', '×');
         x.type = 'button';
         x.title = 'Close';
-        x.addEventListener('click', function (e: Any) { e.stopPropagation(); close(); });
+        x.addEventListener('click', function (e: MouseEvent) { e.stopPropagation(); close(); });
         head.appendChild(x);
         return head;
     }
 
-    function row(label: string, note?: string, opts?: Any) {
+    function row(label: string, note: string | undefined, opts: AnalystRowOpts) {
         let r = make('button', 'fv-missionpicker__row');
         r.type = 'button';
         if (opts.pending) r.className += ' fv-missionpicker__row--pending';
@@ -68,12 +84,12 @@ export function createAnalystPicker() {
         text.appendChild(top);
         if (note) text.appendChild(make('span', 'fv-missionpicker__note', note));
         r.appendChild(text);
-        if (opts.onPick) r.addEventListener('click', function (e: Any) { e.stopPropagation(); opts.onPick(); });
+        if (opts.onPick) r.addEventListener('click', function (e: MouseEvent) { e.stopPropagation(); opts.onPick(); });
         return r;
     }
 
     function render() {
-        let ship = current.ship, target = current.target, el = current.el;
+        let ship = (current as AnalystPickerState).ship, target = (current as AnalystPickerState).target, el = (current as AnalystPickerState).el; // TYPE-ODDITY: unguarded; called only while open
         el.innerHTML = '';
         el.appendChild(header('Expert Analyst', 'Scan ' + target.name));
         let waiting = window.officers.analystScan(ship);
@@ -96,14 +112,14 @@ export function createAnalystPicker() {
             let foot = make('div', 'fv-missionpicker__footer');
             let cancel = make('button', 'fv-missionpicker__button', 'Cancel scan');
             cancel.type = 'button';
-            cancel.addEventListener('click', function (e: Any) { e.stopPropagation(); choose(null); });
+            cancel.addEventListener('click', function (e: MouseEvent) { e.stopPropagation(); choose(null); });
             foot.appendChild(cancel);
             el.appendChild(foot);
         }
     }
 
     //under the anchor (or above it when there is no room), clamped into the viewport
-    function position(el: Any, anchor?: Any) {
+    function position(el: HTMLElement, anchor?: HTMLElement | null) {
         let vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
         let w = el.offsetWidth, h = el.offsetHeight;
         let left, top;
@@ -122,19 +138,19 @@ export function createAnalystPicker() {
         el.style.top = Math.round(top) + 'px';
     }
 
-    function open(ship: Ship, target: Ship, anchor: Any, onDone: Any) {
+    function open(ship: Ship, target: Ship, anchor: HTMLElement | null | undefined, onDone: (() => void) | null | undefined) {
         close();
         if (!window.officers || !window.officers.canAnalyse(ship, target)) return;
         let el = make('div', 'fv-missionpicker fv-missionpicker--analyst');
         el.setAttribute('role', 'menu');
         //the tooltip and the map must not see clicks that land in here
         ['mousedown', 'mouseup', 'click', 'pointerdown', 'contextmenu'].forEach(function (type) {
-            el.addEventListener(type, function (e: Any) { e.stopPropagation(); });
+            el.addEventListener(type, function (e: Event) { e.stopPropagation(); });
         });
         current = {
             el: el, ship: ship, target: target, onDone: onDone, anchor: anchor,
-            onDocDown: function (e: Any) { if (current && !current.el.contains(e.target)) close(); },
-            onKey: function (e: Any) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
+            onDocDown: function (e: PointerEvent) { if (current && !current.el.contains(e.target as Node | null)) close(); },
+            onKey: function (e: KeyboardEvent) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
         };
         document.body.appendChild(el);
         render();
