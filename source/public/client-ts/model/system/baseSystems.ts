@@ -3450,7 +3450,7 @@ export function createBaseSystemsClasses(target: Window) {
         	return result;
         }
 
-        canIncreaseAnything(ship: Ship) { //returns true if any AA points can currently be allocated
+        override canIncreaseAnything(ship: Ship) { //returns true if any AA points can currently be allocated
         	//only consider types the player can actually act on (visible in the UI); otherwise the
         	//commit warning fires for unlocked-but-unreachable types and can never be cleared.
         	let relevantTypes = this.getRelevantArmorTypes(ship);
@@ -3699,7 +3699,7 @@ export function createBaseSystemsClasses(target: Window) {
         	this.refreshData();
         }
 
-        canIncreaseAnything() { //returns true if any BFCP points can currently be allocated
+        override canIncreaseAnything() { //returns true if any BFCP points can currently be allocated
         	let toReturn = false;
         	let startingFrom = this.getCurrClass(); //so we know where we should stop checking
         	let lookingAt = startingFrom;

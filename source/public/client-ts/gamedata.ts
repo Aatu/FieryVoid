@@ -9,7 +9,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './model/ship';
 import type { Slot } from './types/gamedata';
-import { valuesOf } from './model/accessors';
+import { getSystemArray, getSystemAt, itemAt, valuesOf } from './model/accessors';
 import type { ShipSystem, Weapon } from './model/shipSystem';
 import type { HangarUsageEntry } from './types/system';
 type Any = any;
@@ -988,7 +988,7 @@ return {
 
         // CHECK for Base Rotation
         if (window.gamedata.gamephase == -1 && window.gamedata.turn == 1) {
-            let bases: Any[] = [];
+            let bases: Ship[] = [];
 
             for (const ship of window.gamedata.ships || []) {
                 if (ship.userid == window.gamedata.thisplayer) {
@@ -999,7 +999,7 @@ return {
             }
             if (bases) {
                 for (let i = 0; i < bases.length; i++) {
-                    if ((bases[i].movement[1].value == 0) && (!bases[i].nonRotating)) {
+                    if ((itemAt((bases[i] as Ship).movement, 1).value == 0) && (!(bases[i] as Ship).nonRotating)) { // i < length
                         window.confirm.error("Please setup the rotation of your starbase.", function () { });
                         return false;
                     }
@@ -1009,7 +1009,7 @@ return {
 
         // CHECK for Mine settings
         if (window.gamedata.gamephase == -1) {
-            let mines: Any[] = [];
+            let mines: Ship[] = [];
             let html = '';
 
             // Mine ranges can only be set on the turn the mine is PLACED (which for a late slot is
@@ -1036,7 +1036,7 @@ return {
                     let unsetClasses: Record<string, Any> = {};
 
                     for (let i = 0; i < mines.length; i++) {
-                        let mine = mines[i];
+                        let mine = mines[i] as Ship; // i < length
                         let hasUnset = false;
                         for (const sys of valuesOf(mine.systems)) {
                             if (sys.name == "CaptorMine" || sys.name == "ProximityMine" || sys.name == "MineControllerDEW") {
@@ -1113,7 +1113,7 @@ return {
 
                Silent unless something is actually being left behind, and it names the units rather
                than counting them. Never a block - the phase still has to be committable. */
-            let leftInHyperspace: Any[] = [];
+            let leftInHyperspace: Ship[] = [];
             for (const arrival of window.gamedata.ships || []) {
                 if (arrival.userid != window.gamedata.thisplayer) continue;
                 if (!window.shipManager.isArrivingReinforcement(arrival)) continue;
@@ -1137,7 +1137,7 @@ return {
                     + "jump point was found for them: ";
                 html += "<br>";
                 for (let h = 0; h < leftInHyperspace.length; h++) {
-                    html += window.gamedata.shipNameSpan(leftInHyperspace[h]);
+                    html += window.gamedata.shipNameSpan(leftInHyperspace[h] as Ship); // h < length
                     html += "<br>";
                 }
                 html += "They stay where they are with nothing spent, and will need another "
@@ -1149,7 +1149,7 @@ return {
 
             // CHECK for NO EW
         } else if (window.gamedata.gamephase == 1) {
-            let myShips: Any[] = [];
+            let myShips: Ship[] = [];
 
             for (const ship of window.gamedata.ships || []) {
                 if (ship.userid == window.gamedata.thisplayer) {
@@ -1165,49 +1165,49 @@ return {
                 }
             }
 
-            let hasNoEW: Any[] = [];
-            let selfDestructing: Any[] = [];
-            let jumping: Any[] = [];
-            let vortexClosing: Any[] = [];  //JUMP_POINTS_PLAN.md Stage 6 - see the block that fills it
-            let notLaunching: Any[] = [];
-            let notSetAA: Any[] = [];//available Adaptive Armor points remaining!
-            let notSetFC: Any[] = [];//available BFCP points remaining for Hyach!
-            let powerSurplus: Any[] = [];//power surplus
+            let hasNoEW: Ship[] = [];
+            let selfDestructing: Ship[] = [];
+            let jumping: Ship[] = [];
+            let vortexClosing: Ship[] = [];  //JUMP_POINTS_PLAN.md Stage 6 - see the block that fills it
+            let notLaunching: Ship[] = [];
+            let notSetAA: Ship[] = [];//available Adaptive Armor points remaining!
+            let notSetFC: Ship[] = [];//available BFCP points remaining for Hyach!
+            let powerSurplus: Ship[] = [];//power surplus
 
-            for (let ship in myShips) {
+            for (const ship of myShips) {
 
-                if (!myShips[ship].flight) {
+                if (!ship.flight) {
 
                     //loop at systems looking for overloading reactor(s)
-                    for (let syst in myShips[ship].systems) {
-                        if (myShips[ship].systems[syst].name == "reactor") {
-                            for (let pow in myShips[ship].systems[syst].power) {
-                                if (myShips[ship].systems[syst].power[pow].turn == window.gamedata.turn && myShips[ship].systems[syst].power[pow].type == 2) {
-                                    selfDestructing.push(myShips[ship]);
+                    for (let syst in ship.systems) {
+                        if (getSystemAt(ship, syst).name == "reactor") {
+                            for (let pow in getSystemAt(ship, syst).power) {
+                                if (itemAt(getSystemAt(ship, syst).power, pow).turn == window.gamedata.turn && itemAt(getSystemAt(ship, syst).power, pow).type == 2) {
+                                    selfDestructing.push(ship);
                                 }
                             }
-                        } else if (myShips[ship].systems[syst].name == "jumpEngine") {
+                        } else if (getSystemAt(ship, syst).name == "jumpEngine") {
                             //HYPERSPACE_IMPROVEMENTS_PLAN.md 5 (Stage H4): a boost may be EXTRA CHARGING, which is no jump.
-                            let jumpSystem = myShips[ship].systems[syst];
+                            let jumpSystem = getSystemAt(ship, syst);
                             if (typeof jumpSystem.isJumpBoost === 'function') {
-                                if (jumpSystem.isJumpBoost()) jumping.push(myShips[ship]);
+                                if (jumpSystem.isJumpBoost()) jumping.push(ship);
                             } else {
-                                for (let pow in myShips[ship].systems[syst].power) {
-                                    if (myShips[ship].systems[syst].power[pow].turn == window.gamedata.turn && myShips[ship].systems[syst].power[pow].type == 2) {
-                                        jumping.push(myShips[ship]);
+                                for (let pow in getSystemAt(ship, syst).power) {
+                                    if (itemAt(getSystemAt(ship, syst).power, pow).turn == window.gamedata.turn && itemAt(getSystemAt(ship, syst).power, pow).type == 2) {
+                                        jumping.push(ship);
                                     }
                                 }
                             }
-                        } else if (myShips[ship].systems[syst].name == "adaptiveArmorController") {
-                            if (!window.shipManager.systems.isDestroyed(myShips[ship], myShips[ship].systems[syst])
-                                && myShips[ship].systems[syst].canIncreaseAnything(myShips[ship])) {
-                                notSetAA.push(myShips[ship]);
+                        } else if (getSystemAt(ship, syst).name == "adaptiveArmorController") {
+                            if (!window.shipManager.systems.isDestroyed(ship, getSystemAt(ship, syst))
+                                && getSystemAt(ship, syst).canIncreaseAnything(ship)) {
+                                notSetAA.push(ship);
                             }
-                        } else if (myShips[ship].systems[syst].name == "hyachComputer") {
+                        } else if (getSystemAt(ship, syst).name == "hyachComputer") {
                             //OFFICERS_PLAN.md Stage 26: the one point an Expert Software Engineer lets the player hold to the Firing phase is no oversight
-                            if (myShips[ship].systems[syst].canIncreaseAnything()
-                                && !(window.officers && window.officers.bfcpHeldBack(myShips[ship], myShips[ship].systems[syst]))) {
-                                notSetFC.push(myShips[ship]);
+                            if (getSystemAt(ship, syst).canIncreaseAnything()
+                                && !(window.officers && window.officers.bfcpHeldBack(ship, getSystemAt(ship, syst)))) {
+                                notSetFC.push(ship);
                             }
                         }
                     }
@@ -1227,47 +1227,47 @@ return {
                     /* ⭐ STAGE H5 - AND THE BLUE EXIT A SHIP CAME OUT THROUGH, which it now holds exactly
                        as it would an entrance (getVortexHeldBy stays entrance-only by design, so the
                        exit is asked beside it). Let go, it closes tonight and takes any next wave with it. */
-                    let heldVortex = window.shipManager.movement.getVortexHeldBy(myShips[ship])
-                        || window.shipManager.movement.getMaintainableExitHeldBy(myShips[ship]);
+                    let heldVortex = window.shipManager.movement.getVortexHeldBy(ship)
+                        || window.shipManager.movement.getMaintainableExitHeldBy(ship);
                     if (heldVortex) {
-                        let jumpEngine = window.shipManager.systems.getSystemByName(myShips[ship], "jumpEngine");
+                        let jumpEngine = window.shipManager.systems.getSystemByName(ship, "jumpEngine");
                         let maintaining = jumpEngine && typeof jumpEngine.isMaintainingVortex === 'function'
                             && jumpEngine.isMaintainingVortex();
-                        if (!maintaining) vortexClosing.push(myShips[ship]);
+                        if (!maintaining) vortexClosing.push(ship);
                     }
 
-                    if (window.shipManager.isDisabled(myShips[ship])) {
+                    if (window.shipManager.isDisabled(ship)) {
                         continue;
                     }
 
                     //checking for power surplus
-                    if (window.shipManager.power.getReactorPower(myShips[ship], window.shipManager.systems.getSystemByName(myShips[ship], "reactor") as ShipSystem) > 0) { // TYPE-ODDITY: legacy assumes every ship has one (a null would throw)
-                        powerSurplus.push(myShips[ship]);
+                    if (window.shipManager.power.getReactorPower(ship, window.shipManager.systems.getSystemByName(ship, "reactor") as ShipSystem) > 0) { // TYPE-ODDITY: legacy assumes every ship has one (a null would throw)
+                        powerSurplus.push(ship);
                     }
 
                     if (window.gamedata.turn == 1) {
-                        if (myShips[ship].EW.length == 0) {
-                            hasNoEW.push(myShips[ship]);
+                        if (ship.EW.length == 0) {
+                            hasNoEW.push(ship);
                         }
                     } else if (window.gamedata.turn > 1) {
                         let hasEW = 0;
-                        for (let entry in myShips[ship].EW) {
-                            let ew = myShips[ship].EW[entry];
+                        for (let entry in ship.EW) {
+                            let ew = itemAt(ship.EW, entry);
                             if (ew.turn == window.gamedata.turn && ew.type != "DEW") {
                                 hasEW = 1;
                                 break;
                             }
                         }
                         if (hasEW == 0) {
-                            hasNoEW.push(myShips[ship]);
+                            hasNoEW.push(ship);
                         };
                     }
 
                     //check for ballistic launch
                     let fired = 0;
                     let hasReadyLaunchers = false;
-                    for (let i = 0; i < myShips[ship].systems.length; i++) {
-                        let currWeapon = myShips[ship].systems[i];
+                    for (let i = 0; i < getSystemArray(ship).length; i++) {
+                        let currWeapon = getSystemAt(ship, i) as Weapon; // any system, read as a weapon (the checks pick the weapons)
                         /* The Jump Engine is a BALLISTIC hex-target weapon (JUMP_POINTS_PLAN.md
                            section 3.1) but it is not a launcher, and "you have not assigned any
                            ballistic launch" is not advice about it - every jump-capable hull in
@@ -1279,15 +1279,15 @@ return {
                                 fired = 1;
                                 break;
                             }
-                            if (window.weaponManager.isLoaded(currWeapon) && (!window.shipManager.systems.isDestroyed(myShips[ship], currWeapon))
-                                && (!window.weaponManager.checkOutOfAmmo(myShips[ship], currWeapon, true)) //check for ammo (if relevant - GTS
+                            if (window.weaponManager.isLoaded(currWeapon) && (!window.shipManager.systems.isDestroyed(ship, currWeapon))
+                                && (!window.weaponManager.checkOutOfAmmo(ship, currWeapon, true)) //check for ammo (if relevant - GTS
                             ) { //non-ballistic weapon ready to fire
                                 hasReadyLaunchers = true;
                             }
                         }
                     }
                     if ((fired == 0) && hasReadyLaunchers) { //no missile launch was declared, and there are ready launchers
-                        notLaunching.push(myShips[ship]);
+                        notLaunching.push(ship);
                     }
                 } else { //fighter flight
                     //check for ballistic launch
@@ -1295,11 +1295,11 @@ return {
                     let fired = 0;
                     let didNotSetAA = false;
                     let hasReadyLaunchers = false;
-                    for (let i = 0; i < myShips[ship].systems.length; i++) {
-                        if (typeof myShips[ship].systems[i] != "undefined") {
-                            for (let j = 0; j < myShips[ship].systems[i].systems.length; j++) {
-                                if (typeof myShips[ship].systems[i].systems[j] != "undefined") {
-                                    let currWeapon = myShips[ship].systems[i].systems[j];
+                    for (let i = 0; i < getSystemArray(ship).length; i++) {
+                        if (typeof getSystemAt(ship, i) != "undefined") {
+                            for (let j = 0; j < getSystemArray(getSystemAt(ship, i)).length; j++) {
+                                if (typeof getSystemAt(getSystemAt(ship, i), j) != "undefined") {
+                                    let currWeapon = getSystemAt(getSystemAt(ship, i), j) as Weapon; // a craft's system, read as a weapon (the checks pick the weapons)
                                     if ((fired == 0) && currWeapon.ballistic) { //only ballistic weapons are of interest now
                                         if (currWeapon.fireOrders.length > 0) {
                                             fired = 1;
@@ -1309,15 +1309,15 @@ return {
                                         if (weaponManager.isLoaded(currWeapon) ){ //ballistic weapon ready to fire
                                             hasReadyLaunchers = true;
                                         }*/
-                                        if (window.weaponManager.isLoaded(currWeapon) && (!window.shipManager.systems.isDestroyed(myShips[ship], myShips[ship].systems[i]))
-                                            && (!window.weaponManager.checkOutOfAmmo(myShips[ship], currWeapon, true)) //check for ammo (if relevant
+                                        if (window.weaponManager.isLoaded(currWeapon) && (!window.shipManager.systems.isDestroyed(ship, getSystemAt(ship, i)))
+                                            && (!window.weaponManager.checkOutOfAmmo(ship, currWeapon, true)) //check for ammo (if relevant
                                         ) { //non-ballistic weapon ready to fire
                                             hasReadyLaunchers = true;
                                         }
                                     } else if (currWeapon.name == "adaptiveArmorController") {
                                         //skip destroyed fighters - their unlocked AA can never be allocated
-                                        if (!window.shipManager.systems.isDestroyed(myShips[ship], myShips[ship].systems[i])
-                                            && currWeapon.canIncreaseAnything(myShips[ship])) {
+                                        if (!window.shipManager.systems.isDestroyed(ship, getSystemAt(ship, i))
+                                            && currWeapon.canIncreaseAnything(ship)) {
                                             didNotSetAA = true;
                                         }
                                     }
@@ -1326,10 +1326,10 @@ return {
                         }
                     }
                     if ((fired == 0) && hasReadyLaunchers) { //no missile launch was declared, and there are ready launchers
-                        notLaunching.push(myShips[ship]);
+                        notLaunching.push(ship);
                     }
                     if (didNotSetAA) { //available Adaptive Armor has not been set
-                        notSetAA.push(myShips[ship]);
+                        notSetAA.push(ship);
                     }
                 }
             }
@@ -1352,9 +1352,9 @@ return {
             if (selfDestructing.length > 0) {
                 html += "You have ordering following ships to SELF DESTRUCT: ";
                 html += "<br>";
-                for (let ship in selfDestructing) {
-                    //html += selfDestructing[ship].name + " (" + selfDestructing[ship].shipClass + ")";
-                    html += window.gamedata.shipNameSpan(selfDestructing[ship]);
+                for (const ship of selfDestructing) {
+                    //html += ship.name + " (" + ship.shipClass + ")";
+                    html += window.gamedata.shipNameSpan(ship);
                     html += "<br>";
                 }
                 html += "<br>";
@@ -1362,9 +1362,9 @@ return {
             if (jumping.length > 0) {
                 html += "You have ordering following ships to JUMP TO HYPERSPACE: ";
                 html += "<br>";
-                for (let ship in jumping) {
-                    //html += jumping[ship].name + " (" + jumping[ship].shipClass + ")";
-                    html += window.gamedata.shipNameSpan(jumping[ship]);
+                for (const ship of jumping) {
+                    //html += ship.name + " (" + ship.shipClass + ")";
+                    html += window.gamedata.shipNameSpan(ship);
                     html += "<br>";
                 }
                 html += "<br>";
@@ -1372,8 +1372,8 @@ return {
             if (vortexClosing.length > 0) {
                 html += "The JUMP POINTS held by the following ships will CLOSE at the end of this turn: ";
                 html += "<br>";
-                for (let ship in vortexClosing) {
-                    html += window.gamedata.shipNameSpan(vortexClosing[ship]);
+                for (const ship of vortexClosing) {
+                    html += window.gamedata.shipNameSpan(ship);
                     html += "<br>";
                 }
                 html += "<br>";
@@ -1410,7 +1410,7 @@ return {
             if (hasNoEW.length > 0) {
                 // New check to see if Scanner exists / has positive output before giving warning - DK 01/25
                 for (let i = hasNoEW.length - 1; i >= 0; i--) {
-                    let ship = hasNoEW[i];
+                    let ship = hasNoEW[i] as Ship; // i in range
                     const scanners = window.shipManager.systems.getScannerList(ship, true);
 
                     // Check if all scanners for this ship are either destroyed or have output <= 0
@@ -1429,9 +1429,9 @@ return {
                 if (hasNoEW.length > 0) {
                     html += "You have not assigned any EW for the following ships: ";
                     html += "<br>";
-                    for (let ship in hasNoEW) {
-                        //html += hasNoEW[ship].name + " (" + hasNoEW[ship].shipClass + ")";
-                        html += window.gamedata.shipNameSpan(hasNoEW[ship]);
+                    for (const ship of hasNoEW) {
+                        //html += ship.name + " (" + ship.shipClass + ")";
+                        html += window.gamedata.shipNameSpan(ship);
                         html += "<br>";
                     }
                     html += "<br>";
@@ -1440,9 +1440,9 @@ return {
             if (notLaunching.length > 0) {
                 html += "You have not assigned any ballistic launch for the following ships: ";
                 html += "<br>";
-                for (let ship in notLaunching) {
-                    //html += notLaunching[ship].name + " (" + notLaunching[ship].shipClass + ")";
-                    html += window.gamedata.shipNameSpan(notLaunching[ship]);
+                for (const ship of notLaunching) {
+                    //html += ship.name + " (" + ship.shipClass + ")";
+                    html += window.gamedata.shipNameSpan(ship);
                     html += "<br>";
                 }
                 html += "<br>";
@@ -1450,9 +1450,9 @@ return {
             if (notSetAA.length > 0) {
                 html += "You have not assigned available AA points for the following units: ";
                 html += "<br>";
-                for (let ship in notSetAA) {
-                    //html += notSetAA[ship].name + " (" + notSetAA[ship].shipClass + ")";
-                    html += window.gamedata.shipNameSpan(notSetAA[ship]);
+                for (const ship of notSetAA) {
+                    //html += ship.name + " (" + ship.shipClass + ")";
+                    html += window.gamedata.shipNameSpan(ship);
                     html += "<br>";
                 }
                 html += "<br>";
@@ -1460,9 +1460,9 @@ return {
             if (notSetFC.length > 0) {
                 html += "You have not assigned available BFCP points for the following units: ";
                 html += "<br>";
-                for (let ship in notSetFC) {
-                    //html += notSetFC[ship].name + " (" + notSetFC[ship].shipClass + ")";
-                    html += window.gamedata.shipNameSpan(notSetFC[ship]);
+                for (const ship of notSetFC) {
+                    //html += ship.name + " (" + ship.shipClass + ")";
+                    html += window.gamedata.shipNameSpan(ship);
                     html += "<br>";
                 }
                 html += "<br>";
@@ -1470,11 +1470,11 @@ return {
             if (powerSurplus.length > 0) {
                 html += "The following ships have unassigned Power reserves: ";
                 html += "<br>";
-                for (let ship in powerSurplus) {
+                for (const ship of powerSurplus) {
                     //show actual surplus, too - like: Surplusser (PowerShip) - <10>
-                    let surplusVal = window.shipManager.power.getReactorPower(powerSurplus[ship], window.shipManager.systems.getSystemByName(powerSurplus[ship], "reactor") as ShipSystem); // TYPE-ODDITY: legacy assumes every ship has one (a null would throw)
-                    //html += powerSurplus[ship].name + " (" + powerSurplus[ship].shipClass + "): <b>&#60;" + surplusVal + '&#62;</b>';
-                    html += window.gamedata.shipNameSpan(powerSurplus[ship], powerSurplus[ship].name + ' (' + powerSurplus[ship].shipClass + '): <b>&#60;' + surplusVal + '&#62;</b>');
+                    let surplusVal = window.shipManager.power.getReactorPower(ship, window.shipManager.systems.getSystemByName(ship, "reactor") as ShipSystem); // TYPE-ODDITY: legacy assumes every ship has one (a null would throw)
+                    //html += ship.name + " (" + ship.shipClass + "): <b>&#60;" + surplusVal + '&#62;</b>';
+                    html += window.gamedata.shipNameSpan(ship, ship.name + ' (' + ship.shipClass + '): <b>&#60;' + surplusVal + '&#62;</b>');
                     html += "<br>";
                 }
                 html += "<br>";
@@ -1488,9 +1488,9 @@ return {
                brought a find, which stops the commit so the player can react to the mine. */
             if (window.mineSweep && !window.mineSweep.readyToCommit(function () { window.gamedata.onCommitClicked(e); })) return;
 
-            let zeroSpeedShips: Any[] = [];
-            let leavingBattle: Any[] = [];
-            let extendingTurn: Any[] = [];
+            let zeroSpeedShips: Ship[] = [];
+            let leavingBattle: Ship[] = [];
+            let extendingTurn: Ship[] = [];
             let activeShips = window.gamedata.getActiveShips();
             let html = '';
 
@@ -1519,8 +1519,8 @@ return {
                 html += "<br>";
                 html += "The following units will LEAVE THE BATTLE through a jump point: <br>";
 
-                for (let k in leavingBattle) {
-                    html += window.gamedata.shipNameSpan(leavingBattle[k], leavingBattle[k].name) + '<br>';
+                for (const k of leavingBattle) {
+                    html += window.gamedata.shipNameSpan(k, k.name) + '<br>';
                 }
             }
 
@@ -1528,8 +1528,8 @@ return {
                 html += "<br>";
                 html += "The following ships are beginning an EXTENDED TURN, which must be completed at the start of next turn's movement: <br>";
 
-                for (let x in extendingTurn) {
-                    html += window.gamedata.shipNameSpan(extendingTurn[x], extendingTurn[x].name) + '<br>';
+                for (const x of extendingTurn) {
+                    html += window.gamedata.shipNameSpan(x, x.name) + '<br>';
                 }
             }
 
@@ -1537,8 +1537,8 @@ return {
                 html += "<br>";
                 html += "The following ships can still move: <br>";
 
-                for (let j in zeroSpeedShips) {
-                    let movingShip = zeroSpeedShips[j];
+                for (const j of zeroSpeedShips) {
+                    let movingShip = j;
                     html += window.gamedata.shipNameSpan(movingShip, movingShip.name) + '<br>';
                 }
             }
@@ -1565,7 +1565,7 @@ return {
 
             //CHECK for NO PRE FIRE            
         } else if (window.gamedata.gamephase == 5) {
-            let myShips: Any[] = [];
+            let myShips: Ship[] = [];
 
             for (const ship of window.gamedata.ships || []) {
                 if (ship.userid == window.gamedata.thisplayer) {
@@ -1578,16 +1578,16 @@ return {
                 }
             }
 
-            let hasNoFO: Any[] = [];
-            let hasSplitFO: Any[] = [];
+            let hasNoFO: Ship[] = [];
+            let hasSplitFO: Ship[] = [];
 
-            for (let ship in myShips) {
+            for (const ship of myShips) {
                 let fired = 0;
                 let hasReadyGuns = false;
                 let hasShotsLeft = false; //For split shot weapons that might not have used al their shots.
-                if (!myShips[ship].flight) {
-                    for (let i = 0; i < myShips[ship].systems.length; i++) {
-                        let currWeapon = myShips[ship].systems[i];
+                if (!ship.flight) {
+                    for (let i = 0; i < getSystemArray(ship).length; i++) {
+                        let currWeapon = getSystemAt(ship, i) as Weapon; // any system, read as a weapon (the checks pick the weapons)
                         if (currWeapon.preFires) {
                             if (!currWeapon.ballistic && currWeapon.weapon && (currWeapon.displayName != "Ramming Attack")) { //ballistic weapons ore of no interest now
                                 if (currWeapon.fireOrders.length > 0) {
@@ -1597,8 +1597,8 @@ return {
                                     }
                                     break;
                                 }
-                                if (window.weaponManager.isLoaded(currWeapon) && (!window.shipManager.systems.isDestroyed(myShips[ship], currWeapon))
-                                    && (!window.weaponManager.checkOutOfAmmo(myShips[ship], currWeapon, true)) //check for ammo (if relevant - GTS
+                                if (window.weaponManager.isLoaded(currWeapon) && (!window.shipManager.systems.isDestroyed(ship, currWeapon))
+                                    && (!window.weaponManager.checkOutOfAmmo(ship, currWeapon, true)) //check for ammo (if relevant - GTS
                                 ) { //non-ballistic weapon ready to fire
                                     hasReadyGuns = true;
                                 }
@@ -1606,25 +1606,25 @@ return {
                         }
                     }
                     if ((fired == 0) && hasReadyGuns) { //no gun was fired, and there are ready guns
-                        hasNoFO.push(myShips[ship]);
+                        hasNoFO.push(ship);
                     }
                     if (hasShotsLeft) { //Some shots used, but not all.
-                        hasSplitFO.push(myShips[ship]);
+                        hasSplitFO.push(ship);
                     }
-                } else if (myShips[ship].flight) {
-                    for (let i = 0; i < myShips[ship].systems.length; i++) {
-                        if (typeof myShips[ship].systems[i] != "undefined") {
-                            for (let j = 0; j < myShips[ship].systems[i].systems.length; j++) {
-                                if (typeof myShips[ship].systems[i].systems[j] != "undefined") {
-                                    let currWeapon = myShips[ship].systems[i].systems[j];
+                } else if (ship.flight) {
+                    for (let i = 0; i < getSystemArray(ship).length; i++) {
+                        if (typeof getSystemAt(ship, i) != "undefined") {
+                            for (let j = 0; j < getSystemArray(getSystemAt(ship, i)).length; j++) {
+                                if (typeof getSystemAt(getSystemAt(ship, i), j) != "undefined") {
+                                    let currWeapon = getSystemAt(getSystemAt(ship, i), j) as Weapon; // a craft's system, read as a weapon (the checks pick the weapons)
                                     if (currWeapon.preFires) {
                                         if (!currWeapon.ballistic && currWeapon.weapon && (currWeapon.displayName != "Ramming Attack")) { //ballistic weapons ore of no interest now
                                             if (currWeapon.fireOrders.length > 0) {
                                                 fired = 1;
                                                 break;
                                             }
-                                            if (window.weaponManager.isLoaded(currWeapon) && (!window.shipManager.systems.isDestroyed(myShips[ship], myShips[ship].systems[i]))
-                                                && (!window.weaponManager.checkOutOfAmmo(myShips[ship], currWeapon, true)) //check for ammo (if relevant											
+                                            if (window.weaponManager.isLoaded(currWeapon) && (!window.shipManager.systems.isDestroyed(ship, getSystemAt(ship, i)))
+                                                && (!window.weaponManager.checkOutOfAmmo(ship, currWeapon, true)) //check for ammo (if relevant											
                                             ) { //non-ballistic weapon ready to fire
                                                 hasReadyGuns = true;
                                             }
@@ -1635,7 +1635,7 @@ return {
                         }
                     }
                     if ((fired == 0) && hasReadyGuns) { //no gun was fired, and there are ready guns
-                        hasNoFO.push(myShips[ship]);
+                        hasNoFO.push(ship);
                     }
                 }
             }
@@ -1647,9 +1647,9 @@ return {
                 if (hasNoFO.length > 0) {
                     html += "You have not assigned any pre-fire orders for the following ships: ";
                     html += "<br>";
-                    for (let ship in hasNoFO) {
-                        //html += hasNoFO[ship].name + " (" + hasNoFO[ship].shipClass + ")";
-                        html += window.gamedata.shipNameSpan(hasNoFO[ship]);
+                    for (const ship of hasNoFO) {
+                        //html += ship.name + " (" + ship.shipClass + ")";
+                        html += window.gamedata.shipNameSpan(ship);
                         html += "<br>";
                     }
                 }
@@ -1657,16 +1657,16 @@ return {
                     html += "<br>";
                     html += "The following ships have weapons with unused shots: ";
                     html += "<br>";
-                    for (let ship in hasSplitFO) {
-                        //html += hasSplitFO[ship].name + " (" + hasSplitFO[ship].shipClass + ")";
-                        html += window.gamedata.shipNameSpan(hasSplitFO[ship]);
+                    for (const ship of hasSplitFO) {
+                        //html += ship.name + " (" + ship.shipClass + ")";
+                        html += window.gamedata.shipNameSpan(ship);
                         html += "<br>";
                     }
                 }
                 window.confirm.confirm(html + '<br><span class="commit-confirm-q">Are you sure you wish to COMMIT YOUR PRE-FIRE ORDERS?</span>', window.gamedata.doCommit);
             }
         } else if (window.gamedata.gamephase == 3) {
-            let myShips: Any[] = [];
+            let myShips: Ship[] = [];
 
             for (const ship of window.gamedata.ships || []) {
                 if (ship.userid == window.gamedata.thisplayer) {
@@ -1682,24 +1682,24 @@ return {
                 }
             }
 
-            let hasNoFO: Any[] = [];
-            let hasSplitFO: Any[] = [];
-            let notLaunchedFighters: Any[] = []; //carriers with unlaunched non-shuttle fighters + launch capacity
+            let hasNoFO: Ship[] = [];
+            let hasSplitFO: Ship[] = [];
+            let notLaunchedFighters: Ship[] = []; //carriers with unlaunched non-shuttle fighters + launch capacity
 
-            for (let ship in myShips) {
+            for (const ship of myShips) {
                 let fired = 0;
                 let hasReadyGuns = false;
                 let hasShotsLeft = false; //For split shot weapons that might not have used al their shots.
 
                 //Warn if this carrier still has launchable fighters (NOT default
                 //shuttles) sitting in a hangar with launch capacity left this turn.
-                if (window.gamedata.shipHasUnlaunchedFighters(myShips[ship])) {
-                    notLaunchedFighters.push(myShips[ship]);
+                if (window.gamedata.shipHasUnlaunchedFighters(ship)) {
+                    notLaunchedFighters.push(ship);
                 }
 
-                if (!myShips[ship].flight) {
-                    for (let i = 0; i < myShips[ship].systems.length; i++) {
-                        let currWeapon = myShips[ship].systems[i];
+                if (!ship.flight) {
+                    for (let i = 0; i < getSystemArray(ship).length; i++) {
+                        let currWeapon = getSystemAt(ship, i) as Weapon; // any system, read as a weapon (the checks pick the weapons)
                         if (currWeapon.preFires) continue;
                         if (!currWeapon.ballistic && currWeapon.weapon && (currWeapon.displayName != "Ramming Attack")) { //ballistic weapons ore of no interest now
                             if (currWeapon.fireOrders.length > 0) {
@@ -1709,32 +1709,32 @@ return {
                                 }
                                 break;
                             }
-                            if (window.weaponManager.isLoaded(currWeapon) && (!window.shipManager.systems.isDestroyed(myShips[ship], currWeapon))
-                                && (!window.weaponManager.checkOutOfAmmo(myShips[ship], currWeapon, true)) //check for ammo (if relevant - GTS
+                            if (window.weaponManager.isLoaded(currWeapon) && (!window.shipManager.systems.isDestroyed(ship, currWeapon))
+                                && (!window.weaponManager.checkOutOfAmmo(ship, currWeapon, true)) //check for ammo (if relevant - GTS
                             ) { //non-ballistic weapon ready to fire
                                 hasReadyGuns = true;
                             }
                         }
                     }
                     if ((fired == 0) && hasReadyGuns) { //no gun was fired, and there are ready guns
-                        hasNoFO.push(myShips[ship]);
+                        hasNoFO.push(ship);
                     }
                     if (hasShotsLeft) { //Some shots used, but not all.
-                        hasSplitFO.push(myShips[ship]);
+                        hasSplitFO.push(ship);
                     }
-                } else if (myShips[ship].flight) {
-                    for (let i = 0; i < myShips[ship].systems.length; i++) {
-                        if (typeof myShips[ship].systems[i] != "undefined") {
-                            for (let j = 0; j < myShips[ship].systems[i].systems.length; j++) {
-                                if (typeof myShips[ship].systems[i].systems[j] != "undefined") {
-                                    let currWeapon = myShips[ship].systems[i].systems[j];
+                } else if (ship.flight) {
+                    for (let i = 0; i < getSystemArray(ship).length; i++) {
+                        if (typeof getSystemAt(ship, i) != "undefined") {
+                            for (let j = 0; j < getSystemArray(getSystemAt(ship, i)).length; j++) {
+                                if (typeof getSystemAt(getSystemAt(ship, i), j) != "undefined") {
+                                    let currWeapon = getSystemAt(getSystemAt(ship, i), j) as Weapon; // a craft's system, read as a weapon (the checks pick the weapons)
                                     if (!currWeapon.ballistic && currWeapon.weapon && (currWeapon.displayName != "Ramming Attack")) { //ballistic weapons ore of no interest now
                                         if (currWeapon.fireOrders.length > 0) {
                                             fired = 1;
                                             break;
                                         }
-                                        if (window.weaponManager.isLoaded(currWeapon) && (!window.shipManager.systems.isDestroyed(myShips[ship], myShips[ship].systems[i]))
-                                            && (!window.weaponManager.checkOutOfAmmo(myShips[ship], currWeapon, true)) //check for ammo (if relevant											
+                                        if (window.weaponManager.isLoaded(currWeapon) && (!window.shipManager.systems.isDestroyed(ship, getSystemAt(ship, i)))
+                                            && (!window.weaponManager.checkOutOfAmmo(ship, currWeapon, true)) //check for ammo (if relevant											
                                         ) { //non-ballistic weapon ready to fire
                                             hasReadyGuns = true;
                                         }
@@ -1744,7 +1744,7 @@ return {
                         }
                     }
                     if ((fired == 0) && hasReadyGuns) { //no gun was fired, and there are ready guns
-                        hasNoFO.push(myShips[ship]);
+                        hasNoFO.push(ship);
                     }
                     window.UI.shipMovement.hide();  //To hide combat pivot UI again on commit clicked                  
                 }
@@ -1761,9 +1761,9 @@ return {
                 if (hasNoFO.length > 0) {
                     html += "You have not assigned any fire orders for the following ships: ";
                     html += "<br>";
-                    for (let ship in hasNoFO) {
-                        //html += hasNoFO[ship].name + " (" + hasNoFO[ship].shipClass + ")";
-                        html += window.gamedata.shipNameSpan(hasNoFO[ship]);
+                    for (const ship of hasNoFO) {
+                        //html += ship.name + " (" + ship.shipClass + ")";
+                        html += window.gamedata.shipNameSpan(ship);
                         html += "<br>";
                     }
                 }
@@ -1771,9 +1771,9 @@ return {
                     html += "<br>";
                     html += "The following ships have weapons with unused shots: ";
                     html += "<br>";
-                    for (let ship in hasSplitFO) {
-                        //html += hasSplitFO[ship].name + " (" + hasSplitFO[ship].shipClass + ")";
-                        html += window.gamedata.shipNameSpan(hasSplitFO[ship]);
+                    for (const ship of hasSplitFO) {
+                        //html += ship.name + " (" + ship.shipClass + ")";
+                        html += window.gamedata.shipNameSpan(ship);
                         html += "<br>";
                     }
                 }
@@ -1784,8 +1784,8 @@ return {
                     html += '<span style="color:#58c7e6; ">';
                     html += "The following ships have not launched fighters:";
                     html += '</span><br>';
-                    for (let ship in notLaunchedFighters) {
-                        html += window.gamedata.shipNameSpan(notLaunchedFighters[ship]);
+                    for (const ship of notLaunchedFighters) {
+                        html += window.gamedata.shipNameSpan(ship);
                         html += "<br>";
                     }
                 }
@@ -1879,7 +1879,7 @@ return {
                     myDeployingCarriers.push(carrier);
                 }
 
-                let mustDockFlights: Any[] = [];
+                let mustDockFlights: Ship[] = [];
                 for (let hi = 0; hi < hangarDeployCandidates.length; hi++) {
                     let hdFlight = hangarDeployCandidates[hi];
                     for (let ci = 0; ci < myDeployingCarriers.length; ci++) {
@@ -1888,7 +1888,7 @@ return {
                         //Otherwise this would block the commit over a berth the flight can't use.
                         if (window.shipManager.getTurnDeployed(myDeployingCarriers[ci] as Ship) !== window.shipManager.getTurnDeployed(hdFlight as Ship)) continue; // index reads in range
                         if (window.DeploymentDock.eligibleHangarsForFlight(myDeployingCarriers[ci], hdFlight).length > 0) {
-                            mustDockFlights.push(hdFlight);
+                            mustDockFlights.push(hdFlight as Ship); // hi < length
                             break;
                         }
                     }
@@ -1897,7 +1897,7 @@ return {
                 if (mustDockFlights.length > 0) {
                     let hangarDeployError = "The following flights must be deployed inside a Hangar:<br>";
                     for (let mi = 0; mi < mustDockFlights.length; mi++) {
-                        hangarDeployError += window.gamedata.shipNameSpan(mustDockFlights[mi], '- ' + mustDockFlights[mi].name) + '<br>';
+                        hangarDeployError += window.gamedata.shipNameSpan(mustDockFlights[mi] as Ship, '- ' + (mustDockFlights[mi] as Ship).name) /* mi < length */ + '<br>';
                     }
                     hangarDeployError += "<br>Dock them into a carrier's hangar before committing your orders.";
                     window.confirm.error(hangarDeployError, function () { });
@@ -1996,7 +1996,7 @@ return {
                 return false;
             }
 
-            let myShips: Any[] = [];
+            let myShips: Ship[] = [];
 
             for (const ship of window.gamedata.ships || []) {
                 if (ship.userid == window.gamedata.thisplayer) {
@@ -2010,20 +2010,20 @@ return {
             }
 
             //ammo usage check - AmmoMagazine equipped units
-            let ammoMagazineError: Any[] = [];
-            for (let shipID in myShips) { //actually this will check for fighters, too
-                let currShip = myShips[shipID];
+            let ammoMagazineError: Ship[] = [];
+            for (const shipID of myShips) { //actually this will check for fighters, too
+                let currShip = shipID;
                 if (!currShip.flight) { //actual ship - check for every magazine on board!			
-                    for (let i in currShip.systems) if (currShip.systems[i].name == 'ammoMagazine') {
-                        let currMagazine = currShip.systems[i];
+                    for (let i in currShip.systems) if (getSystemAt(currShip, i).name == 'ammoMagazine') {
+                        let currMagazine = getSystemAt(currShip, i);
                         let checkResult = currMagazine.doVerifyAmmoUsage(currShip);
                         if (!checkResult) ammoMagazineError.push(currShip);
                     }
                 } else { //fighter flight - check for every fighter separately!
                     let flightCheckResult = true;
-                    for (let j in currShip.systems) for (let i in currShip.systems[j].systems) if (currShip.systems[j].systems[i].name == 'ammoMagazine') {
-                        let currMagazine = currShip.systems[j].systems[i];
-                        let checkResult = currMagazine.doVerifyAmmoUsageFighter(currShip.systems[j]);
+                    for (let j in currShip.systems) for (let i in getSystemAt(currShip, j).systems) if (getSystemAt(getSystemAt(currShip, j), i).name == 'ammoMagazine') {
+                        let currMagazine = getSystemAt(getSystemAt(currShip, j), i);
+                        let checkResult = currMagazine.doVerifyAmmoUsageFighter(getSystemAt(currShip, j));
                         if (!checkResult) flightCheckResult = false;
                     }
                     if (!flightCheckResult) ammoMagazineError.push(currShip); //at least one fighter uses nonexisting ammo
@@ -2032,42 +2032,42 @@ return {
 
 
             //EW correctness check
-            let EWIncorrect: Any[] = []; //too many EW points set
-            let EWRestrictedIncorrect: Any[] = [];//RestrictedEW critical circumvented
-            let EWLCVIncorrect: Any[] = [];//LCV set too many EW to tasks other than OEW
-            for (let shipID in myShips) {
+            let EWIncorrect: Ship[] = []; //too many EW points set
+            let EWRestrictedIncorrect: Ship[] = [];//RestrictedEW critical circumvented
+            let EWLCVIncorrect: Ship[] = [];//LCV set too many EW to tasks other than OEW
+            for (const shipID of myShips) {
                 /* ⭐ WALKERS OF SIGMA-957 (WALKERS_OF_SIGMA_PLAN.md 3.11, Stage 12): a Mapmaker's
                    unspent flight EW has to become DEW at the commit exactly as a ship's does -
                    and the gate that stopped that was HERE, at the call site, not only inside
                    convertUnusedToDEW. The other two checks stay ship-only: checkRestrictedEW is
                    about a C&C critical no flight can have, and checkLCVSensors about an LCV
                    trait no flight carries. */
-                if (myShips[shipID].flight) {
-                    if (window.ew.isFlightEwPool(myShips[shipID])) {
-                        if (window.ew.convertUnusedToDEW(myShips[shipID]) != true) {
-                            EWIncorrect.push(myShips[shipID]);
+                if (shipID.flight) {
+                    if (window.ew.isFlightEwPool(shipID)) {
+                        if (window.ew.convertUnusedToDEW(shipID) != true) {
+                            EWIncorrect.push(shipID);
                         }
                     }
                     continue;
                 }
 
-                if (window.ew.convertUnusedToDEW(myShips[shipID]) != true) {
-                    EWIncorrect.push(myShips[shipID]);
+                if (window.ew.convertUnusedToDEW(shipID) != true) {
+                    EWIncorrect.push(shipID);
                 }
-                if (window.ew.checkRestrictedEW(myShips[shipID]) != true) {
-                    EWRestrictedIncorrect.push(myShips[shipID]);
+                if (window.ew.checkRestrictedEW(shipID) != true) {
+                    EWRestrictedIncorrect.push(shipID);
                 }
-                if (window.ew.checkLCVSensors(myShips[shipID]) != true) {
-                    EWLCVIncorrect.push(myShips[shipID]);
+                if (window.ew.checkLCVSensors(shipID) != true) {
+                    EWLCVIncorrect.push(shipID);
                 }
             }
 
 
             //Derelict ship firing check (for Initial phase - ballistics only - assuming direct fire weapons all require power...
-            let derelictFiring: Any[] = []; //too many EW points set
-            for (let shipID in myShips) {
-                if (!myShips[shipID].flight) if (window.shipManager.power.isPowerless(myShips[shipID])) if (window.weaponManager.shipHasFiringOrder(myShips[shipID])) {
-                    derelictFiring.push(myShips[shipID]);
+            let derelictFiring: Ship[] = []; //too many EW points set
+            for (const shipID of myShips) {
+                if (!shipID.flight) if (window.shipManager.power.isPowerless(shipID)) if (window.weaponManager.shipHasFiringOrder(shipID)) {
+                    derelictFiring.push(shipID);
                 }
             }
 
@@ -2075,27 +2075,27 @@ return {
             let errorText = '';
             if (EWIncorrect.length > 0) {
                 errorText += "The following ships have too many EW points set:<br>";
-                for (let shipID in EWIncorrect) {
-                    //errorText += EWIncorrect[shipID].name + " (" + EWIncorrect[shipID].shipClass + ")";
-                    errorText += window.gamedata.shipNameSpan(EWIncorrect[shipID]);
+                for (const shipID of EWIncorrect) {
+                    //errorText += shipID.name + " (" + shipID.shipClass + ")";
+                    errorText += window.gamedata.shipNameSpan(shipID);
                     errorText += "<br>";
                 }
                 errorText += "<br>";
             }
             if (EWRestrictedIncorrect.length > 0) {
                 errorText += "The following ships have too many EW points set:<br>";
-                for (let shipID in EWRestrictedIncorrect) {
-                    //errorText += EWRestrictedIncorrect[shipID].name + " (" + EWRestrictedIncorrect[shipID].shipClass + ")";
-                    errorText += window.gamedata.shipNameSpan(EWRestrictedIncorrect[shipID]);
+                for (const shipID of EWRestrictedIncorrect) {
+                    //errorText += shipID.name + " (" + shipID.shipClass + ")";
+                    errorText += window.gamedata.shipNameSpan(shipID);
                     errorText += "<br>";
                 }
                 errorText += "<br>";
             }
             if (EWLCVIncorrect.length > 0) {
                 errorText += "The following LCVs have too many EW points set on non-OEW:<br>";
-                for (let shipID in EWLCVIncorrect) {
-                    //errorText += EWLCVIncorrect[shipID].name + " (" + EWLCVIncorrect[shipID].shipClass + ")";
-                    errorText += window.gamedata.shipNameSpan(EWLCVIncorrect[shipID]);
+                for (const shipID of EWLCVIncorrect) {
+                    //errorText += shipID.name + " (" + shipID.shipClass + ")";
+                    errorText += window.gamedata.shipNameSpan(shipID);
                     errorText += "<br>";
                 }
                 errorText += "<br>";
@@ -2104,9 +2104,9 @@ return {
 
             if (ammoMagazineError.length > 0) {
                 errorText += "The following units are trying to launch more ordnance than available (see Ammunition Magazine):<br>";
-                for (let shipID in ammoMagazineError) {
-                    //errorText += ammoMagazineError[shipID].name + " (" + ammoMagazineError[shipID].shipClass + ")";
-                    errorText += window.gamedata.shipNameSpan(ammoMagazineError[shipID]);
+                for (const shipID of ammoMagazineError) {
+                    //errorText += shipID.name + " (" + shipID.shipClass + ")";
+                    errorText += window.gamedata.shipNameSpan(shipID);
                     errorText += "<br>";
                 }
                 errorText += "<br>";
@@ -2114,9 +2114,9 @@ return {
 
             if (derelictFiring.length > 0) {
                 errorText += "The following units are derelict and should be considered shut down - cancel all firing orders:<br>";
-                for (let shipID in derelictFiring) {
-                    //errorText += derelictFiring[shipID].name + " (" + derelictFiring[shipID].shipClass + ")";
-                    errorText += window.gamedata.shipNameSpan(derelictFiring[shipID]);
+                for (const shipID of derelictFiring) {
+                    //errorText += shipID.name + " (" + shipID.shipClass + ")";
+                    errorText += window.gamedata.shipNameSpan(shipID);
                     errorText += "<br>";
                 }
                 errorText += "<br>";
@@ -2217,7 +2217,7 @@ return {
 
             //check ammo magazine, there miiight be ammo weapons in Pre-Firing?		
             //ammo usage check - AmmoMagazine equipped units
-            let myShips: Any[] = [];
+            let myShips: Ship[] = [];
             for (const ship of window.gamedata.ships || []) {
                 if (ship.userid == window.gamedata.thisplayer) {
                     if (!window.shipManager.isDestroyed(ship) && !window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) {
@@ -2228,21 +2228,21 @@ return {
                     }
                 }
             }
-            let ammoMagazineError: Any[] = [];
-            for (let shipID in myShips) { //actually this will check for fighters, too
-                let currShip = myShips[shipID];
+            let ammoMagazineError: Ship[] = [];
+            for (const shipID of myShips) { //actually this will check for fighters, too
+                let currShip = shipID;
                 //check for every magazine on board!
-                for (let i in currShip.systems) if (currShip.systems[i].name == 'ammoMagazine') {
-                    let currMagazine = currShip.systems[i];
+                for (let i in currShip.systems) if (getSystemAt(currShip, i).name == 'ammoMagazine') {
+                    let currMagazine = getSystemAt(currShip, i);
                     let checkResult = currMagazine.doVerifyAmmoUsage(currShip);
                     if (!checkResult) ammoMagazineError.push(currShip);
                 }
             }
             if (ammoMagazineError.length > 0) {
                 let ammoMagError = "The following units are trying to fire more ordnance than available (see Ammunition Magazine):<br>";
-                for (let shipID in ammoMagazineError) {
-                    //ammoMagError += ammoMagazineError[shipID].name + " (" + ammoMagazineError[shipID].shipClass + ")";
-                    ammoMagError += window.gamedata.shipNameSpan(ammoMagazineError[shipID]);
+                for (const shipID of ammoMagazineError) {
+                    //ammoMagError += shipID.name + " (" + shipID.shipClass + ")";
+                    ammoMagError += window.gamedata.shipNameSpan(shipID);
                     ammoMagError += "<br>";
                 }
                 ammoMagError += "You need to reduce number of shots (or change mode) before you can commit the turn.";
@@ -2300,7 +2300,7 @@ return {
 
             //check ammo magazine		
             //ammo usage check - AmmoMagazine equipped units
-            let myShips: Any[] = [];
+            let myShips: Ship[] = [];
             for (const ship of window.gamedata.ships || []) {
                 if (ship.userid == window.gamedata.thisplayer) {
                     if (!window.shipManager.isDestroyed(ship) && !window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) {
@@ -2311,21 +2311,21 @@ return {
                     }
                 }
             }
-            let ammoMagazineError: Any[] = [];
-            for (let shipID in myShips) { //actually this will check for fighters, too
-                let currShip = myShips[shipID];
+            let ammoMagazineError: Ship[] = [];
+            for (const shipID of myShips) { //actually this will check for fighters, too
+                let currShip = shipID;
                 //check for every magazine on board!
-                for (let i in currShip.systems) if (currShip.systems[i].name == 'ammoMagazine') {
-                    let currMagazine = currShip.systems[i];
+                for (let i in currShip.systems) if (getSystemAt(currShip, i).name == 'ammoMagazine') {
+                    let currMagazine = getSystemAt(currShip, i);
                     let checkResult = currMagazine.doVerifyAmmoUsage(currShip);
                     if (!checkResult) ammoMagazineError.push(currShip);
                 }
             }
             if (ammoMagazineError.length > 0) {
                 let ammoMagError = "The following units are trying to fire more ordnance than available (see Ammunition Magazine):<br>";
-                for (let shipID in ammoMagazineError) {
-                    //ammoMagError += ammoMagazineError[shipID].name + " (" + ammoMagazineError[shipID].shipClass + ")";
-                    ammoMagError += window.gamedata.shipNameSpan(ammoMagazineError[shipID]);
+                for (const shipID of ammoMagazineError) {
+                    //ammoMagError += shipID.name + " (" + shipID.shipClass + ")";
+                    ammoMagError += window.gamedata.shipNameSpan(shipID);
                     ammoMagError += "<br>";
                 }
                 ammoMagError += "You need to reduce number of shots (or change mode) before you can commit the turn.";

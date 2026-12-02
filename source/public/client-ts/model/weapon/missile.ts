@@ -192,7 +192,7 @@ export function createMissileClasses(target: Window) {
         	return true;
         }
 
-        doVerifyAmmoUsage(currShip: Any) { //verify whether desired ammo usage is sustainable by rounds actually present in magazine
+        override doVerifyAmmoUsage(currShip: Any) { //verify whether desired ammo usage is sustainable by rounds actually present in magazine
             let toReturn = true;
             let totalAmmoRequired = 0;
             this.ammoUseArray = [];
@@ -241,7 +241,7 @@ export function createMissileClasses(target: Window) {
             return toReturn;
         }
 
-        doVerifyAmmoUsageFighter(currFighter: Any) { //verify whether desired ammo usage is sustainable by rounds actually present in magazine
+        override doVerifyAmmoUsageFighter(currFighter: Any) { //verify whether desired ammo usage is sustainable by rounds actually present in magazine
             let toReturn = true;
             let totalAmmoRequired = 0;
             this.ammoUseArray = [];

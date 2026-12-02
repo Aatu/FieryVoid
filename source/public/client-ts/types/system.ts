@@ -397,6 +397,9 @@ export type DraftState = Record<string, Any>; // values are whatever the class's
 export interface ShipSystemMethods {
     applyDraftState(state: DraftState | null | undefined, phase?: number): void;
     canActivate(): boolean;
+    doVerifyAmmoUsage(currShip: Ship): boolean; // AmmoMagazine only; gamedata calls it behind a name check
+    doVerifyAmmoUsageFighter(currFighter: ShipSystem): boolean; // AmmoMagazine only (a flight's craft); likewise
+    canIncreaseAnything(ship?: Ship): boolean; // AdaptiveArmorController (takes the ship) / HyachComputer only; gamedata calls it behind a name check
     checkSelfInterceptSystem(): boolean;
     doIndividualNotesTransfer(): boolean | undefined; // most return true/false; 7 fall off the end (undefined)
     doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem | null | undefined): FireOrder[] | FireOrder | undefined; // TYPE-ODDITY: BallisticTorpedo / TrekPhotonTorpMultiKelly return one order, not an array; weaponManager wraps it
