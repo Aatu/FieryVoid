@@ -7,15 +7,18 @@ import { legacyPrototype } from '../legacyCompat';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
+/** The old mouse-wheel events: DOMMouseScroll's `detail`, mousewheel's non-standard `wheelDelta`, the IE flags. */
+type LegacyWheelEvent = WheelEvent & { wheelDelta: number; cancel?: boolean };
+
 class Zooming {
-    declare wheeltimer: Any;
+    declare wheeltimer: number | null; // only ever null
     declare wheelzoom: number;
     declare zoominprogress: boolean;
     declare zoom: number;
-    declare zoomTarget: Any;
-    declare element: Any;
+    declare zoomTarget: number | null;
+    declare element: JQuery<HTMLElement>; // TYPE-ODDITY: null until init sets it
     // Never set (see the header).
-    declare dispatcher: Any;
+    declare dispatcher: { dispatch(event: { name: string; zoom: number; oldZoom: number }): void };
 
     constructor() {
         this.wheeltimer = null;
@@ -24,14 +27,14 @@ class Zooming {
         this.zoom = 1;
         this.zoomTarget = null;
 
-        this.element = null;
+        this.element = null as unknown as JQuery<HTMLElement>; // see the field
     }
 
     getCurrentZoom(): number {
         return this.zoom;
     }
 
-    init(element: Any): void {
+    init(element: JQuery<HTMLElement>): void {
         this.element = element;
         this.bindEvent(element);
         this.animate();
@@ -49,15 +52,15 @@ class Zooming {
         }
     }
 
-    mouseWheel(e: Any): boolean {
-        e = e ? e : window.event;
+    mouseWheel(e: LegacyWheelEvent): boolean {
+        e = e ? e : window.event as LegacyWheelEvent;
         const wheelData = e.detail ? e.detail * -1 : e.wheelDelta / 40;
 
         let step = 0;
         if (wheelData < 0) step = -1; else step = 1;
 
-        const offsetLeft = this.element[0].offsetLeft;
-        const offsetTop = this.element[0].offsetTop;
+        const offsetLeft = (this.element[0] as HTMLElement).offsetLeft; // TYPE-ODDITY: throws on an empty set, as legacy
+        const offsetTop = (this.element[0] as HTMLElement).offsetTop;
 
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const x = e.pageX - offsetLeft;
@@ -98,11 +101,11 @@ class Zooming {
         });
     }
 
-    bindEvent(element: Any): void {
+    bindEvent(element: Any): void { // TYPE-ODDITY: a jQuery object, reassigned to its DOM element
         element = element.get(0);
 
         const o = this;
-        const callback = function callback(event: Any) {
+        const callback = function callback(event: LegacyWheelEvent) {
             o.mouseWheel.call(o, event);
         };
 
@@ -112,8 +115,8 @@ class Zooming {
         }
     }
 
-    cancelEvent(e: Any): boolean {
-        e = e ? e : window.event;
+    cancelEvent(e: LegacyWheelEvent): boolean {
+        e = e ? e : window.event as LegacyWheelEvent;
         if (e.stopPropagation) e.stopPropagation();
         if (e.preventDefault) e.preventDefault();
         e.cancelBubble = true;

@@ -1236,7 +1236,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         let shotOff: Record<string, Record<string, number>> = {}; //shipId -> location -> earliest time a fire animation shows it destroyed
         this.animations.forEach(function (animation) {
             if (typeof animation.getSectionLosses !== 'function') return;
-            animation.getSectionLosses().forEach(function (loss: SectionLoss) {
+            (animation.getSectionLosses() as SectionLoss[]).forEach(function (loss: SectionLoss) { // TYPE-ODDITY: SystemDestroyedEffect types shipId / location unknown; ids and locations here
                 let times = shotOff[loss.shipId] || (shotOff[loss.shipId] = {});
                 if (times[loss.location] === undefined || loss.time < (times[loss.location] as number)) times[loss.location] = loss.time;
             });

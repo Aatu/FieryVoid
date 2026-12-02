@@ -5,7 +5,7 @@
 // is the factory body. Constructor functions, NOT classes, with assigned (enumerable) prototype methods: later legacy
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
-import type { ShipSystemData, WeaponData } from '../../types/system';
+import type { FighterData, ShipSystemData, WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
@@ -190,7 +190,7 @@ export function createDefensiveClasses(target: Window) {
     }
     //what ShipIcon.showWeaponArc draws a shield's wedge on hover for. An ordinary shield gets it from its static
     //blueprint; this one is built from its own game payload (plan D6), which does not carry it.
-    (KirishiacAdvGravShield.prototype as Any).defensiveSystem = true;
+    (KirishiacAdvGravShield.prototype as ShipSystem & { defensiveSystem?: boolean }).defensiveSystem = true;
     legacyPrototype(KirishiacAdvGravShield, ['constructor', 'defensiveSystem']);
 
     class ShieldGenerator extends target.ShipSystem {
@@ -397,7 +397,7 @@ export function createDefensiveClasses(target: Window) {
         //Called from systemFactory.js (initializeOnLoad) so the flight's thrust/tooltip update on page load.
         override initializationUpdate() {
         	let ship = this.ship;
-        	let flight = window.gamedata.getShip((ship as Any).flightid);//Need to convert to full ship info.
+        	let flight = window.gamedata.getShip((ship as unknown as FighterData).flightid);//Need to convert to full ship info. TYPE-ODDITY: a craft system's ship is its craft
 
         	if (this.active) {
         		this.outputDisplay = "OFF"; //shield dropped
@@ -436,9 +436,9 @@ export function createDefensiveClasses(target: Window) {
         }
 
         //Set the dropped state on every FtrGravShield in the flight (flight-wide toggle, like FtrPetals).
-        setFlightDropped(dropped: Any) {
+        setFlightDropped(dropped: boolean) {
         	let ship = this.ship;
-        	let flight = window.gamedata.getShip((ship as Any).flightid);//Need to convert to full ship info.
+        	let flight = window.gamedata.getShip((ship as unknown as FighterData).flightid); // see initializationUpdate//Need to convert to full ship info.
         	if (flight) {
         		for (let i in flight.systems) {
         			let system = getSystemAt(flight, i); //The fighter
@@ -454,7 +454,7 @@ export function createDefensiveClasses(target: Window) {
         	}
         }
 
-        override doIndividualNotesTransfer(): Any {
+        override doIndividualNotesTransfer(): Any { // TYPE-ODDITY: returns undefined where the base returns false
         	if (window.gamedata.gamephase == 1) {
         		let active = this.active; //Was dropped this turn.
         		this.individualNotesTransfer = Array();
@@ -562,7 +562,7 @@ export function createDefensiveClasses(target: Window) {
         	return !!this.getGenerator();
         }
 
-        doIncrease(amount: Any) {
+        doIncrease(amount?: number) {
         	let generator = this.getGenerator();
         	if (!generator) return;
 
@@ -570,11 +570,11 @@ export function createDefensiveClasses(target: Window) {
         	if (increment <= 0) return;
 
         	this.currentHealth += increment;
-        	(generator as Any).storedCapacity -= increment;
+        	(generator as { storedCapacity: number }).storedCapacity -= increment;
         	this.outputDisplay = this.currentHealth;
         }
 
-        doDecrease(amount: Any) {
+        doDecrease(amount?: number) {
         	let generator = this.getGenerator();
         	if (!generator) return;
 
@@ -582,7 +582,7 @@ export function createDefensiveClasses(target: Window) {
         	if (decrement <= 0) return;
 
         	this.currentHealth -= decrement;
-        	(generator as Any).storedCapacity += decrement;
+        	(generator as { storedCapacity: number }).storedCapacity += decrement;
         	this.outputDisplay = this.currentHealth === 0 ? '-' : this.currentHealth;
         }
 
@@ -662,7 +662,7 @@ export function createDefensiveClasses(target: Window) {
         				const remainingOutput = baseOutput - usedOutput;
 
         				// Count Thought Shields on this ship
-        				const ownShields = (thisShip.systems as Any).filter((s: Any) => s instanceof ThoughtShield).length;
+        				const ownShields = (thisShip.systems as Any).filter((s: ShipSystem) => s instanceof ThoughtShield).length; // TYPE-ODDITY: systems filtered as an array
 
         				if (ownShields > 0) {
         					defenceMod = Math.floor(remainingOutput / ownShields);

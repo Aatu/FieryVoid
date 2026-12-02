@@ -8,9 +8,10 @@
 import { legacyPrototype } from '../../legacyCompat';
 import type { Ship } from '../../model/ship';
 import type { ShipIconContainer } from '../icon/ShipIconContainer';
+import type { ShipIcon } from '../icon/ShipIcon';
+import type { GameData } from '../../types/gamedata';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
+
 
 // Clamp to the range HTMLMediaElement.playbackRate accepts across browsers
 // (values outside ~[0.0625, 16] throw or are ignored). Our replay speeds
@@ -34,18 +35,28 @@ export function applyReplayPlaybackRate(audio: HTMLAudioElement | null | undefin
 // keep-names wrapper can't put one back.
 Object.defineProperty(applyReplayPlaybackRate, 'name', { value: '' });
 
+/** What a strategy holds and drives: Animations, the particle emitter container, and ad hoc
+ *  {update, cleanUp, getDuration, render} records (ReplayAnimationStrategy.animateSectionLoss). */
+export interface StrategyAnimation {
+    update(gameData?: unknown): void;
+    render(now?: number, total?: number, last?: number, delta?: number, zoom?: unknown, back?: unknown, paused?: unknown): void;
+    cleanUp(...args: unknown[]): void;
+    getDuration?(): number;
+    getSectionLosses?(): { shipId: unknown; location: unknown; time: number }[]; // AllWeaponFireAgainstShipAnimation
+}
+
 export class AnimationStrategy {
     declare shipIconContainer: ShipIconContainer;
-    declare turn: Any;
+    declare turn: number;
     declare lastAnimationTime: number;
     declare totalAnimationTime: number;
     declare currentDeltaTime: number;
-    declare animations: Any[];
+    declare animations: StrategyAnimation[];
     declare paused: boolean;
     declare goingBack: boolean;
     declare speedMultiplier: number;
 
-    constructor(shipIcons?: Any, turn?: Any) {
+    constructor(shipIcons?: ShipIconContainer, turn?: number) {
         this.shipIconContainer = null as unknown as ShipIconContainer; // TYPE-ODDITY: null for a moment: the constructor sets it a few lines on
         this.turn = 0;
         this.lastAnimationTime = 0;
@@ -53,8 +64,8 @@ export class AnimationStrategy {
         this.currentDeltaTime = 0;
         this.animations = [];
         this.paused = true;
-        this.shipIconContainer = shipIcons;
-        this.turn = turn;
+        this.shipIconContainer = shipIcons as ShipIconContainer; // TYPE-ODDITY: undefined from ReplayAnimationStrategy's super(), which sets both after
+        this.turn = turn as number;
         this.goingBack = false;
         // Replay fast-forward / rewind: scales how fast totalAnimationTime
         // advances each frame. 1 = normal speed. Applied to the already
@@ -69,7 +80,7 @@ export class AnimationStrategy {
         return this;
     }
 
-    update(gameData: Any): this {
+    update(gameData: GameData): this {
 
         this.animations.forEach(function (animation) {
             animation.update(gameData);
@@ -79,7 +90,7 @@ export class AnimationStrategy {
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    stop(gameData: Any): void {
+    stop(gameData?: GameData): void {
 
         this.lastAnimationTime = 0;
         this.totalAnimationTime = 0;
@@ -134,7 +145,7 @@ export class AnimationStrategy {
     }
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    deactivate(scene?: Any): this {
+    deactivate(scene?: unknown): this {
         return this;
     }
 
@@ -143,7 +154,7 @@ export class AnimationStrategy {
         return this;
     }
 
-    render(_coordinateConverter: Any, _scene: Any, zoom: Any): void {
+    render(_coordinateConverter: unknown, _scene: unknown, zoom: number): void {
         updateDeltaTime.call(this, this.paused);
         updateTotalAnimationTime.call(this, this.paused);
         // Publish the rate sounds should play at this frame. Effects only fire
@@ -159,13 +170,13 @@ export class AnimationStrategy {
         this.shipIconContainer.positionAndFaceAllIcons();
     }
 
-    positionAndFaceIcon(icon: Any): void {
+    positionAndFaceIcon(icon: ShipIcon): void {
         icon.positionAndFaceIcon();
     }
 
     // ⚠️ The filter compares each animation with ITSELF, so it removes every animation, not just
     // `toRemove` (see TYPESCRIPT_CLIENT_REFACTOR.md). Ported as it behaves.
-    removeAnimation(toRemove: Any): void {
+    removeAnimation(toRemove: StrategyAnimation & { deactivate(): void }): void {
         this.animations = this.animations.filter(function (animation) {
             // eslint-disable-next-line no-self-compare
             return animation !== animation;
