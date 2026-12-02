@@ -13,7 +13,7 @@ import { firstElement, firstOf, getFighters, getSystemArray, itemAt, valuesOf } 
 import type { ShipLevelRow } from '../types/officers';
 import type { EnhancementOption } from '../types/enhancements';
 import type { LoadFleetOptions } from '../ajaxInterface';
-import type { HangarLaunchOrder, HangarUsageEntry } from '../types/system';
+import type { DockedShipRecord, HangarLaunchOrder, HangarUsageEntry } from '../types/system';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -63,6 +63,11 @@ interface HangarLaunchRow {
     $splitChk?: JQuery<HTMLElement> | null; // anonymous rows that may split
     lastVal?: number; // last value the budget accepted (updateBudgets)
     $why?: JQuery<HTMLElement>; // bay-conflict note, added by refitBayConflicts
+}
+/** One free LCV rail the LCV dock dialogs offer (lcvDock, lcvDeployDockCarrierPicker). */
+interface LcvRailChoice {
+    carrier: Ship;
+    rail: ShipSystem;
 }
 /** hangarLaunchNoSplit's anonymous-stash rows before they are built: one per phpclass in a bay. */
 interface HangarAnonStash {
@@ -2893,7 +2898,7 @@ return {
         // ONE choice per FREE rail (flattened across eligible carriers), so the
         // player picks the exact rail rather than letting the dialog auto-pick the
         // carrier's first free one.
-        let choices: Any[] = [];   // { carrier, rail }
+        let choices: LcvRailChoice[] = [];
         carriers.forEach(function (c) {
             c.rails.forEach(function (rail) { choices.push({ carrier: c.ship, rail: rail }); });
         });
@@ -2904,7 +2909,7 @@ return {
         }
         if (choices.length === 0) { e.remove(); return; }
 
-        let rowChecks: Any[] = [];   // { $chk, choice }
+        let rowChecks: { $chk: JQuery<HTMLElement>; choice: LcvRailChoice }[] = [];
         choices.forEach(function (choice) {
             let isQueued = !!(queued && choice.rail.id === queued.rail.id);
             // "Carrier — LCV Rail <Location> N" so each row identifies both ship and
@@ -2993,7 +2998,7 @@ return {
         // (e.g. the player chose Starboard via the LCV's own dock menu). Such an
         // LCV is PINNED to that rail — the recover dialog must not re-assign it to
         // a different rail greedily (that's the "shows on Forward 1" bug).
-        let pinnedRailByLcv: Any = {};   // lcvId → railId
+        let pinnedRailByLcv: Record<number, number> = {};   // lcvId → railId
         rails.forEach(function (rail: ShipSystem) {
             if (!Array.isArray(rail.pendingLcvDockOrders)) return;
             rail.pendingLcvDockOrders.forEach(function (o) {
@@ -3021,7 +3026,7 @@ return {
         let $capRow = window.$('<div class="multi-value-row hangarCapacityHeader" style="font-style:normal;"></div>');
         container.append($capRow);
 
-        let checks: Any[] = [];   // { lcv, lcvId, $chk }
+        let checks: { lcv: Ship; lcvId: number; $chk: JQuery<HTMLElement> }[] = [];
         function railLabel(rail: ShipSystem, idx: number) {
             //Location-keyed ("LCV Rail Forward 1" …), shared across all LCV dialogs.
             return window.lcvRailLabel(carrier, rail);
@@ -3046,7 +3051,7 @@ return {
             let overflow = unpinnedChecked > freeIds.length;
 
             //Pinned rails are "filled" only while their own LCV stays checked.
-            let pinnedFill: Any = {};
+            let pinnedFill: Record<number, boolean> = {};
             checks.forEach(function (c) {
                 let pid = pinnedRailByLcv[c.lcvId];
                 if (pid != null && c.$chk.is(':checked')) pinnedFill[pid] = true;
@@ -3171,7 +3176,7 @@ return {
         // Centred section header.
         window.$('<div class="multi-value-row" style="justify-content:center;"><span class="hangar-section-name">LCV Rails</span></div>').appendTo(container);
 
-        let rowData: Any[] = [];
+        let rowData: { $chk: JQuery<HTMLElement>; rail: ShipSystem; lcvId: number | null }[] = [];
         rails.forEach(function (rail: ShipSystem, i) {
             let lcvId = rail.lcvDocked && rail.lcvDocked.shipId ? parseInt(rail.lcvDocked.shipId, 10) : null;
             let lcv = lcvId ? window.gamedata.getShip(lcvId) : null;
@@ -3231,7 +3236,7 @@ return {
 
         window.$('<div class="multi-value-row" style="justify-content:center;"><span class="hangar-section-name">LCV Rails</span></div>').appendTo(container);
 
-        let rowData: Any[] = [];
+        let rowData: { $chk: JQuery<HTMLElement>; rail: ShipSystem; lcv: Ship | null }[] = [];
         rails.forEach(function (rail: ShipSystem) {
             let lcvId = parseInt(firstOf(rail.pendingLcvDeployStartOrders).shipId, 10);
             let lcv = lcvId ? window.gamedata.getShip(lcvId) : null;
@@ -3385,7 +3390,7 @@ return {
     // exclusive. Unchecking the queued one un-declares the dock.
     bayShipDock: function bayShipDock(ship: Ship) {
         if (!ship || typeof window.findEligibleBaysForShipDock !== 'function') return;
-        let choices: Any[] = [];   // { carrier, bay }
+        let choices: { carrier: Ship; bay: ShipSystem }[] = [];
         window.findEligibleBaysForShipDock(ship).forEach(function (c) {
             c.bays.forEach(function (bay) { choices.push({ carrier: c.ship, bay: bay }); });
         });
@@ -3411,7 +3416,7 @@ return {
         }
         let container = window.$('<div class="multi-value-container"></div>').insertAfter(e.find('.multi-value-header'));
 
-        let rowChecks: Any[] = [];
+        let rowChecks: { $chk: JQuery<HTMLElement>; choice: { carrier: Ship; bay: ShipSystem } }[] = [];
         choices.forEach(function (choice) {
             let free = window.bayFreeBoxesForShips(choice.carrier, choice.bay, ship.id);
             let row = window.$('<div class="multi-value-row" style="justify-content:center; gap:8px;"></div>');
@@ -3568,7 +3573,7 @@ return {
         opts = opts || {};
         let noop: BayShipSection = { count: 0, commit: function () {}, hasOverflow: function () { return null; }, selectedBayIds: function () { return {}; }, refit: function () {} };
         if (!carrier || !Array.isArray(carrier.systems) || typeof window.bayLaunchableShips !== 'function') return noop;
-        let rows: Any[] = [];
+        let rows: { bay: ShipSystem; entry: DockedShipRecord }[] = [];
         carrier.systems.forEach(function (bay) {
             if (!window.HangarShared.isDockingBaySys(bay)) return;
             window.bayLaunchableShips(carrier, bay).forEach(function (entry) { rows.push({ bay: bay, entry: entry }); });
@@ -3617,7 +3622,7 @@ return {
             let s = window.gamedata.getShip(shipId);
             let boxes = parseInt(r.entry.boxes || 0, 10);
             let pre = Array.isArray(r.bay.pendingBayShipLaunchOrders)
-                && r.bay.pendingBayShipLaunchOrders.some(function (o: Any) { return parseInt(o.shipId, 10) === shipId; });
+                && r.bay.pendingBayShipLaunchOrders.some(function (o) { return parseInt(o.shipId, 10) === shipId; });
             let row = window.$('<div class="multi-value-row" style="justify-content:center; gap:8px;"></div>');
             let $chk = window.$('<input type="checkbox" class="lcvLaunchCheck">');
             if (pre) $chk.prop('checked', true);
@@ -3688,12 +3693,12 @@ return {
     appendBayShipDeployDockSection: function appendBayShipDeployDockSection(container: JQuery<HTMLElement>, carrier: Ship): DialogSection {
         let noop: DialogSection = { count: 0, commit: function () {} };
         if (!carrier || !Array.isArray(carrier.systems)) return noop;
-        let rows: Any[] = [];
+        let rows: { ship: Ship; boxes: number; $chk: JQuery<HTMLElement> }[] = [];
         carrier.systems.forEach(function (bay: ShipSystem) {
             if (!window.HangarShared.isDockingBaySys(bay) || !Array.isArray(bay.pendingBayShipDeployStartOrders)) return;
             bay.pendingBayShipDeployStartOrders.forEach(function (o) {
                 let s = window.gamedata.getShip(o.shipId);
-                if (s) rows.push({ ship: s, boxes: parseInt(o.boxes || 0, 10) });
+                if (s) rows.push({ ship: s, boxes: parseInt(o.boxes || 0, 10) } as { ship: Ship; boxes: number; $chk: JQuery<HTMLElement> }); // TYPE-ODDITY: pushed without $chk, which the row loop below sets before anything reads it
             });
         });
         if (rows.length === 0) return noop;
@@ -3887,7 +3892,7 @@ return {
             if (hangar.isRail || hangar.name === 'fighterRail') { railSeen++; return (railTotal > 1) ? ('Fighter Rail ' + railSeen) : 'Fighter Rail'; }
             let prefix = locationPrefixFor(hangar.location);
             prefixSeen[prefix] = (prefixSeen[prefix] || 0) + 1;
-            return (prefixCounts[prefix] as number) > 1 ? (prefix + ' Hangar ' + prefixSeen[prefix]) : (prefix + ' Hangar'); // undefined (compares false) for a prefix only catapults have
+            return (prefixCounts[prefix] as number) > 1 ? (prefix + ' Hangar ' + prefixSeen[prefix]) : (prefix + ' Hangar'); // TYPE-ODDITY: undefined (compares false) for a prefix only catapults have
         }
 
         // ----- Per-hangar sections: capacity header + docked-flight rows +
@@ -5670,7 +5675,7 @@ return {
         if (typeof window.isLCVRailSystem !== 'function') return;
 
         // Flatten to one choice per free rail across all eligible carriers.
-        let choices: Any[] = [];   // { carrier, rail }
+        let choices: LcvRailChoice[] = [];
         carriers.forEach(function (entry) {
             let carrier = entry.ship;
             window.DeploymentDock.freeLcvDeployRails(carrier, lcv.id).forEach(function (rail) {
@@ -5684,7 +5689,7 @@ return {
         let container = window.$('<div class="multi-value-container"></div>').insertAfter(e.find('.multi-value-header'));
         //$('<div class="multi-value-row"><span class="multi-value-label" style="font-style:normal;">Pick which LCV rail to dock onto.</span></div>').appendTo(container);
 
-        let rowChecks: Any[] = [];   // { $chk, choice }
+        let rowChecks: { $chk: JQuery<HTMLElement>; choice: LcvRailChoice }[] = [];
         choices.forEach(function (choice, idx) {
             //"Carrier — LCV Rail <Location> N" (window.lcvRailLabel — shared label).
             let railName = window.lcvRailLabel(choice.carrier, choice.rail);
