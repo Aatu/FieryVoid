@@ -73,7 +73,8 @@ function makeFixture(spec: Spec) {
     let rid = 1000;
 
     const row = (type: string, t: Any, pos: Any, facing: Any, heading: Any, speed: Any, extra: Any = {}): Any => ({
-        id: R.chance(0.6) ? rid++ : -1, type, position: { q: pos.q, r: pos.r }, xOffset: R.pick([0, 0, 0, 3]), yOffset: R.pick([0, 0, 0, -2]),
+        // An unsaved row's id is -1, sometimes 0 (hasCommittedJumpOut's `> 0`).
+        id: R.chance(0.6) ? rid++ : rid % 7 === 0 ? 0 : -1, type, position: { q: pos.q, r: pos.r }, xOffset: R.pick([0, 0, 0, 3]), yOffset: R.pick([0, 0, 0, -2]),
         facing, heading, speed, animating: false, animated: true, animationtics: 0,
         requiredThrust: [null, null, null, null, null], assignedThrust: [], commit: true, preturn: false, at_initiative: R.int(1, 5),
         turn: t, forced: false, value: 0, ...extra
@@ -254,7 +255,8 @@ function makeFixture(spec: Spec) {
         });
     }
     return {
-        ships, units, all: [...ships, ...units],
+        // Every third seed lists the vortices first (a loop that skips the board's first unit must show).
+        ships, units, all: spec.seed % 3 === 0 ? [...units, ...ships] : [...ships, ...units],
         game: { turn, thisplayer: R.pick([1, 2]), gamephase: 2, rules: {} }
     };
 }

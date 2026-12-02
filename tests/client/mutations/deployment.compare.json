@@ -59,7 +59,7 @@
       "file": "source/public/client-ts/renderer/phaseStrategy/DeploymentPhaseStrategy.ts",
       "old": "if (icon.team != team && icon.available >= gamedata.turn) {",
       "new": "if (icon.team != team && icon.available > gamedata.turn) {",
-      "note": "the same change on the ALLIED line is missed in both modes: the fixture never shows an allied box (getPlayerSlot answers the ally slot itself) - a scenario gap, not a boundary-mode one"
+      "note": "the allied line's twin is its own entry below (test gap closed by slot 4)"
     },
     {
       "label": "a legacy-drive rider docked aboard is not flagged forcedDeployDock",
@@ -128,6 +128,14 @@
           "all": true
         }
       ]
+    },
+    {
+      "label": "allied boxes shown only from the turn after they open",
+      "kind": "bug",
+      "file": "source/public/client-ts/renderer/phaseStrategy/DeploymentPhaseStrategy.ts",
+      "old": "icon.playerid != gamedata.thisplayer && icon.available >= gamedata.turn) {",
+      "new": "icon.playerid != gamedata.thisplayer && icon.available > gamedata.turn) {",
+      "note": "test gap 2: caught once slot 4 (another ally, opening this turn) was added; getPlayerSlot answers slot 3 itself"
     }
   ]
 }

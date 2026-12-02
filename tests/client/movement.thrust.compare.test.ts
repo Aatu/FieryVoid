@@ -390,6 +390,14 @@ function runSteps(M: Any, fx: Fixture, spec: Spec, env: Env, G: Any) {
         for (const args of [[], [null], [undefined, undefined], [{}], [bare()], [bare(), true], [oneRow(), { id: 1, name: 'x', direction: '2', criticals: [] }],
             [oneRow(), 'main', true, true], [[1, null, '2', -1]], ['port'], [3], [{ type: 'extendTurnLeft', value: '{"any":1,"rear":2,"side":3}' }]]) step(m, args, true);
     }
+    // A FirstThrustIgnored thruster with 1-3 points assigned this turn: unassigning from 1 leaves exactly 0, from 2 exactly 1 (`already - step == 1`).
+    for (const n of [1, 2, 3]) {
+        const ship = {
+            movement: [{ type: 'move', turn: T, commit: false, requiredThrust: [null, null, null, null, null], assignedThrust: [undefined, n], speed: 2, facing: 0, heading: 0, position: { q: 0, r: 0 } }],
+            systems: [{ id: 1, name: 'thruster', direction: 1, output: 3, criticals: [{ phpclass: 'FirstThrustIgnored', turn: T }] }], attached: {}
+        };
+        step('unAssignThrust', [ship, ship.systems[0]], true);
+    }
 
     const readShip = (ship: Any, rowP: number) => {
         for (const m of ['getRemainingEngineThrust', 'hasNegativeThrust', 'getFullEngineThrust', 'getRemainingMovement', 'getUsedMovement', 'getSpeed', 'getLastCommitedMove',

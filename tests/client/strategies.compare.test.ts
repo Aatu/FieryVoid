@@ -35,9 +35,11 @@ function stubs(log: unknown[]) {
         isMyorMyTeamShip: (s: Any) => s.team === 1
     };
     const id = (x: Any) => (x && typeof x === 'object' ? (x.id ?? x.shipId ?? '?') : x);
+    // A game position (the camera's target) is recorded as its coordinates, not as '?'.
+    const point = (x: Any) => (typeof x.x === 'number' && typeof x.y === 'number' && x.id === undefined ? { x: +x.x.toFixed(4), y: +x.y.toFixed(4) } : id(x));
     const rec = (kind: string) => function (this: Any, ...args: unknown[]) {
         this.kind = kind;
-        this.rec = args.map((a) => (a && typeof a === 'object' && !Array.isArray(a) ? (a as Any).__summary ?? id(a) : a));
+        this.rec = args.map((a) => (a && typeof a === 'object' && !Array.isArray(a) ? (a as Any).__summary ?? point(a) : a));
         log.push(['new', kind, ...this.rec]);
     };
     const base = (kind: string, duration: (self: Any, args: unknown[]) => number, extra: (self: Any, args: unknown[]) => void = () => {}) => {
@@ -140,8 +142,10 @@ function fleet() {
                 { id: 403, turn: TURN, type: 'ballistic', weaponid: 9, targetid: -1, x: '4', y: '5' }, { id: 404, turn: TURN, type: 'normal', weaponid: 9, targetid: 2, resolved: false },
                 { id: 405, turn: TURN, type: 'normal', weaponid: 9, targetid: 2, terrainReturn: true }, { id: 406, turn: TURN - 1, type: 'normal', weaponid: 9, targetid: 2 },
                 { id: 407, turn: TURN, type: 'prefiring', weaponid: 9, targetid: 2 }, { id: 408, turn: TURN, type: 'normal', weaponid: 8, targetid: 4 },
-                { id: 409, turn: TURN, type: 'normal', weaponid: 7, targetid: 4 }, { id: 410, turn: TURN, type: 'normal', weaponid: 7, targetid: 5 }],
-            systems: [{ id: 9, volleyAnimation: true }, { id: 8, volleyAnimation: true }, { id: 7, volleyAnimation: true }],
+                { id: 409, turn: TURN, type: 'normal', weaponid: 7, targetid: 4 }, { id: 410, turn: TURN, type: 'normal', weaponid: 7, targetid: 5 },
+                // A volley on two units moved by pre-fire effects: the camera points at the first victim's LAST pre-fire position.
+                { id: 411, turn: TURN, type: 'normal', weaponid: 6, targetid: 8 }, { id: 412, turn: TURN, type: 'normal', weaponid: 6, targetid: 9 }],
+            systems: [{ id: 9, volleyAnimation: true }, { id: 8, volleyAnimation: true }, { id: 7, volleyAnimation: true }, { id: 6, volleyAnimation: true }],
             preFire: [mv(11, 'prefire', 2, 2, { value: 301, facing: 5, heading: 0 }), mv(12, 'prefire', 2, 3, { value: 999 })], shotOff: [{ location: 1, after: 150 }],
             lost: { [TURN]: [], [TURN + 1]: [1, 2] } },
         // A host with three pods: one listed BEFORE it (handled with the host), one that detaches, one held all turn.

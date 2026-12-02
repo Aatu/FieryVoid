@@ -507,7 +507,7 @@ function jumpScenario(seed: number) {
 function stealthScenario(seed: number) {
     const R = createRandom(seed * 32452843 + 29);
     const slots = R.chance(0.3) ? [...slots2(), { playerid: 3, team: 3 }] : slots2();
-    const specs = Array.from({ length: 5 }, (_, k) => {
+    const specs: Any[] = Array.from({ length: 5 }, (_, k) => {
         const mine = k >= 3;
         const team = R.pick([1, 2, 2, 3]);
         const sys = mine
@@ -517,6 +517,14 @@ function stealthScenario(seed: number) {
         return { id: k + 1, name: `Ship ${k + 1}`, userid: team, team, mine, signature: R.int(3, 8), detectedSignature: R.pick([undefined, 5, 8]), mineType: R.pick(['DEW', 'OEW', undefined]), shipSizeClass: 2, systems: [sys] };
     });
     const rounds = Array.from({ length: 4 }, () => ({ gamephase: R.pick([-1, -1, 1, 2, 3]), turn: R.pick([1, 1, 2, 4]), thisplayer: R.pick([1, 2, 99]) }));
+    // Drawn last, so the specs and rounds above keep their values: a shading field on team 2 (its spectator loop over the
+    // slots) and team 2's chameleon sensors (isFullyRevealed's loop over the enemy teams).
+    specs.push(
+        { id: 6, name: 'Ship 6', userid: 2, team: 2, mine: false, signature: 5, detectedSignature: undefined, mineType: undefined, shipSizeClass: 2,
+            systems: [['ShadingField', { id: 0, name: 'shadingField', detected: R.pick([undefined, false]), detectedNew: R.pick([[1], [1, 3], [1, 2, 3], [3], []]), active: R.chance(0.5) }]] },
+        { id: 7, name: 'Ship 7', userid: 2, team: 2, mine: false, signature: 5, detectedSignature: undefined, mineType: undefined, shipSizeClass: 2,
+            systems: [['ChameleonSensors', { id: 0, name: 'chameleonSensors', revealedTeams: R.pick([[1], [1, 3], [3], [2], []]) }]] }
+    );
     return (c: Ctx) => {
         install(c, { turn: 1, gamephase: 1, thisplayer: 1, slots });
         const { W, gd } = c;
@@ -526,7 +534,13 @@ function stealthScenario(seed: number) {
             Object.assign(gd, r);
             for (const s of ships) {
                 const sys = s.systems[0];
-                if (sys instanceof W.MineStealth) {
+                if (sys instanceof W.ShadingField) {
+                    const out = step(c, 'torvalus', () => sys.isDetectedTorvalus(s), () => sys.detectedNew);
+                    count(c, 'torvalus.observer', r.thisplayer === 99 && out === true && !(r.gamephase == -1 && r.turn == 1));
+                } else if (sys instanceof W.ChameleonSensors) {
+                    const out = step(c, 'chameleon', () => sys.isFullyRevealed(), () => sys.revealedTeams);
+                    count(c, 'chameleon.revealed', out === true);
+                } else if (sys instanceof W.MineStealth) {
                     const out = step(c, 'mine', () => [sys.isDetectedMine(s), sys.isMineRevealed(s), sys.isMineRevealedToOpponent(s), sys.initializationUpdate() === sys], () => sys.data);
                     if (Array.isArray(out)) { count(c, 'mine.detected', out[0]); count(c, 'mine.hidden', !out[0]); count(c, 'mine.revealed', out[1]); count(c, 'mine.opp', out[2]); count(c, 'mine.oppNot', !out[2]); }
                 } else {

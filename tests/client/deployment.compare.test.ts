@@ -34,7 +34,7 @@ const WAVE = [4, 8, 10, 11, 13, 14];
 
 const extension = (variant: { toDeploy: boolean; wave: boolean }): Extension => ({
     ships(ships) {
-        // Slots: 1 is mine (team 1), 2 the enemy's (team 2), 3 my ally's (team 1, another player).
+        // Slots: 1 is mine (team 1), 2 the enemy's (team 2), 3 and 4 my allies' (team 1, other players).
         for (const s of ships) s.slot = s.team === 2 ? 2 : 1;
         ships[2].slot = 3;
         ships[3].flight = true; ships[3].arriving = true;                      // 4: an arriving flight
@@ -57,7 +57,9 @@ const extension = (variant: { toDeploy: boolean; wave: boolean }): Extension => 
         slots: {
             1: { team: 1, playerid: 1, deptype: 'box', depx: -14, depy: 0, depwidth: 8, depheight: 12, depavailable: 1 },
             2: { team: 2, playerid: 2, deptype: 'box', depx: 14, depy: 0, depwidth: 8, depheight: 12, depavailable: TURN },
-            3: { team: 1, playerid: 3, deptype: 'distance', depx: -14, depy: 10, depwidth: 4, depheight: 4, depavailable: TURN }
+            3: { team: 1, playerid: 3, deptype: 'distance', depx: -14, depy: 10, depwidth: 4, depheight: 4, depavailable: TURN },
+            // 4: another ally's slot (no units) opening this turn - the one allied box the strategy shows.
+            4: { team: 1, playerid: 4, deptype: 'box', depx: -14, depy: -10, depwidth: 4, depheight: 4, depavailable: TURN }
         },
         getPlayerTeam: () => 1,
         getPlayerSlot: () => 3, // not the slot my playerid is on: the ally test then turns on the slot id alone

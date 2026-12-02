@@ -208,6 +208,8 @@ function makeFixture(seed: number): Fixture {
     let first = 1;
     for (const f of factions) { allShips[f] = factionShips(R, f, first); first += 40; }
     const slots = makeSlots(R);
+    // Every third seed seats a team-mate in slot 1 and me in slot 2 (the map legend's Ally loop must look at slot 1).
+    if (seed % 3 === 1) { slots[1].playerid = 7; slots[2].playerid = ME; slots[2].team = slots[1].team; }
     const slotIds = Object.keys(slots).map(Number);
     const all = Object.values(allShips).flat() as Any[];
     const ships: Any[] = [];
@@ -369,7 +371,8 @@ function runFleet(world: PageWorld, fx: Fixture, log: unknown[], st: State, R: R
         else if (what === 'click') {
             const rows = document.querySelectorAll('#fleet .ship.bought');
             const kind = R.pick(['remove', 'showship', 'editship', 'copyship', 'reinforcetoggle', 'remove']);
-            const row = rows.length ? rows[R.int(0, rows.length - 1)]! : null;
+            const pick = rows.length ? R.int(0, rows.length - 1) : -1;
+            const row = rows.length ? rows[kind === 'showship' && k % 2 === 0 ? 0 : pick]! : null; // every other showship on the first row (its handler loops over the ships)
             const el = row ? row.querySelector(`.${kind}`) as HTMLElement | null : null;
             step(['click', kind, !!el], () => { if (el) el.click(); });
             if (st.dialog && st.dialog.kind === 'edit' && st.dialog.mode === 'copy') playCopy(R, step, st, g, fact, lastBought);

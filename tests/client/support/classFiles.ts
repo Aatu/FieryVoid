@@ -188,7 +188,9 @@ function gamedataFor(seed: number, log: unknown[]): Any {
         isMyorMyTeamShip: (ship: Any) => { log.push(['gamedata.isMyorMyTeamShip', ship?.id]); return hash(seed, `team-${ship?.id}`) % 3 !== 0; },
         isEnemy: (target: Any, shooter: Any) => { log.push(['gamedata.isEnemy', target?.id, shooter?.id]); return target?.team !== undefined && target?.team !== shooter?.team; },
         isTerrain: (size: Any, userid: Any) => { log.push(['gamedata.isTerrain', summarise(size), summarise(userid)]); return size === 5 || userid === -5; },
-        getPlayerTeam: () => { log.push(['gamedata.getPlayerTeam']); return (seed % 2) + 1; },
+        // every third seed views as a spectator (no team): the detection code then walks the slots
+        slots: { 1: { playerid: 1, team: 1 }, 2: { playerid: 2, team: 2 } },
+        getPlayerTeam: () => { log.push(['gamedata.getPlayerTeam']); return seed % 3 === 0 ? undefined : (seed % 2) + 1; },
         shipNameSpan: (ship: Any) => { log.push(['gamedata.shipNameSpan', ship?.id]); return `<span>${ship?.name}</span>`; }
     };
     return gd;
@@ -346,6 +348,8 @@ function systemJson(R: ReturnType<typeof createRandom>, id: number, name: string
         // a proximity laser's launcher (special.js), with or without a targeted hex
         launcher: R.chance(0.4) ? { id: id + 1000, name: 'launcher', fireOrders: R.chance(0.6) ? [{ x: R.int(-5, 5), y: R.int(-5, 5) }] : [] } : undefined,
         // per-system state the server sends for baseSystems.js (self repair, Hyach specialists, Thirdspace presets)
+        // detection by team (the Trek/stealth families), from the id so the random stream is unchanged
+        detectedNew: [[1], [2], [1, 2], []][id % 4],
         priorityChanges: R.chance(0.6) ? (R.chance(0.5) ? {} : { 1: R.int(0, 3), 2: R.int(0, 9) }) : undefined,
         repairOrder: R.chance(0.5) ? [R.int(100, 110), R.int(100, 110)] : undefined,
         // SelfRepair's cursor: the server sends -1; never past the ship's systems (legacy's search would never end)

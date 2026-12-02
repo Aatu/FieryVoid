@@ -1,0 +1,21 @@
+{
+  "test": "tests/client/gamelobby.fleet.compare.test.ts",
+  "mutations": [
+    {
+      "label": "the fleet list's .showship click skips the first ship",
+      "kind": "bug",
+      "file": "source/public/client-ts/gamelobby.ts",
+      "old": "window.$(\"#fleet\").off(\"click\", \".showship\").on(\"click\", \".showship\", function (this: Any, e) {\n\t\t\tlet id = window.$(this).closest(\".ship\").data(\"shipindex\");\n\t\t\tfor (const ship of Object.values(window.gamedata.ships || [])) {",
+      "new": "window.$(\"#fleet\").off(\"click\", \".showship\").on(\"click\", \".showship\", function (this: Any, e) {\n\t\t\tlet id = window.$(this).closest(\".ship\").data(\"shipindex\");\n\t\t\tfor (const ship of Object.values(window.gamedata.ships || []).slice(1)) {",
+      "note": "test gap (log, loop rewrite spot-check)"
+    },
+    {
+      "label": "the map legend's Ally swatch skips the first slot",
+      "kind": "bug",
+      "file": "source/public/client-ts/gamelobby.ts",
+      "old": "for (const slot of Object.values(window.gamedata.slots || {})) {\n\t\t\t\tif (slot.team == viewerTeam && slot.playerid != window.gamedata.thisplayer) {",
+      "new": "for (const slot of Object.values(window.gamedata.slots || {}).slice(1)) {\n\t\t\t\tif (slot.team == viewerTeam && slot.playerid != window.gamedata.thisplayer) {",
+      "note": "test gap (log, loop rewrite spot-check)"
+    }
+  ]
+}
