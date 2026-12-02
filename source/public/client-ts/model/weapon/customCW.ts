@@ -1,4 +1,5 @@
 import type { Ship } from '../ship';
+import { legacyPrototype } from '../../legacyCompat';
 // Port of client/model/weapon/customCW.js (custom CW weapons; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
 //
@@ -10,95 +11,110 @@ import type { Ship } from '../ship';
 type Any = any;
 
 export function createCustomCWClasses(target: Window): Record<string, Any> {
-    const CWHeavyTurbolaser: Any = function CWHeavyTurbolaser(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    CWHeavyTurbolaser.prototype = Object.create(target.Weapon.prototype);
-    CWHeavyTurbolaser.prototype.constructor = CWHeavyTurbolaser;
+    class CWHeavyTurbolaser extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CWHeavyTurbolaser, ['constructor']);
 
-    const CWTwinHeavyTurbolaser: Any = function CWTwinHeavyTurbolaser(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    CWTwinHeavyTurbolaser.prototype = Object.create(target.Weapon.prototype);
-    CWTwinHeavyTurbolaser.prototype.constructor = CWTwinHeavyTurbolaser;
+    class CWTwinHeavyTurbolaser extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CWTwinHeavyTurbolaser, ['constructor']);
 
-    const CWQuadHeavyTurbolaser: Any = function CWQuadHeavyTurbolaser(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    CWQuadHeavyTurbolaser.prototype = Object.create(target.Weapon.prototype);
-    CWQuadHeavyTurbolaser.prototype.constructor = CWQuadHeavyTurbolaser;
+    class CWQuadHeavyTurbolaser extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CWQuadHeavyTurbolaser, ['constructor']);
 
-    const CWTurbolaser: Any = function CWTurbolaser(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    CWTurbolaser.prototype = Object.create(target.Weapon.prototype);
-    CWTurbolaser.prototype.constructor = CWTurbolaser;
+    class CWTurbolaser extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CWTurbolaser, ['constructor']);
 
-    const CWTwinTurbolaser: Any = function CWTwinTurbolaser(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    CWTwinTurbolaser.prototype = Object.create(target.Weapon.prototype);
-    CWTwinTurbolaser.prototype.constructor = CWTwinTurbolaser;
+    class CWTwinTurbolaser extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CWTwinTurbolaser, ['constructor']);
 
-    const CWQuadTurbolaser: Any = function CWQuadTurbolaser(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    CWQuadTurbolaser.prototype = Object.create(target.Weapon.prototype);
-    CWQuadTurbolaser.prototype.constructor = CWQuadTurbolaser;
+    class CWQuadTurbolaser extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CWQuadTurbolaser, ['constructor']);
 
-    const CWLaserCannon: Any = function CWLaserCannon(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    CWLaserCannon.prototype = Object.create(target.Weapon.prototype);
-    CWLaserCannon.prototype.constructor = CWLaserCannon;
+    class CWLaserCannon extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CWLaserCannon, ['constructor']);
 
-    const CWTwinLaserCannon: Any = function CWTwinLaserCannon(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    CWTwinLaserCannon.prototype = Object.create(target.Weapon.prototype);
-    CWTwinLaserCannon.prototype.constructor = CWTwinLaserCannon;
+    class CWTwinLaserCannon extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CWTwinLaserCannon, ['constructor']);
 
-    const CWQuadLaserCannon: Any = function CWQuadLaserCannon(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    CWQuadLaserCannon.prototype = Object.create(target.Weapon.prototype);
-    CWQuadLaserCannon.prototype.constructor = CWQuadLaserCannon;
+    class CWQuadLaserCannon extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CWQuadLaserCannon, ['constructor']);
 
-    const CWPointDefenseLaser: Any = function CWPointDefenseLaser(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    CWPointDefenseLaser.prototype = Object.create(target.Weapon.prototype);
-    CWPointDefenseLaser.prototype.constructor = CWPointDefenseLaser;
+    class CWPointDefenseLaser extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CWPointDefenseLaser, ['constructor']);
 
-    const CWConcussionMissile: Any = function CWConcussionMissile(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    CWConcussionMissile.prototype = Object.create(target.Weapon.prototype);
-    CWConcussionMissile.prototype.constructor = CWConcussionMissile;
+    class CWConcussionMissile extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CWConcussionMissile, ['constructor']);
 
-    const CWProtonTorpedo: Any = function CWProtonTorpedo(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    CWProtonTorpedo.prototype = Object.create(target.Weapon.prototype);
-    CWProtonTorpedo.prototype.constructor = CWProtonTorpedo;
+    class CWProtonTorpedo extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CWProtonTorpedo, ['constructor']);
 
-    const CWIonCannon: Any = function CWIonCannon(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    CWIonCannon.prototype = Object.create(target.Weapon.prototype);
-    CWIonCannon.prototype.constructor = CWIonCannon;
+    class CWIonCannon extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CWIonCannon, ['constructor']);
 
-    const CWHeavyIonCannon: Any = function CWHeavyIonCannon(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    CWHeavyIonCannon.prototype = Object.create(target.Weapon.prototype);
-    CWHeavyIonCannon.prototype.constructor = CWHeavyIonCannon;
+    class CWHeavyIonCannon extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CWHeavyIonCannon, ['constructor']);
 
-    const CWLaserCannonsFtr: Any = function CWLaserCannonsFtr(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    CWLaserCannonsFtr.prototype = Object.create(target.Weapon.prototype);
-    CWLaserCannonsFtr.prototype.constructor = CWLaserCannonsFtr;
+    class CWLaserCannonsFtr extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CWLaserCannonsFtr, ['constructor']);
 
     /*var CWFtrConcussion = function CWFtrConcussion(json, ship) {
         Weapon.call(this, json, ship);
@@ -106,29 +122,33 @@ export function createCustomCWClasses(target: Window): Record<string, Any> {
     CWFtrConcussion.prototype = Object.create(Weapon.prototype);
     CWFtrConcussion.prototype.constructor = CWFtrConcussion; */
 
-    const CWFighterTorpedoLauncher: Any = function  CWFighterTorpedoLauncher(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    CWFighterTorpedoLauncher.prototype = Object.create(target.Weapon.prototype);
-    CWFighterTorpedoLauncher.prototype.constructor =  CWFighterTorpedoLauncher;
+    class CWFighterTorpedoLauncher extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CWFighterTorpedoLauncher, ['constructor']);
 
-    const CWConcussionFtr: Any = function  CWConcussionFtr(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    CWConcussionFtr.prototype = Object.create(target.Weapon.prototype);
-    CWConcussionFtr.prototype.constructor =  CWConcussionFtr;
+    class CWConcussionFtr extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CWConcussionFtr, ['constructor']);
 
-    const CWFighterProtonLauncher: Any = function  CWFighterProtonLauncher(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    CWFighterProtonLauncher.prototype = Object.create(target.Weapon.prototype);
-    CWFighterProtonLauncher.prototype.constructor =  CWFighterProtonLauncher;
+    class CWFighterProtonLauncher extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CWFighterProtonLauncher, ['constructor']);
 
-    const CWProtonFtr: Any = function  CWProtonFtr(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    CWProtonFtr.prototype = Object.create(target.Weapon.prototype);
-    CWProtonFtr.prototype.constructor =  CWProtonFtr;
+    class CWProtonFtr extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CWProtonFtr, ['constructor']);
 
     return { CWHeavyTurbolaser, CWTwinHeavyTurbolaser, CWQuadHeavyTurbolaser, CWTurbolaser, CWTwinTurbolaser, CWQuadTurbolaser, CWLaserCannon, CWTwinLaserCannon, CWQuadLaserCannon, CWPointDefenseLaser, CWConcussionMissile, CWProtonTorpedo, CWIonCannon, CWHeavyIonCannon, CWLaserCannonsFtr, CWFighterTorpedoLauncher, CWConcussionFtr, CWFighterProtonLauncher, CWProtonFtr };
 }

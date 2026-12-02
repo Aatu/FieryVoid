@@ -5,7 +5,7 @@
 // is the factory body. Constructor functions, NOT classes, with assigned (enumerable) prototype methods: later legacy
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
-import { legacyBareGlobal } from '../../legacyCompat';
+import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import { valuesOf } from '../accessors';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
@@ -14,196 +14,221 @@ import type { ShipSystem } from '../shipSystem';
 type Any = any;
 
 export function createCustomDevelopmentClasses(target: Window): Record<string, Any> {
-    const LaserArray: Any = function  LaserArray(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    LaserArray.prototype = Object.create(target.Weapon.prototype);
-    LaserArray.prototype.constructor =  LaserArray;
-
-    const PlasmaSiegeCannon: Any = function  PlasmaSiegeCannon(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    PlasmaSiegeCannon.prototype = Object.create(target.Weapon.prototype);
-    PlasmaSiegeCannon.prototype.constructor =  PlasmaSiegeCannon;
-
-    const ImpHeavyLaser: Any = function  ImpHeavyLaser(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    ImpHeavyLaser.prototype = Object.create(target.Weapon.prototype);
-    ImpHeavyLaser.prototype.constructor =  ImpHeavyLaser;
-
-    const DirectEMine: Any = function  DirectEMine(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    DirectEMine.prototype = Object.create(target.Weapon.prototype);
-    DirectEMine.prototype.constructor =  DirectEMine;
-
-    const AncientMatterGun: Any = function  AncientMatterGun(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    AncientMatterGun.prototype = Object.create(target.Weapon.prototype);
-    AncientMatterGun.prototype.constructor =  AncientMatterGun;
-
-    const AncientPlasmaGun: Any = function  AncientPlasmaGun(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    AncientPlasmaGun.prototype = Object.create(target.Weapon.prototype);
-    AncientPlasmaGun.prototype.constructor =  AncientPlasmaGun;
-
-    const AncientParticleGun: Any = function  AncientParticleGun(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    AncientParticleGun.prototype = Object.create(target.Weapon.prototype);
-    AncientParticleGun.prototype.constructor =  AncientParticleGun;
-
-    const AncientParticleCannon: Any = function  AncientParticleCannon(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    AncientParticleCannon.prototype = Object.create(target.Weapon.prototype);
-    AncientParticleCannon.prototype.constructor =  AncientParticleCannon;
-
-    const AncientAntimatter: Any = function AncientAntimatter(this: Any, json: Any, ship: Ship) {
-        window.AntimatterWeapon.call(this, json, ship);
-    };
-    AncientAntimatter.prototype = Object.create(target.AntimatterWeapon.prototype);
-    AncientAntimatter.prototype.constructor = AncientAntimatter;
-
-    const AncientIonTorpedo: Any = function AncientIonTorpedo(this: Any, json: Any, ship: Ship) {
-        window.Torpedo.call(this, json, ship);
-    };
-    AncientIonTorpedo.prototype = Object.create(target.Torpedo.prototype);
-    AncientIonTorpedo.prototype.constructor = AncientIonTorpedo;
-
-    const AncientBurstBeam: Any = function AncientBurstBeam(this: Any, json: Any, ship: Ship) {
-        window.Electromagnetic.call(this, json, ship);
-    };
-    AncientBurstBeam.prototype = Object.create(target.Electromagnetic.prototype);
-    AncientBurstBeam.prototype.constructor = AncientBurstBeam;
-
-    const AncientMolecularDisruptor: Any = function AncientMolecularDisruptor(this: Any, json: Any, ship: Ship) {
-        window.Molecular.call(this, json, ship);
-    };
-    AncientMolecularDisruptor.prototype = Object.create(target.Molecular.prototype);
-    AncientMolecularDisruptor.prototype.constructor = AncientMolecularDisruptor;
-
-    const AncientShockCannon: Any = function AncientShockCannon(this: Any, json: Any, ship: Ship) {
-        window.Electromagnetic.call(this, json, ship);
-    };
-    AncientShockCannon.prototype = Object.create(target.Electromagnetic.prototype);
-    AncientShockCannon.prototype.constructor = AncientShockCannon;
-
-    const AncientPlasmaArc: Any = function  AncientPlasmaArc(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    AncientPlasmaArc.prototype = Object.create(target.Weapon.prototype);
-    AncientPlasmaArc.prototype.constructor =  AncientPlasmaArc;
-
-    const AncientParticleCutter: Any = function AncientParticleCutter(this: Any, json: Any, ship: Ship) {
-        window.Particle.call(this, json, ship);
-    };
-    AncientParticleCutter.prototype = Object.create(target.Particle.prototype);
-    AncientParticleCutter.prototype.constructor = AncientParticleCutter;
-
-
-
-    const NeutronBlaster: Any = function NeutronBlaster(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    NeutronBlaster.prototype = Object.create(target.Weapon.prototype);
-    NeutronBlaster.prototype.constructor = NeutronBlaster;
-    NeutronBlaster.prototype.initializationUpdate = function () {
-        // guns is 2 for Mode 1, 1 for Modes 2/3 - this works the same regardless.
-        this.data["Shots Remaining"] = this.guns - this.fireOrders.length;
-        return this;
-    };
-    /* True once this blaster has been held unfired long enough for the given mode - Mode N
-     * needs turnsloaded >= N (Mode 2 needs 2 turns of charge, Mode 3 needs 3). Hardcoded to
-     * turnsloaded rather than reading a normalload property, since normalload isn't known to
-     * be serialized to the client (mirrors how HypergravitonBlaster.js hardcodes its own
-     * turnsloaded thresholds rather than reading normalload). */
-    NeutronBlaster.prototype.isCharged = function (blastersNeeded: Any) {
-        return this.turnsloaded >= blastersNeeded;
-    };
-    /* True if this blaster AND enough other NeutronBlasters on the same ship are all charged
-     * for the currently-selected mode - the client-side mirror of the server's readyToCombine
-     * gate. For this weapon, the firing mode number IS the blasters-needed count (Mode 2 needs
-     * 2, Mode 3 needs 3), so no separate lookup table is needed. Used to stop the player from
-     * declaring an incomplete combine in the first place, rather than letting it commit and
-     * auto-miss (which would still cost every blaster involved its charge). */
-    NeutronBlaster.prototype.readyToCombine = function (shooter: Ship) {
-        let blastersNeeded = this.firingMode;
-        if (blastersNeeded < 2) return true; //Mode 1 doesn't combine, nothing to gate
-        if (!this.isCharged(blastersNeeded)) return false;
-        let readyPartners = 0;
-        for (const sys of valuesOf(shooter.systems)) {
-            if (!sys || sys === this) continue;
-            if (!(sys instanceof NeutronBlaster)) continue;
-            if ((sys as Any).isCharged(blastersNeeded)) readyPartners++; // a NeutronBlaster (instanceof above)
+    class LaserArray extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
         }
-        return readyPartners >= (blastersNeeded - 1);
-    };
-    /* Only reached at all when canSplitShots is true for the current mode - which, per
-     * $canSplitShotsArray, is Modes 2/3. Mode 1 goes through weaponManager.targetShip()'s
-     * default (non-split) path instead, which already handles firing twice per turn fine. */
-    NeutronBlaster.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
-        if (!this.readyToCombine(shooter)) return []; //not enough blasters charged - don't commit to firing
-        if (this.fireOrders.length >= this.guns) return []; //already declared (guns is 1 for every mode)
+    }
+    legacyPrototype(LaserArray, ['constructor']);
 
-        (legacyBareGlobal('weaponManager') as Any).removeFiringOrder(shooter, this); //replace any prior order (e.g. re-targeting) now that we know this declaration will succeed
+    class PlasmaSiegeCannon extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(PlasmaSiegeCannon, ['constructor']);
 
-        let calledid = -1; //Raking, cannot called shot.
-        let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
-        if (chance < 1) return [];
+    class ImpHeavyLaser extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(ImpHeavyLaser, ['constructor']);
 
-        let fireid = shooter.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
-        let fire = {
-            id: fireid,
-            type: 'normal',
-            shooterid: shooter.id,
-            targetid: target.id,
-            weaponid: this.id,
-            calledid: calledid,
-            turn: window.gamedata.turn,
-            firingMode: this.firingMode,
-            shots: 1,
-            x: "null",
-            y: "null",
-            damageclass: 'Sweeping',
-            chance: chance,
-            hitmod: 0
-        };
-        return [fire];
-    };
-    NeutronBlaster.prototype.checkFinished = function () {
-        return this.fireOrders.length >= this.guns;
-    };
+    class DirectEMine extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(DirectEMine, ['constructor']);
+
+    class AncientMatterGun extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(AncientMatterGun, ['constructor']);
+
+    class AncientPlasmaGun extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(AncientPlasmaGun, ['constructor']);
+
+    class AncientParticleGun extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(AncientParticleGun, ['constructor']);
+
+    class AncientParticleCannon extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(AncientParticleCannon, ['constructor']);
+
+    class AncientAntimatter extends target.AntimatterWeapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(AncientAntimatter, ['constructor']);
+
+    class AncientIonTorpedo extends target.Torpedo {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(AncientIonTorpedo, ['constructor']);
+
+    class AncientBurstBeam extends target.Electromagnetic {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(AncientBurstBeam, ['constructor']);
+
+    class AncientMolecularDisruptor extends target.Molecular {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(AncientMolecularDisruptor, ['constructor']);
+
+    class AncientShockCannon extends target.Electromagnetic {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(AncientShockCannon, ['constructor']);
+
+    class AncientPlasmaArc extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(AncientPlasmaArc, ['constructor']);
+
+    class AncientParticleCutter extends target.Particle {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(AncientParticleCutter, ['constructor']);
+
+
+
+    class NeutronBlaster extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+
+        override initializationUpdate() {
+            // guns is 2 for Mode 1, 1 for Modes 2/3 - this works the same regardless.
+            this.data["Shots Remaining"] = this.guns - this.fireOrders.length;
+            return this;
+        }
+
+        /* True once this blaster has been held unfired long enough for the given mode - Mode N
+         * needs turnsloaded >= N (Mode 2 needs 2 turns of charge, Mode 3 needs 3). Hardcoded to
+         * turnsloaded rather than reading a normalload property, since normalload isn't known to
+         * be serialized to the client (mirrors how HypergravitonBlaster.js hardcodes its own
+         * turnsloaded thresholds rather than reading normalload). */
+        override isCharged(blastersNeeded: Any) {
+            return this.turnsloaded >= blastersNeeded;
+        }
+
+        /* True if this blaster AND enough other NeutronBlasters on the same ship are all charged
+         * for the currently-selected mode - the client-side mirror of the server's readyToCombine
+         * gate. For this weapon, the firing mode number IS the blasters-needed count (Mode 2 needs
+         * 2, Mode 3 needs 3), so no separate lookup table is needed. Used to stop the player from
+         * declaring an incomplete combine in the first place, rather than letting it commit and
+         * auto-miss (which would still cost every blaster involved its charge). */
+        readyToCombine(shooter: Ship) {
+            let blastersNeeded = this.firingMode;
+            if (blastersNeeded < 2) return true; //Mode 1 doesn't combine, nothing to gate
+            if (!this.isCharged(blastersNeeded)) return false;
+            let readyPartners = 0;
+            for (const sys of valuesOf(shooter.systems)) {
+                if (!sys || sys === (this as Any)) continue;
+                if (!(sys instanceof NeutronBlaster)) continue;
+                if ((sys as Any).isCharged(blastersNeeded)) readyPartners++; // a NeutronBlaster (instanceof above)
+            }
+            return readyPartners >= (blastersNeeded - 1);
+        }
+
+        /* Only reached at all when canSplitShots is true for the current mode - which, per
+         * $canSplitShotsArray, is Modes 2/3. Mode 1 goes through weaponManager.targetShip()'s
+         * default (non-split) path instead, which already handles firing twice per turn fine. */
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+            if (!this.readyToCombine(shooter)) return []; //not enough blasters charged - don't commit to firing
+            if (this.fireOrders.length >= this.guns) return []; //already declared (guns is 1 for every mode)
+
+            (legacyBareGlobal('weaponManager') as Any).removeFiringOrder(shooter, this); //replace any prior order (e.g. re-targeting) now that we know this declaration will succeed
+
+            let calledid = -1; //Raking, cannot called shot.
+            let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
+            if (chance < 1) return [];
+
+            let fireid = shooter.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
+            let fire = {
+                id: fireid,
+                type: 'normal',
+                shooterid: shooter.id,
+                targetid: target.id,
+                weaponid: this.id,
+                calledid: calledid,
+                turn: window.gamedata.turn,
+                firingMode: this.firingMode,
+                shots: 1,
+                x: "null",
+                y: "null",
+                damageclass: 'Sweeping',
+                chance: chance,
+                hitmod: 0
+            };
+            return [fire];
+        }
+
+        override checkFinished() {
+            return this.fireOrders.length >= this.guns;
+        }
+    }
+    legacyPrototype(NeutronBlaster, ['constructor', 'initializationUpdate', 'isCharged', 'readyToCombine', 'doMultipleFireOrders', 'checkFinished']);
 
 
 
 
-    const NeutronBlasterFtr: Any = function NeutronBlasterFtr(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    NeutronBlasterFtr.prototype = Object.create(target.Weapon.prototype);
-    NeutronBlasterFtr.prototype.constructor = NeutronBlasterFtr;
+    class NeutronBlasterFtr extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(NeutronBlasterFtr, ['constructor']);
 
-    const NeutronBeam: Any = function NeutronBeam(this: Any, json: Any, ship: Ship) {
-        window.Laser.call(this, json, ship);
-    };
-    NeutronBeam.prototype = Object.create(target.Laser.prototype);
-    NeutronBeam.prototype.constructor = NeutronBeam;
+    class NeutronBeam extends target.Laser {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(NeutronBeam, ['constructor']);
 
-    const NeutronCannon: Any = function NeutronCannon(this: Any, json: Any, ship: Ship) {
-        window.Laser.call(this, json, ship);
-    };
-    NeutronCannon.prototype = Object.create(target.Laser.prototype);
-    NeutronCannon.prototype.constructor = NeutronCannon;
+    class NeutronCannon extends target.Laser {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(NeutronCannon, ['constructor']);
 
-    const HvyNeutronCannon: Any = function HvyNeutronCannon(this: Any, json: Any, ship: Ship) {
-        window.Laser.call(this, json, ship);
-    };
-    HvyNeutronCannon.prototype = Object.create(target.Laser.prototype);
-    HvyNeutronCannon.prototype.constructor = HvyNeutronCannon;
+    class HvyNeutronCannon extends target.Laser {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(HvyNeutronCannon, ['constructor']);
 
     const PlasmaArray: Any = function PlasmaArray(this: Any, json: Any, ship: Ship) {
         window.Plasma.call(this, json, ship);

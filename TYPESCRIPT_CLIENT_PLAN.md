@@ -297,7 +297,7 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 |---|---|---|
 | 1 | done: classify.py gaps; `ammo`, `ammoWeapons`, `ion`, `antimatter`, `matter` (496) | Ammo, AntimatterWeapon, Matter left functions (bases) |
 | 2 | done: `laser`, `torpedo`, `electromagnetic`, `aoe` (1108); classify accepts a method closed by `}` without `;` | Laser, Torpedo, Electromagnetic left functions (bases); EmBolter is in special.ts (batches 12-14), not here |
-| 3 | `customBSG` 158, `customCW` 134, `customSW` 196, `customDevelopment` 245, `customEscalation` 492 (1225) | 6 calls-other-parent in customDevelopment; EWPulseTorpedo |
+| 3 | done: `customBSG`, `customCW`, `customSW`, `customDevelopment`, `customEscalation` (1225); classify accepts trailing spaces after a method's `};`, skips dist/bundles in its grep | left functions: customDevelopment's 6 calls-other-parent; `EWPulseTorpedo` (no own `prototype.constructor` in legacy: it inherits Weapon's; a class would add one) |
 | 4 | `missile` 646, `customs` 552 (1198) | MissileLauncher, AmmoMissileRackF; CustomHeavyMatterCannon twice |
 | 5 | `supportWeapons` 733, `system/defensive` 635 (1368) | |
 | 6 | `customTrek` 844 | |
@@ -313,7 +313,7 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 
 **Decision for the user (before batch 20):** the 11 calls-other-parent globals (and `Ammo`) block five bases from becoming classes. Either keep them and those bases as functions behind the bridge for good, or fix them to call their real parent (a behaviour change, upstream should agree since the PHP side may differ).
 
-**Next classes batch:** batch 3 (customBSG, customCW, customSW, customDevelopment, customEscalation; about 1,200 TS lines).
+**Next classes batch:** batch 4 (missile, customs; about 1,200 TS lines).
 
 ---
 

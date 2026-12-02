@@ -1,4 +1,5 @@
 import type { Ship } from '../ship';
+import { legacyPrototype } from '../../legacyCompat';
 // Port of client/model/weapon/customBSG.js (BSG custom weapons; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
 //
@@ -10,149 +11,173 @@ import type { Ship } from '../ship';
 type Any = any;
 
 export function createCustomBSGClasses(target: Window): Record<string, Any> {
-    const BSGHypergun: Any = function BSGHypergun(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    BSGHypergun.prototype = Object.create(target.Weapon.prototype);
-    BSGHypergun.prototype.constructor = BSGHypergun;
+    class BSGHypergun extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(BSGHypergun, ['constructor']);
 
-    const BSGLtKineticEnergyWeapon: Any = function BSGLtKineticEnergyWeapon(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    BSGLtKineticEnergyWeapon.prototype = Object.create(target.Weapon.prototype);
-    BSGLtKineticEnergyWeapon.prototype.constructor = BSGLtKineticEnergyWeapon;
+    class BSGLtKineticEnergyWeapon extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(BSGLtKineticEnergyWeapon, ['constructor']);
 
-    const BSGKineticEnergyWeapon: Any = function BSGKineticEnergyWeapon(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    BSGKineticEnergyWeapon.prototype = Object.create(target.Weapon.prototype);
-    BSGKineticEnergyWeapon.prototype.constructor = BSGKineticEnergyWeapon;
+    class BSGKineticEnergyWeapon extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(BSGKineticEnergyWeapon, ['constructor']);
 
-    const BSGHvyKineticEnergyWeapon: Any = function BSGHvyKineticEnergyWeapon(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    BSGHvyKineticEnergyWeapon.prototype = Object.create(target.Weapon.prototype);
-    BSGHvyKineticEnergyWeapon.prototype.constructor = BSGHvyKineticEnergyWeapon;
+    class BSGHvyKineticEnergyWeapon extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(BSGHvyKineticEnergyWeapon, ['constructor']);
 
-    const BSGFlakBattery: Any = function BSGFlakBattery(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    BSGFlakBattery.prototype = Object.create(target.Weapon.prototype);
-    BSGFlakBattery.prototype.constructor = BSGFlakBattery;
+    class BSGFlakBattery extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(BSGFlakBattery, ['constructor']);
 
-    const BSGMainBattery: Any = function BSGMainBattery(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    BSGMainBattery.prototype = Object.create(target.Weapon.prototype);
-    BSGMainBattery.prototype.constructor = BSGMainBattery;
+    class BSGMainBattery extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(BSGMainBattery, ['constructor']);
 
-    const BSGMedBattery: Any = function BSGMedBattery(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    BSGMedBattery.prototype = Object.create(target.Weapon.prototype);
-    BSGMedBattery.prototype.constructor = BSGMedBattery;
+    class BSGMedBattery extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(BSGMedBattery, ['constructor']);
 
-    const FlakArray: Any = function FlakArray(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    FlakArray.prototype = Object.create(target.Weapon.prototype);
-    FlakArray.prototype.constructor = FlakArray;
+    class FlakArray extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(FlakArray, ['constructor']);
 
-    const FlakArray2: Any = function FlakArray2(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    FlakArray2.prototype = Object.create(target.Weapon.prototype);
-    FlakArray2.prototype.constructor = FlakArray2;
+    class FlakArray2 extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(FlakArray2, ['constructor']);
 
-    const SensorSpearFtr: Any = function SensorSpearFtr(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SensorSpearFtr.prototype = Object.create(target.Weapon.prototype);
-    SensorSpearFtr.prototype.constructor = SensorSpearFtr;
+    class SensorSpearFtr extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SensorSpearFtr, ['constructor']);
 
-    const SensorSpikeFtr: Any = function SensorSpikeFtr(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SensorSpikeFtr.prototype = Object.create(target.Weapon.prototype);
-    SensorSpikeFtr.prototype.constructor = SensorSpikeFtr;
+    class SensorSpikeFtr extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SensorSpikeFtr, ['constructor']);
 
-    const CommJammerFtr: Any = function CommJammerFtr(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    CommJammerFtr.prototype = Object.create(target.Weapon.prototype);
-    CommJammerFtr.prototype.constructor = CommJammerFtr;
+    class CommJammerFtr extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CommJammerFtr, ['constructor']);
 
-    const BSGMedScattergun: Any = function BSGMedScattergun(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    BSGMedScattergun.prototype = Object.create(target.Weapon.prototype);
-    BSGMedScattergun.prototype.constructor = BSGMedScattergun;
+    class BSGMedScattergun extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(BSGMedScattergun, ['constructor']);
 
-    const BSGMarineAssault: Any = function BSGMarineAssault(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    BSGMarineAssault.prototype = Object.create(target.Weapon.prototype);
-    BSGMarineAssault.prototype.constructor = BSGMarineAssault;
+    class BSGMarineAssault extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(BSGMarineAssault, ['constructor']);
 
-    const BSGCenturions: Any = function BSGCenturions(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    BSGCenturions.prototype = Object.create(target.Weapon.prototype);
-    BSGCenturions.prototype.constructor = BSGCenturions;
+    class BSGCenturions extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(BSGCenturions, ['constructor']);
 
-    const BSGLtKineticEnergyWeaponVA: Any = function BSGLtKineticEnergyWeaponVA(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    BSGLtKineticEnergyWeaponVA.prototype = Object.create(target.Weapon.prototype);
-    BSGLtKineticEnergyWeaponVA.prototype.constructor = BSGLtKineticEnergyWeaponVA;
+    class BSGLtKineticEnergyWeaponVA extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(BSGLtKineticEnergyWeaponVA, ['constructor']);
 
-    const BSGHypergunVA: Any = function BSGHypergunVA(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    BSGHypergunVA.prototype = Object.create(target.Weapon.prototype);
-    BSGHypergunVA.prototype.constructor = BSGHypergunVA;
+    class BSGHypergunVA extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(BSGHypergunVA, ['constructor']);
 
-    const LtGuidedMissile: Any = function LtGuidedMissile(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    LtGuidedMissile.prototype = Object.create(target.Weapon.prototype);
-    LtGuidedMissile.prototype.constructor = LtGuidedMissile;
+    class LtGuidedMissile extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(LtGuidedMissile, ['constructor']);
 
-    const LtGuidedMissileS: Any = function LtGuidedMissileS(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    LtGuidedMissileS.prototype = Object.create(target.Weapon.prototype);
-    LtGuidedMissileS.prototype.constructor = LtGuidedMissileS;
+    class LtGuidedMissileS extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(LtGuidedMissileS, ['constructor']);
 
-    const MedGuidedMissile: Any = function MedGuidedMissile(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    MedGuidedMissile.prototype = Object.create(target.Weapon.prototype);
-    MedGuidedMissile.prototype.constructor = MedGuidedMissile;
+    class MedGuidedMissile extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(MedGuidedMissile, ['constructor']);
 
-    const MedGuidedMissileS: Any = function MedGuidedMissileS(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    MedGuidedMissileS.prototype = Object.create(target.Weapon.prototype);
-    MedGuidedMissileS.prototype.constructor = MedGuidedMissileS;
+    class MedGuidedMissileS extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(MedGuidedMissileS, ['constructor']);
 
-    const HvyGuidedMissile: Any = function HvyGuidedMissile(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    HvyGuidedMissile.prototype = Object.create(target.Weapon.prototype);
-    HvyGuidedMissile.prototype.constructor = HvyGuidedMissile;
+    class HvyGuidedMissile extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(HvyGuidedMissile, ['constructor']);
 
-    const HvyGuidedMissileS: Any = function HvyGuidedMissileS(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    HvyGuidedMissileS.prototype = Object.create(target.Weapon.prototype);
-    HvyGuidedMissileS.prototype.constructor = HvyGuidedMissileS;
+    class HvyGuidedMissileS extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(HvyGuidedMissileS, ['constructor']);
 
-    const EMMissile: Any = function EMMissile(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    EMMissile.prototype = Object.create(target.Weapon.prototype);
-    EMMissile.prototype.constructor = EMMissile;
+    class EMMissile extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(EMMissile, ['constructor']);
 
     return { BSGHypergun, BSGLtKineticEnergyWeapon, BSGKineticEnergyWeapon, BSGHvyKineticEnergyWeapon, BSGFlakBattery, BSGMainBattery, BSGMedBattery, FlakArray, FlakArray2, SensorSpearFtr, SensorSpikeFtr, CommJammerFtr, BSGMedScattergun, BSGMarineAssault, BSGCenturions, BSGLtKineticEnergyWeaponVA, BSGHypergunVA, LtGuidedMissile, LtGuidedMissileS, MedGuidedMissile, MedGuidedMissileS, HvyGuidedMissile, HvyGuidedMissileS, EMMissile };
 }

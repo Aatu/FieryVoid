@@ -1,4 +1,5 @@
 import type { Ship } from '../ship';
+import { legacyPrototype } from '../../legacyCompat';
 // Port of client/model/weapon/customSW.js (Star Wars custom weapons; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
 //
@@ -11,186 +12,215 @@ type Any = any;
 
 export function createCustomSWClasses(target: Window): Record<string, Any> {
 
-    const SWFighterLaser: Any = function SWFighterLaser(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWFighterLaser.prototype = Object.create(target.Weapon.prototype);
-    SWFighterLaser.prototype.constructor = SWFighterLaser;
+    class SWFighterLaser extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWFighterLaser, ['constructor']);
 
-    const SWFighterIon: Any = function SWFighterIon(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWFighterIon.prototype = Object.create(target.Weapon.prototype);
-    SWFighterIon.prototype.constructor = SWFighterIon;
+    class SWFighterIon extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWFighterIon, ['constructor']);
 
-    const SWFtrProtonTorpedo: Any = function SWFtrProtonTorpedo(this: Any, json: Any, ship: Ship) {
-        window.Ammo.call(this, json, ship);
-        //this.range = 8;
-        this.hitChanceMod = 0;
-    };
-    SWFtrProtonTorpedo.prototype = Object.create(target.Ammo.prototype);
-    SWFtrProtonTorpedo.prototype.constructor = SWFtrProtonTorpedo;
+    class SWFtrProtonTorpedo extends target.Ammo {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+            //this.range = 8;
+            this.hitChanceMod = 0;
+        }
+    }
+    legacyPrototype(SWFtrProtonTorpedo, ['constructor']);
 
-    const SWFtrProtonTorpedoLauncher: Any = function SWFtrProtonTorpedoLauncher(this: Any, json: Any, ship: Ship) {
-        window.FighterMissileRack.call(this, json, ship);
-    };
-    SWFtrProtonTorpedoLauncher.prototype = Object.create(target.FighterMissileRack.prototype);
-    SWFtrProtonTorpedoLauncher.prototype.constructor = SWFtrProtonTorpedoLauncher;
+    class SWFtrProtonTorpedoLauncher extends target.FighterMissileRack {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWFtrProtonTorpedoLauncher, ['constructor']);
 
-    const SWFtrConcMissile: Any = function SWFtrConcMissile(this: Any, json: Any, ship: Ship) {
-        window.Ammo.call(this, json, ship);
-        //this.range = 6;
-        this.hitChanceMod = 0;
-    };
-    SWFtrConcMissile.prototype = Object.create(target.Ammo.prototype);
-    SWFtrConcMissile.prototype.constructor = SWFtrConcMissile;
+    class SWFtrConcMissile extends target.Ammo {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+            //this.range = 6;
+            this.hitChanceMod = 0;
+        }
+    }
+    legacyPrototype(SWFtrConcMissile, ['constructor']);
 
-    const SWFtrConcMissileLauncher: Any = function SWFtrConcMissileLauncher(this: Any, json: Any, ship: Ship) {
-        window.FighterMissileRack.call(this, json, ship);
-    };
-    SWFtrConcMissileLauncher.prototype = Object.create(target.FighterMissileRack.prototype);
-    SWFtrConcMissileLauncher.prototype.constructor = SWFtrConcMissileLauncher;
+    class SWFtrConcMissileLauncher extends target.FighterMissileRack {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWFtrConcMissileLauncher, ['constructor']);
 
-    const SWLightLaser: Any = function SWLightLaser(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWLightLaser.prototype = Object.create(target.Weapon.prototype);
-    SWLightLaser.prototype.constructor = SWLightLaser;
+    class SWLightLaser extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWLightLaser, ['constructor']);
 
-    const SWMediumLaser: Any = function SWMediumLaser(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWMediumLaser.prototype = Object.create(target.Weapon.prototype);
-    SWMediumLaser.prototype.constructor = SWMediumLaser;
+    class SWMediumLaser extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWMediumLaser, ['constructor']);
 
-    const SWHeavyLaser: Any = function SWHeavyLaser(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWHeavyLaser.prototype = Object.create(target.Weapon.prototype);
-    SWHeavyLaser.prototype.constructor = SWHeavyLaser;
+    class SWHeavyLaser extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWHeavyLaser, ['constructor']);
 
-    const SWLightTLaser: Any = function SWLightTLaser(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWLightTLaser.prototype = Object.create(target.Weapon.prototype);
-    SWLightTLaser.prototype.constructor = SWLightTLaser;
+    class SWLightTLaser extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWLightTLaser, ['constructor']);
 
-    const SWMediumTLaser: Any = function SWMediumTLaser(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWMediumTLaser.prototype = Object.create(target.Weapon.prototype);
-    SWMediumTLaser.prototype.constructor = SWMediumTLaser;
+    class SWMediumTLaser extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWMediumTLaser, ['constructor']);
 
-    const SWHeavyTLaser: Any = function SWHeavyTLaser(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWHeavyTLaser.prototype = Object.create(target.Weapon.prototype);
-    SWHeavyTLaser.prototype.constructor = SWHeavyTLaser;
+    class SWHeavyTLaser extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWHeavyTLaser, ['constructor']);
 
-    const SWHeavyTLaserBattery: Any = function SWHeavyTLaserBattery(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWHeavyTLaserBattery.prototype = Object.create(target.Weapon.prototype);
-    SWHeavyTLaserBattery.prototype.constructor = SWHeavyTLaserBattery;
+    class SWHeavyTLaserBattery extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWHeavyTLaserBattery, ['constructor']);
 
-    const SWLightLaserE: Any = function SWLightLaserE(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWLightLaserE.prototype = Object.create(target.Weapon.prototype);
-    SWLightLaserE.prototype.constructor = SWLightLaserE;
+    class SWLightLaserE extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWLightLaserE, ['constructor']);
 
-    const SWMediumLaserE: Any = function SWMediumLaserE(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWMediumLaserE.prototype = Object.create(target.Weapon.prototype);
-    SWMediumLaserE.prototype.constructor = SWMediumLaserE;
+    class SWMediumLaserE extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWMediumLaserE, ['constructor']);
 
-    const SWHeavyLaserE: Any = function SWHeavyLaserE(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWHeavyLaserE.prototype = Object.create(target.Weapon.prototype);
-    SWHeavyLaserE.prototype.constructor = SWHeavyLaserE;
+    class SWHeavyLaserE extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWHeavyLaserE, ['constructor']);
 
-    const SWLightTLaserE: Any = function SWLightTLaserE(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWLightTLaserE.prototype = Object.create(target.Weapon.prototype);
-    SWLightTLaserE.prototype.constructor = SWLightTLaserE;
+    class SWLightTLaserE extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWLightTLaserE, ['constructor']);
 
-    const SWMediumTLaserE: Any = function SWMediumTLaserE(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWMediumTLaserE.prototype = Object.create(target.Weapon.prototype);
-    SWMediumTLaserE.prototype.constructor = SWMediumTLaserE;
+    class SWMediumTLaserE extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWMediumTLaserE, ['constructor']);
 
-    const SWHeavyTLaserE: Any = function SWHeavyTLaserE(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWHeavyTLaserE.prototype = Object.create(target.Weapon.prototype);
-    SWHeavyTLaserE.prototype.constructor = SWHeavyTLaserE;
+    class SWHeavyTLaserE extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWHeavyTLaserE, ['constructor']);
 
-    const SWMediumLaserAF: Any = function SWMediumLaserAF(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWMediumLaserAF.prototype = Object.create(target.Weapon.prototype);
-    SWMediumLaserAF.prototype.constructor = SWMediumLaserAF;
+    class SWMediumLaserAF extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWMediumLaserAF, ['constructor']);
 
-    const SWLightIon: Any = function SWLightIon(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWLightIon.prototype = Object.create(target.Weapon.prototype);
-    SWLightIon.prototype.constructor = SWLightIon;
+    class SWLightIon extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWLightIon, ['constructor']);
 
-    const SWMediumIon: Any = function SWMediumIon(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWMediumIon.prototype = Object.create(target.Weapon.prototype);
-    SWMediumIon.prototype.constructor = SWMediumIon;
+    class SWMediumIon extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWMediumIon, ['constructor']);
 
-    const SWHeavyIon: Any = function SWHeavyIon(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWHeavyIon.prototype = Object.create(target.Weapon.prototype);
-    SWHeavyIon.prototype.constructor = SWHeavyIon;
+    class SWHeavyIon extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWHeavyIon, ['constructor']);
 
-    const SWCapitalConcussion: Any = function SWCapitalConcussion(this: Any, json: Any, ship: Ship) {
-        window.Torpedo.call(this, json, ship);
-    };
-    SWCapitalConcussion.prototype = Object.create(target.Torpedo.prototype);
-    SWCapitalConcussion.prototype.constructor = SWCapitalConcussion;
+    class SWCapitalConcussion extends target.Torpedo {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWCapitalConcussion, ['constructor']);
 
-    const SWCapitalProton: Any = function SWCapitalProton(this: Any, json: Any, ship: Ship) {
-        window.Torpedo.call(this, json, ship);
-    };
-    SWCapitalProton.prototype = Object.create(target.Torpedo.prototype);
-    SWCapitalProton.prototype.constructor = SWCapitalProton;
+    class SWCapitalProton extends target.Torpedo {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWCapitalProton, ['constructor']);
 
-    const SWTractorBeam: Any = function SWTractorBeam(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWTractorBeam.prototype = Object.create(target.Weapon.prototype);
-    SWTractorBeam.prototype.constructor = SWTractorBeam;
-
-
-    const SWAntifighterConcussion: Any = function SWAntifighterConcussion(this: Any, json: Any, ship: Ship) {
-        window.Torpedo.call(this, json, ship);
-    };
-    SWAntifighterConcussion.prototype = Object.create(target.Torpedo.prototype);
-    SWAntifighterConcussion.prototype.constructor = SWAntifighterConcussion;
-
-
-    const SWFighterASLaserR: Any = function SWFighterASLaserR(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWFighterASLaserR.prototype = Object.create(target.Weapon.prototype);
-    SWFighterASLaserR.prototype.constructor = SWFighterASLaserR;
+    class SWTractorBeam extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWTractorBeam, ['constructor']);
 
 
-    const SWFighterASLaser: Any = function SWFighterASLaser(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    SWFighterASLaser.prototype = Object.create(target.Weapon.prototype);
-    SWFighterASLaser.prototype.constructor = SWFighterASLaser;
+    class SWAntifighterConcussion extends target.Torpedo {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWAntifighterConcussion, ['constructor']);
+
+
+    class SWFighterASLaserR extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWFighterASLaserR, ['constructor']);
+
+
+    class SWFighterASLaser extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SWFighterASLaser, ['constructor']);
 
     return { SWFighterLaser, SWFighterIon, SWFtrProtonTorpedo, SWFtrProtonTorpedoLauncher, SWFtrConcMissile, SWFtrConcMissileLauncher, SWLightLaser, SWMediumLaser, SWHeavyLaser, SWLightTLaser, SWMediumTLaser, SWHeavyTLaser, SWHeavyTLaserBattery, SWLightLaserE, SWMediumLaserE, SWHeavyLaserE, SWLightTLaserE, SWMediumTLaserE, SWHeavyTLaserE, SWMediumLaserAF, SWLightIon, SWMediumIon, SWHeavyIon, SWCapitalConcussion, SWCapitalProton, SWTractorBeam, SWAntifighterConcussion, SWFighterASLaserR, SWFighterASLaser };
 }

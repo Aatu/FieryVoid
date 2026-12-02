@@ -66,7 +66,7 @@ def param_names(params):
 def external_callers(name, file):
     """Other client files that call NAME as a plain function."""
     out = subprocess.run(
-        ['grep', '-rlE', r'(^|[^.\w])(window\.|target\.)?' + name + r'\.(call|apply)\(',
+        ['grep', '-rlE', '--exclude-dir=dist', '--exclude=*bundle*', '--exclude=*.min.js', r'(^|[^.\w])(window\.|target\.)?' + name + r'\.(call|apply)\(',
          'source/public/client', 'source/public/client-ts'],
         cwd=ROOT, capture_output=True, text=True).stdout.split()
     twin = str(Path(file).resolve().relative_to(ROOT)).replace('client-ts/', 'client/').replace('.ts', '.js')
@@ -147,7 +147,7 @@ def plan_block(b, lines):
                 n += 1
             else:
                 e = n + 1
-                while e < z and lines[e] not in (indent + '};', indent + '}'):  # `}` alone: a method without its `;` (aoe)
+                while e < z and lines[e].rstrip() not in (indent + '};', indent + '}'):  # `}` alone (aoe); trailing spaces (customEscalation)
                     e += 1
                 if e >= z:
                     b['why'] = f'method {mm.group(3)} has no closing line'

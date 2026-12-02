@@ -1,0 +1,42 @@
+{
+  "test": "tests/client/classfiles.compare.test.ts",
+  "note": "Classes batch 3: customBSG, customCW, customSW, customDevelopment, customEscalation as ES classes (classify.py). Aimed at what the conversion could get wrong.",
+  "mutations": [
+    {
+      "label": "BSGFlakBattery extends Laser instead of Weapon",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/customBSG.ts",
+      "old": "class BSGFlakBattery extends target.Weapon {",
+      "new": "class BSGFlakBattery extends target.Laser {"
+    },
+    {
+      "label": "EWGraviticTractingRod's legacyPrototype list drops checkFinished (the method closed by `};` with trailing spaces)",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/customEscalation.ts",
+      "old": "'validateTargetMoveHex', 'checkFinished']);",
+      "new": "'validateTargetMoveHex']);"
+    },
+    {
+      "label": "SWFtrProtonTorpedo default after super changed (hitChanceMod)",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/customSW.ts",
+      "old": "            this.hitChanceMod = 0;\n",
+      "new": "            this.hitChanceMod = 1;\n",
+      "occurrence": 1
+    },
+    {
+      "label": "CWIonCannon's constructor drops the ship argument to its parent",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/customCW.ts",
+      "old": "    class CWIonCannon extends target.Weapon {\n        constructor(json: Any, ship: Ship) {\n            super(json, ship);",
+      "new": "    class CWIonCannon extends target.Weapon {\n        constructor(json: Any, ship: Ship) {\n            super(json, null);"
+    },
+    {
+      "label": "NeutronBlaster.initializationUpdate counts one shot too many",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/customDevelopment.ts",
+      "old": "this.data[\"Shots Remaining\"] = this.guns - this.fireOrders.length;",
+      "new": "this.data[\"Shots Remaining\"] = this.guns - this.fireOrders.length + 1;"
+    }
+  ]
+}
