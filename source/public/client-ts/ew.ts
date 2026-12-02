@@ -250,9 +250,9 @@ return {
         modules.forEach(function (module) { capacity.push(Math.max(0, window.shipManager.systems.getOutput(ship, module))); });
 
         let distStep = window.shipManager.hasSpecialAbility(ship, "ConstrainedEW") ? 4 : 3;
-        let reach: Any[] = [], steps: Any[] = [];
+        let reach: number[][] = [], steps: number[] = []; // per row: the sinks it may use, its step size
         rows.forEach(function (entry, i) {
-            let sinks: Any[] = [];
+            let sinks: number[] = [];
             if (entry.type === 'OEW') sinks.push(0);
             if (window.ew.ELINT_AREA_TYPES[entry.type]) {
                 modules.forEach(function (module, k) { sinks.push(k + 1); });
@@ -270,7 +270,7 @@ return {
     },
 
     //augmenting paths, one point at a time; a step that cannot be carried in full is rolled back
-    elintMaxFlow: function elintMaxFlow(rows: EWEntry[], reach: Any, capacity: Any, steps: Any) {
+    elintMaxFlow: function elintMaxFlow(rows: EWEntry[], reach: Any, capacity: Any, steps: Any) { // Any: dense number tables (reach number[][], capacity number[], steps number[]) read by in-range index throughout, as in ElintModules::maxFlow; typed, every read would need a `!`
         let flow = rows.map(function () { return capacity.map(function () { return 0; }); });
         let used = capacity.map(function () { return 0; });
         for (let i = 0; i < rows.length; i++) {
@@ -292,7 +292,7 @@ return {
     },
 
     //breadth-first from row `start` over the sinks; a full sink hands the search on to the rows drawing on it
-    elintFindPath: function elintFindPath(start: number, reach: Any, flow: Any, capacity: Any, used: Any) {
+    elintFindPath: function elintFindPath(start: number, reach: Any, flow: Any, capacity: Any, used: Any) { // Any: the same dense tables as elintMaxFlow (flow number[][], used number[]), read by in-range index
         let parent: Any = {}; //sink -> [previous sink or -1, the row that moves a point onto this sink]
         let queue: Any[] = [];
         let k;
@@ -936,7 +936,7 @@ return {
         window.ew.assignEW(ship, entry);
     },
 
-    assignEW: function assignEW(ship: Ship, entry: Any) { // Any: a type string for the self-EW types, an EWEntry for the rest
+    assignEW: function assignEW(ship: Ship, entry: Any) { // Any: a type string for the self-EW types, an EWEntry for the rest (loose == string tests and `.type` reads on the string do not narrow)
         /* `entry` is a TYPE STRING for the self-EW types and an EW ENTRY OBJECT for the rest (the
            increment paths), so the type has to be resolved defensively before it can be budgeted.
            Stage 12 (3.11): on a Mapmaker an OEW/DEW increment is measured against the 3-point

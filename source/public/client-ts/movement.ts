@@ -13,6 +13,7 @@ import type { Offset } from './model/hexagon/Offset';
 import type { Ship } from './model/ship';
 import type { ShipSystem, Weapon } from './model/shipSystem';
 import type { MovementEntry } from './types/entries';
+import type { MoveLockReply } from './moveLock';
 import { getLastMove, getMoves, getMovesNewestFirst, getPreviousMove, getRotationMove, getSystemArray, getSystemAt, getThrust, valuesOf } from './model/accessors';
 
 /** The movement UI's officer icons' states (UI/shipMovement.ts keys their labels by them). */
@@ -1354,13 +1355,13 @@ export function createShipMovement() {
 
     pickRotation: function pickRotation(ship: Ship, right?: boolean) {
         if (right) {
-            confirm.confirm("Are you sure you want to set the base' rotation towards port ?", function (response: Any) {
+            confirm.confirm("Are you sure you want to set the base' rotation towards port ?", function (response: JQuery.TriggeredEvent) { // TYPE-ODDITY: confirm.confirm passes its OK click's event, so `response` is always truthy
                 if (response) {
                     window.shipManager.movement.setRotation(ship, right);
                 }
             });
         } else {
-            confirm.confirm("Are you sure you want to set the base' rotation towards starboard ?", function (response: Any) {
+            confirm.confirm("Are you sure you want to set the base' rotation towards starboard ?", function (response: JQuery.TriggeredEvent) { // TYPE-ODDITY: confirm.confirm passes its OK click's event, so `response` is always truthy
                 if (response) {
                     window.shipManager.movement.setRotation(ship, right);
                 }
@@ -1628,7 +1629,7 @@ export function createShipMovement() {
     //The icon's click: the server rolls, and its rows come back in place of the unit's (the redraw follows their ShipMovementChanged).
     doGravRotate: function doGravRotate(ship: Ship) {
         if (!window.shipManager.movement.canGravRotate(ship) || !window.moveLock) return false;
-        return window.moveLock.ask("gravRotate.php", ship, "ROTATING THE GRAVITIC DRIVE...", function (reply: Any) {
+        return window.moveLock.ask("gravRotate.php", ship, "ROTATING THE GRAVITIC DRIVE...", function (reply: MoveLockReply) {
             if (window.savedOrders && typeof window.savedOrders.showNotice === "function") {
                 window.savedOrders.showNotice("Gravitic drive rotated - the die rolled " + reply.die + ". This turn's fire is at -15%.");
             }
@@ -1720,7 +1721,7 @@ export function createShipMovement() {
        says the charge holds against (`charged`, his team's) - a charge that broke marks nothing, as it gives nothing. Else null. */
     getChargeMarked: function getChargeMarked(ship: Ship) {
         if (!ship || ship.flight || !window.gamedata) return null;
-        let id: Any = null;
+        let id: number | string | null = null;
         if (window.gamedata.gamephase == 2) {
             let row = window.shipManager.movement.getChargeRow(ship);
             if (row) id = row.value;
@@ -2196,7 +2197,7 @@ export function createShipMovement() {
 
 
 
-    canContract: function canContract(this: Any, ship: Ship, value: number) {
+    canContract: function canContract(this: { getContraction(ship: Ship): number }, ship: Ship, value: number) { // this: shipManager.movement
         //A unit that has ordered a jump-out has finished manoeuvring (JUMP_POINTS_PLAN.md section 2.5).
         if (window.shipManager.movement.hasJumpedOut(ship)) return false;
         if (window.gamedata.gamephase != 2) return false;
@@ -2796,7 +2797,7 @@ export function createShipMovement() {
     //Returns ship OBJECTS, not names: the commit-error dialogs render these through
     //gamedata.shipNameSpan, which needs ship.id to make the name clickable (scroll-to-ship).
     getShipsNegativeThrust: function getShipsNegativeThrust() {
-        let ships: Any[] = [];
+        let ships: Ship[] = [];
         let counter = 0;
 
         for (const ship of Object.values(window.gamedata.ships || [])) {
@@ -3595,7 +3596,7 @@ export function createShipMovement() {
 
     //LAST turn's begin row - the extended turn owed this turn - or null.
     getOwedExtendedTurn: function getOwedExtendedTurn(ship: Ship) {
-        let owed: Any = null;
+        let owed: MovementEntry | null = null;
         for (const move of Object.values(ship.movement || [])) {
             if (move.turn == window.gamedata.turn - 1 && window.shipManager.movement.isExtendedTurnStart(move)) owed = move;
         }
@@ -3813,7 +3814,7 @@ export function createShipMovement() {
 
             let guard = 100;
             while (guard-- > 0 && window.shipManager.movement.getExtendedTurnOwedTotal(window.shipManager.movement.calculateThrustStillReq(ship, move)) < 1) {
-                let heaviest: Any = null;
+                let heaviest: Any = null; // null, then a for...in key (string) of assignedThrust, used to index it after a null check narrowing cannot carry
                 for (let id in move.assignedThrust) {
                     if (!(getThrust(move.assignedThrust, id) > 0)) continue;
                     if (heaviest === null || getThrust(move.assignedThrust, id) > getThrust(move.assignedThrust, heaviest)) heaviest = id;
@@ -3969,7 +3970,7 @@ export function createShipMovement() {
     doCompleteExtendedTurn: function doCompleteExtendedTurn(ship: Ship) {
         if (!window.shipManager.movement.canCompleteExtendedTurn(ship)) return false;
 
-        let owed = window.shipManager.movement.getOwedExtendedTurn(ship);
+        let owed = window.shipManager.movement.getOwedExtendedTurn(ship) as MovementEntry; // canCompleteExtendedTurn checked it
         let right = owed.type === 'extendTurnRight';
         let step = right ? 1 : -1;
         let requiredThrust: ThrustArray = window.shipManager.movement.getExtendedTurnCompletionRequirement(ship, owed);

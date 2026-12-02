@@ -9,6 +9,7 @@ type Any = any;
 /** gravRotate.php's answer (or the client's own on a failed request): the unit's rows up to and including the lock. */
 export interface MoveLockReply {
 	error?: string;
+	die?: number; //gravRotate.php: the d20 the rotation rolled (read for the notice)
 	rows?: MovementEntry[]; //checked with Array.isArray
 }
 

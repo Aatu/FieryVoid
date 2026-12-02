@@ -5,6 +5,7 @@ type Any = any;
 import { legacyBareGlobal } from '../legacyCompat';
 import type { Point } from '../types/geometry';
 import type { Ship } from '../model/ship';
+import type { MovementEntry } from '../types/entries';
 import { getLastMove } from '../model/accessors';
 import type { ShipMovementCallbacks } from '../ShipMovementCallbacks';
 import type { ChargeState, GravRotateState, RedlineState } from '../movement';
@@ -671,7 +672,7 @@ return {
                  cancelled. Asked once here: its payability test is a dry run of assignThrust. */
             let completeExtendSide: boolean | null = null;
             if (window.shipManager.movement.canCompleteExtendedTurn(ship)) {
-                completeExtendSide = window.shipManager.movement.getOwedExtendedTurn(ship).type === 'extendTurnRight';
+                completeExtendSide = (window.shipManager.movement.getOwedExtendedTurn(ship) as MovementEntry).type === 'extendTurnRight'; // canCompleteExtendedTurn checked it
             }
 
             //TURN LEFT - in the Charge red while it is an Expert Warrior's charge snap turn (turnArrowTint)

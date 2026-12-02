@@ -1934,7 +1934,7 @@ return {
                 let negThrustError = "The following ships have insufficient Engine Thrust:<br>";
 
                 for (let index in lowThrustShips) {
-                    let lowThrustShip = lowThrustShips[index];
+                    let lowThrustShip = lowThrustShips[index] as Ship; // a for...in key
                     negThrustError += window.gamedata.shipNameSpan(lowThrustShip, '- ' + lowThrustShip.name) + '<br>';
                 }
                 negThrustError += "<br>You need to lower channelled thrust before you can commit the turn.";
