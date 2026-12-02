@@ -48,7 +48,7 @@ export function createSpecialClasses(target: Window) {
            single order, so for it that rule changes nothing);
          - a lead that fails is still claimed, so it cannot become anybody's partner either. */
     // a plain object, never reassigned (gamedata.js only reads it)
-    const VorlonLightningCombination: Any = {
+    const VorlonLightningCombination = {
     	FACTION: "Vorlon Empire",
 
     	/* Every order on this ship that will not find enough partners, as {weapon, fireOrder}. */
@@ -61,25 +61,25 @@ export function createSpecialClasses(target: Window) {
     			if (!weapon || !weapon.combinesProngs || !weapon.fireOrders || weapon.fireOrders.length === 0) continue;
     			for (const fire of items(weapon.fireOrders)) {
     				if (fire.type !== 'normal' || fire.turn != window.gamedata.turn) continue;
-    				orders.push({ weapon: weapon, fireOrder: fire });
+    				orders.push({ weapon: weapon as Weapon, fireOrder: fire }); // combinesProngs: a weapon
     			}
     		}
 
-    		let claimed: Any = [];
+    		let claimed: boolean[] = [];
     		let misdeclared = [];
     		for (let l = 0; l < orders.length; l++) {
     			if (claimed[l]) continue;
     			claimed[l] = true;
-    			let lead: Any = orders[l];
+    			let lead = orders[l] as (typeof orders)[number]; // l < length
     			let req = lead.weapon.powerRequiredArray ? lead.weapon.powerRequiredArray[lead.fireOrder.firingMode] : null;
-    			let prongs = req ? req[0] : 1;
+    			let prongs = req ? req[0] as number : 1; // [prongs, power]
     			if (prongs < 2) continue;
 
-    			let partners: Any = [];
-    			let weaponsUsed: Any = {};
+    			let partners: number[] = [];
+    			let weaponsUsed: Record<string, boolean> = {};
     			weaponsUsed[lead.weapon.id] = true;
-    			for (let p: Any = l + 1; p < orders.length && partners.length < prongs - 1; p++) {
-    				let other: Any = orders[p];
+    			for (let p = l + 1; p < orders.length && partners.length < prongs - 1; p++) {
+    				let other = orders[p] as (typeof orders)[number]; // p < length
     				if (claimed[p] || weaponsUsed[other.weapon.id]) continue;
     				if (other.weapon.name !== lead.weapon.name) continue;
     				if (other.fireOrder.targetid != lead.fireOrder.targetid) continue;
@@ -91,21 +91,21 @@ export function createSpecialClasses(target: Window) {
     			if (partners.length < prongs - 1) {
     				misdeclared.push(lead);
     			} else {
-    				for (let k = 0; k < partners.length; k++) claimed[partners[k]] = true;
+    				for (let k = 0; k < partners.length; k++) claimed[partners[k] as number] = true; // k < length
     			}
     		}
     		return misdeclared;
     	},
 
     	/* The commit dialog's paragraph for these ships, or '' when there is nothing to warn about. */
-    	getCommitWarning: function (ships: Any) {
+    	getCommitWarning: function (ships: Ship[]) {
     		let lines = '';
     		for (let s = 0; s < ships.length; s++) {
-    			let ship = ships[s];
+    			let ship = ships[s] as Ship; // s < length
     			let shots = this.getMisdeclaredShots(ship);
     			for (let i = 0; i < shots.length; i++) {
-    				let weapon = shots[i].weapon;
-    				let fire = shots[i].fireOrder;
+    				let weapon = (shots[i] as (typeof shots)[number]).weapon; // i < length
+    				let fire = (shots[i] as (typeof shots)[number]).fireOrder; // i < length
     				let target = window.gamedata.getShip(fire.targetid);
     				lines += window.gamedata.shipNameSpan(ship, ship.name) + ': ' + weapon.displayName
     					+ ' (' + weapon.firingModes[fire.firingMode] + ')'
@@ -373,10 +373,10 @@ export function createSpecialClasses(target: Window) {
 
             // Greedy clique fill: every accepted ship must be within 1 hex of every other.
             let accepted = [{ ship: firingShip, pos: firingShipPos }];
-            let partners: Any = [];
+            let partners: typeof candidates = [];
             let needed = myOrder.firingMode;
             for (let c = 0; c < candidates.length && partners.length < needed; c++) {
-                let cand: Any = candidates[c];
+                let cand = candidates[c] as (typeof candidates)[number]; // c < length
                 let fits = true;
                 for (let a = 0; a < accepted.length; a++) {
                     if (cand.pos.distanceTo(accepted[a]!.pos) > 1) { fits = false; break; }
@@ -391,17 +391,18 @@ export function createSpecialClasses(target: Window) {
                 line = "No eligible partner weapons visible - will fire as single shot";
             } else {
                 // Group all participating Concentrators by ship; seed firing ship with its own primary PC.
-                let counts: Any = {};
+                let counts: Record<string, number> = {};
                 let order = [];
                 let currentWeapons = partners.length+1;
                 counts[firingShip.name] = 1;
                 order.push(firingShip.name);
-                partners.forEach(function(p: Any) {
+                partners.forEach(function(p) {
                     if (counts[p.ship.name] === undefined) order.push(p.ship.name);
                     counts[p.ship.name] = (counts[p.ship.name] || 0) + 1;
                 });
                 let names = order.map(function(n) {
-                    return counts[n] > 1 ? (n + " (" + counts[n] + "),") : n + " (1)";
+                    return (counts[n] as number) > 1 ? // every name in order was counted
+                    (n + " (" + counts[n] + "),") : n + " (1)";
                 }).join(',<br>');
                 let actualMode = partners.length + 1;
                 if (actualMode < myOrder.firingMode) {

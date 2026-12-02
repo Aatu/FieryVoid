@@ -59,7 +59,7 @@ export interface WeaponConstructor {
     new (json: WeaponData, ship: Ship): Weapon;
     /** Runs the Weapon construction (ShipSystem's, then Weapon's) on an existing object: for the three weapon
      *  globals that stay constructor functions (Ammo, EWPulseTorpedo, CustomPhaseSweeper). */
-    init(self: Any, json: WeaponData, ship: Ship): void; // self: a half-built object the constructor function fills in
+    init(self: Any, json: WeaponData, ship: Ship): void; // self: a half-built Weapon; Any, as Weapon's method signatures do not fit ShipSystem's (initShipSystem's `this`)
     prototype: Weapon;
 }
 
@@ -216,10 +216,10 @@ export function createShipSystemClasses(): ShipSystemClasses {
 
         Object.keys(staticFighter).forEach(function (this: ShipSystem, key: string) {
             //this[key] = staticFighter[key];	//Old method that didn't slice arrays - DK 11.1.26
-            if (Array.isArray((staticFighter as Any)[key])) {
-                (this as Any)[key] = (staticFighter as Any)[key].slice();  //Slices arrays like Armour etc so they can be modified for individual ships
+            if (Array.isArray((staticFighter as unknown as Record<string, unknown>)[key])) {
+                (this as Any)[key] = ((staticFighter as unknown as Record<string, unknown>)[key] as unknown[]).slice();  //Slices arrays like Armour etc so they can be modified for individual ships
             } else {
-                (this as Any)[key] = (staticFighter as Any)[key]; // the blueprint's fields copied by name: no static type
+                (this as Any)[key] = (staticFighter as unknown as Record<string, unknown>)[key]; // the blueprint's fields copied by name: no static type
             }
         }, this)
 

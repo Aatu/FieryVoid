@@ -322,6 +322,7 @@ export interface WeaponData extends ShipSystemData {
     combinesProngs?: boolean; // set true by some subclasses
     displaysOrdersInOwnMode?: boolean; // set true by some subclasses
     misdeclaredOutcome?: string; // the Vorlon lightning weapons' text ('' on the prototype)
+    powerRequiredArray?: Record<string, number[]>; // the Vorlon lightning weapons: per firing mode [prongs, power] (a PHP map keyed by mode); read guarded
     multiModeHexIcon?: boolean; // set true by some subclasses
     noTargetHexIcon?: boolean; // read guarded; set by no client class
     usesCustomInterceptAllocation?: boolean; // set true by some subclasses
