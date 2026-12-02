@@ -19,6 +19,7 @@ description: How to port the next batch of FieryVoid's legacy browser client (so
 - With `?client=ts` (on any server; a cookie remembers it, `?client=legacy` switches back), a page loads the TS entry, which publishes the ported files' globals on `window`, then a "ts-mode" legacy bundle without those files. So every ported file is play-testable at once, next to unported legacy code.
 - The legacy code is the reference: tests check that TS does **exactly** what legacy does, on data (never screenshots).
 - The user started FieryVoid ~15 years ago. Upstream (melkorium, ~200 commits/month) keeps changing legacy files; their comparison tests then fail and the change gets ported.
+- **No PHP edits (user, 2026-12-02):** a separate worktree session adds PHPDoc/PHPStan to the backend. Client sessions never edit a PHP file (`source/**/*.php`, `scripts/ts-port/*.php`); merging master in a sync is fine. If a task seems to need a PHP change, stop and report.
 - **Porting an upstream change (user, 2026-12-02):** type the ported code to the same level as the code around it: new or changed functions, params, fields and locals get real types like their neighbours, `Any` only where the neighbours would use it (with a comment). Report the touched files' `Any` count before and after; a port must not add holes.
 
 ## Files, and when to read them
