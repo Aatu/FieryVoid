@@ -9,6 +9,7 @@
 // for agile ships, so it throws a ReferenceError there (legacyBareGlobal keeps that).
 import { legacyBareGlobal } from './legacyCompat';
 import type { HexCoord } from './types/geometry';
+import type { Offset } from './model/hexagon/Offset';
 import type { Ship } from './model/ship';
 import type { ShipSystem, Weapon } from './model/shipSystem';
 import type { MovementEntry } from './types/entries';
@@ -16,6 +17,7 @@ import { getLastMove, getMoves, getMovesNewestFirst, getPreviousMove, getRotatio
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+type ThrustArray = MovementEntry["requiredThrust"]; // thrust per direction: [any, retro, main, port, stbd]
 
 export function createShipMovement() {
     return {
@@ -101,13 +103,13 @@ export function createShipMovement() {
     // caller applies it to the raw delay first. The server publishes the percent while he is aboard, lost or
     // serving (Officers::addForJson -> ship.turnDelayPenalty), to every viewer; any other unit is unchanged.
     // ⚠ MIRROR PAIR with Officers::turnDelayPenalty (PHP), which Movement::calculateTurndelay adds.
-    getQuartermasterTurnDelay: function getQuartermasterTurnDelay(ship: Ship, turndelay: Any) {
+    getQuartermasterTurnDelay: function getQuartermasterTurnDelay(ship: Ship, turndelay: number) {
         let pct = (ship && !ship.flight && ship.turnDelayPenalty) ? (parseInt(ship.turnDelayPenalty, 10) || 0) : 0;
         if (!pct || !(turndelay > 0)) return turndelay;
         return turndelay + Math.floor((turndelay * pct + 99) / 100);
     },
 
-    applyCrewTurnDelay: function applyCrewTurnDelay(ship: Ship, turndelay: Any) {
+    applyCrewTurnDelay: function applyCrewTurnDelay(ship: Ship, turndelay: number) {
         let mod = window.shipManager.movement.getCrewTurnDelayModifier(ship);
         if (mod === 0) return turndelay;
         if (mod > 0) return turndelay + mod;              //Poor Crew
@@ -130,7 +132,7 @@ export function createShipMovement() {
         return false;
     },
 
-    deploy: function deploy(ship: Ship, pos: Any) {
+    deploy: function deploy(ship: Ship, pos: HexCoord) {
 
         if (!ship.deploymove) {
             let lm = getLastMove(ship);
@@ -186,7 +188,7 @@ export function createShipMovement() {
         }
     },
 
-    doDeploymentTurn: function doDeploymentTurn(ship: Ship, right?: Any) {
+    doDeploymentTurn: function doDeploymentTurn(ship: Ship, right?: boolean) {
 
         let step = 1;
         if (!right) {
@@ -200,8 +202,8 @@ export function createShipMovement() {
         ship.deploymove.heading = newheading;
     },
 
-    doDeploymentAccel: function doDeploymentAccel(ship: Ship, accel?: Any) {
-        let value: Any = 1;
+    doDeploymentAccel: function doDeploymentAccel(ship: Ship, accel?: boolean) {
+        let value: number = 1;
         if (!accel) {
             value = -1;
         }
@@ -326,7 +328,7 @@ export function createShipMovement() {
     },
 
 
-    deleteSpeedChange: function deleteSpeedChange(ship: Ship, accel?: Any) {
+    deleteSpeedChange: function deleteSpeedChange(ship: Ship, accel?: boolean) {
         //It removes the LAST row whichever speed change it matched, so that is the row to test (T13).
         if (window.shipManager.movement.isLastMoveFinal(ship)) return false;
         let curheading = window.shipManager.movement.getLastCommitedMove(ship).heading;
@@ -336,7 +338,7 @@ export function createShipMovement() {
             //PRETURN row whose value is the whole speed gained, not 0 / 1 - it matched the test below for either arrow, so a click
             //removed the ship's last row (that very row, when it was the only one) instead of changing speed with a second engine.
             if (movement.preturn || movement.forced) continue;
-            if (movement.value != accel && movement.heading == curheading || movement.value == accel && movement.heading != curheading) {
+            if (movement.value != (accel as unknown) && movement.heading == curheading || movement.value == (accel as unknown) && movement.heading != curheading) { // TYPE-ODDITY: loose compare of the 0 / 1 value with the boolean accel
                 // adjust the current turn delay if the new speed changes the turn delay
                 let oldspeed = window.shipManager.movement.getSpeed(ship);
                 //console.log("I am going to delete ", movement)
@@ -353,7 +355,7 @@ export function createShipMovement() {
         return false;
     },
 
-    canJink: function canJink(ship: Ship, accel: Any) {
+    canJink: function canJink(ship: Ship, accel: number) {
         //A unit that has ordered a jump-out has finished manoeuvring (JUMP_POINTS_PLAN.md section 2.5).
         if (window.shipManager.movement.hasJumpedOut(ship)) return false;
         if (window.gamedata.gamephase != 2) return false;
@@ -430,10 +432,10 @@ export function createShipMovement() {
         return j;
     },
 
-    doJink: function doJink(ship: Ship, accel: Any) {
+    doJink: function doJink(ship: Ship, accel: number) {
         if (!window.shipManager.movement.canJink(ship, accel)) return;
         let commit = false;
-        let requiredThrust: Any = Array();
+        let requiredThrust: ThrustArray = Array();
         let assignedThrust = Array();
         if (ship.flight) {
             commit = true;
@@ -448,7 +450,7 @@ export function createShipMovement() {
         if (accel < 0) {
             //Never remove a forced jink (Gravitic Augmenter minimum) - only the player's own: the first. On a flight, the first
             //that cost thrust, so the free levels (Expert Pilots) are the ones kept and what is left costs what it would have.
-            let remove: Any = -1;
+            let remove: Any = -1; // -1, then a for...in key (a string)
             for (const [i, move] of Object.entries(ship.movement || [])) { // string keys, as for...in gave (moveLock.protects receives them)
                 if (move.turn != window.gamedata.turn || move.type != "jink" || move.forced) continue;
                 if (remove === -1) remove = i;
@@ -544,7 +546,7 @@ export function createShipMovement() {
     doRoll: function doRoll(ship: Ship) {
         if (!window.shipManager.movement.canRoll(ship)) return false;
         let lm = getLastMove(ship);
-        let requiredThrust: Any = Array(ship.rollcost, 0, 0, 0, 0);
+        let requiredThrust: ThrustArray = Array(ship.rollcost, 0, 0, 0, 0);
 
         ship.movement[ship.movement.length] = {
             id: -1,
@@ -577,7 +579,7 @@ export function createShipMovement() {
     doEmergencyRoll: function doEmergencyRoll(ship: Ship) {
         if (!window.shipManager.movement.canEmergencyRoll(ship)) return false;
         let lm = getLastMove(ship);
-        let requiredThrust: Any = Array(ship.rollcost, 0, 0, 0, 0);
+        let requiredThrust: ThrustArray = Array(ship.rollcost, 0, 0, 0, 0);
         ship.movement[ship.movement.length] = {
             id: -1,
             type: "roll",
@@ -615,7 +617,7 @@ export function createShipMovement() {
             if (m.type == "roll" && m.commit) rolling = !rolling;
         }
         if (!rolling && Object.keys(ship.attached).length !== 0 && !ship.detached) {
-            let hostId = parseInt(Object.keys(ship.attached)[0] as Any);
+            let hostId = parseInt(Object.keys(ship.attached)[0] as string);
             let hostShip = window.gamedata.getShip(hostId);
             if (hostShip && !hostShip.agile && !hostShip.flight) {
                 for (const hm of Object.values(hostShip.movement || [])) {
@@ -671,7 +673,7 @@ export function createShipMovement() {
             if (m.type == "roll" || m.type == "isRolling") return true;
         }
         if (Object.keys(ship.attached).length !== 0 && !ship.detached) {
-            let hostId = parseInt(Object.keys(ship.attached)[0] as Any);
+            let hostId = parseInt(Object.keys(ship.attached)[0] as string);
             let hostShip = window.gamedata.getShip(hostId);
             if (hostShip && !hostShip.flight) {
                 for (const hm of Object.values(hostShip.movement || [])) {
@@ -754,7 +756,7 @@ export function createShipMovement() {
        getVortexInHex below, and getInterestingStuffInPosition in PhaseStrategy, which keeps the
        vortex out of the click/hover sweep entirely. phpclass reaches the client on the STATIC
        blueprint (model/ship.js merges by faction + phpclass), so it is always present. */
-    isJumpVortex: function isJumpVortex(unit?: Any) {
+    isJumpVortex: function isJumpVortex(unit?: Ship) {
         return !!unit && unit.phpclass === "SpawnJumpPoint";
     },
 
@@ -775,7 +777,7 @@ export function createShipMovement() {
        free, everywhere. Here the test is a phpclass STRING, so a subclass matches nothing unless it
        is named; leave it out and the phasing doorway stops being a doorway on this side only, which
        surfaces as arrivals with nowhere to stand and a Jump Out button offered on a blue vortex. */
-    isJumpVortexExit: function isJumpVortexExit(unit?: Any) {
+    isJumpVortexExit: function isJumpVortexExit(unit?: Ship) {
         return !!unit
             && (unit.phpclass === "SpawnJumpPointExit" || unit.phpclass === "SpawnJumpPointPhaseIn");
     },
@@ -792,7 +794,7 @@ export function createShipMovement() {
        a second `if (isPhaseInVortex)` anywhere else is a sign the suppression is in the wrong place.
        The other reader is the ballistic marker's LABEL, which says REINFORCEMENTS rather than
        "Jump Point Forming" because for a phasing hull nothing is forming. */
-    isPhaseInVortex: function isPhaseInVortex(unit?: Any) {
+    isPhaseInVortex: function isPhaseInVortex(unit?: Ship) {
         return !!unit && unit.phpclass === "SpawnJumpPointPhaseIn";
     },
 
@@ -979,7 +981,7 @@ export function createShipMovement() {
        ⚠️ vortexHolderId NAMES THE OPENER - a reinforcement's own hull, or the GATE. It is stamped by
        JumpEngine::restoreVortexState from the 'Vortex' note's shipid, so a gate's doorway names the
        gate and a berth on it names the gate too: the join needs nothing new. */
-    getExitHeldBy: function getExitHeldBy(holderId?: Any): Ship | null {
+    getExitHeldBy: function getExitHeldBy(holderId?: number | null): Ship | null {
         if (holderId === null || holderId === undefined) return null;
 
         for (const unit of Object.values(window.gamedata.ships || [])) {
@@ -1053,7 +1055,7 @@ export function createShipMovement() {
        The facing names the vortex's MOUTH - the doorway into hyperspace - and a unit uses it by
        crossing that side INBOUND, so it has to be travelling in the opposite direction:
        D = (F + 3) % 6. Direction 0 is EAST and increases clockwise on screen. */
-    getVortexEntryDirection: function getVortexEntryDirection(vortex: Any) {
+    getVortexEntryDirection: function getVortexEntryDirection(vortex: Ship) {
         let move = window.shipManager.movement.getLastCommitedMove(vortex);
         if (!move) return null;
         return (parseInt(move.facing, 10) + 3) % 6;
@@ -1242,7 +1244,7 @@ export function createShipMovement() {
 
 
 
-    canSlip: function canSlip(ship: Ship, right?: Any) {
+    canSlip: function canSlip(ship: Ship, right?: boolean) {
         if (window.gamedata.gamephase != 2) return false;
         if (window.shipManager.movement.isRedlineCooling(ship)) return false; //cooling after a Redline Pilot's afterburners: straight ahead (OFFICERS_PLAN.md Stage 32)
         if (window.shipManager.movement.extendedTurnForbids(ship, right ? 'slipright' : 'slipleft')) return false;
@@ -1272,7 +1274,7 @@ export function createShipMovement() {
         return true;
     },
 
-    doSlip: function doSlip(ship: Ship, right?: Any) {
+    doSlip: function doSlip(ship: Ship, right?: boolean) {
         if (!window.shipManager.movement.canSlip(ship, right)) return false;
 
         let name = right ? "slipright" : "slipleft";
@@ -1287,7 +1289,7 @@ export function createShipMovement() {
         let slipcost = Math.ceil(window.shipManager.movement.getSpeed(ship) / 5);
         if (ship.flight) slipcost = 1;
 
-        let requiredThrust: Any = Array(null, null, null, null, null);
+        let requiredThrust: ThrustArray = Array(null, null, null, null, null);
 
         let commit = false;
         let assignedThrust = Array();
@@ -1345,7 +1347,7 @@ export function createShipMovement() {
         }
     },
 
-    pickRotation: function pickRotation(ship: Ship, right?: Any) {
+    pickRotation: function pickRotation(ship: Ship, right?: boolean) {
         if (right) {
             confirm.confirm("Are you sure you want to set the base' rotation towards port ?", function (response: Any) {
                 if (response) {
@@ -1361,7 +1363,7 @@ export function createShipMovement() {
         }
     },
 
-    setRotation: function setRotation(ship: Ship, right?: Any) {
+    setRotation: function setRotation(ship: Ship, right?: boolean) {
         if (right) {
             getRotationMove(ship).value = -1;
         } else {
@@ -1369,7 +1371,7 @@ export function createShipMovement() {
         }
     },
 
-    doRotate: function doRotate(ship: Ship, silent: Any) {
+    doRotate: function doRotate(ship: Ship, silent: boolean) {
         if (window.gamedata.turn > 0) {
             let name;
             let step = getRotationMove(ship).value as number; // TYPE-ODDITY: -1 / 1 on a rotation row
@@ -1409,7 +1411,7 @@ export function createShipMovement() {
         }
     },
 
-    isEndingPivot: function isEndingPivot(ship: Ship, right?: Any) {
+    isEndingPivot: function isEndingPivot(ship: Ship, right?: boolean) {
         let isPivoting = window.shipManager.movement.isPivoting(ship);
         if (isPivoting == "no") return false;
         if (isPivoting == "left" && !right) return true;
@@ -1418,7 +1420,7 @@ export function createShipMovement() {
     },
 
 
-    canPivot: function canPivot(ship: Ship, right?: Any) {
+    canPivot: function canPivot(ship: Ship, right?: boolean) {
         //A unit that has ordered a jump-out has finished manoeuvring (JUMP_POINTS_PLAN.md section 2.5).
         if (window.shipManager.movement.hasJumpedOut(ship)) return false;
         if (window.shipManager.movement.isRedlineCooling(ship)) return false; //cooling after a Redline Pilot's afterburners: straight ahead (OFFICERS_PLAN.md Stage 32)
@@ -1788,7 +1790,7 @@ export function createShipMovement() {
        a snap turn as much as the charge, a turn, then a turn is. */
     isChargeSnap: function isChargeSnap(ship: Ship) {
         if (!ship || ship.flight || window.gamedata.gamephase != 2 || !window.shipManager.movement.getChargeRow(ship)) return false;
-        let previous: Any = null;
+        let previous: MovementEntry | null = null;
         for (let i = 0; i < ship.movement.length; i++) {
             let move = ship.movement[i];
             if (!move) continue;
@@ -1801,7 +1803,7 @@ export function createShipMovement() {
     },
 
     //...and what it costs: 1 thrust less (never below 1), or half rounded up on an agile ship
-    chargeSnapCost: function chargeSnapCost(ship: Ship, cost: Any) {
+    chargeSnapCost: function chargeSnapCost(ship: Ship, cost: number) {
         return ship.agile ? Math.max(1, Math.ceil(cost / 2)) : Math.max(1, cost - 1);
     },
 
@@ -1817,7 +1819,7 @@ export function createShipMovement() {
     REDLINE: 'redline',
 
     //the flight's 'redline' row on `turn` (default: this one), or null
-    getRedlineRow: function getRedlineRow(ship: Ship, turn?: Any) {
+    getRedlineRow: function getRedlineRow(ship: Ship, turn?: number) {
         if (!ship || !ship.movement || !window.gamedata) return null;
         if (turn === undefined) turn = window.gamedata.turn;
         for (const move of Object.values(ship.movement || [])) {
@@ -1926,7 +1928,7 @@ export function createShipMovement() {
     },
 
 
-    doPivot: function doPivot(ship: Ship, right?: Any) {
+    doPivot: function doPivot(ship: Ship, right?: boolean) {
         if (!window.shipManager.movement.canPivot(ship, right)) return false;
         let lm = getLastMove(ship);
         let name;
@@ -1940,7 +1942,7 @@ export function createShipMovement() {
         //			pivotcost = 0;
         //		}
 
-        let value: Any = 0;
+        let value: number | string = 0;
         if (window.gamedata.gamephase == 3) {
             pivotcost = window.shipManager.movement.getCombatPivotCost(ship); //2 for fighters, 3 for shuttles
             value = "combatpivot";
@@ -1955,7 +1957,7 @@ export function createShipMovement() {
         }
         let commit = false;
         let assignedThrust = Array();
-        let requiredThrust: Any = Array();
+        let requiredThrust: ThrustArray = Array();
         if (ship.flight) {
             commit = true;
             requiredThrust[0] = pivotcost;
@@ -2000,7 +2002,7 @@ export function createShipMovement() {
 
     },
 
-    doForcedPivot: function doForcedPivot(ship: Ship, silent: Any) {
+    doForcedPivot: function doForcedPivot(ship: Ship, silent: boolean) {
         let pivoting = window.shipManager.movement.isPivoting(ship);
         if (pivoting == "no") return;
 
@@ -2075,7 +2077,7 @@ export function createShipMovement() {
 
         }
         if (pivoting === "no" && Object.keys(ship.attached).length !== 0 && !ship.detached) {
-            let hostId = parseInt(Object.keys(ship.attached)[0] as Any);
+            let hostId = parseInt(Object.keys(ship.attached)[0] as string);
             let hostShip = window.gamedata.getShip(hostId);
             if (hostShip && !hostShip.agile && !hostShip.flight) {
                 for (const hm of Object.values(hostShip.movement || [])) {
@@ -2146,7 +2148,7 @@ export function createShipMovement() {
 
 
     doHalfPhase: function doNormalTurn(ship: Ship) {
-        let requiredThrust: Any = Array(0, 0, ship.halfPhaseThrust, 0, 0); //all through main thrusters - irrelevant really for BioThrusters!
+        let requiredThrust: ThrustArray = Array(0, 0, ship.halfPhaseThrust, 0, 0); //all through main thrusters - irrelevant really for BioThrusters!
         let lastMovement = getLastMove(ship);
 
         let name;
@@ -2189,7 +2191,7 @@ export function createShipMovement() {
 
 
 
-    canContract: function canContract(this: Any, ship: Ship, value: Any) {
+    canContract: function canContract(this: Any, ship: Ship, value: number) {
         //A unit that has ordered a jump-out has finished manoeuvring (JUMP_POINTS_PLAN.md section 2.5).
         if (window.shipManager.movement.hasJumpedOut(ship)) return false;
         if (window.gamedata.gamephase != 2) return false;
@@ -2234,7 +2236,7 @@ export function createShipMovement() {
         return contraction;
     },
 
-    doContraction: function doContraction(ship: Ship, value: Any) {
+    doContraction: function doContraction(ship: Ship, value: number) {
         if (!window.shipManager.movement.canContract(ship, value)) return;
 
         let remThrust = window.shipManager.movement.getRemainingEngineThrust(ship);
@@ -2246,7 +2248,7 @@ export function createShipMovement() {
 
         let commit = false;
         let assignedThrust = Array();
-        let requiredThrust: Any = Array(contractCost, 0, 0, 0, 0);
+        let requiredThrust: ThrustArray = Array(contractCost, 0, 0, 0, 0);
 
         let lm = window.shipManager.movement.getLastCommitedMove(ship);
 
@@ -2292,13 +2294,13 @@ export function createShipMovement() {
     },
 
 
-    amendContractValue: function amendContractValue(ship: Ship, value: Any) {
+    amendContractValue: function amendContractValue(ship: Ship, value: number) {
 
         let mindriderEngine: ShipSystem | null = null;
 
         for (const engineSystem of valuesOf(ship.systems)) {
             if (engineSystem.hasOwnProperty('contraction')) {
-                engineSystem.contraction += value;
+                (engineSystem.contraction as number) += value; // only on systems that have it (hasOwnProperty above)
                 if ((engineSystem.contraction as number) <= 0) engineSystem.contraction = 0;
                 //Now update ship stats/Engine tooltip	
                 ship.forwardDefense -= value;
@@ -2318,7 +2320,7 @@ export function createShipMovement() {
 
                 if (system instanceof legacyBareGlobal('ThoughtShield')) {
                     // Adjust ThoughtShield health
-                    system.currentHealth += value;
+                    (system.currentHealth as number) += value;
                 } else {
                     // Adjust armour based on the change in contraction
                     if (system.armour === undefined) continue; // Skip systems without armour property
@@ -2335,7 +2337,7 @@ export function createShipMovement() {
     },
 
 
-    canTurnIntoPivot: function canTurnIntoPivot(ship: Ship, right?: Any) {
+    canTurnIntoPivot: function canTurnIntoPivot(ship: Ship, right?: boolean) {
         //A unit that has ordered a jump-out has finished manoeuvring (JUMP_POINTS_PLAN.md section 2.5).
         if (window.shipManager.movement.hasJumpedOut(ship)) return false;
         if (window.gamedata.gamephase != 2) return false;
@@ -2375,10 +2377,10 @@ export function createShipMovement() {
     },
 
 
-    doIntoPivotTurn: function doIntoPivotTurn(ship: Ship, right?: Any) {
+    doIntoPivotTurn: function doIntoPivotTurn(ship: Ship, right?: boolean) {
         if (ship.hasOwnProperty('mindrider')) ship.mindrider = false;//Aug 2024 - Mindrider thurster rules don't apply to turnintopivots, remove marking
 
-        let requiredThrust: Any = window.shipManager.movement.calculateRequiredThrust(ship, right);
+        let requiredThrust: ThrustArray = window.shipManager.movement.calculateRequiredThrust(ship, right);
         let lastMovement = getLastMove(ship);
 
         if (ship.hasOwnProperty('mindrider')) ship.mindrider = true; //And reapply after calculateRequiredThrust()
@@ -2453,7 +2455,7 @@ export function createShipMovement() {
             }
         }
         if (!left && !right && Object.keys(ship.attached).length !== 0 && !ship.detached) {
-            let hostId = parseInt(Object.keys(ship.attached)[0] as Any);
+            let hostId = parseInt(Object.keys(ship.attached)[0] as string);
             let hostShip = window.gamedata.getShip(hostId);
             if (hostShip && !hostShip.flight) {
                 for (const hm of Object.values(hostShip.movement || [])) {
@@ -2512,7 +2514,7 @@ export function createShipMovement() {
        ⚠️ MIRROR PAIR with Movement::isRedlinePivot (PHP). */
     isRedlinePivot: function isRedlinePivot(move: MovementEntry) {
         if (!move || move.value != "combatpivot" || (move.type != "pivotleft" && move.type != "pivotright")) return false;
-        let sum = function (thrust: Any) {
+        let sum = function (thrust: Any) { // a thrust array, or the id-keyed object assignedThrust sometimes is (TYPE-ODDITY on MovementEntry)
             let total = 0;
             for (let k in thrust || {}) total += Number(thrust[k]) || 0;
             return total;
@@ -2531,7 +2533,7 @@ export function createShipMovement() {
             }
         }
         if (Object.keys(ship.attached).length !== 0 && !ship.detached) {
-            let hostId = parseInt(Object.keys(ship.attached)[0] as Any);
+            let hostId = parseInt(Object.keys(ship.attached)[0] as string);
             let hostShip = window.gamedata.getShip(hostId);
             if (hostShip && !hostShip.flight) {
                 for (const hm of Object.values(hostShip.movement || [])) {
@@ -2544,7 +2546,7 @@ export function createShipMovement() {
         return false;
     },
 
-    canChangeSpeed: function canChangeSpeed(ship: Ship, accel: Any) {
+    canChangeSpeed: function canChangeSpeed(ship: Ship, accel: boolean) {
         //A unit that has ordered a jump-out has finished manoeuvring (JUMP_POINTS_PLAN.md section 2.5).
         if (window.shipManager.movement.hasJumpedOut(ship)) return false;
         if (window.shipManager.movement.isRedlineCooling(ship)) return false; //cooling after a Redline Pilot's afterburners: its current speed (OFFICERS_PLAN.md Stage 32)
@@ -2597,7 +2599,7 @@ export function createShipMovement() {
         return true;
     },
 
-    adjustTurnDelay: function adjustTurnDelay(ship: Ship, oldspeed: Any, newspeed: Any) {
+    adjustTurnDelay: function adjustTurnDelay(ship: Ship, oldspeed: number, newspeed: number) {
         let oldturndelay = Math.ceil(oldspeed * window.shipManager.movement.getTurnDelayCost(ship));
         let newturndelay = Math.ceil(newspeed * window.shipManager.movement.getTurnDelayCost(ship));
         let step = newturndelay - oldturndelay;
@@ -2632,7 +2634,7 @@ export function createShipMovement() {
         }
     },
 
-    changeSpeed: function changeSpeed(ship: Ship, accel?: Any) {
+    changeSpeed: function changeSpeed(ship: Ship, accel?: boolean) {
         if (!window.shipManager.movement.canChangeSpeed(ship, accel)) return false;
         if (window.gamedata.gamephase == -1) {
             window.shipManager.movement.doDeploymentAccel(ship, accel);
@@ -2643,10 +2645,10 @@ export function createShipMovement() {
             return;
         }
 
-        let value: Any = 0;
+        let value: number = 0;
         if (accel) value = 1;
 
-        let requiredThrust: Any = Array(null, null, null, null, null);
+        let requiredThrust: ThrustArray = Array(null, null, null, null, null);
         let heading = window.shipManager.movement.getLastCommitedMove(ship).heading;
         let facing = window.shipManager.movement.getLastCommitedMove(ship).facing;
         let direction;
@@ -2807,14 +2809,14 @@ export function createShipMovement() {
             if (!engines || engines.length === 0) continue; // Skip if no engines are found
 
             // Check if all engines are destroyed or offline
-            let allEnginesDestroyedOrOffline = engines.every((engine: Any) =>
+            let allEnginesDestroyedOrOffline = engines.every((engine: ShipSystem) =>
                 window.shipManager.systems.isDestroyed(ship, engine) ||
                 window.shipManager.power.isOffline(ship, engine)
             );
             if (allEnginesDestroyedOrOffline) continue; // Skip if all engines are destroyed or offline
 
             // Check if the remaining thrust is negative for any engine
-            let hasNegativeThrust = engines.some((engine: Any) =>
+            let hasNegativeThrust = engines.some((engine: ShipSystem) =>
                 window.shipManager.movement.getRemainingEngineThrust(ship, engine) < 0
             );
 
@@ -2842,14 +2844,14 @@ export function createShipMovement() {
         if (!engines || engines.length === 0) return false; // Skip if no engines are found
 
         // Check if all engines are destroyed or offline
-        let allEnginesDestroyedOrOffline = engines.every((engine: Any) =>
+        let allEnginesDestroyedOrOffline = engines.every((engine: ShipSystem) =>
             window.shipManager.systems.isDestroyed(ship, engine) ||
             window.shipManager.power.isOffline(ship, engine)
         );
         if (allEnginesDestroyedOrOffline) return false; // Skip if all engines are destroyed or offline
 
         // Check if the remaining thrust is negative for any engine
-        let hasNegativeThrust = engines.some((engine: Any) =>
+        let hasNegativeThrust = engines.some((engine: ShipSystem) =>
             window.shipManager.movement.getRemainingEngineThrust(ship, engine) < 0
         );
 
@@ -2944,7 +2946,7 @@ export function createShipMovement() {
         },
     */
     //New function as sometimes fighter movements were erroring during late Deployment phases when called from isEscorting - DK Jul 2025
-    getPositionAtStartOfTurn: function getPositionAtStartOfTurn(ship: Ship, currentTurn?: Any) {
+    getPositionAtStartOfTurn: function getPositionAtStartOfTurn(ship: Ship, currentTurn?: number) {
         if (currentTurn === undefined) {
             currentTurn = window.gamedata.turn;
         }
@@ -2956,7 +2958,7 @@ export function createShipMovement() {
             .sort((a, b) => a - b);
 
         let move: Any = null; // a movement entry, assigned in the loops below (narrowing cannot follow)
-        let moveNo: Any = -1;
+        let moveNo: Any = -1; // -1, then a movement key or index (keys[0] may be undefined)
 
         // Walk backward from last key
         for (let i = keys.length - 1; i >= 0; i--) {
@@ -3006,7 +3008,7 @@ export function createShipMovement() {
         let move, pos;
 
         //Where the unit's own movement left it, ignoring any forced Pre-Firing shift.
-        let movedPos: Any = null;
+        let movedPos: Offset | null = null;
         for (const m of getMovesNewestFirst(ship)) {
             if (m.type === "prefire" || m.type === "gravity") continue;
             movedPos = new (legacyBareGlobal('hexagon')).Offset(m.position);
@@ -3041,7 +3043,7 @@ export function createShipMovement() {
         return movedPos;
     },
 
-    getAmountChanneledReal: function getAmountChanneledReal(ship: Ship, system: ShipSystem, ignoreUncommitted?: Any) {
+    getAmountChanneledReal: function getAmountChanneledReal(ship: Ship, system: ShipSystem, ignoreUncommitted?: boolean) {
         let used = 0;
         for (const movement of Object.values(ship.movement || [])) {
             if (movement.turn != window.gamedata.turn) continue;
@@ -3098,7 +3100,7 @@ export function createShipMovement() {
 
         if (movement.commit) return false;
 
-        let requiredThrust: Any = movement.requiredThrust;
+        let requiredThrust: ThrustArray = movement.requiredThrust;
         let stillReq = window.shipManager.movement.calculateThrustStillReq(ship, movement);
 
         window.webglScene.customEvent("AssignThrust", { ship: ship, totalRequired: requiredThrust, remainginRequired: stillReq, movement: movement })
@@ -3260,7 +3262,7 @@ export function createShipMovement() {
 
         if (window.shipManager.movement.isTurn(movement)) {
             let req = movement.requiredThrust;
-            let dirs: Any[] = [];
+            let dirs: Any[] = []; // thruster directions, read back by index (the reads may be undefined)
             let totalReq = 0;
             for (let i = 1; i <= 4; i++) {
                 if (getThrust(req, i) > 0) {
@@ -3326,7 +3328,7 @@ export function createShipMovement() {
        for the whole turn" test, so canBeginExtendedTurn can reuse every structural condition here
        (rolling, pivoting, alignment, the gravitic exceptions) instead of copying them. Existing
        callers leave it off and are unchanged. */
-    canTurn: function canTurn(ship: Ship, right?: Any, ignoreThrustCost: Any = false) {
+    canTurn: function canTurn(ship: Ship, right?: boolean, ignoreThrustCost: boolean = false) {
         //A unit that has ordered a jump-out has finished manoeuvring (JUMP_POINTS_PLAN.md section 2.5).
         if (window.shipManager.movement.hasJumpedOut(ship)) return false;
         if (window.shipManager.movement.isRedlineCooling(ship)) return false; //cooling after a Redline Pilot's afterburners: straight ahead (OFFICERS_PLAN.md Stage 32)
@@ -3409,7 +3411,7 @@ export function createShipMovement() {
     },
 
 
-    doTurn: function doTurn(ship: Ship, right: Any) {
+    doTurn: function doTurn(ship: Ship, right: boolean) {
         if ((!ship.osat) || (ship.flight)) {
             if (!window.shipManager.movement.canTurn(ship, right)) {
                 return false;
@@ -3423,11 +3425,11 @@ export function createShipMovement() {
         window.shipManager.movement.doNormalTurn(ship, right);
     },
 
-    doNormalTurn: function doNormalTurn(ship: Ship, right?: Any, gravitic: Any = false) {
+    doNormalTurn: function doNormalTurn(ship: Ship, right?: boolean, gravitic: boolean = false) {
         let chargeSnap = window.shipManager.movement.isChargeSnap(ship); //asked before the row is added (Stage 28)
-        let requiredThrust: Any = window.shipManager.movement.calculateRequiredThrust(ship, right);
+        let requiredThrust: ThrustArray = window.shipManager.movement.calculateRequiredThrust(ship, right);
         if (ship.osat && (!ship.flight)) {
-            requiredThrust = 0;
+            requiredThrust = 0 as unknown as ThrustArray; // TYPE-ODDITY: an OSAT turn stores 0, not an array (for...in over it reads nothing)
         }
 
         let lastMovement = getLastMove(ship);
@@ -3490,7 +3492,7 @@ export function createShipMovement() {
     },
 
 
-    canGraviticTurn: function canGraviticTurn(ship: Ship, right?: Any) {
+    canGraviticTurn: function canGraviticTurn(ship: Ship, right?: boolean) {
         //A unit that has ordered a jump-out has finished manoeuvring (JUMP_POINTS_PLAN.md section 2.5).
         if (window.shipManager.movement.hasJumpedOut(ship)) return false;
         if (window.gamedata.gamephase != 2) return false;
@@ -3528,7 +3530,7 @@ export function createShipMovement() {
     },
 
 
-    doGraviticTurn: function doGraviticTurn(ship: Ship, right: Any) {
+    doGraviticTurn: function doGraviticTurn(ship: Ship, right: boolean) {
         if (!window.shipManager.movement.canGraviticTurn(ship, right)) {
             return false;
         }
@@ -3570,7 +3572,7 @@ export function createShipMovement() {
        refuse one it would accept. */
     extendedTurnBlockedTypes: ['turnleft', 'turnright', 'pivotleft', 'pivotright', 'roll', 'extendTurnLeft', 'extendTurnRight'],
 
-    isExtendedTurnStart: function isExtendedTurnStart(move?: Any) {
+    isExtendedTurnStart: function isExtendedTurnStart(move?: MovementEntry) {
         return !!move && (move.type === 'extendTurnLeft' || move.type === 'extendTurnRight');
     },
 
@@ -3617,31 +3619,31 @@ export function createShipMovement() {
        True while a turn is outstanding, whatever the type: on N+1 the completion comes before
        everything ("immediately", R3), so nothing else is offered until it is completed or cancelled.
        Otherwise true when a begin exists this turn and the type is on the D4 list. */
-    extendedTurnForbids: function extendedTurnForbids(ship: Ship, type: Any) {
+    extendedTurnForbids: function extendedTurnForbids(ship: Ship, type: string) {
         if (window.shipManager.movement.isExtendedTurnOutstanding(ship)) return true;
         return window.shipManager.movement.getExtendedTurnStart(ship) !== null
             && window.shipManager.movement.extendedTurnBlockedTypes.indexOf(type) >= 0;
     },
 
     //Total thrust a requirement asks for (C in the plan).
-    getExtendedTurnCost: function getExtendedTurnCost(requiredThrust: Any) {
+    getExtendedTurnCost: function getExtendedTurnCost(requiredThrust: ThrustArray) {
         let cost = 0;
         for (let i in requiredThrust) {
-            if (requiredThrust[i] > 0) cost += requiredThrust[i];
+            if ((requiredThrust[i] as number) > 0) cost += requiredThrust[i] as number; // empty slots are null
         }
         return cost;
     },
 
     //At least a quarter, rounded up (D3).
-    getExtendedTurnMinimum: function getExtendedTurnMinimum(cost: Any) {
+    getExtendedTurnMinimum: function getExtendedTurnMinimum(cost: number) {
         return Math.ceil(cost / 4);
     },
 
     //Thrust still owed on a row, from calculateThrustStillReq's output.
-    getExtendedTurnOwedTotal: function getExtendedTurnOwedTotal(stillReq: Any) {
+    getExtendedTurnOwedTotal: function getExtendedTurnOwedTotal(stillReq: ThrustArray) {
         let owed = 0;
         for (let i in stillReq) {
-            if (stillReq[i] > 0) owed += stillReq[i];
+            if ((stillReq[i] as number) > 0) owed += stillReq[i] as number; // empty slots are null
         }
         return owed;
     },
@@ -3650,7 +3652,7 @@ export function createShipMovement() {
        (slots 3+4). A turn's requirement only ever uses one slot of each pair, so the pair sums do not
        care which way round the ship was - which is the whole point (D10, T10): a gravitic ship's roll
        or pivot can complete between the two turns and change which thrusters do each job. */
-    getExtendedTurnRoles: function getExtendedTurnRoles(stillReq: Any) {
+    getExtendedTurnRoles: function getExtendedTurnRoles(stillReq: ThrustArray) {
         let owed = function (slot: number) { return Math.max(0, stillReq[slot] || 0); };
         return { any: owed(0), rear: owed(1) + owed(2), side: owed(3) + owed(4) };
     },
@@ -3658,8 +3660,8 @@ export function createShipMovement() {
     /* The amount owed by a begin row, by role: the snapshot written into `value` at CONFIRM (T2). Only
        if that does not read is it recomputed from the row's own arrays - which reads today's criticals,
        so it is a fallback, never the rule. The server has already bounded the figure. */
-    getExtendedTurnRemainder: function getExtendedTurnRemainder(ship: Ship, begin: Any) { // a movement entry; its value is re-parsed into a snapshot
-        let snapshot = begin.value;
+    getExtendedTurnRemainder: function getExtendedTurnRemainder(ship: Ship, begin: MovementEntry) { // a movement entry; its value is re-parsed into a snapshot
+        let snapshot: Any = begin.value; // the value string, or the {any, rear, side} snapshot parsed from it, or null
         if (typeof snapshot === 'string') {
             try { snapshot = JSON.parse(snapshot); } catch (e) { snapshot = null; }
         }
@@ -3686,7 +3688,7 @@ export function createShipMovement() {
     /* Everything canBeginExtendedTurn asks EXCEPT whether a normal turn is affordable (D1-A). The
        Make Extended Turn box on a normal turn's panel (D1-C) asks this; the map icon asks the full
        test, so the icon only ever appears in place of a turn arrow the ship cannot afford. */
-    qualifiesForExtendedTurn: function qualifiesForExtendedTurn(ship: Ship, right?: Any) {
+    qualifiesForExtendedTurn: function qualifiesForExtendedTurn(ship: Ship, right?: boolean) {
         if (window.gamedata.gamephase != 2) return false;
         //Ships only (R1): not flights, nor units that do not turn by spending thrust.
         if (ship.flight || ship.osat || ship.base || ship.mine) return false;
@@ -3703,7 +3705,7 @@ export function createShipMovement() {
     },
 
     //The map icon (D1-A): offered in the turn arrow's place when the whole turn is unaffordable.
-    canBeginExtendedTurn: function canBeginExtendedTurn(ship: Ship, right: Any) {
+    canBeginExtendedTurn: function canBeginExtendedTurn(ship: Ship, right: boolean) {
         return window.shipManager.movement.qualifiesForExtendedTurn(ship, right)
             && !window.shipManager.movement.canTurn(ship, right);
     },
@@ -3711,10 +3713,10 @@ export function createShipMovement() {
     /* Appends the begin row and opens the thrust panel on it, paying as much as it can by default:
        engine thrust left over on turn N has little else to buy. Capped at the engine thrust left (T6)
        and one point short of the whole cost (D2). */
-    doBeginExtendedTurn: function doBeginExtendedTurn(ship: Ship, right?: Any) {
+    doBeginExtendedTurn: function doBeginExtendedTurn(ship: Ship, right?: boolean) {
         if (!window.shipManager.movement.canBeginExtendedTurn(ship, right)) return false;
 
-        let requiredThrust: Any = window.shipManager.movement.calculateRequiredThrust(ship, right);
+        let requiredThrust: ThrustArray = window.shipManager.movement.calculateRequiredThrust(ship, right);
         let cost = window.shipManager.movement.getExtendedTurnCost(requiredThrust);
         let lastMovement = getLastMove(ship);
 
@@ -3747,7 +3749,7 @@ export function createShipMovement() {
 
     /* Runs fn with the last (uncommitted) row lifted off the ship, so the gates see the ship as it was
        before that row was added. Always puts it back. */
-    withoutLastMove: function withoutLastMove(ship: Ship, fn: Any) {
+    withoutLastMove: function withoutLastMove(ship: Ship, fn: () => unknown) {
         let row = ship.movement.pop();
         try {
             return fn();
@@ -3791,7 +3793,7 @@ export function createShipMovement() {
          owed, which keeps the split the player made by hand (avoiding overthrust is exactly when they
          set it by hand).
        - Unticking rotates the facing and heading again, as doNormalTurn does; the payment stays. */
-    setExtendedTurn: function setExtendedTurn(ship: Ship, on?: Any) {
+    setExtendedTurn: function setExtendedTurn(ship: Ship, on?: boolean) {
         let move = getLastMove(ship);
         let toggle = window.shipManager.movement.getExtendedTurnToggle(ship, move);
         if (!toggle || !toggle.enabled || toggle.checked === on) return false;
@@ -3838,10 +3840,10 @@ export function createShipMovement() {
     /* The completion's requirement: the role snapshot mapped onto the thrusters doing each job NOW,
        through the same two thrusterDirectionRequired calls calculateRequiredThrust makes. After a
        roll has completed the side role lands on the other side's thrusters, and so on (D10). */
-    getExtendedTurnCompletionRequirement: function getExtendedTurnCompletionRequirement(ship: Ship, owed: Any) {
+    getExtendedTurnCompletionRequirement: function getExtendedTurnCompletionRequirement(ship: Ship, owed: MovementEntry) {
         let roles = window.shipManager.movement.getExtendedTurnRemainder(ship, owed);
         let right = owed.type === 'extendTurnRight';
-        let requiredThrust: Any = Array(null, null, null, null, null);
+        let requiredThrust: ThrustArray = Array(null, null, null, null, null);
 
         requiredThrust[0] = roles.any;
         requiredThrust[window.shipManager.movement.thrusterDirectionRequired(ship, "main", false, true)] = roles.rear;
@@ -3854,7 +3856,7 @@ export function createShipMovement() {
     /* Has the engine shorted since the begin (D9)? Engine Shorted ALWAYS takes the engine offline,
        and on a high roll also writes a preturn speedchange (Movement::doStuckEngine) - so the
        critical itself is the test, with the row as a second witness. */
-    hasEngineShortedSince: function hasEngineShortedSince(ship: Ship, beginTurn: Any) {
+    hasEngineShortedSince: function hasEngineShortedSince(ship: Ship, beginTurn: number) {
         for (const move of Object.values(ship.movement || [])) {
             if (move.turn == window.gamedata.turn && move.preturn && move.type === 'speedchange') return true;
         }
@@ -3874,7 +3876,7 @@ export function createShipMovement() {
        clean one could have saved - and spliced out again in a `finally` (T13): a throw must never
        leave a phantom uncommitted row behind to block the Commit button. assignThrust never touches
        thruster.channeled (only autoAssignThrust does), so the splice is all the cleanup needed. */
-    canPayRequirement: function canPayRequirement(ship: Ship, requiredThrust: Any) {
+    canPayRequirement: function canPayRequirement(ship: Ship, requiredThrust: ThrustArray) {
         let lastMovement = getLastMove(ship);
         let row = {
             id: -1,
@@ -3898,13 +3900,13 @@ export function createShipMovement() {
             value: 0
         };
 
-        let cost = function (thruster: Any) {
+        let cost = function (thruster: ShipSystem) {
             let c = 0;
             if (window.shipManager.criticals.hasCritical(thruster, "FirstThrustIgnored")) c += 1;
             if (window.shipManager.criticals.hasCritical(thruster, "HalfEfficiency")) c += 2;
             return c;
         };
-        let thrusters: Any[] = [];
+        let thrusters: Any[] = []; // thruster systems, read by counted-loop index
         for (const system of valuesOf(ship.systems)) {
             if (system && system.name == "thruster" && !window.shipManager.systems.isDestroyed(ship, system)) thrusters.push(system);
         }
@@ -3941,7 +3943,7 @@ export function createShipMovement() {
 
         if (window.shipManager.movement.hasEngineShortedSince(ship, owed.turn)) return 'engineShorted';
 
-        let requiredThrust: Any = window.shipManager.movement.getExtendedTurnCompletionRequirement(ship, owed);
+        let requiredThrust: ThrustArray = window.shipManager.movement.getExtendedTurnCompletionRequirement(ship, owed);
         if (window.shipManager.movement.canPayRequirement(ship, requiredThrust)) return null;
 
         let roles = window.shipManager.movement.getExtendedTurnRemainder(ship, owed);
@@ -3965,7 +3967,7 @@ export function createShipMovement() {
         let owed = window.shipManager.movement.getOwedExtendedTurn(ship);
         let right = owed.type === 'extendTurnRight';
         let step = right ? 1 : -1;
-        let requiredThrust: Any = window.shipManager.movement.getExtendedTurnCompletionRequirement(ship, owed);
+        let requiredThrust: ThrustArray = window.shipManager.movement.getExtendedTurnCompletionRequirement(ship, owed);
         let lastMovement = getLastMove(ship);
 
         ship.movement[ship.movement.length] = {
@@ -4046,7 +4048,7 @@ export function createShipMovement() {
     getExtendedTurnStatus: function getExtendedTurnStatus(ship: Ship) {
         let cancel = window.shipManager.movement.getExtendedTurnCancel(ship);
         if (cancel) {
-            let reasons: Any = { thrusters: 'Thrusters Lost', thrust: 'Not Enough Thrust', engineShorted: 'Engine Shorted' };
+            let reasons: Record<string, string> = { thrusters: 'Thrusters Lost', thrust: 'Not Enough Thrust', engineShorted: 'Engine Shorted' };
             return {
                 cancelled: true,
                 text: 'Extended Turn Cancelled — ' + (reasons[cancel.value] || 'Cannot Be Completed') + ' · No speed change this turn'
@@ -4064,10 +4066,10 @@ export function createShipMovement() {
        as it always has. Needed by the extended-turn begin (EXTENDED_TURNS_PLAN.md T6), because this
        function never checks engine thrust - for an ordinary turn canTurn has already guaranteed
        enough of it - and a begin must also stop one point short of the whole cost (D2). */
-    autoAssignThrust: function autoAssignThrust(ship: Ship, maxTotal?: Any) {
+    autoAssignThrust: function autoAssignThrust(ship: Ship, maxTotal?: number) {
         let move = getLastMove(ship);
         let needArray = move.requiredThrust;
-        let thrusterLoc: Any = 0;
+        let thrusterLoc: Any = 0; // 0, then a for...in key (string) compared with numbers
         let budget = (maxTotal === undefined) ? Infinity : maxTotal;
         if (budget <= 0) return;
 
@@ -4089,7 +4091,7 @@ export function createShipMovement() {
             if (needArray[loc] == null || needArray[loc] < 1) {
                 continue;
             }
-            let thrusters: Any[] = [];
+            let thrusters: Any[] = []; // thruster systems, read by counted-loop index
             let toDo = needArray[loc];
             thrusterLoc = loc;
             //assign "any" thrust to main/retro thrusters
@@ -4159,7 +4161,7 @@ export function createShipMovement() {
         let move = getLastMove(ship);
         let assignArray = move.assignedThrust;
 
-        assignArray.forEach(function (amount: Any, id: Any) {
+        assignArray.forEach(function (amount: number | null, id: number) {
             if (amount === undefined) {
                 return;
             }
@@ -4170,15 +4172,15 @@ export function createShipMovement() {
                 throw new Error("Thruster not found")
             }
 
-            system.channeled -= amount;
+            system.channeled -= amount as number; // TYPE-ODDITY: a null slot subtracts 0
         })
 
         move.assignedThrust = []
     },
 
     /*calculate thrust required for turning*/
-    calculateRequiredThrust: function calculateRequiredThrust(ship: Ship, right?: Any) {
-        let requiredThrust: Any = Array(null, null, null, null, null);
+    calculateRequiredThrust: function calculateRequiredThrust(ship: Ship, right?: boolean) {
+        let requiredThrust: ThrustArray = Array(null, null, null, null, null);
 
         let speed = window.shipManager.movement.getSpeed(ship);
         let baseTurnCost = window.shipManager.movement.getTurnCost(ship);
@@ -4229,8 +4231,8 @@ export function createShipMovement() {
     }, //endof function calculateRequiredThrust
 
 
-    calculateAssignedThrust: function calculateAssignedThrust(ship: Ship, movement: MovementEntry, overthrustCheck: Any = false) {//fix attempt: third parameter: is it overthrust check? (else: this is thrust assignment check)
-        let assignedarray: Any = Array(null, null, null, null, null);
+    calculateAssignedThrust: function calculateAssignedThrust(ship: Ship, movement: MovementEntry, overthrustCheck: boolean = false) {//fix attempt: third parameter: is it overthrust check? (else: this is thrust assignment check)
+        let assignedarray: Any[] = Array(null, null, null, null, null); // slots null or number: legacy arithmetic counts null as 0
         for (let i in movement.assignedThrust) {
             if (!getSystemAt(ship, i)) continue;
             let system = getSystemAt(ship, i);
@@ -4259,9 +4261,9 @@ export function createShipMovement() {
     },
 
     /*called when point of thrust is assigned... but also when calculationg how much overthrust was spent*/
-    calculateThrustStillReq: function calculateThrustStillReq(ship: Ship, movement: MovementEntry, overthrustCheck: Any = false) { //fix attempt: third parameter: is it overthrust check? (else: this is thrust assignment check)
-        let assignedarray: Any = window.shipManager.movement.calculateAssignedThrust(ship, movement, overthrustCheck);
-        let requiredThrust: Any = movement.requiredThrust;
+    calculateThrustStillReq: function calculateThrustStillReq(ship: Ship, movement: MovementEntry, overthrustCheck: boolean = false) { //fix attempt: third parameter: is it overthrust check? (else: this is thrust assignment check)
+        let assignedarray: Any[] = window.shipManager.movement.calculateAssignedThrust(ship, movement, overthrustCheck);
+        let requiredThrust: Any[] = movement.requiredThrust; // slots null or number, as assignedarray
         let stillReq = requiredThrust.slice();
         let any = 0;
 
@@ -4315,7 +4317,7 @@ export function createShipMovement() {
     }, //endof function calculateThrustStillReq
 
 
-    calculateTurndelayAtMove: function calculateTurndelayAtMove(ship: Ship, setMoveNo: Any) { //array of moves, ID of move for which delay should be counted
+    calculateTurndelayAtMove: function calculateTurndelayAtMove(ship: Ship, setMoveNo: number) { //array of moves, ID of move for which delay should be counted
         let didTurn = false;
         let turndelay = 0;
         if (setMoveNo >= 0) {
@@ -4333,7 +4335,7 @@ export function createShipMovement() {
             turndelay = 0;
         }
         let movesDone = 0;
-        let moveNo: Any = setMoveNo; //number of last move to be checked
+        let moveNo: number = setMoveNo; //number of last move to be checked
         while (moveNo >= 0) {
             let movement = ship.movement[moveNo]!; // walks down from the caller's move index
             if ((movement.type == "move" || movement.type == "slipright" || movement.type == "slipleft")) movesDone++;
@@ -4406,7 +4408,7 @@ export function createShipMovement() {
     }, //endof calculateCurrentTurndelay
 
 
-    calculateTurndelay: function calculateTurndelay(ship: Ship, movement: MovementEntry, speed: Any) {
+    calculateTurndelay: function calculateTurndelay(ship: Ship, movement: MovementEntry, speed: number) {
         // speed as a seperate parameter needed to allow for calculation with new speed.
         if (speed == 0) return 0;
         if (window.shipManager.movement.getTurnDelayCost(ship) == 0) return 0;
@@ -4414,7 +4416,7 @@ export function createShipMovement() {
         if (ship.flight) return turndelay; //Marcin Sawicki: fighters are NOT exception to delay rules! But so far fighters cannot overthrust...
         turndelay = window.shipManager.movement.getQuartermasterTurnDelay(ship, turndelay); //Stage 30: before the overthrust below
         //agile snap turn: shortening already paid on earlier turns of the same sequence counts here too
-        let moveNo: Any = ship.movement.lastIndexOf(movement);
+        let moveNo: number = ship.movement.lastIndexOf(movement);
         if (moveNo >= 0 && window.shipManager.movement.isTurn(movement)) {
             turndelay -= window.shipManager.movement.calculateTurnSequenceExtraThrust(ship, moveNo);
         } else {
@@ -4442,7 +4444,7 @@ export function createShipMovement() {
 
     //Extra thrust spent over a run of consecutive turns ending at moveNo (an agile ship's snap turn
     //shares ONE turn delay, and turn shortening may be paid on any of its steps).
-    calculateTurnSequenceExtraThrust: function calculateTurnSequenceExtraThrust(ship: Ship, moveNo: Any) {
+    calculateTurnSequenceExtraThrust: function calculateTurnSequenceExtraThrust(ship: Ship, moveNo: number) {
         let extra = 0;
         while (moveNo >= 0 && window.shipManager.movement.isTurn(ship.movement[moveNo])) {
             extra += window.shipManager.movement.calculateExtraThrustSpent(ship, ship.movement[moveNo]);
@@ -4451,7 +4453,7 @@ export function createShipMovement() {
         return extra;
     },
 
-    isTurn: function isTurn(movement?: Any) {
+    isTurn: function isTurn(movement: MovementEntry) {
         if (!movement) console.trace();
         return movement.type == "turnright" || movement.type == "turnleft";
     },
@@ -4459,7 +4461,7 @@ export function createShipMovement() {
 
 
     /*return thruster direction required from text input - for readability*/
-    directionNoFromName: function directionNoFromName(direction: Any) {
+    directionNoFromName: function directionNoFromName(direction: string | number) {
         let thrusterDirectionNo = 0;
         switch (direction) {
             case "retro":
@@ -4475,7 +4477,7 @@ export function createShipMovement() {
                 thrusterDirectionNo = 4;
                 break;
             default: //let's assume number was used...
-                thrusterDirectionNo = direction;
+                thrusterDirectionNo = direction as number; // TYPE-ODDITY: any other string is returned as is
                 break;
         }
         return thrusterDirectionNo;
@@ -4491,7 +4493,7 @@ export function createShipMovement() {
       
       DIRECTION may be text ("port","stbd","main","retro")
     */
-    thrusterDirectionRequired: function thrusterDirectionRequired(ship: Ship, direction?: Any, accel: Any = false, isTurnOrSlip: Any = false) {
+    thrusterDirectionRequired: function thrusterDirectionRequired(ship: Ship, direction: string | number, accel: boolean = false, isTurnOrSlip: boolean = false) {
         let orientationRequired = window.shipManager.movement.directionNoFromName(direction);
 
         if (orientationRequired > 2 && window.shipManager.movement.isRolled(ship)) { //rolled reverses side requirements
@@ -4602,7 +4604,7 @@ export function createShipMovement() {
         return true;
     },
 
-    getAttachedFacingOffset: function getAttachedFacingOffset(location: Any) {
+    getAttachedFacingOffset: function getAttachedFacingOffset(location: number) {
         let locOffset = 0;
         if (location == 1) locOffset = 3; // Forward section, pod faces Aft
         else if (location == 2) locOffset = 0; // Aft section, pod faces Forward
