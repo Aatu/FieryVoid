@@ -1,0 +1,41 @@
+{
+  "test": "tests/client/classfiles.compare.test.ts",
+  "note": "Classes batch 11: baseSystems HyachComputer ... Bulkhead as ES classes (classify.py --from/--to). Aimed at prototype data fields after the class, legacy key order, the two hand-split method closes (canIncreaseAnything, canSelectAnything) and a subclass method.",
+  "mutations": [
+    {
+      "label": "HyachComputer key order: draftStatePhases before draftStateKeys",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/system/baseSystems.ts",
+      "old": "legacyPrototype(HyachComputer, ['constructor', 'initializationUpdate', 'getCurrClass', 'nextCurrClass', 'canIncrease', 'canDecrease', 'doIncrease', 'doDecrease', 'refreshData', 'canPropagate', 'getCurrFCType', 'getCurrAllocated', 'getFCAllocated', 'setCurrFCType', 'doIndividualNotesTransfer', 'firingMode', 'totalOf', 'sameAllocation', 'restoreFiringBase', 'draftStateKeys', 'draftStatePhases'",
+      "new": "legacyPrototype(HyachComputer, ['constructor', 'initializationUpdate', 'getCurrClass', 'nextCurrClass', 'canIncrease', 'canDecrease', 'doIncrease', 'doDecrease', 'refreshData', 'canPropagate', 'getCurrFCType', 'getCurrAllocated', 'getFCAllocated', 'setCurrFCType', 'doIndividualNotesTransfer', 'firingMode', 'totalOf', 'sameAllocation', 'restoreFiringBase', 'draftStatePhases', 'draftStateKeys'"
+    },
+    {
+      "label": "HyachComputer.draftStatePhases loses Firing",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/system/baseSystems.ts",
+      "old": "(HyachComputer.prototype as Any).draftStatePhases = [1, 3];",
+      "new": "(HyachComputer.prototype as Any).draftStatePhases = [1];"
+    },
+    {
+      "label": "HyachComputer.canIncreaseAnything always false",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/system/baseSystems.ts",
+      "old": "//returns true if any BFCP points can currently be allocated\n        \tlet toReturn = false;",
+      "new": "//returns true if any BFCP points can currently be allocated\n        \treturn false;\n        \tlet toReturn = false;"
+    },
+    {
+      "label": "HyachSpecialists.canSelectAnything never true",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/system/baseSystems.ts",
+      "old": "\t\tif (this.canSelect()) {\n        \t\t\ttoReturn = true;",
+      "new": "\t\tif (this.canSelect()) {\n        \t\t\ttoReturn = false;"
+    },
+    {
+      "label": "ThirdspaceSelfRepair.getMaxBoost off by one",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/system/baseSystems.ts",
+      "old": "        getMaxBoost() {\n        \treturn this.maxBoostLevel;",
+      "new": "        getMaxBoost() {\n        \treturn this.maxBoostLevel + 1;"
+    }
+  ]
+}

@@ -3443,786 +3443,868 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
 
 
-    const HyachComputer: Any = function HyachComputer(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    	this.allocatedBFCP = Object.assign({}, this.allocatedBFCP);
-    	this.data = Object.assign({}, this.data);
-    	/* OFFICERS_PLAN.md Stage 26: what the Firing phase starts from and a held point is added to - Initial Orders' allocation (the server's
-    	   ioBFCP once a Firing-phase one has replaced it), taken as the ship is built, before any click or Save Orders restore moves it. */
-    	this.lockedBFCP = Object.assign({}, this.ioBFCP || this.allocatedBFCP);
-    };
-    HyachComputer.prototype = Object.create(target.ShipSystem.prototype);
-    HyachComputer.prototype.constructor = HyachComputer;
+    class HyachComputer extends target.ShipSystem {
+        declare BFCPpertype: Any;
+        declare BFCPtotal_used: Any;
+        declare allocatedBFCP: Any;
+        declare currClass: Any;
+        declare ioBFCP: Any;
+        declare lockedBFCP: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        	this.allocatedBFCP = Object.assign({}, this.allocatedBFCP);
+        	this.data = Object.assign({}, this.data);
+        	/* OFFICERS_PLAN.md Stage 26: what the Firing phase starts from and a held point is added to - Initial Orders' allocation (the server's
+        	   ioBFCP once a Firing-phase one has replaced it), taken as the ship is built, before any click or Save Orders restore moves it. */
+        	this.lockedBFCP = Object.assign({}, this.ioBFCP || this.allocatedBFCP);
+        }
 
-    HyachComputer.prototype.initializationUpdate = function () {
-    	this.data["Max Per Category"] = this.BFCPpertype;
+        override initializationUpdate() {
+        	this.data["Max Per Category"] = this.BFCPpertype;
 
-    	return this;
+        	return this;
+        }
+
+        getCurrClass() { //get current FC class for display; if none, find first!
+        	if (this.currClass == '') {
+        		let classes = Object.keys(this.allocatedBFCP); //Allocated is always the same for HC, so can serve same purpose as availableAA did.
+        		if (classes.length > 0) {
+        			this.currClass = classes[0];
+        		}
+        	}
+        	return this.currClass;
+        }
+
+        nextCurrClass() { //get next FC class for display
+        	this.getCurrClass();
+        	if (this.currClass == '') return ''; //this would mean there are no FC classes whatsover!  Should never happen.
+        	let classes = Object.keys(this.allocatedBFCP);
+        	let currId = -1;
+        	for (let i = 0; i < classes.length; i++) {
+        		if (this.currClass == classes[i]) {
+        			currId = i + 1;
+        			break; //loop
+        		}
+        	}
+        	if (currId >= classes.length) currId = 0;
+        	this.currClass = classes[currId];
+        	return this.currClass;
+        }
+
+        canIncrease() { //check if can increase rating for current class; can do if preallocated points are unused or allocated points are less than available
+        	//always needs to check that allocated are less than maximum and allocated total is less than total maximum
+        	this.getCurrClass();
+        	if (this.currClass == '') return false; //this would mean there are no FC classes whatsover! Should never happen.
+
+        	if (window.gamedata.gamephase === 3) { //Stage 26: the Firing-phase allocation (firingMode) - a held point is ONE more than Initial Orders'
+        		let mode = this.firingMode();
+        		if (!mode) return false;
+        		if (mode === 'hold' && this.totalOf(this.allocatedBFCP) >= this.totalOf(this.lockedBFCP) + window.officers.SOFTWARE_BFCP) return false;
+        	}
+
+        	if (this.BFCPtotal_used >= (this.output)) return false; //Is the number of BFCP points used more than possible by this HC?	
+
+        	//how many are allocated?
+        	let allocated = this.allocatedBFCP[this.currClass];
+        	//how many are allowed?
+        	let allowed = this.BFCPpertype;
+        	if (allocated >= allowed) return false; //full allowance for this FC type filled	
+        	//availability for this FC type remaining.
+        	let available = this.output - this.BFCPtotal_used;
+        	if (available <= 0) { //Could go under 0 after damage?
+        		return false;
+        	}
+        	return true;
+        }
+
+        canDecrease() { //can decrease if something was increased
+        	this.getCurrClass();
+        	if (this.currClass == '') return false; //this would mean there are no FC classes whatsover!  Should never happen.		
+
+        	if (window.gamedata.gamephase === 3) { //Stage 26: in the Firing phase only what may move there - with a held point, only that point
+        		let mode = this.firingMode();
+        		if (!mode) return false;
+        		if (mode === 'hold') return this.allocatedBFCP[this.currClass] > (this.lockedBFCP[this.currClass] || 0);
+        	}
+
+        	if (this.allocatedBFCP[this.currClass] > 0) return true;
+        	return false;
+        }
+
+        doIncrease() { //increase BFCP usage
+        	this.getCurrClass();
+        	if (this.currClass == '') return false; //this would mean there are no FC classes whatsover! Should never happen.
+
+        	if (this.allocatedBFCP[this.currClass] < this.BFCPpertype) { //else use regular pool 
+        		this.allocatedBFCP[this.currClass]++;
+
+        		this.BFCPtotal_used++;
+        	}
+        	this.refreshData();
+        }
+
+        doDecrease() { //decrease BFCP usage
+        	this.getCurrClass();
+        	if (this.currClass == '') return false; //this would mean there are no FC classes whatsover!
+        	//Decrease could be in current turn, or from previous turn allocation.
+        	if (this.allocatedBFCP[this.currClass] > 0) {
+
+        		this.allocatedBFCP[this.currClass]--;
+        		this.BFCPtotal_used--;
+        	}
+        	this.refreshData();
+        }
+
+        override refreshData() { //refresh description to show correct values
+        	let classes = Object.keys(this.allocatedBFCP);
+        	let entryName = '';
+        	let currType: Any = '';
+        	for (let i = 0; i < classes.length; i++) {
+        		currType = classes[i];
+        		//entry should exist, just change it to show current values
+        		entryName = ' - ' + currType;
+        		this.data[entryName] = this.allocatedBFCP[currType] + '/' + this.BFCPpertype;
+        	}
+
+        	this.data["Bonus Fire Control Points (BFCP)"] = this.BFCPtotal_used + '/' + this.output;
+
+        }
+
+        canPropagate() { //can propagate if set to >0
+        	if (this.currClass == '') return false; //this would mean there are no FC classes whatsover!
+        	if (this.allocatedBFCP[this.currClass] > 0) return true;
+        	return false;
+        }
+
+        getCurrFCType() { //returns current FC type
+        	return this.currClass;
+        }
+
+        getCurrAllocated() { //returns setting for current FC type
+        	if (this.currClass == '') return 0;
+        	return this.allocatedBFCP[this.currClass];
+        }
+
+        getFCAllocated(FCIndex: Any) { //returns setting for current FC type
+
+        	let bonusfirecontrol = 0;
+        	let FCvalues: Any = Object.values(this.allocatedBFCP);
+        	bonusfirecontrol = FCvalues[FCIndex];
+        	return bonusfirecontrol;
+        }
+
+        setCurrFCType(FCType: Any) { //sets indicated FC type as current (or sets empty as current)
+        	this.currClass = ''; //will do if desired type does not exist here, which is rare but possible
+        	let classes = Object.keys(this.allocatedBFCP);
+        	let currType: Any = '';
+        	for (let i = 0; i < classes.length; i++) {
+        		currType = classes[i];
+        		if (currType == FCType) { //exists!
+        			this.currClass = currType;
+        			return; //no need to loop further
+        		}
+        	}
+        }
+
+        override doIndividualNotesTransfer(this: Any) { //prepare individualNotesTransfer variable - if relevant for this particular system
+        	this.individualNotesTransfer = Array();
+        	/* Stage 26: in the Firing phase an allocation that changed there goes marked - ['firingBFCP', one FC type per point], written as one
+        	   note (HyachComputer::saveFirePhaseDeclaration) and judged on the loaded ship (settleFiringBFCP). Unchanged, it goes as ever below. */
+        	if (window.gamedata.gamephase === 3 && this.firingMode() && !this.sameAllocation(this.allocatedBFCP, this.lockedBFCP)) this.individualNotesTransfer.push('firingBFCP');
+        	//every point is denoted as single entry with damage class name
+        	let FCCategories = Object.keys(this.allocatedBFCP);
+        	let currType: Any = '';
+        	for (let i = 0; i < FCCategories.length; i++) {
+        		currType = FCCategories[i];
+        		for (let j = 0; j < this.allocatedBFCP[currType]; j++) this.individualNotesTransfer.push(currType); //Passes a equal number of currType notes as the value of each FC Type in allocatedBFCP
+        	}
+        	return true;
+        }
+
+        /* ⭐ OFFICERS_PLAN.md Stage 26 - may this Computer's points be allocated in the Firing phase now, and how: 'reshuffle' while a Computer
+           Specialist is used this turn (every point - "allows these points to be reshuffled to any desired values ... during the Firing Phase"),
+           'hold' while an Expert Software Engineer serves in it (one point added to Initial Orders', none moved), or null. Own ships only.
+           ⚠️ MIRROR PAIR with HyachComputer::settleFiringBFCP (PHP). */
+        // @ts-expect-error -- legacy: HyachComputer.firingMode is a method, ShipSystem.firingMode a number field
+        override firingMode() {
+        	if (!window.gamedata || window.gamedata.gamephase !== 3) return null;
+        	let ship = this.ship;
+        	if (!ship || (typeof window.gamedata.isMyShip === 'function' && !window.gamedata.isMyShip(ship))) return null;
+        	if (window.shipManager.systems.isDestroyed(ship, this)) return null;
+        	let specialists = window.shipManager.systems.getSystemByName(ship, 'hyachSpecialists');
+        	if (specialists && specialists.specAllocatedCount && specialists.specAllocatedCount['Computer'] > 0) return 'reshuffle';
+        	if (window.officers && window.officers.holdsFiringBFCP(ship, this)) return 'hold';
+        	return null;
+        }
+
+        totalOf(allocation: Any) {
+        	let total = 0;
+        	for (let type in allocation) total += parseInt(allocation[type], 10) || 0;
+        	return total;
+        }
+
+        sameAllocation(a: Any, b: Any) {
+        	let types = Object.keys(Object.assign({}, a, b));
+        	for (let i = 0; i < types.length; i++) {
+        		if ((parseInt(a[types[i]!], 10) || 0) !== (parseInt(b[types[i]!], 10) || 0)) return false;
+        	}
+        	return true;
+        }
+
+        //Stage 26: back to what the Firing phase started from - a Computer Specialist cancelled takes its reshuffle with it (HyachSpecialists.doDecrease)
+        override restoreFiringBase() {
+        	this.allocatedBFCP = Object.assign({}, this.lockedBFCP);
+        	this.BFCPtotal_used = this.totalOf(this.allocatedBFCP);
+        	this.refreshData();
+        }
+
+        override afterDraftRestore() {
+        	this.refreshData();
+        }
+
+        canIncreaseAnything() { //returns true if any BFCP points can currently be allocated
+        	let toReturn = false;
+        	let startingFrom = this.getCurrClass(); //so we know where we should stop checking
+        	let lookingAt = startingFrom;
+        	do {
+        		if (this.canIncrease()) {
+        			toReturn = true;
+        		} else {
+        			lookingAt = this.nextCurrClass();
+        		}
+        	} while ((toReturn != true) && (lookingAt != startingFrom));
+        	return toReturn;
+        }
     }
-
-    HyachComputer.prototype.getCurrClass = function () { //get current FC class for display; if none, find first!
-    	if (this.currClass == '') {
-    		let classes = Object.keys(this.allocatedBFCP); //Allocated is always the same for HC, so can serve same purpose as availableAA did.
-    		if (classes.length > 0) {
-    			this.currClass = classes[0];
-    		}
-    	}
-    	return this.currClass;
-    };
-    HyachComputer.prototype.nextCurrClass = function () { //get next FC class for display
-    	this.getCurrClass();
-    	if (this.currClass == '') return ''; //this would mean there are no FC classes whatsover!  Should never happen.
-    	let classes = Object.keys(this.allocatedBFCP);
-    	let currId = -1;
-    	for (let i = 0; i < classes.length; i++) {
-    		if (this.currClass == classes[i]) {
-    			currId = i + 1;
-    			break; //loop
-    		}
-    	}
-    	if (currId >= classes.length) currId = 0;
-    	this.currClass = classes[currId];
-    	return this.currClass;
-    };
-    HyachComputer.prototype.canIncrease = function () { //check if can increase rating for current class; can do if preallocated points are unused or allocated points are less than available 
-    	//always needs to check that allocated are less than maximum and allocated total is less than total maximum
-    	this.getCurrClass();
-    	if (this.currClass == '') return false; //this would mean there are no FC classes whatsover! Should never happen.
-
-    	if (window.gamedata.gamephase === 3) { //Stage 26: the Firing-phase allocation (firingMode) - a held point is ONE more than Initial Orders'
-    		let mode = this.firingMode();
-    		if (!mode) return false;
-    		if (mode === 'hold' && this.totalOf(this.allocatedBFCP) >= this.totalOf(this.lockedBFCP) + window.officers.SOFTWARE_BFCP) return false;
-    	}
-
-    	if (this.BFCPtotal_used >= (this.output)) return false; //Is the number of BFCP points used more than possible by this HC?	
-
-    	//how many are allocated?
-    	let allocated = this.allocatedBFCP[this.currClass];
-    	//how many are allowed?
-    	let allowed = this.BFCPpertype;
-    	if (allocated >= allowed) return false; //full allowance for this FC type filled	
-    	//availability for this FC type remaining.
-    	let available = this.output - this.BFCPtotal_used;
-    	if (available <= 0) { //Could go under 0 after damage?
-    		return false;
-    	}
-    	return true;
-    };
-    HyachComputer.prototype.canDecrease = function () { //can decrease if something was increased
-    	this.getCurrClass();
-    	if (this.currClass == '') return false; //this would mean there are no FC classes whatsover!  Should never happen.		
-
-    	if (window.gamedata.gamephase === 3) { //Stage 26: in the Firing phase only what may move there - with a held point, only that point
-    		let mode = this.firingMode();
-    		if (!mode) return false;
-    		if (mode === 'hold') return this.allocatedBFCP[this.currClass] > (this.lockedBFCP[this.currClass] || 0);
-    	}
-
-    	if (this.allocatedBFCP[this.currClass] > 0) return true;
-    	return false;
-    };
-    HyachComputer.prototype.doIncrease = function () { //increase BFCP usage
-    	this.getCurrClass();
-    	if (this.currClass == '') return false; //this would mean there are no FC classes whatsover! Should never happen.
-
-    	if (this.allocatedBFCP[this.currClass] < this.BFCPpertype) { //else use regular pool 
-    		this.allocatedBFCP[this.currClass]++;
-
-    		this.BFCPtotal_used++;
-    	}
-    	this.refreshData();
-    };
-    HyachComputer.prototype.doDecrease = function () { //decrease BFCP usage
-    	this.getCurrClass();
-    	if (this.currClass == '') return false; //this would mean there are no FC classes whatsover!
-    	//Decrease could be in current turn, or from previous turn allocation.
-    	if (this.allocatedBFCP[this.currClass] > 0) {
-
-    		this.allocatedBFCP[this.currClass]--;
-    		this.BFCPtotal_used--;
-    	}
-    	this.refreshData();
-    };
-    HyachComputer.prototype.refreshData = function () { //refresh description to show correct values
-    	let classes = Object.keys(this.allocatedBFCP);
-    	let entryName = '';
-    	let currType: Any = '';
-    	for (let i = 0; i < classes.length; i++) {
-    		currType = classes[i];
-    		//entry should exist, just change it to show current values
-    		entryName = ' - ' + currType;
-    		this.data[entryName] = this.allocatedBFCP[currType] + '/' + this.BFCPpertype;
-    	}
-
-    	this.data["Bonus Fire Control Points (BFCP)"] = this.BFCPtotal_used + '/' + this.output;
-
-    };
-    HyachComputer.prototype.canPropagate = function () { //can propagate if set to >0
-    	if (this.currClass == '') return false; //this would mean there are no FC classes whatsover!
-    	if (this.allocatedBFCP[this.currClass] > 0) return true;
-    	return false;
-    };
-    HyachComputer.prototype.getCurrFCType = function () { //returns current FC type
-    	return this.currClass;
-    };
-    HyachComputer.prototype.getCurrAllocated = function () { //returns setting for current FC type
-    	if (this.currClass == '') return 0;
-    	return this.allocatedBFCP[this.currClass];
-    };
-    HyachComputer.prototype.getFCAllocated = function (FCIndex: Any) { //returns setting for current FC type
-
-    	let bonusfirecontrol = 0;
-    	let FCvalues: Any = Object.values(this.allocatedBFCP);
-    	bonusfirecontrol = FCvalues[FCIndex];
-    	return bonusfirecontrol;
-    };
-    HyachComputer.prototype.setCurrFCType = function (FCType: Any) { //sets indicated FC type as current (or sets empty as current)
-    	this.currClass = ''; //will do if desired type does not exist here, which is rare but possible
-    	let classes = Object.keys(this.allocatedBFCP);
-    	let currType: Any = '';
-    	for (let i = 0; i < classes.length; i++) {
-    		currType = classes[i];
-    		if (currType == FCType) { //exists!
-    			this.currClass = currType;
-    			return; //no need to loop further
-    		}
-    	}
-    };
-    HyachComputer.prototype.doIndividualNotesTransfer = function () { //prepare individualNotesTransfer variable - if relevant for this particular system
-    	this.individualNotesTransfer = Array();
-    	/* Stage 26: in the Firing phase an allocation that changed there goes marked - ['firingBFCP', one FC type per point], written as one
-    	   note (HyachComputer::saveFirePhaseDeclaration) and judged on the loaded ship (settleFiringBFCP). Unchanged, it goes as ever below. */
-    	if (window.gamedata.gamephase === 3 && this.firingMode() && !this.sameAllocation(this.allocatedBFCP, this.lockedBFCP)) this.individualNotesTransfer.push('firingBFCP');
-    	//every point is denoted as single entry with damage class name
-    	let FCCategories = Object.keys(this.allocatedBFCP);
-    	let currType: Any = '';
-    	for (let i = 0; i < FCCategories.length; i++) {
-    		currType = FCCategories[i];
-    		for (let j = 0; j < this.allocatedBFCP[currType]; j++) this.individualNotesTransfer.push(currType); //Passes a equal number of currType notes as the value of each FC Type in allocatedBFCP
-    	}
-    	return true;
-    };
-
-    /* ⭐ OFFICERS_PLAN.md Stage 26 - may this Computer's points be allocated in the Firing phase now, and how: 'reshuffle' while a Computer
-       Specialist is used this turn (every point - "allows these points to be reshuffled to any desired values ... during the Firing Phase"),
-       'hold' while an Expert Software Engineer serves in it (one point added to Initial Orders', none moved), or null. Own ships only.
-       ⚠️ MIRROR PAIR with HyachComputer::settleFiringBFCP (PHP). */
-    HyachComputer.prototype.firingMode = function () {
-    	if (!window.gamedata || window.gamedata.gamephase !== 3) return null;
-    	let ship = this.ship;
-    	if (!ship || (typeof window.gamedata.isMyShip === 'function' && !window.gamedata.isMyShip(ship))) return null;
-    	if (window.shipManager.systems.isDestroyed(ship, this)) return null;
-    	let specialists = window.shipManager.systems.getSystemByName(ship, 'hyachSpecialists');
-    	if (specialists && specialists.specAllocatedCount && specialists.specAllocatedCount['Computer'] > 0) return 'reshuffle';
-    	if (window.officers && window.officers.holdsFiringBFCP(ship, this)) return 'hold';
-    	return null;
-    };
-    HyachComputer.prototype.totalOf = function (allocation: Any) {
-    	let total = 0;
-    	for (let type in allocation) total += parseInt(allocation[type], 10) || 0;
-    	return total;
-    };
-    HyachComputer.prototype.sameAllocation = function (a: Any, b: Any) {
-    	let types = Object.keys(Object.assign({}, a, b));
-    	for (let i = 0; i < types.length; i++) {
-    		if ((parseInt(a[types[i]!], 10) || 0) !== (parseInt(b[types[i]!], 10) || 0)) return false;
-    	}
-    	return true;
-    };
-    //Stage 26: back to what the Firing phase started from - a Computer Specialist cancelled takes its reshuffle with it (HyachSpecialists.doDecrease)
-    HyachComputer.prototype.restoreFiringBase = function () {
-    	this.allocatedBFCP = Object.assign({}, this.lockedBFCP);
-    	this.BFCPtotal_used = this.totalOf(this.allocatedBFCP);
-    	this.refreshData();
-    };
-
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4): the allocation and its running total - in the Firing phase too (Stage 26).
-    HyachComputer.prototype.draftStateKeys = ['allocatedBFCP', 'BFCPtotal_used'];
-    HyachComputer.prototype.draftStatePhases = [1, 3];
-    HyachComputer.prototype.afterDraftRestore = function () {
-    	this.refreshData();
-    };
-    HyachComputer.prototype.canIncreaseAnything = function () { //returns true if any BFCP points can currently be allocated
-    	let toReturn = false;
-    	let startingFrom = this.getCurrClass(); //so we know where we should stop checking
-    	let lookingAt = startingFrom;
-    	do {
-    		if (this.canIncrease()) {
-    			toReturn = true;
-    		} else {
-    			lookingAt = this.nextCurrClass();
-    		}
-    	} while ((toReturn != true) && (lookingAt != startingFrom));
-    	return toReturn;
-    };//Endof HyachComputer
-
-
-    const HyachSpecialists: Any = function HyachSpecialists(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    	this.availableSpec = Object.assign({}, this.availableSpec);
-    	this.currSelectedSpec = Object.assign({}, this.currSelectedSpec);
-    	this.currAllocatedSpec = Object.assign({}, this.currAllocatedSpec);
-    	this.specAllocatedCount = Object.assign({}, this.specAllocatedCount);
-    	this.specIncreased = Object.assign({}, this.specIncreased);
-    	this.specDecreased = Object.assign({}, this.specDecreased);
-    	this.data = Object.assign({}, this.data);
-    };
-    HyachSpecialists.prototype = Object.create(target.ShipSystem.prototype);
-    HyachSpecialists.prototype.constructor = HyachSpecialists;
-
-    HyachSpecialists.prototype.getCurrClass = function () {
-    	let ship = this.ship;
-    	if ((window.gamedata.turn === window.shipManager.getTurnPlaced(ship)) && window.gamedata.gamephase == -1 && this.specCurrClass == '') {
-    		let classes = Object.keys(this.allSpec);
-    		if (classes.length > 0) {
-    			this.specCurrClass = classes[0];
-    		}
-    	} else if (this.specCurrClass == '') {
-    		let classes = Object.keys(this.availableSpec);
-    		if (classes.length > 0) {
-    			this.specCurrClass = classes[0];
-    		}
-    	}
-    	return this.specCurrClass;
-    };
-    HyachSpecialists.prototype.nextCurrClass = function () { //get next class for display
-    	this.getCurrClass();
-    	if (this.specCurrClass == '') return ''; //this would mean there are no classes whatsover!
-    	let classes: Any, currId: Any; // legacy declared these with `var` in both branches and reads them after: one variable each
-    	let ship = this.ship;
-    	if (window.gamedata.turn === window.shipManager.getTurnPlaced(ship) && window.gamedata.gamephase == -1) {
-    		classes = Object.keys(this.allSpec);
-    		currId = -1;
-    		for (let i = 0; i < classes.length; i++) {
-    			if (this.specCurrClass == classes[i]) {
-    				currId = i + 1;
-    				break; //loop
-    			}
-    		}
-    	} else {
-    		classes = Object.keys(this.availableSpec);
-    		currId = -1;
-    		for (let i = 0; i < classes.length; i++) {
-    			if (this.specCurrClass == classes[i]) {
-    				currId = i + 1;
-    				break; //loop
-    			}
-    		}
-    	}
-    	if (currId >= classes.length) currId = 0;
-    	this.specCurrClass = classes[currId];
-
-
-    	return this.specCurrClass;
-    };
-
-    HyachSpecialists.prototype.prevCurrClass = function () { //get previous class for display, useful when selecting from 10+ Specialists!
-    	this.getCurrClass();
-    	if (this.specCurrClass == '') return ''; //this would mean there are no classes whatsover!
-    	let classes: Any, currId: Any; // legacy declared these with `var` in both branches and reads them after: one variable each
-    	let ship = this.ship;
-    	if (window.gamedata.turn === window.shipManager.getTurnPlaced(ship) && window.gamedata.gamephase == -1) {
-    		classes = Object.keys(this.allSpec);
-    		currId = -1;
-    		for (let i = 0; i < classes.length; i++) {
-    			if (this.specCurrClass == classes[i]) {
-    				currId = i - 1;
-    				break; //loop
-    			}
-    		}
-    	} else {
-    		classes = Object.keys(this.availableSpec);
-    		currId = -1;
-    		for (let i = 0; i < classes.length; i++) {
-    			if (this.specCurrClass == classes[i]) {
-    				currId = i - 1;
-    				break; //loop
-    			}
-    		}
-    	}
-    	if (currId < 0) currId = classes.length - 1;
-    	this.specCurrClass = classes[currId];
-
-
-    	return this.specCurrClass;
-    };
-
-    HyachSpecialists.prototype.canSelect = function () { //check if can increase rating for current class; can do if preallocated points are unused or allocated points are less than available 
-    	//always needs to check that allocated are less than maximum and allocated total is less than total maximum
-    	this.getCurrClass();
-    	if (this.specCurrClass == '') return false; //this would mean there are no Specialist classes whatsover!
-    	let ship = this.ship;
-    	if ((window.gamedata.gamephase !== -1) || window.gamedata.turn != window.shipManager.getTurnPlaced(ship)) return false;//Can only be selected in the Deployment phase the ship is PLACED in - for a reinforcement that is the turn BEFORE it arrives, and its only such phase.
-
-    	let totalSpecSelected: Any = Object.values(this.availableSpec).reduce((accumulator: Any, currentValue: Any) => accumulator + currentValue, 0);
-    	if (totalSpecSelected >= this.specTotal) return false;
-
-    	let selected = this.availableSpec[this.specCurrClass];//0 or 1			
-    	//how many are allowed?
-    	let allowed = this.specPertype;	//Always 1.		
-    	if (selected >= allowed) return false; //full allowance for this damage type filled			
+    (HyachComputer.prototype as Any).draftStateKeys = ['allocatedBFCP', 'BFCPtotal_used'];
+    (HyachComputer.prototype as Any).draftStatePhases = [1, 3];
+    legacyPrototype(HyachComputer, ['constructor', 'initializationUpdate', 'getCurrClass', 'nextCurrClass', 'canIncrease', 'canDecrease', 'doIncrease', 'doDecrease', 'refreshData', 'canPropagate', 'getCurrFCType', 'getCurrAllocated', 'getFCAllocated', 'setCurrFCType', 'doIndividualNotesTransfer', 'firingMode', 'totalOf', 'sameAllocation', 'restoreFiringBase', 'draftStateKeys', 'draftStatePhases', 'afterDraftRestore', 'canIncreaseAnything']);
+    //Endof HyachComputer
+
+
+    class HyachSpecialists extends target.ShipSystem {
+        declare allSpec: Any;
+        declare allocatedSpec: Any;
+        declare availableSpec: Any;
+        declare currAllocatedSpec: Any;
+        declare currSelectedSpec: Any;
+        declare specAllocatedCount: Any;
+        declare specCurrClass: Any;
+        declare specDecreased: Any;
+        declare specIncreased: Any;
+        declare specPertype: Any;
+        declare specTotal: Any;
+        declare specTotal_used: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        	this.availableSpec = Object.assign({}, this.availableSpec);
+        	this.currSelectedSpec = Object.assign({}, this.currSelectedSpec);
+        	this.currAllocatedSpec = Object.assign({}, this.currAllocatedSpec);
+        	this.specAllocatedCount = Object.assign({}, this.specAllocatedCount);
+        	this.specIncreased = Object.assign({}, this.specIncreased);
+        	this.specDecreased = Object.assign({}, this.specDecreased);
+        	this.data = Object.assign({}, this.data);
+        }
+
+        getCurrClass() {
+        	let ship = this.ship;
+        	if ((window.gamedata.turn === window.shipManager.getTurnPlaced(ship)) && window.gamedata.gamephase == -1 && this.specCurrClass == '') {
+        		let classes = Object.keys(this.allSpec);
+        		if (classes.length > 0) {
+        			this.specCurrClass = classes[0];
+        		}
+        	} else if (this.specCurrClass == '') {
+        		let classes = Object.keys(this.availableSpec);
+        		if (classes.length > 0) {
+        			this.specCurrClass = classes[0];
+        		}
+        	}
+        	return this.specCurrClass;
+        }
+
+        nextCurrClass() { //get next class for display
+        	this.getCurrClass();
+        	if (this.specCurrClass == '') return ''; //this would mean there are no classes whatsover!
+        	let classes: Any, currId: Any; // legacy declared these with `var` in both branches and reads them after: one variable each
+        	let ship = this.ship;
+        	if (window.gamedata.turn === window.shipManager.getTurnPlaced(ship) && window.gamedata.gamephase == -1) {
+        		classes = Object.keys(this.allSpec);
+        		currId = -1;
+        		for (let i = 0; i < classes.length; i++) {
+        			if (this.specCurrClass == classes[i]) {
+        				currId = i + 1;
+        				break; //loop
+        			}
+        		}
+        	} else {
+        		classes = Object.keys(this.availableSpec);
+        		currId = -1;
+        		for (let i = 0; i < classes.length; i++) {
+        			if (this.specCurrClass == classes[i]) {
+        				currId = i + 1;
+        				break; //loop
+        			}
+        		}
+        	}
+        	if (currId >= classes.length) currId = 0;
+        	this.specCurrClass = classes[currId];
+
+
+        	return this.specCurrClass;
+        }
+
+        prevCurrClass() { //get previous class for display, useful when selecting from 10+ Specialists!
+        	this.getCurrClass();
+        	if (this.specCurrClass == '') return ''; //this would mean there are no classes whatsover!
+        	let classes: Any, currId: Any; // legacy declared these with `var` in both branches and reads them after: one variable each
+        	let ship = this.ship;
+        	if (window.gamedata.turn === window.shipManager.getTurnPlaced(ship) && window.gamedata.gamephase == -1) {
+        		classes = Object.keys(this.allSpec);
+        		currId = -1;
+        		for (let i = 0; i < classes.length; i++) {
+        			if (this.specCurrClass == classes[i]) {
+        				currId = i - 1;
+        				break; //loop
+        			}
+        		}
+        	} else {
+        		classes = Object.keys(this.availableSpec);
+        		currId = -1;
+        		for (let i = 0; i < classes.length; i++) {
+        			if (this.specCurrClass == classes[i]) {
+        				currId = i - 1;
+        				break; //loop
+        			}
+        		}
+        	}
+        	if (currId < 0) currId = classes.length - 1;
+        	this.specCurrClass = classes[currId];
+
+
+        	return this.specCurrClass;
+        }
+
+        canSelect() { //check if can increase rating for current class; can do if preallocated points are unused or allocated points are less than available
+        	//always needs to check that allocated are less than maximum and allocated total is less than total maximum
+        	this.getCurrClass();
+        	if (this.specCurrClass == '') return false; //this would mean there are no Specialist classes whatsover!
+        	let ship = this.ship;
+        	if ((window.gamedata.gamephase !== -1) || window.gamedata.turn != window.shipManager.getTurnPlaced(ship)) return false;//Can only be selected in the Deployment phase the ship is PLACED in - for a reinforcement that is the turn BEFORE it arrives, and its only such phase.
+
+        	let totalSpecSelected: Any = Object.values(this.availableSpec).reduce((accumulator: Any, currentValue: Any) => accumulator + currentValue, 0);
+        	if (totalSpecSelected >= this.specTotal) return false;
+
+        	let selected = this.availableSpec[this.specCurrClass];//0 or 1			
+        	//how many are allowed?
+        	let allowed = this.specPertype;	//Always 1.		
+        	if (selected >= allowed) return false; //full allowance for this damage type filled			
+
+        	return true;
+        }
+
+        canUnselect() { //can unselect Specialists on turn the ship deploys.
+        	this.getCurrClass();
+        	let ship = this.ship;
+        	if ((window.gamedata.gamephase !== -1) || window.gamedata.turn != window.shipManager.getTurnPlaced(ship)) return false;//Can only be selected in the Deployment phase the ship is PLACED in - for a reinforcement that is the turn BEFORE it arrives, and its only such phase.
+        	if (this.specCurrClass == '') return false; //this would mean there are no Specialists whatsover!
 
-    	return true;
-    };
-
-    HyachSpecialists.prototype.canUnselect = function () { //can unselect Specialists on turn the ship deploys.
-    	this.getCurrClass();
-    	let ship = this.ship;
-    	if ((window.gamedata.gamephase !== -1) || window.gamedata.turn != window.shipManager.getTurnPlaced(ship)) return false;//Can only be selected in the Deployment phase the ship is PLACED in - for a reinforcement that is the turn BEFORE it arrives, and its only such phase.
-    	if (this.specCurrClass == '') return false; //this would mean there are no Specialists whatsover!
-
-    	if (this.currSelectedSpec[this.specCurrClass]) return true;	//If it's filled, you can unselect.
-
-    	return false;
-    };
-
-    HyachSpecialists.prototype.canUse = function () { //check if can increase rating for current class; can do if preallocated points are unused or allocated points are less than available 
-    	//always needs to check that allocated are less than maximum and allocated total is less than total maximum
-    	if (window.gamedata.gamephase == -1) return false;
-    	this.getCurrClass();
-    	if (this.specCurrClass == '') return false; //this would mean there are no Specialist classes whatsover!
-
-    	//OFFICERS_PLAN.md Stage 26: a software Specialist an Expert Software Engineer lets this ship use a second time (the server's list)
-    	let reuse = window.officers ? window.officers.specialistReusable(this.ship, this, this.specCurrClass) : false;
-
-    	//total pool of Specialists used?
-    	if (!reuse && !this.availableSpec[this.specCurrClass]) return false; //Not selected, can't increase or decrease on Turn 1.
-    	if (!reuse && this.availableSpec[this.specCurrClass] < 1) return false; //Not selected, can't increase or decrease on Turn 1.
-
-    	if (window.gamedata.gamephase !== 1 &&
-    		(this.specCurrClass == 'Power' ||
-    			this.specCurrClass == 'Repair' ||
-    			this.specCurrClass == 'Sensor')) return false; //Can only use on Initial Orders	
-    	//Stage 26: the Computer Specialist's own rules - "This ability is activated during the Firing Phase" (it was Initial Orders, +2 BFCP)
-    	if (window.gamedata.gamephase !== 3 && this.specCurrClass == 'Computer') return false;
-
-    	if ((window.gamedata.gamephase !== 1 && window.gamedata.gamephase !== 2) &&
-    		(this.specCurrClass == 'Engine' ||
-    			this.specCurrClass == 'Maneuvering' ||
-    			this.specCurrClass == 'Thruster')) return false; //Can only use on Initial Orders or Movement phase.	
-
-
-    	//Has it been allocated?
-    	let allocatedThisTurn = this.specAllocatedCount[this.specCurrClass];//0 or 1
-    	if (reuse) return !(allocatedThisTurn > 0); //Stage 26: its first use was an earlier turn - only this turn's counts
-    	let allocatedPreviousTurns = 0;
-    	if (this.allocatedSpec && this.allocatedSpec[this.specCurrClass] !== undefined && this.allocatedSpec[this.specCurrClass] !== null && this.allocatedSpec[this.specCurrClass] !== "") {
-    		// allocatedSpec is not null, we can use it here
-    		allocatedPreviousTurns = this.allocatedSpec[this.specCurrClass]; //0 or 1 (legacy re-declared the outer `var` here: one variable, shadows.py)
-    	}
-    	let allocated = allocatedThisTurn + allocatedPreviousTurns;	//Should still only ever be 0 or 1!						
-    	let allowed = this.specPertype;	//Always 1
-    	if (allocated >= allowed) return false; //full allowance for this Specialist type filled
-
-    	return true;
-    };
-
-    HyachSpecialists.prototype.canDecrease = function () { //can decrease if something was increased
-    	if (window.gamedata.gamephase == -1) return false;
-    	this.getCurrClass();
-    	if (this.specCurrClass == '') return false; //this would mean there are no Specialists whatsover!
-    	let reuse = window.officers ? window.officers.specialistReusable(this.ship, this, this.specCurrClass) : false; //Stage 26: a second use, cancelled
-    	if (!reuse && !this.availableSpec[this.specCurrClass]) return false; //Not selected, can't increase or decrease on Turn 1.
-    	if (!reuse && this.availableSpec[this.specCurrClass] < 1) return false; //Not selected, can't increase or decrease on Turn 1.
-
-    	if (this.specAllocatedCount[this.specCurrClass] > 0) return true;	//If it's been increased, you can decrease.
-
-    	return false;
-    };
-
-
-    //OFFICERS_PLAN.md Stage 26: is a use of `type` this turn its SECOND - an Expert Software Engineer's reuse (the server's list says which may)
-    HyachSpecialists.prototype.isSecondUse = function (type: Any) {
-    	return Boolean(window.officers) && window.officers.specialistReuseList(this.ship).indexOf(type) !== -1;
-    };
-
-    HyachSpecialists.prototype.doSelect = function () { //increase AA usage
-    	this.getCurrClass();
-    	if (this.specCurrClass == '') return false; //this would mean there are no Specialist classes whatsover!	
-
-    	this.currSelectedSpec[this.specCurrClass] = 'selected';
-    	this.availableSpec[this.specCurrClass] = 1;
-    	this.specAllocatedCount[this.specCurrClass] = 0; //Set this variable for system data window.
-
-
-    	this.refreshData();
-    };
-
-    HyachSpecialists.prototype.doUnselect = function () { //can unslect Specialists in Turn 1.
-    	this.getCurrClass();
-    	if (this.specCurrClass == '') return false; //this would mean there are no Specialist classes whatsover!
-
-    	this.currSelectedSpec[this.specCurrClass] = "";	//Empty array	
-    	this.availableSpec[this.specCurrClass] = 0;
-
-    	this.specAllocatedCount[this.specCurrClass] = 0; //Remove any allocations made after this Specialist was selected.
-
-    	if (this.currAllocatedSpec[this.specCurrClass]) {//If player had allocated, then de-selected before removing allocation, make sure info window doesn't still say used.'
-
-    		this.specDecreased[this.specCurrClass] = true;
-    		this.specIncreased[this.specCurrClass] = false;
-    		this.currAllocatedSpec[this.specCurrClass] = "";
-    	}
-
-    	this.refreshData();
-    };
-
-    HyachSpecialists.prototype.doUse = function () { //Mark Specialist as used.
-    	this.getCurrClass();
-    	if (this.specCurrClass == '') return false; //this would mean there are no Specialist classes whatsover!
-
-    	this.currAllocatedSpec[this.specCurrClass] = 'allocated';
-    	this.specAllocatedCount[this.specCurrClass] = 1;	//Just for Status Window.
-    	if (!this.isSecondUse(this.specCurrClass)) this.specTotal_used++; //Stage 26: a second use spends no Specialist slot
-    	this.specIncreased[this.specCurrClass] = true;
-    	this.specDecreased[this.specCurrClass] = false;
-
-    	let ship = this.ship;
-
-    	let strongestSystem: Any, strongestValue: Any; // legacy `var`s re-declared in several cases: one variable each
-    	switch (this.specCurrClass) {
-    		case 'Computer'://Make front-end changes to Computer Output
-    			//OFFICERS_PLAN.md Stage 26 - its own rules: +1 BFCP, the cap per category unchanged, every point free to move this Firing phase
-    			//(HyachComputer.firingMode reads this Specialist's specAllocatedCount)
-    			for (const system of valuesOf(ship.systems)) {
-    				if (system instanceof HyachComputer) {
-    					system.output += 1;
-    					system.refreshData();
-    				}
-    			}
-    			break;
-
-    		case 'Defence'://Make front-end changes to Defence
-    			ship.forwardDefense -= 2;
-    			ship.sideDefense -= 2;
-
-    			for (const system of valuesOf(ship.systems)) {
-    				if (typeof system.intercept === "number" && system.intercept > 0) {
-    					let newIntercept = (system.intercept + 2) * 5;
-    					system.data["Intercept"] = "-" + newIntercept;
-    				}
-    			}
-    			break;
-
-    		case 'Engine':
-    			strongestSystem = null;
-    			strongestValue = -1;
-
-    			for (const system of valuesOf(ship.systems)) {
-    				if (system instanceof Engine && system.output > strongestValue) {
-    					strongestValue = system.output;
-    					strongestSystem = system;
-    				}
-    			}
-
-    			if (strongestSystem && strongestValue > 0) {
-    				strongestSystem.baseOutput1 = strongestSystem.output; //Save for any potential reversal				
-    				let specialistBoost = Math.floor(strongestSystem.baseOutput1 * 0.25);
-    				strongestSystem.output += specialistBoost;
-    			}
-    			break;
-
-    		case 'Maneuvering':
-    			strongestSystem = null;
-    			strongestValue = -1;
-
-    			for (const system of valuesOf(ship.systems)) {
-    				if (system instanceof Engine && system.output > strongestValue) {
-    					strongestValue = system.output;
-    					strongestSystem = system;
-    				}
-    			}
-
-    			if (strongestSystem && strongestValue > 0) {
-    				strongestSystem.baseOutput2 = strongestSystem.output; //Save for any potential reversal				
-    				let specialistBoost = Math.floor(strongestSystem.baseOutput2 * 0.1);
-    				strongestSystem.output += specialistBoost;
-    			}
-
-    			ship.turncost = Math.round(ship.turncost * 100) / 100;
-    			ship.turndelaycost = Math.round(ship.turndelaycost * 100) / 100;
-
-    			//Turn Cost one level down the rulebook ladder - an Expert Navigator's step, applied after his (the
-    			//server has already put it into ship.turncost). OFFICERS_PLAN.md §9.11; MIRROR of the server's case.
-    			if (window.officers) ship.turncost = window.officers.turnCostLevelDown(ship.turncost);
-
-    			if (ship.turndelaycost == 0.5) ship.turndelaycost = 0.25;
-    			if (ship.turndelaycost == 0.66) ship.turndelaycost = 0.33;
-    			if (ship.turndelaycost == 1) ship.turndelaycost = 0.5;
-    			if (ship.turndelaycost == 1.5) ship.turndelaycost = 0.75;
-
-    			break;
-
-    		case 'Power'://Make front-end changes to Power output in Initial Orders phase.
-    			let powerBoost = 0;
-    			for (const system of valuesOf(ship.systems)) {
-    				if (system instanceof Reactor) {
-    					if (ship.shipSizeClass >= 3) powerBoost = 12;//Capital or larger	
-    					if (ship.shipSizeClass == 2) powerBoost = 10;//HCV						
-    					if (ship.shipSizeClass <= 1) powerBoost = 8;//MCV or lower							
-    					system.output += powerBoost;
-    				}
-    			}
-    			break;
-
-    		case 'Sensor'://Make front-end changes to Scanner output in Initial Orders phase.
-    			for (const system of valuesOf(ship.systems)) {
-
-    				if (system instanceof Scanner) {
-    					system.output += 1;
-    				}
-    			}
-    			break;
-
-    		case 'Targeting':
-    			ship.toHitBonus += 0.6;
-    			break;
-
-    		case 'Thruster': //Make front-end changes to Engine efficiency in Initial Orders phase.
-    			for (const system of valuesOf(ship.systems)) {
-
-    				if (system instanceof Engine) {
-    					//Never below 1, as on the server (SHIP_ENHANCEMENTS_PLAN.md D4) - an Advanced Engine
-    					//Module may already have taken one step off. What was actually taken is remembered,
-    					//so doDecrease gives back exactly that and an engine already at 1 is not raised to 2.
-    					let cut = (system.boostEfficiency > 1) ? 1 : 0;
-    					system.boostEfficiency -= cut;
-    					system.hyachThrusterCut = cut;
-    				}
-    				if (system instanceof Thruster) {
-    					system.output += 50; //Increase by nominal amount, 50 allows for any amount of thrust
-    				}
-    			}
-    			break;
-
-    		case 'Weapon':
-    			for (const system of valuesOf(ship.systems)) {
-    				//jumpEngine is a Weapon subclass with no damage at all (JUMP_POINTS_PLAN.md
-    				//section 3.1); Hyach hulls carry one, and without this its tooltip gains a
-    				//"Damage: undefined-undefined" line the moment Weapon specialists are allocated.
-    				if (system instanceof window.Weapon && system.name !== "jumpEngine") {
-    					let minDam = system.minDamage;
-    					let maxDam = system.maxDamage;
-
-    					if (minDam > 0) minDam += 3;
-    					if (maxDam > 0) maxDam += 3;
-    					system.data["Damage"] = "" + minDam + "-" + maxDam;
-    				}
-    			}
-    			break;
-    	}
-
-    	this.refreshData();
-
-    };
-
-    HyachSpecialists.prototype.doDecrease = function () { //decrease Specialist allocation in current phase.
-    	this.getCurrClass();
-    	if (this.specCurrClass == '') return false; //this would mean there are no Specialist classes whatsover!
-
-    	this.currAllocatedSpec[this.specCurrClass] = "";
-    	this.specAllocatedCount[this.specCurrClass] = 0;//Just for Status Window.
-    	this.specDecreased[this.specCurrClass] = true;
-    	this.specIncreased[this.specCurrClass] = false;
-
-    	if (!this.isSecondUse(this.specCurrClass)) this.specTotal_used--; //Stage 26, as doUse
-    	let ship = this.ship;
-
-    	let strongestSystem: Any, strongestValue: Any; // legacy `var`s re-declared in several cases: one variable each
-    	switch (this.specCurrClass) {
-    		case 'Computer'://Make front-end changes to Computer Output
-    			for (const system of valuesOf(ship.systems)) {
-
-    				if (system instanceof HyachComputer) {
-    					system.output -= 1;
-    					system.restoreFiringBase(); //Stage 26: its reshuffle goes with it
-    				}
-    			}
-    			break;
-
-    		case 'Defence'://Make front-end changes to Defence
-    			ship.forwardDefense += 2;
-    			ship.sideDefense += 2;
-
-    			for (const system of valuesOf(ship.systems)) {
-    				if (typeof system.intercept === "number" && system.intercept > 0) {
-    					let newIntercept = system.intercept * 5;
-    					system.data["Intercept"] = "-" + newIntercept;
-    				}
-    			}
-    			break;
-
-    		case 'Engine':
-    			strongestSystem = null;
-    			strongestValue = -1;
-
-    			for (const system of valuesOf(ship.systems)) {
-    				if (system instanceof Engine && system.output > strongestValue) {
-    					strongestValue = system.output;
-    					strongestSystem = system;
-    				}
-    			}
-
-    			if (strongestSystem && strongestValue > 0) {
-    				let specialistBoost = Math.floor(strongestSystem.baseOutput1 * 0.25);
-    				strongestSystem.output -= specialistBoost; //Revert to saved value in memory
-    			}
-    			break;
-
-    		case 'Maneuvering':
-    			strongestSystem = null;
-    			strongestValue = -1;
-
-    			for (const system of valuesOf(ship.systems)) {
-    				if (system instanceof Engine && system.output > strongestValue) {
-    					strongestValue = system.output;
-    					strongestSystem = system;
-    				}
-    			}
-
-    			if (strongestSystem && strongestValue > 0) {
-    				let specialistBoost = Math.floor(strongestSystem.baseOutput2 * 0.1);
-    				strongestSystem.output -= specialistBoost;
-    			}
-
-    			ship.turncost = Math.round(ship.turncost * 100) / 100;
-    			ship.turndelaycost = Math.round(ship.turndelaycost * 100) / 100;
-
-    			if (window.officers) ship.turncost = window.officers.turnCostLevelUp(ship.turncost); //undo the one-level step
-
-    			if (ship.turndelaycost == 0.25) ship.turndelaycost = 0.5;
-    			if (ship.turndelaycost == 0.33) ship.turndelaycost = 0.66;
-    			if (ship.turndelaycost == 0.5) ship.turndelaycost = 1;
-    			if (ship.turndelaycost == 0.75) ship.turndelaycost = 1.5;
-
-    			break;
-
-    		case 'Power'://Make front-end changes to Power output in Initial Orders phase.
-    			let powerBoost = 0;
-    			for (const system of valuesOf(ship.systems)) {
-    				if (system instanceof Reactor) {
-    					if (ship.shipSizeClass >= 3) powerBoost = 12;//Capital or larger	
-    					if (ship.shipSizeClass == 2) powerBoost = 10;//HCV						
-    					if (ship.shipSizeClass <= 1) powerBoost = 8;//MCV or lower							
-    					system.output -= powerBoost;
-    				}
-    			}
-    			break;
-
-    		case 'Sensor'://Make front-end changes to Scanner output in Initial Orders phase.
-    			for (const system of valuesOf(ship.systems)) {
-
-    				if (system instanceof Scanner) {
-    					system.output -= 1;
-    				}
-    			}
-    			break;
-
-    		case 'Targeting':
-    			ship.toHitBonus -= 0.6;
-    			break;
-
-    		case 'Thruster': //Make front-end changes to Engine efficiency in Initial Orders phase.
-    			for (const system of valuesOf(ship.systems)) {
-
-    				if (system instanceof Engine) {
-    					//exactly what doUse took off; an allocation this page did not make (canDecrease also
-    					//accepts a server-side specAllocatedCount) keeps the old +1
-    					system.boostEfficiency += (system.hyachThrusterCut === undefined) ? 1 : system.hyachThrusterCut;
-    					system.hyachThrusterCut = undefined;
-    				}
-    				if (system instanceof Thruster) {
-    					system.output -= 50; //Increase by nominal amount, 50 allows for any amount of thrust
-    				}
-    			}
-    			break;
-
-    		case 'Weapon':
-    			for (const system of valuesOf(ship.systems)) {
-    				//jumpEngine is a Weapon subclass with no damage at all (JUMP_POINTS_PLAN.md
-    				//section 3.1); Hyach hulls carry one, and without this its tooltip gains a
-    				//"Damage: undefined-undefined" line the moment Weapon specialists are allocated.
-    				if (system instanceof window.Weapon && system.name !== "jumpEngine") {
-    					let minDam = system.minDamage;
-    					let maxDam = system.maxDamage;
-
-    					system.data["Damage"] = "" + minDam + "-" + maxDam;
-    				}
-    			}
-    			break;
-    	}
-
-    	this.refreshData();
-    };
-
-
-    HyachSpecialists.prototype.refreshData = function () {
-    	let classes = Object.keys(this.availableSpec);
-    	let entryName = '';
-    	let currType: Any = '';
-    	let usedList: Any[] = [];
-    	let ship = this.ship;
-
-    	for (let i = 0; i < classes.length; i++) {
-    		currType = classes[i];
-    		entryName = ' - ' + currType;
-
-    		if (!this.specAllocatedCount[currType]) this.specAllocatedCount[currType] = 0; //Will show 1 if selected but not used, 0 if selected and used.
-    		this.data[entryName] = Math.max(0, this.availableSpec[currType] - this.specAllocatedCount[currType]);
-
-    		if (this.availableSpec[currType] == 0 && (window.gamedata.turn == window.shipManager.getTurnPlaced(ship)) && window.gamedata.gamephase == -1) { //This way it's removed form list on Turn 1 whenever it's deselected.
-    			delete this.data[entryName];
-    		}
-
-    		if (this.specAllocatedCount[currType] > 0) { //add entry showing which Specialists are being used this turn.
-    			usedList.push(currType);
-    		}
-    	}
-
-    	let totalSpecSelected = Object.values(this.availableSpec).reduce((accumulator: Any, currentValue: Any) => accumulator + currentValue, 0);
-    	if ((window.gamedata.turn == window.shipManager.getTurnPlaced(ship)) && window.gamedata.gamephase == -1) { //Show Specialists selected in Turn 1 Initial Orders only, then change to showing Specilists used.
-    		this.data["Specialists"] = totalSpecSelected + '/' + this.specTotal;
-    	} else {
-    		this.data["Specialists"] = this.specTotal - this.specTotal_used;
-    	}
-
-    	// If usedSpecialists is empty, set it to 'NONE'
-    	if (usedList.length > 0) {
-    		this.data["Specialists Used This Turn"] = usedList.join(', ');
-    	} else {
-    		delete this.data["Specialists Used This Turn"];
-    	}
-
-    	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
-    };
-
-    HyachSpecialists.prototype.doIndividualNotesTransfer = function () {
-    	this.individualNotesTransfer = {}; // Change to object for better key-value pairing
-    	let specClasses = Object.keys(this.allSpec);
-
-    	for (let i = 0; i < specClasses.length; i++) {
-    		let currType = specClasses[i]!;
-
-    		// Initialize the array for the current spec
-    		this.individualNotesTransfer[currType] = [];
-
-    		// Check specSelected for 'selected' and specUsed for 'allocated'
-    		if (this.currSelectedSpec[currType] === 'selected') {
-    			this.individualNotesTransfer[currType].push(1); // Push 1 if 'selected'
-    		} else {
-    			this.individualNotesTransfer[currType].push(0); // Push 0 otherwise
-    		}
-
-    		if (this.currAllocatedSpec[currType] === 'allocated') {
-    			this.individualNotesTransfer[currType].push(2); // Push 2 if 'allocated'
-    		} else {
-    			this.individualNotesTransfer[currType].push(0); // Push 0 otherwise
-    		}
-    	}
-    	return true;
-    };
-
+        	if (this.currSelectedSpec[this.specCurrClass]) return true;	//If it's filled, you can unselect.
+
+        	return false;
+        }
+
+        canUse() { //check if can increase rating for current class; can do if preallocated points are unused or allocated points are less than available
+        	//always needs to check that allocated are less than maximum and allocated total is less than total maximum
+        	if (window.gamedata.gamephase == -1) return false;
+        	this.getCurrClass();
+        	if (this.specCurrClass == '') return false; //this would mean there are no Specialist classes whatsover!
+
+        	//OFFICERS_PLAN.md Stage 26: a software Specialist an Expert Software Engineer lets this ship use a second time (the server's list)
+        	let reuse = window.officers ? window.officers.specialistReusable(this.ship, this, this.specCurrClass) : false;
+
+        	//total pool of Specialists used?
+        	if (!reuse && !this.availableSpec[this.specCurrClass]) return false; //Not selected, can't increase or decrease on Turn 1.
+        	if (!reuse && this.availableSpec[this.specCurrClass] < 1) return false; //Not selected, can't increase or decrease on Turn 1.
+
+        	if (window.gamedata.gamephase !== 1 &&
+        		(this.specCurrClass == 'Power' ||
+        			this.specCurrClass == 'Repair' ||
+        			this.specCurrClass == 'Sensor')) return false; //Can only use on Initial Orders	
+        	//Stage 26: the Computer Specialist's own rules - "This ability is activated during the Firing Phase" (it was Initial Orders, +2 BFCP)
+        	if (window.gamedata.gamephase !== 3 && this.specCurrClass == 'Computer') return false;
+
+        	if ((window.gamedata.gamephase !== 1 && window.gamedata.gamephase !== 2) &&
+        		(this.specCurrClass == 'Engine' ||
+        			this.specCurrClass == 'Maneuvering' ||
+        			this.specCurrClass == 'Thruster')) return false; //Can only use on Initial Orders or Movement phase.	
+
+
+        	//Has it been allocated?
+        	let allocatedThisTurn = this.specAllocatedCount[this.specCurrClass];//0 or 1
+        	if (reuse) return !(allocatedThisTurn > 0); //Stage 26: its first use was an earlier turn - only this turn's counts
+        	let allocatedPreviousTurns = 0;
+        	if (this.allocatedSpec && this.allocatedSpec[this.specCurrClass] !== undefined && this.allocatedSpec[this.specCurrClass] !== null && this.allocatedSpec[this.specCurrClass] !== "") {
+        		// allocatedSpec is not null, we can use it here
+        		allocatedPreviousTurns = this.allocatedSpec[this.specCurrClass]; //0 or 1 (legacy re-declared the outer `var` here: one variable, shadows.py)
+        	}
+        	let allocated = allocatedThisTurn + allocatedPreviousTurns;	//Should still only ever be 0 or 1!						
+        	let allowed = this.specPertype;	//Always 1
+        	if (allocated >= allowed) return false; //full allowance for this Specialist type filled
+
+        	return true;
+        }
+
+        canDecrease() { //can decrease if something was increased
+        	if (window.gamedata.gamephase == -1) return false;
+        	this.getCurrClass();
+        	if (this.specCurrClass == '') return false; //this would mean there are no Specialists whatsover!
+        	let reuse = window.officers ? window.officers.specialistReusable(this.ship, this, this.specCurrClass) : false; //Stage 26: a second use, cancelled
+        	if (!reuse && !this.availableSpec[this.specCurrClass]) return false; //Not selected, can't increase or decrease on Turn 1.
+        	if (!reuse && this.availableSpec[this.specCurrClass] < 1) return false; //Not selected, can't increase or decrease on Turn 1.
+
+        	if (this.specAllocatedCount[this.specCurrClass] > 0) return true;	//If it's been increased, you can decrease.
+
+        	return false;
+        }
+
+        //OFFICERS_PLAN.md Stage 26: is a use of `type` this turn its SECOND - an Expert Software Engineer's reuse (the server's list says which may)
+        isSecondUse(type: Any) {
+        	return Boolean(window.officers) && window.officers.specialistReuseList(this.ship).indexOf(type) !== -1;
+        }
+
+        doSelect() { //increase AA usage
+        	this.getCurrClass();
+        	if (this.specCurrClass == '') return false; //this would mean there are no Specialist classes whatsover!	
+
+        	this.currSelectedSpec[this.specCurrClass] = 'selected';
+        	this.availableSpec[this.specCurrClass] = 1;
+        	this.specAllocatedCount[this.specCurrClass] = 0; //Set this variable for system data window.
+
+
+        	this.refreshData();
+        }
+
+        doUnselect() { //can unslect Specialists in Turn 1.
+        	this.getCurrClass();
+        	if (this.specCurrClass == '') return false; //this would mean there are no Specialist classes whatsover!
+
+        	this.currSelectedSpec[this.specCurrClass] = "";	//Empty array	
+        	this.availableSpec[this.specCurrClass] = 0;
+
+        	this.specAllocatedCount[this.specCurrClass] = 0; //Remove any allocations made after this Specialist was selected.
+
+        	if (this.currAllocatedSpec[this.specCurrClass]) {//If player had allocated, then de-selected before removing allocation, make sure info window doesn't still say used.'
+
+        		this.specDecreased[this.specCurrClass] = true;
+        		this.specIncreased[this.specCurrClass] = false;
+        		this.currAllocatedSpec[this.specCurrClass] = "";
+        	}
+
+        	this.refreshData();
+        }
+
+        doUse(this: Any) { //Mark Specialist as used.
+        	this.getCurrClass();
+        	if (this.specCurrClass == '') return false; //this would mean there are no Specialist classes whatsover!
+
+        	this.currAllocatedSpec[this.specCurrClass] = 'allocated';
+        	this.specAllocatedCount[this.specCurrClass] = 1;	//Just for Status Window.
+        	if (!this.isSecondUse(this.specCurrClass)) this.specTotal_used++; //Stage 26: a second use spends no Specialist slot
+        	this.specIncreased[this.specCurrClass] = true;
+        	this.specDecreased[this.specCurrClass] = false;
+
+        	let ship = this.ship;
+
+        	let strongestSystem: Any, strongestValue: Any; // legacy `var`s re-declared in several cases: one variable each
+        	switch (this.specCurrClass) {
+        		case 'Computer'://Make front-end changes to Computer Output
+        			//OFFICERS_PLAN.md Stage 26 - its own rules: +1 BFCP, the cap per category unchanged, every point free to move this Firing phase
+        			//(HyachComputer.firingMode reads this Specialist's specAllocatedCount)
+        			for (const system of valuesOf(ship.systems)) {
+        				if (system instanceof HyachComputer) {
+        					system.output += 1;
+        					system.refreshData();
+        				}
+        			}
+        			break;
+
+        		case 'Defence'://Make front-end changes to Defence
+        			ship.forwardDefense -= 2;
+        			ship.sideDefense -= 2;
+
+        			for (const system of valuesOf(ship.systems)) {
+        				if (typeof system.intercept === "number" && system.intercept > 0) {
+        					let newIntercept = (system.intercept + 2) * 5;
+        					system.data["Intercept"] = "-" + newIntercept;
+        				}
+        			}
+        			break;
+
+        		case 'Engine':
+        			strongestSystem = null;
+        			strongestValue = -1;
+
+        			for (const system of valuesOf(ship.systems)) {
+        				if (system instanceof Engine && system.output > strongestValue) {
+        					strongestValue = system.output;
+        					strongestSystem = system;
+        				}
+        			}
+
+        			if (strongestSystem && strongestValue > 0) {
+        				strongestSystem.baseOutput1 = strongestSystem.output; //Save for any potential reversal				
+        				let specialistBoost = Math.floor(strongestSystem.baseOutput1 * 0.25);
+        				strongestSystem.output += specialistBoost;
+        			}
+        			break;
+
+        		case 'Maneuvering':
+        			strongestSystem = null;
+        			strongestValue = -1;
+
+        			for (const system of valuesOf(ship.systems)) {
+        				if (system instanceof Engine && system.output > strongestValue) {
+        					strongestValue = system.output;
+        					strongestSystem = system;
+        				}
+        			}
+
+        			if (strongestSystem && strongestValue > 0) {
+        				strongestSystem.baseOutput2 = strongestSystem.output; //Save for any potential reversal				
+        				let specialistBoost = Math.floor(strongestSystem.baseOutput2 * 0.1);
+        				strongestSystem.output += specialistBoost;
+        			}
+
+        			ship.turncost = Math.round(ship.turncost * 100) / 100;
+        			ship.turndelaycost = Math.round(ship.turndelaycost * 100) / 100;
+
+        			//Turn Cost one level down the rulebook ladder - an Expert Navigator's step, applied after his (the
+        			//server has already put it into ship.turncost). OFFICERS_PLAN.md §9.11; MIRROR of the server's case.
+        			if (window.officers) ship.turncost = window.officers.turnCostLevelDown(ship.turncost);
+
+        			if (ship.turndelaycost == 0.5) ship.turndelaycost = 0.25;
+        			if (ship.turndelaycost == 0.66) ship.turndelaycost = 0.33;
+        			if (ship.turndelaycost == 1) ship.turndelaycost = 0.5;
+        			if (ship.turndelaycost == 1.5) ship.turndelaycost = 0.75;
+
+        			break;
+
+        		case 'Power'://Make front-end changes to Power output in Initial Orders phase.
+        			let powerBoost = 0;
+        			for (const system of valuesOf(ship.systems)) {
+        				if (system instanceof Reactor) {
+        					if (ship.shipSizeClass >= 3) powerBoost = 12;//Capital or larger	
+        					if (ship.shipSizeClass == 2) powerBoost = 10;//HCV						
+        					if (ship.shipSizeClass <= 1) powerBoost = 8;//MCV or lower							
+        					system.output += powerBoost;
+        				}
+        			}
+        			break;
+
+        		case 'Sensor'://Make front-end changes to Scanner output in Initial Orders phase.
+        			for (const system of valuesOf(ship.systems)) {
+
+        				if (system instanceof Scanner) {
+        					system.output += 1;
+        				}
+        			}
+        			break;
+
+        		case 'Targeting':
+        			ship.toHitBonus += 0.6;
+        			break;
+
+        		case 'Thruster': //Make front-end changes to Engine efficiency in Initial Orders phase.
+        			for (const system of valuesOf(ship.systems)) {
+
+        				if (system instanceof Engine) {
+        					//Never below 1, as on the server (SHIP_ENHANCEMENTS_PLAN.md D4) - an Advanced Engine
+        					//Module may already have taken one step off. What was actually taken is remembered,
+        					//so doDecrease gives back exactly that and an engine already at 1 is not raised to 2.
+        					let cut = (system.boostEfficiency > 1) ? 1 : 0;
+        					system.boostEfficiency -= cut;
+        					system.hyachThrusterCut = cut;
+        				}
+        				if (system instanceof Thruster) {
+        					system.output += 50; //Increase by nominal amount, 50 allows for any amount of thrust
+        				}
+        			}
+        			break;
+
+        		case 'Weapon':
+        			for (const system of valuesOf(ship.systems)) {
+        				//jumpEngine is a Weapon subclass with no damage at all (JUMP_POINTS_PLAN.md
+        				//section 3.1); Hyach hulls carry one, and without this its tooltip gains a
+        				//"Damage: undefined-undefined" line the moment Weapon specialists are allocated.
+        				if (system instanceof window.Weapon && system.name !== "jumpEngine") {
+        					let minDam = system.minDamage;
+        					let maxDam = system.maxDamage;
+
+        					if (minDam > 0) minDam += 3;
+        					if (maxDam > 0) maxDam += 3;
+        					system.data["Damage"] = "" + minDam + "-" + maxDam;
+        				}
+        			}
+        			break;
+        	}
+
+        	this.refreshData();
+
+        }
+
+        doDecrease(this: Any) { //decrease Specialist allocation in current phase.
+        	this.getCurrClass();
+        	if (this.specCurrClass == '') return false; //this would mean there are no Specialist classes whatsover!
+
+        	this.currAllocatedSpec[this.specCurrClass] = "";
+        	this.specAllocatedCount[this.specCurrClass] = 0;//Just for Status Window.
+        	this.specDecreased[this.specCurrClass] = true;
+        	this.specIncreased[this.specCurrClass] = false;
+
+        	if (!this.isSecondUse(this.specCurrClass)) this.specTotal_used--; //Stage 26, as doUse
+        	let ship = this.ship;
+
+        	let strongestSystem: Any, strongestValue: Any; // legacy `var`s re-declared in several cases: one variable each
+        	switch (this.specCurrClass) {
+        		case 'Computer'://Make front-end changes to Computer Output
+        			for (const system of valuesOf(ship.systems)) {
+
+        				if (system instanceof HyachComputer) {
+        					system.output -= 1;
+        					system.restoreFiringBase(); //Stage 26: its reshuffle goes with it
+        				}
+        			}
+        			break;
+
+        		case 'Defence'://Make front-end changes to Defence
+        			ship.forwardDefense += 2;
+        			ship.sideDefense += 2;
+
+        			for (const system of valuesOf(ship.systems)) {
+        				if (typeof system.intercept === "number" && system.intercept > 0) {
+        					let newIntercept = system.intercept * 5;
+        					system.data["Intercept"] = "-" + newIntercept;
+        				}
+        			}
+        			break;
+
+        		case 'Engine':
+        			strongestSystem = null;
+        			strongestValue = -1;
+
+        			for (const system of valuesOf(ship.systems)) {
+        				if (system instanceof Engine && system.output > strongestValue) {
+        					strongestValue = system.output;
+        					strongestSystem = system;
+        				}
+        			}
+
+        			if (strongestSystem && strongestValue > 0) {
+        				let specialistBoost = Math.floor(strongestSystem.baseOutput1 * 0.25);
+        				strongestSystem.output -= specialistBoost; //Revert to saved value in memory
+        			}
+        			break;
+
+        		case 'Maneuvering':
+        			strongestSystem = null;
+        			strongestValue = -1;
+
+        			for (const system of valuesOf(ship.systems)) {
+        				if (system instanceof Engine && system.output > strongestValue) {
+        					strongestValue = system.output;
+        					strongestSystem = system;
+        				}
+        			}
+
+        			if (strongestSystem && strongestValue > 0) {
+        				let specialistBoost = Math.floor(strongestSystem.baseOutput2 * 0.1);
+        				strongestSystem.output -= specialistBoost;
+        			}
+
+        			ship.turncost = Math.round(ship.turncost * 100) / 100;
+        			ship.turndelaycost = Math.round(ship.turndelaycost * 100) / 100;
+
+        			if (window.officers) ship.turncost = window.officers.turnCostLevelUp(ship.turncost); //undo the one-level step
+
+        			if (ship.turndelaycost == 0.25) ship.turndelaycost = 0.5;
+        			if (ship.turndelaycost == 0.33) ship.turndelaycost = 0.66;
+        			if (ship.turndelaycost == 0.5) ship.turndelaycost = 1;
+        			if (ship.turndelaycost == 0.75) ship.turndelaycost = 1.5;
+
+        			break;
+
+        		case 'Power'://Make front-end changes to Power output in Initial Orders phase.
+        			let powerBoost = 0;
+        			for (const system of valuesOf(ship.systems)) {
+        				if (system instanceof Reactor) {
+        					if (ship.shipSizeClass >= 3) powerBoost = 12;//Capital or larger	
+        					if (ship.shipSizeClass == 2) powerBoost = 10;//HCV						
+        					if (ship.shipSizeClass <= 1) powerBoost = 8;//MCV or lower							
+        					system.output -= powerBoost;
+        				}
+        			}
+        			break;
+
+        		case 'Sensor'://Make front-end changes to Scanner output in Initial Orders phase.
+        			for (const system of valuesOf(ship.systems)) {
+
+        				if (system instanceof Scanner) {
+        					system.output -= 1;
+        				}
+        			}
+        			break;
+
+        		case 'Targeting':
+        			ship.toHitBonus -= 0.6;
+        			break;
+
+        		case 'Thruster': //Make front-end changes to Engine efficiency in Initial Orders phase.
+        			for (const system of valuesOf(ship.systems)) {
+
+        				if (system instanceof Engine) {
+        					//exactly what doUse took off; an allocation this page did not make (canDecrease also
+        					//accepts a server-side specAllocatedCount) keeps the old +1
+        					system.boostEfficiency += (system.hyachThrusterCut === undefined) ? 1 : system.hyachThrusterCut;
+        					system.hyachThrusterCut = undefined;
+        				}
+        				if (system instanceof Thruster) {
+        					system.output -= 50; //Increase by nominal amount, 50 allows for any amount of thrust
+        				}
+        			}
+        			break;
+
+        		case 'Weapon':
+        			for (const system of valuesOf(ship.systems)) {
+        				//jumpEngine is a Weapon subclass with no damage at all (JUMP_POINTS_PLAN.md
+        				//section 3.1); Hyach hulls carry one, and without this its tooltip gains a
+        				//"Damage: undefined-undefined" line the moment Weapon specialists are allocated.
+        				if (system instanceof window.Weapon && system.name !== "jumpEngine") {
+        					let minDam = system.minDamage;
+        					let maxDam = system.maxDamage;
+
+        					system.data["Damage"] = "" + minDam + "-" + maxDam;
+        				}
+        			}
+        			break;
+        	}
+
+        	this.refreshData();
+        }
+
+        override refreshData() {
+        	let classes = Object.keys(this.availableSpec);
+        	let entryName = '';
+        	let currType: Any = '';
+        	let usedList: Any[] = [];
+        	let ship = this.ship;
+
+        	for (let i = 0; i < classes.length; i++) {
+        		currType = classes[i];
+        		entryName = ' - ' + currType;
+
+        		if (!this.specAllocatedCount[currType]) this.specAllocatedCount[currType] = 0; //Will show 1 if selected but not used, 0 if selected and used.
+        		this.data[entryName] = Math.max(0, this.availableSpec[currType] - this.specAllocatedCount[currType]);
+
+        		if (this.availableSpec[currType] == 0 && (window.gamedata.turn == window.shipManager.getTurnPlaced(ship)) && window.gamedata.gamephase == -1) { //This way it's removed form list on Turn 1 whenever it's deselected.
+        			delete this.data[entryName];
+        		}
+
+        		if (this.specAllocatedCount[currType] > 0) { //add entry showing which Specialists are being used this turn.
+        			usedList.push(currType);
+        		}
+        	}
+
+        	let totalSpecSelected = Object.values(this.availableSpec).reduce((accumulator: Any, currentValue: Any) => accumulator + currentValue, 0);
+        	if ((window.gamedata.turn == window.shipManager.getTurnPlaced(ship)) && window.gamedata.gamephase == -1) { //Show Specialists selected in Turn 1 Initial Orders only, then change to showing Specilists used.
+        		this.data["Specialists"] = totalSpecSelected + '/' + this.specTotal;
+        	} else {
+        		this.data["Specialists"] = this.specTotal - this.specTotal_used;
+        	}
+
+        	// If usedSpecialists is empty, set it to 'NONE'
+        	if (usedList.length > 0) {
+        		this.data["Specialists Used This Turn"] = usedList.join(', ');
+        	} else {
+        		delete this.data["Specialists Used This Turn"];
+        	}
+
+        	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+        }
+
+        override doIndividualNotesTransfer(this: Any) {
+        	this.individualNotesTransfer = {}; // Change to object for better key-value pairing
+        	let specClasses = Object.keys(this.allSpec);
+
+        	for (let i = 0; i < specClasses.length; i++) {
+        		let currType = specClasses[i]!;
+
+        		// Initialize the array for the current spec
+        		this.individualNotesTransfer[currType] = [];
+
+        		// Check specSelected for 'selected' and specUsed for 'allocated'
+        		if (this.currSelectedSpec[currType] === 'selected') {
+        			this.individualNotesTransfer[currType].push(1); // Push 1 if 'selected'
+        		} else {
+        			this.individualNotesTransfer[currType].push(0); // Push 0 otherwise
+        		}
+
+        		if (this.currAllocatedSpec[currType] === 'allocated') {
+        			this.individualNotesTransfer[currType].push(2); // Push 2 if 'allocated'
+        		} else {
+        			this.individualNotesTransfer[currType].push(0); // Push 0 otherwise
+        		}
+        	}
+        	return true;
+        }
+
+        override getDraftState(this: Any, phase: Any) {
+        	if (this.draftStatePhases.indexOf(phase) === -1) return null;
+
+        	let field = (phase === -1) ? this.currSelectedSpec : this.currAllocatedSpec;
+        	let marker = (phase === -1) ? 'selected' : 'allocated';
+        	let types: Any[] = [];
+        	for (let type in field) {
+        		if (field[type] === marker) types.push(type);
+        	}
+        	if (!types.length) return null;
+        	return (phase === -1) ? { selected: types } : { used: types };
+        }
+
+        override applyDraftState(state: Any) {
+        	if (!state) return;
+
+        	let shownClass = this.specCurrClass;   //doSelect / doUse act on the class the panel is showing
+        	let i, type;
+        	for (i = 0; Array.isArray(state.selected) && i < state.selected.length; i++) {
+        		type = state.selected[i];
+        		if (this.currSelectedSpec[type] === 'selected') continue;   //already picked
+        		this.specCurrClass = type;
+        		if (this.canSelect()) this.doSelect();
+        	}
+        	for (i = 0; Array.isArray(state.used) && i < state.used.length; i++) {
+        		type = state.used[i];
+        		if (this.currAllocatedSpec[type] === 'allocated') continue;   //already in effect
+        		this.specCurrClass = type;
+        		if (this.canUse()) this.doUse();
+        	}
+        	this.specCurrClass = shownClass;
+        }
+
+        canSelectAnything() { //returns true if any AA points can currently be allocated
+        	let toReturn = false;
+        	let startingFrom = this.getCurrClass(); //so we know where we should stop checking
+        	let lookingAt = startingFrom;
+        	do {
+        		if (this.canSelect()) {
+        			toReturn = true;
+        		} else {
+        			lookingAt = this.nextCurrClass();
+        		}
+        	} while ((toReturn != true) && (lookingAt != startingFrom));
+        	return toReturn;
+        }
+    }
     /* Save Orders (SAVE_ORDERS_PLAN.md §1.4) - NOT the field-copy every other system uses. Using a
        Specialist changes the SHIP as well as this system (doUse: defence, reactor, scanner and engine
        output, the to-hit bonus, weapon damage readouts), so assigning `currAllocatedSpec` back would
@@ -4235,254 +4317,230 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        is what the restored moves were paid with.
        Deployment (Stage 6) keeps the PICKS instead - `selected`, code 1, the Deployment commit refuses
        without them - and replays doSelect() behind canSelect() the same way. */
-    HyachSpecialists.prototype.draftStatePhases = [-1, 1, 2, 3];
-
-    HyachSpecialists.prototype.getDraftState = function (phase: Any) {
-    	if (this.draftStatePhases.indexOf(phase) === -1) return null;
-
-    	let field = (phase === -1) ? this.currSelectedSpec : this.currAllocatedSpec;
-    	let marker = (phase === -1) ? 'selected' : 'allocated';
-    	let types: Any[] = [];
-    	for (let type in field) {
-    		if (field[type] === marker) types.push(type);
-    	}
-    	if (!types.length) return null;
-    	return (phase === -1) ? { selected: types } : { used: types };
-    };
-
-    HyachSpecialists.prototype.applyDraftState = function (state: Any) {
-    	if (!state) return;
-
-    	let shownClass = this.specCurrClass;   //doSelect / doUse act on the class the panel is showing
-    	let i, type;
-    	for (i = 0; Array.isArray(state.selected) && i < state.selected.length; i++) {
-    		type = state.selected[i];
-    		if (this.currSelectedSpec[type] === 'selected') continue;   //already picked
-    		this.specCurrClass = type;
-    		if (this.canSelect()) this.doSelect();
-    	}
-    	for (i = 0; Array.isArray(state.used) && i < state.used.length; i++) {
-    		type = state.used[i];
-    		if (this.currAllocatedSpec[type] === 'allocated') continue;   //already in effect
-    		this.specCurrClass = type;
-    		if (this.canUse()) this.doUse();
-    	}
-    	this.specCurrClass = shownClass;
-    };
-
-    HyachSpecialists.prototype.canSelectAnything = function () { //returns true if any AA points can currently be allocated
-    	let toReturn = false;
-    	let startingFrom = this.getCurrClass(); //so we know where we should stop checking
-    	let lookingAt = startingFrom;
-    	do {
-    		if (this.canSelect()) {
-    			toReturn = true;
-    		} else {
-    			lookingAt = this.nextCurrClass();
-    		}
-    	} while ((toReturn != true) && (lookingAt != startingFrom));
-    	return toReturn;
-    };//endof HyachSpecialists
+    (HyachSpecialists.prototype as Any).draftStatePhases = [-1, 1, 2, 3];
+    legacyPrototype(HyachSpecialists, ['constructor', 'getCurrClass', 'nextCurrClass', 'prevCurrClass', 'canSelect', 'canUnselect', 'canUse', 'canDecrease', 'isSecondUse', 'doSelect', 'doUnselect', 'doUse', 'doDecrease', 'refreshData', 'doIndividualNotesTransfer', 'draftStatePhases', 'getDraftState', 'applyDraftState', 'canSelectAnything']);
+    //endof HyachSpecialists
 
 
-    const DiffuserTendril: Any = function DiffuserTendril(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    DiffuserTendril.prototype = Object.create(target.ShipSystem.prototype);
-    DiffuserTendril.prototype.constructor = DiffuserTendril;
-    const DiffuserTendrilFtr: Any = function DiffuserTendrilFtr(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    DiffuserTendrilFtr.prototype = Object.create(target.ShipSystem.prototype);
-    DiffuserTendrilFtr.prototype.constructor = DiffuserTendrilFtr;
-    const EnergyDiffuser: Any = function EnergyDiffuser(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    EnergyDiffuser.prototype = Object.create(target.ShipSystem.prototype);
-    EnergyDiffuser.prototype.constructor = EnergyDiffuser;
-
-
-
-    const SelfRepair: Any = function SelfRepair(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    	this.data = Object.assign({}, this.data);
-    };
-    SelfRepair.prototype = Object.create(target.ShipSystem.prototype);
-    SelfRepair.prototype.constructor = SelfRepair;
-
-    SelfRepair.prototype.initializationUpdate = function () {
-    	if(this.outputDoubled) this.outputDisplay = this.output * 2;
-
-    	return this;
+    class DiffuserTendril extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
     }
-
-    SelfRepair.prototype.doIndividualNotesTransfer = function () { //prepare individualNotesTransfer variable - if relevant for this particular system
-    	this.individualNotesTransfer = Array();
-    	//every entry contains one system override, in format: systemID;overrideValue
-    	let overridedArray = Object.keys(this.priorityChanges);
-    	for (let i = 0; i < overridedArray.length; i++) {
-    		let currSystem = overridedArray[i]!;
-    		let currEntry = "";
-    		currEntry += currSystem + ';' + this.priorityChanges[currSystem];
-    		this.individualNotesTransfer.push(currEntry);
-    	}
-    	return true;
-    };
-    SelfRepair.prototype.setOverride = function (systemID: Any, overrideValue: Any) { //set override of repair priority value of a system
-    	this.priorityChanges[systemID] = overrideValue;
+    legacyPrototype(DiffuserTendril, ['constructor']);
+    class DiffuserTendrilFtr extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
     }
+    legacyPrototype(DiffuserTendrilFtr, ['constructor']);
+    class EnergyDiffuser extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(EnergyDiffuser, ['constructor']);
 
+
+
+    class SelfRepair extends target.ShipSystem {
+        declare ID: Any;
+        declare currentlyDisplayedSystem: Any;
+        declare outputDisplay: Any;
+        declare outputDoubled: Any;
+        declare priorityChanges: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        	this.data = Object.assign({}, this.data);
+        }
+
+        override initializationUpdate() {
+        	if(this.outputDoubled) this.outputDisplay = this.output * 2;
+
+        	return this;
+        }
+
+        override doIndividualNotesTransfer(this: Any) { //prepare individualNotesTransfer variable - if relevant for this particular system
+        	this.individualNotesTransfer = Array();
+        	//every entry contains one system override, in format: systemID;overrideValue
+        	let overridedArray = Object.keys(this.priorityChanges);
+        	for (let i = 0; i < overridedArray.length; i++) {
+        		let currSystem = overridedArray[i]!;
+        		let currEntry = "";
+        		currEntry += currSystem + ';' + this.priorityChanges[currSystem];
+        		this.individualNotesTransfer.push(currEntry);
+        	}
+        	return true;
+        }
+
+        setOverride(systemID: Any, overrideValue: Any) { //set override of repair priority value of a system
+        	this.priorityChanges[systemID] = overrideValue;
+        }
+
+        getCurrSystem() { //gets system ID of currently displayed system
+        	if (this.currentlyDisplayedSystem == -1) { //not searched yet!
+        		this.getNextSystem();//currentlyDisplayedSystem will be updated inside
+        	}//else searched and either found or not found and no point in further searches
+        	return this.currentlyDisplayedSystem;
+        }
+
+        getNextSystem(this: Any) { //gets system ID of next damaged system
+        	if (this.currentlyDisplayedSystem != -2) { //-2 means there's no point looking
+        		let count = this.ship.systems.length;
+        		let searchID = this.currentlyDisplayedSystem;
+        		let startID = searchID;
+        		if (startID < 0) { //search up to last system in this case!
+        			startID = count - 1;
+        		}
+        		do {
+        			searchID++;
+        			if (searchID >= count) searchID = 0;
+        			let checkedSystem = this.ship.systems[searchID];
+        			if (checkedSystem.repairPriority == 0) continue; //this system cannot be repaired
+        			//belongs here if is damaged or is on modified priorities list
+        			if (searchID in this.priorityChanges) { //already modified
+        				this.currentlyDisplayedSystem = searchID;
+        				break;
+        			} else {
+        				//if Structure - skip if destroyed (can't be repaired anyway)
+        				if ((checkedSystem.name == 'structure') && (window.shipManager.systems.isDestroyed(checkedSystem.ship, checkedSystem))) continue;
+        				//if fitted to destroyed Structure - skip (can't be repaired anyway)
+        				if ((checkedSystem.name != 'structure') && (checkedSystem.location != 0)) {
+        					let stru = window.shipManager.systems.getStructureSystem(checkedSystem.ship, checkedSystem.location);
+        					if (stru && window.shipManager.systems.isDestroyed(checkedSystem.ship, stru)) continue;
+        				}
+        				//is it damaged?
+        				let damage = window.shipManager.systems.getTotalDamage(checkedSystem);
+        				if (damage > 0) {
+        					this.currentlyDisplayedSystem = searchID;
+        					break;
+        				}
+        			}
+        		} while (startID != searchID);
+        	}//else searched and either found or not found and no point in further searches
+        	if (this.currentlyDisplayedSystem == -1) this.currentlyDisplayedSystem = -2;//if nothing found - mark so further searches are skipped
+        	return this.currentlyDisplayedSystem;
+        }
+
+        getCurrSystemDescription(this: Any) { //gets description onmouseover for currently displayed system
+        	let description = '';
+        	if (this.currentlyDisplayedSystem >= 0) { //something is displayed!
+        		let displayedSystem = this.ship.systems[this.currentlyDisplayedSystem];
+        		//first, ID name
+        		description += displayedSystem.displayName;
+        		description += ', ID ' + displayedSystem.id;
+        		//Priority
+        		let priority = displayedSystem.repairPriority;
+        		if (this.currentlyDisplayedSystem in this.priorityChanges) if (this.priorityChanges[this.currentlyDisplayedSystem] >= 0) priority = this.priorityChanges[this.currentlyDisplayedSystem];
+        		description += ', priority ' + priority;
+        		//current damage
+        		description += ', dmg ' + window.shipManager.systems.getTotalDamage(displayedSystem) + '/' + displayedSystem.maxhealth;
+        		//status (alive/destroyed)
+        		if (window.shipManager.systems.isDestroyed(displayedSystem.ship, displayedSystem)) {
+        			description += ' DESTROYED';
+        		}
+        	}
+        	return description;
+        }
+
+        getCurrSystemIcon(this: Any) { //gets description onmouseover for currently displayed system
+        	let icon = '';
+        	if (this.currentlyDisplayedSystem >= 0) { //something is displayed!
+        		let displayedSystem = this.ship.systems[this.currentlyDisplayedSystem];
+        		if ((displayedSystem.iconPath != null) && (displayedSystem.iconPath != '')) {
+        			icon = displayedSystem.iconPath;
+        		} else {
+        			icon = displayedSystem.name + '.png';
+        		}
+        		icon = './img/systemicons/' + icon;
+        	}
+        	return icon;
+        }
+
+        setRepairPriority(this: Any, newPriority: Any) { //sets priorityoverride for current system
+        	if (this.currentlyDisplayedSystem >= 0) { //something is displayed!
+        		this.priorityChanges[this.currentlyDisplayedSystem] = newPriority;
+        		//propagate the change to ALL other self-repair systems on ship!
+        		let count = this.ship.systems.length;
+        		let i = 0;
+        		for (i = 0; i < count; i++) if (i != this.ID) {
+        			let displayedSystem = this.ship.systems[i];
+        			if (displayedSystem.name == 'SelfRepair') {
+        				displayedSystem.priorityChanges[this.currentlyDisplayedSystem] = newPriority;
+        			}
+        		}
+        	}
+        }
+
+        override hasMaxBoost(this: Any) {
+        	if (this.maxBoostLevel > 0) {
+        		return true;
+        	} else {
+        		return false;
+        	}
+        }
+    }
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4): the player's repair-priority overrides.
-    SelfRepair.prototype.draftStateKeys = ['priorityChanges'];
-    SelfRepair.prototype.draftStatePhases = [1];
-    SelfRepair.prototype.getCurrSystem = function () { //gets system ID of currently displayed system 
-    	if (this.currentlyDisplayedSystem == -1) { //not searched yet!
-    		this.getNextSystem();//currentlyDisplayedSystem will be updated inside
-    	}//else searched and either found or not found and no point in further searches
-    	return this.currentlyDisplayedSystem;
+    (SelfRepair.prototype as Any).draftStateKeys = ['priorityChanges'];
+    (SelfRepair.prototype as Any).draftStatePhases = [1];
+    legacyPrototype(SelfRepair, ['constructor', 'initializationUpdate', 'doIndividualNotesTransfer', 'setOverride', 'draftStateKeys', 'draftStatePhases', 'getCurrSystem', 'getNextSystem', 'getCurrSystemDescription', 'getCurrSystemIcon', 'setRepairPriority', 'hasMaxBoost']);
+
+    class ThirdspaceSelfRepair extends SelfRepair {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+
+        getMaxBoost() {
+        	return this.maxBoostLevel;
+        }
     }
-    SelfRepair.prototype.getNextSystem = function () { //gets system ID of next damaged system
-    	if (this.currentlyDisplayedSystem != -2) { //-2 means there's no point looking
-    		let count = this.ship.systems.length;
-    		let searchID = this.currentlyDisplayedSystem;
-    		let startID = searchID;
-    		if (startID < 0) { //search up to last system in this case!
-    			startID = count - 1;
-    		}
-    		do {
-    			searchID++;
-    			if (searchID >= count) searchID = 0;
-    			let checkedSystem = this.ship.systems[searchID];
-    			if (checkedSystem.repairPriority == 0) continue; //this system cannot be repaired
-    			//belongs here if is damaged or is on modified priorities list
-    			if (searchID in this.priorityChanges) { //already modified
-    				this.currentlyDisplayedSystem = searchID;
-    				break;
-    			} else {
-    				//if Structure - skip if destroyed (can't be repaired anyway)
-    				if ((checkedSystem.name == 'structure') && (window.shipManager.systems.isDestroyed(checkedSystem.ship, checkedSystem))) continue;
-    				//if fitted to destroyed Structure - skip (can't be repaired anyway)
-    				if ((checkedSystem.name != 'structure') && (checkedSystem.location != 0)) {
-    					let stru = window.shipManager.systems.getStructureSystem(checkedSystem.ship, checkedSystem.location);
-    					if (stru && window.shipManager.systems.isDestroyed(checkedSystem.ship, stru)) continue;
-    				}
-    				//is it damaged?
-    				let damage = window.shipManager.systems.getTotalDamage(checkedSystem);
-    				if (damage > 0) {
-    					this.currentlyDisplayedSystem = searchID;
-    					break;
-    				}
-    			}
-    		} while (startID != searchID);
-    	}//else searched and either found or not found and no point in further searches
-    	if (this.currentlyDisplayedSystem == -1) this.currentlyDisplayedSystem = -2;//if nothing found - mark so further searches are skipped
-    	return this.currentlyDisplayedSystem;
+    legacyPrototype(ThirdspaceSelfRepair, ['constructor', 'getMaxBoost']);
+
+    class BioDrive extends Engine {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
     }
-    SelfRepair.prototype.getCurrSystemDescription = function () { //gets description onmouseover for currently displayed system
-    	let description = '';
-    	if (this.currentlyDisplayedSystem >= 0) { //something is displayed!
-    		let displayedSystem = this.ship.systems[this.currentlyDisplayedSystem];
-    		//first, ID name
-    		description += displayedSystem.displayName;
-    		description += ', ID ' + displayedSystem.id;
-    		//Priority
-    		let priority = displayedSystem.repairPriority;
-    		if (this.currentlyDisplayedSystem in this.priorityChanges) if (this.priorityChanges[this.currentlyDisplayedSystem] >= 0) priority = this.priorityChanges[this.currentlyDisplayedSystem];
-    		description += ', priority ' + priority;
-    		//current damage
-    		description += ', dmg ' + window.shipManager.systems.getTotalDamage(displayedSystem) + '/' + displayedSystem.maxhealth;
-    		//status (alive/destroyed)
-    		if (window.shipManager.systems.isDestroyed(displayedSystem.ship, displayedSystem)) {
-    			description += ' DESTROYED';
-    		}
-    	}
-    	return description;
+    legacyPrototype(BioDrive, ['constructor']);
+    class BioThruster extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
     }
-    SelfRepair.prototype.getCurrSystemIcon = function () { //gets description onmouseover for currently displayed system
-    	let icon = '';
-    	if (this.currentlyDisplayedSystem >= 0) { //something is displayed!
-    		let displayedSystem = this.ship.systems[this.currentlyDisplayedSystem];
-    		if ((displayedSystem.iconPath != null) && (displayedSystem.iconPath != '')) {
-    			icon = displayedSystem.iconPath;
-    		} else {
-    			icon = displayedSystem.name + '.png';
-    		}
-    		icon = './img/systemicons/' + icon;
-    	}
-    	return icon;
+    legacyPrototype(BioThruster, ['constructor']);
+
+
+    class ShadowPilot extends CnC {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
     }
-    SelfRepair.prototype.setRepairPriority = function (newPriority: Any) { //sets priorityoverride for current system
-    	if (this.currentlyDisplayedSystem >= 0) { //something is displayed!
-    		this.priorityChanges[this.currentlyDisplayedSystem] = newPriority;
-    		//propagate the change to ALL other self-repair systems on ship!
-    		let count = this.ship.systems.length;
-    		let i = 0;
-    		for (i = 0; i < count; i++) if (i != this.ID) {
-    			let displayedSystem = this.ship.systems[i];
-    			if (displayedSystem.name == 'SelfRepair') {
-    				displayedSystem.priorityChanges[this.currentlyDisplayedSystem] = newPriority;
-    			}
-    		}
-    	}
+    legacyPrototype(ShadowPilot, ['constructor']);
+
+
+    class PhasingDrive extends JumpEngine {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
     }
-
-    SelfRepair.prototype.hasMaxBoost = function () {
-    	if (this.maxBoostLevel > 0) {
-    		return true;
-    	} else {
-    		return false;
-    	}
-    };
-
-    const ThirdspaceSelfRepair: Any = function ThirdspaceSelfRepair(this: Any, json: Any, ship: Ship) {
-    	SelfRepair.call(this, json, ship);
-    };
-    ThirdspaceSelfRepair.prototype = Object.create(SelfRepair.prototype);
-    ThirdspaceSelfRepair.prototype.constructor = ThirdspaceSelfRepair;
-
-    ThirdspaceSelfRepair.prototype.getMaxBoost = function () {
-    	return this.maxBoostLevel;
-    };
-
-    const BioDrive: Any = function BioDrive(this: Any, json: Any, ship: Ship) {
-    	Engine.call(this, json, ship);
-    };
-    BioDrive.prototype = Object.create(Engine.prototype);
-    BioDrive.prototype.constructor = BioDrive;
-    const BioThruster: Any = function BioThruster(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    BioThruster.prototype = Object.create(target.ShipSystem.prototype);
-    BioThruster.prototype.constructor = BioThruster;
-
-
-    const ShadowPilot: Any = function ShadowPilot(this: Any, json: Any, ship: Ship) {
-    	CnC.call(this, json, ship);
-    };
-    ShadowPilot.prototype = Object.create(CnC.prototype);
-    ShadowPilot.prototype.constructor = ShadowPilot;
-
-
-    const PhasingDrive: Any = function PhasingDrive(this: Any, json: Any, ship: Ship) {
-    	JumpEngine.call(this, json, ship);
-    };
-    PhasingDrive.prototype = Object.create(JumpEngine.prototype);
-    PhasingDrive.prototype.constructor = PhasingDrive;
+    legacyPrototype(PhasingDrive, ['constructor']);
 
 
 
-    const Bulkhead: Any = function (this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
+    class Bulkhead extends target.ShipSystem {
+        declare outputDisplay: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+
+        /* Its readout is the boxes it has left - Bulkhead::getOutput, which the server sends as `output` in game. A static blueprint carries 0, so a lobby
+           window showed 0: the figure is worked out here instead, as its health bar's (user request 2026-10-23). 0 falls through to the generic readout. */
+        override initializationUpdate() {
+        	this.outputDisplay = Math.max(0, (parseInt(this.maxhealth, 10) || 0) - window.damageManager.getDamage(this.ship, this));
+        	return this;
+        }
     }
-    Bulkhead.prototype = Object.create(target.ShipSystem.prototype);
-    Bulkhead.prototype.constructor = Bulkhead;
-
-    /* Its readout is the boxes it has left - Bulkhead::getOutput, which the server sends as `output` in game. A static blueprint carries 0, so a lobby
-       window showed 0: the figure is worked out here instead, as its health bar's (user request 2026-10-23). 0 falls through to the generic readout. */
-    Bulkhead.prototype.initializationUpdate = function () {
-    	this.outputDisplay = Math.max(0, (parseInt(this.maxhealth, 10) || 0) - window.damageManager.getDamage(this.ship, this));
-    	return this;
-    };
+    legacyPrototype(Bulkhead, ['constructor', 'initializationUpdate']);
 
 
 
