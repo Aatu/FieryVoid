@@ -1998,7 +1998,7 @@ return {
 
     /* A bought ship or flight re-opened: to EDIT it (gamedata.doEditShip), or with mode 'copy' to
        buy a COPY of it starting from its fit (gamedata.doCopyShip). */
-    showShipEdit: function showShipEdit(ship: Ship, callback: Any, mode: Any) {
+    showShipEdit: function showShipEdit(ship: ShipBlueprint, callback: Any, mode?: Any) { // mode: undefined from editShip
         let unit = ship.flight ? 'Flight' : 'Ship';
         let copy = (mode === 'copy');
         let e = (window.confirm as Any).buyDialogShell(ship, {
@@ -2041,7 +2041,7 @@ return {
        copy is re-opened exactly as an edit is. Deliberately not a second showBulkEdit copy - the
        two would have to be kept in step over the quantity field, every enhancement widget and the
        cost plumbing. */
-    showBuyBulk: function showBuyBulk(this: Any, ship: Ship, callback: Any, existing?: Any, mode?: Any) {
+    showBuyBulk: function showBuyBulk(this: Any, ship: ShipBlueprint, callback: Any, existing?: Any, mode?: Any) {
         let copy = (mode === 'copy');
         let e = (window.confirm as Any).buyDialogShell(ship, {
             bulk: true,

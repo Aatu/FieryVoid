@@ -169,6 +169,13 @@ declare global {
         const bayShipDock: ConfirmDialogs['bayShipDock'];
         const hangarDock: ConfirmDialogs['hangarDock'];
         const hangarRecover: ConfirmDialogs['hangarRecover'];
+        const buySectionOf: ConfirmDialogs['buySectionOf'];
+        const enhRowCost: ConfirmDialogs['enhRowCost'];
+        const fleetNoticeHtml: ConfirmDialogs['fleetNoticeHtml'];
+        const showBuyBulk: ConfirmDialogs['showBuyBulk'];
+        const showLoadFleet: ConfirmDialogs['showLoadFleet'];
+        const showShipBuy: ConfirmDialogs['showShipBuy'];
+        const showShipEdit: ConfirmDialogs['showShipEdit'];
     }
 }
 type ConfirmDialogs = ReturnType<typeof import('./UI/confirm').createConfirm>;

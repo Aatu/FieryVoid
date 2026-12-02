@@ -5,6 +5,7 @@ type Any = any;
 import { legacyBareGlobal } from './legacyCompat';
 import type { ShipBlueprint } from './model/ship';
 import type { LobbyWindow, Slot } from './types/gamedata';
+import type { SavedFleetRow } from './ajaxInterface';
 import { firstElement, getSystemArray, getSystemAt, itemAt, valueAt, valuesOf } from './model/accessors';
 
 // The lobby's own gamedata (types/gamedata.ts): shadows the global's TYPE only; no JS is emitted.
@@ -12,7 +13,7 @@ declare const window: LobbyWindow;
 
 // Lexical (`let`/`const`) globals of gamelobby.php's inline script: not window properties, so read bare, as legacy did.
 // TYPE-ODDITY: page-script lexicals typed Any.
-declare let cachedFleets: Any;
+declare let cachedFleets: SavedFleetRow[];
 declare const fleetDropdownList: Any;
 declare const fleetDropdownButton: Any;
 
@@ -611,7 +612,7 @@ return {
 		//Same refusal every other row action makes - the fleet has been POSTed by now, so
 		//anything authored afterwards is never submitted.
 		if (window.gamedata.fleetIsCommitted()) {
-			(window.confirm as Any).error("You have already readied your fleet!", function () { });
+			(window.confirm as typeof confirm).error("You have already readied your fleet!", function () { });
 			return;
 		}
 
@@ -1277,7 +1278,7 @@ return {
 			   confirm.buySectionOf is the buy dialog's own sorting, so what warns is what the player bought under those headings. */
 			for (let enhNo in lship.enhancementOptions) {
 				let enhEntry = itemAt(lship.enhancementOptions, enhNo);
-				if (enhEntry[6] || !(enhEntry[2] > 0) || (window.confirm as Any).buySectionOf(enhEntry) === 'ammo') continue;
+				if (enhEntry[6] || !(enhEntry[2] > 0) || (window.confirm as typeof confirm).buySectionOf(enhEntry) === 'ammo') continue;
 				enhancementPresent = true;
 				totalEnhancementsValue += window.gamedata.enhancementRowCost(lship, enhEntry) * window.gamedata.bulkCount(lship);
 			}
@@ -2498,7 +2499,7 @@ return {
 			window.gamedata.populateFleetDropdown();
 		});
 
-		window.$("#fleet").off("click", ".showship").on("click", ".showship", function (this: Any, e) {
+		window.$("#fleet").off("click", ".showship").on("click", ".showship", function (this: HTMLElement, e) {
 			let id = window.$(this).closest(".ship").data("shipindex");
 			for (const ship of Object.values(window.gamedata.ships || [])) {
 				if (ship.id == id) {
@@ -2509,7 +2510,7 @@ return {
 		});
 
 		//if (ship.mine) {
-		window.$("#fleet").off("click", ".editship").on("click", ".editship", function (this: Any, e) {
+		window.$("#fleet").off("click", ".editship").on("click", ".editship", function (this: HTMLElement, e) {
 			let id = window.$(this).closest(".ship").data("shipindex");
 			for (const ship of Object.values(window.gamedata.ships || [])) {
 				if (ship.id == id) {
@@ -2519,7 +2520,7 @@ return {
 			}
 		});
 
-		window.$("#fleet").off("click", ".copyship").on("click", ".copyship", function (this: Any, e) {
+		window.$("#fleet").off("click", ".copyship").on("click", ".copyship", function (this: HTMLElement, e) {
 			let id = window.$(this).closest(".ship").data("shipindex");
 			for (const ship of Object.values(window.gamedata.ships || [])) {
 				if (ship.id == id) {
@@ -2534,7 +2535,7 @@ return {
 		   parseServerData at page load, long before anything can be bought, so the handler is
 		   always in place by the time a row exists - and binding it only here means a row added
 		   by updateFleet cannot end up with two handlers and toggle twice. */
-		window.$("#fleet").off("click", ".reinforcetoggle").on("click", ".reinforcetoggle", function (this: Any, e) {
+		window.$("#fleet").off("click", ".reinforcetoggle").on("click", ".reinforcetoggle", function (this: HTMLElement, e) {
 			window.gamedata.toggleReinforcement(window.$(this).closest(".ship").data("shipindex"));
 		});
 
@@ -2546,7 +2547,7 @@ return {
 		   control - the "Buy as Reinforcement" tick in the store's filter strip - because that
 		   writes the same checkbox without going through setBuyTarget. Bound on document rather
 		   than on #fleet: the checkbox lives in the store panel, nowhere near the fleet list. */
-		window.$("#fleet").off("click", ".fleet-group-header").on("click", ".fleet-group-header", function (this: Any, e) {
+		window.$("#fleet").off("click", ".fleet-group-header").on("click", ".fleet-group-header", function (this: HTMLElement, e) {
 			window.gamedata.setBuyTarget(window.$(this).data("buytarget"));
 		});
 
@@ -2893,11 +2894,11 @@ return {
 		//Stage T7: buying for a CPU player, only the factions it can play (applyCpuSlotFilters) - the randomiser rolls from these rows too
 		let cpu = window.gamedata.cpuSlotSelected();
 
-		list.find(".lb-faction").each(function (this: Any) {
+		list.find(".lb-faction").each(function (this: HTMLElement) {
 			let isCustom = this.getAttribute("data-custom") === "true";
-			let visible = tiers.indexOf(this.getAttribute("data-tier")) !== -1
+			let visible = tiers.indexOf(this.getAttribute("data-tier") as string) !== -1
 				&& (showCustom ? (!onlyCustom || isCustom) : !isCustom)
-				&& (search === "" || this.getAttribute("data-faction").toLowerCase().indexOf(search) !== -1)
+				&& (search === "" || (this.getAttribute("data-faction") as string).toLowerCase().indexOf(search) !== -1)
 				&& (!cpu || window.gamedata.cpuFactionReady(this.getAttribute("data-faction")));
 			this.hidden = !visible;
 		});
@@ -3030,7 +3031,7 @@ return {
 			node.setAttribute("data-state", "loading");
 			window.$(node).html('<p class="lb-store-note">Loading ships…</p>');
 
-			window.ajaxInterface.getShipsForFaction(faction, function (factionShips: Any) {
+			window.ajaxInterface.getShipsForFaction(faction, function (factionShips) {
 				window.$(node).empty();
 				window.gamedata.parseShips(factionShips);
 				node.setAttribute("data-state", "loaded");
@@ -3104,20 +3105,20 @@ return {
 	applyStoreCategory: function applyStoreCategory(this: Any) {
 		let node = window.gamedata.storeFaction ? window.gamedata.storeFactionNode(window.gamedata.storeFaction, true) : null;
 		let loaded = !!node && node.getAttribute("data-state") === "loaded";
-		let present: Any = {};
+		let present: Record<string, boolean> = {};
 		//Stage T7: for a CPU player's slot a category with nothing it can fly (Immobile Structures, Mines) is not there either
 		let cpu = window.gamedata.cpuSlotSelected();
-		window.$(node).find(".lb-cat").each(function (this: Any) {
+		window.$(node).find(".lb-cat").each(function (this: HTMLElement) {
 			if (cpu && !window.$(this).find('.ship[data-cpu="true"]').length) return;
-			present[this.getAttribute("data-cat")] = true;
+			present[this.getAttribute("data-cat") as string] = true; // every .lb-cat has one
 		});
 		if (loaded && window.gamedata.storeCategory !== null && !present[window.gamedata.storeCategory]) window.gamedata.storeCategory = null;
 
-		window.$(".lb-cat-chip").each(function (this: Any) {
+		window.$(".lb-cat-chip").each(function (this: HTMLElement) {
 			let cat = this.getAttribute("data-cat");
 			let pressed = cat === "" ? window.gamedata.storeCategory === null : cat === window.gamedata.storeCategory;
 			this.setAttribute("aria-pressed", pressed ? "true" : "false");
-			this.disabled = cat !== "" && !present[cat];
+			(this as HTMLButtonElement).disabled = cat !== "" && !present[cat as string]; // TYPE-ODDITY: a chip without data-cat reads present["null"]
 		});
 
 		window.$("#store .lb-cat").each(function () {
@@ -3136,18 +3137,18 @@ return {
 	lobbyModalOpener: {},
 
 	openLobbyModal: function openLobbyModal(id: string, focusSelector?: string | null) {
-		let modal: Any = document.getElementById(id);
+		let modal = document.getElementById(id);
 		if (!modal) return;
 		if (modal.hidden) window.gamedata.lobbyModalOpener[id] = document.activeElement;
 		modal.hidden = false;
 		document.body.classList.add("lb-modal-open");
 
-		let target = (focusSelector && modal.querySelector(focusSelector)) || modal.querySelector(".lb-modal-panel");
+		let target = (focusSelector && modal.querySelector<HTMLElement>(focusSelector)) || modal.querySelector<HTMLElement>(".lb-modal-panel");
 		if (target) target.focus();
 	},
 
 	closeLobbyModal: function closeLobbyModal(id: Any) {
-		let modal: Any = document.getElementById(id);
+		let modal = document.getElementById(id);
 		if (!modal || modal.hidden) return;
 		modal.hidden = true;
 		if (!document.querySelector(".lb-modal:not([hidden])")) document.body.classList.remove("lb-modal-open");
@@ -3160,13 +3161,13 @@ return {
 	   section away, so the Store starts near the top of the page (plan §12.13). Remembered per game in
 	   this browser only - a convenience: where storage is unavailable it simply opens every time. */
 	initBriefToggle: function initBriefToggle() {
-		let button: Any = document.getElementById("lbBriefToggle");
-		let brief: Any = document.getElementById("lbBrief");
+		let button = document.getElementById("lbBriefToggle");
+		let brief = document.getElementById("lbBrief");
 		if (!button || !brief) return; //Fleet Builder has neither
 		let key = "fv.lobbyBriefClosed." + window.gamedata.gameid;
 
-		let show = function (open: Any) {
-			brief.hidden = !open;
+		let show = function (open: HTMLElement["hidden"]) { // a boolean here
+			(brief as HTMLElement).hidden = !open;
 			button.setAttribute("aria-expanded", open ? "true" : "false");
 		};
 
@@ -3193,7 +3194,7 @@ return {
 
 		window.$(".lb-modal").on("click", function (e) {
 			if (e.target === this) window.gamedata.closeLobbyModal(this.id);
-		}).on("click", "[data-close]", function (this: Any) {
+		}).on("click", "[data-close]", function (this: HTMLElement) {
 			window.gamedata.closeLobbyModal(window.$(this).closest(".lb-modal").attr("id"));
 		});
 
@@ -3212,10 +3213,10 @@ return {
 			window.gamedata.closeLobbyModal(open.attr("id"));
 		});
 
-		window.$("#factionList").on("click", ".lb-fgroup-head", function (this: Any) {
+		window.$("#factionList").on("click", ".lb-fgroup-head", function (this: HTMLElement) {
 			let group = window.$(this).parent().toggleClass("is-collapsed");
 			window.$(this).attr("aria-expanded", group.hasClass("is-collapsed") ? "false" : "true");
-		}).on("click", ".lb-faction", function (this: Any) {
+		}).on("click", ".lb-faction", function (this: HTMLElement) {
 			window.gamedata.showRolledFaction(null); //a faction is picked: the roll has done its job
 			window.gamedata.selectStoreFaction(this.getAttribute("data-faction"));
 			window.gamedata.closeLobbyModal("lbFactionPicker");
@@ -3238,15 +3239,15 @@ return {
 		});
 
 		//Enter in the search box picks the first faction it leaves.
-		window.$("#factionSearch").on("input", window.gamedata.filterFactionList).on("keydown", function (this: Any, e) {
+		window.$("#factionSearch").on("input", window.gamedata.filterFactionList).on("keydown", function (this: HTMLElement, e) {
 			if (e.key !== "Enter") return;
 			e.preventDefault();
 			let first = window.$("#factionList .lb-faction").filter(function () { return !this.hidden; }).first();
-			if (this.value.trim() !== "" && first.length) first.trigger("click");
+			if ((this as HTMLInputElement).value.trim() !== "" && first.length) first.trigger("click");
 		});
 
 		//A size category's header opens and closes it.
-		window.$("#store").on("click", ".lb-cat-head", function (this: Any) {
+		window.$("#store").on("click", ".lb-cat-head", function (this: HTMLElement) {
 			let body = window.$(this).next(".lb-cat-body");
 			window.$(this).attr("aria-expanded", body.css("display") === "none" ? "true" : "false");
 			body.stop(true, true).slideToggle(150);
@@ -3910,10 +3911,10 @@ return {
 		let next = function (index: number) {
 			if (index >= slots.length) {
 				window.ajaxInterface.startPollingGamedata();
-				if (refusals.length > 0) (window.confirm as Any).error(refusals.join("<br>"), function () { });
+				if (refusals.length > 0) (window.confirm as typeof confirm).error(refusals.join("<br>"), function () { });
 				return;
 			}
-			window.ajaxInterface.autoComposeCpuFleet(slots[index].slot, faction, function (error: Any) {
+			window.ajaxInterface.autoComposeCpuFleet(slots[index].slot, faction, function (error) {
 				if (error === null) {
 					slots[index].lastphase = -2;
 					window.$('.slot.slotid_' + slots[index].slot).addClass("ready");
@@ -3930,11 +3931,11 @@ return {
 	offerAutoCompose: function offerAutoCompose(slot: Slot) {
 		let block = window.gamedata.cpuComposeBlock(slot);
 		if (block !== null) {
-			(window.confirm as Any).error("This CPU player has no fleet yet. " + block, function () { });
+			(window.confirm as typeof confirm).error("This CPU player has no fleet yet. " + block, function () { });
 			return;
 		}
 		let faction = window.gamedata.cpuComposeFaction();
-		(window.confirm as Any).confirm("This CPU player has no fleet yet. Auto-compose one and ready it?"
+		(window.confirm as typeof confirm).confirm("This CPU player has no fleet yet. Auto-compose one and ready it?"
 			+ '<span class="prebattle-note">It gets a plain ' + (faction ? faction + " " : "") + "fleet for its points, built to pass the"
 			+ " Fleet Checker" + (faction ? "" : ", of a faction drawn at random") + " - you will see it when the game starts.</span>",
 			function () { window.gamedata.autoComposeCpuSlots([slot], faction); });
@@ -4112,7 +4113,7 @@ return {
 			if ((checkSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) { //this slot has ready fleet
 				let player = window.playerManager.getPlayerInSlot(checkSlot);
 				if (player.id == window.gamedata.thisplayer && checkSlot.team !== newSlot.team) { //Player has a readied slot in another team
-					(window.confirm as Any).error("You've confirmed a fleet for this game, you cannot change teams now!", function () { });
+					(window.confirm as typeof confirm).error("You've confirmed a fleet for this game, you cannot change teams now!", function () { });
 					return;
 				}
 			}
@@ -4132,11 +4133,11 @@ return {
 
 		//block if player already has confirmed fleet (in this slot)
 		if ((slotFull.lastphase as Any) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
-			(window.confirm as Any).error("You have already confirmed your fleet for this slot!", function () { });
+			(window.confirm as typeof confirm).error("You have already confirmed your fleet for this slot!", function () { });
 			return;
 		}
 
-		window.ajaxInterface.submitSlotAction("leaveslot", slotid, function (serverdata: Any) {
+		window.ajaxInterface.submitSlotAction("leaveslot", slotid, function (serverdata: Any) { // its slots are read as the lobby's slot rows
 			(window as Any).updateTierFilter();
 
 			let hasOtherSlots = 0;
@@ -4174,13 +4175,13 @@ return {
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
 		if ((selectedSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
-			(window.confirm as Any).error("This slot has already bought a fleet!", function () { });
+			(window.confirm as typeof confirm).error("This slot has already bought a fleet!", function () { });
 			return false;
 		}
 
 		window.$(".confirm").remove();
 
-		(window.confirm as Any).showBuyBulk(ship, window.gamedata.doBuyBulk);
+		(window.confirm as typeof confirm).showBuyBulk(ship, window.gamedata.doBuyBulk);
 	},
 
 	/* ⚠️ A ship's enhancementOptions, copied so that writing to the copy cannot reach the
@@ -4270,7 +4271,7 @@ return {
 		   the player is looking at. */
 		if (!window.gamedata.canAfford(ship)) {
 			window.$(".confirm").remove();
-			(window.confirm as Any).error("You cannot afford that Unit purchase!", function () { });
+			(window.confirm as typeof confirm).error("You cannot afford that Unit purchase!", function () { });
 			return;
 		}
 
@@ -4311,7 +4312,7 @@ return {
 				ship.systemEnhancements = window.systemEnhancements.clone(originalShipData.systemEnhancements);
 			}
 			window.$(".confirm").remove();
-			(window.confirm as Any).error("You cannot afford those edits!", function () { });
+			(window.confirm as typeof confirm).error("You cannot afford those edits!", function () { });
 			return;
 		}
 
@@ -4401,7 +4402,7 @@ return {
 		}
 
 		if (damageTrimmed) {
-			(window.confirm as Any).warning("Quantity reduced - pre-battle damage on the units that were removed has been discarded.");
+			(window.confirm as typeof confirm).warning("Quantity reduced - pre-battle damage on the units that were removed has been discarded.");
 		}
 
 		window.gamedata.drawMapPreview(); // Redraw map to show unitfields
@@ -4454,7 +4455,7 @@ return {
 
 		window.$(".confirm").remove();
 
-		(window.confirm as Any).showBuyBulk(newShip, window.gamedata.doCopyBulk, true, 'copy');
+		(window.confirm as typeof confirm).showBuyBulk(newShip, window.gamedata.doCopyBulk, true, 'copy');
 	},
 
 	doCopyBulk: function doCopyBulk(results: Any, shipclass: Any, ship?: Any, originalShipData?: Any) {
@@ -4466,7 +4467,7 @@ return {
 
 		if (!window.gamedata.canAfford(ship)) {
 			window.$(".confirm").remove();
-			(window.confirm as Any).error("You cannot afford that Unit purchase!", function () { });
+			(window.confirm as typeof confirm).error("You cannot afford that Unit purchase!", function () { });
 			return;
 		}
 
@@ -4484,7 +4485,7 @@ return {
 		window.gamedata.calculateFleet();
 
 		if (damageTrimmed) {
-			(window.confirm as Any).warning("Quantity reduced - pre-battle damage on the units that were removed was not copied.");
+			(window.confirm as typeof confirm).warning("Quantity reduced - pre-battle damage on the units that were removed was not copied.");
 		}
 
 		window.gamedata.drawMapPreview(); // Redraw map to show unitfields
@@ -4496,13 +4497,13 @@ return {
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
 		if ((selectedSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
-			(window.confirm as Any).error("This slot has already bought a fleet!", function () { });
+			(window.confirm as typeof confirm).error("This slot has already bought a fleet!", function () { });
 			return false;
 		}
 
 		window.$(".confirm").remove();
 
-		(window.confirm as Any).showShipBuy(ship, window.gamedata.doBuyShip);
+		(window.confirm as typeof confirm).showShipBuy(ship, window.gamedata.doBuyShip);
 
 	},
 
@@ -4530,7 +4531,7 @@ return {
 
 		if (!window.gamedata.canAfford(ship)) {
 			window.$(".confirm").remove();
-			(window.confirm as Any).error("You cannot afford that ship!", function () { });
+			(window.confirm as typeof confirm).error("You cannot afford that ship!", function () { });
 			return;
 		}
 
@@ -4555,13 +4556,13 @@ return {
 				if (window.officers && window.officers.isFleetPriced(itemAt(ship.enhancementOptions, enhNo)[0])) itemAt(ship.enhancementOptions, enhNo)[4] = target.data("enhPrice");
 				if (!itemAt(ship.enhancementOptions, enhNo)[6]) { //this is an actual enhancement (as opposed to option) - note value!
 					if (ship.flight) {
-						ship.pointCostEnh += (window.confirm as Any).enhRowCost(target, flightSize); //per craft, but a fighter officer scaled by the flight's size (D8)
+						ship.pointCostEnh += (window.confirm as typeof confirm).enhRowCost(target, flightSize); //per craft, but a fighter officer scaled by the flight's size (D8)
 					} else {
-						ship.pointCostEnh += (window.confirm as Any).enhRowCost(target, 1); //its enhCost - but nothing for an Expert Political Officer's free expert (OFFICERS_PLAN.md Stage 25)
+						ship.pointCostEnh += (window.confirm as typeof confirm).enhRowCost(target, 1); //its enhCost - but nothing for an Expert Political Officer's free expert (OFFICERS_PLAN.md Stage 25)
 					}
 				} else { //this is an option - still note value, just separately!
 					if (ship.flight) {
-						ship.pointCostEnh2 += (window.confirm as Any).enhRowCost(target, flightSize); //per craft, but a fighter officer scaled by the flight's size (D8)
+						ship.pointCostEnh2 += (window.confirm as typeof confirm).enhRowCost(target, flightSize); //per craft, but a fighter officer scaled by the flight's size (D8)
 					} else {
 						ship.pointCostEnh2 += target.data("enhCost");
 					}
@@ -4628,7 +4629,7 @@ return {
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
 		if ((selectedSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
-			(window.confirm as Any).error("You have already readied your fleet!", function () { });
+			(window.confirm as typeof confirm).error("You have already readied your fleet!", function () { });
 			return false;
 		}
 
@@ -4710,7 +4711,7 @@ return {
 
 		window.$(".confirm").remove();
 
-		(window.confirm as Any).showShipEdit(newShip, window.gamedata.doCopyShip, 'copy');
+		(window.confirm as typeof confirm).showShipEdit(newShip, window.gamedata.doCopyShip, 'copy');
 	},
 
 
@@ -4771,13 +4772,13 @@ return {
 				if (window.officers && window.officers.isFleetPriced(itemAt(ship.enhancementOptions, enhNo)[0])) itemAt(ship.enhancementOptions, enhNo)[4] = target.data("enhPrice");
 				if (!itemAt(ship.enhancementOptions, enhNo)[6]) { //this is an actual enhancement (as opposed to option) - note value!
 					if (ship.flight) {
-						ship.pointCostEnh += (window.confirm as Any).enhRowCost(target, flightSize); //per craft, but a fighter officer scaled by the flight's size (D8)
+						ship.pointCostEnh += (window.confirm as typeof confirm).enhRowCost(target, flightSize); //per craft, but a fighter officer scaled by the flight's size (D8)
 					} else {
-						ship.pointCostEnh += (window.confirm as Any).enhRowCost(target, 1); //its enhCost - but nothing for an Expert Political Officer's free expert (OFFICERS_PLAN.md Stage 25)
+						ship.pointCostEnh += (window.confirm as typeof confirm).enhRowCost(target, 1); //its enhCost - but nothing for an Expert Political Officer's free expert (OFFICERS_PLAN.md Stage 25)
 					}
 				} else { //this is an option - still note value, just separately!
 					if (ship.flight) {
-						ship.pointCostEnh2 += (window.confirm as Any).enhRowCost(target, flightSize); //per craft, but a fighter officer scaled by the flight's size (D8)
+						ship.pointCostEnh2 += (window.confirm as typeof confirm).enhRowCost(target, flightSize); //per craft, but a fighter officer scaled by the flight's size (D8)
 					} else {
 						ship.pointCostEnh2 += target.data("enhCost");
 					}
@@ -4865,7 +4866,7 @@ return {
 
 		if (!window.gamedata.canAfford(ship)) {
 			window.$(".confirm").remove();
-			(window.confirm as Any).error("You cannot afford this ship!", function () { });
+			(window.confirm as typeof confirm).error("You cannot afford this ship!", function () { });
 			return;
 		}
 
@@ -4873,10 +4874,10 @@ return {
 		window.gamedata.updateFleet(ship);
 
 		if (copyDamageDiscarded) {
-			(window.confirm as Any).warning("Size reduced - pre-battle damage on the units above the new size was not copied.");
+			(window.confirm as typeof confirm).warning("Size reduced - pre-battle damage on the units above the new size was not copied.");
 		}
-		if (refitsDropped.length) (window.confirm as Any).warning(legacyBareGlobal('systemEnhancements').describeRemoved(refitsDropped));
-		if (fleetDropped.length) (window.confirm as Any).warning(fleetDropped.join(' '));
+		if (refitsDropped.length) (window.confirm as typeof confirm).warning(legacyBareGlobal('systemEnhancements').describeRemoved(refitsDropped));
+		if (fleetDropped.length) (window.confirm as typeof confirm).warning(fleetDropped.join(' '));
 		//gamedata.populateFleetDropdown();
 	},
 
@@ -4885,7 +4886,7 @@ return {
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
 		if ((selectedSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
-			(window.confirm as Any).error("You have already readied your fleet!", function () { });
+			(window.confirm as typeof confirm).error("You have already readied your fleet!", function () { });
 			return false;
 		}
 
@@ -4895,11 +4896,11 @@ return {
 		//carries - so it goes to the bulk dialog. The ship dialog has no quantity control,
 		//and its "Total cost" would read as one unit's while the fleet is charged for N.
 		if (window.gamedata.isBulkRow(ship)) {
-			(window.confirm as Any).showBuyBulk(ship, window.gamedata.doEditBulk, true);
+			(window.confirm as typeof confirm).showBuyBulk(ship, window.gamedata.doEditBulk, true);
 			return;
 		}
 
-		(window.confirm as Any).showShipEdit(ship, window.gamedata.doEditShip);
+		(window.confirm as typeof confirm).showShipEdit(ship, window.gamedata.doEditShip);
 	},
 
 	doEditShip: function doEditShip(this: Any) {
@@ -4935,7 +4936,7 @@ return {
 				ship.systemEnhancements = window.systemEnhancements.clone(originalShipData.systemEnhancements);
 			}
 			window.$(".confirm").remove();
-			(window.confirm as Any).error("You cannot afford those edits!", function () { });
+			(window.confirm as typeof confirm).error("You cannot afford those edits!", function () { });
 			return;
 		}
 
@@ -5023,13 +5024,13 @@ return {
 				itemAt(ship.enhancementOptions, enhNo)[2] = nowTaken;
 				if (!itemAt(ship.enhancementOptions, enhNo)[6]) { //this is an actual enhancement (as opposed to option) - note value!
 					if (ship.flight) {
-						ship.pointCostEnh += (window.confirm as Any).enhRowCost(target, flightSize); //per craft, but a fighter officer scaled by the flight's size (D8)
+						ship.pointCostEnh += (window.confirm as typeof confirm).enhRowCost(target, flightSize); //per craft, but a fighter officer scaled by the flight's size (D8)
 					} else {
-						ship.pointCostEnh += (window.confirm as Any).enhRowCost(target, 1); //its enhCost - but nothing for an Expert Political Officer's free expert (OFFICERS_PLAN.md Stage 25)
+						ship.pointCostEnh += (window.confirm as typeof confirm).enhRowCost(target, 1); //its enhCost - but nothing for an Expert Political Officer's free expert (OFFICERS_PLAN.md Stage 25)
 					}
 				} else { //this is an option - still note value, just separately!
 					if (ship.flight) {
-						ship.pointCostEnh2 += (window.confirm as Any).enhRowCost(target, flightSize); //per craft, but a fighter officer scaled by the flight's size (D8)
+						ship.pointCostEnh2 += (window.confirm as typeof confirm).enhRowCost(target, flightSize); //per craft, but a fighter officer scaled by the flight's size (D8)
 					} else {
 						ship.pointCostEnh2 += target.data("enhCost");
 					}
@@ -5138,10 +5139,10 @@ return {
 		}
 
 		if (damageDiscarded) {
-			(window.confirm as Any).warning("Size reduced - pre-battle damage on the units above the new size has been discarded.");
+			(window.confirm as typeof confirm).warning("Size reduced - pre-battle damage on the units above the new size has been discarded.");
 		}
 		if (refitsDropped.length) {
-			(window.confirm as Any).warning(legacyBareGlobal('systemEnhancements').describeRemoved(refitsDropped));
+			(window.confirm as typeof confirm).warning(legacyBareGlobal('systemEnhancements').describeRemoved(refitsDropped));
 		}
 		//gamedata.populateFleetDropdown();
 	},
@@ -5223,7 +5224,7 @@ return {
 		let forCpu = window.gamedata.isCpuSlot(selectedSlot); //the creator readying a CPU player's fleet
 
 		if ((selectedSlot.lastphase as Any) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
-			(window.confirm as Any).error(forCpu ? "This CPU player's fleet is already confirmed!" : "You have already confirmed your fleet for this game!", function () { });
+			(window.confirm as typeof confirm).error(forCpu ? "This CPU player's fleet is already confirmed!" : "You have already confirmed your fleet for this game!", function () { });
 			return;
 		}
 
@@ -5232,13 +5233,13 @@ return {
 				window.gamedata.offerAutoCompose(selectedSlot);
 				return;
 			}
-			(window.confirm as Any).error("You have to buy at least one ship!", function () { });
+			(window.confirm as typeof confirm).error("You have to buy at least one ship!", function () { });
 			return;
 		}
 
 		// Fleet Test Check
 		if (window.gamedata.rules && window.gamedata.rules.fleetTest === 1) {
-			(window.confirm as Any).error("You cannot Ready up in a Fleet test game!", function () { });
+			(window.confirm as typeof confirm).error("You cannot Ready up in a Fleet test game!", function () { });
 			return;
 		}
 
@@ -5281,7 +5282,7 @@ return {
 		}
 
 		// Pass the submission function as a callback, not invoke it immediately
-		(window.confirm as Any).confirm(readyMessage, function () {
+		(window.confirm as typeof confirm).confirm(readyMessage, function () {
 			selectedSlot.lastphase = -2;
 			window.ajaxInterface.submitGamedata();
 			slotElement.addClass("ready");
@@ -5307,7 +5308,7 @@ return {
 			for (let i in mySlots) {
 				let slot = mySlots[i];
 				if ((slot.lastphase as Any) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
-					(window.confirm as Any).error("You have already confirmed a fleet for this game, you cannot now leave!", function () { });
+					(window.confirm as typeof confirm).error("You have already confirmed a fleet for this game, you cannot now leave!", function () { });
 					return;
 				} else {
 					(window as Any).location = "gamelobby.php?gameid=" + window.gamedata.gameid + "&leave=true";
@@ -5332,7 +5333,7 @@ return {
 
 	//Called by savedFleets after a successful save so the dropdown reflects the new fleet.
 	refreshSavedFleets: function refreshSavedFleets() {
-		window.ajaxInterface.getSavedFleets(function (fleets: Any) {
+		window.ajaxInterface.getSavedFleets(function (fleets) {
 			cachedFleets = fleets;
 			// @ts-expect-error -- legacy passes an extra argument
 			window.gamedata.populateFleetDropdown(cachedFleets);
@@ -5367,7 +5368,7 @@ return {
 		//let filteredFleets = gamedata.filterSavedFleet(cachedFleets);
 
 		if (!cachedFleets || cachedFleets.length === 0) {
-			const empty: Any = document.createElement('div');
+			const empty = document.createElement('div');
 			empty.className = 'lb-fleetmenu-note';
 			empty.textContent = 'No saved fleets available';
 			fleetDropdownList.appendChild(empty);
@@ -5375,19 +5376,19 @@ return {
 		}
 
 		// Split fleets into user and default
-		const userFleets = cachedFleets.filter((f: Any) => f.userid !== 0);
-		const defaultFleets = cachedFleets.filter((f: Any) => f.userid === 0);
+		const userFleets = cachedFleets.filter((f: SavedFleetRow) => f.userid !== 0);
+		const defaultFleets = cachedFleets.filter((f: SavedFleetRow) => f.userid === 0);
 
 		// Helper to render a fleet item
-		const renderFleetItem = (fleet: Any) => {
-			const item: Any = document.createElement('div');
+		const renderFleetItem = (fleet: SavedFleetRow) => {
+			const item = document.createElement('div');
 			item.className = 'lb-fleetmenu-item' + (fleet.userid === 0 ? ' lb-fleetmenu-item--default' : '');
 
 			// ✅ Load fleet if you click anywhere on item (except lock/delete)
 			//Pre-battle damage (D3): the confirm carries a checkbox per kind of saved
 			//state this fleet actually holds, each defaulted on.
 			item.addEventListener('click', () => {
-				(window.confirm as Any).showLoadFleet(fleet.name, { hasDamage: fleet.hasDamage, hasCrits: fleet.hasCrits }, (choices: Any) => {
+				(window.confirm as typeof confirm).showLoadFleet(fleet.name, { hasDamage: fleet.hasDamage, hasCrits: fleet.hasCrits }, (choices: Any) => {
 					window.gamedata.loadSavedFleet(fleet.id, choices);
 					fleetDropdownList.style.display = 'none';
 					fleetDropdownButton.textContent = 'LOAD A FLEET';
@@ -5395,14 +5396,14 @@ return {
 			});
 
 			// Padlock - its own clickable area (public / private)
-			const lockSpan: Any = document.createElement('span');
+			const lockSpan = document.createElement('span');
 			lockSpan.className = 'lb-fleetmenu-lock ' + (fleet.isPublic ? 'is-public fa-solid fa-unlock' : 'fa-solid fa-lock');
 			lockSpan.title = fleet.isPublic ? 'Public - click to make it private' : 'Private - click to make it public';
 
-			lockSpan.addEventListener('click', (e: Any) => {
+			lockSpan.addEventListener('click', (e: MouseEvent) => {
 				e.stopPropagation();
 				const newStatus = fleet.isPublic ? 0 : 1;
-				(window.confirm as Any).confirm(
+				(window.confirm as typeof confirm).confirm(
 					"Are you sure you wish to change this fleet's availability?",
 					// @ts-expect-error -- legacy passes an extra argument
 					() => window.gamedata.changeFleetPublic(fleet.id, newStatus)
@@ -5410,11 +5411,11 @@ return {
 			});
 
 			// Fleet name, and a player's fleet's #id (what Load Fleet by #ID takes)
-			const nameSpan: Any = document.createElement('span');
+			const nameSpan = document.createElement('span');
 			nameSpan.className = 'lb-fleetmenu-name';
 			nameSpan.textContent = fleet.name;
 			if (fleet.userid !== 0) {
-				const idSpan: Any = document.createElement('span');
+				const idSpan = document.createElement('span');
 				idSpan.className = 'lb-fleetmenu-id';
 				idSpan.textContent = '#' + fleet.id;
 				nameSpan.appendChild(idSpan);
@@ -5422,7 +5423,7 @@ return {
 
 			//Pre-battle damage: badge a fleet that carries battle damage and/or critical
 			//effects, so the state is visible before the load dialog asks about it.
-			let damageSpan: Any = null;
+			let damageSpan: HTMLSpanElement | null = null;
 			if (fleet.hasDamage || fleet.hasCrits) {
 				damageSpan = document.createElement('span');
 				//Same icon as gamedata.damagedShipBadge, so the dropdown and the fleet list
@@ -5433,7 +5434,7 @@ return {
 					: (fleet.hasDamage ? 'Carries battle damage' : 'Carries critical effects');
 			}
 			// Points
-			const pointsSpan: Any = document.createElement('span');
+			const pointsSpan = document.createElement('span');
 			pointsSpan.className = 'lb-fleetmenu-points';
 			pointsSpan.textContent = `${fleet.points} pts`;
 
@@ -5444,14 +5445,14 @@ return {
 
 			// Delete button (only for non-default fleets)
 			if (fleet.userid !== 0) {
-				const deleteBtn: Any = document.createElement('span');
+				const deleteBtn = document.createElement('span');
 				deleteBtn.className = 'lb-fleetmenu-delete';
 				deleteBtn.textContent = '✖';
 				deleteBtn.title = 'Delete this saved fleet';
 
-				deleteBtn.addEventListener('click', (e: Any) => {
+				deleteBtn.addEventListener('click', (e: MouseEvent) => {
 					e.stopPropagation();
-					(window.confirm as Any).confirm(
+					(window.confirm as typeof confirm).confirm(
 						"Are you sure you wish to delete this saved fleet?",
 						() => window.gamedata.deleteSavedFleet(fleet.id, fleet.name)
 					);
@@ -5467,7 +5468,7 @@ return {
 
 		// Then the default fleets (no lock, no delete), under their own heading
 		if (defaultFleets.length > 0) {
-			const divider: Any = document.createElement('div');
+			const divider = document.createElement('div');
 			divider.className = 'lb-fleetmenu-head';
 			divider.textContent = 'Default fleets';
 			fleetDropdownList.appendChild(divider);
@@ -5480,7 +5481,7 @@ return {
 		let pointsAvailable = 0;
 
 		const slot = window.playerManager.getSlotById(window.gamedata.selectedSlot);
-		const fleet = cachedFleets.find((f: Any) => f.id === listId);
+		const fleet = cachedFleets.find((f: SavedFleetRow) => f.id === listId);
 
 		if (slot) { //sometimes slot hasn't been selected yet.
 			//getMaxPoints, not slot.points: a Fleet Builder slot is always unlimited, and
@@ -5516,11 +5517,11 @@ return {
 					//confirm.warning("Fleet loaded!");
 				} else {
 					console.error("Load failed:", response.ships);
-					(window.confirm as Any).fleetNotice("That fleet could not be loaded.");
+					(window.confirm as typeof confirm).fleetNotice("That fleet could not be loaded.");
 				}
 			});
 		} else {
-			(window.confirm as Any).fleetNotice("You cannot afford this fleet.");
+			(window.confirm as typeof confirm).fleetNotice("You cannot afford this fleet.");
 			return;
 		}
 	},
@@ -5529,7 +5530,7 @@ return {
 		//A fleet loaded by typed ID is not in cachedFleets, so whether it carries damage
 		//or criticals is unknown here - showLoadFleet offers both boxes, and a flag for a
 		//kind the fleet does not have is simply a no-op server-side.
-		(window.confirm as Any).showLoadFleet("saved fleet with #ID " + listId, {}, (choices: Any) => {
+		(window.confirm as typeof confirm).showLoadFleet("saved fleet with #ID " + listId, {}, (choices: Any) => {
 			window.gamedata.doLoadSavedFleetById(listId, choices);
 			fleetDropdownList.style.display = 'none';
 			fleetDropdownButton.textContent = 'LOAD A FLEET';
@@ -5541,7 +5542,7 @@ return {
 		window.ajaxInterface.loadSavedFleet(listId, choices || {}, function (response: Any) {
 			//console.log("AJAX response:", response.ships); // debug raw response
 			if (response.list && !response.list.isPublic && response.list.userid !== window.gamedata.thisplayer) {
-				(window.confirm as Any).fleetNotice("That fleet was not shared by its owner, so it cannot be loaded.");
+				(window.confirm as typeof confirm).fleetNotice("That fleet was not shared by its owner, so it cannot be loaded.");
 				return;
 			}
 
@@ -5552,7 +5553,7 @@ return {
 			const pointsAvailable = maxPoints - window.gamedata.fleetCost();
 			if (response.list && pointsAvailable < response.list.points) {
 				if (maxPoints !== -1) { // Unlimited points
-					(window.confirm as Any).fleetNotice("Not enough points available for this fleet (" + response.list.points + "pts needed).");
+					(window.confirm as typeof confirm).fleetNotice("Not enough points available for this fleet (" + response.list.points + "pts needed).");
 					return;
 				}
 			}
@@ -5563,7 +5564,7 @@ return {
 				//confirm.warning("Fleet loaded!");
 			} else {
 				if (response.ships) console.error("Load failed:", response.ships);
-				(window.confirm as Any).fleetNotice("No fleet found with that ID.");
+				(window.confirm as typeof confirm).fleetNotice("No fleet found with that ID.");
 			}
 		});
 	},
@@ -5733,17 +5734,17 @@ return {
 			let skipped: Any[] = [];
 			if (declinedDamage) skipped.push("battle damage");
 			if (declinedCriticals) skipped.push("critical effects");
-			(window.confirm as Any).fleetNotice("Fleet loaded. Saved " + skipped.join(" and ") + " were not applied.");
+			(window.confirm as typeof confirm).fleetNotice("Fleet loaded. Saved " + skipped.join(" and ") + " were not applied.");
 		}
 
 		//per-system refits re-priced or dropped, and (OFFICERS_PLAN.md §4.9) officers no longer offered, refunded
 		if (Array.isArray(sysEnhNotice) && sysEnhNotice.length > 0) {
-			(window.confirm as Any).fleetNotice("Enhancements changed since this fleet was saved: "
+			(window.confirm as typeof confirm).fleetNotice("Enhancements changed since this fleet was saved: "
 				+ sysEnhNotice.join(" "));
 		}
 		if (destroyedPostsDropped.length && window.systemEnhancements) {
 			window.gamedata.calculateFleet();
-			(window.confirm as Any).fleetNotice(legacyBareGlobal('systemEnhancements').describeRemoved(destroyedPostsDropped));
+			(window.confirm as typeof confirm).fleetNotice(legacyBareGlobal('systemEnhancements').describeRemoved(destroyedPostsDropped));
 		}
 
 		//gamedata.populateFleetDropdown();
@@ -5798,46 +5799,46 @@ return {
 				+ "</ul>";
 		}
 
-		(window.confirm as Any).fleetNoticeHtml(html, loadsNothing ? "Fleet Not Loaded" : "Units Not Loaded");
+		(window.confirm as typeof confirm).fleetNoticeHtml(html, loadsNothing ? "Fleet Not Loaded" : "Units Not Loaded");
 	},
 
 	//To change the availability of a saved fleet
 	changeFleetPublic: function changeFleetPublic(listId: Any) {
-		window.ajaxInterface.changeFleetPublic(listId, function (response: Any) {
+		window.ajaxInterface.changeFleetPublic(listId, function (response) {
 			//console.log("AJAX response:", ships); // debug raw response
 			if (response && response.success) {
 				let setting = response.newStatus ? 'shared' : 'private';
 
 				//Fleet selection doesn't poll anymore, so need to change it manually on front end so padlock displays correctly. 
 				for (let i in cachedFleets) {
-					let fleet = cachedFleets[i];
-					if (fleet.id == response.id) cachedFleets[i].isPublic = response.newStatus;
+					let fleet = cachedFleets[i] as SavedFleetRow; // a for...in key
+					if (fleet.id == response.id) (cachedFleets[i] as SavedFleetRow).isPublic = response.newStatus as number | boolean; // TYPE-ODDITY: set on success
 				}
 
 				fleetDropdownButton.textContent = 'LOAD A FLEET';
 				// @ts-expect-error -- legacy passes an extra argument
 				window.gamedata.populateFleetDropdown(cachedFleets);
-				(window.confirm as Any).fleetNotice("Fleet availability changed to " + setting + ".");
+				(window.confirm as typeof confirm).fleetNotice("Fleet availability changed to " + setting + ".");
 			} else {
 				console.error("Availability change failed:", response);
-				(window.confirm as Any).fleetNotice("Failed to change fleet availability.");
+				(window.confirm as typeof confirm).fleetNotice("Failed to change fleet availability.");
 			}
 		});
 	},
 
 
 	deleteSavedFleet: function (listId: Any, fleetName: Any) {
-		window.ajaxInterface.deleteSavedFleet(listId, function (response: Any) {
+		window.ajaxInterface.deleteSavedFleet(listId, function (response) {
 			if (response && response.success) {
 				// ✅ Only update UI after server confirms deletion
-				cachedFleets = cachedFleets.filter((f: Any) => f.id !== listId);
+				cachedFleets = cachedFleets.filter((f: SavedFleetRow) => f.id !== listId);
 				// @ts-expect-error -- legacy passes an extra argument
 				window.gamedata.populateFleetDropdown(cachedFleets);
 
-				(window.confirm as Any).fleetNotice(fleetName + " deleted.");
+				(window.confirm as typeof confirm).fleetNotice(fleetName + " deleted.");
 			} else {
 				console.error("Delete failed:", response);
-				(window.confirm as Any).fleetNotice("Failed to delete " + fleetName + ".");
+				(window.confirm as typeof confirm).fleetNotice("Failed to delete " + fleetName + ".");
 			}
 		});
 	},
