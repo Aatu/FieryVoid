@@ -304,7 +304,7 @@ return {
     isFreeQuartermasterRow: function isFreeQuartermasterRow(target: Any) {
         if (!window.officers || window.officers.QM_SHIP_REFITS.indexOf(target.data("enhID")) === -1) return false;
         let refit = window.officers.quartermasterRefit((window.confirm as Any).dialogShip(), (window.confirm as Any).dialogRows(target));
-        return Boolean(refit) && refit.option === target.data("enhID");
+        return Boolean(refit) && (refit as NonNullable<typeof refit>).option === target.data("enhID"); // Boolean() does not narrow
     },
 
     //Stage 30: the points this ammunition spinner is spared by an Expert Quartermaster bought in the same dialog (officers.quartermasterFreeRounds)

@@ -24,13 +24,34 @@ import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
 import { entriesNewestFirst, firstOf, itemAt, items, valueAt } from './model/accessors';
 import type { DamageEntry, FireOrder } from './types/entries';
 import type { AnalystScanText, OfficerAbilityItem, OfficerDef, OfficerEntry, OfficerStats, ShipLevelRow } from './types/officers';
-import type { RemovedEnhancement } from './types/enhancements';
+import type { EnhancementMenuRow, EnhancementOption, RemovedEnhancement, SystemEnhancementRow } from './types/enhancements';
 
 /** The War Leader icon's state (UI/shipMovement.ts keys its labels by it). */
 export type WarLeaderState = 'off' | 'picking' | 'wrath' | 'glory' | 'wrathDone' | 'gloryDone';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+
+/** placedEntries: a placed officer's bought row and the system it names (null filtered out before the sort). */
+interface HostedRow { row: SystemEnhancementRow; system: ShipSystem }
+/** fleetConflicts: one ruled officer of one faction across the slot's units. */
+/** sideChoices: one side an Expert Targeter may serve. */
+interface SideChoice { id: string; name: string; current: boolean }
+/** officers.picking: the armed "Move Officer" pick (startPick); `dests` only in Fleet Selection. */
+interface OfficerPick { ship: Ship; id: string; from: number; dests?: number[] }
+/** armourCandidates: a bought Hardened Armour row (index into ship.systemEnhancements), its price and system id. */
+interface ArmourCandidate { index: number; price: number; id: number }
+/** ballisticFreeRounds / quartermasterFreeRounds: rounds made free and points saved, by row id, and the total. */
+interface FreeRounds { free: Record<string, number>; saved: Record<string, number>; discount: number }
+/** one level of an ammunition row, at that level's price */
+interface PricedRound { id: string; price: number }
+/** quartermasterRefit's per-system candidates: a refit row (index into ship.systemEnhancements) and its system. */
+interface QmCandidate { index: number; points: number; id: number; location: number }
+/** quartermasterRefit: his free refit - `free` row index -> points spared (empty for a ship-level refit), `location` Hardened Armour's side. */
+interface QmRefit { option: string; free: Record<number, number>; placed: number; location: number | null; points: number }
+/** a system data window's value as the *Line / *Special helpers read it (adjustDataDisplay hands them the Damage, Range... lines) */
+type DataValue = string | number;
+interface FleetRuleCount { faction: string; id: string; rule: { max?: number; notWith?: string[] }; ship: Ship; names: string[] }
 
 export function createOfficers() {
 return {
@@ -304,14 +325,14 @@ return {
 	   ⚠️ D2: the server picks from BLUEPRINT values, before any enhancement moves an output, but a lobby
 	   fleet ship has already had lobbyEnhancements.apply - Poor Crew has taken a point off its strongest
 	   scanner. So outputs are read off the store's pristine copy of the hull when the page has one. */
-	findPost: function findPost(ship: ShipBlueprint, post: Any) {
+	findPost: function findPost(ship: ShipBlueprint, post: string | undefined) {
 		if (!ship || !ship.systems) return null;
 		let systems = this.systemsOf(ship);
 		if (post === 'craft') {
 			return ship.flight ? this.firstCraft(ship) : null;
 		}
 		if (post === 'cnc') {
-			let any: Any = null;
+			let any: ShipSystem | null = null;
 			for (let i = 0; i < systems.length; i++) {
 				let system = systems[i];
 				if (!system || system.name !== 'cnC') continue;
@@ -328,7 +349,7 @@ return {
 		}
 		if (post === 'elint') {
 			let arrays = (window.shipManager && window.shipManager.systems && typeof window.shipManager.systems.getScannerList === 'function')
-				? window.shipManager.systems.getScannerList(ship).filter(function (s: Any) { return s && (s.name === 'elintScanner' || s.name === 'chameleonSensors'); }) : [];
+				? window.shipManager.systems.getScannerList(ship).filter(function (s: ShipSystem) { return s && (s.name === 'elintScanner' || s.name === 'chameleonSensors'); }) : [];
 			return this.strongest(ship, arrays, 'output', -1);
 		}
 		if (post === 'reactor') {
@@ -363,13 +384,13 @@ return {
 	},
 
 	//lobbyEnhancements.strongestOf's semantics (the first wins a tie), on the BLUEPRINT value of `field`
-	strongest: function strongest(ship: ShipBlueprint, systems: Any, field: string, floor: number) {
+	strongest: function strongest(ship: ShipBlueprint, systems: Any, field: string, floor: number) { // Any: systems read by field name (`system[field]`)
 		let pristine = this.pristineSystems(ship);
-		let best: Any = null;
+		let best: ShipSystem | null = null;
 		let bestValue = floor;
 		for (let i = 0; i < systems.length; i++) {
 			let system = systems[i];
-			let original = pristine ? pristine[String(system.id)] : null;
+			let original = (pristine ? pristine[String(system.id)] : null) as unknown as Record<string, unknown> | null | undefined; // read by field name
 			let value = Number(original && original[field] !== undefined ? original[field] : system[field]);
 			if (value > bestValue) {
 				bestValue = value;
@@ -388,7 +409,7 @@ return {
 		let store = Array.isArray(list) ? list : Object.values(list);
 		for (let i = 0; i < store.length; i++) {
 			if (!store[i] || store[i].phpclass !== ship.phpclass || store[i] === ship) continue;
-			let byId: Any = {};
+			let byId: Record<string, ShipSystem> = {};
 			this.systemsOf(store[i]).forEach(function (s) { if (s) byId[String(s.id)] = s; });
 			return byId;
 		}
@@ -469,7 +490,7 @@ return {
 			return this.systemsOf(ship).some(function (s) { return s && Array.isArray(s.specialAbilities) && s.specialAbilities.indexOf('ELINT') !== -1; });
 		}
 		if (officer.needs === 'gravitics') {
-			return Boolean(ship.gravitic) || this.systemsOf(ship).some(function (s: Any) { return self.isGraviticWeapon(s); });
+			return Boolean(ship.gravitic) || this.systemsOf(ship).some(function (s) { return self.isGraviticWeapon(s as Weapon); });
 		}
 		if (officer.needs === 'countedBallistic') {
 			let systems = this.systemsOf(ship);
@@ -532,7 +553,7 @@ return {
 		if (!Array.isArray(ship.enhancementOptions)) return [];
 
 		let list: OfficerEntry[] = [];
-		let first: Any = null; //a flight's first officer bought as a count, whose `mixesWith` may follow him
+		let first: OfficerDef | null = null; //a flight's first officer bought as a count, whose `mixesWith` may follow him
 		let crafts = 0;   //...and the crafts taken so far
 		for (const officer of this.REGISTRY) {
 			if (officer.placed) continue; //track 2: placedEntries below
@@ -540,7 +561,7 @@ return {
 			if (!this.isBought(ship, officer.id)) continue;
 			let post = this.findPost(ship, officer.post);
 			if (!post || !this.passesNeeds(ship, officer)) continue;
-			if (first !== null && first.mixesWith.indexOf(officer.id) === -1) continue;
+			if (first !== null && (first.mixesWith as string[]).indexOf(officer.id) === -1) continue; // set below only when he has `mixesWith`
 			if (officer.multi && ship.flight) {
 				let n = Math.min(this.boughtCount(ship, officer.id), this.rowLimit(ship, officer.id), (parseInt(ship.flightSize, 10) || 1) - crafts);
 				for (let k = 1; k <= n; k++) list.push(this.derivedEntry(ship, officer.id, this.nthCraft(ship, ++crafts) || post));
@@ -555,7 +576,7 @@ return {
 		return list;
 	},
 
-	derivedEntry: function derivedEntry(ship: Ship, id: string, post: Any) {
+	derivedEntry: function derivedEntry(ship: Ship, id: string, post: ShipSystem) {
 		let entry: OfficerEntry = { id: id, post: post.id };
 		if (this.isPostDestroyed(ship, post)) {
 			entry.out = 0; //pre-battle damage: he never serves (Officers::serves)
@@ -582,7 +603,7 @@ return {
 	/* The most of this row the buy dialog lets a flight of `size` take: its limit, and for an officer bought as a count
 	   (Stage 18) never more than the flight's craft ("not more than the flightSize" - user notes 2026-10-19) - less the
 	   craft `taken` by the officers he shares a flight with (Stage 27, `mixesWith`: one officer to a pod). */
-	rowMax: function rowMax(enhID: string, limit: Any, size: number, taken: Any) {
+	rowMax: function rowMax(enhID: string, limit: number | string, size: number, taken: number | string) {
 		let officer = this.get(enhID);
 		let max = parseInt(limit, 10) || 0;
 		if (officer && officer.multi) max = Math.min(max, Math.max(1, parseInt(size, 10) || 1) - (parseInt(taken, 10) || 0));
@@ -641,16 +662,16 @@ return {
 		let rows = this.placedRows(ship);
 		if (!rows.length) return [];
 		let self = this;
-		let aboard: Any = {};
+		let aboard: Record<string, boolean> = {};
 		(shipLevel || []).forEach(function (entry) { aboard[entry.id] = true; });
-		let hosted: Any = {}, count: Any = {}, turrets: Any = {}, out: OfficerEntry[] = [];
+		let hosted: Record<number, boolean> = {}, count: Record<string, number> = {}, turrets: Record<string, boolean> = {}, out: OfficerEntry[] = [];
 		this.REGISTRY.forEach(function (officer) {
 			if (!officer.placed || (officer.sameAs && aboard[officer.sameAs])) return;
-			rows.filter(function (row) { return row[0] === officer.id; })
+			(rows.filter(function (row) { return row[0] === officer.id; })
 				.map(function (row) { return { row: row, system: self.systemById(ship, row[6]) }; })
-				.filter(function (c) { return c.system && (!c.row[7] || String(c.system.name) === String(c.row[7])); })
-				.sort(function (a: Any, b: Any) { return parseInt(a.system.id, 10) - parseInt(b.system.id, 10); })
-				.forEach(function (c: Any) {
+				.filter(function (c) { return c.system && (!c.row[7] || String(c.system.name) === String(c.row[7])); }) as HostedRow[])
+				.sort(function (a, b) { return parseInt(a.system.id, 10) - parseInt(b.system.id, 10); })
+				.forEach(function (c) {
 					let id = parseInt(c.system.id, 10);
 					if (hosted[id] || (count[officer.id] || 0) >= self.placedLimit(ship, officer.id)) return;
 					let turret = officer.perTurret ? officer.id + '|' + self.turretKey(c.system) : null;
@@ -692,8 +713,8 @@ return {
 		}
 		let self = this;
 		let id = parseInt(systemid, 10);
-		let elsewhere: Any[] = [];
-		let reason: Any = null;
+		let elsewhere: SystemEnhancementRow[] = [];
+		let reason: Any = null; // Any: a string assigned inside the callback below (narrowing cannot follow it)
 		this.placedRows(ship).forEach(function (row) {
 			let rowSystem = parseInt(row[6]!, 10);
 			if (rowSystem === id && row[0] !== enhID) reason = 'This weapon already hosts the ' + self.label(row[0], ship) + ': a weapon hosts one officer.';
@@ -740,7 +761,7 @@ return {
 	dropFleetBlockedPlaced: function dropFleetBlockedPlaced(ship: Ship) {
 		if (!ship || !Array.isArray(ship.systemEnhancements)) return [];
 		let self = this;
-		let dropped: Any[] = [];
+		let dropped: string[] = [];
 		ship.systemEnhancements = ship.systemEnhancements.filter(function (row) {
 			let officer = row ? self.get(row[0]) : null;
 			if (!officer || !officer.placed || (parseInt(row[2]!, 10) || 0) < 1) return true;
@@ -785,7 +806,7 @@ return {
 	//the officers bought on a lobby unit, by rulesId: {rulesId: how many} - its ship-level officer rows and its placed officers' rows
 	boughtOfficers: function boughtOfficers(unit: Ship) {
 		let self = this;
-		let out: Any = {};
+		let out: Record<string, number> = {};
 		if (!unit || !Array.isArray(unit.enhancementOptions)) return out;
 		unit.enhancementOptions.forEach(function (row) {
 			let n = row ? (parseInt(row[2]!, 10) || 0) : 0;
@@ -809,9 +830,9 @@ return {
 			return u && u !== ship && !(ship.id !== undefined && String(u.id) === String(ship.id)) && u.faction === ship.faction;
 		});
 		let name = function (u: Ship) { return u.name || u.shipClass || u.phpclass; };
-		let held: Any[] = [];
-		let clash: Any = null;
-		others.forEach(function (u: Any) {
+		let held: string[] = [];
+		let clash: Any = null; // Any: {unit, id}, assigned inside the callback below (narrowing cannot follow it)
+		others.forEach(function (u) {
 			let bought = self.boughtOfficers(u);
 			(rule.notWith || []).forEach(function (other) { if (!clash && bought[other]) clash = { unit: u, id: other }; });
 			for (let k = 0; k < (bought[key] || 0); k++) held.push(name(u));
@@ -832,7 +853,7 @@ return {
 	   as the grantor frees. `rows`: the dialog's [{id, count}] (confirm.dialogRows). The rest of the fleet is fleetBlock's. */
 	dialogBlock: function dialogBlock(ship: Ship, id: string, rows: ShipLevelRow[]) {
 		let self = this;
-		let ticked = function (other: Any) {
+		let ticked = function (other: string) {
 			return rows.some(function (row) { return row.id !== id && self.rulesId(row.id) === other && row.count > 0; });
 		};
 		let rule = this.fleetRule(ship, id);
@@ -935,8 +956,8 @@ return {
 	   rest as the fleet is committed (Officers::sanitiseFleet). `units`: the slot's units. */
 	fleetConflicts: function fleetConflicts(units?: Ship[]) {
 		let self = this;
-		let found: Any = {}; //faction|rulesId -> {faction, id, rule, ship, names}
-		let order: Any[] = [];
+		let found: Record<string, FleetRuleCount> = {}; //faction|rulesId -> {faction, id, rule, ship, names}
+		let order: string[] = [];
 		(units || []).forEach(function (u: Ship) {
 			if (!u || !u.officerFleet) return;
 			let bought = self.boughtOfficers(u);
@@ -948,16 +969,17 @@ return {
 					found[key] = { faction: u.faction, id: id, rule: rule, ship: u, names: [] };
 					order.push(key);
 				}
-				for (let k = 0; k < bought[id]; k++) found[key].names.push(u.name || u.shipClass || u.phpclass);
+				for (let k = 0; k < (bought[id] as number); k++) (found[key] as FleetRuleCount).names.push(
+u.name || u.shipClass || u.phpclass);
 			});
 		});
 		return order.map(function (key) {
-			let f = found[key];
+			let f = found[key] as FleetRuleCount; // set for every key in `order`
 			let max = (f.rule.max !== undefined && f.rule.max !== null) ? f.rule.max : null;
-			let clashes = (f.rule.notWith || []).filter(function (other: Any) { return found[f.faction + '|' + other]; });
-			let limits: Any[] = [];
+			let clashes = (f.rule.notWith || []).filter(function (other) { return found[f.faction + '|' + other]; });
+			let limits: string[] = [];
 			if (max !== null) limits.push('allowed up to ' + max + ' in a ' + f.faction + ' fleet');
-			if ((f.rule.notWith || []).length) limits.push('never with the ' + f.rule.notWith.map(function (other: Any) { return self.label(other, f.ship); }).join(' or the '));
+			if ((f.rule.notWith || []).length) limits.push('never with the ' + (f.rule.notWith as string[]).map(function (other) { return self.label(other, f.ship); }).join(' or the '));
 			return { ok: (max === null || f.names.length <= max) && !clashes.length,
 				text: self.label(f.id, f.ship) + ': ' + f.names.length + ' (' + limits.join(', ') + ')' };
 		});
@@ -982,7 +1004,7 @@ return {
 		return 0;
 	},
 
-	isPostDestroyed: function isPostDestroyed(ship: ShipBlueprint, post: Any) {
+	isPostDestroyed: function isPostDestroyed(ship: ShipBlueprint, post: ShipSystem) {
 		if (window.shipManager && window.shipManager.systems && typeof window.shipManager.systems.isDestroyed === 'function') {
 			return Boolean(window.shipManager.systems.isDestroyed(ship, post));
 		}
@@ -1023,7 +1045,7 @@ return {
 	postState: function postState(ship: Ship, systemId: number | string) {
 		let entries = this.onPost(ship, systemId);
 		let turn = this.currentTurn();
-		let state: Any = null;
+		let state: 'moving' | 'killed' | 'disabled' | null = null;
 		for (const entry of entries) {
 			if (this.movingTo(ship, entry) !== null) { state = 'moving'; continue; }
 			if (this.serves(entry, turn)) return 'serving';
@@ -1063,14 +1085,14 @@ return {
 		rotate: 'gravitic rotation', taunt: 'taunt', anticipate: 'anticipation', wrath: 'wrath', glory: 'center of glory', //Stage 34: the War Leader's
 		reroll: 'volley re-roll', sure: 'Sure Shot', dodge: 'Dodge', escape: 'Lucky Escape', initiative: 'Best Initiative', ewlast: 'EW last',
 		disengage: 'disengage' } as Record<string, string>, //Stage 37: the Lucky Captain's
-	abilitiesText: function abilitiesText(this: Any, entry?: OfficerEntry): string { // `this: Any`: inferring `this` here is circular
+	abilitiesText: function abilitiesText(entry?: OfficerEntry): string {
 		let spent = entry && entry.abilities ? entry.abilities : null;
 		if (!spent) return '';
 		let self = this;
 		let parts = Object.keys(this.ABILITY_NAMES).filter(function (key) { return spent[key] !== undefined && spent[key] !== null; })
 			.map(function (key) { return self.ABILITY_NAMES[key] + ', turn ' + spent[key]; });
 		return parts.length ? '(used: ' + parts.join('; ') + ')' : '';
-	} as Any,
+	},
 
 	/* "Expert Helmsman (disabled, turn 3)" - the insignia's title, one officer per line; Stage 10 adds an
 	   officer moving off this post and one moving onto it */
@@ -1090,13 +1112,14 @@ return {
 	/* Identical lines once each, "Expert Pilot (3)" for three (Stage 18: a lobby flight's pilots share its one card), in the
 	   order they first appear - the fleet list's own "(n)" for placed officers. */
 	countLines: function countLines(lines: string[]) {
-		let order: Any[] = [];
-		let counts: Any = {};
+		let order: string[] = [];
+		let counts: Record<string, number> = {};
+
 		lines.forEach(function (line) {
 			if (!counts[line]) { counts[line] = 0; order.push(line); }
-			counts[line]++;
+			(counts[line] as number)++;
 		});
-		return order.map(function (line) { return counts[line] > 1 ? line + ' (' + counts[line] + ')' : line; });
+		return order.map(function (line) { return (counts[line] as number) > 1 ? line + ' (' + counts[line] + ')' : line; });
 	},
 
 	/* ------------------------------------------------------------------ the Expert Gunner's shot (Stage 10) */
@@ -1168,8 +1191,8 @@ return {
 	//his pending (uncommitted) order, or null
 	transferOf: function transferOf(ship: Ship, entry: OfficerEntry) {
 		let orders = (ship && Array.isArray(ship.officerTransfers)) ? ship.officerTransfers : [];
-		for (let i = 0; i < orders.length; i++) {
-			if (orders[i].id === entry.id && String(orders[i].from) === String(entry.post)) return orders[i];
+		for (const order of orders) {
+			if (order.id === entry.id && String(order.from) === String(entry.post)) return order;
 		}
 		return null;
 	},
@@ -1237,7 +1260,7 @@ return {
 	/* His effect line, with the weapons he covers: "... - Aft weapons" (his block's section), or a Medium ship's side - "Front
 	   weapons". What those weapons are is the server's (`covers`). Stage 25: an Expert Political Officer's in the lobby says what he has
 	   brought so far (politicalStatus). Every other officer: his registry summary. */
-	summaryOf: function summaryOf(ship: Ship, entry: Any) {
+	summaryOf: function summaryOf(ship: Ship, entry: OfficerEntry) {
 		let officer = this.get(entry.id);
 		if (!officer) return '';
 		if (officer.id === 'OFF_POL' && this.isDerived(ship)) return officer.summary + '. ' + this.politicalStatus(ship);
@@ -1298,8 +1321,8 @@ return {
 			? Boolean(window.systemEnhancements) && Boolean(window.systemEnhancements.offerFor(ship, entry.post, officer.switchTo))
 			: Array.isArray(entry.targets) && entry.targets.map(String).indexOf(String(entry.post)) !== -1;
 		if (!may) return null;
-		let mine: Any = { id: entry.id, name: this.sideName(ship, entry.id), current: true };
-		let other: Any = { id: officer.switchTo, name: this.sideName(ship, officer.switchTo), current: false };
+		let mine: SideChoice = { id: entry.id, name: this.sideName(ship, entry.id), current: true };
+		let other: SideChoice = { id: officer.switchTo, name: this.sideName(ship, officer.switchTo), current: false };
 		return (officer.side || 1) === 1 ? [mine, other] : [other, mine];
 	},
 
@@ -1332,7 +1355,7 @@ return {
 	/* The pick: "Move Officer" arms it, and the next click on one of that ship's systems ends it - on one of his
 	   destinations it orders the move, anywhere else it cancels (SystemIcon.clickSystem asks pickTarget first).
 	   While armed, his destinations are outlined (isPickTarget). */
-	picking: null as Any,
+	picking: null as OfficerPick | null,
 
 	startPick: function startPick(ship: Ship, entry: OfficerEntry) {
 		this.picking = { ship: ship, id: entry.id, from: entry.post };
@@ -1380,7 +1403,7 @@ return {
 	},
 
 	setTransfer: function setTransfer(ship: Ship, entry: OfficerEntry, to: number) {
-		let others = (Array.isArray(ship.officerTransfers) ? ship.officerTransfers : []).filter(function (order: Any) {
+		let others = (Array.isArray(ship.officerTransfers) ? ship.officerTransfers : []).filter(function (order) {
 			return !(order.id === entry.id && String(order.from) === String(entry.post));
 		});
 		others.push({ id: entry.id, from: parseInt(entry.post, 10), to: parseInt(to, 10) });
@@ -1390,7 +1413,7 @@ return {
 
 	cancelTransfer: function cancelTransfer(ship: Ship, entry: OfficerEntry) {
 		if (!Array.isArray(ship.officerTransfers)) return;
-		ship.officerTransfers = ship.officerTransfers.filter(function (order: Any) {
+		ship.officerTransfers = ship.officerTransfers.filter(function (order) {
 			return !(order.id === entry.id && String(order.from) === String(entry.post));
 		});
 		this.repaint(ship);
@@ -1400,10 +1423,11 @@ return {
 	transferClaims: function transferClaims(ship: Ship) {
 		if (!ship || !Array.isArray(ship.officerTransfers) || !window.gamedata || window.gamedata.gamephase !== 1) return [];
 		let self = this;
-		return ship.officerTransfers.filter(function (order: Any) {
+		return ship.officerTransfers.filter(function (order) {
 			let entry = self.onPost(ship, order.from).filter(function (e) { return e.id === order.id; })[0];
 			return entry && Array.isArray(entry.targets) && entry.targets.map(String).indexOf(String(order.to)) !== -1;
-		}).map(function (order: Any) { return { id: order.id, from: order.from, to: order.to }; });
+		}).map(function (order) { return { id: order.id, from: order.from, to: order.to }; });
+
 	},
 
 	repaint: function repaint(ship: Ship, system?: ShipSystem) {
@@ -1581,21 +1605,21 @@ return {
 	   movable officer posted HERE - the C&C's Religious Leader or Matter Weapons Expert, bought in the Officers section - gets
 	   a row of his own, `fixed`: the same shape, its ticker inert (he is bought and removed in the buy dialog), so the Move
 	   button has someone to move. Fleet Selection only. */
-	decorateMenuRows: function decorateMenuRows(ship: Ship, system: ShipSystem, rows: Any) {
+	decorateMenuRows: function decorateMenuRows(ship: Ship, system: ShipSystem, rows: EnhancementMenuRow[]) {
 		if (!ship || !system || ship.flight || !this.isDerived(ship)) return rows;
 		let self = this;
 		let entries = this.onPost(ship, system.id);
-		rows.forEach(function (row: Any) { self.decorateArmourRow(ship, system, row); }); //Stage 25: an Expert Political Officer's free armour
-		rows.forEach(function (row: Any) { self.decorateQuartermasterRow(ship, system, row); }); //Stage 30: an Expert Quartermaster's free refit (after: his prices are the whole sum)
+		rows.forEach(function (row) { self.decorateArmourRow(ship, system, row); }); //Stage 25: an Expert Political Officer's free armour
+		rows.forEach(function (row) { self.decorateQuartermasterRow(ship, system, row); }); //Stage 30: an Expert Quartermaster's free refit (after: his prices are the whole sum)
 		/* Stage 19: a Medium ship's block is offered the Expert Targeter twice, once per side (OFF_TARG, OFF_TARG2) - one officer,
 		   so one row: the side bought, or his first side while neither is. The footer's side selector trades one for the other. */
-		rows = rows.filter(function (row: Any) {
+		rows = rows.filter(function (row) {
 			let officer = row.officer ? self.get(row.enhID) : null;
 			if (!officer || !officer.side || row.count > 0) return true;
-			let twinBought = rows.some(function (other: Any) { return other.enhID === officer.switchTo && other.count > 0; });
+			let twinBought = rows.some(function (other) { return other.enhID === officer.switchTo && other.count > 0; });
 			return !twinBought && officer.side === 1;
 		});
-		rows.forEach(function (row: Any) {
+		rows.forEach(function (row) {
 			let officer = row.officer && row.count > 0 ? self.get(row.enhID) : null;
 			let entry = officer && officer.movable ? entries.filter(function (e) { return e.id === row.enhID; })[0] : null;
 			if (!entry) return;
@@ -1684,7 +1708,7 @@ return {
 	/* A tail gun's "Tail Gun" tooltip line, as getTailGunMod would price it: the server writes the blueprint's (penalty, or a
 	   navigator's "No penalty"), and this keeps it right for a Navigator bought on the flight and for an Expert Tailgunner -
 	   whose part only his own team sees, as his list is theirs alone. */
-	tailGunLine: function tailGunLine(ship: Ship, value?: Any) {
+	tailGunLine: function tailGunLine(ship: Ship, value?: DataValue) {
 		if (!ship || !ship.flight) return value;
 		let penalised = !ship.hasNavigator;
 		if (this.hasTailgunner(ship)) return penalised ? 'No penalty (Expert Tailgunner)' : '+' + (this.TAILGUNNER_BONUS * 5) + '% (Expert Tailgunner)';
@@ -1697,7 +1721,7 @@ return {
 	   lobbyEnhancements writes those in the lobby), and this adds a serving Breaching Expert in the craft that carries them - for his own team
 	   only, as his list is theirs alone. Marines Elite already keep their "Yes": he adds nothing there (user ruling 2026-10-21).
 	   ⚠️ MIRROR PAIR with Officers::eliteMarines (PHP). */
-	marinesEliteLine: function marinesEliteLine(ship: Ship, system: ShipSystem, value: Any) {
+	marinesEliteLine: function marinesEliteLine(ship: Ship, system: ShipSystem, value: DataValue) {
 		if (!ship || !ship.flight) return value;
 		let craft = this.craftHolding(ship, system);
 		if (!craft) return value;
@@ -1891,13 +1915,13 @@ return {
 	politicalDiscount: function politicalDiscount(ship: ShipBlueprint) {
 		let rows = this.shipRows(ship);
 		let free = this.freeExpertId(rows);
-		return free ? (rows.filter(function (row) { return row.id === free; })[0] as Any).price : 0; // TYPE-ODDITY: the free officer's row is assumed present
+		return free ? (rows.filter(function (row) { return row.id === free; })[0] as ShipLevelRow).price : 0; // TYPE-ODDITY: the free officer's row is assumed present
 	},
 
 	/* One bought ship-level row's points for the fleet list (gamelobby enhancementLines): 0 for the free expert, else `cost` - less, on an
 	   ammunition row, the rounds an Expert Ballistic Officer makes free (Stage 29, ballisticFreeRounds). Stage 30: 0 for an Expert
 	   Quartermaster's free Improved Reactor or Jump Accelerator, and less his free rounds on an ammunition row (quartermasterFreeRounds). */
-	shipRowCost: function shipRowCost(ship: ShipBlueprint, entry: Any, cost: number) {
+	shipRowCost: function shipRowCost(ship: ShipBlueprint, entry: EnhancementOption, cost: number) {
 		let rows = this.shipRows(ship);
 		if (entry && entry[0] === this.freeExpertId(rows)) return 0;
 		if (entry && this.QM_SHIP_REFITS.indexOf(entry[0]) !== -1) {
@@ -1913,16 +1937,16 @@ return {
 	   the POLITICAL_ARMOUR_SYSTEMS dearest SYS_HARM rows that are not on Structure, a tie to the lower system id. Priced by the offer
 	   (the blueprint, D10). ⚠️ MIRROR PAIR with Officers::freeArmourRows (PHP). */
 	freeArmourRows: function freeArmourRows(ship: ShipBlueprint) {
-		let free: Any = {};
+		let free: Record<number, boolean> = {};
 		if (!this.armourFreeOpen(ship)) return free;
-		this.armourCandidates(ship).slice(0, this.POLITICAL_ARMOUR_SYSTEMS).forEach(function (c: Any) { free[c.index] = true; });
+		this.armourCandidates(ship).slice(0, this.POLITICAL_ARMOUR_SYSTEMS).forEach(function (c) { free[c.index] = true; });
 		return free;
 	},
 
 	/* his armour's candidates - every bought Hardened Armour not on Structure, dearest first ({index, price, id}) - but one an Expert
 	   Quartermaster's free refit already spares (Stage 30: his comes first, as on the server - Officers::priceFreeRefits) */
 	armourCandidates: function armourCandidates(ship: ShipBlueprint) {
-		let list: Any[] = [];
+		let list: ArmourCandidate[] = [];
 		let spared = this.quartermasterSpared(ship);
 		window.systemEnhancements.rows(ship).forEach(function (row, i) {
 			if (!row || row[0] !== 'SYS_HARM' || (parseInt(row[2]!, 10) || 0) < 1 || spared[i] !== undefined) return;
@@ -1955,11 +1979,11 @@ return {
 	armourNextCost: function armourNextCost(ship: Ship, system: ShipSystem, price: number) {
 		if (!this.armourFreeOpen(ship) || !system || system.name === 'structure') return price;
 		let max = this.POLITICAL_ARMOUR_SYSTEMS;
-		let top = function (prices: Any) {
-			return prices.slice().sort(function (a: Any, b: Any) { return b - a; }).slice(0, max)
-				.reduce(function (sum: Any, p: Any) { return sum + p; }, 0);
+		let top = function (prices: number[]) {
+			return prices.slice().sort(function (a, b) { return b - a; }).slice(0, max)
+				.reduce(function (sum, p) { return sum + p; }, 0);
 		};
-		let prices = this.armourCandidates(ship).map(function (c: Any) { return c.price; });
+		let prices = this.armourCandidates(ship).map(function (c) { return c.price; });
 		return price - (top(prices.concat([price])) - top(prices));
 	},
 
@@ -1967,7 +1991,7 @@ return {
 	armourFreeOpen: function armourFreeOpen(ship: ShipBlueprint) {
 		if (!ship || ship.flight || !window.systemEnhancements || !Array.isArray(ship.enhancementOptions) || !this.isBought(ship, 'OFF_POL')) return false;
 		let cnc = this.findPost(ship, 'cnc');
-		return Boolean(cnc) && !this.isPostDestroyed(ship, cnc);
+		return Boolean(cnc) && !this.isPostDestroyed(ship, cnc as ShipSystem); // Boolean() does not narrow
 	},
 
 	/* The lobby's line on what he has brought so far - his SystemInfo summary (summaryOf): "Free expert: Expert Navigator. Free
@@ -1982,7 +2006,7 @@ return {
 
 	/* The system menu's Hardened Armour row on his ship (decorateMenuRows): what it costs now (the price it is charged - 0 when free),
 	   what buying it would add (armourNextCost), and a note saying so. */
-	decorateArmourRow: function decorateArmourRow(ship: Ship, system: ShipSystem, row: Any) {
+	decorateArmourRow: function decorateArmourRow(ship: Ship, system: ShipSystem, row: EnhancementMenuRow) {
 		if (row.enhID !== 'SYS_HARM' || !this.armourFreeOpen(ship)) return;
 		if (system.name === 'structure') {
 			row.note = 'The ' + this.label('OFF_POL', ship) + '\'s free Hardened Armour cannot go on Structure.';
@@ -2180,7 +2204,7 @@ return {
 	},
 
 	//the Computer's "Bonus Fire Control Points (BFCP)" line, "used/total", with the lobby's preview of his point
-	bfcpLine: function bfcpLine(ship: Ship, system: ShipSystem, value: Any) {
+	bfcpLine: function bfcpLine(ship: Ship, system: ShipSystem, value: DataValue) {
 		let bonus = this.computerBonus(ship, system);
 		let parts = String(value).split('/');
 		if (!bonus || parts.length !== 2) return value;
@@ -2272,12 +2296,12 @@ return {
 	   `rows`: [{id, count, price, step}] - a ship's own (shipRows) or a buy dialog's spinners (confirm.dialogRows);
 	   `picks`: the static blueprint's ballisticPicks. Returns {free: {id: rounds}, saved: {id: points}, discount: points}. The commit rolls
 	   whatever is left unpicked (Officers::placeBallisticPicks), so a player who buys none still gets them. */
-	ballisticFreeRounds: function ballisticFreeRounds(rows: ShipLevelRow[], picks: Any) {
-		let out: Any = { free: {}, saved: {}, discount: 0 };
+	ballisticFreeRounds: function ballisticFreeRounds(rows: ShipLevelRow[], picks: number | string | undefined): FreeRounds {
+		let out: FreeRounds = { free: {}, saved: {}, discount: 0 };
 		picks = parseInt(picks, 10) || 0;
 		if (picks <= 0 || !rows.some(function (row) { return row.id === 'OFF_BALL' && row.count > 0; })) return out;
 		let self = this;
-		let rounds: Any[] = [];
+		let rounds: PricedRound[] = [];
 		rows.forEach(function (row) {
 			if (!self.isBallisticPick(row.id, row.price)) return;
 			for (let level = 0; level < row.count; level++) rounds.push({ id: row.id, price: row.price + level * (row.step || 0) });
@@ -2317,7 +2341,7 @@ return {
 
 	/* A ballistic weapon's Range line ("30/70", or "30" where the distance range is the launch range) with his +5 on the distance part:
 	   "30/75", "30/35". Anything not in that shape, or a range of 0 (unlimited), is left as it is. */
-	ballisticRangeLine: function ballisticRangeLine(ship: Ship, system: ShipSystem, value: Any) {
+	ballisticRangeLine: function ballisticRangeLine(ship: Ship, system: ShipSystem, value: DataValue) {
 		let bonus = this.distanceRangeBonus(ship, system);
 		let parts = bonus ? /^\s*(\d+)\s*(?:\/\s*(\d+))?\s*$/.exec(String(value)) : null;
 		if (!parts) return value;
@@ -2328,14 +2352,14 @@ return {
 	},
 
 	//in the lobby: a counted weapon's Ammunition line with the round the commit will give it (in game the server's count has it)
-	ballisticAmmunitionLine: function ballisticAmmunitionLine(ship: Ship, system: ShipSystem, value?: Any) {
+	ballisticAmmunitionLine: function ballisticAmmunitionLine(ship: Ship, system: ShipSystem, value?: DataValue) {
 		if (!this.ballisticAboard(ship) || system.checkAmmoMagazine === true || !this.isCountedBallistic(system)) return value;
 		let n = parseInt(value, 10);
 		return isNaN(n) ? value : n + this.BALLISTIC_EXTRA_ROUND;
 	},
 
 	//in the lobby: the magazine's "Total rounds: 280/280" with his slots - 280/290 (in game the server's capacity has them)
-	ballisticMagazineSpecial: function ballisticMagazineSpecial(ship: Ship, value: Any) {
+	ballisticMagazineSpecial: function ballisticMagazineSpecial(ship: Ship, value: DataValue) {
 		let slots = this.ballisticSlots(ship);
 		if (!slots) return value;
 		return String(value).replace(/Total rounds: (\d+)\/(\d+)/, function (all, rounds, capacity) {
@@ -2362,12 +2386,12 @@ return {
 	   C&C (the ship-level saving - quartermasterShipSaving: the refund of an officer on a destroyed post is dropDestroyedPosts' business,
 	   which reads the saving AFTER the editor has marked the post destroyed).
 	   ⚠️ MIRROR PAIR with Officers::quartermasterRefit (PHP). */
-	quartermasterRefit: function quartermasterRefit(this: Any, ship: Ship, rows: ShipLevelRow[], anyPost?: Any) { // `this: Any`: its inferred return would be circular
+	quartermasterRefit: function quartermasterRefit(ship: ShipBlueprint, rows: ShipLevelRow[], anyPost?: boolean): QmRefit | null {
 		if (!ship || ship.flight || !rows.some(function (row) { return row.id === 'OFF_QM' && row.count > 0; })) return null;
 		let cnc = this.findPost(ship, 'cnc');
 		if (!cnc || (!anyPost && this.isPostDestroyed(ship, cnc))) return null;
 		let self = this;
-		let candidates: Any = {};
+		let candidates: Record<string, QmCandidate[]> = {};
 		//read, never created: a static blueprint in a buy dialog has no refits, and must not be given an array
 		(window.systemEnhancements && Array.isArray(ship.systemEnhancements) ? ship.systemEnhancements : []).forEach(function (row, i) {
 			let count = row ? (parseInt(row[2]!, 10) || 0) : 0;
@@ -2379,9 +2403,9 @@ return {
 			(candidates[row[0]] = candidates[row[0]] || []).push({ index: i, points: window.systemEnhancements.priceForLevel(offer, count - 1),
 				id: parseInt(system.id, 10), location: parseInt(system.location, 10) || 0 });
 		});
-		let best: Any = null;
-		this.QM_REFITS.forEach(function (id: Any) {
-			let choice: Any = null;
+		let best: QmRefit | null = null;
+		this.QM_REFITS.forEach(function (id) {
+			let choice: QmRefit | null = null;
 			if (self.QM_SHIP_REFITS.indexOf(id) !== -1) {
 				let row = rows.filter(function (r) { return r.id === id && r.count > 0; })[0];
 				if (row && row.price > 0) choice = { option: id, free: {}, placed: 0, location: null, points: row.price };
@@ -2391,22 +2415,22 @@ return {
 			if (choice && (!best || choice.points > best.points)) best = choice;
 		});
 		return best;
-	} as Any,
+	},
 
 	//the systems that make one per-system refit's share of his worth most - Hardened Armour's on one side. ⚠️ MIRROR PAIR with Officers::quartermasterPair (PHP)
-	quartermasterPair: function quartermasterPair(id: string, list: Any) {
+	quartermasterPair: function quartermasterPair(id: string, list: QmCandidate[]): QmRefit | null {
 		let self = this;
-		let sides: Any = {};
-		list.forEach(function (candidate: Any) {
+		let sides: Record<number, QmCandidate[]> = {};
+		list.forEach(function (candidate) {
 			let key = (id === 'SYS_HARM') ? candidate.location : 0;
 			(sides[key] = sides[key] || []).push(candidate);
 		});
-		let best: Any = null;
+		let best: QmRefit | null = null;
 		Object.keys(sides).map(Number).sort(function (a, b) { return a - b; }).forEach(function (location) {
-			let pair = sides[location].slice().sort(function (a: Any, b: Any) { return (b.points - a.points) || (a.id - b.id); }).slice(0, self.QM_REFIT_SYSTEMS);
-			let free: Any = {};
+			let pair = (sides[location] as QmCandidate[]).slice().sort(function (a, b) { return (b.points - a.points) || (a.id - b.id); }).slice(0, self.QM_REFIT_SYSTEMS); // a key of `sides`
+			let free: Record<number, number> = {};
 			let points = 0;
-			pair.forEach(function (candidate: Any) { free[candidate.index] = candidate.points; points += candidate.points; });
+			pair.forEach(function (candidate) { free[candidate.index] = candidate.points; points += candidate.points; });
 			if (!best || points > best.points) {
 				best = { option: id, free: free, placed: pair.length, location: (id === 'SYS_HARM') ? location : null, points: points };
 			}
@@ -2453,19 +2477,19 @@ return {
 	   bought in the same rows has taken his (ballisticFreeRounds): those rounds are not his. `picks` / `ballisticPicks`: the static blueprint's
 	   quartermasterPicks / ballisticPicks. Returns ballisticFreeRounds' shape. The commit rolls whatever is left unpicked
 	   (Officers::placeQuartermasterMissiles), which counts the rounds past the Ballistic Officer's as these do. */
-	quartermasterFreeRounds: function quartermasterFreeRounds(rows: ShipLevelRow[], picks: Any, ballisticPicks: Any) {
-		let out: Any = { free: {}, saved: {}, discount: 0 };
+	quartermasterFreeRounds: function quartermasterFreeRounds(rows: ShipLevelRow[], picks: number | string | undefined, ballisticPicks: number | string | undefined): FreeRounds {
+		let out: FreeRounds = { free: {}, saved: {}, discount: 0 };
 		picks = parseInt(picks, 10) || 0;
 		if (picks <= 0 || !rows.some(function (row) { return row.id === 'OFF_QM' && row.count > 0; })) return out;
 		let self = this;
 		let taken = this.ballisticFreeRounds(rows, ballisticPicks).free;
-		let rounds: Any[] = [];
+		let rounds: PricedRound[] = [];
 		rows.forEach(function (row) {
 			if (!self.isQuartermasterPick(row.id, row.price)) return;
 			for (let level = 0; level < row.count; level++) rounds.push({ id: row.id, price: row.price + level * (row.step || 0) });
 		});
 		rounds.sort(function (a, b) { return (b.price - a.price) || (a.id < b.id ? -1 : (a.id > b.id ? 1 : 0)); });
-		let passed: Any = {}; //the Ballistic Officer's are each row's dearest rounds - the first of that id in this order
+		let passed: Record<string, number> = {}; //the Ballistic Officer's are each row's dearest rounds - the first of that id in this order
 		rounds.filter(function (round) {
 			if ((passed[round.id] || 0) >= (taken[round.id] || 0)) return true;
 			passed[round.id] = (passed[round.id] || 0) + 1;
@@ -2489,13 +2513,13 @@ return {
 	quartermasterOpen: function quartermasterOpen(ship: Ship) {
 		if (!ship || ship.flight || !window.systemEnhancements || !this.isDerived(ship) || !this.isBought(ship, 'OFF_QM')) return false;
 		let cnc = this.findPost(ship, 'cnc');
-		return Boolean(cnc) && !this.isPostDestroyed(ship, cnc);
+		return Boolean(cnc) && !this.isPostDestroyed(ship, cnc as ShipSystem); // Boolean() does not narrow
 	},
 
 	/* What setting a refit on `system` to `n` levels would move this ship's points by, his free refit (and a Political Officer's armour) included
 	   - tried on the ship through the real write (systemEnhancements.set, which re-prices both buckets) and put back exactly as it was. */
 	refitTryCost: function refitTryCost(ship: Ship, system: ShipSystem, enhID: string, n: number) {
-		let saved: Any = { rows: window.systemEnhancements.clone(window.systemEnhancements.rows(ship)), sysEnh: ship.pointCostSysEnh, enh: ship.pointCostEnh, cost: ship.pointCost };
+		let saved = { rows: window.systemEnhancements.clone(window.systemEnhancements.rows(ship)), sysEnh: ship.pointCostSysEnh, enh: ship.pointCostEnh, cost: ship.pointCost };
 		let before = (parseFloat(ship.pointCostSysEnh) || 0) + (parseFloat(ship.pointCostEnh) || 0);
 		window.systemEnhancements.set(ship, system.id, enhID, n);
 		let after = (parseFloat(ship.pointCostSysEnh) || 0) + (parseFloat(ship.pointCostEnh) || 0);
@@ -2509,7 +2533,8 @@ return {
 
 	/* The system menu's row of one of his refits (decorateMenuRows): what it costs now (the price it is charged, his part taken off), what one
 	   more level would add (refitTryCost - it may outbid his free reactor, or take a free Gunsight's place), and a note saying which is free. */
-	decorateQuartermasterRow: function decorateQuartermasterRow(ship: Ship, system: ShipSystem, row: Any) {
+	decorateQuartermasterRow: function decorateQuartermasterRow(ship: Ship, system: ShipSystem, row: EnhancementMenuRow) {
+
 		if (this.QM_REFITS.indexOf(row.enhID) === -1 || !this.quartermasterOpen(ship)) return;
 		let bought = window.systemEnhancements.rowFor(ship, system.id, row.enhID);
 		if (bought) row.price = parseFloat(bought[4]!) || 0;
@@ -2534,7 +2559,7 @@ return {
 		let picks = parseInt(ship.quartermasterPicks, 10) || 0;
 		if (!picks) return text;
 		let free = this.quartermasterFreeRounds(this.shipRows(ship), picks, ship.ballisticPicks).free;
-		let used = Object.keys(free).reduce(function (sum, id) { return sum + free[id]; }, 0);
+		let used = Object.keys(free).reduce(function (sum, id) { return sum + (free[id] as number); }, 0); // a key of `free`
 		text += ' Free missiles: ' + used + ' of ' + picks + ' bought';
 		return text + (used < picks ? ' - the rest are picked at random when the fleet is committed.' : '.');
 	},
@@ -2594,7 +2619,7 @@ return {
 		return this.isActive(ship, 'OFF_GRAV') ? this.GRAV_BEAM_DAMAGE : 0;
 	},
 
-	gravitonDamageLine: function gravitonDamageLine(ship: Ship, system: ShipSystem, value: Any) {
+	gravitonDamageLine: function gravitonDamageLine(ship: Ship, system: ShipSystem, value: DataValue) {
 		return this.hitBonusLine(system, value, this.gravitonBeamBonus(ship, system));
 	},
 
@@ -3742,7 +3767,7 @@ return {
 	displayStat: function displayStat(ship: Ship, field: string) {
 		let value = Number(ship && (ship as Any)[field]) || 0; // copy by name
 		let serving = this.servingDerived(ship);
-		let counted: Any = {}; //Stage 27: an officer whose stats count once however many serve (`statsOnce` - the Breaching Experts' thrust)
+		let counted: Record<string, boolean> = {}; //Stage 27: an officer whose stats count once however many serve (`statsOnce` - the Breaching Experts' thrust)
 		for (const entry of serving) {
 			let officer = this.get(entry.id);
 			if (!officer) continue;
@@ -3770,7 +3795,7 @@ return {
 	   hundredths; 0.1 and 0 stay), pivot and roll -1 (minimum 1, a 0 stays 0), accel/decel x0.75 with its
 	   fraction kept (movement.js getSpeedChangeCost rounds a turn's total up). Any other field unchanged.
 	   ⚠️ MIRROR PAIR with Officers::turnCostLevelDown / navigatorThrustCost / navigatorAccelCost (PHP). */
-	navigatorStat: function navigatorStat(field: Any, value: Any) {
+	navigatorStat: function navigatorStat(field: string, value: number) {
 		if (!(value > 0) || value >= this.NAV_CANNOT) return value;
 		if (field === 'turncost') return this.turnCostLevelDown(value);
 		if (field === 'pivotcost' || field === 'rollcost') return Math.max(1, value - 1);
@@ -3782,7 +3807,7 @@ return {
 	   the Expert Navigator's, and the Hyach Maneuvering Specialist's too (user ruling 2026-10-15) - its
 	   preview in HyachSpecialists.doUse (model/system/baseSystems.js), applied after the Navigator's, which
 	   the server has already put into ship.turncost. ⚠️ MIRROR PAIR with Officers::turnCostLevelDown (PHP). */
-	turnCostLevelDown: function turnCostLevelDown(value: Any) {
+	turnCostLevelDown: function turnCostLevelDown(value: number) {
 		if (!(value > 0) || value >= this.NAV_CANNOT) return value;
 		let hundredths = Math.round(value * 100);
 		for (const level of this.TURN_COST_LADDER) {
@@ -3794,7 +3819,7 @@ return {
 	/* The other way: the lowest level above value - the Hyach Specialist's undo (doDecrease), as its old
 	   table undid its halving. Exact for everything the Specialist meets: every Specialist hull's turn cost
 	   (0.5, 0.66, 1, 1.5) and the level a Navigator puts each at are on the ladder above 0.1. */
-	turnCostLevelUp: function turnCostLevelUp(value: Any) {
+	turnCostLevelUp: function turnCostLevelUp(value: number) {
 		if (!(value > 0) || value >= this.NAV_CANNOT) return value;
 		let hundredths = Math.round(value * 100);
 		for (const [, level] of entriesNewestFirst(this.TURN_COST_LADDER)) {
@@ -3931,7 +3956,7 @@ return {
 	   from the die roll" - 17+ reads 19+), and his name. The server writes the blueprint's line; only his own team sees this one. A turret
 	   already jammed ("JAMMED - locked to ...") has no roll left to show. */
 	TURRET_JAM_RELIEF: 2,
-	turretMountLine: function turretMountLine(ship: Ship, system: ShipSystem, value: Any) {
+	turretMountLine: function turretMountLine(ship: Ship, system: ShipSystem, value: DataValue) {
 		let text = String(value);
 		let roll = /on a (\d+)\+ \(d20\)/.exec(text);
 		if (!roll || !this.turretOfficerOn(ship, system)) return value;
@@ -4010,7 +4035,7 @@ return {
 	},
 
 	//a laser's Damage line with his flat bonus and this turn's boost (raiseDamageLine); a line describing a non-laser mode 1 is left alone
-	laserDamageLine: function laserDamageLine(ship: Ship, system: ShipSystem, value: Any) {
+	laserDamageLine: function laserDamageLine(ship: Ship, system: ShipSystem, value: DataValue) {
 		if (!this.isLaserMode(system, 1)) return value;
 		return this.raiseDamageLine(system, value, this.laserDamageBonus(ship, system), this.laserBoost(ship, system));
 	},
@@ -4019,7 +4044,7 @@ return {
 	   officer's flat bonus and a boost on each end: a roll gains min(boost, half of it). The roll is read off the weapon's
 	   own min/max, so a number already raised by the line (a Hyach Weapon Specialist's +3) is carried, not halved. A line
 	   in any other shape is left alone. */
-	raiseDamageLine: function raiseDamageLine(system: ShipSystem, value: Any, flat: number, boost: number) {
+	raiseDamageLine: function raiseDamageLine(system: ShipSystem, value: DataValue, flat: number, boost: number) {
 		if (!flat && !boost) return value;
 		let m = /^\s*(\d+)\s*(?:-\s*(\d+))?\s*$/.exec(String(value));
 		if (!m) return value;
@@ -4067,7 +4092,7 @@ return {
 	},
 
 	//a plasma weapon's Damage line with his flat bonus (raiseDamageLine); a line describing a non-plasma mode 1 is left alone
-	plasmaDamageLine: function plasmaDamageLine(ship: Ship, system: ShipSystem, value: Any) {
+	plasmaDamageLine: function plasmaDamageLine(ship: Ship, system: ShipSystem, value: DataValue) {
 		if (!this.isPlasmaMode(system, 1)) return value;
 		return this.raiseDamageLine(system, value, this.plasmaDamageBonus(ship, system), 0);
 	},
@@ -4109,12 +4134,12 @@ return {
 	/* A Damage line ("min-max", or one number) with his +1 - on the low end only when the lowest roll is above 0, since a
 	   hit rolling 0 gains nothing (the server's rule). Applied after a Laser Technician's or Plasma Scientist's raise, so
 	   the bonuses add up. A line in any other shape is left alone. */
-	religiousDamageLine: function religiousDamageLine(ship: Ship, system: ShipSystem, value: Any) {
+	religiousDamageLine: function religiousDamageLine(ship: Ship, system: ShipSystem, value: DataValue) {
 		return this.hitBonusLine(system, value, this.religiousDamageBonus(ship, system));
 	},
 
 	//a Damage line with a flat bonus on every hit - religiousDamageLine's rule, shared with surgeDamageLine (Stage 16)
-	hitBonusLine: function hitBonusLine(system: ShipSystem, value: Any, bonus?: number) {
+	hitBonusLine: function hitBonusLine(system: ShipSystem, value: DataValue, bonus?: number) {
 		if (!bonus) return value;
 		let m = /^\s*(\d+)\s*(?:-\s*(\d+))?\s*$/.exec(String(value));
 		if (!m) return value;
@@ -4141,7 +4166,7 @@ return {
 		return this.isActive(ship, 'OFF_SURG') ? this.SURGE_DAMAGE : 0;
 	},
 
-	surgeDamageLine: function surgeDamageLine(ship: Ship, system: ShipSystem, value: Any) {
+	surgeDamageLine: function surgeDamageLine(ship: Ship, system: ShipSystem, value: DataValue) {
 		return this.hitBonusLine(system, value, this.surgeDamageBonus(ship, system));
 	},
 
@@ -4206,7 +4231,7 @@ return {
 	/* An ion weapon's Damage line: a fixed-damage weapon's +1 (hitBonusLine), and this turn's boost on each end (n x 1d10+1: +2n low,
 	   +11n high); the Rad Cannon's 10 Structure boxes read 12. A line describing a non-ion mode 1, or in any other shape, is left alone. */
 	RAD_STRUCTURE_BOXES: 12,
-	ionDamageLine: function ionDamageLine(ship: Ship, system: ShipSystem, value: Any) {
+	ionDamageLine: function ionDamageLine(ship: Ship, system: ShipSystem, value: DataValue) {
 		if (system.name === 'RadCannon') {
 			return (!ship.flight && this.isActive(ship, 'OFF_ION') && String(value).trim() === '10') ? String(this.RAD_STRUCTURE_BOXES) : value;
 		}
@@ -4221,7 +4246,7 @@ return {
 	/* The Rad Cannon's Special text as the owner's tooltip shows it while he serves (Officers::improvesRadCannon): 12 Structure boxes,
 	   the C&C's roll at +4, and a critical roll forced on a Scanner, an Engine and a reactor (a Sub Reactor too). A sentence worded
 	   otherwise is left as it is. */
-	radCannonSpecial: function radCannonSpecial(ship: Ship, value: Any) {
+	radCannonSpecial: function radCannonSpecial(ship: Ship, value: DataValue) {
 		if (!ship || ship.flight || !this.isActive(ship, 'OFF_ION')) return value;
 		return String(value)
 			.replace('Structure: 10 boxes', 'Structure: ' + this.RAD_STRUCTURE_BOXES + ' boxes')
@@ -4275,10 +4300,10 @@ return {
 
 	/* The ELINT array's Special text as the tooltip shows it while he serves - to every viewer in game, as the numbers are public: the
 	   ranges 25% longer and the blanket's third against ballistics. A sentence worded otherwise is left as it is. */
-	elintSpecial: function elintSpecial(ship: Ship, value: Any) {
+	elintSpecial: function elintSpecial(ship: Ship, value: DataValue) {
 		if (!ship || ship.flight || !this.elintRangeBonus(ship)) return value;
 		let self = this;
-		let hexes = function (text: Any, base: number) { return text.replace(new RegExp('\\b' + base + ' hexes', 'g'), self.elintRange(ship, base) + ' hexes'); };
+		let hexes = function (text: string, base: number) { return text.replace(new RegExp('\\b' + base + ' hexes', 'g'), self.elintRange(ship, base) + ' hexes'); };
 		let divisor = ship.blanketBallistic !== undefined ? parseInt(ship.blanketBallistic, 10) || 0 : this.ELINT_BLANKET_BALLISTIC;
 		let text = hexes(hexes(hexes(String(value), 50), 30), 20); //SDEW 50, SOEW and Disruption 30, Blanket 20
 		if (divisor) text = text.replace('per 4 points allocated.', 'per 4 points allocated (per ' + divisor + ' against ballistic weapons).');
@@ -4303,7 +4328,7 @@ return {
 	   line, under a Breaching Expert (marinesEliteLine). Stage 26: the Hyach Computer's BFCP line in the lobby, with an Expert Software
 	   Engineer's point (bfcpLine). */
 	DATA_KEY_FIRECONTROL: 'Fire control (fighter/med/cap)',
-	adjustDataDisplay: function adjustDataDisplay(ship: Ship, system: Weapon, key: Any, value: Any) {
+	adjustDataDisplay: function adjustDataDisplay(ship: Ship, system: Weapon, key: string, value: Any) { // Any: a data-window value of any kind (system.data)
 		if (!system) return value;
 		if (key === 'Damage') {
 			let line = value;

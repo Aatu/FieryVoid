@@ -7,22 +7,8 @@ import {
     ActionButton, ValueInput, EnhSectionHeader, OfficerSectionHeader, SectionBody, SECTION_INK
 } from './menuControls';
 
-/** One offer row: systemEnhancements.menuRowsFor builds it, officers.decorateMenuRows adds the officer fields. */
-export interface EnhancementMenuRow {
-    enhID: string;
-    label: string;
-    count: number;
-    max: number;
-    systemid: number;
-    price: number;
-    nextPrice: number;
-    note: string;
-    officer: boolean;
-    blocked: string | null; // why it may not be bought now (null/absent: it may)
-    fixed?: boolean; // a C&C officer's row (Stage 15): inert ticker
-    moveTo?: number[]; // a movable placed officer: the system ids he may move to
-    sides?: Array<{ id: string; name: string; current: boolean }> | null; // a Targeter (Stage 19): his two sides
-}
+import type { EnhancementMenuRow } from '../../../types/enhancements';
+export type { EnhancementMenuRow };
 
 interface EnhancementRowProps {
     row: EnhancementMenuRow;

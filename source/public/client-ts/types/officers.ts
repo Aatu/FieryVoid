@@ -5,6 +5,13 @@
 // row builder at the end of Officers.php where the data has none.
 
 /** What the server sends per officer (Officers::officersForJson); officers.ts reads every field. */
+/** ship.officerTransfers: a move ordered this turn (officers.setTransfer), held on the ship until the commit sends it (transferClaims). Client-made only. */
+export interface OfficerTransfer {
+    id: string; // the officer's registry id
+    from: number; // the post he leaves
+    to: number; // the post he moves to
+}
+
 export interface OfficerEntry {
     id: string; // the registry id, e.g. 'OFF_TARG'
     post: number; // the system id he serves on

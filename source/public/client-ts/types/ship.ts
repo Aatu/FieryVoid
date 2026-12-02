@@ -15,7 +15,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-import type { OfficerEntry } from './officers';
+import type { OfficerEntry, OfficerTransfer } from './officers';
 import type { EnhancementOption, SysEnhSwapPreviews, SysEnhSwapStash, SystemEnhancementOffer, SystemEnhancementRow } from './enhancements';
 import type { EWEntry, MovementEntry } from './entries';
 import type { PreBattleDamage } from './preBattleDamage';
@@ -198,7 +198,7 @@ export interface ShipData {
     forcedDeployDock?: boolean;
     pendingDeployDock?: { carrierId: number; hangarId: number }; // client-set: a flight queued to start in a carrier's hangar (DeploymentDock; hangarId is the first bay used)
     pendingLcvDeployDock?: { carrierId: number; railId: number; bay?: boolean }; // client-set: an LCV queued onto a rail, or (bay: true, railId = the bay) a ship into a Docking Bay (DeploymentDock)
-    officerTransfers?: Any;
+    officerTransfers?: OfficerTransfer[];
     preBattleDamage?: PreBattleDamage; // TYPE-ODDITY: `[]` when empty (PHP array()); see types/preBattleDamage.ts
     preBattleCritDesc?: Record<string, string>; // critical class => description (a loaded fleet's critDesc)
     preBattleCritSeen?: Record<string, string[]>; // "bucket:ref" => critical classes once offered (battleDamage.critMemory)
