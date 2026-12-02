@@ -186,8 +186,7 @@ export type ShipManager = ReturnType<typeof createShipManager> & {
     criticals: ReturnType<typeof createShipCriticals>;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     systems: any; // provisional: typed in a later session
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    power: any; // provisional: typed in a later session
+    power: ReturnType<typeof createShipPower>;
     /** Set to 0 by gamedata's reset (ships.ts's own `initiated` field is commented out). */
     initiated?: number;
 };

@@ -36,7 +36,7 @@ export function createShipPower() {
 		}
 	},
 
-	copyLastTurnPower: function copyLastTurnPower(ship: Ship, system: Weapon) {
+	copyLastTurnPower: function copyLastTurnPower(ship: Ship, system: ShipSystem) {
 		if (window.shipManager.systems.isDestroyed(ship, system)) return;
 
 		//Defensive: mid-game-spawned fighter systems can arrive without
@@ -77,7 +77,7 @@ export function createShipPower() {
 				   boost would only spend power or thrust for nothing - an Expert Ion Technician's gun would even discharge it, and
 				   the server offers a recharging gun no boost buttons to take it off with. A drive that charges by boosting has
 				   its own rule above (getRepeatableBoost). */
-				else if (power.type == 2 && system.weapon && Number(system.loadingtime) > 0 && !window.weaponManager.isLoaded(system)) {
+				else if (power.type == 2 && system.weapon && Number(system.loadingtime) > 0 && !window.weaponManager.isLoaded(system as Weapon)) { // system.weapon checked
 					continue;
 				}
 				/* OFFICERS_PLAN.md Stage 36: a flight's weapon switched off for an Expert Electrician's shunts stays off into the next turn only while he may
@@ -1154,7 +1154,7 @@ export function createShipPower() {
 		return window.shipManager.power.getReactorPower(ship, window.shipManager.systems.getSystemByName(ship, "reactor")) >= system.powerReq;
 	},
 
-	unsetBoost: function unsetBoost(ship: Ship, system: ShipSystem) {
+	unsetBoost: function unsetBoost(ship: Ship | null, system: ShipSystem) { // ship unused; the weapon classes pass null
 
 		for (let i in system.power) {
 			let power = itemAt(system.power, i);
@@ -1564,7 +1564,7 @@ export function createShipPower() {
 		legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: system });
 	},
 
-	onStopOverloadClicked: function onStopOverloadClicked(ship: Ship, system: Weapon) {
+	onStopOverloadClicked: function onStopOverloadClicked(ship: Ship, system: ShipSystem) {
 
 		if (window.gamedata.gamephase != 1) return;
 
@@ -1579,7 +1579,7 @@ export function createShipPower() {
 
 		if (window.shipManager.power.isOffline(ship, system)) return;
 
-		if (system.overloadshots < system.extraoverloadshots && system.overloadshots !== 0) return; //To prevent stop overload AFTER an initial sustained shot is fired.
+		if ((system as Weapon).overloadshots < (system as Weapon).extraoverloadshots && (system as Weapon).overloadshots !== 0) return; // overloading systems are weapons; //To prevent stop overload AFTER an initial sustained shot is fired.
 
 		window.shipManager.power.stopOverloading(ship, system);
 		legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: system });

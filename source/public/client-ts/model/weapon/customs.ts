@@ -8,6 +8,7 @@
 import type { WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
+import type { ShipSystem } from '../shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -373,10 +374,10 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
                 this.normalload = 1 + shipManager.power.getBoost(this);
                 */
             } else {
-                let count = window.shipManager.power.getBoost(this);
+                let count = window.shipManager.power.getBoost(this as unknown as ShipSystem); // base class window.Pulse/Gravitic is still any, so `this` lacks the ShipSystem fields
 
                 for (let i = 0; i < count; i++) {
-                    window.shipManager.power.unsetBoost(null, this);
+                    window.shipManager.power.unsetBoost(null, this as unknown as ShipSystem); // base class still any
                 }
             }
 
@@ -387,7 +388,7 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
         }
 
         getInterceptRating() {
-            return 1 + window.shipManager.power.getBoost(this);
+            return 1 + window.shipManager.power.getBoost(this as unknown as ShipSystem); // base class window.Pulse/Gravitic is still any, so `this` lacks the ShipSystem fields
         }
 
         hasMaxBoost() {
