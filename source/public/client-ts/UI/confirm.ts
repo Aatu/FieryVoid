@@ -21,6 +21,18 @@ type Any = any;
 type ConfirmSelf = ReturnType<typeof createConfirm>;
 /** A dialog button's click handler (bound with jQuery .on("click")). */
 type ClickHandler = (this: HTMLElement, e: JQuery.TriggeredEvent) => void;
+/** One ship row of a Docking Bay launch / recover section (bayShipBayProblem's `checks`): recover rows add `ship`, launch rows `shipId`. */
+interface BayShipCheck {
+    bay: ShipSystem;
+    boxes: number;
+    cls: string;
+    $chk: JQuery<HTMLElement>;
+    $row: JQuery<HTMLElement>;
+    $why: JQuery<HTMLElement>;
+}
+/** A bay-ship section's room and rate already spent on a bay (baseFor), and the class the other queue claimed it for (otherClass). */
+type BayBaseFor = (bay: ShipSystem) => { free: number; used: number };
+type BayOtherClass = (bay: ShipSystem) => string | null;
 
 export function createConfirm() {
 return {
@@ -3237,7 +3249,7 @@ return {
     // fighters, a launch rate a ship pays in BOXES, and one craft type per turn.
 
     // "Carrier — Docking Bay" (numbered only if a hull ever carries more than one).
-    bayShipLabel: function bayShipLabel(carrier: Ship | null, bay: Any) {
+    bayShipLabel: function bayShipLabel(carrier: Ship | null, bay: ShipSystem) {
         let bays = (carrier && Array.isArray(carrier.systems))
             ? carrier.systems.filter(function (s) { return window.HangarShared.isDockingBaySys(s); }) : [];
         let name = bays.length > 1 ? 'Docking Bay ' + (bays.indexOf(bay) + 1) : 'Docking Bay';
@@ -3252,9 +3264,9 @@ return {
     // recover dialog, docks for a launch dialog) has claimed the bay for, or null; $fighterClaim(bay)
     // -> true while fighters use the bay this turn (default: their queued orders - a dialog that
     // edits fighter orders of its own passes its LIVE rows instead).
-    bayShipBayProblem: function bayShipBayProblem(checks: Any, bay?: Any, extra?: Any, baseFor?: Any, otherClass?: Any, fighterClaim?: Any) {
-        let t: Any = { boxes: 0, count: 0, classes: [] };
-        checks.forEach(function (c: Any) {
+    bayShipBayProblem: function bayShipBayProblem(checks: BayShipCheck[], bay: ShipSystem, extra: BayShipCheck | null, baseFor: BayBaseFor, otherClass: BayOtherClass, fighterClaim?: (bay: ShipSystem) => boolean) {
+        let t: { boxes: number; count: number; classes: string[] } = { boxes: 0, count: 0, classes: [] };
+        checks.forEach(function (c) {
             if (c.bay !== bay || !(c === extra || c.$chk.is(':checked'))) return;
             t.boxes += c.boxes;
             t.count++;
@@ -3269,7 +3281,7 @@ return {
         let other = otherClass(bay);
         if (t.classes.length > 1 || (other && t.classes[0] !== other)) {
             //The class the bay is already taken by: the other queue's, else a ticked row's.
-            let held = other || t.classes.filter(function (cls: Any) { return !extra || cls !== extra.cls; })[0];
+            let held = other || t.classes.filter(function (cls) { return !extra || cls !== extra.cls; })[0];
             return { msg: 'Only one type of craft may launch or be recovered through the Docking Bay per turn.',
                      short: (held || 'another type') + ' only this turn' };
         }
@@ -3279,7 +3291,7 @@ return {
             return { msg: 'Not enough room in the Docking Bay (' + t.boxes + ' boxes needed, ' + base.free + ' free).',
                      short: 'not enough room (' + Math.max(0, left) + ' boxes left)' };
         }
-        let cls = t.classes[0];
+        let cls = t.classes[0] as string; // t.count > 0 above, so one class at least
         let rate = parseInt((bay.shipLaunchRates || {})[cls], 10) || 0;
         if (t.count + base.used > rate) {
             let per = rate + ' ' + cls + (rate === 1 ? '' : 's') + ' per turn';
@@ -3291,11 +3303,11 @@ return {
 
     // The OK-time guard: the first problem with what is ticked, as a message, or null. With the
     // rows greyed (refitBayShipRows) it is only reachable from a state the dialog OPENED in.
-    bayShipSelectionProblem: function bayShipSelectionProblem(checks: Any, baseFor: Any, otherClass: Any, fighterClaim: Any) {
-        let bays: Any[] = [];
-        checks.forEach(function (c: Any) { if (c.$chk.is(':checked') && bays.indexOf(c.bay) === -1) bays.push(c.bay); });
+    bayShipSelectionProblem: function bayShipSelectionProblem(checks: BayShipCheck[], baseFor: BayBaseFor, otherClass: BayOtherClass, fighterClaim?: (bay: ShipSystem) => boolean) {
+        let bays: ShipSystem[] = [];
+        checks.forEach(function (c) { if (c.$chk.is(':checked') && bays.indexOf(c.bay) === -1) bays.push(c.bay); });
         for (let i = 0; i < bays.length; i++) {
-            let p = (window.confirm as unknown as ConfirmSelf).bayShipBayProblem(checks, bays[i], null, baseFor, otherClass, fighterClaim);
+            let p = (window.confirm as unknown as ConfirmSelf).bayShipBayProblem(checks, bays[i] as ShipSystem, null, baseFor, otherClass, fighterClaim);
             if (p) return p.msg;
         }
         return null;
@@ -3305,7 +3317,7 @@ return {
     // (user request 2026-09-11: grey what is no longer valid instead of refusing at OK). The
     // controls are disabled, the row dimmed, and the reason is both its tooltip and a note after
     // its label (a tooltip alone is invisible on a touch screen).
-    setDialogRowBlocked: function setDialogRowBlocked($row: Any, $controls: Any, $why?: Any, reason?: Any) {
+    setDialogRowBlocked: function setDialogRowBlocked($row: JQuery<HTMLElement>, $controls: JQuery<HTMLElement>, $why?: JQuery<HTMLElement> | null, reason?: string | null) {
         $controls.prop('disabled', !!reason);
         $row.css('opacity', reason ? 0.5 : '')
             .attr('title', reason ? reason.charAt(0).toUpperCase() + reason.slice(1) : null);
@@ -3315,8 +3327,8 @@ return {
     // Re-grey a Docking Bay section's ship rows: every UNticked row that could not be added to
     // what is ticked (bayShipBayProblem with it as $extra). A ticked row is never greyed, so a
     // selection can always be undone.
-    refitBayShipRows: function refitBayShipRows(checks: Any, baseFor: Any, otherClass: Any, fighterClaim: Any) {
-        checks.forEach(function (c: Any) {
+    refitBayShipRows: function refitBayShipRows(checks: BayShipCheck[], baseFor: BayBaseFor, otherClass: BayOtherClass, fighterClaim?: (bay: ShipSystem) => boolean) {
+        checks.forEach(function (c) {
             let p = c.$chk.is(':checked') ? null
                 : (window.confirm as unknown as ConfirmSelf).bayShipBayProblem(checks, c.bay, c, baseFor, otherClass, fighterClaim);
             (window.confirm as unknown as ConfirmSelf).setDialogRowBlocked(c.$row, c.$chk, c.$why, p ? p.short : null);
@@ -3434,9 +3446,9 @@ return {
         let $capRow = window.$('<div class="multi-value-row hangarCapacityHeader" style="font-style:normal;"></div>');
         container.append($capRow);
 
-        let checks: Any[] = [];
+        let checks: (BayShipCheck & { ship: Ship })[] = [];
         function recompute() {
-            let bays: Any[] = [];
+            let bays: ShipSystem[] = [];
             checks.forEach(function (c) { if (bays.indexOf(c.bay) === -1) bays.push(c.bay); });
             let $pills = window.$('<span class="hangar-capacity-pills"></span>');
             bays.forEach(function (bay) {
@@ -3530,14 +3542,14 @@ return {
         let $capRow = window.$('<div class="multi-value-row hangarCapacityHeader" style="font-style:normal;"></div>');
         container.append($capRow);
 
-        let checks: Any[] = [];
+        let checks: (BayShipCheck & { shipId: number })[] = [];
         function recompute() {
-            let bays: Any[] = [];
+            let bays: ShipSystem[] = [];
             checks.forEach(function (c) { if (bays.indexOf(c.bay) === -1) bays.push(c.bay); });
             let $pills = window.$('<span class="hangar-capacity-pills"></span>');
             bays.forEach(function (bay) {
                 let picked = checks.filter(function (c) { return c.bay === bay && c.$chk.is(':checked'); });
-                let cls = picked.length ? picked[0].cls : null;
+                let cls = picked.length ? (picked[0] as BayShipCheck).cls : null;
                 let rate = cls ? (parseInt((bay.shipLaunchRates || {})[cls], 10) || 0) : 0;
                 let over = cls && picked.length + baseFor(bay).used > rate;
                 window.$('<span class="hangar-capacity-pill"></span>')
@@ -3579,7 +3591,7 @@ return {
         recompute();
 
         function commit() {
-            let bays: Any[] = [];
+            let bays: ShipSystem[] = [];
             checks.forEach(function (c) { if (bays.indexOf(c.bay) === -1) bays.push(c.bay); });
             bays.forEach(function (bay) {
                 bay.pendingBayShipLaunchOrders = checks
