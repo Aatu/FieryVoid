@@ -372,6 +372,7 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 
 **Types holes 35 (2026-12-02):** `PhaseStrategy.ts` (119 -> 32): handles typed (`EWIconContainer`, `AnimationStrategy`, `UIManager`, `PhaseMovementUI`, `chargeMarkedIcon`/`ewRangeHover` ShipIcon), the four callback arrays per payload (`BoardClick` new), activate/render/tooltip/ships params, EDF statics; `Any` 3,191 -> 3,105.
 **Types holes 36 (2026-12-02):** `model/weapon/special.ts` (109 -> 15): all 29 `this: Any` gone, the 22 data/prototype/static fields typed, doMultiple*FireOrders / hex / calledid / bearing params from the interface, Sensor Charge and Lightning locals (`CourseStep`, `ReachableRay`, `VolleyBucket`); `Any` 3,105 -> 3,011.
+**Types holes 37a (2026-12-02):** `UI/ShipTooltip.ts` (74 -> 8): the card model typed (`CardModel` and its parts: identity, chips, movement, ini, defence, facing, cells, spec rows, sections, EW rows, fire targets, crit stats), `readSafely` generic, `EW_TYPE`, fold state, steppers, renderers' params; `Any` 3,000 -> 2,934 (count at HEAD by `git grep -wo Any`; 36's 3,011 was another method).
 
 **Stop rule retired (2026-12-02, user):** the "-100 `Any` per session" stop rule applied only to the earlier Phase 2 sweeps; types work is now chosen by game domain and F12 navigability, not by count.
 
