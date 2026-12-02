@@ -34,6 +34,7 @@ interface SystemIconProps {
     fighter?: boolean;
     destroyed?: boolean;
     mirror?: boolean;
+    $destroyed?: boolean; // passed by FighterIcon but never read: the icon reads `destroyed` (refactor list)
 }
 
 /* confirm.js's dialogs this icon opens (window.confirm is replaced by that object; the DOM typings keep the browser's). */
