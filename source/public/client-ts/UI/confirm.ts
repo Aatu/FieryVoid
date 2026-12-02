@@ -12,12 +12,15 @@ import type { Fighter, ShipSystem } from '../model/shipSystem';
 import { firstElement, firstOf, getFighters, getSystemArray, itemAt, valuesOf } from '../model/accessors';
 import type { ShipLevelRow } from '../types/officers';
 import type { EnhancementOption } from '../types/enhancements';
+import type { LoadFleetOptions } from '../ajaxInterface';
 import type { HangarUsageEntry } from '../types/system';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 // The dialog object itself, for its self-references through window.confirm (createConfirm() is what publish.ts assigns there).
 type ConfirmSelf = ReturnType<typeof createConfirm>;
+/** A dialog button's click handler (bound with jQuery .on("click")). */
+type ClickHandler = (this: HTMLElement, e: JQuery.TriggeredEvent) => void;
 
 export function createConfirm() {
 return {
@@ -2117,7 +2120,7 @@ return {
        The buttons keep their .confirmok / .confirmcancel classes (that is what every
        caller binds to) and take their visible text from data-label, so nothing about the
        click plumbing changes. */
-    fleetDialogShell: function fleetDialogShell(title: Any, subtitle?: Any, bodyHtml?: Any, okLabel?: Any) {
+    fleetDialogShell: function fleetDialogShell(title: string, subtitle?: string, bodyHtml?: string, okLabel?: string) {
         let e = window.$((window.confirm as unknown as ConfirmSelf).whtml);
         e.addClass("fleetDialog");
 
@@ -2135,14 +2138,14 @@ return {
        "…could not be loaded"). Same shell, one button, no cancel. Kept separate from the
        generic (window.confirm as unknown as ConfirmSelf).warning so restyling the fleet family cannot reskin every warning
        in the game. */
-    fleetNotice: function fleetNotice(msg: Any, title?: Any) {
+    fleetNotice: function fleetNotice(msg: string, title?: string) {
         (window.confirm as unknown as ConfirmSelf).fleetNoticeHtml('<p>' + msg + '</p>', title);
     },
 
     /* fleetNotice with a body of the caller's own markup - several paragraphs, a list - rather
        than one message in a <p>, which cannot hold a list. The saved-fleet load's "Units Not
        Loaded" report is the first (gamedata.showLeftOutNotice; .fleetNotice* in (window.confirm as unknown as ConfirmSelf).css). */
-    fleetNoticeHtml: function fleetNoticeHtml(bodyHtml: Any, title?: Any) {
+    fleetNoticeHtml: function fleetNoticeHtml(bodyHtml: string, title?: string) {
         let e = (window.confirm as unknown as ConfirmSelf).fleetDialogShell(title || "Saved Fleets", "", bodyHtml, "Close");
         window.$(".confirmcancel", e).remove();
 
@@ -2163,7 +2166,7 @@ return {
        find nothing. This follows showSaveFleet's pattern instead - the callback reads its
        inputs and removes the dialog itself. The callback receives
        {includeDamage, includeCriticals}. */
-    showLoadFleet: function showLoadFleet(fleetName: Any, opts?: Any, callback?: Any) {
+    showLoadFleet: function showLoadFleet(fleetName: string, opts: { hasDamage?: number | boolean | null; hasCrits?: number | boolean | null }, callback: (choices: LoadFleetOptions) => void) {
         opts = opts || {};
         let showDamage = (opts.hasDamage === undefined || opts.hasDamage === null) ? true : Boolean(opts.hasDamage);
         let showCrits = (opts.hasCrits === undefined || opts.hasCrits === null) ? true : Boolean(opts.hasCrits);
@@ -2189,7 +2192,7 @@ return {
 
         window.$(".confirmok", e).on("click", function () {
             //Read BEFORE the dialog is torn down.
-            let choices: Any = {
+            let choices: LoadFleetOptions = {
                 includeDamage: showDamage ? window.$(".loadFleetDamage", e).is(":checked") : true,
                 includeCriticals: showCrits ? window.$(".loadFleetCrits", e).is(":checked") : true
             };
@@ -2207,7 +2210,7 @@ return {
     /* opts.offerTransient — show the "temporary critical effects" choice. Only game.php
        passes it: the lobby has no battle to have produced a one-turn critical, so the box
        would be an unanswerable question there. */
-    showSaveFleet: function showSaveFleet(callback: Any, opts?: Any) {
+    showSaveFleet: function showSaveFleet(callback: ClickHandler, opts: { offerTransient?: boolean }) {
         opts = opts || {};
 
         /* Saving out of a LIVE game names the fleet after the battle and the turn it was
@@ -2270,14 +2273,14 @@ return {
        Confirm, red Cancel) in place of the ok.png / cancel.png icons, painted in (window.confirm as unknown as ConfirmSelf).css.
        The hangar and allocation dialogs are .confirm.error too, which is why the buttons key
        off their own class rather than off .error. */
-    error: function error(msg: Any, callback?: Any) {
+    error: function error(msg: string, callback?: ClickHandler) {
         let e = window.$('<div class="confirm error promptDialog"><div class="ui"><button type="button" class="confirmok">OK</button></div></div>');
         window.$('<span>' + msg + '</span>').prependTo(e);
         //$('<span>ERROR</span></br>').prependTo(e);
         //$('<div class="message"><span>Name your new '+ship.shipClass+'</span></div>').prependTo(e);
 
 
-        window.$(".confirmok", e).on("click", callback);
+        window.$(".confirmok", e).on("click", callback as ClickHandler); // TYPE-ODDITY: undefined when the caller passes none (jQuery then binds nothing)
         window.$(".confirmok", e).on("click", function () {
             window.$(".confirm").remove();
         });
@@ -2286,7 +2289,7 @@ return {
         a.fadeIn(250);
     },
 
-    confirm: function confirm(msg: Any, callback: Any, cancelCallback?: Any) {
+    confirm: function confirm(msg: string, callback: ClickHandler, cancelCallback?: () => void) {
         let e = window.$('<div class="confirm error promptDialog"><div class="ui"><button type="button" class="confirmok">Confirm</button><button type="button" class="confirmcancel">Cancel</button></div></div>');
         //var e = $('<div class="confirm error"><div class="ui"><div class="confirmok" style="margin:auto;"></div></div></div>');
         window.$('<span>' + msg + '</span>').prependTo(e);
@@ -2309,7 +2312,7 @@ return {
     },
 
     //New window type, simplies provide a wanring to players about a specific action they are taking, does not prevent any.
-    warning: function warning(msg: Any) {
+    warning: function warning(msg: string) {
         let e = window.$('<div class="confirm warning"><div class="ui"><div class="confirmok" style="margin:auto;"></div></div></div>');
         window.$('<span>' + msg + '</span>').prependTo(e);
 
@@ -2321,7 +2324,7 @@ return {
     },
 
 
-    confirmWithOptions: function confirmWithOptions(msg: Any, trueOptionString: Any, falseOptionString: Any, callback: Any) {
+    confirmWithOptions: function confirmWithOptions(msg: string, trueOptionString: string, falseOptionString: string, callback: (choice: boolean) => void) {
         let e = window.$('<div class="confirm error"><div class="ui"><div class="confirmokoption">' + trueOptionString + '</div><div class="confirmcanceloption">' + falseOptionString + '</div></div></div>');
         window.$('<span>' + msg + '</span>').prependTo(e);
         // As the callback needs a parameter, you can't just bind the callback.
@@ -2348,7 +2351,7 @@ return {
         a.fadeIn(250);
     },
 
-    confirmOrSurrender: function confirmOrSurrender(msg: Any, callbackCommit: Any, callbackSurrender: Any) {
+    confirmOrSurrender: function confirmOrSurrender(msg: string, callbackCommit: ClickHandler, callbackSurrender: ClickHandler) {
         let e = window.$('<div class="confirm error promptDialog"><div class="ui"><button type="button" class="confirmok">Confirm</button><div class="surrender"></div><button type="button" class="confirmcancel">Cancel</button></div></div>');
         window.$('<span>' + msg + '</span>').prependTo(e);
 
@@ -2383,7 +2386,7 @@ return {
     //		a.fadeIn(250);
     //	},
 
-    exception: function exception(data: Any) {
+    exception: function exception(data: { error?: string; code?: number; logid?: number }) {
         let e = window.$('<div style="z-index:999999"class="confirm error"></div>');
         console.dir(data);
         window.$('<h2>SERVER ERROR</h2>').appendTo(e);
@@ -2419,7 +2422,7 @@ return {
        as the rest of the dialog changes (askForMultipleValues' clampRow, the Hyperplasma
        Cutter's shot rows) - and fire `change`, so a click runs exactly the same clamp/readout
        path a native click would. Used by askForMultipleValues and hyperplasmaIntercept. */
-    attachStepper: function attachStepper(field: Any) {
+    attachStepper: function attachStepper(field: JQuery<HTMLElement>) {
         field.addClass('stepper-input');
 
         let stepper = window.$('<span class="multi-value-stepper"></span>');
@@ -2481,7 +2484,7 @@ return {
 
        options.cssClass adds a class to the dialog - a weapon's own skin over the default purple
        one (the Hyperplasma Cutter's green, .hpcConfirm in (window.confirm as unknown as ConfirmSelf).css). */
-    askForMultipleValues: function (msg: Any, inputs: Any, callback: Any, options?: Any) {
+    askForMultipleValues: function (msg: string, inputs: Any[], callback: (results: Any) => void, options?: { cssClass?: string }) { // inputs: rows as the comment above lists them (their `extra` is read under hasExtra, which narrowing cannot follow); callback: each caller reads the result shape its rows produce
         let e = window.$('<div class="confirm error multi-value-confirm"><div class="ui"><div class="confirmok"></div><div class="confirmcancel"></div></div></div>');
         if (options && options.cssClass) e.addClass(options.cssClass);
         window.$('<div class="multi-value-header">' + msg + '</div>').prependTo(e);
@@ -2513,7 +2516,7 @@ return {
 
             // Shots first when present: it is the driver the other two boxes hang off, and
             // reading "3 shots of 4 dice + 6 set dmg" left-to-right matches how it is declared.
-            let countInput: Any = null;
+            let countInput: JQuery<HTMLElement> | null = null;
             if (item.multiplier) {
                 countInput = window.$('<input type="number" class="multiConfirmInput multi-value-input mult-input" data-id="' + item.id + '_mult" value="1" min="1" style="width:50px;">').appendTo(inputWrapper);
                 attachStepper(countInput);
@@ -2524,8 +2527,8 @@ return {
             attachStepper(input);
             if (unitLabel) window.$('<span class="multi-value-max" style="margin-left:5px; color:#DEFBFF;">' + unitLabel + '</span>').appendTo(inputWrapper);
 
-            let extraInput: Any = null;
-            let remainingSpan: Any = null;
+            let extraInput: JQuery<HTMLElement> | null = null;
+            let remainingSpan: JQuery<HTMLElement> | null = null;
             if (hasExtra) {
                 let extraValue = (item.extra.value !== undefined) ? item.extra.value : extraMin;
                 extraInput = window.$('<input type="number" class="multiConfirmInput multi-value-input extra-input" data-id="' + item.id + '_extra" value="' + extraValue + '" min="' + extraMin + '" max="' + extraMax + '" step="' + extraStep + '" style="width:55px; margin-left:10px;">').appendTo(inputWrapper);
@@ -2613,7 +2616,7 @@ return {
         });
 
         window.$(".confirmok", e).on("click", function () {
-            let results: Any = {};
+            let results: Record<string, number | { value: number; count: number; extra: number }> = {}; // a bare number for a plain row (legacy shape)
             window.$(".multiConfirmInput.main-input", e).each(function () {
                 let id = window.$(this).data("id");
                 let val = parseInt(window.$(this).val());
