@@ -47,6 +47,7 @@ export type EnhancementOption = [
     priceStep: number,
     isOption?: boolean,
     choices?: Array<[string, string] | number>,
+    choicePrices?: number[], // a price per choice (Enhancements.php's Stealth Coating); read by gamedata.enhancementOptionCost
 ];
 
 /** One per-system enhancement a lobby unit may buy (types track, session 26): Enhancements.php's offer row,
