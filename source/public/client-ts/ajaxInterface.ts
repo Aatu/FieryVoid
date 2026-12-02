@@ -5,6 +5,7 @@ import type { CritCatalogue, PreBattleBucket, PreBattleDamage } from './types/pr
 import type { EWEntry, FireOrder, MovementEntry, PowerEntry } from './types/entries';
 import type { ShipSystemData } from './types/system';
 import type { PhpMap, SavedFleetUnit } from './types/ship';
+import type { ServerGameData } from './types/gamedata';
 import type { ShipSystem } from './model/shipSystem';
 import { entriesNewestFirst, getMoves, getSystemAt, items, valuesOf } from './model/accessors';
 type Any = any;
@@ -1549,7 +1550,7 @@ return {
             (window.confirm as typeof confirm).exception(data, function () { });
             window.gamedata.waiting = false;
         } else {
-            window.gamedata.parseServerData(data);
+            window.gamedata.parseServerData(data as unknown as ServerGameData); // the game JSON once an error reply is ruled out
         }
     },
 
@@ -1578,7 +1579,7 @@ return {
             window.gamedata.waiting = false;
             return;
         }
-        window.gamedata.parseServerData(data);
+        window.gamedata.parseServerData(data as unknown as ServerGameData | undefined); // the game JSON once an error reply is ruled out
     },
 
     errorAjax: function errorAjax(jqXHR: JQuery.jqXHR | null, textStatus: string | null, errorThrown: unknown) {

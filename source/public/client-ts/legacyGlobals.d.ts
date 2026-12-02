@@ -160,6 +160,7 @@ declare global {
         const hyperplasmaIntercept: ConfirmDialogs['hyperplasmaIntercept'];
         const hBlasterTransferList: ConfirmDialogs['hBlasterTransferList'];
         const confirmWithOptions: ConfirmDialogs['confirmWithOptions'];
+        const confirmOrSurrender: ConfirmDialogs['confirmOrSurrender'];
         const shadowFighterBomb: ConfirmDialogs['shadowFighterBomb'];
         const fleetDialogShell: ConfirmDialogs['fleetDialogShell'];
         const hangarDeployDock: ConfirmDialogs['hangarDeployDock'];

@@ -39,7 +39,6 @@ class Surrender extends React.Component<object, { available: boolean }> {
     }
 
     surrender() {
-        // @ts-expect-error -- legacy calls it without the event argument (onSurrenderClicked ignores it)
         window.gamedata.onSurrenderClicked();
     }
 

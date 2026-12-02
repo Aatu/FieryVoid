@@ -7,7 +7,7 @@
 // The lobby-only files see `LobbyGameData` through a module-level `declare const window: LobbyWindow` (types only,
 // no JS emitted). TYPE-ODDITY: shared files run on the lobby page too, where their `gamedata` is the lobby object.
 import type { HexCoord } from './geometry';
-import type { PhpMap } from './ship';
+import type { PhpMap, ShipData } from './ship';
 import type { Ship, ShipBlueprint } from '../model/ship';
 import type { Weapon } from '../model/shipSystem';
 import type { createGamedata } from '../gamedata';
@@ -151,6 +151,34 @@ export interface LobbyFields extends CommonFields {
     CPU_MISSING_SYSTEMS: Record<string, string[]>; // looked up by any mount name
 }
 
+
+/** The game page's server JSON (TacGamedata, gamedata.php / ajax polls), as gamedata.ts parseServerData reads it. */
+export interface ServerGameData {
+    id: number;
+    last_update?: number; // APCu timestamp; read behind a guard
+    turn: number;
+    phase: number;
+    activeship: CommonFields['activeship'];
+    slots: PhpMap<Slot>;
+    rules: GameRules;
+    name: string;
+    description: string;
+    forPlayer: number;
+    waiting: boolean;
+    status: string;
+    gamespace: string;
+    blockedHexes: HexCoord[];
+    isStealthPresent: boolean;
+    areMinesPresent: boolean;
+    cpdAdaptation?: GameFields['cpdAdaptation']; // the Walkers fields: absent or null in an ordinary game (read with `|| null`)
+    edfHexes?: GameFields['edfHexes'];
+    edfNetHexes?: GameFields['edfNetHexes'];
+    abductions?: GameFields['abductions'];
+    ships: ShipData[]; // in the game's order; walked with for...in (its keys index gamedata.ships)
+}
+
+/** gamelobbyloader.php's answer: faction => phpclass => blueprint (the shape of `window.staticShips`), or `{ error }`. */
+export type BlueprintFile = Record<string, Record<string, ShipBlueprint>> & { error?: unknown };
 
 // An array whose index reads stay loose (`Any`): for arrays legacy indexes without a guard, often with a for...in key.
 export type LooseList<T> = T[] & { [index: number]: Any; [key: string]: Any };

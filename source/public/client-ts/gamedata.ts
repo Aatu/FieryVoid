@@ -7,12 +7,15 @@
 
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-import type { Ship } from './model/ship';
-import type { Slot } from './types/gamedata';
+import type { Ship, ShipBlueprint } from './model/ship';
+import type { BlueprintFile, GameRules, ServerGameData, Slot } from './types/gamedata';
+import type { ShipData } from './types/ship';
 import { getSystemArray, getSystemAt, itemAt, valuesOf } from './model/accessors';
 import type { ShipSystem, Weapon } from './model/shipSystem';
 import type { HangarUsageEntry } from './types/system';
 type Any = any;
+// An element getElementById found: it is in the document, so it has a parent.
+type InDocument = HTMLElement & { parentNode: Node };
 
 export function createGamedata() {
 return {
@@ -324,12 +327,12 @@ return {
     },
 
     //Does this unit drift in this game? Its icon then wears the heading arrow its drift follows.
-    isDriftingTerrain: function isDriftingTerrain(this: Any, unit?: Ship) {
+    isDriftingTerrain: function isDriftingTerrain(this: { rules: GameRules; DRIFT_KINDS: Record<string, string[]> }, unit?: Ship) { // the gamedata object's own fields (GameData cannot name itself here)
         let drift = this.rules && this.rules.terrainDrift;
         if (!drift || !unit) return false;
         let kinds = this.DRIFT_KINDS;
         return Object.keys(kinds).some(function (kind) {
-            return !!drift[kind] && kinds[kind].indexOf(unit.phpclass) !== -1;
+            return !!drift[kind] && (kinds[kind] as string[]).indexOf(unit.phpclass) !== -1; // kind: a key of kinds
         });
     },
 
@@ -871,7 +874,7 @@ return {
         return Boolean(slot);
     },
 
-    shipStatusChanged: function shipStatusChanged(this: Any, ship: Ship) {
+    shipStatusChanged: function shipStatusChanged(this: Any, ship: Ship) { // this: the gamedata object (GameData is built from this literal, so it cannot name itself here)
         window.gamedata.checkGameStatus();
         window.webglScene.receiveGamedata(this);
     },
@@ -947,14 +950,14 @@ return {
     //returns - doActivate/doDeactivate skip destroyed fighters, so a dead one's field keeps
     //whatever it held when it died and would read as unshaded on a flight that IS shaded.
     getInactivePreOrderSystems: function getInactivePreOrderSystems(ship: Ship) {
-        let labels: Any[] = [];
+        let labels: string[] = [];
         if (!ship || !ship.systems) return labels;
         for (let name in window.gamedata.preOrderToggleSystems) {
             let sys = window.shipManager.systems.getSystemByName(ship, name);
             if (!sys) continue;
             if (window.shipManager.systems.isDestroyed(ship, sys)) continue;
             if (typeof sys.canActivate !== 'function' || !sys.canActivate()) continue;
-            labels.push(window.gamedata.preOrderToggleSystems[name]);
+            labels.push(window.gamedata.preOrderToggleSystems[name] as string); // a for...in key of the map
         }
         return labels;
     },
@@ -1033,7 +1036,7 @@ return {
                 }
 
                 if (mines && mines.length > 0) {
-                    let unsetClasses: Record<string, Any> = {};
+                    let unsetClasses: Record<string, boolean> = {};
 
                     for (let i = 0; i < mines.length; i++) {
                         let mine = mines[i] as Ship; // i < length
@@ -1068,7 +1071,7 @@ return {
             // looking at a unit already on the board, and leaving its field/cloak down is a real
             // choice we shouldn't nag about every turn; the turn a ship ARRIVES it is easy to
             // place it and commit without ever opening its ship window. Warning only, never a block.
-            let inactivePreOrder: Record<string, Any> = {}; //label -> ships, so a mixed fleet gets one list per system
+            let inactivePreOrder: Record<string, Ship[]> = {}; //label -> ships, so a mixed fleet gets one list per system
             for (const ship of window.gamedata.ships || []) {
                 //canPreOrder first: a plain property read rejects the whole fleet bar a few units
                 //(Torvalus and Klingon hulls plus Stiletto flights), so nothing below runs for a
@@ -1083,20 +1086,20 @@ return {
                 if (window.shipManager.isDestroyed(ship)) continue;
 
                 let labels = window.gamedata.getInactivePreOrderSystems(ship);
-                for (let l = 0; l < labels.length; l++) {
-                    if (!inactivePreOrder[labels[l]]) inactivePreOrder[labels[l]] = [];
-                    inactivePreOrder[labels[l]].push(ship);
+                for (const label of labels) {
+                    if (!inactivePreOrder[label]) inactivePreOrder[label] = [];
+                    inactivePreOrder[label].push(ship);
                 }
             }
 
             let preOrderLabels = Object.keys(inactivePreOrder);
             if (preOrderLabels.length > 0 && html !== '') html += "<br>"; //blank line off the mine warning above
             for (let p = 0; p < preOrderLabels.length; p++) {
-                let preOrderShips = inactivePreOrder[preOrderLabels[p]!];
+                let preOrderShips = inactivePreOrder[preOrderLabels[p]!] as Ship[]; // a key of the map
                 html += "You have not activated the " + preOrderLabels[p] + " on: ";
                 html += "<br>";
-                for (let s = 0; s < preOrderShips.length; s++) {
-                    html += window.gamedata.shipNameSpan(preOrderShips[s]);
+                for (const preOrderShip of preOrderShips) {
+                    html += window.gamedata.shipNameSpan(preOrderShip);
                     html += "<br>";
                 }
                 html += "<br>";
@@ -1414,7 +1417,7 @@ return {
                     const scanners = window.shipManager.systems.getScannerList(ship, true);
 
                     // Check if all scanners for this ship are either destroyed or have output <= 0
-                    let allScannersDisabled = scanners.every(function (scanner: Any) {
+                    let allScannersDisabled = scanners.every(function (scanner) {
                         return window.shipManager.systems.isDestroyed(ship, scanner) ||
                             window.shipManager.systems.getOutput(ship, scanner) <= 0;
                     });
@@ -1810,7 +1813,7 @@ return {
             //            	gamedata.doCommit();
             //            }	
         } else {
-            (window.confirm as Any).confirmOrSurrender('<span class="commit-confirm-q">Are you sure you wish to COMMIT YOUR TURN?</span>', window.gamedata.doCommit, window.gamedata.onSurrenderClicked);
+            (window.confirm as typeof confirm).confirmOrSurrender('<span class="commit-confirm-q">Are you sure you wish to COMMIT YOUR TURN?</span>', window.gamedata.doCommit, window.gamedata.onSurrenderClicked);
             //            if (window.helper.autocomm!=true) {
             //	            window.confirm.confirmOrSurrender("Are you sure you wish to COMMIT YOUR TURN?", gamedata.doCommit, gamedata.onSurrenderClicked);
             //            } else {
@@ -1819,7 +1822,7 @@ return {
         }
     },
 
-    onSurrenderClicked: function onSurrenderClicked(e: Event) {
+    onSurrenderClicked: function onSurrenderClicked(e?: JQuery.TriggeredEvent) { // the surrender button's click (confirmOrSurrender); Surrender.tsx calls it bare; unused
         window.confirm.confirm("Are you sure you wish to SURRENDER THIS MATCH?", window.gamedata.doSurrender);
     },
 
@@ -2389,7 +2392,7 @@ getActiveShipName: function getActiveShipName() {
     // including 2v2 etc). Used to decide whether a relative mine/enemy colour
     // scheme is unambiguous (only meaningful with exactly two sides).
     getDistinctTeamCount: function getDistinctTeamCount() {
-        let teams: Record<string, Any> = {};
+        let teams: Record<string, boolean> = {};
         for (const slot of Object.values(window.gamedata.slots || {})) {
             teams[slot.team] = true;
         }
@@ -2475,9 +2478,9 @@ getActiveShipName: function getActiveShipName() {
 
     },
 
-    drawIniGUI: function drawIniGUI(this: Any) {
+    drawIniGUI: function drawIniGUI() {
 
-        let ini_gui: Any = document.getElementById("iniGui");
+        let ini_gui = document.getElementById("iniGui") as HTMLElement; // game.php's initiative panel
         ini_gui.innerHTML = "";
 
         let topicDiv = document.createElement("div");
@@ -2507,11 +2510,11 @@ getActiveShipName: function getActiveShipName() {
 
         for (const ship of ships) {
 
-            let tr: Any = document.createElement("tr");
+            let tr = document.createElement("tr");
             tr.className = "iniTr";
-            tr.id = ship.id;
+            tr.id = ship.id as unknown as string; // TYPE-ODDITY: legacy assigns the number; the DOM stringifies it
 
-            window.jQuery(tr).addClass('button').on('click', function (this: Any) {
+            window.jQuery(tr).addClass('button').on('click', function (this: HTMLElement) {
                 window.webglScene.customEvent('ScrollToShip', { shipId: this.id });
             })
 
@@ -2624,7 +2627,7 @@ getActiveShipName: function getActiveShipName() {
 
         ini_gui.appendChild(table);
 
-        let backDiv: Any = document.getElementById("backDiv");
+        let backDiv = document.getElementById("backDiv") as HTMLElement; // game.php's initiative drawer handle
 
         // Preserve state. Undefined only on the first draw (page load): the drawer starts open,
         // except at the portrait-mobile breakpoint (tactical.css), where its 200px would cover
@@ -2666,7 +2669,7 @@ getActiveShipName: function getActiveShipName() {
 
         // ── Deploy Mines button ───────────────────────────────────────────────────
         // Only show during deployment phase when the player has un-destroyed mines.
-        let existingMineBtn: Any = document.getElementById('mineDeployBtn');
+        let existingMineBtn = document.getElementById('mineDeployBtn') as InDocument | null;
         if (existingMineBtn) existingMineBtn.parentNode.removeChild(existingMineBtn);
 
         if (window.gamedata.gamephase === -1 && window.gamedata.turn == 1) {
@@ -2703,7 +2706,7 @@ getActiveShipName: function getActiveShipName() {
            leaves the commit to them. Beside Deploy Minefield, and drawn the same way. The module
            decides whether it is offered - the `autoDeploy` feature flag, the Deployment phase, and
            the player having units of their own to place this turn. */
-        let existingAutoBtn: Any = document.getElementById('autoDeployBtn');
+        let existingAutoBtn = document.getElementById('autoDeployBtn') as InDocument | null;
         if (existingAutoBtn) existingAutoBtn.parentNode.removeChild(existingAutoBtn);
 
         if (window.AutoDeploy && window.AutoDeploy.isOffered()) {
@@ -2734,7 +2737,7 @@ getActiveShipName: function getActiveShipName() {
            Guarded on the module existing at all: game.php loads it `defer` alongside every other
            phase-strategy file, but this method is also reached from the lobby's shared code paths
            in some flows, where it is not loaded. */
-        let existingReinfBtn: Any = document.getElementById('reinforcementEntryBtn');
+        let existingReinfBtn = document.getElementById('reinforcementEntryBtn') as InDocument | null;
         if (existingReinfBtn) existingReinfBtn.parentNode.removeChild(existingReinfBtn);
 
         if (window.ReinforcementEntry && window.ReinforcementEntry.isOffered()) {
@@ -2808,7 +2811,7 @@ getActiveShipName: function getActiveShipName() {
 
     },
 
-    goToWaiting: function goToWaiting(this: Any) {
+    goToWaiting: function goToWaiting(this: Any) { // this: the gamedata object (GameData is built from this literal, so it cannot name itself here)
         if (window.gamedata.waiting == false) {
             window.gamedata.waiting = true;
             window.ajaxInterface.startPollingGamedata();
@@ -2817,7 +2820,7 @@ getActiveShipName: function getActiveShipName() {
         }
     },
 
-    parseServerData: function parseServerData(this: Any, serverdata?: Any) {
+    parseServerData: function parseServerData(this: Any, serverdata?: ServerGameData | null) { // this: the gamedata object (GameData is built from this literal, so it cannot name itself here)
         if (serverdata == null) return;
 
         // APCu Optimization: Always update timestamp if present
@@ -2940,12 +2943,12 @@ getActiveShipName: function getActiveShipName() {
     /* Has a ship already on this page come back wearing a different hull? Triggers the reload and
        returns true. Positional lookup first - the server sends ships in a stable order, so the
        id-scan fallback is only reached when something was spawned or removed. */
-    hasShipIdentityChanged: function hasShipIdentityChanged(jsonShips?: Any) {
+    hasShipIdentityChanged: function hasShipIdentityChanged(jsonShips?: ShipData[]) {
         if (window.gamedata.identityReloadPending) return true;
         if (!jsonShips) return false;
 
         for (let i in jsonShips) {
-            let json = jsonShips[i];
+            let json = jsonShips[i] as ShipData; // a for...in key
             const pos = i as unknown as number; // a for...in key (string): indexes the array the same way
             const atPos = window.gamedata.ships[pos];
             let existing = (atPos && atPos.id == json.id)
@@ -3002,13 +3005,13 @@ getActiveShipName: function getActiveShipName() {
     blueprintFetchAttempted: {},
     blueprintFetchPending: false,
 
-    ensureBlueprintsFor: function ensureBlueprintsFor(serverdata?: Any) {
+    ensureBlueprintsFor: function ensureBlueprintsFor(serverdata?: ServerGameData) {
         //A fetch is already in flight for an earlier payload - defer this one too, and let that
         //fetch's own re-entry apply what it captured.
         if (window.gamedata.blueprintFetchPending) return true;
         if (!serverdata || !serverdata.ships || !window.staticShips) return false;
 
-        let wanted: Record<string, Any> = {};
+        let wanted: Record<string, boolean> = {};
         for (let i in serverdata.ships) {
             let json = serverdata.ships[i];
             if (!json || !json.faction || !json.phpclass) continue;
@@ -3044,7 +3047,7 @@ getActiveShipName: function getActiveShipName() {
                 contentType: 'application/json',
                 data: JSON.stringify({ faction: String(faction) }),
                 timeout: 30000
-            }).done(function (data: Any) {
+            }).done(function (data: BlueprintFile) {
                 window.gamedata.mergeStaticShips(data);
             }).always(settle);
         });
@@ -3059,7 +3062,7 @@ getActiveShipName: function getActiveShipName() {
        what every Ship on the page was built from; the loader's copies are the lobby's, equivalent
        but not byte-identical (see ensureBlueprintsFor). Replacing them would swap the blueprint out
        from under units that are already on the board, to fix a problem those units do not have. */
-    mergeStaticShips: function mergeStaticShips(data?: Any) {
+    mergeStaticShips: function mergeStaticShips(data?: BlueprintFile) {
         if (!data || typeof data !== 'object' || data.error) return;
         if (!window.staticShips) window.staticShips = {};
 
@@ -3070,16 +3073,16 @@ getActiveShipName: function getActiveShipName() {
 
             for (let phpclass in incoming) {
                 if (window.staticShips[faction][phpclass]) continue;
-                window.staticShips[faction][phpclass] = incoming[phpclass];
+                window.staticShips[faction][phpclass] = incoming[phpclass] as ShipBlueprint; // a for...in key
             }
         }
     },
 
-    setShipsFromJson: function setShipsFromJson(jsonShips: Any) {
+    setShipsFromJson: function setShipsFromJson(jsonShips: ShipData[]) {
         //gamedata.ships = Array();
 
         for (let i in jsonShips) {
-            let ship = jsonShips[i];
+            let ship = jsonShips[i] as ShipData; // a for...in key
             window.gamedata.ships[i as unknown as number] = new window.Ship(ship); // a for...in key (string)
         }
     },
