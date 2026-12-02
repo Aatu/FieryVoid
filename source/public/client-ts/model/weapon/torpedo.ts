@@ -50,7 +50,7 @@ export function createTorpedoClasses(target: Window): Record<string, Any> {
         		let calledid = -1; //Ballistic Topredo CANNOT make called shots.
 
         	    let damageClass = this.data["Weapon type"].toLowerCase();
-        	    let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
+        	    let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
 
         	    let fire = {
         	        id: fireid,

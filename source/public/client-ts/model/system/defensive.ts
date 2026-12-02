@@ -114,8 +114,8 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
         }
     }
     //Save Orders: the declaration, in the two phases it is made (SAVE_ORDERS_PLAN.md §1.4).
-    (EMShield.prototype as Any).draftStateKeys = ['stormDefence'];
-    (EMShield.prototype as Any).draftStatePhases = [-1, 1];
+    EMShield.prototype.draftStateKeys = ['stormDefence'];
+    EMShield.prototype.draftStatePhases = [-1, 1];
     legacyPrototype(EMShield, ['constructor', 'initializationUpdate', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases']);
 
     // GTS_Triad
@@ -306,7 +306,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     legacyPrototype(Absorbtionshield, ['constructor', 'getDefensiveHitChangeMod', 'hasMaxBoost', 'getMaxBoost']);
 
     class Particleimpeder extends target.Weapon {
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "Impeder";
@@ -381,7 +381,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     */
     class FtrGravShield extends target.ShipSystem {
         declare activeMeansOff: boolean;
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "Shield";
@@ -465,8 +465,8 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
         }
     }
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4): the flight-wide "dropped" marker, kept per fighter as it is set.
-    (FtrGravShield.prototype as Any).draftStateKeys = ['active'];
-    (FtrGravShield.prototype as Any).draftStatePhases = [1];
+    FtrGravShield.prototype.draftStateKeys = ['active'];
+    FtrGravShield.prototype.draftStatePhases = [1];
     legacyPrototype(FtrGravShield, ['constructor', 'getDefensiveHitChangeMod', 'initializationUpdate', 'canActivate', 'canDeactivate', 'doActivate', 'doDeactivate', 'setFlightDropped', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases']);
 
     class HeavyInterceptorBattery extends InterceptorMkI {
@@ -518,7 +518,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
 
 
     class ThirdspaceShield extends Shield {
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         declare currentHealth: number; // sent by the server for this class (optional on ShipSystem)
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
@@ -615,8 +615,8 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     /* Save Orders (SAVE_ORDERS_PLAN.md §1.4): where this shield's strength ends up - the transfer above
        sends its difference from the start of the phase. The generator keeps its own half of each move
        (ThirdspaceShieldGenerator.draftStateKeys). ThoughtShield inherits both. */
-    (ThirdspaceShield.prototype as Any).draftStateKeys = ['currentHealth'];
-    (ThirdspaceShield.prototype as Any).draftStatePhases = [1];
+    ThirdspaceShield.prototype.draftStateKeys = ['currentHealth'];
+    ThirdspaceShield.prototype.draftStatePhases = [1];
     legacyPrototype(ThirdspaceShield, ['constructor', 'getDefensiveHitChangeMod', 'initializationUpdate', 'getGenerator', 'canIncrease', 'canDecrease', 'doIncrease', 'doDecrease', 'doMin', 'doMax', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'afterDraftRestore']);
 
 

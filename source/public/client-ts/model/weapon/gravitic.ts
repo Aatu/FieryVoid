@@ -76,7 +76,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             // Needed because it can chance during initial phase
             // because of adding extra power.
 
-            if (window.weaponManager.isLoaded(this as Any)) {
+            if (window.weaponManager.isLoaded(this)) {
                 /*no longer needed!
                 this.loadingtime = 1 + shipManager.power.getBoost(this);
                 this.turnsloaded = 1 + shipManager.power.getBoost(this);
@@ -224,7 +224,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
                 let fireid = shooter.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
                 let calledid = -1; //No called shots.     
 
-                let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
+                let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
                 if (chance < 1) continue;
 
                 let fire = {
@@ -384,7 +384,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
                 let fireid = shooter.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
                 let calledid = -1; //Grav Beams are raking, can never called shot.
 
-                let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
+                let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
                 if (chance < 1) continue;
 
                 let fire = {
@@ -442,7 +442,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
                     break;
             }
 
-            if (window.weaponManager.isLoaded(this as Any)) {
+            if (window.weaponManager.isLoaded(this)) {
                 this.loadingtime = 2 + window.shipManager.power.getBoost(this);
                 this.turnsloaded = 2 + window.shipManager.power.getBoost(this);
                 this.normalload = 2 + window.shipManager.power.getBoost(this);
@@ -476,7 +476,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             // Needed because it can change during initial phase
             // because of adding extra power.
 
-            if (window.weaponManager.isLoaded(this as Any)) {
+            if (window.weaponManager.isLoaded(this)) {
 
             } else {
                 let count = window.shipManager.power.getBoost(this);
@@ -503,7 +503,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         getOtherTransferringBlaster(shooter: Ship) {
             if (!shooter || !shooter.systems) return null;
             for (const sys of valuesOf(shooter.systems)) {
-                if (!sys || sys === (this as Any)) continue;
+                if (!sys || sys === this) continue;
                 if (!(sys instanceof HypergravitonBlaster)) continue;
                 let fire = legacyBareGlobal('weaponManager').getFiringOrder(shooter, sys);
                 if (HypergravitonBlaster.isTransferOrder(fire)) return sys;
@@ -539,7 +539,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
 
         override doSpecialTargeting(shooter: Ship, target: Ship, system: ShipSystem) {
             let calledid = -1; //raking weapon, no called shots
-            let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
+            let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
             if (chance < 1) return false; //no declaration made
 
             //Scenario A: several Blasters selected together. Only the best-loaded one opens the
@@ -611,7 +611,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
 
             let chance = (typeof fire.chance !== 'undefined' && fire.chance !== null)
                 ? fire.chance
-                : window.weaponManager.calculateHitChange(shooter, target, this as Any, -1).hitChance;
+                : window.weaponManager.calculateHitChange(shooter, target, this, -1).hitChance;
 
             //If ANOTHER Blaster now holds the transfer slot, re-open locked (transfer disabled).
             let holder = this.getOtherTransferringBlaster(shooter);
@@ -740,7 +740,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             if(window.gamedata.gamephase !== -2){
                 let count = window.shipManager.power.getBoost(this);
 
-                if (window.weaponManager.isLoaded(this as Any)) {
+                if (window.weaponManager.isLoaded(this)) {
 
                 } else {
                     for (let i = 0; i < count; i++) {
@@ -803,7 +803,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
      * as a separate camera pan per hop. The volley pass overlaps them on a short stagger, which
      * reads as the cascade this actually is - each hop costs 20 damage and needs the previous
      * victim dead, so it is genuinely sequential and must not collapse to a single instant. */
-    (HypergravitonBlaster.prototype as Any).volleyAnimation = true;
+    HypergravitonBlaster.prototype.volleyAnimation = true;
     legacyPrototype(HypergravitonBlaster, ['constructor', 'volleyAnimation', 'getOtherTransferringBlaster', 'isPreferredSelectedBlaster', 'doSpecialTargeting', 'countSelectedBlasters', 'blasterDisplayName', 'reopenSpecialTargeting', 'openTransferWindow', 'parseTransferNotes', 'declareTransferShot', 'initBoostableInfo', 'initializationUpdate']);
 
     /* STAGE 4 - HBlasterList transfer-target ordering window.
@@ -874,7 +874,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
                 let fireid = shooter.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
                 let calledid = -1; //Raking, cannot called shot.       
 
-                let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
+                let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
                 if (chance < 1) continue;
 
                 let fire = {
@@ -941,7 +941,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
                 let fireid = shooter.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
                 let calledid = -1; //Raking, cannot called shot.       
 
-                let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
+                let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
                 if (chance < 1) continue;
 
                 let fire = {

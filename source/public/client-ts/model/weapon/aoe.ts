@@ -201,7 +201,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
         override doIndividualNotesTransfer() { //prepare individualNotesTransfer variable - if relevant for this particular system
 
         	if (window.gamedata.gamephase == -1) {
-        		(this as Any).individualNotesTransfer = {}; // TYPE-ODDITY: an object here, a string on ShipSystem
+        		this.individualNotesTransfer = {}; // TYPE-ODDITY: an object here, a string on ShipSystem
         		//every point is denoted as single entry with damage class name
         		let shipCategories = Object.keys(this.allocatedRanges);
         		let rangeValues: Any = Object.values(this.allocatedRanges);
@@ -211,7 +211,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
         			if (rangeValues[i] == null) rangeValues[i] = this.range; //Set to max range if nothing set by player.
 
         			// Initialize the array for the current spec
-        			(this as Any).individualNotesTransfer[currType] = rangeValues[i];
+        			this.individualNotesTransfer[currType] = rangeValues[i];
         		}
         	}
         	return true;
@@ -223,8 +223,8 @@ export function createAoeClasses(target: Window): Record<string, Any> {
     }
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4, Stage 6): the ranges, and the 'player has set them' flag the
     //Deployment commit warning reads. Ranges are set on the turn the mine is placed.
-    (CaptorMine.prototype as Any).draftStateKeys = ['allocatedRanges', 'mineSet'];
-    (CaptorMine.prototype as Any).draftStatePhases = [-1];
+    CaptorMine.prototype.draftStateKeys = ['allocatedRanges', 'mineSet'];
+    CaptorMine.prototype.draftStatePhases = [-1];
     legacyPrototype(CaptorMine, ['constructor', 'initializationUpdate', 'getCurrClass', 'canIncrease', 'canDecrease', 'doIncrease', 'doDecrease', 'refreshData', 'canPropagate', 'getRangeAllocated', 'setCurrShipType', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'afterDraftRestore']);
 
 
@@ -383,7 +383,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
         override doIndividualNotesTransfer() { //prepare individualNotesTransfer variable - if relevant for this particular system
 
         	if (window.gamedata.gamephase == -1) {
-        		(this as Any).individualNotesTransfer = {}; // TYPE-ODDITY: an object here, a string on ShipSystem
+        		this.individualNotesTransfer = {}; // TYPE-ODDITY: an object here, a string on ShipSystem
         		//every point is denoted as single entry with damage class name
         		let shipCategories = Object.keys(this.allocatedShipTypes);
         		let attackValues = Object.values(this.allocatedShipTypes);
@@ -393,7 +393,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
         			//if (attackValues[i] == null) attackValues[i] = this.range; //Set to max range if nothing set by player.
 
         			// Initialize the array for the current spec
-        			(this as Any).individualNotesTransfer[currType] = attackValues[i];
+        			this.individualNotesTransfer[currType] = attackValues[i];
         		}
         	}
         	return true;
@@ -404,8 +404,8 @@ export function createAoeClasses(target: Window): Record<string, Any> {
         }
     }
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4, Stage 6): which unit types it attacks, and the 'set' flag.
-    (ProximityMine.prototype as Any).draftStateKeys = ['allocatedShipTypes', 'mineSet'];
-    (ProximityMine.prototype as Any).draftStatePhases = [-1];
+    ProximityMine.prototype.draftStateKeys = ['allocatedShipTypes', 'mineSet'];
+    ProximityMine.prototype.draftStatePhases = [-1];
     legacyPrototype(ProximityMine, ['constructor', 'initializationUpdate', 'getCurrClass', 'canSet', 'doSet', 'canUnset', 'doUnset', 'refreshData', 'canPropagate', 'setCurrShipType', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'afterDraftRestore']);
 
     class AsteroidSalvo extends Aoe {

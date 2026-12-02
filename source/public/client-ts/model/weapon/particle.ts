@@ -68,7 +68,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
                     calledid = system.id;
                 }
 
-                let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
+                let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
                 if (chance < 1) continue;
 
                 let fire = {
@@ -149,7 +149,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
                     calledid = system.id;
                 }
 
-                let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
+                let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
                 if (chance < 1) continue;
 
                 let fire = {
@@ -222,7 +222,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
                     calledid = system.id;
                 }
 
-                let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
+                let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
                 if (chance < 1) continue;
 
                 let fire = {
@@ -317,7 +317,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
                     calledid = system.id;
                 }
 
-                let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
+                let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
                 if (chance < 1) continue;
 
                 let fire = {
@@ -471,7 +471,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             */
             this.data["Number of shots"] = window.shipManager.power.getBoost(this) + 1;
 
-            if (window.weaponManager.isLoaded(this as Any)) {
+            if (window.weaponManager.isLoaded(this)) {
                 /*
                 this.loadingtime = this.getLoadingTime();
                 this.turnsloaded = this.getLoadingTime();
@@ -555,7 +555,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
                     calledid = system.id;
                 }
 
-                let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
+                let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
                 if (chance < 1) continue;
 
                 let fire = {
@@ -690,7 +690,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
             */
             this.data["Number of shots"] = window.shipManager.power.getBoost(this) + 1;
 
-            if (window.weaponManager.isLoaded(this as Any)) {
+            if (window.weaponManager.isLoaded(this)) {
                 /*
                 this.loadingtime = this.getLoadingTime();
                 this.turnsloaded = this.getLoadingTime();
@@ -882,7 +882,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
                 let fireid = shooter.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
                 let calledid = -1; //Raking, cannot called shot.       
 
-                let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
+                let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
                 if (chance < 1) continue;
 
                 let fire = {
@@ -1131,7 +1131,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
                     calledid = system.id;
                 }
 
-                let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
+                let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
                 if (chance < 1) continue;
 
                 let fire = {

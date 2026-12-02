@@ -154,9 +154,9 @@ export function createCustomDevelopmentClasses(target: Window): Record<string, A
             if (!this.isCharged(blastersNeeded)) return false;
             let readyPartners = 0;
             for (const sys of valuesOf(shooter.systems)) {
-                if (!sys || sys === (this as Any)) continue;
+                if (!sys || sys === this) continue;
                 if (!(sys instanceof NeutronBlaster)) continue;
-                if ((sys as Any).isCharged(blastersNeeded)) readyPartners++; // a NeutronBlaster (instanceof above)
+                if (sys.isCharged(blastersNeeded)) readyPartners++; // a NeutronBlaster (instanceof above)
             }
             return readyPartners >= (blastersNeeded - 1);
         }
@@ -171,7 +171,7 @@ export function createCustomDevelopmentClasses(target: Window): Record<string, A
             legacyBareGlobal('weaponManager').removeFiringOrder(shooter, this); //replace any prior order (e.g. re-targeting) now that we know this declaration will succeed
 
             let calledid = -1; //Raking, cannot called shot.
-            let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
+            let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
             if (chance < 1) return [];
 
             let fireid = shooter.id + "_" + this.id + "_" + (this.fireOrders.length + 1);

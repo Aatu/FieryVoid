@@ -143,7 +143,7 @@ export function createPulseClasses(target: Window): Record<string, Any> {
                     calledid = system.id;
                 }        
 
-                let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance; // this: a PointPulsar (its doMultipleFireOrders signature differs from Weapon's)
+                let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance; // this: a PointPulsar (its doMultipleFireOrders signature differs from Weapon's)
                 if(chance < 1) continue;
 
                 let fire = {

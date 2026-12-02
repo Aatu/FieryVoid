@@ -156,8 +156,8 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     }
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4): the designation, in the one phase it is made. Undefined on every
     //other ELINT array, which getDraftState skips.
-    (ElintScanner.prototype as Any).draftStateKeys = ['jealousElintTurn'];
-    (ElintScanner.prototype as Any).draftStatePhases = [1];
+    ElintScanner.prototype.draftStateKeys = ['jealousElintTurn'];
+    ElintScanner.prototype.draftStatePhases = [1];
     legacyPrototype(ElintScanner, ['constructor', 'isJealousElint', 'isJealousElintActive', 'isSpecialAbilityActive', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases']);
 
     //The ship's Jealous ELINT array (in any state), or null.
@@ -180,7 +180,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     //ElintScanner::getJealousElintQuota, which is what the server enforces.
     ElintScanner.getJealousQuota = function (ship: Ship) {
     	let count = 0;
-    	ElintScanner.getFleetShips(ship).forEach(function (other: Any) {
+    	ElintScanner.getFleetShips(ship).forEach(function (other: Ship) {
     		if (window.shipManager.isDestroyed(other)) return;
     		if (window.shipManager.getTurnDeployed(other) > window.gamedata.turn) return;
     		let array = ElintScanner.getJealousArray(other);
@@ -191,7 +191,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     ElintScanner.countJealousDesignated = function (ship: Ship) {
     	let count = 0;
-    	ElintScanner.getFleetShips(ship).forEach(function (other: Any) {
+    	ElintScanner.getFleetShips(ship).forEach(function (other: Ship) {
     		let array = ElintScanner.getJealousArray(other);
     		if (array && array.isJealousElintActive()) count++;
     	});
@@ -343,8 +343,8 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         }
     }
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4): the toggle, in the one phase it can be changed.
-    (ChameleonSensors.prototype as Any).draftStateKeys = ['active'];
-    (ChameleonSensors.prototype as Any).draftStatePhases = [1];
+    ChameleonSensors.prototype.draftStateKeys = ['active'];
+    ChameleonSensors.prototype.draftStatePhases = [1];
     legacyPrototype(ChameleonSensors, ['constructor', 'isTogglePhase', 'initializationUpdate', 'isFullyRevealed', 'canActivate', 'canDeactivate', 'getActivateLabel', 'getDeactivateLabel', 'doActivate', 'doDeactivate', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases']);
 
     class Engine extends target.ShipSystem {
@@ -549,8 +549,8 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        the user moved them to the tooltip (2026-11-01). */
     (CnC.prototype as Any).suppressActiveBoost = true;
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4): the Command Node's nomination and swap in Initial Orders, the speech in the Firing phase.
-    (CnC.prototype as Any).draftStateKeys = ['commandNodeTurn', 'commandNodeSwap', 'active', 'warLeaderOrder', 'warLeaderPick', 'luckyOrder']; //Stage 34: the War Leader's; Stage 37: the Lucky Captain's
-    (CnC.prototype as Any).draftStatePhases = [1, 3];
+    CnC.prototype.draftStateKeys = ['commandNodeTurn', 'commandNodeSwap', 'active', 'warLeaderOrder', 'warLeaderPick', 'luckyOrder']; //Stage 34: the War Leader's; Stage 37: the Lucky Captain's
+    CnC.prototype.draftStatePhases = [1, 3];
     legacyPrototype(CnC, ['constructor', 'initializationUpdate', 'isTriadNode', 'isCommandNodeThisTurn', 'doIndividualNotesTransfer', 'getLuckyTransfer', 'getWarLeaderTransfer', 'suppressActiveBoost', 'isWarriorPost', 'draftStateKeys', 'draftStatePhases']);
 
     //The ship's Triad C&C (in any state), or null.
@@ -615,7 +615,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     /* May the Command Node `ship` swap initiative totals with `other`? Another Triad capital ship of the same
        fleet, alive and on the board. The partner's own C&C state does not matter - it is not the one doing
        the commanding. Also what keeps the selection when the node clicks it (InitialPhaseStrategy.selectShip). */
-    CnC.canSwapWith = function (ship: Ship, other: Any) {
+    CnC.canSwapWith = function (ship: Ship, other: Ship) {
     	if (!CnC.canEditCommandNode()) return false;
     	if (!ship || !other || ship === other) return false;
     	if (!CnC.isCommandNode(ship) || !CnC.isSameFleet(ship, other)) return false;
@@ -623,12 +623,12 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return !!CnC.getTriadNode(other);
     };
 
-    CnC.isSwappingWith = function (ship: Ship, other: Any) {
+    CnC.isSwappingWith = function (ship: Ship, other: Ship) {
     	let node = CnC.getTriadNode(ship);
     	return !!(node && other && node.isCommandNodeThisTurn() && node.commandNodeSwap == other.id);
     };
 
-    CnC.setSwap = function (ship: Ship, other: Any) {
+    CnC.setSwap = function (ship: Ship, other: Ship) {
     	if (!CnC.canSwapWith(ship, other)) return;
     	CnC.getTriadNode(ship).commandNodeSwap = other.id;
     };
@@ -718,7 +718,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	};
     	//classic movement only: each changed ship steps off an exact tie, +1 winning it or -1 losing it (CnC::breakCommandNodeTies)
     	let breakTies = function (ids: Any, step: number) {
-    		ids.forEach(function (id: Any) {
+    		ids.forEach(function (id: number) {
     			let tied;
     			do {
     				tied = window.gamedata.ships.some(function (other) {
@@ -1217,7 +1217,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	// priced off the ship's unitSize, the same arithmetic as boxesPerCraftOf above.
         	let shipLines: Any[] = [];
         	if (this.isDockingBay && typeof window.gamedata !== 'undefined' && window.gamedata.getShip) {
-        		let bayShipName = function (id: Any) {
+        		let bayShipName = function (id: number) {
         			let s = window.gamedata.getShip(id);
         			return (s && s.name) ? s.name : ('Ship ' + id);
         		};
@@ -1488,7 +1488,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        whole-ship queues ride along; a plain hangar simply has no such fields, and undefined keys are
        skipped. Deployment adds the deploy-start queues (Stage 6). Catapults, Fighter Rails and Shadow
        hangars inherit all of this; a Docking Collar lists its own LCV queues instead. */
-    (Hangar.prototype as Any).draftStateKeys = [
+    Hangar.prototype.draftStateKeys = [
     	'pendingLaunchOrders', 'pendingDockOrders', 'pendingLaunchOrdersDirty', 'pendingDockOrdersDirty',
     	'pendingBayShipDockOrders', 'pendingBayShipLaunchOrders', 'pendingBayShipDockOrdersDirty', 'pendingBayShipLaunchOrdersDirty',
     	//Deployment (Stage 6): the units queued to START the battle aboard. Their own markers
@@ -1496,11 +1496,11 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	'pendingDeployStartOrders', 'pendingDeployStartOrdersDirty',
     	'pendingBayShipDeployStartOrders', 'pendingBayShipDeployStartOrdersDirty'
     ];
-    (Hangar.prototype as Any).draftStatePhases = [-1, 3];
+    Hangar.prototype.draftStatePhases = [-1, 3];
     legacyPrototype(Hangar, ['constructor', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'afterDraftRestore', 'refreshHangarTooltip']);
 
     class MindriderHangar extends target.ShipSystem {
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
@@ -1652,7 +1652,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         		return;
         	}
 
-        	let lcvName = function (id: Any) {
+        	let lcvName = function (id: number) {
         		if (!id) return 'LCV';
         		let s = (typeof window.gamedata !== 'undefined' && window.gamedata.getShip) ? window.gamedata.getShip(id) : null;
         		return (s && s.name) ? s.name : 'LCV';
@@ -1688,7 +1688,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     }
     //Save Orders: a collar's OWN Firing-phase queues, replacing the fighter ones it would otherwise
     //inherit from Hangar. afterDraftRestore is inherited, and runs this class's refreshHangarTooltip.
-    (DockingCollar.prototype as Any).draftStateKeys = [
+    DockingCollar.prototype.draftStateKeys = [
     	'pendingLcvDockOrders', 'pendingLcvLaunchOrders', 'pendingLcvDockOrdersDirty', 'pendingLcvLaunchOrdersDirty',
     	'pendingLcvDeployStartOrders', 'pendingLcvDeployStartOrdersDirty'   //Deployment (Stage 6)
     ];
@@ -1714,7 +1714,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         declare advancedCharging: Any;
         declare chargeBoostMax: Any;
         declare extraDimensional: Any;
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         declare vortexUpkeep: Any;
         declare vortexUpkeepCost: Any;
         declare static continueVortexMaintains: Any;
@@ -2742,7 +2742,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     class KirishiacOrbital extends target.ShipSystem {
         declare activeEffective: Any;
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         declare turnsDocked: Any;
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
@@ -2860,14 +2860,14 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     //a destroyed orbital may still be recovered (docked) for regeneration - keep its menu clickable
     (KirishiacOrbital.prototype as Any).clickableWhenDestroyed = true;
     //show only the applicable action button (Dock while deployed, Deploy while docked)
-    (KirishiacOrbital.prototype as Any).singleActivationButton = true;
+    KirishiacOrbital.prototype.singleActivationButton = true;
     //active here means DOCKED, not power-boosted - suppress the yellow boosted highlight...
     (KirishiacOrbital.prototype as Any).suppressActiveBoost = true;
     //...and use the docked visual instead (blue fade + cyan healthbar, keyed on activeEffective)
     (KirishiacOrbital.prototype as Any).showDockedVisual = true;
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4): the pending dock/deploy order, in both phases it can be given.
-    (KirishiacOrbital.prototype as Any).draftStateKeys = ['active'];
-    (KirishiacOrbital.prototype as Any).draftStatePhases = [-1, 3];
+    KirishiacOrbital.prototype.draftStateKeys = ['active'];
+    KirishiacOrbital.prototype.draftStatePhases = [-1, 3];
     legacyPrototype(KirishiacOrbital, ['constructor', 'clickableWhenDestroyed', 'singleActivationButton', 'suppressActiveBoost', 'showDockedVisual', 'hasPendingDockingOrder', 'deployWouldBreachStructure', 'updateDockingStatus', 'initializationUpdate', 'canActivate', 'canDeactivate', 'getActivateLabel', 'getDeactivateLabel', 'doActivate', 'doDeactivate', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'afterDraftRestore']);
 
     //lighter Orbital variant (Kirishiac Conqueror) - identical client behaviour
@@ -3471,10 +3471,10 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        the commit reads - the pools and counters decide what the panel lets the player do next.
        pressignedReset too: initializationUpdate resets the pre-assigned counter ONCE per page on the
        deploy turn, and must not run that reset again over counters restored from after it. */
-    (AdaptiveArmorController.prototype as Any).draftStateKeys = [
+    AdaptiveArmorController.prototype.draftStateKeys = [
     	'availableAA', 'allocatedAA', 'currchangedAA', 'AAtotal_used', 'AApreallocated_used', 'pressignedReset'
     ];
-    (AdaptiveArmorController.prototype as Any).draftStatePhases = [1];
+    AdaptiveArmorController.prototype.draftStatePhases = [1];
     legacyPrototype(AdaptiveArmorController, ['constructor', 'initializationUpdate', 'getCurrClass', 'nextCurrClass', 'prevCurrClass', 'canIncrease', 'canDecrease', 'doIncrease', 'doDecrease', 'refreshData', 'canPropagate', 'getCurrDmgType', 'getCurrAllocated', 'setCurrDmgType', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'afterDraftRestore', 'getRelevantArmorTypes', 'canIncreaseAnything']);
     //endof AA Controller
 
@@ -3714,8 +3714,8 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         }
     }
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4): the allocation and its running total - in the Firing phase too (Stage 26).
-    (HyachComputer.prototype as Any).draftStateKeys = ['allocatedBFCP', 'BFCPtotal_used'];
-    (HyachComputer.prototype as Any).draftStatePhases = [1, 3];
+    HyachComputer.prototype.draftStateKeys = ['allocatedBFCP', 'BFCPtotal_used'];
+    HyachComputer.prototype.draftStatePhases = [1, 3];
     legacyPrototype(HyachComputer, ['constructor', 'initializationUpdate', 'getCurrClass', 'nextCurrClass', 'canIncrease', 'canDecrease', 'doIncrease', 'doDecrease', 'refreshData', 'canPropagate', 'getCurrFCType', 'getCurrAllocated', 'getFCAllocated', 'setCurrFCType', 'doIndividualNotesTransfer', 'firingMode', 'totalOf', 'sameAllocation', 'restoreFiringBase', 'draftStateKeys', 'draftStatePhases', 'afterDraftRestore', 'canIncreaseAnything']);
     //Endof HyachComputer
 
@@ -4354,7 +4354,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        is what the restored moves were paid with.
        Deployment (Stage 6) keeps the PICKS instead - `selected`, code 1, the Deployment commit refuses
        without them - and replays doSelect() behind canSelect() the same way. */
-    (HyachSpecialists.prototype as Any).draftStatePhases = [-1, 1, 2, 3];
+    HyachSpecialists.prototype.draftStatePhases = [-1, 1, 2, 3];
     legacyPrototype(HyachSpecialists, ['constructor', 'getCurrClass', 'nextCurrClass', 'prevCurrClass', 'canSelect', 'canUnselect', 'canUse', 'canDecrease', 'isSecondUse', 'doSelect', 'doUnselect', 'doUse', 'doDecrease', 'refreshData', 'doIndividualNotesTransfer', 'draftStatePhases', 'getDraftState', 'applyDraftState', 'canSelectAnything']);
     //endof HyachSpecialists
 
@@ -4383,7 +4383,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     class SelfRepair extends target.ShipSystem {
         declare ID: Any;
         declare currentlyDisplayedSystem: Any;
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         declare outputDoubled: Any;
         declare priorityChanges: Any;
         constructor(json: ShipSystemData, ship: Ship) {
@@ -4518,8 +4518,8 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         }
     }
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4): the player's repair-priority overrides.
-    (SelfRepair.prototype as Any).draftStateKeys = ['priorityChanges'];
-    (SelfRepair.prototype as Any).draftStatePhases = [1];
+    SelfRepair.prototype.draftStateKeys = ['priorityChanges'];
+    SelfRepair.prototype.draftStatePhases = [1];
     legacyPrototype(SelfRepair, ['constructor', 'initializationUpdate', 'doIndividualNotesTransfer', 'setOverride', 'draftStateKeys', 'draftStatePhases', 'getCurrSystem', 'getNextSystem', 'getCurrSystemDescription', 'getCurrSystemIcon', 'setRepairPriority', 'hasMaxBoost']);
 
     class ThirdspaceSelfRepair extends SelfRepair {
@@ -4565,7 +4565,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
 
     class Bulkhead extends target.ShipSystem {
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
@@ -4819,7 +4819,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
 
     class ThirdspaceShieldGenerator extends target.ShipSystem {
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         declare presetCurrClass: Any;
         declare shieldPresets: Any;
         declare totalOutput: Any;
@@ -5098,8 +5098,8 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        ThirdspaceShield takes or gives back moves through here (defensive.js doIncrease / doDecrease),
        so restoring the shields without it would leave the commit's "unallocated shield energy" check
        reading the load-time figure. ThoughtShieldGenerator inherits it. */
-    (ThirdspaceShieldGenerator.prototype as Any).draftStateKeys = ['storedCapacity'];
-    (ThirdspaceShieldGenerator.prototype as Any).draftStatePhases = [1];
+    ThirdspaceShieldGenerator.prototype.draftStateKeys = ['storedCapacity'];
+    ThirdspaceShieldGenerator.prototype.draftStatePhases = [1];
     legacyPrototype(ThirdspaceShieldGenerator, ['constructor', 'initializationUpdate', 'draftStateKeys', 'draftStatePhases', 'hasMaxBoost', 'getCurrClass', 'nextCurrClass', 'prevCurrClass', 'canSelect', 'doSelect', 'doEqualise', 'doPreset']);
 
     class ThoughtShieldGenerator extends ThirdspaceShieldGenerator {
@@ -5134,7 +5134,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     legacyPrototype(ThoughtShieldGenerator, ['constructor', 'onTurnOff', 'onTurnOn']);
 
     class ShadingField extends target.ShipSystem {
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "Shield";
@@ -5400,13 +5400,13 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     }
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4, Stage 6): the Pre-Turn toggle (flight-wide on fighters, kept per
     //fighter as it is set).
-    (ShadingField.prototype as Any).draftStateKeys = ['active'];
-    (ShadingField.prototype as Any).draftStatePhases = [-1];
+    ShadingField.prototype.draftStateKeys = ['active'];
+    ShadingField.prototype.draftStatePhases = [-1];
     legacyPrototype(ShadingField, ['constructor', 'initializationUpdate', 'getDefensiveHitChangeMod', 'canActivate', 'canDeactivate', 'doActivate', 'doDeactivate', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'getOutput', 'getFlightField', 'flightHasLiveField', 'forecastDetectionTorvalus', 'isDetectedTorvalus']);
 
 
     class FtrPetals extends target.ShipSystem {
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
@@ -5528,8 +5528,8 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         }
     }
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4): the flight-wide toggle, kept per fighter as it is set.
-    (FtrPetals.prototype as Any).draftStateKeys = ['active'];
-    (FtrPetals.prototype as Any).draftStatePhases = [1];
+    FtrPetals.prototype.draftStateKeys = ['active'];
+    FtrPetals.prototype.draftStatePhases = [1];
     legacyPrototype(FtrPetals, ['constructor', 'initializationUpdate', 'canActivate', 'canDeactivate', 'doActivate', 'doDeactivate', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases']);
 
 
@@ -5851,7 +5851,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	return this.currWeaponId;
         }
 
-        setCurrWeaponId(id: Any) {
+        setCurrWeaponId(id: number) {
         	this.currWeaponId = id;
         	this.currClass = ''; //force getCurrClass to re-resolve against the new weapon's allocations
         }
@@ -5929,14 +5929,14 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     }
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4, Stage 6): the ranges - flat, or per weapon on a multi-target
     //controller - and the 'set' flag. refreshData rebuilds the readouts and the weapons' ranges from them.
-    (MineControllerDEW.prototype as Any).draftStateKeys = ['allocatedRanges', 'mineSet'];
-    (MineControllerDEW.prototype as Any).draftStatePhases = [-1];
+    MineControllerDEW.prototype.draftStateKeys = ['allocatedRanges', 'mineSet'];
+    MineControllerDEW.prototype.draftStatePhases = [-1];
     legacyPrototype(MineControllerDEW, ['constructor', 'initializationUpdate', 'refreshFireControl', 'getCurrClass', 'getCurrAllocations', 'canIncrease', 'canDecrease', 'doIncrease', 'doDecrease', 'refreshData', 'canPropagate', 'getRangeAllocated', 'setCurrShipType', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'afterDraftRestore', 'hasMultiTarget', 'getMineWeapons', 'buildWeaponLabels', 'getCurrWeaponId', 'setCurrWeaponId', 'isNestedAllocatedShape', 'ensureFlatAllocatedShape', 'ensureMultiAllocatedShape']);
 
     // GTS_Triad
     class StructureSelfRepair extends target.ShipSystem {
         declare getRemainingHealth: Any;
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         declare outputDoubled: Any;
         declare repairOrder: Any;
         constructor(json: ShipSystemData, ship: Ship) {
@@ -5979,8 +5979,8 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         }
     }
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4): the player's block order.
-    (StructureSelfRepair.prototype as Any).draftStateKeys = ['repairOrder'];
-    (StructureSelfRepair.prototype as Any).draftStatePhases = [1];
+    StructureSelfRepair.prototype.draftStateKeys = ['repairOrder'];
+    StructureSelfRepair.prototype.draftStatePhases = [1];
     legacyPrototype(StructureSelfRepair, ['constructor', 'initializationUpdate', 'getCurrentMaxRepairPoints', 'setRepairOrder', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'hasMaxBoost']);
 
     class CoopStructureSelfRepair extends StructureSelfRepair {
@@ -6017,7 +6017,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        arrives as UNDEFINED on a fixed field, never as false. Read it as truthy - never `=== false`.
        ======================================================================================= */
     class EnergyDrainingField extends target.ShipSystem {
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	/* Trap 6 - client system fields are shared by reference across same-phpclass instances.
@@ -6118,7 +6118,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        effectiveRadius.
        ======================================================================================= */
     class EWDetector extends target.ShipSystem {
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	/* Trap 6 - client system fields are shared by reference across same-phpclass instances, so two

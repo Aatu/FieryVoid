@@ -503,7 +503,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
         }
     }
     //See BallisticMineLauncher.multiModeHexIcon - shows the mine-type name on the ballistic icon.
-    (ChoukaMineLauncher.prototype as Any).multiModeHexIcon = true;
+    ChoukaMineLauncher.prototype.multiModeHexIcon = true;
     legacyPrototype(ChoukaMineLauncher, ['constructor', 'multiModeHexIcon', 'initializationUpdate', 'getModeNameForEnemy']);
 
     class EWFlakBattery extends target.Weapon {

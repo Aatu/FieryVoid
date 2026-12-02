@@ -141,7 +141,7 @@ export function createAntimatterClasses(target: Window): Record<string, Any> {
      * (AntimatterShredder::beforeFiringOrderResolution), which the default per-target pass would
      * replay as a separate camera pan per victim. Purely presentational, so it lives on the
      * client prototype - nothing is added to the serialised payload. */
-    (AntimatterShredder.prototype as Any).volleyAnimation = true;
+    AntimatterShredder.prototype.volleyAnimation = true;
     legacyPrototype(AntimatterShredder, ['constructor', 'volleyAnimation']);
 
     class AntimatterWave extends AntimatterWeapon {

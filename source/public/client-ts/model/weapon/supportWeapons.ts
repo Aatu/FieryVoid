@@ -36,7 +36,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     legacyPrototype(AbbaiShieldProjector, ['constructor', 'getDefensiveHitChangeMod']);
 
     class ShieldReinforcement extends target.Weapon {
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -157,12 +157,12 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
        from the boost entries whenever the system is initialised, but nothing guarantees that happens
        between a restore and the commit, so it is kept as it was. The boosts themselves come back with
        the power entries, and the order with the fire orders. */
-    (ShieldReinforcement.prototype as Any).draftStateKeys = ['reinforceAmount'];
-    (ShieldReinforcement.prototype as Any).draftStatePhases = [1];
+    ShieldReinforcement.prototype.draftStateKeys = ['reinforceAmount'];
+    ShieldReinforcement.prototype.draftStatePhases = [1];
     legacyPrototype(ShieldReinforcement, ['constructor', 'initBoostableInfo', 'hasMaxBoost', 'getMaxBoost', 'onBoostIncrease', 'onBoostDecrease', 'checkReinforcement', 'confirmReinforcement', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases']);
 
     class ShadeModulator extends target.Weapon {
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         declare blanketShield: Any;
         declare blanketShade: Any;
         constructor(json: WeaponData, ship: Ship) {
@@ -734,8 +734,8 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
             legacyBareGlobal('weaponManager').removeFiringOrder(this.ship, this);
         }
     }
-    (FlareGenerator.prototype as Any).defensiveType = "Shield";
-    (FlareGenerator.prototype as Any).defensiveSystem = true;
+    FlareGenerator.prototype.defensiveType = "Shield";
+    FlareGenerator.prototype.defensiveSystem = true;
     legacyPrototype(FlareGenerator, ['constructor', 'defensiveType', 'defensiveSystem', 'getDefensiveHitChangeMod', 'getDefensiveDamageMod', 'initializationUpdate', 'getOrderThisTurn', 'isSpentLocked', 'canActivate', 'canDeactivate', 'doActivate', 'doDeactivate']);
 
     return { AbbaiShieldProjector, ShieldReinforcement, ShadeModulator, TransverseDrive, GraviticAugmenter, FlareGenerator };

@@ -588,7 +588,7 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
     //Dice / set-damage pools by turns charged - kept in step with maxDiceArray +
     //setDamageArray on MolecularSlicerBeamA in customs.php. Everything else about the two-pool
     //allocation is inherited from MolecularSlicerBeamL (molecular.js).
-    (MolecularSlicerBeamA.prototype as Any).slicerPools = {
+    MolecularSlicerBeamA.prototype.slicerPools = {
     	1: { dice: 8, set: 12 },
     	2: { dice: 12, set: 24 },
     	3: { dice: 16, set: 36 }

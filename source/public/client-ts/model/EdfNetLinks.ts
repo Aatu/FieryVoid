@@ -55,7 +55,7 @@ export function createEdfNetLinks() {
     }
 
     /* CubeCoordinate::distanceTo. round() in the PHP is a no-op for integer input. */
-    function distance(a: Any, b: Any) {
+    function distance(a: HexCoord, b: HexCoord) {
         let ca = offsetToCube(a);
         let cb = offsetToCube(b);
 
@@ -192,7 +192,7 @@ export function createEdfNetLinks() {
     /* ---------------------------------------------------------------- corridors ------ */
 
     /* Every shortest-path corridor between two hexes, as the hexes STRICTLY BETWEEN them. */
-    function corridorCandidates(a: Any, b: Any) {
+    function corridorCandidates(a: HexCoord, b: HexCoord) {
         let span = distance(a, b);
 
         if (span < 2) return [];
@@ -265,7 +265,7 @@ export function createEdfNetLinks() {
     }
 
     function sortHexes(hexes: Any) {
-        hexes.sort(function (a: Any, b: Any) {
+        hexes.sort(function (a: HexCoord, b: HexCoord) {
             if (a.q !== b.q) return a.q - b.q;
 
             return a.r - b.r;

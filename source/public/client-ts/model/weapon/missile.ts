@@ -404,7 +404,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        override changeFiringMode(mode: Any) {
+        override changeFiringMode(mode: number) {
             AmmoMissileRackS.prototype.changeFiringMode.call(this, mode);
             if (this.powerReqArray && this.powerReqArray[mode] !== undefined) {
                 this.powerReq = this.powerReqArray[mode];
@@ -655,7 +655,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
     //Ballistic-icon flag: BallisticIconContainer reads this directly to render the firing-mode
     //(mine type) name as the hex label, so it shows the instant the hex is targeted rather than
     //only after the lazy initializationUpdate stamps the fire order.
-    (BallisticMineLauncher.prototype as Any).multiModeHexIcon = true;
+    BallisticMineLauncher.prototype.multiModeHexIcon = true;
     legacyPrototype(BallisticMineLauncher, ['constructor', 'multiModeHexIcon', 'initializationUpdate', 'getModeNameForEnemy']);
 
     class AbbaiMineLauncher extends target.Weapon {
@@ -677,7 +677,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
         }
     }
     //See BallisticMineLauncher.multiModeHexIcon - shows the mine-type name on the ballistic icon.
-    (AbbaiMineLauncher.prototype as Any).multiModeHexIcon = true;
+    AbbaiMineLauncher.prototype.multiModeHexIcon = true;
     legacyPrototype(AbbaiMineLauncher, ['constructor', 'multiModeHexIcon', 'initializationUpdate', 'getModeNameForEnemy']);
 
     return { MissileLauncher, SMissileRack, SoMissileRack, RMissileRack, LMissileRack, LHMissileRack, BMissileRack, FighterMissileRack, FighterTorpedoLauncher, ReloadRack, BombRack, MultiMissileLauncher, MultiBombRack, AMissileRack, AmmoMagazine, AmmoMissileRackS, AmmoMissileRackSO, AmmoMissileRackO, AmmoMissileRackL, AmmoMissileRackLH, AmmoMissileRackR, AmmoMissileRackD, AmmoMissileRackB, AmmoMissileRackA, AmmoMissileRackG, AmmoMissileRackTriad, AmmoBombRack, AmmoFighterRack, AmmoMissileRackF, BallisticMineLauncher, AbbaiMineLauncher };

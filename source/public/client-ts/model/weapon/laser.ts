@@ -312,7 +312,7 @@ export function createLaserClasses(target: Window): Record<string, Any> {
             let fireOrdersArray = [];
             for (let s = 0; s < shotsOnTarget; s++) {
                 let calledid = -1;
-                let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
+                let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
                 if (chance < 1) continue;
 
                 let fireid = shooter.id + "_" + this.id + "_" + (this.fireOrders.length + 1);

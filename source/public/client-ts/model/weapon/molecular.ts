@@ -564,7 +564,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
         	return (this.getRemainingDice() > 0 || this.getRemainingSetDamage() >= window.SLICER_SET_DAMAGE_BLOCK);
         }
 
-        override declareManualIntercept(this: Any, ship: Ship, ball: IncomingBallistic, mode: Any) {
+        override declareManualIntercept(this: Any, ship: Ship, ball: IncomingBallistic, mode: number) {
         	if (!this.canDeclareManualIntercept(ship)) return 0;
 
         	//Buy the engagement unless one is already paid for. addSelfInterceptOrders is the SAME call
@@ -714,7 +714,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     }
     //Dice / set-damage available by turns charged. Overridden by the heavier varieties; kept
     //in step with maxDiceArray + setDamageArray in molecular.php.
-    (MolecularSlicerBeamL.prototype as Any).slicerPools = {
+    MolecularSlicerBeamL.prototype.slicerPools = {
     	1: { dice: 4, set: 4 },
     	2: { dice: 6, set: 6 },
     	3: { dice: 8, set: 8 }
@@ -726,7 +726,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
        interception - it declares through the two hooks below (Stage 7). The Hyperplasma Cutter sets
        the same flag and implements the same two hooks in its own currency (one die per click,
        TRIAD_ADVANCED_FEATURES_PLAN.md §2). */
-    (MolecularSlicerBeamL.prototype as Any).usesCustomInterceptAllocation = true;
+    MolecularSlicerBeamL.prototype.usesCustomInterceptAllocation = true;
     legacyPrototype(MolecularSlicerBeamL, ['constructor', 'slicerPools', 'getPools', 'getShotsUsed', 'getOrderSetDamage', 'getSetDamageUsed', 'getRemainingDice', 'getRemainingSetDamage', 'checkForWastedShots', 'initializationUpdate', 'isLegalToFireMode', 'doMultipleFireOrders', 'resolveFireOrder', 'checkSelfInterceptSystem', 'usesCustomInterceptAllocation', 'getSpareInterceptCapacity', 'canDeclareManualIntercept', 'declareManualIntercept', 'doMultipleSelfIntercept', 'addSelfInterceptOrders', 'calculateSpecialHitChanceMod', 'recalculateFireOrders', 'recalculateForIntercept', 'checkFinished']);
 
     class MolecularSlicerBeamM extends MolecularSlicerBeamL {
@@ -734,7 +734,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
     }
-    (MolecularSlicerBeamM.prototype as Any).slicerPools = {
+    MolecularSlicerBeamM.prototype.slicerPools = {
     	1: { dice: 8, set: 12 },
     	2: { dice: 12, set: 24 },
     	3: { dice: 16, set: 36 }
@@ -868,7 +868,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
         	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
         }
     }
-    (MolecularSlicerBeamH.prototype as Any).slicerPools = {
+    MolecularSlicerBeamH.prototype.slicerPools = {
     	1: { dice: 8, set: 12 },
     	2: { dice: 16, set: 24 },
     	3: { dice: 24, set: 36 }
@@ -879,7 +879,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
        it (weaponManager.setModeForFireOrder); restoreFiringMode then re-runs initializationUpdate to put
        back the pool-based "Damage" and the Piercing fire-control readout the switch overwrote. Without this
        the INCOMING list priced a Raking shot with Piercing fire control once the Slicer was switched back. */
-    (MolecularSlicerBeamH.prototype as Any).displaysOrdersInOwnMode = true;
+    MolecularSlicerBeamH.prototype.displaysOrdersInOwnMode = true;
     legacyPrototype(MolecularSlicerBeamH, ['constructor', 'slicerPools', 'getPools', 'initializationUpdate', 'calculateSpecialHitChanceMod', 'displaysOrdersInOwnMode', 'isLegalToFireMode', 'removeMultiModeSplit', 'removeAllMultiModeSplit']);
 
     class MultiphasedCutterL extends target.Weapon {
@@ -930,7 +930,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
         			calledid = system.id;
         		}
 
-        		let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
+        		let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
         		if (chance < 1) continue;
 
         		let fire = {

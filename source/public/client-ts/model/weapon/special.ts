@@ -411,7 +411,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     legacyPrototype(ParticleConcentrator, ['constructor', 'initializationUpdate']);
 
     class VorlonDischargeGun extends target.Weapon {
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -533,7 +533,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
 
     class VorlonDischargeCannon extends VorlonDischargeGun {
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -577,7 +577,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
     class VorlonLightningCannon extends target.Weapon {
         declare powerRequiredArray: Any;
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -602,8 +602,8 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         }
     }
     //Commit-time mis-declaration warning - see VorlonLightningCombination (top of the factory).
-    (VorlonLightningCannon.prototype as Any).combinesProngs = true;
-    (VorlonLightningCannon.prototype as Any).misdeclaredOutcome = '';
+    VorlonLightningCannon.prototype.combinesProngs = true;
+    VorlonLightningCannon.prototype.misdeclaredOutcome = '';
     legacyPrototype(VorlonLightningCannon, ['constructor', 'initializationUpdate', 'combinesProngs', 'misdeclaredOutcome']);
 
 
@@ -617,7 +617,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
     class VorlonLightningGun extends target.Weapon {
         declare powerRequiredArray: Any;
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -646,7 +646,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
     class VorlonLightningGun2 extends target.Weapon {
         declare powerRequiredArray: Any;
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -679,7 +679,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        needs to know about it: the player declares one shot per gun at the same target in the same mode. */
     class VorlonLightningGunSplit extends target.Weapon {
         declare powerRequiredArray: Any;
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -854,16 +854,16 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        (fire control, range penalty, damage), so the display paths may switch the gun into a shot's OWN
        mode to describe it (weaponManager.setModeForFireOrder, which always restores it). Without this the
        INCOMING list priced a shot declared in Q4Piercing at whatever mode the gun was switched to since. */
-    (VorlonLightningGunSplit.prototype as Any).displaysOrdersInOwnMode = true;
+    VorlonLightningGunSplit.prototype.displaysOrdersInOwnMode = true;
     //Commit-time mis-declaration warning - see VorlonLightningCombination (top of the factory).
-    (VorlonLightningGunSplit.prototype as Any).combinesProngs = true;
-    (VorlonLightningGunSplit.prototype as Any).misdeclaredOutcome = '';
+    VorlonLightningGunSplit.prototype.combinesProngs = true;
+    VorlonLightningGunSplit.prototype.misdeclaredOutcome = '';
     legacyPrototype(VorlonLightningGunSplit, ['constructor', 'initializationUpdate', 'getShotsUsed', 'getShotsRemaining', 'doMultipleFireOrders', 'getNewOrderId', 'checkFinished', 'removeMultiModeSplit', 'removeAllMultiModeSplit', 'checkSelfInterceptSystem', 'doMultipleSelfIntercept', 'getInterceptOrderMode', 'displaysOrdersInOwnMode', 'combinesProngs', 'misdeclaredOutcome']);
 
 
 
     class VorlonDischargePulsar extends target.Weapon {
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -1277,7 +1277,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     legacyPrototype(ProximityLaserNew, ['constructor', 'initializationUpdate', 'getFiringHex', 'doMultipleHexFireOrders', 'doMultipleFireOrders', 'checkFinished']);
 
     class GromeTargetingArray extends target.Weapon {
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -1298,7 +1298,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     legacyPrototype(PulsarMine, ['constructor']);
 
     class AegisSensorPod extends target.Weapon {
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -2303,17 +2303,17 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     }
     //Mirrors WIDEBEAM_DIE_PENALTY / WIDEBEAM_DIE_FLOOR in specialWeapons.php. Used for the damage span
     //in the ship window only - the server rolls the dice.
-    (LightningArray.prototype as Any).wideBeamDiePenalty = 2;
-    (LightningArray.prototype as Any).wideBeamDieFloor = 1;
+    LightningArray.prototype.wideBeamDiePenalty = 2;
+    LightningArray.prototype.wideBeamDieFloor = 1;
     /* ⚠️ The generic <SystemActivation> box treats a WEAPON's "has a fire order" as active, because for
        most weapons the box IS the fire button. This one is a persistent toggle that has nothing to do
        with whether a shot has been declared, so it opts out of that. */
-    (LightningArray.prototype as Any).activationIsToggle = true;
+    LightningArray.prototype.activationIsToggle = true;
     /* ⚠️ THE SIX TABLES BELOW MUST MATCH THE PHP ONES EXACTLY. The server rolls the shot from its copy
        and the client predicts it from this one, so drift shows the player one number and rolls another,
        silently. There is a test for it: dump the PHP tables by reflection and compare field for field.
        Mirrors $combinedDamageArray in specialWeapons.php. */
-    (LightningArray.prototype as Any).combinedDamage = {
+    LightningArray.prototype.combinedDamage = {
     	1: { dice: 5,  add: 20 },
     	2: { dice: 10, add: 20 },
     	3: { dice: 15, add: 20 },
@@ -2322,7 +2322,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     /* Mirrors $combinedFireControlArray. Rows are [fighters, <=mediums, <=capitals], the same shape as
        fireControl. Note the two columns pull in OPPOSITE directions: fusing makes the shot much harder
        to land on a fighter (8 -> 2) and easier on a capital (4 -> 6). */
-    (LightningArray.prototype as Any).combinedFireControl = {
+    LightningArray.prototype.combinedFireControl = {
     	1: [8, 6, 4],
     	2: [6, 6, 5],
     	3: [4, 6, 6],
@@ -2331,7 +2331,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     /* Mirrors $combinedRangePenaltyArray. Per-hex, the same units as weapon.rangePenalty - and fusing
        IMPROVES the reach here (-1/3 hexes down to -1/5), which is the opposite of what the fighter
        column above does. */
-    (LightningArray.prototype as Any).combinedRangePenalty = {
+    LightningArray.prototype.combinedRangePenalty = {
     	1: 0.33,
     	2: 0.25,
     	3: 0.25,
@@ -2342,8 +2342,8 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     /* Save Orders (SAVE_ORDERS_PLAN.md §1.4): the wide-beam arm. The standing shots come back already
        priced for it with the fire orders, so only the readouts need rebuilding - not the re-pricing
        onWideBeamToggled does on a live click. */
-    (LightningArray.prototype as Any).draftStateKeys = ['active'];
-    (LightningArray.prototype as Any).draftStatePhases = [3];
+    LightningArray.prototype.draftStateKeys = ['active'];
+    LightningArray.prototype.draftStatePhases = [3];
     legacyPrototype(LightningArray, ['constructor', 'wideBeamDiePenalty', 'wideBeamDieFloor', 'activationIsToggle', 'combinedDamage', 'combinedFireControl', 'combinedRangePenalty', 'baseDischargePool', 'getDischargePool', 'getOrderDischarges', 'getOffensiveDischarges', 'getOffensiveOrderCount', 'getManualInterceptCount', 'getDischargesUsed', 'getRemainingDischarges', 'checkForWastedShots', 'checkFinished', 'updateGunAccounting', 'isSingleShotMode', 'hasWideBeam', 'isWideBeamArmed', 'canToggleWideBeam', 'canActivate', 'canDeactivate', 'getActivateLabel', 'getDeactivateLabel', 'doActivate', 'doDeactivate', 'onWideBeamToggled', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'afterDraftRestore', 'getFiringModeDisplayName', 'getDieCeiling', 'initializationUpdate', 'getMaxTabledCount', 'calculateSpecialHitChanceMod', 'calculateSpecialRangePenalty', 'resolveCombinedCount', 'getCountForOrder', 'doMultipleFireOrders', 'getCombinableOrder', 'getPreviewCombinedCount', 'getIncomingShotCount', 'removeMultiModeSplit', 'findWithdrawableOrder', 'removeAllMultiModeSplit', 'setOrderDischarges', 'checkSelfInterceptSystem', 'doMultipleSelfIntercept', 'getInterceptOrderMode']);
 
     /* Firing modes - MUST match the MODE_* constants in specialWeapons.php. There are two, and the
@@ -2355,7 +2355,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        the grouping question is asked by NAME everywhere - the wide beam is a separate choice, and the
        two were briefly modelled as four firing modes (2026-09-06) with exactly the confusion that
        invites. ⚠️ MIRROR PAIR with LightningArray::isSingleShotMode in specialWeapons.php. */
-    LightningArray.isSingleShotMode = function (mode: Any) {
+    LightningArray.isSingleShotMode = function (mode: number) {
     	return parseInt(mode, 10) === LightningArray.MODE_SINGLE;
     };
 
@@ -2381,17 +2381,17 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         }
     }
     //Mirrors MediumLightningArray::$combinedDamageArray. Only TWO rows - its pool never exceeds 2.
-    (MediumLightningArray.prototype as Any).combinedDamage = {
+    MediumLightningArray.prototype.combinedDamage = {
     	1: { dice: 4, add: 12 },
     	2: { dice: 8, add: 12 }
     };
     //Mirrors MediumLightningArray::$combinedFireControlArray.
-    (MediumLightningArray.prototype as Any).combinedFireControl = {
+    MediumLightningArray.prototype.combinedFireControl = {
     	1: [6, 4, 2],
     	2: [4, 5, 5]
     };
     //Mirrors MediumLightningArray::$combinedRangePenaltyArray.
-    (MediumLightningArray.prototype as Any).combinedRangePenalty = {
+    MediumLightningArray.prototype.combinedRangePenalty = {
     	1: 0.33,
     	2: 0.25
     };
@@ -2935,8 +2935,8 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     }
     /* ⚠️ MIRROR PAIR with SensorChargeTransceiver::CHARGE_RANGE / CHARGE_MANOEUVRES /
        BOOST_POWER_PER_LEVEL in specialWeapons.php. */
-    (SensorChargeTransceiver.prototype as Any).chargeRange = 16;
-    (SensorChargeTransceiver.prototype as Any).chargeManoeuvres = 4;
+    SensorChargeTransceiver.prototype.chargeRange = 16;
+    SensorChargeTransceiver.prototype.chargeManoeuvres = 4;
     (SensorChargeTransceiver.prototype as Any).boostPowerPerLevel = 2;
     legacyPrototype(SensorChargeTransceiver, ['constructor', 'chargeRange', 'chargeManoeuvres', 'boostPowerPerLevel', 'getChargeBoost', 'getWaypointOrders', 'getCoursePlan', 'getCourseMarkers', 'isLaunchBearingOnArc', 'getLaunchBearings', 'isHexOnFiringArc', 'measureLeg', 'findReceiver', 'getReachableRays', 'getReachableHexes', 'resolveHexTargetChoice', 'doMultipleHexFireOrders', 'isCourseFinished', 'checkFinished', 'checkForWastedShots', 'initializationUpdate']);
 
@@ -3127,7 +3127,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     /* ⚠️ MIRROR PAIR with MedLightningArrayFtr::CRAFT_REQUIRED in specialWeapons.php - the ONE number
        this file duplicates, and the server re-derives it rather than trusting anything the client sends,
        so a drift here costs a wrong warning and never a wrong shot. */
-    MedLightningArrayFtr.craftRequired = function (mode: Any) {
+    MedLightningArrayFtr.craftRequired = function (mode: number) {
     	let table: Any = { 1: 3, 2: 6 };
     	let m = parseInt(mode, 10);
     	return table[m] ? table[m] : table[MedLightningArrayFtr.MODE_THREE];

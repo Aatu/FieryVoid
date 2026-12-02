@@ -321,6 +321,8 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 
 **Types holes 3 (2026-12-02):** `this: Any` removed from 42 class methods in `model/` (132 -> 90; the rest have real mismatches: a fighter CRAFT in `this.ship`, `systems` indexed as array/map, FireOrder literals); `individualNotesTransfer` typed `string | unknown[] | Record<string, unknown>` (7 `declare ...: Any` dropped); `Any` in code 5,981 -> 5,942, `model/` 987 -> 948; dist JS unchanged. Next: `model/` params (`outputDisplay`, `distance`, `calledid`, `plan`), `as Any` casts, the remaining 90 `this: Any`.
 
+**Types holes 4 (2026-12-02):** `model/` recurring params typed (`outputDisplay` declares `string | number`, `distance`/`calledid`/`mode`/`id` `number`, `hexpos` and EdfNetLinks hex pairs `HexCoord`) and 108 of 200 `as Any` casts dropped by a scripted remove-and-revert; `Any` in code 5,942 -> 5,785 (-157), `model/` 948 -> 791; dist JS unchanged. Left: `plan` (needs a CoursePlan interface), `currType`/`currClass` (map keys, `string | undefined` breaks indexing), `isPosOnSpecialArc` target (typed HexCoord, used as Point), 92 casts (42 `confirm as Any`, 26 on `this`).
+
 **Open next (not started; needs the user's pick):** real `this`/`json` types on the class methods (the `this: Any` / `declare X: Any` left by batches 1-13); whether to accept the key-order or own-constructor deviation and make the three remaining functions classes; removing the static-inheritance deviation (only if a reader ever appears).
 
 ---

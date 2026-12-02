@@ -269,7 +269,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
 
     class CloakingDevice extends target.ShipSystem {
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         declare detected: Any;
         declare detectedNew: Any;
         constructor(json: WeaponData, ship: Ship) {
@@ -459,8 +459,8 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
         }
     }
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4, Stage 6): the Pre-Turn toggle.
-    (CloakingDevice.prototype as Any).draftStateKeys = ['active'];
-    (CloakingDevice.prototype as Any).draftStatePhases = [-1];
+    CloakingDevice.prototype.draftStateKeys = ['active'];
+    CloakingDevice.prototype.draftStatePhases = [-1];
     legacyPrototype(CloakingDevice, ['constructor', 'initializationUpdate', 'canActivate', 'canDeactivate', 'doActivate', 'doDeactivate', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'afterDraftRestore', 'forecastDetectionTrek', 'getDetectionRating', 'isDetectedTrek']);
 
 

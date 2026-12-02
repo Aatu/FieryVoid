@@ -156,7 +156,7 @@ export function createMatterClasses(target: Window): Record<string, Any> {
 
     // GTS_Triad
     class MatterBolt extends Matter {
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }

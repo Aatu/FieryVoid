@@ -380,7 +380,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
             this.updateFiringModeData();
         }
 
-        setFiringMode(mode: Any) {
+        setFiringMode(mode: number) {
             if (this.firingModes[mode]) {
                 this.firingMode = mode;
                 this.updateFiringModeData();

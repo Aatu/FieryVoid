@@ -274,7 +274,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
     class HyperplasmaCutter extends target.Weapon {
         declare fireOrders: Any; // TYPE-ODDITY: holds hand-built order literals (selfIntercept/intercept), not full FireOrders
         declare maxDice: Any;
-        declare outputDisplay: Any;
+        declare outputDisplay: string | number;
         declare handlingInput: Any;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
@@ -692,7 +692,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
 
         /* --------------------------------------------------------------------------
          * Defensive — Commit to interception (TRIAD_ADVANCED_FEATURES_PLAN.md §2, §9, rulings H1/H3/H4)
-         * (confirm as Any).hyperplasmaIntercept: ONE ROW PER INTERCEPT SHOT, each its own number of
+         * confirm.hyperplasmaIntercept: ONE ROW PER INTERCEPT SHOT, each its own number of
          * dice - one 9-dice shot, a 5-dice shot and a 3-dice shot, or any mix the pool allows.
          * Each shot is a BLOCK worth -5% per die against ONE incoming shot, which the
          * automation picks at resolution ("9 dice could be a single 45% intercept, or three
@@ -776,7 +776,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
             return this.getShipPoolRemaining() > 0;
         }
 
-        override declareManualIntercept(ship: Ship, ball: IncomingBallistic, mode: Any) {
+        override declareManualIntercept(ship: Ship, ball: IncomingBallistic, mode: number) {
             if (!this.canDeclareManualIntercept(ship)) return 0;
 
             this.fireOrders.push({
@@ -844,7 +844,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
         }
     }
     (HyperplasmaCutter.prototype as Any).defensiveType = null;
-    (HyperplasmaCutter.prototype as Any).defensiveSystem = false;
+    HyperplasmaCutter.prototype.defensiveSystem = false;
     /* --------------------------------------------------------------------------
      * Manual interception (TRIAD_ADVANCED_FEATURES_PLAN.md §2, ruling H2)
      * "Just 5% per die added with a click": with the cutter selected in the Firing
@@ -866,7 +866,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
      * The flag keeps the cutter off weaponManager's generic one-order-per-gun path,
      * which would neither charge the pool nor price the order by its dice.
      * ------------------------------------------------------------------------ */
-    (HyperplasmaCutter.prototype as Any).usesCustomInterceptAllocation = true;
+    HyperplasmaCutter.prototype.usesCustomInterceptAllocation = true;
     legacyPrototype(HyperplasmaCutter, ['constructor', 'defensiveType', 'defensiveSystem', 'isSustainedPrimary', 'isSustainedThisTurn', 'getEligibleCutters', 'getRemainingDice', 'getPoolCutters', 'getShipPoolRemaining', 'getDefensiveDice', 'getShipRemainingDice', 'initializationUpdate', 'doMultipleFireOrders', 'declareSustainedShot', 'continueSustainedShot', 'checkSelfInterceptSystem', 'doMultipleSelfIntercept', 'addSelfInterceptOrders', 'usesCustomInterceptAllocation', 'getInterceptPoolKey', 'canDeclareManualIntercept', 'declareManualIntercept', 'getIncomingDisplayName', 'getIncomingDiceText', 'checkFinished']);
 
     /* =============================================================================
