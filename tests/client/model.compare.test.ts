@@ -2,11 +2,11 @@
  * Legacy vs TS: client/model/ship.js, shipSystem.js and systemFactory.js (window.Ship,
  * cpdApplyShieldAdaptation, ShipSystem, Fighter, SuperHeavyFighter, Weapon, Ballistic, SystemFactory).
  *
- * Both worlds also run the REAL still-legacy subclass files on top (baseSystems.js, defensive.js,
- * laser.js, antimatter.js): they build their prototypes from the model's constructors while loading
- * and call `Weapon.call(this, …)`, so ships and systems are built through the real chain, as on the page.
- * The legacy world is a vm sandbox; the TS world is the test's own global (loadPortedFiles, then the
- * same legacy subclass files run as classic scripts with vm.runInThisContext).
+ * Both worlds also load the REAL subclass files on top (baseSystems, defensive, laser, antimatter), each
+ * world its own twin: legacy subclasses `Weapon.call(this, …)`, the TS ones (ES classes since classes
+ * batch 14, which can't be `.call`ed) extend the TS bases; so ships and systems are built through the
+ * real chain, as on each page. The legacy world is a vm sandbox; the TS world is the test's own global
+ * (loadPortedFiles).
  *
  * Still-legacy collaborators are stubs built per world from the same answers: shipManager is a recorder
  * (every call logged by path), mathlib a logging stub (headings answered from fixture fields, arc maths
@@ -15,7 +15,6 @@
  * all match.
  */
 import fs from 'node:fs';
-import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
 import { mathlib as tsMathlib } from '../../source/public/client-ts/mathlib';
@@ -343,8 +342,6 @@ function makeGlobals(log: unknown[], fx: ReturnType<typeof makeFixture>) {
     return { mathlib, gamedata, nebula, shipManager, staticShips: fx.staticShips };
 }
 
-const SUBCLASS_SOURCES = SUBCLASSES.map((f) => [f, fs.readFileSync(`${PUBLIC_DIR}/${f}`, 'utf8')] as const);
-
 function legacyWorld(globals: Record<string, unknown>): LegacyWorld {
     const g = { ...globals };
     for (const k of Object.keys(g)) if (g[k] === undefined) delete g[k];
@@ -355,8 +352,7 @@ function tsWorld(globals: Record<string, unknown>): LegacyWorld {
     const w = window as Any;
     for (const k of ['nebula', 'staticShips', 'staticFighter']) delete w[k];
     for (const [k, v] of Object.entries(globals)) if (v !== undefined) w[k] = v;
-    loadPortedFiles(MODEL, window);
-    for (const [file, src] of SUBCLASS_SOURCES) vm.runInThisContext(src, { filename: file });
+    loadPortedFiles([...MODEL, ...SUBCLASSES], window);
     return w;
 }
 

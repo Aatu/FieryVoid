@@ -160,7 +160,7 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
     legacyPrototype(CustomLtPhaseDisruptor, ['constructor']);
 
     const CustomPhaseSweeper: Any = function CustomLtPhaseDisruptor(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
+        window.Weapon.init(this, json, ship);
     };
     CustomPhaseSweeper.prototype = Object.create(target.Weapon.prototype);
     CustomPhaseSweeper.prototype.constructor = CustomPhaseSweeper;

@@ -300,7 +300,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
     legacyPrototype(EWSovereignLaser, ['constructor']);
 
     const EWPulseTorpedo: Any = function  EWPulseTorpedo(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
+        window.Weapon.init(this, json, ship);
     };
     EWPulseTorpedo.prototype = Object.create(target.Weapon.prototype);
 

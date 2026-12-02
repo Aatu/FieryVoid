@@ -200,7 +200,9 @@ it('every published global has the same name / constructor name as the legacy on
 // unported legacy file still calls it that way (Animation, ParticleAnimation...).
 it('no remaining legacy file .call()s or .apply()s a ported constructor that became an ES class', async () => {
     const portedPaths = new Set((Object.keys(PAGES) as Page[]).flatMap((page) => Object.keys(pageFiles(page))));
-    const remaining = allLegacyClientFiles().filter((file) => !portedPaths.has(path.relative(PUBLIC_DIR, file)));
+    // Only files some page really loads: game.php comments out dualWeapon.js/duoWeapon.js (they still Weapon.call).
+    const live = new Set((Object.keys(PAGES) as Page[]).flatMap((page) => scriptSources(PAGES[page])));
+    const remaining = allLegacyClientFiles().filter((file) => !portedPaths.has(path.relative(PUBLIC_DIR, file)) && live.has(path.relative(PUBLIC_DIR, file)));
     const { loadPortedFiles } = await import('../../source/public/client-ts/publish');
     window.THREE = createFakeRenderer().THREE;
     window.AssetManager = LOAD_STUBS.AssetManager;

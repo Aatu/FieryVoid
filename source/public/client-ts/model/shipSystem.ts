@@ -1,12 +1,14 @@
 // Port of client/model/shipSystem.js (published as window.ShipSystem, Fighter, SuperHeavyFighter, Weapon and
 // Ballistic, game and lobby).
 //
-// ES CLASSES BEHIND PLAIN-FUNCTION GLOBALS (classes pilot A, 2026-12-02). The methods live in class bodies, so they
-// get a real `this` type. The still-legacy system and weapon files (baseSystems.js, defensive.js, model/weapon/*.js:
-// hundreds of classes) subclass the globals the old way, `Object.create(Weapon.prototype)` and
-// `Weapon.call(this, json, ship)`, and an ES class throws when called without `new`; so each global stays a plain
-// constructor function sharing its class's prototype (see bridge() below). Methods stay enumerable, in the legacy
-// order (legacyPrototype); unlike the legacy anonymous functions they carry their own names.
+// ES CLASSES (classes pilot A, 2026-12-02; the plain-function bridge removed in classes batch 14). The published
+// globals are the classes themselves and every ported subclass `extends` them. Methods stay enumerable, in the legacy
+// order (legacyPrototype); unlike the legacy anonymous functions they carry their own names. Fighter and
+// SuperHeavyFighter never ran the ShipSystem constructor in legacy, so they are base classes whose PROTOTYPE is linked
+// to ShipSystem.prototype (instanceof unchanged, no ShipSystem construction, no inherited statics - as legacy).
+// Three weapon globals stay functions (Ammo, EWPulseTorpedo, CustomPhaseSweeper) and run the Weapon construction on
+// their own `this` with Weapon.init(this, json, ship): same steps on the same object, so the own-key order (Ammo's
+// fields first) stays legacy's; Reflect.construct would build a new object and lose it.
 //
 // createShipSystemClasses() runs the legacy file's top level, so each load (and each test world) gets its own
 // constructors and prototypes. The client globals the code names (ShipSystem, Weapon, SystemFactory, mathlib,
@@ -40,19 +42,19 @@ export interface Fighter extends FighterData, ShipSystemMethods {
 
 export interface ShipSystemConstructor {
     new (json: Any, ship: Ship): ShipSystem;
-    (this: ShipSystem, json: Any, ship: Ship): void;
     prototype: ShipSystem;
 }
 
 export interface FighterConstructor {
     new (json: Any, staticFighter: Any, ship: Ship): Fighter;
-    (this: Fighter, json: Any, staticFighter: Any, ship: Ship): void;
     prototype: Fighter;
 }
 
 export interface WeaponConstructor {
     new (json: Any, ship: Ship): Weapon;
-    (this: Weapon, json: Any, ship: Ship): void;
+    /** Runs the Weapon construction (ShipSystem's, then Weapon's) on an existing object: for the three weapon
+     *  globals that stay constructor functions (Ammo, EWPulseTorpedo, CustomPhaseSweeper). */
+    init(self: Any, json: Any, ship: Ship): void;
     prototype: Weapon;
 }
 
@@ -64,23 +66,9 @@ export interface ShipSystemClasses {
     Ballistic: WeaponConstructor;
 }
 
-/**
- * THE BRIDGE: each published global stays a plain constructor function (so the still-legacy subclass files can
- * `X.call(this, json, ship)` and `Object.create(X.prototype)`), and gets its class's prototype as its own:
- * `X.prototype === XClass.prototype`, whose `constructor` is X, so instanceof and the prototype chain are unchanged.
- * The class bodies hold the methods (with a real `this`); the bridge function holds the constructor body.
- * Methods stay ENUMERABLE, in the legacy order (legacyPrototype): the lobby copies blueprint systems with
- * `jQuery.extend(true, {}, system)` (gamelobby.getShipByType), which copies only enumerable properties, inherited
- * ones included, onto a plain object - non-enumerable methods would leave that copy without them.
- */
-function bridge(fn: { prototype: object }, cls: { prototype: object }, order: readonly string[]): void {
-    fn.prototype = cls.prototype;
-    (cls.prototype as { constructor: unknown }).constructor = fn;
-    legacyPrototype(cls, ['constructor', ...order]);
-}
-
 export function createShipSystemClasses(): ShipSystemClasses {
-    const ShipSystem = function ShipSystem(this: ShipSystem, json: Any, ship: Ship) {
+    // The ShipSystem construction, on an existing object (the class constructor and Weapon.init).
+    const initShipSystem = function (this: ShipSystem, json: Any, ship: Ship) {
         this.ship = ship;
 
         for (let i in json) {
@@ -99,13 +87,17 @@ export function createShipSystemClasses(): ShipSystemClasses {
         if (this.critRollMod === undefined) this.critRollMod = 0;
         if (this.destroyed === undefined) this.destroyed = false;
         if (this.individualNotesTransfer === undefined) this.individualNotesTransfer = "";
-    } as unknown as ShipSystemConstructor;
+    };
 
     // The methods, with a real `this`; the data fields come from each instance (the interface merged below).
-    interface ShipSystemClass extends ShipSystemData, ShipSystemMethods {
+    interface ShipSystem extends ShipSystemData, ShipSystemMethods {
         ship: Ship;
     }
-    class ShipSystemClass {
+    class ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            initShipSystem.call(this, json, ship);
+        }
+
         initBoostableInfo() {
             return this;
         }
@@ -206,15 +198,16 @@ export function createShipSystemClasses(): ShipSystemClasses {
             if (typeof this.afterDraftRestore === 'function') this.afterDraftRestore(phase);
         }
     }
-    ShipSystemClass.prototype.draftStateKeys = null;
-    ShipSystemClass.prototype.draftStatePhases = null;
-    bridge(ShipSystem, ShipSystemClass, [
+    ShipSystem.prototype.draftStateKeys = null;
+    ShipSystem.prototype.draftStatePhases = null;
+    legacyPrototype(ShipSystem, [
+        'constructor',
         'initBoostableInfo', 'initializationUpdate', 'hasMaxBoost', 'onBoostIncrease', 'onBoostDecrease', 'doMultipleFireOrders',
         'doMultipleSelfIntercept', 'checkSelfInterceptSystem', 'canActivate', 'canDeactivate', 'isScanner', 'isSpecialAbilityActive',
         'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'getDraftState', 'applyDraftState'
     ]);
 
-    const Fighter = function Fighter(this: Fighter, json: Any, staticFighter: Any, ship: Ship) {
+    const initFighter = function (this: Fighter, json: Any, staticFighter: Any, ship: Ship) {
 
         Object.keys(staticFighter).forEach(function (this: ShipSystem, key: string) {
             //this[key] = staticFighter[key];	//Old method that didn't slice arrays - DK 11.1.26
@@ -232,17 +225,23 @@ export function createShipSystemClasses(): ShipSystemClasses {
                 (this as Any)[i] = json[i];
             }
         }
-    } as unknown as FighterConstructor;
+    };
 
     // The subclasses extend their base at run time, but take their instance type from their own data interface
     // (WeaponData, FighterData), which narrows fields ShipSystemData leaves optional: hence the `as` on the base.
-    interface FighterClass extends FighterData, ShipSystemMethods {
+    // Legacy Fighter never runs the ShipSystem constructor: a base class with its prototype linked to ShipSystem's.
+    interface Fighter extends FighterData, ShipSystemMethods {
         ship: Ship;
     }
-    class FighterClass extends (ShipSystemClass as new () => object) {}
-    bridge(Fighter, FighterClass, []);
+    class Fighter {
+        constructor(json: Any, staticFighter: Any, ship: Ship) {
+            initFighter.call(this, json, staticFighter, ship);
+        }
+    }
+    Object.setPrototypeOf(Fighter.prototype, ShipSystem.prototype);
+    legacyPrototype(Fighter, ['constructor']);
 
-    const SuperHeavyFighter = function SuperHeavyFighter(this: Fighter, json: Any, ship: Ship) {
+    const initSuperHeavyFighter = function (this: Fighter, json: Any, ship: Ship) {
         // Legacy reads an undeclared `staticFighter` here (no such parameter): a ReferenceError unless some
         // global of that name exists. Kept as is (TYPESCRIPT_CLIENT_REFACTOR.md).
         const staticFighter = legacyBareGlobal('staticFighter') as Any;
@@ -262,17 +261,21 @@ export function createShipSystemClasses(): ShipSystemClasses {
                 (this as Any)[i] = json[i];
             }
         }
-    } as unknown as FighterConstructor;
+    };
 
-    interface SuperHeavyFighterClass extends FighterData, ShipSystemMethods {
+    interface SuperHeavyFighter extends FighterData, ShipSystemMethods {
         ship: Ship;
     }
-    class SuperHeavyFighterClass extends (ShipSystemClass as new () => object) {} // a ShipSystem, not a Fighter (as legacy)
-    bridge(SuperHeavyFighter, SuperHeavyFighterClass, []);
+    class SuperHeavyFighter {
+        constructor(json: Any, ship: Ship) {
+            initSuperHeavyFighter.call(this, json, ship);
+        }
+    }
+    Object.setPrototypeOf(SuperHeavyFighter.prototype, ShipSystem.prototype); // a ShipSystem, not a Fighter (as legacy)
+    legacyPrototype(SuperHeavyFighter, ['constructor']);
 
-    const Weapon = function Weapon(this: Weapon, json: Any, ship: Ship) {
-        window.ShipSystem.call(this, json, ship);
-
+    // Weapon's own construction steps, after ShipSystem's (the class constructor and Weapon.init).
+    const initWeapon = function (this: Weapon) {
         // Optimization #2: Server omits zero/empty weapon properties.
         // Ensure safe defaults for properties that may not be sent.
         if (this.turnsloadedArray === undefined) this.turnsloadedArray = [];
@@ -300,12 +303,24 @@ export function createShipSystemClasses(): ShipSystemClasses {
            `data` by now (SystemFactory.createSystemFromJson), so the tooltip lines it rewrites stay its own. */
         if (this.checkAmmoMagazine && this.firingModes && this.data) this.updateFiringModeData();
 
-    } as unknown as WeaponConstructor;
+    };
 
-    interface WeaponClass extends WeaponData, ShipSystemMethods, WeaponMethods {
+    interface Weapon extends WeaponData, ShipSystemMethods, WeaponMethods {
         ship: Ship;
     }
-    class WeaponClass extends (ShipSystemClass as new () => object) {
+    class Weapon extends (ShipSystem as unknown as new (json: Any, ship: Ship) => object) {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+            initWeapon.call(this);
+        }
+
+        /** The Weapon construction on an existing object (legacy `Weapon.call(this, json, ship)`), for the three
+         *  weapon globals that stay constructor functions. Non-enumerable, like any class static. */
+        static init(self: Any, json: Any, ship: Ship): void {
+            initShipSystem.call(self, json, ship);
+            initWeapon.call(self);
+        }
+
 
         getAmmo(fireOrder: FireOrder) {
             return null;
@@ -587,19 +602,26 @@ export function createShipSystemClasses(): ShipSystemClasses {
         }
 
     }
-    bridge(Weapon, WeaponClass, [
+    legacyPrototype(Weapon, [
+        'constructor',
         'getAmmo', 'getModeNameForEnemy', 'getFiringModeDisplayName', 'translateFCtoD100txt', 'changeFiringMode', 'setFiringMode',
         'updateFiringModeData', 'getTurnsloaded', 'getInterceptRating', 'checkFinished', 'shieldInteractionDefense',
         'removeMultiModeSplit', 'removeAllMultiModeSplit', 'recalculateForIntercept', 'checkForWastedShots', 'getDeclaredArea',
         'getAnimationColourCss'
     ]);
 
-    const Ballistic = function Ballistic(this: Weapon, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    } as unknown as WeaponConstructor;
+    class Ballistic extends Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(Ballistic, ['constructor']);
 
-    class BallisticClass extends WeaponClass {}
-    bridge(Ballistic, BallisticClass, []);
-
-    return { ShipSystem, Fighter, SuperHeavyFighter, Weapon, Ballistic };
+    return {
+        ShipSystem: ShipSystem as unknown as ShipSystemConstructor,
+        Fighter: Fighter as unknown as FighterConstructor,
+        SuperHeavyFighter: SuperHeavyFighter as unknown as FighterConstructor,
+        Weapon: Weapon as unknown as WeaponConstructor,
+        Ballistic: Ballistic as unknown as WeaponConstructor
+    };
 }

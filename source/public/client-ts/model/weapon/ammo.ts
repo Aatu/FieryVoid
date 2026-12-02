@@ -16,13 +16,13 @@ export function createAmmoClasses(target: Window): Record<string, Any> {
     // which a class can't (no `this` before super). Setting them after super only where the JSON lacked them would
     // give the same values (damage too: ShipSystem's `[]` default only applies to an undefined damage, so legacy keeps
     // 0), but not the same own-key order (legacy: range, hitChanceMod, damage first, before ship and the JSON keys),
-    // which for...in over a system shows. So it needs a callable Weapon (row 21: keep a bridge for it, or Reflect.construct).
+    // which for...in over a system shows. So it runs the Weapon construction on its own `this` with Weapon.init (classes batch 14).
     const Ammo: Any = function Ammo(this: Any, json: Any, ship: Ship) {
         this.range = 0;
         this.hitChanceMod = 0;
         this.damage = 0;
 
-        window.Weapon.call(this, json, ship);
+        window.Weapon.init(this, json, ship);
     };
     Ammo.prototype = Object.create(target.Weapon.prototype);
     Ammo.prototype.constructor = Ammo;

@@ -40,8 +40,9 @@ export function outcome(fn: () => unknown): Outcome {
     } catch (error) {
         const e = error as { name?: string; message?: string };
         // Vitest rewrites imported names in TS code (`mathlib` -> `__vite_ssr_import_1__.mathlib`),
-        // and V8 quotes the expression in "x is not a function" messages. Strip the rewrite.
-        const message = String(e.message).replace(/__vite_ssr_import_\d+__\./g, '');
+        // and V8 quotes the expression in "x is not a function" messages. Strip the rewrite. Likewise the TS
+        // code names legacy's bare globals through `window.` (`window.gamedata.isMyShip is not a function`).
+        const message = String(e.message).replace(/__vite_ssr_import_\d+__\./g, '').replace(/\bwindow\./g, '');
         return { threw: `${e.name}: ${message}` };
     }
 }
