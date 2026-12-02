@@ -993,8 +993,8 @@ export function createSelectFromShips(): HexPickerConstructor {
                                     }
                                 }
                             } else if (window.confirm
-                                && typeof (window.confirm as Any).hangarDeployDockCarrierPicker === 'function') { // confirm's deploy-dock pickers are not on its type yet (confirm is typed when touched)
-                                (window.confirm as Any).hangarDeployDockCarrierPicker(flight, eligibleCarriers);
+                                && typeof window.confirm.hangarDeployDockCarrierPicker === 'function') {
+                                window.confirm.hangarDeployDockCarrierPicker(flight, eligibleCarriers);
                             }
                             this.destroy();
                         }.bind(this)
@@ -1041,8 +1041,8 @@ export function createSelectFromShips(): HexPickerConstructor {
                                     }
                                 }
                             } else if (window.confirm
-                                && typeof (window.confirm as Any).lcvDeployDockCarrierPicker === 'function') { // confirm's deploy-dock pickers are not on its type yet (confirm is typed when touched)
-                                (window.confirm as Any).lcvDeployDockCarrierPicker(selLcv, lcvCarriers);
+                                && typeof window.confirm.lcvDeployDockCarrierPicker === 'function') {
+                                window.confirm.lcvDeployDockCarrierPicker(selLcv, lcvCarriers);
                             }
                             this.destroy();
                         }.bind(this)
@@ -1076,8 +1076,8 @@ export function createSelectFromShips(): HexPickerConstructor {
                                     }
                                 }
                             } else if (window.confirm
-                                && typeof (window.confirm as Any).bayShipDeployDockCarrierPicker === 'function') { // confirm's deploy-dock pickers are not on its type yet (confirm is typed when touched)
-                                (window.confirm as Any).bayShipDeployDockCarrierPicker(selBayShip, bayCarriers);
+                                && typeof window.confirm.bayShipDeployDockCarrierPicker === 'function') {
+                                window.confirm.bayShipDeployDockCarrierPicker(selBayShip, bayCarriers);
                             }
                             this.destroy();
                         }.bind(this)

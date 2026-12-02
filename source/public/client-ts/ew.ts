@@ -282,7 +282,7 @@ return {
                 for (let unit = 0; unit < steps[i]; unit++) {
                     let path = window.ew.elintFindPath(i, reach, flow, capacity, used);
                     if (!path) { carried = false; break; }
-                    for (let m = 0; m < path.moves.length; m++) flow[path.moves[m][0]][path.moves[m][1]] += path.moves[m][2];
+                    for (const move of path.moves) flow[move[0]][move[1]] += move[2];
                     used[path.free] += 1;
                 }
                 if (!carried) { flow = flowBefore; used = usedBefore; break; }
@@ -294,7 +294,7 @@ return {
     //breadth-first from row `start` over the sinks; a full sink hands the search on to the rows drawing on it
     elintFindPath: function elintFindPath(start: number, reach: Any, flow: Any, capacity: Any, used: Any) { // Any: the same dense tables as elintMaxFlow (flow number[][], used number[]), read by in-range index
         let parent: Any = {}; //sink -> [previous sink or -1, the row that moves a point onto this sink]
-        let queue: Any[] = [];
+        let queue: number[] = []; //sinks to visit
         let k;
         for (k = 0; k < reach[start].length; k++) {
             if (parent[reach[start][k]] !== undefined) continue;
@@ -302,9 +302,9 @@ return {
             queue.push(reach[start][k]);
         }
         while (queue.length) {
-            let sink = queue.shift();
+            let sink = queue.shift() as number; //the loop runs only while the queue is non-empty
             if (used[sink] < capacity[sink]) {
-                let moves: Any[] = [];
+                let moves: Array<[number, number, number]> = []; //[row, sink, +1 or -1]
                 let at = sink;
                 while (at !== -1) {
                     let prev = parent[at][0], row = parent[at][1];

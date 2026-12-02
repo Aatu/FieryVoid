@@ -164,6 +164,9 @@ declare global {
         const shadowFighterBomb: ConfirmDialogs['shadowFighterBomb'];
         const fleetDialogShell: ConfirmDialogs['fleetDialogShell'];
         const hangarDeployDock: ConfirmDialogs['hangarDeployDock'];
+        const hangarDeployDockCarrierPicker: ConfirmDialogs['hangarDeployDockCarrierPicker'];
+        const lcvDeployDockCarrierPicker: ConfirmDialogs['lcvDeployDockCarrierPicker'];
+        const bayShipDeployDockCarrierPicker: ConfirmDialogs['bayShipDeployDockCarrierPicker'];
         const lcvLaunch: ConfirmDialogs['lcvLaunch'];
         const hangarLaunch: ConfirmDialogs['hangarLaunch'];
         const lcvDock: ConfirmDialogs['lcvDock'];
