@@ -1,3 +1,4 @@
+import type { WeaponData } from '../../types/system';
 import type { Ship } from '../ship';
 import { legacyPrototype } from '../../legacyCompat';
 // Port of client/model/weapon/ammo.js (ammunition-firing weapons; game and lobby). Every global the legacy file defined is
@@ -17,7 +18,7 @@ export function createAmmoClasses(target: Window): Record<string, Any> {
     // give the same values (damage too: ShipSystem's `[]` default only applies to an undefined damage, so legacy keeps
     // 0), but not the same own-key order (legacy: range, hitChanceMod, damage first, before ship and the JSON keys),
     // which for...in over a system shows. So it runs the Weapon construction on its own `this` with Weapon.init (classes batch 14).
-    const Ammo: Any = function Ammo(this: Any, json: Any, ship: Ship) {
+    const Ammo: Any = function Ammo(this: Any, json: WeaponData, ship: Ship) {
         this.range = 0;
         this.hitChanceMod = 0;
         this.damage = 0;
@@ -50,7 +51,7 @@ export function createAmmoClasses(target: Window): Record<string, Any> {
     legacyPrototype(BasicMissile, ['constructor']);
 
     class MissileFB extends Ammo {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
             this.range = 10;
             this.hitChanceMod = 0;
@@ -60,7 +61,7 @@ export function createAmmoClasses(target: Window): Record<string, Any> {
     legacyPrototype(MissileFB, ['constructor']);
 
     class MissileFY extends Ammo {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
             this.range = 8;
             this.hitChanceMod = 0;
@@ -70,7 +71,7 @@ export function createAmmoClasses(target: Window): Record<string, Any> {
     legacyPrototype(MissileFY, ['constructor']);
 
     class LightBallisticTorpedo extends Ammo {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
             this.range = 25;
             this.hitChanceMod = 0;
@@ -79,7 +80,7 @@ export function createAmmoClasses(target: Window): Record<string, Any> {
     legacyPrototype(LightBallisticTorpedo, ['constructor']);
 
     class LightIonTorpedo extends Ammo {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
             this.range = 20;
             this.hitChanceMod = 0;

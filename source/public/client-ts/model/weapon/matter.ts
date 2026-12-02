@@ -1,3 +1,4 @@
+import type { WeaponData } from '../../types/system';
 import { valuesOf } from '../accessors';
 import { legacyPrototype } from '../../legacyCompat';
 import type { Ship } from '../ship';
@@ -14,140 +15,140 @@ type Any = any;
 export function createMatterClasses(target: Window): Record<string, Any> {
 
     class Matter extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(Matter, ['constructor']);
 
     class MatterCannon extends Matter {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(MatterCannon, ['constructor']);
 
     class HeavyRailGun extends Matter {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(HeavyRailGun, ['constructor']);
 
     class RailGun extends Matter {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(RailGun, ['constructor']);
 
     class LightRailGun extends Matter {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LightRailGun, ['constructor']);
 
     class MassDriver extends Matter {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(MassDriver, ['constructor']);
 
     class GaussCannon extends Matter {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(GaussCannon, ['constructor']);
 
     class HeavyGaussCannon extends Matter {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(HeavyGaussCannon, ['constructor']);
 
     class RapidGatling extends Matter {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(RapidGatling, ['constructor']);
 
     class PairedGatlingGun extends Matter {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(PairedGatlingGun, ['constructor']);
 
     class LtGatlingGun extends Matter {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LtGatlingGun, ['constructor']);
 
     class MatterGun extends Matter {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(MatterGun, ['constructor']);
 
     class GromeFlakCannon extends Matter {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(GromeFlakCannon, ['constructor']);
 
     class SlugCannon extends Matter {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(SlugCannon, ['constructor']);
 
     class SingleSlugCannon extends Matter {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(SingleSlugCannon, ['constructor']);
 
     class UnreliableMatterCannon extends Matter {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(UnreliableMatterCannon, ['constructor']);
 
     class UltraMatterCannon extends Matter {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(UltraMatterCannon, ['constructor']);
 
     class SniperCannon extends Matter {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(SniperCannon, ['constructor']);
 
     class GlancingRam extends Matter {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(GlancingRam, ['constructor']);
 
     class WarriorRam extends Matter {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -156,7 +157,7 @@ export function createMatterClasses(target: Window): Record<string, Any> {
     // GTS_Triad
     class MatterBolt extends Matter {
         declare outputDisplay: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 

@@ -9,6 +9,7 @@
 // Weapon; tests/client/classParents.test.ts). Base classes are read from the loader target while
 // loading, other client globals from window at call time, same-file classes as local bindings. `super()` calls
 // target.Weapon where the old body called window.Weapon (the same object on the page).
+import type { WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
@@ -20,77 +21,77 @@ type Any = any;
 export function createPulseClasses(target: Window): Record<string, Any> {
 
     class Pulse extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(Pulse, ['constructor']);
 
     class EnergyPulsar extends Pulse {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EnergyPulsar, ['constructor']);
 
     class ScatterPulsar extends Pulse {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(ScatterPulsar, ['constructor']);
 
     class ScatterPulsarFtr extends Pulse {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(ScatterPulsarFtr, ['constructor']);
 
     class QuadPulsar extends Pulse {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(QuadPulsar, ['constructor']);
 
     class LightPulse extends Pulse {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LightPulse, ['constructor']);
 
     class MediumPulse extends Pulse {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(MediumPulse, ['constructor']);
 
     class HeavyPulse extends Pulse {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(HeavyPulse, ['constructor']);
 
     class MolecularPulsar extends Pulse {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(MolecularPulsar, ['constructor']);
 
     class GatlingPulseCannon extends Pulse {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(GatlingPulseCannon, ['constructor']);
 
     class PointPulsar extends Pulse {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -220,42 +221,42 @@ export function createPulseClasses(target: Window): Record<string, Any> {
     legacyPrototype(PointPulsar, ['constructor', 'initializationUpdate', 'checkFinished', 'doMultipleFireOrders', 'calculateSpecialHitChanceMod', 'checkSelfInterceptSystem', 'getInterceptOrderMode', 'doMultipleSelfIntercept']);
 
     class PairedLightBoltCannon extends target.Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship); // legacy calls Pulse here (same constructor, classParents.test.ts)
         }
     }
     legacyPrototype(PairedLightBoltCannon, ['constructor']);
 
     class ScatterGun extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(ScatterGun, ['constructor']);
 
     class LightScattergun extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LightScattergun, ['constructor']);
 
     class LtBlastCannon extends Pulse {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LtBlastCannon, ['constructor']);
 
     class MedBlastCannon extends Pulse {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(MedBlastCannon, ['constructor']);
 
     class HvyBlastCannon extends Pulse {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -263,7 +264,7 @@ export function createPulseClasses(target: Window): Record<string, Any> {
 
 
     class PulseAccelerator extends Pulse {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -271,7 +272,7 @@ export function createPulseClasses(target: Window): Record<string, Any> {
 
 
     class PhasingPulseCannon extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -285,28 +286,28 @@ export function createPulseClasses(target: Window): Record<string, Any> {
     legacyPrototype(PhasingPulseCannon, ['constructor', 'shieldInteractionDefense']);
 
     class PhasingPulseCannonH extends PhasingPulseCannon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(PhasingPulseCannonH, ['constructor']);
 
     class UltraPulseCannon extends Pulse {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(UltraPulseCannon, ['constructor']);
 
     class TriopticPulsar extends Pulse {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TriopticPulsar, ['constructor']);
 
     class VolleyLaser extends Pulse {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -346,7 +347,7 @@ export function createPulseClasses(target: Window): Record<string, Any> {
     class ChromaticPulseDriver extends Pulse {
         declare static MODE_PULSE: Any;
         declare static MODE_SCANNING: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }

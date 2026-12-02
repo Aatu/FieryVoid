@@ -5,6 +5,7 @@
 // is the factory body. Constructor functions, NOT classes, with assigned (enumerable) prototype methods: later legacy
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
+import type { WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem, Weapon } from '../shipSystem';
@@ -15,14 +16,14 @@ type Any = any;
 
 export function createCustomEscalationClasses(target: Window): Record<string, Any> {
     class EWRocketLauncher extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWRocketLauncher, ['constructor']);
 
     class EWDualRocketLauncher extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -35,182 +36,182 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
     //EWGraviticTractingRod.prototype.constructor =  EWGraviticTractingRod;
 
     class EWTwinLaserCannon extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWTwinLaserCannon, ['constructor']);
 
     class EWHeavyPointPlasmaGun extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWHeavyPointPlasmaGun, ['constructor']);
 
     class EWParticleGun extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWParticleGun, ['constructor']);
 
     class EWLightParticleGun extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWLightParticleGun, ['constructor']);
 
     class EWParticleLance extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWParticleLance, ['constructor']);
 
     class EWHeavyRocketLauncher extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWHeavyRocketLauncher, ['constructor']);
 
     class EWRangedHeavyRocketLauncher extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWRangedHeavyRocketLauncher, ['constructor']);
 
     class EWPointPlasmaGun extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWPointPlasmaGun, ['constructor']);
 
     class EWHeavyPlasmaGun extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWHeavyPlasmaGun, ['constructor']);
 
     class EWLightLaserBeam extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWLightLaserBeam, ['constructor']);
 
     class EWOMissileRack extends target.MissileLauncher {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWOMissileRack, ['constructor']);
 
     class EWGatlingLaser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWGatlingLaser, ['constructor']);
 
     class EWHeavyGatlingLaser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWHeavyGatlingLaser, ['constructor']);
 
     class EWPlasmaGun extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWPlasmaGun, ['constructor']);
 
     class EWUltralightPlasmaGun extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWUltralightPlasmaGun, ['constructor']);
 
     class EWParticleMaul extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWParticleMaul, ['constructor']);
 
     class EWGatlingParticleBeam extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWGatlingParticleBeam, ['constructor']);
 
     class EWFighterTorpedoLauncher extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWFighterTorpedoLauncher, ['constructor']);
 
     class EWLightPlasmaMine extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWLightPlasmaMine, ['constructor']);
 
     class EWPlasmaMine extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWPlasmaMine, ['constructor']);
 
     class EWRangedRocketLauncher extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWRangedRocketLauncher, ['constructor']);
 
     class EWRangedDualRocketLauncher extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWRangedDualRocketLauncher, ['constructor']);
 
     class EWLightGaussCannon extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWLightGaussCannon, ['constructor']);
 
     class EWPlasmaArc extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWPlasmaArc, ['constructor']);
 
     class EWElectronPolarizer extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWElectronPolarizer, ['constructor']);
 
     class EWEMTorpedo extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -223,103 +224,103 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
     legacyPrototype(EWEMTorpedo, ['constructor', 'calculateSpecialRangePenalty']);
 
     class EWEarlyRailgun extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWEarlyRailgun, ['constructor']);
 
     class EWRangedDualHeavyRocketLauncher extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWRangedDualHeavyRocketLauncher, ['constructor']);
 
     class EWDefenseLaser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWDefenseLaser, ['constructor']);
 
     class EWDefenseLaser2 extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWDefenseLaser2, ['constructor']);
 
     class EWNuclearTorpedo extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWNuclearTorpedo, ['constructor']);
 
     class EWNuclearMine extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWNuclearMine, ['constructor']);
 
     class EWRangedNuclearTorpedo extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWRangedNuclearTorpedo, ['constructor']);
 
     class EWLaserBolt extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWLaserBolt, ['constructor']);
 
     class EWDualLaserBolt extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWDualLaserBolt, ['constructor']);
 
     class EWRoyalLaser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWRoyalLaser, ['constructor']);
 
     class EWSovereignLaser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWSovereignLaser, ['constructor']);
 
-    const EWPulseTorpedo: Any = function  EWPulseTorpedo(this: Any, json: Any, ship: Ship) {
+    const EWPulseTorpedo: Any = function  EWPulseTorpedo(this: Any, json: WeaponData, ship: Ship) {
         window.Weapon.init(this, json, ship);
     };
     EWPulseTorpedo.prototype = Object.create(target.Weapon.prototype);
 
     class EWLaserBoltFtr extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWLaserBoltFtr, ['constructor']);
 
     class EWProtoMedLaser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWProtoMedLaser, ['constructor']);
 
     class EWHETLaser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -332,7 +333,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
 
 
     class EWGraviticTractingRod extends target.Gravitic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -484,7 +485,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
     legacyPrototype(EWGraviticTractingRod, ['constructor', 'calculateSpecialHitChanceMod', 'initializationUpdate', 'doMultipleFireOrders', 'doMultipleHexFireOrders', 'validateTargetMoveHex', 'checkFinished']);
 
     class ChoukaMineLauncher extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -506,7 +507,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
     legacyPrototype(ChoukaMineLauncher, ['constructor', 'multiModeHexIcon', 'initializationUpdate', 'getModeNameForEnemy']);
 
     class EWFlakBattery extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -523,14 +524,14 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
     legacyPrototype(EWFlakBattery, ['constructor', 'initializationUpdate']);
 
     class EWEMLaser extends target.Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EWEMLaser, ['constructor']);
 
     class EWHvyEMLaser extends target.Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }

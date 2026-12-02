@@ -1,3 +1,4 @@
+import type { WeaponData } from '../../types/system';
 import type { Ship } from '../ship';
 import { legacyPrototype } from '../../legacyCompat';
 // Port of client/model/weapon/ammoWeapons.js (direct-fire ammunition weapons; game and lobby). Every global the legacy file defined is
@@ -13,28 +14,28 @@ type Any = any;
 export function createAmmoWeaponsClasses(target: Window): Record<string, Any> {
 
     class DirectWeaponAmmo extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(DirectWeaponAmmo, ['constructor']);
 
     class AmmoHeavyRailGun extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(AmmoHeavyRailGun, ['constructor']);
 
     class AmmoMediumRailGun extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(AmmoMediumRailGun, ['constructor']);
 
     class AmmoLightRailGun extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }

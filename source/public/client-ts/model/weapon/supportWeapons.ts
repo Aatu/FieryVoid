@@ -5,6 +5,7 @@
 // is the factory body. Constructor functions, NOT classes, with assigned (enumerable) prototype methods: later legacy
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
+import type { WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
@@ -18,7 +19,7 @@ type Any = any;
 export function createSupportWeaponsClasses(target: Window): Record<string, Any> {
 
     class AbbaiShieldProjector extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
             this.defensiveType = "Shield";    
         }
@@ -37,7 +38,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     class ShieldReinforcement extends target.Weapon {
         declare outputDisplay: Any;
         declare individualNotesTransfer: Any; // TYPE-ODDITY: an array here, a string on ShipSystem
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -165,7 +166,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
         declare outputDisplay: Any;
         declare blanketShield: Any;
         declare blanketShade: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -376,7 +377,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
 
 
     class TransverseDrive extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
             this.defensiveType = "Blink"; 	 
         }
@@ -432,7 +433,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
     class GraviticAugmenter extends target.Weapon {
         declare rotationDirection: Any; // set by the React menu
         declare rotationAmount: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -619,7 +620,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
 
     // GTS_Triad
     class FlareGenerator extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
             this.mode2FiredThisTurn = json.mode2FiredThisTurn ? window.gamedata.turn : -1;
         }

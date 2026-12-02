@@ -5,6 +5,7 @@
 // is the factory body. Constructor functions, NOT classes, with assigned (enumerable) prototype methods: later legacy
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
+import type { WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
@@ -90,42 +91,42 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     }
 
     class Molecular extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(Molecular, ['constructor']);
 
     class FusionCannon extends Molecular {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(FusionCannon, ['constructor']);
 
     class HeavyFusionCannon extends Molecular {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(HeavyFusionCannon, ['constructor']);
 
     class LightfusionCannon extends Molecular {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LightfusionCannon, ['constructor']);
 
     class MolecularDisruptor extends Molecular {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(MolecularDisruptor, ['constructor']);
 
     class SuperHeavyMolecularDisruptor extends Molecular {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -134,35 +135,35 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
 
 
     class LightMolecularDisruptorShip extends Molecular {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LightMolecularDisruptorShip, ['constructor']);
 
     class MolecularPenetrator extends Molecular {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(MolecularPenetrator, ['constructor']);
 
     class DestabilizerBeam extends Molecular {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(DestabilizerBeam, ['constructor']);
 
     class MolecularFlayer extends Molecular {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(MolecularFlayer, ['constructor']);
 
     class FusionAgitator extends Molecular {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -207,21 +208,21 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     legacyPrototype(FusionAgitator, ['constructor', 'hasMaxBoost', 'getMaxBoost', 'initBoostableInfo']);
 
     class EarlyFusionAgitator extends Molecular {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EarlyFusionAgitator, ['constructor']);
 
     class FusionCutter extends Molecular {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(FusionCutter, ['constructor']);
 
     class FtrPolarityCannon extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -252,7 +253,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     class MolecularSlicerBeamL extends target.Weapon {
         declare handlingInput: Any;
         declare slicerPools: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -729,7 +730,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     legacyPrototype(MolecularSlicerBeamL, ['constructor', 'slicerPools', 'getPools', 'getShotsUsed', 'getOrderSetDamage', 'getSetDamageUsed', 'getRemainingDice', 'getRemainingSetDamage', 'checkForWastedShots', 'initializationUpdate', 'isLegalToFireMode', 'doMultipleFireOrders', 'resolveFireOrder', 'checkSelfInterceptSystem', 'usesCustomInterceptAllocation', 'getSpareInterceptCapacity', 'canDeclareManualIntercept', 'declareManualIntercept', 'doMultipleSelfIntercept', 'addSelfInterceptOrders', 'calculateSpecialHitChanceMod', 'recalculateFireOrders', 'recalculateForIntercept', 'checkFinished']);
 
     class MolecularSlicerBeamM extends MolecularSlicerBeamL {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -742,7 +743,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
 
     class MolecularSlicerBeamH extends MolecularSlicerBeamL {
         declare slicerPools: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -882,14 +883,14 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     legacyPrototype(MolecularSlicerBeamH, ['constructor', 'slicerPools', 'getPools', 'initializationUpdate', 'calculateSpecialHitChanceMod', 'displaysOrdersInOwnMode', 'isLegalToFireMode', 'removeMultiModeSplit', 'removeAllMultiModeSplit']);
 
     class MultiphasedCutterL extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(MultiphasedCutterL, ['constructor']);
 
     class MultiphasedCutter extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 

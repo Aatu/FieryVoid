@@ -5,6 +5,7 @@
 // is the factory body. Constructor functions, NOT classes, with assigned (enumerable) prototype methods: later legacy
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
+import type { WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
@@ -43,168 +44,168 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
     }
 
     class Plasma extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(Plasma, ['constructor']);
 
     class PlasmaAccelerator extends Plasma {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(PlasmaAccelerator, ['constructor']);
 
     class MagGun extends Plasma {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(MagGun, ['constructor']);
 
     class HeavyPlasma extends Plasma {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(HeavyPlasma, ['constructor']);
 
     class MediumPlasma extends Plasma {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(MediumPlasma, ['constructor']);
 
     class LightPlasma extends Plasma {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LightPlasma, ['constructor']);
 
     class PlasmaStream extends Plasma {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(PlasmaStream, ['constructor']);
 
     class PlasmaTorch extends Plasma {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(PlasmaTorch, ['constructor']);
 
     class PairedPlasmaBlaster extends Plasma {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(PairedPlasmaBlaster, ['constructor']);
 
     class PlasmaGun extends Plasma {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(PlasmaGun, ['constructor']);
 
     class RogolonLtPlasmaGun extends Plasma {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(RogolonLtPlasmaGun, ['constructor']);
 
     class RogolonLtPlasmaCannon extends Plasma {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(RogolonLtPlasmaCannon, ['constructor']);
 
     class LightPlasmaAccelerator extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LightPlasmaAccelerator, ['constructor']);
 
     class HeavyPlasmaBolter extends Plasma {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(HeavyPlasmaBolter, ['constructor']);
 
     class MediumPlasmaBolter extends Plasma {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(MediumPlasmaBolter, ['constructor']);
 
     class LightPlasmaBolter extends Plasma {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LightPlasmaBolter, ['constructor']);
 
     class LightPlasmaBolterFighter extends Plasma {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LightPlasmaBolterFighter, ['constructor']);
 
     class DualPlasmaCannon extends Plasma {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(DualPlasmaCannon, ['constructor']);
 
     class MegaPlasma extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(MegaPlasma, ['constructor']);
 
     class PlasmaProjector extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(PlasmaProjector, ['constructor']);
 
     class PlasmaBlast extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(PlasmaBlast, ['constructor']);
 
     class Fuser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(Fuser, ['constructor']);
 
     class RangedFuser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(RangedFuser, ['constructor']);
 
     class DualPlasmaStream extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -212,7 +213,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
 
 
     class PakmaraPlasmaWeb extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -275,7 +276,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
         declare maxDice: Any;
         declare outputDisplay: Any;
         declare handlingInput: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -886,7 +887,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
 
     class HyperplasmaMatrix extends target.Weapon {
         declare fireOrders: Any; // TYPE-ODDITY: holds a hand-built order literal, not a full FireOrder
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -943,21 +944,21 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
     legacyPrototype(HyperplasmaMatrix, ['constructor', 'checkFinished', 'doMultipleFireOrders']);
 
     class PlasmaDriver extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(PlasmaDriver, ['constructor']);
 
     class HyperplasmaStream extends Plasma {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(HyperplasmaStream, ['constructor']);
 
     class FuserArray extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship); // legacy calls Plasma here (same constructor, classParents.test.ts)
         }
 

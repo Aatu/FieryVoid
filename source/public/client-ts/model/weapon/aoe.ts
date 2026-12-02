@@ -1,3 +1,4 @@
+import type { WeaponData } from '../../types/system';
 import type { Ship } from '../ship';
 import { legacyPrototype } from '../../legacyCompat';
 // Port of client/model/weapon/aoe.js (area-of-effect weapons and mines; game and lobby). Every global the legacy file defined is
@@ -13,14 +14,14 @@ type Any = any;
 export function createAoeClasses(target: Window): Record<string, Any> {
 
     class Aoe extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(Aoe, ['constructor']);
 
     class EnergyMine extends Aoe {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -28,7 +29,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
 
 
     class LightEnergyMine extends Aoe {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -38,7 +39,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
     class CaptorMine extends Aoe {
         declare allocatedRanges: Any;
         declare currClass: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         	this.allocatedRanges = Object.assign({}, this.allocatedRanges);
         	this.data = Object.assign({}, this.data);
@@ -230,7 +231,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
     class ProximityMine extends Aoe {
         declare allocatedShipTypes: Any;
         declare currClass: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         	this.allocatedShipTypes = Object.assign({}, this.allocatedShipTypes);
         	this.data = Object.assign({}, this.data);
@@ -408,7 +409,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
     legacyPrototype(ProximityMine, ['constructor', 'initializationUpdate', 'getCurrClass', 'canSet', 'doSet', 'canUnset', 'doUnset', 'refreshData', 'canPropagate', 'setCurrShipType', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'afterDraftRestore']);
 
     class AsteroidSalvo extends Aoe {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -430,7 +431,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
      * maxVariableShots is still kept in step for the generic UI that reads it.
      */
     class EnergyDrainingMine extends Aoe {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         	//Plan trap 6: client system fields are shared BY REFERENCE across same-phpclass instances, and
         	//the store line below is per-instance. Two launchers on one hull would otherwise share a

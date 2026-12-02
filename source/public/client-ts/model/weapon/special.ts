@@ -5,10 +5,12 @@
 // is the factory body. Constructor functions, NOT classes, with assigned (enumerable) prototype methods: later legacy
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
+import type { WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { HexCoord } from '../../types/geometry';
 import type { Offset } from '../hexagon/Offset';
 import type { Ship } from '../ship';
+import type { ShipData } from '../../types/ship';
 import type { Fighter, ShipSystem } from '../shipSystem';
 import type { Weapon } from '../shipSystem';
 import type { FireOrder } from '../../types/entries';
@@ -110,42 +112,42 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     };
 
     class TractorBeam extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TractorBeam, ['constructor']);
 
     class CommDisruptor extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CommDisruptor, ['constructor']);
 
     class CommJammer extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CommJammer, ['constructor']);
 
     class ImpCommJammer extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(ImpCommJammer, ['constructor']);
 
     class SensorSpear extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(SensorSpear, ['constructor']);
 
     class SensorSpike extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -153,14 +155,14 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
 
     class EmBolter extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(EmBolter, ['constructor']);
 
     class SparkField extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -207,21 +209,21 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
 
     class SurgeCannon extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(SurgeCannon, ['constructor']);
 
     class SurgeLaser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(SurgeLaser, ['constructor']);
 
     class LtSurgeBlaster extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -229,7 +231,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
 
     class EmPulsar extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -237,7 +239,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
 
     class ResonanceGenerator extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -245,7 +247,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
 
     class SurgeBlaster extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -253,7 +255,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
 
     class RammingAttack extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -265,21 +267,21 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     legacyPrototype(RammingAttack, ['constructor', 'initializationUpdate']);
 
     class LtEMWaveDisruptor extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LtEMWaveDisruptor, ['constructor']);
 
     class RadCannon extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(RadCannon, ['constructor']);
 
     class IonFieldGenerator extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -287,7 +289,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
 
     class ParticleConcentrator extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -410,7 +412,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
     class VorlonDischargeGun extends target.Weapon {
         declare outputDisplay: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -532,7 +534,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
     class VorlonDischargeCannon extends VorlonDischargeGun {
         declare outputDisplay: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -576,7 +578,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     class VorlonLightningCannon extends target.Weapon {
         declare powerRequiredArray: Any;
         declare outputDisplay: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -606,7 +608,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
 
     class VorlonLtDischargeGun extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -616,7 +618,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     class VorlonLightningGun extends target.Weapon {
         declare powerRequiredArray: Any;
         declare outputDisplay: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -645,7 +647,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     class VorlonLightningGun2 extends target.Weapon {
         declare powerRequiredArray: Any;
         declare outputDisplay: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -678,7 +680,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     class VorlonLightningGunSplit extends target.Weapon {
         declare powerRequiredArray: Any;
         declare outputDisplay: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -862,7 +864,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
     class VorlonDischargePulsar extends target.Weapon {
         declare outputDisplay: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -888,7 +890,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     legacyPrototype(VorlonDischargePulsar, ['constructor', 'initializationUpdate']);
 
     class PsionicConcentrator extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -966,14 +968,14 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     legacyPrototype(PsionicConcentrator, ['constructor', 'initializationUpdate', 'doMultipleFireOrders', 'checkFinished']);
 
     class PsionicConcentratorLight extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(PsionicConcentratorLight, ['constructor']);
 
     class HeavyPsionicLance extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -1023,7 +1025,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     }
     legacyPrototype(HeavyPsionicLance, ['constructor', 'hasMaxBoost', 'getMaxBoost', 'initBoostableInfo']);
     class PsionicLance extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -1070,7 +1072,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     legacyPrototype(PsionicLance, ['constructor', 'hasMaxBoost', 'getMaxBoost', 'initBoostableInfo']);
 
     class PsychicField extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -1117,7 +1119,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     legacyPrototype(PsychicField, ['constructor', 'initBoostableInfo', 'hasMaxBoost', 'getMaxBoost']);
 
     class ProximityLaserLauncher extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -1125,7 +1127,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
     class ProximityLaser extends target.Weapon {
         declare launcher: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -1148,7 +1150,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     legacyPrototype(ProximityLaser, ['constructor', 'getFiringHex']);
 
     class ProximityLaserNew extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -1276,7 +1278,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
     class GromeTargetingArray extends target.Weapon {
         declare outputDisplay: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -1289,7 +1291,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     legacyPrototype(GromeTargetingArray, ['constructor', 'initializationUpdate']);
 
     class PulsarMine extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -1297,7 +1299,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
     class AegisSensorPod extends target.Weapon {
         declare outputDisplay: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -1310,21 +1312,21 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     legacyPrototype(AegisSensorPod, ['constructor', 'initializationUpdate']);
 
     class Marines extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(Marines, ['constructor']);
 
     class ExtraMarines extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(ExtraMarines, ['constructor']);
 
     class SecondSight extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -1378,7 +1380,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     legacyPrototype(SecondSight, ['constructor', 'canActivate', 'doActivate', 'getDeclaredArea']);
 
     class PlanetCrackerBeam extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -1455,7 +1457,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     legacyPrototype(PlanetCrackerBeam, ['constructor', 'canActivate', 'doActivate', 'getDeclaredArea', 'isPosOnSpecialArc']);
 
     class ThoughtWave extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -1511,7 +1513,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
     class GrapplingClaw extends target.Weapon {
         declare hostShipDisplayed: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -1536,7 +1538,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     // ships, so no behaviour override is needed here. The actual fighter burst is
     // resolved server-side (ShadowFighterBomb::fire → HangarOps::performBombLaunch).
     class ShadowFighterBomb extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -1557,7 +1559,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     class SingularityMine extends target.Weapon {
         declare selected: Any;
         declare showHexagonArc: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -1573,7 +1575,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
     legacyPrototype(SingularityMine, ['constructor', 'initializationUpdate']);
 
     class SingularityRammingAttack extends RammingAttack {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -1581,21 +1583,21 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
     //GRAVITY_WELL_PLAN.md - a Gravity Well's one weapon; the server does everything it does.
     class GravityWellRammingAttack extends RammingAttack {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(GravityWellRammingAttack, ['constructor']);
 
     class SingularityCore extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(SingularityCore, ['constructor']);
 
     class spawnSingularity extends target.Ship {
-        constructor(json: Any) {
+        constructor(json: ShipData) {
             super(json);
         }
     }
@@ -1603,7 +1605,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
     // GTS_Triad
     class SpatialCutter extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -1699,7 +1701,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         declare static MODE_COMBINED: Any;
         declare static MODE_SINGLE: Any;
         declare static isSingleShotMode: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -2362,7 +2364,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
        there is exactly one discharge and nothing to combine - the pool, not a rule of its own, is what
        enforces "may not split until charged two turns". It starts the scenario at 1/2, part-charged. */
     class MediumLightningArray extends LightningArray {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -2426,7 +2428,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         declare static TARGET_TOKEN: Any;
         declare static readWaypointIndex: Any;
         declare static readWaypointTarget: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         	//Plan trap 6: client system fields are shared BY REFERENCE across same-phpclass instances,
         	//and the charge lines written below are per instance. Two transceivers on one hull would
@@ -2966,7 +2968,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
 
     class LightChromaticPulsar extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -3004,7 +3006,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         declare static MODE_THREE: Any;
         declare static MODE_SIX: Any;
         declare static craftRequired: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 

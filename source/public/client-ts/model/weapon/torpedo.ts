@@ -1,3 +1,4 @@
+import type { WeaponData } from '../../types/system';
 import type { Ship } from '../ship';
 import { legacyPrototype } from '../../legacyCompat';
 import type { ShipSystem } from '../shipSystem';
@@ -14,14 +15,14 @@ type Any = any;
 export function createTorpedoClasses(target: Window): Record<string, Any> {
 
     class Torpedo extends target.Ballistic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(Torpedo, ['constructor']);
 
     class BallisticTorpedo extends Torpedo {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -83,28 +84,28 @@ export function createTorpedoClasses(target: Window): Record<string, Any> {
     legacyPrototype(BallisticTorpedo, ['constructor', 'initializationUpdate', 'doMultipleFireOrders', 'checkFinished']);
 
     class PhasedGraviticTorpedo extends BallisticTorpedo {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(PhasedGraviticTorpedo, ['constructor']);
 
     class IonTorpedo extends Torpedo {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(IonTorpedo, ['constructor']);
 
     class PlasmaWaveTorpedo extends Torpedo {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(PlasmaWaveTorpedo, ['constructor']);
 
     class PacketTorpedo extends Torpedo {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -117,7 +118,7 @@ export function createTorpedoClasses(target: Window): Record<string, Any> {
     legacyPrototype(PacketTorpedo, ['constructor', 'calculateSpecialRangePenalty']);
 
     class PsionicTorpedo extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -164,14 +165,14 @@ export function createTorpedoClasses(target: Window): Record<string, Any> {
     legacyPrototype(PsionicTorpedo, ['constructor', 'hasMaxBoost', 'getMaxBoost', 'initBoostableInfo']);
 
     class LimpetBoreTorpedo extends Torpedo {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LimpetBoreTorpedo, ['constructor']);
 
     class LimpetBoreTorpedoBase extends Torpedo {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -179,7 +180,7 @@ export function createTorpedoClasses(target: Window): Record<string, Any> {
 
     class FlexPacketTorpedo extends Torpedo {
         declare firedInRapidMode: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 

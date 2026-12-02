@@ -5,6 +5,7 @@
 // is the factory body. Constructor functions, NOT classes, with assigned (enumerable) prototype methods: later legacy
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
+import type { WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { Weapon } from '../shipSystem';
@@ -18,7 +19,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
 
     class MissileLauncher extends target.Weapon {
         declare missileCount: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -72,14 +73,14 @@ export function createMissileClasses(target: Window): Record<string, Any> {
     legacyPrototype(MissileLauncher, ['constructor', 'getAmmo', 'changeFiringMode']);
 
     class SMissileRack extends MissileLauncher {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(SMissileRack, ['constructor']);
 
     class SoMissileRack extends MissileLauncher {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -92,77 +93,77 @@ export function createMissileClasses(target: Window): Record<string, Any> {
     legacyPrototype(SoMissileRack, ['constructor', 'calculateSpecialRangePenalty']);
 
     class RMissileRack extends MissileLauncher {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(RMissileRack, ['constructor']);
 
     class LMissileRack extends MissileLauncher {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LMissileRack, ['constructor']);
 
     class LHMissileRack extends MissileLauncher {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LHMissileRack, ['constructor']);
 
     class BMissileRack extends MissileLauncher {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(BMissileRack, ['constructor']);
 
     class FighterMissileRack extends MissileLauncher {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(FighterMissileRack, ['constructor']);
 
     class FighterTorpedoLauncher extends FighterMissileRack {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(FighterTorpedoLauncher, ['constructor']);
 
     class ReloadRack extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(ReloadRack, ['constructor']);
 
     class BombRack extends MissileLauncher {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(BombRack, ['constructor']);
 
     class MultiMissileLauncher extends target.Ballistic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(MultiMissileLauncher, ['constructor']);
 
     class MultiBombRack extends target.Ballistic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(MultiBombRack, ['constructor']);
 
     class AMissileRack extends target.Ballistic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -174,7 +175,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
         declare individualNotesTransfer: Any; // TYPE-ODDITY: an array here, a string on ShipSystem
         declare ammoUseArray: Any; // set by the server JSON
         declare remainingAmmo: Any; // set by the server JSON
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -293,7 +294,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
 
 
     class AmmoMissileRackS extends target.Ballistic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -330,63 +331,63 @@ export function createMissileClasses(target: Window): Record<string, Any> {
 
 
     class AmmoMissileRackSO extends AmmoMissileRackS {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(AmmoMissileRackSO, ['constructor']);
 
     class AmmoMissileRackO extends AmmoMissileRackS {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(AmmoMissileRackO, ['constructor']);
 
     class AmmoMissileRackL extends AmmoMissileRackS {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(AmmoMissileRackL, ['constructor']);
 
     class AmmoMissileRackLH extends AmmoMissileRackS {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(AmmoMissileRackLH, ['constructor']);
 
     class AmmoMissileRackR extends AmmoMissileRackS {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(AmmoMissileRackR, ['constructor']);
 
     class AmmoMissileRackD extends AmmoMissileRackS {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(AmmoMissileRackD, ['constructor']);
 
     class AmmoMissileRackB extends AmmoMissileRackS {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(AmmoMissileRackB, ['constructor']);
 
     class AmmoMissileRackA extends AmmoMissileRackS {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(AmmoMissileRackA, ['constructor']);
 
     class AmmoMissileRackG extends AmmoMissileRackS {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -400,7 +401,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
     class AmmoMissileRackTriad extends AmmoMissileRackS {
         declare powerReqArray: Any; // set by the server JSON
         declare boostModeIndex: Any; // set by the server JSON
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -480,14 +481,14 @@ export function createMissileClasses(target: Window): Record<string, Any> {
 
 
     class AmmoBombRack extends target.Ballistic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);//I don't think Bomb Rack ever needs any AmmoMissileRackS function?
         }
     }
     legacyPrototype(AmmoBombRack, ['constructor']);
 
     class AmmoFighterRack extends target.Ballistic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);//I don't think AmmoFighterRack ever needs any AmmoMissileRackS function?
         }
     }
@@ -505,7 +506,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
         declare individualNotesTransfer: Any; // TYPE-ODDITY: an array here, a string on ShipSystem
         declare firedInRapidMode: Any; // set by the server JSON
         declare firedInLongRangeMode: Any; // set by the server JSON
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -635,7 +636,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
     legacyPrototype(AmmoMissileRackF, ['constructor', 'canWeaponInterceptAtAll', 'doIndividualNotesTransfer', 'checkIsInRangeFRack']);
 
     class BallisticMineLauncher extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -660,7 +661,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
     legacyPrototype(BallisticMineLauncher, ['constructor', 'multiModeHexIcon', 'initializationUpdate', 'getModeNameForEnemy']);
 
     class AbbaiMineLauncher extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 

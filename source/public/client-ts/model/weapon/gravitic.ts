@@ -5,6 +5,7 @@
 // is the factory body. Constructor functions, NOT classes, with assigned (enumerable) prototype methods: later legacy
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
+import type { WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { FireOrder } from '../../types/entries';
@@ -17,14 +18,14 @@ type Any = any;
 export function createGraviticClasses(target: Window): Record<string, Any> {
 
     class Gravitic extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(Gravitic, ['constructor']);
 
     class GravitonPulsar extends target.Pulse {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -67,7 +68,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
     legacyPrototype(GravitonPulsar, ['constructor', 'initBoostableInfo', 'getInterceptRating', 'hasMaxBoost', 'getMaxBoost']);
 
     class GraviticBolt extends Gravitic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -110,28 +111,28 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
     legacyPrototype(GraviticBolt, ['constructor', 'initBoostableInfo', 'getInterceptRating', 'hasMaxBoost', 'getMaxBoost']);
 
     class GravitonBeam extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(GravitonBeam, ['constructor']);
 
     class LightGravitonBeam extends Gravitic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LightGravitonBeam, ['constructor']);
 
     class GraviticCannon extends Gravitic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(GraviticCannon, ['constructor']);
 
     class GraviticShifter extends Gravitic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -156,7 +157,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
     class GravityNet extends Gravitic {
         declare moveDistance: Any;
         declare target: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -325,14 +326,14 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
     legacyPrototype(GravityNet, ['constructor', 'calculateSpecialHitChanceMod', 'initializationUpdate', 'doMultipleFireOrders', 'doMultipleHexFireOrders', 'validateTargetMoveHex', 'checkFinished']);
 
     class LightGraviticBolt extends Gravitic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LightGraviticBolt, ['constructor']);
 
     class UltraLightGraviticBolt extends Gravitic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -340,7 +341,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
 
 
     class GraviticLance extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -418,7 +419,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
     legacyPrototype(GraviticLance, ['constructor', 'initializationUpdate', 'doMultipleFireOrders', 'checkFinished']);
 
     class GraviticCutter extends Gravitic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -467,7 +468,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
     legacyPrototype(GraviticCutter, ['constructor', 'initBoostableInfo', 'hasMaxBoost', 'getMaxBoost']);
 
     class HypergravitonBeam extends Gravitic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -491,7 +492,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
 
     class HypergravitonBlaster extends Gravitic {
         declare static isTransferOrder: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
             this.hasSpecialTargeting = true; //route target selection through doSpecialTargeting (transfer-target UI hook)
         }
@@ -841,7 +842,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
     };
 
     class MedAntigravityBeam extends Gravitic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -908,7 +909,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
     legacyPrototype(MedAntigravityBeam, ['constructor', 'initializationUpdate', 'doMultipleFireOrders', 'checkFinished']);
 
     class AntigravityBeam extends Gravitic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -975,7 +976,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
     legacyPrototype(AntigravityBeam, ['constructor', 'initializationUpdate', 'doMultipleFireOrders', 'checkFinished']);
 
     class GraviticMine extends Gravitic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }

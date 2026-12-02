@@ -41,20 +41,20 @@ export interface Fighter extends FighterData, ShipSystemMethods {
 }
 
 export interface ShipSystemConstructor {
-    new (json: Any, ship: Ship): ShipSystem;
+    new (json: ShipSystemData, ship: Ship): ShipSystem;
     prototype: ShipSystem;
 }
 
 export interface FighterConstructor {
-    new (json: Any, staticFighter: Any, ship: Ship): Fighter;
+    new (json: FighterData, staticFighter: FighterData, ship: Ship): Fighter;
     prototype: Fighter;
 }
 
 export interface WeaponConstructor {
-    new (json: Any, ship: Ship): Weapon;
+    new (json: WeaponData, ship: Ship): Weapon;
     /** Runs the Weapon construction (ShipSystem's, then Weapon's) on an existing object: for the three weapon
      *  globals that stay constructor functions (Ammo, EWPulseTorpedo, CustomPhaseSweeper). */
-    init(self: Any, json: Any, ship: Ship): void;
+    init(self: Any, json: WeaponData, ship: Ship): void;
     prototype: Weapon;
 }
 
@@ -68,11 +68,11 @@ export interface ShipSystemClasses {
 
 export function createShipSystemClasses(): ShipSystemClasses {
     // The ShipSystem construction, on an existing object (the class constructor and Weapon.init).
-    const initShipSystem = function (this: ShipSystem, json: Any, ship: Ship) {
+    const initShipSystem = function (this: ShipSystem, json: ShipSystemData, ship: Ship) {
         this.ship = ship;
 
         for (let i in json) {
-            (this as Any)[i] = json[i];
+            (this as Any)[i] = json[i as keyof typeof json]; // fields copied by name: no static type
         }
 
         // Optimization #2: Server omits empty arrays/default values to reduce JSON.
@@ -94,7 +94,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
         ship: Ship;
     }
     class ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             initShipSystem.call(this, json, ship);
         }
 
@@ -207,14 +207,14 @@ export function createShipSystemClasses(): ShipSystemClasses {
         'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'getDraftState', 'applyDraftState'
     ]);
 
-    const initFighter = function (this: Fighter, json: Any, staticFighter: Any, ship: Ship) {
+    const initFighter = function (this: Fighter, json: FighterData, staticFighter: FighterData, ship: Ship) {
 
         Object.keys(staticFighter).forEach(function (this: ShipSystem, key: string) {
             //this[key] = staticFighter[key];	//Old method that didn't slice arrays - DK 11.1.26
-            if (Array.isArray(staticFighter[key])) {
-                (this as Any)[key] = staticFighter[key].slice();  //Slices arrays like Armour etc so they can be modified for individual ships
+            if (Array.isArray((staticFighter as Any)[key])) {
+                (this as Any)[key] = (staticFighter as Any)[key].slice();  //Slices arrays like Armour etc so they can be modified for individual ships
             } else {
-                (this as Any)[key] = staticFighter[key];
+                (this as Any)[key] = (staticFighter as Any)[key]; // the blueprint's fields copied by name: no static type
             }
         }, this)
 
@@ -222,7 +222,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
             if (i == 'systems') {
                 this.systems = window.SystemFactory.createSystemsFromJson(json[i], ship, this, staticFighter.systems);
             } else {
-                (this as Any)[i] = json[i];
+                (this as Any)[i] = json[i as keyof typeof json]; // fields copied by name: no static type
             }
         }
     };
@@ -234,14 +234,14 @@ export function createShipSystemClasses(): ShipSystemClasses {
         ship: Ship;
     }
     class Fighter {
-        constructor(json: Any, staticFighter: Any, ship: Ship) {
+        constructor(json: FighterData, staticFighter: FighterData, ship: Ship) {
             initFighter.call(this, json, staticFighter, ship);
         }
     }
     Object.setPrototypeOf(Fighter.prototype, ShipSystem.prototype);
     legacyPrototype(Fighter, ['constructor']);
 
-    const initSuperHeavyFighter = function (this: Fighter, json: Any, ship: Ship) {
+    const initSuperHeavyFighter = function (this: Fighter, json: FighterData, ship: Ship) {
         // Legacy reads an undeclared `staticFighter` here (no such parameter): a ReferenceError unless some
         // global of that name exists. Kept as is (TYPESCRIPT_CLIENT_REFACTOR.md).
         const staticFighter = legacyBareGlobal('staticFighter');
@@ -258,7 +258,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
             if (i == 'systems') {
                 this.systems = window.SystemFactory.createSystemsFromJson(json[i], ship, this);
             } else {
-                (this as Any)[i] = json[i];
+                (this as Any)[i] = json[i as keyof typeof json]; // fields copied by name: no static type
             }
         }
     };
@@ -267,7 +267,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
         ship: Ship;
     }
     class SuperHeavyFighter {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: FighterData, ship: Ship) {
             initSuperHeavyFighter.call(this, json, ship);
         }
     }
@@ -308,15 +308,15 @@ export function createShipSystemClasses(): ShipSystemClasses {
     interface Weapon extends WeaponData, ShipSystemMethods, WeaponMethods {
         ship: Ship;
     }
-    class Weapon extends (ShipSystem as unknown as new (json: Any, ship: Ship) => object) {
-        constructor(json: Any, ship: Ship) {
+    class Weapon extends (ShipSystem as unknown as new (json: WeaponData, ship: Ship) => object) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
             initWeapon.call(this);
         }
 
         /** The Weapon construction on an existing object (legacy `Weapon.call(this, json, ship)`), for the three
          *  weapon globals that stay constructor functions. Non-enumerable, like any class static. */
-        static init(self: Any, json: Any, ship: Ship): void {
+        static init(self: Any, json: WeaponData, ship: Ship): void {
             initShipSystem.call(self, json, ship);
             initWeapon.call(self);
         }
@@ -611,7 +611,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
     ]);
 
     class Ballistic extends Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }

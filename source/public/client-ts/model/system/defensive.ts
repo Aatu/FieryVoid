@@ -5,6 +5,7 @@
 // is the factory body. Constructor functions, NOT classes, with assigned (enumerable) prototype methods: later legacy
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
+import type { ShipSystemData, WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
@@ -18,7 +19,7 @@ type Any = any;
 export function createDefensiveClasses(target: Window): Record<string, Any> {
 
     class InterceptorMkI extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "Interceptor";
         }
@@ -47,7 +48,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     legacyPrototype(InterceptorMkI, ['constructor', 'hasMaxBoost', 'getMaxBoost', 'initializationUpdate', 'getDefensiveHitChangeMod']);
 
     class InterceptorMkII extends InterceptorMkI {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -63,14 +64,14 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     legacyPrototype(InterceptorMkII, ['constructor', 'initializationUpdate']);
 
     class InterceptorPrototype extends InterceptorMkI {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(InterceptorPrototype, ['constructor']);
 
     class Shield extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "Shield";
         }
@@ -86,7 +87,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
 
     class EMShield extends Shield {
         declare individualNotesTransfer: Any; // TYPE-ODDITY: an array here, a string on ShipSystem
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "Shield";
         }
@@ -120,7 +121,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
 
     // GTS_Triad
     class FlareShielding extends Shield {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "Shield";
         }
@@ -128,7 +129,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     legacyPrototype(FlareShielding, ['constructor']);
 
     class AlphaShadingField extends EMShield {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "Shield";
         }
@@ -136,7 +137,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     legacyPrototype(AlphaShadingField, ['constructor']);
 
     class GraviticShield extends Shield {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "Shield";
         }
@@ -184,7 +185,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
        the Shield Generator coupling in ship.js / power.js is keyed on that name, and this shield needs
        no generator (A1). The class exists because SystemFactory builds `new window[Name]`. */
     class KirishiacAdvGravShield extends GraviticShield {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -194,7 +195,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     legacyPrototype(KirishiacAdvGravShield, ['constructor', 'defensiveSystem']);
 
     class ShieldGenerator extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -226,7 +227,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     legacyPrototype(ShieldGenerator, ['constructor', 'onTurnOff', 'onTurnOn']);
 
     class Swrayshield extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "Shield";
         }
@@ -246,7 +247,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     legacyPrototype(Swrayshield, ['constructor', 'getDefensiveHitChangeMod', 'hasMaxBoost', 'getMaxBoost']);
 
     class CWShield extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "Shield";
         }
@@ -266,7 +267,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     legacyPrototype(CWShield, ['constructor', 'getDefensiveHitChangeMod', 'hasMaxBoost', 'getMaxBoost']);
 
     class SatyraShield extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "Shield";
         }
@@ -286,7 +287,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     legacyPrototype(SatyraShield, ['constructor', 'getDefensiveHitChangeMod', 'hasMaxBoost', 'getMaxBoost']);
 
     class Absorbtionshield extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "Shield";
         }
@@ -307,7 +308,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
 
     class Particleimpeder extends target.Weapon {
         declare outputDisplay: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "Impeder";
         }
@@ -363,7 +364,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     legacyPrototype(Particleimpeder, ['constructor', 'getDefensiveHitChangeMod', 'hasMaxBoost', 'getMaxBoost', 'initBoostableInfo', 'getInterceptRating']);
 
     class FtrShield extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "Shield";
         }
@@ -383,7 +384,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
         declare activeMeansOff: boolean;
         declare outputDisplay: Any;
         declare individualNotesTransfer: Any; // TYPE-ODDITY: an array here, a string on ShipSystem
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "Shield";
         	this.activeMeansOff = true; //when active, the system is switched OFF (shield dropped) - drives a distinct icon state
@@ -471,7 +472,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     legacyPrototype(FtrGravShield, ['constructor', 'getDefensiveHitChangeMod', 'initializationUpdate', 'canActivate', 'canDeactivate', 'doActivate', 'doDeactivate', 'setFlightDropped', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases']);
 
     class HeavyInterceptorBattery extends InterceptorMkI {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -487,14 +488,14 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
     legacyPrototype(HeavyInterceptorBattery, ['constructor', 'initializationUpdate']);
 
     class Interdictor extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(Interdictor, ['constructor']);
 
     class FtrInterdictor extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         	this.name = "FtrInterdictor";
         	this.displayName = "Light Interdictor";
@@ -522,7 +523,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
         declare outputDisplay: Any;
         declare currentHealth: number; // sent by the server for this class (optional on ShipSystem)
         declare individualNotesTransfer: Any; // TYPE-ODDITY: an array here, a string on ShipSystem
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "none";
         }
@@ -624,7 +625,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
 
     //MINDRIDER THOUGHT SHIELDS
     class ThoughtShield extends ThirdspaceShield {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "none";
         }

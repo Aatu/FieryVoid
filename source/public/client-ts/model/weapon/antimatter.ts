@@ -1,3 +1,4 @@
+import type { WeaponData } from '../../types/system';
 import type { Ship } from '../ship';
 import { legacyPrototype } from '../../legacyCompat';
 // Port of client/model/weapon/antimatter.js (antimatter weapons; game and lobby). Every global the legacy file defined is
@@ -22,7 +23,7 @@ export function createAntimatterClasses(target: Window): Record<string, Any> {
     */
 
     class AntimatterWeapon extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -68,7 +69,7 @@ export function createAntimatterClasses(target: Window): Record<string, Any> {
 
 
     class AntimatterConverter extends AntimatterWeapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -77,14 +78,14 @@ export function createAntimatterClasses(target: Window): Record<string, Any> {
 
 
     class AntiprotonGun extends AntimatterWeapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(AntiprotonGun, ['constructor']);
 
     class AntimatterCannon extends AntimatterWeapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -92,7 +93,7 @@ export function createAntimatterClasses(target: Window): Record<string, Any> {
 
 
     class AntiprotonDefender extends AntimatterWeapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -100,7 +101,7 @@ export function createAntimatterClasses(target: Window): Record<string, Any> {
 
 
     class AntimatterTorpedo extends AntimatterWeapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -108,7 +109,7 @@ export function createAntimatterClasses(target: Window): Record<string, Any> {
 
 
     class LightAntiprotonGun extends AntimatterWeapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -116,21 +117,21 @@ export function createAntimatterClasses(target: Window): Record<string, Any> {
 
 
     class LtAntimatterCannon extends AntimatterWeapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LtAntimatterCannon, ['constructor']);
 
     class LtAntimatterCannonUnreliable extends AntimatterWeapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LtAntimatterCannonUnreliable, ['constructor']);
 
     class AntimatterShredder extends AntimatterWeapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -144,14 +145,14 @@ export function createAntimatterClasses(target: Window): Record<string, Any> {
     legacyPrototype(AntimatterShredder, ['constructor', 'volleyAnimation']);
 
     class AntimatterWave extends AntimatterWeapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(AntimatterWave, ['constructor']);
 
     class AntimatterSlicer extends AntimatterWeapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }

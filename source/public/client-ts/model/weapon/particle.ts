@@ -5,6 +5,7 @@
 // is the factory body. Constructor functions, NOT classes, with assigned (enumerable) prototype methods: later legacy
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
+import type { WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { ShipSystem } from '../shipSystem';
 import type { FireOrder } from '../../types/entries';
@@ -17,14 +18,14 @@ type Any = any;
 export function createParticleClasses(target: Window): Record<string, Any> {
 
     class Particle extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(Particle, ['constructor']);
 
     class TwinArray extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -102,7 +103,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
     legacyPrototype(TwinArray, ['constructor', 'initializationUpdate', 'doMultipleFireOrders', 'checkFinished']);
 
     class QuadArray extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -183,7 +184,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
     legacyPrototype(QuadArray, ['constructor', 'initializationUpdate', 'doMultipleFireOrders', 'checkFinished']);
 
     class HeavyArray extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -256,21 +257,21 @@ export function createParticleClasses(target: Window): Record<string, Any> {
     legacyPrototype(HeavyArray, ['constructor', 'initializationUpdate', 'doMultipleFireOrders', 'checkFinished']);
 
     class HeavyParticleBeam extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(HeavyParticleBeam, ['constructor']);
 
     class StdParticleBeam extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(StdParticleBeam, ['constructor']);
 
     class QuadParticleBeam extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -351,63 +352,63 @@ export function createParticleClasses(target: Window): Record<string, Any> {
     legacyPrototype(QuadParticleBeam, ['constructor', 'initializationUpdate', 'doMultipleFireOrders', 'checkFinished']);
 
     class AdvParticleBeam extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(AdvParticleBeam, ['constructor']);
 
     class PairedParticleGun extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(PairedParticleGun, ['constructor']);
 
     class GuardianArray extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(GuardianArray, ['constructor']);
 
     class ParticleCannon extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(ParticleCannon, ['constructor']);
 
     class ParticleBlaster extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(ParticleBlaster, ['constructor']);
 
     class ParticleBlasterFtr extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(ParticleBlasterFtr, ['constructor']);
 
     class HvyParticleCannon extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(HvyParticleCannon, ['constructor']);
 
     class LightParticleCannon extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LightParticleCannon, ['constructor']);
 
     class ParticleCutter extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -427,28 +428,28 @@ export function createParticleClasses(target: Window): Record<string, Any> {
     legacyPrototype(ParticleCutter, ['constructor', 'initializationUpdate']);
 
     class SolarCannon extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(SolarCannon, ['constructor']);
 
     class LightParticleBlaster extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LightParticleBlaster, ['constructor']);
 
     class LightParticleBeam extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LightParticleBeam, ['constructor']);
 
     class LightParticleBeamShip extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -457,7 +458,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
 
     class ParticleRepeater extends Particle {
         declare target: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -676,7 +677,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
 
 
     class RepeaterGun extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -712,42 +713,42 @@ export function createParticleClasses(target: Window): Record<string, Any> {
     legacyPrototype(RepeaterGun, ['constructor', 'initBoostableInfo']);
 
     class HeavyBolter extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(HeavyBolter, ['constructor']);
 
     class MediumBolter extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(MediumBolter, ['constructor']);
 
     class LightBolter extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LightBolter, ['constructor']);
 
     class SentinelPointDefense extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(SentinelPointDefense, ['constructor']);
 
     class ParticleProjector extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(ParticleProjector, ['constructor']);
 
     class EMWaveDisruptor extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -767,42 +768,42 @@ export function createParticleClasses(target: Window): Record<string, Any> {
     legacyPrototype(EMWaveDisruptor, ['constructor', 'initBoostableInfo']);
 
     class BAInterceptorMkI extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(BAInterceptorMkI, ['constructor']);
 
     class BAInterceptorPrototype extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(BAInterceptorPrototype, ['constructor']);
 
     class ParticleHammer extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(ParticleHammer, ['constructor']);
 
     class HvyParticleProjector extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(HvyParticleProjector, ['constructor']);
 
     class LightParticleProjector extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LightParticleProjector, ['constructor']);
 
     class PentagonArray extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -810,7 +811,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
 
 
     class ParticleAccelerator extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -818,7 +819,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
 
 
     class LightParticleAccelerator extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -826,7 +827,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
 
 
     class LightParticleBolt extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -834,21 +835,21 @@ export function createParticleClasses(target: Window): Record<string, Any> {
 
 
     class UnreliableTwinArray extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(UnreliableTwinArray, ['constructor']);
 
     class BoltAccelerator extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(BoltAccelerator, ['constructor']);
 
     class TelekineticCutter extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -920,7 +921,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
         declare hitBoost5: Any;
         declare shotBoost: Any;
         declare static THRUST_PER_STEP: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
             //Free thrust allocation (replaces the old firing-mode presets). Each unit below costs
             //THRUST_PER_STEP (3) of spare movement thrust:
@@ -1091,7 +1092,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
     --- end OLD firing-mode preset logic --- */
 
     class AdvParticleBlastGun extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -1165,7 +1166,7 @@ export function createParticleClasses(target: Window): Record<string, Any> {
     legacyPrototype(AdvParticleBlastGun, ['constructor', 'initializationUpdate', 'doMultipleFireOrders', 'checkFinished']);
 
     class SolarBlaster extends Particle {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }

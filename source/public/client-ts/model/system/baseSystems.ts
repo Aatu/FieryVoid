@@ -6,6 +6,7 @@
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 
+import type { ShipSystemData, WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship, ShipBlueprint } from '../ship';
 import type { ShipSystem, Weapon } from '../shipSystem';
@@ -18,7 +19,7 @@ type Any = any;
 export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     class Reactor extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -29,7 +30,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     legacyPrototype(Reactor, ['constructor', 'hasMaxBoost']);
 
     class MagGravReactor extends Reactor {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -40,7 +41,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     legacyPrototype(MagGravReactor, ['constructor', 'hasMaxBoost']);
 
     class MagGravReactorTechnical extends Reactor {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -51,7 +52,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     legacyPrototype(MagGravReactorTechnical, ['constructor', 'hasMaxBoost']);
 
     class AdvancedSingularityDrive extends Reactor {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -62,7 +63,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     legacyPrototype(AdvancedSingularityDrive, ['constructor', 'hasMaxBoost']);
 
     class SubReactorUniversal extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -70,7 +71,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
 
     class Scanner extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -89,7 +90,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     legacyPrototype(Scanner, ['constructor', 'isScanner', 'hasMaxBoost']);
 
     class SWScanner extends Scanner {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -100,7 +101,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     legacyPrototype(SWScanner, ['constructor', 'hasMaxBoost']);
 
     class AntiquatedScanner extends Scanner {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -121,7 +122,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         declare static designateJealous: Any;
         declare static ELINT_EW_TYPES: Any;
         declare static standDownJealous: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -242,7 +243,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        never part of the ship's normal EW (plan D10, §8.1). It carries the "ELINT" special ability, which
        is what makes shipManager.isElint answer true for its ship. */
     class KirishiacElintModule extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -253,7 +254,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     class ChameleonSensors extends ElintScanner {
         declare hasDisguise: Any;
         declare revealedTeams: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	//Opt-in flag read by reactJs/system/SystemActivation.js: render the Disguise / Drop Disguise
         	//menu in the Hyach Computer purple rather than standard ship chrome, so the exotic abilities
@@ -348,7 +349,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     class Engine extends target.ShipSystem {
         declare boostEfficiency: Any; // number | string in types/system.ts; the Hyach specialists do arithmetic on it through `instanceof Engine` (batch 13)
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -412,7 +413,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         declare static getIniativeCategory: Any;
         declare static getIniativeProjection: Any;
         declare static getProjectedIniativeOrder: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -792,35 +793,35 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     };
 
     class ProtectedCnC extends CnC {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(ProtectedCnC, ['constructor']);
 
     class PakmaraCnC extends CnC {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(PakmaraCnC, ['constructor']);
 
     class SecondaryCnC extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(SecondaryCnC, ['constructor']);
 
     class OSATCnC extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(OSATCnC, ['constructor']);
 
     class Thruster extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.channeled = 0;
         }
@@ -828,21 +829,21 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     legacyPrototype(Thruster, ['constructor']);
 
     class GraviticThruster extends Thruster {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(GraviticThruster, ['constructor']);
 
     class MindriderThruster extends Thruster {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(MindriderThruster, ['constructor']);
 
     class MagGraviticThruster extends Thruster {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -858,7 +859,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         declare pendingLaunchOrder: Any;
         declare reloadPoolCapacity: Any;
         declare reloadPoolSpent: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	//SystemFactory.createSystemFromJson uses Object.assign (shallow), and the
         	//server's stripForJson doesn't transmit `data` (it's computed client-side
@@ -1500,7 +1501,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     class MindriderHangar extends target.ShipSystem {
         declare outputDisplay: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -1518,7 +1519,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     // The launch/dock UI helpers all gate on name === 'hangar', so a catapult is
     // not yet offered launch/dock dialogs (16.3-16.5 wire those up).
     class Catapult extends Hangar {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	// Set the discriminator client-side so the tooltip / dialogs don't depend on
         	// it round-tripping through the gamedata JSON. Hangar.call already ran
@@ -1540,7 +1541,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     // is already correct and the "(N destroyed)" line works from box-loss damage
     // rows. The launch/dock UI helpers gate on name (added alongside 'catapult').
     class FighterRail extends Hangar {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	// Set the discriminator client-side so the tooltip / dialogs don't depend on
         	// it round-tripping through the gamedata JSON (matches Catapult). Hangar.call
@@ -1562,14 +1563,14 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     // (ShadowHangar::testCritical), so the client needs no behaviour here.
 
     class CargoBay extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CargoBay, ['constructor']);
 
     class Quarters extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -1585,7 +1586,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         declare hangarUsageHidden: Any;
         declare pendingLcvDockOrder: Any;
         declare pendingLcvLaunchOrder: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.isLCVRail = true;
         	// Pending whole-ship orders for this turn (one LCV per rail).
@@ -1694,7 +1695,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     legacyPrototype(DockingCollar, ['constructor', 'doIndividualNotesTransfer', 'draftStateKeys', 'refreshHangarTooltip']);
 
     class Magazine extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -1722,7 +1723,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         declare static getAbductionChain: Any;
         declare static getAbductionCostPreview: Any;
         declare static formatAbductionHalves: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         	/* WALKERS_OF_SIGMA_PLAN.md §3.18 (Stage 20) - a drive that can join an abduction builds its own
         	   order through weaponManager.targetShip's doSpecialTargeting divert. Per INSTANCE and keyed off
@@ -2726,14 +2727,14 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     };
 
     class Structure extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(Structure, ['constructor']);
 
     class StructureTechnical extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -2743,7 +2744,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         declare activeEffective: Any;
         declare outputDisplay: Any;
         declare turnsDocked: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -2871,7 +2872,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     //lighter Orbital variant (Kirishiac Conqueror) - identical client behaviour
     class KirishiacOrbitalLight extends KirishiacOrbital {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -2883,7 +2884,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     //arc via the weapon's stowedArcStart/End) and its attached Self Repair is restricted to the
     //orbital's systems (repairRestrictedTo, honoured by SelfRepairList).
     class KirishiacHeavyOrbital extends KirishiacOrbital {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -2908,7 +2909,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
 
     class Jammer extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -2917,7 +2918,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     class Stealth extends target.ShipSystem {
         declare detected: Any;
         declare detectedNew: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -3021,7 +3022,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     class MineStealth extends target.ShipSystem {
         declare detected: Any;
         declare revealInfo: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -3104,35 +3105,35 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     legacyPrototype(MineStealth, ['constructor', 'initializationUpdate', 'isDetectedMine', 'isMineRevealed', 'isMineRevealedToOpponent']);
 
     class Fighteradvsensors extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(Fighteradvsensors, ['constructor']);
 
     class Fighterimprsensors extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(Fighterimprsensors, ['constructor']);
 
     class HkControlNode extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(HkControlNode, ['constructor']);
 
     class HkControlNodeOrieni extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(HkControlNodeOrieni, ['constructor']);
 
     class DrakhRaiderController extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -3143,7 +3144,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     legacyPrototype(DrakhRaiderController, ['constructor', 'hasMaxBoost']);
 
     class NexusLCVController extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -3154,7 +3155,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     legacyPrototype(NexusLCVController, ['constructor', 'hasMaxBoost']);
 
     class NexusPolarenLCVController extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -3165,7 +3166,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     legacyPrototype(NexusPolarenLCVController, ['constructor', 'hasMaxBoost']);
 
     class ConnectionStrut extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -3181,7 +3182,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         declare currClass: Any;
         declare currchangedAA: Any;
         declare pressignedReset: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.availableAA = Object.assign({}, this.availableAA);
         	this.allocatedAA = Object.assign({}, this.allocatedAA);
@@ -3486,7 +3487,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         declare currClass: Any;
         declare ioBFCP: Any;
         declare lockedBFCP: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.allocatedBFCP = Object.assign({}, this.allocatedBFCP);
         	this.data = Object.assign({}, this.data);
@@ -3732,7 +3733,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         declare specPertype: Any;
         declare specTotal: Any;
         declare specTotal_used: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.availableSpec = Object.assign({}, this.availableSpec);
         	this.currSelectedSpec = Object.assign({}, this.currSelectedSpec);
@@ -4359,19 +4360,19 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
 
     class DiffuserTendril extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(DiffuserTendril, ['constructor']);
     class DiffuserTendrilFtr extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(DiffuserTendrilFtr, ['constructor']);
     class EnergyDiffuser extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -4385,7 +4386,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         declare outputDisplay: Any;
         declare outputDoubled: Any;
         declare priorityChanges: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.data = Object.assign({}, this.data);
         }
@@ -4522,7 +4523,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     legacyPrototype(SelfRepair, ['constructor', 'initializationUpdate', 'doIndividualNotesTransfer', 'setOverride', 'draftStateKeys', 'draftStatePhases', 'getCurrSystem', 'getNextSystem', 'getCurrSystemDescription', 'getCurrSystemIcon', 'setRepairPriority', 'hasMaxBoost']);
 
     class ThirdspaceSelfRepair extends SelfRepair {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -4533,13 +4534,13 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     legacyPrototype(ThirdspaceSelfRepair, ['constructor', 'getMaxBoost']);
 
     class BioDrive extends Engine {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(BioDrive, ['constructor']);
     class BioThruster extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -4547,7 +4548,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
 
     class ShadowPilot extends CnC {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -4555,7 +4556,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
 
     class PhasingDrive extends JumpEngine {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -4565,7 +4566,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     class Bulkhead extends target.ShipSystem {
         declare outputDisplay: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -4584,7 +4585,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         declare nominalOutput: Any;
         declare powerCurr: Any;
         declare rechargedThisTurn: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.data = Object.assign({}, this.data);
         }
@@ -4780,7 +4781,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     legacyPrototype(PowerCapacitor, ['constructor', 'initializationUpdate', 'getRegeneration', 'getTurnStartTopUp', 'hasMaxBoost', 'getMaxBoost', 'doIndividualNotesTransfer', 'canActivate', 'canDeactivate', 'doActivate', 'doDeactivate']);
 
     class BSGHybrid extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -4788,7 +4789,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
 
     class PlasmaBattery extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -4822,7 +4823,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         declare presetCurrClass: Any;
         declare shieldPresets: Any;
         declare totalOutput: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.data = Object.assign({}, this.data);
         }
@@ -5102,7 +5103,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     legacyPrototype(ThirdspaceShieldGenerator, ['constructor', 'initializationUpdate', 'draftStateKeys', 'draftStatePhases', 'hasMaxBoost', 'getCurrClass', 'nextCurrClass', 'prevCurrClass', 'canSelect', 'doSelect', 'doEqualise', 'doPreset']);
 
     class ThoughtShieldGenerator extends ThirdspaceShieldGenerator {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -5134,7 +5135,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     class ShadingField extends target.ShipSystem {
         declare outputDisplay: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.defensiveType = "Shield";
         }
@@ -5406,7 +5407,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
     class FtrPetals extends target.ShipSystem {
         declare outputDisplay: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
 
@@ -5539,7 +5540,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         declare currWeaponId: Any;
         declare multiTargetEnabled: Any;
         declare validTargets: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	this.allocatedRanges = Object.assign({}, this.allocatedRanges);
         	this.data = Object.assign({}, this.data);
@@ -5938,7 +5939,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         declare outputDisplay: Any;
         declare outputDoubled: Any;
         declare repairOrder: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
             this.data = Object.assign({}, this.data);
             // repairOrder: array of structure system IDs in player-specified priority order.
@@ -5983,7 +5984,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     legacyPrototype(StructureSelfRepair, ['constructor', 'initializationUpdate', 'getCurrentMaxRepairPoints', 'setRepairOrder', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'hasMaxBoost']);
 
     class CoopStructureSelfRepair extends StructureSelfRepair {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -6017,7 +6018,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        ======================================================================================= */
     class EnergyDrainingField extends target.ShipSystem {
         declare outputDisplay: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	/* Trap 6 - client system fields are shared by reference across same-phpclass instances.
         	   A hull mounting a fixed AND a variable field would otherwise show one tooltip on both.
@@ -6085,7 +6086,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        as the ordinary published powerReq, so the power UI needs nothing either.
        ======================================================================================= */
     class EnergyDrainingNet extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	/* Trap 6 - client system fields are shared by reference across same-phpclass instances, so
         	   two Nets on one hull would otherwise share one tooltip object and the second built would
@@ -6118,7 +6119,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        ======================================================================================= */
     class EWDetector extends target.ShipSystem {
         declare outputDisplay: Any;
-        constructor(json: Any, ship: Ship) {
+        constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         	/* Trap 6 - client system fields are shared by reference across same-phpclass instances, so two
         	   detectors on one hull would otherwise share one tooltip object and the second built would

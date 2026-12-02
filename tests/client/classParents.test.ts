@@ -36,8 +36,8 @@ function legacyBodies(name: string, file: string): string[] {
 
 function tsBodies(name: string, file: string): string[] {
     const code = readFileSync(join(PUBLIC, 'client-ts', file + '.ts'), 'utf8');
-    const asClass = new RegExp(`class ${name} extends [\\w.]+ \\{\\s*constructor\\(json: Any, ship: Ship\\) \\{([^}]*)\\}`, 'g');
-    const asFunction = new RegExp(`const ${name} = function ${name}\\(this: \\w+, json: Any, ship: Ship\\) \\{([^}]*)\\}`, 'g');
+    const asClass = new RegExp(`class ${name} extends [\\w.]+ \\{\\s*constructor\\(json: \\w+, ship: Ship\\) \\{([^}]*)\\}`, 'g');
+    const asFunction = new RegExp(`const ${name} = function ${name}\\(this: \\w+, json: \\w+, ship: Ship\\) \\{([^}]*)\\}`, 'g');
     return [...code.matchAll(asClass), ...code.matchAll(asFunction)].map((m) => squash(m[1]!));
 }
 

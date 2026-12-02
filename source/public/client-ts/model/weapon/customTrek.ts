@@ -6,6 +6,7 @@
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+import type { WeaponData } from '../../types/system';
 import type { Ship } from '../ship';
 import { legacyPrototype } from '../../legacyCompat';
 import type { ShipSystem, Weapon } from '../shipSystem';
@@ -13,35 +14,35 @@ type Any = any;
 
 export function createCustomTrekClasses(target: Window): Record<string, Any> {
     class TrekLtPhaseCannon extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekLtPhaseCannon, ['constructor']);
 
     class TrekFtrPhaseCannon extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekFtrPhaseCannon, ['constructor']);
 
     class TrekFtrPhaser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekFtrPhaser, ['constructor']);
 
     class TrekPhaseCannon extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekPhaseCannon, ['constructor']);
 
     class TrekHvyPhaseCannon extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -49,14 +50,14 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
 
     class TrekPhasedPulseAccelerator extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekPhasedPulseAccelerator, ['constructor']);
 
     class TrekPhasedPulseCannon extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -64,14 +65,14 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
 
     class TrekPhotonicTorp extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekPhotonicTorp, ['constructor']);
 
     class TrekSpatialTorp extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -79,21 +80,21 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
 
     class TrekWarpDrive extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekWarpDrive, ['constructor']);
 
     class TrekImpulseDrive extends target.Engine {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekImpulseDrive, ['constructor']);
 
     class TrekShieldProjection extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
             this.defensiveType = "none";
         }
@@ -106,7 +107,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
     legacyPrototype(TrekShieldProjection, ['constructor', 'getDefensiveHitChangeMod']);
 
     class TrekShieldProjector extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
             this.defensiveType = "none";
         }
@@ -127,7 +128,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
     legacyPrototype(TrekShieldProjector, ['constructor', 'hasMaxBoost', 'getMaxBoost', 'getDefensiveHitChangeMod']);
 
     class TrekShieldFtr extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -135,56 +136,56 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
 
     class TrekPhotonTorp extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekPhotonTorp, ['constructor']);
 
     class TrekPhaser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekPhaser, ['constructor']);
 
     class TrekPhaserLance extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekPhaserLance, ['constructor']);
 
     class TrekLightPhaser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekLightPhaser, ['constructor']);
 
     class TrekLightPhaserLance extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekLightPhaserLance, ['constructor']);
 
     class HvyPlasmaProjector extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(HvyPlasmaProjector, ['constructor']);
 
     class LtPlasmaProjector extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LtPlasmaProjector, ['constructor']);
 
     class TrekPlasmaBurst extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -219,14 +220,14 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
 
     class TrekFtrPhotonTorpedo extends target.FighterMissileRack {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekFtrPhotonTorpedo, ['constructor']);
 
     class TrekFtrPhotonTorpedoAmmo extends target.Ammo {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
             this.range = 10;
             this.distanceRange = 20;
@@ -238,14 +239,14 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
 
     class TrekEarlyFighterDisabler extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekEarlyFighterDisabler, ['constructor']);
 
     class TrekFighterDisabler extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -253,14 +254,14 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
 
     class TrekLightDisabler extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekLightDisabler, ['constructor']);
 
     class TrekMediumDisabler extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -272,7 +273,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
         declare detected: Any;
         declare detectedNew: Any;
         declare individualNotesTransfer: Any; // TYPE-ODDITY: an array here, a string on ShipSystem
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -465,56 +466,56 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
 
     class TrekEarlyDisruptor extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekEarlyDisruptor, ['constructor']);
 
     class TrekLightDisruptorArray extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekLightDisruptorArray, ['constructor']);
 
     class TrekLightDisruptor extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekLightDisruptor, ['constructor']);
 
     class TrekEarlyLightDisruptor extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekEarlyLightDisruptor, ['constructor']);
 
     class TrekMedDisruptor extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekMedDisruptor, ['constructor']);
 
     class TrekEarlyMedDisruptor extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekEarlyMedDisruptor, ['constructor']);
 
     class TrekDisruptorCannon extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TrekDisruptorCannon, ['constructor']);
 
     class TrekKlingonLauncher extends target.Torpedo {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -527,14 +528,14 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
     legacyPrototype(TrekKlingonLauncher, ['constructor', 'calculateSpecialRangePenalty']);
 
     class CombatTransporter extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CombatTransporter, ['constructor']);
 
     class MicroJumpSystem extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
             //this.defensiveType = "Blink";
         }
@@ -610,7 +611,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
     legacyPrototype(MicroJumpSystem, ['constructor', 'isPosOnSpecialArc']);
 
     class TrekPhotonTorpKelly extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -618,7 +619,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
 
     class TrekPhaserKelly extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -674,7 +675,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
 
     class TrekPhaserKellyType7 extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
             //Part-way through a Sustained sequence (S1) the phaser is committed to Sustained mode - a Normal
             //shot would throw away the second Sustained shot. Rebuilt from the server's overloadshots on every
@@ -752,7 +753,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
     legacyPrototype(TrekPhaserKellyType7, ['constructor', 'isSustainLocked', 'initializationUpdate', 'hasMaxBoost', 'getMaxBoost', 'initBoostableInfo']);
 
     class TrekPhaserKellyType4 extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -777,7 +778,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
     legacyPrototype(TrekPhaserKellyType4, ['constructor', 'initializationUpdate']);
 
     class TrekShieldProjectionKelly extends target.ShipSystem {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
             this.defensiveType = "none";
         }
@@ -790,7 +791,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
     legacyPrototype(TrekShieldProjectionKelly, ['constructor', 'getDefensiveHitChangeMod']);
 
     class TrekPhotonTorpMultiKelly extends target.Torpedo {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -852,7 +853,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
     legacyPrototype(TrekPhotonTorpMultiKelly, ['constructor', 'initializationUpdate', 'doMultipleFireOrders', 'checkFinished']);
 
     class MicroJumpSystemKelly extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 

@@ -1,3 +1,4 @@
+import type { WeaponData } from '../../types/system';
 import type { Ship } from '../ship';
 import { legacyPrototype } from '../../legacyCompat';
 import type { ShipSystem } from '../shipSystem';
@@ -14,14 +15,14 @@ type Any = any;
 export function createLaserClasses(target: Window): Record<string, Any> {
 
     class Laser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(Laser, ['constructor']);
 
     class HeavyLaser extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -41,49 +42,49 @@ export function createLaserClasses(target: Window): Record<string, Any> {
     legacyPrototype(HeavyLaser, ['constructor', 'initializationUpdate']);
 
     class MediumLaser extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(MediumLaser, ['constructor']);
 
     class LightLaser extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LightLaser, ['constructor']);
 
     class BattleLaser extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(BattleLaser, ['constructor']);
 
     class AssaultLaser extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(AssaultLaser, ['constructor']);
 
     class HvyAssaultLaser extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(HvyAssaultLaser, ['constructor']);
 
     class AdvancedAssaultLaser extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(AdvancedAssaultLaser, ['constructor']);
 
     class NeutronLaser extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -103,7 +104,7 @@ export function createLaserClasses(target: Window): Record<string, Any> {
     legacyPrototype(NeutronLaser, ['constructor', 'initializationUpdate']);
 
     class ImprovedNeutronLaser extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -123,7 +124,7 @@ export function createLaserClasses(target: Window): Record<string, Any> {
     legacyPrototype(ImprovedNeutronLaser, ['constructor', 'initializationUpdate']);
 
     class PowerLaser extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -143,7 +144,7 @@ export function createLaserClasses(target: Window): Record<string, Any> {
     legacyPrototype(PowerLaser, ['constructor', 'initializationUpdate']);
 
     class MedPowerLaser extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -163,63 +164,63 @@ export function createLaserClasses(target: Window): Record<string, Any> {
     legacyPrototype(MedPowerLaser, ['constructor', 'initializationUpdate']);
 
     class LaserLance extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LaserLance, ['constructor']);
 
     class HeavyLaserLance extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(HeavyLaserLance, ['constructor']);
 
     class TacLaser extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(TacLaser, ['constructor']);
 
     class CustomStrikeLaser extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CustomStrikeLaser, ['constructor']);
 
     class ImperialLaser extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(ImperialLaser, ['constructor']);
 
     class BlastLaser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(BlastLaser, ['constructor']);
 
     class ImprovedBlastLaser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(ImprovedBlastLaser, ['constructor']);
 
     class CombatLaser extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CombatLaser, ['constructor']);
 
     class LaserCutter extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -227,21 +228,21 @@ export function createLaserClasses(target: Window): Record<string, Any> {
 
 
     class LaserAccelerator extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LaserAccelerator, ['constructor']);
 
     class Maser extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(Maser, ['constructor']);
 
     class SpinalLaser extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -261,21 +262,21 @@ export function createLaserClasses(target: Window): Record<string, Any> {
     legacyPrototype(SpinalLaser, ['constructor', 'initializationUpdate']);
 
     class LtBlastLaser extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(LtBlastLaser, ['constructor']);
 
     class UltralightLaser extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(UltralightLaser, ['constructor']);
 
     class UnreliableBattleLaser extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -283,7 +284,7 @@ export function createLaserClasses(target: Window): Record<string, Any> {
 
     //GTS_Triad
     class PhotonicPrismBeam extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
@@ -347,7 +348,7 @@ export function createLaserClasses(target: Window): Record<string, Any> {
     legacyPrototype(PhotonicPrismBeam, ['constructor', 'initializationUpdate', 'doMultipleFireOrders', 'checkFinished']);
 
     class LtPrismBeam extends Laser {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }

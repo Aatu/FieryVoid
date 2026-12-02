@@ -86,12 +86,12 @@ export interface ShipBlueprint extends Omit<Ship, 'id' | 'iniative' | 'team' | '
 }
 
 export interface ShipConstructor {
-    new (json: Any): Ship;
+    new (json: ShipData): Ship;
     prototype: Ship;
 }
 
 export function createShip(): ShipConstructor {
-    const Ship = function Ship(this: Ship, json: Any) {
+    const Ship = function Ship(this: Ship, json: ShipData) {
         let inputSystems: Any = null;
         let staticSystems: Any = null;
 
@@ -115,7 +115,7 @@ export function createShip(): ShipConstructor {
             if (i == 'systems') {
                 inputSystems = json[i];
             } else {
-                (this as Any)[i] = json[i];
+                (this as Any)[i] = json[i as keyof typeof json]; // fields copied by name: no static type
             }
         }
 

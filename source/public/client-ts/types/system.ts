@@ -27,6 +27,7 @@ export interface ShipSystemData {
     firingModes?: Record<string, Any>; // weapons (required on Weapon)
     AAtotal: number; // marine/boarding systems only; lobbyEnhancements adds to it unguarded in its name-checked branch
     eliteMarines?: boolean | number; // TYPE-ODDITY: true from the server; lobbyEnhancements' ELT_MRN sets the bought count
+    repairOrder?: number[]; // StructureSelfRepair only: structure system ids in the player's repair priority (read guarded by its constructor)
     bombHangarIndex?: number | null; // bombs and their launchers (multi-bay hangars); read guarded through system- and weapon-named variables
     variable?: boolean; // boostable systems with a variable output; the blueprint compactor strips it when false
     ammoCountArray?: Record<string, number>; // ammo magazines

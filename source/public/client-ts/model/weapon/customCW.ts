@@ -1,3 +1,4 @@
+import type { WeaponData } from '../../types/system';
 import type { Ship } from '../ship';
 import { legacyPrototype } from '../../legacyCompat';
 // Port of client/model/weapon/customCW.js (custom CW weapons; game and lobby). Every global the legacy file defined is
@@ -12,105 +13,105 @@ type Any = any;
 
 export function createCustomCWClasses(target: Window): Record<string, Any> {
     class CWHeavyTurbolaser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CWHeavyTurbolaser, ['constructor']);
 
     class CWTwinHeavyTurbolaser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CWTwinHeavyTurbolaser, ['constructor']);
 
     class CWQuadHeavyTurbolaser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CWQuadHeavyTurbolaser, ['constructor']);
 
     class CWTurbolaser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CWTurbolaser, ['constructor']);
 
     class CWTwinTurbolaser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CWTwinTurbolaser, ['constructor']);
 
     class CWQuadTurbolaser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CWQuadTurbolaser, ['constructor']);
 
     class CWLaserCannon extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CWLaserCannon, ['constructor']);
 
     class CWTwinLaserCannon extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CWTwinLaserCannon, ['constructor']);
 
     class CWQuadLaserCannon extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CWQuadLaserCannon, ['constructor']);
 
     class CWPointDefenseLaser extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CWPointDefenseLaser, ['constructor']);
 
     class CWConcussionMissile extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CWConcussionMissile, ['constructor']);
 
     class CWProtonTorpedo extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CWProtonTorpedo, ['constructor']);
 
     class CWIonCannon extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CWIonCannon, ['constructor']);
 
     class CWHeavyIonCannon extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CWHeavyIonCannon, ['constructor']);
 
     class CWLaserCannonsFtr extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -123,28 +124,28 @@ export function createCustomCWClasses(target: Window): Record<string, Any> {
     CWFtrConcussion.prototype.constructor = CWFtrConcussion; */
 
     class CWFighterTorpedoLauncher extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CWFighterTorpedoLauncher, ['constructor']);
 
     class CWConcussionFtr extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CWConcussionFtr, ['constructor']);
 
     class CWFighterProtonLauncher extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(CWFighterProtonLauncher, ['constructor']);
 
     class CWProtonFtr extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }

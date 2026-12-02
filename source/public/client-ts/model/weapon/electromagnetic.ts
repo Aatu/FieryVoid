@@ -1,3 +1,4 @@
+import type { WeaponData } from '../../types/system';
 import type { Ship } from '../ship';
 import { legacyPrototype } from '../../legacyCompat';
 // Port of client/model/weapon/electromagnetic.js (electromagnetic weapons; game and lobby). Every global the legacy file defined is
@@ -13,70 +14,70 @@ type Any = any;
 export function createElectromagneticClasses(target: Window): Record<string, Any> {
 
     class Electromagnetic extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(Electromagnetic, ['constructor']);
 
     class BurstBeam extends Electromagnetic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(BurstBeam, ['constructor']);
 
     class ShockCannon extends Electromagnetic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(ShockCannon, ['constructor']);
 
     class ElectroPulseGun extends Electromagnetic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(ElectroPulseGun, ['constructor']);
 
     class DualBurstBeam extends Electromagnetic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(DualBurstBeam, ['constructor']);
 
     class MediumBurstBeam extends Electromagnetic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(MediumBurstBeam, ['constructor']);
 
     class HeavyBurstBeam extends Electromagnetic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(HeavyBurstBeam, ['constructor']);
 
     class BurstPulseCannon extends target.Pulse {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(BurstPulseCannon, ['constructor']);
 
     class StunBeam extends Electromagnetic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(StunBeam, ['constructor']);
 
     class VortexDisruptor extends Electromagnetic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
@@ -100,7 +101,7 @@ export function createElectromagneticClasses(target: Window): Record<string, Any
      * =========================================================================== */
 
     class NeutronBurst extends Electromagnetic {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }

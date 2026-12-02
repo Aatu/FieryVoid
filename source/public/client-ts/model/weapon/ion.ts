@@ -1,3 +1,4 @@
+import type { WeaponData } from '../../types/system';
 import type { Ship } from '../ship';
 import { legacyPrototype } from '../../legacyCompat';
 // Port of client/model/weapon/ion.js (ion weapons; game and lobby). Every global the legacy file defined is
@@ -13,56 +14,56 @@ type Any = any;
 export function createIonClasses(target: Window): Record<string, Any> {
 
     class Ion extends target.Weapon {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(Ion, ['constructor']);
 
     class IonBolt extends Ion {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(IonBolt, ['constructor']);
 
     class IonCannon extends Ion {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(IonCannon, ['constructor']);
 
     class ImprovedIonCannon extends Ion {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(ImprovedIonCannon, ['constructor']);
 
     class Ionizer extends Ion {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(Ionizer, ['constructor']);
 
     class IonizerHvy extends Ion {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(IonizerHvy, ['constructor']);
 
     class DualIonBolter extends Ion {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
     legacyPrototype(DualIonBolter, ['constructor']);
 
     class IonicLaser extends Ion {
-        constructor(json: Any, ship: Ship) {
+        constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
     }
