@@ -85,6 +85,46 @@ window.ShipTooltip = function () {
         }
     }
 
+    /* THE CARD'S SIZE (user, 2026-12-02: "a bit too large when I zoom out"). shipTooltip.css draws
+       the card at --tt-zoom = its screen-size step (1 / 0.85 / 0.75) x --tt-scale, and --tt-scale
+       is written here, ONCE, on <html> - so every card, the hex picker's sheet (which narrows to
+       the card) and a card not built yet all read the same number. It is two things multiplied:
+         - the map zoom: full size at the opening zoom (1) and anything closer in, then shrinking
+           on a log curve - every wheel notch out is x1.5 - down to MAP_SHRINK_FLOOR at the
+           farthest zoom-out (webglScene ZOOM_MAX, 7). Notches: 1.5 -> 96%, 2.25 -> 92%,
+           3.4 -> 87.5%, 5 -> 83%, 7 -> 80%;
+         - the player's own size, the OPTIONS tab's "Ship tooltip size" slider (gameOptions.js).
+       Rounded to 1%, and written only when it changes: a zoom animates over many frames and a
+       custom property on <html> restyles the page. */
+    var MAP_SHRINK_FLOOR = 0.8;
+    var MAP_ZOOM_MAX = 7;
+    var appliedScale = null;
+
+    function mapZoomFactor(zoom) {
+        if (!(zoom > 1)) return 1;
+        var t = Math.min(1, Math.log(zoom) / Math.log(MAP_ZOOM_MAX));
+        return 1 - (1 - MAP_SHRINK_FLOOR) * t;
+    }
+
+    function playerScale() {
+        try {
+            var percent = window.gameOptions ? Number(gameOptions.get('shipTooltipSize')) : 100;
+            return percent > 0 ? percent / 100 : 1;
+        } catch (e) {
+            return 1;
+        }
+    }
+
+    function applyScale(mapZoom) {
+        if (typeof mapZoom !== 'number') {
+            mapZoom = window.webglScene && typeof webglScene.zoom === 'number' ? webglScene.zoom : 1;
+        }
+        var scale = Math.round(playerScale() * mapZoomFactor(mapZoom) * 100) / 100;
+        if (scale === appliedScale) return;
+        appliedScale = scale;
+        document.documentElement.style.setProperty('--tt-scale', String(scale));
+    }
+
     /* Round 12 (user, 2026-11-16): what is folded away - the ORDERS panel beside the card (`side`),
        the Movement section (`move`), your own unit's EW section (`ew`) and - round 13 - its Fire
        orders (`fire`). Every phase STARTS from its defaults: the panel IN (round 13, user 2026-11-16:
@@ -106,6 +146,7 @@ window.ShipTooltip = function () {
     }
 
     function ShipTooltip(selectedShip, ships, position, showTargeting, menu, hexagon, ballisticsMenu, options) {
+        applyScale(); //the first card of the page, before any map zoom has fired
         this.element = jQuery(HTML);
         this.ships = [].concat(ships);
         this.ships.sort(shipManager.hasBetterInitive); //so they're displayed in Ini order
@@ -1386,25 +1427,34 @@ window.ShipTooltip = function () {
             //Round 6 (user, 2026-11-12): the Ini base / mod pair is the FIRST row (it was the footer's,
             //then chips in a MOVEMENT heading - the heading is gone), Ini mod above the Initiative it adds to.
             var spec = [];
-            if (ini) {
+            /*if (ini) {
                 spec.push({ label: 'Ini Base', value: signed(ini.base), title: 'Initiative base ' + ini.base },
                     { label: 'Ini Mod', value: signed(ini.mod), crit: !!critHit.ini,
                         title: 'Initiative modifier ' + ini.mod + (critHit.ini ? ' - includes critical effects' : '') });
-            }
+            }*/
             spec.push(
-                { label: 'Thrust', value: movement.thrustLeft + '/' + movement.thrustFull, crit: !!critHit.thrust,
-                    title: 'Thrust remaining / full' + (critHit.thrust ? ' - reduced by a critical' : '') },
-                { label: 'Initiative', value: iniValue, title: (ini && ini.order) ? 'Initiative ' + ini.total + ', order ' + ini.order : 'No initiative order' },
+                //{ label: 'Thrust', value: movement.thrustLeft + '/' + movement.thrustFull, crit: !!critHit.thrust,
+                //    title: 'Thrust remaining / full' + (critHit.thrust ? ' - reduced by a critical' : '') },
+                //{ label: 'Initiative', value: iniValue, title: (ini && ini.order) ? 'Initiative ' + ini.total + ', order ' + ini.order : 'No initiative order' },
                 { label: 'Speed', value: movement.speed },
                 { label: 'Accel', value: movement.accel, title: 'Acceleration cost' },
+                { label: 'Thrust', value: movement.thrustLeft + '/' + movement.thrustFull, crit: !!critHit.thrust,
+                    title: 'Thrust remaining / full' + (critHit.thrust ? ' - reduced by a critical' : '') },
+                { label: 'Initiative', value: iniValue, title: (ini && ini.order) ? 'Initiative ' + ini.total + ', order ' + ini.order : 'No initiative order' },                
                 //User 2026-11-19: each led by its base rate in dim brackets - `(0.66) 4`.
                 { label: 'Turn Cost', value: movement.turnCost, base: movement.turnRate, title: 'Turn cost ' + movement.turnCost + ' (rate ' + movement.turnRate + ')' },
                 { label: 'Turn Delay', value: movement.turnDelay, base: movement.turnDelayRate, title: 'Turn delay ' + movement.turnDelay + ' (rate ' + movement.turnDelayRate + ')' },
                 { label: 'Pivot', value: movement.pivot, title: 'Pivot cost' }
-            );
+            );      
             spec.push(ship.flight
                 ? { label: 'Combat Pivot', value: movement.combatPivot, title: 'Combat pivot cost' }
                 : { label: 'Roll', value: movement.roll, title: 'Roll cost' });
+
+            if (ini) {
+                spec.push({ label: 'Ini Base', value: signed(ini.base), title: 'Initiative base ' + ini.base },
+                    { label: 'Ini Mod', value: signed(ini.mod), crit: !!critHit.ini,
+                        title: 'Initiative modifier ' + ini.mod + (critHit.ini ? ' - includes critical effects' : '') });
+            }                      
             //No heading (round 6, user 2026-11-12) - the rows say what they are. Round 12 (user,
             //2026-11-16): the section FOLDS (folded by default in the Firing phase), and a folded
             //section needs something to say what it is and to open it again - so the heading is
@@ -2323,6 +2373,10 @@ window.ShipTooltip = function () {
     // For node harnesses (plan §7): the model alone, no DOM.
     ShipTooltip.buildModel = buildModel;
     ShipTooltip.EDF_PURPLE = EDF_PURPLE;
+
+    //The card's size (see applyScale): PhaseStrategy.onZoomEvent passes the new map zoom, the
+    //OPTIONS tab's slider calls it bare (the current zoom is read from webglScene).
+    ShipTooltip.applyScale = applyScale;
 
     //The OPTIONS tab's switch, for the cards already open (gameOptions.js applyShipTooltipOpacity).
     ShipTooltip.applyTranslucency = function (on) {
