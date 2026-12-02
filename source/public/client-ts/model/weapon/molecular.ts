@@ -12,8 +12,13 @@ import type { ShipSystem } from '../shipSystem';
 import type { FireOrder, IncomingBallistic } from '../../types/entries';
 import { valuesOf } from '../accessors';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
+
+/** One row of confirm.askForMultipleValues' result for a row with an extra (set-damage) box: the object shape. */
+interface MultiValueAllocation { value: number; count: number; extra: number }
+/** A Slicer's damage pools for one charge level. */
+/** A Slicer waiting for the shared self-interception dialog. */
+type SlicerQueueEntry = Window['slicerSelfInterceptQueue'][number];
+export interface SlicerPool { dice: number; set: number }
 
 export function createMolecularClasses(target: Window) {
 
@@ -42,7 +47,7 @@ export function createMolecularClasses(target: Window) {
 
     	let inputs = [];
     	for (let i = 0; i < queued.length; i++) {
-    		let weapon = queued[i].weapon;
+    		let weapon = (queued[i] as SlicerQueueEntry).weapon; // i < length
     		let maxDice = weapon.getRemainingDice();
     		let maxBlocks = Math.floor(weapon.getRemainingSetDamage() / window.SLICER_SET_DAMAGE_BLOCK);
     		if (maxDice <= 0 && maxBlocks <= 0) continue;
@@ -72,13 +77,13 @@ export function createMolecularClasses(target: Window) {
     	}
 
     	let header = "Commit to interception - 1 die or " + window.SLICER_SET_DAMAGE_BLOCK + " set damage per intercept";
-    	confirm.askForMultipleValues(header, inputs, function (results: Any) {
+    	confirm.askForMultipleValues(header, inputs, function (results: Record<string, MultiValueAllocation>) {
     		for (let id in results) {
-    			let val = results[id];
+    			let val = results[id] as MultiValueAllocation; // id from for...in over results
     			let entry = null;
     			for (let k = 0; k < queued.length; k++) {
-    				if (queued[k].weapon.id == id) {
-    					entry = queued[k];
+    				if ((queued[k] as SlicerQueueEntry).weapon.id == (id as unknown as number)) { // TYPE-ODDITY: loose compare of the numeric id with the string results key; k < length
+    					entry = queued[k] as SlicerQueueEntry;
     					break;
     				}
     			}
@@ -251,8 +256,8 @@ export function createMolecularClasses(target: Window) {
      * ------------------------------------------------------------------------------- */
 
     class MolecularSlicerBeamL extends target.Weapon {
-        declare handlingInput: Any;
-        declare slicerPools: Any;
+        declare handlingInput?: boolean; // set on peer Slicers while one dialog handles them all
+        declare slicerPools: Record<number, SlicerPool>;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -260,13 +265,13 @@ export function createMolecularClasses(target: Window) {
         getPools() {
         	let turns = Math.min(3, Math.max(1, this.turnsloaded));
         	if(window.gamedata.gamephase == -2) turns = 3; //Always max charge in gamelobby.
-        	return this.slicerPools[turns];
+        	return this.slicerPools[turns] as SlicerPool; // turns clamped to 1..3, the keys every pool table has
         }
 
-        getShotsUsed(this: Any) {
+        getShotsUsed() {
         	let shotsUsed = 0;
         	for (let i = 0; i < this.fireOrders.length; i++) {
-        		shotsUsed += this.fireOrders[i].shots;
+        		shotsUsed += (this.fireOrders[i] as FireOrder).shots; // i < length
         	}
         	return shotsUsed;
         }
@@ -284,10 +289,10 @@ export function createMolecularClasses(target: Window) {
         	return 0;
         }
 
-        getSetDamageUsed(this: Any) {
+        getSetDamageUsed() {
         	let used = 0;
         	for (let i = 0; i < this.fireOrders.length; i++) {
-        		used += this.getOrderSetDamage(this.fireOrders[i]);
+        		used += this.getOrderSetDamage((this.fireOrders[i] as FireOrder)); // i < length
         	}
         	return used;
         }
@@ -353,7 +358,7 @@ export function createMolecularClasses(target: Window) {
         	}
 
         	// Identify all Molecular Slicers currently selected
-        	let slicers: Any[] = [];
+        	let slicers: MolecularSlicerBeamL[] = [];
         	let systems = window.gamedata.selectedSystems;
         	for (let i in systems) {
         		let sys = systems[i];
@@ -368,7 +373,7 @@ export function createMolecularClasses(target: Window) {
         	let inputs = [];
         	let isFlight = target.flight;
         	for (let i in slicers) {
-        		let slicer = slicers[i];
+        		let slicer = slicers[i] as MolecularSlicerBeamL; // i from for...in over the pushed array
 
         		// Mode check (for Heavy Slicer)
         		if (!slicer.isLegalToFireMode(shooter)) {
@@ -407,21 +412,21 @@ export function createMolecularClasses(target: Window) {
 
         	// Mark peers as handled
         	for (let i in slicers) {
-        		if (slicers[i].id !== this.id) {
-        			slicers[i].handlingInput = true;
+        		if ((slicers[i] as MolecularSlicerBeamL).id !== this.id) { // i from for...in over the pushed array
+        			(slicers[i] as MolecularSlicerBeamL).handlingInput = true;
         		}
         	}
 
         	// Callback function
-        	let onConfirm = function (results: Any) {
+        	let onConfirm = function (results: Record<string, MultiValueAllocation>) {
         		for (let id in results) {
-        			let val = results[id];
+        			let val = results[id] as MultiValueAllocation; // id from for...in over results
         			let weapon = null;
 
         			// Find weapon instance - look in selectedSystems
         			for (let k in slicers) {
-        				if (slicers[k].id == id) {
-        					weapon = slicers[k];
+        				if ((slicers[k] as MolecularSlicerBeamL).id == (id as unknown as number)) { // TYPE-ODDITY: loose compare of the numeric id with the string results key; k from for...in
+        					weapon = slicers[k] as MolecularSlicerBeamL;
         					break;
         				}
         			}
@@ -468,7 +473,7 @@ export function createMolecularClasses(target: Window) {
         	return [];
         }
 
-        override resolveFireOrder(this: Any, dice: Any, setDam: Any, shooter: Ship, target: Ship, fireid: Any, calledid: Any, chance: Any) {
+        override resolveFireOrder(dice: number, setDam: number, shooter: Ship, target: Ship, fireid: string, calledid: number, chance: number) {
         	let fire = {
         		id: fireid,
         		type: 'normal',
@@ -491,7 +496,7 @@ export function createMolecularClasses(target: Window) {
         		notes: "Split MSB|d:" + dice + "|s:" + setDam
         	};
 
-        	this.fireOrders.push(fire);
+        	this.fireOrders.push(fire as unknown as FireOrder); // TYPE-ODDITY: a client-built order without the server's result fields (as special.ts)
 
         	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: this.ship, system: this });
 
@@ -542,11 +547,11 @@ export function createMolecularClasses(target: Window) {
            "fix" it at this end by counting distinct targets here - that would undercharge the pool instead,
            letting one die buy any number of engagements against the same shot.
            See MANUAL_INTERCEPTION_PLAN.md §16. */
-        override getSpareInterceptCapacity(this: Any) {
+        override getSpareInterceptCapacity() {
         	let markers = 0;
         	let engagements = 0;
         	for (let i = 0; i < this.fireOrders.length; i++) {
-        		let fire = this.fireOrders[i];
+        		let fire = this.fireOrders[i] as FireOrder; // i < length
         		if (fire.turn != window.gamedata.turn) continue;
         		if (fire.type === 'selfIntercept') markers++;
         		else if (fire.type === 'intercept') engagements++;
@@ -564,7 +569,7 @@ export function createMolecularClasses(target: Window) {
         	return (this.getRemainingDice() > 0 || this.getRemainingSetDamage() >= window.SLICER_SET_DAMAGE_BLOCK);
         }
 
-        override declareManualIntercept(this: Any, ship: Ship, ball: IncomingBallistic, mode: number) {
+        override declareManualIntercept(ship: Ship, ball: IncomingBallistic, mode: number) {
         	if (!this.canDeclareManualIntercept(ship)) return 0;
 
         	//Buy the engagement unless one is already paid for. addSelfInterceptOrders is the SAME call
@@ -584,7 +589,7 @@ export function createMolecularClasses(target: Window) {
         		type: 'intercept',
         		shooterid: ship.id,
         		//An intercept order's targetid is the id of the FIRE ORDER it is stopping.
-        		targetid: ball.fireOrder.id,
+        		targetid: ball.fireOrder.id as number, // TYPE-ODDITY: a fire-order id (number from the server, "shooter_weapon_n" on a client-built order) stored in targetid
         		weaponid: this.id,
         		calledid: -1,
         		turn: window.gamedata.turn,
@@ -597,7 +602,7 @@ export function createMolecularClasses(target: Window) {
         		x: "null",
         		y: "null",
         		damageclass: this.data["Weapon type"].toLowerCase()
-        	});
+        	} as unknown as FireOrder); // TYPE-ODDITY: client-built order (as special.ts)
 
         	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
         	return 1;
@@ -605,7 +610,7 @@ export function createMolecularClasses(target: Window) {
 
         override doMultipleSelfIntercept(ship: Ship) {
         	for (let q = 0; q < window.slicerSelfInterceptQueue.length; q++) {
-        		if (window.slicerSelfInterceptQueue[q].weapon === this) return; //already queued this tick
+        		if ((window.slicerSelfInterceptQueue[q] as SlicerQueueEntry).weapon === this) return; //already queued this tick (q < length)
         	}
         	window.slicerSelfInterceptQueue.push({ ship: ship, weapon: this });
 
@@ -618,7 +623,7 @@ export function createMolecularClasses(target: Window) {
            hit-chance display and the server's calculateHitBase derive each offensive shot's
            cumulative -5% from its index in this list, so defensive orders must come first for the
            two ends to agree. */
-        addSelfInterceptOrders(this: Any, ship: Ship, dice: Any, blocks: Any) {
+        addSelfInterceptOrders(ship: Ship, dice: number, blocks: number) {
         	let total = dice + blocks;
         	if (total <= 0) return;
 
@@ -649,7 +654,7 @@ export function createMolecularClasses(target: Window) {
         			//with rolled !== 0). It is also what getOrderSetDamage reads back if the page is
         			//reloaded after submitting but before the turn resolves.
         			notes: "MSB|d:" + diceSpent + "|s:" + setSpent
-        		});
+        		} as unknown as FireOrder); // TYPE-ODDITY: client-built order (as special.ts)
 
         		this.recalculateForIntercept(true); //each defensive order costs the offensive shots 5%
         	}
@@ -658,7 +663,7 @@ export function createMolecularClasses(target: Window) {
         	if (this.checkFinished()) legacyBareGlobal('weaponManager').unSelectWeapon(ship, this);
         }
 
-        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
+        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid?: number) {
         	let mod = 0;
         	//Check fireOrders length and deduct (length -1 *5)
         	let currentShots = this.fireOrders.length; //
@@ -671,14 +676,14 @@ export function createMolecularClasses(target: Window) {
         	return mod;
         }
 
-        override recalculateFireOrders(this: Any, shooter: Ship, fireOrderNo: Any) {
+        override recalculateFireOrders(shooter: Ship, fireOrderNo: number) {
 
         	for (let i = 0; i < this.fireOrders.length; i++) {
-        		const fireOrder = this.fireOrders[i];
+        		const fireOrder = this.fireOrders[i] as FireOrder; // i < length
 
         		// Ensure we only include fireOrders for the current turn and weapon, and only fireORders AFTER the one we are currently removing.
         		if (fireOrder.weaponid === this.id && fireOrder.turn === window.gamedata.turn && i > fireOrderNo) {
-        			fireOrder.chance += fireOrder.hitmod;
+        			(fireOrder.chance as number) += fireOrder.hitmod;
         		}
         	}
 
@@ -692,14 +697,14 @@ export function createMolecularClasses(target: Window) {
            arithmetic below would write NaN into it - harmless in itself (nothing reads an intercept order's
            chance, and Manager.php drops the field on POST) but it would surface as "NaN%" the moment
            anything did. */
-        override recalculateForIntercept(this: Any, add: Any) {
+        override recalculateForIntercept(add: boolean) {
         	for (let i = 0; i < this.fireOrders.length; i++) {
-        		const fireOrder = this.fireOrders[i];
+        		const fireOrder = this.fireOrders[i] as FireOrder; // i < length
         		if (fireOrder.type !== "selfIntercept" && fireOrder.type !== "intercept") {
         			if (add) {
-        				fireOrder.chance -= fireOrder.hitmod;
+        				(fireOrder.chance as number) -= fireOrder.hitmod;
         			} else {
-        				fireOrder.chance += fireOrder.hitmod;
+        				(fireOrder.chance as number) += fireOrder.hitmod;
         			}
         		}
         	}
@@ -742,7 +747,7 @@ export function createMolecularClasses(target: Window) {
     legacyPrototype(MolecularSlicerBeamM, ['constructor', 'slicerPools']);
 
     class MolecularSlicerBeamH extends MolecularSlicerBeamL {
-        declare slicerPools: Any;
+        declare slicerPools: Record<number, SlicerPool>;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -753,7 +758,7 @@ export function createMolecularClasses(target: Window) {
         	//(see setSystemDataWindow). Mirrored server-side by getEffectiveTurnsLoaded().
         	if (this.firingMode == 2) turns = Math.min(2, turns);
         	if(window.gamedata.gamephase == -2) turns = 3; //Always max charge in gamelobby.	
-        	return this.slicerPools[turns];
+        	return this.slicerPools[turns] as SlicerPool; // turns clamped to 1..3, the keys every pool table has
         }
 
         override initializationUpdate() {
@@ -776,7 +781,7 @@ export function createMolecularClasses(target: Window) {
         	return this;
         }
 
-        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
+        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid?: number) {
         	let mod = 0;
         	//Check fireOrders length and deduct (length -1 *5)
         	let currentShots = this.fireOrders.length; //
@@ -794,7 +799,7 @@ export function createMolecularClasses(target: Window) {
 
         // H inherits doMultipleFireOrders from L now that L handles grouping and delegation.
         // We only need to override isLegalToFireMode.
-        override isLegalToFireMode(this: Any, shooter: Ship) {
+        override isLegalToFireMode(shooter: Ship) {
         	if (this.turnsloaded >= 3) {
         		const currentMode = this.firingMode;
 
@@ -802,9 +807,9 @@ export function createMolecularClasses(target: Window) {
         			//Self-intercept orders are defensive and carry whatever mode the weapon happened
         			//to be set to when they were declared - they aren't a mode commitment, so they
         			//must not trip the Piercing/Raking mixing guard.
-        			if (this.fireOrders[i].type === "selfIntercept") continue;
+        			if ((this.fireOrders[i] as FireOrder).type === "selfIntercept") continue; // i < length
 
-        			const existingMode = this.fireOrders[i].firingMode;
+        			const existingMode = (this.fireOrders[i] as FireOrder).firingMode; // i < length
 
         			//const existingPiercing = (existingMode === 1 || existingMode === 3);
         			//const currentPiercing = (currentMode === 1 || currentMode === 3);
@@ -820,14 +825,14 @@ export function createMolecularClasses(target: Window) {
         	return true;
         }
 
-        override removeMultiModeSplit(this: Any, ship: Ship, target: Ship) {
+        override removeMultiModeSplit(ship: Ship, target: Ship) {
 
         	let removed = false;
 
         	if (target) {
         		// Search from newest → oldest
         		for (let i = this.fireOrders.length - 1; i >= 0; i--) {
-        			const fireOrder = this.fireOrders[i];
+        			const fireOrder = this.fireOrders[i] as FireOrder; // i < length
         			if (fireOrder.type === "selfIntercept") continue; //has its own remove button
 
         			if (this.firingMode == fireOrder.firingMode && fireOrder.targetid == target.id) {
@@ -844,7 +849,7 @@ export function createMolecularClasses(target: Window) {
         	// remaining shots' hit chances), so they must not be swept up here.
         	if (!removed) {
         		for (let i = this.fireOrders.length - 1; i >= 0; i--) {
-        			if (this.fireOrders[i].type === "selfIntercept") continue;
+        			if ((this.fireOrders[i] as FireOrder).type === "selfIntercept") continue; // i < length
         			this.fireOrders.splice(i, 1);
         			removed = true;
         			break;
@@ -908,7 +913,7 @@ export function createMolecularClasses(target: Window) {
         	return false;
         }
 
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): FireOrder[] | undefined {
 
         	let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 
@@ -954,7 +959,7 @@ export function createMolecularClasses(target: Window) {
         		fireOrdersArray.push(fire); // Store each fire order
         	}
 
-        	return fireOrdersArray; // Return all fire orders
+        	return fireOrdersArray as unknown as FireOrder[]; // Return all fire orders (TYPE-ODDITY: client-built order literals, as special.ts)
         }
     }
     legacyPrototype(MultiphasedCutter, ['constructor', 'initializationUpdate', 'checkFinished', 'doMultipleFireOrders']);

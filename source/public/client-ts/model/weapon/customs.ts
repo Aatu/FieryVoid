@@ -10,6 +10,7 @@ import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
 import type { FireOrder } from '../../types/entries';
+import type { SlicerPool } from './molecular';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -477,7 +478,7 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
         	//Mode 2 is capped at two turns' output; mirrored server-side by getEffectiveTurnsLoaded().
         	if (this.firingMode == 2) turns = Math.min(2, turns);
         	if(window.gamedata.gamephase == -2) turns = 3; //Always max charge in gamelobby.	    
-        	return this.slicerPools[turns];
+        	return this.slicerPools[turns] as SlicerPool; // turns clamped to 1..3, the keys every pool table has
         }
 
         override initializationUpdate() {

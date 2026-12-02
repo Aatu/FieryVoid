@@ -412,8 +412,7 @@ declare global {
         ThirdspaceShieldGenerator: ReturnType<typeof createBaseSystemsClasses>['ThirdspaceShieldGenerator'];
         MissileLauncher: ReturnType<typeof createMissileClasses>['MissileLauncher'];
         SLICER_SET_DAMAGE_BLOCK: number;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        slicerSelfInterceptQueue: any[];
+        slicerSelfInterceptQueue: { ship: Ship; weapon: InstanceType<ReturnType<typeof createMolecularClasses>['MolecularSlicerBeamL']> }[];
         slicerSelfInterceptTimer: number | null;
         // window.Animation is the browser's Web Animations class in lib.dom; the legacy file
         // replaced it, and so does the loader below (see legacyAnimationTarget).
