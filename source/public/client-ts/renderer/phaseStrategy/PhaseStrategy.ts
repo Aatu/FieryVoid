@@ -17,6 +17,7 @@ import type { ShipIconContainer } from '../icon/ShipIconContainer';
 import type { BallisticIconContainer } from '../icon/BallisticIconContainer';
 import type { ShipWindowManager } from '../shipWindowManager';
 import type { CoordinateConverter } from '../../lib/coordinateConverter';
+import type { HexPicker } from '../../UI/SelectFromShips';
 import type { ReplayUI } from '../../UI/replayUI';
 import type { ShipTooltip } from '../../UI/ShipTooltip';
 import type { BoardPayload, EwRangeHoverPayload, HexTargetedPayload, KeyPayload, OpenShipWindowPayload, ScrollToShipPayload, ShipPayload, ShipTargetedPayload, SplitOrderRemovedPayload, StructurePayload, SystemPayload, SystemDataChangedPayload, ZoomPayload } from '../../types/events';
@@ -51,7 +52,7 @@ export interface PhaseStrategy {
     animationStrategy: Any; // the phase's AnimationStrategy subclass (Replay adds isDone/toMovementPhase...); null until activated
     replayUI: ReplayUI | null;
     shipTooltip: ShipTooltip | null;
-    selectFromShips: Any;
+    selectFromShips: HexPicker | null;
     movementUI: Any;
     onDoneCallback: (() => void) | null;
     systemInfoState: SystemInfoState | null;
@@ -100,12 +101,12 @@ export interface PhaseStrategy {
     showShipEW(ship: Ship): void;
     hideShipEW(ship: Ship): void;
     showShipTooltip(ships: Any, payload: BoardPayload, menu: Any, hide: Any, ballisticsMenu?: Any): void;
-    showSelectFromShips(ships: Any, payload: BoardPayload): void;
+    showSelectFromShips(ships: Ship[], payload: BoardPayload): void;
     keepsSelectFromShipsOpen(): boolean;
-    onMapClickForSelectFromShips(selectFromShips: Any, click: Any): boolean;
+    onMapClickForSelectFromShips(selectFromShips: HexPicker, click: Any): boolean;
     refreshSelectFromShips(): void;
     hideShipTooltip(shipTooltip: Any): void;
-    hideSelectFromShips(selectFromShips: Any): void;
+    hideSelectFromShips(selectFromShips: HexPicker | null): void;
     repositionSelectFromShips(): boolean;
     repositionTooltip(): boolean;
     positionMovementUI(): boolean;
@@ -1405,7 +1406,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         }
     };
 
-    PhaseStrategy.prototype.showSelectFromShips = function (this: PhaseStrategy, ships: Any, payload: BoardPayload) {
+    PhaseStrategy.prototype.showSelectFromShips = function (this: PhaseStrategy, ships: Ship[], payload: BoardPayload) {
         /* ONE PICKER AT A TIME. This used to come for free: the map click that opened a second
            picker had already closed the first through onClickCallbacks. A picker that survives
            clicks on units (Stage 1, below) survives exactly that click, so close it here. */
@@ -1433,7 +1434,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
        filter in onClickEvent); anything else is the one-shot discard every other entry is.
        `click` is onClickEvent's record. MovementPhaseStrategy runs the same list with no argument,
        which reads as "close" - its old behaviour. */
-    PhaseStrategy.prototype.onMapClickForSelectFromShips = function (this: PhaseStrategy, selectFromShips: Any, click: Any) {
+    PhaseStrategy.prototype.onMapClickForSelectFromShips = function (this: PhaseStrategy, selectFromShips: HexPicker, click: Any) {
         //Replaced by a newer picker, or closed by its ✕ / Esc / a commit: this entry is spent.
         if (this.selectFromShips !== selectFromShips) return false;
 
@@ -1464,7 +1465,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
         }
     };
 
-    PhaseStrategy.prototype.hideSelectFromShips = function (this: PhaseStrategy, selectFromShips: Any) {
+    PhaseStrategy.prototype.hideSelectFromShips = function (this: PhaseStrategy, selectFromShips: HexPicker | null) {
         if (this.selectFromShips && this.selectFromShips === selectFromShips) {
             this.selectFromShips.destroy();
             this.selectFromShips = null;

@@ -395,7 +395,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         let viewW = window.innerWidth;
         let viewH = window.innerHeight;
 
-        let pickerRect = picker.element[0].getBoundingClientRect();
+        let pickerRect = (picker.element[0] as HTMLElement).getBoundingClientRect(); // the picker's root, always there
         let shipId = String((this.dock as ShipCardDock).shipId);
         let row = picker.element.find('.fv-hexpicker__row').filter(function (this: HTMLElement) {
             return this.getAttribute('data-ship-id') === shipId;

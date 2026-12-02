@@ -9,6 +9,7 @@ import type { Point } from './geometry';
 import type { Offset } from '../model/hexagon/Offset';
 import type { Ship } from '../model/ship';
 import type { Fighter, ShipSystem, Weapon } from '../model/shipSystem';
+import type { ShipCardDock } from '../UI/ShipTooltip';
 
 /** webglScene's getPositionObject: a mouse position in view and game space, and the hex under it. */
 export interface BoardPayload {
@@ -20,7 +21,7 @@ export interface BoardPayload {
     altKey?: boolean;
     shiftKey?: boolean;
     metaKey?: boolean;
-    dock?: Any; // SelectFromShips.rowPayload adds where the opened card docks; provisional: SelectFromShips types
+    dock?: ShipCardDock; // SelectFromShips.rowPayload adds where the opened card docks
 }
 
 /** SystemDataChanged: offlineAll / onlineAll send no system (onSystemDataChanged checks). */

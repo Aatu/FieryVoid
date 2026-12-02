@@ -22,61 +22,125 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from '../model/ship';
 import type { FireOrder } from '../types/entries';
+import type { Point } from '../types/geometry';
+import type { BoardPayload } from '../types/events';
+import type { Offset } from '../model/hexagon/Offset';
+import type { PhaseStrategy } from '../renderer/phaseStrategy/PhaseStrategy';
+import type { ShipCardDock, ShipTooltip } from './ShipTooltip';
 type Any = any;
 
+/** A row's or summary row's category bucket, in list order (CATEGORY_ORDER). */
+export type HexPickerCategory = 'ship' | 'flight' | 'mine' | 'terrain';
+
+/** A state chip on a row (stateBadges): the selected unit's OEW on it, or where its guns point. */
+export interface HexPickerBadge {
+    kind: 'oew' | 'target';
+    text: string;
+}
+
+/** Everything one row renders (describe); `key` is that content as one string, the run-collapsing key. */
+export interface HexPickerRow {
+    ship: Ship;
+    category: HexPickerCategory;
+    label: string;
+    masked: boolean;
+    count: number | null; // a flight's active fighters; null for anything else
+    shipClass: string;
+    chips: string[];
+    art: string | null; // null for a masked mine (the generic glyph)
+    allyClass: string;
+    teamVars: string;
+    ini: number | null; // SimultaneousMovementRule.getMovementGroup
+    selected: boolean;
+    badges: HexPickerBadge[];
+    key: string;
+}
+
+/** One list entry: a row, or a collapsed run of identical rows (collapseRuns). */
+export type HexPickerItem =
+    | { type: 'row'; descriptor: HexPickerRow }
+    | { type: 'run'; id: string; members: HexPickerRow[] };
+
+export interface HexPickerGroup {
+    category: HexPickerCategory;
+    label: string;
+    count: number;
+    items: HexPickerItem[];
+}
+
+/** What the list renders (buildModel); refresh compares two by modelSignature. */
+export interface HexPickerModel {
+    groups: HexPickerGroup[];
+    showHeaders: boolean;
+}
+
+/** A Deployment button above the list (buildActions). */
+export interface HexPickerAction {
+    kind: 'deploy' | 'dock';
+    label: string;
+    note: string;
+    onActivate(): void;
+}
+
+/** A carrier the DOCK button offers a flight, with the hangars that would take it (buildActions). */
+interface EligibleCarrier {
+    ship: Ship;
+    hangars: ReturnType<NonNullable<Window['DeploymentDock']>['eligibleHangarsForFlight']>;
+}
+
 export interface HexPicker {
-    element: Any;
-    ships: Any;
-    position: Any;
-    payload: Any;
-    selectedShip: Any;
-    phaseStrategy: Any;
-    sheet: Any;
-    destroyed: Any;
-    foldedGroups: Any;
-    expandedRuns: Any;
-    longPressTimer: Any;
-    longPressFired: Any;
-    previousFocus: Any;
-    hoveredShipId: Any;
-    placement: Any;
-    anchorPoint: Any;
-    dragged: Any;
-    actions: Any;
-    model: Any;
-    keyHandler: Any;
-    dockedCard: Any;
-    listElement: Any;
-    cardSlot: Any;
-    caretElement: Any;
-    clearedTooltip: Any;
-    clearedSide: Any;
-    longPressOrigin: Any;
-    show(...args: Any[]): Any;
-    reposition(...args: Any[]): Any;
-    destroy(...args: Any[]): Any;
-    close(...args: Any[]): Any;
-    rowPayload(...args: Any[]): Any;
-    onCardDocked(...args: Any[]): Any;
-    onCardGone(...args: Any[]): Any;
-    showList(...args: Any[]): Any;
-    addEntryElement(...args: Any[]): Any;
-    update(...args: Any[]): Any;
-    refresh(...args: Any[]): Any;
-    captureBox(...args: Any[]): Any;
-    reflow(...args: Any[]): Any;
-    positionSelf(...args: Any[]): Any;
-    activateShip(...args: Any[]): Any;
-    placeTooltipClear(...args: Any[]): Any;
-    endTouchPreview(...args: Any[]): Any;
-    cancelLongPress(...args: Any[]): Any;
-    navigables(...args: Any[]): Any;
-    focusables(...args: Any[]): Any;
-    [member: string]: Any;
+    element: JQuery<HTMLElement>; // the root built from HTML, always there (its [0] reads are cast)
+    ships: Ship[];
+    position: Offset | Point; // the payload's hex; reposition may pass a game-space point (positionSelf checks)
+    payload: BoardPayload;
+    selectedShip: Ship;
+    phaseStrategy: PhaseStrategy;
+    sheet: boolean;
+    destroyed: boolean;
+    foldedGroups: Record<string, boolean>; // by category
+    expandedRuns: Record<string, boolean>; // by run id
+    longPressTimer: ReturnType<typeof setTimeout> | null;
+    longPressFired: boolean;
+    previousFocus: HTMLElement | null;
+    hoveredShipId: Ship['id'] | null;
+    placement: 'left' | 'right' | null;
+    anchorPoint: Point | null;
+    dragged: boolean;
+    actions: HexPickerAction[];
+    model: HexPickerModel;
+    keyHandler: ((event: JQuery.KeyDownEvent) => void) | null;
+    dockedCard?: ShipTooltip | null; // a ship card drilled down into the sheet
+    listElement: JQuery<HTMLElement>; // built by render() in the constructor (its [0] reads are cast)
+    cardSlot?: JQuery<HTMLElement>; // sheet only
+    caretElement: JQuery<HTMLElement>;
+    clearedTooltip?: ShipTooltip; // the tooltip clearSide last chose a side for
+    clearedSide?: 'left' | 'right';
+    longPressOrigin?: Point | null;
+    lastPointerType?: string; // the last row press's pointerType ('' when the event had none)
+    show(): void;
+    reposition(position?: Offset | Point): boolean;
+    destroy(): void;
+    close(): void;
+    rowPayload(ship: Ship, activating?: boolean): BoardPayload;
+    onCardDocked(card: ShipTooltip): void;
+    onCardGone(card: ShipTooltip | null | undefined): void;
+    showList(): void;
+    addEntryElement(value: unknown, condition?: unknown): void;
+    update(ship: Ship, selectedShip: Ship): void;
+    refresh(): void;
+    captureBox(): { top: number } | null;
+    reflow(before?: { top: number } | null): void;
+    positionSelf(): void;
+    activateShip(ship: Ship): void;
+    placeTooltipClear(): void;
+    endTouchPreview(ship: Ship): void;
+    cancelLongPress(): void;
+    navigables(): HTMLElement[];
+    focusables(): HTMLElement[];
 }
 
 export interface HexPickerConstructor {
-    new (...args: Any[]): HexPicker;
+    new (selectedShip: Ship, ships: Ship | Ship[], payload: BoardPayload, phaseStrategy: PhaseStrategy): HexPicker;
     prototype: HexPicker;
 }
 
@@ -120,8 +184,8 @@ export function createSelectFromShips(): HexPickerConstructor {
     let TOOLTIP_GAP = 10;  // gap left when the hover tooltip has to be slid clear
     let FLIP_SLACK = 24;  // px of SPARE room the far side must offer before a flip
 
-    let CATEGORY_ORDER = ['ship', 'flight', 'mine', 'terrain'];
-    let CATEGORY_LABEL: Any = { ship: 'Ships', flight: 'Flights', mine: 'Mines', terrain: 'Terrain' };
+    let CATEGORY_ORDER: HexPickerCategory[] = ['ship', 'flight', 'mine', 'terrain'];
+    let CATEGORY_LABEL: Record<HexPickerCategory, string> = { ship: 'Ships', flight: 'Flights', mine: 'Mines', terrain: 'Terrain' };
 
     let INI_TITLE = 'Initiative order';
 
@@ -134,7 +198,7 @@ export function createSelectFromShips(): HexPickerConstructor {
         return coarse || window.innerWidth <= SHEET_MAX_WIDTH;
     }
 
-    function clamp(value: Any, low: number, high: number) {
+    function clamp(value: number, low: number, high: number) {
         if (high < low) return low;
         return Math.min(Math.max(value, low), high);
     }
@@ -155,9 +219,9 @@ export function createSelectFromShips(): HexPickerConstructor {
     //  Construction
     // =========================================================================
 
-    const HexPicker = function HexPicker(this: HexPicker, selectedShip: Ship, ships: Any, payload: Any, phaseStrategy: Any) {
+    const HexPicker = function HexPicker(this: HexPicker, selectedShip: Ship, ships: Ship | Ship[], payload: BoardPayload, phaseStrategy: PhaseStrategy) {
         this.element = window.jQuery(HTML);
-        this.ships = [].concat(ships);
+        this.ships = ([] as Ship[]).concat(ships);
         this.ships.sort(byInitiativeOrder); //ascending Initiative order, matching the INI column
         this.position = payload.hex;
         this.payload = payload;
@@ -188,13 +252,13 @@ export function createSelectFromShips(): HexPickerConstructor {
         // Kept verbatim from the classic picker. These are what stop a drag that starts
         // on the popup from panning the map, and stop the hover tooltip flickering
         // underneath it. They do NOT cover touchmove, so the list still scrolls on touch.
-        this.element.on('mousedown', function (e: Any) {
+        this.element.on('mousedown', function (e: JQuery.TriggeredEvent) {
             e.preventDefault();
         });
-        this.element.on('mouseup', function (e: Any) {
+        this.element.on('mouseup', function (e: JQuery.TriggeredEvent) {
             e.preventDefault();
         });
-        this.element.on('mouseover', function (e: Any) {
+        this.element.on('mouseover', function (e: JQuery.TriggeredEvent) {
             e.preventDefault(); e.stopPropagation();
         });
         //preventDefault only, deliberately NOT stopPropagation. webglScene binds its mouse
@@ -202,10 +266,10 @@ export function createSelectFromShips(): HexPickerConstructor {
         //body), so map hover never sees these events in the first place — while a
         //document-level listener that does care, such as a jQuery-UI drag already in
         //progress, would stall as the cursor crossed the card.
-        this.element.on('mousemove', function (e: Any) {
+        this.element.on('mousemove', function (e: JQuery.TriggeredEvent) {
             e.preventDefault();
         });
-        this.element.on('mouseout', function (e: Any) {
+        this.element.on('mouseout', function (e: JQuery.TriggeredEvent) {
             e.preventDefault(); e.stopPropagation();
         });
 
@@ -232,7 +296,7 @@ export function createSelectFromShips(): HexPickerConstructor {
     } as unknown as HexPickerConstructor;
 
     HexPicker.prototype.show = function (this: HexPicker) {
-        this.previousFocus = document.activeElement;
+        this.previousFocus = document.activeElement as HTMLElement | null; // focus() is read on it in destroy()
 
         this.element.appendTo('body');
         // positionSelf() reads offsetWidth/offsetHeight, which forces layout with the
@@ -243,20 +307,20 @@ export function createSelectFromShips(): HexPickerConstructor {
         this.element.addClass('fv-hexpicker--in');
 
         let self = this;
-        this.keyHandler = function (event: Any) { onKeyDown.call(self, event); };
+        this.keyHandler = function (event: JQuery.KeyDownEvent) { onKeyDown.call(self, event); };
         // Bound on DOCUMENT rather than window so that stopPropagation() here beats
         // webglScene's window-level keydown — otherwise Space would activate a row AND
         // toggle replay play/pause.
         window.jQuery(document).on('keydown', this.keyHandler);
 
         try {
-            this.element[0].focus({ preventScroll: true });
+            (this.element[0] as HTMLElement).focus({ preventScroll: true });
         } catch (e) {
-            this.element[0].focus();
+            (this.element[0] as HTMLElement).focus();
         }
     };
 
-    HexPicker.prototype.reposition = function (this: HexPicker, position?: Any) {
+    HexPicker.prototype.reposition = function (this: HexPicker, position?: Offset | Point) {
         if (position) {
             this.position = position;
         }
@@ -327,10 +391,10 @@ export function createSelectFromShips(): HexPickerConstructor {
          - the sheet (touch): a TAP in a sticky phase drills down - the card replaces the list inside
            the sheet (D9). A press is only the preview, which stays where it was.
        showShipTooltip only honours a dock from the picker that is open right now. */
-    HexPicker.prototype.rowPayload = function (this: HexPicker, ship: Ship, activating?: Any) {
+    HexPicker.prototype.rowPayload = function (this: HexPicker, ship: Ship, activating?: boolean) {
         let keepOpen = !!(this.phaseStrategy && typeof this.phaseStrategy.keepsSelectFromShipsOpen === 'function'
             && this.phaseStrategy.keepsSelectFromShipsOpen());
-        let dock: Any = { picker: this, shipId: ship.id };
+        let dock: ShipCardDock = { picker: this, shipId: ship.id };
 
         if (this.sheet) {
             if (!activating || !keepOpen || !this.cardSlot) return this.payload;
@@ -344,13 +408,13 @@ export function createSelectFromShips(): HexPickerConstructor {
 
     //The ship card's half of the sheet drill-down. The card says when it moves in and out; the
     //picker only shows its list or hides it.
-    HexPicker.prototype.onCardDocked = function (this: HexPicker, card: Any) {
+    HexPicker.prototype.onCardDocked = function (this: HexPicker, card: ShipTooltip) {
         if (this.destroyed || !card.dock || !card.dock.container) return;
         this.dockedCard = card;
         this.element.addClass('fv-hexpicker--detail');
     };
 
-    HexPicker.prototype.onCardGone = function (this: HexPicker, card: Any) {
+    HexPicker.prototype.onCardGone = function (this: HexPicker, card: ShipTooltip | null | undefined) {
         if (this.dockedCard !== card) return;
         this.dockedCard = null;
         this.element.removeClass('fv-hexpicker--detail');
@@ -369,7 +433,7 @@ export function createSelectFromShips(): HexPickerConstructor {
     };
 
     //Unreferenced today, kept as a harmless stub so the public surface is unchanged.
-    HexPicker.prototype.addEntryElement = function (this: HexPicker, value: Any, condition?: Any) {
+    HexPicker.prototype.addEntryElement = function (this: HexPicker, value: unknown, condition?: unknown) {
         if (condition === false || condition === 0 || condition === null) return;
     };
 
@@ -396,23 +460,23 @@ export function createSelectFromShips(): HexPickerConstructor {
         let model = buildModel.call(this);
         if (modelSignature(model) === modelSignature(this.model)) return;
 
-        let focusedId: Any = null;
+        let focusedId: string | null = null;
         let active = document.activeElement;
-        if (active && window.jQuery.contains(this.listElement[0], active)) {
+        if (active && window.jQuery.contains((this.listElement[0] as HTMLElement), active)) {
             focusedId = window.jQuery(active).closest('.fv-hexpicker__row').attr('data-ship-id') || null;
         }
-        let scrollTop = this.listElement[0].scrollTop;
+        let scrollTop = (this.listElement[0] as HTMLElement).scrollTop;
         let before = this.captureBox();
 
         this.model = model;
         renderList.call(this);
 
-        this.listElement[0].scrollTop = scrollTop;
+        (this.listElement[0] as HTMLElement).scrollTop = scrollTop;
         //reflow() below re-places a card docked beside the rows; a still-docked sheet has no box to
         //hold (captureBox is null) and skips it, so the sheet is handled here.
         if (!before) this.placeTooltipClear();
         if (focusedId !== null) {
-            let row = this.listElement.find('.fv-hexpicker__row').filter(function (this: HexPicker) {
+            let row = this.listElement.find('.fv-hexpicker__row').filter(function (this: HTMLElement) {
                 return this.getAttribute('data-ship-id') === focusedId;
             })[0];
             if (row) {
@@ -433,7 +497,7 @@ export function createSelectFromShips(): HexPickerConstructor {
     // DRAGGED runs on left/top like a card and needs the same treatment.
     HexPicker.prototype.captureBox = function (this: HexPicker) {
         if (this.sheet && !this.dragged) return null;
-        return { top: this.element[0].getBoundingClientRect().top };
+        return { top: (this.element[0] as HTMLElement).getBoundingClientRect().top };
     };
 
     // Re-place the card after folding a group or expanding a run — WITHOUT re-anchoring.
@@ -448,10 +512,10 @@ export function createSelectFromShips(): HexPickerConstructor {
     // hex: the hex is at a fixed screen position, so a card whose top has not moved still
     // meets it at the same absolute height. The caret only disappears if a fold shrinks
     // the card past the hex entirely, which takes folding away more than half of it.
-    HexPicker.prototype.reflow = function (this: HexPicker, before?: Any) {
+    HexPicker.prototype.reflow = function (this: HexPicker, before?: { top: number } | null) {
         if (!before) return;
 
-        let node = this.element[0];
+        let node = (this.element[0] as HTMLElement);
         let width = node.offsetWidth;
         let height = node.offsetHeight;
 
@@ -474,7 +538,7 @@ export function createSelectFromShips(): HexPickerConstructor {
     // outside the card, where a caret would be pointing at nothing. The card is anchored
     // beside its hex, so this runs down the card's vertical edge — `top` and `height` are
     // the card's, and the anchor is the hex's viewport point recorded by positionSelf.
-    function placeCaret(this: HexPicker, top: number, height: Any) {
+    function placeCaret(this: HexPicker, top: number, height: number) {
         if (!this.caretElement || !this.anchorPoint) return;
 
         let caretY = this.anchorPoint.y - top;
@@ -517,7 +581,7 @@ export function createSelectFromShips(): HexPickerConstructor {
         // either a hairline or half the screen.
         let xOffset = clamp(window.coordinateConverter.getHexWidthViewport() / 2, 20, 100);
 
-        let node = this.element[0];
+        let node = (this.element[0] as HTMLElement);
         let width = node.offsetWidth;
         let height = node.offsetHeight;
 
@@ -576,7 +640,7 @@ export function createSelectFromShips(): HexPickerConstructor {
     //  Model
     // =========================================================================
 
-    function categoryOf(ship: Ship) {
+    function categoryOf(ship: Ship): HexPickerCategory {
         if (window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) return 'terrain';
         if (ship.mine) return 'mine';
         if (ship.flight) return 'flight';
@@ -609,11 +673,11 @@ export function createSelectFromShips(): HexPickerConstructor {
     }
 
     //Ids can arrive as strings (spawned units), so compare them as strings when the objects differ.
-    function isSameUnit(a?: Ship, b?: Ship) {
+    function isSameUnit(a?: Ship | null, b?: Ship | null) {
         return !!(a && b && (a === b || String(a.id) === String(b.id)));
     }
 
-    function describe(ship: Ship, selectedShip: Ship) {
+    function describe(ship: Ship, selectedShip: Ship | null) {
         let category = categoryOf(ship);
         let label = ship.name;
         let masked = false;
@@ -626,7 +690,7 @@ export function createSelectFromShips(): HexPickerConstructor {
             }
         }
 
-        let chips: Any[] = [];
+        let chips: string[] = [];
         let deployTurn = window.shipManager.getTurnDeployed(ship);
         if (deployTurn > window.gamedata.turn) chips.push('Deploys T' + deployTurn);
         if (masked) chips.push('Unrevealed');
@@ -640,7 +704,7 @@ export function createSelectFromShips(): HexPickerConstructor {
         //Don't repeat the name as its own class line (terrain and bulk stems do this).
         if (shipClass === label) shipClass = '';
 
-        let descriptor: Any = {
+        let descriptor = {
             ship: ship,
             category: category,
             label: label,
@@ -660,7 +724,7 @@ export function createSelectFromShips(): HexPickerConstructor {
             //What the player has DONE with this unit this turn (Stage 5): their OEW on it, or
             //where it is firing. Rendered as state chips, each in its own colour.
             badges: stateBadges(ship, selectedShip, category, masked)
-        };
+        } as HexPickerRow; // key is filled in below
 
         // The comparison key is the RENDERED CONTENT, not the ship type or phpclass: two
         // mines are "the same" only when the player would see the same row twice. Art is
@@ -673,7 +737,7 @@ export function createSelectFromShips(): HexPickerConstructor {
             descriptor.count === null ? '-' : descriptor.count,
             masked ? 'MASKED' : (descriptor.art || ''),
             descriptor.selected ? 'SELECTED' : '',
-            descriptor.badges.map(function (badge: Any) { return badge.kind + ':' + badge.text; }).join('|')
+            descriptor.badges.map(function (badge: HexPickerBadge) { return badge.kind + ':' + badge.text; }).join('|')
         ].join('');
 
         return descriptor;
@@ -687,8 +751,8 @@ export function createSelectFromShips(): HexPickerConstructor {
        Part of the run key, so two rows only collapse when they would render the same.
        ⚠️ Null-safe and fail-closed (trap 1): a throw here would take the whole picker down, so any
        read that fails simply draws no badge. */
-    function stateBadges(ship: Ship, selectedShip: Ship, category: string, masked?: boolean) {
-        let badges: Any[] = [];
+    function stateBadges(ship: Ship, selectedShip: Ship | null, category: string, masked?: boolean) {
+        let badges: HexPickerBadge[] = [];
         let phase = Number(window.gamedata.gamephase);
         if (category === 'terrain' || (phase !== 1 && phase !== 3 && phase !== 5)) return badges;
 
@@ -701,7 +765,7 @@ export function createSelectFromShips(): HexPickerConstructor {
 
         try {
             if (!masked && window.gamedata.isMyShip(ship) && window.weaponManager) {
-                let targets: Any[] = [];
+                let targets: string[] = [];
                 window.weaponManager.getAllFireOrders(ship).forEach(function (fire: FireOrder) {
                     if (!fire || fire.turn != window.gamedata.turn) return;
                     if (String(fire.type || '').toLowerCase().indexOf('intercept') !== -1) return;
@@ -709,7 +773,7 @@ export function createSelectFromShips(): HexPickerConstructor {
                     if (targets.indexOf(key) === -1) targets.push(key);
                 });
                 if (targets.length === 1) {
-                    badges.push({ kind: 'target', text: '\u2316 ' + targetName(targets[0]) });
+                    badges.push({ kind: 'target', text: '\u2316 ' + targetName(targets[0] as string) });
                 } else if (targets.length > 1) {
                     badges.push({ kind: 'target', text: '\u2316 ' + targets.length + ' targets' });
                 }
@@ -721,7 +785,7 @@ export function createSelectFromShips(): HexPickerConstructor {
 
     //A fire order's target as this player may name it: a hex, a masked mine as "Mine", a unit they
     //cannot see as nothing more than "target".
-    function targetName(key: Any) {
+    function targetName(key: string) {
         if (key === 'hex') return 'hex';
         let target = window.gamedata.getShip(key);
         if (!target || window.shipManager.shouldBeHidden(target)) return 'target';
@@ -736,18 +800,18 @@ export function createSelectFromShips(): HexPickerConstructor {
     // repetition. In practice this can essentially only fire on an unscanned enemy
     // minefield: individually-bought ships take a player-supplied name, bulk purchases are
     // server-numbered "#1, #2, …" by numberBulkCopy, and the INI value is part of the key.
-    function collapseRuns(list: Any) {
-        let items: Any[] = [];
+    function collapseRuns(list: HexPickerRow[]) {
+        let items: HexPickerItem[] = [];
         let i = 0;
         while (i < list.length) {
             let j = i + 1;
-            while (j < list.length && list[j].key === list[i].key) j++;
+            while (j < list.length && (list[j] as HexPickerRow).key === (list[i] as HexPickerRow).key) j++; // i and j are bounded by list.length
 
             if (j - i >= COLLAPSE_RUN_MIN) {
                 //Index-qualified so two runs that happen to share a key stay independent.
-                items.push({ type: 'run', id: i + '' + list[i].key, members: list.slice(i, j) });
+                items.push({ type: 'run', id: i + '' + (list[i] as HexPickerRow).key, members: list.slice(i, j) });
             } else {
-                for (let k = i; k < j; k++) items.push({ type: 'row', descriptor: list[k] });
+                for (let k = i; k < j; k++) items.push({ type: 'row', descriptor: list[k] as HexPickerRow }); // k < j <= list.length
             }
             i = j;
         }
@@ -755,10 +819,10 @@ export function createSelectFromShips(): HexPickerConstructor {
     }
 
     //Everything the list renders from a model, as one string (see refresh).
-    function modelSignature(model?: Any) {
+    function modelSignature(model?: HexPickerModel) {
         if (!model || !model.groups) return '';
-        return (model.showHeaders ? 'H' : '') + model.groups.map(function (group: Any) {
-            return group.category + '#' + group.items.map(function (item: Any) {
+        return (model.showHeaders ? 'H' : '') + model.groups.map(function (group: HexPickerGroup) {
+            return group.category + '#' + group.items.map(function (item: HexPickerItem) {
                 return item.type === 'row' ? item.descriptor.key : item.id + '*' + item.members.length;
             }).join('\x02');
         }).join('\x03');
@@ -770,11 +834,11 @@ export function createSelectFromShips(): HexPickerConstructor {
             return describe(ship, selectedShip);
         });
 
-        let buckets: Any = {};
+        let buckets = {} as Record<HexPickerCategory, HexPickerRow[]>; // filled for every category on the next line
         CATEGORY_ORDER.forEach(function (category) { buckets[category] = []; });
-        descriptors.forEach(function (descriptor: Any) { buckets[descriptor.category].push(descriptor); });
+        descriptors.forEach(function (descriptor: HexPickerRow) { buckets[descriptor.category].push(descriptor); });
 
-        let groups: Any[] = [];
+        let groups: HexPickerGroup[] = [];
         CATEGORY_ORDER.forEach(function (category) {
             if (!buckets[category].length) return;
             groups.push({
@@ -796,7 +860,7 @@ export function createSelectFromShips(): HexPickerConstructor {
     // =========================================================================
 
     function buildActions(this: HexPicker) {
-        let actions: Any[] = [];
+        let actions: HexPickerAction[] = [];
 
         // --- "DEPLOY HERE" DURING DEPLOYMENT PHASE ---
         if (window.gamedata.gamephase == -1 && this.phaseStrategy.selectedShip) {
@@ -869,7 +933,7 @@ export function createSelectFromShips(): HexPickerConstructor {
             // carrier — mirrors the Firing-Phase Dock flow, minus splitting.
             if (this.phaseStrategy.selectedShip.flight && window.DeploymentDock) {
                 let flight = this.phaseStrategy.selectedShip;
-                let eligibleCarriers: Any[] = [];
+                let eligibleCarriers: EligibleCarrier[] = [];
                 this.ships.forEach(function (s: Ship) {
                     if (!s || s.flight) return;
                     if (!window.gamedata.isMyShip(s)) return;
@@ -916,7 +980,7 @@ export function createSelectFromShips(): HexPickerConstructor {
                         note: eligibleCarriers.length > 1 ? eligibleCarriers.length + ' carriers' : '',
                         onActivate: function (this: HexPicker) {
                             if (eligibleCarriers.length === 1) {
-                                let carrier = eligibleCarriers[0].ship;
+                                let carrier = (eligibleCarriers[0] as EligibleCarrier).ship; // length checked above
                                 if (window.DeploymentDock.autoQueueDockOnCarrier(carrier, flight)) {
                                     if (typeof window.refreshDeploymentUIForDeployStart === 'function') {
                                         window.refreshDeploymentUIForDeployStart();
@@ -929,7 +993,7 @@ export function createSelectFromShips(): HexPickerConstructor {
                                     }
                                 }
                             } else if (window.confirm
-                                && typeof (window.confirm as Any).hangarDeployDockCarrierPicker === 'function') {
+                                && typeof (window.confirm as Any).hangarDeployDockCarrierPicker === 'function') { // confirm's deploy-dock pickers are not on its type yet (confirm is typed when touched)
                                 (window.confirm as Any).hangarDeployDockCarrierPicker(flight, eligibleCarriers);
                             }
                             this.destroy();
@@ -949,9 +1013,9 @@ export function createSelectFromShips(): HexPickerConstructor {
                 && String(selLcv.hangarRequired || '').toLowerCase() === 'lcvs'
                 && window.DeploymentDock
                 && typeof window.DeploymentDock.carrierAcceptsLcvDeployDock === 'function') {
-                let lcvCarriers: Any[] = [];
+                let lcvCarriers: { ship: Ship; free: number }[] = [];
                 let totalFreeRails = 0;
-                this.ships.forEach(function (s: Any) {
+                this.ships.forEach(function (s: Ship) {
                     if (window.DeploymentDock.carrierAcceptsLcvDeployDock(s, selLcv)) {
                         let free = window.DeploymentDock.freeLcvDeployRailCount(s, selLcv.id);
                         lcvCarriers.push({ ship: s, free: free });
@@ -967,7 +1031,7 @@ export function createSelectFromShips(): HexPickerConstructor {
                             //One free rail in the whole hex → no choice to make, queue it.
                             //Otherwise let the player pick the exact rail.
                             if (totalFreeRails === 1 && lcvCarriers.length === 1) {
-                                let carrier = lcvCarriers[0].ship;
+                                let carrier = (lcvCarriers[0] as { ship: Ship; free: number }).ship; // length checked above
                                 if (window.DeploymentDock.queueLcvDeployDock(carrier, selLcv)) {
                                     if (typeof window.refreshDeploymentUIForDeployStart === 'function') {
                                         window.refreshDeploymentUIForDeployStart();
@@ -977,7 +1041,7 @@ export function createSelectFromShips(): HexPickerConstructor {
                                     }
                                 }
                             } else if (window.confirm
-                                && typeof (window.confirm as Any).lcvDeployDockCarrierPicker === 'function') {
+                                && typeof (window.confirm as Any).lcvDeployDockCarrierPicker === 'function') { // confirm's deploy-dock pickers are not on its type yet (confirm is typed when touched)
                                 (window.confirm as Any).lcvDeployDockCarrierPicker(selLcv, lcvCarriers);
                             }
                             this.destroy();
@@ -993,7 +1057,7 @@ export function createSelectFromShips(): HexPickerConstructor {
             if (selBayShip && !selBayShip.flight && !selBayShip.mine
                 && window.DeploymentDock
                 && typeof window.DeploymentDock.carrierAcceptsBayShipDeployDock === 'function') {
-                let bayCarriers = this.ships.filter(function (s: Any) {
+                let bayCarriers = this.ships.filter(function (s: Ship) {
                     return window.DeploymentDock.carrierAcceptsBayShipDeployDock(s, selBayShip);
                 });
                 if (bayCarriers.length > 0) {
@@ -1012,7 +1076,7 @@ export function createSelectFromShips(): HexPickerConstructor {
                                     }
                                 }
                             } else if (window.confirm
-                                && typeof (window.confirm as Any).bayShipDeployDockCarrierPicker === 'function') {
+                                && typeof (window.confirm as Any).bayShipDeployDockCarrierPicker === 'function') { // confirm's deploy-dock pickers are not on its type yet (confirm is typed when touched)
                                 (window.confirm as Any).bayShipDeployDockCarrierPicker(selBayShip, bayCarriers);
                             }
                             this.destroy();
@@ -1076,7 +1140,7 @@ export function createSelectFromShips(): HexPickerConstructor {
         // ── Actions (Deployment only) ──
         if (this.actions.length) {
             let actionBlock = window.jQuery('<div class="fv-hexpicker__actions"></div>');
-            this.actions.forEach(function (action: Any) {
+            this.actions.forEach(function (action: HexPickerAction) {
                 let button = window.jQuery('<div class="fv-hexpicker__action"></div>')
                     .addClass('fv-hexpicker__action--' + action.kind)
                     .attr('role', 'menuitem')
@@ -1119,7 +1183,7 @@ export function createSelectFromShips(): HexPickerConstructor {
         let self = this;
         this.listElement.empty();
 
-        this.model.groups.forEach(function (group: Any) {
+        this.model.groups.forEach(function (group: HexPickerGroup) {
             let container = window.jQuery('<div class="fv-hexpicker__group"></div>');
             let folded = !!self.foldedGroups[group.category];
 
@@ -1137,11 +1201,11 @@ export function createSelectFromShips(): HexPickerConstructor {
                 return;
             }
 
-            group.items.forEach(function (item: Any) {
+            group.items.forEach(function (item: HexPickerItem) {
                 if (item.type === 'row') {
                     container.append(buildRow.call(self, item.descriptor));
                 } else if (self.expandedRuns[item.id]) {
-                    item.members.forEach(function (descriptor: Any) {
+                    item.members.forEach(function (descriptor: HexPickerRow) {
                         container.append(buildRow.call(self, descriptor));
                     });
                 } else {
@@ -1153,7 +1217,7 @@ export function createSelectFromShips(): HexPickerConstructor {
         });
     }
 
-    function buildGroupHead(this: HexPicker, group: Any, folded?: boolean) {
+    function buildGroupHead(this: HexPicker, group: HexPickerGroup, folded?: boolean) {
         let self = this;
         return window.jQuery('<button type="button" class="fv-hexpicker__grouphead"></button>')
             .attr('role', 'menuitem')
@@ -1172,7 +1236,7 @@ export function createSelectFromShips(): HexPickerConstructor {
     }
 
     // Shared skeleton for a real row and for a collapsed run's summary row.
-    function buildRowShell(this: Any, descriptor: Any) {
+    function buildRowShell(descriptor: HexPickerRow) {
         let row = window.jQuery('<div class="fv-hexpicker__row"></div>')
             .addClass(descriptor.allyClass)
             .attr('role', 'menuitem')
@@ -1200,7 +1264,7 @@ export function createSelectFromShips(): HexPickerConstructor {
             //late and grew a row would drift the card off its anchor.
             thumb.append(window.jQuery('<img class="fv-hexpicker__art" alt="">')
                 .attr('src', window.AssetManager.getSmartImagePath(descriptor.art))
-                .on('error', function (this: HexPicker) { window.jQuery(this).css('visibility', 'hidden'); }));
+                .on('error', function (this: HTMLElement) { window.jQuery(this).css('visibility', 'hidden'); }));
         } else {
             thumb.append(window.jQuery('<span class="fv-hexpicker__art fv-hexpicker__art--generic"></span>'));
         }
@@ -1213,8 +1277,8 @@ export function createSelectFromShips(): HexPickerConstructor {
         //`> 0` rather than `!== null` keeps the old truthiness gate: a flight with no
         //fighters left should not be on the map at all, and a bare "0" over the art would
         //read as an alarm rather than as information.
-        if (descriptor.count > 0) {
-            thumb.append(window.jQuery('<span class="fv-hexpicker__count"></span>').text(descriptor.count));
+        if ((descriptor.count as number) > 0) { // TYPE-ODDITY: null for a non-flight, compared as is (null > 0 is false)
+            thumb.append(window.jQuery('<span class="fv-hexpicker__count"></span>').text(descriptor.count as number));
         }
 
         row.append(thumb);
@@ -1227,7 +1291,7 @@ export function createSelectFromShips(): HexPickerConstructor {
     //the two read as one phrase. A flight's FIGHTER count is a different statement about
     //a single unit and is a badge over the art instead (see buildRowShell); real rows
     //therefore pass no count at all.
-    function buildText(descriptor: Any, label: Any, count?: Any) {
+    function buildText(descriptor: HexPickerRow, label: string, count?: number | null) {
         let text = window.jQuery('<span class="fv-hexpicker__text"></span>');
 
         text.append(window.jQuery('<span class="fv-hexpicker__name"></span>')
@@ -1239,14 +1303,14 @@ export function createSelectFromShips(): HexPickerConstructor {
             meta.append(window.jQuery('<span class="fv-hexpicker__chip fv-hexpicker__chip--selected"></span>').text('Selected'));
         }
         //The state badges next (Stage 5), before the class text, so they too sit in one place.
-        (descriptor.badges || []).forEach(function (badge: Any) {
+        (descriptor.badges || []).forEach(function (badge: HexPickerBadge) {
             meta.append(window.jQuery('<span class="fv-hexpicker__chip"></span>')
                 .addClass('fv-hexpicker__chip--' + badge.kind).text(badge.text).attr('title', badge.text));
         });
         if (descriptor.shipClass) {
             meta.append(window.jQuery('<span class="fv-hexpicker__class"></span>').text(descriptor.shipClass));
         }
-        descriptor.chips.forEach(function (chip: Any) {
+        descriptor.chips.forEach(function (chip: string) {
             meta.append(window.jQuery('<span class="fv-hexpicker__chip"></span>').text(chip));
         });
         if (meta.children().length) {
@@ -1256,7 +1320,7 @@ export function createSelectFromShips(): HexPickerConstructor {
         return text;
     }
 
-    function buildIni(descriptor: Any, sheet?: Any) {
+    function buildIni(descriptor: HexPickerRow, sheet?: boolean) {
         let cell = window.jQuery('<span class="fv-hexpicker__ini"></span>')
             .text(descriptor.ini === null ? '—' : descriptor.ini);
 
@@ -1269,7 +1333,7 @@ export function createSelectFromShips(): HexPickerConstructor {
         return cell;
     }
 
-    function buildRow(this: HexPicker, descriptor: Any) {
+    function buildRow(this: HexPicker, descriptor: HexPickerRow) {
         let self = this;
         let ship = descriptor.ship;
 
@@ -1316,7 +1380,7 @@ export function createSelectFromShips(): HexPickerConstructor {
         //pointerType they lack, so this is what lets mouseenter/mouseleave tell a real
         //mouse hover from a finger's echo. It also keeps lastPointerType fresh on a hybrid
         //device where the player switches between the trackpad and the screen.
-        row.on('pointerenter', function (e: Any) {
+        row.on('pointerenter', function (e: Any) { // jQuery has no pointer-event types: the event or its originalEvent, as in ShipTooltip
             let event = e.originalEvent || e;
             if (event.pointerType) self.lastPointerType = event.pointerType;
         });
@@ -1361,9 +1425,9 @@ export function createSelectFromShips(): HexPickerConstructor {
         return row;
     }
 
-    function buildRunRow(this: HexPicker, item: Any) {
+    function buildRunRow(this: HexPicker, item: Extract<HexPickerItem, { type: 'run' }>) {
         let self = this;
-        let descriptor = item.members[0];
+        let descriptor = item.members[0] as HexPickerRow; // a run has COLLAPSE_RUN_MIN (3+) members
 
         let row = buildRowShell(descriptor).addClass('fv-hexpicker__run');
         //The run length DOES lead the name — "13 x Mine" is how many units collapsed
@@ -1468,13 +1532,13 @@ export function createSelectFromShips(): HexPickerConstructor {
         //A card the player dragged is where they put it.
         if (tooltip.dragged) return;
 
-        let node = tooltip.element[0];
+        let node = tooltip.element[0] as HTMLElement; // checked non-empty above
         let width = node.offsetWidth;
         let height = node.offsetHeight;
         if (!width || !height) return;
 
         let tip = node.getBoundingClientRect();
-        let card = this.element[0].getBoundingClientRect();
+        let card = (this.element[0] as HTMLElement).getBoundingClientRect();
         if (!card.width || !card.height) return;
 
         //Not in the way: leave it EXACTLY where ShipTooltip put it. This is the common
@@ -1514,12 +1578,12 @@ export function createSelectFromShips(): HexPickerConstructor {
     // least-move decision each time would flip a tooltip that sits near the middle back
     // and forth mid-gesture. It is only revisited when that side no longer fits on screen.
     // A side that fits beats one that does not; with neither, the least move and the clamp.
-    function clearSide(this: HexPicker, tooltip?: Any, tip?: Any, card?: Any, width?: Any) {
-        let spots: Any = {
+    function clearSide(this: HexPicker, tooltip: ShipTooltip, tip: DOMRect, card: DOMRect, width: number) {
+        let spots: Record<'left' | 'right', number> = {
             left: card.left - TOOLTIP_GAP - width,
             right: card.right + TOOLTIP_GAP
         };
-        let fits = function (x: Any) {
+        let fits = function (x: number) {
             return x >= EDGE_MARGIN && x + width <= window.innerWidth - EDGE_MARGIN;
         };
 
@@ -1527,8 +1591,8 @@ export function createSelectFromShips(): HexPickerConstructor {
             return spots[this.clearedSide];
         }
 
-        let nearest = Math.abs(spots.left - tip.left) <= Math.abs(spots.right - tip.left) ? 'left' : 'right';
-        let other = nearest === 'left' ? 'right' : 'left';
+        let nearest: 'left' | 'right' = Math.abs(spots.left - tip.left) <= Math.abs(spots.right - tip.left) ? 'left' : 'right';
+        let other: 'left' | 'right' = nearest === 'left' ? 'right' : 'left';
         let side = fits(spots[nearest]) ? nearest : (fits(spots[other]) ? other : nearest);
 
         this.clearedTooltip = tooltip;
@@ -1555,12 +1619,12 @@ export function createSelectFromShips(): HexPickerConstructor {
     // since a bottom sheet you cannot move is exactly as obstructive as a card you cannot.
     function bindHeaderDrag(this: HexPicker, handle: JQuery<HTMLElement>) {
         let self = this;
-        let origin: Any = null;
+        let origin: { x: number; y: number; left: number; top: number; moved: boolean } | null = null;
 
-        handle.on('pointerdown', function (this: HexPicker, e: Any) {
+        handle.on('pointerdown', function (this: HTMLElement, e: Any) {
             if (window.jQuery(e.target).closest('.fv-hexpicker__close, .fv-hexpicker__back').length) return;
             let event = e.originalEvent || e;
-            let rect = self.element[0].getBoundingClientRect();
+            let rect = (self.element[0] as HTMLElement).getBoundingClientRect();
             origin = {
                 x: event.clientX, y: event.clientY,
                 left: rect.left, top: rect.top, moved: false
@@ -1589,7 +1653,7 @@ export function createSelectFromShips(): HexPickerConstructor {
                 //left/top like a card from here on.
                 if (self.sheet) {
                     self.element.css({
-                        width: self.element[0].offsetWidth + 'px',
+                        width: (self.element[0] as HTMLElement).offsetWidth + 'px',
                         right: 'auto',
                         bottom: 'auto',
                         marginLeft: 0,
@@ -1600,8 +1664,8 @@ export function createSelectFromShips(): HexPickerConstructor {
                 }
             }
 
-            let width = self.element[0].offsetWidth;
-            let height = self.element[0].offsetHeight;
+            let width = (self.element[0] as HTMLElement).offsetWidth;
+            let height = (self.element[0] as HTMLElement).offsetHeight;
             self.element.css({
                 left: clamp(origin.left + dx, EDGE_MARGIN, window.innerWidth - width - EDGE_MARGIN) + 'px',
                 top: clamp(origin.top + dy, EDGE_MARGIN, window.innerHeight - height - EDGE_MARGIN) + 'px'
@@ -1610,7 +1674,7 @@ export function createSelectFromShips(): HexPickerConstructor {
             self.placeTooltipClear();
         });
 
-        handle.on('pointerup pointercancel', function (this: HexPicker, e: Any) {
+        handle.on('pointerup pointercancel', function (this: HTMLElement, e: Any) {
             let event = e.originalEvent || e;
             try { this.releasePointerCapture(event.pointerId); } catch (err) { /* optional */ }
             origin = null;
@@ -1621,7 +1685,7 @@ export function createSelectFromShips(): HexPickerConstructor {
     //  Touch parity — "press to preview, lift to select"
     // =========================================================================
 
-    function bindTouch(this: HexPicker, row: JQuery<HTMLElement>, ship: Any) {
+    function bindTouch(this: HexPicker, row: JQuery<HTMLElement>, ship: Ship) {
         let self = this;
 
         row.on('pointerdown', function (e: Any) {
@@ -1737,9 +1801,9 @@ export function createSelectFromShips(): HexPickerConstructor {
             .toArray();
     };
 
-    function moveFocus(list: Any, delta: number) {
+    function moveFocus(list: HTMLElement[], delta: number) {
         if (!list.length) return;
-        let index = list.indexOf(document.activeElement);
+        let index = list.indexOf(document.activeElement as HTMLElement); // null or a non-row element gives -1
         if (index === -1) {
             index = delta > 0 ? -1 : 0;
         }
@@ -1749,7 +1813,7 @@ export function createSelectFromShips(): HexPickerConstructor {
         }
     }
 
-    function onKeyDown(this: HexPicker, event: Any) {
+    function onKeyDown(this: HexPicker, event: JQuery.KeyDownEvent) {
         if (this.destroyed) return;
 
         let key = event.key;
@@ -1764,8 +1828,8 @@ export function createSelectFromShips(): HexPickerConstructor {
 
         //Only claim keys while focus is actually inside the card, so a player who has
         //clicked back onto the map keeps every normal shortcut.
-        if (!window.jQuery.contains(this.element[0], document.activeElement as Element) // activeElement may be null: jQuery.contains then answers false
-            && document.activeElement !== this.element[0]) {
+        if (!window.jQuery.contains((this.element[0] as HTMLElement), document.activeElement as Element) // activeElement may be null: jQuery.contains then answers false
+            && document.activeElement !== (this.element[0] as HTMLElement)) {
             return;
         }
 
@@ -1781,7 +1845,7 @@ export function createSelectFromShips(): HexPickerConstructor {
             if (!navigables.length) return;
             event.stopPropagation();
             event.preventDefault();
-            let target = key === 'Home' ? navigables[0] : navigables[navigables.length - 1];
+            let target = (key === 'Home' ? navigables[0] : navigables[navigables.length - 1]) as HTMLElement; // length checked above
             try { target.focus({ preventScroll: false }); } catch (e) { target.focus(); }
             return;
         }
@@ -1795,7 +1859,7 @@ export function createSelectFromShips(): HexPickerConstructor {
         }
 
         if (key === 'Enter' || key === ' ' || key === 'Spacebar') {
-            if (document.activeElement === this.element[0]) return;
+            if (document.activeElement === (this.element[0] as HTMLElement)) return;
             //Space is bound to TogglePlayPause on window; stopPropagation here is what
             //keeps activating a row from also toggling replay playback.
             event.stopPropagation();
