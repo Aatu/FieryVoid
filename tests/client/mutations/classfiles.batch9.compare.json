@@ -22,7 +22,7 @@
       "file": "source/public/client-ts/model/weapon/special.ts",
       "old": "    \tFACTION: \"Vorlon Empire\",",
       "new": "    \tFACTION: \"Vorlon Empir\",",
-      "note": "Scenario gap: classfiles.compare compares an object-literal global by its keys, not its values. The move to the factory top cannot change a value; only key order and load-time order, which the test compares."
+      "note": "Was a scenario gap (batch 9): object-literal globals were compared by keys only. Caught since the test-gaps session compares their values."
     },
     {
       "label": "EmBolter extends Laser instead of Weapon",

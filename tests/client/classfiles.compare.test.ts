@@ -49,6 +49,19 @@ const NEVER_OK: Record<string, string> = {
     // calls this.getRemainingHealth(), which no system has (shipManager.systems has it): always throws (refactor list)
     'StructureSelfRepair.getCurrentMaxRepairPoints': 'legacy bug'
 };
+// Accepted static-inheritance deviations (classes batches 9-13, TYPESCRIPT_CLIENT_LOG.md "Static inheritance"): an ES
+// subclass inherits its parent's enumerable statics (for...in over it lists them), legacy's functions none. Nobody
+// reads them through the subclass or walks a class with for...in. Class -> the parent it may inherit from; any other
+// class with inherited statics fails.
+const INHERITED_STATICS_OK: Record<string, string> = {
+    ChameleonSensors: 'ElintScanner', ProtectedCnC: 'CnC', PakmaraCnC: 'CnC', ShadowPilot: 'CnC', PhasingDrive: 'JumpEngine',
+    MediumLightningArray: 'LightningArray'
+};
+const dropAcceptedInheritedStatics = (shapes: unknown) => {
+    for (const s of shapes as { name?: string; parent?: string; inheritedStatics?: string[] }[]) {
+        if (s && s.name && s.inheritedStatics?.length && INHERITED_STATICS_OK[s.name] === s.parent) s.inheritedStatics = [];
+    }
+};
 const allStats: Record<string, ClassFileStats> = {};
 
 for (const [file, extra] of Object.entries(FILES)) {
@@ -61,6 +74,7 @@ for (const [file, extra] of Object.entries(FILES)) {
                 const T = tsClassWorld(seed, [file], extra);
                 let ts: Record<string, unknown>;
                 try { ts = classFileScenario(T, file, seed, stats); } finally { T.restore(); }
+                dropAcceptedInheritedStatics(ts.shapes);
                 for (const key of Object.keys(legacy)) expect(toPlain(ts[key]), key).toEqual(toPlain(legacy[key]));
             });
         }

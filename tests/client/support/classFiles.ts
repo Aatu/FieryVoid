@@ -275,6 +275,9 @@ export function protoShape(ctor: Any): unknown {
         name: ctor.name, length: ctor.length, names,
         // the constructor's own enumerable statics (ChromaticPulseDriver.MODE_PULSE...): classes pilot B
         statics: Object.keys(ctor).map((k) => `${k}=${JSON.stringify(toPlain((ctor as unknown as Record<string, unknown>)[k]))}`),
+        // enumerable statics reached through the constructor's own prototype chain: an ES subclass inherits its
+        // parent's (legacy's functions inherit none); the test drops the accepted ones (INHERITED_STATICS_OK)
+        inheritedStatics: forInKeys(ctor).filter((k) => !Object.prototype.hasOwnProperty.call(ctor, k)),
         enumerable: names.filter((n) => Object.getOwnPropertyDescriptor(proto, n)!.enumerable),
         values: names.map((n) => {
             const d = Object.getOwnPropertyDescriptor(proto, n)!;
@@ -349,7 +352,9 @@ function systemJson(R: ReturnType<typeof createRandom>, id: number, name: string
         currentlyDisplayedSystem: R.pick([-1, -1, -2, 0]),
         shieldPresets: R.chance(0.5) ? R.pick([['Forward', 'Aft', 'Port', 'Starboard'], ['Equal'], []]) : undefined,
         ...(R.chance(0.5) ? { allSpec: { Engine: 1, Sensor: 1, Weapon: 1 }, availableSpec: { Engine: R.int(0, 1), Sensor: R.int(0, 1) }, allocatedSpec: { Engine: R.pick([0, 1, null, '']) },
-            specTotal: R.int(1, 3), specPertype: 1 } : {})
+            specTotal: R.int(1, 3), specPertype: 1 } : {}),
+        // PowerCapacitor's stored power, maximum and this turn's recharge flag (baseSystems.js, getTurnStartTopUp)
+        ...(R.chance(0.7) ? { nominalOutput: R.int(0, 4), powerCurr: R.int(0, 12), powerMax: R.pick([undefined, null, 4, 8, 12]), rechargedThisTurn: R.chance(0.3) } : {})
     };
     for (const k of Object.keys(j)) if (j[k] === undefined) delete j[k];
     if (R.chance(0.3)) { j.rangeArray = Object.fromEntries(modes.map((m: number) => [m, R.int(3, 30)])); j.fireControlArray = Object.fromEntries(modes.map((m: number) => [m, fc()])); }
@@ -398,7 +403,7 @@ export function classFileScenario(world: ClassWorld, file: string, seed: number,
         res['ship' + s] = made;
     }
     // A flight (plain objects, as the fighter-level code only walks them); tested instances join its fighters below.
-    const flight: Any = { id: 4, name: 'Flight 4', flight: true, team: R.int(1, 2), faction: 'Earth Alliance', systems: {} };
+    const flight: Any = { id: 4, name: 'Flight 4', flight: true, team: R.int(1, 2), faction: 'Earth Alliance', systems: {}, offensivebonus: R.pick([undefined, 1, 3, 4, 5]) };
     ships.push(flight);
     W.gamedata.ships = ships;
     const shipSystems: Any[] = [];
@@ -419,6 +424,8 @@ export function classFileScenario(world: ClassWorld, file: string, seed: number,
         if (['weapon', 'system', 'sys', 'ball', 'shield', 'cutter'].includes(n)) return R.chance(0.3) ? self : R.chance(0.9) ? R.pick(shipSystems) : undefined;
         if (n === 'fireorders') return fireOrders();
         if (n === 'fireorder' || n === 'order') return fireOrders()[0] ?? { id: 1, targetid: 1, firingMode: 1 };
+        // a fire order whose notes may carry a Hypergraviton transfer queue (gravitic.js, isTransferOrder): none, empty hops, a hop
+        if (n === 'fire') return R.chance(0.1) ? R.pick([undefined, null]) : { ...(fireOrders()[0] ?? { id: 1, targetid: 1, firingMode: 1 }), notes: R.pick(['', 'HBT|1:0', 'HBT|1:0|', 'HBT|1:0||', 'HBT|1:0|2', 'HBT|1:0||3', 'xHBT|1:0|2']) };
         if (n === 'distance') return R.pick([0, 1, 3, 5, -1, 11, 13, 21, 30]); // range penalties start at 10-20 hexes
         if (['amount', 'mode', 'blocks', 'phase', 'turn', 'add', 'value', 'count', 'index', 'id'].includes(n)) return R.pick([0, 1, 2, 3, 5, -1]);
         if (['dropped', 'active', 'on', 'flag', 'force'].includes(n)) return R.chance(0.5);
@@ -495,7 +502,8 @@ export function classFileScenario(world: ClassWorld, file: string, seed: number,
     res.objects = names.filter((n) => W[n] && typeof W[n] === 'object' && !Array.isArray(W[n])).map((n) => {
         const o = W[n];
         const fns = Object.keys(o).filter((k) => typeof o[k] === 'function');
-        return [n, Object.keys(o), [...fns, ...fns].map((k) => {
+        // the values too (a moved literal must keep them), functions by name
+        return [n, Object.keys(o).map((k) => [k, digest(o[k])]), [...fns, ...fns].map((k) => {
             const before = log.length;
             const r = outcome(() => digest(o[k](...paramNames(o[k]).map((p) => arg(p, null)))));
             if (stats) { stats.calls++; stats.methodsCalled.add(`${n}.${k}`); if ('threw' in r) stats.callThrows++; else stats.methodsOk.add(`${n}.${k}`); }

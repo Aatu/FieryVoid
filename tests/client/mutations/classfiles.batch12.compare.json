@@ -22,7 +22,7 @@
       "file": "source/public/client-ts/model/system/baseSystems.ts",
       "old": "return Math.max(0, Math.min(stored + this.getRegeneration(), max) - stored);",
       "new": "return Math.max(0, stored + this.getRegeneration() - stored);",
-      "note": "MISSED in boundary (batch 12): scenario gap. classfiles.compare drives every PowerCapacitor method, but the seeded fixture does not reach these lines with a visible difference (not investigated further: session limit). Widen the fixture (powerCurr/powerMax, Initial phase, rechargedThisTurn false) when PowerCapacitor next changes."
+      "note": "Was a scenario gap (batch 12): the seeded systems had no nominalOutput/powerCurr/powerMax/rechargedThisTurn. Caught since the test-gaps session."
     },
     {
       "label": "PowerCapacitor.initializationUpdate: powerReq positive",
@@ -30,7 +30,7 @@
       "file": "source/public/client-ts/model/system/baseSystems.ts",
       "old": "this.powerReq = - effectiveOutput; //NEGATIVE VALUE - this system adds power to Reactor :)",
       "new": "this.powerReq = effectiveOutput; //NEGATIVE VALUE - this system adds power to Reactor :)",
-      "note": "MISSED in boundary (batch 12): scenario gap. classfiles.compare drives every PowerCapacitor method, but the seeded fixture does not reach these lines with a visible difference (not investigated further: session limit). Widen the fixture (powerCurr/powerMax, Initial phase, rechargedThisTurn false) when PowerCapacitor next changes."
+      "note": "Was a scenario gap (batch 12): the seeded systems had no nominalOutput/powerCurr/powerMax/rechargedThisTurn. Caught since the test-gaps session."
     },
     {
       "label": "ShadingField: active field gives fighters 0",
@@ -38,6 +38,14 @@
       "file": "source/public/client-ts/model/system/baseSystems.ts",
       "old": "return this.output; //No modifiers for fighters, just return basic output.",
       "new": "return 0; //No modifiers for fighters, just return basic output."
+    },
+    {
+      "label": "classfiles.compare's accepted static-inheritance list drops PhasingDrive",
+      "kind": "bug",
+      "file": "tests/client/classfiles.compare.test.ts",
+      "old": "ShadowPilot: 'CnC', PhasingDrive: 'JumpEngine',",
+      "new": "ShadowPilot: 'CnC',",
+      "note": "Guards the static-inheritance check itself: a subclass's inherited statics not on the list must fail."
     }
   ]
 }
