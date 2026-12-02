@@ -767,3 +767,11 @@ Built bundles are committed to git: `UI.bundle.js`, `game.legacy.bundle.js`, `ga
 - Test: `model.compare` compared method names (`''` in legacy); now compares names of own keys, enumerability, arities and for...in only. It caught a real slip on the way: SuperHeavyFighter inherits from ShipSystem, not Fighter.
 - Mutations (`tests/client/mutations/model.compare.json`, boundary): 5/5 bugs caught (no legacyPrototype, constructor not rewired, Ballistic off Weapon, changeFiringMode wrap, display name ignoring the order's mode).
 - typecheck, 5,697 tests, build green; legacy bundles unchanged. No browser check (pilot scope).
+
+### Classes pilot B: weapon/pulse.ts as ES classes (2026-12-02)
+- `scripts/ts-port/classify.py` (README 28) converted 22 of pulse.ts's 24 globals: `class X extends P`, constructor `super(json, ship)`, methods enumerable in legacy order (`legacyPrototype`), ChromaticPulseDriver's MODE_* statics assigned after the class with `declare static`; tsc then asked for one `override` (PhasingPulseCannon.shieldInteractionDefense) and one cast (`this as Any` into calculateHitChange). Left functions: `Pulse` (gravitic.ts/electromagnetic.ts `.call` it; convert those first or bridge it), `PairedLightBoltCannon` (calls Pulse, inherits Particle).
+- No bridge change needed: an ES class can extend a plain constructor function (`super()` runs it with `new`), so the pilot-A globals and still-function Pulse are fine bases.
+- Field rules (user): `declare` only, no initialisers; `tests/client/classFields.test.ts` (parsed with rolldown's oxc parser - the installed TypeScript 7 has no JS API) checks shipSystem.ts, system/, weapon/.
+- `classfiles.compare`: method names dropped from the prototype shape (legacy's are anonymous; constructor name kept) and the constructor's own enumerable statics added (scenario gap found by the MODE_SCANNING mutation).
+- Mutations (`tests/client/mutations/classfiles.pulse.compare.json`, boundary): 5/5 caught (wrong parent, no legacyPrototype, super without ship, static value, checkFinished boundary).
+- typecheck, 5,700 tests, build green; legacy bundles unchanged. Browser: game 4372 (10 HeavyPulse), 58 KB digest of all 24 classes' shapes/statics/for...in, fresh instances and the game's pulse systems' method results identical ts vs legacy.

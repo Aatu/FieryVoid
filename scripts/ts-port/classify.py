@@ -1,0 +1,255 @@
+#!/usr/bin/env python3
+"""Turn a flat class file's constructor functions into ES classes (classes pilot B, 2026-12-02).
+
+Usage: classify.py FILE.ts [--dry]   (rewrites FILE in place; prints what it converted and what it left)
+
+Input is the shape flat.py produces:
+
+    const X: Any = function X(this: Any, json: Any, ship: Ship) {
+        P.call(this, json, ship);          // or window.P / target.P; more statements may follow
+    };
+    X.prototype = Object.create(target.P.prototype);
+    X.prototype.constructor = X;
+    X.prototype.m = function (a) { ... };  // methods, comments, blank lines
+    X.NAME = value;                        // one-line statics
+
+Output, per convertible X:
+
+    class X extends target.P {
+        declare static NAME: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+            ...rest of the old body
+        }
+
+        m(a) { ... }
+    }
+    legacyPrototype(X, ['constructor', 'm']);  // enumerable, legacy key order (as the assigned methods were)
+    X.NAME = value;
+
+Field rules (user, 2026-12-02): no class field initialisers; fields only as `declare`.
+
+X is LEFT a constructor function (reported) when:
+  - some other client file calls `X.call(`/`X.apply(` (an ES class throws when called without `new`);
+  - its body doesn't start with the parent call, or the parent called is not the prototype's parent
+    (e.g. legacy calls Pulse but inherits from Particle);
+  - its tail holds anything but methods, one-line statics, comments and blank lines, or a method twice;
+  - a same-file subclass that stays a function calls it with `.call` (checked to a fixed point).
+"""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+HEADER = re.compile(r'^(\s*)const (\w+): Any = function (\w+)\(this: Any(?:, ([^)]*))?\) \{\s*$')
+PROTO = re.compile(r'^\s*(\w+)\.prototype = Object\.create\(((?:target\.|window\.)?)(\w+)\.prototype\);\s*$')
+CTOR = re.compile(r'^\s*(\w+)\.prototype\.constructor = (\w+);\s*$')
+PARENT_CALL = re.compile(r'^\s*((?:window\.|target\.)?)(\w+)\.call\(this(?:, ([^)]*))?\);\s*$')
+METHOD = re.compile(r'^(\s*)(\w+)\.prototype\.(\w+) = function(?: \w+)? ?\(([^)]*)\) ?\{(.*)$')
+STATIC = re.compile(r'^\s*(\w+)\.([A-Za-z_]\w*)\s*=\s*(.*);\s*$')
+RETURN = re.compile(r'^\s*return \{')
+
+
+def param_names(params):
+    return [p.split(':')[0].strip().rstrip('?') for p in params.split(',') if p.strip()]
+
+
+def external_callers(name, file):
+    """Other client files that call NAME as a plain function."""
+    out = subprocess.run(
+        ['grep', '-rlE', r'(^|[^.\w])(window\.|target\.)?' + name + r'\.(call|apply)\(',
+         'source/public/client', 'source/public/client-ts'],
+        cwd=ROOT, capture_output=True, text=True).stdout.split()
+    twin = str(Path(file).resolve().relative_to(ROOT)).replace('client-ts/', 'client/').replace('.ts', '.js')
+    me = str(Path(file).resolve().relative_to(ROOT))
+    return [f for f in out if f not in (me, twin) and '/dist/' not in f and 'bundle' not in f and not f.endswith('.min.js')]
+
+
+def parse(lines):
+    """Split the file into class blocks: dicts with start/end line indices and the parsed parts."""
+    blocks = []
+    i = 0
+    while i < len(lines):
+        m = HEADER.match(lines[i])
+        if not m or m.group(2) != m.group(3):
+            i += 1
+            continue
+        indent, name, params = m.group(1), m.group(2), m.group(4) or ''
+        b = {'name': name, 'indent': indent, 'params': params, 'start': i, 'why': None}
+        j = i + 1
+        while j < len(lines) and lines[j] != indent + '};':
+            j += 1
+        b['body'] = lines[i + 1:j]
+        pm = PROTO.match(lines[j + 1]) if j + 1 < len(lines) else None
+        cm = CTOR.match(lines[j + 2]) if j + 2 < len(lines) else None
+        if not pm or pm.group(1) != name or not cm or cm.group(1) != name or cm.group(2) != name:
+            b['why'] = 'no prototype/constructor lines after the function'
+            b['end'] = j + 1
+            blocks.append(b)
+            i = j + 1
+            continue
+        b['base'] = pm.group(2) + pm.group(3)
+        b['baseName'] = pm.group(3)
+        # tail: up to the next class header or the return
+        k = j + 3
+        while k < len(lines) and not HEADER.match(lines[k]) and not RETURN.match(lines[k]):
+            k += 1
+        b['tail'] = (j + 3, k)
+        b['end'] = k
+        blocks.append(b)
+        i = k
+    return blocks
+
+
+def plan_block(b, lines):
+    if b['why']:
+        return
+    name, indent = b['name'], b['indent']
+    body = [l for l in b['body']]
+    first = next((n for n, l in enumerate(body) if l.strip()), None)
+    pc = PARENT_CALL.match(body[first]) if first is not None else None
+    if not pc:
+        b['why'] = 'body does not start with a parent call'
+        return
+    b['calls'] = pc.group(2)
+    if pc.group(2) != b['baseName']:
+        b['why'] = f'calls {pc.group(2)} but inherits from {b["baseName"]}'
+        return
+    b['superArgs'] = pc.group(3) or ''
+    b['rest'] = body[first + 1:]
+    # tail
+    methods, statics, pending, order = [], [], [], []
+    a, z = b['tail']
+    n = a
+    in_comment = False
+    while n < z:
+        line = lines[n]
+        if in_comment or line.strip().startswith('/*'):
+            in_comment = '*/' not in line
+            pending.append(line)
+            n += 1
+            continue
+        mm = METHOD.match(line)
+        if mm and mm.group(2) == name and mm.group(1) == indent:
+            after = mm.group(5)
+            if after.rstrip().endswith('};') and after.count('{') + 1 == after.count('}'):  # one-liner
+                inner = after.rstrip()[:-2]
+                mlines = [f'{indent}{mm.group(3)}({mm.group(4)}) {{{inner}}}']
+                n += 1
+            else:
+                e = n + 1
+                while e < z and lines[e] != indent + '};':
+                    e += 1
+                if e >= z:
+                    b['why'] = f'method {mm.group(3)} has no closing line'
+                    return
+                mlines = [f'{indent}{mm.group(3)}({mm.group(4)}) {{{after}'.rstrip()] + lines[n + 1:e] + [indent + '}']
+                n = e + 1
+            if mm.group(3) in order:
+                b['why'] = f'method {mm.group(3)} assigned twice'
+                return
+            order.append(mm.group(3))
+            while pending and not pending[0].strip():
+                pending.pop(0)
+            methods.append(pending + mlines)
+            pending = []
+            continue
+        sm = STATIC.match(line)
+        if sm and sm.group(1) == name and '.prototype' not in line:
+            statics.append((sm.group(2), pending + [line]))
+            pending = []
+            n += 1
+            continue
+        s = line.strip()
+        if not s or s.startswith('//'):
+            pending.append(line)
+            n += 1
+            continue
+        b['why'] = f'unexpected tail line {n + 1}: {s[:60]}'
+        return
+    b['methods'], b['statics'], b['trailing'], b['order'] = methods, statics, pending, order
+
+
+def render(b):
+    ind = b['indent']
+    out = [f'{ind}class {b["name"]} extends {b["base"]} {{']
+    for sname, _ in b['statics']:
+        out.append(f'{ind}    declare static {sname}: Any;')
+    out.append(f'{ind}    constructor({b["params"]}) {{')
+    out.append(f'{ind}        super({b["superArgs"]});')
+    out += [('    ' + l) if l.strip() else l for l in b['rest']]
+    out.append(f'{ind}    }}')
+    for m in b['methods']:
+        out.append('')
+        out += [('    ' + l) if l.strip() else '' for l in m]
+    out.append(f'{ind}}}')
+    keys = ', '.join(repr(k) for k in ['constructor'] + b['order'])
+    out.append(f'{ind}legacyPrototype({b["name"]}, [{keys}]);')
+    for _, slines in b['statics']:
+        out += slines
+    out += b['trailing']
+    return out
+
+
+def main():
+    file = sys.argv[1]
+    dry = '--dry' in sys.argv
+    lines = Path(file).read_text().split('\n')
+    blocks = parse(lines)
+    for b in blocks:
+        plan_block(b, lines)
+        if not b['why']:
+            ext = external_callers(b['name'], file)
+            if ext:
+                b['why'] = 'called as a function by ' + ', '.join(ext)
+    # a same-file subclass that stays a function and calls a class with .call -> keep that class a function too
+    changed = True
+    while changed:
+        changed = False
+        for child in blocks:
+            if child['why'] and child.get('calls'):
+                for parent in blocks:
+                    if parent['name'] == child['calls'] and not parent['why']:
+                        parent['why'] = f'called by {child["name"]}, which stays a function'
+                        changed = True
+    out, pos = [], 0
+    for b in blocks:
+        if b['why']:
+            continue
+        out += lines[pos:b['start']]
+        out += render(b)
+        pos = b['end']
+    out += lines[pos:]
+    done = [b['name'] for b in blocks if not b['why']]
+    print(f'converted {len(done)}: {" ".join(done)}')
+    for b in blocks:
+        if b['why']:
+            print(f'left {b["name"]}: {b["why"]}')
+    if done and not any('legacyPrototype' in l for l in out if l.startswith('import')):
+        for n, l in enumerate(out):
+            if re.match(r"^import \{[^}]*\} from '[./]*legacyCompat';", l):
+                out[n] = l.replace('{ ', '{ legacyPrototype, ', 1)
+                break
+        else:
+            sys.exit('add `legacyPrototype` to the legacyCompat import by hand')
+    if not dry:
+        Path(file).write_text('\n'.join(out))
+        fix_overrides(file)
+
+
+def fix_overrides(file):
+    """Add `override` where tsc asks for it (TS4114/TS4115: the base class has a member of that name)."""
+    res = subprocess.run(['yarn', '-s', 'typecheck'], cwd=ROOT, capture_output=True, text=True).stdout
+    rel = str(Path(file).resolve().relative_to(ROOT))
+    hits = [int(m.group(1)) for m in re.finditer(re.escape(rel) + r'\((\d+),\d+\): error TS411[45]', res)]
+    lines = Path(file).read_text().split('\n')
+    for n in hits:
+        lines[n - 1] = re.sub(r'^(\s*)(?=(?:static )?\w+\()', r'\1override ', lines[n - 1], count=1)
+    Path(file).write_text('\n'.join(lines))
+    print(f'override added on {len(hits)} methods')
+
+
+if __name__ == '__main__':
+    main()

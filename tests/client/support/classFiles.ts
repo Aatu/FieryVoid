@@ -273,11 +273,15 @@ export function protoShape(ctor: Any): unknown {
     const names = Object.getOwnPropertyNames(proto);
     return {
         name: ctor.name, length: ctor.length, names,
+        // the constructor's own enumerable statics (ChromaticPulseDriver.MODE_PULSE...): classes pilot B
+        statics: Object.keys(ctor).map((k) => `${k}=${JSON.stringify(toPlain((ctor as unknown as Record<string, unknown>)[k]))}`),
         enumerable: names.filter((n) => Object.getOwnPropertyDescriptor(proto, n)!.enumerable),
         values: names.map((n) => {
             const d = Object.getOwnPropertyDescriptor(proto, n)!;
             const v = d.value;
-            return typeof v === 'function' ? `${n}=fn ${v.name}/${v.length}` : `${n}=${JSON.stringify(toPlain(v))}`;
+            // a method's own name is not an outcome (legacy's assigned methods are anonymous, class methods named);
+            // the constructor's name is (classes pilot B)
+            return typeof v === 'function' ? `${n}=fn ${n === 'constructor' ? v.name : ''}/${v.length}` : `${n}=${JSON.stringify(toPlain(v))}`;
         }),
         forIn: forInKeys(proto),
         parent: Object.getPrototypeOf(proto)?.constructor?.name

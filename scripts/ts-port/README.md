@@ -157,6 +157,15 @@ parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
    and check again. Only `this: Any` text is removed. Restores every file if it stops on an error it can't pin. Rerun
    it after receivers get typed (session 29: 70 of 124).
 
+28. `python3 scripts/ts-port/classify.py FILE.ts [--dry]` (classes pilot B) - turns a flat class file's constructor
+   functions (flat.py shape: `const X: Any = function X(...) { P.call(this, ...); ... }`, `Object.create`, assigned
+   methods, one-line statics) into `class X extends P { constructor(...) { super(...); ... } m() {...} }` +
+   `legacyPrototype(X, ['constructor', ...methods])` + statics after the class (`declare static`). Leaves a function
+   (and says why) when another client file calls `X.call(`/`X.apply(`, the body doesn't start with the parent call or
+   calls another parent than it inherits from, the tail holds other statements, or a same-file subclass left a
+   function calls it. Then runs `yarn typecheck` and adds `override` where tsc asks (needs node on PATH). Remaining
+   tsc errors are fixed by hand, type-only.
+
 ## Comparison tests (the test-dependability audit, TYPESCRIPT_CLIENT_PLAN.md section 5)
 
 27. `node scripts/ts-port/mutate.mjs tests/client/mutations/X.compare.json [...] [--mode boundary|strict|both] [--only text]`
