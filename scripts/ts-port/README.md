@@ -181,3 +181,5 @@ parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
    CAUGHT/MISSED per mode and marks anything not as its kind says with `(!)` (exit 1). `old` must be unique in the
    file (or give `occurrence`). A change in several places (a rename with its call sites, an inlined or split helper)
    uses `edits: [{ file, old, new, all?, occurrence? }]`, applied together; `all: true` replaces every occurrence. A mutation that can loop forever can't be run (a synchronous hang can't be timed out).
+
+- `any-audit.py` (2026-12-03): sorts every `Any` in client-ts code into rough categories (aliases, params, locals, DOM/events, class `this`, copy-by-name, commented reuse...) and prints counts per category and file group; `--examples CATEGORY` lists the lines. Used by the plan's "Path to zero `Any`".

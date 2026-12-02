@@ -133,6 +133,43 @@ The old client is the reference. Tests don't decide what's "correct", only that 
   - Browser parity runs: every batch, and every types session that changes code (kept by the user 2026-12-01; ~2-5% of a batch's tokens).
   - Rough cost: 1-3M tokens for solid core types, against roughly 20M+ for the port so far (whose cost was mostly proving sameness).
 
+### Path to zero `Any` (audit 2026-12-03)
+Read-only audit at 610 (`git grep -ow Any` in `client-ts`, not `types/`/`dist/`). Recount and list any category with `python3 scripts/ts-port/any-audit.py [--examples CATEGORY]` (heuristic by line pattern and comment; a plan, not a verdict per hole).
+- **What the 610 is:** 574 `Any` in code plus 37 in comment text ("Any of the player's...", "// Any: the click event"). Of the 574, **81 are the per-file `type Any = any;` alias lines**, so the real holes are **493**. `types/` has 31 more lines (5 alias lines, ~26 fields such as `moons?: Any // provisional`, `PhpMap<Any>`, `LooseList`'s index signature). No bare `any` is used anywhere else. Future counts should be code-only (the script's total), so comment words stop counting.
+- **Categories (code occurrences):**
+
+  | Category | Count | Can reach 0? How |
+  |---|---|---|
+  | Alias definitions `type Any = any` | 81 | Yes: one global alias in `legacyGlobals.d.ts` (`declare global`), the per-file lines deleted; later the alias itself goes |
+  | Uncommented params | 136 | Mostly: existing types (`Ship`, `ShipSystem`, `Weapon`, `FireOrder`, `EWEntry`, `Offset`...) by name, as the earlier sessions did |
+  | Uncommented locals | 48 | Mostly: object-literal maps -> `Record<string, T>`, rows -> small local interfaces |
+  | Uncommented fields / other | 32 | Mostly: same |
+  | Uncommented `as Any` casts | 28 | Mostly: a narrower cast, or a global overload in `legacyGlobals.d.ts` |
+  | DOM / jQuery / event / ajax | 48 | Yes: `JQuery.TriggeredEvent`, `HTMLElement`/`HTMLInputElement`, typed ajax callbacks (`ServerGameData` etc.) |
+  | Commented, typable with a small new type | ~65 | Yes: e.g. a `ClientFireOrder` (client-built orders, 4 in `weaponManager.ts`), `ew.ts` dense tables (`number[][]`), MineDeployment groups, confirm.ts row records |
+  | Commented mixed kinds / `TYPE-ODDITY` | ~45 | Yes, honestly: unions (`number \| string` for `toFixed` distances, for-in string keys) or `unknown` + the existing cast at the read |
+  | Commented legacy reuse / narrowing | ~30 | Not as real types until the code is refactored: `LegacyDynamic` |
+  | Class/literal `this` (27) + class `json`/blueprint (3) | 30 | Not before classes become real (refactor list): `LegacyDynamic` |
+  | Dynamic copy-by-name / `window[name]` / prototype | 30 | Partly: `Record<string, unknown>` casts or a `setByName(obj, key, value)` helper; the rest `LegacyDynamic` |
+  | `provisional` | 1 (+ ~8 in `types/`) | Yes, when its owner type lands |
+
+  By file group (code occurrences incl. aliases): `UI/confirm.ts` 111 (48 params, 21 events, 13 locals, 12 `this`), `UI/` other 65, top-level managers 165 (`weaponManager.ts` 23, `gamelobby.ts` 16, `movement.ts` 14...), `model/` 140 (`baseSystems.ts` 53), `renderer/` 93.
+- **Realistic end state:** about **360 replaceable by real types, unions or `unknown`**; about **110 honest residue** (class `this`/`json`, copy-by-name, legacy reuse, a few one-offs) relabelled `LegacyDynamic`; the 81 aliases go by consolidation. So "0 `Any`" is reachable, but as ~0 real types plus ~110 named `LegacyDynamic`, not 0 holes. `unknown` fits where a value is read once or twice (narrow at the read); where it is read all over (class `this`, `json`), `unknown` would mean a cast per read, which is worse than one honest name.
+- **`LegacyDynamic`:** `type LegacyDynamic = any` declared once in `legacyGlobals.d.ts`, with the rule: only for the categories above, always with a comment saying which. The lint rule allows it; its count is reported per session instead of `Any`'s. It goes with the classes refactor after the switch-over.
+- **Session order (~30 min each; yields in `Any` removed):**
+  1. **Alias consolidation + ratchet** (no code change): one global `Any`, delete 81 per-file aliases (dist JS byte-identical); add `LegacyDynamic`; a vitest ratchet test (like `classFields.test.ts`) that fails when the code-only `Any` count rises above a ceiling stored in the test. Yield 81 (count only).
+  2. **confirm.ts params and events** (48 params + 21 events, by name with `apply-types.mjs`-style rules): ~45.
+  3. **DOM/jQuery/event/ajax elsewhere** (27 left after 2): ~25.
+  4. **`baseSystems.ts` and `model/` uncommented locals/params** (~49): ~35.
+  5. **Relabel honest residue to `LegacyDynamic`** (class `this`/`json`, copy-by-name, commented reuse; mechanical, script plus a review of each comment): ~90 moved.
+  6. **Mixed kinds / `TYPE-ODDITY`** to unions or `unknown` (~45): ~35.
+  7. **Small new types** (`ClientFireOrder`, ew tables, row records; ~65): two sessions, ~30 each.
+  8. **Uncommented tail** in managers and renderer (~100 left): three or four sessions, ~25-30 each.
+  9. **`types/`** fields and `LooseList`/`PhpMap<Any>` (~26): one session.
+  10. **Lint rule** (below), once the count is ~0 outside `LegacyDynamic`.
+  About 14 sessions in all; sessions 2-4 and 6-8 can each be split by file if they run long.
+- **The lint rule (not installed yet):** there is no ESLint in the project. Plan: `eslint` + `typescript-eslint` (flat config, non-type-aware rules only, so no type-checked lint cost), with `@typescript-eslint/no-explicit-any: error` (flags the `any` keyword: today only the 86 alias lines, 81 code + 5 `types/`; with `LegacyDynamic`'s own line disabled by a comment) and `@typescript-eslint/no-restricted-types` with `types: { Any: 'use a real type, unknown, or LegacyDynamic' }` (flags every use of the alias: today ~600, 574 in code and ~26 in `types/`). Note: `no-explicit-any` alone would not see the alias uses, so the ban on the name is the rule that matters. **Risk:** the project is on TypeScript 7 (the native compiler); `typescript-eslint`'s parser uses the TypeScript JS API, so lint may need a pinned TypeScript 5.x as a lint-only dependency; check that before installing. **Cheaper alternative until then:** the ratchet test from session 1 does the same job with no new tooling (fail on any `\bAny\b` or `: any` beyond the ceiling), and can become the "0" check itself if ESLint turns out awkward with TS 7.
+
 ### Phase 3: Gameplay logic
 Finished batches (details in `TYPESCRIPT_CLIENT_LOG.md`):
 - [x] Incremental-swap plumbing (2026-11-27): `ported.json`, the ts-mode legacy bundles, `ClientSelector`, `publish.ts`, `ported.test.ts`.
