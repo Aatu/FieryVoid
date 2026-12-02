@@ -9,6 +9,7 @@
 import { legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
 import type { HexCoord } from './types/geometry';
+import type { PhpMap } from './types/ship';
 import type { Offset } from './model/hexagon/Offset';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
 import type { BallisticHitQuery, DamageEntry, FireOrder, HexTargetedFire, IncomingBallistic, IncomingFire } from './types/entries';
@@ -194,9 +195,9 @@ return {
     },
 
     checkConflictingFireOrder: function checkConflictingFireOrder(ship: Ship, weapon: Weapon, alert?: boolean | typeof window.alert) { // TYPE-ODDITY: selectWeapon passes the global alert function (always truthy)
-        let p: Any = ship; // the ship, or a flight's craft carrying the weapon
+        let p: Ship | Fighter = ship; // the ship, or a flight's craft carrying the weapon
         if (ship.flight) {
-            p = window.shipManager.systems.getFighterBySystem(ship, weapon.id);
+            p = window.shipManager.systems.getFighterBySystem(ship, weapon.id) as Fighter; // TYPE-ODDITY: undefined when no craft carries it (p.systems then throws)
         }
 
         for (const system of valuesOf(p.systems)) {
@@ -336,7 +337,7 @@ return {
     getLinkedFiringBlock: function getLinkedFiringBlock(firingUnit: Ship, weapon: Weapon, candidateTarget: Ship | null, candidateHex?: Offset) { // TYPE-ODDITY: candidateTarget is null only with a candidateHex (byHex), where its id is not read
         if (!weapon.linkedFiringGroup) return null;
 
-        let siblings: Any; // a craft's or the ship's systems (array or id-keyed map)
+        let siblings: ShipSystem[] | PhpMap<ShipSystem>; // a craft's or the ship's systems (array or id-keyed map)
         if (firingUnit.flight) {
             let fighter = window.shipManager.systems.getFighterBySystem(firingUnit, weapon.id);
             siblings = fighter ? fighter.systems : [];
@@ -349,15 +350,14 @@ return {
 
         //Bearing of the candidate aim point, measured from the firing unit — the common currency
         //the spread rule compares in, whether the candidate is a ship or a hex.
-        let candidateBearing: Any = null;
+        let candidateBearing: number | null = null;
         if (spread != null) {
             candidateBearing = byHex
                 ? window.mathlib.getCompassHeadingOfPoint(window.shipManager.getShipPosition(firingUnit), candidateHex as Offset) // byHex: candidateHex is set
                 : window.mathlib.getCompassHeadingOfShip(firingUnit, candidateTarget);
         }
 
-        for (let i in siblings) {
-            let sib = siblings[i];
+        for (const sib of valuesOf(siblings)) {
             if (!sib || sib.id == weapon.id) continue; //can't link to itself
             if (sib.linkedFiringGroup !== weapon.linkedFiringGroup) continue;
 
@@ -417,7 +417,7 @@ return {
         let own = window.weaponManager.getFirstLiveOrderBearing(firingUnit, weapon);
         if (own !== null) return own;
 
-        let siblings: Any; // a craft's or the ship's systems (array or id-keyed map)
+        let siblings: ShipSystem[] | PhpMap<ShipSystem>; // a craft's or the ship's systems (array or id-keyed map)
         if (firingUnit.flight) {
             let fighter = window.shipManager.systems.getFighterBySystem(firingUnit, weapon.id);
             siblings = fighter ? fighter.systems : [];
@@ -425,8 +425,7 @@ return {
             siblings = firingUnit.systems;
         }
 
-        for (let i in siblings) {
-            let sib = siblings[i];
+        for (const sib of valuesOf(siblings)) {
             if (!sib || sib.id == weapon.id) continue;
             if (sib.linkedFiringGroup !== weapon.linkedFiringGroup) continue;
             let b = window.weaponManager.getFirstLiveOrderBearing(firingUnit, sib);
@@ -781,7 +780,7 @@ return {
            .on('mouseleave.hitchance touchend.hitchance touchmove.hitchance', '.hit-chance-tooltip', window._hideHitChanceTooltip);
     },
 
-    targetingShipTooltip: function targetingShipTooltip(this: Any, selectedShip: Ship, ship: Ship, e: Any, calledid?: number | null) {
+    targetingShipTooltip: function targetingShipTooltip(selectedShip: Ship, ship: Ship, e: JQuery<HTMLElement>, calledid?: number | null) {
         //e.find(".shipname").html(ship.name);
         let f = window.$(".targeting", e);
         f.html("");
@@ -797,7 +796,7 @@ return {
            with no "Approx:" - every number in the last column is a hit chance. A weapon that cannot
            shoot shows its reason across the last two columns instead; the reason keeps its old
            class, so it keeps its old colour. */
-        function row(weaponName: Any, statusClass: string, statusText: string) {
+        function row(weaponName: string, statusClass: string, statusText: string) {
             return '<div class="tt-row"><span class="weapon" title="' + String(weaponName).replace(/"/g, "&quot;") + '">' + weaponName + '</span>'
                 + '<span class="' + statusClass + ' tt-status">' + statusText + '</span></div>';
         }
@@ -5160,13 +5159,13 @@ return {
         let cap = window.weaponManager.shadowFighterBombFlightCap(carrier, pool);
         let chunk = window.weaponManager.shadowFighterBombAutoChunk(carrier, pool);
 
-        (window.confirm as typeof confirm).shadowFighterBomb(carrier, pool, cap, chunk, function (result: Any) {
+        (window.confirm as typeof confirm).shadowFighterBomb(carrier, pool, cap, chunk, function (result: { sizes: (number | string)[] } | null | undefined) {
             let sizes = (result && Array.isArray(result.sizes)) ? result.sizes : [];
             if (sizes.length === 0) return;
 
             // Replace any prior bomb order(s) on this weapon, then emit one per flight.
             window.weaponManager.removeFiringOrder(carrier, weapon);
-            sizes.forEach(function (sz: Any) {
+            sizes.forEach(function (sz: number | string) {
                 sz = parseInt(sz, 10);
                 if (isNaN(sz) || sz < 1) return;
                 let fireid = carrier.id + "_" + weapon.id + "_" + (weapon.fireOrders.length + 1);
@@ -5247,7 +5246,7 @@ return {
         if (window.gamedata.gamephase == 3 && ship.flight) window.webglScene.customEvent("ShipMovementChanged", { ship: ship }); //Redraw movement for Combat Pivots
     },
 
-    removeFiringOrderMulti: function removeFiringOrderMulti(ship: Ship, system: Weapon, target: Ship | null = null, button: Any = false) {
+    removeFiringOrderMulti: function removeFiringOrderMulti(ship: Ship, system: Weapon, target: Ship | null = null, button: boolean = false) {
 
         if (system.multiModeSplit) { //Divert to weapon function for these specific weapons.
             system.removeMultiModeSplit(ship, target);
@@ -5487,10 +5486,10 @@ return {
     },
 
 
-    getAllBallisticsAgainst: function getAllBallisticsAgainst(ships: Any, hex?: Offset): IncomingBallistic[] { // a Ship or a Ship[] (`[].concat(ships)`)
-        ships = [].concat(ships);
+    getAllBallisticsAgainst: function getAllBallisticsAgainst(ships: Ship | Ship[], hex?: Offset): IncomingBallistic[] { // a Ship or a Ship[] (`[].concat(ships)`)
+        ships = ([] as Ship[]).concat(ships);
 
-        return window.gamedata.ships.reduce(function (fires: Any, shooter: Ship) {
+        return window.gamedata.ships.reduce(function (fires: FireOrder[], shooter: Ship) {
             return fires.concat(window.weaponManager.getAllFireOrders(shooter).filter(function (fire: FireOrder) {
 
                 let targetingShip = ships.some(function (ship: Ship) {
@@ -5683,7 +5682,7 @@ return {
     // twice - once for multi-target volleys, once for everything else) builds ONE index and
     // passes it in, so the fleet sweep happens once for the whole pass instead of once per
     // target. Callers that pass nothing keep the original per-call sweep.
-    getAllFireOrdersForDisplayingAgainst: function getAllFireOrdersForDisplayingAgainst(target: Ship, damageIndex?: Any): IncomingFire[] {
+    getAllFireOrdersForDisplayingAgainst: function getAllFireOrdersForDisplayingAgainst(target: Ship, damageIndex?: Map<string, unknown>): IncomingFire[] {
         //one reverse map for every order resolved against this target, instead of one full
         //fleet sweep per order - see the note above getDamagesCausedBy
         if (!damageIndex) damageIndex = window.weaponManager.buildDamageIndex(window.gamedata.ships);
@@ -5716,7 +5715,7 @@ return {
                         system: window.shipManager.systems.getSystem(window.gamedata.getShip(damage.shipid), damage.systemid)
                     };
                 }),
-                intercepts: window.weaponManager.getInterceptingFiringOrders(fireOrder.id).map(function (intercept: Any) {
+                intercepts: window.weaponManager.getInterceptingFiringOrders(fireOrder.id).map(function (intercept: FireOrder) {
                     let interceptShooter = window.gamedata.getShip(intercept.shooterid);
                     return {
                         fireOrder: intercept,
@@ -6295,7 +6294,7 @@ return {
 // Bound locally on the .targeting div by targetingShipTooltip itself, because
 // the parent ShipTooltip element calls stopPropagation() on mouseover/out,
 // which would prevent any document-level delegation from firing.
-export function _showHitChanceTooltip(this: Any, e: Any) {
+export function _showHitChanceTooltip(this: HTMLElement, e: JQuery.TriggeredEvent) {
     let tooltip = window.$('#custom-hit-chance-tooltip');
     if (!tooltip.length) {
         tooltip = window.$('<div id="custom-hit-chance-tooltip" class="custom-hit-chance-tooltip"></div>').appendTo('body');
