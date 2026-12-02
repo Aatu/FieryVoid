@@ -5,6 +5,15 @@ description: How to port the next batch of FieryVoid's legacy browser client (so
 
 # Porting the legacy client to TypeScript
 
+## Session limits (user, 2026-12-02): these override the step lists below
+1. **About 30 minutes per session.** At about 45 minutes, commit what is finished, report the rest as the next batch, and stop. Over an hour is a failure, unless the brief explicitly authorises a longer session for that subject.
+2. **One bounded result per session**, named in the brief. Nothing else gets added along the way.
+3. **No helper agents by default**; at most one, and only if the brief says so.
+4. **At most 5 targeted mutations, run in one mode.** No exhaustive lists. The mutation counts below are older defaults that these limits replace.
+5. **A short browser check on one game**, and only when the batch changes code that runs on the page.
+6. **No open-ended waiting.** If a run doesn't finish within a few minutes, kill it and report.
+7. **A report of at most 5 lines.**
+
 ## What we are doing (in brief)
 - The old client (`source/public/client/`, ~230 global-script JS files) is ported file by file to `source/public/client-ts/`, **same paths, same names, same behaviour, bugs included**. Redesign comes after the switch-over.
 - With `?client=ts` (on any server; a cookie remembers it, `?client=legacy` switches back), a page loads the TS entry, which publishes the ported files' globals on `window`, then a "ts-mode" legacy bundle without those files. So every ported file is play-testable at once, next to unported legacy code.
