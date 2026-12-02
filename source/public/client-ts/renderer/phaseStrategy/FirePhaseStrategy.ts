@@ -5,36 +5,51 @@
 // legacy code named PhaseStrategy at call time, so those uses read window.PhaseStrategy. Ported by the
 // checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13).
 import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
-import type { ShipSystem } from '../../model/shipSystem';
+import type { ShipSystem, Weapon } from '../../model/shipSystem';
+import type { MovementPhaseStrategy } from './MovementPhaseStrategy';
+import type { ThreeObject } from '../../types/three';
 import type { GameData } from '../../types/gamedata';
 import type { Ship } from '../../model/ship';
 import type { ShipTooltipMenu } from '../../UI/shipTooltipMenu';
-import type { BoardPayload } from '../../types/events';
+import type { BoardPayload, SystemPayload } from '../../types/events';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
+/** WeaponSelected (weaponManager.selectWeapon). */
+interface WeaponSelectedPayload {
+    ship: Ship;
+    weapon: Weapon;
+}
+
+/** Show/RemoveTargetedHexagonInArc (gravitic, customEscalation, particle): a system's move-range hexagon around its target. */
+interface TargetedHexagonPayload {
+    shooter: Ship; // Show only
+    target: Ship;
+    system: ShipSystem & { moveDistance: number }; // moveDistance: read when no size is given (no emitter gives one)
+    size?: number;
+    color?: ThreeObject;
+    opacity?: number | null;
+}
 
 export interface FirePhaseStrategy extends PhaseStrategy {
-    deploymentSprites: Any;
-    shipThrustUIState: Any;
-    lastClickedShipId: Any;
-    onAssignThrust(payload: Any): void;
+    deploymentSprites: unknown[]; // set empty by the constructor; nothing in this phase reads it
+    shipThrustUIState: MovementPhaseStrategy['shipThrustUIState']; // the Movement phase's thrust panel, shared (onAssignThrust)
+    lastClickedShipId: number; // -1: none
+    onAssignThrust(payload: Parameters<MovementPhaseStrategy['onAssignThrust']>[0]): void;
     repositionThrustUi(): boolean;
     takeWarLeaderPick(ship: Ship): boolean;
-    onWeaponSelected(payload: Any): void;
-    onSystemTargeted(payload: Any): void;
-    onShowTargetedHexagonInArc(payload: Any): void;
-    onRemoveTargetedHexagonInArc(payload: Any): void;
+    onWeaponSelected(payload: WeaponSelectedPayload): void;
+    onSystemTargeted(payload: SystemPayload): void;
+    onShowTargetedHexagonInArc(payload: TargetedHexagonPayload): void;
+    onRemoveTargetedHexagonInArc(payload: Omit<TargetedHexagonPayload, 'shooter'>): void;
 }
 
 export interface FirePhaseStrategyConstructor {
-    new (...args: Any[]): FirePhaseStrategy;
+    new (coordinateConverter: Window['coordinateConverter']): FirePhaseStrategy;
     prototype: FirePhaseStrategy;
 }
 
 export function createFirePhaseStrategy(BasePhaseStrategy: PhaseStrategyConstructor): FirePhaseStrategyConstructor {
 
-    const FirePhaseStrategy = function FirePhaseStrategy(this: FirePhaseStrategy, coordinateConverter: Any) {
+    const FirePhaseStrategy = function FirePhaseStrategy(this: FirePhaseStrategy, coordinateConverter: Window['coordinateConverter']) {
         window.PhaseStrategy.call(this, coordinateConverter);
         this.animationStrategy = new window.IdleAnimationStrategy();
 
@@ -54,7 +69,7 @@ export function createFirePhaseStrategy(BasePhaseStrategy: PhaseStrategyConstruc
         return true;
     };
 
-    FirePhaseStrategy.prototype.activate = function (this: FirePhaseStrategy, shipIcons: Any, ewIconContainer: Any, ballisticIconContainer: Any, gamedata: GameData, webglScene: Any, shipWindowManager: Any) {
+    FirePhaseStrategy.prototype.activate = function (this: FirePhaseStrategy, shipIcons, ewIconContainer, ballisticIconContainer, gamedata, webglScene, shipWindowManager) { // params typed by PhaseStrategy.activate
 
         this.changeAnimationStrategy(new window.IdleAnimationStrategy(shipIcons, gamedata.turn));
 
@@ -82,7 +97,7 @@ export function createFirePhaseStrategy(BasePhaseStrategy: PhaseStrategyConstruc
 
     /* EXPERT ANTICIPATOR (OFFICERS_PLAN.md Stage 23): his ship's Firing-phase turn is an ordinary turn row (movement.js doNormalTurn),
        whose thrust the player assigns on the same panel as in the Movement phase - so the panel's two handlers are that phase's own. */
-    FirePhaseStrategy.prototype.onAssignThrust = function (this: FirePhaseStrategy, payload: Any) {
+    FirePhaseStrategy.prototype.onAssignThrust = function (this: FirePhaseStrategy, payload) {
         return window.MovementPhaseStrategy.prototype.onAssignThrust.call(this, payload);
     };
 
@@ -231,7 +246,7 @@ export function createFirePhaseStrategy(BasePhaseStrategy: PhaseStrategyConstruc
     };
 
 
-    FirePhaseStrategy.prototype.deselectShip = function (this: FirePhaseStrategy, ship: Ship, keepWeapons: Any) {
+    FirePhaseStrategy.prototype.deselectShip = function (this: FirePhaseStrategy, ship: Ship, keepWeapons?: boolean) {
         window.PhaseStrategy.prototype.deselectShip.call(this, ship, keepWeapons);
         this.hideMovementUI();
     };
@@ -250,7 +265,7 @@ export function createFirePhaseStrategy(BasePhaseStrategy: PhaseStrategyConstruc
         if (!window.gamedata.showLoS) this.showShipTooltip(ship, payload, menu, false);
     };
 
-    FirePhaseStrategy.prototype.onWeaponSelected = function (this: FirePhaseStrategy, payload: Any) {
+    FirePhaseStrategy.prototype.onWeaponSelected = function (this: FirePhaseStrategy, payload) {
         let ship = payload.ship;
         let weapon = payload.weapon;
 
@@ -279,11 +294,11 @@ export function createFirePhaseStrategy(BasePhaseStrategy: PhaseStrategyConstruc
         }
     };
 
-    FirePhaseStrategy.prototype.onMouseOutShips = function (this: FirePhaseStrategy, ships: Any, payload: BoardPayload) {
+    FirePhaseStrategy.prototype.onMouseOutShips = function (this: FirePhaseStrategy, ships, payload) { // params typed by PhaseStrategy.onMouseOutShips
         window.PhaseStrategy.prototype.onMouseOutShips.call(this, ships, payload);
     };
 
-    FirePhaseStrategy.prototype.onSystemTargeted = function (this: FirePhaseStrategy, payload: Any) {
+    FirePhaseStrategy.prototype.onSystemTargeted = function (this: FirePhaseStrategy, payload) {
         let ship = payload.ship;
         let system = payload.system;
 
@@ -300,14 +315,14 @@ export function createFirePhaseStrategy(BasePhaseStrategy: PhaseStrategyConstruc
         window.PhaseStrategy.prototype.onSystemDataChanged.call(this, { ship: ship });
     };
 
-    FirePhaseStrategy.prototype.onShowTargetedHexagonInArc = function (this: FirePhaseStrategy, payload: Any) { //When a gravity designates a target add a hexagon equal to move range around target ship.              
+    FirePhaseStrategy.prototype.onShowTargetedHexagonInArc = function (this: FirePhaseStrategy, payload) { //When a gravity designates a target add a hexagon equal to move range around target ship.              
         let shooterIcon = this.shipIconContainer.getByShip(payload.shooter);
         let targetIcon = this.shipIconContainer.getByShip(payload.target);
         let size = payload.size !== undefined ? payload.size : payload.system.moveDistance;
         targetIcon.showTargetedHexagonInArc(payload.shooter, shooterIcon, payload.system, size, payload.color, payload.opacity);
     };
 
-    FirePhaseStrategy.prototype.onRemoveTargetedHexagonInArc = function (this: FirePhaseStrategy, payload: Any) { //When a gravity designates a move target location for its target, remove the hexgon(equal to move range)
+    FirePhaseStrategy.prototype.onRemoveTargetedHexagonInArc = function (this: FirePhaseStrategy, payload) { //When a gravity designates a move target location for its target, remove the hexgon(equal to move range)
         let targetIcon = this.shipIconContainer.getByShip(payload.target);
         targetIcon.removeTargetedHexagonInArc(payload.system);
     };
