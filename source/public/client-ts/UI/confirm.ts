@@ -14,6 +14,7 @@ import type { ShipLevelRow } from '../types/officers';
 import type { EnhancementOption } from '../types/enhancements';
 import type { LoadFleetOptions } from '../ajaxInterface';
 import type { DockedShipRecord, HangarLaunchOrder, HangarUsageEntry } from '../types/system';
+import type { HangarCapacity } from './shipTooltipFireMenu';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -33,6 +34,8 @@ interface BayShipCheck {
 /** A bay-ship section's room and rate already spent on a bay (baseFor), and the class the other queue claimed it for (otherClass). */
 type BayBaseFor = (bay: ShipSystem) => { free: number; used: number };
 type BayOtherClass = (bay: ShipSystem) => string | null;
+// One bay's share of a flight-docking row's plan (hangarRecover / hangarDeployDock: planForRow, distributeFlightAcrossBays).
+type DockSlot = { hangar: ShipSystem; count: number };
 /** What the LCV sections and appendBayShipDeployDockSection return: rows added (0 and a no-op commit when none), the deferred commit, and (LCV recover only) whether more LCVs are ticked than rails are free. */
 interface DialogSection {
     count: number;
@@ -4934,7 +4937,7 @@ return {
         // count — so a 4-of-6 Warrior queued dock holds 6 boxes. When the flight is
         // split across bays we scale THIS bay's slice by roster/active so the boxes
         // summed over all its bays equal the roster (no per-bay double-count).
-        let craftBoxesIn = function (sys: Any, count: Any, unitSize: Any, orderFlightId?: number) {
+        let craftBoxesIn = function (sys: ShipSystem, count: number | string | null | undefined, unitSize: number | string | null | undefined, orderFlightId?: number) {
             let n = parseInt(count || 0, 10);
             if (orderFlightId != null) {
                 let of = window.gamedata.getShip(orderFlightId);
@@ -4972,7 +4975,7 @@ return {
         // Pre-check anything currently queued on THIS carrier (re-edit case).
         // Build a map: flightId → existing {hangar, count} that the dialog
         // can use to default the checkbox + dropdown selection.
-        let queuedByFlight = new Map();
+        let queuedByFlight = new Map<number, { hangar: ShipSystem; count: number; bayCount: number }>();
         if (Array.isArray(carrier.systems)) {
             carrier.systems.forEach(function (sys: ShipSystem) {
                 if (!sys || (sys.name !== 'hangar' && sys.name !== 'catapult' && sys.name !== 'fighterRail')) return;
@@ -5112,8 +5115,8 @@ return {
             baseBudgetByHangar.set(sys.id, Math.max(0, output - budgetUsed));
         });
 
-        let rowData: Any[] = [];
-        eligibleEntries.forEach(function (entry: Any) {
+        let rowData: JQuery<HTMLElement>[] = [];
+        eligibleEntries.forEach(function (entry) {
             let flight = entry.flight;
             let hangars = entry.hangars;
             let preExisting = queuedByFlight.get(parseInt(flight.id, 10));
@@ -5141,7 +5144,7 @@ return {
                 // Single-bay re-edit: ensure the previously-queued hangar appears
                 // as an option even if eligibility recomputed without it (e.g.
                 // stale-eligibility flight injected above).
-                let alreadyListed = hangars.some(function (h: Any) { return h.hangar === preExisting.hangar; });
+                let alreadyListed = hangars.some(function (h) { return h.hangar === preExisting.hangar; });
                 if (!alreadyListed) {
                     hangars = hangars.slice();
                     hangars.unshift({ hangar: preExisting.hangar, capacity: parseInt(flight.flightSize || 1, 10) });
@@ -5166,20 +5169,20 @@ return {
             $check.appendTo(row);
             $labelSpan.appendTo(row);
 
-            let $hangarPick: Any;
+            let $hangarPick: Any; // a <select>, or null for a fixed-bay row; filled inside the forEach below, which narrowing cannot follow
             if (autoDistribute) {
                 row.append(window.$('<span class="multi-value-max"> → across rails/bays</span>'));
                 $hangarPick = null;
                 row.data('autoDistribute', true);
             } else if (hangars.length === 1) {
-                let only = hangars[0];
+                let only = hangars[0] as (typeof hangars)[number]; // length === 1
                 let hangarName = hangarLabelFor(carrier, only.hangar);
                 row.append(window.$('<span class="multi-value-max"> → ' + hangarName + '</span>'));
                 $hangarPick = null;
                 row.data('chosenHangar', only.hangar);
             } else {
                 $hangarPick = window.$('<select class="multi-value-input deployDockHangar"></select>');
-                hangars.forEach(function (h: Any, i: Any) {
+                hangars.forEach(function (h, i) {
                     let opt = window.$('<option></option>').attr('value', i).text(hangarLabelFor(carrier, h.hangar));
                     if (preExisting && preExisting.hangar === h.hangar) opt.prop('selected', true);
                     $hangarPick.append(opt);
@@ -5241,13 +5244,13 @@ return {
                 let $check = $row.find('.deployDockCheck');
                 let checked = $check.is(':checked');
                 let $pick = $row.find('.deployDockHangar');
-                let reason: Any = null;
+                let reason: string | null = null;
                 if ($pick.length) {
                     let eligible = $row.data('eligibleHangars') || [];
-                    let heldAt = function (i: Any) { let h = eligible[i]; return !!(h && shipHeldBays[h.hangar.id]); };
+                    let heldAt = function (i: number) { let h = eligible[i]; return !!(h && shipHeldBays[h.hangar.id]); };
                     if (!checked && heldAt(parseInt($pick.val() || 0, 10))) {
                         let clear = -1;
-                        eligible.forEach(function (_h: Any, i: Any) { if (clear === -1 && !heldAt(i)) clear = i; });
+                        eligible.forEach(function (_h: HangarCapacity, i: number) { if (clear === -1 && !heldAt(i)) clear = i; });
                         if (clear !== -1) $pick.val(clear);
                         else reason = why;
                     }
@@ -5296,12 +5299,12 @@ return {
                     let extra = window.flightFullRosterCount(f) - allocated;
                     if (extra > 0) {
                         let bpc = boxesPerCraftFromUnitSize(f.unitSize);
-                        let hid = slots[0].hangar.id;
+                        let hid = (slots[0] as DockSlot).hangar.id; // slots.length > 0 checked above
                         perBoxes.set(hid, (perBoxes.get(hid) || 0) + extra * bpc);
                     }
                 }
             });
-            let overflow: Any[] = [];
+            let overflow: string[] = [];
             perBoxes.forEach(function (boxesUsed, hangarId) {
                 let avail = baseFreeByHangar.get(hangarId) || 0;
                 let budget = baseBudgetByHangar.get(hangarId) || 0;
@@ -5402,7 +5405,7 @@ return {
                     let allocated = slots.reduce(function (s, sl) { return s + parseInt(sl.count || 0, 10); }, 0);
                     let extra = window.flightFullRosterCount(f) - allocated;
                     if (extra > 0) {
-                        let hid = slots[0].hangar.id;
+                        let hid = (slots[0] as DockSlot).hangar.id; // slots.length > 0 checked above
                         per.set(hid, (per.get(hid) || 0) + extra);
                     }
                 }
@@ -5414,7 +5417,7 @@ return {
         // rows put the whole flight in the chosen/dropdown hangar; an auto-
         // distribute row (flight bigger than any single bay) greedily spreads it
         // across the carrier's bays. Returns [] if nothing is allocable.
-        function planForRow($row: Any) {
+        function planForRow($row: JQuery<HTMLElement>): DockSlot[] {
             let count = parseInt($row.data('flightSize') || 0, 10);
             if (count <= 0) return [];
             if ($row.data('autoDistribute')) {
@@ -5439,7 +5442,7 @@ return {
             let u = flight ? parseFloat(flight.unitSize) : 1;
             //per-craft boxes: >1 superheavy, fractional 0.5 ultralight, else 1.
             let perCraftBoxes = (u > 0 && u < 1) ? Math.ceil(1 / u) : (u > 1 ? 1 / u : 1);
-            let bays: Any[] = [];
+            let bays: { hangar: ShipSystem; fit: number; free: number }[] = [];
             getSystemArray(carrier).forEach(function (sys) {
                 if (!sys || !isDockHangar(sys)) return;
                 if (!baseFreeByHangar.has(sys.id)) return;
@@ -5463,11 +5466,11 @@ return {
             });
 
             let remaining = count;
-            let plan: Any[] = [];
+            let plan: DockSlot[] = [];
             for (let i = 0; i < bays.length && remaining > 0; i++) {
-                let take = Math.min(remaining, bays[i].fit);
+                let take = Math.min(remaining, (bays[i] as (typeof bays)[number]).fit); // i < bays.length
                 if (take <= 0) continue;
-                plan.push({ hangar: bays[i].hangar, count: take });
+                plan.push({ hangar: (bays[i] as (typeof bays)[number]).hangar, count: take }); // i < bays.length
                 remaining -= take;
             }
             return (remaining > 0) ? [] : plan;
@@ -5478,10 +5481,10 @@ return {
         //to be re-queued) are treated as reclaimable — they get stripped via
         //stripFlightFromCarrier before the new push. Other pending orders on
         //THIS carrier (not in the dialog) stay committed.
-        function checkCustomFighterAggregate(carrier: Ship, rows: Any) {
+        function checkCustomFighterAggregate(carrier: Ship, rows: JQuery<HTMLElement>[]) {
             let demand = new Map();
             let inDialog = new Set();
-            rows.forEach(function ($row: Any) {
+            rows.forEach(function ($row) {
                 let f = $row.data('flight');
                 if (f) inDialog.add(parseInt(f.id, 10));
                 if (!$row.find('.deployDockCheck').is(':checked')) return;
@@ -5493,7 +5496,7 @@ return {
             });
             if (demand.size === 0) return [];
 
-            let overflows: Any[] = [];
+            let overflows: string[] = [];
             demand.forEach(function (count, name) {
                 let declared = (carrier.customFighter && carrier.customFighter[name])
                     ? parseInt(carrier.customFighter[name], 10) : 0;
@@ -5562,7 +5565,7 @@ return {
         // on $carrier. Mirrors the per-flight Dock dialog's
         // replaceDockOrdersForFlight but scoped to a single carrier so we
         // don't disturb queues a player may have set up on OTHER carriers.
-        function stripFlightFromCarrier(carrier: ShipBlueprint, flight: Any) {
+        function stripFlightFromCarrier(carrier: ShipBlueprint, flight: Ship) {
             let fid = parseInt(flight.id, 10);
             if (!Array.isArray(carrier.systems)) return;
             carrier.systems.forEach(function (sys: ShipSystem) {
@@ -5578,10 +5581,10 @@ return {
             });
         }
 
-        function countActiveCraftInFlightLocal(flight: Any) {
+        function countActiveCraftInFlightLocal(flight: Ship) {
             if (!Array.isArray(flight.systems)) return 0;
             let n = 0;
-            flight.systems.forEach(function (ftr: Fighter) {
+            (flight.systems as Fighter[]).forEach(function (ftr) { // a flight's systems are its craft
                 if (window.shipManager.systems.isDestroyed(flight, ftr)) return;
                 // Stage S (S-d): cut-off integrated fighters can't dock — exclude them so
                 // the bulk-recover dialog's capacity math matches what the server accepts.
@@ -5593,9 +5596,9 @@ return {
 
         // Canonical bodies in hangarShared.js (Catapult N / Fighter Rail N /
         // location-prefixed hangar labels).
-        function hangarLabelFor(carrier: Ship, hangar: Any) { return window.HangarShared.hangarLabelFor(carrier, hangar); }
+        function hangarLabelFor(carrier: Ship, hangar: ShipSystem) { return window.HangarShared.hangarLabelFor(carrier, hangar); }
 
-        function hangarLabelByIdFor(carrier: Ship, hangarId: Any) { return window.HangarShared.hangarLabelByIdFor(carrier, hangarId); }
+        function hangarLabelByIdFor(carrier: Ship, hangarId: number | string) { return window.HangarShared.hangarLabelByIdFor(carrier, hangarId); }
     },
 
     // === Hangar Operations Stage 7: deployment-phase dock dialog ===
@@ -5621,7 +5624,7 @@ return {
     //
     // $carriers is an array of {ship, hangars:[{hangar, capacity}, ...]} as
     // produced by SelectFromShips' eligible-carrier collector.
-    hangarDeployDockCarrierPicker: function hangarDeployDockCarrierPicker(flight: Ship, carriers: Any) {
+    hangarDeployDockCarrierPicker: function hangarDeployDockCarrierPicker(flight: Ship, carriers: { ship: Ship; hangars: ReturnType<NonNullable<Window['DeploymentDock']>['eligibleHangarsForFlight']> }[]) { // SelectFromShips' EligibleCarrier rows
         if (!flight || !Array.isArray(carriers) || carriers.length === 0) return;
         if (!window.DeploymentDock || typeof window.DeploymentDock.autoQueueDockOnCarrier !== 'function') return;
 
@@ -5634,7 +5637,7 @@ return {
             let carrier = entry.ship;
             //Sum free boxes across the carrier's eligible hangars for the readout.
             let totalCapacity = 0;
-            entry.hangars.forEach(function (h: ShipSystem) { totalCapacity += parseInt(h.capacity || 0, 10); });
+            entry.hangars.forEach(function (h) { totalCapacity += parseInt(h.capacity || 0, 10); });
             //Boxes this flight needs: unitSize<1 craft cost >1 box each, unitSize>1
             //ultralights a fractional box each; round the total need UP to whole boxes.
             let size = parseInt(flight.flightSize || 1, 10);
@@ -5668,7 +5671,7 @@ return {
     // ("Carrier — LCV Rail N"), so the player picks the EXACT rail (not just the
     // carrier's first free one). One LCV → one rail (mutually exclusive). Mirrors
     // the Firing-Phase per-rail lcvDock dialog. $carriers is [{ship, free}, ...].
-    lcvDeployDockCarrierPicker: function lcvDeployDockCarrierPicker(lcv?: Any, carriers?: Any) {
+    lcvDeployDockCarrierPicker: function lcvDeployDockCarrierPicker(lcv?: Ship, carriers?: { ship: Ship; free: number }[]) {
         if (!lcv || !Array.isArray(carriers) || carriers.length === 0) return;
         if (!window.DeploymentDock || typeof window.DeploymentDock.queueLcvDeployDock !== 'function') return;
         if (typeof window.DeploymentDock.freeLcvDeployRails !== 'function') return;
@@ -5750,7 +5753,7 @@ return {
         // is queued across — a flight spread over >1 bay was auto-distributed
         // (a flight bigger than any single rail) and must re-edit as an
         // auto-distribute row, NOT collapse back onto its first recorded bay.
-        let preCheckedByFlight = new Map();
+        let preCheckedByFlight = new Map<number, { hangar: ShipSystem; bayCount: number }>();
         if (Array.isArray(carrier.systems)) {
             carrier.systems.forEach(function (sys: ShipSystem) {
                 if (!sys || !isDockHangar(sys)) return;
@@ -5865,7 +5868,7 @@ return {
         });
 
         // Build rows. Track per-flight {row, flight, hangarSelect (or fixed hangar)}.
-        let rowData: Any[] = [];
+        let rowData: JQuery<HTMLElement>[] = [];
         pending.forEach(function (flight) {
             let preExisting = preCheckedByFlight.get(parseInt(flight.id, 10));
             let eligibleHangars = window.DeploymentDock.eligibleHangarsForFlight(carrier, flight);
@@ -5910,7 +5913,7 @@ return {
 
             // Hangar dropdown (or single static label when only one option). An
             // auto-distribute flight shows a fixed "across bays" label and no picker.
-            let $hangarPick: Any;
+            let $hangarPick: Any; // a <select>, or null for a fixed-bay row; filled inside the forEach below, which narrowing cannot follow
             if (autoDistribute) {
                 row.append(window.$('<span class="multi-value-max"> → across rails/bays</span>'));
                 $hangarPick = null;
@@ -6011,7 +6014,7 @@ return {
             //more flights than will fit (e.g. three 6-fighter flights into a
             //single 12-box hangar); the server silently drops the overflow.
             let perHangar = computePerHangarUsage();
-            let overflow: Any[] = [];
+            let overflow: string[] = [];
             perHangar.forEach(function (used, hangarId) {
                 let avail = baseFreeByHangar.get(hangarId) || 0;
                 if (used > avail) overflow.push(hangarLabelByIdFor(carrier, hangarId) + ' (' + used + '/' + avail + ')');
@@ -6126,9 +6129,9 @@ return {
         //Pending deploy-start orders for OTHER carriers don't affect this
         //carrier's cap; orders queued elsewhere on THIS carrier (from prior
         //unchecked rows) are treated as reclaimable (will be un-queued).
-        function checkCustomFighterAggregate(carrier: Ship, rows: Any) {
+        function checkCustomFighterAggregate(carrier: Ship, rows: JQuery<HTMLElement>[]) {
             let demand = new Map();      //customFtrName → fighters being docked here
-            rows.forEach(function ($row: Any) {
+            rows.forEach(function ($row) {
                 if (!$row.find('.deployDockCheck').is(':checked')) return;
                 let flight = $row.data('flight');
                 let name = String(flight.customFtrName || '');
@@ -6138,7 +6141,7 @@ return {
             });
             if (demand.size === 0) return [];
 
-            let overflows: Any[] = [];
+            let overflows: string[] = [];
             demand.forEach(function (count, name) {
                 let declared = (carrier.customFighter && carrier.customFighter[name])
                     ? parseInt(carrier.customFighter[name], 10) : 0;
@@ -6196,7 +6199,7 @@ return {
         // location-prefixed hangar labels).
         function hangarLabelFor(carrier: Ship, hangar: ShipSystem) { return window.HangarShared.hangarLabelFor(carrier, hangar); }
 
-        function hangarLabelByIdFor(carrier: Ship, hangarId: Any) { return window.HangarShared.hangarLabelByIdFor(carrier, hangarId); }
+        function hangarLabelByIdFor(carrier: Ship, hangarId: number | string) { return window.HangarShared.hangarLabelByIdFor(carrier, hangarId); }
 
         function queueDeployStartOrder(hangar: ShipSystem, flight: Ship, carrier: ShipBlueprint) {
             if (!Array.isArray(hangar.pendingDeployStartOrders)) hangar.pendingDeployStartOrders = [];
