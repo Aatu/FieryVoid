@@ -44,7 +44,7 @@ declare global {
         /** client/model/weapon/*.js: the Sensor Charge Transceiver class, when this build has it */
         SensorChargeTransceiver: LegacyAny;
         /** Still-legacy globals the ported phase strategies read at call time (UI menus, managers, panels). */
-        _deploymentSprites: LegacyAny;
+        _deploymentSprites: import('./renderer/phaseStrategy/DeploymentPhaseStrategy').DeploymentSprite[] | null; // set while the Deployment phase is active
         fvFeatures: LegacyAny;
         UIManager: LegacyAny;
         /** client/moveLock.js */
@@ -137,6 +137,7 @@ declare global {
         const confirmWithOptions: ConfirmDialogs['confirmWithOptions'];
         const shadowFighterBomb: ConfirmDialogs['shadowFighterBomb'];
         const fleetDialogShell: ConfirmDialogs['fleetDialogShell'];
+        const hangarDeployDock: ConfirmDialogs['hangarDeployDock'];
     }
 }
 type ConfirmDialogs = ReturnType<typeof import('./UI/confirm').createConfirm>;

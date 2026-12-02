@@ -5848,7 +5848,7 @@ return {
                 $hangarPick = null;
                 row.data('autoDistribute', true);
             } else if (eligibleHangars.length === 1) {
-                let only = eligibleHangars[0];
+                let only = eligibleHangars[0] as (typeof eligibleHangars)[number]; // length === 1
                 let hangarName = hangarLabelFor(carrier, only.hangar);
                 row.append(window.$('<span class="multi-value-max"> → ' + hangarName + '</span>'));
                 $hangarPick = null;

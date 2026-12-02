@@ -20,13 +20,14 @@
 import type { Ship } from '../../model/ship';
 import { itemAt } from '../../model/accessors';
 import type { Offset } from '../../model/hexagon/Offset';
+import type { DeploymentSprite } from './DeploymentPhaseStrategy';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 export function createMineDeployment() {
 
     let _active = false;
-    let _deploymentSprites: Any = null; // Set by DeploymentPhaseStrategy when it activates; provisional: DeploymentPhaseStrategy.deploymentSprites
+    let _deploymentSprites: DeploymentSprite[] | null = null; // Set by DeploymentPhaseStrategy when it activates
 
     // Drag state
     let _dragging = false;
@@ -562,7 +563,7 @@ export function createMineDeployment() {
     /**
      * Set the deploymentSprites reference (called by DeploymentPhaseStrategy.activate).
      */
-    function setDeploymentSprites(sprites: Any) {
+    function setDeploymentSprites(sprites: DeploymentSprite[] | null) {
         _deploymentSprites = sprites;
     }
 

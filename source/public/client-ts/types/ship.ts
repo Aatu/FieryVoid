@@ -196,8 +196,8 @@ export interface ShipData {
     analystScan?: AnalystScan | null; // client-set: an Analyst's scan order (ability, target id)
     fighterMissionOrder?: { m: string; k: number }; // client-set: the pending fighter-mission pick (fighterMissions)
     forcedDeployDock?: boolean;
-    pendingDeployDock?: Any;
-    pendingLcvDeployDock?: Any;
+    pendingDeployDock?: { carrierId: number; hangarId: number }; // client-set: a flight queued to start in a carrier's hangar (DeploymentDock; hangarId is the first bay used)
+    pendingLcvDeployDock?: { carrierId: number; railId: number; bay?: boolean }; // client-set: an LCV queued onto a rail, or (bay: true, railId = the bay) a ship into a Docking Bay (DeploymentDock)
     officerTransfers?: Any;
     preBattleDamage?: PreBattleDamage; // TYPE-ODDITY: `[]` when empty (PHP array()); see types/preBattleDamage.ts
     preBattleCritDesc?: Record<string, string>; // critical class => description (a loaded fleet's critDesc)

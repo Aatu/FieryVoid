@@ -5,7 +5,7 @@ import { legacyPrototype } from '../../legacyCompat';
 import type { Point } from '../../types/geometry';
 import type { SpriteSize, ThreeObject } from '../../types/three';
 
-interface Hole { size: SpriteSize; position: Point }
+export interface Hole { size: SpriteSize; position: Point }
 
 export class DeploymentIcon {
     declare z: number;

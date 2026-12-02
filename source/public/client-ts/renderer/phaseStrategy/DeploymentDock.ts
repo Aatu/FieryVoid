@@ -22,11 +22,17 @@
 // consistent. On commit, Hangar.doIndividualNotesTransfer ships the queue as
 // {deployStarts: [...]} in the system note transfer payload.
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from '../../model/ship';
 import type { ShipSystem } from '../../model/shipSystem';
+import type { PendingFlightOrder } from '../../types/system';
 import { getSystemArray, getSystemAt } from '../../model/accessors';
-type Any = any;
+
+/** Boxes already promised by a plan not yet queued, hangar id => boxes. */
+type BoxReservations = Record<string, number>;
+/** A dock-capable hangar and its free boxes. */
+interface UsableHangar { hangar: ShipSystem; free: number }
+/** One bay's share of a flight: how many craft it takes. */
+interface HangarSlot { hangar: ShipSystem; count: number }
 
 export function createDeploymentDock() {
 
@@ -91,7 +97,7 @@ export function createDeploymentDock() {
     // for fully-loaded hangars (the dialog still needs to expose docked-flight
     // un-checking on those).
     function collectAllHangars(ship: Ship) {
-        let out: Any[] = [];
+        let out: ShipSystem[] = [];
         getSystemArray(ship).forEach(function (sys) {
             if (!sys || !isDockHangar(sys)) return;
             if (window.shipManager.systems.isDestroyed(ship, sys)) return;
@@ -106,8 +112,8 @@ export function createDeploymentDock() {
     // reclaimable (for re-planning an already-queued flight).
     // $extraReserved (optional): {hangarId: boxes} already promised to other flights by a PLAN that has
     // not been queued - see planFlightsIntoCarrier.
-    function collectUsableHangars(ship: Ship, reclaimFlightId: Any, extraReserved?: Any) {
-        let out: Any[] = [];
+    function collectUsableHangars(ship: Ship, reclaimFlightId: Ship['id'] | null | undefined, extraReserved?: BoxReservations) {
+        let out: UsableHangar[] = [];
         getSystemArray(ship).forEach(function (sys) {
             if (!sys || !isDockHangar(sys)) return;
             if (window.shipManager.systems.isDestroyed(ship, sys)) return;
@@ -124,7 +130,7 @@ export function createDeploymentDock() {
     // as reclaimable (not committed) so a re-edit/re-plan of an already-queued
     // flight sees the capacity it had before queuing — mirrors
     // eligibleHangarsForFlight's own-order reclaim.
-    function hangarFreeBoxes(hangar: ShipSystem, reclaimFlightId?: Any) {
+    function hangarFreeBoxes(hangar: ShipSystem, reclaimFlightId?: Ship['id'] | null) {
         let effective = effectiveHangarBoxes(hangar);
         let reclaim = (reclaimFlightId != null) ? parseInt(reclaimFlightId, 10) : null;
 
@@ -167,7 +173,7 @@ export function createDeploymentDock() {
     // fighter could dock into a turn-2 carrier (user report, game 4302). Slot identity is not a
     // substitute: a base or OSAT always arrives on turn 1 (BaseShip::getTurnDeployed) even in a
     // late slot, so one slot can legitimately hold two different arrival turns.
-    function arrivesOnSameTurn(a: Ship, b: Any) {
+    function arrivesOnSameTurn(a: Ship, b: Ship) {
         return window.shipManager.getTurnDeployed(a) === window.shipManager.getTurnDeployed(b);
     }
 
@@ -184,7 +190,7 @@ export function createDeploymentDock() {
     // (Named for the dialog's API contract — confirm.js calls this to build the
     // deploy-dock row list.)
     function findPendingFlightsForCarrier(carrier: Ship) {
-        let out: Any[] = [];
+        let out: Ship[] = [];
         let carrierPos = safeShipPosition(carrier);
         for (const s of window.gamedata.ships || []) {
             if (!s || !s.flight) continue;
@@ -242,7 +248,7 @@ export function createDeploymentDock() {
     // capacity is floor(free / perCraftBoxes) — which is 2 craft per box for Zorth.
     // $reclaimFlightId (optional): re-planning an already-queued flight — its own
     // existing reservations are reclaimed so the plan sees true free capacity.
-    function distributeFlightAcrossHangars(carrier: Ship, flight: Ship, reclaimFlightId?: Any, extraReserved?: Any) {
+    function distributeFlightAcrossHangars(carrier: Ship, flight: Ship, reclaimFlightId?: Ship['id'] | null, extraReserved?: BoxReservations) {
         let cat = categoryForFlight(flight);
         let perCraft = craftBoxesInHangar(null, 1, flight.unitSize); //boxes per single craft (catapult-agnostic here; rails/hangars are non-catapult)
         if (perCraft <= 0) perCraft = 1;   //don't clamp to >=1: ultralights are 0.5 box/craft
@@ -288,9 +294,9 @@ export function createDeploymentDock() {
             return b.free - a.free;
         });
 
-        let plan: Any[] = [];
+        let plan: HangarSlot[] = [];
         for (let i = 0; i < hangars.length && remaining > 0; i++) {
-            let h = hangars[i];
+            let h = hangars[i] as UsableHangar; // i < hangars.length
             //Catapults count craft 1:1; rails/hangars charge per-craft boxes.
             let isCat = !!(h.hangar.isCatapult || h.hangar.name === 'catapult');
             let craftFit = isCat ? h.free : Math.floor(h.free / perCraft);
@@ -314,9 +320,9 @@ export function createDeploymentDock() {
     // Pathfinder planned first leaves the fighters 12 fewer boxes in the bay, and fighters planned
     // first (side hangars before the bay, bayFillRank) leave the bay to the ships. Mirror of the server's
     // InitialOrdersGamePhase::legacyBerthFits.
-    function planFlightsIntoCarrier(carrier?: Any, flights?: Any) {
-        let reserved: Any = {};
-        let fits: Any[] = [];
+    function planFlightsIntoCarrier(carrier?: Ship, flights?: Ship[]) {
+        let reserved: BoxReservations = {};
+        let fits: number[] = [];
         if (!carrier || !Array.isArray(carrier.systems)) return fits;
 
         (flights || []).forEach(function (flight: Ship) {
@@ -344,10 +350,10 @@ export function createDeploymentDock() {
     // The first Docking Bay on $carrier that docks $ship's class and has its boxes free beside $reserved
     // (a scratch map of boxes already promised, hangar id => boxes). No turn or fleet gates - the
     // manifest plans a carrier that is still in hyperspace.
-    function bayForShipPlan(carrier: Any, ship: Ship, reserved?: Any) {
+    function bayForShipPlan(carrier: Ship, ship: Ship, reserved?: BoxReservations) {
         let boxes = HS.shipBoxesForUnitSize(ship.unitSize);
-        for (let i = 0; i < carrier.systems.length; i++) {
-            let bay = carrier.systems[i];
+        for (let i = 0; i < (carrier.systems as ShipSystem[]).length; i++) { // the one caller (planFlightsIntoCarrier) checked Array.isArray
+            let bay = (carrier.systems as ShipSystem[])[i] as ShipSystem;
             if (!HS.bayDocksShipClass(bay, ship)) continue;
             if (window.shipManager.systems.isDestroyed(carrier, bay)) continue;
             if (hangarFreeBoxes(bay) - ((reserved && reserved[bay.id]) || 0) >= boxes) return bay;
@@ -359,7 +365,7 @@ export function createDeploymentDock() {
     // its hangars/rails. Stamps $flight.pendingDeployDock so validateAllDeployment
     // skips it. Returns true on success, false if the carrier can't hold the
     // whole flight across all its bays.
-    function queueDeployStartDock(carrier?: Any, flight?: Any) {
+    function queueDeployStartDock(carrier?: Ship, flight?: Ship) {
         if (!flight || !carrier) return false;
         if (flight.pendingDeployDock) return false;          //already queued somewhere
         let plan = distributeFlightAcrossHangars(carrier, flight);
@@ -371,7 +377,7 @@ export function createDeploymentDock() {
             if (!Array.isArray(slot.hangar.pendingDeployStartOrders)) slot.hangar.pendingDeployStartOrders = [];
             //Single-bay dock omits count (server treats as the whole flight) so the
             //common one-hangar case behaves exactly as before — no fragmenting.
-            let order: Any = { flightId: fid };
+            let order: PendingFlightOrder = { flightId: fid };
             if (!single) order.count = slot.count;
             slot.hangar.pendingDeployStartOrders.push(order);
             slot.hangar.pendingDeployStartOrdersDirty = true;
@@ -379,7 +385,7 @@ export function createDeploymentDock() {
 
         flight.pendingDeployDock = {
             carrierId: parseInt(carrier.id, 10),
-            hangarId:  parseInt(plan[0].hangar.id, 10)   //informational only (first bay used)
+            hangarId:  parseInt((plan[0] as HangarSlot).hangar.id, 10)   //informational only (first bay used); plan is non-empty (checked above)
         };
         return true;
     }
@@ -443,7 +449,7 @@ export function createDeploymentDock() {
     // when the player has explicitly indicated which carrier to send the flight
     // to. Returns the chosen hangar on success, or null if no hangar can hold
     // the flight (caller should keep the deploy option visible in that case).
-    function autoQueueDockOnCarrier(carrier?: Any, flight?: Any) {
+    function autoQueueDockOnCarrier(carrier?: Ship, flight?: Ship) {
         if (!carrier || !flight) return null;
         if (flight.forcedDeployDock) return null;   //aboard its legacy opener by rule - not re-routable
         if (flight.pendingDeployDock) {
@@ -469,7 +475,7 @@ export function createDeploymentDock() {
     // Free-box accounting treats $flight's own pendingDeployStartOrders entry
     // (if any) as reclaimable — so re-opening the dialog shows the queued
     // hangar without complaining about "no space."
-    function eligibleHangarsForFlight(carrier?: Any, flight?: Any) {
+    function eligibleHangarsForFlight(carrier?: Ship, flight?: Ship) {
         if (!carrier || !flight || !Array.isArray(carrier.systems)) return [];
         let category = categoryForFlight(flight);
         let size = parseInt(flight.flightSize, 10) || 1;
@@ -489,7 +495,7 @@ export function createDeploymentDock() {
         let catCap = categoryCapRemainingFor(carrier, category, flightId);
         if (catCap < size) return [];
 
-        let out: Any[] = [];
+        let out: { hangar: ShipSystem; capacity: number }[] = [];
         carrier.systems.forEach(function (sys: ShipSystem) {
             if (!sys || !isDockHangar(sys)) return;
             if (window.shipManager.systems.isDestroyed(carrier, sys)) return;
@@ -615,7 +621,7 @@ export function createDeploymentDock() {
 
     // Free LCV rails on $carrier available for a deploy dock (excluding $reclaimLcvId's
     // own queued rail so a re-open/re-route sees its own reservation as free).
-    function freeLcvDeployRails(carrier?: Any, reclaimLcvId?: Any) {
+    function freeLcvDeployRails(carrier?: Ship, reclaimLcvId?: Ship['id']) {
         if (!carrier || !Array.isArray(carrier.systems)) return [];
         return carrier.systems.filter(function (s: ShipSystem) {
             if (!isLCVRailSys(s)) return false;
@@ -653,7 +659,7 @@ export function createDeploymentDock() {
     }
 
     // Spare LCV-rail capacity on $carrier for the deploy DOCK-TO button label.
-    function freeLcvDeployRailCount(carrier: Ship, reclaimLcvId: Any) {
+    function freeLcvDeployRailCount(carrier: Ship, reclaimLcvId: Ship['id']) {
         return freeLcvDeployRails(carrier, reclaimLcvId).length;
     }
 
@@ -662,18 +668,18 @@ export function createDeploymentDock() {
     // picker); omitted/occupied falls back to the first free rail. Sets the rail's
     // pendingLcvDeployStartOrders + the LCV's pendingLcvDeployDock marker.
     // Returns the chosen rail, or null.
-    function queueLcvDeployDock(carrier?: Any, lcv?: Any, targetRail?: Any) {
+    function queueLcvDeployDock(carrier?: Ship, lcv?: Ship, targetRail?: ShipSystem | null) {
         if (!carrier || !lcv) return null;
         if (lcv.pendingLcvDeployDock) unqueueLcvDeployDock(lcv);   //re-route: release old reservation
         let rails = freeLcvDeployRails(carrier, lcv.id);
         if (rails.length === 0) return null;
-        let rail: Any = null; // a rail system, or null (narrowing cannot follow the assignment from the untyped rails list)
+        let rail: ShipSystem | null = null;
         if (targetRail) {
             //Honour the explicit rail choice only if it's actually among this
             //carrier's free rails (defends against a stale picker selection).
-            rail = rails.filter(function (r: Any) { return r.id === targetRail.id; })[0] || null;
+            rail = rails.filter(function (r: ShipSystem) { return r.id === targetRail.id; })[0] || null;
         }
-        if (!rail) rail = rails[0];
+        if (!rail) rail = rails[0] as ShipSystem; // rails is non-empty (checked above)
         if (!Array.isArray(rail.pendingLcvDeployStartOrders)) rail.pendingLcvDeployStartOrders = [];
         rail.pendingLcvDeployStartOrders = [{ shipId: parseInt(lcv.id, 10) }];
         rail.pendingLcvDeployStartOrdersDirty = true;
@@ -762,7 +768,7 @@ export function createDeploymentDock() {
     }
 
     // Queue $ship into $carrier's bay. Returns the bay, or null.
-    function queueBayShipDeployDock(carrier?: Any, ship?: Any) {
+    function queueBayShipDeployDock(carrier?: Ship, ship?: Ship) {
         if (!carrier || !ship) return null;
         if (ship.forcedDeployDock && ship.pendingLcvDeployDock) return null;   //aboard its legacy opener by rule
         if (ship.pendingLcvDeployDock) unqueueLcvDeployDock(ship);   //re-route: release the old reservation

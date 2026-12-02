@@ -61,7 +61,7 @@ import { HexRegion } from './renderer/HexRegion';
 import { DeploymentIcon } from './renderer/icon/DeploymentIcon';
 import { createFlightIcon, type FlightIconConstructor } from './renderer/icon/FlightIcon';
 import { createHangarShared } from './hangarShared';
-import { createDeploymentPhaseStrategy, type DeploymentPhaseStrategyConstructor } from './renderer/phaseStrategy/DeploymentPhaseStrategy';
+import { createDeploymentPhaseStrategy, type DeploymentPhaseStrategyConstructor, type DeploymentSprite } from './renderer/phaseStrategy/DeploymentPhaseStrategy';
 import { createMineDeployment } from './renderer/phaseStrategy/MineDeployment';
 import { createAutoDeploy } from './renderer/phaseStrategy/AutoDeploy';
 import { createReinforcementEntry } from './renderer/phaseStrategy/ReinforcementEntry';
@@ -142,12 +142,12 @@ import { createMineSweep } from './mineSweep';
 import { createCombatLog, registerCombatLogBootstrap } from './combatLog';
 import { createSavedOrders, registerSavedOrdersBootstrap } from './savedOrders';
 import { createGamedata } from './gamedata';
-import type { SharedGameData } from './types/gamedata';
+import type { GameData, SharedGameData } from './types/gamedata';
 import { createGamelobby, createAnimation as createLobbyAnimation, registerGamelobbyBootstrap } from './gamelobby';
 import { createOfficers } from './officers';
 import { createWeaponManager, _showHitChanceTooltip, _hideHitChanceTooltip } from './weaponManager';
 import { createShipMovement } from './movement';
-import { createShip, cpdApplyShieldAdaptation, type ShipConstructor } from './model/ship';
+import { createShip, cpdApplyShieldAdaptation, type Ship, type ShipConstructor } from './model/ship';
 import { createShipSystemClasses, type ShipSystemConstructor, type FighterConstructor, type WeaponConstructor } from './model/shipSystem';
 import { createSystemFactory, type SystemFactory } from './model/systemFactory';
 import { createEdfNetLinks } from './model/EdfNetLinks';
@@ -473,12 +473,9 @@ declare global {
         refreshDeploymentUIForDeployStart: (...args: any[]) => any;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         refreshFiringHangarTooltips: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        validateMineDeploymentHex: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        validateAllDeploymentGlobal: (...args: any[]) => any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        validateDeploymentPositionForShip: (...args: any[]) => any;
+        validateMineDeploymentHex: (hex: Offset, deploymentSprites: DeploymentSprite[]) => boolean;
+        validateAllDeploymentGlobal: (gamedataRef: GameData, deploymentSprites: DeploymentSprite[]) => boolean;
+        validateDeploymentPositionForShip: (ship: Ship | null, hex: Offset | null) => boolean;
         WaitingPhaseStrategy: WaitingPhaseStrategyConstructor;
         InitialPhaseStrategy: InitialPhaseStrategyConstructor;
         MovementPhaseStrategy: MovementPhaseStrategyConstructor;
