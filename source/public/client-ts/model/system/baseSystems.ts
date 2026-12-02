@@ -9,7 +9,7 @@
 import type { ShipSystemData, WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship, ShipBlueprint } from '../ship';
-import type { ShipSystem, Weapon } from '../shipSystem';
+import type { Fighter, ShipSystem, Weapon } from '../shipSystem';
 import type { FireOrder, MovementEntry } from '../../types/entries';
 import { getSystemArray, getSystemAt, valuesOf } from '../accessors';
 
@@ -697,7 +697,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     CnC.getIniativeProjection = function () {
     	if (window.gamedata.gamephase != 1) return null;
     	let simultaneous = CnC.isSimultaneousMovement();
-    	let onBoard = function (s: ShipBlueprint) { return !window.shipManager.isDestroyed(s) && window.shipManager.getTurnDeployed(s) <= window.gamedata.turn; };
+    	let onBoard = function (s: ShipBlueprint) { return !window.shipManager.isDestroyed(s as Ship) && window.shipManager.getTurnDeployed(s as Ship) <= window.gamedata.turn; }; // game page (phase 1): gamedata's ships
     	let projection: Any = null;
     	let changed: Any[] = [];
     	let fleetsDone: Any = {};
@@ -1355,7 +1355,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         				let ftr = f.systems[ri];
         				if (!ftr) continue;
         				if (window.shipManager.systems.isDestroyed(f, ftr)) return true;               //destroyed craft to regrow
-        				if (window.shipManager.criticals.isDisengagedFighter(ftr)) return true;        //dropped-out craft to recover
+        				if (window.shipManager.criticals.isDisengagedFighter(ftr as Fighter)) return true; // a flight's systems are its craft        //dropped-out craft to recover
         				if (window.shipManager.systems.getTotalDamage(ftr) > 0) return true;           //damage to heal
         			}
         			return false;

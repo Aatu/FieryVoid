@@ -15,7 +15,7 @@
 import { legacyAssignBareGlobal, legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
 import { getLastMove, getSystemArray, getSystemAt, itemAt, items, valuesOf } from './model/accessors';
-import type { ShipSystem } from './model/shipSystem';
+import type { ShipSystem, Weapon } from './model/shipSystem';
 import type { Point } from './types/geometry';
 import type { Offset } from './model/hexagon/Offset';
 import type { DamageEntry } from './types/entries';
@@ -271,7 +271,7 @@ export function createShipManager() {
             return true;
         },
     */
-    getShipDoMAngle: function getShipDoMAngle(ship: Ship) {
+    getShipDoMAngle: (function getShipDoMAngle(ship: Ship) {
         let d = window.shipManager.movement.getLastCommitedMove(ship).heading;
         if (d == 0) {
             return 0;
@@ -291,9 +291,9 @@ export function createShipManager() {
         if (d == 5) {
             return 300;
         }
-    },
+    }) as (ship: Ship) => number, // TYPE-ODDITY: undefined for a heading/facing outside 0-5; callers do arithmetic on it unguarded
 
-    getShipHeadingAngle: function getShipHeadingAngle(ship: Ship) {
+    getShipHeadingAngle: (function getShipHeadingAngle(ship: Ship) {
 
         let d = window.shipManager.movement.getLastCommitedMove(ship).facing;
         if (d == 0) {
@@ -314,7 +314,7 @@ export function createShipManager() {
         if (d == 5) {
             return 300;
         }
-    },
+    }) as (ship: Ship) => number, // TYPE-ODDITY: undefined for a heading/facing outside 0-5; callers do arithmetic on it unguarded
 
     /*
     getShipHeadingAngleForDrawing: function(ship){
@@ -559,7 +559,7 @@ export function createShipManager() {
         if (ship.base) {
             let primary = window.shipManager.getPrimaryCnC(ship);
 
-            if (!window.shipManager.criticals.hasCriticalOnTurn(primary, "ShipDisabledOneTurn", window.gamedata.turn - 1) || !window.shipManager.criticals.hasCriticalOnTurn(primary, "ShipDisabled", window.gamedata.turn - 1)) {
+            if (!window.shipManager.criticals.hasCriticalOnTurn(primary as ShipSystem, "ShipDisabledOneTurn", window.gamedata.turn - 1) || !window.shipManager.criticals.hasCriticalOnTurn(primary as ShipSystem, "ShipDisabled", window.gamedata.turn - 1)) { // TYPE-ODDITY: undefined for a unit without a C&C
                 return false;
             }
         } else {
@@ -765,7 +765,7 @@ export function createShipManager() {
            the jump itself (the boost row is still there for the rest of that turn). */
         if (!window.shipManager.isDestroyed(ship)) {
             let jumpingEngine = window.shipManager.movement.getJumpingOutEngine(ship);
-            if (jumpingEngine && window.shipManager.movement.isLegacyJumpEngine(jumpingEngine)) return true;
+            if (jumpingEngine && window.shipManager.movement.isLegacyJumpEngine(jumpingEngine as Weapon)) return true; // jumpEngine is a Weapon class
         }
         /*
         if (typeof weaponManager === 'undefined') return false;

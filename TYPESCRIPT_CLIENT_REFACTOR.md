@@ -107,7 +107,7 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `shipManager.isDisabled` on a base: returns false unless the primary C&C has BOTH `ShipDisabledOneTurn` and `ShipDisabled` (`!a || !b`); non-bases need only one. Looks inverted.
 - `shipManager.getPrimaryCnC` sorts with a comparator that never returns 0, so tied C&Cs come out in engine order.
 - `shipManager.isDestroyed` / `isDestroyedByDamage`: the null checks return `undefined`, not false.
-- `shipManager.hasBetterInitive` compares raw initiative values, so strings compare as text (`"100" < "25"`); it also has an unreachable `return 0`. `getIniativeOrder` matches ships with `===` on ids, so a string id against a number misses.
+- `shipManager.hasBetterInitive` compares raw initiative values, so strings compare as text (`"100" < "25"`); it also has an unreachable `return 0`. ShipTooltip sorts with it as a comparator (Types holes 18): it returns true/false (1/0, never negative), so the tooltip's Ini order is not reliable. `getIniativeOrder` matches ships with `===` on ids, so a string id against a number misses.
 - A `null` entry in `ship.systems` makes `isDisabled`, `isEngineless`, `getPrimaryCnC` and the special-ability lookups throw.
 - `webglScene.init` sets `camera.setPosition = new THREE.Vector3(0, 0, 500)`: a plain property, not a call. Probably meant `camera.position.set(0, 0, 500)`; the camera stays at z 0.
 - `webglScene.click` runs `console.log(payload)` on every map click.
@@ -316,3 +316,4 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `UI.js` (React batch 12): `hideSystemInfo` and `hideSystemInfoMenu` are the same (both unmount #systemInfoReact), so "hide info" also closes a menu or the fighter/mine damage editor sharing that mount; the `roots` map is keyed by element and never pruned, so a mount element replaced in the DOM leaves a stale root and the new element gets a second one.
 - customs.js: `var CustomPhaseSweeper = function CustomLtPhaseDisruptor(json, ship)` - copy-paste slip, the function's `.name` is another class's. Kept as a function in classes batch 4 (a class would change `.name`); fix both sides together.
 - `ReplayPhaseStrategy.setSelectShip` (Types holes 10): an empty method that activate calls with null - probably meant `setSelectedShip(null)` (clear the selection on replay start) or dead; check before removing.
+- `SystemIcon` click guard (Types holes 18): `shipManager.isDestroyed(ship, system)` - isDestroyed takes only the ship, so the clause repeats the ship test and never asks about the system (`clickableWhenDestroyed` only matters with a destroyed ship); `systems.isDestroyed(ship, system)` was probably meant. Same pattern as power.onStopOverloadClicked's note.

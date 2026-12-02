@@ -634,7 +634,7 @@ return {
 		if (detached) ship.detached = true;
 
 		for (let c = 0; c < rows.length; c++) {
-			if (rows[c].type === "contract" && rows[c].commit) window.shipManager.movement.amendContractValue(ship, rows[c].value);
+			if (rows[c].type === "contract" && rows[c].commit) window.shipManager.movement.amendContractValue(ship as Ship, rows[c].value); // game page: a Ship
 		}
 	},
 
@@ -646,7 +646,7 @@ return {
 		if (ship.flight) return;
 		for (const thruster of valuesOf(ship.systems)) {
 			if (thruster && thruster.displayName == "Thruster") {
-				thruster.channeled = window.shipManager.movement.getAmountChanneledReal(ship, thruster);
+				thruster.channeled = window.shipManager.movement.getAmountChanneledReal(ship as Ship, thruster); // game page: a Ship
 			}
 		}
 	},

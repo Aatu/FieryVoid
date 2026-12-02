@@ -42,7 +42,7 @@ return {
     for (const ship of window.gamedata.ships || []){
 	  if(window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) continue;
 	  if(window.shipManager.shouldBeHidden(ship)) continue; //Enemy, stealth equipped and undetected, or not deployed yet.	  
-      if ( (!window.shipManager.isDestroyed(ship)) || (window.shipManager.getTurnDestroyed(ship)>=window.gamedata.turn) ) if( (window.declarations.GlobalSide=='Own' && window.declarations.GlobalDisplay=='Source' && window.gamedata.isMyShip(ship)) //own ship, own ew, by source
+      if ( (!window.shipManager.isDestroyed(ship)) || ((window.shipManager.getTurnDestroyed(ship) as number)>=window.gamedata.turn) /* TYPE-ODDITY: null when not destroyed (null >= turn is false) */ ) if( (window.declarations.GlobalSide=='Own' && window.declarations.GlobalDisplay=='Source' && window.gamedata.isMyShip(ship)) //own ship, own ew, by source
         || (window.declarations.GlobalSide!='Own' && window.declarations.GlobalDisplay=='Source' && !window.gamedata.isMyShip(ship)) //enemy ship, enemy EW, by source
         || (window.declarations.GlobalSide=='Own' && window.declarations.GlobalDisplay!='Source' && !window.gamedata.isMyShip(ship)) //enemy ship, own ew, by target
         || (window.declarations.GlobalSide!='Own' && window.declarations.GlobalDisplay!='Source' && window.gamedata.isMyShip(ship)) //own ship, enemy EW, by target
@@ -299,7 +299,7 @@ return {
     let dispShips = new Array(); 
     let dispShip = new (dispShipNew as Any)();    
     for (const ship of window.gamedata.ships || []){
-      if ( (!window.shipManager.isDestroyed(ship)) || (window.shipManager.getTurnDestroyed(ship)>=window.gamedata.turn) ) if( (window.declarations.GlobalSide=='Own' && window.declarations.GlobalDisplay=='Source' && window.gamedata.isMyShip(ship)) //own ship, own fire, by source
+      if ( (!window.shipManager.isDestroyed(ship)) || ((window.shipManager.getTurnDestroyed(ship) as number)>=window.gamedata.turn) /* TYPE-ODDITY: null when not destroyed (null >= turn is false) */ ) if( (window.declarations.GlobalSide=='Own' && window.declarations.GlobalDisplay=='Source' && window.gamedata.isMyShip(ship)) //own ship, own fire, by source
         || (window.declarations.GlobalSide!='Own' && window.declarations.GlobalDisplay=='Source' && !window.gamedata.isMyShip(ship)) //enemy ship, enemy fire, by source
         || (window.declarations.GlobalSide=='Own' && window.declarations.GlobalDisplay!='Source' && !window.gamedata.isMyShip(ship)) //enemy ship, own fire, by target
         || (window.declarations.GlobalSide!='Own' && window.declarations.GlobalDisplay!='Source' && window.gamedata.isMyShip(ship)) //own ship, enemy fire, by target

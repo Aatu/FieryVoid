@@ -176,7 +176,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     const ShipTooltip = function ShipTooltip(this: ShipTooltip, selectedShip: Ship, ships: Ship | Ship[], position: Offset | Point, showTargeting: boolean, menu?: ShipTooltipMenu | null, hexagon?: Offset, ballisticsMenu?: ShipTooltipBallisticsMenu, options?: ShipTooltipOptions) {
         this.element = window.jQuery(HTML);
         this.ships = ([] as Ship[]).concat(ships);
-        this.ships.sort(window.shipManager.hasBetterInitive); //so they're displayed in Ini order
+        this.ships.sort(window.shipManager.hasBetterInitive as unknown as (a: Ship, b: Ship) => number); //so they're displayed in Ini order // TYPE-ODDITY: a boolean comparator (true/false -> 1/0, never negative); see TYPESCRIPT_CLIENT_REFACTOR.md
         this.position = position;
         //TODO: selected ship might be destroyed
         this.selectedShip = selectedShip;
@@ -1272,8 +1272,8 @@ export function createShipTooltip(): ShipTooltipConstructor {
 
     function critStats(ship: Ship) {
         let criticals = window.shipManager.criticals;
-        let inForce = function (system: ShipSystem) { return system ? criticals.getAllCriticals(system) : []; };
-        let hasAny = function (system: ShipSystem, classes: string[]) {
+        let inForce = function (system: ShipSystem | null | undefined) { return system ? criticals.getAllCriticals(system) : []; };
+        let hasAny = function (system: ShipSystem | null | undefined, classes: string[]) { // no sample craft / no C&C: inForce gives []
             return inForce(system).some(function (crit: CriticalEntry) { return classes.indexOf(crit.phpclass) !== -1; });
         };
         let matches = function (system: ShipSystem, pattern: Any) {

@@ -199,7 +199,7 @@ return {
 	inZone: function inZone(flight: Ship, keyId?: Any) {
 		let key = keyId ? window.gamedata.getShip(keyId) : null;
 		if (!this.keyShipValid(flight, key)) return false;
-		return window.mathlib.getDistanceBetweenShipsInHex(flight, key) <= this.CSP_RANGE;
+		return window.mathlib.getDistanceBetweenShipsInHex(flight, key as Ship) <= this.CSP_RANGE; // keyShipValid rejected null
 	},
 
 	/* ---------------------------------------------------------------- combat readers */

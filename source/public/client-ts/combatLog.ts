@@ -786,8 +786,8 @@ return {
         let e = window.$('.logentry.' + ship.id + ' .move.t' + window.gamedata.turn);
         if (e.length > 0) return;
 
-        let start = window.shipManager.movement.getFirstMoveOfTurn(ship);
-        let end = window.shipManager.movement.getLastCommitedMove(ship);
+        let start: Any = window.shipManager.movement.getFirstMoveOfTurn(ship); // TYPE-ODDITY: moves carry no x/y; the log prints undefined
+        let end: Any = window.shipManager.movement.getLastCommitedMove(ship); // same
 
         if (!start || !end) return;
 

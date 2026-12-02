@@ -188,7 +188,7 @@ describe('ship-based helpers (shipManager stubbed identically in both worlds)', 
 
     it('getCompassHeadingOfShip and getDistanceBetweenShipsInHex', () => {
         legacy.shipManager = stubShipManager(legacy);
-        window.shipManager = stubShipManager(ts);
+        window.shipManager = stubShipManager(ts) as unknown as Window['shipManager'];
         compareMethod('getCompassHeadingOfShip', cases);
         compareMethod('getDistanceBetweenShipsInHex', cases);
     });

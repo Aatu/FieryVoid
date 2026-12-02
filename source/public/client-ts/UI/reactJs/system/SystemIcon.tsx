@@ -408,7 +408,7 @@ class SystemIcon extends React.Component<SystemIconProps> {
 
         //clickableWhenDestroyed: a destroyed Kirishiac Orbital can still be recovered (docked) for regeneration, so its menu must stay reachable
         //preBattleDamage also passes: you must be able to UN-destroy what you just destroyed.
-        if (!preBattleDamage && !stowed && (window.shipManager.isDestroyed(ship) || (window.shipManager.isDestroyed(ship, system) && !system.clickableWhenDestroyed)) /*|| shipManager.isAdrift(ship)*/) return;//should work with disabled ship after all!
+        if (!preBattleDamage && !stowed && (window.shipManager.isDestroyed(ship) || ((window.shipManager.isDestroyed as (ship: unknown, system: unknown) => boolean | undefined)(ship, system) && !system.clickableWhenDestroyed)) /*|| shipManager.isAdrift(ship)*/) return;//should work with disabled ship after all // TYPE-ODDITY: isDestroyed takes no system, so the second test repeats the first (see TYPESCRIPT_CLIENT_REFACTOR.md)!
 
         /* A stowed unit's icons open the INFO MENU and nothing else. That is the whole point of the
            carve-out: from Stage 17 the player manages a docked ship's own repair queue in this

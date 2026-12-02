@@ -180,6 +180,18 @@ import { createMolecularClasses } from './model/weapon/molecular';
 import { createGraviticClasses } from './model/weapon/gravitic';
 import type { BayShipOrder } from './types/system';
 
+/** window.shipManager: ships.ts plus the namespaces the loader adds (types holes 18). */
+export type ShipManager = ReturnType<typeof createShipManager> & {
+    movement: ReturnType<typeof createShipMovement>;
+    criticals: ReturnType<typeof createShipCriticals>;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    systems: any; // provisional: typed in a later session
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    power: any; // provisional: typed in a later session
+    /** Set to 0 by gamedata's reset (ships.ts's own `initiated` field is commented out). */
+    initiated?: number;
+};
+
 declare global {
     interface Window {
         mathlib: typeof mathlib;
@@ -357,6 +369,8 @@ declare global {
         officers: ReturnType<typeof createOfficers>;
         // Batch 34.
         weaponManager: ReturnType<typeof createWeaponManager>;
+        // Types holes 18: ships.ts with the namespaces the loader hangs on it (movement, criticals, systems, power).
+        shipManager: ShipManager;
         _showHitChanceTooltip: typeof _showHitChanceTooltip;
         _hideHitChanceTooltip: typeof _hideHitChanceTooltip;
         // The model core (batch 20). Constructor functions the still-legacy system and weapon classes subclass.
@@ -636,7 +650,7 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     },
     'client/player.js': (target) => { target.playerManager = playerManager; },
     // A fresh object per load: systems.js, movement.js, power.js and criticals.js add namespaces to it while loading.
-    'client/ships.js': (target) => { target.shipManager = createShipManager(); },
+    'client/ships.js': (target) => { target.shipManager = createShipManager() as ShipManager; }, // the namespaces are added by the loaders below
     // Namespaces the legacy files hung on window.shipManager while loading (ported above, listed earlier on both pages),
     // in each page's order (game.php: movement, criticals, systems, power; the lobby: criticals, systems, power, movement).
     'client/movement.js': (target) => { target.shipManager.movement = createShipMovement(); },

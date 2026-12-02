@@ -508,7 +508,7 @@ export function createMineDeployment() {
             let mine = minesToDeploy[k];
             let hex = hexAssignments[k];
 
-            window.shipManager.movement.deploy(mine, hex);
+            window.shipManager.movement.deploy(mine as Ship, hex); // k < minesToDeploy.length
 
             // Notify the active phase strategy so it can refresh the ship's movement UI
             let strategy = window.webglScene &&

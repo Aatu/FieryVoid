@@ -8,6 +8,7 @@
 // no longer exists, through legacyBareGlobal, so it still throws a ReferenceError.
 import { legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
+import type { HexCoord } from './types/geometry';
 import type { Offset } from './model/hexagon/Offset';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
 import type { BallisticHitQuery, DamageEntry, FireOrder, IncomingBallistic, IncomingFire } from './types/entries';
@@ -6048,7 +6049,7 @@ return {
             //hexOffsets (rotated to its facing) and a moon carries a Huge radius. Same shape as
             //getBlockedHexes below and as RammingAttack::getTerrainOccupiedHexes on the server.
             let position = window.shipManager.getShipPosition(unit);
-            let occupied = [position];
+            let occupied: HexCoord[] = [position];
 
             if (unit.hexOffsets && unit.hexOffsets.length > 0) {
                 let lastMove = window.shipManager.movement.getLastCommitedMove(unit) || 0;
@@ -6061,7 +6062,7 @@ return {
             }
 
             for (let k in occupied) {
-                if (occupied[k].q == hexpos.q && occupied[k].r == hexpos.r) {
+                if ((occupied[k] as HexCoord).q == hexpos.q && (occupied[k] as HexCoord).r == hexpos.r) { // for...in keys
                     return "A jump vortex cannot be opened in a hex occupied by <b>" + unit.name + "</b>.";
                 }
             }

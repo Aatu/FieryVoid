@@ -186,7 +186,7 @@ export function createShipCriticals() {
 
     isSampleCraft: function (flight: Ship, craft: Any) {
         let sample = window.shipManager.criticals.getSampleCraft(flight);
-        return Boolean(sample && craft) && String(sample.id) === String(craft.id);
+        return Boolean(sample && craft) && String((sample as ShipSystem).id) === String(craft.id); // Boolean() hides the null check from narrowing
     },
 
     //The effects in force on the whole flight this turn: the sample craft's current crits, less its own state markers.

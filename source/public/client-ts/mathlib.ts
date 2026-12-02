@@ -7,6 +7,7 @@
 import { coordinateConverter } from './lib/coordinateConverter';
 import { Offset } from './model/hexagon/Offset';
 import type { HexCoord, Point } from './types/geometry';
+import type { Ship } from './model/ship';
 
 /** parseInt(value, 10) on whatever the legacy caller passed, exactly as the legacy code did. */
 function legacyParseInt(value: unknown): number {
@@ -70,7 +71,7 @@ export const mathlib = {
         return { x: Math.floor(x), y: Math.floor(y) };
     },
 
-    getDistanceBetweenShipsInHex: function getDistanceBetweenShipsInHex(s1: unknown, s2: unknown): number {
+    getDistanceBetweenShipsInHex: function getDistanceBetweenShipsInHex(s1: Ship, s2: Ship): number {
         const start = window.shipManager.getShipPosition(s1);
         const end = window.shipManager.getShipPosition(s2);
         return start.distanceTo(end);
@@ -184,8 +185,10 @@ export const mathlib = {
     getCompassHeadingOfShip: function getCompassHeadingOfShip(observer: any, target: any): number {
         const shipManager = window.shipManager;
 
-        let oPos = shipManager.getShipPosition(observer);
-        let tPos = shipManager.getShipPosition(target);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        let oPos: any = shipManager.getShipPosition(observer); // an Offset, then a HexCoord, then game coordinates (a Point)
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        let tPos: any = shipManager.getShipPosition(target); // same
 
         if (oPos.equals(tPos)) {
             // Attached pair share a hex AND share movement history, so the

@@ -1886,7 +1886,7 @@ return {
                         //Only a carrier arriving on the SAME turn can hold it - being placed in the
                         //same phase is not enough (turn-1 and turn-2 units are both placed on turn 1).
                         //Otherwise this would block the commit over a berth the flight can't use.
-                        if (window.shipManager.getTurnDeployed(myDeployingCarriers[ci]) !== window.shipManager.getTurnDeployed(hdFlight)) continue;
+                        if (window.shipManager.getTurnDeployed(myDeployingCarriers[ci] as Ship) !== window.shipManager.getTurnDeployed(hdFlight as Ship)) continue; // index reads in range
                         if (window.DeploymentDock.eligibleHangarsForFlight(myDeployingCarriers[ci], hdFlight).length > 0) {
                             mustDockFlights.push(hdFlight);
                             break;
@@ -2361,7 +2361,7 @@ return {
 
         if (window.gamedata.gamephase == 3) {
             let ship = window.gamedata.getSelectedShip();
-            window.shipManager.movement.deleteMove(ship);
+            window.shipManager.movement.deleteMove(ship as Ship); // TYPE-ODDITY: no guard for no selected ship
         }
     },
 
@@ -2546,7 +2546,7 @@ getActiveShipName: function getActiveShipName() {
 
             let td = document.createElement("td");
             td.className = "iniOrder";
-            td.innerHTML = window.shipManager.getIniativeOrder(ship);
+            td.innerHTML = window.shipManager.getIniativeOrder(ship) as unknown as string; // a number; innerHTML stringifies it
 
             if (teamColorCss) {
                 td.style.cssText += teamColorCss;

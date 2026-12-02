@@ -16,9 +16,6 @@ declare global {
         FV_DRAG_DEBUG?: boolean;
         /** client/Settings.js */
         Config: { HEX_SIZE: number; [setting: string]: LegacyAny };
-        /** client/ships.js: ported (client-ts/ships.ts), with the ported movement, criticals, systems and power namespaces.
-         *  Loosely typed until Phase 2 gives ships and systems real types. */
-        shipManager: LegacyAny;
         /** client/model/system/baseSystems.js */
         /** client/model/system/baseSystems.js */
         AbbaiShieldProjector: LegacyAny;

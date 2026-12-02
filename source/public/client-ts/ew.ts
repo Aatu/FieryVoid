@@ -893,7 +893,7 @@ return {
         if (!selected.osat && !selected.flight) {
             if (selected.base) {
                 let primary = window.shipManager.getPrimaryCnC(selected);
-                if (window.shipManager.criticals.hasCritical(primary, "RestrictedEW")) {
+                if (window.shipManager.criticals.hasCritical(primary as ShipSystem, "RestrictedEW")) { // TYPE-ODDITY: undefined for a base without a C&C (hasCritical would throw)
                     let def = window.ew.getDefensiveEW(selected);
                     let all = window.ew.getScannerOutput(selected);
 
