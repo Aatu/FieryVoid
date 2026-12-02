@@ -300,7 +300,7 @@ export interface WeaponData extends ShipSystemData {
     turnsloaded: number; // TYPE-ODDITY: null on some weapons in the data; read in arithmetic without a guard (null -> 0)
     useFlightEW?: boolean;
     useOEW?: boolean;
-    afterTargetingPass?: (flight: Ship, target: Ship) => void; // MedLightningArrayFtr: a hook called once per targeting click
+    afterTargetingPass?(flight: Ship, target: Ship): void; // MedLightningArrayFtr: a hook called once per targeting click
     combinesProngs?: boolean; // set true by some subclasses
     displaysOrdersInOwnMode?: boolean; // set true by some subclasses
     misdeclaredOutcome?: string; // the Vorlon lightning weapons' text ('' on the prototype)

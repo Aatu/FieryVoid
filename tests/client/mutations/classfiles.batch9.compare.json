@@ -1,0 +1,42 @@
+{
+  "test": "tests/client/classfiles.compare.test.ts",
+  "note": "Classes batch 9: special as ES classes (classify.py). Aimed at what the conversion or its hand prep could get wrong: LightningArray's data field whose spacing was normalised and its legacy key order, VorlonLightningCombination (object literal moved to the factory top), EmBolter (anonymous header with the brace on the next line), ThoughtWave (method close re-indented so classify.py found it).",
+  "mutations": [
+    {
+      "label": "LightningArray.prototype.wideBeamDieFloor 1 -> 2",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/special.ts",
+      "old": "    (LightningArray.prototype as Any).wideBeamDieFloor = 1;",
+      "new": "    (LightningArray.prototype as Any).wideBeamDieFloor = 2;"
+    },
+    {
+      "label": "LightningArray key order: wideBeamDieFloor before wideBeamDiePenalty",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/special.ts",
+      "old": "'wideBeamDiePenalty', 'wideBeamDieFloor'",
+      "new": "'wideBeamDieFloor', 'wideBeamDiePenalty'"
+    },
+    {
+      "label": "VorlonLightningCombination.FACTION changed",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/special.ts",
+      "old": "    \tFACTION: \"Vorlon Empire\",",
+      "new": "    \tFACTION: \"Vorlon Empir\",",
+      "note": "Scenario gap: classfiles.compare compares an object-literal global by its keys, not its values. The move to the factory top cannot change a value; only key order and load-time order, which the test compares."
+    },
+    {
+      "label": "EmBolter extends Laser instead of Weapon",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/special.ts",
+      "old": "class EmBolter extends target.Weapon {",
+      "new": "class EmBolter extends target.Laser {"
+    },
+    {
+      "label": "ThoughtWave.getDeclaredArea radius 40 -> 41",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/weapon/special.ts",
+      "old": "shape: 'radius', hexes: 40, color: this.getAnimationColourCss(), opacity: 0.1",
+      "new": "shape: 'radius', hexes: 41, color: this.getAnimationColourCss(), opacity: 0.1"
+    }
+  ]
+}

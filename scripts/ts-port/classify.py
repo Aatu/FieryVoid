@@ -46,9 +46,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 HEADER = re.compile(r'^(\s*)const (\w+): Any = function(?:\s+(\w+))?\s*\(this: Any(?:, ([^)]*))?\) \{\s*$')  # anonymous `function (this: Any, …)` too: legacy `var X = function (` names it X (defensive FtrShield)
-PROTO = re.compile(r'^\s*(\w+)\.prototype = Object\.create\(((?:target\.|window\.)?)(\w+)\.prototype\);\s*$')
+PROTO = re.compile(r'^\s*(\w+)\.prototype = Object\.create\(\s*((?:target\.|window\.)?)(\w+)\.prototype\s*\);\s*$')  # spaces inside the parens accepted (special EmBolter)
 CTOR = re.compile(r'^\s*(\w+)\.prototype\.constructor =\s+(\w+);\s*$')
-PARENT_CALL = re.compile(r'^\s*((?:window\.|target\.)?)(\w+)\.call\(this(?:, ([^)]*))?\);\s*(//.*)?$')  # trailing comment kept (missile AmmoBombRack)
+PARENT_CALL = re.compile(r'^\s*((?:window\.|target\.)?)(\w+)\.call\(\s*this(?:,\s*([^)]*?))?\s*\);\s*(//.*)?$')  # trailing comment kept (missile AmmoBombRack)
 METHOD = re.compile(r'^(\s*)(\w+)\.prototype\.(\w+) = function(?: \w+)? ?\(([^)]*)\) ?\{(.*)$')
 STATIC = re.compile(r'^\s*(\w+)\.([A-Za-z_]\w*)\s*=\s*(.*);\s*$')
 STATIC_FN = re.compile(r'^(\s*)(\w+)\.([A-Za-z_]\w*) = function\b.*\{\s*$')  # a multi-line static method
