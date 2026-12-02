@@ -11,7 +11,7 @@ import { legacyPrototype } from '../../legacyCompat';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function createElectromagneticClasses(target: Window): Record<string, Any> {
+export function createElectromagneticClasses(target: Window) {
 
     class Electromagnetic extends target.Weapon {
         constructor(json: WeaponData, ship: Ship) {

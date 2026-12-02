@@ -335,8 +335,7 @@ declare global {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         hasLaunchableBayShip: (...args: any[]) => any;
         // baseSystems.js (batch 27), read by the Initial Orders menu.
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        ElintScanner: any;
+        ElintScanner: ReturnType<typeof createBaseSystemsClasses>['ElintScanner'];
         fleetListManager: ReturnType<typeof createFleetListManager>;
         pointCostForPhpclass: typeof pointCostForPhpclass;
         dockedCraftStashValue: typeof dockedCraftStashValue;
@@ -383,57 +382,35 @@ declare global {
         EdfNetLinks: ReturnType<typeof createEdfNetLinks>;
         // System and weapon class files (batch 21): constructor functions, loosely typed until Phase 2. Only the
         // ones ported code names through window are declared; each file's loader publishes all of its classes.
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        Shield: any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        ThoughtShield: any;
+        Shield: ReturnType<typeof createDefensiveClasses>['Shield'];
+        ThoughtShield: ReturnType<typeof createDefensiveClasses>['ThoughtShield'];
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         hpcSelfInterceptQueue: any[];
         hpcSelfInterceptTimer: number | null;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        Pulse: any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        Particle: any;
+        Pulse: ReturnType<typeof createPulseClasses>['Pulse'];
+        Particle: ReturnType<typeof createParticleClasses>['Particle'];
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         Ammo: any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        AntimatterWeapon: any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        Electromagnetic: any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        FighterMissileRack: any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        Gravitic: any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        Laser: any;
+        AntimatterWeapon: ReturnType<typeof createAntimatterClasses>['AntimatterWeapon'];
+        Electromagnetic: ReturnType<typeof createElectromagneticClasses>['Electromagnetic'];
+        FighterMissileRack: ReturnType<typeof createMissileClasses>['FighterMissileRack'];
+        Gravitic: ReturnType<typeof createGraviticClasses>['Gravitic'];
+        Laser: ReturnType<typeof createLaserClasses>['Laser'];
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         VorlonLightningCombination: any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        Matter: any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        Molecular: any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        MolecularSlicerBeamL: any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        Plasma: any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        Torpedo: any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        ThirdspaceShield: any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        Engine: any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        Scanner: any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        CnC: any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        Thruster: any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        JumpEngine: any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        ThirdspaceShieldGenerator: any;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        MissileLauncher: any;
+        Matter: ReturnType<typeof createMatterClasses>['Matter'];
+        Molecular: ReturnType<typeof createMolecularClasses>['Molecular'];
+        MolecularSlicerBeamL: ReturnType<typeof createMolecularClasses>['MolecularSlicerBeamL'];
+        Plasma: ReturnType<typeof createPlasmaClasses>['Plasma'];
+        Torpedo: ReturnType<typeof createTorpedoClasses>['Torpedo'];
+        ThirdspaceShield: ReturnType<typeof createDefensiveClasses>['ThirdspaceShield'];
+        Engine: ReturnType<typeof createBaseSystemsClasses>['Engine'];
+        Scanner: ReturnType<typeof createBaseSystemsClasses>['Scanner'];
+        CnC: ReturnType<typeof createBaseSystemsClasses>['CnC'];
+        Thruster: ReturnType<typeof createBaseSystemsClasses>['Thruster'];
+        JumpEngine: ReturnType<typeof createBaseSystemsClasses>['JumpEngine'];
+        ThirdspaceShieldGenerator: ReturnType<typeof createBaseSystemsClasses>['ThirdspaceShieldGenerator'];
+        MissileLauncher: ReturnType<typeof createMissileClasses>['MissileLauncher'];
         SLICER_SET_DAMAGE_BLOCK: number;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         slicerSelfInterceptQueue: any[];

@@ -156,7 +156,7 @@ export interface ShipIcon {
     showRangeArc(maxHexes: number, hexDistance: number, arcsList: ArcBounds[], colour: string, fillOpacity?: number): void;
     showCircularArc(dis: number, arcs: ArcBounds, colour: string, options?: CircularArcOptions): ThreeObject;
     showInterceptArc(ship: Ship, weapon: Weapon): void;
-    showThrusterIcon(ship: Ship, weapon: Weapon): void;
+    showThrusterIcon(ship: Ship, weapon: ShipSystem): void;
     showStraightArcs(weapon: Weapon, hexDistance: number, arcs: ArcBounds): void;
     hideWeaponArcs(): void;
     showStructureArc(ship: Ship, structure: ShipSystem | null): null; // null when the hover is not on a structure block
@@ -1609,7 +1609,7 @@ export function createShipIcon(): ShipIconConstructor {
         return weapon.intercept || 0;
     }
 
-    ShipIcon.prototype.showThrusterIcon = function (this: ShipIcon, ship: Ship, weapon: Weapon) {
+    ShipIcon.prototype.showThrusterIcon = function (this: ShipIcon, ship: Ship, weapon: ShipSystem) {
         let graphicSize = 32;
         let geometry = new THREE.PlaneGeometry(graphicSize, graphicSize);
         let material = new THREE.MeshBasicMaterial({

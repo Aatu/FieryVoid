@@ -14,7 +14,7 @@ import { items, valuesOf } from '../accessors';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function createPlasmaClasses(target: Window): Record<string, Any> {
+export function createPlasmaClasses(target: Window) {
 
     // Legacy top-level vars: globals that the code reads and reassigns through the global object.
     target.hpcSelfInterceptQueue  = [];

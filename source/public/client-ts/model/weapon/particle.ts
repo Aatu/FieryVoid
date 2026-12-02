@@ -15,7 +15,7 @@ import type { Ship } from '../ship';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function createParticleClasses(target: Window): Record<string, Any> {
+export function createParticleClasses(target: Window) {
 
     class Particle extends target.Weapon {
         constructor(json: WeaponData, ship: Ship) {

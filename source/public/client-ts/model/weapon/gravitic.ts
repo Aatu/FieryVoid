@@ -15,7 +15,7 @@ import type { ShipSystem } from '../shipSystem';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function createGraviticClasses(target: Window): Record<string, Any> {
+export function createGraviticClasses(target: Window) {
 
     class Gravitic extends target.Weapon {
         constructor(json: WeaponData, ship: Ship) {
@@ -29,21 +29,21 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initBoostableInfo() {
+        override initBoostableInfo() {
             // Needed because it can chance during initial phase
             // because of adding extra power.   
 
-            if (window.weaponManager.isLoaded(this as Any)) {
+            if (window.weaponManager.isLoaded(this)) {
                 /*no longer needed
                 this.loadingtime = 1 + shipManager.power.getBoost(this);
                 this.turnsloaded = 1 + shipManager.power.getBoost(this);
                 this.normalload = 1 + shipManager.power.getBoost(this);
                 */
             } else {
-                let count = window.shipManager.power.getBoost(this as unknown as ShipSystem); // base class window.Pulse/Gravitic is still any, so `this` lacks the ShipSystem fields
+                let count = window.shipManager.power.getBoost(this);
 
                 for (let i = 0; i < count; i++) {
-                    window.shipManager.power.unsetBoost(null, this as unknown as ShipSystem); // base class still any
+                    window.shipManager.power.unsetBoost(null, this);
                 }
             }
 
@@ -53,11 +53,11 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             return this;
         }
 
-        getInterceptRating() {
-            return 1 + window.shipManager.power.getBoost(this as unknown as ShipSystem); // base class window.Pulse/Gravitic is still any, so `this` lacks the ShipSystem fields
+        override getInterceptRating() {
+            return 1 + window.shipManager.power.getBoost(this);
         }
 
-        hasMaxBoost() {
+        override hasMaxBoost() {
             return true;
         }
 

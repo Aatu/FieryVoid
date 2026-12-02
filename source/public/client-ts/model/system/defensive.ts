@@ -16,7 +16,7 @@ import { getSystemArray, getSystemAt, valuesOf } from '../accessors';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function createDefensiveClasses(target: Window): Record<string, Any> {
+export function createDefensiveClasses(target: Window) {
 
     class InterceptorMkI extends target.Weapon {
         constructor(json: WeaponData, ship: Ship) {

@@ -16,7 +16,7 @@ import { getSystemArray, getSystemAt, valuesOf } from '../accessors';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function createBaseSystemsClasses(target: Window): Record<string, Any> {
+export function createBaseSystemsClasses(target: Window) {
 
     class Reactor extends target.ShipSystem {
         constructor(json: ShipSystemData, ship: Ship) {

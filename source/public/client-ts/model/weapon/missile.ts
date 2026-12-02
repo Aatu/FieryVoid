@@ -15,7 +15,7 @@ import { firstOf, valuesOf } from '../accessors';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function createMissileClasses(target: Window): Record<string, Any> {
+export function createMissileClasses(target: Window) {
 
     class MissileLauncher extends target.Weapon {
         declare missileCount: Any;

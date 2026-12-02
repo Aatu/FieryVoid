@@ -333,25 +333,27 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
 
 
     class EWGraviticTractingRod extends target.Gravitic {
+        declare moveDistance: Any;
+        declare target: Any;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
-        calculateSpecialHitChanceMod(shooter: Ship, target: Ship) {
+        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship) {
         	let mod = 0;
 
             if(target.gravitic || target.factionAge >= 3) mod = -3; //-15% to hit gravitic and/or Ancient targets.    
 
             if(shooter.team == target.team){
                 let distance = window.mathlib.getDistanceBetweenShipsInHex(shooter, target).toFixed(2);        
-                let rangePenalty = legacyBareGlobal('weaponManager').calculateRangePenalty(distance as unknown as number, this as unknown as Weapon); // TYPE-ODDITY: distance is a toFixed string (coerced by the arithmetic); // window.Gravitic is still typed any, so `this` is not seen as a Weapon
+                let rangePenalty = legacyBareGlobal('weaponManager').calculateRangePenalty(distance as unknown as number, this); // TYPE-ODDITY: distance is a toFixed string (coerced by the arithmetic)
                 mod += rangePenalty; //refund range penalty for friendly units since OEW lock on allies not possible.
             }    
 
         	return mod; 
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
             if(window.gamedata.gamephase == 1 || window.gamedata.gamephase == 5){ //update weapon data field to show this gravity net's max movement distance or return to TBD
                 this.data["Move Distance"] = this.moveDistance;
             } 
@@ -371,7 +373,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
             return this;
         }
 
-        doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any { // plain fire-order objects, not full FireOrders (as GravityNet)
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
 
             if (this.fireOrders.length > 0) {
@@ -384,7 +386,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
                 let fireid = shooter.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
                 let calledid = -1; //No called shots.     
 
-                let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
+                let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
                 if(chance < 1) continue;
 
                 let fire = {
@@ -414,7 +416,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
             return fireOrdersArray; // Return all fire orders
         }
 
-        doMultipleHexFireOrders(shooter: Ship, hexpos: Any) {
+        override doMultipleHexFireOrders(shooter: Ship, hexpos: Any): Any { // plain fire-order objects (as GravityNet)
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
 
@@ -477,7 +479,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
             return valid;
         }
 
-        checkFinished() {
+        override checkFinished() {
         	if(this.fireOrders.length > 1) return true;
             return false;
         }

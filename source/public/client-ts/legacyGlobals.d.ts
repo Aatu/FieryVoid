@@ -18,10 +18,10 @@ declare global {
         Config: { HEX_SIZE: number; [setting: string]: LegacyAny };
         /** client/model/system/baseSystems.js */
         /** client/model/system/baseSystems.js */
-        AbbaiShieldProjector: LegacyAny;
-        ShieldReinforcement: LegacyAny;
+        AbbaiShieldProjector: ReturnType<typeof import('./model/weapon/supportWeapons').createSupportWeaponsClasses>['AbbaiShieldProjector'];
+        ShieldReinforcement: ReturnType<typeof import('./model/weapon/supportWeapons').createSupportWeaponsClasses>['ShieldReinforcement'];
         /** Static ship blueprints, faction -> phpclass (game page only; not set on the lobby). */
-        staticShips: LegacyAny;
+        staticShips: Record<string, Record<string, import('./model/ship').ShipBlueprint>>;
         /** Line-of-sight ruler group, created on demand by mathlib.drawRuler. */
         LosSprite: LegacyAny;
         /** client/lib/three.shim.bundle.js */
@@ -32,21 +32,26 @@ declare global {
         /** client/UI/ShipTooltip.js */
         /** client/UI/fleetList.js */
         /** client/assetManager.js (its own deferred script, outside the legacy bundle) */
-        AssetManager: LegacyAny;
+        AssetManager: {
+            // only what the client calls (the tests stub just this)
+            /** Returns a missing (non-string) path unchanged. */
+            getSmartImagePath(path: string): string;
+            getSmartImagePath(path: string | undefined): string | undefined;
+        };
         /** Shared image-load queue, created on demand by webglSprite. */
         textureQueue: Array<() => void>;
         activeTextureLoads: number;
         /** client/UI/*.js: the UI namespace (shipMovement and friends) */
         /** client/model/ShipSystem/thruster.js: a system class, for instanceof */
         /** client/model/weapon/*.js: the Sensor Charge Transceiver class, when this build has it */
-        SensorChargeTransceiver: LegacyAny;
+        SensorChargeTransceiver: ReturnType<typeof import('./model/weapon/special').createSpecialClasses>['SensorChargeTransceiver'];
         /** Still-legacy globals the ported phase strategies read at call time (UI menus, managers, panels). */
         _deploymentSprites: import('./renderer/phaseStrategy/DeploymentPhaseStrategy').DeploymentSprite[] | null; // set while the Deployment phase is active
         fvFeatures: LegacyAny;
         UIManager: LegacyAny;
         /** client/moveLock.js */
         /** the React ship window manager (UI bundle) */
-        shipWindowManagerReact: LegacyAny;
+        shipWindowManagerReact: InstanceType<typeof import('./renderer/shipWindowManager').ShipWindowManager>;
         /** game.php inline data: the mine-sweep switch and the reload payload */
         fvLiveMineSweeping: LegacyAny;
         fvMineSweep: LegacyAny;

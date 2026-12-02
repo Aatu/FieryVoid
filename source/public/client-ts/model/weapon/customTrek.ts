@@ -519,7 +519,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        calculateSpecialRangePenalty(distance: Any) {
+        override calculateSpecialRangePenalty(distance: Any) {
             let distancePenalized = Math.max(0, distance - 10); //ignore first 10 hexes
             let rangePenalty = this.rangePenalty * distancePenalized;
             return rangePenalty;
@@ -795,7 +795,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
         	if(this.fireOrders.length == 0){
         		this.data["Number of shots"] = this.turnsloaded;
         		this.maxVariableShots = this.turnsloaded; 
@@ -805,7 +805,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
         	return this;
         }
 
-        doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any { // a plain fire-order object, not a full FireOrder
 
         	//Don't add Firing Order and give player error message if they are out of ammo.
         	if(this.data["Number of shots"] <= 0){
@@ -819,7 +819,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
         		let calledid = -1; //Ballistic Topredo CANNOT make called shots.
 
         	    let damageClass = this.data["Weapon type"].toLowerCase();
-        	    let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
+        	    let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
 
         	    let fire = {
         	        id: fireid,
@@ -845,7 +845,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
         	}
         }
 
-        checkFinished() {
+        override checkFinished() {
         	if(this.fireOrders.length == this.turnsloaded) return true; 
             return false;
         }

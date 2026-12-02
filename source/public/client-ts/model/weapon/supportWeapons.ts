@@ -17,7 +17,7 @@ import { valuesOf } from '../accessors';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function createSupportWeaponsClasses(target: Window): Record<string, Any> {
+export function createSupportWeaponsClasses(target: Window) {
 
     class AbbaiShieldProjector extends target.Weapon {
         constructor(json: WeaponData, ship: Ship) {

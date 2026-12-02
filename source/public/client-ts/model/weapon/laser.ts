@@ -12,7 +12,7 @@ import type { ShipSystem } from '../shipSystem';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function createLaserClasses(target: Window): Record<string, Any> {
+export function createLaserClasses(target: Window) {
 
     class Laser extends target.Weapon {
         constructor(json: WeaponData, ship: Ship) {

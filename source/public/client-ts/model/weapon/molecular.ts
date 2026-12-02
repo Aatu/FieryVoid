@@ -15,7 +15,7 @@ import { valuesOf } from '../accessors';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function createMolecularClasses(target: Window): Record<string, Any> {
+export function createMolecularClasses(target: Window) {
 
     // classes batch 6: the legacy file-level globals and the hoisted dialog helper, moved up from between the Slicer's
     // methods so the classes are contiguous (load-time assignments only; publication order is the return list below).

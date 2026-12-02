@@ -348,6 +348,8 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 
 **Types holes 20 (2026-12-02):** `shipManager.systems` typed (`ReturnType<typeof createShipSystems>`, ~520 call sites; the last loose namespace); casts/annotations only, getSystem/getSystemByName stay honest `ShipSystem | null`, dist JS byte-identical; Any 4,254 -> 4,259.
 
+**Types holes 21 (2026-12-02):** loose `window` globals: 23 system/weapon base classes as their loader's class type (`ReturnType<typeof createXClasses>['X']`, loaders' `Record<string, Any>` return annotation dropped), plus SensorChargeTransceiver/AbbaiShieldProjector/ShieldReinforcement, `staticShips`, `AssetManager`, `shipWindowManagerReact` (~460 call sites); dist JS byte-identical; Any 4,259 -> 4,246. THREE (285) and UIManager left loose.
+
 **Stop rule retired (2026-12-02, user):** the "-100 `Any` per session" stop rule applied only to the earlier Phase 2 sweeps; types work is now chosen by game domain and F12 navigability, not by count.
 
 **Open next (not started; needs the user's pick):** real `this`/`json` types on the class methods (the `this: Any` / `declare X: Any` left by batches 1-13); whether to accept the key-order or own-constructor deviation and make the three remaining functions classes; removing the static-inheritance deviation (only if a reader ever appears).

@@ -9,6 +9,7 @@ import type { WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
+import type { FireOrder } from '../../types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -363,21 +364,21 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        initBoostableInfo() {
+        override initBoostableInfo() {
             // Needed because it can change during initial phase
             // because of adding extra power.
 
-            if (window.weaponManager.isLoaded(this as Any)) {
+            if (window.weaponManager.isLoaded(this)) {
                 /*no longer needed!
                 this.loadingtime = 1 + shipManager.power.getBoost(this);
                 this.turnsloaded = 1 + shipManager.power.getBoost(this);
                 this.normalload = 1 + shipManager.power.getBoost(this);
                 */
             } else {
-                let count = window.shipManager.power.getBoost(this as unknown as ShipSystem); // base class window.Pulse/Gravitic is still any, so `this` lacks the ShipSystem fields
+                let count = window.shipManager.power.getBoost(this);
 
                 for (let i = 0; i < count; i++) {
-                    window.shipManager.power.unsetBoost(null, this as unknown as ShipSystem); // base class still any
+                    window.shipManager.power.unsetBoost(null, this);
                 }
             }
 
@@ -387,11 +388,11 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
             return this;
         }
 
-        getInterceptRating() {
-            return 1 + window.shipManager.power.getBoost(this as unknown as ShipSystem); // base class window.Pulse/Gravitic is still any, so `this` lacks the ShipSystem fields
+        override getInterceptRating() {
+            return 1 + window.shipManager.power.getBoost(this);
         }
 
-        hasMaxBoost() {
+        override hasMaxBoost() {
             return true;
         }
 
@@ -471,7 +472,7 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        getPools() {
+        override getPools() {
         	let turns = Math.min(3, Math.max(1, this.turnsloaded));
         	//Mode 2 is capped at two turns' output; mirrored server-side by getEffectiveTurnsLoaded().
         	if (this.firingMode == 2) turns = Math.min(2, turns);
@@ -479,7 +480,7 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
         	return this.slicerPools[turns];
         }
 
-        initializationUpdate() {
+        override initializationUpdate() {
         	this.fireControl = this.fireControlArray[this.firingMode]; //reset
 
         	//Pool sizes and the damage readout (including the mode-2 cap) all come out of
@@ -495,7 +496,7 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
         	return this;
         }
 
-        calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
+        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
         	let mod = 0;
         	//Check fireOrders length and deduct (length -1 *5)
         	let currentShots = this.fireOrders.length; //
@@ -513,16 +514,16 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
 
         // A inherits doMultipleFireOrders from L now that L handles grouping and delegation.
         // We only need to override isLegalToFireMode.
-        isLegalToFireMode(shooter: Ship) {
+        override isLegalToFireMode(shooter: Ship) {
         	if (this.turnsloaded >= 3) {
         		const currentMode = this.firingMode;
 
         		for (let i = this.fireOrders.length - 1; i >= 0; i--) {
         			//Self-intercept orders are defensive and carry whatever mode the weapon happened
         			//to be set to when declared - not a mode commitment, so skip them.
-        			if (this.fireOrders[i].type === "selfIntercept") continue;
+        			if ((this.fireOrders[i] as FireOrder).type === "selfIntercept") continue; // i is in bounds
 
-        			const existingMode = this.fireOrders[i].firingMode;
+        			const existingMode = (this.fireOrders[i] as FireOrder).firingMode; // i is in bounds
 
         			//const existingPiercing = (existingMode === 1 || existingMode === 3);
         			//const currentPiercing = (currentMode === 1 || currentMode === 3);
@@ -538,14 +539,14 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
         	return true;
         }
 
-        removeMultiModeSplit(ship: Ship, target: Ship) {
+        override removeMultiModeSplit(ship: Ship, target: Ship) {
 
         	let removed = false;
 
         	if (target) {
         		// Search from newest → oldest
         		for (let i = this.fireOrders.length - 1; i >= 0; i--) {
-        			const fireOrder = this.fireOrders[i];
+        			const fireOrder = this.fireOrders[i] as FireOrder; // i is in bounds
         			if (fireOrder.type === "selfIntercept") continue; //has its own remove button
 
         			if (this.firingMode == fireOrder.firingMode && fireOrder.targetid == target.id) {
@@ -562,7 +563,7 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
         	// remaining shots' hit chances), so they must not be swept up here.
         	if (!removed) {
         		for (let i = this.fireOrders.length - 1; i >= 0; i--) {
-        			if (this.fireOrders[i].type === "selfIntercept") continue;
+        			if ((this.fireOrders[i] as FireOrder).type === "selfIntercept") continue; // i is in bounds
         			this.fireOrders.splice(i, 1);
         			removed = true;
         			break;
@@ -576,7 +577,7 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
         	}
         }
 
-        removeAllMultiModeSplit(ship: Ship) {
+        override removeAllMultiModeSplit(ship: Ship) {
 
         	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
         		this.fireOrders.splice(i, 1); // Remove the specific fire order

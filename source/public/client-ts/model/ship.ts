@@ -95,8 +95,8 @@ export function createShip(): ShipConstructor {
         let inputSystems: Any = null;
         let staticSystems: Any = null;
 
-        if (window.staticShips && window.staticShips[json.faction] && window.staticShips[json.faction][json.phpclass]) {
-            let staticShip = window.staticShips[json.faction][json.phpclass];
+        if (window.staticShips && window.staticShips[json.faction] && (window.staticShips[json.faction] as Record<string, ShipBlueprint>)[json.phpclass]) { // the faction entry was just checked
+            let staticShip: Any = (window.staticShips[json.faction] as Record<string, ShipBlueprint>)[json.phpclass]; // fields copied by name: no static type
             Object.keys(staticShip).forEach(function (this: Ship, key: string) {
                 if (key !== 'systems') {
                     if (staticShip[key] !== null && typeof staticShip[key] === 'object') {

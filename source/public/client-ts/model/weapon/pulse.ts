@@ -18,7 +18,7 @@ import { valuesOf } from '../accessors';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function createPulseClasses(target: Window): Record<string, Any> {
+export function createPulseClasses(target: Window) {
 
     class Pulse extends target.Weapon {
         constructor(json: WeaponData, ship: Ship) {

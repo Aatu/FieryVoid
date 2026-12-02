@@ -19,7 +19,7 @@ import { getSystemArray, getSystemAt, items, valuesOf } from '../accessors';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function createSpecialClasses(target: Window): Record<string, Any> {
+export function createSpecialClasses(target: Window) {
 
     /* ── Commit-time warning: Lightning shots that will not combine ───────────────────────────────────
        The Lightning Cannon and the Lightning Gun both fuse several weapons' orders into one heavier shot

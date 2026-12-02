@@ -662,7 +662,7 @@ export function createCustomNexusClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        calculateSpecialRangePenalty(distance: Any) {
+        override calculateSpecialRangePenalty(distance: Any) {
             let distancePenalized = Math.max(0,distance - 12); //ignore first 12 hexes
             let rangePenalty = this.rangePenalty * distancePenalized;
             return rangePenalty;
@@ -1234,7 +1234,7 @@ export function createCustomNexusClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        calculateSpecialRangePenalty(distance: Any) {
+        override calculateSpecialRangePenalty(distance: Any) {
             let distancePenalized = Math.max(0,distance - 20); //ignore first 20 hexes
             let rangePenalty = this.rangePenalty * distancePenalized;
             return rangePenalty;

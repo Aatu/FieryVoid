@@ -11,7 +11,7 @@ import { legacyPrototype } from '../../legacyCompat';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function createAntimatterClasses(target: Window): Record<string, Any> {
+export function createAntimatterClasses(target: Window) {
 
 
     /* no longer needed, as of AntimatterConverter conversion to AntimatterWeapon
