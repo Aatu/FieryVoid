@@ -17,6 +17,31 @@ import { entriesNewestFirst, firstOf, getFighters, getSystemArray, getSystemAt, 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
+/** One line of a hit-chance breakdown, in d20 units; ShipTooltipBallisticsMenu adds a high/low range. */
+export interface HitChanceModifier { key: string; label: string; value: number; valueHigh?: number; valueLow?: number; }
+/** A line of the 'Other' sub-breakdown (computeShotModifiers' otherDetail). */
+export interface HitChanceDetail { label: string; value: number; }
+/** What calculateHitChange / calculateRamChance / calculateBoardingAction return. */
+export interface HitChanceResult {
+    hitChance: number;
+    autoHit: boolean;
+    isOutOfRange: boolean;
+    breakdownReason: string | null; // set on the early returns
+    modifiers: HitChanceModifier[];
+    note?: string | null; // boarding: the section it attaches to
+    _otherDetail: HitChanceDetail[];
+}
+/** One structure section's attached units (getSectionOccupancy). */
+export interface SectionOccupancy { pods: number; claws: number; units: number; }
+/** getSectionOccupancy's result: the target's attached units by resolved section, and totals. */
+export interface AttachOccupancy { sections: Record<string, SectionOccupancy>; podTotal: number; clawTotal: number; unitTotal: number; clawSections: number[]; }
+/** getBoardingAttachInfo's result: the section is known (`certain`) or the server rolls it. */
+export type BoardingAttachInfo =
+    | { section: number; label: string; reason: string | null; certain: true }
+    | { section: null; label: null; reason: string | null; certain: false };
+/** The makeResult helpers' options. */
+interface HitChanceOpts { autoHit?: boolean; isOutOfRange?: boolean; breakdownReason?: string; modifiers?: HitChanceModifier[]; note?: string; }
+
 export function createWeaponManager() {
 return {
     mouseoverTimer: null,
@@ -77,20 +102,20 @@ return {
 
         let modeSet = mode;
         //set this mode on ALL similar weapons that aren't declared and can change firing mode
-        let allWeapons: Any[] = [];
+        let allWeapons: Weapon[] = [];
         if (ship.flight) {
             allWeapons = getFighters(ship)
                 .map((fighter: Fighter) => fighter.systems)
-                .reduce((all: Any, weapons: Any) => all.concat(weapons), [])
-                .filter((system: ShipSystem) => system.weapon);
+                .reduce((all: ShipSystem[], weapons: ShipSystem[]) => all.concat(weapons), [] as ShipSystem[])
+                .filter((system: ShipSystem): system is Weapon => system.weapon as boolean);
         } else {
-            allWeapons = getSystemArray(ship).filter((system: ShipSystem) => system.weapon);
+            allWeapons = getSystemArray(ship).filter((system: ShipSystem): system is Weapon => system.weapon as boolean);
         }
         //group by BASE displayName so paired Kirishiac weapons ('...A'/'...B') count as one type
         let baseName = window.weaponManager.stripPairingSuffix(system.displayName);
         let similarWeapons = new Array();
         for (let i = 0; i < allWeapons.length; i++) {
-            if (baseName === window.weaponManager.stripPairingSuffix(allWeapons[i].displayName)) {
+            if (baseName === window.weaponManager.stripPairingSuffix((allWeapons[i] as Weapon).displayName)) {
                 if (system.weapon) {
                     similarWeapons.push(allWeapons[i]);
                 }
@@ -651,15 +676,15 @@ return {
         if (!window.gamedata.isMyShip(ship)) {
             return;
         }
-        let array: Any[] = [];
-        let systems: Any[] = [];
+        let array: Weapon[] = [];
+        let systems: Weapon[] = [];
         if (ship.flight) {
             systems = getFighters(ship)
                 .map((fighter: Fighter) => fighter.systems)
-                .reduce((all: Any, weapons: Any) => all.concat(weapons), [])
-                .filter((system: ShipSystem) => system.weapon);
+                .reduce((all: ShipSystem[], weapons: ShipSystem[]) => all.concat(weapons), [] as ShipSystem[])
+                .filter((system: ShipSystem): system is Weapon => system.weapon as boolean);
         } else {
-            systems = getSystemArray(ship).filter((system: ShipSystem) => system.weapon);
+            systems = getSystemArray(ship).filter((system: ShipSystem): system is Weapon => system.weapon as boolean);
         }
 
         //group by BASE displayName so paired Kirishiac weapons ('...A'/'...B') count as one type
@@ -689,7 +714,7 @@ return {
         }
 
         for (let i = 0; i < array.length; i++) {
-            let system = array[i];
+            let system = array[i] as Weapon;
 
             if (window.gamedata.waiting) return;
 
@@ -720,18 +745,18 @@ return {
 
     // Build hover-tooltip text from a calculateHitChange result.
     // Returns '' when there is nothing to show.
-    buildHitChanceTooltipText: function buildHitChanceTooltipText(result?: Any) {
+    buildHitChanceTooltipText: function buildHitChanceTooltipText(result?: HitChanceResult) {
         if (!result) return '';
         if (result.breakdownReason) return result.breakdownReason;
         if (!result.modifiers || result.modifiers.length === 0) return '';
-        function fmtPct(value: Any, key: Any) {
+        function fmtPct(value: number, key: string) {
             let pct = Math.round(value * 5 * 10) / 10; //one-decimal %, trailing .0 dropped by toString
             let sign = (pct > 0 && key !== 'base') ? '+' : ''; //base is the starting value, not a modifier; +0 shown as 0
             return sign + pct + '%';
         }
         let lines = ['Hit chance: ' + result.hitChance + '%'];
         for (let i = 0; i < result.modifiers.length; i++) {
-            let m = result.modifiers[i];
+            let m = result.modifiers[i] as HitChanceModifier;
             //A modifier may carry a value range (valueHigh/valueLow, d20 units) - e.g. the
             //cumulative split penalty spread across already-locked shots - rendered "high to low".
             if (typeof m.valueHigh === 'number' && typeof m.valueLow === 'number' && m.valueHigh !== m.valueLow) {
@@ -810,7 +835,7 @@ return {
         //var blockedLosHex = weaponManager.getBlockedHexes(); //Are there any blocked hexes, no point checking if no.
         let blockedLosHex = window.gamedata.blockedHexes; //Are there any blocked hexes, no point checking if no.        
         let loSBlocked = false; //Default to LoS not blocked.
-        let skinDanceBlocked: Any = null;
+        let skinDanceBlocked: string | null = null;
         // Attached pod logic
         let attachedUnitHidden = false;
         // Host targeting Pod restriction
@@ -969,8 +994,8 @@ return {
            penalty critical, or in another mode, keeps a row of its own. Status rows group the same
            way (3× … NOT IN ARC). The count goes IN FRONT of the name, where the name's ellipsis can
            never cut it, and on the row as data-count, which the ship card's Target button counts. */
-        let groups: Any = {};
-        let order: Any[] = [];
+        let groups: Record<string, { row: HTMLElement; count: number }> = {};
+        let order: string[] = [];
         f.children('.tt-row').each(function () {
             let key = this.outerHTML;
             if (groups[key]) {
@@ -982,7 +1007,7 @@ return {
             }
         });
         order.forEach(function (key) {
-            let group = groups[key];
+            let group = groups[key] as { row: HTMLElement; count: number }; // pushed with its key
             if (group.count < 2) return;
             window.$(group.row).attr('data-count', group.count)
                 .find('.weapon').first().prepend(window.$('<span class="tt-count"></span>').text(group.count + '×'));
@@ -1129,7 +1154,7 @@ return {
         if (weapon.splitArcs) {
             let multipleArcs = window.shipManager.systems.getMultipleArcs(shooter, weapon);
             if (multipleArcs.length) {
-                return multipleArcs.some(function (arc: Any) {
+                return multipleArcs.some(function (arc: { start: number; end: number }) {
                     return window.mathlib.isInArc(targetCompassHeading,
                         window.mathlib.addToDirection(arc.start, shooterFacing),
                         window.mathlib.addToDirection(arc.end, shooterFacing));
@@ -1340,7 +1365,7 @@ return {
     /* Refactored DK 2026: returns same shape as calculateHitChange so the
        targeting tooltip can show a per-modifier breakdown. */
     calculateRamChance: function calculateRamChance(shooter: Ship, target: Ship, weapon: Weapon, calledid: number) {
-        function makeResult(hitChance: number, opts?: Any) {
+        function makeResult(hitChance: number, opts?: HitChanceOpts): HitChanceResult {
             opts = opts || {};
             return {
                 hitChance: hitChance,
@@ -1359,7 +1384,7 @@ return {
         let targetHalfphased = window.shipManager.movement.isHalfPhased(target);
         if (shooterHalfphased != targetHalfphased) return makeResult(0, { breakdownReason: 'Ramming: half-phase mismatch' });
 
-        let modifiers: Any[] = [];
+        let modifiers: HitChanceModifier[] = [];
         function pushIfNonZero(key: string, label: string, value: number) {
             if (value !== 0) modifiers.push({ key: key, label: label, value: value });
         }
@@ -1582,7 +1607,7 @@ return {
     //Human-readable structure-section name, for telling the player where a boarder will land.
     //Same labels ShipInfo.js uses for already-attached units, plus Primary.
     getSectionLabel: function getSectionLabel(loc: number): string {
-        let labels: Any = {
+        let labels: Record<number, string> = {
             0: "Primary", 1: "Forward", 2: "Aft",
             3: "Port", 31: "Port-Forward", 32: "Port-Aft",
             4: "Starboard", 41: "Starboard-Forward", 42: "Starboard-Aft"
@@ -1615,8 +1640,8 @@ return {
         if (!target.outerSections || target.outerSections.length === 0) return 0; //Primary-only hull
 
         let bearing = window.weaponManager.getAttachRelativeBearing(target, shooter);
-        let best: Any = null;
-        let bestDist: Any = null;
+        let best: number | null = null;
+        let bestDist: number | null = null;
         let tied = false;
 
         for (let i = 0; i < target.outerSections.length; i++) {
@@ -1655,7 +1680,7 @@ return {
     //occupancy as of the START of the turn; a section that fills up during resolution is
     //reported by the server in the combat log instead. See Marines::getPendingAttachments.
     getSectionOccupancy: function getSectionOccupancy(target: Ship, skipId?: number | string) { // compared loosely to the hasAttached keys
-        let occ: Any = { sections: {}, podTotal: 0, clawTotal: 0, unitTotal: 0, clawSections: [] };
+        let occ: AttachOccupancy = { sections: {}, podTotal: 0, clawTotal: 0, unitTotal: 0, clawSections: [] };
         if (!target.hasAttached) return occ;
 
         for (let attachedId in target.hasAttached) {
@@ -1687,7 +1712,7 @@ return {
 
     //Mirror of Marines::isAttachBlocked for ONE resolved section. Returns the reason
     //string if the attachment is refused, or null if it is allowed.
-    getAttachBlockedReason: function getAttachBlockedReason(target: Ship, shooter: Ship, section: number, occ: Any) {
+    getAttachBlockedReason: function getAttachBlockedReason(target: Ship, shooter: Ship, section: number, occ: AttachOccupancy) {
         let here = occ.sections[section] || { pods: 0, claws: 0, units: 0 };
         let isClaw = !shooter.flight;
 
@@ -1749,8 +1774,8 @@ return {
        When the section is known we test only THAT section - the honest answer, and what lets
        the UI name it. When it ties we fall back to the old conservative test: refuse only if
        EVERY reachable section is blocked, because we must not pretend to know the server's roll. */
-    getBoardingAttachInfo: function getBoardingAttachInfo(shooter: Ship, target: Ship) {
-        let unknown: Any = { section: null, label: null, reason: null, certain: false };
+    getBoardingAttachInfo: function getBoardingAttachInfo(shooter: Ship, target: Ship): BoardingAttachInfo {
+        let unknown: BoardingAttachInfo = { section: null, label: null, reason: null, certain: false };
 
         //Targets nothing can attach to anyway - the callers refuse these separately, and terrain
         //has no outerSections to walk.
@@ -1778,10 +1803,10 @@ return {
         let candidates = target.outerSections ? window.weaponManager.getShipHittingSide(shooter, target) : null;
         if (!candidates || candidates.length === 0) candidates = [0];
 
-        let seen: Any = {};
-        let lastReason: Any = null;
+        let seen: Record<string, boolean> = {};
+        let lastReason: string | null = null;
         for (let i = 0; i < candidates.length; i++) {
-            let candidate = window.weaponManager.resolveAttachCandidate(target, candidates[i]);
+            let candidate = window.weaponManager.resolveAttachCandidate(target, candidates[i] as number); // i < length
             if (seen[candidate]) continue; //two locations can collapse onto one section
             seen[candidate] = true;
 
@@ -1802,7 +1827,7 @@ return {
     /* Refactored DK 2026: returns same shape as calculateHitChange so the
        targeting tooltip can show a per-modifier breakdown. */
     calculateBoardingAction: function calculateBoardingAction(shooter: Ship, target: Ship, weapon: Weapon) {
-        function makeResult(hitChance: number, opts?: Any) {
+        function makeResult(hitChance: number, opts?: HitChanceOpts): HitChanceResult {
             opts = opts || {};
             return {
                 hitChance: hitChance,
@@ -1844,7 +1869,7 @@ return {
             ? 'Will attach to: ' + attach.label
             : 'Attach section rolled by server (two sections tie on this approach)';
 
-        let modifiers: Any[] = [];
+        let modifiers: HitChanceModifier[] = [];
         function pushIfNonZero(key: string, label: string, value: number) {
             if (value !== 0) modifiers.push({ key: key, label: label, value: value });
         }
@@ -1945,7 +1970,7 @@ return {
        Pass the order wherever you have it. Callers that legitimately have none (a shot the player
        has not declared yet) get exactly the old answer. */
     getFiringHex: function getFiringHex(shooter: Ship, weapon: Weapon, fireOrder?: FireOrder) {
-        let sPosLaunch: Any = null;
+        let sPosLaunch: Offset | null = null;
 
         let homingHex = window.weaponManager.getHomingLaunchHex(fireOrder);
         if (homingHex) return homingHex;
@@ -2234,7 +2259,7 @@ return {
     // calledid (optional): a called shot at a system carrying fireControlIndexOverride (Kirishiac
     // Orbital: "targeted as if a fighter") uses that FC category instead of the target ship's.
     computeFireControl: function computeFireControl(shooter: Ship, target: Ship, weapon: Weapon, sPosTarget: Offset, calledid: number) {
-        let fcIndexOverride: Any = null;
+        let fcIndexOverride: number | null = null;
         if (calledid > 0) {
             let calledFCSystem = window.shipManager.systems.getSystem(target, calledid);
             if (calledFCSystem && calledFCSystem.fireControlIndexOverride != null) {
@@ -2256,7 +2281,7 @@ return {
         if (window.shipManager.hasSpecialAbility(shooter, "HyachComputer")) {
             let computer = window.shipManager.systems.getSystemByName(shooter, "hyachComputer") as ShipSystem; // TYPE-ODDITY: assumes a HyachComputer ship has the system (checked by special ability only)
             let FCIndex = (fcIndexOverride != null) ? fcIndexOverride : window.weaponManager.getFireControlIndex(target);
-            let bonusfirecontrol = computer.getFCAllocated(FCIndex);
+            let bonusfirecontrol = computer.getFCAllocated(FCIndex as number); // getFireControlIndex's lookup
             firecontrol += bonusfirecontrol;
         }
 
@@ -2320,10 +2345,10 @@ return {
         if (!map) return 0;
         if (!fromPos || !toPos) return 0;
 
-        let line: Any = window.mathlib.hexLine(fromPos, toPos);
+        let line = window.mathlib.hexLine(fromPos, toPos);
         let count = 0;
         for (let i = 1; i < line.length - 1; i++) { //INTERVENING ONLY - endpoints deliberately skipped
-            let entry = map[line[i].q + ',' + line[i].r];
+            let entry = map[(line[i] as HexCoord).q + ',' + (line[i] as HexCoord).r]; // i < length - 1
             if (!entry) continue;
             let teams = Object.keys(entry.teams || {});
             //own-fleet immunity: covered by exactly one team, and that team is the shooter's
@@ -2397,12 +2422,12 @@ return {
            scan bought. calculateHitChange adds it straight back, so the goal is bit-identical.
            ⚠️ Gated on the same property the server's TacGamedata::$cpdAdaptationPresent publishes,
            so an ordinary game does one property read and does not even allocate the out-object. */
-        let cpdDetail: Any = (window.gamedata && window.gamedata.cpdAdaptation) ? {} : null;
+        let cpdDetail: { shieldAdaptation?: number } | null = (window.gamedata && window.gamedata.cpdAdaptation) ? {} : null;
         let defensiveSystems = target.getHitChangeMod(shooter, weapon, launchPos, cpdDetail);
         let shieldAdaptation = (cpdDetail && cpdDetail.shieldAdaptation) || 0;
         if (shieldAdaptation) defensiveSystems += shieldAdaptation; //un-reduce, FOR DISPLAY ONLY
         let calledShot = 0;
-        let otherDetail: Any[] = [];
+        let otherDetail: HitChanceDetail[] = [];
 
         if (target.mine) {
             let mdew = window.ew.getDetectMEW(shooter);
@@ -2520,7 +2545,7 @@ return {
     // their launch hex - see getFiringHex. Without it a homing missile's preview is computed from
     // its launcher's hex instead of the hex it is actually flying in from.
     calculateHitChange: function calculateHitChange(shooter: Ship, target: Ship, weapon: Weapon, calledid: Any, fireOrder?: FireOrder) { // calledid: a system id, -1, null (tooltip) or undefined (ballistics menu)
-        function makeResult(hitChance: number, opts?: Any) {
+        function makeResult(hitChance: number, opts?: HitChanceOpts): HitChanceResult {
             opts = opts || {};
             return {
                 hitChance: hitChance,
@@ -2568,9 +2593,9 @@ return {
         //getHitSectionProfilePos($launchPos), the single largest term in the goal. Getting it from
         //the shooter for a homing re-attack is what made the preview disagree.
         let defence = 0;
-        let distance: Any = 0;
-        let sPosTarget: Any = null;
-        let sPosLaunch: Any = null;
+        let distance: Any = 0; // a toFixed string once set, compared with numbers below
+        let sPosTarget: Any = null; // an Offset for ballistics, null for direct fire (TYPE-ODDITY: the null goes on to params typed Offset | undefined)
+        let sPosLaunch: Any = null; // the same
         if (weapon.ballistic) {
             sPosLaunch = window.weaponManager.getFiringHex(shooter, weapon, fireOrder);
             sPosTarget = window.shipManager.getShipPosition(target);
@@ -2659,8 +2684,8 @@ return {
         let hitChance = window.weaponManager.goalToPercent(goal);
 
         //Build modifier list (zeros omitted)
-        let modifiers: Any[] = [];
-        function pushIfNonZero(key: string, label: string, value: Any) {
+        let modifiers: HitChanceModifier[] = [];
+        function pushIfNonZero(key: string, label: string, value: number) {
             if (value !== 0) modifiers.push({ key: key, label: label, value: value });
         }
         pushIfNonZero('base',             'Base Defense',      baseBreakdown.base);
@@ -3014,7 +3039,7 @@ return {
         //Marcin Sawicki, October 2017: new approach!
         let shooterCompassHeading = window.mathlib.getCompassHeadingOfShip(target, shooter);
         let targetFacing = window.shipManager.getShipHeadingAngle(target);
-        let toReturn: Any[] = [];
+        let toReturn: number[] = [];
 
         for (let i = 0; i < target.outerSections.length; i++) {
             let currSectionData = itemAt(target.outerSections, i);
@@ -3162,7 +3187,7 @@ return {
         if (!weapon.canModesIntercept) return null;
         if (window.mathlib.arrayIsEmpty(weapon.interceptArray)) return null;
 
-        let bestMode: Any = null;
+        let bestMode: number | null = null;
         let bestValue = 0;
         for (let mode in weapon.interceptArray) {
             let value = weapon.interceptArray[mode];
@@ -3193,7 +3218,7 @@ return {
        it is a PERMISSION MARKER ("the automation may use me"), not a shot - the server's own gun
        arithmetic makes the same distinction. */
     countCurrentTurnOrders: function countCurrentTurnOrders(weapon: Weapon): { offensive: number; intercept: number; selfIntercept: number } {
-        let counts: Any = { offensive: 0, intercept: 0, selfIntercept: 0 };
+        let counts: { offensive: number; intercept: number; selfIntercept: number } = { offensive: 0, intercept: 0, selfIntercept: 0 };
         if (!weapon || !weapon.fireOrders) return counts;
         for (const fire of items(weapon.fireOrders)) {
             if (fire.turn != window.gamedata.turn) continue;
@@ -3243,7 +3268,7 @@ return {
         if (ship.flight) unit = window.shipManager.systems.getFighterBySystem(ship, weapon.id);
         if (!unit || !unit.systems) return false;
 
-        let magazine: Any = null;
+        let magazine: Any = null; // the unit's AmmoMagazine (remainingAmmo / ammoCountArray are not on the system type)
         for (const system of valuesOf(unit.systems)) {
             if (system.name == "ammoMagazine") { magazine = system; break; }
         }
@@ -3414,7 +3439,7 @@ return {
        compareInterceptAbility: best rating first, faster-recharging first on a tie. Client and
        server therefore agree on what "strongest" means when the greedy fill spends them. */
     getSelectedInterceptorsFor: function getSelectedInterceptorsFor(ship: Ship, ball: IncomingBallistic) {
-        let eligible: Any[] = [];
+        let eligible: Weapon[] = [];
         for (let weapon of window.gamedata.selectedSystems) {
             if (window.weaponManager.canInterceptBallistic(ship, weapon, ball)) eligible.push(weapon);
         }
@@ -3432,7 +3457,7 @@ return {
         //Weapons that spend ONE shared pool (a ship's Hyperplasma Cutters - getInterceptPoolKey) answer a
         //click once between them: the first-ranked eligible one stands for the lot, so selecting all three
         //cutters still puts one die on the shot, not three.
-        let poolsSeen: Any = {};
+        let poolsSeen: Record<string, boolean> = {};
         return eligible.filter(function (weapon) {
             if (typeof weapon.getInterceptPoolKey !== 'function') return true;
             let key = weapon.getInterceptPoolKey(ship);
@@ -3658,7 +3683,7 @@ return {
         let eligible = window.weaponManager.getSelectedInterceptorsFor(ship, ball);
 
         for (let i = 0; i < eligible.length; i++) {
-            let weapon = eligible[i];
+            let weapon = eligible[i] as Weapon; // i < length
             //Re-test: an earlier weapon in this pass may have drawn the last interceptor round.
             if (!window.weaponManager.canInterceptBallistic(ship, weapon, ball)) continue;
             if (window.weaponManager.declareInterceptWith(ship, weapon, ball) > 0) {
@@ -3714,7 +3739,7 @@ return {
             }
             if (focus >= ordered.length) break; //whole group suppressed - spend nothing more
 
-            let weapon = eligible[i];
+            let weapon = eligible[i] as Weapon; // i < length
             let ball = itemAt(ordered, focus);
             if (!window.weaponManager.canInterceptBallistic(ship, weapon, ball)) continue;
 
@@ -3812,12 +3837,12 @@ return {
         }
     },
 
-    confirmSelfIntercept: function confirmSelfIntercept(ship: Ship, valid: Any, invalid: Any, message: string) {
-        (window.confirm as typeof confirm).confirmWithOptions(message, "Yessss", "Nope", function (response: Any) {
+    confirmSelfIntercept: function confirmSelfIntercept(ship: Ship, valid: Weapon[], invalid: Weapon[], message: string) {
+        (window.confirm as typeof confirm).confirmWithOptions(message, "Yessss", "Nope", function (response: unknown) {
             if (response) {
                 window.weaponManager.setSelfIntercept(ship, valid);
                 for (let i in invalid) {
-                    window.weaponManager.unSelectWeapon(ship, invalid[i]);
+                    window.weaponManager.unSelectWeapon(ship, invalid[i] as Weapon); // for...in over an array
                 }
             }
         });
@@ -3850,7 +3875,7 @@ return {
             return;
         }
         let fireid = ship.id + "_" + weapon.id + "_" + (weapon.fireOrders.length + 1);
-        let fire: Any = {
+        let fire: Any = { // a client-built order: lacks the server-filled FireOrder fields (shotshit, rolled...) until it comes back
             id: fireid,
             type: "selfIntercept",
             shooterid: ship.id,
@@ -3871,20 +3896,20 @@ return {
 
     /*declare self-intercept for all similar undeclared weapons*/
     onDeclareSelfInterceptSingleAll: function onDeclareSelfInterceptSingleAll(ship: Ship, weapon: Weapon) {
-        let allWeapons: Any[] = [];
+        let allWeapons: Weapon[] = [];
         if (ship.flight) {
             allWeapons = getFighters(ship)
                 .map((fighter: Fighter) => fighter.systems)
-                .reduce((all: Any, weapons: Any) => all.concat(weapons), [])
-                .filter((system: ShipSystem) => system.weapon);
+                .reduce((all: ShipSystem[], weapons: ShipSystem[]) => all.concat(weapons), [] as ShipSystem[])
+                .filter((system: ShipSystem): system is Weapon => system.weapon as boolean);
         } else {
-            allWeapons = getSystemArray(ship).filter((system: ShipSystem) => system.weapon);
+            allWeapons = getSystemArray(ship).filter((system: ShipSystem): system is Weapon => system.weapon as boolean);
         }
         //group by BASE displayName so paired Kirishiac weapons ('...A'/'...B') count as one type
         let baseName = window.weaponManager.stripPairingSuffix(weapon.displayName);
         let similarWeapons = new Array();
         for (let i = 0; i < allWeapons.length; i++) {
-            if (baseName === window.weaponManager.stripPairingSuffix(allWeapons[i].displayName)) { //this will include this particular system too, of course
+            if (baseName === window.weaponManager.stripPairingSuffix((allWeapons[i] as Weapon).displayName)) { //this will include this particular system too, of course
                 similarWeapons.push(allWeapons[i]);
             }
         }
@@ -3934,14 +3959,14 @@ return {
     },
 
 
-    setSelfIntercept: function setSelfIntercept(ship: Ship, valid: Any) {
+    setSelfIntercept: function setSelfIntercept(ship: Ship, valid: Weapon[]) {
         let weapon: Any; //legacy: `for (var weapon in valid) { var weapon = valid[weapon];` - one variable, key then weapon (two lets would read the inner one before it is set)
         for (weapon in valid) {
             weapon = valid[weapon];
 
             let fireid = ship.id + "_" + weapon.id + "_" + (weapon.fireOrders.length + 1);
 
-            let fire: Any = {
+            let fire: Any = { // a client-built order: lacks the server-filled FireOrder fields (shotshit, rolled...) until it comes back
                 id: fireid,
                 type: "selfIntercept",
                 shooterid: ship.id,
@@ -4087,14 +4112,14 @@ return {
     //Every weapon on the unit - on every craft, for a flight - sharing this one's BASE displayName (see
     //stripPairingSuffix), this one included. The grouping the "all similar weapons" actions use.
     getSimilarWeapons: function getSimilarWeapons(ship: Ship, weapon: Weapon) {
-        let allWeapons: Any[] = [];
+        let allWeapons: Weapon[] = [];
         if (ship.flight) {
             allWeapons = getFighters(ship)
                 .map((fighter: Fighter) => fighter.systems)
-                .reduce((all: Any, weapons: Any) => all.concat(weapons), [])
-                .filter((system: ShipSystem) => system.weapon);
+                .reduce((all: ShipSystem[], weapons: ShipSystem[]) => all.concat(weapons), [] as ShipSystem[])
+                .filter((system: ShipSystem): system is Weapon => system.weapon as boolean);
         } else {
-            allWeapons = getSystemArray(ship).filter((system: ShipSystem) => system.weapon);
+            allWeapons = getSystemArray(ship).filter((system: ShipSystem): system is Weapon => system.weapon as boolean);
         }
         let baseName = window.weaponManager.stripPairingSuffix(weapon.displayName);
         return allWeapons.filter(function (other) {
@@ -4144,7 +4169,7 @@ return {
 
         let toUnselect: Weapon[] = [];
         let splitTargeted: Weapon[] = [];
-        let linkedWarned: Any = {}; //firing-link groups already warned about this click (one popup per group)
+        let linkedWarned: Record<string, boolean> = {}; //firing-link groups already warned about this click (one popup per group)
         /* Weapons that want to look at the WHOLE declaration pass rather than at one order - see the
            afterTargetingPass hook below the loop. Collected before any `continue` so a weapon that
            declared nothing at all still gets to say why. */
@@ -4377,7 +4402,7 @@ return {
                                 continue;
                             }
 
-                            let fire: Any = {
+                            let fire: Any = { // a client-built order: lacks the server-filled FireOrder fields (shotshit, rolled...) until it comes back
                                 id: fireid,
                                 type: type,
                                 shooterid: selectedShip.id,
@@ -4410,7 +4435,7 @@ return {
            of you declare together?" is a question no single order can answer, and it is asked ONCE
            per weapon KIND rather than once per mount. Runs before the unselect below so the hook
            sees the selection as the player left it. */
-        let passHooksDone: Any = {};
+        let passHooksDone: Record<string, boolean> = {};
         for (const hookWeapon of passHooks) {
             if (passHooksDone[hookWeapon.name]) continue;
             passHooksDone[hookWeapon.name] = true;
@@ -4511,7 +4536,7 @@ return {
 
         let toUnselect: Weapon[] = Array();
         let splitTargeted: Weapon[] = [];
-        let linkedWarned: Any = {}; //one firing-link warning per group, not per weapon
+        let linkedWarned: Record<string, boolean> = {}; //one firing-link warning per group, not per weapon
         let vortexQueued = false; //Stage 13 - one vortex declaration per pass, however many engines are selected
         for (let weapon of window.gamedata.selectedSystems) {
 
@@ -4717,7 +4742,7 @@ return {
                         for (let s = 0; s < weapon.guns; s++) {
 
                             let fireid = selectedShip.id + "_" + weapon.id + "_" + (weapon.fireOrders.length + 1);
-                            let fire: Any = {
+                            let fire: Any = { // a client-built order: lacks the server-filled FireOrder fields (shotshit, rolled...) until it comes back
                                 id: fireid,
                                 type: type,
                                 shooterid: selectedShip.id,
@@ -4854,7 +4879,7 @@ return {
             hexpos: hexpos,
             type: type,
             facing: 0,
-            onConfirm: function (facing: Any) {
+            onConfirm: function (facing: number) {
                 window.weaponManager.createJumpPointOrder(ship, weapon, hexpos, type, facing);
             }
         });
@@ -5023,7 +5048,7 @@ return {
                order's damageclass. Everything else about the transaction is identical: a gate holds
                ONE jump point, so entry and entrance are two answers to one question, never two claims. */
             exit: !!exit,
-            onConfirm: function (hold: Any) {
+            onConfirm: function (hold: number) {
                 window.weaponManager.createGateSignalOrder(gate, hold, exit);
             }
         });
@@ -5280,15 +5305,15 @@ return {
             return;
         }
 
-        let array: Any[] = [];
-        let systems: Any[] = [];
+        let array: Weapon[] = [];
+        let systems: Weapon[] = [];
         if (ship.flight) {
             systems = getFighters(ship)
                 .map((fighter: Fighter) => fighter.systems)
-                .reduce((all: Any, weapons: Any) => all.concat(weapons), [])
-                .filter((system: ShipSystem) => system.weapon);
+                .reduce((all: ShipSystem[], weapons: ShipSystem[]) => all.concat(weapons), [] as ShipSystem[])
+                .filter((system: ShipSystem): system is Weapon => system.weapon as boolean);
         } else {
-            systems = getSystemArray(ship).filter((system: ShipSystem) => system.weapon);
+            systems = getSystemArray(ship).filter((system: ShipSystem): system is Weapon => system.weapon as boolean);
         }
 
         //group by BASE displayName so paired Kirishiac weapons ('...A'/'...B') count as one type
@@ -5296,7 +5321,7 @@ return {
         array = systems.filter(function (weapon) { return window.weaponManager.stripPairingSuffix(weapon.displayName) === baseName });
 
         for (let i = 0; i < array.length; i++) {
-            let weapon = array[i];
+            let weapon = array[i] as Weapon;
             if (!window.weaponManager.hasFiringOrder(ship, weapon)) continue;//does not have any declared firing orders
             window.weaponManager.removeFiringOrder(ship, weapon);
         }
@@ -5630,9 +5655,9 @@ return {
                 shooter: shooter,
                 weapon: window.shipManager.systems.getSystem(shooter, fireOrder.weaponid),
                 targetSystem: window.shipManager.systems.getSystem(target, fireOrder.calledid),
-                damagesCaused: window.weaponManager.getDamagesCausedBy(fireOrder, null, null, damageIndex).reduce(function (damages: Any, damage: Any) {
+                damagesCaused: window.weaponManager.getDamagesCausedBy(fireOrder, null, null, damageIndex).reduce(function (damages: DamageEntry[], damage: { damages: DamageEntry[] }) {
                     return damages.concat(damage.damages);
-                }, []).map(function (damage: DamageEntry) {
+                }, [] as DamageEntry[]).map(function (damage: DamageEntry) {
                     return {
                         armour: damage.armour,
                         damage: damage.damage,
@@ -5680,9 +5705,9 @@ return {
                 shooter: shooter,
                 weapon: window.shipManager.systems.getSystem(shooter, fireOrder.weaponid),
                 targetSystem: window.shipManager.systems.getSystem(target, fireOrder.calledid),
-                damagesCaused: window.weaponManager.getDamagesCausedBy(fireOrder, null, null, damageIndex).reduce(function (damages: Any, damage: Any) {
+                damagesCaused: window.weaponManager.getDamagesCausedBy(fireOrder, null, null, damageIndex).reduce(function (damages: DamageEntry[], damage: { damages: DamageEntry[] }) {
                     return damages.concat(damage.damages);
-                }, []).map(function (damage: DamageEntry) {
+                }, [] as DamageEntry[]).map(function (damage: DamageEntry) {
                     return {
                         armour: damage.armour,
                         damage: damage.damage,
@@ -6073,7 +6098,7 @@ return {
 
     //Should have been replaced by gamedata.blockedHexes, but leaving just in case I've missed a call somewhere - DK 10.2.26
     getBlockedHexes: function getBlockedHexes() {
-        let blockedHexes: Any[] = [];
+        let blockedHexes: HexCoord[] = [];
 
         for (const ship of window.gamedata.ships || []) {
 
@@ -6169,7 +6194,7 @@ return {
 
 
     getAllFireOrdersForAllShipsForTurn: function getAllFireOrdersForAllShipsForTurn(turn: number, type?: string) {
-        let fires: Any[] = [];
+        let fires: FireOrder[] = [];
         let toReturn = false;
 
         window.gamedata.ships.forEach(function (ship: Ship) {
@@ -6204,7 +6229,7 @@ return {
     },
 
     getAllFireOrdersForLogPrint: function getAllFireOrdersForLogPrint(ships: Ship[], turn?: number) {
-        let fires: Any[] = [];
+        let fires: FireOrder[] = [];
         let toReturn = false;
 
         // Collect all fire orders from all given ships
