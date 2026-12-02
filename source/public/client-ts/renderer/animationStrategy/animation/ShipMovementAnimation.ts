@@ -12,14 +12,11 @@ import { mathlib } from '../../../mathlib';
 import type { Point } from '../../../types/geometry';
 import type { ThreeObject, Vector2 } from '../../../types/three';
 import type { Animation, AnimationConstructor } from './Animation';
-import type { IconMovement } from '../../../types/entries';
+import type { IconMovement, MovementEntry } from '../../../types/entries';
 import { firstOf } from '../../../model/accessors';
 import type { ShipIconContainer } from '../../icon/ShipIconContainer';
 import type { ShipIcon } from '../../icon/ShipIcon';
 import type { Offset } from '../../../model/hexagon/Offset';
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
 
 /** Where a replayed hex move turns from: the previous icon movement, or turn 1's start built from `oldFacings`. */
 interface TurnStart {
@@ -47,7 +44,7 @@ export interface ShipMovementAnimation extends Animation {
     shipIcon: ShipIcon;
     turn: number;
     shipIconContainer: ShipIconContainer;
-    detachMoveToSkipUntil: Any;
+    detachMoveToSkipUntil: MovementEntry | null;
     hasPriorSyncedAnimation: boolean;
     hexAnimations: HexAnimation[];
     totalCurveLength: number;
@@ -65,13 +62,13 @@ export interface ShipMovementAnimation extends Animation {
 }
 
 export interface ShipMovementAnimationConstructor {
-    new (shipIcon: ShipIcon, turn: number, shipIconContainer: ShipIconContainer, detachMoveToSkipUntil?: Any): ShipMovementAnimation;
+    new (shipIcon: ShipIcon, turn: number, shipIconContainer: ShipIconContainer, detachMoveToSkipUntil?: MovementEntry | null): ShipMovementAnimation;
     prototype: ShipMovementAnimation;
 }
 
 export function createShipMovementAnimation(Animation: AnimationConstructor): ShipMovementAnimationConstructor {
 
-    const ShipMovementAnimation = function ShipMovementAnimation(this: ShipMovementAnimation, shipIcon: ShipIcon, turn: number, shipIconContainer: ShipIconContainer, detachMoveToSkipUntil?: Any) {
+    const ShipMovementAnimation = function ShipMovementAnimation(this: ShipMovementAnimation, shipIcon: ShipIcon, turn: number, shipIconContainer: ShipIconContainer, detachMoveToSkipUntil?: MovementEntry | null) {
         const THREE = window.THREE;
         this.shipIcon = shipIcon;
         this.turn = turn;

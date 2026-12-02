@@ -6,10 +6,14 @@ import type { AnimationConstructor } from './Animation';
 import type { Ship } from '../../../model/ship';
 import type { FireOrder, MovementEntry } from '../../../types/entries';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
-
-interface LogEntry { time: number; displayed: Any; fire?: Any; ship?: Any; jumped?: Any; movement?: Any }
+interface LogEntry {
+    time: number;
+    displayed: unknown; // the combat log's own handle (element, markup or null), handed back to removeFireOrders
+    fire?: FireOrder | FireOrder[]; // one order (hex-targeted fire) or a group (logFireOrders takes either: [].concat)
+    ship?: Ship;
+    jumped?: boolean;
+    movement?: MovementEntry;
+}
 
 export function createLogAnimation(Animation: AnimationConstructor) {
 
@@ -40,12 +44,12 @@ export function createLogAnimation(Animation: AnimationConstructor) {
             }
         }
 
-        addLogEntryFire(fire: FireOrder, time: number): void {
+        addLogEntryFire(fire: FireOrder | FireOrder[], time: number): void {
             this.entries.push({ time: time, fire: fire, displayed: null });
             calculateDisplay.call(this);
         }
 
-        addLogEntryDestroyed(ship: Ship, time: number, jumped: Any): void {
+        addLogEntryDestroyed(ship: Ship, time: number, jumped: boolean): void {
             this.entries.push({ time: time, ship: ship, displayed: null, jumped: jumped });
             calculateDisplay.call(this);
         }

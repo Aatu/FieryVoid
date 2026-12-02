@@ -7,12 +7,29 @@ import { inheritLegacyConstructor, legacyPrototype } from '../../../../legacyCom
 import { mathlib } from '../../../../mathlib';
 import type { Point } from '../../../../types/geometry';
 import type { ThreeObject } from '../../../../types/three';
+import type { DestroyedName } from './SystemDestroyedEffect';
 import type { AnimationConstructor } from '../Animation';
 import type { Weapon } from '../../../../model/shipSystem';
 import type { ShipIcon } from '../../../icon/ShipIcon';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+
+type LineSprite = InstanceType<Window['LineSprite']>;
+
+/** LaserEffect's options (AllWeaponFireAgainstShipAnimation.buildAnimation passes them). */
+interface LaserArgs {
+    time?: number;
+    duration?: number;
+    hit?: boolean;
+    color?: ThreeObject;
+    damage?: number;
+    size?: number;
+    soundVolume?: number;
+    damagedNames?: DestroyedName[];
+    critNames?: DestroyedName[];
+    systemDestroyedEffect?: InstanceType<Window['SystemDestroyedEffect']>;
+}
 
 export function createLaserEffect(Animation: AnimationConstructor) {
 
@@ -25,27 +42,27 @@ export function createLaserEffect(Animation: AnimationConstructor) {
         declare duration: number;
         declare hit: boolean;
         declare color: ThreeObject;
-        declare shooter: Any;
+        declare shooter: ShipIcon;
         declare startOffset: Point;
         declare weapon: Weapon;
         declare weaponOrigin: Point;
         declare damage: number;
         declare size: number;
-        declare target: Any;
+        declare target: Point; // the only caller passes a point; legacy still tests `instanceof ShipIcon` (render, getStartAndEnd)
         declare scene: ThreeObject;
         declare fadeInSpeed: number;
         declare fadeOutSpeed: number;
         declare pulsatingFactor: number;
         declare offsetVelocity: Point;
-        declare lasers: Any[];
+        declare lasers: LineSprite[];
         declare startCaps: ThreeObject[];
         declare endCaps: ThreeObject[];
-        declare particleEmitter: Any;
+        declare particleEmitter: InstanceType<Window['ParticleEmitterContainer']>;
         declare playedSound: boolean;
         declare soundVolume: number;
         declare laserSound: HTMLAudioElement | null | undefined;
 
-        constructor(weapon: Weapon, weaponOrigin: Point, shooter: ShipIcon, target: Point, scene: ThreeObject, args?: Any) {
+        constructor(weapon: Weapon, weaponOrigin: Point, shooter: ShipIcon, target: Point, scene: ThreeObject, args?: LaserArgs) {
             super();
             const THREE = window.THREE;
 
@@ -260,7 +277,7 @@ export function createLaserEffect(Animation: AnimationConstructor) {
     inheritLegacyConstructor(LaserEffect);
     legacyPrototype(LaserEffect, ['cleanUp', 'render', 'getDuration']);
 
-    function createLaser(this: LaserEffect, color: ThreeObject, opacity: number, width: number, intensity: number): Any {
+    function createLaser(this: LaserEffect, color: ThreeObject, opacity: number, width: number, intensity: number): LineSprite {
         const startAndEnd = getStartAndEnd.call(this);
         return new window.LineSprite(startAndEnd.start, startAndEnd.end, width, 201, color, opacity, {
             blending: window.THREE.AdditiveBlending,

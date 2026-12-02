@@ -12,34 +12,38 @@
 // its no-projectile colour is `new THREE.Color((0 / 255, 0 / 255, 0 / 255))` - a comma expression.
 import { coordinateConverter } from '../../../lib/coordinateConverter';
 import { Offset } from '../../../model/hexagon/Offset';
+import { itemAt } from '../../../model/accessors';
 import type { ThreeObject } from '../../../types/three';
 import type { Animation, AnimationConstructor } from './Animation';
 import type { ShipIconContainer } from '../../icon/ShipIconContainer';
+import type { MovementAnimations } from './Animation';
+import type { HexTargetedFire } from '../../../types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+type LogAnimation = InstanceType<Window['LogAnimation']>;
 
 export interface HexTargetedWeaponFireAnimation extends Animation {
     duration: number;
     time: number;
-    animations: Any[];
+    animations: Animation[];
     shipIconContainer: ShipIconContainer;
-    movementAnimations: Any;
+    movementAnimations: MovementAnimations;
     particleEmitterContainer: ThreeObject;
     turn: number;
-    logAnimation: Any;
-    allFire: Any[];
+    logAnimation: LogAnimation;
+    allFire: HexTargetedFire[];
     getDuration(): number;
 }
 
 export interface HexTargetedWeaponFireAnimationConstructor {
-    new (time: number, movementAnimations: Any, shipIconContainer: Any, turn: number, particleEmitterContainer: ThreeObject, logAnimation: Any, fires?: Any[]): HexTargetedWeaponFireAnimation;
+    new (time: number, movementAnimations: MovementAnimations, shipIconContainer: ShipIconContainer, turn: number, particleEmitterContainer: ThreeObject, logAnimation: LogAnimation, fires?: HexTargetedFire[]): HexTargetedWeaponFireAnimation;
     prototype: HexTargetedWeaponFireAnimation;
 }
 
 export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstructor): HexTargetedWeaponFireAnimationConstructor {
 
-    const HexTargetedWeaponFireAnimation = function HexTargetedWeaponFireAnimation(this: HexTargetedWeaponFireAnimation, time: number, movementAnimations: Any, shipIconContainer: Any, turn: number, particleEmitterContainer: ThreeObject, logAnimation: Any, fires?: Any[]) {
+    const HexTargetedWeaponFireAnimation = function HexTargetedWeaponFireAnimation(this: HexTargetedWeaponFireAnimation, time: number, movementAnimations: MovementAnimations, shipIconContainer: ShipIconContainer, turn: number, particleEmitterContainer: ThreeObject, logAnimation: LogAnimation, fires?: HexTargetedFire[]) {
 
         this.duration = 0;
         this.time = time || 0;
@@ -53,7 +57,7 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
         // 🔧 Use the provided fires (per ship) if given, else fall back to global.
         this.allFire = fires || window.weaponManager.getAllHexTargetedBallistics();
 
-        this.allFire.forEach(function (this: HexTargetedWeaponFireAnimation, fire: Any) {
+        this.allFire.forEach(function (this: HexTargetedWeaponFireAnimation, fire: HexTargetedFire) {
             this.logAnimation.addLogEntryFire(fire.fireOrder, this.time + this.duration);
             this.duration += buildAnimation.call(this, fire, this.duration + this.time);
         }, this);
@@ -77,7 +81,7 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
         });
     };
 
-    function buildAnimation(this: HexTargetedWeaponFireAnimation, fire: Any, time: number): number {
+    function buildAnimation(this: HexTargetedWeaponFireAnimation, fire: HexTargetedFire, time: number): number {
         const THREE = window.THREE;
 
         const weapon = fire.weapon;
@@ -86,7 +90,7 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
 
         const icon = this.shipIconContainer.getByShip(shooter);
         const startPosition = window.FireAnimationHelper.getShipPositionForFiring(icon, time, this.movementAnimations, weapon, this.turn, fire.fireOrder);
-        let endPosition = coordinateConverter.fromHexToGame(new Offset(fire.fireOrder.x, fire.fireOrder.y));
+        let endPosition = coordinateConverter.fromHexToGame(new Offset(fire.fireOrder.x as number, fire.fireOrder.y as number));
 
         // Guard: some fire orders (e.g. CaptorMine) store null for x/y because they are
         // not truly hex-targeted. Fall back to startPosition — the mine fires at a target
@@ -111,7 +115,7 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
             // A comma expression in the legacy code: this is new THREE.Color(0).
             color = new THREE.Color(0);
         } else {
-            color = new THREE.Color(weapon.animationColor[0] / 255, weapon.animationColor[1] / 255, weapon.animationColor[2] / 255);
+            color = new THREE.Color(itemAt(weapon.animationColor, 0) / 255, itemAt(weapon.animationColor, 1) / 255, itemAt(weapon.animationColor, 2) / 255);
         }
 
         let hit;
@@ -161,7 +165,7 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
                 size: 60 * weapon.animationExplosionScale,
                 position: endPosition,
                 type: "emp",
-                color: new THREE.Color(weapon.animationColor[0] / 255, weapon.animationColor[1] / 255, weapon.animationColor[2] / 255), //Always use weapon colour - DK - 4 Jan 24
+                color: new THREE.Color(itemAt(weapon.animationColor, 0) / 255, itemAt(weapon.animationColor, 1) / 255, itemAt(weapon.animationColor, 2) / 255), //Always use weapon colour - DK - 4 Jan 24
                 time: time + shot.getDuration()
             });
             this.animations.push(explosion);

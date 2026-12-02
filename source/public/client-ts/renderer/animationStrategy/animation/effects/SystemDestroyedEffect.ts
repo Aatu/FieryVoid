@@ -11,9 +11,11 @@ import type { AnimationConstructor } from '../Animation';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-interface DestroyedText { time: number; position: Point; sprite: Any }
+type TextSprite = InstanceType<Window['TextSprite']>;
+
+interface DestroyedText { time: number; position: Point; sprite: TextSprite }
 interface SectionLoss { shipId: unknown; location: unknown; time: number }
-interface DestroyedName { name: string; structure?: unknown; section?: { shipId: unknown; location: unknown } }
+export interface DestroyedName { name: string; structure?: unknown; section?: { shipId: unknown; location: unknown } | null }
 
 export function createSystemDestroyedEffect(Animation: AnimationConstructor) {
 
@@ -114,7 +116,7 @@ export function createSystemDestroyedEffect(Animation: AnimationConstructor) {
     inheritLegacyConstructor(SystemDestroyedEffect);
     legacyPrototype(SystemDestroyedEffect, ['cleanUp', 'add', 'getSectionLosses', 'render', 'getDuration']);
 
-    const getSprite = (name: DestroyedName, position: Point, scene: ThreeObject, color: string, type: string): Any => {
+    const getSprite = (name: DestroyedName, position: Point, scene: ThreeObject, color: string, type: string): TextSprite => {
         let size = '18px';
         if (name.structure) size = '24px';
         if (type == 'crit') size = '14px';

@@ -17,7 +17,8 @@ import { mathlib } from '../../../mathlib';
 import { Offset } from '../../../model/hexagon/Offset';
 import type { Point } from '../../../types/geometry';
 import type { ThreeObject } from '../../../types/three';
-import type { AnimationConstructor } from './Animation';
+import type { AnimationConstructor, MovementAnimations, ReplayPiece } from './Animation';
+import type { DestroyedName } from './effects/SystemDestroyedEffect';
 import type { GameData } from '../../../types/gamedata';
 import type { Ship } from '../../../model/ship';
 import type { DisplayedDamage, FireOrder, IncomingFire } from '../../../types/entries';
@@ -39,11 +40,24 @@ function isStructure(system: unknown): boolean {
     return system instanceof (window as Any).Structure;
 }
 
+type LogAnimation = InstanceType<Window['LogAnimation']>;
+type DamageIndex = ReturnType<Window['weaponManager']['buildDamageIndex']>;
+type SystemDestroyedEffect = InstanceType<Window['SystemDestroyedEffect']>;
+type SectionLoss = ReturnType<SystemDestroyedEffect['getSectionLosses']>[number];
+type HexPosition = Parameters<typeof coordinateConverter.fromHexToGame>[0];
+
+/** A floating crit or fighter-dropout name (getSystemNamesCriticals / getSystemNamesDisengaged). */
+interface CritName {
+    name: string;
+    shipid: number | string; // the damaged system's ship, or the target flight's fire-order targetid
+    systemid: number | string;
+}
+
 interface FireOpts {
     fireOrderFilter?: (entry: IncomingFire) => boolean;
     skipCamera?: boolean;
-    damageIndex?: Any;
-    shiftedTo?: Record<string, { position: Any }> | null;
+    damageIndex?: DamageIndex;
+    shiftedTo?: Record<string, { position: HexPosition }> | null;
 }
 
 export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationConstructor) {
@@ -64,23 +78,23 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
      *                     Pass 0). They are drawn there, not where their own movement ended.
      */
     class AllWeaponFireAgainstShipAnimation extends Animation {
-        declare gamedata: Any;
-        declare ship: Any;
+        declare gamedata: GameData;
+        declare ship: Ship;
         declare shipIcon: ShipIcon;
         declare shipIconContainer: ShipIconContainer;
         declare particleEmitterContainer: ThreeObject;
         declare time: number;
         declare duration: number;
         declare scene: ThreeObject;
-        declare movementAnimations: Any;
-        declare logAnimation: Any;
+        declare movementAnimations: MovementAnimations;
+        declare logAnimation: LogAnimation;
         declare prefire: boolean;
-        declare shiftedTo: Record<string, { position: Any }> | null;
+        declare shiftedTo: Record<string, { position: HexPosition }> | null;
         declare incomingFire: IncomingFire[][];
-        declare animations: Any[];
-        declare systemDestroyedEffect: Any;
+        declare animations: ReplayPiece[];
+        declare systemDestroyedEffect: SystemDestroyedEffect;
 
-        constructor(ship: Ship, shipIconContainer: ShipIconContainer, particleEmitterContainer: ThreeObject, gamedata: GameData, time: number, scene: ThreeObject, movementAnimations: Any, logAnimation: Any, prefire = false, opts: FireOpts = {}) {
+        constructor(ship: Ship, shipIconContainer: ShipIconContainer, particleEmitterContainer: ThreeObject, gamedata: GameData, time: number, scene: ThreeObject, movementAnimations: MovementAnimations, logAnimation: LogAnimation, prefire = false, opts: FireOpts = {}) {
             super();
 
             this.gamedata = gamedata;
@@ -164,7 +178,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         }
 
         //[{ shipId, location, time }] for every section this animation shows being shot off.
-        getSectionLosses(): Any[] {
+        getSectionLosses(): SectionLoss[] {
             return this.systemDestroyedEffect ? this.systemDestroyedEffect.getSectionLosses() : [];
         }
     }
@@ -242,10 +256,10 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
 
         let destroyedNames = getSystemNamesDestroyed(incomingFire);
         // Fighter dropouts ride the same orange 'crit' channel as system criticals.
-        let criticalNames: Any[] = getSystemNamesCriticals(incomingFire).concat(getSystemNamesDisengaged(incomingFire));
+        let criticalNames: CritName[] = getSystemNamesCriticals(incomingFire).concat(getSystemNamesDisengaged(incomingFire));
 
         for (const i in criticalNames) {
-            const crit = criticalNames[i];
+            const crit = itemAt(criticalNames, i);
             if (!window.combatLog.critAnimations[crit.shipid]) {
                 window.combatLog.critAnimations[crit.shipid] = [];
             }
@@ -277,7 +291,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         return timeInterval * shotsFired + duration;
     }
 
-    function addAnimation(this: AllWeaponFireAgainstShipAnimation, incomingFire: IncomingFire, duration: number, hit: boolean, time: number, shotsFired: number, damage?: number, damagedNames?: Any, critNames?: Any): number {
+    function addAnimation(this: AllWeaponFireAgainstShipAnimation, incomingFire: IncomingFire, duration: number, hit: boolean, time: number, shotsFired: number, damage?: number, damagedNames?: DestroyedName[], critNames?: CritName[]): number {
         const animation = buildAnimation.call(this, incomingFire, hit, time, shotsFired, damage, damagedNames, critNames);
 
 
@@ -289,7 +303,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         return duration;
     }
 
-    function buildAnimation(this: AllWeaponFireAgainstShipAnimation, incomingFire: IncomingFire, hit: boolean, time: number, shotsFired: number, damage?: number, damagedNames?: Any, critNames?: Any): Any {
+    function buildAnimation(this: AllWeaponFireAgainstShipAnimation, incomingFire: IncomingFire, hit: boolean, time: number, shotsFired: number, damage?: number, damagedNames?: DestroyedName[], critNames?: CritName[]) {
         const THREE = window.THREE;
         const gamedata = window.gamedata;
         const shipManager = window.shipManager;
@@ -365,7 +379,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                 color: color,
                 time: startTime
             });
-            let damageExplosion: Any = null;
+            let damageExplosion: InstanceType<Window['Explosion']> | null = null;
             if (damage) {
                 damageExplosion = new window.Explosion(this.particleEmitterContainer, {
                     size: 12 * damage + 12,
@@ -556,7 +570,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         }
     }
 
-    function getSystemNamesDestroyed(incomingFire: IncomingFire): Any[] | undefined {
+    function getSystemNamesDestroyed(incomingFire: IncomingFire): DestroyedName[] | undefined {
         if (incomingFire.fireOrder.damageclass === "HyperspaceJump" || incomingFire.fireOrder.damageclass === "JumpVortex"
             || incomingFire.fireOrder.damageclass === "JumpVortexExit") {   //the blue twin - see the note above
             return; // Return nothing if "HyperspaceJump", we don't want the text showing Primary Structure to show.
@@ -583,7 +597,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         };
     }
 
-    function getSystemNamesCriticals(incomingFire: IncomingFire): Any[] {
+    function getSystemNamesCriticals(incomingFire: IncomingFire): CritName[] {
         const shipManager = window.shipManager;
         const turn = incomingFire.fireOrder.turn;
 
@@ -615,7 +629,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
             }));
 
         // --- NEW: remove duplicates inside this single incomingFire processing ---
-        const unique: Any[] = [];
+        const unique: CritName[] = [];
         const seen = new Set<string>();
 
         for (const crit of critSystemsRaw) {
@@ -634,7 +648,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
     // took enough damage to DROP OUT gets a DisengagedFighter crit this turn; surface
     // those as orange floating text (same 'crit' channel as system criticals) keyed
     // on the target flight (fireOrder.targetid) instead of the missing system.ship.id.
-    function getSystemNamesDisengaged(incomingFire: IncomingFire): Any[] {
+    function getSystemNamesDisengaged(incomingFire: IncomingFire): CritName[] {
         const shipManager = window.shipManager;
         const turn = incomingFire.fireOrder.turn;
         const flightid = incomingFire.fireOrder.targetid;
@@ -655,7 +669,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                 systemid: damage.system.id
             }));
 
-        const unique: Any[] = [];
+        const unique: CritName[] = [];
         const seen = new Set<string>();
         for (const drop of dropouts) {
             const key = drop.shipid + "-" + drop.systemid;

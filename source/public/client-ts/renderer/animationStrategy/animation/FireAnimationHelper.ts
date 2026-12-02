@@ -5,9 +5,8 @@ import type { Point } from '../../../types/geometry';
 import type { ShipSystem, Weapon } from '../../../model/shipSystem';
 import type { ShipIcon } from '../../icon/ShipIcon';
 import { lastOf } from '../../../model/accessors';
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
+import type { MovementAnimations } from './Animation';
+import type { FireOrder } from '../../../types/entries';
 
 export const FireAnimationHelper = {
 
@@ -18,7 +17,7 @@ export const FireAnimationHelper = {
          (ReplayAnimationStrategy Pass 0, GRAVITY_WELL_PLAN.md);
        - Firing: after every forced move of the turn (Pre-Firing shifts and pulls alike), the rule
          AllWeaponFireAgainstShipAnimation, ShipDestroyedAnimation and ShipJumpAnimation use. */
-    getShipPositionForFiring: function getShipPositionForFiring(icon: ShipIcon, time: number, movementAnimations: Any, weapon: Weapon, turn: number, fireOrder?: Any): Point {
+    getShipPositionForFiring: function getShipPositionForFiring(icon: ShipIcon, time: number, movementAnimations: MovementAnimations, weapon: Weapon, turn: number, fireOrder?: FireOrder): Point {
         if (weapon.ballistic) {
             return coordinateConverter.fromHexToGame(icon.getFirstMovementOnTurn(turn).position);
         }
@@ -40,7 +39,7 @@ export const FireAnimationHelper = {
         return FireAnimationHelper.getShipPositionAtTime(icon, time, movementAnimations);
     },
 
-    getShipPositionAtTime: function getShipPositionAtTime(icon: ShipIcon, time: number, movementAnimations: Any): Point {
+    getShipPositionAtTime: function getShipPositionAtTime(icon: ShipIcon, time: number, movementAnimations: MovementAnimations): Point {
 
         const animation = movementAnimations[icon.shipId];
 

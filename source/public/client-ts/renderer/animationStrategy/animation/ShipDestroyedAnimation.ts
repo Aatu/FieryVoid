@@ -6,12 +6,9 @@ import { coordinateConverter } from '../../../lib/coordinateConverter';
 import { inheritLegacyConstructor, legacyPrototype } from '../../../legacyCompat';
 import type { Point } from '../../../types/geometry';
 import type { ThreeObject } from '../../../types/three';
-import type { AnimationConstructor } from './Animation';
+import type { AnimationConstructor, MovementAnimations, ReplayPiece } from './Animation';
 import type { ShipIcon } from '../../icon/ShipIcon';
 import { lastOf } from '../../../model/accessors';
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
 
 export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
 
@@ -24,15 +21,15 @@ export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
         declare fadeoutTime: number;
         declare fadeoutDuration: number;
         declare currentOpacity: number;
-        declare animations: Any[];
+        declare animations: ReplayPiece[];
         declare explosionTriggered: boolean;
         declare soundTriggered: boolean;
         declare emitterContainer: ThreeObject;
-        declare movementAnimations: Any;
+        declare movementAnimations: MovementAnimations;
         declare duration: number;
-        declare explosion: Any;
+        declare explosion: InstanceType<Window['ShipExplosion']>;
 
-        constructor(time: number, shipIcon: ShipIcon, emitterContainer: ThreeObject, movementAnimations: Any) {
+        constructor(time: number, shipIcon: ShipIcon, emitterContainer: ThreeObject, movementAnimations: MovementAnimations) {
             super();
             this.time = time;
             this.shipIcon = shipIcon;
@@ -123,7 +120,7 @@ export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
        shift, a Gravity Well's pull) blows up where that left it. The movement animation alone stops where its own
        movement ended - which put a unit dragged into a well exploding one hex short of it. Same rule as
        AllWeaponFireAgainstShipAnimation's Firing-phase position. */
-    function getDestroyedPosition(shipIcon: ShipIcon, time: number, movementAnimations: Any): Point {
+    function getDestroyedPosition(shipIcon: ShipIcon, time: number, movementAnimations: MovementAnimations): Point {
         if (shipIcon.preFireMovements && shipIcon.preFireMovements.length > 0) {
             const lastMove = lastOf(shipIcon.preFireMovements);
             return coordinateConverter.fromHexToGame(lastMove.position);
