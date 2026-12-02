@@ -5,7 +5,7 @@
 // is the factory body. Constructor functions, NOT classes, with assigned (enumerable) prototype methods: later legacy
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
-import { legacyBareGlobal } from '../../legacyCompat';
+import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
 import type { IncomingBallistic } from '../../types/entries';
@@ -15,171 +15,222 @@ type Any = any;
 
 export function createPlasmaClasses(target: Window): Record<string, Any> {
 
+    // Legacy top-level vars: globals that the code reads and reassigns through the global object.
+    target.hpcSelfInterceptQueue  = [];
+    target.hpcSelfInterceptTimer  = null;
+    // Moved here from between HyperplasmaCutter's methods (classes batch 7): hoisted in legacy.
+    function openHpcSelfInterceptDialog() {
+        window.hpcSelfInterceptTimer = null;
+        let queued = window.hpcSelfInterceptQueue;
+        window.hpcSelfInterceptQueue = [];
+        if (queued.length === 0) return;
+
+        //A single click queues only the cutter clicked; a right-click queues every cutter of the ship, and then the
+        //lowest id leads. Either way it is ONE ship - the selected one - and its one pool is what the dialog offers;
+        //the shots go on that ship's first queued cutter.
+        queued.sort(function (a: Any, b: Any) { return parseInt(a.weapon.id, 10) - parseInt(b.weapon.id, 10); });
+        let entry = queued[0];
+        let poolDice = entry.weapon.getShipPoolRemaining();
+
+        if (poolDice <= 0) {
+            (confirm as Any).error("No dice remaining for defensive fire.");
+            return;
+        }
+
+        (confirm as Any).hyperplasmaIntercept(entry.ship.name, poolDice, function (blocks: Any) {
+            entry.weapon.addSelfInterceptOrders(entry.ship, blocks);
+        });
+    }
+
     const Plasma: Any = function Plasma(this: Any, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     };
     Plasma.prototype = Object.create(target.Weapon.prototype);
     Plasma.prototype.constructor = Plasma;
 
-    const PlasmaAccelerator: Any = function PlasmaAccelerator(this: Any, json: Any, ship: Ship) {
-        Plasma.call(this, json, ship);
-    };
-    PlasmaAccelerator.prototype = Object.create(Plasma.prototype);
-    PlasmaAccelerator.prototype.constructor = PlasmaAccelerator;
+    class PlasmaAccelerator extends Plasma {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(PlasmaAccelerator, ['constructor']);
 
-    const MagGun: Any = function MagGun(this: Any, json: Any, ship: Ship) {
-        Plasma.call(this, json, ship);
-    };
-    MagGun.prototype = Object.create(Plasma.prototype);
-    MagGun.prototype.constructor = MagGun;
+    class MagGun extends Plasma {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(MagGun, ['constructor']);
 
-    const HeavyPlasma: Any = function HeavyPlasma(this: Any, json: Any, ship: Ship) {
-        Plasma.call(this, json, ship);
-    };
-    HeavyPlasma.prototype = Object.create(Plasma.prototype);
-    HeavyPlasma.prototype.constructor = HeavyPlasma;
+    class HeavyPlasma extends Plasma {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(HeavyPlasma, ['constructor']);
 
-    const MediumPlasma: Any = function MediumPlasma(this: Any, json: Any, ship: Ship) {
-        Plasma.call(this, json, ship);
-    };
-    MediumPlasma.prototype = Object.create(Plasma.prototype);
-    MediumPlasma.prototype.constructor = MediumPlasma;
+    class MediumPlasma extends Plasma {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(MediumPlasma, ['constructor']);
 
-    const LightPlasma: Any = function LightPlasma(this: Any, json: Any, ship: Ship) {
-        Plasma.call(this, json, ship);
-    };
-    LightPlasma.prototype = Object.create(Plasma.prototype);
-    LightPlasma.prototype.constructor = LightPlasma;
+    class LightPlasma extends Plasma {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(LightPlasma, ['constructor']);
 
-    const PlasmaStream: Any = function PlasmaStream(this: Any, json: Any, ship: Ship) {
-        Plasma.call(this, json, ship);
-    };
-    PlasmaStream.prototype = Object.create(Plasma.prototype);
-    PlasmaStream.prototype.constructor = PlasmaStream;
+    class PlasmaStream extends Plasma {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(PlasmaStream, ['constructor']);
 
-    const PlasmaTorch: Any = function PlasmaTorch(this: Any, json: Any, ship: Ship) {
-        Plasma.call(this, json, ship);
-    };
-    PlasmaTorch.prototype = Object.create(Plasma.prototype);
-    PlasmaTorch.prototype.constructor = PlasmaTorch;
+    class PlasmaTorch extends Plasma {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(PlasmaTorch, ['constructor']);
 
-    const PairedPlasmaBlaster: Any = function PairedPlasmaBlaster(this: Any, json: Any, ship: Ship) {
-        Plasma.call(this, json, ship);
-    };
-    PairedPlasmaBlaster.prototype = Object.create(Plasma.prototype);
-    PairedPlasmaBlaster.prototype.constructor = PairedPlasmaBlaster;
+    class PairedPlasmaBlaster extends Plasma {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(PairedPlasmaBlaster, ['constructor']);
 
-    const PlasmaGun: Any = function PlasmaGun(this: Any, json: Any, ship: Ship) {
-        Plasma.call(this, json, ship);
-    };
-    PlasmaGun.prototype = Object.create(Plasma.prototype);
-    PlasmaGun.prototype.constructor = PlasmaGun;
+    class PlasmaGun extends Plasma {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(PlasmaGun, ['constructor']);
 
-    const RogolonLtPlasmaGun: Any = function RogolonLtPlasmaGun(this: Any, json: Any, ship: Ship) {
-        Plasma.call(this, json, ship);
-    };
-    RogolonLtPlasmaGun.prototype = Object.create(Plasma.prototype);
-    RogolonLtPlasmaGun.prototype.constructor = RogolonLtPlasmaGun;
+    class RogolonLtPlasmaGun extends Plasma {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(RogolonLtPlasmaGun, ['constructor']);
 
-    const RogolonLtPlasmaCannon: Any = function RogolonLtPlasmaCannon(this: Any, json: Any, ship: Ship) {
-        Plasma.call(this, json, ship);
-    };
-    RogolonLtPlasmaCannon.prototype = Object.create(Plasma.prototype);
-    RogolonLtPlasmaCannon.prototype.constructor = RogolonLtPlasmaCannon;
+    class RogolonLtPlasmaCannon extends Plasma {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(RogolonLtPlasmaCannon, ['constructor']);
 
-    const LightPlasmaAccelerator: Any = function LightPlasmaAccelerator(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    LightPlasmaAccelerator.prototype = Object.create(target.Weapon.prototype);
-    LightPlasmaAccelerator.prototype.constructor = LightPlasmaAccelerator;
+    class LightPlasmaAccelerator extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(LightPlasmaAccelerator, ['constructor']);
 
-    const HeavyPlasmaBolter: Any = function HeavyPlasmaBolter(this: Any, json: Any, ship: Ship) {
-        Plasma.call(this, json, ship);
-    };
-    HeavyPlasmaBolter.prototype = Object.create(Plasma.prototype);
-    HeavyPlasmaBolter.prototype.constructor = HeavyPlasmaBolter;
+    class HeavyPlasmaBolter extends Plasma {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(HeavyPlasmaBolter, ['constructor']);
 
-    const MediumPlasmaBolter: Any = function MediumPlasmaBolter(this: Any, json: Any, ship: Ship) {
-        Plasma.call(this, json, ship);
-    };
-    MediumPlasmaBolter.prototype = Object.create(Plasma.prototype);
-    MediumPlasmaBolter.prototype.constructor = MediumPlasmaBolter;
+    class MediumPlasmaBolter extends Plasma {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(MediumPlasmaBolter, ['constructor']);
 
-    const LightPlasmaBolter: Any = function LightPlasmaBolter(this: Any, json: Any, ship: Ship) {
-        Plasma.call(this, json, ship);
-    };
-    LightPlasmaBolter.prototype = Object.create(Plasma.prototype);
-    LightPlasmaBolter.prototype.constructor = LightPlasmaBolter;
+    class LightPlasmaBolter extends Plasma {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(LightPlasmaBolter, ['constructor']);
 
-    const LightPlasmaBolterFighter: Any = function LightPlasmaBolterFighter(this: Any, json: Any, ship: Ship) {
-        Plasma.call(this, json, ship);
-    };
-    LightPlasmaBolterFighter.prototype = Object.create(Plasma.prototype);
-    LightPlasmaBolterFighter.prototype.constructor = LightPlasmaBolterFighter;
+    class LightPlasmaBolterFighter extends Plasma {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(LightPlasmaBolterFighter, ['constructor']);
 
-    const DualPlasmaCannon: Any = function DualPlasmaCannon(this: Any, json: Any, ship: Ship) {
-        Plasma.call(this, json, ship);
-    };
-    DualPlasmaCannon.prototype = Object.create(Plasma.prototype);
-    DualPlasmaCannon.prototype.constructor = DualPlasmaCannon;
+    class DualPlasmaCannon extends Plasma {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(DualPlasmaCannon, ['constructor']);
 
-    const MegaPlasma: Any = function MegaPlasma(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    MegaPlasma.prototype = Object.create(target.Weapon.prototype);
-    MegaPlasma.prototype.constructor = MegaPlasma;
+    class MegaPlasma extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(MegaPlasma, ['constructor']);
 
-    const PlasmaProjector: Any = function PlasmaProjector(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    PlasmaProjector.prototype = Object.create(target.Weapon.prototype);
-    PlasmaProjector.prototype.constructor = PlasmaProjector;
+    class PlasmaProjector extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(PlasmaProjector, ['constructor']);
 
-    const PlasmaBlast: Any = function PlasmaBlast(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    PlasmaBlast.prototype = Object.create(target.Weapon.prototype);
-    PlasmaBlast.prototype.constructor = PlasmaBlast;
+    class PlasmaBlast extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(PlasmaBlast, ['constructor']);
 
-    const Fuser: Any = function Fuser(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    Fuser.prototype = Object.create(target.Weapon.prototype);
-    Fuser.prototype.constructor = Fuser;
+    class Fuser extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(Fuser, ['constructor']);
 
-    const RangedFuser: Any = function RangedFuser(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    RangedFuser.prototype = Object.create(target.Weapon.prototype);
-    RangedFuser.prototype.constructor = RangedFuser;
+    class RangedFuser extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(RangedFuser, ['constructor']);
 
-    const DualPlasmaStream: Any = function DualPlasmaStream(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    DualPlasmaStream.prototype = Object.create(target.Weapon.prototype);
-    DualPlasmaStream.prototype.constructor = DualPlasmaStream;
+    class DualPlasmaStream extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(DualPlasmaStream, ['constructor']);
 
 
-    const PakmaraPlasmaWeb: Any = function PakmaraPlasmaWeb(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    PakmaraPlasmaWeb.prototype = Object.create(target.Weapon.prototype);
-    PakmaraPlasmaWeb.prototype.constructor =  PakmaraPlasmaWeb;
+    class PakmaraPlasmaWeb extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
 
-    PakmaraPlasmaWeb.prototype.initializationUpdate = function () {
-        if(this.firingMode == 2){
-            const rangeCrit = window.shipManager.criticals.countCriticalOnTurn(this, "ReducedRangeValue", window.gamedata.turn);
-            //"decrease range by 2" (the critical's own description): 3 -> 1, or 4 -> 2 with an Expert Plasma Scientist aboard -
-            //his +1 holds "even if suffering from a critical hit" (OFFICERS_PLAN.md Stage 12), and his range reaches every viewer
-            if(rangeCrit > 0) this.range = Math.max(1, ((this.rangeArray && this.rangeArray[2]) || 3) - 2);
-            this.data['Range'] = this.range;   
-        }    
-    	return this;
-    }	
+        override initializationUpdate() {
+            if(this.firingMode == 2){
+                const rangeCrit = window.shipManager.criticals.countCriticalOnTurn(this, "ReducedRangeValue", window.gamedata.turn);
+                //"decrease range by 2" (the critical's own description): 3 -> 1, or 4 -> 2 with an Expert Plasma Scientist aboard -
+                //his +1 holds "even if suffering from a critical hit" (OFFICERS_PLAN.md Stage 12), and his range reaches every viewer
+                if(rangeCrit > 0) this.range = Math.max(1, ((this.rangeArray && this.rangeArray[2]) || 3) - 2);
+                this.data['Range'] = this.range;   
+            }    
+        	return this;
+        }
 
-    PakmaraPlasmaWeb.prototype.hasMaxBoost = function () {
-    	return this.maxBoostLevel;
-    };
+        override hasMaxBoost(): Any {
+        	return this.maxBoostLevel;
+        }
+    }
+    legacyPrototype(PakmaraPlasmaWeb, ['constructor', 'initializationUpdate', 'hasMaxBoost']);
 
     // GTS_Triad
 
@@ -217,528 +268,581 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
      *                Blocked entirely when sustained is active.
      * =========================================================================== */
 
-    // Legacy top-level vars: globals that the code reads and reassigns through the global object.
-    target.hpcSelfInterceptQueue  = [];
-    target.hpcSelfInterceptTimer  = null;
 
-    const HyperplasmaCutter: Any = function HyperplasmaCutter(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    HyperplasmaCutter.prototype = Object.create(target.Weapon.prototype);
-    HyperplasmaCutter.prototype.constructor = HyperplasmaCutter;
-
-    HyperplasmaCutter.prototype.defensiveType = null;
-    HyperplasmaCutter.prototype.defensiveSystem = false;
-
-    /* --------------------------------------------------------------------------
-     * Sustained-mode helpers
-     * sustainedTarget is the most reliable indicator — it persists across polls
-     * whereas overloadshots can temporarily read as 0 between server responses.
-     * isSustainedPrimary also sets autoHit=true so calculateHitChange returns
-     * 100% whenever this cutter is identified as the primary.
-     * ------------------------------------------------------------------------ */
-
-    HyperplasmaCutter.prototype.isSustainedPrimary = function () {
-        if (this.sustainedTarget && Object.keys(this.sustainedTarget).length > 0) {
-            this.autoHit = true;
-            return true;
+    class HyperplasmaCutter extends target.Weapon {
+        declare fireOrders: Any; // TYPE-ODDITY: holds hand-built order literals (selfIntercept/intercept), not full FireOrders
+        declare maxDice: Any;
+        declare outputDisplay: Any;
+        declare handlingInput: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
         }
-        this.autoHit = false;
-        return false;
-    };
 
-    HyperplasmaCutter.prototype.isSustainedThisTurn = function () {
-        if (this.isSustainedPrimary()) return true;
-        if (this.overloadshots > 0) return true;
+        /* --------------------------------------------------------------------------
+         * Sustained-mode helpers
+         * sustainedTarget is the most reliable indicator — it persists across polls
+         * whereas overloadshots can temporarily read as 0 between server responses.
+         * isSustainedPrimary also sets autoHit=true so calculateHitChange returns
+         * 100% whenever this cutter is identified as the primary.
+         * ------------------------------------------------------------------------ */
 
-        if (this.ship) {
-            for (const sys of valuesOf(this.ship.systems)) {
+        isSustainedPrimary() {
+            if (this.sustainedTarget && Object.keys(this.sustainedTarget).length > 0) {
+                this.autoHit = true;
+                return true;
+            }
+            this.autoHit = false;
+            return false;
+        }
+
+        isSustainedThisTurn() {
+            if (this.isSustainedPrimary()) return true;
+            if (this.overloadshots > 0) return true;
+
+            if (this.ship) {
+                for (const sys of valuesOf(this.ship.systems)) {
+                    if (!(sys instanceof HyperplasmaCutter) || sys.destroyed) continue;
+                    if (sys === this) continue;
+                    if (sys.sustainedTarget && Object.keys(sys.sustainedTarget).length > 0) return true;
+                    if (sys.overloadshots > 0) return true;
+                    for (let j = 0; j < sys.fireOrders.length; j++) {
+                        let fo = sys.fireOrders[j];
+                        if (fo.notes && fo.notes.indexOf('HPC-Sustained') >= 0 &&
+                            (typeof window.gamedata === 'undefined' || fo.turn == window.gamedata.turn)) return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        /* --------------------------------------------------------------------------
+         * Pool helpers
+         * ------------------------------------------------------------------------ */
+
+        getEligibleCutters(shooter: Ship, target: Ship): Any {
+            let cutters = [];
+            for (const sys of valuesOf(shooter.systems)) {
+                if (!(sys instanceof HyperplasmaCutter)) continue;
+                if (sys.destroyed) continue;
+                if (target && !(legacyBareGlobal('weaponManager') as Any).isOnWeaponArc(shooter, target, sys)) continue;
+                cutters.push(sys);
+            }
+            cutters.sort(function (a, b) { return parseInt(a.id, 10) - parseInt(b.id, 10); });
+            return cutters;
+        }
+
+        //A manual 'intercept' order carries its own die in ->shots (one per click), so it is spent from
+        //the pool exactly like an offensive shot or a defensive block.
+        override getRemainingDice() {
+            let max  = (this.maxDice !== undefined) ? this.maxDice : 10;
+            let used = 0;
+            let currentTurn = (typeof window.gamedata !== 'undefined') ? window.gamedata.turn : -1;
+            for (let i = 0; i < this.fireOrders.length; i++) {
+                let fo = this.fireOrders[i];
+                if ((fo.type === 'normal' || fo.type === 'selfIntercept' || fo.type === 'intercept') &&
+                    (currentTurn === -1 || fo.turn == currentTurn)) {
+                    used += fo.shots || 0;
+                }
+            }
+            return Math.max(0, max - used);
+        }
+
+        //The cutters sharing this one's pool: every intact cutter on the ship (itself at least).
+        getPoolCutters() {
+            let cutters = this.ship ? this.getEligibleCutters(this.ship, null as Any) : [];
+            return cutters.length > 0 ? cutters : [this];
+        }
+
+        /* ⭐ THE SHIP'S ONE POOL (user, 2026-10-09: "the shots from the 3 Cutters ... should share their pool of
+           dice, even for intercept"). Every cutter's dice, less what has actually been spent this turn by ANY of
+           them - offence, defensive blocks and manual intercepts alike.
+           Counted EXACTLY, never by summing getRemainingDice: an offensive primary order carries the WHOLE shot's
+           dice while each contributing sibling also carries an 'HPC-subordinate' copy of its share (skipped here),
+           and a defensive block may hold more dice than its own cutter has - which the per-cutter clamp in
+           getRemainingDice cannot see. Mirrored server-side by hyperplasmaCutter::getDefensiveDiceSequence. */
+        getShipPoolRemaining() {
+            let cutters = this.getPoolCutters();
+            let max = 0;
+            let used = 0;
+            for (let c = 0; c < cutters.length; c++) {
+                let cutter = cutters[c];
+                max += (cutter.maxDice !== undefined && cutter.maxDice !== null) ? cutter.maxDice : 10;
+                for (let i = 0; i < cutter.fireOrders.length; i++) {
+                    let fo = cutter.fireOrders[i];
+                    if (fo.turn != window.gamedata.turn) continue;
+                    if (fo.type !== 'normal' && fo.type !== 'selfIntercept' && fo.type !== 'intercept') continue;
+                    if (fo.type === 'normal' && fo.notes && fo.notes.indexOf('HPC-subordinate') >= 0) continue;
+                    used += fo.shots || 0;
+                }
+            }
+            return Math.max(0, max - used);
+        }
+
+        //Dice the SHIP has put on defence this turn - every cutter's blocks and manual orders together.
+        getDefensiveDice() {
+            let cutters = this.getPoolCutters();
+            let dice = 0;
+            for (let c = 0; c < cutters.length; c++) {
+                for (let i = 0; i < cutters[c].fireOrders.length; i++) {
+                    let fo = cutters[c].fireOrders[i];
+                    if (fo.turn != window.gamedata.turn) continue;
+                    if (fo.type === 'selfIntercept' || fo.type === 'intercept') dice += fo.shots || 0;
+                }
+            }
+            return dice;
+        }
+
+        //Dice the cutters that can reach `target` may still fire - never more than the ship's pool has left (a
+        //defensive block bigger than its own cutter leaves the per-cutter counts overstating it).
+        getShipRemainingDice(shooter: Ship, target: Ship) {
+            let eligible = this.getEligibleCutters(shooter, target);
+            let total = 0;
+            for (let i = 0; i < eligible.length; i++) total += eligible[i].getRemainingDice();
+            return Math.min(total, this.getShipPoolRemaining());
+        }
+
+        /* --------------------------------------------------------------------------
+         * initializationUpdate
+         * ------------------------------------------------------------------------ */
+        override initializationUpdate() {
+            this.defaultShots = 0;
+            if (this.maxDice === undefined || this.maxDice === null) this.maxDice = 10;
+
+            let sustained     = this.isSustainedThisTurn();
+            let isPrimary     = this.isSustainedPrimary(); // also sets this.autoHit
+            let isSubordinate = sustained && !isPrimary;
+
+            // Subordinate cutters are stowed so the UI shows them as grayed out.
+            this.stowed = isSubordinate;
+
+            // System data window
+            if (isPrimary) {
+                let targetId = Object.keys(this.sustainedTarget)[0];
+                let tgt      = window.gamedata.getShip(targetId);
+                this.data["Current Target"] = tgt ? tgt.name : "Ship #" + targetId;
+                this.data["Status"] = "Sustained — Primary" + (this.overloadshots > 0 ? " (S" + this.overloadshots + ")" : "");
+            } else if (isSubordinate) {
+                this.data["Status"] = "Sustained — Subordinate (unavailable)";
+                delete this.data["Current Target"];
+            } else if (sustained) {
+                this.data["Status"] = "Sustained (Pending)";
+                delete this.data["Current Target"];
+            } else {
+                delete this.data["Status"];
+                delete this.data["Current Target"];
+            }
+
+            //Both figures are the SHIP's - its cutters share one pool (see getShipPoolRemaining).
+            delete this.data["Dice Remaining"];
+            let poolLeft = this.getShipPoolRemaining();
+            if (!sustained && window.gamedata.gamephase == 3 && poolLeft > 0 || this.fireOrders.length > 0) {
+                this.data["Ship Dice Remaining"] = poolLeft;
+            } else {
+                delete this.data["Ship Dice Remaining"];
+            }
+
+            let defensiveDice = (window.gamedata.gamephase == 3) ? this.getDefensiveDice() : 0;
+            if (defensiveDice > 0) {
+                this.data["Ship Defensive Dice"] = defensiveDice;
+            } else {
+                delete this.data["Ship Defensive Dice"];
+            }
+
+            if (this.overloadshots > 0) {
+                this.outputDisplay = "S" + this.overloadshots;
+            } else {
+                this.outputDisplay = "1/1";
+            }
+
+            return this;
+        }
+
+        /* --------------------------------------------------------------------------
+         * Firing — Normal mode (1) and Sustained continuation
+         * ------------------------------------------------------------------------ */
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
+            if (this.handlingInput) { this.handlingInput = false; return []; }
+
+            // Continuation turn — primary cutter auto-commits sustained shot
+            if (this.isSustainedPrimary()) {
+                this.continueSustainedShot(shooter, target);
+                return [];
+            }
+
+            // Block subordinate cutters during sustained sequence
+            if (this.isSustainedThisTurn()) {
+                (confirm as Any).warning("This cutter is committed to sustained mode and cannot fire independently. Use the primary cutter to continue or end the sustained shot.");
+                return [];
+            }
+
+            // Block if a sustained shot is already committed this turn
+            for (const sys of valuesOf(shooter.systems)) {
                 if (!(sys instanceof HyperplasmaCutter) || sys.destroyed) continue;
-                if (sys === this) continue;
-                if (sys.sustainedTarget && Object.keys(sys.sustainedTarget).length > 0) return true;
-                if (sys.overloadshots > 0) return true;
-                for (let j = 0; j < sys.fireOrders.length; j++) {
-                    let fo = sys.fireOrders[j];
-                    if (fo.notes && fo.notes.indexOf('HPC-Sustained') >= 0 &&
-                        (typeof window.gamedata === 'undefined' || fo.turn == window.gamedata.turn)) return true;
+                for (const fo of items(sys.fireOrders)) {
+                    if (fo.turn == window.gamedata.turn && fo.notes && fo.notes.indexOf('HPC-Sustained') >= 0) {
+                        (confirm as Any).warning("A sustained shot is already committed. No further fire orders can be declared this turn.");
+                        return [];
+                    }
                 }
             }
-        }
-        return false;
-    };
 
-    /* --------------------------------------------------------------------------
-     * Pool helpers
-     * ------------------------------------------------------------------------ */
-
-    HyperplasmaCutter.prototype.getEligibleCutters = function (shooter: Ship, target: Ship) {
-        let cutters = [];
-        for (const sys of valuesOf(shooter.systems)) {
-            if (!(sys instanceof HyperplasmaCutter)) continue;
-            if (sys.destroyed) continue;
-            if (target && !(legacyBareGlobal('weaponManager') as Any).isOnWeaponArc(shooter, target, sys)) continue;
-            cutters.push(sys);
-        }
-        cutters.sort(function (a, b) { return parseInt(a.id, 10) - parseInt(b.id, 10); });
-        return cutters;
-    };
-
-    //A manual 'intercept' order carries its own die in ->shots (one per click), so it is spent from
-    //the pool exactly like an offensive shot or a defensive block.
-    HyperplasmaCutter.prototype.getRemainingDice = function () {
-        let max  = (this.maxDice !== undefined) ? this.maxDice : 10;
-        let used = 0;
-        let currentTurn = (typeof window.gamedata !== 'undefined') ? window.gamedata.turn : -1;
-        for (let i = 0; i < this.fireOrders.length; i++) {
-            let fo = this.fireOrders[i];
-            if ((fo.type === 'normal' || fo.type === 'selfIntercept' || fo.type === 'intercept') &&
-                (currentTurn === -1 || fo.turn == currentTurn)) {
-                used += fo.shots || 0;
+            // Sustained mode (first turn) routes to declareSustainedShot
+            if (this.firingMode == 2) {
+                this.declareSustainedShot(shooter, target);
+                return [];
             }
-        }
-        return Math.max(0, max - used);
-    };
 
-    //The cutters sharing this one's pool: every intact cutter on the ship (itself at least).
-    HyperplasmaCutter.prototype.getPoolCutters = function () {
-        let cutters = this.ship ? this.getEligibleCutters(this.ship, null) : [];
-        return cutters.length > 0 ? cutters : [this];
-    };
+            // Normal mode — allocate dice
+            let eligible = this.getEligibleCutters(shooter, target);
+            if (eligible.length === 0) return [];
 
-    /* ⭐ THE SHIP'S ONE POOL (user, 2026-10-09: "the shots from the 3 Cutters ... should share their pool of
-       dice, even for intercept"). Every cutter's dice, less what has actually been spent this turn by ANY of
-       them - offence, defensive blocks and manual intercepts alike.
-       Counted EXACTLY, never by summing getRemainingDice: an offensive primary order carries the WHOLE shot's
-       dice while each contributing sibling also carries an 'HPC-subordinate' copy of its share (skipped here),
-       and a defensive block may hold more dice than its own cutter has - which the per-cutter clamp in
-       getRemainingDice cannot see. Mirrored server-side by hyperplasmaCutter::getDefensiveDiceSequence. */
-    HyperplasmaCutter.prototype.getShipPoolRemaining = function () {
-        let cutters = this.getPoolCutters();
-        let max = 0;
-        let used = 0;
-        for (let c = 0; c < cutters.length; c++) {
-            let cutter = cutters[c];
-            max += (cutter.maxDice !== undefined && cutter.maxDice !== null) ? cutter.maxDice : 10;
-            for (let i = 0; i < cutter.fireOrders.length; i++) {
-                let fo = cutter.fireOrders[i];
-                if (fo.turn != window.gamedata.turn) continue;
-                if (fo.type !== 'normal' && fo.type !== 'selfIntercept' && fo.type !== 'intercept') continue;
-                if (fo.type === 'normal' && fo.notes && fo.notes.indexOf('HPC-subordinate') >= 0) continue;
-                used += fo.shots || 0;
+            for (let i = 0; i < eligible.length; i++) {
+                if (eligible[i] !== this) eligible[i].handlingInput = true;
             }
-        }
-        return Math.max(0, max - used);
-    };
 
-    //Dice the SHIP has put on defence this turn - every cutter's blocks and manual orders together.
-    HyperplasmaCutter.prototype.getDefensiveDice = function () {
-        let cutters = this.getPoolCutters();
-        let dice = 0;
-        for (let c = 0; c < cutters.length; c++) {
-            for (let i = 0; i < cutters[c].fireOrders.length; i++) {
-                let fo = cutters[c].fireOrders[i];
-                if (fo.turn != window.gamedata.turn) continue;
-                if (fo.type === 'selfIntercept' || fo.type === 'intercept') dice += fo.shots || 0;
+            let totalDice = this.getShipRemainingDice(shooter, target);
+            if (totalDice <= 0) {
+                (confirm as Any).error("No dice remaining for this target.");
+                return [];
             }
-        }
-        return dice;
-    };
 
-    //Dice the cutters that can reach `target` may still fire - never more than the ship's pool has left (a
-    //defensive block bigger than its own cutter leaves the per-cutter counts overstating it).
-    HyperplasmaCutter.prototype.getShipRemainingDice = function (shooter: Ship, target: Ship) {
-        let eligible = this.getEligibleCutters(shooter, target);
-        let total = 0;
-        for (let i = 0; i < eligible.length; i++) total += eligible[i].getRemainingDice();
-        return Math.min(total, this.getShipPoolRemaining());
-    };
+            let chance = window.weaponManager.calculateHitChange(shooter, target, this, -1).hitChance;
+            if (chance < 1) return [];
 
-    /* --------------------------------------------------------------------------
-     * initializationUpdate
-     * ------------------------------------------------------------------------ */
-    HyperplasmaCutter.prototype.initializationUpdate = function () {
-        this.defaultShots = 0;
-        if (this.maxDice === undefined || this.maxDice === null) this.maxDice = 10;
+            (confirm as Any).askForMultipleValues(
+                "Allocate d10s to this target (" + totalDice + " remaining in arc)",
+                [{
+                    id:    'dice',
+                    label: 'Dice to allocate',
+                    max:   totalDice,
+                    min:   1,
+                    value: totalDice
+                }],
+                function (results: Any) {
+                    let dice = parseInt(results['dice'], 10);
+                    if (isNaN(dice) || dice < 1) return;
+                    dice = Math.min(dice, totalDice);
 
-        let sustained     = this.isSustainedThisTurn();
-        let isPrimary     = this.isSustainedPrimary(); // also sets this.autoHit
-        let isSubordinate = sustained && !isPrimary;
+                    let remaining    = dice;
+                    let firedWeapons = [];
 
-        // Subordinate cutters are stowed so the UI shows them as grayed out.
-        this.stowed = isSubordinate;
+                    for (let i = 0; i < eligible.length; i++) {
+                        let cutter     = eligible[i];
+                        let cutterDice = Math.min(cutter.getRemainingDice(), remaining);
+                        if (cutterDice <= 0) continue;
 
-        // System data window
-        if (isPrimary) {
-            let targetId = Object.keys(this.sustainedTarget)[0];
-            let tgt      = window.gamedata.getShip(targetId);
-            this.data["Current Target"] = tgt ? tgt.name : "Ship #" + targetId;
-            this.data["Status"] = "Sustained — Primary" + (this.overloadshots > 0 ? " (S" + this.overloadshots + ")" : "");
-        } else if (isSubordinate) {
-            this.data["Status"] = "Sustained — Subordinate (unavailable)";
-            delete this.data["Current Target"];
-        } else if (sustained) {
-            this.data["Status"] = "Sustained (Pending)";
-            delete this.data["Current Target"];
-        } else {
-            delete this.data["Status"];
-            delete this.data["Current Target"];
-        }
+                        let isPrimary = (firedWeapons.length === 0);
+                        let fireid    = shooter.id + "_" + cutter.id + "_" + (cutter.fireOrders.length + 1);
+                        let fire = {
+                            id:          fireid,
+                            type:        'normal',
+                            shooterid:   shooter.id,
+                            targetid:    target.id,
+                            weaponid:    cutter.id,
+                            calledid:    -1,
+                            turn:        window.gamedata.turn,
+                            firingMode:  cutter.firingMode,
+                            shots:       isPrimary ? dice : cutterDice,
+                            x:           "null",
+                            y:           "null",
+                            damageclass: isPrimary ? 'Sweeping' : 'HPC-subordinate',
+                            chance:      chance,
+                            hitmod:      0,
+                            notes:       isPrimary ? '' : 'HPC-subordinate',
+                            addToDB:     true
+                        };
 
-        //Both figures are the SHIP's - its cutters share one pool (see getShipPoolRemaining).
-        delete this.data["Dice Remaining"];
-        let poolLeft = this.getShipPoolRemaining();
-        if (!sustained && window.gamedata.gamephase == 3 && poolLeft > 0 || this.fireOrders.length > 0) {
-            this.data["Ship Dice Remaining"] = poolLeft;
-        } else {
-            delete this.data["Ship Dice Remaining"];
-        }
+                        cutter.fireOrders.push(fire);
+                        remaining -= cutterDice;
+                        firedWeapons.push(cutter);
 
-        let defensiveDice = (window.gamedata.gamephase == 3) ? this.getDefensiveDice() : 0;
-        if (defensiveDice > 0) {
-            this.data["Ship Defensive Dice"] = defensiveDice;
-        } else {
-            delete this.data["Ship Defensive Dice"];
-        }
+                        (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: shooter, system: cutter });
+                        if (cutter.checkFinished()) (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(shooter, cutter);
+                        if (remaining <= 0) break;
+                    }
 
-        if (this.overloadshots > 0) {
-            this.outputDisplay = "S" + this.overloadshots;
-        } else {
-            this.outputDisplay = "1/1";
-        }
+                    if (firedWeapons.length > 0) {
+                        (legacyBareGlobal('webglScene') as Any).customEvent('ShipTargeted', {
+                            shooter: shooter,
+                            target:  target,
+                            weapons: [firedWeapons[0]]
+                        });
+                    }
+                },
+                { cssClass: 'hpcConfirm' } //the cutter's green - the default purple is the Molecular Slicer's
+            );
 
-        return this;
-    };
-
-    /* --------------------------------------------------------------------------
-     * Firing — Normal mode (1) and Sustained continuation
-     * ------------------------------------------------------------------------ */
-    HyperplasmaCutter.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
-        if (this.handlingInput) { this.handlingInput = false; return []; }
-
-        // Continuation turn — primary cutter auto-commits sustained shot
-        if (this.isSustainedPrimary()) {
-            this.continueSustainedShot(shooter, target);
             return [];
         }
 
-        // Block subordinate cutters during sustained sequence
-        if (this.isSustainedThisTurn()) {
-            (confirm as Any).warning("This cutter is committed to sustained mode and cannot fire independently. Use the primary cutter to continue or end the sustained shot.");
-            return [];
-        }
+        /* --------------------------------------------------------------------------
+         * Sustained mode — first turn
+         * ------------------------------------------------------------------------ */
+        declareSustainedShot(shooter: Ship, target: Ship) {
+            let all: Any[] = []; // HyperplasmaCutters (their class fields)
+            for (const sys of valuesOf(shooter.systems)) {
+                if (sys instanceof HyperplasmaCutter && !sys.destroyed) all.push(sys);
+            }
 
-        // Block if a sustained shot is already committed this turn
-        for (const sys of valuesOf(shooter.systems)) {
-            if (!(sys instanceof HyperplasmaCutter) || sys.destroyed) continue;
-            for (const fo of items(sys.fireOrders)) {
-                if (fo.turn == window.gamedata.turn && fo.notes && fo.notes.indexOf('HPC-Sustained') >= 0) {
-                    (confirm as Any).warning("A sustained shot is already committed. No further fire orders can be declared this turn.");
-                    return [];
+            let primary = all[0];
+            for (let i = 1; i < all.length; i++) {
+                if (parseInt(all[i].id, 10) < parseInt(primary.id, 10)) primary = all[i];
+            }
+
+            if (primary.overloadturns > 0 && primary.overloadshots <= 0) {
+                (confirm as Any).warning("The Hyperplasma Cutter array is cooling down and cannot fire this turn.");
+                return;
+            }
+
+            let poolSize = 0;
+            for (let i = 0; i < all.length; i++) poolSize += all[i].getRemainingDice();
+
+            let calledid = -1;
+            let chance   = window.weaponManager.calculateHitChange(shooter, target, primary, calledid).hitChance;
+            if (chance < 1) return;
+
+            for (let i in all) (legacyBareGlobal('weaponManager') as Any).removeFiringOrder(shooter, all[i]);
+
+            for (let i = 0; i < all.length; i++) {
+                if (all[i] !== primary) {
+                    all[i].handlingInput = true;
+                    (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(shooter, all[i]);
                 }
             }
+
+            let fireid = shooter.id + "_" + primary.id + "_" + (primary.fireOrders.length + 1);
+            let fire = {
+                id:         fireid,
+                type:       'normal',
+                shooterid:  shooter.id,
+                targetid:   target.id,
+                weaponid:   primary.id,
+                calledid:   calledid,
+                turn:       window.gamedata.turn,
+                firingMode: 2,
+                shots:      poolSize,
+                x:          "null",
+                y:          "null",
+                damageclass:'Sweeping',
+                chance:     chance,
+                hitmod:     0,
+                notes:      "HPC-Sustained",
+                addToDB:    true
+            };
+            primary.fireOrders.push(fire);
+
+            (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: shooter, system: primary });
+            (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(shooter, primary);
+            (legacyBareGlobal('webglScene') as Any).customEvent('ShipTargeted', { shooter: shooter, target: target, weapons: [primary] });
         }
 
-        // Sustained mode (first turn) routes to declareSustainedShot
-        if (this.firingMode == 2) {
-            this.declareSustainedShot(shooter, target);
-            return [];
-        }
-
-        // Normal mode — allocate dice
-        let eligible = this.getEligibleCutters(shooter, target);
-        if (eligible.length === 0) return [];
-
-        for (let i = 0; i < eligible.length; i++) {
-            if (eligible[i] !== this) eligible[i].handlingInput = true;
-        }
-
-        let totalDice = this.getShipRemainingDice(shooter, target);
-        if (totalDice <= 0) {
-            (confirm as Any).error("No dice remaining for this target.");
-            return [];
-        }
-
-        let chance = window.weaponManager.calculateHitChange(shooter, target, this, -1).hitChance;
-        if (chance < 1) return [];
-
-        (confirm as Any).askForMultipleValues(
-            "Allocate d10s to this target (" + totalDice + " remaining in arc)",
-            [{
-                id:    'dice',
-                label: 'Dice to allocate',
-                max:   totalDice,
-                min:   1,
-                value: totalDice
-            }],
-            function (results: Any) {
-                let dice = parseInt(results['dice'], 10);
-                if (isNaN(dice) || dice < 1) return;
-                dice = Math.min(dice, totalDice);
-
-                let remaining    = dice;
-                let firedWeapons = [];
-
-                for (let i = 0; i < eligible.length; i++) {
-                    let cutter     = eligible[i];
-                    let cutterDice = Math.min(cutter.getRemainingDice(), remaining);
-                    if (cutterDice <= 0) continue;
-
-                    let isPrimary = (firedWeapons.length === 0);
-                    let fireid    = shooter.id + "_" + cutter.id + "_" + (cutter.fireOrders.length + 1);
-                    let fire = {
-                        id:          fireid,
-                        type:        'normal',
-                        shooterid:   shooter.id,
-                        targetid:    target.id,
-                        weaponid:    cutter.id,
-                        calledid:    -1,
-                        turn:        window.gamedata.turn,
-                        firingMode:  cutter.firingMode,
-                        shots:       isPrimary ? dice : cutterDice,
-                        x:           "null",
-                        y:           "null",
-                        damageclass: isPrimary ? 'Sweeping' : 'HPC-subordinate',
-                        chance:      chance,
-                        hitmod:      0,
-                        notes:       isPrimary ? '' : 'HPC-subordinate',
-                        addToDB:     true
-                    };
-
-                    cutter.fireOrders.push(fire);
-                    remaining -= cutterDice;
-                    firedWeapons.push(cutter);
-
-                    (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: shooter, system: cutter });
-                    if (cutter.checkFinished()) (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(shooter, cutter);
-                    if (remaining <= 0) break;
-                }
-
-                if (firedWeapons.length > 0) {
-                    (legacyBareGlobal('webglScene') as Any).customEvent('ShipTargeted', {
-                        shooter: shooter,
-                        target:  target,
-                        weapons: [firedWeapons[0]]
-                    });
-                }
-            },
-            { cssClass: 'hpcConfirm' } //the cutter's green - the default purple is the Molecular Slicer's
-        );
-
-        return [];
-    };
-
-    /* --------------------------------------------------------------------------
-     * Sustained mode — first turn
-     * ------------------------------------------------------------------------ */
-    HyperplasmaCutter.prototype.declareSustainedShot = function (shooter: Ship, target: Ship) {
-        let all: Any[] = []; // HyperplasmaCutters (their class fields)
-        for (const sys of valuesOf(shooter.systems)) {
-            if (sys instanceof HyperplasmaCutter && !sys.destroyed) all.push(sys);
-        }
-
-        let primary = all[0];
-        for (let i = 1; i < all.length; i++) {
-            if (parseInt(all[i].id, 10) < parseInt(primary.id, 10)) primary = all[i];
-        }
-
-        if (primary.overloadturns > 0 && primary.overloadshots <= 0) {
-            (confirm as Any).warning("The Hyperplasma Cutter array is cooling down and cannot fire this turn.");
-            return;
-        }
-
-        let poolSize = 0;
-        for (let i = 0; i < all.length; i++) poolSize += all[i].getRemainingDice();
-
-        let calledid = -1;
-        let chance   = window.weaponManager.calculateHitChange(shooter, target, primary, calledid).hitChance;
-        if (chance < 1) return;
-
-        for (let i in all) (legacyBareGlobal('weaponManager') as Any).removeFiringOrder(shooter, all[i]);
-
-        for (let i = 0; i < all.length; i++) {
-            if (all[i] !== primary) {
-                all[i].handlingInput = true;
-                (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(shooter, all[i]);
+        /* --------------------------------------------------------------------------
+         * Sustained mode — continuation turns (N+1 and N+2)
+         * No dialog — auto-commits all dice to the same target.
+         * autoHit is set before calculateHitChange so the fire order list shows 100%.
+         * chance is hardcoded to 100 on the fire order for the same reason.
+         * ------------------------------------------------------------------------ */
+        continueSustainedShot(shooter: Ship, target: Ship) {
+            let sustainedTargetId = Object.keys(this.sustainedTarget)[0];
+            if (String(target.id) !== String(sustainedTargetId)) {
+                (confirm as Any).warning("In sustained mode you must fire at the same target as the previous turn: " +
+                    (window.gamedata.getShip(sustainedTargetId) ? window.gamedata.getShip(sustainedTargetId).name : "Ship #" + sustainedTargetId));
+                return;
             }
-        }
 
-        let fireid = shooter.id + "_" + primary.id + "_" + (primary.fireOrders.length + 1);
-        let fire = {
-            id:         fireid,
-            type:       'normal',
-            shooterid:  shooter.id,
-            targetid:   target.id,
-            weaponid:   primary.id,
-            calledid:   calledid,
-            turn:       window.gamedata.turn,
-            firingMode: 2,
-            shots:      poolSize,
-            x:          "null",
-            y:          "null",
-            damageclass:'Sweeping',
-            chance:     chance,
-            hitmod:     0,
-            notes:      "HPC-Sustained",
-            addToDB:    true
-        };
-        primary.fireOrders.push(fire);
+            let all: Any[] = []; // HyperplasmaCutters (their class fields)
+            for (const sys of valuesOf(shooter.systems)) {
+                if (sys instanceof HyperplasmaCutter && !sys.destroyed) all.push(sys);
+            }
+            let poolSize = 0;
+            for (let i = 0; i < all.length; i++) poolSize += (all[i].maxDice || 10);
 
-        (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: shooter, system: primary });
-        (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(shooter, primary);
-        (legacyBareGlobal('webglScene') as Any).customEvent('ShipTargeted', { shooter: shooter, target: target, weapons: [primary] });
-    };
+            // Set autoHit before calculateHitChange so the confirmation display shows 100%
+            this.autoHit = true;
 
-    /* --------------------------------------------------------------------------
-     * Sustained mode — continuation turns (N+1 and N+2)
-     * No dialog — auto-commits all dice to the same target.
-     * autoHit is set before calculateHitChange so the fire order list shows 100%.
-     * chance is hardcoded to 100 on the fire order for the same reason.
-     * ------------------------------------------------------------------------ */
-    HyperplasmaCutter.prototype.continueSustainedShot = function (shooter: Ship, target: Ship) {
-        let sustainedTargetId = Object.keys(this.sustainedTarget)[0];
-        if (String(target.id) !== String(sustainedTargetId)) {
-            (confirm as Any).warning("In sustained mode you must fire at the same target as the previous turn: " +
-                (window.gamedata.getShip(sustainedTargetId) ? window.gamedata.getShip(sustainedTargetId).name : "Ship #" + sustainedTargetId));
-            return;
-        }
+            (legacyBareGlobal('weaponManager') as Any).removeFiringOrder(shooter, this);
 
-        let all: Any[] = []; // HyperplasmaCutters (their class fields)
-        for (const sys of valuesOf(shooter.systems)) {
-            if (sys instanceof HyperplasmaCutter && !sys.destroyed) all.push(sys);
-        }
-        let poolSize = 0;
-        for (let i = 0; i < all.length; i++) poolSize += (all[i].maxDice || 10);
-
-        // Set autoHit before calculateHitChange so the confirmation display shows 100%
-        this.autoHit = true;
-
-        (legacyBareGlobal('weaponManager') as Any).removeFiringOrder(shooter, this);
-
-        let fireid = shooter.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
-        let fire = {
-            id:         fireid,
-            type:       'normal',
-            shooterid:  shooter.id,
-            targetid:   target.id,
-            weaponid:   this.id,
-            calledid:   -1,
-            turn:       window.gamedata.turn,
-            firingMode: 2,
-            shots:      poolSize,
-            x:          "null",
-            y:          "null",
-            damageclass:'Sweeping',
-            chance:     100,
-            hitmod:     0,
-            notes:      "HPC-Sustained",
-            addToDB:    true
-        };
-        this.fireOrders.push(fire);
-
-        (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: shooter, system: this });
-        (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(shooter, this);
-        (legacyBareGlobal('webglScene') as Any).customEvent('ShipTargeted', { shooter: shooter, target: target, weapons: [this] });
-    };
-
-    /* --------------------------------------------------------------------------
-     * Defensive — Commit to interception (TRIAD_ADVANCED_FEATURES_PLAN.md §2, §9, rulings H1/H3/H4)
-     * (confirm as Any).hyperplasmaIntercept: ONE ROW PER INTERCEPT SHOT, each its own number of
-     * dice - one 9-dice shot, a 5-dice shot and a 3-dice shot, or any mix the pool allows.
-     * Each shot is a BLOCK worth -5% per die against ONE incoming shot, which the
-     * automation picks at resolution ("9 dice could be a single 45% intercept, or three
-     * 15% intercepts").
-     * The rows draw on the whole ship's pool (H3: the cutters share their dice, even for
-     * intercept - a Triumviron can put all 30 on defence from any one cutter). The blocks
-     * go on the cutter defence was opened from, because a block is spent with ITS
-     * cutter's arc. Every Triumviron cutter shares one arc; on a hull whose cutters look
-     * different ways (the Fiend), open defence from the one facing the threat.
-     * Blocked entirely when sustained mode is active.
-     * ------------------------------------------------------------------------ */
-    HyperplasmaCutter.prototype.checkSelfInterceptSystem = function () {
-        if (this.isSustainedThisTurn()) return false;
-        return this.getShipPoolRemaining() > 0;
-    };
-
-    HyperplasmaCutter.prototype.doMultipleSelfIntercept = function (ship: Ship) {
-        if (this.isSustainedThisTurn()) {
-            (confirm as Any).warning("Defensive intercept is not available while in sustained mode.");
-            return;
-        }
-
-        for (let q = 0; q < window.hpcSelfInterceptQueue.length; q++) {
-            if (window.hpcSelfInterceptQueue[q].weapon === this) return;
-        }
-        window.hpcSelfInterceptQueue.push({ ship: ship, weapon: this });
-
-        if (window.hpcSelfInterceptTimer !== null) return;
-        window.hpcSelfInterceptTimer = window.setTimeout(openHpcSelfInterceptDialog, 0);
-    };
-
-    function openHpcSelfInterceptDialog() {
-        window.hpcSelfInterceptTimer = null;
-        let queued = window.hpcSelfInterceptQueue;
-        window.hpcSelfInterceptQueue = [];
-        if (queued.length === 0) return;
-
-        //A single click queues only the cutter clicked; a right-click queues every cutter of the ship, and then the
-        //lowest id leads. Either way it is ONE ship - the selected one - and its one pool is what the dialog offers;
-        //the shots go on that ship's first queued cutter.
-        queued.sort(function (a: Any, b: Any) { return parseInt(a.weapon.id, 10) - parseInt(b.weapon.id, 10); });
-        let entry = queued[0];
-        let poolDice = entry.weapon.getShipPoolRemaining();
-
-        if (poolDice <= 0) {
-            (confirm as Any).error("No dice remaining for defensive fire.");
-            return;
-        }
-
-        (confirm as Any).hyperplasmaIntercept(entry.ship.name, poolDice, function (blocks: Any) {
-            entry.weapon.addSelfInterceptOrders(entry.ship, blocks);
-        });
-    }
-
-    /* One BLOCK per intercept shot, `blocks` holding each one's dice - [9, 5, 3]: a selfIntercept order marked
-       'HPC-intercept' carrying its dice in ->shots, which hyperplasmaCutter::getInterceptionMod prices at dice x 5%
-       against one shot. A block may hold more dice than its own cutter has - the dice come out of the SHIP's pool (H3).
-       Re-checked against the pool in row order, so a stale dialog can never overspend it: a block the pool can no
-       longer pay for is skipped.
-       Unshifted, as defensive orders always have been on this weapon - last-first, so the ship window lists them in
-       the dialog's order. That order does not decide anything: the server spends a cutter's blocks LARGEST FIRST
-       (hyperplasmaCutter::getOwnDefensiveDice), each on the shot it is worth most against. */
-    HyperplasmaCutter.prototype.addSelfInterceptOrders = function (ship: Ship, blocks: Any) {
-        let left = this.getShipPoolRemaining();
-        let accepted = [];
-        for (let s = 0; s < blocks.length; s++) {
-            let dice = parseInt(blocks[s], 10);
-            if (isNaN(dice) || dice < 1 || dice > left) continue;
-            accepted.push(dice);
-            left -= dice;
-        }
-
-        for (let b = accepted.length - 1; b >= 0; b--) {
-            let dicePerShot = accepted[b];
-            this.fireOrders.unshift({
-                id:         ship.id + '_' + this.id + '_intercept_' + (this.fireOrders.length + 1),
-                type:       'selfIntercept',
-                shooterid:  ship.id,
-                targetid:   ship.id,
+            let fireid = shooter.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
+            let fire = {
+                id:         fireid,
+                type:       'normal',
+                shooterid:  shooter.id,
+                targetid:   target.id,
                 weaponid:   this.id,
                 calledid:   -1,
                 turn:       window.gamedata.turn,
-                firingMode: this.firingMode,
-                shots:      dicePerShot,
-                x:          'null',
-                y:          'null',
-                addToDB:    true,
-                damageclass:'plasma',
-                notes:      'HPC-intercept'
-            });
+                firingMode: 2,
+                shots:      poolSize,
+                x:          "null",
+                y:          "null",
+                damageclass:'Sweeping',
+                chance:     100,
+                hitmod:     0,
+                notes:      "HPC-Sustained",
+                addToDB:    true
+            };
+            this.fireOrders.push(fire);
+
+            (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: shooter, system: this });
+            (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(shooter, this);
+            (legacyBareGlobal('webglScene') as Any).customEvent('ShipTargeted', { shooter: shooter, target: target, weapons: [this] });
         }
 
-        (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
-        if (this.checkFinished()) (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(ship, this);
-    };
+        /* --------------------------------------------------------------------------
+         * Defensive — Commit to interception (TRIAD_ADVANCED_FEATURES_PLAN.md §2, §9, rulings H1/H3/H4)
+         * (confirm as Any).hyperplasmaIntercept: ONE ROW PER INTERCEPT SHOT, each its own number of
+         * dice - one 9-dice shot, a 5-dice shot and a 3-dice shot, or any mix the pool allows.
+         * Each shot is a BLOCK worth -5% per die against ONE incoming shot, which the
+         * automation picks at resolution ("9 dice could be a single 45% intercept, or three
+         * 15% intercepts").
+         * The rows draw on the whole ship's pool (H3: the cutters share their dice, even for
+         * intercept - a Triumviron can put all 30 on defence from any one cutter). The blocks
+         * go on the cutter defence was opened from, because a block is spent with ITS
+         * cutter's arc. Every Triumviron cutter shares one arc; on a hull whose cutters look
+         * different ways (the Fiend), open defence from the one facing the threat.
+         * Blocked entirely when sustained mode is active.
+         * ------------------------------------------------------------------------ */
+        override checkSelfInterceptSystem() {
+            if (this.isSustainedThisTurn()) return false;
+            return this.getShipPoolRemaining() > 0;
+        }
 
+        override doMultipleSelfIntercept(ship: Ship) {
+            if (this.isSustainedThisTurn()) {
+                (confirm as Any).warning("Defensive intercept is not available while in sustained mode.");
+                return;
+            }
+
+            for (let q = 0; q < window.hpcSelfInterceptQueue.length; q++) {
+                if (window.hpcSelfInterceptQueue[q].weapon === this) return;
+            }
+            window.hpcSelfInterceptQueue.push({ ship: ship, weapon: this });
+
+            if (window.hpcSelfInterceptTimer !== null) return;
+            window.hpcSelfInterceptTimer = window.setTimeout(openHpcSelfInterceptDialog, 0);
+        }
+
+        /* One BLOCK per intercept shot, `blocks` holding each one's dice - [9, 5, 3]: a selfIntercept order marked
+           'HPC-intercept' carrying its dice in ->shots, which hyperplasmaCutter::getInterceptionMod prices at dice x 5%
+           against one shot. A block may hold more dice than its own cutter has - the dice come out of the SHIP's pool (H3).
+           Re-checked against the pool in row order, so a stale dialog can never overspend it: a block the pool can no
+           longer pay for is skipped.
+           Unshifted, as defensive orders always have been on this weapon - last-first, so the ship window lists them in
+           the dialog's order. That order does not decide anything: the server spends a cutter's blocks LARGEST FIRST
+           (hyperplasmaCutter::getOwnDefensiveDice), each on the shot it is worth most against. */
+        addSelfInterceptOrders(ship: Ship, blocks: Any) {
+            let left = this.getShipPoolRemaining();
+            let accepted = [];
+            for (let s = 0; s < blocks.length; s++) {
+                let dice = parseInt(blocks[s], 10);
+                if (isNaN(dice) || dice < 1 || dice > left) continue;
+                accepted.push(dice);
+                left -= dice;
+            }
+
+            for (let b = accepted.length - 1; b >= 0; b--) {
+                let dicePerShot = accepted[b];
+                this.fireOrders.unshift({
+                    id:         ship.id + '_' + this.id + '_intercept_' + (this.fireOrders.length + 1),
+                    type:       'selfIntercept',
+                    shooterid:  ship.id,
+                    targetid:   ship.id,
+                    weaponid:   this.id,
+                    calledid:   -1,
+                    turn:       window.gamedata.turn,
+                    firingMode: this.firingMode,
+                    shots:      dicePerShot,
+                    x:          'null',
+                    y:          'null',
+                    addToDB:    true,
+                    damageclass:'plasma',
+                    notes:      'HPC-intercept'
+                });
+            }
+
+            (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+            if (this.checkFinished()) (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(ship, this);
+        }
+
+        override getInterceptPoolKey(ship: Ship) {
+            return 'HyperplasmaCutter_' + ship.id;
+        }
+
+        override canDeclareManualIntercept(ship: Ship) {
+            if (this.intercept < 1) return false;
+            if (this.isSustainedThisTurn()) return false; //sustained fire blocks defensive fire
+            return this.getShipPoolRemaining() > 0;
+        }
+
+        override declareManualIntercept(ship: Ship, ball: IncomingBallistic, mode: Any) {
+            if (!this.canDeclareManualIntercept(ship)) return 0;
+
+            this.fireOrders.push({
+                id: ship.id + "_" + this.id + "_" + (this.fireOrders.length + 1),
+                type: 'intercept',
+                shooterid: ship.id,
+                //An intercept order's targetid is the id of the FIRE ORDER it is stopping.
+                targetid: ball.fireOrder.id,
+                weaponid: this.id,
+                calledid: -1,
+                turn: window.gamedata.turn,
+                firingMode: mode,
+                shots: 1, //ONE die per click - the row's hit chance drops 5% each time
+                x: "null",
+                y: "null",
+                damageclass: 'plasma',
+                notes: 'HPC-intercept' //how the server tells a manual cutter order from an automated one
+            });
+
+            //That was the pool's last die: the caller unselects this cutter, so take its selected siblings with it -
+            //they have nothing left to give either.
+            if (this.getShipPoolRemaining() <= 0) {
+                let self = this;
+                window.gamedata.selectedSystems.slice().forEach(function (sys: Any) {
+                    if (sys !== self && sys instanceof HyperplasmaCutter && sys.ship === ship) (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(ship, sys);
+                });
+            }
+
+            (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+            return 1;
+        }
+
+        /* --------------------------------------------------------------------------
+         * The INCOMING list (ShipTooltipBallisticsMenu - user request 2026-10-09)
+         * A ship's cutters are ONE weapon, so their shots are listed as one: every
+         * cutter's shot reads "Hyperplasma Cutter", the hull's A/B/C dropped
+         * (stripPairingSuffix), and shots alike in everything else group into one row -
+         * "2x Hyperplasma Cutter (Normal)". The row also says the dice its shots carry,
+         * as the Molecular Slicer's does: "(15d10)". Only while they are unresolved - a
+         * primary order carries its whole shot's dice in ->shots until
+         * hyperplasmaCutter::beforeFiringOrderResolution moves them to ->damageDice and
+         * leaves 1 (subordinate orders never reach the list: getAllBallisticsAgainst
+         * takes 'Sweeping' orders only).
+         * ------------------------------------------------------------------------ */
+        override getIncomingDisplayName() {
+            return (legacyBareGlobal('weaponManager') as Any).stripPairingSuffix(this.displayName);
+        }
+
+        override getIncomingDiceText(fireOrders: Any) {
+            let dice = 0;
+            for (let i = 0; i < fireOrders.length; i++) {
+                if ((legacyBareGlobal('weaponManager') as Any).isResolvedFireOrder(fireOrders[i])) return '';
+                dice += parseInt(fireOrders[i].shots, 10) || 0;
+            }
+            return dice > 0 ? dice + 'd10' : '';
+        }
+
+        /* --------------------------------------------------------------------------
+         * Misc
+         * ------------------------------------------------------------------------ */
+        //Finished when the SHIP's pool is spent: any cutter can still fire or defend with a sibling's dice.
+        override checkFinished() {
+            if (this.isSustainedThisTurn()) return true;
+            return this.getShipPoolRemaining() <= 0;
+        }
+    }
+    (HyperplasmaCutter.prototype as Any).defensiveType = null;
+    (HyperplasmaCutter.prototype as Any).defensiveSystem = false;
     /* --------------------------------------------------------------------------
      * Manual interception (TRIAD_ADVANCED_FEATURES_PLAN.md §2, ruling H2)
      * "Just 5% per die added with a click": with the cutter selected in the Firing
@@ -760,84 +864,8 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
      * The flag keeps the cutter off weaponManager's generic one-order-per-gun path,
      * which would neither charge the pool nor price the order by its dice.
      * ------------------------------------------------------------------------ */
-    HyperplasmaCutter.prototype.usesCustomInterceptAllocation = true;
-
-    HyperplasmaCutter.prototype.getInterceptPoolKey = function (ship: Ship) {
-        return 'HyperplasmaCutter_' + ship.id;
-    };
-
-    HyperplasmaCutter.prototype.canDeclareManualIntercept = function (ship: Ship) {
-        if (this.intercept < 1) return false;
-        if (this.isSustainedThisTurn()) return false; //sustained fire blocks defensive fire
-        return this.getShipPoolRemaining() > 0;
-    };
-
-    HyperplasmaCutter.prototype.declareManualIntercept = function (ship: Ship, ball: IncomingBallistic, mode: Any) {
-        if (!this.canDeclareManualIntercept(ship)) return 0;
-
-        this.fireOrders.push({
-            id: ship.id + "_" + this.id + "_" + (this.fireOrders.length + 1),
-            type: 'intercept',
-            shooterid: ship.id,
-            //An intercept order's targetid is the id of the FIRE ORDER it is stopping.
-            targetid: ball.fireOrder.id,
-            weaponid: this.id,
-            calledid: -1,
-            turn: window.gamedata.turn,
-            firingMode: mode,
-            shots: 1, //ONE die per click - the row's hit chance drops 5% each time
-            x: "null",
-            y: "null",
-            damageclass: 'plasma',
-            notes: 'HPC-intercept' //how the server tells a manual cutter order from an automated one
-        });
-
-        //That was the pool's last die: the caller unselects this cutter, so take its selected siblings with it -
-        //they have nothing left to give either.
-        if (this.getShipPoolRemaining() <= 0) {
-            let self = this;
-            window.gamedata.selectedSystems.slice().forEach(function (sys: Any) {
-                if (sys !== self && sys instanceof HyperplasmaCutter && sys.ship === ship) (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(ship, sys);
-            });
-        }
-
-        (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
-        return 1;
-    };
-
-    /* --------------------------------------------------------------------------
-     * The INCOMING list (ShipTooltipBallisticsMenu - user request 2026-10-09)
-     * A ship's cutters are ONE weapon, so their shots are listed as one: every
-     * cutter's shot reads "Hyperplasma Cutter", the hull's A/B/C dropped
-     * (stripPairingSuffix), and shots alike in everything else group into one row -
-     * "2x Hyperplasma Cutter (Normal)". The row also says the dice its shots carry,
-     * as the Molecular Slicer's does: "(15d10)". Only while they are unresolved - a
-     * primary order carries its whole shot's dice in ->shots until
-     * hyperplasmaCutter::beforeFiringOrderResolution moves them to ->damageDice and
-     * leaves 1 (subordinate orders never reach the list: getAllBallisticsAgainst
-     * takes 'Sweeping' orders only).
-     * ------------------------------------------------------------------------ */
-    HyperplasmaCutter.prototype.getIncomingDisplayName = function () {
-        return (legacyBareGlobal('weaponManager') as Any).stripPairingSuffix(this.displayName);
-    };
-
-    HyperplasmaCutter.prototype.getIncomingDiceText = function (fireOrders: Any) {
-        let dice = 0;
-        for (let i = 0; i < fireOrders.length; i++) {
-            if ((legacyBareGlobal('weaponManager') as Any).isResolvedFireOrder(fireOrders[i])) return '';
-            dice += parseInt(fireOrders[i].shots, 10) || 0;
-        }
-        return dice > 0 ? dice + 'd10' : '';
-    };
-
-    /* --------------------------------------------------------------------------
-     * Misc
-     * ------------------------------------------------------------------------ */
-    //Finished when the SHIP's pool is spent: any cutter can still fire or defend with a sibling's dice.
-    HyperplasmaCutter.prototype.checkFinished = function () {
-        if (this.isSustainedThisTurn()) return true;
-        return this.getShipPoolRemaining() <= 0;
-    };
+    (HyperplasmaCutter.prototype as Any).usesCustomInterceptAllocation = true;
+    legacyPrototype(HyperplasmaCutter, ['constructor', 'defensiveType', 'defensiveSystem', 'isSustainedPrimary', 'isSustainedThisTurn', 'getEligibleCutters', 'getRemainingDice', 'getPoolCutters', 'getShipPoolRemaining', 'getDefensiveDice', 'getShipRemainingDice', 'initializationUpdate', 'doMultipleFireOrders', 'declareSustainedShot', 'continueSustainedShot', 'checkSelfInterceptSystem', 'doMultipleSelfIntercept', 'addSelfInterceptOrders', 'usesCustomInterceptAllocation', 'getInterceptPoolKey', 'canDeclareManualIntercept', 'declareManualIntercept', 'getIncomingDisplayName', 'getIncomingDiceText', 'checkFinished']);
 
     /* =============================================================================
      * HyperplasmaMatrix
@@ -855,73 +883,77 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
      * stows all sibling HyperplasmaMatrix weapons so they gray out in the UI.
      * =========================================================================== */
 
-    const HyperplasmaMatrix: Any = function HyperplasmaMatrix(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    HyperplasmaMatrix.prototype = Object.create(target.Weapon.prototype);
-    HyperplasmaMatrix.prototype.constructor = HyperplasmaMatrix;
-
-    // One fire order from any fighter in the flight is sufficient — PHP combines them.
-    HyperplasmaMatrix.prototype.checkFinished = function (fireOrders: Any) {
-        return fireOrders.length >= 1;
-    };
-
-    /* --------------------------------------------------------------------------
-     * doMultipleFireOrders
-     *
-     * Called when the player clicks a target to fire. Submits the fire order via
-     * the standard weapon path, then stows all sibling HyperplasmaMatrix weapons
-     * (other fighters in the flight) and fires SystemDataChanged so the UI redraws
-     * them as grayed out — reflecting that the whole flight fires as one gun.
-     * -------------------------------------------------------------------------- */
-    HyperplasmaMatrix.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
-    alert("HPM fired"); // ← add this line
-        // Build and submit the fire order via the standard weapon mechanism
-        let fireid = shooter.id + '_' + this.id + '_' + (this.fireOrders.length + 1);
-        let fire = {
-            id:         fireid,
-            type:       'normal',
-            shooterid:  shooter.id,
-            targetid:   target.id,
-            weaponid:   this.id,
-            turn:       window.gamedata.turn,
-            firingMode: this.firingMode,
-            shots:      1,
-            addToDB:    true
-        };
-        this.fireOrders.push(fire);
-
-        (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: shooter, system: this });
-        (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(shooter, this);
-        (legacyBareGlobal('webglScene') as Any).customEvent('ShipTargeted', { shooter: shooter, target: target, weapons: [this] });
-
-        // Stow all sibling HyperplasmaMatrix weapons and redraw them
-        if (shooter.flight && shooter.systems) {
-            for (const fighter of valuesOf(shooter.systems)) {
-                if (!fighter || !fighter.systems) continue;
-                for (const sys of valuesOf(fighter.systems)) {
-                    if (!(sys instanceof HyperplasmaMatrix)) continue;
-                    if (sys.id === this.id) continue; // skip self
-                    sys.stowed = true;
-                    (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: shooter, system: sys });
-                }
-            }
+    class HyperplasmaMatrix extends target.Weapon {
+        declare fireOrders: Any; // TYPE-ODDITY: holds a hand-built order literal, not a full FireOrder
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
         }
 
-        return [fire];
-    };
+        // One fire order from any fighter in the flight is sufficient — PHP combines them.
+        override checkFinished(fireOrders: Any) {
+            return fireOrders.length >= 1;
+        }
 
-    const PlasmaDriver: Any = function PlasmaDriver(this: Any, json: Any, ship: Ship) {
-        window.Weapon.call(this, json, ship);
-    };
-    PlasmaDriver.prototype = Object.create(target.Weapon.prototype);
-    PlasmaDriver.prototype.constructor = PlasmaDriver;
+        /* --------------------------------------------------------------------------
+         * doMultipleFireOrders
+         *
+         * Called when the player clicks a target to fire. Submits the fire order via
+         * the standard weapon path, then stows all sibling HyperplasmaMatrix weapons
+         * (other fighters in the flight) and fires SystemDataChanged so the UI redraws
+         * them as grayed out — reflecting that the whole flight fires as one gun.
+         * -------------------------------------------------------------------------- */
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        alert("HPM fired"); // ← add this line
+            // Build and submit the fire order via the standard weapon mechanism
+            let fireid = shooter.id + '_' + this.id + '_' + (this.fireOrders.length + 1);
+            let fire = {
+                id:         fireid,
+                type:       'normal',
+                shooterid:  shooter.id,
+                targetid:   target.id,
+                weaponid:   this.id,
+                turn:       window.gamedata.turn,
+                firingMode: this.firingMode,
+                shots:      1,
+                addToDB:    true
+            };
+            this.fireOrders.push(fire);
 
-    const HyperplasmaStream: Any = function HyperplasmaStream(this: Any, json: Any, ship: Ship) {
-        Plasma.call(this, json, ship);
-    };
-    HyperplasmaStream.prototype = Object.create(Plasma.prototype);
-    HyperplasmaStream.prototype.constructor = HyperplasmaStream;
+            (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: shooter, system: this });
+            (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(shooter, this);
+            (legacyBareGlobal('webglScene') as Any).customEvent('ShipTargeted', { shooter: shooter, target: target, weapons: [this] });
+
+            // Stow all sibling HyperplasmaMatrix weapons and redraw them
+            if (shooter.flight && shooter.systems) {
+                for (const fighter of valuesOf(shooter.systems)) {
+                    if (!fighter || !fighter.systems) continue;
+                    for (const sys of valuesOf(fighter.systems)) {
+                        if (!(sys instanceof HyperplasmaMatrix)) continue;
+                        if (sys.id === this.id) continue; // skip self
+                        sys.stowed = true;
+                        (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: shooter, system: sys });
+                    }
+                }
+            }
+
+            return [fire];
+        }
+    }
+    legacyPrototype(HyperplasmaMatrix, ['constructor', 'checkFinished', 'doMultipleFireOrders']);
+
+    class PlasmaDriver extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(PlasmaDriver, ['constructor']);
+
+    class HyperplasmaStream extends Plasma {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(HyperplasmaStream, ['constructor']);
 
     const FuserArray: Any = function FuserArray(this: Any, json: Any, ship: Ship) {
         Plasma.call(this, json, ship);

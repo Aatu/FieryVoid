@@ -51,6 +51,7 @@ CTOR = re.compile(r'^\s*(\w+)\.prototype\.constructor =\s+(\w+);\s*$')
 PARENT_CALL = re.compile(r'^\s*((?:window\.|target\.)?)(\w+)\.call\(this(?:, ([^)]*))?\);\s*(//.*)?$')  # trailing comment kept (missile AmmoBombRack)
 METHOD = re.compile(r'^(\s*)(\w+)\.prototype\.(\w+) = function(?: \w+)? ?\(([^)]*)\) ?\{(.*)$')
 STATIC = re.compile(r'^\s*(\w+)\.([A-Za-z_]\w*)\s*=\s*(.*);\s*$')
+STATIC_FN = re.compile(r'^(\s*)(\w+)\.([A-Za-z_]\w*) = function\b.*\{\s*$')  # a multi-line static method
 RETURN = re.compile(r'^( *)return \{')  # the factory's return, at the class indent (a tab-indented `return {` in a method body is not it: supportWeapons)
 DATA = re.compile(r'^(\s*)(\w+)\.prototype\.(\w+) = (?!function\b)(.*)$')
 
@@ -196,6 +197,19 @@ def plan_block(b, lines):
             statics.append((sm.group(2), pending + [line]))
             pending = []
             n += 1
+            continue
+        sm = STATIC_FN.match(line)
+        if sm and sm.group(2) == name and sm.group(1) == indent:
+            # multi-line static method (gravitic HypergravitonBlaster.isTransferOrder): kept as an assignment after the class
+            e = n + 1
+            while e < z and lines[e].rstrip() != indent + '};':
+                e += 1
+            if e >= z:
+                b['why'] = f'static {sm.group(3)} has no closing line'
+                return
+            statics.append((sm.group(3), pending + lines[n:e + 1]))
+            pending = []
+            n = e + 1
             continue
         s = line.strip()
         if not s or s.startswith('//'):

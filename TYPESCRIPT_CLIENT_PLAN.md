@@ -301,8 +301,7 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 | 4 | done: `missile`, `customs` (1198); classify accepts a parent call with a trailing `//` comment | left functions: `MissileLauncher`, `FighterMissileRack` (bases, `.call`ed elsewhere), `CustomPhaseSweeper` (function named `CustomLtPhaseDisruptor`); AmmoMissileRackF's mis-indented method end re-indented by hand; CustomHeavyMatterCannon: only the second (published) definition kept |
 | 5 | done: `supportWeapons`, `system/defensive` (1368); classify: the factory `return {` only at the class indent, anonymous `function (this: Any, …)` headers, a constructor closed by `}`, blank lines before the prototype line | left function: `ShieldGenerator` (`.call`ed by baseSystems); first `ShipSystem`-based classes, no bridge change needed |
 | 6 | done (rows 6-7 merged): `customTrek`, `molecular` (1787); molecular's file-level `target.*` globals and helper function moved above the classes by hand; the recorder treats a class method passed as a value as anonymous | left functions: `Molecular`, `MolecularSlicerBeamL` (bases, `.call`ed by customs/customDevelopment.js) |
-| 8 | `gravitic` 965 | GraviticLance, HypergravitonBlaster static method |
-| 9 | `plasma` 1001 | FuserArray; file-level globals and helper functions |
+| 7 | done (rows 8-9 merged): `gravitic`, `plasma` (1966); classify.py keeps a multi-line static method (`X.f = function (…) {` … `};`) as an assignment after the class; plasma's file-level `target.hpc*` globals and helper function moved above the classes by hand | left functions: `Gravitic`, `Plasma` (bases), `FuserArray` (calls Plasma, inherits Weapon) |
 | 10 | `particle` 1126 | MinorThoughtPulsar twice (now handled) |
 | 11 | `customNexus` 1278 | NexusHeavyMaser, 3 calls-other-parent, initBoostableInfo twice (now handled) |
 | 12-14 | `special` 3063 (3 x ~1020; needs classify `--from/--to`, added in batch 12) | the Walkers arsenal, LightningArray family, VorlonLightningCombination |
@@ -312,7 +311,7 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 
 **Decision for the user (before batch 20):** the 11 calls-other-parent globals (and `Ammo`) block five bases from becoming classes. Either keep them and those bases as functions behind the bridge for good, or fix them to call their real parent (a behaviour change, upstream should agree since the PHP side may differ).
 
-**Next classes batch:** batch 8 (gravitic; about 965 TS lines; GraviticLance, HypergravitonBlaster static method). Batch 6 took ~25 minutes for 1,787 lines, so batch 8 may also take row 9 (plasma) if gravitic goes quickly.
+**Next classes batch:** batch 8 (row 10, particle; about 1,126 TS lines; MinorThoughtPulsar twice). Batch 7 took ~25 minutes for 1,966 lines, so batch 8 may also take row 11 (customNexus) if particle goes quickly.
 
 ---
 
