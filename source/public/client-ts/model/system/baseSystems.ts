@@ -11,10 +11,14 @@ import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship, ShipBlueprint } from '../ship';
 import type { Fighter, ShipSystem, SystemHost, Weapon } from '../shipSystem';
 import type { DamageEntry, FireOrder, MovementEntry } from '../../types/entries';
-import { countOf, getSystemArray, getSystemAt, valuesOf } from '../accessors';
+import type { AbductionChain } from '../../types/gamedata';
+import { countOf, getSystemArray, getSystemAt, valueAt, valuesOf } from '../accessors';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+
+/** CnC.getIniativeProjection: every ship's projected totals by ship id (`raw` = the rolled total, simultaneous movement). */
+type IniativeProjection = Record<number, { iniative: number; raw: number }>;
 
 export function createBaseSystemsClasses(target: Window) {
 
@@ -113,15 +117,15 @@ export function createBaseSystemsClasses(target: Window) {
 
     class ElintScanner extends Scanner {
         declare jealousElintTurn?: number | null; // client-set (designateJealous / standDownJealous)
-        declare static getJealousArray: Any;
-        declare static getFleetShips: Any;
-        declare static getJealousQuota: Any;
-        declare static countJealousDesignated: Any;
-        declare static canDesignateJealous: Any;
-        declare static isDesignatedJealous: Any;
-        declare static designateJealous: Any;
-        declare static ELINT_EW_TYPES: Any;
-        declare static standDownJealous: Any;
+        declare static getJealousArray: (ship: Ship) => ElintScanner | null;
+        declare static getFleetShips: (ship: Ship) => Ship[];
+        declare static getJealousQuota: (ship: Ship) => number;
+        declare static countJealousDesignated: (ship: Ship) => number;
+        declare static canDesignateJealous: (ship: Ship) => boolean;
+        declare static isDesignatedJealous: (ship: Ship) => boolean;
+        declare static designateJealous: (ship: Ship) => void;
+        declare static ELINT_EW_TYPES: string[];
+        declare static standDownJealous: (ship: Ship) => void;
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
@@ -218,7 +222,7 @@ export function createBaseSystemsClasses(target: Window) {
 
     ElintScanner.designateJealous = function (ship: Ship) {
     	if (!ElintScanner.canDesignateJealous(ship)) return;
-    	ElintScanner.getJealousArray(ship).jealousElintTurn = window.gamedata.turn;
+    	(ElintScanner.getJealousArray(ship) as ElintScanner).jealousElintTurn = window.gamedata.turn; //canDesignateJealous checked it
     	window.gamedata.elintShips = Array(); //lazy cache of ELINT ships - rebuilt on next read
     	legacyBareGlobal('webglScene').customEvent("ShipEwChanged", { ship: ship });
     };
@@ -396,23 +400,23 @@ export function createBaseSystemsClasses(target: Window) {
         declare commandNodeSwap?: number | string | null; // a ship id (client-set)
         declare commandNodeTurn?: number | null; // client-set
         declare marines?: number;
-        declare static getTriadNode: Any;
-        declare static canEditCommandNode: Any;
-        declare static isSameFleet: Any;
-        declare static canNominate: Any;
-        declare static isCommandNode: Any;
-        declare static getFleetCommandNode: Any;
-        declare static nominate: Any;
-        declare static withdraw: Any;
-        declare static canSwapWith: Any;
-        declare static isSwappingWith: Any;
-        declare static setSwap: Any;
-        declare static clearSwap: Any;
-        declare static getTooltipLine: Any;
-        declare static isSimultaneousMovement: Any;
-        declare static getIniativeCategory: Any;
-        declare static getIniativeProjection: Any;
-        declare static getProjectedIniativeOrder: Any;
+        declare static getTriadNode: (ship: Ship) => CnC | null;
+        declare static canEditCommandNode: () => boolean;
+        declare static isSameFleet: (ship: Ship, other: Ship) => boolean;
+        declare static canNominate: (ship: Ship) => boolean;
+        declare static isCommandNode: (ship: Ship) => boolean;
+        declare static getFleetCommandNode: (ship: Ship) => Ship | null;
+        declare static nominate: (ship: Ship) => void;
+        declare static withdraw: (ship: Ship) => void;
+        declare static canSwapWith: (ship: Ship, other: Ship) => boolean;
+        declare static isSwappingWith: (ship: Ship, other: Ship) => boolean;
+        declare static setSwap: (ship: Ship, other: Ship) => void;
+        declare static clearSwap: (ship: Ship) => void;
+        declare static getTooltipLine: (ship: Ship) => string;
+        declare static isSimultaneousMovement: () => boolean;
+        declare static getIniativeCategory: (raw: number) => number;
+        declare static getIniativeProjection: () => IniativeProjection | null;
+        declare static getProjectedIniativeOrder: (ship: Ship, projection: IniativeProjection) => number;
         constructor(json: ShipSystemData, ship: Ship) {
             super(json, ship);
         }
@@ -599,7 +603,7 @@ export function createBaseSystemsClasses(target: Window) {
     	if (!CnC.canNominate(ship)) return;
     	let current = CnC.getFleetCommandNode(ship);
     	if (current) CnC.withdraw(current);
-    	let node = CnC.getTriadNode(ship);
+    	let node = CnC.getTriadNode(ship) as CnC; //canNominate checked it
     	node.commandNodeTurn = window.gamedata.turn;
     	node.commandNodeSwap = null;
     };
@@ -630,7 +634,7 @@ export function createBaseSystemsClasses(target: Window) {
 
     CnC.setSwap = function (ship: Ship, other: Ship) {
     	if (!CnC.canSwapWith(ship, other)) return;
-    	CnC.getTriadNode(ship).commandNodeSwap = other.id;
+    	(CnC.getTriadNode(ship) as CnC).commandNodeSwap = other.id; //canSwapWith checked isCommandNode
     };
 
     CnC.clearSwap = function (ship: Ship) {
@@ -671,7 +675,7 @@ export function createBaseSystemsClasses(target: Window) {
        SimultaneousMovementRule::getIniativeCategory (keep the two in step): -20..220 cut into N equal steps,
        and a total sits in the highest step it EXCEEDS. (SimultaneousMovementRule.js carries an older 0..200
        version of the cut for its own purposes; this one has to match what the server will write.) */
-    CnC.getIniativeCategory = function (raw: Any) {
+    CnC.getIniativeCategory = function (raw: number) {
     	let number = parseInt(window.gamedata.rules.initiativeCategories, 10);
     	let min = -20, max = 220;
     	let step = Math.floor((max - min) / number);
@@ -698,9 +702,9 @@ export function createBaseSystemsClasses(target: Window) {
     	if (window.gamedata.gamephase != 1) return null;
     	let simultaneous = CnC.isSimultaneousMovement();
     	let onBoard = function (s: ShipBlueprint) { return !window.shipManager.isDestroyed(s as Ship) && window.shipManager.getTurnDeployed(s as Ship) <= window.gamedata.turn; }; // game page (phase 1): gamedata's ships
-    	let projection: Any = null;
-    	let changed: Any[] = [];
-    	let fleetsDone: Any = {};
+    	let projection: Any = null; // IniativeProjection | null, filled inside the closures (narrowing can't follow)
+    	let changed: number[] = [];
+    	let fleetsDone: Record<string, boolean> = {};
     	let start = function () {
     		if (projection) return;
     		projection = {};
@@ -717,7 +721,7 @@ export function createBaseSystemsClasses(target: Window) {
     		}
     	};
     	//classic movement only: each changed ship steps off an exact tie, +1 winning it or -1 losing it (CnC::breakCommandNodeTies)
-    	let breakTies = function (ids: Any, step: number) {
+    	let breakTies = function (ids: number[], step: number) {
     		ids.forEach(function (id: number) {
     			let tied;
     			do {
@@ -756,7 +760,7 @@ export function createBaseSystemsClasses(target: Window) {
     	if (projection && !simultaneous) breakTies(changed, 1);
 
     	if (window.fighterMissions) {
-    		let up: Any[] = [], down: Any[] = [];
+    		let up: number[] = [], down: number[] = [];
     		window.gamedata.ships.forEach(function (ship: Ship) {
     			let amount = window.fighterMissions.iniativeModifier(ship);
     			if (!amount) return;
@@ -773,19 +777,19 @@ export function createBaseSystemsClasses(target: Window) {
     };
 
     //shipManager.getIniativeOrder, ranked on a projection instead of the loaded totals.
-    CnC.getProjectedIniativeOrder = function (ship: Ship, projection: Any) {
+    CnC.getProjectedIniativeOrder = function (ship: Ship, projection: IniativeProjection) {
     	let valid: Ship[] = window.gamedata.ships.filter(function (s) {
     		return !window.shipManager.isDestroyed(s) && !window.gamedata.isTerrain(s.shipSizeClass, s.userid) && !s.mine && !(window.shipManager.getTurnDeployed(s) > window.gamedata.turn);
     	}).sort(function (a, b) {
-    		let d = projection[a.id].iniative - projection[b.id].iniative;
+    		let d = valueAt(projection, a.id).iniative - valueAt(projection, b.id).iniative;
     		return d !== 0 ? d : a.id - b.id;
     	});
     	let previous = -100000;
     	let order = 0;
     	for (const unit of valid) {
-    		if (projection[unit.id].iniative > previous) {
+    		if (valueAt(projection, unit.id).iniative > previous) {
     			order++;
-    			previous = projection[unit.id].iniative;
+    			previous = valueAt(projection, unit.id).iniative;
     		}
     		if (unit.id === ship.id) return order;
     	}
@@ -1718,12 +1722,12 @@ export function createBaseSystemsClasses(target: Window) {
         declare outputDisplay: string | number;
         declare vortexUpkeep?: boolean;
         declare vortexUpkeepCost?: number;
-        declare static continueVortexMaintains: Any;
-        declare static continueAbductions: Any;
-        declare static isAbductableTarget: Any;
-        declare static getAbductionChain: Any;
-        declare static getAbductionCostPreview: Any;
-        declare static formatAbductionHalves: Any;
+        declare static continueVortexMaintains: () => number;
+        declare static continueAbductions: () => number;
+        declare static isAbductableTarget: (target: Ship) => boolean;
+        declare static getAbductionChain: (targetId: number) => AbductionChain | null;
+        declare static getAbductionCostPreview: (targetId: number) => number | null;
+        declare static formatAbductionHalves: (halves: number | string) => string;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         	/* WALKERS_OF_SIGMA_PLAN.md §3.18 (Stage 20) - a drive that can join an abduction builds its own
@@ -2709,20 +2713,20 @@ export function createBaseSystemsClasses(target: Window) {
 
     /* The published chain against a unit, or null - {total (halves), cost, since}, from
        EdjdAbduction::publish via gamedata.abductions. Static in shape, so the tooltip and the menu share it. */
-    JumpEngine.getAbductionChain = function (targetId: Any) {
+    JumpEngine.getAbductionChain = function (targetId: number) {
     	if (typeof window.gamedata === 'undefined' || !window.gamedata.abductions || !window.gamedata.abductions.chains) return null;
     	return window.gamedata.abductions.chains[targetId] || null;
     };
 
     //The published cost preview for a unit (hull and attached units only - see EdjdAbduction::publish), or null.
-    JumpEngine.getAbductionCostPreview = function (targetId: Any) {
+    JumpEngine.getAbductionCostPreview = function (targetId: number) {
     	if (typeof window.gamedata === 'undefined' || !window.gamedata.abductions || !window.gamedata.abductions.costs) return null;
     	let cost = window.gamedata.abductions.costs[targetId];
     	return (cost === undefined) ? null : cost;
     };
 
     //Halves as a display string: 5 -> "2.5", 4 -> "2".
-    JumpEngine.formatAbductionHalves = function (halves: Any) {
+    JumpEngine.formatAbductionHalves = function (halves: number | string) {
     	halves = parseInt(halves, 10) || 0;
     	return (halves % 2 === 0) ? String(halves / 2) : (Math.floor(halves / 2) + ".5");
     };

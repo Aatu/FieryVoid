@@ -27,8 +27,15 @@ export interface FormingExit {
 }
 
 /** The Edjd abductions' public state (EdjdAbduction::publish): chains by target id, and the costs. */
+/** One abduction chain (EdjdAbduction::publish): power-turns so far (`total`, in halves) against the target's `cost`. */
+export interface AbductionChain {
+    cost: number;
+    since: number;
+    total: number;
+}
+
 export interface Abductions {
-    chains: PhpMap<{ cost: number; since: number; total: number }>;
+    chains: PhpMap<AbductionChain>;
     costs: PhpMap<number>;
 }
 

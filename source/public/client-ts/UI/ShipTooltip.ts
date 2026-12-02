@@ -28,7 +28,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from '../model/ship';
 import type { CriticalEntry, FireOrder } from '../types/entries';
-import { firstElement, valuesOf } from '../model/accessors';
+import { firstElement, valueAt, valuesOf } from '../model/accessors';
 import type { Fighter, ShipSystem } from '../model/shipSystem';
 import type { Offset } from '../model/hexagon/Offset';
 import type { Point } from '../types/geometry';
@@ -1177,7 +1177,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
         let iniProjection = (typeof window.CnC !== 'undefined' && typeof window.CnC.getIniativeProjection === 'function') ? window.CnC.getIniativeProjection() : null;
         if (iniProjection && !iniProjection[ship.id]) iniProjection = null;
         let order = iniProjection ? window.CnC.getProjectedIniativeOrder(ship, iniProjection) : window.shipManager.getIniativeOrder(ship);
-        let total = iniProjection ? iniProjection[ship.id].iniative : ship.iniative;
+        let total = iniProjection ? valueAt(iniProjection, ship.id).iniative : ship.iniative;
         let mod = Number(ship.iniativeadded) + ((ship.flight && window.fighterMissions) ? window.fighterMissions.iniativeModifier(ship) : 0);
         return { order: order, total: total, base: ship.iniativebonus, mod: mod };
     }

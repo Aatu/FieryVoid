@@ -4,6 +4,7 @@ import { Container, Header, Row, Label, Controls, Note, ActionButton } from './a
 import type { Ship } from '../../../model/ship';
 import type { Weapon } from '../../../model/shipSystem';
 import type { FireOrder } from '../../../types/entries';
+import type { AbductionChain } from '../../../types/gamedata';
 
 /** The JumpEngine fields and methods this menu uses (model/system/baseSystems.js; SystemInfoButtons opens it for that class only). */
 export interface JumpEngineSystem extends Weapon { // JumpEngine.prototype = Object.create(Weapon.prototype)
@@ -266,7 +267,7 @@ class JumpEngineMenu extends Component<JumpEngineMenuProps> {
         let note;
         if (powered) {
             note = powerTurns + ' power-turn' + (powerTurns === '1' ? '' : 's') + ' for ' + system.getAbductionPowerDraw() + ' power. '
-                + 'So far ' + window.JumpEngine.formatAbductionHalves(chain.total) + ' of ' + chain.cost + ' power-turns.';
+                + 'So far ' + window.JumpEngine.formatAbductionHalves((chain as AbductionChain).total) + ' of ' + (chain as AbductionChain).cost + ' power-turns.'; //isAbductionPowered checked the chain
             //D65: the field and EW conditions were for taking hold only - nothing to meet from here on.
         } else {
             /* §3.18b: terrain does not move, and a multi-hex asteroid or a moon needs its WHOLE footprint
