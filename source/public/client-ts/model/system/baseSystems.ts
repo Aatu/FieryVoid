@@ -6,7 +6,7 @@
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 
-import type { BayShipOrder, HangarDisplayEntry, HangarLaunchOrder, HangarOccupancy, HangarUsageEntry, LcvShipOrder, PendingFlightOrder, PendingLcvDockOrder, ShipSystemData, WeaponData } from '../../types/system';
+import type { BayShipOrder, DraftState, HangarDisplayEntry, HangarLaunchOrder, HangarOccupancy, HangarUsageEntry, LcvShipOrder, PendingFlightOrder, PendingLcvDockOrder, ShipSystemData, WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship, ShipBlueprint } from '../ship';
 import type { Fighter, ShipSystem, SystemHost, Weapon } from '../shipSystem';
@@ -146,7 +146,7 @@ export function createBaseSystemsClasses(target: Window) {
         	return this.jealousElintTurn !== undefined && this.jealousElintTurn !== null && this.jealousElintTurn == window.gamedata.turn;
         }
 
-        override isSpecialAbilityActive(ability: Any) {
+        override isSpecialAbilityActive(ability: string) {
         	if (ability === "ELINT" && this.isJealousElint()) return this.isJealousElintActive();
         	return true;
         }
@@ -289,15 +289,15 @@ export function createBaseSystemsClasses(target: Window) {
         	if (!Array.isArray(this.revealedTeams) || this.revealedTeams.length === 0) return false;
 
         	let myTeam = parseInt(this.ship.team, 10);
-        	let enemyTeams: Any[] = [];
+        	let enemyTeams: number[] = [];
         	for (const slot of Object.values(window.gamedata.slots || {})) {
         		let team = parseInt(slot.team, 10);
         		if (team !== myTeam && enemyTeams.indexOf(team) === -1) enemyTeams.push(team);
         	}
         	if (enemyTeams.length === 0) return false;
 
-        	for (let j = 0; j < enemyTeams.length; j++) {
-        		if (this.revealedTeams.indexOf(enemyTeams[j]) === -1) return false;
+        	for (const enemyTeam of enemyTeams) {
+        		if (this.revealedTeams.indexOf(enemyTeam) === -1) return false;
         	}
         	return true;
         }
@@ -441,7 +441,7 @@ export function createBaseSystemsClasses(target: Window) {
         		}
 
         		if (ship.base) {
-        			let sections: Any = {};
+        			let sections: Record<number, boolean> = {};
         			for (const system of valuesOf(ship.systems)) {
         				if (system.name === 'structure') sections[system.location] = true;
         			}
@@ -508,7 +508,7 @@ export function createBaseSystemsClasses(target: Window) {
         		return true;
         	}
         	if (window.gamedata.gamephase != 1) return false;
-        	let transfer: Any[] = [];
+        	let transfer: unknown[] = []; //only passed on to the server (individualNotesTransfer)
         	if (this.isTriadNode() && this.isCommandNodeThisTurn()) {
         		let swap = (this.commandNodeSwap !== undefined && this.commandNodeSwap !== null) ? this.commandNodeSwap : -1;
         		transfer = [1, swap]; //the Triad's reads its first two places only
@@ -922,7 +922,7 @@ export function createBaseSystemsClasses(target: Window) {
         // Stage 7 adds: {deployStarts: [{flightId}]}.
         // Any key may be empty / omitted; the server-side Hangar::doIndividualNotesTransfer
         // also accepts the legacy Stage 4 launches-only list shape for safety.
-        override doIndividualNotesTransfer(): Any {
+        override doIndividualNotesTransfer(): boolean | undefined {
         	// Send IF any of the three is non-empty OR the dialog explicitly touched it.
         	// The dirty flag lets a "clear all orders" pass through — without it, the
         	// server would keep replaying the prior turn's launch/dock note.
@@ -1612,7 +1612,7 @@ export function createBaseSystemsClasses(target: Window) {
         // LCV rails ship their orders under lcvDocks/lcvLaunches (Firing) and
         // lcvDeployStarts (Deployment), all whole-ship by shipId. Mirrors the base Hangar
         // transfer's dirty-flag semantics so a "cancel" sends an explicit empty.
-        override doIndividualNotesTransfer() {
+        override doIndividualNotesTransfer(): undefined {
         	let dockDirty    = !!this.pendingLcvDockOrdersDirty;
         	let launchDirty  = !!this.pendingLcvLaunchOrdersDirty;
         	let deployDirty  = !!this.pendingLcvDeployStartOrdersDirty;
@@ -1846,7 +1846,7 @@ export function createBaseSystemsClasses(target: Window) {
            carried onto a turn the drive is fully charged IS A JUMP TO HYPERSPACE: the ship would leave the battle
            on a click the player made for something else. So a boost carries only while the drive is still
            charging, and never more than can still count; 0 drops it. Any other drive: unchanged. */
-        override getRepeatableBoost(amount: Any) {
+        override getRepeatableBoost(amount: number) {
         	if (!this.hasAdvancedCharging()) return amount;
         	return Math.min(amount, this.getChargeBoostMax());
         }
@@ -2849,7 +2849,7 @@ export function createBaseSystemsClasses(target: Window) {
         	this.updateDockingStatus();
         }
 
-        override doIndividualNotesTransfer(): Any {
+        override doIndividualNotesTransfer(): undefined {
         	//always send the ordered state explicitly (1 = docked, 0 = deployed) so the server can
         	//persist it without guessing; absence of a transfer means "no orbital input this request"
         	if (window.gamedata.gamephase == -1 || window.gamedata.gamephase == 3) {
@@ -2941,7 +2941,7 @@ export function createBaseSystemsClasses(target: Window) {
         	}
 
         	if (myTeam === undefined) { // A third player viewing, only show detected ships if ALL teams can see them
-        		let enemyTeams: Any[] = [];
+        		let enemyTeams: number[] = [];
         		for (const slot of Object.values(window.gamedata.slots || {})) {
         			if (slot.team !== ship.team && enemyTeams.indexOf(slot.team) === -1) {
         				enemyTeams.push(slot.team);
@@ -2949,8 +2949,7 @@ export function createBaseSystemsClasses(target: Window) {
         		}
 
         		let allOthersDetected = (enemyTeams.length > 0);
-        		for (let j = 0; j < enemyTeams.length; j++) {
-        			let teamId = enemyTeams[j];
+        		for (const teamId of enemyTeams) {
         			if (!Array.isArray(this.detectedNew) || this.detectedNew.indexOf(teamId) === -1) {
         				allOthersDetected = false;
         				break;
@@ -3047,7 +3046,7 @@ export function createBaseSystemsClasses(target: Window) {
         	//return true; //Already detected (legacy/fallback).
         	//}
         	if (myTeam === undefined) { // A third player viewing, only show detected ships if ALL teams can see them
-        		let enemyTeams: Any[] = [];
+        		let enemyTeams: number[] = [];
         		for (const slot of Object.values(window.gamedata.slots || {})) {
         			if (slot.team !== ship.team && enemyTeams.indexOf(slot.team) === -1) {
         				enemyTeams.push(slot.team);
@@ -3055,8 +3054,7 @@ export function createBaseSystemsClasses(target: Window) {
         		}
 
         		let allOthersDetected = (enemyTeams.length > 0);
-        		for (let j = 0; j < enemyTeams.length; j++) {
-        			let teamId = enemyTeams[j];
+        		for (const teamId of enemyTeams) {
         			if (!Array.isArray(this.detected) || this.detected.indexOf(teamId) === -1) {
         				allOthersDetected = false;
         				break;
@@ -3104,7 +3102,7 @@ export function createBaseSystemsClasses(target: Window) {
         	if (!Array.isArray(this.revealInfo)) return false;
 
         	//Own mine: any OTHER team knowing what it is means the surprise is gone.
-        	return this.revealInfo.some(function (team: Any) { return team != myTeam; });
+        	return this.revealInfo.some(function (team: number) { return team != myTeam; });
         }
     }
     legacyPrototype(MineStealth, ['constructor', 'initializationUpdate', 'isDetectedMine', 'isMineRevealed', 'isMineRevealedToOpponent']);
@@ -3375,7 +3373,7 @@ export function createBaseSystemsClasses(target: Window) {
         	return this.allocatedAA[this.currClass];
         }
 
-        setCurrDmgType(dmgTypeToSet: Any) { //sets indicated damage type as current (or sets empty as current)
+        setCurrDmgType(dmgTypeToSet: string) { //sets indicated damage type as current (or sets empty as current)
         	this.currClass = ''; //will do if desired type does not exist here, which is rare but possible
         	let classes = Object.keys(this.availableAA);
         	let currType = '';
@@ -3627,7 +3625,7 @@ export function createBaseSystemsClasses(target: Window) {
         	return this.allocatedBFCP[this.currClass];
         }
 
-        override getFCAllocated(FCIndex: Any) { //returns setting for current FC type
+        override getFCAllocated(FCIndex: number) { //returns setting for current FC type
 
         	let bonusfirecontrol = 0;
         	let FCvalues: Any = Object.values(this.allocatedBFCP);
@@ -3635,7 +3633,7 @@ export function createBaseSystemsClasses(target: Window) {
         	return bonusfirecontrol;
         }
 
-        setCurrFCType(FCType: Any) { //sets indicated FC type as current (or sets empty as current)
+        setCurrFCType(FCType: string) { //sets indicated FC type as current (or sets empty as current)
         	this.currClass = ''; //will do if desired type does not exist here, which is rare but possible
         	let classes = Object.keys(this.allocatedBFCP);
         	let currType = '';
@@ -3912,7 +3910,7 @@ export function createBaseSystemsClasses(target: Window) {
         }
 
         //OFFICERS_PLAN.md Stage 26: is a use of `type` this turn its SECOND - an Expert Software Engineer's reuse (the server's list says which may)
-        isSecondUse(type: Any) {
+        isSecondUse(type: string) {
         	return Boolean(window.officers) && window.officers.specialistReuseList(this.ship).indexOf(type) !== -1;
         }
 
@@ -4301,12 +4299,12 @@ export function createBaseSystemsClasses(target: Window) {
         	return true;
         }
 
-        override getDraftState(phase: Any) {
+        override getDraftState(phase: number) {
         	if (this.draftStatePhases.indexOf(phase) === -1) return null;
 
         	let field = (phase === -1) ? this.currSelectedSpec : this.currAllocatedSpec;
         	let marker = (phase === -1) ? 'selected' : 'allocated';
-        	let types: Any[] = [];
+        	let types: string[] = [];
         	for (let type in field) {
         		if (field[type] === marker) types.push(type);
         	}
@@ -4314,7 +4312,7 @@ export function createBaseSystemsClasses(target: Window) {
         	return (phase === -1) ? { selected: types } : { used: types };
         }
 
-        override applyDraftState(state: Any) {
+        override applyDraftState(state: DraftState | null | undefined) {
         	if (!state) return;
 
         	let shownClass = this.specCurrClass;   //doSelect / doUse act on the class the panel is showing
@@ -4416,7 +4414,7 @@ export function createBaseSystemsClasses(target: Window) {
         	return true;
         }
 
-        setOverride(systemID: Any, overrideValue: Any) { //set override of repair priority value of a system
+        setOverride(systemID: number, overrideValue: number) { //set override of repair priority value of a system
         	this.priorityChanges[systemID] = overrideValue;
         }
 
@@ -4500,7 +4498,7 @@ export function createBaseSystemsClasses(target: Window) {
         	return icon;
         }
 
-        setRepairPriority(newPriority: Any) { //sets priorityoverride for current system
+        setRepairPriority(newPriority: number) { //sets priorityoverride for current system
         	if (this.currentlyDisplayedSystem >= 0) { //something is displayed!
         		this.priorityChanges[this.currentlyDisplayedSystem] = newPriority;
         		//propagate the change to ALL other self-repair systems on ship!
@@ -5246,7 +5244,7 @@ export function createBaseSystemsClasses(target: Window) {
         	}
         }
 
-        override doIndividualNotesTransfer(): Any {
+        override doIndividualNotesTransfer(): undefined {
 
         	if (window.gamedata.gamephase == -1) {
         		let active = this.active; //Was shaded this turn.		
@@ -5347,7 +5345,7 @@ export function createBaseSystemsClasses(target: Window) {
         	if (Array.isArray(field.detectedNew) && field.detectedNew.includes(myTeam as number)) return true; // Already detected by our team.
 
         	if (myTeam === undefined) { // A third player viewing, only show detected ships if ALL teams can see them
-        		let enemyTeams: Any[] = [];
+        		let enemyTeams: number[] = [];
         		for (const slot of Object.values(window.gamedata.slots || {})) {
         			if (slot.team !== ship.team && enemyTeams.indexOf(slot.team) === -1) {
         				enemyTeams.push(slot.team);
@@ -5355,8 +5353,7 @@ export function createBaseSystemsClasses(target: Window) {
         		}
 
         		let allOthersDetected = (enemyTeams.length > 0);
-        		for (let j = 0; j < enemyTeams.length; j++) {
-        			let teamId = enemyTeams[j];
+        		for (const teamId of enemyTeams) {
         			if (!Array.isArray(field.detectedNew) || field.detectedNew.indexOf(teamId) === -1) {
         				allOthersDetected = false;
         				break;
@@ -5524,7 +5521,7 @@ export function createBaseSystemsClasses(target: Window) {
         	}
         }
 
-        override doIndividualNotesTransfer(): Any {
+        override doIndividualNotesTransfer(): undefined {
 
         	if (window.gamedata.gamephase == 1) {
         		let active = this.active; //Was shaded this turn.
@@ -5738,7 +5735,7 @@ export function createBaseSystemsClasses(target: Window) {
         	return false;
         }
 
-        getRangeAllocated(rangeIndex: Any) { //returns setting for current FC type
+        getRangeAllocated(rangeIndex: number) { //returns setting for current FC type
 
         	let rangeSet = 0;
         	let rangeValues: Any = Object.values(this.allocatedRanges);
@@ -5746,7 +5743,7 @@ export function createBaseSystemsClasses(target: Window) {
         	return rangeSet;
         }
 
-        setCurrShipType(shipType: Any) { //sets indicated FC type as current (or sets empty as current)
+        setCurrShipType(shipType: string) { //sets indicated FC type as current (or sets empty as current)
         	this.currClass = '';
         	let alloc = this.getCurrAllocations();
         	if (!alloc) return;
