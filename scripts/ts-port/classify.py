@@ -107,7 +107,7 @@ def parse(lines):
         b['baseName'] = pm.group(3)
         # tail: up to the next class header or the return
         k = p + 2
-        while k < len(lines) and not HEADER.match(lines[k]) and not (RETURN.match(lines[k]) and RETURN.match(lines[k]).group(1) == indent):
+        while k < len(lines) and not HEADER.match(lines[k]) and not lines[k].startswith(indent + 'class ') and not (RETURN.match(lines[k]) and RETURN.match(lines[k]).group(1) == indent):  # an already-converted class ends the tail (batch 12: CnC)
             k += 1
         b['tail'] = (p + 2, k)
         b['end'] = k
@@ -177,7 +177,7 @@ def plan_block(b, lines):
         if dm and dm.group(2) == name and dm.group(1) == indent and dm.group(3) != 'constructor':
             # prototype data field: kept as an assignment after the class, listed in legacyPrototype at its position
             e, text = n, line
-            while not (balanced(text) and lines[e].rstrip().endswith(';')):
+            while not (balanced(text) and re.sub(r'\s*//[^\'"]*$', '', lines[e].rstrip()).endswith(';')):  # trailing `//` comment (batch 12: CnC.draftStateKeys)
                 e += 1
                 if e >= z:
                     b['why'] = f'data field {dm.group(3)} has no end'

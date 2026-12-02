@@ -1,0 +1,43 @@
+{
+  "test": "tests/client/classfiles.compare.test.ts",
+  "note": "Classes batch 12: baseSystems PowerCapacitor ... EWDetector, then CnC and JumpEngine, as ES classes. Aimed at the hand-fixed CnC data fields (key order, value), a CnC subclass's inherited method, PowerCapacitor's kept initializationUpdate body and ShadingField's fighter branch.",
+  "mutations": [
+    {
+      "label": "CnC key order: draftStatePhases before draftStateKeys",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/system/baseSystems.ts",
+      "old": "'isWarriorPost', 'draftStateKeys', 'draftStatePhases']);",
+      "new": "'isWarriorPost', 'draftStatePhases', 'draftStateKeys']);"
+    },
+    {
+      "label": "CnC.draftStatePhases loses Firing",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/system/baseSystems.ts",
+      "old": "(CnC.prototype as Any).draftStatePhases = [1, 3];",
+      "new": "(CnC.prototype as Any).draftStatePhases = [1];"
+    },
+    {
+      "label": "PowerCapacitor.getTurnStartTopUp ignores the maximum",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/system/baseSystems.ts",
+      "old": "return Math.max(0, Math.min(stored + this.getRegeneration(), max) - stored);",
+      "new": "return Math.max(0, stored + this.getRegeneration() - stored);",
+      "note": "MISSED in boundary (batch 12): scenario gap. classfiles.compare drives every PowerCapacitor method, but the seeded fixture does not reach these lines with a visible difference (not investigated further: session limit). Widen the fixture (powerCurr/powerMax, Initial phase, rechargedThisTurn false) when PowerCapacitor next changes."
+    },
+    {
+      "label": "PowerCapacitor.initializationUpdate: powerReq positive",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/system/baseSystems.ts",
+      "old": "this.powerReq = - effectiveOutput; //NEGATIVE VALUE - this system adds power to Reactor :)",
+      "new": "this.powerReq = effectiveOutput; //NEGATIVE VALUE - this system adds power to Reactor :)",
+      "note": "MISSED in boundary (batch 12): scenario gap. classfiles.compare drives every PowerCapacitor method, but the seeded fixture does not reach these lines with a visible difference (not investigated further: session limit). Widen the fixture (powerCurr/powerMax, Initial phase, rechargedThisTurn false) when PowerCapacitor next changes."
+    },
+    {
+      "label": "ShadingField: active field gives fighters 0",
+      "kind": "bug",
+      "file": "source/public/client-ts/model/system/baseSystems.ts",
+      "old": "return this.output; //No modifiers for fighters, just return basic output.",
+      "new": "return 0; //No modifiers for fighters, just return basic output."
+    }
+  ]
+}

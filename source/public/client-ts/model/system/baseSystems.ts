@@ -388,129 +388,152 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     };
 
 
-    const CnC: Any = function CnC(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    CnC.prototype = Object.create(target.ShipSystem.prototype);
-    CnC.prototype.constructor = CnC;
+    class CnC extends target.ShipSystem {
+        declare commandNodeSwap: Any;
+        declare commandNodeTurn: Any;
+        declare marines: Any;
+        declare static getTriadNode: Any;
+        declare static canEditCommandNode: Any;
+        declare static isSameFleet: Any;
+        declare static canNominate: Any;
+        declare static isCommandNode: Any;
+        declare static getFleetCommandNode: Any;
+        declare static nominate: Any;
+        declare static withdraw: Any;
+        declare static canSwapWith: Any;
+        declare static isSwappingWith: Any;
+        declare static setSwap: Any;
+        declare static clearSwap: Any;
+        declare static getTooltipLine: Any;
+        declare static isSimultaneousMovement: Any;
+        declare static getIniativeCategory: Any;
+        declare static getIniativeProjection: Any;
+        declare static getProjectedIniativeOrder: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
 
-    CnC.prototype.initializationUpdate = function () {
-    	let ship = this.ship;
-    	if (!this.data) this.data = {};
-    	if (ship.factionAge > 2 || window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) {
-    		this.data["Marine Units"] = 'N/A';
-    	} else if (window.gamedata.gamephase == -2) {
-    		let structureTotal = 0;
-    		for (const system of valuesOf(ship.systems)) {
-    			if (system.name === 'structure') structureTotal += system.maxhealth;
-    		}
-    		let multiplier = ship.shipSizeClass === 1 ? 1.2 : 1.1;
-    		let marines = Math.floor(Math.ceil(structureTotal * multiplier) / 20);
+        override initializationUpdate() {
+        	let ship = this.ship;
+        	if (!this.data) this.data = {};
+        	if (ship.factionAge > 2 || window.gamedata.isTerrain(ship.shipSizeClass, ship.userid)) {
+        		this.data["Marine Units"] = 'N/A';
+        	} else if (window.gamedata.gamephase == -2) {
+        		let structureTotal = 0;
+        		for (const system of valuesOf(ship.systems)) {
+        			if (system.name === 'structure') structureTotal += system.maxhealth;
+        		}
+        		let multiplier = ship.shipSizeClass === 1 ? 1.2 : 1.1;
+        		let marines = Math.floor(Math.ceil(structureTotal * multiplier) / 20);
 
-    		if (ship.shipSizeClass !== -1) {
-    			for (const system of valuesOf(ship.systems)) {
-    				if (system.name === 'GrapplingClaw') marines += (system.data["Ammunition"] || 0);
-    			}
-    		}
+        		if (ship.shipSizeClass !== -1) {
+        			for (const system of valuesOf(ship.systems)) {
+        				if (system.name === 'GrapplingClaw') marines += (system.data["Ammunition"] || 0);
+        			}
+        		}
 
-    		if (ship.base) {
-    			let sections: Any = {};
-    			for (const system of valuesOf(ship.systems)) {
-    				if (system.name === 'structure') sections[system.location] = true;
-    			}
-    			marines += Object.keys(sections).length;
-    		}
+        		if (ship.base) {
+        			let sections: Any = {};
+        			for (const system of valuesOf(ship.systems)) {
+        				if (system.name === 'structure') sections[system.location] = true;
+        			}
+        			marines += Object.keys(sections).length;
+        		}
 
-    		if (ship.shipClass && ship.shipClass.indexOf('Assault') !== -1) {
-    			if (ship.shipSizeClass === 3) marines += 4;
-    			else if (ship.shipSizeClass === 2) marines += 3;
-    			else if (ship.shipSizeClass === 1) marines += 2;
-    		}
+        		if (ship.shipClass && ship.shipClass.indexOf('Assault') !== -1) {
+        			if (ship.shipSizeClass === 3) marines += 4;
+        			else if (ship.shipSizeClass === 2) marines += 3;
+        			else if (ship.shipSizeClass === 1) marines += 2;
+        		}
 
-    		// Stage 17 ext: live MAR_CONT count during buying — every purchased
-    		// Extra Marine Contingent represents 1 marine unit added to defenders
-    		// (spent total is 0 in buying phase so capacity == remaining).
-    		if (ship.enhancementOptions && ship.enhancementOptions.length) {
-    			for (let ei = 0; ei < ship.enhancementOptions.length; ei++) {
-    				let enh = ship.enhancementOptions[ei];
-    				if (enh && enh[0] === 'MAR_CONT' && (enh[2] | 0) > 0) {
-    					marines += (enh[2] | 0);
-    				}
-    			}
-    		}
+        		// Stage 17 ext: live MAR_CONT count during buying — every purchased
+        		// Extra Marine Contingent represents 1 marine unit added to defenders
+        		// (spent total is 0 in buying phase so capacity == remaining).
+        		if (ship.enhancementOptions && ship.enhancementOptions.length) {
+        			for (let ei = 0; ei < ship.enhancementOptions.length; ei++) {
+        				let enh = ship.enhancementOptions[ei];
+        				if (enh && enh[0] === 'MAR_CONT' && (enh[2] | 0) > 0) {
+        					marines += (enh[2] | 0);
+        				}
+        			}
+        		}
 
-    		this.data["Marine Units"] = Math.max(0, marines);
-    	} else {
-    		this.data["Marine Units"] = this.marines || 0;
-    	}
-    	return this;
-    };
+        		this.data["Marine Units"] = Math.max(0, marines);
+        	} else {
+        		this.data["Marine Units"] = this.marines || 0;
+        	}
+        	return this;
+        }
 
-    /* ===== TRIAD COMMAND NODE (TRIAD_ADVANCED_FEATURES_PLAN.md §4) =========================================
-       Mirrors CnC in baseSystems.php. "Once a turn, nominate one Triad capital ship to be the Command Node:
-       +2 initiative, and it may swap initiative totals with any other friendly Triad capital ship." The
-       nomination is made in Initial Orders from the ship tooltip and applied by the server when the phase
-       closes (CnC::applyTriadCommandNodes). It lives on the nominated ship's C&C: commandNodeTurn (the turn)
-       and commandNodeSwap (the partner's ship id, or null) - set locally by the buttons, posted at the
-       commit, and sent back by the server for the current turn (masked from enemies during Initial Orders).
-       Hulls opt in through CnC::addTriad, which lists "CommandNode" among the C&C's special abilities. */
-    CnC.prototype.isTriadNode = function () {
-    	return Array.isArray(this.specialAbilities) && this.specialAbilities.indexOf("CommandNode") !== -1;
-    };
+        /* ===== TRIAD COMMAND NODE (TRIAD_ADVANCED_FEATURES_PLAN.md §4) =========================================
+           Mirrors CnC in baseSystems.php. "Once a turn, nominate one Triad capital ship to be the Command Node:
+           +2 initiative, and it may swap initiative totals with any other friendly Triad capital ship." The
+           nomination is made in Initial Orders from the ship tooltip and applied by the server when the phase
+           closes (CnC::applyTriadCommandNodes). It lives on the nominated ship's C&C: commandNodeTurn (the turn)
+           and commandNodeSwap (the partner's ship id, or null) - set locally by the buttons, posted at the
+           commit, and sent back by the server for the current turn (masked from enemies during Initial Orders).
+           Hulls opt in through CnC::addTriad, which lists "CommandNode" among the C&C's special abilities. */
+        override isTriadNode() {
+        	return Array.isArray(this.specialAbilities) && this.specialAbilities.indexOf("CommandNode") !== -1;
+        }
 
-    CnC.prototype.isCommandNodeThisTurn = function () {
-    	return this.commandNodeTurn !== undefined && this.commandNodeTurn !== null && this.commandNodeTurn == window.gamedata.turn;
-    };
+        isCommandNodeThisTurn() {
+        	return this.commandNodeTurn !== undefined && this.commandNodeTurn !== null && this.commandNodeTurn == window.gamedata.turn;
+        }
 
-    CnC.prototype.doIndividualNotesTransfer = function () {
-    	this.individualNotesTransfer = "";
-    	if (!window.gamedata.isMyShip(this.ship)) return false;
-    	//OFFICERS_PLAN.md Stage 34: an Expert War Leader's order on this C&C - Taunt / Anticipate in Initial Orders, Wrath / Center of Glory (with
-    	//the unit, "wrath:<id>") in the Firing phase. Beside whatever else the C&C posts (Officers::saveWarLeaderOrder / saveWarLeaderPick read it).
-    	let leader = this.getWarLeaderTransfer();
-    	if (window.gamedata.gamephase == 3) {
-    		let declared = leader ? [leader] : [];
-    		//OFFICERS_PLAN.md Stage 25: an Expert Political Officer's speech, ordered this Firing phase from his ship's tooltip (CnC::saveFirePhaseDeclaration
-    		//reads it). Stage 28: or, on an Expert Warrior's C&C, his Supreme Anticipation
-    		if (this.active) declared.unshift(this.isWarriorPost() ? 'anticipation' : 'speech');
-    		//OFFICERS_PLAN.md Stage 37: a Lucky Captain's Firing-phase feat, armed from his menu (CnC::saveFirePhaseDeclaration -> Officers::saveLuckyArm)
-    		let luck = this.getLuckyTransfer();
-    		if (luck) declared.push(luck);
-    		if (!declared.length) return false;
-    		this.individualNotesTransfer = declared;
-    		return true;
-    	}
-    	if (window.gamedata.gamephase != 1) return false;
-    	let transfer: Any[] = [];
-    	if (this.isTriadNode() && this.isCommandNodeThisTurn()) {
-    		let swap = (this.commandNodeSwap !== undefined && this.commandNodeSwap !== null) ? this.commandNodeSwap : -1;
-    		transfer = [1, swap]; //the Triad's reads its first two places only
-    	}
-    	if (leader) transfer.push(leader);
-    	//Stage 37: a Lucky Captain's Initial Orders feat (Officers::saveLuckyOrder reads it)
-    	let luck = this.getLuckyTransfer();
-    	if (luck) transfer.push(luck);
-    	if (!transfer.length) return false;
-    	this.individualNotesTransfer = transfer;
-    	return true;
-    };
+        override doIndividualNotesTransfer(this: Any) {
+        	this.individualNotesTransfer = "";
+        	if (!window.gamedata.isMyShip(this.ship)) return false;
+        	//OFFICERS_PLAN.md Stage 34: an Expert War Leader's order on this C&C - Taunt / Anticipate in Initial Orders, Wrath / Center of Glory (with
+        	//the unit, "wrath:<id>") in the Firing phase. Beside whatever else the C&C posts (Officers::saveWarLeaderOrder / saveWarLeaderPick read it).
+        	let leader = this.getWarLeaderTransfer();
+        	if (window.gamedata.gamephase == 3) {
+        		let declared = leader ? [leader] : [];
+        		//OFFICERS_PLAN.md Stage 25: an Expert Political Officer's speech, ordered this Firing phase from his ship's tooltip (CnC::saveFirePhaseDeclaration
+        		//reads it). Stage 28: or, on an Expert Warrior's C&C, his Supreme Anticipation
+        		if (this.active) declared.unshift(this.isWarriorPost() ? 'anticipation' : 'speech');
+        		//OFFICERS_PLAN.md Stage 37: a Lucky Captain's Firing-phase feat, armed from his menu (CnC::saveFirePhaseDeclaration -> Officers::saveLuckyArm)
+        		let luck = this.getLuckyTransfer();
+        		if (luck) declared.push(luck);
+        		if (!declared.length) return false;
+        		this.individualNotesTransfer = declared;
+        		return true;
+        	}
+        	if (window.gamedata.gamephase != 1) return false;
+        	let transfer: Any[] = [];
+        	if (this.isTriadNode() && this.isCommandNodeThisTurn()) {
+        		let swap = (this.commandNodeSwap !== undefined && this.commandNodeSwap !== null) ? this.commandNodeSwap : -1;
+        		transfer = [1, swap]; //the Triad's reads its first two places only
+        	}
+        	if (leader) transfer.push(leader);
+        	//Stage 37: a Lucky Captain's Initial Orders feat (Officers::saveLuckyOrder reads it)
+        	let luck = this.getLuckyTransfer();
+        	if (luck) transfer.push(luck);
+        	if (!transfer.length) return false;
+        	this.individualNotesTransfer = transfer;
+        	return true;
+        }
 
-    //Stage 37: what this C&C's Lucky Captain picked for the commit - 'luck:<ability>' - or null. Only the C&C he is posted in carries it (officers.luckyCnc).
-    CnC.prototype.getLuckyTransfer = function () {
-    	if (!window.officers || window.officers.luckyCnc(this.ship) !== this) return null;
-    	let choice = window.officers.luckyChoice(this.ship);
-    	return choice ? 'luck:' + choice : null;
-    };
+        //Stage 37: what this C&C's Lucky Captain picked for the commit - 'luck:<ability>' - or null. Only the C&C he is posted in carries it (officers.luckyCnc).
+        getLuckyTransfer() {
+        	if (!window.officers || window.officers.luckyCnc(this.ship) !== this) return null;
+        	let choice = window.officers.luckyChoice(this.ship);
+        	return choice ? 'luck:' + choice : null;
+        }
 
-    //Stage 34: what this C&C's Expert War Leader has ordered for the commit - 'taunt' / 'anticipate' (Initial Orders), 'wrath:<id>' / 'glory:<id>'
-    //(Firing phase) - or null. Only the C&C he is posted in carries it (officers.warLeaderCnc).
-    CnC.prototype.getWarLeaderTransfer = function () {
-    	if (!window.officers || window.officers.warLeaderCnc(this.ship) !== this) return null;
-    	if (window.gamedata.gamephase == 1) return window.officers.warLeaderOrder(this.ship);
-    	let pick = window.gamedata.gamephase == 3 ? window.officers.warLeaderPick(this.ship) : null;
-    	return pick ? pick.ability + ':' + pick.unit : null;
-    };
+        //Stage 34: what this C&C's Expert War Leader has ordered for the commit - 'taunt' / 'anticipate' (Initial Orders), 'wrath:<id>' / 'glory:<id>'
+        //(Firing phase) - or null. Only the C&C he is posted in carries it (officers.warLeaderCnc).
+        getWarLeaderTransfer() {
+        	if (!window.officers || window.officers.warLeaderCnc(this.ship) !== this) return null;
+        	if (window.gamedata.gamephase == 1) return window.officers.warLeaderOrder(this.ship);
+        	let pick = window.gamedata.gamephase == 3 ? window.officers.warLeaderPick(this.ship) : null;
+        	return pick ? pick.ability + ':' + pick.unit : null;
+        }
 
+        isWarriorPost() {
+        	return Boolean(window.officers) && window.officers.isWarriorPost(this.ship, this);
+        }
+    }
     /* ===== EXPERT POLITICAL OFFICER'S SPEECH (OFFICERS_PLAN.md Stage 25) ===================================
        "Once during each scenario, the political officer can give a stirring speech to his ship's crew ... +30 to its initiative": a toggle on
        his own ship's Firing-phase tooltip (shipTooltipFireMenu.js, officers.toggleDeclaration), offered while he serves and has not spoken
@@ -520,15 +543,11 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        ===== EXPERT WARRIOR'S SUPREME ANTICIPATION (OFFICERS_PLAN.md Stage 28) - the same `active` on HIS C&C (the Drazi have no Political Officer),
        its own toggle: "+ 50 initiative bonus ... on the next turn" (officers.canAnticipateSupreme). Both were this C&C's Activate box until
        the user moved them to the tooltip (2026-11-01). */
-    CnC.prototype.suppressActiveBoost = true;
-
-    CnC.prototype.isWarriorPost = function () {
-    	return Boolean(window.officers) && window.officers.isWarriorPost(this.ship, this);
-    };
-
+    (CnC.prototype as Any).suppressActiveBoost = true;
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4): the Command Node's nomination and swap in Initial Orders, the speech in the Firing phase.
-    CnC.prototype.draftStateKeys = ['commandNodeTurn', 'commandNodeSwap', 'active', 'warLeaderOrder', 'warLeaderPick', 'luckyOrder']; //Stage 34: the War Leader's; Stage 37: the Lucky Captain's
-    CnC.prototype.draftStatePhases = [1, 3];
+    (CnC.prototype as Any).draftStateKeys = ['commandNodeTurn', 'commandNodeSwap', 'active', 'warLeaderOrder', 'warLeaderPick', 'luckyOrder']; //Stage 34: the War Leader's; Stage 37: the Lucky Captain's
+    (CnC.prototype as Any).draftStatePhases = [1, 3];
+    legacyPrototype(CnC, ['constructor', 'initializationUpdate', 'isTriadNode', 'isCommandNodeThisTurn', 'doIndividualNotesTransfer', 'getLuckyTransfer', 'getWarLeaderTransfer', 'suppressActiveBoost', 'isWarriorPost', 'draftStateKeys', 'draftStatePhases']);
 
     //The ship's Triad C&C (in any state), or null.
     CnC.getTriadNode = function (ship: Ship) {
@@ -1686,705 +1705,959 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        is set on the map, not by cycling a letter).
        Defined AFTER shipSystem.js in game.php / gamelobby.php script order, which is what makes
        Weapon.prototype available at eval time here. */
-    const JumpEngine: Any = function JumpEngine(this: Any, json: Any, ship: Ship) {
-    	window.Weapon.call(this, json, ship);
-    	/* WALKERS_OF_SIGMA_PLAN.md §3.18 (Stage 20) - a drive that can join an abduction builds its own
-    	   order through weaponManager.targetShip's doSpecialTargeting divert. Per INSTANCE and keyed off
-    	   abductionMaxPower, which JumpEngine::stripForJson sends only for such a drive: on the prototype it
-    	   would also change how every vortex engine's icon treats a re-click (SystemIcon's `committed`). */
-    	if (this.abductionMaxPower) {
-    		this.hasSpecialTargeting = true;
-    		/* No line of sight is needed to declare an abduction (user ruling 2026-09-13) - without this,
-    		   targetShip's blocked-LoS skip drops the click silently. Same per-instance keying, same reason. */
-    		this.ignoresLoS = true;
-    	}
-    	/* ⭐⭐ HYPERSPACE_IMPROVEMENTS_PLAN.md §5 (Stage H4) - WHAT A BOOST MEANS ON THIS DRIVE THIS TURN,
-    	   decided ONCE, from the payload's start-of-turn charge (R2). Only on a drive that charges the Ancient
-    	   way (advancedCharging, JumpEngine::hasAdvancedCharging); every other engine keeps its blueprint
-    	   boostable / maxBoostLevel untouched. Per INSTANCE and primitives only, so no shared-reference trap -
-    	   the same shape AmmoMissileRackTriad.changeFiringMode uses to switch its boost on and off.
-    	     recharging, chargeBoostMax sent -> EXTRA CHARGING: boostable, up to that many levels (a Vorlon
-    	                                        drive is not boostable in its blueprint - this is what lets it);
-    	     recharging, nothing to buy       -> NO BOOST AT ALL: it may not jump until charged (§10 A4), and a
-    	                                        boost could not add charge (a jump point still standing, only
-    	                                        the abduction cooldown running, a flight, or one turn short);
-    	     fully charged                     -> the blueprint's answer: Jump to Hyperspace on a legacy drive,
-    	                                        nothing on a Vorlon's. One level - it is a Yes/No. */
-    	if (this.advancedCharging) {
-    		let chargeBoostMax = parseInt(this.chargeBoostMax, 10) || 0;
-    		if (chargeBoostMax > 0) {
-    			this.boostable = true;
-    			this.maxBoostLevel = chargeBoostMax;
-    		} else if (!this.isChargedForJump()) {
-    			this.boostable = false;
-    		} else {
-    			this.maxBoostLevel = 1;
-    		}
-    	}
-    };
-    JumpEngine.prototype = Object.create(target.Weapon.prototype);
-    JumpEngine.prototype.constructor = JumpEngine;
+    class JumpEngine extends target.Weapon {
+        declare abductionLastHold: Any;
+        declare advancedCharging: Any;
+        declare chargeBoostMax: Any;
+        declare extraDimensional: Any;
+        declare outputDisplay: Any;
+        declare vortexUpkeep: Any;
+        declare vortexUpkeepCost: Any;
+        declare static continueVortexMaintains: Any;
+        declare static continueAbductions: Any;
+        declare static isAbductableTarget: Any;
+        declare static getAbductionChain: Any;
+        declare static getAbductionCostPreview: Any;
+        declare static formatAbductionHalves: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        	/* WALKERS_OF_SIGMA_PLAN.md §3.18 (Stage 20) - a drive that can join an abduction builds its own
+        	   order through weaponManager.targetShip's doSpecialTargeting divert. Per INSTANCE and keyed off
+        	   abductionMaxPower, which JumpEngine::stripForJson sends only for such a drive: on the prototype it
+        	   would also change how every vortex engine's icon treats a re-click (SystemIcon's `committed`). */
+        	if (this.abductionMaxPower) {
+        		this.hasSpecialTargeting = true;
+        		/* No line of sight is needed to declare an abduction (user ruling 2026-09-13) - without this,
+        		   targetShip's blocked-LoS skip drops the click silently. Same per-instance keying, same reason. */
+        		this.ignoresLoS = true;
+        	}
+        	/* ⭐⭐ HYPERSPACE_IMPROVEMENTS_PLAN.md §5 (Stage H4) - WHAT A BOOST MEANS ON THIS DRIVE THIS TURN,
+        	   decided ONCE, from the payload's start-of-turn charge (R2). Only on a drive that charges the Ancient
+        	   way (advancedCharging, JumpEngine::hasAdvancedCharging); every other engine keeps its blueprint
+        	   boostable / maxBoostLevel untouched. Per INSTANCE and primitives only, so no shared-reference trap -
+        	   the same shape AmmoMissileRackTriad.changeFiringMode uses to switch its boost on and off.
+        	     recharging, chargeBoostMax sent -> EXTRA CHARGING: boostable, up to that many levels (a Vorlon
+        	                                        drive is not boostable in its blueprint - this is what lets it);
+        	     recharging, nothing to buy       -> NO BOOST AT ALL: it may not jump until charged (§10 A4), and a
+        	                                        boost could not add charge (a jump point still standing, only
+        	                                        the abduction cooldown running, a flight, or one turn short);
+        	     fully charged                     -> the blueprint's answer: Jump to Hyperspace on a legacy drive,
+        	                                        nothing on a Vorlon's. One level - it is a Yes/No. */
+        	if (this.advancedCharging) {
+        		let chargeBoostMax = parseInt(this.chargeBoostMax, 10) || 0;
+        		if (chargeBoostMax > 0) {
+        			this.boostable = true;
+        			this.maxBoostLevel = chargeBoostMax;
+        		} else if (!this.isChargedForJump()) {
+        			this.boostable = false;
+        		} else {
+        			this.maxBoostLevel = 1;
+        		}
+        	}
+        }
 
-    JumpEngine.prototype.initializationUpdate = function () {
-    	/* Stage H4 - "JUMP" only when the boost IS the jump. On an Ancient-charging drive the boost may be
-    	   EXTRA CHARGING instead, and then the icon keeps its "charge / recharge time" counter (outputDisplay
-    	   0 falls through to it). Asked of THIS turn's boost on such a drive: isBoosted's Deployment-phase
-    	   look at last turn would call last turn's charge boost a jump - a drive still on the board did not
-    	   jump. Every other drive is exactly as before. */
-    	let jumping = this.hasAdvancedCharging() ? this.isJumpBoost() : window.shipManager.power.isBoosted(this.ship, this);
-    	if (jumping) {
-    		this.outputDisplay = "JUMP";
-    	} else {
-    		this.outputDisplay = this.output;
-    	}
-    	return this;
+        override initializationUpdate() {
+        	/* Stage H4 - "JUMP" only when the boost IS the jump. On an Ancient-charging drive the boost may be
+        	   EXTRA CHARGING instead, and then the icon keeps its "charge / recharge time" counter (outputDisplay
+        	   0 falls through to it). Asked of THIS turn's boost on such a drive: isBoosted's Deployment-phase
+        	   look at last turn would call last turn's charge boost a jump - a drive still on the board did not
+        	   jump. Every other drive is exactly as before. */
+        	let jumping = this.hasAdvancedCharging() ? this.isJumpBoost() : window.shipManager.power.isBoosted(this.ship, this);
+        	if (jumping) {
+        		this.outputDisplay = "JUMP";
+        	} else {
+        		this.outputDisplay = this.output;
+        	}
+        	return this;
+        }
+
+        /* ===== HYPERSPACE_IMPROVEMENTS_PLAN.md §5 (Stage H4) - BOOSTING THE RECHARGE ======================
+
+           An Ancient's drive (factionAge 3+: Vorlons, The System, every Ancient / Walker drive) cannot be used
+           at all until fully charged - jumping out included - and while it recharges it may be BOOSTED to
+           charge faster: boost N = N extra turns of charging, credited at the END of the turn, up to 3 a turn,
+           for the drive's powerReq per level. Every rule's authority is the server (JumpEngine::isJumpOutBoost,
+           getChargeBoostMax, the 'ChargeBoost' note); these read what it published and nothing else. */
+
+        //Mirror of JumpEngine::hasAdvancedCharging(). `advancedCharging` rides the payload only when true.
+        hasAdvancedCharging() {
+        	return Boolean(this.advancedCharging);
+        }
+
+        /* How many levels of EXTRA CHARGING a boost may buy THIS turn, or 0 when a boost buys none - the server's
+           JumpEngine::getChargeBoostMax, published as chargeBoostMax only when non-zero. */
+        getChargeBoostMax() {
+        	if (!this.hasAdvancedCharging()) return 0;
+        	return parseInt(this.chargeBoostMax, 10) || 0;
+        }
+
+        /* Is the drive charged enough to be USED this turn? Always, on a drive that does not charge the Ancient way
+           (its boost-jump never had a charge test); otherwise the start-of-turn charge, which is what the server's
+           isJumpOutBoost reads. turnsloaded already carries the abduction cooldown (getVortexRechargeLoad). */
+        isChargedForJump() {
+        	if (this.isFlightMounted()) return true;
+        	if (!this.hasAdvancedCharging()) return true;
+        	return !(parseInt(this.turnsloaded, 10) < parseInt(this.loadingtime, 10));
+        }
+
+        //Is this turn's boost EXTRA CHARGING? The two meanings cannot both hold (R2): chargeBoostMax is only
+        //ever published for a drive that is NOT charged.
+        isChargeBoost() {
+        	return this.getChargeBoostMax() > 0 && window.shipManager.power.getBoost(this) > 0;
+        }
+
+        /* ⭐ IS THIS TURN'S BOOST A JUMP TO HYPERSPACE? Mirror of JumpEngine::isJumpOutBoost, and what every
+           client "who is leaving" question asks instead of a bare boost test: the commit checklist
+           (gamedata.js), shipManager.movement.getJumpingOutEngine (and through it isJumpingToHyperspace and
+           isJumpFireForbidden), onBoostIncrease and the "JUMP" read-out. A legacy drive only - a Vorlon's boost is
+           only ever charging - and on an Ancient-charging drive only once it is charged. */
+        override isJumpBoost() {
+        	if (!(window.shipManager.power.getBoost(this) > 0)) return false;
+        	if (!window.shipManager.movement.isLegacyJumpEngine(this)) return false;
+        	return this.isChargedForJump();
+        }
+
+        /* ⭐ WHAT EXTRA CHARGING COSTS THE REACTOR THIS TURN: "the same as their normal power required", per level
+           (user request, Item 2) - the drive's powerReq again for each level, and 0 on every drive that is not
+           charging. It is THE BOOST'S PRICE: shipManager.power.countBoostPowerUsed returns it for a jump engine,
+           so getReactorPower charges it and PowerCapacitor.initializationUpdate adds it back after the commit,
+           like any other boost. (Charged beside the abduction draw instead, it was subtracted a second time after
+           the commit - game 4348, "cost 22".)
+           ⚠️ NEVER boostEfficiency: that is what the JUMP boost costs, it is 0, and 195 young-race hulls rely on it.
+           ⭐ ONE PAYER, THE FRONT END. Unlike the H3 upkeep there is no server draw, so on a Vorlon this is spent
+           by the capacitor storing less at the commit (PowerCapacitor.doIndividualNotesTransfer) - which is why it
+           is NOT in getVortexUpkeepReserved's add-back. */
+        override getChargeBoostPowerDraw() {
+        	if (!this.isChargeBoost()) return 0;
+        	return Math.min(window.shipManager.power.getBoost(this), this.getChargeBoostMax()) * (this.powerReq || 0);
+        }
+
+        /* ⚠️⚠️ HOW MUCH OF LAST TURN'S BOOST shipManager.power.copyLastTurnPower MAY CARRY INTO THIS TURN.
+           It copies every power row forward, boosts included - and on an Ancient-charging drive a charge boost
+           carried onto a turn the drive is fully charged IS A JUMP TO HYPERSPACE: the ship would leave the battle
+           on a click the player made for something else. So a boost carries only while the drive is still
+           charging, and never more than can still count; 0 drops it. Any other drive: unchanged. */
+        override getRepeatableBoost(amount: Any) {
+        	if (!this.hasAdvancedCharging()) return amount;
+        	return Math.min(amount, this.getChargeBoostMax());
+        }
+
+        override hasMaxBoost() {
+        	return true;
+        }
+
+        /* ===== JUMP_POINTS_PLAN.md STAGE 5 - MAINTAINING A JUMP POINT =================================
+
+           A vortex closes at the end of every turn unless its holder declares Maintain in that turn's
+           Initial Orders, and maintaining requires the ship to shut down everything except its Scanner and
+           this engine (plan section 2.4).
+
+           ⭐ THE DECLARATION IS STILL A FIRING-MODE-7 BALLISTIC ORDER AT THE VORTEX'S OWN HEX - exactly
+           what Firing::getVortexDeclarationBlock validates and JumpEngine::getMaintainDeclaration reads.
+           Nothing on the server changed when this moved into a menu; only the way the player produces the
+           order did. Keeping the order as the single source of truth is also what makes 'am I maintaining?'
+           survive a poll, a page reload and the commit without a flag of its own to synchronise.
+
+           The control is the ordinary system-menu activation pair (canActivate / doActivate ...), which is
+           how the Vorlon Power Capacitor's Double Recharge - the closest existing thing to this - is
+           built. The generic Activate/Deactivate buttons in SystemInfoButtons are suppressed for this
+           system so only JumpEngineMenu's labelled row appears, the same exclusion powerCapacitor and
+           GraviticAugmenter already carry. */
+
+        /* ⭐⭐ WALKERS_OF_SIGMA_PLAN.md §3.12 (Stage 13) - THE UNIT THIS ENGINE BELONGS TO, which is NOT
+           always this.ship.
+
+           SystemFactory builds a hull's systems with `new window[name](args, ship)` but a FIGHTER's systems
+           with `new window[name](args, fighter)` - so on a Mapmaker the engine's `this.ship` is the CRAFT,
+           an object with a per-flight autoid for an id and no position, no team and no vortex. Every method
+           below asks about the flight: which vortex it holds (matched on the flight's ship id), where it is,
+           whether it is mine. Ask the craft and they all silently answer "no".
+
+           The join is `flightid`, which Fighter::stripForJson has always published. Falls back to this.ship
+           for every ship-mounted engine in the game, so their behaviour is unchanged. */
+        getOwningUnit(this: Any) {
+        	let host = this.ship;
+        	if (host && host.fighter && host.flightid !== undefined && host.flightid !== null && window.gamedata) {
+        		/* ⚠️ gamedata.getShip - THE CLIENT HAS NO getShipById (that is the SERVER's name). This used to
+        		   ask for getShipById behind a typeof guard, so on every real client it silently fell back to the
+        		   CRAFT, and every flight rule keyed off the owning unit answered "no" - which is why boosting one
+        		   Mapmaker drive never boosted the others (user report 2026-09-11, game 4347). */
+        		let lookup = (typeof window.gamedata.getShip === 'function') ? window.gamedata.getShip
+        			: ((typeof window.gamedata.getShipById === 'function') ? window.gamedata.getShipById : null);
+        		if (lookup) return lookup.call(window.gamedata, host.flightid) || host;
+        	}
+        	return host;
+        }
+
+        /* The open vortex this ship is holding, or null. Also the source of the target hex.
+
+           ⭐ STAGE H5 - AN ENTRANCE, OR THE SHIP'S OWN BLUE EXIT ONCE IT HAS COME OUT THROUGH IT. From its
+           arrival turn a ship holds its exit exactly as it would an entrance, so every reader of this - the
+           Maintain toggle (canMaintainVortex / declareVortexMaintain), its carry-forward
+           (continueVortexMaintain), the icon counter's fallback and SystemInfoButtons' "holding a vortex, no
+           fire-order buttons" - is right for it unchanged. The exit half is asked SECOND and separately:
+           getVortexHeldBy stays entrance-only by design (see shipManager.movement.isJumpVortex).
+           Guarded, because harnesses drive this file against a stubbed shipManager.movement. */
+        getHeldVortex() {
+        	let unit = this.getOwningUnit();
+        	let entrance = window.shipManager.movement.getVortexHeldBy(unit);
+        	if (entrance) return entrance;
+        	if (typeof window.shipManager.movement.getMaintainableExitHeldBy !== 'function') return null;
+        	return window.shipManager.movement.getMaintainableExitHeldBy(unit);
+        }
+
+        /* STAGE 6 - WHAT THE SYSTEM ICON SHOWS, when it should show something other than the ordinary
+           load counter. Returns "N/4" - turns this jump point has been OPEN, out of the four it can ever
+           have - while one stands, and null the rest of the time so SystemIcon.getText falls through to
+           the normal "charge/recharge time" display.
+
+           The two are genuinely different things and Stage 5 conflated them: it sent the vortex age in
+           turnsloaded, which made the engine's real loading state unreadable. turnsloaded now means what
+           it means on every other weapon (JumpEngine::getVortexRechargeLoad), and this is the counter.
+
+           vortexTurnsOpen / vortexMaxTurns are sent by JumpEngine::stripForJson only while a jump point
+           stands, so their mere presence is the test. The fallback derives the same number from the vortex
+           UNIT - spawned == openTurn + 1, so age == turn - spawned + 1 - which covers a payload written
+           before this change (an in-flight game mid-deploy) and a lobby object with no live state at all.
+
+           ⚠️ It must come BEFORE getText's "has a firing order" branch. A maintaining engine holds a
+           mode-7 order all turn, and that branch has nothing to say about a weapon that cannot change
+           shots and was not a called shot - so the icon drew EMPTY. */
+        getVortexIconLoad() {
+        	/* JumpEngine::MAX_VORTEX_TURNS is the fallback, not the rule: stripForJson sends the real
+        	   denominator, which on a FIXED JUMP GATE is the PROGRAMMED HOLD (1-4 turns, chosen when the
+        	   gate was signalled) rather than the four turns a ship's vortex may be maintained to
+        	   (JUMP_GATES_PLAN.md Stage 4). So a gate signalled for two turns reads 1/2 then 2/2 and closes,
+        	   which is what the player asked for.
+
+        	   ⭐ AND ON A FIGHTER FLIGHT IT IS 1 (WALKERS §3.12, Stage 13, user ruling 2026-09-10): a flight
+        	   has no Maintain, so its jump point is open for exactly one turn and the icon reads "1/1". The
+        	   server sends that denominator too; this only decides what the FALLBACK below counts out of. */
+        	/* ⭐⭐ STAGE H3 / R5 - AND A CAPACITOR-FED (VORLON) DRIVE HAS NO DENOMINATOR AT ALL. Its jump
+        	   point stands for as long as the upkeep is paid, so there is no number to count out of:
+        	   stripForJson sends no vortexMaxTurns for one and the counter reads "3" rather than "3/4",
+        	   which would have claimed the doorway was about to close every turn from the fourth onwards.
+        	   ⚠️ Tested BEFORE the fallback below, which would otherwise clamp the derived age to 4. */
+        	let openEnded = this.chargesVortexUpkeep() && (this.vortexMaxTurns === undefined || this.vortexMaxTurns === null);
+        	let max = this.vortexMaxTurns || (this.isFlightMounted() ? 1 : 4);
+
+        	if (this.vortexTurnsOpen !== undefined && this.vortexTurnsOpen !== null) {
+        		return openEnded ? String(this.vortexTurnsOpen) : this.vortexTurnsOpen + "/" + max;
+        	}
+
+        	let vortex = this.getHeldVortex();
+        	if (!vortex || vortex.spawned === undefined || vortex.spawned === -1) return null;
+
+        	let age = window.gamedata.turn - vortex.spawned + 1;
+        	if (age < 0) return null;
+
+        	if (openEnded) return String(age);
+
+        	return Math.min(age, max) + "/" + max;
+        }
+
+        /* ⭐ Stage 13 - IS THIS ENGINE MOUNTED ON A FIGHTER CRAFT? The client mirror of
+           JumpEngine::isFlightMounted(), and it asks the DIRECT fact - SystemFactory hands a fighter's
+           systems the CRAFT as their `ship` - rather than going through getOwningUnit(), so it cannot be
+           wrong even when the flight lookup finds nothing (the lobby, a mid-poll payload). */
+        isFlightMounted(this: Any) {
+        	return Boolean(this.ship && this.ship.fighter);
+        }
+
+        /* ⭐⭐ HYPERSPACE_IMPROVEMENTS_PLAN.md §4 (Stage H3) - IS THIS A CAPACITOR-FED (VORLON) JUMP DRIVE?
+           Mirror of JumpEngine::chargesVortexUpkeep(), and it reads the SERVER'S answer rather than
+           re-deriving one: `vortexUpkeep` is published by JumpEngine::stripForJson only on a drive the
+           server will actually charge (marked, non-zero powerReq, and a Power Capacitor on the hull to pay
+           from), so the two ends cannot disagree about which drives the rule applies to.
+
+           ⚠️ ABSENT ON EVERY OTHER JUMP ENGINE IN THE GAME, and on this one in the LOBBY - the flag rides
+           the in-game payload, not the static blueprint (a public property would have cost 776 of them).
+           Everything keyed off it therefore falls back to the ordinary B5 behaviour by construction, which
+           is what a lobby object and a pre-H3 payload both need. */
+        override chargesVortexUpkeep() {
+        	return Boolean(this.vortexUpkeep);
+        }
+
+        /* What one turn of holding the jump point costs: the drive's own powerReq, sent alongside the flag
+           so the number lives in one place (JumpEngine::getVortexUpkeepCost). 0 when nothing is charged, so
+           a caller can subtract it unconditionally. */
+        getVortexUpkeepCost() {
+        	if (!this.chargesVortexUpkeep()) return 0;
+        	return parseInt(this.vortexUpkeepCost, 10) || (this.powerReq || 0);
+        }
+
+        /* ⭐ IS THIS DRIVE BEING USED ON A JUMP POINT THIS TURN? An OPENING declaration (firing modes 1-6,
+           the six vortex facings), a MAINTAIN one (mode 7) - both 'jumppoint' - or (⭐ Stage H5) a blue EXIT
+           declaration from hyperspace, 'jumpexit'. All three are the drive in use.
+
+           ⭐⭐ THE EXIT IS CHARGED NOW (user ruling 2026-09-19, reversing H3): opening a jump point is using
+           the drive whichever way the doorway faces, so a Vorlon forming its exit from hyperspace pays powerReq
+           exactly as it would opening an entrance. The server takes it in getVortexClosureReason's exit branch
+           on the forming turn. Maintaining the exit once the ship is on the board is an ordinary mode-7
+           'jumppoint' order and was always counted.
+
+           ⚠️ THE DAMAGECLASS IS STILL THE TEST, NOT THE MODE: any other order type on this system (an
+           abduction carries 'abduction', a gate claim 'gateexit' on a gate's engine) stays excluded for free. */
+        isUsingVortexThisTurn() {
+        	for (const fire of valuesOf(this.fireOrders)) {
+        		if (fire.turn != window.gamedata.turn) continue;
+        		let damageclass = String(fire.damageclass).toLowerCase();
+        		if (damageclass !== 'jumppoint' && damageclass !== 'jumpexit') continue;
+        		return true;
+        	}
+
+        	return false;
+        }
+
+        /* ⭐⭐ WHAT THE JUMP DRIVE TAKES OFF THE REACTOR BALANCE THIS TURN - a RESERVATION, not a payment.
+           Read by shipManager.power.getReactorPower, which is the whole balance and what the Initial Orders
+           commit gate reads (getCapacitorShipsNegativePower), so a Vorlon that has allocated its capacitor
+           away is asked to power something down before it may commit. Same shape and same site as the EDJD's
+           getAbductionPowerDraw.
+
+           ⭐ IT IS A PER-USE COST AND THE ONLY ONE THIS DRIVE HAS (user ruling 2026-09-18): powerReq on a
+           turn the drive OPENS or MAINTAINS a jump point, and 0 on every other turn - an idle Vorlon drive
+           costs its ship nothing at all. getReactorPower gives back the standing draw fixedPower would
+           otherwise have taken; see the note at that site, which is the other half of this.
+
+           ⚠️⚠️ THE SERVER IS WHAT ACTUALLY SPENDS IT, at the end of the turn, in
+           JumpEngine::payVortexUpkeep. This figure must therefore be ADDED BACK into the power the capacitor
+           stores - see PowerCapacitor.doIndividualNotesTransfer - or the same power is charged twice: once
+           here, by shrinking the stored figure the front end posts, and again there. The reservation
+           constrains the ALLOCATION; the spend is the server's.
+
+           ⚠️ A DECLARATION THE SERVER THEN REFUSES (an illegal hex) is reserved for and never spent, so the
+           player keeps the power and is out by one turn's reservation. That is the safe direction, and the
+           alternative - reserving nothing until the doorway exists - would let them allocate away the very
+           power the opening needs. */
+        override getVortexUpkeepDraw() {
+        	if (!this.chargesVortexUpkeep()) return 0;
+        	if (!this.isUsingVortexThisTurn()) return 0;
+        	return this.getVortexUpkeepCost();
+        }
+
+        /* ⭐ AN ANCIENT SPECIAL JUMP DRIVE (user ruling 2026-09-11) - mirror of JumpEngine::isAncientJump().
+           A legacy drive (no jump point; it jumps by the Initial Orders "Jump to Hyperspace" boost) whose
+           ship may NOT fire on the turn it jumps and which no Vortex Disruptor can touch. Shadows, Kirishiac,
+           Mindriders, Torvalus, Triad, Thirdspace and the Walkers carry one.
+           `ancientJump` / `walkerJump` ride the in-game payload (JumpEngine::stripForJson), sent only when
+           set, so both are absent - falsy - on every other engine in the game. */
+        isAncientJump() {
+        	return Boolean(this.ancientJump);
+        }
+
+        /* WALKERS_OF_SIGMA_PLAN.md §3.17 - an Ancient drive whose ship MAY fire on its jump turn and which
+           has no chance of failure. Mirror of JumpEngine::isWalkerJump(). */
+        isWalkerJump() {
+        	return Boolean(this.walkerJump);
+        }
+
+        //Mirror of JumpEngine::forbidsFireWhileJumping(): "except as noted, the ship may not fire weapons
+        //while jumping" - and the Walkers are the note.
+        forbidsFireWhileJumping() {
+        	return this.isAncientJump() && !this.isWalkerJump();
+        }
+
+        /* ⭐ SETTING "JUMP TO HYPERSPACE" ON AN ANCIENT DRIVE WITHDRAWS THIS TURN'S FIRE ORDERS - a ship
+           jumping out may not fire (Firing::withdrawFireFromJumpingUnits is the server's rule). Called by
+           shipManager.power.clickPlus straight after the boost is written, which is the choke point every
+           boost path goes through. Same one-click shape as Maintain's doActivate: the rule is all or
+           nothing, so withdraw the orders rather than make the player find each one - and after this,
+           weaponManager.selectWeapon refuses a new one (shipManager.movement.isJumpFireForbidden).
+           The drive itself holds no orders (a legacy engine is autoFireOnly), and on a flight
+           getOwningUnit is the flight, whose weapons are one level down on the craft. */
+        override onBoostIncrease(this: Any) {
+        	/* §3.18 (Stage 20) - a Walker drive's boost IS its jump, and it cannot pour the same power into an
+        	   abduction as well: setting the jump withdraws this turn's abduction, the way Maintain withdraws a
+        	   shot. The server ignores a jumping unit's abduction anyway (EdjdAbduction::isDriveWorking), and
+        	   canSelectForAbduction refuses a new one while the boost stands. (Stage H4: a charging boost too -
+        	   canSelectForAbduction refuses on ANY boost, so the drive does one thing a turn either way.) */
+        	if (this.getAbductionOrder()) this.removeAbductionOrder();
+
+        	/* ⭐⭐ STAGE H4 - EXTRA CHARGING IS NOT A JUMP, AND THIS IS WHERE THAT MATTERS MOST. Everything
+        	   below is the jump's: withdraw every fire order on the unit and mirror the boost across a flight.
+        	   Run it for a charge boost and a Vorlon that speeds its recharge silently loses every shot it had
+        	   declared. (A flight never charges - chargeBoostMax is never sent for one - so nothing to mirror.) */
+        	if (!this.isJumpBoost()) return;
+
+        	this.mirrorFlightBoost(true);
+
+        	if (!this.forbidsFireWhileJumping()) return;
+
+        	let unit = this.getOwningUnit();
+        	if (!unit || !unit.systems) return;
+
+        	let weapons: Any[] = [];
+        	for (const system of valuesOf(unit.systems)) {
+        		if (!system) continue;
+        		if (unit.flight) {
+        			for (let j in system.systems) weapons.push(system.systems[j]);
+        		} else {
+        			weapons.push(system);
+        		}
+        	}
+
+        	for (let w = 0; w < weapons.length; w++) {
+        		let weapon = weapons[w];
+        		if (!weapon || !weapon.weapon || weapon.name === 'jumpEngine') continue;
+        		if (weapon.isRammingAttack) continue; //a collision, not firing - the server leaves rams alone too
+        		if (!(legacyBareGlobal('weaponManager') as Any).hasFiringOrder(unit, weapon)) continue;
+        		(legacyBareGlobal('weaponManager') as Any).removeFiringOrder(unit, weapon);
+        	}
+        }
+
+        override onBoostDecrease() {
+        	this.mirrorFlightBoost(false);
+        }
+
+        /* ⭐ A MAPMAKER FLIGHT JUMPS AS ONE, SO ITS DRIVES SHOW THE JUMP AS ONE (user report 2026-09-11,
+           game 4347: boosting one probe's drive left the others reading unboosted). Same shape as the Stiletto
+           Shading Field's doActivate - set one and they all go. The server needs none of it
+           (JumpEngine::getUnitJumpingEngine takes the whole flight off ANY boosted craft); this is so every
+           probe's icon and power row agree, and so "No" on any probe cancels the jump for the whole flight.
+           One real row per engine, written in the shape shipManager.power.setBoost writes, so each travels to
+           the server with the ordinary power submit. A hull-mounted engine has no siblings: no-op. */
+        mirrorFlightBoost(boosted: Any) {
+        	let flight = this.getOwningUnit();
+        	let siblings = this.getFlightSiblingEngines();
+        	if (!siblings.length) return;
+
+        	for (let i = 0; i < siblings.length; i++) {
+        		let sibling = siblings[i];
+        		if (!Array.isArray(sibling.power)) sibling.power = [];
+
+        		if (boosted) {
+        			if (!window.shipManager.power.getBoost(sibling)) {
+        				sibling.power.push({ id: null, shipid: flight.id, systemid: sibling.id, type: 2, turn: window.gamedata.turn, amount: 1 });
+        			}
+        		} else {
+        			while (window.shipManager.power.getBoost(sibling) > 0) window.shipManager.power.unsetBoost(flight, sibling);
+        		}
+        		if (typeof sibling.initializationUpdate === 'function') sibling.initializationUpdate(); //the "JUMP" read-out
+        	}
+
+        	if (typeof window.webglScene !== 'undefined' && (legacyBareGlobal('webglScene') as Any).customEvent) {
+        		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
+        	}
+        }
+
+        //The OTHER jump engines of this engine's fighter flight, skipping destroyed craft - or [] on a hull.
+        getFlightSiblingEngines() {
+        	if (!this.isFlightMounted()) return [];
+        	let flight = this.getOwningUnit();
+        	if (!flight || !flight.flight || !flight.systems) return [];
+
+        	let siblings: Any[] = [];
+        	for (const craft of valuesOf(flight.systems)) {
+        		if (!craft || !craft.systems) continue;
+        		if (window.shipManager.systems.isDestroyed(flight, craft)) continue;
+        		for (const system of valuesOf(craft.systems)) {
+        			if (system && system !== this && system.name === 'jumpEngine') siblings.push(system);
+        		}
+        	}
+        	return siblings;
+        }
+
+        /* ===== WALKERS_OF_SIGMA_PLAN.md §3.18 (Stage 20) - THE EXTRA-DIMENSIONAL JUMP DRIVE ==============
+
+           An EDJD (Wanderer, Traveler, Waymarker, Guideship) is selected in Initial Orders and clicked onto an
+           ENEMY unit to declare an abduction: a type-'ballistic' order, damageclass 'abduction', whose firing
+           mode is the POWER LEVEL. Every other Walker hull drive may add half a power-turn for double power but
+           cannot begin one. Everything that decides whether a turn COUNTS - the target's end-of-movement field,
+           the OEW/DEW contest, the consecutive chain, the locked cost - is the server's (EdjdAbduction), at the
+           end of the Firing phase; nothing here predicts it. What the client owns is the order, its power
+           cost on the reactor balance, and the read-outs of gamedata.abductions. */
+
+        //Mirror of JumpEngine::isExtraDimensional().
+        isExtraDimensional() {
+        	return Boolean(this.extraDimensional);
+        }
+
+        //Mirror of JumpEngine::canJoinAbduction(): any Walker drive on a hull, never a Mapmaker probe's.
+        canJoinAbduction() {
+        	return this.isWalkerJump() && !this.isFlightMounted();
+        }
+
+        //This turn's abduction order on this drive, or null.
+        override getAbductionOrder() {
+        	for (const fire of valuesOf(this.fireOrders)) {
+        		if (!fire || fire.turn != window.gamedata.turn) continue;
+        		if (fire.damageclass === 'abduction') return fire;
+        	}
+        	return null;
+        }
+
+        override removeAbductionOrder() {
+        	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
+        		let fire = this.fireOrders[i];
+        		if (fire && fire.turn == window.gamedata.turn && fire.damageclass === 'abduction') this.fireOrders.splice(i, 1);
+        	}
+        }
+
+        /* The power level the order applies: an EDJD's firing mode, clamped to the ceiling the server sent;
+           a supporting drive's is always 2 ("double power"), the only level Firing accepts on one. */
+        getAbductionPowerLevel(order: FireOrder) {
+        	order = order || this.getAbductionOrder();
+        	if (!order) return 0;
+        	if (!this.isExtraDimensional()) return 2;
+        	let max = this.abductionMaxPower || 1;
+        	return Math.max(1, Math.min(max, parseInt(order.firingMode, 10) || 1));
+        }
+
+        /* What the order is worth, in HALF power-turns - the server's own unit (JumpEngine::getAbductionHalves),
+           so a supporting drive's half is an integer here too. */
+        getAbductionHalves(order: FireOrder) {
+        	order = order || this.getAbductionOrder();
+        	if (!order || !this.isAbductionPowered(order)) return 0;
+        	return this.isExtraDimensional() ? 2 * this.getAbductionPowerLevel(order) : 1;
+        }
+
+        /* ⭐ D64 (user ruling 2026-09-13) - DOES THIS ORDER APPLY POWER, OR ONLY TAKE HOLD? Power-turns start the
+           turn AFTER an EDJD's targeting succeeded, so an order at a unit with no standing chain (as of last turn,
+           gamedata.abductions) is a TARGETING order: no power level, no reactor cost, no power-turns. The server
+           decides the same thing at resolution (EdjdAbduction::resolveTarget's $continuing) - and can go one way
+           the client cannot see coming: if last turn's anchors all fail now while another EDJD qualifies, the
+           chain RESTARTS and that turn's power is lost. */
+        isAbductionPowered(order: FireOrder) {
+        	order = order || this.getAbductionOrder();
+        	return Boolean(order && JumpEngine.getAbductionChain(order.targetid));
+        }
+
+        /* ⭐ WHAT THE ABDUCTION COSTS THE REACTOR THIS TURN: "applying normal jump engine power (over the
+           standard norm) for an entire turn" is one power-turn, so each level is the drive's powerReq AGAIN.
+           Read by shipManager.power.getReactorPower, which is the whole balance and what the Initial Orders
+           commit gate reads - so a Walker that cannot pay is asked to power something down before it may
+           commit. ⚠️ CLIENT-COMPUTED AND ADVISORY, exactly as D46 rules for the docked grant: the server has no
+           power balance to check against. */
+        override getAbductionPowerDraw() {
+        	let order = this.getAbductionOrder();
+        	if (!order || !this.isAbductionPowered(order)) return 0;   //D64: a targeting turn costs nothing
+        	return this.getAbductionPowerLevel(order) * (this.powerReq || 0);
+        }
+
+        /* May this drive be SELECTED to declare an abduction right now? A legacy drive is autoFireOnly, and
+           neither weaponManager.selectWeapon nor SystemIcon.clickSystem would ever select one in Initial Orders
+           (it is not ballistic either) - both ask this instead of relaxing those flags for every legacy drive.
+           ⚠️ A drive set to Jump to Hyperspace is refused: its boost is the jump. */
+        override canSelectForAbduction(ship: Ship) {
+        	if (typeof window.gamedata === 'undefined' || window.gamedata.gamephase !== 1) return false;
+        	if (!this.canJoinAbduction()) return false;
+        	let unit = this.getOwningUnit() || ship;
+        	if (!unit || !window.gamedata.isMyShip(unit)) return false;
+        	if (window.shipManager.isDestroyed(unit)) return false;
+        	if (window.shipManager.systems.isDestroyed(unit, this)) return false;
+        	if (window.shipManager.power.isOffline(unit, this)) return false;
+        	if (window.shipManager.power.getBoost(this) > 0) return false;
+        	if (typeof window.shipManager.isDockingRider === 'function' && window.shipManager.isDockingRider(unit)) return false;
+        	if (window.shipManager.getTurnDeployed(unit) > window.gamedata.turn) return false;
+        	//D63: a drive recharging after an abduction may still be selected to CONTINUE the one it fed last turn.
+        	return (legacyBareGlobal('weaponManager') as Any).isLoaded(this) || this.getContinuableAbductionTargetId() !== null;
+        }
+
+        /* Mirror of JumpEngine::isContinuingAbduction, as the id of the unit this drive may keep abducting
+           without a charge, or null: it delivered power to that unit LAST turn and the chain still stands.
+           (turnsloaded already carries the abduction cooldown - JumpEngine::getAbductionRechargeLoad.) */
+        getContinuableAbductionTargetId() {
+        	let hold = this.abductionLastHold;
+        	if (!hold || typeof window.gamedata === 'undefined' || parseInt(hold.turn, 10) !== window.gamedata.turn - 1) return null;
+        	if (!JumpEngine.getAbductionChain(hold.targetid)) return null;
+        	return parseInt(hold.targetid, 10);
+        }
+
+        /* ⭐ THE DECLARATION, reached through weaponManager.targetShip's hasSpecialTargeting divert once the
+           generic arc/range/fire-control screens have passed (all trivially true for this system). Refuses what
+           Firing::getVortexDeclarationBlock's abduction branch refuses, with a reason, and REPLACES any
+           abduction this drive already declared this turn - one per unit, and re-clicking another enemy is how
+           a player changes their mind. A new EDJD order starts at power level 1; the level is then set in the
+           drive's own menu (JumpEngineMenu). A called shot is not a thing: the whole unit is taken. */
+        override doSpecialTargeting(shooter: Ship, target: Ship, system: ShipSystem) {
+        	if (!this.canSelectForAbduction(shooter)) return false;
+
+        	if (!target || window.gamedata.isMyorMyTeamShip(target)) {
+        		(confirm as Any).error("Only an <b>enemy</b> unit can be abducted by an Extra-Dimensional Jump Drive.");
+        		return false;
+        	}
+        	//An EDJD cannot target fighter flights (user ruling 2026-09-13) - EdjdAbduction::getDeclarationBlock agrees.
+        	if (target.flight) {
+        		(confirm as Any).error("A fighter flight cannot be abducted.");
+        		return false;
+        	}
+        	/* ⭐ §3.18b (user ruling 2026-09-20) - TERRAIN CAN BE ABDUCTED, and the blanket "Terrain cannot be
+        	   abducted" that stood here is gone. An asteroid, a moon, a fixed jump gate and a shipyard are all
+        	   objects the drive can take hold of; terrain belongs to nobody, so the friendly refusal above lets
+        	   it straight through (gamedata.isMyorMyTeamShip is false for every terrain unit outside deployment)
+        	   and the server agrees by exempting terrain from its own team test. What is still refused is a unit
+        	   that is not an object at all - a jump point - and anything untargetable. */
+        	if (!JumpEngine.isAbductableTarget(target)) {
+        		(confirm as Any).error(window.shipManager.movement.isAnyJumpVortex(target)
+        			? "A <b>jump point</b> cannot be abducted - there is nothing standing there to take hold of."
+        			: "This unit cannot be abducted.");
+        		return false;
+        	}
+        	//D64: a supporting drive only joins an abduction an EDJD has already taken hold of (EdjdAbduction::isHeldByTeam).
+        	if (!this.isExtraDimensional() && !JumpEngine.getAbductionChain(target.id)) {
+        		(confirm as Any).error("This jump drive can only contribute when an <b>Extra-Dimensional Jump Drive</b> has already begun an abduction.");
+        		return false;
+        	}
+        	//D63: recharging, it may only keep going against the unit it fed last turn.
+        	if (!(legacyBareGlobal('weaponManager') as Any).isLoaded(this) && this.getContinuableAbductionTargetId() !== parseInt(target.id, 10)) {
+        		let held = window.gamedata.getShip(this.getContinuableAbductionTargetId());
+        		(confirm as Any).error("This jump drive is recharging (" + this.turnsloaded + "/" + this.loadingtime + ")"
+        			+ (held ? " and may only continue its abduction of " + held.name + "." : "."));
+        		return false;
+        	}
+
+        	let unit = this.getOwningUnit() || shooter;
+
+        	//One abduction per unit: a second Walker drive on the same hull cannot declare beside this one.
+        	for (const other of valuesOf(unit.systems)) {
+        		if (!other || other === this || other.name !== 'jumpEngine' || typeof other.getAbductionOrder !== 'function') continue;
+        		if (other.getAbductionOrder()) {
+        			(confirm as Any).error(unit.name + " is already declaring an abduction this turn.");
+        			return false;
+        		}
+        	}
+
+        	let level = this.isExtraDimensional() ? 1 : 2;
+        	let previous = this.getAbductionOrder();
+        	if (previous && previous.targetid === target.id) level = this.getAbductionPowerLevel(previous);
+        	this.removeAbductionOrder();
+
+        	this.pushAbductionOrder(unit, target, level);
+        	return true;
+        }
+
+        //The abduction order itself - shared by a player's click (doSpecialTargeting) and continueAbduction.
+        pushAbductionOrder(this: Any, unit: Any, target: Ship, level: Any) {
+        	this.fireOrders.push({
+        		id: unit.id + "_" + this.id + "_" + (this.fireOrders.length + 1),
+        		type: 'ballistic',
+        		shooterid: unit.id,
+        		targetid: target.id,
+        		weaponid: this.id,
+        		calledid: -1,
+        		turn: window.gamedata.turn,
+        		firingMode: level,
+        		shots: 1,
+        		x: "null",
+        		y: "null",
+        		damageclass: 'abduction',
+        		chance: 100
+        	});
+        }
+
+        /* ⭐ AN ABDUCTION THAT TOOK HOLD KEEPS GOING (user request 2026-09-13, play test 4352) - "the player
+           shouldn't have to manually retarget every turn". At the start of Initial Orders the drive re-declares
+           last turn's order, same target and power level, when ALL of these hold:
+             - its latest note delivered power LAST turn (abductionLastHold, JumpEngine::getLatestAbductionHold) -
+               a no-hold or cancelled turn writes 0 halves and publishes nothing, so a lapsed chain stays lapsed;
+             - the chain is still published (JumpEngine.getAbductionChain) - not completed, target still on board;
+             - the drive may still declare (canSelectForAbduction): the owner's, powered, intact, not set to jump
+               (it is NOT charged - D63's cooldown counts from last turn - and continuing is its exemption). That is "until deactivated/destroyed" - and it runs AFTER repeatLastTurnPower, so a drive
+               left offline last turn reads offline here;
+             - it has no order yet this turn, and no other drive on the unit has one.
+           An ordinary client-side declaration from then on: CANCEL withdraws it, the level can be changed, and the
+           commit gate prices it. ⚠️ A page reload during Initial Orders re-seeds it - nothing server-side records
+           a cancel until the commit. */
+        override continueAbduction() {
+        	let hold = this.abductionLastHold;
+        	if (!hold || parseInt(hold.turn, 10) !== window.gamedata.turn - 1) return false;
+        	if (this.getAbductionOrder()) return false;
+
+        	let unit = this.getOwningUnit();
+        	if (!unit || !this.canSelectForAbduction(unit)) return false;
+        	if (!JumpEngine.getAbductionChain(hold.targetid)) return false;
+
+        	let target = window.gamedata.getShip(hold.targetid);
+        	if (!target || window.shipManager.isDestroyed(target) || target.flight || window.gamedata.isMyorMyTeamShip(target)) return false;
+
+        	for (const other of valuesOf(unit.systems)) {
+        		if (!other || other === this || typeof other.getAbductionOrder !== 'function') continue;
+        		if (other.getAbductionOrder()) return false;
+        	}
+
+        	let level = this.isExtraDimensional() ? Math.max(1, Math.min(this.abductionMaxPower || 1, parseInt(hold.level, 10) || 1)) : 2;
+        	this.pushAbductionOrder(unit, target, level);
+        	return true;
+        }
+
+        /* ⭐ A MAINTAINED JUMP POINT STAYS MAINTAINED (user request 2026-09-18, play test 4348) - "if a player
+           decided to maintain a Jump Point with their Jump Engine, then the Jump Engine should continue to
+           maintain this automatically when Initial Orders load the following turn(s) until they decide to
+           manually toggle it off". Same shape and same call site as continueAbduction above.
+
+           ⭐ LAST TURN'S ORDER IS NOT AVAILABLE, AND IS NOT NEEDED. Only the current turn's fire orders reach a
+           system (DBManager::getFireOrdersForShips loads one turn), so "was Maintain declared last turn" cannot
+           be read off the mode-7 order. It is DERIVED instead, and exactly: a jump point still open now that was
+           not opened last turn survived last turn ONLY because it was maintained - on any turn after its opening
+           turn, an undeclared jump point closes at the end of it (JumpEngine::getVortexClosureReason). In client
+           terms `spawned` is openTurn + 1, so "not opened last turn" is gamedata.turn > vortex.spawned.
+
+           ⚠️ SO THE FIRST MAINTAIN IS ALWAYS THE PLAYER'S. On the first turn a jump point is open (turn ==
+           spawned) nothing has been maintained yet and nothing is re-declared - opening a jump point is not a
+           decision to hold it.
+
+           Everything else is canActivate's, which is why it is asked rather than restated: the owner's unit,
+           intact, the drive powered and in range, and NOT on an ordinary drive's four-turn cap turn (there
+           maintaining changes nothing - a capacitor-fed Vorlon drive has no cap and is offered indefinitely).
+           It runs AFTER repeatLastTurnPower, so a drive left offline last turn reads offline here and stops.
+
+           An ordinary client-side declaration from then on: OFF withdraws it and the commit gate prices it (a
+           Vorlon whose capacitor cannot cover the upkeep is named at the commit and turns it off or powers
+           down). On an ordinary ship declareVortexMaintain also takes the ship dark again, which repeatLastTurnPower
+           has mostly done already. ⚠️ A page reload during Initial Orders re-seeds it - nothing server-side
+           records the OFF until the commit, exactly as for continueAbduction. */
+        override continueVortexMaintain() {
+        	if (this.isMaintainingVortex()) return false;
+
+        	let vortex = this.getHeldVortex();
+        	if (!vortex || vortex.spawned === undefined || vortex.spawned === null || vortex.spawned === -1) return false;
+        	if (!(window.gamedata.turn > parseInt(vortex.spawned, 10))) return false;   //first open turn - the player's call
+
+        	return this.declareVortexMaintain() !== null;
+        }
+
+        /* ⭐ A DECLARED ABDUCTION IS "SPENT & LOCKED" OUTSIDE INITIAL ORDERS - the Gravitic Augmenter's hook, and
+           the exact state: committed, resolved at the end of Firing, not editable now. It is what keeps the
+           generic remove button off the drive in the Firing phase (weaponManager.hasFiringOrder counts a
+           non-ballistic weapon's order there, and a client-side splice would not un-write the stored row), and
+           what dims the icon to a tick instead of the orange of a shot being fired. getAbductionOrder FIRST,
+           so a lobby object - no orders at all - never reads the game phase. */
+        override isSpentLocked() {
+        	return Boolean(this.getAbductionOrder()) && window.gamedata.gamephase !== 1;
+        }
+
+        /* Set the power level of this turn's order (an EDJD only). Returns false when nothing changed. */
+        setAbductionPowerLevel(level: Any) {
+        	let order = this.getAbductionOrder();
+        	if (!order || !this.isExtraDimensional()) return false;
+        	let max = this.abductionMaxPower || 1;
+        	level = Math.max(1, Math.min(max, parseInt(level, 10) || 1));
+        	if (parseInt(order.firingMode, 10) === level) return false;
+        	order.firingMode = level;
+        	return true;
+        }
+
+        //Does a Maintain declaration for THIS turn stand on this engine?
+        override isMaintainingVortex() {
+        	for (const fire of valuesOf(this.fireOrders)) {
+        		if (fire.turn != window.gamedata.turn) continue;
+        		if (parseInt(fire.firingMode, 10) !== 7) continue;   //JumpEngine::MAINTAIN_MODE
+        		return true;
+        	}
+
+        	return false;
+        }
+
+        //Drop it again. Scoped to THIS turn's mode-7 order rather than going through
+        //weaponManager.removeFiringOrder, which clears every order the weapon holds - on a jump engine
+        //that would also take the opening declaration made earlier in the game.
+        removeVortexMaintainOrder(this: Any) {
+        	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
+        		let fire = this.fireOrders[i];
+        		if (fire.turn != window.gamedata.turn) continue;
+        		if (parseInt(fire.firingMode, 10) !== 7) continue;
+        		this.fireOrders.splice(i, 1);
+        	}
+        }
+
+        /* Is Maintain a choice this ship can make at all this turn? Mirrors the server's own list in
+           Firing::getVortexDeclarationBlock, plus one thing the server has no reason to test:
+
+           ⭐ THE LAST TURN IS NOT OFFERED. A vortex is open for FOUR TURNS - the turn it was declared does
+           not count - so it closes unconditionally at the end of openTurn + 4 (plan section 2.3,
+           JumpEngine::MAX_VORTEX_TURNS). On that final turn declaring Maintain changes nothing at all, and
+           a control that cannot do anything should not be shown. openTurn is not sent to the client, but
+           `spawned` is, and spawned == openTurn + 1, so the cap turn is spawned + 3. A forming vortex is
+           not offered either, and that falls out for free: getVortexInHex skips a unit whose spawned turn
+           is still ahead of the turn being viewed. */
+        override canMaintainVortex() {
+        	if (window.gamedata.gamephase !== 1) return false;
+        	/* ⭐ AND THIS IS ALSO WHAT KEEPS MAINTAIN OFF A FIXED JUMP GATE (JUMP_GATES_PLAN.md section 2.3).
+        	   A gate has NO Maintain: the open duration is programmed once, when the gate is signalled, and
+        	   cannot be changed afterwards. gamedata.isMyShip is false for terrain in every live phase and a
+        	   gate IS terrain (JumpgateCapital sets shipSizeClass 5), so the menu is never offered on one -
+        	   the rule holding by construction rather than by a branch. Recorded because the temptation on
+        	   reading the gate feature is to "let the owner keep their gate open", which is the opposite of
+        	   the ruling. The server refuses it independently: JumpEngine::getMaintainDeclaration returns
+        	   null outright for a gate engine, so a tampered mode-7 order cannot get there either. */
+        	//getOwningUnit, not this.ship - on a Mapmaker this.ship is the CRAFT (Stage 13).
+        	let unit = this.getOwningUnit();
+
+        	/* ⭐⭐ WALKERS §3.12 (Stage 13, user ruling 2026-09-10) - A FIGHTER FLIGHT HAS NO MAINTAIN:
+        	   "as fighters, Mapmakers cannot hold a jump point open for more than 1 turn". So the control is
+        	   not offered at all, which is also what stops every question below it being asked of a unit
+        	   they do not fit - the all-systems-offline half of Maintain is a rule about a SHIP's power
+        	   allocation and a flight has none. The server refuses it independently in
+        	   JumpEngine::getMaintainDeclaration and at the wire in Firing::getVortexDeclarationBlock. */
+        	if (this.isFlightMounted()) return false;
+
+        	if (!window.gamedata.isMyShip(unit)) return false;
+        	if (window.shipManager.isDestroyed(unit)) return false;
+        	if (window.shipManager.systems.isDestroyed(unit, this)) return false;
+        	if (window.shipManager.power.isOffline(unit, this)) return false;
+
+        	let vortex = this.getHeldVortex();
+        	if (!vortex) return false;
+
+        	/* ⭐⭐ STAGE H3 / R5 - THE CAP TEST MUST NOT RUN ON A CAPACITOR-FED (VORLON) DRIVE. There is no
+        	   four-turn cap on one, so "its last turn" never arrives - and without this guard the toggle
+        	   would vanish on spawned+3 and the player would silently lose the control that keeps a jump
+        	   point they are paying for open. This is the single highest-consequence line of H3's client
+        	   half: everything else here would merely look wrong. */
+        	/* The cap is the payload's vortexMaxTurns (4, or 5 while an Expert Jump Officer serves in this drive -
+        	   OFFICERS_PLAN.md Stage 7; JumpEngine::getMaxVortexTurns), sent while the jump point stands; 4 without it. */
+        	let cap = parseInt(this.vortexMaxTurns, 10) > 0 ? parseInt(this.vortexMaxTurns, 10) : 4;
+        	if (!this.chargesVortexUpkeep() && window.gamedata.turn >= vortex.spawned + cap - 1) return false;   //its last turn - see above
+
+        	//Out of range NOW is refused by the server's declaration test too. (Straying out of range
+        	//LATER, during Movement, closes the vortex at end of turn - that one is not preventable here.)
+        	let distance = window.shipManager.getShipPosition(unit).distanceTo(window.shipManager.getShipPosition(vortex));
+        	if (distance > this.range) return false;
+
+        	return true;
+        }
+
+        override canActivate() {
+        	return this.canMaintainVortex() && !this.isMaintainingVortex();
+        }
+
+        override canDeactivate() {
+        	return window.gamedata.gamephase === 1 && window.gamedata.isMyShip(this.getOwningUnit()) && this.isMaintainingVortex();
+        }
+
+        /* Turn Maintain ON: make the declaration, and take the ship dark in the same click.
+
+           Shutting the systems down here rather than leaving it to the player is the point of the control -
+           the rule is all-or-nothing and the penalty for missing one system is losing the jump point at the
+           end of the turn, which is a long way from the mistake. shipManager.power.setOnline then refuses
+           to bring any of them back while the declaration stands. */
+        override doActivate() {
+        	let hex = this.declareVortexMaintain();
+        	if (!hex) return;
+
+        	let ship = this.getOwningUnit();
+        	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+        	(legacyBareGlobal('webglScene') as Any).customEvent('HexTargeted', { shooter: ship, hexagon: hex });   //draw the marker on the vortex hex
+        }
+
+        /* THE DECLARATION ITSELF - the order and the shutdown, and nothing that draws. Split out of doActivate
+           (Stage H3 follow-up) so continueVortexMaintain can re-declare at the start of Initial Orders without
+           firing UI events at a phase strategy that has not activated yet: the ballistic marker is rebuilt from
+           the fire orders when it does (PhaseStrategy -> ballisticIconContainer.consumeGamedata).
+           Returns the vortex hex on success, null when Maintain cannot be declared. */
+        declareVortexMaintain(this: Any) {
+        	if (!this.canActivate()) return null;
+
+        	let ship = this.getOwningUnit();
+        	let vortex = this.getHeldVortex();
+        	if (!vortex) return null;
+
+        	let hex = window.shipManager.getShipPosition(vortex);
+
+        	this.removeVortexMaintainOrder();
+        	this.fireOrders.push({
+        		id: ship.id + "_" + this.id + "_" + (this.fireOrders.length + 1),
+        		type: 'ballistic',
+        		shooterid: ship.id,
+        		targetid: -1,
+        		weaponid: this.id,
+        		calledid: -1,
+        		turn: window.gamedata.turn,
+        		firingMode: 7,                                  //JumpEngine::MAINTAIN_MODE
+        		shots: this.defaultShots,
+        		x: hex.q,
+        		y: hex.r,
+        		damageclass: this.data["Weapon type"].toLowerCase()
+        	});
+
+        	/* ⭐⭐ STAGE H3 / R4 - A CAPACITOR-FED (VORLON) DRIVE SHUTS NOTHING DOWN. It pays an upkeep out
+        	   of the Power Capacitor INSTEAD of taking the ship dark, so this loop must not run for one -
+        	   getVortexMaintainBlockers answers with an empty list for it, which is what makes this a
+        	   statement of the rule here rather than a second copy of it. The reservation the player has to
+        	   cover is shown instead, by getVortexUpkeepDraw through the reactor balance. */
+        	let blockers = window.shipManager.power.getVortexMaintainBlockers(ship);
+        	for (let i in blockers) {
+        		let system = blockers[i];
+
+        		//A declared shot and a powered-down mount are incompatible, which is exactly why the
+        		//ordinary Off button refuses a weapon that has one (canOffline tests hasFiringOrder). The
+        		//player cannot fire this turn anyway, so withdraw the order rather than refuse the toggle.
+        		(legacyBareGlobal('weaponManager') as Any).removeFiringOrder(ship, system);
+        		window.shipManager.power.stopOverloading(ship, system);
+        		if (window.shipManager.power.getBoost(system)) window.shipManager.power.unsetBoost(ship, system);
+
+        		system.power.push({ id: null, shipid: ship.id, systemid: system.id, type: 1, turn: window.gamedata.turn, amount: 0 });
+        	}
+
+        	return hex;
+        }
+
+        /* Turn Maintain OFF: withdraw the declaration, then give the ship its power back.
+
+           ⚠️ ORDER MATTERS - the declaration goes first, because setOnline's own lock reads it and would
+           otherwise refuse every restore below.
+
+           The restore is broad: everything non-exempt that is currently offline comes back on, so a system
+           the player had ALREADY powered down by hand before turning Maintain on comes back too. Same
+           broad-brush the Power Capacitor's Double Recharge uses, and for the same reason - remembering
+           exactly which systems this toggle switched off would not survive the gamedata poll that rebuilds
+           a ship's systems. It is visible on screen and one click to undo. */
+        override doDeactivate() {
+        	if (!this.canDeactivate()) return;
+
+        	let ship = this.getOwningUnit();
+        	this.removeVortexMaintainOrder();
+        	this.releaseHeldExitManifest(ship);
+
+        	/* ⭐⭐ STAGE H3 / R4 - AND NOTHING TO RESTORE ON A CAPACITOR-FED (VORLON) DRIVE, because
+        	   doActivate shut nothing down. The restore below is deliberately BROAD (see the note above), so
+        	   running it here would switch on every system the player had powered down by hand - turning
+        	   Maintain off would silently undo their whole power plan. The declaration is withdrawn above,
+        	   which is the entire job on one of these. */
+        	if (this.chargesVortexUpkeep()) {
+        		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+        		return;
+        	}
+
+        	for (const system of valuesOf(ship.systems)) {
+        		if (!system) continue;
+        		if (window.shipManager.power.isVortexExemptSystem(system)) continue;
+        		if (!(system.powerReq > 0)) continue;
+        		if (window.shipManager.systems.isDestroyed(ship, system)) continue;
+        		if (window.shipManager.power.isForcedOffline(ship, system)) continue;   //cooldown crit - not ours to lift
+        		if (!window.shipManager.power.isOffline(ship, system)) continue;
+
+        		window.shipManager.power.setOnline(ship, system, true); //skip the message: a bulk restore must not nag per system
+        	}
+
+        	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+        }
+
+        /* ⭐⭐ STAGE H5 - TURNING MAINTAIN OFF ON A HELD BLUE EXIT CANCELS THE WAVE BOOKED THROUGH IT.
+           Both decisions are made in the same Initial Orders: hold the doorway open, and who comes through it
+           next turn. A doorway let go closes at the end of this turn, so a berth on it can never be honoured -
+           this un-books those riders and names them, which is FEEDBACK, not enforcement. The server is the
+           authority (InitialOrdersGamePhase::collectHeldExitOpeners writes a berth as NULL unless the opener
+           re-declared Maintain in the same commit); this only stops the player committing a manifest they
+           would then watch vanish.
+           An entrance has no riders, and a ship still in hyperspace has no Maintain to turn off, so this is a
+           no-op everywhere but a held exit. Guarded on the module: harnesses and the lobby load this file
+           without ReinforcementEntry. */
+        releaseHeldExitManifest(ship: Ship) {
+        	if (!ship || !window.ReinforcementEntry || typeof window.ReinforcementEntry.releaseManifest !== 'function') return;
+        	if (typeof window.shipManager.movement.getMaintainableExitHeldBy !== 'function') return;
+        	if (!window.shipManager.movement.getMaintainableExitHeldBy(ship)) return;
+
+        	let released = window.ReinforcementEntry.releaseManifest(ship.id);
+        	if (released.length === 0) return;
+
+        	let names = released.map(function (unit) { return '<b>' + unit.name + '</b>'; }).join(', ');
+        	(confirm as Any).warning(ship.name + "'s jump point will close at the end of this turn, so nothing can come "
+        		+ "through it next turn. Taken off its manifest and left waiting in hyperspace: " + names + ".");
+        }
     }
-
-    /* ===== HYPERSPACE_IMPROVEMENTS_PLAN.md §5 (Stage H4) - BOOSTING THE RECHARGE ======================
-
-       An Ancient's drive (factionAge 3+: Vorlons, The System, every Ancient / Walker drive) cannot be used
-       at all until fully charged - jumping out included - and while it recharges it may be BOOSTED to
-       charge faster: boost N = N extra turns of charging, credited at the END of the turn, up to 3 a turn,
-       for the drive's powerReq per level. Every rule's authority is the server (JumpEngine::isJumpOutBoost,
-       getChargeBoostMax, the 'ChargeBoost' note); these read what it published and nothing else. */
-
-    //Mirror of JumpEngine::hasAdvancedCharging(). `advancedCharging` rides the payload only when true.
-    JumpEngine.prototype.hasAdvancedCharging = function () {
-    	return Boolean(this.advancedCharging);
-    };
-
-    /* How many levels of EXTRA CHARGING a boost may buy THIS turn, or 0 when a boost buys none - the server's
-       JumpEngine::getChargeBoostMax, published as chargeBoostMax only when non-zero. */
-    JumpEngine.prototype.getChargeBoostMax = function () {
-    	if (!this.hasAdvancedCharging()) return 0;
-    	return parseInt(this.chargeBoostMax, 10) || 0;
-    };
-
-    /* Is the drive charged enough to be USED this turn? Always, on a drive that does not charge the Ancient way
-       (its boost-jump never had a charge test); otherwise the start-of-turn charge, which is what the server's
-       isJumpOutBoost reads. turnsloaded already carries the abduction cooldown (getVortexRechargeLoad). */
-    JumpEngine.prototype.isChargedForJump = function () {
-    	if (this.isFlightMounted()) return true;
-    	if (!this.hasAdvancedCharging()) return true;
-    	return !(parseInt(this.turnsloaded, 10) < parseInt(this.loadingtime, 10));
-    };
-
-    //Is this turn's boost EXTRA CHARGING? The two meanings cannot both hold (R2): chargeBoostMax is only
-    //ever published for a drive that is NOT charged.
-    JumpEngine.prototype.isChargeBoost = function () {
-    	return this.getChargeBoostMax() > 0 && window.shipManager.power.getBoost(this) > 0;
-    };
-
-    /* ⭐ IS THIS TURN'S BOOST A JUMP TO HYPERSPACE? Mirror of JumpEngine::isJumpOutBoost, and what every
-       client "who is leaving" question asks instead of a bare boost test: the commit checklist
-       (gamedata.js), shipManager.movement.getJumpingOutEngine (and through it isJumpingToHyperspace and
-       isJumpFireForbidden), onBoostIncrease and the "JUMP" read-out. A legacy drive only - a Vorlon's boost is
-       only ever charging - and on an Ancient-charging drive only once it is charged. */
-    JumpEngine.prototype.isJumpBoost = function () {
-    	if (!(window.shipManager.power.getBoost(this) > 0)) return false;
-    	if (!window.shipManager.movement.isLegacyJumpEngine(this)) return false;
-    	return this.isChargedForJump();
-    };
-
-    /* ⭐ WHAT EXTRA CHARGING COSTS THE REACTOR THIS TURN: "the same as their normal power required", per level
-       (user request, Item 2) - the drive's powerReq again for each level, and 0 on every drive that is not
-       charging. It is THE BOOST'S PRICE: shipManager.power.countBoostPowerUsed returns it for a jump engine,
-       so getReactorPower charges it and PowerCapacitor.initializationUpdate adds it back after the commit,
-       like any other boost. (Charged beside the abduction draw instead, it was subtracted a second time after
-       the commit - game 4348, "cost 22".)
-       ⚠️ NEVER boostEfficiency: that is what the JUMP boost costs, it is 0, and 195 young-race hulls rely on it.
-       ⭐ ONE PAYER, THE FRONT END. Unlike the H3 upkeep there is no server draw, so on a Vorlon this is spent
-       by the capacitor storing less at the commit (PowerCapacitor.doIndividualNotesTransfer) - which is why it
-       is NOT in getVortexUpkeepReserved's add-back. */
-    JumpEngine.prototype.getChargeBoostPowerDraw = function () {
-    	if (!this.isChargeBoost()) return 0;
-    	return Math.min(window.shipManager.power.getBoost(this), this.getChargeBoostMax()) * (this.powerReq || 0);
-    };
-
-    /* ⚠️⚠️ HOW MUCH OF LAST TURN'S BOOST shipManager.power.copyLastTurnPower MAY CARRY INTO THIS TURN.
-       It copies every power row forward, boosts included - and on an Ancient-charging drive a charge boost
-       carried onto a turn the drive is fully charged IS A JUMP TO HYPERSPACE: the ship would leave the battle
-       on a click the player made for something else. So a boost carries only while the drive is still
-       charging, and never more than can still count; 0 drops it. Any other drive: unchanged. */
-    JumpEngine.prototype.getRepeatableBoost = function (amount: Any) {
-    	if (!this.hasAdvancedCharging()) return amount;
-    	return Math.min(amount, this.getChargeBoostMax());
-    };
-
-    JumpEngine.prototype.hasMaxBoost = function () {
-    	return true;
-    };
-
-    /* ===== JUMP_POINTS_PLAN.md STAGE 5 - MAINTAINING A JUMP POINT =================================
-
-       A vortex closes at the end of every turn unless its holder declares Maintain in that turn's
-       Initial Orders, and maintaining requires the ship to shut down everything except its Scanner and
-       this engine (plan section 2.4).
-
-       ⭐ THE DECLARATION IS STILL A FIRING-MODE-7 BALLISTIC ORDER AT THE VORTEX'S OWN HEX - exactly
-       what Firing::getVortexDeclarationBlock validates and JumpEngine::getMaintainDeclaration reads.
-       Nothing on the server changed when this moved into a menu; only the way the player produces the
-       order did. Keeping the order as the single source of truth is also what makes 'am I maintaining?'
-       survive a poll, a page reload and the commit without a flag of its own to synchronise.
-
-       The control is the ordinary system-menu activation pair (canActivate / doActivate ...), which is
-       how the Vorlon Power Capacitor's Double Recharge - the closest existing thing to this - is
-       built. The generic Activate/Deactivate buttons in SystemInfoButtons are suppressed for this
-       system so only JumpEngineMenu's labelled row appears, the same exclusion powerCapacitor and
-       GraviticAugmenter already carry. */
-
-    /* ⭐⭐ WALKERS_OF_SIGMA_PLAN.md §3.12 (Stage 13) - THE UNIT THIS ENGINE BELONGS TO, which is NOT
-       always this.ship.
-
-       SystemFactory builds a hull's systems with `new window[name](args, ship)` but a FIGHTER's systems
-       with `new window[name](args, fighter)` - so on a Mapmaker the engine's `this.ship` is the CRAFT,
-       an object with a per-flight autoid for an id and no position, no team and no vortex. Every method
-       below asks about the flight: which vortex it holds (matched on the flight's ship id), where it is,
-       whether it is mine. Ask the craft and they all silently answer "no".
-
-       The join is `flightid`, which Fighter::stripForJson has always published. Falls back to this.ship
-       for every ship-mounted engine in the game, so their behaviour is unchanged. */
-    JumpEngine.prototype.getOwningUnit = function () {
-    	let host = this.ship;
-    	if (host && host.fighter && host.flightid !== undefined && host.flightid !== null && window.gamedata) {
-    		/* ⚠️ gamedata.getShip - THE CLIENT HAS NO getShipById (that is the SERVER's name). This used to
-    		   ask for getShipById behind a typeof guard, so on every real client it silently fell back to the
-    		   CRAFT, and every flight rule keyed off the owning unit answered "no" - which is why boosting one
-    		   Mapmaker drive never boosted the others (user report 2026-09-11, game 4347). */
-    		let lookup = (typeof window.gamedata.getShip === 'function') ? window.gamedata.getShip
-    			: ((typeof window.gamedata.getShipById === 'function') ? window.gamedata.getShipById : null);
-    		if (lookup) return lookup.call(window.gamedata, host.flightid) || host;
-    	}
-    	return host;
-    };
-
-    /* The open vortex this ship is holding, or null. Also the source of the target hex.
-
-       ⭐ STAGE H5 - AN ENTRANCE, OR THE SHIP'S OWN BLUE EXIT ONCE IT HAS COME OUT THROUGH IT. From its
-       arrival turn a ship holds its exit exactly as it would an entrance, so every reader of this - the
-       Maintain toggle (canMaintainVortex / declareVortexMaintain), its carry-forward
-       (continueVortexMaintain), the icon counter's fallback and SystemInfoButtons' "holding a vortex, no
-       fire-order buttons" - is right for it unchanged. The exit half is asked SECOND and separately:
-       getVortexHeldBy stays entrance-only by design (see shipManager.movement.isJumpVortex).
-       Guarded, because harnesses drive this file against a stubbed shipManager.movement. */
-    JumpEngine.prototype.getHeldVortex = function () {
-    	let unit = this.getOwningUnit();
-    	let entrance = window.shipManager.movement.getVortexHeldBy(unit);
-    	if (entrance) return entrance;
-    	if (typeof window.shipManager.movement.getMaintainableExitHeldBy !== 'function') return null;
-    	return window.shipManager.movement.getMaintainableExitHeldBy(unit);
-    };
-
-    /* STAGE 6 - WHAT THE SYSTEM ICON SHOWS, when it should show something other than the ordinary
-       load counter. Returns "N/4" - turns this jump point has been OPEN, out of the four it can ever
-       have - while one stands, and null the rest of the time so SystemIcon.getText falls through to
-       the normal "charge/recharge time" display.
-
-       The two are genuinely different things and Stage 5 conflated them: it sent the vortex age in
-       turnsloaded, which made the engine's real loading state unreadable. turnsloaded now means what
-       it means on every other weapon (JumpEngine::getVortexRechargeLoad), and this is the counter.
-
-       vortexTurnsOpen / vortexMaxTurns are sent by JumpEngine::stripForJson only while a jump point
-       stands, so their mere presence is the test. The fallback derives the same number from the vortex
-       UNIT - spawned == openTurn + 1, so age == turn - spawned + 1 - which covers a payload written
-       before this change (an in-flight game mid-deploy) and a lobby object with no live state at all.
-
-       ⚠️ It must come BEFORE getText's "has a firing order" branch. A maintaining engine holds a
-       mode-7 order all turn, and that branch has nothing to say about a weapon that cannot change
-       shots and was not a called shot - so the icon drew EMPTY. */
-    JumpEngine.prototype.getVortexIconLoad = function () {
-    	/* JumpEngine::MAX_VORTEX_TURNS is the fallback, not the rule: stripForJson sends the real
-    	   denominator, which on a FIXED JUMP GATE is the PROGRAMMED HOLD (1-4 turns, chosen when the
-    	   gate was signalled) rather than the four turns a ship's vortex may be maintained to
-    	   (JUMP_GATES_PLAN.md Stage 4). So a gate signalled for two turns reads 1/2 then 2/2 and closes,
-    	   which is what the player asked for.
-
-    	   ⭐ AND ON A FIGHTER FLIGHT IT IS 1 (WALKERS §3.12, Stage 13, user ruling 2026-09-10): a flight
-    	   has no Maintain, so its jump point is open for exactly one turn and the icon reads "1/1". The
-    	   server sends that denominator too; this only decides what the FALLBACK below counts out of. */
-    	/* ⭐⭐ STAGE H3 / R5 - AND A CAPACITOR-FED (VORLON) DRIVE HAS NO DENOMINATOR AT ALL. Its jump
-    	   point stands for as long as the upkeep is paid, so there is no number to count out of:
-    	   stripForJson sends no vortexMaxTurns for one and the counter reads "3" rather than "3/4",
-    	   which would have claimed the doorway was about to close every turn from the fourth onwards.
-    	   ⚠️ Tested BEFORE the fallback below, which would otherwise clamp the derived age to 4. */
-    	let openEnded = this.chargesVortexUpkeep() && (this.vortexMaxTurns === undefined || this.vortexMaxTurns === null);
-    	let max = this.vortexMaxTurns || (this.isFlightMounted() ? 1 : 4);
-
-    	if (this.vortexTurnsOpen !== undefined && this.vortexTurnsOpen !== null) {
-    		return openEnded ? String(this.vortexTurnsOpen) : this.vortexTurnsOpen + "/" + max;
-    	}
-
-    	let vortex = this.getHeldVortex();
-    	if (!vortex || vortex.spawned === undefined || vortex.spawned === -1) return null;
-
-    	let age = window.gamedata.turn - vortex.spawned + 1;
-    	if (age < 0) return null;
-
-    	if (openEnded) return String(age);
-
-    	return Math.min(age, max) + "/" + max;
-    };
-
-    /* ⭐ Stage 13 - IS THIS ENGINE MOUNTED ON A FIGHTER CRAFT? The client mirror of
-       JumpEngine::isFlightMounted(), and it asks the DIRECT fact - SystemFactory hands a fighter's
-       systems the CRAFT as their `ship` - rather than going through getOwningUnit(), so it cannot be
-       wrong even when the flight lookup finds nothing (the lobby, a mid-poll payload). */
-    JumpEngine.prototype.isFlightMounted = function () {
-    	return Boolean(this.ship && this.ship.fighter);
-    };
-
-    /* ⭐⭐ HYPERSPACE_IMPROVEMENTS_PLAN.md §4 (Stage H3) - IS THIS A CAPACITOR-FED (VORLON) JUMP DRIVE?
-       Mirror of JumpEngine::chargesVortexUpkeep(), and it reads the SERVER'S answer rather than
-       re-deriving one: `vortexUpkeep` is published by JumpEngine::stripForJson only on a drive the
-       server will actually charge (marked, non-zero powerReq, and a Power Capacitor on the hull to pay
-       from), so the two ends cannot disagree about which drives the rule applies to.
-
-       ⚠️ ABSENT ON EVERY OTHER JUMP ENGINE IN THE GAME, and on this one in the LOBBY - the flag rides
-       the in-game payload, not the static blueprint (a public property would have cost 776 of them).
-       Everything keyed off it therefore falls back to the ordinary B5 behaviour by construction, which
-       is what a lobby object and a pre-H3 payload both need. */
-    JumpEngine.prototype.chargesVortexUpkeep = function () {
-    	return Boolean(this.vortexUpkeep);
-    };
-
-    /* What one turn of holding the jump point costs: the drive's own powerReq, sent alongside the flag
-       so the number lives in one place (JumpEngine::getVortexUpkeepCost). 0 when nothing is charged, so
-       a caller can subtract it unconditionally. */
-    JumpEngine.prototype.getVortexUpkeepCost = function () {
-    	if (!this.chargesVortexUpkeep()) return 0;
-    	return parseInt(this.vortexUpkeepCost, 10) || (this.powerReq || 0);
-    };
-
-    /* ⭐ IS THIS DRIVE BEING USED ON A JUMP POINT THIS TURN? An OPENING declaration (firing modes 1-6,
-       the six vortex facings), a MAINTAIN one (mode 7) - both 'jumppoint' - or (⭐ Stage H5) a blue EXIT
-       declaration from hyperspace, 'jumpexit'. All three are the drive in use.
-
-       ⭐⭐ THE EXIT IS CHARGED NOW (user ruling 2026-09-19, reversing H3): opening a jump point is using
-       the drive whichever way the doorway faces, so a Vorlon forming its exit from hyperspace pays powerReq
-       exactly as it would opening an entrance. The server takes it in getVortexClosureReason's exit branch
-       on the forming turn. Maintaining the exit once the ship is on the board is an ordinary mode-7
-       'jumppoint' order and was always counted.
-
-       ⚠️ THE DAMAGECLASS IS STILL THE TEST, NOT THE MODE: any other order type on this system (an
-       abduction carries 'abduction', a gate claim 'gateexit' on a gate's engine) stays excluded for free. */
-    JumpEngine.prototype.isUsingVortexThisTurn = function () {
-    	for (const fire of valuesOf(this.fireOrders)) {
-    		if (fire.turn != window.gamedata.turn) continue;
-    		let damageclass = String(fire.damageclass).toLowerCase();
-    		if (damageclass !== 'jumppoint' && damageclass !== 'jumpexit') continue;
-    		return true;
-    	}
-
-    	return false;
-    };
-
-    /* ⭐⭐ WHAT THE JUMP DRIVE TAKES OFF THE REACTOR BALANCE THIS TURN - a RESERVATION, not a payment.
-       Read by shipManager.power.getReactorPower, which is the whole balance and what the Initial Orders
-       commit gate reads (getCapacitorShipsNegativePower), so a Vorlon that has allocated its capacitor
-       away is asked to power something down before it may commit. Same shape and same site as the EDJD's
-       getAbductionPowerDraw.
-
-       ⭐ IT IS A PER-USE COST AND THE ONLY ONE THIS DRIVE HAS (user ruling 2026-09-18): powerReq on a
-       turn the drive OPENS or MAINTAINS a jump point, and 0 on every other turn - an idle Vorlon drive
-       costs its ship nothing at all. getReactorPower gives back the standing draw fixedPower would
-       otherwise have taken; see the note at that site, which is the other half of this.
-
-       ⚠️⚠️ THE SERVER IS WHAT ACTUALLY SPENDS IT, at the end of the turn, in
-       JumpEngine::payVortexUpkeep. This figure must therefore be ADDED BACK into the power the capacitor
-       stores - see PowerCapacitor.doIndividualNotesTransfer - or the same power is charged twice: once
-       here, by shrinking the stored figure the front end posts, and again there. The reservation
-       constrains the ALLOCATION; the spend is the server's.
-
-       ⚠️ A DECLARATION THE SERVER THEN REFUSES (an illegal hex) is reserved for and never spent, so the
-       player keeps the power and is out by one turn's reservation. That is the safe direction, and the
-       alternative - reserving nothing until the doorway exists - would let them allocate away the very
-       power the opening needs. */
-    JumpEngine.prototype.getVortexUpkeepDraw = function () {
-    	if (!this.chargesVortexUpkeep()) return 0;
-    	if (!this.isUsingVortexThisTurn()) return 0;
-    	return this.getVortexUpkeepCost();
-    };
-
-    /* ⭐ AN ANCIENT SPECIAL JUMP DRIVE (user ruling 2026-09-11) - mirror of JumpEngine::isAncientJump().
-       A legacy drive (no jump point; it jumps by the Initial Orders "Jump to Hyperspace" boost) whose
-       ship may NOT fire on the turn it jumps and which no Vortex Disruptor can touch. Shadows, Kirishiac,
-       Mindriders, Torvalus, Triad, Thirdspace and the Walkers carry one.
-       `ancientJump` / `walkerJump` ride the in-game payload (JumpEngine::stripForJson), sent only when
-       set, so both are absent - falsy - on every other engine in the game. */
-    JumpEngine.prototype.isAncientJump = function () {
-    	return Boolean(this.ancientJump);
-    };
-
-    /* WALKERS_OF_SIGMA_PLAN.md §3.17 - an Ancient drive whose ship MAY fire on its jump turn and which
-       has no chance of failure. Mirror of JumpEngine::isWalkerJump(). */
-    JumpEngine.prototype.isWalkerJump = function () {
-    	return Boolean(this.walkerJump);
-    };
-
-    //Mirror of JumpEngine::forbidsFireWhileJumping(): "except as noted, the ship may not fire weapons
-    //while jumping" - and the Walkers are the note.
-    JumpEngine.prototype.forbidsFireWhileJumping = function () {
-    	return this.isAncientJump() && !this.isWalkerJump();
-    };
-
-    /* ⭐ SETTING "JUMP TO HYPERSPACE" ON AN ANCIENT DRIVE WITHDRAWS THIS TURN'S FIRE ORDERS - a ship
-       jumping out may not fire (Firing::withdrawFireFromJumpingUnits is the server's rule). Called by
-       shipManager.power.clickPlus straight after the boost is written, which is the choke point every
-       boost path goes through. Same one-click shape as Maintain's doActivate: the rule is all or
-       nothing, so withdraw the orders rather than make the player find each one - and after this,
-       weaponManager.selectWeapon refuses a new one (shipManager.movement.isJumpFireForbidden).
-       The drive itself holds no orders (a legacy engine is autoFireOnly), and on a flight
-       getOwningUnit is the flight, whose weapons are one level down on the craft. */
-    JumpEngine.prototype.onBoostIncrease = function () {
-    	/* §3.18 (Stage 20) - a Walker drive's boost IS its jump, and it cannot pour the same power into an
-    	   abduction as well: setting the jump withdraws this turn's abduction, the way Maintain withdraws a
-    	   shot. The server ignores a jumping unit's abduction anyway (EdjdAbduction::isDriveWorking), and
-    	   canSelectForAbduction refuses a new one while the boost stands. (Stage H4: a charging boost too -
-    	   canSelectForAbduction refuses on ANY boost, so the drive does one thing a turn either way.) */
-    	if (this.getAbductionOrder()) this.removeAbductionOrder();
-
-    	/* ⭐⭐ STAGE H4 - EXTRA CHARGING IS NOT A JUMP, AND THIS IS WHERE THAT MATTERS MOST. Everything
-    	   below is the jump's: withdraw every fire order on the unit and mirror the boost across a flight.
-    	   Run it for a charge boost and a Vorlon that speeds its recharge silently loses every shot it had
-    	   declared. (A flight never charges - chargeBoostMax is never sent for one - so nothing to mirror.) */
-    	if (!this.isJumpBoost()) return;
-
-    	this.mirrorFlightBoost(true);
-
-    	if (!this.forbidsFireWhileJumping()) return;
-
-    	let unit = this.getOwningUnit();
-    	if (!unit || !unit.systems) return;
-
-    	let weapons: Any[] = [];
-    	for (const system of valuesOf(unit.systems)) {
-    		if (!system) continue;
-    		if (unit.flight) {
-    			for (let j in system.systems) weapons.push(system.systems[j]);
-    		} else {
-    			weapons.push(system);
-    		}
-    	}
-
-    	for (let w = 0; w < weapons.length; w++) {
-    		let weapon = weapons[w];
-    		if (!weapon || !weapon.weapon || weapon.name === 'jumpEngine') continue;
-    		if (weapon.isRammingAttack) continue; //a collision, not firing - the server leaves rams alone too
-    		if (!(legacyBareGlobal('weaponManager') as Any).hasFiringOrder(unit, weapon)) continue;
-    		(legacyBareGlobal('weaponManager') as Any).removeFiringOrder(unit, weapon);
-    	}
-    };
-
-    JumpEngine.prototype.onBoostDecrease = function () {
-    	this.mirrorFlightBoost(false);
-    };
-
-    /* ⭐ A MAPMAKER FLIGHT JUMPS AS ONE, SO ITS DRIVES SHOW THE JUMP AS ONE (user report 2026-09-11,
-       game 4347: boosting one probe's drive left the others reading unboosted). Same shape as the Stiletto
-       Shading Field's doActivate - set one and they all go. The server needs none of it
-       (JumpEngine::getUnitJumpingEngine takes the whole flight off ANY boosted craft); this is so every
-       probe's icon and power row agree, and so "No" on any probe cancels the jump for the whole flight.
-       One real row per engine, written in the shape shipManager.power.setBoost writes, so each travels to
-       the server with the ordinary power submit. A hull-mounted engine has no siblings: no-op. */
-    JumpEngine.prototype.mirrorFlightBoost = function (boosted: Any) {
-    	let flight = this.getOwningUnit();
-    	let siblings = this.getFlightSiblingEngines();
-    	if (!siblings.length) return;
-
-    	for (let i = 0; i < siblings.length; i++) {
-    		let sibling = siblings[i];
-    		if (!Array.isArray(sibling.power)) sibling.power = [];
-
-    		if (boosted) {
-    			if (!window.shipManager.power.getBoost(sibling)) {
-    				sibling.power.push({ id: null, shipid: flight.id, systemid: sibling.id, type: 2, turn: window.gamedata.turn, amount: 1 });
-    			}
-    		} else {
-    			while (window.shipManager.power.getBoost(sibling) > 0) window.shipManager.power.unsetBoost(flight, sibling);
-    		}
-    		if (typeof sibling.initializationUpdate === 'function') sibling.initializationUpdate(); //the "JUMP" read-out
-    	}
-
-    	if (typeof window.webglScene !== 'undefined' && (legacyBareGlobal('webglScene') as Any).customEvent) {
-    		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
-    	}
-    };
-
-    //The OTHER jump engines of this engine's fighter flight, skipping destroyed craft - or [] on a hull.
-    JumpEngine.prototype.getFlightSiblingEngines = function () {
-    	if (!this.isFlightMounted()) return [];
-    	let flight = this.getOwningUnit();
-    	if (!flight || !flight.flight || !flight.systems) return [];
-
-    	let siblings: Any[] = [];
-    	for (const craft of valuesOf(flight.systems)) {
-    		if (!craft || !craft.systems) continue;
-    		if (window.shipManager.systems.isDestroyed(flight, craft)) continue;
-    		for (const system of valuesOf(craft.systems)) {
-    			if (system && system !== this && system.name === 'jumpEngine') siblings.push(system);
-    		}
-    	}
-    	return siblings;
-    };
-
-    /* ===== WALKERS_OF_SIGMA_PLAN.md §3.18 (Stage 20) - THE EXTRA-DIMENSIONAL JUMP DRIVE ==============
-
-       An EDJD (Wanderer, Traveler, Waymarker, Guideship) is selected in Initial Orders and clicked onto an
-       ENEMY unit to declare an abduction: a type-'ballistic' order, damageclass 'abduction', whose firing
-       mode is the POWER LEVEL. Every other Walker hull drive may add half a power-turn for double power but
-       cannot begin one. Everything that decides whether a turn COUNTS - the target's end-of-movement field,
-       the OEW/DEW contest, the consecutive chain, the locked cost - is the server's (EdjdAbduction), at the
-       end of the Firing phase; nothing here predicts it. What the client owns is the order, its power
-       cost on the reactor balance, and the read-outs of gamedata.abductions. */
-
-    //Mirror of JumpEngine::isExtraDimensional().
-    JumpEngine.prototype.isExtraDimensional = function () {
-    	return Boolean(this.extraDimensional);
-    };
-
-    //Mirror of JumpEngine::canJoinAbduction(): any Walker drive on a hull, never a Mapmaker probe's.
-    JumpEngine.prototype.canJoinAbduction = function () {
-    	return this.isWalkerJump() && !this.isFlightMounted();
-    };
-
-    //This turn's abduction order on this drive, or null.
-    JumpEngine.prototype.getAbductionOrder = function () {
-    	for (const fire of valuesOf(this.fireOrders)) {
-    		if (!fire || fire.turn != window.gamedata.turn) continue;
-    		if (fire.damageclass === 'abduction') return fire;
-    	}
-    	return null;
-    };
-
-    JumpEngine.prototype.removeAbductionOrder = function () {
-    	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
-    		let fire = this.fireOrders[i];
-    		if (fire && fire.turn == window.gamedata.turn && fire.damageclass === 'abduction') this.fireOrders.splice(i, 1);
-    	}
-    };
-
-    /* The power level the order applies: an EDJD's firing mode, clamped to the ceiling the server sent;
-       a supporting drive's is always 2 ("double power"), the only level Firing accepts on one. */
-    JumpEngine.prototype.getAbductionPowerLevel = function (order: FireOrder) {
-    	order = order || this.getAbductionOrder();
-    	if (!order) return 0;
-    	if (!this.isExtraDimensional()) return 2;
-    	let max = this.abductionMaxPower || 1;
-    	return Math.max(1, Math.min(max, parseInt(order.firingMode, 10) || 1));
-    };
-
-    /* What the order is worth, in HALF power-turns - the server's own unit (JumpEngine::getAbductionHalves),
-       so a supporting drive's half is an integer here too. */
-    JumpEngine.prototype.getAbductionHalves = function (order: FireOrder) {
-    	order = order || this.getAbductionOrder();
-    	if (!order || !this.isAbductionPowered(order)) return 0;
-    	return this.isExtraDimensional() ? 2 * this.getAbductionPowerLevel(order) : 1;
-    };
-
-    /* ⭐ D64 (user ruling 2026-09-13) - DOES THIS ORDER APPLY POWER, OR ONLY TAKE HOLD? Power-turns start the
-       turn AFTER an EDJD's targeting succeeded, so an order at a unit with no standing chain (as of last turn,
-       gamedata.abductions) is a TARGETING order: no power level, no reactor cost, no power-turns. The server
-       decides the same thing at resolution (EdjdAbduction::resolveTarget's $continuing) - and can go one way
-       the client cannot see coming: if last turn's anchors all fail now while another EDJD qualifies, the
-       chain RESTARTS and that turn's power is lost. */
-    JumpEngine.prototype.isAbductionPowered = function (order: FireOrder) {
-    	order = order || this.getAbductionOrder();
-    	return Boolean(order && JumpEngine.getAbductionChain(order.targetid));
-    };
-
-    /* ⭐ WHAT THE ABDUCTION COSTS THE REACTOR THIS TURN: "applying normal jump engine power (over the
-       standard norm) for an entire turn" is one power-turn, so each level is the drive's powerReq AGAIN.
-       Read by shipManager.power.getReactorPower, which is the whole balance and what the Initial Orders
-       commit gate reads - so a Walker that cannot pay is asked to power something down before it may
-       commit. ⚠️ CLIENT-COMPUTED AND ADVISORY, exactly as D46 rules for the docked grant: the server has no
-       power balance to check against. */
-    JumpEngine.prototype.getAbductionPowerDraw = function () {
-    	let order = this.getAbductionOrder();
-    	if (!order || !this.isAbductionPowered(order)) return 0;   //D64: a targeting turn costs nothing
-    	return this.getAbductionPowerLevel(order) * (this.powerReq || 0);
-    };
-
-    /* May this drive be SELECTED to declare an abduction right now? A legacy drive is autoFireOnly, and
-       neither weaponManager.selectWeapon nor SystemIcon.clickSystem would ever select one in Initial Orders
-       (it is not ballistic either) - both ask this instead of relaxing those flags for every legacy drive.
-       ⚠️ A drive set to Jump to Hyperspace is refused: its boost is the jump. */
-    JumpEngine.prototype.canSelectForAbduction = function (ship: Ship) {
-    	if (typeof window.gamedata === 'undefined' || window.gamedata.gamephase !== 1) return false;
-    	if (!this.canJoinAbduction()) return false;
-    	let unit = this.getOwningUnit() || ship;
-    	if (!unit || !window.gamedata.isMyShip(unit)) return false;
-    	if (window.shipManager.isDestroyed(unit)) return false;
-    	if (window.shipManager.systems.isDestroyed(unit, this)) return false;
-    	if (window.shipManager.power.isOffline(unit, this)) return false;
-    	if (window.shipManager.power.getBoost(this) > 0) return false;
-    	if (typeof window.shipManager.isDockingRider === 'function' && window.shipManager.isDockingRider(unit)) return false;
-    	if (window.shipManager.getTurnDeployed(unit) > window.gamedata.turn) return false;
-    	//D63: a drive recharging after an abduction may still be selected to CONTINUE the one it fed last turn.
-    	return (legacyBareGlobal('weaponManager') as Any).isLoaded(this) || this.getContinuableAbductionTargetId() !== null;
-    };
-
-    /* Mirror of JumpEngine::isContinuingAbduction, as the id of the unit this drive may keep abducting
-       without a charge, or null: it delivered power to that unit LAST turn and the chain still stands.
-       (turnsloaded already carries the abduction cooldown - JumpEngine::getAbductionRechargeLoad.) */
-    JumpEngine.prototype.getContinuableAbductionTargetId = function () {
-    	let hold = this.abductionLastHold;
-    	if (!hold || typeof window.gamedata === 'undefined' || parseInt(hold.turn, 10) !== window.gamedata.turn - 1) return null;
-    	if (!JumpEngine.getAbductionChain(hold.targetid)) return null;
-    	return parseInt(hold.targetid, 10);
-    };
-
-    /* ⭐ THE DECLARATION, reached through weaponManager.targetShip's hasSpecialTargeting divert once the
-       generic arc/range/fire-control screens have passed (all trivially true for this system). Refuses what
-       Firing::getVortexDeclarationBlock's abduction branch refuses, with a reason, and REPLACES any
-       abduction this drive already declared this turn - one per unit, and re-clicking another enemy is how
-       a player changes their mind. A new EDJD order starts at power level 1; the level is then set in the
-       drive's own menu (JumpEngineMenu). A called shot is not a thing: the whole unit is taken. */
-    JumpEngine.prototype.doSpecialTargeting = function (shooter: Ship, target: Ship, system: ShipSystem) {
-    	if (!this.canSelectForAbduction(shooter)) return false;
-
-    	if (!target || window.gamedata.isMyorMyTeamShip(target)) {
-    		(confirm as Any).error("Only an <b>enemy</b> unit can be abducted by an Extra-Dimensional Jump Drive.");
-    		return false;
-    	}
-    	//An EDJD cannot target fighter flights (user ruling 2026-09-13) - EdjdAbduction::getDeclarationBlock agrees.
-    	if (target.flight) {
-    		(confirm as Any).error("A fighter flight cannot be abducted.");
-    		return false;
-    	}
-    	/* ⭐ §3.18b (user ruling 2026-09-20) - TERRAIN CAN BE ABDUCTED, and the blanket "Terrain cannot be
-    	   abducted" that stood here is gone. An asteroid, a moon, a fixed jump gate and a shipyard are all
-    	   objects the drive can take hold of; terrain belongs to nobody, so the friendly refusal above lets
-    	   it straight through (gamedata.isMyorMyTeamShip is false for every terrain unit outside deployment)
-    	   and the server agrees by exempting terrain from its own team test. What is still refused is a unit
-    	   that is not an object at all - a jump point - and anything untargetable. */
-    	if (!JumpEngine.isAbductableTarget(target)) {
-    		(confirm as Any).error(window.shipManager.movement.isAnyJumpVortex(target)
-    			? "A <b>jump point</b> cannot be abducted - there is nothing standing there to take hold of."
-    			: "This unit cannot be abducted.");
-    		return false;
-    	}
-    	//D64: a supporting drive only joins an abduction an EDJD has already taken hold of (EdjdAbduction::isHeldByTeam).
-    	if (!this.isExtraDimensional() && !JumpEngine.getAbductionChain(target.id)) {
-    		(confirm as Any).error("This jump drive can only contribute when an <b>Extra-Dimensional Jump Drive</b> has already begun an abduction.");
-    		return false;
-    	}
-    	//D63: recharging, it may only keep going against the unit it fed last turn.
-    	if (!(legacyBareGlobal('weaponManager') as Any).isLoaded(this) && this.getContinuableAbductionTargetId() !== parseInt(target.id, 10)) {
-    		let held = window.gamedata.getShip(this.getContinuableAbductionTargetId());
-    		(confirm as Any).error("This jump drive is recharging (" + this.turnsloaded + "/" + this.loadingtime + ")"
-    			+ (held ? " and may only continue its abduction of " + held.name + "." : "."));
-    		return false;
-    	}
-
-    	let unit = this.getOwningUnit() || shooter;
-
-    	//One abduction per unit: a second Walker drive on the same hull cannot declare beside this one.
-    	for (const other of valuesOf(unit.systems)) {
-    		if (!other || other === this || other.name !== 'jumpEngine' || typeof other.getAbductionOrder !== 'function') continue;
-    		if (other.getAbductionOrder()) {
-    			(confirm as Any).error(unit.name + " is already declaring an abduction this turn.");
-    			return false;
-    		}
-    	}
-
-    	let level = this.isExtraDimensional() ? 1 : 2;
-    	let previous = this.getAbductionOrder();
-    	if (previous && previous.targetid === target.id) level = this.getAbductionPowerLevel(previous);
-    	this.removeAbductionOrder();
-
-    	this.pushAbductionOrder(unit, target, level);
-    	return true;
-    };
-
-    //The abduction order itself - shared by a player's click (doSpecialTargeting) and continueAbduction.
-    JumpEngine.prototype.pushAbductionOrder = function (unit: Any, target: Ship, level: Any) {
-    	this.fireOrders.push({
-    		id: unit.id + "_" + this.id + "_" + (this.fireOrders.length + 1),
-    		type: 'ballistic',
-    		shooterid: unit.id,
-    		targetid: target.id,
-    		weaponid: this.id,
-    		calledid: -1,
-    		turn: window.gamedata.turn,
-    		firingMode: level,
-    		shots: 1,
-    		x: "null",
-    		y: "null",
-    		damageclass: 'abduction',
-    		chance: 100
-    	});
-    };
-
-    /* ⭐ AN ABDUCTION THAT TOOK HOLD KEEPS GOING (user request 2026-09-13, play test 4352) - "the player
-       shouldn't have to manually retarget every turn". At the start of Initial Orders the drive re-declares
-       last turn's order, same target and power level, when ALL of these hold:
-         - its latest note delivered power LAST turn (abductionLastHold, JumpEngine::getLatestAbductionHold) -
-           a no-hold or cancelled turn writes 0 halves and publishes nothing, so a lapsed chain stays lapsed;
-         - the chain is still published (JumpEngine.getAbductionChain) - not completed, target still on board;
-         - the drive may still declare (canSelectForAbduction): the owner's, powered, intact, not set to jump
-           (it is NOT charged - D63's cooldown counts from last turn - and continuing is its exemption). That is "until deactivated/destroyed" - and it runs AFTER repeatLastTurnPower, so a drive
-           left offline last turn reads offline here;
-         - it has no order yet this turn, and no other drive on the unit has one.
-       An ordinary client-side declaration from then on: CANCEL withdraws it, the level can be changed, and the
-       commit gate prices it. ⚠️ A page reload during Initial Orders re-seeds it - nothing server-side records
-       a cancel until the commit. */
-    JumpEngine.prototype.continueAbduction = function () {
-    	let hold = this.abductionLastHold;
-    	if (!hold || parseInt(hold.turn, 10) !== window.gamedata.turn - 1) return false;
-    	if (this.getAbductionOrder()) return false;
-
-    	let unit = this.getOwningUnit();
-    	if (!unit || !this.canSelectForAbduction(unit)) return false;
-    	if (!JumpEngine.getAbductionChain(hold.targetid)) return false;
-
-    	let target = window.gamedata.getShip(hold.targetid);
-    	if (!target || window.shipManager.isDestroyed(target) || target.flight || window.gamedata.isMyorMyTeamShip(target)) return false;
-
-    	for (const other of valuesOf(unit.systems)) {
-    		if (!other || other === this || typeof other.getAbductionOrder !== 'function') continue;
-    		if (other.getAbductionOrder()) return false;
-    	}
-
-    	let level = this.isExtraDimensional() ? Math.max(1, Math.min(this.abductionMaxPower || 1, parseInt(hold.level, 10) || 1)) : 2;
-    	this.pushAbductionOrder(unit, target, level);
-    	return true;
-    };
-
-    /* ⭐ A MAINTAINED JUMP POINT STAYS MAINTAINED (user request 2026-09-18, play test 4348) - "if a player
-       decided to maintain a Jump Point with their Jump Engine, then the Jump Engine should continue to
-       maintain this automatically when Initial Orders load the following turn(s) until they decide to
-       manually toggle it off". Same shape and same call site as continueAbduction above.
-
-       ⭐ LAST TURN'S ORDER IS NOT AVAILABLE, AND IS NOT NEEDED. Only the current turn's fire orders reach a
-       system (DBManager::getFireOrdersForShips loads one turn), so "was Maintain declared last turn" cannot
-       be read off the mode-7 order. It is DERIVED instead, and exactly: a jump point still open now that was
-       not opened last turn survived last turn ONLY because it was maintained - on any turn after its opening
-       turn, an undeclared jump point closes at the end of it (JumpEngine::getVortexClosureReason). In client
-       terms `spawned` is openTurn + 1, so "not opened last turn" is gamedata.turn > vortex.spawned.
-
-       ⚠️ SO THE FIRST MAINTAIN IS ALWAYS THE PLAYER'S. On the first turn a jump point is open (turn ==
-       spawned) nothing has been maintained yet and nothing is re-declared - opening a jump point is not a
-       decision to hold it.
-
-       Everything else is canActivate's, which is why it is asked rather than restated: the owner's unit,
-       intact, the drive powered and in range, and NOT on an ordinary drive's four-turn cap turn (there
-       maintaining changes nothing - a capacitor-fed Vorlon drive has no cap and is offered indefinitely).
-       It runs AFTER repeatLastTurnPower, so a drive left offline last turn reads offline here and stops.
-
-       An ordinary client-side declaration from then on: OFF withdraws it and the commit gate prices it (a
-       Vorlon whose capacitor cannot cover the upkeep is named at the commit and turns it off or powers
-       down). On an ordinary ship declareVortexMaintain also takes the ship dark again, which repeatLastTurnPower
-       has mostly done already. ⚠️ A page reload during Initial Orders re-seeds it - nothing server-side
-       records the OFF until the commit, exactly as for continueAbduction. */
-    JumpEngine.prototype.continueVortexMaintain = function () {
-    	if (this.isMaintainingVortex()) return false;
-
-    	let vortex = this.getHeldVortex();
-    	if (!vortex || vortex.spawned === undefined || vortex.spawned === null || vortex.spawned === -1) return false;
-    	if (!(window.gamedata.turn > parseInt(vortex.spawned, 10))) return false;   //first open turn - the player's call
-
-    	return this.declareVortexMaintain() !== null;
-    };
+    legacyPrototype(JumpEngine, ['constructor', 'initializationUpdate', 'hasAdvancedCharging', 'getChargeBoostMax', 'isChargedForJump', 'isChargeBoost', 'isJumpBoost', 'getChargeBoostPowerDraw', 'getRepeatableBoost', 'hasMaxBoost', 'getOwningUnit', 'getHeldVortex', 'getVortexIconLoad', 'isFlightMounted', 'chargesVortexUpkeep', 'getVortexUpkeepCost', 'isUsingVortexThisTurn', 'getVortexUpkeepDraw', 'isAncientJump', 'isWalkerJump', 'forbidsFireWhileJumping', 'onBoostIncrease', 'onBoostDecrease', 'mirrorFlightBoost', 'getFlightSiblingEngines', 'isExtraDimensional', 'canJoinAbduction', 'getAbductionOrder', 'removeAbductionOrder', 'getAbductionPowerLevel', 'getAbductionHalves', 'isAbductionPowered', 'getAbductionPowerDraw', 'canSelectForAbduction', 'getContinuableAbductionTargetId', 'doSpecialTargeting', 'pushAbductionOrder', 'continueAbduction', 'continueVortexMaintain', 'isSpentLocked', 'setAbductionPowerLevel', 'isMaintainingVortex', 'removeVortexMaintainOrder', 'canMaintainVortex', 'canActivate', 'canDeactivate', 'doActivate', 'declareVortexMaintain', 'doDeactivate', 'releaseHeldExitManifest']);
 
     //Every own jump engine's continueVortexMaintain - InitialPhaseStrategy.activate, beside continueAbductions.
     JumpEngine.continueVortexMaintains = function () {
@@ -2410,27 +2683,6 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     		}
     	}
     	return count;
-    };
-
-    /* ⭐ A DECLARED ABDUCTION IS "SPENT & LOCKED" OUTSIDE INITIAL ORDERS - the Gravitic Augmenter's hook, and
-       the exact state: committed, resolved at the end of Firing, not editable now. It is what keeps the
-       generic remove button off the drive in the Firing phase (weaponManager.hasFiringOrder counts a
-       non-ballistic weapon's order there, and a client-side splice would not un-write the stored row), and
-       what dims the icon to a tick instead of the orange of a shot being fired. getAbductionOrder FIRST,
-       so a lobby object - no orders at all - never reads the game phase. */
-    JumpEngine.prototype.isSpentLocked = function () {
-    	return Boolean(this.getAbductionOrder()) && window.gamedata.gamephase !== 1;
-    };
-
-    /* Set the power level of this turn's order (an EDJD only). Returns false when nothing changed. */
-    JumpEngine.prototype.setAbductionPowerLevel = function (level: Any) {
-    	let order = this.getAbductionOrder();
-    	if (!order || !this.isExtraDimensional()) return false;
-    	let max = this.abductionMaxPower || 1;
-    	level = Math.max(1, Math.min(max, parseInt(level, 10) || 1));
-    	if (parseInt(order.firingMode, 10) === level) return false;
-    	order.firingMode = level;
-    	return true;
     };
 
     /* ⭐⭐ §3.18b (user ruling 2026-09-20) - MAY THIS UNIT BE DRAGGED INTO HYPERSPACE AT ALL? The client
@@ -2468,225 +2720,6 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     JumpEngine.formatAbductionHalves = function (halves: Any) {
     	halves = parseInt(halves, 10) || 0;
     	return (halves % 2 === 0) ? String(halves / 2) : (Math.floor(halves / 2) + ".5");
-    };
-
-    //Does a Maintain declaration for THIS turn stand on this engine?
-    JumpEngine.prototype.isMaintainingVortex = function () {
-    	for (const fire of valuesOf(this.fireOrders)) {
-    		if (fire.turn != window.gamedata.turn) continue;
-    		if (parseInt(fire.firingMode, 10) !== 7) continue;   //JumpEngine::MAINTAIN_MODE
-    		return true;
-    	}
-
-    	return false;
-    };
-
-    //Drop it again. Scoped to THIS turn's mode-7 order rather than going through
-    //weaponManager.removeFiringOrder, which clears every order the weapon holds - on a jump engine
-    //that would also take the opening declaration made earlier in the game.
-    JumpEngine.prototype.removeVortexMaintainOrder = function () {
-    	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
-    		let fire = this.fireOrders[i];
-    		if (fire.turn != window.gamedata.turn) continue;
-    		if (parseInt(fire.firingMode, 10) !== 7) continue;
-    		this.fireOrders.splice(i, 1);
-    	}
-    };
-
-    /* Is Maintain a choice this ship can make at all this turn? Mirrors the server's own list in
-       Firing::getVortexDeclarationBlock, plus one thing the server has no reason to test:
-
-       ⭐ THE LAST TURN IS NOT OFFERED. A vortex is open for FOUR TURNS - the turn it was declared does
-       not count - so it closes unconditionally at the end of openTurn + 4 (plan section 2.3,
-       JumpEngine::MAX_VORTEX_TURNS). On that final turn declaring Maintain changes nothing at all, and
-       a control that cannot do anything should not be shown. openTurn is not sent to the client, but
-       `spawned` is, and spawned == openTurn + 1, so the cap turn is spawned + 3. A forming vortex is
-       not offered either, and that falls out for free: getVortexInHex skips a unit whose spawned turn
-       is still ahead of the turn being viewed. */
-    JumpEngine.prototype.canMaintainVortex = function () {
-    	if (window.gamedata.gamephase !== 1) return false;
-    	/* ⭐ AND THIS IS ALSO WHAT KEEPS MAINTAIN OFF A FIXED JUMP GATE (JUMP_GATES_PLAN.md section 2.3).
-    	   A gate has NO Maintain: the open duration is programmed once, when the gate is signalled, and
-    	   cannot be changed afterwards. gamedata.isMyShip is false for terrain in every live phase and a
-    	   gate IS terrain (JumpgateCapital sets shipSizeClass 5), so the menu is never offered on one -
-    	   the rule holding by construction rather than by a branch. Recorded because the temptation on
-    	   reading the gate feature is to "let the owner keep their gate open", which is the opposite of
-    	   the ruling. The server refuses it independently: JumpEngine::getMaintainDeclaration returns
-    	   null outright for a gate engine, so a tampered mode-7 order cannot get there either. */
-    	//getOwningUnit, not this.ship - on a Mapmaker this.ship is the CRAFT (Stage 13).
-    	let unit = this.getOwningUnit();
-
-    	/* ⭐⭐ WALKERS §3.12 (Stage 13, user ruling 2026-09-10) - A FIGHTER FLIGHT HAS NO MAINTAIN:
-    	   "as fighters, Mapmakers cannot hold a jump point open for more than 1 turn". So the control is
-    	   not offered at all, which is also what stops every question below it being asked of a unit
-    	   they do not fit - the all-systems-offline half of Maintain is a rule about a SHIP's power
-    	   allocation and a flight has none. The server refuses it independently in
-    	   JumpEngine::getMaintainDeclaration and at the wire in Firing::getVortexDeclarationBlock. */
-    	if (this.isFlightMounted()) return false;
-
-    	if (!window.gamedata.isMyShip(unit)) return false;
-    	if (window.shipManager.isDestroyed(unit)) return false;
-    	if (window.shipManager.systems.isDestroyed(unit, this)) return false;
-    	if (window.shipManager.power.isOffline(unit, this)) return false;
-
-    	let vortex = this.getHeldVortex();
-    	if (!vortex) return false;
-
-    	/* ⭐⭐ STAGE H3 / R5 - THE CAP TEST MUST NOT RUN ON A CAPACITOR-FED (VORLON) DRIVE. There is no
-    	   four-turn cap on one, so "its last turn" never arrives - and without this guard the toggle
-    	   would vanish on spawned+3 and the player would silently lose the control that keeps a jump
-    	   point they are paying for open. This is the single highest-consequence line of H3's client
-    	   half: everything else here would merely look wrong. */
-    	/* The cap is the payload's vortexMaxTurns (4, or 5 while an Expert Jump Officer serves in this drive -
-    	   OFFICERS_PLAN.md Stage 7; JumpEngine::getMaxVortexTurns), sent while the jump point stands; 4 without it. */
-    	let cap = parseInt(this.vortexMaxTurns, 10) > 0 ? parseInt(this.vortexMaxTurns, 10) : 4;
-    	if (!this.chargesVortexUpkeep() && window.gamedata.turn >= vortex.spawned + cap - 1) return false;   //its last turn - see above
-
-    	//Out of range NOW is refused by the server's declaration test too. (Straying out of range
-    	//LATER, during Movement, closes the vortex at end of turn - that one is not preventable here.)
-    	let distance = window.shipManager.getShipPosition(unit).distanceTo(window.shipManager.getShipPosition(vortex));
-    	if (distance > this.range) return false;
-
-    	return true;
-    };
-
-    JumpEngine.prototype.canActivate = function () {
-    	return this.canMaintainVortex() && !this.isMaintainingVortex();
-    };
-
-    JumpEngine.prototype.canDeactivate = function () {
-    	return window.gamedata.gamephase === 1 && window.gamedata.isMyShip(this.getOwningUnit()) && this.isMaintainingVortex();
-    };
-
-    /* Turn Maintain ON: make the declaration, and take the ship dark in the same click.
-
-       Shutting the systems down here rather than leaving it to the player is the point of the control -
-       the rule is all-or-nothing and the penalty for missing one system is losing the jump point at the
-       end of the turn, which is a long way from the mistake. shipManager.power.setOnline then refuses
-       to bring any of them back while the declaration stands. */
-    JumpEngine.prototype.doActivate = function () {
-    	let hex = this.declareVortexMaintain();
-    	if (!hex) return;
-
-    	let ship = this.getOwningUnit();
-    	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
-    	(legacyBareGlobal('webglScene') as Any).customEvent('HexTargeted', { shooter: ship, hexagon: hex });   //draw the marker on the vortex hex
-    };
-
-    /* THE DECLARATION ITSELF - the order and the shutdown, and nothing that draws. Split out of doActivate
-       (Stage H3 follow-up) so continueVortexMaintain can re-declare at the start of Initial Orders without
-       firing UI events at a phase strategy that has not activated yet: the ballistic marker is rebuilt from
-       the fire orders when it does (PhaseStrategy -> ballisticIconContainer.consumeGamedata).
-       Returns the vortex hex on success, null when Maintain cannot be declared. */
-    JumpEngine.prototype.declareVortexMaintain = function () {
-    	if (!this.canActivate()) return null;
-
-    	let ship = this.getOwningUnit();
-    	let vortex = this.getHeldVortex();
-    	if (!vortex) return null;
-
-    	let hex = window.shipManager.getShipPosition(vortex);
-
-    	this.removeVortexMaintainOrder();
-    	this.fireOrders.push({
-    		id: ship.id + "_" + this.id + "_" + (this.fireOrders.length + 1),
-    		type: 'ballistic',
-    		shooterid: ship.id,
-    		targetid: -1,
-    		weaponid: this.id,
-    		calledid: -1,
-    		turn: window.gamedata.turn,
-    		firingMode: 7,                                  //JumpEngine::MAINTAIN_MODE
-    		shots: this.defaultShots,
-    		x: hex.q,
-    		y: hex.r,
-    		damageclass: this.data["Weapon type"].toLowerCase()
-    	});
-
-    	/* ⭐⭐ STAGE H3 / R4 - A CAPACITOR-FED (VORLON) DRIVE SHUTS NOTHING DOWN. It pays an upkeep out
-    	   of the Power Capacitor INSTEAD of taking the ship dark, so this loop must not run for one -
-    	   getVortexMaintainBlockers answers with an empty list for it, which is what makes this a
-    	   statement of the rule here rather than a second copy of it. The reservation the player has to
-    	   cover is shown instead, by getVortexUpkeepDraw through the reactor balance. */
-    	let blockers = window.shipManager.power.getVortexMaintainBlockers(ship);
-    	for (let i in blockers) {
-    		let system = blockers[i];
-
-    		//A declared shot and a powered-down mount are incompatible, which is exactly why the
-    		//ordinary Off button refuses a weapon that has one (canOffline tests hasFiringOrder). The
-    		//player cannot fire this turn anyway, so withdraw the order rather than refuse the toggle.
-    		(legacyBareGlobal('weaponManager') as Any).removeFiringOrder(ship, system);
-    		window.shipManager.power.stopOverloading(ship, system);
-    		if (window.shipManager.power.getBoost(system)) window.shipManager.power.unsetBoost(ship, system);
-
-    		system.power.push({ id: null, shipid: ship.id, systemid: system.id, type: 1, turn: window.gamedata.turn, amount: 0 });
-    	}
-
-    	return hex;
-    };
-
-    /* Turn Maintain OFF: withdraw the declaration, then give the ship its power back.
-
-       ⚠️ ORDER MATTERS - the declaration goes first, because setOnline's own lock reads it and would
-       otherwise refuse every restore below.
-
-       The restore is broad: everything non-exempt that is currently offline comes back on, so a system
-       the player had ALREADY powered down by hand before turning Maintain on comes back too. Same
-       broad-brush the Power Capacitor's Double Recharge uses, and for the same reason - remembering
-       exactly which systems this toggle switched off would not survive the gamedata poll that rebuilds
-       a ship's systems. It is visible on screen and one click to undo. */
-    JumpEngine.prototype.doDeactivate = function () {
-    	if (!this.canDeactivate()) return;
-
-    	let ship = this.getOwningUnit();
-    	this.removeVortexMaintainOrder();
-    	this.releaseHeldExitManifest(ship);
-
-    	/* ⭐⭐ STAGE H3 / R4 - AND NOTHING TO RESTORE ON A CAPACITOR-FED (VORLON) DRIVE, because
-    	   doActivate shut nothing down. The restore below is deliberately BROAD (see the note above), so
-    	   running it here would switch on every system the player had powered down by hand - turning
-    	   Maintain off would silently undo their whole power plan. The declaration is withdrawn above,
-    	   which is the entire job on one of these. */
-    	if (this.chargesVortexUpkeep()) {
-    		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
-    		return;
-    	}
-
-    	for (const system of valuesOf(ship.systems)) {
-    		if (!system) continue;
-    		if (window.shipManager.power.isVortexExemptSystem(system)) continue;
-    		if (!(system.powerReq > 0)) continue;
-    		if (window.shipManager.systems.isDestroyed(ship, system)) continue;
-    		if (window.shipManager.power.isForcedOffline(ship, system)) continue;   //cooldown crit - not ours to lift
-    		if (!window.shipManager.power.isOffline(ship, system)) continue;
-
-    		window.shipManager.power.setOnline(ship, system, true); //skip the message: a bulk restore must not nag per system
-    	}
-
-    	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
-    };
-
-    /* ⭐⭐ STAGE H5 - TURNING MAINTAIN OFF ON A HELD BLUE EXIT CANCELS THE WAVE BOOKED THROUGH IT.
-       Both decisions are made in the same Initial Orders: hold the doorway open, and who comes through it
-       next turn. A doorway let go closes at the end of this turn, so a berth on it can never be honoured -
-       this un-books those riders and names them, which is FEEDBACK, not enforcement. The server is the
-       authority (InitialOrdersGamePhase::collectHeldExitOpeners writes a berth as NULL unless the opener
-       re-declared Maintain in the same commit); this only stops the player committing a manifest they
-       would then watch vanish.
-       An entrance has no riders, and a ship still in hyperspace has no Maintain to turn off, so this is a
-       no-op everywhere but a held exit. Guarded on the module: harnesses and the lobby load this file
-       without ReinforcementEntry. */
-    JumpEngine.prototype.releaseHeldExitManifest = function (ship: Ship) {
-    	if (!ship || !window.ReinforcementEntry || typeof window.ReinforcementEntry.releaseManifest !== 'function') return;
-    	if (typeof window.shipManager.movement.getMaintainableExitHeldBy !== 'function') return;
-    	if (!window.shipManager.movement.getMaintainableExitHeldBy(ship)) return;
-
-    	let released = window.ReinforcementEntry.releaseManifest(ship.id);
-    	if (released.length === 0) return;
-
-    	let names = released.map(function (unit) { return '<b>' + unit.name + '</b>'; }).join(', ');
-    	(confirm as Any).warning(ship.name + "'s jump point will close at the end of this turn, so nothing can come "
-    		+ "through it next turn. Taken off its manifest and left waiting in hyperspace: " + names + ".");
     };
 
     class Structure extends target.ShipSystem {
@@ -4544,1385 +4577,1414 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
 
 
-    const PowerCapacitor: Any = function PowerCapacitor(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    	this.data = Object.assign({}, this.data);
-    };
-    PowerCapacitor.prototype = Object.create(target.ShipSystem.prototype);
-    PowerCapacitor.prototype.constructor = PowerCapacitor;
-    /*old version - regenerating power IN initial phase
-    PowerCapacitor.prototype.initializationUpdate = function () {
-    	// Needed because it can change during initial phase  
-    	var effectiveOutput = this.powerCurr;
-    	if (gamedata.gamephase == 1){//in Initial phase - add output to power available
-    		effectiveOutput += this.output;
-    		var boostCount = shipManager.power.getBoost(this);	
-    		if(boostCount > 0){//boosted!
-    			effectiveOutput += Math.round(this.output *0.5);
-    		}
-    	}else if (gamedata.gamephase > 1){//later phases - actually ADD power used by other systems - that's boosts that are already subtracted from power held!
-    		//ACTUALLY only Engine and Sensors can have meaningful boosts; still, check everything except obvious exceptions
-    		this.ship.systems.forEach(function (systemToCheck) {
-    			if ( (systemToCheck.name != 'powerCapacitor') && (systemToCheck.name != 'reactor') ){ //checking these might end badly!
-    				effectiveOutput += shipManager.power.countBoostPowerUsed(this.ship, systemToCheck);
-    			}
-    		}, this);
-    	}
-    	//can be more than maximum - but cannot HOLD more than maximum after Initial phase (server end takes care of that)
-    	this.powerReq =  - effectiveOutput; //NEGATIVE VALUE - this system adds power to Reactor :)
-    	return this;
-    };
-    */
-    PowerCapacitor.prototype.initializationUpdate = function () {
-    	// Needed because it can change during initial phase  
-    	let effectiveOutput = this.powerCurr;
-    	let regeneration = this.getRegeneration();
-    	this.data["Power regeneration"] = regeneration;
-    	let boostCount = window.shipManager.power.getBoost(this);
-    	if (boostCount > 0) {//boosted!
-    		regeneration -= 1; //system will automatically add boostlevel to output display in this case...
-    	}
-    	this.output = regeneration;
-    	//Stage H3 follow-up: this turn's recharge is shown from the START of Initial Orders - see getTurnStartTopUp.
-    	effectiveOutput += this.getTurnStartTopUp();
-    	if (window.gamedata.gamephase > 1) {//later phases - actually ADD power used by other systems - that's boosts that are already subtracted from power held!
-    		//ACTUALLY only Engine and Sensors can have meaningful boosts; still, check everything except obvious exceptions
-    		this.ship.systems.forEach(function (this: Any, systemToCheck: Any) {
-    			if ((systemToCheck.name != 'powerCapacitor') && (systemToCheck.name != 'reactor')) { //checking these might end badly!
-    				effectiveOutput += window.shipManager.power.countBoostPowerUsed(this.ship, systemToCheck);
-    			}
-    		}, this);
-    	}
-    	//can be more than maximum - but cannot HOLD more than maximum after Initial phase (server end takes care of that)
-    	this.powerReq = - effectiveOutput; //NEGATIVE VALUE - this system adds power to Reactor :)
-    	return this;
-    };
-    PowerCapacitor.prototype.getRegeneration = function () {
-    	let regeneration = this.nominalOutput;
-    	let boostCount = window.shipManager.power.getBoost(this);
-    	if (boostCount > 0) {//boosted!
-    		regeneration += Math.round(this.nominalOutput * 0.5);
-    	}
-    	if (this.active) regeneration += this.nominalOutput; //Double if weapons/shields have been shutdown.
-    	return regeneration;
-    };
-    /* ⭐⭐ THE RECHARGE, SHOWN FROM THE START OF INITIAL ORDERS (HYPERSPACE_IMPROVEMENTS_PLAN.md Stage H3
-       follow-up, user report 2026-09-18, game 4348).
+    class PowerCapacitor extends target.ShipSystem {
+        declare nominalOutput: Any;
+        declare powerCurr: Any;
+        declare rechargedThisTurn: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        	this.data = Object.assign({}, this.data);
+        }
 
-       "New power is produced in the Initial Orders phase" - but the 2021 rework adds the recharge to the
-       stored figure only at the COMMIT (doIndividualNotesTransfer posts balance + regeneration), so for the
-       whole of Initial Orders the reactor showed LAST turn's leftovers. Anything drawn at the end of a turn
-       - weapon fire, and from H3 the Vorlon jump-drive upkeep - therefore read as missing at the start of
-       the next one, although the capacitor was about to refill: a Heavy Cruiser that paid 6 to hold its
-       jump point opened the next turn on 26 instead of 32, every turn.
+        /*old version - regenerating power IN initial phase
+        PowerCapacitor.prototype.initializationUpdate = function () {
+        	// Needed because it can change during initial phase  
+        	var effectiveOutput = this.powerCurr;
+        	if (gamedata.gamephase == 1){//in Initial phase - add output to power available
+        		effectiveOutput += this.output;
+        		var boostCount = shipManager.power.getBoost(this);	
+        		if(boostCount > 0){//boosted!
+        			effectiveOutput += Math.round(this.output *0.5);
+        		}
+        	}else if (gamedata.gamephase > 1){//later phases - actually ADD power used by other systems - that's boosts that are already subtracted from power held!
+        		//ACTUALLY only Engine and Sensors can have meaningful boosts; still, check everything except obvious exceptions
+        		this.ship.systems.forEach(function (systemToCheck) {
+        			if ( (systemToCheck.name != 'powerCapacitor') && (systemToCheck.name != 'reactor') ){ //checking these might end badly!
+        				effectiveOutput += shipManager.power.countBoostPowerUsed(this.ship, systemToCheck);
+        			}
+        		}, this);
+        	}
+        	//can be more than maximum - but cannot HOLD more than maximum after Initial phase (server end takes care of that)
+        	this.powerReq =  - effectiveOutput; //NEGATIVE VALUE - this system adds power to Reactor :)
+        	return this;
+        };
+        */
+        override initializationUpdate(this: Any) {
+        	// Needed because it can change during initial phase  
+        	let effectiveOutput = this.powerCurr;
+        	let regeneration = this.getRegeneration();
+        	this.data["Power regeneration"] = regeneration;
+        	let boostCount = window.shipManager.power.getBoost(this);
+        	if (boostCount > 0) {//boosted!
+        		regeneration -= 1; //system will automatically add boostlevel to output display in this case...
+        	}
+        	this.output = regeneration;
+        	//Stage H3 follow-up: this turn's recharge is shown from the START of Initial Orders - see getTurnStartTopUp.
+        	effectiveOutput += this.getTurnStartTopUp();
+        	if (window.gamedata.gamephase > 1) {//later phases - actually ADD power used by other systems - that's boosts that are already subtracted from power held!
+        		//ACTUALLY only Engine and Sensors can have meaningful boosts; still, check everything except obvious exceptions
+        		this.ship.systems.forEach(function (this: Any, systemToCheck: Any) {
+        			if ((systemToCheck.name != 'powerCapacitor') && (systemToCheck.name != 'reactor')) { //checking these might end badly!
+        				effectiveOutput += window.shipManager.power.countBoostPowerUsed(this.ship, systemToCheck);
+        			}
+        		}, this);
+        	}
+        	//can be more than maximum - but cannot HOLD more than maximum after Initial phase (server end takes care of that)
+        	this.powerReq = - effectiveOutput; //NEGATIVE VALUE - this system adds power to Reactor :)
+        	return this;
+        }
 
-       This is how much of this turn's recharge fits before the cap - min(stored + recharge, max) - stored -
-       shown on top of the stored power in Initial Orders only. It is 0:
-         - outside Initial Orders (the recharge was banked at the commit and is IN powerCurr by then);
-         - once this turn's recharge HAS been banked (rechargedThisTurn, from the server - a player who
-           commits and then reloads while waiting would otherwise see it counted twice);
-         - on a capacitor already at or above its maximum (never NEGATIVE: a damaged capacitor holding more
-           than its shrunken maximum is not reduced by the display, only by the server's cap).
+        getRegeneration() {
+        	let regeneration = this.nominalOutput;
+        	let boostCount = window.shipManager.power.getBoost(this);
+        	if (boostCount > 0) {//boosted!
+        		regeneration += Math.round(this.nominalOutput * 0.5);
+        	}
+        	if (this.active) regeneration += this.nominalOutput; //Double if weapons/shields have been shutdown.
+        	return regeneration;
+        }
 
-       ⚠️ SINCE THE H4 FOLLOW-UP (user ruling 2026-09-18, game 4348) THIS IS THE RECHARGE, FULL STOP:
-       doIndividualNotesTransfer banks the balance as displayed, so the stored figure is what was LEFT after
-       this turn's recharge and allocations, and a full capacitor no longer absorbs Initial Orders spending
-       up to its recharge for free (which the first version of this deliberately preserved). The commit gate
-       (getCapacitorShipsNegativePower) reads the same balance, so it cannot bank below zero. */
-    PowerCapacitor.prototype.getTurnStartTopUp = function () {
-    	if (typeof window.gamedata === 'undefined' || window.gamedata.gamephase !== 1) return 0;
-    	if (this.rechargedThisTurn) return 0;
-    	let stored = this.powerCurr || 0;
-    	let max = (this.powerMax === undefined || this.powerMax === null) ? stored : this.powerMax;
-    	return Math.max(0, Math.min(stored + this.getRegeneration(), max) - stored);
-    };
-    PowerCapacitor.prototype.hasMaxBoost = function () {
-    	return true;
-    };
-    PowerCapacitor.prototype.getMaxBoost = function () {
-    	return this.maxBoostLevel;
-    };
-    PowerCapacitor.prototype.doIndividualNotesTransfer = function () { //prepare individualNotesTransfer variable - if relevant for this particular system
-    	this.individualNotesTransfer = Array();
-    	//note power currently remaining ON REACTOR as charge held
-    	let powerRemaining = window.shipManager.power.getReactorPower(this.ship, this);
-    	/* ⭐⭐ HYPERSPACE_IMPROVEMENTS_PLAN.md §4 (Stage H3) - THE JUMP-POINT UPKEEP IS PUT BACK, AND
-    	   THAT IS NOT A REFUND. This line is the whole reason the upkeep is charged exactly once.
+        /* ⭐⭐ THE RECHARGE, SHOWN FROM THE START OF INITIAL ORDERS (HYPERSPACE_IMPROVEMENTS_PLAN.md Stage H3
+           follow-up, user report 2026-09-18, game 4348).
 
-    	   getReactorPower subtracts the upkeep (JumpEngine.getVortexUpkeepDraw) so the player can see
-    	   what holding their jump point costs and cannot allocate it away - the commit gate names them
-    	   if they try. But this function is not a display: what it returns becomes the capacitor's
-    	   STORED power on the server (powerReceivedFromFrontEnd -> setPowerHeld), and the SERVER is what
-    	   actually spends the upkeep, at the end of the turn, in JumpEngine::payVortexUpkeep. Leave the
-    	   subtraction in here and the same power is taken twice - once by shrinking what is stored, and
-    	   again by the closure sweep drawing from what is left.
+           "New power is produced in the Initial Orders phase" - but the 2021 rework adds the recharge to the
+           stored figure only at the COMMIT (doIndividualNotesTransfer posts balance + regeneration), so for the
+           whole of Initial Orders the reactor showed LAST turn's leftovers. Anything drawn at the end of a turn
+           - weapon fire, and from H3 the Vorlon jump-drive upkeep - therefore read as missing at the start of
+           the next one, although the capacitor was about to refill: a Heavy Cruiser that paid 6 to hold its
+           jump point opened the next turn on 26 instead of 32, every turn.
 
-    	   So: the reservation constrains the ALLOCATION, the power stays in the capacitor, and the
-    	   server takes it. Exactly 0 on every other ship in the game - only a Vorlon drive opening or
-    	   maintaining a jump point this turn (a blue exit included, from Stage H5) answers anything but 0. */
-    	powerRemaining = powerRemaining + window.shipManager.power.getVortexUpkeepReserved(this.ship);
-    	/* ⭐⭐ Stage H4 follow-up (user ruling 2026-09-18, game 4348) - THE CAPACITOR BANKS WHAT IS LEFT.
-    	   The balance above already holds this turn's recharge, capped at the maximum (getTurnStartTopUp),
-    	   so it is posted as it stands: min(stored + recharge, max) - allocations. "32 - 18 = 14 on turn 4,
-    	   then 14 + 14 = 28 at the start of turn 5."
-    	   It used to take the top-up back out and add the FULL recharge instead - the pre-H3 banking,
-    	   min(stored - allocations + recharge, max) - which on a full or nearly full capacitor let Initial
-    	   Orders spending up to the recharge cost nothing at all: 32 - 18 banked 28, and turn 5 opened on 32.
-    	   The two agree whenever the recharge fits under the cap, which is why the H3 play test (upkeep only,
-    	   added back above) never told them apart. */
-    	powerRemaining = Math.min(powerRemaining, this.powerMax);
-    	//this.individualNotesTransfer.push(powerRemaining);
-    	this.individualNotesTransfer = {
-    		powerRemaining: powerRemaining,
-    		doubled: this.active === true
-    	};
+           This is how much of this turn's recharge fits before the cap - min(stored + recharge, max) - stored -
+           shown on top of the stored power in Initial Orders only. It is 0:
+             - outside Initial Orders (the recharge was banked at the commit and is IN powerCurr by then);
+             - once this turn's recharge HAS been banked (rechargedThisTurn, from the server - a player who
+               commits and then reloads while waiting would otherwise see it counted twice);
+             - on a capacitor already at or above its maximum (never NEGATIVE: a damaged capacitor holding more
+               than its shrunken maximum is not reduced by the display, only by the server's cap).
 
-    	return true;
-    };
+           ⚠️ SINCE THE H4 FOLLOW-UP (user ruling 2026-09-18, game 4348) THIS IS THE RECHARGE, FULL STOP:
+           doIndividualNotesTransfer banks the balance as displayed, so the stored figure is what was LEFT after
+           this turn's recharge and allocations, and a full capacitor no longer absorbs Initial Orders spending
+           up to its recharge for free (which the first version of this deliberately preserved). The commit gate
+           (getCapacitorShipsNegativePower) reads the same balance, so it cannot bank below zero. */
+        getTurnStartTopUp() {
+        	if (typeof window.gamedata === 'undefined' || window.gamedata.gamephase !== 1) return 0;
+        	if (this.rechargedThisTurn) return 0;
+        	let stored = this.powerCurr || 0;
+        	let max = (this.powerMax === undefined || this.powerMax === null) ? stored : this.powerMax;
+        	return Math.max(0, Math.min(stored + this.getRegeneration(), max) - stored);
+        }
 
-    PowerCapacitor.prototype.canActivate = function () {
-    	if (window.gamedata.gamephase == 1 && !this.active) return true;
+        override hasMaxBoost() {
+        	return true;
+        }
 
-    	return false;
-    };
+        getMaxBoost() {
+        	return this.maxBoostLevel;
+        }
 
-    PowerCapacitor.prototype.canDeactivate = function () {
-    	if (window.gamedata.gamephase == 1 && this.active) return true;
+        override doIndividualNotesTransfer(this: Any) { //prepare individualNotesTransfer variable - if relevant for this particular system
+        	this.individualNotesTransfer = Array();
+        	//note power currently remaining ON REACTOR as charge held
+        	let powerRemaining = window.shipManager.power.getReactorPower(this.ship, this);
+        	/* ⭐⭐ HYPERSPACE_IMPROVEMENTS_PLAN.md §4 (Stage H3) - THE JUMP-POINT UPKEEP IS PUT BACK, AND
+        	   THAT IS NOT A REFUND. This line is the whole reason the upkeep is charged exactly once.
 
-    	return false;
-    };
+        	   getReactorPower subtracts the upkeep (JumpEngine.getVortexUpkeepDraw) so the player can see
+        	   what holding their jump point costs and cannot allocate it away - the commit gate names them
+        	   if they try. But this function is not a display: what it returns becomes the capacitor's
+        	   STORED power on the server (powerReceivedFromFrontEnd -> setPowerHeld), and the SERVER is what
+        	   actually spends the upkeep, at the end of the turn, in JumpEngine::payVortexUpkeep. Leave the
+        	   subtraction in here and the same power is taken twice - once by shrinking what is stored, and
+        	   again by the closure sweep drawing from what is left.
 
-    PowerCapacitor.prototype.doActivate = function () {
-    	let ship = this.ship;
-    	let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
-    	//If you boost one Shading field in a flight, boost them all.
-    	if (ship) {
-    		for (let i in ship.systems) {
-    			let system = ship.systems[i]; //The fighter
-    			if (window.shipManager.systems.isDestroyed(ship, system)) continue;
-    			//jumpEngine joins RammingAttack as a Weapon-by-inheritance that is not a gun
-    			//(JUMP_POINTS_PLAN.md section 3.1): the Vorlon capacitor takes weapons and shields
-    			//offline, never the jump engine.
-    			if (system.name == "eMShield" || system instanceof window.Weapon && system.name !== "RammingAttack" && system.name !== "jumpEngine") { //Is shading Field but not this one
-    				system.power.push({ id: null, shipid: ship.id, systemid: system.id, type: 1, turn: window.gamedata.turn, amount: 0 });
-    				system.reactivated = true; //To prevent it from immediately being powered back on.
-    			}
-    		}
-    	}
-    	this.active = true;
-    	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
-    };
+        	   So: the reservation constrains the ALLOCATION, the power stays in the capacitor, and the
+        	   server takes it. Exactly 0 on every other ship in the game - only a Vorlon drive opening or
+        	   maintaining a jump point this turn (a blue exit included, from Stage H5) answers anything but 0. */
+        	powerRemaining = powerRemaining + window.shipManager.power.getVortexUpkeepReserved(this.ship);
+        	/* ⭐⭐ Stage H4 follow-up (user ruling 2026-09-18, game 4348) - THE CAPACITOR BANKS WHAT IS LEFT.
+        	   The balance above already holds this turn's recharge, capped at the maximum (getTurnStartTopUp),
+        	   so it is posted as it stands: min(stored + recharge, max) - allocations. "32 - 18 = 14 on turn 4,
+        	   then 14 + 14 = 28 at the start of turn 5."
+        	   It used to take the top-up back out and add the FULL recharge instead - the pre-H3 banking,
+        	   min(stored - allocations + recharge, max) - which on a full or nearly full capacitor let Initial
+        	   Orders spending up to the recharge cost nothing at all: 32 - 18 banked 28, and turn 5 opened on 32.
+        	   The two agree whenever the recharge fits under the cap, which is why the H3 play test (upkeep only,
+        	   added back above) never told them apart. */
+        	powerRemaining = Math.min(powerRemaining, this.powerMax);
+        	//this.individualNotesTransfer.push(powerRemaining);
+        	this.individualNotesTransfer = {
+        		powerRemaining: powerRemaining,
+        		doubled: this.active === true
+        	};
 
-    PowerCapacitor.prototype.doDeactivate = function () {
-    	let ship = this.ship;
-    	let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
-    	//If you boost one Shading field in a flight, boost them all.
-    	this.active = false;
-    	if (ship) {
-    		for (let i in ship.systems) {
-    			let system = ship.systems[i]; //The fighter
-    			if (window.shipManager.systems.isDestroyed(ship, system)) continue;
-    			//jumpEngine joins RammingAttack as a Weapon-by-inheritance that is not a gun
-    			//(JUMP_POINTS_PLAN.md section 3.1): the Vorlon capacitor takes weapons and shields
-    			//offline, never the jump engine.
-    			if (system.name == "eMShield" || system instanceof window.Weapon && system.name !== "RammingAttack" && system.name !== "jumpEngine") { //Is shading Field but not this one
-    				window.shipManager.power.setOnline(ship, system);
-    			}
-    		}
-    	}
-    	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
-    };
+        	return true;
+        }
 
-    const BSGHybrid: Any = function BSGHybrid(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    BSGHybrid.prototype = Object.create(target.ShipSystem.prototype);
-    BSGHybrid.prototype.constructor = BSGHybrid;
+        override canActivate() {
+        	if (window.gamedata.gamephase == 1 && !this.active) return true;
 
+        	return false;
+        }
 
-    const PlasmaBattery: Any = function PlasmaBattery(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    PlasmaBattery.prototype = Object.create(target.ShipSystem.prototype);
-    PlasmaBattery.prototype.constructor = PlasmaBattery;
+        override canDeactivate() {
+        	if (window.gamedata.gamephase == 1 && this.active) return true;
 
+        	return false;
+        }
 
-    PlasmaBattery.prototype.doIndividualNotesTransfer = function () { //prepare individualNotesTransfer variable - if relevant for this particular system
-    	this.individualNotesTransfer = Array();
-    	//note power currently remaining ON REACTOR as charge held, but no more than remaining structure - and split between batteries
-    	let capacity = window.shipManager.systems.getRemainingHealth(this);
-    	//an Expert Plasma Scientist's extra point, while the battery stands (OFFICERS_PLAN.md Stage 12; PlasmaBattery::getMaxCapacity)
-    	if (capacity > 0 && window.officers) capacity += window.officers.batteryCapacityBonus(this.ship, this);
-    	let reactorSurplus = window.shipManager.power.getReactorPower(this.ship, this);
-    	for (const system of valuesOf(this.ship.systems)) {
-    		if (system.displayName == "Plasma Battery") { //no point checking other systems
-    			reactorSurplus -= system.powerStoredFront;
-    		}
-    	}
+        override doActivate(this: Any) {
+        	let ship = this.ship;
+        	let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
+        	//If you boost one Shading field in a flight, boost them all.
+        	if (ship) {
+        		for (let i in ship.systems) {
+        			let system = ship.systems[i]; //The fighter
+        			if (window.shipManager.systems.isDestroyed(ship, system)) continue;
+        			//jumpEngine joins RammingAttack as a Weapon-by-inheritance that is not a gun
+        			//(JUMP_POINTS_PLAN.md section 3.1): the Vorlon capacitor takes weapons and shields
+        			//offline, never the jump engine.
+        			if (system.name == "eMShield" || system instanceof window.Weapon && system.name !== "RammingAttack" && system.name !== "jumpEngine") { //Is shading Field but not this one
+        				system.power.push({ id: null, shipid: ship.id, systemid: system.id, type: 1, turn: window.gamedata.turn, amount: 0 });
+        				system.reactivated = true; //To prevent it from immediately being powered back on.
+        			}
+        		}
+        	}
+        	this.active = true;
+        	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
+        }
 
-    	while ((this.powerStoredFront < capacity) && (reactorSurplus > 0)) {
-    		this.powerStoredFront++; //increase charge
-    		reactorSurplus--; //note reduced surplus
-    		this.powerReq++; //mark as increased power usage, for further Batteries (if any)
-    	}
-    	this.individualNotesTransfer.push(this.powerStoredFront);
-    	return true;
-    };
+        override doDeactivate(this: Any) {
+        	let ship = this.ship;
+        	let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
+        	//If you boost one Shading field in a flight, boost them all.
+        	this.active = false;
+        	if (ship) {
+        		for (let i in ship.systems) {
+        			let system = ship.systems[i]; //The fighter
+        			if (window.shipManager.systems.isDestroyed(ship, system)) continue;
+        			//jumpEngine joins RammingAttack as a Weapon-by-inheritance that is not a gun
+        			//(JUMP_POINTS_PLAN.md section 3.1): the Vorlon capacitor takes weapons and shields
+        			//offline, never the jump engine.
+        			if (system.name == "eMShield" || system instanceof window.Weapon && system.name !== "RammingAttack" && system.name !== "jumpEngine") { //Is shading Field but not this one
+        				window.shipManager.power.setOnline(ship, system);
+        			}
+        		}
+        	}
+        	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
+        }
+    }
+    legacyPrototype(PowerCapacitor, ['constructor', 'initializationUpdate', 'getRegeneration', 'getTurnStartTopUp', 'hasMaxBoost', 'getMaxBoost', 'doIndividualNotesTransfer', 'canActivate', 'canDeactivate', 'doActivate', 'doDeactivate']);
+
+    class BSGHybrid extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(BSGHybrid, ['constructor']);
 
 
-    const ThirdspaceShieldGenerator: Any = function ThirdspaceShieldGenerator(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    	this.data = Object.assign({}, this.data);
-    };
-    ThirdspaceShieldGenerator.prototype = Object.create(target.ShipSystem.prototype);
-    ThirdspaceShieldGenerator.prototype.constructor = ThirdspaceShieldGenerator;
+    class PlasmaBattery extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
 
-    ThirdspaceShieldGenerator.prototype.initializationUpdate = function () {
-    	let ship = this.ship;
-    	let shieldCount = 0;
-    	let currentShieldHealth = 0;
+        override doIndividualNotesTransfer(this: Any) { //prepare individualNotesTransfer variable - if relevant for this particular system
+        	this.individualNotesTransfer = Array();
+        	//note power currently remaining ON REACTOR as charge held, but no more than remaining structure - and split between batteries
+        	let capacity = window.shipManager.systems.getRemainingHealth(this);
+        	//an Expert Plasma Scientist's extra point, while the battery stands (OFFICERS_PLAN.md Stage 12; PlasmaBattery::getMaxCapacity)
+        	if (capacity > 0 && window.officers) capacity += window.officers.batteryCapacityBonus(this.ship, this);
+        	let reactorSurplus = window.shipManager.power.getReactorPower(this.ship, this);
+        	for (const system of valuesOf(this.ship.systems)) {
+        		if (system.displayName == "Plasma Battery") { //no point checking other systems
+        			reactorSurplus -= system.powerStoredFront;
+        		}
+        	}
 
-    	for (let i = 0; i < ship.systems.length; i++) {
-    		let system = ship.systems[i];
-
-    		// Find total pool of shield energy
-    		if (system instanceof window.ThirdspaceShield) {
-    			shieldCount++;
-    			currentShieldHealth += system.currentHealth;
-    		}
-    	}
-
-    	let boostCount = window.shipManager.power.getBoost(this); //Find any boost.
-    	if (shieldCount > 0) boostCount = boostCount * shieldCount; //Multiply boost count by number of shields.
-    	this.totalOutput = this.output + boostCount; // Get total output. 		
-
-    	if (window.gamedata.gamephase == 1) {
-    		this.outputDisplay = this.storedCapacity;
-
-    		if (this.storedCapacity == 0) {
-    			this.outputDisplay = '-'; //'0' is not shown!
-    		}
-    		this.data["Current Output "] = this.totalOutput;	//Update this to help show player how much they've boosted, since outputDisplay used for transferring.
-    		this.data["Current Shield Power "] = currentShieldHealth;
-    		this.data["Boosted by "] = boostCount;
-    	} else {
-    		this.outputDisplay = this.totalOutput;
-    		this.data["Current Output"] = this.totalOutput;
-    		this.data["Current Shield Power "] = currentShieldHealth;
-    	}
-
-    	return this;
-    };
+        	while ((this.powerStoredFront < capacity) && (reactorSurplus > 0)) {
+        		this.powerStoredFront++; //increase charge
+        		reactorSurplus--; //note reduced surplus
+        		this.powerReq++; //mark as increased power usage, for further Batteries (if any)
+        	}
+        	this.individualNotesTransfer.push(this.powerStoredFront);
+        	return true;
+        }
+    }
+    legacyPrototype(PlasmaBattery, ['constructor', 'doIndividualNotesTransfer']);
 
 
+    class ThirdspaceShieldGenerator extends target.ShipSystem {
+        declare outputDisplay: Any;
+        declare presetCurrClass: Any;
+        declare shieldPresets: Any;
+        declare totalOutput: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        	this.data = Object.assign({}, this.data);
+        }
+
+        override initializationUpdate(this: Any) {
+        	let ship = this.ship;
+        	let shieldCount = 0;
+        	let currentShieldHealth = 0;
+
+        	for (let i = 0; i < ship.systems.length; i++) {
+        		let system = ship.systems[i];
+
+        		// Find total pool of shield energy
+        		if (system instanceof window.ThirdspaceShield) {
+        			shieldCount++;
+        			currentShieldHealth += system.currentHealth;
+        		}
+        	}
+
+        	let boostCount = window.shipManager.power.getBoost(this); //Find any boost.
+        	if (shieldCount > 0) boostCount = boostCount * shieldCount; //Multiply boost count by number of shields.
+        	this.totalOutput = this.output + boostCount; // Get total output. 		
+
+        	if (window.gamedata.gamephase == 1) {
+        		this.outputDisplay = this.storedCapacity;
+
+        		if (this.storedCapacity == 0) {
+        			this.outputDisplay = '-'; //'0' is not shown!
+        		}
+        		this.data["Current Output "] = this.totalOutput;	//Update this to help show player how much they've boosted, since outputDisplay used for transferring.
+        		this.data["Current Shield Power "] = currentShieldHealth;
+        		this.data["Boosted by "] = boostCount;
+        	} else {
+        		this.outputDisplay = this.totalOutput;
+        		this.data["Current Output"] = this.totalOutput;
+        		this.data["Current Shield Power "] = currentShieldHealth;
+        	}
+
+        	return this;
+        }
+
+        override hasMaxBoost(this: Any) {
+        	if (this.maxBoostLevel > 0) {
+        		return true;
+        	} else {
+        		return false;
+        	}
+        }
+
+        getCurrClass() { //get current preset for display; if none, find first!
+        	if (this.presetCurrClass == '') {
+        		let classes = this.shieldPresets; //
+        		if (classes.length > 0) {
+        			this.presetCurrClass = classes[0];
+        		}
+        	}
+        	return this.presetCurrClass;
+        }
+
+        nextCurrClass() { //get next preset for display
+        	this.getCurrClass();
+        	if (this.presetCurrClass == '') return ''; //this would mean there are no presets whatsover!  Should never happen.
+        	let classes = this.shieldPresets;
+        	let currId = -1;
+        	for (let i = 0; i < classes.length; i++) {
+        		if (this.presetCurrClass == classes[i]) {
+        			currId = i + 1;
+        			break; //loop
+        		}
+        	}
+        	if (currId >= classes.length) currId = 0;
+        	this.presetCurrClass = classes[currId];
+        	return this.presetCurrClass;
+        }
+
+        prevCurrClass() { //get previous class for display.
+        	this.getCurrClass();
+        	if (this.presetCurrClass == '') return ''; //this would mean there are no presets whatsover!  Should never happen.
+
+        	let classes = this.shieldPresets;
+        	let currId = -1;
+        	for (let i = 0; i < classes.length; i++) {
+        		if (this.presetCurrClass == classes[i]) {
+        			currId = i - 1;
+        			break; //loop
+        		}
+        	}
+
+        	if (currId < 0) currId = classes.length - 1;
+        	this.presetCurrClass = classes[currId];
+
+
+        	return this.presetCurrClass;
+        }
+
+        canSelect() {
+
+        	this.getCurrClass();
+        	if (this.presetCurrClass == '') return false;
+
+        	return true;
+        }
+
+        doSelect() { //check if can increase rating for current class; can do if preallocated points are unused or allocated points are less than available
+        	this.getCurrClass();
+        	if (this.presetCurrClass == 'Equalise') {
+        		this.doEqualise();
+        	} else {
+        		this.doPreset(this.presetCurrClass);
+        	}
+
+        	return;
+        }
+
+        doEqualise(this: Any) { //Check if there is extra power still in Generator.
+
+        	let totalShieldPool = 0;
+        	let shieldsAvailable: Any[] = [];
+
+        	let ship = this.ship;
+        	for (let i = 0; i < ship.systems.length; i++) {
+        		let system = ship.systems[i];
+
+        		// Find total pool of shield energy
+        		if (system instanceof window.ThirdspaceShield) {
+        			if (window.shipManager.systems.isDestroyed(ship, system)) continue; // Shield is destroyed.			
+        			totalShieldPool += system.currentHealth; // Add each shield's current health to the overall pool of shield energy.
+        			system.currentHealth = 0;
+        			shieldsAvailable.push(system);
+        		}
+        	}
+
+        	totalShieldPool += this.storedCapacity;//Add anything currently in Generator.
+        	this.storedCapacity = 0;
+
+        	// Now distribute accordingly!
+        	if (totalShieldPool > 0 && shieldsAvailable.length > 1) { // There is energy to distribute, and shields to distribute to!
+        		let shieldsToCharge = shieldsAvailable.slice(); // Create a copy of the shieldsAvailable array
+
+        		while (totalShieldPool > 0 && shieldsToCharge.length > 0) {
+        			let noOfShields = shieldsToCharge.length;
+        			let amountEachShield = Math.floor(totalShieldPool / noOfShields);
+
+        			// Break the loop if the remaining energy is too small to be meaningfully distributed
+        			if (amountEachShield < 1) {
+        				break;
+        			}
+
+        			let remainingShieldPool = 0;
+
+        			for (let j = 0; j < shieldsToCharge.length; j++) {
+        				let shield = shieldsToCharge[j];
+        				let shieldHeadRoom = shield.maxhealth - shield.currentHealth;
+        				let amountToAdd = Math.min(amountEachShield, shieldHeadRoom);
+
+        				shield.currentHealth += amountToAdd;
+        				totalShieldPool -= amountToAdd;
+
+        				if (amountToAdd < amountEachShield) {
+        					remainingShieldPool += amountEachShield - amountToAdd;
+        				}
+        			}
+
+        			// Remove fully charged shields from the shieldsToCharge array
+        			shieldsToCharge = shieldsToCharge.filter(shield => shield.maxhealth > shield.currentHealth);
+
+
+        		}
+
+        		// Distribute any remaining energy (if totalShieldPool is less than the number of shields)
+        		if (totalShieldPool > 0) {
+        			for (let j = 0; j < shieldsToCharge.length; j++) {
+        				let shield = shieldsToCharge[j];
+        				let amountToAdd = Math.min(1, totalShieldPool); // Distribute 1 unit at a time
+        				shield.currentHealth += amountToAdd;
+        				totalShieldPool -= amountToAdd;
+        				if (totalShieldPool <= 0) break;
+        			}
+        		}
+        	}
+        }
+
+        doPreset(this: Any, presetCurrClass: Any) { // Check if there is extra power still in Generator.
+        	let totalShieldPool = 0;
+        	let shieldsAvailable: Any[] = [];
+        	let priorityShield = null; // Single priority shield
+        	let reinforceLocation: Any = -1;
+
+        	//Note which shield we are reinforcing.	
+        	if (presetCurrClass == 'Forward') reinforceLocation = 'F';
+        	if (presetCurrClass == 'Starboard') reinforceLocation = 'R';
+        	if (presetCurrClass == 'Aft') reinforceLocation = 'A';
+        	if (presetCurrClass == 'Port') reinforceLocation = 'L';
+        	if (presetCurrClass == 'ForwardPort') reinforceLocation = 'FP';
+        	if (presetCurrClass == 'ForwardStarboard') reinforceLocation = 'FS';
+        	if (presetCurrClass == 'AftPort') reinforceLocation = 'AP';
+        	if (presetCurrClass == 'AftStarboard') reinforceLocation = 'AS';
+
+        	let ship = this.ship;
+        	// Find total pool of shield energy		 	
+        	for (let i = 0; i < ship.systems.length; i++) {
+        		let system = ship.systems[i];
+        		if (system instanceof window.ThirdspaceShield) {
+        			if (system.side == reinforceLocation && window.shipManager.systems.isDestroyed(ship, system)) return; // Priority Shield is destroyed, cannot reinforce!				
+        			if (window.shipManager.systems.isDestroyed(ship, system)) continue; //Non-priority Shield is destroyed.			
+        			totalShieldPool += system.currentHealth; // Add each shield's current health to the overall pool of shield energy.
+        			system.currentHealth = 0;
+        			shieldsAvailable.push(system);
+        		}
+        	}
+
+        	totalShieldPool += this.storedCapacity;//Add anything currently in Generator.
+        	this.storedCapacity = 0;
+
+        	// Now distribute accordingly!
+        	if (totalShieldPool > 0 && shieldsAvailable.length > 1) { // There is energy to distribute and more than one shield!
+        		let shieldsToCharge = shieldsAvailable.slice(); // Create a copy of the shieldsAvailable array
+        		let priorityShieldFound = false;
+
+        		while (totalShieldPool > 0 && shieldsToCharge.length > 0) {
+        			let noOfShieldsToCharge = shieldsToCharge.length;
+        			let totalUnits = (priorityShieldFound ? noOfShieldsToCharge : noOfShieldsToCharge + 2);
+        			let amountEachShield = Math.floor(totalShieldPool / totalUnits);
+        			let prioritisedAmount = amountEachShield * 3;
+        			let remainingShieldPool = 0;
+
+        			if (amountEachShield < 1 && totalShieldPool < noOfShieldsToCharge) {
+        				// If the remaining energy is too small to be meaningfully distributed, break the loop
+        				break;
+        			}
+
+        			for (let j = 0; j < shieldsToCharge.length; j++) {
+        				let shield = shieldsToCharge[j];
+        				let amountToAdd = amountEachShield;
+
+        				if (shield.side == reinforceLocation && !priorityShieldFound) { // This is the shield to reinforce!
+        					amountToAdd = prioritisedAmount;
+        					priorityShield = shield; // Mark which shield is a priority.
+        					priorityShieldFound = true;
+        				}
+
+        				let shieldHeadRoom = shield.maxhealth - shield.currentHealth;
+        				amountToAdd = Math.min(amountToAdd, shieldHeadRoom);
+
+        				shield.currentHealth += amountToAdd;
+        				totalShieldPool -= amountToAdd;
+
+        				if (amountToAdd < amountEachShield) {
+        					remainingShieldPool += amountEachShield - amountToAdd;
+        				}
+        			}
+
+        			// Remove fully charged shields from the shieldsToCharge array
+        			shieldsToCharge = shieldsToCharge.filter(shield => shield.maxhealth > shield.currentHealth);
+
+        		}
+
+        		// Distribute any remaining energy (if totalShieldPool is less than the number of shields)
+        		if (totalShieldPool > 0) {
+        			for (let j = 0; j < shieldsToCharge.length; j++) {
+        				let shield = shieldsToCharge[j];
+        				let amountToAdd = Math.min(1, totalShieldPool); // Distribute 1 unit at a time
+        				shield.currentHealth += amountToAdd;
+        				totalShieldPool -= amountToAdd;
+        				if (totalShieldPool <= 0) break;
+        			}
+        		}
+        	}
+        }
+    }
     /* Save Orders (SAVE_ORDERS_PLAN.md §1.4): the energy not yet given to a shield. Every point a
        ThirdspaceShield takes or gives back moves through here (defensive.js doIncrease / doDecrease),
        so restoring the shields without it would leave the commit's "unallocated shield energy" check
        reading the load-time figure. ThoughtShieldGenerator inherits it. */
-    ThirdspaceShieldGenerator.prototype.draftStateKeys = ['storedCapacity'];
-    ThirdspaceShieldGenerator.prototype.draftStatePhases = [1];
+    (ThirdspaceShieldGenerator.prototype as Any).draftStateKeys = ['storedCapacity'];
+    (ThirdspaceShieldGenerator.prototype as Any).draftStatePhases = [1];
+    legacyPrototype(ThirdspaceShieldGenerator, ['constructor', 'initializationUpdate', 'draftStateKeys', 'draftStatePhases', 'hasMaxBoost', 'getCurrClass', 'nextCurrClass', 'prevCurrClass', 'canSelect', 'doSelect', 'doEqualise', 'doPreset']);
 
-    ThirdspaceShieldGenerator.prototype.hasMaxBoost = function () {
-    	if (this.maxBoostLevel > 0) {
-    		return true;
-    	} else {
-    		return false;
-    	}
-    };
+    class ThoughtShieldGenerator extends ThirdspaceShieldGenerator {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
 
-    ThirdspaceShieldGenerator.prototype.getCurrClass = function () { //get current preset for display; if none, find first!
-    	if (this.presetCurrClass == '') {
-    		let classes = this.shieldPresets; //
-    		if (classes.length > 0) {
-    			this.presetCurrClass = classes[0];
-    		}
-    	}
-    	return this.presetCurrClass;
-    };
-    ThirdspaceShieldGenerator.prototype.nextCurrClass = function () { //get next preset for display
-    	this.getCurrClass();
-    	if (this.presetCurrClass == '') return ''; //this would mean there are no presets whatsover!  Should never happen.
-    	let classes = this.shieldPresets;
-    	let currId = -1;
-    	for (let i = 0; i < classes.length; i++) {
-    		if (this.presetCurrClass == classes[i]) {
-    			currId = i + 1;
-    			break; //loop
-    		}
-    	}
-    	if (currId >= classes.length) currId = 0;
-    	this.presetCurrClass = classes[currId];
-    	return this.presetCurrClass;
-    };
+        override onTurnOff(ship: Ship) {
+        	for (const system of valuesOf(ship.systems)) {
+        		if (system.name == 'ThoughtShield') {
+        			system.currentHealth = 0;  // Shut it down.
+        		}
+        	}
+        }
 
-    ThirdspaceShieldGenerator.prototype.prevCurrClass = function () { //get previous class for display.
-    	this.getCurrClass();
-    	if (this.presetCurrClass == '') return ''; //this would mean there are no presets whatsover!  Should never happen.
+        override onTurnOn(ship: Ship) {
+        	let CnCvalue = 1;
+        	let CnC = window.shipManager.systems.getSystemByName(ship, "cnC");
+        	let CnC2 = window.shipManager.systems.getSystemByName(ship, "SecondaryCnC");
 
-    	let classes = this.shieldPresets;
-    	let currId = -1;
-    	for (let i = 0; i < classes.length; i++) {
-    		if (this.presetCurrClass == classes[i]) {
-    			currId = i - 1;
-    			break; //loop
-    		}
-    	}
+        	if (window.shipManager.systems.isDestroyed(ship, CnC2)) CnCvalue = 0.5;//50% if Secondary CnC is destroyed.        
+        	if (window.shipManager.systems.isDestroyed(ship, CnC)) CnCvalue = 0;//0% if CnC is destroyed.
 
-    	if (currId < 0) currId = classes.length - 1;
-    	this.presetCurrClass = classes[currId];
+        	for (const system of valuesOf(ship.systems)) {
 
-
-    	return this.presetCurrClass;
-    };
-
-    ThirdspaceShieldGenerator.prototype.canSelect = function () {
-
-    	this.getCurrClass();
-    	if (this.presetCurrClass == '') return false;
-
-    	return true;
-    };
-
-    ThirdspaceShieldGenerator.prototype.doSelect = function () { //check if can increase rating for current class; can do if preallocated points are unused or allocated points are less than available 
-    	this.getCurrClass();
-    	if (this.presetCurrClass == 'Equalise') {
-    		this.doEqualise();
-    	} else {
-    		this.doPreset(this.presetCurrClass);
-    	}
-
-    	return;
-    };
-
-    ThirdspaceShieldGenerator.prototype.doEqualise = function () { //Check if there is extra power still in Generator.
-
-    	let totalShieldPool = 0;
-    	let shieldsAvailable: Any[] = [];
-
-    	let ship = this.ship;
-    	for (let i = 0; i < ship.systems.length; i++) {
-    		let system = ship.systems[i];
-
-    		// Find total pool of shield energy
-    		if (system instanceof window.ThirdspaceShield) {
-    			if (window.shipManager.systems.isDestroyed(ship, system)) continue; // Shield is destroyed.			
-    			totalShieldPool += system.currentHealth; // Add each shield's current health to the overall pool of shield energy.
-    			system.currentHealth = 0;
-    			shieldsAvailable.push(system);
-    		}
-    	}
-
-    	totalShieldPool += this.storedCapacity;//Add anything currently in Generator.
-    	this.storedCapacity = 0;
-
-    	// Now distribute accordingly!
-    	if (totalShieldPool > 0 && shieldsAvailable.length > 1) { // There is energy to distribute, and shields to distribute to!
-    		let shieldsToCharge = shieldsAvailable.slice(); // Create a copy of the shieldsAvailable array
-
-    		while (totalShieldPool > 0 && shieldsToCharge.length > 0) {
-    			let noOfShields = shieldsToCharge.length;
-    			let amountEachShield = Math.floor(totalShieldPool / noOfShields);
-
-    			// Break the loop if the remaining energy is too small to be meaningfully distributed
-    			if (amountEachShield < 1) {
-    				break;
-    			}
-
-    			let remainingShieldPool = 0;
-
-    			for (let j = 0; j < shieldsToCharge.length; j++) {
-    				let shield = shieldsToCharge[j];
-    				let shieldHeadRoom = shield.maxhealth - shield.currentHealth;
-    				let amountToAdd = Math.min(amountEachShield, shieldHeadRoom);
-
-    				shield.currentHealth += amountToAdd;
-    				totalShieldPool -= amountToAdd;
-
-    				if (amountToAdd < amountEachShield) {
-    					remainingShieldPool += amountEachShield - amountToAdd;
-    				}
-    			}
-
-    			// Remove fully charged shields from the shieldsToCharge array
-    			shieldsToCharge = shieldsToCharge.filter(shield => shield.maxhealth > shield.currentHealth);
-
-
-    		}
-
-    		// Distribute any remaining energy (if totalShieldPool is less than the number of shields)
-    		if (totalShieldPool > 0) {
-    			for (let j = 0; j < shieldsToCharge.length; j++) {
-    				let shield = shieldsToCharge[j];
-    				let amountToAdd = Math.min(1, totalShieldPool); // Distribute 1 unit at a time
-    				shield.currentHealth += amountToAdd;
-    				totalShieldPool -= amountToAdd;
-    				if (totalShieldPool <= 0) break;
-    			}
-    		}
-    	}
-    };
-
-    ThirdspaceShieldGenerator.prototype.doPreset = function (presetCurrClass: Any) { // Check if there is extra power still in Generator.
-    	let totalShieldPool = 0;
-    	let shieldsAvailable: Any[] = [];
-    	let priorityShield = null; // Single priority shield
-    	let reinforceLocation: Any = -1;
-
-    	//Note which shield we are reinforcing.	
-    	if (presetCurrClass == 'Forward') reinforceLocation = 'F';
-    	if (presetCurrClass == 'Starboard') reinforceLocation = 'R';
-    	if (presetCurrClass == 'Aft') reinforceLocation = 'A';
-    	if (presetCurrClass == 'Port') reinforceLocation = 'L';
-    	if (presetCurrClass == 'ForwardPort') reinforceLocation = 'FP';
-    	if (presetCurrClass == 'ForwardStarboard') reinforceLocation = 'FS';
-    	if (presetCurrClass == 'AftPort') reinforceLocation = 'AP';
-    	if (presetCurrClass == 'AftStarboard') reinforceLocation = 'AS';
-
-    	let ship = this.ship;
-    	// Find total pool of shield energy		 	
-    	for (let i = 0; i < ship.systems.length; i++) {
-    		let system = ship.systems[i];
-    		if (system instanceof window.ThirdspaceShield) {
-    			if (system.side == reinforceLocation && window.shipManager.systems.isDestroyed(ship, system)) return; // Priority Shield is destroyed, cannot reinforce!				
-    			if (window.shipManager.systems.isDestroyed(ship, system)) continue; //Non-priority Shield is destroyed.			
-    			totalShieldPool += system.currentHealth; // Add each shield's current health to the overall pool of shield energy.
-    			system.currentHealth = 0;
-    			shieldsAvailable.push(system);
-    		}
-    	}
-
-    	totalShieldPool += this.storedCapacity;//Add anything currently in Generator.
-    	this.storedCapacity = 0;
-
-    	// Now distribute accordingly!
-    	if (totalShieldPool > 0 && shieldsAvailable.length > 1) { // There is energy to distribute and more than one shield!
-    		let shieldsToCharge = shieldsAvailable.slice(); // Create a copy of the shieldsAvailable array
-    		let priorityShieldFound = false;
-
-    		while (totalShieldPool > 0 && shieldsToCharge.length > 0) {
-    			let noOfShieldsToCharge = shieldsToCharge.length;
-    			let totalUnits = (priorityShieldFound ? noOfShieldsToCharge : noOfShieldsToCharge + 2);
-    			let amountEachShield = Math.floor(totalShieldPool / totalUnits);
-    			let prioritisedAmount = amountEachShield * 3;
-    			let remainingShieldPool = 0;
-
-    			if (amountEachShield < 1 && totalShieldPool < noOfShieldsToCharge) {
-    				// If the remaining energy is too small to be meaningfully distributed, break the loop
-    				break;
-    			}
-
-    			for (let j = 0; j < shieldsToCharge.length; j++) {
-    				let shield = shieldsToCharge[j];
-    				let amountToAdd = amountEachShield;
-
-    				if (shield.side == reinforceLocation && !priorityShieldFound) { // This is the shield to reinforce!
-    					amountToAdd = prioritisedAmount;
-    					priorityShield = shield; // Mark which shield is a priority.
-    					priorityShieldFound = true;
-    				}
-
-    				let shieldHeadRoom = shield.maxhealth - shield.currentHealth;
-    				amountToAdd = Math.min(amountToAdd, shieldHeadRoom);
-
-    				shield.currentHealth += amountToAdd;
-    				totalShieldPool -= amountToAdd;
-
-    				if (amountToAdd < amountEachShield) {
-    					remainingShieldPool += amountEachShield - amountToAdd;
-    				}
-    			}
-
-    			// Remove fully charged shields from the shieldsToCharge array
-    			shieldsToCharge = shieldsToCharge.filter(shield => shield.maxhealth > shield.currentHealth);
-
-    		}
-
-    		// Distribute any remaining energy (if totalShieldPool is less than the number of shields)
-    		if (totalShieldPool > 0) {
-    			for (let j = 0; j < shieldsToCharge.length; j++) {
-    				let shield = shieldsToCharge[j];
-    				let amountToAdd = Math.min(1, totalShieldPool); // Distribute 1 unit at a time
-    				shield.currentHealth += amountToAdd;
-    				totalShieldPool -= amountToAdd;
-    				if (totalShieldPool <= 0) break;
-    			}
-    		}
-    	}
-    };
-
-    const ThoughtShieldGenerator: Any = function ThoughtShieldGenerator(this: Any, json: Any, ship: Ship) {
-    	ThirdspaceShieldGenerator.call(this, json, ship);
-    };
-    ThoughtShieldGenerator.prototype = Object.create(ThirdspaceShieldGenerator.prototype);
-    ThoughtShieldGenerator.prototype.constructor = ThoughtShieldGenerator;
-
-    ThoughtShieldGenerator.prototype.onTurnOff = function (ship: Ship) {
-    	for (const system of valuesOf(ship.systems)) {
-    		if (system.name == 'ThoughtShield') {
-    			system.currentHealth = 0;  // Shut it down.
-    		}
-    	}
-    };
-
-    ThoughtShieldGenerator.prototype.onTurnOn = function (ship: Ship) {
-    	let CnCvalue = 1;
-    	let CnC = window.shipManager.systems.getSystemByName(ship, "cnC");
-    	let CnC2 = window.shipManager.systems.getSystemByName(ship, "SecondaryCnC");
-
-    	if (window.shipManager.systems.isDestroyed(ship, CnC2)) CnCvalue = 0.5;//50% if Secondary CnC is destroyed.        
-    	if (window.shipManager.systems.isDestroyed(ship, CnC)) CnCvalue = 0;//0% if CnC is destroyed.
-
-    	for (const system of valuesOf(ship.systems)) {
-
-    		if (system.name == 'ThoughtShield') {
-    			system.currentHealth = Math.round((system.baseRating as number) * CnCvalue); //Power back up (TYPE-ODDITY: ThoughtShield carries baseRating)
-    		}
-    	}
-    };
-
-    const ShadingField: Any = function ShadingField(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    	this.defensiveType = "Shield";
-    };
-    ShadingField.prototype = Object.create(target.ShipSystem.prototype);
-    ShadingField.prototype.constructor = ShadingField;
-
-    ShadingField.prototype.initializationUpdate = function () {
-    	if (this.active) {
-    		this.outputDisplay = "SHADE";
-    	} else {
-    		this.outputDisplay = this.output;
-    	}
-    	let power = this.powerReq;
-
-    	if (window.gamedata.gamephase == -1) {
-    		let ship = this.ship;
-    		if (window.shipManager.power.isOfflineOnTurn(ship, this, window.gamedata.turn)) this.active = false;
-    	}
-
-    	if (power == 0) {
-    		this.data["Power Used"] = 'None';
-    	} else {
-    		this.data["Power Used"] = this.powerReq;
-    	}
-    	return this;
+        		if (system.name == 'ThoughtShield') {
+        			system.currentHealth = Math.round((system.baseRating as number) * CnCvalue); //Power back up (TYPE-ODDITY: ThoughtShield carries baseRating)
+        		}
+        	}
+        }
     }
+    legacyPrototype(ThoughtShieldGenerator, ['constructor', 'onTurnOff', 'onTurnOn']);
 
-    ShadingField.prototype.getDefensiveHitChangeMod = function (target: Ship, shooter: Ship, weapon: Weapon) {
-    	if (target.flight) {
-    		if (this.active) {
-    			return this.output; //No modifiers for fighters, just return basic output.			
-    		} else {
-    			return 0;
-    		}
-    	} else {
-    		return this.getOutput(target, this);
-    	}
-    };
+    class ShadingField extends target.ShipSystem {
+        declare outputDisplay: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        	this.defensiveType = "Shield";
+        }
 
-    ShadingField.prototype.canActivate = function () {
-    	let ship = this.ship;
-    	if (window.gamedata.gamephase == -1 && !this.active && !window.shipManager.power.isOfflineOnTurn(ship, this, window.gamedata.turn)) return true;
+        override initializationUpdate() {
+        	if (this.active) {
+        		this.outputDisplay = "SHADE";
+        	} else {
+        		this.outputDisplay = this.output;
+        	}
+        	let power = this.powerReq;
 
-    	return false;
-    };
+        	if (window.gamedata.gamephase == -1) {
+        		let ship = this.ship;
+        		if (window.shipManager.power.isOfflineOnTurn(ship, this, window.gamedata.turn)) this.active = false;
+        	}
 
-    ShadingField.prototype.canDeactivate = function () {
-    	if (window.gamedata.gamephase == -1 && this.active) return true;
+        	if (power == 0) {
+        		this.data["Power Used"] = 'None';
+        	} else {
+        		this.data["Power Used"] = this.powerReq;
+        	}
+        	return this;
+        }
 
-    	return false;
-    };
+        override getDefensiveHitChangeMod(this: Any, target: Ship, shooter: Ship, weapon: Weapon) {
+        	if (target.flight) {
+        		if (this.active) {
+        			return this.output; //No modifiers for fighters, just return basic output.			
+        		} else {
+        			return 0;
+        		}
+        	} else {
+        		return this.getOutput(target, this);
+        	}
+        }
 
-    ShadingField.prototype.doActivate = function () {
-    	let ship = this.ship;
-    	if (ship.fighter) {
-    		let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
-    		//If you boost one Shading field in a flight, boost them all.
-    		if (flight) {
-    			for (let i in flight.systems) {
-    				let system = getSystemAt(flight, i); //The fighter
-    				if (!window.shipManager.systems.isDestroyed(ship, getSystemAt(flight, i))) {
-    					for (const fighterSystem of valuesOf(system.systems)) { //The fighter's systems.
-    						if (fighterSystem.name == "ShadingField") { //Is shading Field but not this one
-    							if (!fighterSystem.active) { //Is not boosted.
-    								fighterSystem.active = true; //Set boost marker for notes.										
-    							}
-    						}
+        override canActivate() {
+        	let ship = this.ship;
+        	if (window.gamedata.gamephase == -1 && !this.active && !window.shipManager.power.isOfflineOnTurn(ship, this, window.gamedata.turn)) return true;
 
-    					}
-    				}
-    			}
-    			(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
-    		}
-    	} else {
-    		this.active = true;
-    	}
-    };
+        	return false;
+        }
 
-    ShadingField.prototype.doDeactivate = function () {
-    	let ship = this.ship;
-    	if (ship.fighter) {
-    		let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
-    		//If you boost one Shading field in a flight, boost them all.
-    		if (flight) {
-    			for (let i in flight.systems) {
-    				let system = getSystemAt(flight, i); //The fighter
-    				if (!window.shipManager.systems.isDestroyed(ship, getSystemAt(flight, i))) {
-    					for (const fighterSystem of valuesOf(system.systems)) { //The fighter's systems.
-    						if (fighterSystem.name == "ShadingField") { //Is shading Field but not this one
-    							if (fighterSystem.active) { //Is boosted.
-    								fighterSystem.active = false; //Set boost marker for notes.										
-    							}
-    						}
+        override canDeactivate() {
+        	if (window.gamedata.gamephase == -1 && this.active) return true;
 
-    					}
-    				}
-    			}
-    			(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
-    		}
-    	} else {
-    		this.active = false;
-    	}
-    };
+        	return false;
+        }
 
-    ShadingField.prototype.doIndividualNotesTransfer = function () {
+        override doActivate(this: Any) {
+        	let ship = this.ship;
+        	if (ship.fighter) {
+        		let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
+        		//If you boost one Shading field in a flight, boost them all.
+        		if (flight) {
+        			for (let i in flight.systems) {
+        				let system = getSystemAt(flight, i); //The fighter
+        				if (!window.shipManager.systems.isDestroyed(ship, getSystemAt(flight, i))) {
+        					for (const fighterSystem of valuesOf(system.systems)) { //The fighter's systems.
+        						if (fighterSystem.name == "ShadingField") { //Is shading Field but not this one
+        							if (!fighterSystem.active) { //Is not boosted.
+        								fighterSystem.active = true; //Set boost marker for notes.										
+        							}
+        						}
 
-    	if (window.gamedata.gamephase == -1) {
-    		let active = this.active; //Was shaded this turn.		
-    		this.individualNotesTransfer = Array();
-    		if (active) {
-    			this.individualNotesTransfer.push(1);
-    		}
-    	}
-    };
+        					}
+        				}
+        			}
+        			(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
+        		}
+        	} else {
+        		this.active = true;
+        	}
+        }
 
+        override doDeactivate(this: Any) {
+        	let ship = this.ship;
+        	if (ship.fighter) {
+        		let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
+        		//If you boost one Shading field in a flight, boost them all.
+        		if (flight) {
+        			for (let i in flight.systems) {
+        				let system = getSystemAt(flight, i); //The fighter
+        				if (!window.shipManager.systems.isDestroyed(ship, getSystemAt(flight, i))) {
+        					for (const fighterSystem of valuesOf(system.systems)) { //The fighter's systems.
+        						if (fighterSystem.name == "ShadingField") { //Is shading Field but not this one
+        							if (fighterSystem.active) { //Is boosted.
+        								fighterSystem.active = false; //Set boost marker for notes.										
+        							}
+        						}
+
+        					}
+        				}
+        			}
+        			(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
+        		}
+        	} else {
+        		this.active = false;
+        	}
+        }
+
+        override doIndividualNotesTransfer(this: Any): Any {
+
+        	if (window.gamedata.gamephase == -1) {
+        		let active = this.active; //Was shaded this turn.		
+        		this.individualNotesTransfer = Array();
+        		if (active) {
+        			this.individualNotesTransfer.push(1);
+        		}
+        	}
+        }
+
+        getOutput(ship: Ship, system: ShipSystem) {
+        	if (!system) {
+        		console.log("ERROR: getOutput system missing");
+        		console.trace();
+        	}
+
+        	if (window.shipManager.systems.isDestroyed(ship, system))
+        		return 0;
+
+        	if (window.shipManager.power.isOffline(ship, system))
+        		return 0;
+
+        	let output = system.output;
+        	output = output + system.outputMod;	//Mod is negative.	
+        	if (this.active && !ship.flight) output = output * 2; //Boosted ships get double output.	
+        	output = Math.max(0, output); //output cannot be negative!
+
+        	return output;
+        }
+
+        //A flight carries a Shading Field on EVERY fighter, but the server only ever tracks detection
+        //state on the FIRST fighter's copy: checkStealth resolves it via FighterFlight::getSystemByName
+        //(first match, destroyed fighters NOT skipped) and writes its notes against that one system id.
+        //Every other copy keeps the class default detected=true. So detection MUST be read from this one
+        //instance, and it must NOT skip destroyed fighters - shipManager.systems.getSystemByName does skip
+        //them, so it would drift onto a default-valued copy once the first fighter dies.
+        getFlightField(ship: Ship) {
+        	for (const fighter of valuesOf(ship.systems)) {
+        		if (!fighter.fighter) continue;
+
+        		for (const system of valuesOf(fighter.systems)) {
+        			if (system.name == "ShadingField") return system;
+        		}
+        	}
+
+        	return null;
+        }
+
+        //Collective shading: if one Shading Field is active they all are, and vice versa, so losing one
+        //fighter's field does not unshade the flight - only once EVERY field is destroyed or offline does
+        //shading stop. getSystemListByName already excludes destroyed fighters' systems.
+        flightHasLiveField(ship: Ship) {
+        	let fields = window.shipManager.systems.getSystemListByName(ship, "ShadingField");
+        	for (let i = 0; i < fields.length; i++) {
+        		if (!window.shipManager.power.isOffline(ship, fields[i])) return true;
+        	}
+
+        	return false;
+        }
+
+        /*What the server's checkStealthNextPhase (baseSystems.php) will record when the
+          Deployment/Pre-Turn phase advances, judged against the CURRENT Shading Mode toggle:
+          an unshaded ship is marked detected by every enemy team, a shaded one only by teams
+          with a unit inside 15 hexes and line of sight. Called only through
+          shipManager.getStealthToggleForecast, which owns the phase/ownership gating - this
+          function just states the rule.*/
+        forecastDetectionTorvalus(ship: Ship, detection = 15) {
+        	//A field that cannot work at all can't shade, whatever the toggle says.
+        	if (ship.flight) {
+        		if (!this.flightHasLiveField(ship)) return true;
+        	} else {
+        		if (window.shipManager.systems.isDestroyed(ship, this)) return true;
+        		if (window.shipManager.power.isOffline(ship, this)) return true;
+        	}
+
+        	/*Read the toggle off THIS copy, not the canonical first-fighter field isDetectedTorvalus
+        	  uses: detection state is only ever written to the first field, but Shading Mode is set on
+        	  every live copy (doActivate/doDeactivate) and each fighter persists its own Shaded note.
+        	  Callers reach this through shipManager.systems.getSystemByName, which skips dead fighters,
+        	  so this is always a field the player's toggle actually touched.*/
+        	if (!this.active) return true; //Not shaded: the server marks it detected by every enemy team.
+
+        	//Shaded: flat 15 hex range, scanner ratings play no part (server: ShadingField::isDetected).
+        	return window.shipManager.isDetectedByAnyEnemy(ship, function () { return detection; });
+        }
+
+        isDetectedTorvalus(this: Any, ship: Ship, detection = 15) {
+        	if (window.gamedata.gamephase == -1 && window.gamedata.turn == 1) return true;  //Do not hide in Turn 1 Deployment Phase.
+        	if (window.shipManager.isDestroyed(ship)) return true;//It's blown up, assume revealed.
+
+        	//A flight tracks detection on the first fighter's field ONLY, so re-resolve it here rather than
+        	//trusting whichever copy the caller happened to find - every other copy holds the class default
+        	//detected=true and would read as permanently revealed.
+        	let field = (ship.flight && this.getFlightField(ship)) || this;
+
+        	if (field.detected === true) return true; // Fallback support for boolean legacy saves
+        	let myTeam = window.gamedata.getPlayerTeam();
+        	if (Array.isArray(field.detectedNew) && field.detectedNew.includes(myTeam)) return true; // Already detected by our team.
+
+        	if (myTeam === undefined) { // A third player viewing, only show detected ships if ALL teams can see them
+        		let enemyTeams: Any[] = [];
+        		for (const slot of Object.values(window.gamedata.slots || {})) {
+        			if (slot.team !== ship.team && enemyTeams.indexOf(slot.team) === -1) {
+        				enemyTeams.push(slot.team);
+        			}
+        		}
+
+        		let allOthersDetected = (enemyTeams.length > 0);
+        		for (let j = 0; j < enemyTeams.length; j++) {
+        			let teamId = enemyTeams[j];
+        			if (!Array.isArray(field.detectedNew) || field.detectedNew.indexOf(teamId) === -1) {
+        				allOthersDetected = false;
+        				break;
+        			}
+        		}
+
+        		if (allOthersDetected) return true;
+        	}
+
+        	if (ship.flight) {
+        		//Judge shading flight-wide, not on the single (first-fighter) instance we read detection
+        		//from - see flightHasLiveField.
+        		if (!this.flightHasLiveField(ship)) return true;
+        	} else {
+        		if (window.shipManager.systems.isDestroyed(ship, this)) return true;
+        		if (window.shipManager.power.isOffline(ship, this)) return true;
+        	}
+
+        	/* //Check server side at end of Movement/After Transverse Jump
+        	if (gamedata.gamephase != 3 && gamedata.gamephase != 5) return false;  //Cannot only try to detect at start of Firing Phase (and Initial Phase should be handled on server via detected value).
+
+        	// Check all enemy ships to see if any can detect this ship
+        	for (const otherShip of gamedata.ships) {
+        		if (otherShip.team === ship.team) continue; // Skip friendly ships
+        		if (gamedata.isTerrain(otherShip.shipSizeClass, otherShip.userid)) continue; //Skip Terrain 
+        		if (shipManager.isDestroyed(otherShip)) continue; //Skip destroyed
+
+        		let totalDetection = detection; //Shading Field detection range is always 15.
+
+        		// Get distance to the stealth ship and check line of sight
+        		const distance = parseFloat(mathlib.getDistanceBetweenShipsInHex(ship, otherShip));
+        		var loSBlocked = false;
+        		//var blockedLosHex = weaponManager.getBlockedHexes(); //Check if there are any hexes that block LoS
+        		var blockedLosHex = gamedata.blockedHexes; //Are there any blocked hexes, no point checking if no.			
+        		var shipPos = shipManager.getShipPosition(ship);
+        		var otherShipPos = shipManager.getShipPosition(otherShip);
+        		loSBlocked = mathlib.isLoSBlocked(shipPos, otherShipPos, blockedLosHex); // True is LoSBlocked          
+
+        		// If within detection range, the ship is revealed
+        		if (distance <= totalDetection && !loSBlocked) { //In range and LoS not blocked.
+        			this.detected = true;
+        			return true; //Just return, if one ship can see the stealthed ship then all can.
+        		}
+        	}
+        	*/
+        	// No one detected the ship
+        	return false;
+        }
+    }
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4, Stage 6): the Pre-Turn toggle (flight-wide on fighters, kept per
     //fighter as it is set).
-    ShadingField.prototype.draftStateKeys = ['active'];
-    ShadingField.prototype.draftStatePhases = [-1];
-
-    ShadingField.prototype.getOutput = function (ship: Ship, system: ShipSystem) {
-    	if (!system) {
-    		console.log("ERROR: getOutput system missing");
-    		console.trace();
-    	}
-
-    	if (window.shipManager.systems.isDestroyed(ship, system))
-    		return 0;
-
-    	if (window.shipManager.power.isOffline(ship, system))
-    		return 0;
-
-    	let output = system.output;
-    	output = output + system.outputMod;	//Mod is negative.	
-    	if (this.active && !ship.flight) output = output * 2; //Boosted ships get double output.	
-    	output = Math.max(0, output); //output cannot be negative!
-
-    	return output;
-    };
-
-    //A flight carries a Shading Field on EVERY fighter, but the server only ever tracks detection
-    //state on the FIRST fighter's copy: checkStealth resolves it via FighterFlight::getSystemByName
-    //(first match, destroyed fighters NOT skipped) and writes its notes against that one system id.
-    //Every other copy keeps the class default detected=true. So detection MUST be read from this one
-    //instance, and it must NOT skip destroyed fighters - shipManager.systems.getSystemByName does skip
-    //them, so it would drift onto a default-valued copy once the first fighter dies.
-    ShadingField.prototype.getFlightField = function (ship: Ship) {
-    	for (const fighter of valuesOf(ship.systems)) {
-    		if (!fighter.fighter) continue;
-
-    		for (const system of valuesOf(fighter.systems)) {
-    			if (system.name == "ShadingField") return system;
-    		}
-    	}
-
-    	return null;
-    };
-
-    //Collective shading: if one Shading Field is active they all are, and vice versa, so losing one
-    //fighter's field does not unshade the flight - only once EVERY field is destroyed or offline does
-    //shading stop. getSystemListByName already excludes destroyed fighters' systems.
-    ShadingField.prototype.flightHasLiveField = function (ship: Ship) {
-    	let fields = window.shipManager.systems.getSystemListByName(ship, "ShadingField");
-    	for (let i = 0; i < fields.length; i++) {
-    		if (!window.shipManager.power.isOffline(ship, fields[i])) return true;
-    	}
-
-    	return false;
-    };
-
-    /*What the server's checkStealthNextPhase (baseSystems.php) will record when the
-      Deployment/Pre-Turn phase advances, judged against the CURRENT Shading Mode toggle:
-      an unshaded ship is marked detected by every enemy team, a shaded one only by teams
-      with a unit inside 15 hexes and line of sight. Called only through
-      shipManager.getStealthToggleForecast, which owns the phase/ownership gating - this
-      function just states the rule.*/
-    ShadingField.prototype.forecastDetectionTorvalus = function (ship: Ship, detection = 15) {
-    	//A field that cannot work at all can't shade, whatever the toggle says.
-    	if (ship.flight) {
-    		if (!this.flightHasLiveField(ship)) return true;
-    	} else {
-    		if (window.shipManager.systems.isDestroyed(ship, this)) return true;
-    		if (window.shipManager.power.isOffline(ship, this)) return true;
-    	}
-
-    	/*Read the toggle off THIS copy, not the canonical first-fighter field isDetectedTorvalus
-    	  uses: detection state is only ever written to the first field, but Shading Mode is set on
-    	  every live copy (doActivate/doDeactivate) and each fighter persists its own Shaded note.
-    	  Callers reach this through shipManager.systems.getSystemByName, which skips dead fighters,
-    	  so this is always a field the player's toggle actually touched.*/
-    	if (!this.active) return true; //Not shaded: the server marks it detected by every enemy team.
-
-    	//Shaded: flat 15 hex range, scanner ratings play no part (server: ShadingField::isDetected).
-    	return window.shipManager.isDetectedByAnyEnemy(ship, function () { return detection; });
-    };
-
-    ShadingField.prototype.isDetectedTorvalus = function (ship: Ship, detection = 15) {
-    	if (window.gamedata.gamephase == -1 && window.gamedata.turn == 1) return true;  //Do not hide in Turn 1 Deployment Phase.
-    	if (window.shipManager.isDestroyed(ship)) return true;//It's blown up, assume revealed.
-
-    	//A flight tracks detection on the first fighter's field ONLY, so re-resolve it here rather than
-    	//trusting whichever copy the caller happened to find - every other copy holds the class default
-    	//detected=true and would read as permanently revealed.
-    	let field = (ship.flight && this.getFlightField(ship)) || this;
-
-    	if (field.detected === true) return true; // Fallback support for boolean legacy saves
-    	let myTeam = window.gamedata.getPlayerTeam();
-    	if (Array.isArray(field.detectedNew) && field.detectedNew.includes(myTeam)) return true; // Already detected by our team.
-
-    	if (myTeam === undefined) { // A third player viewing, only show detected ships if ALL teams can see them
-    		let enemyTeams: Any[] = [];
-    		for (const slot of Object.values(window.gamedata.slots || {})) {
-    			if (slot.team !== ship.team && enemyTeams.indexOf(slot.team) === -1) {
-    				enemyTeams.push(slot.team);
-    			}
-    		}
-
-    		let allOthersDetected = (enemyTeams.length > 0);
-    		for (let j = 0; j < enemyTeams.length; j++) {
-    			let teamId = enemyTeams[j];
-    			if (!Array.isArray(field.detectedNew) || field.detectedNew.indexOf(teamId) === -1) {
-    				allOthersDetected = false;
-    				break;
-    			}
-    		}
-
-    		if (allOthersDetected) return true;
-    	}
-
-    	if (ship.flight) {
-    		//Judge shading flight-wide, not on the single (first-fighter) instance we read detection
-    		//from - see flightHasLiveField.
-    		if (!this.flightHasLiveField(ship)) return true;
-    	} else {
-    		if (window.shipManager.systems.isDestroyed(ship, this)) return true;
-    		if (window.shipManager.power.isOffline(ship, this)) return true;
-    	}
-
-    	/* //Check server side at end of Movement/After Transverse Jump
-    	if (gamedata.gamephase != 3 && gamedata.gamephase != 5) return false;  //Cannot only try to detect at start of Firing Phase (and Initial Phase should be handled on server via detected value).
-
-    	// Check all enemy ships to see if any can detect this ship
-    	for (const otherShip of gamedata.ships) {
-    		if (otherShip.team === ship.team) continue; // Skip friendly ships
-    		if (gamedata.isTerrain(otherShip.shipSizeClass, otherShip.userid)) continue; //Skip Terrain 
-    		if (shipManager.isDestroyed(otherShip)) continue; //Skip destroyed
-
-    		let totalDetection = detection; //Shading Field detection range is always 15.
-
-    		// Get distance to the stealth ship and check line of sight
-    		const distance = parseFloat(mathlib.getDistanceBetweenShipsInHex(ship, otherShip));
-    		var loSBlocked = false;
-    		//var blockedLosHex = weaponManager.getBlockedHexes(); //Check if there are any hexes that block LoS
-    		var blockedLosHex = gamedata.blockedHexes; //Are there any blocked hexes, no point checking if no.			
-    		var shipPos = shipManager.getShipPosition(ship);
-    		var otherShipPos = shipManager.getShipPosition(otherShip);
-    		loSBlocked = mathlib.isLoSBlocked(shipPos, otherShipPos, blockedLosHex); // True is LoSBlocked          
-
-    		// If within detection range, the ship is revealed
-    		if (distance <= totalDetection && !loSBlocked) { //In range and LoS not blocked.
-    			this.detected = true;
-    			return true; //Just return, if one ship can see the stealthed ship then all can.
-    		}
-    	}
-    	*/
-    	// No one detected the ship
-    	return false;
-    };
+    (ShadingField.prototype as Any).draftStateKeys = ['active'];
+    (ShadingField.prototype as Any).draftStatePhases = [-1];
+    legacyPrototype(ShadingField, ['constructor', 'initializationUpdate', 'getDefensiveHitChangeMod', 'canActivate', 'canDeactivate', 'doActivate', 'doDeactivate', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'getOutput', 'getFlightField', 'flightHasLiveField', 'forecastDetectionTorvalus', 'isDetectedTorvalus']);
 
 
-    const FtrPetals: Any = function FtrPetals(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    FtrPetals.prototype = Object.create(target.ShipSystem.prototype);
-    FtrPetals.prototype.constructor = FtrPetals;
+    class FtrPetals extends target.ShipSystem {
+        declare outputDisplay: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
 
-    //As well as usualy places this is also called from systemFactory.js so tooltip updates on hover without having to open shipwindow - DK
-    FtrPetals.prototype.initializationUpdate = function () {
-    	if (this.active) {
-    		this.outputDisplay = "OPEN";
-    		let ship = this.ship;
-    		let flight = window.gamedata.getShip(ship.flightid);//Need to convert to full ship info.
+        //As well as usualy places this is also called from systemFactory.js so tooltip updates on hover without having to open shipwindow - DK
+        override initializationUpdate(this: Any) {
+        	if (this.active) {
+        		this.outputDisplay = "OPEN";
+        		let ship = this.ship;
+        		let flight = window.gamedata.getShip(ship.flightid);//Need to convert to full ship info.
 
-    		//Incredibly specific here, but it avoids alot of issues trying to pass effects from server
-    		if (ship.name == "VorlonHeavyFighterFlight") {
-    			flight.forwardDefense = 8;
-    			flight.sideDefense = 10;
-    			flight.freethrust = 16;
-    			ship.armour[2] = 1; //Reduce side armour of fighters
-    			ship.armour[3] = 1; //Reduce side armour of fighters			
-    		} else if (ship.name == "VorlonAssaultFighterFlight") {
-    			flight.forwardDefense = 11;
-    			flight.sideDefense = 13;
-    			flight.freethrust = 15;
-    			ship.armour[2] = 2; //Reduce side armour of fighters
-    			ship.armour[3] = 2; //Reduce side armour of fighters
-    		}
-    	} else {
-    		this.outputDisplay = "-";
-    		let ship = this.ship;
-    		let flight = window.gamedata.getShip(ship.flightid);//Need to convert to full ship info.			
-    		//Incredibly specific here, but it avoids alot of issues trying to pass effects from server
-    		if (ship.name == "VorlonHeavyFighterFlight") {
-    			flight.forwardDefense = 7;
-    			flight.sideDefense = 9;
-    			flight.freethrust = 14;
-    			ship.armour[2] = 3; //Reduce side armour of fighters
-    			ship.armour[3] = 3; //Reduce side armour of fighters			
-    		} else if (ship.name == "VorlonAssaultFighterFlight") {
-    			flight.forwardDefense = 10;
-    			flight.sideDefense = 12;
-    			flight.freethrust = 13;
-    			ship.armour[2] = 4; //Reduce side armour of fighters
-    			ship.armour[3] = 4; //Reduce side armour of fighters
-    		}
-    	}
+        		//Incredibly specific here, but it avoids alot of issues trying to pass effects from server
+        		if (ship.name == "VorlonHeavyFighterFlight") {
+        			flight.forwardDefense = 8;
+        			flight.sideDefense = 10;
+        			flight.freethrust = 16;
+        			ship.armour[2] = 1; //Reduce side armour of fighters
+        			ship.armour[3] = 1; //Reduce side armour of fighters			
+        		} else if (ship.name == "VorlonAssaultFighterFlight") {
+        			flight.forwardDefense = 11;
+        			flight.sideDefense = 13;
+        			flight.freethrust = 15;
+        			ship.armour[2] = 2; //Reduce side armour of fighters
+        			ship.armour[3] = 2; //Reduce side armour of fighters
+        		}
+        	} else {
+        		this.outputDisplay = "-";
+        		let ship = this.ship;
+        		let flight = window.gamedata.getShip(ship.flightid);//Need to convert to full ship info.			
+        		//Incredibly specific here, but it avoids alot of issues trying to pass effects from server
+        		if (ship.name == "VorlonHeavyFighterFlight") {
+        			flight.forwardDefense = 7;
+        			flight.sideDefense = 9;
+        			flight.freethrust = 14;
+        			ship.armour[2] = 3; //Reduce side armour of fighters
+        			ship.armour[3] = 3; //Reduce side armour of fighters			
+        		} else if (ship.name == "VorlonAssaultFighterFlight") {
+        			flight.forwardDefense = 10;
+        			flight.sideDefense = 12;
+        			flight.freethrust = 13;
+        			ship.armour[2] = 4; //Reduce side armour of fighters
+        			ship.armour[3] = 4; //Reduce side armour of fighters
+        		}
+        	}
 
-    	this.data["Power Used"] = 'None';
+        	this.data["Power Used"] = 'None';
 
-    	return this;
+        	return this;
+        }
+
+        override canActivate() {
+        	if (window.gamedata.gamephase == 1 && !this.active) return true;
+
+        	return false;
+        }
+
+        override canDeactivate() {
+        	if (window.gamedata.gamephase == 1 && this.active) return true;
+
+        	return false;
+        }
+
+        override doActivate(this: Any) {
+        	let ship = this.ship;
+        	let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
+        	//If you boost one Petals in a flight, boost them all.
+        	if (flight) {
+        		for (let i in flight.systems) {
+        			let system = getSystemAt(flight, i); //The fighter	
+        			if (!window.shipManager.systems.isDestroyed(ship, getSystemAt(flight, i))) {
+        				for (const fighterSystem of valuesOf(system.systems)) { //The fighter's systems.
+        					if (fighterSystem.name == "FtrPetals") { //Is shading Field but not this one
+        						if (!fighterSystem.active) { //Is not boosted.
+        							fighterSystem.active = true; //Set boost marker for notes.										
+        						}
+        					}
+
+        				}
+        			}
+        		}
+
+        		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
+        	}
+
+        }
+
+        override doDeactivate(this: Any) {
+        	let ship = this.ship;
+        	let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
+        	//If you boost one Petals in a flight, boost them all.
+        	if (flight) {
+        		for (let i in flight.systems) {
+        			let system = getSystemAt(flight, i); //The fighter			
+        			if (!window.shipManager.systems.isDestroyed(ship, getSystemAt(flight, i))) {
+        				for (const fighterSystem of valuesOf(system.systems)) { //The fighter's systems.
+        					if (fighterSystem.name == "FtrPetals") { //Is shading Field but not this one
+        						if (fighterSystem.active) { //Is  boosted.
+        							fighterSystem.active = false; //Set boost marker for notes.	
+
+        						}
+        					}
+        				}
+        			}
+        		}
+
+        		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
+        	}
+        }
+
+        override doIndividualNotesTransfer(this: Any): Any {
+
+        	if (window.gamedata.gamephase == 1) {
+        		let active = this.active; //Was shaded this turn.
+        		this.individualNotesTransfer = Array();
+        		if (active) {
+        			this.individualNotesTransfer.push(1);
+        		}
+        	}
+        }
     }
-
-
-    FtrPetals.prototype.canActivate = function () {
-    	if (window.gamedata.gamephase == 1 && !this.active) return true;
-
-    	return false;
-    };
-
-    FtrPetals.prototype.canDeactivate = function () {
-    	if (window.gamedata.gamephase == 1 && this.active) return true;
-
-    	return false;
-    };
-
-    FtrPetals.prototype.doActivate = function () {
-    	let ship = this.ship;
-    	let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
-    	//If you boost one Petals in a flight, boost them all.
-    	if (flight) {
-    		for (let i in flight.systems) {
-    			let system = getSystemAt(flight, i); //The fighter	
-    			if (!window.shipManager.systems.isDestroyed(ship, getSystemAt(flight, i))) {
-    				for (const fighterSystem of valuesOf(system.systems)) { //The fighter's systems.
-    					if (fighterSystem.name == "FtrPetals") { //Is shading Field but not this one
-    						if (!fighterSystem.active) { //Is not boosted.
-    							fighterSystem.active = true; //Set boost marker for notes.										
-    						}
-    					}
-
-    				}
-    			}
-    		}
-
-    		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
-    	}
-
-    };
-
-    FtrPetals.prototype.doDeactivate = function () {
-    	let ship = this.ship;
-    	let flight = window.gamedata.getShip(ship.flightid);//Need to conver tto full ship info.
-    	//If you boost one Petals in a flight, boost them all.
-    	if (flight) {
-    		for (let i in flight.systems) {
-    			let system = getSystemAt(flight, i); //The fighter			
-    			if (!window.shipManager.systems.isDestroyed(ship, getSystemAt(flight, i))) {
-    				for (const fighterSystem of valuesOf(system.systems)) { //The fighter's systems.
-    					if (fighterSystem.name == "FtrPetals") { //Is shading Field but not this one
-    						if (fighterSystem.active) { //Is  boosted.
-    							fighterSystem.active = false; //Set boost marker for notes.	
-
-    						}
-    					}
-    				}
-    			}
-    		}
-
-    		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
-    	}
-    };
-
-    FtrPetals.prototype.doIndividualNotesTransfer = function () {
-
-    	if (window.gamedata.gamephase == 1) {
-    		let active = this.active; //Was shaded this turn.
-    		this.individualNotesTransfer = Array();
-    		if (active) {
-    			this.individualNotesTransfer.push(1);
-    		}
-    	}
-    };
-
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4): the flight-wide toggle, kept per fighter as it is set.
-    FtrPetals.prototype.draftStateKeys = ['active'];
-    FtrPetals.prototype.draftStatePhases = [1];
+    (FtrPetals.prototype as Any).draftStateKeys = ['active'];
+    (FtrPetals.prototype as Any).draftStatePhases = [1];
+    legacyPrototype(FtrPetals, ['constructor', 'initializationUpdate', 'canActivate', 'canDeactivate', 'doActivate', 'doDeactivate', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases']);
 
 
-    const MineControllerDEW: Any = function MineControllerDEW(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    	this.allocatedRanges = Object.assign({}, this.allocatedRanges);
-    	this.data = Object.assign({}, this.data);
-    };
-    MineControllerDEW.prototype = Object.create(target.ShipSystem.prototype);
-    MineControllerDEW.prototype.constructor = MineControllerDEW;
+    class MineControllerDEW extends target.ShipSystem {
+        declare FCRefreshed: Any;
+        declare allocatedRanges: Any;
+        declare currClass: Any;
+        declare currWeaponId: Any;
+        declare multiTargetEnabled: Any;
+        declare validTargets: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        	this.allocatedRanges = Object.assign({}, this.allocatedRanges);
+        	this.data = Object.assign({}, this.data);
+        }
 
-    MineControllerDEW.prototype.initializationUpdate = function () {
-    	let ship = this.ship;
+        override initializationUpdate() {
+        	let ship = this.ship;
 
-    	if (window.gamedata.gamephase == -2 && !this.FCRefreshed) {//Buying phase, need to set FC for DEW weapons in Front End only.
-    		this.refreshFireControl();
-    	}
+        	if (window.gamedata.gamephase == -2 && !this.FCRefreshed) {//Buying phase, need to set FC for DEW weapons in Front End only.
+        		this.refreshFireControl();
+        	}
 
-    	this.refreshData();
-    	return this
+        	this.refreshData();
+        	return this
+        }
+
+        refreshFireControl() { //refresh description to show correct values
+
+        	let ship = this.ship;
+        	for (const weapon of valuesOf(ship.systems)) {
+        		if (weapon instanceof window.Weapon && weapon.name !== "RammingAttack") {
+        			if (weapon.fireControl[0] !== null) weapon.fireControl[0] = weapon.fireControl[0] + this.data["Accuracy"];
+        			if (weapon.fireControl[1] !== null) weapon.fireControl[1] = weapon.fireControl[1] + this.data["Accuracy"];
+        			if (weapon.fireControl[2] !== null) weapon.fireControl[2] = weapon.fireControl[2] + this.data["Accuracy"];
+        		}
+        	}
+        	this.FCRefreshed = true;
+        }
+
+        getCurrClass() { //get current FC class for display; if none, find first!
+        	if (this.currClass == '') {
+        		let classes = Object.keys(this.getCurrAllocations() || {});
+        		if (classes.length > 0) {
+        			this.currClass = classes[0];
+        		}
+        	}
+        	return this.currClass;
+        }
+
+        // Returns the {shipType: range} object the UI is currently editing.
+        // In single-target mode this IS this.allocatedRanges. In multi mode it is allocatedRanges[currWeaponId].
+        getCurrAllocations() {
+        	if (this.hasMultiTarget()) {
+        		this.ensureMultiAllocatedShape();
+        		let wid = this.getCurrWeaponId();
+        		if (wid == null) return null;
+        		return this.allocatedRanges[wid];
+        	}
+        	return this.allocatedRanges;
+        }
+
+        canIncrease() { //check if can increase rating for current class; can do if preallocated points are unused or allocated points are less than available
+        	//always needs to check that allocated are less than maximum and allocated total is less than total maximum
+        	let ship = this.ship;
+        	let spawned = Number(ship.spawned);
+        	let deploymentTurn = (spawned === -1) ? 1 : spawned + 1;
+
+        	if (window.gamedata.turn !== deploymentTurn) {
+        		return false;
+        	}
+        	this.getCurrClass();
+        	if (this.currClass == '') return false;
+        	let alloc = this.getCurrAllocations();
+        	if (!alloc) return false;
+
+        	let allocated = (alloc[this.currClass] === null) ? this.rangeSetting : alloc[this.currClass];
+        	if (allocated >= this.rangeSetting) return false; //full allowance for this FC type filled
+
+        	return true;
+        }
+
+        canDecrease() { //can decrease if something was increased
+        	let ship = this.ship;
+        	let spawned = Number(ship.spawned);
+        	let deploymentTurn = (spawned === -1) ? 1 : spawned + 1;
+        	if (window.gamedata.turn !== deploymentTurn) return false;
+        	this.getCurrClass();
+        	if (this.currClass == '') return false;
+        	let alloc = this.getCurrAllocations();
+        	if (!alloc) return false;
+
+        	let allocated = (alloc[this.currClass] === null) ? this.rangeSetting : alloc[this.currClass];
+        	if (allocated > 0) return true;
+        	return false;
+        }
+
+        doIncrease() { //increase BFCP usage
+        	this.getCurrClass();
+        	if (this.currClass == '') return false;
+        	let alloc = this.getCurrAllocations();
+        	if (!alloc) return false;
+
+        	let allocated = (alloc[this.currClass] === null) ? this.rangeSetting : alloc[this.currClass];
+
+        	if (allocated < this.rangeSetting) {
+        		alloc[this.currClass] = allocated + 1;
+        	}
+        	this.mineSet = true;
+        	this.refreshData();
+        }
+
+        doDecrease() { //decrease BFCP usage
+        	this.getCurrClass();
+        	if (this.currClass == '') return false;
+        	let alloc = this.getCurrAllocations();
+        	if (!alloc) return false;
+
+        	let allocated = (alloc[this.currClass] === null) ? this.rangeSetting : alloc[this.currClass];
+
+        	if (allocated > 0) {
+        		alloc[this.currClass] = allocated - 1;
+        	}
+        	this.mineSet = true;
+        	this.refreshData();
+        }
+
+        override refreshData() { //refresh description to show correct values
+        	if (!this.data) this.data = {};
+        	let entryName = '';
+        	let currType: Any = '';
+        	let range = null;
+        	let hiddenDisplay = '';
+        	let ship = this.ship;
+        	if (window.gamedata.gamephase !== -2) {
+        		if (!window.gamedata.isMyOrTeamOneShip(ship)) {
+        			hiddenDisplay = '?';
+        		}
+        	}
+
+        	//Wipe stale per-shipType / per-weapon range keys so a mode flip never leaves both kinds in the dict.
+        	let dataKeys = Object.keys(this.data);
+        	for (let dk = 0; dk < dataKeys.length; dk++) {
+        		if (dataKeys[dk]!.indexOf(' - ') === 0) delete this.data[dataKeys[dk]!];
+        	}
+
+        	for (const weapon of valuesOf(ship.systems)) {
+        		if (weapon instanceof window.Weapon && weapon.name !== "RammingAttack") {
+        			weapon.data["Fire control (fighter/med/cap)"] = weapon.translateFCtoD100txt(weapon.fireControl);
+        			weapon.range = this.rangeSetting;
+        		}
+        	}
+
+        	let stealthSystem = window.shipManager.systems.getSystemByName(ship, "mineStealth");
+        	if (stealthSystem && !stealthSystem.isMineRevealed(ship)) {
+        		this.data["Max Range"] = hiddenDisplay;
+        	} else {
+        		this.data["Max Range"] = this.rangeSetting;
+        	}
+
+        	if (this.hasMultiTarget()) {
+        		this.ensureMultiAllocatedShape();
+        		let labels = this.buildWeaponLabels();
+        		let weaponIds = Object.keys(this.allocatedRanges);
+        		for (let w = 0; w < weaponIds.length; w++) {
+        			let wid = weaponIds[w]!;
+        			let perType = this.allocatedRanges[wid];
+        			if (!perType || typeof perType !== 'object') continue;
+        			let label = labels[wid] || ('weapon ' + wid);
+        			let typeKeys = Object.keys(perType);
+        			for (let t = 0; t < typeKeys.length; t++) {
+        				currType = typeKeys[t];
+        				if (this.validTargets && !this.validTargets.includes(currType)) continue;
+        				range = perType[currType];
+        				if (range == null) range = this.rangeSetting;
+        				if (hiddenDisplay == '?') range = hiddenDisplay;
+        				this.data[' - ' + label + ' ' + currType + ' range'] = range;
+        			}
+        		}
+        	} else {
+        		this.ensureFlatAllocatedShape();
+        		let classes = Object.keys(this.allocatedRanges);
+        		for (let i = 0; i < classes.length; i++) {
+        			currType = classes[i];
+        			if (this.validTargets && !this.validTargets.includes(currType)) continue;
+        			range = this.allocatedRanges[currType];
+        			if (range == null) range = this.rangeSetting;
+        			if (hiddenDisplay == '?') range = hiddenDisplay;
+        			entryName = ' - ' + currType;
+        			this.data[entryName + " range"] = range;
+        		}
+        	}
+        }
+
+        canPropagate() { //can propagate if set to >0
+        	if (this.currClass == '') return false; //this would mean there are no FC classes whatsover!
+        	if (this.allocatedRanges[this.currClass] > 0) return true;
+        	return false;
+        }
+
+        getRangeAllocated(rangeIndex: Any) { //returns setting for current FC type
+
+        	let rangeSet = 0;
+        	let rangeValues: Any = Object.values(this.allocatedRanges);
+        	rangeSet = rangeValues[rangeIndex];
+        	return rangeSet;
+        }
+
+        setCurrShipType(shipType: Any) { //sets indicated FC type as current (or sets empty as current)
+        	this.currClass = '';
+        	let alloc = this.getCurrAllocations();
+        	if (!alloc) return;
+        	let classes = Object.keys(alloc);
+        	for (let i = 0; i < classes.length; i++) {
+        		if (classes[i] == shipType) {
+        			this.currClass = classes[i];
+        			return;
+        		}
+        	}
+        }
+
+        override doIndividualNotesTransfer(this: Any) { //prepare individualNotesTransfer variable
+        	if (window.gamedata.gamephase != -1) return true;
+
+        	this.individualNotesTransfer = {};
+
+        	if (this.hasMultiTarget()) {
+        		this.ensureMultiAllocatedShape();
+        		let weaponIds = Object.keys(this.allocatedRanges);
+        		for (let w = 0; w < weaponIds.length; w++) {
+        			let wid = weaponIds[w]!;
+        			let perType = this.allocatedRanges[wid];
+        			if (!perType || typeof perType !== 'object') continue;
+        			let typeKeys = Object.keys(perType);
+        			for (let t = 0; t < typeKeys.length; t++) {
+        				let currType = typeKeys[t]!;
+        				if (this.validTargets && !this.validTargets.includes(currType)) continue;
+        				let val = perType[currType];
+        				if (val == null) val = this.rangeSetting;
+        				//Compound notekey "<weaponId>;<shipType>" - server splits on ';' in doIndividualNotesTransfer.
+        				this.individualNotesTransfer[wid + ';' + currType] = val;
+        			}
+        		}
+        	} else {
+        		let shipCategories = Object.keys(this.allocatedRanges);
+        		let rangeValues: Any = Object.values(this.allocatedRanges);
+        		for (let i = 0; i < shipCategories.length; i++) {
+        			let currType = shipCategories[i]!;
+        			if (this.validTargets && !this.validTargets.includes(currType)) continue;
+        			if (rangeValues[i] == null) rangeValues[i] = this.rangeSetting;
+        			this.individualNotesTransfer[currType] = rangeValues[i];
+        		}
+        	}
+        	return true;
+        }
+
+        override afterDraftRestore() {
+        	this.refreshData();
+        }
+
+        // === MINE_MULTI: Multiple Targets enhancement helpers ===
+
+        hasMultiTarget() {
+        	if (this.multiTargetEnabled) return true; //server-supplied flag (preferred)
+        	let ship = this.ship;
+        	if (!ship || !ship.enhancementOptions) return false;
+        	for (let i = 0; i < ship.enhancementOptions.length; i++) {
+        		let enh = ship.enhancementOptions[i];
+        		if (enh && enh[0] === 'MINE_MULTI' && Number(enh[2]) > 0) return true;
+        	}
+        	return false;
+        }
+
+        getMineWeapons(this: Any) {
+        	let ship = this.ship;
+        	if (!ship || !ship.systems) return [];
+        	let totals: Any = {};
+        	for (let i = 0; i < ship.systems.length; i++) {
+        		let sys = ship.systems[i];
+        		if (sys instanceof window.Weapon && sys.name !== 'RammingAttack') {
+        			let d = sys.displayName || sys.name;
+        			totals[d] = (totals[d] || 0) + 1;
+        		}
+        	}
+        	let counts: Any = {};
+        	let out: Any[] = [];
+        	for (let i = 0; i < ship.systems.length; i++) {
+        		let sys = ship.systems[i];
+        		if (sys instanceof window.Weapon && sys.name !== 'RammingAttack') {
+        			let d = sys.displayName || sys.name;
+        			counts[d] = (counts[d] || 0) + 1;
+        			let label = (totals[d] > 1) ? (d + ' ' + counts[d]) : d;
+        			out.push({ id: sys.id, name: sys.name, displayName: d, indexInGroup: counts[d], label: label });
+        		}
+        	}
+        	return out;
+        }
+
+        buildWeaponLabels() {
+        	let labels: Any = {};
+        	let weapons = this.getMineWeapons();
+        	for (let i = 0; i < weapons.length; i++) {
+        		labels[weapons[i].id] = weapons[i].label;
+        	}
+        	return labels;
+        }
+
+        getCurrWeaponId() {
+        	if (this.currWeaponId != null) {
+        		let weapons = this.getMineWeapons();
+        		for (let i = 0; i < weapons.length; i++) {
+        			if (String(weapons[i].id) === String(this.currWeaponId)) return this.currWeaponId;
+        		}
+        		this.currWeaponId = null;
+        	}
+        	let firstWeapons = this.getMineWeapons();
+        	if (firstWeapons.length === 0) return null;
+        	this.currWeaponId = firstWeapons[0].id;
+        	return this.currWeaponId;
+        }
+
+        setCurrWeaponId(id: Any) {
+        	this.currWeaponId = id;
+        	this.currClass = ''; //force getCurrClass to re-resolve against the new weapon's allocations
+        }
+
+        //Detect whether allocatedRanges is currently in nested per-weapon form.
+        isNestedAllocatedShape() {
+        	let keys = Object.keys(this.allocatedRanges || {});
+        	if (keys.length === 0) return false;
+        	let firstVal = this.allocatedRanges[keys[0]!];
+        	return (firstVal != null && typeof firstVal === 'object');
+        }
+
+        //Inverse of ensureMultiAllocatedShape — used in the lobby when the user toggles MINE_MULTI off
+        //after having opened the settings (which mutated to nested). Collapses to flat using the first
+        //weapon's values, or all-null if no entries.
+        ensureFlatAllocatedShape() {
+        	if (this.hasMultiTarget()) return;
+        	if (!this.isNestedAllocatedShape()) return;
+        	let weaponKeys = Object.keys(this.allocatedRanges);
+        	let defaults = { 'Capitals-HCVs': null, 'LCVs-MCVs': null, 'Fighters': null };
+        	if (weaponKeys.length > 0) {
+        		let first = this.allocatedRanges[weaponKeys[0]!];
+        		if (first && typeof first === 'object') {
+        			if (first['Capitals-HCVs'] !== undefined) defaults['Capitals-HCVs'] = first['Capitals-HCVs'];
+        			if (first['LCVs-MCVs'] !== undefined) defaults['LCVs-MCVs'] = first['LCVs-MCVs'];
+        			if (first['Fighters'] !== undefined) defaults['Fighters'] = first['Fighters'];
+        		}
+        	}
+        	this.allocatedRanges = defaults;
+        }
+
+        // When MINE_MULTI is active but allocatedRanges is still flat (e.g. just-bought, never deployed),
+        // convert to nested {weaponId: {shipType: range}} shape using current flat values as defaults.
+        ensureMultiAllocatedShape() {
+        	if (!this.hasMultiTarget()) return;
+        	let weapons = this.getMineWeapons();
+        	if (weapons.length === 0) return;
+
+        	//Detect flat shape: keys are shipType strings, values are not objects.
+        	let keys = Object.keys(this.allocatedRanges || {});
+        	let isFlat = false;
+        	if (keys.length === 0) {
+        		isFlat = true;
+        	} else {
+        		let firstVal = this.allocatedRanges[keys[0]!];
+        		if (firstVal == null || typeof firstVal !== 'object') isFlat = true;
+        	}
+
+        	if (!isFlat) {
+        		//Already nested - but make sure every weapon has an entry.
+        		for (let i = 0; i < weapons.length; i++) {
+        			if (!this.allocatedRanges[weapons[i].id]) {
+        				this.allocatedRanges[weapons[i].id] = { 'Capitals-HCVs': null, 'LCVs-MCVs': null, 'Fighters': null };
+        			}
+        		}
+        		return;
+        	}
+
+        	//Convert flat to nested. Use existing flat values as the per-weapon defaults.
+        	let flatDefaults = {
+        		'Capitals-HCVs': (this.allocatedRanges && this.allocatedRanges['Capitals-HCVs'] != null) ? this.allocatedRanges['Capitals-HCVs'] : null,
+        		'LCVs-MCVs': (this.allocatedRanges && this.allocatedRanges['LCVs-MCVs'] != null) ? this.allocatedRanges['LCVs-MCVs'] : null,
+        		'Fighters': (this.allocatedRanges && this.allocatedRanges['Fighters'] != null) ? this.allocatedRanges['Fighters'] : null
+        	};
+        	let nested: Any = {};
+        	for (let i = 0; i < weapons.length; i++) {
+        		nested[weapons[i].id] = {
+        			'Capitals-HCVs': flatDefaults['Capitals-HCVs'],
+        			'LCVs-MCVs': flatDefaults['LCVs-MCVs'],
+        			'Fighters': flatDefaults['Fighters']
+        		};
+        	}
+        	this.allocatedRanges = nested;
+        }
     }
-
-    MineControllerDEW.prototype.refreshFireControl = function () { //refresh description to show correct values
-
-    	let ship = this.ship;
-    	for (const weapon of valuesOf(ship.systems)) {
-    		if (weapon instanceof window.Weapon && weapon.name !== "RammingAttack") {
-    			if (weapon.fireControl[0] !== null) weapon.fireControl[0] = weapon.fireControl[0] + this.data["Accuracy"];
-    			if (weapon.fireControl[1] !== null) weapon.fireControl[1] = weapon.fireControl[1] + this.data["Accuracy"];
-    			if (weapon.fireControl[2] !== null) weapon.fireControl[2] = weapon.fireControl[2] + this.data["Accuracy"];
-    		}
-    	}
-    	this.FCRefreshed = true;
-    };
-
-    MineControllerDEW.prototype.getCurrClass = function () { //get current FC class for display; if none, find first!
-    	if (this.currClass == '') {
-    		let classes = Object.keys(this.getCurrAllocations() || {});
-    		if (classes.length > 0) {
-    			this.currClass = classes[0];
-    		}
-    	}
-    	return this.currClass;
-    };
-
-    // Returns the {shipType: range} object the UI is currently editing.
-    // In single-target mode this IS this.allocatedRanges. In multi mode it is allocatedRanges[currWeaponId].
-    MineControllerDEW.prototype.getCurrAllocations = function () {
-    	if (this.hasMultiTarget()) {
-    		this.ensureMultiAllocatedShape();
-    		let wid = this.getCurrWeaponId();
-    		if (wid == null) return null;
-    		return this.allocatedRanges[wid];
-    	}
-    	return this.allocatedRanges;
-    };
-
-    MineControllerDEW.prototype.canIncrease = function () { //check if can increase rating for current class; can do if preallocated points are unused or allocated points are less than available
-    	//always needs to check that allocated are less than maximum and allocated total is less than total maximum
-    	let ship = this.ship;
-    	let spawned = Number(ship.spawned);
-    	let deploymentTurn = (spawned === -1) ? 1 : spawned + 1;
-
-    	if (window.gamedata.turn !== deploymentTurn) {
-    		return false;
-    	}
-    	this.getCurrClass();
-    	if (this.currClass == '') return false;
-    	let alloc = this.getCurrAllocations();
-    	if (!alloc) return false;
-
-    	let allocated = (alloc[this.currClass] === null) ? this.rangeSetting : alloc[this.currClass];
-    	if (allocated >= this.rangeSetting) return false; //full allowance for this FC type filled
-
-    	return true;
-    };
-
-    MineControllerDEW.prototype.canDecrease = function () { //can decrease if something was increased
-    	let ship = this.ship;
-    	let spawned = Number(ship.spawned);
-    	let deploymentTurn = (spawned === -1) ? 1 : spawned + 1;
-    	if (window.gamedata.turn !== deploymentTurn) return false;
-    	this.getCurrClass();
-    	if (this.currClass == '') return false;
-    	let alloc = this.getCurrAllocations();
-    	if (!alloc) return false;
-
-    	let allocated = (alloc[this.currClass] === null) ? this.rangeSetting : alloc[this.currClass];
-    	if (allocated > 0) return true;
-    	return false;
-    };
-
-    MineControllerDEW.prototype.doIncrease = function () { //increase BFCP usage
-    	this.getCurrClass();
-    	if (this.currClass == '') return false;
-    	let alloc = this.getCurrAllocations();
-    	if (!alloc) return false;
-
-    	let allocated = (alloc[this.currClass] === null) ? this.rangeSetting : alloc[this.currClass];
-
-    	if (allocated < this.rangeSetting) {
-    		alloc[this.currClass] = allocated + 1;
-    	}
-    	this.mineSet = true;
-    	this.refreshData();
-    };
-
-    MineControllerDEW.prototype.doDecrease = function () { //decrease BFCP usage
-    	this.getCurrClass();
-    	if (this.currClass == '') return false;
-    	let alloc = this.getCurrAllocations();
-    	if (!alloc) return false;
-
-    	let allocated = (alloc[this.currClass] === null) ? this.rangeSetting : alloc[this.currClass];
-
-    	if (allocated > 0) {
-    		alloc[this.currClass] = allocated - 1;
-    	}
-    	this.mineSet = true;
-    	this.refreshData();
-    };
-
-    MineControllerDEW.prototype.refreshData = function () { //refresh description to show correct values
-    	if (!this.data) this.data = {};
-    	let entryName = '';
-    	let currType: Any = '';
-    	let range = null;
-    	let hiddenDisplay = '';
-    	let ship = this.ship;
-    	if (window.gamedata.gamephase !== -2) {
-    		if (!window.gamedata.isMyOrTeamOneShip(ship)) {
-    			hiddenDisplay = '?';
-    		}
-    	}
-
-    	//Wipe stale per-shipType / per-weapon range keys so a mode flip never leaves both kinds in the dict.
-    	let dataKeys = Object.keys(this.data);
-    	for (let dk = 0; dk < dataKeys.length; dk++) {
-    		if (dataKeys[dk]!.indexOf(' - ') === 0) delete this.data[dataKeys[dk]!];
-    	}
-
-    	for (const weapon of valuesOf(ship.systems)) {
-    		if (weapon instanceof window.Weapon && weapon.name !== "RammingAttack") {
-    			weapon.data["Fire control (fighter/med/cap)"] = weapon.translateFCtoD100txt(weapon.fireControl);
-    			weapon.range = this.rangeSetting;
-    		}
-    	}
-
-    	let stealthSystem = window.shipManager.systems.getSystemByName(ship, "mineStealth");
-    	if (stealthSystem && !stealthSystem.isMineRevealed(ship)) {
-    		this.data["Max Range"] = hiddenDisplay;
-    	} else {
-    		this.data["Max Range"] = this.rangeSetting;
-    	}
-
-    	if (this.hasMultiTarget()) {
-    		this.ensureMultiAllocatedShape();
-    		let labels = this.buildWeaponLabels();
-    		let weaponIds = Object.keys(this.allocatedRanges);
-    		for (let w = 0; w < weaponIds.length; w++) {
-    			let wid = weaponIds[w]!;
-    			let perType = this.allocatedRanges[wid];
-    			if (!perType || typeof perType !== 'object') continue;
-    			let label = labels[wid] || ('weapon ' + wid);
-    			let typeKeys = Object.keys(perType);
-    			for (let t = 0; t < typeKeys.length; t++) {
-    				currType = typeKeys[t];
-    				if (this.validTargets && !this.validTargets.includes(currType)) continue;
-    				range = perType[currType];
-    				if (range == null) range = this.rangeSetting;
-    				if (hiddenDisplay == '?') range = hiddenDisplay;
-    				this.data[' - ' + label + ' ' + currType + ' range'] = range;
-    			}
-    		}
-    	} else {
-    		this.ensureFlatAllocatedShape();
-    		let classes = Object.keys(this.allocatedRanges);
-    		for (let i = 0; i < classes.length; i++) {
-    			currType = classes[i];
-    			if (this.validTargets && !this.validTargets.includes(currType)) continue;
-    			range = this.allocatedRanges[currType];
-    			if (range == null) range = this.rangeSetting;
-    			if (hiddenDisplay == '?') range = hiddenDisplay;
-    			entryName = ' - ' + currType;
-    			this.data[entryName + " range"] = range;
-    		}
-    	}
-    };
-
-    MineControllerDEW.prototype.canPropagate = function () { //can propagate if set to >0
-    	if (this.currClass == '') return false; //this would mean there are no FC classes whatsover!
-    	if (this.allocatedRanges[this.currClass] > 0) return true;
-    	return false;
-    };
-
-    MineControllerDEW.prototype.getRangeAllocated = function (rangeIndex: Any) { //returns setting for current FC type
-
-    	let rangeSet = 0;
-    	let rangeValues: Any = Object.values(this.allocatedRanges);
-    	rangeSet = rangeValues[rangeIndex];
-    	return rangeSet;
-    };
-
-    MineControllerDEW.prototype.setCurrShipType = function (shipType: Any) { //sets indicated FC type as current (or sets empty as current)
-    	this.currClass = '';
-    	let alloc = this.getCurrAllocations();
-    	if (!alloc) return;
-    	let classes = Object.keys(alloc);
-    	for (let i = 0; i < classes.length; i++) {
-    		if (classes[i] == shipType) {
-    			this.currClass = classes[i];
-    			return;
-    		}
-    	}
-    };
-
-    MineControllerDEW.prototype.doIndividualNotesTransfer = function () { //prepare individualNotesTransfer variable
-    	if (window.gamedata.gamephase != -1) return true;
-
-    	this.individualNotesTransfer = {};
-
-    	if (this.hasMultiTarget()) {
-    		this.ensureMultiAllocatedShape();
-    		let weaponIds = Object.keys(this.allocatedRanges);
-    		for (let w = 0; w < weaponIds.length; w++) {
-    			let wid = weaponIds[w]!;
-    			let perType = this.allocatedRanges[wid];
-    			if (!perType || typeof perType !== 'object') continue;
-    			let typeKeys = Object.keys(perType);
-    			for (let t = 0; t < typeKeys.length; t++) {
-    				let currType = typeKeys[t]!;
-    				if (this.validTargets && !this.validTargets.includes(currType)) continue;
-    				let val = perType[currType];
-    				if (val == null) val = this.rangeSetting;
-    				//Compound notekey "<weaponId>;<shipType>" - server splits on ';' in doIndividualNotesTransfer.
-    				this.individualNotesTransfer[wid + ';' + currType] = val;
-    			}
-    		}
-    	} else {
-    		let shipCategories = Object.keys(this.allocatedRanges);
-    		let rangeValues: Any = Object.values(this.allocatedRanges);
-    		for (let i = 0; i < shipCategories.length; i++) {
-    			let currType = shipCategories[i]!;
-    			if (this.validTargets && !this.validTargets.includes(currType)) continue;
-    			if (rangeValues[i] == null) rangeValues[i] = this.rangeSetting;
-    			this.individualNotesTransfer[currType] = rangeValues[i];
-    		}
-    	}
-    	return true;
-    };
-
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4, Stage 6): the ranges - flat, or per weapon on a multi-target
     //controller - and the 'set' flag. refreshData rebuilds the readouts and the weapons' ranges from them.
-    MineControllerDEW.prototype.draftStateKeys = ['allocatedRanges', 'mineSet'];
-    MineControllerDEW.prototype.draftStatePhases = [-1];
-    MineControllerDEW.prototype.afterDraftRestore = function () {
-    	this.refreshData();
-    };
-
-    // === MINE_MULTI: Multiple Targets enhancement helpers ===
-
-    MineControllerDEW.prototype.hasMultiTarget = function () {
-    	if (this.multiTargetEnabled) return true; //server-supplied flag (preferred)
-    	let ship = this.ship;
-    	if (!ship || !ship.enhancementOptions) return false;
-    	for (let i = 0; i < ship.enhancementOptions.length; i++) {
-    		let enh = ship.enhancementOptions[i];
-    		if (enh && enh[0] === 'MINE_MULTI' && Number(enh[2]) > 0) return true;
-    	}
-    	return false;
-    };
-
-    MineControllerDEW.prototype.getMineWeapons = function () {
-    	let ship = this.ship;
-    	if (!ship || !ship.systems) return [];
-    	let totals: Any = {};
-    	for (let i = 0; i < ship.systems.length; i++) {
-    		let sys = ship.systems[i];
-    		if (sys instanceof window.Weapon && sys.name !== 'RammingAttack') {
-    			let d = sys.displayName || sys.name;
-    			totals[d] = (totals[d] || 0) + 1;
-    		}
-    	}
-    	let counts: Any = {};
-    	let out: Any[] = [];
-    	for (let i = 0; i < ship.systems.length; i++) {
-    		let sys = ship.systems[i];
-    		if (sys instanceof window.Weapon && sys.name !== 'RammingAttack') {
-    			let d = sys.displayName || sys.name;
-    			counts[d] = (counts[d] || 0) + 1;
-    			let label = (totals[d] > 1) ? (d + ' ' + counts[d]) : d;
-    			out.push({ id: sys.id, name: sys.name, displayName: d, indexInGroup: counts[d], label: label });
-    		}
-    	}
-    	return out;
-    };
-
-    MineControllerDEW.prototype.buildWeaponLabels = function () {
-    	let labels: Any = {};
-    	let weapons = this.getMineWeapons();
-    	for (let i = 0; i < weapons.length; i++) {
-    		labels[weapons[i].id] = weapons[i].label;
-    	}
-    	return labels;
-    };
-
-    MineControllerDEW.prototype.getCurrWeaponId = function () {
-    	if (this.currWeaponId != null) {
-    		let weapons = this.getMineWeapons();
-    		for (let i = 0; i < weapons.length; i++) {
-    			if (String(weapons[i].id) === String(this.currWeaponId)) return this.currWeaponId;
-    		}
-    		this.currWeaponId = null;
-    	}
-    	let firstWeapons = this.getMineWeapons();
-    	if (firstWeapons.length === 0) return null;
-    	this.currWeaponId = firstWeapons[0].id;
-    	return this.currWeaponId;
-    };
-
-    MineControllerDEW.prototype.setCurrWeaponId = function (id: Any) {
-    	this.currWeaponId = id;
-    	this.currClass = ''; //force getCurrClass to re-resolve against the new weapon's allocations
-    };
-
-    //Detect whether allocatedRanges is currently in nested per-weapon form.
-    MineControllerDEW.prototype.isNestedAllocatedShape = function () {
-    	let keys = Object.keys(this.allocatedRanges || {});
-    	if (keys.length === 0) return false;
-    	let firstVal = this.allocatedRanges[keys[0]!];
-    	return (firstVal != null && typeof firstVal === 'object');
-    };
-
-    //Inverse of ensureMultiAllocatedShape — used in the lobby when the user toggles MINE_MULTI off
-    //after having opened the settings (which mutated to nested). Collapses to flat using the first
-    //weapon's values, or all-null if no entries.
-    MineControllerDEW.prototype.ensureFlatAllocatedShape = function () {
-    	if (this.hasMultiTarget()) return;
-    	if (!this.isNestedAllocatedShape()) return;
-    	let weaponKeys = Object.keys(this.allocatedRanges);
-    	let defaults = { 'Capitals-HCVs': null, 'LCVs-MCVs': null, 'Fighters': null };
-    	if (weaponKeys.length > 0) {
-    		let first = this.allocatedRanges[weaponKeys[0]!];
-    		if (first && typeof first === 'object') {
-    			if (first['Capitals-HCVs'] !== undefined) defaults['Capitals-HCVs'] = first['Capitals-HCVs'];
-    			if (first['LCVs-MCVs'] !== undefined) defaults['LCVs-MCVs'] = first['LCVs-MCVs'];
-    			if (first['Fighters'] !== undefined) defaults['Fighters'] = first['Fighters'];
-    		}
-    	}
-    	this.allocatedRanges = defaults;
-    };
-
-    // When MINE_MULTI is active but allocatedRanges is still flat (e.g. just-bought, never deployed),
-    // convert to nested {weaponId: {shipType: range}} shape using current flat values as defaults.
-    MineControllerDEW.prototype.ensureMultiAllocatedShape = function () {
-    	if (!this.hasMultiTarget()) return;
-    	let weapons = this.getMineWeapons();
-    	if (weapons.length === 0) return;
-
-    	//Detect flat shape: keys are shipType strings, values are not objects.
-    	let keys = Object.keys(this.allocatedRanges || {});
-    	let isFlat = false;
-    	if (keys.length === 0) {
-    		isFlat = true;
-    	} else {
-    		let firstVal = this.allocatedRanges[keys[0]!];
-    		if (firstVal == null || typeof firstVal !== 'object') isFlat = true;
-    	}
-
-    	if (!isFlat) {
-    		//Already nested - but make sure every weapon has an entry.
-    		for (let i = 0; i < weapons.length; i++) {
-    			if (!this.allocatedRanges[weapons[i].id]) {
-    				this.allocatedRanges[weapons[i].id] = { 'Capitals-HCVs': null, 'LCVs-MCVs': null, 'Fighters': null };
-    			}
-    		}
-    		return;
-    	}
-
-    	//Convert flat to nested. Use existing flat values as the per-weapon defaults.
-    	let flatDefaults = {
-    		'Capitals-HCVs': (this.allocatedRanges && this.allocatedRanges['Capitals-HCVs'] != null) ? this.allocatedRanges['Capitals-HCVs'] : null,
-    		'LCVs-MCVs': (this.allocatedRanges && this.allocatedRanges['LCVs-MCVs'] != null) ? this.allocatedRanges['LCVs-MCVs'] : null,
-    		'Fighters': (this.allocatedRanges && this.allocatedRanges['Fighters'] != null) ? this.allocatedRanges['Fighters'] : null
-    	};
-    	let nested: Any = {};
-    	for (let i = 0; i < weapons.length; i++) {
-    		nested[weapons[i].id] = {
-    			'Capitals-HCVs': flatDefaults['Capitals-HCVs'],
-    			'LCVs-MCVs': flatDefaults['LCVs-MCVs'],
-    			'Fighters': flatDefaults['Fighters']
-    		};
-    	}
-    	this.allocatedRanges = nested;
-    };
+    (MineControllerDEW.prototype as Any).draftStateKeys = ['allocatedRanges', 'mineSet'];
+    (MineControllerDEW.prototype as Any).draftStatePhases = [-1];
+    legacyPrototype(MineControllerDEW, ['constructor', 'initializationUpdate', 'refreshFireControl', 'getCurrClass', 'getCurrAllocations', 'canIncrease', 'canDecrease', 'doIncrease', 'doDecrease', 'refreshData', 'canPropagate', 'getRangeAllocated', 'setCurrShipType', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'afterDraftRestore', 'hasMultiTarget', 'getMineWeapons', 'buildWeaponLabels', 'getCurrWeaponId', 'setCurrWeaponId', 'isNestedAllocatedShape', 'ensureFlatAllocatedShape', 'ensureMultiAllocatedShape']);
 
     // GTS_Triad
-    const StructureSelfRepair: Any = function StructureSelfRepair(this: Any, json: Any, ship: Ship) {
-        window.ShipSystem.call(this, json, ship);
-        this.data = Object.assign({}, this.data);
-        // repairOrder: array of structure system IDs in player-specified priority order.
-        // Empty array = use server default (destroyed first, then highest damage).
-        // Not persisted across turns — resets to [] each Initial Orders phase.
-        this.repairOrder = (json && Array.isArray(json.repairOrder)) ? json.repairOrder.slice() : [];
-    };
-    StructureSelfRepair.prototype = Object.create(target.ShipSystem.prototype);
-    StructureSelfRepair.prototype.constructor = StructureSelfRepair;
-
-    StructureSelfRepair.prototype.initializationUpdate = function () {
-        if (this.outputDoubled) this.outputDisplay = this.output * 2;
-        return this;
-    };
-
-    /* getCurrentMaxRepairPoints: remaining health * 10, mirrors PHP side */
-    StructureSelfRepair.prototype.getCurrentMaxRepairPoints = function () {
-        return this.getRemainingHealth() * 10;
-    };
-
-    /* Set a new repair order (array of structure system IDs, highest priority first).
-       Pass an empty array to restore the server default. */
-    StructureSelfRepair.prototype.setRepairOrder = function (orderedIds: Any) {
-        this.repairOrder = orderedIds ? orderedIds.slice() : [];
-    };
-
-    /* Serialize repairOrder for transfer to PHP in Initial Orders phase.
-       Each entry: "order;<systemId>" — one entry per block in priority order. */
-    StructureSelfRepair.prototype.doIndividualNotesTransfer = function () {
-        this.individualNotesTransfer = Array();
-        for (let i = 0; i < this.repairOrder.length; i++) {
-            this.individualNotesTransfer.push('order;' + this.repairOrder[i]);
+    class StructureSelfRepair extends target.ShipSystem {
+        declare getRemainingHealth: Any;
+        declare outputDisplay: Any;
+        declare outputDoubled: Any;
+        declare repairOrder: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+            this.data = Object.assign({}, this.data);
+            // repairOrder: array of structure system IDs in player-specified priority order.
+            // Empty array = use server default (destroyed first, then highest damage).
+            // Not persisted across turns — resets to [] each Initial Orders phase.
+            this.repairOrder = (json && Array.isArray(json.repairOrder)) ? json.repairOrder.slice() : [];
         }
-        return true;
-    };
 
+        override initializationUpdate() {
+            if (this.outputDoubled) this.outputDisplay = this.output * 2;
+            return this;
+        }
+
+        /* getCurrentMaxRepairPoints: remaining health * 10, mirrors PHP side */
+        getCurrentMaxRepairPoints() {
+            return this.getRemainingHealth() * 10;
+        }
+
+        /* Set a new repair order (array of structure system IDs, highest priority first).
+           Pass an empty array to restore the server default. */
+        setRepairOrder(orderedIds: Any) {
+            this.repairOrder = orderedIds ? orderedIds.slice() : [];
+        }
+
+        /* Serialize repairOrder for transfer to PHP in Initial Orders phase.
+           Each entry: "order;<systemId>" — one entry per block in priority order. */
+        override doIndividualNotesTransfer(this: Any) {
+            this.individualNotesTransfer = Array();
+            for (let i = 0; i < this.repairOrder.length; i++) {
+                this.individualNotesTransfer.push('order;' + this.repairOrder[i]);
+            }
+            return true;
+        }
+
+        override hasMaxBoost(this: Any) {
+            return (this.maxBoostLevel > 0);
+        }
+    }
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4): the player's block order.
-    StructureSelfRepair.prototype.draftStateKeys = ['repairOrder'];
-    StructureSelfRepair.prototype.draftStatePhases = [1];
+    (StructureSelfRepair.prototype as Any).draftStateKeys = ['repairOrder'];
+    (StructureSelfRepair.prototype as Any).draftStatePhases = [1];
+    legacyPrototype(StructureSelfRepair, ['constructor', 'initializationUpdate', 'getCurrentMaxRepairPoints', 'setRepairOrder', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'hasMaxBoost']);
 
-    StructureSelfRepair.prototype.hasMaxBoost = function () {
-        return (this.maxBoostLevel > 0);
-    };
-
-    const CoopStructureSelfRepair: Any = function CoopStructureSelfRepair(this: Any, json: Any, ship: Ship) {
-        StructureSelfRepair.call(this, json, ship);
-    };
-    CoopStructureSelfRepair.prototype = Object.create(StructureSelfRepair.prototype);
-    CoopStructureSelfRepair.prototype.constructor = CoopStructureSelfRepair;
+    class CoopStructureSelfRepair extends StructureSelfRepair {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CoopStructureSelfRepair, ['constructor']);
 
     /* Inherits everything from StructureSelfRepair:
        - repairOrder / setRepairOrder / doIndividualNotesTransfer
@@ -5950,55 +6012,57 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        ⚠️ ShipCompactor strips FALSE booleans out of a blueprint (plan trap 8), so `this.variable`
        arrives as UNDEFINED on a fixed field, never as false. Read it as truthy - never `=== false`.
        ======================================================================================= */
-    const EnergyDrainingField: Any = function EnergyDrainingField(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    	/* Trap 6 - client system fields are shared by reference across same-phpclass instances.
-    	   A hull mounting a fixed AND a variable field would otherwise show one tooltip on both.
-    	   The server republishes data/radius/variable per instance; this clone keeps a later
-    	   client-side edit of one field's tooltip from bleeding onto the other. */
-    	this.data = Object.assign({}, this.data);
-    };
-    EnergyDrainingField.prototype = Object.create(target.ShipSystem.prototype);
-    EnergyDrainingField.prototype.constructor = EnergyDrainingField;
+    class EnergyDrainingField extends target.ShipSystem {
+        declare outputDisplay: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        	/* Trap 6 - client system fields are shared by reference across same-phpclass instances.
+        	   A hull mounting a fixed AND a variable field would otherwise show one tooltip on both.
+        	   The server republishes data/radius/variable per instance; this clone keeps a later
+        	   client-side edit of one field's tooltip from bleeding onto the other. */
+        	this.data = Object.assign({}, this.data);
+        }
 
-    /* Only a variable field offers the double-power boost. maxBoostLevel rides the blueprint. */
-    EnergyDrainingField.prototype.hasMaxBoost = function () {
-    	return (this.variable ? this.maxBoostLevel > 0 : false);
-    };
+        /* Only a variable field offers the double-power boost. maxBoostLevel rides the blueprint. */
+        override hasMaxBoost(this: Any) {
+        	return (this.variable ? this.maxBoostLevel > 0 : false);
+        }
 
-    /* The number on the SCS icon while a variable field is boosted: the radius double power buys.
-       ⚠️ boostRadiusBonus, NEVER a literal 3. The Extended Draining Field refit (EDF_RANGE,
-       WALKERS_OF_SIGMA_PLAN.md Stage 5) raises `radius` and spends `boostRadiusBonus` down by the
-       same amount, so that a variable field's DOUBLE-power radius does not move - a hard-coded 3
-       would show a refitted field a boosted radius it does not have. It also read `this.output`,
-       which an EDF does not have and which is therefore always 0.
-       The server's own answer (effectiveRadius) cannot be used here: a boost allocated THIS turn has
-       not been submitted yet, and immediate feedback is the whole point of this hook. */
-    EnergyDrainingField.prototype.initializationUpdate = function () {
-    	/* ⚠️ effectiveRadius FIRST, this.radius only as the fallback. effectiveRadius is the server's
-    	   own answer AFTER criticals and boost; this.radius is the blueprint value the refit moved,
-    	   which knows nothing about an EdfRadiusReduced / EdfBoostLost crit - so `radius` alone keeps
-    	   showing the designed size on a field the enemy has already shot down a hex. The lobby has
-    	   no effectiveRadius (stripForJson is the in-game payload, and the static blueprint does not
-    	   run it), which is exactly what the fallback is for. */
-    	let published = parseInt(this.effectiveRadius, 10);
-    	this.outputDisplay = isNaN(published) ? (parseInt(this.radius, 10) || 0) : published;
+        /* The number on the SCS icon while a variable field is boosted: the radius double power buys.
+           ⚠️ boostRadiusBonus, NEVER a literal 3. The Extended Draining Field refit (EDF_RANGE,
+           WALKERS_OF_SIGMA_PLAN.md Stage 5) raises `radius` and spends `boostRadiusBonus` down by the
+           same amount, so that a variable field's DOUBLE-power radius does not move - a hard-coded 3
+           would show a refitted field a boosted radius it does not have. It also read `this.output`,
+           which an EDF does not have and which is therefore always 0.
+           The server's own answer (effectiveRadius) cannot be used here: a boost allocated THIS turn has
+           not been submitted yet, and immediate feedback is the whole point of this hook. */
+        override initializationUpdate() {
+        	/* ⚠️ effectiveRadius FIRST, this.radius only as the fallback. effectiveRadius is the server's
+        	   own answer AFTER criticals and boost; this.radius is the blueprint value the refit moved,
+        	   which knows nothing about an EdfRadiusReduced / EdfBoostLost crit - so `radius` alone keeps
+        	   showing the designed size on a field the enemy has already shot down a hex. The lobby has
+        	   no effectiveRadius (stripForJson is the in-game payload, and the static blueprint does not
+        	   run it), which is exactly what the fallback is for. */
+        	let published = parseInt(this.effectiveRadius, 10);
+        	this.outputDisplay = isNaN(published) ? (parseInt(this.radius, 10) || 0) : published;
 
-    	/* ⚠️ boostedRadius FIRST here too, for the reason spelled out on
-    	   PhaseStrategy.getEdfRadiusForShip: it is the SERVER's answer to "what would double power
-    	   buy", so it already knows that an EdfBoostLost critical has taken the boost away - which
-    	   radius + boostRadiusBonus cannot, and the client cannot see that crit from here. The local
-    	   sum stays as the fallback because the LOBBY has no boostedRadius (stripForJson is the
-    	   in-game payload), and in the lobby no critical has been rolled yet, so it is exact there. */
-    	if (this.variable && window.shipManager.power.getBoost(this) > 0) {
-    		let boosted = parseInt(this.boostedRadius, 10);
-    		this.outputDisplay = isNaN(boosted)
-    			? (parseInt(this.radius, 10) || 0) + (parseInt(this.boostRadiusBonus, 10) || 0)
-    			: boosted;
-    	}
+        	/* ⚠️ boostedRadius FIRST here too, for the reason spelled out on
+        	   PhaseStrategy.getEdfRadiusForShip: it is the SERVER's answer to "what would double power
+        	   buy", so it already knows that an EdfBoostLost critical has taken the boost away - which
+        	   radius + boostRadiusBonus cannot, and the client cannot see that crit from here. The local
+        	   sum stays as the fallback because the LOBBY has no boostedRadius (stripForJson is the
+        	   in-game payload), and in the lobby no critical has been rolled yet, so it is exact there. */
+        	if (this.variable && window.shipManager.power.getBoost(this) > 0) {
+        		let boosted = parseInt(this.boostedRadius, 10);
+        		this.outputDisplay = isNaN(boosted)
+        			? (parseInt(this.radius, 10) || 0) + (parseInt(this.boostRadiusBonus, 10) || 0)
+        			: boosted;
+        	}
 
-        return this;
-    };
+            return this;
+        }
+    }
+    legacyPrototype(EnergyDrainingField, ['constructor', 'hasMaxBoost', 'initializationUpdate']);
 
 
     /* =======================================================================================
@@ -6017,16 +6081,17 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        (where BallisticIconContainer draws it). The escalating power requirement arrives the same way,
        as the ordinary published powerReq, so the power UI needs nothing either.
        ======================================================================================= */
-    const EnergyDrainingNet: Any = function EnergyDrainingNet(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    	/* Trap 6 - client system fields are shared by reference across same-phpclass instances, so
-    	   two Nets on one hull would otherwise share one tooltip object and the second built would
-    	   win. The server republishes `data` per instance (the power multiplier is per-system); this
-    	   clone keeps a later client-side edit of one from bleeding onto the other. */
-    	this.data = Object.assign({}, this.data);
-    };
-    EnergyDrainingNet.prototype = Object.create(target.ShipSystem.prototype);
-    EnergyDrainingNet.prototype.constructor = EnergyDrainingNet;
+    class EnergyDrainingNet extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        	/* Trap 6 - client system fields are shared by reference across same-phpclass instances, so
+        	   two Nets on one hull would otherwise share one tooltip object and the second built would
+        	   win. The server republishes `data` per instance (the power multiplier is per-system); this
+        	   clone keeps a later client-side edit of one from bleeding onto the other. */
+        	this.data = Object.assign({}, this.data);
+        }
+    }
+    legacyPrototype(EnergyDrainingNet, ['constructor']);
 
 
     /* =======================================================================================
@@ -6048,25 +6113,27 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        is the in-game payload and the static blueprint never runs it. Same fallback shape as the EDF's
        effectiveRadius.
        ======================================================================================= */
-    const EWDetector: Any = function EWDetector(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    	/* Trap 6 - client system fields are shared by reference across same-phpclass instances, so two
-    	   detectors on one hull would otherwise share one tooltip object and the second built would
-    	   win. The server republishes `data` per instance; this clone keeps a later client-side edit of
-    	   one from bleeding onto the other. */
-    	this.data = Object.assign({}, this.data);
-    };
-    EWDetector.prototype = Object.create(target.ShipSystem.prototype);
-    EWDetector.prototype.constructor = EWDetector;
+    class EWDetector extends target.ShipSystem {
+        declare outputDisplay: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        	/* Trap 6 - client system fields are shared by reference across same-phpclass instances, so two
+        	   detectors on one hull would otherwise share one tooltip object and the second built would
+        	   win. The server republishes `data` per instance; this clone keeps a later client-side edit of
+        	   one from bleeding onto the other. */
+        	this.data = Object.assign({}, this.data);
+        }
 
-    /* The range shown on the SCS icon. Published value first, blueprint as the lobby fallback - see
-       the class note. */
-    EWDetector.prototype.initializationUpdate = function () {
-    	let published = parseInt(this.effectiveRange, 10);
-    	this.outputDisplay = isNaN(published) ? (parseInt(this.range, 10) || 0) : published;
+        /* The range shown on the SCS icon. Published value first, blueprint as the lobby fallback - see
+           the class note. */
+        override initializationUpdate() {
+        	let published = parseInt(this.effectiveRange, 10);
+        	this.outputDisplay = isNaN(published) ? (parseInt(this.range, 10) || 0) : published;
 
-    	return this;
-    };
+        	return this;
+        }
+    }
+    legacyPrototype(EWDetector, ['constructor', 'initializationUpdate']);
 
     return { Reactor, MagGravReactor, MagGravReactorTechnical, AdvancedSingularityDrive, SubReactorUniversal, Scanner, SWScanner, AntiquatedScanner, ElintScanner, KirishiacElintModule, ChameleonSensors, Engine, CnC, ProtectedCnC, PakmaraCnC, SecondaryCnC, OSATCnC, Thruster, GraviticThruster, MindriderThruster, MagGraviticThruster, Hangar, MindriderHangar, Catapult, FighterRail, CargoBay, Quarters, DockingCollar, Magazine, JumpEngine, Structure, StructureTechnical, KirishiacOrbital, KirishiacOrbitalLight, KirishiacHeavyOrbital, Jammer, Stealth, MineStealth, Fighteradvsensors, Fighterimprsensors, HkControlNode, HkControlNodeOrieni, DrakhRaiderController, NexusLCVController, NexusPolarenLCVController, ConnectionStrut, AdaptiveArmorController, HyachComputer, HyachSpecialists, DiffuserTendril, DiffuserTendrilFtr, EnergyDiffuser, SelfRepair, ThirdspaceSelfRepair, BioDrive, BioThruster, ShadowPilot, PhasingDrive, Bulkhead, PowerCapacitor, BSGHybrid, PlasmaBattery, ThirdspaceShieldGenerator, ThoughtShieldGenerator, ShadingField, FtrPetals, MineControllerDEW, StructureSelfRepair, CoopStructureSelfRepair, EnergyDrainingField, EnergyDrainingNet, EWDetector };
 }
