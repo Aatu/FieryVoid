@@ -3,7 +3,9 @@
 type Any = any;
 
 import { legacyBareGlobal } from './legacyCompat';
-import type { ShipBlueprint } from './model/ship';
+import type { Ship, ShipBlueprint } from './model/ship';
+import type { Fighter, ShipSystem } from './model/shipSystem';
+import type { UiEventHandler } from './uiEventRelay';
 import type { LobbyWindow, Slot } from './types/gamedata';
 import type { SavedFleetUnit } from './types/ship';
 import type { PreBattleContents } from './types/preBattleDamage';
@@ -16,6 +18,9 @@ declare const window: LobbyWindow;
 
 // The bulk dialog's OK handler result (confirm.showBuyBulk), and the dialog's copy of a unit before an edit (confirm.snapshotShip).
 interface BulkPurchaseResults { quantity: number }
+/** A uiEvents payload as the lobby reads it: the fields of the game's shapes (types/events.ts SystemPayload, StructurePayload,
+ *  FighterDamageClicked) its cases use. The ships are lobby units (new Ship from blueprints; ShipBlueprint is their lobby type). */
+interface LobbyUiPayload { ship: Ship; system: ShipSystem; element?: HTMLElement; showInfo?: boolean; structure?: ShipSystem | null; structureBar?: boolean; fighter?: Fighter }
 /** A saved-fleet unit a CPU slot cannot field, and why (cpuUnitBlock). */
 interface LeftOutUnit { ship: SavedFleetUnit; reason: string }
 /** Fleet check: one hull's row in the per-hull variant table. */
@@ -7182,10 +7187,10 @@ export function registerGamelobbyBootstrap(): void {
 	let uiManager = new window.UIManager(window.$("body")[0]);
 	window.shipWindowManagerReact = new window.ShipWindowManager(uiManager);
 
-	let getBoundingBox = function (element: Any) {
+	let getBoundingBox = function (element: HTMLElement | undefined) {
 		if (!element) return { top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 };
 		if (element.getBoundingClientRect) return element.getBoundingClientRect();
-		return window.$(element)[0].getBoundingClientRect(); //jQuery-wrapped element
+		return (window.$(element)[0] as HTMLElement).getBoundingClientRect(); //jQuery-wrapped element // TYPE-ODDITY: unreachable for the HTMLElement targets the React icons pass
 	};
 
 	/*Which popup is open, and is it the STICKY (interactive) kind? Mirrors
@@ -7196,7 +7201,7 @@ export function registerGamelobbyBootstrap(): void {
 
 	//structureBar: a section's health bar raised it - the block's Structure card, which the bar's own mouse-out takes down
 	//(until 2026-11-08 this was officersOnly, the bar's officers-only tooltip - the card names the block's officer itself)
-	let showInfo = function (payload: Any) {
+	let showInfo = function (payload: LobbyUiPayload) {
 		if (systemInfoState && systemInfoState.menu) return;   //a sticky menu wins over hover
 		uiManager.showSystemInfo({
 			ship: payload.ship,
@@ -7216,13 +7221,13 @@ export function registerGamelobbyBootstrap(): void {
 	/*The ship window holding the clicked icon (ShipWindow tags its container data-ship-window), so the
 	  menu can be set BESIDE it rather than over the systems and stats around the icon (user request
 	  2026-10-16). Its on-screen rectangle, scaled windows included; null if it cannot be found.*/
-	let shipWindowBox = function (element: Any) {
-		let el = element && (element.getBoundingClientRect ? element : window.$(element)[0]);
-		let win = el && el.closest ? el.closest('[data-ship-window]') : null;
+	let shipWindowBox = function (element: HTMLElement | undefined) {
+		let el = element && ((element.getBoundingClientRect as unknown) ? element : window.$(element)[0]); // TYPE-ODDITY: the jQuery fallback is unreachable for HTMLElement targets
+		let win = el && (el.closest as unknown) ? el.closest('[data-ship-window]') : null; // TYPE-ODDITY: closest is always defined on an element
 		return win ? win.getBoundingClientRect() : null;
 	};
 
-	let showMenu = function (payload: Any) {
+	let showMenu = function (payload: LobbyUiPayload) {
 		uiManager.showSystemInfoMenu({
 			ship: payload.ship,
 			selectedShip: null,
@@ -7240,7 +7245,7 @@ export function registerGamelobbyBootstrap(): void {
 		systemInfoState = null;
 	};
 
-	window.uiEvents.setHandler(function (name: string, payload: Any) { // payload: each case's own shape (types/events.ts), with the lobby's ShipBlueprint ships
+	window.uiEvents.setHandler(function (name: string, payload: LobbyUiPayload) { // payload: each case's own shape (types/events.ts); the relay types it unknown
 		switch (name) {
 			case 'SystemMouseOver':
 				if (payload.showInfo === false) {
@@ -7297,7 +7302,7 @@ export function registerGamelobbyBootstrap(): void {
 				break;
 			//everything else: game-only events with no meaning in the lobby
 		}
-	});
+	} as UiEventHandler); // the relay passes payload as unknown; each lobby case reads LobbyUiPayload's fields
 
 	/*A sticky menu has no ✕ and the lobby has no webglScene to relay CloseSystemInfo,
 	  so a click anywhere outside it dismisses it. System icons and the menu's own body
