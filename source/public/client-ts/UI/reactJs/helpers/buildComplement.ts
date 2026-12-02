@@ -10,6 +10,12 @@
 import type { ShipBlueprint } from '../../../model/ship';
 
 /** A class-restricted bay's reserved slots, merged per fighter class (shipManager.systems.getReservedFighterComposition's rows). */
+/** getDefaultShuttleComposition's rows (shipManager.systems). */
+interface ShuttleCountRow {
+    type: string;
+    count: number;
+}
+
 interface ReservedFighterRow {
     category: string;
     phpclass: string;
@@ -42,24 +48,24 @@ const buildComplement = (ship: ShipBlueprint | null | undefined): string[] => {
         if (window.shipManager.systems.shipHasRestrictedHangar(ship)) {
             const reservedRows = window.shipManager.systems.getReservedFighterComposition(ship);
             for (let rr = 0; rr < reservedRows.length; rr++) {
-                const rcat = reservedRows[rr].category;
+                const rcat = (reservedRows[rr] as ReservedFighterRow).category;
                 if (!reservedByCat[rcat]) reservedByCat[rcat] = [];
                 const catRows = reservedByCat[rcat] as ReservedFighterRow[]; // set just above
                 let merged = false;
                 for (const catRow of catRows) { // was an index loop; the body only reads catRows[mr]
-                    if (catRow.phpclass === reservedRows[rr].phpclass) {
-                        catRow.count += reservedRows[rr].count;
+                    if (catRow.phpclass === (reservedRows[rr] as ReservedFighterRow).phpclass) {
+                        catRow.count += (reservedRows[rr] as ReservedFighterRow).count;
                         merged = true;
                         break;
                     }
                 }
                 if (!merged) {
                     catRows.push({
-                        category: reservedRows[rr].category,
-                        phpclass: reservedRows[rr].phpclass,
-                        displayName: reservedRows[rr].displayName,
-                        count: reservedRows[rr].count,
-                        isGroup: reservedRows[rr].isGroup
+                        category: (reservedRows[rr] as ReservedFighterRow).category,
+                        phpclass: (reservedRows[rr] as ReservedFighterRow).phpclass,
+                        displayName: (reservedRows[rr] as ReservedFighterRow).displayName,
+                        count: (reservedRows[rr] as ReservedFighterRow).count,
+                        isGroup: (reservedRows[rr] as ReservedFighterRow).isGroup
                     });
                 }
             }
@@ -112,7 +118,7 @@ const buildComplement = (ship: ShipBlueprint | null | undefined): string[] => {
     //step 3 on the server.
     const defaultShuttles = window.shipManager.systems.getDefaultShuttleComposition(ship);
     for (let s = 0; s < defaultShuttles.length; s++) {
-        rows.push(defaultShuttles[s].count + " " + defaultShuttles[s].type);
+        rows.push((defaultShuttles[s] as ShuttleCountRow).count + " " + (defaultShuttles[s] as ShuttleCountRow).type);
     }
 
     return rows;

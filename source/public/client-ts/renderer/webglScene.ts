@@ -6,54 +6,114 @@
 import { legacyPrototype } from '../legacyCompat';
 import type { Point } from '../types/geometry';
 import type { GameData } from '../types/gamedata';
+import type { BoardPayload } from '../types/events';
+import type { OrthographicCamera, Scene, Vector3, WebGLRenderer } from 'three';
+import type { Offset } from '../model/hexagon/Offset';
+import type { CoordinateConverter } from '../lib/coordinateConverter';
+import type { KeyBinding } from '../Settings';
+import type { phaseDirector } from './PhaseDirector';
+import type { webglHexGridRenderer } from './webglHexGridRenderer';
+import type { StarField } from './terrain/StarField';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+
+/** getPositionObject's result: BoardPayload, whose hex is set only when a third argument is passed. */
+type PositionObject = Omit<BoardPayload, 'hex'> & { hex?: Offset };
+
+/** What the drag handler gets: mouseDown's press (with capture), drag's moves, and the release. */
+interface DragPayload {
+    start?: PositionObject | null;
+    previous?: PositionObject | null;
+    current?: PositionObject;
+    delta?: PositionObject;
+    ctrlKey?: boolean;
+    altKey?: boolean;
+    shiftKey?: boolean;
+    metaKey?: boolean;
+    capture?: (handler: DragHandler) => void;
+    stopped?: boolean;
+    release?: boolean;
+}
+type DragHandler = (payload: DragPayload) => void;
+type JqHandler = (event: JQuery.TriggeredEvent) => void;
+
+/** The jQuery mouse or touch event the board handlers read (touch events carry originalEvent.touches). */
+interface BoardInputEvent {
+    originalEvent: { touches?: TouchList };
+    pageX: number;
+    pageY: number;
+    button: number;
+    type: string;
+    ctrlKey: boolean;
+    altKey: boolean;
+    shiftKey: boolean;
+    metaKey: boolean;
+    stopPropagation(): void;
+    preventDefault(): void;
+}
+/** touchstart / touchmove / touchend: originalEvent.touches is read without a check. */
+interface BoardTouchEvent extends BoardInputEvent {
+    originalEvent: { touches: TouchList };
+}
+/** keydown / keyup on window: Settings.matchEvent reads the key fields. */
+interface BoardKeyEvent extends Partial<KeyBinding> {
+    target: HTMLElement | null; // TYPE-ODDITY: the document or body when nothing has focus (no tagName: handled)
+    preventDefault(): void;
+}
+/** click's long-press override (touchstart passes { shiftKey: true }). */
+interface ModifierOverride {
+    ctrlKey?: boolean;
+    altKey?: boolean;
+    shiftKey?: boolean;
+    metaKey?: boolean;
+}
 
 const ZOOM_MAX = 7;
 const ZOOM_MIN = 0.1;
 
 export class webglScene {
-    declare scene: Any;
-    declare camera: Any;
-    declare hexGridRenderer: Any;
-    declare phaseDirector: Any;
-    declare coordinateConverter: Any;
-    declare starField: Any;
-    declare width: Any;
-    declare height: Any;
-    declare element: Any;
+    declare scene: Scene;
+    declare camera: OrthographicCamera & { setPosition?: Vector3 }; // TYPE-ODDITY: init sets setPosition, which nothing reads (the camera stays at z 0)
+    declare hexGridRenderer: webglHexGridRenderer;
+    declare phaseDirector: phaseDirector;
+    // TYPE-ODDITY: mouseDown and click pass fromGameToHex a second argument (true) it doesn't take.
+    declare coordinateConverter: CoordinateConverter & { fromGameToHex(gameCoordinates: Point, extra?: boolean): Offset };
+    declare starField: StarField;
+    declare width: number;
+    declare height: number;
+    declare element: JQuery;
     declare initialized: boolean;
     declare zoom: number;
     declare zoomTarget: number;
-    declare draggingStartPosition: Any;
-    declare lastDraggingPosition: Any;
-    declare dragging: Any;
+    declare draggingStartPosition: PositionObject | null;
+    declare lastDraggingPosition: PositionObject | null;
+    declare dragging: DragHandler | false;
     declare draggingDistanceTreshold: number;
     declare distanceDragged: number;
     declare lastPinchDistance: number | null;
-    declare lastTouchMove: Any;
+    declare lastTouchMove: BoardTouchEvent | null;
     declare framesToRender: number;
     declare renderBurst: number;
     // Set outside the constructor.
-    declare renderer: Any;
+    declare renderer: WebGLRenderer;
     declare longPressFired: boolean;
-    declare longPressTimer: Any;
+    declare longPressTimer: ReturnType<typeof setTimeout> | null; // TYPE-ODDITY: clearTimeout gets the null too (a no-op)
     declare longPressStartPos: { x: number; y: number };
-    declare lastPositionClicked: Any;
+    declare lastPositionClicked: Offset;
     declare zoominprogress: boolean;
 
     constructor() {
-        this.scene = null;
-        this.camera = null;
-        this.hexGridRenderer = null;
-        this.phaseDirector = null;
-        this.coordinateConverter = null;
-        this.starField = null;
-        this.width = null;
-        this.height = null;
+        this.scene = null as unknown as Scene; // TYPE-ODDITY: these are null until init() sets them
+        this.camera = null as unknown as webglScene['camera'];
+        this.hexGridRenderer = null as unknown as webglHexGridRenderer;
+        this.phaseDirector = null as unknown as phaseDirector; // render() checks it before init
+        this.coordinateConverter = null as unknown as webglScene['coordinateConverter'];
+        this.starField = null as unknown as StarField; // onWindowResize checks it
+        this.width = null as unknown as number;
+        this.height = null as unknown as number;
 
-        this.element = null;
+        this.element = null as unknown as JQuery;
 
         this.initialized = false;
 
@@ -80,7 +140,7 @@ export class webglScene {
         this.renderBurst = 4;
     }
 
-    init(canvasId: Any, element: Any, hexGridRenderer: Any, animationTimeline: Any, gamedata: GameData, coordinateConverter: Any): void {
+    init(canvasId: string, element: JQuery, hexGridRenderer: webglHexGridRenderer, animationTimeline: phaseDirector, gamedata: GameData, coordinateConverter: webglScene['coordinateConverter']): void {
         const THREE = window.THREE;
         const jQuery = window.jQuery;
         this.element = element;
@@ -90,8 +150,8 @@ export class webglScene {
 
         this.scene = new THREE.Scene();
 
-        this.width = jQuery('#pagecontainer').width();
-        this.height = jQuery('#pagecontainer').height();
+        this.width = jQuery('#pagecontainer').width() as number; // #pagecontainer is always on the game page
+        this.height = jQuery('#pagecontainer').height() as number;
         this.coordinateConverter.init(this.width, this.height);
         this.phaseDirector.init(this.coordinateConverter, this.scene);
 
@@ -116,7 +176,7 @@ export class webglScene {
         } catch (error) {
             // No WebGL context (old GPU or driver, hardware acceleration off). Explain it on
             // screen, then rethrow so the page load stops where it always has.
-            showWebGLUnavailable(error);
+            showWebGLUnavailable(error as { message?: string }); // whatever the WebGLRenderer threw
             throw error;
         }
         this.renderer.setSize(this.width, this.height);
@@ -153,7 +213,7 @@ export class webglScene {
         this.requestRender();
     }
 
-    customEvent(name: Any, payload?: Any): void { // payload optional: e.g. CloseSystemInfo is sent without one
+    customEvent(name: string | undefined, payload?: unknown): void { // payload optional: e.g. CloseSystemInfo is sent without one; name undefined for an unbound key
         if (!this.initialized) {
             return;
         }
@@ -253,48 +313,49 @@ export class webglScene {
         animateZoom.call(this);
 
         jQuery(window).resize(this.onWindowResize.bind(this));
-        this.element.on("mousedown", this.mouseDown.bind(this));
-        this.element.on("mouseup", this.mouseUp.bind(this));
-        this.element.on("mouseout", this.mouseOut.bind(this));
-        this.element.on("mouseover", this.mouseOver.bind(this));
-        this.element.on("mousemove", this.mouseMove.bind(this));
-        this.element.on("touchmove", this.touchmove.bind(this));
-        this.element.on("touchstart", this.touchstart.bind(this));
-        this.element.on("touchend", this.touchend.bind(this));
+        // jQuery's event types don't declare originalEvent.touches; the handlers read what BoardInputEvent lists.
+        this.element.on("mousedown", this.mouseDown.bind(this) as JqHandler);
+        this.element.on("mouseup", this.mouseUp.bind(this) as JqHandler);
+        this.element.on("mouseout", this.mouseOut.bind(this) as JqHandler);
+        this.element.on("mouseover", this.mouseOver.bind(this) as JqHandler);
+        this.element.on("mousemove", this.mouseMove.bind(this) as JqHandler);
+        this.element.on("touchmove", this.touchmove.bind(this) as unknown as JqHandler);
+        this.element.on("touchstart", this.touchstart.bind(this) as unknown as JqHandler);
+        this.element.on("touchend", this.touchend.bind(this) as unknown as JqHandler);
 
-        jQuery(window).on("keydown", this.keyDown.bind(this));
-        jQuery(window).on("keyup", this.keyUp.bind(this));
+        jQuery(window).on("keydown", this.keyDown.bind(this) as unknown as JqHandler);
+        jQuery(window).on("keyup", this.keyUp.bind(this) as unknown as JqHandler);
 
         return this;
     }
 
-    touchstart(event: Any): void {
+    touchstart(event: BoardTouchEvent): void {
         this.requestRender();
         this.lastTouchMove = event;
         if (event.originalEvent.touches.length === 1) {
             // Long-press = touchscreen equivalent of Shift+Click. Fires a synthetic click
             // with shiftKey:true after LONG_PRESS_MS, cancelled by movement, lift, or pinch.
             this.longPressFired = false;
-            clearTimeout(this.longPressTimer);
-            const t0 = event.originalEvent.touches[0];
+            clearTimeout(this.longPressTimer as ReturnType<typeof setTimeout> | undefined);
+            const t0 = event.originalEvent.touches[0] as Touch;
             this.longPressStartPos = { x: t0.pageX, y: t0.pageY };
             const self = this;
             this.longPressTimer = setTimeout(function () {
                 self.longPressTimer = null;
                 self.longPressFired = true;
                 if (navigator.vibrate) navigator.vibrate(30);
-                self.click(self.lastTouchMove, { shiftKey: true });
+                self.click(self.lastTouchMove as BoardTouchEvent, { shiftKey: true }); // set by touchstart just before
             }, 500);
             this.mouseDown(event);
         } else if (event.originalEvent.touches.length === 2) {
-            clearTimeout(this.longPressTimer);
+            clearTimeout(this.longPressTimer as ReturnType<typeof setTimeout> | undefined);
             this.longPressTimer = null;
             event.stopPropagation();
             event.preventDefault();
         }
     }
 
-    touchmove(event: Any): void {
+    touchmove(event: BoardTouchEvent): void {
         event.stopPropagation();
         event.preventDefault();
         this.requestRender();
@@ -302,11 +363,11 @@ export class webglScene {
         this.lastTouchMove = event;
 
         if (this.longPressTimer && this.longPressStartPos && event.originalEvent.touches.length === 1) {
-            const t = event.originalEvent.touches[0];
+            const t = event.originalEvent.touches[0] as Touch;
             const dx = t.pageX - this.longPressStartPos.x;
             const dy = t.pageY - this.longPressStartPos.y;
             if (Math.hypot(dx, dy) > 10) {
-                clearTimeout(this.longPressTimer);
+                clearTimeout(this.longPressTimer as ReturnType<typeof setTimeout> | undefined);
                 this.longPressTimer = null;
             }
         }
@@ -319,8 +380,8 @@ export class webglScene {
             }
         } else if (event.originalEvent.touches.length === 2) {
             const dist = Math.hypot(
-                event.originalEvent.touches[0].pageX - event.originalEvent.touches[1].pageX,
-                event.originalEvent.touches[0].pageY - event.originalEvent.touches[1].pageY
+                (event.originalEvent.touches[0] as Touch).pageX - (event.originalEvent.touches[1] as Touch).pageX,
+                (event.originalEvent.touches[0] as Touch).pageY - (event.originalEvent.touches[1] as Touch).pageY
             );
             if (!this.lastPinchDistance) {
                 this.lastPinchDistance = dist;
@@ -338,17 +399,17 @@ export class webglScene {
         }
     }
 
-    touchend(event: Any): void {
+    touchend(event: BoardTouchEvent): void {
         event.stopPropagation();
         event.preventDefault();
         this.requestRender();
 
-        clearTimeout(this.longPressTimer);
+        clearTimeout(this.longPressTimer as ReturnType<typeof setTimeout> | undefined);
         this.longPressTimer = null;
 
         if (event.originalEvent.touches.length === 0) {
             if (!this.lastPinchDistance) {
-                this.mouseUp(this.lastTouchMove);
+                this.mouseUp(this.lastTouchMove as BoardTouchEvent); // TYPE-ODDITY: null if touchend comes without a touchstart
             }
             this.lastTouchMove = null;
             this.lastPinchDistance = null;
@@ -362,8 +423,8 @@ export class webglScene {
 
     onWindowResize(): void {
         if (!this.initialized) return; // Guard: may fire before init() completes
-        this.width = window.jQuery('#pagecontainer').width();
-        this.height = window.jQuery('#pagecontainer').height();
+        this.width = window.jQuery('#pagecontainer').width() as number;
+        this.height = window.jQuery('#pagecontainer').height() as number;
 
         this.zoomCamera(this.zoom);
 
@@ -372,7 +433,7 @@ export class webglScene {
         if (this.starField) this.starField.cleanUp();
     }
 
-    keyDown(event: Any): void {
+    keyDown(event: BoardKeyEvent): void {
         const action = window.Settings.matchEvent(event);
         // Spacebar's defaults (page scroll, "clicking" the focused button) would
         // fight the replay play/pause toggle — suppress them, but never while the
@@ -383,7 +444,7 @@ export class webglScene {
         this.customEvent(action, { up: false });
     }
 
-    keyUp(event: Any): void {
+    keyUp(event: BoardKeyEvent): void {
         const action = window.Settings.matchEvent(event);
         if (action === "TogglePlayPause" && !isTypingTarget(event.target)) {
             event.preventDefault();
@@ -391,7 +452,7 @@ export class webglScene {
         this.customEvent(action, { up: true });
     }
 
-    mouseDown(event: Any): void {
+    mouseDown(event: BoardInputEvent): void {
         event.stopPropagation();
         event.preventDefault();
         this.requestRender();
@@ -410,13 +471,13 @@ export class webglScene {
         this.lastDraggingPosition = getPositionObject(pos, gamePos);
 
         const self = this;
-        const payload: Any = {
+        const payload: DragPayload = {
             start: this.draggingStartPosition,
             ctrlKey: event.ctrlKey,
             altKey: event.altKey,
             shiftKey: event.shiftKey,
             metaKey: event.metaKey,
-            capture: function capture(callback: Any) {
+            capture: function capture(callback: DragHandler) {
                 self.dragging = callback;
                 payload.stopped = true;
             }
@@ -425,7 +486,7 @@ export class webglScene {
         scroll.call(this, payload);
     }
 
-    mouseUp(event: Any): void {
+    mouseUp(event: BoardInputEvent): void {
         event.stopPropagation();
         event.preventDefault();
         this.requestRender();
@@ -439,7 +500,7 @@ export class webglScene {
         this.dragging = false;
     }
 
-    mouseOut(_e: Any): void {
+    mouseOut(_e: unknown): void {
         this.requestRender();
         if (this.dragging) this.fireEvent('DragEvent', { release: true });
 
@@ -449,14 +510,14 @@ export class webglScene {
         this.dragging = false;
     }
 
-    mouseOver(_e: Any): void { }
+    mouseOver(_e: unknown): void { }
 
-    mouseMove(event: Any): void {
+    mouseMove(event: BoardInputEvent): void {
         this.requestRender();
         if (this.dragging) this.drag(event); else this.doMouseMove(event);
     }
 
-    doMouseMove(event: Any): void {
+    doMouseMove(event: BoardInputEvent): void {
         const pos = getMousePositionInObservedElement.call(this, event);
         const gamePos = this.coordinateConverter.fromViewPortToGame(pos);
         const hexPos = this.coordinateConverter.fromGameToHex(gamePos);
@@ -464,7 +525,7 @@ export class webglScene {
         this.phaseDirector.relayEvent('MouseMoveEvent', getPositionObject(pos, gamePos, hexPos));
     }
 
-    drag(event: Any): void {
+    drag(event: BoardInputEvent): void {
         const pos = getMousePositionInObservedElement.call(this, event);
         const gamePos = this.coordinateConverter.fromViewPortToGame(pos);
         const current = getPositionObject(pos, gamePos);
@@ -495,7 +556,7 @@ export class webglScene {
         this.dragging && this.dragging(payload);
     }
 
-    click(event: Any, modifierOverride?: Any): void {
+    click(event: BoardInputEvent, modifierOverride?: ModifierOverride): void {
         this.requestRender();
         const pos = getMousePositionInObservedElement.call(this, event);
         const gamePos = this.coordinateConverter.fromViewPortToGame(pos);
@@ -520,7 +581,7 @@ export class webglScene {
         }
     }
 
-    fireEvent(_eventName: string, _payload: Any): void { }
+    fireEvent(_eventName: string, _payload: unknown): void { }
 }
 
 legacyPrototype(webglScene, [
@@ -542,7 +603,7 @@ function hasWebGLContext(type: string): boolean {
 // cannot run without the map. The WebGL 2 / WebGL 1 probe goes in the details line:
 // three r163+ asks for WebGL 2 only, and r160 falls back to WebGL 1
 // (LIBRARY_UPGRADES_PLAN.md §4.4).
-function showWebGLUnavailable(error: Any): void {
+function showWebGLUnavailable(error: { message?: string } | null | undefined): void {
     const jQuery = window.jQuery;
     const yesNo = function (ok: boolean) { return ok ? 'available' : 'unavailable'; };
     const details = (error && error.message ? error.message + ' ' : '')
@@ -566,7 +627,7 @@ function showWebGLUnavailable(error: Any): void {
 
 // True when the key event originates from an editable field, so global
 // shortcuts (e.g. spacebar play/pause) don't hijack normal typing.
-function isTypingTarget(target: Any): boolean {
+function isTypingTarget(target: HTMLElement | null): boolean {
     if (!target) {
         return false;
     }
@@ -574,7 +635,7 @@ function isTypingTarget(target: Any): boolean {
     return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
 }
 
-function scroll(this: webglScene, payload: Any): void {
+function scroll(this: webglScene, payload: DragPayload): void {
     if (payload.stopped) return;
 
     if (payload.capture) {
@@ -585,8 +646,8 @@ function scroll(this: webglScene, payload: Any): void {
     if (payload.release) return;
 
     const position = {
-        x: payload.delta.game.x,
-        y: payload.delta.game.y
+        x: (payload.delta as PositionObject).game.x, // a move: drag always sets delta
+        y: (payload.delta as PositionObject).game.y
     };
 
     this.moveCamera(position);
@@ -603,7 +664,7 @@ function animateZoom(this: webglScene): void {
     }
 }
 
-function mouseWheel(this: webglScene, e: Any): void {
+function mouseWheel(this: webglScene, e: Any): void { // the DOM wheel event (legacy DOMMouseScroll detail / mousewheel wheelDelta)
     e = e ? e : window.event;
     const wheelData = e.detail ? e.detail * -1 : e.wheelDelta / 40;
 
@@ -627,7 +688,7 @@ function changeZoom(this: webglScene, zoom: number): void {
     this.zoomTarget = newzoom;
 }
 
-function bindMouseWheelEvent(this: webglScene, element: Any): void {
+function bindMouseWheelEvent(this: webglScene, element: Any): void { // the JQuery object, then its DOM element (reassigned)
     element = element.get(0);
     if (element.addEventListener) {
         element.addEventListener('DOMMouseScroll', mouseWheel.bind(this), false);
@@ -635,22 +696,22 @@ function bindMouseWheelEvent(this: webglScene, element: Any): void {
     }
 }
 
-function getMousePositionInObservedElement(this: webglScene, event: Any): { x: number; y: number } {
+function getMousePositionInObservedElement(this: webglScene, event: BoardInputEvent): { x: number; y: number } {
     if (event.originalEvent.touches) {
         return {
-            x: event.originalEvent.touches[0].pageX - this.element.offset().left,
-            y: event.originalEvent.touches[0].pageY - this.element.offset().top
+            x: (event.originalEvent.touches[0] as Touch).pageX - (this.element.offset() as JQuery.Coordinates).left,
+            y: (event.originalEvent.touches[0] as Touch).pageY - (this.element.offset() as JQuery.Coordinates).top
         };
     }
 
     return {
-        x: event.pageX - this.element.offset().left,
-        y: event.pageY - this.element.offset().top
+        x: event.pageX - (this.element.offset() as JQuery.Coordinates).left, // the canvas container is in the document
+        y: event.pageY - (this.element.offset() as JQuery.Coordinates).top
     };
 }
 
-function getPositionObject(view: Any, game: Any, hex?: Any): Any {
-    const o: Any = {
+function getPositionObject(view: Point, game: Point, hex?: Offset): PositionObject {
+    const o: PositionObject = {
         view: view,
         game: game
     };
@@ -672,7 +733,7 @@ function getPositionObject(view: Any, game: Any, hex?: Any): Any {
  */
 export function installWebglSceneUiEventHandler(target: Window): void {
     if (target.uiEvents) {
-        target.uiEvents.setHandler(function (name, payload: Any) {
+        target.uiEvents.setHandler(function (name, payload: unknown) {
             target.webglScene.customEvent(name, payload);
         });
     }

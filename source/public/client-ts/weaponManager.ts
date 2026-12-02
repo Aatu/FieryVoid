@@ -1186,7 +1186,7 @@ return {
 
         // Check against ANY arc
         for (let i = 0; i < arcs.length; i++) {
-            const arc = arcs[i];
+            const arc = arcs[i] as { start: number; end: number }; // i < length
 
             const start = window.mathlib.addToDirection(arc.start, shooterFacing);
             const end = window.mathlib.addToDirection(arc.end, shooterFacing);
@@ -1528,7 +1528,7 @@ return {
             if (parseInt(loc, 10) === 0) continue; //Primary itself is not a way in
 
             exterior++;
-            let structure = window.shipManager.systems.getSystem(target, target.structures[loc]);
+            let structure = window.shipManager.systems.getSystem(target, target.structures[loc] as number); // for...in key
             if (structure && window.shipManager.systems.isDestroyed(target, structure)) breached++;
         }
 

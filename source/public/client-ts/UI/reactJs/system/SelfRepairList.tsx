@@ -537,7 +537,7 @@ class SelfRepairList extends React.Component<SelfRepairListProps, SelfRepairList
                 } else {
                     const blockLoc = (sys.structureHomeLocation !== undefined && sys.structureHomeLocation !== null) ? sys.structureHomeLocation : sys.location;
                     if (blockLoc != 0) {
-                        const stru = window.shipManager.systems.getStructureSystem(docked, blockLoc);
+                        const stru = window.shipManager.systems.getStructureSystem(docked, blockLoc as number);
                         if (stru && window.shipManager.systems.isDestroyed(docked, stru)) continue;
                     }
                 }
@@ -603,7 +603,7 @@ class SelfRepairList extends React.Component<SelfRepairListProps, SelfRepairList
             //(structureHomeLocation: system may belong to another section's block than the one it is displayed in - Kirishiac orbitals)
             const blockLoc = (sys.structureHomeLocation !== undefined && sys.structureHomeLocation !== null) ? sys.structureHomeLocation : sys.location;
             if ((sys.name != 'structure') && (blockLoc != 0)) {
-                var stru = window.shipManager.systems.getStructureSystem(sys.ship, blockLoc);
+                var stru = window.shipManager.systems.getStructureSystem(sys.ship, blockLoc as number);
                 if (stru && window.shipManager.systems.isDestroyed(sys.ship, stru)) continue;
             }
 

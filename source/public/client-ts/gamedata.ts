@@ -1988,7 +1988,7 @@ return {
                 let shieldCapacityError = "The following ships have directed too much or too little power to their shields:<br>";
 
                 for (let i in shieldGenShips) {
-                    let shieldGenShip = shieldGenShips[i];
+                    let shieldGenShip = shieldGenShips[i] as Ship; // for...in key of the array
                     shieldCapacityError += window.gamedata.shipNameSpan(shieldGenShip, '- ' + shieldGenShip.name) + '<br>';
                 }
                 shieldCapacityError += "<br>You need to change their allocation of shield power.";

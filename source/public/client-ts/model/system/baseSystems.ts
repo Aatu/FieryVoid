@@ -2762,7 +2762,7 @@ export function createBaseSystemsClasses(target: Window) {
         	if (!this.activeEffective || !this.ship) return false; //no merge in effect while deployed
         	//the home block may differ from the display section (structureHomeLocation - Conqueror declutter)
         	let blockLoc = (this.structureHomeLocation !== undefined && this.structureHomeLocation !== null) ? this.structureHomeLocation : this.location;
-        	let block = window.shipManager.systems.getStructureSystem(this.ship, blockLoc);
+        	let block = window.shipManager.systems.getStructureSystem(this.ship, blockLoc as number); // TYPE-ODDITY: structureHomeLocation may be a list (blueprints)
         	if (!block) block = window.shipManager.systems.getStructureSystem(this.ship, 0); //no section structure - block is PRIMARY
         	if (!block || window.shipManager.systems.isDestroyed(this.ship, block)) return false; //block already gone - nothing left to protect
         	let myBoxes = Math.max(0, this.maxhealth - window.damageManager.getDamage(this.ship, this)); //this orbital's contribution to the merged pool

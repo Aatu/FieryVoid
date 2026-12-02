@@ -1565,7 +1565,7 @@ export function createShipIcon(): ShipIconConstructor {
         for (let i = 0; i < arcs.length; i++) {
             let arc = this.showCircularArc(
                 interceptArcRange,
-                arcs[i], //the weapon's real bearing arc, jam critical and all - the linked-fire wedge restricts FIRING, not interception
+                arcs[i] as ArcBounds, //the weapon's real bearing arc, jam critical and all - the linked-fire wedge restricts FIRING, not interception
                 INTERCEPT_ARC_COLOUR,
                 {
                     fillOpacity: INTERCEPT_ARC_FILL_OPACITY,
