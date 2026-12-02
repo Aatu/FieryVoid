@@ -516,7 +516,7 @@ export function createShipManager() {
 
 
     getPrimaryCnC: function getPrimaryCnC(ship: Ship): ShipSystem | undefined {
-        let cncs: Any[] = [];
+        let cncs: ShipSystem[] = [];
 
         for (const system of valuesOf(ship.systems)) {
             if (system.displayName == "C&C") {
@@ -836,7 +836,7 @@ export function createShipManager() {
         if (!struct) return false;
         let maxHealth = struct.maxhealth;
         let totalDamage = 0;
-        let thisDamage: Any = null; // a damage entry from an untyped list (narrowing cannot follow)
+        let thisDamage: DamageEntry | null = null;
         let jumpEntry = false;
         for (const entry of valuesOf(struct.damage)) {
             thisDamage = entry;
@@ -940,7 +940,7 @@ export function createShipManager() {
 
     getStructuresDestroyedThisTurn: function getStructuresDestroyedThisTurn(ship: Ship) {
 
-        let array: Any[] = [];
+        let array: ShipSystem[] = [];
 
         for (let j = 0; j < getSystemArray(ship).length; j++) {
             // Legacy assigns the undeclared `system` (no such global exists, so this throws); see the header.
@@ -966,7 +966,7 @@ export function createShipManager() {
 
     getOuterReactorDestroyedThisTurn: function getOuterReactorDestroyedThisTurn(ship: Ship) {
 
-        let array: Any[] = [];
+        let array: ShipSystem[] = [];
 
         for (let j = 0; j < getSystemArray(ship).length; j++) {
             // Legacy assigns the undeclared `system` (no such global exists, so this throws); see the header.
@@ -1010,7 +1010,7 @@ export function createShipManager() {
     },
 
     isEngineless: function isEngineless(ship: Ship) {
-        let engines: Any[] = [];
+        let engines: ShipSystem[] = [];
         for (const system of valuesOf(ship.systems)) {
             if (system.displayName == "Engine") {
                 engines.push(system);
@@ -1018,7 +1018,7 @@ export function createShipManager() {
         }
 
         for (let i = 0; i < engines.length; i++) {
-            if (engines[i].destroyed == false) {
+            if ((engines[i] as ShipSystem).destroyed == false) { // i < length
                 return false;
             }
         }
@@ -1133,14 +1133,14 @@ export function createShipManager() {
         return 0; //shouldn't get here
     },
 
-    hasWorseInitiveSort: function hasWorseInitiveSort(a: Any, b: Any) {
+    hasWorseInitiveSort: function hasWorseInitiveSort(a: Ship, b: Ship) {
         let hasBetterIni = window.shipManager.hasBetterInitive(a, b);
         if (hasBetterIni) return -1; //reverse
         return 1;
     },
 
     //Only used for Deployment checks to prevent ships deploying on same hex (or now allow for later Deployments) - DK
-    getShipsInSameHex: function getShipsInSameHex(ship: Ship, pos1?: Any) {
+    getShipsInSameHex: function getShipsInSameHex(ship: Ship, pos1?: Offset) {
 
         // Legacy `if (!pos1) var pos1 = ...`: a `var` redeclaring a parameter is the same binding.
         if (!pos1) pos1 = window.shipManager.getShipPosition(ship);
@@ -1225,7 +1225,7 @@ export function createShipManager() {
         return shipsInHex;
     },
 
-    getFighterPosition: function getFighterPosition(pos: Any, angle: Any, zoom: Any) {
+    getFighterPosition: function getFighterPosition(pos: number, angle: number, zoom: number) {
 
         let dir = 0;
         if (pos == 0) {
@@ -1269,7 +1269,7 @@ export function createShipManager() {
         return { x: 0, y: 0 };
     },
 
-    getSpecialAbilitySystem: function getSpecialAbilitySystem(ship: Ship, ability: Any) {
+    getSpecialAbilitySystem: function getSpecialAbilitySystem(ship: Ship, ability: string) {
         for (const system of valuesOf(ship.systems)) {
 
             if (window.shipManager.systems.isDestroyed(ship, system)) continue;
@@ -1287,7 +1287,7 @@ export function createShipManager() {
         return false;
     },
 
-    hasSpecialAbility: function hasSpecialAbility(ship: Ship, ability: Any) {
+    hasSpecialAbility: function hasSpecialAbility(ship: Ship, ability: string) {
         if (window.shipManager.getSpecialAbilitySystem(ship, ability)) return true;
 
         return false;
@@ -1584,7 +1584,7 @@ export function createShipManager() {
     //True if the player still has at least one ship to PLACE this turn — which for a late slot
     //is the turn before it arrives. Anything placing later is excluded; those don't keep the
     //Deployment phase active.
-    hasShipsToDeployThisTurn: function hasShipsToDeployThisTurn(playerid: Any) {
+    hasShipsToDeployThisTurn: function hasShipsToDeployThisTurn(playerid: number) {
         for (const ship of window.gamedata.ships) {
             if (ship.userid !== playerid) continue;
             if (window.shipManager.getTurnPlaced(ship) === window.gamedata.turn) return true;
@@ -1593,7 +1593,7 @@ export function createShipManager() {
     },
 
     //Need abridged version of this to prevent false positive returns from main function when a system is offline e.g. cloaking devices
-    getSpecialAbilityStealth: function getSpecialAbilityStealth(ship: Ship, ability: Any) {
+    getSpecialAbilityStealth: function getSpecialAbilityStealth(ship: Ship, ability: string) {
         for (const system of valuesOf(ship.systems)) {
 
             for (let a in system.specialAbilities) {
@@ -1653,7 +1653,7 @@ export function createShipManager() {
       test - so the forecast matches what the phase advance will actually record.
       Units that have not deployed yet are skipped on top of the server's skips: they are not
       on the board, and their client-side position is whatever their last movement says.*/
-    isDetectedByAnyEnemy: function isDetectedByAnyEnemy(ship: Ship, getDetectionRange: Any) {
+    isDetectedByAnyEnemy: function isDetectedByAnyEnemy(ship: Ship, getDetectionRange: (otherShip: Ship) => number) {
         let blockedHexes = window.gamedata.blockedHexes;
         let shipPos = window.shipManager.getShipPosition(ship);
 

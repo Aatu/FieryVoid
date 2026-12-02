@@ -214,7 +214,7 @@ export function createShipPower() {
 	//anything else would have doActivate black the ship out and then isVortexLockedOffline refuse to
 	//give the power back, for a rule that does not apply to it.
 	getVortexMaintainBlockers: function getVortexMaintainBlockers(ship: Ship) {
-		let blockers: Any[] = [];
+		let blockers: ShipSystem[] = [];
 		if (!ship || !ship.systems) return blockers;
 		if (window.shipManager.power.hasVortexUpkeepDrive(ship)) return blockers;
 
@@ -273,7 +273,7 @@ export function createShipPower() {
 		}
 	},
 
-	setPowerClasses: function setPowerClasses(ship: Ship, system: ShipSystem, systemwindow: Any) {
+	setPowerClasses: function setPowerClasses(ship: Ship, system: ShipSystem, systemwindow: JQuery) {
 		let off = window.shipManager.power.isOffline(ship, system);
 
 		if (window.shipManager.criticals.hasCritical(system, "OutputReducedOneTurn")) {
@@ -530,7 +530,7 @@ export function createShipPower() {
 	},	//endof getPlasmaBatteryShipsNegativePower
 
 
-	getPowerNeedForSection: function getPowerNeedForSection(ship: Ship, loc: Any) {
+	getPowerNeedForSection: function getPowerNeedForSection(ship: Ship, loc: number) {
 		let power = 0;
 
 		for (let i = 0; i < getSystemArray(ship).length; i++) {
@@ -545,7 +545,7 @@ export function createShipPower() {
 	},
 
 	getAllReactors: function getAllReactors(ship: Ship) {
-		let array: Any[] = [];
+		let array: ShipSystem[] = [];
 
 		for (const system of valuesOf(ship.systems)) {
 			if (system.name == "reactor") {
@@ -572,22 +572,21 @@ export function createShipPower() {
 		if (ship.base) {
 			let reactors = window.shipManager.power.getAllReactors(ship);
 
-			output = reactors[0].output;
+			output = (reactors[0] as ShipSystem).output; // TYPE-ODDITY: legacy assumes a base has a reactor (none would throw)
 			//Expert Technician (OFFICERS_PLAN.md Stage 3): the lobby's read-time preview. In game the
 			//server has already raised the post's output; 0 there, and 0 on any reactor but his post.
-			if (window.officers) output += window.officers.reactorBonus(ship, reactors[0]);
+			if (window.officers) output += window.officers.reactorBonus(ship, reactors[0] as ShipSystem);
 
-			for (let i = 0; i < reactors.length; i++) {
-				let reactor = reactors[i];
+			for (const reactor of reactors) {
 				if (!reactor.destroyed) {
-					output += reactors[i].outputMod;
-					if (reactors[i].edfDrain) output -= reactors[i].edfDrain; //see the note in the non-base branch below
-					fixedPower = fixedPower || reactors[i].fixedPower; //assume fixed power if ANY reactor gives fixed power
+					output += reactor.outputMod;
+					if (reactor.edfDrain) output -= reactor.edfDrain; //see the note in the non-base branch below
+					fixedPower = fixedPower || reactor.fixedPower; //assume fixed power if ANY reactor gives fixed power
 
 					if (reactor.criticals.length > 0) {
 						for (let j = 0; j < reactor.criticals.length; j++) {
-							if (reactor.criticals[j].phpclass == "OutputReducedOneTurn") {
-								if (reactor.criticals[j].turn == window.gamedata.turn - 1 || reactor.criticals[j].turn == window.gamedata.turn) {
+							if (itemAt(reactor.criticals, j).phpclass == "OutputReducedOneTurn") {
+								if (itemAt(reactor.criticals, j).turn == window.gamedata.turn - 1 || itemAt(reactor.criticals, j).turn == window.gamedata.turn) {
 									output -= window.shipManager.power.getPowerNeedForSection(ship, reactor.location);
 								}
 							}
@@ -763,7 +762,7 @@ export function createShipPower() {
 				   unconditionally), so the ids are the only thing that was missing.
 				   ⚠️ NEVER read boxes/phpclass/dockTurn off an entry here: the outside-viewer
 				   form has none, which is exactly why it is a separate key. */
-				let dockedIds: Any = null;
+				let dockedIds: number[] | null = null;
 				if (Array.isArray(bay.shipsDocked) && bay.shipsDocked.length > 0) {
 					dockedIds = bay.shipsDocked.map(function (e) { return e.shipId; });
 				} else if (Array.isArray(bay.sharesDockedPowerIds) && bay.sharesDockedPowerIds.length > 0) {
@@ -879,7 +878,7 @@ export function createShipPower() {
 
 
 
-	isOfflineOnTurn: function (ship: Ship, system: ShipSystem, turn: Any) {
+	isOfflineOnTurn: function (ship: Ship, system: ShipSystem, turn: number) {
 		if (window.shipManager.criticals.hasCritical(system, "ForcedOfflineOneTurn")) {
 			return true;
 		}
@@ -922,7 +921,7 @@ export function createShipPower() {
 		return window.shipManager.power.isOfflineOnTurn(ship, system, window.gamedata.turn);
 	},
 
-	setOnline: function setOnline(ship: Ship, system: ShipSystem, skipMessage: Any = false) {
+	setOnline: function setOnline(ship: Ship, system: ShipSystem, skipMessage: boolean = false) {
 		//JumpEngine is a Weapon subclass only so it can declare a hex-targeted vortex
 		//(JUMP_POINTS_PLAN.md section 3.1) - the Vorlon Power Capacitor rule is about weapons and
 		//shields, and 11 Vorlon hulls carry a jump engine. Without this it could not be powered
@@ -972,7 +971,7 @@ export function createShipPower() {
 			if (power.turn != window.gamedata.turn) continue;
 
 			if (power.type == 1) {
-				system.power.splice(i as Any, 1); // a for...in key; splice converts it
+				system.power.splice(i as unknown as number, 1); // a for...in key (a string); splice converts it
 				//				return;
 			}
 		}
@@ -991,7 +990,7 @@ export function createShipPower() {
 		return boost;
 	},
 
-	getBoostOnTurn: function getBoostOnTurn(system: ShipSystem, turn: Any) {
+	getBoostOnTurn: function getBoostOnTurn(system: ShipSystem, turn: number) {
 		let boost = 0;
 		for (const power of valuesOf(system.power)) {
 			if (power.turn != turn) continue;
@@ -1021,7 +1020,7 @@ export function createShipPower() {
 	},
 
 	countTotalEffectiveEW: function countTotalEffectiveEW(ship: Ship) {
-		let scanner: Any[] = [];
+		let scanner: ShipSystem[] = [];
 
 		for (let i = 0; i < getSystemArray(ship).length; i++) {
 			let sys = getSystemAt(ship, i);
@@ -1053,13 +1052,13 @@ export function createShipPower() {
 			} else return -1;
 		});
 
-		let prim = scanner[0];
+		let prim = scanner[0] as ShipSystem; // TYPE-ODDITY: legacy assumes a scanner (none would throw)
 
 		let output = scanner.length * prim.output;
 		let boost = 0;
 
 		for (let i = 0; i < prim.power.length; i++) {
-			let power = prim.power[i];
+			let power = itemAt(prim.power, i);
 
 			if (power.turn != window.gamedata.turn) {
 				continue;
@@ -1163,7 +1162,7 @@ export function createShipPower() {
 			if (power.type == 2) {
 				power.amount--;
 
-				if (power.amount == 0) system.power.splice(i as Any, 1); // a for...in key; splice converts it
+				if (power.amount == 0) system.power.splice(i as unknown as number, 1); // a for...in key (a string); splice converts it
 
 				return;
 			}
@@ -1239,7 +1238,7 @@ export function createShipPower() {
 			if (power.turn != window.gamedata.turn) continue;
 
 			if (power.type == 3) {
-				system.power.splice(i as Any, 1); // a for...in key; splice converts it
+				system.power.splice(i as unknown as number, 1); // a for...in key (a string); splice converts it
 				return;
 			}
 		}
@@ -1367,7 +1366,7 @@ export function createShipPower() {
 	},
 
 	offlineAll: function offlineAll(ship: Ship, system: ShipSystem) {
-		let array: Any[] = [];
+		let array: ShipSystem[] = [];
 
 		for (let i = 0; i < getSystemArray(ship).length; i++) {
 			if (system.name === getSystemAt(ship, i).name) {
@@ -1377,31 +1376,31 @@ export function createShipPower() {
 			}
 		}
 		//OFFICERS_PLAN.md Stage 36: a flight's weapons sit in its craft - every craft's of that name an Expert Electrician may shunt
-		if (ship.flight) array = window.shipManager.power.flightSystemsNamed(ship, system).filter(function (sub: Any) {
+		if (ship.flight) array = window.shipManager.power.flightSystemsNamed(ship, system).filter(function (sub: ShipSystem) {
 			return window.officers && window.officers.mayShunt(ship, sub);
 		});
 
-		for (let i = 0; i < array.length; i++) {
+		for (const sys of array) {
 			if (window.gamedata.gamephase != 1) continue;
 
-			if (window.shipManager.systems.isDestroyed(ship, array[i])) continue;
+			if (window.shipManager.systems.isDestroyed(ship, sys)) continue;
 
 			if (ship.userid != window.gamedata.thisplayer) continue;
 
-			if (window.shipManager.power.isOffline(ship, array[i])) continue;
+			if (window.shipManager.power.isOffline(ship, sys)) continue;
 
 			//Same rule as the single Off button (canOffline): a system with a fire order declared stays
 			//on - the player must cancel the order first.
-			if (window.weaponManager.hasFiringOrder(ship, array[i])) continue;
+			if (window.weaponManager.hasFiringOrder(ship, sys)) continue;
 
-			array[i].power.push({ id: null, shipid: ship.id, systemid: array[i].id, type: 1, turn: window.gamedata.turn, amount: 0 });
+			sys.power.push({ id: null, shipid: ship.id, systemid: sys.id, type: 1, turn: window.gamedata.turn, amount: 0 });
 
 			//Stage 20 - same rule as onOfflineClicked: a deactivated jump drive's abduction is cancelled.
-			if (typeof array[i].getAbductionOrder === 'function' && array[i].getAbductionOrder()) array[i].removeAbductionOrder();
+			if (typeof sys.getAbductionOrder === 'function' && sys.getAbductionOrder()) sys.removeAbductionOrder();
 			//...and a weapon's Meteor Defence declaration is withdrawn.
-			if (array[i].weapon && window.weaponManager.hasMeteorDefence(ship, array[i])) window.weaponManager.removeMeteorDefence(ship, array[i]);
+			if (sys.weapon && window.weaponManager.hasMeteorDefence(ship, sys as Weapon)) window.weaponManager.removeMeteorDefence(ship, sys as Weapon); // sys.weapon checked
 
-			window.shipManager.power.stopOverloading(ship, array[i]);
+			window.shipManager.power.stopOverloading(ship, sys);
 		}
 
 		legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship });
@@ -1409,7 +1408,7 @@ export function createShipPower() {
 
 	//every craft's system named as `system` - a flight's weapons sit in its craft, not in ship.systems (OFFICERS_PLAN.md Stage 36)
 	flightSystemsNamed: function flightSystemsNamed(ship: Ship, system: ShipSystem) {
-		let out: Any[] = [];
+		let out: ShipSystem[] = [];
 		for (const craft of valuesOf(ship.systems)) {
 			if (!craft || !craft.systems) continue;
 			for (let s in craft.systems) {
@@ -1497,7 +1496,7 @@ export function createShipPower() {
 	},
 
 	onlineAll: function onlineAll(ship: Ship, system: ShipSystem) {
-		let array: Any[] = [];
+		let array: ShipSystem[] = [];
 
 		for (let i = 0; i < getSystemArray(ship).length; i++) {
 			if (system.name === getSystemAt(ship, i).name) {
@@ -1508,14 +1507,14 @@ export function createShipPower() {
 		}
 		if (ship.flight) array = window.shipManager.power.flightSystemsNamed(ship, system); //Stage 36: every craft's (a fried one is forced offline - skipped below)
 
-		for (let i = 0; i < array.length; i++) {
+		for (const sys of array) {
 
-			if (window.shipManager.systems.isDestroyed(ship, array[i])) {
+			if (window.shipManager.systems.isDestroyed(ship, sys)) {
 				continue;
-			} else if (window.shipManager.power.isForcedOffline(ship, array[i])) {
+			} else if (window.shipManager.power.isForcedOffline(ship, sys)) {
 				continue; //cooldown crit — cannot be re-enabled by the player
-			} else if (window.shipManager.power.isOffline(ship, array[i])) {
-				window.shipManager.power.setOnline(ship, array[i]);
+			} else if (window.shipManager.power.isOffline(ship, sys)) {
+				window.shipManager.power.setOnline(ship, sys);
 			}
 		}
 

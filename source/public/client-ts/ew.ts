@@ -10,9 +10,17 @@ import type { Ship } from './model/ship';
 import type { EWEntry, FireOrder } from './types/entries';
 import { itemAt, valuesOf } from './model/accessors';
 import type { ShipSystem, Weapon } from './model/shipSystem';
+import type { Offset } from './model/hexagon/Offset';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+
+/** One working EW Detector, as collectEwDetectors lists it: its team, where it projects from, its range. */
+export interface EwDetector {
+    team: number;
+    pos: Offset;
+    range: number;
+}
 
 export function createEw() {
 return {
@@ -169,7 +177,7 @@ return {
     getElintModules: function getElintModules(ship: Ship): ShipSystem[] {
         if (!ship || ship.flight || !ship.systems) return [];
         if (ship._elintModulesOf === ship.systems) return ship._elintModules;
-        let modules: Any[] = [];
+        let modules: ShipSystem[] = [];
         for (const system of valuesOf(ship.systems)) {
             if (system && system.name === 'KirishiacElintModule') modules.push(system);
         }
@@ -412,12 +420,12 @@ return {
         if (!before || !window.savedOrders || typeof window.savedOrders.showNotice !== 'function') return;
         let after = window.ew.getElintShortfalls(ship);
         if (!after) return;
-        let grew: Any[] = [];
+        let grew: EWEntry[] = [];
         after.forEach(function (points: number, entry: EWEntry) {
             if (points > (before.get(entry) || 0)) grew.push(entry);
         });
         if (!grew.length) return;
-        let entry = grew.indexOf(clicked) !== -1 ? clicked : grew[0];
+        let entry = (grew.indexOf(clicked as EWEntry) !== -1 ? clicked : grew[0]) as EWEntry; // grew is non-empty, and holds clicked when chosen
         let lost = after.get(entry);
         let subject = entry.targetid > 0 ? window.gamedata.getShip(entry.targetid) : null;
         let name = subject ? (subject.name || 'that unit') : null;
@@ -921,7 +929,7 @@ return {
         window.webglScene.customEvent("ShipEwChanged", { ship: selected });
     },
 
-    buttonAssignEW: function buttonAssignEW(this: Any, e: Any) {
+    buttonAssignEW: function buttonAssignEW(this: HTMLElement, e: Any) { // Any: the click event, then reused for the jQuery parent
         e = window.$(this).parent(); //legacy re-declared the parameter with var: same variable
         let ship = e.data("ship");
         let entry = e.data("EW");
@@ -997,7 +1005,7 @@ return {
         window.webglScene.customEvent("ShipEwChanged", { ship: ship });
     },
 
-    buttonDeassignEW: function buttonDeassignEW(this: Any, e: Any) {
+    buttonDeassignEW: function buttonDeassignEW(this: HTMLElement, e: Any) { // Any: the click event, then reused for the jQuery parent
         /* Stage 10B RELAXED THIS GATE, and only this far: Initial Orders is unchanged, and the
            Pre-Firing/Firing window opens only for a unit that has actually spent a saved point,
            which is what ew.canDeallocateEwNow answers. It still refuses once the player has
@@ -1194,7 +1202,7 @@ return {
 
 
 
-            let foew: Any; //legacy declared it with var in both branches: one variable
+            let foew: number; //legacy declared it with var in both branches: one variable
             if (window.shipManager.hasSpecialAbility(elint, "ConstrainedEW")) {//Mindrider ships have less efficient ELINT abilities - DK 19.07.24.
                 foew = window.ew.getEWByType("OEW", elint, target) * 0.33;
                 foew = Math.round(foew * 3) / 3;
@@ -1224,7 +1232,7 @@ return {
             if (elint.id === ship.id) continue;
             if (!window.ew.checkInELINTDistance(ship, elint, window.ew.elintRange(elint, 50))) continue; //SDEW only works within 50 hexes (an Expert ELINT Officer's 63) - mirrors EW::getSupportedDEW
 
-            let fdew: Any; //legacy declared it with var in both branches: one variable
+            let fdew: number; //legacy declared it with var in both branches: one variable
             if (window.shipManager.hasSpecialAbility(elint, "ConstrainedEW")) {//Mindrider ships have less efficient ELINT abilities - DK 19.07.24.
                 fdew = window.ew.getEWByType("SDEW", elint, ship) * 0.33;
                 fdew = Math.round(fdew * 3) / 3;
@@ -1257,7 +1265,7 @@ return {
             let blanket = window.ew.hasElintModules(elint) ? window.ew.getElintAreaPointsReaching(elint, ship, 'BDEW') : window.ew.getEWByType("BDEW", elint);
             if (ballistic && window.officers) blanket = window.officers.ballisticBlanket(elint, blanket); //Stage 20: counted in the quarters below
 
-            let fdew: Any; //legacy declared it with var in both branches: one variable
+            let fdew: number; //legacy declared it with var in both branches: one variable
             if (window.shipManager.hasSpecialAbility(elint, "ConstrainedEW")) {//Mindrider ships have less efficient ELINT abilities - DK 19.07.24.
                 fdew = blanket * 0.2;
             } else {
@@ -1286,7 +1294,7 @@ return {
                 if (loSBlocked) continue; //Line of sight blocked to one of the relevant units, skip.
             }
 
-            let fdew: Any; //legacy declared it with var in both branches: one variable
+            let fdew: number; //legacy declared it with var in both branches: one variable
             if (window.shipManager.hasSpecialAbility(elint, "ConstrainedEW")) {//Mindrider ships have less efficient ELINT abilities - DK 19.07.24.
                 fdew = window.ew.getEWByType("DIST", elint, ship) / 4;
             } else {
@@ -1331,12 +1339,12 @@ return {
        the allowance is being read. `range` is the fallback for the lobby, which has no
        effectiveRange (stripForJson is the in-game payload). */
     collectEwDetectors: function collectEwDetectors() {
-        let detectors: Any[] = [];
+        let detectors: EwDetector[] = [];
 
         for (const ship of window.gamedata.ships || []) {
             if (!ship || !ship.systems) continue;
 
-            let systems: Any[] = [];
+            let systems: ShipSystem[] = [];
             for (const system of valuesOf(ship.systems)) {
                 if (system && system.name === 'EWDetector') systems.push(system);
             }
@@ -1359,7 +1367,7 @@ return {
             if (!position) continue;
 
             for (let d = 0; d < systems.length; d++) {
-                let system = systems[d];
+                let system = systems[d] as ShipSystem; // d < length
 
                 if (window.shipManager.systems.isDestroyed(ship, system)) continue;
                 if (window.shipManager.power.isOffline(ship, system)) continue;
@@ -1402,15 +1410,16 @@ return {
     /* How many of `detectors` cover `position` for `team`. Split out from the ship question below
        because the rule asks it TWICE of the same unit - once at Initial Orders and once at the end
        of Movement - and the second position is one only the client holds. */
-    countEwDetectorsCovering: function countEwDetectorsCovering(detectors?: Any, team?: Any, position?: Any) {
+    countEwDetectorsCovering: function countEwDetectorsCovering(detectors?: EwDetector[] | null, team?: number, position?: Offset | null) {
         if (!detectors || detectors.length === 0 || !position) return 0;
 
         team = parseInt(team, 10);
         let count = 0;
 
         for (let i = 0; i < detectors.length; i++) {
-            if (parseInt(detectors[i].team, 10) !== team) continue;
-            if (detectors[i].pos.distanceTo(position) > detectors[i].range) continue;
+            const detector = detectors[i] as EwDetector; // i < length
+            if (parseInt(detector.team, 10) !== team) continue;
+            if (detector.pos.distanceTo(position) > detector.range) continue;
             count++;
         }
 
@@ -1426,7 +1435,7 @@ return {
        is lost"). Nothing declares: this is the same function asked at two different moments, and
        because getShipPosition() follows the plot it answers about where the ship WILL be while the
        player is still dragging, then about where it ended up once the Pre-Firing window opens. */
-    getDetectorAllowance: function getDetectorAllowance(ship: Ship, detectors?: Any): number {
+    getDetectorAllowance: function getDetectorAllowance(ship: Ship, detectors?: EwDetector[] | null): number {
         if (!ship) return 0;
         if (detectors === undefined || detectors === null) detectors = window.ew.collectEwDetectors();
         /* OFFICERS_PLAN.md Stage 3 - an EXPERT SCANNER aboard adds one point ON TOP of the ladder (user
@@ -1500,7 +1509,7 @@ return {
     /* HOW MANY EW POINTS THIS SHIP MAY ACTUALLY HOLD BACK - the ladder, clamped by the pool. This
        is the number the ship window shows and the number the late window budgets to.
        ⚠️ MIRROR PAIR with EW::getSavedEwAllowance (PHP). */
-    getSavedEwAllowance: function getSavedEwAllowance(ship: Ship, detectors?: Any) {
+    getSavedEwAllowance: function getSavedEwAllowance(ship: Ship, detectors?: EwDetector[] | null) {
         let allowance = window.ew.getDetectorAllowance(ship, detectors);
         if (allowance <= 0) return 0;
 

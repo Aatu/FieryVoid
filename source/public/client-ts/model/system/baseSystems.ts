@@ -2583,12 +2583,12 @@ export function createBaseSystemsClasses(target: Window) {
         	   cover is shown instead, by getVortexUpkeepDraw through the reactor balance. */
         	let blockers = window.shipManager.power.getVortexMaintainBlockers(ship);
         	for (let i in blockers) {
-        		let system = blockers[i];
+        		let system = blockers[i] as ShipSystem; // i < length
 
         		//A declared shot and a powered-down mount are incompatible, which is exactly why the
         		//ordinary Off button refuses a weapon that has one (canOffline tests hasFiringOrder). The
         		//player cannot fire this turn anyway, so withdraw the order rather than refuse the toggle.
-        		legacyBareGlobal('weaponManager').removeFiringOrder(ship, system);
+        		legacyBareGlobal('weaponManager').removeFiringOrder(ship, system as Weapon); // any powered system: a non-weapon has no order to remove
         		window.shipManager.power.stopOverloading(ship, system);
         		if (window.shipManager.power.getBoost(system)) window.shipManager.power.unsetBoost(ship, system);
 
