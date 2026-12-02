@@ -1,6 +1,5 @@
 import { defineConfig } from 'vite';
 import path from 'path';
-import { jsxInJs, legacyReact } from './scripts/vite-react.mjs';
 
 // Build for the TypeScript client (TYPESCRIPT_CLIENT_PLAN.md). Separate from vite.config.mjs,
 // which builds the legacy React UI bundle in UMD library mode.
@@ -14,10 +13,10 @@ import { jsxInJs, legacyReact } from './scripts/vite-react.mjs';
 const root = path.resolve(import.meta.dirname, 'source/public/client-ts');
 
 export default defineConfig({
-    // The React UI (Phase 4): the entries import the legacy UIManager, and each React file with a
-    // ported twin in client-ts/UI/reactJs/ is swapped for it (scripts/vite-react.mjs). The legacy
-    // React files still in the bundle are .js with JSX inside.
-    plugins: [jsxInJs(/source\/public\/client\/UI\/reactJs\/.*\.js$/), legacyReact({ redirect: true })],
+    // The React UI (Phase 4) is fully ported since React batch 12: the entries import
+    // client-ts/UI/reactJs/UI.tsx, so no legacy React file (.js with JSX) is in this build, and the
+    // fv:jsx-in-js / fv:legacy-react plugins (scripts/vite-react.mjs) are only used by the legacy
+    // UI.bundle.js build and the tests. reactSwap.test.ts checks that every legacy React file has a twin.
     oxc: { jsx: { runtime: 'automatic' } },
     define: {
         'process.env.NODE_ENV': JSON.stringify('production'),

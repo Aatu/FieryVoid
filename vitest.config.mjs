@@ -4,10 +4,9 @@ import { jsxInJs, legacyReact } from './scripts/vite-react.mjs';
 // Client tests (TYPESCRIPT_CLIENT_PLAN.md section 4). Kept apart from vite.config.mjs so the
 // legacy UI bundle's library-mode build settings don't leak into the test run.
 export default defineConfig({
-    // React comparison tests (Phase 4) import the legacy components (.js with JSX) directly, and
-    // the ported .tsx ones whose still-legacy siblings come from `legacyReact/...`. No redirect:
-    // the legacy side must stay all legacy.
-    plugins: [jsxInJs(/source\/public\/client\/UI\/reactJs\/.*\.js$/), legacyReact({ redirect: false })],
+    // React comparison tests (Phase 4) import the legacy components (.js with JSX) as
+    // `legacyReact/...` or directly; the legacy side stays all legacy.
+    plugins: [jsxInJs(/source\/public\/client\/UI\/reactJs\/.*\.js$/), legacyReact()],
     oxc: { jsx: { runtime: 'automatic' } },
     test: {
         environment: 'jsdom',

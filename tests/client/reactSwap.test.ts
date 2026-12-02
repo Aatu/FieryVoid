@@ -3,6 +3,8 @@
  * build a legacy React file is replaced by its twin in client-ts/UI/reactJs/, found by path alone.
  * - every TS file there twins a legacy file at the same path (a typo would silently never swap in);
  * - no ported file still imports a sibling through `legacyReact/...` once that sibling is ported.
+ * - since React batch 12 (UI.js ported) the TS build compiles no legacy React file: every legacy one
+ *   must have a twin, or a file upstream adds would be silently missing from the TS client.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,6 +21,7 @@ function filesUnder(dir: string): string[] {
 }
 
 const tsFiles = filesUnder(TS_REACT_DIR).filter((f) => /\.tsx?$/.test(f) && !f.endsWith('.d.ts'));
+const legacyFiles = filesUnder(LEGACY_REACT_DIR).filter((f) => f.endsWith('.js') && path.basename(f) !== 'UI.bundle.js');
 
 describe('React swap', () => {
     it('every ported React file twins a legacy one, and is what the build swaps in', () => {
@@ -28,6 +31,12 @@ describe('React swap', () => {
             expect(fs.existsSync(legacy), `${file} has no legacy twin`).toBe(true);
             expect(tsTwin(legacy)).toBe(file);
         }
+    });
+
+    it('every legacy React file has a twin (the TS build has no legacy React fallback)', () => {
+        expect(legacyFiles.length).toBeGreaterThan(60);
+        const missing = legacyFiles.filter((f) => !tsTwin(f)).map((f) => path.relative(LEGACY_REACT_DIR, f));
+        expect(missing, 'legacy React files without a ported twin (port them, then import them from UI.tsx\'s tree)').toEqual([]);
     });
 
     it('no ported file imports an already-ported sibling through legacyReact/', () => {

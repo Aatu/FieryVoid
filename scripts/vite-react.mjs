@@ -3,14 +3,12 @@
 // jsxInJs: FV's legacy React files are .js with JSX inside. Vite 8 reads .js as plain JavaScript,
 // so this compiles their JSX first (it used to live in vite.config.mjs alone).
 //
-// legacyReact: how the TS client swaps ported React components in, one file at a time.
-//   - `legacyReact/<path>` imports the legacy module `client/UI/reactJs/<path>.js`. Ported .tsx
-//     files use it for siblings that are still legacy (types: legacyReact.d.ts).
-//   - With `redirect` on (the TS build), any import that lands on a legacy React file that has a
-//     TS twin (`client-ts/UI/reactJs/<same path>.tsx` / `.ts`, or `<dir>/index.tsx` / `.ts`) loads
-//     the twin instead, so legacy components still in the bundle use the ported ones, and every
-//     module exists once. The twin's existence is the switch: no list to keep.
-//   - The tests leave `redirect` off: there the legacy side must stay all legacy.
+// legacyReact: `legacyReact/<path>` imports the legacy module `client/UI/reactJs/<path>.js`
+// (types: legacyReact.d.ts). The comparison tests use it for the legacy side.
+//   Until React batch 12 it also swapped each legacy React file that had a TS twin
+//   (`client-ts/UI/reactJs/<same path>.tsx` / `.ts`) for the twin inside the TS build, which then
+//   compiled the legacy UI.js; with UI.js ported the TS build has no legacy React file, and that
+//   `redirect` mode and both plugins left vite.client-ts.config.mjs. tsTwin stays for reactSwap.test.ts.
 import { transformWithOxc } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -51,20 +49,15 @@ export function tsTwin(legacyPath) {
     return firstExisting([stem + '.tsx', stem + '.ts']);
 }
 
-export function legacyReact({ redirect }) {
+export function legacyReact() {
     return {
         name: 'fv:legacy-react',
         enforce: 'pre',
-        resolveId(source, importer) {
-            let target;
-            if (source.startsWith(PREFIX)) {
-                target = legacyFile(path.join(LEGACY_REACT_DIR, source.slice(PREFIX.length)));
-                if (!target) this.error(`legacyReact: no legacy React file for '${source}'`);
-            } else if (redirect && source.startsWith('.') && importer && importer.startsWith(LEGACY_REACT_DIR)) {
-                target = legacyFile(path.resolve(path.dirname(importer), source));
-            }
-            if (!target) return null;
-            return (redirect && tsTwin(target)) || target;
+        resolveId(source) {
+            if (!source.startsWith(PREFIX)) return null;
+            const target = legacyFile(path.join(LEGACY_REACT_DIR, source.slice(PREFIX.length)));
+            if (!target) this.error(`legacyReact: no legacy React file for '${source}'`);
+            return target;
         }
     };
 }
