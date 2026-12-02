@@ -14,20 +14,20 @@ import type { ShipSystem } from '../shipSystem';
 import type { Offset } from '../hexagon/Offset';
 
 /** One hop of a Hypergraviton Blaster's transfer queue (the HBT notes' `id:flag` pairs). */
-interface HBlasterTransferHop {
+export interface HBlasterTransferHop {
     shipid: number;
     transferOnStructure: boolean;
 }
 /** The transfer window's preselect (parsed back from the notes) and its callback's answer. */
-interface HBlasterPreselect {
+export interface HBlasterPreselect {
     queue: HBlasterTransferHop[];
     initialOnStructure: boolean;
 }
-interface HBlasterTransferResult extends HBlasterPreselect {
+export interface HBlasterTransferResult extends HBlasterPreselect {
     cancelled?: boolean;
 }
 /** The window's "slot taken" banner (another Blaster on the ship holds the transfer slot). */
-interface HBlasterLockInfo {
+export interface HBlasterLockInfo {
     locked: boolean;
     holderName: string;
 }

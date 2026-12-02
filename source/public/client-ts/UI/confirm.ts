@@ -8,13 +8,14 @@
 
 import { legacyBareGlobal } from '../legacyCompat';
 import type { Ship, ShipBlueprint } from '../model/ship';
-import type { Fighter, ShipSystem } from '../model/shipSystem';
+import type { Fighter, ShipSystem, Weapon } from '../model/shipSystem';
 import { firstElement, firstOf, getFighters, getSystemArray, itemAt, valuesOf } from '../model/accessors';
 import type { ShipLevelRow } from '../types/officers';
 import type { EnhancementOption } from '../types/enhancements';
 import type { LoadFleetOptions } from '../ajaxInterface';
 import type { DockedShipRecord, HangarLaunchOrder, HangarUsageEntry } from '../types/system';
 import type { HangarCapacity } from './shipTooltipFireMenu';
+import type { HBlasterLockInfo, HBlasterPreselect, HBlasterTransferHop, HBlasterTransferResult } from '../model/weapon/gravitic';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -22,6 +23,10 @@ type Any = any;
 type ConfirmSelf = ReturnType<typeof createConfirm>;
 /** A dialog button's click handler (bound with jQuery .on("click")). */
 type ClickHandler = (this: HTMLElement, e: JQuery.TriggeredEvent) => void;
+/** One link of the Hypergraviton Blaster transfer chain (hBlasterTransferList): the pinned initial target, then each locked-in hop. */
+interface HBlasterChainRow { ship: Ship; isInitial?: boolean; transferOnStructure: boolean }
+/** One intercept-shot row of the hyperplasma intercept dialog (hyperplasmaIntercept). */
+type HpcShotRow = Record<'row' | 'input' | 'label' | 'pct' | 'remove', JQuery<HTMLElement>>;
 /** One ship row of a Docking Bay launch / recover section (bayShipBayProblem's `checks`): recover rows add `ship`, launch rows `shipId`. */
 interface BayShipCheck {
     bay: ShipSystem;
@@ -93,7 +98,7 @@ return {
 
     whtml: '<div class="confirm"><div class="ui"><div class="confirmok"></div><div class="confirmcancel"></div></div></div>',
 
-    showConfirmOkCancel: function showConfirmOkCancel(message: Any, okcb: Any, cancelcb: Any) { },
+    showConfirmOkCancel: function showConfirmOkCancel(message: unknown, okcb: unknown, cancelcb: unknown) { }, // an empty stub nothing calls
 
     getMissileOptions: function getMissileOptions(ship: ShipBlueprint) {
         let returnArray = new Array();
@@ -149,7 +154,7 @@ return {
         }
     },
 
-    getMaxAmmoFit: function (ship: Ship, currentID: Any) {
+    getMaxAmmoFit: function (ship: Ship, currentID: string) {
         let baseShip = window.gamedata.getShipByType(window.$(".confirmok").data("shipclass") || ship.phpclass);
         if (!baseShip) baseShip = ship;
 
@@ -205,7 +210,7 @@ return {
     //        return true;
     //    },
 
-    doOnPlusMissile: function doOnPlusMissile(this: HTMLElement, e: Any) {
+    doOnPlusMissile: function doOnPlusMissile(this: HTMLElement, e: JQuery.TriggeredEvent) {
         e.stopPropagation();
 
         let button = window.$(this);
@@ -230,7 +235,7 @@ return {
         }
     },
 
-    doOnMinusMissile: function doOnMinusMissile(this: HTMLElement, e: Any) {
+    doOnMinusMissile: function doOnMinusMissile(this: HTMLElement, e: JQuery.TriggeredEvent) {
         e.stopPropagation();
 
         let button = window.$(this);
@@ -316,10 +321,10 @@ return {
        plus his per-craft part (officers.flightCost, the one rule; perCraftExtra and standardFlight were
        worked out when the row was built). gamelobby.js's doBuyShip / doCopyShip / doEditShip read rows
        back through this too, so the dialog and the fleet can never charge differently. */
-    enhRowCost: function enhRowCost(target: JQuery<HTMLElement>, flightSize: Any) {
+    enhRowCost: function enhRowCost(target: JQuery<HTMLElement>, flightSize: number | string) {
         if ((window.confirm as unknown as ConfirmSelf).isCraftCountedRow(target)) return target.data("enhCost") || 0; //bought craft by craft (the Ramming Prow)
         if (window.lobbyEnhancements && window.lobbyEnhancements.isOrdnance(target.data("enhID"))) flightSize = (window.confirm as unknown as ConfirmSelf).ordnanceSize(flightSize); //never for a prowed craft
-        if (!window.officers) return (target.data("enhCost") || 0) * flightSize;
+        if (!window.officers) return (target.data("enhCost") || 0) * (flightSize as number); // TYPE-ODDITY: gamelobby passes the size cell's text (JS coerces it)
         if ((window.confirm as unknown as ConfirmSelf).isFreeExpert(target)) return 0; //OFFICERS_PLAN.md Stage 25: the expert an Expert Political Officer brings
         if ((window.confirm as unknown as ConfirmSelf).isFreeQuartermasterRow(target)) return 0; //Stage 30: an Expert Quartermaster's free Improved Reactor or Jump Accelerator
         return window.officers.flightCost(target.data("enhID"), target.data("count"), target.data("enhCost"),
@@ -413,7 +418,7 @@ return {
     /* The most one enhancement row's spinner may take: its limit - and for Expert Pilots, an officer bought as a count
        (OFFICERS_PLAN.md Stage 18), never more than the flight size this dialog shows (officers.rowMax). The + button, the
        typed box and the wheel all ask here; clampEnhRowsToSize takes the extra off when the size goes down. */
-    enhRowMax: function enhRowMax(target: JQuery<HTMLElement>, taken?: Any) {
+    enhRowMax: function enhRowMax(target: JQuery<HTMLElement>, taken?: number) {
         let max = target.data("max");
         //OFFICERS_PLAN.md Stage 29: an Expert Ballistic Officer bought in this dialog - an ordnance row's limit is his enlarged magazine's
         if (window.officers && /^(AMMO_|MINE_)/.test(String(target.data("enhID")))
@@ -487,7 +492,7 @@ return {
     },
 
     //how many of `size` craft take the flight's ballistic ordnance - all but those with a Ramming Prow (lobbyEnhancements.ordnanceCraft)
-    ordnanceSize: function ordnanceSize(size: Any) {
+    ordnanceSize: function ordnanceSize<T extends number | string>(size: T): T | number {
         let prows = (window.confirm as unknown as ConfirmSelf).dialogProws();
         if (!prows || !window.lobbyEnhancements) return size;
         return window.lobbyEnhancements.ordnanceCraft(size, prows);
@@ -500,7 +505,7 @@ return {
        and hidden; fewer prows or a bigger flight give them back, empty. Run with every total, before the sums. The gun rounds
        (EXT_AMMO) are direct fire and stay. */
     RAM_PROW_ORDNANCE_NOTE: 'Every craft has a Ramming Prow: this flight carries no missiles or other ballistic ordnance.',
-    ramProwOrdnanceNote: function ramProwOrdnanceNote(carriers: Any) {
+    ramProwOrdnanceNote: function ramProwOrdnanceNote(carriers: number) {
         return 'Ramming Prows fitted: missiles and ordnance are bought for the ' + carriers + ' craft without one.';
     },
     applyRamProwOrdnance: function applyRamProwOrdnance() {
@@ -610,7 +615,7 @@ return {
         (window.confirm as unknown as ConfirmSelf).paintBuySummary(baseCost, 1);
     },
 
-    increaseFlightSize: function increaseFlightSize(e: Any) {
+    increaseFlightSize: function increaseFlightSize(e: JQuery.TriggeredEvent) {
         e.stopPropagation();
 
         let flightSize = window.$(".fighterAmount");
@@ -628,7 +633,7 @@ return {
         (window.confirm as unknown as ConfirmSelf).getTotalCost();
     },
 
-    decreaseFlightSize: function decreaseFlightSize(e: Any) {
+    decreaseFlightSize: function decreaseFlightSize(e: JQuery.TriggeredEvent) {
         e.stopPropagation();
 
         let flightSize = window.$(".fighterAmount");
@@ -645,7 +650,7 @@ return {
 
 
 
-    doOnPlusEnhancement: function (e: Any) {
+    doOnPlusEnhancement: function (e: JQuery.TriggeredEvent) {
         e.stopPropagation();
 
         let button = window.$(this);
@@ -688,7 +693,7 @@ return {
         }
     },
 
-    doOnMinusEnhancement: function (e: Any) {
+    doOnMinusEnhancement: function (e: JQuery.TriggeredEvent) {
         e.stopPropagation();
 
         let button = window.$(this);
@@ -738,7 +743,7 @@ return {
       from its own copy of the list, so a doctored payload cannot name an arbitrary class.
 
       Returns true if it took over the item, false if this is an ordinary counted enhancement.*/
-    applyEnhancementChoiceWidget: function applyEnhancementChoiceWidget(item: JQuery<HTMLElement>, enhancement: Any) {
+    applyEnhancementChoiceWidget: function applyEnhancementChoiceWidget(item: JQuery<HTMLElement>, enhancement: EnhancementOption) {
         let choices = enhancement[7];
         if (!Array.isArray(choices) || choices.length < 2) return false;
 
@@ -759,7 +764,7 @@ return {
 
         let select = window.$('<select class="enhChoiceSelect"></select>');
         for (let j = 0; j < choices.length; j++) {
-            let label = choices[j][1];
+            let label = (choices[j] as [string, string])[1]; // TYPE-ODDITY: a plain-number choice has no label (undefined)
             if (prices && j > 0) label += ' (' + (window.confirm as unknown as ConfirmSelf).formatBuyPts(prices[j]) + ')'; //"Front & Sides (47 pts)"
             window.$('<option></option>').attr("value", j).text(label).appendTo(select);
         }
@@ -816,7 +821,7 @@ return {
     },
 
     /*Show a LEVEL in the box, as the quantity that level buys.*/
-    enhShowLevel: function enhShowLevel($el: JQuery<HTMLElement>, level: Any) {
+    enhShowLevel: function enhShowLevel($el: JQuery<HTMLElement>, level: number) {
         $el.text(level * (window.confirm as unknown as ConfirmSelf).enhStepOf($el));
     },
 
@@ -839,7 +844,7 @@ return {
       drift. It is the old "(...)" name suffix, moved under the name: a stepped enhancement is
       described in the quantity its spinner shows, and an ammunition row in rounds rather than
       "levels" (isAmmo - its limit is how many fit the magazine). Otherwise the wording is as it was.*/
-    enhancementPriceNote: function enhancementPriceNote(enhLimit: Any, enhPrice: Any, enhPriceStep: Any, enhStep: Any, isAmmo?: Any) {
+    enhancementPriceNote: function enhancementPriceNote(enhLimit: number, enhPrice: number, enhPriceStep: number, enhStep: number, isAmmo?: boolean) {
         let out = '';
         if (enhStep > 1) {
             if (enhLimit > 1) out += 'up to ' + (enhLimit * enhStep) + ' capacity, ';
@@ -856,9 +861,9 @@ return {
     },
 
     // Helper function to select all text on focus
-    selectAllTextOnFocus: function () {
+    selectAllTextOnFocus: function (this: HTMLElement) {
         let range = document.createRange();
-        range.selectNodeContents(this as Any);
+        range.selectNodeContents(this);
         let sel = window.getSelection();
         sel!.removeAllRanges();
         sel!.addRange(range);
@@ -866,7 +871,7 @@ return {
 
 
     // Helper function to handle input changes
-    handleInputChange: function handleInputChange(this: HTMLElement, e: Any) {
+    handleInputChange: function handleInputChange(this: HTMLElement, e: JQuery.TriggeredEvent) {
         let value = (window.confirm as unknown as ConfirmSelf).enhLevelShown(window.$(this)); //in LEVELS; identical to parseInt(text) unless stepped
 
         // Get the min and max limits
@@ -894,7 +899,7 @@ return {
         // Move the cursor to the end
         let range = document.createRange();
         let sel = window.getSelection();
-        range.selectNodeContents(this as Any);
+        range.selectNodeContents(this);
         range.collapse(false); // Move to end
         sel!.removeAllRanges();
         sel!.addRange(range);
@@ -917,7 +922,7 @@ return {
 
 
     // Helper function to prevent non-numeric input
-    preventNonNumericInput: function preventNonNumericInput(e: Any) {
+    preventNonNumericInput: function preventNonNumericInput(e: JQuery.KeyDownEvent) {
         // Allow only numbers, backspace, delete, arrows, and enter - and Tab / Escape, or the
         // keyboard could neither leave the box nor close the dialog from it.
         if (
@@ -930,9 +935,9 @@ return {
     },
 
     // Helper function to handle mouse wheel changes
-    handleMouseWheel: function handleMouseWheel(this: HTMLElement, e: Any) {
+    handleMouseWheel: function handleMouseWheel(this: HTMLElement, e: JQuery.TriggeredEvent) {
         e.preventDefault();
-        let increment = (e.originalEvent.deltaY < 0) ? 1 : -1;
+        let increment = ((e.originalEvent as WheelEvent).deltaY < 0) ? 1 : -1;
         let value = (window.confirm as unknown as ConfirmSelf).enhLevelShown(window.$(this)); //in LEVELS - min/max and the cost maths both are
 
         // Get the min and max limits
@@ -960,14 +965,14 @@ return {
         window.$(this).trigger('input'); // Simulate an input change
     },
 
-    handleMouseWheelFighter: function handleMouseWheelFighter(this: HTMLElement, e: Any) {
+    handleMouseWheelFighter: function handleMouseWheelFighter(this: HTMLElement, e: JQuery.TriggeredEvent) {
         e.preventDefault();
         e.stopPropagation();
 
         let $elem = window.$(this);
         let current = parseInt($elem.text()) || 0;
         let max = $elem.data("maxSize"); //(window.confirm as unknown as ConfirmSelf).addBuyFlightSizeRow
-        let direction = (e.originalEvent.deltaY < 0) ? 'up' : 'down';
+        let direction = ((e.originalEvent as WheelEvent).deltaY < 0) ? 'up' : 'down';
 
         if (direction === 'up') {
             if (current < max) {
@@ -991,7 +996,7 @@ return {
         (window.confirm as unknown as ConfirmSelf).getTotalCost();
     },
 
-    handleMouseWheelMissile: function (e: Any) {
+    handleMouseWheelMissile: function (e: JQuery.TriggeredEvent) {
         e.preventDefault();
         e.stopPropagation();
 
@@ -999,7 +1004,7 @@ return {
         let current = $amt.data('value');
         let min = $amt.data('min');
         let max = $amt.data('max');
-        let dir = (e.originalEvent.deltaY < 0) ? +1 : -1;
+        let dir = ((e.originalEvent as WheelEvent).deltaY < 0) ? +1 : -1;
 
         // adjust by 1 missile per wheel‑click
         current = current + dir;
@@ -1024,7 +1029,7 @@ return {
     },
 
     // Helper function to handle input changes (edit mode)
-    handleInputChangeEdit: function handleInputChangeEdit(this: HTMLElement, e: Any) {
+    handleInputChangeEdit: function handleInputChangeEdit(this: HTMLElement, e: JQuery.TriggeredEvent) {
         let value = (window.confirm as unknown as ConfirmSelf).enhLevelShown(window.$(this)); //in LEVELS; identical to parseInt(text) unless stepped
         let oldCount = window.$(this).data('count');
 
@@ -1053,7 +1058,7 @@ return {
         // Move cursor to end
         let range = document.createRange();
         let sel = window.getSelection();
-        range.selectNodeContents(this as Any);
+        range.selectNodeContents(this);
         range.collapse(false);
         sel!.removeAllRanges();
         sel!.addRange(range);
@@ -1227,7 +1232,7 @@ return {
        its .shpenh<index> class, which is all (window.confirm as unknown as ConfirmSelf).getTotalCost and gamelobby.js read back by. */
     BUY_SIZE_RANK: { 'LIGHT AMMO': 1, 'MEDIUM AMMO': 2, 'HEAVY AMMO': 3 } as Record<string, number>,
 
-    buyRowSortKey: function buyRowSortKey(enhName: Any) {
+    buyRowSortKey: function buyRowSortKey(enhName: string) {
         let name = String(enhName);
         let tag = (window.confirm as unknown as ConfirmSelf).BUY_AMMO_TAG.exec(name);
         if (!tag) return { rank: 0, name: name };
@@ -1235,7 +1240,7 @@ return {
         return { rank: (window.confirm as unknown as ConfirmSelf).BUY_SIZE_RANK[(tag[1] as string).toUpperCase()] || 0, name: rest };
     },
 
-    compareBuyRowNames: function compareBuyRowNames(nameA: Any, nameB: Any) {
+    compareBuyRowNames: function compareBuyRowNames(nameA: string, nameB: string) {
         let a = (window.confirm as unknown as ConfirmSelf).buyRowSortKey(nameA), b = (window.confirm as unknown as ConfirmSelf).buyRowSortKey(nameB);
         if (a.rank !== b.rank) return a.rank - b.rank;
         return a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
@@ -1250,14 +1255,14 @@ return {
         });
     },
 
-    escapeBuyText: function escapeBuyText(value?: Any) {
+    escapeBuyText: function escapeBuyText(value?: unknown) {
         return String(value === undefined || value === null ? '' : value)
             .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     },
 
     //"25 pts"; "0.5 pts" (MINE_DMG is priced in halves); a real minus sign on a saving ("−15 pts").
-    formatBuyPts: function formatBuyPts(value: Any) {
+    formatBuyPts: function formatBuyPts(value: number | string | undefined) {
         let n = Math.round((Number(value) || 0) * 100) / 100;
         return (n < 0 ? '−' + Math.abs(n) : String(n)) + ' pts';
     },
@@ -1265,7 +1270,7 @@ return {
     /* The window, empty: head, body (unit block, Base Hull line, the sections) and foot (totals
        over the buttons). opts: title, okLabel, bulk - the bulk dialog shows a Per Unit figure
        beside its total. Cancel, the close box and Escape all just remove it, as Cancel always did. */
-    buyDialogShell: function buyDialogShell(ship: ShipBlueprint, opts: Any) {
+    buyDialogShell: function buyDialogShell(ship: ShipBlueprint, opts: { title: string; okLabel: string; bulk?: boolean }) {
         let esc = (window.confirm as unknown as ConfirmSelf).escapeBuyText;
 
         let sub = [esc(ship.shipClass)];
@@ -1359,7 +1364,7 @@ return {
 
         //The "?" after a row's name (addBuyHelp): one help window open at a time; a click anywhere
         //else in the dialog closes it, as on the Create Game page's Scenario cards.
-        e.on("click", ".buyHelp", function (this: Any) {
+        e.on("click", ".buyHelp", function (this: HTMLElement) {
             let wasOpen = this.getAttribute("aria-expanded") === "true";
             (window.confirm as unknown as ConfirmSelf).closeBuyHelp(e);
             if (!wasOpen) (window.confirm as unknown as ConfirmSelf).openBuyHelp(this);
@@ -1375,7 +1380,7 @@ return {
 
         //Any number open at once - this is not a tab switch, just a way to fold away what is not
         //being changed.
-        e.on("click", ".buySectionHead", function (this: Any) {
+        e.on("click", ".buySectionHead", function (this: HTMLElement) {
             let section = window.$(this).closest(".buySection");
             (window.confirm as unknown as ConfirmSelf).setBuySectionOpen(section, window.$(this).attr("aria-expanded") !== "true");
         });
@@ -1396,7 +1401,7 @@ return {
        spinner (user, 2026-09-26), so the spinners and dropdowns keep one right edge down the whole
        window. The value box keeps the .selectAmount class every spinner handler and gamelobby.js
        reader looks for. */
-    buyRow: function buyRow(nameHtml: Any, noteHtml?: string) {
+    buyRow: function buyRow(nameHtml: string, noteHtml?: string) {
         return window.$('<div class="buyRow">'
             + '<span class="selectText">'
             + '<span class="buyRowName">' + nameHtml + '</span>'
@@ -1435,16 +1440,16 @@ return {
             .appendTo(item.closest(".buyDialogSections"));
     },
 
-    openBuyHelp: function openBuyHelp(button: Any) {
+    openBuyHelp: function openBuyHelp(button: HTMLElement) {
         button.setAttribute("aria-expanded", "true");
-        document.getElementById((button.getAttribute("aria-controls")) as Any)!.hidden = false;
+        document.getElementById((button.getAttribute("aria-controls")) as string)!.hidden = false; // the button's own bubble (addBuyHelp)
         (window.confirm as unknown as ConfirmSelf).positionBuyHelp(button);
     },
 
     closeBuyHelp: function closeBuyHelp(e: JQuery<HTMLElement>) {
         window.$('.buyHelp[aria-expanded="true"]', e).each(function () {
             this.setAttribute("aria-expanded", "false");
-            document.getElementById((this.getAttribute("aria-controls")) as Any)!.hidden = true;
+            document.getElementById((this.getAttribute("aria-controls")) as string)!.hidden = true;
         });
     },
 
@@ -1454,17 +1459,17 @@ return {
        Officers section, whose lines are the longest, is the last one. Either way the body then
        scrolls just enough to show it all, if it can. Offsets are from .buyDialogSections, the
        window's parent, which scrolls with the rows. */
-    positionBuyHelp: function positionBuyHelp(button: Any) {
-        let bubble: Any = document.getElementById(button.getAttribute("aria-controls"));
-        let box = bubble.parentNode.getBoundingClientRect();
-        let row = button.closest(".buyRow").getBoundingClientRect();
-        let glyph = button.querySelector("[aria-hidden]").getBoundingClientRect();
+    positionBuyHelp: function positionBuyHelp(button: HTMLElement) {
+        let bubble = document.getElementById(button.getAttribute("aria-controls") as string) as HTMLElement; // the button's own bubble (addBuyHelp)
+        let box = (bubble.parentNode as HTMLElement).getBoundingClientRect();
+        let row = (button.closest(".buyRow") as HTMLElement).getBoundingClientRect();
+        let glyph = (button.querySelector("[aria-hidden]") as HTMLElement).getBoundingClientRect();
         let centre = glyph.left + glyph.width / 2 - box.left;
         let minLeft = row.left - box.left;
         let maxLeft = Math.max(minLeft, row.right - box.left - bubble.offsetWidth);
         let left = Math.min(Math.max(minLeft, centre - 16), maxLeft);
 
-        let body = button.closest(".buyDialogBody").getBoundingClientRect();
+        let body = (button.closest(".buyDialogBody") as HTMLElement).getBoundingClientRect();
         let roomBelow = body.bottom - glyph.bottom - 9;
         let roomAbove = glyph.top - body.top - 9;
         let above = bubble.offsetHeight > roomBelow && roomAbove > roomBelow;
@@ -1494,7 +1499,7 @@ return {
     },
 
     //Set with .val(), never concatenated in: a player-typed name is not markup.
-    addBuyNameRow: function addBuyNameRow(e: JQuery<HTMLElement>, name: Any) {
+    addBuyNameRow: function addBuyNameRow(e: JQuery<HTMLElement>, name: string) {
         window.$('<div class="buyNameRow">'
             + '<label class="buyFieldLabel" for="buyShipName">Enter Name</label>'
             + '<input type="text" id="buyShipName" name="shipname" autocomplete="off" spellcheck="false">'
@@ -1554,9 +1559,9 @@ return {
             ev.stopPropagation();
             set(current() - 1);
         });
-        input.on("wheel", function (ev: Any) {
+        input.on("wheel", function (ev) {
             ev.preventDefault();
-            set(current() + ((ev.originalEvent.deltaY < 0) ? 1 : -1));
+            set(current() + (((ev.originalEvent as WheelEvent).deltaY < 0) ? 1 : -1));
         });
         //Digits only while typing; an emptied box is left alone until the player moves on.
         input.on("input", function () {
@@ -1573,7 +1578,7 @@ return {
 
     /* The bare hull the totals are priced from. It rides on the dialog's own total as
        data("baseCost") - getTotalCost used to fish it off a hidden page template instead. */
-    setBuyBase: function setBuyBase(e: JQuery<HTMLElement>, ship: ShipBlueprint, baseCost: Any, perUnit?: boolean) {
+    setBuyBase: function setBuyBase(e: JQuery<HTMLElement>, ship: ShipBlueprint, baseCost: number, perUnit?: boolean) {
         window.$(".buyDialogBase", e).data("shipClass", ship.shipClass).data("perUnit", Boolean(perUnit));
 
         let total = window.$(".totalUnitCostAmount", e);
@@ -1588,7 +1593,7 @@ return {
        the count the unit already carries (an edit or a copy) rather than from zero; `onInput` is the
        typing handler - the edit one adjusts by the DELTA from that seeded count, the buy one
        recomputes from zero. */
-    addBuyEnhancementRows: function addBuyEnhancementRows(e: JQuery<HTMLElement>, ship: ShipBlueprint, seed: boolean, onInput: Any) {
+    addBuyEnhancementRows: function addBuyEnhancementRows(e: JQuery<HTMLElement>, ship: ShipBlueprint, seed: boolean, onInput: (this: HTMLElement, e: JQuery.TriggeredEvent) => void) {
         //OFFICERS_PLAN.md Stage 33: a blueprint's Expert Evangelist priced off the fleet it is about to join (his static price is 0)
         if (window.officers && typeof window.officers.priceBlueprint === 'function') window.officers.priceBlueprint(ship);
         //Listed alphabetically within each section (buyRowOrder); i is still the option's own index.
@@ -1816,13 +1821,13 @@ return {
         });
         chips.prop("hidden", false);
 
-        chips.on("click", ".buyChip", function (this: Any) {
+        chips.on("click", ".buyChip", function (this: HTMLElement) {
             (window.confirm as unknown as ConfirmSelf).pickBuyChip(e, used, this.getAttribute("data-section")); //null for All
         });
     },
 
     //Show only the section `key` (null = all of them); a picked section is shown open.
-    pickBuyChip: function pickBuyChip(e: JQuery<HTMLElement>, used: JQuery<HTMLElement>, key?: Any) {
+    pickBuyChip: function pickBuyChip(e: JQuery<HTMLElement>, used: JQuery<HTMLElement>, key?: string | null) {
         window.$(".buyChip", e).each(function () {
             let picked = key ? this.getAttribute("data-section") === key : this.getAttribute("data-chip") === "all";
             this.setAttribute("aria-pressed", picked ? "true" : "false");
@@ -2034,7 +2039,7 @@ return {
     },
 
     /* A new ship or flight, off the Store. */
-    showShipBuy: function showShipBuy(ship: Ship, callback: Any) {
+    showShipBuy: function showShipBuy(ship: Ship, callback: ClickHandler) {
         let unit = ship.flight ? 'Flight' : 'Ship';
         //"Buy G'Quan Heavy Cruiser" (user, 2026-09-26) - the head names the class, the button the act.
         let e = (window.confirm as unknown as ConfirmSelf).buyDialogShell(ship, {
@@ -2069,7 +2074,7 @@ return {
 
     /* A bought ship or flight re-opened: to EDIT it (gamedata.doEditShip), or with mode 'copy' to
        buy a COPY of it starting from its fit (gamedata.doCopyShip). */
-    showShipEdit: function showShipEdit(ship: ShipBlueprint, callback: Any, mode?: string) { // mode: undefined from editShip
+    showShipEdit: function showShipEdit(ship: ShipBlueprint, callback: ClickHandler, mode?: string) { // mode: undefined from editShip
         let unit = ship.flight ? 'Flight' : 'Ship';
         let copy = (mode === 'copy');
         let e = (window.confirm as unknown as ConfirmSelf).buyDialogShell(ship, {
@@ -2112,7 +2117,7 @@ return {
        copy is re-opened exactly as an edit is. Deliberately not a second showBulkEdit copy - the
        two would have to be kept in step over the quantity field, every enhancement widget and the
        cost plumbing. */
-    showBuyBulk: function showBuyBulk(ship: ShipBlueprint, callback: Any, existing?: boolean, mode?: string) {
+    showBuyBulk: function showBuyBulk<Snapshot>(ship: ShipBlueprint, callback: (results: { quantity: number }, shipclass: string, ship: ShipBlueprint | undefined, originalShipData: Snapshot) => void, existing?: boolean, mode?: string) { // Snapshot: snapshotShip's result, as the caller types it (naming it here would make createConfirm's type circular)
         let copy = (mode === 'copy');
         let e = (window.confirm as unknown as ConfirmSelf).buyDialogShell(ship, {
             bulk: true,
@@ -2754,7 +2759,7 @@ return {
        change, so its stepper stops there too), "+ Add another intercept shot" is live while a die is unspent,
        and a new row starts on one die. Each row prices itself ("-45%"); the footer counts what is left.
        callback receives the dice of each row with any, in order - [9, 5, 3]. Green, as .hpcConfirm. */
-    hyperplasmaIntercept: function hyperplasmaIntercept(shipName?: string, pool?: Any, callback?: Any) {
+    hyperplasmaIntercept: function hyperplasmaIntercept(shipName: string, pool: number, callback: (dice: number[]) => void) {
         pool = Math.max(0, parseInt(pool, 10) || 0);
         if (pool <= 0) return;
 
@@ -2769,9 +2774,9 @@ return {
         let addLink = window.$('<span class="hpcAddShot">+ Add another intercept shot</span>').appendTo(footer);
         let leftReadout = window.$('<span class="hpcLeft"></span>').appendTo(footer);
 
-        let rows: Any[] = []; //{ row, input, label, pct, remove }
+        let rows: HpcShotRow[] = [];
 
-        let readDice = function (input: Any) {
+        let readDice = function (input: JQuery<HTMLElement>) {
             let v = parseInt(input.val(), 10);
             return (isNaN(v) || v < 0) ? 0 : v;
         };
@@ -2781,7 +2786,7 @@ return {
 
         /* Only the row being edited is ever clamped - against what the OTHERS hold - so typing into one row can
            never pull another down under the player. A box just emptied is left alone until the player leaves it. */
-        let clampRow = function (r: Any, commit: boolean) {
+        let clampRow = function (r: HpcShotRow, commit: boolean) {
             let room = Math.max(0, pool - (total() - readDice(r.input)));
             let raw = r.input.val();
             if (raw === '') {
@@ -2822,7 +2827,7 @@ return {
             window.$('<span class="multi-value-max hpcUnit">dice</span>').appendTo(inputWrapper);
             let remove = window.$('<span class="hpcRemoveShot" title="Remove this intercept shot">&#10005;</span>').appendTo(inputWrapper);
 
-            let entry: Any = { row: row, input: input, label: label, pct: pct, remove: remove };
+            let entry: HpcShotRow = { row: row, input: input, label: label, pct: pct, remove: remove };
             rows.push(entry);
 
             input.on("input keyup", function () { clampRow(entry, false); refresh(); })
@@ -2849,7 +2854,7 @@ return {
 
         window.$(".confirmok", e).on("click", function () {
             //Re-held in order, so whatever state the boxes were left in, the shots never add up past the pool.
-            let dice: Any[] = [];
+            let dice: number[] = [];
             let left = pool;
             rows.forEach(function (r) {
                 let d = Math.min(readDice(r.input), left);
@@ -2864,7 +2869,7 @@ return {
         window.$(".confirmcancel", e).on("click", function () { window.$(".confirm").remove(); });
 
         e.appendTo("body").fadeIn(250);
-        rows[0].input.trigger("focus").trigger("select");
+        (rows[0] as HpcShotRow).input.trigger("focus").trigger("select"); // the first row is added above (addRow)
     },
 
     // === LCV Rails (DockingCollar) — whole-ship dock/launch dialogs ===
@@ -4482,9 +4487,9 @@ return {
     // callback receives { sizes: [n, ...] } — one entry per flight to spawn. In auto
     // mode that's a single [total] (server does the split); in manual mode it's the
     // player's per-flight list. weaponManager builds the fire order(s) from it.
-    shadowFighterBomb: function shadowFighterBomb(carrier: Ship, pool?: Any, cap?: Any, chunk?: Any, callback?: Any) {
+    shadowFighterBomb: function shadowFighterBomb(carrier: Ship, pool: number, cap: number, chunk: number | null, callback: (result: { sizes: number[] }) => void) {
         // Back-compat: older callers pass (carrier, pool, cap, callback) with no chunk.
-        if (typeof chunk === 'function') { callback = chunk; chunk = null; }
+        if (typeof chunk === 'function') { callback = chunk; chunk = null; } // TYPE-ODDITY: no caller passes a function here any more (weaponManager passes all five)
         pool  = Math.max(0, parseInt(pool, 10) || 0);
         cap   = Math.max(1, parseInt(cap, 10) || 9);
         // Auto-split chunk (preferred flight size). Defaults to the cap (old behaviour)
@@ -4547,7 +4552,7 @@ return {
         function canAddFlight() {
             return manualInputs.length < pool && manualTotal() < pool;
         }
-        function renumberRows(this: Any) {
+        function renumberRows() {
             flightRowsHolder.find('.bombFlightLabel').each(function (idx) {
                 window.$(this).text('Flight ' + (idx + 1));
             });
@@ -4603,7 +4608,7 @@ return {
                 .css('color', over ? '#FF8080' : '');
             refreshAddState();
         }
-        manualSection.on("input change keyup", ".bombFlightInput", function (this: Any) {
+        manualSection.on("input change keyup", ".bombFlightInput", function (this: HTMLElement) {
             let v = parseInt(window.$(this).val(), 10);
             if (v > cap) window.$(this).val(cap);
             if (v < 0 && window.$(this).val() !== "") window.$(this).val(0);
@@ -4658,7 +4663,7 @@ return {
         // ship location (Main/Front/Aft/Port/Stbd) instead of a bare index.
         // Disambiguation counter is per-carrier so a ship with two port
         // hangars reads "Port Hangar 1 / Port Hangar 2".
-        let locationPrefixFor = function (loc: Any) {
+        let locationPrefixFor = function (loc: number) {
             let l = parseInt(loc, 10);
             if (l === 0) return 'Main';
             if (l === 1) return 'Front';
@@ -4785,7 +4790,7 @@ return {
 
         // Recomputes the running total and tightens/relaxes each input's max so
         // the aggregate across all rows can never exceed flightCount.
-        function updateDockCaps(this: Any) {
+        function updateDockCaps() {
             let total = 0;
             container.find('.multi-value-row').each(function () {
                 let r = window.$(this).data('rowData');
@@ -4851,9 +4856,9 @@ return {
         // Atomically rewrite this flight's dock allocation across all hangars in
         // the map. Touches EVERY hangar (even those receiving 0) so "set to 0"
         // clears the prior queue entry rather than leaving a stale order.
-        function replaceDockOrdersForFlight(flight: ShipBlueprint, newOrdersByHangar: Any) {
+        function replaceDockOrdersForFlight(flight: ShipBlueprint, newOrdersByHangar: Map<ShipSystem, number>) {
             let flightId = parseInt(flight.id, 10);
-            newOrdersByHangar.forEach(function (count: Any, hangar: ShipSystem) {
+            newOrdersByHangar.forEach(function (count: number, hangar: ShipSystem) {
                 if (!Array.isArray(hangar.pendingDockOrders)) hangar.pendingDockOrders = [];
                 hangar.pendingDockOrders = hangar.pendingDockOrders.filter(function (o) {
                     return parseInt(o.flightId, 10) !== flightId;
@@ -5236,7 +5241,7 @@ return {
         // and an auto-distributed flight is routed round it (distributeFlightAcrossBays reads
         // shipHeldBays). A ticked row is left alone, so it can always be unticked. Then the ship rows
         // are re-greyed against the flights' plans.
-        function refitRecoverConflicts(this: Any) {
+        function refitRecoverConflicts() {
             if (!baySection) return;   //recomputeCapacity runs while the rows are still being built
             shipHeldBays = baySection.selectedBayIds();
             let why = 'ships are docking in the Docking Bay this turn';
@@ -5255,9 +5260,9 @@ return {
                         else reason = why;
                     }
                     let picked = parseInt($pick.val() || 0, 10);
-                    $pick.find('option').each(function (this: Any) {
-                        let i = parseInt(this.value, 10);
-                        this.disabled = heldAt(i) && i !== picked;
+                    $pick.find('option').each(function (this: HTMLElement) {
+                        let i = parseInt((this as HTMLOptionElement).value, 10);
+                        (this as HTMLOptionElement).disabled = heldAt(i) && i !== picked;
                     });
                 } else if (!checked) {
                     let chosen = $row.data('chosenHangar');
@@ -6264,7 +6269,7 @@ return {
     // opts (optional): { showWeaponId: true } appends "(ID: <weapon.id>)" to the header so
     // the player can tell which Blaster this window is for (Scenario A: multiple Blasters
     // selected at once).
-    hBlasterTransferList: function hBlasterTransferList(shooter: Ship, weapon?: Any, initialTarget?: Ship, callback?: Any, preselect?: Any, lockInfo?: Any, opts?: Any) {
+    hBlasterTransferList: function hBlasterTransferList(shooter: Ship, weapon: Weapon, initialTarget: Ship, callback: (result: HBlasterTransferResult) => void, preselect: HBlasterPreselect | null, lockInfo: HBlasterLockInfo | null, opts?: { showWeaponId: boolean } | null) {
         let transferLocked = !!(lockInfo && lockInfo.locked);
         let showWeaponId = !!(opts && opts.showWeaponId);
         function isHcvPlus(ship: Ship) {
@@ -6287,7 +6292,7 @@ return {
         // excluded (a hop can't target the ship it's transferring FROM), but a ship
         // earlier in the chain is NOT excluded — re-targeting it is legal
         // (A->B->A->B). Other filters: alive, enemy, in-range-of-anchor, in-arc.
-        function getReachable(anchor: Any) {
+        function getReachable(anchor: Ship) {
             let out: Any[] = [];
             for (const c of Object.values(window.gamedata.ships || [])) {
                 if (!c) continue;
@@ -6325,10 +6330,10 @@ return {
             let legal = getReachable(anchor);
             let match: Any = null;
             for (let li = 0; li < legal.length; li++) {
-                if (parseInt(legal[li].id, 10) === parseInt(savedQueue[sq].shipid, 10)) { match = legal[li]; break; }
+                if (parseInt(legal[li].id, 10) === parseInt((savedQueue[sq] as HBlasterTransferHop).shipid, 10)) { match = legal[li]; break; }
             }
             if (!match) break;   // chain breaks here — stop replaying further saved hops.
-            rows.push({ ship: match, transferOnStructure: !!savedQueue[sq].transferOnStructure });
+            rows.push({ ship: match, transferOnStructure: !!(savedQueue[sq] as HBlasterTransferHop).transferOnStructure });
         }
 
         // Three equal-width text buttons in an in-flow bar (CSS gives the bar a
@@ -6364,7 +6369,7 @@ return {
         let availLabel = transferLocked ? window.$() : window.$('<div class="hBlasterSectionLabel hBlasterAvailLabel">Available next targets</div>').appendTo(container);
         let availHolder = transferLocked ? window.$() : window.$('<div class="hBlasterList hBlasterAvailList"></div>').appendTo(container);
 
-        function makeRow(this: Any, rd: Any, idx: number) {
+        function makeRow(rd: HBlasterChainRow, idx: number) {
             let row = window.$('<div class="multi-value-row hBlasterRow' + (rd.isInitial ? ' hBlasterInitial' : '') + '"></div>');
             row.data('hbRow', rd);
 
@@ -6500,20 +6505,20 @@ return {
         let drag: Any = null;   // active-drag state, or null
         // DORMANT — to re-enable drag-reorder, uncomment this listener attachment:
         // listHolder[0].addEventListener('pointerdown', onListPointerDown);
-        function onListPointerDown(ev: Any) {
+        function onListPointerDown(ev: PointerEvent) {
             if (transferLocked) return;
             if (ev.button != null && ev.button !== 0) return;             //primary button / touch only
-            if (!ev.target || !ev.target.closest) return;
+            if (!ev.target || !(ev.target as Element).closest) return;
             //Don't start a drag from the checkbox / its label (let it toggle).
-            if (ev.target.closest('.hBlasterStructLabel')) return;
-            let rowEl = ev.target.closest('.hBlasterRow');
+            if ((ev.target as Element).closest('.hBlasterStructLabel')) return;
+            let rowEl = (ev.target as Element).closest('.hBlasterRow');
             if (!rowEl || rowEl.parentNode !== listHolder[0]) return;
             let startRd = window.$(rowEl).data('hbRow');
             if (!startRd || startRd.isInitial) return;
             beginDrag(ev, rowEl);
         }
 
-        function beginDrag(ev: Any, rowEl: Any) {
+        function beginDrag(ev: PointerEvent, rowEl: Element) {
             //Defensive: clear any drag that somehow didn't end (stale listeners).
             if (drag) endDrag();
 
@@ -6529,7 +6534,7 @@ return {
             window.addEventListener('pointercancel', endDrag);
         }
 
-        function onDragMove(ev: Any) {
+        function onDragMove(ev: PointerEvent) {
             if (!drag || ev.pointerId !== drag.pointerId) return;
             let dy = ev.clientY - drag.pointerStartY;
 
@@ -6583,7 +6588,7 @@ return {
         //After the dragged element is moved to a new DOM slot, reset its transform
         //baseline so it stays exactly under the pointer (its natural layout position
         //jumped by one row height). Order numbers are refreshed in place.
-        function rebaselineDrag(this: Any, ev: Any) {
+        function rebaselineDrag(ev: PointerEvent) {
             drag.rowEl.style.transform = '';                 //natural position in new slot
             let rect = drag.rowEl.getBoundingClientRect();
             let naturalMid = rect.top + rect.height / 2;
@@ -6595,7 +6600,7 @@ return {
             });
         }
 
-        function endDrag(ev?: Any) {
+        function endDrag(ev?: PointerEvent) {
             if (!drag) return;
             if (ev && ev.pointerId != null && ev.pointerId !== drag.pointerId) return;  //ignore other pointers
             window.removeEventListener('pointermove', onDragMove);

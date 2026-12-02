@@ -4599,13 +4599,13 @@ return {
 				if (window.officers && window.officers.isFleetPriced(itemAt(ship.enhancementOptions, enhNo)[0])) itemAt(ship.enhancementOptions, enhNo)[4] = target.data("enhPrice");
 				if (!itemAt(ship.enhancementOptions, enhNo)[6]) { //this is an actual enhancement (as opposed to option) - note value!
 					if (ship.flight) {
-						ship.pointCostEnh += (window.confirm as typeof confirm).enhRowCost(target, flightSize); //per craft, but a fighter officer scaled by the flight's size (D8)
+						ship.pointCostEnh += (window.confirm as typeof confirm).enhRowCost(target, flightSize as number | string); //per craft, but a fighter officer scaled by the flight's size (D8)
 					} else {
 						ship.pointCostEnh += (window.confirm as typeof confirm).enhRowCost(target, 1); //its enhCost - but nothing for an Expert Political Officer's free expert (OFFICERS_PLAN.md Stage 25)
 					}
 				} else { //this is an option - still note value, just separately!
 					if (ship.flight) {
-						ship.pointCostEnh2 += (window.confirm as typeof confirm).enhRowCost(target, flightSize); //per craft, but a fighter officer scaled by the flight's size (D8)
+						ship.pointCostEnh2 += (window.confirm as typeof confirm).enhRowCost(target, flightSize as number | string); //per craft, but a fighter officer scaled by the flight's size (D8)
 					} else {
 						ship.pointCostEnh2 += target.data("enhCost");
 					}
@@ -4815,13 +4815,13 @@ return {
 				if (window.officers && window.officers.isFleetPriced(itemAt(ship.enhancementOptions, enhNo)[0])) itemAt(ship.enhancementOptions, enhNo)[4] = target.data("enhPrice");
 				if (!itemAt(ship.enhancementOptions, enhNo)[6]) { //this is an actual enhancement (as opposed to option) - note value!
 					if (ship.flight) {
-						ship.pointCostEnh += (window.confirm as typeof confirm).enhRowCost(target, flightSize); //per craft, but a fighter officer scaled by the flight's size (D8)
+						ship.pointCostEnh += (window.confirm as typeof confirm).enhRowCost(target, flightSize as number | string); //per craft, but a fighter officer scaled by the flight's size (D8)
 					} else {
 						ship.pointCostEnh += (window.confirm as typeof confirm).enhRowCost(target, 1); //its enhCost - but nothing for an Expert Political Officer's free expert (OFFICERS_PLAN.md Stage 25)
 					}
 				} else { //this is an option - still note value, just separately!
 					if (ship.flight) {
-						ship.pointCostEnh2 += (window.confirm as typeof confirm).enhRowCost(target, flightSize); //per craft, but a fighter officer scaled by the flight's size (D8)
+						ship.pointCostEnh2 += (window.confirm as typeof confirm).enhRowCost(target, flightSize as number | string); //per craft, but a fighter officer scaled by the flight's size (D8)
 					} else {
 						ship.pointCostEnh2 += target.data("enhCost");
 					}
@@ -5067,13 +5067,13 @@ return {
 				itemAt(ship.enhancementOptions, enhNo)[2] = nowTaken;
 				if (!itemAt(ship.enhancementOptions, enhNo)[6]) { //this is an actual enhancement (as opposed to option) - note value!
 					if (ship.flight) {
-						ship.pointCostEnh += (window.confirm as typeof confirm).enhRowCost(target, flightSize); //per craft, but a fighter officer scaled by the flight's size (D8)
+						ship.pointCostEnh += (window.confirm as typeof confirm).enhRowCost(target, flightSize as number | string); //per craft, but a fighter officer scaled by the flight's size (D8)
 					} else {
 						ship.pointCostEnh += (window.confirm as typeof confirm).enhRowCost(target, 1); //its enhCost - but nothing for an Expert Political Officer's free expert (OFFICERS_PLAN.md Stage 25)
 					}
 				} else { //this is an option - still note value, just separately!
 					if (ship.flight) {
-						ship.pointCostEnh2 += (window.confirm as typeof confirm).enhRowCost(target, flightSize); //per craft, but a fighter officer scaled by the flight's size (D8)
+						ship.pointCostEnh2 += (window.confirm as typeof confirm).enhRowCost(target, flightSize as number | string); //per craft, but a fighter officer scaled by the flight's size (D8)
 					} else {
 						ship.pointCostEnh2 += target.data("enhCost");
 					}
