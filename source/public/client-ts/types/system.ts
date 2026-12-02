@@ -228,8 +228,8 @@ export interface ShipSystemData {
     pendingLcvDockOrdersDirty?: boolean; // client-set
     reactivated?: boolean; // client-set
     // prototype fields (ShipSystem.prototype)
-    draftStateKeys: Any[] | null; // prototype default null; classes that keep draft state set their own
-    draftStatePhases: Any[] | null; // prototype default null; classes that keep draft state set their own
+    draftStateKeys: string[] | null; // prototype default null; classes that keep draft state set their own
+    draftStatePhases: number[] | null; // prototype default null; classes that keep draft state set their own
 }
 
 /** Fields only weapons have (read through weapon-named variables). */

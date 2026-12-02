@@ -9,7 +9,7 @@ import type { WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
-import type { IncomingBallistic } from '../../types/entries';
+import type { FireOrder, IncomingBallistic } from '../../types/entries';
 import { items, valuesOf } from '../accessors';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -904,7 +904,7 @@ export function createPlasmaClasses(target: Window) {
          * (other fighters in the flight) and fires SystemDataChanged so the UI redraws
          * them as grayed out — reflecting that the whole flight fires as one gun.
          * -------------------------------------------------------------------------- */
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): FireOrder[] | FireOrder | undefined {
         alert("HPM fired"); // ← add this line
             // Build and submit the fire order via the standard weapon mechanism
             let fireid = shooter.id + '_' + this.id + '_' + (this.fireOrders.length + 1);
@@ -938,7 +938,7 @@ export function createPlasmaClasses(target: Window) {
                 }
             }
 
-            return [fire];
+            return [fire] as unknown as FireOrder[]; // TYPE-ODDITY: a client-built order literal, as special.ts
         }
     }
     legacyPrototype(HyperplasmaMatrix, ['constructor', 'checkFinished', 'doMultipleFireOrders']);
@@ -972,7 +972,7 @@ export function createPlasmaClasses(target: Window) {
             return this;
         }
 
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): FireOrder[] | FireOrder | undefined {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 
@@ -1022,7 +1022,7 @@ export function createPlasmaClasses(target: Window) {
                 fireOrdersArray.push(fire); // Store each fire order
             }
 
-            return fireOrdersArray; // Return all fire orders
+            return fireOrdersArray as unknown as FireOrder[]; // Return all fire orders (TYPE-ODDITY: client-built order literals, as special.ts)
         }
 
         override checkFinished() {

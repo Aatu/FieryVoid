@@ -10,6 +10,7 @@ type Any = any;
 
 import type { LobbyShipFields, ShipData } from '../types/ship';
 import type { ShipSystem, Weapon } from './shipSystem';
+import type { Offset } from './hexagon/Offset';
 import { valueAt, valuesOf } from './accessors';
 
 /* WALKERS OF SIGMA-957 - Chromatic Pulse Driver shield adaptation (WALKERS_OF_SIGMA_PLAN.md 3.4).
@@ -43,11 +44,11 @@ import { valueAt, valuesOf } from './accessors';
  * 1-point shield removes 1, not 3. Reporting `points` would put a -15% line in a tooltip whose
  * total only moved 5%, and calculateHitChange's sum-equals-hitChance invariant would start
  * warning. Always return the difference the bucket actually saw. */
-export function cpdApplyShieldAdaptation(affectingSystems: Any, target: Ship, shooter: Ship) {
+export function cpdApplyShieldAdaptation(affectingSystems: Record<string, number>, target: Ship, shooter: Ship) {
     // Legacy: `typeof gamedata === 'undefined'`, the bare global.
     if (typeof window.gamedata === 'undefined' || !window.gamedata.cpdAdaptation) return 0;
     if (!target || !shooter) return 0;
-    if (!(affectingSystems['Shield'] > 0)) return 0;
+    if (!((affectingSystems['Shield'] as number) > 0)) return 0; // undefined > 0 is false, as legacy
 
     let byFaction = window.gamedata.cpdAdaptation[shooter.team];
     if (!byFaction) return 0;
@@ -55,7 +56,7 @@ export function cpdApplyShieldAdaptation(affectingSystems: Any, target: Ship, sh
     let points = valueAt(byFaction, target.faction);
     if (!(points > 0)) return 0;
 
-    let before = affectingSystems['Shield'];
+    let before = affectingSystems['Shield'] as number; // > 0, checked above
     let after = Math.max(0, before - points);
     affectingSystems['Shield'] = after;
     return before - after;
@@ -63,12 +64,15 @@ export function cpdApplyShieldAdaptation(affectingSystems: Any, target: Ship, sh
 
 // A system that passed checkIsValidAffectingSystem: a defensive system (shield, EM shield...).
 // TYPE-ODDITY: the guard checks `defensiveType`; the hook is assumed on every class that sets it.
-export type DefensiveSystem = ShipSystem & { defensiveType: string; getDefensiveHitChangeMod(...args: Any[]): Any };
+export type DefensiveSystem = ShipSystem & { defensiveType: string; getDefensiveHitChangeMod(target: Ship, shooter: Ship, weapon: Weapon): number };
+
+// getHitChangeMod's optional out-object: the parts a tooltip shows apart (weaponManager.computeShotModifiers).
+export interface HitChangeDetail { shieldAdaptation?: number }
 
 export interface Ship extends ShipData {
-    getHitChangeMod(shooter: Any, weapon: Any, launchPos?: Any, outDetail?: Any): number;
-    getHitChangeModFlight(shooter: Any, weapon: Any, launchPos?: Any, outDetail?: Any): number;
-    checkIsValidAffectingSystem(system: Any, shooter: Any, pos?: Any): system is DefensiveSystem;
+    getHitChangeMod(shooter: Ship, weapon: Weapon, launchPos?: Offset | null, outDetail?: HitChangeDetail | null): number;
+    getHitChangeModFlight(shooter: Ship, weapon: Weapon, launchPos?: Offset | null, outDetail?: HitChangeDetail | null): number;
+    checkIsValidAffectingSystem(system: ShipSystem, shooter: Ship, pos?: Offset | null): system is DefensiveSystem;
     checkShieldGenerator(): boolean;
 }
 
@@ -92,8 +96,8 @@ export interface ShipConstructor {
 
 export function createShip(): ShipConstructor {
     const Ship = function Ship(this: Ship, json: ShipData) {
-        let inputSystems: Any = null;
-        let staticSystems: Any = null;
+        let inputSystems: ShipData['systems'] | null = null;
+        let staticSystems: Any = null; // the blueprint's raw systems JSON (staticShip is copied by name)
 
         if (window.staticShips && window.staticShips[json.faction] && (window.staticShips[json.faction] as Record<string, ShipBlueprint>)[json.phpclass]) { // the faction entry was just checked
             let staticShip: Any = (window.staticShips[json.faction] as Record<string, ShipBlueprint>)[json.phpclass]; // fields copied by name: no static type
@@ -175,7 +179,7 @@ export function createShip(): ShipConstructor {
                         delete this._initializingSystems;
                     }
                 },
-                set: function (this: Ship, val: Any) {
+                set: function (this: Ship, val: ShipData['systems']) {
                     Object.defineProperty(this, 'systems', {
                         value: val,
                         enumerable: true,
@@ -203,7 +207,7 @@ export function createShip(): ShipConstructor {
            real shielding and the scan's credit on separate lines. The RETURN VALUE is unchanged either
            way: it is always the final, adapted sum, so every existing caller and the server mirror are
            untouched. */
-        getHitChangeMod: function getHitChangeMod(this: Ship, shooter: Ship, weapon: Weapon, launchPos?: Any, outDetail?: Any) {
+        getHitChangeMod: function getHitChangeMod(this: Ship, shooter: Ship, weapon: Weapon, launchPos?: Offset | null, outDetail?: HitChangeDetail | null) {
             if (this.flight) return this.getHitChangeModFlight(shooter, weapon, launchPos, outDetail); //separate function for fighter flight - same approach, different loop
 
             let firingPos = null;
@@ -211,7 +215,7 @@ export function createShip(): ShipConstructor {
                 firingPos = launchPos || window.shipManager.movement.getPositionAtStartOfTurn(shooter, window.gamedata.turn);
             }
 
-            let affectingSystems: Any = Array();
+            let affectingSystems = Array() as unknown as Record<string, number>; // TYPE-ODDITY: an array used as a map keyed by defensiveType
             for (const system of valuesOf(this.systems)) {
 
                 //if (!this.checkIsValidAffectingSystem(system, shipManager.getShipPosition(shooter)))
@@ -237,7 +241,7 @@ export function createShip(): ShipConstructor {
                 }
 
                 if (!(affectingSystems[system.defensiveType])
-                    || affectingSystems[system.defensiveType] < mod) {
+                    || (affectingSystems[system.defensiveType] as number) < mod) { // truthy, checked on the left
                     affectingSystems[system.defensiveType] = mod;
                 }
             }
@@ -251,20 +255,20 @@ export function createShip(): ShipConstructor {
             }
             let sum = 0;
             for (let i in affectingSystems) {
-                sum += affectingSystems[i];
+                sum += affectingSystems[i] as number; // i is a key of the map
             }
             return sum;
         }, //getHitChangeMod
 
         //loop through ALL fighters - sample fighter should be enough, but let's loop through all in case of eg. criticals
         //launchPos / outDetail: as getHitChangeMod above.
-        getHitChangeModFlight: function getHitChangeModFlight(this: Ship, shooter: Ship, weapon: Weapon, launchPos?: Any, outDetail?: Any) {
+        getHitChangeModFlight: function getHitChangeModFlight(this: Ship, shooter: Ship, weapon: Weapon, launchPos?: Offset | null, outDetail?: HitChangeDetail | null) {
             let firingPos = null;
             if (weapon.ballistic) { //ballistic weapon uses position fron start of turn; direct fire weapons use ship itself rather than any position - important at range 0!
                 firingPos = launchPos || window.shipManager.movement.getPositionAtStartOfTurn(shooter, window.gamedata.turn);
             }
 
-            let affectingSystems: Any = Array();
+            let affectingSystems = Array() as unknown as Record<string, number>; // TYPE-ODDITY: an array used as a map keyed by defensiveType
             for (const fighter of valuesOf(this.systems)) {
                 for (const system of valuesOf(fighter.systems)) {
 
@@ -283,7 +287,7 @@ export function createShip(): ShipConstructor {
                     }
 
                     if (!(affectingSystems[system.defensiveType])
-                        || affectingSystems[system.defensiveType] < mod) {
+                        || (affectingSystems[system.defensiveType] as number) < mod) { // truthy, checked on the left
                         affectingSystems[system.defensiveType] = mod;
                     }
                 }
@@ -298,7 +302,7 @@ export function createShip(): ShipConstructor {
             }
             let sum = 0;
             for (let i in affectingSystems) {
-                sum += affectingSystems[i];
+                sum += affectingSystems[i] as number; // i is a key of the map
             }
             return sum;
         }, //getHitChangeModFlight
@@ -307,7 +311,7 @@ export function createShip(): ShipConstructor {
         //Marcin Sawicki: this should use shooter, not pos - OR insert pos only if necessary!
         //otherwise serious trouble at range 0
         //checkIsValidAffectingSystem: function(system, pos)
-        checkIsValidAffectingSystem: function checkIsValidAffectingSystem(this: Ship, system: ShipSystem, shooter: Ship, pos: Any = null): system is DefensiveSystem {
+        checkIsValidAffectingSystem: function checkIsValidAffectingSystem(this: Ship, system: ShipSystem, shooter: Ship, pos: Offset | null = null): system is DefensiveSystem {
             if (!system.defensiveType) return false;
 
             //If the system was destroyed last turn continue

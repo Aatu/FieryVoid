@@ -43,7 +43,7 @@ export function createParticleClasses(target: Window) {
             return this;
         }
 
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): FireOrder[] | FireOrder | undefined {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 
@@ -92,7 +92,7 @@ export function createParticleClasses(target: Window) {
                 fireOrdersArray.push(fire); // Store each fire order
             }
 
-            return fireOrdersArray; // Return all fire orders
+            return fireOrdersArray as unknown as FireOrder[]; // Return all fire orders (TYPE-ODDITY: client-built order literals, as special.ts)
         }
 
         override checkFinished() {
@@ -116,7 +116,7 @@ export function createParticleClasses(target: Window) {
             return this;
         }
 
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): FireOrder[] | FireOrder | undefined {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
             /*
@@ -173,7 +173,7 @@ export function createParticleClasses(target: Window) {
                 fireOrdersArray.push(fire); // Store each fire order
             }
 
-            return fireOrdersArray; // Return all fire orders
+            return fireOrdersArray as unknown as FireOrder[]; // Return all fire orders (TYPE-ODDITY: client-built order literals, as special.ts)
         }
 
         override checkFinished() {
@@ -197,7 +197,7 @@ export function createParticleClasses(target: Window) {
             return this;
         }
 
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): FireOrder[] | FireOrder | undefined {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 
@@ -246,7 +246,7 @@ export function createParticleClasses(target: Window) {
                 fireOrdersArray.push(fire); // Store each fire order
             }
 
-            return fireOrdersArray; // Return all fire orders
+            return fireOrdersArray as unknown as FireOrder[]; // Return all fire orders (TYPE-ODDITY: client-built order literals, as special.ts)
         }
 
         override checkFinished() {
@@ -284,7 +284,7 @@ export function createParticleClasses(target: Window) {
             return this;
         }
 
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): FireOrder[] | FireOrder | undefined {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
             /*
@@ -341,7 +341,7 @@ export function createParticleClasses(target: Window) {
                 fireOrdersArray.push(fire); // Store each fire order
             }
 
-            return fireOrdersArray; // Return all fire orders
+            return fireOrdersArray as unknown as FireOrder[]; // Return all fire orders (TYPE-ODDITY: client-built order literals, as special.ts)
         }
 
         override checkFinished() {
@@ -491,7 +491,7 @@ export function createParticleClasses(target: Window) {
             return this;
         }
 
-        override initializationUpdate(this: Any) {
+        override initializationUpdate() {
 
             if (window.gamedata.gamephase == 3) {
                 this.data["Shots Remaining"] = (this.data["Number of shots"] - this.getShotsFired());
@@ -504,7 +504,7 @@ export function createParticleClasses(target: Window) {
                     legacyBareGlobal('webglScene').customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });
                 } else if (legacyBareGlobal('weaponManager').isSelectedWeapon(this) && this.target) {
                     legacyBareGlobal('webglScene').customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });
-                    let initialShot = this.fireOrders[0];
+                    let initialShot = this.fireOrders[0] as FireOrder; // TYPE-ODDITY: assumes an order exists (legacy reads it unguarded)
                     let initialTarget = window.gamedata.getShip(initialShot.targetid);
                     this.target = initialTarget;
                     legacyBareGlobal('webglScene').customEvent("ShowTargetedHexagonInArc", { shooter: this.ship, target: this.target, system: this, size: 1, color: 'orange', opacity: 0.15 });
@@ -518,13 +518,13 @@ export function createParticleClasses(target: Window) {
             return this;
         }
 
-        override doMultipleFireOrders(this: Any, shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): FireOrder[] | FireOrder | undefined {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
             let hitmod = 5;
             if (this.fireOrders.length > 0) { //An initial shot has been made.
                 if (this.getShotsFired() >= this.data["Number of shots"]) return; //But no point looking further if no more shots.
-                let initialShot = this.fireOrders[0];
+                let initialShot = this.fireOrders[0] as FireOrder; // TYPE-ODDITY: assumes an order exists (legacy reads it unguarded)
                 let initialTarget = window.gamedata.getShip(initialShot.targetid);
                 //var intialTargetPos = shipManager.getShipPosition(initialTarget);
                 let distance: Any = window.mathlib.getDistanceBetweenShipsInHex(initialTarget, target).toFixed(2);
@@ -579,10 +579,10 @@ export function createParticleClasses(target: Window) {
                 fireOrdersArray.push(fire); // Store each fire order
             }
 
-            return fireOrdersArray; // Return all fire orders
+            return fireOrdersArray as unknown as FireOrder[]; // Return all fire orders (TYPE-ODDITY: client-built order literals, as special.ts)
         }
 
-        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
+        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid?: number) {
             let mod = 0;
             let currentShot = this.fireOrders.length + 1;
 
@@ -593,14 +593,14 @@ export function createParticleClasses(target: Window) {
             return mod;
         }
 
-        override recalculateFireOrders(this: Any, shooter: Ship, fireOrderNo: Any) {
+        override recalculateFireOrders(shooter: Ship, fireOrderNo: number) {
 
             for (let i = 0; i < this.fireOrders.length; i++) {
-                const fireOrder = this.fireOrders[i];
+                const fireOrder = this.fireOrders[i] as FireOrder; // i < length
 
                 // Ensure we only include fireOrders for the current turn and weapon, and only fireORders AFTER the one we are currently removing.
                 if (fireOrder.weaponid === this.id && fireOrder.turn === window.gamedata.turn && i > fireOrderNo) {
-                    fireOrder.chance += fireOrder.hitmod;
+                    (fireOrder as Any).chance += fireOrder.hitmod; // chance is optional on FireOrder; set on every order here
                 }
             }
 
@@ -613,7 +613,7 @@ export function createParticleClasses(target: Window) {
             //We check > newAnchorIndex because if length is 2, and we remove 0, newAnchor is 1. length is > 1. Valid.
             //If length is 1, remove 0. newAnchor 1. length !> 1. No anchor.
             if (this.fireOrders.length > newAnchorIndex) {
-                let initialShot = this.fireOrders[newAnchorIndex];
+                let initialShot = this.fireOrders[newAnchorIndex] as FireOrder; // length > newAnchorIndex
                 let initialTarget = window.gamedata.getShip(initialShot.targetid);
 
                 if (fireOrderNo === 0) {
@@ -631,7 +631,7 @@ export function createParticleClasses(target: Window) {
                     if (i === fireOrderNo) continue; //Skip the one being removed by weaponManager
                     if (i === newAnchorIndex) continue; //Skip the new anchor
 
-                    let fireOrder = this.fireOrders[i];
+                    let fireOrder = this.fireOrders[i] as FireOrder; // i < length
                     //Ensure it's this weapon's order
                     if (fireOrder.weaponid !== this.id || fireOrder.turn !== window.gamedata.turn) continue;
 
@@ -862,7 +862,7 @@ export function createParticleClasses(target: Window) {
             return this;
         }
 
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): FireOrder[] | FireOrder | undefined {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
             /*
@@ -906,7 +906,7 @@ export function createParticleClasses(target: Window) {
                 fireOrdersArray.push(fire); // Store each fire order
             }
 
-            return fireOrdersArray; // Return all fire orders
+            return fireOrdersArray as unknown as FireOrder[]; // Return all fire orders (TYPE-ODDITY: client-built order literals, as special.ts)
         }
 
         override checkFinished() {
@@ -995,7 +995,7 @@ export function createParticleClasses(target: Window) {
 
         //Displayed hit-chance modifier so the menu/target preview matches what the server rolls.
         //Each +5 in the menu = +2 OB. (Server: fireControl += (hitBoost5 / 5) * 2.)
-        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
+        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid?: number) {
             let obSteps = (this.hitBoost5 | 0) / 5;
             return obSteps * 2;
         }
@@ -1106,7 +1106,7 @@ export function createParticleClasses(target: Window) {
             return this;
         }
 
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): FireOrder[] | FireOrder | undefined {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 
@@ -1155,7 +1155,7 @@ export function createParticleClasses(target: Window) {
                 fireOrdersArray.push(fire); // Store each fire order
             }
 
-            return fireOrdersArray; // Return all fire orders
+            return fireOrdersArray as unknown as FireOrder[]; // Return all fire orders (TYPE-ODDITY: client-built order literals, as special.ts)
         }
 
         override checkFinished() {

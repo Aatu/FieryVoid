@@ -276,7 +276,7 @@ export function createPulseClasses(target: Window) {
             super(json, ship);
         }
 
-        override shieldInteractionDefense(target: Ship, shooter: Ship, shield: Any, mod: Any) {
+        override shieldInteractionDefense(target: Ship, shooter: Ship, shield: ShipSystem, mod: number) {
         	//ignores non-Ancient non-EM shield and shield-like systems
         	if (target.factionAge >= 3) return mod;
         	if (shield.name == 'eMShield') return mod;

@@ -21,7 +21,7 @@ import { itemAt } from './accessors';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-import type { DeclaredArea, FighterData, ShipSystemData, ShipSystemMethods, WeaponData, WeaponMethods } from '../types/system';
+import type { DeclaredArea, DraftState, FighterData, ShipSystemData, ShipSystemMethods, WeaponData, WeaponMethods } from '../types/system';
 import type { Ship, ShipBlueprint } from './ship';
 import type { FireOrder } from '../types/entries';
 
@@ -59,7 +59,7 @@ export interface WeaponConstructor {
     new (json: WeaponData, ship: Ship): Weapon;
     /** Runs the Weapon construction (ShipSystem's, then Weapon's) on an existing object: for the three weapon
      *  globals that stay constructor functions (Ammo, EWPulseTorpedo, CustomPhaseSweeper). */
-    init(self: Any, json: WeaponData, ship: Ship): void;
+    init(self: Any, json: WeaponData, ship: Ship): void; // self: a half-built object the constructor function fills in
     prototype: Weapon;
 }
 
@@ -151,7 +151,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
        offline tests. True everywhere except where a class says otherwise - a Jealous ELINT array
        answers false for "ELINT" on a turn it is not designated (TRIAD_ADVANCED_FEATURES_PLAN.md §3),
        the client twin of ElintScanner::getSpecialAbilityList on the server. */
-        isSpecialAbilityActive(ability: Any) {
+        isSpecialAbilityActive(ability: string) {
             return true;
         }
         doIndividualNotesTransfer() { //prepare individualNotesTransfer variable - if relevant for this particular system
@@ -171,16 +171,16 @@ export function createShipSystemClasses(): ShipSystemClasses {
 
        ⚠️ doIndividualNotesTransfer is NEVER called from here: several overrides are destructive (a
        Hangar empties its queues as it serialises them). See arch_commit_time_client_side_effects. */
-        getDraftState(phase: Any) {
+        getDraftState(phase: number) {
             let keys = this.draftStateKeys;
             if (!keys || !keys.length) return null;
             if (this.draftStatePhases && this.draftStatePhases.indexOf(phase) === -1) return null;
 
-            let state: Any = {};
+            let state: DraftState = {};
             let any = false;
             for (let i = 0; i < keys.length; i++) {
-                if ((this as Any)[keys[i]] === undefined) continue; // draft-state fields are named by the class: no static type
-                state[keys[i]] = (this as Any)[keys[i]];   //copied by savedOrders.capture's JSON pass
+                if ((this as Any)[keys[i] as string] === undefined) continue; // draft-state fields are named by the class: no static type (keys[i]: i < length)
+                state[keys[i] as string] = (this as Any)[keys[i] as string];   //copied by savedOrders.capture's JSON pass (keys[i]: i < length)
                 any = true;
             }
             return any ? state : null;
@@ -190,14 +190,14 @@ export function createShipSystemClasses(): ShipSystemClasses {
        copy: some system fields are shared between same-class instances through the static blueprint,
        and a restored value must never be one of those shared objects (plan trap T8,
        arch_client_system_shared_reference). */
-        applyDraftState(state: Any, phase: Any) {
+        applyDraftState(state: DraftState | null | undefined, phase?: number) {
             let keys = this.draftStateKeys;
             if (!state || !keys) return;
 
             for (let i = 0; i < keys.length; i++) {
-                if (!Object.prototype.hasOwnProperty.call(state, keys[i])) continue;
-                let value = state[keys[i]];
-                (this as Any)[keys[i]] = (value !== null && typeof value === 'object') ? JSON.parse(JSON.stringify(value)) : value;
+                if (!Object.prototype.hasOwnProperty.call(state, keys[i] as string)) continue; // keys[i]: i < length
+                let value = state[keys[i] as string]; // keys[i]: i < length
+                (this as Any)[keys[i] as string] = (value !== null && typeof value === 'object') ? JSON.parse(JSON.stringify(value)) : value; // keys[i]: i < length
             }
 
             if (typeof this.afterDraftRestore === 'function') this.afterDraftRestore(phase);
@@ -352,7 +352,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
        a penalty doubled (nebula.fireControl, NEBULA_PLAN.md #5) - marked "(nebula)". Every builder of that line comes through
        here (a mode change, systems.initializeSystem's rebuild on load, an officer's display adjustment), and each passes the
        weapon's own figures: the nebula is never applied to fireControl itself, so it cannot be applied twice. */
-        translateFCtoD100txt(fireControl: Any) {
+        translateFCtoD100txt(fireControl: (number | null)[]) {
             let nebulaActive = !!(window.nebula && window.nebula.isActive());
             let FCtxt = '';
             let i = 0;
@@ -540,7 +540,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
         }
 
     //weapon that has special interaction with shield - eg. Phasing Pulse Cannon - redefines this
-        shieldInteractionDefense(target: Ship, shooter: Ship, shield: Any, mod: Any) {
+        shieldInteractionDefense(target: Ship, shooter: Ship, shield: ShipSystem, mod: number) {
             return mod;
         }
 
@@ -552,7 +552,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
             return;
         }
 
-        recalculateForIntercept(add: Any) {
+        recalculateForIntercept(add: boolean) {
             return;
         }
 
