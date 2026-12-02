@@ -157,7 +157,8 @@ parser (`rolldown/parseAst`): syntax only, the compiler is the check afterwards.
    and check again. Only `this: Any` text is removed. Restores every file if it stops on an error it can't pin. Rerun
    it after receivers get typed (session 29: 70 of 124).
 
-28. `python3 scripts/ts-port/classify.py FILE.ts [--dry]` (classes pilot B) - turns a flat class file's constructor
+28. `python3 scripts/ts-port/classify.py FILE.ts [--dry] [--from N --to M]` (classes pilot B) - turns a flat class file's constructor
+   `--from/--to` (batch 10): only the globals whose header line is in that 1-based range convert; a class an out-of-range function `.call`s stays a function. The rest:
    functions (flat.py shape: `const X: Any = function X(...) { P.call(this, ...); ... }`, `Object.create`, assigned
    methods, one-line statics) into `class X extends P { constructor(...) { super(...); ... } m() {...} }` +
    `legacyPrototype(X, ['constructor', ...methods])` + statics after the class (`declare static`). Since classes

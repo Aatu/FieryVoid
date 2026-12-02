@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Turn a flat class file's constructor functions into ES classes (classes pilot B, 2026-12-02).
 
-Usage: classify.py FILE.ts [--dry]   (rewrites FILE in place; prints what it converted and what it left)
+Usage: classify.py FILE.ts [--dry] [--from N] [--to M]   (rewrites FILE in place; prints what it converted and what it left)
+  --from/--to (1-based, inclusive; classes batch 10): convert only the globals whose header line is in that range;
+  the others stay functions (unreported), and an in-range class a still-function one calls with `.call` stays one too.
 
 Input is the shape flat.py produces:
 
@@ -247,10 +249,16 @@ def render(b):
 def main():
     file = sys.argv[1]
     dry = '--dry' in sys.argv
+    lo = int(sys.argv[sys.argv.index('--from') + 1]) if '--from' in sys.argv else 1
+    hi = int(sys.argv[sys.argv.index('--to') + 1]) if '--to' in sys.argv else 10 ** 9
     lines = Path(file).read_text().split('\n')
     blocks = parse(lines)
     for b in blocks:
         plan_block(b, lines)
+        if not lo <= b['start'] + 1 <= hi:
+            b['why'] = b['why'] or 'outside --from/--to'
+            b['outside'] = True
+            continue
         if not b['why']:
             ext = external_callers(b['name'], file)
             if ext:
@@ -276,6 +284,8 @@ def main():
     done = [b['name'] for b in blocks if not b['why']]
     print(f'converted {len(done)}: {" ".join(done)}')
     for b in blocks:
+        if b.get('outside'):
+            continue
         if b['why']:
             print(f'left {b["name"]}: {b["why"]}')
         elif b.get('twice'):

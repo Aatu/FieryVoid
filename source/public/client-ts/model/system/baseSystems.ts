@@ -6,7 +6,7 @@
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 
-import { legacyBareGlobal } from '../../legacyCompat';
+import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship, ShipBlueprint } from '../ship';
 import type { ShipSystem, Weapon } from '../shipSystem';
 import type { FireOrder, MovementEntry } from '../../types/entries';
@@ -17,122 +17,147 @@ type Any = any;
 
 export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
-    const Reactor: Any = function Reactor(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    Reactor.prototype = Object.create(target.ShipSystem.prototype);
-    Reactor.prototype.constructor = Reactor;
-    Reactor.prototype.hasMaxBoost = function () {
-    	return true;
-    };
+    class Reactor extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
 
-    const MagGravReactor: Any = function MagGravReactor(this: Any, json: Any, ship: Ship) {
-    	Reactor.call(this, json, ship);
-    };
-    MagGravReactor.prototype = Object.create(Reactor.prototype);
-    MagGravReactor.prototype.constructor = MagGravReactor;
-    MagGravReactor.prototype.hasMaxBoost = function () {
-    	return true;
-    };
-
-    const MagGravReactorTechnical: Any = function MagGravReactorTechnical(this: Any, json: Any, ship: Ship) {
-    	Reactor.call(this, json, ship);
-    };
-    MagGravReactorTechnical.prototype = Object.create(Reactor.prototype);
-    MagGravReactorTechnical.prototype.constructor = MagGravReactorTechnical;
-    MagGravReactorTechnical.prototype.hasMaxBoost = function () {
-    	return true;
-    };
-
-    const AdvancedSingularityDrive: Any = function AdvancedSingularityDrive(this: Any, json: Any, ship: Ship) {
-    	Reactor.call(this, json, ship);
-    };
-    AdvancedSingularityDrive.prototype = Object.create(Reactor.prototype);
-    AdvancedSingularityDrive.prototype.constructor = AdvancedSingularityDrive;
-    AdvancedSingularityDrive.prototype.hasMaxBoost = function () {
-    	return true;
-    };
-
-    const SubReactorUniversal: Any = function (this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
+        override hasMaxBoost() {
+        	return true;
+        }
     }
-    SubReactorUniversal.prototype = Object.create(target.ShipSystem.prototype);
-    SubReactorUniversal.prototype.constructor = SubReactorUniversal;
+    legacyPrototype(Reactor, ['constructor', 'hasMaxBoost']);
+
+    class MagGravReactor extends Reactor {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+
+        override hasMaxBoost() {
+        	return true;
+        }
+    }
+    legacyPrototype(MagGravReactor, ['constructor', 'hasMaxBoost']);
+
+    class MagGravReactorTechnical extends Reactor {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+
+        override hasMaxBoost() {
+        	return true;
+        }
+    }
+    legacyPrototype(MagGravReactorTechnical, ['constructor', 'hasMaxBoost']);
+
+    class AdvancedSingularityDrive extends Reactor {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+
+        override hasMaxBoost() {
+        	return true;
+        }
+    }
+    legacyPrototype(AdvancedSingularityDrive, ['constructor', 'hasMaxBoost']);
+
+    class SubReactorUniversal extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SubReactorUniversal, ['constructor']);
 
 
-    const Scanner: Any = function Scanner(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    Scanner.prototype = Object.create(target.ShipSystem.prototype);
-    Scanner.prototype.constructor = Scanner;
-    Scanner.prototype.isScanner = function () {
-    	return true;
-    };
+    class Scanner extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
 
-    Scanner.prototype.hasMaxBoost = function () {
-    	if (this.maxBoostLevel > 0) {
-    		return true;
-    	} else {
-    		return false;
-    	}
-    };
+        override isScanner() {
+        	return true;
+        }
 
-    const SWScanner: Any = function SWScanner(this: Any, json: Any, ship: Ship) {
-    	Scanner.call(this, json, ship);
-    };
-    SWScanner.prototype = Object.create(Scanner.prototype);
-    SWScanner.prototype.constructor = SWScanner;
-    SWScanner.prototype.hasMaxBoost = function () {
-    	return true;
-    };
+        override hasMaxBoost(this: Any) {
+        	if (this.maxBoostLevel > 0) {
+        		return true;
+        	} else {
+        		return false;
+        	}
+        }
+    }
+    legacyPrototype(Scanner, ['constructor', 'isScanner', 'hasMaxBoost']);
 
-    const AntiquatedScanner: Any = function AntiquatedScanner(this: Any, json: Any, ship: Ship) {
-    	Scanner.call(this, json, ship);
-    };
-    AntiquatedScanner.prototype = Object.create(Scanner.prototype);
-    AntiquatedScanner.prototype.constructor = AntiquatedScanner;
-    AntiquatedScanner.prototype.hasMaxBoost = function () {
-    	return true;
-    };
+    class SWScanner extends Scanner {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
 
-    const ElintScanner: Any = function ElintScanner(this: Any, json: Any, ship: Ship) {
-    	Scanner.call(this, json, ship);
-    };
-    ElintScanner.prototype = Object.create(Scanner.prototype);
-    ElintScanner.prototype.constructor = ElintScanner;
+        override hasMaxBoost() {
+        	return true;
+        }
+    }
+    legacyPrototype(SWScanner, ['constructor', 'hasMaxBoost']);
 
-    /* ===== JEALOUS ELINT (Triad - TRIAD_ADVANCED_FEATURES_PLAN.md §3) ======================================
-       Mirrors ElintScanner in baseSystems.php. A Jealous array lists "ELINT" but only works as one on a turn
-       it was DESIGNATED in Initial Orders, and a fleet (= slot) may designate ceil(N/4) of its N Jealous
-       ships per turn. jealousElintTurn is that designation: set locally by the tooltip button, posted at
-       the commit, and sent back by the server for the current turn (masked from enemies during Initial
-       Orders). Everything that asks "is this an ELINT?" goes through shipManager.getSpecialAbilitySystem,
-       which asks isSpecialAbilityActive below - so SOEW/SDEW/BDEW/DIST/JAM/Detect Stealth buttons and every
-       ELINT read follow the designation with no call-site changes. */
-    ElintScanner.prototype.isJealousElint = function () {
-    	return Array.isArray(this.specialAbilities) && this.specialAbilities.indexOf("JealousELINT") !== -1;
-    };
+    class AntiquatedScanner extends Scanner {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
 
-    ElintScanner.prototype.isJealousElintActive = function () {
-    	return this.jealousElintTurn !== undefined && this.jealousElintTurn !== null && this.jealousElintTurn == window.gamedata.turn;
-    };
+        override hasMaxBoost() {
+        	return true;
+        }
+    }
+    legacyPrototype(AntiquatedScanner, ['constructor', 'hasMaxBoost']);
 
-    ElintScanner.prototype.isSpecialAbilityActive = function (ability: Any) {
-    	if (ability === "ELINT" && this.isJealousElint()) return this.isJealousElintActive();
-    	return true;
-    };
+    class ElintScanner extends Scanner {
+        declare jealousElintTurn: Any;
+        declare static getJealousArray: Any;
+        declare static getFleetShips: Any;
+        declare static getJealousQuota: Any;
+        declare static countJealousDesignated: Any;
+        declare static canDesignateJealous: Any;
+        declare static isDesignatedJealous: Any;
+        declare static designateJealous: Any;
+        declare static ELINT_EW_TYPES: Any;
+        declare static standDownJealous: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
 
-    ElintScanner.prototype.doIndividualNotesTransfer = function () {
-    	this.individualNotesTransfer = "";
-    	if (window.gamedata.gamephase != 1 || !this.isJealousElint() || !window.gamedata.isMyShip(this.ship)) return false;
-    	this.individualNotesTransfer = [this.isJealousElintActive() ? 1 : 0];
-    	return true;
-    };
+        /* ===== JEALOUS ELINT (Triad - TRIAD_ADVANCED_FEATURES_PLAN.md §3) ======================================
+           Mirrors ElintScanner in baseSystems.php. A Jealous array lists "ELINT" but only works as one on a turn
+           it was DESIGNATED in Initial Orders, and a fleet (= slot) may designate ceil(N/4) of its N Jealous
+           ships per turn. jealousElintTurn is that designation: set locally by the tooltip button, posted at
+           the commit, and sent back by the server for the current turn (masked from enemies during Initial
+           Orders). Everything that asks "is this an ELINT?" goes through shipManager.getSpecialAbilitySystem,
+           which asks isSpecialAbilityActive below - so SOEW/SDEW/BDEW/DIST/JAM/Detect Stealth buttons and every
+           ELINT read follow the designation with no call-site changes. */
+        override isJealousElint() {
+        	return Array.isArray(this.specialAbilities) && this.specialAbilities.indexOf("JealousELINT") !== -1;
+        }
 
+        isJealousElintActive() {
+        	return this.jealousElintTurn !== undefined && this.jealousElintTurn !== null && this.jealousElintTurn == window.gamedata.turn;
+        }
+
+        override isSpecialAbilityActive(ability: Any) {
+        	if (ability === "ELINT" && this.isJealousElint()) return this.isJealousElintActive();
+        	return true;
+        }
+
+        override doIndividualNotesTransfer(this: Any) {
+        	this.individualNotesTransfer = "";
+        	if (window.gamedata.gamephase != 1 || !this.isJealousElint() || !window.gamedata.isMyShip(this.ship)) return false;
+        	this.individualNotesTransfer = [this.isJealousElintActive() ? 1 : 0];
+        	return true;
+        }
+    }
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4): the designation, in the one phase it is made. Undefined on every
     //other ELINT array, which getDraftState skips.
-    ElintScanner.prototype.draftStateKeys = ['jealousElintTurn'];
-    ElintScanner.prototype.draftStatePhases = [1];
+    (ElintScanner.prototype as Any).draftStateKeys = ['jealousElintTurn'];
+    (ElintScanner.prototype as Any).draftStatePhases = [1];
+    legacyPrototype(ElintScanner, ['constructor', 'isJealousElint', 'isJealousElintActive', 'isSpecialAbilityActive', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases']);
 
     //The ship's Jealous ELINT array (in any state), or null.
     ElintScanner.getJealousArray = function (ship: Ship) {
@@ -216,107 +241,110 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
        baseSystems.php. Deliberately NOT a Scanner (no isScanner): its points are a pool of their own,
        never part of the ship's normal EW (plan D10, §8.1). It carries the "ELINT" special ability, which
        is what makes shipManager.isElint answer true for its ship. */
-    const KirishiacElintModule: Any = function KirishiacElintModule(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    KirishiacElintModule.prototype = Object.create(target.ShipSystem.prototype);
-    KirishiacElintModule.prototype.constructor = KirishiacElintModule;
+    class KirishiacElintModule extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(KirishiacElintModule, ['constructor']);
 
     //Chameleon Sensor Suite - mirrors ChameleonSensors in baseSystems.php. Extends ElintScanner so
     //isScanner() stays true; the distinct class exists because createSystemFromJson does new window[Name].
-    const ChameleonSensors: Any = function ChameleonSensors(this: Any, json: Any, ship: Ship) {
-    	ElintScanner.call(this, json, ship);
-    	//Opt-in flag read by reactJs/system/SystemActivation.js: render the Disguise / Drop Disguise
-    	//menu in the Hyach Computer purple rather than standard ship chrome, so the exotic abilities
-    	//read as one family. Set here rather than matched on by name in the React layer.
-    	this.activationMenuPurple = true;
-    };
-    ChameleonSensors.prototype = Object.create(ElintScanner.prototype);
-    ChameleonSensors.prototype.constructor = ChameleonSensors;
+    class ChameleonSensors extends ElintScanner {
+        declare hasDisguise: Any;
+        declare revealedTeams: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        	//Opt-in flag read by reactJs/system/SystemActivation.js: render the Disguise / Drop Disguise
+        	//menu in the Hyach Computer purple rather than standard ship chrome, so the exotic abilities
+        	//read as one family. Set here rather than matched on by name in the React layer.
+        	this.activationMenuPurple = true;
+        }
 
-    /*The disguise toggle. SystemActivation renders the button for any system implementing
-      canActivate/canDeactivate and honours the two label getters, so no React work is needed here.
-      `hasDisguise` and `active` are sent by the server to the owner and their team ONLY - an enemy
-      receives hasDisguise:false, so the button never appears on a ship they are looking at.
-      Allowed in the Deployment/pre-turn phase and in Firing (effective next turn), the same convention
-      Hangar Ops and the Kirishiac Orbitals use.*/
-    ChameleonSensors.prototype.isTogglePhase = function () {
-    	return (window.gamedata.gamephase == 1);
-    };
+        /*The disguise toggle. SystemActivation renders the button for any system implementing
+          canActivate/canDeactivate and honours the two label getters, so no React work is needed here.
+          `hasDisguise` and `active` are sent by the server to the owner and their team ONLY - an enemy
+          receives hasDisguise:false, so the button never appears on a ship they are looking at.
+          Allowed in the Deployment/pre-turn phase and in Firing (effective next turn), the same convention
+          Hangar Ops and the Kirishiac Orbitals use.*/
+        isTogglePhase() {
+        	return (window.gamedata.gamephase == 1);
+        }
 
-    ChameleonSensors.prototype.initializationUpdate = function () {
-    	if(window.gamedata.gamephase == -2) this.active = false;
+        override initializationUpdate() {
+        	if(window.gamedata.gamephase == -2) this.active = false;
 
-    	return this;	
+        	return this;	
+        }
+
+        /*Once every enemy team has seen through the deception there is nothing left to protect, so the
+          button is withdrawn entirely rather than offering a switch that changes nothing. In a 1v1 this is
+          simply "revealed". revealedTeams is sent to the owner and their team only.*/
+        isFullyRevealed() {
+        	if (!Array.isArray(this.revealedTeams) || this.revealedTeams.length === 0) return false;
+
+        	let myTeam = parseInt(this.ship.team, 10);
+        	let enemyTeams: Any[] = [];
+        	for (const slot of Object.values(window.gamedata.slots || {})) {
+        		let team = parseInt(slot.team, 10);
+        		if (team !== myTeam && enemyTeams.indexOf(team) === -1) enemyTeams.push(team);
+        	}
+        	if (enemyTeams.length === 0) return false;
+
+        	for (let j = 0; j < enemyTeams.length; j++) {
+        		if (this.revealedTeams.indexOf(enemyTeams[j]) === -1) return false;
+        	}
+        	return true;
+        }
+
+        override canActivate() {
+        	if (!this.hasDisguise || this.active) return false;
+        	if (!this.isTogglePhase()) return false;
+        	if (this.isFullyRevealed()) return false;
+        	if (window.shipManager.systems.isDestroyed(this.ship, this)) return false;
+        	if (window.shipManager.power.isOfflineOnTurn(this.ship, this, window.gamedata.turn)) return false;
+        	return true;
+        }
+
+        override canDeactivate() {
+        	if (!this.hasDisguise || !this.active) return false;
+        	if (!this.isTogglePhase()) return false;
+        	if (this.isFullyRevealed()) return false;
+        	if (window.shipManager.systems.isDestroyed(this.ship, this)) return false;
+        	return true;
+        }
+
+        override getActivateLabel() {
+        	return "Disguised";
+        }
+
+        override getDeactivateLabel() {
+        	return "Drop Disguise";
+        }
+
+        override doActivate() {
+        	this.active = true;
+        }
+
+        override doDeactivate() {
+        	this.active = false;
+        }
+
+        override doIndividualNotesTransfer(this: Any) {
+        	if (!this.isTogglePhase()) return false;
+        	/*`active` arrives as the EFFECTIVE projection state (ChameleonSensors::stripForJson), so it
+        	  reads false for a suite with no simulacrum and for one every enemy team has seen through -
+        	  display truth, not a player decision. The toggle button is withdrawn in both cases
+        	  (canActivate / canDeactivate), so never post that false back as if the player had clicked it.*/
+        	if (!this.hasDisguise || this.isFullyRevealed()) return false;
+        	this.individualNotesTransfer = [this.active ? 1 : 0];
+        	return true;
+        }
     }
-
-    /*Once every enemy team has seen through the deception there is nothing left to protect, so the
-      button is withdrawn entirely rather than offering a switch that changes nothing. In a 1v1 this is
-      simply "revealed". revealedTeams is sent to the owner and their team only.*/
-    ChameleonSensors.prototype.isFullyRevealed = function () {
-    	if (!Array.isArray(this.revealedTeams) || this.revealedTeams.length === 0) return false;
-
-    	let myTeam = parseInt(this.ship.team, 10);
-    	let enemyTeams: Any[] = [];
-    	for (const slot of Object.values(window.gamedata.slots || {})) {
-    		let team = parseInt(slot.team, 10);
-    		if (team !== myTeam && enemyTeams.indexOf(team) === -1) enemyTeams.push(team);
-    	}
-    	if (enemyTeams.length === 0) return false;
-
-    	for (let j = 0; j < enemyTeams.length; j++) {
-    		if (this.revealedTeams.indexOf(enemyTeams[j]) === -1) return false;
-    	}
-    	return true;
-    };
-
-    ChameleonSensors.prototype.canActivate = function () {
-    	if (!this.hasDisguise || this.active) return false;
-    	if (!this.isTogglePhase()) return false;
-    	if (this.isFullyRevealed()) return false;
-    	if (window.shipManager.systems.isDestroyed(this.ship, this)) return false;
-    	if (window.shipManager.power.isOfflineOnTurn(this.ship, this, window.gamedata.turn)) return false;
-    	return true;
-    };
-
-    ChameleonSensors.prototype.canDeactivate = function () {
-    	if (!this.hasDisguise || !this.active) return false;
-    	if (!this.isTogglePhase()) return false;
-    	if (this.isFullyRevealed()) return false;
-    	if (window.shipManager.systems.isDestroyed(this.ship, this)) return false;
-    	return true;
-    };
-
-    ChameleonSensors.prototype.getActivateLabel = function () {
-    	return "Disguised";
-    };
-
-    ChameleonSensors.prototype.getDeactivateLabel = function () {
-    	return "Drop Disguise";
-    };
-
-    ChameleonSensors.prototype.doActivate = function () {
-    	this.active = true;
-    };
-
-    ChameleonSensors.prototype.doDeactivate = function () {
-    	this.active = false;
-    };
-
-    ChameleonSensors.prototype.doIndividualNotesTransfer = function () {
-    	if (!this.isTogglePhase()) return false;
-    	/*`active` arrives as the EFFECTIVE projection state (ChameleonSensors::stripForJson), so it
-    	  reads false for a suite with no simulacrum and for one every enemy team has seen through -
-    	  display truth, not a player decision. The toggle button is withdrawn in both cases
-    	  (canActivate / canDeactivate), so never post that false back as if the player had clicked it.*/
-    	if (!this.hasDisguise || this.isFullyRevealed()) return false;
-    	this.individualNotesTransfer = [this.active ? 1 : 0];
-    	return true;
-    };
-
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4): the toggle, in the one phase it can be changed.
-    ChameleonSensors.prototype.draftStateKeys = ['active'];
-    ChameleonSensors.prototype.draftStatePhases = [1];
+    (ChameleonSensors.prototype as Any).draftStateKeys = ['active'];
+    (ChameleonSensors.prototype as Any).draftStatePhases = [1];
+    legacyPrototype(ChameleonSensors, ['constructor', 'isTogglePhase', 'initializationUpdate', 'isFullyRevealed', 'canActivate', 'canDeactivate', 'getActivateLabel', 'getDeactivateLabel', 'doActivate', 'doDeactivate', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases']);
 
     const Engine: Any = function Engine(this: Any, json: Any, ship: Ship) {
     	window.ShipSystem.call(this, json, ship);
@@ -741,166 +769,703 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	return 0;
     };
 
-    const ProtectedCnC: Any = function ProtectedCnC(this: Any, json: Any, ship: Ship) {
-    	CnC.call(this, json, ship);
-    };
-    ProtectedCnC.prototype = Object.create(CnC.prototype);
-    ProtectedCnC.prototype.constructor = ProtectedCnC;
-
-    const PakmaraCnC: Any = function PakmaraCnC(this: Any, json: Any, ship: Ship) {
-    	CnC.call(this, json, ship);
-    };
-    PakmaraCnC.prototype = Object.create(CnC.prototype);
-    PakmaraCnC.prototype.constructor = PakmaraCnC;
-
-    const SecondaryCnC: Any = function SecondaryCnC(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    SecondaryCnC.prototype = Object.create(target.ShipSystem.prototype);
-    SecondaryCnC.prototype.constructor = SecondaryCnC;
-
-    const OSATCnC: Any = function OSATCnC(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    OSATCnC.prototype = Object.create(target.ShipSystem.prototype);
-    OSATCnC.prototype.constructor = OSATCnC;
-
-    const Thruster: Any = function Thruster(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    	this.channeled = 0;
-    };
-    Thruster.prototype = Object.create(target.ShipSystem.prototype);
-    Thruster.prototype.constructor = Thruster;
-
-    const GraviticThruster: Any = function GraviticThruster(this: Any, json: Any, ship: Ship) {
-    	Thruster.call(this, json, ship);
-    };
-    GraviticThruster.prototype = Object.create(Thruster.prototype);
-    GraviticThruster.prototype.constructor = GraviticThruster;
-
-    const MindriderThruster: Any = function MindriderThruster(this: Any, json: Any, ship: Ship) {
-    	Thruster.call(this, json, ship);
-    };
-    MindriderThruster.prototype = Object.create(Thruster.prototype);
-    MindriderThruster.prototype.constructor = MindriderThruster;
-
-    const MagGraviticThruster: Any = function (this: Any, json: Any, ship: Ship) {
-    	Thruster.call(this, json, ship);
+    class ProtectedCnC extends CnC {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
     }
-    MagGraviticThruster.prototype = Object.create(Thruster.prototype);
-    MagGraviticThruster.prototype.constructor = MagGraviticThruster;
+    legacyPrototype(ProtectedCnC, ['constructor']);
 
-    const Hangar: Any = function (this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    	//SystemFactory.createSystemFromJson uses Object.assign (shallow), and the
-    	//server's stripForJson doesn't transmit `data` (it's computed client-side
-    	//via refreshHangarTooltip below). Result: every Hangar instance built from
-    	//the same static blueprint shares ONE `data` object reference. Without
-    	//this clone, refreshHangarTooltip's writes to this.data["Capacity"] /
-    	//this.data["Stored Craft"] mutate the shared object, so the last carrier
-    	//to refresh overwrites every prior Whitestar's tooltip. Same fix the ship
-    	//constructor already applies at the ship level (model/ship.js:11-13).
-    	if (this.data && typeof this.data === 'object') {
-    		this.data = JSON.parse(JSON.stringify(this.data));
-    	} else {
-    		this.data = {};
-    	}
-    	//Hydrate from any already-submitted orders for this turn so the dialogs
-    	//can pre-fill (and the player can amend/cancel via the same dialog).
-    	//pendingLaunchOrder/pendingDockOrder come from Hangar::stripForJson on the
-    	//server (set by onIndividualNotesLoaded from the latest hangarLaunchOrder/
-    	//hangarDockOrder note for the current turn).
-    	this.pendingLaunchOrders = Array.isArray(this.pendingLaunchOrder) ? this.pendingLaunchOrder.slice() : [];
-    	this.pendingDockOrders   = Array.isArray(this.pendingDockOrder)   ? this.pendingDockOrder.slice()   : [];
-    	//Stage 7: deploy-start orders are one-shot (resolved immediately on commit
-    	//rather than queued like Firing-Phase orders), so there's no server-side
-    	//pendingDeployStartOrder to hydrate from — we just track them client-side
-    	//for the current Deployment Phase session.
-    	this.pendingDeployStartOrders = [];
-    	//Dirty flags distinguish "the dialog has touched this since hydration"
-    	//from "nothing to send". When a dialog OK leaves the list empty (a
-    	//"cancel everything" action), we still need to ship an explicit empty
-    	//payload so the server can replace any prior order from this Firing Phase.
-    	this.pendingLaunchOrdersDirty      = false;
-    	this.pendingDockOrdersDirty        = false;
-    	this.pendingDeployStartOrdersDirty = false;
-    	//WALKERS_OF_SIGMA_PLAN.md 3.14 - a Docking Bay is a plain Hangar on this side (its server
-    	//$name is 'hangar'); isDockingBay marks the one that also queues whole-SHIP orders, by shipId.
-    	//Same hydrate-then-dirty pattern as the fighter orders above. Deploy-docks are one-shot, as
-    	//for fighters, so there is nothing to hydrate for them.
-    	if (this.isDockingBay) {
-    		this.pendingBayShipDockOrders   = Array.isArray(this.pendingBayShipDockOrder)   ? this.pendingBayShipDockOrder.slice()   : [];
-    		this.pendingBayShipLaunchOrders = Array.isArray(this.pendingBayShipLaunchOrder) ? this.pendingBayShipLaunchOrder.slice() : [];
-    		this.pendingBayShipDeployStartOrders = [];
-    		this.pendingBayShipDockOrdersDirty        = false;
-    		this.pendingBayShipLaunchOrdersDirty      = false;
-    		this.pendingBayShipDeployStartOrdersDirty = false;
-    	}
-    	this.refreshHangarTooltip();
+    class PakmaraCnC extends CnC {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
     }
-    Hangar.prototype = Object.create(target.ShipSystem.prototype);
-    Hangar.prototype.constructor = Hangar;
+    legacyPrototype(PakmaraCnC, ['constructor']);
 
-    // Submit-time hook called from ajaxInterface for every system. The base class
-    // version resets individualNotesTransfer to "" — which would wipe any launch
-    // orders the dialog set directly. Build the payload from pendingLaunchOrders
-    // + pendingDockOrders here instead so it survives until serialisation.
-    //
-    // Payload shape (Stage 5+): {launches: [{phpclass, size}], docks: [{flightId, count}]}.
-    // Stage 7 adds: {deployStarts: [{flightId}]}.
-    // Any key may be empty / omitted; the server-side Hangar::doIndividualNotesTransfer
-    // also accepts the legacy Stage 4 launches-only list shape for safety.
-    Hangar.prototype.doIndividualNotesTransfer = function () {
-    	// Send IF any of the three is non-empty OR the dialog explicitly touched it.
-    	// The dirty flag lets a "clear all orders" pass through — without it, the
-    	// server would keep replaying the prior turn's launch/dock note.
-    	let launchDirty      = !!this.pendingLaunchOrdersDirty;
-    	let dockDirty        = !!this.pendingDockOrdersDirty;
-    	let deployStartDirty = !!this.pendingDeployStartOrdersDirty;
-    	let hasLaunch       = launchDirty      || (Array.isArray(this.pendingLaunchOrders)      && this.pendingLaunchOrders.length      > 0);
-    	let hasDock         = dockDirty        || (Array.isArray(this.pendingDockOrders)        && this.pendingDockOrders.length        > 0);
-    	let hasDeployStart  = deployStartDirty || (Array.isArray(this.pendingDeployStartOrders) && this.pendingDeployStartOrders.length > 0);
-    	//Docking Bay ship orders (WALKERS_OF_SIGMA_PLAN.md 3.14) - DockingBay::doIndividualNotesTransfer
-    	//takes these keys out before the ordinary hangar parser sees the payload.
-    	let bay = !!this.isDockingBay;
-    	let hasShipDock   = bay && (!!this.pendingBayShipDockOrdersDirty        || (Array.isArray(this.pendingBayShipDockOrders)        && this.pendingBayShipDockOrders.length        > 0));
-    	let hasShipLaunch = bay && (!!this.pendingBayShipLaunchOrdersDirty      || (Array.isArray(this.pendingBayShipLaunchOrders)      && this.pendingBayShipLaunchOrders.length      > 0));
-    	let hasShipDeploy = bay && (!!this.pendingBayShipDeployStartOrdersDirty || (Array.isArray(this.pendingBayShipDeployStartOrders) && this.pendingBayShipDeployStartOrders.length > 0));
-    	if (!hasLaunch && !hasDock && !hasDeployStart && !hasShipDock && !hasShipLaunch && !hasShipDeploy) {
-    		this.individualNotesTransfer = "";
-    		return;
-    	}
-    	let payload: Any = {};
-    	if (hasLaunch)      payload.launches     = Array.isArray(this.pendingLaunchOrders)      ? this.pendingLaunchOrders      : [];
-    	if (hasDock)        payload.docks        = Array.isArray(this.pendingDockOrders)        ? this.pendingDockOrders        : [];
-    	if (hasDeployStart) payload.deployStarts = Array.isArray(this.pendingDeployStartOrders) ? this.pendingDeployStartOrders : [];
-    	if (hasShipDock)    payload.bayShipDocks        = Array.isArray(this.pendingBayShipDockOrders)        ? this.pendingBayShipDockOrders        : [];
-    	if (hasShipLaunch)  payload.bayShipLaunches     = Array.isArray(this.pendingBayShipLaunchOrders)      ? this.pendingBayShipLaunchOrders      : [];
-    	if (hasShipDeploy)  payload.bayShipDeployStarts = Array.isArray(this.pendingBayShipDeployStartOrders) ? this.pendingBayShipDeployStartOrders : [];
-    	this.individualNotesTransfer = JSON.stringify(payload);
-    	if (bay) {
-    		this.pendingBayShipDockOrders = [];
-    		this.pendingBayShipLaunchOrders = [];
-    		this.pendingBayShipDeployStartOrders = [];
-    		this.pendingBayShipDockOrdersDirty = false;
-    		this.pendingBayShipLaunchOrdersDirty = false;
-    		this.pendingBayShipDeployStartOrdersDirty = false;
-    	}
-    	// Reset state — the next gamedata reload will re-hydrate from the server.
-    	this.pendingLaunchOrders = [];
-    	this.pendingDockOrders = [];
-    	this.pendingDeployStartOrders = [];
-    	this.pendingLaunchOrdersDirty = false;
-    	this.pendingDockOrdersDirty = false;
-    	this.pendingDeployStartOrdersDirty = false;
-    };
+    class SecondaryCnC extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SecondaryCnC, ['constructor']);
 
+    class OSATCnC extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(OSATCnC, ['constructor']);
+
+    class Thruster extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        	this.channeled = 0;
+        }
+    }
+    legacyPrototype(Thruster, ['constructor']);
+
+    class GraviticThruster extends Thruster {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(GraviticThruster, ['constructor']);
+
+    class MindriderThruster extends Thruster {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(MindriderThruster, ['constructor']);
+
+    class MagGraviticThruster extends Thruster {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(MagGraviticThruster, ['constructor']);
+
+    class Hangar extends target.ShipSystem {
+        declare hangarUsageHidden: Any;
+        declare marinePoolCapacity: Any;
+        declare marinePoolSpent: Any;
+        declare pendingBayShipDockOrder: Any;
+        declare pendingBayShipLaunchOrder: Any;
+        declare pendingDockOrder: Any;
+        declare pendingLaunchOrder: Any;
+        declare reloadPoolCapacity: Any;
+        declare reloadPoolSpent: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        	//SystemFactory.createSystemFromJson uses Object.assign (shallow), and the
+        	//server's stripForJson doesn't transmit `data` (it's computed client-side
+        	//via refreshHangarTooltip below). Result: every Hangar instance built from
+        	//the same static blueprint shares ONE `data` object reference. Without
+        	//this clone, refreshHangarTooltip's writes to this.data["Capacity"] /
+        	//this.data["Stored Craft"] mutate the shared object, so the last carrier
+        	//to refresh overwrites every prior Whitestar's tooltip. Same fix the ship
+        	//constructor already applies at the ship level (model/ship.js:11-13).
+        	if (this.data && typeof this.data === 'object') {
+        		this.data = JSON.parse(JSON.stringify(this.data));
+        	} else {
+        		this.data = {};
+        	}
+        	//Hydrate from any already-submitted orders for this turn so the dialogs
+        	//can pre-fill (and the player can amend/cancel via the same dialog).
+        	//pendingLaunchOrder/pendingDockOrder come from Hangar::stripForJson on the
+        	//server (set by onIndividualNotesLoaded from the latest hangarLaunchOrder/
+        	//hangarDockOrder note for the current turn).
+        	this.pendingLaunchOrders = Array.isArray(this.pendingLaunchOrder) ? this.pendingLaunchOrder.slice() : [];
+        	this.pendingDockOrders   = Array.isArray(this.pendingDockOrder)   ? this.pendingDockOrder.slice()   : [];
+        	//Stage 7: deploy-start orders are one-shot (resolved immediately on commit
+        	//rather than queued like Firing-Phase orders), so there's no server-side
+        	//pendingDeployStartOrder to hydrate from — we just track them client-side
+        	//for the current Deployment Phase session.
+        	this.pendingDeployStartOrders = [];
+        	//Dirty flags distinguish "the dialog has touched this since hydration"
+        	//from "nothing to send". When a dialog OK leaves the list empty (a
+        	//"cancel everything" action), we still need to ship an explicit empty
+        	//payload so the server can replace any prior order from this Firing Phase.
+        	this.pendingLaunchOrdersDirty      = false;
+        	this.pendingDockOrdersDirty        = false;
+        	this.pendingDeployStartOrdersDirty = false;
+        	//WALKERS_OF_SIGMA_PLAN.md 3.14 - a Docking Bay is a plain Hangar on this side (its server
+        	//$name is 'hangar'); isDockingBay marks the one that also queues whole-SHIP orders, by shipId.
+        	//Same hydrate-then-dirty pattern as the fighter orders above. Deploy-docks are one-shot, as
+        	//for fighters, so there is nothing to hydrate for them.
+        	if (this.isDockingBay) {
+        		this.pendingBayShipDockOrders   = Array.isArray(this.pendingBayShipDockOrder)   ? this.pendingBayShipDockOrder.slice()   : [];
+        		this.pendingBayShipLaunchOrders = Array.isArray(this.pendingBayShipLaunchOrder) ? this.pendingBayShipLaunchOrder.slice() : [];
+        		this.pendingBayShipDeployStartOrders = [];
+        		this.pendingBayShipDockOrdersDirty        = false;
+        		this.pendingBayShipLaunchOrdersDirty      = false;
+        		this.pendingBayShipDeployStartOrdersDirty = false;
+        	}
+        	this.refreshHangarTooltip();
+        }
+
+        // Submit-time hook called from ajaxInterface for every system. The base class
+        // version resets individualNotesTransfer to "" — which would wipe any launch
+        // orders the dialog set directly. Build the payload from pendingLaunchOrders
+        // + pendingDockOrders here instead so it survives until serialisation.
+        //
+        // Payload shape (Stage 5+): {launches: [{phpclass, size}], docks: [{flightId, count}]}.
+        // Stage 7 adds: {deployStarts: [{flightId}]}.
+        // Any key may be empty / omitted; the server-side Hangar::doIndividualNotesTransfer
+        // also accepts the legacy Stage 4 launches-only list shape for safety.
+        override doIndividualNotesTransfer(this: Any): Any {
+        	// Send IF any of the three is non-empty OR the dialog explicitly touched it.
+        	// The dirty flag lets a "clear all orders" pass through — without it, the
+        	// server would keep replaying the prior turn's launch/dock note.
+        	let launchDirty      = !!this.pendingLaunchOrdersDirty;
+        	let dockDirty        = !!this.pendingDockOrdersDirty;
+        	let deployStartDirty = !!this.pendingDeployStartOrdersDirty;
+        	let hasLaunch       = launchDirty      || (Array.isArray(this.pendingLaunchOrders)      && this.pendingLaunchOrders.length      > 0);
+        	let hasDock         = dockDirty        || (Array.isArray(this.pendingDockOrders)        && this.pendingDockOrders.length        > 0);
+        	let hasDeployStart  = deployStartDirty || (Array.isArray(this.pendingDeployStartOrders) && this.pendingDeployStartOrders.length > 0);
+        	//Docking Bay ship orders (WALKERS_OF_SIGMA_PLAN.md 3.14) - DockingBay::doIndividualNotesTransfer
+        	//takes these keys out before the ordinary hangar parser sees the payload.
+        	let bay = !!this.isDockingBay;
+        	let hasShipDock   = bay && (!!this.pendingBayShipDockOrdersDirty        || (Array.isArray(this.pendingBayShipDockOrders)        && this.pendingBayShipDockOrders.length        > 0));
+        	let hasShipLaunch = bay && (!!this.pendingBayShipLaunchOrdersDirty      || (Array.isArray(this.pendingBayShipLaunchOrders)      && this.pendingBayShipLaunchOrders.length      > 0));
+        	let hasShipDeploy = bay && (!!this.pendingBayShipDeployStartOrdersDirty || (Array.isArray(this.pendingBayShipDeployStartOrders) && this.pendingBayShipDeployStartOrders.length > 0));
+        	if (!hasLaunch && !hasDock && !hasDeployStart && !hasShipDock && !hasShipLaunch && !hasShipDeploy) {
+        		this.individualNotesTransfer = "";
+        		return;
+        	}
+        	let payload: Any = {};
+        	if (hasLaunch)      payload.launches     = Array.isArray(this.pendingLaunchOrders)      ? this.pendingLaunchOrders      : [];
+        	if (hasDock)        payload.docks        = Array.isArray(this.pendingDockOrders)        ? this.pendingDockOrders        : [];
+        	if (hasDeployStart) payload.deployStarts = Array.isArray(this.pendingDeployStartOrders) ? this.pendingDeployStartOrders : [];
+        	if (hasShipDock)    payload.bayShipDocks        = Array.isArray(this.pendingBayShipDockOrders)        ? this.pendingBayShipDockOrders        : [];
+        	if (hasShipLaunch)  payload.bayShipLaunches     = Array.isArray(this.pendingBayShipLaunchOrders)      ? this.pendingBayShipLaunchOrders      : [];
+        	if (hasShipDeploy)  payload.bayShipDeployStarts = Array.isArray(this.pendingBayShipDeployStartOrders) ? this.pendingBayShipDeployStartOrders : [];
+        	this.individualNotesTransfer = JSON.stringify(payload);
+        	if (bay) {
+        		this.pendingBayShipDockOrders = [];
+        		this.pendingBayShipLaunchOrders = [];
+        		this.pendingBayShipDeployStartOrders = [];
+        		this.pendingBayShipDockOrdersDirty = false;
+        		this.pendingBayShipLaunchOrdersDirty = false;
+        		this.pendingBayShipDeployStartOrdersDirty = false;
+        	}
+        	// Reset state — the next gamedata reload will re-hydrate from the server.
+        	this.pendingLaunchOrders = [];
+        	this.pendingDockOrders = [];
+        	this.pendingDeployStartOrders = [];
+        	this.pendingLaunchOrdersDirty = false;
+        	this.pendingDockOrdersDirty = false;
+        	this.pendingDeployStartOrdersDirty = false;
+        }
+
+        override afterDraftRestore() {
+        	this.refreshHangarTooltip();   //the "(Launching)" / "(Recovering)" projection of the queues
+        }
+
+        // "Carrying" and "Stored Craft" lines are recomputed from the live $hangarUsage
+        // (sent via stripForJson) rather than read from the static blueprint, because
+        // data[] isn't transmitted on the live gamedata payload — only the static
+        // blueprint contains the baked-in (empty) version. Without this, the tooltip
+        // would always say "0 / N boxes" no matter how many craft are actually stored.
+        //
+        // Stage 10.2 extends the projection to cover Firing-Phase queued orders too:
+        //   - pendingDeployStartOrders (Stage 7, deployment): additive, "(Deploying)"
+        //   - pendingDockOrders (Stage 5, firing-phase dock):  additive, "(Recovering)"
+        //   - pendingLaunchOrders (Stage 4, firing-phase launch): SUBTRACTIVE — these
+        //     consume stored craft, so they shrink "Carrying" and render as a separate
+        //     "(Launching)" line beneath the stored-craft listing.
+        override refreshHangarTooltip(this: Any) {
+        	if (!this.data) this.data = {};
+        	if (!Array.isArray(this.hangarUsage)) this.hangarUsage = [];
+
+        	// Per-bay fighter-class allow-list (arch_hangar_class_allowlist): a bay that
+        	// declares allowedFighterClasses accepts ONLY those phpclasses, so its
+        	// systemInfo "Type:" line should name that specific fighter rather than the
+        	// generic "Fighters". The server stamps data["Type"] = ucwords(hangarType)
+        	// on the static blueprint (setSystemDataWindow); we override it here client-
+        	// side because data[] isn't transmitted live and this is where the rest of
+        	// the hangar's live data is recomputed. LCV rails / catapults keep their own
+        	// Type (they don't carry FighterFlights with this restriction).
+        	if (!this.isLCVRail && Array.isArray(this.allowedFighterClasses) && this.allowedFighterClasses.length > 0
+        		&& window.shipManager && window.shipManager.systems && window.shipManager.systems.displayNameForAllowedClasses) {
+        		//A multi-class bay shows its collective group name ("Hunter-Killer") rather
+        		//than listing each class, matching the lobby ship-window complement line.
+        		let allowedLabel = window.shipManager.systems.displayNameForAllowedClasses(this.allowedFighterClasses);
+        		if (allowedLabel) this.data["Type"] = allowedLabel;
+        	}
+
+        	// Enemy/observer view of an ENCLOSED bay: Hangar::stripForJson withheld its contents
+        	// (and any queued launch/dock orders) as own-team-only, sending hangarUsageHidden in
+        	// their place. External mounts — catapults, fighter rails, docking collars, ShadowHangar
+        	// bays — are exempt there and never reach this branch: their occupants ride outside the
+        	// hull, so an opponent can see them and the normal projection below is correct.
+        	// Report the bay as UNKNOWN and stop — running the projection below over the
+        	// blanked list would render a confident "0 / N slots" and an empty stored-craft
+        	// line, which states something false rather than withholding something true. The
+        	// "Type" line above is blueprint-derived (the bay's declared category, printed on
+        	// the SCS) so it stays. Own team, spectators of a FINISHED game, and every
+        	// server-side caller never see this flag and take the full path.
+        	if (this.hangarUsageHidden) {
+            	let currentHealth = window.shipManager.systems.getRemainingHealth(this)		
+        		this.data["Capacity"] = currentHealth;
+        		this.data["Stored Craft"] = "<br>???";
+        		return;
+        	}
+
+        	// Hangar boxes a single stored craft occupies. A unitSize<1 craft (Vorlon
+        	// Assault Fighter et al.) needs more than one box each; a unitSize>1 ultralight
+        	// (Zorth) packs several per box and costs a FRACTIONAL 1/unitSize boxes (0.5).
+        	// The server stamps boxesPerCraft on such stored entries, and for pending orders
+        	// we derive it from the source flight's unitSize. Mirrors
+        	// HangarOps::boxesPerCraftForEntry / boxesPerCraftForClass so the "Capacity:
+        	// X / Y slots" line matches the server's box accounting (totalStored is summed
+        	// fractional and the displayed used-boxes is rounded UP). The per-class "Stored
+        	// Craft" list below still counts CRAFT (so a 3-ship Vorlon flight reads "3 x").
+        	function boxesPerCraftOf(entry: Any) {
+        		if (entry && entry.boxesPerCraft) {
+        			let b = parseFloat(entry.boxesPerCraft);   // float: fractional (0.5) round-trips
+        			return b > 0 ? b : 1;
+        		}
+        		let u = (entry && entry.unitSize != null) ? parseFloat(entry.unitSize) : 1;
+        		if (u > 0 && u < 1) return Math.ceil(1 / u);   // superheavy: >1 box/craft
+        		if (u > 1) return 1 / u;                        // ultralight: fractional box/craft
+        		return 1;
+        	}
+
+        	// Additive projections: queued dock orders + queued deploy-start orders
+        	// both bring craft INTO the hangar. The committed $hangarUsage list is
+        	// the baseline; the two pending arrays each contribute extra entries
+        	// flagged with a `_pending` variant that drives the suffix at render time.
+        	let displayEntries = this.hangarUsage.slice();
+
+        	if (Array.isArray(this.pendingDeployStartOrders) && this.pendingDeployStartOrders.length > 0) {
+        		for (let q = 0; q < this.pendingDeployStartOrders.length; q++) {
+        			let order = this.pendingDeployStartOrders[q];
+        			let flight = order && order.flightId != null ? window.gamedata.getShip(order.flightId) : null;
+        			if (!flight) continue;
+        			//A Fighter-Rail auto-distribute spread sends a per-bay `count` slice
+        			//(a 9-flight across a 6-box + 3-box rail → 6 here, 3 there); fall back
+        			//to the full flight size for a legacy single-bay deploy-dock order.
+        			let deploySlice = (order.count != null && parseInt(order.count, 10) > 0)
+        				? parseInt(order.count, 10)
+        				: parseInt(flight.flightSize || 1, 10);
+        			displayEntries.push({
+        				phpclass:   flight.phpclass,
+        				name:       flight.name,
+        				flightSize: deploySlice,
+        				boxesPerCraft: boxesPerCraftOf({ unitSize: flight.unitSize }),
+        				hangarType: this.hangarType,
+        				_pending:   'deploying'
+        			});
+        		}
+        	}
+
+        	// Firing-phase dock projection (Stage 10.2). pendingDockOrders is
+        	// {flightId, count} per row where count may be < the source flight's
+        	// full size (partial dock). Display label / phpclass come from the
+        	// source flight so the player sees which flight is incoming.
+        	if (Array.isArray(this.pendingDockOrders) && this.pendingDockOrders.length > 0) {
+        		for (let d = 0; d < this.pendingDockOrders.length; d++) {
+        			let dockOrder = this.pendingDockOrders[d];
+        			let dockFlight = dockOrder && dockOrder.flightId != null ? window.gamedata.getShip(dockOrder.flightId) : null;
+        			if (!dockFlight) continue;
+        			let dockCount = parseInt(dockOrder.count || 0, 10);
+        			if (dockCount <= 0) continue;
+        			displayEntries.push({
+        				phpclass:   dockFlight.phpclass,
+        				name:       dockFlight.name,
+        				flightSize: dockCount,
+        				boxesPerCraft: boxesPerCraftOf({ unitSize: dockFlight.unitSize }),
+        				hangarType: this.hangarType,
+        				_pending:   'recovering'
+        			});
+        		}
+        	}
+
+        // totalStored is in BOXES (capacity units), so unitSize<1 craft count their
+        		// per-craft box cost — matching the server's maxhealth-based capacity.
+        		//
+        		// Stage 21 (no-split): a multi-bay docked flight is ONE entry on its primary
+        		// bay with an `occupancy` list naming every bay it fills. Count only the
+        		// boxes occupancy assigns to THIS bay (not the whole flight); boxes that
+        		// sibling bays' entries spill onto this one are added after the loop. An
+        		// entry with no occupancy (single-bay / legacy / pending projection) counts
+        		// its full boxes here. Mirrors HangarOps usageCountFor + foreignOccupancyBoxesOn.
+        		let myId = parseInt(this.id, 10);
+        		let selfHangar = this;
+        		function entryBoxesOnThis(entry: Any) {
+        			if (entry && Array.isArray(entry.occupancy)) {
+        				let b = 0;
+        				for (let oi = 0; oi < entry.occupancy.length; oi++) {
+        					if (parseInt(entry.occupancy[oi].systemId, 10) === myId) b += parseInt(entry.occupancy[oi].boxes || 0, 10);
+        				}
+        				return b;
+        			}
+        			return parseInt(entry.flightSize || 1, 10) * boxesPerCraftOf(entry);
+        		}
+        		let totalStored = 0;
+        		for (let i = 0; i < displayEntries.length; i++) {
+        			totalStored += entryBoxesOnThis(displayEntries[i]);
+        		}
+        		// Foreign occupancy: boxes that OTHER hangar-family systems' entries place
+        		// on this bay (an entry hosted on a sibling rail spilling into this one).
+        		if (selfHangar.ship && Array.isArray(selfHangar.ship.systems)) {
+        			for (let si = 0; si < selfHangar.ship.systems.length; si++) {
+        				let fsys = selfHangar.ship.systems[si];
+        				if (!fsys || fsys === selfHangar) continue;
+        				if (fsys.name !== 'hangar' && fsys.name !== 'fighterRail' && fsys.name !== 'catapult') continue;
+        				if (!Array.isArray(fsys.hangarUsage)) continue;
+        				for (let ei = 0; ei < fsys.hangarUsage.length; ei++) {
+        					let oe = fsys.hangarUsage[ei];
+        					if (!oe || !Array.isArray(oe.occupancy)) continue;
+        					for (let oj = 0; oj < oe.occupancy.length; oj++) {
+        						if (parseInt(oe.occupancy[oj].systemId, 10) === myId) totalStored += parseInt(oe.occupancy[oj].boxes || 0, 10);
+        					}
+        				}
+        			}
+        		}
+
+        	// Subtractive projection: queued launches take craft OUT of the hangar.
+        	// Subtract from totalStored so "Carrying" reflects projected post-resolve
+        	// state; collect per-phpclass entries so we can render a separate
+        	// "(Launching)" line per class beneath the stored-craft listing. Showing
+        	// launches in a separate line (rather than decrementing the matching
+        	// stored-craft line) keeps the math obvious: stored count is what's
+        	// CURRENTLY in the hangar, launching count is what's about to leave,
+        	// Carrying is the post-resolve delta. Trying to fold launches into the
+        	// per-class stored line is ambiguous: "3 x Aurora" with "3 x Aurora
+        	// (Launching)" beneath is clearer than "0 x Aurora" + "3 x Aurora (out)".
+        	let launchByClass: Any = {};
+        	if (Array.isArray(this.pendingLaunchOrders) && this.pendingLaunchOrders.length > 0) {
+        		for (let L = 0; L < this.pendingLaunchOrders.length; L++) {
+        			let launchOrder = this.pendingLaunchOrders[L];
+        			if (!launchOrder) continue;
+        			let launchSize = parseInt(launchOrder.size || 0, 10);
+        			if (launchSize <= 0) continue;
+
+        			let lphpclass = launchOrder.phpclass || 'unknown';
+        			//Look up the launching craft's friendly name AND per-craft box cost
+        			//from a matching stash entry so the line reads "6 x Aurora" (not
+        			//"6 x starfuryEA") and the box subtraction matches what was stored.
+        			let launchDisplayName = lphpclass;
+        			let launchBpc = 1;
+        			for (let s = 0; s < this.hangarUsage.length; s++) {
+        				if (this.hangarUsage[s] && this.hangarUsage[s].phpclass === lphpclass) {
+        					launchDisplayName = this.hangarUsage[s].name || lphpclass;
+        					launchBpc = boxesPerCraftOf(this.hangarUsage[s]);
+        					break;
+        				}
+        			}
+        			totalStored = Math.max(0, totalStored - launchSize * launchBpc);
+        			if (!launchByClass[lphpclass]) launchByClass[lphpclass] = { name: launchDisplayName, count: 0 };
+        			launchByClass[lphpclass].count += launchSize;
+        		}
+        	}
+
+        	// Stage S (S-f): a ShadowHangar launches ONLY via the Fighter Bomb weapon, which
+        	// creates a normal WEAPON fire order (not a pendingLaunchOrder), so the projection
+        	// above never sees it. Detect a same-turn ShadowFighterBomb fire order on this ship
+        	// and feed its launch count into launchByClass — that reuses the exact "(Launching)"
+        	// machinery (capacity subtraction + the rendered line) ordinary hangars use.
+        	if (this.isShadowHangar && this.ship && Array.isArray(this.ship.systems)) {
+        		let bombLaunching = 0;
+        		//Multi-bay (shadowRegenBaseBomb): count ONLY the Fighter Bomb that serves THIS bay
+        		//(its bombHangarIndex == this bay's bombGroupIndex). Single-bay hull: bays/bombs
+        		//carry no index, so every ShadowFighterBomb order counts (matches null == null).
+        		let thisBayIndex = (this.bombGroupIndex !== undefined && this.bombGroupIndex !== null)
+        			? parseInt(this.bombGroupIndex, 10) : null;
+        		for (let bsi = 0; bsi < this.ship.systems.length; bsi++) {
+        			let bsys = this.ship.systems[bsi];
+        			if (!bsys || bsys.name !== 'ShadowFighterBomb' || !Array.isArray(bsys.fireOrders)) continue;
+        			let bombIndex = (bsys.bombHangarIndex !== undefined && bsys.bombHangarIndex !== null)
+        				? parseInt(bsys.bombHangarIndex, 10) : null;
+        			if (thisBayIndex !== bombIndex) continue;   //a bomb only feeds its own bay's line
+        			for (let bfi = 0; bfi < bsys.fireOrders.length; bfi++) {
+        				let bfo = bsys.fireOrders[bfi];
+        				if (!bfo) continue;
+        				if (bfo.turn != null && window.gamedata && bfo.turn != window.gamedata.turn) continue;
+        				bombLaunching += Math.max(0, parseInt(bfo.shots || 0, 10));
+        			}
+        		}
+        		if (bombLaunching > 0) {
+        			//Held integrated fighters are flightSize-1 ShadowMediumFighterFlights → 1 box each.
+        			let bombName = 'Integrated Fighter';
+        			for (let bhi = 0; bhi < this.hangarUsage.length; bhi++) {
+        				if (this.hangarUsage[bhi] && this.hangarUsage[bhi].phpclass === 'ShadowMediumFighterFlight') {
+        					bombName = this.hangarUsage[bhi].name || bombName;
+        					break;
+        				}
+        			}
+        			//Don't show more launching than is actually held in THIS bay (the bomb pool
+        			//spans all the ship's ShadowHangars; clamp the per-bay line to this bay's stock).
+        			let bombShown = Math.min(bombLaunching, Math.ceil(totalStored));
+        			if (bombShown > 0) {
+        				totalStored = Math.max(0, totalStored - bombShown);
+        				if (!launchByClass['ShadowMediumFighterFlight']) launchByClass['ShadowMediumFighterFlight'] = { name: bombName, count: 0 };
+        				launchByClass['ShadowMediumFighterFlight'].count += bombShown;
+        			}
+        		}
+        	}
+
+        	// WALKERS_OF_SIGMA_PLAN.md 3.14 - a Docking Bay's SHIPS share these boxes. Committed ships count
+        	// (a ship queued to launch is listed "(Launching)" and frees its boxes, as a fighter does), and
+        	// queued docks and deploy-docks count in. A server-hydrated order carries no box cost, so it is
+        	// priced off the ship's unitSize, the same arithmetic as boxesPerCraftOf above.
+        	let shipLines: Any[] = [];
+        	if (this.isDockingBay && typeof window.gamedata !== 'undefined' && window.gamedata.getShip) {
+        		let bayShipName = function (id: Any) {
+        			let s = window.gamedata.getShip(id);
+        			return (s && s.name) ? s.name : ('Ship ' + id);
+        		};
+        		let bayShipBoxesOf = function (o: Any) {
+        			if (o && o.boxes != null) return parseInt(o.boxes, 10) || 0;
+        			let s = window.gamedata.getShip(o.shipId);
+        			return Math.ceil(boxesPerCraftOf({ unitSize: s ? s.unitSize : 1 }));
+        		};
+        		let shipsLeaving: Any = {};
+        		(this.pendingBayShipLaunchOrders || []).forEach(function (o: Any) { shipsLeaving[parseInt(o.shipId, 10)] = true; });
+        		(this.shipsDocked || []).forEach(function (e: Any) {
+        			let leaving = !!shipsLeaving[parseInt(e.shipId, 10)];
+        			if (!leaving) totalStored += parseInt(e.boxes || 0, 10);
+        			shipLines.push(bayShipName(e.shipId) + ' (' + parseInt(e.boxes || 0, 10) + ' boxes)' + (leaving ? ' (Launching)' : ''));
+        		});
+        		(this.pendingBayShipDockOrders || []).forEach(function (o: Any) {
+        			totalStored += bayShipBoxesOf(o);
+        			shipLines.push(bayShipName(o.shipId) + ' (Recovering)');
+        		});
+        		(this.pendingBayShipDeployStartOrders || []).forEach(function (o: Any) {
+        			totalStored += bayShipBoxesOf(o);
+        			shipLines.push(bayShipName(o.shipId) + ' (Deploying)');
+        		});
+        	}
+
+        	// Effective capacity = maxhealth - damage that got past armour, clamped >= 0.
+        	// Damage is needed in the line to make hangar damage visible — without it,
+        	// "Carrying: 8 / 14" never changes when boxes are destroyed but no craft
+        	// has been evicted (because the destroyed boxes were empty slots).
+        	let netDamage = 0;
+        	if (Array.isArray(this.damage)) {
+        		for (let di = 0; di < this.damage.length; di++) {
+        			let dmg = this.damage[di];
+        			netDamage += Math.max(0, parseInt(dmg.damage || 0, 10) - parseInt(dmg.armour || 0, 10));
+        		}
+        	}
+        	// Stage 16: a catapult holds ONE fighter — its extra boxes are structural HP,
+        	// not capacity. Display "/ 1" regardless of box count, and a damaged catapult
+        	// still has its single slot (it launches/lands regardless of damage), but we
+        	// still surface "(N destroyed)" because the destroyed-box count drives the
+        	// landing-damage rule (16.5) and is useful to the player.
+        	let maxCapacity      = this.isCatapult ? 1 : this.maxhealth;
+        	let effectiveCapacity = this.isCatapult ? 1 : Math.max(0, this.maxhealth - netDamage);
+
+        	// Used boxes round UP to whole boxes (ultralights leave fractional totalStored,
+        	// e.g. 3 Zorth = 1.5 → shows 2): mirrors HangarOps::occupiedBoxes so the line
+        	// reads "12 / 12 slots" for 24 Zorth, never "12.5 / 12".
+        	let usedBoxes = Math.ceil(totalStored);
+        	if (netDamage > 0) {
+        		this.data["Capacity"] = usedBoxes + " / " + effectiveCapacity + " slots (" + netDamage + " destroyed)";
+        	} else {
+        		this.data["Capacity"] = usedBoxes + " / " + maxCapacity + " slots";
+        	}
+
+        	// Stage 15: the primary hangar carries the carrier-level reload-points
+        	// reserve (from HANG_ORD). Server emits reloadPoolCapacity + reloadPoolSpent
+        	// only on the primary; everything else gets undefined and skips this line.
+        	if (typeof this.reloadPoolCapacity === 'number' && this.reloadPoolCapacity > 0) {
+        		let spent = parseInt(this.reloadPoolSpent || 0, 10);
+        		let remaining = Math.max(0, this.reloadPoolCapacity - spent);
+        		this.data["Ordnance Reserve"] = remaining + " / " + this.reloadPoolCapacity + " pts";
+        	} else {
+        		delete this.data["Ordnance Reserve"];
+        	}
+
+        	// Stage 17 ext: parallel marine-pool display (from MAR_CONT). Same
+        	// primary-only emission pattern as Ordnance Reserve. Units are marines,
+        	// not points — each pool entry equals one marine unit and each restock
+        	// costs 10 CP to purchase (cost lives in the price, not the unit).
+        	if (typeof this.marinePoolCapacity === 'number' && this.marinePoolCapacity > 0) {
+        		let marSpent = parseInt(this.marinePoolSpent || 0, 10);
+        		let marRemaining = Math.max(0, this.marinePoolCapacity - marSpent);
+        		this.data["Marine Contingents"] = marRemaining + " / " + this.marinePoolCapacity;
+        	} else {
+        		delete this.data["Marine Contingents"];
+        	}
+
+        	let hasLaunches = false;
+        	for (let lkc in launchByClass) { hasLaunches = true; break; }
+        	// Stage 21: this bay may hold NO entries of its own yet still hold boxes of a
+        	// multi-bay flight hosted on a sibling bay (foreign occupancy). Detect that so
+        	// we don't early-return and skip listing those craft below.
+        	let hasForeignOccupancy = false;
+        	if (selfHangar.ship && Array.isArray(selfHangar.ship.systems)) {
+        		for (let hfi = 0; hfi < selfHangar.ship.systems.length && !hasForeignOccupancy; hfi++) {
+        			let hfsys = selfHangar.ship.systems[hfi];
+        			if (!hfsys || hfsys === selfHangar || !Array.isArray(hfsys.hangarUsage)) continue;
+        			for (let hfei = 0; hfei < hfsys.hangarUsage.length; hfei++) {
+        				let hfoe = hfsys.hangarUsage[hfei];
+        				if (!hfoe || !Array.isArray(hfoe.occupancy)) continue;
+        				for (let hfoj = 0; hfoj < hfoe.occupancy.length; hfoj++) {
+        					if (parseInt(hfoe.occupancy[hfoj].systemId, 10) === myId) { hasForeignOccupancy = true; break; }
+        				}
+        				if (hasForeignOccupancy) break;
+        			}
+        		}
+        	}
+        	if (displayEntries.length === 0 && !hasLaunches && !hasForeignOccupancy && shipLines.length === 0) {
+        		delete this.data["Stored Craft"];
+        		return;
+        	}
+
+        	// Group docked / queued craft for display. Prefer entry.name (the friendly
+        	// flight name like "Aurora-1" or "Shuttle"), falling back to phpclass.
+        	// Bucket by phpclass + _pending variant so launches/docks of the same
+        	// fighter type aggregate per category but stay visually separated from
+        	// already-stored craft. _pending values: undefined (committed),
+        	// 'deploying' (Stage 7), 'recovering' (Stage 10.2).
+        // Stage 21 (no-split, split-count display): a multi-bay docked flight is ONE
+        	// entry on its host bay; show only the CRAFT it keeps in THIS bay (its
+        	// occupancy boxes here / boxesPerCraft) so a 12-flight across two rails reads
+        	// "6 x DeltaV" in each, matching the per-bay capacity. An entry with no
+        	// occupancy (single-bay / legacy / pending projection) counts its full size.
+        	function entryCraftOnThis(entry: Any) {
+        		if (entry && Array.isArray(entry.occupancy)) {
+        			let bpc = boxesPerCraftOf(entry);
+        			let boxes = 0;
+        			for (let oi = 0; oi < entry.occupancy.length; oi++) {
+        				if (parseInt(entry.occupancy[oi].systemId, 10) === myId) boxes += parseInt(entry.occupancy[oi].boxes || 0, 10);
+        			}
+        			return Math.floor(boxes / (bpc > 0 ? bpc : 1));
+        		}
+        		return parseInt(entry.flightSize || 1, 10);
+        	}
+        	// Mirrors HangarOps::flightNeedsRegeneration (PHP): true when the docked
+        	// flight has a destroyed/dropped-out craft or net damage on a living one.
+        	// Fail-OPEN (true) when the flight can't be resolved — an unverifiable entry
+        	// keeps the old "Regenerating" display rather than hiding a real dwell.
+        	function dockedFlightNeedsRegen(flightId: Any) {
+        		try {
+        			if (flightId == null) return true;
+        			let f = (typeof window.gamedata !== 'undefined' && window.gamedata.getShip) ? window.gamedata.getShip(flightId) : null;
+        			if (!f || !Array.isArray(f.systems)) return true;
+        			for (let ri = 0; ri < f.systems.length; ri++) {
+        				let ftr = f.systems[ri];
+        				if (!ftr) continue;
+        				if (window.shipManager.systems.isDestroyed(f, ftr)) return true;               //destroyed craft to regrow
+        				if (window.shipManager.criticals.isDisengagedFighter(ftr)) return true;        //dropped-out craft to recover
+        				if (window.shipManager.systems.getTotalDamage(ftr) > 0) return true;           //damage to heal
+        			}
+        			return false;
+        		} catch (err) {
+        			return true;   //fail-open: tooltip status is cosmetic, keep old behaviour on error
+        		}
+        	}
+        	let byClass: Any = {};
+        	for (let ei = 0; ei < displayEntries.length; ei++) {
+        		let entry = displayEntries[ei];
+        		let entryCraftHere = entryCraftOnThis(entry);
+        		if (entryCraftHere <= 0) continue;   // none of this entry's craft live in this bay
+        		let phpKey = (entry.phpclass && entry.phpclass !== "")
+        			? entry.phpclass
+        			: ("(" + (entry.hangarType || "unknown") + " slot)");
+        		let pendingMarker = entry._pending ? ('|' + entry._pending) : '';
+        		//Stage 16.5: a cannotLaunch entry is a wreck (fighter destroyed landing on
+        		//a damaged catapult). Bucket it apart so it renders distinctly and never
+        		//merges with a launchable craft of the same class.
+        		let wreckMarker = entry.cannotLaunch ? '|wrecked' : '';
+        		//Kirishiac Warrior regeneration: a docked flight whose entry carries a
+        		//regenTurn stamp regrows to full strength at the END of that turn (server
+        		//HangarOps::applyDockedRegeneration). Bucket it apart from same-class
+        		//committed craft so its status suffix renders on its own line.
+        		//A PRISTINE docked flight shows NO regen status: the server no longer
+        		//stamps regenTurn on undamaged docks (2026-07-12), but entries written
+        		//before that fix (and mid-game states) may still carry the stamp — mirror
+        		//the server's flightNeedsRegeneration so "Regenerating" only renders when
+        		//the linked flight actually has losses/damage to restore.
+        		let regenMarker = '';
+        		if (!entry._pending && entry.regenTurn) {
+        			if (entry.regenerated) regenMarker = '|regenerated';
+        			else if (dockedFlightNeedsRegen(entry.dockedFlightId)) regenMarker = '|regen' + entry.regenTurn;
+        		}
+        		let entryDisplayName = entry.displayName
+        			|| (entry.name && entry.name !== "" ? entry.name : phpKey);
+        		//Stage 21.2: bucket by the friendly flight name (not phpclass alone) so two
+        		//distinct flights of the same class — e.g. "Sentri #2" and "Sentri #3" both
+        		//docked in one Primus bay — list as separate lines instead of merging into
+        		//one "12 x Sentri #3" entry (the count summed correctly but the name was
+        		//whichever flight created the bucket first). phpKey stays in the key so a
+        		//launch (which keys off phpclass) can still find and decrement these via the
+        		//phpKey-matching loop below; phpKey is also stashed on the bucket for that.
+        		let bucketKey = phpKey + '|' + entryDisplayName + pendingMarker + wreckMarker + regenMarker;
+        		if (!byClass[bucketKey]) {
+        			byClass[bucketKey] = {
+        				name: entryDisplayName, phpKey: phpKey, count: 0,
+        				pending: entry._pending || null, wrecked: !!entry.cannotLaunch,
+        				regenerated: !!(!entry._pending && entry.regenTurn && entry.regenerated),
+        				regenTurn: (!entry._pending && entry.regenTurn && !entry.regenerated) ? parseInt(entry.regenTurn, 10) : null
+        			};
+        		}
+        		byClass[bucketKey].count += entryCraftHere;
+        	}
+        	// Foreign occupancy: craft that OTHER bays' multi-bay entries keep in THIS bay
+        	// (an entry hosted on a sibling rail spilling into this one) — list them here
+        	// too so the per-bay "Stored Craft" matches the capacity number.
+        	if (selfHangar.ship && Array.isArray(selfHangar.ship.systems)) {
+        		for (let fsi = 0; fsi < selfHangar.ship.systems.length; fsi++) {
+        			let fsys2 = selfHangar.ship.systems[fsi];
+        			if (!fsys2 || fsys2 === selfHangar) continue;
+        			if (fsys2.name !== 'hangar' && fsys2.name !== 'fighterRail' && fsys2.name !== 'catapult') continue;
+        			if (!Array.isArray(fsys2.hangarUsage)) continue;
+        			for (let fei = 0; fei < fsys2.hangarUsage.length; fei++) {
+        				let foe = fsys2.hangarUsage[fei];
+        				if (!foe || !Array.isArray(foe.occupancy)) continue;
+        				let fbpc = boxesPerCraftOf(foe);
+        				let fboxes = 0;
+        				for (let foj = 0; foj < foe.occupancy.length; foj++) {
+        					if (parseInt(foe.occupancy[foj].systemId, 10) === myId) fboxes += parseInt(foe.occupancy[foj].boxes || 0, 10);
+        				}
+        				let fcraft = Math.floor(fboxes / (fbpc > 0 ? fbpc : 1));
+        				if (fcraft <= 0) continue;
+        				let fphpKey = (foe.phpclass && foe.phpclass !== "") ? foe.phpclass : ("(" + (foe.hangarType || "unknown") + " slot)");
+        				let fName = foe.displayName || (foe.name && foe.name !== "" ? foe.name : fphpKey);
+        				let fKey = fphpKey + '|' + fName;   //Stage 21.2: name in key, see stored-craft loop above
+        				if (!byClass[fKey]) byClass[fKey] = { name: fName, phpKey: fphpKey, count: 0, pending: null, wrecked: false };
+        				byClass[fKey].count += fcraft;
+        			}
+        		}
+        	}
+
+        	// Launches consume committed stash — subtract the launching count from
+        	// the matching committed bucket(s) so the stored-craft line only counts
+        	// what's STAYING. Without this the player sees both "2 x Shuttle" and
+        	// "2 x Shuttle (Launching)" simultaneously and the math reads as 4 shuttles
+        	// total. Committed-only because the launch dialog reads $hangarUsage
+        	// (committed stash) — you can't launch a fighter that hasn't arrived yet via
+        	// a pending dock order, so the deploying/recovering buckets are never the
+        	// source of a launch.
+        	//
+        	// Stage 21.2: buckets are now keyed by phpclass+name (so same-class flights
+        	// list separately), but a launch order carries only a phpclass — no flight
+        	// identity. Spread the launch count across every committed (non-pending,
+        	// non-wreck) bucket sharing that phpKey, in iteration order, until exhausted.
+        	for (let lkc in launchByClass) {
+        		let toRemove = launchByClass[lkc].count;
+        		for (let bk in byClass) {
+        			if (toRemove <= 0) break;
+        			if (byClass[bk].phpKey !== lkc) continue;
+        			if (byClass[bk].pending || byClass[bk].wrecked) continue;
+        			let take = Math.min(byClass[bk].count, toRemove);
+        			byClass[bk].count -= take;
+        			toRemove -= take;
+        		}
+        	}
+
+        	let lines: Any[] = [];
+        	for (let k in byClass) {
+        		if (byClass[k].count <= 0) continue;     //fully launched-out → suppress, "(Launching)" line below carries the info
+        		let suffix = '';
+        		if (byClass[k].wrecked) suffix = ' (wrecked — cannot relaunch)';
+        		else if (byClass[k].pending === 'deploying')  suffix = ' (Deploying)';
+        		else if (byClass[k].pending === 'recovering') suffix = ' (Recovering)';
+        		//Kirishiac Warrior regeneration status: dwell completes at the END of
+        		//regenTurn (launching before that forfeits the regeneration entirely).
+        		else if (byClass[k].regenerated) suffix = ' (Regenerated)';
+        		else if (byClass[k].regenTurn)   suffix = ' (Regenerating — complete end of turn ' + byClass[k].regenTurn + ')';
+        		lines.push(byClass[k].count + " x " + byClass[k].name + suffix);
+        	}
+        	for (let lk in launchByClass) {
+        		lines.push(launchByClass[lk].count + " x " + launchByClass[lk].name + ' (Launching)');
+        	}
+        	for (let sl = 0; sl < shipLines.length; sl++) lines.push(shipLines[sl]);   //Docking Bay ships (3.14)
+        	this.data["Stored Craft"] = "<br>" + lines.join("<br>");
+        }
+    }
     /* Save Orders (SAVE_ORDERS_PLAN.md §1.4): the Firing-phase queues and their dirty flags - read
        straight off the fields, never through the transfer above, which EMPTIES them. A Docking Bay's
        whole-ship queues ride along; a plain hangar simply has no such fields, and undefined keys are
        skipped. Deployment adds the deploy-start queues (Stage 6). Catapults, Fighter Rails and Shadow
        hangars inherit all of this; a Docking Collar lists its own LCV queues instead. */
-    Hangar.prototype.draftStateKeys = [
+    (Hangar.prototype as Any).draftStateKeys = [
     	'pendingLaunchOrders', 'pendingDockOrders', 'pendingLaunchOrdersDirty', 'pendingDockOrdersDirty',
     	'pendingBayShipDockOrders', 'pendingBayShipLaunchOrders', 'pendingBayShipDockOrdersDirty', 'pendingBayShipLaunchOrdersDirty',
     	//Deployment (Stage 6): the units queued to START the battle aboard. Their own markers
@@ -908,538 +1473,21 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	'pendingDeployStartOrders', 'pendingDeployStartOrdersDirty',
     	'pendingBayShipDeployStartOrders', 'pendingBayShipDeployStartOrdersDirty'
     ];
-    Hangar.prototype.draftStatePhases = [-1, 3];
-    Hangar.prototype.afterDraftRestore = function () {
-    	this.refreshHangarTooltip();   //the "(Launching)" / "(Recovering)" projection of the queues
-    };
+    (Hangar.prototype as Any).draftStatePhases = [-1, 3];
+    legacyPrototype(Hangar, ['constructor', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'afterDraftRestore', 'refreshHangarTooltip']);
 
-    // "Carrying" and "Stored Craft" lines are recomputed from the live $hangarUsage
-    // (sent via stripForJson) rather than read from the static blueprint, because
-    // data[] isn't transmitted on the live gamedata payload — only the static
-    // blueprint contains the baked-in (empty) version. Without this, the tooltip
-    // would always say "0 / N boxes" no matter how many craft are actually stored.
-    //
-    // Stage 10.2 extends the projection to cover Firing-Phase queued orders too:
-    //   - pendingDeployStartOrders (Stage 7, deployment): additive, "(Deploying)"
-    //   - pendingDockOrders (Stage 5, firing-phase dock):  additive, "(Recovering)"
-    //   - pendingLaunchOrders (Stage 4, firing-phase launch): SUBTRACTIVE — these
-    //     consume stored craft, so they shrink "Carrying" and render as a separate
-    //     "(Launching)" line beneath the stored-craft listing.
-    Hangar.prototype.refreshHangarTooltip = function () {
-    	if (!this.data) this.data = {};
-    	if (!Array.isArray(this.hangarUsage)) this.hangarUsage = [];
+    class MindriderHangar extends target.ShipSystem {
+        declare outputDisplay: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
 
-    	// Per-bay fighter-class allow-list (arch_hangar_class_allowlist): a bay that
-    	// declares allowedFighterClasses accepts ONLY those phpclasses, so its
-    	// systemInfo "Type:" line should name that specific fighter rather than the
-    	// generic "Fighters". The server stamps data["Type"] = ucwords(hangarType)
-    	// on the static blueprint (setSystemDataWindow); we override it here client-
-    	// side because data[] isn't transmitted live and this is where the rest of
-    	// the hangar's live data is recomputed. LCV rails / catapults keep their own
-    	// Type (they don't carry FighterFlights with this restriction).
-    	if (!this.isLCVRail && Array.isArray(this.allowedFighterClasses) && this.allowedFighterClasses.length > 0
-    		&& window.shipManager && window.shipManager.systems && window.shipManager.systems.displayNameForAllowedClasses) {
-    		//A multi-class bay shows its collective group name ("Hunter-Killer") rather
-    		//than listing each class, matching the lobby ship-window complement line.
-    		let allowedLabel = window.shipManager.systems.displayNameForAllowedClasses(this.allowedFighterClasses);
-    		if (allowedLabel) this.data["Type"] = allowedLabel;
-    	}
-
-    	// Enemy/observer view of an ENCLOSED bay: Hangar::stripForJson withheld its contents
-    	// (and any queued launch/dock orders) as own-team-only, sending hangarUsageHidden in
-    	// their place. External mounts — catapults, fighter rails, docking collars, ShadowHangar
-    	// bays — are exempt there and never reach this branch: their occupants ride outside the
-    	// hull, so an opponent can see them and the normal projection below is correct.
-    	// Report the bay as UNKNOWN and stop — running the projection below over the
-    	// blanked list would render a confident "0 / N slots" and an empty stored-craft
-    	// line, which states something false rather than withholding something true. The
-    	// "Type" line above is blueprint-derived (the bay's declared category, printed on
-    	// the SCS) so it stays. Own team, spectators of a FINISHED game, and every
-    	// server-side caller never see this flag and take the full path.
-    	if (this.hangarUsageHidden) {
-        	let currentHealth = window.shipManager.systems.getRemainingHealth(this)		
-    		this.data["Capacity"] = currentHealth;
-    		this.data["Stored Craft"] = "<br>???";
-    		return;
-    	}
-
-    	// Hangar boxes a single stored craft occupies. A unitSize<1 craft (Vorlon
-    	// Assault Fighter et al.) needs more than one box each; a unitSize>1 ultralight
-    	// (Zorth) packs several per box and costs a FRACTIONAL 1/unitSize boxes (0.5).
-    	// The server stamps boxesPerCraft on such stored entries, and for pending orders
-    	// we derive it from the source flight's unitSize. Mirrors
-    	// HangarOps::boxesPerCraftForEntry / boxesPerCraftForClass so the "Capacity:
-    	// X / Y slots" line matches the server's box accounting (totalStored is summed
-    	// fractional and the displayed used-boxes is rounded UP). The per-class "Stored
-    	// Craft" list below still counts CRAFT (so a 3-ship Vorlon flight reads "3 x").
-    	function boxesPerCraftOf(entry: Any) {
-    		if (entry && entry.boxesPerCraft) {
-    			let b = parseFloat(entry.boxesPerCraft);   // float: fractional (0.5) round-trips
-    			return b > 0 ? b : 1;
-    		}
-    		let u = (entry && entry.unitSize != null) ? parseFloat(entry.unitSize) : 1;
-    		if (u > 0 && u < 1) return Math.ceil(1 / u);   // superheavy: >1 box/craft
-    		if (u > 1) return 1 / u;                        // ultralight: fractional box/craft
-    		return 1;
-    	}
-
-    	// Additive projections: queued dock orders + queued deploy-start orders
-    	// both bring craft INTO the hangar. The committed $hangarUsage list is
-    	// the baseline; the two pending arrays each contribute extra entries
-    	// flagged with a `_pending` variant that drives the suffix at render time.
-    	let displayEntries = this.hangarUsage.slice();
-
-    	if (Array.isArray(this.pendingDeployStartOrders) && this.pendingDeployStartOrders.length > 0) {
-    		for (let q = 0; q < this.pendingDeployStartOrders.length; q++) {
-    			let order = this.pendingDeployStartOrders[q];
-    			let flight = order && order.flightId != null ? window.gamedata.getShip(order.flightId) : null;
-    			if (!flight) continue;
-    			//A Fighter-Rail auto-distribute spread sends a per-bay `count` slice
-    			//(a 9-flight across a 6-box + 3-box rail → 6 here, 3 there); fall back
-    			//to the full flight size for a legacy single-bay deploy-dock order.
-    			let deploySlice = (order.count != null && parseInt(order.count, 10) > 0)
-    				? parseInt(order.count, 10)
-    				: parseInt(flight.flightSize || 1, 10);
-    			displayEntries.push({
-    				phpclass:   flight.phpclass,
-    				name:       flight.name,
-    				flightSize: deploySlice,
-    				boxesPerCraft: boxesPerCraftOf({ unitSize: flight.unitSize }),
-    				hangarType: this.hangarType,
-    				_pending:   'deploying'
-    			});
-    		}
-    	}
-
-    	// Firing-phase dock projection (Stage 10.2). pendingDockOrders is
-    	// {flightId, count} per row where count may be < the source flight's
-    	// full size (partial dock). Display label / phpclass come from the
-    	// source flight so the player sees which flight is incoming.
-    	if (Array.isArray(this.pendingDockOrders) && this.pendingDockOrders.length > 0) {
-    		for (let d = 0; d < this.pendingDockOrders.length; d++) {
-    			let dockOrder = this.pendingDockOrders[d];
-    			let dockFlight = dockOrder && dockOrder.flightId != null ? window.gamedata.getShip(dockOrder.flightId) : null;
-    			if (!dockFlight) continue;
-    			let dockCount = parseInt(dockOrder.count || 0, 10);
-    			if (dockCount <= 0) continue;
-    			displayEntries.push({
-    				phpclass:   dockFlight.phpclass,
-    				name:       dockFlight.name,
-    				flightSize: dockCount,
-    				boxesPerCraft: boxesPerCraftOf({ unitSize: dockFlight.unitSize }),
-    				hangarType: this.hangarType,
-    				_pending:   'recovering'
-    			});
-    		}
-    	}
-
-    // totalStored is in BOXES (capacity units), so unitSize<1 craft count their
-    		// per-craft box cost — matching the server's maxhealth-based capacity.
-    		//
-    		// Stage 21 (no-split): a multi-bay docked flight is ONE entry on its primary
-    		// bay with an `occupancy` list naming every bay it fills. Count only the
-    		// boxes occupancy assigns to THIS bay (not the whole flight); boxes that
-    		// sibling bays' entries spill onto this one are added after the loop. An
-    		// entry with no occupancy (single-bay / legacy / pending projection) counts
-    		// its full boxes here. Mirrors HangarOps usageCountFor + foreignOccupancyBoxesOn.
-    		let myId = parseInt(this.id, 10);
-    		let selfHangar = this;
-    		function entryBoxesOnThis(entry: Any) {
-    			if (entry && Array.isArray(entry.occupancy)) {
-    				let b = 0;
-    				for (let oi = 0; oi < entry.occupancy.length; oi++) {
-    					if (parseInt(entry.occupancy[oi].systemId, 10) === myId) b += parseInt(entry.occupancy[oi].boxes || 0, 10);
-    				}
-    				return b;
-    			}
-    			return parseInt(entry.flightSize || 1, 10) * boxesPerCraftOf(entry);
-    		}
-    		let totalStored = 0;
-    		for (let i = 0; i < displayEntries.length; i++) {
-    			totalStored += entryBoxesOnThis(displayEntries[i]);
-    		}
-    		// Foreign occupancy: boxes that OTHER hangar-family systems' entries place
-    		// on this bay (an entry hosted on a sibling rail spilling into this one).
-    		if (selfHangar.ship && Array.isArray(selfHangar.ship.systems)) {
-    			for (let si = 0; si < selfHangar.ship.systems.length; si++) {
-    				let fsys = selfHangar.ship.systems[si];
-    				if (!fsys || fsys === selfHangar) continue;
-    				if (fsys.name !== 'hangar' && fsys.name !== 'fighterRail' && fsys.name !== 'catapult') continue;
-    				if (!Array.isArray(fsys.hangarUsage)) continue;
-    				for (let ei = 0; ei < fsys.hangarUsage.length; ei++) {
-    					let oe = fsys.hangarUsage[ei];
-    					if (!oe || !Array.isArray(oe.occupancy)) continue;
-    					for (let oj = 0; oj < oe.occupancy.length; oj++) {
-    						if (parseInt(oe.occupancy[oj].systemId, 10) === myId) totalStored += parseInt(oe.occupancy[oj].boxes || 0, 10);
-    					}
-    				}
-    			}
-    		}
-
-    	// Subtractive projection: queued launches take craft OUT of the hangar.
-    	// Subtract from totalStored so "Carrying" reflects projected post-resolve
-    	// state; collect per-phpclass entries so we can render a separate
-    	// "(Launching)" line per class beneath the stored-craft listing. Showing
-    	// launches in a separate line (rather than decrementing the matching
-    	// stored-craft line) keeps the math obvious: stored count is what's
-    	// CURRENTLY in the hangar, launching count is what's about to leave,
-    	// Carrying is the post-resolve delta. Trying to fold launches into the
-    	// per-class stored line is ambiguous: "3 x Aurora" with "3 x Aurora
-    	// (Launching)" beneath is clearer than "0 x Aurora" + "3 x Aurora (out)".
-    	let launchByClass: Any = {};
-    	if (Array.isArray(this.pendingLaunchOrders) && this.pendingLaunchOrders.length > 0) {
-    		for (let L = 0; L < this.pendingLaunchOrders.length; L++) {
-    			let launchOrder = this.pendingLaunchOrders[L];
-    			if (!launchOrder) continue;
-    			let launchSize = parseInt(launchOrder.size || 0, 10);
-    			if (launchSize <= 0) continue;
-
-    			let lphpclass = launchOrder.phpclass || 'unknown';
-    			//Look up the launching craft's friendly name AND per-craft box cost
-    			//from a matching stash entry so the line reads "6 x Aurora" (not
-    			//"6 x starfuryEA") and the box subtraction matches what was stored.
-    			let launchDisplayName = lphpclass;
-    			let launchBpc = 1;
-    			for (let s = 0; s < this.hangarUsage.length; s++) {
-    				if (this.hangarUsage[s] && this.hangarUsage[s].phpclass === lphpclass) {
-    					launchDisplayName = this.hangarUsage[s].name || lphpclass;
-    					launchBpc = boxesPerCraftOf(this.hangarUsage[s]);
-    					break;
-    				}
-    			}
-    			totalStored = Math.max(0, totalStored - launchSize * launchBpc);
-    			if (!launchByClass[lphpclass]) launchByClass[lphpclass] = { name: launchDisplayName, count: 0 };
-    			launchByClass[lphpclass].count += launchSize;
-    		}
-    	}
-
-    	// Stage S (S-f): a ShadowHangar launches ONLY via the Fighter Bomb weapon, which
-    	// creates a normal WEAPON fire order (not a pendingLaunchOrder), so the projection
-    	// above never sees it. Detect a same-turn ShadowFighterBomb fire order on this ship
-    	// and feed its launch count into launchByClass — that reuses the exact "(Launching)"
-    	// machinery (capacity subtraction + the rendered line) ordinary hangars use.
-    	if (this.isShadowHangar && this.ship && Array.isArray(this.ship.systems)) {
-    		let bombLaunching = 0;
-    		//Multi-bay (shadowRegenBaseBomb): count ONLY the Fighter Bomb that serves THIS bay
-    		//(its bombHangarIndex == this bay's bombGroupIndex). Single-bay hull: bays/bombs
-    		//carry no index, so every ShadowFighterBomb order counts (matches null == null).
-    		let thisBayIndex = (this.bombGroupIndex !== undefined && this.bombGroupIndex !== null)
-    			? parseInt(this.bombGroupIndex, 10) : null;
-    		for (let bsi = 0; bsi < this.ship.systems.length; bsi++) {
-    			let bsys = this.ship.systems[bsi];
-    			if (!bsys || bsys.name !== 'ShadowFighterBomb' || !Array.isArray(bsys.fireOrders)) continue;
-    			let bombIndex = (bsys.bombHangarIndex !== undefined && bsys.bombHangarIndex !== null)
-    				? parseInt(bsys.bombHangarIndex, 10) : null;
-    			if (thisBayIndex !== bombIndex) continue;   //a bomb only feeds its own bay's line
-    			for (let bfi = 0; bfi < bsys.fireOrders.length; bfi++) {
-    				let bfo = bsys.fireOrders[bfi];
-    				if (!bfo) continue;
-    				if (bfo.turn != null && window.gamedata && bfo.turn != window.gamedata.turn) continue;
-    				bombLaunching += Math.max(0, parseInt(bfo.shots || 0, 10));
-    			}
-    		}
-    		if (bombLaunching > 0) {
-    			//Held integrated fighters are flightSize-1 ShadowMediumFighterFlights → 1 box each.
-    			let bombName = 'Integrated Fighter';
-    			for (let bhi = 0; bhi < this.hangarUsage.length; bhi++) {
-    				if (this.hangarUsage[bhi] && this.hangarUsage[bhi].phpclass === 'ShadowMediumFighterFlight') {
-    					bombName = this.hangarUsage[bhi].name || bombName;
-    					break;
-    				}
-    			}
-    			//Don't show more launching than is actually held in THIS bay (the bomb pool
-    			//spans all the ship's ShadowHangars; clamp the per-bay line to this bay's stock).
-    			let bombShown = Math.min(bombLaunching, Math.ceil(totalStored));
-    			if (bombShown > 0) {
-    				totalStored = Math.max(0, totalStored - bombShown);
-    				if (!launchByClass['ShadowMediumFighterFlight']) launchByClass['ShadowMediumFighterFlight'] = { name: bombName, count: 0 };
-    				launchByClass['ShadowMediumFighterFlight'].count += bombShown;
-    			}
-    		}
-    	}
-
-    	// WALKERS_OF_SIGMA_PLAN.md 3.14 - a Docking Bay's SHIPS share these boxes. Committed ships count
-    	// (a ship queued to launch is listed "(Launching)" and frees its boxes, as a fighter does), and
-    	// queued docks and deploy-docks count in. A server-hydrated order carries no box cost, so it is
-    	// priced off the ship's unitSize, the same arithmetic as boxesPerCraftOf above.
-    	let shipLines: Any[] = [];
-    	if (this.isDockingBay && typeof window.gamedata !== 'undefined' && window.gamedata.getShip) {
-    		let bayShipName = function (id: Any) {
-    			let s = window.gamedata.getShip(id);
-    			return (s && s.name) ? s.name : ('Ship ' + id);
-    		};
-    		let bayShipBoxesOf = function (o: Any) {
-    			if (o && o.boxes != null) return parseInt(o.boxes, 10) || 0;
-    			let s = window.gamedata.getShip(o.shipId);
-    			return Math.ceil(boxesPerCraftOf({ unitSize: s ? s.unitSize : 1 }));
-    		};
-    		let shipsLeaving: Any = {};
-    		(this.pendingBayShipLaunchOrders || []).forEach(function (o: Any) { shipsLeaving[parseInt(o.shipId, 10)] = true; });
-    		(this.shipsDocked || []).forEach(function (e: Any) {
-    			let leaving = !!shipsLeaving[parseInt(e.shipId, 10)];
-    			if (!leaving) totalStored += parseInt(e.boxes || 0, 10);
-    			shipLines.push(bayShipName(e.shipId) + ' (' + parseInt(e.boxes || 0, 10) + ' boxes)' + (leaving ? ' (Launching)' : ''));
-    		});
-    		(this.pendingBayShipDockOrders || []).forEach(function (o: Any) {
-    			totalStored += bayShipBoxesOf(o);
-    			shipLines.push(bayShipName(o.shipId) + ' (Recovering)');
-    		});
-    		(this.pendingBayShipDeployStartOrders || []).forEach(function (o: Any) {
-    			totalStored += bayShipBoxesOf(o);
-    			shipLines.push(bayShipName(o.shipId) + ' (Deploying)');
-    		});
-    	}
-
-    	// Effective capacity = maxhealth - damage that got past armour, clamped >= 0.
-    	// Damage is needed in the line to make hangar damage visible — without it,
-    	// "Carrying: 8 / 14" never changes when boxes are destroyed but no craft
-    	// has been evicted (because the destroyed boxes were empty slots).
-    	let netDamage = 0;
-    	if (Array.isArray(this.damage)) {
-    		for (let di = 0; di < this.damage.length; di++) {
-    			let dmg = this.damage[di];
-    			netDamage += Math.max(0, parseInt(dmg.damage || 0, 10) - parseInt(dmg.armour || 0, 10));
-    		}
-    	}
-    	// Stage 16: a catapult holds ONE fighter — its extra boxes are structural HP,
-    	// not capacity. Display "/ 1" regardless of box count, and a damaged catapult
-    	// still has its single slot (it launches/lands regardless of damage), but we
-    	// still surface "(N destroyed)" because the destroyed-box count drives the
-    	// landing-damage rule (16.5) and is useful to the player.
-    	let maxCapacity      = this.isCatapult ? 1 : this.maxhealth;
-    	let effectiveCapacity = this.isCatapult ? 1 : Math.max(0, this.maxhealth - netDamage);
-
-    	// Used boxes round UP to whole boxes (ultralights leave fractional totalStored,
-    	// e.g. 3 Zorth = 1.5 → shows 2): mirrors HangarOps::occupiedBoxes so the line
-    	// reads "12 / 12 slots" for 24 Zorth, never "12.5 / 12".
-    	let usedBoxes = Math.ceil(totalStored);
-    	if (netDamage > 0) {
-    		this.data["Capacity"] = usedBoxes + " / " + effectiveCapacity + " slots (" + netDamage + " destroyed)";
-    	} else {
-    		this.data["Capacity"] = usedBoxes + " / " + maxCapacity + " slots";
-    	}
-
-    	// Stage 15: the primary hangar carries the carrier-level reload-points
-    	// reserve (from HANG_ORD). Server emits reloadPoolCapacity + reloadPoolSpent
-    	// only on the primary; everything else gets undefined and skips this line.
-    	if (typeof this.reloadPoolCapacity === 'number' && this.reloadPoolCapacity > 0) {
-    		let spent = parseInt(this.reloadPoolSpent || 0, 10);
-    		let remaining = Math.max(0, this.reloadPoolCapacity - spent);
-    		this.data["Ordnance Reserve"] = remaining + " / " + this.reloadPoolCapacity + " pts";
-    	} else {
-    		delete this.data["Ordnance Reserve"];
-    	}
-
-    	// Stage 17 ext: parallel marine-pool display (from MAR_CONT). Same
-    	// primary-only emission pattern as Ordnance Reserve. Units are marines,
-    	// not points — each pool entry equals one marine unit and each restock
-    	// costs 10 CP to purchase (cost lives in the price, not the unit).
-    	if (typeof this.marinePoolCapacity === 'number' && this.marinePoolCapacity > 0) {
-    		let marSpent = parseInt(this.marinePoolSpent || 0, 10);
-    		let marRemaining = Math.max(0, this.marinePoolCapacity - marSpent);
-    		this.data["Marine Contingents"] = marRemaining + " / " + this.marinePoolCapacity;
-    	} else {
-    		delete this.data["Marine Contingents"];
-    	}
-
-    	let hasLaunches = false;
-    	for (let lkc in launchByClass) { hasLaunches = true; break; }
-    	// Stage 21: this bay may hold NO entries of its own yet still hold boxes of a
-    	// multi-bay flight hosted on a sibling bay (foreign occupancy). Detect that so
-    	// we don't early-return and skip listing those craft below.
-    	let hasForeignOccupancy = false;
-    	if (selfHangar.ship && Array.isArray(selfHangar.ship.systems)) {
-    		for (let hfi = 0; hfi < selfHangar.ship.systems.length && !hasForeignOccupancy; hfi++) {
-    			let hfsys = selfHangar.ship.systems[hfi];
-    			if (!hfsys || hfsys === selfHangar || !Array.isArray(hfsys.hangarUsage)) continue;
-    			for (let hfei = 0; hfei < hfsys.hangarUsage.length; hfei++) {
-    				let hfoe = hfsys.hangarUsage[hfei];
-    				if (!hfoe || !Array.isArray(hfoe.occupancy)) continue;
-    				for (let hfoj = 0; hfoj < hfoe.occupancy.length; hfoj++) {
-    					if (parseInt(hfoe.occupancy[hfoj].systemId, 10) === myId) { hasForeignOccupancy = true; break; }
-    				}
-    				if (hasForeignOccupancy) break;
-    			}
-    		}
-    	}
-    	if (displayEntries.length === 0 && !hasLaunches && !hasForeignOccupancy && shipLines.length === 0) {
-    		delete this.data["Stored Craft"];
-    		return;
-    	}
-
-    	// Group docked / queued craft for display. Prefer entry.name (the friendly
-    	// flight name like "Aurora-1" or "Shuttle"), falling back to phpclass.
-    	// Bucket by phpclass + _pending variant so launches/docks of the same
-    	// fighter type aggregate per category but stay visually separated from
-    	// already-stored craft. _pending values: undefined (committed),
-    	// 'deploying' (Stage 7), 'recovering' (Stage 10.2).
-    // Stage 21 (no-split, split-count display): a multi-bay docked flight is ONE
-    	// entry on its host bay; show only the CRAFT it keeps in THIS bay (its
-    	// occupancy boxes here / boxesPerCraft) so a 12-flight across two rails reads
-    	// "6 x DeltaV" in each, matching the per-bay capacity. An entry with no
-    	// occupancy (single-bay / legacy / pending projection) counts its full size.
-    	function entryCraftOnThis(entry: Any) {
-    		if (entry && Array.isArray(entry.occupancy)) {
-    			let bpc = boxesPerCraftOf(entry);
-    			let boxes = 0;
-    			for (let oi = 0; oi < entry.occupancy.length; oi++) {
-    				if (parseInt(entry.occupancy[oi].systemId, 10) === myId) boxes += parseInt(entry.occupancy[oi].boxes || 0, 10);
-    			}
-    			return Math.floor(boxes / (bpc > 0 ? bpc : 1));
-    		}
-    		return parseInt(entry.flightSize || 1, 10);
-    	}
-    	// Mirrors HangarOps::flightNeedsRegeneration (PHP): true when the docked
-    	// flight has a destroyed/dropped-out craft or net damage on a living one.
-    	// Fail-OPEN (true) when the flight can't be resolved — an unverifiable entry
-    	// keeps the old "Regenerating" display rather than hiding a real dwell.
-    	function dockedFlightNeedsRegen(flightId: Any) {
-    		try {
-    			if (flightId == null) return true;
-    			let f = (typeof window.gamedata !== 'undefined' && window.gamedata.getShip) ? window.gamedata.getShip(flightId) : null;
-    			if (!f || !Array.isArray(f.systems)) return true;
-    			for (let ri = 0; ri < f.systems.length; ri++) {
-    				let ftr = f.systems[ri];
-    				if (!ftr) continue;
-    				if (window.shipManager.systems.isDestroyed(f, ftr)) return true;               //destroyed craft to regrow
-    				if (window.shipManager.criticals.isDisengagedFighter(ftr)) return true;        //dropped-out craft to recover
-    				if (window.shipManager.systems.getTotalDamage(ftr) > 0) return true;           //damage to heal
-    			}
-    			return false;
-    		} catch (err) {
-    			return true;   //fail-open: tooltip status is cosmetic, keep old behaviour on error
-    		}
-    	}
-    	let byClass: Any = {};
-    	for (let ei = 0; ei < displayEntries.length; ei++) {
-    		let entry = displayEntries[ei];
-    		let entryCraftHere = entryCraftOnThis(entry);
-    		if (entryCraftHere <= 0) continue;   // none of this entry's craft live in this bay
-    		let phpKey = (entry.phpclass && entry.phpclass !== "")
-    			? entry.phpclass
-    			: ("(" + (entry.hangarType || "unknown") + " slot)");
-    		let pendingMarker = entry._pending ? ('|' + entry._pending) : '';
-    		//Stage 16.5: a cannotLaunch entry is a wreck (fighter destroyed landing on
-    		//a damaged catapult). Bucket it apart so it renders distinctly and never
-    		//merges with a launchable craft of the same class.
-    		let wreckMarker = entry.cannotLaunch ? '|wrecked' : '';
-    		//Kirishiac Warrior regeneration: a docked flight whose entry carries a
-    		//regenTurn stamp regrows to full strength at the END of that turn (server
-    		//HangarOps::applyDockedRegeneration). Bucket it apart from same-class
-    		//committed craft so its status suffix renders on its own line.
-    		//A PRISTINE docked flight shows NO regen status: the server no longer
-    		//stamps regenTurn on undamaged docks (2026-07-12), but entries written
-    		//before that fix (and mid-game states) may still carry the stamp — mirror
-    		//the server's flightNeedsRegeneration so "Regenerating" only renders when
-    		//the linked flight actually has losses/damage to restore.
-    		let regenMarker = '';
-    		if (!entry._pending && entry.regenTurn) {
-    			if (entry.regenerated) regenMarker = '|regenerated';
-    			else if (dockedFlightNeedsRegen(entry.dockedFlightId)) regenMarker = '|regen' + entry.regenTurn;
-    		}
-    		let entryDisplayName = entry.displayName
-    			|| (entry.name && entry.name !== "" ? entry.name : phpKey);
-    		//Stage 21.2: bucket by the friendly flight name (not phpclass alone) so two
-    		//distinct flights of the same class — e.g. "Sentri #2" and "Sentri #3" both
-    		//docked in one Primus bay — list as separate lines instead of merging into
-    		//one "12 x Sentri #3" entry (the count summed correctly but the name was
-    		//whichever flight created the bucket first). phpKey stays in the key so a
-    		//launch (which keys off phpclass) can still find and decrement these via the
-    		//phpKey-matching loop below; phpKey is also stashed on the bucket for that.
-    		let bucketKey = phpKey + '|' + entryDisplayName + pendingMarker + wreckMarker + regenMarker;
-    		if (!byClass[bucketKey]) {
-    			byClass[bucketKey] = {
-    				name: entryDisplayName, phpKey: phpKey, count: 0,
-    				pending: entry._pending || null, wrecked: !!entry.cannotLaunch,
-    				regenerated: !!(!entry._pending && entry.regenTurn && entry.regenerated),
-    				regenTurn: (!entry._pending && entry.regenTurn && !entry.regenerated) ? parseInt(entry.regenTurn, 10) : null
-    			};
-    		}
-    		byClass[bucketKey].count += entryCraftHere;
-    	}
-    	// Foreign occupancy: craft that OTHER bays' multi-bay entries keep in THIS bay
-    	// (an entry hosted on a sibling rail spilling into this one) — list them here
-    	// too so the per-bay "Stored Craft" matches the capacity number.
-    	if (selfHangar.ship && Array.isArray(selfHangar.ship.systems)) {
-    		for (let fsi = 0; fsi < selfHangar.ship.systems.length; fsi++) {
-    			let fsys2 = selfHangar.ship.systems[fsi];
-    			if (!fsys2 || fsys2 === selfHangar) continue;
-    			if (fsys2.name !== 'hangar' && fsys2.name !== 'fighterRail' && fsys2.name !== 'catapult') continue;
-    			if (!Array.isArray(fsys2.hangarUsage)) continue;
-    			for (let fei = 0; fei < fsys2.hangarUsage.length; fei++) {
-    				let foe = fsys2.hangarUsage[fei];
-    				if (!foe || !Array.isArray(foe.occupancy)) continue;
-    				let fbpc = boxesPerCraftOf(foe);
-    				let fboxes = 0;
-    				for (let foj = 0; foj < foe.occupancy.length; foj++) {
-    					if (parseInt(foe.occupancy[foj].systemId, 10) === myId) fboxes += parseInt(foe.occupancy[foj].boxes || 0, 10);
-    				}
-    				let fcraft = Math.floor(fboxes / (fbpc > 0 ? fbpc : 1));
-    				if (fcraft <= 0) continue;
-    				let fphpKey = (foe.phpclass && foe.phpclass !== "") ? foe.phpclass : ("(" + (foe.hangarType || "unknown") + " slot)");
-    				let fName = foe.displayName || (foe.name && foe.name !== "" ? foe.name : fphpKey);
-    				let fKey = fphpKey + '|' + fName;   //Stage 21.2: name in key, see stored-craft loop above
-    				if (!byClass[fKey]) byClass[fKey] = { name: fName, phpKey: fphpKey, count: 0, pending: null, wrecked: false };
-    				byClass[fKey].count += fcraft;
-    			}
-    		}
-    	}
-
-    	// Launches consume committed stash — subtract the launching count from
-    	// the matching committed bucket(s) so the stored-craft line only counts
-    	// what's STAYING. Without this the player sees both "2 x Shuttle" and
-    	// "2 x Shuttle (Launching)" simultaneously and the math reads as 4 shuttles
-    	// total. Committed-only because the launch dialog reads $hangarUsage
-    	// (committed stash) — you can't launch a fighter that hasn't arrived yet via
-    	// a pending dock order, so the deploying/recovering buckets are never the
-    	// source of a launch.
-    	//
-    	// Stage 21.2: buckets are now keyed by phpclass+name (so same-class flights
-    	// list separately), but a launch order carries only a phpclass — no flight
-    	// identity. Spread the launch count across every committed (non-pending,
-    	// non-wreck) bucket sharing that phpKey, in iteration order, until exhausted.
-    	for (let lkc in launchByClass) {
-    		let toRemove = launchByClass[lkc].count;
-    		for (let bk in byClass) {
-    			if (toRemove <= 0) break;
-    			if (byClass[bk].phpKey !== lkc) continue;
-    			if (byClass[bk].pending || byClass[bk].wrecked) continue;
-    			let take = Math.min(byClass[bk].count, toRemove);
-    			byClass[bk].count -= take;
-    			toRemove -= take;
-    		}
-    	}
-
-    	let lines: Any[] = [];
-    	for (let k in byClass) {
-    		if (byClass[k].count <= 0) continue;     //fully launched-out → suppress, "(Launching)" line below carries the info
-    		let suffix = '';
-    		if (byClass[k].wrecked) suffix = ' (wrecked — cannot relaunch)';
-    		else if (byClass[k].pending === 'deploying')  suffix = ' (Deploying)';
-    		else if (byClass[k].pending === 'recovering') suffix = ' (Recovering)';
-    		//Kirishiac Warrior regeneration status: dwell completes at the END of
-    		//regenTurn (launching before that forfeits the regeneration entirely).
-    		else if (byClass[k].regenerated) suffix = ' (Regenerated)';
-    		else if (byClass[k].regenTurn)   suffix = ' (Regenerating — complete end of turn ' + byClass[k].regenTurn + ')';
-    		lines.push(byClass[k].count + " x " + byClass[k].name + suffix);
-    	}
-    	for (let lk in launchByClass) {
-    		lines.push(launchByClass[lk].count + " x " + launchByClass[lk].name + ' (Launching)');
-    	}
-    	for (let sl = 0; sl < shipLines.length; sl++) lines.push(shipLines[sl]);   //Docking Bay ships (3.14)
-    	this.data["Stored Craft"] = "<br>" + lines.join("<br>");
-    };
-
-    const MindriderHangar: Any = function MindriderHangar(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    MindriderHangar.prototype = Object.create(target.ShipSystem.prototype);
-    MindriderHangar.prototype.constructor = MindriderHangar;
-
-    MindriderHangar.prototype.initializationUpdate = function () {
-    	this.outputDisplay = '-'; //Doesn't operate as a Hangar, so show null capacity.
-    	return this;
+        override initializationUpdate() {
+        	this.outputDisplay = '-'; //Doesn't operate as a Hangar, so show null capacity.
+        	return this;
+        }
     }
+    legacyPrototype(MindriderHangar, ['constructor', 'initializationUpdate']);
 
     // Hangar Ops Stage 16: a Catapult is a Hangar that holds one fighter and
     // displays capacity as 1 regardless of its (structural) box count. Extending
@@ -1447,17 +1495,18 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     // pending-order hydration, refreshHangarTooltip, and doIndividualNotesTransfer.
     // The launch/dock UI helpers all gate on name === 'hangar', so a catapult is
     // not yet offered launch/dock dialogs (16.3-16.5 wire those up).
-    const Catapult: Any = function Catapult(this: Any, json: Any, ship: Ship) {
-    	Hangar.call(this, json, ship);
-    	// Set the discriminator client-side so the tooltip / dialogs don't depend on
-    	// it round-tripping through the gamedata JSON. Hangar.call already ran
-    	// refreshHangarTooltip once (capacity = box count); recompute now that
-    	// isCatapult is set so capacity renders as "/ 1".
-    	this.isCatapult = true;
-    	this.refreshHangarTooltip();
-    };
-    Catapult.prototype = Object.create(Hangar.prototype);
-    Catapult.prototype.constructor = Catapult;
+    class Catapult extends Hangar {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        	// Set the discriminator client-side so the tooltip / dialogs don't depend on
+        	// it round-tripping through the gamedata JSON. Hangar.call already ran
+        	// refreshHangarTooltip once (capacity = box count); recompute now that
+        	// isCatapult is set so capacity renders as "/ 1".
+        	this.isCatapult = true;
+        	this.refreshHangarTooltip();
+        }
+    }
+    legacyPrototype(Catapult, ['constructor']);
 
     // Fighter Rails (B5W "Fighter Racks"): a FighterRail is a Hangar whose boxes
     // are bolted to a structure block — each box carries one fighter that launches
@@ -1468,16 +1517,17 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     // capacity shrinks with damage — so refreshHangarTooltip's non-catapult branch
     // is already correct and the "(N destroyed)" line works from box-loss damage
     // rows. The launch/dock UI helpers gate on name (added alongside 'catapult').
-    const FighterRail: Any = function FighterRail(this: Any, json: Any, ship: Ship) {
-    	Hangar.call(this, json, ship);
-    	// Set the discriminator client-side so the tooltip / dialogs don't depend on
-    	// it round-tripping through the gamedata JSON (matches Catapult). Hangar.call
-    	// already ran refreshHangarTooltip once; no need to recompute — a rail's
-    	// capacity uses the same non-catapult branch Hangar already rendered.
-    	this.isRail = true;
-    };
-    FighterRail.prototype = Object.create(Hangar.prototype);
-    FighterRail.prototype.constructor = FighterRail;
+    class FighterRail extends Hangar {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        	// Set the discriminator client-side so the tooltip / dialogs don't depend on
+        	// it round-tripping through the gamedata JSON (matches Catapult). Hangar.call
+        	// already ran refreshHangarTooltip once; no need to recompute — a rail's
+        	// capacity uses the same non-catapult branch Hangar already rendered.
+        	this.isRail = true;
+        }
+    }
+    legacyPrototype(FighterRail, ['constructor']);
 
     // Shadow integrated-fighter hangar (B5W "integrated fighters", FV Stage S): NO
     // client subclass. Unlike Catapult/FighterRail/DockingCollar, a ShadowHangar
@@ -1489,17 +1539,19 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     // (e.g. systems.js shuttle-pool exclusion). Crit-immunity is server-authoritative
     // (ShadowHangar::testCritical), so the client needs no behaviour here.
 
-    const CargoBay: Any = function CargoBay(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    CargoBay.prototype = Object.create(target.ShipSystem.prototype);
-    CargoBay.prototype.constructor = CargoBay;
+    class CargoBay extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(CargoBay, ['constructor']);
 
-    const Quarters: Any = function Quarters(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    Quarters.prototype = Object.create(target.ShipSystem.prototype);
-    Quarters.prototype.constructor = Quarters;
+    class Quarters extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(Quarters, ['constructor']);
 
     // LCV Rails (B5W §10.1): a DockingCollar docks/launches a WHOLE LCV (a full
     // ship), not a FighterFlight. It extends Hangar to inherit the data deep-clone
@@ -1507,120 +1559,124 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     // dock order pipeline — instead it tracks a single pending LCV dock/launch order
     // and ships them under lcvDocks/lcvLaunches keys. isLCVRail is the discriminator
     // the dock/launch UI gates on (parallel to isCatapult / isRail).
-    const DockingCollar: Any = function DockingCollar(this: Any, json: Any, ship: Ship) {
-    	Hangar.call(this, json, ship);
-    	this.isLCVRail = true;
-    	// Pending whole-ship orders for this turn (one LCV per rail).
-    	// Hydrated from server-sent pending orders so the dialog can amend/cancel.
-    	this.pendingLcvDockOrders   = Array.isArray(this.pendingLcvDockOrder)   ? this.pendingLcvDockOrder.slice()   : [];
-    	this.pendingLcvLaunchOrders = Array.isArray(this.pendingLcvLaunchOrder) ? this.pendingLcvLaunchOrder.slice() : [];
-    	this.pendingLcvDockOrdersDirty   = false;
-    	this.pendingLcvLaunchOrdersDirty = false;
-    	//Deployment-phase deploy-dock queue (one LCV per rail). Resolved immediately
-    	//on commit server-side, so there's no server-sent pending order to hydrate —
-    	//tracked only for the current Deployment Phase session (mirrors fighters'
-    	//pendingDeployStartOrders).
-    	this.pendingLcvDeployStartOrders = [];
-    	this.pendingLcvDeployStartOrdersDirty = false;
-    	this.refreshHangarTooltip();
-    };
-    DockingCollar.prototype = Object.create(Hangar.prototype);
-    DockingCollar.prototype.constructor = DockingCollar;
+    class DockingCollar extends Hangar {
+        declare hangarUsageHidden: Any;
+        declare pendingLcvDockOrder: Any;
+        declare pendingLcvLaunchOrder: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        	this.isLCVRail = true;
+        	// Pending whole-ship orders for this turn (one LCV per rail).
+        	// Hydrated from server-sent pending orders so the dialog can amend/cancel.
+        	this.pendingLcvDockOrders   = Array.isArray(this.pendingLcvDockOrder)   ? this.pendingLcvDockOrder.slice()   : [];
+        	this.pendingLcvLaunchOrders = Array.isArray(this.pendingLcvLaunchOrder) ? this.pendingLcvLaunchOrder.slice() : [];
+        	this.pendingLcvDockOrdersDirty   = false;
+        	this.pendingLcvLaunchOrdersDirty = false;
+        	//Deployment-phase deploy-dock queue (one LCV per rail). Resolved immediately
+        	//on commit server-side, so there's no server-sent pending order to hydrate —
+        	//tracked only for the current Deployment Phase session (mirrors fighters'
+        	//pendingDeployStartOrders).
+        	this.pendingLcvDeployStartOrders = [];
+        	this.pendingLcvDeployStartOrdersDirty = false;
+        	this.refreshHangarTooltip();
+        }
 
-    // LCV rails ship their orders under lcvDocks/lcvLaunches (Firing) and
-    // lcvDeployStarts (Deployment), all whole-ship by shipId. Mirrors the base Hangar
-    // transfer's dirty-flag semantics so a "cancel" sends an explicit empty.
-    DockingCollar.prototype.doIndividualNotesTransfer = function () {
-    	let dockDirty    = !!this.pendingLcvDockOrdersDirty;
-    	let launchDirty  = !!this.pendingLcvLaunchOrdersDirty;
-    	let deployDirty  = !!this.pendingLcvDeployStartOrdersDirty;
-    	let hasDock        = dockDirty   || (Array.isArray(this.pendingLcvDockOrders)        && this.pendingLcvDockOrders.length        > 0);
-    	let hasLaunch      = launchDirty || (Array.isArray(this.pendingLcvLaunchOrders)      && this.pendingLcvLaunchOrders.length      > 0);
-    	let hasDeployStart = deployDirty || (Array.isArray(this.pendingLcvDeployStartOrders) && this.pendingLcvDeployStartOrders.length > 0);
-    	if (!hasDock && !hasLaunch && !hasDeployStart) {
-    		this.individualNotesTransfer = "";
-    		return;
-    	}
-    	let payload: Any = {};
-    	if (hasDock)        payload.lcvDocks        = Array.isArray(this.pendingLcvDockOrders)        ? this.pendingLcvDockOrders        : [];
-    	if (hasLaunch)      payload.lcvLaunches     = Array.isArray(this.pendingLcvLaunchOrders)      ? this.pendingLcvLaunchOrders      : [];
-    	if (hasDeployStart) payload.lcvDeployStarts = Array.isArray(this.pendingLcvDeployStartOrders) ? this.pendingLcvDeployStartOrders : [];
-    	this.individualNotesTransfer = JSON.stringify(payload);
-    	this.pendingLcvDockOrders = [];
-    	this.pendingLcvLaunchOrders = [];
-    	this.pendingLcvDeployStartOrders = [];
-    	this.pendingLcvDockOrdersDirty = false;
-    	this.pendingLcvLaunchOrdersDirty = false;
-    	this.pendingLcvDeployStartOrdersDirty = false;
-    };
+        // LCV rails ship their orders under lcvDocks/lcvLaunches (Firing) and
+        // lcvDeployStarts (Deployment), all whole-ship by shipId. Mirrors the base Hangar
+        // transfer's dirty-flag semantics so a "cancel" sends an explicit empty.
+        override doIndividualNotesTransfer() {
+        	let dockDirty    = !!this.pendingLcvDockOrdersDirty;
+        	let launchDirty  = !!this.pendingLcvLaunchOrdersDirty;
+        	let deployDirty  = !!this.pendingLcvDeployStartOrdersDirty;
+        	let hasDock        = dockDirty   || (Array.isArray(this.pendingLcvDockOrders)        && this.pendingLcvDockOrders.length        > 0);
+        	let hasLaunch      = launchDirty || (Array.isArray(this.pendingLcvLaunchOrders)      && this.pendingLcvLaunchOrders.length      > 0);
+        	let hasDeployStart = deployDirty || (Array.isArray(this.pendingLcvDeployStartOrders) && this.pendingLcvDeployStartOrders.length > 0);
+        	if (!hasDock && !hasLaunch && !hasDeployStart) {
+        		this.individualNotesTransfer = "";
+        		return;
+        	}
+        	let payload: Any = {};
+        	if (hasDock)        payload.lcvDocks        = Array.isArray(this.pendingLcvDockOrders)        ? this.pendingLcvDockOrders        : [];
+        	if (hasLaunch)      payload.lcvLaunches     = Array.isArray(this.pendingLcvLaunchOrders)      ? this.pendingLcvLaunchOrders      : [];
+        	if (hasDeployStart) payload.lcvDeployStarts = Array.isArray(this.pendingLcvDeployStartOrders) ? this.pendingLcvDeployStartOrders : [];
+        	this.individualNotesTransfer = JSON.stringify(payload);
+        	this.pendingLcvDockOrders = [];
+        	this.pendingLcvLaunchOrders = [];
+        	this.pendingLcvDeployStartOrders = [];
+        	this.pendingLcvDockOrdersDirty = false;
+        	this.pendingLcvLaunchOrdersDirty = false;
+        	this.pendingLcvDeployStartOrdersDirty = false;
+        }
 
+        // LCV rails hold one LCV; capacity is "occupied / 1", not box count. The occupant
+        // is known from the server-sent lcvDocked link, adjusted by any pending order.
+        // Mirrors the fighter "Stored Craft" line so the player sees the LCV name plus a
+        // "(Recovering)" / "(Launching)" projection for queued orders this turn.
+        override refreshHangarTooltip(this: Any) {
+        	if (!this.data) this.data = {};
+
+        	// Safety net, not a live path: an LCV rail is an EXTERNAL mount, so Hangar::stripForJson
+        	// exempts it from the contents mask and never raises this flag today (its occupant is
+        	// plainly visible on the hull; only its queued LCV orders are withheld, and those
+        	// hydrate to empty arrays on their own). Kept because the flag is written by shared
+        	// inherited code — if a collar is ever put back inside the mask, the projection below
+        	// would render a confident "0 / 1 slots" off the blanked link, which states something
+        	// false rather than withholding something true.
+        	if (this.hangarUsageHidden) {
+        		this.data["Type"] = "LCVs";
+        		this.data["Capacity"] = "Unknown";
+        		this.data["Stored Craft"] = "<br>Contents not disclosed.";
+        		return;
+        	}
+
+        	let lcvName = function (id: Any) {
+        		if (!id) return 'LCV';
+        		let s = (typeof window.gamedata !== 'undefined' && window.gamedata.getShip) ? window.gamedata.getShip(id) : null;
+        		return (s && s.name) ? s.name : 'LCV';
+        	};
+
+        	// Committed occupant (server-sent link), then overlay queued orders.
+        	let dockedNow = (this.lcvDocked && this.lcvDocked.shipId) ? 1 : 0;
+        	let storedLine = '';
+        	let pendingLaunch = Array.isArray(this.pendingLcvLaunchOrders) && this.pendingLcvLaunchOrders.length > 0;
+        	let pendingDock   = Array.isArray(this.pendingLcvDockOrders)   && this.pendingLcvDockOrders.length   > 0;
+        	let pendingDeploy = Array.isArray(this.pendingLcvDeployStartOrders) && this.pendingLcvDeployStartOrders.length > 0;
+
+        	if (pendingDeploy) {
+        		// Deployment-phase deploy-dock: the LCV starts docked here this turn.
+        		dockedNow = 1;
+        		storedLine = lcvName(this.pendingLcvDeployStartOrders[0].shipId) + ' (Deploying)';
+        	} else if (pendingDock) {
+        		// An incoming LCV this turn — shows as "(Recovering)" even if the rail was
+        		// empty (the order claims it). Takes precedence over a stale committed link.
+        		dockedNow = 1;
+        		storedLine = lcvName(this.pendingLcvDockOrders[0].shipId) + ' (Recovering)';
+        	} else if (this.lcvDocked && this.lcvDocked.shipId) {
+        		dockedNow = 1;
+        		storedLine = lcvName(this.lcvDocked.shipId) + (pendingLaunch ? ' (Launching)' : '');
+        		if (pendingLaunch) dockedNow = 0;   // leaving this turn → capacity frees
+        	}
+
+        	this.data["Type"] = "LCVs";
+        	this.data["Capacity"] = dockedNow + " / 1 slots";
+        	if (storedLine) this.data["Stored Craft"] = "<br>" + storedLine;
+        	else delete this.data["Stored Craft"];
+        }
+    }
     //Save Orders: a collar's OWN Firing-phase queues, replacing the fighter ones it would otherwise
     //inherit from Hangar. afterDraftRestore is inherited, and runs this class's refreshHangarTooltip.
-    DockingCollar.prototype.draftStateKeys = [
+    (DockingCollar.prototype as Any).draftStateKeys = [
     	'pendingLcvDockOrders', 'pendingLcvLaunchOrders', 'pendingLcvDockOrdersDirty', 'pendingLcvLaunchOrdersDirty',
     	'pendingLcvDeployStartOrders', 'pendingLcvDeployStartOrdersDirty'   //Deployment (Stage 6)
     ];
+    legacyPrototype(DockingCollar, ['constructor', 'doIndividualNotesTransfer', 'draftStateKeys', 'refreshHangarTooltip']);
 
-    // LCV rails hold one LCV; capacity is "occupied / 1", not box count. The occupant
-    // is known from the server-sent lcvDocked link, adjusted by any pending order.
-    // Mirrors the fighter "Stored Craft" line so the player sees the LCV name plus a
-    // "(Recovering)" / "(Launching)" projection for queued orders this turn.
-    DockingCollar.prototype.refreshHangarTooltip = function () {
-    	if (!this.data) this.data = {};
-
-    	// Safety net, not a live path: an LCV rail is an EXTERNAL mount, so Hangar::stripForJson
-    	// exempts it from the contents mask and never raises this flag today (its occupant is
-    	// plainly visible on the hull; only its queued LCV orders are withheld, and those
-    	// hydrate to empty arrays on their own). Kept because the flag is written by shared
-    	// inherited code — if a collar is ever put back inside the mask, the projection below
-    	// would render a confident "0 / 1 slots" off the blanked link, which states something
-    	// false rather than withholding something true.
-    	if (this.hangarUsageHidden) {
-    		this.data["Type"] = "LCVs";
-    		this.data["Capacity"] = "Unknown";
-    		this.data["Stored Craft"] = "<br>Contents not disclosed.";
-    		return;
-    	}
-
-    	let lcvName = function (id: Any) {
-    		if (!id) return 'LCV';
-    		let s = (typeof window.gamedata !== 'undefined' && window.gamedata.getShip) ? window.gamedata.getShip(id) : null;
-    		return (s && s.name) ? s.name : 'LCV';
-    	};
-
-    	// Committed occupant (server-sent link), then overlay queued orders.
-    	let dockedNow = (this.lcvDocked && this.lcvDocked.shipId) ? 1 : 0;
-    	let storedLine = '';
-    	let pendingLaunch = Array.isArray(this.pendingLcvLaunchOrders) && this.pendingLcvLaunchOrders.length > 0;
-    	let pendingDock   = Array.isArray(this.pendingLcvDockOrders)   && this.pendingLcvDockOrders.length   > 0;
-    	let pendingDeploy = Array.isArray(this.pendingLcvDeployStartOrders) && this.pendingLcvDeployStartOrders.length > 0;
-
-    	if (pendingDeploy) {
-    		// Deployment-phase deploy-dock: the LCV starts docked here this turn.
-    		dockedNow = 1;
-    		storedLine = lcvName(this.pendingLcvDeployStartOrders[0].shipId) + ' (Deploying)';
-    	} else if (pendingDock) {
-    		// An incoming LCV this turn — shows as "(Recovering)" even if the rail was
-    		// empty (the order claims it). Takes precedence over a stale committed link.
-    		dockedNow = 1;
-    		storedLine = lcvName(this.pendingLcvDockOrders[0].shipId) + ' (Recovering)';
-    	} else if (this.lcvDocked && this.lcvDocked.shipId) {
-    		dockedNow = 1;
-    		storedLine = lcvName(this.lcvDocked.shipId) + (pendingLaunch ? ' (Launching)' : '');
-    		if (pendingLaunch) dockedNow = 0;   // leaving this turn → capacity frees
-    	}
-
-    	this.data["Type"] = "LCVs";
-    	this.data["Capacity"] = dockedNow + " / 1 slots";
-    	if (storedLine) this.data["Stored Craft"] = "<br>" + storedLine;
-    	else delete this.data["Stored Craft"];
-    };
-
-    const Magazine: Any = function Magazine(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    Magazine.prototype = Object.create(target.ShipSystem.prototype);
-    Magazine.prototype.constructor = Magazine;
+    class Magazine extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(Magazine, ['constructor']);
 
     /* Mirrors the server: JumpEngine extends Weapon (JUMP_POINTS_PLAN.md section 3.1) so it can declare
        a hex-targeted vortex through the existing ballistic pipeline. From Stage 2 the engine is a live
@@ -2633,716 +2689,757 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     		+ "through it next turn. Taken off its manifest and left waiting in hyperspace: " + names + ".");
     };
 
-    const Structure: Any = function Structure(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    Structure.prototype = Object.create(target.ShipSystem.prototype);
-    Structure.prototype.constructor = Structure;
-
-    const StructureTechnical: Any = function StructureTechnical(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    StructureTechnical.prototype = Object.create(target.ShipSystem.prototype);
-    StructureTechnical.prototype.constructor = StructureTechnical;
-
-    const KirishiacOrbital: Any = function KirishiacOrbital(this: Any, json: Any, ship: Ship){
-    	window.ShipSystem.call(this, json, ship);
-    };
-
-    KirishiacOrbital.prototype = Object.create(target.ShipSystem.prototype);
-    KirishiacOrbital.prototype.constructor = KirishiacOrbital;
-
-    //a destroyed orbital may still be recovered (docked) for regeneration - keep its menu clickable
-    KirishiacOrbital.prototype.clickableWhenDestroyed = true;
-
-    //show only the applicable action button (Dock while deployed, Deploy while docked)
-    KirishiacOrbital.prototype.singleActivationButton = true;
-
-    //active here means DOCKED, not power-boosted - suppress the yellow boosted highlight...
-    KirishiacOrbital.prototype.suppressActiveBoost = true;
-
-    //...and use the docked visual instead (blue fade + cyan healthbar, keyed on activeEffective)
-    KirishiacOrbital.prototype.showDockedVisual = true;
-
-    //active = latest ORDERED docking state (sent to the server).
-    //activeEffective = state in EFFECT this turn - a firing-phase order only kicks in next turn.
-    //Both come from the server via stripForJson. An ORDER is pending when the two differ.
-    KirishiacOrbital.prototype.hasPendingDockingOrder = function () {
-    	return Boolean(this.active) !== Boolean(this.activeEffective);
-    };
-
-    //deploy guard (client mirror of the server veto): the block's merged maxhealth includes this
-    //orbital's docked boxes - if withdrawing them would leave the block with no remaining
-    //structure, the server refuses the deploy order, so don't offer the button in the first place
-    KirishiacOrbital.prototype.deployWouldBreachStructure = function () {
-    	if (!this.activeEffective || !this.ship) return false; //no merge in effect while deployed
-    	//the home block may differ from the display section (structureHomeLocation - Conqueror declutter)
-    	let blockLoc = (this.structureHomeLocation !== undefined && this.structureHomeLocation !== null) ? this.structureHomeLocation : this.location;
-    	let block = window.shipManager.systems.getStructureSystem(this.ship, blockLoc);
-    	if (!block) block = window.shipManager.systems.getStructureSystem(this.ship, 0); //no section structure - block is PRIMARY
-    	if (!block || window.shipManager.systems.isDestroyed(this.ship, block)) return false; //block already gone - nothing left to protect
-    	let myBoxes = Math.max(0, this.maxhealth - window.damageManager.getDamage(this.ship, this)); //this orbital's contribution to the merged pool
-    	let blockRemaining = block.maxhealth - window.damageManager.getDamage(this.ship, block);
-    	return (blockRemaining - myBoxes) <= 0;
-    };
-
-    //tooltip Status line: Deployed / Docked (steady) or Docking / Deploying (order pending);
-    //refreshed on every initializationUpdate and immediately on button clicks
-    KirishiacOrbital.prototype.updateDockingStatus = function () {
-    	if (!this.data) this.data = {};
-    	if (this.activeEffective) {
-    		if (this.hasPendingDockingOrder()) {
-    			this.data["Status"] = "Deploying";
-    		} else if (this.deployWouldBreachStructure()) {
-    			this.data["Status"] = "Docked (cannot deploy - structure would collapse)";
-    		} else {
-    			this.data["Status"] = "Docked";
-    		}
-    	} else {
-    		this.data["Status"] = this.hasPendingDockingOrder() ? "Docking" : "Deployed";
-    	}
-    };
-
-    KirishiacOrbital.prototype.initializationUpdate = function () {
-    	if (this.activeEffective) {
-    		//the [n/5] regeneration counter is only meaningful while actually regenerating
-    		//(the OrbitalRepairing marker is only created when there was damage to repair)
-    		let regenerating = window.shipManager.criticals.hasCritical(this, "OrbitalRepairing");
-    		this.outputDisplay = regenerating ? "[" + Math.min(this.turnsDocked-1, 4) + "/5]" : "-";
-    	} else {
-    		this.outputDisplay = "-";
-    	}
-
-    	this.updateDockingStatus();
-
-    	return this;
+    class Structure extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
     }
+    legacyPrototype(Structure, ['constructor']);
 
-    //The single button is keyed on the CURRENT state (not the pending order): a deployed
-    //orbital always shows "Dock", a docked one always shows "Deploy". Clicking toggles the
-    //pending order on/off (the button lights up while an order is set) - it never swaps label.
-    //No destroyed-check: a destroyed orbital may still be recovered for regeneration.
-    KirishiacOrbital.prototype.canActivate = function () { //Dock (shown while deployed)
-    	if ((window.gamedata.gamephase == -1 || window.gamedata.gamephase == 3) && !this.activeEffective) return true;
+    class StructureTechnical extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(StructureTechnical, ['constructor']);
 
-    	return false;
-    };
+    class KirishiacOrbital extends target.ShipSystem {
+        declare activeEffective: Any;
+        declare outputDisplay: Any;
+        declare turnsDocked: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
 
-    KirishiacOrbital.prototype.canDeactivate = function () { //Deploy (shown while docked)
-    	if ((window.gamedata.gamephase == -1 || window.gamedata.gamephase == 3) && this.activeEffective) {
-    		//a destroyed orbital cannot be deployed - it must stay docked to regenerate (the server
-    		//force-docks it on destruction anyway); keep the Dock action reachable, hide Deploy
-    		if (window.shipManager.systems.isDestroyed(this.ship, this)) return false;
-    		//deploying is refused while the block depends on this orbital's boxes; keep the
-    		//button reachable if an order is somehow already pending, so it can be cancelled
-    		if (!this.hasPendingDockingOrder() && this.deployWouldBreachStructure()) return false;
-    		return true;
-    	}
+        //active = latest ORDERED docking state (sent to the server).
+        //activeEffective = state in EFFECT this turn - a firing-phase order only kicks in next turn.
+        //Both come from the server via stripForJson. An ORDER is pending when the two differ.
+        hasPendingDockingOrder() {
+        	return Boolean(this.active) !== Boolean(this.activeEffective);
+        }
 
-    	return false;
-    };
+        //deploy guard (client mirror of the server veto): the block's merged maxhealth includes this
+        //orbital's docked boxes - if withdrawing them would leave the block with no remaining
+        //structure, the server refuses the deploy order, so don't offer the button in the first place
+        deployWouldBreachStructure() {
+        	if (!this.activeEffective || !this.ship) return false; //no merge in effect while deployed
+        	//the home block may differ from the display section (structureHomeLocation - Conqueror declutter)
+        	let blockLoc = (this.structureHomeLocation !== undefined && this.structureHomeLocation !== null) ? this.structureHomeLocation : this.location;
+        	let block = window.shipManager.systems.getStructureSystem(this.ship, blockLoc);
+        	if (!block) block = window.shipManager.systems.getStructureSystem(this.ship, 0); //no section structure - block is PRIMARY
+        	if (!block || window.shipManager.systems.isDestroyed(this.ship, block)) return false; //block already gone - nothing left to protect
+        	let myBoxes = Math.max(0, this.maxhealth - window.damageManager.getDamage(this.ship, this)); //this orbital's contribution to the merged pool
+        	let blockRemaining = block.maxhealth - window.damageManager.getDamage(this.ship, block);
+        	return (blockRemaining - myBoxes) <= 0;
+        }
 
-    KirishiacOrbital.prototype.getActivateLabel = function () {
-    	return "Dock";
-    };
+        //tooltip Status line: Deployed / Docked (steady) or Docking / Deploying (order pending);
+        //refreshed on every initializationUpdate and immediately on button clicks
+        updateDockingStatus() {
+        	if (!this.data) this.data = {};
+        	if (this.activeEffective) {
+        		if (this.hasPendingDockingOrder()) {
+        			this.data["Status"] = "Deploying";
+        		} else if (this.deployWouldBreachStructure()) {
+        			this.data["Status"] = "Docked (cannot deploy - structure would collapse)";
+        		} else {
+        			this.data["Status"] = "Docked";
+        		}
+        	} else {
+        		this.data["Status"] = this.hasPendingDockingOrder() ? "Docking" : "Deployed";
+        	}
+        }
 
-    KirishiacOrbital.prototype.getDeactivateLabel = function () {
-    	return "Deploy";
-    };
+        override initializationUpdate() {
+        	if (this.activeEffective) {
+        		//the [n/5] regeneration counter is only meaningful while actually regenerating
+        		//(the OrbitalRepairing marker is only created when there was damage to repair)
+        		let regenerating = window.shipManager.criticals.hasCritical(this, "OrbitalRepairing");
+        		this.outputDisplay = regenerating ? "[" + Math.min(this.turnsDocked-1, 4) + "/5]" : "-";
+        	} else {
+        		this.outputDisplay = "-";
+        	}
 
-    KirishiacOrbital.prototype.doActivate = function () { //toggle the Dock order on/off
-    	this.active = !this.active;
-    	this.updateDockingStatus();
-    };
+        	this.updateDockingStatus();
 
-    KirishiacOrbital.prototype.doDeactivate = function () { //toggle the Deploy order on/off
-    	this.active = !this.active;
-    	this.updateDockingStatus();
-    };
+        	return this;
+        }
 
-    KirishiacOrbital.prototype.doIndividualNotesTransfer = function () {
-    	//always send the ordered state explicitly (1 = docked, 0 = deployed) so the server can
-    	//persist it without guessing; absence of a transfer means "no orbital input this request"
-    	if (window.gamedata.gamephase == -1 || window.gamedata.gamephase == 3) {
-    		this.individualNotesTransfer = Array();
-    		this.individualNotesTransfer.push(this.active ? 1 : 0);
-    	}
-    };
+        //The single button is keyed on the CURRENT state (not the pending order): a deployed
+        //orbital always shows "Dock", a docked one always shows "Deploy". Clicking toggles the
+        //pending order on/off (the button lights up while an order is set) - it never swaps label.
+        //No destroyed-check: a destroyed orbital may still be recovered for regeneration.
+        override canActivate() { //Dock (shown while deployed)
+        	if ((window.gamedata.gamephase == -1 || window.gamedata.gamephase == 3) && !this.activeEffective) return true;
 
+        	return false;
+        }
+
+        override canDeactivate() { //Deploy (shown while docked)
+        	if ((window.gamedata.gamephase == -1 || window.gamedata.gamephase == 3) && this.activeEffective) {
+        		//a destroyed orbital cannot be deployed - it must stay docked to regenerate (the server
+        		//force-docks it on destruction anyway); keep the Dock action reachable, hide Deploy
+        		if (window.shipManager.systems.isDestroyed(this.ship, this)) return false;
+        		//deploying is refused while the block depends on this orbital's boxes; keep the
+        		//button reachable if an order is somehow already pending, so it can be cancelled
+        		if (!this.hasPendingDockingOrder() && this.deployWouldBreachStructure()) return false;
+        		return true;
+        	}
+
+        	return false;
+        }
+
+        override getActivateLabel() {
+        	return "Dock";
+        }
+
+        override getDeactivateLabel() {
+        	return "Deploy";
+        }
+
+        override doActivate() { //toggle the Dock order on/off
+        	this.active = !this.active;
+        	this.updateDockingStatus();
+        }
+
+        override doDeactivate() { //toggle the Deploy order on/off
+        	this.active = !this.active;
+        	this.updateDockingStatus();
+        }
+
+        override doIndividualNotesTransfer(this: Any): Any {
+        	//always send the ordered state explicitly (1 = docked, 0 = deployed) so the server can
+        	//persist it without guessing; absence of a transfer means "no orbital input this request"
+        	if (window.gamedata.gamephase == -1 || window.gamedata.gamephase == 3) {
+        		this.individualNotesTransfer = Array();
+        		this.individualNotesTransfer.push(this.active ? 1 : 0);
+        	}
+        }
+
+        override afterDraftRestore() {
+        	this.updateDockingStatus();
+        }
+    }
+    //a destroyed orbital may still be recovered (docked) for regeneration - keep its menu clickable
+    (KirishiacOrbital.prototype as Any).clickableWhenDestroyed = true;
+    //show only the applicable action button (Dock while deployed, Deploy while docked)
+    (KirishiacOrbital.prototype as Any).singleActivationButton = true;
+    //active here means DOCKED, not power-boosted - suppress the yellow boosted highlight...
+    (KirishiacOrbital.prototype as Any).suppressActiveBoost = true;
+    //...and use the docked visual instead (blue fade + cyan healthbar, keyed on activeEffective)
+    (KirishiacOrbital.prototype as Any).showDockedVisual = true;
     //Save Orders (SAVE_ORDERS_PLAN.md §1.4): the pending dock/deploy order, in both phases it can be given.
-    KirishiacOrbital.prototype.draftStateKeys = ['active'];
-    KirishiacOrbital.prototype.draftStatePhases = [-1, 3];
-    KirishiacOrbital.prototype.afterDraftRestore = function () {
-    	this.updateDockingStatus();
-    };
+    (KirishiacOrbital.prototype as Any).draftStateKeys = ['active'];
+    (KirishiacOrbital.prototype as Any).draftStatePhases = [-1, 3];
+    legacyPrototype(KirishiacOrbital, ['constructor', 'clickableWhenDestroyed', 'singleActivationButton', 'suppressActiveBoost', 'showDockedVisual', 'hasPendingDockingOrder', 'deployWouldBreachStructure', 'updateDockingStatus', 'initializationUpdate', 'canActivate', 'canDeactivate', 'getActivateLabel', 'getDeactivateLabel', 'doActivate', 'doDeactivate', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'afterDraftRestore']);
 
     //lighter Orbital variant (Kirishiac Conqueror) - identical client behaviour
-    const KirishiacOrbitalLight: Any = function KirishiacOrbitalLight(this: Any, json: Any, ship: Ship){
-    	KirishiacOrbital.call(this, json, ship);
-    };
-
-    KirishiacOrbitalLight.prototype = Object.create(KirishiacOrbital.prototype);
-    KirishiacOrbitalLight.prototype.constructor = KirishiacOrbitalLight;
+    class KirishiacOrbitalLight extends KirishiacOrbital {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(KirishiacOrbitalLight, ['constructor']);
 
     //HEAVY Orbital variant (Kirishiac Overlord) - same dock/deploy client behaviour; it cannot
     //regenerate (no OrbitalRepairing crit is ever created, so the inherited initializationUpdate
     //never shows the [n/5] counter). Its mounted weapon stays operational while docked (reduced
     //arc via the weapon's stowedArcStart/End) and its attached Self Repair is restricted to the
     //orbital's systems (repairRestrictedTo, honoured by SelfRepairList).
-    const KirishiacHeavyOrbital: Any = function KirishiacHeavyOrbital(this: Any, json: Any, ship: Ship){
-    	KirishiacOrbital.call(this, json, ship);
-    };
-
-    KirishiacHeavyOrbital.prototype = Object.create(KirishiacOrbital.prototype);
-    KirishiacHeavyOrbital.prototype.constructor = KirishiacHeavyOrbital;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    const Jammer: Any = function Jammer(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    Jammer.prototype = Object.create(target.ShipSystem.prototype);
-    Jammer.prototype.constructor = Jammer;
-
-    const Stealth: Any = function Stealth(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    Stealth.prototype = Object.create(target.ShipSystem.prototype);
-    Stealth.prototype.constructor = Stealth;
-
-    Stealth.prototype.isDetectedStealth = function (ship: Ship) {
-    	if (window.gamedata.gamephase == -1 && window.gamedata.turn == 1) return true;  //Do not hide in Turn 1 Deployment Phase.          
-    	//if (ship.team === gamedata.getPlayerTeam()) return true; // Friendly ships are always visible
-    	if (this.detected === true) return true; // Fallback support for boolean
-    	let myTeam = window.gamedata.getPlayerTeam();
-    	if (Array.isArray(this.detectedNew) && this.detectedNew.includes(myTeam)) return true; // Already detected by our team.
-
-    	// If the ship used offensive or ELINT EW, it is revealed
-    	const usedEW = (legacyBareGlobal('ew') as Any).getAllEWExceptDEW(ship); //Has used any EW abilities except DEW?
-    	if (usedEW > 0) {
-    		return true; //If so, revealed.
-    	}
-
-    	if (myTeam === undefined) { // A third player viewing, only show detected ships if ALL teams can see them
-    		let enemyTeams: Any[] = [];
-    		for (const slot of Object.values(window.gamedata.slots || {})) {
-    			if (slot.team !== ship.team && enemyTeams.indexOf(slot.team) === -1) {
-    				enemyTeams.push(slot.team);
-    			}
-    		}
-
-    		let allOthersDetected = (enemyTeams.length > 0);
-    		for (let j = 0; j < enemyTeams.length; j++) {
-    			let teamId = enemyTeams[j];
-    			if (!Array.isArray(this.detectedNew) || this.detectedNew.indexOf(teamId) === -1) {
-    				allOthersDetected = false;
-    				break;
-    			}
-    		}
-
-    		if (allOthersDetected) return true;
-    	}
-
-    	if (window.shipManager.isDestroyed(ship)) return true;//It's blown up, assume revealed.
-    	//if (shipManager.power.isOffline(ship, this)) return true;
-    	if ((legacyBareGlobal('weaponManager') as Any).shipHasFiringOrder(ship)) return true;
-
-    	/*
-    	if (gamedata.gamephase != 3 && gamedata.gamephase != 5) return false;  //Cannot only try to detect at start of Pre-Firing/Firing Phase
-
-    	// Check all enemy ships to see if any can detect this ship
-    	for (const otherShip of gamedata.ships) {
-    		if (otherShip.team === ship.team) continue; // Skip friendly ships
-    		if (gamedata.isTerrain(otherShip.shipSizeClass, otherShip.userid)) continue; //Skip Terrain 
-    		if (shipManager.isDestroyed(otherShip)) continue; //Skip destroyed
-
-    		let totalDetection = 0;
-
-    		if (!otherShip.flight) {
-    			if (shipManager.isDisabled(otherShip)) continue; //Skip disabled ships               
-    			// Not a fighter — use scanner systems for detection
-    			const scanners = shipManager.systems.getScannerList(otherShip, true);
-
-    			for (const scanner of scanners) {
-    				if (!shipManager.systems.isDestroyed(otherShip, scanner) && !shipManager.power.isOfflineOnTurn(otherShip, scanner, gamedata.turn)) {
-    					totalDetection += scanner.output;
-    				}
-    			}
-
-    			// Apply detection multiplier based on ship type
-    			if (otherShip.base) {
-    				totalDetection *= 5;
-    			} else if (shipManager.hasSpecialAbility(otherShip, "ELINT")) {
-    				totalDetection *= 3;
-    				//Then add any Detect Stealth bonus here.
-    				var bonusDSEW = ew.getEWByType("Detect Stealth", otherShip);
-    				totalDetection += bonusDSEW * 2;
-    			} else {
-    				totalDetection *= 2;
-    			}
-    		} else {
-    			// Fighter unit — use offensive bonus
-    			if (otherShip.offensivebonus) totalDetection = otherShip.offensivebonus;
-    		}
-
-    		// Get distance to the stealth ship and check line of sight
-    		const distance = parseFloat(mathlib.getDistanceBetweenShipsInHex(ship, otherShip));
-    		var loSBlocked = false;
-    		//var blockedLosHex = weaponManager.getBlockedHexes(); //Check if there are any hexes that block LoS
-    		var blockedLosHex = gamedata.blockedHexes; //Are there any blocked hexes, no point checking if no.		
-    		var shipPos = shipManager.getShipPosition(ship);
-    		var otherShipPos = shipManager.getShipPosition(otherShip);
-    		loSBlocked = mathlib.isLoSBlocked(shipPos, otherShipPos, blockedLosHex); // Defaults to false (LoS NOT blocked)            
-
-    		// If within detection range, the ship is revealed
-    		if (totalDetection >= distance && !loSBlocked) { //In range and LoS not blocked.
-    			this.detected = true;
-    			return true; //Just return, if one ship can see the stealthed ship then all can.
-    		}
-    	}
-    	*/
-    	//No one detected the ship
-    	return false;
-    };
-
-    const MineStealth: Any = function MineStealth(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    MineStealth.prototype = Object.create(target.ShipSystem.prototype);
-    MineStealth.prototype.constructor = MineStealth;
-
-    MineStealth.prototype.initializationUpdate = function () {
-    	let ship = this.ship;
-    	this.data["Current Signature"] = ship.signature;
-    	if (ship.mineType && ship.mineType == 'DEW' && ship.signature !== ship.detectedSignature) this.data["Activated Signature"] = ship.detectedSignature;
-    	return this
+    class KirishiacHeavyOrbital extends KirishiacOrbital {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
     }
+    legacyPrototype(KirishiacHeavyOrbital, ['constructor']);
 
-    MineStealth.prototype.isDetectedMine = function (ship: Ship) {
-    	if (window.gamedata.gamephase == -1 && window.gamedata.turn == 1) return true;  //Do not hide in Turn 1 Deployment Phase.          
-    	let myTeam = window.gamedata.getPlayerTeam();
-    	if (Array.isArray(this.detected)) {
-    		if (this.detected.includes(myTeam)) return true;
-    	} //else if (this.detected === true) {
-    	//return true; //Already detected (legacy/fallback).
-    	//}
-    	if (myTeam === undefined) { // A third player viewing, only show detected ships if ALL teams can see them
-    		let enemyTeams: Any[] = [];
-    		for (const slot of Object.values(window.gamedata.slots || {})) {
-    			if (slot.team !== ship.team && enemyTeams.indexOf(slot.team) === -1) {
-    				enemyTeams.push(slot.team);
-    			}
-    		}
 
-    		let allOthersDetected = (enemyTeams.length > 0);
-    		for (let j = 0; j < enemyTeams.length; j++) {
-    			let teamId = enemyTeams[j];
-    			if (!Array.isArray(this.detected) || this.detected.indexOf(teamId) === -1) {
-    				allOthersDetected = false;
-    				break;
-    			}
-    		}
 
-    		if (allOthersDetected) return true;
-    	}
 
-    	if (window.shipManager.isDestroyed(ship)) return true;//It's blown up, assume revealed. 
-    	if (window.shipManager.power.isOffline(ship, this)) return true;
-    	if ((legacyBareGlobal('weaponManager') as Any).shipHasFiringOrder(ship)) return true;
 
-    	//No one detected the ship
-    	return false;
-    };
 
-    MineStealth.prototype.isMineRevealed = function (ship: Ship) {
-    	let myTeam = window.gamedata.getPlayerTeam();
 
-    	// Always revealed to friendly players
-    	if (ship.team === myTeam) return true;
 
-    	if (Array.isArray(this.revealInfo)) {
-    		if (this.revealInfo.includes(myTeam)) return true;
-    	} else if (this.revealInfo === true) {
-    		return true; // Legacy fallback
-    	}
 
-    	return false;
-    };
 
-    /*Reveal state as the side that does NOT own the mine sees it - what the ship window's status
-      banner needs. isMineRevealed answers "may I see this mine's details", so it short-circuits
-      true for the owner; that is never the interesting question about your own mine, where what
-      you want to know is whether the enemy has scanned it yet. Detection and identification are
-      separate server-side (`detected` = teams that found it, `revealInfo` = teams that locked it
-      with OEW to learn its type), so a mine can sit detected-but-anonymous for turns.*/
-    MineStealth.prototype.isMineRevealedToOpponent = function (ship: Ship) {
-    	let myTeam = window.gamedata.getPlayerTeam();
 
-    	if (ship.team !== myTeam) return this.isMineRevealed(ship); //someone else's mine: has MY team scanned it
 
-    	if (this.revealInfo === true) return true; // Legacy fallback, as isMineRevealed keeps
-    	if (!Array.isArray(this.revealInfo)) return false;
 
-    	//Own mine: any OTHER team knowing what it is means the surprise is gone.
-    	return this.revealInfo.some(function (team: Any) { return team != myTeam; });
-    };
 
-    const Fighteradvsensors: Any = function Fighteradvsensors(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    Fighteradvsensors.prototype = Object.create(target.ShipSystem.prototype);
-    Fighteradvsensors.prototype.constructor = Fighteradvsensors;
 
-    const Fighterimprsensors: Any = function Fighterimprsensors(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    Fighterimprsensors.prototype = Object.create(target.ShipSystem.prototype);
-    Fighterimprsensors.prototype.constructor = Fighterimprsensors;
 
-    const HkControlNode: Any = function HkControlNode(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    HkControlNode.prototype = Object.create(target.ShipSystem.prototype);
-    HkControlNode.prototype.constructor = HkControlNode;
 
-    const HkControlNodeOrieni: Any = function HkControlNodeOrieni(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    HkControlNodeOrieni.prototype = Object.create(target.ShipSystem.prototype);
-    HkControlNodeOrieni.prototype.constructor = HkControlNodeOrieni;
 
-    const DrakhRaiderController: Any = function DrakhRaiderController(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    DrakhRaiderController.prototype = Object.create(target.ShipSystem.prototype);
-    DrakhRaiderController.prototype.constructor = DrakhRaiderController;
-    DrakhRaiderController.prototype.hasMaxBoost = function () {
-    	return true;
-    };
 
-    const NexusLCVController: Any = function NexusLCVController(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    NexusLCVController.prototype = Object.create(target.ShipSystem.prototype);
-    NexusLCVController.prototype.constructor = NexusLCVController;
-    NexusLCVController.prototype.hasMaxBoost = function () {
-    	return true;
-    };
-
-    const NexusPolarenLCVController: Any = function NexusPolarenLCVController(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    };
-    NexusPolarenLCVController.prototype = Object.create(target.ShipSystem.prototype);
-    NexusPolarenLCVController.prototype.constructor = NexusPolarenLCVController;
-    NexusPolarenLCVController.prototype.hasMaxBoost = function () {
-    	return true;
-    };
-
-    const ConnectionStrut: Any = function (this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
+    class Jammer extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
     }
-    ConnectionStrut.prototype = Object.create(target.ShipSystem.prototype);
-    ConnectionStrut.prototype.constructor = ConnectionStrut;
+    legacyPrototype(Jammer, ['constructor']);
 
-    const AdaptiveArmorController: Any = function AdaptiveArmorController(this: Any, json: Any, ship: Ship) {
-    	window.ShipSystem.call(this, json, ship);
-    	this.availableAA = Object.assign({}, this.availableAA);
-    	this.allocatedAA = Object.assign({}, this.allocatedAA);
-    	this.currchangedAA = Object.assign({}, this.currchangedAA);
-    	this.data = Object.assign({}, this.data);
-    };
-    AdaptiveArmorController.prototype = Object.create(target.ShipSystem.prototype);
-    AdaptiveArmorController.prototype.constructor = AdaptiveArmorController;
+    class Stealth extends target.ShipSystem {
+        declare detected: Any;
+        declare detectedNew: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
 
-    AdaptiveArmorController.prototype.initializationUpdate = function () {
-    	let ship = this.ship;
+        isDetectedStealth(ship: Ship) {
+        	if (window.gamedata.gamephase == -1 && window.gamedata.turn == 1) return true;  //Do not hide in Turn 1 Deployment Phase.          
+        	//if (ship.team === gamedata.getPlayerTeam()) return true; // Friendly ships are always visible
+        	if (this.detected === true) return true; // Fallback support for boolean
+        	let myTeam = window.gamedata.getPlayerTeam();
+        	if (Array.isArray(this.detectedNew) && this.detectedNew.includes(myTeam)) return true; // Already detected by our team.
 
-    	let deployTurn = 1;
-    	if (window.gamedata.gamephase == -2) {//Buying phase
-    		let currSlot = window.playerManager.getSlotById(window.gamedata.selectedSlot);
-    		deployTurn = currSlot.depavailable;
-    	} else {
-    		let currSlot = 0;
-    		for (const checkShip of Object.values(window.gamedata.ships || [])) {
-    			if (ship.flightid == checkShip.id) ship = checkShip;
-    		}
-    		deployTurn = window.shipManager.getTurnDeployed(ship);
-    	}
-    	//If a ship deploys later in game, it DOES get a chance to pre-allocate.
-    	if (window.gamedata.turn <= deployTurn && this.pressignedReset == false) {
-    		this.AApreallocated_used = 0 + this.AAtotal_used; //Reset but since propagation can still be done in previous turns, so add total used. 
-    		this.data[" - Pre-assigned remaining"] = this.AApreallocated - this.AApreallocated_used; //Update system data window.			
-    		this.pressignedReset = true; //Only do this once.
-    	}
-    	return this;
+        	// If the ship used offensive or ELINT EW, it is revealed
+        	const usedEW = (legacyBareGlobal('ew') as Any).getAllEWExceptDEW(ship); //Has used any EW abilities except DEW?
+        	if (usedEW > 0) {
+        		return true; //If so, revealed.
+        	}
+
+        	if (myTeam === undefined) { // A third player viewing, only show detected ships if ALL teams can see them
+        		let enemyTeams: Any[] = [];
+        		for (const slot of Object.values(window.gamedata.slots || {})) {
+        			if (slot.team !== ship.team && enemyTeams.indexOf(slot.team) === -1) {
+        				enemyTeams.push(slot.team);
+        			}
+        		}
+
+        		let allOthersDetected = (enemyTeams.length > 0);
+        		for (let j = 0; j < enemyTeams.length; j++) {
+        			let teamId = enemyTeams[j];
+        			if (!Array.isArray(this.detectedNew) || this.detectedNew.indexOf(teamId) === -1) {
+        				allOthersDetected = false;
+        				break;
+        			}
+        		}
+
+        		if (allOthersDetected) return true;
+        	}
+
+        	if (window.shipManager.isDestroyed(ship)) return true;//It's blown up, assume revealed.
+        	//if (shipManager.power.isOffline(ship, this)) return true;
+        	if ((legacyBareGlobal('weaponManager') as Any).shipHasFiringOrder(ship)) return true;
+
+        	/*
+        	if (gamedata.gamephase != 3 && gamedata.gamephase != 5) return false;  //Cannot only try to detect at start of Pre-Firing/Firing Phase
+
+        	// Check all enemy ships to see if any can detect this ship
+        	for (const otherShip of gamedata.ships) {
+        		if (otherShip.team === ship.team) continue; // Skip friendly ships
+        		if (gamedata.isTerrain(otherShip.shipSizeClass, otherShip.userid)) continue; //Skip Terrain 
+        		if (shipManager.isDestroyed(otherShip)) continue; //Skip destroyed
+
+        		let totalDetection = 0;
+
+        		if (!otherShip.flight) {
+        			if (shipManager.isDisabled(otherShip)) continue; //Skip disabled ships               
+        			// Not a fighter — use scanner systems for detection
+        			const scanners = shipManager.systems.getScannerList(otherShip, true);
+
+        			for (const scanner of scanners) {
+        				if (!shipManager.systems.isDestroyed(otherShip, scanner) && !shipManager.power.isOfflineOnTurn(otherShip, scanner, gamedata.turn)) {
+        					totalDetection += scanner.output;
+        				}
+        			}
+
+        			// Apply detection multiplier based on ship type
+        			if (otherShip.base) {
+        				totalDetection *= 5;
+        			} else if (shipManager.hasSpecialAbility(otherShip, "ELINT")) {
+        				totalDetection *= 3;
+        				//Then add any Detect Stealth bonus here.
+        				var bonusDSEW = ew.getEWByType("Detect Stealth", otherShip);
+        				totalDetection += bonusDSEW * 2;
+        			} else {
+        				totalDetection *= 2;
+        			}
+        		} else {
+        			// Fighter unit — use offensive bonus
+        			if (otherShip.offensivebonus) totalDetection = otherShip.offensivebonus;
+        		}
+
+        		// Get distance to the stealth ship and check line of sight
+        		const distance = parseFloat(mathlib.getDistanceBetweenShipsInHex(ship, otherShip));
+        		var loSBlocked = false;
+        		//var blockedLosHex = weaponManager.getBlockedHexes(); //Check if there are any hexes that block LoS
+        		var blockedLosHex = gamedata.blockedHexes; //Are there any blocked hexes, no point checking if no.		
+        		var shipPos = shipManager.getShipPosition(ship);
+        		var otherShipPos = shipManager.getShipPosition(otherShip);
+        		loSBlocked = mathlib.isLoSBlocked(shipPos, otherShipPos, blockedLosHex); // Defaults to false (LoS NOT blocked)            
+
+        		// If within detection range, the ship is revealed
+        		if (totalDetection >= distance && !loSBlocked) { //In range and LoS not blocked.
+        			this.detected = true;
+        			return true; //Just return, if one ship can see the stealthed ship then all can.
+        		}
+        	}
+        	*/
+        	//No one detected the ship
+        	return false;
+        }
     }
+    legacyPrototype(Stealth, ['constructor', 'isDetectedStealth']);
 
-    AdaptiveArmorController.prototype.getCurrClass = function () { //get current damage class for display; if none, find first!
-    	if (this.currClass == '') {
-    		let classes = Object.keys(this.availableAA);
-    		if (classes.length > 0) {
-    			this.currClass = classes[0];
-    		}
-    	}
-    	return this.currClass;
-    };
-    AdaptiveArmorController.prototype.nextCurrClass = function () { //get next damage class for display
-    	this.getCurrClass();
-    	if (this.currClass == '') return ''; //this would mean there are no damage classes whatsover!
-    	let classes = Object.keys(this.availableAA);
-    	let currId = -1;
-    	for (let i = 0; i < classes.length; i++) {
-    		if (this.currClass == classes[i]) {
-    			currId = i + 1;
-    			break; //loop
-    		}
-    	}
-    	if (currId >= classes.length) currId = 0;
-    	this.currClass = classes[currId];
-    	return this.currClass;
-    };
+    class MineStealth extends target.ShipSystem {
+        declare detected: Any;
+        declare revealInfo: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
 
-    AdaptiveArmorController.prototype.prevCurrClass = function () { // get previous damage class for display
-    	this.getCurrClass();
-    	if (this.currClass == '') return ''; // no damage classes available
-    	let classes = Object.keys(this.availableAA);
-    	let currId = -1;
-    	for (let i = 0; i < classes.length; i++) {
-    		if (this.currClass == classes[i]) {
-    			currId = i - 1;
-    			break; // exit loop
-    		}
-    	}
-    	if (currId < 0) currId = classes.length - 1;
-    	this.currClass = classes[currId];
-    	return this.currClass;
-    };
+        override initializationUpdate() {
+        	let ship = this.ship;
+        	this.data["Current Signature"] = ship.signature;
+        	if (ship.mineType && ship.mineType == 'DEW' && ship.signature !== ship.detectedSignature) this.data["Activated Signature"] = ship.detectedSignature;
+        	return this
+        }
 
-    AdaptiveArmorController.prototype.canIncrease = function () { //check if can increase rating for current class; can do if preallocated points are unused or allocated points are less than available 
-    	//always needs to check that allocated are less than maximum and allocated total is less than total maximum
-    	this.getCurrClass();
-    	if (this.currClass == '') return false; //this would mean there are no damage classes whatsover!
+        isDetectedMine(ship: Ship) {
+        	if (window.gamedata.gamephase == -1 && window.gamedata.turn == 1) return true;  //Do not hide in Turn 1 Deployment Phase.          
+        	let myTeam = window.gamedata.getPlayerTeam();
+        	if (Array.isArray(this.detected)) {
+        		if (this.detected.includes(myTeam)) return true;
+        	} //else if (this.detected === true) {
+        	//return true; //Already detected (legacy/fallback).
+        	//}
+        	if (myTeam === undefined) { // A third player viewing, only show detected ships if ALL teams can see them
+        		let enemyTeams: Any[] = [];
+        		for (const slot of Object.values(window.gamedata.slots || {})) {
+        			if (slot.team !== ship.team && enemyTeams.indexOf(slot.team) === -1) {
+        				enemyTeams.push(slot.team);
+        			}
+        		}
 
-    	//total pool of AA points filled?
-    	if (this.AAtotal_used >= this.AAtotal) return false;
+        		let allOthersDetected = (enemyTeams.length > 0);
+        		for (let j = 0; j < enemyTeams.length; j++) {
+        			let teamId = enemyTeams[j];
+        			if (!Array.isArray(this.detected) || this.detected.indexOf(teamId) === -1) {
+        				allOthersDetected = false;
+        				break;
+        			}
+        		}
 
-    	//how many are allocated?
-    	let allocated = this.allocatedAA[this.currClass];
-    	//how many are allowed?
-    	let allowed = this.AApertype;
-    	if (allocated >= allowed) return false; //full allowance for this damage type filled
+        		if (allOthersDetected) return true;
+        	}
 
-    	//availability for this dmg type remaining - or preallocated points remaining? (eg. false if both are full)
-    	let available = this.availableAA[this.currClass];
-    	if ((this.AApreallocated <= this.AApreallocated_used) //preallocated pool filled
-    		&& (available <= allocated) //pool for this damage type filled
-    	) {
-    		return false;
-    	}
+        	if (window.shipManager.isDestroyed(ship)) return true;//It's blown up, assume revealed. 
+        	if (window.shipManager.power.isOffline(ship, this)) return true;
+        	if ((legacyBareGlobal('weaponManager') as Any).shipHasFiringOrder(ship)) return true;
 
-    	return true;
-    };
-    AdaptiveArmorController.prototype.canDecrease = function () { //can decrease if something was increased
-    	this.getCurrClass();
-    	if (this.currClass == '') return false; //this would mean there are no damage classes whatsover!
-    	if (this.currchangedAA[this.currClass] > 0) return true;
-    	return false;
-    };
-    AdaptiveArmorController.prototype.doIncrease = function () { //increase AA usage
-    	this.getCurrClass();
-    	if (this.currClass == '') return false; //this would mean there are no damage classes whatsover!
-    	//if preallocated are available - use them
-    	if (this.AApreallocated > this.AApreallocated_used) {
-    		this.AApreallocated_used++;
-    		this.allocatedAA[this.currClass]++;
-    		this.availableAA[this.currClass]++; //preallocated assignment increases availability as well
-    		if (this.currchangedAA[this.currClass] > 0) {
-    			this.currchangedAA[this.currClass]++;
-    		} else {
-    			this.currchangedAA[this.currClass] = 1;
-    		}
-    		this.AAtotal_used++;
-    	} else if (this.allocatedAA[this.currClass] < this.availableAA[this.currClass]) { //else use regular pool 
-    		this.allocatedAA[this.currClass]++;
-    		if (this.currchangedAA[this.currClass] > 0) {
-    			this.currchangedAA[this.currClass]++;
-    		} else {
-    			this.currchangedAA[this.currClass] = 1;
-    		}
-    		this.AAtotal_used++;
-    	}
-    	this.refreshData();
-    };
-    AdaptiveArmorController.prototype.doDecrease = function () { //decrease AA usage
-    	this.getCurrClass();
-    	if (this.currClass == '') return false; //this would mean there are no damage classes whatsover!
-    	//in first turn use preallocated points, later regular pool
-    	let ship = this.ship;
-    	if (this.currchangedAA[this.currClass] > 0) {
-    		if (window.gamedata.turn == window.shipManager.getTurnDeployed(ship)) {
-    			if (this.AApreallocated_used > 0) {
-    				this.AApreallocated_used--;
-    				this.currchangedAA[this.currClass]--;
-    				this.allocatedAA[this.currClass]--;
-    				this.availableAA[this.currClass]--;
-    				this.AAtotal_used--;
-    			}
-    		} else {
-    			this.currchangedAA[this.currClass]--;
-    			this.allocatedAA[this.currClass]--;
-    			this.AAtotal_used--;
-    		}
-    	}
-    	this.refreshData();
-    };
-    AdaptiveArmorController.prototype.refreshData = function () { //refresh description to show correct values
-    	let classes = Object.keys(this.availableAA);
-    	let entryName = '';
-    	let currType: Any = '';
-    	for (let i = 0; i < classes.length; i++) {
-    		currType = classes[i];
-    		//entry should exist, just change it to show current values
-    		entryName = ' - ' + currType;
-    		//this.data[entryName] = this.allocatedAA[currType] + '/' + this.availableAA[currType];
-    		this.data[entryName] = this.allocatedAA[currType];
-    	}
-    	//fix pre-allocated data, too!
-    	//this.data[" - Pre-assigned Amount"] =  this.AApreallocated_used + '/' + this.AApreallocated;
-    	this.data[" - Pre-assigned remaining"] = this.AApreallocated - this.AApreallocated_used;
-    	this.data["Total AA Assigned"] = this.AAtotal_used + '/' + this.AAtotal;
+        	//No one detected the ship
+        	return false;
+        }
 
-    	//this.preallocated_used =  this.AApreallocated_used;
-    };
-    AdaptiveArmorController.prototype.canPropagate = function () { //can propagate if set to >0
-    	if (this.currClass == '') return false; //this would mean there are no damage classes whatsover!
-    	if (this.allocatedAA[this.currClass] > 0) return true;
-    	return false;
-    };
-    AdaptiveArmorController.prototype.getCurrDmgType = function () { //returns current damage type
-    	return this.currClass;
-    };
-    AdaptiveArmorController.prototype.getCurrAllocated = function () { //returns setting for current damage type
-    	if (this.currClass == '') return 0;
-    	return this.allocatedAA[this.currClass];
-    };
-    AdaptiveArmorController.prototype.setCurrDmgType = function (dmgTypeToSet: Any) { //sets indicated damage type as current (or sets empty as current)
-    	this.currClass = ''; //will do if desired type does not exist here, which is rare but possible
-    	let classes = Object.keys(this.availableAA);
-    	let currType: Any = '';
-    	for (let i = 0; i < classes.length; i++) {
-    		currType = classes[i];
-    		if (currType == dmgTypeToSet) { //exists!
-    			this.currClass = currType;
-    			return; //no need to loop further
-    		}
-    	}
-    };
-    AdaptiveArmorController.prototype.doIndividualNotesTransfer = function () { //prepare individualNotesTransfer variable - if relevant for this particular system
-    	this.individualNotesTransfer = Array();
-    	//every point is denoted as single entry with damage class name
-    	let dmgClasses = Object.keys(this.currchangedAA);
-    	let currType: Any = '';
-    	for (let i = 0; i < dmgClasses.length; i++) {
-    		currType = dmgClasses[i];
-    		for (let j = 0; j < this.currchangedAA[currType]; j++) this.individualNotesTransfer.push(currType);
-    	}
-    	return true;
-    };
+        isMineRevealed(ship: Ship) {
+        	let myTeam = window.gamedata.getPlayerTeam();
 
+        	// Always revealed to friendly players
+        	if (ship.team === myTeam) return true;
+
+        	if (Array.isArray(this.revealInfo)) {
+        		if (this.revealInfo.includes(myTeam)) return true;
+        	} else if (this.revealInfo === true) {
+        		return true; // Legacy fallback
+        	}
+
+        	return false;
+        }
+
+        /*Reveal state as the side that does NOT own the mine sees it - what the ship window's status
+          banner needs. isMineRevealed answers "may I see this mine's details", so it short-circuits
+          true for the owner; that is never the interesting question about your own mine, where what
+          you want to know is whether the enemy has scanned it yet. Detection and identification are
+          separate server-side (`detected` = teams that found it, `revealInfo` = teams that locked it
+          with OEW to learn its type), so a mine can sit detected-but-anonymous for turns.*/
+        isMineRevealedToOpponent(ship: Ship) {
+        	let myTeam = window.gamedata.getPlayerTeam();
+
+        	if (ship.team !== myTeam) return this.isMineRevealed(ship); //someone else's mine: has MY team scanned it
+
+        	if (this.revealInfo === true) return true; // Legacy fallback, as isMineRevealed keeps
+        	if (!Array.isArray(this.revealInfo)) return false;
+
+        	//Own mine: any OTHER team knowing what it is means the surprise is gone.
+        	return this.revealInfo.some(function (team: Any) { return team != myTeam; });
+        }
+    }
+    legacyPrototype(MineStealth, ['constructor', 'initializationUpdate', 'isDetectedMine', 'isMineRevealed', 'isMineRevealedToOpponent']);
+
+    class Fighteradvsensors extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(Fighteradvsensors, ['constructor']);
+
+    class Fighterimprsensors extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(Fighterimprsensors, ['constructor']);
+
+    class HkControlNode extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(HkControlNode, ['constructor']);
+
+    class HkControlNodeOrieni extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(HkControlNodeOrieni, ['constructor']);
+
+    class DrakhRaiderController extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+
+        override hasMaxBoost() {
+        	return true;
+        }
+    }
+    legacyPrototype(DrakhRaiderController, ['constructor', 'hasMaxBoost']);
+
+    class NexusLCVController extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+
+        override hasMaxBoost() {
+        	return true;
+        }
+    }
+    legacyPrototype(NexusLCVController, ['constructor', 'hasMaxBoost']);
+
+    class NexusPolarenLCVController extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+
+        override hasMaxBoost() {
+        	return true;
+        }
+    }
+    legacyPrototype(NexusPolarenLCVController, ['constructor', 'hasMaxBoost']);
+
+    class ConnectionStrut extends target.ShipSystem {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(ConnectionStrut, ['constructor']);
+
+    class AdaptiveArmorController extends target.ShipSystem {
+        declare AApertype: Any;
+        declare AApreallocated: Any;
+        declare AApreallocated_used: Any;
+        declare AAtotal_used: Any;
+        declare allocatedAA: Any;
+        declare availableAA: Any;
+        declare currClass: Any;
+        declare currchangedAA: Any;
+        declare pressignedReset: Any;
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        	this.availableAA = Object.assign({}, this.availableAA);
+        	this.allocatedAA = Object.assign({}, this.allocatedAA);
+        	this.currchangedAA = Object.assign({}, this.currchangedAA);
+        	this.data = Object.assign({}, this.data);
+        }
+
+        override initializationUpdate(this: Any) {
+        	let ship = this.ship;
+
+        	let deployTurn = 1;
+        	if (window.gamedata.gamephase == -2) {//Buying phase
+        		let currSlot = window.playerManager.getSlotById(window.gamedata.selectedSlot);
+        		deployTurn = currSlot.depavailable;
+        	} else {
+        		let currSlot = 0;
+        		for (const checkShip of Object.values(window.gamedata.ships || [])) {
+        			if (ship.flightid == checkShip.id) ship = checkShip;
+        		}
+        		deployTurn = window.shipManager.getTurnDeployed(ship);
+        	}
+        	//If a ship deploys later in game, it DOES get a chance to pre-allocate.
+        	if (window.gamedata.turn <= deployTurn && this.pressignedReset == false) {
+        		this.AApreallocated_used = 0 + this.AAtotal_used; //Reset but since propagation can still be done in previous turns, so add total used. 
+        		this.data[" - Pre-assigned remaining"] = this.AApreallocated - this.AApreallocated_used; //Update system data window.			
+        		this.pressignedReset = true; //Only do this once.
+        	}
+        	return this;
+        }
+
+        getCurrClass() { //get current damage class for display; if none, find first!
+        	if (this.currClass == '') {
+        		let classes = Object.keys(this.availableAA);
+        		if (classes.length > 0) {
+        			this.currClass = classes[0];
+        		}
+        	}
+        	return this.currClass;
+        }
+
+        nextCurrClass() { //get next damage class for display
+        	this.getCurrClass();
+        	if (this.currClass == '') return ''; //this would mean there are no damage classes whatsover!
+        	let classes = Object.keys(this.availableAA);
+        	let currId = -1;
+        	for (let i = 0; i < classes.length; i++) {
+        		if (this.currClass == classes[i]) {
+        			currId = i + 1;
+        			break; //loop
+        		}
+        	}
+        	if (currId >= classes.length) currId = 0;
+        	this.currClass = classes[currId];
+        	return this.currClass;
+        }
+
+        prevCurrClass() { // get previous damage class for display
+        	this.getCurrClass();
+        	if (this.currClass == '') return ''; // no damage classes available
+        	let classes = Object.keys(this.availableAA);
+        	let currId = -1;
+        	for (let i = 0; i < classes.length; i++) {
+        		if (this.currClass == classes[i]) {
+        			currId = i - 1;
+        			break; // exit loop
+        		}
+        	}
+        	if (currId < 0) currId = classes.length - 1;
+        	this.currClass = classes[currId];
+        	return this.currClass;
+        }
+
+        canIncrease() { //check if can increase rating for current class; can do if preallocated points are unused or allocated points are less than available
+        	//always needs to check that allocated are less than maximum and allocated total is less than total maximum
+        	this.getCurrClass();
+        	if (this.currClass == '') return false; //this would mean there are no damage classes whatsover!
+
+        	//total pool of AA points filled?
+        	if (this.AAtotal_used >= this.AAtotal) return false;
+
+        	//how many are allocated?
+        	let allocated = this.allocatedAA[this.currClass];
+        	//how many are allowed?
+        	let allowed = this.AApertype;
+        	if (allocated >= allowed) return false; //full allowance for this damage type filled
+
+        	//availability for this dmg type remaining - or preallocated points remaining? (eg. false if both are full)
+        	let available = this.availableAA[this.currClass];
+        	if ((this.AApreallocated <= this.AApreallocated_used) //preallocated pool filled
+        		&& (available <= allocated) //pool for this damage type filled
+        	) {
+        		return false;
+        	}
+
+        	return true;
+        }
+
+        canDecrease() { //can decrease if something was increased
+        	this.getCurrClass();
+        	if (this.currClass == '') return false; //this would mean there are no damage classes whatsover!
+        	if (this.currchangedAA[this.currClass] > 0) return true;
+        	return false;
+        }
+
+        doIncrease() { //increase AA usage
+        	this.getCurrClass();
+        	if (this.currClass == '') return false; //this would mean there are no damage classes whatsover!
+        	//if preallocated are available - use them
+        	if (this.AApreallocated > this.AApreallocated_used) {
+        		this.AApreallocated_used++;
+        		this.allocatedAA[this.currClass]++;
+        		this.availableAA[this.currClass]++; //preallocated assignment increases availability as well
+        		if (this.currchangedAA[this.currClass] > 0) {
+        			this.currchangedAA[this.currClass]++;
+        		} else {
+        			this.currchangedAA[this.currClass] = 1;
+        		}
+        		this.AAtotal_used++;
+        	} else if (this.allocatedAA[this.currClass] < this.availableAA[this.currClass]) { //else use regular pool 
+        		this.allocatedAA[this.currClass]++;
+        		if (this.currchangedAA[this.currClass] > 0) {
+        			this.currchangedAA[this.currClass]++;
+        		} else {
+        			this.currchangedAA[this.currClass] = 1;
+        		}
+        		this.AAtotal_used++;
+        	}
+        	this.refreshData();
+        }
+
+        doDecrease() { //decrease AA usage
+        	this.getCurrClass();
+        	if (this.currClass == '') return false; //this would mean there are no damage classes whatsover!
+        	//in first turn use preallocated points, later regular pool
+        	let ship = this.ship;
+        	if (this.currchangedAA[this.currClass] > 0) {
+        		if (window.gamedata.turn == window.shipManager.getTurnDeployed(ship)) {
+        			if (this.AApreallocated_used > 0) {
+        				this.AApreallocated_used--;
+        				this.currchangedAA[this.currClass]--;
+        				this.allocatedAA[this.currClass]--;
+        				this.availableAA[this.currClass]--;
+        				this.AAtotal_used--;
+        			}
+        		} else {
+        			this.currchangedAA[this.currClass]--;
+        			this.allocatedAA[this.currClass]--;
+        			this.AAtotal_used--;
+        		}
+        	}
+        	this.refreshData();
+        }
+
+        override refreshData() { //refresh description to show correct values
+        	let classes = Object.keys(this.availableAA);
+        	let entryName = '';
+        	let currType: Any = '';
+        	for (let i = 0; i < classes.length; i++) {
+        		currType = classes[i];
+        		//entry should exist, just change it to show current values
+        		entryName = ' - ' + currType;
+        		//this.data[entryName] = this.allocatedAA[currType] + '/' + this.availableAA[currType];
+        		this.data[entryName] = this.allocatedAA[currType];
+        	}
+        	//fix pre-allocated data, too!
+        	//this.data[" - Pre-assigned Amount"] =  this.AApreallocated_used + '/' + this.AApreallocated;
+        	this.data[" - Pre-assigned remaining"] = this.AApreallocated - this.AApreallocated_used;
+        	this.data["Total AA Assigned"] = this.AAtotal_used + '/' + this.AAtotal;
+
+        	//this.preallocated_used =  this.AApreallocated_used;
+        }
+
+        canPropagate() { //can propagate if set to >0
+        	if (this.currClass == '') return false; //this would mean there are no damage classes whatsover!
+        	if (this.allocatedAA[this.currClass] > 0) return true;
+        	return false;
+        }
+
+        getCurrDmgType() { //returns current damage type
+        	return this.currClass;
+        }
+
+        getCurrAllocated() { //returns setting for current damage type
+        	if (this.currClass == '') return 0;
+        	return this.allocatedAA[this.currClass];
+        }
+
+        setCurrDmgType(dmgTypeToSet: Any) { //sets indicated damage type as current (or sets empty as current)
+        	this.currClass = ''; //will do if desired type does not exist here, which is rare but possible
+        	let classes = Object.keys(this.availableAA);
+        	let currType: Any = '';
+        	for (let i = 0; i < classes.length; i++) {
+        		currType = classes[i];
+        		if (currType == dmgTypeToSet) { //exists!
+        			this.currClass = currType;
+        			return; //no need to loop further
+        		}
+        	}
+        }
+
+        override doIndividualNotesTransfer(this: Any) { //prepare individualNotesTransfer variable - if relevant for this particular system
+        	this.individualNotesTransfer = Array();
+        	//every point is denoted as single entry with damage class name
+        	let dmgClasses = Object.keys(this.currchangedAA);
+        	let currType: Any = '';
+        	for (let i = 0; i < dmgClasses.length; i++) {
+        		currType = dmgClasses[i];
+        		for (let j = 0; j < this.currchangedAA[currType]; j++) this.individualNotesTransfer.push(currType);
+        	}
+        	return true;
+        }
+
+        override afterDraftRestore() {
+        	this.refreshData();
+        }
+
+        //Returns the list of damage types the player can actually act on for this controller:
+        //unlocked types (availableAA) that are still carried by a currently-alive board unit
+        //(or are already allocated/changed this turn). This is the SINGLE SOURCE OF TRUTH for both
+        //the AA UI rows and the commit-time "unassigned AA" warning, so the two can never disagree.
+        //`ship` is the owning unit (flight for fighter ACs), used only for friendly-fire filtering.
+        getRelevantArmorTypes(ship: Ship) {
+        	if (!this.availableAA) return [];
+        	ship = ship || this.ship;
+
+        	let friendlyFire = window.gamedata.rules && window.gamedata.rules.friendlyFire === 1;
+        	let relevantTypes: Any = {};
+
+        	//always include types we already allocated or changed this turn (player must keep seeing them)
+        	for (let t in this.allocatedAA) {
+        		if (this.allocatedAA[t] > 0) relevantTypes[t] = true;
+        	}
+        	for (let c in this.currchangedAA) {
+        		if (this.currchangedAA[c] !== 0) relevantTypes[c] = true;
+        	}
+
+        	let collectWeaponClasses = function (sys: ShipSystem) { // any system: only weapons have a weaponClass
+        		if (sys && sys.weaponClass) relevantTypes[sys.weaponClass] = true;
+        	};
+
+        	for (const otherShip of Object.values(window.gamedata.ships || [])) {
+        		if (window.shipManager.isDestroyed(otherShip)) continue;
+        		//if friendly fire is off, only enemy weapons can ever hit us - skip friendlies
+        		if (!friendlyFire && ship && !window.gamedata.isEnemy(ship, otherShip)) continue;
+
+        		if (otherShip.flight) {
+        			for (let iFtr = 0; iFtr < getSystemArray(otherShip).length; iFtr++) {
+        				let ftr = getSystemAt(otherShip, iFtr);
+        				if (ftr) for (let iSys = 0; iSys < getSystemArray(ftr).length; iSys++) {
+        					collectWeaponClasses(getSystemAt(ftr, iSys));
+        				}
+        			}
+        		} else {
+        			for (let iSys2 = 0; iSys2 < getSystemArray(otherShip).length; iSys2++) {
+        				collectWeaponClasses(getSystemAt(otherShip, iSys2));
+        			}
+        		}
+        	}
+
+        	let result: Any[] = [];
+        	for (let type in this.availableAA) {
+        		if (relevantTypes[type]) result.push(type);
+        	}
+        	result.sort();
+        	return result;
+        }
+
+        canIncreaseAnything(ship: Ship) { //returns true if any AA points can currently be allocated
+        	//only consider types the player can actually act on (visible in the UI); otherwise the
+        	//commit warning fires for unlocked-but-unreachable types and can never be cleared.
+        	let relevantTypes = this.getRelevantArmorTypes(ship);
+        	let savedCurrClass = this.currClass; //don't disturb the displayed selection
+        	let toReturn = false;
+        	for (let i = 0; i < relevantTypes.length; i++) {
+        		this.setCurrDmgType(relevantTypes[i]);
+        		if (this.canIncrease()) {
+        			toReturn = true;
+        			break;
+        		}
+        	}
+        	this.currClass = savedCurrClass;
+        	return toReturn;
+        }
+    }
     /* Save Orders (SAVE_ORDERS_PLAN.md §1.4): everything doIncrease / doDecrease move, not just the two
        the commit reads - the pools and counters decide what the panel lets the player do next.
        pressignedReset too: initializationUpdate resets the pre-assigned counter ONCE per page on the
        deploy turn, and must not run that reset again over counters restored from after it. */
-    AdaptiveArmorController.prototype.draftStateKeys = [
+    (AdaptiveArmorController.prototype as Any).draftStateKeys = [
     	'availableAA', 'allocatedAA', 'currchangedAA', 'AAtotal_used', 'AApreallocated_used', 'pressignedReset'
     ];
-    AdaptiveArmorController.prototype.draftStatePhases = [1];
-    AdaptiveArmorController.prototype.afterDraftRestore = function () {
-    	this.refreshData();
-    };
-    //Returns the list of damage types the player can actually act on for this controller:
-    //unlocked types (availableAA) that are still carried by a currently-alive board unit
-    //(or are already allocated/changed this turn). This is the SINGLE SOURCE OF TRUTH for both
-    //the AA UI rows and the commit-time "unassigned AA" warning, so the two can never disagree.
-    //`ship` is the owning unit (flight for fighter ACs), used only for friendly-fire filtering.
-    AdaptiveArmorController.prototype.getRelevantArmorTypes = function (ship: Ship) {
-    	if (!this.availableAA) return [];
-    	ship = ship || this.ship;
-
-    	let friendlyFire = window.gamedata.rules && window.gamedata.rules.friendlyFire === 1;
-    	let relevantTypes: Any = {};
-
-    	//always include types we already allocated or changed this turn (player must keep seeing them)
-    	for (let t in this.allocatedAA) {
-    		if (this.allocatedAA[t] > 0) relevantTypes[t] = true;
-    	}
-    	for (let c in this.currchangedAA) {
-    		if (this.currchangedAA[c] !== 0) relevantTypes[c] = true;
-    	}
-
-    	let collectWeaponClasses = function (sys: ShipSystem) { // any system: only weapons have a weaponClass
-    		if (sys && sys.weaponClass) relevantTypes[sys.weaponClass] = true;
-    	};
-
-    	for (const otherShip of Object.values(window.gamedata.ships || [])) {
-    		if (window.shipManager.isDestroyed(otherShip)) continue;
-    		//if friendly fire is off, only enemy weapons can ever hit us - skip friendlies
-    		if (!friendlyFire && ship && !window.gamedata.isEnemy(ship, otherShip)) continue;
-
-    		if (otherShip.flight) {
-    			for (let iFtr = 0; iFtr < getSystemArray(otherShip).length; iFtr++) {
-    				let ftr = getSystemAt(otherShip, iFtr);
-    				if (ftr) for (let iSys = 0; iSys < getSystemArray(ftr).length; iSys++) {
-    					collectWeaponClasses(getSystemAt(ftr, iSys));
-    				}
-    			}
-    		} else {
-    			for (let iSys2 = 0; iSys2 < getSystemArray(otherShip).length; iSys2++) {
-    				collectWeaponClasses(getSystemAt(otherShip, iSys2));
-    			}
-    		}
-    	}
-
-    	let result: Any[] = [];
-    	for (let type in this.availableAA) {
-    		if (relevantTypes[type]) result.push(type);
-    	}
-    	result.sort();
-    	return result;
-    };
-
-    AdaptiveArmorController.prototype.canIncreaseAnything = function (ship: Ship) { //returns true if any AA points can currently be allocated
-    	//only consider types the player can actually act on (visible in the UI); otherwise the
-    	//commit warning fires for unlocked-but-unreachable types and can never be cleared.
-    	let relevantTypes = this.getRelevantArmorTypes(ship);
-    	let savedCurrClass = this.currClass; //don't disturb the displayed selection
-    	let toReturn = false;
-    	for (let i = 0; i < relevantTypes.length; i++) {
-    		this.setCurrDmgType(relevantTypes[i]);
-    		if (this.canIncrease()) {
-    			toReturn = true;
-    			break;
-    		}
-    	}
-    	this.currClass = savedCurrClass;
-    	return toReturn;
-    };//endof AA Controller
+    (AdaptiveArmorController.prototype as Any).draftStatePhases = [1];
+    legacyPrototype(AdaptiveArmorController, ['constructor', 'initializationUpdate', 'getCurrClass', 'nextCurrClass', 'prevCurrClass', 'canIncrease', 'canDecrease', 'doIncrease', 'doDecrease', 'refreshData', 'canPropagate', 'getCurrDmgType', 'getCurrAllocated', 'setCurrDmgType', 'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'afterDraftRestore', 'getRelevantArmorTypes', 'canIncreaseAnything']);
+    //endof AA Controller
 
 
 
