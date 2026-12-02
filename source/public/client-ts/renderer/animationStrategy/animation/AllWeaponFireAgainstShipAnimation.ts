@@ -396,7 +396,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                 this.systemDestroyedEffect.add(pullTargetPos, critNames, startTime, 'crit');
             }
 
-            const TorpedoEffect = (window as Any).TorpedoEffect;
+            const TorpedoEffect = window.TorpedoEffect;
             if (typeof TorpedoEffect !== 'undefined' && !TorpedoEffect.cachedExplosionAudio) {
                 TorpedoEffect.cachedExplosionAudio = new Audio("client/renderer/animationStrategy/animation/sound/ExplosionAudio.mp3");
             }
@@ -408,9 +408,9 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                 render: function (this: { playedPullSound: boolean }, now: number, total: number, last: number, delta: number, zoom: unknown, back?: unknown, paused?: unknown) {
                     if ((total as number) >= startTime && !this.playedPullSound && gamedata.playAudio && !paused && !back) {
                         try {
-                            const TorpedoEffect = (window as Any).TorpedoEffect;
+                            const TorpedoEffect = window.TorpedoEffect;
                             if (typeof TorpedoEffect !== 'undefined' && TorpedoEffect.cachedExplosionAudio) {
-                                const explosionSound = TorpedoEffect.cachedExplosionAudio.cloneNode(true);
+                                const explosionSound = TorpedoEffect.cachedExplosionAudio.cloneNode(true) as HTMLAudioElement;
                                 explosionSound.volume = pullSoundVolume;
                                 explosionSound.currentTime = 0;
                                 window.applyReplayPlaybackRate(explosionSound);
@@ -482,7 +482,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                     }
 
                     const soundVolume = 0.1;
-                    const TorpedoEffect = (window as Any).TorpedoEffect;
+                    const TorpedoEffect = window.TorpedoEffect;
                     if (typeof TorpedoEffect !== 'undefined' && !TorpedoEffect.cachedExplosionAudio) {
                         TorpedoEffect.cachedExplosionAudio = new Audio("client/renderer/animationStrategy/animation/sound/ExplosionAudio.mp3");
                     }
@@ -493,9 +493,9 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                             explosion.render(now, total, last, delta, zoom, back, paused);
                             if ((total as number) >= startTime && !this.playedImpactSound && gamedata.playAudio && !paused && !back) {
                                 try {
-                                    const TorpedoEffect = (window as Any).TorpedoEffect;
+                                    const TorpedoEffect = window.TorpedoEffect;
                                     if (typeof TorpedoEffect !== 'undefined' && TorpedoEffect.cachedExplosionAudio) {
-                                        const explosionSound = TorpedoEffect.cachedExplosionAudio.cloneNode(true);
+                                        const explosionSound = TorpedoEffect.cachedExplosionAudio.cloneNode(true) as HTMLAudioElement;
                                         explosionSound.volume = soundVolume;
                                         explosionSound.currentTime = 0;
                                         window.applyReplayPlaybackRate(explosionSound);

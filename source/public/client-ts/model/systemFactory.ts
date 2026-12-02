@@ -6,18 +6,19 @@
 // legacy file's commented-out "OLD VERSION - CHANGED DEC 2025" copy is not carried over.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Ship } from './ship';
-import type { Fighter } from './shipSystem';
+import type { Fighter, ShipSystem } from './shipSystem';
+import type { PhpMap } from '../types/ship';
 import { getSystemAt } from './accessors';
 type Any = any;
 
 export function createSystemFactory() {
     return {
-        createSystemsFromJson: function createSystemsFromJson(systemsJson: Any, ship: Ship, fighter?: Fighter | null, staticSystemsSource?: Any): Any {
+        createSystemsFromJson: function createSystemsFromJson(systemsJson: Any, ship: Ship, fighter?: Fighter | null, staticSystemsSource?: Any): PhpMap<ShipSystem> {
 
             if (fighter) {
                 return window.SystemFactory.createSystemsFromJsonFighter(systemsJson, ship, fighter, staticSystemsSource);
             }
-            let systems: Any = Array();
+            let systems = Array() as unknown as PhpMap<ShipSystem>; // TYPE-ODDITY: an Array() used as an id-keyed map
             for (let i in systemsJson) {
 
                 let jsonSystem = systemsJson[i];
@@ -55,8 +56,8 @@ export function createSystemFactory() {
             return systems;
         },
 
-        createSystemsFromJsonFighter: function createSystemsFromJsonFighter(systemsJson: Any, ship: Ship, fighter: Fighter, staticSystemsSource?: Any): Any {
-            let systems: Any = Array();
+        createSystemsFromJsonFighter: function createSystemsFromJsonFighter(systemsJson: Any, ship: Ship, fighter: Fighter, staticSystemsSource?: Any): PhpMap<ShipSystem> {
+            let systems = Array() as unknown as PhpMap<ShipSystem>; // TYPE-ODDITY: an Array() used as an id-keyed map
 
             Object.keys(systemsJson).forEach((key, index) => {
                 const jsonSystem = systemsJson[key];
@@ -95,7 +96,7 @@ export function createSystemFactory() {
             return systems;
         },
 
-        createSystemFromJson: function createSystemFromJson(systemJson: Any, staticSystem: Any, ship: Any): Any { // ship: a ship, or a fighter craft (for its weapons)
+        createSystemFromJson: function createSystemFromJson(systemJson: Any, staticSystem: Any, ship: Any): ShipSystem { // ship: a ship, or a fighter craft (for its weapons); Any for both. JSONs: raw server/blueprint system JSON
             if (staticSystem && staticSystem.fighter) return new window.Fighter(systemJson, staticSystem, ship);
             let name = systemJson.name.charAt(0).toUpperCase() + systemJson.name.slice(1);
 

@@ -17,17 +17,17 @@ import type { Ship } from '../../model/ship';
 import type { Fighter as FighterCraft } from '../../model/shipSystem';
 import { getFighters } from '../../model/accessors';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
+import type { WebglSprite } from '../sprite/webglSprite';
 
-interface Fighter { id: Any; imagePath: Any; destroyed: Any; location: Any; sprite?: Any }
+/** consumeFighters' copy of a craft (sprite set by create()). */
+interface Fighter { id: number; imagePath: string; destroyed: boolean; location: number; sprite?: WebglSprite }
 
 export interface FlightIcon extends ShipIcon {
     fighters: Fighter[];
-    fighterSprites: Any[];
+    fighterSprites: WebglSprite[]; // indexed by a craft's location
     fighterObject: ThreeObject;
     hideDestroyedFighters(): void;
-    hideFighters(fightersToHide: Any[]): void;
+    hideFighters(fightersToHide: Array<{ id: number }>): void; // craft systems
 }
 
 export interface FlightIconConstructor {
@@ -62,23 +62,23 @@ export function createFlightIcon(ShipIcon: ShipIconConstructor): FlightIconConst
 
         this.fighters.forEach(function (this: FlightIcon, fighter) {
             if (fighter.destroyed) {
-                this.fighterSprites[fighter.location].hide();
+                (this.fighterSprites[fighter.location] as WebglSprite).hide(); // one sprite per craft location
             } else {
-                this.fighterSprites[fighter.location].show();
+                (this.fighterSprites[fighter.location] as WebglSprite).show(); // one sprite per craft location
             }
         }, this);
     };
 
-    FlightIcon.prototype.hideFighters = function (this: FlightIcon, fightersToHide: Any[]) {
+    FlightIcon.prototype.hideFighters = function (this: FlightIcon, fightersToHide: Array<{ id: number }>) {
         this.fighters.forEach(function (this: FlightIcon, fighter) {
             const found = fightersToHide.some(function (fighterToHide) {
                 return fighter.id === fighterToHide.id;
             });
 
             if (!found) {
-                this.fighterSprites[fighter.location].show();
+                (this.fighterSprites[fighter.location] as WebglSprite).show(); // one sprite per craft location
             } else {
-                this.fighterSprites[fighter.location].hide();
+                (this.fighterSprites[fighter.location] as WebglSprite).hide(); // one sprite per craft location
             }
         }, this);
     };
@@ -90,13 +90,13 @@ export function createFlightIcon(ShipIcon: ShipIconConstructor): FlightIconConst
     };
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    FlightIcon.prototype.setOpacity = function (opacity: Any) {
+    FlightIcon.prototype.setOpacity = function (opacity: number) {
         //TODO: set opacity
         console.log("TODO: set opacity for fighters");
     };
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    FlightIcon.prototype.getFacing = function (this: FlightIcon, facing: Any) {
+    FlightIcon.prototype.getFacing = function (this: FlightIcon, facing?: unknown) {
         const facingActual = this.fighterObject.rotation.z;
         this.shipDirectionOfProwSprite.mesh.rotation.z = facingActual;
         return mathlib.radianToDegree(facingActual);
@@ -162,7 +162,7 @@ export function createFlightIcon(ShipIcon: ShipIconConstructor): FlightIconConst
         scene.add(this.mesh);
     };
 
-    function positionFighter(fighter: Fighter, sprite: Any): void { // a craft, or this file's own Fighter entry
+    function positionFighter(fighter: Fighter, sprite: WebglSprite): void {
         const position = window.shipManager.getFighterPosition(fighter.location, 0, 1);
         sprite.setPosition(position);
     }

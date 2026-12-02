@@ -8,9 +8,6 @@ import { legacyPrototype } from '../../legacyCompat';
 // is the factory body. Constructor functions, NOT classes, with assigned (enumerable) prototype methods: later legacy
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
-
 export function createElectromagneticClasses(target: Window) {
 
     class Electromagnetic extends target.Weapon {

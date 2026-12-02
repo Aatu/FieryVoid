@@ -305,7 +305,7 @@ export function createShipPower() {
 
 				//    var userMessage = "The reactor of the " + ship.name +" has recovered from a forced shutdown.<br>";
 				//    userMessage += "Power up all necessary systems.";
-				//    (window.confirm as Any).error(userMessage, function(){});
+				//    (window.confirm as typeof confirm).error(userMessage, function(){});
 
 				return;
 			} else {
@@ -929,7 +929,7 @@ export function createShipPower() {
 		if (ship.faction === "Vorlon Empire" && !ship.flight && system.name !== "jumpEngine" && (system instanceof window.Weapon || system instanceof window.Shield)) {
 			let capacitor = window.shipManager.systems.getSystemByName(ship, "powerCapacitor");
 			if (capacitor && capacitor.active) {
-				if (!skipMessage) (window.confirm as Any).warning("You cannot activate " + system.displayName + " while Power Capacitor is doubling power generation.");
+				if (!skipMessage) (window.confirm as typeof confirm).warning("You cannot activate " + system.displayName + " while Power Capacitor is doubling power generation.");
 				return;
 			}
 		}
@@ -942,7 +942,7 @@ export function createShipPower() {
 		//(JumpEngine::doDeactivate removes the declaration BEFORE it restores anything, so turning
 		//Maintain off is not blocked by its own lock.)
 		if (window.shipManager.power.isVortexLockedOffline(ship, system)) {
-			if (!skipMessage) (window.confirm as Any).warning("You cannot power up " + system.displayName
+			if (!skipMessage) (window.confirm as typeof confirm).warning("You cannot power up " + system.displayName
 				+ " while the Jump Engine is maintaining a jump point. Turn Maintain off first.");
 			return;
 		}
@@ -953,12 +953,12 @@ export function createShipPower() {
 
 					if (syst.name == "shieldGenerator") {
 						if (syst.destroyed) {
-							if (!skipMessage) (window.confirm as Any).error("You cannot activate shields. Your shield generator has been destroyed.");
+							if (!skipMessage) (window.confirm as typeof confirm).error("You cannot activate shields. Your shield generator has been destroyed.");
 							return;
 						}
 
 						if (window.shipManager.power.isOffline(ship, syst)) {
-							if (!skipMessage) (window.confirm as Any).error("You cannot activate shields. Power up your shield generator first.");
+							if (!skipMessage) (window.confirm as typeof confirm).error("You cannot activate shields. Power up your shield generator first.");
 							return;
 						}
 					}
@@ -1202,7 +1202,7 @@ export function createShipPower() {
 
 	setBoost: function setBoost(ship: Ship, system: ShipSystem) {
 		if (!window.shipManager.power.canBoost(ship, system)) {
-			(window.confirm as Any).error("You do not have sufficient energy to boost this system.", function () { });
+			(window.confirm as typeof confirm).error("You do not have sufficient energy to boost this system.", function () { });
 			return;
 		}
 

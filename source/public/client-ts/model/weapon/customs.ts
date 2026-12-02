@@ -15,7 +15,7 @@ import type { SlicerPool } from './molecular';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function createCustomsClasses(target: Window): Record<string, Any> {
+export function createCustomsClasses(target: Window) {
 
 
     // legacy defines CustomHeavyMatterCannon twice (`var` both times, identical); only the second (below) is ever published, so only it is kept

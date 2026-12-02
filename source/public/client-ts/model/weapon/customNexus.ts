@@ -8,10 +8,7 @@ import { legacyPrototype } from '../../legacyCompat';
 // is the factory body. Constructor functions, NOT classes, with assigned (enumerable) prototype methods: later legacy
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
-
-export function createCustomNexusClasses(target: Window): Record<string, Any> {
+export function createCustomNexusClasses(target: Window) {
     class NexusKineticBoxLauncher extends target.Weapon {
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
@@ -662,7 +659,7 @@ export function createCustomNexusClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        override calculateSpecialRangePenalty(distance: Any) {
+        override calculateSpecialRangePenalty(distance: number) {
             let distancePenalized = Math.max(0,distance - 12); //ignore first 12 hexes
             let rangePenalty = this.rangePenalty * distancePenalized;
             return rangePenalty;
@@ -794,7 +791,7 @@ export function createCustomNexusClasses(target: Window): Record<string, Any> {
             return this;
         }
 
-        override calculateSpecialRangePenalty(distance: Any) {
+        override calculateSpecialRangePenalty(distance: number) {
             let distancePenalized = Math.max(0,distance - 10); //ignore first 10 hexes
             let rangePenalty = this.rangePenalty * distancePenalized;
             return rangePenalty;
@@ -1234,7 +1231,7 @@ export function createCustomNexusClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        override calculateSpecialRangePenalty(distance: Any) {
+        override calculateSpecialRangePenalty(distance: number) {
             let distancePenalized = Math.max(0,distance - 20); //ignore first 20 hexes
             let rangePenalty = this.rangePenalty * distancePenalized;
             return rangePenalty;

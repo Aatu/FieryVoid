@@ -11,7 +11,7 @@ import { legacyPrototype } from '../../legacyCompat';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function createAmmoClasses(target: Window): Record<string, Any> {
+export function createAmmoClasses(target: Window) {
 
     // Stays a constructor function (classes batch 13): it sets range, hitChanceMod and damage BEFORE the parent call,
     // which a class can't (no `this` before super). Setting them after super only where the JSON lacked them would

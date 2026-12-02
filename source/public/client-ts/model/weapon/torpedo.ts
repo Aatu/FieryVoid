@@ -109,7 +109,7 @@ export function createTorpedoClasses(target: Window) {
             super(json, ship);
         }
 
-        override calculateSpecialRangePenalty(distance: Any) {
+        override calculateSpecialRangePenalty(distance: number) {
             let distancePenalized = Math.max(0,distance - 10); //ignore first 10 hexes
             let rangePenalty = this.rangePenalty * distancePenalized;
             return rangePenalty;
@@ -184,7 +184,7 @@ export function createTorpedoClasses(target: Window) {
             super(json, ship);
         }
 
-        override calculateSpecialRangePenalty(distance: Any) {
+        override calculateSpecialRangePenalty(distance: number) {
 
         	if(this.turnsloaded == 1 || this.firedInRapidMode){ //TurnsLoaded for Intial Orders, Rapid marker for rest of turn.
         	    let distancePenalized = Math.max(0,distance - 5); //Normal range penalty in rapid mode

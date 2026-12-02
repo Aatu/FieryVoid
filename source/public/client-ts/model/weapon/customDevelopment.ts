@@ -14,7 +14,7 @@ import type { ShipSystem } from '../shipSystem';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function createCustomDevelopmentClasses(target: Window): Record<string, Any> {
+export function createCustomDevelopmentClasses(target: Window) {
     class LaserArray extends target.Weapon {
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);

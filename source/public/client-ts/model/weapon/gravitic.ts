@@ -32,9 +32,6 @@ interface HBlasterLockInfo {
     holderName: string;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
-
 export function createGraviticClasses(target: Window) {
 
     class Gravitic extends target.Weapon {
