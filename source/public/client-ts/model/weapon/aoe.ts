@@ -1,6 +1,8 @@
 import type { WeaponData } from '../../types/system';
 import type { Ship } from '../ship';
 import { legacyPrototype } from '../../legacyCompat';
+import type { FireOrder } from '../../types/entries';
+import type { Offset } from '../hexagon/Offset';
 // Port of client/model/weapon/aoe.js (area-of-effect weapons and mines; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
 //
@@ -11,7 +13,7 @@ import { legacyPrototype } from '../../legacyCompat';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function createAoeClasses(target: Window): Record<string, Any> {
+export function createAoeClasses(target: Window) {
 
     class Aoe extends target.Weapon {
         constructor(json: WeaponData, ship: Ship) {
@@ -37,7 +39,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
 
 
     class CaptorMine extends Aoe {
-        declare allocatedRanges: Any;
+        declare allocatedRanges: Any; // target type -> range or null (null read as max range); Any: the `=== null ? range : x` reads feed unguarded arithmetic
         declare currClass: string; // TYPE-ODDITY: undefined after next/prevCurrClass when the current class is not among the keys (classes[-1]); it then indexes the "undefined" key, as legacy
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
@@ -177,15 +179,15 @@ export function createAoeClasses(target: Window): Record<string, Any> {
         	return false;
         }
 
-        getRangeAllocated(rangeIndex: Any) { //returns setting for current FC type
+        getRangeAllocated(rangeIndex: number) { //returns setting for current FC type
 
         	let rangeSet = 0;
-        	let rangeValues: Any = Object.values(this.allocatedRanges);
-        	rangeSet = rangeValues[rangeIndex];
+        	let rangeValues = Object.values(this.allocatedRanges);
+        	rangeSet = rangeValues[rangeIndex] as number; // allocatedRanges values (range or null; undefined past the end, as legacy)
         	return rangeSet;
         }
 
-        setCurrShipType(shipType: Any) { //sets indicated FC type as current (or sets empty as current)
+        setCurrShipType(shipType: string) { //sets indicated FC type as current (or sets empty as current)
         	this.currClass = ''; //will do if desired type does not exist here, which is rare but possible
         	let classes = Object.keys(this.allocatedRanges);
         	let currType = '';
@@ -204,7 +206,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
         		this.individualNotesTransfer = {}; // TYPE-ODDITY: an object here, a string on ShipSystem
         		//every point is denoted as single entry with damage class name
         		let shipCategories = Object.keys(this.allocatedRanges);
-        		let rangeValues: Any = Object.values(this.allocatedRanges);
+        		let rangeValues = Object.values(this.allocatedRanges);
 
         		for (let i = 0; i < shipCategories.length; i++) {
         			let currType = shipCategories[i]!;
@@ -229,7 +231,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
 
 
     class ProximityMine extends Aoe {
-        declare allocatedShipTypes: Any;
+        declare allocatedShipTypes: Record<string, boolean>;
         declare currClass: string; // TYPE-ODDITY: undefined after next/prevCurrClass when the current class is not among the keys (classes[-1]); it then indexes the "undefined" key, as legacy
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
@@ -367,7 +369,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
         	return false;
         }
 
-        setCurrShipType(shipType: Any) { //sets indicated FC type as current (or sets empty as current)
+        setCurrShipType(shipType: string) { //sets indicated FC type as current (or sets empty as current)
         	this.currClass = ''; //will do if desired type does not exist here, which is rare but possible
         	let classes = Object.keys(this.allocatedShipTypes);
         	let currType = '';
@@ -453,7 +455,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
         	return this;
         }
 
-        override doMultipleHexFireOrders(shooter: Ship, hexpos: Any): Any {
+        override doMultipleHexFireOrders(shooter: Ship, hexpos: Offset) { //weaponManager.targetHex passes an Offset
 
         	if (this.getMinesRemaining() <= 0) {
         		confirm.error("This <b>" + this.displayName + "</b> has no mines left to launch this turn.");
@@ -482,7 +484,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
 
         	this.maxVariableShots = Math.max(0, this.maxVariableShots - fire.shots);
 
-        	return [fire];
+        	return [fire] as unknown as FireOrder[]; // TYPE-ODDITY: a client-built order literal, as GravityNet
         }
 
         //Unselect the launcher once every held mine has been aimed.

@@ -11,9 +11,9 @@ import type { Ship } from '../ship';
 import type { Offset } from '../hexagon/Offset';
 import { legacyPrototype } from '../../legacyCompat';
 import type { ShipSystem, Weapon } from '../shipSystem';
-type Any = any;
+import type { FireOrder } from '../../types/entries';
 
-export function createCustomTrekClasses(target: Window): Record<string, Any> {
+export function createCustomTrekClasses(target: Window) {
     class TrekLtPhaseCannon extends target.Weapon {
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
@@ -271,8 +271,6 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
     class CloakingDevice extends target.ShipSystem {
         declare outputDisplay: string | number;
-        declare detected: Any;
-        declare detectedNew: Any;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -319,7 +317,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
             this.active = false;
         }
 
-        override doIndividualNotesTransfer(): Any {
+        override doIndividualNotesTransfer(): undefined { // falls off the end (base: boolean)
 
             if (window.gamedata.gamephase == -1) {
                 let active = this.active; //Was shaded this turn.		
@@ -377,7 +375,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
             if (window.shipManager.isDestroyed(ship)) return true;//It's blown up, assume revealed.       
             if (this.detected === true) return true; // Fallback support for boolean legacy saves
         	let myTeam = window.gamedata.getPlayerTeam();    
-            if (Array.isArray(this.detectedNew) && this.detectedNew.includes(myTeam)) return true; // Already detected by our team.
+            if (Array.isArray(this.detectedNew) && this.detectedNew.includes(myTeam as number)) return true; // Already detected by our team. (myTeam undefined for a spectator: never included)
 
         	if (myTeam === undefined) { // A third player viewing, only show detected ships if ALL teams can see them
                 let enemyTeams = [];
@@ -390,7 +388,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
                 let allOthersDetected = (enemyTeams.length > 0);
                 for (let j = 0; j < enemyTeams.length; j++) {
                     let teamId = enemyTeams[j];
-                    if (!Array.isArray(this.detectedNew) || this.detectedNew.indexOf(teamId) === -1) {
+                    if (!Array.isArray(this.detectedNew) || this.detectedNew.indexOf(teamId as number) === -1) { // j < length
                         allOthersDetected = false;
                         break;
                     }
@@ -519,7 +517,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        override calculateSpecialRangePenalty(distance: Any) {
+        override calculateSpecialRangePenalty(distance: number) {
             let distancePenalized = Math.max(0, distance - 10); //ignore first 10 hexes
             let rangePenalty = this.rangePenalty * distancePenalized;
             return rangePenalty;
@@ -579,7 +577,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
             const hexDirections = [0, 60, 120, 180, 240, 300];
 
-            function isInArc(angle: number, start: Any, end: Any) {
+            function isInArc(angle: number, start: number, end: number) {
                 if (start <= end) {
                     return angle >= start && angle <= end;
                 } else {
@@ -805,7 +803,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
         	return this;
         }
 
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any { // a plain fire-order object, not a full FireOrder
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
 
         	//Don't add Firing Order and give player error message if they are out of ammo.
         	if(this.data["Number of shots"] <= 0){
@@ -841,7 +839,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
         		this.maxVariableShots -= fire.shots; 
 
-            	return fire;
+            	return fire as unknown as FireOrder; // TYPE-ODDITY: a client-built order literal (one, not an array; weaponManager wraps it)
         	}
         }
 
@@ -871,7 +869,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
             const hexDirections = [0, 60, 120, 180, 240, 300];
 
-            function isInArc(angle: number, start: Any, end: Any) {
+            function isInArc(angle: number, start: number, end: number) {
                 if (start <= end) {
                     return angle >= start && angle <= end;
                 } else {

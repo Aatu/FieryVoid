@@ -10,11 +10,12 @@ import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem, Weapon } from '../shipSystem';
 import type { FireOrder } from '../../types/entries';
+import type { Offset } from '../hexagon/Offset';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export function createCustomEscalationClasses(target: Window): Record<string, Any> {
+export function createCustomEscalationClasses(target: Window) {
     class EWRocketLauncher extends target.Weapon {
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
@@ -215,7 +216,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
             super(json, ship);
         }
 
-        override calculateSpecialRangePenalty(distance: Any) {
+        override calculateSpecialRangePenalty(distance: number) {
             let distancePenalized = Math.max(0,distance - 20); //ignore first 20 hexes
             let rangePenalty = this.rangePenalty * distancePenalized;
             return rangePenalty;
@@ -333,8 +334,8 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
 
 
     class EWGraviticTractingRod extends target.Gravitic {
-        declare moveDistance: Any;
-        declare target: Any;
+        declare moveDistance: number;
+        declare target?: Ship; //the ship the rod's first order targets
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -373,7 +374,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
             return this;
         }
 
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any { // plain fire-order objects, not full FireOrders (as GravityNet)
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem) {
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
 
             if (this.fireOrders.length > 0) {
@@ -413,10 +414,10 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
             legacyBareGlobal('webglScene').customEvent("ShowTargetedHexagonInArc", {shooter: shooter, target: target, system: this});
             this.hextarget = true; //switch gravNet from shipTarget mode to hexTarget mode.
 
-            return fireOrdersArray; // Return all fire orders
+            return fireOrdersArray as unknown as FireOrder[]; // Return all fire orders (TYPE-ODDITY: client-built order literals, as GravityNet)
         }
 
-        override doMultipleHexFireOrders(shooter: Ship, hexpos: Any): Any { // plain fire-order objects (as GravityNet)
+        override doMultipleHexFireOrders(shooter: Ship, hexpos: Offset) { //weaponManager.targetHex passes an Offset
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
 
@@ -449,10 +450,10 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
                 }  
                 legacyBareGlobal('webglScene').customEvent("RemoveTargetedHexagonInArc", {target: this.target, system: this}); 
             }
-            return fireOrdersArray; // Return all fire orders
+            return fireOrdersArray as unknown as FireOrder[]; // Return all fire orders (TYPE-ODDITY: client-built order literals, as GravityNet)
         }
 
-        validateTargetMoveHex(hexpos: Any, maxmoverange: Any) { //function to validate desired target movement hex, will check LOS from target ship to move hex and range and make sure no collisions occur.
+        validateTargetMoveHex(hexpos: Offset, maxmoverange: number) { //function to validate desired target movement hex, will check LOS from target ship to move hex and range and make sure no collisions occur.
 
             //get gravNetTargetHex to check range and LOS for gravNetTargetMovementHex
             //Target of grav net which will be used as shooter for grav net target hex.
@@ -468,7 +469,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
         	        let blockedHexes = window.gamedata.blockedHexes; //Are there any blocked hexes, no point checking if no.             
                     // legacy calls a mathlib function that doesn't exist (always throws); the local name keeps legacy's
                     // error message ("mathlib.checkLineOfSight is not a function", not "window.mathlib...")
-                    const mathlib: Any = window.mathlib;
+                    const mathlib: Any = window.mathlib; // Any: reads a mathlib method that does not exist
                     let loSBlocked = mathlib.checkLineOfSight(targetShipHex, targetMoveHex, blockedHexes);
                     if(!loSBlocked && !blockedHexes.some((blocked) => blocked.q === targetMoveHex.q && blocked.r === targetMoveHex.r)){//make sure hexpos is a not a blocked hex and LOS is not blocked      
                         valid = true ;  

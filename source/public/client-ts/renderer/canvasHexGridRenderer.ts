@@ -8,24 +8,37 @@
 import { legacyBareGlobal, legacyPrototype } from '../legacyCompat';
 import type { GameData } from '../types/gamedata';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
+type Ctx = CanvasRenderingContext2D;
+
+/** The pre-WebGL hex grid object (no longer exists; the fields the renderer reads). */
+interface LegacyHexgrid {
+    hexlinecolor: string;
+    hexlinewidth: number;
+    hexWidth: () => number;
+    hexHeight: () => number;
+    hexlenght: number; // sic
+}
+
+/** The old deployment drawer (only drawDeploymentAreas is read). */
+interface LegacyCanvasDeployment {
+    drawDeploymentAreas(canvas: Ctx): void;
+}
 
 export class canvasHexGridRenderer {
-    declare hexgrid: Any;
-    declare gamedata: Any;
-    declare graphics: Any;
-    declare deployment: Any;
+    declare hexgrid: LegacyHexgrid;
+    declare gamedata: GameData;
+    declare graphics: Window['graphics'];
+    declare deployment: LegacyCanvasDeployment;
 
-    constructor(hexgrid: Any, gamedata: GameData, graphics: Any, deployment: Any) {
+    constructor(hexgrid: LegacyHexgrid, gamedata: GameData, graphics: Window['graphics'], deployment: LegacyCanvasDeployment) {
         this.hexgrid = hexgrid;
         this.gamedata = gamedata;
         this.graphics = graphics;
         this.deployment = deployment;
     }
 
-    renderHexGridOnCanvas(canvasId: Any): void {
-        const canvas: Any = window.graphics.getCanvas(canvasId);
+    renderHexGridOnCanvas(canvasId: string): void {
+        const canvas = window.graphics.getCanvas(canvasId) as Ctx; // TYPE-ODDITY: null for an unknown id, used unguarded
 
         canvas.save();
         window.graphics.clearCanvas(canvasId);
@@ -49,7 +62,7 @@ export class canvasHexGridRenderer {
 
 legacyPrototype(canvasHexGridRenderer, ['renderHexGridOnCanvas']);
 
-function drawHexGrid(canvas: Any, graphics: Any, gamedata: GameData, hexWidth: Any, hexHeight: Any, hexLength: Any): void {
+function drawHexGrid(canvas: Ctx, graphics: Window['graphics'], gamedata: GameData, hexWidth: () => number, hexHeight: () => number, hexLength: number): void {
 
     const hl = hexLength * gamedata.zoom;
     const a = hl * 0.5;
