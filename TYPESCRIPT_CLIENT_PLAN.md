@@ -329,6 +329,8 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 
 **Types holes 7 (2026-12-02):** movement.ts' parameters (`right`/`accel` flags, jink `accel` number, turn delays/speeds/move numbers, entries, hexes) and its 19 `requiredThrust: Any` -> `ThrustArray` (`MovementEntry['requiredThrust']`); `Any` 5,594 -> 5,489, movement.ts 126 -> 21; dist JS unchanged.
 
+**Types holes 8 (2026-12-02):** `gamedata.selectedSystems` `Weapon[]` (+ `selectedShips`/`targetedShips` `Ship[]`) with its for...in loops -> for...of, gamedata.ts' confirm casts / params / DOM locals, ew.ts' EW type strings and ELINT params; `Any` 5,489 -> 5,394, gamedata.ts 127 -> 60, ew.ts 57 -> 35, weaponManager.ts 110 -> 104.
+
 **Stop rule retired (2026-12-02, user):** the "-100 `Any` per session" stop rule applied only to the earlier Phase 2 sweeps; types work is now chosen by game domain and F12 navigability, not by count.
 
 **Open next (not started; needs the user's pick):** real `this`/`json` types on the class methods (the `this: Any` / `declare X: Any` left by batches 1-13); whether to accept the key-order or own-constructor deviation and make the three remaining functions classes; removing the static-inheritance deviation (only if a reader ever appears).

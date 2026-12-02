@@ -9,6 +9,7 @@
 import type { HexCoord } from './geometry';
 import type { PhpMap } from './ship';
 import type { Ship, ShipBlueprint } from '../model/ship';
+import type { Weapon } from '../model/shipSystem';
 import type { createGamedata } from '../gamedata';
 import type { createGamelobby } from '../gamelobby';
 
@@ -103,6 +104,10 @@ export interface GameFields extends CommonFields {
     isStealthPresent: boolean;
     areMinesPresent: boolean;
     ships: Ship[]; // walked with for...of (was for...in; session 9)
+    selectedShips: Ship[]; // at most one in practice (setSelectedShip replaces it)
+    targetedShips: Ship[];
+    // The weapons picked for firing (weaponManager.selectWeapon; a fighter's weapon is its system's `.weapon`).
+    selectedSystems: Weapon[];
     cpdAdaptation: PhpMap<PhpMap<number>> | null; // Walkers: per team, target faction => adaptation points; null when absent
     edfHexes: PhpMap<{ teams: PhpMap<number> }> | null; // Walkers: "q,r" => the teams whose EDF field covers it; null when absent
     edfNetHexes: HexCoord[] | null;

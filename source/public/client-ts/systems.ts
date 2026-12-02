@@ -16,8 +16,7 @@ export function createShipSystems() {
     return {
 
     selectedShipHasSelectedWeapons: function selectedShipHasSelectedWeapons(ship: Ship, ballistic?: Any) { // a boolean: ballistic weapons only
-        for (let i in window.gamedata.selectedSystems) {
-            let system = window.gamedata.selectedSystems[i];
+        for (let system of Object.values(window.gamedata.selectedSystems || {})) { // Object.values: the comparison test also feeds an id-keyed object
             if (!ballistic && system.weapon) return true;
             if (ballistic && system.weapon && system.ballistic) return true;
         }

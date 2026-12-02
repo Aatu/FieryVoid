@@ -74,6 +74,7 @@ export interface ShipSystemData {
     canOffLine?: boolean;
     canSplitShots?: boolean;
     canTargetAll?: boolean;
+    canTargetAllExtSections?: boolean; // the Limpet Bore Torpedo
     canTargetAllies?: boolean;
     checkAmmoMagazine?: boolean;
     contraction?: number;

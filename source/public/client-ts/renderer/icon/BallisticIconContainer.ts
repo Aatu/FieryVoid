@@ -16,7 +16,7 @@ import { mathlib } from '../../mathlib';
 import type { ThreeObject } from '../../types/three';
 import type { HexCoord, Point } from '../../types/geometry';
 import type { Ship } from '../../model/ship';
-import type { ShipSystem } from '../../model/shipSystem';
+import type { ShipSystem, Weapon } from '../../model/shipSystem';
 import type { FireOrder } from '../../types/entries';
 import type { GameData } from '../../types/gamedata';
 import { getLastMove, getSystemArray, valuesOf } from '../../model/accessors';
@@ -1285,7 +1285,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 				//The fan and the figures are a targeting aid, so they belong to the SELECTED weapon
 				//only - otherwise every transceiver in the fleet would paint the map.
-				const selected = gamedata.selectedSystems && gamedata.selectedSystems.indexOf(system) !== -1;
+				const selected = gamedata.selectedSystems && gamedata.selectedSystems.indexOf(system as Weapon) !== -1;
 				if (!selected) return;
 
 				/* WHAT IS STILL AFFORDABLE, as spent-of-total on each axis. The totals are derived

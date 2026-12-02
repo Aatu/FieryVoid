@@ -309,7 +309,7 @@ return {
         return target.team !== shooter.team;
     },
 
-    isTerrain: function isTerrain(shipSizeClass: Any, userid: Any) {
+    isTerrain: function isTerrain(shipSizeClass: number, userid: number) {
         if (shipSizeClass == 5 || userid == -5) return true;
         return false;
 
@@ -349,7 +349,7 @@ return {
        ⚠️ This does NOT loosen isMyShip, and must not be made to. A gate stays terrain for the fleet
        list, the active-ship sweep, the movement UI and the commit checks; the ONE thing that
        changes is that a signal order on its Jump Engine rides the POST. */
-    isJumpGate: function isJumpGate(unit?: Any) {
+    isJumpGate: function isJumpGate(unit?: Ship | null) {
         return !!unit && unit.phpclass === "JumpgateCapital";
     },
 
@@ -359,7 +359,7 @@ return {
        existing client JumpEngine class is reused with no new JS (plan section 3.2). The client
        tells a gate engine from a ship engine by the SHIP - isJumpGate above - never by the system,
        which is why this asks isJumpGate first rather than looking for a flag on the system. */
-    getGateJumpEngine: function getGateJumpEngine(gate: Any): Weapon | null { // a JumpEngine (a Weapon subclass)
+    getGateJumpEngine: function getGateJumpEngine(gate: Ship): Weapon | null { // a JumpEngine (a Weapon subclass)
         if (!window.gamedata.isJumpGate(gate) || !gate.systems) return null;
 
         for (const system of valuesOf(gate.systems)) {
@@ -396,8 +396,8 @@ return {
         if (!engine) return null;
 
         let gateHex = window.shipManager.getShipPosition(gate);
-        let best: Any = null;
-        let bestDistance: Any = null;
+        let best: Ship | null = null;
+        let bestDistance: number | null = null;
 
         for (const unit of window.gamedata.ships || []) {
             if (!unit || unit.userid !== window.gamedata.thisplayer) continue;
@@ -518,8 +518,8 @@ return {
 
 
     canTargetAlly: function canTargetAlly(ship: Ship) {//30 June 2024 - DK - Added for Ally targeting.
-        for (let i in window.gamedata.selectedSystems) {
-            if (window.gamedata.selectedSystems[i].canTargetAllies || window.gamedata.selectedSystems[i].canTargetAll) return true;
+        for (const system of window.gamedata.selectedSystems) {
+            if (system.canTargetAllies || system.canTargetAll) return true;
         }
     },
 
@@ -652,7 +652,7 @@ return {
         let q = (l < 0.5) ? l * (1 + s) : l + s - l * s;
         let p = 2 * l - q;
 
-        function hueToChannel(t: Any) {
+        function hueToChannel(t: number) {
             if (t < 0) t += 1;
             if (t > 1) t -= 1;
             if (t < 1 / 6) return p + (q - p) * 6 * t;
@@ -713,7 +713,7 @@ return {
     // visually no fill at all, just a border. The .iniActive* classes sit at roughly
     // 0.30 of their border colour, so match that.
     INI_ACTIVE_FILL: 0.30,
-    getIniActiveTeamStyle: function getIniActiveTeamStyle(team: number, moved?: Any) {
+    getIniActiveTeamStyle: function getIniActiveTeamStyle(team: number, moved?: boolean) {
         let rgb = window.gamedata.getIniTeamColorRGB(team);
         let r = rgb[0];
         let g = rgb[1];
@@ -885,7 +885,7 @@ return {
     //and the default-shuttle pool hangarTypes.
     isDefaultShuttleEntry: function isDefaultShuttleEntry(entry: HangarUsageEntry | Ship) {
         if (!entry) return false;
-        let shuttleClasses: Any = { "Shuttle": 1, "MinesweepingShuttle": 1, "CargoShuttle": 1, "Flyer": 1, "FlyerProtectorate": 1, "Lifeboat":1, "MedicalShuttle": 1, "PresidentialShuttle": 1, "EmperorsYacht": 1 };
+        let shuttleClasses: Record<string, number> = { "Shuttle": 1, "MinesweepingShuttle": 1, "CargoShuttle": 1, "Flyer": 1, "FlyerProtectorate": 1, "Lifeboat":1, "MedicalShuttle": 1, "PresidentialShuttle": 1, "EmperorsYacht": 1 };
         if (entry.phpclass && shuttleClasses[entry.phpclass]) return true;
         let t = String((entry as HangarUsageEntry).hangarType || "").toLowerCase().trim(); // TYPE-ODDITY: a Ship (ajaxInterface) has no hangarType: reads undefined
         if (t === "shuttles" || t === "minesweeping shuttles") return true;
@@ -966,7 +966,7 @@ return {
     //stays inert, so a caller with only a name string (or a ship class, or a hidden ship)
     //still renders normally instead of producing a click that leaks a position or throws.
     //`label` overrides the default "Name (Class)" text for the "- Name" list style.
-    shipNameSpan: function shipNameSpan(ship: Ship, label?: Any) {
+    shipNameSpan: function shipNameSpan(ship: Ship, label?: string) {
         if (!ship || !ship.id) {
             return '<span class="ship-name">' + (label || ship || '') + '</span>';
         }
@@ -980,7 +980,7 @@ return {
         return '<span class="ship-name clickable" data-shipid="' + ship.id + '">' + text + '</span>';
     },
 
-    onCommitClicked: function onCommitClicked(e: Any) {
+    onCommitClicked: function onCommitClicked(e: Event) {
 
         if (window.gamedata.waiting == true) return;
 
@@ -1000,7 +1000,7 @@ return {
             if (bases) {
                 for (let i = 0; i < bases.length; i++) {
                     if ((bases[i].movement[1].value == 0) && (!bases[i].nonRotating)) {
-                        (window.confirm as Any).error("Please setup the rotation of your starbase.", function () { });
+                        window.confirm.error("Please setup the rotation of your starbase.", function () { });
                         return false;
                     }
                 }
@@ -1033,7 +1033,7 @@ return {
                 }
 
                 if (mines && mines.length > 0) {
-                    let unsetClasses: Any = {};
+                    let unsetClasses: Record<string, Any> = {};
 
                     for (let i = 0; i < mines.length; i++) {
                         let mine = mines[i];
@@ -1068,7 +1068,7 @@ return {
             // looking at a unit already on the board, and leaving its field/cloak down is a real
             // choice we shouldn't nag about every turn; the turn a ship ARRIVES it is easy to
             // place it and commit without ever opening its ship window. Warning only, never a block.
-            let inactivePreOrder: Any = {}; //label -> ships, so a mixed fleet gets one list per system
+            let inactivePreOrder: Record<string, Any> = {}; //label -> ships, so a mixed fleet gets one list per system
             for (const ship of window.gamedata.ships || []) {
                 //canPreOrder first: a plain property read rejects the whole fleet bar a few units
                 //(Torvalus and Klingon hulls plus Stiletto flights), so nothing below runs for a
@@ -1144,7 +1144,7 @@ return {
                     + "exit opened for them.<br>";
             }
 
-            (window.confirm as Any).confirm(html + '<br><span class="commit-confirm-q">Are you sure you wish to commit your orders?</span>', window.gamedata.doCommit);
+            window.confirm.confirm(html + '<br><span class="commit-confirm-q">Are you sure you wish to commit your orders?</span>', window.gamedata.doCommit);
 
 
             // CHECK for NO EW
@@ -1336,7 +1336,7 @@ return {
 
             /*
                       if (hasNoEW.length == 0){
-                          (window.confirm as Any).confirm("Are you sure you wish to COMMIT YOUR INITIAL ORDERS?", gamedata.doCommit);
+                          window.confirm.confirm("Are you sure you wish to COMMIT YOUR INITIAL ORDERS?", gamedata.doCommit);
                       }
                       else {
                           var html = "You have not assigned any EW for the following ships: ";
@@ -1345,7 +1345,7 @@ return {
                               html += hasNoEW[ship].name + " (" + hasNoEW[ship].shipClass + ")";
                               html += "<br>";
                           }
-                          (window.confirm as Any).confirm((html + "<br>Are you sure you wish to COMMIT YOUR INITIAL ORDERS?"), gamedata.doCommit);
+                          window.confirm.confirm((html + "<br>Are you sure you wish to COMMIT YOUR INITIAL ORDERS?"), gamedata.doCommit);
                       }
                */
             let html = '';
@@ -1479,7 +1479,7 @@ return {
                 }
                 html += "<br>";
             }
-            (window.confirm as Any).confirm(html + '<br><span class="commit-confirm-q">Are you sure you wish to COMMIT YOUR INITIAL ORDERS?</span>', window.gamedata.doCommit);
+            window.confirm.confirm(html + '<br><span class="commit-confirm-q">Are you sure you wish to COMMIT YOUR INITIAL ORDERS?</span>', window.gamedata.doCommit);
         }
 
         else if (window.gamedata.gamephase == 2) {
@@ -1548,14 +1548,14 @@ return {
             if (window.fighterMissions && window.savedOrders) {
                 let outsideZone = window.fighterMissions.outsideZone(activeShips);
                 if (outsideZone.length > 0) {
-                    window.savedOrders.showNotice(outsideZone.map(function (s: Any) { return s.name; }).join(', ')
+                    window.savedOrders.showNotice(outsideZone.map(function (s: Ship) { return s.name; }).join(', ')
                         + (outsideZone.length > 1 ? ' end' : ' ends') + ' outside the Combat Space Patrol zone: no initiative bonus next turn (-15 to hit ships still applies)', 8000);
                 }
             }
 
             window.UI.shipMovement.hide();
 
-            (window.confirm as Any).confirm(
+            window.confirm.confirm(
                 html + '<br><span class="commit-confirm-q">Are you sure you wish to COMMIT YOUR MOVEMENT ORDERS?</span>',
                 window.gamedata.doCommit,
                 function () {
@@ -1641,7 +1641,7 @@ return {
             }
 
             if (hasNoFO.length == 0 && hasSplitFO.length == 0) { //Has no ships with no fireOrders at all.
-                (window.confirm as Any).confirm('<span class="commit-confirm-q">Are you sure you wish to COMMIT YOUR PRE-FIRE ORDERS?</span>', window.gamedata.doCommit);
+                window.confirm.confirm('<span class="commit-confirm-q">Are you sure you wish to COMMIT YOUR PRE-FIRE ORDERS?</span>', window.gamedata.doCommit);
             } else {
                 let html = '';
                 if (hasNoFO.length > 0) {
@@ -1663,7 +1663,7 @@ return {
                         html += "<br>";
                     }
                 }
-                (window.confirm as Any).confirm(html + '<br><span class="commit-confirm-q">Are you sure you wish to COMMIT YOUR PRE-FIRE ORDERS?</span>', window.gamedata.doCommit);
+                window.confirm.confirm(html + '<br><span class="commit-confirm-q">Are you sure you wish to COMMIT YOUR PRE-FIRE ORDERS?</span>', window.gamedata.doCommit);
             }
         } else if (window.gamedata.gamephase == 3) {
             let myShips: Any[] = [];
@@ -1755,7 +1755,7 @@ return {
             let lightningWarning = window.VorlonLightningCombination.getCommitWarning(myShips);
 
             if (hasNoFO.length == 0 && hasSplitFO.length == 0 && notLaunchedFighters.length == 0 && lightningWarning === '') { //No warnings at all.
-                (window.confirm as Any).confirm('<span class="commit-confirm-q">Are you sure you wish to COMMIT YOUR FIRE ORDERS?</span>', window.gamedata.doCommit);
+                window.confirm.confirm('<span class="commit-confirm-q">Are you sure you wish to COMMIT YOUR FIRE ORDERS?</span>', window.gamedata.doCommit);
             } else {
                 let html = '';
                 if (hasNoFO.length > 0) {
@@ -1793,8 +1793,8 @@ return {
                     if (html != '') html += "<br>";
                     html += lightningWarning;
                 }
-                //(window.confirm as Any).confirm(html + "<br>Are you sure you wish to COMMIT YOUR FIRE ORDERS?", gamedata.doCommit);
-                (window.confirm as Any).confirm(
+                //window.confirm.confirm(html + "<br>Are you sure you wish to COMMIT YOUR FIRE ORDERS?", gamedata.doCommit);
+                window.confirm.confirm(
                     html + '<br><span class="commit-confirm-q">Are you sure you wish to COMMIT YOUR FIRING ORDERS?</span>',
                     window.gamedata.doCommit,
                     function () {
@@ -1803,24 +1803,24 @@ return {
                 );
             }
         } else if (window.gamedata.gamephase != 4) {
-            (window.confirm as Any).confirm('<span class="commit-confirm-q">Are you sure you wish to COMMIT YOUR TURN?</span>', window.gamedata.doCommit);
+            window.confirm.confirm('<span class="commit-confirm-q">Are you sure you wish to COMMIT YOUR TURN?</span>', window.gamedata.doCommit);
             //            if (window.helper.autocomm!=true) {
-            //	            (window.confirm as Any).confirm("Are you sure you wish to COMMIT YOUR TURN?", gamedata.doCommit);
+            //	            window.confirm.confirm("Are you sure you wish to COMMIT YOUR TURN?", gamedata.doCommit);
             //            } else {
             //            	gamedata.doCommit();
             //            }	
         } else {
             (window.confirm as Any).confirmOrSurrender('<span class="commit-confirm-q">Are you sure you wish to COMMIT YOUR TURN?</span>', window.gamedata.doCommit, window.gamedata.onSurrenderClicked);
             //            if (window.helper.autocomm!=true) {
-            //	            (window.confirm as Any).confirmOrSurrender("Are you sure you wish to COMMIT YOUR TURN?", gamedata.doCommit, gamedata.onSurrenderClicked);
+            //	            window.confirm.confirmOrSurrender("Are you sure you wish to COMMIT YOUR TURN?", gamedata.doCommit, gamedata.onSurrenderClicked);
             //            } else {
-            //	            (window.confirm as Any).askSurrender("Do you wish to SURRENDER?", gamedata.doCommit, gamedata.onSurrenderClicked);
+            //	            window.confirm.askSurrender("Do you wish to SURRENDER?", gamedata.doCommit, gamedata.onSurrenderClicked);
             //            }	
         }
     },
 
-    onSurrenderClicked: function onSurrenderClicked(e: Any) {
-        (window.confirm as Any).confirm("Are you sure you wish to SURRENDER THIS MATCH?", window.gamedata.doSurrender);
+    onSurrenderClicked: function onSurrenderClicked(e: Event) {
+        window.confirm.confirm("Are you sure you wish to SURRENDER THIS MATCH?", window.gamedata.doSurrender);
     },
 
     doSurrender: function doSurrender() {
@@ -1845,7 +1845,7 @@ return {
                     specialistsError += window.gamedata.shipNameSpan(specialistShip, '- ' + specialistShip.name) + '<br>';
                 }
                 specialistsError += "<br>You need to choose Specialists for these ships.";
-                (window.confirm as Any).error(specialistsError, function () { });
+                window.confirm.error(specialistsError, function () { });
                 return false;
             }
 
@@ -1855,7 +1855,7 @@ return {
             //rather than bricking a poorly-built fleet. The trait is rare, so
             //gather candidate flights first and skip the carrier scan entirely
             //if none of mine have it pending.
-            let hangarDeployCandidates: Any[] = [];
+            let hangarDeployCandidates: Ship[] = [];
             for (const flight of window.gamedata.ships || []) {
                 if (!flight || !flight.flight) continue;
                 if (!flight.deploysInHangar) continue;
@@ -1871,7 +1871,7 @@ return {
                 && window.DeploymentDock
                 && typeof window.DeploymentDock.eligibleHangarsForFlight === 'function') {
 
-                let myDeployingCarriers: Any[] = [];
+                let myDeployingCarriers: Ship[] = [];
                 for (const carrier of window.gamedata.ships || []) {
                     if (!carrier || !window.gamedata.isMyShip(carrier)) continue;
                     if (carrier.flight) continue;
@@ -1900,7 +1900,7 @@ return {
                         hangarDeployError += window.gamedata.shipNameSpan(mustDockFlights[mi], '- ' + mustDockFlights[mi].name) + '<br>';
                     }
                     hangarDeployError += "<br>Dock them into a carrier's hangar before committing your orders.";
-                    (window.confirm as Any).error(hangarDeployError, function () { });
+                    window.confirm.error(hangarDeployError, function () { });
                     return false;
                 }
             }
@@ -1920,7 +1920,7 @@ return {
                     negPowerError += window.gamedata.shipNameSpan(noPowerShip, '- ' + noPowerShip.name) + '<br>';
                 }
                 negPowerError += "<br>You need to turn off systems before you can commit the turn.";
-                (window.confirm as Any).error(negPowerError, function () { });
+                window.confirm.error(negPowerError, function () { });
                 return false;
             }
 
@@ -1935,7 +1935,7 @@ return {
                     negThrustError += window.gamedata.shipNameSpan(lowThrustShip, '- ' + lowThrustShip.name) + '<br>';
                 }
                 negThrustError += "<br>You need to lower channelled thrust before you can commit the turn.";
-                (window.confirm as Any).error(negThrustError, function () { });
+                window.confirm.error(negThrustError, function () { });
                 return false;
             }
 
@@ -1949,7 +1949,7 @@ return {
                     tooManyShieldsError += window.gamedata.shipNameSpan(gravShieldShip, '- ' + gravShieldShip.name) + '<br>';
                 }
                 tooManyShieldsError += "<br>You need to turn off shields or boost your shield generator before you can commit the turn.";
-                (window.confirm as Any).error(tooManyShieldsError, function () { });
+                window.confirm.error(tooManyShieldsError, function () { });
                 return false;
             }
 
@@ -1963,7 +1963,7 @@ return {
                     tooManyBFCPError += window.gamedata.shipNameSpan(negBFCPShip, '- ' + negBFCPShip.name) + '<br>';
                 }
                 tooManyBFCPError += "<br>You need to decrease the number of allocated BFCPs.";
-                (window.confirm as Any).error(tooManyBFCPError, function () { });
+                window.confirm.error(tooManyBFCPError, function () { });
                 return false;
             }
             /*
@@ -1978,7 +1978,7 @@ return {
                     specialistsError += '<span class="ship-name">- ' + shipName + '</span><br>'; 
                 }
                 specialistsError += "<br>You need to choose Specialists for these ships.";
-                (window.confirm as Any).error(specialistsError, function () {});
+                window.confirm.error(specialistsError, function () {});
                 return false;                
             }		
             */
@@ -1992,7 +1992,7 @@ return {
                     shieldCapacityError += window.gamedata.shipNameSpan(shieldGenShip, '- ' + shieldGenShip.name) + '<br>';
                 }
                 shieldCapacityError += "<br>You need to change their allocation of shield power.";
-                (window.confirm as Any).error(shieldCapacityError, function () { });
+                window.confirm.error(shieldCapacityError, function () { });
                 return false;
             }
 
@@ -2124,7 +2124,7 @@ return {
 
 
             if (errorText != '') {
-                (window.confirm as Any).error(errorText, function () { });
+                window.confirm.error(errorText, function () { });
                 return false;
             }
 
@@ -2171,13 +2171,13 @@ return {
 
             if (foundPShip) {
                 mustPivotError += "<br>You need to order them to pivot.";
-                (window.confirm as Any).error(mustPivotError, function () { });
+                window.confirm.error(mustPivotError, function () { });
                 return false;
             }
 
             if (foundTShip) {
                 negThrustError += "<br>You need to lower channelled thrust before you can commit the turn.";
-                (window.confirm as Any).error(negThrustError, function () { });
+                window.confirm.error(negThrustError, function () { });
                 return false;
             }
 
@@ -2206,7 +2206,7 @@ return {
 
                 if (foundActiveShip) {
                     mustPivotError += "<br>You need to order them to pivot.";
-                    (window.confirm as Any).error(mustPivotError, function () {});
+                    window.confirm.error(mustPivotError, function () {});
                     return false;
                 }
             }	        	        	
@@ -2246,7 +2246,7 @@ return {
                     ammoMagError += "<br>";
                 }
                 ammoMagError += "You need to reduce number of shots (or change mode) before you can commit the turn.";
-                (window.confirm as Any).error(ammoMagError, function () { });
+                window.confirm.error(ammoMagError, function () { });
                 return false;
             }
 
@@ -2266,7 +2266,7 @@ return {
                     negPowerError += window.gamedata.shipNameSpan(capacitorShip, '- ' + capacitorShip.name) + '<br>';
                 }
                 negPowerError += "You need to reduce your firing declarations before you can commit the turn.";
-                (window.confirm as Any).error(negPowerError, function () { });
+                window.confirm.error(negPowerError, function () { });
                 return false;
             }
 
@@ -2279,7 +2279,7 @@ return {
                     negPowerError += window.gamedata.shipNameSpan(batteryShip, '- ' + batteryShip.name) + '<br>';
                 }
                 negPowerError += "You need to reduce the number of unboosted Plasma Webs firing in Offensive Mode before you can commit the turn.";
-                (window.confirm as Any).error(negPowerError, function () { });
+                window.confirm.error(negPowerError, function () { });
                 return false;
             }
 
@@ -2293,7 +2293,7 @@ return {
                     unpaidTurnError += window.gamedata.shipNameSpan(unpaidShip, '- ' + unpaidShip.name) + '<br>';
                 });
                 unpaidTurnError += "Assign its thrust, or cancel the turn, before you can commit the turn.";
-                (window.confirm as Any).error(unpaidTurnError, function () { });
+                window.confirm.error(unpaidTurnError, function () { });
                 return false;
             }
 
@@ -2329,7 +2329,7 @@ return {
                     ammoMagError += "<br>";
                 }
                 ammoMagError += "You need to reduce number of shots (or change mode) before you can commit the turn.";
-                (window.confirm as Any).error(ammoMagError, function () { });
+                window.confirm.error(ammoMagError, function () { });
                 return false;
             }
 
@@ -2351,7 +2351,7 @@ return {
         //}
     },
 
-    onCancelClicked: function onCancelClicked(e: Any) {
+    onCancelClicked: function onCancelClicked(e: Event) {
         /* no longer valid
         if (gamedata.gamephase == 2) {
             var ship = gamedata.getActiveShip();
@@ -2389,7 +2389,7 @@ getActiveShipName: function getActiveShipName() {
     // including 2v2 etc). Used to decide whether a relative mine/enemy colour
     // scheme is unambiguous (only meaningful with exactly two sides).
     getDistinctTeamCount: function getDistinctTeamCount() {
-        let teams: Any = {};
+        let teams: Record<string, Any> = {};
         for (const slot of Object.values(window.gamedata.slots || {})) {
             teams[slot.team] = true;
         }
@@ -2408,7 +2408,7 @@ getActiveShipName: function getActiveShipName() {
         return false;
     },
 
-    getPlayerNameById: function getPlayerNameById(id: Any) {
+    getPlayerNameById: function getPlayerNameById(id: number) {
         for (const slot of Object.values(window.gamedata.slots || {})) {
             if (slot.playerid == id) {
                 return slot.playername;
@@ -2480,10 +2480,10 @@ getActiveShipName: function getActiveShipName() {
         let ini_gui: Any = document.getElementById("iniGui");
         ini_gui.innerHTML = "";
 
-        let topicDiv: Any = document.createElement("div");
+        let topicDiv = document.createElement("div");
         topicDiv.className = "topicDiv";
 
-        let span: Any = document.createElement("span");
+        let span = document.createElement("span");
         span.id = "iniTopic";
         span.innerHTML = "Order of Battle";
 
@@ -2502,7 +2502,7 @@ getActiveShipName: function getActiveShipName() {
 
 
         //ships.sort(shipManager.hasBetterInitive);
-        let table: Any = document.createElement("table");
+        let table = document.createElement("table");
         table.id = "iniTable";
 
         for (const ship of ships) {
@@ -2544,7 +2544,7 @@ getActiveShipName: function getActiveShipName() {
                 teamColorCss = "color:rgb(" + Math.round(iniRgb[0]) + "," + Math.round(iniRgb[1]) + "," + Math.round(iniRgb[2]) + ");";
             }
 
-            let td: Any = document.createElement("td");
+            let td = document.createElement("td");
             td.className = "iniOrder";
             td.innerHTML = window.shipManager.getIniativeOrder(ship);
 
@@ -2563,7 +2563,7 @@ getActiveShipName: function getActiveShipName() {
             td = document.createElement("td"); //legacy re-declared the same var
             td.className = "iniInfo";
 
-            let span: Any = document.createElement("span");
+            let span = document.createElement("span");
             span.innerHTML += "<p class='iniName'>" + ship.name + "</p>";
             span.innerHTML += "<p class='iniClass'>" + ship.shipClass + "</p>";
 
@@ -2609,7 +2609,7 @@ getActiveShipName: function getActiveShipName() {
             td = document.createElement("td"); //legacy re-declared the same var
             td.className = "iniImage";
 
-            let img: Any = document.createElement("img");
+            let img = document.createElement("img");
             img.src = window.AssetManager.getSmartImagePath(ship.imagePath);
 
             if (ship.flight) {
@@ -2661,7 +2661,7 @@ getActiveShipName: function getActiveShipName() {
            footer that sticks to the bottom of the drawer (tactical.css #iniGuiActions): with a long
            initiative list the list scrolls and the buttons stay in view (user request 2026-11-13).
            Appended at the very end of this method, and only if it holds a button. */
-        let iniActions: Any = document.createElement('div');
+        let iniActions = document.createElement('div');
         iniActions.id = 'iniGuiActions';
 
         // ── Deploy Mines button ───────────────────────────────────────────────────
@@ -2679,14 +2679,14 @@ getActiveShipName: function getActiveShipName() {
             });
 
             if (playerHasMines) {
-                let mineBtn: Any = document.createElement('button');
+                let mineBtn = document.createElement('button');
                 mineBtn.id = 'mineDeployBtn';
                 //mineBtn.textContent = '💣  Deploy Minefield  💣';
                 mineBtn.textContent = 'Deploy Minefield';
                 if (window.MineDeployment && window.MineDeployment.isActive()) {
                     mineBtn.classList.add('active');
                 }
-                mineBtn.addEventListener('click', function (e: Any) {
+                mineBtn.addEventListener('click', function (e: MouseEvent) {
                     e.stopPropagation();
                     if (window.MineDeployment) window.MineDeployment.toggle();
                     if (window.MineDeployment && window.MineDeployment.isActive()) {
@@ -2707,10 +2707,10 @@ getActiveShipName: function getActiveShipName() {
         if (existingAutoBtn) existingAutoBtn.parentNode.removeChild(existingAutoBtn);
 
         if (window.AutoDeploy && window.AutoDeploy.isOffered()) {
-            let autoBtn: Any = document.createElement('button');
+            let autoBtn = document.createElement('button');
             autoBtn.id = 'autoDeployBtn';
             autoBtn.textContent = 'Auto-Deploy';
-            autoBtn.addEventListener('click', function (e: Any) {
+            autoBtn.addEventListener('click', function (e: MouseEvent) {
                 e.stopPropagation();
                 window.AutoDeploy.onButtonClicked();
             });
@@ -2738,12 +2738,12 @@ getActiveShipName: function getActiveShipName() {
         if (existingReinfBtn) existingReinfBtn.parentNode.removeChild(existingReinfBtn);
 
         if (window.ReinforcementEntry && window.ReinforcementEntry.isOffered()) {
-            let reinfBtn: Any = document.createElement('button');
+            let reinfBtn = document.createElement('button');
             reinfBtn.id = 'reinforcementEntryBtn';
             reinfBtn.textContent = window.ReinforcementEntry.buttonLabel();
             if (window.ReinforcementEntry.isActive()) reinfBtn.classList.add('active');
 
-            reinfBtn.addEventListener('click', function (e: Any) {
+            reinfBtn.addEventListener('click', function (e: MouseEvent) {
                 e.stopPropagation();
                 window.ReinforcementEntry.onButtonClicked();
             });
@@ -2756,8 +2756,8 @@ getActiveShipName: function getActiveShipName() {
 
 
     sliderToggle: function sliderToggle() {
-        let backDiv: Any = document.getElementById("backDiv");
-        let iniGui: Any = document.getElementById("iniGui");
+        let backDiv = document.getElementById("backDiv");
+        let iniGui = document.getElementById("iniGui");
 
         // The player's own choice outranks botPanel.toggleExpanded's restore-on-collapse.
         window.$(backDiv).removeData("reopenOnCollapse");
@@ -2766,12 +2766,12 @@ getActiveShipName: function getActiveShipName() {
             window.$(iniGui).addClass("closed");
             window.$(backDiv).addClass("closed");
             window.$(backDiv).data("on", 0);
-            (document.getElementById("iniSlider") as Any).src = "img/pullOut.png";
+            (document.getElementById("iniSlider") as HTMLImageElement).src = "img/pullOut.png";
         } else { // If closed, open it
             window.$(iniGui).removeClass("closed");
             window.$(backDiv).removeClass("closed");
             window.$(backDiv).data("on", 1);
-            (document.getElementById("iniSlider") as Any).src = "img/pullIn.png";
+            (document.getElementById("iniSlider") as HTMLImageElement).src = "img/pullIn.png";
         }
     },
 
@@ -3008,7 +3008,7 @@ getActiveShipName: function getActiveShipName() {
         if (window.gamedata.blueprintFetchPending) return true;
         if (!serverdata || !serverdata.ships || !window.staticShips) return false;
 
-        let wanted: Any = {};
+        let wanted: Record<string, Any> = {};
         for (let i in serverdata.ships) {
             let json = serverdata.ships[i];
             if (!json || !json.faction || !json.phpclass) continue;

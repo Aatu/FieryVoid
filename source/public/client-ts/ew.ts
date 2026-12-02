@@ -99,7 +99,7 @@ return {
     /* Which EW types come out of the flight pool rather than out of the Offensive Bonus. Exactly
        two: OEW is what a Mapmaker allocates, DEW is what the remainder becomes at commit.
        "Detect Mines" is deliberately absent - it is the OTHER pool. */
-    isFlightEwType: function isFlightEwType(type: Any) {
+    isFlightEwType: function isFlightEwType(type: string) {
         return type === 'OEW' || type === 'DEW';
     },
 
@@ -136,7 +136,7 @@ return {
        flight without a pool) and EW::clampFlightEw drops it server-side either way - but the
        two-pool rule has to hold HERE, where the arithmetic is, not only at the two places that
        currently happen to guard it. */
-    getEwLeftFor: function getEwLeftFor(ship: Ship, type: Any, target?: Ship | null) {
+    getEwLeftFor: function getEwLeftFor(ship: Ship, type: string, target?: Ship | null) {
         if (ship && ship.flight && window.ew.isFlightEwType(type)) return window.ew.getFlightEwLeft(ship);
         //Kirishiac ELINT Sensor Modules: two pools, and OEW's depends on its target - see below
         if (window.ew.hasElintModules(ship)) return window.ew.getElintModuleEwLeftFor(ship, type, target);
@@ -163,7 +163,7 @@ return {
        BDEW reaches each friendly with only its covering modules' share (getElintAreaPointsReaching).
        ⚠️ MIRROR SET with ElintModules.php (the type lists, the coverage rule, the routing and the area share).
        ⚠️ Every caller sits behind hasElintModules(), an empty list on every other unit in the game. */
-    ELINT_MODULE_ONLY: { 'SOEW': true, 'SDEW': true, 'BDEW': true, 'DIST': true, 'Detect Stealth': true, 'JAM': true } as Any,
+    ELINT_MODULE_ONLY: { 'SOEW': true, 'SDEW': true, 'BDEW': true, 'DIST': true, 'Detect Stealth': true, 'JAM': true } as Record<string, boolean>,
 
     //the ship's ELINT modules, alive or not. Cached against the systems array, which never changes in game.
     getElintModules: function getElintModules(ship: Ship): ShipSystem[] {
@@ -218,7 +218,7 @@ return {
     },
 
     //R10 - no single subject: any live module may pay, and each unit gets only its covering modules' share
-    ELINT_AREA_TYPES: { 'BDEW': true, 'Detect Stealth': true } as Any,
+    ELINT_AREA_TYPES: { 'BDEW': true, 'Detect Stealth': true } as Record<string, boolean>,
 
     /* Which pool carries each point of this turn's OEW and module-only rows, at the positions held NOW:
        { rows, modules (live), flow[row][sink] } - sink 0 is the scanner, sink k + 1 the k-th live module.
@@ -268,7 +268,7 @@ return {
         for (let i = 0; i < rows.length; i++) {
             let wholeSteps = Math.floor(Math.max(0, itemAt(rows, i).amount) / steps[i]);
             for (let s = 0; s < wholeSteps; s++) {
-                let flowBefore = flow.map(function (bySink: Any) { return bySink.slice(); });
+                let flowBefore = flow.map(function (bySink: number[]) { return bySink.slice(); });
                 let usedBefore = used.slice();
                 let carried = true;
                 for (let unit = 0; unit < steps[i]; unit++) {
@@ -321,7 +321,7 @@ return {
     /* R10, refined by the user 2026-10-08: an area function (BDEW, Detect Stealth) reaches `unit` with
        only the points of the modules whose arc holds it - modules add up only where arcs overlap. The
        ship itself sits on every module. ⚠️ MIRROR of ElintModules::areaPointsReaching. */
-    getElintAreaPointsReaching: function getElintAreaPointsReaching(elint: Any, unit?: Ship, type?: string) {
+    getElintAreaPointsReaching: function getElintAreaPointsReaching(elint: Ship, unit?: Ship, type?: string) {
         if (!unit) return 0;
         if (!window.ew.getEWByType(type, elint)) return 0; //nothing of this type: no routing to run (every hit-chance preview asks)
         let routing = window.ew.routeElintModuleRows(elint);
@@ -371,7 +371,7 @@ return {
        on a unit in arc, never on one out of it. An ELINT function is never paid late (EW Detector
        window): late points come out of DEW, i.e. the scanner, which may not pay for one (R8) - and
        nothing moves onto the modules late either. */
-    getElintModuleEwLeftFor: function getElintModuleEwLeftFor(ship: Ship, type: Any, target?: Ship | null) {
+    getElintModuleEwLeftFor: function getElintModuleEwLeftFor(ship: Ship, type: string, target?: Ship | null) {
         let scannerLeft = window.ew.getEWLeft(ship);
         if (window.gamedata.gamephase != 1) return window.ew.ELINT_MODULE_ONLY[type] ? 0 : scannerLeft;
         let split = window.ew.getElintModuleSplit(ship);
@@ -401,19 +401,19 @@ return {
         let routing = window.ew.routeElintModuleRows(ship);
         let short = new Map();
         routing.rows.forEach(function (entry, i) {
-            let carried = routing.flow[i].reduce(function (a: Any, b: Any) { return a + b; }, 0);
+            let carried = routing.flow[i].reduce(function (a: number, b: number) { return a + b; }, 0);
             if (carried < entry.amount) short.set(entry, entry.amount - carried);
         });
         return short;
     },
 
     //the AFTER: `clicked` is the row the click added to (null for a self-EW type), told about first if it grew
-    noteElintShortfall: function noteElintShortfall(ship: Ship, before?: Any, clicked?: Any) {
+    noteElintShortfall: function noteElintShortfall(ship: Ship, before?: Map<EWEntry, number> | null, clicked?: EWEntry | null) {
         if (!before || !window.savedOrders || typeof window.savedOrders.showNotice !== 'function') return;
         let after = window.ew.getElintShortfalls(ship);
         if (!after) return;
         let grew: Any[] = [];
-        after.forEach(function (points: Any, entry: Any) {
+        after.forEach(function (points: number, entry: EWEntry) {
             if (points > (before.get(entry) || 0)) grew.push(entry);
         });
         if (!grew.length) return;
@@ -455,7 +455,7 @@ return {
         return Math.max(0, listed);
     },
 
-    isTargetDistByOtherElint: function isTargetDistByOtherElint(elint: Ship, target: Any) {
+    isTargetDistByOtherElint: function isTargetDistByOtherElint(elint: Ship, target: Ship) {
         for (const ship of window.gamedata.ships || []) {
 
             //if(ship.faction == elint.faction && ship.id != elint.id){
@@ -523,7 +523,7 @@ return {
         return amountOEW;
     },
 
-    getOffensiveEW: function getOffensiveEW(ship: Ship, target: Ship, type?: Any) {
+    getOffensiveEW: function getOffensiveEW(ship: Ship, target: Ship, type?: string) {
         type = type || "OEW";
         for (const entry of ship.EW || []) {
             if (entry.turn !== window.gamedata.turn) continue;
@@ -819,7 +819,7 @@ return {
         return null;
     },
 
-    getEntryByTargetAndType: function getEntryByTargetAndType(ship: Ship, target: Ship | null, type?: Any, turn?: number) {
+    getEntryByTargetAndType: function getEntryByTargetAndType(ship: Ship, target: Ship | null, type?: string, turn?: number) {
         return ship.EW.filter(function (entry: EWEntry) {
             return entry.shipid === ship.id && (target === null || entry.targetid === target.id) && entry.type === type && entry.turn === turn;
         }).pop();
@@ -850,7 +850,7 @@ return {
         return !!(ship && window.shipManager && window.shipManager.isDockingRider(ship));
     },
 
-    AssignOEW: function AssignOEW(selected: Ship, ship: Ship, type?: Any) {
+    AssignOEW: function AssignOEW(selected: Ship, ship: Ship, type?: string) {
         if (!type) type = "OEW";
 
         //Stage 19: the rider spends nothing, and nothing may be spent AT it. The menu hides these
@@ -979,7 +979,7 @@ return {
             ship.EW.push({ shipid: ship.id, type: "Detect Mines", amount: 1, targetid: -1, turn: window.gamedata.turn });
         } else if (entry == "BDEW") {
             if (window.ew.getEWByType("DIST", ship) > 0 || window.ew.getEWByType("SOEW", ship) > 0 || window.ew.getEWByType("SDEW", ship) > 0) {
-                (window.confirm as Any).error("You cannot use blanket protection together with other ELINT functions.", function () { });
+                window.confirm.error("You cannot use blanket protection together with other ELINT functions.", function () { });
                 return;
             } else {
                 ship.EW.push({ shipid: ship.id, type: "BDEW", amount: 1, targetid: -1, turn: window.gamedata.turn });
@@ -1070,18 +1070,18 @@ return {
     },
     /* The range of an ELINT function from `elint`: `base` hexes, or an Expert ELINT Officer's 25% more (OFFICERS_PLAN.md Stage 20 -
        officers.elintRange, off the numbers the server publishes to every viewer). Every ELINT range test below asks it. */
-    elintRange: function elintRange(elint: Any, base: number) {
+    elintRange: function elintRange(elint: Ship, base: number) {
         return window.officers ? window.officers.elintRange(elint, base) : base;
     },
 
-    checkInELINTDistance: function checkInELINTDistance(ship: Ship, target: Ship, distance?: Any) {
+    checkInELINTDistance: function checkInELINTDistance(ship: Ship, target: Ship, distance?: number) {
         if (!distance) distance = 30;
 
         return window.mathlib.getDistanceBetweenShipsInHex(ship, target) <= distance;
     },
 
     getJammerValueFromTo: function getJammerValueFromTo(shooter: Ship, target: Ship) {
-        let jammerSystem: Any = null;
+        let jammerSystem: ShipSystem | null = null;
         let jammerValue = 0;
 
         if (target.faction == "Torvalus Speculators") {
@@ -1386,7 +1386,7 @@ return {
        floor((quarters + 1) / 4):
          1 -> 4q -> 1      4 -> 16q -> 4      5 -> 18q -> 4      8 -> 24q -> 6
          9 -> 25q -> 6    10 -> 26q -> 6     11 -> 27q -> 7     12 -> 28q -> 7   */
-    savedEwAllowanceFromDetectors: function savedEwAllowanceFromDetectors(count: Any) {
+    savedEwAllowanceFromDetectors: function savedEwAllowanceFromDetectors(count: number) {
         count = parseInt(count, 10) || 0;
         if (count <= 0) return 0;
 

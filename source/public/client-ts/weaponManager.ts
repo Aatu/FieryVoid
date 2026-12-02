@@ -592,7 +592,7 @@ return {
             for (let i = 0; i < getSystemArray(ship).length; i++) {
                 for (let b = 0; i < (ship.systems as Any).systems; b++) { // TYPE-ODDITY: compares i with undefined, never runs (refactor list)
                     if (getSystemAt(getSystemAt(ship, i), b).weapon) {
-                        window.gamedata.selectedSystems.push(getSystemAt(getSystemAt(ship, i), b).weapon);
+                        window.gamedata.selectedSystems.push(getSystemAt(getSystemAt(ship, i), b).weapon as Any); // TYPE-ODDITY: pushes the craft system's `weapon` flag, not a weapon (the loop never runs)
                         window.webglScene.customEvent('WeaponSelected', {
                             ship: ship,
                             weapon: getSystemAt(getSystemAt(ship, i), b).weapon
@@ -787,8 +787,8 @@ return {
            a called shot, and where it attaches still matters. */
         if (!ship.flight && !ship.mine && ship.shipSizeClass != 5) {
             let hasBoarding = false;
-            for (let bw = 0; bw < window.gamedata.selectedSystems.length; bw++) {
-                if (window.gamedata.selectedSystems[bw].isBoardingAction) { hasBoarding = true; break; }
+            for (const selected of window.gamedata.selectedSystems) {
+                if (selected.isBoardingAction) { hasBoarding = true; break; }
             }
             if (hasBoarding) {
                 let attach = window.weaponManager.getBoardingAttachInfo(selectedShip, ship);
@@ -831,8 +831,7 @@ return {
         }
 
 
-        for (let i in window.gamedata.selectedSystems) {
-            let weapon = window.gamedata.selectedSystems[i];
+        for (let weapon of window.gamedata.selectedSystems) {
             let attachedWeaponHidden = false;
             let clawBlindSpot = false;
 
@@ -1018,8 +1017,7 @@ return {
         if (target.flight) return true; //allow called shots at fighters (in effect it will affect particular fighter, not fighter system)
 
         //Added fragment below to allow Limpet Bore Torpedo to target any exterior system, no other weapon should meet criteria at this time - DK - 16 Apr 2024
-        for (let i in window.gamedata.selectedSystems) {
-            let shooterSystem = window.gamedata.selectedSystems[i];
+        for (let shooterSystem of window.gamedata.selectedSystems) {
             if (shooterSystem.weapon && shooterSystem.canTargetAllExtSections && (system.location != 0 || system.location == 0 && system.isPrimaryTargetable)) return true;
         }
 
@@ -3416,8 +3414,7 @@ return {
        server therefore agree on what "strongest" means when the greedy fill spends them. */
     getSelectedInterceptorsFor: function getSelectedInterceptorsFor(ship: Ship, ball: IncomingBallistic) {
         let eligible: Any[] = [];
-        for (let i = 0; i < window.gamedata.selectedSystems.length; i++) {
-            let weapon = window.gamedata.selectedSystems[i];
+        for (let weapon of window.gamedata.selectedSystems) {
             if (window.weaponManager.canInterceptBallistic(ship, weapon, ball)) eligible.push(weapon);
         }
 
@@ -3784,8 +3781,7 @@ return {
     },
 
     canSelfIntercept: function canSelfIntercept(ship: Ship) {
-        for (let i in window.gamedata.selectedSystems) {
-            let weapon = window.gamedata.selectedSystems[i];
+        for (let weapon of window.gamedata.selectedSystems) {
             let loadingTimeActual = Math.max(weapon.loadingtime, weapon.normalload);//Accelerator (or multi-mode) weapons may have loading time of 1, yet reach full potential only after longer charging 
             if (window.weaponManager.isLoaded(weapon) && weapon.intercept >= 1 && loadingTimeActual > 1) {
                 return true;
@@ -3795,11 +3791,10 @@ return {
     },
 
     checkSelfIntercept: function checkSelfIntercept(ship: Ship) {
-        let invalid: Any[] = [];
-        let valid: Any[] = [];
+        let invalid: Weapon[] = [];
+        let valid: Weapon[] = [];
 
-        for (let i in window.gamedata.selectedSystems) {
-            let weapon = window.gamedata.selectedSystems[i];
+        for (let weapon of window.gamedata.selectedSystems) {
 
             if (window.weaponManager.hasFiringOrder(ship, weapon)) {
                 window.weaponManager.removeFiringOrder(ship, weapon);
@@ -4146,16 +4141,15 @@ return {
         let blockedLosHex = window.gamedata.blockedHexes; //Are there any blocked hexes, no point checking if no.         
         let loSBlocked = false;
 
-        let toUnselect: Any[] = [];
-        let splitTargeted: Any[] = [];
+        let toUnselect: Weapon[] = [];
+        let splitTargeted: Weapon[] = [];
         let linkedWarned: Any = {}; //firing-link groups already warned about this click (one popup per group)
         /* Weapons that want to look at the WHOLE declaration pass rather than at one order - see the
            afterTargetingPass hook below the loop. Collected before any `continue` so a weapon that
            declared nothing at all still gets to say why. */
-        let passHooks: Any[] = [];
-        let weapon: Any; // a Weapon; assigned in the loop (definite-assignment analysis can't follow). Legacy declared it with var inside the loop; the ram warning after the loop reads the last one
-        for (let i in window.gamedata.selectedSystems) {
-            weapon = window.gamedata.selectedSystems[i];
+        let passHooks: Weapon[] = [];
+        let weapon: Weapon | undefined; // assigned in the loop. Legacy declared it with var inside the loop; the ram warning after the loop reads the last one
+        for (weapon of window.gamedata.selectedSystems) {
 
             if (typeof weapon.afterTargetingPass === 'function') passHooks.push(weapon);
 
@@ -4250,7 +4244,7 @@ return {
             if (window.weaponManager.checkConflictingFireOrder(selectedShip, weapon, true)) {
                 debug && console.log("has conflicting fire orders");
                 for (let j = window.gamedata.selectedSystems.length - 1; j >= 0; j--) {
-                    let sel_weapon = window.gamedata.selectedSystems[j];
+                    let sel_weapon = window.gamedata.selectedSystems[j] as Weapon; // j < length, and each pass removes only the entry at j
                     window.weaponManager.removeFiringOrder(selectedShip, sel_weapon);
                     window.weaponManager.unSelectWeapon(selectedShip, sel_weapon);
                 }
@@ -4416,15 +4410,14 @@ return {
            per weapon KIND rather than once per mount. Runs before the unselect below so the hook
            sees the selection as the player left it. */
         let passHooksDone: Any = {};
-        for (let ph = 0; ph < passHooks.length; ph++) {
-            let hookWeapon = passHooks[ph];
+        for (const hookWeapon of passHooks) {
             if (passHooksDone[hookWeapon.name]) continue;
             passHooksDone[hookWeapon.name] = true;
-            hookWeapon.afterTargetingPass(selectedShip, ship);
+            hookWeapon.afterTargetingPass!(selectedShip, ship); // pushed only when it is a function
         }
 
-        for (let i in toUnselect) {
-            window.weaponManager.unSelectWeapon(selectedShip, toUnselect[i]);
+        for (const unselected of toUnselect) {
+            window.weaponManager.unSelectWeapon(selectedShip, unselected);
         }
 
         toUnselect.push(...splitTargeted); //We don't want to unselect, but want these weapons passed to onShipTargeted - DK 01.25
@@ -4437,7 +4430,7 @@ return {
 
         //Add new warning for when people ignore tooltip and try to ram when they possibly shouldn't - DK 10/24
         //No warning for ships designed to ram or if desperate rules apply!
-        if (weapon.isRammingAttack && !weapon.designedToRam) {
+        if ((weapon as Weapon).isRammingAttack && !(weapon as Weapon).designedToRam) { // TYPE-ODDITY: undefined (throws) if nothing was selected
             // No warning for ships designed to ram or if desperate rules apply
             if (window.gamedata.rules.desperate === undefined ||
                 (window.gamedata.rules.desperate !== ship.team && window.gamedata.rules.desperate !== -1)) {
@@ -4515,12 +4508,11 @@ return {
         if (!selectedShip.flight && window.shipManager.isDisabled(selectedShip)) return;
         let hidden = window.weaponManager.isHidden(selectedShip); //Block invisible ships from firing where appropriate.
 
-        let toUnselect = Array();
-        let splitTargeted: Any[] = [];
+        let toUnselect: Weapon[] = Array();
+        let splitTargeted: Weapon[] = [];
         let linkedWarned: Any = {}; //one firing-link warning per group, not per weapon
         let vortexQueued = false; //Stage 13 - one vortex declaration per pass, however many engines are selected
-        for (let i in window.gamedata.selectedSystems) {
-            let weapon = window.gamedata.selectedSystems[i];
+        for (let weapon of window.gamedata.selectedSystems) {
 
             // Attachment firing restriction: Flights attached to anything cannot target hexes with non-boarding weapons.
             if (selectedShip.flight && selectedShip.attached && Object.keys(selectedShip.attached).length > 0) {
@@ -4599,7 +4591,7 @@ return {
                 if (selectedShip.flight) {
                     if (vortexQueued) continue;
                     let flightEngine = window.weaponManager.getFlightJumpEngine(selectedShip);
-                    if (flightEngine) weapon = flightEngine;
+                    if (flightEngine) weapon = flightEngine as Weapon; // a JumpEngine (a Weapon subclass)
                 }
 
                 //STAGE 5 - one vortex per ship, across turns. Told rather than silently dropped:
@@ -4682,7 +4674,7 @@ return {
                 if (weapon.range === 0 || window.shipManager.getShipPosition(selectedShip).distanceTo(hexpos) <= weapon.range) {
 
                     if (weapon.canSplitShots) {
-                        let fire = weapon.doMultipleHexFireOrders(selectedShip, hexpos, preferredTargetId);
+                        let fire = weapon.doMultipleHexFireOrders!(selectedShip, hexpos, preferredTargetId); // canSplitShots weapons define it
                         if (!Array.isArray(fire)) fire = fire ? [fire] : []; // Ensure fire is an array or an empty one                       
                         if (fire.length === 0) continue;
 
@@ -4747,8 +4739,8 @@ return {
             }
         }
 
-        for (let i in toUnselect) {
-            window.weaponManager.unSelectWeapon(selectedShip, toUnselect[i]);
+        for (const unselected of toUnselect) {
+            window.weaponManager.unSelectWeapon(selectedShip, unselected);
         }
 
         toUnselect.push(...splitTargeted); //We don't want to unselect, but want these weapons passed to onHexTargeted - DK 01.25
