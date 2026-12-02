@@ -775,3 +775,8 @@ Built bundles are committed to git: `UI.bundle.js`, `game.legacy.bundle.js`, `ga
 - `classfiles.compare`: method names dropped from the prototype shape (legacy's are anonymous; constructor name kept) and the constructor's own enumerable statics added (scenario gap found by the MODE_SCANNING mutation).
 - Mutations (`tests/client/mutations/classfiles.pulse.compare.json`, boundary): 5/5 caught (wrong parent, no legacyPrototype, super without ship, static value, checkFinished boundary).
 - typecheck, 5,700 tests, build green; legacy bundles unchanged. Browser: game 4372 (10 HeavyPulse), 58 KB digest of all 24 classes' shapes/statics/for...in, fresh instances and the game's pulse systems' method results identical ts vs legacy.
+
+### Classes pilot C: upstream-port cost and the batch plan (2026-12-02)
+- pulse.js's last four upstream commits redone by hand on a class-shaped scratch copy (not committed): body edit = same text re-indented; new method = class method + `legacyPrototype` list entry; new subclass = 6-line template. Cheap, about the flat cost. `patch -l` of legacy diffs fails on all three; regenerating with flat.py + fix.py + classify.py loses ~15 hand-made type hunks. Proposed (not built) `portdiff.py`.
+- Dry run of classify.py and pattern grep over the 25 remaining files: gaps (double-space `function  X`, prototype data fields, a method assigned twice) and special cases (Ammo fields before super, 11 calls-other-parent, 2 names defined twice) listed in the plan.
+- Plan: 30 batches (28 file batches at ~650 lines, the bases, then removing the bridge); next is batch 1. One user decision before batch 29 (calls-other-parent globals).

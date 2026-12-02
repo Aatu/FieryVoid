@@ -276,7 +276,49 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 5. Class files (`classfiles`, `basesystems-*`, `systems`, `model`): mostly lookups by the class methods; boundary works (outcomes are the methods' results), but they become real classes only after the switch-over (refactor list), so they can stay strict until then.
 - Stay as they are: outcome-only tests, React tests, renderer/THREE/audio fakes and the AJAX scenarios (what they log IS outgoing). No area was found that can't be made boundary-only; the risk is a lookup with a side effect wrongly declared a query (each `POLICY` names its queries explicitly for review).
 
-**Decisions (user, 2026-12-02):** the audit stops here; a test is converted to boundary mode only when a refactor fails it. The weapon/system classes refactor has started: pilot A (2026-12-02) made `ShipSystem`, `Fighter`, `SuperHeavyFighter`, `Weapon`, `Ballistic` (`model/shipSystem.ts`) ES classes behind plain-function globals sharing their prototypes (subclass files unchanged; methods kept enumerable for `jQuery.extend` in the lobby); `model.compare` 5/5 mutations caught; pilots B (one weapon file) and C (upstream-port cost) next. Pilot B (2026-12-02): `weapon/pulse.ts` 22 of 24 globals as ES classes via `scripts/ts-port/classify.py` (no bridge change: classes extend the plain-function globals), field rules + `classFields.test.ts`; pilot C next.
+**Decisions (user, 2026-12-02):** the audit stops here; a test is converted to boundary mode only when a refactor fails it. The weapon/system classes refactor has started: pilot A (2026-12-02) made `ShipSystem`, `Fighter`, `SuperHeavyFighter`, `Weapon`, `Ballistic` (`model/shipSystem.ts`) ES classes behind plain-function globals sharing their prototypes (subclass files unchanged; methods kept enumerable for `jQuery.extend` in the lobby); `model.compare` 5/5 mutations caught; pilots B (one weapon file) and C (upstream-port cost) next. Pilot B (2026-12-02): `weapon/pulse.ts` 22 of 24 globals as ES classes via `scripts/ts-port/classify.py` (no bridge change: classes extend the plain-function globals), field rules + `classFields.test.ts`. Pilot C (2026-12-02): upstream ports stay cheap in the class shape; the 30-batch plan is below.
+
+### The weapon/system classes batches (planned 2026-12-02, classes pilot C)
+
+**Upstream-port cost into the class shape (pilot C):** cheap, about the same as the flat files. Each of pulse.js's last four upstream commits was redone by hand on a class-shaped scratch copy: a changed line inside a method (`cd6e86e0d`, `.hitChance`) is the same text, 4 spaces deeper; a new method (`7c3106bde`, `getInterceptOrderMode`) becomes a class-body method plus its name in the `legacyPrototype(...)` list at the legacy position (the one new step: a forgotten name leaves the method non-enumerable, which `classfiles.compare` reports); a new subclass (`0084e766e` ScatterPulsarFtr, `4b1a5f28b` ChromaticPulseDriver with statics) is the 6-line class template, about a minute each. Upstream's other typical changes port the same way: new subclasses with or without methods (special.js `a4d61b4de` GravityWellRammingAttack; customTrek.js `244209010` MicroJumpSystemKelly with a method, `0c4a4f5e0` two empty disruptors), a method deleted from several files (`4af4f3b27`, clearBoost: delete the method and its list entry), and body edits (particle.js `99a606494`). What does NOT work: `patch -l` of the legacy diff onto the class file (all three hunk kinds fail: the context lines differ), and regenerating the whole file with flat.py + fix.py + classify.py (it loses the hand-made type fixes: about 15 hunks in pulse.ts; also fix.py needed globals.json and `this: Any` by hand). Tooling worth having, small: a `portdiff.py` that takes a legacy diff and prints the class-shaped hunk (prototype method -> class method + list update; new `var X = function` -> classify's template; deleted method -> both removals) for the model to place. Not built: build it when the first sync after batch 1 needs it. Caution for the hot file: `baseSystems.js` had 29 of the 62 upstream commits in 3 months.
+
+**How a batch runs:** `classify.py FILE` on each file, tsc fixes (`override`, casts), `classFields.test.ts` and `classfiles.compare` green, at most 5 mutations in boundary mode, one browser digest only when a game uses the file's classes, commit + push. Pace from pilot B: about 650 lines per 30-minute batch. Globals other files call as `X.call(this, …)` (the bases: `Pulse`, `Laser`, `Particle`, `Plasma`, `Torpedo`, `Matter`, `Molecular`, `MolecularSlicerBeamL`, `Gravitic`, `AntimatterWeapon`, `Electromagnetic`, `MissileLauncher`, `FighterMissileRack`, `Ammo`, `Engine`) are left functions by classify.py automatically, so file order is free; an ES class may extend a still-function base. They are converted together in batch 29, after every caller is a class.
+
+**classify.py gaps found by a dry run over the 25 files (fix in batch 1):**
+- `= function  X(` with two spaces (customCW 4, customDevelopment 13, customEscalation 46, customNexus 69, customs 8, missile 2, torpedo 2): the header regex misses it and the block before it is reported "unexpected tail line".
+- Prototype data fields (`X.prototype.volleyAnimation = true;`, `X.prototype.draftStateKeys = [...]`; in most files): keep as assignments after the class (enumerable, legacy position) instead of refusing the block.
+- A method assigned twice (`NexusPlasmaCharge`/`NexusPlasmaChargeThrust.initBoostableInfo`, `MinorThoughtPulsar.calculateSpecialHitChanceMod`, `PowerCapacitor.initializationUpdate`): the class gets the LAST body, the key stays at the FIRST position (legacy assignment order).
+
+**Special cases (stay functions unless the user decides otherwise):**
+- Fields set before the parent call: `Ammo` (ammo.ts: `range`, `hitChanceMod`, `damage` = 0, then `Weapon.call`, so json overrides them). A class can't do that before `super`; after `super` it would overwrite json. Keep a function, or set them after `super` only when json lacks them (check against the ShipSystem constructor).
+- Calls one parent, inherits another (11): `PairedLightBoltCannon` (Pulse/Particle), `PlasmaArray`, `PlasmaBolt` (Plasma/Laser), `FusionBomb`, `SeekerTorp`, `HvySeekerTorp` (Torpedo/Weapon), `LaserCannonLance` (Laser/Weapon), `NexusParticleBolter` (Particle/Weapon), `NexusLtEnhPlasmaFtr`, `NexusSmallXrayLaser` (Plasma/Weapon), `FuserArray` (Plasma/Weapon). Probably legacy copy-paste slips (refactor list), but behaviour; keep functions.
+- One name defined twice (`var` both times, the second wins): customNexus `NexusHeavyMaser` (Weapon, then Laser), customs `CustomHeavyMatterCannon`. Convert the LAST definition only, drop or keep the first as dead code (it is never published).
+
+| # | Files (TS lines) | Notes |
+|---|---|---|
+| 1 | classify.py gaps above; `ammo` 80, `ammoWeapons` 39, `ion` 63, `antimatter` 147, `matter` 167 | Ammo stays a function; measure the real pace and re-size the rest |
+| 2 | `laser` 327, `torpedo` 205, `electromagnetic` 98 | |
+| 3 | `aoe` 478, `customBSG` 158 | Aoe/CaptorMine/ProximityMine draftStateKeys |
+| 4 | `customCW` 134, `customSW` 196, `customDevelopment` 245 | 6 calls-other-parent in customDevelopment |
+| 5 | `missile` 646 | |
+| 6 | `customEscalation` 492 | |
+| 7 | `customs` 552 | CustomHeavyMatterCannon twice |
+| 8 | `supportWeapons` 733 | |
+| 9 | `customTrek` 844 | |
+| 10 | `molecular` 943 | |
+| 11 | `gravitic` 965 | |
+| 12 | `plasma` 1001 | FuserArray |
+| 13-14 | `particle` 1126 | MinorThoughtPulsar twice; split by line range (needs classify `--from/--to`, added in batch 13) |
+| 15-16 | `customNexus` 1278 | NexusHeavyMaser, 3 calls-other-parent, initBoostableInfo twice |
+| 17-21 | `special` 3063 (5 x ~620) | the Walkers arsenal, LightningArray family |
+| 22 | `system/defensive` 635 | |
+| 23-28 | `system/baseSystems` 5917 (in ~1000-line slices: mostly small systems) | the upstream hot file; PowerCapacitor twice |
+| 29 | The bases left as functions (list above, in 10 files; `Pulse` in pulse.ts) | every caller is a class by now, EXCEPT the calls-other-parent functions: while they stay functions, `Pulse`, `Plasma`, `Torpedo`, `Laser`, `Particle` must stay functions too (the decision below) |
+| 30 | Remove the bridge (`model/shipSystem.ts`): `ShipSystem`, `Fighter`, `SuperHeavyFighter`, `Weapon`, `Ballistic` become the classes themselves; `X.call(this, …)` callers must all be gone (grep `client-ts` and the TS-only callers); the special-case functions above then `Reflect.construct` or stay on a kept bridge | `model.compare`, browser digest on one game per base |
+
+**Decision for the user (before batch 29):** the 11 calls-other-parent globals (and `Ammo`) block five bases from becoming classes. Either keep them and those bases as functions behind the bridge for good, or fix them to call their real parent (a behaviour change, upstream should agree since the PHP side may differ).
+
+**Next classes batch:** batch 1 (classify.py gaps + ammo, ammoWeapons, ion, antimatter, matter).
 
 ---
 
