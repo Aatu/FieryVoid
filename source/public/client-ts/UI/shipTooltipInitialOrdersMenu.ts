@@ -1,27 +1,24 @@
-import type { ShipTooltipMenu, ShipTooltipMenuConstructor } from './shipTooltipMenu';
+import type { MenuButton, ShipTooltipMenu, ShipTooltipMenuConstructor } from './shipTooltipMenu';
+import type { Offset } from '../model/hexagon/Offset';
 import type { ShipSystem, Weapon } from '../model/shipSystem';
 import type { Ship } from '../model/ship';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
-
 export interface ShipTooltipInitialOrdersMenu extends ShipTooltipMenu {
-    hexagon: Any;
-    currentInfo: Any;
-    getAllButtons(...args: Any[]): Any;
+    hexagon: Offset; // the targeted ship's hex (the phase strategy's position under its icon)
+    getAllButtons(): MenuButton<ShipTooltipInitialOrdersMenu>[];
 }
 
 export interface ShipTooltipInitialOrdersMenuConstructor {
-    new (...args: Any[]): ShipTooltipInitialOrdersMenu;
+    new (selectedShip: Ship | null, targetedShip: Ship, turn: number, hexagon: Offset): ShipTooltipInitialOrdersMenu; // null: no ship selected, or not deployed yet (InitialPhaseStrategy's orderSource)
     prototype: ShipTooltipInitialOrdersMenu;
-    ewButtons: Any;
-    buttons: Any;
+    ewButtons: MenuButton<ShipTooltipInitialOrdersMenu>[]; // also shown by the fire menu in the late EW window
+    buttons: MenuButton<ShipTooltipInitialOrdersMenu>[];
 }
 
 export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipMenuConstructor): ShipTooltipInitialOrdersMenuConstructor {
 
-    const ShipTooltipInitialOrdersMenu = function ShipTooltipInitialOrdersMenu(this: ShipTooltipInitialOrdersMenu, selectedShip: Ship, targetedShip: Ship, turn: number, hexagon: Any) {
-        ShipTooltipMenu.call(this, selectedShip, targetedShip, turn);
+    const ShipTooltipInitialOrdersMenu = function ShipTooltipInitialOrdersMenu(this: ShipTooltipInitialOrdersMenu, selectedShip: Ship | null, targetedShip: Ship, turn: number, hexagon: Offset) {
+        ShipTooltipMenu.call(this, selectedShip as Ship, targetedShip, turn); // TYPE-ODDITY: selectedShip may be null (ShipTooltipMenu.selectedShip)
         this.hexagon = hexagon;
     } as unknown as ShipTooltipInitialOrdersMenuConstructor;
 
@@ -202,7 +199,7 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
        empty, which on a Mapmaker is not the same pool for OEW as it is for mine detection.
        ew.getEwLeftFor answers with getEWLeft() for every other unit in the game, so the two
        loops are unchanged everywhere else. */
-    function addSelfEW(this: ShipTooltipInitialOrdersMenu, ewType: string, isMaxClick?: Any) {
+    function addSelfEW(this: ShipTooltipInitialOrdersMenu, ewType: string, isMaxClick?: boolean) {
         do {
             let entry = window.ew.getEntryByTargetAndType(this.selectedShip, null, ewType, this.turn);
             let before = window.ew.getEwLeftFor(this.selectedShip, ewType);
@@ -216,7 +213,7 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
         } while (window.ew.getEwLeftFor(this.selectedShip, ewType) > 0);
     }
 
-    function removeSelfEW(this: ShipTooltipInitialOrdersMenu, ewType: string, isMaxClick: Any) {
+    function removeSelfEW(this: ShipTooltipInitialOrdersMenu, ewType: string, isMaxClick: boolean) {
         do {
             let entry = window.ew.getEntryByTargetAndType(this.selectedShip, null, ewType, this.turn);
             if (!entry) return;
@@ -224,26 +221,26 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
         } while (isMaxClick);
     }
 
-    function addCCEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) { addSelfEW.call(this, "CCEW", isMaxClick); }
-    function removeCCEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) { removeSelfEW.call(this, "CCEW", isMaxClick); }
-    function addMDEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) { addSelfEW.call(this, "Detect Mines", isMaxClick); }
-    function removeMDEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) { removeSelfEW.call(this, "Detect Mines", isMaxClick); }
-    function addBDEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) { addSelfEW.call(this, "BDEW", isMaxClick); }
-    function removeBDEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) { removeSelfEW.call(this, "BDEW", isMaxClick); }
-    function addDetectSEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) { addSelfEW.call(this, "Detect Stealth", isMaxClick); }
-    function removeDetectSEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) { removeSelfEW.call(this, "Detect Stealth", isMaxClick); }
+    function addCCEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: boolean) { addSelfEW.call(this, "CCEW", isMaxClick); }
+    function removeCCEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: boolean) { removeSelfEW.call(this, "CCEW", isMaxClick); }
+    function addMDEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: boolean) { addSelfEW.call(this, "Detect Mines", isMaxClick); }
+    function removeMDEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: boolean) { removeSelfEW.call(this, "Detect Mines", isMaxClick); }
+    function addBDEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: boolean) { addSelfEW.call(this, "BDEW", isMaxClick); }
+    function removeBDEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: boolean) { removeSelfEW.call(this, "BDEW", isMaxClick); }
+    function addDetectSEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: boolean) { addSelfEW.call(this, "Detect Stealth", isMaxClick); }
+    function removeDetectSEW(this: ShipTooltipInitialOrdersMenu, isMaxClick: boolean) { removeSelfEW.call(this, "Detect Stealth", isMaxClick); }
 
     function removeAllEW(this: ShipTooltipInitialOrdersMenu) {
         window.ew.removeEW(this.selectedShip);
     }
 
     function getAddOEW(type: string) {
-        return function (this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) {
+        return function (this: ShipTooltipInitialOrdersMenu, isMaxClick: boolean) {
             addOEW.call(this, type, isMaxClick);
         };
     }
 
-    function addOEW(this: ShipTooltipInitialOrdersMenu, type?: Any, isMaxClick?: Any) {
+    function addOEW(this: ShipTooltipInitialOrdersMenu, type?: string, isMaxClick?: boolean) {
         if (!type) {
             type = "OEW";
         }
@@ -263,12 +260,12 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
     }
 
     function getRemoveOEW(type: string) {
-        return function (this: ShipTooltipInitialOrdersMenu, isMaxClick: Any) {
+        return function (this: ShipTooltipInitialOrdersMenu, isMaxClick: boolean) {
             removeOEW.call(this, type, isMaxClick);
         };
     }
 
-    function removeOEW(this: ShipTooltipInitialOrdersMenu, type?: Any, isMaxClick?: Any) {
+    function removeOEW(this: ShipTooltipInitialOrdersMenu, type?: string, isMaxClick?: boolean) {
         if (!type) {
             type = "OEW";
         }
@@ -437,9 +434,9 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
 
     //Anchored to the clicked button (shipTooltipMenu passes the click event); the tooltip redraws after a choice so
     //its status line shows the pending pick.
-    function openFighterMissionPicker(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any, event?: Any) {
+    function openFighterMissionPicker(this: ShipTooltipInitialOrdersMenu, isMaxClick: boolean, event?: unknown) {
         let menu = this;
-        let anchor = (event && event.currentTarget) ? event.currentTarget : null;
+        let anchor = (event && (event as JQuery.TriggeredEvent).currentTarget) ? (event as JQuery.TriggeredEvent).currentTarget : null; // the button's click event; a long press passes none
         if (!window.FighterMissionPicker) return;
         window.FighterMissionPicker.open(this.selectedShip, anchor, function () {
             redrawAfterTriadChoice.call(menu);
@@ -455,9 +452,9 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
     }
 
     //Anchored to the clicked button, as the fighter mission picker; the tooltip redraws after a choice so its line shows the scan waiting
-    function openAnalystPicker(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any, event?: Any) {
+    function openAnalystPicker(this: ShipTooltipInitialOrdersMenu, isMaxClick: boolean, event?: unknown) {
         let menu = this;
-        let anchor = (event && event.currentTarget) ? event.currentTarget : null;
+        let anchor = (event && (event as JQuery.TriggeredEvent).currentTarget) ? (event as JQuery.TriggeredEvent).currentTarget : null; // the button's click event; a long press passes none
         if (!window.AnalystPicker) return;
         window.AnalystPicker.open(this.selectedShip, this.targetedShip, anchor, function () {
             redrawAfterTriadChoice.call(menu);
@@ -473,9 +470,9 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
     }
 
     //Anchored to the clicked button, as the Analyst's; the tooltip redraws once it closes after a change, so its line shows the split
-    function openElectricianPicker(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any, event?: Any) {
+    function openElectricianPicker(this: ShipTooltipInitialOrdersMenu, isMaxClick: boolean, event?: unknown) {
         let menu = this;
-        let anchor = (event && event.currentTarget) ? event.currentTarget : null;
+        let anchor = (event && (event as JQuery.TriggeredEvent).currentTarget) ? (event as JQuery.TriggeredEvent).currentTarget : null; // the button's click event; a long press passes none
         if (!window.ElectricianPicker) return;
         window.ElectricianPicker.open(this.selectedShip, anchor, function () {
             redrawAfterTriadChoice.call(menu);
@@ -499,9 +496,9 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
     }
 
     //Anchored to the clicked button, as the Analyst's; the tooltip redraws after a pick, so the button lights up (or greys) and its line shows it
-    function openLuckyPicker(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any, event?: Any) {
+    function openLuckyPicker(this: ShipTooltipInitialOrdersMenu, isMaxClick: boolean, event?: unknown) {
         let menu = this;
-        let anchor = (event && event.currentTarget) ? event.currentTarget : null;
+        let anchor = (event && (event as JQuery.TriggeredEvent).currentTarget) ? (event as JQuery.TriggeredEvent).currentTarget : null; // the button's click event; a long press passes none
         if (!window.LuckyPicker) return;
         window.LuckyPicker.open(this.selectedShip, anchor, function () {
             redrawAfterTriadChoice.call(menu);
@@ -525,9 +522,9 @@ export function createShipTooltipInitialOrdersMenu(ShipTooltipMenu: ShipTooltipM
     }
 
     //Anchored to the clicked button, as the Lucky Captain's; the tooltip redraws after a pick, so the button lights up (or greys) and its line names it
-    function openWarLeaderPicker(this: ShipTooltipInitialOrdersMenu, isMaxClick: Any, event?: Any) {
+    function openWarLeaderPicker(this: ShipTooltipInitialOrdersMenu, isMaxClick: boolean, event?: unknown) {
         let menu = this;
-        let anchor = (event && event.currentTarget) ? event.currentTarget : null;
+        let anchor = (event && (event as JQuery.TriggeredEvent).currentTarget) ? (event as JQuery.TriggeredEvent).currentTarget : null; // the button's click event; a long press passes none
         if (!window.WarLeaderPicker) return;
         window.WarLeaderPicker.open(this.selectedShip, anchor, function () {
             redrawAfterTriadChoice.call(menu);

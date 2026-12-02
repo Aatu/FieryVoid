@@ -138,6 +138,12 @@ declare global {
         const shadowFighterBomb: ConfirmDialogs['shadowFighterBomb'];
         const fleetDialogShell: ConfirmDialogs['fleetDialogShell'];
         const hangarDeployDock: ConfirmDialogs['hangarDeployDock'];
+        const lcvLaunch: ConfirmDialogs['lcvLaunch'];
+        const hangarLaunch: ConfirmDialogs['hangarLaunch'];
+        const lcvDock: ConfirmDialogs['lcvDock'];
+        const bayShipDock: ConfirmDialogs['bayShipDock'];
+        const hangarDock: ConfirmDialogs['hangarDock'];
+        const hangarRecover: ConfirmDialogs['hangarRecover'];
     }
 }
 type ConfirmDialogs = ReturnType<typeof import('./UI/confirm').createConfirm>;

@@ -109,6 +109,7 @@ export interface ShipSystemData {
     fixedPower?: boolean;
     flightExclusiveGroup?: string;
     hangarType?: string;
+    shipLaunchRates?: Record<string, number>; // docking bays (DockingBay, baseSystems.php): phpclass -> ships per turn; [] when empty
     hangarUsage?: HangarUsageEntry[];
     hextarget?: boolean;
     hideInShipWindow?: boolean;
