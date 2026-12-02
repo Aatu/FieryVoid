@@ -19,6 +19,13 @@ import { getSystemArray, getSystemAt, items, valuesOf } from '../accessors';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
+/** SensorChargeTransceiver.measureLeg's verdict on one leg. */
+type CourseStep = { legal: boolean; length: number; bearing: number; turnCost: number; reason: string | null };
+/** SensorChargeTransceiver.getReachableRays' entries. */
+type ReachableRay = { bearing: number; length: number; turnCost: number };
+/** MedLightningArrayFtr.getFlightVolleyBuckets' entries, keyed target|called|mode. */
+type VolleyBucket = { mode: number; count: number };
+
 export function createSpecialClasses(target: Window) {
 
     /* ── Commit-time warning: Lightning shots that will not combine ───────────────────────────────────
@@ -166,11 +173,11 @@ export function createSpecialClasses(target: Window) {
             super(json, ship);
         }
 
-        override initBoostableInfo(this: Any) {
+        override initBoostableInfo() {
             // Needed because it can change during initial phase
             // because of adding extra power.
             if(window.weaponManager.isLoaded(this)){
-                this.range = this.baseOutput + 2*window.shipManager.power.getBoost(this);
+                this.range = (this.baseOutput as number) + 2*window.shipManager.power.getBoost(this);
                 this.data["Range"] = this.range;
                 this.minDamage = 2 - window.shipManager.power.getBoost(this);
                 this.minDamage = Math.max(0,this.minDamage);
@@ -444,7 +451,7 @@ export function createSpecialClasses(target: Window) {
             return this;
         }
 
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): FireOrder[] | FireOrder | undefined {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 
@@ -482,7 +489,7 @@ export function createSpecialClasses(target: Window) {
                 fireOrdersArray.push(fire); // Store each fire order
             }
 
-            return fireOrdersArray; // Return all fire orders
+            return fireOrdersArray as unknown as FireOrder[]; // Return all fire orders
         }
 
         override checkSelfInterceptSystem() {
@@ -499,7 +506,7 @@ export function createSpecialClasses(target: Window) {
            MANUAL_INTERCEPTION_PLAN.md Stage 7. */
         override getInterceptOrderMode() { return 1; }
 
-        override doMultipleSelfIntercept(this: Any, ship: Ship) {
+        override doMultipleSelfIntercept(ship: Ship) {
 
             for (let s = 0; s < 1; s++) {    
                 let fireid = ship.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
@@ -519,7 +526,7 @@ export function createSpecialClasses(target: Window) {
                 damageclass: this.data["Weapon type"].toLowerCase()
                 };
 
-                this.fireOrders.push(fire);
+                this.fireOrders.push(fire as unknown as FireOrder); // TYPE-ODDITY: a client-built order lacks the server-only result fields
             } 
             legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });   
         }
@@ -576,7 +583,7 @@ export function createSpecialClasses(target: Window) {
     legacyPrototype(VorlonDischargeCannon, ['constructor', 'initializationUpdate', 'checkFinished']);
 
     class VorlonLightningCannon extends target.Weapon {
-        declare powerRequiredArray: Any;
+        declare powerRequiredArray: Record<string, number[]>; // firing mode -> [prongs, power]
         declare outputDisplay: string | number;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
@@ -595,7 +602,7 @@ export function createSpecialClasses(target: Window) {
         	let isFiring = legacyBareGlobal('weaponManager').hasFiringOrder(this.ship, this);
             if (isFiring) {
         		let firing = legacyBareGlobal('weaponManager').getFiringOrder(this.ship, this);
-        		this.powerReq = this.powerRequiredArray[(firing as FireOrder).firingMode][1]; //element is array Number of prongs/Power)
+        		this.powerReq = (this.powerRequiredArray[(firing as FireOrder).firingMode] as number[])[1] as number; // TYPE-ODDITY: a mode missing from the array is read as undefined //element is array Number of prongs/Power)
         	}
             this.outputDisplay = "1/1";
             return this;
@@ -616,7 +623,7 @@ export function createSpecialClasses(target: Window) {
 
 
     class VorlonLightningGun extends target.Weapon {
-        declare powerRequiredArray: Any;
+        declare powerRequiredArray: Record<string, number[]>; // firing mode -> [prongs, power]
         declare outputDisplay: string | number;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
@@ -635,7 +642,7 @@ export function createSpecialClasses(target: Window) {
         	let isFiring = legacyBareGlobal('weaponManager').hasFiringOrder(this.ship, this);
             if (isFiring) {
         		let firing = legacyBareGlobal('weaponManager').getFiringOrder(this.ship, this);
-        		this.powerReq = this.powerRequiredArray[(firing as FireOrder).firingMode][1]; //element is array Number of prongs/Power)		
+        		this.powerReq = (this.powerRequiredArray[(firing as FireOrder).firingMode] as number[])[1] as number; // TYPE-ODDITY: a mode missing from the array is read as undefined //element is array Number of prongs/Power)		
         	}
             this.outputDisplay = "1/1";    
             return this;
@@ -645,7 +652,7 @@ export function createSpecialClasses(target: Window) {
 
 
     class VorlonLightningGun2 extends target.Weapon {
-        declare powerRequiredArray: Any;
+        declare powerRequiredArray: Record<string, number[]>; // firing mode -> [prongs, power]
         declare outputDisplay: string | number;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
@@ -664,7 +671,7 @@ export function createSpecialClasses(target: Window) {
         	let isFiring = legacyBareGlobal('weaponManager').hasFiringOrder(this.ship, this);
             if (isFiring) {
         		let firing = legacyBareGlobal('weaponManager').getFiringOrder(this.ship, this);
-        		this.powerReq = this.powerRequiredArray[(firing as FireOrder).firingMode][1]; //element is array Number of prongs/Power)		
+        		this.powerReq = (this.powerRequiredArray[(firing as FireOrder).firingMode] as number[])[1] as number; // TYPE-ODDITY: a mode missing from the array is read as undefined //element is array Number of prongs/Power)		
         	}
             this.outputDisplay = "1/1";    
             return this;
@@ -678,13 +685,13 @@ export function createSpecialClasses(target: Window) {
        Combining prongs from several guns into one heavier shot is resolved SERVER-side, so nothing here
        needs to know about it: the player declares one shot per gun at the same target in the same mode. */
     class VorlonLightningGunSplit extends target.Weapon {
-        declare powerRequiredArray: Any;
+        declare powerRequiredArray: Record<string, number[]>; // firing mode -> [prongs, power]
         declare outputDisplay: string | number;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
-        override initializationUpdate(this: Any) {
+        override initializationUpdate() {
         	let ship = this.ship;
         	// Turns systems back on after Capacitor was double charged the previous turn
         	if (!this.reactivated && window.gamedata.gamephase === 1 && window.shipManager.power.isOffline(ship, this)) {
@@ -698,10 +705,10 @@ export function createSpecialClasses(target: Window) {
         	// intercepts while the Capacitor can still pay its 1 Power.
         	this.powerReq = 0;
         	for (let i = 0; i < this.fireOrders.length; i++) {
-        		let fire = this.fireOrders[i];
+        		let fire = this.fireOrders[i] as FireOrder;
         		if (fire.type !== 'normal' || fire.turn != window.gamedata.turn) continue;
         		let req = this.powerRequiredArray[fire.firingMode];
-        		if (req) this.powerReq += req[1];
+        		if (req) this.powerReq += req[1] as number;
         	}
 
         	if (window.gamedata.gamephase == 3) {
@@ -715,10 +722,10 @@ export function createSpecialClasses(target: Window) {
 
         /* Shots spent this turn - offensive and manual intercept orders alike. A selfIntercept marker is
            consent only and spends nothing (the server's gun accounting cancels it out the same way). */
-        getShotsUsed(this: Any) {
+        getShotsUsed() {
         	let used = 0;
         	for (let i = 0; i < this.fireOrders.length; i++) {
-        		let fire = this.fireOrders[i];
+        		let fire = this.fireOrders[i] as FireOrder;
         		if (fire.type === 'selfIntercept' || fire.turn != window.gamedata.turn) continue;
         		used++;
         	}
@@ -731,7 +738,7 @@ export function createSpecialClasses(target: Window) {
 
         /* One click = one shot. RETURNED rather than pushed: weaponManager.targetShip pushes it, asks
            checkFinished() and unselects the gun once both shots are spent. */
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): FireOrder[] | FireOrder | undefined {
         	if (this.getShotsRemaining() <= 0) return [];
 
         	let calledid = -1;
@@ -765,15 +772,15 @@ export function createSpecialClasses(target: Window) {
         		chance: chance,
         		hitmod: 0,
         		notes: "Split"
-        	}];
+        	}] as unknown as FireOrder[]; // TYPE-ODDITY: client-built orders lack the server-only result fields
         }
 
         /* "<ship>_<weapon>_<n>", skipping any n already taken: withdrawing an earlier order (or the
            selfIntercept marker) shortens the array, and length+1 would then repeat a live order's id. */
         getNewOrderId(shooter: Ship) {
         	let n = this.fireOrders.length + 1;
-        	let taken = function (this: Any, id: Any) {
-        		return this.fireOrders.some(function (fire: Any) { return fire.id === id; });
+        	let taken = function (this: Weapon, id: string) {
+        		return this.fireOrders.some(function (fire: FireOrder) { return fire.id === id; });
         	}.bind(this);
         	while (taken(shooter.id + "_" + this.id + "_" + n)) n++;
         	return shooter.id + "_" + this.id + "_" + n;
@@ -789,11 +796,11 @@ export function createSpecialClasses(target: Window) {
            recent shot in the mode the gun is sitting in - the ship window only offers the button when that
            mode HAS a shot - and failing that the most recent shot in any mode, which is what the enemy ship
            tooltip's button (it passes the target and asks no mode question) needs. */
-        override removeMultiModeSplit(this: Any, ship: Ship, target: Ship) {
+        override removeMultiModeSplit(ship: Ship, target: Ship) {
         	let mode = parseInt(this.firingMode, 10);
         	let index = -1;
         	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
-        		let fire = this.fireOrders[i];
+        		let fire = this.fireOrders[i] as FireOrder;
         		if (fire.type !== 'normal' || fire.weaponid != this.id || fire.turn != window.gamedata.turn) continue;
         		if (target && fire.targetid != target.id) continue;
         		if (parseInt(fire.firingMode, 10) === mode) { index = i; break; }
@@ -803,14 +810,14 @@ export function createSpecialClasses(target: Window) {
 
         	let removed = this.fireOrders.splice(index, 1)[0];
         	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
-        	legacyBareGlobal('webglScene').customEvent('SplitOrderRemoved', { shooter: ship, target: target || window.gamedata.getShip(removed.targetid) });
+        	legacyBareGlobal('webglScene').customEvent('SplitOrderRemoved', { shooter: ship, target: target || window.gamedata.getShip((removed as FireOrder).targetid) });
         }
 
         //Everything this gun has declared this turn, selfIntercept marker included - what removeFiringOrder
         //would have done itself for a weapon without multiModeSplit.
-        override removeAllMultiModeSplit(this: Any, ship: Ship) {
+        override removeAllMultiModeSplit(ship: Ship) {
         	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
-        		if (this.fireOrders[i].weaponid == this.id) this.fireOrders.splice(i, 1);
+        		if ((this.fireOrders[i] as FireOrder).weaponid == this.id) this.fireOrders.splice(i, 1);
         	}
         	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
         }
@@ -819,14 +826,14 @@ export function createSpecialClasses(target: Window) {
            Effective loading time is max(loadingtime, normalload) = 2, so the gun needs a selfIntercept marker
            before the server will use it, and because canSplitShots is true weaponManager asks the weapon
            whether it may place one. One marker is consent for every unused shot - a second buys nothing. */
-        override checkSelfInterceptSystem(this: Any) {
+        override checkSelfInterceptSystem() {
         	for (let i = 0; i < this.fireOrders.length; i++) {
-        		if (this.fireOrders[i].type === 'selfIntercept') return false;
+        		if ((this.fireOrders[i] as FireOrder).type === 'selfIntercept') return false;
         	}
         	return this.getShotsRemaining() > 0;
         }
 
-        override doMultipleSelfIntercept(this: Any, ship: Ship) {
+        override doMultipleSelfIntercept(ship: Ship) {
         	if (!this.checkSelfInterceptSystem()) return;
         	this.fireOrders.push({
         		id: this.getNewOrderId(ship),
@@ -842,7 +849,7 @@ export function createSpecialClasses(target: Window) {
         		y: "null",
         		addToDB: true,
         		damageclass: this.data["Weapon type"] ? this.data["Weapon type"].toLowerCase() : 'electromagnetic'
-        	});
+        	} as unknown as FireOrder); // TYPE-ODDITY: a client-built order lacks the server-only result fields
         	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
         }
 
@@ -903,7 +910,7 @@ export function createSpecialClasses(target: Window) {
         	return this;
         }
 
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): FireOrder[] | FireOrder | undefined {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
             /*
@@ -956,7 +963,7 @@ export function createSpecialClasses(target: Window) {
                 fireOrdersArray.push(fire); // Store each fire order
             }
 
-            return fireOrdersArray; // Return all fire orders
+            return fireOrdersArray as unknown as FireOrder[]; // Return all fire orders
         }
 
         override checkFinished() {
@@ -1072,11 +1079,12 @@ export function createSpecialClasses(target: Window) {
     legacyPrototype(PsionicLance, ['constructor', 'hasMaxBoost', 'getMaxBoost', 'initBoostableInfo']);
 
     class PsychicField extends target.Weapon {
+        declare baseRange?: number; // client-set on first boost
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
-        override initBoostableInfo(this: Any) {
+        override initBoostableInfo() {
             // Needed because it can change during initial phase
             // because of adding extra power.
             if (window.weaponManager.isLoaded(this)) {
@@ -1126,7 +1134,7 @@ export function createSpecialClasses(target: Window) {
     legacyPrototype(ProximityLaserLauncher, ['constructor']);
 
     class ProximityLaser extends target.Weapon {
-        declare launcher: Any;
+        declare launcher: Weapon; // TYPE-ODDITY: never in the data (private in PHP), never set by the client; read unguarded
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -1154,7 +1162,7 @@ export function createSpecialClasses(target: Window) {
             super(json, ship);
         }
 
-        override initializationUpdate(this: Any) {
+        override initializationUpdate() {
             if (this.fireOrders.length > 0) {
                 this.hextarget = false;
                 this.startArc = 0; //Hex target has arc, laser shot does not.
@@ -1163,8 +1171,8 @@ export function createSpecialClasses(target: Window) {
                 this.range = 0;
             }else{
                 this.hextarget = true;
-                this.startArc = this.startArcArray[0]; //Use Arc arrays to reset to default
-                this.endArc = this.endArcArray[0]; 
+                this.startArc = this.startArcArray[0] as number; //Use Arc arrays to reset to default
+                this.endArc = this.endArcArray[0] as number; 
                 this.ignoresLoS = false;
                 this.range = 30;                       
             } 
@@ -1190,7 +1198,7 @@ export function createSpecialClasses(target: Window) {
 
         }
 
-        override doMultipleHexFireOrders(shooter: Ship, hexpos: Any): Any {
+        override doMultipleHexFireOrders(shooter: Ship, hexpos: HexCoord): FireOrder[] | FireOrder | undefined {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
 
@@ -1222,10 +1230,10 @@ export function createSpecialClasses(target: Window) {
 
             this.hextarget = false;
 
-            return fireOrdersArray; // Return all fire orders
+            return fireOrdersArray as unknown as FireOrder[]; // Return all fire orders
         }
 
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): FireOrder[] | FireOrder | undefined {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon in Split mode.
 
@@ -1266,7 +1274,7 @@ export function createSpecialClasses(target: Window) {
 
 
 
-            return fireOrdersArray; // Return all fire orders
+            return fireOrdersArray as unknown as FireOrder[]; // Return all fire orders
         }
 
         override checkFinished() {
@@ -1335,7 +1343,7 @@ export function createSpecialClasses(target: Window) {
         	return false; 
         }
 
-        override doActivate(this: Any) {
+        override doActivate() {
 
         	let ship = this.ship;
         	let fireid = ship.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
@@ -1360,7 +1368,7 @@ export function createSpecialClasses(target: Window) {
         	};
 
         	// Push to arrays / fire orders
-        	this.fireOrders.push(fire);
+        	this.fireOrders.push(fire as unknown as FireOrder); // TYPE-ODDITY: a client-built order lacks the server-only result fields
         }
 
         /* Second Sight reaches every enemy unit on the board - beforeFiringOrderResolution has no position
@@ -1394,7 +1402,7 @@ export function createSpecialClasses(target: Window) {
            Second Sight and the Thought Wave behave the same way - once the order exists the menu goes and
            the standard remove-fire-order button is how it gets withdrawn. */
 
-        override doActivate(this: Any) {
+        override doActivate() {
 
         	let ship = this.ship;
         	let fireid = ship.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
@@ -1419,7 +1427,7 @@ export function createSpecialClasses(target: Window) {
         	};
 
         	// Push to arrays / fire orders
-        	this.fireOrders.push(fire);
+        	this.fireOrders.push(fire as unknown as FireOrder); // TYPE-ODDITY: a client-built order lacks the server-only result fields
         }
 
         /* The hexes the beam will sweep, highlighted on the map for as long as the order stands. The server
@@ -1467,7 +1475,7 @@ export function createSpecialClasses(target: Window) {
         	return false; 
         }
 
-        override doActivate(this: Any) {
+        override doActivate() {
 
         		let ship = this.ship;
         		let fireid = ship.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
@@ -1492,7 +1500,7 @@ export function createSpecialClasses(target: Window) {
         		};
 
         		// Push to arrays / fire orders
-        		this.fireOrders.push(fire);
+        		this.fireOrders.push(fire as unknown as FireOrder); // TYPE-ODDITY: a client-built order lacks the server-only result fields
         }
 
         /* Like Second Sight, the Thought Wave reaches every eligible unit on the board (every non-Mindrider
@@ -1512,7 +1520,7 @@ export function createSpecialClasses(target: Window) {
 
 
     class GrapplingClaw extends target.Weapon {
-        declare hostShipDisplayed: Any;
+        declare hostShipDisplayed?: boolean; // client-set
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -1557,8 +1565,8 @@ export function createSpecialClasses(target: Window) {
      * =========================================================================== */
 
     class SingularityMine extends target.Weapon {
-        declare selected: Any;
-        declare showHexagonArc: Any;
+        declare selected?: boolean; // TYPE-ODDITY: never in the data, never set by the client
+        declare showHexagonArc: number;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -1609,7 +1617,7 @@ export function createSpecialClasses(target: Window) {
             super(json, ship);
         }
 
-        override onFireOrderCreated(this: Any, fire: FireOrder): Any {
+        override onFireOrderCreated(fire: FireOrder): FireOrder | undefined {
             let shooter = window.gamedata.getShip(fire.shooterid);
             let target  = window.gamedata.getShip(fire.targetid);
             if (!shooter || !target) return;
@@ -1618,7 +1626,7 @@ export function createSpecialClasses(target: Window) {
                 let weapon = this;
                 window.setTimeout(function () {
                     for (let i = weapon.fireOrders.length - 1; i >= 0; i--) {
-                        if (weapon.fireOrders[i].id === fire.id) {
+                        if ((weapon.fireOrders[i] as FireOrder).id === fire.id) {
                             weapon.fireOrders.splice(i, 1);
                             break;
                         }
@@ -1692,21 +1700,22 @@ export function createSpecialClasses(target: Window) {
      * ------------------------------------------------------------------------------------------------ */
 
     class LightningArray extends target.Weapon {
-        declare wideBeamDieFloor: Any;
-        declare wideBeamDiePenalty: Any;
-        declare combinedDamage: Any;
-        declare combinedFireControl: Any;
-        declare combinedRangePenalty: Any;
-        declare pendingCombinedCount: Any;
-        declare static MODE_COMBINED: Any;
-        declare static MODE_SINGLE: Any;
-        declare static isSingleShotMode: Any;
+        declare baseDischargePool: number;
+        declare wideBeamDieFloor: number;
+        declare wideBeamDiePenalty: number;
+        declare combinedDamage: Record<number, { dice: number; add: number }>;
+        declare combinedFireControl: Record<number, number[]>;
+        declare combinedRangePenalty: Record<number, number>;
+        declare pendingCombinedCount?: number | null;
+        declare static MODE_COMBINED: number;
+        declare static MODE_SINGLE: number;
+        declare static isSingleShotMode: (mode: number) => boolean;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
 
         /* Discharges this array may spend this turn. Mirrors PHP getDischargePool(). */
-        getDischargePool(this: Any) {
+        getDischargePool() {
         	return this.baseDischargePool;
         }
 
@@ -1714,7 +1723,7 @@ export function createSpecialClasses(target: Window) {
            field every other split-shot weapon carries its shot count in - and it survives both the POST
            rebuild and a mid-phase page reload. parseInt, not a typeof check: an order that has round-tripped
            through the database comes back with a string there. */
-        getOrderDischarges(fireOrder: Any) {
+        getOrderDischarges(fireOrder: FireOrder) {
         	let n = parseInt(fireOrder && fireOrder.shots, 10);
         	return (isNaN(n) || n < 1) ? 1 : n;
         }
@@ -1722,10 +1731,10 @@ export function createSpecialClasses(target: Window) {
         /* Discharges spent on OFFENSIVE shots. A manual 'intercept' order also costs a discharge and is
            counted by getDischargesUsed below; a 'selfIntercept' marker is consent only and costs nothing.
            Kept separate because the gun-accounting formula needs the offensive half on its own. */
-        getOffensiveDischarges(this: Any) {
+        getOffensiveDischarges() {
         	let used = 0;
         	for (let i = 0; i < this.fireOrders.length; i++) {
-        		let fire = this.fireOrders[i];
+        		let fire = this.fireOrders[i] as FireOrder;
         		if (fire.type === 'selfIntercept' || fire.type === 'intercept') continue;
         		//A single-shot mode - Single Shots OR Wide Single - is always one discharge, whatever the
         		//order says: the server forces the same thing in beforeFiringOrderResolution and would
@@ -1735,19 +1744,19 @@ export function createSpecialClasses(target: Window) {
         	return used;
         }
 
-        getOffensiveOrderCount(this: Any) {
+        getOffensiveOrderCount() {
         	let n = 0;
         	for (let i = 0; i < this.fireOrders.length; i++) {
-        		let t = this.fireOrders[i].type;
+        		let t = (this.fireOrders[i] as FireOrder).type;
         		if (t !== 'selfIntercept' && t !== 'intercept') n++;
         	}
         	return n;
         }
 
-        getManualInterceptCount(this: Any) {
+        getManualInterceptCount() {
         	let n = 0;
         	for (let i = 0; i < this.fireOrders.length; i++) {
-        		if (this.fireOrders[i].type === 'intercept') n++;
+        		if ((this.fireOrders[i] as FireOrder).type === 'intercept') n++;
         	}
         	return n;
         }
@@ -1857,10 +1866,10 @@ export function createSpecialClasses(target: Window) {
            chance both have to be brought up to date. The hit chance does not actually move - a wide beam
            is the same bolt spread wider - but re-pricing is what keeps `chance` honest if that ever stops
            being true, and it is one call. */
-        onWideBeamToggled(this: Any) {
+        onWideBeamToggled() {
         	this.initializationUpdate();
         	for (let i = 0; i < this.fireOrders.length; i++) {
-        		let fire = this.fireOrders[i];
+        		let fire = this.fireOrders[i] as FireOrder;
         		if (fire.type !== 'normal') continue;
         		if (fire.weaponid != this.id) continue;
         		if (fire.turn != window.gamedata.turn) continue;
@@ -1966,7 +1975,7 @@ export function createSpecialClasses(target: Window) {
 
         /* Mirror of the server's combined-fire fire-control delta, in d20 units (weaponManager works in d20
            and multiplies by 5 at the end; the server adds delta*5 to ->needed, which is d100). */
-        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any, fireOrder: FireOrder) {
+        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: number, fireOrder: FireOrder) {
         	let n = this.resolveCombinedCount(target, calledid, fireOrder);
         	let row = this.combinedFireControl[n];
         	if (!row) return 0;
@@ -1990,7 +1999,7 @@ export function createSpecialClasses(target: Window) {
            threads them through (every other weapon ignores the extra arguments). Without them this half of
            the prediction would be stuck on the single-discharge row while the fire-control half moved with
            the shot, and the two would describe different shots - worse than both being wrong the same way. */
-        override calculateSpecialRangePenalty(distance: Any, target: Ship, calledid: Any, fireOrder: FireOrder) {
+        override calculateSpecialRangePenalty(distance: number, target: Ship, calledid: number, fireOrder: FireOrder) {
         	let n = this.resolveCombinedCount(target, calledid, fireOrder);
         	let perHex = this.combinedRangePenalty[n];
         	//No row for this count (a table that was not extended with the pool): fall back to the weapon's
@@ -2000,7 +2009,7 @@ export function createSpecialClasses(target: Window) {
         }
 
         /* The three-way choice both mirrors make - see the block comment above. */
-        resolveCombinedCount(target: Ship, calledid: Any, fireOrder: FireOrder) {
+        resolveCombinedCount(target: Ship, calledid: number, fireOrder: FireOrder) {
         	if (this.pendingCombinedCount) return this.pendingCombinedCount;
         	let declared = this.getCountForOrder(fireOrder);
         	if (declared !== null) return declared;
@@ -2031,7 +2040,7 @@ export function createSpecialClasses(target: Window) {
            The order is RETURNED rather than pushed: weaponManager.targetShip pushes it, then asks
            checkFinished() and unselects the weapon when the pool is spent. Pushing here and unselecting
            from inside this call would splice gamedata.selectedSystems while targetShip is iterating it. */
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): FireOrder[] | FireOrder | undefined {
         	if (this.getRemainingDischarges() <= 0) {
         		confirm.error(this.displayName + " has no discharges left this turn.");
         		return [];
@@ -2096,7 +2105,7 @@ export function createSpecialClasses(target: Window) {
         		chance: chance,
         		hitmod: 0,
         		notes: "Split"
-        	}];
+        	}] as unknown as FireOrder[]; // TYPE-ODDITY: client-built orders lack the server-only result fields
         }
 
         /* The shot this weapon already has standing against that target IN THE MODE IT IS SITTING IN, or
@@ -2112,7 +2121,7 @@ export function createSpecialClasses(target: Window) {
            doMultipleFireOrders) the discharge already committed was silently converted into a wide beam,
            taking the -2 per die and the cooldown with it. A shot's mode is stamped per order and
            multiModeSplit lets the player switch mid-turn, so shots only ever fuse with their own mode. */
-        getCombinableOrder(this: Any, target: Ship, calledid: Any) {
+        getCombinableOrder(target: Ship, calledid: number) {
         	if (this.isSingleShotMode()) return null;
         	if (!target) return null;
 
@@ -2122,7 +2131,7 @@ export function createSpecialClasses(target: Window) {
         	let mode     = parseInt(this.firingMode, 10);
 
         	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
-        		let fire = this.fireOrders[i];
+        		let fire = this.fireOrders[i] as FireOrder;
         		if (fire.type !== 'normal') continue;
         		if (fire.turn != window.gamedata.turn) continue;
         		if (fire.targetid != targetid) continue;
@@ -2139,7 +2148,7 @@ export function createSpecialClasses(target: Window) {
            is the hit chance the click produces, rather than a single-discharge number that stops being true
            the moment the shot starts growing. With nothing left in the pool it reports the standing shot,
            because that is what the tables will actually be read at. */
-        getPreviewCombinedCount(target: Ship, calledid: Any) {
+        getPreviewCombinedCount(target: Ship, calledid: number) {
         	let existing = this.getCombinableOrder(target, calledid);
         	let current  = existing ? this.getOrderDischarges(existing) : 0;
         	if (this.getRemainingDischarges() <= 0) return Math.max(1, current);
@@ -2200,12 +2209,12 @@ export function createSpecialClasses(target: Window) {
            at all - so with a combined shot standing and the weapon switched to Single Shots, a mode-only
            search would leave that button doing nothing at all, silently. Preferring the current mode keeps
            "each mode owns its own shots" true wherever it can be. */
-        findWithdrawableOrder(this: Any, target: Ship) {
+        findWithdrawableOrder(target: Ship) {
         	let mode = parseInt(this.firingMode, 10);
         	let fallback = null;
 
         	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
-        		let fire = this.fireOrders[i];
+        		let fire = this.fireOrders[i] as FireOrder;
         		//Offensive orders only: a selfIntercept marker is withdrawn by its own button
         		//(weaponManager.removeSelfInterceptSingle) and must not be eaten by this one.
         		if (fire.type !== 'normal') continue;
@@ -2223,9 +2232,9 @@ export function createSpecialClasses(target: Window) {
         /* Everything this weapon has declared this turn, in every mode - what
            `weaponManager.removeFiringOrder` would have done itself for a non-multiModeSplit weapon, so it
            takes the selfIntercept markers too. */
-        override removeAllMultiModeSplit(this: Any, ship: Ship) {
+        override removeAllMultiModeSplit(ship: Ship) {
         	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
-        		if (this.fireOrders[i].weaponid == this.id) this.fireOrders.splice(i, 1);
+        		if ((this.fireOrders[i] as FireOrder).weaponid == this.id) this.fireOrders.splice(i, 1);
         	}
         	this.updateGunAccounting();
         	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
@@ -2235,7 +2244,7 @@ export function createSpecialClasses(target: Window) {
            fire control and the range penalty both move with it, so a peeled shot that kept the 4-discharge
            number would show the player a chance the server will not roll. Leaves the chance alone if the
            target has gone (destroyed, withdrawn): a stale number beats a crash. */
-        setOrderDischarges(fireOrder: FireOrder, n: Any) {
+        setOrderDischarges(fireOrder: FireOrder, n: number) {
         	fireOrder.shots = n;
 
         	let target = window.gamedata.getShip(fireOrder.targetid);
@@ -2254,17 +2263,17 @@ export function createSpecialClasses(target: Window) {
            normalload) = 2, so it IS asked - and because canSplitShots is true, weaponManager routes that
            question through checkSelfInterceptSystem(), which is false on ShipSystem.prototype. Without the
            two overrides below the Medium could never consent, and therefore could never defend at all. */
-        override checkSelfInterceptSystem(this: Any) {
+        override checkSelfInterceptSystem() {
         	//A single marker is consent for the whole weapon - the server's arithmetic cancels markers out
         	//(see getGunsForInterceptAccounting), so a second one would buy nothing and only confuse the
         	//"shots remaining" readout.
         	for (let i = 0; i < this.fireOrders.length; i++) {
-        		if (this.fireOrders[i].type === 'selfIntercept') return false;
+        		if ((this.fireOrders[i] as FireOrder).type === 'selfIntercept') return false;
         	}
         	return this.getRemainingDischarges() > 0;
         }
 
-        override doMultipleSelfIntercept(this: Any, ship: Ship) {
+        override doMultipleSelfIntercept(ship: Ship) {
         	if (!this.checkSelfInterceptSystem()) return;
 
         	this.fireOrders.push({
@@ -2283,7 +2292,7 @@ export function createSpecialClasses(target: Window) {
         		y: "null",
         		addToDB: true,
         		damageclass: this.data["Weapon type"] ? this.data["Weapon type"].toLowerCase() : 'standard'
-        	});
+        	} as unknown as FireOrder); // TYPE-ODDITY: a client-built order lacks the server-only result fields
 
         	//The marker costs no discharge, but ->guns still has to be re-derived: the formula counts
         	//offensive orders, and a stale value would misprice the manual-intercept cap.
@@ -2338,7 +2347,7 @@ export function createSpecialClasses(target: Window) {
     	4: 0.2
     };
     //Mirrors $dischargePool. Flat here; the Medium variant derives it from charge time.
-    (LightningArray.prototype as Any).baseDischargePool = 4;
+    LightningArray.prototype.baseDischargePool = 4;
     /* Save Orders (SAVE_ORDERS_PLAN.md §1.4): the wide-beam arm. The standing shots come back already
        priced for it with the fire orders, so only the readouts need rebuilding - not the re-pricing
        onWideBeamToggled does on a live click. */
@@ -2422,12 +2431,13 @@ export function createSpecialClasses(target: Window) {
      * token. The course is drawn by BallisticIconContainer.refreshSensorChargeCourses instead.
      * ===================================================================================== */
     class SensorChargeTransceiver extends target.Weapon {
-        declare chargeRange: Any;
-        declare chargeManoeuvres: Any;
-        declare static WAYPOINT_TOKEN: Any;
-        declare static TARGET_TOKEN: Any;
-        declare static readWaypointIndex: Any;
-        declare static readWaypointTarget: Any;
+        declare boostPowerPerLevel: number;
+        declare chargeRange: number;
+        declare chargeManoeuvres: number;
+        declare static WAYPOINT_TOKEN: string;
+        declare static TARGET_TOKEN: string;
+        declare static readWaypointIndex: (fire: FireOrder) => number | null;
+        declare static readWaypointTarget: (fire: FireOrder) => number | null;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         	//Plan trap 6: client system fields are shared BY REFERENCE across same-phpclass instances,
@@ -2444,11 +2454,11 @@ export function createSpecialClasses(target: Window) {
         }
 
         //This turn's waypoint orders, in the order they were clicked.
-        getWaypointOrders(this: Any) {
-        	let orders = [];
+        getWaypointOrders() {
+        	let orders: FireOrder[] = [];
 
         	for (let i = 0; i < this.fireOrders.length; i++) {
-        		let fire = this.fireOrders[i];
+        		let fire = this.fireOrders[i] as FireOrder;
         		if (fire.weaponid != this.id) continue;
         		if (fire.turn != window.gamedata.turn) continue;
         		if (SensorChargeTransceiver.readWaypointIndex(fire) === null) continue;
@@ -2456,7 +2466,7 @@ export function createSpecialClasses(target: Window) {
         	}
 
         	orders.sort(function (a, b) {
-        		return SensorChargeTransceiver.readWaypointIndex(a) - SensorChargeTransceiver.readWaypointIndex(b);
+        		return (SensorChargeTransceiver.readWaypointIndex(a) as number) - (SensorChargeTransceiver.readWaypointIndex(b) as number); // null-index orders were skipped above
         	});
 
         	return orders;
@@ -2483,7 +2493,7 @@ export function createSpecialClasses(target: Window) {
              head                the hex a further leg would start from
              receiver            the friendly ship whose transceiver would take the charge, or null
              markers             [{q, r, text}] - the hexes worth marking on the map (getCourseMarkers) */
-        override getCoursePlan(this: Any, shooter: Ship) {
+        override getCoursePlan(shooter: Ship) {
         	if (!shooter) shooter = this.ship;
         	if (!shooter || !shooter.movement || shooter.movement.length === 0) return null;
 
@@ -2502,19 +2512,19 @@ export function createSpecialClasses(target: Window) {
         		boost: this.getChargeBoost(), receiver: null
         	};
 
-        	let seen: Any = {};
+        	let seen: Record<string, boolean> = {};
         	seen[origin.q + ',' + origin.r] = true;
 
         	let orders = this.getWaypointOrders();
         	for (let i = 0; i < orders.length; i++) {
-        		let to = { q: parseInt(orders[i].x, 10), r: parseInt(orders[i].y, 10) };
+        		let to = { q: parseInt((orders[i] as FireOrder).x, 10), r: parseInt((orders[i] as FireOrder).y, 10) };
         		//A masked order: hidetarget blanks x/y to the STRING "null" for anyone not on the shooter's
         		//team, so an enemy course resolves to an empty plan by construction and never draws.
         		//⚠️ break, not continue - the legs of a course are a chain, and skipping a blanked one in
         		//the middle would join the two hexes either side of it into a leg nobody plotted.
         		if (isNaN(to.q) || isNaN(to.r)) break;
 
-        		let step: Any = this.measureLeg(plan, to);
+        		let step = this.measureLeg(plan, to);
         		if (!step.legal) break;                     //the server truncates at the same leg
 
         		let walk = plan.head;
@@ -2532,7 +2542,7 @@ export function createSpecialClasses(target: Window) {
         			//what the map marks, and both are cheaper to record here than to re-derive later from
         			//a bare list of hexes.
         			turnCost: step.turnCost,
-        			targetId: SensorChargeTransceiver.readWaypointTarget(orders[i])
+        			targetId: SensorChargeTransceiver.readWaypointTarget(orders[i] as FireOrder)
         		});
         		plan.waypoints.push(to);
         		plan.hexesUsed += step.length;
@@ -2580,8 +2590,8 @@ export function createSpecialClasses(target: Window) {
            which is legs[i-1].to - and the choice recorded there is legs[i-1]'s. The first leg is the
            launch and is free (measureLeg), so the previous leg always exists in that branch. */
         getCourseMarkers(plan: CoursePlanDraft) {
-        	let markers: Any = [];
-        	let seen: Any = {};
+        	let markers: HexCoord[] = [];
+        	let seen: Record<string, boolean> = {};
 
         	function add(hex: HexCoord) {
         		let key = hex.q + ',' + hex.r;
@@ -2612,7 +2622,7 @@ export function createSpecialClasses(target: Window) {
            same number.
            ⚠️ MIRROR PAIR with SensorChargeTransceiver::isLaunchBearingOnArc, which asks the server's own
            getBearingOnPos the identical question about the identical hex. */
-        isLaunchBearingOnArc(shooter: Ship, bearing: Any) {
+        isLaunchBearingOnArc(shooter: Ship, bearing: number) {
         	if (!shooter || bearing === null) return false;
 
         	let origin = window.shipManager.getShipPosition(shooter);
@@ -2629,7 +2639,7 @@ export function createSpecialClasses(target: Window) {
         	let all = [0, 60, 120, 180, 240, 300];
 
         	for (let i = 0; i < all.length; i++) {
-        		if (this.isLaunchBearingOnArc(shooter, all[i])) bearings.push(all[i]);
+        		if (this.isLaunchBearingOnArc(shooter, all[i] as number)) bearings.push(all[i]);
         	}
 
         	return bearings;
@@ -2650,7 +2660,7 @@ export function createSpecialClasses(target: Window) {
            NOT ON THE ARC, and targetHex drops the click in silence exactly as it does for every other
            straight-arc weapon (that `if` has no else). measureLeg still refuses the same two cases, with
            no reason attached, because it is also what truncates a course replayed out of the database. */
-        override isHexOnFiringArc(shooter: Ship, hexpos: Any) {
+        override isHexOnFiringArc(shooter: Ship, hexpos: HexCoord) {
         	let plan: CoursePlan | null = this.getCoursePlan(shooter);
         	if (!plan) return false;
 
@@ -2677,7 +2687,7 @@ export function createSpecialClasses(target: Window) {
         	let length = start.distanceTo(end);
         	let bearing = window.mathlib.getHexDirection(start, end);
 
-        	let step: Any = { legal: false, length: length, bearing: bearing, turnCost: 0, reason: null };
+        	let step: CourseStep = { legal: false, length: length, bearing: bearing as number, turnCost: 0, reason: null }; // TYPE-ODDITY: getHexDirection may be null (same hex); that step is refused below
 
         	if (length < 1) {
         		step.reason = "A waypoint has to be at least one hex further on than the last one.";
@@ -2744,8 +2754,8 @@ export function createSpecialClasses(target: Window) {
            The arithmetic is measureLeg's constraint solved for length. Turning is charged FIRST because
            it is the fixed cost of facing that way at all: with mOver manoeuvres of overspend, only
            (boost - mOver) levels are left to lengthen the leg. */
-        getReachableRays(this: Any, plan: CoursePlan | null) {
-        	let rays: Any = [];
+        getReachableRays(plan: CoursePlan | null) {
+        	let rays: ReachableRay[] = [];
         	if (!plan) return rays;
 
         	/* ⚠️ BEFORE THE FIRST LEG THE MOUNT'S ARC APPLIES, so the fan must offer only the directions
@@ -2757,7 +2767,7 @@ export function createSpecialClasses(target: Window) {
 
         	for (let i = 0; i < bearings.length; i++) {
         		let turnCost = (plan.lastBearing === null)
-        			? 0 : window.mathlib.getHexTurnCost(plan.lastBearing, bearings[i]);
+        			? 0 : window.mathlib.getHexTurnCost(plan.lastBearing, bearings[i] as number);
 
         		let manOver = Math.max(0, plan.manoeuvresUsed + turnCost - this.chargeManoeuvres);
         		if (manOver > plan.boost) continue;              //cannot afford to face that way at all
@@ -2765,7 +2775,7 @@ export function createSpecialClasses(target: Window) {
         		let length = this.chargeRange + (plan.boost - manOver) - plan.hexesUsed;
         		if (length < 1) continue;
 
-        		rays.push({ bearing: bearings[i], length: length, turnCost: turnCost });
+        		rays.push({ bearing: bearings[i] as number, length: length, turnCost: turnCost });
         	}
 
         	return rays;
@@ -2780,14 +2790,14 @@ export function createSpecialClasses(target: Window) {
            already carries the course's own marker. Six distinct bearings out of one hex cannot overlap,
            so nothing here needs deduplicating. */
         override getReachableHexes(plan: CoursePlan | null) {
-        	let hexes: Any = [];
+        	let hexes: HexCoord[] = [];
         	if (!plan) return hexes;
 
-        	let rays: Any = this.getReachableRays(plan);
+        	let rays = this.getReachableRays(plan);
         	for (let i = 0; i < rays.length; i++) {
         		let walk = plan.head;
-        		for (let n = 0; n < rays[i].length; n++) {
-        			walk = window.mathlib.moveInDirection(walk, rays[i].bearing, 1);
+        		for (let n = 0; n < (rays[i] as ReachableRay).length; n++) {
+        			walk = window.mathlib.moveInDirection(walk, (rays[i] as ReachableRay).bearing, 1);
         			hexes.push({ q: walk.q, r: walk.r });
         		}
         	}
@@ -2801,7 +2811,7 @@ export function createSpecialClasses(target: Window) {
            ⚠️ The client is not the authority and does not try to be: every one of these is re-tested at
            resolution, against positions that cannot have changed (the Fire phase is after movement) but
            against a unit that may since have been destroyed by an earlier shot. */
-        resolveHexTargetChoice(shooter: Ship, hexpos: Any, targetId: Any) {
+        resolveHexTargetChoice(shooter: Ship, hexpos: HexCoord, targetId?: number | null) {
         	if (targetId === null || targetId === undefined || targetId === -1) return null;
 
         	let target = window.gamedata.getShip(targetId);
@@ -2822,11 +2832,11 @@ export function createSpecialClasses(target: Window) {
            preferredTargetId arrives only from the ship tooltip's "Target Ship" button
            (shipTooltipFireMenu.js); a plain right-click on a hex names nobody and leaves the choice to the
            server's automatic pick, which is what the rules' "one target per hex" defaults to. */
-        override doMultipleHexFireOrders(shooter: Ship, hexpos: Any, preferredTargetId: Any): Any {
+        override doMultipleHexFireOrders(shooter: Ship, hexpos: HexCoord, preferredTargetId?: number | null): FireOrder[] | FireOrder | undefined {
         	let plan: CoursePlan | null = this.getCoursePlan(shooter);
         	if (!plan) return [];
 
-        	let step: Any = this.measureLeg(plan, { q: hexpos.q, r: hexpos.r });
+        	let step = this.measureLeg(plan, { q: hexpos.q, r: hexpos.r });
         	if (!step.legal) {
         		//⚠️ A refusal with no reason is a SILENT one - the geometry cases isHexOnFiringArc has
         		//already dropped, which only reach here from a course replayed out of the database. Never
@@ -2868,7 +2878,7 @@ export function createSpecialClasses(target: Window) {
         		   neither of which is this, and neither of which is a hex order anyway. */
         		damageclass: 'sensorcharge',
         		notes: notes
-        	}];
+        	}] as unknown as FireOrder[]; // TYPE-ODDITY: client-built orders lack the server-only result fields
         }
 
         /* Is there anything left for a further click to do? Two ways there is not, and they are treated
@@ -2937,7 +2947,7 @@ export function createSpecialClasses(target: Window) {
        BOOST_POWER_PER_LEVEL in specialWeapons.php. */
     SensorChargeTransceiver.prototype.chargeRange = 16;
     SensorChargeTransceiver.prototype.chargeManoeuvres = 4;
-    (SensorChargeTransceiver.prototype as Any).boostPowerPerLevel = 2;
+    SensorChargeTransceiver.prototype.boostPowerPerLevel = 2;
     legacyPrototype(SensorChargeTransceiver, ['constructor', 'chargeRange', 'chargeManoeuvres', 'boostPowerPerLevel', 'getChargeBoost', 'getWaypointOrders', 'getCoursePlan', 'getCourseMarkers', 'isLaunchBearingOnArc', 'getLaunchBearings', 'isHexOnFiringArc', 'measureLeg', 'findReceiver', 'getReachableRays', 'getReachableHexes', 'resolveHexTargetChoice', 'doMultipleHexFireOrders', 'isCourseFinished', 'checkFinished', 'checkForWastedShots', 'initializationUpdate']);
 
     //The waypoint token. ⚠️ MIRROR PAIR with SensorChargeTransceiver::WAYPOINT_TOKEN.
@@ -3003,9 +3013,9 @@ export function createSpecialClasses(target: Window) {
      * ------------------------------------------------------------------------------------------------ */
 
     class MedLightningArrayFtr extends target.Weapon {
-        declare static MODE_THREE: Any;
-        declare static MODE_SIX: Any;
-        declare static craftRequired: Any;
+        declare static MODE_THREE: number;
+        declare static MODE_SIX: number;
+        declare static craftRequired: (mode: number) => number;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -3044,7 +3054,7 @@ export function createSpecialClasses(target: Window) {
            MedLightningArrayFtr::planFlightVolley buckets them: same target, same called system, same mode.
            Returns { key: {mode, count} }. */
         getFlightVolleyBuckets(flight: Ship) {
-        	let buckets: Any = {};
+        	let buckets: Record<string, VolleyBucket> = {};
         	if (!flight || !flight.flight) return buckets;
 
         	for (const craft of valuesOf(flight.systems)) {
@@ -3059,7 +3069,7 @@ export function createSpecialClasses(target: Window) {
 
         				let key = fire.targetid + '|' + fire.calledid + '|' + parseInt(fire.firingMode, 10);
         				if (!buckets[key]) buckets[key] = { mode: parseInt(fire.firingMode, 10), count: 0 };
-        				buckets[key].count++;
+        				(buckets[key] as VolleyBucket).count++;
         			}
         		}
         	}
@@ -3070,19 +3080,19 @@ export function createSpecialClasses(target: Window) {
            Says the two things a single order cannot: that the group is short, and that nothing declared
            because every probe is damaged. One popup at most - the shortfall is the louder of the two and
            wins when both apply. */
-        override afterTargetingPass(this: Any, flight: Ship, target: Ship) {
+        override afterTargetingPass(flight: Ship, target: Ship) {
         	if (!flight || !flight.flight) return;
 
-        	let buckets: Any = this.getFlightVolleyBuckets(flight);
+        	let buckets = this.getFlightVolleyBuckets(flight);
         	let declared = 0;
         	let shortfall = null;
 
         	for (let key in buckets) {
-        		declared += buckets[key].count;
-        		let needed = MedLightningArrayFtr.craftRequired(buckets[key].mode);
-        		let wasted = buckets[key].count % needed;
+        		declared += (buckets[key] as VolleyBucket).count;
+        		let needed = MedLightningArrayFtr.craftRequired((buckets[key] as VolleyBucket).mode);
+        		let wasted = (buckets[key] as VolleyBucket).count % needed;
         		if (wasted > 0 && shortfall === null) {
-        			shortfall = { wasted: wasted, needed: needed, mode: buckets[key].mode };
+        			shortfall = { wasted: wasted, needed: needed, mode: (buckets[key] as VolleyBucket).mode };
         		}
         	}
 
@@ -3109,7 +3119,7 @@ export function createSpecialClasses(target: Window) {
         		if (!craft || !craft.systems || craft.destroyed) continue;
         		for (const system of valuesOf(craft.systems)) {
         			if (system.name !== this.name) continue;
-        			if (this.getCraftDamage(flight, craft) > 0) damagedProbes++;
+        			if (this.getCraftDamage(flight, craft as Fighter) > 0) damagedProbes++;
         		}
         	}
         	if (damagedProbes > 0) {
@@ -3128,9 +3138,9 @@ export function createSpecialClasses(target: Window) {
        this file duplicates, and the server re-derives it rather than trusting anything the client sends,
        so a drift here costs a wrong warning and never a wrong shot. */
     MedLightningArrayFtr.craftRequired = function (mode: number) {
-    	let table: Any = { 1: 3, 2: 6 };
+    	let table: Record<number, number> = { 1: 3, 2: 6 };
     	let m = parseInt(mode, 10);
-    	return table[m] ? table[m] : table[MedLightningArrayFtr.MODE_THREE];
+    	return (table[m] ? table[m] : table[MedLightningArrayFtr.MODE_THREE]) as number;
     };
 
     return { TractorBeam, CommDisruptor, CommJammer, ImpCommJammer, SensorSpear, SensorSpike, EmBolter, SparkField, SurgeCannon, SurgeLaser, LtSurgeBlaster, EmPulsar, ResonanceGenerator, SurgeBlaster, RammingAttack, LtEMWaveDisruptor, RadCannon, IonFieldGenerator, ParticleConcentrator, VorlonDischargeGun, VorlonDischargeCannon, VorlonLightningCannon, VorlonLtDischargeGun, VorlonLightningGun, VorlonLightningGun2, VorlonLightningGunSplit, VorlonLightningCombination, VorlonDischargePulsar, PsionicConcentrator, PsionicConcentratorLight, HeavyPsionicLance, PsionicLance, PsychicField, ProximityLaserLauncher, ProximityLaser, ProximityLaserNew, GromeTargetingArray, PulsarMine, AegisSensorPod, Marines, ExtraMarines, SecondSight, PlanetCrackerBeam, ThoughtWave, GrapplingClaw, ShadowFighterBomb, SingularityMine, SingularityRammingAttack, GravityWellRammingAttack, SingularityCore, spawnSingularity, SpatialCutter, LightningArray, MediumLightningArray, SensorChargeTransceiver, LightChromaticPulsar, MedLightningArrayFtr };
