@@ -568,6 +568,15 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	const DUST_TEXTURE_SIZE = 1024;
 	const DUST_GRID_HEXES = 199;             //webglHexGridRenderer's HEX_COUNT_WIDTH / HEIGHT: the whole board
 	//tile: hexes one texture tile spans. Incommensurate scales and angles, so the two repeats never coincide.
+	/** A tiling look (dust, nebula, EM storm): its layer table, the textures built so far (one per layer) and its canvas painter. */
+	interface TilingLook {
+		layers: { tile: number; rotation: number; opacity: number }[];
+		textures: ThreeObject[];
+		getCanvas: () => HTMLCanvasElement;
+	}
+	/** One row of a dust zone's hexes: [r, first q, last q]. */
+	type DustSpan = [number, number, number];
+
 	const DUST_LAYERS = [
 		{ tile: 12, rotation: 0, opacity: 0.45 },
 		{ tile: 19.3, rotation: 1.1, opacity: 0.3 }
@@ -625,8 +634,8 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	/* A layer's material. Both meshes carry UVs in GAME UNITS (ShapeGeometry's own; the plane's rewritten to
 	   match), so a texture's repeat - one tile per look.layers[n].tile hexes - serves either. A layer's
 	   texture shares the look's one canvas; it is its own texture only for its repeat and angle. */
-	function buildLayerMaterial(this: BallisticIconContainer, look: Any, layer: number) {
-		const spec = look.layers[layer];
+	function buildLayerMaterial(this: BallisticIconContainer, look: TilingLook, layer: number) {
+		const spec = look.layers[layer] as TilingLook['layers'][number]; // layer < layers.length
 		let texture = look.textures[layer];
 		if (!texture) {
 			texture = new window.THREE.CanvasTexture(look.getCanvas());
@@ -650,7 +659,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	}
 
 	//A shape painted with every layer of a look: the first on the mesh itself, the rest as children just above it.
-	function buildLayeredMesh(this: BallisticIconContainer, look: Any, geometry: Any) {
+	function buildLayeredMesh(this: BallisticIconContainer, look: TilingLook, geometry: ThreeObject) {
 		const mesh = new window.THREE.Mesh(geometry, buildLayerMaterial.call(this, look, 0));
 		for (let layer = 1; layer < look.layers.length; layer++) {
 			const overlay = new window.THREE.Mesh(geometry.clone(), buildLayerMaterial.call(this, look, layer)); //its own copy: HexRegion.dispose frees each child's
@@ -661,7 +670,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	}
 
 	//A look over the whole board: one plane the size of the board's hex grid, centred where the grid is, at depth z.
-	function buildBoardPlane(this: BallisticIconContainer, look: Any, z: number) {
+	function buildBoardPlane(this: BallisticIconContainer, look: TilingLook, z: number) {
 		const width = window.HexagonMath.getGridWidth(DUST_GRID_HEXES);
 		const height = window.HexagonMath.getGridHeight(DUST_GRID_HEXES);
 		const geometry = new window.THREE.PlaneGeometry(width, height, 1, 1);
@@ -677,14 +686,14 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	}
 
 	//Dust in part of the map: the hexes as one region (HexRegion), filled with dust and edged with a faint rim.
-	function buildClumpDust(this: BallisticIconContainer, spans: Any) {
-		const hexes: Any[] = [];
-		spans.forEach((span: Any) => {
+	function buildClumpDust(this: BallisticIconContainer, spans: DustSpan[]) {
+		const hexes: HexCoord[] = [];
+		spans.forEach((span: DustSpan) => {
 			for (let q = span[1]; q <= span[2]; q++) hexes.push({ q: q, r: span[0] });
 		});
 		if (!hexes.length) return null;
 
-		const centre = hexes[Math.floor(hexes.length / 2)];
+		const centre = hexes[Math.floor(hexes.length / 2)] as HexCoord; // hexes is not empty (checked above)
 		const loops = window.HexRegion.buildRegionFromHexes(centre, hexes, this.coordinateConverter.getHexDistance());
 		if (!loops.length) return null;
 
@@ -748,7 +757,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		let seed = 52711;
 		const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647; //the same nebula every load
 
-		const glow = (x: number, y: number, radius: number, stretch: number, angle: number, rgb: Any, alpha: number) => {
+		const glow = (x: number, y: number, radius: number, stretch: number, angle: number, rgb: number[], alpha: number) => {
 			for (let dx = -size; dx <= size; dx += size) {
 				for (let dy = -size; dy <= size; dy += size) {
 					context.save();
@@ -764,7 +773,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 				}
 			}
 		};
-		const hue = () => NEBULA_HUES[Math.floor(random() * NEBULA_HUES.length)];
+		const hue = () => NEBULA_HUES[Math.floor(random() * NEBULA_HUES.length)] as number[]; // random() < 1
 
 		//A faint violet veil, so no part of the map is clear of it, then the banks at every scale.
 		context.fillStyle = 'rgba(110,80,180,0.07)';
@@ -834,7 +843,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		let seed = 77213;
 		const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647; //the same storm every load
 
-		const wrapped = (draw: Any) => {
+		const wrapped = (draw: () => void) => {
 			for (let dx = -size; dx <= size; dx += size) {
 				for (let dy = -size; dy <= size; dy += size) {
 					context.save();
@@ -860,8 +869,8 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		}
 
 		//The bolts: each a list of segments, gathered first so its three strokes trace the same path.
-		const bolt = (x: Any, y: Any, heading: Any, length: number, depth: number, segments: Any) => {
-			const points = [[x, y]];
+		const bolt = (x: number, y: number, heading: number, length: number, depth: number, segments: { points: [number, number][]; depth: number }[]) => {
+			const points: [number, number][] = [[x, y]];
 			for (let s = 0; s < length; s++) {
 				heading += (random() - 0.5) * 1.1;
 				x += Math.cos(heading) * (14 + random() * 18);
@@ -871,7 +880,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 			}
 			segments.push({ points: points, depth: depth });
 		};
-		const bolts: Any[] = [];
+		const bolts: { points: [number, number][]; depth: number }[] = [];
 		for (let i = 0; i < 9; i++) bolt(random() * size, random() * size, random() * Math.PI * 2, 10 + Math.floor(random() * 12), 0, bolts);
 
 		const strokes: [number, string][] = [[9, 'rgba(90,170,255,0.06)'], [3.5, 'rgba(140,210,255,0.18)'], [1.2, 'rgba(225,245,255,0.55)']];
@@ -879,7 +888,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 			bolts.forEach(segment => {
 				wrapped(() => {
 					context.beginPath();
-					segment.points.forEach((p: Any, i: Any) => i === 0 ? context.moveTo(p[0], p[1]) : context.lineTo(p[0], p[1]));
+					segment.points.forEach((p: [number, number], i: number) => i === 0 ? context.moveTo(p[0], p[1]) : context.lineTo(p[0], p[1]));
 					context.lineWidth = width / (1 + segment.depth * 0.6);
 					context.lineJoin = 'round';
 					context.lineCap = 'round';
@@ -954,7 +963,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 		edfNetClusters(hexes).forEach(cluster => {
 			//The cluster's own first hex anchors it, and the cluster list is built in a stable
 			//order - so both the key and the signature stay put while nothing moves.
-			const centre = { q: cluster[0].q, r: cluster[0].r };
+			const centre = { q: (cluster[0] as HexCoord).q, r: (cluster[0] as HexCoord).r }; // a cluster holds at least its seed hex
 			const signature = cluster.map((hex: HexCoord) => `${hex.q},${hex.r}`).join('|');
 
 			syncSceneObject.call(this, `edfnet:${centre.q},${centre.r}`, signature, () => {
@@ -1023,7 +1032,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 		hexes.forEach((hex: HexCoord) => remaining.set(`${hex.q},${hex.r}`, hex));
 
-		const clusters: Any[] = [];
+		const clusters: HexCoord[][] = [];
 
 		hexes.forEach((hex: HexCoord) => {
 			const key = `${hex.q},${hex.r}`;
@@ -1687,7 +1696,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 	   The centre hex keeps its own target sprite, with the weapon's name on it, drawn on top at
 	   z = -100. */
-	function generateSplashHexes(this: BallisticIconContainer, id: number | string, position: Any, shooterid: number, targetid: number, size: number, type: string) {
+	function generateSplashHexes(this: BallisticIconContainer, id: number | string, position: Point, shooterid: number, targetid: number, size: number, type: string) {
 		const centreHex = this.coordinateConverter.fromGameToHex(position);
 		const hexes = [{ q: centreHex.q, r: centreHex.r }].concat(mathlib.getNeighbouringHexes(centreHex, size));
 

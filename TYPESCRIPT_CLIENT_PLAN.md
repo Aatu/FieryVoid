@@ -381,6 +381,7 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 **Types holes 42 (2026-12-02):** `molecular` 29 -> 0, `FirePhaseStrategy` 23 -> 0, `UI/luckyPicker` 23 -> 0 (word counts); `Any` 2,570 -> 2,495. Next: PreFiring/Initial phase strategies (Fire's pattern), warLeader/electrician/analyst pickers (luckyPicker's), gravitic, movement, moveLock.
 
 **Types holes 43 (2026-12-02):** Movement / PreFiring / Initial phase strategies and the electrician / warLeader / analyst pickers 0 `Any` each; `Any` 2,495 -> 2,390. Next: moveLock, gravitic, plasma, BallisticIconContainer, PhaseDirector, shipTooltipMenu, MineDeployment, AutoDeploy.
+**Types holes 44 (2026-12-02):** moveLock 21 -> 1, gravitic 26 -> 1, plasma 19 -> 6, BallisticIconContainer 26 -> 7 (commented leftovers); `Any` 2,390 -> 2,314. Next: PhaseDirector, shipTooltipMenu, MineDeployment, AutoDeploy, fighterMissions, gateSignal, hangarShared.
 
 **Stop rule retired (2026-12-02, user):** the "-100 `Any` per session" stop rule applied only to the earlier Phase 2 sweeps; types work is now chosen by game domain and F12 navigability, not by count.
 
