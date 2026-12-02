@@ -41,8 +41,54 @@
  *   window instead of leaving the game.
  */
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
+type DocMode = "overlay" | "page";
+
+// One entry of a document: a <section data-key> of its content file.
+interface DocSection {
+    key: string;
+    title: string;
+    group: string;
+    node: Element;
+    index: number;
+    raw: string;   // TYPE-ODDITY: null until sectionText() fills it (it checks `=== null`); search reads it after
+    lower: string; // TYPE-ODDITY: as raw
+}
+
+// Where an anchor (an entry key, an alias or a data-anchor) lands.
+interface DocAnchor { s: DocSection; a: string | null; }
+
+// A loaded (or loading) document.
+interface DocRecord {
+    status: "loading" | "ready" | "error";
+    promise: Promise<DocRecord>;
+    sections: DocSection[];             // TYPE-ODDITY: these three exist once status is "ready"; the
+    byKey: Record<string, DocSection>;  // record starts as { status: "loading" } and loadDoc's reply
+    anchors: Record<string, DocAnchor>; // is read only after indexDoc filled them
+}
+
+interface DocGoOpts { resume?: boolean; hit?: boolean; }
+
+// The window's parts, found once by build() in its own markup (so none is null).
+interface DocUi {
+    root: HTMLElement;
+    panel: HTMLElement;
+    docTitle: HTMLElement;
+    tabs: NodeListOf<HTMLElement>;
+    search: HTMLInputElement;
+    toc: HTMLElement;
+    results: HTMLElement;
+    count: HTMLElement;
+    live: HTMLElement;
+    barTitle: HTMLElement;
+    scroll: HTMLElement;
+    article: HTMLElement;
+    crumbs: HTMLElement;
+    title: HTMLElement;
+    index: HTMLElement;
+    copy: HTMLElement;
+    content: HTMLElement;
+    pager: HTMLElement;
+}
 
 export function runDocViewer(window: Window, document: Document): void {
 
@@ -62,8 +108,9 @@ export function runDocViewer(window: Window, document: Document): void {
         { key: "ammo",     page: "ammo-options-enhancements.php", src: "docs/ammo-options.html",   title: "Ship Options",     heading: "Ship Options" },
         { key: "fleet",    page: "fleetchecker.php",              src: "docs/fleet-checker.html",  title: "Fleet Checker",    heading: "Fleet Checker Rules" }
     ];
-    let DOC: Any = {}; // doc key -> its DOCS entry; read with keys splitTarget has checked (next session)
-    let PAGE_DOC: Any = {};
+    type DocInfo = (typeof DOCS)[number];
+    let DOC: Record<string, DocInfo> = {}; // doc key -> its DOCS entry; read with keys splitTarget has checked (casts below)
+    let PAGE_DOC: Record<string, string> = {};
     DOCS.forEach(function (d) {
         DOC[d.key] = d;
         PAGE_DOC[d.page.toLowerCase()] = d.key;
@@ -76,15 +123,15 @@ export function runDocViewer(window: Window, document: Document): void {
 
     // Assigned further down, where legacy declared them with `var`: init() runs while loading and, in PAGE MODE,
     // build() reads them before that line (legacy: undefined; a `let` there would throw). See tdz.py.
-    let ICON_SEARCH: Any, ICON_MENU: Any, ICON_LINK: Any, EMBLEM: Any;
+    let ICON_SEARCH: string, ICON_MENU: string, ICON_LINK: string, EMBLEM: string;
 
-    let ui: Any = null;              // the window's parts, once built
-    let mode: Any = null;            // "overlay" or "page"
+    let ui = null as unknown as DocUi; // the window's parts, once built (TYPE-ODDITY: null before; most reads are unguarded, behind isOpen)
+    let mode: DocMode | null = null; // "overlay" or "page"
     let isOpen = false;
-    let cur: Any = { doc: null, key: null };
-    let docs: Any = {};              // doc key -> { status, promise, sections, byKey, anchors }
+    let cur: { doc: string; key: string | null } = { doc: null as unknown as string, key: null }; // TYPE-ODDITY: doc is null until the first go()
+    let docs: Record<string, DocRecord> = {}; // doc key -> { status, promise, sections, byKey, anchors }
     let last = readLast();      // doc key -> entry key
-    let collapsed: Any = {};         // doc key -> { group label: true } for folded list groups
+    let collapsed: Record<string, Record<string, boolean>> = {}; // doc key -> { group label: true } for folded list groups
     let query = "";             // the live search, normalised; "" when the list is showing
     let navToken = 0;           // drops the reply of a navigation that has been overtaken
     let searchTimer: ReturnType<typeof setTimeout> | number = 0;
@@ -98,7 +145,7 @@ export function runDocViewer(window: Window, document: Document): void {
     window.fvDocs = {
         /* open("faq"), open("faq", "ladder"), open("faq#ladder"). In PAGE MODE it navigates the
            page's own viewer instead of opening a second one. */
-        open: function (doc: Any, anchor: Any) {
+        open: function (doc?: string | null, anchor?: string | null) {
             let t = splitTarget(doc, anchor);
             if (mode === "page") return go(t.doc, t.anchor, { resume: !t.anchor });
             openOverlay(t.doc, t.anchor);
@@ -128,7 +175,7 @@ export function runDocViewer(window: Window, document: Document): void {
 
     /* ══ Opening and closing ═════════════════════════════════════════════════════════════════ */
 
-    function openOverlay(docKey: Any, anchor: Any) {
+    function openOverlay(docKey: string, anchor: string | null) {
         if (!ui) build("overlay", document.body);
         if (!isOpen) {
             isOpen = true;
@@ -170,7 +217,7 @@ export function runDocViewer(window: Window, document: Document): void {
     }
 
     function startPageMode(mount: HTMLElement) {
-        let docKey = DOC[mount.getAttribute("data-doc") as string] ? mount.getAttribute("data-doc") : "faq"; // TYPE-ODDITY: a mount without data-doc looks up DOC["null"]
+        let docKey = DOC[mount.getAttribute("data-doc") as string] ? mount.getAttribute("data-doc") as string : "faq"; // TYPE-ODDITY: a mount without data-doc looks up DOC["null"]
         build("page", mount);
         isOpen = true;
         ui.root.hidden = false;
@@ -197,11 +244,11 @@ export function runDocViewer(window: Window, document: Document): void {
 
     /* ══ Links from the host page ════════════════════════════════════════════════════════════ */
 
-    function onDocumentClick(e: Any) {
+    function onDocumentClick(e: MouseEvent) {
         if (e.defaultPrevented || e.button !== 0) return;
-        let el = e.target && e.target.closest ? e.target.closest("[data-fvdoc], a[href]") : null;
+        let el = e.target && (e.target as Element).closest ? (e.target as Element).closest("[data-fvdoc], a[href]") : null;
         if (!el || (ui && ui.root.contains(el))) return; // the window handles its own links
-        let target: Any = null;
+        let target: { doc: string; anchor: string | null } | null = null;
         if (el.hasAttribute("data-fvdoc")) {
             target = splitTarget(el.getAttribute("data-fvdoc"));
         } else {
@@ -240,16 +287,16 @@ export function runDocViewer(window: Window, document: Document): void {
 
     /* ══ Loading a document ══════════════════════════════════════════════════════════════════ */
 
-    function loadDoc(docKey: Any) {
+    function loadDoc(docKey: string): Promise<DocRecord> {
         let rec = docs[docKey];
         if (rec && rec.status !== "error") return rec.promise;
-        rec = docs[docKey] = { status: "loading" };
-        let embedded: Any = document.getElementById("fvdSrc-" + docKey);
-        let got: Any;
+        rec = docs[docKey] = { status: "loading" } as DocRecord; // the rest is filled below and by indexDoc
+        let embedded = document.getElementById("fvdSrc-" + docKey) as HTMLTemplateElement | null;
+        let got: Promise<DocumentFragment>;
         if (embedded && embedded.content) {
-            got = Promise.resolve(embedded.content.cloneNode(true));
+            got = Promise.resolve(embedded.content.cloneNode(true) as DocumentFragment);
         } else {
-            got = fetch(DOC[docKey].src, { cache: "no-cache", credentials: "same-origin" })
+            got = fetch((DOC[docKey] as DocInfo).src, { cache: "no-cache", credentials: "same-origin" })
                 .then(function (res) {
                     if (!res.ok) throw new Error("HTTP " + res.status);
                     return res.text();
@@ -260,53 +307,53 @@ export function runDocViewer(window: Window, document: Document): void {
                     return tpl.content;
                 });
         }
-        rec.promise = got.then(function (frag: Any) {
+        rec.promise = got.then(function (frag: DocumentFragment) {
             indexDoc(rec, frag);
             rec.status = "ready";
             return rec;
-        }, function (err: Any) {
+        }, function (err: unknown) {
             rec.status = "error";
             throw err;
         });
         return rec.promise;
     }
 
-    function indexDoc(rec: Any, frag: Any) {
+    function indexDoc(rec: DocRecord, frag: DocumentFragment) {
         rec.sections = [];
         rec.byKey = {};
         rec.anchors = {};
         let nodes = frag.querySelectorAll("section[data-key]");
         for (let i = 0; i < nodes.length; i++) {
-            let n = nodes[i];
-            let s = {
-                key: n.getAttribute("data-key"),
-                title: n.getAttribute("data-title") || n.getAttribute("data-key"),
+            let n = nodes[i] as Element; // i < length
+            let s: DocSection = {
+                key: n.getAttribute("data-key") as string, // section[data-key]
+                title: (n.getAttribute("data-title") || n.getAttribute("data-key")) as string,
                 group: n.getAttribute("data-group") || "",
                 node: n,
                 index: i,
-                raw: null,
-                lower: null
+                raw: null as unknown as string, // filled by sectionText
+                lower: null as unknown as string
             };
             rec.sections.push(s);
             rec.byKey[s.key] = s;
             rec.anchors[s.key.toLowerCase()] = { s: s, a: null };
-            (n.getAttribute("data-alias") || "").split(/[\s,]+/).forEach(function (a: Any) {
+            (n.getAttribute("data-alias") || "").split(/[\s,]+/).forEach(function (a: string) {
                 if (a) rec.anchors[a.toLowerCase()] = { s: s, a: null };
             });
             let marks = n.querySelectorAll("[data-anchor]");
             for (let j = 0; j < marks.length; j++) {
-                let a = marks[j].getAttribute("data-anchor");
+                let a = (marks[j] as Element).getAttribute("data-anchor"); // j < length
                 if (a && !rec.anchors[a.toLowerCase()]) rec.anchors[a.toLowerCase()] = { s: s, a: a };
             }
         }
     }
 
     // An entry's text, for searching - without the image-placeholder captions.
-    function sectionText(s: Any) {
+    function sectionText(s: DocSection) {
         if (s.raw === null) {
-            let copy = s.node.cloneNode(true);
+            let copy = s.node.cloneNode(true) as Element;
             let ph = copy.querySelectorAll(".fvd-fig--ph .fvd-ph");
-            for (let i = 0; i < ph.length; i++) ph[i].parentNode.removeChild(ph[i]);
+            for (let i = 0; i < ph.length; i++) (ph[i] as Element).parentNode!.removeChild(ph[i] as Element); // i < length; an element inside copy has a parent
             s.raw = (copy.textContent || "").replace(/\s+/g, " ").trim();
             s.lower = s.raw.toLowerCase();
         }
@@ -320,7 +367,7 @@ export function runDocViewer(window: Window, document: Document): void {
     ICON_LINK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.6 9.4l2.8-2.8M5.2 7.4L3.8 8.8a2.4 2.4 0 003.4 3.4l1.4-1.4M10.8 8.6l1.4-1.4a2.4 2.4 0 00-3.4-3.4L7.4 5.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
     EMBLEM = '<svg class="fvd-emblem" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5L27.7 9.25v13.5L16 29.5 4.3 22.75V9.25z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M16 9l6.1 3.5v7L16 23l-6.1-3.5v-7z" fill="currentColor" opacity=".28"/><circle cx="16" cy="16" r="2.1" fill="currentColor"/></svg>';
 
-    function build(asMode: string, host: HTMLElement) {
+    function build(asMode: DocMode, host: HTMLElement) {
         mode = asMode;
         let root = document.createElement("div");
         root.className = "fvd";
@@ -396,8 +443,8 @@ export function runDocViewer(window: Window, document: Document): void {
             copy: root.querySelector(".fvd-copylink"),
             content: root.querySelector(".fvd-content"),
             pager: root.querySelector(".fvd-pager")
-        };
-        if (mode === "page") ui.root.querySelector(".fvd-side-hint").textContent = "";
+        } as DocUi; // all in the markup just written
+        if (mode === "page") (ui.root.querySelector(".fvd-side-hint") as Element).textContent = "";
 
         root.addEventListener("click", onClick);
         root.addEventListener("keydown", onKey);
@@ -420,25 +467,25 @@ export function runDocViewer(window: Window, document: Document): void {
 
     /* ══ Input ═══════════════════════════════════════════════════════════════════════════════ */
 
-    function onClick(e: Any) {
-        let t = e.target;
-        let el: Any;
+    function onClick(e: MouseEvent) {
+        let t = e.target as Element;
+        let el: Element | null;
 
         if ((el = t.closest("[data-fvd-close]"))) return close(false);
         if ((el = t.closest("[data-fvd-drawer]"))) return toggleDrawer();
 
         if ((el = t.closest(".fvd-tab"))) {
-            if (el.getAttribute("data-doc") !== cur.doc) go(el.getAttribute("data-doc"), null, { resume: true });
+            if (el.getAttribute("data-doc") !== cur.doc) go(el.getAttribute("data-doc") as string, null, { resume: true });
             return;
         }
         if ((el = t.closest(".fvd-toc-grouphead"))) return toggleGroup(el);
         if ((el = t.closest(".fvd-toc-sub"))) {
-            scrollToSub(+el.getAttribute("data-sub"));
+            scrollToSub(+(el.getAttribute("data-sub") as string));
             closeDrawer();
             return;
         }
         if ((el = t.closest(".fvd-toc-item"))) return go(cur.doc, el.getAttribute("data-key"), {});
-        if ((el = t.closest(".fvd-result"))) return go(el.getAttribute("data-doc"), el.getAttribute("data-key"), { hit: true });
+        if ((el = t.closest(".fvd-result"))) return go(el.getAttribute("data-doc") as string, el.getAttribute("data-key"), { hit: true });
         if ((el = t.closest(".fvd-pager-btn"))) return go(cur.doc, el.getAttribute("data-key"), {});
         if ((el = t.closest(".fvd-copylink"))) return copyLink();
         if ((el = t.closest("[data-fvd-retry]"))) {
@@ -448,7 +495,7 @@ export function runDocViewer(window: Window, document: Document): void {
         }
 
         if ((el = t.closest(".fvd-content a[href]"))) {
-            let href = el.getAttribute("href");
+            let href = el.getAttribute("href") as string; // a[href]
             if (href.charAt(0) === "#") {
                 e.preventDefault();
                 return go(cur.doc, decodeHash(href), {});
@@ -461,7 +508,7 @@ export function runDocViewer(window: Window, document: Document): void {
         }
     }
 
-    function onKey(e: Any) {
+    function onKey(e: KeyboardEvent) {
         if (e.key === "Escape") {
             if (ui.root.classList.contains("is-toc-open")) {
                 closeDrawer();
@@ -476,11 +523,11 @@ export function runDocViewer(window: Window, document: Document): void {
             }
         } else if (e.key === "Tab" && mode === "overlay") {
             trapTab(e);
-        } else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && e.target.closest &&
-            e.target.closest(".fvd-toc, .fvd-results")) {
+        } else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && (e.target as Element).closest &&
+            (e.target as Element).closest(".fvd-toc, .fvd-results")) {
             moveInList(e);
         } else if (e.key === "ArrowDown" && e.target === ui.search) {
-            let first = ui.root.querySelector(ui.results.hidden ? ".fvd-toc-item" : ".fvd-result");
+            let first = ui.root.querySelector<HTMLElement>(ui.results.hidden ? ".fvd-toc-item" : ".fvd-result");
             if (first) {
                 first.focus();
                 e.preventDefault();
@@ -491,8 +538,8 @@ export function runDocViewer(window: Window, document: Document): void {
 
     // While open, focus can still sit outside the window (on <body>, say, after a click on the
     // scrim) - such keys are dropped here, and Escape still closes.
-    function onWindowKey(e: Any) {
-        if (!isOpen || ui.root.contains(e.target)) return;
+    function onWindowKey(e: KeyboardEvent) {
+        if (!isOpen || ui.root.contains(e.target as Node | null)) return;
         e.stopPropagation();
         if (e.type === "keydown" && e.key === "Escape") {
             e.preventDefault();
@@ -500,11 +547,11 @@ export function runDocViewer(window: Window, document: Document): void {
         }
     }
 
-    function trapTab(e: Any) {
+    function trapTab(e: KeyboardEvent) {
         let f = focusables();
         if (!f.length) return;
-        let first = f[0];
-        let lastEl = f[f.length - 1];
+        let first = f[0] as HTMLElement; // non-empty
+        let lastEl = f[f.length - 1] as HTMLElement;
         let active = document.activeElement;
         if (e.shiftKey && (active === first || active === ui.panel)) {
             lastEl.focus();
@@ -516,20 +563,20 @@ export function runDocViewer(window: Window, document: Document): void {
     }
 
     function focusables() {
-        let all = ui.panel.querySelectorAll('a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])');
-        let out: Any[] = [];
+        let all = ui.panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])');
+        let out: HTMLElement[] = [];
         for (let i = 0; i < all.length; i++) {
-            let n = all[i];
+            let n = all[i] as HTMLElement; // i < length
             if (n.offsetParent !== null && getComputedStyle(n).visibility !== "hidden") out.push(n);
         }
         return out;
     }
 
-    function moveInList(e: Any) {
-        let list = e.target.closest(".fvd-toc, .fvd-results");
-        let items: Any[] = ([] as Any[]).slice.call(list.querySelectorAll(".fvd-toc-grouphead, .fvd-toc-item, .fvd-toc-sub, .fvd-result"))
-            .filter(function (n: Any) { return n.offsetParent !== null; });
-        let i = items.indexOf(document.activeElement);
+    function moveInList(e: KeyboardEvent) {
+        let list = (e.target as Element).closest(".fvd-toc, .fvd-results") as Element; // checked by onKey
+        let items: HTMLElement[] = ([] as HTMLElement[]).slice.call(list.querySelectorAll<HTMLElement>(".fvd-toc-grouphead, .fvd-toc-item, .fvd-toc-sub, .fvd-result") as unknown as HTMLElement[])
+            .filter(function (n: HTMLElement) { return n.offsetParent !== null; });
+        let i = items.indexOf(document.activeElement as HTMLElement);
         if (i < 0) return;
         let next = items[i + (e.key === "ArrowDown" ? 1 : -1)];
         if (next) {
@@ -545,7 +592,7 @@ export function runDocViewer(window: Window, document: Document): void {
 
     /* Show an entry: go("faq", "ladder"), or go("faq", null, {resume: true}) for where the reader
        last was. opts.hit scrolls to the first search match. */
-    function go(docKey: Any, anchor: Any, opts: Any) {
+    function go(docKey: string, anchor: string | null, opts: DocGoOpts) {
         opts = opts || {};
         let token = ++navToken;
         let docChanged = docKey !== cur.doc;
@@ -556,11 +603,11 @@ export function runDocViewer(window: Window, document: Document): void {
             ui.toc.innerHTML = "";
             renderStatus("loading");
         }
-        loadDoc(docKey).then(function (rec: Any) {
+        loadDoc(docKey).then(function (rec: DocRecord) {
             if (token !== navToken) return;
-            let hit = anchor ? rec.anchors[String(anchor).toLowerCase()] : null;
-            if (!hit && opts.resume && rec.byKey[last[docKey]]) hit = { s: rec.byKey[last[docKey]], a: null };
-            if (!hit) hit = { s: rec.sections[0], a: null };
+            let hit: DocAnchor | undefined | null = anchor ? rec.anchors[String(anchor).toLowerCase()] : null;
+            if (!hit && opts.resume && rec.byKey[last[docKey]]) hit = { s: rec.byKey[last[docKey]] as DocSection, a: null }; // checked just before
+            if (!hit) hit = { s: rec.sections[0] as DocSection, a: null }; // TYPE-ODDITY: undefined for an empty document, checked next
             if (!hit.s) return renderStatus("empty");
             if (docChanged || !ui.toc.firstChild) renderToc(rec);
             renderEntry(rec, hit.s, hit.a, opts);
@@ -569,14 +616,14 @@ export function runDocViewer(window: Window, document: Document): void {
         });
     }
 
-    function paintDoc(docKey: Any) {
-        let d = DOC[docKey];
+    function paintDoc(docKey: string) {
+        let d = DOC[docKey] as DocInfo; // a checked key
         ui.docTitle.textContent = d.heading;
         for (let i = 0; i < ui.tabs.length; i++) {
-            let on = ui.tabs[i].getAttribute("data-doc") === docKey;
-            ui.tabs[i].setAttribute("aria-selected", on ? "true" : "false");
-            ui.tabs[i].classList.toggle("is-active", on);
-            ui.tabs[i].tabIndex = on ? 0 : -1;
+            let on = (ui.tabs[i] as HTMLElement).getAttribute("data-doc") === docKey; // i < length
+            (ui.tabs[i] as HTMLElement).setAttribute("aria-selected", on ? "true" : "false");
+            (ui.tabs[i] as HTMLElement).classList.toggle("is-active", on);
+            (ui.tabs[i] as HTMLElement).tabIndex = on ? 0 : -1;
         }
         let active = ui.root.querySelector(".fvd-tab.is-active");
         if (active && active.scrollIntoView) active.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -584,7 +631,7 @@ export function runDocViewer(window: Window, document: Document): void {
     }
 
     function renderStatus(what: string) {
-        ui.crumbs.textContent = DOC[cur.doc].title;
+        ui.crumbs.textContent = (DOC[cur.doc] as DocInfo).title;
         ui.index.textContent = "";
         ui.copy.hidden = true;
         ui.pager.innerHTML = "";
@@ -596,20 +643,20 @@ export function runDocViewer(window: Window, document: Document): void {
             ui.title.textContent = "Signal lost";
             ui.content.innerHTML = '<p class="fvd-status fvd-status--error">This document could not be loaded.</p>' +
                 '<p><button type="button" class="fvd-btn" data-fvd-retry>Try again</button> ' +
-                '<a class="fvd-btn fvd-btn--ghost" target="_blank" rel="noopener" href="' + DOC[cur.doc].page + '">Open it as a page</a></p>';
+                '<a class="fvd-btn fvd-btn--ghost" target="_blank" rel="noopener" href="' + (DOC[cur.doc] as DocInfo).page + '">Open it as a page</a></p>';
         } else {
             ui.title.textContent = "No entries";
             ui.content.innerHTML = "";
         }
     }
 
-    function renderToc(rec: Any) {
+    function renderToc(rec: DocRecord) {
         let html = "";
-        let group: Any = null;
+        let group: string | null = null;
         let fold = collapsed[cur.doc] || {};
-        let counts: Any = {};
-        rec.sections.forEach(function (s: Any) { counts[s.group] = (counts[s.group] || 0) + 1; });
-        rec.sections.forEach(function (s: Any, i: Any) {
+        let counts: Record<string, number> = {};
+        rec.sections.forEach(function (s: DocSection) { counts[s.group] = (counts[s.group] || 0) + 1; });
+        rec.sections.forEach(function (s: DocSection, i: number) {
             if (s.group !== group) {
                 if (group !== null) html += "</ol></div>";
                 group = s.group;
@@ -633,21 +680,21 @@ export function runDocViewer(window: Window, document: Document): void {
         ui.count.textContent = n + " " + (n === 1 ? one : many);
     }
 
-    function toggleGroup(head: Any) {
-        let box = head.parentNode;
+    function toggleGroup(head: Element) {
+        let box = head.parentNode as Element; // the group box
         let shut = !box.classList.contains("is-collapsed");
         box.classList.toggle("is-collapsed", shut);
         head.setAttribute("aria-expanded", String(!shut));
         let fold = collapsed[cur.doc] = collapsed[cur.doc] || {};
-        fold[box.getAttribute("data-group")] = shut;
+        fold[box.getAttribute("data-group") as string] = shut; // every group box has one
     }
 
-    function renderEntry(rec: Any, s: Any, anchor: Any, opts: Any) {
+    function renderEntry(rec: DocRecord, s: DocSection, anchor: string | null, opts: DocGoOpts) {
         cur.key = s.key;
         last[cur.doc] = s.key;
         writeLast();
 
-        let d = DOC[cur.doc];
+        let d = DOC[cur.doc] as DocInfo;
         ui.crumbs.innerHTML = esc(d.title) + (s.group ? ' <b>//</b> ' + esc(s.group) : "");
         ui.title.textContent = s.title;
         ui.index.textContent = "Entry " + pad(s.index + 1) + " / " + pad(rec.sections.length);
@@ -657,7 +704,7 @@ export function runDocViewer(window: Window, document: Document): void {
         ui.copy.classList.remove("is-done");
 
         // The entry itself: a clone of the inert original, dressed for display.
-        let copy = s.node.cloneNode(true);
+        let copy = s.node.cloneNode(true) as Element;
         let frag = document.createDocumentFragment();
         while (copy.firstChild) frag.appendChild(copy.firstChild);
         ui.content.textContent = "";
@@ -692,16 +739,16 @@ export function runDocViewer(window: Window, document: Document): void {
     }
 
     // Display-only touches on a freshly cloned entry.
-    function dress(box: Any) {
-        let i, n;
+    function dress(box: HTMLElement) {
+        let i, n: Element;
         let figs = box.querySelectorAll(".fvd-fig--ph");
         for (i = 0; i < figs.length; i++) {
-            n = figs[i];
+            n = figs[i] as Element; // i < length
             if (!SHOW_IMAGE_PLACEHOLDERS) {
-                n.parentNode.removeChild(n);
+                (n.parentNode as Node).removeChild(n);
                 continue;
             }
-            let ph = n.querySelector(".fvd-ph");
+            let ph = n.querySelector<HTMLElement>(".fvd-ph");
             if (ph && !ph.querySelector(".fvd-ph-tag")) {
                 let tag = document.createElement("span");
                 tag.className = "fvd-ph-tag";
@@ -719,39 +766,39 @@ export function runDocViewer(window: Window, document: Document): void {
         }
         let tables = box.querySelectorAll("table");
         for (i = 0; i < tables.length; i++) {
-            n = tables[i];
-            if (n.parentNode.classList && n.parentNode.classList.contains("fvd-table-wrap")) continue;
+            n = tables[i] as Element; // i < length
+            if ((n.parentNode as Element).classList && (n.parentNode as Element).classList.contains("fvd-table-wrap")) continue;
             let wrap = document.createElement("div");
             wrap.className = "fvd-table-wrap";
-            n.parentNode.insertBefore(wrap, n);
+            (n.parentNode as Node).insertBefore(wrap, n);
             wrap.appendChild(n);
         }
-        let links = box.querySelectorAll('a[href^="http"]');
+        let links = box.querySelectorAll<HTMLAnchorElement>('a[href^="http"]');
         for (i = 0; i < links.length; i++) {
-            links[i].target = "_blank";
-            links[i].rel = "noopener noreferrer";
+            (links[i] as HTMLAnchorElement).target = "_blank"; // i < length
+            (links[i] as HTMLAnchorElement).rel = "noopener noreferrer";
         }
         let imgs = box.querySelectorAll("img");
         for (i = 0; i < imgs.length; i++) {
-            if (!imgs[i].hasAttribute("loading")) imgs[i].setAttribute("loading", "lazy");
-            imgs[i].setAttribute("decoding", "async");
+            if (!(imgs[i] as HTMLImageElement).hasAttribute("loading")) (imgs[i] as HTMLImageElement).setAttribute("loading", "lazy"); // i < length
+            (imgs[i] as HTMLImageElement).setAttribute("decoding", "async");
         }
     }
 
     /* The open entry in the list: highlighted, its group unfolded, its sub-headings listed under
        it (the h3s of the entry - the second level of the old tables of contents). */
-    function markToc(s: Any) {
+    function markToc(s: DocSection) {
         let old = ui.toc.querySelectorAll(".fvd-toc-item.is-active, .fvd-toc-subs");
         for (let i = 0; i < old.length; i++) {
-            if (old[i].classList.contains("fvd-toc-subs")) old[i].parentNode.removeChild(old[i]);
+            if ((old[i] as Element).classList.contains("fvd-toc-subs")) ((old[i] as Element).parentNode as Node).removeChild(old[i] as Element); // i < length
             else {
-                old[i].classList.remove("is-active");
-                old[i].removeAttribute("aria-current");
+                (old[i] as Element).classList.remove("is-active");
+                (old[i] as Element).removeAttribute("aria-current");
             }
         }
         let entry = ui.toc.querySelector('.fvd-toc-entry[data-key="' + cssEscape(s.key) + '"]');
         if (!entry) return;
-        let btn = entry.querySelector(".fvd-toc-item");
+        let btn = entry.querySelector(".fvd-toc-item") as Element; // every entry has its button
         btn.classList.add("is-active");
         btn.setAttribute("aria-current", "true");
         let group = entry.closest(".fvd-toc-group");
@@ -763,7 +810,7 @@ export function runDocViewer(window: Window, document: Document): void {
         if (heads.length > 1) {
             let html = '<ol class="fvd-toc-subs">';
             for (let j = 0; j < heads.length; j++) {
-                html += '<li><button type="button" class="fvd-toc-sub" data-sub="' + j + '">' + esc(heads[j].textContent.replace(/\s+/g, " ").trim()) + '</button></li>';
+                html += '<li><button type="button" class="fvd-toc-sub" data-sub="' + j + '">' + esc((heads[j] as HTMLHeadingElement).textContent.replace(/\s+/g, " ").trim()) + '</button></li>';
             }
             entry.insertAdjacentHTML("beforeend", html + "</ol>");
         }
@@ -775,7 +822,7 @@ export function runDocViewer(window: Window, document: Document): void {
         if (h) scrollToEl(h);
     }
 
-    function scrollToEl(el: Any, centre?: boolean) {
+    function scrollToEl(el: Element | null, centre?: boolean) {
         if (!el) return;
         let box = ui.scroll.getBoundingClientRect();
         let r = el.getBoundingClientRect();
@@ -793,14 +840,14 @@ export function runDocViewer(window: Window, document: Document): void {
         let line = ui.scroll.getBoundingClientRect().top + 90;
         let at = -1;
         for (let i = 0; i < heads.length; i++) {
-            if (heads[i].getBoundingClientRect().top <= line) at = i;
+            if ((heads[i] as HTMLHeadingElement).getBoundingClientRect().top <= line) at = i; // i < length
             else break;
         }
         if (ui.scroll.scrollTop + ui.scroll.clientHeight >= ui.scroll.scrollHeight - 4 && heads.length) at = heads.length - 1;
-        for (let j = 0; j < subs.length; j++) subs[j].classList.toggle("is-current", j === at);
+        for (let j = 0; j < subs.length; j++) (subs[j] as Element).classList.toggle("is-current", j === at); // j < length
     }
 
-    function keepInView(scroller: Any, el: Any) {
+    function keepInView(scroller: HTMLElement, el: Element) {
         let a = scroller.getBoundingClientRect();
         let b = el.getBoundingClientRect();
         if (b.top < a.top + 8 || b.bottom > a.bottom - 8) {
@@ -809,14 +856,14 @@ export function runDocViewer(window: Window, document: Document): void {
     }
 
     function copyLink() {
-        let url = new URL(DOC[cur.doc].page + "#" + encodeURIComponent(cur.key), location.href).href;
+        let url = new URL((DOC[cur.doc] as DocInfo).page + "#" + encodeURIComponent(cur.key as string), location.href).href; // the button shows only with an entry open
         let done = function () {
             ui.copy.classList.add("is-done");
-            ui.copy.querySelector("span").textContent = "Copied";
+            (ui.copy.querySelector("span") as HTMLSpanElement).textContent = "Copied";
             setTimeout(function () {
                 if (!ui) return;
                 ui.copy.classList.remove("is-done");
-                ui.copy.querySelector("span").textContent = "Copy link";
+                (ui.copy.querySelector("span") as HTMLSpanElement).textContent = "Copy link";
             }, 1600);
         };
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -875,13 +922,13 @@ export function runDocViewer(window: Window, document: Document): void {
         order.forEach(function (docKey) {
             let rec = docs[docKey];
             if (!rec || rec.status !== "ready") return;
-            let found: Any[] = [];
-            rec.sections.forEach(function (s: Any) {
+            let found: { s: DocSection; score: number }[] = [];
+            rec.sections.forEach(function (s: DocSection) {
                 sectionText(s);
                 let title = s.title.toLowerCase();
                 let score = 0;
                 for (let i = 0; i < terms.length; i++) {
-                    let inTitle = title.indexOf(terms[i]) >= 0;
+                    let inTitle = title.indexOf(terms[i] as string) >= 0; // i < length
                     let n = count(s.lower, terms[i] as string); // i < length
                     if (!inTitle && !n) return; // every term must appear
                     score += (inTitle ? 50 : 0) + Math.min(n, 25);
@@ -891,7 +938,7 @@ export function runDocViewer(window: Window, document: Document): void {
             if (!found.length) return;
             found.sort(function (a, b) { return b.score - a.score || a.s.index - b.s.index; });
             total += found.length;
-            html += '<div class="fvd-results-doc"><span>' + esc(DOC[docKey].title) + '</span><span class="fvd-toc-count">' + found.length + '</span></div>';
+            html += '<div class="fvd-results-doc"><span>' + esc((DOC[docKey] as DocInfo).title) + '</span><span class="fvd-toc-count">' + found.length + '</span></div>';
             found.slice(0, 40).forEach(function (f) {
                 html += '<button type="button" class="fvd-result" data-doc="' + docKey + '" data-key="' + esc(f.s.key) + '">' +
                     '<span class="fvd-result-title">' + marked(f.s.title, terms) + '</span>' +
@@ -912,9 +959,9 @@ export function runDocViewer(window: Window, document: Document): void {
         return n;
     }
 
-    function snippet(s: Any, terms: string[]) {
+    function snippet(s: DocSection, terms: string[]) {
         let at = -1;
-        for (let i = 0; i < terms.length && at < 0; i++) at = s.lower.indexOf(terms[i]);
+        for (let i = 0; i < terms.length && at < 0; i++) at = s.lower.indexOf(terms[i] as string); // i < length
         if (at < 0) return esc(s.raw.slice(0, 110)) + (s.raw.length > 110 ? "&hellip;" : "");
         let from = Math.max(0, at - 45);
         let to = Math.min(s.raw.length, at + 85);
@@ -946,26 +993,26 @@ export function runDocViewer(window: Window, document: Document): void {
     }
 
     // Wrap the search terms in the shown entry; returns how many were found.
-    function highlight(box: Any, q: string) {
+    function highlight(box: HTMLElement, q: string) {
         clearHighlight(box);
         let rx = termsRx(q.split(" "));
         let walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, {
             acceptNode: function (n) {
                 if (!n.nodeValue!.trim()) return NodeFilter.FILTER_REJECT;
-                return (n.parentNode as Any).closest(".fvd-ph, mark") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+                return (n.parentNode as Element).closest(".fvd-ph, mark") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
             }
         });
-        let nodes: Any[] = [];
-        while (walker.nextNode()) nodes.push(walker.currentNode);
+        let nodes: Text[] = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode as Text); // SHOW_TEXT
         let hits = 0;
         nodes.forEach(function (node) {
-            let text = node.nodeValue;
+            let text = node.nodeValue as string; // a text node
             rx.lastIndex = 0;
             if (!rx.test(text)) return;
             rx.lastIndex = 0;
             let frag = document.createDocumentFragment();
             let at = 0;
-            let m: Any;
+            let m: RegExpExecArray | null;
             while ((m = rx.exec(text))) {
                 if (m.index > at) frag.appendChild(document.createTextNode(text.slice(at, m.index)));
                 let mark = document.createElement("mark");
@@ -976,17 +1023,17 @@ export function runDocViewer(window: Window, document: Document): void {
                 at = m.index + m[0].length;
             }
             if (at < text.length) frag.appendChild(document.createTextNode(text.slice(at)));
-            node.parentNode.replaceChild(frag, node);
+            (node.parentNode as Node).replaceChild(frag, node);
         });
         return hits;
     }
 
-    function clearHighlight(box: Any) {
+    function clearHighlight(box: HTMLElement) {
         let marks = box.querySelectorAll("mark.fvd-hit");
         for (let i = 0; i < marks.length; i++) {
-            let m = marks[i];
-            let parent = m.parentNode;
-            parent.replaceChild(document.createTextNode(m.textContent), m);
+            let m = marks[i] as Element; // i < length
+            let parent = m.parentNode as Node;
+            parent.replaceChild(document.createTextNode(m.textContent as string), m);
             parent.normalize();
         }
     }
