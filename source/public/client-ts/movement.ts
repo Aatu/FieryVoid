@@ -15,6 +15,11 @@ import type { ShipSystem, Weapon } from './model/shipSystem';
 import type { MovementEntry } from './types/entries';
 import { getLastMove, getMoves, getMovesNewestFirst, getPreviousMove, getRotationMove, getSystemArray, getSystemAt, getThrust, valuesOf } from './model/accessors';
 
+/** The movement UI's officer icons' states (UI/shipMovement.ts keys their labels by them). */
+export type GravRotateState = 'ready' | 'done';
+export type ChargeState = 'off' | 'picking' | 'on' | 'locked';
+export type RedlineState = 'ready' | 'on' | 'locked' | 'cooling';
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 type ThrustArray = MovementEntry["requiredThrust"]; // thrust per direction: [any, retro, main, port, stbd]
@@ -1614,7 +1619,7 @@ export function createShipMovement() {
     },
 
     //What the Rotate icon shows: null (none), 'ready' (a click rolls the die) or 'done' (rotated this turn - its label says the die).
-    getGravRotateState: function getGravRotateState(ship: Ship) {
+    getGravRotateState: function getGravRotateState(ship: Ship): GravRotateState | null {
         if (!ship || window.gamedata.gamephase != 2) return null;
         if (window.shipManager.movement.getGravRotateRow(ship)) return 'done';
         return window.shipManager.movement.canGravRotate(ship) ? 'ready' : null;
@@ -1677,7 +1682,7 @@ export function createShipMovement() {
 
     /* What the Charge icon shows: null (none), 'off' (may charge), 'picking' (click an enemy unit), 'on' (charging - Cancel or the icon takes it
        back while it is the last row) or 'locked' (charging, the run begun). */
-    getChargeState: function getChargeState(ship: Ship) {
+    getChargeState: function getChargeState(ship: Ship): ChargeState | null {
         if (!ship || window.gamedata.gamephase != 2) return null;
         if (window.shipManager.movement.getChargeRow(ship)) return window.shipManager.movement.hasSteppedThisTurn(ship) ? 'locked' : 'on';
         if (!window.shipManager.movement.canCharge(ship)) {
@@ -1856,7 +1861,7 @@ export function createShipMovement() {
 
     /* What the Redline icon shows: null (none), 'ready' (may burn - its first order), 'on' (burning: the icon or Cancel takes it back while it is
        the last row), 'locked' (burning, moves plotted after it) or 'cooling' (burned last turn: straight ahead this turn - the owner's only). */
-    getRedlineState: function getRedlineState(ship: Ship) {
+    getRedlineState: function getRedlineState(ship: Ship): RedlineState | null {
         if (!ship || !ship.flight || window.gamedata.gamephase != 2) return null;
         let row = window.shipManager.movement.getRedlineRow(ship);
         if (row) return getLastMove(ship) === row ? 'on' : 'locked';

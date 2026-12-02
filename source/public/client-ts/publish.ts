@@ -104,7 +104,7 @@ import { createEmStorm } from './emStorm';
 import { createAjaxInterface, registerAjaxInterfaceBootstrap } from './ajaxInterface';
 import { createShipMovementCallbacks, type ShipMovementCallbacksConstructor } from './ShipMovementCallbacks';
 import { createMoveLock } from './moveLock';
-import { createUI } from './UI/shipMovement';
+import { createUI, type ShipMovementUI } from './UI/shipMovement';
 import { createSelectFromShips, type HexPickerConstructor } from './UI/SelectFromShips';
 import { createVortexFacing } from './UI/vortexFacing';
 import { createGateSignal } from './UI/gateSignal';
@@ -333,9 +333,15 @@ declare global {
         integratedFighterCarrierAdjust: typeof integratedFighterCarrierAdjust;
         isFullyReabsorbedIntegratedFlight: typeof isFullyReabsorbedIntegratedFlight;
         activeFlightValue: typeof activeFlightValue;
-        // UI/shipMovement.js creates it; the still-legacy vortexFacing.js and gateSignal.js add to it.
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        UI: any;
+        // UI/shipMovement.js creates it; vortexFacing.js and gateSignal.js add to it.
+        UI: {
+            shipMovement: ShipMovementUI;
+            // provisional: vortexFacing and gateSignal not typed yet (added after shipMovement, hence optional)
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            vortexFacing?: any;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            gateSignal?: any;
+        };
         declarations: ReturnType<typeof createDeclarations>;
         fighterMissions: ReturnType<typeof createFighterMissions>;
         // Batch 30.

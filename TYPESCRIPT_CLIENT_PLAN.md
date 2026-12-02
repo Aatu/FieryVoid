@@ -340,6 +340,8 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 **Types holes 15 (2026-12-02):** ShipIcon typed (Ship/ids, webglSprite/ShipEWSprite/ShipSelectedSprite/ShipIniOrderSprite handles, ArcBounds/CircularArcOptions/DeclaredAreaSpec/ResolvedDeclaredArea, movement and section params); annotations only, dist JS byte-identical; Any 4,644 -> 4,482, ShipIcon.ts 184 -> 22.
 **Types holes 16 (2026-12-02):** SelectFromShips (the hex picker) typed (HexPicker fields and methods, row/badge/item/group/model/action types, HTMLElement `this` in jQuery callbacks), BoardPayload.dock and PhaseStrategy.selectFromShips de-provisioned; annotations only, dist JS byte-identical; Any 4,482 -> 4,340, SelectFromShips.ts 149 -> 14.
 
+**Types holes 17 (2026-12-02):** UI/shipMovement (the movement-order icons) typed: a `ShipMovementUI` interface (settings, element handles, click handlers, draw helpers), `window.UI.shipMovement` typed through it, the officer icons' state getters given literal return types; annotations only, dist JS byte-identical; Any 4,351 -> 4,252, shipMovement.ts 103 -> 4.
+
 **Stop rule retired (2026-12-02, user):** the "-100 `Any` per session" stop rule applied only to the earlier Phase 2 sweeps; types work is now chosen by game domain and F12 navigability, not by count.
 
 **Open next (not started; needs the user's pick):** real `this`/`json` types on the class methods (the `this: Any` / `declare X: Any` left by batches 1-13); whether to accept the key-order or own-constructor deviation and make the three remaining functions classes; removing the static-inheritance deviation (only if a reader ever appears).

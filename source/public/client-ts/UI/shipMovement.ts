@@ -6,8 +6,171 @@ import { legacyBareGlobal } from '../legacyCompat';
 import type { Point } from '../types/geometry';
 import type { Ship } from '../model/ship';
 import { getLastMove } from '../model/accessors';
+import type { ShipMovementCallbacks } from '../ShipMovementCallbacks';
+import type { ChargeState, GravRotateState, RedlineState } from '../movement';
+import type { MinesweepModeState } from '../mineSweep';
+import type { WarLeaderState } from '../officers';
 
-export function createUI() {
+type El = JQuery<HTMLElement>;
+
+/** drawUIElement's `after`: draws over the finished art (the Charge / War Leader crosshair). */
+export type ArtOverlay = (canvas: CanvasRenderingContext2D, box: number) => void;
+
+/** window.UI.shipMovement: the movement-order icons around the selected ship (thrust, turn, slip, pivot,
+    roll, jink, ...). The element handles are found by initMoveUI and callbackHandler is set by
+    drawShipMovementUI; until then they are null or absent (TYPE-ODDITY: typed as always there, read
+    unguarded once the UI has been drawn). */
+/** What createUI's literal holds: the same members, any of them still missing or null. */
+type ShipMovementUIInit = { [K in keyof ShipMovementUI]?: ShipMovementUI[K] | null };
+
+export interface ShipMovementUI {
+    extendedTurnColour: string;
+    extendedTurnOpacity: number;
+    minesweepIcon: string;
+    minesweepOffOpacity: number;
+    minesweepGlowColour: string;
+    minesweepUnavailableOpacity: number;
+    minesweepGap: number;
+    chargeIcon: string;
+    chargeColour: string;
+    chargeOffOpacity: number;
+    chargeGlowColour: string;
+    chargeReticleColour: string;
+    chargeTargetOpacity: number;
+    chargeLockedOpacity: number;
+    warLeaderIcon: string;
+    warLeaderDistance: number;
+    warLeaderColour: string;
+    warLeaderWrathColour: string;
+    warLeaderGloryColour: string;
+    warLeaderOffOpacity: number;
+    warLeaderGlowColour: string;
+    warLeaderTargetOpacity: number;
+    gravRotateIcon: string;
+    gravRotateReadyOpacity: number;
+    gravRotateGlowColour: string;
+    redlineIcon: string;
+    redlineFlightDistance: number;
+    redlineReadyOpacity: number;
+    redlineGlowColour: string;
+    redlineCoolingOpacity: number;
+    redlineCoolingFilter: string;
+    redlinePivotColour: string;
+
+    iniated: boolean;
+    lastUITime: number | null;
+    currentPosition: Point | null;
+    currentHeading: number | null;
+    callbackHandler: ShipMovementCallbacks; // set by drawShipMovementUI
+
+    // initMoveUI's element handles (#shipMovementUI and its icons)
+    uiElement: El;
+    moveElement: El;
+    speedElement: El;
+    turnleftElement: El;
+    turnrightElement: El;
+    extendTurnLeftElement: El;
+    extendTurnRightElement: El;
+    completeExtendTurnLeftElement: El;
+    completeExtendTurnRightElement: El;
+    graviticTurnLeftElement: El;
+    graviticTurnRightElement: El;
+    turnIntoPivotLeftElement: El;
+    turnIntoPivotRightElement: El;
+    slipleftElement: El;
+    sliprightElement: El;
+    pivotleftElement: El;
+    pivotLeftActiveElement: El;
+    pivotrightElement: El;
+    pivotRightActiveElement: El;
+    rotateleftElement: El;
+    rotaterightElement: El;
+    rollElement: El;
+    emergencyrollElement: El;
+    rollActiveElement: El;
+    jinkElement: El;
+    jinkvalueElement: El;
+    evadeElement: El;
+    accElement: El;
+    deaccElement: El;
+    morejinkElement: El;
+    lessjinkElement: El;
+    cancelElement: El;
+    detachElement: El;
+    minesweepElement: El;
+    halfphaseElement: El;
+    chargeElement: El;
+    warLeaderElement: El;
+    gravRotateElement: El;
+    redlineElement: El;
+    contractionElement: El;
+    morecontractionElement: El;
+    lesscontractionElement: El;
+    contractionvalueElement: El;
+
+    initMoveUI(): void;
+    checkUITimeout(): boolean;
+    eventmask(e: JQuery.TriggeredEvent & { handled?: boolean }): void;
+    // The icons' click handlers (a few return false to drop a tap's second event)
+    cancelCallback(e: JQuery.TriggeredEvent): void;
+    detachCallback(e: JQuery.TriggeredEvent): void;
+    minesweepCallback(e: JQuery.TriggeredEvent): false | void;
+    morejinkCallback(e: JQuery.TriggeredEvent): void;
+    lessjinkCallback(e: JQuery.TriggeredEvent): void;
+    evadeCallback(e: JQuery.TriggeredEvent): void;
+    halfphaseCallback(e: JQuery.TriggeredEvent): void;
+    chargeCallback(e: JQuery.TriggeredEvent): false | void;
+    warLeaderCallback(e: JQuery.TriggeredEvent): false | void;
+    gravRotateCallback(e: JQuery.TriggeredEvent): false | void;
+    redlineCallback(e: JQuery.TriggeredEvent): false | void;
+    morecontractionCallback(e: JQuery.TriggeredEvent): void;
+    lesscontractionCallback(e: JQuery.TriggeredEvent): void;
+    accelCallback(e: JQuery.TriggeredEvent): void;
+    deaccCallback(e: JQuery.TriggeredEvent): void;
+    rollCallback(e: JQuery.TriggeredEvent): void;
+    emergencyrollCallback(e: JQuery.TriggeredEvent): void;
+    pivotrightCallback(e: JQuery.TriggeredEvent): void;
+    pivotleftCallback(e: JQuery.TriggeredEvent): void;
+    pivotCallback(e: JQuery.TriggeredEvent, right: boolean): void;
+    rotateleftCallback(e: JQuery.TriggeredEvent): void;
+    rotaterightCallback(e: JQuery.TriggeredEvent): void;
+    rotateCallback(e: JQuery.TriggeredEvent, right: boolean): void;
+    sliprightCallback(e: JQuery.TriggeredEvent): void;
+    slipleftCallback(e: JQuery.TriggeredEvent): void;
+    slipCallback(e: JQuery.TriggeredEvent, right: boolean): void;
+    turnrightCallback(e: JQuery.TriggeredEvent): void;
+    turnleftCallback(e: JQuery.TriggeredEvent): void;
+    turnCallback(e: JQuery.TriggeredEvent, right: boolean): void;
+    extendTurnRightCallback(e: JQuery.TriggeredEvent): void;
+    extendTurnLeftCallback(e: JQuery.TriggeredEvent): void;
+    completeExtendTurnCallback(e: JQuery.TriggeredEvent): void;
+    moveCallback(e: JQuery.TriggeredEvent): void;
+    turnIntoPivotLeftCallback(e: JQuery.TriggeredEvent): void;
+    turnIntoPivotRightCallback(e: JQuery.TriggeredEvent): void;
+    graviticTurnRightCallback(e: JQuery.TriggeredEvent): void;
+    graviticTurnLeftCallback(e: JQuery.TriggeredEvent): void;
+    graviticTurnCallback(e: JQuery.TriggeredEvent, right: boolean): void;
+
+    /** Draws the icons for `ship`; false when a confirm dialog is open in the Movement phase (or the Firing phase, for a flight). */
+    drawShipMovementUI(ship: Ship, callbackHandler: ShipMovementCallbacks): boolean;
+    drawExtendedTurnIcons(ship: Ship, right: boolean, completeSide: boolean | null, pos: Point, s: number, dis: number, angle: number, shipHeading: number): void;
+    // The draw...Icon helpers return whether the icon was drawn
+    drawMinesweepIcon(ship: Ship, pos: Point, dis: number, angle: number): boolean;
+    drawChargeIcon(ship: Ship, pos: Point, angle: number): boolean;
+    drawWarLeaderIcon(ship: Ship, pos: Point, angle: number): boolean;
+    drawGravRotateIcon(ship: Ship, pos: Point, angle: number): boolean;
+    drawRedlineIcon(ship: Ship, pos: Point, dis: number, angle: number): boolean;
+    pivotArrowTint(element: El, redline: boolean, plain: string): string | undefined;
+    turnArrowTint(element: El, snap: boolean, plain: string): string | undefined;
+    drawChargeReticle: ArtOverlay;
+    reposition(position: Point, heading: number): void;
+    drawUIimage(canvas: CanvasRenderingContext2D, path: string, s: number, angle: number, box: number, tint?: string | null, after?: ArtOverlay | null): void;
+    drawUIElement(e: El, x: number, y: number, s: number, dis: number, angle: number, path: string, canvasid: string, shipHeading: number, hit?: number, tint?: string | null, after?: ArtOverlay | null): void;
+    hide(): void;
+    show(): void;
+}
+
+export function createUI(): { shipMovement: ShipMovementUI } {
 return {
 
     shipMovement: {
@@ -213,11 +376,11 @@ return {
 
             window.jQuery('#shipMovementUI div').on('mousedown touchend touchmove', cancelEvent);
             window.jQuery('#shipMovementUI div').on('mouseup touchend touchmove', cancelEvent);
-            window.UI.shipMovement.uiElement[0].addEventListener('contextmenu', function (e: Any) {
+            (window.UI.shipMovement.uiElement[0] as HTMLElement).addEventListener('contextmenu', function (e: MouseEvent) {
                 e.preventDefault();
             }, true);
 
-            function cancelEvent(e: Any) {
+            function cancelEvent(e: JQuery.TriggeredEvent) {
                 e.preventDefault();
                 e.stopPropagation();
             }
@@ -238,190 +401,190 @@ return {
             return answer < 100;
         },
 
-        eventmask: function eventmask(e: Any) {
+        eventmask: function eventmask(e: JQuery.TriggeredEvent & { handled?: boolean }) {
             e.handled = true;
             //legacy: a bare `cancelEvent(e)`; the only cancelEvent is local to initialize(), so this throws a ReferenceError
             legacyBareGlobal('cancelEvent')(e);
         },
 
-        cancelCallback: function cancelCallback(e: Any) {
+        cancelCallback: function cancelCallback(e: JQuery.TriggeredEvent) {
             window.UI.shipMovement.callbackHandler.cancelCallback(e);
         },
 
-        detachCallback: function detachCallback(e: Any) {
+        detachCallback: function detachCallback(e: JQuery.TriggeredEvent) {
             window.UI.shipMovement.callbackHandler.detachCallback(e);
         },
 
-        minesweepCallback: function minesweepCallback(e: Any) {
+        minesweepCallback: function minesweepCallback(e: JQuery.TriggeredEvent) {
             //A tap can arrive as touchstart AND click: one toggle, not two that cancel out.
             if (window.UI.shipMovement.checkUITimeout()) return false;
             window.UI.shipMovement.callbackHandler.minesweepCallback(e);
         },
 
-        morejinkCallback: function morejinkCallback(e: Any) {
+        morejinkCallback: function morejinkCallback(e: JQuery.TriggeredEvent) {
             window.UI.shipMovement.callbackHandler.morejinkCallback(e);
         },
 
-        lessjinkCallback: function lessjinkCallback(e: Any) {
+        lessjinkCallback: function lessjinkCallback(e: JQuery.TriggeredEvent) {
             window.UI.shipMovement.callbackHandler.lessjinkCallback(e);
         },
 
-        evadeCallback: function evadeCallback(e: Any) {
+        evadeCallback: function evadeCallback(e: JQuery.TriggeredEvent) {
             e.stopPropagation();
             window.UI.shipMovement.callbackHandler.evadeCallback(e);
         },
 
-        halfphaseCallback: function halfphaseCallback(e: Any) {
+        halfphaseCallback: function halfphaseCallback(e: JQuery.TriggeredEvent) {
             window.UI.shipMovement.callbackHandler.halfphaseCallback(e);
         },
 
-        chargeCallback: function chargeCallback(e: Any) {
+        chargeCallback: function chargeCallback(e: JQuery.TriggeredEvent) {
             //A tap can arrive as touchstart AND click: one toggle, not two that cancel out.
             if (window.UI.shipMovement.checkUITimeout()) return false;
             window.UI.shipMovement.callbackHandler.chargeCallback(e);
         },
 
-        warLeaderCallback: function warLeaderCallback(e: Any) {
+        warLeaderCallback: function warLeaderCallback(e: JQuery.TriggeredEvent) {
             //A tap can arrive as touchstart AND click: one toggle, not two that cancel out.
             if (window.UI.shipMovement.checkUITimeout()) return false;
             window.UI.shipMovement.callbackHandler.warLeaderCallback(e);
         },
 
-        gravRotateCallback: function gravRotateCallback(e: Any) {
+        gravRotateCallback: function gravRotateCallback(e: JQuery.TriggeredEvent) {
             //A tap can arrive as touchstart AND click: one roll asked for, not two (the server would answer the second with the first anyway).
             if (window.UI.shipMovement.checkUITimeout()) return false;
             window.UI.shipMovement.callbackHandler.gravRotateCallback(e);
         },
 
-        redlineCallback: function redlineCallback(e: Any) {
+        redlineCallback: function redlineCallback(e: JQuery.TriggeredEvent) {
             //A tap can arrive as touchstart AND click: one toggle, not two that cancel out.
             if (window.UI.shipMovement.checkUITimeout()) return false;
             window.UI.shipMovement.callbackHandler.redlineCallback(e);
         },
 
-        morecontractionCallback: function morecontractionCallback(e: Any) {
+        morecontractionCallback: function morecontractionCallback(e: JQuery.TriggeredEvent) {
             window.UI.shipMovement.callbackHandler.morecontractionCallback(e);
         },
 
-        lesscontractionCallback: function lesscontractionCallback(e: Any) {
+        lesscontractionCallback: function lesscontractionCallback(e: JQuery.TriggeredEvent) {
             window.UI.shipMovement.callbackHandler.lesscontractionCallback(e);
         },
 
-        accelCallback: function accelCallback(e: Any) {
+        accelCallback: function accelCallback(e: JQuery.TriggeredEvent) {
             window.UI.shipMovement.callbackHandler.accelCallback(e);
         },
 
-        deaccCallback: function deaccCallback(e: Any) {
+        deaccCallback: function deaccCallback(e: JQuery.TriggeredEvent) {
             window.UI.shipMovement.callbackHandler.deaccCallback(e);
         },
 
-        rollCallback: function rollCallback(e: Any) {
+        rollCallback: function rollCallback(e: JQuery.TriggeredEvent) {
             window.UI.shipMovement.callbackHandler.rollCallback(e);
         },
 
-        emergencyrollCallback: function emergencyrollCallback(e: Any) {
+        emergencyrollCallback: function emergencyrollCallback(e: JQuery.TriggeredEvent) {
             window.UI.shipMovement.callbackHandler.emergencyrollCallback(e);
         },
 
-        pivotrightCallback: function pivotrightCallback(e: Any) {
+        pivotrightCallback: function pivotrightCallback(e: JQuery.TriggeredEvent) {
             e.stopPropagation();
             window.UI.shipMovement.pivotCallback(e, true);
         },
 
-        pivotleftCallback: function pivotleftCallback(e: Any) {
+        pivotleftCallback: function pivotleftCallback(e: JQuery.TriggeredEvent) {
             e.stopPropagation();
             window.UI.shipMovement.pivotCallback(e, false);
         },
 
-        pivotCallback: function pivotCallback(e: Any, right: Any) {
+        pivotCallback: function pivotCallback(e: JQuery.TriggeredEvent, right: boolean) {
             window.UI.shipMovement.callbackHandler.pivotCallback(e, right);
         },
 
-        rotateleftCallback: function rotateleftCallback(e: Any) {
+        rotateleftCallback: function rotateleftCallback(e: JQuery.TriggeredEvent) {
             e.stopPropagation();
             window.UI.shipMovement.rotateCallback(e, true);
         },
 
-        rotaterightCallback: function rotaterightCallback(e: Any) {
+        rotaterightCallback: function rotaterightCallback(e: JQuery.TriggeredEvent) {
             e.stopPropagation();
             window.UI.shipMovement.rotateCallback(e, false);
         },
 
-        rotateCallback: function rotateCallback(e: Any, right: Any) {
+        rotateCallback: function rotateCallback(e: JQuery.TriggeredEvent, right: boolean) {
             window.UI.shipMovement.callbackHandler.rotateCallback(e, right);
         },
 
-        sliprightCallback: function sliprightCallback(e: Any) {
+        sliprightCallback: function sliprightCallback(e: JQuery.TriggeredEvent) {
             e.stopPropagation();
             window.UI.shipMovement.slipCallback(e, true);
         },
 
-        slipleftCallback: function slipleftCallback(e: Any) {
+        slipleftCallback: function slipleftCallback(e: JQuery.TriggeredEvent) {
             e.stopPropagation();
             window.UI.shipMovement.slipCallback(e, false);
         },
 
-        slipCallback: function slipCallback(e: Any, right: Any) {
+        slipCallback: function slipCallback(e: JQuery.TriggeredEvent, right: boolean) {
             window.UI.shipMovement.callbackHandler.slipCallback(e, right);
         },
 
-        turnrightCallback: function turnrightCallback(e: Any) {
+        turnrightCallback: function turnrightCallback(e: JQuery.TriggeredEvent) {
             e.stopPropagation();
             window.UI.shipMovement.turnCallback(e, true);
         },
 
-        turnleftCallback: function turnleftCallback(e: Any) {
+        turnleftCallback: function turnleftCallback(e: JQuery.TriggeredEvent) {
             e.stopPropagation();
             window.UI.shipMovement.turnCallback(e, false);
         },
 
-        turnCallback: function turnCallback(e: Any, right: Any) {
+        turnCallback: function turnCallback(e: JQuery.TriggeredEvent, right: boolean) {
             window.UI.shipMovement.callbackHandler.turnCallback(e, right);
         },
 
-        extendTurnRightCallback: function extendTurnRightCallback(e: Any) {
+        extendTurnRightCallback: function extendTurnRightCallback(e: JQuery.TriggeredEvent) {
             e.stopPropagation();
             window.UI.shipMovement.callbackHandler.extendTurnCallback(e, true);
         },
 
-        extendTurnLeftCallback: function extendTurnLeftCallback(e: Any) {
+        extendTurnLeftCallback: function extendTurnLeftCallback(e: JQuery.TriggeredEvent) {
             e.stopPropagation();
             window.UI.shipMovement.callbackHandler.extendTurnCallback(e, false);
         },
 
         //One handler for both sides: the side was named when the turn was begun.
-        completeExtendTurnCallback: function completeExtendTurnCallback(e: Any) {
+        completeExtendTurnCallback: function completeExtendTurnCallback(e: JQuery.TriggeredEvent) {
             e.stopPropagation();
             window.UI.shipMovement.callbackHandler.completeExtendTurnCallback(e);
         },
 
-        moveCallback: function moveCallback(e: Any) {
+        moveCallback: function moveCallback(e: JQuery.TriggeredEvent) {
             window.UI.shipMovement.callbackHandler.moveCallback(e);
         },
 
-        turnIntoPivotLeftCallback: function turnIntoPivotLeftCallback(e: Any) {
+        turnIntoPivotLeftCallback: function turnIntoPivotLeftCallback(e: JQuery.TriggeredEvent) {
             window.UI.shipMovement.callbackHandler.turnIntoPivotCallback(e, false);
         },
 
-        turnIntoPivotRightCallback: function turnIntoPivotRightCallback(e: Any) {
+        turnIntoPivotRightCallback: function turnIntoPivotRightCallback(e: JQuery.TriggeredEvent) {
             window.UI.shipMovement.callbackHandler.turnIntoPivotCallback(e, true);
         },
 
-        graviticTurnRightCallback: function graviticTurnRightCallback(e: Any) {
+        graviticTurnRightCallback: function graviticTurnRightCallback(e: JQuery.TriggeredEvent) {
             e.stopPropagation();
             window.UI.shipMovement.graviticTurnCallback(e, true);
         },
 
-        graviticTurnLeftCallback: function graviticTurnLeftCallback(e: Any) {
+        graviticTurnLeftCallback: function graviticTurnLeftCallback(e: JQuery.TriggeredEvent) {
             e.stopPropagation();
             window.UI.shipMovement.graviticTurnCallback(e, false);
         },
 
-         graviticTurnCallback: function graviticTurnCallback(e: Any, right: Any) {
+         graviticTurnCallback: function graviticTurnCallback(e: JQuery.TriggeredEvent, right: boolean) {
             window.UI.shipMovement.callbackHandler. graviticTurnCallback(e, right);
         },        
 
-        drawShipMovementUI: function drawShipMovementUI(ship: Ship, callbackHandler: Any) {
+        drawShipMovementUI: function drawShipMovementUI(ship: Ship, callbackHandler: ShipMovementCallbacks) {
 
             window.UI.shipMovement.callbackHandler = callbackHandler;
 
@@ -506,7 +669,7 @@ return {
                - complete, on the side named last turn. While a turn is owed every other gate is shut
                  (extendedTurnForbids), so this is the only icon on screen until it is completed or
                  cancelled. Asked once here: its payability test is a dry run of assignThrust. */
-            let completeExtendSide: Any = null;
+            let completeExtendSide: boolean | null = null;
             if (window.shipManager.movement.canCompleteExtendedTurn(ship)) {
                 completeExtendSide = window.shipManager.movement.getOwedExtendedTurn(ship).type === 'extendTurnRight';
             }
@@ -879,7 +1042,7 @@ return {
 
         /* The begin and completion icons for one side, in that side's turn-arrow spot. completeSide:
            true / false - the side an owed turn is completed on - or null when there is none to complete. */
-        drawExtendedTurnIcons: function drawExtendedTurnIcons(ship: Ship, right?: Any, completeSide?: Any, pos?: Any, s?: Any, dis?: Any, angle?: Any, shipHeading?: Any) {
+        drawExtendedTurnIcons: function drawExtendedTurnIcons(ship: Ship, right: boolean, completeSide: boolean | null, pos: Point, s: number, dis: number, angle: number, shipHeading: number) {
             let begin = right ? window.UI.shipMovement.extendTurnRightElement : window.UI.shipMovement.extendTurnLeftElement;
             let complete = right ? window.UI.shipMovement.completeExtendTurnRightElement : window.UI.shipMovement.completeExtendTurnLeftElement;
             let art = right ? "img/turnright.png" : "img/turnleft.png";
@@ -907,7 +1070,7 @@ return {
            into a hex - then it glows on for good, or fades further and stays off (mineSweep.getModeState).
            The art has an up, so reposition counter-rotates its canvas as it does the speed figure.
            Returns whether it was drawn, so the icons astern of it can make room. */
-        drawMinesweepIcon: function drawMinesweepIcon(ship: Ship, pos: Point, dis: Any, angle: Any) {
+        drawMinesweepIcon: function drawMinesweepIcon(ship: Ship, pos: Point, dis: number, angle: number) {
             let icon = window.UI.shipMovement.minesweepElement;
             let state = window.mineSweep ? window.mineSweep.getModeState(ship) : null;
             if (!state) {
@@ -915,20 +1078,20 @@ return {
                 return false;
             }
 
-            let labels: Any = {
+            let labels: Record<MinesweepModeState, string> = {
                 off: "Start Minesweeping",
                 on: "Stop Minesweeping",
                 locked: "Minesweeping - Each move is locked",
                 unavailable: "Minesweeping - Activate before first move"
             };
             let lit = state === 'on' || state === 'locked';
-            let opacities: Any = { off: window.UI.shipMovement.minesweepOffOpacity, unavailable: window.UI.shipMovement.minesweepUnavailableOpacity };
+            let opacities: Record<'off' | 'unavailable', number> = { off: window.UI.shipMovement.minesweepOffOpacity, unavailable: window.UI.shipMovement.minesweepUnavailableOpacity };
             //Both: moveTooltip reads the label with .data(), which caches the attribute on its first read.
             icon.attr("data-movement-type", labels[state]).data("movement-type", labels[state]);
             //A label already showing (the pointer is still on the icon after a click) says the new state too.
             if (icon.is(":hover")) window.$("#movetooltip .movementType").text(labels[state]);
             icon.css({
-                opacity: lit ? 1 : opacities[state],
+                opacity: lit ? 1 : opacities[state as 'off' | 'unavailable'], // not lit: off or unavailable
                 cursor: state === 'off' || state === 'on' ? "pointer" : "default"
             });
             let glow = window.UI.shipMovement.minesweepGlowColour;
@@ -942,9 +1105,9 @@ return {
            faint while a charge may be declared, pulsing while it waits for an enemy to be clicked, red, crosshaired and glowing once declared
            (its label names the unit), a little fainter once the run has begun. The art points the way the ship moves, so it turns with the
            movement UI. */
-        drawChargeIcon: function drawChargeIcon(ship: Ship, pos: Point, angle: Any) {
+        drawChargeIcon: function drawChargeIcon(ship: Ship, pos: Point, angle: number) {
             let icon = window.UI.shipMovement.chargeElement;
-            let state = window.shipManager.movement.getChargeState(ship);
+            let state: ChargeState | null = window.shipManager.movement.getChargeState(ship);
             if (!state) {
                 icon.hide();
                 return false;
@@ -952,7 +1115,7 @@ return {
             let row = window.shipManager.movement.getChargeRow(ship);
             let target = row ? window.gamedata.getShip(row.value) : null;
             let name = target ? target.name : "the unit charged";
-            let labels: Any = {
+            let labels: Record<ChargeState, string> = {
                 off: "Charge - click here, then the enemy unit to charge",
                 picking: "Charge - click the enemy unit to charge (click here to stop)",
                 on: "Charging " + name + " (click here to cancel)",
@@ -979,7 +1142,7 @@ return {
            yellow and faint while Wrath or Center of Glory may be given - a click, then an enemy unit (his wrath) or a unit of his fleet (the
            center of glory) -, pulsing while it waits for that click, red (wrath) or green (glory) and crosshaired once a unit is picked (a
            click takes it back; its label names the unit), and the same, no longer clickable, once committed this turn. */
-        drawWarLeaderIcon: function drawWarLeaderIcon(ship: Ship, pos: Point, angle: Any) {
+        drawWarLeaderIcon: function drawWarLeaderIcon(ship: Ship, pos: Point, angle: number) {
             let icon = window.UI.shipMovement.warLeaderElement;
             let state = window.officers ? window.officers.warLeaderState(ship) : null;
             if (!state) {
@@ -987,11 +1150,11 @@ return {
                 return false;
             }
             let named = window.officers.warLeaderNamed(ship);
-            let nameOf = function (id: Any) {
+            let nameOf = function (id: number | undefined) {
                 let unit = (id !== undefined) ? window.gamedata.getShip(id) : null;
                 return unit ? unit.name : "the unit";
             };
-            let labels: Any = {
+            let labels: Record<WarLeaderState, string> = {
                 off: "War Leader - click here, then an enemy unit (Wrath) or a unit of your fleet (Center of Glory)",
                 picking: "War Leader - click an enemy unit (Wrath) or a unit of your fleet (Center of Glory); click here to stop",
                 wrath: "Wrath on " + nameOf(named.wrath) + " (click here to cancel)",
@@ -1023,15 +1186,15 @@ return {
         /* The Gravitic Rotate icon (OFFICERS_PLAN.md Stage 31) for an Expert Graviton Controller's ship, in shipManager.movement.getGravRotateState's state:
            faint while the drive may be rotated - a click asks the server to roll the die -, glowing once it has been this turn (its label says
            the die; the rotation and every move before it are locked). */
-        drawGravRotateIcon: function drawGravRotateIcon(ship: Ship, pos: Point, angle: Any) {
+        drawGravRotateIcon: function drawGravRotateIcon(ship: Ship, pos: Point, angle: number) {
             let icon = window.UI.shipMovement.gravRotateElement;
-            let state = window.shipManager.movement.getGravRotateState(ship);
+            let state: GravRotateState | null = window.shipManager.movement.getGravRotateState(ship);
             if (!state) {
                 icon.hide();
                 return false;
             }
             let row = window.shipManager.movement.getGravRotateRow(ship);
-            let labels: Any = {
+            let labels: Record<GravRotateState, string> = {
                 ready: "Rotate Gravitic Drive - once per battle: a d6 picks the new facing, and this turn's fire is at -15%",
                 done: "Gravitic drive rotated (the die rolled " + (row ? row.value : "?") + ") - fire at -15% this turn"
             };
@@ -1051,15 +1214,15 @@ return {
         /* The Redline icon (OFFICERS_PLAN.md Stage 32) for a Redline Pilot's flight, `dis` px astern, in shipManager.movement.getRedlineState's state:
            faint while it may burn (its first order of the turn), glowing while it burns (a click takes it back while it is still the last order), and
            grey on the turn after, while the engines cool - its label then says why the flight cannot manoeuvre. Returns whether it was drawn. */
-        drawRedlineIcon: function drawRedlineIcon(ship: Ship, pos: Point, dis: Any, angle: Any) {
+        drawRedlineIcon: function drawRedlineIcon(ship: Ship, pos: Point, dis: number, angle: number) {
             let icon = window.UI.shipMovement.redlineElement;
-            let state = window.shipManager.movement.getRedlineState(ship);
+            let state: RedlineState | null = window.shipManager.movement.getRedlineState(ship);
             if (!state) {
                 icon.hide();
                 return false;
             }
             let bonus = window.officers ? window.officers.redlineThrustBonus(ship) : 0;
-            let labels: Any = {
+            let labels: Record<RedlineState, string> = {
                 ready: "Afterburners - +50% thrust, no manoeuvres next turn",
                 on: "Afterburners: +" + bonus + " thrust this turn",
                 locked: "Afterburners: +" + bonus + " thrust this turn",
@@ -1068,7 +1231,7 @@ return {
             //Both: moveTooltip reads the label with .data(), which caches the attribute on its first read.
             icon.attr("data-movement-type", labels[state]).data("movement-type", labels[state]);
             if (icon.is(":hover")) window.$("#movetooltip .movementType").text(labels[state]);
-            let opacities: Any = { ready: window.UI.shipMovement.redlineReadyOpacity, cooling: window.UI.shipMovement.redlineCoolingOpacity };
+            let opacities: Partial<Record<RedlineState, number>> = { ready: window.UI.shipMovement.redlineReadyOpacity, cooling: window.UI.shipMovement.redlineCoolingOpacity };
             icon.css({
                 opacity: opacities[state] || 1,
                 cursor: state === 'ready' || state === 'on' ? "pointer" : "default"
@@ -1084,7 +1247,7 @@ return {
         /* A pivot arrow's label, and its tint for drawUIElement: in the Firing phase, while a Redline Pilot's flight lacks the thrust for a combat pivot
            (OFFICERS_PLAN.md Stage 32, shipManager.movement.isRedlinePivotNext) it reads "... (Redline: ...)" with what that costs and is drawn in
            the Redline red - the Charge's snap-turn arrows' way (turnArrowTint; user, play test 4515); otherwise as ever. */
-        pivotArrowTint: function pivotArrowTint(element: Any, redline?: Any, plain?: Any) {
+        pivotArrowTint: function pivotArrowTint(element: JQuery<HTMLElement>, redline: boolean, plain: string) {
             let label = redline ? plain + " (Redline: without the thrust - this turn's fire at -15%)" : plain;
             //Both: moveTooltip reads the label with .data(), which caches the attribute on its first read.
             element.attr("data-movement-type", label).data("movement-type", label);
@@ -1094,7 +1257,7 @@ return {
 
         /* A turn arrow's label, and its tint for drawUIElement: while its turn would be an Expert Warrior's charge snap turn (OFFICERS_PLAN.md
            Stage 28, shipManager.movement.isChargeSnap) it reads "Snap Turn ... (Charge)" and is drawn in the Charge red; otherwise as ever. */
-        turnArrowTint: function turnArrowTint(element: Any, snap?: Any, plain?: Any) {
+        turnArrowTint: function turnArrowTint(element: JQuery<HTMLElement>, snap: boolean, plain: string) {
             let label = snap ? "Snap " + plain + " (Charge)" : plain;
             //Both: moveTooltip reads the label with .data(), which caches the attribute on its first read.
             element.attr("data-movement-type", label).data("movement-type", label);
@@ -1103,18 +1266,18 @@ return {
         },
 
         //The crosshair over the Charge icon's art once it holds a unit: a ring, four ticks across it and a centre dot, dark-edged so it reads over the red.
-        drawChargeReticle: function drawChargeReticle(canvas: Any, box: Any) {
+        drawChargeReticle: function drawChargeReticle(canvas: CanvasRenderingContext2D, box: number) {
             let c = box / 2;
             let r = box * 0.28;
             let tick = box * 0.11;
             canvas.save();
             canvas.lineCap = "round";
-            [["rgba(0, 0, 0, 0.8)", 4], [window.UI.shipMovement.chargeReticleColour, 2]].forEach(function (pass) {
+            ([["rgba(0, 0, 0, 0.8)", 4], [window.UI.shipMovement.chargeReticleColour, 2]] as [string, number][]).forEach(function (pass) {
                 canvas.strokeStyle = pass[0];
                 canvas.lineWidth = pass[1];
                 canvas.beginPath();
                 canvas.arc(c, c, r, 0, Math.PI * 2);
-                [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d: Any) {
+                ([[1, 0], [-1, 0], [0, 1], [0, -1]] as [number, number][]).forEach(function (d) {
                     canvas.moveTo(c + d[0] * (r - tick), c + d[1] * (r - tick));
                     canvas.lineTo(c + d[0] * (r + tick), c + d[1] * (r + tick));
                 });
@@ -1127,7 +1290,7 @@ return {
             canvas.restore();
         },
 
-        reposition: function reposition(position: Point, heading: Any) {
+        reposition: function reposition(position: Point, heading: number) {
             let element = window.UI.shipMovement.uiElement;
 
             let currentPosition = window.UI.shipMovement.currentPosition;
@@ -1158,7 +1321,7 @@ return {
         // tint (optional): a CSS colour the drawn art is painted in, keeping its shape and
         // its own transparency (the extended-turn arrows; see extendedTurnColour).
         // after (optional): function (canvas, box) drawing over the finished art (the Charge icon's crosshair).
-        drawUIimage: function drawUIimage(canvas: Any, path: Any, s: Any, angle: Any, box: Any, tint?: Any, after?: Any) {
+        drawUIimage: function drawUIimage(canvas: CanvasRenderingContext2D, path: string, s: number, angle: number, box: number, tint?: string | null, after?: ArtOverlay | null) {
             let img = new Image();
             img.src = path;
 
@@ -1176,7 +1339,7 @@ return {
             });
         },
 
-        drawUIElement: function drawUIElement(e: Any, x: Any, y: Any, s?: Any, dis?: Any, angle?: Any, path?: Any, canvasid?: Any, shipHeading?: Any, hit?: Any, tint?: Any, after?: Any) {
+        drawUIElement: function drawUIElement(e: JQuery<HTMLElement>, x: number, y: number, s: number, dis: number, angle: number, path: string, canvasid: string, shipHeading: number, hit?: number, tint?: string | null, after?: ArtOverlay | null) {
             let box = hit || s;
             let UIpos = window.mathlib.getPointInDirection(dis, -angle, x, y);
             e.css("top", UIpos.y - y - box * 0.5 + "px").css("left", UIpos.x - x - box * 0.5 + "px");
@@ -1185,7 +1348,7 @@ return {
             //$("#"+canvaid).css("top", "px").css("left", "px");
 
             let canvas = window.graphics.getCanvas(canvasid);
-            window.UI.shipMovement.drawUIimage(canvas, path, s, shipHeading, box, tint, after);
+            window.UI.shipMovement.drawUIimage(canvas as CanvasRenderingContext2D, path, s, shipHeading, box, tint, after); // TYPE-ODDITY: getCanvas is null for an unknown id, passed on unguarded
         },
 
         hide: function hide() {
@@ -1196,6 +1359,6 @@ return {
             window.$("#shipMovementUI").show();
         }
 
-    }
+    } satisfies ShipMovementUIInit as unknown as ShipMovementUI // the element handles and callbackHandler are added later (initMoveUI, drawShipMovementUI)
 };
 }

@@ -47,6 +47,9 @@ import type { Ship } from './model/ship';
 import type { MovementEntry } from './types/entries';
 import type { GameData } from './types/gamedata';
 import type { MovementPhaseStrategy } from './renderer/phaseStrategy/MovementPhaseStrategy';
+
+/** The Minesweeping Mode icon's state (UI/shipMovement.ts keys its labels by it). */
+export type MinesweepModeState = 'off' | 'on' | 'locked' | 'unavailable';
 type Any = any;
 
 export function createMineSweep() {
@@ -136,7 +139,7 @@ return {
 	   mode can take its moves back to its starting hex and turn it on then. A unit with swept steps
 	   keeps its icon even once there is nothing left to find, so the player can see why those steps
 	   will not undo. */
-	getModeState: function getModeState(ship: Ship) {
+	getModeState: function getModeState(ship: Ship): MinesweepModeState | null {
 		if (!window.mineSweep.isLive() || !window.gamedata || !ship) return null;
 		if (Number(window.gamedata.gamephase) !== 2 || window.gamedata.replay || window.gamedata.waiting) return null;
 		if (ship.userid !== window.gamedata.thisplayer || window.gamedata.getMyActiveShips().indexOf(ship) === -1) return null;

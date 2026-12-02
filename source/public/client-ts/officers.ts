@@ -25,6 +25,9 @@ import { entriesNewestFirst, firstOf, itemAt, items, valueAt } from './model/acc
 import type { DamageEntry, FireOrder } from './types/entries';
 import type { AnalystScanText, OfficerAbilityItem, OfficerDef, OfficerEntry, OfficerStats, ShipLevelRow } from './types/officers';
 
+/** The War Leader icon's state (UI/shipMovement.ts keys its labels by it). */
+export type WarLeaderState = 'off' | 'picking' | 'wrath' | 'glory' | 'wrathDone' | 'gloryDone';
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
@@ -3054,7 +3057,7 @@ return {
 	/* The War Leader icon's state for this ship in the Firing phase, or null for no icon: 'off' (yellow - a click starts the pick), 'picking' (waits
 	   for the unit), 'wrath' / 'glory' (red / green, crosshaired - picked; a click takes it back), 'wrathDone' / 'gloryDone' (given and committed this
 	   turn). None on a turn he taunted or anticipated ("only one on any turn"), nor once both are spent. */
-	warLeaderState: function warLeaderState(ship: Ship) {
+	warLeaderState: function warLeaderState(ship: Ship): WarLeaderState | null {
 		if (!ship || !window.gamedata || window.gamedata.gamephase != 3) return null;
 		if (typeof window.gamedata.isMyShip === 'function' && !window.gamedata.isMyShip(ship)) return null;
 		let entry = this.warLeaderEntry(ship);
@@ -3062,7 +3065,7 @@ return {
 		if (this.warLeaderUsed(ship, 'wrath')) return 'wrathDone';
 		if (this.warLeaderUsed(ship, 'glory')) return 'gloryDone';
 		let pick = this.warLeaderPick(ship);
-		if (pick) return pick.ability;
+		if (pick) return pick.ability as 'wrath' | 'glory'; // warLeaderPick returns only a wrath or glory pick
 		if (!this.warLeaderMay(entry, 'wrath') && !this.warLeaderMay(entry, 'glory')) return null;
 		return String(this.warLeaderPicking) === String(ship.id) ? 'picking' : 'off';
 	},
