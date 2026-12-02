@@ -12,6 +12,8 @@ declare global {
     interface Window {
         /** Stamped by the React UI's touchstart handlers (SystemIcon, ShipWindow); read by SystemCard and the ghost-mouse shields. */
         lastTouchActiveTime?: number;
+        /** Set by hand in the console: logs ShipWindow's drag/resize presses. */
+        FV_DRAG_DEBUG?: boolean;
         /** client/Settings.js */
         Config: { HEX_SIZE: number; [setting: string]: LegacyAny };
         /** client/ships.js: ported (client-ts/ships.ts), with the ported movement, criticals, systems and power namespaces.
