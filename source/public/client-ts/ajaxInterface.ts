@@ -23,10 +23,11 @@ interface PendingFactionRequest { factionRequest: string; callback: FactionCallb
 export interface SavedFleetRow { id: number; name: string; userid: number; points: number; isPublic: number | boolean; hasDamage?: number | boolean; hasCrits?: number | boolean }
 type SavedFleetsReply = ErrorReply & { fleets?: SavedFleetRow[]; success?: boolean };
 /** loadSavedFleet.php; gamedata.doLoadFleet reshapes `ships`. */
-type LoadFleetReply = ErrorReply & { success?: boolean; list?: unknown; ships?: unknown[]; critDesc?: unknown; critTransient?: Record<string, boolean>; systemEnhancementNotice?: unknown };
-// TYPE-ODDITY: a failed or empty load calls back with [] rather than a reply (the lobby's response.ships read is then undefined).
-type LoadFleetCallback = (response: LoadFleetReply | []) => void;
-interface LoadFleetOptions { includeDamage?: boolean; includeCriticals?: boolean }
+export type LoadFleetReply = ErrorReply & { success?: boolean; list?: SavedFleetRow | null; ships?: unknown[]; critDesc?: Record<string, string>; critTransient?: Record<string, boolean>; systemEnhancementNotice?: unknown };
+// TYPE-ODDITY: a failed or empty load calls back with [] rather than a reply (cast: every reply field is optional and reads undefined on it).
+// critDesc: a PHP map, [] when empty.
+type LoadFleetCallback = (response: LoadFleetReply) => void;
+export interface LoadFleetOptions { includeDamage?: boolean; includeCriticals?: boolean }
 interface SaveFleetOptions { includeTransient?: boolean }
 /** The fleet-name input's `.val()` (savedFleets.ts). */
 type SavedFleetName = string | number | string[] | undefined;
@@ -950,13 +951,13 @@ return {
         })
             .done(function (response: LoadFleetReply | null) {
                 window.ajaxInterface.submiting = false;
-                if (!response || !response.ships) return (callback as LoadFleetCallback)([]); // every caller passes one
+                if (!response || !response.ships) return (callback as LoadFleetCallback)([] as unknown as LoadFleetReply); // every caller passes one
                 (callback as LoadFleetCallback)(response);
             })
             .fail(function (xhr: JQuery.jqXHR, textStatus: JQuery.Ajax.ErrorTextStatus, errorThrown: string) {
                 window.ajaxInterface.submiting = false;
                 console.error("Failed to load fleet:", textStatus, errorThrown);
-                (callback as LoadFleetCallback)([]);
+                (callback as LoadFleetCallback)([] as unknown as LoadFleetReply);
             });
     },
 

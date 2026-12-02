@@ -5,7 +5,7 @@ type Any = any;
 import { legacyBareGlobal } from './legacyCompat';
 import type { ShipBlueprint } from './model/ship';
 import type { LobbyWindow, Slot } from './types/gamedata';
-import type { SavedFleetRow } from './ajaxInterface';
+import type { LoadFleetOptions, LoadFleetReply, SavedFleetRow } from './ajaxInterface';
 import type { createConfirm } from './UI/confirm';
 import { firstElement, getSystemArray, getSystemAt, itemAt, valueAt, valuesOf } from './model/accessors';
 
@@ -15,6 +15,10 @@ declare const window: LobbyWindow;
 // The bulk dialog's OK handler result (confirm.showBuyBulk), and the dialog's copy of a unit before an edit (confirm.snapshotShip).
 interface BulkPurchaseResults { quantity: number }
 // enhancementOptions: row-by-row slice() copies, so the rows keep the blueprint's tuple shape (map/slice widen it in the type).
+// A faction picker row's data (parseFactions).
+type FactionGroupName = "Major Factions" | "League of Non-Aligned Worlds" | "Minor Factions" | "Ancients" | "Other Factions" | "Custom Factions";
+interface FactionPickerEntry { faction: string; powerRating: string; isCustom: boolean; tier: string }
+
 type ShipSnapshot = Omit<ReturnType<ReturnType<typeof createConfirm>['snapshotShip']>, 'enhancementOptions'> & Pick<ShipBlueprint, 'enhancementOptions'>;
 
 // Lexical (`let`/`const`) globals of gamelobby.php's inline script: not window properties, so read bare, as legacy did.
@@ -56,7 +60,7 @@ return {
 	inServiceDate: null,
 
 
-	getPowerRating: function getPowerRating(factionName: Any) {
+	getPowerRating: function getPowerRating(factionName: string) {
 		let powerRating = '';
 		switch (factionName) {
 			case 'Abbai Matriarchate':
@@ -2700,14 +2704,14 @@ return {
 		return "";
 	},
 
-	parseFactions: function parseFactions(jsonFactions: Any) {
+	parseFactions: function parseFactions(jsonFactions: string[]) { // gamelobby.php: the faction names
 		let list = window.$("#factionList");
 		list.empty();
 		//The groups are built here, then dealt into fixed columns by layoutPickerColumns.
 		let columns = window.$('<div class="lb-picker-cols"></div>').appendTo(list);
-		let factionList: Any[] = [];
+		let factionList: string[] = [];
 
-		const groups: Any = {
+		const groups: Record<FactionGroupName, FactionPickerEntry[]> = {
 			"Major Factions": [],
 			"League of Non-Aligned Worlds": [],
 			"Minor Factions": [],
@@ -2725,7 +2729,7 @@ return {
 			// Ch'Lonas and Custom Ships too, whatever group their power rating also names. Their
 			// tier still comes from the rating, for the tier filter. The rest: Minor > Major >
 			// League > Ancients > Other.
-			let groupName = "Other Factions";
+			let groupName: FactionGroupName = "Other Factions";
 			if (isCustom) groupName = "Custom Factions";
 			else if (lowerPower.includes("minor")) groupName = "Minor Factions";
 			else if (lowerPower.includes("major")) groupName = "Major Factions";
@@ -2740,7 +2744,7 @@ return {
 		}
 
 		//A faction row: a button, so it is reachable and pickable from the keyboard.
-		const factionRow = function (entry: Any) {
+		const factionRow = function (entry: FactionPickerEntry) {
 			factionList.push(entry.faction);
 			const row = window.$('<button type="button" class="lb-faction"></button>').attr({
 				"data-faction": entry.faction,
@@ -2767,25 +2771,25 @@ return {
 		};
 
 		// ✅ Fixed order of groups
-		const groupOrder = ["Major Factions", "League of Non-Aligned Worlds", "Minor Factions", "Ancients", "Other Factions", "Custom Factions"];
+		const groupOrder: FactionGroupName[] = ["Major Factions", "League of Non-Aligned Worlds", "Minor Factions", "Ancients", "Other Factions", "Custom Factions"];
 
 		for (let groupName of groupOrder) {
 			const entries = groups[groupName];
 			if (entries.length === 0) continue;
-			entries.sort((a: Any, b: Any) => a.faction.localeCompare(b.faction));
+			entries.sort((a, b) => a.faction.localeCompare(b.faction));
 
 			const group = factionGroup(groupName, false).toggleClass("lb-fgroup--custom", groupName === "Custom Factions")
 				.toggleClass("lb-fgroup--keep", window.gamedata.pickerKeepWithPrevious.indexOf(groupName) !== -1);
 			const body = group.children(".lb-fgroup-body");
 
 			if (groupName !== "Custom Factions") {
-				entries.forEach((entry: Any) => body.append(factionRow(entry)));
+				entries.forEach((entry) => body.append(factionRow(entry)));
 			} else {
 				const subBodies = window.gamedata.customSubgroups.map(function (sub) {
 					return factionGroup(sub.name, true);
 				});
 				const catchAll = window.gamedata.customSubgroups.findIndex((sub) => !sub.test);
-				entries.forEach(function (entry: Any) {
+				entries.forEach(function (entry) {
 					let index = window.gamedata.customSubgroups.findIndex((sub) => sub.test && sub.test.test(entry.faction));
 					if (index === -1) index = catchAll;
 					itemAt(subBodies, index).children(".lb-fgroup-body").append(factionRow(entry));
@@ -2837,14 +2841,14 @@ return {
 
 		//In list order, whichever column each sits in now - as UNITS: a .lb-fgroup--keep group joins the
 		//unit of the group above it (pickerKeepWithPrevious), so no split can put a column top between them.
-		let units: Any[] = [];
+		let units: HTMLElement[][] = [];
 		holder.find(".lb-fgroup").filter(function () { return !window.$(this).hasClass("lb-fgroup--sub"); }).each(function () {
-			if (window.$(this).hasClass("lb-fgroup--keep") && units.length) units[units.length - 1].push(this);
+			if (window.$(this).hasClass("lb-fgroup--keep") && units.length) (units[units.length - 1] as HTMLElement[]).push(this); // units.length checked
 			else units.push([this]);
 		});
 		//A group's height in rows: its header (with the gap above it) and its rows as it opens.
 		let weights = units.map(function (unit) {
-			return unit.reduce(function (height: Any, group: Any) {
+			return unit.reduce(function (height: number, group) {
 				let subs = window.$(group).find(".lb-fgroup--sub").length;
 				return height + 1.5 + (subs ? subs * 1.1 : window.$(group).find(".lb-faction").length);
 			}, 0);
@@ -2853,8 +2857,8 @@ return {
 		//The split into `count` runs, in order, whose tallest run is shortest - and of those, the most
 		//even (least sum of squares). Six groups and three columns at most, so every pair of cut
 		//points is simply tried.
-		let sum = function (from: number, to: number) { let s = 0; for (let i = from; i < to; i++) s += weights[i]; return s; };
-		let n = units.length, best: Any = null;
+		let sum = function (from: number, to: number) { let s = 0; for (let i = from; i < to; i++) s += weights[i] as number; return s; }; // to <= weights.length
+		let n = units.length, best: Any = null; // the best split ({ ends, tallest, squares }), then its ends (number[])
 		let consider = function (ends: number[]) {
 			let from = 0, tallest = 0, squares = 0;
 			ends.forEach(function (end) { let h = sum(from, end); tallest = Math.max(tallest, h); squares += h * h; from = end; });
@@ -2874,8 +2878,8 @@ return {
 		best = best.ends;
 
 		let start = 0;
-		let made = best.map(function (end: Any) {
-			let column = window.$('<div class="lb-picker-col"></div>').append([].concat.apply([], units.slice(start, end)));
+		let made = best.map(function (end: number) {
+			let column = window.$('<div class="lb-picker-col"></div>').append(([] as HTMLElement[]).concat.apply([], units.slice(start, end)));
 			start = end;
 			return column;
 		});
@@ -5394,7 +5398,7 @@ return {
 			//Pre-battle damage (D3): the confirm carries a checkbox per kind of saved
 			//state this fleet actually holds, each defaulted on.
 			item.addEventListener('click', () => {
-				(window.confirm as typeof confirm).showLoadFleet(fleet.name, { hasDamage: fleet.hasDamage, hasCrits: fleet.hasCrits }, (choices: Any) => {
+				(window.confirm as typeof confirm).showLoadFleet(fleet.name, { hasDamage: fleet.hasDamage, hasCrits: fleet.hasCrits }, (choices: LoadFleetOptions) => {
 					window.gamedata.loadSavedFleet(fleet.id, choices);
 					fleetDropdownList.style.display = 'none';
 					fleetDropdownButton.textContent = 'LOAD A FLEET';
@@ -5483,7 +5487,7 @@ return {
 		}
 	},
 
-	checkFleetCost: function checkFleetCost(listId: Any) {
+	checkFleetCost: function checkFleetCost(listId: number) {
 		let pointsAvailable = 0;
 
 		const slot = window.playerManager.getSlotById(window.gamedata.selectedSlot);
@@ -5508,13 +5512,13 @@ return {
 
 
 	//`choices` (optional) = {includeDamage, includeCriticals} from the load confirm (D3).
-	loadSavedFleet: function loadSavedFleet(listId: Any, choices?: Any) {
+	loadSavedFleet: function loadSavedFleet(listId: number, choices?: LoadFleetOptions) {
 
 		let canAfford = window.gamedata.checkFleetCost(listId);
 
 		if (canAfford) {
 
-			window.ajaxInterface.loadSavedFleet(listId, choices || {}, function (response: Any) {
+			window.ajaxInterface.loadSavedFleet(listId, choices || {}, function (response: LoadFleetReply) {
 				//console.log("AJAX response:", ships); // debug raw response
 
 				if (response.ships && Array.isArray(response.ships) && response.ships.length > 0) {
@@ -5532,11 +5536,11 @@ return {
 		}
 	},
 
-	loadSavedFleetById: function loadSavedFleetById(listId: Any) {
+	loadSavedFleetById: function loadSavedFleetById(listId: number) {
 		//A fleet loaded by typed ID is not in cachedFleets, so whether it carries damage
 		//or criticals is unknown here - showLoadFleet offers both boxes, and a flag for a
 		//kind the fleet does not have is simply a no-op server-side.
-		(window.confirm as typeof confirm).showLoadFleet("saved fleet with #ID " + listId, {}, (choices: Any) => {
+		(window.confirm as typeof confirm).showLoadFleet("saved fleet with #ID " + listId, {}, (choices: LoadFleetOptions) => {
 			window.gamedata.doLoadSavedFleetById(listId, choices);
 			fleetDropdownList.style.display = 'none';
 			fleetDropdownButton.textContent = 'LOAD A FLEET';
@@ -5544,8 +5548,8 @@ return {
 	},
 
 
-	doLoadSavedFleetById: function doLoadSavedFleetById(listId: Any, choices?: Any) {
-		window.ajaxInterface.loadSavedFleet(listId, choices || {}, function (response: Any) {
+	doLoadSavedFleetById: function doLoadSavedFleetById(listId: number, choices?: LoadFleetOptions) {
+		window.ajaxInterface.loadSavedFleet(listId, choices || {}, function (response: LoadFleetReply) {
 			//console.log("AJAX response:", response.ships); // debug raw response
 			if (response.list && !response.list.isPublic && response.list.userid !== window.gamedata.thisplayer) {
 				(window.confirm as typeof confirm).fleetNotice("That fleet was not shared by its owner, so it cannot be loaded.");
@@ -5579,7 +5583,7 @@ return {
 	   refits against the CURRENT blueprint (WEAPON_ENHANCEMENTS_PLAN.md §4.7.1). Usually
 	   empty; reported once, after the load, because a silent point change on a loaded fleet
 	   is the kind of thing that gets noticed three battles later. */
-	doLoadFleet: function doLoadFleet(fleet: Any, critDesc?: Any, critTransient?: Any, sysEnhNotice?: Any) {
+	doLoadFleet: function doLoadFleet(fleet: Any, critDesc?: ShipBlueprint['preBattleCritDesc'], critTransient?: Record<string, boolean>, sysEnhNotice?: unknown) {
 		if (!Array.isArray(fleet)) {
 			console.error("doLoadFleet: expected array, got", fleet);
 			return;
@@ -5737,7 +5741,7 @@ return {
 		}
 
 		if (declinedDamage || declinedCriticals) {
-			let skipped: Any[] = [];
+			let skipped: string[] = [];
 			if (declinedDamage) skipped.push("battle damage");
 			if (declinedCriticals) skipped.push("critical effects");
 			(window.confirm as typeof confirm).fleetNotice("Fleet loaded. Saved " + skipped.join(" and ") + " were not applied.");
@@ -7172,7 +7176,7 @@ export function registerGamelobbyBootstrap(): void {
 	  PhaseStrategy.systemInfoState: a hover popup is dismissed by mouse-out, an
 	  interactive menu survives until it is explicitly closed - otherwise moving the
 	  cursor off the icon to reach the menu's own buttons would close it.*/
-	let systemInfoState: Any = null;
+	let systemInfoState: { menu: boolean; structureBar?: boolean } | null = null;
 
 	//structureBar: a section's health bar raised it - the block's Structure card, which the bar's own mouse-out takes down
 	//(until 2026-11-08 this was officersOnly, the bar's officers-only tooltip - the card names the block's officer itself)
@@ -7220,7 +7224,7 @@ export function registerGamelobbyBootstrap(): void {
 		systemInfoState = null;
 	};
 
-	window.uiEvents.setHandler(function (name: Any, payload: Any) {
+	window.uiEvents.setHandler(function (name: string, payload: Any) { // payload: each case's own shape (types/events.ts), with the lobby's ShipBlueprint ships
 		switch (name) {
 			case 'SystemMouseOver':
 				if (payload.showInfo === false) {
@@ -7283,7 +7287,7 @@ export function registerGamelobbyBootstrap(): void {
 	  so a click anywhere outside it dismisses it. System icons and the menu's own body
 	  stop propagation, so this only sees clicks on the page behind them - the closest()
 	  test is belt-and-braces for anything inside the menu that does not.*/
-	window.$(document).on('click.preBattleDamageMenu', function (e: Any) {
+	window.$(document).on('click.preBattleDamageMenu', function (e: JQuery.TriggeredEvent) {
 		if (!systemInfoState || !systemInfoState.menu) return;
 		if (e.target && e.target.closest && e.target.closest('#systemInfoReact')) return;
 		hideInfo(true);
@@ -7292,7 +7296,7 @@ export function registerGamelobbyBootstrap(): void {
 	/*OFFICERS_PLAN.md Stage 15: an officer waiting to be MOVED (the menu's Move) takes the next click on one of his outlined
 	  systems - SystemIcon hands it to window.officers.pickTarget, and stops it there. A click on the page behind the windows
 	  calls the move off instead of leaving the outline behind.*/
-	window.$(document).on('click.officerLobbyMove', function (e: Any) {
+	window.$(document).on('click.officerLobbyMove', function (e: JQuery.TriggeredEvent) {
 		if (!window.officers || !window.officers.picking) return;
 		if (e.target && e.target.closest && e.target.closest('#systemInfoReact')) return;
 		window.officers.cancelPick();
