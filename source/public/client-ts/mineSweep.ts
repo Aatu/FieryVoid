@@ -47,9 +47,46 @@ import type { Ship } from './model/ship';
 import type { MovementEntry } from './types/entries';
 import type { GameData } from './types/gamedata';
 import type { MovementPhaseStrategy } from './renderer/phaseStrategy/MovementPhaseStrategy';
+import type { PhaseStrategy } from './renderer/phaseStrategy/PhaseStrategy';
 
 /** The Minesweeping Mode icon's state (UI/shipMovement.ts keys its labels by it). */
 export type MinesweepModeState = 'off' | 'on' | 'locked' | 'unavailable';
+
+/** One unit's sweep state for this turn (mineSweep.state). */
+export interface MineSweepUnit {
+	mode: boolean;   //Minesweeping Mode is on
+	final: number;   //hexes the server has made final
+	sent: number;    //hexes in the request on its way (0 when none)
+	off: boolean;    //this unit no longer asks
+}
+
+/** mineSweep.php's answer (or the client's own on a failed request). */
+interface MineSweepReply {
+	error?: string;
+	disabled?: boolean;
+	reload?: boolean;
+	retry?: boolean;
+	busy?: boolean;
+	logid?: number | string;
+	final?: number | string; //read through Number()
+	noRating?: boolean;
+	found?: unknown;         //an array of MineSweepFind when well formed (Array.isArray guard)
+}
+
+/** A mine the sweep found: its id and hex (q, r) and facing (f), read through Number(). */
+interface MineSweepFind {
+	id: number;
+	q: number | string;
+	r: number | string;
+	f?: number | string;
+}
+
+/** Whichever phase strategy PhaseDirector last activated, or the Movement one that plotted: the
+    Movement-only members are read behind guards. */
+type MineSweepStrategy = PhaseStrategy & {
+	shipThrustUIState?: MovementPhaseStrategy['shipThrustUIState'];
+	selectActiveShip?: () => void;
+};
 type Any = any;
 
 export function createMineSweep() {
@@ -59,16 +96,16 @@ return {
 	RETRY_MS: 2500,
 	MAX_RETRIES: 3,
 
-	turn: null as Any,         //the turn `units` and `pending` belong to
-	units: {} as Any,          //by unit id: { mode: Minesweeping Mode is on, final: hexes the server has made final, sent: hexes in the request on its way (0 when none), off: this unit no longer asks }
-	pending: {} as Any,        //unit ids with steps not yet asked about
-	inFlight: null as Any,     //{ shipId, hexes } - ONE request at a time for all units: the server serialises them on the player's commit lock anyway
-	timer: null as Any,
+	turn: null as number | null,         //the turn `units` and `pending` belong to
+	units: {} as Record<string, MineSweepUnit>,          //by unit id: { mode: Minesweeping Mode is on, final: hexes the server has made final, sent: hexes in the request on its way (0 when none), off: this unit no longer asks }
+	pending: {} as Record<string, boolean>,        //unit ids with steps not yet asked about
+	inFlight: null as { shipId: string; hexes: number } | null,     //{ shipId, hexes } - ONE request at a time for all units: the server serialises them on the player's commit lock anyway
+	timer: null as ReturnType<typeof setTimeout> | null,
 	retries: 0,
-	waiters: [] as Any,        //commits waiting for every answer (readyToCommit)
+	waiters: [] as Array<() => void>,        //commits waiting for every answer (readyToCommit)
 	interruptedWhileWaiting: false,
 	interrupting: false,//the interrupt's own take-back must not ask anything
-	strategy: null as Any,     //the Movement phase strategy, which draws a find
+	strategy: null as MineSweepStrategy | null,     //the Movement phase strategy, which draws a find
 	switchedOff: false, //the server answered "disabled": the switch was turned off after this page loaded
 
 	/* THE SWITCH (server side: MineSweep::$liveSweeping, handed over by game.php). Off, nothing here
@@ -168,7 +205,7 @@ return {
 	   slips. An uncommitted slip is still on its thrust panel - it has not been entered yet, and the
 	   panel's Cancel must be able to take it back. */
 	hexRows: function hexRows(ship: Ship) {
-		let out: Any[] = [];
+		let out: number[] = [];
 		let moves = ship.movement || [];
 		for (let i = 0; i < moves.length; i++) {
 			let move = moves[i];
@@ -193,7 +230,7 @@ return {
 		if (locked <= 0) return -1;
 		let rows = window.mineSweep.hexRows(ship);
 		if (!rows.length) return -1;
-		return rows[Math.min(locked, rows.length) - 1];
+		return rows[Math.min(locked, rows.length) - 1] as number; // locked > 0 and rows non-empty
 	},
 
 	/* What deleteMove and deleteSpeedChange ask: is the row they would remove a final one? */
@@ -238,14 +275,14 @@ return {
 	},
 
 	schedule: function schedule(delay: number) {
-		clearTimeout(window.mineSweep.timer);
+		clearTimeout(window.mineSweep.timer as ReturnType<typeof setTimeout>); // null is a no-op
 		window.mineSweep.timer = setTimeout(window.mineSweep.flush, delay);
 	},
 
 	/* Send the next unit's unasked steps - unless a request is already on its way, whose answer
 	   calls this again. Steps plotted meanwhile wait for that answer (§1.4.2). */
 	flush: function flush() {
-		clearTimeout(window.mineSweep.timer);
+		clearTimeout(window.mineSweep.timer as ReturnType<typeof setTimeout>); // null is a no-op
 		window.mineSweep.timer = null;
 		if (window.mineSweep.inFlight) return;
 
@@ -266,10 +303,10 @@ return {
 	send: function send(ship: Ship) {
 		let st = window.mineSweep.state(ship);
 		let rows = window.mineSweep.hexRows(ship);
-		let last = rows[rows.length - 1];
+		let last = rows[rows.length - 1] as number; // flush sends only a unit with more hex rows than final (>= 0)
 
 		//This turn's rows up to the one entering the last hex - the same rows the commit sends.
-		let moves: Any[] = [];
+		let moves: MovementEntry[] = [];
 		for (let i = 0; i <= last; i++) {
 			let move = ship.movement[i];
 			if (move && move.turn == window.gamedata.turn) moves.push(move);
@@ -294,7 +331,7 @@ return {
 				moves: JSON.stringify(moves)
 			}),
 			timeout: 15000
-		}).done(function (reply: Any) {
+		}).done(function (reply: MineSweepReply | null) {
 			window.mineSweep.onReply(ship.id, reply || {});
 		}).fail(function () {
 			window.mineSweep.onReply(ship.id, { error: "The server could not be reached.", retry: true });
@@ -303,7 +340,7 @@ return {
 
 	/* ============================== THE ANSWER ============================== */
 
-	onReply: function onReply(shipId: number, reply: Any) {
+	onReply: function onReply(shipId: number, reply: MineSweepReply) {
 		window.mineSweep.inFlight = null;
 
 		/* The unit committed, or the phase or turn moved on, while the request was out (T17). The
@@ -325,7 +362,7 @@ return {
 
 			if (reply.reload) {
 				//Out of step with the server - a second tab, say. A reload puts the final rows back (§1.4.6).
-				clearTimeout(window.mineSweep.timer);
+				clearTimeout(window.mineSweep.timer as ReturnType<typeof setTimeout>); // null is a no-op
 				window.mineSweep.pending = {};
 				window.mineSweep.waiters = [];
 				window.mineSweep.hideOverlay();
@@ -445,7 +482,7 @@ return {
 	   throw away the rows being plotted). The page already has the mine - its masked row and its
 	   blueprint - so it needs its real hex and this team in its `detected`. The next full load says
 	   the same: the server's mask lifts for a team in `detected`. */
-	reveal: function reveal(found: Any) {
+	reveal: function reveal(found: MineSweepFind) {
 		let mine = window.gamedata.getShip(found.id);
 		if (!mine) return;
 
@@ -498,7 +535,7 @@ return {
 	},
 
 	/* The passive notice (feedback: informational messages fade on their own and take no clicks). */
-	notify: function notify(ship: Ship, count: Any) {
+	notify: function notify(ship: Ship, count: number) {
 		let text = (ship.name || "A unit") + " detected " + (count === 1 ? "a mine" : count + " mines") + " - its move stops there.";
 		if (window.savedOrders && typeof window.savedOrders.showNotice === "function") window.savedOrders.showNotice(text);
 	},
@@ -508,7 +545,7 @@ return {
 	   player's units are redrawn so their Cancel icons come back. */
 	switchOff: function switchOff() {
 		window.mineSweep.switchedOff = true;
-		clearTimeout(window.mineSweep.timer);
+		clearTimeout(window.mineSweep.timer as ReturnType<typeof setTimeout>); // null is a no-op
 		window.mineSweep.timer = null;
 		window.mineSweep.pending = {};
 		window.mineSweep.units = {};
@@ -530,7 +567,7 @@ return {
 	   runs once every answer is in - unless one brought a find, which stops the commit there with the
 	   notice so the player can react. That includes a find on the last hex: the unit can still turn
 	   or pivot there. */
-	readyToCommit: function readyToCommit(proceed: Any) {
+	readyToCommit: function readyToCommit(proceed: () => void) {
 		window.gamedata.getMyActiveShips().forEach(function (ship: Ship) {
 			if (window.mineSweep.isSweeper(ship) && window.mineSweep.hexRows(ship).length > window.mineSweep.state(ship).final) {
 				window.mineSweep.pending[String(ship.id)] = true;
@@ -558,7 +595,7 @@ return {
 		window.mineSweep.hideOverlay();
 
 		if (interrupted) return; //the notice is up; the player commits again when ready
-		waiters.forEach(function (proceed: Any) {
+		waiters.forEach(function (proceed: () => void) {
 			proceed();
 		});
 	},
@@ -571,7 +608,7 @@ return {
 		if (window.savedOrders && typeof window.savedOrders.hideOverlay === "function") window.savedOrders.hideOverlay();
 	},
 
-	escape: function escape(text: Any) {
+	escape: function escape(text: string) {
 		return window.$("<div>").text(String(text)).html();
 	},
 
@@ -583,7 +620,7 @@ return {
 	   restored draft that begins with a unit's final hexes is kept - it only extends them; otherwise
 	   the final rows replace it, through Save Orders' own applyPlottedMoves (sparse assignedThrust,
 	   contraction, detach - Stage 7 T16). Spent on first use. */
-	onStrategyActivated: function onStrategyActivated(gd: GameData, strategy?: Any) {
+	onStrategyActivated: function onStrategyActivated(gd: GameData, strategy?: MineSweepStrategy) {
 		if (strategy) window.mineSweep.strategy = strategy;
 
 		let pending = window.fvMineSweep;
@@ -622,8 +659,8 @@ return {
 
 	/* The player's own plotted rows among those stored - the shape a Save Orders draft keeps (id -1,
 	   not preturn, committed). Rows the server sent stay where the load put them. */
-	playerRows: function playerRows(moves: Any, turn?: number) {
-		let out: Any[] = [];
+	playerRows: function playerRows(moves: unknown, turn?: number) { //a stored record's rows: server JSON, checked by Array.isArray
+		let out: MovementEntry[] = [];
 		if (!Array.isArray(moves)) return out;
 		for (let i = 0; i < moves.length; i++) {
 			let move = moves[i];
@@ -634,10 +671,10 @@ return {
 		return out;
 	},
 
-	hexPositions: function hexPositions(moves?: Any, turn?: number) {
-		let out: Any[] = [];
+	hexPositions: function hexPositions(moves?: MovementEntry[] | null, turn?: number) {
+		let out: string[] = [];
 		for (let i = 0; i < (moves || []).length; i++) {
-			let move = moves[i];
+			let move = (moves as MovementEntry[])[i]; // i < length, which is 0 when moves is null
 			if (!move || move.turn != turn || move.commit === false || !move.position) continue;
 			if (move.type === "move" || move.type === "slipleft" || move.type === "slipright") {
 				out.push(Number(move.position.q) + "," + Number(move.position.r));
@@ -646,7 +683,7 @@ return {
 		return out;
 	},
 
-	beginsWith: function beginsWith(list: Any, prefix: Any, count: number) {
+	beginsWith: function beginsWith(list: string[], prefix: string[], count: number) {
 		if (prefix.length < count || list.length < count) return false;
 		for (let i = 0; i < count; i++) {
 			if (list[i] !== prefix[i]) return false;

@@ -2,31 +2,48 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
+/** The replay controls' click handlers (each defaults to a no-op). */
+export type ReplayUICallback = () => void;
+
+export interface ReplayUICallbacks {
+    playPause?: ReplayUICallback;
+    back?: ReplayUICallback;
+    slower?: ReplayUICallback;
+    faster?: ReplayUICallback;
+    turnForward?: ReplayUICallback;
+    turnBack?: ReplayUICallback;
+    endReplay?: ReplayUICallback;
+    toFiringPhase?: ReplayUICallback;
+    toMovementPhase?: ReplayUICallback;
+}
+
+/** "forward" (playing forward), "rewind" (playing back), "paused". */
+export type ReplayTransportState = 'forward' | 'rewind' | 'paused';
+
 export interface ReplayUI {
-    replayActive: Any;
-    element: Any;
-    playPause: Any;
-    back: Any;
-    slower: Any;
-    faster: Any;
-    turnForward: Any;
-    turnBack: Any;
-    endReplay: Any;
-    toFiringPhase: Any;
-    toMovementPhase: Any;
-    activate(...args: Any[]): Any;
-    deactivate(...args: Any[]): Any;
-    startReplay(...args: Any[]): Any;
-    startLoading(...args: Any[]): Any;
-    stopLoading(...args: Any[]): Any;
-    setTurn(...args: Any[]): Any;
-    setTransportState(...args: Any[]): Any;
-    setSpeed(...args: Any[]): Any;
-    [member: string]: Any;
+    replayActive: boolean;
+    element: JQuery; // TYPE-ODDITY: null until activate() (then #topcontainer, which append returns); a null jQuery context searches the document| null; // #topcontainer after activate() (append returns it)
+    playPause: ReplayUICallback;
+    back: ReplayUICallback;
+    slower: ReplayUICallback;
+    faster: ReplayUICallback;
+    turnForward: ReplayUICallback;
+    turnBack: ReplayUICallback;
+    endReplay: ReplayUICallback;
+    toFiringPhase: ReplayUICallback;
+    toMovementPhase: ReplayUICallback;
+    activate(): ReplayUI;
+    deactivate(): ReplayUI;
+    startReplay(): void;
+    startLoading(): void;
+    stopLoading(): void;
+    setTurn(turn: number): void;
+    setTransportState(state: ReplayTransportState): void;
+    setSpeed(multiplier: number): void;
 }
 
 export interface ReplayUIConstructor {
-    new (...args: Any[]): ReplayUI;
+    new (replayActive?: boolean, callbacks?: ReplayUICallbacks): ReplayUI;
     prototype: ReplayUI;
 }
 
@@ -63,9 +80,9 @@ export function createReplayUI(): ReplayUIConstructor {
         + '    </div>\n'
         + '</div>';
 
-    const ReplayUI = function ReplayUI(this: ReplayUI, replayActive?: Any, callbacks?: Any) {
+    const ReplayUI = function ReplayUI(this: ReplayUI, replayActive?: boolean, callbacks?: ReplayUICallbacks) {
         this.replayActive = replayActive || false;
-        this.element = null;
+        this.element = null as unknown as JQuery; // TYPE-ODDITY: see ReplayUI.element
         if (!callbacks) {
             callbacks = {};
         }
@@ -125,7 +142,7 @@ export function createReplayUI(): ReplayUIConstructor {
         window.jQuery("#replayUI", this.element).removeClass("loading");
     };
 
-    ReplayUI.prototype.setTurn = function (this: ReplayUI, turn: Any) {
+    ReplayUI.prototype.setTurn = function (this: ReplayUI, turn: number) {
         window.jQuery("#replayUI .selected-replay", this.element).html('Turn ' + turn);
     };
 
@@ -135,7 +152,7 @@ export function createReplayUI(): ReplayUIConstructor {
     // single source of truth for both transport buttons' glyph, tooltip and
     // active highlight; the strategy calls it on every play/pause/seek/done.
     //   state: "forward" (playing forward), "rewind" (playing back), "paused".
-    ReplayUI.prototype.setTransportState = function (this: ReplayUI, state: Any) {
+    ReplayUI.prototype.setTransportState = function (this: ReplayUI, state: ReplayTransportState) {
         let rewind = window.jQuery("#replayUI #back", this.element);
         let play = window.jQuery("#replayUI #playPause", this.element);
 
@@ -153,7 +170,7 @@ export function createReplayUI(): ReplayUIConstructor {
 
     // Update the rate readout to the current playback multiplier.
     // Applies to whichever direction (play/rewind) is currently active.
-    ReplayUI.prototype.setSpeed = function (this: ReplayUI, multiplier: Any) {
+    ReplayUI.prototype.setSpeed = function (this: ReplayUI, multiplier: number) {
         window.jQuery("#replayUI .rate", this.element).text(multiplier + "×");
         // Subtle highlight while running off the default rate so it's clear the
         // setting is non-default.

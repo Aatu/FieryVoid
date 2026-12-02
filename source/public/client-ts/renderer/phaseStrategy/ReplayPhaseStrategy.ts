@@ -4,48 +4,54 @@
 // its prototype from PhaseStrategy's while loading, so the loader passes that in; everywhere else the
 // legacy code named PhaseStrategy at call time, so those uses read window.PhaseStrategy. Ported by the
 // checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13).
-import type { PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
+import type { EWIconContainer, PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { GameData } from '../../types/gamedata';
 import type { Ship } from '../../model/ship';
 import type { ShipIconContainer } from '../icon/ShipIconContainer';
-import type { BoardPayload } from '../../types/events';
-import type { ReplayUI } from '../../UI/replayUI';
+import type { BoardPayload, KeyPayload } from '../../types/events';
+import type { FireOrder } from '../../types/entries';
+import type { CoordinateConverter } from '../../lib/coordinateConverter';
+import type { BallisticIconContainer } from '../icon/BallisticIconContainer';
+import type { ShipWindowManager } from '../shipWindowManager';
+import type { webglScene as WebglScene } from '../webglScene';
+import type { Scene } from 'three';
+import type { ReplayUI, ReplayTransportState } from '../../UI/replayUI';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 export interface ReplayPhaseStrategy extends PhaseStrategy {
     animationStrategy: Any; // a ReplayAnimationStrategy, or an IdleAnimationStrategy before the first replay data; Replay-only members (isDone, toMovementPhase, animations...) read on either
-    webglScene: Any;
-    currentTurn: Any;
-    currentPhase: Any;
-    replayTurn: Any;
-    replayPhase: Any;
-    allBallistics: Any;
-    loading: Any;
-    replaySpeed: Any;
-    lastDirectionForward: Any;
+    webglScene: WebglScene | null;
+    currentTurn: number; // TYPE-ODDITY: null until activate; used in arithmetic after it
+    currentPhase: number; // TYPE-ODDITY: null until activate; compared after it
+    replayTurn: number; // TYPE-ODDITY: null until activate; stepped and compared after it
+    replayPhase: null; // never set after the constructor, never read
+    allBallistics: FireOrder[] | null;
+    loading: boolean;
+    replaySpeed: number;
+    lastDirectionForward: boolean;
     shipIconContainer: ShipIconContainer;
     replayUI: ReplayUI; // TYPE-ODDITY: null until activate's createReplayUI; read unguarded after it
     createReplayUI(gamedata?: GameData): void; // TYPE-ODDITY: this override reads no gamedata, and activate passes none
     setSelectShip(ship: Ship | null, payload?: BoardPayload): void; // TYPE-ODDITY: empty body; activate calls it with null
-    onTogglePlayPause(payload: Any): void;
-    onToggleSound(payload: Any): void;
+    onTogglePlayPause(payload: KeyPayload): void;
+    onToggleSound(payload: KeyPayload): void;
 }
 
 export interface ReplayPhaseStrategyConstructor {
-    new (...args: Any[]): ReplayPhaseStrategy;
+    new (coordinateConverter: CoordinateConverter): ReplayPhaseStrategy;
     prototype: ReplayPhaseStrategy;
 }
 
 export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstructor): ReplayPhaseStrategyConstructor {
 
-    const ReplayPhaseStrategy = function ReplayPhaseStrategy(this: ReplayPhaseStrategy, coordinateConverter: Any) {
+    const ReplayPhaseStrategy = function ReplayPhaseStrategy(this: ReplayPhaseStrategy, coordinateConverter: CoordinateConverter) {
         window.PhaseStrategy.call(this, coordinateConverter);
         this.webglScene = null;
-        this.currentTurn = null;
-        this.currentPhase = null;
-        this.replayTurn = null;
+        this.currentTurn = null as unknown as number; // TYPE-ODDITY: see the field
+        this.currentPhase = null as unknown as number; // TYPE-ODDITY: see the field
+        this.replayTurn = null as unknown as number; // TYPE-ODDITY: see the field
         this.replayPhase = null;
         this.allBallistics = null;  //New variable added so that ballisticLineIcons can be rendered during Replay - DK 12/24
 
@@ -65,7 +71,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
 
     ReplayPhaseStrategy.prototype = Object.create(BasePhaseStrategy.prototype);
 
-    ReplayPhaseStrategy.prototype.activate = function (this: ReplayPhaseStrategy, shipIcons: Any, ewIconContainer: Any, ballisticIconContainer: Any, gamedata: GameData, webglScene: Any, shipWindowManager: Any) {
+    ReplayPhaseStrategy.prototype.activate = function (this: ReplayPhaseStrategy, shipIcons: ShipIconContainer, ewIconContainer: EWIconContainer, ballisticIconContainer: BallisticIconContainer, gamedata: GameData, webglScene: WebglScene, shipWindowManager: ShipWindowManager) {
         this.shipIconContainer = shipIcons;
         this.ewIconContainer = ewIconContainer;
         this.ewIconContainer.hide();
@@ -223,7 +229,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         this.replayUI.setSpeed(this.replaySpeed);
     };
 
-    ReplayPhaseStrategy.prototype.render = function (this: ReplayPhaseStrategy, coordinateConverter: Any, scene: Any, zoom: Any) {
+    ReplayPhaseStrategy.prototype.render = function (this: ReplayPhaseStrategy, coordinateConverter: CoordinateConverter, scene: Scene, zoom: number) {
         window.PhaseStrategy.prototype.render.call(this, coordinateConverter, scene, zoom);
 
         if (this.animationStrategy && this.animationStrategy.isDone && this.animationStrategy.isDone()) {
@@ -285,7 +291,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
     }
 
     //To reset audio when player clicks on Movement or Firing buttons in Replay, otherwise the sound only plays once.
-    function resetAudio(this: ReplayPhaseStrategy, value: Any = false) {
+    function resetAudio(this: ReplayPhaseStrategy, value: boolean = false) {
         for (const animContainer of this.animationStrategy.animations) {
 
             // --- 🏃 0. Skip pure movement animations (no audio at all) ---
@@ -363,12 +369,12 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
 
     // Spacebar toggles replay play/pause (see Settings.TogglePlayPause). Only the
     // ReplayPhaseStrategy handles it, so the key is inert outside replay.
-    ReplayPhaseStrategy.prototype.onTogglePlayPause = function (this: ReplayPhaseStrategy, payload: Any) {
+    ReplayPhaseStrategy.prototype.onTogglePlayPause = function (this: ReplayPhaseStrategy, payload: KeyPayload) {
         if (payload.up) return; // Fire once on keydown, not on key hold / keyup.
         togglePlayPause.call(this);
     };
 
-    ReplayPhaseStrategy.prototype.onToggleSound = function (this: ReplayPhaseStrategy, payload: Any) {
+    ReplayPhaseStrategy.prototype.onToggleSound = function (this: ReplayPhaseStrategy, payload: KeyPayload) {
         if (payload.up) return; // Prevent repeats
 
         const now = Date.now();
@@ -419,7 +425,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         if (!this.replayUI || !this.animationStrategy) {
             return;
         }
-        let state = "paused";
+        let state: ReplayTransportState = "paused";
         if (!this.animationStrategy.isPaused()) {
             state = this.animationStrategy.goingBack ? "rewind" : "forward";
         }
@@ -433,7 +439,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
 
     // Play (forward=true) and Rewind (forward=false). Both run at the current
     // replaySpeed; speedMultiplier 1 is identical to the old play()/back().
-    function playDirection(this: ReplayPhaseStrategy, forward: Any) {
+    function playDirection(this: ReplayPhaseStrategy, forward: boolean) {
         if (this.loading) {
             return;
         }
@@ -500,7 +506,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
             return; // Already at the slowest / fastest setting.
         }
 
-        this.replaySpeed = REPLAY_SPEEDS[next];
+        this.replaySpeed = REPLAY_SPEEDS[next] as number; // 0 <= next < length
         this.replayUI.setSpeed(this.replaySpeed);
 
         // Apply immediately to in-progress playback (paused playback picks the
