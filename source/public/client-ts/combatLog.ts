@@ -8,18 +8,28 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { ShipSystem, Weapon } from './model/shipSystem';
-import type { FireOrder } from './types/entries';
+import type { DamageEntry, FireOrder } from './types/entries';
 import { getSystemArray, getSystemAt, itemAt, items, valuesOf } from './model/accessors';
 import type { Ship } from './model/ship';
 type Any = any;
 
+type DamageIndex = ReturnType<Window['weaponManager']['buildDamageIndex']>;
+/** One victim's share of a fire group's damage: the rows weaponManager.getDamagesCausedBy fills. */
+interface ShipDamages { ship: Ship; damages: DamageEntry[] }
+/** One printed turn: replay.php's ships and their fire orders, grouped by groupByShipAndWeapon. */
+interface CachedLog { allFireOrders: FireOrder[][]; ships: Ship[] }
+/** replay.php's answer, as the log reads it (raw ship JSON, not Ship instances). */
+interface ReplayResponse { ships: Ship[]; turn: number }
+/** What the turn-stepper methods read through `this` (the combat log itself). */
+interface TurnView { displayedTurn: number | null }
+
 export function createCombatLog() {
 return {
 
-    displayedTurn: null as Any,
-    critsShown: {} as Any,
-    critAnimations: {} as Any, //Just a convenient place to have this array for AllWeaponFireAgainstShipAnimation to use
-    logCache: {} as Any, // key: turn number, value: processed fire order data
+    displayedTurn: null as number | null,
+    critsShown: {} as Record<string, number[]>, // ship id -> ids of the systems whose crit or dropout is already printed
+    critAnimations: {} as Record<string, Array<number | string>>, // ship id -> system ids (AllWeaponFireAgainstShipAnimation) //Just a convenient place to have this array for AllWeaponFireAgainstShipAnimation to use
+    logCache: {} as Record<string, CachedLog>, // key: turn number, value: processed fire order data
 
     /* ── PRINTED-LOG VIEW STATE (LOG_PANEL_REDESIGN_PLAN.md Stage 2b/2c) ──────────
        Sort and filters are PURE PRESENTATION and are applied in showLog ONLY. They must
@@ -55,7 +65,7 @@ return {
         'HyperspaceJump': 'leaving',
         'JumpFailure': 'leaving',
         'JumpVortexExit': 'arriving'
-    } as Any,
+    } as Record<string, string>,
 
     /* ⭐ A LOG LINE NEVER SHARES AN ENTRY WITH A DIFFERENT KIND OF LOG LINE. Both groupings - the printed
        log's groupByShipAndWeapon and the replay stream's (AllWeaponFireAgainstShipAnimation) - key on the
@@ -79,7 +89,7 @@ return {
         'LuckyCaptain': true,
         'EMStorm': true, //EM_STORM_PLAN.md: one complete sentence per unit, 0 shots
         'GravityWellPull': true //GRAVITY_WELL_PLAN.md: one sentence per unit pulled, 0 shots
-    } as Any,
+    } as Record<string, boolean>,
 
     logKindKey: function logKindKey(fire?: FireOrder, shooter?: Ship) {
         if (!fire || !window.weaponManager.doShortLogText(fire, shooter)) return '';
@@ -106,7 +116,7 @@ return {
     colourShipLinksInNotes: function colourShipLinksInNotes(notes?: string) {
         if (!notes || notes.indexOf('shiplink') === -1) return notes;
 
-        return notes.replace(/<span class="shiplink" data-id="(\d+)">/g, function (whole, id: Any) {
+        return notes.replace(/<span class="shiplink" data-id="(\d+)">/g, function (whole, id: string) {
             let linked = window.gamedata.getShip(parseInt(id, 10));
             if (!linked) return whole;
             return '<span class="shiplink" data-id="' + id + '" style="'
@@ -129,7 +139,7 @@ return {
         window.combatLog.updateTurnControls();
     },
 
-    logDestroyedShip: function logDestroyedShip(ship: Ship, jumped?: Any) {
+    logDestroyedShip: function logDestroyedShip(ship: Ship, jumped?: boolean) {
 
         let html = '<div class="logentry"><span class="destroyed">';
 
@@ -162,7 +172,7 @@ return {
        overflow-y:visible, and a box that does not clip cannot scroll, so the live stream
        simply overflowed the panel instead of following the newest entry. */
     scrollLiveToBottom: function scrollLiveToBottom() {
-        let live: Any = document.getElementById("logLive");
+        let live = document.getElementById("logLive");
         if (live) live.scrollTop = live.scrollHeight;
     },
 
@@ -190,12 +200,12 @@ return {
        entry renders first wins). The two cannot overlap today, because
        EdfExposure::rollDropouts skips a craft already destroyed or disengaged, but entries are
        printed in sort order and the guard costs one array lookup. */
-    getEdfDropoutNames: function getEdfDropoutNames(fire?: Any, target?: Ship) {
+    getEdfDropoutNames: function getEdfDropoutNames(fire?: FireOrder, target?: Ship) {
         if (!fire || fire.damageclass !== 'EdfExposure') return [];
         if (!target || !target.systems) return [];
         if (!target.flight && !(target.flightSize > 0)) return [];
 
-        let names: Any[] = [];
+        let names: string[] = [];
         for (const craft of valuesOf(target.systems)) {
             if (!craft || !craft.criticals) continue;
             if (window.combatLog.critsShown[target.id]?.includes(craft.id)) continue;
@@ -211,7 +221,7 @@ return {
 
             names.push('<span class="critical">' + window.shipManager.systems.getDisplayName(craft) + '</span>');
             if (!window.combatLog.critsShown[target.id]) window.combatLog.critsShown[target.id] = [];
-            window.combatLog.critsShown[target.id].push(craft.id);
+            (window.combatLog.critsShown[target.id] as number[]).push(craft.id); // set just above
         }
         return names;
     },
@@ -219,14 +229,14 @@ return {
     // damageIndex is optional: showLog builds one for the whole printed log so each order is a
     // map lookup instead of a full fleet sweep. The replay path (LogAnimation) renders one group
     // at a time and passes none, which keeps the original sweep.
-    logFireOrders: function logFireOrders(orders?: Any, printedLog: Any = false, ships: Any = null, damageIndex: Any = null) {
+    logFireOrders: function logFireOrders(orders?: FireOrder | FireOrder[], printedLog: boolean = false, ships: Ship[] | null = null, damageIndex: DamageIndex | null = null) {
 
-        orders = [].concat(orders);
+        orders = ([] as FireOrder[]).concat(orders as FireOrder | FireOrder[]); // TYPE-ODDITY: undefined would make a one-element [undefined]; every caller passes orders
 
         //fire.x != "null" && otherFire.x == fire.x && fire.y != "null"
         let count = 0;
-        let ship = window.gamedata.getShip(orders[0].shooterid);
-        let target = window.gamedata.getShip(orders[0].targetid);
+        let ship = window.gamedata.getShip((orders[0] as FireOrder).shooterid); // a group has at least one order
+        let target = window.gamedata.getShip((orders[0] as FireOrder).targetid);
 
         // The terrain's own return damage from a collision is bookkeeping rather than an attack -
         // see weaponManager.isTerrainReturnDamage. The replay path already filters it out before it
@@ -250,8 +260,8 @@ return {
         let notes = "";
         let totalInterceptPenalty = 0;
         let totalInterceptorsCount = 0;
-        let tooltipTextParts: Any[] = [];
-        let rollsTooltipTextParts: Any[] = [];
+        let tooltipTextParts: string[] = [];
+        let rollsTooltipTextParts: string[] = [];
         let shotIndex = 1;
 
         let fire: Any, weapon: Any; // fire: a FireOrder, weapon: a Weapon, both assigned in the loop (definite-assignment analysis can't follow). Legacy declared both with var inside the loop and reads them after it
@@ -500,8 +510,8 @@ return {
                 // lists of coloured name spans so disengaged (orange) always lists
                 // before destroyed (red) regardless of damage-entry processing order;
                 // joined with the header at emit time.
-                let disengagedFighters: Any[] = [];
-                let destroyedFighters: Any[] = [];
+                let disengagedFighters: string[] = [];
+                let destroyedFighters: string[] = [];
                 let damagehtml = "";
                 // Capacity spent soaking this fire order by shield projections (Thirdspace /
                 // Thought / Trek) and by Shadow diffuser tendrils. Each reported on its own line -
@@ -585,7 +595,7 @@ return {
                                 if (!window.combatLog.critsShown[d.shipid]) {
                                     window.combatLog.critsShown[d.shipid] = [];
                                 }
-                                window.combatLog.critsShown[d.shipid].push(system.id);
+                                (window.combatLog.critsShown[d.shipid] as number[]).push(system.id); // set just above
                             }
                             continue; //Fighter handled (or a non-dropout fighter crit); skip the ship-system path.
                         }
@@ -600,8 +610,8 @@ return {
                         if (!window.combatLog.critsShown[system.ship.id]) {
                             window.combatLog.critsShown[system.ship.id] = [];
                         }
-                        if (!window.combatLog.critsShown[system.ship.id].includes(system.id)) {
-                            window.combatLog.critsShown[system.ship.id].push(system.id);
+                        if (!(window.combatLog.critsShown[system.ship.id] as number[]).includes(system.id)) { // set just above
+                            (window.combatLog.critsShown[system.ship.id] as number[]).push(system.id);
                         }
                     }
 
@@ -685,7 +695,7 @@ return {
             damageRows++;
         }
         
-        let entryClass = 'logentry fire-' + orders[0].id;
+        let entryClass = 'logentry fire-' + (orders[0] as FireOrder).id;
         /*//Removed as I found that collapsed rows were a bit annoying - DK
         if (damageRows > combatLog.COLLAPSE_ROWS_OVER) {
             // One alpha strike can be thirty rows; start those folded and let the entry be
@@ -710,8 +720,8 @@ return {
         return element;
     },
 
-    removeFireOrders: function removeFireOrders(element: Any) {
-        window.jQuery(element).remove();
+    removeFireOrders: function removeFireOrders(element: unknown) { // what logFireOrders / logDestroyedShip returned: a jQuery set, or null
+        window.jQuery(element as JQuery).remove();
     },
 
     logAmmoExplosion: function logAmmoExplosion(ship: Ship, system: ShipSystem) {
@@ -800,7 +810,7 @@ return {
         window.$(log).prependTo("#logLive");
     },
 
-    getDisplayTurn: function getDisplayTurn(this: Any) {
+    getDisplayTurn: function getDisplayTurn(this: TurnView) {
         if (this.displayedTurn === null) {
             return window.gamedata.turn;
         } else {
@@ -821,7 +831,7 @@ return {
         let turn = window.combatLog.getDisplayTurn();
         let live = (window.combatLog.displayedTurn === null || window.combatLog.displayedTurn >= window.gamedata.turn);
 
-        let el: Any = document.getElementById('combatLogTurnLabel');
+        let el: Any = document.getElementById('combatLogTurnLabel'); // a label, then buttons (.disabled), then a div: one variable for several element kinds
         if (el) el.textContent = 'TURN ' + turn;
 
         el = document.getElementById('previousTurnButton');
@@ -840,8 +850,8 @@ return {
            it because every transition between the two views already ends here - showLog and
            showCurrent both finish by calling this, and initPhase calls it on every phase
            change. */
-        let bar: Any = document.getElementById('combatLogButtons');
-        let print: Any = document.getElementById('LogActual');
+        let bar = document.getElementById('combatLogButtons');
+        let print = document.getElementById('LogActual');
         if (bar) bar.classList.toggle('no-print', !print || print.style.display === 'none');
 
         //The Mine chip is gated on gamedata, which is why it is refreshed from HERE:
@@ -888,7 +898,7 @@ return {
            in combatLog.php), so an observer gets both or neither - hiding one and leaving the
            other up would offer half a control that cannot mean anything either way. */
         ['combatLogMineOnly', 'combatLogEnemyOnly'].forEach(function (id) {
-            let el: Any = document.getElementById(id);
+            let el = document.getElementById(id);
             if (el) el.style.display = isPlayer ? '' : 'none';
         });
 
@@ -911,7 +921,7 @@ return {
         }
     },
 
-    showPrevious: function showPrevious(this: Any) {
+    showPrevious: function showPrevious(this: TurnView) {
         if (this.displayedTurn === null) this.displayedTurn = window.gamedata.turn;
         let turn = this.displayedTurn - 1;
         if (turn < 1) return;
@@ -921,7 +931,7 @@ return {
         window.combatLog.fetchAndShowCombatLog();
     },
 
-    showNext: function showNext(this: Any) {
+    showNext: function showNext(this: TurnView) {
         if (this.displayedTurn === null) this.displayedTurn = window.gamedata.turn;
         let turn = this.displayedTurn + 1; //Get the turn we want.
 
@@ -934,7 +944,7 @@ return {
         window.combatLog.fetchAndShowCombatLog();
     },
 
-    showCurrent: function showCurrent(this: Any) {
+    showCurrent: function showCurrent(this: TurnView) {
         this.displayedTurn = window.gamedata.turn;
 
         document.getElementById('LogActual')!.style.display = 'none';
@@ -979,12 +989,12 @@ return {
     */
 
     //New version using ajaxWithRetry()
-    fetchAndShowCombatLog: function fetchAndShowCombatLog(this: Any) {
-        let turn = this.displayedTurn;
+    fetchAndShowCombatLog: function fetchAndShowCombatLog(this: TurnView) {
+        let turn = this.displayedTurn as number; // TYPE-ODDITY: null before the first step; showPrevious / showNext / rerender call this after one
 
         // Check if this turn's data is already cached
         if (window.combatLog.logCache[turn]) {
-            window.combatLog.showLog(window.combatLog.logCache[turn].allFireOrders, window.combatLog.logCache[turn].ships);
+            window.combatLog.showLog((window.combatLog.logCache[turn] as CachedLog).allFireOrders, (window.combatLog.logCache[turn] as CachedLog).ships); // checked just above
             return;
         }
 
@@ -1003,7 +1013,7 @@ return {
                 gameid: window.gamedata.gameid,
                 time: new Date().getTime() // prevent browser caching
             },
-            success: function (data: Any) {
+            success: function (data: ReplayResponse) {
                 let allFireOrders = window.combatLog.groupByShipAndWeapon(
                     window.weaponManager.getAllFireOrdersForLogPrint(data.ships, data.turn)
                 );
@@ -1017,8 +1027,8 @@ return {
         });
     },
 
-    groupByShipAndWeapon: function groupByShipAndWeapon(incomingFire: Any) {
-        const grouped: Any = {};
+    groupByShipAndWeapon: function groupByShipAndWeapon(incomingFire: FireOrder[]) {
+        const grouped: Record<string, FireOrder[]> = {};
 
         incomingFire.forEach(function (fire: FireOrder) {
             if (fire.type === "intercept" || fire.type === "selfIntercept") return;
@@ -1036,8 +1046,8 @@ return {
         const groupedKeys = Object.keys(grouped);
 
         groupedKeys.sort(function (a, b) {
-            const obj1 = grouped[a][0];
-            const obj2 = grouped[b][0];
+            const obj1 = (grouped[a] as FireOrder[])[0] as FireOrder; // keys of grouped; each group has an order
+            const obj2 = (grouped[b] as FireOrder[])[0] as FireOrder;
 
             const s1 = window.gamedata.getShip(obj1.shooterid);
             const s2 = window.gamedata.getShip(obj2.shooterid);
@@ -1061,12 +1071,12 @@ return {
 
             // Fallback: shooter ID and fire order ID
             let val = s1.id - s2.id;
-            if (val === 0) val = obj1.id - obj2.id;
+            if (val === 0) val = (obj1.id as number) - (obj2.id as number); // replay.php's orders: database ids
             return val;
         });
 
         return groupedKeys.map(function (key) {
-            return grouped[key];
+            return grouped[key] as FireOrder[]; // a key of grouped
         });
     },
 
@@ -1079,22 +1089,22 @@ return {
        needs no damage index and no second sweep of the fire orders. Ties fall back to the
        group's original index, which keeps the sort STABLE - i.e. within one attacker the
        resolution order survives. */
-    sortGroups: function sortGroups(groups: Any, mode: string) {
+    sortGroups: function sortGroups(groups: FireOrder[][], mode: string) {
         if (mode !== 'attacker' && mode !== 'target') return groups;
 
-        let nameOf = function (group: Any, which: string) {
-            let id = which === 'attacker' ? group[0].shooterid : group[0].targetid;
+        let nameOf = function (group: FireOrder[], which: string) {
+            let id = which === 'attacker' ? (group[0] as FireOrder).shooterid : (group[0] as FireOrder).targetid; // a group has at least one order
             let s = window.gamedata.getShip(id);
             return s && s.name ? String(s.name).toLowerCase() : '￿'; //no target sorts last
         };
 
         return groups
-            .map(function (g: Any, i: Any) { return { g: g, i: i, key: nameOf(g, mode) }; })
-            .sort(function (a: Any, b: Any) {
+            .map(function (g: FireOrder[], i: number) { return { g: g, i: i, key: nameOf(g, mode) }; })
+            .sort(function (a: { g: FireOrder[]; i: number; key: string }, b: { g: FireOrder[]; i: number; key: string }) {
                 if (a.key !== b.key) return a.key < b.key ? -1 : 1;
                 return a.i - b.i;
             })
-            .map(function (e: Any) { return e.g; });
+            .map(function (e: { g: FireOrder[] }) { return e.g; });
     },
 
     /* ── FILTERS (Stage 2c) ──────────────────────────────────────────────────────
@@ -1109,15 +1119,15 @@ return {
        the three states partition the turn with nothing able to fall down the middle. `enemy`
        was dropped on 2026-08-31 with the segment it was a chip of and came back as a toggle of
        its own on 2026-09-02 - see the note in combatLog.php. */
-    filterGroups: function filterGroups(groups: Any) {
+    filterGroups: function filterGroups(groups: FireOrder[][]) {
         let side = window.combatLog.sideFilter;
         let find = (window.combatLog.findText || '').trim().toLowerCase();
         let hitsOnly = window.combatLog.hitsOnly;
 
         if (side === 'all' && !find && !hitsOnly) return groups;
 
-        return groups.filter(function (group: Any) {
-            let shooter = window.gamedata.getShip(group[0].shooterid);
+        return groups.filter(function (group: FireOrder[]) {
+            let shooter = window.gamedata.getShip((group[0] as FireOrder).shooterid); // a group has at least one order
 
             if (side !== 'all') {
                 //An observer is on nobody's side, so isMyorMyTeamShip is false for every
@@ -1135,8 +1145,8 @@ return {
             }
 
             if (find) {
-                let target = window.gamedata.getShip(group[0].targetid);
-                let weapon = shooter ? window.shipManager.systems.getSystem(shooter, group[0].weaponid) : null;
+                let target = window.gamedata.getShip((group[0] as FireOrder).targetid);
+                let weapon = shooter ? window.shipManager.systems.getSystem(shooter, (group[0] as FireOrder).weaponid) : null;
                 let hay = [
                     shooter && shooter.name,
                     target && target.name,
@@ -1149,7 +1159,7 @@ return {
         });
     },
 
-    showLog: function showLog(allFireOrders?: Any, ships: Any = null) {
+    showLog: function showLog(allFireOrders: FireOrder[][], ships: Ship[] | null = null) {
         let groups = window.combatLog.filterGroups(allFireOrders);
         window.combatLog.hiddenCount = allFireOrders.length - groups.length;
         groups = window.combatLog.sortGroups(groups, window.combatLog.sortMode);
@@ -1157,7 +1167,7 @@ return {
         // One reverse map of damage entries by fire order id for the whole print, built from the
         // same ship set logFireOrders will be handed (the printed log carries its own raw ships
         // from replay.php, not gamedata.ships). Lives only for this call.
-        let damageIndex = window.weaponManager.buildDamageIndex(ships);
+        let damageIndex = window.weaponManager.buildDamageIndex(ships as Ship[]); // null falls back to gamedata.ships there
 
         /* Stage 2d: ONE assignment. logFireOrders returns its markup on the printed path
            now, so this joins the lot instead of doing innerHTML += per fire group - which
@@ -1166,7 +1176,7 @@ return {
            directly above says which turn this is, and the heading plus its two <br>s cost
            three lines of a panel that only has about six. updateTurnControls at the foot
            of this function is what keeps that stepper honest. */
-        let parts: Any[] = [];
+        let parts: string[] = [];
 
         if (allFireOrders.length === 0) {
             parts.push('<span class="noCombatLog">No fire orders were made this turn!</span>');
@@ -1175,9 +1185,9 @@ return {
             parts.push('<span class="noCombatLog">Every fire group this turn is hidden by the current filters.</span>');
         }
 
-        groups.forEach(function (logEntry: Any) { // allFireOrders is an array of other arrays
+        groups.forEach(function (logEntry: FireOrder[]) { // allFireOrders is an array of other arrays
             let entry = window.combatLog.logFireOrders(logEntry, true, ships, damageIndex);
-            if (entry) parts.push(entry);
+            if (entry) parts.push(entry as string); // the printed path returns markup
         });
 
         //The count is ALWAYS shown while anything is filtered out, so a filter left on
@@ -1188,7 +1198,7 @@ return {
                 + ' hidden by the current filters.</div>');
         }
 
-        let target: Any = document.getElementById('LogActual');
+        let target = document.getElementById('LogActual') as HTMLElement; // on game.php; legacy throws without it
         target.innerHTML = parts.join('');
         target.style.display = 'block';
 
@@ -1200,7 +1210,7 @@ return {
        does NOTHING while the print is not on screen: a filter click must not turn the live
        replay view into a turn print behind the player's back. */
     rerender: function rerender() {
-        let target: Any = document.getElementById('LogActual');
+        let target = document.getElementById('LogActual');
         if (!target || target.style.display === 'none') {
             window.combatLog.updateTurnControls();
             return;
@@ -1265,15 +1275,15 @@ export function registerCombatLogBootstrap(): void {
             if (window.gamedata && window.gamedata.turn) window.combatLog.updateTurnControls();
         };
 
-        let applySort = function applySort(mode: Any) {
+        let applySort = function applySort(mode: string) {
             window.combatLog.sortMode = mode;
             syncControls();
             window.combatLog.savePrefs();
             window.combatLog.rerender();
         };
 
-        window.$("#combatLogSort").on("change", function (this: Any) { applySort(this.value); });
-        window.$("#combatLogSortSeg").on("click", ".fv-log-chip", function (this: Any) {
+        window.$("#combatLogSort").on("change", function (this: HTMLSelectElement) { applySort(this.value); });
+        window.$("#combatLogSortSeg").on("click", ".fv-log-chip", function (this: HTMLElement) {
             applySort(String(window.$(this).data("sort")));
         });
 
@@ -1289,8 +1299,8 @@ export function registerCombatLogBootstrap(): void {
             window.combatLog.rerender();
         };
 
-        window.$("#combatLogMineOnly").on("click", function (this: Any) { applySide('mine'); });
-        window.$("#combatLogEnemyOnly").on("click", function (this: Any) { applySide('enemy'); });
+        window.$("#combatLogMineOnly").on("click", function () { applySide('mine'); });
+        window.$("#combatLogEnemyOnly").on("click", function () { applySide('enemy'); });
 
         window.$("#combatLogHitsOnly").on("click", function () {
             window.combatLog.hitsOnly = !window.combatLog.hitsOnly;
@@ -1301,7 +1311,7 @@ export function registerCombatLogBootstrap(): void {
 
         //Not debounced on purpose: the filter runs over the cached group array for one turn,
         //which is tens of entries, and a keystroke delay on a find box reads as lag.
-        window.$("#combatLogFind").on("input search", function (this: Any) {
+        window.$("#combatLogFind").on("input search", function (this: HTMLInputElement) {
             window.combatLog.findText = this.value;
             window.combatLog.rerender();
         });
@@ -1312,7 +1322,7 @@ export function registerCombatLogBootstrap(): void {
         /* A long damage list starts folded (Stage 2f). Clicking anywhere in the entry opens
            it, except on a ship name - those are marked up as links and will one day behave
            like ones. */
-        window.$("#combatLogContainer").on("click", ".logentry.collapsible", function (this: Any, e) {
+        window.$("#combatLogContainer").on("click", ".logentry.collapsible", function (this: HTMLElement, e) {
             if (window.$(e.target).closest(".shiplink").length) return;
             window.$(this).toggleClass("collapsed");
         });
@@ -1333,7 +1343,7 @@ export function registerCombatLogBootstrap(): void {
     });
 
     window.jQuery(function () {   //legacy: $(function ...); the same function on the page
-        window.$(document).on('mouseenter touchstart', '.intercept-tooltip', function (this: Any, e) {
+        window.$(document).on('mouseenter touchstart', '.intercept-tooltip', function (this: HTMLElement, e) {
             let tooltip = window.$('#custom-intercept-tooltip');
             if (!tooltip.length) {
                 tooltip = window.$('<div id="custom-intercept-tooltip" class="custom-intercept-tooltip"></div>').appendTo('body');
@@ -1352,7 +1362,7 @@ export function registerCombatLogBootstrap(): void {
             if (leftPos < 0) leftPos = 5;
             if (leftPos + (tooltip.outerWidth() as number) > window.innerWidth) leftPos = window.innerWidth - (tooltip.outerWidth() as number) - 5;
             tooltip.css({ top: topPos + 'px', left: leftPos + 'px' }).show();
-        }).on('mouseleave touchend touchmove', '.intercept-tooltip', function (this: Any, e) {
+        }).on('mouseleave touchend touchmove', '.intercept-tooltip', function (this: HTMLElement, e) {
             window.$('#custom-intercept-tooltip').hide();
         });
     });

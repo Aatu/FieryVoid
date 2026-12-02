@@ -263,8 +263,8 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
             if (!window.combatLog.critAnimations[crit.shipid]) {
                 window.combatLog.critAnimations[crit.shipid] = [];
             }
-            if (!window.combatLog.critAnimations[crit.shipid].includes(crit.systemid)) {
-                window.combatLog.critAnimations[crit.shipid].push(crit.systemid);
+            if (!(window.combatLog.critAnimations[crit.shipid] as Array<number | string>).includes(crit.systemid)) { // set just above
+                (window.combatLog.critAnimations[crit.shipid] as Array<number | string>).push(crit.systemid);
             }
         }
 
