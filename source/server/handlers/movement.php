@@ -13,7 +13,7 @@
          *   straight-line movement. Flip this to true only once log-only mode has proven
          *   silent on real, in-progress games.
          */
-        public static $enforceThrustValidation = false;
+        public static $enforceThrustValidation = true;
 
         private static function checkIsNewMove($gamedata, $ship, $move){
             
