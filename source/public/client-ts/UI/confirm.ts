@@ -2268,7 +2268,7 @@ return {
        Confirm, red Cancel) in place of the ok.png / cancel.png icons, painted in (window.confirm as Any).css.
        The hangar and allocation dialogs are .confirm.error too, which is why the buttons key
        off their own class rather than off .error. */
-    error: function error(msg: Any, callback: Any) {
+    error: function error(msg: Any, callback?: Any) {
         let e = window.$('<div class="confirm error promptDialog"><div class="ui"><button type="button" class="confirmok">OK</button></div></div>');
         window.$('<span>' + msg + '</span>').prependTo(e);
         //$('<span>ERROR</span></br>').prependTo(e);
@@ -2479,7 +2479,7 @@ return {
 
        options.cssClass adds a class to the dialog - a weapon's own skin over the default purple
        one (the Hyperplasma Cutter's green, .hpcConfirm in (window.confirm as Any).css). */
-    askForMultipleValues: function (msg: Any, inputs: Any, callback: Any, options: Any) {
+    askForMultipleValues: function (msg: Any, inputs: Any, callback: Any, options?: Any) {
         let e = window.$('<div class="confirm error multi-value-confirm"><div class="ui"><div class="confirmok"></div><div class="confirmcancel"></div></div></div>');
         if (options && options.cssClass) e.addClass(options.cssClass);
         window.$('<div class="multi-value-header">' + msg + '</div>').prependTo(e);

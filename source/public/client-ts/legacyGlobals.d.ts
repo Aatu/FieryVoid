@@ -118,3 +118,22 @@ declare global {
         <T extends Element>(element: T | null): JQuery<T>;
     }
 }
+
+// The confirm dialogs (UI/confirm.ts) REPLACE the browser's `window.confirm` on game.php and gamelobby.php (legacy
+// does the same; publish.ts assigns createConfirm()'s object). lib.dom declares `confirm` as a function (and
+// Window.confirm as a method, which an interface merge cannot retype), so the dialog methods are merged onto the
+// global function as a namespace: bare `confirm.error(...)` is checked against the dialog's own signature.
+// Only the methods called through the bare global are listed; `window.confirm` reads (mostly confirm.ts' own
+// self-references) still go through a cast, or `as typeof confirm` where one is needed (types holes 5).
+// TYPE-ODDITY: `confirm` is a function in the types and a plain object at run time (the namespace members are real).
+declare global {
+    namespace confirm {
+        const error: ConfirmDialogs['error'];
+        const warning: ConfirmDialogs['warning'];
+        const confirm: ConfirmDialogs['confirm'];
+        const askForMultipleValues: ConfirmDialogs['askForMultipleValues'];
+        const hyperplasmaIntercept: ConfirmDialogs['hyperplasmaIntercept'];
+        const hBlasterTransferList: ConfirmDialogs['hBlasterTransferList'];
+    }
+}
+type ConfirmDialogs = ReturnType<typeof import('./UI/confirm').createConfirm>;

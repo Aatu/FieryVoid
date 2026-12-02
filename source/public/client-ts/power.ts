@@ -1192,7 +1192,7 @@ export function createShipPower() {
 
 			// Validate boost power
 			if (batteryPowerAvailable > 0 && effectiveReactorPower < powerNeeded) {
-				(confirm as Any).error("Power from Plasma Batteries cannot be used to boost sensors.");
+				confirm.error("Power from Plasma Batteries cannot be used to boost sensors.");
 				validBoost = false;
 			}
 		}
@@ -1307,20 +1307,20 @@ export function createShipPower() {
 		//if (system.name=="scanner" &&  ew.getUsedEW(ship) > 0){
 		/*no longer needed - EW allocation is checked before commit, so You can't attain illegal effects by boosting/deboosting with EW set
 		if (system.isScanner() && ew.getUsedEW(ship) > 0) {
-			(confirm as Any).error("You need to unassign all electronic warfare before changing scanner power management.");
+			confirm.error("You need to unassign all electronic warfare before changing scanner power management.");
 			return;
 		}
 		*/
 
 		if (system.hasMaxBoost()) {
 			if ((system.maxBoostLevel as number) <= window.shipManager.power.getBoost(system)) { // hasMaxBoost() checked above
-				(confirm as Any).error("You can not boost this system any further.");
+				confirm.error("You can not boost this system any further.");
 				return;
 			}
 		}
 		//OFFICERS_PLAN.md Stage 17: an Expert Ion Technician's gun takes one thrust boost a turn
 		if (window.officers && window.officers.ionBoostFull(ship, system)) {
-			(confirm as Any).error("You can not boost this system any further.");
+			confirm.error("You can not boost this system any further.");
 			return;
 		}
 
@@ -1357,7 +1357,7 @@ export function createShipPower() {
 
 		/*no longer needed - EW allocation is checked before commit, so You can't attain illegal effects by boosting/deboosting with EW set
 		if (system.isScanner() && ew.getUsedEW(ship) > 0) {
-			(confirm as Any).error("You need to unassign all electronic warfare before changing scanner power management.");
+			confirm.error("You need to unassign all electronic warfare before changing scanner power management.");
 			return;
 		}
 		*/
@@ -1448,7 +1448,7 @@ export function createShipPower() {
 		//if (system.name=="scanner" &&  ew.getUsedEW(ship) > 0){
 		/*no longer needed
 		if (system.isScanner() && ew.getUsedEW(ship) > 0) {
-			(confirm as Any).error("You need to unassign all electronic warfare before changing scanner power management.");
+			confirm.error("You need to unassign all electronic warfare before changing scanner power management.");
 			return;
 		}*/
 
@@ -1488,7 +1488,7 @@ export function createShipPower() {
 					(window.gamedata.rules.desperate !== ship.team && window.gamedata.rules.desperate !== -1)) {
 					html += "WARNING - Jump Drive should only be deactivated after it’s taken 50% damage or more.";
 					html += "<br>";
-					(confirm as Any).warning(html);
+					confirm.warning(html);
 				}
 			}
 		}

@@ -5,7 +5,7 @@
 // is the factory body. Constructor functions, NOT classes, with assigned (enumerable) prototype methods: later legacy
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
-import type { WeaponData } from '../../types/system';
+import type { CourseLeg, CoursePlan, CoursePlanDraft, WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { HexCoord } from '../../types/geometry';
 import type { Offset } from '../hexagon/Offset';
@@ -1614,7 +1614,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
             let target  = window.gamedata.getShip(fire.targetid);
             if (!shooter || !target) return;
             if (legacyBareGlobal('ew').getTargetingEW(shooter, target) <= 0) {
-                (confirm as Any).warning("Spatial Cutter requires a lock-on (OEW) to fire. The shot will not resolve without one.");
+                confirm.warning("Spatial Cutter requires a lock-on (OEW) to fire. The shot will not resolve without one.");
                 let weapon = this;
                 window.setTimeout(function () {
                     for (let i = weapon.fireOrders.length - 1; i >= 0; i--) {
@@ -2033,7 +2033,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
            from inside this call would splice gamedata.selectedSystems while targetShip is iterating it. */
         override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
         	if (this.getRemainingDischarges() <= 0) {
-        		(confirm as Any).error(this.displayName + " has no discharges left this turn.");
+        		confirm.error(this.displayName + " has no discharges left this turn.");
         		return [];
         	}
 
@@ -2490,7 +2490,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         	let origin = window.shipManager.getShipPosition(shooter);
         	if (!origin) return null;
 
-        	let plan: Any = {
+        	let plan: CoursePlanDraft = { // boostLeft, hexesLeft, manoeuvresLeft and markers are set after the legs
         		//Carried so measureLeg can ask the LAUNCH ARC question - see isLaunchBearingOnArc. It is
         		//the only thing on the plan that is not a number or a hex, and nothing that builds a
         		//renderer signature reads it.
@@ -2555,7 +2555,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
         	plan.markers = this.getCourseMarkers(plan);
 
-        	return plan;
+        	return plan as CoursePlan; // every field set by now
         }
 
         /* WHICH HEXES OF A COURSE GET A MARKER (user ruling 2026-09-06). Not every waypoint: a course run
@@ -2579,7 +2579,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
            A manoeuvre is paid AT the waypoint a leg starts from, so leg i's turn cost marks legs[i].from,
            which is legs[i-1].to - and the choice recorded there is legs[i-1]'s. The first leg is the
            launch and is free (measureLeg), so the previous leg always exists in that branch. */
-        getCourseMarkers(plan: Any) {
+        getCourseMarkers(plan: CoursePlanDraft) {
         	let markers: Any = [];
         	let seen: Any = {};
 
@@ -2592,8 +2592,8 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         	}
 
         	for (let i = 1; i < plan.legs.length; i++) {
-        		let previous = plan.legs[i - 1];
-        		if (plan.legs[i].turnCost > 0 || previous.targetId !== null) add(previous.to);
+        		let previous = plan.legs[i - 1] as CourseLeg; // 1 <= i < length: both reads are in range
+        		if ((plan.legs[i] as CourseLeg).turnCost > 0 || previous.targetId !== null) add(previous.to);
         	}
 
         	if (plan.legs.length) add(plan.head);
@@ -2651,7 +2651,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
            straight-arc weapon (that `if` has no else). measureLeg still refuses the same two cases, with
            no reason attached, because it is also what truncates a course replayed out of the database. */
         override isHexOnFiringArc(shooter: Ship, hexpos: Any) {
-        	let plan: Any = this.getCoursePlan(shooter);
+        	let plan: CoursePlan | null = this.getCoursePlan(shooter);
         	if (!plan) return false;
 
         	/* ⚠️ From the HEAD, not the origin: after the launch it is the end of the course that a new
@@ -2671,7 +2671,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
            ⚠️ MIRROR PAIR with the validation loop in SensorChargeTransceiver::getChargeOutcome, down to
            the single overspend expression - hexes overspent and manoeuvres overspent come out of the
            same pool of boost levels, which is what lets the player decide the split by flying. */
-        measureLeg(plan: Any, to: HexCoord) {
+        measureLeg(plan: CoursePlanDraft, to: HexCoord) {
         	let start = new (legacyBareGlobal('hexagon')).Offset(plan.head.q, plan.head.r);
         	let end = new (legacyBareGlobal('hexagon')).Offset(to.q, to.r);
         	let length = start.distanceTo(end);
@@ -2744,7 +2744,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
            The arithmetic is measureLeg's constraint solved for length. Turning is charged FIRST because
            it is the fixed cost of facing that way at all: with mOver manoeuvres of overspend, only
            (boost - mOver) levels are left to lengthen the leg. */
-        getReachableRays(this: Any, plan: Any) {
+        getReachableRays(this: Any, plan: CoursePlan | null) {
         	let rays: Any = [];
         	if (!plan) return rays;
 
@@ -2779,7 +2779,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
            The head is excluded: a leg has to go somewhere (measureLeg's length >= 1 test), and the head
            already carries the course's own marker. Six distinct bearings out of one hex cannot overlap,
            so nothing here needs deduplicating. */
-        override getReachableHexes(plan: Any) {
+        override getReachableHexes(plan: CoursePlan | null) {
         	let hexes: Any = [];
         	if (!plan) return hexes;
 
@@ -2823,7 +2823,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
            (shipTooltipFireMenu.js); a plain right-click on a hex names nobody and leaves the choice to the
            server's automatic pick, which is what the rules' "one target per hex" defaults to. */
         override doMultipleHexFireOrders(shooter: Ship, hexpos: Any, preferredTargetId: Any): Any {
-        	let plan: Any = this.getCoursePlan(shooter);
+        	let plan: CoursePlan | null = this.getCoursePlan(shooter);
         	if (!plan) return [];
 
         	let step: Any = this.measureLeg(plan, { q: hexpos.q, r: hexpos.r });
@@ -2831,7 +2831,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         		//⚠️ A refusal with no reason is a SILENT one - the geometry cases isHexOnFiringArc has
         		//already dropped, which only reach here from a course replayed out of the database. Never
         		//concatenate a null into the player's face.
-        		if (step.reason) (confirm as Any).error("<b>" + this.displayName + "</b>: " + step.reason);
+        		if (step.reason) confirm.error("<b>" + this.displayName + "</b>: " + step.reason);
         		return [];
         	}
 
@@ -2884,7 +2884,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
            fly on past a receiver to cross one more hex picks the transceiver up again and keeps clicking.
            ⚠️ plan.receiver is only resolved once a course exists (getCoursePlan), so a transceiver
            parked in a friendly's hex with nothing plotted does not finish the moment it is selected. */
-        isCourseFinished(plan: Any) {
+        isCourseFinished(plan: CoursePlan | null) {
         	if (!plan) return false;
         	if (plan.receiver) return true;
         	return this.getReachableRays(plan).length === 0;
@@ -2900,7 +2900,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
            only other thing that says so. The generic message ("weapons with unused shots") is not a perfect
            fit for it, but it names the ship, which is what the player needs to go and look. */
         override checkForWastedShots() {
-        	let plan: Any = this.getCoursePlan(this.ship);
+        	let plan: CoursePlan | null = this.getCoursePlan(this.ship);
         	if (!plan || plan.waypoints.length === 0) return false;
         	return plan.receiver === null;
         }
@@ -2911,7 +2911,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
            ⚠️ This runs only when a system icon renders (arch_lazy_window_side_effects), which is why the
            live feedback while plotting is the map overlay rather than these lines. */
         override initializationUpdate() {
-        	let plan: Any = this.getCoursePlan(this.ship);
+        	let plan: CoursePlan | null = this.getCoursePlan(this.ship);
         	if (!plan) return this;
 
         	//⚠️ The SAME predicate the unselect uses, not getReachableRays on its own: a course that has
@@ -3090,7 +3090,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         		let label = (this.firingModes && this.firingModes[shortfall.mode])
         			? this.firingModes[shortfall.mode] : 'combined array';
         		let plural = (shortfall.wasted === 1);
-        		(confirm as Any).warning("Only " + shortfall.wasted + " of the " + shortfall.needed
+        		confirm.warning("Only " + shortfall.wasted + " of the " + shortfall.needed
         			+ " probes a Lightning Array shot needs " + (plural ? "is" : "are") + " available." 
                     + "<br>You must fire in groups of 3 or 6 to avoid wasting shots.");
         		return;
@@ -3113,7 +3113,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         		}
         	}
         	if (damagedProbes > 0) {
-        		(confirm as Any).warning("No probe fired: a probe that has taken ANY damage cannot contribute to a"
+        		confirm.warning("No probe fired: a probe that has taken ANY damage cannot contribute to a"
         			+ " combined <b>" + this.displayName + "</b>.");
         	}
         }

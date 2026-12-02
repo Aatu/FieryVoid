@@ -529,7 +529,7 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
         			const currentPiercing = currentMode === 1;
 
         			if (existingPiercing !== currentPiercing) {
-        				(confirm as Any).error("You cannot mix Piercing and Raking modes whilst at full charge.");
+        				confirm.error("You cannot mix Piercing and Raking modes whilst at full charge.");
         				return false;
         			}
         		}

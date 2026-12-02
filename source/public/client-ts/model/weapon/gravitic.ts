@@ -636,8 +636,8 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
          * { showWeaponId:true } to append "(ID: X)" to the header (Scenario A disambiguation). */
         openTransferWindow(shooter: Ship, target: Ship, chance: Any, preselect: Any, lockInfo: Any, opts?: Any) {
             let self = this;
-            if (window.confirm && typeof (window.confirm as Any).hBlasterTransferList === 'function') {
-                (window.confirm as Any).hBlasterTransferList(shooter, this, target, function (result: Any) {
+            if (window.confirm && typeof (window.confirm as typeof confirm).hBlasterTransferList === 'function') {
+                (window.confirm as typeof confirm).hBlasterTransferList(shooter, this, target, function (result: Any) {
                     if (result.cancelled) {
                         //"Cancel Shot": remove any existing order and leave the weapon SELECTED so
                         //the player can retarget immediately. The weapon is (re)selected when the

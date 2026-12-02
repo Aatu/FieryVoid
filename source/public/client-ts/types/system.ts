@@ -401,9 +401,9 @@ export interface ShipSystemMethods {
     getAbductionOrder?(): FireOrder | null;
     getAbductionPowerDraw?(): number;
     getChargeBoostPowerDraw?(): number;
-    getCoursePlan?(shooter?: Ship): Any; // SensorChargeTransceiver's course plan (an ad hoc object built in the method) or null
+    getCoursePlan?(shooter?: Ship): CoursePlan | null; // SensorChargeTransceiver; null when the shooter cannot be resolved
     getDefensiveHitChangeMod?(target: Ship, shooter: Ship, weapon: Weapon): number;
-    getReachableHexes(plan: Any): HexCoord[]; // subclass hook; called behind class checks the compiler cannot follow. plan: getCoursePlan's
+    getReachableHexes(plan: CoursePlan | null): HexCoord[]; // subclass hook; called behind class checks the compiler cannot follow. plan: getCoursePlan's
     getRepeatableBoost?(amount: number): number;
     getVortexUpkeepDraw?(): number;
     isCharged?(blastersNeeded: number): boolean;
@@ -465,7 +465,7 @@ export interface WeaponMethods {
     getSpareInterceptCapacity?(): number;
     isCraftEligible?(flight: Ship): boolean;
     isHexOnFiringArc?(shooter: Ship, hexpos: HexCoord): boolean;
-    isPosOnSpecialArc(shooter: Ship, position: HexCoord): boolean; // subclass hook; called behind `specialArcs`, which the compiler cannot follow
+    isPosOnSpecialArc(shooter: Ship, position: Offset): boolean; // subclass hook; called behind `specialArcs`, which the compiler cannot follow
     isSpentLocked?(): boolean;
     onFireOrderCreated?(fire: FireOrder): FireOrder | undefined;
     resolveFireOrder?(dice: number, setDam: number, shooter: Ship, target: Ship, fireid: string, calledid: number, chance: number): void; // fireid: "shooter_weapon_n", as weaponManager builds it
@@ -561,3 +561,35 @@ export interface PendingLcvDockOrder {
     shipId: number;
     thrustLeft: number;
 }
+
+/** One leg of a SensorChargeTransceiver course (getCoursePlan's `legs`): what the renderer draws and the map marks. */
+export interface CourseLeg {
+    from: HexCoord;
+    to: HexCoord;
+    bearing: number | null; // measureLeg's getHexDirection; only legal legs are kept
+    length: number;
+    turnCost: number; // manoeuvres paid at `from`
+    targetId: number | null; // the unit named at the waypoint this leg ends on (readWaypointTarget)
+}
+
+/** SensorChargeTransceiver.getCoursePlan's result (model/weapon/special.ts): the course as the client understands it.
+ *  The method builds it in two steps (the budget fields and markers are set after the legs), always all present on return. */
+export interface CoursePlan {
+    shooter: Ship; // carried for measureLeg's launch-arc check
+    origin: HexCoord;
+    waypoints: HexCoord[]; // flight order, origin not included
+    legs: CourseLeg[];
+    hexes: HexCoord[]; // every hex entered, origin excluded, deduplicated
+    hexesUsed: number;
+    manoeuvresUsed: number;
+    hexesLeft: number;
+    manoeuvresLeft: number;
+    boost: number;
+    boostLeft: number;
+    lastBearing: number | null; // null before the first leg
+    head: HexCoord; // where a further leg starts
+    receiver: Ship | null; // the friendly ship whose transceiver takes the charge (only looked for once a course exists)
+    markers: HexCoord[]; // getCourseMarkers; the doc comment's `text` is no longer set (2026-09-08 ruling)
+}
+/** getCoursePlan's plan while it is being built: the legs come first, the budget fields and markers after. */
+export type CoursePlanDraft = Omit<CoursePlan, 'boostLeft' | 'hexesLeft' | 'manoeuvresLeft' | 'markers'> & Partial<CoursePlan>;

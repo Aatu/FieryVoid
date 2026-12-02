@@ -40,7 +40,7 @@ export function createTorpedoClasses(target: Window): Record<string, Any> {
 
         	//Don't add Firing Order and give player error message if they are out of ammo.
         	if(this.data["Number of shots"] <= 0){
-        		(confirm as Any).error("A Ballistic Torpedo launcher does not have enough ammo to target another shot.");		
+        		confirm.error("A Ballistic Torpedo launcher does not have enough ammo to target another shot.");		
         		return; //No more shots to allocated!
         	}
 

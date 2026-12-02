@@ -67,12 +67,12 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	}
 
     	if (inputs.length === 0) {
-    		(confirm as Any).error("Molecular Slicer has nothing left to commit to interception.");
+    		confirm.error("Molecular Slicer has nothing left to commit to interception.");
     		return;
     	}
 
     	let header = "Commit to interception - 1 die or " + window.SLICER_SET_DAMAGE_BLOCK + " set damage per intercept";
-    	(confirm as Any).askForMultipleValues(header, inputs, function (results: Any) {
+    	confirm.askForMultipleValues(header, inputs, function (results: Any) {
     		for (let id in results) {
     			let val = results[id];
     			let entry = null;
@@ -401,7 +401,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
         	}
 
         	if (inputs.length === 0) {
-        		(confirm as Any).error("Molecular Slicer does not have enough damage dice or set damage to target another shot.");
+        		confirm.error("Molecular Slicer does not have enough damage dice or set damage to target another shot.");
         		return;
         	}
 
@@ -460,9 +460,9 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
         	};
 
         	if (isFlight) {
-        		(confirm as Any).askForMultipleValues("Allocate damage dice (d10), shots and set damage", inputs, onConfirm);
+        		confirm.askForMultipleValues("Allocate damage dice (d10), shots and set damage", inputs, onConfirm);
         	} else {
-        		(confirm as Any).askForMultipleValues("Allocate damage dice (d10) and set damage", inputs, onConfirm);
+        		confirm.askForMultipleValues("Allocate damage dice (d10) and set damage", inputs, onConfirm);
         	}
 
         	return [];
@@ -812,7 +812,7 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
         			const currentPiercing = currentMode === 1;
 
         			if (existingPiercing !== currentPiercing) {
-        				(confirm as Any).error("You cannot mix Piercing and Raking modes whilst at full charge.");
+        				confirm.error("You cannot mix Piercing and Raking modes whilst at full charge.");
         				return false;
         			}
         		}

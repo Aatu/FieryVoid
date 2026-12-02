@@ -8,6 +8,7 @@
 // no longer exists, through legacyBareGlobal, so it still throws a ReferenceError.
 import { legacyBareGlobal } from './legacyCompat';
 import type { Ship } from './model/ship';
+import type { Offset } from './model/hexagon/Offset';
 import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
 import type { BallisticHitQuery, DamageEntry, FireOrder, IncomingBallistic, IncomingFire } from './types/entries';
 import { entriesNewestFirst, firstOf, getFighters, getSystemArray, getSystemAt, itemAt, items, lastOf, valuesOf } from './model/accessors';
@@ -1110,7 +1111,7 @@ return {
         }
     },
 
-    isPosOnWeaponArc: function isPosOnWeaponArc(shooter: Ship, position: Any, weapon: Weapon): boolean {
+    isPosOnWeaponArc: function isPosOnWeaponArc(shooter: Ship, position: Offset, weapon: Weapon): boolean {
         let shooterFacing = window.shipManager.getShipHeadingAngle(shooter);
         let targetCompassHeading = window.mathlib.getCompassHeadingOfPoint(window.shipManager.getShipPosition(shooter), position);
 

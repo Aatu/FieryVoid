@@ -2278,12 +2278,12 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	if (!this.canSelectForAbduction(shooter)) return false;
 
         	if (!target || window.gamedata.isMyorMyTeamShip(target)) {
-        		(confirm as Any).error("Only an <b>enemy</b> unit can be abducted by an Extra-Dimensional Jump Drive.");
+        		confirm.error("Only an <b>enemy</b> unit can be abducted by an Extra-Dimensional Jump Drive.");
         		return false;
         	}
         	//An EDJD cannot target fighter flights (user ruling 2026-09-13) - EdjdAbduction::getDeclarationBlock agrees.
         	if (target.flight) {
-        		(confirm as Any).error("A fighter flight cannot be abducted.");
+        		confirm.error("A fighter flight cannot be abducted.");
         		return false;
         	}
         	/* ⭐ §3.18b (user ruling 2026-09-20) - TERRAIN CAN BE ABDUCTED, and the blanket "Terrain cannot be
@@ -2293,20 +2293,20 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	   and the server agrees by exempting terrain from its own team test. What is still refused is a unit
         	   that is not an object at all - a jump point - and anything untargetable. */
         	if (!JumpEngine.isAbductableTarget(target)) {
-        		(confirm as Any).error(window.shipManager.movement.isAnyJumpVortex(target)
+        		confirm.error(window.shipManager.movement.isAnyJumpVortex(target)
         			? "A <b>jump point</b> cannot be abducted - there is nothing standing there to take hold of."
         			: "This unit cannot be abducted.");
         		return false;
         	}
         	//D64: a supporting drive only joins an abduction an EDJD has already taken hold of (EdjdAbduction::isHeldByTeam).
         	if (!this.isExtraDimensional() && !JumpEngine.getAbductionChain(target.id)) {
-        		(confirm as Any).error("This jump drive can only contribute when an <b>Extra-Dimensional Jump Drive</b> has already begun an abduction.");
+        		confirm.error("This jump drive can only contribute when an <b>Extra-Dimensional Jump Drive</b> has already begun an abduction.");
         		return false;
         	}
         	//D63: recharging, it may only keep going against the unit it fed last turn.
         	if (!legacyBareGlobal('weaponManager').isLoaded(this) && this.getContinuableAbductionTargetId() !== parseInt(target.id, 10)) {
         		let held = window.gamedata.getShip(this.getContinuableAbductionTargetId());
-        		(confirm as Any).error("This jump drive is recharging (" + this.turnsloaded + "/" + this.loadingtime + ")"
+        		confirm.error("This jump drive is recharging (" + this.turnsloaded + "/" + this.loadingtime + ")"
         			+ (held ? " and may only continue its abduction of " + held.name + "." : "."));
         		return false;
         	}
@@ -2317,7 +2317,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	for (const other of valuesOf(unit.systems)) {
         		if (!other || other === this || other.name !== 'jumpEngine' || typeof other.getAbductionOrder !== 'function') continue;
         		if (other.getAbductionOrder()) {
-        			(confirm as Any).error(unit.name + " is already declaring an abduction this turn.");
+        			confirm.error(unit.name + " is already declaring an abduction this turn.");
         			return false;
         		}
         	}
@@ -2657,7 +2657,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	if (released.length === 0) return;
 
         	let names = released.map(function (unit) { return '<b>' + unit.name + '</b>'; }).join(', ');
-        	(confirm as Any).warning(ship.name + "'s jump point will close at the end of this turn, so nothing can come "
+        	confirm.warning(ship.name + "'s jump point will close at the end of this turn, so nothing can come "
         		+ "through it next turn. Taken off its manifest and left waiting in hyperspace: " + names + ".");
         }
     }
@@ -3179,7 +3179,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         declare AAtotal_used: Any;
         declare allocatedAA: Any;
         declare availableAA: Any;
-        declare currClass: Any;
+        declare currClass: string; // TYPE-ODDITY: undefined after next/prevCurrClass when the current class is not among the keys (classes[-1]); it then indexes the "undefined" key, as legacy
         declare currchangedAA: Any;
         declare pressignedReset: Any;
         constructor(json: ShipSystemData, ship: Ship) {
@@ -3217,7 +3217,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	if (this.currClass == '') {
         		let classes = Object.keys(this.availableAA);
         		if (classes.length > 0) {
-        			this.currClass = classes[0];
+        			this.currClass = classes[0] as string;
         		}
         	}
         	return this.currClass;
@@ -3235,7 +3235,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         		}
         	}
         	if (currId >= classes.length) currId = 0;
-        	this.currClass = classes[currId];
+        	this.currClass = classes[currId] as string;
         	return this.currClass;
         }
 
@@ -3251,7 +3251,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         		}
         	}
         	if (currId < 0) currId = classes.length - 1;
-        	this.currClass = classes[currId];
+        	this.currClass = classes[currId] as string;
         	return this.currClass;
         }
 
@@ -3339,9 +3339,9 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         override refreshData() { //refresh description to show correct values
         	let classes = Object.keys(this.availableAA);
         	let entryName = '';
-        	let currType: Any = '';
+        	let currType = '';
         	for (let i = 0; i < classes.length; i++) {
-        		currType = classes[i];
+        		currType = classes[i] as string;
         		//entry should exist, just change it to show current values
         		entryName = ' - ' + currType;
         		//this.data[entryName] = this.allocatedAA[currType] + '/' + this.availableAA[currType];
@@ -3373,9 +3373,9 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         setCurrDmgType(dmgTypeToSet: Any) { //sets indicated damage type as current (or sets empty as current)
         	this.currClass = ''; //will do if desired type does not exist here, which is rare but possible
         	let classes = Object.keys(this.availableAA);
-        	let currType: Any = '';
+        	let currType = '';
         	for (let i = 0; i < classes.length; i++) {
-        		currType = classes[i];
+        		currType = classes[i] as string;
         		if (currType == dmgTypeToSet) { //exists!
         			this.currClass = currType;
         			return; //no need to loop further
@@ -3387,9 +3387,9 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	this.individualNotesTransfer = Array();
         	//every point is denoted as single entry with damage class name
         	let dmgClasses = Object.keys(this.currchangedAA);
-        	let currType: Any = '';
+        	let currType = '';
         	for (let i = 0; i < dmgClasses.length; i++) {
-        		currType = dmgClasses[i];
+        		currType = dmgClasses[i] as string;
         		for (let j = 0; j < this.currchangedAA[currType]; j++) this.individualNotesTransfer.push(currType);
         	}
         	return true;
@@ -3484,7 +3484,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         declare BFCPpertype: Any;
         declare BFCPtotal_used: Any;
         declare allocatedBFCP: Any;
-        declare currClass: Any;
+        declare currClass: string; // TYPE-ODDITY: undefined after next/prevCurrClass when the current class is not among the keys (classes[-1]); it then indexes the "undefined" key, as legacy
         declare ioBFCP: Any;
         declare lockedBFCP: Any;
         constructor(json: ShipSystemData, ship: Ship) {
@@ -3506,7 +3506,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	if (this.currClass == '') {
         		let classes = Object.keys(this.allocatedBFCP); //Allocated is always the same for HC, so can serve same purpose as availableAA did.
         		if (classes.length > 0) {
-        			this.currClass = classes[0];
+        			this.currClass = classes[0] as string;
         		}
         	}
         	return this.currClass;
@@ -3524,7 +3524,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         		}
         	}
         	if (currId >= classes.length) currId = 0;
-        	this.currClass = classes[currId];
+        	this.currClass = classes[currId] as string;
         	return this.currClass;
         }
 
@@ -3595,9 +3595,9 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         override refreshData() { //refresh description to show correct values
         	let classes = Object.keys(this.allocatedBFCP);
         	let entryName = '';
-        	let currType: Any = '';
+        	let currType = '';
         	for (let i = 0; i < classes.length; i++) {
-        		currType = classes[i];
+        		currType = classes[i] as string;
         		//entry should exist, just change it to show current values
         		entryName = ' - ' + currType;
         		this.data[entryName] = this.allocatedBFCP[currType] + '/' + this.BFCPpertype;
@@ -3633,9 +3633,9 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         setCurrFCType(FCType: Any) { //sets indicated FC type as current (or sets empty as current)
         	this.currClass = ''; //will do if desired type does not exist here, which is rare but possible
         	let classes = Object.keys(this.allocatedBFCP);
-        	let currType: Any = '';
+        	let currType = '';
         	for (let i = 0; i < classes.length; i++) {
-        		currType = classes[i];
+        		currType = classes[i] as string;
         		if (currType == FCType) { //exists!
         			this.currClass = currType;
         			return; //no need to loop further
@@ -3650,9 +3650,9 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	if (window.gamedata.gamephase === 3 && this.firingMode() && !this.sameAllocation(this.allocatedBFCP, this.lockedBFCP)) this.individualNotesTransfer.push('firingBFCP');
         	//every point is denoted as single entry with damage class name
         	let FCCategories = Object.keys(this.allocatedBFCP);
-        	let currType: Any = '';
+        	let currType = '';
         	for (let i = 0; i < FCCategories.length; i++) {
-        		currType = FCCategories[i];
+        		currType = FCCategories[i] as string;
         		for (let j = 0; j < this.allocatedBFCP[currType]; j++) this.individualNotesTransfer.push(currType); //Passes a equal number of currType notes as the value of each FC Type in allocatedBFCP
         	}
         	return true;
@@ -4232,12 +4232,12 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         override refreshData() {
         	let classes = Object.keys(this.availableSpec);
         	let entryName = '';
-        	let currType: Any = '';
+        	let currType = '';
         	let usedList: Any[] = [];
         	let ship = this.ship;
 
         	for (let i = 0; i < classes.length; i++) {
-        		currType = classes[i];
+        		currType = classes[i] as string;
         		entryName = ' - ' + currType;
 
         		if (!this.specAllocatedCount[currType]) this.specAllocatedCount[currType] = 0; //Will show 1 if selected but not used, 0 if selected and used.
@@ -5536,7 +5536,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     class MineControllerDEW extends target.ShipSystem {
         declare FCRefreshed: Any;
         declare allocatedRanges: Any;
-        declare currClass: Any;
+        declare currClass: string; // TYPE-ODDITY: undefined after next/prevCurrClass when the current class is not among the keys (classes[-1]); it then indexes the "undefined" key, as legacy
         declare currWeaponId: Any;
         declare multiTargetEnabled: Any;
         declare validTargets: Any;
@@ -5574,7 +5574,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	if (this.currClass == '') {
         		let classes = Object.keys(this.getCurrAllocations() || {});
         		if (classes.length > 0) {
-        			this.currClass = classes[0];
+        			this.currClass = classes[0] as string;
         		}
         	}
         	return this.currClass;
@@ -5660,7 +5660,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         override refreshData() { //refresh description to show correct values
         	if (!this.data) this.data = {};
         	let entryName = '';
-        	let currType: Any = '';
+        	let currType = '';
         	let range = null;
         	let hiddenDisplay = '';
         	let ship = this.ship;
@@ -5701,7 +5701,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         			let label = labels[wid] || ('weapon ' + wid);
         			let typeKeys = Object.keys(perType);
         			for (let t = 0; t < typeKeys.length; t++) {
-        				currType = typeKeys[t];
+        				currType = typeKeys[t] as string;
         				if (this.validTargets && !this.validTargets.includes(currType)) continue;
         				range = perType[currType];
         				if (range == null) range = this.rangeSetting;
@@ -5713,7 +5713,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         		this.ensureFlatAllocatedShape();
         		let classes = Object.keys(this.allocatedRanges);
         		for (let i = 0; i < classes.length; i++) {
-        			currType = classes[i];
+        			currType = classes[i] as string;
         			if (this.validTargets && !this.validTargets.includes(currType)) continue;
         			range = this.allocatedRanges[currType];
         			if (range == null) range = this.rangeSetting;
@@ -5745,7 +5745,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	let classes = Object.keys(alloc);
         	for (let i = 0; i < classes.length; i++) {
         		if (classes[i] == shipType) {
-        			this.currClass = classes[i];
+        			this.currClass = classes[i] as string;
         			return;
         		}
         	}

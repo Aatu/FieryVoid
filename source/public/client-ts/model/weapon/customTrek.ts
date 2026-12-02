@@ -8,6 +8,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { WeaponData } from '../../types/system';
 import type { Ship } from '../ship';
+import type { Offset } from '../hexagon/Offset';
 import { legacyPrototype } from '../../legacyCompat';
 import type { ShipSystem, Weapon } from '../shipSystem';
 type Any = any;
@@ -564,14 +565,14 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
         };
         */
-        override isPosOnSpecialArc(shooter: Ship, target: Any) {
+        override isPosOnSpecialArc(shooter: Ship, target: Offset) { // an Offset: getCompassHeadingOfPoint reads it as a hex only through instanceof Offset
             let shooterPos = window.shipManager.getShipPosition(shooter);
             let targetCompassHeading = window.mathlib.getCompassHeadingOfPoint(shooterPos, target);
             let shooterFacing = window.shipManager.getShipHeadingAngle(shooter);
 
             if (Object.values(window.gamedata.blockedHexes).some((h) => h.q === target.q && h.r === target.r)) {
                 let html = "You cannot Warp Jump onto Terrain!";
-                (confirm as Any).warning(html);
+                confirm.warning(html);
                 return false;
 
             }
@@ -808,7 +809,7 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
 
         	//Don't add Firing Order and give player error message if they are out of ammo.
         	if(this.data["Number of shots"] <= 0){
-        		(confirm as Any).error("A Photon Launcher does not have enough ammo to target another shot.");		
+        		confirm.error("A Photon Launcher does not have enough ammo to target another shot.");		
         		return; //No more shots to allocated!
         	}
 
@@ -856,14 +857,14 @@ export function createCustomTrekClasses(target: Window): Record<string, Any> {
             super(json, ship);
         }
 
-        override isPosOnSpecialArc(shooter: Ship, target: Any) {
+        override isPosOnSpecialArc(shooter: Ship, target: Offset) { // an Offset: getCompassHeadingOfPoint reads it as a hex only through instanceof Offset
             let shooterPos = window.shipManager.getShipPosition(shooter);
             let targetCompassHeading = window.mathlib.getCompassHeadingOfPoint(shooterPos, target);
             let shooterFacing = window.shipManager.getShipHeadingAngle(shooter);
 
             if (Object.values(window.gamedata.blockedHexes).some((h) => h.q === target.q && h.r === target.r)) {
                 let html = "You cannot Warp Jump onto Terrain!";
-                (confirm as Any).warning(html);
+                confirm.warning(html);
                 return false;
 
             }

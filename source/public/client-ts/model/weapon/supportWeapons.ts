@@ -8,6 +8,7 @@
 import type { WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
+import type { Offset } from '../hexagon/Offset';
 import type { ShipSystem } from '../shipSystem';
 import type { Weapon } from '../shipSystem';
 import type { FireOrder } from '../../types/entries';
@@ -69,7 +70,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
         	let aFireOrder = this.fireOrders[0];
 
         	if(aFireOrder != null){
-        		(confirm as Any).error("Cannot change Shield Reinforcement after weapon is targeted.");
+        		confirm.error("Cannot change Shield Reinforcement after weapon is targeted.");
         		window.shipManager.power.unsetBoost(null, this);		
               	return;	
         	}
@@ -82,7 +83,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
         	let aFireOrder = this.fireOrders[0];
 
         	if(aFireOrder != null){
-        		(confirm as Any).error("Cannot change Shield Reinforcement after weapon is targeted.");
+        		confirm.error("Cannot change Shield Reinforcement after weapon is targeted.");
         		window.shipManager.power.setBoost(null, this);		
               	return;	
         	}
@@ -94,14 +95,14 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
 
                 if (this.reinforceAmount > 0){ //Check and change reinforce amount for Mindrider Shield Reinforcement!
         			if(!this.confirmReinforcement(shooter, target)){
-        			    (confirm as Any).error("You do not have enough capacity to reinforce allied unit's shields by that amount.");
+        			    confirm.error("You do not have enough capacity to reinforce allied unit's shields by that amount.");
         	   			return false;	
         			}	
                 }else if(this.reinforceAmount == 0){
                     let html = '';		
         	        html += "WARNING - You have not allocated an amount to reinforce allied ship's shield.";
         	        html += "<br>";
-        			(confirm as Any).warning(html);	
+        			confirm.warning(html);	
         			return true;	            	            	
         	    }
 
@@ -213,7 +214,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
 
         	//Check capacity.
         	if(this.firingMode == 1 && this.output <= 3 || this.firingMode == 3 && this.output <= 1){
-        		(confirm as Any).error("Shade Modulator does not have enough output.");		
+        		confirm.error("Shade Modulator does not have enough output.");		
         		return; //No more shots to allocated!
         	} 
         		let ship = this.ship;
@@ -264,26 +265,26 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
         override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
 
         	if(target.faction !== "Torvalus Speculators"){
-        		(confirm as Any).error("Shade Modulator cannot target non-Toralus ships.");		
+        		confirm.error("Shade Modulator cannot target non-Toralus ships.");		
         		return; //No more shots to allocated!
         	} 
 
         	if(this.firingMode == 2 && target.flight){
-        		(confirm as Any).error("Shade Modulator cannot target fighters for Shield Enhancement!");		
+        		confirm.error("Shade Modulator cannot target fighters for Shield Enhancement!");		
         		return; //No more shots to allocated!
         	} 
 
         	if(this.firingMode == 4){
                 let shadingField = window.shipManager.systems.getSystemByName(target, "ShadingField");
                 if(!shadingField.active){			
-        			(confirm as Any).error("Shade Modulator can only target Shaded units for Shade Enhancement!");		
+        			confirm.error("Shade Modulator can only target Shaded units for Shade Enhancement!");		
         			return; //No more shots to allocated!
         		}	
         	} 
 
         	//Don't add Firing Order and give player error message if they are out of capacity.
         	if(this.firingMode == 2 && this.output <= 1 || this.firingMode == 4 && this.output <= 0){
-        		(confirm as Any).error("Shade Modulator does not have enough output.");		
+        		confirm.error("Shade Modulator does not have enough output.");		
         		return; //No more shots to allocated!
         	} 
 
@@ -405,7 +406,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
 
         }
 
-        override isPosOnSpecialArc(shooter: Ship, target: Any) {
+        override isPosOnSpecialArc(shooter: Ship, target: Offset) { // an Offset: getCompassHeadingOfPoint reads it as a hex only through instanceof Offset
             let shooterPos = window.shipManager.getShipPosition(shooter);
             let heading = window.mathlib.getCompassHeadingOfPoint(shooterPos, target);
 

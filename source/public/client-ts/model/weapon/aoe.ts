@@ -38,7 +38,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
 
     class CaptorMine extends Aoe {
         declare allocatedRanges: Any;
-        declare currClass: Any;
+        declare currClass: string; // TYPE-ODDITY: undefined after next/prevCurrClass when the current class is not among the keys (classes[-1]); it then indexes the "undefined" key, as legacy
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         	this.allocatedRanges = Object.assign({}, this.allocatedRanges);
@@ -62,7 +62,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
         	if (this.currClass == '') {
         		let classes = Object.keys(this.allocatedRanges); //Allocated is always the same for HC, so can serve same purpose as availableAA did.
         		if (classes.length > 0) {
-        			this.currClass = classes[0];
+        			this.currClass = classes[0] as string;
         		}
         	}
         	return this.currClass;
@@ -230,7 +230,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
 
     class ProximityMine extends Aoe {
         declare allocatedShipTypes: Any;
-        declare currClass: Any;
+        declare currClass: string; // TYPE-ODDITY: undefined after next/prevCurrClass when the current class is not among the keys (classes[-1]); it then indexes the "undefined" key, as legacy
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         	this.allocatedShipTypes = Object.assign({}, this.allocatedShipTypes);
@@ -254,7 +254,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
         	if (this.currClass == '') {
         		let classes = Object.keys(this.allocatedShipTypes); //Allocated is always the same for HC, so can serve same purpose as availableAA did.
         		if (classes.length > 0) {
-        			this.currClass = classes[0];
+        			this.currClass = classes[0] as string;
         		}
         	}
         	return this.currClass;
@@ -456,7 +456,7 @@ export function createAoeClasses(target: Window): Record<string, Any> {
         override doMultipleHexFireOrders(shooter: Ship, hexpos: Any): Any {
 
         	if (this.getMinesRemaining() <= 0) {
-        		(confirm as Any).error("This <b>" + this.displayName + "</b> has no mines left to launch this turn.");
+        		confirm.error("This <b>" + this.displayName + "</b> has no mines left to launch this turn.");
         		return [];
         	}
 

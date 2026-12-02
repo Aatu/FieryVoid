@@ -1347,13 +1347,13 @@ export function createShipMovement() {
 
     pickRotation: function pickRotation(ship: Ship, right?: Any) {
         if (right) {
-            (confirm as Any).confirm("Are you sure you want to set the base' rotation towards port ?", function (response: Any) {
+            confirm.confirm("Are you sure you want to set the base' rotation towards port ?", function (response: Any) {
                 if (response) {
                     window.shipManager.movement.setRotation(ship, right);
                 }
             });
         } else {
-            (confirm as Any).confirm("Are you sure you want to set the base' rotation towards starboard ?", function (response: Any) {
+            confirm.confirm("Are you sure you want to set the base' rotation towards starboard ?", function (response: Any) {
                 if (response) {
                     window.shipManager.movement.setRotation(ship, right);
                 }

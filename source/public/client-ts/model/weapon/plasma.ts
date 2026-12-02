@@ -34,11 +34,11 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
         let poolDice = entry.weapon.getShipPoolRemaining();
 
         if (poolDice <= 0) {
-            (confirm as Any).error("No dice remaining for defensive fire.");
+            confirm.error("No dice remaining for defensive fire.");
             return;
         }
 
-        (confirm as Any).hyperplasmaIntercept(entry.ship.name, poolDice, function (blocks: Any) {
+        confirm.hyperplasmaIntercept(entry.ship.name, poolDice, function (blocks: Any) {
             entry.weapon.addSelfInterceptOrders(entry.ship, blocks);
         });
     }
@@ -473,7 +473,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
 
             // Block subordinate cutters during sustained sequence
             if (this.isSustainedThisTurn()) {
-                (confirm as Any).warning("This cutter is committed to sustained mode and cannot fire independently. Use the primary cutter to continue or end the sustained shot.");
+                confirm.warning("This cutter is committed to sustained mode and cannot fire independently. Use the primary cutter to continue or end the sustained shot.");
                 return [];
             }
 
@@ -482,7 +482,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
                 if (!(sys instanceof HyperplasmaCutter) || sys.destroyed) continue;
                 for (const fo of items(sys.fireOrders)) {
                     if (fo.turn == window.gamedata.turn && fo.notes && fo.notes.indexOf('HPC-Sustained') >= 0) {
-                        (confirm as Any).warning("A sustained shot is already committed. No further fire orders can be declared this turn.");
+                        confirm.warning("A sustained shot is already committed. No further fire orders can be declared this turn.");
                         return [];
                     }
                 }
@@ -504,14 +504,14 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
 
             let totalDice = this.getShipRemainingDice(shooter, target);
             if (totalDice <= 0) {
-                (confirm as Any).error("No dice remaining for this target.");
+                confirm.error("No dice remaining for this target.");
                 return [];
             }
 
             let chance = window.weaponManager.calculateHitChange(shooter, target, this, -1).hitChance;
             if (chance < 1) return [];
 
-            (confirm as Any).askForMultipleValues(
+            confirm.askForMultipleValues(
                 "Allocate d10s to this target (" + totalDice + " remaining in arc)",
                 [{
                     id:    'dice',
@@ -592,7 +592,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
             }
 
             if (primary.overloadturns > 0 && primary.overloadshots <= 0) {
-                (confirm as Any).warning("The Hyperplasma Cutter array is cooling down and cannot fire this turn.");
+                confirm.warning("The Hyperplasma Cutter array is cooling down and cannot fire this turn.");
                 return;
             }
 
@@ -647,7 +647,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
         continueSustainedShot(shooter: Ship, target: Ship) {
             let sustainedTargetId = Object.keys(this.sustainedTarget)[0];
             if (String(target.id) !== String(sustainedTargetId)) {
-                (confirm as Any).warning("In sustained mode you must fire at the same target as the previous turn: " +
+                confirm.warning("In sustained mode you must fire at the same target as the previous turn: " +
                     (window.gamedata.getShip(sustainedTargetId) ? window.gamedata.getShip(sustainedTargetId).name : "Ship #" + sustainedTargetId));
                 return;
             }
@@ -711,7 +711,7 @@ export function createPlasmaClasses(target: Window): Record<string, Any> {
 
         override doMultipleSelfIntercept(ship: Ship) {
             if (this.isSustainedThisTurn()) {
-                (confirm as Any).warning("Defensive intercept is not available while in sustained mode.");
+                confirm.warning("Defensive intercept is not available while in sustained mode.");
                 return;
             }
 
