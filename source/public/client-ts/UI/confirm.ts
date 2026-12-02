@@ -1,8 +1,8 @@
-// Port of client/UI/(window.confirm as Any).js (published as window.confirm on game.php and gamelobby.php).
+// Port of client/UI/(window.confirm as unknown as ConfirmSelf).js (published as window.confirm on game.php and gamelobby.php).
 //
 // One object literal, as in the legacy file, same keys and order; createConfirm() builds a fresh one per load.
 // It REPLACES the browser's window.confirm on both pages (legacy did the same). TypeScript's DOM types keep
-// window.confirm as the browser function, so the self-references read it through `(window.confirm as Any)` and
+// window.confirm as the browser function, so the self-references read it through `(window.confirm as unknown as ConfirmSelf)` and
 // the loader assigns it through a cast; type-only. Collaborators are read from window at call time.
 
 
@@ -11,10 +11,13 @@ import type { Ship, ShipBlueprint } from '../model/ship';
 import type { Fighter, ShipSystem } from '../model/shipSystem';
 import { firstElement, firstOf, getFighters, getSystemArray, itemAt, valuesOf } from '../model/accessors';
 import type { ShipLevelRow } from '../types/officers';
+import type { EnhancementOption } from '../types/enhancements';
 import type { HangarUsageEntry } from '../types/system';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+// The dialog object itself, for its self-references through window.confirm (createConfirm() is what publish.ts assigns there).
+type ConfirmSelf = ReturnType<typeof createConfirm>;
 
 export function createConfirm() {
 return {
@@ -23,7 +26,7 @@ return {
 
     showConfirmOkCancel: function showConfirmOkCancel(message: Any, okcb: Any, cancelcb: Any) { },
 
-    getMissileOptions: function getMissileOptions(ship: Ship) {
+    getMissileOptions: function getMissileOptions(ship: ShipBlueprint) {
         let returnArray = new Array();
         let numberOfLaunchers = 1;
 
@@ -63,7 +66,7 @@ return {
         return returnArray;
     },
 
-    getLaunchersPerFighter: function getLaunchersPerFighter(ship: Ship) {
+    getLaunchersPerFighter: function getLaunchersPerFighter(ship: ShipBlueprint) {
         let launchers = 0;
         for (const fighter of valuesOf(ship.systems)) {
 
@@ -133,7 +136,7 @@ return {
     //        return true;
     //    },
 
-    doOnPlusMissile: function doOnPlusMissile(this: Any, e: Any) {
+    doOnPlusMissile: function doOnPlusMissile(this: HTMLElement, e: Any) {
         e.stopPropagation();
 
         let button = window.$(this);
@@ -147,18 +150,18 @@ return {
         if (value + inc <= maxVal) {
             let ship = window.$(".confirmok").data("ship") || window.$(".confirmok").data("originalShipData");
             if (!ship) ship = window.gamedata.getShipByType(window.$(".confirmok").data("shipclass"));
-            let maxFit = (window.confirm as Any).getMaxAmmoFit(ship, missileType);
+            let maxFit = (window.confirm as unknown as ConfirmSelf).getMaxAmmoFit(ship, missileType);
             if (maxFit < inc) return;
 
             let newValue = value + inc;
 
             target.data("value", newValue);
             target.html(newValue);
-            (window.confirm as Any).getTotalCost();
+            (window.confirm as unknown as ConfirmSelf).getTotalCost();
         }
     },
 
-    doOnMinusMissile: function doOnMinusMissile(this: Any, e: Any) {
+    doOnMinusMissile: function doOnMinusMissile(this: HTMLElement, e: Any) {
         e.stopPropagation();
 
         let button = window.$(this);
@@ -174,23 +177,23 @@ return {
 
             target.data("value", newValue);
             target.html(newValue);
-            (window.confirm as Any).getTotalCost();
+            (window.confirm as unknown as ConfirmSelf).getTotalCost();
         }
     },
 
-    getTotalCost: function getTotalCost(this: Any) {
+    getTotalCost: function getTotalCost() {
         if (window.$(".confirm #bulkQuantity").length > 0) {
-            return (window.confirm as Any).getTotalCostBulk();
+            return (window.confirm as unknown as ConfirmSelf).getTotalCostBulk();
         }
 
         let totalCostSpan = window.$(".confirm .totalUnitCostAmount").first();
         let flightSize = parseInt(window.$(".fighterAmount").html()) || 1;
-        (window.confirm as Any).clampEnhRowsToSize(); //a smaller flight keeps no more Expert Pilots than craft
-        (window.confirm as Any).applyRamProwOrdnance(); //a flight with a Ramming Prow carries no ballistic ordnance - before the sums, so it is refunded
-        (window.confirm as Any).clampGrantedRows(); //OFFICERS_PLAN.md Stage 38: an officer another one grants goes when that one is unticked
-        (window.confirm as Any).refreshOfficerRows(); //...and an officer row nobody may take now is not shown
+        (window.confirm as unknown as ConfirmSelf).clampEnhRowsToSize(); //a smaller flight keeps no more Expert Pilots than craft
+        (window.confirm as unknown as ConfirmSelf).applyRamProwOrdnance(); //a flight with a Ramming Prow carries no ballistic ordnance - before the sums, so it is refunded
+        (window.confirm as unknown as ConfirmSelf).clampGrantedRows(); //OFFICERS_PLAN.md Stage 38: an officer another one grants goes when that one is unticked
+        (window.confirm as unknown as ConfirmSelf).refreshOfficerRows(); //...and an officer row nobody may take now is not shown
         //Per craft for a flight with a size selector; otherwise the whole unit's bare hull, which
-        //(window.confirm as Any).setBuyBase parks on the dialog's own total. (This used to read an UNSCOPED
+        //(window.confirm as unknown as ConfirmSelf).setBuyBase parks on the dialog's own total. (This used to read an UNSCOPED
         //.totalUnitCostAmount and so, by document order, a hidden page template holding the base -
         //the dialog's own span holds the running total, and reading that would compound.)
         let fighterCost = window.$(".fighterAmount").data("pV");
@@ -215,7 +218,7 @@ return {
                 let cost = $amt.data("cost") || 0;
                 let launchers = $amt.data("launchers") || 0;
 
-                totalMissileCost += (amount * cost * (window.confirm as Any).ordnanceSize(flightSize) * launchers); //never for a craft with a Ramming Prow
+                totalMissileCost += (amount * cost * (window.confirm as unknown as ConfirmSelf).ordnanceSize(flightSize) * launchers); //never for a craft with a Ramming Prow
             }
         });
 
@@ -225,8 +228,8 @@ return {
         let enhNo = 0;
         let target = window.$(".selectAmount.shpenh" + enhNo);
         while (typeof target.data("enhPrice") != 'undefined') { //as long as there are enhancements defined...
-            totalCost += (window.confirm as Any).enhRowCost(target, flightSize);
-            (window.confirm as Any).paintOrdnanceNote(target);
+            totalCost += (window.confirm as unknown as ConfirmSelf).enhRowCost(target, flightSize);
+            (window.confirm as unknown as ConfirmSelf).paintOrdnanceNote(target);
             //go to next enhancement
             enhNo++;
             target = window.$(".selectAmount.shpenh" + enhNo);
@@ -236,7 +239,7 @@ return {
         totalCostSpan.data("value", totalCost);
         totalCostSpan.html(totalCost);
 
-        (window.confirm as Any).paintBuySummary(flightSize * fighterCost, flightSize);
+        (window.confirm as unknown as ConfirmSelf).paintBuySummary(flightSize * fighterCost, flightSize);
     },
 
     /* What one enhancement row's spinner costs the unit: its enhCost, times the flight size for a flight
@@ -244,16 +247,16 @@ return {
        plus his per-craft part (officers.flightCost, the one rule; perCraftExtra and standardFlight were
        worked out when the row was built). gamelobby.js's doBuyShip / doCopyShip / doEditShip read rows
        back through this too, so the dialog and the fleet can never charge differently. */
-    enhRowCost: function enhRowCost(target: Any, flightSize: Any) {
-        if ((window.confirm as Any).isCraftCountedRow(target)) return target.data("enhCost") || 0; //bought craft by craft (the Ramming Prow)
-        if (window.lobbyEnhancements && window.lobbyEnhancements.isOrdnance(target.data("enhID"))) flightSize = (window.confirm as Any).ordnanceSize(flightSize); //never for a prowed craft
+    enhRowCost: function enhRowCost(target: JQuery<HTMLElement>, flightSize: Any) {
+        if ((window.confirm as unknown as ConfirmSelf).isCraftCountedRow(target)) return target.data("enhCost") || 0; //bought craft by craft (the Ramming Prow)
+        if (window.lobbyEnhancements && window.lobbyEnhancements.isOrdnance(target.data("enhID"))) flightSize = (window.confirm as unknown as ConfirmSelf).ordnanceSize(flightSize); //never for a prowed craft
         if (!window.officers) return (target.data("enhCost") || 0) * flightSize;
-        if ((window.confirm as Any).isFreeExpert(target)) return 0; //OFFICERS_PLAN.md Stage 25: the expert an Expert Political Officer brings
-        if ((window.confirm as Any).isFreeQuartermasterRow(target)) return 0; //Stage 30: an Expert Quartermaster's free Improved Reactor or Jump Accelerator
+        if ((window.confirm as unknown as ConfirmSelf).isFreeExpert(target)) return 0; //OFFICERS_PLAN.md Stage 25: the expert an Expert Political Officer brings
+        if ((window.confirm as unknown as ConfirmSelf).isFreeQuartermasterRow(target)) return 0; //Stage 30: an Expert Quartermaster's free Improved Reactor or Jump Accelerator
         return window.officers.flightCost(target.data("enhID"), target.data("count"), target.data("enhCost"),
             flightSize, target.data("perCraftExtra"), target.data("standardFlight"))
-            - (window.confirm as Any).ballisticSaved(target) //OFFICERS_PLAN.md Stage 29: the rounds an Expert Ballistic Officer makes free
-            - (window.confirm as Any).quartermasterSaved(target); //Stage 30: and those an Expert Quartermaster makes free, past his
+            - (window.confirm as unknown as ConfirmSelf).ballisticSaved(target) //OFFICERS_PLAN.md Stage 29: the rounds an Expert Ballistic Officer makes free
+            - (window.confirm as unknown as ConfirmSelf).quartermasterSaved(target); //Stage 30: and those an Expert Quartermaster makes free, past his
     },
 
     //a row a flight buys craft by craft (lobbyEnhancements.isCraftCounted - the Ramming Prow)
@@ -262,14 +265,14 @@ return {
     },
 
     //the team of the slot the dialog's unit is (or is being) bought for, or null
-    dialogTeam: function dialogTeam(ship: Ship) {
+    dialogTeam: function dialogTeam(ship: ShipBlueprint) {
         if (!window.playerManager) return null;
         let slot = window.playerManager.getSlotById((ship && ship.slot) || window.gamedata.selectedSlot);
         return slot ? slot.team : null;
     },
 
     //the enhancement spinners of the dialog holding `target`, as officers.freeExpertId and officers.ballisticFreeRounds read rows
-    dialogRows: function dialogRows(this: Any, target: Any) {
+    dialogRows: function dialogRows(target: Any) {
         let dialog = target.closest(".confirm");
         if (!dialog.length) dialog = window.$(".confirm");
         let rows: ShipLevelRow[] = [];
@@ -286,7 +289,7 @@ return {
        dialog, the dearest of the Navigator, Helmsman, Engineer and Scanner bought there (officers.freeExpertId)? */
     isFreeExpert: function isFreeExpert(target: Any) {
         if (!window.officers || window.officers.POLITICAL_EXPERTS.indexOf(target.data("enhID")) === -1) return false;
-        return window.officers.freeExpertId((window.confirm as Any).dialogRows(target)) === target.data("enhID");
+        return window.officers.freeExpertId((window.confirm as unknown as ConfirmSelf).dialogRows(target)) === target.data("enhID");
     },
 
     /* OFFICERS_PLAN.md Stage 29: the points this ammunition spinner is spared - its share of the rounds an Expert Ballistic Officer bought
@@ -294,16 +297,16 @@ return {
     ballisticSaved: function ballisticSaved(target: Any) {
         let id = target.data("enhID");
         if (!window.officers || !window.officers.isBallisticPick(id, target.data("enhPrice"))) return 0;
-        let ship = (window.confirm as Any).dialogBlueprint();
+        let ship = (window.confirm as unknown as ConfirmSelf).dialogBlueprint();
         if (!ship || !ship.ballisticPicks) return 0;
-        return window.officers.ballisticFreeRounds((window.confirm as Any).dialogRows(target), ship.ballisticPicks).saved[id] || 0;
+        return window.officers.ballisticFreeRounds((window.confirm as unknown as ConfirmSelf).dialogRows(target), ship.ballisticPicks).saved[id] || 0;
     },
 
     /* OFFICERS_PLAN.md Stage 30: is this spinner the Improved Reactor or Jump Accelerator an Expert Quartermaster bought in the same dialog
        makes free - his refit's dearest option, the refits the edited ship already carries counted too (officers.quartermasterRefit)? */
     isFreeQuartermasterRow: function isFreeQuartermasterRow(target: Any) {
         if (!window.officers || window.officers.QM_SHIP_REFITS.indexOf(target.data("enhID")) === -1) return false;
-        let refit = window.officers.quartermasterRefit((window.confirm as Any).dialogShip(), (window.confirm as Any).dialogRows(target));
+        let refit = window.officers.quartermasterRefit((window.confirm as unknown as ConfirmSelf).dialogShip(), (window.confirm as unknown as ConfirmSelf).dialogRows(target));
         return Boolean(refit) && (refit as NonNullable<typeof refit>).option === target.data("enhID"); // Boolean() does not narrow
     },
 
@@ -311,25 +314,25 @@ return {
     quartermasterSaved: function quartermasterSaved(target: Any) {
         let id = target.data("enhID");
         if (!window.officers || !window.officers.isQuartermasterPick(id, target.data("enhPrice"))) return 0;
-        let ship = (window.confirm as Any).dialogBlueprint();
+        let ship = (window.confirm as unknown as ConfirmSelf).dialogBlueprint();
         if (!ship || !ship.quartermasterPicks) return 0;
-        return window.officers.quartermasterFreeRounds((window.confirm as Any).dialogRows(target), ship.quartermasterPicks, ship.ballisticPicks).saved[id] || 0;
+        return window.officers.quartermasterFreeRounds((window.confirm as unknown as ConfirmSelf).dialogRows(target), ship.quartermasterPicks, ship.ballisticPicks).saved[id] || 0;
     },
 
     //Stage 30: the unit this dialog edits (its refits count toward an Expert Quartermaster's free one), else the blueprint it buys
     dialogShip: function dialogShip() {
-        return window.$(".confirmok").data("ship") || (window.confirm as Any).dialogBlueprint();
+        return window.$(".confirmok").data("ship") || (window.confirm as unknown as ConfirmSelf).dialogBlueprint();
     },
 
     /* OFFICERS_PLAN.md Stage 29: an ordnance row's "up to N, Xpts each" follows its limit (enhRowMax) - an Expert Ballistic Officer ticked in
        this dialog enlarges it (a Solyrn's Heavy: up to 290), unticking him puts the hull's own back. Repainted with every total (getTotalCost).
        So does a row bought craft by craft (the Ramming Prow): "up to 6 levels" for a flight of 6, whatever the blueprint's limit. */
-    paintOrdnanceNote: function paintOrdnanceNote(target: Any) {
+    paintOrdnanceNote: function paintOrdnanceNote(target: JQuery<HTMLElement>) {
         let args = target.data("noteArgs");
-        if (!args || (!/^(AMMO_|MINE_)/.test(String(target.data("enhID"))) && !(window.confirm as Any).isCraftCountedRow(target))) return;
+        if (!args || (!/^(AMMO_|MINE_)/.test(String(target.data("enhID"))) && !(window.confirm as unknown as ConfirmSelf).isCraftCountedRow(target))) return;
         let row = target.closest(".buyRow");
         if (!row || !row.length) return;
-        window.$(".buyRowNote", row).html((window.confirm as Any).enhancementPriceNote((window.confirm as Any).enhRowMax(target), args[0], args[1], args[2], args[3]));
+        window.$(".buyRowNote", row).html((window.confirm as unknown as ConfirmSelf).enhancementPriceNote((window.confirm as unknown as ConfirmSelf).enhRowMax(target), args[0], args[1], args[2], args[3]));
     },
 
     //the static blueprint of the unit this dialog buys or edits - an edited unit is a copy of it, so it carries the same fields
@@ -345,20 +348,20 @@ return {
         let max = target.data("max");
         //OFFICERS_PLAN.md Stage 29: an Expert Ballistic Officer bought in this dialog - an ordnance row's limit is his enlarged magazine's
         if (window.officers && /^(AMMO_|MINE_)/.test(String(target.data("enhID")))
-            && (window.confirm as Any).dialogRows(target).some(function (row: Any) { return row.id === 'OFF_BALL' && row.count > 0; })) {
-            max = window.officers.ballisticRowLimit((window.confirm as Any).dialogBlueprint(), target.data("enhID"), max);
+            && (window.confirm as unknown as ConfirmSelf).dialogRows(target).some(function (row) { return row.id === 'OFF_BALL' && row.count > 0; })) {
+            max = window.officers.ballisticRowLimit((window.confirm as unknown as ConfirmSelf).dialogBlueprint(), target.data("enhID"), max);
         }
         //bought craft by craft (the Ramming Prow): never more than the flight's craft
-        if ((window.confirm as Any).isCraftCountedRow(target)) return Math.min(max, parseInt(window.$(".fighterAmount").html(), 10) || 1);
+        if ((window.confirm as unknown as ConfirmSelf).isCraftCountedRow(target)) return Math.min(max, parseInt(window.$(".fighterAmount").html(), 10) || 1);
         let officer = window.officers ? window.officers.get(target.data("enhID")) : null;
         if (!officer || !officer.multi) return max;
-        if (taken === undefined) taken = (window.confirm as Any).mixedTaken(target);
+        if (taken === undefined) taken = (window.confirm as unknown as ConfirmSelf).mixedTaken(target);
         return window.officers.rowMax(target.data("enhID"), max, parseInt(window.$(".fighterAmount").html(), 10) || 1, taken);
     },
 
     /* OFFICERS_PLAN.md Stage 27: the craft the officers this row's officer shares a flight with (`mixesWith` - Breaching Experts and
        Expert Troop Leaders, one to a pod) already hold - his row may take only the rest. */
-    mixedTaken: function mixedTaken(this: Any, target: Any) {
+    mixedTaken: function mixedTaken(target: Any) {
         let officer = window.officers.get(target.data("enhID"));
         if (!officer || !officer.mixesWith) return 0;
         let taken = 0;
@@ -370,21 +373,21 @@ return {
 
     /* OFFICERS_PLAN.md Stage 38: an officer another one GRANTS this unit (`grants` - the Torvalus' Expert Gambler brings one of four experts,
        free, and only he does) is untaken once his grantor's row is. Run with every total, as the flight-size clamp below is. */
-    clampGrantedRows: function clampGrantedRows(this: Any) {
+    clampGrantedRows: function clampGrantedRows() {
         if (!window.officers) return;
         let ship: Any = null; // a Ship, assigned inside the jQuery callback below (narrowing can't follow it)
         window.$(".confirm .selectAmount").each(function () { if (!ship) ship = window.$(this).data("dialogRules") || null; });
         if (!ship || !ship.officerGrants) return;
-        let rows = (window.confirm as Any).dialogRows(window.$(".confirm"));
+        let rows = (window.confirm as unknown as ConfirmSelf).dialogRows(window.$(".confirm"));
         window.$(".confirm .selectAmount").each(function () {
             let target = window.$(this);
             let grant = window.officers.grantOf(ship, target.data("enhID"));
             if (!grant || !((target.data("count") || 0) > 0)) return;
-            if (rows.some(function (row: Any) { return row.id === grant.grantor && row.count > 0; })) return;
+            if (rows.some(function (row) { return row.id === grant.grantor && row.count > 0; })) return;
             target.data("count", 0);
             target.data("value", 0);
             target.data("enhCost", 0);
-            (window.confirm as Any).enhShowLevel(target, 0);
+            (window.confirm as unknown as ConfirmSelf).enhShowLevel(target, 0);
         });
     },
 
@@ -393,12 +396,12 @@ return {
        ticked, a granted expert before his grantor or past what he frees - is hidden (officers.offerUnavailable). A taken row always
        shows, so it can be untaken. Hidden by class, as the filter's rows are, so every spinner stays in the dialog. Run once the rows are
        built (before openBuySections counts them) and with every total. */
-    refreshOfficerRows: function refreshOfficerRows(this: Any, e?: Any) {
+    refreshOfficerRows: function refreshOfficerRows(e?: Any) {
         if (!window.officers) return;
         let ruled: Any[] = [];
         (e ? window.$(".selectAmount", e) : window.$(".confirm .selectAmount")).each(function () { if (window.$(this).data("dialogRules")) ruled.push(window.$(this)); });
         if (!ruled.length) return; //nothing here answers to a fleet rule or a grant
-        let rows = (window.confirm as Any).dialogRows(e || window.$(".confirm"));
+        let rows = (window.confirm as unknown as ConfirmSelf).dialogRows(e || window.$(".confirm"));
         ruled.forEach(function (target) {
             let hide = !((target.data("count") || 0) > 0) && window.officers.offerUnavailable(target.data("dialogRules"), target.data("enhID"), rows);
             target.closest(".buyRow").toggleClass("is-unavailable", Boolean(hide));
@@ -406,17 +409,17 @@ return {
     },
 
     //the open dialog's Ramming Prow row (empty for a unit that is offered none), and the prows bought on it
-    dialogProwRow: function dialogProwRow(this: Any) {
+    dialogProwRow: function dialogProwRow() {
         return window.$(".confirm .selectAmount").filter(function () { return window.$(this).data("enhID") === 'RAM_PROW'; });
     },
     dialogProws: function dialogProws() {
-        let prow = (window.confirm as Any).dialogProwRow();
+        let prow = (window.confirm as unknown as ConfirmSelf).dialogProwRow();
         return prow.length ? (parseInt(prow.data("count"), 10) || 0) : 0;
     },
 
     //how many of `size` craft take the flight's ballistic ordnance - all but those with a Ramming Prow (lobbyEnhancements.ordnanceCraft)
     ordnanceSize: function ordnanceSize(size: Any) {
-        let prows = (window.confirm as Any).dialogProws();
+        let prows = (window.confirm as unknown as ConfirmSelf).dialogProws();
         if (!prows || !window.lobbyEnhancements) return size;
         return window.lobbyEnhancements.ordnanceCraft(size, prows);
     },
@@ -431,11 +434,11 @@ return {
     ramProwOrdnanceNote: function ramProwOrdnanceNote(carriers: Any) {
         return 'Ramming Prows fitted: missiles and ordnance are bought for the ' + carriers + ' craft without one.';
     },
-    applyRamProwOrdnance: function applyRamProwOrdnance(this: Any) {
-        if (!(window.confirm as Any).dialogProwRow().length) return; //a unit offered no prow
+    applyRamProwOrdnance: function applyRamProwOrdnance() {
+        if (!(window.confirm as unknown as ConfirmSelf).dialogProwRow().length) return; //a unit offered no prow
         let dialog = window.$(".confirm.buyDialog");
-        let prows = (window.confirm as Any).dialogProws();
-        let carriers = (window.confirm as Any).ordnanceSize(parseInt(window.$(".fighterAmount", dialog).html(), 10) || 1);
+        let prows = (window.confirm as unknown as ConfirmSelf).dialogProws();
+        let carriers = (window.confirm as unknown as ConfirmSelf).ordnanceSize(parseInt(window.$(".fighterAmount", dialog).html(), 10) || 1);
         let fitted = prows > 0 && carriers === 0; //nothing left to carry ordnance
         let rows = window.$(".selectAmount", dialog).filter(function () {
             return /^(AMMO_|MINE_)/.test(String(window.$(this).data("enhID"))) || window.$(this).closest(".buyMissileRow").length > 0;
@@ -450,7 +453,7 @@ return {
                         amount.data("count", 0);
                         amount.data("value", 0);
                         amount.data("enhCost", 0);
-                        (window.confirm as Any).enhShowLevel(amount, 0);
+                        (window.confirm as unknown as ConfirmSelf).enhShowLevel(amount, 0);
                     }
                 } else if ((amount.data("value") || 0) > 0) { //a missile row (addBuyMissileRows)
                     amount.data("value", 0);
@@ -461,11 +464,11 @@ return {
                 row.removeClass("is-unavailable").removeData("prowHidden");
             }
         });
-        let body = (window.confirm as Any).buySectionBody(dialog, 'ammo');
+        let body = (window.confirm as unknown as ConfirmSelf).buySectionBody(dialog, 'ammo');
         window.$(".buyMissileNote", body).prop("hidden", fitted);
         let note = window.$(".buyProwNote", body);
         if (!note.length) note = window.$('<p class="buySectionNote buyProwNote"></p>').prependTo(body);
-        note.text(fitted ? (window.confirm as Any).RAM_PROW_ORDNANCE_NOTE : (window.confirm as Any).ramProwOrdnanceNote(carriers)).prop("hidden", !prows);
+        note.text(fitted ? (window.confirm as unknown as ConfirmSelf).RAM_PROW_ORDNANCE_NOTE : (window.confirm as unknown as ConfirmSelf).ramProwOrdnanceNote(carriers)).prop("hidden", !prows);
     },
 
     clampEnhRowsToSize: function clampEnhRowsToSize() {
@@ -475,14 +478,14 @@ return {
         while (typeof target.data("enhPrice") != 'undefined') {
             let officer = window.officers ? window.officers.get(target.data("enhID")) : null;
             let count = target.data("count") || 0;
-            let max = (window.confirm as Any).enhRowMax(target, (officer && officer.mixesWith) ? mixed : 0);
+            let max = (window.confirm as unknown as ConfirmSelf).enhRowMax(target, (officer && officer.mixesWith) ? mixed : 0);
             if (officer && officer.mixesWith) mixed += Math.min(count, max);
-            if (count > max && ((officer && officer.multi) || (window.confirm as Any).isCraftCountedRow(target))) {
+            if (count > max && ((officer && officer.multi) || (window.confirm as unknown as ConfirmSelf).isCraftCountedRow(target))) {
                 //an officer row or a Ramming Prow: no price step and never an option, so its cost is price x count
                 target.data("count", max);
                 target.data("value", max);
                 target.data("enhCost", target.data("enhPrice") * max);
-                (window.confirm as Any).enhShowLevel(target, max);
+                (window.confirm as unknown as ConfirmSelf).enhShowLevel(target, max);
             }
             enhNo++;
             target = window.$(".selectAmount.shpenh" + enhNo);
@@ -535,7 +538,7 @@ return {
         }
 
         //per unit, like the figure it adds up to
-        (window.confirm as Any).paintBuySummary(baseCost, 1);
+        (window.confirm as unknown as ConfirmSelf).paintBuySummary(baseCost, 1);
     },
 
     increaseFlightSize: function increaseFlightSize(e: Any) {
@@ -543,7 +546,7 @@ return {
 
         let flightSize = window.$(".fighterAmount");
         let current = flightSize.html() as Any; // TYPE-ODDITY: the size cell's text, compared with numbers and floored (JS coerces it)
-        let max = flightSize.data("maxSize"); //(window.confirm as Any).addBuyFlightSizeRow
+        let max = flightSize.data("maxSize"); //(window.confirm as unknown as ConfirmSelf).addBuyFlightSizeRow
 
         if (current < max) {
             if (current < 6) { //allow 1-6 in flight, then by 3s!				
@@ -553,7 +556,7 @@ return {
             }
         } else return;
 
-        (window.confirm as Any).getTotalCost();
+        (window.confirm as unknown as ConfirmSelf).getTotalCost();
     },
 
     decreaseFlightSize: function decreaseFlightSize(e: Any) {
@@ -568,7 +571,7 @@ return {
             flightSize.html(Math.floor(current) - 1);
         } else return;
 
-        (window.confirm as Any).getTotalCost();
+        (window.confirm as unknown as ConfirmSelf).getTotalCost();
     },
 
 
@@ -589,18 +592,18 @@ return {
         if (enhID && (enhID.startsWith("AMMO_") || enhID.startsWith("MINE_") || enhID.startsWith("SHELL_"))) {
             let ship = window.$(".confirmok").data("ship") || window.$(".confirmok").data("originalShipData");
             if (!ship) ship = window.gamedata.getShipByType(window.$(".confirmok").data("shipclass"));
-            let maxFit = (window.confirm as Any).getMaxAmmoFit(ship, enhID);
+            let maxFit = (window.confirm as unknown as ConfirmSelf).getMaxAmmoFit(ship, enhID);
             if (maxFit <= noTaken) {
                 return;
             }
         }
-        if (noTaken < 1 && (window.confirm as Any).officerBlocked(target)) return; //D9: one officer per flight
-        enhLimit = (window.confirm as Any).enhRowMax(target); //Expert Pilots: never more than the flight's craft
+        if (noTaken < 1 && (window.confirm as unknown as ConfirmSelf).officerBlocked(target)) return; //D9: one officer per flight
+        enhLimit = (window.confirm as unknown as ConfirmSelf).enhRowMax(target); //Expert Pilots: never more than the flight's craft
 
         if (noTaken < enhLimit) { //increase possible
             let newCount = noTaken + 1;
             target.data("count", newCount);
-            (window.confirm as Any).enhShowLevel(target, newCount); //a stepped enhancement shows the quantity, not the level
+            (window.confirm as unknown as ConfirmSelf).enhShowLevel(target, newCount); //a stepped enhancement shows the quantity, not the level
             let cost = enhPrice + (noTaken * enhPriceStep); //base value, plus additional price charged for further levels
             let newCost = target.data("enhCost") + cost;
             target.data("enhCost", newCost);
@@ -612,7 +615,7 @@ return {
                 target.data("enhOptionCost", newCost);
             }
 
-            (window.confirm as Any).getTotalCost();
+            (window.confirm as unknown as ConfirmSelf).getTotalCost();
         }
     },
 
@@ -631,7 +634,7 @@ return {
         if (noTaken > 0) { //decrease possible
             let newCount = noTaken - 1;
             target.data("count", newCount);
-            (window.confirm as Any).enhShowLevel(target, newCount); //a stepped enhancement shows the quantity, not the level
+            (window.confirm as unknown as ConfirmSelf).enhShowLevel(target, newCount); //a stepped enhancement shows the quantity, not the level
             let cost = enhPrice + (newCount * enhPriceStep); //base value, plus additional price charged for further levels
             let newCost = target.data("enhCost") - cost;
             target.data("enhCost", newCost);
@@ -643,7 +646,7 @@ return {
                 target.data("enhOptionCost", newCost);
             }
 
-            (window.confirm as Any).getTotalCost();
+            (window.confirm as unknown as ConfirmSelf).getTotalCost();
         }
     },
 
@@ -661,12 +664,12 @@ return {
 
       It deliberately reuses the very same .selectAmount.shpenh<N> element the +/- spinner uses, and
       keeps the same data('count') / data('enhCost') / data('enhPrice') contract, so every read-back
-      loop ((window.confirm as Any).getTotalCost, gamedata.doBuy/doBuyBulk/doShipEdit) keeps working untouched - only
+      loop ((window.confirm as unknown as ConfirmSelf).getTotalCost, gamedata.doBuy/doBuyBulk/doShipEdit) keeps working untouched - only
       the widget changes. The client submits the INDEX only; the server turns it back into a phpclass
       from its own copy of the list, so a doctored payload cannot name an arbitrary class.
 
       Returns true if it took over the item, false if this is an ordinary counted enhancement.*/
-    applyEnhancementChoiceWidget: function applyEnhancementChoiceWidget(this: Any, item: Any, enhancement: Any) {
+    applyEnhancementChoiceWidget: function applyEnhancementChoiceWidget(item: JQuery<HTMLElement>, enhancement: Any) {
         let choices = enhancement[7];
         if (!Array.isArray(choices) || choices.length < 2) return false;
 
@@ -688,13 +691,13 @@ return {
         let select = window.$('<select class="enhChoiceSelect"></select>');
         for (let j = 0; j < choices.length; j++) {
             let label = choices[j][1];
-            if (prices && j > 0) label += ' (' + (window.confirm as Any).formatBuyPts(prices[j]) + ')'; //"Front & Sides (47 pts)"
+            if (prices && j > 0) label += ' (' + (window.confirm as unknown as ConfirmSelf).formatBuyPts(prices[j]) + ')'; //"Front & Sides (47 pts)"
             window.$('<option></option>').attr("value", j).text(label).appendTo(select);
         }
         select.val(String(selected)); //option values are strings
 
         //a spinner is meaningless for a pick - drop the typing/wheel handlers the loop just attached.
-        //.enhChoiceItem ((window.confirm as Any).css) hides the - / + buttons and widens the value box over the
+        //.enhChoiceItem ((window.confirm as unknown as ConfirmSelf).css) hides the - / + buttons and widens the value box over the
         //row, so the dropdown still ends at the edge the counted rows' spinners end at.
         window.$(item).addClass("enhChoiceItem");
         target.off();
@@ -707,12 +710,12 @@ return {
             let idx = parseInt(window.$(this).val(), 10) || 0;
             target.data('count', idx);
             setCost(idx);
-            (window.confirm as Any).getTotalCost();
+            (window.confirm as unknown as ConfirmSelf).getTotalCost();
         });
 
         //the counted row's price note ("up to N levels, 0pts") is nonsense for a pick - the row is
         //just its name. No "(OPTION)" prefix: it sits in the Options section, which says so.
-        window.$(".buyRowName", item).html((window.confirm as Any).buyRowTitle(enhancement[1]));
+        window.$(".buyRowName", item).html((window.confirm as unknown as ConfirmSelf).buyRowTitle(enhancement[1]));
         window.$(".buyRowNote", item).empty();
 
         return true;
@@ -727,25 +730,25 @@ return {
       These three helpers convert between the two and do NOTHING else. In particular they never
       touch data('count') or data('value') - each handler keeps writing exactly the data keys it
       always wrote, so the cost maths, the min/max clamps and every read-back loop
-      ((window.confirm as Any).getTotalCost, gamedata.doBuyShip / doBuyBulk / doEditShip, and the server, which
+      ((window.confirm as unknown as ConfirmSelf).getTotalCost, gamedata.doBuyShip / doBuyBulk / doEditShip, and the server, which
       stores numbertaken) are untouched. With a step of 1 - every enhancement but Extra Tendrils -
       they reduce to exactly the expressions they replaced.*/
-    enhDisplaySteps: { 'SHAD_TEND': 5 },
+    enhDisplaySteps: { 'SHAD_TEND': 5 } as Record<string, number>,
 
     enhStepOf: function enhStepOf($el: Any) {
         return parseInt($el.data('displayStep'), 10) || 1;
     },
 
     /*The box read back as a LEVEL.*/
-    enhLevelShown: function enhLevelShown($el: Any) {
+    enhLevelShown: function enhLevelShown($el: JQuery<HTMLElement>) {
         let shown = parseInt($el.text(), 10) || 0;
-        let step = (window.confirm as Any).enhStepOf($el);
+        let step = (window.confirm as unknown as ConfirmSelf).enhStepOf($el);
         return (step > 1) ? Math.round(shown / step) : shown;
     },
 
     /*Show a LEVEL in the box, as the quantity that level buys.*/
-    enhShowLevel: function enhShowLevel($el: Any, level: Any) {
-        $el.text(level * (window.confirm as Any).enhStepOf($el));
+    enhShowLevel: function enhShowLevel($el: JQuery<HTMLElement>, level: Any) {
+        $el.text(level * (window.confirm as unknown as ConfirmSelf).enhStepOf($el));
     },
 
     /*Mark one spinner's step, from the enhancement's ID. Returns the step so the row label can
@@ -753,8 +756,8 @@ return {
       handler rewrites the box on every keystroke, so with a step of 5 a half-typed "1" of "10"
       would snap to "0" and the second digit could never be entered. The +/- buttons and the wheel
       remain, and a stepped enhancement has only a handful of levels.*/
-    applyEnhancementStep: function applyEnhancementStep($el: Any, enhID: Any) {
-        let step = (window.confirm as Any).enhDisplaySteps[enhID] || 1;
+    applyEnhancementStep: function applyEnhancementStep($el: JQuery<HTMLElement>, enhID: string) {
+        let step = (window.confirm as unknown as ConfirmSelf).enhDisplaySteps[enhID] || 1;
         if (step > 1) {
             $el.data('displayStep', step);
             $el.attr("contenteditable", "false");
@@ -763,7 +766,7 @@ return {
     },
 
     /*The price note under an enhancement row's name - "up to 3 levels, 10pts plus 5pts per level".
-      Shared by the buy, bulk-buy and edit dialogs ((window.confirm as Any).addBuyEnhancementRows) so they cannot
+      Shared by the buy, bulk-buy and edit dialogs ((window.confirm as unknown as ConfirmSelf).addBuyEnhancementRows) so they cannot
       drift. It is the old "(...)" name suffix, moved under the name: a stepped enhancement is
       described in the quantity its spinner shows, and an ammunition row in rounds rather than
       "levels" (isAmmo - its limit is how many fit the magazine). Otherwise the wording is as it was.*/
@@ -794,12 +797,12 @@ return {
 
 
     // Helper function to handle input changes
-    handleInputChange: function handleInputChange(this: Any, e: Any) {
-        let value = (window.confirm as Any).enhLevelShown(window.$(this)); //in LEVELS; identical to parseInt(text) unless stepped
+    handleInputChange: function handleInputChange(this: HTMLElement, e: Any) {
+        let value = (window.confirm as unknown as ConfirmSelf).enhLevelShown(window.$(this)); //in LEVELS; identical to parseInt(text) unless stepped
 
         // Get the min and max limits
         let min = window.$(this).data('min');
-        let max = (window.confirm as Any).enhRowMax(window.$(this)); //its limit - Expert Pilots also the flight's size
+        let max = (window.confirm as unknown as ConfirmSelf).enhRowMax(window.$(this)); //its limit - Expert Pilots also the flight's size
 
         // Enforce min/max
         if (value < min) value = min;
@@ -809,13 +812,13 @@ return {
         if (enhID && (enhID.startsWith("AMMO_") || enhID.startsWith("MINE_") || enhID.startsWith("SHELL_"))) {
             let ship = window.$(".confirmok").data("ship") || window.$(".confirmok").data("originalShipData");
             if (!ship) ship = window.gamedata.getShipByType(window.$(".confirmok").data("shipclass"));
-            let maxFit = (window.confirm as Any).getMaxAmmoFit(ship, enhID);
+            let maxFit = (window.confirm as unknown as ConfirmSelf).getMaxAmmoFit(ship, enhID);
             if (value > maxFit) value = Math.max(0, maxFit);
         }
-        if (value > 0 && (window.confirm as Any).officerBlocked(window.$(this))) value = 0; //D9: one officer per flight
+        if (value > 0 && (window.confirm as unknown as ConfirmSelf).officerBlocked(window.$(this))) value = 0; //D9: one officer per flight
 
         // Update the displayed and stored value
-        (window.confirm as Any).enhShowLevel(window.$(this), value);
+        (window.confirm as unknown as ConfirmSelf).enhShowLevel(window.$(this), value);
         window.$(this).data('value', value);
         window.$(this).data('count', value);
 
@@ -840,7 +843,7 @@ return {
         window.$(this).data('enhCost', enhCost);
 
         // Trigger any necessary cost update function
-        (window.confirm as Any).getTotalCost();
+        (window.confirm as unknown as ConfirmSelf).getTotalCost();
     },
 
 
@@ -858,14 +861,14 @@ return {
     },
 
     // Helper function to handle mouse wheel changes
-    handleMouseWheel: function handleMouseWheel(this: Any, e: Any) {
+    handleMouseWheel: function handleMouseWheel(this: HTMLElement, e: Any) {
         e.preventDefault();
         let increment = (e.originalEvent.deltaY < 0) ? 1 : -1;
-        let value = (window.confirm as Any).enhLevelShown(window.$(this)); //in LEVELS - min/max and the cost maths both are
+        let value = (window.confirm as unknown as ConfirmSelf).enhLevelShown(window.$(this)); //in LEVELS - min/max and the cost maths both are
 
         // Get the min and max limits
         let min = window.$(this).data('min');
-        let max = (window.confirm as Any).enhRowMax(window.$(this)); //its limit - Expert Pilots also the flight's size
+        let max = (window.confirm as unknown as ConfirmSelf).enhRowMax(window.$(this)); //its limit - Expert Pilots also the flight's size
 
         // Adjust value based on scroll direction
         value += increment;
@@ -878,23 +881,23 @@ return {
         if (enhID && (enhID.startsWith("AMMO_") || enhID.startsWith("MINE_") || enhID.startsWith("SHELL_"))) {
             let ship = window.$(".confirmok").data("ship") || window.$(".confirmok").data("originalShipData");
             if (!ship) ship = window.gamedata.getShipByType(window.$(".confirmok").data("shipclass"));
-            let maxFit = (window.confirm as Any).getMaxAmmoFit(ship, enhID);
+            let maxFit = (window.confirm as unknown as ConfirmSelf).getMaxAmmoFit(ship, enhID);
             if (value > maxFit) value = Math.max(0, maxFit);
         }
 
         // Update the value and trigger the input change handler
-        (window.confirm as Any).enhShowLevel(window.$(this), value);
+        (window.confirm as unknown as ConfirmSelf).enhShowLevel(window.$(this), value);
         window.$(this).data('value', value);
         window.$(this).trigger('input'); // Simulate an input change
     },
 
-    handleMouseWheelFighter: function handleMouseWheelFighter(this: Any, e: Any) {
+    handleMouseWheelFighter: function handleMouseWheelFighter(this: HTMLElement, e: Any) {
         e.preventDefault();
         e.stopPropagation();
 
         let $elem = window.$(this);
         let current = parseInt($elem.text()) || 0;
-        let max = $elem.data("maxSize"); //(window.confirm as Any).addBuyFlightSizeRow
+        let max = $elem.data("maxSize"); //(window.confirm as unknown as ConfirmSelf).addBuyFlightSizeRow
         let direction = (e.originalEvent.deltaY < 0) ? 'up' : 'down';
 
         if (direction === 'up') {
@@ -916,7 +919,7 @@ return {
         }
 
         $elem.text(current);
-        (window.confirm as Any).getTotalCost();
+        (window.confirm as unknown as ConfirmSelf).getTotalCost();
     },
 
     handleMouseWheelMissile: function (e: Any) {
@@ -939,7 +942,7 @@ return {
         let missileType = $amt.data("firingMode");
         let ship = window.$(".confirmok").data("ship") || window.$(".confirmok").data("originalShipData");
         if (!ship) ship = window.gamedata.getShipByType(window.$(".confirmok").data("shipclass"));
-        let maxFit = (window.confirm as Any).getMaxAmmoFit(ship, missileType);
+        let maxFit = (window.confirm as unknown as ConfirmSelf).getMaxAmmoFit(ship, missileType);
         if (current > maxFit) current = Math.max(0, maxFit);
 
         // write both text & data
@@ -948,17 +951,17 @@ return {
             .data('value', current);
 
         // recalc total cost / ammo
-        (window.confirm as Any).getTotalCost();
+        (window.confirm as unknown as ConfirmSelf).getTotalCost();
     },
 
     // Helper function to handle input changes (edit mode)
-    handleInputChangeEdit: function handleInputChangeEdit(this: Any, e: Any) {
-        let value = (window.confirm as Any).enhLevelShown(window.$(this)); //in LEVELS; identical to parseInt(text) unless stepped
+    handleInputChangeEdit: function handleInputChangeEdit(this: HTMLElement, e: Any) {
+        let value = (window.confirm as unknown as ConfirmSelf).enhLevelShown(window.$(this)); //in LEVELS; identical to parseInt(text) unless stepped
         let oldCount = window.$(this).data('count');
 
         // Get the min and max limits
         let min = window.$(this).data('min');
-        let max = (window.confirm as Any).enhRowMax(window.$(this)); //its limit - Expert Pilots also the flight's size
+        let max = (window.confirm as unknown as ConfirmSelf).enhRowMax(window.$(this)); //its limit - Expert Pilots also the flight's size
 
         // Enforce min/max
         if (value < min) value = min;
@@ -968,13 +971,13 @@ return {
         if (enhID && (enhID.startsWith("AMMO_") || enhID.startsWith("MINE_") || enhID.startsWith("SHELL_"))) {
             let ship = window.$(".confirmok").data("ship") || window.$(".confirmok").data("originalShipData");
             if (!ship) ship = window.gamedata.getShipByType(window.$(".confirmok").data("shipclass"));
-            let maxFit = (window.confirm as Any).getMaxAmmoFit(ship, enhID);
+            let maxFit = (window.confirm as unknown as ConfirmSelf).getMaxAmmoFit(ship, enhID);
             if (value > maxFit) value = Math.max(0, maxFit);
         }
-        if (value > 0 && (window.confirm as Any).officerBlocked(window.$(this))) value = 0; //D9: one officer per flight
+        if (value > 0 && (window.confirm as unknown as ConfirmSelf).officerBlocked(window.$(this))) value = 0; //D9: one officer per flight
 
         // Update displayed value
-        (window.confirm as Any).enhShowLevel(window.$(this), value);
+        (window.confirm as unknown as ConfirmSelf).enhShowLevel(window.$(this), value);
         window.$(this).data('value', value);
         window.$(this).data('count', value);
 
@@ -1020,7 +1023,7 @@ return {
             window.$(this).data('enhOptionCost', totalOptionCost);
         }
 
-        (window.confirm as Any).getTotalCost();
+        (window.confirm as unknown as ConfirmSelf).getTotalCost();
     },
 
 
@@ -1032,7 +1035,7 @@ return {
        asked the question, and it reads those three - a snapshot without them answers null
        for every unit, so a flight resized to 3 or a mine bulk cut from 10 to 5 would keep a
        payload addressing ordinals that no longer exist. */
-    snapshotShip: function snapshotShip(ship: Ship) {
+    snapshotShip: function snapshotShip(ship: ShipBlueprint) {
         return {
             name: ship.name,
             pointCost: ship.pointCost,
@@ -1099,7 +1102,7 @@ return {
     //Every section starts OPEN, however long (user, 2026-09-26 - plan §10.4's fold-past-8-rows default
     //was dropped): the player folds one away by hand if they want it out of the road.
     //`word` is what the filter box's placeholder calls the section: "Filter ammo, enhancements, options…".
-    //`icon`: the head shows an icon after its title. WHICH image is (window.confirm as Any).css's business - each
+    //`icon`: the head shows an icon after its title. WHICH image is (window.confirm as unknown as ConfirmSelf).css's business - each
     //section's .buySectionIcon is masked with img/Ordnance.png, Enhancements.png or Options.png and
     //tinted to the section's colour (SHIP_ENHANCEMENTS_PLAN.md §5). Officers has none yet: it waits for
     //the art (img/Officers.png, OFFICERS_PLAN.md §4.7) and keeps the default blue meanwhile.
@@ -1126,7 +1129,7 @@ return {
     buySectionOf: function buySectionOf(enhancement: Any) {
         //OFFICERS_PLAN.md D10 - the reserved section; an OFF_ id is an officer whatever else it says
         if (window.officers && window.officers.isOfficerId(enhancement[0])) return 'officers';
-        if ((window.confirm as Any).BUY_AMMO_TAG.test(enhancement[1]) || (window.confirm as Any).BUY_AMMO_IDS.indexOf(enhancement[0]) !== -1) {
+        if ((window.confirm as unknown as ConfirmSelf).BUY_AMMO_TAG.test(enhancement[1]) || (window.confirm as unknown as ConfirmSelf).BUY_AMMO_IDS.indexOf(enhancement[0]) !== -1) {
             return 'ammo';
         }
         return enhancement[6] ? 'options' : 'enhancements';
@@ -1138,13 +1141,13 @@ return {
        "(HEAVY AMMO) Basic Shell" -> "Heavy Ammo — Basic Shell", "(AMMO) Basic Missile" -> "Basic Missile". */
     buyRowTitle: function buyRowTitle(enhName: Any) {
         let name = String(enhName);
-        let tag = (window.confirm as Any).BUY_AMMO_TAG.exec(name);
+        let tag = (window.confirm as unknown as ConfirmSelf).BUY_AMMO_TAG.exec(name);
         if (!tag) return name;
 
         let rest = (name.slice(0, tag.index) + name.slice(tag.index + tag[0].length)).trim();
-        if (tag[1].toUpperCase() === 'AMMO') return rest;
+        if ((tag[1] as string).toUpperCase() === 'AMMO') return rest; // the pattern's one group always matches
 
-        let size = tag[1].toLowerCase().replace(/\b[a-z]/g, function (c: Any) { return c.toUpperCase(); });
+        let size = (tag[1] as string).toLowerCase().replace(/\b[a-z]/g, function (c: string) { return c.toUpperCase(); });
         return size + ' &mdash; ' + rest;
     },
 
@@ -1152,28 +1155,28 @@ return {
        sized ammunition goes by magazine size first - every Light shell, then every Medium, then every
        Heavy, each alphabetical (the Grome railgun shells). Unsized ordnance comes before them.
        Returns the enhancementOptions INDICES in that order. Only the DOM order changes: each row keeps
-       its .shpenh<index> class, which is all (window.confirm as Any).getTotalCost and gamelobby.js read back by. */
-    BUY_SIZE_RANK: { 'LIGHT AMMO': 1, 'MEDIUM AMMO': 2, 'HEAVY AMMO': 3 },
+       its .shpenh<index> class, which is all (window.confirm as unknown as ConfirmSelf).getTotalCost and gamelobby.js read back by. */
+    BUY_SIZE_RANK: { 'LIGHT AMMO': 1, 'MEDIUM AMMO': 2, 'HEAVY AMMO': 3 } as Record<string, number>,
 
     buyRowSortKey: function buyRowSortKey(enhName: Any) {
         let name = String(enhName);
-        let tag = (window.confirm as Any).BUY_AMMO_TAG.exec(name);
+        let tag = (window.confirm as unknown as ConfirmSelf).BUY_AMMO_TAG.exec(name);
         if (!tag) return { rank: 0, name: name };
         let rest = (name.slice(0, tag.index) + name.slice(tag.index + tag[0].length)).trim();
-        return { rank: (window.confirm as Any).BUY_SIZE_RANK[tag[1].toUpperCase()] || 0, name: rest };
+        return { rank: (window.confirm as unknown as ConfirmSelf).BUY_SIZE_RANK[(tag[1] as string).toUpperCase()] || 0, name: rest };
     },
 
     compareBuyRowNames: function compareBuyRowNames(nameA: Any, nameB: Any) {
-        let a = (window.confirm as Any).buyRowSortKey(nameA), b = (window.confirm as Any).buyRowSortKey(nameB);
+        let a = (window.confirm as unknown as ConfirmSelf).buyRowSortKey(nameA), b = (window.confirm as unknown as ConfirmSelf).buyRowSortKey(nameB);
         if (a.rank !== b.rank) return a.rank - b.rank;
         return a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true });
     },
 
-    buyRowOrder: function buyRowOrder(enhancementOptions: Any) {
-        let indices: Any[] = [];
+    buyRowOrder: function buyRowOrder(enhancementOptions: EnhancementOption[]) {
+        let indices: string[] = [];
         for (let i in enhancementOptions) indices.push(i);
         return indices.sort(function (a, b) {
-            return (window.confirm as Any).compareBuyRowNames(enhancementOptions[a][1], enhancementOptions[b][1])
+            return (window.confirm as unknown as ConfirmSelf).compareBuyRowNames(itemAt(enhancementOptions, a)[1], itemAt(enhancementOptions, b)[1])
                 || (Number(a) - Number(b));
         });
     },
@@ -1193,14 +1196,14 @@ return {
     /* The window, empty: head, body (unit block, Base Hull line, the sections) and foot (totals
        over the buttons). opts: title, okLabel, bulk - the bulk dialog shows a Per Unit figure
        beside its total. Cancel, the close box and Escape all just remove it, as Cancel always did. */
-    buyDialogShell: function buyDialogShell(this: Any, ship: Ship, opts: Any) {
-        let esc = (window.confirm as Any).escapeBuyText;
+    buyDialogShell: function buyDialogShell(ship: ShipBlueprint, opts: Any) {
+        let esc = (window.confirm as unknown as ConfirmSelf).escapeBuyText;
 
         let sub = [esc(ship.shipClass)];
         if (ship.faction) sub.push(esc(ship.faction));
         if (parseInt(ship.isd, 10) > 0) sub.push('ISD&nbsp;' + parseInt(ship.isd, 10)); //never wrapped apart
 
-        let sections = (window.confirm as Any).BUY_SECTIONS.map(function (section: Any) {
+        let sections = (window.confirm as unknown as ConfirmSelf).BUY_SECTIONS.map(function (section) {
             return '<section class="buySection" data-section="' + section.key + '" hidden>'
                 + '<button type="button" class="buySectionHead" aria-expanded="true" aria-controls="buySection-' + section.key + '">'
                 + '<span class="buyDisclosure" aria-hidden="true"></span>'
@@ -1216,7 +1219,7 @@ return {
         //addBuyChips shows the ones whose section got rows. data-section is what colours a chip.
         let chips = '<div class="buyChips" role="toolbar" aria-label="Show sections" hidden>'
             + '<button type="button" class="buyChip" data-chip="all" aria-pressed="true">All</button>'
-            + (window.confirm as Any).BUY_SECTIONS.map(function (section: Any) {
+            + (window.confirm as unknown as ConfirmSelf).BUY_SECTIONS.map(function (section) {
                 return '<button type="button" class="buyChip" data-section="' + section.key + '" aria-pressed="false" hidden>'
                     + section.chip + '</button>';
             }).join('')
@@ -1278,7 +1281,7 @@ return {
             //an open "?" window closes first - the dialog only from the next Escape
             let help = window.$('.buyHelp[aria-expanded="true"]', e)[0];
             if (help) {
-                (window.confirm as Any).closeBuyHelp(e);
+                (window.confirm as unknown as ConfirmSelf).closeBuyHelp(e);
                 help.focus();
             } else {
                 cancel();
@@ -1289,33 +1292,33 @@ return {
         //else in the dialog closes it, as on the Create Game page's Scenario cards.
         e.on("click", ".buyHelp", function (this: Any) {
             let wasOpen = this.getAttribute("aria-expanded") === "true";
-            (window.confirm as Any).closeBuyHelp(e);
-            if (!wasOpen) (window.confirm as Any).openBuyHelp(this);
+            (window.confirm as unknown as ConfirmSelf).closeBuyHelp(e);
+            if (!wasOpen) (window.confirm as unknown as ConfirmSelf).openBuyHelp(this);
         });
         e.on("click", function (ev) {
-            if (!window.$(ev.target).closest(".buyHelp, .buyHelpBubble").length) (window.confirm as Any).closeBuyHelp(e);
+            if (!window.$(ev.target).closest(".buyHelp, .buyHelpBubble").length) (window.confirm as unknown as ConfirmSelf).closeBuyHelp(e);
         });
         //Namespaced and replaced on every open, so dialogs opened one after another bind it once.
         window.$(window).off("resize.buyHelp").on("resize.buyHelp", function () {
             let help = window.$('.confirm.buyDialog .buyHelp[aria-expanded="true"]')[0];
-            if (help) (window.confirm as Any).positionBuyHelp(help);
+            if (help) (window.confirm as unknown as ConfirmSelf).positionBuyHelp(help);
         });
 
         //Any number open at once - this is not a tab switch, just a way to fold away what is not
         //being changed.
         e.on("click", ".buySectionHead", function (this: Any) {
             let section = window.$(this).closest(".buySection");
-            (window.confirm as Any).setBuySectionOpen(section, window.$(this).attr("aria-expanded") !== "true");
+            (window.confirm as unknown as ConfirmSelf).setBuySectionOpen(section, window.$(this).attr("aria-expanded") !== "true");
         });
 
         return e;
     },
 
-    buySectionBody: function buySectionBody(e: Any, key: Any) {
+    buySectionBody: function buySectionBody(e: Any, key: string) {
         return window.$('.buySection[data-section="' + key + '"] .buySectionBody', e);
     },
 
-    setBuySectionOpen: function setBuySectionOpen(section: Any, open?: Any) {
+    setBuySectionOpen: function setBuySectionOpen(section: JQuery<HTMLElement>, open?: boolean) {
         window.$(".buySectionHead", section).attr("aria-expanded", open ? "true" : "false");
         window.$(".buySectionBody", section).prop("hidden", !open);
     },
@@ -1324,7 +1327,7 @@ return {
        spinner (user, 2026-09-26), so the spinners and dropdowns keep one right edge down the whole
        window. The value box keeps the .selectAmount class every spinner handler and gamelobby.js
        reader looks for. */
-    buyRow: function buyRow(nameHtml: Any, noteHtml?: Any) {
+    buyRow: function buyRow(nameHtml: Any, noteHtml?: string) {
         return window.$('<div class="buyRow">'
             + '<span class="selectText">'
             + '<span class="buyRowName">' + nameHtml + '</span>'
@@ -1343,16 +1346,16 @@ return {
        an officer's is his registry summary); no text, no "?". Added once the row's name is final:
        applyEnhancementChoiceWidget rewrites it. The button's only text is the "?" glyph, which
        buySearchText reads as a space, so the filter box still matches the name alone. The window
-       goes beside the sections, not in the row: a section clips whatever overflows it ((window.confirm as Any).css
+       goes beside the sections, not in the row: a section clips whatever overflows it ((window.confirm as unknown as ConfirmSelf).css
        .buySection), and a one-row section would hide it whole. Its data-section gives it the
        section's colours there. `item` is in the dialog already. */
     buyHelpCount: 0,
 
-    addBuyHelp: function addBuyHelp(item: Any, enhID: Any) {
+    addBuyHelp: function addBuyHelp(item: JQuery<HTMLElement>, enhID: Any) {
         let text = window.buyHelp ? window.buyHelp.textOf(enhID) : '';
         if (!text) return;
 
-        let id = 'buyHelp' + (++(window.confirm as Any).buyHelpCount);
+        let id = 'buyHelp' + (++(window.confirm as unknown as ConfirmSelf).buyHelpCount);
         let name = window.$(".buyRowName", item);
         window.$('<button type="button" class="buyHelp" aria-expanded="false"><span aria-hidden="true">?</span></button>')
             .attr({ 'aria-controls': id, 'aria-label': 'About ' + name.text() })
@@ -1366,10 +1369,10 @@ return {
     openBuyHelp: function openBuyHelp(button: Any) {
         button.setAttribute("aria-expanded", "true");
         document.getElementById((button.getAttribute("aria-controls")) as Any)!.hidden = false;
-        (window.confirm as Any).positionBuyHelp(button);
+        (window.confirm as unknown as ConfirmSelf).positionBuyHelp(button);
     },
 
-    closeBuyHelp: function closeBuyHelp(this: Any, e: Any) {
+    closeBuyHelp: function closeBuyHelp(e: JQuery<HTMLElement>) {
         window.$('.buyHelp[aria-expanded="true"]', e).each(function () {
             this.setAttribute("aria-expanded", "false");
             document.getElementById((this.getAttribute("aria-controls")) as Any)!.hidden = true;
@@ -1422,7 +1425,7 @@ return {
     },
 
     //Set with .val(), never concatenated in: a player-typed name is not markup.
-    addBuyNameRow: function addBuyNameRow(e: Any, name: Any) {
+    addBuyNameRow: function addBuyNameRow(e: JQuery<HTMLElement>, name: Any) {
         window.$('<div class="buyNameRow">'
             + '<label class="buyFieldLabel" for="buyShipName">Enter Name</label>'
             + '<input type="text" id="buyShipName" name="shipname" autocomplete="off" spellcheck="false">'
@@ -1432,33 +1435,33 @@ return {
     },
 
     //A flight's largest size: its design's own, else 9 - or 12 for a nimble fighter.
-    maxFlightSizeOf: function maxFlightSizeOf(ship: Ship) {
+    maxFlightSizeOf: function maxFlightSizeOf(ship: ShipBlueprint) {
         if (ship.maxFlightSize != 0) return ship.maxFlightSize;
         return (ship.jinkinglimit > 9) ? 12 : 9;
     },
 
     /* The flight-size spinner (1-6, then in threes). perCraft is what getTotalCost prices the flight
        from; the maximum rides on the value box itself, where the three size handlers read it. */
-    addBuyFlightSizeRow: function addBuyFlightSizeRow(e: Any, ship: ShipBlueprint, size: Any, perCraft: Any) {
-        let item = (window.confirm as Any).buyRow('Flight size', 'All fighters in the flight are outfitted alike.');
+    addBuyFlightSizeRow: function addBuyFlightSizeRow(e: JQuery<HTMLElement>, ship: ShipBlueprint, size: number, perCraft: number) {
+        let item = (window.confirm as unknown as ConfirmSelf).buyRow('Flight size', 'All fighters in the flight are outfitted alike.');
         item.addClass("fighterSelectItem");
 
         let amount = window.$(".selectAmount", item).removeClass("selectAmount").addClass("fighterAmount");
         amount.text(size);
         amount.data("pV", perCraft);
-        amount.data("maxSize", (window.confirm as Any).maxFlightSizeOf(ship));
-        amount.on("wheel", (window.confirm as Any).handleMouseWheelFighter);
+        amount.data("maxSize", (window.confirm as unknown as ConfirmSelf).maxFlightSizeOf(ship));
+        amount.on("wheel", (window.confirm as unknown as ConfirmSelf).handleMouseWheelFighter);
 
-        window.$(".plusButton", item).on("click", (window.confirm as Any).increaseFlightSize);
-        window.$(".minusButton", item).on("click", (window.confirm as Any).decreaseFlightSize);
+        window.$(".plusButton", item).on("click", (window.confirm as unknown as ConfirmSelf).increaseFlightSize);
+        window.$(".minusButton", item).on("click", (window.confirm as unknown as ConfirmSelf).decreaseFlightSize);
 
         item.appendTo(window.$(".buyDialogUnit", e));
     },
 
     /* The bulk quantity: typed, wheeled or stepped, never below 1. A text box rather than
        type=number - the browser's own spinner is drawn in its own colours, white on this window. */
-    addBuyQuantityRow: function addBuyQuantityRow(e: Any, quantity: Any) {
-        let item = (window.confirm as Any).buyRow('<label for="bulkQuantity">Quantity</label>',
+    addBuyQuantityRow: function addBuyQuantityRow(e: JQuery<HTMLElement>, quantity: number) {
+        let item = (window.confirm as unknown as ConfirmSelf).buyRow('<label for="bulkQuantity">Quantity</label>',
             'Enhancements apply to every unit in this purchase.');
         item.addClass("buyQtyRow");
 
@@ -1471,7 +1474,7 @@ return {
         };
         let set = function (value: number) {
             input.val(Math.max(1, value));
-            (window.confirm as Any).getTotalCost();
+            (window.confirm as unknown as ConfirmSelf).getTotalCost();
         };
 
         window.$(".plusButton", item).on("click", function (ev) {
@@ -1490,7 +1493,7 @@ return {
         input.on("input", function () {
             let digits = (input.val() as string).replace(/[^0-9]/g, ''); // TYPE-ODDITY: a text input's .val() is a string (typed string | number | string[] | undefined)
             if (digits !== input.val()) input.val(digits);
-            (window.confirm as Any).getTotalCost();
+            (window.confirm as unknown as ConfirmSelf).getTotalCost();
         });
         input.on("change", function () {
             set(current());
@@ -1501,7 +1504,7 @@ return {
 
     /* The bare hull the totals are priced from. It rides on the dialog's own total as
        data("baseCost") - getTotalCost used to fish it off a hidden page template instead. */
-    setBuyBase: function setBuyBase(e: Any, ship: ShipBlueprint, baseCost: Any, perUnit: Any) {
+    setBuyBase: function setBuyBase(e: JQuery<HTMLElement>, ship: ShipBlueprint, baseCost: Any, perUnit?: boolean) {
         window.$(".buyDialogBase", e).data("shipClass", ship.shipClass).data("perUnit", Boolean(perUnit));
 
         let total = window.$(".totalUnitCostAmount", e);
@@ -1516,21 +1519,20 @@ return {
        the count the unit already carries (an edit or a copy) rather than from zero; `onInput` is the
        typing handler - the edit one adjusts by the DELTA from that seeded count, the buy one
        recomputes from zero. */
-    addBuyEnhancementRows: function addBuyEnhancementRows(e: Any, ship?: Any, seed?: Any, onInput?: Any) {
+    addBuyEnhancementRows: function addBuyEnhancementRows(e: JQuery<HTMLElement>, ship: ShipBlueprint, seed: boolean, onInput: Any) {
         //OFFICERS_PLAN.md Stage 33: a blueprint's Expert Evangelist priced off the fleet it is about to join (his static price is 0)
         if (window.officers && typeof window.officers.priceBlueprint === 'function') window.officers.priceBlueprint(ship);
         //Listed alphabetically within each section (buyRowOrder); i is still the option's own index.
-        let order = (window.confirm as Any).buyRowOrder(ship.enhancementOptions);
-        for (let n = 0; n < order.length; n++) {
-            let i = order[n];
+        let order = (window.confirm as unknown as ConfirmSelf).buyRowOrder(ship.enhancementOptions);
+        for (const i of order) { //was a counted loop over order (an array, no holes; n not used otherwise)
             //enhancementOption: ID, readableName, numberTaken, limit, price, priceStep, isOption[, choices]
-            let enhancement = ship.enhancementOptions[i];
+            let enhancement = itemAt(ship.enhancementOptions, i);
             let enhID = enhancement[0];
             let enhLimit = enhancement[3];
             let enhPrice = enhancement[4];
             let enhPriceStep = enhancement[5];
             let enhIsOption = enhancement[6];
-            let section = (window.confirm as Any).buySectionOf(enhancement);
+            let section = (window.confirm as unknown as ConfirmSelf).buySectionOf(enhancement);
 
             //numberTaken is in LEVELS, which is what every spinner, limit and cost sum here works in.
             let enhCount = seed ? (parseInt(enhancement[2], 10) || 0) : 0;
@@ -1547,7 +1549,7 @@ return {
                 initialEnhCost += enhPrice + (level * enhPriceStep);
             }
 
-            let item = (window.confirm as Any).buyRow((window.confirm as Any).buyRowTitle(enhancement[1]), '');
+            let item = (window.confirm as unknown as ConfirmSelf).buyRow((window.confirm as unknown as ConfirmSelf).buyRowTitle(enhancement[1]), '');
             let selectAmountItem = window.$(".selectAmount", item);
 
             selectAmountItem.attr("contenteditable", "true");
@@ -1575,34 +1577,34 @@ return {
             //Marked before the box is first written: a stepped enhancement shows the quantity its
             //level buys (and cannot be typed into); step 1 - every one but Extra Tendrils - leaves
             //the row as it was.
-            let enhStep = (window.confirm as Any).applyEnhancementStep(selectAmountItem, enhID);
-            (window.confirm as Any).enhShowLevel(selectAmountItem, enhCount);
+            let enhStep = (window.confirm as unknown as ConfirmSelf).applyEnhancementStep(selectAmountItem, enhID);
+            (window.confirm as unknown as ConfirmSelf).enhShowLevel(selectAmountItem, enhCount);
 
             //Free typing and the mouse wheel in the value box - DK 12.5.25
-            selectAmountItem.on("focus", (window.confirm as Any).selectAllTextOnFocus);
+            selectAmountItem.on("focus", (window.confirm as unknown as ConfirmSelf).selectAllTextOnFocus);
             selectAmountItem.on("input", onInput);
-            selectAmountItem.on("keydown", (window.confirm as Any).preventNonNumericInput);
-            selectAmountItem.on("wheel", (window.confirm as Any).handleMouseWheel);
+            selectAmountItem.on("keydown", (window.confirm as unknown as ConfirmSelf).preventNonNumericInput);
+            selectAmountItem.on("wheel", (window.confirm as unknown as ConfirmSelf).handleMouseWheel);
 
             let officerNote = window.officers ? window.officers.priceNote(ship, enhancement) : null;
             window.$(".buyRowNote", item).html(officerNote !== null ? officerNote
-                : (window.confirm as Any).enhancementPriceNote(enhLimit, enhPrice, enhPriceStep, enhStep, section === 'ammo'));
+                : (window.confirm as unknown as ConfirmSelf).enhancementPriceNote(enhLimit, enhPrice, enhPriceStep, enhStep, section === 'ammo'));
             //OFFICERS_PLAN.md Stage 29: what the note was written from, so paintOrdnanceNote can write it again with another limit
             if (officerNote === null) selectAmountItem.data('noteArgs', [enhPrice, enhPriceStep, enhStep, section === 'ammo']);
 
-            window.$(".plusButton", item).data("enhNo", i).on("click", (window.confirm as Any).doOnPlusEnhancement);
-            window.$(".minusButton", item).data("enhNo", i).on("click", (window.confirm as Any).doOnMinusEnhancement);
+            window.$(".plusButton", item).data("enhNo", i).on("click", (window.confirm as unknown as ConfirmSelf).doOnPlusEnhancement);
+            window.$(".minusButton", item).data("enhNo", i).on("click", (window.confirm as unknown as ConfirmSelf).doOnMinusEnhancement);
 
-            item.appendTo((window.confirm as Any).buySectionBody(e, section));
+            item.appendTo((window.confirm as unknown as ConfirmSelf).buySectionBody(e, section));
             //the Ramming Prow, where ramming is not allowed: not shown - unless the unit already carries one, to be taken off
-            if (enhID === 'RAM_PROW' && !enhCount && window.lobbyEnhancements && !window.lobbyEnhancements.ramProwAllowed((window.confirm as Any).dialogTeam(ship))) item.addClass("is-unavailable");
+            if (enhID === 'RAM_PROW' && !enhCount && window.lobbyEnhancements && !window.lobbyEnhancements.ramProwAllowed((window.confirm as unknown as ConfirmSelf).dialogTeam(ship))) item.addClass("is-unavailable");
 
             //a choice-valued option (Chameleon disguise) swaps the spinner for a dropdown; no-op otherwise
-            (window.confirm as Any).applyEnhancementChoiceWidget(item, enhancement);
-            (window.confirm as Any).addBuyHelp(item, enhID);
+            (window.confirm as unknown as ConfirmSelf).applyEnhancementChoiceWidget(item, enhancement);
+            (window.confirm as unknown as ConfirmSelf).addBuyHelp(item, enhID);
         }
-        if (ship.officerFleet || ship.officerGrants) (window.confirm as Any).refreshOfficerRows(e); //Stage 38: rows nobody may take now, hidden before the sections are counted
-        (window.confirm as Any).addOfficerLimitNote(e, ship);
+        if (ship.officerFleet || ship.officerGrants) (window.confirm as unknown as ConfirmSelf).refreshOfficerRows(e); //Stage 38: rows nobody may take now, hidden before the sections are counted
+        (window.confirm as unknown as ConfirmSelf).addOfficerLimitNote(e, ship);
     },
 
     /* D9: a flight carries ONE officer in total. Its Officers section says so up front, and a second one
@@ -1613,16 +1615,16 @@ return {
     OFFICER_LIMIT_NOTE: 'A flight may carry only one officer type.',
     OFFICER_MIX_NOTE: 'A flight may carry only one officer type - except Breaching Experts and Troop Leaders, one to a pod.',
 
-    addOfficerLimitNote: function addOfficerLimitNote(this: Any, e: Any, ship?: ShipBlueprint) {
+    addOfficerLimitNote: function addOfficerLimitNote(e: Any, ship?: ShipBlueprint) {
         if (!ship) return;
-        let body = (window.confirm as Any).buySectionBody(e, 'officers');
+        let body = (window.confirm as unknown as ConfirmSelf).buySectionBody(e, 'officers');
         if (!window.$(".buyRow", body).length) return;
         if (ship.flight) {
             let mixable = window.officers && window.$(".selectAmount", body).filter(function () {
                 let officer = window.officers.get(window.$(this).data("enhID"));
                 return Boolean(officer && officer.mixesWith);
             }).length > 1;
-            window.$('<p class="buySectionNote buyOfficerNote"></p>').text(mixable ? (window.confirm as Any).OFFICER_MIX_NOTE : (window.confirm as Any).OFFICER_LIMIT_NOTE).prependTo(body);
+            window.$('<p class="buySectionNote buyOfficerNote"></p>').text(mixable ? (window.confirm as unknown as ConfirmSelf).OFFICER_MIX_NOTE : (window.confirm as unknown as ConfirmSelf).OFFICER_LIMIT_NOTE).prependTo(body);
             return;
         }
         //a ship: one line per officer row refused because he is placed in a weapon already (officerBlock)
@@ -1636,16 +1638,16 @@ return {
        while another officer row of the same dialog is already bought - unless (Stage 27) the two share a
        flight one to a craft (`mixesWith`), whose limit is enhRowMax's. And on a ship, for an officer row
        carrying an officerBlock: he is placed in a weapon already (Stage 8, the Matter Weapons Expert). */
-    officerBlocked: function officerBlocked(this: Any, target: Any) {
+    officerBlocked: function officerBlocked(target: JQuery<HTMLElement>) {
         if (!window.officers) return false;
         let dialog = target.closest(".confirm");
         /* Stage 38: a ship officer the rows ticked beside him refuse - his faction's `notWith` on this unit, or one another officer grants
            while that one is unticked or has given what he frees (officers.dialogBlock). Said in a note of its own, flashed. */
         let ruled = target.data("dialogRules");
-        let live = ruled ? window.officers.dialogBlock(ruled, target.data("enhID"), (window.confirm as Any).dialogRows(target)) : null;
+        let live = ruled ? window.officers.dialogBlock(ruled, target.data("enhID"), (window.confirm as unknown as ConfirmSelf).dialogRows(target)) : null;
         if (live) {
             let liveNote = window.$(".buyOfficerLive", dialog);
-            if (!liveNote.length) liveNote = window.$('<p class="buySectionNote buyOfficerNote buyOfficerLive"></p>').prependTo((window.confirm as Any).buySectionBody(dialog, 'officers'));
+            if (!liveNote.length) liveNote = window.$('<p class="buySectionNote buyOfficerNote buyOfficerLive"></p>').prependTo((window.confirm as unknown as ConfirmSelf).buySectionBody(dialog, 'officers'));
             liveNote.text(live);
             liveNote.removeClass("is-flash");
             void firstElement(liveNote).offsetWidth;
@@ -1671,24 +1673,24 @@ return {
 
     /* A fighter flight's missiles, into Ammo & Ordnance - bought PER LAUNCHER, and every craft in the
        flight is loaded alike. `seed` starts from what the flight already carries (an edit). */
-    addBuyMissileRows: function addBuyMissileRows(e: Any, ship: ShipBlueprint, seed?: Any) {
-        let missileOptions = (window.confirm as Any).getMissileOptions(ship);
+    addBuyMissileRows: function addBuyMissileRows(e: JQuery<HTMLElement>, ship: ShipBlueprint, seed?: boolean) {
+        let missileOptions = (window.confirm as unknown as ConfirmSelf).getMissileOptions(ship);
         if (window.mathlib.arrayIsEmpty(missileOptions)) return;
 
-        let body = (window.confirm as Any).buySectionBody(e, 'ammo');
+        let body = (window.confirm as unknown as ConfirmSelf).buySectionBody(e, 'ammo');
         window.$('<p class="buySectionNote buyMissileNote">Missiles are bought <b>per missile launcher</b>.</p>').appendTo(body); //hidden under a Ramming Prow (applyRamProwOrdnance)
 
         //Alphabetical, like every other row (buyRowOrder); i is still the firing mode it buys for.
         let missileOrder = Object.keys(missileOptions).sort(function (a, b) {
-            return (window.confirm as Any).compareBuyRowNames(missileOptions[a][0], missileOptions[b][0]);
+            return (window.confirm as unknown as ConfirmSelf).compareBuyRowNames(itemAt(missileOptions, a)[0], itemAt(missileOptions, b)[0]);
         });
         for (const i of missileOrder) { //was a counted loop over the keys (an array, no holes; n not used otherwise)
             //[name, maximum over the flight, cost each, launcher count, amount carried]
-            let missileOption = missileOptions[i];
+            let missileOption = itemAt(missileOptions, i);
             let max = Math.round(missileOption[1] / 6 / (missileOption[3] / 6));
             let initial = seed ? (missileOption[4] || 0) : 0;
 
-            let item = (window.confirm as Any).buyRow(missileOption[0], 'up to ' + max + ', ' + missileOption[2] + 'pts each');
+            let item = (window.confirm as unknown as ConfirmSelf).buyRow(missileOption[0], 'up to ' + max + ', ' + missileOption[2] + 'pts each');
             item.addClass("buyMissileRow"); //the section note above speaks for these rows (filterBuyRows)
             let selectAmountItem = window.$(".selectAmount", item);
 
@@ -1699,23 +1701,23 @@ return {
             selectAmountItem.data('min', 0);
             selectAmountItem.data('max', max);
             selectAmountItem.data('cost', missileOption[2]);
-            selectAmountItem.data('launchers', (window.confirm as Any).getLaunchersPerFighter(ship));
+            selectAmountItem.data('launchers', (window.confirm as unknown as ConfirmSelf).getLaunchersPerFighter(ship) as number); // TYPE-ODDITY: undefined for a flight without craft (then .data() reads instead of writing)
             selectAmountItem.data("firingMode", i);
-            selectAmountItem.on("wheel", (window.confirm as Any).handleMouseWheelMissile);
+            selectAmountItem.on("wheel", (window.confirm as unknown as ConfirmSelf).handleMouseWheelMissile);
 
             //Bound per row. The old dialog bound these once, after its loop, so only the LAST
             //missile type's buttons and wheel did anything.
-            window.$(".plusButton", item).data("firingMode", i).on("click", (window.confirm as Any).doOnPlusMissile);
-            window.$(".minusButton", item).data("firingMode", i).on("click", (window.confirm as Any).doOnMinusMissile);
+            window.$(".plusButton", item).data("firingMode", i).on("click", (window.confirm as unknown as ConfirmSelf).doOnPlusMissile);
+            window.$(".minusButton", item).data("firingMode", i).on("click", (window.confirm as unknown as ConfirmSelf).doOnMinusMissile);
 
             item.appendTo(body);
-            (window.confirm as Any).addBuyHelp(item, 'AMMO_' + i); //the firing mode is the missile class: FB, FY, LBT...
+            (window.confirm as unknown as ConfirmSelf).addBuyHelp(item, 'AMMO_' + i); //the firing mode is the missile class: FB, FY, LBT...
         }
     },
 
     /* Show the sections that were given rows - open, as buyDialogShell builds them; a section never
        starts folded (BUY_SECTIONS) - and the filter box, if there are enough rows to want one. */
-    openBuySections: function openBuySections(this: Any, e: Any) {
+    openBuySections: function openBuySections(e: JQuery<HTMLElement>) {
         let used = window.$(".buySection", e).filter(function () {
             return window.$(".buyRow", this).not(".is-unavailable").length > 0; //OFFICERS_PLAN.md Stage 38: a section of hidden rows only is not shown
         });
@@ -1723,8 +1725,8 @@ return {
         used.prop("hidden", false);
         window.$(".buyDialogSections", e).prop("hidden", used.length === 0);
 
-        (window.confirm as Any).addBuyFilter(e, used);
-        (window.confirm as Any).addBuyChips(e, used);
+        (window.confirm as unknown as ConfirmSelf).addBuyFilter(e, used);
+        (window.confirm as unknown as ConfirmSelf).addBuyChips(e, used);
     },
 
     /* The filter chips (OFFICERS_PLAN.md D13). One chip per section that got rows, plus All; no chip
@@ -1735,7 +1737,7 @@ return {
        all still see it, and a purchase made under one chip survives picking another. The choice
        lasts for this dialog only. If the text filter box ever returns, the two combine:
        filterBuyRows only walks the sections that are shown. */
-    addBuyChips: function addBuyChips(this: Any, e: Any, used: Any) {
+    addBuyChips: function addBuyChips(e: Any, used: JQuery<HTMLElement>) {
         let chips = window.$(".buyChips", e);
         if (used.length < 2 || chips.data("ready")) return;
         chips.data("ready", true);
@@ -1746,12 +1748,12 @@ return {
         chips.prop("hidden", false);
 
         chips.on("click", ".buyChip", function (this: Any) {
-            (window.confirm as Any).pickBuyChip(e, used, this.getAttribute("data-section")); //null for All
+            (window.confirm as unknown as ConfirmSelf).pickBuyChip(e, used, this.getAttribute("data-section")); //null for All
         });
     },
 
     //Show only the section `key` (null = all of them); a picked section is shown open.
-    pickBuyChip: function pickBuyChip(this: Any, e: Any, used: Any, key?: Any) {
+    pickBuyChip: function pickBuyChip(e: Any, used: Any, key?: Any) {
         window.$(".buyChip", e).each(function () {
             let picked = key ? this.getAttribute("data-section") === key : this.getAttribute("data-chip") === "all";
             this.setAttribute("aria-pressed", picked ? "true" : "false");
@@ -1759,7 +1761,7 @@ return {
         used.each(function (this: Any) {
             let show = !key || this.getAttribute("data-section") === key;
             this.hidden = !show;
-            if (show && key) (window.confirm as Any).setBuySectionOpen(window.$(this), true);
+            if (show && key) (window.confirm as unknown as ConfirmSelf).setBuySectionOpen(window.$(this), true);
         });
     },
 
@@ -1767,19 +1769,19 @@ return {
        player very often does. It sits just above the first section's head, under the Base Hull line
        (user, 2026-09-26 - built first above the body, at the top of the window). Its
        placeholder names the sections this unit actually has. */
-    addBuyFilter: function addBuyFilter(this: Any, e: Any, used: Any) {
-        if (window.$(".buyRow", used).length < (window.confirm as Any).BUY_FILTER_AT) return;
+    addBuyFilter: function addBuyFilter(e: Any, used: JQuery<HTMLElement>) {
+        if (window.$(".buyRow", used).length < (window.confirm as unknown as ConfirmSelf).BUY_FILTER_AT) return;
 
         let words = used.map(function (this: Any) {
             let key = this.getAttribute("data-section");
-            return (window.confirm as Any).BUY_SECTIONS.filter(function (s: Any) { return s.key === key; })[0].word;
+            return (window.confirm as unknown as ConfirmSelf).BUY_SECTIONS.filter(function (s) { return s.key === key; })[0]!.word; // every chip's data-section is a BUY_SECTIONS key
         }).get();
 
         let input = window.$(".buyFilterInput", e);
         input.attr("placeholder", "Filter " + words.join(", ") + "…");
 
         input.on("input", function () {
-            (window.confirm as Any).filterBuyRows(e);
+            (window.confirm as unknown as ConfirmSelf).filterBuyRows(e);
         });
         input.on("keydown", function (ev) {
             //Escape empties a filled box - it only closes the window from an empty one.
@@ -1787,7 +1789,7 @@ return {
                 ev.preventDefault();
                 ev.stopPropagation();
                 input.val("");
-                (window.confirm as Any).filterBuyRows(e);
+                (window.confirm as unknown as ConfirmSelf).filterBuyRows(e);
             } else if (ev.key === "Enter") {
                 //On to the first row it leaves (as Enter in the Faction Picker's search picks the
                 //first faction): its value box, its dropdown, or its + for a missile.
@@ -1802,7 +1804,7 @@ return {
 
     //Lower case, accents off, and every run of punctuation one space: "K'Lan" and "Long-Range" are
     //found by "k lan" and "long range", and "Heavy Ammo — Basic Shell" by "heavy shell".
-    buySearchText: function buySearchText(value?: Any) {
+    buySearchText: function buySearchText(value?: string) {
         let text = String(value || '').toLowerCase();
         if (text.normalize) text = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         return text.replace(/[^a-z0-9]+/g, ' ').trim();
@@ -1816,9 +1818,9 @@ return {
        away, as in the Faction Picker's search - and a section with none collapses itself: folded,
        dimmed, its head disabled, its badge still saying what is bought in it. Emptying the box puts
        every section back as the player had it before typing. */
-    filterBuyRows: function filterBuyRows(this: Any, e: Any) {
+    filterBuyRows: function filterBuyRows(e: Any) {
         let query = String(window.$(".buyFilterInput", e).val() || '');
-        let words = (window.confirm as Any).buySearchText(query).split(' ').filter(function (w: Any) { return w !== ''; });
+        let words = (window.confirm as unknown as ConfirmSelf).buySearchText(query).split(' ').filter(function (w) { return w !== ''; });
         let filtering = words.length > 0;
         let wasFiltering = e.hasClass("is-filtering");
         let anyShown = false;
@@ -1830,8 +1832,8 @@ return {
             let rows = window.$(".buyRow", this);
 
             rows.each(function () {
-                let name = (window.confirm as Any).buySearchText(window.$(".buyRowName", this).text());
-                window.$(this).toggleClass("is-filtered", !words.every(function (w: Any) { return name.indexOf(w) !== -1; }));
+                let name = (window.confirm as unknown as ConfirmSelf).buySearchText(window.$(".buyRowName", this).text());
+                window.$(this).toggleClass("is-filtered", !words.every(function (w) { return name.indexOf(w) !== -1; }));
             });
             let shown = rows.not(".is-filtered").not(".is-unavailable");
             anyShown = anyShown || shown.length > 0;
@@ -1845,12 +1847,12 @@ return {
 
             if (filtering) {
                 if (!wasFiltering) section.data("openBeforeFilter", window.$(".buySectionHead", this).attr("aria-expanded") === "true");
-                (window.confirm as Any).setBuySectionOpen(section, shown.length > 0);
+                (window.confirm as unknown as ConfirmSelf).setBuySectionOpen(section, shown.length > 0);
             } else if (wasFiltering) {
-                (window.confirm as Any).setBuySectionOpen(section, section.data("openBeforeFilter") !== false);
+                (window.confirm as unknown as ConfirmSelf).setBuySectionOpen(section, section.data("openBeforeFilter") !== false);
             }
             window.$(".buySectionHead", this).prop("disabled", filtering && shown.length === 0);
-            (window.confirm as Any).paintBuyBadge(section);
+            (window.confirm as unknown as ConfirmSelf).paintBuyBadge(section);
         });
 
         window.$(".buyFilterEmpty", e).prop("hidden", !filtering || anyShown).find("q").text(query.trim());
@@ -1862,17 +1864,17 @@ return {
        fighter officer is scaled by it instead), so Base Hull plus every subtotal is the total. The bulk
        dialog works per unit: there that sum is the Per Unit figure, and the total is it times the
        quantity. */
-    paintBuySummary: function paintBuySummary(this: Any, base: Any, each: Any) {
+    paintBuySummary: function paintBuySummary(base: number, each: number) {
         let dialog = window.$(".confirm.buyDialog");
         if (!dialog.length) return;
 
         let baseLine = window.$(".buyDialogBase", dialog);
-        let label = (window.confirm as Any).escapeBuyText(baseLine.data("shipClass"));
+        let label = (window.confirm as unknown as ConfirmSelf).escapeBuyText(baseLine.data("shipClass"));
         let flightSize = window.$(".fighterAmount", dialog);
         if (flightSize.length) label = (parseInt(flightSize.text(), 10) || 1) + ' &times; ' + label;
         if (baseLine.data("perUnit")) label += ', each';
         window.$(".buyDialogBaseLabel", dialog).html('' + label);
-        window.$(".buyDialogBaseCost", dialog).text((window.confirm as Any).formatBuyPts(base));
+        window.$(".buyDialogBaseCost", dialog).text((window.confirm as unknown as ConfirmSelf).formatBuyPts(base));
 
         window.$(".buySection", dialog).each(function () {
             let rows = window.$(".buyRow", this);
@@ -1886,11 +1888,11 @@ return {
 
                 if (typeof amount.data("enhPrice") !== 'undefined') {
                     isTaken = amount.data("count") > 0;
-                    cost = (window.confirm as Any).enhRowCost(amount, each);
+                    cost = (window.confirm as unknown as ConfirmSelf).enhRowCost(amount, each);
                 } else if (typeof amount.data("firingMode") !== 'undefined') {
                     let value = amount.data("value") || 0;
                     isTaken = value > 0;
-                    cost = value * (amount.data("cost") || 0) * (amount.data("launchers") || 0) * (window.confirm as Any).ordnanceSize(each);
+                    cost = value * (amount.data("cost") || 0) * (amount.data("launchers") || 0) * (window.confirm as unknown as ConfirmSelf).ordnanceSize(each);
                 }
 
                 if (isTaken) {
@@ -1900,27 +1902,27 @@ return {
                 window.$(this).toggleClass("is-taken", isTaken);
                 //the expert an Expert Political Officer brings reads "free" (OFFICERS_PLAN.md Stage 25), and so does an ammunition row whose
                 //rounds an Expert Ballistic Officer makes free (Stage 29), and an Expert Quartermaster's free reactor, accelerator or rounds (Stage 30)
-                let free = isTaken && cost === 0 && typeof amount.data("enhPrice") !== 'undefined' && ((window.confirm as Any).isFreeExpert(amount)
-                    || (window.confirm as Any).ballisticSaved(amount) > 0 || (window.confirm as Any).isFreeQuartermasterRow(amount) || (window.confirm as Any).quartermasterSaved(amount) > 0);
+                let free = isTaken && cost === 0 && typeof amount.data("enhPrice") !== 'undefined' && ((window.confirm as unknown as ConfirmSelf).isFreeExpert(amount)
+                    || (window.confirm as unknown as ConfirmSelf).ballisticSaved(amount) > 0 || (window.confirm as unknown as ConfirmSelf).isFreeQuartermasterRow(amount) || (window.confirm as unknown as ConfirmSelf).quartermasterSaved(amount) > 0);
                 window.$(".buyRowCost", this)
-                    .text(isTaken ? (free ? 'free' : (window.confirm as Any).formatBuyPts(cost)) : '')
+                    .text(isTaken ? (free ? 'free' : (window.confirm as unknown as ConfirmSelf).formatBuyPts(cost)) : '')
                     .toggleClass("is-saving", isTaken && cost < 0);
             });
 
             window.$(this).data("taken", taken).data("subtotal", subtotal);
-            (window.confirm as Any).paintBuyBadge(window.$(this));
+            (window.confirm as unknown as ConfirmSelf).paintBuyBadge(window.$(this));
         });
     },
 
     /* A section's badge: what is bought in it - "2 selected · 45 pts" - whenever anything is, filter
        or no filter; otherwise its row count, or while a filter is typed how many of its rows match. */
-    paintBuyBadge: function paintBuyBadge(section: Any) {
+    paintBuyBadge: function paintBuyBadge(section: JQuery<HTMLElement>) {
         let rows = window.$(".buyRow", section).not(".is-unavailable"); //OFFICERS_PLAN.md Stage 38: a hidden officer row is not "available"
         let taken = section.data("taken") || 0;
         let text = rows.length + ' available';
 
         if (taken) {
-            text = taken + ' selected · ' + (window.confirm as Any).formatBuyPts(section.data("subtotal"));
+            text = taken + ' selected · ' + (window.confirm as unknown as ConfirmSelf).formatBuyPts(section.data("subtotal"));
         } else if (section.closest(".buyDialog").hasClass("is-filtering")) {
             let shown = rows.not(".is-filtered").length;
             text = shown ? shown + ' of ' + rows.length + (shown === 1 ? ' matches' : ' match') : 'no match';
@@ -1930,10 +1932,10 @@ return {
     },
 
     /* Onto the page: priced, pinned, faded in. Shared by all three dialogs. */
-    openBuyDialog: function openBuyDialog(e: Any) {
+    openBuyDialog: function openBuyDialog(e: JQuery<HTMLElement>) {
         e.appendTo("body");
-        (window.confirm as Any).getTotalCost();
-        (window.confirm as Any).anchorBuyDialog(e);
+        (window.confirm as unknown as ConfirmSelf).getTotalCost();
+        (window.confirm as unknown as ConfirmSelf).anchorBuyDialog(e);
         e.fadeIn(250);
     },
 
@@ -1955,7 +1957,7 @@ return {
         e.addClass("is-anchored");
     },
 
-    getVariableSize: function getVariableSize(ship: Ship) {
+    getVariableSize: function getVariableSize(ship: ShipBlueprint) {
         //if (ship.flight && !ship.superheavy) { //superheavy is no longer a good marker
         if (ship.flight && ship.maxFlightSize != 1) { //max flight size = 1 indicates single superheavy fighter
             return true;
@@ -1966,8 +1968,8 @@ return {
     showShipBuy: function showShipBuy(ship: Ship, callback: Any) {
         let unit = ship.flight ? 'Flight' : 'Ship';
         //"Buy G'Quan Heavy Cruiser" (user, 2026-09-26) - the head names the class, the button the act.
-        let e = (window.confirm as Any).buyDialogShell(ship, {
-            title: 'Buy ' + (window.confirm as Any).escapeBuyText(ship.shipClass),
+        let e = (window.confirm as unknown as ConfirmSelf).buyDialogShell(ship, {
+            title: 'Buy ' + (window.confirm as unknown as ConfirmSelf).escapeBuyText(ship.shipClass),
             okLabel: 'Buy ' + unit
         });
 
@@ -1980,55 +1982,55 @@ return {
             pointCost = pointCost * ship.maxFlightSize / 6;
         }
 
-        (window.confirm as Any).addBuyNameRow(e, (window.confirm as Any).defaultShipName(ship));
-        if ((window.confirm as Any).getVariableSize(ship)) {
+        (window.confirm as unknown as ConfirmSelf).addBuyNameRow(e, (window.confirm as unknown as ConfirmSelf).defaultShipName(ship));
+        if ((window.confirm as unknown as ConfirmSelf).getVariableSize(ship)) {
             //for any fixed sub-six flight size, start at that size; otherwise default to 6
-            (window.confirm as Any).addBuyFlightSizeRow(e, ship, fixedSmallFlight ? ship.maxFlightSize : 6, Math.floor(ship.pointCost / 6));
+            (window.confirm as unknown as ConfirmSelf).addBuyFlightSizeRow(e, ship, fixedSmallFlight ? ship.maxFlightSize : 6, Math.floor(ship.pointCost / 6));
         }
-        (window.confirm as Any).setBuyBase(e, ship, pointCost);
-        (window.confirm as Any).addBuyMissileRows(e, ship, false);
-        (window.confirm as Any).addBuyEnhancementRows(e, ship, false, (window.confirm as Any).handleInputChange);
-        (window.confirm as Any).openBuySections(e);
+        (window.confirm as unknown as ConfirmSelf).setBuyBase(e, ship, pointCost);
+        (window.confirm as unknown as ConfirmSelf).addBuyMissileRows(e, ship, false);
+        (window.confirm as unknown as ConfirmSelf).addBuyEnhancementRows(e, ship, false, (window.confirm as unknown as ConfirmSelf).handleInputChange);
+        (window.confirm as unknown as ConfirmSelf).openBuySections(e);
 
         window.$(".confirmok", e).on("click", callback);
         window.$(".confirmok", e).data("shipclass", ship.phpclass);
 
-        (window.confirm as Any).openBuyDialog(e);
+        (window.confirm as unknown as ConfirmSelf).openBuyDialog(e);
     },
 
     /* A bought ship or flight re-opened: to EDIT it (gamedata.doEditShip), or with mode 'copy' to
        buy a COPY of it starting from its fit (gamedata.doCopyShip). */
-    showShipEdit: function showShipEdit(ship: ShipBlueprint, callback: Any, mode?: Any) { // mode: undefined from editShip
+    showShipEdit: function showShipEdit(ship: ShipBlueprint, callback: Any, mode?: string) { // mode: undefined from editShip
         let unit = ship.flight ? 'Flight' : 'Ship';
         let copy = (mode === 'copy');
-        let e = (window.confirm as Any).buyDialogShell(ship, {
+        let e = (window.confirm as unknown as ConfirmSelf).buyDialogShell(ship, {
             title: (copy ? 'Copy ' : 'Edit ') + unit,
             okLabel: copy ? 'Buy Copy' : 'Save Changes'
         });
 
         // Store the original ship state before any edits
-        let originalShipData = (window.confirm as Any).snapshotShip(ship);
+        let originalShipData = (window.confirm as unknown as ConfirmSelf).snapshotShip(ship);
 
         //MUST be the bare hull: this dialog totals as base + enhancements. Falling back to
         //ship.pointCost counted them twice, because doLoadFleet/doBuyShip have already folded them
         //into it - see gamedata.getPristinePointCost. Unchanged when a blueprint is available.
         let pointCost = window.gamedata.getPristinePointCost(ship);
 
-        (window.confirm as Any).addBuyNameRow(e, ship.name);
-        if ((window.confirm as Any).getVariableSize(ship)) {
+        (window.confirm as unknown as ConfirmSelf).addBuyNameRow(e, ship.name);
+        if ((window.confirm as unknown as ConfirmSelf).getVariableSize(ship)) {
             //per-craft cost of the BARE hull, for the same reason as the total above
-            (window.confirm as Any).addBuyFlightSizeRow(e, ship, ship.flightSize, Math.floor(pointCost / 6));
+            (window.confirm as unknown as ConfirmSelf).addBuyFlightSizeRow(e, ship, ship.flightSize, Math.floor(pointCost / 6));
         }
-        (window.confirm as Any).setBuyBase(e, ship, pointCost);
-        (window.confirm as Any).addBuyMissileRows(e, ship, true);
-        (window.confirm as Any).addBuyEnhancementRows(e, ship, true, (window.confirm as Any).handleInputChangeEdit);
-        (window.confirm as Any).openBuySections(e);
+        (window.confirm as unknown as ConfirmSelf).setBuyBase(e, ship, pointCost);
+        (window.confirm as unknown as ConfirmSelf).addBuyMissileRows(e, ship, true);
+        (window.confirm as unknown as ConfirmSelf).addBuyEnhancementRows(e, ship, true, (window.confirm as unknown as ConfirmSelf).handleInputChangeEdit);
+        (window.confirm as unknown as ConfirmSelf).openBuySections(e);
 
         window.$(".confirmok", e).on("click", callback);
         window.$(".confirmok", e).data("ship", ship);
         window.$(".confirmok", e).data("originalShipData", originalShipData);
 
-        (window.confirm as Any).openBuyDialog(e);
+        (window.confirm as unknown as ConfirmSelf).openBuyDialog(e);
     },
 
     /* The bulk purchase dialog - quantity, enhancements applied to every unit in the row, and no
@@ -2041,9 +2043,9 @@ return {
        copy is re-opened exactly as an edit is. Deliberately not a second showBulkEdit copy - the
        two would have to be kept in step over the quantity field, every enhancement widget and the
        cost plumbing. */
-    showBuyBulk: function showBuyBulk(this: Any, ship: ShipBlueprint, callback: Any, existing?: Any, mode?: Any) {
+    showBuyBulk: function showBuyBulk(ship: ShipBlueprint, callback: Any, existing?: boolean, mode?: string) {
         let copy = (mode === 'copy');
-        let e = (window.confirm as Any).buyDialogShell(ship, {
+        let e = (window.confirm as unknown as ConfirmSelf).buyDialogShell(ship, {
             bulk: true,
             title: copy ? 'Copy Purchase' : (existing ? 'Edit Purchase' : 'Bulk Buy'),
             okLabel: copy ? 'Buy Copy' : (existing ? 'Save Changes' : 'Buy Units')
@@ -2060,12 +2062,12 @@ return {
         /* No name box, deliberately - for OSATs as well as mines (user request 2026-08-10).
            A bulk purchase is interchangeable units, so they are named from the ship class
            and numbered by BuyingGamePhase: "Gravitic Mine #1", "Sentry #2", ... */
-        (window.confirm as Any).addBuyQuantityRow(e, existing ? (parseInt(ship.bulkBuy, 10) || 1) : 1);
-        (window.confirm as Any).setBuyBase(e, ship, baseCost, true);
+        (window.confirm as unknown as ConfirmSelf).addBuyQuantityRow(e, existing ? (parseInt(ship.bulkBuy, 10) || 1) : 1);
+        (window.confirm as unknown as ConfirmSelf).setBuyBase(e, ship, baseCost, true);
         //The edit handler adjusts by the DELTA from the count already in the box, which is what a
         //pre-populated row needs; the buy handler recomputes from zero.
-        (window.confirm as Any).addBuyEnhancementRows(e, ship, Boolean(existing), existing ? (window.confirm as Any).handleInputChangeEdit : (window.confirm as Any).handleInputChange);
-        (window.confirm as Any).openBuySections(e);
+        (window.confirm as unknown as ConfirmSelf).addBuyEnhancementRows(e, ship, Boolean(existing), existing ? (window.confirm as unknown as ConfirmSelf).handleInputChangeEdit : (window.confirm as unknown as ConfirmSelf).handleInputChange);
+        (window.confirm as unknown as ConfirmSelf).openBuySections(e);
 
         window.$(".confirmok", e).on("click", function () {
             let q = parseInt(window.$('#bulkQuantity', e).val());
@@ -2084,29 +2086,29 @@ return {
 
             /* ⚠️ The CALLBACK removes this dialog, not the handler. It cannot be removed
                first - readBulkPurchase reads the enhancement spinners straight out of the
-               DOM - and it must not be removed afterwards either: (window.confirm as Any).error and
-               (window.confirm as Any).warning both build `<div class="confirm ...">`, so a trailing
+               DOM - and it must not be removed afterwards either: (window.confirm as unknown as ConfirmSelf).error and
+               (window.confirm as unknown as ConfirmSelf).warning both build `<div class="confirm ...">`, so a trailing
                $(".confirm").remove() here deleted the message the callback had just put up.
                That is why an unaffordable bulk purchase used to fail silently. */
             callback(results, shipclass, editShip, editOriginal);
         });
 
         /* shipclass is what a fresh purchase resolves its blueprint from; `ship` is what an
-           edit rebuilds. BOTH are set on an edit because (window.confirm as Any).getMaxAmmoFit reads either
+           edit rebuilds. BOTH are set on an edit because (window.confirm as unknown as ConfirmSelf).getMaxAmmoFit reads either
            to work out how much (AMMO) fits in the magazine, and a row loaded from a saved
            fleet may have no blueprint registered for its class at all. */
         window.$(".confirmok", e).data("shipclass", ship.phpclass);
         if (existing) {
             window.$(".confirmok", e).data("ship", ship);
-            window.$(".confirmok", e).data("originalShipData", (window.confirm as Any).snapshotShip(ship));
+            window.$(".confirmok", e).data("originalShipData", (window.confirm as unknown as ConfirmSelf).snapshotShip(ship));
         }
 
-        (window.confirm as Any).openBuyDialog(e);
+        (window.confirm as unknown as ConfirmSelf).openBuyDialog(e);
     },
 
     /* ── Saved-fleet dialogs ──────────────────────────────────────────────────────────
        The three fleet windows (save, load, result notice) share the .fleetDialog skin in
-       (window.confirm as Any).css: the games.php window language - dark well, one hairline rule under a
+       (window.confirm as unknown as ConfirmSelf).css: the games.php window language - dark well, one hairline rule under a
        spaced uppercase title, left-aligned body, labelled buttons on the bottom right -
        rather than the 2011 centred-text-plus-icon-buttons look of the other confirms.
        Deliberately scoped to this family rather than applied to .confirm as a whole:
@@ -2116,7 +2118,7 @@ return {
        caller binds to) and take their visible text from data-label, so nothing about the
        click plumbing changes. */
     fleetDialogShell: function fleetDialogShell(title: Any, subtitle?: Any, bodyHtml?: Any, okLabel?: Any) {
-        let e = window.$((window.confirm as Any).whtml);
+        let e = window.$((window.confirm as unknown as ConfirmSelf).whtml);
         e.addClass("fleetDialog");
 
         window.$('<div class="fleetDialogTitle">' + title + '</div>'
@@ -2131,17 +2133,17 @@ return {
 
     /* Result/status message for the saved-fleet flows ("Fleet saved", "Fleet deleted",
        "…could not be loaded"). Same shell, one button, no cancel. Kept separate from the
-       generic (window.confirm as Any).warning so restyling the fleet family cannot reskin every warning
+       generic (window.confirm as unknown as ConfirmSelf).warning so restyling the fleet family cannot reskin every warning
        in the game. */
     fleetNotice: function fleetNotice(msg: Any, title?: Any) {
-        (window.confirm as Any).fleetNoticeHtml('<p>' + msg + '</p>', title);
+        (window.confirm as unknown as ConfirmSelf).fleetNoticeHtml('<p>' + msg + '</p>', title);
     },
 
     /* fleetNotice with a body of the caller's own markup - several paragraphs, a list - rather
        than one message in a <p>, which cannot hold a list. The saved-fleet load's "Units Not
-       Loaded" report is the first (gamedata.showLeftOutNotice; .fleetNotice* in (window.confirm as Any).css). */
+       Loaded" report is the first (gamedata.showLeftOutNotice; .fleetNotice* in (window.confirm as unknown as ConfirmSelf).css). */
     fleetNoticeHtml: function fleetNoticeHtml(bodyHtml: Any, title?: Any) {
-        let e = (window.confirm as Any).fleetDialogShell(title || "Saved Fleets", "", bodyHtml, "Close");
+        let e = (window.confirm as unknown as ConfirmSelf).fleetDialogShell(title || "Saved Fleets", "", bodyHtml, "Close");
         window.$(".confirmcancel", e).remove();
 
         window.$(".confirmok", e).on("click", function () {
@@ -2156,7 +2158,7 @@ return {
        carries that kind; `undefined`/`null` means "not known yet" (the load-by-ID path,
        where the fleet is not in the cached list) and shows it.
 
-       Deliberately NOT built on (window.confirm as Any).confirm: that binds `$(".confirm").remove()`
+       Deliberately NOT built on (window.confirm as unknown as ConfirmSelf).confirm: that binds `$(".confirm").remove()`
        BEFORE the callback, so a callback reading the checkboxes out of the document would
        find nothing. This follows showSaveFleet's pattern instead - the callback reads its
        inputs and removes the dialog itself. The callback receives
@@ -2178,7 +2180,7 @@ return {
                 + '<span>Include saved critical effects</span></label>';
         }
 
-        let e = (window.confirm as Any).fleetDialogShell(
+        let e = (window.confirm as unknown as ConfirmSelf).fleetDialogShell(
             "Load Fleet",
             (showDamage || showCrits)
                 ? "This fleet carries state from a previous battle. Choose what to bring across."
@@ -2244,7 +2246,7 @@ return {
                 + '<br>They will be in effect from turn 1 of the next battle.</span></label>';
         }
 
-        let e = (window.confirm as Any).fleetDialogShell(
+        let e = (window.confirm as unknown as ConfirmSelf).fleetDialogShell(
             "Save Fleet",
             "Stores these units, their enhancements, ammo and any battle damage as a reusable fleet list.",
             body,
@@ -2265,7 +2267,7 @@ return {
 
 
     /* error / confirm / confirmOrSurrender carry .promptDialog: labelled buttons (green OK /
-       Confirm, red Cancel) in place of the ok.png / cancel.png icons, painted in (window.confirm as Any).css.
+       Confirm, red Cancel) in place of the ok.png / cancel.png icons, painted in (window.confirm as unknown as ConfirmSelf).css.
        The hangar and allocation dialogs are .confirm.error too, which is why the buttons key
        off their own class rather than off .error. */
     error: function error(msg: Any, callback?: Any) {
@@ -2410,7 +2412,7 @@ return {
        drawn by the UA in its own colours - white on the dark multi-value dialogs - and cannot
        be recoloured: Firefox exposes no hook at all, and resetting the appearance of
        Blink's ::-webkit-inner-spin-button also kills its click behaviour. So the native
-       pair is hidden (see .stepper-input in (window.confirm as Any).css) and replaced with these, which
+       pair is hidden (see .stepper-input in (window.confirm as unknown as ConfirmSelf).css) and replaced with these, which
        are ordinary elements and therefore themeable.
 
        They read min/max/step straight off the input - including a max the caller rewrites
@@ -2478,7 +2480,7 @@ return {
        types, so both pools can be watched without doing the arithmetic.
 
        options.cssClass adds a class to the dialog - a weapon's own skin over the default purple
-       one (the Hyperplasma Cutter's green, .hpcConfirm in (window.confirm as Any).css). */
+       one (the Hyperplasma Cutter's green, .hpcConfirm in (window.confirm as unknown as ConfirmSelf).css). */
     askForMultipleValues: function (msg: Any, inputs: Any, callback: Any, options?: Any) {
         let e = window.$('<div class="confirm error multi-value-confirm"><div class="ui"><div class="confirmok"></div><div class="confirmcancel"></div></div></div>');
         if (options && options.cssClass) e.addClass(options.cssClass);
@@ -2486,7 +2488,7 @@ return {
 
         let container = window.$('<div class="multi-value-container"></div>').insertAfter(e.find('.multi-value-header'));
 
-        let attachStepper = (window.confirm as Any).attachStepper;
+        let attachStepper = (window.confirm as unknown as ConfirmSelf).attachStepper;
 
         inputs.forEach(function (item: Any) {
             let row = window.$('<div class="multi-value-row"></div>');
@@ -2747,7 +2749,7 @@ return {
 
             let inputWrapper = window.$('<div class="hpcShotInputs"></div>').appendTo(row);
             let input = window.$('<input type="number" class="multiConfirmInput multi-value-input hpcShotInput" min="1" value="' + dice + '">').appendTo(inputWrapper);
-            (window.confirm as Any).attachStepper(input);
+            (window.confirm as unknown as ConfirmSelf).attachStepper(input);
             window.$('<span class="multi-value-max hpcUnit">dice</span>').appendTo(inputWrapper);
             let remove = window.$('<span class="hpcRemoveShot" title="Remove this intercept shot">&#10005;</span>').appendTo(inputWrapper);
 
@@ -3073,11 +3075,11 @@ return {
     lcvRecover: function lcvRecover(carrier: Ship) {
         if (!carrier) return;
         //Carry the hangarRecover class so the LCV rows inherit the same dialog-
-        //specific CSS as the fighter recover dialog ((window.confirm as Any).css).
+        //specific CSS as the fighter recover dialog ((window.confirm as unknown as ConfirmSelf).css).
         let e = window.$('<div class="confirm error multi-value-confirm hangar-confirm hangarRecover lcvRecover"><div class="ui"><div class="confirmok"></div><div class="confirmcancel"></div></div></div>');
         window.$('<div class="multi-value-header">Recover LCVs onto ' + carrier.name + '</div>').prependTo(e);
         let container = window.$('<div class="multi-value-container"></div>').insertAfter(e.find('.multi-value-header'));
-        let section = (window.confirm as Any).appendLcvRecoverSection(container, carrier);
+        let section = (window.confirm as unknown as ConfirmSelf).appendLcvRecoverSection(container, carrier);
         if (section.count === 0) {
             window.$('<div class="multi-value-row"><span class="multi-value-label" style="font-style:normal;">No eligible LCVs in this hex.</span></div>').appendTo(container);
         }
@@ -3212,7 +3214,7 @@ return {
         let e = window.$('<div class="confirm error multi-value-confirm hangar-confirm hangarLaunch lcvLaunch"><div class="ui"><div class="confirmok"></div><div class="confirmcancel"></div></div></div>');
         window.$('<div class="multi-value-header">Launch LCVs from ' + carrier.name + '</div>').prependTo(e);
         let container = window.$('<div class="multi-value-container"></div>').insertAfter(e.find('.multi-value-header'));
-        let section = (window.confirm as Any).appendLcvLaunchSection(container, carrier);
+        let section = (window.confirm as unknown as ConfirmSelf).appendLcvLaunchSection(container, carrier);
         if (section.count === 0) {
             window.$('<div class="multi-value-row"><span class="multi-value-label" style="font-style:normal;">No launchable LCVs on this carrier.</span></div>').appendTo(container);
         }
@@ -3232,7 +3234,7 @@ return {
     // fighters, a launch rate a ship pays in BOXES, and one craft type per turn.
 
     // "Carrier — Docking Bay" (numbered only if a hull ever carries more than one).
-    bayShipLabel: function bayShipLabel(carrier: Ship, bay: Any) {
+    bayShipLabel: function bayShipLabel(carrier: Ship | null, bay: Any) {
         let bays = (carrier && Array.isArray(carrier.systems))
             ? carrier.systems.filter(function (s) { return window.HangarShared.isDockingBaySys(s); }) : [];
         let name = bays.length > 1 ? 'Docking Bay ' + (bays.indexOf(bay) + 1) : 'Docking Bay';
@@ -3290,7 +3292,7 @@ return {
         let bays: Any[] = [];
         checks.forEach(function (c: Any) { if (c.$chk.is(':checked') && bays.indexOf(c.bay) === -1) bays.push(c.bay); });
         for (let i = 0; i < bays.length; i++) {
-            let p = (window.confirm as Any).bayShipBayProblem(checks, bays[i], null, baseFor, otherClass, fighterClaim);
+            let p = (window.confirm as unknown as ConfirmSelf).bayShipBayProblem(checks, bays[i], null, baseFor, otherClass, fighterClaim);
             if (p) return p.msg;
         }
         return null;
@@ -3313,8 +3315,8 @@ return {
     refitBayShipRows: function refitBayShipRows(checks: Any, baseFor: Any, otherClass: Any, fighterClaim: Any) {
         checks.forEach(function (c: Any) {
             let p = c.$chk.is(':checked') ? null
-                : (window.confirm as Any).bayShipBayProblem(checks, c.bay, c, baseFor, otherClass, fighterClaim);
-            (window.confirm as Any).setDialogRowBlocked(c.$row, c.$chk, c.$why, p ? p.short : null);
+                : (window.confirm as unknown as ConfirmSelf).bayShipBayProblem(checks, c.bay, c, baseFor, otherClass, fighterClaim);
+            (window.confirm as unknown as ConfirmSelf).setDialogRowBlocked(c.$row, c.$chk, c.$why, p ? p.short : null);
         });
     },
 
@@ -3355,7 +3357,7 @@ return {
             let $chk = window.$('<input type="checkbox" class="lcvDockCheck">');
             if (queued && choice.bay === queued.bay) $chk.prop('checked', true);
             let $labelSpan = window.$('<span class="multi-value-label" style="flex:0 0 auto; text-align:left; margin:0;"><span class="hangar-craft-name"></span></span>');
-            $labelSpan.find('.hangar-craft-name').text((window.confirm as Any).bayShipLabel(choice.carrier, choice.bay) + ': ' + free + ' boxes free');
+            $labelSpan.find('.hangar-craft-name').text((window.confirm as unknown as ConfirmSelf).bayShipLabel(choice.carrier, choice.bay) + ': ' + free + ' boxes free');
             $chk.appendTo(row);
             $labelSpan.appendTo(row);
             container.append(row);
@@ -3440,11 +3442,11 @@ return {
                 let base = baseFor(bay);
                 window.$('<span class="hangar-capacity-pill"></span>')
                     .css('color', used > base.free ? '#ff7070' : (used > 0 ? '#ffff80' : '#bdbdbd'))
-                    .text((window.confirm as Any).bayShipLabel(null, bay) + ': ' + Math.max(0, base.free - used) + ' boxes free')
+                    .text((window.confirm as unknown as ConfirmSelf).bayShipLabel(null, bay) + ': ' + Math.max(0, base.free - used) + ' boxes free')
                     .appendTo($pills);
             });
             $capRow.empty().append('<span class="hangar-capacity-label">Docking Bay:</span>').append($pills);
-            (window.confirm as Any).refitBayShipRows(checks, baseFor, otherClass, opts.fighterClaim);
+            (window.confirm as unknown as ConfirmSelf).refitBayShipRows(checks, baseFor, otherClass, opts.fighterClaim);
         }
         function changed() {
             recompute();
@@ -3492,7 +3494,7 @@ return {
         return {
             count: checks.length,
             commit: commit,
-            hasOverflow: function () { return (window.confirm as Any).bayShipSelectionProblem(checks, baseFor, otherClass, opts.fighterClaim); },
+            hasOverflow: function () { return (window.confirm as unknown as ConfirmSelf).bayShipSelectionProblem(checks, baseFor, otherClass, opts.fighterClaim); },
             selectedBayIds: selectedBayIds,
             refit: recompute
         };
@@ -3537,12 +3539,12 @@ return {
                 let over = cls && picked.length + baseFor(bay).used > rate;
                 window.$('<span class="hangar-capacity-pill"></span>')
                     .css('color', over ? '#ff7070' : (picked.length > 0 ? '#ffff80' : '#bdbdbd'))
-                    .text((window.confirm as Any).bayShipLabel(null, bay) + ': '
+                    .text((window.confirm as unknown as ConfirmSelf).bayShipLabel(null, bay) + ': '
                         + (cls ? picked.length + ' of ' + rate + ' ' + cls + ' per turn' : 'none selected'))
                     .appendTo($pills);
             });
             $capRow.empty().append('<span class="hangar-capacity-label">Docking Bay:</span>').append($pills);
-            (window.confirm as Any).refitBayShipRows(checks, baseFor, otherClass, opts.fighterClaim);
+            (window.confirm as unknown as ConfirmSelf).refitBayShipRows(checks, baseFor, otherClass, opts.fighterClaim);
         }
         function changed() {
             recompute();
@@ -3593,7 +3595,7 @@ return {
         return {
             count: checks.length,
             commit: commit,
-            hasOverflow: function () { return (window.confirm as Any).bayShipSelectionProblem(checks, baseFor, otherClass, opts.fighterClaim); },
+            hasOverflow: function () { return (window.confirm as unknown as ConfirmSelf).bayShipSelectionProblem(checks, baseFor, otherClass, opts.fighterClaim); },
             selectedBayIds: selectedBayIds,
             refit: recompute
         };
@@ -3605,7 +3607,7 @@ return {
         let e = window.$('<div class="confirm error multi-value-confirm hangar-confirm hangarLaunch lcvLaunch"><div class="ui"><div class="confirmok"></div><div class="confirmcancel"></div></div></div>');
         window.$('<div class="multi-value-header"></div>').text('Launch ships from ' + carrier.name).prependTo(e);
         let container = window.$('<div class="multi-value-container"></div>').insertAfter(e.find('.multi-value-header'));
-        let section = (window.confirm as Any).appendBayShipLaunchSection(container, carrier);
+        let section = (window.confirm as unknown as ConfirmSelf).appendBayShipLaunchSection(container, carrier);
         if (section.count === 0) {
             window.$('<div class="multi-value-row"><span class="multi-value-label" style="font-style:normal;">No docked ship can launch this turn.</span></div>').appendTo(container);
         }
@@ -3749,12 +3751,12 @@ return {
         if (hangars.length === 0) {
             //No fighter to launch - but a Docking Bay may still hold ships that can (3.14).
             if (typeof window.hasLaunchableBayShip === 'function' && window.hasLaunchableBayShip(ship)) {
-                (window.confirm as Any).bayShipLaunch(ship);
+                (window.confirm as unknown as ConfirmSelf).bayShipLaunch(ship);
             }
             return;
         }
 
-        return (window.confirm as Any).hangarLaunchNoSplit(ship, hangars);
+        return (window.confirm as unknown as ConfirmSelf).hangarLaunchNoSplit(ship, hangars);
     },
 
     // Renders the Stage-21 per-docked-flight launch dialog.
@@ -4242,12 +4244,12 @@ return {
         //Combined view: append any launchable LCV rails below the fighter rows so
         //a carrier with both shows them together. Deferred commit — called from
         //the OK handler below after the fighter launch orders are built.
-        let lcvLaunchSection = (window.confirm as Any).appendLcvLaunchSection(container, ship);
+        let lcvLaunchSection = (window.confirm as unknown as ConfirmSelf).appendLcvLaunchSection(container, ship);
         //And the ships in a Docking Bay (3.14), committed the same deferred way. ONE craft type per
         //bay per turn is kept by greying, both ways (user request 2026-09-11, in place of the OK-time
         //refusal): fighters charging a bay grey its ship rows (fighterClaim), and a ticked ship holds
         //its bay against the fighter rows (refitBayConflicts).
-        bayLaunchSection = (window.confirm as Any).appendBayShipLaunchSection(container, ship, {
+        bayLaunchSection = (window.confirm as unknown as ConfirmSelf).appendBayShipLaunchSection(container, ship, {
             //Fighters using a bay as THIS dialog has them: its launch rows' live charges (the queued
             //launch orders are what OK rewrites), plus any fighter recovery queued elsewhere.
             fighterClaim: function (bay: ShipSystem) {
@@ -4288,7 +4290,7 @@ return {
                 let $row = rd.$input.closest('.multi-value-row');
                 if (!rd.$why) rd.$why = window.$('<span class="multi-value-max bay-row-why"></span>').appendTo($row.find('.multi-value-label').first());
                 let why = 'ships are launching from the Docking Bay this turn';
-                (window.confirm as Any).setDialogRowBlocked($row, rd.$splitChk ? rd.$input.add(rd.$splitChk) : rd.$input, rd.$why,
+                (window.confirm as unknown as ConfirmSelf).setDialogRowBlocked($row, rd.$splitChk ? rd.$input.add(rd.$splitChk) : rd.$input, rd.$why,
                     limit === 0 ? why : null);
                 //Capped rather than closed: still editable, but say why the ceiling dropped.
                 if (limit > 0 && limit < rd.max) rd.$why.text(' - up to ' + limit + ': ' + why);
@@ -4419,7 +4421,7 @@ return {
         // Auto-split chunk (preferred flight size). Defaults to the cap (old behaviour)
         // when not supplied; clamped so it never exceeds the cap.
         chunk = Math.min(cap, Math.max(1, parseInt(chunk, 10) || cap));
-        if (pool <= 0) { (window.confirm as Any).warning("No integrated fighters left in the hangar to launch."); return; }
+        if (pool <= 0) { (window.confirm as unknown as ConfirmSelf).warning("No integrated fighters left in the hangar to launch."); return; }
 
         let e = window.$('<div class="confirm error multi-value-confirm hangar-confirm shadowFighterBomb"><div class="ui"><div class="confirmok"></div><div class="confirmcancel"></div></div></div>');
         window.$('<div class="multi-value-header">Fighter Bomb &mdash; launch from ' + carrier.name + '</div>').prependTo(e);
@@ -4554,12 +4556,12 @@ return {
                 sizes = [total];   // server auto-splits this single total into <=cap flights
             } else {
                 let t = manualTotal();
-                if (t > pool) { (window.confirm as Any).warning("That's more fighters than are available (" + pool + ")."); return; }
+                if (t > pool) { (window.confirm as unknown as ConfirmSelf).warning("That's more fighters than are available (" + pool + ")."); return; }
                 manualInputs.forEach(function (i) {
                     let v = parseInt(i.val(), 10);
                     if (!isNaN(v) && v > 0) sizes.push(Math.min(v, cap));
                 });
-                if (sizes.length === 0) { (window.confirm as Any).warning("Choose at least one fighter to launch."); return; }
+                if (sizes.length === 0) { (window.confirm as unknown as ConfirmSelf).warning("Choose at least one fighter to launch."); return; }
             }
             window.$(".confirm").remove();
             callback({ sizes: sizes });
@@ -4761,7 +4763,7 @@ return {
             // under-allocation (0 allocated is still allowed, to cancel a queued dock).
             if (mustDockWhole && allocated > 0 && allocated < flightCount) {
                 //alert(flight.name + ' regenerates while docked and must dock as a whole flight (' + flightCount + ' craft). Allocate every craft, or clear all to cancel.');
-                (window.confirm as Any).warning(flight.name + ' must dock as a whole flight (' + flightCount + ' craft)');                
+                (window.confirm as unknown as ConfirmSelf).warning(flight.name + ' must dock as a whole flight (' + flightCount + ' craft)');                
                 return;
             }
             replaceDockOrdersForFlight(flight, newOrdersByHangar);
@@ -4951,9 +4953,9 @@ return {
 
         if (eligibleEntries.length === 0) {
             // No fighter flights — but the carrier may still have eligible LCVs.
-            let lcvSectionOnly = (window.confirm as Any).appendLcvRecoverSection(container, carrier);
+            let lcvSectionOnly = (window.confirm as unknown as ConfirmSelf).appendLcvRecoverSection(container, carrier);
             //...or ships its Docking Bay can take (3.14).
-            let baySectionOnly = (window.confirm as Any).appendBayShipRecoverSection(container, carrier);
+            let baySectionOnly = (window.confirm as unknown as ConfirmSelf).appendBayShipRecoverSection(container, carrier);
             if (lcvSectionOnly.count === 0 && baySectionOnly.count === 0) {
                 window.$('<div class="multi-value-row"><span class="multi-value-label" style="font-style:normal;">No friendly flights in this hex are eligible for recovery.</span></div>').appendTo(container);
             }
@@ -5139,13 +5141,13 @@ return {
         //Combined view: append any eligible LCVs below the fighter rows so a
         //carrier with both shows them in one dialog. Deferred commit — the OK
         //handler below calls lcvSection.commit() after the fighter allocation.
-        let lcvSection = (window.confirm as Any).appendLcvRecoverSection(container, carrier);
+        let lcvSection = (window.confirm as unknown as ConfirmSelf).appendLcvRecoverSection(container, carrier);
         //And the ships its Docking Bay can take (3.14), committed the same deferred way. ONE craft
         //type per bay per turn is kept by greying, both ways (user request 2026-09-11, in place of the
         //OK-time refusal): a flight planned into a bay greys its ship rows (fighterClaim), and a
         //ticked ship holds its bay against the flight rows (refitRecoverConflicts).
         shipHeldBays = {};   //bay id -> true while a ship is ticked to dock there (refitRecoverConflicts)
-        baySection = (window.confirm as Any).appendBayShipRecoverSection(container, carrier, {
+        baySection = (window.confirm as unknown as ConfirmSelf).appendBayShipRecoverSection(container, carrier, {
             //Fighters using a bay as THIS dialog has them: its rows' live plans (their queued docks
             //are what OK rewrites), plus fighter launches and other flights' docks queued elsewhere.
             fighterClaim: function (bay: ShipSystem) {
@@ -5197,7 +5199,7 @@ return {
                     $why = window.$('<span class="multi-value-max bay-row-why"></span>').appendTo($row.find('.multi-value-label').first());
                     $row.data('bayWhy', $why);
                 }
-                (window.confirm as Any).setDialogRowBlocked($row, $pick.length ? $check.add($pick) : $check, $why, reason);
+                (window.confirm as unknown as ConfirmSelf).setDialogRowBlocked($row, $pick.length ? $check.add($pick) : $check, $why, reason);
             });
             baySection.refit();
         }
@@ -5610,7 +5612,7 @@ return {
         let choices: Any[] = [];   // { carrier, rail }
         carriers.forEach(function (entry) {
             let carrier = entry.ship;
-            window.DeploymentDock.freeLcvDeployRails(carrier, lcv.id).forEach(function (rail: Any) {
+            window.DeploymentDock.freeLcvDeployRails(carrier, lcv.id).forEach(function (rail) {
                 choices.push({ carrier: carrier, rail: rail });
             });
         });
@@ -5832,7 +5834,7 @@ return {
             let size = parseInt(flight.flightSize || 1, 10);
             let label = flight.name + ' (' + size + ' x ' + flight.shipClass + ')';
             let row = window.$('<div class="multi-value-row"></div>');
-            //margin/vertical-align handled by .deployDockCheck CSS in (window.confirm as Any).css
+            //margin/vertical-align handled by .deployDockCheck CSS in (window.confirm as unknown as ConfirmSelf).css
             let $check = window.$('<input type="checkbox" class="deployDockCheck">');
             if (preExisting) $check.prop('checked', true);
             let $labelSpan = window.$('<span class="multi-value-label"><span class="hangar-craft-name"></span></span>');
@@ -5876,9 +5878,9 @@ return {
         //LCV Rails: fold in an un-dock section for any LCV deploy-docked onto a
         //rail this session (Issue 1 — previously the only way to release a
         //deploy-docked LCV was a page refresh). Unchecking + OK releases it.
-        let lcvDeploySection = (window.confirm as Any).appendLcvDeployDockSection(container, carrier);
+        let lcvDeploySection = (window.confirm as unknown as ConfirmSelf).appendLcvDeployDockSection(container, carrier);
         //And the ships deploy-docked into its Docking Bay (3.14).
-        let bayDeploySection = (window.confirm as Any).appendBayShipDeployDockSection(container, carrier);
+        let bayDeploySection = (window.confirm as unknown as ConfirmSelf).appendBayShipDeployDockSection(container, carrier);
 
         /* ⭐ NOTHING DOCKABLE IS AN ANSWER, NOT A REASON TO VANISH (user report 2026-08-28, game
            4318). This used to `e.remove(); return;` — the dialog was built and then thrown away

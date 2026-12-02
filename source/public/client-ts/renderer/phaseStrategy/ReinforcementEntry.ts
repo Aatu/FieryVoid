@@ -1166,7 +1166,7 @@ export function createReinforcementEntry() {
            ⚠️ Every close path is a bare e.remove(), so "is it still open" is asked of the DOM rather
            than tracked at each of them. */
         _menuRefresh = function () {
-            if (!document.body.contains(e[0])) { _menuRefresh = null; return; }
+            if (!document.body.contains(e[0] as HTMLElement)) { _menuRefresh = null; return; }
             let checked = window.$("input[name='reinforcementOpener']:checked", e);
             render(checked.length > 0 ? checked.val() : null);
         };

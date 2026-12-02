@@ -460,7 +460,7 @@ return {
 	     countedBallistic  a magazine-fed ballistic launcher, or a ballistic weapon keeping a count of rounds (the Expert Ballistic Officer)
 	     gravitics     a gravitic drive or a gravitic weapon (the Expert Graviton Controller) - his B5-settings-only rule is a faction's, so the
 	                   offers' alone */
-	passesNeeds: function passesNeeds(ship: Ship, officer: OfficerDef) {
+	passesNeeds: function passesNeeds(ship: ShipBlueprint, officer: OfficerDef) {
 		if (!officer.needs) return true;
 		let self = this;
 		if (officer.needs === 'capital') return (parseInt(ship.shipSizeClass, 10) || 0) >= 3;
@@ -503,7 +503,7 @@ return {
 	/* A BREACHING POD: a flight whose craft carries Marines and that FV names a breaching pod - the 'Breaching Pods' hangar class, or
 	   "Breaching Pod" in its class name (the Minbari Protectorate's and the Nausicaan pods ride shuttle hangars). Never a superheavy
 	   carrying Marines. ⚠️ MIRROR PAIR with Officers::isBreachingPod (PHP). */
-	isBreachingPod: function isBreachingPod(ship: Ship) {
+	isBreachingPod: function isBreachingPod(ship: ShipBlueprint) {
 		if (!ship || !ship.flight) return false;
 		if (ship.hangarRequired !== 'Breaching Pods' && String(ship.shipClass || '').toLowerCase().indexOf('breaching pod') === -1) return false;
 		let craft = this.firstCraft(ship);
@@ -547,7 +547,7 @@ return {
 	   count (`multi`, Stage 18), that many entries: one in each of its first crafts, held to the row's
 	   limit and the flight's size; then (Stage 27) an officer he `mixesWith` in the crafts after his, and
 	   nobody else. A lobby flight holds a single craft card, so there they share it. */
-	listFor: function listFor(ship: Ship): OfficerEntry[] {
+	listFor: function listFor(ship: ShipBlueprint): OfficerEntry[] {
 		if (!ship) return [];
 		if (Array.isArray(ship.officers)) return ship.officers;
 		if (!Array.isArray(ship.enhancementOptions)) return [];
@@ -576,7 +576,7 @@ return {
 		return list;
 	},
 
-	derivedEntry: function derivedEntry(ship: Ship, id: string, post: ShipSystem) {
+	derivedEntry: function derivedEntry(ship: ShipBlueprint, id: string, post: ShipSystem) {
 		let entry: OfficerEntry = { id: id, post: post.id };
 		if (this.isPostDestroyed(ship, post)) {
 			entry.out = 0; //pre-battle damage: he never serves (Officers::serves)
@@ -586,13 +586,13 @@ return {
 	},
 
 	//a flight's k-th craft (1 = the first), or null when it holds fewer - a lobby flight holds one
-	nthCraft: function nthCraft(ship: Ship, k: number) {
+	nthCraft: function nthCraft(ship: ShipBlueprint, k: number) {
 		let crafts = this.systemsOf(ship).filter(function (s) { return Boolean(s); });
 		return crafts[k - 1] || null;
 	},
 
 	//the limit his bought row carries (the offer's: Officers::maxCount), 1 when it says none
-	rowLimit: function rowLimit(ship: Ship, id: string) {
+	rowLimit: function rowLimit(ship: ShipBlueprint, id: string) {
 		for (let i = 0; i < ship.enhancementOptions.length; i++) {
 			let row = ship.enhancementOptions[i];
 			if (row && row[0] === id) return Math.max(1, parseInt(row[3]!, 10) || 1);
@@ -624,7 +624,7 @@ return {
 	},
 
 	//the bought per-system rows holding a placed officer: [enhID, label, count, limit, total, step, systemid, sysname]
-	placedRows: function placedRows(ship: Ship) {
+	placedRows: function placedRows(ship: ShipBlueprint) {
 		let self = this;
 		let rows = (ship && Array.isArray(ship.systemEnhancements)) ? ship.systemEnhancements : [];
 		return rows.filter(function (row) {
@@ -644,7 +644,7 @@ return {
 
 	/* How many of this placed officer one ship may carry: the 6th slot of his per-system offer, which the
 	   server fills from Officers::placedLimit - so the size caps have no client copy. 1 without an offer. */
-	placedLimit: function placedLimit(ship: Ship, enhID?: string) {
+	placedLimit: function placedLimit(ship: ShipBlueprint, enhID?: string) {
 		let offers = (ship && Array.isArray(ship.systemEnhancementOffers)) ? ship.systemEnhancementOffers : [];
 		for (let i = 0; i < offers.length; i++) {
 			if (itemAt(offers, i)[0] === enhID && itemAt(offers, i)[5] !== undefined) return parseInt(itemAt(offers, i)[5], 10) || 1;
@@ -658,7 +658,7 @@ return {
 	   destroys his weapon refunds him (D11, the row is gone); damage that does not still disables the Matter
 	   expert from the start (anyDamage).
 	   ⚠️ MIRROR PAIR with Officers::pickPlacedPosts / ::keepPlacedRows (PHP). */
-	placedEntries: function placedEntries(ship: Ship, shipLevel?: OfficerEntry[]): OfficerEntry[] {
+	placedEntries: function placedEntries(ship: ShipBlueprint, shipLevel?: OfficerEntry[]): OfficerEntry[] {
 		let rows = this.placedRows(ship);
 		if (!rows.length) return [];
 		let self = this;
@@ -691,7 +691,7 @@ return {
 	},
 
 	//any pre-battle damage on this system - the lobby's only damage (battleDamage's payload, else the system's rows)
-	isPostDamaged: function isPostDamaged(ship: Ship, system: ShipSystem) {
+	isPostDamaged: function isPostDamaged(ship: ShipBlueprint, system: ShipSystem) {
 		if (this.isPostDestroyed(ship, system)) return true;
 		if (window.battleDamage && typeof window.battleDamage.getEntry === 'function') {
 			let entry = window.battleDamage.getEntry(ship, window.battleDamage.KIND_SYSTEM, system.id);
@@ -743,7 +743,7 @@ return {
 
 	/* The buy dialog's half: why a ship-level officer may not be bought because he is already placed in a
 	   weapon (sameAs) - or null. confirm.js refuses the row and shows this in the Officers section. */
-	shipLevelBlock: function shipLevelBlock(ship: Ship, enhID: string) {
+	shipLevelBlock: function shipLevelBlock(ship: ShipBlueprint, enhID: string) {
 		let self = this;
 		let placed = this.REGISTRY.filter(function (o) { return o.placed && o.sameAs === enhID; });
 		for (const officer of placed) {
@@ -798,13 +798,13 @@ return {
 
 	/* His fleet rules on this unit's faction - {max, notWith} off the blueprint's `officerFleet` (Officers::fleetRule, by rulesId) - or null.
 	   The rules are $factionRules' `perFleet` and `notWith` (PHP): no mirror, the blueprint carries them. */
-	fleetRule: function fleetRule(ship: Ship, id: string) {
+	fleetRule: function fleetRule(ship: ShipBlueprint, id: string) {
 		let rules = ship && ship.officerFleet;
 		return (rules && rules[this.rulesId(id)]) || null;
 	},
 
 	//the officers bought on a lobby unit, by rulesId: {rulesId: how many} - its ship-level officer rows and its placed officers' rows
-	boughtOfficers: function boughtOfficers(unit: Ship) {
+	boughtOfficers: function boughtOfficers(unit: Ship | ShipBlueprint) {
 		let self = this;
 		let out: Record<string, number> = {};
 		if (!unit || !Array.isArray(unit.enhancementOptions)) return out;
@@ -821,15 +821,15 @@ return {
 	   officer his `notWith` names already aboard another of the fleet's units of that faction. `fleet`: the units to count (the lobby's slot by
 	   default); the unit itself never counts - it is the one being bought, copied or edited. The buy dialog (shipLevelBlock) and the system
 	   menu (placedBlock) refuse with it; ⚠️ MIRROR PAIR with Officers::sanitiseFleet (PHP), which drops what gets past as the fleet is committed. */
-	fleetBlock: function fleetBlock(ship: Ship, id: string, fleet?: Ship[]) {
+	fleetBlock: function fleetBlock(ship: ShipBlueprint, id: string, fleet?: Ship[]) {
 		let rule = this.fleetRule(ship, id);
 		if (!rule) return null;
 		let self = this;
 		let key = this.rulesId(id);
-		let others = (fleet || this.lobbyFleet()).filter(function (u: Ship) {
+		let others = (fleet || this.lobbyFleet()).filter(function (u: ShipBlueprint) {
 			return u && u !== ship && !(ship.id !== undefined && String(u.id) === String(ship.id)) && u.faction === ship.faction;
 		});
-		let name = function (u: Ship) { return u.name || u.shipClass || u.phpclass; };
+		let name = function (u: ShipBlueprint) { return u.name || u.shipClass || u.phpclass; };
 		let held: string[] = [];
 		let clash: Any = null; // Any: {unit, id}, assigned inside the callback below (narrowing cannot follow it)
 		others.forEach(function (u) {
@@ -2262,7 +2262,7 @@ u.name || u.shipClass || u.phpclass);
 	},
 
 	//has this hull ordnance for its magazine - an ammunition offer in its blueprint? ⚠️ MIRROR PAIR with Officers::hasMagazineOrdnance (PHP)
-	hasMagazineOrdnance: function hasMagazineOrdnance(ship: Ship) {
+	hasMagazineOrdnance: function hasMagazineOrdnance(ship: ShipBlueprint) {
 		return (ship && Array.isArray(ship.enhancementOptions) ? ship.enhancementOptions : []).some(function (row) {
 			return row && typeof row[0] === 'string' && /^(AMMO_|MINE_|SHELL_)/.test(row[0]);
 		});
@@ -2785,7 +2785,7 @@ u.name || u.shipClass || u.phpclass);
 	},
 
 	//the selected slot's units in the lobby's fleet list (gamedata.ships has holes - the fleet list deletes rows)
-	lobbyFleet: function lobbyFleet() {
+	lobbyFleet: function lobbyFleet(): ShipBlueprint[] { // lobby units (blueprints and copies)
 		if (!window.gamedata || !window.gamedata.ships || !window.gamedata.selectedSlot) return [];
 		let slot = String(window.gamedata.selectedSlot);
 		return Object.values(window.gamedata.ships)
@@ -2793,7 +2793,7 @@ u.name || u.shipClass || u.phpclass);
 	},
 
 	//is an Expert Evangelist bought on this unit - at its C&C, or in a system (his twin)?
-	hasEvangelist: function hasEvangelist(ship: Ship) {
+	hasEvangelist: function hasEvangelist(ship: ShipBlueprint) {
 		if (!ship || ship.flight || !Array.isArray(ship.enhancementOptions)) return false;
 		let self = this;
 		return this.boughtCount(ship, 'OFF_EVAN') > 0 || this.placedRows(ship).some(function (row) { return self.isFleetPriced(row[0]); });
@@ -2807,7 +2807,7 @@ u.name || u.shipClass || u.phpclass);
 	},
 
 	//what his rows cost this unit now: the bought ship-level row (count x price) and the bought twin rows' totals
-	evangelistPaid: function evangelistPaid(ship: Ship) {
+	evangelistPaid: function evangelistPaid(ship: ShipBlueprint) {
 		let self = this;
 		let paid = 0;
 		(Array.isArray(ship.enhancementOptions) ? ship.enhancementOptions : []).forEach(function (row) {
@@ -2834,7 +2834,7 @@ u.name || u.shipClass || u.phpclass);
 	   it, so a lobby Move stays free) and his bought rows', moving pointCostEnh / pointCostSysEnh and pointCost by the difference - the lobby's
 	   invariant pointCost = hull + pointCostEnh + pointCostEnh2 + pointCostSysEnh (setShipLevelRow's). true when a BOUGHT row's points moved.
 	   `family` (Stage 34): whose rows - OFF_EVAN (default, his twin's with them) or OFF_WLEAD, each priced by his own rule. */
-	setEvangelistPrice: function setEvangelistPrice(ship: Ship, price: number, family?: Any) {
+	setEvangelistPrice: function setEvangelistPrice(ship: ShipBlueprint, price: number, family?: Any) {
 		if (!ship) return false;
 		family = family || 'OFF_EVAN';
 		let self = this;
@@ -2891,7 +2891,7 @@ u.name || u.shipClass || u.phpclass);
 	   with this unit in the fleet - in an Unlimited slot its bare hull counted in; repriceFleet adds whatever else the purchase brings once it
 	   lands. A unit already in the fleet (an edit) holds the fleet's price already. ⚠️ The unit priced here is not the one bought:
 	   gamedata.doBuyShip / doCopyShip build a FRESH clone and carry the price the dialog charged onto its row (game 4517). */
-	priceBlueprint: function priceBlueprint(ship: Ship) {
+	priceBlueprint: function priceBlueprint(ship: ShipBlueprint) {
 		if (!ship || ship.flight || this.lobbyFleet().indexOf(ship) !== -1) return;
 		//a copy's points already hold his price (evangelistPaid - 0 on a store blueprint): taken off, as evangelistPrice takes it off every fleet unit
 		if (this.shipLevelRow(ship, 'OFF_EVAN') !== null) this.setEvangelistPrice(ship, this.evangelistPrice((parseFloat(ship.pointCost) || 0) - this.evangelistPaid(ship)));
@@ -2931,7 +2931,7 @@ u.name || u.shipClass || u.phpclass);
 	WARLEADER_ABILITIES: ['taunt', 'anticipate', 'wrath', 'glory'] as string[], //"only one on any turn". ⚠️ MIRROR of Officers::$warLeaderAbilities (PHP)
 
 	//a unit's hull points in the lobby: its row's points less every bought enhancement bucket (the lobby's pointCost invariant), for every unit it stands for
-	unitHullCost: function unitHullCost(unit: Ship) {
+	unitHullCost: function unitHullCost(unit: ShipBlueprint) {
 		if (!unit) return 0;
 		let hull = (parseFloat(unit.pointCost) || 0) - (parseFloat(unit.pointCostEnh) || 0) - (parseFloat(unit.pointCostEnh2) || 0)
 			- (parseFloat(unit.pointCostSysEnh) || 0);
@@ -2943,7 +2943,7 @@ u.name || u.shipClass || u.phpclass);
 	   too), or in an Unlimited slot of the fleet's HULL costs ("base cost" - refits, ammunition and officers left out, so his own price never feeds
 	   itself), plus 25% of this ship's hull, 50% more outside the Narn Regime, rounded up ONCE. `extra`: a store blueprint's hull, counted into an
 	   Unlimited fleet before it is bought (priceBlueprint). ⚠️ MIRROR PAIR with Officers::warLeaderPrice (PHP). */
-	warLeaderPrice: function warLeaderPrice(ship: Ship, extra?: number) {
+	warLeaderPrice: function warLeaderPrice(ship: ShipBlueprint, extra?: number) {
 		let max = this.fleetMaxPoints();
 		let self = this;
 		let fleet = max;
@@ -3340,7 +3340,7 @@ u.name || u.shipClass || u.phpclass);
 	},
 
 	//`needs` shuntGuns: a gun to shunt and no heavy weapon, on the flight's first craft. ⚠️ MIRROR PAIR with Officers::hasShuntGuns (PHP)
-	hasShuntGuns: function hasShuntGuns(ship: Ship) {
+	hasShuntGuns: function hasShuntGuns(ship: ShipBlueprint) {
 		let craft = (ship && ship.flight) ? this.firstCraft(ship) : null;
 		if (!craft) return false;
 		let self = this;
@@ -3714,7 +3714,7 @@ u.name || u.shipClass || u.phpclass);
 	/* The buy dialog's price note for a fighter officer's row: "29pts per 6 craft", "40pts per 6 craft + 6pts
 	   per craft"; a single superheavy's is just its price; "57pts each per 6 craft, one per craft" for an
 	   officer bought as a count (Stage 18). null for anything else. */
-	priceNote: function priceNote(ship: Ship, enhancement: Any) {
+	priceNote: function priceNote(ship: ShipBlueprint, enhancement: Any) {
 		//Stage 38: an officer another one grants (`grants` - the Expert Gambler's free expert) is never bought at a price
 		let grant = this.grantOf(ship, enhancement[0]);
 		if (grant) return 'free, only with the ' + this.label(grant.grantor, ship) + ' (' + (grant.group.count === 1 ? 'one' : grant.group.count) + ' of '
