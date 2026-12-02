@@ -143,7 +143,11 @@ export function world(log: unknown[], state: State, ships: Any[], ext_: Extensio
         IdleAnimationStrategy: make('IdleAnimationStrategy'), ReplayAnimationStrategy: make('ReplayAnimationStrategy'), Ship: make('Ship'),
         ReplayUI: new Proxy(function () { /* class */ }, { construct: (_t, args) => { log.push(['new', 'ReplayUI', summarise(args)]); const ui: Any = ext('replayUI', { activate: () => { log.push(['replayUI.activate']); return ui; } }); return ui; } }),
         UIManager: new Proxy(function () { /* class */ }, { construct: (_t, args) => { log.push(['new', 'UIManager', summarise(args)]); return ext('uiManager', { canShowSystemInfoMenu: () => true }); } }),
-        ShipTooltip: new Proxy(function () { /* class */ }, { construct: (_t, args) => { log.push(['new', 'ShipTooltip', summarise(args)]); return tooltip(...args); } }),
+        // applyScale (upstream 2026-12-02): onZoomEvent resizes the card before anything else runs.
+        ShipTooltip: new Proxy(function () { /* class */ }, {
+            construct: (_t, args) => { log.push(['new', 'ShipTooltip', summarise(args)]); return tooltip(...args); },
+            get: (t, key) => key === 'applyScale' ? (...args: unknown[]) => { log.push(['ShipTooltip.applyScale', summarise(args)]); } : (t as Any)[key]
+        }),
         SelectFromShips: new Proxy(function () { /* class */ }, { construct: (_t, args) => { log.push(['new', 'SelectFromShips', summarise(args)]); return ext('picker', { destroyed: false }); } }),
         matchMedia: make('matchMedia'),
         confirm: make('confirm')
@@ -159,7 +163,7 @@ export function payloads(ships: Any[]) {
         type: 'BDEW', active: true, structure: { id: 41, name: 'structure', location: 1 }, showInfo: true, near: [2], size: 2, color: 'red', opacity: 0.5, dock: null,
         movement: ships[0].movement[0], totalRequired: 3, remainginRequired: 1, craft: null };
     const p2 = { ...p1, ship: ships[1], hex: { q: 5, r: 5 }, system: ships[1].systems[0], up: true, button: 2, near: [1, 2, 3], shipId: 9, active: false,
-        select: false, toggle: true, type: 'MDEW', showInfo: false, weapons: [], shooter: ships[1], target: ships[0] };
+        select: false, toggle: true, type: 'MDEW', showInfo: false, weapons: [], shooter: ships[1], target: ships[0], zoom: 2.25 };
     const p3 = { ...p1, ship: ships[5], near: [], button: undefined, system: { id: 99, name: 'Plain', ballistic: false }, shipId: 1, select: true, type: 'BDEW', active: false };
     // Exactly two units under the click (the pending-dock one is filtered out), no button, an own ship
     // hovered with hex weapons selected, a split-shot system.

@@ -325,7 +325,7 @@ const STEPS: Step[] = [
     }
 ];
 
-interface World { w: number; h: number; dpr: unknown; zoomSupport: 'yes' | 'no' | 'absent' | 'nosupports'; touch: unknown; shift: boolean; relay: boolean; innerW: number; innerH: number }
+interface World { w: number; h: number; dpr: unknown; zoomSupport: 'yes' | 'no' | 'absent' | 'nosupports'; touch: unknown; shift: boolean; relay: boolean; innerW: number; innerH: number; cardSize?: unknown }
 
 function globalsFor(tools: WorldTools, world: World): Record<string, unknown> {
     const css = world.zoomSupport === 'absent' ? undefined
@@ -338,7 +338,10 @@ function globalsFor(tools: WorldTools, world: World): Record<string, unknown> {
         innerHeight: world.innerH,
         lastTouchActiveTime: world.touch,
         getComputedStyle: (el: Element) => (el.hasAttribute('data-body') ? { paddingTop: '8px', paddingBottom: '9px' } : { paddingTop: '0px', paddingBottom: '0px' }),
-        uiEvents: world.relay ? { relay: tools.spy('uiEvents.relay') } : undefined
+        uiEvents: world.relay ? { relay: tools.spy('uiEvents.relay') } : undefined,
+        //The OPTIONS tab's "System tooltip size" (upstream 2026-12-02): absent, a number, junk, or a throwing get.
+        gameOptions: world.cardSize === undefined ? undefined
+            : { get: (key: string) => { if (world.cardSize === 'throw') throw new Error('no ' + key); return key === 'systemCardSize' ? world.cardSize : true; } }
     };
 }
 
@@ -362,6 +365,7 @@ function scenario(seed: number) {
     const second = fixture(R, world.w || world.innerW, world.h || world.innerH);
     if (sameSubject) second.subject = first.subject;
     const touchAfter = R.pick([undefined, NOW - 100, NOW - 9000]);
+    world.cardSize = R.pick([undefined, undefined, 100, 80, 115, 150, 0, 'abc', '120', 'throw']);
     const steps: Step[] = [probe];
     for (let i = 0, n = R.int(2, 7); i < n; i++) steps.push(R.pick(STEPS), probe);
     return {

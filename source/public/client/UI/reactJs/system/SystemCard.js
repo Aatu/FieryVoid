@@ -53,7 +53,17 @@ const CARD_MIN_WIDTH = 198;
    down to a 0.75 floor); now every screen gets that floor. 0.75 puts body text at 9px - the legibility floor. */
 const CARD_ZOOM = 0.75;
 const zoomWorks = () => typeof CSS !== "undefined" && Boolean(CSS.supports) && CSS.supports("zoom", "0.5");
-const cardZoom = () => zoomWorks() ? CARD_ZOOM : 1;
+/* x the OPTIONS tab's "System tooltip size" (gameOptions.js systemCardSize, 2026-12-02): 100% = CARD_ZOOM. Without
+   gameOptions (the lobby, a harness) the standing size. */
+const playerScale = () => {
+    try {
+        const percent = window.gameOptions ? Number(window.gameOptions.get("systemCardSize")) : 100;
+        return percent > 0 ? percent / 100 : 1;
+    } catch (e) {
+        return 1;
+    }
+};
+const cardZoom = () => zoomWorks() ? Math.round(CARD_ZOOM * playerScale() * 1000) / 1000 : 1;
 const WIDE_LEFT = 284;       //the numbers pane when the card opens wide
 const WIDE_COLUMN = 296;     //one rules column when the card opens wide
 const WIDE_GAP = 18;

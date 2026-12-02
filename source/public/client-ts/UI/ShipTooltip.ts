@@ -90,6 +90,7 @@ export interface ShipTooltipConstructor {
     buildModel(ship: Ship, selectedShip: Ship): Any; // exposed for a node harness
     EDF_PURPLE: string;
     applyTranslucency(on?: boolean): void;
+    applyScale(mapZoom?: number): void;
 }
 
 export function createShipTooltip(): ShipTooltipConstructor {
@@ -153,6 +154,49 @@ export function createShipTooltip(): ShipTooltipConstructor {
         }
     }
 
+    /* THE CARD'S SIZE (user, 2026-12-02: "a bit too large when I zoom out"). shipTooltip.css draws
+       the card at --tt-zoom = its screen-size step (1 / 0.85 / 0.75) x --tt-scale, and --tt-scale
+       is written here, ONCE, on <html> - so every card, the hex picker's sheet (which narrows to
+       the card) and a card not built yet all read the same number. It is two things multiplied:
+         - the map zoom: full size at the opening zoom (1) and anything closer in, then shrinking
+           on a log curve - every wheel notch out is x1.5 - down to MAP_SHRINK_FLOOR at the
+           farthest zoom-out (webglScene ZOOM_MAX, 7). Notches: 1.5 -> 96%, 2.25 -> 92%,
+           3.4 -> 87.5%, 5 -> 83%, 7 -> 80%;
+         - the player's own size, the OPTIONS tab's "Ship tooltip size" slider (gameOptions.ts).
+       Rounded to 1%, and written only when it changes: a zoom animates over many frames and a
+       custom property on <html> restyles the page. */
+    const MAP_SHRINK_FLOOR = 0.8;
+    const MAP_ZOOM_MAX = 7;
+    let appliedScale: number | null = null;
+
+    function mapZoomFactor(zoom: number): number {
+        if (!(zoom > 1)) return 1;
+        const t = Math.min(1, Math.log(zoom) / Math.log(MAP_ZOOM_MAX));
+        return 1 - (1 - MAP_SHRINK_FLOOR) * t;
+    }
+
+    function playerScale(): number {
+        try {
+            const percent = window.gameOptions ? Number(window.gameOptions.get('shipTooltipSize')) : 100;
+            return percent > 0 ? percent / 100 : 1;
+        } catch (e) {
+            return 1;
+        }
+    }
+
+    function applyScale(mapZoom?: unknown): void {
+        let zoom: number;
+        if (typeof mapZoom !== 'number') {
+            zoom = window.webglScene && typeof window.webglScene.zoom === 'number' ? window.webglScene.zoom : 1;
+        } else {
+            zoom = mapZoom;
+        }
+        const scale = Math.round(playerScale() * mapZoomFactor(zoom) * 100) / 100;
+        if (scale === appliedScale) return;
+        appliedScale = scale;
+        document.documentElement.style.setProperty('--tt-scale', String(scale));
+    }
+
     /* Round 12 (user, 2026-11-16): what is folded away - the ORDERS panel beside the card (`side`),
        the Movement section (`move`), your own unit's EW section (`ew`) and - round 13 - its Fire
        orders (`fire`). Every phase STARTS from its defaults: the panel IN (round 13, user 2026-11-16:
@@ -174,6 +218,7 @@ export function createShipTooltip(): ShipTooltipConstructor {
     }
 
     const ShipTooltip = function ShipTooltip(this: ShipTooltip, selectedShip: Ship, ships: Ship | Ship[], position: Offset | Point, showTargeting: boolean, menu?: ShipTooltipMenu | null, hexagon?: Offset, ballisticsMenu?: ShipTooltipBallisticsMenu, options?: ShipTooltipOptions) {
+        applyScale(); //the first card of the page, before any map zoom has fired
         this.element = window.jQuery(HTML);
         this.ships = ([] as Ship[]).concat(ships);
         this.ships.sort(window.shipManager.hasBetterInitive as unknown as (a: Ship, b: Ship) => number); //so they're displayed in Ini order // TYPE-ODDITY: a boolean comparator (true/false -> 1/0, never negative); see TYPESCRIPT_CLIENT_REFACTOR.md
@@ -1452,18 +1497,15 @@ export function createShipTooltip(): ShipTooltipConstructor {
             //Round 5 (user, 2026-11-10): Thrust and Speed swapped - Thrust + Ini, then Speed + Accel.
             //Round 6 (user, 2026-11-12): the Ini base / mod pair is the FIRST row (it was the footer's,
             //then chips in a MOVEMENT heading - the heading is gone), Ini mod above the Initiative it adds to.
+            //Upstream 2026-12-02: Speed + Accel first, then Thrust + Initiative; the Ini base / mod pair
+            //moved to the END of the section.
             let spec: Any[] = [];
-            if (ini) {
-                spec.push({ label: 'Ini Base', value: signed(ini.base), title: 'Initiative base ' + ini.base },
-                    { label: 'Ini Mod', value: signed(ini.mod), crit: !!critHit.ini,
-                        title: 'Initiative modifier ' + ini.mod + (critHit.ini ? ' - includes critical effects' : '') });
-            }
             spec.push(
+                { label: 'Speed', value: movement.speed },
+                { label: 'Accel', value: movement.accel, title: 'Acceleration cost' },
                 { label: 'Thrust', value: movement.thrustLeft + '/' + movement.thrustFull, crit: !!critHit.thrust,
                     title: 'Thrust remaining / full' + (critHit.thrust ? ' - reduced by a critical' : '') },
                 { label: 'Initiative', value: iniValue, title: (ini && ini.order) ? 'Initiative ' + ini.total + ', order ' + ini.order : 'No initiative order' },
-                { label: 'Speed', value: movement.speed },
-                { label: 'Accel', value: movement.accel, title: 'Acceleration cost' },
                 //User 2026-11-19: each led by its base rate in dim brackets - `(0.66) 4`.
                 { label: 'Turn Cost', value: movement.turnCost, base: movement.turnRate, title: 'Turn cost ' + movement.turnCost + ' (rate ' + movement.turnRate + ')' },
                 { label: 'Turn Delay', value: movement.turnDelay, base: movement.turnDelayRate, title: 'Turn delay ' + movement.turnDelay + ' (rate ' + movement.turnDelayRate + ')' },
@@ -1472,6 +1514,12 @@ export function createShipTooltip(): ShipTooltipConstructor {
             spec.push(ship.flight
                 ? { label: 'Combat Pivot', value: movement.combatPivot, title: 'Combat pivot cost' }
                 : { label: 'Roll', value: movement.roll, title: 'Roll cost' });
+
+            if (ini) {
+                spec.push({ label: 'Ini Base', value: signed(ini.base), title: 'Initiative base ' + ini.base },
+                    { label: 'Ini Mod', value: signed(ini.mod), crit: !!critHit.ini,
+                        title: 'Initiative modifier ' + ini.mod + (critHit.ini ? ' - includes critical effects' : '') });
+            }
             //No heading (round 6, user 2026-11-12) - the rows say what they are. Round 12 (user,
             //2026-11-16): the section FOLDS (folded by default in the Firing phase), and a folded
             //section needs something to say what it is and to open it again - so the heading is
@@ -2388,6 +2436,10 @@ export function createShipTooltip(): ShipTooltipConstructor {
     // For node harnesses (plan §7): the model alone, no DOM.
     ShipTooltip.buildModel = buildModel;
     ShipTooltip.EDF_PURPLE = EDF_PURPLE;
+
+    //The card's size (see applyScale): PhaseStrategy.onZoomEvent passes the new map zoom, the
+    //OPTIONS tab's slider calls it bare (the current zoom is read from webglScene).
+    ShipTooltip.applyScale = applyScale;
 
     //The OPTIONS tab's switch, for the cards already open (gameOptions.js applyShipTooltipOpacity).
     ShipTooltip.applyTranslucency = function (on?: boolean) {

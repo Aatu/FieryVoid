@@ -875,6 +875,11 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     };
 
     PhaseStrategy.prototype.onZoomEvent = function (this: PhaseStrategy, payload: ZoomPayload) {
+        //The ship card shrinks a little as the map zooms out (ShipTooltip applyScale). FIRST, so
+        //repositionTooltip and the hex picker below measure the card at its new size.
+        if (window.ShipTooltip && window.ShipTooltip.applyScale && payload) {
+            window.ShipTooltip.applyScale(payload.zoom);
+        }
         this.onZoomCallbacks = this.onZoomCallbacks.filter(function (callback: Any) {
             return callback(payload);
         });

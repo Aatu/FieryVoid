@@ -21,13 +21,31 @@
    state (the page uses one instance; tests use fresh ones). Calls back into the module go
    through window.gameOptions, as the legacy code's bare `gameOptions` did. */
 
-interface GameOption {
+interface CheckboxOption {
     key: string;
+    type?: undefined;
     label: string;
     title: string;
     def: boolean;
     onChange?: (value: boolean) => void;
 }
+
+/* `type: "range"` rows (a slider, upstream 2026-12-02) carry min / max / step and keep a NUMBER. */
+interface RangeOption {
+    key: string;
+    type: "range";
+    label: string;
+    title: string;
+    min: number;
+    max: number;
+    step: number;
+    def: number;
+    onChange?: (value: number) => void;
+}
+
+type GameOption = CheckboxOption | RangeOption;
+
+type OptionValue = boolean | number;
 
 export function createGameOptions() {
 
@@ -36,7 +54,7 @@ export function createGameOptions() {
     /* ⚠️ THE RENDER IS DEFERRED, THE READ IS NOT. Icons are built inside webglScene.init,
        and a badge can be asked about before jQuery's ready callback has drawn a single
        row - so the values load lazily on the first get() rather than at render time. */
-    let values: Record<string, boolean> | null = null;
+    let values: Record<string, OptionValue> | null = null;
 
     const OPTIONS: GameOption[] = [
         {
@@ -60,6 +78,35 @@ export function createGameOptions() {
             def: false,
             onChange: applyMapBackground
         },
+        /* A SLIDER, not a checkbox (user, 2026-12-02: "a manual toggle field so I can adjust
+           further"). `type: "range"` rows carry min / max / step and keep a NUMBER; the card's
+           size is this percentage x the screen-size step x the map-zoom shrink (ShipTooltip
+           applyScale). */
+        {
+            key: "shipTooltipSize",
+            type: "range",
+            label: "Ship tooltip size",
+            title: "Size of the ship tooltip card. 100% is the normal size; the card still shrinks a little as the map zooms out",
+            min: 60,
+            max: 130,
+            step: 5,
+            def: 100,
+            onChange: applyShipTooltipSize
+        },
+        /* The system card's slider (user, 2026-12-02), under the ship card's. 100% is the card's
+           standing 0.75 zoom (SystemCard CARD_ZOOM, where its body text is already 9px - so the
+           floor is 80% here, not 60%). Read at every layout(), so the next card shown takes it;
+           there is no card open while the player is on the Options tab, so no onChange. */
+        {
+            key: "systemCardSize",
+            type: "range",
+            label: "System tooltip size",
+            title: "Size of the system tooltip card (hovering a system in a ship window). 100% is the normal size",
+            min: 80,
+            max: 150,
+            step: 5,
+            def: 100
+        },
         /*{
             key: "translucentShipTooltips",
             label: "See-through ship tooltips (90% opacity)",
@@ -77,7 +124,7 @@ export function createGameOptions() {
     }
 
     function load(): void {
-        const loaded: Record<string, boolean> = {};
+        const loaded: Record<string, OptionValue> = {};
         values = loaded;
         for (let i = 0; i < OPTIONS.length; i++) {
             loaded[OPTIONS[i]!.key] = OPTIONS[i]!.def;
@@ -88,11 +135,29 @@ export function createGameOptions() {
             if (!raw) return;
             const saved = JSON.parse(raw);
             for (const k in loaded) {
-                //Only a real boolean overrides the default: a key written by an older
-                //version, or one that has since been retired, must not turn into `false`.
-                if (typeof saved[k] === "boolean") loaded[k] = saved[k];
+                //Only a value of the option's own kind overrides the default: a key written by
+                //an older version, or one that has since been retired, must not turn into `false`.
+                const option = byKey(k);
+                if (isRange(option)) {
+                    if (typeof saved[k] === "number" && isFinite(saved[k])) loaded[k] = toRangeValue(option, saved[k]);
+                } else if (typeof saved[k] === "boolean") {
+                    loaded[k] = saved[k];
+                }
             }
         } catch { /* defaults stand */ }
+    }
+
+    function isRange(option: GameOption | null): option is RangeOption {
+        return !!option && option.type === "range";
+    }
+
+    //Clamped to the slider's ends and snapped to its step, so a hand-edited or out-of-date
+    //stored number can never size the card to something the slider cannot show.
+    function toRangeValue(option: RangeOption, value: unknown): number {
+        let n = Number(value);
+        if (!isFinite(n)) return option.def;
+        n = Math.min(Math.max(n, option.min), option.max);
+        return option.min + Math.round((n - option.min) / option.step) * option.step;
     }
 
     function save(): void {
@@ -146,6 +211,18 @@ export function createGameOptions() {
         window.dispatchEvent(new CustomEvent("BackgroundPreferenceChanged", { detail: { off: value } }));
     }
 
+    /* Resizes every card at once (one CSS variable on <html>), then re-anchors the open card and
+       the hex picker it may be docked to, as a map zoom would - their size just changed. */
+    function applyShipTooltipSize(): void {
+        if (!window.ShipTooltip || typeof window.ShipTooltip.applyScale !== "function") return;
+        window.ShipTooltip.applyScale();
+
+        const director = window.webglScene && window.webglScene.phaseDirector;
+        const strategy = director && director.phaseStrategy;
+        if (strategy && typeof strategy.repositionTooltip === "function") strategy.repositionTooltip();
+        if (strategy && typeof strategy.repositionSelectFromShips === "function") strategy.repositionSelectFromShips();
+    }
+
     /* A card reads this as it is built (ShipTooltip's constructor); this repaints the ones
        already open - the pinned card the player is looking at while they flip the box.
        Unused while its option above is commented out; kept with it. */
@@ -164,7 +241,7 @@ export function createGameOptions() {
         //Reading an unregistered key is a coding error, not a missing preference: answering
         //`undefined` would silently read as "off" at the call site and switch a feature off
         //for everybody. The registered default is the only honest answer.
-        get: function get(key: string): boolean {
+        get: function get(key: string): OptionValue {
             if (values === null) load();
             if (!(key in values!)) {
                 throw new Error("Unrecognized game option '" + key + "'");
@@ -177,6 +254,15 @@ export function createGameOptions() {
             const option = byKey(key);
             if (!option) {
                 throw new Error("Unrecognized game option '" + key + "'");
+            }
+
+            if (isRange(option)) {
+                const num = toRangeValue(option, value);
+                if (values![key] === num) return;
+                values![key] = num;
+                save();
+                if (option.onChange) option.onChange(num);
+                return;
             }
 
             const bool = !!value;
@@ -199,6 +285,18 @@ export function createGameOptions() {
             let html = "";
             for (let i = 0; i < OPTIONS.length; i++) {
                 const option = OPTIONS[i]!;
+                if (isRange(option)) {
+                    //Label first, then the slider and its live readout - a slider is read left
+                    //to right, where a checkbox leads its own label.
+                    html += "<label class='fv-opt-row fv-opt-row--range' title='" + option.title + "'>"
+                        + "<span class='fv-opt-label'>" + option.label + "</span>"
+                        + "<input type='range' class='fv-opt-range' data-option='" + option.key + "'"
+                        + " min='" + option.min + "' max='" + option.max + "' step='" + option.step + "'"
+                        + " value='" + values![option.key] + "'>"
+                        + "<output class='fv-opt-value'>" + values![option.key] + "%</output>"
+                        + "</label>";
+                    continue;
+                }
                 html += "<label class='fv-opt-row' title='" + option.title + "'>"
                     + "<input type='checkbox' class='fv-opt-check' data-option='" + option.key + "'"
                     + (values![option.key] ? " checked" : "") + ">"
@@ -212,6 +310,13 @@ export function createGameOptions() {
                 list.attr("data-fv-bound", "1");
                 list.on("change", ".fv-opt-check", function (this: HTMLInputElement) {
                     window.gameOptions.set(String($(this).data("option")), this.checked);
+                });
+                //"input", not "change": the card resizes WHILE the thumb is dragged, so the
+                //player sees the size they are choosing.
+                list.on("input", ".fv-opt-range", function (this: HTMLInputElement) {
+                    const key = String($(this).data("option"));
+                    window.gameOptions.set(key, this.value);
+                    $(this).siblings(".fv-opt-value").text(window.gameOptions.get(key) + "%");
                 });
             }
         }

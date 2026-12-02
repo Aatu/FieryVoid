@@ -34,6 +34,7 @@ const VIEWPORTS: [number, number][] = [[1600, 900], [1024, 768], [700, 900], [12
 
 function drive(world: World, fx: Fixture, spec: Spec, C: Collaborators, env: Env) {
     const R = createRandom(spec.seed * 7 + 3);
+    document.documentElement.style.removeProperty('--tt-scale'); // each world's applyScale starts from nothing written
     const tags = new WeakMap<object, string>();
     let tagN = 0;
     const tag = (o: Any, t: string) => { if (o && typeof o === 'object') tags.set(o, `${t}${++tagN}`); return o; };
@@ -400,6 +401,11 @@ function drive(world: World, fx: Fixture, spec: Spec, C: Collaborators, env: Env
         }
     }
     for (const t of tips) record(['teardown'], () => t.destroy());
+    // The card's size (upstream 2026-12-02): the map-zoom shrink x the player's slider, written on <html>.
+    // A fixed sweep after the random rounds, so it does not shift their draws.
+    for (const zoom of [undefined, 0.5, 1, 1.5, 2.25, 3.4, 5, 7, 12, 'x', 2.25] as Any[]) {
+        record(['applyScale', zoom], () => { world.ST.applyScale(zoom); return document.documentElement.style.getPropertyValue('--tt-scale'); });
+    }
     record(['statics'], () => ({ lastReadError: world.ST.lastReadError, EDF: world.ST.EDF_PURPLE }));
 }
 

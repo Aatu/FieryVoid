@@ -4,7 +4,7 @@ class federationHeavyCruiser extends BaseShip{
     function __construct($id, $userid, $name,  $slot){
         parent::__construct($id, $userid, $name,  $slot);
          
-	$this->pointCost = 850;
+	$this->pointCost = 775;
 	$this->faction = "Terran Federation";
         $this->phpclass = "federationHeavyCruiser";
         $this->imagePath = "img/ships/federationHeavyCruiser.png";

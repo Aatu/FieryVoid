@@ -1659,6 +1659,28 @@ only screen and (max-height: 500px) and (orientation: landscape) {
     min-width: 0;
 }
 
+/* A slider row (gameOptions.js `type: "range"`, the Ship tooltip size): label, slider, then the
+   value it is set to. Same native-control rule as the checkbox: accent-color only. */
+.fv-opt-row--range {
+    cursor: default;
+}
+
+.fv-opt-range {
+    accent-color: var(--fv-accent);
+    width: 120px;
+    margin: 0 0 0 auto;
+    flex: 0 0 auto;
+    cursor: pointer;
+}
+
+.fv-opt-value {
+    flex: 0 0 auto;
+    min-width: 4ch;
+    text-align: right;
+    font-family: var(--fv-mono);
+    color: var(--fv-text-dim);
+}
+
 /* The section heading that separates Save Fleet from the switches above it. Chrome caps,
    the same micro-label scale the rest of the panel uses for a thing that names a group
    rather than saying something. */

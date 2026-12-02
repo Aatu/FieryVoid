@@ -183,12 +183,15 @@ describe('gameOptions', () => {
     const PREF_KEY = 'fv.gameOptions.v1';
 
     /** One world's gameOptions plus everything it can touch, all recorded into `log`. */
-    function setUp(world: 'legacy' | 'ts', log: unknown[]) {
+    function setUp(world: 'legacy' | 'ts', log: unknown[], withTooltip = true) {
         const webglScene = {
-            phaseDirector: { phaseStrategy: { refreshNotMovedMarkers: () => log.push('refreshNotMovedMarkers') } },
+            phaseDirector: { phaseStrategy: { refreshNotMovedMarkers: () => log.push('refreshNotMovedMarkers'),
+                repositionTooltip: () => log.push('repositionTooltip'), repositionSelectFromShips: () => log.push('repositionSelectFromShips') } },
             requestRender: () => log.push('requestRender')
         };
         const gamedata = { playAudio: 'unset' };
+        // The "Ship tooltip size" slider's onChange (upstream 2026-12-02) resizes the cards through it.
+        const ShipTooltip = withTooltip ? { applyScale: (...a: unknown[]) => log.push(['applyScale', a.length]) } : undefined;
         const readyHandlers: Array<() => void> = [];
         // jQuery, except that ready handlers are captured so the test decides when they run.
         const jq = function (this: unknown, ...args: unknown[]) {
@@ -197,7 +200,7 @@ describe('gameOptions', () => {
         };
         if (world === 'legacy') {
             const w = createLegacyWorld(['client/gameOptions.js'], {
-                jQuery: jq, $: jq, localStorage, webglScene, gamedata,
+                jQuery: jq, $: jq, localStorage, webglScene, gamedata, ShipTooltip,
                 CustomEvent: window.CustomEvent,
                 dispatchEvent: (e: CustomEvent) => { log.push(['event', e.type, toPlain(e.detail)]); return true; }
             });
@@ -207,6 +210,7 @@ describe('gameOptions', () => {
         window.gameOptions = options;
         window.webglScene = webglScene as unknown as Window['webglScene'];
         window.gamedata = gamedata as unknown as Window['gamedata'];
+        window.ShipTooltip = ShipTooltip as unknown as Window['ShipTooltip'];
         vi.spyOn(window, 'dispatchEvent').mockImplementation(((e: CustomEvent) => { log.push(['event', e.type, toPlain(e.detail)]); return true; }) as never);
         const realJQuery = window.jQuery;
         window.jQuery = jq as unknown as JQueryStatic;
@@ -219,7 +223,11 @@ describe('gameOptions', () => {
         { stored: null, panel: true },
         { stored: JSON.stringify({ showIniOverlay: false, playSoundEffects: 'no', hideMapBackground: true, retired: true }), panel: true },
         { stored: '{broken', panel: true },
-        { stored: JSON.stringify({ playSoundEffects: false }), panel: false }
+        { stored: JSON.stringify({ playSoundEffects: false }), panel: false },
+        // The sliders (upstream 2026-12-02): stored numbers clamped and snapped, junk ignored, a boolean ignored.
+        { stored: JSON.stringify({ shipTooltipSize: 137, systemCardSize: 'x' }), panel: true, tooltip: false },
+        { stored: JSON.stringify({ shipTooltipSize: 62, systemCardSize: 97.4, showIniOverlay: 3 }), panel: true },
+        { stored: JSON.stringify({ shipTooltipSize: true, systemCardSize: -5 }), panel: true }
     ];
 
     it('get, set, render, the change handler and the ready bootstrap behave the same', () => {
@@ -228,10 +236,10 @@ describe('gameOptions', () => {
             if (s.stored !== null) localStorage.setItem(PREF_KEY, s.stored);
             document.body.innerHTML = s.panel ? '<div id="gameOptionsList"></div>' : '';
             const log: unknown[] = [];
-            const { options, gamedata, readyHandlers } = setUp(world, log);
+            const { options, gamedata, readyHandlers } = setUp(world, log, (s as { tooltip?: boolean }).tooltip !== false);
             const $ = window.$;
 
-            const reads = ['showIniOverlay', 'playSoundEffects', 'hideMapBackground', 'nope'].map((k) => outcome(() => options.get(k)));
+            const reads = ['showIniOverlay', 'playSoundEffects', 'hideMapBackground', 'shipTooltipSize', 'systemCardSize', 'nope'].map((k) => outcome(() => options.get(k)));
             readyHandlers.forEach((fn) => fn()); // the bootstrap renders the panel, if there is one
             const afterBootstrap = { html: document.body.innerHTML, bound: $('#gameOptionsList').attr('data-fv-bound') };
 
@@ -240,7 +248,14 @@ describe('gameOptions', () => {
                 outcome(() => options.set('showIniOverlay', false)), // no change: no save, no callback
                 outcome(() => options.set('playSoundEffects', 'yes')),
                 outcome(() => options.set('hideMapBackground', true)),
-                outcome(() => options.set('bogus', true))
+                outcome(() => options.set('bogus', true)),
+                outcome(() => options.set('shipTooltipSize', '89')),
+                outcome(() => options.set('shipTooltipSize', 91)), // snapped to the same value: no change
+                outcome(() => options.set('shipTooltipSize', 'abc')),
+                outcome(() => options.set('shipTooltipSize', 500)),
+                outcome(() => options.set('systemCardSize', 1)),
+                outcome(() => options.get('shipTooltipSize')),
+                outcome(() => options.get('systemCardSize'))
             ];
             const stored = localStorage.getItem(PREF_KEY);
 
@@ -251,6 +266,13 @@ describe('gameOptions', () => {
             const box2 = $('.fv-opt-check[data-option="playSoundEffects"]');
             if (box2.length) { box2.prop('checked', true); box2.trigger('change'); }
 
+            // Drag a slider through the real delegated input handler: the readout follows.
+            const slider = $('.fv-opt-range[data-option="shipTooltipSize"]');
+            if (slider.length) { slider.val('72'); slider.trigger('input'); }
+            const slider2 = $('.fv-opt-range[data-option="systemCardSize"]');
+            if (slider2.length) { slider2.val('140'); slider2.trigger('input'); }
+            const sliderReads = [outcome(() => options.get('shipTooltipSize')), outcome(() => options.get('systemCardSize'))];
+
             // Re-rendering must not bind a second change handler. Behaviour can't show a duplicate
             // (the second call sets the same value), so read jQuery's own event data.
             const panel = $('#gameOptionsList')[0];
@@ -260,7 +282,7 @@ describe('gameOptions', () => {
             return {
                 changeHandlers,
                 keys: Object.keys(options), prefKey: options.PREF_KEY,
-                reads, afterBootstrap, sets, stored, finalStored: localStorage.getItem(PREF_KEY),
+                reads, afterBootstrap, sets, sliderReads, stored, finalStored: localStorage.getItem(PREF_KEY),
                 html: document.body.innerHTML, playAudio: gamedata.playAudio, readyHandlers: readyHandlers.length, log
             };
         };
