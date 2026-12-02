@@ -65,9 +65,10 @@ vi.mock('../../source/public/client/UI/reactJs/system/MinorThoughtPulsarMenu.js'
 vi.mock('../../source/public/client-ts/UI/reactJs/system/MinorThoughtPulsarMenu.tsx', stub('MinorThoughtPulsarMenu'));
 vi.mock('../../source/public/client/UI/reactJs/system/OfficersMenu.js', stub('OfficersMenu'));
 vi.mock('../../source/public/client-ts/UI/reactJs/system/OfficersMenu.tsx', stub('OfficersMenu'));
-// Still legacy: both worlds import the same module.
 vi.mock('../../source/public/client/UI/reactJs/system/SelfRepairList.js', stub('SelfRepairList'));
+vi.mock('../../source/public/client-ts/UI/reactJs/system/SelfRepairList.tsx', stub('SelfRepairList'));
 vi.mock('../../source/public/client/UI/reactJs/system/ApplyDamageMenu.js', stub('ApplyDamageMenu'));
+vi.mock('../../source/public/client-ts/UI/reactJs/system/ApplyDamageMenu.tsx', stub('ApplyDamageMenu'));
 
 // ── Seeded answers ──────────────────────────────────────────────────────────────────────────────
 

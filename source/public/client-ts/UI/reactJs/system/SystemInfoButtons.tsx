@@ -3,7 +3,7 @@ import styled from "styled-components"
 import { Clickable } from "../styled";
 
 import FiringModeSelector from "./FiringModeSelector";
-import SelfRepairList from "legacyReact/system/SelfRepairList";
+import SelfRepairList, { type SelfRepairSystem } from "./SelfRepairList";
 import StructureSelfRepairList from "./StructureSelfRepairList";  // GTS_Triad
 import AdaptiveArmorList from "./AdaptiveArmorList";
 import HyachComputerList from "./HyachComputerList";
@@ -17,7 +17,7 @@ import MineSettingsList from "./MineSettingsList";
 import ProximityMineSettingsList from "./ProximityMineSettingsList";
 import GraviticAugmenterMenu from "./GraviticAugmenterMenu";
 import MinorThoughtPulsarMenu from "./MinorThoughtPulsarMenu";
-import ApplyDamageMenu from "legacyReact/system/ApplyDamageMenu";
+import ApplyDamageMenu from "./ApplyDamageMenu";
 import OfficersMenu from "./OfficersMenu";
 import type { Ship } from "../../../model/ship";
 import type { Fighter, ShipSystem, Weapon } from "../../../model/shipSystem";
@@ -784,7 +784,7 @@ class SystemInfoButtons extends React.Component<SystemInfoButtonsProps> {
 				*/}
 
 
-				{canSelfRepairList(ship, system) && <SelfRepairList ship={ship} system={system} readOnly={!canEditSelfRepairList(ship, system)} />}
+				{canSelfRepairList(ship, system) && <SelfRepairList ship={ship} system={system as SelfRepairSystem} readOnly={!canEditSelfRepairList(ship, system)} />}
 
 				{canStructureSelfRepairList(ship, system) && <StructureSelfRepairList ship={ship} system={system as StructureSelfRepairSystem} readOnly={!canEditStructureSelfRepairList(ship, system)} />}   {/* GTS_Triad */}
 

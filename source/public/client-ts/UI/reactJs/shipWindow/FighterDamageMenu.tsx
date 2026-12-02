@@ -1,7 +1,7 @@
 import React, { Component } from 'react';
 import styled from 'styled-components';
 import theme from '../styled/theme';
-import CriticalEffectsSection, { critRowsFromMap } from 'legacyReact/system/CriticalEffectsSection';
+import CriticalEffectsSection, { critRowsFromMap } from '../system/CriticalEffectsSection';
 import { MenuHeader, MENU_CHROME } from '../system/menuControls';
 import nonPassiveWheel from '../helpers/nonPassiveWheel';
 import type { Box, MenuPosition } from '../helpers/besideWindow';

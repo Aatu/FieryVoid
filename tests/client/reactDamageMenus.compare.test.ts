@@ -19,7 +19,7 @@
  * inputs, a wheel on an input whose row has gone (its native listener must be detached), propagate, clicks on the
  * header, a shrink/grow of the purchase or flight followed by a refresh, and a rerender with another boundingBox.
  *
- * CriticalEffectsSection (still legacy, the same module in both worlds) is mocked at its legacy path by a probe that
+ * CriticalEffectsSection (ported in React batch 10) is mocked at both its paths by a probe that
  * renders the props it gets (kind, reference, editable, rows, whether `ship` is the fixture's ship) and a button that
  * writes a seeded critical map through battleDamage.setFlightCriticals and then calls its onChange.
  *
@@ -48,31 +48,36 @@ type Any = any;
 type Random = ReturnType<typeof createRandom>;
 type WorldName = 'legacy' | 'ts';
 
-// ── CriticalEffectsSection probe (legacy path: both worlds import that one module) ──────────────
-vi.mock('../../source/public/client/UI/reactJs/system/CriticalEffectsSection.js', async (importOriginal) => {
-    const actual = await importOriginal<Any>();
-    const R = await import('react');
-    function CritProbe(props: Any) {
-        const g = globalThis as Any;
-        return R.createElement('div', {
-            'data-probe': 'crit',
-            'data-props': Object.keys(props).sort().join(','),
-            'data-kind': `${typeof props.kind}:${String(props.kind)}`,
-            'data-reference': `${typeof props.reference}:${String(props.reference)}`,
-            'data-editable': `${typeof props.editable}:${String(props.editable)}`,
-            'data-ship': props.ship === g.__probeShip ? 'same' : 'other',
-            'data-rows': JSON.stringify(props.rows)
-        }, R.createElement('button', {
-            'data-probe-change': '1',
-            onClick: () => {
-                const next = g.__probeNext;
-                if (next) g.battleDamage.setFlightCriticals(props.ship, next.c, next.p);
-                props.onChange();
-            }
-        }, 'change'));
+// ── CriticalEffectsSection probe, at both paths (each world's FighterDamageMenu imports its own twin) ──
+// vi.mock calls are hoisted above the imports, so the factory is hoisted with them.
+const { critProbe } = vi.hoisted(() => ({
+    critProbe: async (importOriginal: () => Promise<Any>) => {
+        const actual = await importOriginal();
+        const R = await import('react');
+        function CritProbe(props: Any) {
+            const g = globalThis as Any;
+            return R.createElement('div', {
+                'data-probe': 'crit',
+                'data-props': Object.keys(props).sort().join(','),
+                'data-kind': `${typeof props.kind}:${String(props.kind)}`,
+                'data-reference': `${typeof props.reference}:${String(props.reference)}`,
+                'data-editable': `${typeof props.editable}:${String(props.editable)}`,
+                'data-ship': props.ship === g.__probeShip ? 'same' : 'other',
+                'data-rows': JSON.stringify(props.rows)
+            }, R.createElement('button', {
+                'data-probe-change': '1',
+                onClick: () => {
+                    const next = g.__probeNext;
+                    if (next) g.battleDamage.setFlightCriticals(props.ship, next.c, next.p);
+                    props.onChange();
+                }
+            }, 'change'));
+        }
+        return { ...actual, default: CritProbe };
     }
-    return { ...actual, default: CritProbe };
-});
+}));
+vi.mock('../../source/public/client/UI/reactJs/system/CriticalEffectsSection.js', critProbe);
+vi.mock('../../source/public/client-ts/UI/reactJs/system/CriticalEffectsSection.tsx', critProbe);
 
 // ── Order-sensitive plain copy (works on either realm) ──────────────────────────────────────────
 
