@@ -1403,7 +1403,7 @@ return {
 	},
 
 	repaint: function repaint(ship: Ship, system?: ShipSystem) {
-		if (window.webglScene && typeof window.webglScene.customEvent === 'function') (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: system });
+		if (window.webglScene && typeof window.webglScene.customEvent === 'function') legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: system });
 		if (window.shipWindowManagerReact && typeof window.shipWindowManagerReact.update === 'function') window.shipWindowManagerReact.update();
 	},
 
@@ -3211,7 +3211,7 @@ return {
 
 	//"Requires a lock-on ... with OEW (not CCEW)": his ship's own OEW at the target this turn, 1 point or more. ⚠️ MIRROR of Officers::holdsLock (PHP)
 	holdsAnalystLock: function holdsAnalystLock(ship: Ship, target: Ship) {
-		return !!window.ew && (parseFloat((legacyBareGlobal('ew') as Any).getEWByType('OEW', ship, target)) || 0) >= 1;
+		return !!window.ew && (parseFloat(legacyBareGlobal('ew').getEWByType('OEW', ship, target)) || 0) >= 1;
 	},
 
 	//Does `target`'s Initial Orders tooltip offer `ship` the Analyse button

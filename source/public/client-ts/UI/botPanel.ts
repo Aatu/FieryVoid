@@ -79,16 +79,16 @@ return {
 		   gamedata.sliderToggle drops the remembered state, so a drawer the player opens
 		   or closes while the panel is large stays as they left it. */
 		if (large) {
-			window.$(legacyBareGlobal('backDiv') as HTMLElement).data("reopenOnCollapse", window.$(legacyBareGlobal('backDiv') as HTMLElement).data("on") == 1);
-			window.$(legacyBareGlobal('iniGui') as HTMLElement).addClass("closed");
-			window.$(legacyBareGlobal('backDiv') as HTMLElement).addClass("closed");
-			window.$(legacyBareGlobal('backDiv') as HTMLElement).data("on", 0);
+			window.$(legacyBareGlobal('backDiv')).data("reopenOnCollapse", window.$(legacyBareGlobal('backDiv')).data("on") == 1);
+			window.$(legacyBareGlobal('iniGui')).addClass("closed");
+			window.$(legacyBareGlobal('backDiv')).addClass("closed");
+			window.$(legacyBareGlobal('backDiv')).data("on", 0);
 			(document.getElementById("iniSlider") as Any).src = "img/pullOut.png";
-		} else if (window.$(legacyBareGlobal('backDiv') as HTMLElement).data("reopenOnCollapse")) {
-			window.$(legacyBareGlobal('backDiv') as HTMLElement).removeData("reopenOnCollapse");
-			window.$(legacyBareGlobal('iniGui') as HTMLElement).removeClass("closed");
-			window.$(legacyBareGlobal('backDiv') as HTMLElement).removeClass("closed");
-			window.$(legacyBareGlobal('backDiv') as HTMLElement).data("on", 1);
+		} else if (window.$(legacyBareGlobal('backDiv')).data("reopenOnCollapse")) {
+			window.$(legacyBareGlobal('backDiv')).removeData("reopenOnCollapse");
+			window.$(legacyBareGlobal('iniGui')).removeClass("closed");
+			window.$(legacyBareGlobal('backDiv')).removeClass("closed");
+			window.$(legacyBareGlobal('backDiv')).data("on", 1);
 
 			// Clean up any potential lingering inline styles
 			window.$("#iniGui").css("display", "");

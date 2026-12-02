@@ -184,18 +184,18 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
                 this.hextarget = true;
                 this.ignoresLoS = false;
                 if (this.fireOrders.length == 1) {
-                    if (!(legacyBareGlobal('weaponManager') as Any).isSelectedWeapon(this)) {
-                        (legacyBareGlobal('webglScene') as Any).customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });
-                    } else if ((legacyBareGlobal('weaponManager') as Any).isSelectedWeapon(this) && this.target) {
-                        (legacyBareGlobal('webglScene') as Any).customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });//Remove any old sprites to prevent duplication.
-                        (legacyBareGlobal('webglScene') as Any).customEvent("ShowTargetedHexagonInArc", { shooter: this.ship, target: this.target, system: this });
+                    if (!legacyBareGlobal('weaponManager').isSelectedWeapon(this)) {
+                        legacyBareGlobal('webglScene').customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });
+                    } else if (legacyBareGlobal('weaponManager').isSelectedWeapon(this) && this.target) {
+                        legacyBareGlobal('webglScene').customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });//Remove any old sprites to prevent duplication.
+                        legacyBareGlobal('webglScene').customEvent("ShowTargetedHexagonInArc", { shooter: this.ship, target: this.target, system: this });
                     }
                 }
             } else {
                 this.hextarget = false;
                 this.ignoresLoS = false;
                 if (this.target) {
-                    (legacyBareGlobal('webglScene') as Any).customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });
+                    legacyBareGlobal('webglScene').customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });
                 }
             }
 
@@ -246,7 +246,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
                 this.target = target; //store current target to this gravity net object.       
                 fireOrdersArray.push(fire); // Store each fire order
 
-                (legacyBareGlobal('webglScene') as Any).customEvent("ShowTargetedHexagonInArc", { shooter: shooter, target: target, system: this });
+                legacyBareGlobal('webglScene').customEvent("ShowTargetedHexagonInArc", { shooter: shooter, target: target, system: this });
                 this.hextarget = true; //switch gravNet from shipTarget mode to hexTarget mode.        
             }
 
@@ -288,7 +288,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
                     };
                     fireOrdersArray.push(fire);
                 }
-                (legacyBareGlobal('webglScene') as Any).customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });
+                legacyBareGlobal('webglScene').customEvent("RemoveTargetedHexagonInArc", { target: this.target, system: this });
             }
             return fireOrdersArray; // Return all fire orders
         }
@@ -504,7 +504,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             for (const sys of valuesOf(shooter.systems)) {
                 if (!sys || sys === (this as Any)) continue;
                 if (!(sys instanceof HypergravitonBlaster)) continue;
-                let fire = (legacyBareGlobal('weaponManager') as Any).getFiringOrder(shooter, sys);
+                let fire = legacyBareGlobal('weaponManager').getFiringOrder(shooter, sys);
                 if (HypergravitonBlaster.isTransferOrder(fire)) return sys;
             }
             return null;
@@ -525,7 +525,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
                 if (!(w instanceof HypergravitonBlaster)) continue;
                 if (w.ship && shooter && w.ship.id !== shooter.id) continue; //only this ship's selected Blasters
                 //Only Blasters that can fire on this target compete for the transfer slot.
-                if (target && !((legacyBareGlobal('weaponManager') as Any).isOnWeaponArc(shooter, target, w) && (legacyBareGlobal('weaponManager') as Any).checkIsInRange(shooter, target, w))) continue;
+                if (target && !(legacyBareGlobal('weaponManager').isOnWeaponArc(shooter, target, w) && legacyBareGlobal('weaponManager').checkIsInRange(shooter, target, w))) continue;
                 if (best === null) { best = w; continue; }
                 let wLoad = parseInt(w.turnsloaded, 10) || 0;
                 let bLoad = parseInt(best.turnsloaded, 10) || 0;
@@ -598,7 +598,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
          * Returns FALSE when the existing order is a plain (non-transfer) shot, so the caller
          * falls through to the normal workflow (re-click removes the order / shows the info menu). */
         reopenSpecialTargeting(shooter: Ship) {
-            let fire = (legacyBareGlobal('weaponManager') as Any).getFiringOrder(shooter, this);
+            let fire = legacyBareGlobal('weaponManager').getFiringOrder(shooter, this);
             if (!fire) return false;
 
             //Only re-open the transfer window for an actual transfer order; a plain Blaster
@@ -619,8 +619,8 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             //Select the weapon while its window is open (clicking the icon to edit is a
             //"select + edit" action). Declaring an order will unselect it again; cancelling
             //leaves it selected so the player can retarget. Mirrors normal icon-click select.
-            if (!(legacyBareGlobal('weaponManager') as Any).isSelectedWeapon(this)) {
-                (legacyBareGlobal('weaponManager') as Any).selectWeapon(shooter, this);
+            if (!legacyBareGlobal('weaponManager').isSelectedWeapon(this)) {
+                legacyBareGlobal('weaponManager').selectWeapon(shooter, this);
             }
 
             let preselect = this.parseTransferNotes(fire.notes, target.id);
@@ -643,9 +643,9 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
                         //window is opened from the system icon (reopenSpecialTargeting), so we just
                         //remove the order here without unselecting — matching the normal
                         //remove-fire-order pathway (removeFiringOrder never unselects).
-                        (legacyBareGlobal('weaponManager') as Any).removeFiringOrder(shooter, self);
-                        (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: shooter, system: self });
-                        (legacyBareGlobal('webglScene') as Any).customEvent('ShipTargeted', { shooter: shooter, target: target, weapons: [self] });
+                        legacyBareGlobal('weaponManager').removeFiringOrder(shooter, self);
+                        legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: shooter, system: self });
+                        legacyBareGlobal('webglScene').customEvent('ShipTargeted', { shooter: shooter, target: target, weapons: [self] });
                         return;
                     }
                     self.declareTransferShot(shooter, target, chance, result.queue, result.initialOnStructure);
@@ -692,7 +692,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
             let calledid = -1; //raking weapon, no called shots
 
             //Replace any prior declaration (re-click to re-target / re-order).
-            (legacyBareGlobal('weaponManager') as Any).removeFiringOrder(shooter, this);
+            legacyBareGlobal('weaponManager').removeFiringOrder(shooter, this);
 
             //Initial target first (so its flag reaches getTransferFlagForShip; the server skips
             //it as a transfer hop), then the player-ordered transfer queue.
@@ -728,9 +728,9 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
 
             //Mirror the post-declaration refresh from weaponManager.targetShip(): unselect
             //the weapon and notify the UI so the order's sprite/weapon-list/tooltip update.
-            (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(shooter, this);
-            (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: shooter, system: this });
-            (legacyBareGlobal('webglScene') as Any).customEvent('ShipTargeted', { shooter: shooter, target: target, weapons: [this] });
+            legacyBareGlobal('weaponManager').unSelectWeapon(shooter, this);
+            legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: shooter, system: this });
+            legacyBareGlobal('webglScene').customEvent('ShipTargeted', { shooter: shooter, target: target, weapons: [this] });
         }
 
         override initBoostableInfo() {
@@ -776,7 +776,7 @@ export function createGraviticClasses(target: Window): Record<string, Any> {
         override initializationUpdate() {
             if(window.gamedata.gamephase !== -2){
                 let fire = (this.ship && window.weaponManager)
-                ? (legacyBareGlobal('weaponManager') as Any).getFiringOrder(this.ship, this)
+                ? legacyBareGlobal('weaponManager').getFiringOrder(this.ship, this)
                 : null;
 
                 if (fire && HypergravitonBlaster.isTransferOrder(fire)) {

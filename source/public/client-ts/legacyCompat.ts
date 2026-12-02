@@ -8,12 +8,13 @@
  * Resolve `name` the way a bare identifier in a legacy script does: the global's current value,
  * or a ReferenceError if no such global exists. Only for legacy code that refers to globals which
  * may not exist (usually latent bugs in code nobody calls), so the TS port fails the same way.
+ * Typed by name: a `Window` global's own type, or a `LegacyBareGlobals` entry (legacyGlobals.d.ts).
  */
-export function legacyBareGlobal(name: string): unknown {
+export function legacyBareGlobal<K extends keyof LegacyBareGlobals & string>(name: K): LegacyBareGlobals[K] {
     if (!(name in globalThis)) {
         throw new ReferenceError(`${name} is not defined`);
     }
-    return (globalThis as Record<string, unknown>)[name];
+    return (globalThis as unknown as LegacyBareGlobals)[name];
 }
 
 /**

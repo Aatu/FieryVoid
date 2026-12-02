@@ -55,6 +55,39 @@ declare global {
         fvMineSweep: LegacyAny;
         fvSavedOrders: LegacyAny;
     }
+
+    /**
+     * What a bare identifier in a legacy script can resolve to: every `Window` global, plus the names below,
+     * which legacy reads bare although no script defines them (legacyCompat.ts `legacyBareGlobal`).
+     */
+    interface LegacyBareGlobals extends Window {
+        /** game.php's `<div id="backDiv">` / `<div id="iniGui">`: the browser's named access to an element by id. */
+        backDiv: HTMLElement;
+        iniGui: HTMLElement;
+        // No page defines these: the read always throws a ReferenceError (dead or broken legacy code, all on
+        // TYPESCRIPT_CLIENT_REFACTOR.md). `never` where the value is only passed on or tested; `LegacyAny` where
+        // legacy calls it or reads a property (`never` has neither).
+        /** particle/plasma/pulse/molecular/special `doMultipleFireOrders`: copied `weapon`/`ship` (meant `this`/`shooter`). */
+        weapon: never;
+        ship: never;
+        /** movement.adjustTurnDelay (callers commented out). */
+        last: never;
+        /** graphics.showCanvas (never called). */
+        canvasid: never;
+        clearCanvas: LegacyAny;
+        /** the pre-WebGL hex grid (ships.getShipPositionForDrawing, canvasHexGridRenderer). */
+        hexgrid: LegacyAny;
+        /** ew.showAllEnemyEW / showAllFriendlyEW. */
+        drawEntities: LegacyAny;
+        /** weaponManager: the old ballistics list. */
+        ballistics: LegacyAny;
+        /** SuperHeavyFighter's constructor (no such parameter). */
+        staticFighter: LegacyAny;
+        /** UI.shipMovement.eventmask (cancelEvent is local to initMoveUI). */
+        cancelEvent: LegacyAny;
+        /** HexNumberSprite's text path (commented out in legacy). */
+        createTextureWithText: LegacyAny;
+    }
 }
 
 export {};

@@ -241,7 +241,7 @@ return {
         eventmask: function eventmask(e: Any) {
             e.handled = true;
             //legacy: a bare `cancelEvent(e)`; the only cancelEvent is local to initialize(), so this throws a ReferenceError
-            (legacyBareGlobal('cancelEvent') as Any)(e);
+            legacyBareGlobal('cancelEvent')(e);
         },
 
         cancelCallback: function cancelCallback(e: Any) {

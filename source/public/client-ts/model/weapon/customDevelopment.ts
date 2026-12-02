@@ -167,7 +167,7 @@ export function createCustomDevelopmentClasses(target: Window): Record<string, A
             if (!this.readyToCombine(shooter)) return []; //not enough blasters charged - don't commit to firing
             if (this.fireOrders.length >= this.guns) return []; //already declared (guns is 1 for every mode)
 
-            (legacyBareGlobal('weaponManager') as Any).removeFiringOrder(shooter, this); //replace any prior order (e.g. re-targeting) now that we know this declaration will succeed
+            legacyBareGlobal('weaponManager').removeFiringOrder(shooter, this); //replace any prior order (e.g. re-targeting) now that we know this declaration will succeed
 
             let calledid = -1; //Raking, cannot called shot.
             let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;

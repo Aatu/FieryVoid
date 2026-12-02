@@ -569,8 +569,8 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
 
         	// Always fire the events if something was removed
         	if (removed) {
-        		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
-        		(legacyBareGlobal('webglScene') as Any).customEvent('SplitOrderRemoved', { shooter: ship, target: target });
+        		legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
+        		legacyBareGlobal('webglScene').customEvent('SplitOrderRemoved', { shooter: ship, target: target });
         	}
         }
 
@@ -581,7 +581,7 @@ export function createCustomsClasses(target: Window): Record<string, Any> {
 
         	}
 
-        	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+        	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
         }
     }
     //Dice / set-damage pools by turns charged - kept in step with maxDiceArray +

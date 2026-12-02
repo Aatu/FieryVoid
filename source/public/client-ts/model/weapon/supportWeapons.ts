@@ -342,7 +342,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
         			} else{
         				this.output += 1;						
         			}
-           		 	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+           		 	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
 
                     break; // Exit the loop after removing one matching fire order and recalculating the rest (if required).
         		}	
@@ -369,7 +369,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
         				this.output += 1;						
         			}
         	}
-            (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+            legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
         }
     }
     legacyPrototype(ShadeModulator, ['constructor', 'initBoostableInfo', 'hasMaxBoost', 'getMaxBoost', 'onBoostIncrease', 'onBoostDecrease', 'canActivate', 'doActivate', 'doMultipleFireOrders', 'removeMultiModeSplit', 'removeAllMultiModeSplit']);
@@ -550,15 +550,15 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
 
         	//Once the order exists the green menu hides and the standard remove-fire-order button
         	//takes over, so unselect the weapon (mirrors how targetShip unselects after declaring).
-        	if ((legacyBareGlobal('weaponManager') as Any).isSelectedWeapon(this)) {
-        		(legacyBareGlobal('weaponManager') as Any).unSelectWeapon(this.ship, this);
+        	if (legacyBareGlobal('weaponManager').isSelectedWeapon(this)) {
+        		legacyBareGlobal('weaponManager').unSelectWeapon(this.ship, this);
         	}
         }
 
         //Mode 1: remove the Matter Augment order (the green menu's Deactivate).
         override doDeactivate() {
         	if (this.firingMode != 1) return;
-        	(legacyBareGlobal('weaponManager') as Any).removeFiringOrder(this.ship, this);
+        	legacyBareGlobal('weaponManager').removeFiringOrder(this.ship, this);
         }
 
         /* Mode 1 (Matter Weapon Enhancement) is the one mode with a real footprint: the server boosts and
@@ -687,7 +687,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
         }
 
         override canActivate() {
-            return (window.gamedata.gamephase == 1 && this.firingMode == 2 && !this.getOrderThisTurn() && (legacyBareGlobal('weaponManager') as Any).isLoaded(this));
+            return (window.gamedata.gamephase == 1 && this.firingMode == 2 && !this.getOrderThisTurn() && legacyBareGlobal('weaponManager').isLoaded(this));
         }
 
         override canDeactivate() {
@@ -697,7 +697,7 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
         override doActivate() {
             if (this.firingMode != 2) return;
             if (this.getOrderThisTurn()) return;
-            if (!(legacyBareGlobal('weaponManager') as Any).isLoaded(this)) return;
+            if (!legacyBareGlobal('weaponManager').isLoaded(this)) return;
             let ship = this.ship;
             let position = window.shipManager.getShipPosition(ship);
             let fireid = ship.id + "_" + this.id + "_1";
@@ -723,15 +723,15 @@ export function createSupportWeaponsClasses(target: Window): Record<string, Any>
             this.fireOrders.push(fire as FireOrder);
             this.mode2FiredThisTurn = window.gamedata.turn;
 
-            if ((legacyBareGlobal('weaponManager') as Any).isSelectedWeapon(this)) {
-                (legacyBareGlobal('weaponManager') as Any).unSelectWeapon(this.ship, this);
+            if (legacyBareGlobal('weaponManager').isSelectedWeapon(this)) {
+                legacyBareGlobal('weaponManager').unSelectWeapon(this.ship, this);
             }
         }
 
         override doDeactivate() {
             if (this.firingMode != 2) return;
             this.mode2FiredThisTurn = -1;
-            (legacyBareGlobal('weaponManager') as Any).removeFiringOrder(this.ship, this);
+            legacyBareGlobal('weaponManager').removeFiringOrder(this.ship, this);
         }
     }
     (FlareGenerator.prototype as Any).defensiveType = "Shield";

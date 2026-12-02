@@ -118,7 +118,7 @@ return {
 
     cancelFire: function cancelFire(ship: Ship, system: Weapon) {
         window.weaponManager.removeFiringOrder(ship, system);
-        (legacyBareGlobal('ballistics') as Any).updateList(); //no such global any more: legacy throws a ReferenceError here
+        legacyBareGlobal('ballistics').updateList(); //no such global any more: legacy throws a ReferenceError here
         window.gamedata.shipStatusChanged(ship);
     },
 
@@ -1236,7 +1236,7 @@ return {
         return percent < 0 ? -Math.round(-percent) : Math.round(percent);
     },
 
-    calculateRangePenalty: function calculateRangePenalty(distance: Any, weapon: Weapon, target: Ship, calledid: Any, fireOrder: FireOrder) {
+    calculateRangePenalty: function calculateRangePenalty(distance: Any, weapon: Weapon, target?: Ship, calledid?: Any, fireOrder?: FireOrder) {
         let rangePenalty = 0;
 
         if (weapon.specialRangeCalculation) {

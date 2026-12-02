@@ -310,7 +310,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
             let firingShipPos = window.shipManager.getShipPosition(firingShip);
             let targetPos = window.shipManager.getShipPosition(target);
-            let primarySides = (legacyBareGlobal('weaponManager') as Any).getShipHittingSide(firingShip, target);
+            let primarySides = legacyBareGlobal('weaponManager').getShipHittingSide(firingShip, target);
 
             let sameSides = function(a: Any, b: Any) {
                 if (!a || !b || a.length !== b.length) return false;
@@ -331,7 +331,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
                 let otherPos = window.shipManager.getShipPosition(otherShip);
                 if (firingShipPos.distanceTo(otherPos) > 1) continue;
 
-                let otherSides = (legacyBareGlobal('weaponManager') as Any).getShipHittingSide(otherShip, target);
+                let otherSides = legacyBareGlobal('weaponManager').getShipHittingSide(otherShip, target);
                 if (!sameSides(primarySides, otherSides)) continue;
 
                 for (const w of valuesOf(otherShip.systems)) {
@@ -424,7 +424,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
         	this.powerReq = 0;
             if(window.gamedata.gamephase == 3){     
-                let isFiring = (legacyBareGlobal('weaponManager') as Any).hasFiringOrder(this.ship, this);
+                let isFiring = legacyBareGlobal('weaponManager').hasFiringOrder(this.ship, this);
                 this.data["Defensive Shots"] = 0;
                 if (isFiring) {
                     for (const fireOrder of valuesOf(this.fireOrders)) {
@@ -519,7 +519,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
                 this.fireOrders.push(fire);
             } 
-            (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });   
+            legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });   
         }
 
         override checkFinished() {
@@ -548,7 +548,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
             // Needed because it can change power consumption during firing phase, depending on power and number of shots being changed
         	this.powerReq = 0;
             if(window.gamedata.gamephase == 3){     
-                let isFiring = (legacyBareGlobal('weaponManager') as Any).hasFiringOrder(this.ship, this);
+                let isFiring = legacyBareGlobal('weaponManager').hasFiringOrder(this.ship, this);
                 this.data["Defensive Shots"] = 0;
                 if (isFiring) {
                     for (const fireOrder of valuesOf(this.fireOrders)) {
@@ -590,10 +590,10 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
             // Needed because it can change power consumption during firing phase, depending on power and number of shots being changed
         	this.powerReq = 0;
-        	let isFiring = (legacyBareGlobal('weaponManager') as Any).hasFiringOrder(this.ship, this);
+        	let isFiring = legacyBareGlobal('weaponManager').hasFiringOrder(this.ship, this);
             if (isFiring) {
-        		let firing = (legacyBareGlobal('weaponManager') as Any).getFiringOrder(this.ship, this);
-        		this.powerReq = this.powerRequiredArray[firing.firingMode][1]; //element is array Number of prongs/Power)
+        		let firing = legacyBareGlobal('weaponManager').getFiringOrder(this.ship, this);
+        		this.powerReq = this.powerRequiredArray[(firing as FireOrder).firingMode][1]; //element is array Number of prongs/Power)
         	}
             this.outputDisplay = "1/1";
             return this;
@@ -630,10 +630,10 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
             // Needed because it can change power consumption during firing phase, depending on power and number of shots being changed
         	this.powerReq = 0;
-        	let isFiring = (legacyBareGlobal('weaponManager') as Any).hasFiringOrder(this.ship, this);
+        	let isFiring = legacyBareGlobal('weaponManager').hasFiringOrder(this.ship, this);
             if (isFiring) {
-        		let firing = (legacyBareGlobal('weaponManager') as Any).getFiringOrder(this.ship, this);
-        		this.powerReq = this.powerRequiredArray[firing.firingMode][1]; //element is array Number of prongs/Power)		
+        		let firing = legacyBareGlobal('weaponManager').getFiringOrder(this.ship, this);
+        		this.powerReq = this.powerRequiredArray[(firing as FireOrder).firingMode][1]; //element is array Number of prongs/Power)		
         	}
             this.outputDisplay = "1/1";    
             return this;
@@ -659,10 +659,10 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
             // Needed because it can change power consumption during firing phase, depending on power and number of shots being changed
         	this.powerReq = 0;
-        	let isFiring = (legacyBareGlobal('weaponManager') as Any).hasFiringOrder(this.ship, this);
+        	let isFiring = legacyBareGlobal('weaponManager').hasFiringOrder(this.ship, this);
             if (isFiring) {
-        		let firing = (legacyBareGlobal('weaponManager') as Any).getFiringOrder(this.ship, this);
-        		this.powerReq = this.powerRequiredArray[firing.firingMode][1]; //element is array Number of prongs/Power)		
+        		let firing = legacyBareGlobal('weaponManager').getFiringOrder(this.ship, this);
+        		this.powerReq = this.powerRequiredArray[(firing as FireOrder).firingMode][1]; //element is array Number of prongs/Power)		
         	}
             this.outputDisplay = "1/1";    
             return this;
@@ -733,7 +733,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         	if (this.getShotsRemaining() <= 0) return [];
 
         	let calledid = -1;
-        	if (system && (legacyBareGlobal('weaponManager') as Any).canWeaponCall(this)) {
+        	if (system && legacyBareGlobal('weaponManager').canWeaponCall(this)) {
         		let calledSystem = system;
         		while (calledSystem.parentId > 0) {
         			calledSystem = window.shipManager.systems.getSystem(target, calledSystem.parentId);
@@ -800,8 +800,8 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         	if (index < 0) return;
 
         	let removed = this.fireOrders.splice(index, 1)[0];
-        	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
-        	(legacyBareGlobal('webglScene') as Any).customEvent('SplitOrderRemoved', { shooter: ship, target: target || window.gamedata.getShip(removed.targetid) });
+        	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
+        	legacyBareGlobal('webglScene').customEvent('SplitOrderRemoved', { shooter: ship, target: target || window.gamedata.getShip(removed.targetid) });
         }
 
         //Everything this gun has declared this turn, selfIntercept marker included - what removeFiringOrder
@@ -810,7 +810,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
         		if (this.fireOrders[i].weaponid == this.id) this.fireOrders.splice(i, 1);
         	}
-        	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+        	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
         }
 
         /* ── Interception ────────────────────────────────────────────────────────────────────────────────
@@ -841,7 +841,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         		addToDB: true,
         		damageclass: this.data["Weapon type"] ? this.data["Weapon type"].toLowerCase() : 'electromagnetic'
         	});
-        	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+        	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
         }
 
         //An interception is always a single prong, whatever mode the gun is set to - so the order reads
@@ -876,10 +876,10 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
             // Needed because it can change power consumption during firing phase, depending on power and number of shots being changed
         	this.powerReq = 0;
-        	let isFiring = (legacyBareGlobal('weaponManager') as Any).hasFiringOrder(this.ship, this);
+        	let isFiring = legacyBareGlobal('weaponManager').hasFiringOrder(this.ship, this);
             if (isFiring) {
-        		let firing = (legacyBareGlobal('weaponManager') as Any).getFiringOrder(this.ship, this);
-        		this.powerReq = 4*firing.firingMode;		
+        		let firing = legacyBareGlobal('weaponManager').getFiringOrder(this.ship, this);
+        		this.powerReq = 4*(firing as FireOrder).firingMode;		
         	}
             this.outputDisplay = "1/1";    
             return this;
@@ -1134,10 +1134,10 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
             let launcher = this.launcher;
             let ship = this.ship;
             //var launcherOrder = weaponManager.getFiringOrder(ship, launcher)
-            let launcherOrder = launcher.fireOrders[0] || (legacyBareGlobal('weaponManager') as Any).getFiringOrder(ship, launcher);
+            let launcherOrder = launcher.fireOrders[0] || legacyBareGlobal('weaponManager').getFiringOrder(ship, launcher);
 
         	   	if (launcherOrder)	{	// check that launcher has firing orders.  
-        			sPosLaunch = new (legacyBareGlobal('hexagon') as Any).Offset(launcherOrder.x, launcherOrder.y); 
+        			sPosLaunch = new (legacyBareGlobal('hexagon')).Offset(launcherOrder.x as number, launcherOrder.y as number); // TYPE-ODDITY: x/y of a fire order are numeric strings or integers
         		} else{
         		    sPosLaunch = window.shipManager.movement.getPositionAtStartOfTurn(shooter, window.gamedata.turn); 	
         		}	
@@ -1176,7 +1176,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
                     // legacy re-declared the function-level `var sPosLaunch` here: one variable, so no new binding (shadows.py)
                     let launcherOrder = this.fireOrders[0];       
                         if (launcherOrder)	{	// check that launcher has firing orders.  
-                            sPosLaunch = new (legacyBareGlobal('hexagon') as Any).Offset(launcherOrder.x, launcherOrder.y); 
+                            sPosLaunch = new (legacyBareGlobal('hexagon')).Offset(launcherOrder.x as number, launcherOrder.y as number); // TYPE-ODDITY: x/y of a fire order are numeric strings or integers
                         } else{
                             sPosLaunch = window.shipManager.movement.getPositionAtStartOfTurn(shooter, window.gamedata.turn);            	
                         }
@@ -1611,7 +1611,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
             let shooter = window.gamedata.getShip(fire.shooterid);
             let target  = window.gamedata.getShip(fire.targetid);
             if (!shooter || !target) return;
-            if ((legacyBareGlobal('ew') as Any).getTargetingEW(shooter, target) <= 0) {
+            if (legacyBareGlobal('ew').getTargetingEW(shooter, target) <= 0) {
                 (confirm as Any).warning("Spatial Cutter requires a lock-on (OEW) to fire. The shot will not resolve without one.");
                 let weapon = this;
                 window.setTimeout(function () {
@@ -1621,7 +1621,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
                             break;
                         }
                     }
-                    (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: shooter, system: weapon });
+                    legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: shooter, system: weapon });
                 }, 0);
             }
         }
@@ -1816,13 +1816,13 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
            "nothing declared yet": the toggle covers every shot the array fires this turn, so changing your
            mind after the first click has to re-price the shots already standing - which is why
            doActivate/doDeactivate re-price them rather than just flipping the flag. */
-        canToggleWideBeam() {
+        canToggleWideBeam(): boolean {
         	if (!this.hasWideBeam()) return false;
         	if (window.gamedata.gamephase != 3) return false;
         	if (!this.ship || !window.gamedata.isMyShip(this.ship)) return false;
         	if (window.shipManager.systems.isDestroyed(this.ship, this)) return false;
         	if (window.shipManager.power.isOffline(this.ship, this)) return false;
-        	return (legacyBareGlobal('weaponManager') as Any).isLoaded(this);
+        	return legacyBareGlobal('weaponManager').isLoaded(this);
         }
 
         override canActivate() {
@@ -1973,7 +1973,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         	//getFireControlIndex(). Use it rather than re-deriving from target.flight: a shuttle flight has
         	//shipSizeClass 1 and FighterFlight overrides the index to 1, not 0, so a hand-rolled "is it a
         	//flight" test would disagree with the server for exactly those units.
-        	let fcIndex = (legacyBareGlobal('weaponManager') as Any).getFireControlIndex(target);
+        	let fcIndex = legacyBareGlobal('weaponManager').getFireControlIndex(target);
         	if (fcIndex === null || fcIndex === undefined) return 0;
         	if (row[fcIndex] === undefined || !this.fireControl || this.fireControl[fcIndex] === undefined) return 0;
 
@@ -2036,7 +2036,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         	}
 
         	let calledid = -1;
-        	if (system && (legacyBareGlobal('weaponManager') as Any).canWeaponCall(this)) {
+        	if (system && legacyBareGlobal('weaponManager').canWeaponCall(this)) {
         		let calledSystem = system;
         		while (calledSystem.parentId > 0) {
         			calledSystem = window.shipManager.systems.getSystem(target, calledSystem.parentId);
@@ -2182,8 +2182,8 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         	}
 
         	this.updateGunAccounting();
-        	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
-        	(legacyBareGlobal('webglScene') as Any).customEvent('SplitOrderRemoved', {
+        	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
+        	legacyBareGlobal('webglScene').customEvent('SplitOrderRemoved', {
         		shooter: ship,
         		target: target || window.gamedata.getShip(fire.targetid)
         	});
@@ -2226,7 +2226,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         		if (this.fireOrders[i].weaponid == this.id) this.fireOrders.splice(i, 1);
         	}
         	this.updateGunAccounting();
-        	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+        	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
         }
 
         /* Rewrite an order to carry `n` discharges, re-pricing its stored hit chance at that count - the
@@ -2286,7 +2286,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         	//The marker costs no discharge, but ->guns still has to be re-derived: the formula counts
         	//offensive orders, and a stale value would misprice the manual-intercept cap.
         	this.updateGunAccounting();
-        	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+        	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
         }
 
         /* A defensive discharge is by definition a single one, so defensive orders are stamped Single Shots
@@ -2616,7 +2616,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
         	let origin = window.shipManager.getShipPosition(shooter);
         	if (!origin) return false;
 
-        	return (legacyBareGlobal('weaponManager') as Any).isPosOnWeaponArc(shooter, window.mathlib.moveInDirection(origin, bearing, 1), this);
+        	return legacyBareGlobal('weaponManager').isPosOnWeaponArc(shooter, window.mathlib.moveInDirection(origin, bearing, 1), this);
         }
 
         /* The hex bearings a charge may be launched on - the six, less any the mount cannot point at.
@@ -2670,8 +2670,8 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
            the single overspend expression - hexes overspent and manoeuvres overspent come out of the
            same pool of boost levels, which is what lets the player decide the split by flying. */
         measureLeg(plan: Any, to: HexCoord) {
-        	let start = new (legacyBareGlobal('hexagon') as Any).Offset(plan.head.q, plan.head.r);
-        	let end = new (legacyBareGlobal('hexagon') as Any).Offset(to.q, to.r);
+        	let start = new (legacyBareGlobal('hexagon')).Offset(plan.head.q, plan.head.r);
+        	let end = new (legacyBareGlobal('hexagon')).Offset(to.q, to.r);
         	let length = start.distanceTo(end);
         	let bearing = window.mathlib.getHexDirection(start, end);
 
@@ -3098,7 +3098,7 @@ export function createSpecialClasses(target: Window): Record<string, Any> {
 
         	//The D16 refusal has already said its piece this click, and following it with "no probe fired
         	//because of damage" would be a second popup naming the wrong reason.
-        	if ((legacyBareGlobal('weaponManager') as Any).getFlightExclusivityBlock(flight, this)) return;
+        	if (legacyBareGlobal('weaponManager').getFlightExclusivityBlock(flight, this)) return;
 
         	//Nothing declared. Only speak up when the reason is one the player cannot see - a probe out of
         	//arc or out of range is already obvious, a probe refused for one point of damage is not.

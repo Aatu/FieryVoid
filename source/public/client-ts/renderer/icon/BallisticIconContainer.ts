@@ -2326,7 +2326,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 				case 'Sweeping':
 					type = 'purple';
 					if (weapon?.weaponClass === 'Particle') type = 'orange';
-					else if (weapon?.weaponClass === 'Molecular' && !(weapon instanceof (legacyBareGlobal('MolecularSlicerBeamL') as Any))) type = 'blue';
+					else if (weapon?.weaponClass === 'Molecular' && !(weapon instanceof legacyBareGlobal('MolecularSlicerBeamL'))) type = 'blue';
 					else if (weapon?.weaponClass === 'Gravitic') type = 'green';
 					else if (weapon?.weaponClass === 'Psychic') type = 'red';
 					else if (weapon?.weaponClass === 'Support') type = 'green';

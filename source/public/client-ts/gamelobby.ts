@@ -4876,7 +4876,7 @@ return {
 		if (copyDamageDiscarded) {
 			(window.confirm as Any).warning("Size reduced - pre-battle damage on the units above the new size was not copied.");
 		}
-		if (refitsDropped.length) (window.confirm as Any).warning((legacyBareGlobal('systemEnhancements') as Any).describeRemoved(refitsDropped));
+		if (refitsDropped.length) (window.confirm as Any).warning(legacyBareGlobal('systemEnhancements').describeRemoved(refitsDropped));
 		if (fleetDropped.length) (window.confirm as Any).warning(fleetDropped.join(' '));
 		//gamedata.populateFleetDropdown();
 	},
@@ -5142,7 +5142,7 @@ return {
 			(window.confirm as Any).warning("Size reduced - pre-battle damage on the units above the new size has been discarded.");
 		}
 		if (refitsDropped.length) {
-			(window.confirm as Any).warning((legacyBareGlobal('systemEnhancements') as Any).describeRemoved(refitsDropped));
+			(window.confirm as Any).warning(legacyBareGlobal('systemEnhancements').describeRemoved(refitsDropped));
 		}
 		//gamedata.populateFleetDropdown();
 	},
@@ -5744,7 +5744,7 @@ return {
 		}
 		if (destroyedPostsDropped.length && window.systemEnhancements) {
 			window.gamedata.calculateFleet();
-			(window.confirm as Any).fleetNotice((legacyBareGlobal('systemEnhancements') as Any).describeRemoved(destroyedPostsDropped));
+			(window.confirm as Any).fleetNotice(legacyBareGlobal('systemEnhancements').describeRemoved(destroyedPostsDropped));
 		}
 
 		//gamedata.populateFleetDropdown();

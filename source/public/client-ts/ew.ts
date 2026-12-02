@@ -1586,7 +1586,7 @@ return {
 
                 ew.adEWindicators(ship);
             }
-            (legacyBareGlobal('drawEntities') as Any)(); //no such global any more: legacy throws a ReferenceError here
+            legacyBareGlobal('drawEntities')(); //no such global any more: legacy throws a ReferenceError here
         }
     },
 
@@ -1598,7 +1598,7 @@ return {
 
             ew.adEWindicators(ship);
         }
-        (legacyBareGlobal('drawEntities') as Any)(); //no such global any more: legacy throws a ReferenceError here
+        legacyBareGlobal('drawEntities')(); //no such global any more: legacy throws a ReferenceError here
     },
 
 

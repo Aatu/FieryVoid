@@ -394,10 +394,10 @@ export function createShipManager() {
                 if (!last) {
                     break;
                 }
-                let lastpos = (legacyBareGlobal('hexgrid') as Any).hexCoToPixel((last as Any).x, (last as Any).y); // TYPE-ODDITY: moves have no x/y (refactor list)
+                let lastpos = legacyBareGlobal('hexgrid').hexCoToPixel((last as Any).x, (last as Any).y); // TYPE-ODDITY: moves have no x/y (refactor list)
                 lastpos.x = lastpos.x + last.xOffset * window.gamedata.zoom;
                 lastpos.y = lastpos.y + last.yOffset * window.gamedata.zoom;
-                let destination = (legacyBareGlobal('hexgrid') as Any).hexCoToPixel(movement.x, movement.y);
+                let destination = legacyBareGlobal('hexgrid').hexCoToPixel(movement.x, movement.y);
                 destination.x = destination.x + movement.xOffset * window.gamedata.zoom;
                 destination.y = destination.y + movement.yOffset * window.gamedata.zoom;
                 let perc = movement.animationtics / (window.animation as Any).movementspeed;
@@ -411,7 +411,7 @@ export function createShipManager() {
         let x = movement.x;
         let y = movement.y;
 
-        let lastpos = (legacyBareGlobal('hexgrid') as Any).hexCoToPixel(x, y);
+        let lastpos = legacyBareGlobal('hexgrid').hexCoToPixel(x, y);
         lastpos.x = Math.floor(lastpos.x + movement.xOffset * window.gamedata.zoom);
         lastpos.y = Math.floor(lastpos.y + movement.yOffset * window.gamedata.zoom);
         return lastpos;

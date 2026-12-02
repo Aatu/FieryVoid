@@ -7,7 +7,7 @@
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
-import type { ShipSystem } from '../shipSystem';
+import type { ShipSystem, Weapon } from '../shipSystem';
 import type { FireOrder } from '../../types/entries';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -343,7 +343,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
 
             if(shooter.team == target.team){
                 let distance = window.mathlib.getDistanceBetweenShipsInHex(shooter, target).toFixed(2);        
-                let rangePenalty = (legacyBareGlobal('weaponManager') as Any).calculateRangePenalty(distance, this);
+                let rangePenalty = legacyBareGlobal('weaponManager').calculateRangePenalty(distance, this as unknown as Weapon); // window.Gravitic is still typed any, so `this` is not seen as a Weapon
                 mod += rangePenalty; //refund range penalty for friendly units since OEW lock on allies not possible.
             }    
 
@@ -363,7 +363,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
                 this.hextarget = false;
                 this.ignoresLoS = false; 
                 if(this.target){   
-                    (legacyBareGlobal('webglScene') as Any).customEvent("RemoveTargetedHexagonInArc", {target: this.target, system: this});
+                    legacyBareGlobal('webglScene').customEvent("RemoveTargetedHexagonInArc", {target: this.target, system: this});
                 }                
             } 
 
@@ -407,7 +407,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
                 fireOrdersArray.push(fire); // Store each fire order
             }
 
-            (legacyBareGlobal('webglScene') as Any).customEvent("ShowTargetedHexagonInArc", {shooter: shooter, target: target, system: this});
+            legacyBareGlobal('webglScene').customEvent("ShowTargetedHexagonInArc", {shooter: shooter, target: target, system: this});
             this.hextarget = true; //switch gravNet from shipTarget mode to hexTarget mode.
 
             return fireOrdersArray; // Return all fire orders
@@ -444,7 +444,7 @@ export function createCustomEscalationClasses(target: Window): Record<string, An
                         };
                     fireOrdersArray.push(fire);
                 }  
-                (legacyBareGlobal('webglScene') as Any).customEvent("RemoveTargetedHexagonInArc", {target: this.target, system: this}); 
+                legacyBareGlobal('webglScene').customEvent("RemoveTargetedHexagonInArc", {target: this.target, system: this}); 
             }
             return fireOrdersArray; // Return all fire orders
         }

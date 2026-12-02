@@ -56,8 +56,8 @@ function drawHexGrid(canvas: Any, graphics: Any, gamedata: GameData, hexWidth: A
     const b = hl * 0.8660254; //0.86602540378443864676372317075294
 
     // The legacy code reads the bare global `hexgrid` here, not the parameter (see the header).
-    const horizontalCount = gamedata.gamewidth / (legacyBareGlobal('hexgrid') as Any).hexWidth() + 2;
-    const verticalCount = gamedata.gameheight / (legacyBareGlobal('hexgrid') as Any).hexHeight() + 2;
+    const horizontalCount = gamedata.gamewidth / legacyBareGlobal('hexgrid').hexWidth() + 2;
+    const verticalCount = gamedata.gameheight / legacyBareGlobal('hexgrid').hexHeight() + 2;
 
     for (let v = 0; v <= verticalCount; v++) {
         for (let h = 0; h <= horizontalCount; h++) {

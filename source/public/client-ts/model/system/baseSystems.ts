@@ -219,7 +219,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     	if (!ElintScanner.canDesignateJealous(ship)) return;
     	ElintScanner.getJealousArray(ship).jealousElintTurn = window.gamedata.turn;
     	window.gamedata.elintShips = Array(); //lazy cache of ELINT ships - rebuilt on next read
-    	(legacyBareGlobal('webglScene') as Any).customEvent("ShipEwChanged", { ship: ship });
+    	legacyBareGlobal('webglScene').customEvent("ShipEwChanged", { ship: ship });
     };
 
     /* Stand the ship down - and take back what only an ELINT could have allocated this turn, or it would
@@ -234,7 +234,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
     		return !(entry.turn == window.gamedata.turn && ElintScanner.ELINT_EW_TYPES.indexOf(entry.type) !== -1);
     	});
     	window.gamedata.elintShips = Array();
-    	(legacyBareGlobal('webglScene') as Any).customEvent("ShipEwChanged", { ship: ship });
+    	legacyBareGlobal('webglScene').customEvent("ShipEwChanged", { ship: ship });
     };
 
     /* Kirishiac orbital refit (KIRISHIAC_ORBITAL_REFITS_PLAN.md) - mirrors KirishiacElintModule in
@@ -2104,8 +2104,8 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         		let weapon = weapons[w];
         		if (!weapon || !weapon.weapon || weapon.name === 'jumpEngine') continue;
         		if (weapon.isRammingAttack) continue; //a collision, not firing - the server leaves rams alone too
-        		if (!(legacyBareGlobal('weaponManager') as Any).hasFiringOrder(unit, weapon)) continue;
-        		(legacyBareGlobal('weaponManager') as Any).removeFiringOrder(unit, weapon);
+        		if (!legacyBareGlobal('weaponManager').hasFiringOrder(unit, weapon)) continue;
+        		legacyBareGlobal('weaponManager').removeFiringOrder(unit, weapon);
         	}
         }
 
@@ -2139,8 +2139,8 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         		if (typeof sibling.initializationUpdate === 'function') sibling.initializationUpdate(); //the "JUMP" read-out
         	}
 
-        	if (typeof window.webglScene !== 'undefined' && (legacyBareGlobal('webglScene') as Any).customEvent) {
-        		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
+        	if (typeof window.webglScene !== 'undefined' && legacyBareGlobal('webglScene').customEvent) {
+        		legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: flight, system: this });
         	}
         }
 
@@ -2254,7 +2254,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	if (typeof window.shipManager.isDockingRider === 'function' && window.shipManager.isDockingRider(unit)) return false;
         	if (window.shipManager.getTurnDeployed(unit) > window.gamedata.turn) return false;
         	//D63: a drive recharging after an abduction may still be selected to CONTINUE the one it fed last turn.
-        	return (legacyBareGlobal('weaponManager') as Any).isLoaded(this) || this.getContinuableAbductionTargetId() !== null;
+        	return legacyBareGlobal('weaponManager').isLoaded(this) || this.getContinuableAbductionTargetId() !== null;
         }
 
         /* Mirror of JumpEngine::isContinuingAbduction, as the id of the unit this drive may keep abducting
@@ -2303,7 +2303,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         		return false;
         	}
         	//D63: recharging, it may only keep going against the unit it fed last turn.
-        	if (!(legacyBareGlobal('weaponManager') as Any).isLoaded(this) && this.getContinuableAbductionTargetId() !== parseInt(target.id, 10)) {
+        	if (!legacyBareGlobal('weaponManager').isLoaded(this) && this.getContinuableAbductionTargetId() !== parseInt(target.id, 10)) {
         		let held = window.gamedata.getShip(this.getContinuableAbductionTargetId());
         		(confirm as Any).error("This jump drive is recharging (" + this.turnsloaded + "/" + this.loadingtime + ")"
         			+ (held ? " and may only continue its abduction of " + held.name + "." : "."));
@@ -2540,8 +2540,8 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	if (!hex) return;
 
         	let ship = this.getOwningUnit();
-        	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
-        	(legacyBareGlobal('webglScene') as Any).customEvent('HexTargeted', { shooter: ship, hexagon: hex });   //draw the marker on the vortex hex
+        	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
+        	legacyBareGlobal('webglScene').customEvent('HexTargeted', { shooter: ship, hexagon: hex });   //draw the marker on the vortex hex
         }
 
         /* THE DECLARATION ITSELF - the order and the shutdown, and nothing that draws. Split out of doActivate
@@ -2586,7 +2586,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         		//A declared shot and a powered-down mount are incompatible, which is exactly why the
         		//ordinary Off button refuses a weapon that has one (canOffline tests hasFiringOrder). The
         		//player cannot fire this turn anyway, so withdraw the order rather than refuse the toggle.
-        		(legacyBareGlobal('weaponManager') as Any).removeFiringOrder(ship, system);
+        		legacyBareGlobal('weaponManager').removeFiringOrder(ship, system);
         		window.shipManager.power.stopOverloading(ship, system);
         		if (window.shipManager.power.getBoost(system)) window.shipManager.power.unsetBoost(ship, system);
 
@@ -2619,7 +2619,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	   Maintain off would silently undo their whole power plan. The declaration is withdrawn above,
         	   which is the entire job on one of these. */
         	if (this.chargesVortexUpkeep()) {
-        		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+        		legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
         		return;
         	}
 
@@ -2634,7 +2634,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         		window.shipManager.power.setOnline(ship, system, true); //skip the message: a bulk restore must not nag per system
         	}
 
-        	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+        	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
         }
 
         /* ⭐⭐ STAGE H5 - TURNING MAINTAIN OFF ON A HELD BLUE EXIT CANCELS THE WAVE BOOKED THROUGH IT.
@@ -2929,7 +2929,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         	if (Array.isArray(this.detectedNew) && this.detectedNew.includes(myTeam)) return true; // Already detected by our team.
 
         	// If the ship used offensive or ELINT EW, it is revealed
-        	const usedEW = (legacyBareGlobal('ew') as Any).getAllEWExceptDEW(ship); //Has used any EW abilities except DEW?
+        	const usedEW = legacyBareGlobal('ew').getAllEWExceptDEW(ship); //Has used any EW abilities except DEW?
         	if (usedEW > 0) {
         		return true; //If so, revealed.
         	}
@@ -2956,7 +2956,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
         	if (window.shipManager.isDestroyed(ship)) return true;//It's blown up, assume revealed.
         	//if (shipManager.power.isOffline(ship, this)) return true;
-        	if ((legacyBareGlobal('weaponManager') as Any).shipHasFiringOrder(ship)) return true;
+        	if (legacyBareGlobal('weaponManager').shipHasFiringOrder(ship)) return true;
 
         	/*
         	if (gamedata.gamephase != 3 && gamedata.gamephase != 5) return false;  //Cannot only try to detect at start of Pre-Firing/Firing Phase
@@ -3062,7 +3062,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
 
         	if (window.shipManager.isDestroyed(ship)) return true;//It's blown up, assume revealed. 
         	if (window.shipManager.power.isOffline(ship, this)) return true;
-        	if ((legacyBareGlobal('weaponManager') as Any).shipHasFiringOrder(ship)) return true;
+        	if (legacyBareGlobal('weaponManager').shipHasFiringOrder(ship)) return true;
 
         	//No one detected the ship
         	return false;
@@ -4265,7 +4265,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         		delete this.data["Specialists Used This Turn"];
         	}
 
-        	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+        	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
         }
 
         override doIndividualNotesTransfer(this: Any) {
@@ -4754,7 +4754,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         		}
         	}
         	this.active = true;
-        	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
+        	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: flight, system: this });
         }
 
         override doDeactivate(this: Any) {
@@ -4774,7 +4774,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         			}
         		}
         	}
-        	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
+        	legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: flight, system: this });
         }
     }
     legacyPrototype(PowerCapacitor, ['constructor', 'initializationUpdate', 'getRegeneration', 'getTurnStartTopUp', 'hasMaxBoost', 'getMaxBoost', 'doIndividualNotesTransfer', 'canActivate', 'canDeactivate', 'doActivate', 'doDeactivate']);
@@ -5204,7 +5204,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         					}
         				}
         			}
-        			(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
+        			legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: flight, system: this });
         		}
         	} else {
         		this.active = true;
@@ -5230,7 +5230,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         					}
         				}
         			}
-        			(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
+        			legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: flight, system: this });
         		}
         	} else {
         		this.active = false;
@@ -5487,7 +5487,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         			}
         		}
 
-        		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
+        		legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: flight, system: this });
         	}
 
         }
@@ -5511,7 +5511,7 @@ export function createBaseSystemsClasses(target: Window): Record<string, Any> {
         			}
         		}
 
-        		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
+        		legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: flight, system: this });
         	}
         }
 

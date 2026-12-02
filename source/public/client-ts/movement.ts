@@ -700,7 +700,7 @@ export function createShipMovement() {
         if (!window.shipManager.movement.canMove(ship)) return false;
         let lm = getLastMove(ship);
         let lastPosition = getLastMove(ship).position;
-        let pos = new (legacyBareGlobal('hexagon') as Any).Offset(lastPosition).getNeighbourAtDirection(lm.heading);
+        let pos = new (legacyBareGlobal('hexagon')).Offset(lastPosition).getNeighbourAtDirection(lm.heading);
         ship.movement[ship.movement.length] = {
             id: -1,
             type: "move",
@@ -905,7 +905,7 @@ export function createShipMovement() {
             if (unit.removed && unit.removedTurn != null && window.gamedata.turn >= unit.removedTurn) continue; //already closed
             let vortexMove = window.shipManager.movement.getLastCommitedMove(unit);
             if (!vortexMove) continue; //no deploy row yet - nothing to stand in
-            let vortexPos = new (legacyBareGlobal('hexagon') as Any).Offset(vortexMove.position);
+            let vortexPos = new (legacyBareGlobal('hexagon')).Offset(vortexMove.position);
             if (vortexPos.q == pos.q && vortexPos.r == pos.r) return unit;
         }
 
@@ -1074,10 +1074,10 @@ export function createShipMovement() {
         let moves = ship.movement;
         if (!moves || moves.length < 2) return null;
 
-        let here = new (legacyBareGlobal('hexagon') as Any).Offset(getLastMove(ship).position);
+        let here = new (legacyBareGlobal('hexagon')).Offset(getLastMove(ship).position);
 
         for (let i = moves.length - 1; i > 0; i--) {
-            let from = new (legacyBareGlobal('hexagon') as Any).Offset(moves[i - 1]!.position); // in range: i > 0
+            let from = new (legacyBareGlobal('hexagon')).Offset(moves[i - 1]!.position); // in range: i > 0
             if (from.equals(here)) continue; //same hex - keep walking back to the step that entered it
 
             for (let direction = 0; direction < 6; direction++) {
@@ -1280,7 +1280,7 @@ export function createShipMovement() {
         let newheading = right ? window.mathlib.addToHexFacing(lm.heading, 1) : window.mathlib.addToHexFacing(lm.heading, -1);
         let angle = window.mathlib.hexFacingToAngle(newheading);
 
-        let pos = new (legacyBareGlobal('hexagon') as Any).Offset(lm.position).getNeighbourAtDirection(newheading);
+        let pos = new (legacyBareGlobal('hexagon')).Offset(lm.position).getNeighbourAtDirection(newheading);
 
         //var isPivoting = shipManager.movement.isPivoting(ship);
 
@@ -1445,7 +1445,7 @@ export function createShipMovement() {
         if (ship.pivotcost > window.shipManager.movement.getRemainingEngineThrust(ship) && window.gamedata.gamephase != 3) return false;
         //		}
         if (ship.flight && window.gamedata.gamephase == 3) {
-            if (!(legacyBareGlobal('weaponManager') as Any).canCombatTurn(ship)) return false;
+            if (!legacyBareGlobal('weaponManager').canCombatTurn(ship)) return false;
             //a Redline Pilot's flight pivots without the thrust for it - its fire then at the tripled penalty (OFFICERS_PLAN.md Stage 32)
             if (window.shipManager.movement.getCombatPivotCost(ship) > window.shipManager.movement.getRemainingEngineThrust(ship)
                 && !(window.officers && window.officers.mayRedlinePivot(ship))) return false;
@@ -1524,7 +1524,7 @@ export function createShipMovement() {
         if (window.shipManager.movement.hasAnticipated(ship)) return false;
         if (window.shipManager.isDestroyed(ship)) return false;
         if (window.shipManager.getTurnDeployed(ship) > window.gamedata.turn) return false;
-        return (legacyBareGlobal('weaponManager') as Any).canCombatTurn(ship);
+        return legacyBareGlobal('weaponManager').canCombatTurn(ship);
     },
 
     /* EXPERT EVADER (OFFICERS_PLAN.md, user request 2026-10-20): Evade is a Firing-phase movement order, like a combat pivot
@@ -1548,7 +1548,7 @@ export function createShipMovement() {
         if (window.shipManager.isDestroyed(ship)) return false;
         if (window.shipManager.getTurnDeployed(ship) > window.gamedata.turn) return false;
         if (Object.keys(ship.attached).length !== 0 && !ship.detached) return false; //Is attached to something!
-        return (legacyBareGlobal('weaponManager') as Any).canCombatTurn(ship);
+        return legacyBareGlobal('weaponManager').canCombatTurn(ship);
     },
 
     doEvade: function doEvade(ship: Ship) {
@@ -1735,7 +1735,7 @@ export function createShipMovement() {
         if (window.shipManager.isDestroyed(target) || window.shipManager.getTurnDeployed(target) > window.gamedata.turn) return false;
         if (!window.shipManager.movement.chargeBeaten(ship, target)) return false;
         if (window.shipManager.shouldBeHidden(target)) return false;
-        return window.shipManager.getShipPosition(ship).distanceTo(window.shipManager.getShipPosition(target)) >= (legacyBareGlobal('officers') as Any).CHARGE_MIN_HEXES;
+        return window.shipManager.getShipPosition(ship).distanceTo(window.shipManager.getShipPosition(target)) >= legacyBareGlobal('officers').CHARGE_MIN_HEXES;
     },
 
     /* "Must have beaten him in initiative" = the target moved before him. Standard movement: one unit at a time, in hasBetterInitive's order
@@ -2316,7 +2316,7 @@ export function createShipMovement() {
 
             for (const system of valuesOf(ship.systems)) {
 
-                if (system instanceof (legacyBareGlobal('ThoughtShield') as Any)) {
+                if (system instanceof legacyBareGlobal('ThoughtShield')) {
                     // Adjust ThoughtShield health
                     system.currentHealth += value;
                 } else {
@@ -2330,7 +2330,7 @@ export function createShipMovement() {
             }
         }
 
-        (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: mindriderEngine });
+        legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: mindriderEngine });
 
     },
 
@@ -2984,7 +2984,7 @@ export function createShipMovement() {
             }
         }
 
-        return new (legacyBareGlobal('hexagon') as Any).Offset(move.position);
+        return new (legacyBareGlobal('hexagon')).Offset(move.position);
     },
 
 
@@ -3009,13 +3009,13 @@ export function createShipMovement() {
         let movedPos: Any = null;
         for (const m of getMovesNewestFirst(ship)) {
             if (m.type === "prefire" || m.type === "gravity") continue;
-            movedPos = new (legacyBareGlobal('hexagon') as Any).Offset(m.position);
+            movedPos = new (legacyBareGlobal('hexagon')).Offset(m.position);
             break;
         }
 
         if (!movedPos || movedPos.equals(oPos)) { //never dragged, or dragged within its own hex
             for (move of getMovesNewestFirst(ship)) {
-                if (!oPos.equals(new (legacyBareGlobal('hexagon') as Any).Offset(move.position))) return move.position;
+                if (!oPos.equals(new (legacyBareGlobal('hexagon')).Offset(move.position))) return move.position;
             }
             return oPos;
         }
@@ -3030,7 +3030,7 @@ export function createShipMovement() {
             //hex, so a unit that never left its deploy hex (mine, OSAT, base) matches every row
             //and would otherwise run off the end of its history and answer with the marker.
             if (move.type === "start" && !isTerrain) continue;
-            pos = new (legacyBareGlobal('hexagon') as Any).Offset(move.position);
+            pos = new (legacyBareGlobal('hexagon')).Offset(move.position);
             if (!movedPos.equals(pos)) return pos.toCube().add(drag).toOffset();
         }
 
@@ -3125,7 +3125,7 @@ export function createShipMovement() {
 
         if (done) {
             movement.commit = true;
-            (legacyBareGlobal('webglScene') as Any).customEvent("ShipMovementChanged", { ship: ship });
+            legacyBareGlobal('webglScene').customEvent("ShipMovementChanged", { ship: ship });
             window.webglScene.customEvent("AssignThrust", false)
 
             //For Contraction, need to amend level for first order.
@@ -3135,7 +3135,7 @@ export function createShipMovement() {
 
     cancelAssignThrustEvent: function cancelAssignThrustEvent(ship: Ship) {
         window.shipManager.movement.cancelAssignThrust(ship);
-        (legacyBareGlobal('webglScene') as Any).customEvent("ShipMovementChanged", { ship: ship });
+        legacyBareGlobal('webglScene').customEvent("ShipMovementChanged", { ship: ship });
     },
 
     cancelAssignThrust: function cancelAssignThrust(ship: Ship) {

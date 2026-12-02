@@ -16,7 +16,7 @@ export function createHexNumberSprite(HexagonSprite: HexagonSpriteClass) {
 
             if (text) {
                 // If there is custom text (like Thoughtwave, Ion Field, etc.), create a custom texture
-                this.uniforms.spriteTexture!.value = (legacyBareGlobal('createTextureWithText') as (...a: unknown[]) => unknown)(type, text, textColour, textSize, opacity);
+                this.uniforms.spriteTexture!.value = legacyBareGlobal('createTextureWithText')(type, text, textColour, textSize, opacity);
             }
 
             this.setPosition(position);

@@ -108,8 +108,8 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
            from what the server has; emStorm.js holds the rules. */
         override doIndividualNotesTransfer() {
         	this.individualNotesTransfer = "";
-        	if (!window.emStorm || !(legacyBareGlobal('emStorm') as Any).isEligible(this.ship, this)) return false;
-        	this.individualNotesTransfer = [(legacyBareGlobal('emStorm') as Any).isDeclared(this) ? 1 : 0];
+        	if (!window.emStorm || !legacyBareGlobal('emStorm').isEligible(this.ship, this)) return false;
+        	this.individualNotesTransfer = [legacyBareGlobal('emStorm').isDeclared(this) ? 1 : 0];
         	return true;
         }
     }
@@ -451,7 +451,7 @@ export function createDefensiveClasses(target: Window): Record<string, Any> {
         				}
         			}
         		}
-        		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: flight, system: this });
+        		legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: flight, system: this });
         	}
         }
 

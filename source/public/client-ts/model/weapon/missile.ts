@@ -307,7 +307,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
          //For HARM Missile
         override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
         	let mod = 0;
-        	mod = (legacyBareGlobal('ew') as Any).getAllOEWandCCEW(target);
+        	mod = legacyBareGlobal('ew').getAllOEWandCCEW(target);
         	return mod; 
         }
 
@@ -426,7 +426,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
                 let ship = window.gamedata.getShip(fire.shooterid);
                 if (ship) {
                     window.shipManager.power.setBoost(ship, this);
-                    (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+                    legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });
                 }
             }
         }
@@ -588,7 +588,7 @@ export function createMissileClasses(target: Window): Record<string, Any> {
                                     x: firstOf(weapon.fireOrders).x,
                                     y: firstOf(weapon.fireOrders).y,
                                 };        	
-        			let targetPosition = new (legacyBareGlobal('hexagon') as Any).Offset(hexpos.x, hexpos.y);
+        			let targetPosition = new (legacyBareGlobal('hexagon')).Offset(hexpos.x as number, hexpos.y as number); // TYPE-ODDITY: x/y of a fire order are numeric strings or integers
         			distance = window.shipManager.getShipPosition(shooter).distanceTo(targetPosition);        
         		}else{
                     distance = window.mathlib.getDistanceBetweenShipsInHex(shooter, target).toFixed(2);

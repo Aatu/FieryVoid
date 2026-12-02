@@ -6204,7 +6204,7 @@ return {
         // and other factors can push the raw chance above 100%, and the player wants
         // the true unmodified value. Only floored at 0 (a negative % reads oddly).
         function hitChancePct(ship: Ship) {
-            let r = (legacyBareGlobal('weaponManager') as Any).calculateHitChange(shooter, ship, weapon, -1);
+            let r = legacyBareGlobal('weaponManager').calculateHitChange(shooter, ship, weapon, -1);
             let pct = (r && typeof r === 'object') ? r.hitChance : r;
             pct = Math.round(parseFloat(pct) || 0);
             return Math.max(0, pct);
@@ -6225,7 +6225,7 @@ return {
                 if (!window.gamedata.isEnemy(shooter, c)) continue;
                 let dist = parseFloat(window.mathlib.getDistanceBetweenShipsInHex(anchor, c) as Any);
                 if (isNaN(dist) || dist > 1) continue;                       // within 1 hex of the anchor
-                if (!(legacyBareGlobal('weaponManager') as Any).isOnWeaponArc(shooter, c, weapon)) continue; // in the Blaster's arc
+                if (!legacyBareGlobal('weaponManager').isOnWeaponArc(shooter, c, weapon)) continue; // in the Blaster's arc
                 out.push(c);
             }
             out.sort(function (a, b) {

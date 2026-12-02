@@ -1329,7 +1329,7 @@ export function createShipPower() {
 
 		window.shipManager.power.setBoost(ship, system);
 		system.onBoostIncrease(); //To apply conditions/effects when a system is actually boosted.		
-		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: system });
+		legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: system });
 	},
 
 	clickMinus: function clickMinus(ship: Ship, system: ShipSystem) {
@@ -1363,7 +1363,7 @@ export function createShipPower() {
 		*/
 		window.shipManager.power.unsetBoost(ship, system);
 		system.onBoostDecrease();
-		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: system });
+		legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: system });
 	},
 
 	offlineAll: function offlineAll(ship: Ship, system: ShipSystem) {
@@ -1404,7 +1404,7 @@ export function createShipPower() {
 			window.shipManager.power.stopOverloading(ship, array[i]);
 		}
 
-		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship });
+		legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship });
 	},
 
 	//every craft's system named as `system` - a flight's weapons sit in its craft, not in ship.systems (OFFICERS_PLAN.md Stage 36)
@@ -1493,7 +1493,7 @@ export function createShipPower() {
 			}
 		}
 
-		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: system });
+		legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: system });
 	},
 
 	onlineAll: function onlineAll(ship: Ship, system: ShipSystem) {
@@ -1519,7 +1519,7 @@ export function createShipPower() {
 			}
 		}
 
-		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship });
+		legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship });
 	},
 
 	onOnlineClicked: function onOnlineClicked(ship: Ship, system: ShipSystem) {
@@ -1546,7 +1546,7 @@ export function createShipPower() {
 			system.onTurnOn(ship);
 		}
 
-		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: system });
+		legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: system });
 	},
 
 	onOverloadClicked: function onOverloadClicked(ship: Ship, system: ShipSystem) {
@@ -1561,7 +1561,7 @@ export function createShipPower() {
 		console.log("I am boosting!")
 
 		window.shipManager.power.setOverloading(ship, system);
-		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: system });
+		legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: system });
 	},
 
 	onStopOverloadClicked: function onStopOverloadClicked(ship: Ship, system: Weapon) {
@@ -1582,7 +1582,7 @@ export function createShipPower() {
 		if (system.overloadshots < system.extraoverloadshots && system.overloadshots !== 0) return; //To prevent stop overload AFTER an initial sustained shot is fired.
 
 		window.shipManager.power.stopOverloading(ship, system);
-		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: system });
+		legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: system });
 	}
 
 };

@@ -315,6 +315,8 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 
 **Test gaps (2026-12-02):** classfiles.compare's recorded scenario gaps (batches 6, 7, 9, 12) closed, and it compares inherited statics against an explicit accepted list (`INHERITED_STATICS_OK`). Test gaps 2: the eight older ones (deployment allies, movement orders/thrust/vortex, replay volley camera, lobby showship/Ally legend, spectator detection in baseSystems/customTrek) closed; none left recorded.
 
+**Types holes 1 (2026-12-02):** `legacyBareGlobal(name)` is typed by name (`Window[K]`, or a `LegacyBareGlobals` entry for names no page defines); the 212 casts at its call sites are gone, so F12 follows `weaponManager`, `webglScene`, `hexagon`... through them. `Any` in code 7,030 -> 6,832. Next: the class constructors' `json: Any`, then the managers.
+
 **Open next (not started; needs the user's pick):** real `this`/`json` types on the class methods (the `this: Any` / `declare X: Any` left by batches 1-13); whether to accept the key-order or own-constructor deviation and make the three remaining functions classes; removing the static-inheritance deviation (only if a reader ever appears).
 
 ---

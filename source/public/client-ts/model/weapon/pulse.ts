@@ -214,7 +214,7 @@ export function createPulseClasses(target: Window): Record<string, Any> {
 
                 this.fireOrders.push(fire);
             } 
-            (legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });   
+            legacyBareGlobal('webglScene').customEvent('SystemDataChanged', { ship: ship, system: this });   
         }
     }
     legacyPrototype(PointPulsar, ['constructor', 'initializationUpdate', 'checkFinished', 'doMultipleFireOrders', 'calculateSpecialHitChanceMod', 'checkSelfInterceptSystem', 'getInterceptOrderMode', 'doMultipleSelfIntercept']);

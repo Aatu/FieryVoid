@@ -27,15 +27,13 @@ export const graphics = {
     },
 
     showCanvas: function showCanvas(): void {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (legacyBareGlobal('$') as any)(legacyBareGlobal('canvasid')).show(); //.animate({opacity: 0.8}, "fast")
+        legacyBareGlobal('$')(legacyBareGlobal('canvasid')).show(); //.animate({opacity: 0.8}, "fast")
     },
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     hideCanvas: function hideCanvas(canvasid: string): void {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (legacyBareGlobal('$') as any)("canvasid").hide(); //.css("opacity", "0");
-        (legacyBareGlobal('clearCanvas') as () => void)();
+        legacyBareGlobal('$')("canvasid").hide(); //.css("opacity", "0");
+        legacyBareGlobal('clearCanvas')();
     },
 
     getCanvas: function getCanvas(canvasid: string): Ctx | null {

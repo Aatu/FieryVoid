@@ -244,7 +244,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
     const initSuperHeavyFighter = function (this: Fighter, json: Any, ship: Ship) {
         // Legacy reads an undeclared `staticFighter` here (no such parameter): a ReferenceError unless some
         // global of that name exists. Kept as is (TYPESCRIPT_CLIENT_REFACTOR.md).
-        const staticFighter = legacyBareGlobal('staticFighter') as Any;
+        const staticFighter = legacyBareGlobal('staticFighter');
         Object.keys(staticFighter).forEach(function (this: ShipSystem, key: string) {
             //this[key] = staticFighter[key];		//Old method that didn't slice arrays - DK 11.1.26
             if (Array.isArray(staticFighter[key])) {
@@ -491,7 +491,7 @@ export function createShipSystemClasses(): ShipSystemClasses {
 
             //Antimatter-specific
             // Legacy reads the bare global (defined by the still-legacy antimatter.js); a ReferenceError if it is missing.
-            if (this instanceof (legacyBareGlobal('AntimatterWeapon') as Any)) {
+            if (this instanceof legacyBareGlobal('AntimatterWeapon')) {
                 let updateDataPenalty = false;
                 if (!window.mathlib.arrayIsEmpty(this.rngNoPenaltyArray)) {
                     this.rngNoPenalty = this.rngNoPenaltyArray[this.firingMode];
