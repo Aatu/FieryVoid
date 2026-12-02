@@ -380,7 +380,7 @@ export function createShipManager() {
     },
 
     getShipPositionForDrawing: function getShipPositionForDrawing(ship: Ship): Point {
-        let movement: Any = null;
+        let movement: Any = null; // set only inside the loop (null after it when no move is committed; legacy then throws)
         for (const [i, move] of (ship.movement || []).entries()) {
             if (move.commit == false) break;
 
@@ -400,7 +400,7 @@ export function createShipManager() {
                 let destination = legacyBareGlobal('hexgrid').hexCoToPixel(movement.x, movement.y);
                 destination.x = destination.x + movement.xOffset * window.gamedata.zoom;
                 destination.y = destination.y + movement.yOffset * window.gamedata.zoom;
-                let perc = movement.animationtics / (window.animation as Any).movementspeed;
+                let perc = movement.animationtics / (window.animation as Any).movementspeed; // TYPE-ODDITY: window.animation is typed as a function with no movementspeed
 
                 return window.mathlib.getPointBetween(lastpos, destination, perc);
             }
@@ -1027,7 +1027,7 @@ export function createShipManager() {
     },
 
     getTurnDestroyed: function getTurnDestroyed(ship: Ship): number | null {
-        let turn: Any = null;
+        let turn: Any = null; // a turn number or null, compared with > / < as legacy does (null as 0)
         if (!window.shipManager.isDestroyed(ship)) return null; //if ship is not destroyed then it's not destroyed :)
         if (ship.flight) {
 
@@ -1666,7 +1666,7 @@ export function createShipManager() {
             let range = getDetectionRange(otherShip);
             if (range <= 0) continue;
 
-            let distance = parseFloat(window.mathlib.getDistanceBetweenShipsInHex(ship, otherShip) as Any);
+            let distance = parseFloat(window.mathlib.getDistanceBetweenShipsInHex(ship, otherShip));
             if (distance > range) continue;
 
             //LoS is only worth testing on a map that actually has blocking hexes (as the server does)

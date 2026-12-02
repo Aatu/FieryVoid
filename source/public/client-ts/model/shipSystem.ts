@@ -59,7 +59,7 @@ export interface WeaponConstructor {
     new (json: WeaponData, ship: Ship): Weapon;
     /** Runs the Weapon construction (ShipSystem's, then Weapon's) on an existing object: for the three weapon
      *  globals that stay constructor functions (Ammo, EWPulseTorpedo, CustomPhaseSweeper). */
-    init(self: Any, json: WeaponData, ship: Ship): void; // self: a half-built Weapon; Any, as Weapon's method signatures do not fit ShipSystem's (initShipSystem's `this`)
+    init(self: Any, json: WeaponData, ship: Ship): void; // self: a half-built Weapon (untyped: Weapon's method signatures do not fit ShipSystem's, initShipSystem's `this`)
     prototype: Weapon;
 }
 

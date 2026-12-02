@@ -457,7 +457,7 @@ export function createParticleClasses(target: Window) {
 
 
     class ParticleRepeater extends Particle {
-        declare target: Any;
+        declare target: Ship | null | undefined; // the initial shot's target, kept for the hex highlight
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -527,7 +527,7 @@ export function createParticleClasses(target: Window) {
                 let initialShot = this.fireOrders[0] as FireOrder; // TYPE-ODDITY: assumes an order exists (legacy reads it unguarded)
                 let initialTarget = window.gamedata.getShip(initialShot.targetid);
                 //var intialTargetPos = shipManager.getShipPosition(initialTarget);
-                let distance: Any = window.mathlib.getDistanceBetweenShipsInHex(initialTarget, target).toFixed(2);
+                let distance: Any = window.mathlib.getDistanceBetweenShipsInHex(initialTarget, target).toFixed(2); // Any: a toFixed string, compared to numbers
                 if (distance > 1) return; //Additonal target too far away
                 if (this.fireOrders.length == 1) {
                     hitmod = 10;
@@ -600,7 +600,7 @@ export function createParticleClasses(target: Window) {
 
                 // Ensure we only include fireOrders for the current turn and weapon, and only fireORders AFTER the one we are currently removing.
                 if (fireOrder.weaponid === this.id && fireOrder.turn === window.gamedata.turn && i > fireOrderNo) {
-                    (fireOrder as Any).chance += fireOrder.hitmod; // chance is optional on FireOrder; set on every order here
+                    (fireOrder.chance as number) += fireOrder.hitmod; // chance is optional on FireOrder; set on every order here
                 }
             }
 
@@ -636,7 +636,7 @@ export function createParticleClasses(target: Window) {
                     if (fireOrder.weaponid !== this.id || fireOrder.turn !== window.gamedata.turn) continue;
 
                     let checkTarget = window.gamedata.getShip(fireOrder.targetid);
-                    let distance: Any = window.mathlib.getDistanceBetweenShipsInHex(initialTarget, checkTarget).toFixed(2);
+                    let distance: Any = window.mathlib.getDistanceBetweenShipsInHex(initialTarget, checkTarget).toFixed(2); // Any: a toFixed string, compared to numbers
 
                     if (distance > 1) {
                         this.fireOrders.splice(i, 1);
@@ -917,10 +917,10 @@ export function createParticleClasses(target: Window) {
     legacyPrototype(TelekineticCutter, ['constructor', 'initializationUpdate', 'doMultipleFireOrders', 'checkFinished']);
 
     class MinorThoughtPulsar extends Particle {
-        declare dmgBoost5: Any;
-        declare hitBoost5: Any;
-        declare shotBoost: Any;
-        declare static THRUST_PER_STEP: Any;
+        declare dmgBoost5: number;
+        declare hitBoost5: number;
+        declare shotBoost: number;
+        declare static THRUST_PER_STEP: number;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
             //Free thrust allocation (replaces the old firing-mode presets). Each unit below costs
@@ -1006,7 +1006,7 @@ export function createParticleClasses(target: Window) {
 
         //Adjust the shown Offensive Bonus (the flight's OB * 5). Each hit step (+5 in the menu) adds +2 OB,
         //and the panel shows OB * 5, so +5 stored => +10 shown. Returns the adjusted OB-percent number.
-        adjustOffensiveBonusDisplay(baseObPercent: Any) {
+        adjustOffensiveBonusDisplay(baseObPercent: number) {
             return baseObPercent + (this.hitBoost5 | 0) * 2;
         }
 
@@ -1015,7 +1015,7 @@ export function createParticleClasses(target: Window) {
         //range — instead we summarise how many shots are boosted, e.g. "6-11 (2 shots at 11-16)". The
         //number of boosted shots is capped at the shots fired (base guns + extra shots). "Number of guns"
         //becomes the total shots fired this turn. Other keys / no allocation return the base untouched.
-        adjustDataValueDisplay(key: Any, baseValue: Any) {
+        adjustDataValueDisplay(key: string, baseValue: unknown) {
             if (key === 'Damage' && (this.dmgBoost5 | 0) > 0) {
                 let parts = String(baseValue).split('-');
                 let lo = parseInt(parts[0]!, 10);

@@ -45,6 +45,7 @@ import type { Ship, ShipBlueprint } from './model/ship';
 import type { ShipSystem, Weapon } from './model/shipSystem';
 import { entriesNewestFirst, getSystemArray, getSystemAt, itemAt, valuesOf } from './model/accessors';
 import type { RemovedEnhancement, SysEnhBase, SysEnhSwapStash, SystemEnhancementOffer, SystemEnhancementRow } from './types/enhancements';
+import type { PhpMap } from './types/ship';
 type Any = any;
 
 export function createSystemEnhancements() {
@@ -479,10 +480,10 @@ return {
 		for (let a = stash.appended.length - 1; a >= 0; a--) {
 			let appendedId = stash.appended[a] as number; // a counts down from length - 1
 			if (Array.isArray(ship.systems) && appendedId === ship.systems.length - 1) ship.systems.pop();
-			else delete (ship.systems as Any)[appendedId]; // copy by name
+			else delete (ship.systems as PhpMap<ShipSystem>)[appendedId]; // an array or an id-keyed map
 		}
 		for (let id in stash.replaced) {
-			if (Object.prototype.hasOwnProperty.call(stash.replaced, id)) (ship.systems as Any)[id] = stash.replaced[id]; // copy by name
+			if (Object.prototype.hasOwnProperty.call(stash.replaced, id)) (ship.systems as PhpMap<ShipSystem>)[id] = stash.replaced[id] as ShipSystem; // an array or an id-keyed map; id: an own key
 		}
 		delete ship[this.SWAP_KEY];
 	},
@@ -530,7 +531,7 @@ return {
 				let first = self.buildSwapSystem(ship, swap.orbital, old, className, mountId, swap.count, 1);
 				if (!first) return;
 				stash.replaced[mountId] = old;
-				(ship.systems as Any)[mountId] = first; // copy by name
+				(ship.systems as PhpMap<ShipSystem>)[mountId] = first; // an array or an id-keyed map
 				return;
 			}
 			//the mount is already swapped: only a second generator may join a first one, never a third
@@ -539,7 +540,7 @@ return {
 			let newId = getSystemArray(ship).length;
 			let second = self.buildSwapSystem(ship, swap.orbital, current, className, newId, swap.count, 2);
 			if (!second) return;
-			(ship.systems as Any)[newId] = second; // copy by name
+			(ship.systems as PhpMap<ShipSystem>)[newId] = second; // an array or an id-keyed map
 			stash.appended.push(newId);
 			seconds[swap.orbitalId] = true;
 		});
@@ -659,7 +660,7 @@ return {
 					if (system.fireControlArray && typeof system.fireControlArray === 'object') {
 						self.rememberBase(system, 'fireControlArray');
 						let base = (system[self.BASE_KEY] as SysEnhBase).fireControlArray;
-						let out: Any = Array.isArray(base) ? [] : {}; // Any: an array or a map, as the blueprint's
+						let out = (Array.isArray(base) ? [] : {}) as Record<string, unknown>; // an array or a map, as the blueprint's
 						for (let mode in base) {
 							if (!Object.prototype.hasOwnProperty.call(base, mode)) continue;
 							out[mode] = (Array.isArray(base[mode]) && !self.hasFixedFireControl(system, mode))
@@ -826,7 +827,7 @@ return {
 	/* +count to every entry of a mode-keyed map that passes `test`, as a NEW map. */
 	bumpMap: function bumpMap(map: Record<string, Any> | undefined, count: number, test: (v: number | string) => boolean) {
 		if (!map || typeof map !== 'object') return map;
-		let out: Any = Array.isArray(map) ? [] : {}; // Any: an array or a map, as the input
+		let out = (Array.isArray(map) ? [] : {}) as Record<string, unknown>; // an array or a map, as the input
 		for (let k in map) {
 			if (!Object.prototype.hasOwnProperty.call(map, k)) continue;
 			out[k] = test(map[k]) ? (parseInt(map[k], 10) || 0) + count : map[k];
