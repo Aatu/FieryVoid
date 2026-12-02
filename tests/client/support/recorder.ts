@@ -23,12 +23,18 @@ export function recorderPath(value: unknown): string | undefined {
     return (value && (typeof value === 'function' || typeof value === 'object')) ? (value as Any)[PATH] : undefined;
 }
 
+/** A class method passed as a value (`X.prototype.m` handed to a callback): named in TS, anonymous in legacy's assigned
+ *  `X.prototype.m = function () {}`. Its name is not an outcome (classes batch 6: CloakingDevice.getDetectionRating). */
+function isClassMethod(fn: Any): boolean {
+    return !Object.prototype.hasOwnProperty.call(fn, 'prototype') && !!fn.name && Function.prototype.toString.call(fn).startsWith(fn.name + '(');
+}
+
 /** Plain, comparable summary of a value passed to or set on a recorder. */
 export function summarise(value: unknown, depth = 0): unknown {
     const path = recorderPath(value);
     if (path) return `<${path}>`;
     if (value === null || value === undefined || typeof value !== 'object') {
-        return typeof value === 'function' ? `fn:${(value as Any).name || 'anonymous'}` : value;
+        return typeof value === 'function' ? `fn:${isClassMethod(value) ? 'anonymous' : (value as Any).name || 'anonymous'}` : value;
     }
     if (depth > 2) return '…';
     const v = value as Any;

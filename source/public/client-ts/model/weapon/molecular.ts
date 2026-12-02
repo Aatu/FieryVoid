@@ -5,7 +5,7 @@
 // is the factory body. Constructor functions, NOT classes, with assigned (enumerable) prototype methods: later legacy
 // files subclass them the old way (`X.call(this, …)`, `Object.create(X.prototype)`). Base classes are read from the
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
-import { legacyBareGlobal } from '../../legacyCompat';
+import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
 import type { ShipSystem } from '../shipSystem';
 import type { FireOrder, IncomingBallistic } from '../../types/entries';
@@ -16,129 +16,215 @@ type Any = any;
 
 export function createMolecularClasses(target: Window): Record<string, Any> {
 
+    // classes batch 6: the legacy file-level globals and the hoisted dialog helper, moved up from between the Slicer's
+    // methods so the classes are contiguous (load-time assignments only; publication order is the return list below).
+    // Legacy top-level vars: globals that the code reads (and reassigns) through the global object.
+    target.SLICER_SET_DAMAGE_BLOCK = 6; //points of set damage that buy one self-intercept
+
+    /* Self-interception is declared through its own allocation dialog: the player commits a
+       number of damage dice AND/OR a number of whole blocks of set damage, and EACH die and
+       EACH block becomes one selfIntercept fire order. The server counts orders (not points)
+       when working out how many incoming shots the Slicer may engage, so one order per unit
+       of committed capacity is what makes the two ends agree.
+
+       weaponManager.onDeclareSelfInterceptSingleAll (right-click) calls doMultipleSelfIntercept
+       synchronously for every similar weapon on the ship, so collect whoever asks within the
+       current tick and open a SINGLE dialog for the lot instead of stacking one per weapon. */
+    target.slicerSelfInterceptQueue = [];   // [{ship, weapon}]
+    target.slicerSelfInterceptTimer = null;
+
+    function openSlicerSelfInterceptDialog() {
+    	window.slicerSelfInterceptTimer = null;
+    	let queued = window.slicerSelfInterceptQueue;
+    	window.slicerSelfInterceptQueue = [];
+    	if (queued.length === 0) return;
+
+    	let inputs = [];
+    	for (let i = 0; i < queued.length; i++) {
+    		let weapon = queued[i].weapon;
+    		let maxDice = weapon.getRemainingDice();
+    		let maxBlocks = Math.floor(weapon.getRemainingSetDamage() / window.SLICER_SET_DAMAGE_BLOCK);
+    		if (maxDice <= 0 && maxBlocks <= 0) continue;
+
+    		inputs.push({
+    			id: weapon.id,
+    			label: weapon.displayName,
+    			max: maxDice,
+    			min: 0,
+    			value: maxDice > 0 ? 1 : 0,
+    			extra: {
+    				//Entered as POINTS of set damage rather than as a block count, so the number
+    				//the player types is the number they see everywhere else on the weapon. The
+    				//step keeps it on whole blocks - a part-block buys no interception.
+    				max: maxBlocks * window.SLICER_SET_DAMAGE_BLOCK,
+    				value: 0,
+    				min: 0,
+    				step: window.SLICER_SET_DAMAGE_BLOCK,
+    				label: 'damage'
+    			}
+    		});
+    	}
+
+    	if (inputs.length === 0) {
+    		(confirm as Any).error("Molecular Slicer has nothing left to commit to interception.");
+    		return;
+    	}
+
+    	let header = "Commit to interception - 1 die or " + window.SLICER_SET_DAMAGE_BLOCK + " set damage per intercept";
+    	(confirm as Any).askForMultipleValues(header, inputs, function (results: Any) {
+    		for (let id in results) {
+    			let val = results[id];
+    			let entry = null;
+    			for (let k = 0; k < queued.length; k++) {
+    				if (queued[k].weapon.id == id) {
+    					entry = queued[k];
+    					break;
+    				}
+    			}
+    			if (!entry) continue;
+    			//Back from points to whole blocks - one intercept order per block.
+    			let blocks = Math.floor((val.extra || 0) / window.SLICER_SET_DAMAGE_BLOCK);
+    			entry.weapon.addSelfInterceptOrders(entry.ship, val.value, blocks);
+    		}
+    	});
+    }
+
     const Molecular: Any = function Molecular(this: Any, json: Any, ship: Ship) {
     	window.Weapon.call(this, json, ship);
     };
     Molecular.prototype = Object.create(target.Weapon.prototype);
     Molecular.prototype.constructor = Molecular;
 
-    const FusionCannon: Any = function FusionCannon(this: Any, json: Any, ship: Ship) {
-    	Molecular.call(this, json, ship);
-    };
-    FusionCannon.prototype = Object.create(Molecular.prototype);
-    FusionCannon.prototype.constructor = FusionCannon;
+    class FusionCannon extends Molecular {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(FusionCannon, ['constructor']);
 
-    const HeavyFusionCannon: Any = function HeavyFusionCannon(this: Any, json: Any, ship: Ship) {
-    	Molecular.call(this, json, ship);
-    };
-    HeavyFusionCannon.prototype = Object.create(Molecular.prototype);
-    HeavyFusionCannon.prototype.constructor = HeavyFusionCannon;
+    class HeavyFusionCannon extends Molecular {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(HeavyFusionCannon, ['constructor']);
 
-    const LightfusionCannon: Any = function LightfusionCannon(this: Any, json: Any, ship: Ship) {
-    	Molecular.call(this, json, ship);
-    };
-    LightfusionCannon.prototype = Object.create(Molecular.prototype);
-    LightfusionCannon.prototype.constructor = LightfusionCannon;
+    class LightfusionCannon extends Molecular {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(LightfusionCannon, ['constructor']);
 
-    const MolecularDisruptor: Any = function MolecularDisruptor(this: Any, json: Any, ship: Ship) {
-    	Molecular.call(this, json, ship);
-    };
-    MolecularDisruptor.prototype = Object.create(Molecular.prototype);
-    MolecularDisruptor.prototype.constructor = MolecularDisruptor;
+    class MolecularDisruptor extends Molecular {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(MolecularDisruptor, ['constructor']);
 
-    const SuperHeavyMolecularDisruptor: Any = function SuperHeavyMolecularDisruptor(this: Any, json: Any, ship: Ship) {
-    	Molecular.call(this, json, ship);
-    };
-    SuperHeavyMolecularDisruptor.prototype = Object.create(Molecular.prototype);
-    SuperHeavyMolecularDisruptor.prototype.constructor = SuperHeavyMolecularDisruptor;
+    class SuperHeavyMolecularDisruptor extends Molecular {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(SuperHeavyMolecularDisruptor, ['constructor']);
 
 
 
-    const LightMolecularDisruptorShip: Any = function LightMolecularDisruptorShip(this: Any, json: Any, ship: Ship) {
-    	Molecular.call(this, json, ship);
-    };
-    LightMolecularDisruptorShip.prototype = Object.create(Molecular.prototype);
-    LightMolecularDisruptorShip.prototype.constructor = LightMolecularDisruptorShip;
+    class LightMolecularDisruptorShip extends Molecular {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(LightMolecularDisruptorShip, ['constructor']);
 
-    const MolecularPenetrator: Any = function MolecularPenetrator(this: Any, json: Any, ship: Ship) {
-    	Molecular.call(this, json, ship);
-    };
-    MolecularPenetrator.prototype = Object.create(Molecular.prototype);
-    MolecularPenetrator.prototype.constructor = MolecularPenetrator;
+    class MolecularPenetrator extends Molecular {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(MolecularPenetrator, ['constructor']);
 
-    const DestabilizerBeam: Any = function DestabilizerBeam(this: Any, json: Any, ship: Ship) {
-    	Molecular.call(this, json, ship);
-    };
-    DestabilizerBeam.prototype = Object.create(Molecular.prototype);
-    DestabilizerBeam.prototype.constructor = DestabilizerBeam;
+    class DestabilizerBeam extends Molecular {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(DestabilizerBeam, ['constructor']);
 
-    const MolecularFlayer: Any = function MolecularFlayer(this: Any, json: Any, ship: Ship) {
-    	Molecular.call(this, json, ship);
-    };
-    MolecularFlayer.prototype = Object.create(Molecular.prototype);
-    MolecularFlayer.prototype.constructor = MolecularFlayer;
+    class MolecularFlayer extends Molecular {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(MolecularFlayer, ['constructor']);
 
-    const FusionAgitator: Any = function FusionAgitator(this: Any, json: Any, ship: Ship) {
-    	Molecular.call(this, json, ship);
-    };
-    FusionAgitator.prototype = Object.create(Molecular.prototype);
-    FusionAgitator.prototype.constructor = FusionAgitator;
+    class FusionAgitator extends Molecular {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
 
-    FusionAgitator.prototype.hasMaxBoost = function () {
-    	return true;
-    };
+        hasMaxBoost() {
+        	return true;
+        }
 
-    FusionAgitator.prototype.getMaxBoost = function () {
-    	return this.maxBoostLevel;
-    };
+        getMaxBoost() {
+        	return this.maxBoostLevel;
+        }
 
-    FusionAgitator.prototype.initBoostableInfo = function () {
-    	switch (window.shipManager.power.getBoost(this)) {
-    		case 0:
-    			this.data["Damage"] = '15 - 60';
-    			this.data["Boostlevel"] = '0';
-    			break;
-    		case 1:
-    			this.data["Damage"] = '16 - 70';
-    			this.data["Boostlevel"] = '1';
-    			break;
-    		case 2:
-    			this.data["Damage"] = '17 - 80';
-    			this.data["Boostlevel"] = '2';
-    			break;
-    		case 3:
-    			this.data["Damage"] = '18 - 90';
-    			this.data["Boostlevel"] = '3';
-    			break;
-    		case 4:
-    			this.data["Damage"] = '19 - 100';
-    			this.data["Boostlevel"] = '4';
-    			break;
-    		default:
-    			this.data["Damage"] = '15 - 60';
-    			this.data["Boostlevel"] = '0';
-    			break;
-    	}
-    	return this;
-    };
+        initBoostableInfo() {
+        	switch (window.shipManager.power.getBoost(this)) {
+        		case 0:
+        			this.data["Damage"] = '15 - 60';
+        			this.data["Boostlevel"] = '0';
+        			break;
+        		case 1:
+        			this.data["Damage"] = '16 - 70';
+        			this.data["Boostlevel"] = '1';
+        			break;
+        		case 2:
+        			this.data["Damage"] = '17 - 80';
+        			this.data["Boostlevel"] = '2';
+        			break;
+        		case 3:
+        			this.data["Damage"] = '18 - 90';
+        			this.data["Boostlevel"] = '3';
+        			break;
+        		case 4:
+        			this.data["Damage"] = '19 - 100';
+        			this.data["Boostlevel"] = '4';
+        			break;
+        		default:
+        			this.data["Damage"] = '15 - 60';
+        			this.data["Boostlevel"] = '0';
+        			break;
+        	}
+        	return this;
+        }
+    }
+    legacyPrototype(FusionAgitator, ['constructor', 'hasMaxBoost', 'getMaxBoost', 'initBoostableInfo']);
 
-    const EarlyFusionAgitator: Any = function EarlyFusionAgitator(this: Any, json: Any, ship: Ship) {
-    	Molecular.call(this, json, ship);
-    };
-    EarlyFusionAgitator.prototype = Object.create(Molecular.prototype);
-    EarlyFusionAgitator.prototype.constructor = EarlyFusionAgitator;
+    class EarlyFusionAgitator extends Molecular {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(EarlyFusionAgitator, ['constructor']);
 
-    const FusionCutter: Any = function FusionCutter(this: Any, json: Any, ship: Ship) {
-    	Molecular.call(this, json, ship);
-    };
-    FusionCutter.prototype = Object.create(Molecular.prototype);
-    FusionCutter.prototype.constructor = FusionCutter;
+    class FusionCutter extends Molecular {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(FusionCutter, ['constructor']);
 
-    const FtrPolarityCannon: Any = function FtrPolarityCannon(this: Any, json: Any, ship: Ship) {
-    	window.Weapon.call(this, json, ship);
-    };
-    FtrPolarityCannon.prototype = Object.create(target.Weapon.prototype);
-    FtrPolarityCannon.prototype.constructor = FtrPolarityCannon;
+    class FtrPolarityCannon extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(FtrPolarityCannon, ['constructor']);
 
 
     /* ---------------------------------------------------------------------------------
@@ -161,8 +247,6 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
      * each block committed becomes one selfIntercept fire order (= one incoming shot the
      * Slicer may engage). The Light Slicer has no interception rating and is excluded.
      * ------------------------------------------------------------------------------- */
-    // Legacy top-level vars: globals that the code reads (and reassigns) through the global object.
-    target.SLICER_SET_DAMAGE_BLOCK = 6; //points of set damage that buy one self-intercept
 
     const MolecularSlicerBeamL: Any = function MolecularSlicerBeamL(this: Any, json: Any, ship: Ship) {
     	window.Weapon.call(this, json, ship);
@@ -435,73 +519,6 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	return true;
     };
 
-    /* Self-interception is declared through its own allocation dialog: the player commits a
-       number of damage dice AND/OR a number of whole blocks of set damage, and EACH die and
-       EACH block becomes one selfIntercept fire order. The server counts orders (not points)
-       when working out how many incoming shots the Slicer may engage, so one order per unit
-       of committed capacity is what makes the two ends agree.
-
-       weaponManager.onDeclareSelfInterceptSingleAll (right-click) calls doMultipleSelfIntercept
-       synchronously for every similar weapon on the ship, so collect whoever asks within the
-       current tick and open a SINGLE dialog for the lot instead of stacking one per weapon. */
-    target.slicerSelfInterceptQueue = [];   // [{ship, weapon}]
-    target.slicerSelfInterceptTimer = null;
-
-    function openSlicerSelfInterceptDialog() {
-    	window.slicerSelfInterceptTimer = null;
-    	let queued = window.slicerSelfInterceptQueue;
-    	window.slicerSelfInterceptQueue = [];
-    	if (queued.length === 0) return;
-
-    	let inputs = [];
-    	for (let i = 0; i < queued.length; i++) {
-    		let weapon = queued[i].weapon;
-    		let maxDice = weapon.getRemainingDice();
-    		let maxBlocks = Math.floor(weapon.getRemainingSetDamage() / window.SLICER_SET_DAMAGE_BLOCK);
-    		if (maxDice <= 0 && maxBlocks <= 0) continue;
-
-    		inputs.push({
-    			id: weapon.id,
-    			label: weapon.displayName,
-    			max: maxDice,
-    			min: 0,
-    			value: maxDice > 0 ? 1 : 0,
-    			extra: {
-    				//Entered as POINTS of set damage rather than as a block count, so the number
-    				//the player types is the number they see everywhere else on the weapon. The
-    				//step keeps it on whole blocks - a part-block buys no interception.
-    				max: maxBlocks * window.SLICER_SET_DAMAGE_BLOCK,
-    				value: 0,
-    				min: 0,
-    				step: window.SLICER_SET_DAMAGE_BLOCK,
-    				label: 'damage'
-    			}
-    		});
-    	}
-
-    	if (inputs.length === 0) {
-    		(confirm as Any).error("Molecular Slicer has nothing left to commit to interception.");
-    		return;
-    	}
-
-    	let header = "Commit to interception - 1 die or " + window.SLICER_SET_DAMAGE_BLOCK + " set damage per intercept";
-    	(confirm as Any).askForMultipleValues(header, inputs, function (results: Any) {
-    		for (let id in results) {
-    			let val = results[id];
-    			let entry = null;
-    			for (let k = 0; k < queued.length; k++) {
-    				if (queued[k].weapon.id == id) {
-    					entry = queued[k];
-    					break;
-    				}
-    			}
-    			if (!entry) continue;
-    			//Back from points to whole blocks - one intercept order per block.
-    			let blocks = Math.floor((val.extra || 0) / window.SLICER_SET_DAMAGE_BLOCK);
-    			entry.weapon.addSelfInterceptOrders(entry.ship, val.value, blocks);
-    		}
-    	});
-    }
 
     /* The Slicer does not spend GUNS on interception: it spends dice and set damage out of a shared
        pool, and each defensive order costs the offensive shots 5% through recalculateForIntercept. A
@@ -711,233 +728,234 @@ export function createMolecularClasses(target: Window): Record<string, Any> {
     	return (this.getRemainingDice() <= 0 && this.getRemainingSetDamage() <= 0);
     };
 
-    const MolecularSlicerBeamM: Any = function MolecularSlicerBeamM(this: Any, json: Any, ship: Ship) {
-    	MolecularSlicerBeamL.call(this, json, ship);
-    };
-    MolecularSlicerBeamM.prototype = Object.create(MolecularSlicerBeamL.prototype);
-    MolecularSlicerBeamM.prototype.constructor = MolecularSlicerBeamM;
-
-    MolecularSlicerBeamM.prototype.slicerPools = {
+    class MolecularSlicerBeamM extends MolecularSlicerBeamL {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    (MolecularSlicerBeamM.prototype as Any).slicerPools = {
     	1: { dice: 8, set: 12 },
     	2: { dice: 12, set: 24 },
     	3: { dice: 16, set: 36 }
     };
+    legacyPrototype(MolecularSlicerBeamM, ['constructor', 'slicerPools']);
 
-    const MolecularSlicerBeamH: Any = function MolecularSlicerBeamH(this: Any, json: Any, ship: Ship) {
-    	MolecularSlicerBeamL.call(this, json, ship);
-    };
-    MolecularSlicerBeamH.prototype = Object.create(MolecularSlicerBeamL.prototype);
-    MolecularSlicerBeamH.prototype.constructor = MolecularSlicerBeamH;
+    class MolecularSlicerBeamH extends MolecularSlicerBeamL {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
 
-    MolecularSlicerBeamH.prototype.slicerPools = {
+        getPools() {
+        	let turns = Math.min(3, Math.max(1, this.turnsloaded));
+        	//Raking mode can never draw on a three-turn charge - it is capped at two turns' output
+        	//(see setSystemDataWindow). Mirrored server-side by getEffectiveTurnsLoaded().
+        	if (this.firingMode == 2) turns = Math.min(2, turns);
+        	if(window.gamedata.gamephase == -2) turns = 3; //Always max charge in gamelobby.	
+        	return this.slicerPools[turns];
+        }
+
+        initializationUpdate() {
+        	this.fireControl = this.fireControlArray[this.firingMode]; //reset
+
+        	//Pool sizes and the damage readout (including the Raking-at-full-charge cap) all come
+        	//out of getPools(), so the base implementation covers them.
+        	MolecularSlicerBeamL.prototype.initializationUpdate.call(this);
+
+        	//Piercing Mode at 1 or 2 turn charge doesn't get -20% hitchance
+        	//if(this.turnsloaded < 3 && (this.firingMode == 1 || this.firingMode == 3)){
+        	if(this.turnsloaded < 3 && this.firingMode == 1){
+        		this.data["Fire control (fighter/med/cap)"] = '20/30/40';
+        	}
+
+            if(this.startArcArray.length > 0){ //More than one arc e.g. Battlecruiser
+        		this.data["Arc"] = this.startArcArray[0] + "..." + this.endArcArray[0] + ", " +  this.startArcArray[1] + "..." + this.endArcArray[1];
+        	}
+
+        	return this;
+        }
+
+        calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
+        	let mod = 0;
+        	//Check fireOrders length and deduct (length -1 *5)
+        	let currentShots = this.fireOrders.length; //
+        	mod -= Math.max(0, currentShots); //This is called when considering the NEXT shot.  So can just use current length as mod.
+
+        	//if (this.turnsloaded < 3 && (this.firingMode == 1 || this.firingMode == 3)) mod += 4;
+        	if (this.turnsloaded < 3 && this.firingMode == 1) mod += 4;	
+
+            if(target.flight &&  calledid && calledid !== -1){ //Has fireorder against fighter unit, and is a called shot
+                mod += 8; //CalledShotmod is -8, so just compensate for that.            
+            }
+
+        	return mod;
+        }
+
+        // H inherits doMultipleFireOrders from L now that L handles grouping and delegation.
+        // We only need to override isLegalToFireMode.
+        isLegalToFireMode(shooter: Ship) {
+        	if (this.turnsloaded >= 3) {
+        		const currentMode = this.firingMode;
+
+        		for (let i = this.fireOrders.length - 1; i >= 0; i--) {
+        			//Self-intercept orders are defensive and carry whatever mode the weapon happened
+        			//to be set to when they were declared - they aren't a mode commitment, so they
+        			//must not trip the Piercing/Raking mixing guard.
+        			if (this.fireOrders[i].type === "selfIntercept") continue;
+
+        			const existingMode = this.fireOrders[i].firingMode;
+
+        			//const existingPiercing = (existingMode === 1 || existingMode === 3);
+        			//const currentPiercing = (currentMode === 1 || currentMode === 3);
+        			const existingPiercing = existingMode === 1;
+        			const currentPiercing = currentMode === 1;
+
+        			if (existingPiercing !== currentPiercing) {
+        				(confirm as Any).error("You cannot mix Piercing and Raking modes whilst at full charge.");
+        				return false;
+        			}
+        		}
+        	}
+        	return true;
+        }
+
+        removeMultiModeSplit(ship: Ship, target: Ship) {
+
+        	let removed = false;
+
+        	if (target) {
+        		// Search from newest → oldest
+        		for (let i = this.fireOrders.length - 1; i >= 0; i--) {
+        			const fireOrder = this.fireOrders[i];
+        			if (fireOrder.type === "selfIntercept") continue; //has its own remove button
+
+        			if (this.firingMode == fireOrder.firingMode && fireOrder.targetid == target.id) {
+        				// Remove the matching fire order
+        				this.fireOrders.splice(i, 1);
+        				removed = true;
+        				break;
+        			}
+        		}
+        	}
+
+        	// If NONE matched, remove the last OFFENSIVE fire order instead. Self-intercept orders
+        	// are peeled off with the dedicated intercept-remove button (which also fixes up the
+        	// remaining shots' hit chances), so they must not be swept up here.
+        	if (!removed) {
+        		for (let i = this.fireOrders.length - 1; i >= 0; i--) {
+        			if (this.fireOrders[i].type === "selfIntercept") continue;
+        			this.fireOrders.splice(i, 1);
+        			removed = true;
+        			break;
+        		}
+        	}
+
+        	// Always fire the events if something was removed
+        	if (removed) {
+        		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+        		(legacyBareGlobal('webglScene') as Any).customEvent('SplitOrderRemoved', { shooter: ship, target: target });
+        	}
+        }
+
+        removeAllMultiModeSplit(ship: Ship) {
+
+        	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
+        		this.fireOrders.splice(i, 1); // Remove the specific fire order
+
+        	}
+
+        	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
+        }
+    }
+    (MolecularSlicerBeamH.prototype as Any).slicerPools = {
     	1: { dice: 8, set: 12 },
     	2: { dice: 16, set: 24 },
     	3: { dice: 24, set: 36 }
     };
-
-    MolecularSlicerBeamH.prototype.getPools = function () {
-    	let turns = Math.min(3, Math.max(1, this.turnsloaded));
-    	//Raking mode can never draw on a three-turn charge - it is capped at two turns' output
-    	//(see setSystemDataWindow). Mirrored server-side by getEffectiveTurnsLoaded().
-    	if (this.firingMode == 2) turns = Math.min(2, turns);
-    	if(window.gamedata.gamephase == -2) turns = 3; //Always max charge in gamelobby.	
-    	return this.slicerPools[turns];
-    };
-
-    MolecularSlicerBeamH.prototype.initializationUpdate = function () {
-    	this.fireControl = this.fireControlArray[this.firingMode]; //reset
-
-    	//Pool sizes and the damage readout (including the Raking-at-full-charge cap) all come
-    	//out of getPools(), so the base implementation covers them.
-    	MolecularSlicerBeamL.prototype.initializationUpdate.call(this);
-
-    	//Piercing Mode at 1 or 2 turn charge doesn't get -20% hitchance
-    	//if(this.turnsloaded < 3 && (this.firingMode == 1 || this.firingMode == 3)){
-    	if(this.turnsloaded < 3 && this.firingMode == 1){
-    		this.data["Fire control (fighter/med/cap)"] = '20/30/40';
-    	}
-
-        if(this.startArcArray.length > 0){ //More than one arc e.g. Battlecruiser
-    		this.data["Arc"] = this.startArcArray[0] + "..." + this.endArcArray[0] + ", " +  this.startArcArray[1] + "..." + this.endArcArray[1];
-    	}
-
-    	return this;
-    };
-
-    MolecularSlicerBeamH.prototype.calculateSpecialHitChanceMod = function (shooter: Ship, target: Ship, calledid: Any) {
-    	let mod = 0;
-    	//Check fireOrders length and deduct (length -1 *5)
-    	let currentShots = this.fireOrders.length; //
-    	mod -= Math.max(0, currentShots); //This is called when considering the NEXT shot.  So can just use current length as mod.
-
-    	//if (this.turnsloaded < 3 && (this.firingMode == 1 || this.firingMode == 3)) mod += 4;
-    	if (this.turnsloaded < 3 && this.firingMode == 1) mod += 4;	
-
-        if(target.flight &&  calledid && calledid !== -1){ //Has fireorder against fighter unit, and is a called shot
-            mod += 8; //CalledShotmod is -8, so just compensate for that.            
-        }
-
-    	return mod;
-    };
-
     /* Piercing and Raking shots can stand side by side (below full charge), and their fire control differs
        by mode, as does the +4 Piercing-below-full-charge correction in calculateSpecialHitChanceMod above -
        both read this.firingMode. So the display paths may switch the Slicer into a shot's OWN mode to price
        it (weaponManager.setModeForFireOrder); restoreFiringMode then re-runs initializationUpdate to put
        back the pool-based "Damage" and the Piercing fire-control readout the switch overwrote. Without this
        the INCOMING list priced a Raking shot with Piercing fire control once the Slicer was switched back. */
-    MolecularSlicerBeamH.prototype.displaysOrdersInOwnMode = true;
+    (MolecularSlicerBeamH.prototype as Any).displaysOrdersInOwnMode = true;
+    legacyPrototype(MolecularSlicerBeamH, ['constructor', 'slicerPools', 'getPools', 'initializationUpdate', 'calculateSpecialHitChanceMod', 'displaysOrdersInOwnMode', 'isLegalToFireMode', 'removeMultiModeSplit', 'removeAllMultiModeSplit']);
 
-    // H inherits doMultipleFireOrders from L now that L handles grouping and delegation.
-    // We only need to override isLegalToFireMode.
-    MolecularSlicerBeamH.prototype.isLegalToFireMode = function (shooter: Ship) {
-    	if (this.turnsloaded >= 3) {
-    		const currentMode = this.firingMode;
+    class MultiphasedCutterL extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
+    }
+    legacyPrototype(MultiphasedCutterL, ['constructor']);
 
-    		for (let i = this.fireOrders.length - 1; i >= 0; i--) {
-    			//Self-intercept orders are defensive and carry whatever mode the weapon happened
-    			//to be set to when they were declared - they aren't a mode commitment, so they
-    			//must not trip the Piercing/Raking mixing guard.
-    			if (this.fireOrders[i].type === "selfIntercept") continue;
+    class MultiphasedCutter extends target.Weapon {
+        constructor(json: Any, ship: Ship) {
+            super(json, ship);
+        }
 
-    			const existingMode = this.fireOrders[i].firingMode;
+        override initializationUpdate() {
+        	if (this.firingMode == 2) {
+        		this.data["Shots Remaining"] = this.guns - this.fireOrders.length;
+        	} else {
+        		delete this.data["Shots Remaining"];
+        	}
+        	return this;
+        }
 
-    			//const existingPiercing = (existingMode === 1 || existingMode === 3);
-    			//const currentPiercing = (currentMode === 1 || currentMode === 3);
-    			const existingPiercing = existingMode === 1;
-    			const currentPiercing = currentMode === 1;
+        override checkFinished() {
+        	if (this.fireOrders.length > 2) return true;
+        	return false;
+        }
 
-    			if (existingPiercing !== currentPiercing) {
-    				(confirm as Any).error("You cannot mix Piercing and Raking modes whilst at full charge.");
-    				return false;
-    			}
-    		}
-    	}
-    	return true;
-    };
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
 
-    MolecularSlicerBeamH.prototype.removeMultiModeSplit = function (ship: Ship, target: Ship) {
+        	let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
 
-    	let removed = false;
+        	if (this.fireOrders.length > 2) return;
 
-    	if (target) {
-    		// Search from newest → oldest
-    		for (let i = this.fireOrders.length - 1; i >= 0; i--) {
-    			const fireOrder = this.fireOrders[i];
-    			if (fireOrder.type === "selfIntercept") continue; //has its own remove button
+        	let fireOrdersArray = []; // Store multiple fire orders
 
-    			if (this.firingMode == fireOrder.firingMode && fireOrder.targetid == target.id) {
-    				// Remove the matching fire order
-    				this.fireOrders.splice(i, 1);
-    				removed = true;
-    				break;
-    			}
-    		}
-    	}
+        	for (let s = 0; s < shotsOnTarget; s++) {
+        		let fireid = shooter.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
+        		let calledid = -1;
 
-    	// If NONE matched, remove the last OFFENSIVE fire order instead. Self-intercept orders
-    	// are peeled off with the dedicated intercept-remove button (which also fixes up the
-    	// remaining shots' hit chances), so they must not be swept up here.
-    	if (!removed) {
-    		for (let i = this.fireOrders.length - 1; i >= 0; i--) {
-    			if (this.fireOrders[i].type === "selfIntercept") continue;
-    			this.fireOrders.splice(i, 1);
-    			removed = true;
-    			break;
-    		}
-    	}
+        		if (system) {
+        			// When the system is a subsystem, make all damage go through
+        			// the parent.
+        			while (system.parentId > 0) {
+        				system = window.shipManager.systems.getSystem(legacyBareGlobal('ship'), system.parentId);
+        			}
 
-    	// Always fire the events if something was removed
-    	if (removed) {
-    		(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
-    		(legacyBareGlobal('webglScene') as Any).customEvent('SplitOrderRemoved', { shooter: ship, target: target });
-    	}
-    };
+        			calledid = system.id;
+        		}
 
-    MolecularSlicerBeamH.prototype.removeAllMultiModeSplit = function (ship: Ship) {
+        		let chance = window.weaponManager.calculateHitChange(shooter, target, this as Any, calledid).hitChance;
+        		if (chance < 1) continue;
 
-    	for (let i = this.fireOrders.length - 1; i >= 0; i--) {
-    		this.fireOrders.splice(i, 1); // Remove the specific fire order
+        		let fire = {
+        			id: fireid,
+        			type: 'normal',
+        			shooterid: shooter.id,
+        			targetid: target.id,
+        			weaponid: this.id,
+        			calledid: calledid,
+        			turn: window.gamedata.turn,
+        			firingMode: this.firingMode,
+        			shots: 1,
+        			x: "null",
+        			y: "null",
+        			damageclass: 'Sweeping',
+        			chance: chance,
+        			hitmod: 0,
+        			notes: "Split"
+        		};
 
-    	}
+        		fireOrdersArray.push(fire); // Store each fire order
+        	}
 
-    	(legacyBareGlobal('webglScene') as Any).customEvent('SystemDataChanged', { ship: ship, system: this });
-    };
-
-    const MultiphasedCutterL: Any = function MultiphasedCutterL(this: Any, json: Any, ship: Ship) {
-    	window.Weapon.call(this, json, ship);
-    };
-    MultiphasedCutterL.prototype = Object.create(target.Weapon.prototype);
-    MultiphasedCutterL.prototype.constructor = MultiphasedCutterL;
-
-    const MultiphasedCutter: Any = function MultiphasedCutter(this: Any, json: Any, ship: Ship) {
-    	window.Weapon.call(this, json, ship);
-    };
-    MultiphasedCutter.prototype = Object.create(target.Weapon.prototype);
-    MultiphasedCutter.prototype.constructor = MultiphasedCutter;
-
-    MultiphasedCutter.prototype.initializationUpdate = function () {
-    	if (this.firingMode == 2) {
-    		this.data["Shots Remaining"] = this.guns - this.fireOrders.length;
-    	} else {
-    		delete this.data["Shots Remaining"];
-    	}
-    	return this;
-    };
-
-    MultiphasedCutter.prototype.checkFinished = function () {
-    	if (this.fireOrders.length > 2) return true;
-    	return false;
-    };
-
-    MultiphasedCutter.prototype.doMultipleFireOrders = function (shooter: Ship, target: Ship, system: ShipSystem) {
-
-    	let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
-
-    	if (this.fireOrders.length > 2) return;
-
-    	let fireOrdersArray = []; // Store multiple fire orders
-
-    	for (let s = 0; s < shotsOnTarget; s++) {
-    		let fireid = shooter.id + "_" + this.id + "_" + (this.fireOrders.length + 1);
-    		let calledid = -1;
-
-    		if (system) {
-    			// When the system is a subsystem, make all damage go through
-    			// the parent.
-    			while (system.parentId > 0) {
-    				system = window.shipManager.systems.getSystem(legacyBareGlobal('ship'), system.parentId);
-    			}
-
-    			calledid = system.id;
-    		}
-
-    		let chance = window.weaponManager.calculateHitChange(shooter, target, this, calledid).hitChance;
-    		if (chance < 1) continue;
-
-    		let fire = {
-    			id: fireid,
-    			type: 'normal',
-    			shooterid: shooter.id,
-    			targetid: target.id,
-    			weaponid: this.id,
-    			calledid: calledid,
-    			turn: window.gamedata.turn,
-    			firingMode: this.firingMode,
-    			shots: 1,
-    			x: "null",
-    			y: "null",
-    			damageclass: 'Sweeping',
-    			chance: chance,
-    			hitmod: 0,
-    			notes: "Split"
-    		};
-
-    		fireOrdersArray.push(fire); // Store each fire order
-    	}
-
-    	return fireOrdersArray; // Return all fire orders
-    };
+        	return fireOrdersArray; // Return all fire orders
+        }
+    }
+    legacyPrototype(MultiphasedCutter, ['constructor', 'initializationUpdate', 'checkFinished', 'doMultipleFireOrders']);
 
     return { Molecular, FusionCannon, HeavyFusionCannon, LightfusionCannon, MolecularDisruptor, SuperHeavyMolecularDisruptor, LightMolecularDisruptorShip, MolecularPenetrator, DestabilizerBeam, MolecularFlayer, FusionAgitator, EarlyFusionAgitator, FusionCutter, FtrPolarityCannon, MolecularSlicerBeamL, openSlicerSelfInterceptDialog, MolecularSlicerBeamM, MolecularSlicerBeamH, MultiphasedCutterL, MultiphasedCutter };
 }

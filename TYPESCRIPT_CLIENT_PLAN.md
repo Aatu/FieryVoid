@@ -300,8 +300,7 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 | 3 | done: `customBSG`, `customCW`, `customSW`, `customDevelopment`, `customEscalation` (1225); classify accepts trailing spaces after a method's `};`, skips dist/bundles in its grep | left functions: customDevelopment's 6 calls-other-parent; `EWPulseTorpedo` (no own `prototype.constructor` in legacy: it inherits Weapon's; a class would add one) |
 | 4 | done: `missile`, `customs` (1198); classify accepts a parent call with a trailing `//` comment | left functions: `MissileLauncher`, `FighterMissileRack` (bases, `.call`ed elsewhere), `CustomPhaseSweeper` (function named `CustomLtPhaseDisruptor`); AmmoMissileRackF's mis-indented method end re-indented by hand; CustomHeavyMatterCannon: only the second (published) definition kept |
 | 5 | done: `supportWeapons`, `system/defensive` (1368); classify: the factory `return {` only at the class indent, anonymous `function (this: Any, …)` headers, a constructor closed by `}`, blank lines before the prototype line | left function: `ShieldGenerator` (`.call`ed by baseSystems); first `ShipSystem`-based classes, no bridge change needed |
-| 6 | `customTrek` 844 | |
-| 7 | `molecular` 943 | file-level `target.*` globals |
+| 6 | done (rows 6-7 merged): `customTrek`, `molecular` (1787); molecular's file-level `target.*` globals and helper function moved above the classes by hand; the recorder treats a class method passed as a value as anonymous | left functions: `Molecular`, `MolecularSlicerBeamL` (bases, `.call`ed by customs/customDevelopment.js) |
 | 8 | `gravitic` 965 | GraviticLance, HypergravitonBlaster static method |
 | 9 | `plasma` 1001 | FuserArray; file-level globals and helper functions |
 | 10 | `particle` 1126 | MinorThoughtPulsar twice (now handled) |
@@ -313,7 +312,7 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 
 **Decision for the user (before batch 20):** the 11 calls-other-parent globals (and `Ammo`) block five bases from becoming classes. Either keep them and those bases as functions behind the bridge for good, or fix them to call their real parent (a behaviour change, upstream should agree since the PHP side may differ).
 
-**Next classes batch:** batch 6 (customTrek; about 840 TS lines).
+**Next classes batch:** batch 8 (gravitic; about 965 TS lines; GraviticLance, HypergravitonBlaster static method). Batch 6 took ~25 minutes for 1,787 lines, so batch 8 may also take row 9 (plasma) if gravitic goes quickly.
 
 ---
 
