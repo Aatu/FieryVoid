@@ -28,6 +28,23 @@
 import type { Ship } from '../../model/ship';
 type Any = any;
 
+/** One unit's place in autoDeploy.php's plan (FleetDeployer: hex x/y, facing, speed, group). */
+interface AutoDeployPlacement {
+    shipid: number;
+    x: number;
+    y: number;
+    facing: number;
+    speed: number;
+    group: number;
+}
+
+/** autoDeploy.php's answer: the plan, or an error (with a log id). */
+interface AutoDeployReply {
+    placements?: AutoDeployPlacement[];
+    error?: string;
+    logid?: number | string;
+}
+
 export function createAutoDeploy() {
 
     let _busy = false;
@@ -68,15 +85,15 @@ export function createAutoDeploy() {
        hint for the panel: the server clamps whatever is asked, slot by slot. */
     function _maxGroups(units: Ship[]) {
         let most = 1;
-        let bySlot: Any = {};
+        let bySlot: Record<string, number[]> = {}; // slot -> size classes
         units.forEach(function (ship: Ship) {
             if (ship.flight) return;
             (bySlot[ship.slot] = bySlot[ship.slot] || []).push(ship.shipSizeClass);
         });
         Object.keys(bySlot).forEach(function (slot) {
-            let sizes = bySlot[slot];
+            let sizes = bySlot[slot] as number[]; // a key of bySlot
             let anchor = Math.min(3, Math.max.apply(null, sizes));
-            most = Math.max(most, sizes.filter(function (size: Any) { return size >= anchor; }).length);
+            most = Math.max(most, sizes.filter(function (size: number) { return size >= anchor; }).length);
         });
         return most;
     }
@@ -98,14 +115,14 @@ export function createAutoDeploy() {
     }
 
     function _closePanel() {
-        let panel: Any = document.getElementById('autoDeployDialog');
-        if (panel) panel.parentNode.removeChild(panel);
+        let panel = document.getElementById('autoDeployDialog');
+        if (panel) (panel.parentNode as Node).removeChild(panel); // in the document
     }
 
     function _showPanel(maxGroups: number, anyPlaced?: boolean) {
         _closePanel();
 
-        let panel: Any = document.createElement('div');
+        let panel = document.createElement('div');
         panel.id = 'autoDeployDialog';
 
         let html = '<div class="mine-deploy-dialog-inner">'
@@ -136,20 +153,20 @@ export function createAutoDeploy() {
         panel.innerHTML = html;
         document.body.appendChild(panel);
 
-        let groupsInput: Any = document.getElementById('autoDeployGroups');
+        let groupsInput = document.getElementById('autoDeployGroups') as HTMLInputElement; // TYPE-ODDITY: null when maxGroups <= 1 (no step buttons then; the confirm handlers check it)
         Array.prototype.forEach.call(panel.querySelectorAll('[data-step]'), function (button) {
             button.addEventListener('click', function () {
                 let step = button.getAttribute('data-step');
                 let value = parseInt(groupsInput.value, 10) || 1;
                 value = (step === 'max') ? maxGroups : value + parseInt(step, 10);
-                groupsInput.value = Math.max(1, Math.min(maxGroups, value));
+                groupsInput.value = Math.max(1, Math.min(maxGroups, value)) as unknown as string; // TYPE-ODDITY: a number, the DOM stringifies it
             });
         });
 
         document.getElementById('autoDeployCancel')!.addEventListener('click', _closePanel);
         document.getElementById('autoDeployConfirm')!.addEventListener('click', function () {
             let groups = groupsInput ? (parseInt(groupsInput.value, 10) || 1) : 1;
-            let replaceBox: Any = document.getElementById('autoDeployReplace');
+            let replaceBox = document.getElementById('autoDeployReplace') as HTMLInputElement | null; // only when a unit is placed
             let replace = !!(replaceBox && replaceBox.checked);
             _closePanel();
             _request(groups, replace, 0);
@@ -165,8 +182,8 @@ export function createAutoDeploy() {
     function _request(groups: number, replace: boolean | undefined, seed: number) {
         if (_busy) return; //one plan at a time - Shuffle can be pressed faster than the server answers
         let units = _units();
-        let ids: Any[] = [];
-        let occupied: Any[] = [];
+        let ids: number[] = [];
+        let occupied: { q: number; r: number; flight: boolean }[] = [];
 
         units.forEach(function (ship: Ship) {
             if (ship.deploymove && !replace) return;
@@ -176,7 +193,7 @@ export function createAutoDeploy() {
         /* What stands where already and is NOT in the database yet: every unit of the player's
            own that has been placed this phase and is staying put - kept units of this list, and
            the mines, bases and OSATs Auto-Deploy never moves. */
-        let moving: Any = {};
+        let moving: Record<string, boolean> = {};
         ids.forEach(function (id) { moving[id] = true; });
         window.gamedata.ships.forEach(function (ship: Ship) {
             if (!window.gamedata.isMyShip(ship) || !ship.deploymove || moving[ship.id]) return;
@@ -197,7 +214,7 @@ export function createAutoDeploy() {
             dataType: 'json',
             data: JSON.stringify({ gameid: window.gamedata.gameid, groups: groups, seed: seed || 0, ships: ids, occupied: occupied }),
             timeout: 20000
-        }).done(function (response: Any) {
+        }).done(function (response: AutoDeployReply | null) {
             _busy = false;
             if (!response || response.error || !response.placements) {
                 _toast((response && response.error) ? String(response.error) : 'Auto-Deploy failed.');
@@ -214,15 +231,15 @@ export function createAutoDeploy() {
        onShipMovementChanged, the two calls a hex click makes (DeploymentPhaseStrategy.onHexClicked).
        Facing and speed are then written onto the unit's own deploy move, which is what the
        deployment turn / speed arrows edit. */
-    function _apply(placements: Any, asked: number, shuffled?: boolean) {
+    function _apply(placements: AutoDeployPlacement[], asked: number, shuffled?: boolean) {
         if (window.gamedata.gamephase !== -1 || window.gamedata.waiting) return; //the phase moved on while the request was out
 
         let strategy = _strategy();
-        let allowed: Any = {};
+        let allowed: Record<string, Ship> = {};
         _units().forEach(function (ship: Ship) { allowed[ship.id] = ship; });
 
         let placed = 0;
-        placements.forEach(function (place: Any) {
+        placements.forEach(function (place: AutoDeployPlacement) {
             let ship = allowed[place.shipid];
             if (!ship) return;
 
@@ -264,10 +281,10 @@ export function createAutoDeploy() {
 
     //A passive notice: fades by itself, takes no clicks (the Deploy Minefield toast's look).
     function _toast(message: string, duration?: number) {
-        let existing: Any = document.getElementById('autoDeployToast');
-        if (existing) existing.parentNode.removeChild(existing);
+        let existing = document.getElementById('autoDeployToast');
+        if (existing) (existing.parentNode as Node).removeChild(existing); // in the document
 
-        let toast: Any = document.createElement('div');
+        let toast = document.createElement('div');
         toast.id = 'autoDeployToast';
         toast.textContent = message;
         document.body.appendChild(toast);

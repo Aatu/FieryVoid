@@ -31,6 +31,7 @@ import type { UIManager } from '../../UI/reactJs/UI';
 import type { ShipMovementUI } from '../../UI/shipMovement';
 import type { BoardPayload, EwRangeHoverPayload, HexTargetedPayload, KeyPayload, OpenShipWindowPayload, ScrollToShipPayload, ShipPayload, ShipTargetedPayload, SplitOrderRemovedPayload, StructurePayload, SystemPayload, SystemDataChangedPayload, ZoomPayload } from '../../types/events';
 import type { EdfNet } from '../../model/EdfNetLinks';
+import type { GateSignalPending } from '../../UI/gateSignal';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
@@ -139,8 +140,8 @@ export interface PhaseStrategy {
     onVortexFacingRequested(payload: Any): void; // provisional: vortexFacing's pending transaction (still Any in UI/vortexFacing.ts)
     hideVortexFacingUI(pending: Any): void;
     positionVortexFacingUI(): boolean;
-    onGateSignalRequested(payload: Any): void; // provisional: gateSignal's pending transaction (still Any in UI/gateSignal.ts)
-    hideGateSignalUI(pending: Any): void;
+    onGateSignalRequested(payload: GateSignalPending): void;
+    hideGateSignalUI(pending: GateSignalPending): void;
     positionGateSignalUI(): boolean;
     redrawMovementUI(ignored?: unknown): void; // TYPE-ODDITY: onShipMovementChanged passes the ship, which nothing reads
     drawMovementUI(ship: Ship): void;
@@ -1589,7 +1590,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
        The tooltip that launched it is closed here rather than left standing: the button lives in
        the gate's own Initial Orders menu, which is drawn on the very hex this panel anchors to, so
        leaving it up would put two overlapping controls on one spot. */
-    PhaseStrategy.prototype.onGateSignalRequested = function (this: PhaseStrategy, payload: Any) {
+    PhaseStrategy.prototype.onGateSignalRequested = function (this: PhaseStrategy, payload: GateSignalPending) {
         this.hideShipTooltip(this.shipTooltip);
 
         window.UI.gateSignal.open(payload);
@@ -1600,7 +1601,7 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     //Token-matched, exactly as hideVortexFacingUI is: by the time this fires the transaction may
     //have been closed by SIGNAL or replaced by a newer one that must not be torn down by the old
     //click. Returns undefined so onClickCallbacks filters it out - it is a one-shot.
-    PhaseStrategy.prototype.hideGateSignalUI = function (this: PhaseStrategy, pending: Any) {
+    PhaseStrategy.prototype.hideGateSignalUI = function (this: PhaseStrategy, pending: GateSignalPending) {
         if (window.UI.gateSignal.isOpenFor(pending)) {
             window.UI.gateSignal.close();
         }

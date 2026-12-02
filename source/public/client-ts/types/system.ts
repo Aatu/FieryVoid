@@ -55,6 +55,7 @@ export interface ShipSystemData {
     fleetCheckCategory?: string; // e.g. "Mapmaker Probes"
     shipsDocked?: DockedShipRecord[]; // docking bays
     dockableShipClasses?: string[];
+    twoTurnShipClasses?: string[]; // Docking Bay: classes that dock by the two-turn ride (bayShipIsTwoTurn checks Array.isArray)
     sharesDockedPower?: boolean;
     sharesDockedPowerIds?: number[];
     lcvDocked?: DockedLcvRecord | null; // LCV rails; null on blueprints and empty rails

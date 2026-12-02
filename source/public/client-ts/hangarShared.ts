@@ -39,11 +39,11 @@ export function createHangarShared() {
     // isLCVRail / name 'dockingCollar' separately. NOTE a ShadowHangar keeps
     // name === 'hangar', so it passes this check — callers that must exclude
     // integrated-fighter bays gate on sys.isShadowHangar themselves.
-    function isDockHangar(sys?: Any) {
+    function isDockHangar(sys?: ShipSystem | null) {
         return !!(sys && (sys.name === 'hangar' || sys.name === 'catapult' || sys.name === 'fighterRail'));
     }
 
-    function isCatapultSys(sys: ShipSystem) {
+    function isCatapultSys(sys: ShipSystem | null | undefined) {
         return !!(sys && (sys.isCatapult || sys.name === 'catapult'));
     }
 
@@ -80,7 +80,7 @@ export function createHangarShared() {
     }
 
     // Box cost of one ship - its unitSize read exactly as a superheavy fighter's (D18).
-    function shipBoxesForUnitSize(unitSize: Any) {
+    function shipBoxesForUnitSize(unitSize: number | string | null | undefined) {
         return Math.ceil(boxesPerCraftFromUnitSize(unitSize));
     }
 
@@ -117,7 +117,7 @@ export function createHangarShared() {
 
     // Does this class use the two-turn ride (WALKERS_OF_SIGMA_PLAN.md 3.14a)? Mirrors
     // HangarOps::bayShipIsTwoTurn. Read to LABEL a row and word a confirmation, never to refuse one.
-    function bayShipIsTwoTurn(bay?: Any, phpclass?: Any) {
+    function bayShipIsTwoTurn(bay?: ShipSystem | null, phpclass?: string | null) {
         return !!(bay && Array.isArray(bay.twoTurnShipClasses)
             && bay.twoTurnShipClasses.indexOf(String(phpclass || '')) !== -1);
     }
@@ -146,7 +146,7 @@ export function createHangarShared() {
     // Fighter et al.) needs more than one box each; a unitSize>1 ultralight
     // (Zorth) packs several per box and costs a FRACTIONAL 1/unitSize boxes
     // (0.5). Mirrors HangarOps::boxesPerCraftForClass (PHP).
-    function boxesPerCraftFromUnitSize(unitSize?: Any) {
+    function boxesPerCraftFromUnitSize(unitSize?: number | string | null) {
         let u = (unitSize != null) ? parseFloat(unitSize) : 1;
         if (u > 0 && u < 1) return Math.ceil(1 / u);   // superheavy: >1 box/craft
         if (u > 1) return 1 / u;                        // ultralight: fractional box/craft
@@ -174,7 +174,7 @@ export function createHangarShared() {
         return isCatapultSys(hangar) ? n : n * boxesPerCraftForEntry(entry);
     }
 
-    function craftBoxesInHangar(hangar: Any, count?: Any, unitSize?: Any) {
+    function craftBoxesInHangar(hangar: ShipSystem | null, count?: number | string | null, unitSize?: number | string | null) { // hangar null: DeploymentDock's per-craft cost with no bay
         let n = parseInt(count || 0, 10);
         return isCatapultSys(hangar) ? n : n * boxesPerCraftFromUnitSize(unitSize);
     }
@@ -199,7 +199,7 @@ export function createHangarShared() {
     // Mirrors HangarOps::hangarAcceptsFighterClass (PHP). A hangar that declares
     // a non-empty allowedFighterClasses list accepts ONLY flights whose phpclass
     // is in it (e.g. the GaimSuom's Reska-only bays); empty/absent = unrestricted.
-    function hangarAcceptsFighterClass(sys: ShipSystem, flight?: Any) {
+    function hangarAcceptsFighterClass(sys: ShipSystem, flight?: ShipBlueprint | null) {
         if (!sys) return false;
         let allowed = sys.allowedFighterClasses;
         if (!Array.isArray(allowed) || allowed.length === 0) return true;   //unrestricted bay
@@ -238,13 +238,13 @@ export function createHangarShared() {
     // first (bayReservesFlight), ordinary bays next, a Docking Bay LAST: its boxes are the only ones a
     // ship can use, so fighters leave them free while any other bay has room (user, 2026-09-11).
     // Ordering only, never eligibility.
-    function bayFillRank(sys: Any, flight: Ship) {
+    function bayFillRank(sys: ShipSystem, flight: Ship) {
         if (bayReservesFlight(sys, flight)) return 0;
         return isDockingBaySys(sys) ? 2 : 1;
     }
 
-    function lowerKeys(obj: Any) {
-        let out: Any = {};
+    function lowerKeys(obj: Record<string, unknown>) {
+        let out: Record<string, unknown> = {};
         for (let k in obj) {
             if (Object.prototype.hasOwnProperty.call(obj, k)) {
                 out[String(k).toLowerCase()] = obj[k];
@@ -259,11 +259,11 @@ export function createHangarShared() {
     // ship is provided (handles multi-category carriers like Decurion/Falenna).
     // Keep in sync with the server helper so the eligibility gates match
     // end-of-turn validation.
-    function hangarAcceptsCategory(hangarType?: Any, category?: string, ship?: Any) {
+    function hangarAcceptsCategory(hangarType?: string | null, category?: string, ship?: ShipBlueprint | null) {
         let hType = String(hangarType || '').toLowerCase().trim();
         let cat   = String(category   || '').toLowerCase().trim();
         if (hType === '' || cat === '') return false;
-        let rank: Any = { ultralight: 1, light: 2, medium: 3, heavy: 4 };
+        let rank: Any = { ultralight: 1, light: 2, medium: 3, heavy: 4 }; // Any: looked up by any category (undefined off the size scale) and compared unguarded
 
         if (hType === cat) return true;
         if (rank[hType] && rank[cat]) return rank[cat] <= rank[hType];
@@ -323,7 +323,7 @@ export function createHangarShared() {
     function isCustomCombatCategory(category?: string) {
         let cat = String(category || '').toLowerCase().trim();
         if (cat === '') return false;
-        let shared: Any = { 'heavy':1,'medium':1,'light':1,'ultralight':1,'normal':1,
+        let shared: Record<string, number> = { 'heavy':1,'medium':1,'light':1,'ultralight':1,'normal':1,
             'shuttles':1,'minesweeping shuttles':1,'cargo shuttles':1,'medical shuttles':1,
             'lifeboats':1,'assault shuttles':1,'breaching pods':1,'superheavy':1,'lcvs':1 };
         return !shared[cat];
@@ -335,7 +335,7 @@ export function createHangarShared() {
     // per-prefix disambiguation, grouping SixSidedShip sub-locations (31/32,
     // 41/42) under one prefix. (The LAUNCH dialog keeps its own sequential
     // labeller — different, stateful shape.)
-    function hangarLabelFor(carrier: ShipBlueprint, hangar?: Any) {
+    function hangarLabelFor(carrier: ShipBlueprint, hangar?: ShipSystem | null) {
         if (hangar && (hangar.isCatapult || hangar.name === 'catapult')) {
             let cats = getSystemArray(carrier).filter(function (s: ShipSystem) { return s && (s.isCatapult || s.name === 'catapult'); });
             if (cats.length <= 1) return 'Catapult';
@@ -359,17 +359,17 @@ export function createHangarShared() {
             if (l === 3 || l === 31 || l === 32) return 'Port';
             if (l === 4 || l === 41 || l === 42) return 'Stbd';
             return 'Hangar';
-        })(hangar.location);
+        })((hangar as ShipSystem).location); // TYPE-ODDITY: read unguarded, though the checks above allow a missing hangar
         let siblings = getSystemArray(carrier).filter(function (s: ShipSystem) {
             if (!s || s.name !== 'hangar') return false;     //hangars only — catapults/rails labelled separately
-            return groupOf(parseInt(s.location, 10)) === groupOf(parseInt(hangar.location, 10));
+            return groupOf(parseInt(s.location, 10)) === groupOf(parseInt((hangar as ShipSystem).location, 10)); // as above
         });
         if (siblings.length <= 1) return prefix + ' Hangar';
-        let idx = siblings.indexOf(hangar);
+        let idx = siblings.indexOf(hangar as ShipSystem); // as above
         return prefix + ' Hangar ' + (idx + 1);
     }
 
-    function hangarLabelByIdFor(carrier: ShipBlueprint, hangarId: Any) {
+    function hangarLabelByIdFor(carrier: ShipBlueprint, hangarId: number | string) {
         for (const sys of items(carrier.systems)) {
             if (isDockHangar(sys) && sys.id === hangarId) return hangarLabelFor(carrier, sys);
         }

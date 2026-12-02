@@ -99,7 +99,7 @@ export interface ShipData {
     profileCoatingMod?: number; // with profileCoating
     integratedFighterCount?: number;
     integratedFighterPerCraft?: number;
-    fighterMission?: Any; // provisional: fighter-mission object
+    fighterMission?: FighterMissionState; // eligible flights only (FighterMissions::addForJson)
     officers?: OfficerEntry[];
     systemEnhancements?: SystemEnhancementRow[]; // bought per-system rows
     electricianShunt?: Any; // provisional
@@ -330,4 +330,18 @@ export interface LobbyShipFields {
     IFFSystem?: boolean; // lobbyEnhancements' IFF marker
     loaded?: boolean; // set when a saved fleet is loaded
     preBattleCritTransient?: Any; // provisional
+}
+
+/** One fighter-mission history row (FighterMissions::addForJson): turn, mission id, key ship (own team only), free pick (0/1). */
+export interface FighterMissionEntry {
+    t: number;
+    m: string;
+    k?: number;
+    f: number;
+}
+
+/** An eligible flight's `fighterMission`: its history, plus `z` = 1 when an opponent's CSP is in zone (addZoneForJson). */
+export interface FighterMissionState {
+    h: FighterMissionEntry[];
+    z?: number;
 }

@@ -2,6 +2,9 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { Point } from '../types/geometry';
 import { firstElement } from '../model/accessors';
+import type { Ship } from '../model/ship';
+import type { Weapon } from '../model/shipSystem';
+import type { Offset } from '../model/hexagon/Offset';
 type Any = any;
 
 /* JUMP_GATES_PLAN.md STAGE 3 - THE FIXED JUMP GATE SIGNAL PANEL.
@@ -72,6 +75,17 @@ type Any = any;
    after it in game.php or that assignment would wipe this module - exactly the hazard vortexFacing.js
    documents. The defensive ||= below keeps a future reordering from being silently fatal. */
 
+/** The open transaction (weaponManager.queueGateSignalOrder's GateSignalRequested payload); matched by identity. */
+export interface GateSignalPending {
+    gate: Ship;
+    engine: Weapon | null; // the gate's JumpEngine
+    hexpos: Offset;
+    hold: number;
+    maxHold: number;
+    exit: boolean; // an arrival claim (blue livery)
+    onConfirm(hold: number): void;
+}
+
 export function createGateSignal() {
 return {
 
@@ -119,7 +133,7 @@ return {
            MineDeployment's count fields extend). */
         window.UI.gateSignal.valueElement.on("input", function () { window.UI.gateSignal.readField(false); });
         window.UI.gateSignal.valueElement.on("change blur", function () { window.UI.gateSignal.readField(true); });
-        window.UI.gateSignal.valueElement.on("focus dblclick", function (e: Any) { e.target.select(); });
+        window.UI.gateSignal.valueElement.on("focus dblclick", function (e: JQuery.TriggeredEvent) { (e.target as HTMLInputElement).select(); });
         window.UI.gateSignal.valueElement.on("keydown", window.UI.gateSignal.keydownCallback);
 
         /* ⚠️ THE FIELD MUST NOT BE COVERED BY THE BLANKET MASK BELOW. That mask preventDefaults
@@ -128,7 +142,7 @@ return {
            it, bubble phase included. So the field stops its own events short of the panel instead:
            no preventDefault (it keeps its focus), but the press never reaches the map either, which
            it must not - the click-away discard would close the panel the moment it was clicked in. */
-        window.UI.gateSignal.valueElement.on("mousedown mouseup click touchstart touchend", function (e: Any) {
+        window.UI.gateSignal.valueElement.on("mousedown mouseup click touchstart touchend", function (e: JQuery.TriggeredEvent) {
             e.stopPropagation();
         });
 
@@ -142,11 +156,11 @@ return {
            it, for the same reason.
            passive:false because a listener that means to preventDefault must say so. */
         ['wheel', 'mousewheel', 'DOMMouseScroll'].forEach(function (name) {
-            window.UI.gateSignal.panelElement[0].addEventListener(name, function (e: Any) {
+            window.UI.gateSignal.panelElement[0].addEventListener(name, function (e: Event) {
                 e.preventDefault();
                 e.stopPropagation();
                 if (name !== 'wheel') return;
-                window.UI.gateSignal.step(e.deltaY < 0 ? 1 : -1);
+                window.UI.gateSignal.step((e as WheelEvent).deltaY < 0 ? 1 : -1); // a 'wheel' event
             }, { passive: false });
         });
 
@@ -159,7 +173,7 @@ return {
             e.preventDefault();
         }, true);
 
-        function cancelEvent(e: Any) {
+        function cancelEvent(e: JQuery.TriggeredEvent) {
             e.preventDefault();
             e.stopPropagation();
         }
@@ -192,7 +206,7 @@ return {
        700ms rather than the ~300ms a ghost click actually takes: the window is only ever consulted
        by a click, and a genuine tap's own touchstart re-stamps it first, so a generous window costs
        a touch user nothing and covers a slow device. */
-    swallowSyntheticClick: function swallowSyntheticClick(key: Any, e: Any) {
+    swallowSyntheticClick: function swallowSyntheticClick(key: string, e: JQuery.TriggeredEvent) {
         let now = new Date().getTime();
 
         if (e.type === "touchstart") {
@@ -204,21 +218,21 @@ return {
         return key === window.UI.gateSignal.lastTouchKey && now - window.UI.gateSignal.lastTouchTime < 700;
     },
 
-    stepDownCallback: function stepDownCallback(e: Any) {
+    stepDownCallback: function stepDownCallback(e: JQuery.TriggeredEvent) {
         e.preventDefault();
         e.stopPropagation();
         if (window.UI.gateSignal.swallowSyntheticClick("down", e)) return;
         window.UI.gateSignal.step(-1);
     },
 
-    stepUpCallback: function stepUpCallback(e: Any) {
+    stepUpCallback: function stepUpCallback(e: JQuery.TriggeredEvent) {
         e.preventDefault();
         e.stopPropagation();
         if (window.UI.gateSignal.swallowSyntheticClick("up", e)) return;
         window.UI.gateSignal.step(1);
     },
 
-    confirmCallback: function confirmCallback(e: Any) {
+    confirmCallback: function confirmCallback(e: JQuery.TriggeredEvent) {
         e.preventDefault();
         e.stopPropagation();
         if (window.UI.gateSignal.swallowSyntheticClick("confirm", e)) return;
@@ -228,7 +242,7 @@ return {
     /* Enter commits from inside the field, which is where the hand already is after typing a
        duration; Escape discards, matching the click-away. Both stop the key reaching the map's own
        shortcut handling. */
-    keydownCallback: function keydownCallback(e: Any) {
+    keydownCallback: function keydownCallback(e: JQuery.KeyDownEvent) {
         if (e.key === "Enter") {
             e.preventDefault();
             e.stopPropagation();
@@ -248,13 +262,13 @@ return {
     },
 
     //Identity, not equality - see `pending` above.
-    isOpenFor: function isOpenFor(pending: Any) {
+    isOpenFor: function isOpenFor(pending: GateSignalPending) {
         return window.UI.gateSignal.pending !== null && window.UI.gateSignal.pending === pending;
     },
 
     /* pending = { gate, engine, hexpos, hold, maxHold, exit, onConfirm } - raised by
        weaponManager.queueGateSignalOrder and relayed here by PhaseStrategy.onGateSignalRequested. */
-    open: function open(pending: Any) {
+    open: function open(pending: GateSignalPending) {
         window.UI.gateSignal.initGateSignalUI();
         window.UI.gateSignal.close(); //one transaction at a time; a new panel replaces the old
 
@@ -307,7 +321,7 @@ return {
        writeField=false is the TYPING path: rewriting the field on every keystroke fights the caret,
        so an out-of-range value is allowed to sit on screen until change/blur - or until confirm(),
        which re-reads the field precisely so that never reaches an order. */
-    setHold: function setHold(hold: Any, writeField: Any) {
+    setHold: function setHold(hold: number, writeField?: boolean) {
         let pending = window.UI.gateSignal.pending;
         if (!pending) return;
 
@@ -318,7 +332,7 @@ return {
         window.UI.gateSignal.draw(writeField);
     },
 
-    step: function step(delta: Any) {
+    step: function step(delta: number) {
         let pending = window.UI.gateSignal.pending;
         if (!pending) return;
         window.UI.gateSignal.setHold(pending.hold + delta, true);
@@ -327,7 +341,7 @@ return {
     /* Pull the field's current text into pending.hold. An empty or half-typed field parses to NaN,
        which is not an error - it is a player mid-edit - so the last good value stands, and only a
        settling read (writeField) puts it back on screen. */
-    readField: function readField(writeField?: Any) {
+    readField: function readField(writeField?: boolean) {
         if (!window.UI.gateSignal.pending) return;
 
         let raw = parseInt(window.UI.gateSignal.valueElement.val(), 10);
@@ -339,7 +353,7 @@ return {
         window.UI.gateSignal.setHold(raw, writeField);
     },
 
-    draw: function draw(writeField: Any) {
+    draw: function draw(writeField?: boolean) { // undefined writes, as true
         let pending = window.UI.gateSignal.pending;
         if (!pending) return;
 
