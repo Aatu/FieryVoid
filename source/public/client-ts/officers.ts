@@ -24,6 +24,7 @@ import type { Fighter, ShipSystem, Weapon } from './model/shipSystem';
 import { entriesNewestFirst, firstOf, itemAt, items, valueAt } from './model/accessors';
 import type { DamageEntry, FireOrder } from './types/entries';
 import type { AnalystScanText, OfficerAbilityItem, OfficerDef, OfficerEntry, OfficerStats, ShipLevelRow } from './types/officers';
+import type { RemovedEnhancement } from './types/enhancements';
 
 /** The War Leader icon's state (UI/shipMovement.ts keys its labels by it). */
 export type WarLeaderState = 'off' | 'picking' | 'wrath' | 'glory' | 'wrathDone' | 'gloryDone';
@@ -892,7 +893,7 @@ return {
 	dropUngranted: function dropUngranted(ship: ShipBlueprint) {
 		if (!ship || ship.flight || !ship.officerGrants || !Array.isArray(ship.enhancementOptions)) return [];
 		let self = this;
-		let removed: Any[] = [];
+		let removed: RemovedEnhancement[] = [];
 		let rows = this.shipRows(ship);
 		rows.forEach(function (row) {
 			let grant = self.grantOf(ship, row.id);
@@ -1556,7 +1557,7 @@ return {
 	dropDestroyedPosts: function dropDestroyedPosts(ship: ShipBlueprint) {
 		if (!ship || ship.flight || !ship.systems || !Array.isArray(ship.enhancementOptions)) return [];
 		let self = this;
-		let removed: Any[] = [];
+		let removed: RemovedEnhancement[] = [];
 		this.REGISTRY.forEach(function (officer) {
 			if (officer.placed || officer.flight) return;
 			let row = self.shipLevelRow(ship, officer.id);

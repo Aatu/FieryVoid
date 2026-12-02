@@ -2,6 +2,36 @@
 // `systemEnhancements` row (65) is [string, string, number, number, number, number, number, string].
 
 /** A bought per-system enhancement (systemEnhancements.ts; officers' placed officers read it too). */
+import type { ShipSystem } from '../model/shipSystem';
+import type { ShipSystemData } from './system';
+
+/** A system's `sysEnhBase` (systemEnhancements.rememberBase, types holes 32): the blueprint values a refit overwrote,
+ *  each a deep copy, keyed by field name. The appliers read the named ones back; revert() copies every one back by name. */
+export type SysEnhBase = Partial<Pick<ShipSystemData, 'intercept' | 'interceptArray' | 'fireControl' | 'fireControlArray' | 'armour' | 'output' | 'tohitPenalty' | 'damagePenalty' | 'data'>> & { [field: string]: unknown };
+
+/** A ship's `sysEnhSwap` (systemEnhancements.applySwaps): the systems a swap refit replaced, by id, and the ids it appended. */
+export interface SysEnhSwapStash {
+    replaced: Record<string, ShipSystem>;
+    appended: number[];
+}
+
+/** A lobby blueprint's `systemEnhancementSwapPreviews` (Enhancements.php: mounts orbital id => the id of the system a swap
+ *  refit replaces; templates class name => that class's serialised system). `[]` (PHP array()) when the hull has none. */
+export interface SysEnhSwapPreviews {
+    mounts?: Record<string, number>;
+    templates?: Record<string, ShipSystemData>;
+}
+
+/** A refit or placed officer removed from a ship (systemEnhancements.dropDestroyed, officers.dropUngranted), as describeRemoved names it. */
+export interface RemovedEnhancement {
+    enhID: string;
+    label: string;
+    points: number;
+    systemid?: number; // not on a ship-level officer's grant (officers.dropUngranted)
+    systemName?: string;
+    grantorLabel?: string;
+}
+
 export type SystemEnhancementRow = [enhID: string, label: string, count: number, limit: number, total: number, step: number, systemid: number, sysname: string];
 
 /** One enhancement a unit can buy (types track, session 26): the server's row (Enhancements.php, Officers.php,

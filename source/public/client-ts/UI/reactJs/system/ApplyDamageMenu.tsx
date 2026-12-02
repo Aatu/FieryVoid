@@ -10,6 +10,7 @@ import {
 import type { Ship } from '../../../model/ship';
 import type { LobbyShipFields } from '../../../types/ship';
 import type { ShipSystem } from '../../../model/shipSystem';
+import type { RemovedEnhancement } from '../../../types/enhancements';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -256,7 +257,7 @@ class ApplyDamageMenu extends Component<ApplyDamageMenuProps> {
            reads as a pricing bug - so calculateFleet re-runs and one warning names what
            went. Un-ticking Destroy does NOT bring it back; the wording says "removed", not
            "suspended", so that is not a surprise. */
-        let removed = [];
+        let removed: RemovedEnhancement[] = [];
         if (window.systemEnhancements) {
             const bucketBefore = parseFloat(ship.pointCostSysEnh) || 0;
             removed = window.systemEnhancements.dropDestroyed(ship);   //recomputes pointCostSysEnh

@@ -44,7 +44,7 @@
 import type { Ship, ShipBlueprint } from './model/ship';
 import type { ShipSystem, Weapon } from './model/shipSystem';
 import { entriesNewestFirst, getSystemArray, getSystemAt, itemAt, valuesOf } from './model/accessors';
-import type { SystemEnhancementOffer, SystemEnhancementRow } from './types/enhancements';
+import type { RemovedEnhancement, SysEnhBase, SysEnhSwapStash, SystemEnhancementOffer, SystemEnhancementRow } from './types/enhancements';
 type Any = any;
 
 export function createSystemEnhancements() {
@@ -74,12 +74,12 @@ return {
 		OFF_TARG2: 'Expert Targeter',
 		OFF_TURR: 'Expert Turret Officer',  //Stage 22: in a turret-mounted weapon
 		OFF_EVANP: 'Expert Evangelist'      //Stage 33: in any system or Structure block but his C&C
-	} as Any,
+	} as Record<string, string>,
 
 	/* A placed officer's row (OFFICERS_PLAN.md Stage 8), not a refit: the OFF_ prefix every officer id carries
 	   (D7) - the registry's `officer` slot (PHP). No ✦, not in "System Enhancements (n)" (the gold box's
 	   "Officers (n)" counts him through officers.listFor), its own sub-heading in the menu, its own fleet-list line. */
-	isOfficer: function isOfficer(enhID: Any) {
+	isOfficer: function isOfficer(enhID: string) {
 		return String(enhID).indexOf('OFF_') === 0;
 	},
 
@@ -92,7 +92,7 @@ return {
 		SYS_AGS: ['orbitalMount', 1],
 		SYS_AGS2: ['orbitalMount', 1],
 		SYS_ELINT: ['orbitalMount', 2]
-	} as Any,
+	} as Record<string, [group: string, rank: number]>,
 
 	/* Shown on the menu row's hover, so the exclusion is never a surprise. `clash` only where this
 	   system is also offered a refit of the same group it cannot be combined with. */
@@ -101,23 +101,23 @@ return {
 			always: "Replaces the orbital's weapon.",
 			clash: "Shield generators and an ELINT module cannot share an orbital - buying one removes the other."
 		}
-	} as Any,
+	} as Record<string, { always: string; clash: string }>,
 
 	/* Where a system stashes the blueprint values a refit overwrote. See apply(). */
-	BASE_KEY: 'sysEnhBase',
+	BASE_KEY: 'sysEnhBase' as const,
 
 	/* Where a SHIP stashes the systems a swap refit replaced and the ids it appended. See applySwaps. */
-	SWAP_KEY: 'sysEnhSwap',
+	SWAP_KEY: 'sysEnhSwap' as const,
 
-	groupOf: function groupOf(enhID: Any) {
+	groupOf: function groupOf(enhID: string) {
 		return this.GROUPS[enhID] ? this.GROUPS[enhID][0] : '';
 	},
 
-	rankOf: function rankOf(enhID: Any) {
+	rankOf: function rankOf(enhID: string) {
 		return this.GROUPS[enhID] ? this.GROUPS[enhID][1] : 0;
 	},
 
-	label: function label(enhID?: Any) {
+	label: function label(enhID: string) {
 		return this.LABELS[enhID] || enhID;
 	},
 
@@ -198,7 +198,7 @@ return {
 		return clashes ? note.always + ' ' + note.clash : note.always;
 	},
 
-	offerFor: function offerFor(ship: ShipBlueprint, systemid: Any, enhID?: Any) {
+	offerFor: function offerFor(ship: ShipBlueprint, systemid: number | string, enhID: string) {
 		if (!ship || !Array.isArray(ship.systemEnhancementOffers)) return null;
 		let id = parseInt(systemid, 10);
 		for (let i = 0; i < ship.systemEnhancementOffers.length; i++) {
@@ -208,7 +208,7 @@ return {
 		return null;
 	},
 
-	rowFor: function rowFor(ship: Ship, systemid: number, enhID?: Any) {
+	rowFor: function rowFor(ship: Ship, systemid: number, enhID: string) {
 		let rows = this.rows(ship);
 		let id = parseInt(systemid, 10);
 		for (const row of rows) {
@@ -217,7 +217,7 @@ return {
 		return null;
 	},
 
-	taken: function taken(ship: Ship, systemid: number, enhID: Any) {
+	taken: function taken(ship: Ship, systemid: number, enhID: string) {
 		let row = this.rowFor(ship, systemid, enhID);
 		return row ? (parseInt(row[2], 10) || 0) : 0;
 	},
@@ -294,7 +294,7 @@ return {
 	   ⚠️ MIRROR PAIR with the same count in Enhancements::setSystemEnhancements (PHP). */
 	systemsEnhanced: function systemsEnhanced(ship: ShipBlueprint) {
 		let self = this;
-		let seen: Any = {};
+		let seen: Record<number, boolean> = {};
 		let n = 0;
 		this.rows(ship).forEach(function (row) {
 			if ((parseInt(row[2], 10) || 0) < 1) return;
@@ -317,7 +317,7 @@ return {
 
 	   The systemById lookup runs at most once, and only when a row actually claims this id - the
 	   common case is a ship with no refits at all, which leaves on the first line. */
-	hasAny: function hasAny(ship: Ship, systemid: Any) {
+	hasAny: function hasAny(ship: Ship, systemid: number | string) {
 		let rows = this.rows(ship);
 		if (!rows.length) return false;
 
@@ -339,7 +339,7 @@ return {
 	/* Buy / un-buy / change one refit. Writes the row and re-prices; does NOT apply -
 	   callers run apply() once after a batch of writes. Clamped to the offer's limit.
 	   Returns the count actually stored. */
-	set: function set(ship: Ship, systemid: Any, enhID?: Any, count?: Any) {
+	set: function set(ship: Ship, systemid: number | string, enhID: string, count?: number | string) {
 		let offer = this.offerFor(ship, systemid, enhID);
 		if (!offer) return 0;
 
@@ -423,7 +423,7 @@ return {
 	/* DEEP copy. ⚠️ Sharing the array - or its ROWS, which every write replaces in place -
 	   would make editing one copied row edit the other, exactly the bug
 	   cloneEnhancementOptions was written to fix. */
-	clone: function clone(payload: Any) {
+	clone: function clone(payload: unknown) {
 		if (!Array.isArray(payload)) return [];
 		return payload.map(function (row) {
 			return Array.isArray(row) ? row.slice() : row;
@@ -436,19 +436,19 @@ return {
 	   Arrays are copied, not referenced: client system objects share field references
 	   across same-phpclass instances, so stashing the live array would stash a thing that
 	   is about to change underneath us. */
-	rememberBase: function rememberBase(system: Any, field: string) {
+	rememberBase: function rememberBase(system: ShipSystem, field: string) {
 		let key = this.BASE_KEY;
 		if (!system[key]) system[key] = {};
 		if (Object.prototype.hasOwnProperty.call(system[key], field)) return;
-		system[key][field] = this.copyValue(system[field]);
+		system[key][field] = this.copyValue((system as Any)[field]); // copy by name
 	},
 
-	copyValue: function copyValue(value?: Any): Any {
+	copyValue: function copyValue(value?: unknown): Any { // Any: a deep copy of whatever field it is given (numbers, arrays, maps, system JSON)
 		if (Array.isArray(value)) return value.map(window.systemEnhancements.copyValue);
 		if (value && typeof value === 'object') {
-			let out: Any = {};
+			let out: Record<string, unknown> = {};
 			for (let k in value) {
-				if (Object.prototype.hasOwnProperty.call(value, k)) out[k] = window.systemEnhancements.copyValue(value[k]);
+				if (Object.prototype.hasOwnProperty.call(value, k)) out[k] = window.systemEnhancements.copyValue((value as Record<string, unknown>)[k]);
 			}
 			return out;
 		}
@@ -461,12 +461,12 @@ return {
 		if (!ship || !ship.systems) return;
 		let key = this.BASE_KEY;
 		for (const system of valuesOf(ship.systems)) {
-			if (!system || !(system as Any)[key]) continue; // copy by name
-			for (let field in (system as Any)[key]) { // copy by name
-				if (!Object.prototype.hasOwnProperty.call((system as Any)[key], field)) continue;
-				(system as Any)[field] = this.copyValue((system as Any)[key][field]); // copy by name
+			if (!system || !system[key]) continue;
+			for (let field in system[key]) {
+				if (!Object.prototype.hasOwnProperty.call(system[key], field)) continue;
+				(system as Any)[field] = this.copyValue(system[key][field]); // copy by name
 			}
-			delete (system as Any)[key]; // copy by name
+			delete system[key];
 		}
 		this.revertSwaps(ship);
 	},
@@ -474,17 +474,17 @@ return {
 	/* Undo applySwaps: drop the appended systems (always the LAST ids - they were pushed after
 	   every hull system) and put the replaced ones back under their ids. */
 	revertSwaps: function revertSwaps(ship: ShipBlueprint) {
-		let stash = (ship as Any)[this.SWAP_KEY]; // copy by name
+		let stash = ship[this.SWAP_KEY];
 		if (!stash) return;
 		for (let a = stash.appended.length - 1; a >= 0; a--) {
-			let appendedId = stash.appended[a];
+			let appendedId = stash.appended[a] as number; // a counts down from length - 1
 			if (Array.isArray(ship.systems) && appendedId === ship.systems.length - 1) ship.systems.pop();
 			else delete (ship.systems as Any)[appendedId]; // copy by name
 		}
 		for (let id in stash.replaced) {
 			if (Object.prototype.hasOwnProperty.call(stash.replaced, id)) (ship.systems as Any)[id] = stash.replaced[id]; // copy by name
 		}
-		delete (ship as Any)[this.SWAP_KEY]; // copy by name
+		delete ship[this.SWAP_KEY];
 	},
 
 	/* ---------------------------------------------------------------- swap refits (R15) */
@@ -502,7 +502,7 @@ return {
 		if (!previews || !previews.mounts || !previews.templates) return;
 
 		let self = this;
-		let swaps: Any[] = [];
+		let swaps: { enhID: string; count: number; orbital: ShipSystem; orbitalId: number }[] = [];
 		this.rows(ship).forEach(function (row) {
 			let count = parseInt(row[2], 10) || 0;
 			if (count < 1 || !self.groupOf(row[0])) return;
@@ -517,11 +517,11 @@ return {
 				|| (a.enhID < b.enhID ? -1 : (a.enhID > b.enhID ? 1 : 0));
 		});
 
-		let stash: Any = { replaced: {}, appended: [] };
-		let seconds: Any = {}; //orbital id -> its second generator is in
-		(ship as Any)[this.SWAP_KEY] = stash; // copy by name
+		let stash: SysEnhSwapStash = { replaced: {}, appended: [] };
+		let seconds: Record<number, boolean> = {}; //orbital id -> its second generator is in
+		ship[this.SWAP_KEY] = stash;
 		swaps.forEach(function (swap) {
-			let mountId = parseInt(previews.mounts[swap.orbitalId], 10);
+			let mountId = parseInt((previews.mounts as Record<string, number>)[swap.orbitalId], 10); // checked on entry (the closure loses the narrowing)
 			if (isNaN(mountId)) return;
 			let className = (swap.enhID === 'SYS_ELINT') ? 'KirishiacElintModule' : 'KirishiacAdvGravShield';
 			if (!stash.replaced[mountId]) {
@@ -549,7 +549,7 @@ return {
 	   $systemEnhancementSwapPreviews), at `id`, in `arcSource`'s section and arc (R3), named after the
 	   orbital ("Adv. Gravitic Shield A" / "A2"). Built through SystemFactory, so it is a real
 	   KirishiacAdvGravShield / KirishiacElintModule - the same class the game will build. */
-	buildSwapSystem: function buildSwapSystem(ship: ShipBlueprint, orbital: ShipSystem, arcSource: ShipSystem, className: string, id: number | undefined, rating: Any, ordinal: number) {
+	buildSwapSystem: function buildSwapSystem(ship: ShipBlueprint, orbital: ShipSystem, arcSource: ShipSystem, className: string, id: number | undefined, rating: number, ordinal: number) {
 		let previews = ship.systemEnhancementSwapPreviews;
 		let template = previews && previews.templates && previews.templates[className];
 		if (!template || !window.SystemFactory) return null;
@@ -581,7 +581,7 @@ return {
 
 	/* ⚠️ MIRROR PAIR with KirishiacAdvGravShield::ratingLine (PHP) - same words, so the lobby
 	   tooltip reads what the game's will. */
-	agsRatingLine: function agsRatingLine(rating: Any) {
+	agsRatingLine: function agsRatingLine(rating: number | string) {
 		let r = parseInt(rating, 10) || 0;
 		return r + ' (incoming shots -' + (r * 5) + ' to hit, -' + r + ' damage)';
 	},
@@ -634,14 +634,14 @@ return {
 			switch (row[0]) {
 				case 'SYS_ADT':
 					self.rememberBase(system, 'intercept');
-					system.intercept = (parseInt((system as Any)[self.BASE_KEY].intercept, 10) || 0) + count;
+					system.intercept = (parseInt((system[self.BASE_KEY] as SysEnhBase).intercept, 10) || 0) + count;
 					/* Mirror across firing modes. changeFiringMode re-reads interceptArray[mode]
 					   straight over ->intercept, so a bump to the scalar alone evaporates on the
 					   first mode switch. Only NON-ZERO entries: a mode carrying non-interceptor
 					   ammo has rating 0 and must keep it. */
 					if (Array.isArray(system.interceptArray) || (system.interceptArray && typeof system.interceptArray === 'object')) {
 						self.rememberBase(system, 'interceptArray');
-						system.interceptArray = self.bumpMap((system as Any)[self.BASE_KEY].interceptArray, count, function (v: Any) {
+						system.interceptArray = self.bumpMap((system[self.BASE_KEY] as SysEnhBase).interceptArray, count, function (v) {
 							return (parseInt(v, 10) || 0) > 0;
 						});
 					}
@@ -651,15 +651,15 @@ return {
 				case 'SYS_GSGT':
 					self.rememberBase(system, 'fireControl');
 					//never a mode whose fire control is fixed (the Antimatter Shredder's Shredder mode keeps its 0/0/0)
-					system.fireControl = self.hasFixedFireControl(system, system.firingMode) ? (system as Any)[self.BASE_KEY].fireControl
-						: self.bumpFireControl((system as Any)[self.BASE_KEY].fireControl, count);
+					system.fireControl = self.hasFixedFireControl(system, system.firingMode) ? (system[self.BASE_KEY] as SysEnhBase).fireControl
+						: self.bumpFireControl((system[self.BASE_KEY] as SysEnhBase).fireControl, count);
 					/* ⚠️ THE single most important trap in this feature. changeFiringMode re-reads
 					   fireControlArray[mode] STRAIGHT OVER fireControl, so a refit that bumps only
 					   fireControl evaporates on the player's first mode switch - silently. */
 					if (system.fireControlArray && typeof system.fireControlArray === 'object') {
 						self.rememberBase(system, 'fireControlArray');
-						let base = (system as Any)[self.BASE_KEY].fireControlArray;
-						let out: Any = Array.isArray(base) ? [] : {};
+						let base = (system[self.BASE_KEY] as SysEnhBase).fireControlArray;
+						let out: Any = Array.isArray(base) ? [] : {}; // Any: an array or a map, as the blueprint's
 						for (let mode in base) {
 							if (!Object.prototype.hasOwnProperty.call(base, mode)) continue;
 							out[mode] = (Array.isArray(base[mode]) && !self.hasFixedFireControl(system, mode))
@@ -673,7 +673,7 @@ return {
 
 				case 'SYS_HARM':
 					self.rememberBase(system, 'armour');
-					system.armour = (parseInt((system as Any)[self.BASE_KEY].armour, 10) || 0) + count;
+					system.armour = (parseInt((system[self.BASE_KEY] as SysEnhBase).armour, 10) || 0) + count;
 					break;
 
 				/* WALKERS_OF_SIGMA_PLAN.md 3.3 - the purchase is the CAPABILITY, one boolean, and
@@ -714,7 +714,7 @@ return {
 				case 'SYS_HSHLD':
 				case 'SYS_THR':
 					self.rememberBase(system, 'output');
-					system.output = (parseInt((system as Any)[self.BASE_KEY].output, 10) || 0) + count;
+					system.output = (parseInt((system[self.BASE_KEY] as SysEnhBase).output, 10) || 0) + count;
 					/* A shield's to-hit and damage penalties are derived from its output by
 					   Shield::onConstructed server-side; the lobby preview has no such hook, so
 					   keep them in step here or the ship window shows a shield whose rating moved
@@ -722,11 +722,11 @@ return {
 					if (row[0] === 'SYS_HSHLD') {
 						if (system.tohitPenalty !== undefined) {
 							self.rememberBase(system, 'tohitPenalty');
-							system.tohitPenalty = (parseInt((system as Any)[self.BASE_KEY].tohitPenalty, 10) || 0) + count;
+							system.tohitPenalty = (parseInt((system[self.BASE_KEY] as SysEnhBase).tohitPenalty, 10) || 0) + count;
 						}
 						if (system.damagePenalty !== undefined) {
 							self.rememberBase(system, 'damagePenalty');
-							system.damagePenalty = (parseInt((system as Any)[self.BASE_KEY].damagePenalty, 10) || 0) + count;
+							system.damagePenalty = (parseInt((system[self.BASE_KEY] as SysEnhBase).damagePenalty, 10) || 0) + count;
 						}
 					}
 					break;
@@ -742,12 +742,12 @@ return {
 	/* May nothing raise this firing mode's fire control? The static blueprint's `fixedFireControlModes` (ShipCompactor writes it -
 	   the Antimatter Shredder's Shredder mode, which has a hit calculation of its own). ⚠️ MIRROR PAIR with Weapon::hasFixedFireControl
 	   (PHP); officers.hasFixedFireControl reads the same key. */
-	hasFixedFireControl: function hasFixedFireControl(system: ShipSystem, mode: Any) {
+	hasFixedFireControl: function hasFixedFireControl(system: ShipSystem, mode: number | string | undefined) {
 		let fixed = system ? system.fixedFireControlModes : null;
 		return Array.isArray(fixed) && fixed.map(Number).indexOf(parseInt(mode, 10)) !== -1;
 	},
 
-	bumpFireControl: function bumpFireControl(fireControl: Any, count: number) {
+	bumpFireControl: function bumpFireControl(fireControl: (number | string | null)[] | undefined, count: number) {
 		if (!Array.isArray(fireControl)) return fireControl;
 		return fireControl.map(function (fc) {
 			return (fc === null || fc === undefined) ? fc : (parseInt(fc, 10) || 0) + count;
@@ -794,7 +794,7 @@ return {
 	/* ⚠️ MIRROR of Weapon::formatFCValue. null means "cannot target this size class" and shows a
 	   dash; everything else is the fire control as a percentage. Guard on null, never on
 	   truthiness - 0 is a legal fire control and prints as "0". */
-	formatFC: function formatFC(fc?: Any) {
+	formatFC: function formatFC(fc?: number | string | null) {
 		if (fc === null || fc === undefined) return '-';
 		return String((parseInt(fc, 10) || 0) * 5);
 	},
@@ -815,7 +815,7 @@ return {
 
 		this.rememberBase(system, 'data');   //blueprint copy, stashed once - revert() puts it back
 
-		let next: Any = {};
+		let next: Record<string, unknown> = {};
 		for (let k in system.data) {
 			if (Object.prototype.hasOwnProperty.call(system.data, k)) next[k] = system.data[k];
 		}
@@ -824,9 +824,9 @@ return {
 	},
 
 	/* +count to every entry of a mode-keyed map that passes `test`, as a NEW map. */
-	bumpMap: function bumpMap(map: Any, count: number, test?: Any) {
+	bumpMap: function bumpMap(map: Record<string, Any> | undefined, count: number, test: (v: number | string) => boolean) {
 		if (!map || typeof map !== 'object') return map;
-		let out: Any = Array.isArray(map) ? [] : {};
+		let out: Any = Array.isArray(map) ? [] : {}; // Any: an array or a map, as the input
 		for (let k in map) {
 			if (!Object.prototype.hasOwnProperty.call(map, k)) continue;
 			out[k] = test(map[k]) ? (parseInt(map[k], 10) || 0) + count : map[k];
@@ -855,7 +855,7 @@ return {
 		if (!rows.length) return [];
 
 		let self = this;
-		let removed: Any[] = [];
+		let removed: RemovedEnhancement[] = [];
 		let kept = rows.filter(function (row) {
 			let system = self.systemById(ship, row[6]);
 			if (system && system.destroyed) {
@@ -883,10 +883,10 @@ return {
 	},
 
 	/* One sentence naming what went, for confirm.warning. */
-	describeRemoved: function describeRemoved(removed?: Any) {
+	describeRemoved: function describeRemoved(removed?: RemovedEnhancement[]) {
 		if (!removed || !removed.length) return '';
 		let self = this;
-		return removed.map(function (r: Any) {
+		return removed.map(function (r) {
 			//OFFICERS_PLAN.md Stage 38: what an officer granted the ship goes with him (officers.dropUngranted)
 			if (r.grantorLabel) {
 				return 'The ' + r.label + (r.systemName ? ' on ' + r.systemName + ' #' + r.systemid : '') + ' (' + r.points

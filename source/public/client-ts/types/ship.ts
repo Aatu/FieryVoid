@@ -16,7 +16,7 @@
 type Any = any;
 
 import type { OfficerEntry } from './officers';
-import type { EnhancementOption, SystemEnhancementOffer, SystemEnhancementRow } from './enhancements';
+import type { EnhancementOption, SysEnhSwapPreviews, SysEnhSwapStash, SystemEnhancementOffer, SystemEnhancementRow } from './enhancements';
 import type { EWEntry, MovementEntry } from './entries';
 import type { PreBattleDamage } from './preBattleDamage';
 import type { ShipSystem } from '../model/shipSystem';
@@ -206,7 +206,8 @@ export interface ShipData {
     shuntSplit?: Any;
     troopEnh?: boolean; // lobbyEnhancements' troop marker; officers.ts also clears it in game
     systemEnhancementOffers?: SystemEnhancementOffer[]; // lobby blueprints only (not in the local data: the server's offer switch is off)
-    systemEnhancementSwapPreviews?: Any;
+    systemEnhancementSwapPreviews?: SysEnhSwapPreviews;
+    sysEnhSwap?: SysEnhSwapStash; // client-set by systemEnhancements.applySwaps (its SWAP_KEY)
     htmlContainer?: Any;
     shipclickableContainer?: Any;
     _originalFighters?: Any;

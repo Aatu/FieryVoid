@@ -20,6 +20,7 @@ import type { Offset } from '../model/hexagon/Offset';
 import type { PhpMap } from './ship';
 import type { ShipSystem, Weapon } from '../model/shipSystem';
 import type { Ship } from '../model/ship';
+import type { SysEnhBase } from './enhancements';
 
 export interface ShipSystemData {
     systems?: ShipSystem[] | PhpMap<ShipSystem>; // fighter craft only: the craft's weapons (array or id-keyed object)
@@ -92,6 +93,7 @@ export interface ShipSystemData {
     currentHealth?: number;
     damage: DamageEntry[]; // set by the ShipSystem constructor when the server omits it ([])
     damagePenalty?: number;
+    sysEnhBase?: SysEnhBase; // lobby, client-set: systemEnhancements.rememberBase's stash (its BASE_KEY)
     damageType?: string;
     damageTypeArray?: Record<string, Any>;
     data: Any;
