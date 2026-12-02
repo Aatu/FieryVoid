@@ -62,7 +62,7 @@ export function runDocViewer(window: Window, document: Document): void {
         { key: "ammo",     page: "ammo-options-enhancements.php", src: "docs/ammo-options.html",   title: "Ship Options",     heading: "Ship Options" },
         { key: "fleet",    page: "fleetchecker.php",              src: "docs/fleet-checker.html",  title: "Fleet Checker",    heading: "Fleet Checker Rules" }
     ];
-    let DOC: Any = {};
+    let DOC: Any = {}; // doc key -> its DOCS entry; read with keys splitTarget has checked (next session)
     let PAGE_DOC: Any = {};
     DOCS.forEach(function (d) {
         DOC[d.key] = d;
@@ -87,10 +87,10 @@ export function runDocViewer(window: Window, document: Document): void {
     let collapsed: Any = {};         // doc key -> { group label: true } for folded list groups
     let query = "";             // the live search, normalised; "" when the list is showing
     let navToken = 0;           // drops the reply of a navigation that has been overtaken
-    let searchTimer: Any = 0;
+    let searchTimer: ReturnType<typeof setTimeout> | number = 0;
     let spyFrame = 0;
     let historyPushed = false;
-    let returnFocus: Any = null;
+    let returnFocus: HTMLElement | null = null;
     let fontsAsked = false;
 
     /* ══ Public ══════════════════════════════════════════════════════════════════════════════ */
@@ -132,7 +132,7 @@ export function runDocViewer(window: Window, document: Document): void {
         if (!ui) build("overlay", document.body);
         if (!isOpen) {
             isOpen = true;
-            returnFocus = document.activeElement;
+            returnFocus = document.activeElement as HTMLElement | null; // focus() is called on it guarded
             ui.root.hidden = false;
             // Two frames, so the opening transition runs from the hidden state.
             requestAnimationFrame(function () {
@@ -214,7 +214,7 @@ export function runDocViewer(window: Window, document: Document): void {
     }
 
     // "faq.php#x" -> {doc: "faq", anchor: "x"}, or null if the link is not to a document page.
-    function parseDocHref(href: Any) {
+    function parseDocHref(href: string | null) {
         let m = PAGE_RX.exec(href || "");
         if (!m) return null;
         let docKey = PAGE_DOC[m[1]!.toLowerCase()];
@@ -222,7 +222,7 @@ export function runDocViewer(window: Window, document: Document): void {
     }
 
     // ("faq#x") or ("faq", "x") -> {doc, anchor}
-    function splitTarget(doc: Any, anchor?: Any) {
+    function splitTarget(doc: string | null | undefined, anchor?: string | null) {
         doc = String(doc || "faq");
         let i = doc.indexOf("#");
         if (i >= 0) {
@@ -232,7 +232,7 @@ export function runDocViewer(window: Window, document: Document): void {
         return { doc: DOC[doc] ? doc : "faq", anchor: anchor || null };
     }
 
-    function decodeHash(h: Any) {
+    function decodeHash(h: string | null | undefined) {
         h = String(h || "").replace(/^#/, "");
         try { h = decodeURIComponent(h); } catch (e) { }
         return h || null;
@@ -416,7 +416,7 @@ export function runDocViewer(window: Window, document: Document): void {
         }, { passive: true });
     }
 
-    function stop(e: Any) { e.stopPropagation(); }
+    function stop(e: Event) { e.stopPropagation(); }
 
     /* ══ Input ═══════════════════════════════════════════════════════════════════════════════ */
 
@@ -629,7 +629,7 @@ export function runDocViewer(window: Window, document: Document): void {
         setCount(rec.sections.length, "entry", "entries");
     }
 
-    function setCount(n: Any, one: string, many: string) {
+    function setCount(n: number, one: string, many: string) {
         ui.count.textContent = n + " " + (n === 1 ? one : many);
     }
 
@@ -882,7 +882,7 @@ export function runDocViewer(window: Window, document: Document): void {
                 let score = 0;
                 for (let i = 0; i < terms.length; i++) {
                     let inTitle = title.indexOf(terms[i]) >= 0;
-                    let n = count(s.lower, terms[i]);
+                    let n = count(s.lower, terms[i] as string); // i < length
                     if (!inTitle && !n) return; // every term must appear
                     score += (inTitle ? 50 : 0) + Math.min(n, 25);
                 }
@@ -902,7 +902,7 @@ export function runDocViewer(window: Window, document: Document): void {
         setCount(total, "match", "matches");
     }
 
-    function count(hay: Any, needle: Any) {
+    function count(hay: string, needle: string) {
         let n = 0;
         let i = hay.indexOf(needle);
         while (i >= 0 && n < 99) {
@@ -926,11 +926,11 @@ export function runDocViewer(window: Window, document: Document): void {
     }
 
     // Plain text in, escaped HTML out, with the search terms wrapped in <mark>.
-    function marked(text: Any, terms: string[]) {
+    function marked(text: string, terms: string[]) {
         let rx = termsRx(terms);
         let out = "";
         let at = 0;
-        let m: Any;
+        let m: RegExpExecArray | null;
         while ((m = rx.exec(text))) {
             out += esc(text.slice(at, m.index)) + "<mark>" + esc(m[0]) + "</mark>";
             at = m.index + m[0].length;
@@ -993,15 +993,15 @@ export function runDocViewer(window: Window, document: Document): void {
 
     /* ══ Helpers ═════════════════════════════════════════════════════════════════════════════ */
 
-    function esc(s: Any) {
+    function esc(s: unknown) {
         return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    function cssEscape(s: Any) {
+    function cssEscape(s: string) {
         return (window as Window & typeof globalThis).CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/["\\\]]/g, "\\$&"); // the page's window, which has CSS
     }
 
-    function pad(n: Any) {
+    function pad(n: number) {
         return n < 10 ? "0" + n : String(n);
     }
 
