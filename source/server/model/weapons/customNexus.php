@@ -105,6 +105,7 @@ class NexusKineticBoxLauncher extends Weapon{
         public function setSystemDataWindow($turn){
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Ignores armor, no overkill (Ballistic+Matter weapon).";
+            $this->data["Special"] .= "<br>Does not benefit from Offensive EW.";
             $this->data["Ammunition"] = $this->ammunition;
         }
         
@@ -174,6 +175,7 @@ class NexusRangedKineticBoxLauncher extends Weapon{
         public function setSystemDataWindow($turn){
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Ignores armor, no overkill (Ballistic+Matter weapon).";
+            $this->data["Special"] .= "<br>Does not benefit from Offensive EW.";
             $this->data["Ammunition"] = $this->ammunition;
         }
         
@@ -244,11 +246,12 @@ class NexusAdvKineticBoxLauncher extends Weapon{
         public function setSystemDataWindow($turn){
             parent::setSystemDataWindow($turn);
             $this->data["Special"] = "Ignores armor, no overkill (Ballistic+Matter weapon).";
+            $this->data["Special"] .= "<br>Does not benefit from Offensive EW.";
             $this->data["Ammunition"] = $this->ammunition;
         }
         
         public function getDamage($fireOrder){
-            $dmg = 8;
+            $dmg = 10;
             return $dmg;
        }
         public function setAmmo($firingMode, $amount){
