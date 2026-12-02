@@ -759,3 +759,11 @@ Built bundles are committed to git: `UI.bundle.js`, `game.legacy.bundle.js`, `ga
   - Before the ledger fix, the ship-card bug "max-click removal takes off only one point" was missed in boundary mode only.
   - Deployment "allied boxes from the turn after" is missed in both modes (scenario gap), so the list retargets it at the enemy boxes.
 - Not done (user decides): converting the other 46 call-log tests; `PUBLIC` lists for the deployment and ship-card prototype methods; mutation lists for the rest.
+
+### Classes pilot A: ShipSystem/Weapon/Fighter as ES classes (2026-12-02)
+- `model/shipSystem.ts`: the five base classes' methods moved into class bodies (real `this`; local interface merging with `ShipSystemData`/`WeaponData`/`FighterData`, no emitted fields). Subclasses extend their base at run time through `(Base as new () => object)`, since the data interfaces narrow optional fields. `doMultipleFireOrders` got its interface return type.
+- Bridge: each global stays a plain constructor function (the old body), `bridge(fn, cls, order)` sets `fn.prototype = cls.prototype`, `constructor = fn`, so `X.call(this)`, `Object.create(X.prototype)` and instanceof work as before.
+- Enumerability matters: `gamelobby.getShipByType` copies blueprint systems with `jQuery.extend(true, {}, system)`, which takes only enumerable (inherited too) properties, so non-enumerable methods would vanish from lobby copies. Kept with `legacyPrototype`, legacy order, `constructor` and `draftStateKeys/Phases` included. (`savedOrders.ts:709` and `battleDamage.ts:1073` loop over `sys` payload objects, not systems.)
+- Test: `model.compare` compared method names (`''` in legacy); now compares names of own keys, enumerability, arities and for...in only. It caught a real slip on the way: SuperHeavyFighter inherits from ShipSystem, not Fighter.
+- Mutations (`tests/client/mutations/model.compare.json`, boundary): 5/5 bugs caught (no legacyPrototype, constructor not rewired, Ballistic off Weapon, changeFiringMode wrap, display name ignoring the order's mode).
+- typecheck, 5,697 tests, build green; legacy bundles unchanged. No browser check (pilot scope).

@@ -276,6 +276,8 @@ React: the 22 React tests already compare only `outgoing` calls (their harness w
 5. Class files (`classfiles`, `basesystems-*`, `systems`, `model`): mostly lookups by the class methods; boundary works (outcomes are the methods' results), but they become real classes only after the switch-over (refactor list), so they can stay strict until then.
 - Stay as they are: outcome-only tests, React tests, renderer/THREE/audio fakes and the AJAX scenarios (what they log IS outgoing). No area was found that can't be made boundary-only; the risk is a lookup with a side effect wrongly declared a query (each `POLICY` names its queries explicitly for review).
 
+**Decisions (user, 2026-12-02):** the audit stops here; a test is converted to boundary mode only when a refactor fails it. The weapon/system classes refactor has started: pilot A (2026-12-02) made `ShipSystem`, `Fighter`, `SuperHeavyFighter`, `Weapon`, `Ballistic` (`model/shipSystem.ts`) ES classes behind plain-function globals sharing their prototypes (subclass files unchanged; methods kept enumerable for `jQuery.extend` in the lobby); `model.compare` 5/5 mutations caught; pilots B (one weapon file) and C (upstream-port cost) next.
+
 ---
 
 *(Section 5b, "Refactor later", is in `TYPESCRIPT_CLIENT_REFACTOR.md`.)*

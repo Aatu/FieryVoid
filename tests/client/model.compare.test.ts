@@ -75,7 +75,9 @@ function shipShell(ship: Any): unknown {
     return out;
 }
 
-/** The prototype chain's shape: own names in order, enumerability, function names, inherited for...in keys. */
+/** The prototype chain's shape: own names in order, enumerability, method arities, inherited for...in keys. Method
+ *  NAMES are left out: the TS base classes (ShipSystem, Weapon...) are ES classes now, whose methods carry their own
+ *  names where the legacy assigned anonymous functions had '' - nothing in the client reads a method's name. */
 function protoShape(ctor: Any): unknown {
     if (typeof ctor !== 'function') return String(ctor);
     const proto = ctor.prototype;
@@ -85,7 +87,7 @@ function protoShape(ctor: Any): unknown {
         length: ctor.length,
         names,
         enumerable: names.filter((n) => Object.getOwnPropertyDescriptor(proto, n)!.enumerable),
-        fnNames: names.map((n) => { const v = Object.getOwnPropertyDescriptor(proto, n)!.value; return typeof v === 'function' ? `${n}=${v.name}/${v.length}` : `${n}:${String(v)}`; }),
+        fnNames: names.map((n) => { const v = Object.getOwnPropertyDescriptor(proto, n)!.value; return typeof v === 'function' ? `${n}/${v.length}` : `${n}:${String(v)}`; }),
         forIn: forInKeys(proto),
         ctorIsOwn: Object.prototype.hasOwnProperty.call(proto, 'constructor') ? proto.constructor.name : null,
         parent: Object.getPrototypeOf(proto)?.constructor?.name

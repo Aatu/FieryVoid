@@ -1,11 +1,12 @@
 // Port of client/model/shipSystem.js (published as window.ShipSystem, Fighter, SuperHeavyFighter, Weapon and
 // Ballistic, game and lobby).
 //
-// ⚠️ CONSTRUCTOR FUNCTIONS, NOT CLASSES, ON PURPOSE. The still-legacy system and weapon files (baseSystems.js,
-// defensive.js, model/weapon/*.js: hundreds of classes) subclass them the old way, building their prototypes
-// with `Object.create(Weapon.prototype)` while loading and calling `Weapon.call(this, json, ship)` from their
-// constructors; an ES class throws when called without `new`. Prototype methods are ASSIGNED, as in the legacy
-// file, so they are enumerable and keep the legacy (empty) function names.
+// ES CLASSES BEHIND PLAIN-FUNCTION GLOBALS (classes pilot A, 2026-12-02). The methods live in class bodies, so they
+// get a real `this` type. The still-legacy system and weapon files (baseSystems.js, defensive.js, model/weapon/*.js:
+// hundreds of classes) subclass the globals the old way, `Object.create(Weapon.prototype)` and
+// `Weapon.call(this, json, ship)`, and an ES class throws when called without `new`; so each global stays a plain
+// constructor function sharing its class's prototype (see bridge() below). Methods stay enumerable, in the legacy
+// order (legacyPrototype); unlike the legacy anonymous functions they carry their own names.
 //
 // createShipSystemClasses() runs the legacy file's top level, so each load (and each test world) gets its own
 // constructors and prototypes. The client globals the code names (ShipSystem, Weapon, SystemFactory, mathlib,
@@ -13,7 +14,7 @@
 //
 // Not carried over: two commented-out blocks of dead legacy code (an older Weapon.prototype.changeFiringMode and
 // the "OLD VERSION - CHANGED DEC 2025" copy of the whole file).
-import { legacyBareGlobal } from '../legacyCompat';
+import { legacyBareGlobal, legacyPrototype } from '../legacyCompat';
 import { itemAt } from './accessors';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -63,6 +64,21 @@ export interface ShipSystemClasses {
     Ballistic: WeaponConstructor;
 }
 
+/**
+ * THE BRIDGE: each published global stays a plain constructor function (so the still-legacy subclass files can
+ * `X.call(this, json, ship)` and `Object.create(X.prototype)`), and gets its class's prototype as its own:
+ * `X.prototype === XClass.prototype`, whose `constructor` is X, so instanceof and the prototype chain are unchanged.
+ * The class bodies hold the methods (with a real `this`); the bridge function holds the constructor body.
+ * Methods stay ENUMERABLE, in the legacy order (legacyPrototype): the lobby copies blueprint systems with
+ * `jQuery.extend(true, {}, system)` (gamelobby.getShipByType), which copies only enumerable properties, inherited
+ * ones included, onto a plain object - non-enumerable methods would leave that copy without them.
+ */
+function bridge(fn: { prototype: object }, cls: { prototype: object }, order: readonly string[]): void {
+    fn.prototype = cls.prototype;
+    (cls.prototype as { constructor: unknown }).constructor = fn;
+    legacyPrototype(cls, ['constructor', ...order]);
+}
+
 export function createShipSystemClasses(): ShipSystemClasses {
     const ShipSystem = function ShipSystem(this: ShipSystem, json: Any, ship: Ship) {
         this.ship = ship;
@@ -85,66 +101,66 @@ export function createShipSystemClasses(): ShipSystemClasses {
         if (this.individualNotesTransfer === undefined) this.individualNotesTransfer = "";
     } as unknown as ShipSystemConstructor;
 
-    ShipSystem.prototype = {
+    // The methods, with a real `this`; the data fields come from each instance (the interface merged below).
+    interface ShipSystemClass extends ShipSystemData, ShipSystemMethods {
+        ship: Ship;
+    }
+    class ShipSystemClass {
+        initBoostableInfo() {
+            return this;
+        }
+        initializationUpdate() { //for all systems, not just boostable ones
+            return this;
+        }
 
-        constructor: ShipSystem
-    } as unknown as ShipSystem; // the methods are assigned below; the data fields come from each instance
+        hasMaxBoost() {
+            return false;
+        }
 
-    ShipSystem.prototype.initBoostableInfo = function (this: ShipSystem) {
-        return this;
-    };
-    ShipSystem.prototype.initializationUpdate = function (this: ShipSystem) { //for all systems, not just boostable ones
-        return this;
-    };
+        onBoostIncrease() {
+            return;
+        }
 
-    ShipSystem.prototype.hasMaxBoost = function () {
-        return false;
-    };
+        onBoostDecrease() {
+            return;
+        }
 
-    ShipSystem.prototype.onBoostIncrease = function () {
-        return;
-    };
+        doMultipleFireOrders(): FireOrder[] | FireOrder | undefined {
+            return;
+        }
 
-    ShipSystem.prototype.onBoostDecrease = function () {
-        return;
-    };
+        doMultipleSelfIntercept() {
+            return;
+        }
 
-    ShipSystem.prototype.doMultipleFireOrders = function () {
-        return;
-    };
+        checkSelfInterceptSystem() {
+            return false;
+        }
 
-    ShipSystem.prototype.doMultipleSelfIntercept = function () {
-        return;
-    };
+        canActivate() {
+            return false;
+        }
 
-    ShipSystem.prototype.checkSelfInterceptSystem = function () {
-        return false;
-    };
+        canDeactivate() {
+            return false;
+        }
 
-    ShipSystem.prototype.canActivate = function () {
-        return false;
-    };
-
-    ShipSystem.prototype.canDeactivate = function () {
-        return false;
-    };
-
-    ShipSystem.prototype.isScanner = function () {
-        return false;
-    };
+        isScanner() {
+            return false;
+        }
 
     /* Does this system's listed special ability actually work right now? Asked by
        shipManager.getSpecialAbilitySystem for each ability a system lists, after its own destroyed /
        offline tests. True everywhere except where a class says otherwise - a Jealous ELINT array
        answers false for "ELINT" on a turn it is not designated (TRIAD_ADVANCED_FEATURES_PLAN.md §3),
        the client twin of ElintScanner::getSpecialAbilityList on the server. */
-    ShipSystem.prototype.isSpecialAbilityActive = function (ability: Any) {
-        return true;
-    };
-    ShipSystem.prototype.doIndividualNotesTransfer = function (this: ShipSystem) { //prepare individualNotesTransfer variable - if relevant for this particular system
-        this.individualNotesTransfer = "";
-        return false;
-    };
+        isSpecialAbilityActive(ability: Any) {
+            return true;
+        }
+        doIndividualNotesTransfer() { //prepare individualNotesTransfer variable - if relevant for this particular system
+            this.individualNotesTransfer = "";
+            return false;
+        }
 
     /* SAVE ORDERS (SAVE_ORDERS_PLAN.md §1.4, Stage 3) - the settings a system holds OUTSIDE the arrays
        client/savedOrders.js captures by itself (power, fireOrders): an Adaptive Armor allocation, a
@@ -158,40 +174,45 @@ export function createShipSystemClasses(): ShipSystemClasses {
 
        ⚠️ doIndividualNotesTransfer is NEVER called from here: several overrides are destructive (a
        Hangar empties its queues as it serialises them). See arch_commit_time_client_side_effects. */
-    ShipSystem.prototype.draftStateKeys = null;
-    ShipSystem.prototype.draftStatePhases = null;
+        getDraftState(phase: Any) {
+            let keys = this.draftStateKeys;
+            if (!keys || !keys.length) return null;
+            if (this.draftStatePhases && this.draftStatePhases.indexOf(phase) === -1) return null;
 
-    ShipSystem.prototype.getDraftState = function (this: ShipSystem, phase: Any) {
-        let keys = this.draftStateKeys;
-        if (!keys || !keys.length) return null;
-        if (this.draftStatePhases && this.draftStatePhases.indexOf(phase) === -1) return null;
-
-        let state: Any = {};
-        let any = false;
-        for (let i = 0; i < keys.length; i++) {
-            if ((this as Any)[keys[i]] === undefined) continue; // draft-state fields are named by the class: no static type
-            state[keys[i]] = (this as Any)[keys[i]];   //copied by savedOrders.capture's JSON pass
-            any = true;
+            let state: Any = {};
+            let any = false;
+            for (let i = 0; i < keys.length; i++) {
+                if ((this as Any)[keys[i]] === undefined) continue; // draft-state fields are named by the class: no static type
+                state[keys[i]] = (this as Any)[keys[i]];   //copied by savedOrders.capture's JSON pass
+                any = true;
+            }
+            return any ? state : null;
         }
-        return any ? state : null;
-    };
 
     /* Only the keys this class lists are ever written, and every object or array goes in as a FRESH
        copy: some system fields are shared between same-class instances through the static blueprint,
        and a restored value must never be one of those shared objects (plan trap T8,
        arch_client_system_shared_reference). */
-    ShipSystem.prototype.applyDraftState = function (this: ShipSystem, state: Any, phase: Any) {
-        let keys = this.draftStateKeys;
-        if (!state || !keys) return;
+        applyDraftState(state: Any, phase: Any) {
+            let keys = this.draftStateKeys;
+            if (!state || !keys) return;
 
-        for (let i = 0; i < keys.length; i++) {
-            if (!Object.prototype.hasOwnProperty.call(state, keys[i])) continue;
-            let value = state[keys[i]];
-            (this as Any)[keys[i]] = (value !== null && typeof value === 'object') ? JSON.parse(JSON.stringify(value)) : value;
+            for (let i = 0; i < keys.length; i++) {
+                if (!Object.prototype.hasOwnProperty.call(state, keys[i])) continue;
+                let value = state[keys[i]];
+                (this as Any)[keys[i]] = (value !== null && typeof value === 'object') ? JSON.parse(JSON.stringify(value)) : value;
+            }
+
+            if (typeof this.afterDraftRestore === 'function') this.afterDraftRestore(phase);
         }
-
-        if (typeof this.afterDraftRestore === 'function') this.afterDraftRestore(phase);
-    };
+    }
+    ShipSystemClass.prototype.draftStateKeys = null;
+    ShipSystemClass.prototype.draftStatePhases = null;
+    bridge(ShipSystem, ShipSystemClass, [
+        'initBoostableInfo', 'initializationUpdate', 'hasMaxBoost', 'onBoostIncrease', 'onBoostDecrease', 'doMultipleFireOrders',
+        'doMultipleSelfIntercept', 'checkSelfInterceptSystem', 'canActivate', 'canDeactivate', 'isScanner', 'isSpecialAbilityActive',
+        'doIndividualNotesTransfer', 'draftStateKeys', 'draftStatePhases', 'getDraftState', 'applyDraftState'
+    ]);
 
     const Fighter = function Fighter(this: Fighter, json: Any, staticFighter: Any, ship: Ship) {
 
@@ -213,8 +234,13 @@ export function createShipSystemClasses(): ShipSystemClasses {
         }
     } as unknown as FighterConstructor;
 
-    Fighter.prototype = Object.create(ShipSystem.prototype);
-    Fighter.prototype.constructor = Fighter;
+    // The subclasses extend their base at run time, but take their instance type from their own data interface
+    // (WeaponData, FighterData), which narrows fields ShipSystemData leaves optional: hence the `as` on the base.
+    interface FighterClass extends FighterData, ShipSystemMethods {
+        ship: Ship;
+    }
+    class FighterClass extends (ShipSystemClass as new () => object) {}
+    bridge(Fighter, FighterClass, []);
 
     const SuperHeavyFighter = function SuperHeavyFighter(this: Fighter, json: Any, ship: Ship) {
         // Legacy reads an undeclared `staticFighter` here (no such parameter): a ReferenceError unless some
@@ -238,8 +264,11 @@ export function createShipSystemClasses(): ShipSystemClasses {
         }
     } as unknown as FighterConstructor;
 
-    SuperHeavyFighter.prototype = Object.create(ShipSystem.prototype);
-    SuperHeavyFighter.prototype.constructor = SuperHeavyFighter;
+    interface SuperHeavyFighterClass extends FighterData, ShipSystemMethods {
+        ship: Ship;
+    }
+    class SuperHeavyFighterClass extends (ShipSystemClass as new () => object) {} // a ShipSystem, not a Fighter (as legacy)
+    bridge(SuperHeavyFighter, SuperHeavyFighterClass, []);
 
     const Weapon = function Weapon(this: Weapon, json: Any, ship: Ship) {
         window.ShipSystem.call(this, json, ship);
@@ -273,16 +302,18 @@ export function createShipSystemClasses(): ShipSystemClasses {
 
     } as unknown as WeaponConstructor;
 
-    Weapon.prototype = Object.create(ShipSystem.prototype);
-    Weapon.prototype.constructor = Weapon;
+    interface WeaponClass extends WeaponData, ShipSystemMethods, WeaponMethods {
+        ship: Ship;
+    }
+    class WeaponClass extends (ShipSystemClass as new () => object) {
 
-    Weapon.prototype.getAmmo = function (fireOrder: FireOrder) {
-        return null;
-    };
+        getAmmo(fireOrder: FireOrder) {
+            return null;
+        }
 
-    Weapon.prototype.getModeNameForEnemy = function (this: Weapon, fireOrder: FireOrder) {
-        return (this.weaponClass as Any).firingMode[1]; // TYPE-ODDITY: weaponClass is a string, so this throws (refactor list: getModeNameForEnemy)
-    };
+        getModeNameForEnemy(fireOrder: FireOrder) {
+            return (this.weaponClass as Any).firingMode[1]; // TYPE-ODDITY: weaponClass is a string, so this throws (refactor list: getModeNameForEnemy)
+        }
 
     /* How a DECLARED shot's firing mode is named in the UI - the INCOMING list's
        "2x Lightning Array (Combined)" row and its per-shot sub-rows.
@@ -292,222 +323,222 @@ export function createShipSystemClasses(): ShipSystemClasses {
        identically for two shots that roll different dice (user report 2026-09-06).
        ⚠️ Pass the fire order: the mode belongs to the SHOT, not to whatever mode the weapon happens
        to be sitting in now - a multiModeSplit weapon can hold orders in both at once. */
-    Weapon.prototype.getFiringModeDisplayName = function (this: Weapon, fireOrder: FireOrder) {
-        let mode = (fireOrder && fireOrder.firingMode !== undefined) ? fireOrder.firingMode : this.firingMode;
-        return this.firingModes ? this.firingModes[mode] : null;
-    };
+        getFiringModeDisplayName(fireOrder: FireOrder) {
+            let mode = (fireOrder && fireOrder.firingMode !== undefined) ? fireOrder.firingMode : this.firingMode;
+            return this.firingModes ? this.firingModes[mode] : null;
+        }
 
     /* The tooltip's "Fire control" line. In a NEBULA it shows the figures the shot is actually rolled with - a bonus halved,
        a penalty doubled (nebula.fireControl, NEBULA_PLAN.md #5) - marked "(nebula)". Every builder of that line comes through
        here (a mode change, systems.initializeSystem's rebuild on load, an officer's display adjustment), and each passes the
        weapon's own figures: the nebula is never applied to fireControl itself, so it cannot be applied twice. */
-    Weapon.prototype.translateFCtoD100txt = function (fireControl: Any) {
-        let nebulaActive = !!(window.nebula && window.nebula.isActive());
-        let FCtxt = '';
-        let i = 0;
-        let toAdd;
-        for (i = 0; i <= 2; i++) {
-            toAdd = fireControl[i];
-            if (fireControl[i] === null) {
-                toAdd = '-';
-            } else {
-                if (nebulaActive) toAdd = window.nebula.fireControl(toAdd);
-                toAdd = toAdd * 5; //d20 to d100
+        translateFCtoD100txt(fireControl: Any) {
+            let nebulaActive = !!(window.nebula && window.nebula.isActive());
+            let FCtxt = '';
+            let i = 0;
+            let toAdd;
+            for (i = 0; i <= 2; i++) {
+                toAdd = fireControl[i];
+                if (fireControl[i] === null) {
+                    toAdd = '-';
+                } else {
+                    if (nebulaActive) toAdd = window.nebula.fireControl(toAdd);
+                    toAdd = toAdd * 5; //d20 to d100
+                }
+                FCtxt = FCtxt + toAdd;
+                if (i < 2) FCtxt = FCtxt + '/';
             }
-            FCtxt = FCtxt + toAdd;
-            if (i < 2) FCtxt = FCtxt + '/';
-        }
-        //if (nebulaActive) FCtxt = FCtxt + ' (nebula)';
-        return FCtxt;
-    }; //endof Weapon.prototype.translateFCtoD100txt
+            //if (nebulaActive) FCtxt = FCtxt + ' (nebula)';
+            return FCtxt;
+        } //endof Weapon.prototype.translateFCtoD100txt
 
 
-    Weapon.prototype.changeFiringMode = function (this: Weapon) {
-        let mode = this.firingMode + 1;
+        changeFiringMode() {
+            let mode = this.firingMode + 1;
 
-        if (this.firingModes[mode]) {
-            this.firingMode = mode;
-        } else {
-            this.firingMode = 1;
-        }
+            if (this.firingModes[mode]) {
+                this.firingMode = mode;
+            } else {
+                this.firingMode = 1;
+            }
 
-        this.updateFiringModeData();
-    };
-
-    Weapon.prototype.setFiringMode = function (this: Weapon, mode: Any) {
-        if (this.firingModes[mode]) {
-            this.firingMode = mode;
             this.updateFiringModeData();
         }
-    };
 
-    Weapon.prototype.updateFiringModeData = function (this: Weapon) {
-        //set data for that firing mode...
-        //change both attributes (used in various situations) and .data array (used for display)
-        if (!window.mathlib.arrayIsEmpty(this.maxDamageArray)) this.maxDamage = this.maxDamageArray[this.firingMode];
-        if (!window.mathlib.arrayIsEmpty(this.minDamageArray)) {
-            this.minDamage = this.minDamageArray[this.firingMode];
-            this.data["Damage"] = this.minDamage;
-            if (this.maxDamage > this.minDamage) this.data["Damage"] = this.data["Damage"] + "-" + this.maxDamage;//> minDamage - DK
-        }
-        if (!window.mathlib.arrayIsEmpty(this.priorityArray)) {
-            this.priority = this.priorityArray[this.firingMode];
-            this.priorityAF = this.priorityAFArray[this.firingMode]; //this should not be empty, is set automatically
-            this.data["Resolution Priority (ship/fighter)"] = this.priority + '/' + this.priorityAF;
-        }
-        if (!window.mathlib.arrayIsEmpty(this.rangeDamagePenaltyArray)) this.rangeDamagePenalty = this.rangeDamagePenaltyArray[this.firingMode];
-        if (!window.mathlib.arrayIsEmpty(this.rangePenaltyArray)) {
-            this.rangePenalty = this.rangePenaltyArray[this.firingMode];
-            this.data["Range penalty"] = (this.rangePenalty * 5).toFixed(2) + " per hex"; //2 decimal places - DK 12.24
-        }
-        let changeRange = false;
-        if (!window.mathlib.arrayIsEmpty(this.rangeArray)) {
-            this.range = this.rangeArray[this.firingMode];
-            changeRange = true;
-        }
-        if (!window.mathlib.arrayIsEmpty(this.distanceRangeArray)) {
-            this.distanceRange = this.distanceRangeArray[this.firingMode];
-            changeRange = true;
-        }
-        if (changeRange) {
-            if (!(this.distanceRange > 0)) {
-                this.data["Range"] = this.range;
-            } else {
-                this.data["Range"] = this.range + '/' + this.distanceRange;
+        setFiringMode(mode: Any) {
+            if (this.firingModes[mode]) {
+                this.firingMode = mode;
+                this.updateFiringModeData();
             }
         }
 
-        if (!window.mathlib.arrayIsEmpty(this.fireControlArray)) {
-            this.fireControl = this.fireControlArray[this.firingMode];
-            this.data["Fire control (fighter/med/cap)"] = this.translateFCtoD100txt(this.fireControl);
-            //this.fireControl[0]+'/'+this.fireControl[1]+'/'+this.fireControl[2];
+        updateFiringModeData() {
+            //set data for that firing mode...
+            //change both attributes (used in various situations) and .data array (used for display)
+            if (!window.mathlib.arrayIsEmpty(this.maxDamageArray)) this.maxDamage = this.maxDamageArray[this.firingMode];
+            if (!window.mathlib.arrayIsEmpty(this.minDamageArray)) {
+                this.minDamage = this.minDamageArray[this.firingMode];
+                this.data["Damage"] = this.minDamage;
+                if (this.maxDamage > this.minDamage) this.data["Damage"] = this.data["Damage"] + "-" + this.maxDamage;//> minDamage - DK
+            }
+            if (!window.mathlib.arrayIsEmpty(this.priorityArray)) {
+                this.priority = this.priorityArray[this.firingMode];
+                this.priorityAF = this.priorityAFArray[this.firingMode]; //this should not be empty, is set automatically
+                this.data["Resolution Priority (ship/fighter)"] = this.priority + '/' + this.priorityAF;
+            }
+            if (!window.mathlib.arrayIsEmpty(this.rangeDamagePenaltyArray)) this.rangeDamagePenalty = this.rangeDamagePenaltyArray[this.firingMode];
+            if (!window.mathlib.arrayIsEmpty(this.rangePenaltyArray)) {
+                this.rangePenalty = this.rangePenaltyArray[this.firingMode];
+                this.data["Range penalty"] = (this.rangePenalty * 5).toFixed(2) + " per hex"; //2 decimal places - DK 12.24
+            }
+            let changeRange = false;
+            if (!window.mathlib.arrayIsEmpty(this.rangeArray)) {
+                this.range = this.rangeArray[this.firingMode];
+                changeRange = true;
+            }
+            if (!window.mathlib.arrayIsEmpty(this.distanceRangeArray)) {
+                this.distanceRange = this.distanceRangeArray[this.firingMode];
+                changeRange = true;
+            }
+            if (changeRange) {
+                if (!(this.distanceRange > 0)) {
+                    this.data["Range"] = this.range;
+                } else {
+                    this.data["Range"] = this.range + '/' + this.distanceRange;
+                }
+            }
+
+            if (!window.mathlib.arrayIsEmpty(this.fireControlArray)) {
+                this.fireControl = this.fireControlArray[this.firingMode];
+                this.data["Fire control (fighter/med/cap)"] = this.translateFCtoD100txt(this.fireControl);
+                //this.fireControl[0]+'/'+this.fireControl[1]+'/'+this.fireControl[2];
+            }
+            if (!window.mathlib.arrayIsEmpty(this.loadingtimeArray)) this.loadingtime = this.loadingtimeArray[this.firingMode];
+            if (!window.mathlib.arrayIsEmpty(this.turnsloadedArray)) this.turnsloaded = this.turnsloadedArray[this.firingMode];
+            //no data["Loading"] row (removed 2026-11-08): the icon shows loading already, the server stopped sending it
+            //(weapon.php setSystemDataWindow), and `data` can be shared by same-class systems, so one weapon's numbers leaked onto its siblings
+            if (!window.mathlib.arrayIsEmpty(this.extraoverloadshotsArray)) this.extraoverloadshots = this.extraoverloadshotsArray[this.firingMode];
+
+            if (!window.mathlib.arrayIsEmpty(this.uninterceptableArray)) this.uninterceptable = this.uninterceptableArray[this.firingMode];
+            if (!window.mathlib.arrayIsEmpty(this.shotsArray)) this.shots = this.shotsArray[this.firingMode];
+            if (!window.mathlib.arrayIsEmpty(this.damageTypeArray)) {
+                this.damageType = this.damageTypeArray[this.firingMode];
+                this.data["Damage type"] = this.damageType;
+            }
+            if (!window.mathlib.arrayIsEmpty(this.weaponClassArray)) {
+                this.weaponClass = this.weaponClassArray[this.firingMode];
+                this.data["Weapon type"] = this.weaponClass;
+            }
+            if (!window.mathlib.arrayIsEmpty(this.defaultShotsArray)) this.defaultShots = this.defaultShotsArray[this.firingMode];
+            if (!window.mathlib.arrayIsEmpty(this.groupingArray)) this.grouping = this.groupingArray[this.firingMode];
+            if (!window.mathlib.arrayIsEmpty(this.gunsArray)) {
+                this.guns = this.gunsArray[this.firingMode];
+                this.data["Number of guns"] = this.guns;
+            }
+            if (!window.mathlib.arrayIsEmpty(this.rakingArray)) this.raking = this.rakingArray[this.firingMode];
+
+
+            if (!window.mathlib.arrayIsEmpty(this.doNotInterceptArray)) this.doNotIntercept = this.doNotInterceptArray[this.firingMode];
+            if (!window.mathlib.arrayIsEmpty(this.uninterceptableArray)) this.uninterceptable = this.uninterceptableArray[this.firingMode];
+            if (!window.mathlib.arrayIsEmpty(this.interceptArray)) this.intercept = this.interceptArray[this.firingMode];
+            if (!window.mathlib.arrayIsEmpty(this.ballisticInterceptArray)) this.ballisticIntercept = this.ballisticInterceptArray[this.firingMode];
+
+            if (!window.mathlib.arrayIsEmpty(this.hextargetArray)) this.hextarget = this.hextargetArray[this.firingMode];
+            if (!window.mathlib.arrayIsEmpty(this.hidetargetArray)) this.hidetarget = this.hidetargetArray[this.firingMode];
+
+            if (!window.mathlib.arrayIsEmpty(this.noLockPenaltyArray)) this.noLockPenalty = this.noLockPenaltyArray[this.firingMode]; //DK
+            if (!window.mathlib.arrayIsEmpty(this.calledShotModArray)) this.calledShotMod = this.calledShotModArray[this.firingMode];	//DK
+
+            if (!window.mathlib.arrayIsEmpty(this.specialRangeCalculationArray)) this.specialRangeCalculation = this.specialRangeCalculationArray[this.firingMode];//DK
+            if (!window.mathlib.arrayIsEmpty(this.specialHitChanceCalculationArray)) this.specialHitChanceCalculation = this.specialHitChanceCalculationArray[this.firingMode];//DK
+            if (!window.mathlib.arrayIsEmpty(this.autoHitArray)) this.autoHit = this.autoHitArray[this.firingMode];//DK
+
+            //firing animation related...
+            if (!window.mathlib.arrayIsEmpty(this.animationArray)) this.animation = this.animationArray[this.firingMode];
+            if (!window.mathlib.arrayIsEmpty(this.animationColorArray)) this.animationColor = this.animationColorArray[this.firingMode];
+            if (!window.mathlib.arrayIsEmpty(this.animationExplosionScaleArray)) this.animationExplosionScale = this.animationExplosionScaleArray[this.firingMode];
+
+            //Per-mode arcs ONLY. A split-arc mount (Shadow Heavy Slicer) uses these same arrays for the list
+            //of arcs it holds at once, keyed from 0, so indexing them by mode would hand it its SECOND arc as
+            //the live pair. The server-side twin of this gate is in Weapon::changeFiringMode, where the
+            //invariant is documented.
+            if (!this.splitArcs) {
+                if (!window.mathlib.arrayIsEmpty(this.startArcArray)) this.startArc = itemAt(this.startArcArray, this.firingMode);
+                if (!window.mathlib.arrayIsEmpty(this.endArcArray)) this.endArc = itemAt(this.endArcArray, this.firingMode);
+            }
+
+            if (!window.mathlib.arrayIsEmpty(this.ignoreJinkingArray)) this.ignoreJinking = this.ignoreJinkingArray[this.firingMode];
+            if (!window.mathlib.arrayIsEmpty(this.ignoreAllEWArray)) this.ignoreAllEW = this.ignoreAllEWArray[this.firingMode];
+            if (!window.mathlib.arrayIsEmpty(this.canSplitShotsArray)) this.canSplitShots = this.canSplitShotsArray[this.firingMode];
+            if (!window.mathlib.arrayIsEmpty(this.autoFireOnlyArray)) this.autoFireOnly = this.autoFireOnlyArray[this.firingMode];
+            if (!window.mathlib.arrayIsEmpty(this.canTargetAlliesArray)) this.canTargetAllies = this.canTargetAlliesArray[this.firingMode];
+            if (!window.mathlib.arrayIsEmpty(this.noProjectileArray)) this.noProjectile = this.noProjectileArray[this.firingMode];
+
+            //Antimatter-specific
+            // Legacy reads the bare global (defined by the still-legacy antimatter.js); a ReferenceError if it is missing.
+            if (this instanceof (legacyBareGlobal('AntimatterWeapon') as Any)) {
+                let updateDataPenalty = false;
+                if (!window.mathlib.arrayIsEmpty(this.rngNoPenaltyArray)) {
+                    this.rngNoPenalty = this.rngNoPenaltyArray[this.firingMode];
+                    updateDataPenalty = true;
+                }
+                if (!window.mathlib.arrayIsEmpty(this.rngNormalPenaltyArray)) {
+                    this.rngNormalPenalty = this.rngNormalPenaltyArray[this.firingMode];
+                    updateDataPenalty = true;
+                }
+                if (updateDataPenalty == true) {
+                    this.data["Range brackets"] = 'no penalty up to ' + this.rngNoPenalty + ' / regular up to ' + this.rngNormalPenalty + ' / double';
+                }
+
+                updateDataPenalty = false;
+                if (!window.mathlib.arrayIsEmpty(this.maxXArray)) {
+                    this.maxX = this.maxXArray[this.firingMode];
+                    updateDataPenalty = true;
+                }
+                if (!window.mathlib.arrayIsEmpty(this.dmgEquationArray)) {
+                    this.dmgEquation = this.dmgEquationArray[this.firingMode];
+                    updateDataPenalty = true;
+                }
+                if (updateDataPenalty == true) {
+                    this.data["X-dependent damage"] = this.dmgEquation + ' ( max X = ' + this.maxX + ')';
+                }
+            }//endof Antimatter specific
+
+        } //end of Weapon.prototype.updateFiringModeData
+
+
+        getTurnsloaded() {
+            return this.turnsloaded;
         }
-        if (!window.mathlib.arrayIsEmpty(this.loadingtimeArray)) this.loadingtime = this.loadingtimeArray[this.firingMode];
-        if (!window.mathlib.arrayIsEmpty(this.turnsloadedArray)) this.turnsloaded = this.turnsloadedArray[this.firingMode];
-        //no data["Loading"] row (removed 2026-11-08): the icon shows loading already, the server stopped sending it
-        //(weapon.php setSystemDataWindow), and `data` can be shared by same-class systems, so one weapon's numbers leaked onto its siblings
-        if (!window.mathlib.arrayIsEmpty(this.extraoverloadshotsArray)) this.extraoverloadshots = this.extraoverloadshotsArray[this.firingMode];
 
-        if (!window.mathlib.arrayIsEmpty(this.uninterceptableArray)) this.uninterceptable = this.uninterceptableArray[this.firingMode];
-        if (!window.mathlib.arrayIsEmpty(this.shotsArray)) this.shots = this.shotsArray[this.firingMode];
-        if (!window.mathlib.arrayIsEmpty(this.damageTypeArray)) {
-            this.damageType = this.damageTypeArray[this.firingMode];
-            this.data["Damage type"] = this.damageType;
-        }
-        if (!window.mathlib.arrayIsEmpty(this.weaponClassArray)) {
-            this.weaponClass = this.weaponClassArray[this.firingMode];
-            this.data["Weapon type"] = this.weaponClass;
-        }
-        if (!window.mathlib.arrayIsEmpty(this.defaultShotsArray)) this.defaultShots = this.defaultShotsArray[this.firingMode];
-        if (!window.mathlib.arrayIsEmpty(this.groupingArray)) this.grouping = this.groupingArray[this.firingMode];
-        if (!window.mathlib.arrayIsEmpty(this.gunsArray)) {
-            this.guns = this.gunsArray[this.firingMode];
-            this.data["Number of guns"] = this.guns;
-        }
-        if (!window.mathlib.arrayIsEmpty(this.rakingArray)) this.raking = this.rakingArray[this.firingMode];
-
-
-        if (!window.mathlib.arrayIsEmpty(this.doNotInterceptArray)) this.doNotIntercept = this.doNotInterceptArray[this.firingMode];
-        if (!window.mathlib.arrayIsEmpty(this.uninterceptableArray)) this.uninterceptable = this.uninterceptableArray[this.firingMode];
-        if (!window.mathlib.arrayIsEmpty(this.interceptArray)) this.intercept = this.interceptArray[this.firingMode];
-        if (!window.mathlib.arrayIsEmpty(this.ballisticInterceptArray)) this.ballisticIntercept = this.ballisticInterceptArray[this.firingMode];
-
-        if (!window.mathlib.arrayIsEmpty(this.hextargetArray)) this.hextarget = this.hextargetArray[this.firingMode];
-        if (!window.mathlib.arrayIsEmpty(this.hidetargetArray)) this.hidetarget = this.hidetargetArray[this.firingMode];
-
-        if (!window.mathlib.arrayIsEmpty(this.noLockPenaltyArray)) this.noLockPenalty = this.noLockPenaltyArray[this.firingMode]; //DK
-        if (!window.mathlib.arrayIsEmpty(this.calledShotModArray)) this.calledShotMod = this.calledShotModArray[this.firingMode];	//DK
-
-        if (!window.mathlib.arrayIsEmpty(this.specialRangeCalculationArray)) this.specialRangeCalculation = this.specialRangeCalculationArray[this.firingMode];//DK
-        if (!window.mathlib.arrayIsEmpty(this.specialHitChanceCalculationArray)) this.specialHitChanceCalculation = this.specialHitChanceCalculationArray[this.firingMode];//DK
-        if (!window.mathlib.arrayIsEmpty(this.autoHitArray)) this.autoHit = this.autoHitArray[this.firingMode];//DK
-
-        //firing animation related...
-        if (!window.mathlib.arrayIsEmpty(this.animationArray)) this.animation = this.animationArray[this.firingMode];
-        if (!window.mathlib.arrayIsEmpty(this.animationColorArray)) this.animationColor = this.animationColorArray[this.firingMode];
-        if (!window.mathlib.arrayIsEmpty(this.animationExplosionScaleArray)) this.animationExplosionScale = this.animationExplosionScaleArray[this.firingMode];
-
-        //Per-mode arcs ONLY. A split-arc mount (Shadow Heavy Slicer) uses these same arrays for the list
-        //of arcs it holds at once, keyed from 0, so indexing them by mode would hand it its SECOND arc as
-        //the live pair. The server-side twin of this gate is in Weapon::changeFiringMode, where the
-        //invariant is documented.
-        if (!this.splitArcs) {
-            if (!window.mathlib.arrayIsEmpty(this.startArcArray)) this.startArc = itemAt(this.startArcArray, this.firingMode);
-            if (!window.mathlib.arrayIsEmpty(this.endArcArray)) this.endArc = itemAt(this.endArcArray, this.firingMode);
+        getInterceptRating() {
+            return this.intercept;
         }
 
-        if (!window.mathlib.arrayIsEmpty(this.ignoreJinkingArray)) this.ignoreJinking = this.ignoreJinkingArray[this.firingMode];
-        if (!window.mathlib.arrayIsEmpty(this.ignoreAllEWArray)) this.ignoreAllEW = this.ignoreAllEWArray[this.firingMode];
-        if (!window.mathlib.arrayIsEmpty(this.canSplitShotsArray)) this.canSplitShots = this.canSplitShotsArray[this.firingMode];
-        if (!window.mathlib.arrayIsEmpty(this.autoFireOnlyArray)) this.autoFireOnly = this.autoFireOnlyArray[this.firingMode];
-        if (!window.mathlib.arrayIsEmpty(this.canTargetAlliesArray)) this.canTargetAllies = this.canTargetAlliesArray[this.firingMode];
-        if (!window.mathlib.arrayIsEmpty(this.noProjectileArray)) this.noProjectile = this.noProjectileArray[this.firingMode];
-
-        //Antimatter-specific
-        // Legacy reads the bare global (defined by the still-legacy antimatter.js); a ReferenceError if it is missing.
-        if (this instanceof (legacyBareGlobal('AntimatterWeapon') as Any)) {
-            let updateDataPenalty = false;
-            if (!window.mathlib.arrayIsEmpty(this.rngNoPenaltyArray)) {
-                this.rngNoPenalty = this.rngNoPenaltyArray[this.firingMode];
-                updateDataPenalty = true;
-            }
-            if (!window.mathlib.arrayIsEmpty(this.rngNormalPenaltyArray)) {
-                this.rngNormalPenalty = this.rngNormalPenaltyArray[this.firingMode];
-                updateDataPenalty = true;
-            }
-            if (updateDataPenalty == true) {
-                this.data["Range brackets"] = 'no penalty up to ' + this.rngNoPenalty + ' / regular up to ' + this.rngNormalPenalty + ' / double';
-            }
-
-            updateDataPenalty = false;
-            if (!window.mathlib.arrayIsEmpty(this.maxXArray)) {
-                this.maxX = this.maxXArray[this.firingMode];
-                updateDataPenalty = true;
-            }
-            if (!window.mathlib.arrayIsEmpty(this.dmgEquationArray)) {
-                this.dmgEquation = this.dmgEquationArray[this.firingMode];
-                updateDataPenalty = true;
-            }
-            if (updateDataPenalty == true) {
-                this.data["X-dependent damage"] = this.dmgEquation + ' ( max X = ' + this.maxX + ')';
-            }
-        }//endof Antimatter specific
-
-    }; //end of Weapon.prototype.updateFiringModeData
-
-
-    Weapon.prototype.getTurnsloaded = function (this: Weapon) {
-        return this.turnsloaded;
-    };
-
-    Weapon.prototype.getInterceptRating = function (this: Weapon) {
-        return this.intercept;
-    };
-
-    Weapon.prototype.checkFinished = function () {
-        return false;
-    };
+        checkFinished() {
+            return false;
+        }
 
     //weapon that has special interaction with shield - eg. Phasing Pulse Cannon - redefines this
-    Weapon.prototype.shieldInteractionDefense = function (target: Ship, shooter: Ship, shield: Any, mod: Any) {
-        return mod;
-    };
+        shieldInteractionDefense(target: Ship, shooter: Ship, shield: Any, mod: Any) {
+            return mod;
+        }
 
-    Weapon.prototype.removeMultiModeSplit = function (ship: Ship, target: Ship) {
-        return;
-    };
+        removeMultiModeSplit(ship: Ship, target: Ship) {
+            return;
+        }
 
-    Weapon.prototype.removeAllMultiModeSplit = function (ship: Ship, target: Ship) {
-        return;
-    };
+        removeAllMultiModeSplit(ship: Ship, target: Ship) {
+            return;
+        }
 
-    Weapon.prototype.recalculateForIntercept = function (add: Any) {
-        return;
-    };
+        recalculateForIntercept(add: Any) {
+            return;
+        }
 
-    Weapon.prototype.checkForWastedShots = function () {
-        return false;
-    };
+        checkForWastedShots() {
+            return false;
+        }
 
     /* The map area this weapon has COMMITTED to, highlighted on its own ship's icon for as long as the
        order stands - "this is where the shot is going", as opposed to the hover arcs' "this is where it
@@ -535,9 +566,9 @@ export function createShipSystemClasses(): ShipSystemClasses {
                return { shape: 'arc' };
            };
     */
-    Weapon.prototype.getDeclaredArea = function () {
-        return null;
-    };
+        getDeclaredArea() {
+            return null;
+        }
 
     /* This weapon's firing-animation colour as a CSS string, which is what THREE.Color takes - so a
        weapon can tint its declared area to match the shot the player is about to see, rather than
@@ -547,20 +578,28 @@ export function createShipSystemClasses(): ShipSystemClasses {
        bundle's window.THREE shim) and so it drops straight into a declared-area rebuild signature.
        animationColor is [r,g,b] over 0-255 and may be overridden per firing mode, exactly as
        AllWeaponFireAgainstShipAnimation reads it. Returns null when the weapon declares no colour. */
-    Weapon.prototype.getAnimationColourCss = function (this: Weapon) {
-        let colour = (this.animationColorArray && this.animationColorArray[this.firingMode]) || this.animationColor;
+        getAnimationColourCss() {
+            let colour = (this.animationColorArray && this.animationColorArray[this.firingMode]) || this.animationColor;
 
-        if (!Array.isArray(colour) || colour.length < 3) return null;
+            if (!Array.isArray(colour) || colour.length < 3) return null;
 
-        return 'rgb(' + colour[0] + ',' + colour[1] + ',' + colour[2] + ')';
-    };
+            return 'rgb(' + colour[0] + ',' + colour[1] + ',' + colour[2] + ')';
+        }
+
+    }
+    bridge(Weapon, WeaponClass, [
+        'getAmmo', 'getModeNameForEnemy', 'getFiringModeDisplayName', 'translateFCtoD100txt', 'changeFiringMode', 'setFiringMode',
+        'updateFiringModeData', 'getTurnsloaded', 'getInterceptRating', 'checkFinished', 'shieldInteractionDefense',
+        'removeMultiModeSplit', 'removeAllMultiModeSplit', 'recalculateForIntercept', 'checkForWastedShots', 'getDeclaredArea',
+        'getAnimationColourCss'
+    ]);
 
     const Ballistic = function Ballistic(this: Weapon, json: Any, ship: Ship) {
         window.Weapon.call(this, json, ship);
     } as unknown as WeaponConstructor;
 
-    Ballistic.prototype = Object.create(Weapon.prototype);
-    Ballistic.prototype.constructor = Ballistic;
+    class BallisticClass extends WeaponClass {}
+    bridge(Ballistic, BallisticClass, []);
 
     return { ShipSystem, Fighter, SuperHeavyFighter, Weapon, Ballistic };
 }
