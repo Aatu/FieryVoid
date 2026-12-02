@@ -45,13 +45,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-HEADER = re.compile(r'^(\s*)const (\w+): Any = function\s+(\w+)\(this: Any(?:, ([^)]*))?\) \{\s*$')
+HEADER = re.compile(r'^(\s*)const (\w+): Any = function(?:\s+(\w+))?\s*\(this: Any(?:, ([^)]*))?\) \{\s*$')  # anonymous `function (this: Any, …)` too: legacy `var X = function (` names it X (defensive FtrShield)
 PROTO = re.compile(r'^\s*(\w+)\.prototype = Object\.create\(((?:target\.|window\.)?)(\w+)\.prototype\);\s*$')
 CTOR = re.compile(r'^\s*(\w+)\.prototype\.constructor =\s+(\w+);\s*$')
 PARENT_CALL = re.compile(r'^\s*((?:window\.|target\.)?)(\w+)\.call\(this(?:, ([^)]*))?\);\s*(//.*)?$')  # trailing comment kept (missile AmmoBombRack)
 METHOD = re.compile(r'^(\s*)(\w+)\.prototype\.(\w+) = function(?: \w+)? ?\(([^)]*)\) ?\{(.*)$')
 STATIC = re.compile(r'^\s*(\w+)\.([A-Za-z_]\w*)\s*=\s*(.*);\s*$')
-RETURN = re.compile(r'^\s*return \{')
+RETURN = re.compile(r'^( *)return \{')  # the factory's return, at the class indent (a tab-indented `return {` in a method body is not it: supportWeapons)
 DATA = re.compile(r'^(\s*)(\w+)\.prototype\.(\w+) = (?!function\b)(.*)$')
 
 
@@ -80,17 +80,20 @@ def parse(lines):
     i = 0
     while i < len(lines):
         m = HEADER.match(lines[i])
-        if not m or m.group(2) != m.group(3):
+        if not m or (m.group(3) is not None and m.group(2) != m.group(3)):
             i += 1
             continue
         indent, name, params = m.group(1), m.group(2), m.group(4) or ''
         b = {'name': name, 'indent': indent, 'params': params, 'start': i, 'why': None}
         j = i + 1
-        while j < len(lines) and lines[j] != indent + '};':
+        while j < len(lines) and lines[j].rstrip() not in (indent + '};', indent + '}'):  # `}` alone (defensive FtrShield)
             j += 1
         b['body'] = lines[i + 1:j]
-        pm = PROTO.match(lines[j + 1]) if j + 1 < len(lines) else None
-        cm = CTOR.match(lines[j + 2]) if j + 2 < len(lines) else None
+        p = j + 1
+        while p < len(lines) and not lines[p].strip():  # blank lines before the prototype line (defensive Shield)
+            p += 1
+        pm = PROTO.match(lines[p]) if p < len(lines) else None
+        cm = CTOR.match(lines[p + 1]) if p + 1 < len(lines) else None
         if not pm or pm.group(1) != name or not cm or cm.group(1) != name or cm.group(2) != name:
             b['why'] = 'no prototype/constructor lines after the function'
             b['end'] = j + 1
@@ -100,10 +103,10 @@ def parse(lines):
         b['base'] = pm.group(2) + pm.group(3)
         b['baseName'] = pm.group(3)
         # tail: up to the next class header or the return
-        k = j + 3
-        while k < len(lines) and not HEADER.match(lines[k]) and not RETURN.match(lines[k]):
+        k = p + 2
+        while k < len(lines) and not HEADER.match(lines[k]) and not (RETURN.match(lines[k]) and RETURN.match(lines[k]).group(1) == indent):
             k += 1
-        b['tail'] = (j + 3, k)
+        b['tail'] = (p + 2, k)
         b['end'] = k
         blocks.append(b)
         i = k
