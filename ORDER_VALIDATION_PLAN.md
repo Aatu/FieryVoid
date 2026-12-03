@@ -31,7 +31,7 @@ should we add the same kind of validation for EW, power and fireOrders? Does the
 | 1 | ownership: rebind POSTed units to their real owner | none - enforced | ✅ committed 7bbba86a7 |
 | 2 | identity: entries must name their own unit / system | `OrderGuard::$enforceIdentity` | ✅ committed ced8a6a4f |
 | 3 | EW legality (budget, ELINT types, DIST, duplicates) | `EW::$enforceEwValidation` | ✅ committed 8c8b55205 |
-| 4 | power legality (boost / offline / overload rights, reactor balance) | `OrderGuard::$enforcePower` | 🔨 built 2026-12-03 ENFORCED (D4), uncommitted |
+| 4 | power legality (boost / offline / overload rights, reactor balance) | `OrderGuard::$enforcePower` | ✅ committed 924720eb1 |
 | 5 | fire legality - the EXACT checks (loaded, online, mode, shot count) | `Firing::$enforceFireLegality` | 📋 planned |
 | 6 | fire arc and range | log only, no switch | 📋 planned |
 | 7 | movement: recompute `requiredThrust` instead of trusting it | (after the audit) | 🔍 investigate |
