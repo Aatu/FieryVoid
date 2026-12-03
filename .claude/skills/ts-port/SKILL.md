@@ -82,7 +82,7 @@ This describes what was done and how. It sets one rule (code changes must be tes
 - **Commands:** `yarn typecheck`, `yarn test` and `yarn build`. Node is in `~/.local/node/bin`.
 - **Known flake:** `reactFighterIcon` can time out in a full run and passes alone.
 - **Browser parity:**
-  - Start the Docker app (`docker compose up -d`, http://localhost; on macOS `docker` may be `/Applications/Docker.app/Contents/Resources/bin/docker`).
+  - Start the Docker app (`docker compose up -d`, http://localhost; on macOS `docker` may be `/Applications/Docker.app/Contents/Resources/bin/docker`). Logins, test games and how to play turns from page JS: the local-games skill.
   - Open `game.php?gameid=<id>&client=ts`, run a JS battery that drives the code against the page's real objects and returns a JSON digest, keep it in localStorage, then repeat with `&client=legacy` and diff.
   - Expected differences: wall-clock timestamps, legacy bundle-renamed function names (`LineSprite2`), and errors naming a minified local.
 - **Browser parity traps:**

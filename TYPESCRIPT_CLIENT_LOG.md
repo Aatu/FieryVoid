@@ -1444,3 +1444,8 @@ Decided with the user 2026-11-29. Each is its own piece of work; none blocks the
 - Talk with the other contributors (melkorium and others): are they OK with a `client-ts/` folder, merging early with the switch off, and the system-registry convention for new weapons?
 - Where the class chain for the system-factory fallback comes from: server JSON or a generated map.
 
+
+## ts-client-fixes 7: browser check of the number conversion; local-games skill
+- Game 4548 (TS) renders with no errors. Game 4553, player1 against the CPU, in the TS client: turn 3 played through (6 ships moved one by one with the CPU between, 12 fire orders declared and committed), the game reached turn 4 with no console errors; no integer strings anywhere in `gamedata.ships`, turn 3's 36 damage entries numeric.
+- The raw `gamedata.php` replies of 78 local games carry no integer strings: the local server already sends numbers, so the conversion is a no-op locally and matters only where the server sends strings.
+- New skill `.claude/skills/local-games` (logins, test games, raw gamedata, the CPU turn, page-JS recipes for moving, firing and committing); ts-port links it. The `targetShip` empty-selection throw met on the way is already in TYPESCRIPT_CLIENT_REFACTOR.md.
