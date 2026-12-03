@@ -3746,6 +3746,8 @@ export function createBaseSystemsClasses(target: Window) {
         declare specDecreased: Record<string, boolean>; // by specialist name ([] when empty)
         declare specIncreased: Record<string, boolean>; // by specialist name ([] when empty)
         declare specPertype: number;
+        declare specBoost?: Record<string, { systemId: number; boost: number }>; // client-set by doUse: the engine it boosted and by how much, by type (Engine, Maneuvering)
+        declare specDelayCost?: number; // client-set by a Maneuvering doUse: the ship's turndelaycost before it
         declare specTotal: number;
         declare specTotal_used: number;
         constructor(json: ShipSystemData, ship: Ship) {
@@ -3915,6 +3917,9 @@ export function createBaseSystemsClasses(target: Window) {
         	if (!reuse && !this.availableSpec[this.specCurrClass]) return false; //Not selected, can't increase or decrease on Turn 1.
         	if (!reuse && countOf(this.availableSpec, this.specCurrClass) < 1) return false; //Not selected, can't increase or decrease on Turn 1.
 
+        	//Only a use this page's own doUse made this phase can be undone (user ruling): the server's specAllocatedCount also
+        	//counts a use committed in an earlier phase of the turn, and the server never sends currAllocatedSpec.
+        	if (this.currAllocatedSpec[this.specCurrClass] !== 'allocated') return false;
         	if (countOf(this.specAllocatedCount, this.specCurrClass) > 0) return true;	//If it's been increased, you can decrease.
 
         	return false;
@@ -4005,9 +4010,10 @@ export function createBaseSystemsClasses(target: Window) {
         			}
 
         			if (strongestSystem && strongestValue > 0) {
-        				strongestSystem.baseOutput1 = strongestSystem.output; //Save for any potential reversal				
-        				let specialistBoost = Math.floor(strongestSystem.baseOutput1 * 0.25);
+        				let specialistBoost = Math.floor(strongestSystem.output * 0.25);
         				strongestSystem.output += specialistBoost;
+        				if (!this.specBoost) this.specBoost = {};
+        				this.specBoost[this.specCurrClass] = { systemId: strongestSystem.id, boost: specialistBoost }; //what doDecrease gives back
         			}
         			break;
 
@@ -4023,11 +4029,13 @@ export function createBaseSystemsClasses(target: Window) {
         			}
 
         			if (strongestSystem && strongestValue > 0) {
-        				strongestSystem.baseOutput2 = strongestSystem.output; //Save for any potential reversal				
-        				let specialistBoost = Math.floor(strongestSystem.baseOutput2 * 0.1);
+        				let specialistBoost = Math.floor(strongestSystem.output * 0.1);
         				strongestSystem.output += specialistBoost;
+        				if (!this.specBoost) this.specBoost = {};
+        				this.specBoost[this.specCurrClass] = { systemId: strongestSystem.id, boost: specialistBoost }; //what doDecrease gives back
         			}
 
+        			this.specDelayCost = ship.turndelaycost; //what doDecrease gives back
         			ship.turncost = Math.round(ship.turncost * 100) / 100;
         			ship.turndelaycost = Math.round(ship.turndelaycost * 100) / 100;
 
@@ -4105,6 +4113,17 @@ export function createBaseSystemsClasses(target: Window) {
 
         }
 
+        /* The Engine / Maneuvering undo: the engine doUse boosted, by exactly that boost - not the "strongest" engine again
+           (after the boost it may be another one) nor a boost recomputed from an output saved only by doUse. */
+        undoEngineBoost(type: string) {
+        	let saved = this.specBoost ? this.specBoost[type] : undefined;
+        	if (!saved) return;
+        	delete this.specBoost![type];
+        	for (const system of valuesOf(this.ship.systems)) {
+        		if (system.id === saved.systemId) system.output -= saved.boost;
+        	}
+        }
+
         doDecrease() { //decrease Specialist allocation in current phase.
         	this.getCurrClass();
         	if (this.specCurrClass == '') return false; //this would mean there are no Specialist classes whatsover!
@@ -4117,7 +4136,6 @@ export function createBaseSystemsClasses(target: Window) {
         	if (!this.isSecondUse(this.specCurrClass)) this.specTotal_used--; //Stage 26, as doUse
         	let ship = this.ship;
 
-        	let strongestSystem: Any, strongestValue: Any; // legacy `var`s re-declared in several cases: one variable each
         	switch (this.specCurrClass) {
         		case 'Computer'://Make front-end changes to Computer Output
         			for (const system of valuesOf(ship.systems)) {
@@ -4142,47 +4160,20 @@ export function createBaseSystemsClasses(target: Window) {
         			break;
 
         		case 'Engine':
-        			strongestSystem = null;
-        			strongestValue = -1;
-
-        			for (const system of valuesOf(ship.systems)) {
-        				if (system instanceof Engine && system.output > strongestValue) {
-        					strongestValue = system.output;
-        					strongestSystem = system;
-        				}
-        			}
-
-        			if (strongestSystem && strongestValue > 0) {
-        				let specialistBoost = Math.floor(strongestSystem.baseOutput1 * 0.25);
-        				strongestSystem.output -= specialistBoost; //Revert to saved value in memory
-        			}
+        			this.undoEngineBoost(this.specCurrClass); //exactly the engine and boost doUse gave
         			break;
 
         		case 'Maneuvering':
-        			strongestSystem = null;
-        			strongestValue = -1;
-
-        			for (const system of valuesOf(ship.systems)) {
-        				if (system instanceof Engine && system.output > strongestValue) {
-        					strongestValue = system.output;
-        					strongestSystem = system;
-        				}
-        			}
-
-        			if (strongestSystem && strongestValue > 0) {
-        				let specialistBoost = Math.floor(strongestSystem.baseOutput2 * 0.1);
-        				strongestSystem.output -= specialistBoost;
-        			}
+        			this.undoEngineBoost(this.specCurrClass); //exactly the engine and boost doUse gave
 
         			ship.turncost = Math.round(ship.turncost * 100) / 100;
         			ship.turndelaycost = Math.round(ship.turndelaycost * 100) / 100;
 
         			if (window.officers) ship.turncost = window.officers.turnCostLevelUp(ship.turncost); //undo the one-level step
 
-        			if (ship.turndelaycost == 0.25) ship.turndelaycost = 0.5;
-        			if (ship.turndelaycost == 0.33) ship.turndelaycost = 0.66;
-        			if (ship.turndelaycost == 0.5) ship.turndelaycost = 1;
-        			if (ship.turndelaycost == 0.75) ship.turndelaycost = 1.5;
+        			//the delay cost doUse found (a table back up sent 0.5 to 1 through its 0.25 step, and 0.25 / 0.33, which doUse leaves, up)
+        			if (this.specDelayCost !== undefined) ship.turndelaycost = this.specDelayCost;
+        			delete this.specDelayCost;
 
         			break;
 
@@ -4373,7 +4364,7 @@ export function createBaseSystemsClasses(target: Window) {
        Deployment (Stage 6) keeps the PICKS instead - `selected`, code 1, the Deployment commit refuses
        without them - and replays doSelect() behind canSelect() the same way. */
     HyachSpecialists.prototype.draftStatePhases = [-1, 1, 2, 3];
-    legacyPrototype(HyachSpecialists, ['constructor', 'getCurrClass', 'nextCurrClass', 'prevCurrClass', 'canSelect', 'canUnselect', 'canUse', 'canDecrease', 'isSecondUse', 'doSelect', 'doUnselect', 'doUse', 'doDecrease', 'refreshData', 'doIndividualNotesTransfer', 'draftStatePhases', 'getDraftState', 'applyDraftState', 'canSelectAnything']);
+    legacyPrototype(HyachSpecialists, ['constructor', 'getCurrClass', 'nextCurrClass', 'prevCurrClass', 'canSelect', 'canUnselect', 'canUse', 'canDecrease', 'isSecondUse', 'doSelect', 'doUnselect', 'doUse', 'undoEngineBoost', 'doDecrease', 'refreshData', 'doIndividualNotesTransfer', 'draftStatePhases', 'getDraftState', 'applyDraftState', 'canSelectAnything']);
     //endof HyachSpecialists
 
 
