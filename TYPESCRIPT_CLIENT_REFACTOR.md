@@ -2,7 +2,7 @@
 
 The port copies legacy behaviour exactly, bugs included, so the comparison tests stay meaningful. Anything that looks wrong goes here instead of being fixed in passing. Fix these AFTER the switch-over, or in BOTH clients at once (the comparison tests would otherwise fail), and add a test that pins the new behaviour.
 
-**Fix first** (chosen 2026-12-03 from the list below; where the fixes land, legacy through `master` then ported or the TS client only, is still open)
+**Fix first** (chosen 2026-12-03 from the list below; the fixes land in the TS client only: the user decided 2026-12-03 that this branch may leave legacy behind; legacy is patched only in the tests, by support/legacyFixes.ts)
 
 *Hangs: the page freezes.* Fixed in the TS client on branch ts-client-fixes (2026-12-03, fixes.hangs.test.ts); legacy still has them.
 - `MissileLauncher.changeFiringMode` (missile.js) ends in `while (true)` with no exit when the current mode is not an index of `missileCount`.
