@@ -514,6 +514,21 @@ describe('client/combatLog.js (window.combatLog and its ready handlers)', () => 
         });
     });
 
+    it('ts-client-fixes: a victim\'s damage row links the victim (legacy linked the shooter)', async () => {
+        let rows = 0;
+        for (const spec of SPECS.slice(0, 8)) {
+            const names = new Map(makeFixture(spec.seed).game.ships.map((sh: Any) => [String(sh.id), String(sh.name)]));
+            const steps = (await runTs(spec)).log.filter((e: Any) => e[0] === 'step');
+            for (const e of steps as Any[]) {
+                for (const m of String(e[3][6]).matchAll(/<span class="shiplink victim" data-id="([^"]*)"[^>]*>([^<]*)<\/span>/g)) {
+                    expect(names.get(m[1]!), `seed ${spec.seed}: ${m[0]}`).toBe(m[2]);
+                    rows++;
+                }
+            }
+        }
+        expect(rows).toBeGreaterThan(20);
+    });
+
     it('guards: the scenarios reach the branches that matter and mostly do not throw', async () => {
         const all: Any[] = [];
         for (const spec of SPECS) all.push(...(await runLegacy(spec)).log);

@@ -644,7 +644,8 @@ return {
 
                 if (fire.damageclass == "HyperspaceJump") continue; //Do not show damage to Primary Structure when jumping to Hyperspace. 
 
-                damageList += '<li><span class="shiplink victim" data-id="' + ship.id + '" >' + victim.name + '</span> damaged for ' + totaldam + ' (total armour mitigation: ' + armour + ').</li>';
+                // ts-client-fixes: the victim's id (legacy linked the shooter)
+                damageList += '<li><span class="shiplink victim" data-id="' + victim.id + '" >' + victim.name + '</span> damaged for ' + totaldam + ' (total armour mitigation: ' + armour + ').</li>';
                 damageRows++;
 
                 if (shieldAbsorbed > 0) {

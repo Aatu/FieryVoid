@@ -559,7 +559,7 @@ export function createShipMovement() {
             type: "roll",
             position: lm.position,
             xOffset: lm.xOffset,
-            yOffset: lm.xOffset,
+            yOffset: lm.yOffset, // ts-client-fixes: legacy wrote lm.xOffset
             facing: lm.facing,
             heading: lm.heading,
             speed: lm.speed,
@@ -591,7 +591,7 @@ export function createShipMovement() {
             type: "roll",
             position: lm.position,
             xOffset: lm.xOffset,
-            yOffset: lm.xOffset,
+            yOffset: lm.yOffset, // ts-client-fixes: legacy wrote lm.xOffset
             facing: lm.facing,
             heading: lm.heading,
             speed: lm.speed,

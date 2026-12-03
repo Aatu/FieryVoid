@@ -219,6 +219,58 @@ export const LEGACY_FIXES: LegacyFix[] = [
         replace: `            var ship = gamedata.getSelectedShip();
             if (ship) shipManager.movement.deleteMove(ship);`
     },
+    // ---------------------------------------------------------------------------------------------- wrong results
+    {
+        file: 'client/power.js',
+        why: 'power.getBoost: a string amount concatenated',
+        after: 'getBoost: function getBoost(system) {',
+        find: `boost += power.amount;`,
+        replace: `boost += Number(power.amount);`
+    },
+    {
+        file: 'client/power.js',
+        why: 'power.getBoostOnTurn: a string amount concatenated',
+        after: 'getBoostOnTurn: function getBoostOnTurn(system, turn) {',
+        find: `boost += power.amount;`,
+        replace: `boost += Number(power.amount);`
+    },
+    {
+        file: 'client/power.js',
+        why: 'power.setOnline: removing from the end, so a removal does not skip the next entry',
+        find: `		for (var i in system.power) {
+			var power = system.power[i];
+			if (power.turn != gamedata.turn) continue;
+
+			if (power.type == 1) {
+				system.power.splice(i, 1);`,
+        replace: `		var keys = Object.keys(system.power).reverse();
+		for (var k = 0; k < keys.length; k++) {
+			var i = keys[k];
+			var power = system.power[i];
+			if (power.turn != gamedata.turn) continue;
+
+			if (power.type == 1) {
+				system.power.splice(Number(i), 1);`
+    },
+    {
+        file: 'client/movement.js',
+        why: 'movement.doRoll / doEmergencyRoll: the new move keeps the y offset (was the x offset)',
+        count: 2,
+        find: `            yOffset: lm.xOffset,`,
+        replace: `            yOffset: lm.yOffset,`
+    },
+    {
+        file: 'client/renderer/animationStrategy/AnimationStrategy.js',
+        why: 'AnimationStrategy.removeAnimation: removes the given animation (compared each with itself, removing all)',
+        find: `            return animation !== animation;`,
+        replace: `            return animation !== toRemove;`
+    },
+    {
+        file: 'client/combatLog.js',
+        why: 'combatLog: the victim\'s damage row links the victim (linked the shooter)',
+        find: `damageList += '<li><span class="shiplink victim" data-id="' + ship.id + '" >'`,
+        replace: `damageList += '<li><span class="shiplink victim" data-id="' + victim.id + '" >'`
+    },
 ];
 
 function normalise(file: string): string {

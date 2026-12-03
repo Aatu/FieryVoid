@@ -966,12 +966,13 @@ export function createShipPower() {
 			}
 		}
 
-		for (let i in system.power) {
+		// ts-client-fixes: from the end, so a removal doesn't skip the entry after it (legacy spliced while looping forward)
+		for (const i of Object.keys(system.power).reverse()) {
 			let power = itemAt(system.power, i);
 			if (power.turn != window.gamedata.turn) continue;
 
 			if (power.type == 1) {
-				system.power.splice(i as unknown as number, 1); // a for...in key (a string); splice converts it
+				system.power.splice(Number(i), 1);
 				//				return;
 			}
 		}
@@ -983,7 +984,7 @@ export function createShipPower() {
 			if (power.turn != window.gamedata.turn) continue;
 
 			if (power.type == 2) {
-				boost += power.amount;
+				boost += Number(power.amount); // ts-client-fixes: a string amount concatenated ("1" + "2" = "12")
 			}
 		}
 
@@ -996,7 +997,7 @@ export function createShipPower() {
 			if (power.turn != turn) continue;
 
 			if (power.type == 2) {
-				boost += power.amount;
+				boost += Number(power.amount); // ts-client-fixes: a string amount concatenated ("1" + "2" = "12")
 			}
 		}
 

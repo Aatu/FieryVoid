@@ -1038,6 +1038,15 @@ Built bundles are committed to git: `UI.bundle.js`, `game.legacy.bundle.js`, `ga
 - Left `Any`: the dust/nebula/storm drawing internals (`look`, spans, bolts, clusters), `getModeNameForEnemy`'s cast, onEvent's dynamic handler lookup.
 - `Any` in code 4,119 -> 4,032 (-87), BallisticIconContainer.ts 113 -> 26 (word count), `types/` 108 unchanged. Typecheck clean, 5,712 tests pass (reactFighterIcon timed out once under full-suite load again, passes alone), build OK, dist JS byte-identical (one source map). Annotation/cast-only, so no spot-check or browser run. ReplayAnimationStrategy (73) not started: over the 30-minute budget.
 
+### ts-client-fixes 3: wrong results (2026-12-03, branch ts-client-fixes)
+- power.getBoost / getBoostOnTurn: `boost += Number(power.amount)` (a string amount concatenated: "0" + "1" + "2"); Number() gives legacy's answer for every non-string. (getScannerOutput's own sum, which returns nothing, left alone.)
+- power.setOnline: walks the entries from the end, so removing one offline entry no longer skips the next.
+- movement.doRoll / doEmergencyRoll: `yOffset: lm.yOffset` (was lm.xOffset).
+- AnimationStrategy.removeAnimation: `animation !== toRemove` (compared each animation with itself, removing all; no caller today).
+- combatLog: a victim's damage row links the victim's id (was the shooter's).
+- Tests: new fixes.results.test.ts (boosts on 200 random power lists, number and string amounts; setOnline on 300, raw legacy differing exactly where offline entries are adjacent; both rolls; removeAnimation), combatLog.compare checks every victim link's id against the shown name. Mutations: shooter id back, the Number() dropped: caught.
+- `Any` unchanged (code-only 380). Typecheck clean, 5,780 tests pass (reactFighterIcon excluded), build OK.
+
 ### ts-client-fixes 2: live crashes, part 1 (2026-12-03, branch ts-client-fixes)
 - HyperplasmaMatrix.doMultipleFireOrders: the leftover `alert("HPM fired")` removed.
 - Called shots in doMultipleFireOrders (FuserArray; TwinArray, QuadArray, HeavyArray, QuadParticleBeam, ParticleRepeater, AdvParticleBlastGun; PointPulsar; MultiphasedCutter; PsionicConcentrator): the eligibility check asks about the weapon itself (`this`), and a called subsystem's parent is looked up on the TARGET, as weaponManager's own called-shot path does (the refactor notes had guessed `shooter`; the called system is the target's).
