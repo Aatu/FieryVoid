@@ -52,4 +52,22 @@ export const fleetPickersFixes: LegacyFix[] = [
         replace: `if (UI.vortexFacing.swallowDoubleEvent("confirm")) return;
         UI.vortexFacing.confirm();`
     },
+    {
+        file: 'client/UI/fleetList.js',
+        why: 'fleetList mine rows (user ruling): a group\'s current value keeps its own damaged/total ratio, not the first mine\'s combatValue',
+        find: `            var finalGroupCurrValue = Math.round(finalGroupBaseValue * (firstMine.combatValue !== undefined ? firstMine.combatValue : 100) / 100);`,
+        replace: `            var finalGroupCurrValue = (combinedBaseValue > 0) ? Math.round(finalGroupBaseValue * combinedCurrValue / combinedBaseValue) : 0;`
+    },
+    {
+        file: 'client/UI/fleetList.js',
+        why: 'fleetList mine rows: sort on the premium-inclusive value the header adds up',
+        find: `            fleetlistline.attr("data-sort-value", combinedCurrValue);`,
+        replace: `            fleetlistline.attr("data-sort-value", finalGroupCurrValue);`
+    },
+    {
+        file: 'client/UI/fleetList.js',
+        why: 'fleetList mine rows: show the premium-inclusive price the lobby charges, so rows sum to the header',
+        find: `"<span class='value'>" + combinedCurrValue + '/' + combinedBaseValue + "CP</span>" +`,
+        replace: `"<span class='value'>" + finalGroupCurrValue + '/' + finalGroupBaseValue + "CP</span>" +`
+    },
 ];
