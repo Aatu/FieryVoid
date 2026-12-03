@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SERVER_NUMBER_KEYS } from '../../../source/public/client-ts/serverNumbers';
 
 const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../source/public');
 
@@ -277,6 +278,35 @@ export const LEGACY_FIXES: LegacyFix[] = [
         count: 22,
         find: `$(".confirm").remove();`,
         replace: `e.remove();`
+    },
+    // ---------------------------------------------------------------------------------------------- numbers at load
+    {
+        file: 'client/gamedata.js',
+        why: 'gamedata.parseServerData: integer strings from the server become numbers, once (client-ts/serverNumbers.ts)',
+        find: `    parseServerData: function parseServerData(serverdata) {
+        if (serverdata == null) return;
+`,
+        replace: `    parseServerData: function parseServerData(serverdata) {
+        if (serverdata == null) return;
+        (function () {
+            var keys = ${JSON.stringify(SERVER_NUMBER_KEYS)};
+            var seen = [];
+            var num = function (v) { return (typeof v === 'string' && /^-?\\d+$/.test(v)) ? Number(v) : v; };
+            var walk = function (node) {
+                if (node === null || typeof node !== 'object' || seen.indexOf(node) >= 0) return;
+                seen.push(node);
+                Object.keys(node).forEach(function (key) {
+                    var v = node[key];
+                    if (keys.indexOf(key) >= 0) {
+                        if (typeof v === 'string') { node[key] = num(v); return; }
+                        if (Array.isArray(v)) { for (var i = 0; i < v.length; i++) v[i] = num(v[i]); }
+                    }
+                    walk(v);
+                });
+            };
+            walk(serverdata);
+        })();
+`
     },
 ];
 

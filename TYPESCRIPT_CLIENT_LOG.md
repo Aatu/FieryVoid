@@ -1038,6 +1038,14 @@ Built bundles are committed to git: `UI.bundle.js`, `game.legacy.bundle.js`, `ga
 - Left `Any`: the dust/nebula/storm drawing internals (`look`, spans, bolts, clusters), `getModeNameForEnemy`'s cast, onEvent's dynamic handler lookup.
 - `Any` in code 4,119 -> 4,032 (-87), BallisticIconContainer.ts 113 -> 26 (word count), `types/` 108 unchanged. Typecheck clean, 5,712 tests pass (reactFighterIcon timed out once under full-suite load again, passes alone), build OK, dist JS byte-identical (one source map). Annotation/cast-only, so no spot-check or browser run. ReplayAnimationStrategy (73) not started: over the 30-minute budget.
 
+### ts-client-fixes 5: server numbers converted at load (2026-12-03, branch ts-client-fixes)
+- User's call: be bold, convert, fix what breaks when we meet it (no measuring of which fields really arrive as strings first).
+- New client-ts/serverNumbers.ts: normaliseServerNumbers(data) converts, in place, integer strings ("12", "-1") under 49 keys (ids and references, turns, team / slot / player, power and fire / damage amounts, movement and initiative fields, q / r) at any depth, also inside arrays under those keys. Other strings ("1_2_3", "null", "move", "1.5", " 2", "") and other keys (name, phpclass ...) are left alone. Called first thing in gamedata.parseServerData, the one place live and replay data come in. The lobby's own data is NOT converted.
+- legacyFixes: the same function, its key list taken from SERVER_NUMBER_KEYS, inserted into the legacy parseServerData.
+- Tests: new fixes.numbers.test.ts (54): per key (top, deep inside ships, arrays) through the TS parseServerData, the patched legacy one and the function; what must not change; 50 random payloads, TS == patched legacy. Mutation: the call dropped: 53 of 54 fail. No browser check.
+- Risk to watch: code comparing these fields with `=== "..."` strings, or using them as strings (concatenation into ids is fine). Every comparison test still passes.
+- `Any` unchanged (code-only 380). Typecheck clean, 5,847 tests pass (reactFighterIcon excluded), build OK.
+
 ### ts-client-fixes 4: confirm.js dialogs close only themselves (2026-12-03, branch ts-client-fixes)
 - The 20 handlers that closed their dialog with `$(".confirm").remove()` (buyDialogShell, showLoadFleet, showSaveFleet, error, confirm, confirmWithOptions, confirmOrSurrender, askForMultipleValues, hyperplasmaIntercept, hangarLaunchNoSplit, shadowFighterBomb) now call `e.remove()` on their own element. Before, they also removed any dialog underneath, and the error or next dialog their own callback had just opened (error, askForMultipleValues and the hangar dialogs run the callback first). Checked first that no handler has its own `e` in scope.
 - legacyFixes: one `count: 22` patch (the 20 handlers, plus 2 commented-out lines).

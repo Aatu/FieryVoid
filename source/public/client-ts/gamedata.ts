@@ -11,6 +11,7 @@ import type { Ship, ShipBlueprint } from './model/ship';
 import type { BlueprintFile, GameRules, ServerGameData, Slot } from './types/gamedata';
 import type { ShipData } from './types/ship';
 import { getSystemArray, getSystemAt, itemAt, valuesOf } from './model/accessors';
+import { normaliseServerNumbers } from './serverNumbers';
 import type { ShipSystem, Weapon } from './model/shipSystem';
 import type { HangarUsageEntry } from './types/system';
 type Any = any;
@@ -2819,6 +2820,7 @@ getActiveShipName: function getActiveShipName() {
 
     parseServerData: function parseServerData(this: Any, serverdata?: ServerGameData | null) { // this: the gamedata object (GameData is built from this literal, so it cannot name itself here)
         if (serverdata == null) return;
+        normaliseServerNumbers(serverdata); // ts-client-fixes: integer strings from the server become numbers, once (serverNumbers.ts)
 
         // APCu Optimization: Always update timestamp if present
         if (serverdata.last_update) {
