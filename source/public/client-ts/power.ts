@@ -514,7 +514,7 @@ export function createShipPower() {
 				let currWeb = getSystemAt(ship, i);
 				if (currWeb.name == "PakmaraPlasmaWeb") { //only Plasma Webs  are of interest 
 					for (const currFireOrder of items(currWeb.fireOrders)) {
-						if (((currFireOrder.firingMode as Any) == "2") && (window.shipManager.power.getBoost(currWeb) == 0)) { // TYPE-ODDITY: a number compared to a string
+						if ((currFireOrder.firingMode == 2) && (window.shipManager.power.getBoost(currWeb) == 0)) { // ts-client-fixes: firingMode is a number (serverNumbers.ts); legacy compared with "2"
 							batteryPowerRequired += 1;
 						}
 					}
