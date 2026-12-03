@@ -264,6 +264,13 @@ return {
         let rollsTooltipTextParts: string[] = [];
         let shotIndex = 1;
 
+        // ts-client-fixes: the loop below switches the LIVE weapon into each order's mode to print it; every weapon goes back to
+        // the mode it was in once the header is written (printing a past turn re-armed the player's weapon in that turn's mode)
+        const modesBefore = new Map<Any, Any>();
+        const restoreModes = () => modesBefore.forEach(function (mode: Any, w: Any) {
+            let guard = w.firingModes ? Object.keys(w.firingModes).length : 1;
+            while (mode != w.firingMode && guard-- > 0) w.changeFiringMode();
+        });
         let fire: Any, weapon: Any; // fire: a FireOrder, weapon: a Weapon, both assigned in the loop (definite-assignment analysis can't follow). Legacy declared both with var inside the loop and reads them after it
         for (let a in orders) {
 
@@ -281,6 +288,7 @@ return {
             //declared modes is a complete bound: if it has not matched after one full cycle, it
             //never will.
             if (!weapon) continue;
+            if (!modesBefore.has(weapon)) modesBefore.set(weapon, weapon.firingMode); // ts-client-fixes: put back below
             let modeIteration = fire.firingMode; //change weapons data to reflect mode actually used
             if (modeIteration != weapon.firingMode) {
                 let modeGuard = weapon.firingModes ? Object.keys(weapon.firingModes).length : 1;
@@ -472,6 +480,7 @@ return {
         // say, so drop them rather than print a bare "FIRE: <terrain>" line. The replay path calls
         // this one group at a time, so it is that path these empties would otherwise show up in.
         if (shortText && !notes && damages.length === 0 && fire.damageclass === "TerrainCrash") {
+            restoreModes();
             return null;
         }
 
@@ -487,6 +496,7 @@ return {
         }
 
         html += '<span class="notes"> ' + (fire.notes ?? '') + '</span>'; // ts-client-fixes: a missing note printed "undefined"
+        restoreModes();
         //  html += damagehtml;
         html += '</span>';
 
