@@ -2524,6 +2524,11 @@ class Manager{
 
             $phase = $gdS->getPhase();
 
+            //ORDER_VALIDATION_PLAN.md Stage 1: each posted unit takes its REAL owner before any phase's
+            //`userid != forPlayer` guard reads it. Buying and Movement check ownership their own way.
+            if (!($phase instanceof BuyingGamePhase) && !($phase instanceof MovementGamePhase))
+                $ships = OrderGuard::bindOwners($gdS, $ships, (int)$userid);
+
             if ($gdS->hasAlreadySubmitted($userid))
                 throw new Exception("Turn already submitted or wrong user");
                 

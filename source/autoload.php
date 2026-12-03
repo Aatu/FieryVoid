@@ -2453,6 +2453,7 @@ spl_autoload_register(
                 'orak' => '/server/model/ships/hurr/orak.php',
                 'orano' => '/server/model/ships/hurr/orano.php',
                 'orbitalrepairing' => '/server/model/cricialClasses.php',
+                'orderguard' => '/server/controller/OrderGuard.php',
                 'orebarge' => '/server/model/ships/civilians/oreBarge.php',
                 'orestes' => '/server/model/ships/EA/orestes.php',
                 'orestesalphaam' => '/server/model/ships/EA_old/orestesAlphaAM.php',
