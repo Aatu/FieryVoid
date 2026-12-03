@@ -30,8 +30,8 @@ should we add the same kind of validation for EW, power and fireOrders? Does the
 |---|---|---|---|
 | 1 | ownership: rebind POSTed units to their real owner | none - enforced | ✅ committed 7bbba86a7 |
 | 2 | identity: entries must name their own unit / system | `OrderGuard::$enforceIdentity` | ✅ committed ced8a6a4f |
-| 3 | EW legality (budget, ELINT types, DIST, duplicates) | `EW::$enforceEwValidation` | 🔨 built 2026-12-03 ENFORCED (D4), uncommitted |
-| 4 | power legality (boost / offline / overload rights, reactor balance) | `OrderGuard::$enforcePower` | 📋 planned |
+| 3 | EW legality (budget, ELINT types, DIST, duplicates) | `EW::$enforceEwValidation` | ✅ committed 8c8b55205 |
+| 4 | power legality (boost / offline / overload rights, reactor balance) | `OrderGuard::$enforcePower` | 🔨 built 2026-12-03 ENFORCED (D4), uncommitted |
 | 5 | fire legality - the EXACT checks (loaded, online, mode, shot count) | `Firing::$enforceFireLegality` | 📋 planned |
 | 6 | fire arc and range | log only, no switch | 📋 planned |
 | 7 | movement: recompute `requiredThrust` instead of trusting it | (after the audit) | 🔍 investigate |
@@ -236,9 +236,21 @@ outputMod, `TacGamedata::$currentTurn` for scanner boosts, `$gamedata->turn` for
   each one reason; `deficitReported`; `baseUnmodelled`; `legalCorpusClean` over `ordersHarness.php` power plans
   (Hard boosts scanners, engines, shield generators, interceptors, Spark Fields).
 - [ ] **Step 2-4:** FAIL → implement → PASS.
-- [ ] **Step 5 (D4):** switch ships true (enforcing refuses the submission with a message, D1); pre-deploy proof
+- [x] **Step 5 (D4):** switch ships true (enforcing refuses the submission with a message, D1); pre-deploy proof
   (corpora, self-play 0 `OrderAudit`, `fvbuild -Check`). Stop and report.
-  Stop and report.
+
+**As built (2026-12-03), where it differs from the above** - the page's code (power.js, SystemInfoButtons) decided:
+ONE call site for the rights (InitialOrdersGamePhase before submitPower) - the other four named above sit inside
+commented-out "boost in other phases" blocks. Offline: refused only on a `powerLocked` system not held off by a
+ForcedOffline critical - NOT "only where canOffLine" (the Off button takes any system that draws power; every Hyperion
+weapon has canOffLine false). Boost: the levels are the SUM of row amounts (one row per system), each >= 1; boostable /
+maxBoostLevel read as SENT (stripForJson - officers grant boosts there); an Ancient-charging jump engine mirrors the
+page constructor (chargeBoostMax). Balance: the page's COMMIT GATE (deficit AND something still switchable), judged by
+`OrderGuard::powerUnmodelled` (base, Power Capacitor, power-sharing bay) + the page's own skips, not
+`PowerDecider::understands`; page-only credits mirrored (Expert Technician +1; a Plasma Battery's charge from the
+PRE-submission load - the commit's own note replaces it before the reload). Evidence: corpora incl. the whole catalogue,
+a client-class survey of every boostable system's cap, every live tac_power row (rights) and every local Initial
+Orders allocation (all rules) - 0 genuine findings.
 
 ### Stage 5: Fire legality - the exact checks
 

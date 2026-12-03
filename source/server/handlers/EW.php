@@ -39,7 +39,7 @@
 			}
 
 			if (!empty($problems) && self::$enforceEwValidation) {
-				throw new Exception('Orders refused: ' . self::safeName($real) . ' - EW ' . $problems[0] . '.');
+				throw new Exception('Orders refused: ' . OrderGuard::unitLabel($real) . ' - EW ' . $problems[0] . '.');
 			}
 
 			return true;
@@ -95,12 +95,6 @@
 			if ($sum > $points) array_unshift($problems, 'over budget: ' . $sum . ' of ' . $points . ' points');
 
 			return $problems;
-		}
-
-		//A unit's name for a refusal message: Manager writes it into JSON by concatenation, and the page shows it.
-		private static function safeName($real){
-			$name = trim(preg_replace('/[^\p{L}\p{N} #\'().,-]/u', '', (string)$real->name));
-			return ($name === '' ? 'unit' : $name) . ' (#' . (int)$real->id . ')';
 		}
 		
 		public static function getScannerOutput($ship, $turn){
