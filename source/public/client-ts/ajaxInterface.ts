@@ -408,7 +408,16 @@ return {
         window.ajaxInterface.showBlockingOverlay();
 
         // ✅ Build the payload using your existing function
-        const gd = window.ajaxInterface.construcGamedata();
+        let gd: ReturnType<typeof window.ajaxInterface.construcGamedata>;
+        try {
+            gd = window.ajaxInterface.construcGamedata();
+        } catch (e) { // ts-client-fixes: legacy left the blocking overlay up and `submiting` set for good
+            window.ajaxInterface.submiting = false;
+            window.ajaxInterface.hideBlockingOverlay();
+            // @ts-expect-error -- exception takes a callback as legacy passes it
+            (window.confirm as typeof confirm).exception({ error: "Could not send your orders: " + String(e) }, function () { });
+            return;
+        }
 
         // ✅ Force ships into a proper JSON string
         if (typeof gd.ships !== 'string') {
@@ -1544,7 +1553,7 @@ return {
 
     successSubmit: function successSubmit(data: ServerReply) {
         window.ajaxInterface.submiting = false;
-        if (data.error) {
+        if (data && data.error) { // ts-client-fixes: a null reply threw; parseServerData ignores it and polling carries on
             // @ts-expect-error -- legacy passes an extra argument
             (window.confirm as typeof confirm).exception(data, function () { });
             window.gamedata.waiting = false;

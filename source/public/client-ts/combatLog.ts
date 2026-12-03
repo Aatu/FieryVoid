@@ -153,8 +153,8 @@ return {
                 html += '<span class="shiplink" data-id="' + ship.id + '" >' + ship.name.toUpperCase() + '</span> IS DESTROYED</span>';
             }
         } else {
-            if (jumped) {
-                html += '<span class="shiplink" data-id="' + ship.id + '" >' + (ship.name as Any).toUpperCase() + '</span> <span style="color: #cc8500; font-weight: bold;">HAS JUMPED TO HYPERSPACE</span></span>';
+            if (jumped) { // ts-client-fixes: String() - a numeric name has no toUpperCase (legacy threw here, in the branch meant for it)
+                html += '<span class="shiplink" data-id="' + ship.id + '" >' + String(ship.name).toUpperCase() + '</span> <span style="color: #cc8500; font-weight: bold;">HAS JUMPED TO HYPERSPACE</span></span>';
             } else {
                 html += '<span class="shiplink" data-id="' + ship.id + '" >' + ship.name + '</span> IS DESTROYED</span>';
             }
@@ -486,7 +486,7 @@ return {
             }
         }
 
-        html += '<span class="notes"> ' + fire.notes + '</span>';
+        html += '<span class="notes"> ' + (fire.notes ?? '') + '</span>'; // ts-client-fixes: a missing note printed "undefined"
         //  html += damagehtml;
         html += '</span>';
 
@@ -1037,7 +1037,8 @@ return {
             if (fire.type === "meteorDefence") return;
 
             const ship = window.gamedata.getShip(fire.shooterid);
-            const weapon = window.shipManager.systems.getSystem(ship, fire.weaponid) as Weapon; // TYPE-ODDITY: assumes the fire order's weapon exists (null would throw)
+            const weapon = (ship ? window.shipManager.systems.getSystem(ship, fire.weaponid) : null) as Weapon | null;
+            if (!weapon) return; // ts-client-fixes: an order whose shooter or weapon is unknown is skipped (legacy threw, losing the whole turn's log)
             const key = `${fire.shooterid}-${weapon.constructor.name}-${fire.firingMode}-${fire.targetid}` + window.combatLog.logKindKey(fire, ship);
 
             grouped[key] = grouped[key] || [];

@@ -529,6 +529,17 @@ describe('client/combatLog.js (window.combatLog and its ready handlers)', () => 
         expect(rows).toBeGreaterThan(20);
     });
 
+    it('ts-client-fixes: a missing note prints nothing (legacy printed "undefined" / "null")', async () => {
+        let empty = 0;
+        for (const spec of SPECS.slice(0, 8)) {
+            const steps = (await runTs(spec)).log.filter((e: Any) => e[0] === 'step');
+            const html = (steps as Any[]).map((e) => String(e[3][6])).join('');
+            expect(html, `seed ${spec.seed}`).not.toMatch(/<span class="notes"> (undefined|null)<\/span>/);
+            empty += (html.match(/<span class="notes"> <\/span>/g) ?? []).length;
+        }
+        expect(empty).toBeGreaterThan(5); // the fixture leaves notes undefined or null on some orders
+    });
+
     it('guards: the scenarios reach the branches that matter and mostly do not throw', async () => {
         const all: Any[] = [];
         for (const spec of SPECS) all.push(...(await runLegacy(spec)).log);

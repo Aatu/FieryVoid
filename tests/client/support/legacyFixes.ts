@@ -467,6 +467,38 @@ export const LEGACY_FIXES: LegacyFix[] = [
         find: `if (right && isPivoting == "left" || !right && isPivoting == "right" && !ship.agile) {`,
         replace: `if ((right && isPivoting == "left" || !right && isPivoting == "right") && !ship.agile) {`
     },
+    {
+        file: 'client/combatLog.js',
+        why: 'logDestroyedShip: a numeric name of a jumped ship has no toUpperCase',
+        after: `        } else {\n            if (jumped) {`,
+        find: `+ ship.name.toUpperCase() + '</span> <span style="color: #cc8500; font-weight: bold;">HAS JUMPED TO HYPERSPACE</span></span>';`,
+        replace: `+ String(ship.name).toUpperCase() + '</span> <span style="color: #cc8500; font-weight: bold;">HAS JUMPED TO HYPERSPACE</span></span>';`
+    },
+    {
+        file: 'client/combatLog.js',
+        why: 'a missing fire.notes printed "undefined"',
+        find: `html += '<span class="notes"> ' + fire.notes + '</span>';`,
+        replace: `html += '<span class="notes"> ' + (fire.notes ?? '') + '</span>';`
+    },
+    {
+        file: 'client/combatLog.js',
+        why: 'groupByShipAndWeapon: an order whose shooter or weapon is unknown threw, losing the whole turn',
+        find: `            const ship = gamedata.getShip(fire.shooterid);\n            const weapon = shipManager.systems.getSystem(ship, fire.weaponid);\n            const key =`,
+        replace: `            const ship = gamedata.getShip(fire.shooterid);\n            const weapon = ship ? shipManager.systems.getSystem(ship, fire.weaponid) : null;\n            if (!weapon) return;\n            const key =`
+    },
+    {
+        file: 'client/ajaxInterface.js',
+        why: 'submitGamedata: a throwing construcGamedata left the blocking overlay and submiting up for good',
+        find: `        const gd = ajaxInterface.construcGamedata();\n`,
+        replace: `        let gd;\n        try {\n            gd = ajaxInterface.construcGamedata();\n        } catch (e) {\n            ajaxInterface.submiting = false;\n            ajaxInterface.hideBlockingOverlay();\n            window.confirm.exception({ error: "Could not send your orders: " + String(e) }, function () { });\n            return;\n        }\n`
+    },
+    {
+        file: 'client/ajaxInterface.js',
+        why: 'successSubmit: a null reply threw',
+        after: `successSubmit: function successSubmit(data) {`,
+        find: `        if (data.error) {`,
+        replace: `        if (data && data.error) {`
+    },
 ];
 
 function normalise(file: string): string {

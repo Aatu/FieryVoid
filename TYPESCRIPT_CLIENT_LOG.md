@@ -1478,3 +1478,11 @@ Decided with the user 2026-11-29. Each is its own piece of work; none blocks the
 - Not bugs, off the list: `power.checkBoostValid`'s scanner argument (`getReactorPower` ignores its system argument and finds the reactor itself); the string-vs-number comparisons in `isUncontrolled`, fighterMissions teams, `hasBetterInitive` and `getIniativeOrder` (turn, team, initiative and ids are converted at load, batch 5).
 - Tests: new fixes.orders.test.ts (TS vs raw and patched legacy); six legacy patches; each fix mutation-checked.
 - `movement.canPivot`: the user ruled (2026-12-03) that agile ships may start the opposite pivot in both directions; legacy's precedence exempted only a right-pivoting one. Fixed, with a legacy patch and a canPivot case in fixes.orders.test.ts (mutation-checked), and the same in the CPU's mirror, server/ai/ShipMover.php canPivot (~1666). NOTE: unreachable in play - `isPivoting` answers 'no' for an agile ship on the page and in ShipMover alike, so the one-sided form never blocked one; the change makes the rule read as ruled, and protects it should isPivoting change. The test stubs isPivoting to reach the line.
+
+## ts-client-fixes 14: combat log and order submission
+- combatLog `logDestroyedShip`: a jumped ship with a numeric name threw (toUpperCase on a number, in the very branch meant for non-strings); now String().
+- combatLog `groupByShipAndWeapon`: one order whose shooter or weapon is unknown threw inside replay.php's success handler, losing the whole turn's log; the order is now skipped.
+- combatLog: a missing `fire.notes` printed "undefined" (or "null"); now nothing.
+- ajaxInterface `submitGamedata`: a throwing `construcGamedata` (an owned ship without movement/EW/power) left the blocking overlay and `submiting` up for good; now both are cleared and an error dialog says the orders could not be sent.
+- ajaxInterface `successSubmit`: a null reply threw; now ignored (parseServerData already ignores null, polling carries on).
+- Tests: new fixes.log.test.ts (TS vs raw and patched legacy); combatLog.compare checks that no note prints "undefined"/"null"; five legacy patches; each fix mutation-checked.
