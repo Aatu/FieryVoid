@@ -1,6 +1,7 @@
 // Port of client/renderer/sprite/LineSprite.js (published as window.LineSprite).
 // A straight line drawn as a scaled, rotated plane. Standalone: not a webglSprite.
 import { legacyPrototype } from '../../legacyCompat';
+import { hideMesh, setMeshPositionWithZ, showMesh } from './meshSprite';
 import { mathlib } from '../../mathlib';
 import type { Point } from '../../types/geometry';
 import type { Blending, ColorRepresentation, ThreeObject } from '../../types/three';
@@ -65,20 +66,15 @@ export function createLineSprite() {
         }
 
         hide(): this {
-            this.mesh.visible = false;
-            return this;
+            return hideMesh(this);
         }
 
         show(): this {
-            this.mesh.visible = true;
-            return this;
+            return showMesh(this);
         }
 
         setPosition(pos: Point): this {
-            this.mesh.position.x = pos.x;
-            this.mesh.position.y = pos.y;
-            this.mesh.position.z = this.z;
-            return this;
+            return setMeshPositionWithZ(this, pos);
         }
 
         destroy(): void {

@@ -75,7 +75,7 @@ export class ShipIconContainer {
     }
 
     getIconById(shipId: unknown): ShipIcon {
-        return valueAt(this.iconsAsObject, shipId as string);
+        return this.getById(shipId);
     }
 
     getIconsInProximity(payload: { hex: Offset; game: Point }): ShipIcon[] {

@@ -1,6 +1,7 @@
 // Port of client/renderer/sprite/BallisticLineSprite.js (published as window.BallisticLineSprite).
 // A ballistic's path, drawn as a row of arrows. Standalone: not a webglSprite.
 import { legacyPrototype } from '../../legacyCompat';
+import { hideMesh, setMeshPositionWithZ, showMesh } from './meshSprite';
 import { mathlib } from '../../mathlib';
 import type { BufferGeometry, ColorRepresentation, LineBasicMaterial, Mesh, MeshBasicMaterial, ThreeObject } from '../../types/three';
 
@@ -85,20 +86,15 @@ export function createBallisticLineSprite() {
         }
 
         hide(): this {
-            this.mesh.visible = false;
-            return this;
+            return hideMesh(this);
         }
 
         show(): this {
-            this.mesh.visible = true;
-            return this;
+            return showMesh(this);
         }
 
         setPosition(pos: { x: number; y: number }): this {
-            this.mesh.position.x = pos.x;
-            this.mesh.position.y = pos.y;
-            this.mesh.position.z = this.z;
-            return this;
+            return setMeshPositionWithZ(this, pos);
         }
 
         destroy(): void {
