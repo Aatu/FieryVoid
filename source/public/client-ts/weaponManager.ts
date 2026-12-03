@@ -192,7 +192,7 @@ return {
         return !!fire && fire.damageclass === 'HomingMissile';
     },
 
-    checkConflictingFireOrder: function checkConflictingFireOrder(ship: Ship, weapon: Weapon, alert?: boolean | typeof window.alert) { // TYPE-ODDITY: selectWeapon passes the global alert function (always truthy)
+    checkConflictingFireOrder: function checkConflictingFireOrder(ship: Ship, weapon: Weapon, alert?: boolean) {
         let p: Ship | Fighter = ship; // the ship, or a flight's craft carrying the weapon
         if (ship.flight) {
             p = window.shipManager.systems.getFighterBySystem(ship, weapon.id) as Fighter; // TYPE-ODDITY: undefined when no craft carries it (p.systems then throws)
@@ -548,7 +548,7 @@ return {
             return;
         }
 
-        if (window.weaponManager.checkConflictingFireOrder(ship, weapon, alert)) {
+        if (window.weaponManager.checkConflictingFireOrder(ship, weapon, true)) { //legacy passes the global window.alert here: a truthy flag, so the conflict is reported
             return;
         }
 
@@ -611,19 +611,7 @@ return {
         if (window.weaponManager.hasMeteorDefence(ship, weapon)) return;
 
 
-        if (ship.shipSizeClass < 0) {
-            for (let i = 0; i < getSystemArray(ship).length; i++) {
-                for (let b = 0; i < (ship.systems as Any).systems; b++) { // TYPE-ODDITY: compares i with undefined, never runs (refactor list)
-                    if (getSystemAt(getSystemAt(ship, i), b).weapon) {
-                        window.gamedata.selectedSystems.push(getSystemAt(getSystemAt(ship, i), b).weapon as Any); // TYPE-ODDITY: pushes the craft system's `weapon` flag, not a weapon (the loop never runs)
-                        window.webglScene.customEvent('WeaponSelected', {
-                            ship: ship,
-                            weapon: getSystemAt(getSystemAt(ship, i), b).weapon
-                        });
-                    }
-                }
-            }
-        }
+        //(legacy has a flight-only loop here that tests `i < ship.systems.systems` - undefined, so it never ran: removed)
         //⚠️ ORDER MATTERS, TWICE OVER.
         //
         //`WeaponSelected` goes FIRST because the phase strategies answer it by switching the
@@ -844,8 +832,8 @@ return {
             let podLocation = parseInt(ship.attached[hostId!]);
             if (!isNaN(podLocation) && podLocation !== 0) {
                 let hostShip = window.gamedata.getShip(hostId);
-                let hostSections = window.weaponManager.getShipHittingSide(selectedShip, hostShip);
                 if (hostShip) {
+                    let hostSections = window.weaponManager.getShipHittingSide(selectedShip, hostShip);
                     if (!hostSections.includes(podLocation)) {
                         attachedUnitHidden = true; // Pod is attached to a side not facing the shooter
                     }
