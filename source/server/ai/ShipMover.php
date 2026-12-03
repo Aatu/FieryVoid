@@ -1663,7 +1663,7 @@ class ShipMover
         if ($this->hasTurnedIntoPivot() && !$this->agile) return false;
         if ($pivoted['right'] && $pivoting !== 'right' && $right && !$this->agile) return false;
         if ($pivoted['left'] && $pivoting !== 'left' && !$right && !$this->agile) return false;
-        if (($right && $pivoting === 'left') || (!$right && $pivoting === 'right' && !$this->agile)) return false;
+        if ((($right && $pivoting === 'left') || (!$right && $pivoting === 'right')) && !$this->agile) return false; //agile: either way (user ruling 2026-12-03; isPivoting answers 'no' for agile anyway, as on the page)
         if ($this->pivotCost > $this->remainingEngineThrust()) return false;
         return true;
     }
