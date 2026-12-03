@@ -3,6 +3,14 @@ import type { LegacyFix } from '../legacyFixes';
 
 export const rendererFixes: LegacyFix[] = [
     {
+        file: 'client/renderer/sprite/ShipSelectedSprite.js',
+        why: 'ShipSelectedSprite: drop the unused DEW/CCEW copied from ShipEWSprite (nothing reads them)',
+        find: `        this.DEW = 0;
+        this.CCEW = 0;
+        webglSprite.call(this, null, size, z);`,
+        replace: `        webglSprite.call(this, null, size, z);`
+    },
+    {
         file: 'client/renderer/animationStrategy/animation/HexTargetedWeaponFireAnimation.js',
         why: 'HexTargetedWeaponFireAnimation: a null x reaches the "no hex" guard (new hexagon.Offset(null, y) threw)',
         find: `        var endPosition = window.coordinateConverter.fromHexToGame(new hexagon.Offset(fire.fireOrder.x, fire.fireOrder.y));`,

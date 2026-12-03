@@ -24,7 +24,7 @@ The port copied legacy behaviour exactly, bugs included, so the comparison tests
 - `canvasHexGridRenderer.js`: the pre-WebGL grid; nothing constructs it, and it reads a `hexgrid` global that no longer exists. Its `offsetHexgrid`/`fadeHexgrid` are unused. `renderer/Animation.js` is an empty constructor nothing builds.
 - `webglHexGridRenderer`: the `debug`/`debug2` helpers (they would throw, assigning to undeclared `x`/`y`) and their `buildHexagonGeomatry`/`getCenteredHexagonPoints`; the `graphics` and `hexSize` fields are unused.
 - `PhaseDirector`: `graphics`, `timeline` and `animationStrategy` fields are never used; `activatePhaseStrategy`'s `onDoneCallback` is never passed. `webglScene`: `zoominprogress` is written and never read, `lastPositionClicked` is set once and only read by a commented-out log, and `mouseOver`/`fireEvent` are empty. `ShipWindowManager.closeAll(ship)` ignores its argument.
-- `StarField`: `create()`/`render()` start with `return;`, and nothing constructs it. `StarParticle`/`StarParticleEmitter` exist only for it.
+- `StarField`: `create()`/`render()` start with `return;` (webglScene constructs it, but it draws nothing). `StarParticle`/`StarParticleEmitter` exist only for it and are never instantiated.
 - `HexNumberSprite`: constructed nowhere, and its text path calls a commented-out `createTextureWithText` (ReferenceError).
 - `graphics.showCanvas`/`hideCanvas`/`drawCone`: reference `canvasid`/`clearCanvas`/`mathlib.getDistance`, which don't exist. Never called.
 - `gameOptions.applyShipTooltipOpacity`: its option is commented out.
@@ -49,17 +49,8 @@ The port copied legacy behaviour exactly, bugs included, so the comparison tests
 - confirm.js: the buy shell's `.buyDialogBase` and `.buyFilterInput` markup is commented out, so `setBuyBase`'s data, `paintBuySummary`'s Base Hull line and all of `addBuyFilter`/`filterBuyRows` are dead; `sub` built and unused (1186–1188); `enhLimit` unused in `doOnMinusEnhancement`; `paintBuySummary`'s `is-saving` branch likely unreachable; `pendingXxxOrders = []` lines immediately overwritten (3042, 3052, 3125); `railLabel(rail, idx)` ignores `idx` (2949); an empty `if (twoTurn) {}` in bayShipDock (3329); hangarDock's `allocated > flightCount` alert can never fire (4744); `catTotal` declared with `var` twice in hangarLaunchNoSplit (3803, 4188); hBlasterTransferList's drag engine is dead by its own comment (6417–6524).
 
 **Duplication to fold together**
-- `EWIconContainer.consumeGamedata` and `updateForShip` repeat the same five `ew.getOffensiveEW` calls per ship pair (one per type); a loop over the types would do. `updateForShip` reads the global `gamedata` while `consumeGamedata` takes it as an argument. Its constructor's `coordinateConverter` parameter is unused.
-- `ShipIconContainer.getById` and `getIconById` are the same function. `getIconsInProximity` has a stray `;` after its `if`.
-- `BlinkEffect` ≈ `TorpedoEffect` (identical particle code), and `MissileEffect` ≈ `BoltEffect` plus a trail. A shared base or helper would do.
-- `BaseParticle`/`StarParticle` and `ParticleEmitter`/`StarParticleEmitter` are near-copies.
-- `ShipDestroyedAnimation` and `ShipJumpAnimation` repeat the same forced-move position rule (`getDestroyedPosition`/`getJumpPosition`, which `FireAnimationHelper` also has) and the same fade-out code.
-- `ShipSelectedSprite` sets `DEW`/`CCEW`, which it never uses (copied from `ShipEWSprite`).
-- `SystemDestroyedEffect`'s `getSprite()` has identical structure/non-structure branches.
-- `BallisticSprite`'s and `HexNumberSprite`'s text textures; `LineSprite`/`TextSprite`/`BallisticLineSprite` repeat webglSprite's show/hide/setPosition.
-- The active-critical test `crit.turn <= T && (crit.turnend == 0 || crit.turnend >= T)` is copied about 8 times in `criticals.js` (loose `==`: `'0'` counts as 0, `null` as expired). One helper.
-- `Ship.getHitChangeMod` and `getHitChangeModFlight` are the same loop (the flight one goes one level deeper), CPD block included.
-- The `initializationUpdate` that shows "Current Target" for an overloading sustained laser is copied verbatim into HeavyLaser, PowerLaser, MedPowerLaser and others (laser.js).
+- The active-critical test (see criticals.ts `isActiveCritical`) is copied once more in `UI/reactJs/system/SystemInfo.tsx` (~510).
+- The sustained-target "Current Target" check (`Object.keys(sustainedTarget).length > 0`, folded for lasers into `showSustainedTarget`) also appears in gravitic, particle, plasma, customs, customTrek and weaponManager; unchecked whether they are the same.
 
 **Structure (do once the callers are ported)**
 - ⚠️ PRIORITY: `UI/confirm.js` replaces the browser's own `window.confirm` with the dialog object (`window.confirm = {...}`) on game.php, gamelobby.php, creategame.php and games.php. Nothing breaks today (315 object-style uses; the only native calls are on admin pages that don't load it, and ladder.js checks `confirm.confirm` first), but any code, third-party script, extension or console call that uses the native `confirm("...")` there gets a TypeError or a truthy object (the action goes ahead unasked), and the TS typings still claim it is the browser function. Plan (user, 2026-11-30): once the callers are ported, publish the object under its own name (e.g. `window.fvDialogs`), move the callers to it with `window.confirm` kept as a temporary alias, then delete the alias so the native `confirm` comes back.

@@ -211,11 +211,12 @@ describe('sprites', () => {
         installCanvasRecorder(tsLog);
         const ts = await scenario(tsClasses(tsEnv), window as unknown as LegacyWorld, tsEnv, tsLog);
 
-        // The one documented difference: ShipEWSprite and ShipSelectedSprite set DEW/CCEW before
-        // calling the parent constructor, which an ES class can't. Same keys, different order.
+        // The one documented difference: ShipEWSprite sets DEW/CCEW before calling the parent
+        // constructor, which an ES class can't. Same keys, different order. (ShipSelectedSprite's
+        // unused copies were dropped in ts-client-fixes; legacy is patched to match.)
         const legacyKeys = legacy.ownKeys as Record<string, string[]>;
         const tsKeys = ts.ownKeys as Record<string, string[]>;
-        for (const name of ['ew', 'selected']) {
+        for (const name of ['ew']) {
             expect(legacyKeys[name]!.slice(0, 2)).toEqual(['DEW', 'CCEW']);
             expect(tsKeys[name]).toEqual([...legacyKeys[name]!.slice(2), 'DEW', 'CCEW']);
             delete legacyKeys[name]; delete tsKeys[name];

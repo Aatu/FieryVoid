@@ -1,8 +1,8 @@
 // Port of client/renderer/sprite/ShipSelectedSprite.js (published as window.ShipSelectedSprite).
 // The coloured side circle under a ship and the dotted ring when it is selected.
 //
-// ⚠️ Own-property ORDER differs from the legacy instance (DEW/CCEW were set before calling
-// webglSprite; see ShipEWSprite.ts). Same keys and values.
+// ts-client-fixes: legacy also set DEW/CCEW = 0 on the instance (copied from ShipEWSprite);
+// nothing read them, so the TS instance no longer has them.
 import { abstractCanvas } from '../../lib/AbstractCanvas';
 import { graphics } from '../../lib/graphics';
 import { inheritLegacyConstructor, legacyPrototype } from '../../legacyCompat';
@@ -39,13 +39,9 @@ export function createShipSelectedSprite(webglSprite: WebglSpriteClass) {
     const TEXTURE_TEAM_SELECTED: Record<string, ThreeObject> = {};
 
     class ShipSelectedSprite extends webglSprite {
-        declare DEW: number;
-        declare CCEW: number;
 
         constructor(size: SpriteSize, z: number | undefined, type: string, selected: boolean, teamColor?: number[] | null) {
             super(null, size, z);
-            this.DEW = 0;
-            this.CCEW = 0;
 
             if (!TEXTURE_MINE) {
                 createTextures();
