@@ -20,6 +20,10 @@ import { movementFixes } from './legacyFixes/movement';
 import { confirmFixes } from './legacyFixes/confirm';
 import { ewFixes } from './legacyFixes/ew';
 import { weaponOrdersFixes } from './legacyFixes/weaponOrders';
+import { rendererFixes } from './legacyFixes/renderer';
+import { deploymentFixes } from './legacyFixes/deployment';
+import { weaponModelFixes } from './legacyFixes/weaponModel';
+import { miscFixes } from './legacyFixes/misc';
 
 const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../source/public');
 
@@ -565,7 +569,8 @@ export const LEGACY_FIXES: LegacyFix[] = [
     },
     // one file per parallel fix worker, so their patches never conflict
     ...criticalsFixes, ...powerFixes, ...baseSystemsFixes, ...hitChanceFixes,
-    ...movementFixes, ...confirmFixes, ...ewFixes, ...weaponOrdersFixes
+    ...movementFixes, ...confirmFixes, ...ewFixes, ...weaponOrdersFixes,
+    ...rendererFixes, ...deploymentFixes, ...weaponModelFixes, ...miscFixes
 ];
 
 function normalise(file: string): string {
