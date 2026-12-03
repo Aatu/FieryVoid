@@ -98,28 +98,18 @@ The port copied legacy behaviour exactly, bugs included, so the comparison tests
 
 ### Officer pickers, `UI/replayUI.js`, `UI/botPanel.js`, `UI/moveTooltip.js`, `windowevents.js` (batch 44)
 - The five pickers duplicate `position()` / `make()` / `header()` and `INSET` verbatim: one shared popover helper.
-- Fighter Mission picker: going back from the key-ship list to the missions does not reposition the popover; `choose` closes before asking `canChoose`, so a refused pick closes silently with no onDone.
-- Lucky picker: `stateChip` asks `officers.luckyArmed(ship)` again per row (render already has it); `luckyDisengage` asked twice per row. Electrician: `if (!b.disabled)` in the click handler is redundant. War Leader: `else if (!ability.order)` treats any falsy order (0) as a Firing-phase ability.
-- moveTooltip: two mouseenters without a mouseleave stack duplicate `#movetooltip` elements and mouseleave removes one; the text is set twice; icons added after DOM ready get no tooltip.
-- botPanel: one throwing `removeItem` in `restoreHeights` skips both stored heights (one try); a stored height is accepted up to `innerHeight` but a drag clamps at `innerHeight - 90`; with `#backDiv`/`#iniGui` missing `toggleExpanded` throws after toggling `large` and the aria/chevron (half-changed panel); calling `initResizeGrip` / `initContextMenuSuppression` again duplicates listeners; `onLogUIClicked` re-declares its parameter with `var`.
-- replayUI: `activate()` twice appends a second `#replayUI` (duplicate ids); truthy non-boolean `replayActive` is kept as is.
-- windowevents: the `navEntries.length` test is redundant under the try/catch; the ready handler binds `gamedata.onCommitClicked`/`onCancelClicked` unbound (their `this` is the button).
+- Lucky picker: `stateChip` asks `officers.luckyArmed(ship)` again per row (render already has it); `luckyDisengage` asked twice per row. Electrician: `if (!b.disabled)` in the click handler is redundant.
+- moveTooltip: the text is set twice.
+- botPanel: `onLogUIClicked` re-declares its parameter with `var`.
+- windowevents: the `navEntries.length` test is redundant under the try/catch.
 
 ### `UI/docViewer.js`, `UI/scenarioCard.js`, `savedFleets.js` (batch 45)
-- docViewer: in PAGE MODE, `init()` runs while loading and `build()` reads `ICON_*`/`EMBLEM` before their `var` lines run: the page-mode window is built with `undefined` icons.
-- docViewer `readLast` only falls back to `{}` when the parsed value is falsy: stored JSON like `"str"` or `5` makes `renderEntry`'s `last[cur.doc] = ...` throw (strict mode) inside a promise - an unhandled rejection, and the entry never renders.
-- docViewer: the load error's "Open it as a page" link sits inside `.fvd-content`, so `onClick` treats it as a document link and retries in the window instead of opening the page; any host matches PAGE_RX (`http://example.com/fleetchecker.php` opens the viewer); ctrl/shift on a `[data-fvdoc]` element still opens the viewer.
 - docViewer dead code: `marked`'s zero-length-match guard, `count`'s `n < 99` (the score caps at 25), and `close()`'s `!fromHistory` test.
-- savedFleets: `saveableShips` is never called from outside the file (dead) and is the only member without a gamedata guard; `saveSummary().excluded` only feeds the cache key (its text is commented out); `refreshSavePanel` caches on `panelState` alone, so a rebuilt panel DOM keeps stale/default text.
-- scenarioCard: `ruleChips` shows "Both teams" for any desperate value other than 1 or 2; dust coverage over 100 shows "150% of Map"; counts go through `parseInt` ("2.9" -> 2, "12px" -> 12); `normalise` turns `v: 0` or junk into the current VERSION silently.
+- savedFleets: `saveableShips` is never called from outside the file (dead) and is the only member without a gamedata guard; `saveSummary().excluded` only feeds the cache key (its text is commented out).
 
 ### `lobbyEnhancements.js`, `buyHelp.js`, `UI/mapPreview.js` (batch 46)
-- lobbyEnhancements: `resetEnhancementMarkersShip` does not clear AMMO_Z, GUNSIGHT, MINE_ACC, MINE_ARM, MINE_DMG, MINE_RANG, MINE_SIGN, MINE_AML, MINE_BML, MINE_CML (and the fighter reset not AMMO_DUM): after the edit-confirm reset those are not re-applied.
-- lobbyEnhancements `setEnhancementsFighter`: `totalRounds` is summed over every magazine of every craft, then the total is added to each magazine (a flight of N craft adds N x count to each); its deduction takes the whole excess from the first ammo line (clamped at 0) and never spills over.
-- lobbyEnhancements ship ammo: the remainder pass hard-codes Interceptor size 1 while the pool pass uses `ammoSizeArray`; `new RegExp("- " + basicName + ...)` does not escape the name (a name with regex characters is silently not rewritten); MINE_BLB/MLB/AML/BML/CML all overwrite the same "- Basic Mine:" count, and AMMO_B and the basic shells set rather than add.
-- lobbyEnhancements: IPSH_EETH adds 0.1 turndelaycost whatever the count (its initiative penalty scales); MARK_FERV sets its marker inside the guard unlike every other case; commented-out DEPLOY cases and no-op cases (HANG_*, GUNSIGHT, MINE_ACC) only set markers.
-- mapPreview: `terrainKinds`/`paintTerrain` index `TERRAIN_TYPES[unit.type]` without an own-property check (`'toString'` is solid terrain); a throw in `paint` (a zone without `rgb`) leaves the context saved and clipped for the next same-size paint; the label corner test is a roundabout `zxHex >= 1`; `teamColor` with team <= 0 (3+ teams) returns undefined.
-- buyHelp `textOf` calls `this.TEXT.hasOwnProperty(id)` (a TEXT key of that name breaks it) and mixes `window.officers` with a bare `officers`.
+- lobbyEnhancements: commented-out DEPLOY cases and no-op cases (HANG_*, GUNSIGHT, MINE_ACC) only set markers.
+- mapPreview: the label corner test is a roundabout `zxHex >= 1`.
 
 - gamelobby checkChoices: a unit with no `fighters` makes the first pass throw (`lship.fighters["Breaching Pods"]`), later passes work (`_originalFighters` snapshotted as `{}`); `hangarRequired != ''` treats undefined as needing a hangar (pushes an undefined category, `scSize.split` throws); string enhancement counts concatenate (HANG_BP `(… || 0) + '2'` -> "02", HANG_F/HANG_AS `+= convNum`); fractional pods (`flightSize / unitSize`) add ceil(n) list entries but n of usage, so half-pod flights can report "Not enough hangar slots"; the HANG_AS heavy-then-medium deduction has no observable effect; it rewrites bought units' `fighters` and adds `_originalFighters`; double spaces in the report ("n:  (min.", ":  <span"); `checkChoices_LEGACY` is a dead commented-out copy.
 - gamelobby slots: `slot.lastphase >= "-2"` (buyShip, buyBulk, copyShip, editShip, createSlots, paintLobbyTeams, clickTakeslot, onLeaveSlotClicked, onReadyClicked) compares as text when lastphase is a string ('-3' >= '-2' true, '-1' >= '-2' false), while `emptyCpuSlots` uses `Number()`; buyShip/buyBulk/copyShip/editShip throw a TypeError with no slot selected; onLeaveClicked can set `location` for one slot and then show "cannot leave" for a later one; editShip returns `false` on one early exit, undefined on the others.
