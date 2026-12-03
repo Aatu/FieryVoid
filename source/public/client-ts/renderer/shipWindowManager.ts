@@ -3,6 +3,7 @@
 // React UIManager. gamedata is read from window at call time.
 import { legacyPrototype } from '../legacyCompat';
 import type { Ship } from '../model/ship';
+import type { UIManager } from '../UI/reactJs/UI';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -42,12 +43,12 @@ function isLeftSide(ship: Ship): boolean {
 }
 
 export class ShipWindowManager {
-    declare uiManager: Any;
-    declare ships: Any[];
+    declare uiManager: UIManager;
+    declare ships: Ship[];
 
     static isLeftSide = isLeftSide;
 
-    constructor(uiManager: Any) {
+    constructor(uiManager: UIManager) {
         this.uiManager = uiManager;
         this.ships = [];
     }
@@ -78,7 +79,7 @@ export class ShipWindowManager {
         this.uiManager.renderShipWindows({ ships: this.ships });
     }
 
-    closeAll(_ship?: Any): void {
+    closeAll(_ship?: Ship): void {
         this.ships = [];
 
         this.uiManager.renderShipWindows({ ships: this.ships });

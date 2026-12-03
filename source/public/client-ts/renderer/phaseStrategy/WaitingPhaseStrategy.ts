@@ -17,19 +17,19 @@ export interface WaitingPhaseStrategy extends PhaseStrategy {
 }
 
 export interface WaitingPhaseStrategyConstructor {
-    new (...args: Any[]): WaitingPhaseStrategy;
+    new (coordinateConverter: Window['coordinateConverter']): WaitingPhaseStrategy;
     prototype: WaitingPhaseStrategy;
 }
 
 export function createWaitingPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstructor): WaitingPhaseStrategyConstructor {
 
-    const WaitingPhaseStrategy = function WaitingPhaseStrategy(this: WaitingPhaseStrategy, coordinateConverter: Any) {
+    const WaitingPhaseStrategy = function WaitingPhaseStrategy(this: WaitingPhaseStrategy, coordinateConverter: Window['coordinateConverter']) {
         window.PhaseStrategy.call(this, coordinateConverter);
     } as unknown as WaitingPhaseStrategyConstructor;
 
     WaitingPhaseStrategy.prototype = Object.create(BasePhaseStrategy.prototype);
 
-    WaitingPhaseStrategy.prototype.activate = function (this: WaitingPhaseStrategy, shipIcons: Any, ewIconContainer: Any, ballisticIconContainer: Any, gamedata: GameData, webglScene: Any, shipWindowManager: Any) {
+    WaitingPhaseStrategy.prototype.activate = function (this: WaitingPhaseStrategy, shipIcons, ewIconContainer, ballisticIconContainer, gamedata, webglScene, shipWindowManager) { // params typed by PhaseStrategy.activate
 
         this.changeAnimationStrategy(new window.IdleAnimationStrategy(shipIcons, gamedata.turn));
 

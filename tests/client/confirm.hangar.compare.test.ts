@@ -390,7 +390,9 @@ function stateOf(fx: Fixture) {
 
 function runSteps(C: Any, fx: Fixture, spec: Spec, env: Env, ws: WorldState) {
     const R = createRandom(spec.seed * 31 + 7);
-    const record = (what: unknown, out: unknown) => { env.log.push(['step', what, out, document.body.innerHTML, stateOf(fx)]); ws.perStep = 0; };
+    // checkbox states too: `.prop('checked')` (the blaster chain's "on structure" boxes) is not in innerHTML
+    const checked = () => (Array.from(document.querySelectorAll('input[type=checkbox]')) as HTMLInputElement[]).map((x) => x.checked);
+    const record = (what: unknown, out: unknown) => { env.log.push(['step', what, out, document.body.innerHTML, stateOf(fx), checked()]); ws.perStep = 0; };
     const q = (sel: string) => Array.from(document.querySelectorAll(sel)) as Any[];
     const act = () => {
         const nums = q('.confirm input[type=number]');

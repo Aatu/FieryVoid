@@ -169,7 +169,7 @@ export function createEWIconContainer() {
             }, this);
         }
 
-        onEwTargetHighlight(payload: Any): void {
+        onEwTargetHighlight(payload: { shipId: number; targetId: number; type?: string; active: boolean }): void {
             this.highlightForTarget(payload.shipId, payload.targetId, payload.type, payload.active);
         }
 

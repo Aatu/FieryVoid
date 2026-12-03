@@ -472,7 +472,7 @@ return {
        built (before openBuySections counts them) and with every total. */
     refreshOfficerRows: function refreshOfficerRows(e?: JQuery<HTMLElement>) {
         if (!window.officers) return;
-        let ruled: Any[] = [];
+        let ruled: JQuery<HTMLElement>[] = [];
         (e ? window.$(".selectAmount", e) : window.$(".confirm .selectAmount")).each(function () { if (window.$(this).data("dialogRules")) ruled.push(window.$(this)); });
         if (!ruled.length) return; //nothing here answers to a fleet rule or a grant
         let rows = (window.confirm as unknown as ConfirmSelf).dialogRows(e || window.$(".confirm"));
@@ -4539,7 +4539,7 @@ return {
         let manualSection = window.$('<div class="bombManualSection" style="display:none;"></div>').appendTo(container);
         let manualRemaining = window.$('<div class="multi-value-row"><span class="multi-value-label" style="font-style:normal;"></span></div>').appendTo(manualSection);
         let flightRowsHolder = window.$('<div class="bombFlightRows"></div>').appendTo(manualSection);
-        let manualInputs: Any[] = [];
+        let manualInputs: JQuery<HTMLElement>[] = [];
 
         function manualTotal() {
             let t = 0;
@@ -4622,7 +4622,7 @@ return {
         });
 
         window.$(".confirmok", e).on("click", function () {
-            let sizes: Any[] = [];
+            let sizes: number[] = [];
             if (autoChk.is(":checked")) {
                 let total = parseInt(autoInput.val(), 10);
                 if (isNaN(total) || total < 1) total = 1;
@@ -4672,12 +4672,12 @@ return {
             if (l === 4 || l === 41 || l === 42) return 'Stbd';
             return 'Hangar';
         };
-        let allRows: Any[] = [];
+        let allRows: Array<{ hangar: ShipSystem; capacity: number; preset: number; hardCap: number; label: string }> = [];
         carriers.forEach(function (c) {
             let multiHangar = c.hangars.length > 1;
             //Stage 16: catapults labelled "Catapult"/"Catapult N", counted apart
             //from the hangar prefix tallies.
-            let prefixCounts: Any = {};
+            let prefixCounts: Record<string, number> = {};
             let catapultTotal = 0;
             let railTotal = 0;
             c.hangars.forEach(function (h) {
@@ -4686,7 +4686,7 @@ return {
                 let p = locationPrefixFor(h.hangar.location);
                 prefixCounts[p] = (prefixCounts[p] || 0) + 1;
             });
-            let prefixSeen: Any = {};
+            let prefixSeen: Record<string, number> = {};
             let catapultSeen = 0;
             let railSeen = 0;
             c.hangars.forEach(function (h, idx) {
@@ -4708,7 +4708,7 @@ return {
                 } else {
                     let prefix = locationPrefixFor(h.hangar.location);
                     prefixSeen[prefix] = (prefixSeen[prefix] || 0) + 1;
-                    hangarName = prefixCounts[prefix] > 1
+                    hangarName = (prefixCounts[prefix] || 0) > 1 // counted above for every hangar that is no catapult or rail
                         ? (prefix + ' Hangar ' + prefixSeen[prefix])
                         : (prefix + ' Hangar');
                 }
@@ -6293,7 +6293,7 @@ return {
         // earlier in the chain is NOT excluded — re-targeting it is legal
         // (A->B->A->B). Other filters: alive, enemy, in-range-of-anchor, in-arc.
         function getReachable(anchor: Ship) {
-            let out: Any[] = [];
+            let out: Ship[] = [];
             for (const c of Object.values(window.gamedata.ships || [])) {
                 if (!c) continue;
                 if (c.id === anchor.id) continue;                            // not the anchor itself
@@ -6313,27 +6313,30 @@ return {
         // Working model = the locked-in CHAIN. rows[0] is the pinned initial target
         // (isInitial); each subsequent row is a locked-in hop, in order. The current
         // ANCHOR for the "available next" list is always the LAST row's ship.
-        let initialRow: Any = {
+        let initialRow: HBlasterChainRow = {
             ship: initialTarget,
             isInitial: true,
             transferOnStructure: !!(preselect && preselect.initialOnStructure)
         };
         let rows = [initialRow];
+        //the chain's last ship: rows is never empty (the initial row can't be removed, and the drag never moves it)
+        function anchorShip() {
+            return (rows[rows.length - 1] as HBlasterChainRow).ship;
+        }
 
         // Replay a saved queue (re-opening an order) as a chain: re-lock each saved
         // hop in order, but only while it remains a legal step from its predecessor.
         // A saved hop that is no longer reachable ends the replay (the player rebuilds
         // from there). Repeats are allowed, so we match by id against the live ships.
         let savedQueue = (preselect && Array.isArray(preselect.queue)) ? preselect.queue : [];
-        for (let sq = 0; sq < savedQueue.length; sq++) {
-            let anchor = rows[rows.length - 1].ship;
-            let legal = getReachable(anchor);
-            let match: Any = null;
-            for (let li = 0; li < legal.length; li++) {
-                if (parseInt(legal[li].id, 10) === parseInt((savedQueue[sq] as HBlasterTransferHop).shipid, 10)) { match = legal[li]; break; }
+        for (const hop of savedQueue) {
+            let legal = getReachable(anchorShip());
+            let match: Ship | null = null;
+            for (const candidate of legal) {
+                if (parseInt(candidate.id, 10) === parseInt(hop.shipid, 10)) { match = candidate; break; }
             }
             if (!match) break;   // chain breaks here — stop replaying further saved hops.
-            rows.push({ ship: match, transferOnStructure: !!(savedQueue[sq] as HBlasterTransferHop).transferOnStructure });
+            rows.push({ ship: match, transferOnStructure: !!hop.transferOnStructure });
         }
 
         // Three equal-width text buttons in an in-flow bar (CSS gives the bar a
@@ -6466,7 +6469,7 @@ return {
 
             // --- Section 2: available next hops from the current anchor (last row) ---
             availHolder.empty();
-            let anchor = rows[rows.length - 1].ship;
+            let anchor = anchorShip();
             let reachable = getReachable(anchor);
             if (reachable.length === 0) {
                 window.$('<div class="multi-value-row hBlasterEmptyNote"><span class="multi-value-label" style="font-style:normal;">No available targets within 1 hex!</span></div>').appendTo(availHolder);
@@ -6614,7 +6617,7 @@ return {
         // Split rows[] into the pinned initial target's flag + the transfer queue
         // (rows[1..]) for the callback.
         function buildResult(cancelled?: boolean) {
-            let queue: Any[] = [];
+            let queue: HBlasterTransferHop[] = [];
             let initialOnStructure = false;
             rows.forEach(function (rd) {
                 if (rd.isInitial) { initialOnStructure = !!rd.transferOnStructure; return; }

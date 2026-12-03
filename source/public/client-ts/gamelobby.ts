@@ -4435,7 +4435,7 @@ return {
 
 		//The React window renders from this same mutated ship object, so just re-render it.
 		let wasVisible = window.shipWindowManagerReact
-			&& window.shipWindowManagerReact.ships.indexOf(ship) !== -1;
+			&& window.shipWindowManagerReact.ships.indexOf(ship as Ship) !== -1; // TYPE-ODDITY: the lobby's windows show blueprints (open() is handed one as a Ship); an identity test
 
 		window.$(".confirm").remove();
 		window.gamedata.updateFleet(ship);
@@ -5172,7 +5172,7 @@ return {
 		//The React window renders from this same mutated ship object, so no
 		//destroy/rebuild dance is needed - just re-render if it is open.
 		let wasVisible = window.shipWindowManagerReact
-			&& window.shipWindowManagerReact.ships.indexOf(ship) !== -1;
+			&& window.shipWindowManagerReact.ships.indexOf(ship as Ship) !== -1; // TYPE-ODDITY: the lobby's windows show blueprints (open() is handed one as a Ship); an identity test
 
 		window.$(".confirm").remove();
 		window.gamedata.updateFleet(ship);

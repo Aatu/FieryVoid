@@ -8,16 +8,18 @@
 import { inheritLegacyConstructor, legacyPrototype } from '../../legacyCompat';
 import { AnimationStrategy } from './AnimationStrategy';
 import type { Ship } from '../../model/ship';
+import type { ShipIconContainer } from '../icon/ShipIconContainer';
+import type { GameData } from '../../types/gamedata';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 export class IdleAnimationStrategy extends AnimationStrategy {
-    constructor(shipIcons?: Any, turn?: Any) {
+    constructor(shipIcons?: ShipIconContainer, turn?: number) {
         super(shipIcons, turn);
     }
 
-    override update(gamedata: Any): this {
+    override update(gamedata: GameData): this {
         AnimationStrategy.prototype.update.call(this, gamedata);
         this.positionAndFaceAllIcons();
 
