@@ -528,6 +528,32 @@ export const LEGACY_FIXES: LegacyFix[] = [
         why: 'ts-client-fixes 16: the phase 3 confirm with warnings says FIRE ORDERS, as the one without (said FIRING ORDERS)',
         find: `COMMIT YOUR FIRING ORDERS?`,
         replace: `COMMIT YOUR FIRE ORDERS?`
+    },
+    {
+        file: 'client/gamedata.js',
+        why: 'ts-client-fixes 17: the Pre-Firing and Firing ammo-magazine checks include flights (each fighter\'s own magazine), as Initial Orders',
+        find: `                //check for every magazine on board!
+                for (var i in currShip.systems) if (currShip.systems[i].name == 'ammoMagazine') {
+                    var currMagazine = currShip.systems[i];
+                    var checkResult = currMagazine.doVerifyAmmoUsage(currShip);
+                    if (!checkResult) ammoMagazineError.push(currShip);
+                }
+`,
+        replace: `                if (!currShip.flight) {
+                for (var i in currShip.systems) if (currShip.systems[i].name == 'ammoMagazine') {
+                    var currMagazine = currShip.systems[i];
+                    var checkResult = currMagazine.doVerifyAmmoUsage(currShip);
+                    if (!checkResult) ammoMagazineError.push(currShip);
+                }
+                } else {
+                    var flightCheckResult = true;
+                    for (var j in currShip.systems) for (var i in currShip.systems[j].systems) if (currShip.systems[j].systems[i].name == 'ammoMagazine') {
+                        if (!currShip.systems[j].systems[i].doVerifyAmmoUsageFighter(currShip.systems[j])) flightCheckResult = false;
+                    }
+                    if (!flightCheckResult) ammoMagazineError.push(currShip);
+                }
+`,
+        count: 2
     }
 ];
 

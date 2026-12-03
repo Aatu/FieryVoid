@@ -1500,3 +1500,8 @@ Decided with the user 2026-11-29. Each is its own piece of work; none blocks the
 - The phase 3 confirm said "COMMIT YOUR FIRE ORDERS?" without warnings and "COMMIT YOUR FIRING ORDERS?" with them; both now say FIRE ORDERS (user ruling).
 - Dropped from the list, not bugs (user ruling): a ship with no scanners left out of the Initial Orders "no EW" warning (it cannot assign EW), and the flight ballistic check testing the fighter rather than the weapon (fighter weapons cannot be destroyed, only the fighters).
 - Tests: gamedata.commit.compare's guard checks no confirm says FIRING ORDERS and no longer expects one; one legacy patch; mutation-checked.
+
+## ts-client-fixes 17: ammo magazines of fighter flights at Pre-Firing and Firing
+- `doCommit` phases 5 and 3 only checked a ship's own magazines, so a flight whose fighter overdrew its magazine was let through; they now check each fighter's magazine as Initial Orders does (user ruling). The three checks share one helper, `ammoMagazineErrors`. (In phase 5 neither verify method counts any weapon today, so the check passes there for ships and flights alike.)
+- Dropped from the list (user ruling): `UI.shipMovement.hide()` once per flight in the phase 3 check is harmless, hiding an already hidden UI does nothing.
+- Tests: fixes.gamedata.test.ts (TS vs raw and patched legacy, both phases); one legacy patch (two copies); mutation-checked.

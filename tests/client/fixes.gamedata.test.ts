@@ -2,7 +2,8 @@
  * ts-client-fixes, gamedata.js: hasSlotSurrendered threw on an unknown slot (the initiative panel's filter);
  * setPhaseClass never removed phase5/phase0, so the body kept them next to the next phase's class;
  * hasShipIdentityChanged threw on a null ship entry (which ensureBlueprintsFor already skips); shipNameSpan printed
- * "[object Object]" for a ship object without an id. As the other fixes.* tests: the TS answers as the UNPATCHED
+ * "[object Object]" for a ship object without an id;
+ * the Pre-Firing and Firing commit checks skipped the ammo magazines of fighter flights (Initial Orders checked them). As the other fixes.* tests: the TS answers as the UNPATCHED
  * legacy where it worked, as intended where it was wrong, and as the patched legacy (support/legacyFixes.ts) everywhere.
  */
 import { afterEach, describe, expect, it } from 'vitest';
@@ -16,7 +17,7 @@ type Any = any;
 loadJQuery();
 const w = window as Any;
 const jq = w.jQuery;
-const KEYS = ['gamedata', 'playerManager', 'shipManager', '$', 'jQuery'];
+const KEYS = ['gamedata', 'playerManager', 'shipManager', '$', 'jQuery', 'UI', 'confirm', 'ajaxInterface'];
 const saved = Object.fromEntries(KEYS.map((k) => [k, w[k]]));
 afterEach(() => { for (const k of KEYS) { if (saved[k] === undefined) delete w[k]; else w[k] = saved[k]; } document.body.className = ''; });
 
@@ -120,6 +121,54 @@ describe('gamedata.shipNameSpan', () => {
             } else {
                 expect(legacy, tag).toEqual(got);
             }
+        }
+    });
+});
+
+describe('gamedata.doCommit ammo magazines, Pre-Firing and Firing', () => {
+    it('a flight whose fighter overdraws its magazine is refused, as a ship (raw legacy let the flight through)', () => {
+        const { raw, patched, ts } = worlds();
+        const magazine = (ok: boolean) => ({ name: 'ammoMagazine', doVerifyAmmoUsage: () => ok, doVerifyAmmoUsageFighter: () => ok });
+        const unit = (id: number, flight: boolean, ok: boolean[]) => ({
+            id, name: `U${id}`, shipClass: 'C', userid: 1, shipSizeClass: flight ? -1 : 3, flight,
+            systems: flight ? ok.map((o, k) => ({ id: k + 1, systems: [{ name: 'gun' }, magazine(o)] })) : [{ name: 'gun' }, ...ok.map(magazine)]
+        });
+        const run = (W: Any, phase: number, ships: Any[]) => {
+            const log: string[] = [];
+            Object.assign(W, {
+                UI: { shipMovement: { hide: () => undefined } },
+                confirm: { error: (m: string) => log.push(`error ${m}`) },
+                ajaxInterface: { submitGamedata: () => log.push('submit') },
+                shipManager: {
+                    shouldBeHidden: () => false, isDestroyed: () => false, getTurnDeployed: () => 1,
+                    power: { getCapacitorShipsNegativePower: () => [], getPlasmaBatteryShipsNegativePower: () => [] },
+                    movement: { hasAnticipated: () => false }
+                }
+            });
+            Object.assign(W.gamedata, { gamephase: phase, turn: 4, thisplayer: 1, ships });
+            const result = outcome(() => W.gamedata.doCommit());
+            return { result, log };
+        };
+        const fleets: Array<[string, Any[], boolean]> = [
+            ['all fine', [unit(1, false, [true]), unit(2, true, [true, true])], true],
+            ['ship overdraws', [unit(1, false, [true, false]), unit(2, true, [true, true])], true],
+            ['flight overdraws', [unit(1, false, [true]), unit(2, true, [true, false, true])], false],
+            ['no magazines', [unit(1, false, []), unit(2, true, [])], true]
+        ];
+        for (const phase of [5, 3]) {
+            for (const [label, ships, legacySame] of fleets) {
+                const tag = `phase ${phase}, ${label}`;
+                const got = run(ts, phase, ships);
+                expect(run(patched, phase, ships), tag).toEqual(got);
+                if (legacySame) expect(run(raw, phase, ships), tag).toEqual(got);
+                else {
+                    expect(got.log, tag).toEqual([expect.stringContaining('data-shipid="2">U2 (C)</span>')]);
+                    expect(got.log[0]).not.toContain('U1');
+                    expect(run(raw, phase, ships).log, tag).toEqual(['submit']);
+                }
+            }
+            expect(run(ts, phase, fleets[0]![1]).log).toEqual(['submit']);
+            expect(run(ts, phase, fleets[1]![1]).log[0]).toContain('>U1 (C)</span>');
         }
     });
 });

@@ -18,6 +18,24 @@ type Any = any;
 // An element getElementById found: it is in the document, so it has a parent.
 type InDocument = HTMLElement & { parentNode: Node };
 
+/** The commit checks' ammo-magazine test for one unit: the unit once per failing magazine for a ship, once if any
+ *  fighter of a flight fails its own magazine (ts-client-fixes 17: the Pre-Firing and Firing checks skipped flights). */
+function ammoMagazineErrors(currShip: Ship): Ship[] {
+    const errors: Ship[] = [];
+    if (!currShip.flight) { //actual ship - check for every magazine on board!
+        for (let i in currShip.systems) if (getSystemAt(currShip, i).name == 'ammoMagazine') {
+            if (!getSystemAt(currShip, i).doVerifyAmmoUsage(currShip)) errors.push(currShip);
+        }
+    } else { //fighter flight - check for every fighter separately!
+        let flightCheckResult = true;
+        for (let j in currShip.systems) for (let i in getSystemAt(currShip, j).systems) if (getSystemAt(getSystemAt(currShip, j), i).name == 'ammoMagazine') {
+            if (!getSystemAt(getSystemAt(currShip, j), i).doVerifyAmmoUsageFighter(getSystemAt(currShip, j))) flightCheckResult = false;
+        }
+        if (!flightCheckResult) errors.push(currShip); //at least one fighter uses nonexisting ammo
+    }
+    return errors;
+}
+
 export function createGamedata() {
 return {
 
@@ -2230,14 +2248,8 @@ return {
                 }
             }
             let ammoMagazineError: Ship[] = [];
-            for (const shipID of myShips) { //actually this will check for fighters, too
-                let currShip = shipID;
-                //check for every magazine on board!
-                for (let i in currShip.systems) if (getSystemAt(currShip, i).name == 'ammoMagazine') {
-                    let currMagazine = getSystemAt(currShip, i);
-                    let checkResult = currMagazine.doVerifyAmmoUsage(currShip);
-                    if (!checkResult) ammoMagazineError.push(currShip);
-                }
+            for (const shipID of myShips) { //fighters too, each fighter's own magazine (as Initial Orders)
+                ammoMagazineError.push(...ammoMagazineErrors(shipID));
             }
             if (ammoMagazineError.length > 0) {
                 let ammoMagError = "The following units are trying to fire more ordnance than available (see Ammunition Magazine):<br>";
@@ -2313,14 +2325,8 @@ return {
                 }
             }
             let ammoMagazineError: Ship[] = [];
-            for (const shipID of myShips) { //actually this will check for fighters, too
-                let currShip = shipID;
-                //check for every magazine on board!
-                for (let i in currShip.systems) if (getSystemAt(currShip, i).name == 'ammoMagazine') {
-                    let currMagazine = getSystemAt(currShip, i);
-                    let checkResult = currMagazine.doVerifyAmmoUsage(currShip);
-                    if (!checkResult) ammoMagazineError.push(currShip);
-                }
+            for (const shipID of myShips) { //fighters too, each fighter's own magazine (as Initial Orders)
+                ammoMagazineError.push(...ammoMagazineErrors(shipID));
             }
             if (ammoMagazineError.length > 0) {
                 let ammoMagError = "The following units are trying to fire more ordnance than available (see Ammunition Magazine):<br>";
