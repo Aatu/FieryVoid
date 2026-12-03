@@ -4,6 +4,9 @@
  */
 
 require_once 'global.php';
+//A diagnostics page (load-guard counters, a cache write test, ?clear): maintenance key only, like the other
+//tools - MaintenanceGate answers 404 without it (ERROR_DISCLOSURE_PLAN.md Task 6).
+MaintenanceGate::requireAccess('Load guard diagnostics');
 
 // Construct keys identical to server_load_guard.php
 $_slg_base = dirname(__DIR__, 2); 
