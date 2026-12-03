@@ -2,7 +2,7 @@ import type { WeaponData } from '../../types/system';
 import type { Ship } from '../ship';
 import type { FireOrder } from '../../types/entries';
 import { legacyPrototype } from '../../legacyCompat';
-import type { ShipSystem } from '../shipSystem';
+import type { ShipSystem, Weapon } from '../shipSystem';
 // Port of client/model/weapon/laser.js (laser weapons; game and lobby). Every global the legacy file defined is
 // returned by create…Classes(target), in definition order, and published on the page by publish.ts.
 //
@@ -12,6 +12,22 @@ import type { ShipSystem } from '../shipSystem';
 // loader target while loading, other client globals from window at call time, same-file classes as local bindings.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
+
+// The initializationUpdate legacy laser.js copies verbatim into HeavyLaser, NeutronLaser, ImprovedNeutronLaser,
+// PowerLaser, MedPowerLaser and SpinalLaser: an overloading sustained laser shows its "Current Target".
+// Each class keeps its own initializationUpdate (legacyPrototype lists it), which calls this.
+function showSustainedTarget<W extends Weapon>(weapon: W): W {
+    let ship = weapon.ship;
+    if(window.shipManager.power.isOverloading(ship, weapon) && Object.keys(weapon.sustainedTarget).length > 0){
+        const targetId = Object.keys(weapon.sustainedTarget)[0];
+        const target = window.gamedata.getShip(targetId);
+        weapon.data["Current Target"] = target.name;
+    }else{
+        delete weapon.data["Current Target"];
+    }
+
+    return weapon;
+}
 
 export function createLaserClasses(target: Window) {
 
@@ -28,16 +44,7 @@ export function createLaserClasses(target: Window) {
         }
 
         override initializationUpdate() {
-            let ship = this.ship;
-        	if(window.shipManager.power.isOverloading(ship, this) && Object.keys(this.sustainedTarget).length > 0){
-                const targetId = Object.keys(this.sustainedTarget)[0];
-                const target = window.gamedata.getShip(targetId);
-        		this.data["Current Target"] = target.name;
-        	}else{
-                delete this.data["Current Target"];        
-            }
-
-        	return this;
+            return showSustainedTarget(this);
         }
     }
     legacyPrototype(HeavyLaser, ['constructor', 'initializationUpdate']);
@@ -90,16 +97,7 @@ export function createLaserClasses(target: Window) {
         }
 
         override initializationUpdate() {
-            let ship = this.ship;
-        	if(window.shipManager.power.isOverloading(ship, this) && Object.keys(this.sustainedTarget).length > 0){
-                const targetId = Object.keys(this.sustainedTarget)[0];
-                const target = window.gamedata.getShip(targetId);
-        		this.data["Current Target"] = target.name;
-        	}else{
-                delete this.data["Current Target"];          
-            }
-
-        	return this;
+            return showSustainedTarget(this);
         }
     }
     legacyPrototype(NeutronLaser, ['constructor', 'initializationUpdate']);
@@ -110,16 +108,7 @@ export function createLaserClasses(target: Window) {
         }
 
         override initializationUpdate() {
-            let ship = this.ship;
-        	if(window.shipManager.power.isOverloading(ship, this) && Object.keys(this.sustainedTarget).length > 0){
-                const targetId = Object.keys(this.sustainedTarget)[0];
-                const target = window.gamedata.getShip(targetId);
-        		this.data["Current Target"] = target.name;
-        	}else{
-                delete this.data["Current Target"];        
-            }
-
-        	return this;
+            return showSustainedTarget(this);
         }
     }
     legacyPrototype(ImprovedNeutronLaser, ['constructor', 'initializationUpdate']);
@@ -130,16 +119,7 @@ export function createLaserClasses(target: Window) {
         }
 
         override initializationUpdate() {
-            let ship = this.ship;
-        	if(window.shipManager.power.isOverloading(ship, this) && Object.keys(this.sustainedTarget).length > 0){
-                const targetId = Object.keys(this.sustainedTarget)[0];
-                const target = window.gamedata.getShip(targetId);
-        		this.data["Current Target"] = target.name;
-        	}else{
-                delete this.data["Current Target"];         
-            }
-
-        	return this;
+            return showSustainedTarget(this);
         }
     }
     legacyPrototype(PowerLaser, ['constructor', 'initializationUpdate']);
@@ -150,16 +130,7 @@ export function createLaserClasses(target: Window) {
         }
 
         override initializationUpdate() {
-            let ship = this.ship;
-        	if(window.shipManager.power.isOverloading(ship, this) && Object.keys(this.sustainedTarget).length > 0){
-                const targetId = Object.keys(this.sustainedTarget)[0];
-                const target = window.gamedata.getShip(targetId);
-        		this.data["Current Target"] = target.name;
-        	}else{
-                delete this.data["Current Target"];         
-            }
-
-        	return this;
+            return showSustainedTarget(this);
         }
     }
     legacyPrototype(MedPowerLaser, ['constructor', 'initializationUpdate']);
@@ -248,16 +219,7 @@ export function createLaserClasses(target: Window) {
         }
 
         override initializationUpdate() {
-            let ship = this.ship;
-        	if(window.shipManager.power.isOverloading(ship, this) && Object.keys(this.sustainedTarget).length > 0){
-                const targetId = Object.keys(this.sustainedTarget)[0];
-                const target = window.gamedata.getShip(targetId);
-        		this.data["Current Target"] = target.name;
-        	}else{
-                delete this.data["Current Target"];         
-            }
-
-        	return this;
+            return showSustainedTarget(this);
         }
     }
     legacyPrototype(SpinalLaser, ['constructor', 'initializationUpdate']);
