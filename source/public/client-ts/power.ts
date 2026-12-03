@@ -556,9 +556,10 @@ export function createShipPower() {
 		array.sort(function (a, b) {
 			if (a.location < b.location) {
 				return -1;
-			} else {
+			} else if (a.location > b.location) {
 				return 1;
 			}
+			return 0; // ts-client-fixes: equal locations answered 1 both ways, so their order was left to the browser's sort
 		});
 
 		return array;
