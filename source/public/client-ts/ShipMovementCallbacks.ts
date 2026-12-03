@@ -1,8 +1,8 @@
 import type { Ship } from './model/ship';
 import type { ShipPayload } from './types/events';
 
-// TYPE-ODDITY: the r-click checks read the deprecated global `event` (window.event, the event being handled), not the
-// handler's `e`; cast to MouseEvent for `which`. Undefined outside a handler.
+// The r-click checks read the handler's own `e.which` (legacy read the deprecated global `event`, undefined - so a throw - when a
+// callback runs outside a native event, e.g. from jQuery's .trigger()).
 
 export interface ShipMovementCallbacks {
     ship: Ship;
@@ -63,7 +63,7 @@ export function createShipMovementCallbacks(): ShipMovementCallbacksConstructor 
 		/* r-click: undo all. Stops at the first step the mine sweep has made final (canCancelMove), and
 		   whenever deleteMove removes nothing - a loop on "anything deletable?" alone spins forever when
 		   that row is not the one deleteMove would take (MINE_DETECTION_PLAN.md T13). */
-		if ((event as MouseEvent).which == 3) while (window.shipManager.movement.canCancelMove(this.ship)){
+		if (e.which == 3) while (window.shipManager.movement.canCancelMove(this.ship)){
 			let rowsBefore = this.ship.movement.length;
 			window.shipManager.movement.deleteMove(this.ship);
 			if (this.ship.movement.length === rowsBefore) break;
@@ -87,7 +87,7 @@ export function createShipMovementCallbacks(): ShipMovementCallbacksConstructor 
     ShipMovementCallbacks.prototype.morejinkCallback = function (this: ShipMovementCallbacks, e: JQuery.TriggeredEvent) {
         e.stopPropagation();
         window.shipManager.movement.doJink(this.ship, 1);
-        if ((event as MouseEvent).which == 3) while (window.shipManager.movement.canJink(this.ship, 1)) { //r-click: jink to max available (thrust / jinking limit)
+        if (e.which == 3) while (window.shipManager.movement.canJink(this.ship, 1)) { //r-click: jink to max available (thrust / jinking limit)
             window.shipManager.movement.doJink(this.ship, 1);
         }
         this.updateCallback({ ship: this.ship });
@@ -96,7 +96,7 @@ export function createShipMovementCallbacks(): ShipMovementCallbacksConstructor 
     ShipMovementCallbacks.prototype.lessjinkCallback = function (this: ShipMovementCallbacks, e: JQuery.TriggeredEvent) {
         e.stopPropagation();
         window.shipManager.movement.doJink(this.ship, -1);
-        if ((event as MouseEvent).which == 3) while (window.shipManager.movement.canJink(this.ship, -1)) { //r-click: set jinking to 0, refunding all thrust
+        if (e.which == 3) while (window.shipManager.movement.canJink(this.ship, -1)) { //r-click: set jinking to 0, refunding all thrust
             window.shipManager.movement.doJink(this.ship, -1);
         }
         this.updateCallback({ ship: this.ship });
@@ -159,7 +159,7 @@ export function createShipMovementCallbacks(): ShipMovementCallbacksConstructor 
 	
     ShipMovementCallbacks.prototype.accelCallback = function (this: ShipMovementCallbacks, e: JQuery.TriggeredEvent) {
         e.stopPropagation();
-        if ((event as MouseEvent).which == 3 && window.gamedata.gamephase == -1 && this.ship.deploymove) { // r-click during deployment: set to max speed
+        if (e.which == 3 && window.gamedata.gamephase == -1 && this.ship.deploymove) { // r-click during deployment: set to max speed
             this.ship.deploymove.speed = 10;
         } else {
             window.shipManager.movement.changeSpeed(this.ship, true);
@@ -169,7 +169,7 @@ export function createShipMovementCallbacks(): ShipMovementCallbacksConstructor 
 
     ShipMovementCallbacks.prototype.deaccCallback = function (this: ShipMovementCallbacks, e: JQuery.TriggeredEvent) {
         e.stopPropagation();
-        if ((event as MouseEvent).which == 3 && window.gamedata.gamephase == -1 && this.ship.deploymove) { // r-click during deployment: set to min speed
+        if (e.which == 3 && window.gamedata.gamephase == -1 && this.ship.deploymove) { // r-click during deployment: set to min speed
             this.ship.deploymove.speed = 0;
         } else {
             window.shipManager.movement.changeSpeed(this.ship, false);
@@ -286,7 +286,7 @@ export function createShipMovementCallbacks(): ShipMovementCallbacksConstructor 
         e.stopPropagation();
 
         if (window.UI.shipMovement.checkUITimeout()) return false;
-		if ((event as MouseEvent).which == 3){ //r-click - move for all remaining movement
+		if (e.which == 3){ //r-click - move for all remaining movement
 			window.shipManager.movement.doMoveFully(this.ship);
 		}else{
 			window.shipManager.movement.doMove(this.ship);
