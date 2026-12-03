@@ -121,8 +121,8 @@ export function runDocViewer(window: Window, document: Document): void {
 
     let STORE_KEY = "fvDocs.last"; // sessionStorage: the entry last read in each document
 
-    // Assigned further down, where legacy declared them with `var`: init() runs while loading and, in PAGE MODE,
-    // build() reads them before that line (legacy: undefined; a `let` there would throw). See tdz.py.
+    // Assigned further down, where legacy declared them with `var`. init() is called after that line: run at once
+    // (the page already loaded) in PAGE MODE, build() reads them (legacy called it first: the window got "undefined").
     let ICON_SEARCH: string, ICON_MENU: string, ICON_LINK: string, EMBLEM: string;
 
     let ui = null as unknown as DocUi; // the window's parts, once built (TYPE-ODDITY: null before; most reads are unguarded, behind isOpen)
@@ -155,8 +155,7 @@ export function runDocViewer(window: Window, document: Document): void {
         docs: DOCS
     };
 
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-    else init();
+    // init() runs further down, after the icons are assigned (see there).
 
     function init() {
         // Capture phase: a modal that stops click propagation (or a jQuery handler bound to the
@@ -367,6 +366,11 @@ export function runDocViewer(window: Window, document: Document): void {
     ICON_LINK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.6 9.4l2.8-2.8M5.2 7.4L3.8 8.8a2.4 2.4 0 003.4 3.4l1.4-1.4M10.8 8.6l1.4-1.4a2.4 2.4 0 00-3.4-3.4L7.4 5.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
     EMBLEM = '<svg class="fvd-emblem" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5L27.7 9.25v13.5L16 29.5 4.3 22.75V9.25z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M16 9l6.1 3.5v7L16 23l-6.1-3.5v-7z" fill="currentColor" opacity=".28"/><circle cx="16" cy="16" r="2.1" fill="currentColor"/></svg>';
 
+    // Fixed (ts-client-fixes): legacy ran this before the icon lines above; an init() run at once (the document
+    // already loaded) in PAGE MODE built the window with "undefined" in place of every icon.
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+    else init();
+
     function build(asMode: DocMode, host: HTMLElement) {
         mode = asMode;
         let root = document.createElement("div");
@@ -494,7 +498,9 @@ export function runDocViewer(window: Window, document: Document): void {
             return go(doc, null, { resume: true });
         }
 
-        if ((el = t.closest(".fvd-content a[href]"))) {
+        // Fixed (ts-client-fixes): the load error's "Open it as a page" button (a.fvd-btn) is left to the browser;
+        // legacy took it for a document link and retried in the window.
+        if ((el = t.closest(".fvd-content a[href]")) && !el.classList.contains("fvd-btn")) {
             let href = el.getAttribute("href") as string; // a[href]
             if (href.charAt(0) === "#") {
                 e.preventDefault();

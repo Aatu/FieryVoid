@@ -563,8 +563,9 @@ describe('client/UI/docViewer.js (window.fvDocs: the document viewer)', () => {
         for (const k of ['doc_starter', 'doc_faq', 'doc_factions', 'doc_ammo', 'doc_fleet', 'entries', 'loadError', 'empty', 'resultsHit', 'resultsNone', 'marks', 'landed', 'fetch',
             'push', 'back', 'replace', 'clipboard', 'prompt', 'stored', 'keyPrevented', 'keyStopped', 'keyReached', 'hostOpened', 'hostIgnored', 'contentLinkFollowed', 'contentLinkLeft', 'collapsed', 'subs', 'drawer',
             'copied', 'closed', 'escClosed', 'escCleared']) {
-            // The rarer paths (prompt fallback, content links, prevented keys) come from one step kind each.
-            expect.soft(c[k], k).toBeGreaterThanOrEqual(['prompt', 'clipboard', 'contentLinkFollowed', 'contentLinkLeft', 'keyPrevented'].includes(k) ? 5 : 10);
+            // The rarer paths (prompt fallback, content links, prevented keys) come from one step kind each. contentLinkFollowed
+            // is 3 since ts-client-fixes: the load error's "Open it as a page" button no longer counts as a followed link.
+            expect.soft(c[k], k).toBeGreaterThanOrEqual(k === 'contentLinkFollowed' ? 3 : ['prompt', 'clipboard', 'contentLinkLeft', 'keyPrevented'].includes(k) ? 5 : 10);
         }
     });
 });
