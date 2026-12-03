@@ -76,6 +76,74 @@ export interface Ship extends ShipData {
     checkShieldGenerator(): boolean;
 }
 
+// A ship's own systems (read after firingPos, as legacy did).
+function shipSystemsOf(ship: Ship): ShipSystem[] {
+    return valuesOf(ship.systems);
+}
+
+// The systems of every craft of a flight, in order, read lazily as legacy's nested for...in did.
+function* flightCraftSystems(flight: Ship): Generator<ShipSystem> {
+    for (const fighter of valuesOf(flight.systems)) {
+        for (const system of valuesOf(fighter.systems)) {
+            yield system;
+        }
+    }
+}
+
+// The shared body of Ship.getHitChangeMod and getHitChangeModFlight (legacy repeats it in both; they differ
+// only in which systems they loop over): the best defensive mod per defensiveType, the Chromatic Pulse
+// Driver adaptation, then the sum.
+function sumHitChangeMod(ship: Ship, systemsOf: (ship: Ship) => Iterable<ShipSystem>, shooter: Ship, weapon: Weapon, launchPos?: Offset | null, outDetail?: HitChangeDetail | null): number {
+    let firingPos = null;
+    if (weapon.ballistic) { //ballistic weapon uses position fron start of turn; direct fire weapons use ship itself rather than any position - important at range 0!
+        firingPos = launchPos || window.shipManager.movement.getPositionAtStartOfTurn(shooter, window.gamedata.turn);
+    }
+
+    let affectingSystems = Array() as unknown as Record<string, number>; // TYPE-ODDITY: an array used as a map keyed by defensiveType
+    for (const system of systemsOf(ship)) {
+
+        //if (!this.checkIsValidAffectingSystem(system, shipManager.getShipPosition(shooter)))
+
+        if (!ship.checkIsValidAffectingSystem(system, shooter, firingPos)) //Marcin Sawicki: change to unit itself...
+            continue;
+
+        /* redirecting - this will be covered by getDefensiveHitChangeMod function itself; it already is in back end!
+                    if (system instanceof Shield && mathlib.getDistanceBetweenShipsInHex(shooter, this) === 0 && shooter.flight) {
+                        // Shooter is a flight, and the flight is under the shield
+                        continue;
+                    }
+        */
+
+        let mod = system.getDefensiveHitChangeMod(ship, shooter, weapon);
+        mod = weapon.shieldInteractionDefense(ship, shooter, system, mod);
+
+        if (mod > 0) {
+            //Advanced Sensors negate positive (eg. reducing profile) defensive systems' effects operated by less advanced races
+            if ((ship.factionAge < 3) && (window.shipManager.hasSpecialAbility(shooter, "AdvancedSensors"))) {
+                mod = 0;
+            }
+        }
+
+        if (!(affectingSystems[system.defensiveType])
+            || (affectingSystems[system.defensiveType] as number) < mod) { // truthy, checked on the left
+            affectingSystems[system.defensiveType] = mod;
+        }
+    }
+    /* Chromatic Pulse Driver adaptation - mirrors the server line in BaseShip::getHitChanceMod,
+       including its gate: `gamedata.cpdAdaptation` is absent unless a scan has actually landed, so
+       an ordinary game pays one property read here and never enters the helper. The helper mutates
+       the bucket and hands back what it REALLY removed, which the tooltip shows on its own line. */
+    if (window.gamedata && window.gamedata.cpdAdaptation) {
+        let cpdRemoved = window.cpdApplyShieldAdaptation(affectingSystems, ship, shooter);
+        if (outDetail && cpdRemoved) outDetail.shieldAdaptation = cpdRemoved;
+    }
+    let sum = 0;
+    for (let i in affectingSystems) {
+        sum += affectingSystems[i] as number; // i is a key of the map
+    }
+    return sum;
+}
+
 /**
  * A lobby unit: a Store blueprint (`new Ship(blueprintJson)`, setShipsFromFaction) or a fleet entry copied from one.
  * The same constructor as a game Ship, but built from the blueprint half alone, so `iniative` is still the
@@ -210,101 +278,13 @@ export function createShip(): ShipConstructor {
         getHitChangeMod: function getHitChangeMod(this: Ship, shooter: Ship, weapon: Weapon, launchPos?: Offset | null, outDetail?: HitChangeDetail | null) {
             if (this.flight) return this.getHitChangeModFlight(shooter, weapon, launchPos, outDetail); //separate function for fighter flight - same approach, different loop
 
-            let firingPos = null;
-            if (weapon.ballistic) { //ballistic weapon uses position fron start of turn; direct fire weapons use ship itself rather than any position - important at range 0!
-                firingPos = launchPos || window.shipManager.movement.getPositionAtStartOfTurn(shooter, window.gamedata.turn);
-            }
-
-            let affectingSystems = Array() as unknown as Record<string, number>; // TYPE-ODDITY: an array used as a map keyed by defensiveType
-            for (const system of valuesOf(this.systems)) {
-
-                //if (!this.checkIsValidAffectingSystem(system, shipManager.getShipPosition(shooter)))
-
-                if (!this.checkIsValidAffectingSystem(system, shooter, firingPos)) //Marcin Sawicki: change to unit itself...
-                    continue;
-
-                /* redirecting - this will be covered by getDefensiveHitChangeMod function itself; it already is in back end!
-                            if (system instanceof Shield && mathlib.getDistanceBetweenShipsInHex(shooter, this) === 0 && shooter.flight) {
-                                // Shooter is a flight, and the flight is under the shield
-                                continue;
-                            }
-                */
-
-                let mod = system.getDefensiveHitChangeMod(this, shooter, weapon);
-                mod = weapon.shieldInteractionDefense(this, shooter, system, mod);
-
-                if (mod > 0) {
-                    //Advanced Sensors negate positive (eg. reducing profile) defensive systems' effects operated by less advanced races
-                    if ((this.factionAge < 3) && (window.shipManager.hasSpecialAbility(shooter, "AdvancedSensors"))) {
-                        mod = 0;
-                    }
-                }
-
-                if (!(affectingSystems[system.defensiveType])
-                    || (affectingSystems[system.defensiveType] as number) < mod) { // truthy, checked on the left
-                    affectingSystems[system.defensiveType] = mod;
-                }
-            }
-            /* Chromatic Pulse Driver adaptation - mirrors the server line in BaseShip::getHitChanceMod,
-               including its gate: `gamedata.cpdAdaptation` is absent unless a scan has actually landed, so
-               an ordinary game pays one property read here and never enters the helper. The helper mutates
-               the bucket and hands back what it REALLY removed, which the tooltip shows on its own line. */
-            if (window.gamedata && window.gamedata.cpdAdaptation) {
-                let cpdRemoved = window.cpdApplyShieldAdaptation(affectingSystems, this, shooter);
-                if (outDetail && cpdRemoved) outDetail.shieldAdaptation = cpdRemoved;
-            }
-            let sum = 0;
-            for (let i in affectingSystems) {
-                sum += affectingSystems[i] as number; // i is a key of the map
-            }
-            return sum;
+            return sumHitChangeMod(this, shipSystemsOf, shooter, weapon, launchPos, outDetail);
         }, //getHitChangeMod
 
         //loop through ALL fighters - sample fighter should be enough, but let's loop through all in case of eg. criticals
         //launchPos / outDetail: as getHitChangeMod above.
         getHitChangeModFlight: function getHitChangeModFlight(this: Ship, shooter: Ship, weapon: Weapon, launchPos?: Offset | null, outDetail?: HitChangeDetail | null) {
-            let firingPos = null;
-            if (weapon.ballistic) { //ballistic weapon uses position fron start of turn; direct fire weapons use ship itself rather than any position - important at range 0!
-                firingPos = launchPos || window.shipManager.movement.getPositionAtStartOfTurn(shooter, window.gamedata.turn);
-            }
-
-            let affectingSystems = Array() as unknown as Record<string, number>; // TYPE-ODDITY: an array used as a map keyed by defensiveType
-            for (const fighter of valuesOf(this.systems)) {
-                for (const system of valuesOf(fighter.systems)) {
-
-                    //if (!this.checkIsValidAffectingSystem(system, shipManager.getShipPosition(shooter)))
-                    if (!this.checkIsValidAffectingSystem(system, shooter, firingPos)) //Marcin Sawicki: change to unit itself...
-                        continue;
-
-                    let mod = system.getDefensiveHitChangeMod(this, shooter, weapon);
-                    mod = weapon.shieldInteractionDefense(this, shooter, system, mod);
-
-                    if (mod > 0) {
-                        //Advanced Sensors negate positive (eg. reducing profile) defensive systems' effects operated by less advanced races
-                        if ((this.factionAge < 3) && (window.shipManager.hasSpecialAbility(shooter, "AdvancedSensors"))) {
-                            mod = 0;
-                        }
-                    }
-
-                    if (!(affectingSystems[system.defensiveType])
-                        || (affectingSystems[system.defensiveType] as number) < mod) { // truthy, checked on the left
-                        affectingSystems[system.defensiveType] = mod;
-                    }
-                }
-            }
-            /* Chromatic Pulse Driver adaptation - mirrors the server line in BaseShip::getHitChanceMod,
-               including its gate: `gamedata.cpdAdaptation` is absent unless a scan has actually landed, so
-               an ordinary game pays one property read here and never enters the helper. The helper mutates
-               the bucket and hands back what it REALLY removed, which the tooltip shows on its own line. */
-            if (window.gamedata && window.gamedata.cpdAdaptation) {
-                let cpdRemoved = window.cpdApplyShieldAdaptation(affectingSystems, this, shooter);
-                if (outDetail && cpdRemoved) outDetail.shieldAdaptation = cpdRemoved;
-            }
-            let sum = 0;
-            for (let i in affectingSystems) {
-                sum += affectingSystems[i] as number; // i is a key of the map
-            }
-            return sum;
+            return sumHitChangeMod(this, flightCraftSystems, shooter, weapon, launchPos, outDetail);
         }, //getHitChangeModFlight
 
 

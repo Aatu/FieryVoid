@@ -13,6 +13,13 @@ import { getSystemAt, valuesOf } from './model/accessors';
 import type { Ship } from './model/ship';
 import type { Fighter, ShipSystem } from './model/shipSystem';
 
+// The active-critical test that legacy criticals.js repeats in every method: started by `turn` and
+// not yet ended (turnend 0 means open-ended). The loose `==` is kept from legacy: '0' counts as 0
+// and null as already ended. (Possible later cleanup: `===` once turnend is known to be numeric.)
+function isActiveCritical(crit: CriticalEntry, turn: number): boolean {
+    return (crit.turn <= turn) && ((crit.turnend == 0) || (crit.turnend >= turn));
+}
+
 export function createShipCriticals() {
     return {
 
@@ -35,7 +42,7 @@ export function createShipCriticals() {
         for (const crit of valuesOf(system.criticals)) {
             if (crit.phpclass == name && 
 			  //crit.turn == turn
-			  ( (crit.turn <= turn) && ( (crit.turnend == 0) || (crit.turnend >= turn) ) )
+			  isActiveCritical(crit, turn)
 			) {
                 amount++;
             }
@@ -47,7 +54,7 @@ export function createShipCriticals() {
         for (const crit of valuesOf(system.criticals)) {
             if (crit.phpclass == name && 
 			  //crit.turn == turn
-			  ( (crit.turn <= turn) && ( (crit.turnend == 0) || (crit.turnend >= turn) ) )
+			  isActiveCritical(crit, turn)
 			) {
                 return true;
             }
@@ -68,7 +75,7 @@ export function createShipCriticals() {
 
     getCritical: function getCritical(system: ShipSystem, name: string) {
         for (const crit of valuesOf(system.criticals)) {
-            if ((crit.phpclass == name) && ( (crit.turn <= window.gamedata.turn) && ( (crit.turnend == 0) || (crit.turnend >= window.gamedata.turn) ) ) ) return crit;
+            if ((crit.phpclass == name) && isActiveCritical(crit, window.gamedata.turn)) return crit;
         }
 
         return null;
@@ -78,7 +85,7 @@ export function createShipCriticals() {
 	getAllCriticals: function getAllCriticals(system: ShipSystem, turn: number = window.gamedata.turn) {
 		let critArray: CriticalEntry[] = Array();
         for (const crit of valuesOf(system.criticals)) {
-            if ( (crit.turn <= turn) && ( (crit.turnend == 0) || (crit.turnend >= turn) ) ) {
+            if (isActiveCritical(crit, turn)) {
 				critArray.push(crit);
 			}
         }
@@ -90,7 +97,7 @@ export function createShipCriticals() {
     hasCriticals: function hasCriticals(system: ShipSystem) {
         //return system.criticals.length > 0;
         for (const crit of valuesOf(system.criticals)) {
-            if ( (crit.turn <= window.gamedata.turn) && ( (crit.turnend == 0) || (crit.turnend >= window.gamedata.turn) ) )
+            if (isActiveCritical(crit, window.gamedata.turn))
 			{
                 return true;
             }
@@ -102,7 +109,7 @@ export function createShipCriticals() {
     hasCriticalsIcon: function hasCriticalsIcon(system: ShipSystem) {
         //return system.criticals.length > 0;
         for (const crit of valuesOf(system.criticals)) {
-            if ( (crit.turn <= window.gamedata.turn) && (( (crit.turnend == 0) || (crit.turnend >= window.gamedata.turn) ) as unknown as number) & (!crit.forInfo as unknown as number) ) // TYPE-ODDITY: bitwise & on two booleans (0 or 1)
+            if ((isActiveCritical(crit, window.gamedata.turn) as unknown as number) & (!crit.forInfo as unknown as number)) // TYPE-ODDITY: bitwise & on two booleans (0 or 1); legacy wrote a && (b & c), the same truthiness
 			{
                 return true;
             }
@@ -120,7 +127,7 @@ export function createShipCriticals() {
     hasOnlyCritical: function hasOnlyCritical(system: ShipSystem, name: string, excludeForInfo?: boolean) {
         let found = false;
         for (const crit of valuesOf(system.criticals)) {
-            let active = (crit.turn <= window.gamedata.turn) && ((crit.turnend == 0) || (crit.turnend >= window.gamedata.turn));
+            let active = isActiveCritical(crit, window.gamedata.turn);
             if (!active) continue;
             if (excludeForInfo && crit.forInfo) continue;
             if (crit.phpclass != name) return false;
