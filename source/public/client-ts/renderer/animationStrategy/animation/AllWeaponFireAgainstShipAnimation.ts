@@ -3,8 +3,8 @@
 // shooter and weapon, in resolution order, with a camera pan, log entries, projectiles, explosions,
 // floating destroyed/critical texts and sounds.
 //
-// ⚠️ RANDOMNESS ORDER IS BEHAVIOUR. It re-seeds the shared stream (Math.seedrandom(fire.id)) per
-// fire and again in getShotTargetVariance, and draws from it in between; the port keeps every
+// ⚠️ RANDOMNESS ORDER IS BEHAVIOUR. It re-seeds the shared stream (Math.seedrandom(fire.id)) once per
+// fire (getShotTargetVariance no longer re-seeds: ts-client-fixes), and draws from it in between; the port keeps every
 // Math.random / Math.seedrandom call in the legacy order. Shots are grouped by
 // weapon.constructor.name, so class names matter (see keepNames in vite.client-ts.config.mjs).
 //
@@ -328,7 +328,10 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         let weaponOrigin;
         if (weapon.hasSpecialLaunchHexCalculation) {	//Weapons like proximity laser use a paired launcher weapon to originate the shot from somewhere OTHER than shooter.
             weaponOrigin = coordinateConverter.fromHexToGame(new Offset(firstOf(weapon.fireOrders).x as number, firstOf(weapon.fireOrders).y as number));//First fire order for Prox. laser is hextargeted, use this as origin.
-        } else if (weapon.specialPosNoLauncher && (weapon.fireOrders as Any).targetid != -1) { //BL Launcher - So that Mine comes from hex it lands in. (⚠️ fireOrders is an array: always true - see the plan)
+        } else if (weapon.specialPosNoLauncher && incomingFire.fireOrder.targetid != -1) { //BL Launcher - So that Mine comes from hex it lands in.
+            // ts-client-fixes: the order being animated, as the server's BallisticMineLauncher::getFiringHex (missile.php) -
+            // only the mine's attack (targetid != -1) leaves from the landing hex. Legacy read targetid off the fireOrders ARRAY
+            // (undefined != -1: always true).
             weaponOrigin = coordinateConverter.fromHexToGame(new Offset(firstOf(weapon.fireOrders).x as number, firstOf(weapon.fireOrders).y as number));
         } else if (shipManager.isHiddenUnit(incomingFire.shooter)) {
             //The Dust Zone's unit is parked far off the map; the dust is all round the unit it struck. From the
@@ -693,10 +696,11 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         return window.FireAnimationHelper.getShipPositionAtTime(icon, time, this.movementAnimations);
     }
 
-    // ⚠️ Re-seeds the shared stream with the fire's id on every call (see the note at the top).
+    // ts-client-fixes: draws from the stream buildFireAnimations seeded with the fire's id. Legacy re-seeded it here on every
+    // call, so every shot of a volley got the same scatter (only stretched by shotsFired); a replay of the same fire still
+    // scatters the same way, as the seed is per fire.
     function getShotTargetVariance(target: Point, incomingFire: IncomingFire, shotsFired: number): Point {
-
-        seedrandom(incomingFire.id);
+        void incomingFire; // kept in the signature: every caller passes it
 
         const start = {
             x: target.x + Math.random() * 30 - 15,

@@ -8,7 +8,7 @@
 // weapon class) are read from window at call time.
 //
 // Faithful oddities (see TYPESCRIPT_CLIENT_REFACTOR.md): it cycles weapon.changeFiringMode() until
-// the fired mode is current (mutating the weapon, and looping forever if it never matches), and
+// the fired mode is current (bounded, and the weapon's own mode is restored once the shot is built), and
 // its no-projectile colour is `new THREE.Color((0 / 255, 0 / 255, 0 / 255))` - a comma expression.
 import { coordinateConverter } from '../../../lib/coordinateConverter';
 import { Offset } from '../../../model/hexagon/Offset';
@@ -106,6 +106,9 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
         if (!endPosition || isNaN(endPosition.x) || isNaN(endPosition.y)) return 0;
 
         const modeIteration = fire.fireOrder.firingMode; //change weapons data to reflect mode actually used - DK - 6 Jan 24
+        // ts-client-fixes: the cycle below switches the LIVE weapon into the fired mode so its per-mode data (animation, colour,
+        // explosion size, noProjectile) is read for this shot; it goes back to the mode it was in once the shot is built.
+        const modeBefore = weapon.firingMode;
         if (modeIteration != weapon.firingMode) {
             // ts-client-fixes: bounded by one full cycle of the declared modes, as combatLog's copy of this loop already is.
             // Legacy looped until the mode matched, freezing the replay when it never did (a mode the weapon doesn't declare).
@@ -176,6 +179,11 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
             this.animations.push(explosion);
             duration += 1000;
         }
+
+        // ts-client-fixes: every value the effects need is copied into them above; put the weapon back in its own mode
+        // (same bounded cycle), so replaying the live turn no longer leaves the player's weapon in the fired mode.
+        let restoreGuard = weapon.firingModes ? Object.keys(weapon.firingModes).length : 1;
+        while (modeBefore != weapon.firingMode && restoreGuard-- > 0) weapon.changeFiringMode();
 
         return duration;
     }

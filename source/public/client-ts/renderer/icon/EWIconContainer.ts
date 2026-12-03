@@ -186,12 +186,13 @@ export function createEWIconContainer() {
             const zoom = payload.zoom;
             if (zoom <= 0.5) {
                 this.zoomScale = 2 * zoom;
-                this.ewIcons.forEach(function (this: EWIconContainer, icon: EWIcon) {
-                    icon.sprite.setLineWidth(getOEWLineWidth.call(this, icon.amount));
-                }, this);
             } else {
                 this.zoomScale = 1;
             }
+            // ts-client-fixes: rescaled in both branches - zooming back in past 0.5 left the lines at the zoomed-out width.
+            this.ewIcons.forEach(function (this: EWIconContainer, icon: EWIcon) {
+                icon.sprite.setLineWidth(getOEWLineWidth.call(this, icon.amount));
+            }, this);
         }
     }
 
