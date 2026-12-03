@@ -19,6 +19,9 @@ export function registerMoveTooltipBootstrap(): void {
         window.jQuery(".movement-icon").hover(function() {
             // On hover, display the tooltip with the movement name
             let movementType = window.jQuery(this).data('movement-type');
+            //ts-client-fixes: a mouseenter with no mouseleave before it (the icon hidden under the pointer) left the
+            //old tooltip on screen and stacked a second #movetooltip, of which mouseleave removed only one.
+            window.jQuery("#movetooltip").remove();
             let tooltip = window.jQuery(window.moveTooltipHTML);
     		let iconId = window.jQuery(this).attr("id");
             tooltip.find(".movementType").text(movementType);
