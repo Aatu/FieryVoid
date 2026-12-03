@@ -82,3 +82,86 @@ describe('confirm.js dialogs close only themselves', () => {
         expect(run('patched')).toEqual(ts);
     });
 });
+
+describe('confirm.error closes before its callback runs', () => {
+    const run = (kind: Kind) => {
+        document.body.innerHTML = '';
+        const C = confirmOf(kind);
+        const calls: string[] = [];
+        C.error('Bad', () => { calls.push(`callback, dialogs up: ${$('.confirm').length}`); throw new Error('callback failed'); });
+        let thrown = '';
+        try { $('.confirm .confirmok').trigger('click'); } catch (err) { thrown = (err as Error).message; }
+        return { left: $('.confirm').length, calls, thrown };
+    };
+    it('a throwing callback no longer leaves the error up (raw legacy kept it, its OK re-running the callback)', () => {
+        expect(run('raw')).toEqual({ left: 1, calls: ['callback, dialogs up: 1'], thrown: 'callback failed' });
+        const ts = run('ts');
+        expect(ts).toEqual({ left: 0, calls: ['callback, dialogs up: 0'], thrown: 'callback failed' });
+        expect(run('patched')).toEqual(ts);
+    });
+    it('a callback that does not throw: the same as before, the dialog gone and the callback run once', () => {
+        const ok = (kind: Kind) => {
+            document.body.innerHTML = '';
+            const C = confirmOf(kind);
+            const calls: number[] = [];
+            C.error('Fine', () => calls.push(1));
+            $('.confirm .confirmok').trigger('click');
+            return { left: $('.confirm').length, calls };
+        };
+        expect(ok('raw')).toEqual({ left: 0, calls: [1] });
+        expect(ok('ts')).toEqual(ok('raw'));
+        expect(ok('patched')).toEqual(ok('raw'));
+    });
+});
+
+describe('hangarLaunchNoSplit: a Split row over its limit is trimmed, no runaway recursion', () => {
+    /** One carrier, one bay of 6 default shuttles (Split offered). `subValue` is put in the one split flight's box WITHOUT an
+     * input/change event (so its own clamp does not run); then the Docking Bay section reports a change (refitBayConflicts). */
+    const run = (kind: Kind, subValue: number, held: boolean) => {
+        document.body.innerHTML = '';
+        const gamedata = { isDefaultShuttleEntry: () => true };
+        let C: Any;
+        let refits = 0;
+        const saved = w.gamedata;
+        if (kind === 'ts') { w.gamedata = gamedata; C = createConfirm(); w.confirm = C; }
+        else {
+            $.fx.off = true;
+            C = createLegacyWorld(['client/hangarShared.js', 'client/UI/confirm.js'],
+                { $, jQuery: $, document, innerWidth: window.innerWidth, innerHeight: window.innerHeight, gamedata, shipManager: {} }, kind === 'raw').confirm;
+        }
+        let onChange: Any = null;
+        C.appendLcvLaunchSection = () => ({ commit: noop, hasOverflow: () => false });
+        C.appendBayShipLaunchSection = (_c: Any, _s: Any, opts: Any) => {
+            onChange = opts.onChange;
+            return {
+                selectedBayIds: () => { if (++refits > 300) throw new Error('runaway refit loop'); return held ? { 5: true } : {}; },
+                refit: noop, commit: noop, hasOverflow: () => null
+            };
+        };
+        try {
+            const hangar = { id: 5, name: 'hangar', maxhealth: 12, output: 6, location: 0, hangarUsage: [{ phpclass: 'Shuttle', name: 'Shuttle', flightSize: 6 }] };
+            C.hangarLaunchNoSplit({ id: 1, name: 'Carrier', systems: [hangar] }, [hangar]);
+            $('.confirm .launchSplitChk').trigger('click');
+            const sub = $('.confirm .launchSplitInput');
+            sub.val(String(subValue));
+            refits = 0;
+            let thrown = '';
+            try { onChange(); } catch (err) { thrown = (err as Error).message; }
+            return { thrown, sub: sub.val(), main: $('.confirm .launchSize').first().val(), split: $('.confirm .launchSplitChk').prop('checked') };
+        } finally { if (kind === 'ts') w.gamedata = saved; }
+    };
+    it('sub-inputs above the limit: raw legacy recursed until stopped; now trimmed to the limit', () => {
+        expect(run('raw', 9, false).thrown).toBe('runaway refit loop');
+        const ts = run('ts', 9, false);
+        expect(ts).toEqual({ thrown: '', sub: '6', main: '6', split: true });
+        expect(run('patched', 9, false)).toEqual(ts);
+    });
+    it('within the limit, or the bay held (Split folded away): unchanged', () => {
+        for (const [v, held] of [[4, false], [6, false], [9, true], [3, true]] as const) {
+            const raw = run('raw', v, held);
+            expect(raw.thrown).toBe('');
+            expect(run('ts', v, held)).toEqual(raw);
+            expect(run('patched', v, held)).toEqual(raw);
+        }
+    });
+});

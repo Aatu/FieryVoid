@@ -2351,10 +2351,12 @@ return {
         //$('<div class="message"><span>Name your new '+ship.shipClass+'</span></div>').prependTo(e);
 
 
-        window.$(".confirmok", e).on("click", callback as ClickHandler); // TYPE-ODDITY: undefined when the caller passes none (jQuery then binds nothing)
+        // ts-client-fixes: the dialog closes BEFORE the callback runs, as confirm's OK does (legacy ran the callback first, so a
+        // callback that threw left the error up, its OK re-running the throwing callback)
         window.$(".confirmok", e).on("click", function () {
             e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
+        window.$(".confirmok", e).on("click", callback as ClickHandler); // TYPE-ODDITY: undefined when the caller passes none (jQuery then binds nothing)
         window.$(".confirmcancel", e).remove();
         let a = e.appendTo("body");
         a.fadeIn(250);
@@ -4355,6 +4357,17 @@ return {
                 }
                 if (limit === 0 && rd.splitActive && rd.$splitChk) rd.$splitChk.prop('checked', false).trigger('change');
                 if (rowTotal(rd) > limit) {
+                    // ts-client-fixes: a Split row's total is its sub-inputs' sum (rowTotal), so trim them too, the last flight
+                    // first; clamping only the main input left the row over its limit and updateBudgets / refitBayConflicts
+                    // called each other until the stack ran out
+                    if (rd.splitActive && rd.splitInputs) {
+                        let over = rowTotal(rd) - limit;
+                        for (let j = rd.splitInputs.length - 1; j >= 0 && over > 0; j--) {
+                            const $sub = rd.splitInputs[j] as JQuery<HTMLElement>;
+                            const sv = parseInt(String($sub.val() || 0), 10);
+                            if (sv > 0) { const cut = Math.min(sv, over); $sub.val(sv - cut); over -= cut; }
+                        }
+                    }
                     rd.$input.val(limit);
                     rd.lastVal = limit;
                     clamped = true;
