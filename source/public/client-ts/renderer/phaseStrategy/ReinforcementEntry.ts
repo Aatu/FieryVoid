@@ -948,6 +948,14 @@ export function createReinforcementEntry() {
        ⭐ THE THIRD BUTTON, JUMP MANIFEST (user request 2026-09-02), is how a passenger list is
        changed without withdrawing the doorway it belongs to. See the block that builds it. */
     function manageReinforcements() {
+        /* ONE MENU AT A TIME (ts-client-fixes, user ruling 2026-12-04). The dialog is not modal, so the
+           #iniGui button stays clickable while it is open, and a second press used to stack a second copy
+           of it - only the newest of which refreshMenu() reached, the older one going on showing stale
+           rows. While it is open a press is ignored (it is only brought up to date). "Open" is asked of
+           the DOM, as _menuRefresh does, so every close path - each a bare e.remove(), or another dialog's
+           $(".confirm").remove() - frees it again without being tracked. */
+        if (_menuEl && document.body.contains(_menuEl)) { refreshMenu(); return; }
+
         let candidates = openerCandidates();
         let gates      = gateCandidates();
         let held       = heldExitCandidates();   //Stage H5
@@ -1165,6 +1173,7 @@ export function createReinforcementEntry() {
            InitialPhaseStrategy.onSystemDataChanged) re-renders on the selected row.
            ⚠️ Every close path is a bare e.remove(), so "is it still open" is asked of the DOM rather
            than tracked at each of them. */
+        _menuEl = e[0] as HTMLElement;
         _menuRefresh = function () {
             if (!document.body.contains(e[0] as HTMLElement)) { _menuRefresh = null; return; }
             let checked = window.$("input[name='reinforcementOpener']:checked", e);
@@ -1177,6 +1186,8 @@ export function createReinforcementEntry() {
 
     //The open Manage Reinforcements dialog's re-render, or null. Set by manageReinforcements.
     let _menuRefresh: (() => void) | null = null;
+    //The open Manage Reinforcements dialog's element (stale once it has left the DOM), or null.
+    let _menuEl: HTMLElement | null = null;
 
     function refreshMenu() {
         if (_menuRefresh) _menuRefresh();
