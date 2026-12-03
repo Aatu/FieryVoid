@@ -9,14 +9,14 @@
 off). Deploy Stage 1 to `fieryvoid.eu/game/` before this file or the change is pushed to GitHub.
 
 **Goal:** A submission can only change the submitting player's own units, only through entries that belong to those
-units, and - stage by stage, after a quiet log-only period - only in ways the page itself would allow.
+units, and - stage by stage, each proven against the legal-order corpora before deploy - only in ways the page itself
+would allow.
 
 **Architecture:** Three layers, cheapest and surest first. (A) **Ownership**: every POSTed unit is re-bound to its
 owner in the authoritative gamedata before any `Phase::process` sees it, so the existing `$ship->userid !=
 $gameData->forPlayer` guards stop trusting the POST. (B) **Identity**: every EW / power / fire entry must name the
 unit (and system) it was posted under. (C) **Legality**: per-order rule checks, each behind a static
-`$enforce…` switch that defaults to LOG-ONLY - the rollout `Movement::$enforceThrustValidation` used (now true,
-commit 15d3721a2).
+`$enforce…` switch that defaults to ENFORCED (D4); false turns a check into LOG-ONLY as a fallback.
 
 **Tech Stack:** PHP 8.4 server; node oracles in `tests/ai/` that run the real client JS.
 
@@ -28,8 +28,8 @@ should we add the same kind of validation for EW, power and fireOrders? Does the
 
 | stage | what | switch | status |
 |---|---|---|---|
-| 1 | ownership: rebind POSTed units to their real owner | none - enforced | 🔨 built 2026-12-03, uncommitted; all checks incl. hostile E2E PASS |
-| 2 | identity: entries must name their own unit / system | `OrderGuard::$enforceIdentity` | 📋 planned |
+| 1 | ownership: rebind POSTed units to their real owner | none - enforced | ✅ committed 7bbba86a7 |
+| 2 | identity: entries must name their own unit / system | `OrderGuard::$enforceIdentity` | 🔨 built 2026-12-03 ENFORCED (D4), uncommitted |
 | 3 | EW legality (budget, ELINT types, DIST, duplicates) | `EW::$enforceEwValidation` | 📋 planned |
 | 4 | power legality (boost / offline / overload rights, reactor balance) | `OrderGuard::$enforcePower` | 📋 planned |
 | 5 | fire legality - the EXACT checks (loaded, online, mode, shot count) | `Firing::$enforceFireLegality` | 📋 planned |
@@ -81,9 +81,10 @@ The deciders GENERATE legal orders; they do not judge one handed to them. What c
 - Legal play is never refused: a check that cannot model a unit allows it and logs `unmodelled`.
 - Log line, via `error_log` like the thrust validator: `OrderAudit[<check>][LOG-ONLY|ENFORCED]: game <g> turn <t>
   phase <p> player <u> unit <id>: <reason>`.
-- Each switch is `public static bool`, default **false**; flipped to true only by the user after a deploy cycle with
-  no false positives in the live log (as thrust was). Exceptions, enforced from the start with no switch: Stage 1
-  (ownership) and Stage 8 (fleet cost, D3 - proven against existing fleets before deploy instead).
+- Each switch is `public static bool`, default **true** (D4): the no-false-positive proof comes BEFORE deploy (the
+  stage's harness, the legal-order corpora, self-play, `fvbuild -Check`), not from a live log-only cycle. Setting it
+  false makes the check LOG-ONLY - the fallback if honest play trips it live. No switch at all: Stage 1 (ownership),
+  Stage 8 (fleet cost, D3). Stage 6 (arc/range) stays log-only by design - it has no exact predicate yet.
 - Buying-phase ownership and Movement-phase ownership are already server-side: Stage 1 leaves both phases alone.
 
 ## Decisions (ruled by the user 2026-12-03)
@@ -103,6 +104,10 @@ The deciders GENERATE legal orders; they do not judge one handed to them. What c
   live DB export (`C:\FV_env\db_backups\liveDbTablesForAI\`) must price within its slot's points under the new check,
   and any that do not are explained before the stage ships. The check runs before the first DB write of the
   submission (or relies on the transaction rollback - verify which when the stage is built).
+- **D4 (2026-12-03, after Stage 2 was built) - validators are ENFORCED by default.** *"having the options to switch to
+  log only is fine, but I'd prefer them to be enforced as the default since we're doing substantial testing here before
+  deployment."* Each stage's switch ships `true`; its "Step 5" is no longer a log-only deploy and a later flip, but
+  the pre-deploy proof (harness, legal-order corpora, self-play, `fvbuild -Check`) and then stop and report.
 
 ## Review Focus
 
@@ -158,10 +163,10 @@ creates, per FV habit: the user gives the gameid.
   this turn. The user deletes the game afterwards.
 - [ ] **Step 7:** `scripts/fvbuild.ps1 -Check` (replay corpus unchanged). Stop and report.
 
-### Stage 2: Entry identity (log-only, then enforce)
+### Stage 2: Entry identity (enforced, D4)
 
 **Files:**
-- Modify: `source/server/controller/OrderGuard.php` - add `pinEntries` and `public static $enforceIdentity = false;`
+- Modify: `source/server/controller/OrderGuard.php` - add `pinEntries` and `public static $enforceIdentity = true;`
 - Modify: `OrderGuard::bindOwners` calls `pinEntries` for every unit it bound to `$userid`.
 - Test: `tests/security/orderGuardHarness.php`
 
@@ -177,14 +182,14 @@ creates, per FV habit: the user gives the gameid.
   system's boost row report none; `legalCorpusClean` - every EW/power entry `ordersHarness.php --out` writes and every
   fire order `fireHarness.php --out` writes reports none.
 - [ ] **Step 2:** Run - FAIL. **Step 3:** implement. **Step 4:** run - PASS.
-- [ ] **Step 5:** Deploy log-only; the user watches the live log one patch cycle; flip `$enforceIdentity` when quiet.
+- [x] **Step 5 (D4):** pre-deploy proof - legal-order corpora, self-play with 0 `OrderAudit` lines, `fvbuild -Check`.
   Stop and report.
 
 ### Stage 3: EW legality
 
 **Files:**
 - Modify: `source/server/handlers/EW.php:5` - `validateEW($ship, $gamedata)` (already called with the RELOADED
-  authoritative gamedata at InitialOrdersGamePhase.php:318, before `submitEW`); add `public static $enforceEwValidation = false;`
+  authoritative gamedata at InitialOrdersGamePhase.php:318, before `submitEW`); add `public static $enforceEwValidation = true;`
 - Test: `tests/security/orderGuardHarness.php`
 
 **Interfaces:**
@@ -201,12 +206,12 @@ creates, per FV habit: the user gives the gameid.
   `distNotMultipleOf3`; `ewDuplicateRow`; `mindriderUnmodelled` none + an `unmodelled` log; `legalCorpusClean` over
   `ordersHarness.php` plans at `--level=normal` and `--level=hard` (Hard writes the ELINT rows).
 - [ ] **Step 2-4:** FAIL → implement → PASS.
-- [ ] **Step 5:** Log-only deploy; flip after a quiet cycle. Stop and report.
+- [ ] **Step 5 (D4):** switch ships true; pre-deploy proof (corpora, self-play 0 `OrderAudit`, `fvbuild -Check`). Stop and report.
 
 ### Stage 4: Power legality
 
 **Files:**
-- Modify: `source/server/controller/OrderGuard.php` - `auditPower` and `public static $enforcePower = false;`
+- Modify: `source/server/controller/OrderGuard.php` - `auditPower` and `public static $enforcePower = true;`
 - Modify: `source/server/Phase/InitialOrdersGamePhase.php` - rights check before its two `submitPower` calls (lines 235, 276),
   balance check after the `$gd` reload (line 291); `DeploymentGamePhase.php:104` and `PreFiringGamePhase.php:104` -
   rights check before their `submitPower`.
@@ -222,14 +227,15 @@ creates, per FV habit: the user gives the gameid.
   each one reason; `deficitReported`; `baseUnmodelled`; `legalCorpusClean` over `ordersHarness.php` power plans
   (Hard boosts scanners, engines, shield generators, interceptors, Spark Fields).
 - [ ] **Step 2-4:** FAIL → implement → PASS.
-- [ ] **Step 5:** Log-only deploy; flip after a quiet cycle (enforcing refuses the submission with a message, D1).
+- [ ] **Step 5 (D4):** switch ships true (enforcing refuses the submission with a message, D1); pre-deploy proof
+  (corpora, self-play 0 `OrderAudit`, `fvbuild -Check`). Stop and report.
   Stop and report.
 
 ### Stage 5: Fire legality - the exact checks
 
 **Files:**
 - Modify: `source/server/handlers/firing.php:8` - in `validateFireOrders`, for orders that reach the "valid - leave it
-  attached" line (`$weapon instanceof Weapon`, firing.php:129); add `public static $enforceFireLegality = false;`
+  attached" line (`$weapon instanceof Weapon`, firing.php:129); add `public static $enforceFireLegality = true;`
 
 **Interfaces:**
 - Produces: `Firing::fireProblems(TacGamedata $gd, FireOrder $fire, BaseShip $shooter, Weapon $weapon, array $sameWeaponOrders): array`
@@ -242,7 +248,7 @@ creates, per FV habit: the user gives the gameid.
   `duplicateOrder`, `enemyShooter` each one reason; `splitWeaponNotRejected` (Twin Array 'Split', its legal order
   count); `legalCorpusClean` over `fireHarness.php --rounds=4` plans.
 - [ ] **Step 2-4:** FAIL → implement → PASS.
-- [ ] **Step 5:** Log-only deploy; flip after a quiet cycle. Stop and report.
+- [ ] **Step 5 (D4):** switch ships true; pre-deploy proof (corpora, self-play 0 `OrderAudit`, `fvbuild -Check`). Stop and report.
 
 ### Stage 6: Fire arc and range (log only)
 
