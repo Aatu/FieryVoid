@@ -1038,6 +1038,12 @@ Built bundles are committed to git: `UI.bundle.js`, `game.legacy.bundle.js`, `ga
 - Left `Any`: the dust/nebula/storm drawing internals (`look`, spans, bolts, clusters), `getModeNameForEnemy`'s cast, onEvent's dynamic handler lookup.
 - `Any` in code 4,119 -> 4,032 (-87), BallisticIconContainer.ts 113 -> 26 (word count), `types/` 108 unchanged. Typecheck clean, 5,712 tests pass (reactFighterIcon timed out once under full-suite load again, passes alone), build OK, dist JS byte-identical (one source map). Annotation/cast-only, so no spot-check or browser run. ReplayAnimationStrategy (73) not started: over the 30-minute budget.
 
+### ts-client-fixes 4: confirm.js dialogs close only themselves (2026-12-03, branch ts-client-fixes)
+- The 20 handlers that closed their dialog with `$(".confirm").remove()` (buyDialogShell, showLoadFleet, showSaveFleet, error, confirm, confirmWithOptions, confirmOrSurrender, askForMultipleValues, hyperplasmaIntercept, hangarLaunchNoSplit, shadowFighterBomb) now call `e.remove()` on their own element. Before, they also removed any dialog underneath, and the error or next dialog their own callback had just opened (error, askForMultipleValues and the hangar dialogs run the callback first). Checked first that no handler has its own `e` in scope.
+- legacyFixes: one `count: 22` patch (the 20 handlers, plus 2 commented-out lines).
+- Tests: new fixes.confirm.test.ts (13): 12 button clicks over a bystander dialog (raw legacy removes it; the TS, the patched legacy keep it; the same callbacks run), and an error whose callback opens a second error. Not driven: buyDialogShell, hyperplasmaIntercept, the hangar dialogs, askForMultipleValues' OK (the same one-line change; heavy arguments). Mutation: Surrender back to the global remove: caught.
+- `Any` unchanged (code-only 380). Typecheck clean, 5,793 tests pass (reactFighterIcon excluded), build OK.
+
 ### ts-client-fixes 3: wrong results (2026-12-03, branch ts-client-fixes)
 - power.getBoost / getBoostOnTurn: `boost += Number(power.amount)` (a string amount concatenated: "0" + "1" + "2"); Number() gives legacy's answer for every non-string. (getScannerOutput's own sum, which returns nothing, left alone.)
 - power.setOnline: walks the entries from the end, so removing one offline entry no longer skips the next.

@@ -271,6 +271,13 @@ export const LEGACY_FIXES: LegacyFix[] = [
         find: `damageList += '<li><span class="shiplink victim" data-id="' + ship.id + '" >'`,
         replace: `damageList += '<li><span class="shiplink victim" data-id="' + victim.id + '" >'`
     },
+    {
+        file: 'client/UI/confirm.js',
+        why: 'confirm.js dialogs remove only themselves (removed every .confirm, e.g. the error their own callback had just put up); 20 handlers, 2 commented-out lines',
+        count: 22,
+        find: `$(".confirm").remove();`,
+        replace: `e.remove();`
+    },
 ];
 
 function normalise(file: string): string {

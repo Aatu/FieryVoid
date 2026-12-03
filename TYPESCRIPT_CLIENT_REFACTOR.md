@@ -11,7 +11,7 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 - `HexTargetedWeaponFireAnimation` cycles `weapon.changeFiringMode()` until the fired mode is current: endless if it never is, and it changes the weapon during a replay.
 - `movement.calculateTurndelayAtMove` recurses exponentially in the number of speed changes.
 
-*Always broken, or wrong for players today.* The first five (alert, called shots, StructureSelfRepair, getSelectedShip, customEscalation) fixed in the TS client on ts-client-fixes (fixes.crashes.test.ts); called shots: the parent is looked up on the target, not the shooter. Boosts, setOnline, rolls, removeAnimation and the combat log link fixed too (fixes.results.test.ts); confirm.js still open.
+*Always broken, or wrong for players today.* The first five (alert, called shots, StructureSelfRepair, getSelectedShip, customEscalation) fixed in the TS client on ts-client-fixes (fixes.crashes.test.ts); called shots: the parent is looked up on the target, not the shooter. Boosts, setOnline, rolls, removeAnimation and the combat log link fixed too (fixes.results.test.ts), and confirm.js dialogs (fixes.confirm.test.ts).
 - `HyperplasmaMatrix.doMultipleFireOrders` (plasma.js): a leftover debug `alert("HPM fired")` on every shot.
 - Called shots throw a ReferenceError (undeclared `weapon` / `ship` copied between weapons): Fuser Array (plasma.js), six particle.js weapons (`TwinArray`, `QuadArray`, `HeavyArray`, `QuadParticleBeam`, `ParticleRepeater`, `AdvParticleBlastGun`), and on a subsystem `PointPulsar` (pulse.js) and molecular.js.
 - `StructureSelfRepair.getCurrentMaxRepairPoints` always throws (`this.getRemainingHealth` does not exist).

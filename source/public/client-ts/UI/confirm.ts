@@ -1346,7 +1346,7 @@ return {
             + '</div>');
 
         let cancel = function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         };
         window.$(".confirmcancel", e).on("click", cancel);
         window.$(".buyDialogClose", e).on("click", cancel);
@@ -2267,11 +2267,11 @@ return {
                 includeDamage: showDamage ? window.$(".loadFleetDamage", e).is(":checked") : true,
                 includeCriticals: showCrits ? window.$(".loadFleetCrits", e).is(":checked") : true
             };
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
             callback(choices);
         });
         window.$(".confirmcancel", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
 
         let a = e.appendTo("body");
@@ -2328,7 +2328,7 @@ return {
 
         window.$(".confirmok", e).on("click", callback);
         window.$(".confirmcancel", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
 
         let a = e.appendTo("body");
@@ -2353,7 +2353,7 @@ return {
 
         window.$(".confirmok", e).on("click", callback as ClickHandler); // TYPE-ODDITY: undefined when the caller passes none (jQuery then binds nothing)
         window.$(".confirmok", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
         window.$(".confirmcancel", e).remove();
         let a = e.appendTo("body");
@@ -2370,11 +2370,11 @@ return {
 
         window.$(".ok", e).on("click", callback);
         window.$(".confirmok", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
         window.$(".confirmok", e).on("click", callback);
         window.$(".confirmcancel", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
             if (cancelCallback) cancelCallback();
         });
         window.$(".ok", e).css("left", "45%");
@@ -2406,13 +2406,13 @@ return {
         });
 
         window.$(".confirmokoption", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
         window.$(".confirmokoption", e).on("click", function () {
             callback(true);
         });
         window.$(".confirmcanceloption", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
         window.$(".confirmcanceloption", e).on("click", function () {
             callback(false);
@@ -2428,14 +2428,14 @@ return {
 
         window.$(".ok", e).on("click", callbackCommit);
         window.$(".confirmok", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
         window.$(".confirmok", e).on("click", callbackCommit);
         window.$(".confirmcancel", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
         window.$(".surrender", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
         window.$(".surrender", e).on("click", callbackSurrender);
         window.$(".ok", e).css("left", "45%");
@@ -2737,11 +2737,11 @@ return {
             });
 
             callback(results);
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
 
         window.$(".confirmcancel", e).on("click", function () {
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
 
         let a = e.appendTo("body");
@@ -2863,10 +2863,10 @@ return {
                     left -= d;
                 }
             });
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
             if (dice.length > 0) callback(dice);
         });
-        window.$(".confirmcancel", e).on("click", function () { window.$(".confirm").remove(); });
+        window.$(".confirmcancel", e).on("click", function () { e.remove(); });
 
         e.appendTo("body").fadeIn(250);
         (rows[0] as HpcShotRow).input.trigger("focus").trigger("select"); // the first row is added above (addRow)
@@ -4457,9 +4457,9 @@ return {
             bayLaunchSection.commit();
 
             if (typeof window.refreshFiringHangarTooltips === 'function') window.refreshFiringHangarTooltips();
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
         });
-        window.$(".confirmcancel", e).on("click", function () { window.$(".confirm").remove(); });
+        window.$(".confirmcancel", e).on("click", function () { e.remove(); });
         e.appendTo("body").fadeIn(250);
     },
 
@@ -4637,10 +4637,10 @@ return {
                 });
                 if (sizes.length === 0) { (window.confirm as unknown as ConfirmSelf).warning("Choose at least one fighter to launch."); return; }
             }
-            window.$(".confirm").remove();
+            e.remove(); // ts-client-fixes: this dialog only (legacy removed every .confirm, e.g. the error its own callback had just put up)
             callback({ sizes: sizes });
         });
-        window.$(".confirmcancel", e).on("click", function () { window.$(".confirm").remove(); });
+        window.$(".confirmcancel", e).on("click", function () { e.remove(); });
 
         e.appendTo("body").fadeIn(250);
     },
