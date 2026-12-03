@@ -750,7 +750,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
                         if (parseInt(o.flightId, 10) === ownFlightId) return;   //own queue reclaimable
                         let f = window.gamedata.getShip(o.flightId);
                         if (!f || categoryForFlight(f).toLowerCase().trim() !== cat) return;
-                        used += parseInt(o.count || f.flightSize || 1, 10);
+                        used += parseInt(o.count || 0, 10);   //a count-0 order lands nothing: the server refuses it (HangarOps::canShipReceive, "invalid count")
                     });
                 }
             });
@@ -1042,7 +1042,7 @@ export function publishShipTooltipFireMenuGlobals(target: Window): void {
                         if (parseInt(o.flightId, 10) === ownFlightId) return;
                         let f = window.gamedata.getShip(o.flightId);
                         if (!f || categoryForFlightRecover(f).toLowerCase().trim() !== cat) return;
-                        used += parseInt(o.count || f.flightSize || 1, 10);
+                        used += parseInt(o.count || 0, 10);   //a count-0 order lands nothing: the server refuses it (HangarOps::canShipReceive, "invalid count")
                     });
                 }
             });
