@@ -63,66 +63,38 @@ The port copied legacy behaviour exactly, bugs included, so the comparison tests
 - `LaserEffect` starts a `setInterval` per shot to fade its sound.
 
 ### `ajaxInterface.js` (batch 37)
-- `construcGamedata` mutates live state while building a payload: splices old power and fire orders out of the real systems and calls `doIndividualNotesTransfer`.
-- `getShipsForFaction`/`_sendRequest` share the `submiting` flag with game polling and submits: a faction load's `complete` clears a flag a poll set, and an empty faction sets it false outright.
-- `requestGamedata` writes its debounce timestamp before the overlap check, so a skipped call still uses up the 500 ms window.
-- `pollGamedata`'s fleet-test early return leaves `poll` holding an already-fired timer id, so `startPollingGamedata` (`poll != null`) refuses to restart.
-- `submitSlotAction` treats any success status other than 200 (201, 204) as an error.
-- `ammoArray` is an `Array` filled by `for...in` over `missileArray`: non-numeric keys are silently dropped by `JSON.stringify`.
 - `loadSavedFleet` calls back with `[]` on failure but the whole response on success; `getSavedFleets` passes `response.fleets`. Inconsistent callback contracts.
 - The 300-poll stop is practically unreachable (after 40 polls the delay is 30 minutes).
 - `summariseGroup` reads `battleDamage` bare (unguarded); its callers check first.
 - Dead code: `construcGamedata2`, `startPollingGames`, `lastRequestTimeGames` (written, never read), and the commented-out old `_sendRequest`/`ajaxWithRetry` (lines 262-320).
 
 ### `UI/shipMovement.js`, `ShipMovementCallbacks.js`, `moveLock.js` (batch 38)
-- Gravitic turn: the RIGHT icon is gated on `canGraviticTurn(ship, false)` (the left side's question). Likely a bug; check with the rules owner.
-- Every draw creates a new `Image` whose load handler redraws the canvas whenever it fires: a late image from an earlier draw can paint over a later one.
 - Deployment (phase -1) draws the move icon twice, and `canChangeSpeed` is asked three times per draw.
 - `eventmask` is dead and always throws (`cancelEvent` exists only inside `initMoveUI`). The port keeps the ReferenceError via `legacyBareGlobal`.
-- `drawShipMovementUI` reads `shipX`/`shipY` it never uses; the read throws a TypeError for a ship with no movement rows.
-- An unknown icon state makes the label `undefined`: `.attr(name, undefined)` becomes a getter and the chained `.data(...)` throws.
-- `checkUITimeout`'s 100 ms window is shared by every icon and by the callbacks' evade/pivot/move checks: a click within 100 ms of any other icon click is silently ignored.
 - `rotateleft` passes `right = true` (both files) - reads backwards; `rotateCallback` calls `stopPropagation` twice.
-- `ShipMovementCallbacks` reads the deprecated global `event.which` instead of its handler's own event (undefined outside a real event: throws).
 - `drawShipMovementUI` declares `var icon` four times in one function (one variable in legacy).
 
 ### `UI/fleetList.js` (batch 39)
 - `applyView`'s "No units in this game." message can never show: a fleet block is hidden only under a team filter or On-map-only, so with no filter a fleet is always visible, and with no blocks the message is "No fleet data yet."
-- Mine rows show and sort by the plain combined value, but the header total adds the 100-point premium and the class surcharge and uses only the first mine's combat value: rows and header don't sum. `rawTotalMineCost` is recomputed inside every group's loop (same result each time).
-- `displayFleetLists` throws on the lobby whenever slots exist (no `#logtemplates`); unguarded, presumably never called there.
-- `updateFleetReadiness` calls `displayFleetLists` once per matching slot (a two-slot player refreshes twice).
-- Calling `createFleetList` again appends a duplicate block and binds a second click handler; only `displayFleetLists`' `initialized` guards it.
 - `jQuery(function () { });` at the top of the file is an empty ready handler.
 - `createFleetList` declares `var ship` in its first loop and reassigns it (undeclared) in a later one; the five helpers are page globals only because they are top-level function declarations.
 
 ### `UI/SelectFromShips.js`, `UI/vortexFacing.js`, `UI/gateSignal.js` (batch 40)
-- SelectFromShips: `activateShip` tests `gamedata.gamephase === -1` but `buildActions` tests `== -1`; with a string `'-1'` the deploy actions are built but a row click takes the non-deployment route.
-- SelectFromShips: `buildActions` reads `this.phaseStrategy.selectedShip` unguarded (a null phaseStrategy throws in deployment); phaseStrategy is guarded everywhere else.
 - SelectFromShips: `!parsedSelectedPos` is always false (`new hexagon.Offset` is always truthy).
 - SelectFromShips: `update()` and `addEntryElement()` are no-ops; `this.selectedShip` is stored but never read (the model uses `phaseStrategy.selectedShip`). The constructor is named `HexPicker`, published as `SelectFromShips`.
-- vortexFacing: the 350 ms `swallowDoubleEvent` window is shared by all three buttons, so a turn followed quickly by Ok is swallowed. gateSignal fixed exactly this with a per-control key.
-- Direct calls only: `vortexFacing.turn(step)` with |step| > 6 can leave a negative facing; `gateSignal.setHold(NaN)` stores NaN (both clamps compare false).
 
 ### `UI/ShipTooltip.js`, `UI/shipTooltipMenu.js`, `UI/shipTooltipMovementMenu.js` (batch 41)
 - `ShipTooltipMenu.prototype.isEmpty` always throws: the base `openSCS` button has `condition: null`, `[].concat(null)` is `[null]`, so `null.call` throws. Its filter callback gets no `this` (conditions see `undefined`), and the name is inverted (true when there ARE visible buttons).
-- ShipTooltip: a dock with a `container` but a null `picker` throws in `show()` (`place()` null-checks the picker, the in-sheet path doesn't); `ships = []` throws in `buildModel`.
-- ShipTooltip's constructor tests `ships.length > 1` on the argument, not `this.ships`; a lone non-array ship works only because `undefined > 1` is false.
-- `uncontrolledInEffect`/`edfGroundedInEffect` compare `(crit.turn + 1) === gamedata.turn` strictly: a string crit turn ("3" + 1 = "31") never matches.
 
 ### `UI/infowindow.js` (batch 42)
 - `informPhase` repeats the same `h.html("TURN " + turn + ": " + getPhasename())` for phases 1-5 in five separate ifs; any other phase leaves the previous heading.
-- `informFire` throws when the shooter, target or weapon is missing (no guards).
+- `informFire` has no callers (and would throw on a missing shooter, target or weapon).
 - `model/weapon/dualWeapon.js` and `duoWeapon.js` are entirely commented out (and so are their script tags in game.php): delete both.
 
 ### `UI/shipTooltipInitialOrdersMenu.js`, `UI/shipTooltipFireMenu.js`, `UI/ShipTooltipBallisticsMenu.js` (batch 43)
 - Initial Orders: `targetNotFlight` and `hasCCEW` are never used; `addOEW`/`removeOEW`'s `type = "OEW"` default is unreachable (every caller passes a type).
-- Ballistics: `this.hexagon` is never set, so `getAllBallisticsAgainst(ship, this.hexagon)` always passes undefined; `maxHitchance` is computed and never used; `hitChanceResult.note = ...` throws when `calculateHitChange` returns null (the blocks above it guard null); the range list matches `fireOrder.weaponid`/`shooterid` with `===`, so string ids drop out (minimum becomes null); a shooter with no ship icon and no homing hex throws inside the grouping and the whole INCOMING list fails; launch hexes are recomputed several times per shot; mixes `$` and `jQuery`.
+- Ballistics: `maxHitchance` is computed and never used; launch hexes are recomputed several times per shot; mixes `$` and `jQuery`.
 - Fire helpers, `clampHangarsToCap`: `if (take <= 0) continue` can't fire after the `running >= cap` break, and `if (total <= 0) continue` is dead (only hangars with capacity > 0 are added). The cap helpers are duplicated between the dock and recover closures.
-- Fire helpers: a queued order with count 0 costs a whole flight in the category cap (`o.count || f.flightSize || 1`) but nothing in the custom-fighter cap (`o.count || 0`). For regen flights the recover path checks the caps against living craft but bay capacity against the full roster.
-- `findEligibleFlightsForDocking` ignores `officers.mayRedlineLand` (a redline landing shows when docking from the flight but not when recovering from the carrier), reads the flight's last move twice, and its `rFlightHeading !== null` guard can never be false.
-- `bayFreeBoxesForShips` throws on a null `shipsDocked` entry (HangarShared and `bayLaunchableShips` skip it); `hangarUsedBoxesOnBay(null bay)` and `bayShipOrderFor(null)` throw.
-- `lcvRailLabel` on a non-rail system in a location with 2+ rails returns "LCV Rail <Loc> 0" (indexOf -1).
-- `bayShipClassThisTurn` returns at the first order not for the excluded ship; if its class resolves to '' the bay reads unclaimed even when a later order has a class.
 
 ### Officer pickers, `UI/replayUI.js`, `UI/botPanel.js`, `UI/moveTooltip.js`, `windowevents.js` (batch 44)
 - The five pickers duplicate `position()` / `make()` / `header()` and `INSET` verbatim: one shared popover helper.
