@@ -21,5 +21,23 @@ LaserArray.prototype = Object.create(Weapon.prototype);
 LaserArray.prototype.constructor =  LaserArray;
 `,
         replace: ``
+    },
+    {
+        file: 'client/model/system/baseSystems.js',
+        why: 'ElintScanner.getJealousQuota counted a ship by its FIRST Jealous array only; the server (getJealousElintQuota) counts a ship with any intact one',
+        find: `		var array = ElintScanner.getJealousArray(other);
+		if (array && !shipManager.systems.isDestroyed(other, array)) count++;
+	});
+	return Math.ceil(count / 4);`,
+        replace: `		if (other.flight || !other.systems) return;
+		for (var i in other.systems) {
+			var system = other.systems[i];
+			if (system instanceof ElintScanner && system.isJealousElint() && !shipManager.systems.isDestroyed(other, system)) {
+				count++;
+				return;
+			}
+		}
+	});
+	return Math.ceil(count / 4);`
     }
 ];
