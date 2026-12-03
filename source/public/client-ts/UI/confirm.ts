@@ -4926,7 +4926,7 @@ return {
         if (!carrier) return;
         if (typeof window.findEligibleFlightsForDocking !== 'function') return;
 
-        let eligibleEntries: (Omit<ReturnType<Window['findEligibleFlightsForDocking']>[number], 'combinedFit'> & { combinedFit?: boolean; stale?: boolean })[] = window.findEligibleFlightsForDocking(carrier); // stale: a queued flight no longer in the hex, added below without combinedFit
+        let eligibleEntries: (Omit<ReturnType<Window['findEligibleFlightsForDocking']>[number], 'combinedFit' | 'redlineExcess'> & { combinedFit?: boolean; redlineExcess?: number; stale?: boolean })[] = window.findEligibleFlightsForDocking(carrier); // stale: a queued flight no longer in the hex, added below without combinedFit
 
         // Shared pure helpers (canonical bodies in hangarShared.js). Stage 16:
         // isDockHangar treats a Catapult as a dock-capable hangar that holds
@@ -5216,6 +5216,14 @@ return {
             if ($hangarPick) $hangarPick.on('change', recomputeCapacity);
             container.append(row);
             rowData.push(row);
+            /* OFFICERS_PLAN.md Stage 32: a flight beyond its thrust is offered only for a Redline Pilot's landing (findEligibleFlightsForDocking) -
+               the risk spelt out as in the per-flight Dock dialog, as the server rolls it once firing resolves. A stale row has no excess. */
+            let excess = parseInt(entry.redlineExcess, 10) || 0;
+            if (excess > 0) {
+                window.$('<div class="multi-value-row" style="font-style:italic;padding-bottom:4px;color:#ffb070;"><span>Redline landing of ' + flight.name + ' on ' + carrier.name + ': ' + excess
+                    + ' beyond the flight\'s thrust - a d20 of 1-' + Math.min(excess, 20) + ' crashes the Redline Pilot\'s fighter into it, and the rest break off.</span></div>')
+                    .appendTo(container);
+            }
         });
 
         if (rowData.length === 0) {
