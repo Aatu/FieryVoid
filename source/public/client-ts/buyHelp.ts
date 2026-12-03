@@ -133,7 +133,7 @@ export function createBuyHelp() {
     },
 
     //The row's "?" text, or '' for none.
-    textOf: function textOf(enhID: Any) {
+    textOf: function textOf(enhID: string) {
         let officer = window.officers ? window.officers.get(enhID) : null;
         if (officer) return officer.summary;
         let id = String(enhID).replace(/^SHELL_[HML](?=BSC|FLH|SCT|HVY|LR|ULR)/, 'SHELL_');

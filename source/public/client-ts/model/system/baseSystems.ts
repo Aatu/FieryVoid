@@ -2126,7 +2126,7 @@ export function createBaseSystemsClasses(target: Window) {
            probe's icon and power row agree, and so "No" on any probe cancels the jump for the whole flight.
            One real row per engine, written in the shape shipManager.power.setBoost writes, so each travels to
            the server with the ordinary power submit. A hull-mounted engine has no siblings: no-op. */
-        mirrorFlightBoost(boosted: Any) {
+        mirrorFlightBoost(boosted: boolean) {
         	let flight = this.getOwningUnit();
         	let siblings = this.getFlightSiblingEngines();
         	if (!siblings.length) return;
@@ -2437,7 +2437,7 @@ export function createBaseSystemsClasses(target: Window) {
         }
 
         /* Set the power level of this turn's order (an EDJD only). Returns false when nothing changed. */
-        setAbductionPowerLevel(level: Any) {
+        setAbductionPowerLevel(level: number) {
         	let order = this.getAbductionOrder();
         	if (!order || !this.isExtraDimensional()) return false;
         	let max = this.abductionMaxPower || 1;
@@ -3677,13 +3677,13 @@ export function createBaseSystemsClasses(target: Window) {
         	return null;
         }
 
-        totalOf(allocation: Any) {
+        totalOf(allocation: Record<string, number | string>) {
         	let total = 0;
         	for (let type in allocation) total += parseInt(allocation[type], 10) || 0;
         	return total;
         }
 
-        sameAllocation(a: Any, b: Any) {
+        sameAllocation(a: Record<string, number | string>, b: Record<string, number | string>) {
         	let types = Object.keys(Object.assign({}, a, b));
         	for (let i = 0; i < types.length; i++) {
         		if ((parseInt(a[types[i]!], 10) || 0) !== (parseInt(b[types[i]!], 10) || 0)) return false;

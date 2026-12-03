@@ -40,14 +40,15 @@ return {
     },
 
     //Fire control: a bonus halves rounding DOWN (user ruling D4, revised after game 4545), a penalty doubles, 0 and null (cannot fire) stay.
-    fireControl: function fireControl(fc?: Any) {
+    //Generic so a number in gives a number out and null/undefined pass through (callers rely on both).
+    fireControl: function fireControl<T extends number | null | undefined>(fc: T): T {
         if (fc === null || fc === undefined) return fc;
-        if (fc > 0) return Math.floor(fc / 2);
-        return fc * 2;
+        if (fc > 0) return Math.floor(fc / 2) as T;
+        return fc * 2 as T;
     },
 
     //A fighter's offensive bonus halves rounding DOWN (D4, revised).
-    offensiveBonus: function offensiveBonus(ob: Any) {
+    offensiveBonus: function offensiveBonus(ob: number) {
         if (!(ob > 0)) return ob;
         return Math.floor(ob / 2);
     },
@@ -55,21 +56,21 @@ return {
     /* A flight's offensive bonus as a tooltip SHOWS it (SystemInfo's weapon tooltip, ShipInfo's flight lines): halved in a
        nebula at the point the server halves it - the base, before mine detection is taken off and an Electrician's shunt
        added (Weapon::calculateHitBase, weaponManager.computeOEW). Unchanged in any other game. */
-    showOffensiveBonus: function showOffensiveBonus(ob: Any) {
+    showOffensiveBonus: function showOffensiveBonus(ob: number) {
         return window.nebula.isActive() ? window.nebula.offensiveBonus(ob) : ob;
     },
 
     //⚠️ Only a negative fire control VALUE doubles: a called shot and a Piercing shot do not (user, after game 4545 - built and rolled back).
 
     //Intercept rating, as it is SPENT: 1 less, never below 0.
-    interceptRating: function interceptRating(rating: Any) {
+    interceptRating: function interceptRating(rating: number) {
         return Math.max(0, rating - 1);
     },
 
     /* "Electromagnetic weapons do not function unless mounted on advanced race ships." For the mode given (or
        the weapon's current one): three BSG guided missiles mix EM and non-EM modes. `ship` is the unit the
        weapon is mounted on - for a fighter's weapon, its flight. */
-    isEmDisabled: function isEmDisabled(ship: Ship | null, weapon: Weapon, mode?: Any) {
+    isEmDisabled: function isEmDisabled(ship: Ship | null, weapon: Weapon, mode?: number | null) {
         let weaponClass = weapon.weaponClass;
         if (mode != null && weapon.weaponClassArray && weapon.weaponClassArray[mode] !== undefined) weaponClass = weapon.weaponClassArray[mode];
         if (weaponClass !== 'Electromagnetic') return false;

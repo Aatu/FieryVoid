@@ -125,14 +125,14 @@ return {
 
     //Right-click: every EM shield on the unit, the same way (declare all, or withdraw all).
     declareAll: function declareAll(ship: Ship) {
-        window.emStorm.eachShield(ship, function (shield: Any) { window.emStorm.declare(ship, shield); });
+        window.emStorm.eachShield(ship, function (shield) { window.emStorm.declare(ship, shield); });
     },
 
     withdrawAll: function withdrawAll(ship: Ship) {
-        window.emStorm.eachShield(ship, function (shield: Any) { window.emStorm.withdraw(ship, shield); });
+        window.emStorm.eachShield(ship, function (shield) { window.emStorm.withdraw(ship, shield); });
     },
 
-    eachShield: function eachShield(ship: Ship, fn: Any) {
+    eachShield: function eachShield(ship: Ship, fn: (system: ShipSystem) => void) {
         if (!ship || !ship.systems) return;
         for (const system of valuesOf(ship.systems)) {
             if (window.emStorm.isEMShield(system)) fn(system);

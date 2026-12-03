@@ -7,6 +7,7 @@
 // getCenteredHexagonPoints(). Nothing calls them (debug helpers for drawing hexagon outlines), and
 // debug()/debug2() would throw anyway, assigning to the undeclared `x`/`y` in strict mode. They
 // stay in the legacy file's git history.
+import type { Scene } from 'three';
 import { legacyPrototype } from '../legacyCompat';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -38,7 +39,7 @@ export class webglHexGridRenderer {
         this.hexSize = 128;
     }
 
-    renderHexGrid(scene: Any, minZoom: number, maxZoom: number): void {
+    renderHexGrid(scene: Scene, minZoom: number, maxZoom: number): void {
         const THREE = window.THREE;
         this.minZoom = minZoom;
         this.maxZoom = maxZoom;
@@ -70,7 +71,7 @@ export class webglHexGridRenderer {
 
 legacyPrototype(webglHexGridRenderer, ['renderHexGrid', 'onZoom']);
 
-function drawGameSpace(scene: Any): void {
+function drawGameSpace(scene: Scene): void {
     const gamespace = window.gamedata.gamespace;
 
     if (!gamespace) {

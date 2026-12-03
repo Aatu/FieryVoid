@@ -170,7 +170,7 @@ export function createPulseClasses(target: Window) {
             return fireOrdersArray; // Return all fire orders
         }
 
-        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
+        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid?: number) {
         	let mod = 0;
             //    var fireOrder = this.fireOrders[i];
                 if(target.flight &&  calledid && calledid !== -1){ //Has fireorder against fighter unit, and is a called shot

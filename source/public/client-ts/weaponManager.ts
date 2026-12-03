@@ -2293,7 +2293,7 @@ return {
                     if (weapon instanceof (window as Any).AmmoMissileRackS) {
                         if (weapon.hasOwnProperty('basicFC') && Array.isArray(weapon.basicFC) && weapon.basicFC.length > 0) {
                             let basicFC = weapon.basicFC[window.weaponManager.getFireControlIndex(target)!];
-                            firecontrol -= nebulaActive ? window.nebula.fireControl(basicFC) : basicFC; //the launcher's share, as halved above
+                            firecontrol -= Number(nebulaActive ? window.nebula.fireControl(basicFC) : basicFC); //the launcher's share, as halved above (Number(): a missing entry -> NaN, as legacy)
                         }
                     } else {
                         firecontrol = 0;

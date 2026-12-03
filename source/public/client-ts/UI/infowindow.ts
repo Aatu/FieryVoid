@@ -15,7 +15,7 @@ return {
         window.infowindow.infoElement = window.$("#infowindow");
     },
 
-    informPhase: function informPhase(timeout: number, callback?: Any) {
+    informPhase: function informPhase(timeout: number, callback?: (() => void) | null) {
         // The phase banner reports the live game phase, not the replayed one, and
         // overlaps the ReplayUI, so suppress it entirely during replay.
         if (window.gamedata.replay) {
@@ -64,13 +64,13 @@ return {
         }
     },
 
-    hideInfo: function hideInfo(timeout: Any) {
+    hideInfo: function hideInfo(timeout: number) {
         setTimeout(function () {
             window.infowindow.infoElement.fadeTo(1000, 0).hide();
         }, timeout);
     },
 
-    informFire: function informFire(timeout: Any, fire: FireOrder, firstcallback?: Any, callback?: Any) {
+    informFire: function informFire(timeout: number, fire: FireOrder, firstcallback?: () => void, callback?: () => void) {
         window.infowindow.initInfo();
 
         let e = window.infowindow.infoElement;

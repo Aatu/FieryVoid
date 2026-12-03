@@ -3,6 +3,7 @@
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 import type { ShipBlueprint } from './model/ship';
+import type { EnhancementOption } from './types/enhancements';
 import type { LobbyWindow } from './types/gamedata';
 import { getFighters, getSystemArray } from './model/accessors';
 import type { ShipSystem } from './model/shipSystem';
@@ -70,13 +71,13 @@ export function createLobbyEnhancements() {
 	  numberTaken rather than a count, so the usual "name (n)" would read "Disguised as (31)" -
 	  render the pick instead, which also matches the wording the server writes into the in-game
 	  enhancement tooltip, so the lobby and the game agree.*/
-	describeTaken: function describeTaken(entry: Any) {
+	describeTaken: function describeTaken(entry: EnhancementOption) {
 		let count = entry[2];
 		if (!(count > 0)) return null;
 
 		if (Array.isArray(entry[7])) {
 			let choice = entry[7][count];
-			if (!choice || !choice[0]) return null; //index 0, or out of range = "None" = nothing taken
+			if (typeof choice !== 'object' || !choice[0]) return null; //a plain-number choice has no [0] (legacy read undefined); index 0, or out of range = "None" = nothing taken
 			return entry[1] + ": " + choice[1];
 		}
 
@@ -96,14 +97,14 @@ export function createLobbyEnhancements() {
 	   clampEnhRowsToSize; gamedata.enhancementLines). The Ramming Prow, fitted from the first craft on
 	   (Enhancements::setEnhancementsFighter). */
 	CRAFT_COUNTED: ['RAM_PROW'],
-	isCraftCounted: function isCraftCounted(enhID: Any) {
+	isCraftCounted: function isCraftCounted(enhID: string) {
 		return this.CRAFT_COUNTED.indexOf(enhID) !== -1;
 	},
 
 	/* A flight's ballistic ordnance (its ammunition rows and missile rows) is bought for every craft but those with a Ramming Prow,
 	   whose ballistic weapons cannot be used (user, 2026-11-01) - so it is priced per craft x ordnanceCraft, not x the flight's size.
 	   ⚠️ MIRROR PAIR with Enhancements::ordnanceCraft (PHP), which loads only those craft (and BuyingGamePhase, their racks). */
-	isOrdnance: function isOrdnance(enhID: Any) {
+	isOrdnance: function isOrdnance(enhID: string) {
 		return /^(AMMO_|MINE_)/.test(String(enhID));
 	},
 	prowCount: function prowCount(ship: ShipBlueprint) {
@@ -112,13 +113,13 @@ export function createLobbyEnhancements() {
 		}
 		return 0;
 	},
-	ordnanceCraft: function ordnanceCraft(size: Any, prows: Any) {
+	ordnanceCraft: function ordnanceCraft(size: number | string, prows: number | string) {
 		return Math.max(0, (parseInt(size, 10) || 0) - (parseInt(prows, 10) || 0));
 	},
 
 	/* The Ramming Prow is only for "scenarios where ramming is specifically allowed" - offered when the game's Desperate rules
 	   cover this team (rules.desperate: -1 both teams, else the team's number - the reading weaponManager's ramming warning uses). */
-	ramProwAllowed: function ramProwAllowed(team: Any) {
+	ramProwAllowed: function ramProwAllowed(team: number | string | null) {
 		let desperate = (window.gamedata && window.gamedata.rules) ? window.gamedata.rules.desperate : undefined;
 		if (desperate === undefined || desperate === null) return false;
 		desperate = parseInt(desperate, 10);
@@ -130,7 +131,7 @@ export function createLobbyEnhancements() {
 	/* "5 hexes (91 hexes covered)".
 	   ⚠️ MIRROR PAIR with EnergyDrainingField::describeEdfRadius (PHP) - same wording, same
 	   arithmetic. A centred hex disc of radius r holds 1 + 3r(r+1) hexes. */
-	describeEdfRadius: function describeEdfRadius(radius: Any) {
+	describeEdfRadius: function describeEdfRadius(radius: number | string | undefined) {
 		let r = Math.max(0, parseInt(radius, 10) || 0);
 		let hexes = 1 + (3 * r * (r + 1));
 		return r + ' hex' + (r === 1 ? '' : 'es') + ' (' + hexes + ' hexes covered)';
@@ -169,7 +170,7 @@ export function createLobbyEnhancements() {
 	   the flag is protected and never rides the blueprint. It does not need one: this only
 	   rewrites loadingtime/turnsloaded, which a Nacelle's tooltip does not use as a jump delay,
 	   and the authoritative number in game is derived server-side from $delay. */
-	applyCrewJumpDelay: function applyCrewJumpDelay(ship: ShipBlueprint, levels: Any) {
+	applyCrewJumpDelay: function applyCrewJumpDelay(ship: ShipBlueprint, levels: number) {
 		levels = parseInt(levels, 10) || 0;
 		if (levels === 0) return;
 		let factor = (levels > 0) ? 0.8 : 1.2;
@@ -216,7 +217,7 @@ export function createLobbyEnhancements() {
 	   guard. Ask at the moment of application, never cache the answer - an earlier row can move the
 	   field.
 	   ⚠️ MIRROR PAIR with Enhancements::strongestSystem (PHP). */
-	strongestOf: function strongestOf(systems: Any, field: string, floor?: number) {
+	strongestOf: function strongestOf(systems: ShipSystem[], field: 'output' | 'maxhealth', floor?: number) {
 		let best = null;
 		let bestValue = (floor === undefined) ? -1 : floor;
 		for (let system of systems) {

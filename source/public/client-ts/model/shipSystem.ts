@@ -359,11 +359,11 @@ export function createShipSystemClasses(): ShipSystemClasses {
             let toAdd;
             for (i = 0; i <= 2; i++) {
                 toAdd = fireControl[i];
-                if (fireControl[i] === null) {
+                if (toAdd === null) {
                     toAdd = '-';
                 } else {
                     if (nebulaActive) toAdd = window.nebula.fireControl(toAdd);
-                    toAdd = toAdd * 5; //d20 to d100
+                    toAdd = Number(toAdd) * 5; //d20 to d100 (Number(): a missing entry is undefined -> NaN, as legacy's undefined * 5)
                 }
                 FCtxt = FCtxt + toAdd;
                 if (i < 2) FCtxt = FCtxt + '/';

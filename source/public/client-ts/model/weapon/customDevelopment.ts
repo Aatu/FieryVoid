@@ -138,7 +138,7 @@ export function createCustomDevelopmentClasses(target: Window) {
          * turnsloaded rather than reading a normalload property, since normalload isn't known to
          * be serialized to the client (mirrors how HypergravitonBlaster.js hardcodes its own
          * turnsloaded thresholds rather than reading normalload). */
-        override isCharged(blastersNeeded: Any) {
+        override isCharged(blastersNeeded: number) {
             return this.turnsloaded >= blastersNeeded;
         }
 

@@ -497,7 +497,7 @@ export function createCustomsClasses(target: Window) {
         	return this;
         }
 
-        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid: Any) {
+        override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid?: number) {
         	let mod = 0;
         	//Check fireOrders length and deduct (length -1 *5)
         	let currentShots = this.fireOrders.length; //
