@@ -1205,7 +1205,7 @@ export function createShipManager() {
 
             if (collides) {
                 shipsInHex.push(ship2);
-                if (!arrivingReinforcement) (window.confirm as Any).error("You cannot deploy on terrain.");
+                if (!arrivingReinforcement) (window.confirm as typeof confirm).error("You cannot deploy on terrain.");
                 continue; // Collision found, skip center check for this ship
             }
 
@@ -1215,7 +1215,7 @@ export function createShipManager() {
             if (pos1.equals(pos2)) {
                 if (window.gamedata.isTerrain(ship2.shipSizeClass, ship2.userid)) {
                     shipsInHex.push(ship2);
-                    if (!arrivingReinforcement) (window.confirm as Any).error("You cannot deploy on terrain.");
+                    if (!arrivingReinforcement) (window.confirm as typeof confirm).error("You cannot deploy on terrain.");
                 } else {
                     shipsInHex.push(ship2);
                 }

@@ -76,14 +76,14 @@ export function createSavedFleets() {
 		window.$(".confirm").remove();
 
 		if (!window.savedFleets.canSaveCurrentFleet()) {
-			(window.confirm as Any).fleetNotice("You have no units in this game to save.");
+			(window.confirm as typeof confirm).fleetNotice("You have no units in this game to save.");
 			return;
 		}
 
 		if (window.savedFleets.saveSummary().saveable === 0) {
 			//In the lobby only the SELECTED slot is saved (isSaveableFleetShip), so "nothing to
 			//save" there means that slot is empty, not that anything died.
-			(window.confirm as Any).fleetNotice(window.gamedata.gamephase === -2
+			(window.confirm as typeof confirm).fleetNotice(window.gamedata.gamephase === -2
 				? "The selected slot has no units to save."
 				: "None of your units survive to be saved.");
 			return;
@@ -91,7 +91,7 @@ export function createSavedFleets() {
 
 		//Only a LIVE game can have produced a one-turn critical, so only game.php is asked
 		//about them - in the lobby the question has no answer.
-		(window.confirm as Any).showSaveFleet(window.savedFleets.doSaveCurrentFleet, {
+		(window.confirm as typeof confirm).showSaveFleet(window.savedFleets.doSaveCurrentFleet, {
 			offerTransient: window.gamedata.gamephase !== -2
 		});
 	},
@@ -112,7 +112,7 @@ export function createSavedFleets() {
 			if (window.gamedata && typeof window.gamedata.refreshSavedFleets === 'function') {
 				window.gamedata.refreshSavedFleets();
 			}
-			(window.confirm as Any).fleetNotice("<b>" + fleetname + "</b> saved as fleet <b>#"
+			(window.confirm as typeof confirm).fleetNotice("<b>" + fleetname + "</b> saved as fleet <b>#"
 				+ response.listId + "</b>.<br>Load it from any game lobby with that ID.");
 		}, { includeTransient: includeTransient });
 	},

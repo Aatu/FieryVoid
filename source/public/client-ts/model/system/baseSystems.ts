@@ -14,6 +14,15 @@ import type { DamageEntry, FireOrder, MovementEntry } from '../../types/entries'
 import type { AbductionChain } from '../../types/gamedata';
 import { countOf, getSystemArray, getSystemAt, valueAt, valuesOf } from '../accessors';
 
+/** A mine controller's weapon row (MineController.getMineWeapons): numbered within its display-name group when the ship has several. */
+export interface MineWeaponEntry {
+    id: number;
+    name: string;
+    displayName: string;
+    indexInGroup: number;
+    label: string;
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
@@ -942,7 +951,7 @@ export function createBaseSystemsClasses(target: Window) {
         		this.individualNotesTransfer = "";
         		return;
         	}
-        	let payload: Any = {};
+        	let payload: Record<string, unknown> = {};
         	if (hasLaunch)      payload.launches     = Array.isArray(this.pendingLaunchOrders)      ? this.pendingLaunchOrders      : [];
         	if (hasDock)        payload.docks        = Array.isArray(this.pendingDockOrders)        ? this.pendingDockOrders        : [];
         	if (hasDeployStart) payload.deployStarts = Array.isArray(this.pendingDeployStartOrders) ? this.pendingDeployStartOrders : [];
@@ -1220,29 +1229,29 @@ export function createBaseSystemsClasses(target: Window) {
         	// (a ship queued to launch is listed "(Launching)" and frees its boxes, as a fighter does), and
         	// queued docks and deploy-docks count in. A server-hydrated order carries no box cost, so it is
         	// priced off the ship's unitSize, the same arithmetic as boxesPerCraftOf above.
-        	let shipLines: Any[] = [];
+        	let shipLines: string[] = [];
         	if (this.isDockingBay && typeof window.gamedata !== 'undefined' && window.gamedata.getShip) {
         		let bayShipName = function (id: number) {
         			let s = window.gamedata.getShip(id);
         			return (s && s.name) ? s.name : ('Ship ' + id);
         		};
-        		let bayShipBoxesOf = function (o: Any) {
+        		let bayShipBoxesOf = function (o: BayShipOrder) {
         			if (o && o.boxes != null) return parseInt(o.boxes, 10) || 0;
         			let s = window.gamedata.getShip(o.shipId);
         			return Math.ceil(boxesPerCraftOf({ unitSize: s ? s.unitSize : 1 }));
         		};
-        		let shipsLeaving: Any = {};
-        		(this.pendingBayShipLaunchOrders || []).forEach(function (o: Any) { shipsLeaving[parseInt(o.shipId, 10)] = true; });
-        		(this.shipsDocked || []).forEach(function (e: Any) {
+        		let shipsLeaving: Record<number, boolean> = {};
+        		(this.pendingBayShipLaunchOrders || []).forEach(function (o) { shipsLeaving[parseInt(o.shipId, 10)] = true; });
+        		(this.shipsDocked || []).forEach(function (e) {
         			let leaving = !!shipsLeaving[parseInt(e.shipId, 10)];
         			if (!leaving) totalStored += parseInt(e.boxes || 0, 10);
         			shipLines.push(bayShipName(e.shipId) + ' (' + parseInt(e.boxes || 0, 10) + ' boxes)' + (leaving ? ' (Launching)' : ''));
         		});
-        		(this.pendingBayShipDockOrders || []).forEach(function (o: Any) {
+        		(this.pendingBayShipDockOrders || []).forEach(function (o) {
         			totalStored += bayShipBoxesOf(o);
         			shipLines.push(bayShipName(o.shipId) + ' (Recovering)');
         		});
-        		(this.pendingBayShipDeployStartOrders || []).forEach(function (o: Any) {
+        		(this.pendingBayShipDeployStartOrders || []).forEach(function (o) {
         			totalStored += bayShipBoxesOf(o);
         			shipLines.push(bayShipName(o.shipId) + ' (Deploying)');
         		});
@@ -1468,7 +1477,7 @@ export function createBaseSystemsClasses(target: Window) {
         		}
         	}
 
-        	let lines: Any[] = [];
+        	let lines: string[] = [];
         	for (let k in byClass) {
         		if (byClass[k].count <= 0) continue;     //fully launched-out → suppress, "(Launching)" line below carries the info
         		let suffix = '';
@@ -1484,7 +1493,7 @@ export function createBaseSystemsClasses(target: Window) {
         	for (let lk in launchByClass) {
         		lines.push(launchByClass[lk].count + " x " + launchByClass[lk].name + ' (Launching)');
         	}
-        	for (let sl = 0; sl < shipLines.length; sl++) lines.push(shipLines[sl]);   //Docking Bay ships (3.14)
+        	for (const shipLine of shipLines) lines.push(shipLine);   //Docking Bay ships (3.14)
         	this.data["Stored Craft"] = "<br>" + lines.join("<br>");
         }
     }
@@ -1623,7 +1632,7 @@ export function createBaseSystemsClasses(target: Window) {
         		this.individualNotesTransfer = "";
         		return;
         	}
-        	let payload: Any = {};
+        	let payload: Record<string, unknown> = {};
         	if (hasDock)        payload.lcvDocks        = Array.isArray(this.pendingLcvDockOrders)        ? this.pendingLcvDockOrders        : [];
         	if (hasLaunch)      payload.lcvLaunches     = Array.isArray(this.pendingLcvLaunchOrders)      ? this.pendingLcvLaunchOrders      : [];
         	if (hasDeployStart) payload.lcvDeployStarts = Array.isArray(this.pendingLcvDeployStartOrders) ? this.pendingLcvDeployStartOrders : [];
@@ -2096,19 +2105,19 @@ export function createBaseSystemsClasses(target: Window) {
         	let unit = this.getOwningUnit();
         	if (!unit || !unit.systems) return;
 
-        	let weapons: Any[] = [];
+        	let weapons: ShipSystem[] = [];
         	for (const system of valuesOf(unit.systems)) {
         		if (!system) continue;
         		if (unit.flight) {
-        			for (let j in system.systems) weapons.push((system.systems as Record<string, ShipSystem>)[j]); // a flight's craft
+        			for (const craftSystem of valuesOf(system.systems)) weapons.push(craftSystem); // a flight's craft
         		} else {
         			weapons.push(system);
         		}
         	}
 
-        	for (let w = 0; w < weapons.length; w++) {
-        		let weapon = weapons[w];
-        		if (!weapon || !weapon.weapon || weapon.name === 'jumpEngine') continue;
+        	for (const system of weapons) {
+        		if (!system || !system.weapon || system.name === 'jumpEngine') continue;
+        		let weapon = system as Weapon; // its weapon flag is set
         		if (weapon.isRammingAttack) continue; //a collision, not firing - the server leaves rams alone too
         		if (!legacyBareGlobal('weaponManager').hasFiringOrder(unit, weapon)) continue;
         		legacyBareGlobal('weaponManager').removeFiringOrder(unit, weapon);
@@ -2131,8 +2140,7 @@ export function createBaseSystemsClasses(target: Window) {
         	let siblings = this.getFlightSiblingEngines();
         	if (!siblings.length) return;
 
-        	for (let i = 0; i < siblings.length; i++) {
-        		let sibling = siblings[i];
+        	for (const sibling of siblings) {
         		if (!Array.isArray(sibling.power)) sibling.power = [];
 
         		if (boosted) {
@@ -2156,7 +2164,7 @@ export function createBaseSystemsClasses(target: Window) {
         	let flight = this.getOwningUnit();
         	if (!flight || !flight.flight || !flight.systems) return [];
 
-        	let siblings: Any[] = [];
+        	let siblings: ShipSystem[] = [];
         	for (const craft of valuesOf(flight.systems)) {
         		if (!craft || !craft.systems) continue;
         		if (window.shipManager.systems.isDestroyed(flight, craft)) continue;
@@ -3412,7 +3420,7 @@ export function createBaseSystemsClasses(target: Window) {
         	ship = ship || this.ship;
 
         	let friendlyFire = window.gamedata.rules && window.gamedata.rules.friendlyFire === 1;
-        	let relevantTypes: Any = {};
+        	let relevantTypes: Record<string, boolean> = {};
 
         	//always include types we already allocated or changed this turn (player must keep seeing them)
         	for (let t in this.allocatedAA) {
@@ -3445,7 +3453,7 @@ export function createBaseSystemsClasses(target: Window) {
         		}
         	}
 
-        	let result: Any[] = [];
+        	let result: string[] = [];
         	for (let type in this.availableAA) {
         		if (relevantTypes[type]) result.push(type);
         	}
@@ -3459,8 +3467,8 @@ export function createBaseSystemsClasses(target: Window) {
         	let relevantTypes = this.getRelevantArmorTypes(ship);
         	let savedCurrClass = this.currClass; //don't disturb the displayed selection
         	let toReturn = false;
-        	for (let i = 0; i < relevantTypes.length; i++) {
-        		this.setCurrDmgType(relevantTypes[i]);
+        	for (const relevantType of relevantTypes) {
+        		this.setCurrDmgType(relevantType);
         		if (this.canIncrease()) {
         			toReturn = true;
         			break;
@@ -4237,7 +4245,7 @@ export function createBaseSystemsClasses(target: Window) {
         	let classes = Object.keys(this.availableSpec);
         	let entryName = '';
         	let currType = '';
-        	let usedList: Any[] = [];
+        	let usedList: string[] = [];
         	let ship = this.ship;
 
         	for (let i = 0; i < classes.length; i++) {
@@ -5808,10 +5816,10 @@ export function createBaseSystemsClasses(target: Window) {
         	return false;
         }
 
-        getMineWeapons() {
+        getMineWeapons(): MineWeaponEntry[] {
         	let ship = this.ship;
         	if (!ship || !ship.systems) return [];
-        	let totals: Any = {};
+        	let totals: Record<string, number> = {};
         	for (let i = 0; i < (ship.systems as ShipSystem[]).length; i++) { // a ship's systems array
         		let sys = (ship.systems as ShipSystem[])[i];
         		if (sys instanceof window.Weapon && sys.name !== 'RammingAttack') {
@@ -5819,25 +5827,26 @@ export function createBaseSystemsClasses(target: Window) {
         			totals[d] = (totals[d] || 0) + 1;
         		}
         	}
-        	let counts: Any = {};
-        	let out: Any[] = [];
+        	let counts: Record<string, number> = {};
+        	let out: MineWeaponEntry[] = [];
         	for (let i = 0; i < (ship.systems as ShipSystem[]).length; i++) { // a ship's systems array
         		let sys = (ship.systems as ShipSystem[])[i];
         		if (sys instanceof window.Weapon && sys.name !== 'RammingAttack') {
         			let d = sys.displayName || sys.name;
-        			counts[d] = (counts[d] || 0) + 1;
-        			let label = (totals[d] > 1) ? (d + ' ' + counts[d]) : d;
-        			out.push({ id: sys.id, name: sys.name, displayName: d, indexInGroup: counts[d], label: label });
+        			let indexInGroup = (counts[d] || 0) + 1;
+        			counts[d] = indexInGroup;
+        			let label = ((totals[d] || 0) > 1) ? (d + ' ' + indexInGroup) : d; // totals[d] is set by the loop above
+        			out.push({ id: sys.id, name: sys.name, displayName: d, indexInGroup: indexInGroup, label: label });
         		}
         	}
         	return out;
         }
 
         buildWeaponLabels() {
-        	let labels: Any = {};
+        	let labels: Record<string, string> = {};
         	let weapons = this.getMineWeapons();
-        	for (let i = 0; i < weapons.length; i++) {
-        		labels[weapons[i].id] = weapons[i].label;
+        	for (const weapon of weapons) {
+        		labels[weapon.id] = weapon.label;
         	}
         	return labels;
         }
@@ -5845,14 +5854,15 @@ export function createBaseSystemsClasses(target: Window) {
         getCurrWeaponId() {
         	if (this.currWeaponId != null) {
         		let weapons = this.getMineWeapons();
-        		for (let i = 0; i < weapons.length; i++) {
-        			if (String(weapons[i].id) === String(this.currWeaponId)) return this.currWeaponId;
+        		for (const weapon of weapons) {
+        			if (String(weapon.id) === String(this.currWeaponId)) return this.currWeaponId;
         		}
         		this.currWeaponId = null;
         	}
         	let firstWeapons = this.getMineWeapons();
-        	if (firstWeapons.length === 0) return null;
-        	this.currWeaponId = firstWeapons[0].id;
+        	let firstWeapon = firstWeapons[0];
+        	if (!firstWeapon) return null; // the rows are objects: undefined only when the list is empty
+        	this.currWeaponId = firstWeapon.id;
         	return this.currWeaponId;
         }
 
@@ -5907,9 +5917,9 @@ export function createBaseSystemsClasses(target: Window) {
 
         	if (!isFlat) {
         		//Already nested - but make sure every weapon has an entry.
-        		for (let i = 0; i < weapons.length; i++) {
-        			if (!this.allocatedRanges[weapons[i].id]) {
-        				this.allocatedRanges[weapons[i].id] = { 'Capitals-HCVs': null, 'LCVs-MCVs': null, 'Fighters': null };
+        		for (const weapon of weapons) {
+        			if (!this.allocatedRanges[weapon.id]) {
+        				this.allocatedRanges[weapon.id] = { 'Capitals-HCVs': null, 'LCVs-MCVs': null, 'Fighters': null };
         			}
         		}
         		return;
@@ -5921,9 +5931,9 @@ export function createBaseSystemsClasses(target: Window) {
         		'LCVs-MCVs': (this.allocatedRanges && this.allocatedRanges['LCVs-MCVs'] != null) ? this.allocatedRanges['LCVs-MCVs'] : null,
         		'Fighters': (this.allocatedRanges && this.allocatedRanges['Fighters'] != null) ? this.allocatedRanges['Fighters'] : null
         	};
-        	let nested: Any = {};
-        	for (let i = 0; i < weapons.length; i++) {
-        		nested[weapons[i].id] = {
+        	let nested: Record<number, typeof flatDefaults> = {};
+        	for (const weapon of weapons) {
+        		nested[weapon.id] = {
         			'Capitals-HCVs': flatDefaults['Capitals-HCVs'],
         			'LCVs-MCVs': flatDefaults['LCVs-MCVs'],
         			'Fighters': flatDefaults['Fighters']

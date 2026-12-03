@@ -366,7 +366,7 @@ return {
 				window.mineSweep.pending = {};
 				window.mineSweep.waiters = [];
 				window.mineSweep.hideOverlay();
-				(window.confirm as Any).error(window.mineSweep.escape(reply.error), function () {
+				(window.confirm as typeof confirm).error(window.mineSweep.escape(reply.error), function () {
 					window.location.reload();
 				});
 				return;

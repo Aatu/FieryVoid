@@ -180,6 +180,7 @@ declare global {
         const showLoadFleet: ConfirmDialogs['showLoadFleet'];
         const showShipBuy: ConfirmDialogs['showShipBuy'];
         const showShipEdit: ConfirmDialogs['showShipEdit'];
+        const showSaveFleet: ConfirmDialogs['showSaveFleet'];
     }
 }
 type ConfirmDialogs = ReturnType<typeof import('./UI/confirm').createConfirm>;

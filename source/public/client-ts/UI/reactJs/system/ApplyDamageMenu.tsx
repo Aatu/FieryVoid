@@ -283,8 +283,8 @@ class ApplyDamageMenu extends Component<ApplyDamageMenuProps> {
         }
         this.forceUpdate();
 
-        if (removed.length && window.confirm && typeof (window.confirm as Any).warning === 'function') { // FieryVoid's confirm object, not the DOM's confirm()
-            (window.confirm as Any).warning(window.systemEnhancements.describeRemoved(removed));
+        if (removed.length && window.confirm && typeof (window.confirm as typeof confirm).warning === 'function') { // FieryVoid's confirm object, not the DOM's confirm()
+            (window.confirm as typeof confirm).warning(window.systemEnhancements.describeRemoved(removed));
         }
     }
 
@@ -334,8 +334,8 @@ class ApplyDamageMenu extends Component<ApplyDamageMenuProps> {
             this.settleRefitCost(ship, revertFrom);
             window.systemEnhancements.apply(ship);
             this.forceUpdate();
-            if (window.confirm && typeof (window.confirm as Any).error === 'function') { // FieryVoid's confirm object
-                (window.confirm as Any).error("You cannot afford that enhancement!", function () { });
+            if (window.confirm && typeof (window.confirm as typeof confirm).error === 'function') { // FieryVoid's confirm object
+                (window.confirm as typeof confirm).error("You cannot afford that enhancement!", function () { });
             }
             return;
         }
