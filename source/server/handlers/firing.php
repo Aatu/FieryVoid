@@ -9,6 +9,10 @@ class Firing
        ->rejected and detached, and the rest of the submission carries on (D2). false = LOG-ONLY. */
     public static $enforceFireLegality = true;
 
+    /* ORDER_VALIDATION_PLAN.md Stage 6 switch (arc and range - fireArcRangeNotes). true (the default, D4) = an order at a
+       unit off the weapon's arc or past its raw range is rejected and detached like a Stage 5 failure (D2). false = LOG-ONLY. */
+    public static $enforceFireArcRange = true;
+
     //The order type each phase DECLARES (weaponManager.targetShip): only those are judged - anything else in a POST is
     //an earlier phase's order carried along (the page re-posts every order of the turn it holds).
     const DECLARED_TYPE = array(1 => 'ballistic', 5 => 'prefiring', 3 => 'normal');
@@ -843,7 +847,18 @@ class Firing
     private static function judgeFireLegality($gamedata, $fire, $shooter, Weapon $weapon, $fireOrders)
     {
         $problems = self::fireProblems($gamedata, $fire, $shooter, $weapon, is_array($fireOrders) ? $fireOrders : array());
-        if (empty($problems)) return;
+        //STAGE 6 - arc and range (fireArcRangeNotes): enforced by default, like Stage 5 (D4); its own switch
+        if (empty($problems)) {
+            $notes = self::fireArcRangeNotes($gamedata, $fire, $shooter, $weapon);
+            foreach ($notes as $note) {
+                OrderGuard::log('firearc', self::$enforceFireArcRange, $gamedata, (int)$gamedata->forPlayer, $fire->shooterid, $note);
+            }
+            if (!empty($notes) && self::$enforceFireArcRange) {
+                $fire->rejected = true;
+                self::detachFireOrder($shooter, $fire);
+            }
+            return;
+        }
         foreach ($problems as $problem) {
             OrderGuard::log('fire', self::$enforceFireLegality, $gamedata, (int)$gamedata->forPlayer, $fire->shooterid, $problem);
         }
@@ -940,6 +955,75 @@ class Firing
         }
 
         return $problems;
+    }
+
+    /* ORDER_VALIDATION_PLAN.md STAGE 6 - ARC AND RANGE. The server never asked whether a shot's target was on the
+       weapon's arc or within its range (the to-hit maths prices range, it does not refuse it). Each note is an order the
+       page would not have written - weaponManager.targetShip asks isOnWeaponArc and checkIsInRange first - and
+       judgeFireLegality rejects and detaches it while $enforceFireArcRange is on (the default, D4; false = LOG-ONLY).
+         - arc: AIView::bearsOn, the bot's port of isOnWeaponArc (compass heading turned by the facing, a roll's mirror,
+           every split arc) - proven against the real page by fireOracle.js; a ballistic launch at range 0 bears anywhere;
+         - range: the RAW range of the order's mode (0 = unlimited). The page DIVIDES it for a jammer or stealth, so a note
+           here is a shot the page refuses whatever the target's electronics.
+       Asked only of the orders Stage 5 judges (this phase's declared type, this turn), at a UNIT, and not of a hex-
+       targeted, splitting, activated (autoFireOnly) or specialArcs mode, a ram or a jump engine - their own flows aim
+       them. */
+    public static function fireArcRangeNotes(TacGamedata $gd, $fire, BaseShip $shooter, Weapon $weapon): array
+    {
+        $turn = (int)$gd->turn;
+        $declared = self::DECLARED_TYPE[(int)$gd->phase] ?? null;
+        if ($declared === null || $fire->type !== $declared || (int)$fire->turn !== $turn) return array();
+        if ($weapon->isRammingAttack || $weapon instanceof JumpEngine) return array();
+        $target = $gd->getShipById((int)$fire->targetid);
+        $mode = (int)$fire->firingMode;
+        if ($target === null || !isset($weapon->firingModes[$mode])) return array();
+        if (!empty($weapon->stripForJson()->specialArcs)) return array();
+
+        $original = $weapon->firingMode;
+        $loadedRange = (float)$weapon->range;
+        if ($original != $mode) $weapon->changeFiringMode($mode);
+        try {
+            if (!empty($weapon->autoFireOnly) || $weapon->hextarget || $weapon->canSplitShots) return array();
+            $distance = $shooter->getHexPos()->distanceTo($target->getHexPos());
+            $onArc = ($weapon->ballistic && $distance == 0) || AIView::bearsOn($shooter, $weapon, $target);
+            $range = self::pageRange($weapon, $mode, $original != $mode, $loadedRange, $shooter);
+        } catch (Throwable $e) {
+            return array(); //a unit with no position (not on the board): nothing to judge - allowed (legal play is never refused)
+        } finally {
+            if ($original != $mode) $weapon->changeFiringMode($original);
+        }
+
+        $label = preg_replace('/[^A-Za-z0-9 _-]/', '', substr((string)$weapon->displayName, 0, 40)) . ' (#' . (int)$weapon->id . ')';
+        $notes = array();
+        if (!$onArc) $notes[] = $label . ': target unit ' . (int)$target->id . ' is off its arc';
+        if ($range > 0 && $distance > $range) $notes[] = $label . ': target unit ' . (int)$target->id . ' at ' . round($distance, 2) . ' hexes, range ' . $range;
+        return $notes;
+    }
+
+    /* The LONGEST range the page can hold for $weapon in $mode (0 = unlimited) - never shorter than the page's, so a note
+       is a shot the page refuses. The server can hold less than the page (a live-export sweep, 2026-12-03):
+         - the range as loaded (the payload's), and rangeArray[mode] - what shipSystem.js changeFiringMode takes on a mode
+           switch - though the server holds a lower one (a crit-reduced range the array does not carry);
+         - a missileArray launcher: systems.js computes missileArray[mode].range + rangeMod (a base-mounted B-rack: the
+           server's tripled 60, the page's 20 + 50 = 70);
+         - a mine's weapons: the page ranges them by the mine controller (its rangeSetting ceiling, which the server clamps
+           per weapon for Flexible Targeting; a Proximity Mine's pre-fire potentialTargets, with no range test at all) -
+           not asked (0). */
+    private static function pageRange(Weapon $weapon, int $mode, bool $switched, float $loadedRange, BaseShip $shooter): float
+    {
+        if (!empty($shooter->mine)) return 0.0;
+        $candidates = array((float)$weapon->range); //the server's own, in the order's mode
+        if (!empty($weapon->rangeArray)) { //the page: rangeArray[mode] after a switch (away and back, too)
+            if (isset($weapon->rangeArray[$mode])) $candidates[] = (float)$weapon->rangeArray[$mode];
+            if (!$switched) $candidates[] = $loadedRange; //...or the payload's, never switched
+        } else {
+            $candidates[] = $loadedRange; //no array: a switch leaves the payload's range
+        }
+        if (!empty($weapon->missileArray) && is_array($weapon->missileArray) && isset($weapon->missileArray[$mode]) && is_object($weapon->missileArray[$mode])) {
+            $candidates[] = (float)$weapon->missileArray[$mode]->range + (float)($weapon->rangeMod ?? 0);
+        }
+        foreach ($candidates as $c) if ($c <= 0) return 0.0; //any unlimited reading: the page may hold it
+        return max($candidates);
     }
 
     //On a flight, the craft carrying $weapon (null on a ship)
