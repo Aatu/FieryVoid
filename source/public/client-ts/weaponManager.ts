@@ -2590,17 +2590,18 @@ return {
         //getHitSectionProfilePos($launchPos), the single largest term in the goal. Getting it from
         //the shooter for a homing re-attack is what made the preview disagree.
         let defence = 0;
-        let distance: Any = 0; // a toFixed string once set, compared with numbers below
+        //a NUMBER (rounded to 2 places): a toFixed string concatenated in Antimatter's `distance + 3*crits` (ReducedRangeAntimatter), as the server's never does
+        let distance = 0;
         let sPosTarget: Any = null; // an Offset for ballistics, null for direct fire (TYPE-ODDITY: the null goes on to params typed Offset | undefined)
         let sPosLaunch: Any = null; // the same
         if (weapon.ballistic) {
             sPosLaunch = window.weaponManager.getFiringHex(shooter, weapon, fireOrder);
             sPosTarget = window.shipManager.getShipPosition(target);
             defence = window.weaponManager.getShipDefenceValuePos(sPosLaunch, target);
-            distance = sPosLaunch.distanceTo(sPosTarget).toFixed(2);
+            distance = Number(sPosLaunch.distanceTo(sPosTarget).toFixed(2));
         } else {
             defence = window.weaponManager.getShipDefenceValue(shooter, target);
-            distance = window.mathlib.getDistanceBetweenShipsInHex(shooter, target).toFixed(2);
+            distance = Number(window.mathlib.getDistanceBetweenShipsInHex(shooter, target).toFixed(2));
         }
 
         //called shot at a system with a flat target profile ("targeted as if they were fighters" -
