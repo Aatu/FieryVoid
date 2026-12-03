@@ -77,7 +77,7 @@ export function createLobbyEnhancements() {
 
 		if (Array.isArray(entry[7])) {
 			let choice = entry[7][count];
-			if (typeof choice !== 'object' || !choice[0]) return null; //a plain-number choice has no [0] (legacy read undefined); index 0, or out of range = "None" = nothing taken
+			if (!choice || typeof choice !== 'object' || !choice[0]) return null; //a plain-number choice has no [0] (legacy read undefined); index 0, or out of range = "None" = nothing taken
 			return entry[1] + ": " + choice[1];
 		}
 
