@@ -29,8 +29,8 @@ should we add the same kind of validation for EW, power and fireOrders? Does the
 | stage | what | switch | status |
 |---|---|---|---|
 | 1 | ownership: rebind POSTed units to their real owner | none - enforced | ✅ committed 7bbba86a7 |
-| 2 | identity: entries must name their own unit / system | `OrderGuard::$enforceIdentity` | 🔨 built 2026-12-03 ENFORCED (D4), uncommitted |
-| 3 | EW legality (budget, ELINT types, DIST, duplicates) | `EW::$enforceEwValidation` | 📋 planned |
+| 2 | identity: entries must name their own unit / system | `OrderGuard::$enforceIdentity` | ✅ committed ced8a6a4f |
+| 3 | EW legality (budget, ELINT types, DIST, duplicates) | `EW::$enforceEwValidation` | 🔨 built 2026-12-03 ENFORCED (D4), uncommitted |
 | 4 | power legality (boost / offline / overload rights, reactor balance) | `OrderGuard::$enforcePower` | 📋 planned |
 | 5 | fire legality - the EXACT checks (loaded, online, mode, shot count) | `Firing::$enforceFireLegality` | 📋 planned |
 | 6 | fire arc and range | log only, no switch | 📋 planned |
@@ -202,11 +202,20 @@ creates, per FV habit: the user gives the gameid.
   EW.php:555) may hold points back for `EW::submitLateEw`, which the "≤ budget" rule already allows; the late rows
   are written by `submitLateEw` under its own budget and are out of this check.
 
-- [ ] **Step 1: Failing tests:** `ewWithinBudget` none; `ewOverBudget` one ("over budget n of m"); `soewOnNonElint`;
+- [x] **Step 1: Failing tests:** `ewWithinBudget` none; `ewOverBudget` one ("over budget n of m"); `soewOnNonElint`;
   `distNotMultipleOf3`; `ewDuplicateRow`; `mindriderUnmodelled` none + an `unmodelled` log; `legalCorpusClean` over
   `ordersHarness.php` plans at `--level=normal` and `--level=hard` (Hard writes the ELINT rows).
-- [ ] **Step 2-4:** FAIL → implement → PASS.
-- [ ] **Step 5 (D4):** switch ships true; pre-deploy proof (corpora, self-play 0 `OrderAudit`, `fvbuild -Check`). Stop and report.
+- [x] **Step 2-4:** FAIL → implement → PASS.
+- [x] **Step 5 (D4):** switch ships true; pre-deploy proof (corpora, self-play 0 `OrderAudit`, `fvbuild -Check`). Stop and report.
+
+**As built (2026-12-03), where it differs from the above** - read the code page (ew.js) rather than the plan:
+ConstrainedEW and LCVSensors are MODELLED (ConstrainedEW only changes the DIST step to 4; LCV sensors keep the
+budget), so `mindriderUnmodelled` became `mindriderDistStep4Allowed`/`mindriderDistStep3` and the unmodelled test is a
+Jealous ELINT (`jealousUnmodelled`); the ELINT-only set is six types (+ JAM, Detect Stealth - the page gates both on
+isElint); a "no negative amount" rule was added (a negative row would buy budget for the others). Human-data proof
+beyond the corpora: every live tac_ew row (row rules) and every local one (all rules) - 0 genuine findings; a
+historical load needs three corrections to read a past turn as live Initial Orders did (turn-T damage/crits incl.
+outputMod, `TacGamedata::$currentTurn` for scanner boosts, `$gamedata->turn` for the Hyach Sensor Specialist).
 
 ### Stage 4: Power legality
 
