@@ -1495,3 +1495,8 @@ Decided with the user 2026-11-29. Each is its own piece of work; none blocks the
 - Dropped from the list as moot: the player comparison `===`/`==` mix, `isMyOrTeamOneShip`'s strict `team === 1` and `drawIniGUI`'s `gamephase === -1` (the server data is converted to numbers); `canTargetAlly` returning undefined (every caller reads it as a boolean); `shipNameSpan` treating id 0 as no ship (ship ids start at 1).
 - Kept on the list: `setShipsFromJson` never shrinking (changes what is on the board), `getElintShips` caching, `getFirstEnemyShip` (no callers).
 - Tests: new fixes.gamedata.test.ts (TS vs raw and patched legacy); four legacy patches; each fix mutation-checked. gamedata.commit.compare now runs 60 seeds (was 50): the null-entry fix shifted its random stream and the "derelict" refusal fell below its coverage guard of 3.
+
+## ts-client-fixes 16: phase 3 commit wording
+- The phase 3 confirm said "COMMIT YOUR FIRE ORDERS?" without warnings and "COMMIT YOUR FIRING ORDERS?" with them; both now say FIRE ORDERS (user ruling).
+- Dropped from the list, not bugs (user ruling): a ship with no scanners left out of the Initial Orders "no EW" warning (it cannot assign EW), and the flight ballistic check testing the fighter rather than the weapon (fighter weapons cannot be destroyed, only the fighters).
+- Tests: gamedata.commit.compare's guard checks no confirm says FIRING ORDERS and no longer expects one; one legacy patch; mutation-checked.

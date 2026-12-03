@@ -522,6 +522,12 @@ export const LEGACY_FIXES: LegacyFix[] = [
         why: 'ts-client-fixes 15: shipNameSpan prints the name of a ship object without an id ([object Object])',
         find: `(label || ship || '')`,
         replace: `(label || (ship && typeof ship === 'object' ? ship.name : ship) || '')`
+    },
+    {
+        file: 'client/gamedata.js',
+        why: 'ts-client-fixes 16: the phase 3 confirm with warnings says FIRE ORDERS, as the one without (said FIRING ORDERS)',
+        find: `COMMIT YOUR FIRING ORDERS?`,
+        replace: `COMMIT YOUR FIRE ORDERS?`
     }
 ];
 

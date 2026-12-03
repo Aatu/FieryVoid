@@ -1796,7 +1796,7 @@ return {
                 }
                 //window.confirm.confirm(html + "<br>Are you sure you wish to COMMIT YOUR FIRE ORDERS?", gamedata.doCommit);
                 window.confirm.confirm(
-                    html + '<br><span class="commit-confirm-q">Are you sure you wish to COMMIT YOUR FIRING ORDERS?</span>',
+                    html + '<br><span class="commit-confirm-q">Are you sure you wish to COMMIT YOUR FIRE ORDERS?</span>',
                     window.gamedata.doCommit,
                     function () {
                         window.UI.shipMovement.show(); //To show combat pivot UI again on Cancel

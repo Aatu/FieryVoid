@@ -555,7 +555,8 @@ describe('client/gamedata.js: commit checks, the initiative panel and server dat
         const WARN = ['Please setup the rotation', 'You have not set ranges', 'You have not activated the', 'could not be brought out of hyperspace', 'SELF DESTRUCT',
             'JUMP TO HYPERSPACE', 'JUMP POINTS held', 'REINFORCEMENTS are not riding', 'not assigned any EW', 'ballistic launch', 'AA points', 'BFCP points',
             'unassigned Power reserves', 'LEAVE THE BATTLE', 'EXTENDED TURN', 'can still move', 'pre-fire orders for', 'unused shots', 'any fire orders',
-            'not launched fighters', 'LIGHTNING', 'COMMIT YOUR TURN', 'COMMIT YOUR FIRE ORDERS', 'COMMIT YOUR FIRING ORDERS', 'COMMIT YOUR PRE-FIRE', 'COMMIT YOUR MOVEMENT', 'COMMIT YOUR INITIAL', 'commit your orders', 'clickable'];
+            'not launched fighters', 'LIGHTNING', 'COMMIT YOUR TURN', 'COMMIT YOUR FIRE ORDERS', 'COMMIT YOUR PRE-FIRE', 'COMMIT YOUR MOVEMENT', 'COMMIT YOUR INITIAL', 'commit your orders', 'clickable'];
+        expect(confirms.filter((t) => t.includes('FIRING ORDERS'))).toEqual([]); // ts-client-fixes 16: both phase 3 confirms say FIRE ORDERS
         for (const w of WARN) soft(`confirm: ${w}`, confirms.filter((t) => t.includes(w)).length + (w.startsWith('Please') ? errors.filter((t) => t.includes(w)).length : 0), 3);
         soft('fire: hangar warning alone', confirms.filter((t) => t.includes('not launched fighters') && !t.includes('any fire orders') && !t.includes('unused shots') && !t.includes('LIGHTNING')).length, 3);
         const ERR = ['not selected Specialists', 'must be deployed inside a Hangar', 'insufficient power', 'insufficient Engine Thrust', 'too many active shields', 'Bonus Fire Control',
