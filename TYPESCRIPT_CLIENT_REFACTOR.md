@@ -2,6 +2,30 @@
 
 The port copies legacy behaviour exactly, bugs included, so the comparison tests stay meaningful. Anything that looks wrong goes here instead of being fixed in passing. Fix these AFTER the switch-over, or in BOTH clients at once (the comparison tests would otherwise fail), and add a test that pins the new behaviour.
 
+**Fix first** (chosen 2026-12-03 from the list below; where the fixes land, legacy through `master` then ported or the TS client only, is still open)
+
+*Hangs: the page freezes.*
+- `MissileLauncher.changeFiringMode` (missile.js) ends in `while (true)` with no exit when the current mode is not an index of `missileCount`.
+- `ThirdspaceShieldGenerator.doPreset` (baseSystems.js) loops forever when no shield has the preset's side, the preset is not in the side map, or the pool sits between n and n+2.
+- `SelfRepair.getNextSystem` (baseSystems.js) wraps around forever when `currentlyDisplayedSystem` is at or past the end of `ship.systems`.
+- `HexTargetedWeaponFireAnimation` cycles `weapon.changeFiringMode()` until the fired mode is current: endless if it never is, and it changes the weapon during a replay.
+- `movement.calculateTurndelayAtMove` recurses exponentially in the number of speed changes.
+
+*Always broken, or wrong for players today.*
+- `HyperplasmaMatrix.doMultipleFireOrders` (plasma.js): a leftover debug `alert("HPM fired")` on every shot.
+- Called shots throw a ReferenceError (undeclared `weapon` / `ship` copied between weapons): Fuser Array (plasma.js), six particle.js weapons (`TwinArray`, `QuadArray`, `HeavyArray`, `QuadParticleBeam`, `ParticleRepeater`, `AdvParticleBlastGun`), and on a subsystem `PointPulsar` (pulse.js) and molecular.js.
+- `StructureSelfRepair.getCurrentMaxRepairPoints` always throws (`this.getRemainingHealth` does not exist).
+- `gamedata.getSelectedShip` always throws, so Cancel in the fire phase (`onCancelClicked`) always throws.
+- customEscalation.js calls `mathlib.checkLineOfSight`, which does not exist: its hex-target check always throws.
+- `power.getBoost` / `getBoostOnTurn` concatenate string amounts (`"1" + "2"` = `"12"`), and `countBoostPowerUsed` then loops that many times.
+- `power.setOnline` splices `system.power` while looping over it, so the entry after a removed one is skipped.
+- `movement.doRoll` / `doEmergencyRoll` write `yOffset: lm.xOffset`.
+- `AnimationStrategy.removeAnimation` filters with `animation !== animation` and so removes every animation.
+- confirm.js dialogs close with `$(".confirm").remove()`, which closes every open dialog, not just their own.
+- combatLog.js: the victim's damage row links the shooter (`ship.id`, should be `victim.id`).
+
+*Strings where numbers are meant.* Turns, ids, teams and power amounts sometimes arrive as strings, and the client compares them loosely in one place and strictly in the next: a string turn drops a ship out of one check but not its neighbour (criticals, ew, movement, `getUnusedSpecialists`), team `'1'` never matches `1` (fighterMissions), and boost amounts concatenate (above). Likely root: `DBManager` connects with `mysqli_connect` without `MYSQLI_OPT_INT_AND_FLOAT_NATIVE`, so every integer read straight from a row is a string. Changing that on the server would also change the PHP's own `===` comparisons, so the proposed fix is to convert these fields to numbers once, when the client loads game data (`gamedata.setShipsFromJson` and the ajax replies), with a test per field.
+
 **Likely bugs**
 - `BallisticSprite` image badge: `HexagonTexture.renderHexGrid(..., ctx)` passes a canvas context as the 5th argument, which is the `repeat` flag. So the redraw goes into a throwaway canvas, and the badge background is never redrawn after the image loads. (Found by the type checker.)
 - `Explosion`'s `getCoreColor()` calls `THREE.Color.setRGB(255, 255, 255)`. `setRGB` takes 0–1, so this is a 255× over-bright "white". Probably meant `(1, 1, 1)`, but the look players know comes from the current value, so change it deliberately.
