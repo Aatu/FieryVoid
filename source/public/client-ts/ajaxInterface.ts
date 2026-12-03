@@ -295,8 +295,8 @@ return {
             ...options,
 
             success: function (data: unknown, textStatus: JQuery.Ajax.SuccessTextStatus, xhr: JQuery.jqXHR) {
-                if (options.success) options.success(data, textStatus, xhr);
-                deferred.resolve(data, textStatus, xhr);
+                // ts-client-fixes: try/finally, so a throwing handler still releases the request queue (legacy: every later request waited for good)
+                try { if (options.success) options.success(data, textStatus, xhr); } finally { deferred.resolve(data, textStatus, xhr); }
             },
 
             error: function (xhr: JQuery.jqXHR, textStatus: JQuery.Ajax.ErrorTextStatus, errorThrown: string) {
@@ -323,8 +323,7 @@ return {
                 }
 
                 // Final failure - call error handler and release slot
-                if (options.error) options.error(xhr, textStatus, errorThrown);
-                deferred.reject(xhr, textStatus, errorThrown);
+                try { if (options.error) options.error(xhr, textStatus, errorThrown); } finally { deferred.reject(xhr, textStatus, errorThrown); } // ts-client-fixes: as success
             },
 
             complete: function (xhr: JQuery.jqXHR, status: JQuery.Ajax.TextStatus) {

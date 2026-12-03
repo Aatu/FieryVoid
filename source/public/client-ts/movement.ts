@@ -3435,7 +3435,7 @@ export function createShipMovement() {
         let chargeSnap = window.shipManager.movement.isChargeSnap(ship); //asked before the row is added (Stage 28)
         let requiredThrust: ThrustArray = window.shipManager.movement.calculateRequiredThrust(ship, right);
         if (ship.osat && (!ship.flight)) {
-            requiredThrust = 0 as unknown as ThrustArray; // TYPE-ODDITY: an OSAT turn stores 0, not an array (for...in over it reads nothing)
+            requiredThrust = [] as unknown as ThrustArray; // ts-client-fixes: an OSAT turn needs no thrust; legacy stored 0 (a number), and thrust calculations over the row threw on .slice
         }
 
         let lastMovement = getLastMove(ship);

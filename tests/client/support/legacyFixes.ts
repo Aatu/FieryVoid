@@ -424,6 +424,43 @@ export const LEGACY_FIXES: LegacyFix[] = [
         find: `this.destroyedTexts = {};`,
         replace: `this.destroyedTexts = [];`
     },
+    {
+        file: 'client/ew.js',
+        why: 'buttonDeassignEW: a type string or "" has no entry to take back (it threw on .amount -=)',
+        find: `        if (entry == "CCEW" || entry == "BDEW") {\n            return;\n        }\n`,
+        replace: `        if (entry == "CCEW" || entry == "BDEW") {\n            return;\n        }\n        if (!entry || typeof entry !== 'object') return;\n`,
+        count: 1
+    },
+    {
+        file: 'client/ew.js',
+        why: 'buttonDeassignEW: an entry not in ship.EW gave -1, and splice(-1, 1) removed the last row',
+        find: `            var i = $.inArray(entry, ship.EW);\n            ship.EW.splice(i, 1);`,
+        replace: `            var i = $.inArray(entry, ship.EW);\n            if (i >= 0) ship.EW.splice(i, 1);`
+    },
+    {
+        file: 'client/ew.js',
+        why: 'assignEW: another type string (or "") has no entry to add to (it threw on .amount++)',
+        find: `        } else if (entry.type == "SOEW") {\n            return;\n        } else {\n            entry.amount++;`,
+        replace: `        } else if (entry.type == "SOEW") {\n            return;\n        } else if (!entry || typeof entry !== 'object') {\n            return;\n        } else {\n            entry.amount++;`
+    },
+    {
+        file: 'client/movement.js',
+        why: 'doNormalTurn: an OSAT turn stored requiredThrust 0 (a number), and thrust calculations over the row threw on .slice',
+        find: `requiredThrust = 0;`,
+        replace: `requiredThrust = [];`
+    },
+    {
+        file: 'client/ajaxInterface.js',
+        why: '_doAjaxWithRetry: a throwing success handler never released the request queue',
+        find: `if (options.success) options.success(data, textStatus, xhr);\n                deferred.resolve(data, textStatus, xhr);`,
+        replace: `try { if (options.success) options.success(data, textStatus, xhr); } finally { deferred.resolve(data, textStatus, xhr); }`
+    },
+    {
+        file: 'client/ajaxInterface.js',
+        why: '_doAjaxWithRetry: a throwing error handler never released the request queue',
+        find: `if (options.error) options.error(xhr, textStatus, errorThrown);\n                deferred.reject(xhr, textStatus, errorThrown);`,
+        replace: `try { if (options.error) options.error(xhr, textStatus, errorThrown); } finally { deferred.reject(xhr, textStatus, errorThrown); }`
+    },
 ];
 
 function normalise(file: string): string {

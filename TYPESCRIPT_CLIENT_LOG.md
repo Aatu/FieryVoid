@@ -1470,3 +1470,11 @@ Decided with the user 2026-11-29. Each is its own piece of work; none blocks the
 - `SystemDestroyedEffect.cleanUp` reset its list to an object, so add/render after it threw; now []. Latent (the effect is cleaned once, at its animation's end).
 - Tests: new fixes.renderer.test.ts (TS vs raw and patched legacy, each method on a stub `this`); three legacy patches; each fix mutation-checked.
 - Left for the user: `BallisticIconContainer`'s position match compares a hex (q/r) with game x/y and never matches; making it match would merge markers on one hex (a visible change).
+
+## ts-client-fixes 11: order handling (EW buttons, OSAT turns, ajax queue)
+- ew `buttonDeassignEW`: an entry no longer in `ship.EW` gave index -1, and `splice(-1, 1)` removed the LAST EW row; a type string or "" (a row emptied by an earlier click) threw on `.amount -=`. `assignEW` threw the same way on `.amount++`. Both now leave EW alone in those cases.
+- movement `doNormalTurn`: an OSAT turn stored `requiredThrust` as the number 0, so thrust calculations over the row (`calculateThrustStillReq`) threw; now `[]` (the server takes either).
+- ajaxInterface `_doAjaxWithRetry`: a throwing success or error handler never released the shared request queue, so every later request of the page waited for good; now try/finally (the handler's error still surfaces).
+- Not bugs, off the list: `power.checkBoostValid`'s scanner argument (`getReactorPower` ignores its system argument and finds the reactor itself); the string-vs-number comparisons in `isUncontrolled`, fighterMissions teams, `hasBetterInitive` and `getIniativeOrder` (turn, team, initiative and ids are converted at load, batch 5).
+- Tests: new fixes.orders.test.ts (TS vs raw and patched legacy); six legacy patches; each fix mutation-checked.
+- Open, for the user: `movement.canPivot`'s precedence (`right && isPivoting == "left" || !right && isPivoting == "right" && !ship.agile`) exempts agile ships from the opposite-pivot block on one side only.
