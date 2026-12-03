@@ -60,7 +60,8 @@ function makeRow(R: Rand, id: string): Any[] {
     const count = R.chance(0.03) ? R.pick<Any>(['2', -1, null]) : R.pick([0, 1, 1, 1, 2, 2, 3, 4, 6]);
     const row: Any[] = [id, `${id} name`, count, R.pick([1, 3, 6]), R.int(1, 40), R.int(0, 5)];
     if (id === 'DISGUISE' || R.chance(0.03)) {
-        row.push(0, [['NONE', 'None'], ['A', 'Alpha'], ['B', 'Beta'], R.chance(0.5) ? ['', 'Blank'] : ['C', 'Gamma']]);
+        // the fourth choice also comes as null or a plain number: describeTaken's guard must give null for both, as legacy
+        row.push(0, [['NONE', 'None'], ['A', 'Alpha'], ['B', 'Beta'], R.pick<Any>([['', 'Blank'], ['C', 'Gamma'], ['C', 'Gamma'], null, 7])]);
     }
     return row;
 }
