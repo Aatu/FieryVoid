@@ -32,7 +32,7 @@ session_write_close(); // Prevent session locking for concurrent loads
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
 if (isset($_GET["leave"]) && isset($_GET["gameid"])){
-    Manager::leaveLobbySlot($_SESSION["user"], $_GET["gameid"]);
+    Manager::leaveLobbySlot($_SESSION["user"], (int)$_GET["gameid"]); //⛔ SECURITY (2026-12-03): cast - DBManager::leaveSlot once spliced this into a DELETE
     header('Location: games.php');
     exit;
 }
