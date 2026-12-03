@@ -164,3 +164,36 @@ describe('ajaxInterface.ajaxWithRetry', () => {
         expect(await run(raw)).toEqual(['ajax 1', 'success 1', 'threw handler 1']); // the queue stuck after the first handler threw
     });
 });
+
+// ------------------------------------------------------------------------------------------ canPivot
+
+describe('movement.canPivot', () => {
+    it('an agile ship may start the opposite pivot in both directions (raw legacy: only a right-pivoting one); others as raw legacy', () => {
+        const globals = () => ({
+            gamedata: { turn: 3, gamephase: 2 },
+            shipManager: { isDestroyed: () => false, isAdrift: () => false, systems: { isEngineDestroyed: () => false } }
+        });
+        const { raw, patched, ts } = worlds('client/movement.js', globals);
+        const run = (W: Any, agile: boolean, pivoting: string, right: boolean) => {
+            Object.assign(W.shipManager.movement, {
+                hasJumpedOut: () => false, isRedlineCooling: () => false, extendedTurnForbids: () => false, isManeuverBlockedByAttachment: () => false,
+                isRolling: () => false, hasPivoted: () => ({ left: false, right: false }), hasTurnedIntoPivot: () => false,
+                isPivoting: () => pivoting, getRemainingEngineThrust: () => 10
+            });
+            return W.shipManager.movement.canPivot({ agile, flight: false, osat: false, attached: {}, pivotcost: 1 }, right);
+        };
+        for (const agile of [true, false]) {
+            for (const pivoting of ['no', 'left', 'right']) {
+                for (const right of [true, false]) {
+                    const label = `agile ${agile}, pivoting ${pivoting}, right ${right}`;
+                    const opposite = (right && pivoting === 'left') || (!right && pivoting === 'right');
+                    const got = run(ts, agile, pivoting, right);
+                    expect(got, label).toBe(!opposite || agile);
+                    expect(run(patched, agile, pivoting, right), label).toBe(got);
+                    // raw legacy: an agile ship pivoting LEFT could not start a right pivot
+                    expect(run(raw, agile, pivoting, right), label).toBe(agile && right && pivoting === 'left' ? false : got);
+                }
+            }
+        }
+    });
+});

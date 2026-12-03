@@ -45,7 +45,7 @@ The port copied legacy behaviour exactly, bugs included, so the comparison tests
 - `power`: `unsetBoost` never removes an entry with a negative amount.
 - `power.getAllReactors`' sort comparator never returns 0.
 - `power.countTotalEffectiveEW` throws when no scanner is online; `getReactorPower`/`isPowerless` throw on flights; `getHighestSensorsId` throws if a system lacks `isScanner`.
-- `movement.canPivot`'s `right && isPivoting == "left" || !right && isPivoting == "right" && !ship.agile` exempts agile ships only on one side (precedence). `deleteSpeedChange` looks for a matching speed change but always removes the last row.
+- `movement.deleteSpeedChange` looks for a matching speed change but always removes the last row.
 - `movement.doNormalTurn` for an OSAT writes `assignedThrust[0] = undefined`.
 - `movement.hasNegativeThrust`/`getShipsNegativeThrust` pass each engine to `getRemainingEngineThrust`, which ignores it. `calculateAssignedThrust` assumes a system's index equals its id; `revertAutoThrust` matches ids with `===` ("Thruster not found" for a string id).
 - `movement.getVortexEntryDirection` doesn't normalise the facing; `deploy(ship, null)` stores a null position that later throws.

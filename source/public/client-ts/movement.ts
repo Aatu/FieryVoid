@@ -1446,7 +1446,7 @@ export function createShipMovement() {
         if (hasTurnedIntoPivot && !ship.agile) return false;//New check to see if ship has ended a pivot this turn by turning into it DK 09.24
         if (hasPivoted.right && isPivoting != "right" && right && !ship.agile) return false;
         if (hasPivoted.left && isPivoting != "left" && !right && !ship.agile) return false;
-        if (right && isPivoting == "left" || !right && isPivoting == "right" && !ship.agile) {
+        if ((right && isPivoting == "left" || !right && isPivoting == "right") && !ship.agile) { // ts-client-fixes: agile ships may start the opposite pivot either way (legacy precedence exempted only right-pivoting ones; user ruling 2026-12-03)
             return false;
         }
         //		if (!shipManager.movement.hasJustTurnedIntoPivot(ship)){ //don't look at thrust available for pivot cancelling IF previous maneuver is turn into pivot. No longer needed.

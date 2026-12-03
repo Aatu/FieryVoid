@@ -461,6 +461,12 @@ export const LEGACY_FIXES: LegacyFix[] = [
         find: `if (options.error) options.error(xhr, textStatus, errorThrown);\n                deferred.reject(xhr, textStatus, errorThrown);`,
         replace: `try { if (options.error) options.error(xhr, textStatus, errorThrown); } finally { deferred.reject(xhr, textStatus, errorThrown); }`
     },
+    {
+        file: 'client/movement.js',
+        why: 'canPivot: agile ships may start the opposite pivot in both directions (precedence exempted only one side)',
+        find: `if (right && isPivoting == "left" || !right && isPivoting == "right" && !ship.agile) {`,
+        replace: `if ((right && isPivoting == "left" || !right && isPivoting == "right") && !ship.agile) {`
+    },
 ];
 
 function normalise(file: string): string {
