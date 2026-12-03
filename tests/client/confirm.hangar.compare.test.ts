@@ -180,7 +180,8 @@ function makeFixture(seed: number, roomy = false) {
         const noRecover = R.chance(0.25);
         tables.recover[c.id] = flights.filter(() => !noRecover && R.chance(0.6)).map((f) => ({
             flight: f, hangars: dockHangars(c).filter((h: Any) => R.chance(0.45) && (!(h.isCatapult || h.name === 'catapult') || R.chance(0.2))).map((h: Any) => ({ hangar: h, capacity: R.pick([1, 3, 6, 12]) })),
-            combinedFit: R.chance(0.6)
+            combinedFit: R.chance(0.6),
+            redlineExcess: ([undefined, 0, 3, 25, '2'] as Any[])[(f.id + c.id) % 5] // not drawn from R: keeps every seeded fixture as it was
         }));
         const noPending = R.chance(0.3);
         tables.pending[c.id] = flights.filter(() => !noPending && R.chance(0.5));

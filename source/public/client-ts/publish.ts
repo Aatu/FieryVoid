@@ -273,7 +273,7 @@ declare global {
         hangarBoxesForQueuedCraft: (flightId: number | string | null | undefined, count: number | string | undefined) => number;
         hangarUsedBoxesOnBay: (ship: Ship, sys: ShipSystem, isCat: boolean) => number;
         findEligibleCarriersForDock: (flight: Ship) => { ship: Ship; hangars: HangarCapacity[]; totalCapacity: number; redlineExcess: number }[];
-        findEligibleFlightsForDocking: (carrier: Ship) => { flight: Ship; hangars: HangarCapacity[]; combinedFit: boolean }[];
+        findEligibleFlightsForDocking: (carrier: Ship) => { flight: Ship; hangars: HangarCapacity[]; combinedFit: boolean; redlineExcess: number }[];
         isLCVRailSystem: (sys: ShipSystem) => boolean;
         lcvRailFree: (carrier: Ship, rail: ShipSystem) => boolean;
         lcvRailLaunchable: (carrier: Ship, rail: ShipSystem) => boolean;

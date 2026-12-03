@@ -32,23 +32,25 @@ const hkFlight = (id: number) => ({
 });
 
 /** A carrier declaring 9 Hunter-Killers, one roomy HK bay, and flight 11's queued dock of `count` craft. */
-function fixture(count: Any) {
+interface Redline { flightSpeed: number; bonus: number; mayLand: boolean }
+function fixture(count: Any, redline?: Redline) {
     const carrier = {
         id: 1, name: 'Carrier', team: 1, fighters: { 'Hunter-Killers': 9 },
         systems: [{ id: 50, name: 'hangar', hangarType: 'Hunter-Killers', maxhealth: 30, output: 30, launchedThisTurn: 0, landedThisTurn: 0,
             hangarUsage: [], pendingDockOrders: [{ flightId: 11, count }] }]
     };
     const ships = [carrier, hkFlight(10), hkFlight(11)];
-    const globals = {
+    const globals: Record<string, unknown> = {
         gamedata: { ships, turn: 3, getShip: (id: Any) => ships.find((s) => s.id == id) ?? null, isMyorMyTeamShip: (s: Any) => s.team === 1 },
         shipManager: {
             isDestroyed: () => false,
-            movement: { getLastCommitedMove: () => at, isRolling: () => false, isPivoting: () => 'no', isHalfPhased: () => false },
+            movement: { getLastCommitedMove: (s: Any) => (redline && s.id === 10 ? { ...at, speed: redline.flightSpeed } : at), isRolling: () => false, isPivoting: () => 'no', isHalfPhased: () => false },
             systems: { isDestroyed: () => false },
             criticals: { isCutOffFighter: () => false }
         },
         HangarShared: createHangarShared()
     };
+    if (redline) globals.officers = { redlineThrustBonus: () => redline.bonus, mayRedlineLand: () => redline.mayLand };
     return { ships, globals };
 }
 
@@ -61,16 +63,25 @@ function ask(W: Any, ships: Any[]) {
             .map((e: Any) => [e.hangars.length, e.combinedFit]))
     };
 }
-function answers(count: Any) {
-    const raw = (() => { const { ships, globals } = fixture(count); return ask(createLegacyWorld(FILES, globals, true), ships); })();
-    const patched = (() => { const { ships, globals } = fixture(count); return ask(createLegacyWorld(FILES, globals), ships); })();
-    const { ships, globals } = fixture(count);
+function answers(count: Any, redline?: Redline, q: (W: Any, ships: Any[]) => unknown = ask) {
+    const raw = (() => { const { ships, globals } = fixture(count, redline); return q(createLegacyWorld(FILES, globals, true), ships); })();
+    const patched = (() => { const { ships, globals } = fixture(count, redline); return q(createLegacyWorld(FILES, globals), ships); })();
+    const { ships, globals } = fixture(count, redline);
     for (const k of KEYS) delete w[k];
     Object.assign(w, globals);
     w.ShipTooltipMenu = createShipTooltipMenu();
     w.ShipTooltipFireMenu = createShipTooltipFireMenu(w.ShipTooltipMenu, window);
     publishShipTooltipFireMenuGlobals(window);
-    return { raw, patched, ts: ask(w, ships) };
+    return { raw, patched, ts: q(w, ships) };
+}
+
+/** Flight 10 as the Dock dialog sees the carrier and the Recover dialog sees the flight: redline excess, bays. */
+function askRedline(W: Any, ships: Any[]) {
+    return {
+        dock: outcome(() => W.findEligibleCarriersForDock(ships[1]).map((c: Any) => [c.ship.id, c.redlineExcess])),
+        recover: outcome(() => W.findEligibleFlightsForDocking(ships[0]).filter((e: Any) => e.flight.id === 10)
+            .map((e: Any) => [e.hangars.length, e.redlineExcess]))
+    };
 }
 
 describe('shipTooltipFireMenu custom combat category cap', () => {
@@ -91,5 +102,33 @@ describe('shipTooltipFireMenu custom combat category cap', () => {
         }
         expect(answers(2).ts).toEqual({ dock: outcome(() => [[1, 7]]), recover: outcome(() => [[1, true]]) });
         expect(answers(6).ts).toEqual({ dock: outcome(() => [[1, 3]]), recover: outcome(() => []) });
+    });
+});
+
+describe('findEligibleFlightsForDocking: a Redline Pilot\'s landing (Recover), as findEligibleCarriersForDock and the server', () => {
+    it('beyond the thrust: offered with its excess when he may land (raw legacy never offered it), refused otherwise', () => {
+        //Carrier speed 4, flight speed 10, thrust 4 (+1 afterburners): 1 or 2 beyond.
+        for (const bonus of [0, 1]) {
+            const may = answers(2, { flightSpeed: 10, bonus, mayLand: true }, askRedline);
+            const excess = 2 - bonus;
+            expect(may.ts).toEqual({ dock: outcome(() => [[1, excess]]), recover: outcome(() => [[1, excess]]) });
+            expect(may.patched).toEqual(may.ts);
+            expect(may.raw).toEqual({ dock: outcome(() => [[1, excess]]), recover: outcome(() => []) });
+            const mayNot = answers(2, { flightSpeed: 10, bonus, mayLand: false }, askRedline);
+            expect(mayNot.ts).toEqual({ dock: outcome(() => []), recover: outcome(() => []) });
+            expect(mayNot.patched).toEqual(mayNot.ts);
+            expect(mayNot.raw).toEqual(mayNot.ts);
+        }
+    });
+
+    it('within the thrust: the same flights as raw legacy, with no excess', () => {
+        for (const flightSpeed of [0, 4, 8]) {
+            for (const mayLand of [true, false]) {
+                const r = answers(2, { flightSpeed, bonus: 0, mayLand }, askRedline);
+                expect(r.ts).toEqual({ dock: outcome(() => [[1, 0]]), recover: outcome(() => [[1, 0]]) });
+                expect(r.patched).toEqual(r.ts);
+                expect(r.raw).toEqual({ dock: outcome(() => [[1, 0]]), recover: outcome(() => [[1, undefined]]) });
+            }
+        }
     });
 });
