@@ -96,6 +96,10 @@ return {
     debounceDelayGames: 300,
 
     // Fleet selection
+    // ts-client-fixes: faction loads have their own busy flag. Legacy shared `submiting` with polls and submits: a faction
+    // picked while a poll ran was parked in nextFaction and never sent (the Store said "Loading ships…" for good), and a
+    // faction load refused a Ready / fleet save and cleared a poll's flag on completion.
+    submitingFaction: false,
     currentFaction: null as string | null,
     nextFaction: null as PendingFactionRequest | null,
     lastClickTime: {} as Record<string, number>,
@@ -143,7 +147,7 @@ return {
         }
         this.lastClickTime[factionRequest] = now;
 
-        if (this.submiting) {
+        if (this.submitingFaction) { // ts-client-fixes: own flag (see submitingFaction)
             this.nextFaction = { factionRequest, callback, errorCallback };
             return;
         }
@@ -176,13 +180,13 @@ return {
         // Validate faction before sending request
         if (!factionRequest) {
             console.warn('_sendRequest called with empty faction, ignoring');
-            this.submiting = false;
+            this.submitingFaction = false;
             return;
         }
 
         this.currentFaction = factionRequest;
         this.nextFaction = null;
-        this.submiting = true;
+        this.submitingFaction = true;
 
         // Cache-bust per faction: append the static JSON file's version (mtime,
         // emitted into window.factionVersions by gamelobby.php) to the URL. A new
@@ -253,7 +257,7 @@ return {
 
             complete: () => {
                 this.currentFaction = null;
-                this.submiting = false;
+                this.submitingFaction = false;
 
                 if (this.nextFaction) {
                     const { factionRequest: nextF, callback: nextCb, errorCallback: nextErr } = this.nextFaction;

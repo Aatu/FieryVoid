@@ -18,7 +18,9 @@ import { ajaxUrls, entries, runBoth, stepOutcomes } from './support/ajaxScenario
 type Any = any;
 
 const HTML = ['<div id="global-blocking-overlay" style="display:none"></div>', ''];
-const SEEDS = Array.from({ length: 14 }, (_, i) => i + 101);
+// 16 seeds (was 14): with faction loads on their own flag (ts-client-fixes) the seeded paths moved and 14 reached the
+// tab-shown request only twice.
+const SEEDS = Array.from({ length: 16 }, (_, i) => i + 101);
 
 describe('ajaxInterface polling and retries: legacy vs TS', () => {
     const all: Any[] = [];
