@@ -961,9 +961,9 @@ export function createPlasmaClasses(target: Window) {
     }
     legacyPrototype(HyperplasmaStream, ['constructor']);
 
-    class FuserArray extends target.Weapon {
+    class FuserArray extends Plasma {
         constructor(json: WeaponData, ship: Ship) {
-            super(json, ship); // legacy calls Plasma here (same constructor, classParents.test.ts)
+            super(json, ship); // ts-client-fixes: Plasma (legacy called one parent and inherited another)
         }
 
         override initializationUpdate() {

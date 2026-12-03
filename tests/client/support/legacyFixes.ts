@@ -308,6 +308,73 @@ export const LEGACY_FIXES: LegacyFix[] = [
         })();
 `
     },
+    // ---------------------------------------------------------------------------------------------- weapon parents
+    {
+        file: "client/model/weapon/customDevelopment.js",
+        why: "PlasmaArray: calls and inherits Plasma (called Plasma, inherited Laser)",
+        find: "var PlasmaArray = function PlasmaArray(json, ship) {\n    Plasma.call(this, json, ship);\n};\nPlasmaArray.prototype = Object.create(Laser.prototype);",
+        replace: "var PlasmaArray = function PlasmaArray(json, ship) {\n    Plasma.call(this, json, ship);\n};\nPlasmaArray.prototype = Object.create(Plasma.prototype);",
+    },
+    {
+        file: "client/model/weapon/customDevelopment.js",
+        why: "PlasmaBolt: calls and inherits Plasma (called Plasma, inherited Laser)",
+        find: "var PlasmaBolt = function PlasmaBolt(json, ship) {\n    Plasma.call(this, json, ship);\n};\nPlasmaBolt.prototype = Object.create(Laser.prototype);",
+        replace: "var PlasmaBolt = function PlasmaBolt(json, ship) {\n    Plasma.call(this, json, ship);\n};\nPlasmaBolt.prototype = Object.create(Plasma.prototype);",
+    },
+    {
+        file: "client/model/weapon/customDevelopment.js",
+        why: "FusionBomb: calls and inherits Torpedo (called Torpedo, inherited Weapon)",
+        find: "var FusionBomb = function  FusionBomb(json, ship) {\n    Torpedo.call(this, json, ship);\n};\nFusionBomb.prototype = Object.create(Weapon.prototype);",
+        replace: "var FusionBomb = function  FusionBomb(json, ship) {\n    Torpedo.call(this, json, ship);\n};\nFusionBomb.prototype = Object.create(Torpedo.prototype);",
+    },
+    {
+        file: "client/model/weapon/customDevelopment.js",
+        why: "SeekerTorp: calls and inherits Torpedo (called Torpedo, inherited Weapon)",
+        find: "var SeekerTorp = function  SeekerTorp(json, ship) {\n    Torpedo.call(this, json, ship);\n};\nSeekerTorp.prototype = Object.create(Weapon.prototype);",
+        replace: "var SeekerTorp = function  SeekerTorp(json, ship) {\n    Torpedo.call(this, json, ship);\n};\nSeekerTorp.prototype = Object.create(Torpedo.prototype);",
+    },
+    {
+        file: "client/model/weapon/customDevelopment.js",
+        why: "HvySeekerTorp: calls and inherits Torpedo (called Torpedo, inherited Weapon)",
+        find: "var HvySeekerTorp = function  HvySeekerTorp(json, ship) {\n    Torpedo.call(this, json, ship);\n};\nHvySeekerTorp.prototype = Object.create(Weapon.prototype);",
+        replace: "var HvySeekerTorp = function  HvySeekerTorp(json, ship) {\n    Torpedo.call(this, json, ship);\n};\nHvySeekerTorp.prototype = Object.create(Torpedo.prototype);",
+    },
+    {
+        file: "client/model/weapon/customDevelopment.js",
+        why: "LaserCannonLance: calls and inherits Laser (called Laser, inherited Weapon)",
+        find: "var LaserCannonLance = function  LaserCannonLance(json, ship) {\n    Laser.call(this, json, ship);\n};\nLaserCannonLance.prototype = Object.create(Weapon.prototype);",
+        replace: "var LaserCannonLance = function  LaserCannonLance(json, ship) {\n    Laser.call(this, json, ship);\n};\nLaserCannonLance.prototype = Object.create(Laser.prototype);",
+    },
+    {
+        file: "client/model/weapon/customNexus.js",
+        why: "NexusParticleBolter: calls and inherits Particle (called Particle, inherited Weapon)",
+        find: "var NexusParticleBolter = function NexusParticleBolter(json, ship) {\n    Particle.call(this, json, ship);\n};\nNexusParticleBolter.prototype = Object.create(Weapon.prototype);",
+        replace: "var NexusParticleBolter = function NexusParticleBolter(json, ship) {\n    Particle.call(this, json, ship);\n};\nNexusParticleBolter.prototype = Object.create(Particle.prototype);",
+    },
+    {
+        file: "client/model/weapon/customNexus.js",
+        why: "NexusLtEnhPlasmaFtr: calls and inherits Plasma (called Plasma, inherited Weapon)",
+        find: "var NexusLtEnhPlasmaFtr = function  NexusLtEnhPlasmaFtr(json, ship) {\n    Plasma.call(this, json, ship);\n};\nNexusLtEnhPlasmaFtr.prototype = Object.create(Weapon.prototype);",
+        replace: "var NexusLtEnhPlasmaFtr = function  NexusLtEnhPlasmaFtr(json, ship) {\n    Plasma.call(this, json, ship);\n};\nNexusLtEnhPlasmaFtr.prototype = Object.create(Plasma.prototype);",
+    },
+    {
+        file: "client/model/weapon/customNexus.js",
+        why: "NexusSmallXrayLaser: calls and inherits Laser (called Plasma, inherited Weapon)",
+        find: "var NexusSmallXrayLaser = function  NexusSmallXrayLaser(json, ship) {\n    Plasma.call(this, json, ship);\n};\nNexusSmallXrayLaser.prototype = Object.create(Weapon.prototype);",
+        replace: "var NexusSmallXrayLaser = function  NexusSmallXrayLaser(json, ship) {\n    Laser.call(this, json, ship);\n};\nNexusSmallXrayLaser.prototype = Object.create(Laser.prototype);",
+    },
+    {
+        file: "client/model/weapon/plasma.js",
+        why: "FuserArray: calls and inherits Plasma (called Plasma, inherited Weapon)",
+        find: "var FuserArray = function FuserArray(json, ship) {\r\n    Plasma.call(this, json, ship);\r\n};\r\nFuserArray.prototype = Object.create(Weapon.prototype);",
+        replace: "var FuserArray = function FuserArray(json, ship) {\r\n    Plasma.call(this, json, ship);\r\n};\r\nFuserArray.prototype = Object.create(Plasma.prototype);",
+    },
+    {
+        file: "client/model/weapon/pulse.js",
+        why: "PairedLightBoltCannon: calls and inherits Particle (called Pulse, inherited Particle)",
+        find: "var PairedLightBoltCannon = function PairedLightBoltCannon(json, ship) {\n    Pulse.call(this, json, ship);\n};\nPairedLightBoltCannon.prototype = Object.create(Particle.prototype);",
+        replace: "var PairedLightBoltCannon = function PairedLightBoltCannon(json, ship) {\n    Particle.call(this, json, ship);\n};\nPairedLightBoltCannon.prototype = Object.create(Particle.prototype);",
+    },
 ];
 
 function normalise(file: string): string {

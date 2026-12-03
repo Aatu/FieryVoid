@@ -87,9 +87,9 @@ export function createCustomNexusClasses(target: Window) {
     }
     legacyPrototype(NexusLightProjectorArray, ['constructor']);
 
-    class NexusParticleBolter extends target.Weapon {
+    class NexusParticleBolter extends target.Particle {
         constructor(json: WeaponData, ship: Ship) {
-            super(json, ship); // legacy calls Particle here (same constructor, classParents.test.ts)
+            super(json, ship); // ts-client-fixes: Particle (legacy called one parent and inherited another)
         }
     }
     legacyPrototype(NexusParticleBolter, ['constructor']);
@@ -1131,16 +1131,16 @@ export function createCustomNexusClasses(target: Window) {
     }
     legacyPrototype(NexusWaterCaster, ['constructor']);
 
-    class NexusLtEnhPlasmaFtr extends target.Weapon {
+    class NexusLtEnhPlasmaFtr extends target.Plasma {
         constructor(json: WeaponData, ship: Ship) {
-            super(json, ship); // legacy calls Plasma here (same constructor, classParents.test.ts)
+            super(json, ship); // ts-client-fixes: Plasma (legacy called one parent and inherited another)
         }
     }
     legacyPrototype(NexusLtEnhPlasmaFtr, ['constructor']);
 
-    class NexusSmallXrayLaser extends target.Weapon {
+    class NexusSmallXrayLaser extends target.Laser {
         constructor(json: WeaponData, ship: Ship) {
-            super(json, ship); // legacy calls Plasma here (same constructor, classParents.test.ts)
+            super(json, ship); // ts-client-fixes: Laser (legacy called one parent and inherited another)
         }
     }
     legacyPrototype(NexusSmallXrayLaser, ['constructor']);

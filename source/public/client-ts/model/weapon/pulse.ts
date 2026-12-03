@@ -4,9 +4,9 @@
 // Converted by scripts/ts-port/flat.py + fix.py + loadtime.py (TYPESCRIPT_CLIENT_LOG.md, batch 21): the legacy top level
 // is the factory body. Then made ES classes by scripts/ts-port/classify.py (classes pilot B, 2026-12-02): constructors
 // in the classes, methods kept enumerable in legacy order (legacyPrototype), statics assigned after the class (field
-// rules: `declare` only, no initialisers). Pulse and PairedLightBoltCannon followed in classes batch 13; legacy
-// PairedLightBoltCannon calls Pulse but inherits Particle, so the class extends Particle (both constructors only call
-// Weapon; tests/client/classParents.test.ts). Base classes are read from the loader target while
+// rules: `declare` only, no initialisers). Pulse and PairedLightBoltCannon followed in classes batch 13.
+// PairedLightBoltCannon extends Particle (ts-client-fixes: legacy called Pulse; the server's weaponClass is Particle).
+// Base classes are read from the loader target while
 // loading, other client globals from window at call time, same-file classes as local bindings. `super()` calls
 // target.Weapon where the old body called window.Weapon (the same object on the page).
 import type { WeaponData } from '../../types/system';
@@ -223,7 +223,7 @@ export function createPulseClasses(target: Window) {
 
     class PairedLightBoltCannon extends target.Particle {
         constructor(json: WeaponData, ship: Ship) {
-            super(json, ship); // legacy calls Pulse here (same constructor, classParents.test.ts)
+            super(json, ship); // ts-client-fixes: Particle (legacy called one parent and inherited another)
         }
     }
     legacyPrototype(PairedLightBoltCannon, ['constructor']);

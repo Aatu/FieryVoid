@@ -232,44 +232,44 @@ export function createCustomDevelopmentClasses(target: Window) {
     }
     legacyPrototype(HvyNeutronCannon, ['constructor']);
 
-    class PlasmaArray extends target.Laser {
+    class PlasmaArray extends target.Plasma {
         constructor(json: WeaponData, ship: Ship) {
-            super(json, ship); // legacy calls Plasma here (same constructor, classParents.test.ts)
+            super(json, ship); // ts-client-fixes: Plasma (legacy called one parent and inherited another)
         }
     }
     legacyPrototype(PlasmaArray, ['constructor']);
 
-    class FusionBomb extends target.Weapon {
+    class FusionBomb extends target.Torpedo {
         constructor(json: WeaponData, ship: Ship) {
-            super(json, ship); // legacy calls Torpedo here (same constructor, classParents.test.ts)
+            super(json, ship); // ts-client-fixes: Torpedo (legacy called one parent and inherited another)
         }
     }
     legacyPrototype(FusionBomb, ['constructor']);
 
-    class SeekerTorp extends target.Weapon {
+    class SeekerTorp extends target.Torpedo {
         constructor(json: WeaponData, ship: Ship) {
-            super(json, ship); // legacy calls Torpedo here (same constructor, classParents.test.ts)
+            super(json, ship); // ts-client-fixes: Torpedo (legacy called one parent and inherited another)
         }
     }
     legacyPrototype(SeekerTorp, ['constructor']);
 
-    class HvySeekerTorp extends target.Weapon {
+    class HvySeekerTorp extends target.Torpedo {
         constructor(json: WeaponData, ship: Ship) {
-            super(json, ship); // legacy calls Torpedo here (same constructor, classParents.test.ts)
+            super(json, ship); // ts-client-fixes: Torpedo (legacy called one parent and inherited another)
         }
     }
     legacyPrototype(HvySeekerTorp, ['constructor']);
 
-    class PlasmaBolt extends target.Laser {
+    class PlasmaBolt extends target.Plasma {
         constructor(json: WeaponData, ship: Ship) {
-            super(json, ship); // legacy calls Plasma here (same constructor, classParents.test.ts)
+            super(json, ship); // ts-client-fixes: Plasma (legacy called one parent and inherited another)
         }
     }
     legacyPrototype(PlasmaBolt, ['constructor']);
 
-    class LaserCannonLance extends target.Weapon {
+    class LaserCannonLance extends target.Laser {
         constructor(json: WeaponData, ship: Ship) {
-            super(json, ship); // legacy calls Laser here (same constructor, classParents.test.ts)
+            super(json, ship); // ts-client-fixes: Laser (legacy called one parent and inherited another)
         }
     }
     legacyPrototype(LaserCannonLance, ['constructor']);
