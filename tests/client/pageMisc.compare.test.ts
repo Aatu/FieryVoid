@@ -389,7 +389,8 @@ describe('guards: the page-file scenarios reach the branches that matter', () =>
         if (process.env.PM_GUARDS) console.log('tooltip', JSON.stringify(c));
         expect.soft(c.steps).toBeGreaterThan(900);
         expect.soft(c.throws).toBe(0);
-        for (const k of ['stopPivot', 'stopRoll', 'plainType', 'numType', 'positioned', 'moved', 'removed', 'stacked']) expect.soft(c[k], k).toBeGreaterThanOrEqual(10);
+        for (const k of ['stopPivot', 'stopRoll', 'plainType', 'numType', 'positioned', 'moved', 'removed']) expect.soft(c[k], k).toBeGreaterThanOrEqual(10);
+        expect.soft(c.stacked, 'stacked (ts-client-fixes: a mouseenter removes the old tooltip first)').toBe(0);
     });
 
     it('windowevents', { timeout: 30000 }, async () => {
