@@ -2101,7 +2101,10 @@ return {
             let OBcrit = window.shipManager.criticals.hasCritical(firstFighter, "tmpsensordown");
             //an EM storm's 1d3, capped when rolled (EM_STORM_PLAN.md #2) - ⚠️ MIRROR PAIR with the EMStormOffensive term in Weapon::calculateHitBase
             if (window.emStorm && window.emStorm.isActive()) OBcrit += window.emStorm.offensivePenalty(shooter);
-            let mdew = window.ew.getDetectMEW(shooter);
+            //the RAW Detect Mines amount, as the server's getEWByType (getDetectMEW adds minesweeperbonus, which the server's flight path does not)
+            let mdew = window.ew.getDetectMEW(shooter) - (shooter.minesweeperbonus || 0);
+            //each point costs 2 OB, 1 for a minesweeping flight (user ruling 2026-12-03) - ⚠️ MIRROR PAIR with $mdewCost in Weapon::calculateHitBase
+            let mdewCost = shooter.minesweeper ? 1 : 2;
             /* ⭐⭐ WALKERS OF SIGMA-957 (WALKERS_OF_SIGMA_PLAN.md 3.11/3.13c) - THE FLIGHT'S OWN
                OEW, and the two ways a fighter weapon may use it. MIRROR PAIR with the
                `$shooter instanceof FighterFlight` branch of Weapon::calculateHitBase (PHP).
@@ -2140,7 +2143,7 @@ return {
             //an Expert Electrician's shunted power: OB for this turn's DIRECT fire, before the crit / mine deductions (OFFICERS_PLAN.md Stage 36) -
             //⚠️ MIRROR PAIR with Officers::shuntOb in Weapon::calculateHitBase
             if (!weapon.ballistic && window.officers) baseOB += window.officers.shuntOb(shooter);
-            let effectiveOB = Math.max(0, baseOB - OBcrit - (mdew * 2));
+            let effectiveOB = Math.max(0, baseOB - OBcrit - (mdew * mdewCost));
 
             if (weapon.ballistic) {
                 //A ballistic's bonus is a CONDITIONAL GRANT, not a lock, and flight OEW plays no

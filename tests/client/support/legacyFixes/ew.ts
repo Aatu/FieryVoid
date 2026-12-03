@@ -26,4 +26,10 @@ export const ewFixes: LegacyFix[] = [
 
         return 0;`
     },
+    {
+        file: 'client/weaponManager.js',
+        why: 'computeOEW: a minesweeping flight pays 1 OB per Detect Mines point, others 2, on the RAW amount (user ruling 2026-12-03; weapon.php $mdewCost)',
+        find: `            var effectiveOB = Math.max(0, baseOB - OBcrit - (mdew * 2));`,
+        replace: `            var effectiveOB = Math.max(0, baseOB - OBcrit - ((mdew - (shooter.minesweeperbonus || 0)) * (shooter.minesweeper ? 1 : 2)));`
+    },
 ];

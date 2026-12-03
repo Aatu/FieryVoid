@@ -147,3 +147,58 @@ describe('ew.getDistruptionEW: JAM rows count, and no offensive target means 0',
         expect(raw.ew.getDistruptionEW(SHIPS[0])).toBe(2);
     });
 });
+
+/**
+ * 3. Minesweeping flights (user ruling 2026-12-03). A flight's Detect Mines EW comes off its offensive bonus: 2 OB per
+ *    point, but only 1 for a flight marked `minesweeper` (Minesweeping Shuttles, the Minesweeper Conversion). The server
+ *    (weapon.php calculateHitBase, $mdewCost) was changed with the client; both take the RAW Detect Mines amount
+ *    (getEWByType), so computeOEW strips the minesweeperbonus getDetectMEW adds (no flight carries one today).
+ *    Raw legacy took 2 per point from every flight.
+ */
+describe('weaponManager.computeOEW: a minesweeping flight pays 1 OB per Detect Mines point', () => {
+    let MDEW = 0;
+    const globals = () => ({
+        gamedata: { turn: 3, gamephase: 3, blockedHexes: [] },
+        ew: { getDetectMEW: (ship: Any) => MDEW + ship.minesweeperbonus },
+        shipManager: { criticals: { hasCritical: (_s: Any, c: string) => (c === 'tmpsensordown' ? CRIT : 0) } }
+    });
+    let CRIT = 0;
+    function worlds() {
+        const raw = createLegacyWorld(['client/weaponManager.js'], globals(), true);
+        const patched = createLegacyWorld(['client/weaponManager.js'], globals());
+        Object.assign(w, globals());
+        delete w.officers;
+        loadPortedFiles(['client/weaponManager.js'], window);
+        return { raw, patched, ts: w as Any };
+    }
+    const weapon = { id: 1, name: 'Gun', useOEW: false, ballistic: false };
+    const target = { id: 9, name: 't' };
+    const flight = (ob: number, minesweeper: boolean, bonus = 0) =>
+        ({ id: 1, name: 'f', flight: true, offensivebonus: ob, minesweeper, minesweeperbonus: bonus, systems: { 1: { id: 1, name: 'fighter' } } });
+    const oew = (W: Any, s: Any): Any => toPlain(outcome(() => W.weaponManager.computeOEW(s, target, weapon, { q: 0, r: 0 }, 0)));
+    /** Weapon::calculateHitBase's flight path: OB - crits - Detect Mines * (1 minesweeper, else 2), floored at 0. */
+    const server = (ob: number, ms: boolean) => Math.max(0, ob - CRIT - MDEW * (ms ? 1 : 2));
+
+    it('equals the server for minesweepers and ordinary flights (raw legacy: x2 for both)', () => {
+        const { raw, patched, ts } = worlds();
+        let differed = 0;
+        for (const ob of [0, 2, 4, 7]) for (const ms of [false, true]) for (const mdew of [0, 1, 2, 4]) for (const crit of [0, 1]) {
+            MDEW = mdew; CRIT = crit;
+            const label = `ob ${ob} ms ${ms} mdew ${mdew} crit ${crit}`;
+            const got = oew(ts, flight(ob, ms));
+            expect(got, label).toEqual({ ok: { oew: server(ob, ms), soew: 0, coatingLock: false } });
+            expect(oew(patched, flight(ob, ms)), label).toEqual(got);
+            const legacy = oew(raw, flight(ob, ms));
+            if (!ms) expect(legacy, label).toEqual(got);
+            else { expect(legacy.ok.oew, label).toBe(Math.max(0, ob - crit - mdew * 2)); if (legacy.ok.oew !== got.ok.oew) differed++; }
+        }
+        expect(differed).toBeGreaterThan(0);
+        // the raw amount: a minesweeperbonus on the flight (none today) does not count, as the server's getEWByType
+        MDEW = 2; CRIT = 0;
+        expect(ts.weaponManager.computeOEW(flight(4, true, 3), target, weapon, { q: 0, r: 0 }, 0).oew).toBe(2);
+        expect(ts.weaponManager.computeOEW(flight(4, false, 3), target, weapon, { q: 0, r: 0 }, 0).oew).toBe(0);
+        expect(patched.weaponManager.computeOEW(flight(4, true, 3), target, weapon, { q: 0, r: 0 }, 0).oew).toBe(2);
+        // a Minesweeping Shuttle (OB 4) with 2 Detect Mines keeps 2; raw legacy left it 0
+        expect(raw.weaponManager.computeOEW(flight(4, true), target, weapon, { q: 0, r: 0 }, 0).oew).toBe(0);
+    });
+});
