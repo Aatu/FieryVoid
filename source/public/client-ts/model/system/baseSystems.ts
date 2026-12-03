@@ -3534,7 +3534,7 @@ export function createBaseSystemsClasses(target: Window) {
         			break; //loop
         		}
         	}
-        	if (currId >= classes.length) currId = 0;
+        	if (currId < 0 || currId >= classes.length) currId = 0; // ts-client-fixes: not in the list -> the first (legacy: classes[-1], undefined)
         	this.currClass = classes[currId] as string;
         	return this.currClass;
         }
@@ -3714,11 +3714,14 @@ export function createBaseSystemsClasses(target: Window) {
         	let toReturn = false;
         	let startingFrom = this.getCurrClass(); //so we know where we should stop checking
         	let lookingAt = startingFrom;
+        	let seen = [startingFrom]; // ts-client-fixes: a class met again ends the round (legacy never ended when the start was not in the list)
         	do {
         		if (this.canIncrease()) {
         			toReturn = true;
         		} else {
         			lookingAt = this.nextCurrClass();
+        			if (seen.includes(lookingAt)) break;
+        			seen.push(lookingAt);
         		}
         	} while ((toReturn != true) && (lookingAt != startingFrom));
         	return toReturn;
@@ -3796,7 +3799,7 @@ export function createBaseSystemsClasses(target: Window) {
         			}
         		}
         	}
-        	if (currId >= classes.length) currId = 0;
+        	if (currId < 0 || currId >= classes.length) currId = 0; // ts-client-fixes: not in the list -> the first (legacy: classes[-1], undefined)
         	this.specCurrClass = classes[currId];
 
 
@@ -4344,11 +4347,14 @@ export function createBaseSystemsClasses(target: Window) {
         	let toReturn = false;
         	let startingFrom = this.getCurrClass(); //so we know where we should stop checking
         	let lookingAt = startingFrom;
+        	let seen = [startingFrom]; // ts-client-fixes: a class met again ends the round (legacy never ended when the start was not in the list)
         	do {
         		if (this.canSelect()) {
         			toReturn = true;
         		} else {
         			lookingAt = this.nextCurrClass();
+        			if (seen.includes(lookingAt)) break;
+        			seen.push(lookingAt);
         		}
         	} while ((toReturn != true) && (lookingAt != startingFrom));
         	return toReturn;
@@ -4912,8 +4918,8 @@ export function createBaseSystemsClasses(target: Window) {
         			break; //loop
         		}
         	}
-        	if (currId >= classes.length) currId = 0;
-        	this.presetCurrClass = classes[currId] as string; // TYPE-ODDITY: undefined when the current preset is not in the list (classes[-1]), as legacy
+        	if (currId < 0 || currId >= classes.length) currId = 0; // ts-client-fixes: not in the list -> the first (legacy: classes[-1], undefined)
+        	this.presetCurrClass = classes[currId] as string;
         	return this.presetCurrClass;
         }
 
@@ -4969,12 +4975,15 @@ export function createBaseSystemsClasses(target: Window) {
         		if (system instanceof window.ThirdspaceShield) {
         			if (window.shipManager.systems.isDestroyed(ship, system)) continue; // Shield is destroyed.			
         			totalShieldPool += system.currentHealth; // Add each shield's current health to the overall pool of shield energy.
-        			system.currentHealth = 0;
-        			shieldsAvailable.push(system);
+        			shieldsAvailable.push(system); // ts-client-fixes: zeroed below, once the energy is sure to be redistributed
         		}
         	}
 
         	totalShieldPool += this.storedCapacity;//Add anything currently in Generator.
+        	// ts-client-fixes: legacy zeroed every shield and the Generator before this check (and, in doPreset, before
+        	// the destroyed-priority-shield return), so with at most one live shield the energy was lost
+        	if (!(totalShieldPool > 0 && shieldsAvailable.length > 1)) return;
+        	for (const shield of shieldsAvailable) shield.currentHealth = 0;
         	this.storedCapacity = 0;
 
         	// Now distribute accordingly!
@@ -5048,12 +5057,15 @@ export function createBaseSystemsClasses(target: Window) {
         			if (system.side == reinforceLocation && window.shipManager.systems.isDestroyed(ship, system)) return; // Priority Shield is destroyed, cannot reinforce!				
         			if (window.shipManager.systems.isDestroyed(ship, system)) continue; //Non-priority Shield is destroyed.			
         			totalShieldPool += system.currentHealth; // Add each shield's current health to the overall pool of shield energy.
-        			system.currentHealth = 0;
-        			shieldsAvailable.push(system);
+        			shieldsAvailable.push(system); // ts-client-fixes: zeroed below, once the energy is sure to be redistributed
         		}
         	}
 
         	totalShieldPool += this.storedCapacity;//Add anything currently in Generator.
+        	// ts-client-fixes: legacy zeroed every shield and the Generator before this check (and, in doPreset, before
+        	// the destroyed-priority-shield return), so with at most one live shield the energy was lost
+        	if (!(totalShieldPool > 0 && shieldsAvailable.length > 1)) return;
+        	for (const shield of shieldsAvailable) shield.currentHealth = 0;
         	this.storedCapacity = 0;
 
         	// Now distribute accordingly!

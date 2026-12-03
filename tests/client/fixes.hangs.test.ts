@@ -117,6 +117,13 @@ function legacyFinishes(s: PresetSpec): boolean {
     return live.length < 2 || s.shields.some((x) => x.side === SIDES[s.preset]);
 }
 
+/** Where raw legacy lost the energy (at most one live shield, or a destroyed priority shield): the TS keeps it. */
+function energyKept(s: PresetSpec): boolean {
+    const live = s.shields.filter((x) => !x.dead);
+    const pool = live.reduce((a, x) => a + x.current, 0) + s.stored;
+    return s.shields.some((x) => x.dead && x.side === SIDES[s.preset]) || (pool > 0 && live.length <= 1);
+}
+
 function runPreset(W: Any, s: PresetSpec) {
     const ship: Any = { id: 1, name: 'Ship', systems: [] };
     const dead = new Set<number>();
@@ -151,6 +158,7 @@ describe('ThirdspaceShieldGenerator.doPreset', () => {
                 const s = presetSpec(R, k % 2 === 1);
                 const out = runPreset(ts.W, s) as Any;
                 expect(runPreset(patched.W, s), `seed ${seed} case ${k}`).toEqual(out);
+                if (energyKept(s)) continue; // the baseSystems fix differs from raw legacy here (fixes.baseSystems.test.ts)
                 if (legacyFinishes(s)) {
                     expect(out, `seed ${seed} case ${k}`).toEqual(runPreset(raw.W, s));
                     compared++;
@@ -166,7 +174,7 @@ describe('ThirdspaceShieldGenerator.doPreset', () => {
                 expect(out.gen).toBe(0);
             }
         }
-        expect(compared).toBeGreaterThan(SEEDS * 2);
+        expect(compared).toBeGreaterThan(SEEDS); // fewer since the baseSystems fix (energyKept)
         expect(missing).toBeGreaterThan(SEEDS * 2);
     });
 });
