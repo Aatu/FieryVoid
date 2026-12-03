@@ -969,7 +969,7 @@ return {
     //`label` overrides the default "Name (Class)" text for the "- Name" list style.
     shipNameSpan: function shipNameSpan(ship: Ship, label?: string) {
         if (!ship || !ship.id) {
-            return '<span class="ship-name">' + (label || ship || '') + '</span>';
+            return '<span class="ship-name">' + (label || (ship && typeof ship === 'object' ? ship.name : ship) || '') + '</span>';
         }
         let text = (label !== undefined && label !== null) ? label : (ship.name + ' (' + ship.shipClass + ')');
         //Same two gates doScrollToShip applies, in the same order, so a dialog name behaves
@@ -2400,7 +2400,7 @@ getActiveShipName: function getActiveShipName() {
     hasSlotSurrendered: function hasSlotSurrendered(slotid: number) {
         let slot = window.playerManager.getSlotById(slotid);
 
-        if (slot.surrendered !== null) {
+        if (slot && slot.surrendered !== null) { // an unknown slot has not surrendered
             if (slot.surrendered <= window.gamedata.turn) { //Surrendered on this turn or before.
                 return true;
             }
@@ -2448,6 +2448,8 @@ getActiveShipName: function getActiveShipName() {
         b.removeClass("phase3");
         b.removeClass("phase4");
         b.removeClass("phase-1");
+        b.removeClass("phase5");
+        b.removeClass("phase0");
 
         b.addClass("phase" + window.gamedata.gamephase);
     },
@@ -2948,6 +2950,7 @@ getActiveShipName: function getActiveShipName() {
 
         for (let i in jsonShips) {
             let json = jsonShips[i] as ShipData; // a for...in key
+            if (!json) continue; // a null entry, as ensureBlueprintsFor skips
             const pos = i as unknown as number; // a for...in key (string): indexes the array the same way
             const atPos = window.gamedata.ships[pos];
             let existing = (atPos && atPos.id == json.id)

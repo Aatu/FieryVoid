@@ -523,7 +523,7 @@ async function runTs(spec: Spec): Promise<Result> {
     }
 }
 
-const SPECS: Spec[] = Array.from({ length: 50 }, (_, i) => ({
+const SPECS: Spec[] = Array.from({ length: 60 }, (_, i) => ({
     seed: 23 + i * 41, reinf: i % 4 !== 3, sweep: i % 3 !== 2, missions: i % 5 !== 4, saved: i % 6 !== 5, officers: i % 4 !== 1, mines: i % 3 !== 1,
     auto: i % 2 === 0, dock: i % 5 !== 2, fleets: i % 3 !== 0, clog: i % 4 !== 2, statics: i % 7 !== 6, media: (['none', 'wide', 'narrow'] as const)[i % 3]!
 }));

@@ -1486,3 +1486,12 @@ Decided with the user 2026-11-29. Each is its own piece of work; none blocks the
 - ajaxInterface `submitGamedata`: a throwing `construcGamedata` (an owned ship without movement/EW/power) left the blocking overlay and `submiting` up for good; now both are cleared and an error dialog says the orders could not be sent.
 - ajaxInterface `successSubmit`: a null reply threw; now ignored (parseServerData already ignores null, polling carries on).
 - Tests: new fixes.log.test.ts (TS vs raw and patched legacy); combatLog.compare checks that no note prints "undefined"/"null"; five legacy patches; each fix mutation-checked.
+
+## ts-client-fixes 15: gamedata.js
+- `hasSlotSurrendered`: an unknown slot threw (inside drawIniGUI's ship filter); now false.
+- `setPhaseClass`: never removed `phase5`/`phase0`, so the body kept them next to the next phase's class; now removed too. No CSS reads the classes, so nothing looks different.
+- `hasShipIdentityChanged`: a null ship entry threw; now skipped, as `ensureBlueprintsFor` already does.
+- `shipNameSpan`: a ship object without an id printed "[object Object]"; now its name.
+- Dropped from the list as moot: the player comparison `===`/`==` mix, `isMyOrTeamOneShip`'s strict `team === 1` and `drawIniGUI`'s `gamephase === -1` (the server data is converted to numbers); `canTargetAlly` returning undefined (every caller reads it as a boolean); `shipNameSpan` treating id 0 as no ship (ship ids start at 1).
+- Kept on the list: `setShipsFromJson` never shrinking (changes what is on the board), `getElintShips` caching, `getFirstEnemyShip` (no callers).
+- Tests: new fixes.gamedata.test.ts (TS vs raw and patched legacy); four legacy patches; each fix mutation-checked. gamedata.commit.compare now runs 60 seeds (was 50): the null-entry fix shifted its random stream and the "derelict" refusal fell below its coverage guard of 3.

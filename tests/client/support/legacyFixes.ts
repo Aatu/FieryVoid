@@ -499,6 +499,30 @@ export const LEGACY_FIXES: LegacyFix[] = [
         find: `        if (data.error) {`,
         replace: `        if (data && data.error) {`
     },
+    {
+        file: 'client/gamedata.js',
+        why: 'ts-client-fixes 15: hasSlotSurrendered on an unknown slot is false (threw)',
+        find: `        if (slot.surrendered !== null) {`,
+        replace: `        if (slot && slot.surrendered !== null) {`
+    },
+    {
+        file: 'client/gamedata.js',
+        why: 'ts-client-fixes 15: setPhaseClass also removes phase5 and phase0',
+        find: `        b.removeClass("phase-1");\n`,
+        replace: `        b.removeClass("phase-1");\n        b.removeClass("phase5");\n        b.removeClass("phase0");\n`
+    },
+    {
+        file: 'client/gamedata.js',
+        why: 'ts-client-fixes 15: hasShipIdentityChanged skips a null ship entry (threw)',
+        find: `            var json = jsonShips[i];\n            var existing`,
+        replace: `            var json = jsonShips[i];\n            if (!json) continue;\n            var existing`
+    },
+    {
+        file: 'client/gamedata.js',
+        why: 'ts-client-fixes 15: shipNameSpan prints the name of a ship object without an id ([object Object])',
+        find: `(label || ship || '')`,
+        replace: `(label || (ship && typeof ship === 'object' ? ship.name : ship) || '')`
+    }
 ];
 
 function normalise(file: string): string {
