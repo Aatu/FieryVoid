@@ -28,6 +28,7 @@
  * final gamedata data fields too.
  */
 import fs from 'node:fs';
+import { legacySource } from './support/legacyFixes';
 import path from 'node:path';
 import vm from 'node:vm';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -605,7 +606,7 @@ describe('client/gamelobby.js, editShip to the end (window.gamedata, window.anim
     beforeAll(() => {
         loadJQuery();
         declareTsLexicals();
-        legacyCode = fs.readFileSync(path.join(PUBLIC_DIR, LEGACY_FILE), 'utf8');
+        legacyCode = legacySource(LEGACY_FILE);
     });
 
     it('publishes the same members', async () => {

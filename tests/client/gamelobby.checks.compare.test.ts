@@ -31,6 +31,7 @@
  * records every collaborator and out-of-range call; finally the whole gamedata (ships included).
  */
 import fs from 'node:fs';
+import { legacySource } from './support/legacyFixes';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
@@ -48,7 +49,7 @@ loadJQuery();
 const $: Any = (window as Any).jQuery;
 
 const LEGACY_FILE = 'client/gamelobby.js';
-const LEGACY_SOURCE = fs.readFileSync(path.join(PUBLIC_DIR, LEGACY_FILE), 'utf8');
+const LEGACY_SOURCE = legacySource(LEGACY_FILE);
 
 /** The methods of this part of the file, in key order. Every other method is a recorder in both worlds. */
 const IN_RANGE = ['getPowerRating', 'getMaxPoints', 'isBulkRow', 'bulkCount', 'rowPointCost', 'fleetCost', 'canAfford', 'canAffordEdit',

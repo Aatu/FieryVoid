@@ -1,0 +1,167 @@
+/**
+ * The ts-client-fixes branch fixes bugs in the TS client that legacy still has (TYPESCRIPT_CLIENT_REFACTOR.md, "Fix first").
+ * The comparison tests would then fail wherever they reach a fixed path. So that they keep guarding everything else, every
+ * legacy source file the tests load goes through legacySource(), which applies the SAME fix to the legacy text, written
+ * the legacy way. Each fix's own test (tests/client/fixes.*.test.ts) checks the fix against the UNPATCHED legacy
+ * (rawLegacySource): the same answers wherever legacy worked, and the fixed behaviour where it hung, threw or was wrong.
+ *
+ * A patch whose `find` text no longer occurs exactly once throws: after a rebase onto master, upstream has changed that
+ * code, and the fix (TS and patch) needs another look.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../source/public');
+
+export interface LegacyFix {
+    file: string; // relative to source/public
+    why: string;
+    find: string;
+    replace: string;
+    after?: string; // the patch applies to the first `find` after this text (for code repeated in one file)
+}
+
+export const LEGACY_FIXES: LegacyFix[] = [
+    // ---------------------------------------------------------------------------------------------- hangs
+    {
+        file: 'client/model/weapon/missile.js',
+        why: 'MissileLauncher.changeFiringMode: no missileCount is ever sent (threw); the fallback step ran in while (true)',
+        find: `    for (var i = 0; i < this.missileCount.length; i++) {
+        if (next) {
+            if (this.missileCount[i] > 0) {
+                this.firingMode = i;
+                return;
+            } else {
+                if (i == this.missileCount.length - 1) {`,
+        replace: `    var missileCount = this.missileCount || [];
+    for (var i = 0; i < missileCount.length; i++) {
+        if (next) {
+            if (missileCount[i] > 0) {
+                this.firingMode = i;
+                return;
+            } else {
+                if (i == missileCount.length - 1) {`
+    },
+    {
+        file: 'client/model/weapon/missile.js',
+        why: 'MissileLauncher.changeFiringMode: the step to the next mode runs once',
+        find: `    while (true) {
+        var mode = this.firingMode + 1;`,
+        replace: `    {
+        var mode = this.firingMode + 1;`
+    },
+    {
+        file: 'client/model/system/baseSystems.js',
+        why: 'ThirdspaceShieldGenerator.doPreset: break when no priority shield is left to mark (looped forever)',
+        find: `			if (amountEachShield < 1 && totalShieldPool < noOfShieldsToCharge) {`,
+        replace: `			var priorityStillToMark = !priorityShieldFound && shieldsToCharge.some(function (shield) { return shield.side == reinforceLocation; });
+			if (amountEachShield < 1 && (totalShieldPool < noOfShieldsToCharge || !priorityStillToMark)) {`
+    },
+    {
+        file: 'client/model/system/baseSystems.js',
+        why: 'ThirdspaceShieldGenerator.doPreset: after the one-point remainder pass, what is left goes to shields with room',
+        after: 'ThirdspaceShieldGenerator.prototype.doPreset',
+        find: `		if (totalShieldPool > 0) {
+			for (var j = 0; j < shieldsToCharge.length; j++) {
+				var shield = shieldsToCharge[j];
+				var amountToAdd = Math.min(1, totalShieldPool); // Distribute 1 unit at a time
+				shield.currentHealth += amountToAdd;
+				totalShieldPool -= amountToAdd;
+				if (totalShieldPool <= 0) break;
+			}
+		}`,
+        replace: `		if (totalShieldPool > 0) {
+			for (var j = 0; j < shieldsToCharge.length; j++) {
+				var shield = shieldsToCharge[j];
+				var amountToAdd = Math.min(1, totalShieldPool); // Distribute 1 unit at a time
+				shield.currentHealth += amountToAdd;
+				totalShieldPool -= amountToAdd;
+				if (totalShieldPool <= 0) break;
+			}
+		}
+		while (totalShieldPool > 0) {
+			var gave = false;
+			for (var j = 0; j < shieldsToCharge.length; j++) {
+				if (shieldsToCharge[j].currentHealth >= shieldsToCharge[j].maxhealth) continue;
+				shieldsToCharge[j].currentHealth += 1;
+				totalShieldPool -= 1;
+				gave = true;
+				if (totalShieldPool <= 0) break;
+			}
+			if (!gave) break;
+		}`
+    },
+    {
+        file: 'client/model/system/baseSystems.js',
+        why: 'SelfRepair.getNextSystem: an index at or past the end counts as nothing displayed (looped forever)',
+        find: `		var searchID = this.currentlyDisplayedSystem;`,
+        replace: `		if (this.currentlyDisplayedSystem >= count) this.currentlyDisplayedSystem = -1;
+		var searchID = this.currentlyDisplayedSystem;`
+    },
+    {
+        file: 'client/renderer/animationStrategy/animation/HexTargetedWeaponFireAnimation.js',
+        why: 'HexTargetedWeaponFireAnimation: the mode cycle is bounded by the declared modes, as combatLog\'s',
+        find: `            while (modeIteration != weapon.firingMode) { //will loop until correct mode is found`,
+        replace: `            var modeGuard = weapon.firingModes ? Object.keys(weapon.firingModes).length : 1;
+            while (modeIteration != weapon.firingMode && modeGuard-- > 0) { //will loop until correct mode is found`
+    },
+    {
+        file: 'client/movement.js',
+        why: 'movement.calculateTurndelayAtMove: memoised per top-level call (was exponential in speed changes)',
+        find: `    calculateTurndelayAtMove: function calculateTurndelayAtMove(ship, setMoveNo) { //array of moves, ID of move for which delay should be counted
+        var didTurn = false;`,
+        replace: `    calculateTurndelayAtMove: function calculateTurndelayAtMove(ship, setMoveNo, memo) { //array of moves, ID of move for which delay should be counted
+        if (!(memo instanceof Map)) memo = new Map();
+        var known = memo.get(setMoveNo);
+        if (known !== undefined) return known;
+        var didTurn = false;`
+    },
+    {
+        file: 'client/movement.js',
+        why: 'movement.calculateTurndelayAtMove: the recursion shares the memo',
+        find: `                var turndelayThen = shipManager.movement.calculateTurndelayAtMove(ship, moveNo - 1);`,
+        replace: `                var turndelayThen = shipManager.movement.calculateTurndelayAtMove(ship, moveNo - 1, memo);`
+    },
+    {
+        file: 'client/movement.js',
+        why: 'movement.calculateTurndelayAtMove: the answer is memoised',
+        find: `        return turndelay;
+    }, //endof calculateTurndelayAtMove`,
+        replace: `        memo.set(setMoveNo, turndelay);
+        return turndelay;
+    }, //endof calculateTurndelayAtMove`
+    },
+];
+
+function normalise(file: string): string {
+    return file.replace(/\\/g, '/').replace(/^.*?source\/public\//, '').replace(/^\.?\//, '');
+}
+
+/** Apply every fix for `file` (a path relative to source/public, or absolute) to its legacy text. */
+export function applyLegacyFixes(file: string, code: string): string {
+    const rel = normalise(file);
+    for (const fix of LEGACY_FIXES) {
+        if (fix.file !== rel) continue;
+        const from = fix.after === undefined ? 0 : code.indexOf(fix.after);
+        if (from < 0) throw new Error(`legacyFixes: anchor not found in ${rel} (${fix.why})`);
+        const at = code.indexOf(fix.find, from);
+        const again = at < 0 ? -1 : code.indexOf(fix.find, at + 1);
+        if (at < 0 || (fix.after === undefined && again >= 0)) {
+            throw new Error(`legacyFixes: the text to patch is ${at < 0 ? 'gone' : 'not unique'} in ${rel} (${fix.why}) - did upstream change it?`);
+        }
+        code = code.slice(0, at) + fix.replace + code.slice(at + fix.find.length);
+    }
+    return code;
+}
+
+/** A legacy file's text with the fixes of this branch applied: what the comparison tests run. */
+export function legacySource(file: string): string {
+    const full = path.isAbsolute(file) ? file : path.join(PUBLIC_DIR, file);
+    return applyLegacyFixes(full, fs.readFileSync(full, 'utf8'));
+}
+
+/** A legacy file's text as it is: what the fix tests compare against. */
+export function rawLegacySource(file: string): string {
+    return fs.readFileSync(path.isAbsolute(file) ? file : path.join(PUBLIC_DIR, file), 'utf8');
+}

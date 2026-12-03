@@ -4436,6 +4436,10 @@ export function createBaseSystemsClasses(target: Window) {
         getNextSystem() { //gets system ID of next damaged system
         	if (this.currentlyDisplayedSystem != -2) { //-2 means there's no point looking
         		let count = (this.ship.systems as ShipSystem[]).length; // a ship's systems array
+        		// ts-client-fixes: an index at or past the end (the ship's systems changed under it) counts as nothing displayed.
+        		// Legacy kept it as the start, which the wrap-around (back to 0 at count) never meets again: with nothing damaged
+        		// the page froze. With something damaged the scan order is the same either way (from system 0).
+        		if (this.currentlyDisplayedSystem >= count) this.currentlyDisplayedSystem = -1;
         		let searchID = this.currentlyDisplayedSystem;
         		let startID = searchID;
         		if (startID < 0) { //search up to last system in this case!
@@ -5064,7 +5068,12 @@ export function createBaseSystemsClasses(target: Window) {
         			let prioritisedAmount = amountEachShield * 3;
         			let remainingShieldPool = 0;
 
-        			if (amountEachShield < 1 && totalShieldPool < noOfShieldsToCharge) {
+        			// ts-client-fixes: legacy broke only on `totalShieldPool < noOfShieldsToCharge`. With an even share of 0 and a pool of
+        			// n to n+1, a pass that marks the priority shield lets the next one share by n - but with no priority shield left to
+        			// mark (none on the preset's side, a preset not in the side map, or it is already full) nothing ever changed and the
+        			// loop never ended. Break there too; the loop below hands the rest out one point at a time.
+        			let priorityStillToMark = !priorityShieldFound && shieldsToCharge.some(shield => shield.side == reinforceLocation);
+        			if (amountEachShield < 1 && (totalShieldPool < noOfShieldsToCharge || !priorityStillToMark)) {
         				// If the remaining energy is too small to be meaningfully distributed, break the loop
         				break;
         			}
@@ -5097,13 +5106,25 @@ export function createBaseSystemsClasses(target: Window) {
 
         		// Distribute any remaining energy (if totalShieldPool is less than the number of shields)
         		if (totalShieldPool > 0) {
-        			for (let j = 0; j < shieldsToCharge.length; j++) {
-        				let shield = shieldsToCharge[j];
+        			for (const shield of shieldsToCharge) {
         				let amountToAdd = Math.min(1, totalShieldPool); // Distribute 1 unit at a time
         				shield.currentHealth += amountToAdd;
         				totalShieldPool -= amountToAdd;
         				if (totalShieldPool <= 0) break;
         			}
+        		}
+        		// ts-client-fixes: what one pass leaves (only when the break above stopped with no priority shield to mark, the pool
+        		// between n and n + 2) goes out a point at a time to the shields with room, until the pool or the room runs out.
+        		while (totalShieldPool > 0) {
+        			let gave = false;
+        			for (const shield of shieldsToCharge) {
+        				if (shield.currentHealth >= shield.maxhealth) continue;
+        				shield.currentHealth += 1;
+        				totalShieldPool -= 1;
+        				gave = true;
+        				if (totalShieldPool <= 0) break;
+        			}
+        			if (!gave) break;
         		}
         	}
         }

@@ -24,6 +24,7 @@
  * error and the full unit (toPlain); the call log records every collaborator call.
  */
 import fs from 'node:fs';
+import { legacySource } from './support/legacyFixes';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
@@ -358,7 +359,7 @@ function run(kind: 'legacy' | 'ts', seed: number): Run {
 /* ------------------------------------------------------------------ guards: an instrumented legacy copy */
 
 function instrumented(): string {
-    let code = fs.readFileSync(path.join(PUBLIC_DIR, LEGACY_FILE), 'utf8');
+    let code = legacySource(LEGACY_FILE);
     const sub = (from: string | RegExp, to: string) => {
         const before = code;
         code = code.replace(from, to);

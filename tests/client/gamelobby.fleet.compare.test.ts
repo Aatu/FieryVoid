@@ -26,6 +26,7 @@
  * After each step: the result or error, the whole lobby DOM, and the call log; at the end the gamedata's data fields.
  */
 import fs from 'node:fs';
+import { legacySource } from './support/legacyFixes';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
@@ -45,7 +46,7 @@ const ME = 5;
 
 /** Every faction getPowerRating names, read from the legacy file, plus names it does not know. */
 const FACTIONS: string[] = (() => {
-    const code = fs.readFileSync(path.join(PUBLIC_DIR, LEGACY_FILE), 'utf8');
+    const code = legacySource(LEGACY_FILE);
     const start = code.indexOf('getPowerRating: function'), end = code.indexOf('getMaxPoints: function');
     const names = [...code.slice(start, end).matchAll(/case '([^']+)':/g)].map((m) => m[1]!);
     return [...new Set(names)];

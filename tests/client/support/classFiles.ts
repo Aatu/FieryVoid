@@ -28,6 +28,7 @@ import { Cube } from '../../../source/public/client-ts/model/hexagon/Cube';
 import { Offset } from '../../../source/public/client-ts/model/hexagon/Offset';
 import { loadPortedFiles, portedFileLoaders } from '../../../source/public/client-ts/publish';
 import { createLegacyWorld, PUBLIC_DIR, type LegacyWorld } from './legacyWorld';
+import { legacySource } from './legacyFixes';
 import { forInKeys, outcome as plainOutcome, toPlain } from './plain';
 import { createRecorder, summarise } from './recorder';
 import { createRandom } from './random';
@@ -55,7 +56,7 @@ export const CLASS_FILE_ORDER = [
 
 const sources = new Map<string, string>();
 const source = (file: string) => {
-    if (!sources.has(file)) sources.set(file, fs.readFileSync(`${PUBLIC_DIR}/${file}`, 'utf8'));
+    if (!sources.has(file)) sources.set(file, legacySource(file)); // with this branch's fixes (support/legacyFixes.ts)
     return sources.get(file)!;
 };
 
@@ -196,13 +197,14 @@ function gamedataFor(seed: number, log: unknown[]): Any {
     return gd;
 }
 
-export function legacyClassWorld(seed: number, testedFiles: readonly string[], extraFiles: readonly string[] = []): ClassWorld {
+/** raw: the legacy files without this branch's fixes (legacyFixes.ts), for the fix tests. */
+export function legacyClassWorld(seed: number, testedFiles: readonly string[], extraFiles: readonly string[] = [], raw = false): ClassWorld {
     const log: unknown[] = [];
     const gamedata = gamedataFor(seed, log);
     const globals: Record<string, unknown> = makeGlobals(seed, log, gamedata);
     for (const k of Object.keys(globals)) if (globals[k] === undefined) delete globals[k];
     const files = CLASS_FILE_ORDER.filter((f) => testedFiles.includes(f) || extraFiles.includes(f) || ALWAYS.includes(f));
-    const W = createLegacyWorld([...MODEL_FILES, ...files], globals);
+    const W = createLegacyWorld([...MODEL_FILES, ...files], globals, raw);
     const timers = globals.timers as Any[];
     delete globals.timers;
     return { W, log, restore: () => undefined, timers };

@@ -151,14 +151,16 @@ async function scenario(C: LegacyWorld, seed: (s: string) => void, log: unknown[
 
     // --- Hex-targeted fire: modes cycled, blink and ball, misses, ThoughtWave, hidden shooter, null hex.
     let mode = 1;
-    const weapon = (props: Record<string, unknown>) => ({ firingMode: 1, animationColor: [255, 128, 0], animationExplosionScale: 1, changeFiringMode() { mode = mode % 3 + 1; this.firingMode = mode; log.push(['changeFiringMode', mode]); }, ...props });
+    const weapon = (props: Record<string, unknown>) => ({ firingMode: 1, firingModes: { 1: 'a', 2: 'b', 3: 'c' }, animationColor: [255, 128, 0], animationExplosionScale: 1, changeFiringMode() { mode = mode % 3 + 1; this.firingMode = mode; log.push(['changeFiringMode', mode]); }, ...props });
     const fires = [
         { shooter: { id: 1 }, weapon: weapon({ animation: 'blink' }), fireOrder: { id: 21, x: 4, y: 2, firingMode: 3, shotshit: 1 } },
         { shooter: { id: 1 }, weapon: weapon({ animation: 'ball', noProjectile: true }), fireOrder: { id: 22, x: -1, y: 0, firingMode: 1, shotshit: 0 } },
         { shooter: { id: 4 }, weapon: new ThoughtWave(weapon({})), fireOrder: { id: 23, x: 2, y: 2, firingMode: 1, shotshit: 0, type: 'prefiring' } },
         { shooter: { id: 1, hidden: true }, weapon: weapon({}), fireOrder: { id: 24, x: 0, y: 0, firingMode: 1, shotshit: 1 } },
         // Missing x/y reaches the "null x/y" guard; a REAL null throws first (legacy bug, see the plan).
-        { shooter: { id: 3 }, weapon: weapon({ specialPosNoLauncher: true, ballistic: true }), fireOrder: { id: 25, x: undefined, y: undefined, firingMode: 1, shotshit: 0 } }
+        { shooter: { id: 3 }, weapon: weapon({ specialPosNoLauncher: true, ballistic: true }), fireOrder: { id: 25, x: undefined, y: undefined, firingMode: 1, shotshit: 0 } },
+        // ts-client-fixes: a weapon whose mode cycle never reaches the fired mode (legacy looped forever); the cycle stops after its 2 declared modes.
+        { shooter: { id: 1 }, weapon: weapon({ firingModes: { 1: 'a', 2: 'b' }, changeFiringMode() { log.push(['stuckChangeFiringMode']); } }), fireOrder: { id: 27, x: 1, y: 1, firingMode: 5, shotshit: 0 } }
     ];
     out.nullHexThrows = (() => {
         try { new C.HexTargetedWeaponFireAnimation(0, animationsById, container, 3, pool, logAnim, [{ shooter: { id: 3 }, weapon: weapon({}), fireOrder: { id: 26, x: null, y: null, firingMode: 1, shotshit: 1 } }]); return 'no error'; } catch (e) { return (e as Error).constructor.name; }
@@ -218,6 +220,7 @@ describe('replay animations', () => {
         const kinds = new Set((legacyLog as unknown[][]).map((e) => e[0]));
         for (const kind of ['icon.pos', 'icon.facing', 'icon.heading', 'icon.opacity', 'camera', 'log.fire', 'log.destroyed', 'log.remove', 'changeFiringMode', 'Audio.play', 'getAllHexTargetedBallistics']) expect(kinds, kind).toContain(kind);
 
+        expect((tsLog as unknown[][]).filter((e) => e[0] === 'stuckChangeFiringMode')).toHaveLength(2);
         for (const key of Object.keys(legacyResult)) {
             expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
         }

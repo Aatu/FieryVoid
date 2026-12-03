@@ -40,13 +40,14 @@ export function createMissileClasses(target: Window) {
 
             let next = false;
             let nextround = false;
-            for (let i = 0; i < this.missileCount.length; i++) {
+            let missileCount = this.missileCount || []; // ts-client-fixes: no server class sends missileCount; legacy threw here
+            for (let i = 0; i < missileCount.length; i++) {
                 if (next) {
-                    if ((this.missileCount[i] as number) > 0) { // i < length
+                    if ((missileCount[i] as number) > 0) { // i < length
                         this.firingMode = i;
                         return;
                     } else {
-                        if (i == this.missileCount.length - 1) {
+                        if (i == missileCount.length - 1) {
                             if (nextround) {
                                 this.firingMode = 1;
                                 return;
@@ -60,13 +61,13 @@ export function createMissileClasses(target: Window) {
                 if (i == mode) next = true;
             }
 
-            while (true) {
-                mode = this.firingMode + 1; // legacy re-declared the function-level `var mode`: one variable
-                if (this.firingModes[mode]) {
-                    this.firingMode = mode;
-                } else {
-                    this.firingMode = 1;
-                }
+            // ts-client-fixes: legacy wrapped this step in `while (true)` with no exit (the page froze); it is meant to run once:
+            // the next firing mode, or back to the first.
+            mode = this.firingMode + 1;
+            if (this.firingModes[mode]) {
+                this.firingMode = mode;
+            } else {
+                this.firingMode = 1;
             }
         }
     }

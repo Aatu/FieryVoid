@@ -105,7 +105,10 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
 
         const modeIteration = fire.fireOrder.firingMode; //change weapons data to reflect mode actually used - DK - 6 Jan 24
         if (modeIteration != weapon.firingMode) {
-            while (modeIteration != weapon.firingMode) { //will loop until correct mode is found
+            // ts-client-fixes: bounded by one full cycle of the declared modes, as combatLog's copy of this loop already is.
+            // Legacy looped until the mode matched, freezing the replay when it never did (a mode the weapon doesn't declare).
+            let modeGuard = weapon.firingModes ? Object.keys(weapon.firingModes).length : 1;
+            while (modeIteration != weapon.firingMode && modeGuard-- > 0) { //will loop until correct mode is found
                 weapon.changeFiringMode();
             }
         }

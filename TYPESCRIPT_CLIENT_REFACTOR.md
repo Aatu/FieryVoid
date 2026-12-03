@@ -4,7 +4,7 @@ The port copies legacy behaviour exactly, bugs included, so the comparison tests
 
 **Fix first** (chosen 2026-12-03 from the list below; where the fixes land, legacy through `master` then ported or the TS client only, is still open)
 
-*Hangs: the page freezes.*
+*Hangs: the page freezes.* Fixed in the TS client on branch ts-client-fixes (2026-12-03, fixes.hangs.test.ts); legacy still has them.
 - `MissileLauncher.changeFiringMode` (missile.js) ends in `while (true)` with no exit when the current mode is not an index of `missileCount`.
 - `ThirdspaceShieldGenerator.doPreset` (baseSystems.js) loops forever when no shield has the preset's side, the preset is not in the side map, or the pool sits between n and n+2.
 - `SelfRepair.getNextSystem` (baseSystems.js) wraps around forever when `currentlyDisplayedSystem` is at or past the end of `ship.systems`.

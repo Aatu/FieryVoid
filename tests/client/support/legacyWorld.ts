@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { legacySource, rawLegacySource } from './legacyFixes';
 
 export const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../source/public');
 
@@ -21,12 +22,13 @@ export type LegacyWorld = Record<string, any>;
  * The sandbox is a separate JS realm: its arrays and objects have different prototypes from the
  * test's, so compare results through toPlain() rather than directly.
  */
-export function createLegacyWorld(files: readonly string[], globals: Record<string, unknown> = {}): LegacyWorld {
+/** `raw`: the legacy files as they are, without this branch's fixes (support/legacyFixes.ts) - for the fix tests. */
+export function createLegacyWorld(files: readonly string[], globals: Record<string, unknown> = {}, raw = false): LegacyWorld {
     const sandbox: LegacyWorld = { console, ...globals };
     sandbox.window = sandbox;
     const context = vm.createContext(sandbox);
     for (const file of files) {
-        const code = fs.readFileSync(path.join(PUBLIC_DIR, file), 'utf8');
+        const code = raw ? rawLegacySource(file) : legacySource(file);
         vm.runInContext(code, context, { filename: file });
     }
     return sandbox;
