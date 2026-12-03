@@ -27,3 +27,6 @@ nano*
 # Local-only Discord secrets for the docker dev container (never commit)
 docker/php/varconfig.local.php
 .impeccable/config.json
+
+# Local design/implementation plans (*_PLAN.md etc.) - kept on disk, not in the repo
+/plans/
