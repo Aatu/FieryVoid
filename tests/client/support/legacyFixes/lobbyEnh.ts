@@ -117,6 +117,12 @@ export const lobbyEnhFixes: LegacyFix[] = [
         replace: FIGHTER_ROUNDS_REPLACE,
         count: 6
     },
+    {
+        file: FILE,
+        why: 'setEnhancementsShip MARK_FERV: +1 toHitBonus per level, as the server (Enhancements.php MARK_FERV)',
+        find: `//ship.toHitBonus += enhCount;`,
+        replace: `ship.toHitBonus += enhCount;`
+    },
     vedas('MINE_AML', 'Vedas-A'),
     vedas('MINE_BML', 'Vedas-B'),
     vedas('MINE_CML', 'Vedas-C')

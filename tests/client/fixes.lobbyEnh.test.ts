@@ -221,3 +221,26 @@ describe('lobbyEnhancements.setEnhancementsShip: Vedas mines', () => {
         }
     });
 });
+
+/* ------------------------------------------------------------- Markab Religious Fervor */
+
+describe('lobbyEnhancements.setEnhancementsShip: MARK_FERV', () => {
+    it('adds +1 toHitBonus per level, as the server (raw legacy left it out); the rest as raw legacy', () => {
+        const { raw, patched, ts } = worlds();
+        const run = (W: Any, count: number) => {
+            const ship: Any = { flight: false, systems: [], toHitBonus: 1, iniativebonus: 20, forwardDefense: 13, sideDefense: 15,
+                enhancementOptions: [row('MARK_FERV', count)] };
+            W.lobbyEnhancements.apply(ship);
+            return toPlain(ship) as Any;
+        };
+        for (const count of [0, 1, 2]) {
+            const got = run(ts, count);
+            expect(run(patched, count), `x${count}`).toEqual(got);
+            expect(got.toHitBonus).toBe(1 + count);
+            expect(got.iniativebonus).toBe(20 + count * 10);
+            const legacy = run(raw, count);
+            expect(legacy.toHitBonus).toBe(1);
+            expect({ ...legacy, toHitBonus: got.toHitBonus }).toEqual(got);
+        }
+    });
+});

@@ -623,7 +623,7 @@ export function createLobbyEnhancements() {
 
 					case 'MARK_FERV':
 						if (!ship.fervEnh) {
-							//ship.toHitBonus += enhCount;
+							ship.toHitBonus += enhCount; //ts-client-fixes: as the server (Enhancements.php MARK_FERV), +1 per level, ship-level
 							ship.iniativebonus += enhCount * 10;
 							ship.forwardDefense += enhCount * 2;
 							ship.sideDefense += enhCount * 2;
