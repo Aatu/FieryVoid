@@ -2415,7 +2415,8 @@ return {
 
         if (target.mine) {
             let mdew = window.ew.getDetectMEW(shooter);
-            let mineBonusActual = Math.max(0, (mdew + shooter.minesweeperbonus) - distance - (target.signature as number)); // a mine (checked above) carries it
+            //getDetectMEW already includes minesweeperbonus: the server's Detect Mines amount + minesweeperbonus, once (weapon.php calculateHitBase)
+            let mineBonusActual = Math.max(0, mdew - distance - (target.signature as number)); // a mine (checked above) carries it
             if (mineBonusActual !== 0) otherDetail.push({ label: 'Mine Detection', value: mineBonusActual });
         }
 

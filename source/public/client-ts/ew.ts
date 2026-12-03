@@ -573,7 +573,8 @@ return {
         let amount = 0;
         for (const entry of ship.EW || []) {
             if (entry.turn != window.gamedata.turn) continue;
-            if ((entry.type == "OEW") || (entry.type == "CCEW" && entry.amount > 0)) amount++;
+            //JAM counts as an offensive target for DIST too, as the server's getOEWTargetNum (ShipClasses.php)
+            if ((entry.type == "OEW") || (entry.type == "JAM") || (entry.type == "CCEW" && entry.amount > 0)) amount++;
         }
         return amount;
     },
@@ -1311,7 +1312,7 @@ return {
         let num = window.ew.getNumOfOffensiveTargets(ship);
         if (num > 0) return amount / num;
 
-        return amount;
+        return 0; //no offensive target to disrupt: 0, as the server's EW::getDistruptionEW
     },
 
     /* ============================================================================================
