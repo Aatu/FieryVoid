@@ -90,7 +90,9 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
 
         const icon = this.shipIconContainer.getByShip(shooter);
         const startPosition = window.FireAnimationHelper.getShipPositionForFiring(icon, time, this.movementAnimations, weapon, this.turn, fire.fireOrder);
-        let endPosition = coordinateConverter.fromHexToGame(new Offset(fire.fireOrder.x as number, fire.fireOrder.y as number));
+        // ts-client-fixes: a null x skips the conversion (new Offset(null, y) threw on null.q, crashing the replay) and reaches the guard below.
+        let endPosition = fire.fireOrder.x === null ? null
+            : coordinateConverter.fromHexToGame(new Offset(fire.fireOrder.x as number, fire.fireOrder.y as number));
 
         // Guard: some fire orders (e.g. CaptorMine) store null for x/y because they are
         // not truly hex-targeted. Fall back to startPosition — the mine fires at a target
