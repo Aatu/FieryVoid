@@ -3462,7 +3462,9 @@ export function createShipMovement() {
 
         if (ship.flight || ship.osat) {
             commit = true;
-            assignedThrust[0] = requiredThrust[0];
+            //ts-client-fixes: an OSAT's turn costs nothing (requiredThrust []), so nothing is assigned; legacy wrote
+            //assignedThrust[0] = undefined, which made getRemainingEngineThrust NaN for the rest of the turn
+            if (ship.flight) assignedThrust[0] = requiredThrust[0];
         }
 
         ship.movement[ship.movement.length] = {
