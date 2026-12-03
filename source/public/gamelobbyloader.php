@@ -131,9 +131,7 @@ try {
     echo json_encode([
         'error' => Debug::clientMessage($e),
         'code'  => $e->getCode(),
-        'logid' => $logid,
-        'file' => $e->getFile(),
-        'line' => $e->getLine()
+        'logid' => $logid //no file/line: they name server paths (ERROR_DISCLOSURE_PLAN.md) - the log has both
     ]);
 }
 
