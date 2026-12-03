@@ -2265,7 +2265,6 @@ return {
         }
 
         let firecontrol = (fcIndexOverride != null) ? weapon.fireControl[fcIndexOverride] : window.weaponManager.getFireControl(target, weapon);
-        if (target.mine && weapon.canShootMines) weapon.fireControl[1] = -4; //preserved as-is from old code; mutates next-call FC
         /* An officer the player has just ordered to move (OFFICERS_PLAN.md Stage 10) serves nowhere this turn: the server
            drops his +1 once the move is committed, so the preview drops it now. 0 for every ordinary weapon. */
         if (firecontrol !== null && firecontrol !== undefined && window.officers) firecontrol -= window.officers.pendingMoveFireControl(shooter, weapon);
@@ -2679,7 +2678,13 @@ return {
                  + shotMods.calledShot
                  + shotMods.otherTotal
                  - edfPenalty;
-        let hitChance = window.weaponManager.goalToPercent(goal);
+        /* A mine-capable defensive weapon (Interceptor, Guardian Array, Sentinel) at a Mine: -20% straight off the hit
+           chance, after the d20 total is turned into a percentage - its fire control (usually null, counted as 0) is
+           left as it is. ⚠️ MIRROR PAIR with `if($targetShip instanceof Mine) $fireOrder->needed -= 20;` in
+           InterceptorMkI/GuardianArray::calculateHitBase (defensive.php). Legacy instead wrote fireControl[1] = -4 into
+           the weapon, so its first preview had no penalty and every later one at any small target had FC -4. */
+        let minePenalty = (target.mine && weapon.canShootMines) ? 20 : 0;
+        let hitChance = window.weaponManager.goalToPercent(goal) - minePenalty;
 
         //Build modifier list (zeros omitted)
         let modifiers: HitChanceModifier[] = [];
@@ -2707,9 +2712,10 @@ return {
         pushIfNonZero('edfPenalty',       'Energy Draining Field', -edfPenalty);
         pushIfNonZero('other',            'Other',             shotMods.otherTotal);
 
-        //Dev-mode invariant: breakdown sum must reproduce hitChance
+        //Dev-mode invariant: breakdown sum must reproduce hitChance (the mine row is a whole -20%, taken after rounding)
         let sumCheck = modifiers.reduce(function (s, m) { return s + m.value; }, 0);
-        if (window.weaponManager.goalToPercent(sumCheck) !== hitChance) {
+        pushIfNonZero('mineTarget',       'Defensive Weapon vs Mine', -minePenalty / 5);
+        if (window.weaponManager.goalToPercent(sumCheck) - minePenalty !== hitChance) {
             console.warn('calculateHitChange breakdown sum mismatch', { sumCheck: sumCheck, hitChance: hitChance, goal: goal });
         }
 
