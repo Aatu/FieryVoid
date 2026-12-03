@@ -387,7 +387,7 @@ public function advance(TacGamedata $gameData, DBManager $dbManager)
 								}
 							}
 							if(count($newFireOrders) > 0) {
-								if (Firing::validateFireOrders($newFireOrders, $gd)){
+								if (Firing::validateFireOrders($newFireOrders, $gd, false)){ //server-made (every mine, any owner): not judged as a player's orders
 									$dbManager->submitFireorders($gameData->id, $newFireOrders, $gameData->turn, $gameData->phase);
 								}else{
 									throw new Exception("Failed to validate Mine firing orders");
