@@ -5,7 +5,7 @@ description: How FieryVoid's TypeScript client (source/public/client-ts/, branch
 
 # The TypeScript client: how it works and how it was built
 
-This describes what was done and how. It sets no rules: how to work now is decided in each brief. History, batch by batch, is in `TYPESCRIPT_CLIENT_LOG.md` (grep it, don't read it whole).
+This describes what was done and how. It sets one rule (code changes must be tested, under Types); everything else about how to work now is decided in each brief. History, batch by batch, is in `TYPESCRIPT_CLIENT_LOG.md` (grep it, don't read it whole).
 
 ## Where things stand (2026-12-03)
 - The whole legacy client (`source/public/client/`, game and lobby pages, React UI included) has a TypeScript twin in `source/public/client-ts/`, at the same paths with the same names. The port was 1:1 (bugs included) so that the comparison tests could prove sameness.
@@ -70,6 +70,12 @@ This describes what was done and how. It sets no rules: how to work now is decid
   - `for...in` became `for...of`, or `Object.values(map || {})` for PHP maps, which arrive as `[]` when empty. Holes and `splice` need care.
   - Index reads go through the accessors.
 - **Annotation-only changes leave the dist JS byte-identical**, which is a cheap check that nothing changed.
+- **Rule (user, 2026-12-03): code changes are allowed, but must be tested properly.** Any edit that changes the built JS (a guard rewritten for the types, a coercion added, a loop converted) needs:
+  - a comparison test that runs the changed lines (check that one exists; write one if not);
+  - the edge values the old code tolerated tried on both versions (`null`, `undefined`, `0`, `''`, a string where a number is typed, a missing index). Batch 66 rewrote `!choice` as `typeof choice !== 'object'`, which throws on `null`, and the suite passed;
+  - a deliberate break of each changed spot, to see that a test catches it;
+  - a browser parity run when no comparison test reaches the code.
+  Report in the batch log which of these ran. A difference kept on purpose is logged, not left silent.
 - **What the remaining `Any` are:** `any-audit.py` categorises them. They are mostly untyped parameters and locals, DOM/jQuery events, and a residue of legacy patterns: copying properties by name, `this` in object literals, and variables legacy reuses for different things.
 
 ## Checking the TS client against legacy
