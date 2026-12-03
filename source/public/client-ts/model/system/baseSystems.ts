@@ -182,7 +182,8 @@ export function createBaseSystemsClasses(target: Window) {
     	return null;
     };
 
-    //The other units of this ship's fleet - same player, same slot (one player may hold several slots).
+    //The units of this ship's fleet, the ship itself included (as ElintScanner::getJealousElintQuota counts) - same
+    //player, same slot (one player may hold several slots).
     ElintScanner.getFleetShips = function (ship: Ship) {
     	return window.gamedata.ships.filter(function (other) {
     		return other.userid == ship.userid && other.slot == ship.slot;
