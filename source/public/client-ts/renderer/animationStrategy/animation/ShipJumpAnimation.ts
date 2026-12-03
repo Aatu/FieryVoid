@@ -2,13 +2,12 @@
 // window.ShipJumpAnimation). Camera pan, jump-point swirl, sound and fade-out for a ship leaving
 // through a jump point. CameraPositionAnimation, FireAnimationHelper, ShipJumpPoint, gamedata and
 // applyReplayPlaybackRate are read from window at call time.
-import { coordinateConverter } from '../../../lib/coordinateConverter';
 import { inheritLegacyConstructor, legacyPrototype } from '../../../legacyCompat';
-import type { Point } from '../../../types/geometry';
 import type { ThreeObject } from '../../../types/three';
 import type { AnimationConstructor, MovementAnimations, ReplayPiece } from './Animation';
 import type { ShipIcon } from '../../icon/ShipIcon';
-import { lastOf } from '../../../model/accessors';
+import { getShipPositionAfterFiring } from './FireAnimationHelper';
+import { updateShipFadeOut } from './shipFadeOut';
 
 export function createShipJumpAnimation(Animation: AnimationConstructor) {
 
@@ -41,7 +40,7 @@ export function createShipJumpAnimation(Animation: AnimationConstructor) {
 
             this.animations = [];
 
-            const position = getJumpPosition(this.shipIcon, this.time, movementAnimations);
+            const position = getShipPositionAfterFiring(this.shipIcon, this.time, movementAnimations);
             const cameraAnimation = new window.CameraPositionAnimation(position, this.time);
             this.animations.push(cameraAnimation);
 
@@ -87,20 +86,7 @@ export function createShipJumpAnimation(Animation: AnimationConstructor) {
                 animation.render(now, total, last, delta, zoom, back, paused);
             });
 
-            // --- existing opacity fading code ---
-            let opacity: number;
-            if (t > this.fadeoutTime && t < this.fadeoutTime + this.fadeoutDuration) {
-                opacity = 1 - (t - this.fadeoutTime) / this.fadeoutDuration;
-            } else if (t < this.fadeoutTime) {
-                opacity = 1;
-            } else {
-                opacity = 0;
-            }
-
-            if (this.currentOpacity !== opacity) {
-                this.currentOpacity = opacity;
-                this.shipIcon.setOpacity(opacity);
-            }
+            updateShipFadeOut(this, t);
         }
 
         getDuration(): number {
@@ -118,18 +104,6 @@ export function createShipJumpAnimation(Animation: AnimationConstructor) {
 
     inheritLegacyConstructor(ShipJumpAnimation);
     legacyPrototype(ShipJumpAnimation, ['render', 'getDuration', 'cleanUp']);
-
-    /* A boosted drive leaves at the END of Firing, and the replay plays the jump after all firing - so a ship a forced
-       move shifted this turn (a Pre-Firing shift, a Gravity Well's pull) jumps from where that left it. The movement
-       animation alone stops where its own movement ended (a dragged Jupiter opened its vortex 3 hexes short, game
-       4550). Same rule as ShipDestroyedAnimation. */
-    function getJumpPosition(shipIcon: ShipIcon, time: number, movementAnimations: MovementAnimations): Point {
-        if (shipIcon.preFireMovements && shipIcon.preFireMovements.length > 0) {
-            const lastMove = lastOf(shipIcon.preFireMovements);
-            return coordinateConverter.fromHexToGame(lastMove.position);
-        }
-        return window.FireAnimationHelper.getShipPositionAtTime(shipIcon, time, movementAnimations);
-    }
 
     return ShipJumpAnimation;
 }

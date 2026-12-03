@@ -6,9 +6,9 @@
 // particles are pre-spawned with explicit activation times so timeline
 // scrubbing in the replay shows them at the correct positions.
 import { inheritLegacyConstructor, legacyPrototype } from '../../../../legacyCompat';
-import { mathlib } from '../../../../mathlib';
 import type { ThreeObject } from '../../../../types/three';
 import type { ParticleAnimationConstructor } from '../ParticleAnimation';
+import { addHitExplosions, createBoltProjectile, renderBoltSounds, setUpFlight } from './projectile';
 import type { ProjectileArgs } from './BoltEffect';
 
 export function createMissileEffect(ParticleAnimation: ParticleAnimationConstructor) {
@@ -40,25 +40,7 @@ export function createMissileEffect(ParticleAnimation: ParticleAnimationConstruc
             args = args || {};
 
             this.scene = args.scene;
-            this.time = args.time || 0;
-            this.hit = args.hit || false;
-            this.speed = args.speed || 1.6;
-            this.color = args.color || new window.THREE.Color(0, 0, 0);
-            this.origin = args.origin;
-            this.target = { x: args.target.x, y: args.target.y };
-            this.damage = args.damage || 0;
-            this.size = args.size || 100;
-            this.angle = -mathlib.getCompassHeadingOfPoint(this.origin, this.target);
-
-            let distance = mathlib.distance(this.origin, this.target);
-            if (!this.hit) {
-                distance += Math.random() * 100 + 50;
-            }
-            this.speedVector = mathlib.getPointInDirection(this.speed, -this.angle, 0, 0, true);
-            this.duration = distance / this.speed;
-
-            this.fadeInSpeed = 25;
-            this.fadeOutSpeed = this.hit ? 0 : 1000;
+            setUpFlight(this, args);
 
             this.hasParticle = args.hasParticle;
 
@@ -74,37 +56,10 @@ export function createMissileEffect(ParticleAnimation: ParticleAnimationConstruc
                 MissileEffect.cachedImpactAudio = new Audio("client/renderer/animationStrategy/animation/sound/ExplosionAudio.mp3");
             }
 
-            if (this.hit) {
-                this.duration -= 25;
-
-                new window.Explosion(this.emitterContainer, {
-                    size: this.size / 4,
-                    position: this.target,
-                    type: "glow",
-                    color: args.color,
-                    time: this.time + this.duration
-                });
-
-                if (this.damage) {
-                    new window.Explosion(this.emitterContainer, {
-                        size: 12 * this.damage + 12,
-                        position: this.target,
-                        type: ["gas", "pillar"][Math.round(Math.random() * 2)],
-                        time: this.time + this.duration
-                    });
-                }
-            }
+            addHitExplosions(this, args, 4);
 
             // Missile head — same pattern as BoltEffect.
-            createMissileHead.call(this, this.size, this.color, this.origin);
-            if (this.hasParticle) {
-                createMissileHead.call(
-                    this,
-                    this.size / 2,
-                    { r: 1, g: 1, b: 1 },
-                    mathlib.getPointInDirection(this.size / 4.5, -this.angle, this.origin.x, this.origin.y, true)
-                );
-            }
+            createBoltProjectile(this);
 
             spawnTrail.call(this);
 
@@ -119,55 +74,12 @@ export function createMissileEffect(ParticleAnimation: ParticleAnimationConstruc
         }
 
         override render(now: number, total: number, last: number, delta: number, zoom: unknown, back?: unknown, paused?: unknown): void {
-            if (this.emitterContainer && this.emitterContainer.render) {
-                this.emitterContainer.render(now, total, last, delta, zoom, back, paused);
-            }
-
-            if (window.gamedata.playAudio && !this.playedLaunchSound && (total as number) >= this.time && !paused && !back) {
-                try {
-                    const launchSound = MissileEffect.cachedLaunchAudio!.cloneNode(true) as HTMLAudioElement;
-                    launchSound.volume = this.soundVolume;
-                    launchSound.currentTime = 0;
-                    window.applyReplayPlaybackRate(launchSound);
-                    launchSound.play().catch(() => { });
-                    this.playedLaunchSound = true;
-                } catch (e) {
-                    console.warn("Missile launch sound failed:", e);
-                }
-            }
-
-            if (window.gamedata.playAudio && this.hit && !this.playedImpactSound && (total as number) >= this.time + this.duration - 50 && !paused && !back) {
-                try {
-                    const impactSound = MissileEffect.cachedImpactAudio!.cloneNode(true) as HTMLAudioElement;
-                    impactSound.volume = this.soundVolume;
-                    impactSound.currentTime = 0;
-                    window.applyReplayPlaybackRate(impactSound);
-                    impactSound.play().catch(() => { });
-                    this.playedImpactSound = true;
-                } catch (e) {
-                    console.warn("Missile impact sound failed:", e);
-                }
-            }
+            renderBoltSounds(this, MissileEffect.cachedLaunchAudio, MissileEffect.cachedImpactAudio, "Missile", now, total, last, delta, zoom, back, paused);
         }
     }
 
     inheritLegacyConstructor(MissileEffect);
     legacyPrototype(MissileEffect, ['getDuration', 'render']);
-
-    function createMissileHead(this: MissileEffect, size: number, color: unknown, position: { x: number; y: number }): void {
-        const particle = this.emitterContainer.getParticle(this);
-        particle
-            .setSize(size)
-            .setFadeIn(this.time, this.fadeInSpeed)
-            .setFadeOut(this.time + this.duration, this.fadeOutSpeed)
-            .setOpacity(1.0)
-            .setActivationTime(this.time)
-            .setVelocity(this.speedVector)
-            .setPosition(position)
-            .setTexture(window.BaseParticle.prototype.texture.bolt)
-            .setColor(color)
-            .setAngle(this.angle);
-    }
 
     function spawnTrail(this: MissileEffect): void {
         const scale = 0.5; //Maybe change
