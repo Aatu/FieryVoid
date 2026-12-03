@@ -77,3 +77,56 @@ describe('moveTooltip: a mouseenter without a mouseleave', () => {
         expect(ts).toEqual(raw);
     });
 });
+
+// ------------------------------------------------------------------------------------------ botPanel stored height
+
+describe('botPanel.applyStoredHeight: the same top as the drag clamp', () => {
+    const BP = 'client/UI/botPanel.js';
+    const H = [59, 60, 120, 700, 710, 711, 799, 800, 801];
+    /** innerHeight 800 (drag top 710) and 100 (drag top 120): which stored heights does each side apply? */
+    const results = (W: Any, setInner: (h: number) => void, store: Record<string, string>) => {
+        const out: Record<string, (string | null)[]> = {};
+        for (const inner of [800, 100]) {
+            setInner(inner);
+            out[inner] = H.map((h) => {
+                store.k = String(h);
+                const el = document.createElement('div');
+                W.botPanel.applyStoredHeight(el, 'k', '--fv-log-h');
+                return el.style.getPropertyValue('--fv-log-h') || null;
+            });
+        }
+        return out;
+    };
+    const legacy = (raw: boolean) => {
+        const store: Record<string, string> = {};
+        const g: Any = { $: jq, jQuery: jq, document, innerHeight: 0, localStorage: { getItem: (k: string) => store[k] ?? null } };
+        const W = createLegacyWorld([BP], g, raw);
+        return results(W, (h) => { W.innerHeight = h; }, store);
+    };
+    const savedInner = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+    const savedStorage = Object.getOwnPropertyDescriptor(window, 'localStorage');
+    afterEach(() => {
+        for (const [k, d] of [['innerHeight', savedInner], ['localStorage', savedStorage]] as const) {
+            delete w[k];
+            if (d) Object.defineProperty(window, k, d);
+        }
+        delete w.botPanel;
+    });
+
+    it('rejects a stored height above innerHeight - 90 (raw legacy took it up to innerHeight)', () => {
+        const store: Record<string, string> = {};
+        Object.defineProperty(window, 'localStorage', { configurable: true, value: { getItem: (k: string) => store[k] ?? null } });
+        loadPortedFiles([BP], window);
+        const ts = results(w, (h) => Object.defineProperty(window, 'innerHeight', { configurable: true, value: h }), store);
+        const raw = legacy(true);
+        expect(raw).toEqual({
+            800: [null, '60px', '120px', '700px', '710px', '711px', '799px', '800px', null],
+            100: [null, '60px', '120px', null, null, null, null, null, null]
+        });
+        expect(ts).toEqual({
+            800: [null, '60px', '120px', '700px', '710px', null, null, null, null],
+            100: [null, '60px', '120px', null, null, null, null, null, null]
+        });
+        expect(legacy(false)).toEqual(ts);
+    });
+});

@@ -10,5 +10,11 @@ export const panelsFixes: LegacyFix[] = [
         replace: `            jQuery("#movetooltip").remove();
             var tooltip = jQuery(moveTooltipHTML);
 `
+    },
+    {
+        file: 'client/UI/botPanel.js',
+        why: 'botPanel.applyStoredHeight: a stored height was accepted up to innerHeight, 90px above the grip\'s drag clamp',
+        find: `h > Math.max(120, window.innerHeight)) return;`,
+        replace: `h > Math.max(120, window.innerHeight - 90)) return;`
     }
 ];

@@ -144,7 +144,8 @@ return {
 		let raw = window.localStorage.getItem(key);
 		if (!raw) return;
 		let h = parseInt(raw, 10);
-		if (!isFinite(h) || h < 60 || h > Math.max(120, window.innerHeight)) return;
+		//ts-client-fixes: the same top as the grip's drag clamp (was innerHeight, 90px more than a drag allows)
+		if (!isFinite(h) || h < 60 || h > Math.max(120, window.innerHeight - 90)) return;
 		el.style.setProperty(prop, h + "px");
 	},
 
