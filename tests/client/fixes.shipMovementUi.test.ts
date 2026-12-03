@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createLegacyWorld, loadJQuery } from './support/legacyWorld';
 import { outcome, toPlain } from './support/plain';
+import { SHIP_MOVEMENT_MARKUP } from './support/shipMovementMarkup';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -17,7 +18,7 @@ loadJQuery();
 const w = window as Any;
 const jq = w.jQuery;
 const FILES = ['client/ShipMovementCallbacks.js', 'client/UI/shipMovement.js'];
-const KEYS = ['UI', 'ShipMovementCallbacks', 'shipManager', 'gamedata', 'graphics', 'Image'];
+const KEYS = ['UI', 'ShipMovementCallbacks', 'shipManager', 'gamedata', 'graphics', 'Image', 'mathlib', 'matchMedia', 'weaponManager'];
 const saved = new Map(KEYS.map((k) => [k, Object.getOwnPropertyDescriptor(w, k)]));
 afterEach(() => {
     for (const k of KEYS) { const d = saved.get(k); if (d) Object.defineProperty(w, k, d); else delete w[k]; }
@@ -119,6 +120,57 @@ describe('UI.shipMovement.drawUIimage: a late image from an earlier draw no long
             const legacy = run(raw, envs.raw, order) as Any[];
             expect(legacy).toContainEqual(['draw', 'a', 'first.png']);
             expect(lastOnA(legacy)).toBe(order.indexOf(0) > order.indexOf(2) ? 'first.png' : 'second.png');
+        }
+    });
+});
+
+// ------------------------------------------------------------------------------------------ gravitic right turn
+
+describe('UI.shipMovement.drawShipMovementUI: the gravitic right-turn icon asks about the right side', () => {
+    /** Every movement query says no, except canGraviticTurn for the sides in `allowed` (a side-specific answer). */
+    const globals = (allowed: boolean[], asked: unknown[]) => {
+        const movement = new Proxy({}, { get: (_t, k) => (k === 'canGraviticTurn'
+            ? (_ship: unknown, right: boolean) => { asked.push(right); return allowed.includes(right); }
+            : () => false) });
+        return {
+            $: jq, jQuery: jq, document, Image: function Image() { return document.createElement('img'); },
+            shipManager: new Proxy({ movement }, { get: (t: Any, k) => (k in t ? t[k] : () => 0) }),
+            weaponManager: new Proxy({}, { get: () => () => false }),
+            gamedata: { gamephase: 2 },
+            mathlib: { getPointInDirection: () => ({ x: 0, y: 0 }), addToDirection: () => 0 },
+            graphics: { getCanvas: () => null, clearSmallCanvas: () => undefined, drawAndRotate: () => undefined },
+            matchMedia: () => ({ matches: false })
+        };
+    };
+    /** raw: true = unpatched legacy, false = patched legacy, null = the TS port. */
+    const draw = (raw: boolean | null, allowed: boolean[]) => {
+        document.body.innerHTML = `<div id="host">${SHIP_MOVEMENT_MARKUP}</div>`;
+        const asked: unknown[] = [];
+        let W: Any;
+        if (raw === null) {
+            for (const [k, v] of Object.entries(globals(allowed, asked))) {
+                if (k !== 'document') Object.defineProperty(w, k, { value: v, configurable: true, writable: true, enumerable: true });
+            }
+            loadPortedFiles(FILES, window);
+            W = w;
+        } else W = createLegacyWorld(FILES, globals(allowed, asked), raw);
+        const ship = { id: 7, flight: true, movement: [{}] };
+        const result = outcome(() => W.UI.shipMovement.drawShipMovementUI(ship, new W.ShipMovementCallbacks(ship, () => undefined)));
+        const shown = (id: string) => document.getElementById(id)!.style.display !== 'none';
+        return { result, asked, left: shown('graviticTurnLeft'), right: shown('graviticTurnRight') };
+    };
+
+    it('each icon follows its own side; raw legacy gated the right icon on the left side', () => {
+        for (const allowed of [[], [false], [true], [false, true]]) {
+            const got = draw(null, allowed);
+            expect(draw(false, allowed), String(allowed)).toEqual(got);
+            expect(got.result).not.toHaveProperty('threw');
+            expect(got.asked).toEqual([false, true]);
+            expect(got.left, String(allowed)).toBe(allowed.includes(false));
+            expect(got.right, String(allowed)).toBe(allowed.includes(true));
+            const legacy = draw(true, allowed);
+            expect(legacy.asked).toEqual([false, false]);
+            expect(legacy.right, String(allowed)).toBe(allowed.includes(false));
         }
     });
 });

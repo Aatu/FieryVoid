@@ -26,5 +26,12 @@ export const shipMovementUiFixes: LegacyFix[] = [
             $(img).on("load", function () {
                 if (canvas && latest.get(canvas) !== img) return;
                 graphics.clearSmallCanvas(canvas);`
+    },
+    {
+        file: 'client/UI/shipMovement.js',
+        why: 'the gravitic right-turn icon asks canGraviticTurn for the right side (it asked the left side\'s question; user ruling)',
+        find: `            if (shipManager.movement.canGraviticTurn(ship, false)) {`,
+        replace: `            if (shipManager.movement.canGraviticTurn(ship, true)) {`,
+        after: `//GRAVTIC TURN RIGHT`
     }
 ];

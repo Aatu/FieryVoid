@@ -752,7 +752,7 @@ return {
 
             //GRAVTIC TURN RIGHT
             let graviticTurnRight = window.UI.shipMovement.graviticTurnRightElement;
-            if (window.shipManager.movement.canGraviticTurn(ship, false)) {
+            if (window.shipManager.movement.canGraviticTurn(ship, true)) {
                 window.UI.shipMovement.drawUIElement(graviticTurnRight, pos.x, pos.y, s, dis * 1.4, angle, "img/graviticTurnRight1.png", "graviticTurnRightCanvas", shipHeading);
             } else {
                 graviticTurnRight.hide();
