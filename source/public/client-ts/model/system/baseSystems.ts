@@ -190,15 +190,20 @@ export function createBaseSystemsClasses(target: Window) {
     	});
     };
 
-    //ceil(N/4), N = the fleet's live, deployed ships with an intact Jealous array. Mirrors
-    //ElintScanner::getJealousElintQuota, which is what the server enforces.
+    //ceil(N/4), N = the fleet's live, deployed ships with at least one intact Jealous array (any of them, not only
+    //the first: getJealousArray's). Mirrors ElintScanner::getJealousElintQuota, which is what the server enforces.
     ElintScanner.getJealousQuota = function (ship: Ship) {
     	let count = 0;
     	ElintScanner.getFleetShips(ship).forEach(function (other: Ship) {
     		if (window.shipManager.isDestroyed(other)) return;
     		if (window.shipManager.getTurnDeployed(other) > window.gamedata.turn) return;
-    		let array = ElintScanner.getJealousArray(other);
-    		if (array && !window.shipManager.systems.isDestroyed(other, array)) count++;
+    		if (other.flight || !other.systems) return;
+    		for (const system of valuesOf(other.systems)) {
+    			if (system instanceof ElintScanner && system.isJealousElint() && !window.shipManager.systems.isDestroyed(other, system)) {
+    				count++;
+    				return;
+    			}
+    		}
     	});
     	return Math.ceil(count / 4);
     };
