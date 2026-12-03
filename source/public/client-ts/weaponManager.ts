@@ -4239,7 +4239,11 @@ return {
                 debug && console.log("trying to fire in wrong phase for ballistic weapon");
                 continue;
             }
-            if (!weapon.ballistic && window.gamedata.gamephase != 3 && (weapon.preFires && window.gamedata.gamephase != 5)) {
+            //The selection rule's phases (SystemIcon click, selectAllWeapons, onModeClicked): a normal weapon in
+            //Firing (3), a pre-firing one in Pre-Firing (5); the ballistic test above holds Initial Orders (1). Legacy
+            //only refused a pre-firing weapon outside 3/5. An abduction drive declares in Initial Orders, as it selects.
+            if (!weapon.ballistic && !(window.gamedata.gamephase == 3 && !weapon.preFires) && !(window.gamedata.gamephase == 5 && weapon.preFires)
+                && !(typeof weapon.canSelectForAbduction === 'function' && weapon.canSelectForAbduction(selectedShip))) {
                 debug && console.log("trying to fire in wrong phase for normal weapon");
                 continue;
             }
@@ -4571,7 +4575,8 @@ return {
             if (weapon.ballistic && window.gamedata.gamephase != 1) {
                 continue;
             }
-            if (!weapon.ballistic && window.gamedata.gamephase != 3 && (weapon.preFires && window.gamedata.gamephase != 5)) { //
+            //The selection rule's phases, as in targetShip: a normal weapon in 3, a pre-firing one in 5 (ballistic: 1, above).
+            if (!weapon.ballistic && !(window.gamedata.gamephase == 3 && !weapon.preFires) && !(window.gamedata.gamephase == 5 && weapon.preFires)) {
                 continue;
             }
 

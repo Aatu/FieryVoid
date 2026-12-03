@@ -34,5 +34,20 @@ export const weaponOrdersFixes: LegacyFix[] = [
                 if (hostShip) {`,
         replace: `                if (hostShip) {
                     var hostSections = weaponManager.getShipHittingSide(selectedShip, hostShip);`
+    },
+    {
+        file: 'client/weaponManager.js',
+        why: 'targetShip: the phase gate takes the selection rule (normal weapon in 3, pre-firing in 5; an abduction drive in 1); it only refused a pre-firing weapon outside 3/5',
+        find: `            if (!weapon.ballistic && gamedata.gamephase != 3 && (weapon.preFires && gamedata.gamephase != 5)) {
+                debug && console.log("trying to fire in wrong phase for normal weapon");`,
+        replace: `            if (!weapon.ballistic && !(gamedata.gamephase == 3 && !weapon.preFires) && !(gamedata.gamephase == 5 && weapon.preFires)
+                && !(typeof weapon.canSelectForAbduction === 'function' && weapon.canSelectForAbduction(selectedShip))) {
+                debug && console.log("trying to fire in wrong phase for normal weapon");`
+    },
+    {
+        file: 'client/weaponManager.js',
+        why: 'targetHex: the phase gate takes the selection rule (normal weapon in 3, pre-firing in 5)',
+        find: `            if (!weapon.ballistic && gamedata.gamephase != 3 && (weapon.preFires && gamedata.gamephase != 5)) { //`,
+        replace: `            if (!weapon.ballistic && !(gamedata.gamephase == 3 && !weapon.preFires) && !(gamedata.gamephase == 5 && weapon.preFires)) {`
     }
 ];

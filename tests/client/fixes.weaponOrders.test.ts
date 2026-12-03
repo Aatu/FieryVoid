@@ -156,3 +156,77 @@ describe('weaponManager.targetingShipTooltip: a pod attached to a host', () => {
         expect(tooltip(all.raw, null, 2).result).toHaveProperty('threw');
     });
 });
+
+describe('weaponManager.targetShip / targetHex: the phase gate takes the selection rule', () => {
+    /* The selection rule (SystemIcon click, selectAllWeapons, onModeClicked): a normal weapon in Firing (3), a ballistic
+       one in Initial Orders (1), a pre-firing one in Pre-Firing (5). Raw legacy's gate only refused a pre-firing weapon
+       outside 3/5, so a normal weapon got through in 5 or 2 and a pre-firing one in 3. A weapon past the gate is seen at
+       checkConflictingFireOrder (stubbed to record it and stop); one refused is skipped silently, as before. */
+    let REACHED: number[] = [];
+    const arm = (W: Any) => {
+        Object.assign(W.shipManager, { isDestroyed: () => false, isDisabled: () => false });
+        W.shipManager.movement.isUncontrolled = () => false;
+        Object.assign(W.weaponManager, {
+            isHidden: () => false,
+            checkSkindancing: () => true,
+            checkConflictingFireOrder: (_s: Any, wpn: Any) => { REACHED.push(wpn.id); return true; },
+            removeFiringOrder: () => undefined,
+            unSelectWeapon: () => undefined
+        });
+        return W;
+    };
+    const kinds: Record<string, Any> = {
+        normal: {},
+        ballistic: { ballistic: true },
+        preFires: { preFires: true },
+        // the Gravitic Augmenter's flag pair if both were ever set (it sets one or the other per mode)
+        preFiresBallistic: { preFires: true, ballistic: true }
+    };
+    const PHASES = [-1, 1, 2, 5, 3, 4];
+    const shooter = { id: 1, flight: false, shipSizeClass: 3 };
+    const target = { id: 2, flight: false, shipSizeClass: 3, Huge: 0 };
+    const reached = (W: Any, how: 'ship' | 'hex', phase: number, extra: Any) => {
+        W.gamedata.gamephase = phase;
+        REACHED = [];
+        const wpn = weapon(1, { fireControl: [1, 1, 1], ...extra, ...(how === 'hex' ? { hextarget: true } : {}) });
+        W.gamedata.selectedSystems = [wpn];
+        const result = how === 'ship' ? outcome(() => W.weaponManager.targetShip(shooter, target)) : outcome(() => W.weaponManager.targetHex(shooter, { q: 1, r: 1 }));
+        return { result: toPlain(result), reached: REACHED.length > 0 };
+    };
+    // ballistic is tested first in both functions, so a ballistic pre-fire weapon stays an Initial Orders one
+    const rule = (phase: number, k: Any) => (phase === 1 && !!k.ballistic) || (phase === 5 && !!k.preFires && !k.ballistic) || (phase === 3 && !k.ballistic && !k.preFires);
+
+    for (const how of ['ship', 'hex'] as const) {
+        it(`${how}: TS and patched legacy follow the selection rule; raw legacy differs only where the ruling changes it`, () => {
+            const all = worlds();
+            for (const W of Object.values(all)) arm(W);
+            const changed: string[] = [];
+            for (const [name, k] of Object.entries(kinds)) {
+                for (const phase of PHASES) {
+                    const label = `${name} in ${phase}`;
+                    const got = reached(all.ts, how, phase, k);
+                    expect(got.result, label).toEqual(toPlain(outcome(() => undefined)));
+                    expect(got.reached, label).toBe(rule(phase, k));
+                    expect(reached(all.patched, how, phase, k), label).toEqual(got);
+                    const raw = reached(all.raw, how, phase, k);
+                    if (raw.reached !== got.reached) changed.push(label);
+                    else expect(raw, label).toEqual(got);
+                }
+            }
+            // raw legacy let a normal weapon through outside Firing, and a pre-firing one in Firing
+            expect(changed).toEqual(['normal in -1', 'normal in 1', 'normal in 2', 'normal in 5', 'normal in 4', 'preFires in 3']);
+        });
+    }
+
+    it('ship: an abduction drive (not ballistic, selectable only in Initial Orders) still declares in phase 1, as raw legacy', () => {
+        const all = worlds();
+        for (const W of Object.values(all)) arm(W);
+        for (const phase of PHASES) {
+            const extra = { canSelectForAbduction: () => phase === 1 };
+            const got = reached(all.ts, 'ship', phase, extra);
+            expect(reached(all.patched, 'ship', phase, extra), String(phase)).toEqual(got);
+            expect(got.reached, String(phase)).toBe(phase === 1 || phase === 3);
+            if (phase === 1 || phase === 3) expect(reached(all.raw, 'ship', phase, extra), String(phase)).toEqual(got);
+        }
+    });
+});
