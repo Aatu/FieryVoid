@@ -45,9 +45,7 @@ export function createSystemDestroyedEffect(Animation: AnimationConstructor) {
                 destroyedText.sprite.destroy();
             }, this);
 
-            // ⚠️ An OBJECT, not an array, as in the legacy code - add()/render() after cleanUp()
-            // would throw (see TYPESCRIPT_CLIENT_REFACTOR.md).
-            this.destroyedTexts = {} as DestroyedText[];
+            this.destroyedTexts = []; // ts-client-fixes: legacy reset it to an object, so add()/render() after cleanUp() threw
         }
 
         add(position: Point, names: DestroyedName | DestroyedName[] | null | undefined, time: number, type = 'destroyed'): void {

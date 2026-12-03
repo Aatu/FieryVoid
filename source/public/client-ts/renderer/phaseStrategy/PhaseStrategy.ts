@@ -487,8 +487,8 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
 
         this.shipWindowManager.closeAll();
 
-        // @ts-expect-error -- legacy passes an extra argument (the callback never runs; refactor list)
-        this.shipIconContainer.getArray((icon) => {
+        // ts-client-fixes: legacy passed this callback to getArray, which takes none, so it never ran
+        this.shipIconContainer.getArray().forEach((icon) => {
             icon.showSideSprite(false);
             icon.setHighlighted(false);
         })

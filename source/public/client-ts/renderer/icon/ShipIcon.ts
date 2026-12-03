@@ -1068,14 +1068,12 @@ export function createShipIcon(): ShipIconConstructor {
         return null;
     };
 
-    // ⚠️ `i` is a for...in key, a STRING, so `i + 1` CONCATENATES ("2" + 1 = "21") and the next move
-    // is never found: this returns null (or a far-off move once there are 21+ of them). Ported as it
-    // behaves; see TYPESCRIPT_CLIENT_REFACTOR.md.
+    // ts-client-fixes: legacy added 1 to the for...in key, a STRING ("2" + 1 = "21"), so the next move was never found.
     ShipIcon.prototype.getMovementAfter = function (this: ShipIcon, move: IconPosition) {
         for (let i in this.movements) {
             if (this.movements[i] === move) {
-                if (itemAt(this.movements, i + 1)) {
-                    return itemAt(this.movements, i + 1);
+                if (itemAt(this.movements, Number(i) + 1)) {
+                    return itemAt(this.movements, Number(i) + 1);
                 }
                 return null;
             }

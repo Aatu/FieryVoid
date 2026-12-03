@@ -405,6 +405,25 @@ export const LEGACY_FIXES: LegacyFix[] = [
         find: `if(!shadingField.active){`,
         replace: `if(!shadingField || !shadingField.active){`
     },
+    {
+        file: 'client/renderer/icon/ShipIcon.js',
+        why: 'getMovementAfter: the for...in key is a string, so i + 1 concatenated ("2" + 1 = "21")',
+        count: 2,
+        find: `this.movements[i + 1]`,
+        replace: `this.movements[Number(i) + 1]`
+    },
+    {
+        file: 'client/renderer/phaseStrategy/PhaseStrategy.js',
+        why: 'deactivate: the callback went to getArray (which takes none), so side sprites and highlights were never cleared',
+        find: `this.shipIconContainer.getArray(icon => {`,
+        replace: `this.shipIconContainer.getArray().forEach(icon => {`
+    },
+    {
+        file: 'client/renderer/animationStrategy/animation/effects/SystemDestroyedEffect.js',
+        why: 'cleanUp: destroyedTexts reset to an object, so add()/render() after it threw',
+        find: `this.destroyedTexts = {};`,
+        replace: `this.destroyedTexts = [];`
+    },
 ];
 
 function normalise(file: string): string {

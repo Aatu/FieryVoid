@@ -1463,3 +1463,10 @@ Decided with the user 2026-11-29. Each is its own piece of work; none blocks the
 - Not bugs in real data, dropped from the list: `skinDancing` undefined (the Ship constructor sets false), null `fireOrders` (the system constructor sets []), an order whose weapon is missing (orders are collected from their own weapon).
 - Tests: new fixes.stealth.test.ts (TS vs raw and patched legacy); weaponManager.orders/select guards now require the old throws to be gone; five legacy patches; each fix mutation-checked. Browser (game 4553, TS): targetShip with nothing selected doesn't throw, no console errors.
 - From now on fixed items are deleted from TYPESCRIPT_CLIENT_REFACTOR.md: this batch also removed every item fixed in batches 1–8 (the "Fix first" block, the called-shot and parent entries, and the fixed clauses of mixed entries).
+
+## ts-client-fixes 10: renderer slips
+- `PhaseStrategy.deactivate` handed its clean-up callback to `getArray` (which takes none), so hover side sprites and highlights outlived the phase; now cleared (checked in game 4553: a side sprite shown before deactivate is hidden after).
+- `ShipIcon.getMovementAfter` added 1 to a string key ("2" + 1 = "21"); now the next move. It has no callers today.
+- `SystemDestroyedEffect.cleanUp` reset its list to an object, so add/render after it threw; now []. Latent (the effect is cleaned once, at its animation's end).
+- Tests: new fixes.renderer.test.ts (TS vs raw and patched legacy, each method on a stub `this`); three legacy patches; each fix mutation-checked.
+- Left for the user: `BallisticIconContainer`'s position match compares a hex (q/r) with game x/y and never matches; making it match would merge markers on one hex (a visible change).
