@@ -1454,3 +1454,12 @@ Decided with the user 2026-11-29. Each is its own piece of work; none blocks the
 - Of the 49 converted keys, the types already declared every server number as `number` (they were harvested from local data, which is numeric); the `number | string` ones are real (client-built "shipid_weaponid_n" fire-order ids, label values such as 'thisTurn' on movement). tsc already rejects a `number == "2"` comparison, so a string comparison survives only behind `Any`: one found, power.ts Plasma Web `firingMode == "2"` (with the cast), now `== 2` (the same result for every number and integer string).
 - The local server sends numbers because most rows come through prepared statements (`bind_result`, native types with mysqlnd); `mysqli_fetch_object` paths still return strings.
 - 256 fields typed `number` are not converted (gamephase, x/y, pointCost, needed, rolled, ...): their types are claims the conversion doesn't back.
+
+## ts-client-fixes 9: weaponManager fire-phase crashes; fixed items leave TYPESCRIPT_CLIENT_REFACTOR.md
+- `isHidden` threw for a Torvalus ship without a ShadingField: the Black Dagger carries an AlphaShadingField, so every fire click from one threw. Guarded (not hidden, as ships.ts already treats a missing field); the same for a Cloaking ship without a CloakingDevice.
+- Shade Modulator mode 4 aimed at such a Torvalus ship threw; it now shows its "only Shaded units" error.
+- targetShip's ram warning read the loop's last selected weapon (wrong with a mixed selection, and a TypeError with none); it now warns when any weapon that took an order is a ramming attack not designed to ram.
+- `cancelFire` (no callers) no longer reads the gone `ballistics` global.
+- Not bugs in real data, dropped from the list: `skinDancing` undefined (the Ship constructor sets false), null `fireOrders` (the system constructor sets []), an order whose weapon is missing (orders are collected from their own weapon).
+- Tests: new fixes.stealth.test.ts (TS vs raw and patched legacy); weaponManager.orders/select guards now require the old throws to be gone; five legacy patches; each fix mutation-checked. Browser (game 4553, TS): targetShip with nothing selected doesn't throw, no console errors.
+- From now on fixed items are deleted from TYPESCRIPT_CLIENT_REFACTOR.md: this batch also removed every item fixed in batches 1–8 (the "Fix first" block, the called-shot and parent entries, and the fixed clauses of mixed entries).

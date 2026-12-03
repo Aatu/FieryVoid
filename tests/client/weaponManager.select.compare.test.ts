@@ -707,7 +707,8 @@ describe('client/weaponManager.js part A (selection, arcs, hit-chance helpers, b
         }
         for (const ev of ['webglScene.customEvent', 'w.changeFiringMode', 'w.setFiringMode', 'w.isPosOnSpecialArc', 'w.calculateSpecialRangePenalty', 'w.canSelectForAbduction',
             'w.isSpentLocked', 'confirm.error', 'nebula.isEmDisabled', 'savedOrders.showNotice', 'UI.vortexFacing.closeForWeapon', 'JumpEngine.isAbductableTarget',
-            'ballistics.updateList', 'gamedata.shipStatusChanged', 'mathlib.isLoSBlocked', 'mathlib.getAngleBetween', 'mathlib.getArcCentre', 'sm.systems.getMultipleArcs',
+            'gamedata.shipStatusChanged', // (no ballistics.updateList: ts-client-fixes dropped cancelFire's call to that gone global)
+            'mathlib.isLoSBlocked', 'mathlib.getAngleBetween', 'mathlib.getArcCentre', 'sm.systems.getMultipleArcs',
             'sm.systems.getStructureSystem', 'sm.movement.isRolled', 'sm.movement.isUncontrolled', 'sm.movement.isJumpFireForbidden', 'sm.isDockingRider', 'ew.getSupportedBDEW',
             'wm.removeFiringOrder', 'wm.calculateHitChange', 'wm.getShipHittingSide', 'wm.getDeclaredInterception']) {
             expect.soft(allLegacyLog.filter((e) => e[0] === ev).length, ev).toBeGreaterThanOrEqual(20);

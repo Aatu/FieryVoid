@@ -275,8 +275,8 @@ export function createSupportWeaponsClasses(target: Window) {
         	} 
 
         	if(this.firingMode == 4){
-                let shadingField = window.shipManager.systems.getSystemByName(target, "ShadingField") as ShipSystem; // TYPE-ODDITY: assumes the target has one
-                if(!shadingField.active){			
+                let shadingField = window.shipManager.systems.getSystemByName(target, "ShadingField");
+                if(!shadingField || !shadingField.active){ // ts-client-fixes: a target without a Shading Field threw; now it gets the error			
         			confirm.error("Shade Modulator can only target Shaded units for Shade Enhancement!");		
         			return; //No more shots to allocated!
         		}	

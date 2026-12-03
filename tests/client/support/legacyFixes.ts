@@ -375,6 +375,36 @@ export const LEGACY_FIXES: LegacyFix[] = [
         find: "var PairedLightBoltCannon = function PairedLightBoltCannon(json, ship) {\n    Pulse.call(this, json, ship);\n};\nPairedLightBoltCannon.prototype = Object.create(Particle.prototype);",
         replace: "var PairedLightBoltCannon = function PairedLightBoltCannon(json, ship) {\n    Particle.call(this, json, ship);\n};\nPairedLightBoltCannon.prototype = Object.create(Particle.prototype);",
     },
+    {
+        file: 'client/weaponManager.js',
+        why: 'cancelFire: ballistics.updateList() reads a global that no longer exists (it threw before shipStatusChanged)',
+        find: `        ballistics.updateList();\n`,
+        replace: ``
+    },
+    {
+        file: 'client/weaponManager.js',
+        why: 'targetShip ram warning: any weapon that took an order, not the loop\'s last selected one (which threw with none selected)',
+        find: `if (weapon.isRammingAttack && !weapon.designedToRam) {`,
+        replace: `if (toUnselect.some(function (w) { return w.isRammingAttack && !w.designedToRam; })) {`
+    },
+    {
+        file: 'client/weaponManager.js',
+        why: 'isHidden: a Torvalus ship without a ShadingField (the Black Dagger has an AlphaShadingField) threw',
+        find: `if (shadingField.active) {`,
+        replace: `if (shadingField && shadingField.active) {`
+    },
+    {
+        file: 'client/weaponManager.js',
+        why: 'isHidden: a Cloaking ship without a CloakingDevice threw',
+        find: `if (cloakingDevice.active) {`,
+        replace: `if (cloakingDevice && cloakingDevice.active) {`
+    },
+    {
+        file: 'client/model/weapon/supportWeapons.js',
+        why: 'Shade Modulator mode 4: a target without a ShadingField threw instead of showing the error',
+        find: `if(!shadingField.active){`,
+        replace: `if(!shadingField || !shadingField.active){`
+    },
 ];
 
 function normalise(file: string): string {

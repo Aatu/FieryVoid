@@ -3,10 +3,8 @@
 // One object literal, as in the legacy file, same keys and order; createWeaponManager() builds a fresh one per
 // load. Collaborators are read from window at call time. The file also defined two top-level helpers for the
 // hit-chance tooltip (_showHitChanceTooltip/_hideHitChanceTooltip), exported here and published as globals.
-// Deliberate, commented changes: targetShip's and setSelfIntercept's loop `var weapon` (read after the loop /
-// re-declared as the loop's own key) are one `let` before the loop; `ballistics.updateList()` reads a global that
-// no longer exists, through legacyBareGlobal, so it still throws a ReferenceError.
-import { legacyBareGlobal } from './legacyCompat';
+// Deliberate, commented changes: targetShip's and setSelfIntercept's loop `var weapon` (re-declared as the loop's
+// own key) are one `let` before the loop. ts-client-fixes changed behaviour where marked "ts-client-fixes".
 import type { Ship } from './model/ship';
 import type { HexCoord } from './types/geometry';
 import type { PhpMap } from './types/ship';
@@ -146,7 +144,7 @@ return {
 
     cancelFire: function cancelFire(ship: Ship, system: Weapon) {
         window.weaponManager.removeFiringOrder(ship, system);
-        legacyBareGlobal('ballistics').updateList(); //no such global any more: legacy throws a ReferenceError here
+        // ts-client-fixes: legacy called ballistics.updateList() here, a global that no longer exists (it threw, so shipStatusChanged never ran)
         window.gamedata.shipStatusChanged(ship);
     },
 
@@ -4173,7 +4171,7 @@ return {
            afterTargetingPass hook below the loop. Collected before any `continue` so a weapon that
            declared nothing at all still gets to say why. */
         let passHooks: Weapon[] = [];
-        let weapon: Weapon | undefined; // assigned in the loop. Legacy declared it with var inside the loop; the ram warning after the loop reads the last one
+        let weapon: Weapon | undefined; // assigned in the loop (legacy: a var inside the loop)
         for (weapon of window.gamedata.selectedSystems) {
 
             if (typeof weapon.afterTargetingPass === 'function') passHooks.push(weapon);
@@ -4455,7 +4453,8 @@ return {
 
         //Add new warning for when people ignore tooltip and try to ram when they possibly shouldn't - DK 10/24
         //No warning for ships designed to ram or if desperate rules apply!
-        if ((weapon as Weapon).isRammingAttack && !(weapon as Weapon).designedToRam) { // TYPE-ODDITY: undefined (throws) if nothing was selected
+        // ts-client-fixes: legacy read the loop's LAST selected weapon (and threw with none selected); now any weapon that took an order
+        if (toUnselect.some((w) => w.isRammingAttack && !w.designedToRam)) {
             // No warning for ships designed to ram or if desperate rules apply
             if (window.gamedata.rules.desperate === undefined ||
                 (window.gamedata.rules.desperate !== ship.team && window.gamedata.rules.desperate !== -1)) {
@@ -6132,15 +6131,15 @@ return {
 
     isHidden: function isHidden(ship: Ship) {
         if (ship.faction == "Torvalus Speculators") {
-            let shadingField = window.shipManager.systems.getSystemByName(ship, "ShadingField") as ShipSystem; // TYPE-ODDITY: assumes every Torvalus ship has one
-            if (shadingField.active) {
+            let shadingField = window.shipManager.systems.getSystemByName(ship, "ShadingField");
+            if (shadingField && shadingField.active) { // ts-client-fixes: the Black Dagger has an AlphaShadingField only, and legacy threw on every fire click
                 return true; //Shading Field active this turn, ship cannot fire.   If one Field active on fighters, all should be.
             }
         }
 
         if (window.shipManager.hasSpecialAbility(ship, "Cloaking")) {
-            let cloakingDevice = window.shipManager.systems.getSystemByName(ship, "CloakingDevice") as ShipSystem; // TYPE-ODDITY: assumes a Cloaking ship has one
-            if (cloakingDevice.active) {
+            let cloakingDevice = window.shipManager.systems.getSystemByName(ship, "CloakingDevice");
+            if (cloakingDevice && cloakingDevice.active) { // ts-client-fixes: guarded as the Shading Field
                 //var html = "You cannot fire weapons on a turn when your Cloaking Device was active.";
                 //(window.confirm as typeof confirm).warning(html);
                 return true; //Cloaking Device active this turn, ship cannot fire.

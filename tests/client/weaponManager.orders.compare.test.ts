@@ -727,17 +727,17 @@ describe('client/weaponManager.js part C (fire orders, targeting, queries)', () 
         const VOID = ['cancelFire', 'targetShip', 'targetHex', 'queueJumpPointOrder', 'createJumpPointOrder', 'removeGateSignalOrder', 'queueGateSignalOrder',
             'createGateSignalOrder', 'queueShadowFighterBombOrder', 'refreshShadowHangarTooltips', 'removeFiringOrder', 'removeFiringOrderMulti', 'removeFiringOrderAll', 'changeShots'];
         for (const m of AREA.filter((x) => !VOID.includes(x))) expect.soft(stats.get(m)?.values.size ?? 0, `${m} distinct answers`).toBeGreaterThanOrEqual(2);
-        const THROWY: Record<string, number> = { cancelFire: 1.01, isHidden: 0.2, targetShip: 0.25, targetHex: 0.25, getAllHexTargetedBallistics: 0.35, getAllFireOrdersForDisplayingAgainst: 0.2 };
+        const THROWY: Record<string, number> = { isHidden: 0.2, targetShip: 0.25, targetHex: 0.25, getAllHexTargetedBallistics: 0.35, getAllFireOrdersForDisplayingAgainst: 0.2 };
         for (const m of AREA) {
             const st = stats.get(m);
             if (st) expect.soft(st.threw / st.n, `${m} throw rate`).toBeLessThan(THROWY[m] ?? 0.12);
         }
-        // cancelFire: the missing ballistics global, and the seeds that have one.
-        expect.soft(thrown.get('cancelFire: ReferenceError: ballistics is not defined') ?? 0, 'cancelFire ReferenceError').toBeGreaterThanOrEqual(20);
-        expect.soft(allLegacyLog.filter((e) => e[0] === 'ballistics.updateList').length, 'ballistics.updateList').toBeGreaterThanOrEqual(5);
-        // targetShip's tail reads the loop's last weapon: the ram warning, and the TypeError with nothing selected.
+        // ts-client-fixes: cancelFire no longer reads the missing ballistics global, and targetShip's ram warning no longer
+        // reads the loop's last weapon (it threw with nothing selected): neither throw is left, the warning still shows.
+        expect.soft(thrown.get('cancelFire: ReferenceError: ballistics is not defined') ?? 0, 'cancelFire ReferenceError').toBe(0);
+        expect.soft(allLegacyLog.filter((e) => e[0] === 'ballistics.updateList').length, 'ballistics.updateList').toBe(0);
         expect.soft(count('WARNING - Ramming Attacks'), 'ram warning').toBeGreaterThanOrEqual(5);
-        expect.soft(thrown.get("targetShip: TypeError: Cannot read properties of undefined (reading 'isRammingAttack')") ?? 0, 'empty selection').toBeGreaterThanOrEqual(5);
+        expect.soft(thrown.get("targetShip: TypeError: Cannot read properties of undefined (reading 'isRammingAttack')") ?? 0, 'empty selection').toBe(0);
         for (const msg of ['UNCONTROLLED', 'Wreak Havoc', 'section of', 'no free section', 'Flight block', 'Linked block', 'unsuccessful attempt to Skin Dance',
             'when you are stealthed', 'half-phased ship cannot fire', 'already holding a jump point', 'A jump vortex cannot be opened', 'breaks your concealment',
             'No line of sight', 'Half-phased ships cannot launch', 'No integrated fighters', 'can no longer be signalled', 'has no reinforcements']) {
