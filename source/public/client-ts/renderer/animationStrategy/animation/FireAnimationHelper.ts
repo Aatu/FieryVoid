@@ -32,11 +32,7 @@ export const FireAnimationHelper = {
             return coordinateConverter.fromHexToGame(icon.getEndMovementOnTurn(turn).position);
         }
 
-        if (forcedMoves.length > 0) {
-            return coordinateConverter.fromHexToGame(lastOf(forcedMoves).position);
-        }
-
-        return FireAnimationHelper.getShipPositionAtTime(icon, time, movementAnimations);
+        return getLastForcedMovePosition(icon) ?? FireAnimationHelper.getShipPositionAtTime(icon, time, movementAnimations);
     },
 
     getShipPositionAtTime: function getShipPositionAtTime(icon: ShipIcon, time: number, movementAnimations: MovementAnimations): Point {
@@ -56,3 +52,21 @@ export const FireAnimationHelper = {
     }
 
 };
+
+/* Where the turn's forced moves (Pre-Firing shifts, Gravity Well pulls) left the ship, or null if it had none. The
+   movement animation alone stops where the ship's own movement ended, so anything that happens after those moves
+   (Firing-phase shots, destructions, jumps) asks this first. */
+export function getLastForcedMovePosition(icon: ShipIcon): Point | null {
+    if (icon.preFireMovements && icon.preFireMovements.length > 0) {
+        return coordinateConverter.fromHexToGame(lastOf(icon.preFireMovements).position);
+    }
+    return null;
+}
+
+/* Where a ship is once all firing is over - where its destruction or its jump plays: after any forced move,
+   otherwise where its movement animation has it (window.FireAnimationHelper, as the callers always read it).
+   Without the forced moves a unit dragged into a Gravity Well exploded one hex short of it, and a dragged
+   Jupiter opened its vortex 3 hexes short (game 4550). */
+export function getShipPositionAfterFiring(icon: ShipIcon, time: number, movementAnimations: MovementAnimations): Point {
+    return getLastForcedMovePosition(icon) ?? window.FireAnimationHelper.getShipPositionAtTime(icon, time, movementAnimations);
+}

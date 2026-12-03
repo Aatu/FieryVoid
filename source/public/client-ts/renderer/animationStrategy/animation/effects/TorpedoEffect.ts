@@ -1,10 +1,10 @@
 // Port of client/renderer/animationStrategy/animation/effects/TorpedoEffect.js (published as
 // window.TorpedoEffect). A glowing torpedo with a launch and explosion sound.
 import { inheritLegacyConstructor, legacyPrototype } from '../../../../legacyCompat';
-import { mathlib } from '../../../../mathlib';
 import type { ThreeObject } from '../../../../types/three';
 import type { ParticleAnimationConstructor } from '../ParticleAnimation';
 import type { ProjectileArgs } from './BoltEffect';
+import { addHitExplosions, createGlowParticles, playSoundCopy, setUpFlight } from './projectile';
 
 export function createTorpedoEffect(ParticleAnimation: ParticleAnimationConstructor) {
 
@@ -35,30 +35,7 @@ export function createTorpedoEffect(ParticleAnimation: ParticleAnimationConstruc
                 args = {};
             }
 
-            this.time = args.time || 0;
-            this.hit = args.hit || false;
-            this.speed = args.speed || 1.6;
-            this.color = args.color || new window.THREE.Color(0, 0, 0);
-            this.origin = args.origin;
-            this.target = {
-                x: args.target.x,
-                y: args.target.y
-            };
-            this.damage = args.damage || 0;
-
-            this.size = args.size || 100;
-            this.angle = -mathlib.getCompassHeadingOfPoint(this.origin, this.target);
-
-            let distance = mathlib.distance(this.origin, this.target);
-            if (!this.hit) {
-                distance += Math.random() * 100 + 50;
-            }
-            this.speedVector = mathlib.getPointInDirection(this.speed, -this.angle, 0, 0, true);
-
-            this.duration = distance / this.speed;
-
-            this.fadeInSpeed = 25;
-            this.fadeOutSpeed = this.hit ? 0 : 1000;
+            setUpFlight(this, args);
 
             // --- 🔊 Audio setup ---
             this.soundVolume = args.soundVolume ?? 0.1;
@@ -73,28 +50,9 @@ export function createTorpedoEffect(ParticleAnimation: ParticleAnimationConstruc
                 TorpedoEffect.cachedExplosionAudio = new Audio("client/renderer/animationStrategy/animation/sound/ExplosionAudio.mp3");
             }
 
-            if (this.hit) {
-                this.duration -= 25;
+            addHitExplosions(this, args, 3);
 
-                new window.Explosion(this.emitterContainer, {
-                    size: this.size / 3,
-                    position: this.target,
-                    type: "glow",
-                    color: args.color,
-                    time: this.time + this.duration
-                });
-
-                if (this.damage) {
-                    new window.Explosion(this.emitterContainer, {
-                        size: 12 * this.damage + 12,
-                        position: this.target,
-                        type: ["gas", "pillar"][Math.round(Math.random() * 2)],
-                        time: this.time + this.duration
-                    });
-                }
-            }
-
-            createTorpedoParticles.call(this, this.size, this.color, this.origin);
+            createGlowParticles(this, this.size, this.color, this.origin);
 
             if (args.systemDestroyedEffect) {
                 args.systemDestroyedEffect.add(this.target, args.damagedNames, this.time + this.duration);
@@ -123,30 +81,16 @@ export function createTorpedoEffect(ParticleAnimation: ParticleAnimationConstruc
 
             // --- Play launch sound (only once) ---
             if (window.gamedata.playAudio && !this.playedLaunchSound) {
-                try {
-                    const launchSound = TorpedoEffect.cachedLaunchAudio!.cloneNode(true) as HTMLAudioElement;
-                    launchSound.volume = this.soundVolume;
-                    launchSound.currentTime = 0;
-                    window.applyReplayPlaybackRate(launchSound);
-                    launchSound.play().catch(() => { });
+                if (playSoundCopy(TorpedoEffect.cachedLaunchAudio, this.soundVolume, "Torpedo launch sound failed:")) {
                     this.playedLaunchSound = true;
-                } catch (e) {
-                    console.warn("Torpedo launch sound failed:", e);
                 }
             }
 
             // --- Play explosion sound ---
             const explosionTime = this.time + this.duration - 50; // slightly before impact
             if (window.gamedata.playAudio && this.hit && !this.playedImpactSound && (total as number) >= explosionTime) {
-                try {
-                    const explosionSound = TorpedoEffect.cachedExplosionAudio!.cloneNode(true) as HTMLAudioElement;
-                    explosionSound.volume = this.soundVolume;
-                    explosionSound.currentTime = 0;
-                    window.applyReplayPlaybackRate(explosionSound);
-                    explosionSound.play().catch(() => { });
+                if (playSoundCopy(TorpedoEffect.cachedExplosionAudio, this.soundVolume, "Torpedo explosion sound failed:")) {
                     this.playedImpactSound = true;
-                } catch (e) {
-                    console.warn("Torpedo explosion sound failed:", e);
                 }
             }
         }
@@ -154,26 +98,6 @@ export function createTorpedoEffect(ParticleAnimation: ParticleAnimationConstruc
 
     inheritLegacyConstructor(TorpedoEffect);
     legacyPrototype(TorpedoEffect, ['getDuration', 'render']);
-
-    function createTorpedoParticles(this: TorpedoEffect, size: number, color: unknown, position: { x: number; y: number }): void {
-        const texture = window.BaseParticle.prototype.texture;
-        let particle;
-        let amount = Math.ceil(Math.random() * 3) + 4;
-        while (amount--) {
-            const angle = Math.random() * 360;
-            particle = this.emitterContainer.getParticle(this);
-            particle.setSize(size * 0.5).setFadeIn(this.time, this.fadeInSpeed).setFadeOut(this.time + this.duration, this.fadeOutSpeed).setOpacity(0.3).setActivationTime(this.time).setVelocity(this.speedVector).setPosition(position).setTexture(texture.bolt).setColor(color).setAngle(angle).setAngleChange(0.4);
-
-            particle = this.emitterContainer.getParticle(this);
-            particle.setSize(size * 1.2).setFadeIn(this.time, this.fadeInSpeed).setFadeOut(this.time + this.duration, this.fadeOutSpeed).setOpacity(0.2).setActivationTime(this.time).setVelocity(this.speedVector).setPosition(position).setTexture(texture.bolt).setColor(color).setAngle(angle).setAngleChange(0.4);
-        }
-
-        particle = this.emitterContainer.getParticle(this);
-        particle.setSize(size).setFadeIn(this.time, this.fadeInSpeed).setFadeOut(this.time + this.duration, this.fadeOutSpeed).setOpacity(0.5).setActivationTime(this.time).setVelocity(this.speedVector).setPosition(position).setTexture(texture.glow).setColor(color);
-
-        particle = this.emitterContainer.getParticle(this);
-        particle.setSize(size / 4).setFadeIn(this.time, this.fadeInSpeed).setFadeOut(this.time + this.duration, this.fadeOutSpeed).setOpacity(1.0).setActivationTime(this.time).setVelocity(this.speedVector).setPosition(position).setTexture(texture.glow).setColor(color);
-    }
 
     return TorpedoEffect;
 }
