@@ -172,6 +172,9 @@ export interface ShipMovementUI {
 }
 
 export function createUI(): { shipMovement: ShipMovementUI } {
+/* The image each canvas drew last: a load that fires after a later draw of the same canvas began paints nothing (legacy let a late
+   image from an earlier draw paint over the later one). */
+const latestImage = new WeakMap<CanvasRenderingContext2D, HTMLImageElement>();
 return {
 
     shipMovement: {
@@ -1325,8 +1328,10 @@ return {
         drawUIimage: function drawUIimage(canvas: CanvasRenderingContext2D, path: string, s: number, angle: number, box: number, tint?: string | null, after?: ArtOverlay | null) {
             let img = new Image();
             img.src = path;
+            if (canvas) latestImage.set(canvas, img); //getCanvas is null for an unknown id (drawUIElement)
 
             window.$(img).on("load", function () {
+                if (canvas && latestImage.get(canvas) !== img) return; //a later draw of this canvas is under way
                 window.graphics.clearSmallCanvas(canvas);
                 window.graphics.drawAndRotate(canvas, box, box, s * 2, s * 2, angle, img);
                 if (tint) {
