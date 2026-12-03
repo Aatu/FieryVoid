@@ -4,8 +4,9 @@
  * TypeScript client in public/client-ts/ (.claude/skills/ts-port/SKILL.md).
  *
  * One switch, on every server (decided 2026-12-01; there used to be a 'tsClient' feature flag too):
- * the player opts in with ?client=ts on the page URL. The choice is remembered in a cookie, so
- * later page loads keep it, and ?client=legacy switches back. Without either, the legacy client.
+ * ?client=ts or ?client=legacy on the page URL. The choice is remembered in a cookie, so later
+ * page loads keep it. Without either, the TS client (the default since 2026-12-03; before that
+ * the legacy client, and players opted in with ?client=ts).
  *
  * Call useTsClient() before the page prints anything, because it may set the cookie.
  *
@@ -31,7 +32,7 @@ class ClientSelector
             return $requested === 'ts';
         }
 
-        return isset($_COOKIE[self::COOKIE]) && $_COOKIE[self::COOKIE] === 'ts';
+        return !(isset($_COOKIE[self::COOKIE]) && $_COOKIE[self::COOKIE] === 'legacy');
     }
 
     /* ── Incremental swapping ─────────────────────────────────────────────────────────────────
