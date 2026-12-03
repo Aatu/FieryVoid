@@ -163,14 +163,11 @@ return {
     },
      */
     getSelectedShip: function getSelectedShip() {
-
-        throw new Error("This won't work anymore. Get ship from phase strategy");
-
-        for (let i in window.gamedata.selectedShips) {
-            return window.gamedata.selectedShips[i];
-        }
-
-        return false;
+        // ts-client-fixes: legacy threw "This won't work anymore. Get ship from phase strategy"; the selection lives on the
+        // current phase strategy
+        let director = window.webglScene && window.webglScene.phaseDirector;
+        let strategy = director && director.phaseStrategy;
+        return (strategy && strategy.selectedShip) || false;
     },
 
     getTargetedShip: function getTargetedShip() {
@@ -2364,7 +2361,7 @@ return {
 
         if (window.gamedata.gamephase == 3) {
             let ship = window.gamedata.getSelectedShip();
-            window.shipManager.movement.deleteMove(ship as Ship); // TYPE-ODDITY: no guard for no selected ship
+            if (ship) window.shipManager.movement.deleteMove(ship); // ts-client-fixes: nothing selected, nothing to cancel
         }
     },
 

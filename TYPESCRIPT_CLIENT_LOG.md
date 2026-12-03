@@ -1038,6 +1038,16 @@ Built bundles are committed to git: `UI.bundle.js`, `game.legacy.bundle.js`, `ga
 - Left `Any`: the dust/nebula/storm drawing internals (`look`, spans, bolts, clusters), `getModeNameForEnemy`'s cast, onEvent's dynamic handler lookup.
 - `Any` in code 4,119 -> 4,032 (-87), BallisticIconContainer.ts 113 -> 26 (word count), `types/` 108 unchanged. Typecheck clean, 5,712 tests pass (reactFighterIcon timed out once under full-suite load again, passes alone), build OK, dist JS byte-identical (one source map). Annotation/cast-only, so no spot-check or browser run. ReplayAnimationStrategy (73) not started: over the 30-minute budget.
 
+### ts-client-fixes 2: live crashes, part 1 (2026-12-03, branch ts-client-fixes)
+- HyperplasmaMatrix.doMultipleFireOrders: the leftover `alert("HPM fired")` removed.
+- Called shots in doMultipleFireOrders (FuserArray; TwinArray, QuadArray, HeavyArray, QuadParticleBeam, ParticleRepeater, AdvParticleBlastGun; PointPulsar; MultiphasedCutter; PsionicConcentrator): the eligibility check asks about the weapon itself (`this`), and a called subsystem's parent is looked up on the TARGET, as weaponManager's own called-shot path does (the refactor notes had guessed `shooter`; the called system is the target's).
+- StructureSelfRepair.getCurrentMaxRepairPoints: `shipManager.systems.getRemainingHealth(this) * 10` (no client caller yet; mirrors PHP).
+- EWGraviticTractingRod.validateTargetMoveHex: `mathlib.isLoSBlocked`, as its gravitic.js twin (checkLineOfSight does not exist).
+- gamedata.getSelectedShip: the current phase strategy's `selectedShip` (or false), as its error message asked; onCancelClicked skips deleteMove with nothing selected. (The `.cancelturn` button is never shown today.)
+- legacyFixes: a `count` option patches every copy of a repeated text (the called-shot lines).
+- Tests: new fixes.crashes.test.ts (15): TS == raw legacy where it worked (no called system, out of range), raw legacy's throw or alert pinned, TS's intended answer, patched legacy == TS. Mutations: parent lookup on the shooter, the cancel guard dropped: caught.
+- `Any` code-only 381 -> 380 (customEscalation's mathlib cast). Typecheck clean, 5,775 tests pass (reactFighterIcon excluded), build OK.
+
 ### ts-client-fixes 1: the hangs (2026-12-03, branch ts-client-fixes)
 - Branch ts-client-fixes, cut from aava-new-client: fixes the "Fix first" bugs in the TS client (TYPESCRIPT_CLIENT_REFACTOR.md); to be rebased on master once aava-new-client has merged.
 - Test harness: `tests/client/support/legacyFixes.ts` applies the same fix to the legacy text (each patch: file, why, find, replace), so the comparison tests keep guarding everything else. createLegacyWorld / legacyClassWorld take `raw` for the unpatched legacy. A patch whose text is gone or no longer unique throws: after the rebase, upstream changed that code.

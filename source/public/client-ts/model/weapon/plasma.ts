@@ -910,7 +910,6 @@ export function createPlasmaClasses(target: Window) {
          * them as grayed out — reflecting that the whole flight fires as one gun.
          * -------------------------------------------------------------------------- */
         override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): FireOrder[] | FireOrder | undefined {
-        alert("HPM fired"); // ← add this line
             // Build and submit the fire order via the standard weapon mechanism
             let fireid = shooter.id + '_' + this.id + '_' + (this.fireOrders.length + 1);
             let fire = {
@@ -992,12 +991,12 @@ export function createPlasmaClasses(target: Window) {
                 if (system) {
                     //check if weapon is eligible for called shot!
                     // Legacy reads undeclared `weapon` and `ship` here (bare globals: a ReferenceError unless one exists).
-                    if (!legacyBareGlobal('weaponManager').canWeaponCall(legacyBareGlobal('weapon'))) continue;
+                    if (!legacyBareGlobal('weaponManager').canWeaponCall(this)) continue;
 
                     // When the system is a subsystem, make all damage go through
                     // the parent.
                     while (system.parentId > 0) {
-                        system = window.shipManager.systems.getSystem(legacyBareGlobal('ship'), system.parentId) as ShipSystem; // TYPE-ODDITY: assumes the parent system exists
+                        system = window.shipManager.systems.getSystem(target, system.parentId) as ShipSystem; // ts-client-fixes: the called system is the target's (legacy read an undeclared `ship`, as weaponManager names the target) // TYPE-ODDITY: assumes the parent system exists
                     }
 
                     calledid = system.id;

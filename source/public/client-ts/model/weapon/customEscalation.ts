@@ -467,10 +467,9 @@ export function createCustomEscalationClasses(target: Window) {
                 if(dist <= maxmoverange){            
                     //var blockedHexes = weaponManager.getBlockedHexes();
         	        let blockedHexes = window.gamedata.blockedHexes; //Are there any blocked hexes, no point checking if no.             
-                    // legacy calls a mathlib function that doesn't exist (always throws); the local name keeps legacy's
-                    // error message ("mathlib.checkLineOfSight is not a function", not "window.mathlib...")
-                    const mathlib: Any = window.mathlib; // Any: reads a mathlib method that does not exist
-                    let loSBlocked = mathlib.checkLineOfSight(targetShipHex, targetMoveHex, blockedHexes);
+                    // ts-client-fixes: legacy called mathlib.checkLineOfSight, which does not exist (always threw); isLoSBlocked is
+                    // the check gravitic.js's twin of this function uses
+                    let loSBlocked = window.mathlib.isLoSBlocked(targetShipHex, targetMoveHex, blockedHexes);
                     if(!loSBlocked && !blockedHexes.some((blocked) => blocked.q === targetMoveHex.q && blocked.r === targetMoveHex.r)){//make sure hexpos is a not a blocked hex and LOS is not blocked      
                         valid = true ;  
                     }    

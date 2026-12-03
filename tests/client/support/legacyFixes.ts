@@ -20,6 +20,7 @@ export interface LegacyFix {
     find: string;
     replace: string;
     after?: string; // the patch applies to the first `find` after this text (for code repeated in one file)
+    count?: number; // or: every occurrence is patched, and there must be exactly this many
 }
 
 export const LEGACY_FIXES: LegacyFix[] = [
@@ -132,6 +133,92 @@ export const LEGACY_FIXES: LegacyFix[] = [
         return turndelay;
     }, //endof calculateTurndelayAtMove`
     },
+    // ---------------------------------------------------------------------------------------------- live crashes
+    {
+        file: 'client/model/weapon/plasma.js',
+        why: 'HyperplasmaMatrix.doMultipleFireOrders: a leftover debug alert on every shot',
+        find: `alert("HPM fired"); // ← add this line`,
+        replace: ``
+    },
+    {
+        file: 'client/model/weapon/plasma.js',
+        why: 'doMultipleFireOrders called shot: the eligibility check reads the weapon itself (was an undeclared \`weapon\`)',
+        count: 1,
+        find: `if (!weaponManager.canWeaponCall(weapon)) continue;`,
+        replace: `if (!weaponManager.canWeaponCall(this)) continue;`
+    },
+    {
+        file: 'client/model/weapon/plasma.js',
+        why: 'doMultipleFireOrders called shot: the parent of a called subsystem is looked up on the target (was an undeclared \`ship\`)',
+        count: 1,
+        find: `system = shipManager.systems.getSystem(ship, system.parentId);`,
+        replace: `system = shipManager.systems.getSystem(target, system.parentId);`
+    },
+    {
+        file: 'client/model/weapon/particle.js',
+        why: 'doMultipleFireOrders called shot: the eligibility check reads the weapon itself (was an undeclared \`weapon\`)',
+        count: 6,
+        find: `if (!weaponManager.canWeaponCall(weapon)) continue;`,
+        replace: `if (!weaponManager.canWeaponCall(this)) continue;`
+    },
+    {
+        file: 'client/model/weapon/particle.js',
+        why: 'doMultipleFireOrders called shot: the parent of a called subsystem is looked up on the target (was an undeclared \`ship\`)',
+        count: 6,
+        find: `system = shipManager.systems.getSystem(ship, system.parentId);`,
+        replace: `system = shipManager.systems.getSystem(target, system.parentId);`
+    },
+    {
+        file: 'client/model/weapon/pulse.js',
+        why: 'doMultipleFireOrders called shot: the parent of a called subsystem is looked up on the target (was an undeclared \`ship\`)',
+        count: 1,
+        find: `system = shipManager.systems.getSystem(ship, system.parentId);`,
+        replace: `system = shipManager.systems.getSystem(target, system.parentId);`
+    },
+    {
+        file: 'client/model/weapon/molecular.js',
+        why: 'doMultipleFireOrders called shot: the parent of a called subsystem is looked up on the target (was an undeclared \`ship\`)',
+        count: 1,
+        find: `system = shipManager.systems.getSystem(ship, system.parentId);`,
+        replace: `system = shipManager.systems.getSystem(target, system.parentId);`
+    },
+    {
+        file: 'client/model/weapon/special.js',
+        why: 'doMultipleFireOrders called shot: the parent of a called subsystem is looked up on the target (was an undeclared \`ship\`)',
+        count: 1,
+        find: `system = shipManager.systems.getSystem(ship, system.parentId);`,
+        replace: `system = shipManager.systems.getSystem(target, system.parentId);`
+    },
+    {
+        file: 'client/model/system/baseSystems.js',
+        why: 'StructureSelfRepair.getCurrentMaxRepairPoints: systems have no getRemainingHealth (threw); shipManager.systems has',
+        find: `    return this.getRemainingHealth() * 10;`,
+        replace: `    return shipManager.systems.getRemainingHealth(this) * 10;`
+    },
+    {
+        file: 'client/model/weapon/customEscalation.js',
+        why: 'EWGraviticTractingRod.validateTargetMoveHex: mathlib.checkLineOfSight does not exist (threw); isLoSBlocked, as gravitic.js',
+        find: `mathlib.checkLineOfSight(targetShipHex, targetMoveHex, blockedHexes);`,
+        replace: `mathlib.isLoSBlocked(targetShipHex, targetMoveHex, blockedHexes);`
+    },
+    {
+        file: 'client/gamedata.js',
+        why: 'gamedata.getSelectedShip: threw by design; the selection lives on the current phase strategy',
+        find: `        throw new Error("This won't work anymore. Get ship from phase strategy");
+`,
+        replace: `        var director = window.webglScene && webglScene.phaseDirector;
+        var strategy = director && director.phaseStrategy;
+        return (strategy && strategy.selectedShip) || false;
+`
+    },
+    {
+        file: 'client/gamedata.js',
+        why: 'gamedata.onCancelClicked: nothing selected, nothing to cancel',
+        find: `            var ship = gamedata.getSelectedShip();
+            shipManager.movement.deleteMove(ship);`,
+        replace: `            var ship = gamedata.getSelectedShip();
+            if (ship) shipManager.movement.deleteMove(ship);`
+    },
 ];
 
 function normalise(file: string): string {
@@ -143,6 +230,14 @@ export function applyLegacyFixes(file: string, code: string): string {
     const rel = normalise(file);
     for (const fix of LEGACY_FIXES) {
         if (fix.file !== rel) continue;
+        if (fix.count !== undefined) {
+            const parts = code.split(fix.find);
+            if (parts.length - 1 !== fix.count) {
+                throw new Error(`legacyFixes: expected ${fix.count} copies of the text to patch in ${rel}, found ${parts.length - 1} (${fix.why}) - did upstream change it?`);
+            }
+            code = parts.join(fix.replace);
+            continue;
+        }
         const from = fix.after === undefined ? 0 : code.indexOf(fix.after);
         if (from < 0) throw new Error(`legacyFixes: anchor not found in ${rel} (${fix.why})`);
         const at = code.indexOf(fix.find, from);

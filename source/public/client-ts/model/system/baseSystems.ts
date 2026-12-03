@@ -5971,7 +5971,6 @@ export function createBaseSystemsClasses(target: Window) {
 
     // GTS_Triad
     class StructureSelfRepair extends target.ShipSystem {
-        declare getRemainingHealth: () => number; // TYPE-ODDITY: never assigned on the system (only shipManager.systems has it): getCurrentMaxRepairPoints would throw
         declare outputDisplay: string | number;
         declare outputDoubled?: boolean;
         declare repairOrder: number[]; // structure system ids, player priority first; the constructor sets [] when absent
@@ -5991,7 +5990,7 @@ export function createBaseSystemsClasses(target: Window) {
 
         /* getCurrentMaxRepairPoints: remaining health * 10, mirrors PHP side */
         getCurrentMaxRepairPoints() {
-            return this.getRemainingHealth() * 10;
+            return window.shipManager.systems.getRemainingHealth(this) * 10; // ts-client-fixes: legacy called this.getRemainingHealth(), which systems don't have (threw)
         }
 
         /* Set a new repair order (array of structure system IDs, highest priority first).
