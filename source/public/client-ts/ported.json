@@ -1073,7 +1073,6 @@
             "NexusRailgunAccelerator",
             "NexusSandCaster",
             "MultiDefenseLauncher",
-            "LaserArray",
             "TestGun1",
             "TestGun2a",
             "TestGun3",
@@ -1133,6 +1132,7 @@
             "EWHvyEMLaser"
         ],
         "client/model/weapon/customDevelopment.js": [
+            "LaserArray",
             "PlasmaSiegeCannon",
             "ImpHeavyLaser",
             "DirectEMine",
@@ -2035,7 +2035,6 @@
             "NexusRailgunAccelerator",
             "NexusSandCaster",
             "MultiDefenseLauncher",
-            "LaserArray",
             "TestGun1",
             "TestGun2a",
             "TestGun3",
@@ -2045,6 +2044,7 @@
             "TestGun7"
         ],
         "client/model/weapon/customDevelopment.js": [
+            "LaserArray",
             "PlasmaSiegeCannon",
             "ImpHeavyLaser",
             "DirectEMine",

@@ -447,7 +447,10 @@ export function createEdfNetLinks() {
      * @return          [{q, r, team, shipId}]
      */
     function resolve(nets: EdfNet[] | null | undefined, coverage: EdfTeamCountMap, occupancy: EdfTeamCountMap) { // coverage/occupancy read unguarded once there are 2+ nets
-        if (!nets || nets.length < 2) return [];
+        if (!nets || nets.length < 2) {
+            (resolve as typeof resolve & { refusals?: string[] }).refusals = []; // ts-client-fixes: no refusals for this call (legacy kept the previous call's)
+            return [];
+        }
 
         let byTeam: Record<number, EdfNet[]> = {};
 
