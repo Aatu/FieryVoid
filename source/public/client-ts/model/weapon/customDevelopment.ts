@@ -9,6 +9,7 @@ import type { WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import { valuesOf } from '../accessors';
 import type { Ship } from '../ship';
+import type { FireOrder } from '../../types/entries';
 import type { ShipSystem } from '../shipSystem';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -164,7 +165,7 @@ export function createCustomDevelopmentClasses(target: Window) {
         /* Only reached at all when canSplitShots is true for the current mode - which, per
          * $canSplitShotsArray, is Modes 2/3. Mode 1 goes through weaponManager.targetShip()'s
          * default (non-split) path instead, which already handles firing twice per turn fine. */
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): FireOrder[] | FireOrder | undefined {
             if (!this.readyToCombine(shooter)) return []; //not enough blasters charged - don't commit to firing
             if (this.fireOrders.length >= this.guns) return []; //already declared (guns is 1 for every mode)
 
@@ -191,7 +192,7 @@ export function createCustomDevelopmentClasses(target: Window) {
                 chance: chance,
                 hitmod: 0
             };
-            return [fire];
+            return [fire] as unknown as FireOrder[]; // TYPE-ODDITY: a client-built order literal, as GravityNet
         }
 
         override checkFinished() {

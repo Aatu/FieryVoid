@@ -1,5 +1,6 @@
 import type { WeaponData } from '../../types/system';
 import type { Ship } from '../ship';
+import type { FireOrder } from '../../types/entries';
 import { legacyPrototype } from '../../legacyCompat';
 import type { ShipSystem } from '../shipSystem';
 // Port of client/model/weapon/laser.js (laser weapons; game and lobby). Every global the legacy file defined is
@@ -303,7 +304,7 @@ export function createLaserClasses(target: Window) {
          * target multiple times or different targets for each shot.
          * Modes 2-5: single shot - handled by the engine's default path (canSplitShots=false).
          * Only Mode 1 reaches doMultipleFireOrders since canSplitShotsArray[1]=true only. */
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): FireOrder[] | FireOrder | undefined {
             let shotsOnTarget = 1; //one shot per click
 
             //Cap at guns (3 for Mode 1, reduced by GunLost crits if ever applicable).
@@ -334,7 +335,7 @@ export function createLaserClasses(target: Window) {
                 };
                 fireOrdersArray.push(fire);
             }
-            return fireOrdersArray;
+            return fireOrdersArray as unknown as FireOrder[]; // TYPE-ODDITY: a client-built order literal, as GravityNet
         }
 
         override checkFinished() {

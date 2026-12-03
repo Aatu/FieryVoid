@@ -7,7 +7,7 @@ import type { Ship, ShipBlueprint } from './model/ship';
 import type { Fighter, ShipSystem } from './model/shipSystem';
 import type { UiEventHandler } from './uiEventRelay';
 import type { GameRules, LobbyWindow, Slot } from './types/gamedata';
-import type { PhpMap, SavedFleetUnit } from './types/ship';
+import type { PhpMap, SavedFleetUnit, ShipData } from './types/ship';
 import type { EnhancementOption, RemovedEnhancement } from './types/enhancements';
 import type { PreBattleContents } from './types/preBattleDamage';
 import type { LoadFleetOptions, LoadFleetReply, SavedFleetRow } from './ajaxInterface';
@@ -5929,7 +5929,7 @@ return {
 
 	},
 
-	onShipContextMenu: function onShipContextMenu(phpclass: string, faction: Any, id: Any, fleetList?: boolean) {
+	onShipContextMenu: function onShipContextMenu(phpclass: string, faction: string | undefined, id: number | string | undefined, fleetList?: boolean) {
 		let ship;
 
 		//Ship object depends on whether it's generic window based on phpclass, or whether it's from player's fleet list.
@@ -5955,7 +5955,7 @@ return {
 	},
 
 
-	getFleetShipById: function getFleetShipById(id: number) {
+	getFleetShipById: function getFleetShipById(id: number | string | undefined) { // strict ===: only a numeric id finds a fleet ship
 		// Ensure that gamedata.ships is an array and id is compared correctly
 		for (const ship of Object.values(window.gamedata.ships || [])) {
 			if (ship.id === id) {
@@ -5996,10 +5996,10 @@ return {
 		return window.gamedata.allShips[actFaction].find((ship: ShipBlueprint) => ship.phpclass == actPhpclass);
 	},
 
-	setShipsFromFaction: function setShipsFromFaction(faction: string, jsonShips?: Any) {
+	setShipsFromFaction: function setShipsFromFaction(faction: string, jsonShips: ShipBlueprint[] | PhpMap<ShipBlueprint>) {
 		let ships = Array.isArray(jsonShips) ? jsonShips : Object.values(jsonShips);
 		window.gamedata.allShips[faction] = ships.map(function (ship) {
-			return new window.Ship(ship);
+			return new window.Ship(ship as ShipData); // TYPE-ODDITY: a store blueprint (ShipBlueprint, id number or string) built into a Ship, as legacy
 		})
 	},
 

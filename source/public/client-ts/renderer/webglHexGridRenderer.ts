@@ -7,7 +7,7 @@
 // getCenteredHexagonPoints(). Nothing calls them (debug helpers for drawing hexagon outlines), and
 // debug()/debug2() would throw anyway, assigning to the undeclared `x`/`y` in strict mode. They
 // stay in the legacy file's git history.
-import type { Scene } from 'three';
+import type { Mesh, MeshBasicMaterial, Scene } from 'three';
 import { legacyPrototype } from '../legacyCompat';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -24,8 +24,8 @@ const HEX_MAX_OPACITY = 0.3;
 
 export class webglHexGridRenderer {
     declare graphics: Any;
-    declare material: Any;
-    declare mesh: Any;
+    declare material: MeshBasicMaterial | null;
+    declare mesh: Mesh | null;
     declare minZoom: number;
     declare maxZoom: number;
     declare hexSize: number;
@@ -61,10 +61,11 @@ export class webglHexGridRenderer {
 
     onZoom(zoom: number): void {
 
+        // null before renderHexGrid: setting opacity then throws, as legacy (onZoom only runs after the grid is drawn)
         if (zoom > 1) {
-            this.material.opacity = (HEX_MAX_OPACITY - HEX_OPACITY) * ((zoom - 1) / (this.maxZoom - 1)) + HEX_OPACITY;
+            (this.material as MeshBasicMaterial).opacity = (HEX_MAX_OPACITY - HEX_OPACITY) * ((zoom - 1) / (this.maxZoom - 1)) + HEX_OPACITY;
         } else {
-            this.material.opacity = zoom * HEX_OPACITY;
+            (this.material as MeshBasicMaterial).opacity = zoom * HEX_OPACITY;
         }
     }
 }

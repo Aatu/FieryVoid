@@ -1,5 +1,6 @@
 import type { WeaponData } from '../../types/system';
 import type { Ship } from '../ship';
+import type { FireOrder } from '../../types/entries';
 import { legacyPrototype } from '../../legacyCompat';
 import type { ShipSystem } from '../shipSystem';
 // Port of client/model/weapon/torpedo.js (torpedoes; game and lobby). Every global the legacy file defined is
@@ -36,7 +37,7 @@ export function createTorpedoClasses(target: Window) {
         	return this;
         }
 
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): FireOrder[] | FireOrder | undefined {
 
         	//Don't add Firing Order and give player error message if they are out of ammo.
         	if(this.data["Number of shots"] <= 0){
@@ -72,7 +73,7 @@ export function createTorpedoClasses(target: Window) {
 
         		this.maxVariableShots -= fire.shots; 
 
-            	return fire;
+            	return fire as unknown as FireOrder; // TYPE-ODDITY: a client-built order literal, as GravityNet
         	}
         }
 
@@ -179,7 +180,7 @@ export function createTorpedoClasses(target: Window) {
     legacyPrototype(LimpetBoreTorpedoBase, ['constructor']);
 
     class FlexPacketTorpedo extends Torpedo {
-        declare firedInRapidMode: Any;
+        declare firedInRapidMode?: boolean; // as on the missile launchers: never sent, so undefined
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }

@@ -4049,7 +4049,7 @@ u.name || u.shipClass || u.phpclass);
 		let m = /^\s*(\d+)\s*(?:-\s*(\d+))?\s*$/.exec(String(value));
 		if (!m) return value;
 		let lo = parseInt(m[1]!, 10), hi = (m[2] !== undefined) ? parseInt(m[2]!, 10) : lo;
-		let first = function (arr: Any, fallback: number) { return (arr && typeof arr === 'object' && arr[1] !== undefined) ? arr[1] : fallback; };
+		let first = function (arr: Record<string, Any> | undefined, fallback: number) { return (arr && typeof arr === 'object' && arr[1] !== undefined) ? arr[1] : fallback; };
 		let rollLo = parseInt(first(system.minDamageArray, system.minDamage), 10);
 		let rollHi = parseInt(first(system.maxDamageArray, system.maxDamage), 10);
 		if (!(rollLo >= 0)) rollLo = lo;
@@ -4127,7 +4127,7 @@ u.name || u.shipClass || u.phpclass);
 	},
 
 	//a weapon's mode-1 damage figure (the one its Damage line describes): the per-mode array's, else the plain value
-	modeOneDamage: function modeOneDamage(arr?: Any, fallback?: number) {
+	modeOneDamage: function modeOneDamage(arr?: Record<string, Any>, fallback?: number) {
 		return (arr && typeof arr === 'object' && arr[1] !== undefined) ? arr[1] : fallback;
 	},
 

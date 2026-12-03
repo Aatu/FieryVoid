@@ -21,8 +21,8 @@ interface EWIcon {
     targetId: unknown;
     amount: number;
     shipIcon: ShipIcon;
-    targetIcon: Any;
-    sprite: Any;
+    targetIcon: ShipIcon;
+    sprite: InstanceType<Window['LineSprite']>;
     used: boolean;
     highlighted?: boolean;
     preHighlightVisible?: boolean;

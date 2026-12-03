@@ -164,8 +164,8 @@ export function createSupportWeaponsClasses(target: Window) {
 
     class ShadeModulator extends target.Weapon {
         declare outputDisplay: string | number;
-        declare blanketShield: Any;
-        declare blanketShade: Any;
+        declare blanketShield: number;
+        declare blanketShade: number;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
@@ -262,7 +262,7 @@ export function createSupportWeaponsClasses(target: Window) {
         }
 
         //This creates Fire Orders for Modes 2 and 4.
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): FireOrder[] | FireOrder | undefined {
 
         	if(target.faction !== "Torvalus Speculators"){
         		confirm.error("Shade Modulator cannot target non-Toralus ships.");		
@@ -316,7 +316,7 @@ export function createSupportWeaponsClasses(target: Window) {
         				this.output -= 1;				
         			}	
 
-        			return fire;
+        			return fire as unknown as FireOrder; // TYPE-ODDITY: a client-built order literal, as GravityNet
         		}
         	}else{
         		return;

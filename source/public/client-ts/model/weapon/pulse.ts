@@ -12,6 +12,7 @@
 import type { WeaponData } from '../../types/system';
 import { legacyPrototype, legacyBareGlobal } from '../../legacyCompat';
 import type { Ship } from '../ship';
+import type { FireOrder } from '../../types/entries';
 import type { ShipSystem } from '../shipSystem';
 import { valuesOf } from '../accessors';
 
@@ -109,7 +110,7 @@ export function createPulseClasses(target: Window) {
             return false;
         }
 
-        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): Any {
+        override doMultipleFireOrders(shooter: Ship, target: Ship, system: ShipSystem): FireOrder[] | FireOrder | undefined {
 
             let shotsOnTarget = 1; //we're only ever allocating one shot at a time for this weapon.
         	/*
@@ -167,7 +168,7 @@ export function createPulseClasses(target: Window) {
                 fireOrdersArray.push(fire); // Store each fire order
             }
 
-            return fireOrdersArray; // Return all fire orders
+            return fireOrdersArray as unknown as FireOrder[]; // Return all fire orders (TYPE-ODDITY: client-built order literals, as GravityNet)
         }
 
         override calculateSpecialHitChanceMod(shooter: Ship, target: Ship, calledid?: number) {
@@ -345,8 +346,8 @@ export function createPulseClasses(target: Window) {
      * ------------------------------------------------------------------------------------------------ */
 
     class ChromaticPulseDriver extends Pulse {
-        declare static MODE_PULSE: Any;
-        declare static MODE_SCANNING: Any;
+        declare static MODE_PULSE: number;
+        declare static MODE_SCANNING: number;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
         }
