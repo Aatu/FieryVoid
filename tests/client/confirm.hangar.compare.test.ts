@@ -208,9 +208,9 @@ function installSections(C: Any, spec: Spec, ws: WorldState) {
         const lcv = kind.startsWith('Lcv');
         const sec: Any = {
             count: h % 2 === 0 ? 0 : h % 5,
-            // A split row clamped by refitBayConflicts keeps its sub-inputs' total, so updateBudgets and
-            // refitBayConflicts call each other until the stack runs out (legacy too); the depth differs
-            // between the worlds, so stop it at the same call in both.
+            // A split row clamped by refitBayConflicts kept its sub-inputs' total, so updateBudgets and
+            // refitBayConflicts called each other until the stack ran out (fixed: fixes.confirm.test.ts); kept as a
+            // guard so a runaway stops at the same call in both worlds.
             selectedBayIds: fn('section.selectedBayIds', () => {
                 if (++ws.perStep > 200) throw new Error('runaway refit loop');
                 return { ...selected };
