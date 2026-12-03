@@ -53,6 +53,9 @@ export interface BallisticLineIcon {
     isFriendly: boolean;
 }
 
+/** What a ballistic's line draws (getBallisticLine): from, to, colour, and whether it is a friendly line. */
+interface BallisticLine { start: Point; end: Point; color: string; isFriendly: boolean }
+
 /** A leg between two hexes (a Sensor Charge course leg, a line-chain segment); `length` in hexes, when known. */
 interface HexSegment { from: HexCoord; to: HexCoord; length?: number }
 
@@ -255,8 +258,6 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 				});
 			});
 		}
-
-		generateBallisticLines.call(this);
 
 		generateBallisticLines.call(this);
 		generateTerrainHexes.call(this, gamedata);
@@ -2227,24 +2228,27 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 
 		if (icon && !['PersistentEffect', 'Split'].includes(ballistic.notes)) {
 			if (replay) {
-				createBallisticLineIcon.call(this, ballistic, iconContainer, turn, this.scene, true);
+				refreshBallisticLineIcon.call(this, icon, ballistic, iconContainer, turn, true);
 			} else {
 				updateBallisticLineIcon.call(this, icon, ballistic, iconContainer, turn);
 			}
 		} else if (ballistic.notes !== 'PersistentEffect' && ballistic.damageclass !== 'PersistentEffectPlasma') {
-			createBallisticLineIcon.call(this, ballistic, iconContainer, turn, this.scene, replay);
+			if (icon) refreshBallisticLineIcon.call(this, icon, ballistic, iconContainer, turn, replay); //a 'Split' order: redrawn in full every time
+			else createBallisticLineIcon.call(this, ballistic, iconContainer, turn, this.scene, replay);
 		}
 	}
 
 
-	//To create ballistic lines between launches and targets.
-	function createBallisticLineIcon(this: BallisticIconContainer, ballistic: FireOrder, iconContainer: ShipIconContainer, turn: number, scene: ThreeObject, replay = false) {
-		//if(ballistic.damageclass == 'Targeter') return;		
-		if (ballistic.targetid === -1 && ballistic.x == "null" && ballistic.y == "null") return; // Skip creation of enemy hidden weapons, can cause visual bugs.	
+	/* The line a ballistic draws - launch point, target point, colour, and whose it is - or null for
+	   no line. Shared by createBallisticLineIcon and refreshBallisticLineIcon, so a line refreshed in
+	   place is exactly the line a fresh build would draw. */
+	function getBallisticLine(this: BallisticIconContainer, ballistic: FireOrder, iconContainer: ShipIconContainer, turn: number, replay = false): BallisticLine | null {
+		//if(ballistic.damageclass == 'Targeter') return;
+		if (ballistic.targetid === -1 && ballistic.x == "null" && ballistic.y == "null") return null; // Skip creation of enemy hidden weapons, can cause visual bugs.	
 
 		const shooterIcon = iconContainer.getById(ballistic.shooterid);
 		const targetIcon = iconContainer.getById(ballistic.targetid);
-		if (!shooterIcon) return;
+		if (!shooterIcon) return null;
 
 		let shooter = shooterIcon.ship;
 		let weapon = window.shipManager.systems.getSystem(shooter, ballistic.weaponid) as Weapon | null;
@@ -2253,12 +2257,12 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 		// If this is an Antimine hex shot, skip if there's a follow-on mine shot
 		if (modeName === 'Z - Antimine' && ballistic.targetid === -1) {
 			if (weapon && weapon.fireOrders && weapon.fireOrders.some((order: FireOrder) => order.targetid !== -1 && order.turn === turn)) {
-				return;
+				return null;
 			}
 		}
 
 		if (replay && weapon) {
-			if (weapon.alwaysHideFireOrders && window.gamedata.getPlayerTeam() !== shooter.team) return;
+			if (weapon.alwaysHideFireOrders && window.gamedata.getPlayerTeam() !== shooter.team) return null;
 		}
 		// Get launch position (may be overwritten later)
 		let launchPosition = this.coordinateConverter.fromHexToGame(shooterIcon.getFirstMovementOnTurn(turn)?.position);
@@ -2301,7 +2305,7 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 			launchPosition.y === targetPosition.y &&
 			(launchPosition as Point & { z?: number }).z === (targetPosition as Point & { z?: number }).z // TYPE-ODDITY: fromHexToGame gives no z, so this compares undefined === undefined
 		)) {
-			return;
+			return null;
 		}
 
 		// Determine line color type
@@ -2376,54 +2380,94 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 			}
 		}
 
-		const lineSprite = new window.BallisticLineSprite(
-			launchPosition,
-			targetPosition,
+		return { start: launchPosition, end: targetPosition, color: getLineColorByType(type), isFriendly: window.gamedata.isMyOrTeamOneShip(shooter) };
+	}
+
+	function newBallisticLineSprite(this: BallisticIconContainer, line: BallisticLine) {
+		return new window.BallisticLineSprite(
+			line.start,
+			line.end,
 			3 * this.zoomScale,
 			-5, // Render above terrain but below ships
-			getLineColorByType(type),
+			line.color,
 			0.5
 		);
+	}
 
-		const isFriendly = window.gamedata.isMyOrTeamOneShip(shooter);
+	// Control line visibility based on explicit toggle state
+	function applyLineVisibility(this: BallisticIconContainer, lineIcon: BallisticLineIcon) {
+		const shouldBeVisible = lineIcon.isFriendly ? this.friendlyLinesVisible : this.enemyLinesVisible;
+		if (shouldBeVisible) {
+			lineIcon.lineSprite.show();
+		} else {
+			lineIcon.lineSprite.hide();
+		}
+		lineIcon.lineSprite.isVisible = shouldBeVisible;
+	}
 
-		this.ballisticLineIcons.push({
+	//To create ballistic lines between launches and targets.
+	function createBallisticLineIcon(this: BallisticIconContainer, ballistic: FireOrder, iconContainer: ShipIconContainer, turn: number, scene: ThreeObject, replay = false) {
+		const line = getBallisticLine.call(this, ballistic, iconContainer, turn, replay);
+		if (!line) return;
+
+		const lineSprite = newBallisticLineSprite.call(this, line);
+
+		const lineIcon: BallisticLineIcon = {
 			id: ballistic.id,
 			shooterId: ballistic.shooterid,
 			targetId: ballistic.targetid,
 			lineSprite: lineSprite,
 			used: true,
-			isFriendly: isFriendly
-		});
+			isFriendly: line.isFriendly
+		};
+		this.ballisticLineIcons.push(lineIcon);
 
 		scene.add(lineSprite.mesh);
 
-		// Control line visibility based on explicit toggle state
-		const currentIcon = this.ballisticLineIcons.find(icon => icon.id === ballistic.id);
-		if (currentIcon) {
-			const shouldBeVisible = isFriendly ? this.friendlyLinesVisible : this.enemyLinesVisible;
-			if (shouldBeVisible) {
-				currentIcon.lineSprite.show();
-			} else {
-				currentIcon.lineSprite.hide();
-			}
-			currentIcon.lineSprite.isVisible = shouldBeVisible;
-		}
+		applyLineVisibility.call(this, lineIcon);
 	}
 
+	/* ONE ICON PER LINE, REFRESHED IN PLACE (ts-client-fixes). This used to destroy the sprite and push
+	   a SECOND icon for the same order on every refresh, leaving the first in the list with a
+	   destroyed sprite (still marked used, so it was never swept, and it was the one the next refresh
+	   found). Now the line's data is worked out exactly as a fresh build would, and the icon keeps
+	   its sprite when nothing it draws changed; otherwise the sprite alone is swapped for a new one
+	   (BallisticLineSprite bakes its arrows in the constructor - there is nothing to move). No line
+	   any more: the icon goes, as the old rebuild drew nothing for it either. */
+	function refreshBallisticLineIcon(this: BallisticIconContainer, lineIcon: BallisticLineIcon, ballistic: FireOrder, iconContainer: ShipIconContainer, turn: number, replay = false) {
+		const line = getBallisticLine.call(this, ballistic, iconContainer, turn, replay);
+
+		if (!line) {
+			this.scene.remove(lineIcon.lineSprite.mesh);
+			lineIcon.lineSprite.destroy();
+			this.ballisticLineIcons = this.ballisticLineIcons.filter(icon => icon !== lineIcon);
+			return;
+		}
+
+		lineIcon.used = true;
+		lineIcon.shooterId = ballistic.shooterid;
+		lineIcon.targetId = ballistic.targetid;
+		lineIcon.isFriendly = line.isFriendly;
+
+		const sprite = lineIcon.lineSprite;
+		if (!sameLinePoint(sprite.start, line.start) || !sameLinePoint(sprite.end, line.end) || sprite.color !== line.color || sprite.width !== 3 * this.zoomScale) {
+			this.scene.remove(sprite.mesh);
+			sprite.destroy();
+			lineIcon.lineSprite = newBallisticLineSprite.call(this, line);
+			this.scene.add(lineIcon.lineSprite.mesh);
+		}
+		//Shown or hidden by generateBallisticLines, which consumeGamedata - the only caller - runs next.
+	}
+
+	function sameLinePoint(a: Point & { z?: number }, b: Point & { z?: number }) {
+		return a.x === b.x && a.y === b.y && a.z === b.z;
+	}
 
 	function updateBallisticLineIcon(this: BallisticIconContainer, lineIcon: BallisticLineIcon, ballistic: FireOrder, iconContainer: ShipIconContainer, turn: number) {
 		lineIcon.used = true;
 		if (ballistic.targetid === -1) return;
 
-		const wasVisible = lineIcon.lineSprite.isVisible;
-		lineIcon.lineSprite.destroy();
-		this.scene.remove(lineIcon.lineSprite.mesh);
-
-		createBallisticLineIcon.call(this, ballistic, iconContainer, window.gamedata.turn, this.scene);
-
-		lineIcon.lineSprite[wasVisible ? 'show' : 'hide']();
-		lineIcon.lineSprite.isVisible = wasVisible;
+		refreshBallisticLineIcon.call(this, lineIcon, ballistic, iconContainer, window.gamedata.turn);
 	}
 
 
