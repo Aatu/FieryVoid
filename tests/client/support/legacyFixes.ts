@@ -12,6 +12,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SERVER_NUMBER_KEYS } from '../../../source/public/client-ts/serverNumbers';
+import { baseSystemsFixes } from './legacyFixes/baseSystems';
+import { criticalsFixes } from './legacyFixes/criticals';
+import { hitChanceFixes } from './legacyFixes/hitChance';
+import { powerFixes } from './legacyFixes/power';
 
 const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../source/public');
 
@@ -554,7 +558,9 @@ export const LEGACY_FIXES: LegacyFix[] = [
                 }
 `,
         count: 2
-    }
+    },
+    // one file per parallel fix worker, so their patches never conflict
+    ...criticalsFixes, ...powerFixes, ...baseSystemsFixes, ...hitChanceFixes
 ];
 
 function normalise(file: string): string {

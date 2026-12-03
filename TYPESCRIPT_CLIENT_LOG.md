@@ -1505,3 +1505,5 @@ Decided with the user 2026-11-29. Each is its own piece of work; none blocks the
 - `doCommit` phases 5 and 3 only checked a ship's own magazines, so a flight whose fighter overdrew its magazine was let through; they now check each fighter's magazine as Initial Orders does (user ruling). The three checks share one helper, `ammoMagazineErrors`. (In phase 5 neither verify method counts any weapon today, so the check passes there for ships and flights alike.)
 - Dropped from the list (user ruling): `UI.shipMovement.hide()` once per flight in the phase 3 check is harmless, hiding an already hidden UI does nothing.
 - Tests: fixes.gamedata.test.ts (TS vs raw and patched legacy, both phases); one legacy patch (two copies); mutation-checked.
+- Also dropped (user agreed): the phase 2 must-pivot `continue` skipping the Hyach thrust check for an unavailable/foreign must-pivot ship (no real case).
+- Legacy patches can now live in tests/client/support/legacyFixes/<topic>.ts (one file per parallel fix worker), spread into LEGACY_FIXES.
