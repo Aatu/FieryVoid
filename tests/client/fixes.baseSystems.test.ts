@@ -4,7 +4,10 @@
  *     anything to redistribute to (at most one live shield: the energy was lost), and doPreset zeroed the shields met
  *     before a destroyed priority shield, then returned;
  *   - nextCurrClass (HyachComputer, HyachSpecialists, ThirdspaceShieldGenerator) set the class to undefined when the
- *     current one was not in the list, and canIncreaseAnything / canSelectAnything then never ended.
+ *     current one was not in the list, and canIncreaseAnything / canSelectAnything then never ended;
+ *   - HyachSpecialists.canDecrease let a Specialist used in an earlier phase of the turn be undone (user ruling: it
+ *     must not be), and the Engine / Maneuvering undo re-picked the strongest engine, recomputed the boost from a
+ *     baseOutput only doUse saves (NaN otherwise), and stepped the turn delay cost up a table (0.5 went to 1).
  * As the other fixes.* tests: the TS answers as the UNPATCHED legacy where it worked, as intended where it was wrong,
  * and as the patched legacy (support/legacyFixes/baseSystems.ts) everywhere. Raw legacy is never called where it hangs.
  */
@@ -187,5 +190,111 @@ describe('canIncreaseAnything / canSelectAnything', () => {
                 expect(got.seen, `${name} ${yes}`).toEqual(['Nowhere', ...CLASSES.slice(0, yes === null ? 3 : CLASSES.indexOf(yes) + 1)]);
             }
         }
+    });
+});
+
+// ------------------------------------------------------------------------------------------ HyachSpecialists undo
+
+const SPEC = ['Engine', 'Maneuvering', 'Defence', 'Power'];
+const DELAY = [0.25, 0.33, 0.5, 0.66, 0.75, 1, 1.5];
+
+/** A Hyach ship in `phase`, its Specialists all picked, engines of `outputs`. `earlier`: used in an earlier phase of this
+ *  turn, as the server sends it - specAllocatedCount only (it never sends currAllocatedSpec, and no baseOutput). */
+function hyach(W: Any, outputs: number[], opts: { earlier?: string[]; phase?: number; delay?: number } = {}) {
+    const earlier = opts.earlier ?? [];
+    W.gamedata = { turn: 3, gamephase: opts.phase ?? 2 };
+    W.shipManager = { getTurnPlaced: () => 1, systems: { isDestroyed: () => false } };
+    expect(W.officers).toBeUndefined();
+    const ship: Any = { id: 1, name: 'Ship', systems: [], turncost: 0.66, turndelaycost: opts.delay ?? 0.5, shipSizeClass: 3, forwardDefense: 15, sideDefense: 17 };
+    const hs = new W.HyachSpecialists({
+        id: 0, name: 'hyachSpecialists', data: {}, allSpec: Object.fromEntries(SPEC.map((t) => [t, 0])),
+        availableSpec: Object.fromEntries(SPEC.map((t) => [t, 1])), currSelectedSpec: Object.fromEntries(SPEC.map((t) => [t, 'selected'])),
+        specAllocatedCount: Object.fromEntries(earlier.map((t) => [t, 1])), specTotal: 4, specTotal_used: earlier.length, specPertype: 1, specCurrClass: SPEC[0]
+    }, ship);
+    ship.systems.push(hs);
+    const engines = outputs.map((output, i) => new W.Engine({ id: i + 1, name: 'engine', data: {}, output, boostEfficiency: 2 }, ship));
+    ship.systems.push(...engines, new W.Reactor({ id: 9, name: 'reactor', data: {}, output: 10 }, ship));
+    const state = () => toPlain({ engines: engines.map((e: Any) => e.output), reactor: ship.systems.at(-1).output, turncost: ship.turncost,
+        turndelaycost: ship.turndelaycost, defence: [ship.forwardDefense, ship.sideDefense], used: hs.specTotal_used }) as Any;
+    const act = (type: string, method: string) => { hs.specCurrClass = type; return outcome(() => hs[method]()); };
+    return { engines, state, act };
+}
+
+describe('HyachSpecialists undo', () => {
+    it('a use from an earlier phase of the turn cannot be undone (raw legacy could, and the engine went to NaN)', () => {
+        const { raw, patched, ts } = worlds(1);
+        for (const type of SPEC) {
+            for (const phase of [1, 2, 3]) {
+                const run = (W: Any) => { const h = hyach(W, [12, 9], { earlier: [type], phase }); return { can: h.act(type, 'canDecrease'), state: h.state() }; };
+                const got = run(ts);
+                expect(got.can, `${type} p${phase}`).toEqual({ ok: false });
+                expect(run(patched), `${type} p${phase}`).toEqual(got);
+                expect(run(raw).can, `${type} p${phase}`).toEqual({ ok: true }); // raw legacy
+            }
+        }
+        // raw legacy's undo of it: baseOutput1 is saved only by doUse, so the Engine Specialist's engine became NaN
+        const h = hyach(raw, [12, 9], { earlier: ['Engine'] });
+        h.act('Engine', 'doDecrease');
+        expect(h.state().engines[0]).toBeNaN();
+    });
+
+    it('a use made here this phase is undone exactly: the engine it boosted by that boost, the delay cost it found (the raw legacy table sent 0.25, 0.33, 0.5 and 0.75 up)', () => {
+        let same = 0, delayFixed = 0, engineFixed = 0;
+        for (let seed = 1; seed <= SEEDS; seed++) {
+            const R = createRandom(seed * 31 + 7);
+            const { raw, patched, ts } = worlds(seed);
+            const outputs = Array.from({ length: R.int(1, 3) }, () => R.pick([0, 3, 4, 8, 10, 10, 12, 15, 22]));
+            const delay = R.pick(DELAY);
+            const used = SPEC.filter(() => R.chance(0.7));
+            const undo = [...used].sort(() => (R.chance(0.5) ? 1 : -1));
+            const bump = R.chance(0.3); // another engine overtakes the boosted one before the undo (raw legacy took it from that one)
+            const run = (W: Any) => {
+                const h = hyach(W, outputs, { delay });
+                const start = h.state();
+                const log: unknown[] = used.map((t) => [h.act(t, 'canUse'), h.act(t, 'doUse')]);
+                const top = h.engines.reduce((a: Any, e: Any) => (e.output > a.output ? e : a));
+                const other = h.engines.find((e: Any) => e !== top);
+                if (bump && other) other.output = top.output + 5;
+                log.push(h.state(), ...undo.map((t) => [h.act(t, 'canDecrease'), h.act(t, 'doDecrease')]));
+                return { start, log, end: h.state(), bumped: bump && other ? h.engines.indexOf(other) : -1, bumpedTo: other?.output };
+            };
+            const got = run(ts);
+            expect(run(patched), `seed ${seed}`).toEqual(got);
+            for (const [can] of got.log.slice(used.length + 1) as Any[]) expect(can, `seed ${seed}`).toEqual({ ok: true });
+            const expected = { ...got.start, engines: [...got.start.engines] };
+            if (got.bumped >= 0) expected.engines[got.bumped] = got.bumpedTo;
+            expect(got.end, `seed ${seed}`).toEqual(expected); // all given back, exactly
+            const legacy = run(raw);
+            const delayWrong = used.includes('Maneuvering') && [0.25, 0.33, 0.5, 0.75].includes(delay);
+            const engineWrong = got.bumped >= 0 && used.some((t) => t === 'Engine' || t === 'Maneuvering') && Math.max(...outputs) >= 4;
+            if (!delayWrong && !engineWrong) { expect(legacy, `seed ${seed}`).toEqual(got); same++; continue; }
+            expect(legacy.end, `seed ${seed}`).not.toEqual(got.end); // raw legacy
+            if (delayWrong) { expect(legacy.end.turndelaycost).not.toBe(delay); delayFixed++; }
+            if (engineWrong && legacy.end.engines.join() !== got.end.engines.join()) engineFixed++;
+        }
+        expect(same).toBeGreaterThan(SEEDS / 4);
+        expect(delayFixed).toBeGreaterThan(3);
+        expect(engineFixed).toBeGreaterThan(2);
+    });
+
+    it('the plain cases: an undo after another engine overtook the boosted one; the delay cost 0.5 (raw legacy: 1)', () => {
+        const { raw, patched, ts } = worlds(1);
+        const run = (W: Any) => {
+            const h = hyach(W, [12, 9], { delay: 0.5 });
+            h.act('Engine', 'doUse'); // 12 -> 15
+            h.act('Maneuvering', 'doUse'); // 15 -> 16, delay 0.5 -> 0.25
+            h.engines[1].output = 20;
+            h.act('Engine', 'doDecrease');
+            h.act('Maneuvering', 'doDecrease');
+            return h.state();
+        };
+        const got = run(ts);
+        expect(got.engines).toEqual([12, 20]);
+        expect(got.turndelaycost).toBe(0.5);
+        expect(run(patched)).toEqual(got);
+        const legacy = run(raw);
+        expect(legacy.engines[0]).toBe(15); // raw legacy: the Engine undo hit the other engine (NaN: no baseOutput1 there)
+        expect(legacy.engines[1]).toBeNaN();
+        expect(legacy.turndelaycost).toBe(1);
     });
 });
