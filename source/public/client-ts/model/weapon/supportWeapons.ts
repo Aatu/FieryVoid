@@ -84,7 +84,7 @@ export function createSupportWeaponsClasses(target: Window) {
 
         	if(aFireOrder != null){
         		confirm.error("Cannot change Shield Reinforcement after weapon is targeted.");
-        		window.shipManager.power.setBoost(null as unknown as Ship, this); // TYPE-ODDITY: setBoost reads ship.id when it has to add a boost entry (after the decrease removed the last one)
+        		window.shipManager.power.setBoost(this.ship, this); // ts-client-fixes: legacy passed null, and setBoost reads ship.id when it has to add a boost entry back (the decrease removed the last one), so it threw and the decrease stood
               	return;	
         	}
 
