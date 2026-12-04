@@ -20,15 +20,23 @@ export const CAVITY_LAYER = 1;
 export const CAVITY_RADIUS = 1.5;
 /** Ridges: how much they are brightened (times the light already there), plus a little light of their own. */
 export const CAVITY_RIDGE = 2;
-export const CAVITY_RIDGE_LIGHT = 0.03;
+export const CAVITY_RIDGE_LIGHT = 0.05;
 /** Grooves: how much they are darkened (0 = not at all, 1 = to black at a sharp groove). */
-export const CAVITY_VALLEY = 0.8;
+export const CAVITY_VALLEY = 1.0;
 /**
  * Overlap check: a neighbour counts as the same surface if its distance differs by less than this
  * many times what a surface at 45° would differ by. Higher = steep slopes still count, but more
  * false lines where parts overlap.
  */
 export const CAVITY_SLOPE = 4;
+/**
+ * Fade with distance: the shading is full while a screen pixel covers at most CAVITY_FADE_START game
+ * units (the 3D zoom's measure) and gone at CAVITY_FADE_END. Further away the panel lines are finer
+ * than a pixel and would only flicker as the camera moves. Measured per pixel, so a far ship fades
+ * while a near one keeps its lines; in device pixels, so a sharper screen keeps them further out.
+ */
+export const CAVITY_FADE_START = 0.3;
+export const CAVITY_FADE_END = 0.6;
 
 /** Shared by every patched material, so one update reaches them all. */
 export const cavityUniforms = {
@@ -37,6 +45,8 @@ export const cavityUniforms = {
     cavityRadius: { value: CAVITY_RADIUS },
     cavityPixelAngle: { value: 0.001 },
     cavitySlope: { value: CAVITY_SLOPE },
+    cavityFadeStart: { value: CAVITY_FADE_START },
+    cavityFadeEnd: { value: CAVITY_FADE_END },
     cavityRidge: { value: CAVITY_RIDGE },
     cavityRidgeLight: { value: CAVITY_RIDGE_LIGHT },
     cavityValley: { value: CAVITY_VALLEY },
@@ -50,6 +60,8 @@ uniform vec2 cavityTexel;
 uniform float cavityRadius;
 uniform float cavityPixelAngle;
 uniform float cavitySlope;
+uniform float cavityFadeStart;
+uniform float cavityFadeEnd;
 uniform float cavityRidge;
 uniform float cavityRidgeLight;
 uniform float cavityValley;
@@ -66,6 +78,9 @@ float cavityCurvature() {
     vec2 uv = gl_FragCoord.xy * cavityTexel;
     vec4 centre = texture2D(cavityMap, uv);
     if (centre.a <= 0.0) return 0.0;
+    // game units one pixel covers here: too many and the lines would flicker
+    float fade = 1.0 - smoothstep(cavityFadeStart, cavityFadeEnd, centre.a * cavityPixelAngle);
+    if (fade <= 0.0) return 0.0;
     vec2 step = cavityTexel * cavityRadius;
     // what the distance may change by across cavityRadius pixels on one surface
     float tolerance = centre.a * cavityPixelAngle * cavityRadius * cavitySlope;
@@ -73,7 +88,7 @@ float cavityCurvature() {
     vec3 right = cavityNeighbour(uv + vec2(step.x, 0.0), centre, tolerance);
     vec3 down = cavityNeighbour(uv - vec2(0.0, step.y), centre, tolerance);
     vec3 up = cavityNeighbour(uv + vec2(0.0, step.y), centre, tolerance);
-    return 0.5 * ((right.x - left.x) + (up.y - down.y));
+    return fade * 0.5 * ((right.x - left.x) + (up.y - down.y));
 }
 `;
 

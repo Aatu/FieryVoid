@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { BoxGeometry, Color, Group, Layers, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, Texture } from 'three';
 import type { WebGLRenderer } from 'three';
-import { CAVITY_LAYER, CAVITY_RADIUS, ModelCavity, cavityUniforms, patchCavity } from '../../source/public/client-ts/renderer/modelCavity';
+import { CAVITY_FADE_END, CAVITY_FADE_START, CAVITY_LAYER, CAVITY_RADIUS, ModelCavity, cavityUniforms, patchCavity } from '../../source/public/client-ts/renderer/modelCavity';
 import { fitModel } from '../../source/public/client-ts/renderer/shipModels3D';
 
 const FRAGMENT = 'uniform float x;\nvoid main() {\n\tvec3 outgoingLight = vec3(1.0);\n\t#include <opaque_fragment>\n}';
@@ -30,6 +30,18 @@ describe('patchCavity', () => {
         expect(source.indexOf('cavityCurvature();')).toBeGreaterThan(source.indexOf('vec3 outgoingLight'));
         expect(source.indexOf('cavityCurvature();')).toBeLessThan(source.indexOf('#include <opaque_fragment>'));
         expect(material.customProgramCacheKey()).toBe('fieryvoid-cavity');
+    });
+
+    it('fades the shading out where a pixel covers CAVITY_FADE_START..END game units (it would flicker)', () => {
+        const material = new MeshStandardMaterial();
+        patchCavity(material);
+        const shader = compile(material);
+        expect(shader.uniforms.cavityFadeStart).toEqual({ value: CAVITY_FADE_START });
+        expect(shader.uniforms.cavityFadeEnd).toEqual({ value: CAVITY_FADE_END });
+        expect(CAVITY_FADE_START).toBeLessThan(CAVITY_FADE_END);
+        const curvature = shader.fragmentShader.slice(shader.fragmentShader.indexOf('float cavityCurvature()'));
+        expect(curvature).toContain('float fade = 1.0 - smoothstep(cavityFadeStart, cavityFadeEnd, centre.a * cavityPixelAngle);');
+        expect(curvature).toContain('return fade * ');
     });
 
     it('patches a material once (clones of a model share their materials)', () => {
