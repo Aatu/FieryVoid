@@ -5,7 +5,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { Box3, BoxGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Scene, Vector3 } from 'three';
-import { DEFAULT_MODEL_HEIGHT, FIT_TO_IMAGE, ShipModels3D, fitModel, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
+import { AMBIENT_INTENSITY, DEFAULT_MODEL_HEIGHT, FIT_TO_IMAGE, SUN_DIRECTION, SUN_INTENSITY, ShipModels3D, fitModel, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
 import { assignDrawOrder } from '../../source/public/client-ts/renderer/drawOrder';
 
 /** A stand-in model shaped like the Primus file: Z-up, long along y (nose at +y), off-centre. */
@@ -126,6 +126,24 @@ describe('ShipModels3D.sync', () => {
         scene.scale.z = 1e-3;
         scene.updateMatrixWorld(true);
         expect(holder.getWorldPosition(new Vector3()).z).toBeCloseTo(40);
+    });
+
+    it('lights the models with one strong sun and a faint fill, the sun\'s height kept on the pressed board', async () => {
+        const models = new ShipModels3D(() => { }, null, async () => testModel());
+        const scene = new Scene();
+        const ship = icon('a.glb');
+        models.sync([ship], true, scene, 1e-3);
+        await flush();
+        models.sync([ship], true, scene, 1e-3);
+        const sun = scene.getObjectByName('sun') as Object3D & { intensity: number };
+        const ambient = scene.getObjectByName('ambient') as Object3D & { intensity: number };
+        expect(sun.intensity).toBe(SUN_INTENSITY);
+        expect(ambient.intensity).toBe(AMBIENT_INTENSITY);
+        expect(ambient.intensity).toBeLessThan(sun.intensity / 50);
+        scene.scale.z = 1e-3;
+        scene.updateMatrixWorld(true);
+        const direction = sun.getWorldPosition(new Vector3()).normalize();
+        expect(direction.toArray().map((v) => +v.toFixed(6))).toEqual(new Vector3(...SUN_DIRECTION).normalize().toArray().map((v) => +v.toFixed(6)));
     });
 
     it('keeps the image when the model fails to load', async () => {

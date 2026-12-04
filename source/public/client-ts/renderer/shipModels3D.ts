@@ -17,13 +17,22 @@
 // - The board is pressed flat in 3D (scene.scale.z); the model's own z scale undoes that, so it
 //   keeps its proportions. It draws after the board (renderLayer 1) and keeps its depth test
 //   (userData.solid3D, see drawOrder.ts), so its own faces hide each other.
-// - Lighting: the board's materials are unlit, so the lights and the environment map added to the
-//   scene light the models only.
+// - Lighting: harsh, as in space - one strong sun low over the board, so one side of a hull is lit
+//   and the other falls into deep shadow, with only a faint fill and a dim reflection so the dark
+//   metal keeps its shape. The board's materials are unlit, so these light the models only.
 import { AmbientLight, Box3, DirectionalLight, Group, PMREMGenerator, Vector3 } from 'three';
 import type { Material, Mesh, Object3D, Scene, WebGLRenderer } from 'three';
 
 /** Share of the image's width the model's length takes (the ship images fill nearly all of theirs). */
 export const FIT_TO_IMAGE = 0.95;
+/** The sun: white, strong, from the board's upper left and fairly low (board x, y, z; z is up). */
+export const SUN_INTENSITY = 8;
+export const SUN_DIRECTION: readonly [number, number, number] = [-1, 0.6, 0.7];
+/** The light everything gets regardless of the sun: just enough that the shadow side is not black. */
+export const AMBIENT_INTENSITY = 0.05;
+/** The reflection the metal shows (a neutral room, dimmed): what gives the shadow side its edges. */
+export const ENVIRONMENT_INTENSITY = 0.12;
+
 /** Defaults for a ship whose blueprint carries no modelScale / modelHeight (BaseShip has the same). */
 export const DEFAULT_MODEL_SCALE = 1;
 export const DEFAULT_MODEL_HEIGHT = 25;
@@ -82,6 +91,7 @@ export class ShipModels3D {
     private readonly models = new Map<string, Promise<Object3D | null>>();
     private readonly loaded = new Map<string, Object3D | null>();
     private lit = false;
+    private sun: DirectionalLight | null = null;
 
     /**
      * onLoaded: called when a model has arrived (the board should repaint).
@@ -121,6 +131,9 @@ export class ShipModels3D {
             // hover: the icon's mesh is unscaled in z, the scene presses z by boardZScale
             holder.position.z = (icon.ship.modelHeight ?? DEFAULT_MODEL_HEIGHT) * iconScale / boardZScale;
         }
+        // the sun is in the scene, so the board's pressed z would flatten its height too (after the
+        // loop: the first model to arrive is what adds the sun)
+        this.sun?.position.set(SUN_DIRECTION[0], SUN_DIRECTION[1], SUN_DIRECTION[2] / boardZScale);
     }
 
     /** The loaded model for path, or null while it loads (or if it failed); starts the load. */
@@ -139,18 +152,22 @@ export class ShipModels3D {
         return this.loaded.get(path) ?? null;
     }
 
-    /** Lights the models, once: a soft fill, a key light from above, and a neutral environment to reflect. */
+    /** Lights the models, once: the sun, a faint fill and a dim environment to reflect. */
     private light(scene: Scene): void {
         if (this.lit) return;
         this.lit = true;
-        const key = new DirectionalLight(0xffffff, 2.5);
-        key.position.set(-1, 1, 3);
-        scene.add(new AmbientLight(0xffffff, 0.6), key);
+        const sun = new DirectionalLight(0xffffff, SUN_INTENSITY);
+        sun.name = 'sun';
+        sun.position.set(...SUN_DIRECTION); // sync() undoes the board's z scale
+        this.sun = sun;
+        const ambient = new AmbientLight(0xffffff, AMBIENT_INTENSITY);
+        ambient.name = 'ambient';
+        scene.add(ambient, sun);
         if (this.renderer) {
             void import('three/examples/jsm/environments/RoomEnvironment.js').then(({ RoomEnvironment }) => {
                 const pmrem = new PMREMGenerator(this.renderer!);
                 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-                scene.environmentIntensity = 0.8;
+                scene.environmentIntensity = ENVIRONMENT_INTENSITY;
                 pmrem.dispose();
                 this.onLoaded();
             });
