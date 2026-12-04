@@ -20,7 +20,7 @@
 // - Lighting: the board's materials are unlit, so the lights and the environment map added to the
 //   scene light the models only.
 import { AmbientLight, Box3, DirectionalLight, Group, PMREMGenerator, Vector3 } from 'three';
-import type { Object3D, Scene, WebGLRenderer } from 'three';
+import type { Material, Mesh, Object3D, Scene, WebGLRenderer } from 'three';
 
 /** Share of the image's width the model's length takes (the ship images fill nearly all of theirs). */
 export const FIT_TO_IMAGE = 0.95;
@@ -65,6 +65,12 @@ export function fitModel(model: Object3D, imageWidth: number, modelScale = DEFAU
     holder.traverse((object) => {
         object.userData.renderLayer = 1;
         object.userData.solid3D = true;
+        // three draws every opaque object before any transparent one, whatever the renderOrder, and
+        // the board (hex grid included) is transparent and drawn without a depth test: an opaque
+        // model would be painted over by it. Fully opaque, but in the transparent pass, it is
+        // drawn in renderOrder, after the board.
+        const material = (object as Mesh).material as Material | Material[] | undefined;
+        for (const m of Array.isArray(material) ? material : material ? [material] : []) m.transparent = true;
     });
     return holder;
 }

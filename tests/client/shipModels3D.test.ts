@@ -57,6 +57,9 @@ describe('fitModel', () => {
         holder.traverse((object) => {
             expect(object.userData.solid3D).toBe(true);
             expect(object.userData.renderLayer).toBe(1);
+            // in the transparent pass, so the transparent board cannot be drawn over it
+            const material = (object as Mesh).material as MeshStandardMaterial | undefined;
+            if (material) expect([material.transparent, material.opacity]).toEqual([true, 1]);
         });
     });
 });
