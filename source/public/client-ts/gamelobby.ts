@@ -526,7 +526,7 @@ return {
 		return window.gamedata.fleetCost(ship, ship.id) <= maxPoints;
 	},
 
-	/* ⭐ Has the selected slot's fleet been READIED? `lastphase >= "-2"` is the one test for
+	/* ⭐ Has the selected slot's fleet been READIED? `lastphase >= -2` is the one test for
 	   that, and it is what every buy/edit/remove path already refuses on ("You have already
 	   confirmed your fleet"). Stated here so the React damage editors can ask the same
 	   question instead of re-deriving it.
@@ -543,7 +543,7 @@ return {
 		if (typeof window.playerManager === 'undefined' || !window.playerManager) return false;
 
 		let slot = window.playerManager.getSlotById(window.gamedata.selectedSlot);
-		return Boolean(slot) && (slot.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */;
+		return Boolean(slot) && slot.lastphase >= -2;
 	},
 
 	/* ── REINFORCEMENTS (REINFORCEMENTS_PLAN.md §4 Stage 1) ─────────────────────────────
@@ -3474,7 +3474,7 @@ return {
 			total++;
 			if (window.playerManager.isOccupiedSlot(slot)) {
 				filled++;
-				if ((slot.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) ready++;
+				if (slot.lastphase >= -2) ready++;
 			}
 		}
 		window.$("#lbTeamsMeta").text(filled + " / " + total + " filled" + (ready ? " · " + ready + " ready" : ""));
@@ -4110,7 +4110,7 @@ return {
 				slotElement.toggleClass("lb-slot--cpu", window.gamedata.isCpuSlot(slot));
 				//if() $(".selectslot", slotElement).hide();
 
-				if ((slot.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
+				if (slot.lastphase >= -2) {
 					slotElement.addClass("ready");
 				}
 
@@ -4153,7 +4153,7 @@ return {
 
 		// block if player already has confirmed fleet (in any slot)
 		for (const checkSlot of Object.values(window.gamedata.slots || {})) { //check all slots
-			if ((checkSlot.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) { //this slot has ready fleet
+			if (checkSlot.lastphase >= -2) { //this slot has ready fleet
 				let player = window.playerManager.getPlayerInSlot(checkSlot);
 				if (player.id == window.gamedata.thisplayer && checkSlot.team !== newSlot.team) { //Player has a readied slot in another team
 					(window.confirm as typeof confirm).error("You've confirmed a fleet for this game, you cannot change teams now!", function () { });
@@ -4175,7 +4175,7 @@ return {
 		let slotFull = window.playerManager.getSlotById(slotid);
 
 		//block if player already has confirmed fleet (in this slot)
-		if ((slotFull.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
+		if (slotFull.lastphase >= -2) {
 			(window.confirm as typeof confirm).error("You have already confirmed your fleet for this slot!", function () { });
 			return;
 		}
@@ -4217,7 +4217,8 @@ return {
 
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
-		if ((selectedSlot.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
+		if (!selectedSlot) return false; //ts-client-fixes: no slot selected (e.g. after Leave Slot) - nothing to buy into; was a TypeError
+		if (selectedSlot.lastphase >= -2) {
 			(window.confirm as typeof confirm).error("This slot has already bought a fleet!", function () { });
 			return false;
 		}
@@ -4539,7 +4540,8 @@ return {
 
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
-		if ((selectedSlot.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
+		if (!selectedSlot) return false; //ts-client-fixes: no slot selected (e.g. after Leave Slot) - nothing to buy into; was a TypeError
+		if (selectedSlot.lastphase >= -2) {
 			(window.confirm as typeof confirm).error("This slot has already bought a fleet!", function () { });
 			return false;
 		}
@@ -4671,7 +4673,8 @@ return {
 
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
-		if ((selectedSlot.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
+		if (!selectedSlot) return false; //ts-client-fixes: no slot selected (e.g. after Leave Slot) - nothing to buy into; was a TypeError
+		if (selectedSlot.lastphase >= -2) {
 			(window.confirm as typeof confirm).error("You have already readied your fleet!", function () { });
 			return false;
 		}
@@ -4928,7 +4931,8 @@ return {
 	editShip: function editShip(ship: ShipBlueprint) {
 		let slotid = window.gamedata.selectedSlot;
 		let selectedSlot = window.playerManager.getSlotById(slotid);
-		if ((selectedSlot.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
+		if (!selectedSlot) return false; //ts-client-fixes: no slot selected (e.g. after Leave Slot) - nothing to buy into; was a TypeError
+		if (selectedSlot.lastphase >= -2) {
 			(window.confirm as typeof confirm).error("You have already readied your fleet!", function () { });
 			return false;
 		}
@@ -5266,7 +5270,7 @@ return {
 		let slotElement = window.$('.slot.slotid_' + selectedSlot.slot);
 		let forCpu = window.gamedata.isCpuSlot(selectedSlot); //the creator readying a CPU player's fleet
 
-		if ((selectedSlot.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
+		if (selectedSlot.lastphase >= -2) {
 			(window.confirm as typeof confirm).error(forCpu ? "This CPU player's fleet is already confirmed!" : "You have already confirmed your fleet for this game!", function () { });
 			return;
 		}
@@ -5350,13 +5354,15 @@ return {
 			let mySlots = window.gamedata.getMySlots();
 			for (let i in mySlots) {
 				let slot = itemAt(mySlots, i);
-				if ((slot.lastphase as number | string) >= "-2" /* TYPE-ODDITY: compared to a string (text order if lastphase is ever a string) */) {
+				if (slot.lastphase >= -2) {
 					(window.confirm as typeof confirm).error("You have already confirmed a fleet for this game, you cannot now leave!", function () { });
 					return;
-				} else {
-					(window as Navigable).location = "gamelobby.php?gameid=" + window.gamedata.gameid + "&leave=true";
 				}
 			}
+			//ts-client-fixes: navigate only once EVERY slot of mine is checked - it went inside the loop, so an unready first
+			//slot sent the page away (the server's leave drops all my slots) even when a later slot had a confirmed fleet.
+			//Still not at all when I hold no slot, as before.
+			if (mySlots.length > 0) (window as Navigable).location = "gamelobby.php?gameid=" + window.gamedata.gameid + "&leave=true";
 		} else {
 			(window as Navigable).location = "gamelobby.php?gameid=" + window.gamedata.gameid + "&leave=true";
 		}

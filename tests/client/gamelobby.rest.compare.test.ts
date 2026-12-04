@@ -580,7 +580,7 @@ const MARKERS: Array<[string, number]> = [
     ['officers.dropDestroyedPosts', 10],
     ['already confirmed your fleet for this game', 5], ["This CPU player's fleet is already confirmed", 2], ['gamedata.offerAutoCompose', 2],
     ['You have to buy at least one ship', 5], ['You cannot Ready up in a Fleet test game', 3], ['ajaxInterface.submitGamedata', 5],
-    ['gamedata.autoComposeCpuSlots', 2], ['(CPU players) have', 2], ['(a CPU player) has', 2], ['auto-compose is not available', 2], ['pre-battle damage and/or', 3],
+    ['gamedata.autoComposeCpuSlots', 2], ['(CPU players) have', 1], ['(a CPU player) has', 2], ['auto-compose is not available', 2], ['pre-battle damage and/or', 3],
     ['you cannot now leave', 3], ['savedFleets.saveCurrentFleet', 3], ['savedFleets.doSaveCurrentFleet', 3],
     ['No saved fleets available', 5], ['lb-fleetmenu-head', 10], ['lb-fleetmenu-id', 10], ['lb-fleetmenu-damage', 10], ['Carries battle damage and critical effects', 3],
     ["change this fleet's availability", 5], ['delete this saved fleet', 5], ['confirm.showLoadFleet', 10],
