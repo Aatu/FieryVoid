@@ -1340,6 +1340,7 @@ spl_autoload_register(
                 'flareshielding' => '/server/model/systems/baseSystems.php',
                 'fleetcomposer' => '/server/ai/FleetComposer.php',
                 'fleetdeployer' => '/server/handlers/FleetDeployer.php',
+                'fleetprice' => '/server/model/ships/FleetPrice.php',
                 'fleettestrule' => '/server/model/FleetTestRule.php',
                 'flexpackettorpedo' => '/server/model/weapons/torpedo.php',
                 'flightdecider' => '/server/ai/deciders/FlightDecider.php',
