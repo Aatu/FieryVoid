@@ -4,8 +4,8 @@
  * image (length, centre, nose along +x) and keeps its depth test in the flattened 3D board.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { Box3, BoxGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Scene, Vector3 } from 'three';
-import { AMBIENT_INTENSITY, DEFAULT_MODEL_HEIGHT, FIT_TO_IMAGE, SUN_DIRECTION, SUN_INTENSITY, ShipModels3D, fitModel, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
+import { Box3, BoxGeometry, DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Scene, Vector3 } from 'three';
+import { AMBIENT_INTENSITY, DEFAULT_MODEL_HEIGHT, FIT_TO_IMAGE, SHADOW_MAP_SIZE, SUN_DIRECTION, SUN_INTENSITY, shadowRadius, ShipModels3D, fitModel, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
 import { assignDrawOrder } from '../../source/public/client-ts/renderer/drawOrder';
 
 /** A stand-in model shaped like the Primus file: Z-up, long along y (nose at +y), off-centre. */
@@ -50,6 +50,12 @@ describe('fitModel', () => {
     it('scales by modelScale', () => {
         const holder = fitModel(testModel(), 100, 1.5);
         expect(holder.userData.fit).toBeCloseTo(1.5 * 100 * FIT_TO_IMAGE / 80);
+    });
+
+    it('makes every mesh cast and receive shadows', () => {
+        const meshes = fitModel(testModel(), 100).getObjectsByProperty('isMesh', true);
+        expect(meshes.length).toBeGreaterThan(0);
+        for (const mesh of meshes) expect([mesh.castShadow, mesh.receiveShadow]).toEqual([true, true]);
     });
 
     it('marks every part to draw after the board, with its depth test', () => {
@@ -144,6 +150,31 @@ describe('ShipModels3D.sync', () => {
         scene.updateMatrixWorld(true);
         const direction = sun.getWorldPosition(new Vector3()).normalize();
         expect(direction.toArray().map((v) => +v.toFixed(6))).toEqual(new Vector3(...SUN_DIRECTION).normalize().toArray().map((v) => +v.toFixed(6)));
+    });
+
+    it('aims the sun\'s shadow map at the view, sized to it', async () => {
+        const models = new ShipModels3D(() => { }, null, async () => testModel());
+        const scene = new Scene();
+        const ship = icon('a.glb');
+        const focus = { x: 500, y: -200, radius: shadowRadius(0.5, 1024, 768) };
+        models.sync([ship], true, scene, 1e-3, focus);
+        await flush();
+        models.sync([ship], true, scene, 1e-3, focus);
+        const sun = scene.getObjectByName('sun') as DirectionalLight;
+        expect(sun.castShadow).toBe(true);
+        expect(sun.shadow.mapSize.toArray()).toEqual([SHADOW_MAP_SIZE, SHADOW_MAP_SIZE]);
+        expect(focus.radius).toBeCloseTo(0.5 * 1280 * 0.75);
+        const camera = sun.shadow.camera;
+        expect([camera.left, camera.right, camera.top, camera.bottom]).toEqual([-focus.radius, focus.radius, focus.radius, -focus.radius]);
+        scene.scale.z = 1e-3;
+        scene.updateMatrixWorld(true);
+        const target = sun.target.getWorldPosition(new Vector3());
+        expect(target.toArray()).toEqual([500, -200, 0]);
+        // from the target, the sun lies along SUN_DIRECTION in true (unpressed) board space
+        const toSun = sun.getWorldPosition(new Vector3()).sub(target);
+        const expected = new Vector3(...SUN_DIRECTION).normalize();
+        expect(toSun.clone().normalize().distanceTo(expected)).toBeLessThan(1e-9);
+        expect(toSun.length()).toBeLessThan(camera.far);
     });
 
     it('keeps the image when the model fails to load', async () => {

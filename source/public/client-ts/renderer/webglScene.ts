@@ -6,7 +6,7 @@
 import { assignDrawOrder } from './drawOrder';
 import { CameraRig3D } from './cameraRig3D';
 import { twoFingerMove, type FingerPair } from './touchGesture';
-import { ShipModels3D, type ModelledIcon } from './shipModels3D';
+import { ShipModels3D, shadowRadius, type ModelledIcon } from './shipModels3D';
 import { legacyPrototype } from '../legacyCompat';
 import type { Point } from '../types/geometry';
 import type { GameData } from '../types/gamedata';
@@ -335,7 +335,9 @@ export class webglScene {
         // In 3D the board is pressed flat and drawn without depth testing, in that same order.
         if (this.shipModels) {
             const icons = this.phaseDirector.shipIconContainer?.getArray() ?? [];
-            this.shipModels.sync(icons as unknown as ModelledIcon[], Boolean(this.view3D), this.scene, BOARD_Z_SCALE_3D);
+            const rig = this.rig3D;
+            const focus = rig ? { ...rig.target, radius: shadowRadius(rig.zoom, this.width, this.height) } : undefined;
+            this.shipModels.sync(icons as unknown as ModelledIcon[], Boolean(this.view3D), this.scene, BOARD_Z_SCALE_3D, focus);
         }
         this.scene.updateMatrixWorld();
         if (this.view3D) assignDrawOrder(this.scene, BOARD_Z_SCALE_3D, true); else assignDrawOrder(this.scene);

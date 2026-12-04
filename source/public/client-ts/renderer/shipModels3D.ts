@@ -20,8 +20,12 @@
 // - Lighting: harsh, as in space - one strong sun low over the board, so one side of a hull is lit
 //   and the other falls into deep shadow, with only a faint fill and a dim reflection so the dark
 //   metal keeps its shape. The board's materials are unlit, so these light the models only.
-import { AmbientLight, Box3, DirectionalLight, Group, PMREMGenerator, Vector3 } from 'three';
-import type { Material, Mesh, Object3D, Scene, WebGLRenderer } from 'three';
+// - Shadows: the sun casts them, and every model both casts and receives, so a hull shadows itself
+//   (a wing darkens the hull behind it) and ships shadow each other. One shadow map follows the
+//   camera and covers the view, so its detail keeps pace with the zoom; the board itself (unlit)
+//   takes no shadows.
+import { AmbientLight, Box3, DirectionalLight, Group, Object3D, PCFShadowMap, PMREMGenerator, Vector3 } from 'three';
+import type { Material, Mesh, Scene, WebGLRenderer } from 'three';
 
 /** Share of the image's width the model's length takes (the ship images fill nearly all of theirs). */
 export const FIT_TO_IMAGE = 0.95;
@@ -32,6 +36,26 @@ export const SUN_DIRECTION: readonly [number, number, number] = [-1, 0.6, 0.7];
 export const AMBIENT_INTENSITY = 0.05;
 /** The reflection the metal shows (a neutral room, dimmed): what gives the shadow side its edges. */
 export const ENVIRONMENT_INTENSITY = 0.12;
+
+/** Shadow map size in texels (square). Larger = sharper shadows, more GPU memory and fill. */
+export const SHADOW_MAP_SIZE = 2048;
+/** How much of the view the shadow map covers: its half-width is this times the view's diagonal in game units. */
+export const SHADOW_VIEW_SCALE = 0.75;
+/** Shadow acne fixes (dark speckles on lit faces): a depth offset, and a push along the normal (game units). */
+export const SHADOW_BIAS = -0.0005;
+export const SHADOW_NORMAL_BIAS = 0.4;
+
+/** Where the shadow map is centred (board point, game units) and its half-width in game units. */
+export interface ShadowFocus {
+    x: number;
+    y: number;
+    radius: number;
+}
+
+/** The shadow map's half-width for a view of width x height pixels at zoom game units per pixel. */
+export function shadowRadius(zoom: number, width: number, height: number): number {
+    return zoom * Math.hypot(width, height) * SHADOW_VIEW_SCALE;
+}
 
 /** Defaults for a ship whose blueprint carries no modelScale / modelHeight (BaseShip has the same). */
 export const DEFAULT_MODEL_SCALE = 1;
@@ -74,6 +98,8 @@ export function fitModel(model: Object3D, imageWidth: number, modelScale = DEFAU
     holder.traverse((object) => {
         object.userData.renderLayer = 1;
         object.userData.solid3D = true;
+        object.castShadow = true;
+        object.receiveShadow = true;
         // three draws every opaque object before any transparent one, whatever the renderOrder, and
         // the board (hex grid included) is transparent and drawn without a depth test: an opaque
         // model would be painted over by it. Fully opaque, but in the transparent pass, it is
@@ -104,8 +130,9 @@ export class ShipModels3D {
      * Brings every icon's model in line with the view, before each render: in 3D a ship with a
      * loaded model shows it instead of its sprite; in 2D (or until the model is in) the sprite shows.
      * boardZScale: the scene's z scale (the 3D view presses the board flat).
+     * focus: the part of the board in view, which the sun's shadow map covers.
      */
-    sync(icons: readonly ModelledIcon[], view3D: boolean, scene: Scene, boardZScale: number): void {
+    sync(icons: readonly ModelledIcon[], view3D: boolean, scene: Scene, boardZScale: number, focus?: ShadowFocus): void {
         for (const icon of icons) {
             const path = icon.ship.modelPath;
             if (!path || !icon.shipSprite) continue;
@@ -131,9 +158,28 @@ export class ShipModels3D {
             // hover: the icon's mesh is unscaled in z, the scene presses z by boardZScale
             holder.position.z = (icon.ship.modelHeight ?? DEFAULT_MODEL_HEIGHT) * iconScale / boardZScale;
         }
-        // the sun is in the scene, so the board's pressed z would flatten its height too (after the
-        // loop: the first model to arrive is what adds the sun)
-        this.sun?.position.set(SUN_DIRECTION[0], SUN_DIRECTION[1], SUN_DIRECTION[2] / boardZScale);
+        // after the loop: the first model to arrive is what adds the sun
+        if (this.sun) this.aimSun(this.sun, boardZScale, focus);
+    }
+
+    /**
+     * Places the sun along SUN_DIRECTION from the focus, and fits its shadow camera around the view.
+     * The sun is in the scene, so the board's pressed z would flatten its height too: z is divided
+     * by boardZScale. Without a focus (no 3D camera yet) it shines on the board's origin.
+     */
+    private aimSun(sun: DirectionalLight, boardZScale: number, focus?: ShadowFocus): void {
+        const at = focus ?? { x: 0, y: 0, radius: 1000 };
+        const direction = new Vector3(...SUN_DIRECTION).normalize();
+        // far enough back that nothing in view (models hover a few tens of units up) is behind it
+        const distance = at.radius + 1000;
+        sun.target.position.set(at.x, at.y, 0);
+        sun.position.set(at.x + direction.x * distance, at.y + direction.y * distance, direction.z * distance / boardZScale);
+        const camera = sun.shadow.camera;
+        camera.left = camera.bottom = -at.radius;
+        camera.right = camera.top = at.radius;
+        camera.near = 1;
+        camera.far = distance * 2;
+        camera.updateProjectionMatrix();
     }
 
     /** The loaded model for path, or null while it loads (or if it failed); starts the load. */
@@ -158,11 +204,21 @@ export class ShipModels3D {
         this.lit = true;
         const sun = new DirectionalLight(0xffffff, SUN_INTENSITY);
         sun.name = 'sun';
-        sun.position.set(...SUN_DIRECTION); // sync() undoes the board's z scale
-        this.sun = sun;
+        sun.castShadow = true;
+        sun.shadow.mapSize.set(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
+        sun.shadow.bias = SHADOW_BIAS;
+        sun.shadow.normalBias = SHADOW_NORMAL_BIAS;
+        // the sun shines at its target; in the scene so it is pressed and moved with the board
+        sun.target = new Object3D();
+        sun.target.name = 'sunTarget';
+        this.sun = sun; // aimSun() places both, each sync
         const ambient = new AmbientLight(0xffffff, AMBIENT_INTENSITY);
         ambient.name = 'ambient';
-        scene.add(ambient, sun);
+        scene.add(ambient, sun, sun.target);
+        if (this.renderer) {
+            this.renderer.shadowMap.enabled = true;
+            this.renderer.shadowMap.type = PCFShadowMap; // hard-edged, filtered: a harsh sun
+        }
         if (this.renderer) {
             void import('three/examples/jsm/environments/RoomEnvironment.js').then(({ RoomEnvironment }) => {
                 const pmrem = new PMREMGenerator(this.renderer!);
