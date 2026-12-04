@@ -3,9 +3,9 @@
  * The GPU part (twinkle, the wrap in the vertex shader) is checked in the browser; here the maths the
  * CPU feeds it: endless tiles that never show twice, parallax per layer, the same sky per game.
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-    BOARD_ZOOM_MAX, BOARD_ZOOM_MIN, STAR_LAYERS, StarField, createStars, layerScale, panLayer, seededRandom, tileSize, wrap
+    BOARD_ZOOM_MAX, BOARD_ZOOM_MIN, STAR_LAYERS, StarField, createStars, isMapBackgroundOff, layerScale, panLayer, seededRandom, tileSize, wrap
 } from '../../source/public/client-ts/renderer/terrain/StarField';
 import { ZOOM_MAX, ZOOM_MIN } from '../../source/public/client-ts/renderer/webglScene';
 
@@ -107,5 +107,59 @@ describe('StarField without WebGL or a board canvas', () => {
         expect(field.renderer).toBeNull(); // jsdom has no WebGL
         expect(document.querySelector('.starFieldCanvas')).toBeNull();
         container.remove();
+    });
+});
+
+describe('StarField goes with the map picture', () => {
+    afterEach(() => { document.getElementById('background')?.remove(); });
+
+    function background(image: string | null) {
+        document.getElementById('background')?.remove();
+        if (image === null) return;
+        const bg = document.createElement('div');
+        bg.id = 'background';
+        bg.style.backgroundImage = image;
+        document.body.appendChild(bg);
+    }
+
+    /** A field with a stand-in renderer (jsdom has no WebGL): only its canvas is touched outside draw(). */
+    function field() {
+        const f = new StarField({ camera: { position: { x: 0, y: 0 } }, zoom: 1, width: 800, height: 600 } as never);
+        const canvas = document.createElement('canvas');
+        f.renderer = { domElement: canvas } as never;
+        const draw = vi.spyOn(f, 'draw').mockImplementation(() => { f.lastKey = f.viewKey(); });
+        return { f, canvas, draw };
+    }
+
+    it('off = #background\'s inline image is none (as EwButtons.setBackground sets it)', () => {
+        background(null);
+        expect(isMapBackgroundOff()).toBe(false);
+        background('url("./img/maps/a.jpg")');
+        expect(isMapBackgroundOff()).toBe(false);
+        background(''); // a game without a map picture still gets stars
+        expect(isMapBackgroundOff()).toBe(false);
+        background('none');
+        expect(isMapBackgroundOff()).toBe(true);
+    });
+
+    it('hidden and not drawn while off; shown and redrawn at once when back on', () => {
+        const { f, canvas, draw } = field();
+        background('url("./img/maps/a.jpg")');
+        f.render();
+        expect(draw).toHaveBeenCalledTimes(1);
+        expect(canvas.style.display).toBe('');
+
+        background('none');
+        f.render();
+        f.tick();
+        expect(canvas.style.display).toBe('none');
+        expect(draw).toHaveBeenCalledTimes(1);
+
+        background('url("./img/maps/a.jpg")');
+        f.render(); // the view did not change, but the stars were hidden: draw again
+        expect(canvas.style.display).toBe('');
+        expect(draw).toHaveBeenCalledTimes(2);
+        f.cleanUp = () => undefined;
+        if (f.frame !== null) cancelAnimationFrame(f.frame);
     });
 });

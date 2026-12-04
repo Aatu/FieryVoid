@@ -17,6 +17,8 @@
 //   (mod), so scrolling never reaches an edge. A tile is wider than the largest screen at the
 //   layer's smallest scale, so it never shows twice.
 //
+// - pixel ratio 1 (cheap on Retina); hidden, and not drawn, while the map picture is switched off.
+//
 // webglScene's calls stay legacy's: new StarField(scene) after the board is built, render() each
 // board frame (camera moves show at once), cleanUp().
 import {
@@ -143,7 +145,6 @@ uniform vec2 halfScreen;  // CSS px
 uniform vec2 rotation;    // cos, sin of the 3D view's yaw
 uniform float shiftY;     // CSS px, the 3D view's tilt
 uniform float time;       // seconds
-uniform float pixelRatio;
 varying vec3 vColor;
 varying float vGlow;
 varying float vAngle;
@@ -161,7 +162,7 @@ void main() {
     vColor = color * brightness;
     vGlow = look.z;
     vAngle = look.w;
-    gl_PointSize = look.x * pixelRatio * (look.z > 0.5 ? 1.0 : mix(0.85, 1.15, wave));
+    gl_PointSize = look.x * (look.z > 0.5 ? 1.0 : mix(0.85, 1.15, wave));
 }`;
 
 const FRAGMENT = /* glsl */ `
@@ -245,7 +246,8 @@ export class StarField {
             return this;
         }
         renderer.setClearColor(0x000000, 0);
-        renderer.setPixelRatio(board.renderer?.getPixelRatio?.() ?? 1);
+        // Pixel ratio 1 even on Retina: a quarter of the memory and compositing; the stars are soft dots anyway.
+        renderer.setPixelRatio(1);
         renderer.setSize(board.width, board.height);
         const canvas = renderer.domElement;
         canvas.className = 'starFieldCanvas';
@@ -272,8 +274,7 @@ export class StarField {
                     halfScreen: { value: new Vector2(1, 1) },
                     rotation: { value: new Vector2(1, 0) },
                     shiftY: { value: 0 },
-                    time: { value: 0 },
-                    pixelRatio: { value: 1 }
+                    time: { value: 0 }
                 },
                 vertexShader: VERTEX,
                 fragmentShader: FRAGMENT,
@@ -315,14 +316,28 @@ export class StarField {
 
     /** Called with each board frame: draws at once when the board camera moved. */
     render(): void {
-        if (!this.renderer) return;
+        if (!this.renderer || !this.setShown(!isMapBackgroundOff())) return;
         if (this.viewKey() !== this.lastKey) this.draw();
     }
 
     /** The steady twinkle loop: a frame every 1/TWINKLE_FPS s, sooner when the camera moved. */
     tick(): void {
         this.frame = requestAnimationFrame(this.tick);
+        if (!this.setShown(!isMapBackgroundOff())) return;
         if (now() - this.lastDraw >= 1000 / TWINKLE_FPS || this.viewKey() !== this.lastKey) this.draw();
+    }
+
+    /**
+     * The stars go with the map picture: the background button (EwButtons.setBackground) or the OPTIONS
+     * preference switching it off hides them too, and nothing is drawn while hidden. Returns `shown`.
+     */
+    setShown(shown: boolean): boolean {
+        const canvas = this.renderer?.domElement;
+        if (canvas && canvas.style.display !== (shown ? '' : 'none')) {
+            canvas.style.display = shown ? '' : 'none';
+            if (shown) this.lastKey = ''; // redraw at once
+        }
+        return shown;
     }
 
     /** Everything about the board view the stars follow. */
@@ -339,8 +354,6 @@ export class StarField {
         const b = this.webglScene as BoardView;
         const size = renderer.getSize(new Vector2());
         if (size.x !== b.width || size.y !== b.height) renderer.setSize(b.width, b.height);
-        const pixelRatio = b.renderer?.getPixelRatio?.() ?? 1;
-        if (renderer.getPixelRatio() !== pixelRatio) renderer.setPixelRatio(pixelRatio);
 
         const camera = { x: b.camera.position.x, y: b.camera.position.y };
         const moved = this.lastCamera ? { x: camera.x - this.lastCamera.x, y: camera.y - this.lastCamera.y } : { x: 0, y: 0 };
@@ -361,7 +374,6 @@ export class StarField {
             (uniforms.rotation!.value as Vector2).set(Math.cos(yaw), -Math.sin(yaw));
             uniforms.shiftY!.value = (rig?.tilt ?? 0) * TILT_PIXELS_PER_DEGREE * (0.5 + state.layer.depth);
             uniforms.time!.value = time;
-            uniforms.pixelRatio!.value = pixelRatio;
         }
         renderer.render(this.scene, this.camera);
         this.lastKey = this.viewKey();
@@ -369,8 +381,14 @@ export class StarField {
     }
 }
 
+/** The map picture is switched off (the same test as BallisticIconContainer's full-board terrain). */
+export function isMapBackgroundOff(): boolean {
+    const background = document.getElementById('background');
+    return !!background && background.style.backgroundImage === 'none';
+}
+
 function now(): number {
     return typeof performance !== 'undefined' ? performance.now() : Date.now();
 }
 
-legacyPrototype(StarField, ['create', 'cleanUp', 'render', 'tick', 'viewKey', 'draw']);
+legacyPrototype(StarField, ['create', 'cleanUp', 'render', 'tick', 'setShown', 'viewKey', 'draw']);
