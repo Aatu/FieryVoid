@@ -28,7 +28,6 @@ import { AmbientLight, Box3, DirectionalLight, Group, MathUtils, Object3D, PCFSh
 import type { Material, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { sampleBackgroundTint } from './backgroundTint';
 import { CAVITY_LAYER, ModelCavity, patchCavity } from './modelCavity';
-import { bakeCurvature } from './modelCurvature';
 import { isMapBackgroundOff } from './terrain/StarField';
 
 /** Share of the image's width the model's length takes (the ship images fill nearly all of theirs). */
@@ -122,7 +121,6 @@ export function fitModel(model: Object3D, imageWidth: number, modelScale = DEFAU
         object.castShadow = true;
         object.receiveShadow = true;
         object.layers.enable(CAVITY_LAYER); // the cavity pre-pass draws the models alone (modelCavity.ts)
-        if ((object as Mesh).isMesh) bakeCurvature((object as Mesh).geometry); // for the baked cavity mode
         // three draws every opaque object before any transparent one, whatever the renderOrder, and
         // the board (hex grid included) is transparent and drawn without a depth test: an opaque
         // model would be painted over by it. Fully opaque, but in the transparent pass, it is
