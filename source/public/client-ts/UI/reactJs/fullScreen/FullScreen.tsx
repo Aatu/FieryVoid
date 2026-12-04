@@ -54,15 +54,20 @@ class FullScreen extends React.Component {
         var docEl: PrefixedFullscreenElement = doc.documentElement;
 
         // No fallback: with none of the four, legacy throws calling undefined (TYPESCRIPT_CLIENT_REFACTOR.md).
-        var requestFullScreen = (docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen) as () => void;
-        var cancelFullScreen = (doc.exitFullscreen || doc.mozCancelFullScreen || doc.webkitExitFullscreen || doc.msExitFullscreen) as () => void;
+        var requestFullScreen = (docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen) as (() => unknown) | undefined;
+        var cancelFullScreen = (doc.exitFullscreen || doc.mozCancelFullScreen || doc.webkitExitFullscreen || doc.msExitFullscreen) as (() => unknown) | undefined;
 
+        //A browser without the API (iPhone Safari, some webviews) has none of the four members: the click does nothing
+        //instead of throwing. The standard calls return a promise that rejects when full screen is refused (an iframe
+        //without allowfullscreen, no user gesture): nothing to do about that either, so it is not left unhandled.
+        var result: unknown;
         if (!doc.fullscreenElement && !doc.mozFullScreenElement && !doc.webkitFullscreenElement && !doc.msFullscreenElement) {
-            requestFullScreen.call(docEl);
+            if (requestFullScreen) result = requestFullScreen.call(docEl);
         }
         else {
-            cancelFullScreen.call(doc);
+            if (cancelFullScreen) result = cancelFullScreen.call(doc);
         }
+        if (result instanceof Promise) result.catch(() => undefined);
 
     }
     override render() {

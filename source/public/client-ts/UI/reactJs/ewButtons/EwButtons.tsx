@@ -132,20 +132,18 @@ class EwButtons extends React.Component<object, EwButtonsState> {
         window.webglScene.customEvent("ToggleEnemyBallisticLines", { up });
     }
 
+    // The button state follows the phase strategy's LoSToggled / HexNumbersToggled (onToggleLoS / onToggleHexNumbers
+    // dispatch them), as the keyboard shortcut does. It used to set its own state AND dispatch the event to itself as
+    // well, which overwrote the state again (LoS with a stale gamedata.showLoS, Hex flipped back). With no strategy to
+    // handle the toggle nothing happens, and the button stays as it is.
     toggleLoS(up: boolean) {
         if (up) return;
-        const newValue = !this.state.losToggled;
-        this.setState({ losToggled: newValue });
         window.webglScene.customEvent("ToggleLoS", { up });
-        window.dispatchEvent(new CustomEvent("LoSToggled"));
     }
 
     toggleHexNumbers(up: boolean) {
         if (up) return;
-        const newValue = !this.state.hexToggled;
-        this.setState({ hexToggled: newValue });
         window.webglScene.customEvent("ToggleHexNumbers", { up });
-        window.dispatchEvent(new CustomEvent("HexNumbersToggled"));
     }
 
     // 🎵 New Sound Toggle Function
