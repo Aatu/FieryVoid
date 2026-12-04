@@ -3,6 +3,7 @@
 // zooming, and turns mouse, touch and key input into the PhaseDirector's events. The legacy file
 // also installed the window.uiEvents handler after its IIFE: see installWebglSceneUiEventHandler.
 // THREE, jQuery, Settings, StarField and mathlib are read from window at call time.
+import { assignDrawOrder } from './drawOrder';
 import { legacyPrototype } from '../legacyCompat';
 import type { Point } from '../types/geometry';
 import type { GameData } from '../types/gamedata';
@@ -303,7 +304,14 @@ export class webglScene {
         }
 
         this.phaseDirector.render(this.scene, this.coordinateConverter, this.zoom);
+        // Draw order from renderOrder, not z (3D view step 1b, renderer/drawOrder.ts). The pass needs
+        // the world matrices, so update them here and let renderer.render skip its own update.
+        this.scene.updateMatrixWorld();
+        assignDrawOrder(this.scene);
+        const autoUpdate = this.scene.matrixWorldAutoUpdate;
+        this.scene.matrixWorldAutoUpdate = false;
         this.renderer.render(this.scene, this.camera);
+        this.scene.matrixWorldAutoUpdate = autoUpdate;
         animateZoom.call(this);
         this.starField.render();
     }

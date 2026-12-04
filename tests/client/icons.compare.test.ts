@@ -55,6 +55,23 @@ function stubs(log: unknown[]) {
     };
 }
 
+function normaliseRenderLayer(tree: unknown): unknown {
+    const seen = new Set<unknown>();
+    const walk = (node: unknown) => {
+        if (!node || typeof node !== 'object' || seen.has(node)) return;
+        seen.add(node);
+        const o = node as Record<string, unknown> & { userData?: Record<string, unknown> };
+        if (o.userData && typeof o.userData === 'object' && 'renderLayer' in o.userData) {
+            o.renderOrder = o.userData.renderLayer;
+            delete o.userData.renderLayer;
+        }
+        if (o.renderOrder === 0) delete o.renderOrder;
+        for (const value of Object.values(o)) walk(value);
+    };
+    walk(tree);
+    return tree;
+}
+
 function scenario(C: LegacyWorld, log: unknown[]) {
     const out: Record<string, unknown> = {};
     const scene = { add: (o: { id?: number }) => log.push(['scene.add', o?.id]), remove: (o: { id?: number }) => log.push(['scene.remove', o?.id]) };
@@ -191,6 +208,12 @@ describe('icons', () => {
         for (const kind of ['new ShipIcon', 'consumeShipdata', 'setScale', 'overlayAlpha', 'iniZoom', 'positionAndFace', 'selected', 'scene.add', 'scene.remove']) expect(kinds, kind).toContain(kind);
         expect((legacyResult.offsets as unknown[][]).some(([, o]) => o !== null)).toBe(true);
 
+        // 3D view step 1b: DeploymentIcon's stencil masks say "draw first" with userData.renderLayer
+        // (-1), which renderer/drawOrder.ts turns into renderOrder; legacy set renderOrder -1 itself,
+        // and 0 (the default) on the zone. Compare both as renderOrder, defaults left out.
+        legacyResult.zones = normaliseRenderLayer(legacyResult.zones);
+        tsResult.zones = normaliseRenderLayer(tsResult.zones);
+        expect(JSON.stringify(tsResult.zones)).toContain('"renderOrder":-1'); // the masks are really there
         for (const key of Object.keys(legacyResult)) {
             expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
         }

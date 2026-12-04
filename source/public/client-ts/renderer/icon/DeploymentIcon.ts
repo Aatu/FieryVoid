@@ -62,7 +62,7 @@ export class DeploymentIcon {
                 });
                 const holeMesh = new THREE.Mesh(holeGeom, holeMat);
                 holeMesh.position.set(hx, hy, 0);
-                holeMesh.renderOrder = -1; // Render hole masks before the map
+                holeMesh.userData.renderLayer = -1; // Render hole masks before the map (renderer/drawOrder.ts turns it into renderOrder)
                 stencilGroup.add(holeMesh);
             }.bind(this));
 
@@ -78,7 +78,6 @@ export class DeploymentIcon {
             });
             const plainMesh = new THREE.Mesh(plainGeom, plainMat);
             plainMesh.position.z = this.z;
-            plainMesh.renderOrder = 0;
             this.mesh.add(plainMesh);
 
             // Apply stencil to the main border so it gets cut by holes
