@@ -72,8 +72,8 @@ interface ModifierOverride {
     metaKey?: boolean;
 }
 
-const ZOOM_MAX = 7;
-const ZOOM_MIN = 0.1;
+export const ZOOM_MAX = 7;
+export const ZOOM_MIN = 0.1;
 
 /** 3D view (step 2a): the board's z is pressed to this scale, so z only orders (renderer/drawOrder.ts). */
 const BOARD_Z_SCALE_3D = 1e-3;

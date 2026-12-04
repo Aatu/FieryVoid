@@ -1,11 +1,11 @@
 /**
- * Legacy vs TS: HexRegion (grid-exact overlay geometry), HexagonTexture and StarField.
+ * Legacy vs TS: HexRegion (grid-exact overlay geometry) and HexagonTexture. (StarField is new in the
+ * TS client, legacy's is switched off: tests/client/starField.test.ts.)
  * Geometry is compared as exact point lists; meshes as recorded THREE objects and calls.
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { graphics } from '../../source/public/client-ts/lib/graphics';
 import { HexRegion } from '../../source/public/client-ts/renderer/HexRegion';
-import { StarField } from '../../source/public/client-ts/renderer/terrain/StarField';
 import { createHexagonTexture } from '../../source/public/client-ts/renderer/texture/HexagonTexture';
 import { expectSameForAll, generate } from './support/compare';
 import { createFakeRenderer } from './support/fakeThree';
@@ -166,24 +166,5 @@ describe('HexagonTexture', () => {
 
         expect((legacyResult.log as unknown[]).length).toBeGreaterThan(100); // guard: it really drew
         expect(tsResult).toEqual(legacyResult);
-    });
-});
-
-describe('StarField', () => {
-    it('is switched off the same way: fields set, create/render do nothing, cleanUp works', () => {
-        const legacy = createLegacyWorld(['client/renderer/terrain/StarField.js']);
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const run = (Ctor: any) => () => {
-            const log: unknown[] = [];
-            const scene = { scene: { name: 'scene' } };
-            const field = new Ctor(scene);
-            const created = field.create();
-            const rendered = field.render();
-            field.cleanUp();
-            field.emitterContainer = { cleanUp: () => log.push('emitter cleaned') };
-            field.cleanUp();
-            return { field: toPlain(field), created, rendered, log, keys: Object.keys(field), forIn: forInKeys(field), name: Ctor.name };
-        };
-        expectSameForAll('StarField', [0], run(legacy.StarField), run(StarField as unknown as LegacyWorld));
     });
 });
