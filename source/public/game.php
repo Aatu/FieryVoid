@@ -144,7 +144,9 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
          because it regenerates per build, like the legacy bundle. Must stay before
          the legacy bundle (it reads window.THREE); document order + defer
          preserve that. -->
+    <?php if (!$useTsClient): // the TS client imports the latest three itself (client-ts/threeGlobal.ts) ?>
     <script defer src="<?php echo AssetLoader::getAssetUrl('client/lib/three.shim.bundle.js'); ?>"></script>
+    <?php endif; ?>
     <?php if (!$useTsClient): // the TS client builds the React UI into its own entry (.claude/skills/ts-port/SKILL.md, Phase 4) ?>
     <script defer src="<?php echo AssetLoader::getAssetUrl('client/UI/reactJs/UI.bundle.js'); ?>"></script>
     <?php endif; ?>

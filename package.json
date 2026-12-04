@@ -19,14 +19,15 @@
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "styled-components": "^6.1.8",
-    "three": "0.160.1"
+    "three": "0.187.0",
+    "three-legacy": "npm:three@0.160.1"
   },
   "devDependencies": {
     "@types/jquery": "^4.0.1",
     "@types/node": "24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@types/three": "~0.160.0",
+    "@types/three": "~0.187.0",
     "@vitejs/plugin-react": "^6.1.2",
     "esbuild": "^0.28.2",
     "imagemin": "^9.0.1",

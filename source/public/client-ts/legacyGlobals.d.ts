@@ -8,7 +8,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type LegacyAny = any;
 
-/** The `three` symbols client/lib/three-global-shim.src.js puts on window.THREE (keep in step with its list). */
+/** The `three` symbols client-ts/threeGlobal.ts puts on window.THREE (keep in step with its list). */
 type ThreeShimSymbol =
     | 'Color' | 'Vector2' | 'Vector3' | 'Matrix4' | 'Plane' | 'Triangle'
     | 'Object3D' | 'Group' | 'Scene' | 'Mesh' | 'Line' | 'LineSegments' | 'Sprite' | 'Points'
@@ -44,7 +44,7 @@ declare global {
         staticShips: Record<string, Record<string, import('./model/ship').ShipBlueprint>>;
         /** Line-of-sight ruler group, created on demand by mathlib.drawRuler. */
         LosSprite: LegacyAny;
-        /** client/lib/three.shim.bundle.js: only the symbols the shim exports (client/lib/three-global-shim.src.js), so one it lacks is a type error. */
+        /** client-ts/threeGlobal.ts (latest three): only the symbols it installs, so one it lacks is a type error. */
         THREE: ThreeShim;
         /** jQuery 4 (client/lib/jquery-4.0.0.min.js), loaded synchronously before everything. */
         $: JQueryStatic;

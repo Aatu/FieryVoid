@@ -133,7 +133,7 @@ describe.each(Object.keys(PAGES) as Page[])('%s page', (page) => {
         window.jQuery = (() => undefined) as unknown as JQueryStatic; // gameOptions registers a ready handler while loading
         const dollarBefore = window.$;
         window.$ = (() => ({ on: () => undefined })) as unknown as JQueryStatic; // fleetList.js binds $(document).on(...) while loading
-        window.THREE = createFakeRenderer().THREE as unknown as typeof window.THREE; // webglSprite builds THREE objects while loading
+        // window.THREE: the entry installs the real one first (threeGlobal.ts); webglSprite builds THREE objects while loading.
         window.AssetManager = LOAD_STUBS.AssetManager; // ShipIcon asks it for image paths while loading
         (window as unknown as { Animation: unknown }).Animation = BrowserAnimation; // the browser's built-in, until Animation.js replaces it
         document.body.innerHTML = '<script id="spriteVertexShader"></script><script id="spriteFragmentShader"></script>';
@@ -150,7 +150,8 @@ describe.each(Object.keys(PAGES) as Page[])('%s page', (page) => {
         // import re-uses it. Under Vitest, styled-components' tslib also resolves to its UMD build,
         // which puts its helpers (__assign...) on the global; neither real bundle has them.
         for (const name of REACT_UI_GLOBALS) expect((window as unknown as Record<string, unknown>)[name], name).toBeDefined();
-        const added = [...windowGlobals()].filter((name) => (!before.has(name) || (name === 'Animation' && (window as unknown as { Animation: unknown }).Animation !== BrowserAnimation)) && name !== 'fvClientTs' && !REACT_UI_GLOBALS.includes(name) && !/^__[a-z]/.test(name));
+        const added = [...windowGlobals()].filter((name) => (!before.has(name) || (name === 'Animation' && (window as unknown as { Animation: unknown }).Animation !== BrowserAnimation)) && name !== 'fvClientTs' && !REACT_UI_GLOBALS.includes(name) && !/^__[a-z]/.test(name) && name !== 'THREE' && name !== '__THREE__');
+        // THREE and __THREE__ (three's revision marker) come from threeGlobal.ts, not a ported file.
         // `hexagon` itself is the namespace; its members are what ported.json lists.
         const published = added.filter((name) => name !== 'hexagon').sort();
         expect(published).toEqual(Object.values(files).flat().sort());

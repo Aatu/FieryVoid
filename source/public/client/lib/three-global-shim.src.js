@@ -93,7 +93,7 @@ import {
     AlwaysStencilFunc,
     EqualStencilFunc,
     ReplaceStencilOp,
-} from 'three';
+} from 'three-legacy'; // r160 alias (package.json): the legacy client stays on r160; the TS client imports the latest three itself (client-ts/threeGlobal.ts)
 
 const THREE = {
     Color, Vector2, Vector3, Matrix4, Plane, Triangle,
