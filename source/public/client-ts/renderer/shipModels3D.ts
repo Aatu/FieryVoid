@@ -114,6 +114,8 @@ export function fitModel(model: Object3D, imageWidth: number, modelScale = DEFAU
     turn.add(model);
     const holder = new Group();
     holder.userData.fit = scale;
+    // the model's extent in its own frame (the .glb's: Blender's, Z up), for the ship editor
+    holder.userData.modelBox = box.clone();
     holder.add(turn);
     holder.traverse((object) => {
         object.userData.renderLayer = 1;
@@ -235,6 +237,17 @@ export class ShipModels3D {
     renderCavity(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera): void {
         if (!this.lit) return;
         (this.cavity ??= new ModelCavity()).render(renderer, scene, camera);
+    }
+
+    /**
+     * The icon's model as loaded (the .glb's scene; its own frame is the file's, Blender's, Z up),
+     * with its extent in that frame; null until it is in. Something added to it moves, turns and
+     * scales with the model (the ship editor's system markers).
+     */
+    modelOf(icon: ModelledIcon): { model: Object3D; box: Box3 } | null {
+        const holder = holders.get(icon);
+        const model = holder?.children[0]?.children[0];
+        return holder && model ? { model, box: holder.userData.modelBox as Box3 } : null;
     }
 
     /** Frees the cavity pass's texture; the scene and its lights go with whoever drops them. */

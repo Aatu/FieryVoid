@@ -12,9 +12,10 @@
 // - Picking a ship also opens its ship window, the lobby Store's "details" window: shipEditor.php
 //   loads the lobby's client, whose window.gamedata builds and opens it (lobbyShipWindow).
 //
-// Later: picking points on the model (weapon mounts), for the fire animations.
+// - Clicking a system in the ship window selects it: its position on the model is typed in x, y, z
+//   (model frame, systemPositions.ts) and a white sphere marks it (selectSystems).
 import {
-    BufferGeometry, Float32BufferAttribute, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial,
+    Box3, BufferGeometry, Float32BufferAttribute, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial,
     Object3D, PerspectiveCamera, Plane, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, TextureLoader,
     Vector2, Vector3, WebGLRenderer
 } from 'three';
@@ -22,6 +23,7 @@ import { CameraRig3D } from '../renderer/cameraRig3D';
 import { ROTATE_KEYS, dragTurn, wheelZoomTarget, zoomGlide } from '../renderer/cameraInput3D';
 import { ShipModels3D, shadowRadius, type ModelledIcon } from '../renderer/shipModels3D';
 import { assignDrawOrder } from '../renderer/drawOrder';
+import { SystemMarker, SystemPositions, systemKey, systemLabel, type PickedSystem, type Position } from './systemPositions';
 import { FACTION_GROUP_ORDER, createGamelobby, factionPickerEntry, type FactionGroupName, type FactionPickerEntry } from '../gamelobby';
 
 /** As the game's 3D view: the board's z pressed to this (webglScene BOARD_Z_SCALE_3D). */
@@ -163,6 +165,8 @@ export class ShipEditorView {
     private scene = new Scene();
     private models: ShipModels3D | null = null;
     private icon: ModelledIcon | null = null;
+    private readonly marker = new SystemMarker();
+    private markerAt: Position | null = null;
     private zoomTarget = START_ZOOM;
     private dirty = true;
     private drag: { button: number; x: number; y: number; grab: Vector2 | null } | null = null;
@@ -203,6 +207,17 @@ export class ShipEditorView {
 
     requestRender(): void { this.dirty = true; }
 
+    /** The white sphere at a point of the model (its own frame), or none. */
+    setMarker(position: Position | null): void {
+        this.markerAt = position && { ...position };
+        this.requestRender();
+    }
+
+    /** The shown ship's model extent in its own frame; null until it is loaded (or with no model). */
+    modelBox(): Box3 | null {
+        return this.icon && this.models ? this.models.modelOf(this.icon)?.box ?? null : null;
+    }
+
     private resize(): void {
         const width = this.container.clientWidth || 1, height = this.container.clientHeight || 1;
         this.renderer.setSize(width, height);
@@ -222,6 +237,7 @@ export class ShipEditorView {
         const { clientWidth: width, clientHeight: height } = this.container;
         const focus = { ...this.rig.target, radius: shadowRadius(this.rig.zoom, width, height), yaw: this.rig.yaw };
         this.models.sync(this.icon ? [this.icon] : [], true, this.scene, BOARD_Z_SCALE, focus);
+        this.marker.place(this.icon ? this.models.modelOf(this.icon) : null, this.markerAt);
         this.scene.updateMatrixWorld();
         assignDrawOrder(this.scene, BOARD_Z_SCALE, true);
         const autoUpdate = this.scene.matrixWorldAutoUpdate;
@@ -349,12 +365,14 @@ export async function startShipEditor(): Promise<void> {
     });
 
     const info = $('seShipInfo');
-    const page = window as unknown as { gamedata?: LobbyShipWindowHost; shipWindowManagerReact?: { closeAll(): void } };
+    const page = window as unknown as SelectionPage & { gamedata?: LobbyShipWindowHost; shipWindowManagerReact?: { closeAll(): void; update(): void } };
     let faction = '';
     let ships: EditorShip[] = [];
+    const systems = selectSystems(view, page);
     const showShip = (ship: EditorShip) => {
         current = ship;
         view.show(ship);
+        systems.setShip(ship);
         try {
             lobbyShipWindow(page.gamedata, page.shipWindowManagerReact, faction, ships, ship.phpclass);
         } catch (error) {
@@ -427,4 +445,109 @@ export async function startShipEditor(): Promise<void> {
         list.querySelectorAll<HTMLElement>('.lb-faction').forEach((n) => { n.hidden = text !== '' && !n.textContent!.toLowerCase().includes(text); });
         list.querySelectorAll<HTMLElement>('.lb-fgroup').forEach((g) => { g.hidden = !g.querySelector('.lb-faction:not([hidden])'); });
     });
+}
+
+// ── Selecting a system and its position ──────────────────────────────────────────────────────────
+
+/** The page's lobby globals the selection uses. */
+interface SelectionPage {
+    uiEvents?: { handler: ((name: string, payload?: unknown) => void) | null; setHandler(handler: (name: string, payload?: unknown) => void): void };
+    weaponManager?: { isSelectedWeapon(system: unknown): boolean };
+    shipWindowManagerReact?: { update(): void };
+}
+
+/**
+ * Selects the system clicked in the ship window: shown selected in the window, and its position
+ * (#seSystem: x, y, z) edits the marker. One selection at a time; a new ship clears it.
+ *
+ * The window sends no click event in the lobby (gamedata.waiting keeps it read-only, and
+ * SystemIcon.clickSystem returns first), so the click is read off the page: the lobby's uiEvents
+ * relay says which system the pointer is over (SystemMouseOver, with its icon element; still
+ * passed on to the lobby's handler, which shows the system's info), and a click inside that icon
+ * selects it.
+ */
+export function selectSystems(view: Pick<ShipEditorView, 'setMarker' | 'modelBox'>, page: SelectionPage, positions = new SystemPositions()) {
+    const panel = document.getElementById('seSystem');
+    const label = document.getElementById('seSystemName');
+    const inputs = (['x', 'y', 'z'] as const).map((axis) => document.getElementById('seSystem' + axis.toUpperCase()) as HTMLInputElement | null);
+    let ship: EditorShip | null = null;
+    let selected: { key: string; system: PickedSystem } | null = null;
+    let relayWrapped = false;
+    let hovered: { system: PickedSystem; element: Element } | null = null;
+
+    const refreshWindow = () => page.shipWindowManagerReact?.update();
+    const show = (position: Position | null) => {
+        if (panel) panel.hidden = !selected;
+        if (position) inputs.forEach((input, i) => { if (input) input.value = String(round([position.x, position.y, position.z][i]!)); });
+        view.setMarker(position);
+    };
+
+    const select = (system: PickedSystem) => {
+        if (!ship) return;
+        const key = systemKey(ship.phpclass, system);
+        selected = { key, system };
+        if (label) label.textContent = systemLabel(system);
+        show(positions.getOrStart(key, view.modelBox()));
+        refreshWindow();
+    };
+
+    const wrapRelay = () => {
+        if (relayWrapped || !page.uiEvents) return;
+        relayWrapped = true;
+        const lobbyHandler = page.uiEvents.handler;
+        page.uiEvents.setHandler((name, payload) => {
+            const over = payload as { system?: PickedSystem; element?: Element } | undefined;
+            if (name === 'SystemMouseOver' && over?.system && over.element) hovered = { system: over.system, element: over.element };
+            else if (name === 'SystemMouseOut') hovered = null;
+            lobbyHandler?.(name, payload);
+        });
+        // the window shows the selected system as the game shows a selected weapon
+        const manager = page.weaponManager;
+        if (manager) {
+            const lobbySelected = manager.isSelectedWeapon.bind(manager);
+            manager.isSelectedWeapon = (system) => (selected !== null && system === selected.system) || lobbySelected(system);
+        }
+    };
+
+    /** A click on the page: selects the hovered system if it landed on its icon. */
+    const click = (target: EventTarget | null) => {
+        if (hovered && target instanceof Node && hovered.element.contains(target)) select(hovered.system);
+    };
+    document.getElementById('shipWindowsReact')?.addEventListener('click', (e) => click(e.target), true);
+
+    inputs.forEach((input) => input?.addEventListener('input', () => {
+        if (!selected) return;
+        const [x, y, z] = inputs.map((i) => parseFloat(i?.value ?? ''));
+        if (![x, y, z].every((n) => Number.isFinite(n))) return;
+        const position = { x: x!, y: y!, z: z! };
+        positions.set(selected.key, position);
+        view.setMarker(position);
+    }));
+    document.getElementById('seSystemCentre')?.addEventListener('click', () => {
+        const box = view.modelBox();
+        if (!selected || !box) return;
+        const centre = box.getCenter(new Vector3());
+        positions.set(selected.key, { x: centre.x, y: centre.y, z: centre.z });
+        show(positions.get(selected.key)!);
+    });
+
+    return {
+        positions,
+        /** A new ship: nothing selected. */
+        setShip(next: EditorShip | null): void {
+            ship = next;
+            selected = null;
+            wrapRelay();
+            show(null);
+            refreshWindow();
+        },
+        select,
+        click,
+        selected: () => selected,
+    };
+}
+
+/** Two decimals, for the inputs (the model frame is in Blender units). */
+function round(value: number): number {
+    return Math.round(value * 100) / 100;
 }

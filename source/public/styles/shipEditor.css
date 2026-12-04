@@ -117,3 +117,62 @@ html, body.se-page {
   margin: 8px 0 0;
   color: var(--fv-text-dim);
 }
+
+/* The selected system's position (#seSystem): top right, clear of the ship window (docked left). */
+.se-system {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 240px;
+  padding: 10px 14px;
+  background: rgba(8, 14, 24, 0.88);
+  border: 1px solid var(--fv-rule);
+  border-radius: 4px;
+  font-size: 12px;
+  z-index: 10002; /* over the ship windows (#shipWindowsReact, 10001), under the system info (20000) */
+}
+.se-system[hidden] {
+  display: none;
+}
+.se-system-head {
+  margin-bottom: 8px;
+}
+.se-system-label {
+  display: block;
+  color: var(--fv-text-dim);
+}
+.se-system-head strong {
+  font-size: 14px;
+  color: var(--fv-accent);
+}
+.se-xyz {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.se-xyz label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--fv-display);
+  color: var(--fv-accent);
+}
+.se-xyz input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  color: var(--fv-text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--fv-rule);
+  border-radius: 2px;
+}
+.se-small {
+  margin-top: 8px;
+  padding: 4px 8px;
+  font-size: 11px;
+  color: var(--fv-text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--fv-rule);
+  border-radius: 2px;
+  cursor: pointer;
+}

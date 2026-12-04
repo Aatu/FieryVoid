@@ -73,6 +73,22 @@ $maps = array_values($maps);
         </footer>
     </aside>
 
+    <!-- The selected system's position on the model (editor/systemPositions.ts): on the right, clear
+         of the ship window, which docks left for a store ship as in the lobby. -->
+    <aside id="seSystem" class="se-system" hidden>
+        <div class="se-system-head">
+            <span class="se-system-label">Position of</span>
+            <strong id="seSystemName"></strong>
+        </div>
+        <div class="se-xyz">
+            <label>X <input id="seSystemX" type="number" step="0.1"></label>
+            <label>Y <input id="seSystemY" type="number" step="0.1"></label>
+            <label>Z <input id="seSystemZ" type="number" step="0.1"></label>
+        </div>
+        <button type="button" id="seSystemCentre" class="se-small">To model centre</button>
+        <p class="se-help">Model coordinates, as in Blender (Z up). The faint sphere shows through the hull, for systems inside the ship.</p>
+    </aside>
+
     <div id="shipWindowsReact" style="position:fixed; inset:0; pointer-events:none; z-index:10001;"></div>
     <div id="systemInfoReact" style="position:fixed; inset:0; pointer-events:none; z-index:20000;"></div>
 
