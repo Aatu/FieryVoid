@@ -32,6 +32,10 @@ import { tooltipsFixes } from './legacyFixes/tooltips';
 import { panelsFixes } from './legacyFixes/panels';
 import { docsFixes } from './legacyFixes/docs';
 import { lobbyEnhFixes } from './legacyFixes/lobbyEnh';
+import { gamelobbyFixes } from './legacyFixes/gamelobby';
+import { reactSystemFixes } from './legacyFixes/reactSystem';
+import { reactWindowFixes } from './legacyFixes/reactWindow';
+import { typesHolesFixes } from './legacyFixes/typesHoles';
 
 const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../source/public');
 
@@ -580,7 +584,8 @@ export const LEGACY_FIXES: LegacyFix[] = [
     ...movementFixes, ...confirmFixes, ...ewFixes, ...weaponOrdersFixes,
     ...rendererFixes, ...deploymentFixes, ...weaponModelFixes, ...miscFixes, ...ballisticFixes,
     ...ajaxFixes, ...shipMovementUiFixes, ...fleetPickersFixes, ...tooltipsFixes,
-    ...panelsFixes, ...docsFixes, ...lobbyEnhFixes
+    ...panelsFixes, ...docsFixes, ...lobbyEnhFixes,
+    ...gamelobbyFixes, ...reactSystemFixes, ...reactWindowFixes, ...typesHolesFixes
 ];
 
 function normalise(file: string): string {
