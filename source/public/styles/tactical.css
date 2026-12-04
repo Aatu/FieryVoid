@@ -21,8 +21,8 @@ body *::selection {
     top: 0;
     left: 0;
     background-size: cover;
-    /* the map pictures are bright behind the ships and the starfield; dim them by half */
-    filter: brightness(0.5);
+    /* the map pictures are bright behind the ships and the starfield; dim them well down */
+    filter: brightness(0.4);
 }
 
 #hexgrid {

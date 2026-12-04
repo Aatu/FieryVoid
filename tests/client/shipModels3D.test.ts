@@ -5,7 +5,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { Box3, BoxGeometry, DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Scene, Vector3 } from 'three';
-import { AMBIENT_INTENSITY, DEFAULT_MODEL_HEIGHT, RIM_ELEVATION, FIT_TO_IMAGE, SHADOW_MAP_SIZE, SUN_DIRECTION, SUN_INTENSITY, shadowRadius, ShipModels3D, fitModel, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
+import { AMBIENT_COLOR, AMBIENT_INTENSITY, DEFAULT_MODEL_HEIGHT, RIM_COLOR, RIM_ELEVATION, SUN_COLOR, FIT_TO_IMAGE, SHADOW_MAP_SIZE, SUN_DIRECTION, SUN_INTENSITY, shadowRadius, ShipModels3D, fitModel, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
 import { assignDrawOrder } from '../../source/public/client-ts/renderer/drawOrder';
 
 /** A stand-in model shaped like the Primus file: Z-up, long along y (nose at +y), off-centre. */
@@ -145,6 +145,9 @@ describe('ShipModels3D.sync', () => {
         const ambient = scene.getObjectByName('ambient') as Object3D & { intensity: number };
         expect(sun.intensity).toBe(SUN_INTENSITY);
         expect(ambient.intensity).toBe(AMBIENT_INTENSITY);
+        // the colours come from the constants (a warm sun, a cool fill and rim as tuned)
+        const color = (name: string) => (scene.getObjectByName(name) as DirectionalLight).color.getHex();
+        expect([color('sun'), color('ambient'), color('rim')]).toEqual([SUN_COLOR, AMBIENT_COLOR, RIM_COLOR]);
         scene.scale.z = 1e-3;
         scene.updateMatrixWorld(true);
         const direction = sun.getWorldPosition(new Vector3()).normalize();
