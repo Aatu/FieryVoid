@@ -1,6 +1,7 @@
 /**
  * Legacy vs TS: Animation and the particle system (ParticleEmitterContainer, BaseParticle,
- * StarParticle, ParticleEmitter, StarParticleEmitter, ParticleAnimation). Each world gets its own
+ * ParticleEmitter, ParticleAnimation; the starfield's StarParticle / StarParticleEmitter are dropped
+ * from the TS client, see publish.ts DROPPED_GLOBALS). Each world gets its own
  * recording fake THREE; particle buffers are compared by digest; randomness goes through the real
  * vendored seedrandom in both worlds, so seeded colours must match exactly.
  */
@@ -12,8 +13,8 @@ import { createLegacyWorld, loadSeedRandom, runInWorld, type LegacyWorld } from 
 import { forInKeys, outcome, toPlain } from './support/plain';
 
 const A = 'client/renderer/animationStrategy/animation/';
-const FILES = ['Animation', 'ParticleEmitterContainer', 'BaseParticle', 'StarParticle', 'ParticleEmitter', 'StarParticleEmitter', 'ParticleAnimation'].map((n) => `${A}${n}.js`);
-const SHADERS = ['effectVertexShader', 'effectFragmentShader', 'starVertexShader', 'starFragmentShader']
+const FILES = ['Animation', 'ParticleEmitterContainer', 'BaseParticle', 'ParticleEmitter', 'ParticleAnimation'].map((n) => `${A}${n}.js`);
+const SHADERS = ['effectVertexShader', 'effectFragmentShader']
     .map((id) => `<script type="x-shader" id="${id}">/* ${id} */</script>`).join('');
 
 let realRandom: () => number;
@@ -59,15 +60,6 @@ function scenario(C: LegacyWorld, seed: (s: unknown) => void, log: unknown[]) {
     out.emitter = { emitter: toPlain(emitter), defaultFree: defaultEmitter.free.length, defaultPosition: toPlain(defaultEmitter.mesh.position), doneCalls, particleIndex: particle.index, free: emitter.free.slice(-5) };
     emitter.cleanUp();
 
-    const stars = new C.StarParticleEmitter(scene, 12);
-    const star = stars.getParticle();
-    star.setPosition({ x: 3, y: 4, z: 5 }).setParallaxFactor(0.25).setSineFrequency(120).setSineAmplitude(0.4).setColor({ r: 1, g: 1, b: 1 });
-    stars.render(1, 3, 3, 4, 2);  // zoom 2: leaves the projection alone
-    const matrixAtZoom2 = toPlain(stars.particleMaterial.uniforms.customMatrix.value);
-    stars.render(1, 2, 3, 4, 1);  // zoom 1: rebuilds the camera projection
-    out.stars = { stars: toPlain(stars), matrixAtZoom2 };
-    stars.cleanUp();
-
     // Container: a pool that grows when its emitters run out.
     const container = new C.ParticleEmitterContainer(scene, 3);
     const owner1 = { name: 'a1' }, owner2 = { name: 'a2' };
@@ -88,7 +80,7 @@ function scenario(C: LegacyWorld, seed: (s: unknown) => void, log: unknown[]) {
     const zeroSeed = new C.ParticleAnimation(container, 0);
     out.particleAnimation = { pa: toPlain(pa), colours: toPlain(colours), fixed: toPlain(fixed), unseeded: unseeded.seed, zeroSeed: zeroSeed.seed, keys: forInKeys(pa) };
 
-    out.shapes = Object.fromEntries(['Animation', 'ParticleEmitterContainer', 'BaseParticle', 'StarParticle', 'ParticleEmitter', 'StarParticleEmitter', 'ParticleAnimation']
+    out.shapes = Object.fromEntries(['Animation', 'ParticleEmitterContainer', 'BaseParticle', 'ParticleEmitter', 'ParticleAnimation']
         .map((name) => [name, { name: C[name].name, protoKeys: Object.keys(C[name].prototype), ownConstructor: Object.prototype.hasOwnProperty.call(C[name].prototype, 'constructor') }]));
     out.scene = { added: scene.added, removed: scene.removed };
     out.log = toPlain(log);

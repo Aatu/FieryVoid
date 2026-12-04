@@ -13,7 +13,7 @@
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
-import { loadPortedFiles } from '../../source/public/client-ts/publish';
+import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
 import { createLegacyWorld, loadJQuery, type LegacyWorld } from './support/legacyWorld';
 import { installCanvasRecorder } from './support/recordingContext';
@@ -22,7 +22,7 @@ import { installCanvasRecorder } from './support/recordingContext';
 type Any = any;
 
 const NEEDED = /mathlib|hexagon\/|HexagonMath|lib\/coordinateConverter|AbstractCanvas|graphics|texture\/HexagonTexture|renderer\/sprite\/|HexRegion|icon\/BallisticIconContainer\.js$/;
-const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file));
+const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file) && !DROPPED_FILES.includes(file));
 const SHADERS = '<script id="spriteVertexShader">v</script><script id="spriteFragmentShader">f</script>';
 
 interface State { phase: number; turn: number; team: number }

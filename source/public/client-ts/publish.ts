@@ -45,8 +45,6 @@ import { createShipMovementAnimation } from './renderer/animationStrategy/animat
 import { createParticleAnimation } from './renderer/animationStrategy/animation/ParticleAnimation';
 import { createParticleEmitter } from './renderer/animationStrategy/animation/ParticleEmitter';
 import { createParticleEmitterContainer } from './renderer/animationStrategy/animation/ParticleEmitterContainer';
-import { StarParticle } from './renderer/animationStrategy/animation/StarParticle';
-import { createStarParticleEmitter } from './renderer/animationStrategy/animation/StarParticleEmitter';
 import { createBlinkEffect } from './renderer/animationStrategy/animation/effects/BlinkEffect';
 import { createBoltEffect } from './renderer/animationStrategy/animation/effects/BoltEffect';
 import { createExplosion, type ExplosionConstructor } from './renderer/animationStrategy/animation/effects/Explosion';
@@ -385,9 +383,7 @@ declare global {
         // replaced it, and so does the loader below (see legacyAnimationTarget).
         ParticleEmitterContainer: ReturnType<typeof createParticleEmitterContainer>;
         BaseParticle: typeof BaseParticle;
-        StarParticle: typeof StarParticle;
         ParticleEmitter: ReturnType<typeof createParticleEmitter>;
-        StarParticleEmitter: ReturnType<typeof createStarParticleEmitter>;
         ParticleAnimation: ReturnType<typeof createParticleAnimation>;
         Explosion: ExplosionConstructor;
         LaserEffect: ReturnType<typeof createLaserEffect>;
@@ -458,6 +454,14 @@ function ensureHexagon(target: Window): Window['hexagon'] {
 }
 
 /** What loading each ported legacy file did, keyed by its path in game.php / gamelobby.php. */
+/**
+ * Globals of legacy files the TS client drops on purpose: still listed in ported.json, so the ts-mode
+ * legacy bundle leaves the files out, but their loaders publish nothing (ported.test.ts).
+ */
+export const DROPPED_GLOBALS: readonly string[] = ['StarParticle', 'StarParticleEmitter'];
+/** Their files (tests leave them out of both worlds: the legacy file would still load and build things). */
+export const DROPPED_FILES: readonly string[] = ['client/renderer/animationStrategy/animation/StarParticle.js', 'client/renderer/animationStrategy/animation/StarParticleEmitter.js'];
+
 const fileLoaders: Record<string, (target: Window) => void> = {
     'client/lib/graphics.js': (target) => { target.graphics = graphics; },
     'client/lib/HexagonMath.js': (target) => { target.HexagonMath = HexagonMath; },
@@ -530,9 +534,10 @@ const fileLoaders: Record<string, (target: Window) => void> = {
     'client/renderer/animationStrategy/animation/HexTargetedWeaponFireAnimation.js': (target) => { target.HexTargetedWeaponFireAnimation = createHexTargetedWeaponFireAnimation(legacyAnimationTarget(target).Animation); },
     'client/renderer/animationStrategy/animation/ParticleEmitterContainer.js': (target) => { target.ParticleEmitterContainer = createParticleEmitterContainer(legacyAnimationTarget(target).Animation); },
     'client/renderer/animationStrategy/animation/BaseParticle.js': (target) => { target.BaseParticle = BaseParticle; },
-    'client/renderer/animationStrategy/animation/StarParticle.js': (target) => { target.StarParticle = StarParticle; },
+    // Dropped (DROPPED_GLOBALS): the old starfield's particles; renderer/terrain/StarField.ts needs none.
+    'client/renderer/animationStrategy/animation/StarParticle.js': () => {},
     'client/renderer/animationStrategy/animation/ParticleEmitter.js': (target) => { target.ParticleEmitter = createParticleEmitter(legacyAnimationTarget(target).Animation, target.BaseParticle); },
-    'client/renderer/animationStrategy/animation/StarParticleEmitter.js': (target) => { target.StarParticleEmitter = createStarParticleEmitter(legacyAnimationTarget(target).Animation, target.StarParticle); },
+    'client/renderer/animationStrategy/animation/StarParticleEmitter.js': () => {}, // dropped, as StarParticle.js
     'client/renderer/animationStrategy/animation/ParticleAnimation.js': (target) => { target.ParticleAnimation = createParticleAnimation(legacyAnimationTarget(target).Animation); },
     // Effects: base classes read from window while loading, collaborators at call time.
     'client/renderer/animationStrategy/animation/effects/Explosion.js': (target) => { target.Explosion = createExplosion(target.ParticleAnimation); },

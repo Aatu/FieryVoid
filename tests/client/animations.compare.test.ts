@@ -10,14 +10,14 @@
 import { CubicBezierCurve, QuadraticBezierCurve, Vector2, Vector3 } from 'three';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
-import { loadPortedFiles } from '../../source/public/client-ts/publish';
+import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import { dropParticlePixelRatio } from './support/particlePixelRatio';
 import { createFakeRenderer } from './support/fakeThree';
 import { createLegacyWorld, loadSeedRandom, runInWorld, type LegacyWorld } from './support/legacyWorld';
 import { toPlain } from './support/plain';
 
 const NEEDED = /mathlib|hexagon\/|HexagonMath|coordinateConverter|animationStrategy\/animation\//;
-const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file));
+const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file) && !DROPPED_FILES.includes(file));
 const SHADERS = ['effectVertexShader', 'effectFragmentShader', 'starVertexShader', 'starFragmentShader']
     .map((id) => `<script type="x-shader" id="${id}">/* ${id} */</script>`).join('');
 

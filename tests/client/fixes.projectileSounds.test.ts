@@ -6,7 +6,7 @@
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
-import { loadPortedFiles } from '../../source/public/client-ts/publish';
+import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createLegacyWorld, loadSeedRandom } from './support/legacyWorld';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -19,7 +19,7 @@ const saved = Object.fromEntries(KEYS.map((k) => [k, w[k]]));
 afterEach(() => { for (const k of KEYS) { if (saved[k] === undefined) delete w[k]; else w[k] = saved[k]; } vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 const NEEDED = /mathlib|hexagon\/|HexagonMath|animation\/(Animation|ParticleAnimation|effects\/(Bolt|Missile|Torpedo|Blink)Effect)\.js$/;
-const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file));
+const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file) && !DROPPED_FILES.includes(file));
 
 function globals() {
     return {

@@ -12,7 +12,7 @@
  */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
-import { loadPortedFiles } from '../../source/public/client-ts/publish';
+import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
 import { createLegacyWorld, loadJQuery, loadSeedRandom, type LegacyWorld } from './support/legacyWorld';
 import { CLASS_FILE_ORDER, legacyClassWorld, tsClassWorld, type ClassWorld } from './support/classFiles';
@@ -91,7 +91,7 @@ describe('CustomPhaseSweeper', () => {
 
 describe('AllWeaponFireAgainstShipAnimation.groupByShipAndWeapon', () => {
     const NEEDED = /mathlib|hexagon\/|HexagonMath|AbstractCanvas|coordinateConverter|sprite\/(LineSprite|TextSprite)|animationStrategy\/animation\//;
-    const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file));
+    const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file) && !DROPPED_FILES.includes(file));
     class StdParticleBeam {}
     beforeAll(() => { loadJQuery(); loadSeedRandom(); });
 

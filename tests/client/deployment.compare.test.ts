@@ -11,6 +11,7 @@
  * sweep of the validate… globals for every kind of unit.
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { DROPPED_FILES } from '../../source/public/client-ts/publish';
 import ported from '../../source/public/client-ts/ported.json';
 import { loadJQuery, type LegacyWorld } from './support/legacyWorld';
 import { compareStrategies, type Extension } from './support/phaseScenario';
@@ -22,7 +23,7 @@ import { expectSameLog } from './support/compare';
 type Any = any;
 
 const NEEDED = /mathlib|hexagon\/|lib\/HexagonMath|lib\/coordinateConverter|SimultaneousMovementRule|phaseStrategy\/(PhaseStrategy|DeploymentPhaseStrategy)\.js$/;
-const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file));
+const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file) && !DROPPED_FILES.includes(file));
 const STRATEGIES = ['DeploymentPhaseStrategy'];
 const PHASE = { DeploymentPhaseStrategy: -1 };
 const TURN = 3;

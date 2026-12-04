@@ -10,12 +10,13 @@
  * other method runs, then update / done / deactivate. A call that throws is compared as a throw.
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { DROPPED_FILES } from '../../source/public/client-ts/publish';
 import ported from '../../source/public/client-ts/ported.json';
 import { loadJQuery } from './support/legacyWorld';
 import { compareStrategies } from './support/phaseScenario';
 
 const NEEDED = /mathlib|hexagon\/|lib\/coordinateConverter|SimultaneousMovementRule|phaseStrategy\/(PhaseStrategy|WaitingPhaseStrategy|InitialPhaseStrategy|MovementPhaseStrategy|PreFiringPhaseStrategy|FirePhaseStrategy|ReplayPhaseStrategy)\.js$/;
-const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file));
+const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file) && !DROPPED_FILES.includes(file));
 const STRATEGIES = ['PhaseStrategy', 'WaitingPhaseStrategy', 'InitialPhaseStrategy', 'MovementPhaseStrategy', 'PreFiringPhaseStrategy', 'FirePhaseStrategy', 'ReplayPhaseStrategy'];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;

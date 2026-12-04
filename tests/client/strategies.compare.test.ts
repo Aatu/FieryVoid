@@ -11,12 +11,12 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
-import { loadPortedFiles } from '../../source/public/client-ts/publish';
+import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createLegacyWorld, type LegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
 
 const NEEDED = /mathlib|hexagon\/|animationStrategy\/(AnimationStrategy|IdleAnimationStrategy|ReplayAnimationStrategy)\.js$|animation\/Animation\.js$/;
-const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file));
+const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file) && !DROPPED_FILES.includes(file));
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;

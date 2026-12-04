@@ -6,14 +6,14 @@
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
-import { loadPortedFiles } from '../../source/public/client-ts/publish';
+import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
 import { createLegacyWorld, loadJQuery, type LegacyWorld } from './support/legacyWorld';
 import { forInKeys, toPlain } from './support/plain';
 import { installCanvasRecorder } from './support/recordingContext';
 
 const NEEDED = /mathlib|hexagon\/|HexagonMath|AbstractCanvas|coordinateConverter|graphics|renderer\/sprite\/|renderer\/icon\//;
-const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file) && !/icon\/(ShipIcon|FlightIcon)\.js$/.test(file));
+const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file) && !DROPPED_FILES.includes(file) && !/icon\/(ShipIcon|FlightIcon)\.js$/.test(file));
 const SHADERS = '<script id="spriteVertexShader">v</script><script id="spriteFragmentShader">f</script>';
 
 /** Recording stand-ins for the still-legacy ShipIcon and FlightIcon. */

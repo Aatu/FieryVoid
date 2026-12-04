@@ -3,13 +3,14 @@
  * - every listed file is really loaded by that page (not just mentioned in a commented-out tag)
  * - the list follows the page's script order, so load-time effects keep their order
  * - every listed file defines exactly the globals listed for it
- * - each page's TS entry publishes exactly those globals, no more
+ * - each page's TS entry publishes exactly those globals, no more (less DROPPED_GLOBALS: files the TS
+ *   client leaves out on purpose, still listed so the ts-mode bundle drops the legacy file too)
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
-import { portedFileLoaders } from '../../source/public/client-ts/publish';
+import { DROPPED_FILES, DROPPED_GLOBALS, portedFileLoaders } from '../../source/public/client-ts/publish';
 import { createFakeRenderer } from './support/fakeThree';
 import { globalsDefinedBy, PUBLIC_DIR } from './support/legacyWorld';
 
@@ -154,7 +155,7 @@ describe.each(Object.keys(PAGES) as Page[])('%s page', (page) => {
         // THREE and __THREE__ (three's revision marker) come from threeGlobal.ts, not a ported file.
         // `hexagon` itself is the namespace; its members are what ported.json lists.
         const published = added.filter((name) => name !== 'hexagon').sort();
-        expect(published).toEqual(Object.values(files).flat().sort());
+        expect(published).toEqual(Object.values(files).flat().filter((name) => !DROPPED_GLOBALS.includes(name)).sort());
     });
 });
 
@@ -170,7 +171,7 @@ it.each(FILE_LOCAL_HELPERS)('no legacy file uses %s without declaring it itself'
 // weapon.constructor.name), so every published global must carry the legacy name.
 it('every published global has the same name / constructor name as the legacy one', async () => {
     const { createLegacyWorld } = await import('./support/legacyWorld');
-    const files = Object.keys(pageFiles('game'));
+    const files = Object.keys(pageFiles('game')).filter((file) => !DROPPED_FILES.includes(file));
     const legacy = createLegacyWorld(files, LOAD_STUBS);
     const { loadPortedFiles } = await import('../../source/public/client-ts/publish');
     window.THREE = createFakeRenderer().THREE as unknown as typeof window.THREE;
