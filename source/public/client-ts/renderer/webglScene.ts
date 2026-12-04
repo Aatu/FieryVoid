@@ -5,6 +5,7 @@
 // THREE, jQuery, Settings, StarField and mathlib are read from window at call time.
 import { assignDrawOrder } from './drawOrder';
 import { CameraRig3D } from './cameraRig3D';
+import { twoFingerMove, type FingerPair } from './touchGesture';
 import { legacyPrototype } from '../legacyCompat';
 import type { Point } from '../types/geometry';
 import type { GameData } from '../types/gamedata';
@@ -79,6 +80,8 @@ const BOARD_Z_SCALE_3D = 1e-3;
 /** 3D camera keys (keyCode, no modifiers): V toggles 2D/3D, arrows rotate and tilt. */
 const KEY_TOGGLE_3D = 86;
 const ROTATE_KEYS: Record<number, [number, number]> = { 37: [-15, 0], 39: [15, 0], 38: [0, -5], 40: [0, 5] };
+/** 3D view: degrees of tilt per pixel both fingers slide together (right-drag uses 0.3 too). */
+const TOUCH_TILT_PER_PIXEL = 0.3;
 
 export class webglScene {
     declare scene: Scene;
@@ -106,6 +109,8 @@ export class webglScene {
     declare view3D?: boolean;
     /** The 3D camera; its target follows this.camera.position, its zoom this.zoom. */
     declare rig3D?: CameraRig3D;
+    /** 3D view: the two fingers' last positions during a two-finger gesture (twist turns, a joint slide tilts). */
+    declare lastFingers?: FingerPair | null;
     declare lastTouchMove: BoardTouchEvent | null;
     declare framesToRender: number;
     declare renderBurst: number;
@@ -369,6 +374,8 @@ export class webglScene {
         this.scene.scale.z = on ? BOARD_Z_SCALE_3D : 1;
         this.coordinateConverter.setCamera(on ? this.rig3D!.camera : this.camera);
         this.cameraChanged();
+        // the on-screen 2D/3D button (EwButtons) follows this, whoever switched
+        window.dispatchEvent(new CustomEvent('View3DToggled', { detail: { on } }));
     }
 
     /** After the 3D camera turned or tilted: DOM overlays re-anchor to the board, the scene repaints. */
@@ -398,6 +405,7 @@ export class webglScene {
         } else if (event.originalEvent.touches.length === 2) {
             clearTimeout(this.longPressTimer as ReturnType<typeof setTimeout> | undefined);
             this.longPressTimer = null;
+            if (this.view3D) this.lastFingers = touchFingers(event);
             event.stopPropagation();
             event.preventDefault();
         }
@@ -433,6 +441,7 @@ export class webglScene {
             );
             if (!this.lastPinchDistance) {
                 this.lastPinchDistance = dist;
+                if (this.view3D) this.lastFingers = touchFingers(event);
                 return;
             }
             const delta = dist - this.lastPinchDistance;
@@ -444,7 +453,19 @@ export class webglScene {
             this.zoomTarget = zoom;
             this.zoomCamera(zoom);
             this.lastPinchDistance = dist;
+            if (this.view3D && this.rig3D) this.turnByFingers(touchFingers(event));
         }
+    }
+
+    /** 3D view, two fingers: the board turns with the line between them, and tilts as both slide up or down together. */
+    turnByFingers(fingers: FingerPair): void {
+        if (this.lastFingers && this.rig3D) {
+            const move = twoFingerMove(this.lastFingers, fingers);
+            this.rig3D.rotate(move.twist);
+            this.rig3D.tiltBy(-move.slide * TOUCH_TILT_PER_PIXEL);
+            this.cameraChanged();
+        }
+        this.lastFingers = fingers;
     }
 
     touchend(event: BoardTouchEvent): void {
@@ -461,6 +482,7 @@ export class webglScene {
             }
             this.lastTouchMove = null;
             this.lastPinchDistance = null;
+            if (this.lastFingers) this.lastFingers = null;
         } else if (event.originalEvent.touches.length === 1) {
             this.phaseDirector.relayEvent('ZoomEvent', {
                 zoom: this.zoom,
@@ -648,7 +670,7 @@ export class webglScene {
 
 legacyPrototype(webglScene, [
     'init', 'receiveGamedata', 'customEvent', 'moveCamera', 'moveCameraTo', 'zoomCamera', 'requestRender', 'render',
-    'initEventListeners', 'setView3D', 'cameraChanged', 'touchstart', 'touchmove', 'touchend', 'onWindowResize', 'keyDown', 'keyUp', 'mouseDown',
+    'initEventListeners', 'setView3D', 'cameraChanged', 'turnByFingers', 'touchstart', 'touchmove', 'touchend', 'onWindowResize', 'keyDown', 'keyUp', 'mouseDown',
     'mouseUp', 'mouseOut', 'mouseOver', 'mouseMove', 'doMouseMove', 'drag', 'click', 'fireEvent'
 ]);
 
@@ -797,6 +819,12 @@ function getMousePositionInObservedElement(this: webglScene, event: BoardInputEv
         x: event.pageX - (this.element.offset() as JQuery.Coordinates).left, // the canvas container is in the document
         y: event.pageY - (this.element.offset() as JQuery.Coordinates).top
     };
+}
+
+/** The first two touches, page pixels. */
+function touchFingers(event: BoardTouchEvent): FingerPair {
+    const t = event.originalEvent.touches;
+    return [{ x: (t[0] as Touch).pageX, y: (t[0] as Touch).pageY }, { x: (t[1] as Touch).pageX, y: (t[1] as Touch).pageY }];
 }
 
 function getPositionObject(view: Point, game: Point, hex?: Offset): PositionObject {

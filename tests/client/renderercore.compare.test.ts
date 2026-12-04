@@ -194,7 +194,7 @@ function runTs(state: Any, steps: (W: LegacyWorld, env: Env) => void, extra?: Pa
 }
 
 /** Methods the TS adds: webglScene's 3D view (step 2a, tests/client/cameraRig3D.test.ts) and the endless grid's followCamera. */
-const TS_ONLY_METHODS = ['setView3D', 'cameraChanged', 'followCamera'];
+const TS_ONLY_METHODS = ['setView3D', 'cameraChanged', 'turnByFingers', 'followCamera'];
 
 /** TS-only calls dropped from the TS log (see the header). */
 const TS_ONLY = ['CC.setCamera', 'updateMatrixWorld', 'traverseVisible', 'matrixWorldAutoUpdate', 'HG.followCamera'];
@@ -236,7 +236,7 @@ beforeAll(() => {
 describe('loading', () => {
     it('the TS has the 3D view and endless-grid methods left out of the comparisons', () => {
         const ts = runTs({ gamedata: {} }, (W, env) => {
-            for (const k of ['setView3D', 'cameraChanged']) env.log.push([k, typeof W.webglScene[k]]);
+            for (const k of ['setView3D', 'cameraChanged', 'turnByFingers']) env.log.push([k, typeof W.webglScene[k]]);
             env.log.push(['followCamera', typeof W.webglHexGridRenderer.prototype.followCamera]);
         });
         expect(ts.log).toEqual(TS_ONLY_METHODS.map((k) => [k, 'function']));

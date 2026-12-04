@@ -13,6 +13,7 @@ interface EwButtonsState {
     fbToggled: boolean;
     originalBgImage: string | null; // #background's inline background-image before the first switch-off
     replayMode: boolean;
+    view3D: boolean; // the board shows the 3D view (webglScene.setView3D)
 }
 
 /** BackgroundPreferenceChanged's detail (the OPTIONS tab); read guarded. */
@@ -34,7 +35,8 @@ class EwButtons extends React.Component<object, EwButtonsState> {
             ebToggled: false,
             fbToggled: false,
             originalBgImage: null,
-            replayMode: this.getReplayMode()
+            replayMode: this.getReplayMode(),
+            view3D: Boolean(window.webglScene?.view3D)
         };
 
         this.showFriendlyEW = this.showFriendlyEW.bind(this);
@@ -51,6 +53,8 @@ class EwButtons extends React.Component<object, EwButtonsState> {
         this.externalToggleBackground = this.externalToggleBackground.bind(this);
         this.setBackground = this.setBackground.bind(this);
         this.externalSetBackground = this.externalSetBackground.bind(this);
+        this.toggleView3D = this.toggleView3D.bind(this);
+        this.externalView3D = this.externalView3D.bind(this);
     }
 
     getReplayMode(): boolean {
@@ -63,6 +67,7 @@ class EwButtons extends React.Component<object, EwButtonsState> {
         window.addEventListener("BackgroundToggled", this.externalToggleBackground);
         window.addEventListener("BackgroundPreferenceChanged", this.externalSetBackground as EventListener);
         window.addEventListener("soundToggled", this.externalToggleSound);
+        window.addEventListener("View3DToggled", this.externalView3D as EventListener);
 
         // OPTIONS tab -> "Never show map background": the standing preference, applied once
         // here. Clicking the button afterwards is a per-session override and is not saved.
@@ -85,7 +90,22 @@ class EwButtons extends React.Component<object, EwButtonsState> {
         window.removeEventListener("BackgroundToggled", this.externalToggleBackground);
         window.removeEventListener("BackgroundPreferenceChanged", this.externalSetBackground as EventListener);
         window.removeEventListener("soundToggled", this.externalToggleSound);
+        window.removeEventListener("View3DToggled", this.externalView3D as EventListener);
         clearInterval(this.replayCheck);
+    }
+
+    /** The 2D/3D button. The V key switches too; both end in View3DToggled. */
+    toggleView3D() {
+        window.webglScene.setView3D(!window.webglScene.view3D);
+    }
+
+    externalView3D(event: CustomEvent<{ on?: unknown } | null | undefined>) {
+        this.setState({ view3D: Boolean(event.detail?.on) });
+    }
+
+    /** Only a board that has a 3D view gets the button (the TS webglScene; not legacy's). */
+    has3DView(): boolean {
+        return typeof window.webglScene?.setView3D === "function";
     }
 
     externalToggleLoS() {
@@ -227,6 +247,15 @@ class EwButtons extends React.Component<object, EwButtonsState> {
                     onMouseDown={this.toggleBackground}
                     title={this.state.bgToggled ? "Enable Background" : "Disable Background"}
                 />
+                {this.has3DView() && (
+                    <ViewButton
+                        $showing={this.state.view3D}
+                        onMouseDown={this.toggleView3D}
+                        title={this.state.view3D ? "Switch to 2D view (V)" : "Switch to 3D view (V)"}
+                    >
+                        <ViewLabel $showing={this.state.view3D}>3D</ViewLabel>
+                    </ViewButton>
+                )}
 
                 {this.state.replayMode && (
                     <SoundButton
@@ -375,6 +404,21 @@ const BgButton = styled(MainButton)<ToggleProps>`
         ${toggleIcon}
     }
     &:hover::after {
+        ${toggleIconHover}
+    }
+`;
+
+//No PNG: the icon is the text "3D", in its own span so it fades without the frame (as the other toggles).
+const ViewButton = styled(MainButton)<ToggleProps>`
+    ${toggleFrame}
+    user-select: none;
+`;
+const ViewLabel = styled.span<ToggleProps>`
+    color: ${theme.colors.textAccent};
+    font-weight: bold;
+    font-size: 15px;
+    ${toggleIcon}
+    ${ViewButton}:hover & {
         ${toggleIconHover}
     }
 `;
