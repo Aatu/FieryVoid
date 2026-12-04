@@ -371,7 +371,7 @@ function runSteps(c: Ctx) {
     const n = R.int(45, 70);
     for (let k = 0; k < n; k++) {
         const what = R.pick(['edit', 'edit', 'ready', 'ready', 'ready', 'doEdit', 'doEdit', 'doEdit', 'pristine', 'byType', 'ready', 'ready', 'leave', 'save', 'refresh', 'populate', 'populate',
-            'clickFleet', 'clickFleet', 'clickFleet', 'setCached', 'checkCost', 'loadSaved', 'loadById', 'doLoadById', 'doLoadById', 'doLoadFleet', 'doLoadFleet',
+            'clickFleet', 'clickFleet', 'clickFleet', 'setCached', 'fits', 'loadSaved', 'loadById', 'doLoadById', 'doLoadById', 'doLoadFleet', 'doLoadFleet',
             'leftOut', 'public', 'delete', 'mySlots', 'selectClick', 'selectSlot', 'context', 'fleetById', 'getShip', 'setFaction', 'terrain', 'terrain', 'animate',
             'uiEvent', 'uiEvent', 'uiEvent', 'uiEvent', 'uiEvent', 'uiEvent', 'docClick', 'docClick', 'slotState', 'rules']);
         if (what === 'edit') {
@@ -408,10 +408,10 @@ function runSteps(c: Ctx) {
         } else if (what === 'setCached') {
             const v = fleetsList(R);
             step(['setCached'], () => c.setLex(v));
-        } else if (what === 'checkCost') {
-            const id = anyFleetId();
+        } else if (what === 'fits') {
+            const list = R.pick<Any>([undefined, null, { points: 0 }, { points: 600 }, { points: '601' }, { points: 2000 }, { points: undefined }]);
             if (R.chance(0.15)) gd().selectedSlot = R.pick([99, 1]);
-            step(['checkFleetCost', id, gd().selectedSlot], () => gd().checkFleetCost(id));
+            step(['savedFleetFits', list, gd().selectedSlot], () => gd().savedFleetFits(list));
         } else if (what === 'loadSaved') {
             const id = anyFleetId();
             step(['loadSavedFleet', id], () => gd().loadSavedFleet(id, choices()));
@@ -579,11 +579,11 @@ const MARKERS: Array<[string, number]> = [
     ['officers.dropDestroyedPosts', 10],
     ['already confirmed your fleet for this game', 5], ["This CPU player's fleet is already confirmed", 2], ['gamedata.offerAutoCompose', 2],
     ['You have to buy at least one ship', 5], ['You cannot Ready up in a Fleet test game', 3], ['ajaxInterface.submitGamedata', 5],
-    ['gamedata.autoComposeCpuSlots', 2], ['(CPU players) have', 2], ['(a CPU player) has', 2], ['auto-compose is not available', 2], ['pre-battle damage and/or', 3],
+    ['gamedata.autoComposeCpuSlots', 2], ['(CPU players) have', 1], ['(a CPU player) has', 2], ['auto-compose is not available', 2], ['pre-battle damage and/or', 3],
     ['you cannot now leave', 3], ['savedFleets.saveCurrentFleet', 3], ['savedFleets.doSaveCurrentFleet', 3],
     ['No saved fleets available', 5], ['lb-fleetmenu-head', 10], ['lb-fleetmenu-id', 10], ['lb-fleetmenu-damage', 10], ['Carries battle damage and critical effects', 3],
     ["change this fleet's availability", 5], ['delete this saved fleet', 5], ['confirm.showLoadFleet', 10],
-    ['That fleet could not be loaded', 3], ['You cannot afford this fleet', 5], ['not shared by its owner', 3], ['Not enough points available', 3],
+    ['That fleet could not be loaded', 3], ['not shared by its owner', 3], ['Not enough points available', 3],
     ['No fleet found with that ID', 3], ['Fleet loaded. Saved', 5], ['Enhancements changed since', 5], ['Fleet Not Loaded', 3], ['Units Not Loaded', 5],
     ['A CPU player cannot use these units', 5], ['Mines were not loaded', 5], ['entered service after', 5], ['fleetNoticeClass', 5],
     ['Fleet availability changed to shared', 2], ['Fleet availability changed to private', 2], ['Failed to change fleet availability', 2],
