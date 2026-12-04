@@ -9,8 +9,11 @@
 //   the ship sprite (setFacing turns the sprite, not the mesh) and replaces it: the sprite is hidden
 //   while the model is shown. Nothing else in the client hides the ship sprite itself.
 // - Fit: the model's longest side on the board matches the image's ship (FIT_TO_IMAGE of the image's
-//   width); its nose points where the image's does (game facing 0, +x). Models come Z-up with the
-//   nose along +y (Blender's front view, exported without "+Y up"), so they turn -90° around z.
+//   width), times the class's modelScale; its nose points where the image's does (game facing 0, +x).
+//   Models come Z-up with the nose along +y (Blender's front view, exported without "+Y up"), so they
+//   turn -90° around z.
+// - Height: the model's middle hovers modelHeight game units over the board, like a miniature on a
+//   stand (rules stay 2D; the height is only for the look).
 // - The board is pressed flat in 3D (scene.scale.z); the model's own z scale undoes that, so it
 //   keeps its proportions. It draws after the board (renderLayer 1) and keeps its depth test
 //   (userData.solid3D, see drawOrder.ts), so its own faces hide each other.
@@ -21,12 +24,13 @@ import type { Object3D, Scene, WebGLRenderer } from 'three';
 
 /** Share of the image's width the model's length takes (the ship images fill nearly all of theirs). */
 export const FIT_TO_IMAGE = 0.95;
-/** Lifts the model's underside this far off the board, in model units after fitting (game units). */
-const LIFT = 1;
+/** Defaults for a ship whose blueprint carries no modelScale / modelHeight (BaseShip has the same). */
+export const DEFAULT_MODEL_SCALE = 1;
+export const DEFAULT_MODEL_HEIGHT = 25;
 
 /** The parts of a ShipIcon this module uses. */
 export interface ModelledIcon {
-    ship: { modelPath?: string | null };
+    ship: { modelPath?: string | null; modelScale?: number; modelHeight?: number };
     mesh: Object3D;
     size: number;
     shipSprite: { mesh: Object3D } | null;
@@ -42,20 +46,19 @@ export const loadGltf: ModelLoader = async (path) => {
 };
 
 /**
- * Wraps a loaded model so that, under a parent with no scale, it is `imageWidth * FIT_TO_IMAGE`
- * long, centred on the origin in x/y, its underside LIFT above z = 0 and its nose along +x.
+ * Wraps a loaded model so that, with the holder scaled by userData.fit, it is
+ * `imageWidth * FIT_TO_IMAGE * modelScale` long, centred on the origin and its nose along +x.
  */
-export function fitModel(model: Object3D, imageWidth: number): Group {
+export function fitModel(model: Object3D, imageWidth: number, modelScale = DEFAULT_MODEL_SCALE): Group {
     const box = new Box3().setFromObject(model);
     const size = box.getSize(new Vector3());
     const centre = box.getCenter(new Vector3());
-    const scale = (imageWidth * FIT_TO_IMAGE) / Math.max(size.x, size.y, 1e-6);
-    // inner: centre the model and put its underside on z = 0; turn: nose (+y) to +x
-    model.position.set(-centre.x, -centre.y, -box.min.z);
+    const scale = (imageWidth * FIT_TO_IMAGE * modelScale) / Math.max(size.x, size.y, 1e-6);
+    // inner: centre the model; turn: nose (+y) to +x
+    model.position.set(-centre.x, -centre.y, -centre.z);
     const turn = new Group();
     turn.rotation.z = -Math.PI / 2;
     turn.add(model);
-    turn.position.z = LIFT;
     const holder = new Group();
     holder.userData.fit = scale;
     holder.add(turn);
@@ -94,7 +97,7 @@ export class ShipModels3D {
             if (view3D && !holder) {
                 const model = this.get(path);
                 if (model) {
-                    holder = fitModel(model.clone(true), icon.size / 2);
+                    holder = fitModel(model.clone(true), icon.size / 2, icon.ship.modelScale ?? DEFAULT_MODEL_SCALE);
                     holders.set(icon, holder);
                     icon.mesh.add(holder);
                     this.light(scene);
@@ -107,7 +110,10 @@ export class ShipModels3D {
             holder.rotation.z = icon.shipSprite.mesh.rotation.z;
             // world scale: x/y = icon scale * fit; z = scene z * holder z, made to match
             const fit = holder.userData.fit as number;
-            holder.scale.set(fit, fit, fit * (icon.mesh.scale.x || 1) / boardZScale);
+            const iconScale = icon.mesh.scale.x || 1;
+            holder.scale.set(fit, fit, fit * iconScale / boardZScale);
+            // hover: the icon's mesh is unscaled in z, the scene presses z by boardZScale
+            holder.position.z = (icon.ship.modelHeight ?? DEFAULT_MODEL_HEIGHT) * iconScale / boardZScale;
         }
     }
 

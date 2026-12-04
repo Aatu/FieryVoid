@@ -346,9 +346,9 @@ class ShipCompactor
         }
 
         /* modelPath (the 3D view's model) is set on a handful of classes; the rest would each carry
-           a bare null. The client reads absent and null alike. */
-        if (array_key_exists('modelPath', $ship) && $ship['modelPath'] === null) {
-            unset($ship['modelPath']);
+           a bare null and model settings nothing reads. Sent only with a model. */
+        if (!isset($ship['modelPath'])) {
+            unset($ship['modelPath'], $ship['modelScale'], $ship['modelHeight']);
         }
 
         /* An Ancient/Primordial hull, a flight and a mine all offer no per-system refits, which is

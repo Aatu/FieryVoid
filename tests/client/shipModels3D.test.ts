@@ -5,7 +5,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { Box3, BoxGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Scene, Vector3 } from 'three';
-import { FIT_TO_IMAGE, ShipModels3D, fitModel, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
+import { DEFAULT_MODEL_HEIGHT, FIT_TO_IMAGE, ShipModels3D, fitModel, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
 import { assignDrawOrder } from '../../source/public/client-ts/renderer/drawOrder';
 
 /** A stand-in model shaped like the Primus file: Z-up, long along y (nose at +y), off-centre. */
@@ -20,18 +20,18 @@ function testModel(): Group {
     return model;
 }
 
-function icon(modelPath: string | null, facing = 0): ModelledIcon {
+function icon(modelPath: string | null, facing = 0, settings: { modelScale?: number; modelHeight?: number } = {}): ModelledIcon {
     const mesh = new Object3D();
     const sprite = new Object3D();
     sprite.rotation.z = facing;
     mesh.add(sprite);
-    return { ship: { modelPath }, mesh, size: 200, shipSprite: { mesh: sprite } };
+    return { ship: { modelPath, ...settings }, mesh, size: 200, shipSprite: { mesh: sprite } };
 }
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('fitModel', () => {
-    it('makes the model as long as the image, centred, nose along +x, sitting on the board', () => {
+    it('makes the model as long as the image, centred, nose along +x', () => {
         const holder = fitModel(testModel(), 100);
         const fit = holder.userData.fit as number;
         expect(fit).toBeCloseTo(100 * FIT_TO_IMAGE / 80);
@@ -42,9 +42,14 @@ describe('fitModel', () => {
         expect(box.max.y - box.min.y).toBeCloseTo(20 * fit);
         expect((box.min.x + box.max.x) / 2).toBeCloseTo(0);
         expect((box.min.y + box.max.y) / 2).toBeCloseTo(0);
-        expect(box.min.z).toBeGreaterThan(0);
+        expect((box.min.z + box.max.z) / 2).toBeCloseTo(0);
         const nose = holder.getObjectByName('nose')!.getWorldPosition(new Vector3());
         expect(nose.x).toBeCloseTo(box.max.x);
+    });
+
+    it('scales by modelScale', () => {
+        const holder = fitModel(testModel(), 100, 1.5);
+        expect(holder.userData.fit).toBeCloseTo(1.5 * 100 * FIT_TO_IMAGE / 80);
     });
 
     it('marks every part to draw after the board, with its depth test', () => {
@@ -80,6 +85,11 @@ describe('ShipModels3D.sync', () => {
         expect(holder.rotation.z).toBeCloseTo(1.2);
         const fit = holder.userData.fit as number;
         expect(holder.scale.toArray()).toEqual([fit, fit, fit / 1e-3]);
+        // hovers DEFAULT_MODEL_HEIGHT game units over the pressed-flat board
+        scene.add(primus.mesh);
+        scene.scale.z = 1e-3;
+        scene.updateMatrixWorld(true);
+        expect(holder.getWorldPosition(new Vector3()).z).toBeCloseTo(DEFAULT_MODEL_HEIGHT);
         expect(other.mesh.children).toHaveLength(1);
         expect(other.shipSprite!.mesh.visible).toBe(true);
         expect(scene.children.some((c) => (c as { isLight?: boolean }).isLight)).toBe(true);
@@ -96,6 +106,23 @@ describe('ShipModels3D.sync', () => {
         // one load per file, however many ships use it
         models.sync([primus, icon('img/3d/primus.glb')], true, scene, 1e-3);
         expect(load).toHaveBeenCalledTimes(1);
+    });
+
+    it('uses the class\'s modelScale and modelHeight', async () => {
+        const models = new ShipModels3D(() => { }, null, async () => testModel());
+        const scene = new Scene();
+        const ship = icon('a.glb', 0, { modelScale: 2, modelHeight: 40 });
+        const plain = icon('a.glb');
+        models.sync([ship, plain], true, scene, 1e-3);
+        await flush();
+        models.sync([ship, plain], true, scene, 1e-3);
+        const holder = ship.mesh.children.find((c) => c.userData.fit)!;
+        const plainHolder = plain.mesh.children.find((c) => c.userData.fit)!;
+        expect(holder.userData.fit).toBeCloseTo(2 * plainHolder.userData.fit);
+        scene.add(ship.mesh);
+        scene.scale.z = 1e-3;
+        scene.updateMatrixWorld(true);
+        expect(holder.getWorldPosition(new Vector3()).z).toBeCloseTo(40);
     });
 
     it('keeps the image when the model fails to load', async () => {
