@@ -1,0 +1,147 @@
+// 3D view: ship models. A ship whose class sets modelPath (BaseShip::$modelPath, a .glb under
+// source/public) is drawn in the 3D view as that model instead of its 2D image; in 2D, and for every
+// ship without a model, the image stays.
+//
+// - Each model file loads once (GLTFLoader, imported on first use so the 2D view never pays for it);
+//   every ship gets its own clone (sharing the geometry and materials; a per-ship skin would give
+//   its clone materials of its own).
+// - The model hangs off the icon's mesh, so it moves, hides and scales with the icon. It turns with
+//   the ship sprite (setFacing turns the sprite, not the mesh) and replaces it: the sprite is hidden
+//   while the model is shown. Nothing else in the client hides the ship sprite itself.
+// - Fit: the model's longest side on the board matches the image's ship (FIT_TO_IMAGE of the image's
+//   width); its nose points where the image's does (game facing 0, +x). Models come Z-up with the
+//   nose along +y (Blender's front view, exported without "+Y up"), so they turn -90° around z.
+// - The board is pressed flat in 3D (scene.scale.z); the model's own z scale undoes that, so it
+//   keeps its proportions. It draws after the board (renderLayer 1) and keeps its depth test
+//   (userData.solid3D, see drawOrder.ts), so its own faces hide each other.
+// - Lighting: the board's materials are unlit, so the lights and the environment map added to the
+//   scene light the models only.
+import { AmbientLight, Box3, DirectionalLight, Group, PMREMGenerator, Vector3 } from 'three';
+import type { Object3D, Scene, WebGLRenderer } from 'three';
+
+/** Share of the image's width the model's length takes (the ship images fill nearly all of theirs). */
+export const FIT_TO_IMAGE = 0.95;
+/** Lifts the model's underside this far off the board, in model units after fitting (game units). */
+const LIFT = 1;
+
+/** The parts of a ShipIcon this module uses. */
+export interface ModelledIcon {
+    ship: { modelPath?: string | null };
+    mesh: Object3D;
+    size: number;
+    shipSprite: { mesh: Object3D } | null;
+}
+
+export type ModelLoader = (path: string) => Promise<Object3D>;
+
+/** Loads a .glb with three's GLTFLoader (fetched relative to the page, like imagePath). */
+export const loadGltf: ModelLoader = async (path) => {
+    const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
+    const gltf = await new GLTFLoader().loadAsync(path);
+    return gltf.scene;
+};
+
+/**
+ * Wraps a loaded model so that, under a parent with no scale, it is `imageWidth * FIT_TO_IMAGE`
+ * long, centred on the origin in x/y, its underside LIFT above z = 0 and its nose along +x.
+ */
+export function fitModel(model: Object3D, imageWidth: number): Group {
+    const box = new Box3().setFromObject(model);
+    const size = box.getSize(new Vector3());
+    const centre = box.getCenter(new Vector3());
+    const scale = (imageWidth * FIT_TO_IMAGE) / Math.max(size.x, size.y, 1e-6);
+    // inner: centre the model and put its underside on z = 0; turn: nose (+y) to +x
+    model.position.set(-centre.x, -centre.y, -box.min.z);
+    const turn = new Group();
+    turn.rotation.z = -Math.PI / 2;
+    turn.add(model);
+    turn.position.z = LIFT;
+    const holder = new Group();
+    holder.userData.fit = scale;
+    holder.add(turn);
+    holder.traverse((object) => {
+        object.userData.renderLayer = 1;
+        object.userData.solid3D = true;
+    });
+    return holder;
+}
+
+/** Each ship's model holder, kept on the icon so a rebuilt icon starts without one. */
+const holders = new WeakMap<object, Group>();
+
+export class ShipModels3D {
+    private readonly models = new Map<string, Promise<Object3D | null>>();
+    private readonly loaded = new Map<string, Object3D | null>();
+    private lit = false;
+
+    /**
+     * onLoaded: called when a model has arrived (the board should repaint).
+     * renderer: for the environment map that gives the models' metal something to reflect.
+     */
+    constructor(private readonly onLoaded: () => void, private readonly renderer: WebGLRenderer | null = null,
+        private readonly load: ModelLoader = loadGltf) { }
+
+    /**
+     * Brings every icon's model in line with the view, before each render: in 3D a ship with a
+     * loaded model shows it instead of its sprite; in 2D (or until the model is in) the sprite shows.
+     * boardZScale: the scene's z scale (the 3D view presses the board flat).
+     */
+    sync(icons: readonly ModelledIcon[], view3D: boolean, scene: Scene, boardZScale: number): void {
+        for (const icon of icons) {
+            const path = icon.ship.modelPath;
+            if (!path || !icon.shipSprite) continue;
+            let holder = holders.get(icon);
+            if (view3D && !holder) {
+                const model = this.get(path);
+                if (model) {
+                    holder = fitModel(model.clone(true), icon.size / 2);
+                    holders.set(icon, holder);
+                    icon.mesh.add(holder);
+                    this.light(scene);
+                }
+            }
+            if (!holder) continue;
+            holder.visible = view3D;
+            icon.shipSprite.mesh.visible = !view3D;
+            if (!view3D) continue;
+            holder.rotation.z = icon.shipSprite.mesh.rotation.z;
+            // world scale: x/y = icon scale * fit; z = scene z * holder z, made to match
+            const fit = holder.userData.fit as number;
+            holder.scale.set(fit, fit, fit * (icon.mesh.scale.x || 1) / boardZScale);
+        }
+    }
+
+    /** The loaded model for path, or null while it loads (or if it failed); starts the load. */
+    private get(path: string): Object3D | null {
+        if (!this.models.has(path)) {
+            this.models.set(path, this.load(path).then((model) => {
+                this.loaded.set(path, model);
+                this.onLoaded();
+                return model;
+            }, (error: unknown) => {
+                console.warn('3D model failed to load: ' + path, error);
+                this.loaded.set(path, null);
+                return null;
+            }));
+        }
+        return this.loaded.get(path) ?? null;
+    }
+
+    /** Lights the models, once: a soft fill, a key light from above, and a neutral environment to reflect. */
+    private light(scene: Scene): void {
+        if (this.lit) return;
+        this.lit = true;
+        const key = new DirectionalLight(0xffffff, 2.5);
+        key.position.set(-1, 1, 3);
+        scene.add(new AmbientLight(0xffffff, 0.6), key);
+        if (this.renderer) {
+            void import('three/examples/jsm/environments/RoomEnvironment.js').then(({ RoomEnvironment }) => {
+                const pmrem = new PMREMGenerator(this.renderer!);
+                scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+                scene.environmentIntensity = 0.8;
+                pmrem.dispose();
+                this.onLoaded();
+            });
+        }
+    }
+}

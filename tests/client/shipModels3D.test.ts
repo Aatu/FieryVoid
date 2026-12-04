@@ -1,0 +1,131 @@
+/**
+ * 3d-renderer: ship models (renderer/shipModels3D.ts). A ship whose class sets modelPath shows its
+ * model instead of its image in the 3D view; in 2D the image is back. The model is fitted to the
+ * image (length, centre, nose along +x) and keeps its depth test in the flattened 3D board.
+ */
+import { describe, expect, it, vi } from 'vitest';
+import { Box3, BoxGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Scene, Vector3 } from 'three';
+import { FIT_TO_IMAGE, ShipModels3D, fitModel, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
+import { assignDrawOrder } from '../../source/public/client-ts/renderer/drawOrder';
+
+/** A stand-in model shaped like the Primus file: Z-up, long along y (nose at +y), off-centre. */
+function testModel(): Group {
+    const model = new Group();
+    const hull = new Mesh(new BoxGeometry(20, 80, 8), new MeshStandardMaterial());
+    hull.position.set(10, 5, 4); // x 0..20, y -35..45, z 0..8
+    const nose = new Object3D();
+    nose.name = 'nose';
+    nose.position.set(10, 45, 4);
+    model.add(hull, nose);
+    return model;
+}
+
+function icon(modelPath: string | null, facing = 0): ModelledIcon {
+    const mesh = new Object3D();
+    const sprite = new Object3D();
+    sprite.rotation.z = facing;
+    mesh.add(sprite);
+    return { ship: { modelPath }, mesh, size: 200, shipSprite: { mesh: sprite } };
+}
+
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+describe('fitModel', () => {
+    it('makes the model as long as the image, centred, nose along +x, sitting on the board', () => {
+        const holder = fitModel(testModel(), 100);
+        const fit = holder.userData.fit as number;
+        expect(fit).toBeCloseTo(100 * FIT_TO_IMAGE / 80);
+        holder.scale.setScalar(fit);
+        holder.updateMatrixWorld(true);
+        const box = new Box3().setFromObject(holder);
+        expect(box.max.x - box.min.x).toBeCloseTo(100 * FIT_TO_IMAGE);
+        expect(box.max.y - box.min.y).toBeCloseTo(20 * fit);
+        expect((box.min.x + box.max.x) / 2).toBeCloseTo(0);
+        expect((box.min.y + box.max.y) / 2).toBeCloseTo(0);
+        expect(box.min.z).toBeGreaterThan(0);
+        const nose = holder.getObjectByName('nose')!.getWorldPosition(new Vector3());
+        expect(nose.x).toBeCloseTo(box.max.x);
+    });
+
+    it('marks every part to draw after the board, with its depth test', () => {
+        const holder = fitModel(testModel(), 100);
+        holder.traverse((object) => {
+            expect(object.userData.solid3D).toBe(true);
+            expect(object.userData.renderLayer).toBe(1);
+        });
+    });
+});
+
+describe('ShipModels3D.sync', () => {
+    it('swaps the sprite for the model in 3D and back in 2D; ships without a model are left alone', async () => {
+        const load = vi.fn(async () => testModel());
+        const onLoaded = vi.fn();
+        const models = new ShipModels3D(onLoaded, null, load);
+        const scene = new Scene();
+        const primus = icon('img/3d/primus.glb', 1.2);
+        const other = icon(null);
+
+        models.sync([primus, other], true, scene, 1e-3);
+        // still loading: the image stays
+        expect(primus.shipSprite!.mesh.visible).toBe(true);
+        await flush();
+        expect(load).toHaveBeenCalledTimes(1);
+        expect(onLoaded).toHaveBeenCalled();
+
+        models.sync([primus, other], true, scene, 1e-3);
+        const holder = primus.mesh.children.find((c) => c.userData.fit)!;
+        expect(holder).toBeDefined();
+        expect(holder.visible).toBe(true);
+        expect(primus.shipSprite!.mesh.visible).toBe(false);
+        expect(holder.rotation.z).toBeCloseTo(1.2);
+        const fit = holder.userData.fit as number;
+        expect(holder.scale.toArray()).toEqual([fit, fit, fit / 1e-3]);
+        expect(other.mesh.children).toHaveLength(1);
+        expect(other.shipSprite!.mesh.visible).toBe(true);
+        expect(scene.children.some((c) => (c as { isLight?: boolean }).isLight)).toBe(true);
+
+        // the facing follows the sprite, which setFacing still turns
+        primus.shipSprite!.mesh.rotation.z = -0.5;
+        models.sync([primus], true, scene, 1e-3);
+        expect(holder.rotation.z).toBeCloseTo(-0.5);
+
+        models.sync([primus, other], false, scene, 1);
+        expect(holder.visible).toBe(false);
+        expect(primus.shipSprite!.mesh.visible).toBe(true);
+
+        // one load per file, however many ships use it
+        models.sync([primus, icon('img/3d/primus.glb')], true, scene, 1e-3);
+        expect(load).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the image when the model fails to load', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => { });
+        const models = new ShipModels3D(() => { }, null, async () => { throw new Error('404'); });
+        const ship = icon('missing.glb');
+        models.sync([ship], true, new Scene(), 1e-3);
+        await flush();
+        models.sync([ship], true, new Scene(), 1e-3);
+        expect(ship.shipSprite!.mesh.visible).toBe(true);
+        expect(ship.mesh.children).toHaveLength(1);
+        expect(warn).toHaveBeenCalled();
+        warn.mockRestore();
+    });
+});
+
+describe('draw order in the flat 3D board', () => {
+    it('turns the board\'s depth test off but leaves a model\'s on', () => {
+        const scene = new Scene();
+        const board = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial());
+        const holder = fitModel(testModel(), 100);
+        scene.add(board, holder);
+        scene.updateMatrixWorld();
+        assignDrawOrder(scene, 1e-3, true);
+        expect(board.material.depthTest).toBe(false);
+        holder.traverse((object) => {
+            const material = (object as Mesh).material as MeshStandardMaterial | undefined;
+            if (material) expect(material.depthTest).toBe(true);
+        });
+        const hull = holder.getObjectsByProperty('isMesh', true)[0]!;
+        expect(hull.renderOrder).toBeGreaterThan(board.renderOrder);
+    });
+});

@@ -113,6 +113,8 @@ export interface ShipData {
     shipSizeClass: number;
     factionAge: number;
     imagePath: string;
+    /** 3D view: the class's .glb model (BaseShip::$modelPath); absent or null = the image is drawn. */
+    modelPath?: string | null;
     canvasSize: number;
     pointCost: number;
     pointCostEnh2: number;

@@ -6,6 +6,7 @@
 import { assignDrawOrder } from './drawOrder';
 import { CameraRig3D } from './cameraRig3D';
 import { twoFingerMove, type FingerPair } from './touchGesture';
+import { ShipModels3D, type ModelledIcon } from './shipModels3D';
 import { legacyPrototype } from '../legacyCompat';
 import type { Point } from '../types/geometry';
 import type { GameData } from '../types/gamedata';
@@ -111,6 +112,8 @@ export class webglScene {
     declare rig3D?: CameraRig3D;
     /** 3D view: the two fingers' last positions during a two-finger gesture (twist turns, a joint slide tilts). */
     declare lastFingers?: FingerPair | null;
+    /** 3D view: the ships' 3D models (renderer/shipModels3D.ts), shown instead of their images in 3D. */
+    declare shipModels?: ShipModels3D;
     declare lastTouchMove: BoardTouchEvent | null;
     declare framesToRender: number;
     declare renderBurst: number;
@@ -330,6 +333,10 @@ export class webglScene {
         // Draw order from renderOrder, not z (3D view step 1b, renderer/drawOrder.ts). The pass needs
         // the world matrices, so update them here and let renderer.render skip its own update.
         // In 3D the board is pressed flat and drawn without depth testing, in that same order.
+        if (this.shipModels) {
+            const icons = this.phaseDirector.shipIconContainer?.getArray() ?? [];
+            this.shipModels.sync(icons as unknown as ModelledIcon[], Boolean(this.view3D), this.scene, BOARD_Z_SCALE_3D);
+        }
         this.scene.updateMatrixWorld();
         if (this.view3D) assignDrawOrder(this.scene, BOARD_Z_SCALE_3D, true); else assignDrawOrder(this.scene);
         const autoUpdate = this.scene.matrixWorldAutoUpdate;
@@ -366,6 +373,7 @@ export class webglScene {
     setView3D(on: boolean): void {
         if (!this.initialized || Boolean(this.view3D) === on) return;
         if (on && !this.rig3D) this.rig3D = new CameraRig3D(this.width, this.height);
+        if (on && !this.shipModels) this.shipModels = new ShipModels3D(() => this.requestRender(), this.renderer);
         this.view3D = on;
         if (this.rig3D) {
             this.rig3D.setTarget(this.camera.position);

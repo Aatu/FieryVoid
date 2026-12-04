@@ -59,7 +59,8 @@ export function assignDrawOrder(root: Object3D, boardZScale = 1, flatBoard = fal
         if (z === null) return;
         const layer = (object.userData.renderLayer as number | undefined) ?? 0;
         object.renderOrder = layer * LAYER_STEP + z / boardZScale;
-        setBoardDepthTest(object, flatBoard);
+        // 3D ship models (shipModels3D.ts) are solid: they keep their depth test
+        if (!object.userData.solid3D) setBoardDepthTest(object, flatBoard);
     });
 }
 
