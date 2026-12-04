@@ -420,6 +420,9 @@ function scenario(seed: number): ComponentScenario {
     };
 }
 
+/** Seeds whose legacy icon drew the invalid plain firing glow (ts-client-fixes reactSystem). */
+const invalidGlowSeeds = new Set<number>();
+
 function expectSame(seed: number): ComponentRun {
     const s = scenario(seed);
     const expected = runComponent(LegacyWrapped, s);
@@ -428,7 +431,12 @@ function expectSame(seed: number): ComponentRun {
     expect(actual.calls, `seed ${seed}: outgoing calls`).toEqual(expected.calls);
     expect(actual.snapshots.length).toBe(expected.snapshots.length);
     expected.snapshots.forEach((snapshot, i) => {
-        expect(actual.snapshots[i]?.dom, `seed ${seed}: DOM after ${snapshot.label}`).toEqual(snapshot.dom);
+        // ts-client-fixes reactSystem: legacy's plain firing glow repeats the property name inside the value (invalid CSS)
+        // (the TS fix, tested here: the guard below counts the seeds that reach it)
+        const legacyText = JSON.stringify(snapshot.dom ?? null);
+        if (legacyText.includes('box-shadow:box-shadow:')) invalidGlowSeeds.add(seed);
+        const legacyDom = JSON.parse(legacyText.replace(/box-shadow:box-shadow:/g, 'box-shadow:'));
+        expect(actual.snapshots[i]?.dom ?? null, `seed ${seed}: DOM after ${snapshot.label}`).toEqual(legacyDom);
     });
     return expected;
 }
@@ -465,6 +473,7 @@ describe('SystemIcon: rendered icon and what its clicks, hovers, touches and rig
                 errors: runs.flatMap((r) => r.errors).slice(0, 5), nErr: runs.filter((r) => r.errors.length).length }));
         }
         for (const [key, n] of Object.entries(counts)) expect(n, `look ${key}`).toBeGreaterThan(8);
+        expect(invalidGlowSeeds.size, 'seeds where legacy drew the invalid firing glow and TS the valid one').toBeGreaterThan(8);
         const noBar = doms.filter((d) => !d.includes('height:7px') && !d.includes('height: 7px')).length;
         expect(noBar, 'fighter icons without a health bar').toBeGreaterThan(8);
 

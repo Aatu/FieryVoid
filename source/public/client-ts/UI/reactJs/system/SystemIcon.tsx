@@ -263,7 +263,7 @@ const System = styled.div<SystemStyleProps>`
         } else if (props.$firing && props.$intercepting) {
             return '0px 0px 15px #52b352'; // Interception-only glow
         } else if (props.$firing) {
-            return 'box-shadow: 0px 0px 15px #eb5c15';
+            return '0px 0px 15px #eb5c15'; // ts-client-fixes: was 'box-shadow: ...' inside the value (invalid CSS, no glow)
         } else if (props.$orderPending) {
             return '0px 0px 12px #00e5ff'; //pending dock/deploy order glow
         } else {

@@ -289,7 +289,8 @@ function buildWorld(seed: number, kind: Kind, tools: WorldTools): World {
         iniativebonus: R.pick([12, 20]),
         freethrust: R.pick([8, 10]),
         turncost: R.pick([0.33, 0.5, 1]),
-        turndelay: R.pick([0, 0, 1, 2]),
+        // ts-client-fixes reactSystem: no 0 (legacy prints a stray "0" there, TS nothing: fixes.reactSystem.test.ts); null = PHP's unset default
+        turndelay: R.pick([null, null, 1, 2]),
         turndelaycost: R.pick([0.33, 0.5, 1]),
         base: R.chance(0.1),
         smallBase: R.chance(0.3),
