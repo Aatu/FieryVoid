@@ -10,6 +10,8 @@
 import { describe, expect, it } from 'vitest';
 import LegacyApplyDamageMenu from 'legacyReact/system/ApplyDamageMenu';
 import TsApplyDamageMenu from '../../source/public/client-ts/UI/reactJs/system/ApplyDamageMenu';
+import LegacyShipInfo from 'legacyReact/system/ShipInfo';
+import TsShipInfo from '../../source/public/client-ts/UI/reactJs/system/ShipInfo';
 import { click, runComponent, type ComponentScenario, type WorldTools } from './support/reactHarness';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -64,5 +66,62 @@ describe('ApplyDamageMenu: Repair on a destroyed system', () => {
         expect(ts.calls).toEqual(legacy.calls);
         expect(ts.calls).toHaveLength(1);
         expect(JSON.stringify(ts.calls[0])).toContain('"d":1');
+    });
+});
+
+// ── ShipInfo: a flight with turndelay 0 ─────────────────────────────────────────────────────────
+// `ship.flight && isRevealed && ship.turndelay && <Entry>` rendered the 0 itself: a stray "0" in the flight's info (the
+// Circasian fighters set turndelay 0). TS tests it as a boolean. (SystemIcon's plain firing glow, the other ruling of
+// this batch, is tested in reactSystemIcon.compare.test.ts: legacy's 'box-shadow:box-shadow:...' against TS's valid
+// value, with a guard that enough seeds reach it.)
+
+function shipInfoScenario(turndelay: number | null): ComponentScenario {
+    return {
+        label: 'shipInfo',
+        setup: () => {
+            const ship = {
+                id: 1, name: 'Flight', shipClass: 'Jaga', flight: true, userid: 1, shipSizeClass: -1, systems: [],
+                turndelay, turndelaycost: 0.5, offensivebonus: 3, iniativebonus: 90, freethrust: 10,
+                notes: '', enhancementTooltip: '', hitChart: [], criticals: []
+            };
+            const globals = {
+                gamedata: { areMinesPresent: false, isTerrain: () => false, turn: 1, thisplayer: 1 },
+                shipManager: { systems: { getSystemByName: () => null, getFlightArmour: () => '2/2/2' }, criticals: { getSampleCraft: () => null } }
+            };
+            return { props: { ship, hideHitChart: true }, globals };
+        }
+    };
+}
+
+/** The rendered text nodes, in order (styled class hashes differ between the builds). */
+function domText(run: ReturnType<typeof runComponent>): string {
+    const out: string[] = [];
+    const walk = (node: unknown) => {
+        if (typeof node === 'string') out.push(node);
+        else if (Array.isArray(node)) node.forEach(walk);
+        else if (node && typeof node === 'object') walk((node as { children?: unknown }).children);
+    };
+    walk(run.snapshots[0]?.dom);
+    return JSON.stringify(out);
+}
+
+describe('ShipInfo: turndelay 0', () => {
+    it('TS prints nothing for it; raw legacy printed a stray "0"', () => {
+        const ts = runComponent(TsShipInfo, shipInfoScenario(0));
+        const legacy = runComponent(LegacyShipInfo, shipInfoScenario(0));
+        expect(ts.errors).toEqual([]);
+        expect(legacy.errors).toEqual([]);
+        expect(domText(legacy)).toContain('"0"');
+        expect(domText(ts)).not.toContain('"0"');
+        expect(domText(ts)).toEqual(domText(legacy).replace(/,"0"|"0",/, ''));
+    });
+
+    it('a real turn delay still shows, the same in both', () => {
+        for (const delay of [1, 2, null]) {
+            const ts = runComponent(TsShipInfo, shipInfoScenario(delay));
+            const legacy = runComponent(LegacyShipInfo, shipInfoScenario(delay));
+            expect(domText(ts)).toEqual(domText(legacy));
+            expect(domText(ts).includes('Turn Delay')).toBe(delay !== null);
+        }
     });
 });
