@@ -24,18 +24,29 @@
 //   (a wing darkens the hull behind it) and ships shadow each other. One shadow map follows the
 //   camera and covers the view, so its detail keeps pace with the zoom; the board itself (unlit)
 //   takes no shadows.
-import { AmbientLight, Box3, DirectionalLight, Group, Object3D, PCFShadowMap, PMREMGenerator, Vector3 } from 'three';
+import { AmbientLight, Box3, DirectionalLight, Group, MathUtils, Object3D, PCFShadowMap, PMREMGenerator, Vector3 } from 'three';
 import type { Material, Mesh, Scene, WebGLRenderer } from 'three';
 
 /** Share of the image's width the model's length takes (the ship images fill nearly all of theirs). */
 export const FIT_TO_IMAGE = 0.95;
-/** The sun: white, strong, from the board's upper left and fairly low (board x, y, z; z is up). */
-export const SUN_INTENSITY = 8;
-export const SUN_DIRECTION: readonly [number, number, number] = [-1, 0.6, 0.7];
+/** The sun: strong, from the board's upper left and fairly low (board x, y, z; z is up). */
+export const SUN_COLOR = 0xfff0dd
+export const SUN_INTENSITY = 4;
+export const SUN_DIRECTION: readonly [number, number, number] = [-1, 0.6, 0.5];
 /** The light everything gets regardless of the sun: just enough that the shadow side is not black. */
-export const AMBIENT_INTENSITY = 0.05;
+export const AMBIENT_COLOR = 0x8899ff;
+export const AMBIENT_INTENSITY = 0.5;
 /** The reflection the metal shows (a neutral room, dimmed): what gives the shadow side its edges. */
 export const ENVIRONMENT_INTENSITY = 0.12;
+
+/**
+ * The rim light: a cool light from behind the ships as the camera sees them, so the edges turned away
+ * from the camera catch it and the silhouette stands out against space. It follows the camera round;
+ * RIM_ELEVATION is its height above the board in degrees (low = a thin outline, high = lit tops).
+ */
+export const RIM_COLOR = 0x88aaff;
+export const RIM_INTENSITY = 5;
+export const RIM_ELEVATION = 3;
 
 /** Shadow map size in texels (square). Larger = sharper shadows, more GPU memory and fill. */
 export const SHADOW_MAP_SIZE = 2048;
@@ -45,11 +56,15 @@ export const SHADOW_VIEW_SCALE = 0.75;
 export const SHADOW_BIAS = -0.0005;
 export const SHADOW_NORMAL_BIAS = 0.4;
 
-/** Where the shadow map is centred (board point, game units) and its half-width in game units. */
+/**
+ * The view, which the lights are fitted to: where the shadow map is centred (board point, game units),
+ * its half-width in game units, and the camera's yaw (degrees, CameraRig3D) for the rim light.
+ */
 export interface ShadowFocus {
     x: number;
     y: number;
     radius: number;
+    yaw?: number;
 }
 
 /** The shadow map's half-width for a view of width x height pixels at zoom game units per pixel. */
@@ -118,6 +133,7 @@ export class ShipModels3D {
     private readonly loaded = new Map<string, Object3D | null>();
     private lit = false;
     private sun: DirectionalLight | null = null;
+    private rim: DirectionalLight | null = null;
 
     /**
      * onLoaded: called when a model has arrived (the board should repaint).
@@ -160,6 +176,7 @@ export class ShipModels3D {
         }
         // after the loop: the first model to arrive is what adds the sun
         if (this.sun) this.aimSun(this.sun, boardZScale, focus);
+        if (this.rim) this.aimRim(this.rim, boardZScale, focus);
     }
 
     /**
@@ -167,6 +184,20 @@ export class ShipModels3D {
      * The sun is in the scene, so the board's pressed z would flatten its height too: z is divided
      * by boardZScale. Without a focus (no 3D camera yet) it shines on the board's origin.
      */
+    /**
+     * Places the rim light beyond the focus as the camera looks (the camera sits on the other side,
+     * CameraRig3D), RIM_ELEVATION above the board, so it shines back toward the camera.
+     */
+    private aimRim(rim: DirectionalLight, boardZScale: number, focus?: ShadowFocus): void {
+        const at = focus ?? { x: 0, y: 0, radius: 1000 };
+        const yaw = MathUtils.degToRad(at.yaw ?? 0);
+        const elevation = MathUtils.degToRad(RIM_ELEVATION);
+        // the camera looks along Rz(yaw) (0, 1) across the board
+        const away = { x: -Math.sin(yaw) * Math.cos(elevation), y: Math.cos(yaw) * Math.cos(elevation) };
+        rim.target.position.set(at.x, at.y, 0);
+        rim.position.set(at.x + away.x * 1000, at.y + away.y * 1000, Math.sin(elevation) * 1000 / boardZScale);
+    }
+
     private aimSun(sun: DirectionalLight, boardZScale: number, focus?: ShadowFocus): void {
         const at = focus ?? { x: 0, y: 0, radius: 1000 };
         const direction = new Vector3(...SUN_DIRECTION).normalize();
@@ -202,7 +233,7 @@ export class ShipModels3D {
     private light(scene: Scene): void {
         if (this.lit) return;
         this.lit = true;
-        const sun = new DirectionalLight(0xffffff, SUN_INTENSITY);
+        const sun = new DirectionalLight(SUN_COLOR, SUN_INTENSITY);
         sun.name = 'sun';
         sun.castShadow = true;
         sun.shadow.mapSize.set(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
@@ -212,9 +243,14 @@ export class ShipModels3D {
         sun.target = new Object3D();
         sun.target.name = 'sunTarget';
         this.sun = sun; // aimSun() places both, each sync
-        const ambient = new AmbientLight(0xffffff, AMBIENT_INTENSITY);
+        const ambient = new AmbientLight(AMBIENT_COLOR, AMBIENT_INTENSITY);
         ambient.name = 'ambient';
-        scene.add(ambient, sun, sun.target);
+        const rim = new DirectionalLight(RIM_COLOR, RIM_INTENSITY);
+        rim.name = 'rim';
+        rim.target = new Object3D();
+        rim.target.name = 'rimTarget';
+        this.rim = rim; // aimRim() places both, each sync
+        scene.add(ambient, sun, sun.target, rim, rim.target);
         if (this.renderer) {
             this.renderer.shadowMap.enabled = true;
             this.renderer.shadowMap.type = PCFShadowMap; // hard-edged, filtered: a harsh sun

@@ -5,7 +5,7 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { Box3, BoxGeometry, DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Scene, Vector3 } from 'three';
-import { AMBIENT_INTENSITY, DEFAULT_MODEL_HEIGHT, FIT_TO_IMAGE, SHADOW_MAP_SIZE, SUN_DIRECTION, SUN_INTENSITY, shadowRadius, ShipModels3D, fitModel, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
+import { AMBIENT_INTENSITY, DEFAULT_MODEL_HEIGHT, RIM_ELEVATION, FIT_TO_IMAGE, SHADOW_MAP_SIZE, SUN_DIRECTION, SUN_INTENSITY, shadowRadius, ShipModels3D, fitModel, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
 import { assignDrawOrder } from '../../source/public/client-ts/renderer/drawOrder';
 
 /** A stand-in model shaped like the Primus file: Z-up, long along y (nose at +y), off-centre. */
@@ -134,7 +134,7 @@ describe('ShipModels3D.sync', () => {
         expect(holder.getWorldPosition(new Vector3()).z).toBeCloseTo(40);
     });
 
-    it('lights the models with one strong sun and a faint fill, the sun\'s height kept on the pressed board', async () => {
+    it('lights the models with the sun and a fill, the sun\'s height kept on the pressed board', async () => {
         const models = new ShipModels3D(() => { }, null, async () => testModel());
         const scene = new Scene();
         const ship = icon('a.glb');
@@ -145,7 +145,6 @@ describe('ShipModels3D.sync', () => {
         const ambient = scene.getObjectByName('ambient') as Object3D & { intensity: number };
         expect(sun.intensity).toBe(SUN_INTENSITY);
         expect(ambient.intensity).toBe(AMBIENT_INTENSITY);
-        expect(ambient.intensity).toBeLessThan(sun.intensity / 50);
         scene.scale.z = 1e-3;
         scene.updateMatrixWorld(true);
         const direction = sun.getWorldPosition(new Vector3()).normalize();
@@ -175,6 +174,28 @@ describe('ShipModels3D.sync', () => {
         const expected = new Vector3(...SUN_DIRECTION).normalize();
         expect(toSun.clone().normalize().distanceTo(expected)).toBeLessThan(1e-9);
         expect(toSun.length()).toBeLessThan(camera.far);
+    });
+
+    it('keeps the rim light behind the ships as the camera sees them, whichever way it turns', async () => {
+        const models = new ShipModels3D(() => { }, null, async () => testModel());
+        const scene = new Scene();
+        const ship = icon('a.glb');
+        for (const yaw of [0, 90, 210]) {
+            const focus = { x: 100, y: 50, radius: 500, yaw };
+            models.sync([ship], true, scene, 1e-3, focus);
+            await flush();
+            models.sync([ship], true, scene, 1e-3, focus);
+            const rim = scene.getObjectByName('rim') as DirectionalLight;
+            scene.scale.z = 1e-3;
+            scene.updateMatrixWorld(true);
+            const toRim = rim.getWorldPosition(new Vector3()).sub(rim.target.getWorldPosition(new Vector3())).normalize();
+            // the camera sits at Rz(yaw) (0, -1) from the target (CameraRig3D): the rim light is on the other side
+            const rad = yaw * Math.PI / 180;
+            const towardCamera = new Vector3(Math.sin(rad), -Math.cos(rad), 0);
+            expect(toRim.dot(towardCamera)).toBeCloseTo(-Math.cos(RIM_ELEVATION * Math.PI / 180));
+            expect(Math.asin(toRim.z) * 180 / Math.PI).toBeCloseTo(RIM_ELEVATION);
+            expect(rim.target.getWorldPosition(new Vector3()).toArray()).toEqual([100, 50, 0]);
+        }
     });
 
     it('keeps the image when the model fails to load', async () => {

@@ -336,7 +336,7 @@ export class webglScene {
         if (this.shipModels) {
             const icons = this.phaseDirector.shipIconContainer?.getArray() ?? [];
             const rig = this.rig3D;
-            const focus = rig ? { ...rig.target, radius: shadowRadius(rig.zoom, this.width, this.height) } : undefined;
+            const focus = rig ? { ...rig.target, radius: shadowRadius(rig.zoom, this.width, this.height), yaw: rig.yaw } : undefined;
             this.shipModels.sync(icons as unknown as ModelledIcon[], Boolean(this.view3D), this.scene, BOARD_Z_SCALE_3D, focus);
         }
         this.scene.updateMatrixWorld();
