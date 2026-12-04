@@ -1,2 +1,2 @@
-import{n as e,r as t,t as n}from"./chunks/publish-BKvwbNw3.js";n(Object.keys(e.lobby)),t(`lobby`),console.info(`[FieryVoid] TypeScript client loaded (lobby)`);
+import{n as e,r as t,t as n}from"./chunks/publish-Bu9H3bkR.js";n(Object.keys(e.lobby)),t(`lobby`),console.info(`[FieryVoid] TypeScript client loaded (lobby)`);
 //# sourceMappingURL=lobby.js.map

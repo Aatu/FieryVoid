@@ -193,6 +193,9 @@ function runTs(state: Any, steps: (W: LegacyWorld, env: Env) => void, extra?: Pa
     return env;
 }
 
+/** webglScene methods the TS adds for the 3D view (step 2a, tests/client/cameraRig3D.test.ts). */
+const TS_ONLY_METHODS = ['setView3D', 'cameraChanged'];
+
 /** TS-only calls dropped from the TS log (see the header). */
 const TS_ONLY = ['CC.setCamera', 'updateMatrixWorld', 'traverseVisible', 'matrixWorldAutoUpdate'];
 
@@ -224,15 +227,24 @@ beforeAll(() => {
 });
 
 describe('loading', () => {
+    it('the TS webglScene has the 3D view methods left out of the shape comparison', () => {
+        const ts = runTs({ gamedata: {} }, (W, env) => {
+            for (const k of TS_ONLY_METHODS) env.log.push([k, typeof W.webglScene[k]]);
+        });
+        expect(ts.log).toEqual(TS_ONLY_METHODS.map((k) => [k, 'function']));
+    });
+
     it('defines the same globals with the same shapes', () => {
         const shape = (W: LegacyWorld, env: Env) => {
             for (const name of ['webglHexGridRenderer', 'canvasHexGridRenderer', 'phaseDirector', 'ShipWindowManager', 'animation']) {
                 const C = W[name];
                 env.log.push([name, typeof C, C.name, C.length, Object.keys(C), forInKeys(C.prototype), Object.getOwnPropertyNames(C.prototype)]);
             }
+            // webglScene's 3D view methods (step 2a) are TS-only; checked to exist, then left out.
+            const keys = (name: string) => forInKeys(W[name]).filter((k: string) => name !== 'webglScene' || !TS_ONLY_METHODS.includes(k));
             for (const name of ['webglScene', 'webglSrcolling', 'webglZooming']) {
-                env.log.push([name, plain(W[name]), forInKeys(W[name]), W[name].constructor.name]);
-                for (const key of forInKeys(W[name])) {
+                env.log.push([name, plain(W[name]), keys(name), W[name].constructor.name]);
+                for (const key of keys(name)) {
                     if (typeof W[name][key] === 'function') env.log.push([name, key, W[name][key].length]);
                 }
             }

@@ -4,6 +4,7 @@
 // also installed the window.uiEvents handler after its IIFE: see installWebglSceneUiEventHandler.
 // THREE, jQuery, Settings, StarField and mathlib are read from window at call time.
 import { assignDrawOrder } from './drawOrder';
+import { CameraRig3D } from './cameraRig3D';
 import { legacyPrototype } from '../legacyCompat';
 import type { Point } from '../types/geometry';
 import type { GameData } from '../types/gamedata';
@@ -73,6 +74,12 @@ interface ModifierOverride {
 const ZOOM_MAX = 7;
 const ZOOM_MIN = 0.1;
 
+/** 3D view (step 2a): the board's z is pressed to this scale, so z only orders (renderer/drawOrder.ts). */
+const BOARD_Z_SCALE_3D = 1e-3;
+/** 3D camera keys (keyCode, no modifiers): V toggles 2D/3D, arrows rotate and tilt. */
+const KEY_TOGGLE_3D = 86;
+const ROTATE_KEYS: Record<number, [number, number]> = { 37: [-15, 0], 39: [15, 0], 38: [0, -5], 40: [0, 5] };
+
 export class webglScene {
     declare scene: Scene;
     declare camera: OrthographicCamera & { setPosition?: Vector3 }; // TYPE-ODDITY: init sets setPosition, which nothing reads (the camera stays at z 0)
@@ -93,6 +100,12 @@ export class webglScene {
     declare draggingDistanceTreshold: number;
     declare distanceDragged: number;
     declare lastPinchDistance: number | null;
+    // 3D view (step 2a). Not set in the constructor - they appear on the first toggle - so the
+    // instance keeps legacy's shape until then (renderercore.compare.test.ts).
+    /** True while the 3D view is on. */
+    declare view3D?: boolean;
+    /** The 3D camera; its target follows this.camera.position, its zoom this.zoom. */
+    declare rig3D?: CameraRig3D;
     declare lastTouchMove: BoardTouchEvent | null;
     declare framesToRender: number;
     declare renderBurst: number;
@@ -231,6 +244,7 @@ export class webglScene {
 
         this.camera.position.x -= position.x * this.zoom * this.zoom;
         this.camera.position.y += position.y * this.zoom * this.zoom;
+        this.rig3D?.setTarget(this.camera.position);
 
         this.coordinateConverter.onCameraMoved(this.camera.position);
         this.phaseDirector.relayEvent('ScrollEvent', this.camera.position);
@@ -244,6 +258,7 @@ export class webglScene {
 
         this.camera.position.x = position.x;
         this.camera.position.y = position.y;
+        this.rig3D?.setTarget(this.camera.position);
 
         this.coordinateConverter.onCameraMoved(this.camera.position);
         this.phaseDirector.relayEvent('ScrollEvent', this.camera.position);
@@ -263,6 +278,7 @@ export class webglScene {
         this.camera.bottom = this.zoom * this.height / -2;
 
         this.camera.updateProjectionMatrix();
+        this.rig3D?.setZoom(this.zoom);
 
         this.coordinateConverter.onZoom(this.zoom);
         this.hexGridRenderer.onZoom(this.zoom);
@@ -306,11 +322,12 @@ export class webglScene {
         this.phaseDirector.render(this.scene, this.coordinateConverter, this.zoom);
         // Draw order from renderOrder, not z (3D view step 1b, renderer/drawOrder.ts). The pass needs
         // the world matrices, so update them here and let renderer.render skip its own update.
+        // In 3D the board is pressed flat and drawn without depth testing, in that same order.
         this.scene.updateMatrixWorld();
-        assignDrawOrder(this.scene);
+        if (this.view3D) assignDrawOrder(this.scene, BOARD_Z_SCALE_3D, true); else assignDrawOrder(this.scene);
         const autoUpdate = this.scene.matrixWorldAutoUpdate;
         this.scene.matrixWorldAutoUpdate = false;
-        this.renderer.render(this.scene, this.camera);
+        this.renderer.render(this.scene, this.view3D && this.rig3D ? this.rig3D.camera : this.camera);
         this.scene.matrixWorldAutoUpdate = autoUpdate;
         animateZoom.call(this);
         this.starField.render();
@@ -336,6 +353,26 @@ export class webglScene {
         jQuery(window).on("keyup", this.keyUp.bind(this) as unknown as JqHandler);
 
         return this;
+    }
+
+    /** Switches between the 2D view and the 3D view (step 2a). The 3D camera starts tilted, north up. */
+    setView3D(on: boolean): void {
+        if (!this.initialized || Boolean(this.view3D) === on) return;
+        if (on && !this.rig3D) this.rig3D = new CameraRig3D(this.width, this.height);
+        this.view3D = on;
+        if (this.rig3D) {
+            this.rig3D.setTarget(this.camera.position);
+            this.rig3D.setZoom(this.zoom);
+        }
+        this.scene.scale.z = on ? BOARD_Z_SCALE_3D : 1;
+        this.coordinateConverter.setCamera(on ? this.rig3D!.camera : this.camera);
+        this.cameraChanged();
+    }
+
+    /** After the 3D camera turned or tilted: DOM overlays re-anchor to the board, the scene repaints. */
+    cameraChanged(): void {
+        this.phaseDirector.relayEvent('ScrollEvent', this.camera.position);
+        this.requestRender();
     }
 
     touchstart(event: BoardTouchEvent): void {
@@ -438,11 +475,13 @@ export class webglScene {
         this.zoomCamera(this.zoom);
 
         this.renderer.setSize(window.innerWidth, window.innerHeight);
+        this.rig3D?.resize(this.width, this.height);
         this.coordinateConverter.onResize(window.innerWidth, window.innerHeight);
         if (this.starField) this.starField.cleanUp();
     }
 
     keyDown(event: BoardKeyEvent): void {
+        if (handleCameraKey(this, event)) return;
         const action = window.Settings.matchEvent(event);
         // Spacebar's defaults (page scroll, "clicking" the focused button) would
         // fight the replay play/pause toggle — suppress them, but never while the
@@ -478,6 +517,18 @@ export class webglScene {
 
         this.draggingStartPosition = getPositionObject(pos, gamePos);
         this.lastDraggingPosition = getPositionObject(pos, gamePos);
+
+        if (this.view3D && this.rig3D && event.button === 2) {
+            // 3D: right-drag turns (sideways) and tilts (up/down) the view; a plain right click still clicks.
+            const rig = this.rig3D;
+            this.dragging = (drag) => {
+                if (drag.release || !drag.delta) return;
+                rig.rotate(-drag.delta.view.x * 0.4);
+                rig.tiltBy(-drag.delta.view.y * 0.3);
+                this.cameraChanged();
+            };
+            return;
+        }
 
         const self = this;
         const payload: DragPayload = {
@@ -595,7 +646,7 @@ export class webglScene {
 
 legacyPrototype(webglScene, [
     'init', 'receiveGamedata', 'customEvent', 'moveCamera', 'moveCameraTo', 'zoomCamera', 'requestRender', 'render',
-    'initEventListeners', 'touchstart', 'touchmove', 'touchend', 'onWindowResize', 'keyDown', 'keyUp', 'mouseDown',
+    'initEventListeners', 'setView3D', 'cameraChanged', 'touchstart', 'touchmove', 'touchend', 'onWindowResize', 'keyDown', 'keyUp', 'mouseDown',
     'mouseUp', 'mouseOut', 'mouseOver', 'mouseMove', 'doMouseMove', 'drag', 'click', 'fireEvent'
 ]);
 
@@ -654,12 +705,39 @@ function scroll(this: webglScene, payload: DragPayload): void {
 
     if (payload.release) return;
 
+    if (this.view3D && payload.start && payload.current) {
+        // 3D: keep the board point grabbed at the start of the drag under the cursor. current.game is
+        // where the cursor is now on the board, through the camera as it is before this move.
+        this.moveCameraTo({
+            x: this.camera.position.x + payload.start.game.x - payload.current.game.x,
+            y: this.camera.position.y + payload.start.game.y - payload.current.game.y
+        });
+        return;
+    }
+
     const position = {
         x: (payload.delta as PositionObject).game.x, // a move: drag always sets delta
         y: (payload.delta as PositionObject).game.y
     };
 
     this.moveCamera(position);
+}
+
+/** The 3D view's keys (see KEY_TOGGLE_3D / ROTATE_KEYS). True if the key was the camera's. */
+function handleCameraKey(scene: webglScene, event: BoardKeyEvent): boolean {
+    if (event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(event.target)) return false;
+    if (event.keyCode === KEY_TOGGLE_3D) {
+        event.preventDefault();
+        scene.setView3D(!scene.view3D);
+        return true;
+    }
+    const turn = event.keyCode === undefined ? undefined : ROTATE_KEYS[event.keyCode];
+    if (!turn || !scene.view3D || !scene.rig3D) return false;
+    event.preventDefault();
+    scene.rig3D.rotate(turn[0]);
+    scene.rig3D.tiltBy(turn[1]);
+    scene.cameraChanged();
+    return true;
 }
 
 function animateZoom(this: webglScene): void {
