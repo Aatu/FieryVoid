@@ -343,6 +343,8 @@ export class webglScene {
         if (this.view3D) assignDrawOrder(this.scene, BOARD_Z_SCALE_3D, true); else assignDrawOrder(this.scene);
         const autoUpdate = this.scene.matrixWorldAutoUpdate;
         this.scene.matrixWorldAutoUpdate = false;
+        // 3D: the ship models' cavity pre-pass (ridges and grooves, renderer/modelCavity.ts)
+        if (this.view3D && this.rig3D && this.shipModels) this.shipModels.renderCavity(this.renderer, this.scene, this.rig3D.camera);
         this.renderer.render(this.scene, this.view3D && this.rig3D ? this.rig3D.camera : this.camera);
         this.scene.matrixWorldAutoUpdate = autoUpdate;
         animateZoom.call(this);

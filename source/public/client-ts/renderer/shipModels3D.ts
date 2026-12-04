@@ -25,8 +25,9 @@
 //   camera and covers the view, so its detail keeps pace with the zoom; the board itself (unlit)
 //   takes no shadows.
 import { AmbientLight, Box3, DirectionalLight, Group, MathUtils, Object3D, PCFShadowMap, PMREMGenerator, Vector3 } from 'three';
-import type { Material, Mesh, Scene, WebGLRenderer } from 'three';
+import type { Material, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { sampleBackgroundTint } from './backgroundTint';
+import { CAVITY_LAYER, ModelCavity, patchCavity } from './modelCavity';
 import { isMapBackgroundOff } from './terrain/StarField';
 
 /** Share of the image's width the model's length takes (the ship images fill nearly all of theirs). */
@@ -49,7 +50,7 @@ export const ENVIRONMENT_INTENSITY = 0.12;
  * the picture is too dark, missing or switched off.
  */
 export const RIM_COLOR = 0x88aaff;
-export const RIM_INTENSITY = 5;
+export const RIM_INTENSITY = 2;
 export const RIM_ELEVATION = 3;
 
 /** Shadow map size in texels (square). Larger = sharper shadows, more GPU memory and fill. */
@@ -119,12 +120,16 @@ export function fitModel(model: Object3D, imageWidth: number, modelScale = DEFAU
         object.userData.solid3D = true;
         object.castShadow = true;
         object.receiveShadow = true;
+        object.layers.enable(CAVITY_LAYER); // the cavity pre-pass draws the models alone (modelCavity.ts)
         // three draws every opaque object before any transparent one, whatever the renderOrder, and
         // the board (hex grid included) is transparent and drawn without a depth test: an opaque
         // model would be painted over by it. Fully opaque, but in the transparent pass, it is
         // drawn in renderOrder, after the board.
         const material = (object as Mesh).material as Material | Material[] | undefined;
-        for (const m of Array.isArray(material) ? material : material ? [material] : []) m.transparent = true;
+        for (const m of Array.isArray(material) ? material : material ? [material] : []) {
+            m.transparent = true;
+            patchCavity(m); // ridges brightened, grooves darkened
+        }
     });
     return holder;
 }
@@ -138,6 +143,7 @@ export class ShipModels3D {
     private lit = false;
     private sun: DirectionalLight | null = null;
     private rim: DirectionalLight | null = null;
+    private cavity: ModelCavity | null = null;
     /** The map picture's colour for the rim light; null until sampled, or if it is too dark. */
     private backgroundTint: number | null = null;
 
@@ -220,6 +226,15 @@ export class ShipModels3D {
         camera.near = 1;
         camera.far = distance * 2;
         camera.updateProjectionMatrix();
+    }
+
+    /**
+     * The cavity pre-pass (modelCavity.ts): call just before rendering a 3D frame, after sync().
+     * Nothing to do until a model is on the board.
+     */
+    renderCavity(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera): void {
+        if (!this.lit) return;
+        (this.cavity ??= new ModelCavity()).render(renderer, scene, camera);
     }
 
     /** The loaded model for path, or null while it loads (or if it failed); starts the load. */

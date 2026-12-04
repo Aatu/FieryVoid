@@ -1,0 +1,139 @@
+/**
+ * 3d-renderer: cavity shading of the ship models (renderer/modelCavity.ts). A pre-pass draws only the
+ * models (CAVITY_LAYER) into a texture of view normals and distances; the models' own materials are
+ * patched to read it and brighten ridges, darken grooves. The pre-pass must leave the renderer, scene
+ * and camera as it found them, or the real frame would draw wrong.
+ */
+import { describe, expect, it } from 'vitest';
+import { BoxGeometry, Color, Group, Layers, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, Texture } from 'three';
+import type { WebGLRenderer } from 'three';
+import { CAVITY_LAYER, CAVITY_RADIUS, ModelCavity, cavityUniforms, patchCavity } from '../../source/public/client-ts/renderer/modelCavity';
+import { fitModel } from '../../source/public/client-ts/renderer/shipModels3D';
+
+const FRAGMENT = 'uniform float x;\nvoid main() {\n\tvec3 outgoingLight = vec3(1.0);\n\t#include <opaque_fragment>\n}';
+
+function compile(material: MeshStandardMaterial) {
+    const shader = { uniforms: {} as Record<string, unknown>, fragmentShader: FRAGMENT, vertexShader: '' };
+    material.onBeforeCompile(shader as never, null as never);
+    return shader;
+}
+
+describe('patchCavity', () => {
+    it('adds the shared uniforms, the declarations before main and the shading before the output', () => {
+        const material = new MeshStandardMaterial();
+        patchCavity(material);
+        const shader = compile(material);
+        for (const [name, uniform] of Object.entries(cavityUniforms)) expect(shader.uniforms[name]).toBe(uniform);
+        const source = shader.fragmentShader;
+        expect(source.indexOf('float cavityCurvature()')).toBeGreaterThan(-1);
+        expect(source.indexOf('float cavityCurvature()')).toBeLessThan(source.indexOf('void main() {'));
+        expect(source.indexOf('cavityCurvature();')).toBeGreaterThan(source.indexOf('vec3 outgoingLight'));
+        expect(source.indexOf('cavityCurvature();')).toBeLessThan(source.indexOf('#include <opaque_fragment>'));
+        expect(material.customProgramCacheKey()).toBe('fieryvoid-cavity');
+    });
+
+    it('patches a material once (clones of a model share their materials)', () => {
+        const material = new MeshStandardMaterial();
+        patchCavity(material);
+        const first = material.onBeforeCompile;
+        patchCavity(material);
+        expect(material.onBeforeCompile).toBe(first);
+        expect(compile(material).fragmentShader.split('float cavityCurvature()').length).toBe(2);
+    });
+
+    it('is given to every model mesh by fitModel, which puts it on CAVITY_LAYER too', () => {
+        const model = new Group();
+        model.add(new Mesh(new BoxGeometry(10, 80, 8), new MeshStandardMaterial()));
+        const meshes = fitModel(model, 100).getObjectsByProperty('isMesh', true) as Mesh[];
+        const cavity = new Layers();
+        cavity.set(CAVITY_LAYER);
+        for (const mesh of meshes) {
+            expect((mesh.material as MeshStandardMaterial).userData.cavity).toBe(true);
+            expect(mesh.layers.test(cavity)).toBe(true);
+            expect(mesh.layers.isEnabled(0)).toBe(true);
+        }
+    });
+});
+
+/** Records what the pre-pass draws with, and keeps the state it must put back. */
+function fakeRenderer(width: number, height: number, pixelRatio: number) {
+    const state = { clearColor: new Color(0x123456), clearAlpha: 0.7, target: 'screen' as unknown };
+    const seen: Record<string, unknown> = {};
+    const renderer = {
+        shadowMap: { autoUpdate: true },
+        getDrawingBufferSize: (v: { set(x: number, y: number): unknown }) => v.set(width, height),
+        getPixelRatio: () => pixelRatio,
+        getClearAlpha: () => state.clearAlpha,
+        getClearColor: (c: Color) => c.copy(state.clearColor),
+        setClearColor: (c: Color | number, a: number) => { state.clearColor = new Color(c); state.clearAlpha = a; },
+        getRenderTarget: () => state.target,
+        setRenderTarget: (t: unknown) => { state.target = t; },
+        clear: () => { seen.clearAlpha = state.clearAlpha; },
+        render: (scene: Scene, camera: PerspectiveCamera) => {
+            seen.target = state.target;
+            seen.override = scene.overrideMaterial;
+            seen.environment = scene.environment;
+            seen.mask = camera.layers.mask;
+            seen.shadows = renderer.shadowMap.autoUpdate;
+        },
+    };
+    return { renderer, state, seen };
+}
+
+describe('ModelCavity.render', () => {
+    it('draws only CAVITY_LAYER, with its own material, no environment or shadow update, into its target', () => {
+        const { renderer, seen } = fakeRenderer(800, 600, 1);
+        const scene = new Scene();
+        scene.environment = new Texture();
+        const camera = new PerspectiveCamera(50, 800 / 600);
+        new ModelCavity().render(renderer as unknown as WebGLRenderer, scene, camera);
+        expect(seen.mask).toBe(1 << CAVITY_LAYER);
+        expect(seen.override).not.toBeNull();
+        expect(seen.environment).toBeNull();
+        expect(seen.shadows).toBe(false);
+        expect(seen.clearAlpha).toBe(0); // alpha 0 = no model there
+        expect(seen.target).not.toBe('screen');
+    });
+
+    it('puts back the camera layers, the scene and the renderer state', () => {
+        const { renderer, state } = fakeRenderer(800, 600, 1);
+        const scene = new Scene();
+        const environment = new Texture();
+        scene.environment = environment;
+        const camera = new PerspectiveCamera(50, 800 / 600);
+        camera.layers.enable(3);
+        const mask = camera.layers.mask;
+        new ModelCavity().render(renderer as unknown as WebGLRenderer, scene, camera);
+        expect(camera.layers.mask).toBe(mask);
+        expect(scene.overrideMaterial).toBeNull();
+        expect(scene.environment).toBe(environment);
+        expect(renderer.shadowMap.autoUpdate).toBe(true);
+        expect(state.target).toBe('screen');
+        expect(state.clearColor.getHex()).toBe(0x123456);
+        expect(state.clearAlpha).toBe(0.7);
+    });
+
+    it('turns the shading on, with the texture, its texel size and the radius in device pixels', () => {
+        const { renderer } = fakeRenderer(1000, 500, 2);
+        const camera = new PerspectiveCamera(60, 2);
+        const cavity = new ModelCavity();
+        cavity.render(renderer as unknown as WebGLRenderer, new Scene(), camera);
+        expect(cavityUniforms.cavityOn.value).toBe(1);
+        expect(cavityUniforms.cavityMap.value).toBeInstanceOf(Texture);
+        expect(cavityUniforms.cavityTexel.value.toArray()).toEqual([1 / 1000, 1 / 500]);
+        expect(cavityUniforms.cavityRadius.value).toBe(CAVITY_RADIUS * 2);
+        expect(cavityUniforms.cavityPixelAngle.value).toBeCloseTo(2 * Math.tan(Math.PI / 6) / 500);
+    });
+
+    it('follows a resized canvas', () => {
+        const cavity = new ModelCavity();
+        const camera = new PerspectiveCamera(60, 2);
+        cavity.render(fakeRenderer(1000, 500, 1).renderer as unknown as WebGLRenderer, new Scene(), camera);
+        const texture = cavityUniforms.cavityMap.value as Texture;
+        cavity.render(fakeRenderer(640, 480, 1).renderer as unknown as WebGLRenderer, new Scene(), camera);
+        expect(cavityUniforms.cavityMap.value).toBe(texture);
+        const image = texture.image as { width: number; height: number };
+        expect([image.width, image.height]).toEqual([640, 480]);
+        expect(cavityUniforms.cavityTexel.value.toArray()).toEqual([1 / 640, 1 / 480]);
+    });
+});
