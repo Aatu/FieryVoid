@@ -11,7 +11,7 @@ import {
 import { CameraRig3D } from '../../source/public/client-ts/renderer/cameraRig3D';
 import { FACTION_GROUP_ORDER, factionPickerEntry } from '../../source/public/client-ts/gamelobby';
 import {
-    boardPointAt, groupFactions, hexGridPositions, shipRows, shipsFromReply, type EditorShip
+    boardPointAt, groupFactions, hexGridPositions, lobbyShipWindow, shipRows, shipsFromReply, type EditorShip, type LobbyShipWindowHost
 } from '../../source/public/client-ts/editor/shipEditor';
 import { ModelCavity } from '../../source/public/client-ts/renderer/modelCavity';
 import type { WebGLRenderer } from 'three';
@@ -132,5 +132,45 @@ describe('ship editor view', () => {
         target.addEventListener('dispose', () => { disposed = true; });
         cavity.dispose();
         expect(disposed).toBe(true);
+    });
+});
+
+describe('ship editor: the lobby\'s ship window', () => {
+    function host() {
+        const calls: string[] = [];
+        const gamedata: LobbyShipWindowHost = {
+            gamephase: 0,
+            allShips: null,
+            setShipsFromFaction(faction, ships) {
+                calls.push(`build ${faction} ${(ships as EditorShip[]).length}`);
+                (this.allShips as Record<string, unknown>)[faction] = ships;
+            },
+            onShipContextMenu(phpclass, faction, id, fleetList) { calls.push(`open ${phpclass} ${faction} ${id} ${fleetList}`); }
+        };
+        const manager = { closeAll: () => calls.push('closeAll') };
+        return { gamedata, manager, calls };
+    }
+    const ships: EditorShip[] = [{ phpclass: 'Primus', shipClass: 'Primus Battlecruiser' }, { phpclass: 'Altarian', shipClass: 'Altarian Destroyer' }];
+
+    it('builds the faction once, closes the open window, then opens the ship as the Store\'s details button does', () => {
+        const { gamedata, manager, calls } = host();
+        expect(lobbyShipWindow(gamedata, manager, 'Centauri Republic', ships, 'Primus')).toBe(true);
+        expect(lobbyShipWindow(gamedata, manager, 'Centauri Republic', ships, 'Altarian')).toBe(true);
+        expect(calls).toEqual([
+            'build Centauri Republic 2', 'closeAll', 'open Primus Centauri Republic undefined false',
+            'closeAll', 'open Altarian Centauri Republic undefined false'
+        ]);
+    });
+
+    it('is read-only as in the lobby (gamephase -2)', () => {
+        const { gamedata, manager } = host();
+        lobbyShipWindow(gamedata, manager, 'Narn Regime', ships, 'Primus');
+        expect(gamedata.gamephase).toBe(-2);
+    });
+
+    it('does nothing without the lobby\'s client on the page', () => {
+        const { gamedata, manager } = host();
+        expect(lobbyShipWindow(undefined, manager, 'X', ships, 'Primus')).toBe(false);
+        expect(lobbyShipWindow(gamedata, undefined, 'X', ships, 'Primus')).toBe(false);
     });
 });

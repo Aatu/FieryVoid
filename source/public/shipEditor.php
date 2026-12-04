@@ -28,6 +28,17 @@ $maps = array_values($maps);
     <link href="<?php echo AssetLoader::getAssetUrl('styles/base.css'); ?>" rel="stylesheet" type="text/css">
     <link href="<?php echo AssetLoader::getAssetUrl('styles/gameLobby.css'); ?>" rel="stylesheet" type="text/css">
     <link href="<?php echo AssetLoader::getAssetUrl('styles/shipEditor.css'); ?>" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- The lobby's client, for the ship window (the Store's "details" window): the same scripts in the
+         same order as gamelobby.php with the TS client - jQuery and jQuery UI synchronous, the lobby's
+         stand-ins (lobbyStubs.js), then the TS lobby entry, whose DOM-ready bootstrap makes
+         window.shipWindowManagerReact. No lobby game is loaded: the editor gives gamedata its ships. -->
+    <script src="<?php echo AssetLoader::getAssetUrl('client/lib/jquery-4.0.0.min.js'); ?>"></script>
+    <script>window.assetVersion = "<?php echo AssetLoader::getDeployVersion(); ?>";</script>
+    <script defer src="<?php echo AssetLoader::getAssetUrl('client/assetManager.js'); ?>"></script>
+    <script src="<?php echo AssetLoader::getAssetUrl('client/lib/jquery-ui-1.14.2.min.js'); ?>"></script>
+    <script type="module" src="<?php echo AssetLoader::getAssetUrl('client-ts/dist/lobby.js'); ?>"></script>
+    <script src="<?php echo AssetLoader::getAssetUrl('client/lobbyStubs.js'); ?>"></script>
     <script>window.editorMaps = <?php echo json_encode($maps, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
 </head>
 <body class="se-page">
@@ -61,6 +72,9 @@ $maps = array_values($maps);
             <p class="se-help">Left-drag: pan &middot; right-drag or arrows: turn and tilt &middot; wheel: zoom</p>
         </footer>
     </aside>
+
+    <div id="shipWindowsReact" style="position:fixed; inset:0; pointer-events:none; z-index:10001;"></div>
+    <div id="systemInfoReact" style="position:fixed; inset:0; pointer-events:none; z-index:20000;"></div>
 
     <script type="module" src="<?php echo AssetLoader::getAssetUrl('client-ts/dist/shipEditor.js'); ?>"></script>
 </body>

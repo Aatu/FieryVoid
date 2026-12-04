@@ -9,6 +9,8 @@
 //   and cavity-shaded by ShipModels3D, and the frame drawn in the same order (webglScene.render).
 //   Left out: the starfield and everything about the game (icons, EW, movement).
 // - A ship with no model shows its image flat on the board, as the game does.
+// - Picking a ship also opens its ship window, the lobby Store's "details" window: shipEditor.php
+//   loads the lobby's client, whose window.gamedata builds and opens it (lobbyShipWindow).
 //
 // Later: picking points on the model (weapon mounts), for the fire animations.
 import {
@@ -81,6 +83,33 @@ export function groupFactions(names: readonly string[], powerRating: (faction: s
 /** A faction's ships for the list: by class name, optionally only those with a model. */
 export function shipRows(ships: readonly EditorShip[], modelOnly: boolean): EditorShip[] {
     return ships.filter((s) => !modelOnly || Boolean(s.modelPath)).slice().sort((a, b) => a.shipClass.localeCompare(b.shipClass));
+}
+
+/** What the editor uses of the lobby's window.gamedata (gamelobby.ts), to open a ship window. */
+export interface LobbyShipWindowHost {
+    gamephase: number;
+    allShips: Record<string, unknown> | unknown[] | null;
+    setShipsFromFaction(faction: string, ships: unknown): void;
+    onShipContextMenu(phpclass: string, faction: string, id: undefined, fleetList: boolean): unknown;
+}
+
+/**
+ * The lobby Store's "details" window for a ship, through the lobby's own code: its gamedata builds
+ * the faction's ships (setShipsFromFaction, once per faction) and opens the one asked for
+ * (onShipContextMenu, as the Store's details button). Any window already open is closed first.
+ * Read-only as in the lobby: gamephase -2 keeps the window's actions off. Nothing happens if the
+ * lobby's client is not on the page.
+ */
+export function lobbyShipWindow(gamedata: LobbyShipWindowHost | undefined, manager: { closeAll(): void } | undefined,
+    faction: string, ships: readonly EditorShip[], phpclass: string): boolean {
+    if (!gamedata || !manager) return false;
+    gamedata.gamephase = -2;
+    // the lobby's own list is an array keyed by faction name (parseFactions), null until then
+    if (!gamedata.allShips) gamedata.allShips = {};
+    if (!(gamedata.allShips as Record<string, unknown>)[faction]) gamedata.setShipsFromFaction(faction, ships);
+    manager.closeAll();
+    gamedata.onShipContextMenu(phpclass, faction, undefined, false);
+    return true;
 }
 
 /** gamelobbyloader.php's reply ({ faction: { phpclass: ship } }) as a list. */
@@ -320,9 +349,17 @@ export async function startShipEditor(): Promise<void> {
     });
 
     const info = $('seShipInfo');
+    const page = window as unknown as { gamedata?: LobbyShipWindowHost; shipWindowManagerReact?: { closeAll(): void } };
+    let faction = '';
+    let ships: EditorShip[] = [];
     const showShip = (ship: EditorShip) => {
         current = ship;
         view.show(ship);
+        try {
+            lobbyShipWindow(page.gamedata, page.shipWindowManagerReact, faction, ships, ship.phpclass);
+        } catch (error) {
+            console.error('Ship editor: the ship window did not open', error);
+        }
         info.textContent = '';
         info.append(element('strong', '', ship.shipClass), element('div', '', ship.phpclass));
         info.append(element('div', '', ship.modelPath
@@ -331,7 +368,6 @@ export async function startShipEditor(): Promise<void> {
     };
 
     // ships of one faction
-    let ships: EditorShip[] = [];
     const modelOnly = $('seModelOnly') as HTMLInputElement;
     const listShips = () => {
         const list = $('seShipList');
@@ -349,7 +385,8 @@ export async function startShipEditor(): Promise<void> {
     };
     modelOnly.addEventListener('change', listShips);
 
-    const pickFaction = async (faction: string) => {
+    const pickFaction = async (picked: string) => {
+        faction = picked;
         $('seFactionStep').hidden = true;
         $('seShipStep').hidden = false;
         $('seFactionName').textContent = faction;
