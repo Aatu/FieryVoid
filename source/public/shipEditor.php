@@ -1,0 +1,67 @@
+<?php
+// Ship editor: pick a faction and a ship, and see its 3D model as the game's 3D view draws it
+// (client-ts/editor/shipEditor.ts), to check a new model. Ships load as in the lobby
+// (getFactions.php, gamelobbyloader.php), so only a logged-in player can open it.
+require_once 'global.php';
+
+if (!isset($_SESSION["user"]) || $_SESSION["user"] == false) {
+    session_write_close();
+    header('Location: index.php');
+    exit;
+}
+session_write_close();
+
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+
+// the map pictures, for the background picker (the rim light takes its colour from the picture)
+$maps = array_map('basename', glob(__DIR__ . '/img/maps/*.jpg') ?: []);
+natsort($maps);
+$maps = array_values($maps);
+?>
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+    <title>Fiery Void - Ship editor</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="<?php echo AssetLoader::getAssetUrl('styles/tokens.css'); ?>" rel="stylesheet" type="text/css">
+    <link href="<?php echo AssetLoader::getAssetUrl('styles/base.css'); ?>" rel="stylesheet" type="text/css">
+    <link href="<?php echo AssetLoader::getAssetUrl('styles/gameLobby.css'); ?>" rel="stylesheet" type="text/css">
+    <link href="<?php echo AssetLoader::getAssetUrl('styles/shipEditor.css'); ?>" rel="stylesheet" type="text/css">
+    <script>window.editorMaps = <?php echo json_encode($maps, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
+</head>
+<body class="se-page">
+    <div id="background" style="background-image:url(img/maps/<?php echo htmlspecialchars($maps[0] ?? '1.Default.jpg'); ?>)"></div>
+    <div id="seView" class="se-view"></div>
+
+    <aside class="se-panel">
+        <header class="se-head">
+            <a href="games.php" class="se-back">&larr; Games</a>
+            <h1>Ship editor</h1>
+        </header>
+
+        <div id="seFactionStep" class="se-step">
+            <div class="lb-picker-search">
+                <input id="seFactionSearch" class="lb-input" type="search" placeholder="Search factions" autocomplete="off">
+            </div>
+            <div id="seFactionList" class="lb-picker-list se-list"></div>
+        </div>
+
+        <div id="seShipStep" class="se-step" hidden>
+            <button type="button" id="seFactionBack" class="se-crumb">&larr; <span id="seFactionName"></span></button>
+            <label class="se-check"><input type="checkbox" id="seModelOnly"> Only ships with a 3D model</label>
+            <div id="seShipList" class="lb-picker-list se-list"></div>
+        </div>
+
+        <footer class="se-foot">
+            <div id="seShipInfo" class="se-info">Pick a faction, then a ship.</div>
+            <label class="se-field">Background
+                <select id="seBackground"></select>
+            </label>
+            <p class="se-help">Left-drag: pan &middot; right-drag or arrows: turn and tilt &middot; wheel: zoom</p>
+        </footer>
+    </aside>
+
+    <script type="module" src="<?php echo AssetLoader::getAssetUrl('client-ts/dist/shipEditor.js'); ?>"></script>
+</body>
+</html>

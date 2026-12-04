@@ -6,6 +6,7 @@
 import { assignDrawOrder } from './drawOrder';
 import { CameraRig3D } from './cameraRig3D';
 import { twoFingerMove, type FingerPair } from './touchGesture';
+import { ROTATE_KEYS, TOUCH_TILT_PER_PIXEL, ZOOM_MAX, ZOOM_MIN, dragTurn, wheelZoomTarget, zoomGlide } from './cameraInput3D';
 import { ShipModels3D, shadowRadius, type ModelledIcon } from './shipModels3D';
 import { legacyPrototype } from '../legacyCompat';
 import type { Point } from '../types/geometry';
@@ -73,16 +74,12 @@ interface ModifierOverride {
     metaKey?: boolean;
 }
 
-export const ZOOM_MAX = 7;
-export const ZOOM_MIN = 0.1;
+export { ZOOM_MAX, ZOOM_MIN };
 
 /** 3D view (step 2a): the board's z is pressed to this scale, so z only orders (renderer/drawOrder.ts). */
 const BOARD_Z_SCALE_3D = 1e-3;
 /** 3D camera keys (keyCode, no modifiers): V toggles 2D/3D, arrows rotate and tilt. */
 const KEY_TOGGLE_3D = 86;
-const ROTATE_KEYS: Record<number, [number, number]> = { 37: [-15, 0], 39: [15, 0], 38: [0, -5], 40: [0, 5] };
-/** 3D view: degrees of tilt per pixel both fingers slide together (right-drag uses 0.3 too). */
-const TOUCH_TILT_PER_PIXEL = 0.3;
 
 export class webglScene {
     declare scene: Scene;
@@ -559,8 +556,7 @@ export class webglScene {
             const rig = this.rig3D;
             this.dragging = (drag) => {
                 if (drag.release || !drag.delta) return;
-                rig.rotate(-drag.delta.view.x * 0.4);
-                rig.tiltBy(-drag.delta.view.y * 0.3);
+                dragTurn(rig, drag.delta.view.x, drag.delta.view.y);
                 this.cameraChanged();
             };
             return;
@@ -778,12 +774,8 @@ function handleCameraKey(scene: webglScene, event: BoardKeyEvent): boolean {
 
 function animateZoom(this: webglScene): void {
     if (this.zoomTarget && this.zoomTarget != this.zoom) {
-        const change = (this.zoomTarget - this.zoom) * 0.1;
-        if (Math.abs(change) < 0.0001 || this.zoomTarget == 1 && Math.abs(change) < 0.0001) {
-            this.zoomCamera(this.zoomTarget, true);
-        } else {
-            this.zoomCamera(this.zoom + change);
-        }
+        const glide = zoomGlide(this.zoom, this.zoomTarget);
+        if (glide.arrived) this.zoomCamera(glide.zoom, true); else this.zoomCamera(glide.zoom);
     }
 }
 
@@ -798,17 +790,8 @@ function mouseWheel(this: webglScene, e: Any): void { // the DOM wheel event (le
 }
 
 function changeZoom(this: webglScene, zoom: number): void {
-    zoom *= 0.5;
-    if (zoom < -0.5) zoom = -0.5;
-
     this.zoominprogress = false;
-    let newzoom = this.zoom + this.zoom * zoom;
-
-    if (newzoom < ZOOM_MIN) newzoom = ZOOM_MIN;
-
-    if (newzoom > ZOOM_MAX) newzoom = ZOOM_MAX;
-
-    this.zoomTarget = newzoom;
+    this.zoomTarget = wheelZoomTarget(this.zoom, zoom);
 }
 
 function bindMouseWheelEvent(this: webglScene, element: Any): void { // the JQuery object, then its DOM element (reassigned)

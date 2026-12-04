@@ -149,6 +149,13 @@ export class ModelCavity {
         side: DoubleSide,
     });
 
+    /** Frees the off-screen texture (a page that drops its scene, as the ship editor does). */
+    dispose(): void {
+        this.target?.dispose();
+        this.target = null;
+        this.material.dispose();
+    }
+
     /** Draws the models (CAVITY_LAYER) into the texture the patched materials read; call just before the frame. */
     render(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera): void {
         renderer.getDrawingBufferSize(size);

@@ -32,7 +32,8 @@ export default defineConfig({
         rolldownOptions: {
             input: {
                 game: path.join(root, 'entry/game.ts'),
-                lobby: path.join(root, 'entry/lobby.ts')
+                lobby: path.join(root, 'entry/lobby.ts'),
+                shipEditor: path.join(root, 'entry/shipEditor.ts')
             },
             output: {
                 // Keep function and class `name`s through minification. Legacy code reads them

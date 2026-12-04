@@ -237,6 +237,12 @@ export class ShipModels3D {
         (this.cavity ??= new ModelCavity()).render(renderer, scene, camera);
     }
 
+    /** Frees the cavity pass's texture; the scene and its lights go with whoever drops them. */
+    dispose(): void {
+        this.cavity?.dispose();
+        this.cavity = null;
+    }
+
     /** The loaded model for path, or null while it loads (or if it failed); starts the load. */
     private get(path: string): Object3D | null {
         if (!this.models.has(path)) {

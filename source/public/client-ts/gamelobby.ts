@@ -49,8 +49,32 @@ interface ShipHangarProfile { id: number | string; name: string; bpLimit: number
 interface FighterReportRow { label: string; ftr: number; hangar: number; disclaimer: string }
 // enhancementOptions: row-by-row slice() copies, so the rows keep the blueprint's tuple shape (map/slice widen it in the type).
 // A faction picker row's data (parseFactions).
-type FactionGroupName = "Major Factions" | "League of Non-Aligned Worlds" | "Minor Factions" | "Ancients" | "Other Factions" | "Custom Factions";
-interface FactionPickerEntry { faction: string; powerRating: string; isCustom: boolean; tier: string }
+export type FactionGroupName = "Major Factions" | "League of Non-Aligned Worlds" | "Minor Factions" | "Ancients" | "Other Factions" | "Custom Factions";
+export interface FactionPickerEntry { faction: string; powerRating: string; isCustom: boolean; tier: string; group: FactionGroupName }
+/** The picker's groups, in the order it lists them. */
+export const FACTION_GROUP_ORDER: FactionGroupName[] = ["Major Factions", "League of Non-Aligned Worlds", "Minor Factions", "Ancients", "Other Factions", "Custom Factions"];
+
+/**
+ * A faction's picker row data from its power rating (getPowerRating): its group and tier. Every
+ * CUSTOM faction is a Custom Faction (user, Stage 5) - Drakh, Thirdspace, Barada, Ch'Lonas and
+ * Custom Ships too, whatever group their power rating also names. Their tier still comes from the
+ * rating, for the tier filter. The rest: Minor > Major > League > Ancients > Other. Also used by the
+ * ship editor (editor/shipEditor.ts).
+ */
+export function factionPickerEntry(faction: string, powerRating: string): FactionPickerEntry {
+	const lowerPower = powerRating.toLowerCase();
+	const isCustom = lowerPower.includes("custom");
+	let group: FactionGroupName = "Other Factions";
+	if (isCustom) group = "Custom Factions";
+	else if (lowerPower.includes("minor")) group = "Minor Factions";
+	else if (lowerPower.includes("major")) group = "Major Factions";
+	else if (lowerPower.includes("league")) group = "League of Non-Aligned Worlds";
+	else if (lowerPower.includes("ancients")) group = "Ancients";
+	else if (lowerPower.includes("other")) group = "Other Factions";
+	const tierMatch = powerRating.match(/Tier\s*([123]|Ancients|Other)/i);
+	const tier = tierMatch ? "Tier " + tierMatch[1] : "Unknown";
+	return { faction, powerRating, isCustom, tier, group };
+}
 
 type ShipSnapshot = Omit<ReturnType<ReturnType<typeof createConfirm>['snapshotShip']>, 'enhancementOptions'> & Pick<ShipBlueprint, 'enhancementOptions'>;
 
@@ -2754,26 +2778,8 @@ return {
 		};
 
 		for (let faction of jsonFactions) {
-			const powerRating = window.gamedata.getPowerRating(faction);
-			const lowerPower = powerRating.toLowerCase();
-			const isCustom = lowerPower.includes("custom");
-
-			// Every CUSTOM faction is a Custom Faction (user, Stage 5) - Drakh, Thirdspace, Barada,
-			// Ch'Lonas and Custom Ships too, whatever group their power rating also names. Their
-			// tier still comes from the rating, for the tier filter. The rest: Minor > Major >
-			// League > Ancients > Other.
-			let groupName: FactionGroupName = "Other Factions";
-			if (isCustom) groupName = "Custom Factions";
-			else if (lowerPower.includes("minor")) groupName = "Minor Factions";
-			else if (lowerPower.includes("major")) groupName = "Major Factions";
-			else if (lowerPower.includes("league")) groupName = "League of Non-Aligned Worlds";
-			else if (lowerPower.includes("ancients")) groupName = "Ancients";
-			else if (lowerPower.includes("other")) groupName = "Other Factions";
-
-			const tierMatch = powerRating.match(/Tier\s*([123]|Ancients|Other)/i);
-			const tier = tierMatch ? "Tier " + tierMatch[1] : "Unknown";
-
-			groups[groupName].push({ faction, powerRating, isCustom, tier });
+			const entry = factionPickerEntry(faction, window.gamedata.getPowerRating(faction));
+			groups[entry.group].push(entry);
 		}
 
 		//A faction row: a button, so it is reachable and pickable from the keyboard.
@@ -2804,7 +2810,7 @@ return {
 		};
 
 		// ✅ Fixed order of groups
-		const groupOrder: FactionGroupName[] = ["Major Factions", "League of Non-Aligned Worlds", "Minor Factions", "Ancients", "Other Factions", "Custom Factions"];
+		const groupOrder = FACTION_GROUP_ORDER;
 
 		for (let groupName of groupOrder) {
 			const entries = groups[groupName];
