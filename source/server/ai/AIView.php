@@ -1396,6 +1396,13 @@ class AIView
         return $this->inArcAt($unit, $weapon, round(Mathlib::getCompassHeadingOfShip($unit, $target)));
     }
 
+    /* onArc without a view - ORDER_VALIDATION_PLAN.md Stage 6 (Firing::fireArcRangeNotes) asks the same oracle-proven geometry
+       of a player's order. inArcAt / wedgeHolds read no state of the view, hence static. */
+    public static function bearsOn($unit, Weapon $weapon, $target)
+    {
+        return self::inArcAt($unit, $weapon, round(Mathlib::getCompassHeadingOfShip($unit, $target)));
+    }
+
     /* Stage T9 (area-effect weapons): weaponManager.isPosOnWeaponArc - the same arc, at the compass heading of a HEX's centre from
        the unit (mathlib.getCompassHeadingOfPoint; the page rounds it in isInArc as onArc does). */
     public function onArcHex($unit, Weapon $weapon, OffsetCoordinate $hex)
@@ -1407,10 +1414,10 @@ class AIView
        Stage T9, M10: a SPLIT-ARC mount (the Centauri Primus's forward Twin Arrays, 240-300 and 60-120 at once) bears in EVERY one of its
        arcs - weaponManager.isOnWeaponArcMultiple / isPosOnWeaponArc over shipManager.systems.getMultipleArcs (each arc mirrored on its own
        by a roll); the live startArc/endArc is only the first of them. */
-    private function inArcAt($unit, Weapon $weapon, $heading)
+    private static function inArcAt($unit, Weapon $weapon, $heading)
     {
         foreach (self::arcsOf($weapon) as $arc) {
-            if ($this->wedgeHolds($unit, $arc[0], $arc[1], $heading)) return true;
+            if (self::wedgeHolds($unit, $arc[0], $arc[1], $heading)) return true;
         }
         return false;
     }
@@ -1439,7 +1446,7 @@ class AIView
     }
 
     //One wedge, $start..$end of the unit's own frame, at compass $heading - getArcs (a roll mirrors it) + isInArc.
-    private function wedgeHolds($unit, $start, $end, $heading)
+    private static function wedgeHolds($unit, $start, $end, $heading)
     {
         $length = ($start > $end) ? 360 - $start + $end : $end - $start;
         $fullCircle = ($start === $end || $start == $end || $length >= 360);

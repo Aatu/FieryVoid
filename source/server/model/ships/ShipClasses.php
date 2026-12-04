@@ -5348,10 +5348,10 @@ public function getPiercingLocations($shooter, $pos, $turn, $weapon){
         $locs = array();
 
         $locs[] = array("loc" => 1, "min" => 270, "max" => 90, "profile" => $this->forwardDefense);
-        $locs[] = array("loc" => 41, "min" => 330, "max" => 150, "profile" => $this->forwardDefense);
-        $locs[] = array("loc" => 42, "min" => 30, "max" => 210, "profile" => $this->forwardDefense);
-        $locs[] = array("loc" => 32, "min" => 90, "max" => 270, "profile" => $this->forwardDefense);
-        $locs[] = array("loc" => 31, "min" => 150, "max" => 330, "profile" => $this->forwardDefense);
+        $locs[] = array("loc" => 41, "min" => 330, "max" => 120, "profile" => $this->forwardDefense);
+        $locs[] = array("loc" => 42, "min" => 60, "max" => 240, "profile" => $this->forwardDefense);
+        $locs[] = array("loc" => 32, "min" => 120, "max" => 300, "profile" => $this->forwardDefense);
+        $locs[] = array("loc" => 31, "min" => 240, "max" => 30, "profile" => $this->forwardDefense);
 
         return $locs;
     }

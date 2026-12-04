@@ -2361,6 +2361,12 @@ SensorChargeTransceiver.prototype.chargeRange = 16;
 SensorChargeTransceiver.prototype.chargeManoeuvres = 4;
 SensorChargeTransceiver.prototype.boostPowerPerLevel = 2;
 
+//power.clickPlus caps a boost at maxBoostLevel (4, from the server) only when the system says it has one - without this
+//the page let a player boost past the cap the server enforces (OrderGuard::powerRights, ORDER_VALIDATION_PLAN.md Stage 4).
+SensorChargeTransceiver.prototype.hasMaxBoost = function () {
+	return true;
+};
+
 //The waypoint token. ⚠️ MIRROR PAIR with SensorChargeTransceiver::WAYPOINT_TOKEN.
 SensorChargeTransceiver.WAYPOINT_TOKEN = 'SCT|w:';
 
