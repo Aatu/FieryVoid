@@ -576,8 +576,6 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
             if ($gameData->hasAlreadySubmitted($gameData->forPlayer, $slot->slot))
                 continue;
 
-            $points = 0;
-
             /* ⭐ Running "#N" counters for BULK-BOUGHT units, keyed by phpclass.
                A bulk purchase is ONE lobby row minted into N ships here, so without this
                every copy carries the identical name. Declared OUTSIDE the ship loop on
@@ -592,35 +590,47 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
                and saved as nothing (Officers::sanitiseFleet). The lobby refuses the same purchases up front. */
             $forPlayer = $gameData->forPlayer;
             $slotNo = $slot->slot;
-            Officers::sanitiseFleet(array_values(array_filter($ships, function ($s) use ($forPlayer, $slotNo){
+            $ownUnits = array_filter($ships, function ($s) use ($forPlayer, $slotNo){
                 return $s->slot == $slotNo && $s->userid == $forPlayer;
-            })));
+            });
+            Officers::sanitiseFleet(array_values($ownUnits));
 
-            foreach ($ships as $ship){
+            /* ORDER_VALIDATION_PLAN.md Stage 8 (D3): the fleet PRICED BY THE SERVER (FleetPrice - the lobby's own rule on the server's own
+               offer) before anything is written. A unit carrying a problem, or the fleet over the slot's points, refuses the whole
+               submission - a plain Exception, the player's message (D1). No switch (D3). FleetPrice also rebinds every unit's rows to the
+               server's own, so what the loop below writes - rows, prices, enhvalue - is the server's. A Ramming Prow only where the game's
+               Desperate rules cover the slot's team (Posture::desperate - the rule as the lobby and the AI's ramming read it). */
+            $priced = FleetPrice::fleet($ownUnits, $slot->points, array(), Posture::desperate($gameData, $slot->team));
+            if (!empty($priced['problems'])) {
+                $unitProblems = 0;
+                foreach ($priced['units'] as $k => $unitPrice) {
+                    foreach ($unitPrice['problems'] as $problem) {
+                        OrderGuard::log('fleet', true, $gameData, (int)$forPlayer, (int)$ownUnits[$k]->id, $problem);
+                        $unitProblems++;
+                    }
+                }
+                if (count($priced['problems']) > $unitProblems) {
+                    OrderGuard::log('fleet', true, $gameData, (int)$forPlayer, 0, end($priced['problems']));
+                }
+                $more = count($priced['problems']) - 1;
+                throw new Exception('Fleet refused: ' . $priced['problems'][0] . ($more > 0 ? " (and $more more)" : '') . '.');
+            }
+
+            foreach ($ships as $k => $ship){
 
                 if ($ship->slot != $slot->slot)
                     continue;
 
                 $seenSlots[$slot->slot] = true;
 
-                if (!$ship instanceof FighterFlight){
-                    $points += $ship->pointCost;
-                }
-
-
-                else {
-                    $points += ($ship->pointCost / 6) * $ship->flightSize;
-                }
-
                 if ($ship->userid == $gameData->forPlayer){
-//Debug::log("bulkBuy " . $ship->bulkBuy);
-                    $bulkBuy = isset($ship->bulkBuy) ? $ship->bulkBuy : 1;
-//Debug::log("bulkBuy2 " . $bulkBuy);
+                    $unitPrice = $priced['units'][$k];
+                    $bulkBuy = $unitPrice['copies']; //Stage 8: a whole number, 1 unless the unit is bulk-bought (FleetPrice)
                     /* Pre-battle damage: validated ONCE per lobby unit, not once per copy.
                        It depends only on $ship, so a bulk of 20 mines used to re-derive the
                        identical payload 20 times; the loop below just picks its own ordinal
-                       out of the result. */
-                    $cleanPreBattle = PreBattleDamage::sanitise($ship, $ship->preBattleDamage ?? array());
+                       out of the result. Stage 8: FleetPrice sanitised it (PreBattleDamage::sanitise). */
+                    $cleanPreBattle = $unitPrice['preBattle'];
 
                     /* Per-system enhancements (WEAPON_ENHANCEMENTS_PLAN.md §4.5). Validated ONCE
                        per lobby unit for the same reason as the damage above, and AFTER it, so the
@@ -630,9 +640,10 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
                        is a clone whose ->systems array was rebuilt 0-INDEXED, so getSystemById
                        resolves the wrong system on it. Mines are excluded from refits anyway (D7),
                        but OSATs go through the same bulk path and are not.
-                       Every price here is the SERVER's (D4) - the client's claim is discarded. */
-                    $cleanSysEnh = Enhancements::sanitiseSystemEnhancements(
-                        $ship, $ship->systemEnhancements ?? array(), $cleanPreBattle);
+                       Every price here is the SERVER's (D4) - the client's claim is discarded.
+                       Stage 8: FleetPrice ran Enhancements::sanitiseSystemEnhancements, after giving a fleet-priced
+                       placed officer (the Evangelist's twin) the fleet's price - what it priced is what is written. */
+                    $cleanSysEnh = $unitPrice['sysEnhClean'];
                     /* OFFICERS_PLAN.md Stage 25: an Expert Political Officer's free expert and free Hardened Armour that the
                        player left unchosen are picked at random HERE, once, as the fleet is committed - stored below as the rows
                        they become (the ship-level row with the rest, the armour with $cleanSysEnh), free of charge. */
@@ -649,6 +660,9 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
                     //Fold the authoritative total in BEFORE submitShip, which writes it into
                     //tac_ship.enhvalue alongside the other two buckets.
                     $ship->pointCostSysEnh = $cleanSysEnh['total'];
+                    //Stage 8 (D3): and the other two are the server's prices of the unit's rows, never the client's claim
+                    $ship->pointCostEnh = $unitPrice['enh'];
+                    $ship->pointCostEnh2 = $unitPrice['enh2'];
 
                     /* REINFORCEMENTS_PLAN.md §4 Stage 1 - THE ONE PLACE THE CLIENT'S CLAIM BECOMES
                        THE REAL FLAG. Set once per lobby unit and BEFORE the bulk loop below: that
@@ -656,7 +670,7 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
                        rides onto every copy of a bulk for free - exactly as pointCostSysEnh above
                        does. submitShip reads $ship->reinforcement and writes the tac_ship column.
                        A reinforcement is an ORDINARY purchase with a flag on it: same shared point
-                       pool, same $points tally above, same fleet-composition checks. Nothing else
+                       pool, same fleet price above (Stage 8's FleetPrice), same fleet-composition checks. Nothing else
                        in this method branches on it. */
                     /* ⚠️ AND NEVER ON A UNIT THAT IS ON THE BOARD ON TURN 1 ANYWAY (user report
                        2026-08-29, game 4319). A base, an OSAT and Terrain all answer 1 to
@@ -821,11 +835,8 @@ public function addMoons($gameData, $dbManager, $smallCount, $mediumCount, $larg
                 }
             }
 
-            /* Marcin Sawicki - this check needs to be removed as it prevents taking negative-value enhancements
-            if ($points > $slot->points)
-                throw new Exception("Fleet too expensive.");
-            */
-                
+            //(the fleet's points are checked before the loop: Stage 8's FleetPrice pre-pass, negative-value enhancements priced in)
+
             $dbManager->setPlayerWaitingStatus($gameData->forPlayer, $gameData->id, true);
 
             //A map template's pre-placed terrain first; the random terrain numbers on after it.

@@ -668,7 +668,9 @@ FlareGenerator.prototype.isSpentLocked = function () {
 };
 
 FlareGenerator.prototype.canActivate = function () {
-    return (gamedata.gamephase == 1 && this.firingMode == 2 && !this.getOrderThisTurn() && weaponManager.isLoaded(this));
+    //not while offline: an unpowered generator does not act, and the server cancels the order (Firing::fireProblems)
+    return (gamedata.gamephase == 1 && this.firingMode == 2 && !this.getOrderThisTurn() && weaponManager.isLoaded(this)
+        && !shipManager.power.isOffline(this.ship, this));
 };
 
 FlareGenerator.prototype.canDeactivate = function () {

@@ -298,6 +298,11 @@ class MovementGamePhase implements Phase
 					// cooling its engines after one may not manoeuvre - such a commit is refused. Judged on the AUTHORITATIVE flight, rows and all.
 					if ($activeShip instanceof FighterFlight) $ship->movement = Officers::validateRedline($activeShip, $ship->movement, $gameData);
 
+					// ORDER_VALIDATION_PLAN.md Stage 7b - the unit's own rules JUDGE every row a commit stores (allowed there, the row
+					// the page would build, paid for), on the AUTHORITATIVE unit (its stored movement: the backup restored above). Last
+					// of the validators, so it judges what is stored and what the rest of this request reads.
+					$ship->movement = Movement::judgeMovement($activeShip, $ship->movement, $gameData);
+
 					// Check for detachment move in the submitted orders
 					$detachedMove = false;
 					foreach ($ship->movement as $move) {

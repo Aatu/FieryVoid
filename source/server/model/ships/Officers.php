@@ -936,6 +936,14 @@ class Officers{
 		return !empty(self::$registry[$id]['flight']);
 	}
 
+	/* ORDER_VALIDATION_PLAN.md Stage 8 - how many of an officer bought as a count (Stage 18, `multi`) a flight may hold, for
+	   FleetPrice's limit check: 'multi' (0 for one not bought as a count) and 'mixesWith' (Stage 27: the officers he shares a
+	   flight with, one to a craft). The lobby's twin is officers.rowMax. */
+	public static function countRule($id){
+		$officer = self::$registry[(string)$id] ?? array();
+		return array('multi' => (int)($officer['multi'] ?? 0), 'mixesWith' => (array)($officer['mixesWith'] ?? array()));
+	}
+
 	//a PLACED officer (Stage 8): bought as a per-system row, posted in that row's system
 	public static function isPlacedOfficer($id){
 		return !empty(self::$registry[$id]['placed']);

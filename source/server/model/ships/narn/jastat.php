@@ -63,11 +63,20 @@ class JaStat extends StarBaseFiveSections{
 		$this->addPrimarySystem(new Structure(6, 155));
 
 
+		//each outer section's arc - as StarBaseFiveSections::getLocations (the Primary, location 0, is all-round)
+		$sectionArcs = array(
+			1 => array(270, 90),
+			41 => array(330, 120),
+			42 => array(60, 240),
+			32 => array(120, 300),
+			31 => array(240, 30),
+		);
+
 		for ($i = 0; $i < sizeof($this->locations); $i++){
 
-			$min = (270 + ($i*72)) % 360;
-			$max = (90 + ($i*72)) % 360;
-			
+			$min = $sectionArcs[$this->locations[$i]][0];
+			$max = $sectionArcs[$this->locations[$i]][1];
+
 			/*some systems need pre-definition to have arcs set for TAGs!*/
 			$struct = Structure::createAsOuter(5, 90,$min,$max);
 			$cargoBay = new CargoBay(5, 36);

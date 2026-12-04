@@ -15,6 +15,11 @@
          */
         public static $enforceThrustValidation = true;
 
+        /* ORDER_VALIDATION_PLAN.md Stage 7b - ShipMover JUDGES every row a Movement commit would store (judgeMovement).
+           true (ENFORCED, D4): a refused row and every row after it are dropped and the unit flies straight on to its full
+           speed (rebuildStraightTail - validateThrustPayment's convention); false: LOG-ONLY, the rows are stored as posted. */
+        public static $enforceMovementJudge = true;
+
         private static function checkIsNewMove($gamedata, $ship, $move){
             
             
@@ -214,6 +219,55 @@
                 . ($anchor ? (int)$anchor->speed : 0) . " hexes).");
 
             return $sanitised;
+        }
+
+        /* ORDER_VALIDATION_PLAN.md Stage 7b - the server JUDGES the rows a Movement commit would store. ShipMover::judge gives
+         * each one, in order, to the unit's own rules: is the order allowed at that point, is the row the one the page would
+         * build, and is it paid for (live thrusters, at most twice a thruster's rating, the engine's total). Called from
+         * MovementGamePhase::process just before submitMovement, on the AUTHORITATIVE unit (its stored movement) and the rows
+         * the earlier validators kept.
+         *
+         * A unit or an order the judge does not model (ShipMover::judge's 'unmodelled') is allowed and logged, and so is a
+         * judge that fails. A refused row is logged; ENFORCED, it and every row after it this turn are dropped and the unit
+         * flies straight on to its full speed (rebuildStraightTail - validateThrustPayment's convention); LOG-ONLY, the rows
+         * are stored as posted. A move that stops short of its speed is refused at count($submitted): it is completed the
+         * same way. */
+        public static function judgeMovement($activeShip, $submitted, TacGamedata $gd){
+            if (!is_array($submitted) || empty($submitted)) return $submitted;
+            $turn = (int)$gd->turn;
+            $userid = (int)$gd->forPlayer;
+
+            try {
+                $verdict = ShipMover::judge($activeShip, $submitted, $turn);
+            } catch (Throwable $e) {
+                OrderGuard::log('movement', false, $gd, $userid, $activeShip->id, 'unmodelled (the judge failed: ' . get_class($e) . ' ' . substr($e->getMessage(), 0, 160) . ') - allowed');
+                return $submitted;
+            }
+
+            if ($verdict['unmodelled'] !== null) {
+                OrderGuard::log('movement', false, $gd, $userid, $activeShip->id, 'unmodelled (' . $verdict['unmodelled'] . ') - allowed');
+                return $submitted;
+            }
+            if ($verdict['refused'] === null) return $submitted;
+
+            $enforce = self::$enforceMovementJudge;
+            OrderGuard::log('movement', $enforce, $gd, $userid, $activeShip->id, $verdict['reason']
+                . ($enforce ? ' - the move is cut there and flies straight on' : ''));
+            if (!$enforce) return $submitted;
+
+            $kept = array();
+            $anchor = null;
+            $hexesUsed = 0;
+            foreach (array_slice(array_values($submitted), 0, $verdict['refused']) as $move){
+                if ($move->turn == $turn && $move->type === 'end') continue; //rebuildStraightTail closes the turn itself
+                $kept[] = $move;
+                if (!ShipMover::isStoredRow($move, $turn) && empty($move->forced)) continue;
+                $anchor = $move;
+                if (self::isHexStep($move)) $hexesUsed++;
+            }
+            if ($anchor === null) $anchor = $activeShip->getLastMovement();
+
+            return self::rebuildStraightTail($kept, $anchor, $hexesUsed, $turn);
         }
 
         /* Rebuild the tail of a truncated turn: the ship must still cover its full speed in
