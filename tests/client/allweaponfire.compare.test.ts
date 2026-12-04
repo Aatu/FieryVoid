@@ -50,7 +50,7 @@ function buildFire(C: LegacyWorld) {
     const target = { id: 10 };
     const sys = (id: number, destroyed: boolean, extra: Record<string, unknown> = {}) => ({ system: new GenericSystem(id, target, `System ${id}`), destroyed, ...extra });
     const struct = (id: number, location: number, destroyed: boolean) => ({ system: new Structure(id, location, target), destroyed });
-    const fo = (id: number, props: Record<string, unknown>) => ({ id, resolutionOrder: id, damageclass: 'Standard', targetid: 10, shooterid: 1, turn: 3, ...props });
+    const fo = (id: number, props: Record<string, unknown>) => ({ id, resolutionOrder: id, damageclass: 'Standard', targetid: 10, shooterid: 1, turn: 3, calledid: -1, ...props });
 
     const beam = weapon(StdParticleBeam, { animationArray: [null, 'bolt', 'trail'], animationExplosionScaleArray: { 1: 0.7, 2: 0.9 }, noProjectileArray: { 1: false, 2: false } });
     const laser = weapon(LaserCannon, { animation: 'laser', animationColor: [255, 0, 0] });
@@ -62,21 +62,22 @@ function buildFire(C: LegacyWorld) {
     const fighter = weapon(FighterGun, { animation: 'mystery', noProjectile: true });
 
     const entries = [
-        { id: 101, shooter: enemy, weapon: beam, firingMode: 1, calledid: -1, fireOrder: fo(5, {}), shots: 4, hits: 3, damagesCaused: [sys(11, true), struct(12, 2, true), sys(13, false)] },
-        { id: 102, shooter: enemy, weapon: beam, firingMode: 1, calledid: -1, fireOrder: fo(5, {}), shots: 2, hits: 1, damagesCaused: [struct(14, 0, true)] },
-        { id: 103, shooter: enemy, weapon: beam, firingMode: 2, calledid: 7, fireOrder: fo(6, {}), shots: 3, hits: 0, damagesCaused: [] },
-        { id: 104, shooter: enemy, weapon: laser, firingMode: 0, calledid: -1, fireOrder: fo(2, {}), shots: 2, hits: 2, damagesCaused: [sys(15, false, { damageclass: 'Standard' })] },
-        { id: 105, shooter: launcher, weapon: mine, firingMode: 0, calledid: -1, fireOrder: fo(3, { shooterid: 4 }), shots: 1, hits: 1, damagesCaused: [sys(16, true)] },
-        { id: 106, shooter: launcher, weapon: ball, firingMode: 0, calledid: -1, fireOrder: fo(3, { shooterid: 4 }), shots: 2, hits: 1, damagesCaused: [] },
-        { id: 107, shooter: launcher, weapon: missile, firingMode: 0, calledid: -1, fireOrder: fo(4, { shooterid: 4 }), shots: 3, hits: 2, damagesCaused: [sys(17, true), sys(18, true), struct(19, 3, true)] },
-        { id: 108, shooter: hidden, weapon: torpedo, firingMode: 0, calledid: -1, fireOrder: fo(4, { shooterid: 3, damageclass: 'HyperspaceJump' }), shots: 1, hits: 1, damagesCaused: [sys(20, true)] },
-        { id: 109, shooter: enemy, weapon: pull, firingMode: 0, calledid: -1, fireOrder: fo(1, { damageclass: 'graviticPull' }), shots: 2, hits: 2, damagesCaused: [sys(21, false)] },
-        { id: 110, shooter: ally, weapon: fighter, firingMode: 0, calledid: -1, fireOrder: fo(1, {}), shots: 3, hits: 1, damagesCaused: [{ system: new GenericSystem(22, undefined, 'Fighter 2'), destroyed: false }] },
-        { id: 111, shooter: enemy, weapon: weapon(FighterGun, { priority: 1 }), firingMode: 0, calledid: -1, fireOrder: fo(1, { damageclass: 'graviticShear' }), shots: 1, hits: 1, damagesCaused: [] },
-        // Same shooter, weapon and mode as 101/102 - only the called shot differs, so only calledid splits it off.
-        { id: 112, shooter: enemy, weapon: beam, firingMode: 1, calledid: 7, fireOrder: fo(5, {}), shots: 1, hits: 1, damagesCaused: [] },
+        { id: 101, shooter: enemy, weapon: beam, firingMode: 1, fireOrder: fo(5, {}), shots: 4, hits: 3, damagesCaused: [sys(11, true), struct(12, 2, true), sys(13, false)] },
+        { id: 102, shooter: enemy, weapon: beam, firingMode: 1, fireOrder: fo(5, {}), shots: 2, hits: 1, damagesCaused: [struct(14, 0, true)] },
+        { id: 103, shooter: enemy, weapon: beam, firingMode: 2, fireOrder: fo(6, { calledid: 7 }), shots: 3, hits: 0, damagesCaused: [] },
+        { id: 104, shooter: enemy, weapon: laser, firingMode: 0, fireOrder: fo(2, {}), shots: 2, hits: 2, damagesCaused: [sys(15, false, { damageclass: 'Standard' })] },
+        { id: 105, shooter: launcher, weapon: mine, firingMode: 0, fireOrder: fo(3, { shooterid: 4 }), shots: 1, hits: 1, damagesCaused: [sys(16, true)] },
+        { id: 106, shooter: launcher, weapon: ball, firingMode: 0, fireOrder: fo(3, { shooterid: 4 }), shots: 2, hits: 1, damagesCaused: [] },
+        { id: 107, shooter: launcher, weapon: missile, firingMode: 0, fireOrder: fo(4, { shooterid: 4 }), shots: 3, hits: 2, damagesCaused: [sys(17, true), sys(18, true), struct(19, 3, true)] },
+        { id: 108, shooter: hidden, weapon: torpedo, firingMode: 0, fireOrder: fo(4, { shooterid: 3, damageclass: 'HyperspaceJump' }), shots: 1, hits: 1, damagesCaused: [sys(20, true)] },
+        { id: 109, shooter: enemy, weapon: pull, firingMode: 0, fireOrder: fo(1, { damageclass: 'graviticPull' }), shots: 2, hits: 2, damagesCaused: [sys(21, false)] },
+        { id: 110, shooter: ally, weapon: fighter, firingMode: 0, fireOrder: fo(1, {}), shots: 3, hits: 1, damagesCaused: [{ system: new GenericSystem(22, undefined, 'Fighter 2'), destroyed: false }] },
+        { id: 111, shooter: enemy, weapon: weapon(FighterGun, { priority: 1 }), firingMode: 0, fireOrder: fo(1, { damageclass: 'graviticShear' }), shots: 1, hits: 1, damagesCaused: [] },
+        // Same shooter, weapon and mode as 101/102 - only the called shot differs, so only calledid splits it off
+        // (the order's calledid: an incoming-fire record has none of its own - ts-client-fixes typesHoles).
+        { id: 112, shooter: enemy, weapon: beam, firingMode: 1, fireOrder: fo(5, { calledid: 7 }), shots: 1, hits: 1, damagesCaused: [] },
         // A ballistic laser at a moving target: its aim point depends on the launch-hex time rule.
-        { id: 113, shooter: enemy, weapon: weapon(LaserCannon, { animation: 'laser', ballistic: true }), firingMode: 0, calledid: -1, fireOrder: fo(7, {}), shots: 1, hits: 1, damagesCaused: [] }
+        { id: 113, shooter: enemy, weapon: weapon(LaserCannon, { animation: 'laser', ballistic: true }), firingMode: 0, fireOrder: fo(7, {}), shots: 1, hits: 1, damagesCaused: [] }
     ];
     const icons: Record<number, FakeShipIcon & Record<string, unknown>> = {};
     for (const [id, x, y] of [[1, -300, 0], [2, 200, 200], [3, 9999, 9999], [4, -100, -250], [10, 0, 0], [11, 50, 50]] as const) {

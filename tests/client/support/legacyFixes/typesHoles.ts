@@ -13,5 +13,11 @@ export const typesHolesFixes: LegacyFix[] = [
         why: 'CustomPhaseSweeper\'s constructor function was named CustomLtPhaseDisruptor (copy-paste slip): its .name, which the replay groups fire by, was another class\'s',
         find: `var CustomPhaseSweeper = function CustomLtPhaseDisruptor(json, ship) {`,
         replace: `var CustomPhaseSweeper = function CustomPhaseSweeper(json, ship) {`
+    },
+    {
+        file: 'client/renderer/animationStrategy/animation/AllWeaponFireAgainstShipAnimation.js',
+        why: 'groupByShipAndWeapon keyed on fire.calledid, which an incoming-fire record does not have (it is fire.fireOrder.calledid), so called and uncalled shots of one weapon were never split',
+        find: `fire.firingMode + '-' + fire.calledid //split called shots as well!`,
+        replace: `fire.firingMode + '-' + fire.fireOrder.calledid //split called shots as well!`
     }
 ];
