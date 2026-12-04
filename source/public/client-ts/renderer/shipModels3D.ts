@@ -26,6 +26,8 @@
 //   takes no shadows.
 import { AmbientLight, Box3, DirectionalLight, Group, MathUtils, Object3D, PCFShadowMap, PMREMGenerator, Vector3 } from 'three';
 import type { Material, Mesh, Scene, WebGLRenderer } from 'three';
+import { sampleBackgroundTint } from './backgroundTint';
+import { isMapBackgroundOff } from './terrain/StarField';
 
 /** Share of the image's width the model's length takes (the ship images fill nearly all of theirs). */
 export const FIT_TO_IMAGE = 0.95;
@@ -40,9 +42,11 @@ export const AMBIENT_INTENSITY = 0.5;
 export const ENVIRONMENT_INTENSITY = 0.12;
 
 /**
- * The rim light: a cool light from behind the ships as the camera sees them, so the edges turned away
+ * The rim light: a light from behind the ships as the camera sees them, so the edges turned away
  * from the camera catch it and the silhouette stands out against space. It follows the camera round;
  * RIM_ELEVATION is its height above the board in degrees (low = a thin outline, high = lit tops).
+ * Its colour comes from the map picture's nebula (backgroundTint.ts); RIM_COLOR is the colour when
+ * the picture is too dark, missing or switched off.
  */
 export const RIM_COLOR = 0x88aaff;
 export const RIM_INTENSITY = 5;
@@ -134,13 +138,17 @@ export class ShipModels3D {
     private lit = false;
     private sun: DirectionalLight | null = null;
     private rim: DirectionalLight | null = null;
+    /** The map picture's colour for the rim light; null until sampled, or if it is too dark. */
+    private backgroundTint: number | null = null;
 
     /**
      * onLoaded: called when a model has arrived (the board should repaint).
      * renderer: for the environment map that gives the models' metal something to reflect.
+     * sampleTint: the map picture's colour for the rim light (null = keep RIM_COLOR).
      */
     constructor(private readonly onLoaded: () => void, private readonly renderer: WebGLRenderer | null = null,
-        private readonly load: ModelLoader = loadGltf) { }
+        private readonly load: ModelLoader = loadGltf,
+        private readonly sampleTint: () => Promise<number | null> = sampleBackgroundTint) { }
 
     /**
      * Brings every icon's model in line with the view, before each render: in 3D a ship with a
@@ -194,6 +202,7 @@ export class ShipModels3D {
         const elevation = MathUtils.degToRad(RIM_ELEVATION);
         // the camera looks along Rz(yaw) (0, 1) across the board
         const away = { x: -Math.sin(yaw) * Math.cos(elevation), y: Math.cos(yaw) * Math.cos(elevation) };
+        rim.color.set(this.backgroundTint !== null && !isMapBackgroundOff() ? this.backgroundTint : RIM_COLOR);
         rim.target.position.set(at.x, at.y, 0);
         rim.position.set(at.x + away.x * 1000, at.y + away.y * 1000, Math.sin(elevation) * 1000 / boardZScale);
     }
@@ -249,7 +258,11 @@ export class ShipModels3D {
         rim.name = 'rim';
         rim.target = new Object3D();
         rim.target.name = 'rimTarget';
-        this.rim = rim; // aimRim() places both, each sync
+        this.rim = rim; // aimRim() places both and colours it, each sync
+        void this.sampleTint().then((tint) => {
+            this.backgroundTint = tint;
+            this.onLoaded(); // repaint in the new colour
+        });
         scene.add(ambient, sun, sun.target, rim, rim.target);
         if (this.renderer) {
             this.renderer.shadowMap.enabled = true;
