@@ -39,9 +39,12 @@ describe('patchCavity', () => {
         expect(shader.uniforms.cavityFadeStart).toEqual({ value: CAVITY_FADE_START });
         expect(shader.uniforms.cavityFadeEnd).toEqual({ value: CAVITY_FADE_END });
         expect(CAVITY_FADE_START).toBeLessThan(CAVITY_FADE_END);
-        const curvature = shader.fragmentShader.slice(shader.fragmentShader.indexOf('float cavityCurvature()'));
-        expect(curvature).toContain('float fade = 1.0 - smoothstep(cavityFadeStart, cavityFadeEnd, centre.a * cavityPixelAngle);');
+        const source = shader.fragmentShader;
+        const curvature = source.slice(shader.fragmentShader.indexOf('float cavityCurvature()'));
+        expect(source).toContain('return 1.0 - smoothstep(cavityFadeStart, cavityFadeEnd, distance * cavityPixelAngle);');
+        expect(curvature).toContain('float fade = cavityFade(centre.a);');
         expect(curvature).toContain('return fade * ');
+        expect(source).toContain('cavityFade(vViewPosition.z)'); // baked mode fades too
     });
 
     it('patches a material once (clones of a model share their materials)', () => {

@@ -38,6 +38,15 @@ export const CAVITY_SLOPE = 4;
  */
 export const CAVITY_FADE_START = 0.3;
 export const CAVITY_FADE_END = 0.6;
+/**
+ * PROTOTYPE: where the curvature comes from. 'screen': the pre-pass below, every frame. 'baked': each
+ * vertex's bend, worked out once at load (modelCurvature.ts); no pre-pass. Switch live from the
+ * console with fieryvoidCavityMode('baked') / ('screen').
+ */
+export type CavityMode = 'screen' | 'baked';
+export const CAVITY_MODE = 'screen' as CavityMode;
+/** Baked mode: the vertex value (about 0.7 at a right-angled edge) times this is the curvature. */
+export const CAVITY_BAKED_GAIN = 1.5;
 
 /** Shared by every patched material, so one update reaches them all. */
 export const cavityUniforms = {
@@ -48,6 +57,9 @@ export const cavityUniforms = {
     cavitySlope: { value: CAVITY_SLOPE },
     cavityFadeStart: { value: CAVITY_FADE_START },
     cavityFadeEnd: { value: CAVITY_FADE_END },
+    /** 0 = screen, 1 = baked (CAVITY_MODE). */
+    cavityMode: { value: CAVITY_MODE === 'baked' ? 1 : 0 },
+    cavityBakedGain: { value: CAVITY_BAKED_GAIN },
     cavityRidge: { value: CAVITY_RIDGE },
     cavityRidgeLight: { value: CAVITY_RIDGE_LIGHT },
     cavityValley: { value: CAVITY_VALLEY },
@@ -63,6 +75,19 @@ uniform float cavityPixelAngle;
 uniform float cavitySlope;
 uniform float cavityFadeStart;
 uniform float cavityFadeEnd;
+uniform float cavityMode;
+uniform float cavityBakedGain;
+varying float vCavity;
+
+// the fade with distance (CAVITY_FADE_START/END), for a pixel at this distance from the camera
+float cavityFade(float distance) {
+    return 1.0 - smoothstep(cavityFadeStart, cavityFadeEnd, distance * cavityPixelAngle);
+}
+
+// baked mode: the vertex's bend (modelCurvature.ts), > 0 inward, so turned for > 0 on a ridge
+float cavityBaked() {
+    return -vCavity * cavityBakedGain * cavityFade(vViewPosition.z);
+}
 uniform float cavityRidge;
 uniform float cavityRidgeLight;
 uniform float cavityValley;
@@ -80,7 +105,7 @@ float cavityCurvature() {
     vec4 centre = texture2D(cavityMap, uv);
     if (centre.a <= 0.0) return 0.0;
     // game units one pixel covers here: too many and the lines would flicker
-    float fade = 1.0 - smoothstep(cavityFadeStart, cavityFadeEnd, centre.a * cavityPixelAngle);
+    float fade = cavityFade(centre.a);
     if (fade <= 0.0) return 0.0;
     vec2 step = cavityTexel * cavityRadius;
     // what the distance may change by across cavityRadius pixels on one surface
@@ -95,7 +120,7 @@ float cavityCurvature() {
 
 const CAVITY_APPLY = /* glsl */ `
 if (cavityOn > 0.5) {
-    float curvature = cavityCurvature();
+    float curvature = cavityMode > 0.5 ? cavityBaked() : cavityCurvature();
     float ridge = clamp(curvature, 0.0, 1.0);
     float groove = clamp(-curvature, 0.0, 1.0);
     outgoingLight = outgoingLight * (1.0 + ridge * cavityRidge) + vec3(ridge * cavityRidgeLight);
@@ -109,6 +134,9 @@ export function patchCavity(material: Material): void {
     material.userData.cavity = true;
     material.onBeforeCompile = (shader) => {
         Object.assign(shader.uniforms, cavityUniforms);
+        shader.vertexShader = shader.vertexShader
+            .replace('void main() {', 'attribute float cavity;\nvarying float vCavity;\nvoid main() {')
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCavity = cavity;');
         shader.fragmentShader = shader.fragmentShader
             .replace('void main() {', CAVITY_DECLARATIONS + '\nvoid main() {')
             .replace('#include <opaque_fragment>', CAVITY_APPLY + '\n#include <opaque_fragment>');
@@ -152,6 +180,12 @@ export class ModelCavity {
     /** Draws the models (CAVITY_LAYER) into the texture the patched materials read; call just before the frame. */
     render(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera): void {
         renderer.getDrawingBufferSize(size);
+        // how much the view widens per pixel at distance 1 (perspective camera, vertical fov)
+        cavityUniforms.cavityPixelAngle.value = 2 * Math.tan((camera.fov * Math.PI) / 360) / size.y;
+        if (cavityUniforms.cavityMode.value > 0.5) { // baked: the models carry their curvature
+            cavityUniforms.cavityOn.value = 1;
+            return;
+        }
         if (!this.target) {
             this.target = new WebGLRenderTarget(size.x, size.y, { type: HalfFloatType, minFilter: NearestFilter, magFilter: NearestFilter });
         } else if (this.target.width !== size.x || this.target.height !== size.y) {
@@ -187,9 +221,13 @@ export class ModelCavity {
         cavityUniforms.cavityMap.value = this.target.texture;
         cavityUniforms.cavityTexel.value.set(1 / size.x, 1 / size.y);
         cavityUniforms.cavityRadius.value = CAVITY_RADIUS * pixelRatio;
-        // how much the view widens per pixel at distance 1 (perspective camera, vertical fov)
-        cavityUniforms.cavityPixelAngle.value = 2 * Math.tan((camera.fov * Math.PI) / 360) / size.y;
         cavityUniforms.cavityOn.value = 1;
     }
 
 }
+
+/** PROTOTYPE: switches every model between the screen-space and the baked curvature (CAVITY_MODE). */
+export function setCavityMode(mode: CavityMode): void {
+    cavityUniforms.cavityMode.value = mode === 'baked' ? 1 : 0;
+}
+(globalThis as { fieryvoidCavityMode?: typeof setCavityMode }).fieryvoidCavityMode = setCavityMode;
