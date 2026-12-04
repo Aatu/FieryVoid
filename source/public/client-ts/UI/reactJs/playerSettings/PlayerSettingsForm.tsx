@@ -22,7 +22,6 @@ class PlayerSettingsForm extends React.Component<PlayerSettingsFormProps> {
     getOnKeyDown(key: string) {
         return (e: React.KeyboardEvent<HTMLInputElement>) => {
 
-            console.log("keydown");
             e.preventDefault();
             e.stopPropagation();
 
@@ -45,7 +44,6 @@ class PlayerSettingsForm extends React.Component<PlayerSettingsFormProps> {
     }
 
     getKey(key: string) {
-        console.log(this.props.settings)
         return keyToString(this.props.settings[key]);
     }
 

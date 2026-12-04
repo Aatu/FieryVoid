@@ -225,7 +225,7 @@ function fighterShip(R: Random): Any {
 
 const log = (...entry: unknown[]) => current?.tools.log.push(entry);
 
-const TYPED = ['3', '0', '', 'abc', '12x', 'ab3', '1a2', '999', '-2', '1.5', '7', '2', '10', '11', '9999999999999999999999'];
+const TYPED = ['3', '0', '', 'abc', '12x', 'ab3', '1a2', '999', '-2', '1.5', '7', '2', '10', '11', '99999999999999999999']; // 20 digits: from 1e21 on legacy's parseInt reads the exponent form ("1e+22" -> 1), fixed in TS (fixes.reactWindow.test.ts)
 
 function wheel(el: Element, deltaY: number) {
     const event = new WheelEvent('wheel', { deltaY, bubbles: true, cancelable: true });

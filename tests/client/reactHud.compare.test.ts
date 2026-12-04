@@ -102,6 +102,9 @@ describe('fullScreen/', () => {
             // Which API members exist, and which "current fullscreen element" is set, per click.
             const requestsPresent = REQUEST_KEYS.map(() => random.chance(0.5));
             const cancelsPresent = CANCEL_KEYS.map(() => random.chance(0.5));
+            // at least one of each: with none legacy throws on the click, the TS client does nothing (fixes.reactWindow.test.ts)
+            if (!requestsPresent.includes(true)) requestsPresent[run % 4] = true;
+            if (!cancelsPresent.includes(true)) cancelsPresent[run % 4] = true;
             const clicks = Array.from({ length: 3 }, () => ELEMENT_KEYS.map(() => random.chance(0.2) ? random.pick([{}, 1, 'x']) : random.pick([null, undefined, 0, ''])));
             const result = expectSameComponent(LegacyFullScreen, TsFullScreen, {
                 label: `FullScreen ${run}`,
@@ -130,7 +133,7 @@ describe('fullScreen/', () => {
         }
         expect(requests).toBeGreaterThan(40);
         expect(cancels).toBeGreaterThan(20);
-        expect(throws).toBeGreaterThan(10);
+        expect(throws).toBe(0);
     });
 });
 
