@@ -6,6 +6,8 @@
  * The legacy React files are not patched (support/legacyFixes.ts covers the non-React legacy only), so each test
  * runs the unpatched legacy component next to the TS one: the same answers where legacy worked, the fix where it was
  * wrong. The compare tests (reactHud, reactDamageMenus) leave the fixed cases out.
+ * EwButtons (user ruling): the LoS / Hex buttons no longer set their own state and dispatch LoSToggled /
+ * HexNumbersToggled to themselves; the state follows the phase strategy's events only, as with the keyboard.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import LegacyPlayerSettingsForm from 'legacyReact/playerSettings/PlayerSettingsForm';
@@ -13,6 +15,8 @@ import LegacyFullScreen from 'legacyReact/fullScreen/FullScreen';
 import LegacyMineDamageMenu from 'legacyReact/shipWindow/MineDamageMenu';
 import LegacyFighterDamageMenu from 'legacyReact/shipWindow/FighterDamageMenu';
 import TsPlayerSettingsForm from '../../source/public/client-ts/UI/reactJs/playerSettings/PlayerSettingsForm';
+import LegacyEwButtons from 'legacyReact/ewButtons/EwButtons';
+import TsEwButtons from '../../source/public/client-ts/UI/reactJs/ewButtons/EwButtons';
 import TsFullScreen from '../../source/public/client-ts/UI/reactJs/fullScreen/FullScreen';
 import TsMineDamageMenu from '../../source/public/client-ts/UI/reactJs/shipWindow/MineDamageMenu';
 import TsFighterDamageMenu from '../../source/public/client-ts/UI/reactJs/shipWindow/FighterDamageMenu';
@@ -126,4 +130,83 @@ describe('Mine/FighterDamageMenu.setRemaining: a long typed value clamps to the 
             }
         });
     }
+});
+
+describe('EwButtons: the LoS and Hex buttons follow the phase strategy', () => {
+    type TestStep = { label: string; run: (c: HTMLElement) => void };
+    const down = (index: number): TestStep => ({
+        label: `down ${index}`,
+        run: (c) => { c.firstElementChild?.children[index]?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); }
+    });
+    function run(Component: Any, strategy: boolean, steps: TestStep[]) {
+        const sent: string[] = [];
+        const gamedata: Any = { playAudio: true, replay: false, showLoS: false, isPlayerInGame: () => true };
+        const customEvent = (name: string, payload: Any) => {
+            sent.push(name);
+            if (!strategy || (payload && payload.up)) return;
+            // what PhaseStrategy.onToggleLoS / onToggleHexNumbers do
+            if (name === 'ToggleLoS') { gamedata.showLoS = !gamedata.showLoS; window.dispatchEvent(new CustomEvent('LoSToggled')); }
+            if (name === 'ToggleHexNumbers') window.dispatchEvent(new CustomEvent('HexNumbersToggled'));
+        };
+        vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+        try {
+            const result = runComponent(Component, { label: 'ew', setup: () => ({ props: {}, globals: { gamedata, webglScene: { customEvent } } }), steps });
+            return { result, sent, gamedata };
+        } finally {
+            vi.useRealTimers();
+        }
+    }
+    const button = (dom: unknown, index: number) => JSON.stringify((dom as Any)[0].children[index]);
+
+    it('with the strategy handling the toggle: the same as legacy, and the button follows the toggle', () => {
+        const steps = [down(4), down(5), down(4), down(5), down(4)];
+        const legacy = run(LegacyEwButtons, true, steps);
+        const ts = run(TsEwButtons, true, steps);
+        expect(ts.result.snapshots).toEqual(legacy.result.snapshots);
+        expect(ts.result.errors).toEqual([]);
+        const [first, los1, hex1, los2, hex2, los3] = ts.result.snapshots.map((s) => s.dom);
+        expect(button(los1, 4)).not.toBe(button(first, 4)); // LoS on
+        expect(button(hex1, 5)).not.toBe(button(first, 5)); // Hex on
+        expect(button(los2, 4)).toBe(button(first, 4)); // LoS off
+        expect(button(hex2, 5)).toBe(button(first, 5)); // Hex off
+        expect(button(los3, 4)).toBe(button(los1, 4));
+        expect(ts.gamedata.showLoS).toBe(true);
+        expect(ts.sent).toEqual(['ToggleLoS', 'ToggleHexNumbers', 'ToggleLoS', 'ToggleHexNumbers', 'ToggleLoS']);
+    });
+
+    it('with no strategy handling it: the event is sent and the button stays as it is', () => {
+        const steps = [down(4), down(5)];
+        const legacy = run(LegacyEwButtons, false, steps);
+        const ts = run(TsEwButtons, false, steps);
+        expect(ts.sent).toEqual(['ToggleLoS', 'ToggleHexNumbers']);
+        expect(ts.result.snapshots).toEqual(legacy.result.snapshots); // legacy too ends unchanged, by overwriting itself
+        const [first, los, hex] = ts.result.snapshots.map((s) => s.dom);
+        expect(button(los, 4)).toBe(button(first, 4));
+        expect(button(hex, 5)).toBe(button(first, 5));
+    });
+
+    it('the keyboard path (the strategy dispatching alone) moves both the same', () => {
+        const external = (name: string, showLoS?: boolean): TestStep => ({
+            label: name, run: () => { if (showLoS !== undefined) w.gamedata.showLoS = showLoS; window.dispatchEvent(new CustomEvent(name)); }
+        });
+        const steps = [external('LoSToggled', true), external('HexNumbersToggled'), external('LoSToggled', false), external('HexNumbersToggled')];
+        expect(run(TsEwButtons, true, steps).result.snapshots).toEqual(run(LegacyEwButtons, true, steps).result.snapshots);
+    });
+
+    it('a click no longer dispatches LoSToggled / HexNumbersToggled itself', () => {
+        const heard: string[] = [];
+        const listen = (e: Event) => heard.push(e.type);
+        window.addEventListener('LoSToggled', listen);
+        window.addEventListener('HexNumbersToggled', listen);
+        try {
+            run(LegacyEwButtons, false, [down(4), down(5)]);
+            expect(heard).toEqual(['LoSToggled', 'HexNumbersToggled']);
+            heard.length = 0;
+            run(TsEwButtons, false, [down(4), down(5)]);
+            expect(heard).toEqual([]);
+        } finally {
+            window.removeEventListener('LoSToggled', listen);
+            window.removeEventListener('HexNumbersToggled', listen);
+        }
+    });
 });

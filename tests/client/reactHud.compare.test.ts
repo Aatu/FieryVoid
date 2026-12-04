@@ -242,10 +242,12 @@ const BUTTON_COUNT = 8;
 const BUTTON_EVENTS = ['mousedown', 'mouseup', 'touchstart', 'touchend', 'mousedown', 'mousedown'];
 const WINDOW_EVENTS = ['LoSToggled', 'HexNumbersToggled', 'BackgroundToggled', 'BackgroundPreferenceChanged', 'soundToggled'];
 
-function ewStep(random: ReturnType<typeof createRandom>): Step {
+function ewStep(random: ReturnType<typeof createRandom>, sceneShape = "full"): Step {
     const kind = random.int(0, 9);
     if (kind <= 4) {
-        const index = random.int(0, BUTTON_COUNT - 1);
+        let index = random.int(0, BUTTON_COUNT - 1);
+        // LoS / Hex without customEvent: legacy flipped its own state before throwing, the TS button follows the strategy only
+        if (sceneShape !== "full" && (index === 4 || index === 5)) index = 0;
         const type = random.pick(BUTTON_EVENTS);
         return { label: `${type} button ${index}`, run: (container) => fire(container.firstElementChild?.children[index], type) };
     }
@@ -288,7 +290,7 @@ describe('ewButtons/', () => {
             const sceneShape = random.pick(['full', 'full', 'full', 'no customEvent']);
             const steps: Step[] = [];
             for (let i = 0; i < 25; i++) {
-                const step = ewStep(random);
+                const step = ewStep(random, sceneShape);
                 steps.push({ label: step.label, run: (container) => { step.run(container); logBackground(); } });
             }
             const result = expectSameComponent(LegacyEwButtons, TsEwButtons, {
@@ -302,7 +304,12 @@ describe('ewButtons/', () => {
                         bg.style.backgroundImage = background;
                         document.body.appendChild(bg);
                     }
-                    const customEvent = tools.spy('webglScene.customEvent');
+                    // as the phase strategy (onToggleLoS / onToggleHexNumbers): the TS buttons follow these events only (fixes.reactWindow.test.ts)
+                    const customEvent = tools.spy('webglScene.customEvent', (name: string, payload: Any) => {
+                        if (payload && payload.up) return;
+                        if (name === 'ToggleLoS') { gamedata.showLoS = !gamedata.showLoS; window.dispatchEvent(new CustomEvent('LoSToggled')); }
+                        if (name === 'ToggleHexNumbers') window.dispatchEvent(new CustomEvent('HexNumbersToggled'));
+                    });
                     const gamedata: Any = { playAudio, replay, showLoS: false, _inGame: inGame, isPlayerInGame() { return this._inGame; } };
                     const globals: Record<string, unknown> = {
                         gamedata,
