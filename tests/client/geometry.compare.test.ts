@@ -33,6 +33,15 @@ function setUpConverters(width: number, height: number, camera: { x: number; y: 
     }
 }
 
+/** The TS converter's additions for the 3D view (step 1a); null camera = the legacy arithmetic. */
+const CAMERA_KEYS = ['camera', 'setCamera', 'getGameUnitsPerPixel'];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function withoutCamera(state: Record<string, any>) {
+    expect(state.camera ?? null).toBeNull();
+    delete state.camera;
+    return state;
+}
+
 beforeAll(() => {
     legacy = createLegacyWorld(FILES, { Config: { HEX_SIZE } });
     window.Config = { HEX_SIZE };
@@ -44,7 +53,10 @@ describe('object shape seen by legacy code', () => {
         expect(forInKeys(new ts.hexagon.Offset(3, -2))).toEqual(forInKeys(new legacy.hexagon.Offset(3, -2)));
         expect(forInKeys(new ts.hexagon.Cube(1, -3, 2))).toEqual(forInKeys(new legacy.hexagon.Cube(1, -3, 2)));
         expect(forInKeys(ts.HexagonMath)).toEqual(forInKeys(legacy.HexagonMath));
-        expect(forInKeys(ts.coordinateConverter)).toEqual(forInKeys(legacy.coordinateConverter));
+        // TS-only (3D view step 1a, tests/client/coordinateConverterCamera.test.ts): the camera field and two methods.
+        const tsKeys = forInKeys(ts.coordinateConverter);
+        expect(tsKeys.filter((k: string) => !CAMERA_KEYS.includes(k))).toEqual(forInKeys(legacy.coordinateConverter));
+        expect(tsKeys.filter((k: string) => CAMERA_KEYS.includes(k)).sort()).toEqual([...CAMERA_KEYS].sort());
         expect(Object.keys(new ts.hexagon.Offset(1, 2))).toEqual(['q', 'r']);
         expect(JSON.stringify(new ts.hexagon.Cube(1.23456, -1.23456, 0))).toEqual(JSON.stringify(new legacy.hexagon.Cube(1.23456, -1.23456, 0)));
     });
@@ -167,7 +179,7 @@ describe('coordinateConverter', () => {
             setUpConverters(step.width, step.height, step.camera, step.zoom);
             for (const world of [legacy, ts]) world.coordinateConverter.onResize(step.width + 1, step.height - 1);
             const read = (world: LegacyWorld) => ({
-                state: { ...world.coordinateConverter },
+                state: withoutCamera({ ...world.coordinateConverter }),
                 h: world.coordinateConverter.getHexHeightViewport(),
                 w: world.coordinateConverter.getHexWidthViewport(),
                 d: world.coordinateConverter.getHexDistance()

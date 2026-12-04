@@ -9,6 +9,9 @@
  * One known, deliberate difference is normalised away: legacy `Foo.prototype.bar = function () {}`
  * methods have an empty `name`, class methods are named, so `this.bar.bind(this)` is "bound " in
  * legacy and "bound bar" in TS. Nothing in the client reads method names.
+ *
+ * One deliberate TS-only call is dropped from the TS log: webglScene.init hands the camera to the
+ * coordinate converter (CC.setCamera, 3D view step 1a; tests/client/coordinateConverterCamera.test.ts).
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
@@ -191,6 +194,7 @@ function runTs(state: Any, steps: (W: LegacyWorld, env: Env) => void, extra?: Pa
 function compare(state: () => Any, steps: (W: LegacyWorld, env: Env) => void, extra?: Parameters<typeof makeEnv>[1]) {
     const legacy = runLegacy(state(), steps, extra);
     const ts = runTs(state(), steps, extra);
+    ts.log = ts.log.filter((entry) => !JSON.stringify(entry).includes('CC.setCamera'));
     expect(ts.log.length).toBe(legacy.log.length);
     ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
     return legacy.log;

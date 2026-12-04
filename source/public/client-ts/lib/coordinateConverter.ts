@@ -1,6 +1,14 @@
 // Port of client/lib/coordinateConverter.js (published as window.coordinateConverter, a singleton
 // whose state - hex size, viewport size, camera, zoom - the legacy renderer sets through init(),
 // onResize(), onCameraMoved() and onZoom()).
+//
+// 3D view, step 1a: once webglScene hands it the camera (setCamera), game <-> viewport goes through
+// that camera - project a point of the board plane (z = 0), or cast a ray from a screen pixel onto it -
+// so the same converter works for the 2D orthographic camera and a tilted perspective one. With the
+// 2D camera this is the old arithmetic (tests/client/coordinateConverterCamera.test.ts). Without a
+// camera (before init, and in the comparison tests) the old arithmetic runs as before.
+import { Vector3 } from 'three';
+import type { Camera, OrthographicCamera } from 'three';
 import { legacyPrototype } from '../legacyCompat';
 import { mathlib } from '../mathlib';
 import { Cube } from '../model/hexagon/Cube';
@@ -16,6 +24,8 @@ export const CoordinateConverter = class coordinateConverter {
     declare height: number;
     declare cameraPosition: Point;
     declare zoom: number;
+    /** The scene camera, from webglScene.init; null until then. */
+    declare camera: Camera | null;
 
     constructor() {
         this.hexlenght = 0;
@@ -24,6 +34,11 @@ export const CoordinateConverter = class coordinateConverter {
 
         this.cameraPosition = { x: 0, y: 0 };
         this.zoom = 1;
+        this.camera = null;
+    }
+
+    setCamera(camera: Camera | null): void {
+        this.camera = camera;
     }
 
     init(width: number, height: number): void {
@@ -49,15 +64,29 @@ export const CoordinateConverter = class coordinateConverter {
         return this.fromGameToViewPort(this.fromHexToGame(hex));
     }
 
+    /**
+     * Game units per screen pixel at the centre of the view: the 2D zoom. With a perspective camera
+     * it varies over the screen; the centre is what the hex-size helpers below use.
+     */
+    getGameUnitsPerPixel(): number {
+        if (!this.camera) return this.zoom;
+        const ortho = this.camera as OrthographicCamera;
+        // The 2D camera: straight from the frustum, so hex sizes stay what they were to the last bit.
+        if (ortho.isOrthographicCamera) return (ortho.right - ortho.left) / ortho.zoom / this.width;
+        const centre = this.fromViewPortToGame({ x: this.width / 2, y: this.height / 2 });
+        const below = this.fromViewPortToGame({ x: this.width / 2, y: this.height / 2 + 1 });
+        return Math.hypot(below.x - centre.x, below.y - centre.y);
+    }
+
     getHexHeightViewport(): number {
-        return HexagonMath.getHexHeight() / this.zoom;
+        return HexagonMath.getHexHeight() / this.getGameUnitsPerPixel();
     }
 
     //The other half of the pair above. A pointy-top hex is not square — height is
     //2*HEX_SIZE and width sqrt(3)*HEX_SIZE — so anything clearing a hex SIDEWAYS
     //(the hex stack picker anchors beside its hex) needs this, not the height.
     getHexWidthViewport(): number {
-        return HexagonMath.getHexWidth() / this.zoom;
+        return HexagonMath.getHexWidth() / this.getGameUnitsPerPixel();
     }
 
     getHexDistance(): number {
@@ -95,6 +124,19 @@ export const CoordinateConverter = class coordinateConverter {
     }
 
     fromViewPortToGame(pos: Point): Point {
+        const camera = this.camera;
+        if (camera) {
+            camera.updateMatrixWorld(); // the camera may have moved since the last render
+            const ndcX = pos.x / this.width * 2 - 1;
+            const ndcY = 1 - pos.y / this.height * 2;
+            const near = new Vector3(ndcX, ndcY, -1).unproject(camera);
+            const far = new Vector3(ndcX, ndcY, 1).unproject(camera);
+            const dz = far.z - near.z;
+            // A ray along the board plane never meets it; keep the near point (cannot happen with the 2D camera).
+            const t = dz === 0 ? 0 : -near.z / dz;
+            return { x: near.x + (far.x - near.x) * t, y: near.y + (far.y - near.y) * t };
+        }
+
         const cameraPos = this.cameraPosition;
         const zoom = this.zoom;
         const windowDimensions = { width: this.width, height: this.height };
@@ -107,6 +149,13 @@ export const CoordinateConverter = class coordinateConverter {
     }
 
     fromGameToViewPort(pos: Point): Point {
+        const camera = this.camera;
+        if (camera) {
+            camera.updateMatrixWorld(); // the camera may have moved since the last render
+            const ndc = new Vector3(pos.x, pos.y, 0).project(camera);
+            return { x: (ndc.x + 1) / 2 * this.width, y: (1 - ndc.y) / 2 * this.height };
+        }
+
         const cameraPos = this.cameraPosition;
         const zoom = this.zoom;
         const windowDimensions = { width: this.width, height: this.height };
@@ -121,7 +170,7 @@ export const CoordinateConverter = class coordinateConverter {
 export type CoordinateConverter = InstanceType<typeof CoordinateConverter>;
 
 legacyPrototype(CoordinateConverter, [
-    'init', 'onResize', 'onCameraMoved', 'onZoom', 'fromHexToViewport', 'getHexHeightViewport',
+    'init', 'setCamera', 'onResize', 'onCameraMoved', 'onZoom', 'fromHexToViewport', 'getGameUnitsPerPixel', 'getHexHeightViewport',
     'getHexWidthViewport', 'getHexDistance', 'fromGameToHex', 'fromHexToGame', 'fromViewPortToGame',
     'fromGameToViewPort'
 ]);

@@ -158,6 +158,7 @@ export class webglScene {
         this.camera = new THREE.OrthographicCamera(this.zoom * this.width / -2, this.zoom * this.width / 2, this.zoom * this.height / 2, this.zoom * this.height / -2, -1000, 1000);
 
         this.camera.setPosition = new THREE.Vector3(0, 0, 500);
+        this.coordinateConverter.setCamera(this.camera); // game <-> viewport through the camera (3D view step 1a)
 
         // Optional sub-step timing for the load-perf breakdown (?perf in the URL).
         // Fully gated on ?perf — with no ?perf, _step is a no-op and nothing is timed.
