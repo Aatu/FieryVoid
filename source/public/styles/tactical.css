@@ -22,7 +22,7 @@ body *::selection {
     left: 0;
     background-size: cover;
     /* the map pictures are bright behind the ships and the starfield; dim them well down */
-    filter: brightness(0.4);
+    filter: brightness(0.2);
 }
 
 #hexgrid {
