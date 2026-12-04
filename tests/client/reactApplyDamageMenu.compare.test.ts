@@ -409,6 +409,8 @@ function makeSteps(seed: number, mode: Mode): Step[] {
                 run: (c) => {
                     for (let t = 0; t < times; t++) {
                         const row = damageRow(c);
+                        // ts-client-fixes reactSystem: on a destroyed system the TS Repair (+) no longer acts (legacy's revived it at 1)
+                        if (what === 'dmg+' && row?.querySelector('input[type=text]')?.hasAttribute('disabled')) { log('destroyed', what); continue; }
                         const el = row ? pick(row.children, what === 'dmg-' ? 1 : 3, what) : pick([], 0, what);
                         if (el) click(el);
                     }
