@@ -13,8 +13,12 @@ import { legacyPrototype } from '../legacyCompat';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-const HEX_COUNT_WIDTH = 199;
-const HEX_COUNT_HEIGHT = 199;
+// Endless grid (TS only; legacy: 199 x 199). The plane follows the camera in whole texture tiles
+// (followCamera), so panning never reaches an edge, and it is ~400,000 units across, so the tilted 3D
+// camera does not see one either. The count must stay 199 + 4k: the grid is centred, and only then do
+// its hex lines fall where the 199-hex grid's did (tests/client/fixes.endlessHexGrid.test.ts).
+const HEX_COUNT_WIDTH = 4599;
+const HEX_COUNT_HEIGHT = 4599;
 const HEX_LINE_COLOR = "rgba(255,255,255,255)";
 const HEX_FILL_COLOR = "rgba(0,0,0,0)";
 const HEX_LINE_WIDTH = 20;
@@ -29,6 +33,8 @@ export class webglHexGridRenderer {
     declare minZoom: number;
     declare maxZoom: number;
     declare hexSize: number;
+    /** Hexes across the grid plane; HEX_COUNT_WIDTH/HEIGHT unless set (the comparison tests set legacy's 199). */
+    declare gridHexCount?: number;
 
     constructor(graphics: Any) {
         this.graphics = graphics;
@@ -44,10 +50,12 @@ export class webglHexGridRenderer {
         this.minZoom = minZoom;
         this.maxZoom = maxZoom;
 
-        const width = getGeometryWidth();
-        const height = getGeometryHeight();
+        const countWidth = this.gridHexCount ?? HEX_COUNT_WIDTH;
+        const countHeight = this.gridHexCount ?? HEX_COUNT_HEIGHT;
+        const width = window.HexagonMath.getGridWidth(countWidth);
+        const height = window.HexagonMath.getGridHeight(countHeight);
 
-        const texture = window.HexagonTexture.getHexGridTexture(HEX_CANVAS_SIZE, HEX_COUNT_WIDTH, HEX_COUNT_HEIGHT, HEX_LINE_COLOR, HEX_FILL_COLOR, HEX_LINE_WIDTH);
+        const texture = window.HexagonTexture.getHexGridTexture(HEX_CANVAS_SIZE, countWidth, countHeight, HEX_LINE_COLOR, HEX_FILL_COLOR, HEX_LINE_WIDTH);
 
         const geometry = new THREE.PlaneGeometry(width, height, 1, 1);
         this.material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: HEX_OPACITY });
@@ -57,6 +65,18 @@ export class webglHexGridRenderer {
         scene.add(this.mesh);
 
         drawGameSpace(scene);
+    }
+
+    /**
+     * Centres the grid plane on the camera's look-at point, moved only in whole texture tiles (2 hex
+     * widths by 2 hex rows) from where renderHexGrid put it, so every hex line stays where it was.
+     */
+    followCamera(target: { x: number; y: number }): void {
+        if (!this.mesh) return;
+        const tile = gridTile();
+        const baseX = window.HexagonMath.getHexB() / 2;
+        this.mesh.position.x = baseX + Math.round((target.x - baseX) / tile.width) * tile.width;
+        this.mesh.position.y = Math.round(target.y / tile.height) * tile.height;
     }
 
     onZoom(zoom: number): void {
@@ -70,7 +90,12 @@ export class webglHexGridRenderer {
     }
 }
 
-legacyPrototype(webglHexGridRenderer, ['renderHexGrid', 'onZoom']);
+legacyPrototype(webglHexGridRenderer, ['renderHexGrid', 'followCamera', 'onZoom']);
+
+/** One tile of the grid texture, in game units: 2 hex widths by 2 hex rows. */
+export function gridTile(): { width: number; height: number } {
+    return { width: 2 * window.HexagonMath.getHexWidth(), height: 2 * window.HexagonMath.getHexRowHeight() };
+}
 
 function drawGameSpace(scene: Scene): void {
     const gamespace = window.gamedata.gamespace;
@@ -102,10 +127,3 @@ function drawGameSpace(scene: Scene): void {
     scene.add(sprite.mesh);
 }
 
-function getGeometryWidth(): number {
-    return window.HexagonMath.getGridWidth(HEX_COUNT_WIDTH);
-}
-
-function getGeometryHeight(): number {
-    return window.HexagonMath.getGridHeight(HEX_COUNT_HEIGHT);
-}

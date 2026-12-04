@@ -193,16 +193,23 @@ function runTs(state: Any, steps: (W: LegacyWorld, env: Env) => void, extra?: Pa
     return env;
 }
 
-/** webglScene methods the TS adds for the 3D view (step 2a, tests/client/cameraRig3D.test.ts). */
-const TS_ONLY_METHODS = ['setView3D', 'cameraChanged'];
+/** Methods the TS adds: webglScene's 3D view (step 2a, tests/client/cameraRig3D.test.ts) and the endless grid's followCamera. */
+const TS_ONLY_METHODS = ['setView3D', 'cameraChanged', 'followCamera'];
 
 /** TS-only calls dropped from the TS log (see the header). */
-const TS_ONLY = ['CC.setCamera', 'updateMatrixWorld', 'traverseVisible', 'matrixWorldAutoUpdate'];
+const TS_ONLY = ['CC.setCamera', 'updateMatrixWorld', 'traverseVisible', 'matrixWorldAutoUpdate', 'HG.followCamera'];
+
+/** TS log entry as legacy would have it: TS-only method names out of key lists. */
+function normaliseTsEntry(entry: unknown): unknown {
+    if (Array.isArray(entry)) return entry.filter((e) => !(typeof e === 'string' && TS_ONLY_METHODS.includes(e))).map(normaliseTsEntry);
+    if (entry && typeof entry === 'object') return Object.fromEntries(Object.entries(entry).map(([k, v]) => [k, normaliseTsEntry(v)]));
+    return entry;
+}
 
 function compare(state: () => Any, steps: (W: LegacyWorld, env: Env) => void, extra?: Parameters<typeof makeEnv>[1]) {
     const legacy = runLegacy(state(), steps, extra);
     const ts = runTs(state(), steps, extra);
-    ts.log = ts.log.filter((entry) => !TS_ONLY.some((text) => JSON.stringify(entry).includes(text)));
+    ts.log = ts.log.filter((entry) => !TS_ONLY.some((text) => JSON.stringify(entry).includes(text))).map(normaliseTsEntry);
     expect(ts.log.length).toBe(legacy.log.length);
     ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
     return legacy.log;
@@ -227,9 +234,10 @@ beforeAll(() => {
 });
 
 describe('loading', () => {
-    it('the TS webglScene has the 3D view methods left out of the shape comparison', () => {
+    it('the TS has the 3D view and endless-grid methods left out of the comparisons', () => {
         const ts = runTs({ gamedata: {} }, (W, env) => {
-            for (const k of TS_ONLY_METHODS) env.log.push([k, typeof W.webglScene[k]]);
+            for (const k of ['setView3D', 'cameraChanged']) env.log.push([k, typeof W.webglScene[k]]);
+            env.log.push(['followCamera', typeof W.webglHexGridRenderer.prototype.followCamera]);
         });
         expect(ts.log).toEqual(TS_ONLY_METHODS.map((k) => [k, 'function']));
     });
@@ -241,7 +249,7 @@ describe('loading', () => {
                 env.log.push([name, typeof C, C.name, C.length, Object.keys(C), forInKeys(C.prototype), Object.getOwnPropertyNames(C.prototype)]);
             }
             // webglScene's 3D view methods (step 2a) are TS-only; checked to exist, then left out.
-            const keys = (name: string) => forInKeys(W[name]).filter((k: string) => name !== 'webglScene' || !TS_ONLY_METHODS.includes(k));
+            const keys = (name: string) => forInKeys(W[name]).filter((k: string) => !TS_ONLY_METHODS.includes(k));
             for (const name of ['webglScene', 'webglSrcolling', 'webglZooming']) {
                 env.log.push([name, plain(W[name]), keys(name), W[name].constructor.name]);
                 for (const key of keys(name)) {
@@ -318,6 +326,9 @@ describe('webglHexGridRenderer', () => {
             const log = compare(() => ({ gamedata: { gamespace } }), (W, env) => {
                 const r = new W.webglHexGridRenderer('GRAPHICS');
                 env.log.push(['fresh', plain(r), forInKeys(r)]);
+                // The TS grid is endless (4599 hexes, following the camera; fixes.endlessHexGrid.test.ts).
+                // Compared at legacy's size: legacy has no gridHexCount and ignores it.
+                r.gridHexCount = 199;
                 step(env, 'onZoom before render', () => r.onZoom(2));
                 step(env, 'renderHexGrid', () => r.renderHexGrid({ add: (o: unknown) => env.log.push(['scene.add', sum(o)]) }, 0.1, 7));
                 for (const z of [0.05, 0.5, 1, 1.0001, 2, 4.5, 7, 9]) {

@@ -245,6 +245,7 @@ export class webglScene {
         this.camera.position.x -= position.x * this.zoom * this.zoom;
         this.camera.position.y += position.y * this.zoom * this.zoom;
         this.rig3D?.setTarget(this.camera.position);
+        this.hexGridRenderer.followCamera(this.camera.position);
 
         this.coordinateConverter.onCameraMoved(this.camera.position);
         this.phaseDirector.relayEvent('ScrollEvent', this.camera.position);
@@ -259,6 +260,7 @@ export class webglScene {
         this.camera.position.x = position.x;
         this.camera.position.y = position.y;
         this.rig3D?.setTarget(this.camera.position);
+        this.hexGridRenderer.followCamera(this.camera.position);
 
         this.coordinateConverter.onCameraMoved(this.camera.position);
         this.phaseDirector.relayEvent('ScrollEvent', this.camera.position);
