@@ -6,6 +6,7 @@
  */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
+import { dropParticlePixelRatio } from './support/particlePixelRatio';
 import { createFakeRenderer } from './support/fakeThree';
 import { createLegacyWorld, loadSeedRandom, runInWorld, type LegacyWorld } from './support/legacyWorld';
 import { forInKeys, outcome, toPlain } from './support/plain';
@@ -113,6 +114,8 @@ describe('Animation and the particle system', () => {
         const tsResult = scenario(target, (s) => (Math as unknown as { seedrandom(s: unknown): void }).seedrandom(s), tsFake.log);
 
         expect((legacyResult.log as unknown[]).length).toBeGreaterThan(50); // guard: it really built things
+        // TS-only uniform (effect particles scaled by the pixel ratio): see support/particlePixelRatio.ts.
+        expect(dropParticlePixelRatio(tsResult), 'the TS emitter has its pixelRatio uniform').toBeGreaterThan(0);
         for (const key of Object.keys(legacyResult)) {
             expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
         }

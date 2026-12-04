@@ -11,6 +11,7 @@ import { CubicBezierCurve, QuadraticBezierCurve, Vector2, Vector3 } from 'three'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
+import { dropParticlePixelRatio } from './support/particlePixelRatio';
 import { createFakeRenderer } from './support/fakeThree';
 import { createLegacyWorld, loadSeedRandom, runInWorld, type LegacyWorld } from './support/legacyWorld';
 import { toPlain } from './support/plain';
@@ -221,6 +222,8 @@ describe('replay animations', () => {
         for (const kind of ['icon.pos', 'icon.facing', 'icon.heading', 'icon.opacity', 'camera', 'log.fire', 'log.destroyed', 'log.remove', 'changeFiringMode', 'Audio.play', 'getAllHexTargetedBallistics']) expect(kinds, kind).toContain(kind);
 
         expect((tsLog as unknown[][]).filter((e) => e[0] === 'stuckChangeFiringMode')).toHaveLength(2);
+        // TS-only uniform (effect particles scaled by the pixel ratio): see support/particlePixelRatio.ts.
+        dropParticlePixelRatio(tsResult);
         for (const key of Object.keys(legacyResult)) {
             expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
         }

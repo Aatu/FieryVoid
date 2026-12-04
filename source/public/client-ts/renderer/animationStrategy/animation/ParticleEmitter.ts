@@ -13,6 +13,27 @@ import type { Blending, ThreeObject } from '../../../types/three';
 import type { AnimationConstructor } from './Animation';
 import type { BaseParticle } from './BaseParticle';
 
+/**
+ * gl_PointSize counts device pixels, everything else on the board CSS pixels. The shared effect
+ * shader (shaders.php) leaves that out, so on a Retina screen (pixel ratio 2) every effect particle
+ * was drawn at half size while the distances between particles stayed full size: a bolt's white core,
+ * placed size/4.5 ahead of the glow's centre, sat past the glow's tip. The TS client multiplies the
+ * point size by the renderer's pixel ratio (uniform pixelRatio). zoomLevel itself stays 1/zoom: the
+ * shader also turns particles white below zoomLevel 0.2. Legacy keeps the shader as it was.
+ * Exported for tests/client/fixes.particlePixelRatio.test.ts.
+ */
+export function withPixelRatio(vertexShader: string): string {
+    const pointSize = /(gl_PointSize\s*=[^;]*\*\s*zoomLevel)\s*;/;
+    // Not found (only the tests' stub shaders): left as it is. fixes.particlePixelRatio.test.ts checks the real one.
+    if (!pointSize.test(vertexShader)) return vertexShader;
+    return 'uniform float pixelRatio;\n' + vertexShader.replace(pointSize, '$1 * pixelRatio;');
+}
+
+/** The board renderer's pixel ratio (1 before it exists). */
+function boardPixelRatio(): number {
+    return window.webglScene?.renderer?.getPixelRatio?.() ?? 1;
+}
+
 export function createParticleEmitter(Animation: AnimationConstructor, BaseParticleClass: typeof BaseParticle) {
 
     const THREE = window.THREE;
@@ -57,6 +78,7 @@ export function createParticleEmitter(Animation: AnimationConstructor, BaseParti
             const uniforms = {
                 gameTime: { type: 'f', value: 0.0 },
                 zoomLevel: { type: 'f', value: 1.0 },
+                pixelRatio: { type: 'f', value: boardPixelRatio() },
                 spriteTexture: { type: 't', value: texture }
             };
 
@@ -120,6 +142,7 @@ export function createParticleEmitter(Animation: AnimationConstructor, BaseParti
         override render(now: number, total: number, last: number, delta: number, zoom: unknown): void {
             this.particleMaterial.uniforms.gameTime.value = total;
             this.particleMaterial.uniforms.zoomLevel.value = 1 / (zoom as number);
+            this.particleMaterial.uniforms.pixelRatio.value = boardPixelRatio();
             this.mesh.material.needsUpdate = true;
         }
 
@@ -155,7 +178,7 @@ export function createParticleEmitter(Animation: AnimationConstructor, BaseParti
     // function shadows the cache, so it reads the DOM on every call. Ported as it behaves.
     function getShaders(): { vertex: string; fragment: string } {
         return {
-            vertex: document.getElementById('effectVertexShader')!.innerHTML,
+            vertex: withPixelRatio(document.getElementById('effectVertexShader')!.innerHTML),
             fragment: document.getElementById('effectFragmentShader')!.innerHTML
         };
     }

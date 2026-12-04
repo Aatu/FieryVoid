@@ -8,6 +8,7 @@ import { CubicBezierCurve, QuadraticBezierCurve, Vector2, Vector3 } from 'three'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
 import { loadPortedFiles } from '../../source/public/client-ts/publish';
+import { dropParticlePixelRatio } from './support/particlePixelRatio';
 import { createFakeRenderer } from './support/fakeThree';
 import { createLegacyWorld, loadJQuery, loadSeedRandom, runInWorld, type LegacyWorld } from './support/legacyWorld';
 import { toPlain } from './support/plain';
@@ -226,6 +227,10 @@ describe('AllWeaponFireAgainstShipAnimation', () => {
         const calls = new Set((legacyLog as unknown[][]).map((e) => e[0]));
         for (const kind of ['logEntry', 'camera', 'Audio.play', 'getAll', 'getAllPre', 'scene.add']) expect(calls, kind).toContain(kind);
         expect((legacyResult.losses as unknown[][])[0]!.length).toBeGreaterThan(0);
+
+        // TS-only uniform (effect particles scaled by the pixel ratio): see support/particlePixelRatio.ts.
+
+        dropParticlePixelRatio(tsResult);
 
         for (const key of Object.keys(legacyResult)) {
             expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
