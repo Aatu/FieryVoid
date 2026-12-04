@@ -3,7 +3,8 @@
 // hulls' panel lines and edges under harsh light.
 //
 // 1. Pre-pass, before each 3D frame (ModelCavity.render): only the models (they are on CAVITY_LAYER)
-//    are drawn into an off-screen float texture, each pixel holding the surface's view-space normal
+//    are drawn into an off-screen half-float texture (8 bytes a pixel; plenty for normals, and for
+//    distances out to where the shading has faded), each pixel holding the surface's view-space normal
 //    (rgb) and its distance from the camera (a; 0 = no model there).
 // 2. The models' own material (patchCavity) reads that texture round its pixel: where the normals
 //    spread apart across the pixel (their divergence) the surface bends outward, a ridge; where they
@@ -11,7 +12,7 @@
 //    ship in front of or behind it, not the same surface, and is left out, so overlaps draw no line.
 //
 // The board is untouched: its objects are not on CAVITY_LAYER and its materials are not patched.
-import { Color, DoubleSide, FloatType, NearestFilter, ShaderMaterial, Vector2, WebGLRenderTarget } from 'three';
+import { Color, DoubleSide, HalfFloatType, NearestFilter, ShaderMaterial, Vector2, WebGLRenderTarget } from 'three';
 import type { Material, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 
 /** The layer the models are on (as well as layer 0), so the pre-pass draws them alone. */
@@ -152,7 +153,7 @@ export class ModelCavity {
     render(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera): void {
         renderer.getDrawingBufferSize(size);
         if (!this.target) {
-            this.target = new WebGLRenderTarget(size.x, size.y, { type: FloatType, minFilter: NearestFilter, magFilter: NearestFilter });
+            this.target = new WebGLRenderTarget(size.x, size.y, { type: HalfFloatType, minFilter: NearestFilter, magFilter: NearestFilter });
         } else if (this.target.width !== size.x || this.target.height !== size.y) {
             this.target.setSize(size.x, size.y);
         }

@@ -5,7 +5,7 @@
  * and camera as it found them, or the real frame would draw wrong.
  */
 import { describe, expect, it } from 'vitest';
-import { BoxGeometry, Color, Group, Layers, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, Texture } from 'three';
+import { BoxGeometry, Color, Group, HalfFloatType, Layers, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, Texture } from 'three';
 import type { WebGLRenderer } from 'three';
 import { CAVITY_FADE_END, CAVITY_FADE_START, CAVITY_LAYER, CAVITY_RADIUS, ModelCavity, cavityUniforms, patchCavity } from '../../source/public/client-ts/renderer/modelCavity';
 import { fitModel } from '../../source/public/client-ts/renderer/shipModels3D';
@@ -132,6 +132,7 @@ describe('ModelCavity.render', () => {
         cavity.render(renderer as unknown as WebGLRenderer, new Scene(), camera);
         expect(cavityUniforms.cavityOn.value).toBe(1);
         expect(cavityUniforms.cavityMap.value).toBeInstanceOf(Texture);
+        expect((cavityUniforms.cavityMap.value as Texture).type).toBe(HalfFloatType); // half the memory of FloatType
         expect(cavityUniforms.cavityTexel.value.toArray()).toEqual([1 / 1000, 1 / 500]);
         expect(cavityUniforms.cavityRadius.value).toBe(CAVITY_RADIUS * 2);
         expect(cavityUniforms.cavityPixelAngle.value).toBeCloseTo(2 * Math.tan(Math.PI / 6) / 500);
