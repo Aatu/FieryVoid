@@ -11,6 +11,7 @@ import {
 import {
     bolt3DOf, cleanUpBolt3D, newReservations, renderBolt3D, reservationsOf, watchBolt3D
 } from '../../source/public/client-ts/renderer/animationStrategy/animation/effects/bolt3DFlight';
+import { setSimultaneous } from '../../source/public/client-ts/renderer/replaySettings';
 import { boltScale, createBoltProjectile } from '../../source/public/client-ts/renderer/animationStrategy/animation/effects/projectile';
 import { createBoltEffect } from '../../source/public/client-ts/renderer/animationStrategy/animation/effects/BoltEffect';
 import { RAISED_EFFECT_LAYER, assignDrawOrder } from '../../source/public/client-ts/renderer/drawOrder';
@@ -252,7 +253,18 @@ describe('a bolt in the 3D view (bolt3DFlight)', () => {
             boltScale.speed = 1;
             expect(new BoltEffect(container, args).speed).toBeCloseTo(1.6);
             expect(new BoltEffect(container, { ...args, speed: 2 }).speed).toBeCloseTo(2);
+            // the simultaneous replay: slower again, by boltScale.simultaneousSpeed
+            boltScale.speed = 0.5;
+            boltScale.simultaneousSpeed = 0.25;
+            setSimultaneous(true);
+            const slow = new BoltEffect(container, args);
+            expect(slow.speed).toBeCloseTo(1.6 * 0.5 * 0.25);
+            setSimultaneous(false);
+            const normal = new BoltEffect(container, args);
+            expect(normal.speed).toBeCloseTo(0.8);
+            expect(slow.getDuration()).toBeGreaterThan(normal.getDuration()); // in flight longer
         } finally {
+            setSimultaneous(false);
             Object.assign(boltScale, tuned);
         }
     });

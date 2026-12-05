@@ -5,6 +5,7 @@ import { mathlib } from '../../../../mathlib';
 import type { ThreeObject } from '../../../../types/three';
 import type { ParticleAnimation } from '../ParticleAnimation';
 import type { ProjectileArgs } from './BoltEffect';
+import { replaySettings } from '../../../replaySettings';
 
 /** The flight state every projectile effect sets up in its constructor. */
 export interface ProjectileFlight extends ParticleAnimation {
@@ -28,10 +29,15 @@ export const DEFAULT_PROJECTILE_SPEED = 1.6;
 /**
  * Bolts (BoltEffect) only, both views - tweak here:
  * - speed: against the default speed (0.5: half as fast, so twice as long in flight);
+ * - simultaneousSpeed: on top of speed, in the simultaneous replay (replaySettings.ts) only;
  * - size: the bolt against its weapon's size (300 x animationExplosionScale); the hit's explosion keeps that size.
- * (The comparison tests set both to 1: the legacy bolt.)
+ * (The comparison tests set speed and size to 1: the legacy bolt.)
  */
-export const boltScale = { speed: 0.5, size: 0.5 };
+export const boltScale = { speed: 0.5, simultaneousSpeed: 0.5, size: 0.5 };
+
+/** A bolt's speed from its weapon's (or the default): by boltScale.speed, and slower again in the simultaneous replay. */
+export const boltSpeed = (speed: number | undefined): number =>
+    (speed || DEFAULT_PROJECTILE_SPEED) * boltScale.speed * (replaySettings.simultaneous ? boltScale.simultaneousSpeed : 1);
 
 /** A bolt's drawn size (its head; the core is half that): its weapon's size by boltScale.size. */
 export const boltSize = (effect: { size: number }): number => effect.size * boltScale.size;
