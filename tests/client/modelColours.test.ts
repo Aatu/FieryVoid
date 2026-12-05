@@ -6,9 +6,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Object3D, Scene } from 'three';
 import {
-    applyColours, changedColours, colourOf, coloursPath, defaultColourOf, fetchModelColours, modelMaterials, parseColours, type ModelColours
+    applyColours, changedColours, colourOf, coloursPath, defaultColourOf, fetchModelColours, modelMaterials, parseColours
 } from '../../source/public/client-ts/renderer/modelColours';
-import { editColours, type SaveColours } from '../../source/public/client-ts/editor/materialColours';
+import { editColours } from '../../source/public/client-ts/editor/materialColours';
+import { shipModelCatalog } from '../../source/public/client-ts/renderer/shipModelCatalog';
 import { ShipModels3D, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
 
 /** A model as the G'Quan's: a dark hull, a textured part (white base colour), a grey part; one shared. */
@@ -88,7 +89,8 @@ describe('ShipModels3D with a colour file', () => {
     const icon = (): ModelledIcon => {
         const mesh = new Object3D(), sprite = new Object3D();
         mesh.add(sprite);
-        return { ship: { modelPath: 'img/3d/narn/gquan.glb' }, mesh, size: 200, shipSprite: { mesh: sprite } };
+        shipModelCatalog.setAll({ Gquan: { model: 'img/3d/narn/gquan.glb' } });
+        return { ship: { phpclass: 'Gquan' }, mesh, size: 200, shipSprite: { mesh: sprite } };
     };
     const settle = () => new Promise((r) => setTimeout(r, 0));
 
@@ -122,15 +124,10 @@ describe('ShipModels3D with a colour file', () => {
 describe('the editor\'s colours panel', () => {
     afterEach(() => { document.body.innerHTML = ''; });
 
-    function page(canSave = true) {
-        document.body.innerHTML = `
-            <aside id="seMaterials" hidden><div id="seMaterialList"></div>
-            <button id="seSave"></button><div id="seSaveStatus"></div></aside>`;
-        let renders = 0;
-        const saves: [string, ModelColours][] = [];
-        let answer = { ok: true, message: 'Saved to img/3d/narn/gquan.json' };
-        const save: SaveColours = async (path, colours) => { saves.push([path, colours]); return answer; };
-        const panel = editColours({ requestRender: () => { renders++; } }, canSave, save);
+    function page() {
+        document.body.innerHTML = `<div id="seMaterials" hidden><div id="seMaterialList"></div></div>`;
+        let renders = 0, changes = 0;
+        const panel = editColours({ requestRender: () => { renders++; } }, () => { changes++; });
         const $ = (id: string) => document.getElementById(id)!;
         const rows = () => [...document.querySelectorAll('.se-material')].map((row) => ({
             name: row.querySelector('.se-material-name')!.textContent,
@@ -141,7 +138,7 @@ describe('the editor\'s colours panel', () => {
             input.value = value;
             input.dispatchEvent(new Event('input'));
         };
-        return { panel, $, rows, pick, saves, renders: () => renders, answer: (a: typeof answer) => { answer = a; } };
+        return { panel, $, rows, pick, renders: () => renders, changes: () => changes };
     }
 
     it('lists the model\'s materials with their colours, once the model is in', () => {
@@ -168,7 +165,7 @@ describe('the editor\'s colours panel', () => {
         expect(colourOf(decals)).toBe('#8a1a1a');
         expect(p.renders()).toBeGreaterThan(before);
         expect(row.reset.disabled).toBe(false);
-        expect(p.$('seSaveStatus').textContent).toBe('Not saved');
+        expect(p.changes()).toBe(1);
         row.reset.click();
         expect(colourOf(decals)).toBe('#ffffff');
         expect(row.input.value).toBe('#ffffff');
@@ -196,26 +193,23 @@ describe('the editor\'s colours panel', () => {
         expect(p.panel.edits().size).toBe(0);
     });
 
-    it('saves the changed colours for the model, and says how it went', async () => {
+    it('gives Save the model\'s changed colours, only once a colour was picked', () => {
         const p = page();
         const { root } = model();
         applyColours(root, null);
         p.panel.setModel('img/3d/narn/gquan.glb', root);
+        expect(p.panel.changes()).toBeNull();
         p.pick(p.rows()[1]!.input, '#8a1a1a');
-        (p.$('seSave') as HTMLButtonElement).click();
-        await new Promise((r) => setTimeout(r, 0));
-        expect(p.saves).toEqual([['img/3d/narn/gquan.glb', { materials: { 'Material.003': '#8a1a1a' } }]]);
-        expect(p.$('seSaveStatus').textContent).toBe('Saved to img/3d/narn/gquan.json');
-        expect(p.$('seSaveStatus').classList.contains('is-error')).toBe(false);
-        p.answer({ ok: false, message: 'Saving works on a local server only.' });
-        (p.$('seSave') as HTMLButtonElement).click();
-        await new Promise((r) => setTimeout(r, 0));
-        expect(p.$('seSaveStatus').classList.contains('is-error')).toBe(true);
+        expect(p.panel.changes()).toEqual({ modelPath: 'img/3d/narn/gquan.glb', colours: { materials: { 'Material.003': '#8a1a1a' } } });
+        // back to the .glb's colour: still saved, so the file loses it
+        p.rows()[1]!.reset.click();
+        expect(p.panel.changes()).toEqual({ modelPath: 'img/3d/narn/gquan.glb', colours: { materials: {} } });
+        p.panel.setModel('img/3d/narn/gquan.glb', null);
+        expect(p.panel.changes()).toBeNull();
     });
 
-    it('has no Save without the server\'s flag; an unnamed material cannot be coloured', () => {
-        const p = page(false);
-        expect((p.$('seSave') as HTMLButtonElement).hidden).toBe(true);
+    it('an unnamed material cannot be coloured (the file keys colours by name)', () => {
+        const p = page();
         const root = new Group();
         root.add(new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial()));
         applyColours(root, null);

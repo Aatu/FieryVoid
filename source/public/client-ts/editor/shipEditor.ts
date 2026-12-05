@@ -1,5 +1,5 @@
 // Ship editor (shipEditor.php): pick a faction and a ship, and look at its 3D model as the game's 3D
-// view draws it, to check a new model (modelPath / modelScale / modelHeight in its PHP class).
+// view draws it, to check a new model, and set its model, scale, height and material colours.
 //
 // - Factions come from getFactions.php and are grouped as the lobby's Faction Picker groups them
 //   (factionPickerEntry, customSubgroups); a faction's ships from gamelobbyloader.php, as the lobby's
@@ -14,6 +14,8 @@
 //
 // - Clicking a system in the ship window selects it: its position on the model is typed in x, y, z
 //   (model frame, systemPositions.ts) and a white sphere marks it (selectSystems).
+// - The model panel (shipModelPanel.ts) sets the class's model, scale and height (img/3d/ships.json,
+//   shipModelCatalog.ts) and the model's material colours (materialColours.ts), and saves them.
 import {
     Box3, BufferGeometry, Float32BufferAttribute, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial,
     Object3D, PerspectiveCamera, Plane, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, TextureLoader,
@@ -24,6 +26,8 @@ import { ROTATE_KEYS, dragTurn, wheelZoomTarget, zoomGlide } from '../renderer/c
 import { ShipModels3D, shadowRadius, type ModelledIcon } from '../renderer/shipModels3D';
 import { assignDrawOrder } from '../renderer/drawOrder';
 import { editColours } from './materialColours';
+import { editShipModel } from './shipModelPanel';
+import { shipModelCatalog } from '../renderer/shipModelCatalog';
 import { SystemMarker, SystemPositions, systemKey, systemLabel, type PickedSystem, type Position } from './systemPositions';
 import { FACTION_GROUP_ORDER, createGamelobby, factionPickerEntry, type FactionGroupName, type FactionPickerEntry } from '../gamelobby';
 
@@ -43,9 +47,6 @@ export interface EditorShip {
     faction?: string;
     imagePath?: string;
     canvasSize?: number;
-    modelPath?: string | null;
-    modelScale?: number;
-    modelHeight?: number;
     pointCost?: number;
 }
 
@@ -83,9 +84,9 @@ export function groupFactions(names: readonly string[], powerRating: (faction: s
     return groups;
 }
 
-/** A faction's ships for the list: by class name, optionally only those with a model. */
-export function shipRows(ships: readonly EditorShip[], modelOnly: boolean): EditorShip[] {
-    return ships.filter((s) => !modelOnly || Boolean(s.modelPath)).slice().sort((a, b) => a.shipClass.localeCompare(b.shipClass));
+/** A faction's ships for the list: by class name, optionally only those with a model (hasModel: by class). */
+export function shipRows(ships: readonly EditorShip[], modelOnly: boolean, hasModel: (phpclass: string) => boolean): EditorShip[] {
+    return ships.filter((s) => !modelOnly || hasModel(s.phpclass)).slice().sort((a, b) => a.shipClass.localeCompare(b.shipClass));
 }
 
 /** What the editor uses of the lobby's window.gamedata (gamelobby.ts), to open a ship window. */
@@ -168,9 +169,9 @@ export class ShipEditorView {
     private icon: ModelledIcon | null = null;
     private readonly marker = new SystemMarker();
     private markerAt: Position | null = null;
-    /** Called once the shown ship's model is in (the editor's colours panel). */
-    onModel: ((model: Object3D) => void) | null = null;
-    private modelReported = false;
+    /** Called when the shown ship's model is in, or replaced, or gone (null): the editor's colours panel. */
+    onModel: ((model: Object3D | null) => void) | null = null;
+    private reportedModel: Object3D | null = null;
     private zoomTarget = START_ZOOM;
     private dirty = true;
     private drag: { button: number; x: number; y: number; grab: Vector2 | null } | null = null;
@@ -198,7 +199,7 @@ export class ShipEditorView {
         this.scene.add(hexGrid());
         this.models = new ShipModels3D(() => this.requestRender(), this.renderer);
         this.icon = null;
-        this.modelReported = false;
+        this.reportedModel = null;
         if (ship) {
             const size = ship.canvasSize ?? 200;
             const mesh = new Object3D();
@@ -243,9 +244,9 @@ export class ShipEditorView {
         const focus = { ...this.rig.target, radius: shadowRadius(this.rig.zoom, width, height), yaw: this.rig.yaw };
         this.models.sync(this.icon ? [this.icon] : [], true, this.scene, BOARD_Z_SCALE, focus);
         const shown = this.icon ? this.models.modelOf(this.icon) : null;
-        if (shown && !this.modelReported) {
-            this.modelReported = true;
-            this.onModel?.(shown.model);
+        if ((shown?.model ?? null) !== this.reportedModel) {
+            this.reportedModel = shown?.model ?? null;
+            this.onModel?.(this.reportedModel);
         }
         this.marker.place(shown, this.markerAt);
         this.scene.updateMatrixWorld();
@@ -379,11 +380,25 @@ export async function startShipEditor(): Promise<void> {
     let faction = '';
     let ships: EditorShip[] = [];
     const systems = selectSystems(view, page);
-    const colours = editColours(view, (window as unknown as { editorCanSave?: boolean }).editorCanSave === true);
-    view.onModel = (model) => colours.setModel(current?.modelPath ?? null, model);
+    const editorPage = window as unknown as { editorCanSave?: boolean; editorModels?: string[] };
+    const catalogLoad = shipModelCatalog.load();
+    const modelOf = (ship: EditorShip | null) => (ship && shipModelCatalog.settingsFor(ship.phpclass)?.path) ?? null;
+    const colours = editColours(view, () => modelPanel.setStatus('Not saved'));
+    const modelPanel = editShipModel({
+        view, catalog: shipModelCatalog, colours, canSave: editorPage.editorCanSave === true, models: editorPage.editorModels ?? [],
+        onChange: () => {
+            // the 3D tags follow the entry; the list keeps its scroll
+            const list = $('seShipList');
+            const top = list.scrollTop;
+            listShips();
+            list.scrollTop = top;
+        }
+    });
+    view.onModel = (model) => colours.setModel(modelOf(current), model);
     const showShip = (ship: EditorShip) => {
         current = ship;
-        colours.setModel(ship.modelPath ?? null, null);
+        colours.setModel(modelOf(ship), null);
+        modelPanel.setShip(ship.phpclass);
         view.show(ship);
         systems.setShip(ship);
         try {
@@ -393,9 +408,6 @@ export async function startShipEditor(): Promise<void> {
         }
         info.textContent = '';
         info.append(element('strong', '', ship.shipClass), element('div', '', ship.phpclass));
-        info.append(element('div', '', ship.modelPath
-            ? `${ship.modelPath} · scale ${ship.modelScale ?? 1} · height ${ship.modelHeight ?? 25}`
-            : 'No 3D model: the ship image is shown.'));
     };
 
     // ships of one faction
@@ -403,8 +415,9 @@ export async function startShipEditor(): Promise<void> {
     const listShips = () => {
         const list = $('seShipList');
         list.textContent = '';
-        for (const ship of shipRows(ships, modelOnly.checked)) {
-            const button = row(ship.shipClass, ship.modelPath ? '3D' : '', false, () => {
+        const hasModel = (phpclass: string) => Boolean(shipModelCatalog.settingsFor(phpclass));
+        for (const ship of shipRows(ships, modelOnly.checked, hasModel)) {
+            const button = row(ship.shipClass, hasModel(ship.phpclass) ? '3D' : '', false, () => {
                 list.querySelectorAll('.is-current').forEach((n) => n.classList.remove('is-current'));
                 button.classList.add('is-current');
                 showShip(ship);
@@ -426,6 +439,7 @@ export async function startShipEditor(): Promise<void> {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ faction })
         }).then((r) => r.json());
         ships = shipsFromReply(reply, faction);
+        await catalogLoad; // the 3D tags
         listShips();
     };
     $('seFactionBack').addEventListener('click', () => {

@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { DirectionalLight, Group, Mesh, BoxGeometry, MeshStandardMaterial, Object3D, Scene } from 'three';
 import { MIN_TINT_BRIGHTNESS, TINT_SATURATION, mapBackgroundUrl, tintFromPixels } from '../../source/public/client-ts/renderer/backgroundTint';
 import { RIM_COLOR, ShipModels3D, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
+import { shipModelCatalog } from '../../source/public/client-ts/renderer/shipModelCatalog';
 
 /** count pixels of one RGB colour, as RGBA bytes */
 function pixels(...parts: [number, [number, number, number]][]): number[] {
@@ -87,7 +88,8 @@ describe('ShipModels3D rim colour', () => {
         const mesh = new Object3D();
         const sprite = new Object3D();
         mesh.add(sprite);
-        const icon: ModelledIcon = { ship: { modelPath: 'a.glb' }, mesh, size: 200, shipSprite: { mesh: sprite } };
+        shipModelCatalog.setAll({ A: { model: 'a.glb' } });
+        const icon: ModelledIcon = { ship: { phpclass: 'A' }, mesh, size: 200, shipSprite: { mesh: sprite } };
         models.sync([icon], true, scene, 1e-3);
         await new Promise((resolve) => setTimeout(resolve, 0));
         models.sync([icon], true, scene, 1e-3);

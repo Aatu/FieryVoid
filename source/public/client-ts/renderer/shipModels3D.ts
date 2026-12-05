@@ -1,6 +1,7 @@
-// 3D view: ship models. A ship whose class sets modelPath (BaseShip::$modelPath, a .glb under
-// source/public) is drawn in the 3D view as that model instead of its 2D image; in 2D, and for every
-// ship without a model, the image stays.
+// 3D view: ship models. A ship whose class has a model in img/3d/ships.json (shipModelCatalog.ts: the
+// .glb, its scale and height, by ship class) is drawn in the 3D view as that model instead of its 2D
+// image; in 2D, and for every ship without a model, the image stays. A changed entry (the ship
+// editor) is followed: another model replaces the shown one, scale and height apply at once.
 //
 // - Each model file loads once (GLTFLoader, imported on first use so the 2D view never pays for it);
 //   every ship gets its own clone (sharing the geometry and materials; a per-ship skin would give
@@ -9,10 +10,10 @@
 //   the ship sprite (setFacing turns the sprite, not the mesh) and replaces it: the sprite is hidden
 //   while the model is shown. Nothing else in the client hides the ship sprite itself.
 // - Fit: the model's longest side on the board matches the image's ship (FIT_TO_IMAGE of the image's
-//   width), times the class's modelScale; its nose points where the image's does (game facing 0, +x).
+//   width), times the class's scale; its nose points where the image's does (game facing 0, +x).
 //   Models come Z-up with the nose along +y (Blender's front view, exported without "+Y up"), so they
 //   turn -90° around z.
-// - Height: the model's middle hovers modelHeight game units over the board, like a miniature on a
+// - Height: the model's middle hovers the class's height in game units over the board, like a miniature on a
 //   stand (rules stay 2D; the height is only for the look).
 // - The board is pressed flat in 3D (scene.scale.z); the model's own z scale undoes that, so it
 //   keeps its proportions. It draws after the board (renderLayer 1) and keeps its depth test
@@ -29,6 +30,7 @@ import type { Material, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from 'th
 import { sampleBackgroundTint } from './backgroundTint';
 import { CAVITY_LAYER, ModelCavity, patchCavity } from './modelCavity';
 import { applyColours, fetchModelColours, type ModelColours } from './modelColours';
+import { DEFAULT_MODEL_SCALE, ShipModelCatalog, shipModelCatalog } from './shipModelCatalog';
 import { isMapBackgroundOff } from './terrain/StarField';
 
 /** Share of the image's width the model's length takes (the ship images fill nearly all of theirs). */
@@ -78,13 +80,11 @@ export function shadowRadius(zoom: number, width: number, height: number): numbe
     return zoom * Math.hypot(width, height) * SHADOW_VIEW_SCALE;
 }
 
-/** Defaults for a ship whose blueprint carries no modelScale / modelHeight (BaseShip has the same). */
-export const DEFAULT_MODEL_SCALE = 1;
-export const DEFAULT_MODEL_HEIGHT = 25;
+export { DEFAULT_MODEL_HEIGHT, DEFAULT_MODEL_SCALE } from './shipModelCatalog';
 
-/** The parts of a ShipIcon this module uses. */
+/** The parts of a ShipIcon this module uses (the ship's class picks its model). */
 export interface ModelledIcon {
-    ship: { modelPath?: string | null; modelScale?: number; modelHeight?: number };
+    ship: { phpclass?: string };
     mesh: Object3D;
     size: number;
     shipSprite: { mesh: Object3D } | null;
@@ -149,6 +149,7 @@ export class ShipModels3D {
     private readonly models = new Map<string, Promise<Object3D | null>>();
     private readonly loaded = new Map<string, Object3D | null>();
     private lit = false;
+    private catalogAsked = false;
     private sun: DirectionalLight | null = null;
     private rim: DirectionalLight | null = null;
     private cavity: ModelCavity | null = null;
@@ -160,11 +161,13 @@ export class ShipModels3D {
      * renderer: for the environment map that gives the models' metal something to reflect.
      * sampleTint: the map picture's colour for the rim light (null = keep RIM_COLOR).
      * loadColours: the model's colour file (modelColours.ts; null = the .glb's own colours).
+     * catalog: which class has which model (img/3d/ships.json), loaded on the first sync.
      */
     constructor(private readonly onLoaded: () => void, private readonly renderer: WebGLRenderer | null = null,
         private readonly load: ModelLoader = loadGltf,
         private readonly sampleTint: () => Promise<number | null> = sampleBackgroundTint,
-        private readonly loadColours: (path: string) => Promise<ModelColours | null> = fetchModelColours) { }
+        private readonly loadColours: (path: string) => Promise<ModelColours | null> = fetchModelColours,
+        private readonly catalog: ShipModelCatalog = shipModelCatalog) { }
 
     /**
      * Brings every icon's model in line with the view, before each render: in 3D a ship with a
@@ -173,14 +176,27 @@ export class ShipModels3D {
      * focus: the part of the board in view, which the sun's shadow map covers.
      */
     sync(icons: readonly ModelledIcon[], view3D: boolean, scene: Scene, boardZScale: number, focus?: ShadowFocus): void {
+        if (!this.catalog.loaded && !this.catalogAsked) {
+            this.catalogAsked = true;
+            void this.catalog.load().then(() => this.onLoaded());
+        }
         for (const icon of icons) {
-            const path = icon.ship.modelPath;
-            if (!path || !icon.shipSprite) continue;
+            if (!icon.shipSprite) continue;
+            const settings = this.catalog.settingsFor(icon.ship.phpclass) ?? null;
             let holder = holders.get(icon);
+            if (holder && holder.userData.path !== settings?.path) {
+                // the class's model was changed (or taken away): the image until the new one is in
+                icon.mesh.remove(holder);
+                holders.delete(icon);
+                icon.shipSprite.mesh.visible = true;
+                holder = undefined;
+            }
+            if (!settings) continue;
             if (view3D && !holder) {
-                const model = this.get(path);
+                const model = this.get(settings.path);
                 if (model) {
-                    holder = fitModel(model.clone(true), icon.size / 2, icon.ship.modelScale ?? DEFAULT_MODEL_SCALE);
+                    holder = fitModel(model.clone(true), icon.size / 2, DEFAULT_MODEL_SCALE);
+                    holder.userData.path = settings.path;
                     holders.set(icon, holder);
                     icon.mesh.add(holder);
                     this.light(scene);
@@ -192,11 +208,11 @@ export class ShipModels3D {
             if (!view3D) continue;
             holder.rotation.z = icon.shipSprite.mesh.rotation.z;
             // world scale: x/y = icon scale * fit; z = scene z * holder z, made to match
-            const fit = holder.userData.fit as number;
+            const fit = (holder.userData.fit as number) * settings.scale;
             const iconScale = icon.mesh.scale.x || 1;
             holder.scale.set(fit, fit, fit * iconScale / boardZScale);
             // hover: the icon's mesh is unscaled in z, the scene presses z by boardZScale
-            holder.position.z = (icon.ship.modelHeight ?? DEFAULT_MODEL_HEIGHT) * iconScale / boardZScale;
+            holder.position.z = settings.height * iconScale / boardZScale;
         }
         // after the loop: the first model to arrive is what adds the sun
         if (this.sun) this.aimSun(this.sun, boardZScale, focus);

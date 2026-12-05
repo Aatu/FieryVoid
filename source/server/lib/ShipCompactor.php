@@ -345,12 +345,6 @@ class ShipCompactor
             unset($ship[$key]);
         }
 
-        /* modelPath (the 3D view's model) is set on a handful of classes; the rest would each carry
-           a bare null and model settings nothing reads. Sent only with a model. */
-        if (!isset($ship['modelPath'])) {
-            unset($ship['modelPath'], $ship['modelScale'], $ship['modelHeight']);
-        }
-
         /* An Ancient/Primordial hull, a flight and a mine all offer no per-system refits, which is
            640 of the 2,557 classes carrying a bare `[]` for nothing. Same rule the empty-array pass
            in compactSystem applies; systemEnhancements.js treats absent and empty identically. */

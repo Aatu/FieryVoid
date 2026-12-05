@@ -177,13 +177,13 @@ html, body.se-page {
   cursor: pointer;
 }
 
-/* The model's material colours (#seMaterials): bottom right, under the system panel. */
+/* The model panel (#seModel): model, scale, height and material colours; bottom right, under the system panel. */
 .se-materials {
   position: absolute;
   right: 12px;
   bottom: 12px;
-  width: 240px;
-  max-height: 50vh;
+  width: 280px;
+  max-height: 60vh;
   display: flex;
   flex-direction: column;
   padding: 10px 14px;
@@ -249,4 +249,22 @@ html, body.se-page {
 }
 .se-save-status.is-error {
   color: #ff7a7a;
+}
+.se-materials .se-field select {
+  flex: 1;
+  min-width: 0;
+}
+.se-model-size {
+  margin-top: 8px;
+}
+.se-materials-head {
+  margin-top: 10px;
+}
+#seMaterials {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#seMaterials[hidden] {
+  display: none;
 }

@@ -1,10 +1,7 @@
 // Ship editor: the shown model's materials and their base colours (renderer/modelColours.ts). Each
-// material gets a colour picker; a change shows at once, and Save writes the colours that differ
-// from the .glb's to the model's colour file (shipEditorSave.php), which the game reads when it
-// loads the model.
-//
-// Saving needs the server's shipEditorSave flag (varconfig.php: on for a local server only, as it
-// writes into the public folder); without it the page has no Save button.
+// material gets a colour picker; a change shows at once. The model panel's Save (shipModelPanel.ts)
+// writes the colours that differ from the .glb's to the model's colour file (shipEditorSave.php),
+// which the game reads when it loads the model.
 import type { Object3D } from 'three';
 import {
     changedColours, colourOf, coloursPath, defaultColourOf, modelMaterials, type ColouredMaterial, type ModelColours
@@ -29,30 +26,23 @@ export const postColours: SaveColours = async (modelPath, colours) => {
 };
 
 /**
- * The colours panel (#seMaterials). setModel is called with the shown ship's model once it is in
- * (null while none): the list is rebuilt, and colours changed but not saved are put back on it (a new
- * background rebuilds the scene and loads the model afresh). Another model drops them.
+ * The material list (#seMaterialList, with #seMaterials round it). setModel is called with the shown
+ * ship's model once it is in (null while none): the list is rebuilt, and colours changed but not saved
+ * are put back on it (a new background rebuilds the scene and loads the model afresh). Another model
+ * drops them. onChange: a colour was picked.
  */
-export function editColours(view: { requestRender(): void }, canSave: boolean, save: SaveColours = postColours) {
+export function editColours(view: { requestRender(): void }, onChange: () => void = () => { }) {
     const $ = (id: string) => document.getElementById(id)!;
     const list = $('seMaterialList');
-    const saveButton = $('seSave') as HTMLButtonElement;
-    const status = $('seSaveStatus');
     let modelPath: string | null = null;
     let model: Object3D | null = null;
     /** Colours picked for the current model, by material name: survive a reload of the same model. */
     let edits = new Map<string, string>();
 
-    saveButton.hidden = !canSave;
-    const setStatus = (text: string, error = false) => {
-        status.textContent = text;
-        status.classList.toggle('is-error', error);
-    };
-
     const pick = (material: ColouredMaterial, colour: string) => {
         material.color.set(colour);
         if (material.name) edits.set(material.name, colourOf(material));
-        setStatus('Not saved');
+        onChange();
         view.requestRender();
     };
 
@@ -88,10 +78,7 @@ export function editColours(view: { requestRender(): void }, canSave: boolean, s
     };
 
     const setModel = (path: string | null, loaded: Object3D | null) => {
-        if (path !== modelPath) {
-            edits = new Map();
-            setStatus('');
-        }
+        if (path !== modelPath) edits = new Map();
         modelPath = path;
         model = loaded;
         $('seMaterials').hidden = !loaded;
@@ -105,14 +92,9 @@ export function editColours(view: { requestRender(): void }, canSave: boolean, s
         view.requestRender();
     };
 
-    saveButton.addEventListener('click', async () => {
-        if (!model || !modelPath) return;
-        saveButton.disabled = true;
-        setStatus('Saving…');
-        const result = await save(modelPath, changedColours(model));
-        saveButton.disabled = false;
-        setStatus(result.message, !result.ok);
-    });
+    /** What Save writes: the model and its colours that differ from the .glb's; null if none were picked. */
+    const changes = (): { modelPath: string; colours: ModelColours } | null =>
+        model && modelPath && edits.size ? { modelPath, colours: changedColours(model) } : null;
 
-    return { setModel, edits: () => new Map(edits) };
+    return { setModel, changes, edits: () => new Map(edits) };
 }

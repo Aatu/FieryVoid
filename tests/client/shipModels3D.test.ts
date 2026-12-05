@@ -1,12 +1,16 @@
 /**
- * 3d-renderer: ship models (renderer/shipModels3D.ts). A ship whose class sets modelPath shows its
+ * 3d-renderer: ship models (renderer/shipModels3D.ts). A ship whose class has a model (img/3d/ships.json,
+ * shipModelCatalog.ts) shows its
  * model instead of its image in the 3D view; in 2D the image is back. The model is fitted to the
  * image (length, centre, nose along +x) and keeps its depth test in the flattened 3D board.
  */
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Box3, BoxGeometry, DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Scene, Vector3 } from 'three';
 import { AMBIENT_COLOR, AMBIENT_INTENSITY, DEFAULT_MODEL_HEIGHT, RIM_COLOR, RIM_ELEVATION, SUN_COLOR, FIT_TO_IMAGE, SHADOW_MAP_SIZE, SUN_DIRECTION, SUN_INTENSITY, shadowRadius, ShipModels3D, fitModel, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
 import { assignDrawOrder } from '../../source/public/client-ts/renderer/drawOrder';
+import { shipModelCatalog } from '../../source/public/client-ts/renderer/shipModelCatalog';
+
+beforeEach(() => shipModelCatalog.setAll({}));
 
 /** A stand-in model shaped like the Primus file: Z-up, long along y (nose at +y), off-centre. */
 function testModel(): Group {
@@ -20,12 +24,15 @@ function testModel(): Group {
     return model;
 }
 
-function icon(modelPath: string | null, facing = 0, settings: { modelScale?: number; modelHeight?: number } = {}): ModelledIcon {
+/** A ship icon; with a model path, its class (named after the settings) has that model in the catalog. */
+function icon(modelPath: string | null, facing = 0, settings: { scale?: number; height?: number } = {}): ModelledIcon {
     const mesh = new Object3D();
     const sprite = new Object3D();
     sprite.rotation.z = facing;
     mesh.add(sprite);
-    return { ship: { modelPath, ...settings }, mesh, size: 200, shipSprite: { mesh: sprite } };
+    const phpclass = modelPath ? `${modelPath}@${settings.scale ?? ''}/${settings.height ?? ''}` : 'NoModel';
+    if (modelPath) shipModelCatalog.set(phpclass, { model: modelPath, ...settings });
+    return { ship: { phpclass }, mesh, size: 200, shipSprite: { mesh: sprite } };
 }
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -117,17 +124,18 @@ describe('ShipModels3D.sync', () => {
         expect(load).toHaveBeenCalledTimes(1);
     });
 
-    it('uses the class\'s modelScale and modelHeight', async () => {
+    it('uses the class\'s scale and height', async () => {
         const models = new ShipModels3D(() => { }, null, async () => testModel());
         const scene = new Scene();
-        const ship = icon('a.glb', 0, { modelScale: 2, modelHeight: 40 });
+        const ship = icon('a.glb', 0, { scale: 2, height: 40 });
         const plain = icon('a.glb');
         models.sync([ship, plain], true, scene, 1e-3);
         await flush();
         models.sync([ship, plain], true, scene, 1e-3);
         const holder = ship.mesh.children.find((c) => c.userData.fit)!;
         const plainHolder = plain.mesh.children.find((c) => c.userData.fit)!;
-        expect(holder.userData.fit).toBeCloseTo(2 * plainHolder.userData.fit);
+        expect(holder.scale.x).toBeCloseTo(2 * plainHolder.scale.x);
+        expect(holder.scale.z).toBeCloseTo(2 * plainHolder.scale.z);
         scene.add(ship.mesh);
         scene.scale.z = 1e-3;
         scene.updateMatrixWorld(true);

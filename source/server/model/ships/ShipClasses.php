@@ -5,13 +5,6 @@ class BaseShip {
     public $Enormous = false; //size class 4 is NOT implemented!!! for semi-Enormous unit, set this variable to True
     public $Huge = 0; //For massive terrain units, denotes how many hexes radius they have from centre hex.
     public $imagePath, $shipClass;
-    /** 3D view: the ship's glTF model (.glb), a path relative to source/public like imagePath; null = the
-        3D view draws the 2D image instead. Sent with the blueprint (window.staticShips), left out when null. */
-    public $modelPath = null;
-    /** 3D view: size of the model against the 2D image. 1 = as long as the ship in the image. */
-    public $modelScale = 1;
-    /** 3D view: how high the model hovers over the board, in game units (a hex is ~87 across). */
-    public $modelHeight = 25;
     public $systems = array();
     //getStructureSystem's table (TACTICAL_AI_PLAN.md stage T8): int location => the hull's first Structure there, built from this many
     //systems (rebuilt when the count changes); null = a location that is not a plain int, so it walks the systems as it always did

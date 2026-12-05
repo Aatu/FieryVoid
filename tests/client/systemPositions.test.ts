@@ -12,6 +12,7 @@ import {
 import { selectSystems } from '../../source/public/client-ts/editor/shipEditor';
 import { ShipModels3D, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
 import { Scene } from 'three';
+import { shipModelCatalog } from '../../source/public/client-ts/renderer/shipModelCatalog';
 
 const box = new Box3(new Vector3(-18, 31, -8), new Vector3(18, 112, 8)); // the Primus .glb's extent
 
@@ -87,7 +88,8 @@ describe('ShipModels3D.modelOf', () => {
         const models = new ShipModels3D(() => { }, null, async () => glb, async () => null);
         const mesh3 = new Object3D(), sprite = new Object3D();
         mesh3.add(sprite);
-        const icon: ModelledIcon = { ship: { modelPath: 'p.glb' }, mesh: mesh3, size: 200, shipSprite: { mesh: sprite } };
+        shipModelCatalog.setAll({ P: { model: 'p.glb' } });
+        const icon: ModelledIcon = { ship: { phpclass: 'P' }, mesh: mesh3, size: 200, shipSprite: { mesh: sprite } };
         expect(models.modelOf(icon)).toBeNull();
         models.sync([icon], true, new Scene(), 1e-3);
         await new Promise((r) => setTimeout(r, 0));

@@ -1,0 +1,92 @@
+// 3D view: which ship class is drawn with which model, at what size and height. The server has no
+// use for any of it, so it lives with the models, in one file keyed by ship class (PHP phpclass):
+//
+//     img/3d/ships.json
+//     { "Gquan": { "model": "img/3d/narn/gquan.glb", "scale": 1, "height": 25 } }
+//
+// - model: the .glb, relative to the page like imagePath; a class without an entry is drawn as its image.
+// - scale: model size against the image (1 = as long as the image's ship); default DEFAULT_MODEL_SCALE.
+// - height: how high the model's middle hovers over the board, game units; default DEFAULT_MODEL_HEIGHT.
+// An entry may hold more later (the systems' positions on the model); what this file does not know
+// it keeps. One entry per class: a variant sharing a model has an entry of its own.
+//
+// The page loads the file once (shipModelCatalog); the ship editor changes it there and saves it
+// (shipEditorSave.php).
+
+/** Defaults for an entry without scale / height. */
+export const DEFAULT_MODEL_SCALE = 1;
+export const DEFAULT_MODEL_HEIGHT = 25;
+export const CATALOG_PATH = 'img/3d/ships.json';
+
+export interface ShipModelEntry { model: string; scale?: number; height?: number; [more: string]: unknown }
+export interface ModelSettings { path: string; scale: number; height: number }
+
+const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+
+/** The file's entries, keeping only those with a model path; bad scale / height are left out (defaults). */
+export function parseCatalog(json: unknown): Record<string, ShipModelEntry> {
+    const entries: Record<string, ShipModelEntry> = {};
+    if (!json || typeof json !== 'object' || Array.isArray(json)) return entries;
+    for (const [phpclass, given] of Object.entries(json as Record<string, unknown>)) {
+        if (!given || typeof given !== 'object') continue;
+        const entry = { ...(given as Record<string, unknown>) };
+        if (typeof entry.model !== 'string' || !entry.model) continue;
+        if (!finite(entry.scale) || entry.scale <= 0) delete entry.scale;
+        if (!finite(entry.height)) delete entry.height;
+        entries[phpclass] = entry as ShipModelEntry;
+    }
+    return entries;
+}
+
+export class ShipModelCatalog {
+    private entries: Record<string, ShipModelEntry> | null = null;
+    private loading: Promise<void> | null = null;
+
+    constructor(private readonly fetcher: () => typeof fetch = () => fetch) { }
+
+    /** Loads the file, once; no file (or a broken one) is no models. */
+    load(): Promise<void> {
+        this.loading ??= (async () => {
+            try {
+                // revalidated every time, so what the editor saved shows on the next page load
+                const response = await this.fetcher()(CATALOG_PATH, { cache: 'no-cache' });
+                this.entries = response.ok ? parseCatalog(await response.json()) : {};
+            } catch {
+                this.entries = {};
+            }
+        })();
+        return this.loading;
+    }
+
+    get loaded(): boolean { return this.entries !== null; }
+
+    /** The class's model settings; null without a model, undefined until the file is in. */
+    settingsFor(phpclass: string | undefined): ModelSettings | null | undefined {
+        if (!this.entries) return undefined;
+        const entry = phpclass ? this.entries[phpclass] : undefined;
+        if (!entry) return null;
+        return { path: entry.model, scale: entry.scale ?? DEFAULT_MODEL_SCALE, height: entry.height ?? DEFAULT_MODEL_HEIGHT };
+    }
+
+    /** A copy of the class's entry, as the file has it (with what this file does not know). */
+    entry(phpclass: string): ShipModelEntry | null {
+        const entry = this.entries?.[phpclass];
+        return entry ? { ...entry } : null;
+    }
+
+    /** The editor's change: a class's entry (null: no model, the image is drawn). */
+    set(phpclass: string, entry: ShipModelEntry | null): void {
+        this.entries ??= {};
+        if (entry) this.entries[phpclass] = { ...entry };
+        else delete this.entries[phpclass];
+    }
+
+    /** Replaces every entry (tests; a page that has the file already). */
+    setAll(entries: Record<string, ShipModelEntry>): void {
+        this.entries = parseCatalog(entries);
+        this.loading = Promise.resolve();
+    }
+}
+
+/** The page's catalog: the game's 3D view and the ship editor read (and the editor changes) this one. */
+export const shipModelCatalog = new ShipModelCatalog();

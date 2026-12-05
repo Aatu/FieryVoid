@@ -68,14 +68,15 @@ describe('ship editor menu', () => {
     });
 
     const ships: EditorShip[] = [
-        { phpclass: 'Primus', shipClass: 'Primus Battlecruiser', modelPath: 'img/3d/centauri/primus.glb' },
+        { phpclass: 'Primus', shipClass: 'Primus Battlecruiser' },
         { phpclass: 'Altarian', shipClass: 'Altarian Destroyer' },
-        { phpclass: 'Octurion', shipClass: 'Octurion Battleship', modelPath: null }
+        { phpclass: 'Octurion', shipClass: 'Octurion Battleship' }
     ];
 
     it('lists a faction\'s ships by class name, or only those with a model', () => {
-        expect(shipRows(ships, false).map((s) => s.phpclass)).toEqual(['Altarian', 'Octurion', 'Primus']);
-        expect(shipRows(ships, true).map((s) => s.phpclass)).toEqual(['Primus']);
+        const hasModel = (phpclass: string) => phpclass === 'Primus';
+        expect(shipRows(ships, false, hasModel).map((s) => s.phpclass)).toEqual(['Altarian', 'Octurion', 'Primus']);
+        expect(shipRows(ships, true, hasModel).map((s) => s.phpclass)).toEqual(['Primus']);
     });
 
     it('reads gamelobbyloader.php\'s reply, keyed by faction, as a list or a map', () => {

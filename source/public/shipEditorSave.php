@@ -1,6 +1,7 @@
 <?php
-// Ship editor: saves a model's material colours next to the model (ShipEditorSaving). A logged-in
-// player, on a local server with the shipEditorSave flag on; anywhere else it refuses.
+// Ship editor: saves a model's material colours next to the model, or a ship class's model, scale and
+// height in img/3d/ships.json (ShipEditorSaving). A logged-in player, on
+// a local server with the shipEditorSave flag on; anywhere else it refuses.
 require_once 'global.php';
 require_once dirname(__DIR__) . '/server/lib/ShipEditorSaving.php';
 
@@ -21,5 +22,9 @@ if (!ShipEditorSaving::canSave()) $reply(403, array('error' => 'Saving works on 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') $reply(405, array('error' => 'POST the colours.'));
 
 $input = json_decode((string)file_get_contents('php://input'), true);
-list($status, $body) = ShipEditorSaving::save(ShipEditorSaving::publicDir(__DIR__), $input);
+$publicDir = ShipEditorSaving::publicDir(__DIR__);
+// { phpclass, model, scale, height }: a class's entry in img/3d/ships.json; { modelPath, materials }: a model's colours
+list($status, $body) = is_array($input) && isset($input['phpclass'])
+    ? ShipEditorSaving::saveShip($publicDir, $input)
+    : ShipEditorSaving::save($publicDir, $input);
 $reply($status, $body);

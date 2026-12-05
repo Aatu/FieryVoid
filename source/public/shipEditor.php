@@ -18,7 +18,19 @@ $maps = array_map('basename', glob(__DIR__ . '/img/maps/*.jpg') ?: []);
 natsort($maps);
 $maps = array_values($maps);
 
-// saving a model's colours writes into the public folder: a local server only (shipEditorSave.php)
+// the models a ship class can be given (img/3d, any depth), for the model panel
+$models = array();
+$modelDir = __DIR__ . '/img/3d';
+if (is_dir($modelDir)) {
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($modelDir, FilesystemIterator::SKIP_DOTS)) as $file) {
+        if (strtolower($file->getExtension()) === 'glb') {
+            $models[] = 'img/3d/' . str_replace('\\', '/', substr($file->getPathname(), strlen($modelDir) + 1));
+        }
+    }
+}
+sort($models);
+
+// saving writes into the public folder: a local server only (shipEditorSave.php)
 require_once dirname(__DIR__) . '/server/lib/ShipEditorSaving.php';
 $canSave = ShipEditorSaving::canSave();
 ?>
@@ -45,6 +57,7 @@ $canSave = ShipEditorSaving::canSave();
     <script src="<?php echo AssetLoader::getAssetUrl('client/lobbyStubs.js'); ?>"></script>
     <script>window.editorMaps = <?php echo json_encode($maps, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
     <script>window.editorCanSave = <?php echo $canSave ? 'true' : 'false'; ?>;</script>
+    <script>window.editorModels = <?php echo json_encode($models, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;</script>
 </head>
 <body class="se-page">
     <div id="background" style="background-image:url(img/maps/<?php echo htmlspecialchars($maps[0] ?? '1.Default.jpg'); ?>)"></div>
@@ -94,13 +107,26 @@ $canSave = ShipEditorSaving::canSave();
         <p class="se-help">Model coordinates, as in Blender (Z up). The faint sphere shows through the hull, for systems inside the ship.</p>
     </aside>
 
-    <!-- The model's materials and their base colours (editor/materialColours.ts), bottom right; Save
-         writes them next to the model, where the game reads them (renderer/modelColours.ts). -->
-    <aside id="seMaterials" class="se-materials" hidden>
+    <!-- The ship class's model, scale and height (img/3d/ships.json, editor/shipModelPanel.ts) and the
+         model's material colours (editor/materialColours.ts), bottom right; Save writes them where the
+         game reads them. -->
+    <aside id="seModel" class="se-materials" hidden>
         <div class="se-system-head">
-            <span class="se-system-label">Material colours</span>
+            <span class="se-system-label">3D model</span>
         </div>
-        <div id="seMaterialList" class="se-material-list"></div>
+        <label class="se-field">Model
+            <select id="seModelPath"></select>
+        </label>
+        <div class="se-xyz se-model-size">
+            <label>Scale <input id="seModelScale" type="number" step="0.05" min="0.05"></label>
+            <label>Height <input id="seModelHeight" type="number" step="1"></label>
+        </div>
+        <div id="seMaterials" hidden>
+            <div class="se-system-head se-materials-head">
+                <span class="se-system-label">Material colours</span>
+            </div>
+            <div id="seMaterialList" class="se-material-list"></div>
+        </div>
         <button type="button" id="seSave" class="se-save">Save</button>
         <div id="seSaveStatus" class="se-save-status"></div>
 <?php if (!$canSave): ?>

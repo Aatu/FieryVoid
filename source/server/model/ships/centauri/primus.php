@@ -8,7 +8,6 @@ class Primus extends BaseShip{
 		$this->faction = "Centauri Republic";
         $this->phpclass = "Primus";
         $this->imagePath = "img/ships/primus.png";
-        $this->modelPath = "img/3d/centauri/primus.glb";
         $this->shipClass = "Primus Battlecruiser";
         $this->shipSizeClass = 3;
         $this->fighters = array("normal"=>12);
