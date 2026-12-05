@@ -42,6 +42,9 @@ interface HexAnimation {
 
 /** A turn in place takes as long as moving this far per degree (a 60 degree pivot: about half a hex). */
 export const PIVOT_SPAN_PER_DEGREE = 0.7;
+/** A turn starts this much of the move (game units, as span) before its hex step, and ends this much after it. */
+export const TURN_LEAD = 45;
+export const TURN_TRAIL = 15;
 
 interface TurnData { turnAngle: number; startAngle: number; endAngle: number }
 
@@ -159,13 +162,12 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
         const animation = animationAndCompletition.animation!;
         const done = animationAndCompletition.done;
 
-        const turnPercent = this.turnCurve.getPoint(done).y;
         const position = animation.curve.getPoint(done);
-        const turnAngle = animation.turnAngle * turnPercent;
-        const facing = mathlib.addToDirection(animation.startAngle, turnAngle);
-
-        const headingTurnAngle = animation.headingTurnAngle * turnPercent;
-        const heading = mathlib.addToDirection(animation.headingStartAngle, headingTurnAngle);
+        // Turns follow the whole move, not only their hex step: each starts TURN_LEAD before its step and ends
+        // TURN_TRAIL after it, eased in and out; overlapping turns add up (legacy: within the step, turnCurve).
+        const along = this.totalSpan * totalDone;
+        const facing = mathlib.addToDirection(this.hexAnimations[0]!.startAngle, turnedBy(this.hexAnimations, along, this.totalSpan, 'turnAngle'));
+        const heading = mathlib.addToDirection(this.hexAnimations[0]!.headingStartAngle, turnedBy(this.hexAnimations, along, this.totalSpan, 'headingTurnAngle'));
 
         return { position: position, facing: facing, heading: heading };
     };
@@ -194,6 +196,24 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
     ShipMovementAnimation.prototype.setTime = function (this: ShipMovementAnimation, time: number): void {
         this.time = time;
     };
+
+    /** How far (degrees) the steps' turns have gone when the move is `along` (span) through; each eased over its widened window. */
+    function turnedBy(steps: HexAnimation[], along: number, total: number, key: 'turnAngle' | 'headingTurnAngle'): number {
+        let turned = 0;
+        let stepStart = 0;
+        for (const step of steps) {
+            const stepEnd = stepStart + step.span;
+            const angle = step[key];
+            if (angle) {
+                const from = Math.max(0, stepStart - TURN_LEAD);
+                const to = Math.min(total, stepEnd + TURN_TRAIL);
+                const progress = to > from ? Math.min(1, Math.max(0, (along - from) / (to - from))) : (along >= stepEnd ? 1 : 0);
+                turned += angle * easeInOut(progress);
+            }
+            stepStart = stepEnd;
+        }
+        return turned;
+    }
 
     /** Sine ease-in-out of a 0..1 progress. */
     function easeInOut(progress: number): number {
