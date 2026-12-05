@@ -164,7 +164,10 @@ window.ShipTooltipMenu = function () {
             onClick.call(self, shipTooltip, action, true, event);
         });
 
-        element.on('touchstart', function () {
+        //touchstart/touchmove are bound natively as PASSIVE: neither handler cancels the event, and jQuery's .on()
+        //cannot say so, which makes Chrome log a "[Violation] non-passive event listener" for every button.
+        //touchend (which does preventDefault) and touchcancel are not scroll-blocking, so jQuery is fine for them.
+        function onTouchStart() {
             clearLongPress();
             suppressNextClick = false;
             longPressTimer = setTimeout(function () {
@@ -172,6 +175,11 @@ window.ShipTooltipMenu = function () {
                 suppressNextClick = true;
                 action.call(self, true);
             }, LONG_PRESS_MS);
+        }
+
+        element.each(function () {
+            this.addEventListener('touchstart', onTouchStart, { passive: true });
+            this.addEventListener('touchmove', clearLongPress, { passive: true });
         });
 
         element.on('touchend', function (event) {
@@ -181,7 +189,7 @@ window.ShipTooltipMenu = function () {
             }
         });
 
-        element.on('touchmove touchcancel', clearLongPress);
+        element.on('touchcancel', clearLongPress);
     }
 
     //The event rides along as a second argument for an action that anchors something to its button (the fighter
