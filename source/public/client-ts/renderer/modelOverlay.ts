@@ -5,7 +5,8 @@
 //
 // - colour: per material. Ships of one class on different sides need different colours, so
 //   ShipModels3D makes one copy of a class's materials per side colour (setOverlayColour on the copy).
-// - alpha: the same for every ship (it follows the zoom), so one uniform shared by every material.
+// - alpha: the same for every ship (it follows the zoom), so one uniform shared by every material;
+//   fighters have one of their own (they turn at a closer zoom), picked by the material's userData.fighter.
 //   three uploads a material's uniforms at least once a frame, which is all a value that changes only
 //   between frames needs (a per-draw change would not reach the models' MeshStandardMaterials).
 import { Color, type Material } from 'three';
@@ -16,8 +17,13 @@ export interface OverlaySource {
     overlayAlpha?: { value: number };
 }
 
-/** Shared by every patched model material: how far the models have turned to their side's colour. */
+/** Shared by every patched ship material: how far the ships have turned to their side's colour. */
 export const overlayAlpha = { value: 0 };
+/**
+ * The same for fighters' materials (userData.fighter): flights turn at a closer zoom than ships
+ * (ShipIconContainer's FIGHTER_OVERLAY_ZOOM_SHARE).
+ */
+export const fighterOverlayAlpha = { value: 0 };
 
 export const OVERLAY_DECLARATIONS = /* glsl */ `
 uniform vec3 modelOverlayColor;
@@ -36,7 +42,7 @@ export function overlayColourUniform(material: Material): { value: Color } {
 
 /** The uniforms a patched material's shader gets. */
 export function overlayUniformsOf(material: Material): Record<string, { value: unknown }> {
-    return { modelOverlayColor: overlayColourUniform(material), modelOverlayAlpha: overlayAlpha };
+    return { modelOverlayColor: overlayColourUniform(material), modelOverlayAlpha: material.userData.fighter ? fighterOverlayAlpha : overlayAlpha };
 }
 
 /** Gives a material its side's colour. */

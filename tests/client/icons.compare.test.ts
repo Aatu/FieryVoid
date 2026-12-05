@@ -11,6 +11,7 @@ import { createFakeRenderer } from './support/fakeThree';
 import { createLegacyWorld, loadJQuery, type LegacyWorld } from './support/legacyWorld';
 import { forInKeys, toPlain } from './support/plain';
 import { installCanvasRecorder } from './support/recordingContext';
+import { overlayAlphaAt } from '../../source/public/client-ts/renderer/icon/ShipIconContainer';
 
 const NEEDED = /mathlib|hexagon\/|HexagonMath|AbstractCanvas|coordinateConverter|graphics|renderer\/sprite\/|renderer\/icon\//;
 const FILES = Object.keys(ported.game).filter((file) => NEEDED.test(file) && !DROPPED_FILES.includes(file) && !/icon\/(ShipIcon|FlightIcon)\.js$/.test(file));
@@ -214,6 +215,23 @@ describe('icons', () => {
         legacyResult.zones = normaliseRenderLayer(legacyResult.zones);
         tsResult.zones = normaliseRenderLayer(tsResult.zones);
         expect(JSON.stringify(tsResult.zones)).toContain('"renderOrder":-1'); // the masks are really there
+        // TS only (3d-renderer): a flight turns into its side's colour at half a ship's zooms
+        // (FIGHTER_OVERLAY_ZOOM_SHARE). Each overlayAlpha is followed by its icon's iniZoom, the zoom
+        // it was set for: a flight's must be the TS value, and is then put back to legacy's to compare.
+        const flightIds = new Set([3]);
+        let flightChanged = 0;
+        const calls = tsResult.calls as unknown[][];
+        for (const [i, call] of calls.entries()) {
+            const next = calls[i + 1];
+            if (call[0] !== 'overlayAlpha' || !flightIds.has(call[1] as number)) continue;
+            expect(next?.[0]).toBe('iniZoom');
+            const zoom = next![2] as number;
+            expect(call[2]).toBeCloseTo(overlayAlphaAt(zoom, true));
+            const legacyAlpha = zoom > 2 ? Math.min(zoom - 2, 1) : 0;
+            if (Math.abs(legacyAlpha - (call[2] as number)) > 1e-9) flightChanged++;
+            call[2] = legacyAlpha;
+        }
+        expect(flightChanged).toBeGreaterThan(0); // the flight really turned at other zooms
         for (const key of Object.keys(legacyResult)) {
             expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
         }

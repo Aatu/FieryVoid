@@ -11,7 +11,8 @@ import {
 import { editColours } from '../../source/public/client-ts/editor/materialColours';
 import { ShipModels3D, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
 import { shipModelCatalog } from '../../source/public/client-ts/renderer/shipModelCatalog';
-import { overlayAlpha, overlayColourUniform } from '../../source/public/client-ts/renderer/modelOverlay';
+import { fighterOverlayAlpha, overlayAlpha, overlayColourUniform } from '../../source/public/client-ts/renderer/modelOverlay';
+import { FIGHTER_OVERLAY_ZOOM_SHARE, overlayAlphaAt } from '../../source/public/client-ts/renderer/icon/ShipIconContainer';
 
 /** A model as the G'Quan's: a dark hull, a textured part (white base colour), a grey part; one shared. */
 function model() {
@@ -173,6 +174,50 @@ describe('ShipModels3D: zoomed out, a model takes its side\'s colour as its spri
         expect(shader.uniforms.modelOverlayColor).toBe(overlayColourUniform(enemy!));
         expect(shader.uniforms.modelOverlayAlpha).toBe(overlayAlpha);
         expect(shader.fragmentShader).toContain('mix(outgoingLight, modelOverlayColor, modelOverlayAlpha)');
+    });
+
+    it('fighters have an alpha of their own, which their sprites drive; ships\' is left alone', async () => {
+        const { root } = model();
+        shipModelCatalog.set('Frazi', { model: 'g.glb' });
+        const models = new ShipModels3D(() => { }, null, async () => root, async () => null);
+        const ship = icon('#ff0000', 0);
+        const mesh = new Object3D(), fighter = new Object3D();
+        mesh.add(fighter);
+        const flight: ModelledIcon = {
+            ship: { phpclass: 'Frazi' }, mesh, size: 34, shipSprite: null,
+            fighterSprites: [{ mesh: fighter, uniforms: { overlayColor: { value: new Color('#ff0000') }, overlayAlpha: { value: 0.8 } } }]
+        };
+        models.sync([ship, flight], true, new Scene(), 1e-3);
+        await settle();
+        models.sync([ship, flight], true, new Scene(), 1e-3);
+        expect(overlayAlpha.value).toBe(0);
+        expect(fighterOverlayAlpha.value).toBe(0.8);
+        // the same .glb, side and colours, but materials of their own for the fighters
+        const fighterMaterial = named(fighter.children[0]!, 'Material.003');
+        const shipMaterial = named(models.modelOf(ship)!.model, 'Material.003');
+        expect(fighterMaterial).not.toBe(shipMaterial);
+        const compiled = (material: typeof shipMaterial) => {
+            const shader = { uniforms: {} as Record<string, unknown>, fragmentShader: 'void main() {\n#include <opaque_fragment>\n}', vertexShader: '' };
+            material.onBeforeCompile(shader as never, null as never);
+            return shader.uniforms.modelOverlayAlpha;
+        };
+        expect(compiled(fighterMaterial)).toBe(fighterOverlayAlpha);
+        expect(compiled(shipMaterial)).toBe(overlayAlpha);
+    });
+});
+
+describe('a flight turns into its side\'s colour at half a ship\'s zooms', () => {
+    it('ships from zoom 2 to 3, flights from 1 to 1.5', () => {
+        const at = (zoom: number) => [overlayAlphaAt(zoom, false), overlayAlphaAt(zoom, true)];
+        expect(at(0.5)).toEqual([0, 0]);
+        expect(at(1)).toEqual([0, 0]);
+        expect(at(1.25)[1]).toBeCloseTo(0.5);
+        expect(at(1.5)).toEqual([0, 1]);
+        expect(at(2.5)[0]).toBeCloseTo(0.5);
+        expect(at(2.5)[1]).toBe(1);
+        expect(at(3)).toEqual([1, 1]);
+        expect(at(5)).toEqual([1, 1]);
+        expect(FIGHTER_OVERLAY_ZOOM_SHARE).toBe(0.5);
     });
 });
 

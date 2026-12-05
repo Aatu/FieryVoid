@@ -29,7 +29,7 @@ import { AmbientLight, Box3, type Color, DirectionalLight, Group, MathUtils, Obj
 import type { Material, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { sampleBackgroundTint } from './backgroundTint';
 import { CAVITY_LAYER, ModelCavity, patchCavity } from './modelCavity';
-import { overlayAlpha, setOverlayColour, type OverlaySource } from './modelOverlay';
+import { fighterOverlayAlpha, overlayAlpha, setOverlayColour, type OverlaySource } from './modelOverlay';
 import { applyColours, modelMaterials, ownMaterials } from './modelColours';
 import { DEFAULT_MODEL_SCALE, type ModelSettings, ShipModelCatalog, shipModelCatalog } from './shipModelCatalog';
 import { isMapBackgroundOff } from './terrain/StarField';
@@ -255,7 +255,7 @@ export class ShipModels3D {
         }
         if (!settings) return;
         if (view3D && !holder) {
-            const model = this.coloured(settings.path, settings.materials, hull.sprite.uniforms?.overlayColor?.value);
+            const model = this.coloured(settings.path, settings.materials, hull.sprite.uniforms?.overlayColor?.value, hull.fighter);
             if (model) {
                 holder = fitModel(model.clone(true), imageWidthOf(icon), DEFAULT_MODEL_SCALE);
                 holder.userData.path = settings.path;
@@ -265,8 +265,8 @@ export class ShipModels3D {
             }
         }
         if (!holder) return;
-        // every sprite has the same (it follows the zoom)
-        overlayAlpha.value = hull.sprite.uniforms?.overlayAlpha?.value ?? 0;
+        // every ship's sprite has the same (it follows the zoom), and every fighter's
+        (hull.fighter ? fighterOverlayAlpha : overlayAlpha).value = hull.sprite.uniforms?.overlayAlpha?.value ?? 0;
         holder.visible = view3D;
         showSprite(hull, !view3D);
         if (!view3D) return;
@@ -343,20 +343,24 @@ export class ShipModels3D {
 
     /**
      * The model at path in a class's colours: a copy with materials of its own, one per model,
-     * colours and side colour (modelOverlay.ts), which that class's ships on that side clone
+     * colours, side colour and ship / fighter (modelOverlay.ts), which that class's ships on that side clone
      * (sharing its materials). The loaded .glb itself is
      * never drawn, so its materials stay as the file has them.
      */
-    private coloured(path: string, materials: Record<string, string>, side?: Color): Object3D | null {
+    private coloured(path: string, materials: Record<string, string>, side?: Color, fighter = false): Object3D | null {
         const model = this.get(path);
         if (!model) return null;
         const sideKey = side ? side.getHexString() : '';
-        const key = path + JSON.stringify(Object.entries(materials).sort()) + sideKey;
+        const key = path + JSON.stringify(Object.entries(materials).sort()) + sideKey + (fighter ? '/fighter' : '');
         let copy = this.colouredModels.get(key);
         if (!copy) {
             copy = ownMaterials(model);
             applyColours(copy, materials);
-            if (side) for (const material of modelMaterials(copy)) setOverlayColour(material, side);
+            for (const material of modelMaterials(copy)) {
+                if (side) setOverlayColour(material, side);
+                // a fighter's fade to its side's colour is its own (modelOverlay.ts)
+                if (fighter) material.userData.fighter = true;
+            }
             this.colouredModels.set(key, copy);
         }
         return copy;

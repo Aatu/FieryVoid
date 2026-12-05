@@ -227,6 +227,23 @@ function getCurrentZoom(): number {
         : 1;
 }
 
+/** Zoomed out, a ship turns into its side's colour: from none at zoom 2 to all of it at 3. */
+export const OVERLAY_ZOOM_START = 2;
+export const OVERLAY_ZOOM_END = 3;
+/**
+ * TS only (3d-renderer): fighters are small, so a flight turns at this share of a ship's zooms (0.5:
+ * from 1 to 1.5), in 2D and 3D alike (a fighter's model takes its sprite's value, modelOverlay.ts).
+ */
+export const FIGHTER_OVERLAY_ZOOM_SHARE = 0.5;
+
+/** How far an icon has turned into its side's colour at a zoom (0..1); flight: a fighter flight. */
+export function overlayAlphaAt(zoom: number, flight: boolean): number {
+    const share = flight ? FIGHTER_OVERLAY_ZOOM_SHARE : 1;
+    const start = OVERLAY_ZOOM_START * share;
+    const end = OVERLAY_ZOOM_END * share;
+    return Math.min(1, Math.max(0, (zoom - start) / (end - start)));
+}
+
 // Single source of truth for the per-zoom icon uniforms, shared by onZoomEvent
 // (all icons) and setShips (a single freshly-created icon).
 function applyZoomToIcon(this: ShipIconContainer, icon: ShipIcon, zoom: number): void {
@@ -237,11 +254,7 @@ function applyZoomToIcon(this: ShipIconContainer, icon: ShipIcon, zoom: number):
     const scale = (ICON_SCALE_FOLLOWS_ZOOM && zoom <= 0.5) ? 2 * zoom : 1;
     icon.setScale(scale, scale);
 
-    let alpha = zoom > 2 ? zoom - 2 : 0;
-    if (alpha > 1) {
-        alpha = 1;
-    }
-    icon.setOverlayColorAlpha(alpha);
+    icon.setOverlayColorAlpha(overlayAlphaAt(zoom, Boolean(icon.ship?.flight)));
 
     //The movement-group badge runs the OPPOSITE way to everything else here: it grows and
     //strengthens as the board is zoomed out, over the same 2 -> 3 range the coloured ship
