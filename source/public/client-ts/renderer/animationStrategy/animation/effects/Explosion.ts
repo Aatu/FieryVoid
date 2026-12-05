@@ -8,6 +8,7 @@
 import { mathlib } from '../../../../mathlib';
 import type { ThreeObject } from '../../../../types/three';
 import type { ParticleAnimation, ParticleAnimationConstructor } from '../ParticleAnimation';
+import { scatterIn3D } from '../../../particleStreaks3D';
 
 export interface ExplosionArgs {
     position?: { x: number; y: number };
@@ -202,6 +203,7 @@ export function createExplosion(ParticleAnimation: ParticleAnimationConstructor)
         const color = args.color || getYellowColor();
 
         particle.setSize(Math.floor(Math.random() * size / 2) + size / 2).setOpacity(Math.random() * 0.8 + 0.2).setFadeIn(activationTime, fadeInSpeed).setFadeOut(fadeOutAt, fadeOutSpeed).setColor(color).setPosition({ x: position.x, y: position.y }).setVelocity(target).setAngle(angle).setTexture(textures().bolt).setActivationTime(activationTime);
+        scatterIn3D(particle); // 3D: flies off at a random tilt (particleStreaks3D.ts)
     };
 
     Explosion.prototype.createPillars = function (this: Explosion, amount: number, radius: number): void {
@@ -215,6 +217,7 @@ export function createExplosion(ParticleAnimation: ParticleAnimationConstructor)
             const target = mathlib.getPointInDirection(0.1, -angle, 0, 0);
 
             particle.setSize(Math.floor(Math.random() * size) + size / 2).setOpacity(Math.random() * 0.1 + 0.9).setFadeIn(activationTime, Math.random() * 50 + 25).setFadeOut(fadeOutAt, Math.random() * 500 / this.speed + 250 / this.speed).setColor(getYellowColor()).setPosition({ x: this.position.x, y: this.position.y }).setVelocity(target).setAngle(angle).setTexture(textures().bolt).setActivationTime(activationTime);
+            scatterIn3D(particle);
 
             // ⚠️ createShootOff ignores args.activationTime (see TYPESCRIPT_CLIENT_REFACTOR.md).
             this.createShootOff(radius, {

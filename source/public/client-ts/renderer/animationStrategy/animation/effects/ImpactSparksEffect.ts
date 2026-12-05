@@ -2,6 +2,7 @@
 // window.ImpactSparksEffect). A short burst of sparks at an impact point, in its own small particle
 // pool. Not an Animation. ParticleEmitterContainer and BaseParticle are read from window at call
 // time.
+import { scatterIn3D } from '../../../particleStreaks3D';
 import { legacyPrototype } from '../../../../legacyCompat';
 import { mathlib } from '../../../../mathlib';
 import type { ThreeObject } from '../../../../types/three';
@@ -52,6 +53,7 @@ export class ImpactSparksEffect {
                 .setAngle(angle)
                 .setTexture(window.BaseParticle.prototype.texture.bolt)
                 .setActivationTime(t);
+            scatterIn3D(particle); // 3D: flies off at a random tilt (particleStreaks3D.ts)
         }
     }
 

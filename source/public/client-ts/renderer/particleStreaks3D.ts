@@ -50,8 +50,10 @@ const VERTEX = /* glsl */ `
     attribute vec4 sizeAngleData;
     attribute vec4 fadeData;
     attribute vec3 timeTextureData;
+    attribute float scatterTime;
     varying vec4 vColor;
     varying vec2 vUv;
+    float hash(float n) { return fract(sin(n) * 43758.5453); }
     void main() {
         ${PARTICLE_STATE}
         if (!visible) {
@@ -63,11 +65,23 @@ const VERTEX = /* glsl */ `
         vUv = uv;
         float size = clamp(sizeAngleData.x + sizeAngleData.y * elapsedTime, 0.0, 1024.0);
         float angle = sizeAngleData.z + sizeAngleData.w * elapsedTime;
-        vec2 along = vec2(cos(angle), sin(angle));
-        vec2 side = vec2(-along.y, along.x);
-        // the corner: x along the flight, y beside it on the board, z up (the board is pressed: zUnscale)
-        vec3 corner = vec3((along * position.x + side * position.y) * size, position.z * size * zUnscale);
-        vec3 at = particlePosition + velocity * elapsedTime + 0.5 * elapsedTime * elapsedTime * acceleration;
+        vec3 forward = vec3(cos(angle), sin(angle), 0.0);
+        vec3 move = velocity * elapsedTime;
+        // a scattered spark (scatterIn3D: marked with its activation time) tips up or down at random,
+        // spread evenly over the sphere: its streak and its flight together
+        if (abs(scatterTime - timeTextureData.x) < 0.5) {
+            float elevation = asin(2.0 * hash(float(gl_InstanceID) * 12.9898 + timeTextureData.x * 0.0137) - 1.0);
+            forward = vec3(forward.xy * cos(elevation), sin(elevation));
+            move = forward * length(velocity.xy) * elapsedTime;
+        }
+        vec3 side = vec3(-forward.y, forward.x, 0.0);
+        side = dot(side, side) > 1e-6 ? normalize(side) : vec3(0.0, 1.0, 0.0);
+        vec3 top = cross(forward, side);
+        // the corner: x along the flight, y beside it, z its top (world); the board is pressed: zUnscale
+        vec3 corner = (forward * position.x + side * position.y + top * position.z) * size;
+        corner.z *= zUnscale;
+        move.z *= zUnscale;
+        vec3 at = particlePosition + move + 0.5 * elapsedTime * elapsedTime * acceleration;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(at + corner, 1.0);
     }
 `;
@@ -116,9 +130,33 @@ export interface StreakEmitter {
     mesh: Object3D;
 }
 
-interface Twin { mesh: Mesh; material: ShaderMaterial; mirrors: [BufferAttribute, InstancedBufferAttribute][] }
+interface Twin { mesh: Mesh; material: ShaderMaterial; mirrors: [BufferAttribute, InstancedBufferAttribute][]; scatter: Scatter; scatterMirror: InstancedBufferAttribute; scatterVersion: number }
 
 const twins = new WeakMap<object, Twin>();
+
+/** Per emitter geometry: each particle's scatter mark (its activation time; -1 none), and a count of changes. */
+interface Scatter { array: Float32Array; version: number }
+const scatters = new WeakMap<object, Scatter>();
+
+function scatterOf(geometry: StreakEmitter['particleGeometry']): Scatter {
+    let scatter = scatters.get(geometry);
+    if (!scatter) {
+        scatter = { array: new Float32Array(geometry.attributes.timeTextureData!.count).fill(-1), version: 0 };
+        scatters.set(geometry, scatter);
+    }
+    return scatter;
+}
+
+/**
+ * Marks an explosion's spark (just written: the emitter's shared particle object, at its index) to fly
+ * in 3D at a random tilt off the board. The mark is the particle's activation time, so a later
+ * particle in the same slot (a missile's head) is not scattered.
+ */
+export function scatterIn3D(particle: { geometry: StreakEmitter['particleGeometry']; index: number }): void {
+    const scatter = scatterOf(particle.geometry);
+    scatter.array[particle.index] = particle.geometry.attributes.timeTextureData!.array[particle.index * 3]!;
+    scatter.version++;
+}
 
 function makeTwin(emitter: StreakEmitter, texture: number): Twin {
     const geometry = crossedQuads(new InstancedBufferGeometry());
@@ -132,6 +170,9 @@ function makeTwin(emitter: StreakEmitter, texture: number): Twin {
         count = Math.min(count, source.count);
     }
     geometry.instanceCount = count;
+    const scatter = scatterOf(emitter.particleGeometry);
+    const scatterMirror = new InstancedBufferAttribute(scatter.array, 1);
+    geometry.setAttribute('scatterTime', scatterMirror);
     const uniforms = emitter.particleMaterial.uniforms;
     const material = new ShaderMaterial({
         uniforms: {
@@ -152,7 +193,7 @@ function makeTwin(emitter: StreakEmitter, texture: number): Twin {
     mesh.userData.solid3D = true; // drawn with the models, depth-tested (drawOrder.ts)
     mesh.userData.renderLayer = RAISED_EFFECT_LAYER;
     emitter.mesh.add(mesh);
-    return { mesh, material, mirrors };
+    return { mesh, material, mirrors, scatter, scatterMirror, scatterVersion: -1 };
 }
 
 /**
@@ -178,6 +219,10 @@ export function renderStreaks3D(emitter: StreakEmitter, view3D: boolean, texture
     twin.mesh.visible = true;
     twin.material.uniforms.gameTime!.value = uniforms.gameTime?.value ?? 0;
     twin.material.uniforms.zUnscale!.value = 1 / boardZScale;
+    if (twin.scatterVersion !== twin.scatter.version) {
+        twin.scatterVersion = twin.scatter.version;
+        twin.scatterMirror.needsUpdate = true;
+    }
     for (const [source, mirror] of twin.mirrors) {
         if (mirror.version !== source.version) mirror.version = source.version; // re-sent with the emitter's changes
     }
