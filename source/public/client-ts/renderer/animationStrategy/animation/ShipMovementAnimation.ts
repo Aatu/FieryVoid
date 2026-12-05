@@ -36,7 +36,12 @@ interface HexAnimation {
     headingStartAngle: number;
     headingEndAngle: number;
     length: number;
+    /** Its share of the move's time: its length, or for a turn in place (no length) PIVOT_SPAN_PER_DEGREE per degree turned. */
+    span: number;
 }
+
+/** A turn in place takes as long as moving this far per degree (a 60 degree pivot: about half a hex). */
+export const PIVOT_SPAN_PER_DEGREE = 0.7;
 
 interface TurnData { turnAngle: number; startAngle: number; endAngle: number }
 
@@ -48,6 +53,8 @@ export interface ShipMovementAnimation extends Animation {
     hasPriorSyncedAnimation: boolean;
     hexAnimations: HexAnimation[];
     totalCurveLength: number;
+    /** The hex animations' spans added up: what the move's time is shared out by. */
+    totalSpan: number;
     duration: number;
     time: number;
     turnCurve: ThreeObject;
@@ -77,6 +84,7 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
         this.hasPriorSyncedAnimation = shipIcon.hasPriorSyncedAnimation || false;
         this.hexAnimations = buildCurves.call(this, this.shipIcon, this.turn);
         this.totalCurveLength = calculateTotalCurveLength(this.hexAnimations);
+        this.totalSpan = this.hexAnimations.reduce(function (total, animation) { return total + animation.span; }, 0);
         this.duration = 5000;
         this.time = 0;
 
@@ -193,18 +201,19 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
     }
 
     function findAnimation(this: ShipMovementAnimation, totalDone: number): { animation: HexAnimation | null; done: number } {
-        let length = this.totalCurveLength * totalDone;
+        // shared out by span, so a turn in place takes time too (legacy: by length, a pivot took none)
+        let length = this.totalSpan * totalDone;
         const result: { animation: HexAnimation | null; done: number } = {
             animation: null,
             done: 0
         };
 
         const current = this.hexAnimations.find(function (animation) {
-            if (length <= animation.length) {
+            if (length <= animation.span) {
                 return true;
             }
 
-            length -= animation.length;
+            length -= animation.span;
             return false;
         });
 
@@ -215,13 +224,13 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
         }
 
         // --- FIX: handle zero-length animations safely ---
-        if (current.length <= 0) {
+        if (current.span <= 0) {
             result.animation = current;
             result.done = 0;     // A zero-length animation is always "at the start"
             return result;
         }
 
-        const done = length / current.length;
+        const done = length / current.span;
         result.animation = current;
         result.done = isFinite(done) ? done : 0;
         return result;
@@ -309,6 +318,7 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
 
             const turnData = calculateTurn(start, move);
             const headingTurnData = calculateHeadingTurn(start, move);
+            const length = calculateCurveLength(curve);
 
             return {
                 move: move,
@@ -319,7 +329,8 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
                 headingTurnAngle: headingTurnData.turnAngle,
                 headingStartAngle: headingTurnData.startAngle,
                 headingEndAngle: headingTurnData.endAngle,
-                length: calculateCurveLength(curve)
+                length: length,
+                span: length > 0 ? length : PIVOT_SPAN_PER_DEGREE * Math.max(Math.abs(turnData.turnAngle), Math.abs(headingTurnData.turnAngle))
             };
         }, this);
     }
