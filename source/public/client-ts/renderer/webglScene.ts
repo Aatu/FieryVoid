@@ -352,6 +352,7 @@ export class webglScene {
         // 3D: the ship models' cavity pre-pass (ridges and grooves, renderer/modelCavity.ts)
         if (this.view3D && this.rig3D && this.shipModels) this.shipModels.renderCavity(this.renderer, this.scene, this.rig3D.camera);
         this.renderer.render(this.scene, this.view3D && this.rig3D ? this.rig3D.camera : this.camera);
+        if (this.view3D && this.rig3D && this.shipModels) this.shipModels.renderBloom(this.renderer, this.scene, this.rig3D.camera);
         this.scene.matrixWorldAutoUpdate = autoUpdate;
         animateZoom.call(this);
         this.starField.render();

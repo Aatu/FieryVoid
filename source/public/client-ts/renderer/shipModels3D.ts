@@ -33,6 +33,7 @@ import type { Material, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from 'th
 import { MODEL_LAYER } from './drawOrder';
 import { sampleBackgroundTint } from './backgroundTint';
 import { CAVITY_LAYER, ModelCavity, patchCavity } from './modelCavity';
+import { ModelBloom } from './modelBloom';
 import { fighterOverlayAlpha, overlayAlpha, setOverlayColour, type OverlaySource } from './modelOverlay';
 import { applyColours, modelMaterials, ownMaterials } from './modelColours';
 import { DEFAULT_MODEL_SCALE, type ModelSettings, ShipModelCatalog, shipModelCatalog, type SpinSettings } from './shipModelCatalog';
@@ -287,6 +288,7 @@ export class ShipModels3D {
     private sun: DirectionalLight | null = null;
     private rim: DirectionalLight | null = null;
     private cavity: ModelCavity | null = null;
+    private bloom: ModelBloom | null = null;
     /** The map picture's colour for the rim light; null until sampled, or if it is too dark. */
     private backgroundTint: number | null = null;
 
@@ -410,6 +412,12 @@ export class ShipModels3D {
         (this.cavity ??= new ModelCavity()).render(renderer, scene, camera);
     }
 
+    /** The models' glowing parts bloom (modelBloom.ts): call just after rendering a 3D frame. */
+    renderBloom(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera): void {
+        if (!this.lit) return;
+        (this.bloom ??= new ModelBloom()).render(renderer, scene, camera);
+    }
+
     /**
      * The icon's model as loaded (the .glb's scene; its own frame is the file's, Blender's, Z up),
      * with its extent in that frame; null until it is in. Something added to it moves, turns and
@@ -496,6 +504,8 @@ export class ShipModels3D {
     /** Frees the cavity pass's texture; the scene and its lights go with whoever drops them. */
     dispose(): void {
         this.cavity?.dispose();
+        this.bloom?.dispose();
+        this.bloom = null;
         this.cavity = null;
     }
 

@@ -1,0 +1,164 @@
+// 3D view: the ship models' glowing parts (a .glb material's emissive colour / emissive texture, such
+// as engine exhausts) bloom: a soft glow spreads round them over the frame.
+//
+// After each 3D frame (ModelBloom.render):
+// 1. Glow pass: only the models (CAVITY_LAYER, as the cavity pre-pass) are drawn into a half-size
+//    off-screen picture, each material swapped for its glow (glowMaterialFor): an emissive one shows
+//    its emissive colour and texture, any other is black, so a hull still hides the engines behind it.
+// 2. three's UnrealBloomPass blurs that picture at several sizes; its blurred result (without the
+//    sharp picture, which the frame already has) is
+// 3. added over the frame (the canvas is see-through over the stars: the glow's brightness is its alpha).
+// Nothing is drawn while no emissive model is in view.
+
+import {
+    Color, CustomBlending, HalfFloatType, Mesh, MeshBasicMaterial, OneFactor, ShaderMaterial, Vector2,
+    WebGLRenderTarget, type Material, type MeshStandardMaterial, type Object3D, type PerspectiveCamera,
+    type Scene, type Texture, type WebGLRenderer
+} from 'three';
+import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { CAVITY_LAYER } from './modelCavity';
+
+/** The glow's look, tweakable: strength (brightness), radius (0 tight .. 1 wide), threshold (dimmer glow is left out). */
+export const bloomSettings = { strength: 1.2, radius: 0.4, threshold: 0 };
+/** The glow is worked out at this share of the frame's size. */
+export const BLOOM_RESOLUTION = 0.5;
+
+/** A material's glow colour and texture: its emissive times emissiveIntensity, or null if it does not glow. */
+export function emissiveOf(material: Material): { color: Color; map: Texture | null } | null {
+    const m = material as Partial<MeshStandardMaterial>;
+    if (!m.emissive) return null;
+    const color = m.emissive.clone().multiplyScalar(m.emissiveIntensity ?? 1);
+    if (color.r <= 0 && color.g <= 0 && color.b <= 0) return null;
+    return { color, map: m.emissiveMap ?? null };
+}
+
+const BLACK = new MeshBasicMaterial({ color: 0x000000 });
+const BLACK_DOUBLE = new MeshBasicMaterial({ color: 0x000000, side: 2 });
+const glows = new WeakMap<Material, MeshBasicMaterial>();
+
+/** What a material is drawn as in the glow pass: its emissive colour and texture, or black (it hides what is behind). */
+export function glowMaterialFor(material: Material): MeshBasicMaterial {
+    let glow = glows.get(material);
+    if (!glow) {
+        const emissive = emissiveOf(material);
+        if (!emissive) return material.side === 0 ? BLACK : BLACK_DOUBLE;
+        glow = new MeshBasicMaterial({ color: emissive.color, map: emissive.map, side: material.side });
+        glow.userData.glows = true;
+        glows.set(material, glow);
+    }
+    return glow;
+}
+
+const COMPOSITE_VERTEX = /* glsl */`
+varying vec2 vUv;
+void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+// premultiplied: the colour is never more than the alpha, so the glow shows over the see-through canvas
+const COMPOSITE_FRAGMENT = /* glsl */`
+uniform sampler2D tBloom;
+varying vec2 vUv;
+void main() {
+    vec4 glow = linearToOutputTexel(vec4(texture2D(tBloom, vUv).rgb, 1.0));
+    vec3 c = clamp(glow.rgb, 0.0, 1.0);
+    gl_FragColor = vec4(c, max(c.r, max(c.g, c.b)));
+}`;
+
+const size = new Vector2();
+
+/** Swaps every drawn model mesh's material for its glow (see glowMaterialFor); returns the undo and whether anything glows. */
+export function swapToGlow(scene: Object3D): { restore: () => void; glowing: boolean } {
+    const swapped: [Mesh, Material | Material[]][] = [];
+    let glowing = false;
+    scene.traverseVisible((object) => {
+        if (!(object as Mesh).isMesh || !object.layers.isEnabled(CAVITY_LAYER)) return;
+        const mesh = object as Mesh;
+        swapped.push([mesh, mesh.material]);
+        const glow = Array.isArray(mesh.material) ? mesh.material.map(glowMaterialFor) : glowMaterialFor(mesh.material);
+        for (const g of Array.isArray(glow) ? glow : [glow]) if (g.userData.glows) glowing = true;
+        mesh.material = glow;
+    });
+    return { restore: () => { for (const [mesh, material] of swapped) mesh.material = material; }, glowing };
+}
+
+/** The bloom: owns its off-screen pictures; draws the glow over each 3D frame just rendered. */
+export class ModelBloom {
+    private target: WebGLRenderTarget | null = null;
+    private pass: UnrealBloomPass | null = null;
+    private readonly clearColor = new Color();
+    private readonly composite = new FullScreenQuad(new ShaderMaterial({
+        uniforms: { tBloom: { value: null } },
+        vertexShader: COMPOSITE_VERTEX,
+        fragmentShader: COMPOSITE_FRAGMENT,
+        blending: CustomBlending,
+        blendSrc: OneFactor, blendDst: OneFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneFactor,
+        depthTest: false,
+        depthWrite: false,
+        transparent: true,
+    }));
+
+    dispose(): void {
+        this.target?.dispose();
+        this.target = null;
+        this.pass?.dispose();
+        this.pass = null;
+        this.composite.dispose();
+    }
+
+    /** Call just after the 3D frame is rendered to the screen. */
+    render(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera): void {
+        const { restore, glowing } = swapToGlow(scene);
+        if (!glowing) {
+            restore();
+            return;
+        }
+        renderer.getDrawingBufferSize(size);
+        const width = Math.max(1, Math.round(size.x * BLOOM_RESOLUTION));
+        const height = Math.max(1, Math.round(size.y * BLOOM_RESOLUTION));
+        if (!this.target) {
+            this.target = new WebGLRenderTarget(width, height, { type: HalfFloatType });
+            this.pass = new UnrealBloomPass(new Vector2(width, height), bloomSettings.strength, bloomSettings.radius, bloomSettings.threshold);
+        } else if (this.target.width !== width || this.target.height !== height) {
+            this.target.setSize(width, height);
+            this.pass!.setSize(width, height);
+        }
+        const pass = this.pass!;
+        pass.strength = bloomSettings.strength;
+        pass.radius = bloomSettings.radius;
+        pass.threshold = bloomSettings.threshold;
+
+        // what the pass changes, put back afterwards
+        const mask = camera.layers.mask;
+        const environment = scene.environment;
+        const shadows = renderer.shadowMap.autoUpdate;
+        const autoClear = renderer.autoClear;
+        const clearAlpha = renderer.getClearAlpha();
+        const clearColor = renderer.getClearColor(this.clearColor);
+        const previousTarget = renderer.getRenderTarget();
+        try {
+            camera.layers.set(CAVITY_LAYER);
+            scene.environment = null;
+            renderer.shadowMap.autoUpdate = false; // the shadow map is the frame's
+            renderer.setClearColor(0x000000, 1);
+            renderer.setRenderTarget(this.target);
+            renderer.clear();
+            renderer.render(scene, camera);
+        } finally {
+            restore();
+            camera.layers.mask = mask;
+            scene.environment = environment;
+            renderer.shadowMap.autoUpdate = shadows;
+        }
+
+        // blurred into its own pictures; its last blend (back onto ours) is not used
+        pass.render(renderer, this.target, this.target, 0, false);
+        (this.composite.material as ShaderMaterial).uniforms.tBloom!.value = pass.renderTargetsHorizontal[0]!.texture;
+        renderer.setRenderTarget(previousTarget);
+        renderer.autoClear = false;
+        this.composite.render(renderer);
+        renderer.autoClear = autoClear;
+        renderer.setClearColor(clearColor, clearAlpha);
+    }
+}
