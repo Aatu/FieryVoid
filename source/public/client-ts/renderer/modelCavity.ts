@@ -31,14 +31,8 @@ export const CAVITY_VALLEY = 1.0;
  * false lines where parts overlap.
  */
 export const CAVITY_SLOPE = 4;
-/**
- * Fade with distance: the shading is full while a screen pixel covers at most CAVITY_FADE_START game
- * units (the 3D zoom's measure) and gone at CAVITY_FADE_END. Further away the panel lines are finer
- * than a pixel and would only flicker as the camera moves. Measured per pixel, so a far ship fades
- * while a near one keeps its lines; in device pixels, so a sharper screen keeps them further out.
- */
-export const CAVITY_FADE_START = 0.3;
-export const CAVITY_FADE_END = 0.6;
+// No fade with distance (user, 2026-12-05): the shading fades out only as the model turns into its
+// side's colour when zoomed out (modelOverlay.ts), so a ship keeps its panel lines until then.
 
 /** Shared by every patched material, so one update reaches them all. */
 export const cavityUniforms = {
@@ -47,8 +41,6 @@ export const cavityUniforms = {
     cavityRadius: { value: CAVITY_RADIUS },
     cavityPixelAngle: { value: 0.001 },
     cavitySlope: { value: CAVITY_SLOPE },
-    cavityFadeStart: { value: CAVITY_FADE_START },
-    cavityFadeEnd: { value: CAVITY_FADE_END },
     cavityRidge: { value: CAVITY_RIDGE },
     cavityRidgeLight: { value: CAVITY_RIDGE_LIGHT },
     cavityValley: { value: CAVITY_VALLEY },
@@ -62,8 +54,6 @@ uniform vec2 cavityTexel;
 uniform float cavityRadius;
 uniform float cavityPixelAngle;
 uniform float cavitySlope;
-uniform float cavityFadeStart;
-uniform float cavityFadeEnd;
 uniform float cavityRidge;
 uniform float cavityRidgeLight;
 uniform float cavityValley;
@@ -80,8 +70,8 @@ float cavityCurvature() {
     vec2 uv = gl_FragCoord.xy * cavityTexel;
     vec4 centre = texture2D(cavityMap, uv);
     if (centre.a <= 0.0) return 0.0;
-    // game units one pixel covers here: too many and the lines would flicker
-    float fade = 1.0 - smoothstep(cavityFadeStart, cavityFadeEnd, centre.a * cavityPixelAngle);
+    // gone as the model turns into its side's colour (zoomed out; modelOverlay.ts)
+    float fade = 1.0 - modelOverlayAlpha;
     if (fade <= 0.0) return 0.0;
     vec2 step = cavityTexel * cavityRadius;
     // what the distance may change by across cavityRadius pixels on one surface
@@ -129,7 +119,7 @@ export function patchCavity(material: Material): void {
     material.onBeforeCompile = (shader) => {
         Object.assign(shader.uniforms, cavityUniforms, overlayUniformsOf(material));
         shader.fragmentShader = shader.fragmentShader
-            .replace('void main() {', CAVITY_DECLARATIONS + OVERLAY_DECLARATIONS + '\nvoid main() {')
+            .replace('void main() {', OVERLAY_DECLARATIONS + CAVITY_DECLARATIONS + '\nvoid main() {')
             .replace('#include <opaque_fragment>', CAVITY_APPLY + OVERLAY_APPLY + '\n#include <opaque_fragment>');
         if (overBase) shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', TEXTURE_OVER_BASE);
     };

@@ -7,7 +7,8 @@
 import { describe, expect, it } from 'vitest';
 import { BoxGeometry, Color, Group, HalfFloatType, Layers, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, ShaderLib, Texture } from 'three';
 import type { WebGLRenderer } from 'three';
-import { CAVITY_FADE_END, CAVITY_FADE_START, CAVITY_LAYER, CAVITY_RADIUS, ModelCavity, TEXTURE_OVER_BASE, cavityUniforms, patchCavity } from '../../source/public/client-ts/renderer/modelCavity';
+import { CAVITY_LAYER, CAVITY_RADIUS, ModelCavity, TEXTURE_OVER_BASE, cavityUniforms, patchCavity } from '../../source/public/client-ts/renderer/modelCavity';
+import { overlayAlpha } from '../../source/public/client-ts/renderer/modelOverlay';
 import { fitModel } from '../../source/public/client-ts/renderer/shipModels3D';
 
 const FRAGMENT = 'uniform float x;\nvoid main() {\n\tvec3 outgoingLight = vec3(1.0);\n\t#include <opaque_fragment>\n}';
@@ -32,16 +33,18 @@ describe('patchCavity', () => {
         expect(material.customProgramCacheKey()).toBe('fieryvoid-cavity');
     });
 
-    it('fades the shading out where a pixel covers CAVITY_FADE_START..END game units (it would flicker)', () => {
+    it('fades the shading out only as the model turns into its side\'s colour (not with distance)', () => {
         const material = new MeshStandardMaterial();
         patchCavity(material);
         const shader = compile(material);
-        expect(shader.uniforms.cavityFadeStart).toEqual({ value: CAVITY_FADE_START });
-        expect(shader.uniforms.cavityFadeEnd).toEqual({ value: CAVITY_FADE_END });
-        expect(CAVITY_FADE_START).toBeLessThan(CAVITY_FADE_END);
-        const curvature = shader.fragmentShader.slice(shader.fragmentShader.indexOf('float cavityCurvature()'));
-        expect(curvature).toContain('float fade = 1.0 - smoothstep(cavityFadeStart, cavityFadeEnd, centre.a * cavityPixelAngle);');
+        expect(shader.uniforms.cavityFadeStart).toBeUndefined();
+        expect(shader.uniforms.modelOverlayAlpha).toBe(overlayAlpha);
+        const source = shader.fragmentShader;
+        const curvature = source.slice(source.indexOf('float cavityCurvature()'));
+        expect(curvature).toContain('float fade = 1.0 - modelOverlayAlpha;');
         expect(curvature).toContain('return fade * ');
+        // the overlay's uniforms are declared before the cavity code that reads them
+        expect(source.indexOf('uniform float modelOverlayAlpha;')).toBeLessThan(source.indexOf('float cavityCurvature()'));
     });
 
     it('patches a material once (clones of a model share their materials)', () => {
