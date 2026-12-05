@@ -389,7 +389,9 @@ class AIConfig
        hidden until W2 (CPU_MISSING_SYSTEMS). W2 (sustained fire, the same day) brought both Drazi back and unhid the Lance hulls.
        The Gaim Intelligence joined 2026-11-28 after W3 (the Particle Concentrator's combined shots) and W4 (the Packet Torpedo's
        range rule - AIView::PORTED_SPECIAL) - the user: "activate the Gaim faction for AI players". The Ipsha Baronies joined 2026-11-28
-       after W11 (the Mag-Grav reactor's fixed power - their hulls carry more Surge Cannons than it powers - and the Spark Field). */
+       after W11 (the Mag-Grav reactor's fixed power - their hulls carry more Surge Cannons than it powers - and the Spark Field). The
+       Vree Conglomerate joined 2026-12-05 after W8 (the turret links' angular spread, the Antimatter Shredder) - the user: "Release after
+       gates". */
     const READY_FACTIONS = array('Earth Alliance', 'Raiders', 'Dilgar Imperium', 'Minbari Federation', 'Narn Regime', 'Centauri Republic',
         'Centauri Republic (WotCR)', 'Earth Alliance (Early)', 'Orieni Imperium',
         //League of Non-Aligned Worlds
@@ -400,6 +402,7 @@ class AIConfig
         'Gaim Intelligence', //2026-11-28 with W3 + W4 (the Particle Concentrator, the Packet Torpedo)
         "Pak'ma'ra Confederacy", //2026-11-28 with W7 (the Plasma Web, the Plasma Batteries' charge) - the user: "Release after gates"
         'Ipsha Baronies', //2026-11-28 with W3 + W11 (the Surge Cannon's combined shots; the Mag-Grav reactor, the Spark Field) - the user: "Release after gates"
+        'Vree Conglomerate', //2026-12-05 with W8 (turret links, the Antimatter Shredder) - the user: "Release after gates"
         //Minor Factions
         'Alacan Republic', 'Balosian Underdwellers', 'Belt Alliance', 'Corillani Theocracy', 'Deneth Tribes', 'Descari Committees', 'Llort',
         'Markab Theocracy', 'Minbari Protectorate', 'Rogolon Dynasty', 'Small Races', 'Usuuth Coalition', 'Yolu Confederation',
@@ -709,6 +712,16 @@ class AIConfig
        point, so the guess's hex wins unless it cannot be had (out of the laser's arc or its 30 hexes, a rock in the line). The figure is
        the implementer's. (The Plasma Web - PlasmaWebDecider - needs no figure: every option it takes is worth something.) */
     const PROXIMITY_HEX_RINGS = 2;
+
+    /* W8 - the ANTIMATTER SHREDDER (Vree; FireDecider "W8", AIView "W8: the Antimatter Shredder"). Its mode-1 hex attacks EVERY unit within
+       1 hex of the hex but the firing ship - the bot's own and its allies' too. The user, 2026-12-05: "Allow if worth it" - the expected
+       damage to a friendly unit counts as a cost, SHREDDER_FRIENDLY_WEIGHT times what the same damage to an enemy of its worth would be worth.
+       The figure is the implementer's. */
+    const SHREDDER_FRIENDLY_WEIGHT = 2.0;
+    /* W8 - TURRET LINKS (weaponManager.getLinkedFiringBlock): the page refuses a turret weapon whose aim is MORE than the link's spread (60)
+       from its mate's, both measured from the firing unit. The bot keeps this much inside it, so a bearing the page could round to either
+       side of the line is never risked (the two compute it from the same coordinates in different languages). */
+    const LINK_SPREAD_MARGIN = 0.000001;
 
     /* W11 - POWER MODELS (PowerDecider, BoostDecider; TACTICAL_AI_PLAN.md 10.10 "W11 as built"). The figures are the implementer's.
        BOOST_WEAPONS: the weapons HARD boosts for its shot (the user, 2026-11-28 - "All of them"), by exact class: 'damage' a bigger hit or

@@ -253,7 +253,9 @@ class AIView
            NEVER_FIRED - a Proximity Laser is a gun the side can fight with, Posture::usableGuns). The Plasma Web stays 'hex-targeted' there:
            it damages fighters only, at 3 hexes. */
         if ($weapon instanceof ProximityLaserNew) return 'proximity laser';
-        if ($weapon->hextarget || !empty($weapon->hextargetArray)) return 'hex-targeted';
+        /* W8: the Antimatter Shredder - its hex mode (1) aimed by FireDecider's own hex options (shredderHex), its Antimatter Cannon modes
+           (2, 3) offered as a gun's (modes() leaves the hex mode out) */
+        if (($weapon->hextarget || !empty($weapon->hextargetArray)) && !($weapon instanceof AntimatterShredder)) return 'hex-targeted';
         if ($weapon->autoFireOnly || !empty($weapon->autoFireOnlyArray)) return 'fires by itself';
         //stage T9 (E1): only a weapon that splits in EVERY mode - see splitsIn(); the Ballistic Torpedo's split is ported (M8 - torpedoShot)
         if (!self::isTorpedo($weapon) && !$this->plainMode($weapon)) return 'split shots';
@@ -263,7 +265,10 @@ class AIView
         //(stage T9, M10: a split-arc mount is a plain gun - onArc asks every one of its arcs, as the page does)
         if ($this->flag($weapon, 'specialArcs')) return 'special arcs';
         if ($this->flag($weapon, 'hasSpecialTargeting') || $this->flag($weapon, 'canOnlyCalledShot') || $this->flag($weapon, 'reinforceAmount')) return 'special targeting';
-        if ($weapon->linkedFiringGroup !== null || $this->flag($weapon, 'flightExclusiveGroup')) return 'linked firing';
+        /* W8: an ANGULAR-SPREAD link (the Vree turrets - linkedFiringSpread 60) is offered as any gun is: FireDecider keeps a turret's
+           weapons within its spread of each other (linkAllows - weaponManager.getLinkedFiringBlock). A same-target link on a direct-fire
+           weapon (none today - the Thunderbolt's are racks: rackBlock) and a flight-exclusive group stay left alone. */
+        if (($weapon->linkedFiringGroup !== null && $weapon->linkedFiringSpread === null) || $this->flag($weapon, 'flightExclusiveGroup')) return 'linked firing';
         /* Stage T9 (E9): a DIRECT-FIRE exclusive weapon (the Sitara's Ion Bolt, the Phalan's Plasma Gun) is offered like any gun -
            FireDecider::conflicts keeps a craft to it or to its other guns, as the page does (the test at the end of this function, and
            weaponManager.checkConflictingFireOrder). A ballistic one stays left alone: BallisticDecider has no such rule. */
@@ -286,7 +291,8 @@ class AIView
             if (count($this->modes($weapon)) == 0) return 'out of ammunition';
         }
         if (!$this->portedSpecial($weapon)) return 'special hit calculation'; //stage T9 (M3-M5): unless it is one PORTED_SPECIAL names
-        if (count($weapon->getFixedFireControlModes()) > 0) return 'fixed fire control';
+        //(W8: the Shredder's fixed fire control is its hex mode's alone - FireDecider prices that by the engine's own attacks)
+        if (count($weapon->getFixedFireControlModes()) > 0 && !($weapon instanceof AntimatterShredder)) return 'fixed fire control';
 
         if ($weapon->isDestroyed()) return 'destroyed';
         if ($fighter !== null && $fighter->isDestroyed()) return 'fighter destroyed';
@@ -616,6 +622,7 @@ class AIView
             $mode = (int)$mode;
             //stage T9 (E1): never a splitting mode - see splitsIn(); a Ballistic Torpedo splits in every mode, and that split is ported (M8)
             if ($this->splitsIn($weapon, $mode) && !self::isTorpedo($weapon)) continue;
+            if ($weapon instanceof AntimatterShredder && !empty($weapon->hextargetArray[$mode])) continue; //W8: the hex mode is aimed at a hex (shredderHex)
             $type = isset($weapon->damageTypeArray[$mode]) ? $weapon->damageTypeArray[$mode] : $weapon->damageType;
             //⚠️ see the header: with officers aboard, pricing a Piercing shot may spend an Expert Gunner's bonus
             if (TacGamedata::$officersPresent && $type === 'Piercing') continue;
@@ -1243,6 +1250,19 @@ class AIView
        as any shot of the weapon finds them, then the need the class gives it: 100. */
     private function engineHitBase(Weapon $weapon, FireOrder $order, $auto)
     {
+        /* W8: AntimatterShredder::calculateHitBase, for an attack of its hex mode at a unit, sets the weapon's range to 11 and its
+           hextarget to false and leaves them so (the engine needs it for interception - the attack must not look hex-targeted to
+           automateIntercept). On the bot's view that would turn the hex mode into a gun aimed at units (work() would then build an order
+           the page refuses). So they are put back exactly as they were: the engine's formula, nothing left behind. */
+        if ($weapon instanceof AntimatterShredder && !$auto) {
+            $kept = array($weapon->range, $weapon->rangeArray, $weapon->hextarget, $weapon->hextargetArray);
+            try {
+                $weapon->calculateHitBase($this->gamedata, $order);
+            } finally {
+                list($weapon->range, $weapon->rangeArray, $weapon->hextarget, $weapon->hextargetArray) = $kept;
+            }
+            return;
+        }
         /* W10: GraviticShifter::calculateHitBase MARKS the unit it is asked about (its static $alreadyShifted: only the first Shifter
            tried at a unit in a turn may turn it - any later one is a sure miss), and the server resolves Pre-Firing in the same request
            right after the bot submits (AIDriver::advance). A price left marked would make the real shot at that unit - the bot's own, or
@@ -2009,7 +2029,8 @@ class AIView
     public function plainGun(Weapon $weapon, $fighter = null)
     {
         if ($weapon->isDestroyed() || ($fighter !== null && $fighter->isDestroyed())) return false;
-        if ($weapon->ballistic || $weapon->hextarget || $weapon->isRammingAttack || $weapon instanceof JumpEngine) return false;
+        //(W8: an Antimatter Shredder is one in its hex mode too - estimate() prices the attacks it makes on a unit within its reach)
+        if ($weapon->ballistic || ($weapon->hextarget && !($weapon instanceof AntimatterShredder)) || $weapon->isRammingAttack || $weapon instanceof JumpEngine) return false;
         if ($weapon->maxDamage <= 0 || $weapon->weaponClass === 'Support') return false;
         return true;
     }
@@ -2042,7 +2063,8 @@ class AIView
             $chance = max(0, min(100, $answer['needed']));
             if ($chance > 0) $total += $answer['weight'] * $this->expected($weapon, $shooter, $target, $chance, $answer['loc'], $distance, $answer['needed']);
         }
-        return $total;
+        //W8: a Shredder's hex mode makes several attacks on the unit, each priced as above (shredderAttacks)
+        return self::shredding($weapon) ? $total * self::shredderAttacks($target) : $total;
     }
 
     /* The chance to hit $target with $weapon from where $shooter stands now - the hit table's entries weighed as estimate() weighs
@@ -2072,12 +2094,13 @@ class AIView
         list($answers, $distance) = $found;
 
         $byLocation = array();
+        $attacks = self::shredding($weapon) ? self::shredderAttacks($target) : 1; //W8: a Shredder's attacks on the unit
         foreach ($answers as $answer) {
             $chance = max(0, min(100, $answer['needed']));
             if ($chance <= 0) continue;
             $loc = (int)$answer['loc'];
             $byLocation[$loc] = (isset($byLocation[$loc]) ? $byLocation[$loc] : 0)
-                + $answer['weight'] * $this->expected($weapon, $shooter, $target, $chance, $answer['loc'], $distance, $answer['needed']);
+                + $attacks * $answer['weight'] * $this->expected($weapon, $shooter, $target, $chance, $answer['loc'], $distance, $answer['needed']);
         }
         return $byLocation;
     }
@@ -2679,7 +2702,9 @@ class AIView
         if (!isset($fc[$index])) return null;
 
         $distance = $shooter->getHexPos()->distanceTo($target->getHexPos());
-        if ($weapon->range != 0 && $distance > $weapon->range) return null;
+        //(W8: a Shredder's hex mode reaches a unit within 1 hex of a hex within its range - shredderReach)
+        $range = self::shredding($weapon) ? self::shredderReach($weapon) : $weapon->range;
+        if ($range != 0 && $distance > $range) return null;
         if ($needArc && !$this->onArc($shooter, $weapon, $target)) return null;
         //W2: a sustained weapon held to last turn's target (anybody's - the page shows it) does nothing to any other unit, nor in another mode
         if ($this->sustainRefuses($weapon, $target, $weapon->firingMode)) return null;
@@ -2690,6 +2715,167 @@ class AIView
         } catch (Throwable $e) {
             return null;
         }
+    }
+
+    // ------------------------------------------------------------------ W8: the Antimatter Shredder and turret links
+
+    /* W8 (TACTICAL_AI_PLAN.md 10.10, "W8 as built") - the ANTIMATTER SHREDDER (Vree). Mode 1, 'Shredder', is aimed at a HEX
+       (weaponManager.targetHex - shredderHex) within its range (10); modes 2 and 3 are an Antimatter Cannon's, aimed at units as any
+       gun's (shot()). The server turns the hex order into ATTACKS (AntimatterShredder::beforeFiringOrderResolution, in
+       Firing::prepareFiring): on every unit within 1 hex of the hex - the firing ship excepted, the bot's own and its allies' NOT - with
+       a clear line and inside the weapon's arc from the shooter (any bearing in its own hex), each unit once a turn whichever Shredder
+       reaches it first (shredderEngages): an attack a live craft of a flight (called at that craft), d3 on a ship under capital size,
+       d6+3 on an Enormous unit, d6 on any other (shredderDie). Each attack is an ordinary order at the unit, priced by the engine (fire
+       control 0, no EW, no jinking, no range penalty up to 11 - its calculateHitBase; 2X+6 damage) and intercepted as any shot is (that
+       calculateHitBase leaves the weapon un-hex-targeted for automateIntercept). Is $weapon in its hex mode now? */
+    public static function shredding(Weapon $weapon)
+    {
+        return $weapon instanceof AntimatterShredder && !empty($weapon->hextargetArray[(int)$weapon->firingMode]);
+    }
+
+    //The farthest unit a Shredder's hex mode reaches: one hex beyond a hex at its range (the engine prices such an attack at range 11).
+    public static function shredderReach(Weapon $weapon)
+    {
+        $range = isset($weapon->rangeArray[1]) ? (int)$weapon->rangeArray[1] : (int)$weapon->range;
+        return $range + 1;
+    }
+
+    /* How many attacks the engine makes on $unit (AntimatterShredder::prepareShredderOrders): count => probability. A flight: one for each
+       live craft, certain; a ship under capital size (shipSizeClass < 3): d3; an Enormous unit: d6+3; any other: d6 - in the engine's order
+       of tests. */
+    public static function shredderDie($unit)
+    {
+        if ($unit instanceof FighterFlight) {
+            $craft = 0;
+            foreach ($unit->systems as $fighter) {
+                if ($fighter instanceof Fighter && !$fighter->isDestroyed()) $craft++;
+            }
+            return array($craft => 1.0);
+        }
+        if ($unit->shipSizeClass < 3) $faces = range(1, 3);
+        else if ($unit->Enormous) $faces = range(4, 9);
+        else $faces = range(1, 6);
+        $die = array();
+        foreach ($faces as $count) $die[$count] = 1 / count($faces);
+        return $die;
+    }
+
+    //The attacks on $unit on average (shredderDie).
+    public static function shredderAttacks($unit)
+    {
+        $mean = 0;
+        foreach (self::shredderDie($unit) as $count => $chance) $mean += $count * $chance;
+        return $mean;
+    }
+
+    /* Can $weapon of $unit be fired at $hex in its hex mode now, as weaponManager.targetHex takes it? The page's tests: the Fire phase, the
+       unit able to fire (unitBlock - stricter than the page, as everywhere), the weapon whole, switched on, loaded, no order on it this turn
+       (weaponBlock), the hex inside its arc (isPosOnWeaponArc - onArcHex), a clear line from the ship (a blocked one ENDS the page's
+       click), within the mode's range. The turret link (getLinkedFiringBlock) is FireDecider's (linkAllows), against what it has planned.
+       Null when the page would make no order; else array('mode' => 1, 'orders', 'shots', 'damageclass') - the page's plain loop: an order
+       a gun, 'normal', at no unit, the hex in x / y. The weapon is left in the mode it was in. */
+    public function shredderHex($unit, Weapon $weapon, OffsetCoordinate $hex)
+    {
+        if ($this->ballistics || !($weapon instanceof AntimatterShredder) || empty($weapon->hextargetArray[1])) return null;
+        if ($this->unitBlock($unit) !== null || $this->weaponBlock($unit, $weapon, null) !== null) return null;
+        $was = (int)$weapon->firingMode;
+        if ($was !== 1) $weapon->changeFiringMode(1);
+        try {
+            if ($weapon->splitArcs || $this->flag($weapon, 'specialArcs')) return null; //the page asks such a weapon itself (isPosOnSpecialArc)
+            if (!$this->onArcHex($unit, $weapon, $hex)) return null;
+            $from = $unit->getHexPos();
+            if (!$weapon->ignoresLoS && count($this->blocked) > 0 && Mathlib::isLoSBlocked($from, $hex, $this->blocked)) return null;
+            if ($weapon->range != 0 && $from->distanceTo($hex) > $weapon->range) return null;
+            $type = isset($weapon->data['Weapon type']) ? (string)$weapon->data['Weapon type'] : (string)$weapon->weaponClass;
+            return array('mode' => 1, 'orders' => max(1, (int)$weapon->guns), 'shots' => (int)$weapon->defaultShots, 'damageclass' => strtolower($type));
+        } finally {
+            if ((int)$weapon->firingMode !== $was) $weapon->changeFiringMode($was);
+        }
+    }
+
+    /* The units the engine attacks for a hex order of $weapon of $unit at $hex (beforeFiringOrderResolution's own tests, the engine's own
+       geometry): every unit the bot can see on the board within 1 hex of it but the shooter, with a clear line from the shooter (the
+       game's blocked hexes - the engine does not ask ignoresLoS here) and inside the weapon's live arc from it (relative bearing,
+       Mathlib::isInArc) unless it shares the shooter's hex. Friend and foe alike; terrain left out (nothing of value is lost on a rock).
+       Which of them another Shredder reaches first is the caller's (FireDecider: each unit once). A list of units. */
+    public function shredderEngages($unit, Weapon $weapon, OffsetCoordinate $hex)
+    {
+        $out = array();
+        $from = $unit->getHexPos();
+        foreach ($this->gamedata->ships as $other) {
+            if ($other === $unit || (int)$other->id === (int)$unit->id || !$this->onBoard($other)) continue;
+            $at = $other->getHexPos();
+            if ($at->distanceTo($hex) > 1) continue;
+            if (count($this->blocked) > 0 && Mathlib::isLoSBlocked($from, $at, $this->blocked)) continue;
+            if (Mathlib::getDistance($unit->getCoPos(), $other->getCoPos()) > 0 && !Mathlib::isInArc($unit->getBearingOnUnit($other), $weapon->startArc, $weapon->endArc)) continue;
+            $out[] = $other;
+        }
+        return $out;
+    }
+
+    /* ONE attack of $weapon's hex mode on $target, as the engine prices it where both stand (price() in mode 1 - its calculateHitBase,
+       put back as it was by engineHitBase): a shot() of one order and one shot, its 'damage' one attack's, 'perHit' / 'needed' for
+       interception (InterceptModel, damageAfter). Uncalled at a flight (the engine calls each at a craft of its own - the Shredder's called
+       shot costs nothing, calledShotMod 0, and an uncalled price spends no officer's bonus). Null for no chance. Remembered for the view's
+       life (shot()'s cache - by unit, weapon and target, not by place: never ask it of a moved board - estimate() prices one there). The
+       weapon is left in the mode it was in. */
+    public function shredderShot($unit, Weapon $weapon, $target)
+    {
+        $key = 'shred:' . $unit->id . ':' . $weapon->id . ':' . $target->id . $this->jinkKey($target);
+        if (!array_key_exists($key, $this->shots)) {
+            $shot = null;
+            $was = (int)$weapon->firingMode;
+            if ($was !== 1) $weapon->changeFiringMode(1);
+            try {
+                if ($weapon instanceof AntimatterShredder && self::shredding($weapon)) {
+                    $shot = $this->price($unit, $weapon, $target, 1, $unit->getHexPos()->distanceTo($target->getHexPos()), false);
+                    if ($shot !== null && $shot['chance'] < 1) $shot = null;
+                    if ($shot !== null) {
+                        $shot['orders'] = 1;
+                        $shot['shots'] = 1;
+                    }
+                }
+            } catch (Throwable $e) {
+                $shot = null;
+            } finally {
+                if ((int)$weapon->firingMode !== $was) $weapon->changeFiringMode($was);
+            }
+            $this->shots[$key] = $shot;
+        }
+        return $this->shots[$key];
+    }
+
+    /* W8 - TURRET LINKS. The Vree turrets carry two weapons in one LINK (linkedFiringGroup, linkedFiringSpread 60): once one of them has
+       an order, the page lets the other aim only within the spread of it (weaponManager.getLinkedFiringBlock - measured from the firing
+       unit, a hex order's aim counting as a unit's). The compass bearing an order aims at, from $unit: a unit's
+       (mathlib.getCompassHeadingOfShip - Mathlib's is its mirror, the same-hex cases included), or a hex centre's
+       (getCompassHeadingOfPoint from the unit's own hex). */
+    public static function aimBearing($unit, $target = null, ?OffsetCoordinate $hex = null)
+    {
+        if ($hex !== null) return Mathlib::getCompassHeadingOfPoint(Mathlib::hexCoToPixel($unit->getHexPos()), Mathlib::hexCoToPixel($hex));
+        return Mathlib::getCompassHeadingOfShip($unit, $target);
+    }
+
+    //weaponManager.getHeadingSeparation: the angle between two compass bearings, 0..180.
+    public static function headingSeparation($a, $b)
+    {
+        $diff = fmod(abs((float)$a - (float)$b), 360);
+        return ($diff > 180) ? 360 - $diff : $diff;
+    }
+
+    /* May $weapon aim at $bearing - at unit $targetId, or at a hex ($targetId null) - with its link-mates' aims standing ($aims: a list of
+       array('bearing', 'target' => unit id or null for a hex)), as weaponManager.getLinkedFiringBlock lets a player? A weapon of no
+       angular-spread link always may. A unit a mate aims at is always allowed (a hex never is - the page compares its bearing); any other
+       aim must lie within the spread of every mate's, LINK_SPREAD_MARGIN inside it. */
+    public static function linkAllows(Weapon $weapon, $bearing, $targetId, array $aims)
+    {
+        if ($weapon->linkedFiringGroup === null || $weapon->linkedFiringSpread === null) return true;
+        $spread = (float)$weapon->linkedFiringSpread;
+        foreach ($aims as $aim) {
+            if ($targetId !== null && $aim['target'] !== null && (int)$aim['target'] === (int)$targetId) continue;
+            if (self::headingSeparation($bearing, $aim['bearing']) > $spread - AIConfig::LINK_SPREAD_MARGIN) return false;
+        }
+        return true;
     }
 
     // ------------------------------------------------------------------ next turn

@@ -105,6 +105,14 @@ class FireDecider
 
                 $rows = array();
                 for ($gun = 0; $gun < $shot['orders']; $gun++) {
+                    if (isset($shot['hex'])) {
+                        //W8: a Shredder's hex shot - weaponManager.targetHex's plain loop: at no unit, the hex in x / y (as PlasmaWebDecider::systems)
+                        $row = AIOrderBuilder::fire($unit->id, -1, $shot['weapon']->id, $gamedata->turn, $shot['mode'], $shot['shots'], $shot['damageclass'], 'normal');
+                        $row['x'] = (int)$shot['hex']->q;
+                        $row['y'] = (int)$shot['hex']->r;
+                        $rows[] = $row;
+                        continue;
+                    }
                     $rows[] = AIOrderBuilder::fire($unit->id, $shot['target']->id, $shot['weapon']->id, $gamedata->turn, $shot['mode'], $shot['shots'], $shot['damageclass'],
                         'normal', !empty($shot['split']) ? 'Split' : null); //(stage T9) a split order carries the page's note
                 }
@@ -191,12 +199,13 @@ class FireDecider
 
                 $intercept = self::interceptRating($weapon);
                 $unitGuns[] = array('unit' => $unit, 'weapon' => $weapon, 'fighter' => $mount['fighter'], 'options' => $options, 'intercept' => $intercept,
-                    'heavy' => self::isHeavy($weapon) && $view->skill('heavyFocus')); //Easy draws its heavy guns as light ones (stage T5f)
+                    'heavy' => self::isHeavy($weapon) && $view->skill('heavyFocus'), //Easy draws its heavy guns as light ones (stage T5f)
+                    'hexes' => ($weapon instanceof AntimatterShredder) ? self::shredderHexes($view, $unit, $weapon, $enemies) : array()); //W8
             }
 
             if (!($lastStand && isset(Posture::$mustShoot[(int)$unit->id]))) $held += self::holdBack($view, $unit, $unitGuns);
             foreach ($unitGuns as $gun) {
-                if (count($gun['options']) > 0) $guns[] = $gun;
+                if (count($gun['options']) > 0 || count($gun['hexes']) > 0) $guns[] = $gun;
                 //W3: a mount held back to intercept stays on defence; any other usable one may combine, a shot of its own or not
                 if ($view->skill('combine') !== 'none' && AIView::combines($gun['weapon']) !== null && empty($gun['held'])) {
                     $combinable[spl_object_id($gun['weapon'])] = array('unit' => $unit, 'weapon' => $gun['weapon']);
@@ -205,6 +214,7 @@ class FireDecider
         }
 
         $charging = self::holdCharge($view, $guns, $lastStand); //G1: accelerators that keep charging (before holdSlow, which reads their marks)
+        $closing = self::holdClosing($view, $guns, $enemies); //W8: a Shredder's Cannon modes wait while an enemy is in (or coming into) its reach
         $kept = self::holdSlow($view, $guns);
         //stage T9 (E1): Hard offers each gun of a split-shot weapon to the greedy pick on its own (the skill 'splitShots')
         $splitWeapons = ($view->skill('splitShots') && !self::$wholeOnly) ? self::splitGuns($view, $guns) : 0;
@@ -230,6 +240,14 @@ class FireDecider
         $free = $combinable;  //W3: the mounts still free to combine
         $taken = array();     //W3: "target:mode" => the units of the groups of a 'near' class planned there (combineOptions)
         $combined = 0;        //W3: combined shots planned
+        $engaged = array();   //W8: unit id => true - the units a planned Shredder hex shot engages (each only once a turn)
+        $friendly = array();  //W8: "gun:unit" => what a Shredder's attacks cost on a unit of the bot's side (friendlyCost)
+        $friends = array();   //W8: unit id => a unit of the bot's side on the board (its own and its allies')
+        $aims = array();      //W8: turret link (linkKey) => the aims its weapons are planned at (AIView::linkAllows)
+        $shredded = 0;        //W8: Shredder hex shots planned
+        foreach ($view->gamedata->ships as $unit) {
+            if ($view->team !== null && $unit->team == $view->team && $view->onBoard($unit)) $friends[(int)$unit->id] = $unit;
+        }
         while (count($guns) > 0 || count($free) > 1) {
             $bestScore = 0;
             $bestGun = null;
@@ -260,6 +278,38 @@ class FireDecider
                         $bestGun = $index;
                         $bestTarget = $targetId;
                         $bestAdds = $adds;
+                    }
+                }
+            }
+
+            /* W8: the Shredders' HEX shots (shredderHexes): each makes the engine's attacks on every unit within 1 hex of the hex that no
+               Shredder planned before engages ($engaged - the engine engages a unit once a turn, whoever's Shredder it is). Worth what they
+               add to each enemy's volley (over the die of attacks - volleyValue), scored as a gun's shot at that enemy is, less
+               SHREDDER_FRIENDLY_WEIGHT times what they should do to the bot's own and its allies' units there (the user, 2026-12-05: "Allow
+               if worth it"). No floor and no hold: there is no range penalty inside its reach, so a closer turn seldom prices it better. */
+            $bestHex = null;
+            foreach ($guns as $index => $gun) {
+                foreach ($gun['hexes'] as $h => $hex) {
+                    $score = 0;
+                    $parts = array();
+                    foreach ($hex['units'] as $unitId) {
+                        if (isset($engaged[$unitId])) continue;
+                        if (isset($state[$unitId])) {
+                            $key = 's' . $index . ':' . $unitId;
+                            if (!isset($added[$key])) $added[$key] = self::shredAdds($model, $view, $volleys[$unitId], $view->gamedata->getShipById($unitId), $gun);
+                            if ($added[$key] === null) continue; //no attack of it can hit
+                            $parts[$unitId] = $added[$key];
+                            $score += self::score(array('damage' => $added[$key]), $state[$unitId], $maxThreat, $gun['heavy'], (float)$view->skill('focus'));
+                        } else if (isset($friends[$unitId])) {
+                            $key = $index . ':' . $unitId;
+                            if (!isset($friendly[$key])) $friendly[$key] = self::friendlyCost($view, $gun, $friends[$unitId]);
+                            $score -= $friendly[$key];
+                        }
+                    }
+                    if (count($parts) > 0 && $score > $bestScore) {
+                        $bestScore = $score;
+                        $bestHex = array('gun' => $index, 'hex' => $h, 'parts' => $parts);
+                        $bestGun = null;
                     }
                 }
             }
@@ -319,6 +369,36 @@ class FireDecider
                 continue;
             }
 
+            if ($bestHex !== null) {
+                //W8: the Shredder fires at the hex - its attacks go into each engaged enemy's volley (their die with them: volleyValue)
+                $gun = $guns[$bestHex['gun']];
+                $hex = $gun['hexes'][$bestHex['hex']];
+                unset($free[spl_object_id($gun['weapon'])]);
+                $best = 0;
+                foreach ($bestHex['parts'] as $unitId => $adds) {
+                    $target = $view->gamedata->getShipById($unitId);
+                    $volleys[$unitId]['entries'][] = self::shredEntry($view, $gun, $target);
+                    $volleys[$unitId]['value'] += $adds;
+                    $state[$unitId]['booked'] += $adds;
+                    foreach (array_keys($added) as $key) {
+                        if (substr($key, strpos($key, ':') + 1) == $unitId) unset($added[$key]);
+                    }
+                    $best = max($best, (int)$view->shredderShot($gun['unit'], $gun['weapon'], $target)['chance']);
+                }
+                foreach ($hex['units'] as $unitId) $engaged[$unitId] = true;
+                $plan[] = array(
+                    'unit' => $gun['unit'], 'weapon' => $gun['weapon'], 'fighter' => $gun['fighter'], 'target' => null,
+                    'hex' => $hex['hex'], 'engages' => $hex['units'], 'parts' => $bestHex['parts'],
+                    'mode' => (int)$hex['order']['mode'], 'chance' => $best, 'orders' => $hex['order']['orders'], 'shots' => $hex['order']['shots'],
+                    'damageclass' => $hex['order']['damageclass'], 'damage' => array_sum($bestHex['parts']), 'score' => $bestScore
+                );
+                unset($guns[$bestHex['gun']]);
+                self::dropConflicts($guns, $gun);
+                self::pruneLinks($view, $guns, $gun, array('bearing' => $hex['bearing'], 'target' => null), $aims);
+                $shredded++;
+                continue;
+            }
+
             if ($bestGun === null) break; //nothing left is worth an order: everything in reach is already dead on paper
 
             $gun = $guns[$bestGun];
@@ -338,6 +418,8 @@ class FireDecider
             ) + (isset($gun['split']) ? array('split' => $gun['split']) : array());
             unset($guns[$bestGun]);
             self::dropConflicts($guns, $gun);
+            //W8: a turret's other weapons may now aim only within its spread of this target (weaponManager.getLinkedFiringBlock)
+            self::pruneLinks($view, $guns, $gun, array('bearing' => AIView::aimBearing($gun['unit'], $plan[count($plan) - 1]['target']), 'target' => (int)$bestTarget), $aims);
         }
 
         /* Stage T6g: a flight that must fire this turn (the side down to its fighters, Posture::$mustShoot) fires every gun it has a
@@ -436,6 +518,10 @@ class FireDecider
         $targets = array();
         $splitting = array(); //stage T9: the weapons ordered in their split mode (Hard)
         foreach ($plan as $shot) {
+            if (isset($shot['hex'])) {
+                foreach (array_keys($shot['parts']) as $id) $targets[$id] = true; //W8: a Shredder hex shot's enemies
+                continue;
+            }
             $targets[$shot['target']->id] = true;
             if (!empty($shot['split'])) $splitting[spl_object_id($shot['weapon'])] = true;
         }
@@ -450,7 +536,9 @@ class FireDecider
             . ($forced > 0 ? '; ' . $forced . ' fired by flights that must fire (the side down to its fighters)' : '')
             . ($rams > 0 ? '; ' . $rams . ' RAMMING (' . ($designedRams == $rams ? 'designed to ram' : 'last resort, Desperate rule') . ')' : '')
             . (count($splitting) > 0 ? '; ' . count($splitting) . ' weapons splitting their shots' : '')
-            . ($combined > 0 ? '; ' . $combined . ' combined shots' : '');
+            . ($combined > 0 ? '; ' . $combined . ' combined shots' : '')
+            . ($shredded > 0 ? '; ' . $shredded . ' Shredder hex shots' : '')
+            . ($closing > 0 ? '; ' . $closing . ' Shredders holding their Cannon modes while closing' : '');
 
         /* Hard's split is kept only where it pays (the user: "whether there's any advantage in damage potential by splitting"): the
            same decision is made again with every weapon whole, and the split plan stands only when it is worth more (planWorth). The
@@ -518,8 +606,10 @@ class FireDecider
         $dealt = array();
         foreach ($plan as $shot) {
             if ($shot['weapon']->isRammingAttack) continue;
-            $id = (int)$shot['target']->id;
-            $dealt[$id] = (isset($dealt[$id]) ? $dealt[$id] : 0) + $shot['damage'];
+            //W8: a Shredder hex shot deals its parts, one to each enemy it engages
+            foreach (isset($shot['hex']) ? $shot['parts'] : array((int)$shot['target']->id => $shot['damage']) as $id => $damage) {
+                $dealt[$id] = (isset($dealt[$id]) ? $dealt[$id] : 0) + $damage;
+            }
         }
         $maxThreat = 0;
         foreach ($view->enemies() as $enemy) $maxThreat = max($maxThreat, $view->threat($enemy));
@@ -726,7 +816,177 @@ class FireDecider
     {
         $entries = $volley['entries'];
         $entries[] = array('unit' => $gun['unit'], 'weapon' => $gun['weapon'], 'shot' => $shot, 'ballistic' => false);
-        return $model->value($view->gamedata->getShipById($targetId), $entries) - $volley['value'];
+        return self::volleyValue($model, $view->gamedata->getShipById($targetId), $entries) - $volley['value'];
+    }
+
+    /* InterceptModel::value, over the die of a Shredder's attacks (W8): an entry with a 'die' (count => probability - shredEntry) stands
+       for that many attack orders, each count valued with the target's interceptors given out over the whole volley, weighed by its
+       probability. A unit is engaged by one Shredder at most, so a volley holds one such entry at most; any further one is expanded the
+       same way. */
+    public static function volleyValue(InterceptModel $model, $target, array $entries)
+    {
+        foreach ($entries as $i => $entry) {
+            if (!isset($entry['die'])) continue;
+            $value = 0;
+            foreach ($entry['die'] as $count => $chance) {
+                $rolled = $entries;
+                $rolled[$i]['shot']['orders'] = (int)$count;
+                unset($rolled[$i]['die']);
+                $value += $chance * self::volleyValue($model, $target, $rolled);
+            }
+            return $value;
+        }
+        return $model->value($target, $entries);
+    }
+
+    // ------------------------------------------------------------------ W8: the Antimatter Shredder, turret links
+
+    /* W8 - the hexes a Shredder of $unit may fire its hex mode at that engage an enemy (AIView::shredderHex - the page's targetHex - and
+       AIView::shredderEngages - the engine's): every hex within 1 of an enemy within its reach (no other hex reaches one). A list of
+       array('hex', 'order' => shredderHex's answer, 'units' => the ids of every unit the engine would attack there, friend or foe,
+       'bearing' => its aim's compass bearing for the turret link - AIView::aimBearing). The weapon is left in the mode it was in. */
+    private static function shredderHexes(AIView $view, $unit, Weapon $weapon, array $enemies)
+    {
+        if (empty($weapon->hextargetArray[1])) return array();
+        $reach = AIView::shredderReach($weapon);
+        $from = $unit->getHexPos();
+        $foes = array();
+        foreach ($enemies as $enemy) $foes[(int)$enemy->id] = true;
+        $seen = array();
+        $out = array();
+        foreach ($enemies as $enemy) {
+            $at = $enemy->getHexPos();
+            if ($from->distanceTo($at) > $reach) continue;
+            $ring = array($at);
+            for ($dir = 0; $dir < 6; $dir++) $ring[] = $at->moveToDirection($dir); //(OffsetCoordinate::getNeighbours returns nothing)
+            foreach ($ring as $hex) {
+                $key = $hex->q . ',' . $hex->r;
+                if (isset($seen[$key])) continue;
+                $seen[$key] = true;
+                $order = $view->shredderHex($unit, $weapon, $hex);
+                if ($order === null) continue;
+                $units = array();
+                $foe = false;
+                foreach ($view->shredderEngages($unit, $weapon, $hex) as $other) {
+                    $units[] = (int)$other->id;
+                    if (isset($foes[(int)$other->id])) $foe = true;
+                }
+                if (!$foe) continue;
+                $out[] = array('hex' => $hex, 'order' => $order, 'units' => $units, 'bearing' => AIView::aimBearing($unit, null, $hex));
+            }
+        }
+        return $out;
+    }
+
+    /* W8 - HOLD WHILE CLOSING (the user, 2026-12-05: "Hold while closing"; "it is generally preferred by players to wait until they get
+       into Shredder range for the higher damage potential. At long range, and if there is only a single viable target the alternative
+       firing modes do have their uses"). A Shredder's Antimatter Cannon modes (its plain options): while it has a hex shot at an enemy
+       now, a Cannon shot only at an enemy inside its reach (the greedy pick then weighs the hex against the Cannon by what each should
+       do - the single-target case); with none, a Cannon shot only while no enemy should be inside its reach next turn (both a turn
+       straight on - AIView::ahead; no arc, no line asked: a player turns to bring his Shredder to bear). Empties those options (by
+       reference) - a gun left with nothing goes; returns how many Shredders hold their Cannon modes. */
+    private static function holdClosing(AIView $view, array &$guns, array $enemies)
+    {
+        $waiting = array();
+        $held = 0;
+        foreach ($guns as $index => $gun) {
+            if (!($gun['weapon'] instanceof AntimatterShredder) || count($gun['options']) == 0) continue;
+            if (count($gun['hexes']) == 0) {
+                $waiting[] = $index;
+                continue;
+            }
+            $reach = AIView::shredderReach($gun['weapon']);
+            $before = count($gun['options']);
+            foreach ($gun['options'] as $targetId => $shot) {
+                if ($shot['distance'] > $reach) unset($guns[$index]['options'][$targetId]);
+            }
+            if (count($guns[$index]['options']) < $before) $held++;
+        }
+        if (count($waiting) == 0) return $held;
+
+        $near = $view->ahead(function () use ($guns, $waiting, $enemies) {
+            $out = array();
+            foreach ($waiting as $index) {
+                $unit = $guns[$index]['unit'];
+                $reach = AIView::shredderReach($guns[$index]['weapon']);
+                $out[$index] = false;
+                foreach ($enemies as $enemy) {
+                    if ($unit->getHexPos()->distanceTo($enemy->getHexPos()) <= $reach) { $out[$index] = true; break; }
+                }
+            }
+            return $out;
+        });
+        foreach ($waiting as $index) {
+            if (!$near[$index]) continue;
+            unset($guns[$index]); //(no hex shot either: the gun waits whole)
+            $held++;
+        }
+        return $held;
+    }
+
+    /* A Shredder's attacks on $target as ONE volley entry (W8): its attack shot (AIView::shredderShot) with the die of how many the engine
+       makes (AIView::shredderDie) - volleyValue rolls it. At a flight each attack is CALLED at a craft (prepareShredderOrders):
+       'calledCraft' gives InterceptModel's orders a called id (getBestInterception weighs a called shot 1.1). Null for no chance. */
+    private static function shredEntry(AIView $view, array $gun, $target)
+    {
+        $shot = $view->shredderShot($gun['unit'], $gun['weapon'], $target);
+        if ($shot === null) return null;
+        if ($target instanceof FighterFlight) {
+            foreach ($target->systems as $craft) {
+                if ($craft instanceof Fighter && !$craft->isDestroyed()) { $shot['calledCraft'] = (int)$craft->id; break; }
+            }
+        }
+        return array('unit' => $gun['unit'], 'weapon' => $gun['weapon'], 'shot' => $shot, 'ballistic' => false, 'die' => AIView::shredderDie($target));
+    }
+
+    //What a Shredder's attacks add to $target's volley, interception counted, over their die (W8); null when none can hit.
+    private static function shredAdds(InterceptModel $model, AIView $view, array $volley, $target, array $gun)
+    {
+        $entry = self::shredEntry($view, $gun, $target);
+        if ($entry === null) return null;
+        $entries = $volley['entries'];
+        $entries[] = $entry;
+        return self::volleyValue($model, $target, $entries) - $volley['value'];
+    }
+
+    /* What a Shredder's attacks on a unit of the bot's own side should cost (W8, the user's "Allow if worth it"): the damage they should do
+       (their mean count x one attack's - its interceptors not counted), as the share of the unit it is times what the unit is worth,
+       times AIConfig::SHREDDER_FRIENDLY_WEIGHT. 0 when no attack can hit it. */
+    private static function friendlyCost(AIView $view, array $gun, $unit)
+    {
+        $shot = $view->shredderShot($gun['unit'], $gun['weapon'], $unit);
+        if ($shot === null) return 0;
+        $health = max(1, $view->healthLeft($unit));
+        $damage = min($health, AIView::shredderAttacks($unit) * $shot['damage']);
+        return AIConfig::SHREDDER_FRIENDLY_WEIGHT * $damage / $health * $view->value($unit);
+    }
+
+    //A weapon's angular-spread turret link (W8): its unit, its craft and its group - null for a weapon in none (AIView::linkAllows).
+    private static function linkKey($unit, Weapon $weapon, $fighter)
+    {
+        if ($weapon->linkedFiringGroup === null || $weapon->linkedFiringSpread === null) return null;
+        return (int)$unit->id . ':' . ($fighter !== null ? (int)$fighter->id : 0) . ':' . $weapon->linkedFiringGroup;
+    }
+
+    /* W8 - TURRET LINKS: $picked's weapon has been given $aim (array('bearing', 'target' => unit id or null for a hex)); the other weapons of
+       its turret (linkKey) keep only the options the page would still let them take (AIView::linkAllows against every aim of the turret -
+       $aims, by reference). A weapon left with nothing goes (by reference). */
+    private static function pruneLinks(AIView $view, array &$guns, array $picked, array $aim, array &$aims)
+    {
+        $key = self::linkKey($picked['unit'], $picked['weapon'], $picked['fighter']);
+        if ($key === null) return;
+        $aims[$key][] = $aim;
+        foreach ($guns as $index => $gun) {
+            if (self::linkKey($gun['unit'], $gun['weapon'], $gun['fighter']) !== $key) continue;
+            foreach ($gun['options'] as $targetId => $shot) {
+                $bearing = AIView::aimBearing($gun['unit'], $view->gamedata->getShipById($targetId));
+                if (!AIView::linkAllows($gun['weapon'], $bearing, (int)$targetId, $aims[$key])) unset($guns[$index]['options'][$targetId]);
+            }
+            foreach ($gun['hexes'] as $h => $hex) {
+                if (!AIView::linkAllows($gun['weapon'], $hex['bearing'], null, $aims[$key])) unset($guns[$index]['hexes'][$h]);
+            }
+            if (count($guns[$index]['options']) == 0 && count($guns[$index]['hexes']) == 0) unset($guns[$index]);
+        }
     }
 
     /* The bot's own missiles arriving this turn - its ballistic orders of Initial Orders, at a unit
@@ -856,7 +1116,7 @@ class FireDecider
                 else $guns[$index]['options'][$targetId]['floor'] = ($shot['chance'] < $floor) ? self::minimumChance($weapon, true, $view->skill('pulsePremium'), $load) : $floor;
             }
 
-            if (count($guns[$index]['options']) == 0) {
+            if (count($guns[$index]['options']) == 0 && count($guns[$index]['hexes']) == 0) { //(W8: a Shredder's hex shot is never held)
                 unset($guns[$index]);
                 $kept++;
             }
