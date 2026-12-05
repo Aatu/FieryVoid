@@ -1,13 +1,17 @@
 // Port of client/renderer/webglHexGridRenderer.js (published as window.webglHexGridRenderer). Draws
-// the hex grid as one textured plane behind everything, plus the game-space box, and fades the
-// grid with zoom. THREE, HexagonMath, HexagonTexture, BoxSprite and gamedata are read from window
-// at call time.
+// the hex grid as one plane behind everything, plus the game-space box, and fades the grid with
+// zoom. THREE, HexagonMath, BoxSprite and gamedata are read from window at call time.
+//
+// TS only (3d-renderer): the plane's shader draws the hex lines itself (HEX_GRID_FRAGMENT), one
+// pixel wide and antialiased at any zoom, as the ship editor's line grid; legacy drew a canvas
+// texture of the grid, blurred by the stretch. Where the lines would crowd closer than a few
+// pixels (far off in the tilted 3D view) they fade out instead of shimmering.
 //
 // Not ported: the legacy file's private debug(), debug2(), buildHexagonGeomatry() and
 // getCenteredHexagonPoints(). Nothing calls them (debug helpers for drawing hexagon outlines), and
 // debug()/debug2() would throw anyway, assigning to the undeclared `x`/`y` in strict mode. They
 // stay in the legacy file's git history.
-import type { Mesh, MeshBasicMaterial, Scene } from 'three';
+import type { Mesh, Scene, ShaderMaterial } from 'three';
 import { legacyPrototype } from '../legacyCompat';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -19,16 +23,14 @@ type Any = any;
 // its hex lines fall where the 199-hex grid's did (tests/client/fixes.endlessHexGrid.test.ts).
 const HEX_COUNT_WIDTH = 4599;
 const HEX_COUNT_HEIGHT = 4599;
-const HEX_LINE_COLOR = "rgba(255,255,255,255)";
-const HEX_FILL_COLOR = "rgba(0,0,0,0)";
-const HEX_LINE_WIDTH = 20;
-const HEX_CANVAS_SIZE = 1024;
+/** Line width in device pixels. */
+const HEX_LINE_PIXELS = 1;
 const HEX_OPACITY = 0.2;
 const HEX_MAX_OPACITY = 0.3;
 
 export class webglHexGridRenderer {
     declare graphics: Any;
-    declare material: MeshBasicMaterial | null;
+    declare material: ShaderMaterial | null;
     declare mesh: Mesh | null;
     declare minZoom: number;
     declare maxZoom: number;
@@ -55,10 +57,8 @@ export class webglHexGridRenderer {
         const width = window.HexagonMath.getGridWidth(countWidth);
         const height = window.HexagonMath.getGridHeight(countHeight);
 
-        const texture = window.HexagonTexture.getHexGridTexture(HEX_CANVAS_SIZE, countWidth, countHeight, HEX_LINE_COLOR, HEX_FILL_COLOR, HEX_LINE_WIDTH);
-
         const geometry = new THREE.PlaneGeometry(width, height, 1, 1);
-        this.material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: HEX_OPACITY });
+        this.material = hexGridMaterial(window.Config.HEX_SIZE);
         this.mesh = new THREE.Mesh(geometry, this.material);
         this.mesh.position.x += window.HexagonMath.getHexB() / 2;
         this.mesh.position.z = -500; // Render behind everything else
@@ -83,14 +83,83 @@ export class webglHexGridRenderer {
 
         // null before renderHexGrid: setting opacity then throws, as legacy (onZoom only runs after the grid is drawn)
         if (zoom > 1) {
-            (this.material as MeshBasicMaterial).opacity = (HEX_MAX_OPACITY - HEX_OPACITY) * ((zoom - 1) / (this.maxZoom - 1)) + HEX_OPACITY;
+            (this.material as ShaderMaterial).opacity = (HEX_MAX_OPACITY - HEX_OPACITY) * ((zoom - 1) / (this.maxZoom - 1)) + HEX_OPACITY;
         } else {
-            (this.material as MeshBasicMaterial).opacity = zoom * HEX_OPACITY;
+            (this.material as ShaderMaterial).opacity = zoom * HEX_OPACITY;
         }
     }
 }
 
 legacyPrototype(webglHexGridRenderer, ['renderHexGrid', 'followCamera', 'onZoom']);
+
+const HEX_GRID_VERTEX = /* glsl */ `
+varying vec2 vBoard;
+void main() {
+    vec4 world = modelMatrix * vec4(position, 1.0);
+    vBoard = world.xy;
+    gl_Position = projectionMatrix * viewMatrix * world;
+}`;
+
+// hexEdgeDistance's sums, per pixel: the hex lines are where the distance is 0.
+const HEX_GRID_FRAGMENT = /* glsl */ `
+uniform float hexSize;
+uniform float opacity;
+uniform float linePixels;
+varying vec2 vBoard;
+void main() {
+    float q = (sqrt(3.0) / 3.0 * vBoard.x - vBoard.y / 3.0) / hexSize;
+    float r = 2.0 / 3.0 * vBoard.y / hexSize;
+    vec3 cube = vec3(q, -q - r, r);
+    vec3 rounded = floor(cube + 0.5);
+    vec3 diff = abs(rounded - cube);
+    if (diff.x > diff.y && diff.x > diff.z) rounded.x = -rounded.y - rounded.z;
+    else if (diff.y > diff.z) rounded.y = -rounded.x - rounded.z;
+    else rounded.z = -rounded.x - rounded.y;
+    vec2 centre = vec2(hexSize * sqrt(3.0) * (rounded.x + rounded.z / 2.0), hexSize * 1.5 * rounded.z);
+    vec2 d = vBoard - centre;
+    float across = max(abs(d.x), max(abs(0.5 * d.x + 0.8660254 * d.y), abs(-0.5 * d.x + 0.8660254 * d.y)));
+    float edge = hexSize * 0.8660254 - across;
+    // board units per pixel here; lines closer than ~4 pixels apart fade out
+    float perPixel = length(fwidth(vBoard));
+    float line = 1.0 - smoothstep(0.0, linePixels * perPixel, edge);
+    float crowd = 1.0 - smoothstep(0.1, 0.6, perPixel / hexSize);
+    gl_FragColor = vec4(1.0, 1.0, 1.0, opacity * line * crowd);
+}`;
+
+/** The grid plane's material: hex lines drawn by the shader; opacity as a MeshBasicMaterial's. */
+function hexGridMaterial(hexSize: number): ShaderMaterial {
+    const material: ShaderMaterial = new window.THREE.ShaderMaterial({
+        vertexShader: HEX_GRID_VERTEX,
+        fragmentShader: HEX_GRID_FRAGMENT,
+        uniforms: { hexSize: { value: hexSize }, opacity: { value: HEX_OPACITY }, linePixels: { value: HEX_LINE_PIXELS } },
+        transparent: true,
+        depthWrite: false
+    });
+    material.opacity = HEX_OPACITY;
+    material.onBeforeRender = () => { material.uniforms.opacity!.value = material.opacity; };
+    return material;
+}
+
+/**
+ * The shader's distance from a board point to the nearest hex line (pointy-topped hexes of `size`,
+ * a hex centred on 0,0 as coordinateConverter.fromHexToGame lays them out): 0 on a line, the
+ * apothem at a hex centre.
+ */
+export function hexEdgeDistance(x: number, y: number, size: number): number {
+    const q = (Math.sqrt(3) / 3 * x - y / 3) / size;
+    const r = 2 / 3 * y / size;
+    const cube = [q, -q - r, r];
+    const rounded = cube.map((c) => Math.floor(c + 0.5));
+    const diff = rounded.map((c, i) => Math.abs(c - cube[i]!));
+    if (diff[0]! > diff[1]! && diff[0]! > diff[2]!) rounded[0] = -rounded[1]! - rounded[2]!;
+    else if (diff[1]! > diff[2]!) rounded[1] = -rounded[0]! - rounded[2]!;
+    else rounded[2] = -rounded[0]! - rounded[1]!;
+    const dx = x - size * Math.sqrt(3) * (rounded[0]! + rounded[2]! / 2);
+    const dy = y - size * 1.5 * rounded[2]!;
+    const h = Math.sqrt(3) / 2;
+    const across = Math.max(Math.abs(dx), Math.abs(0.5 * dx + h * dy), Math.abs(-0.5 * dx + h * dy));
+    return size * h - across;
+}
 
 /** One tile of the grid texture, in game units: 2 hex widths by 2 hex rows. */
 export function gridTile(): { width: number; height: number } {

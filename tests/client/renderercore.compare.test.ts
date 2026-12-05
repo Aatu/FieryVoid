@@ -134,6 +134,7 @@ function makeEnv(state: Any, extra: (env: Env, rec: ReturnType<typeof createReco
             getGridWidth: (n: number) => n * 86.6, getGridHeight: (n: number) => n * 75
         },
         HexagonTexture: rec('HexagonTexture'),
+        Config: { HEX_SIZE: 50 },
         BoxSprite: rec('BoxSprite'),
         graphics: rec('graphics'),
         ...extra(env, rec)
@@ -206,12 +207,17 @@ function normaliseTsEntry(entry: unknown): unknown {
     return entry;
 }
 
-function compare(state: () => Any, steps: (W: LegacyWorld, env: Env) => void, extra?: Parameters<typeof makeEnv>[1]) {
+/** A deliberate TS change: both logs as they should then agree (the legacy log returned is unchanged). */
+interface Adapt { legacy: (log: unknown[]) => unknown[]; ts: (log: unknown[]) => unknown[] }
+
+function compare(state: () => Any, steps: (W: LegacyWorld, env: Env) => void, extra?: Parameters<typeof makeEnv>[1], adapt?: Adapt) {
     const legacy = runLegacy(state(), steps, extra);
     const ts = runTs(state(), steps, extra);
     ts.log = ts.log.filter((entry) => !TS_ONLY.some((text) => JSON.stringify(entry).includes(text))).map(normaliseTsEntry);
-    expect(ts.log.length).toBe(legacy.log.length);
-    ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacy.log[i]]));
+    const legacyLog = adapt ? adapt.legacy(legacy.log) : legacy.log;
+    if (adapt) ts.log = adapt.ts(ts.log);
+    expect(ts.log.length).toBe(legacyLog.length);
+    ts.log.forEach((entry, i) => expect([i, entry]).toEqual([i, legacyLog[i]]));
     return legacy.log;
 }
 
@@ -319,6 +325,24 @@ describe('Animation', () => {
     });
 });
 
+/**
+ * TS only (3d-renderer): the grid plane's lines are drawn by a shader material, not a canvas texture
+ * on a MeshBasicMaterial (fixes.endlessHexGrid.test.ts). Both materials are made a marker; the rest
+ * (plane, position, opacity by zoom, game-space box) must match.
+ */
+const renameMaterial = (e: unknown): unknown => typeof e === 'string' ? e.replaceAll('ShaderMaterial', 'MeshBasicMaterial')
+    : Array.isArray(e) ? e.map(renameMaterial) : e;
+const GRID_MATERIAL: Adapt = {
+    legacy: (log) => log
+        .filter((e) => !JSON.stringify(e).includes('getHexGridTexture'))
+        .map((e) => (JSON.stringify(e).startsWith('["new","THREE.MeshBasicMaterial"') ? ['grid material'] : e)),
+    ts: (log) => log
+        // the shader material's own setup, right after it is made
+        .filter((e, i) => !(i > 0 && /^\["set","THREE\.ShaderMaterial#\d+\.(opacity|onBeforeRender)"/.test(JSON.stringify(e))
+            && /ShaderMaterial/.test(JSON.stringify(log[i - 1])) && !/"step"/.test(JSON.stringify(log[i - 1]))))
+        .map((e) => (JSON.stringify(e).startsWith('["new","THREE.ShaderMaterial"') ? ['grid material'] : renameMaterial(e)))
+};
+
 describe('webglHexGridRenderer', () => {
     const spaces = [undefined, '', '-1x-1', '-1x12', '20x30', '21x10', '7x-1', 'x5', '12x'];
     for (const gamespace of spaces) {
@@ -339,7 +363,7 @@ describe('webglHexGridRenderer', () => {
                 step(env, 'onZoom maxZoom 1', () => r.onZoom(3));
                 env.log.push(['opacity maxZoom 1', String(r.material.opacity)]);
                 env.log.push(['final', plain({ min: r.minZoom, max: r.maxZoom, hexSize: r.hexSize, graphics: r.graphics })]);
-            });
+            }, undefined, GRID_MATERIAL);
             expect(has(log, 'BoxSprite') > 0).toBe(gamespace === '20x30' || gamespace === '21x10' || gamespace === 'x5' || gamespace === '12x');
             expect(has(log, 'getHexGridTexture')).toBeGreaterThan(0);
         });
