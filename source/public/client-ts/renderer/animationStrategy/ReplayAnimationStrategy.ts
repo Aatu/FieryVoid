@@ -903,7 +903,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
     // Gap between successive victims within one volley.
     let VOLLEY_STAGGER = 400;
     /** The simultaneous (PHASE) replay: destroyed ships start blowing up this long (ms) before the weapon fire ends. */
-    const DESTRUCTION_LEAD = 2000;
+    const DESTRUCTION_LEAD = 4000;
 
     /* Multi-target volleys.
      *
