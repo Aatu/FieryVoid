@@ -11,6 +11,7 @@ import {
 import {
     bolt3DOf, cleanUpBolt3D, newReservations, renderBolt3D, reservationsOf, watchBolt3D
 } from '../../source/public/client-ts/renderer/animationStrategy/animation/effects/bolt3DFlight';
+import { createBoltProjectile } from '../../source/public/client-ts/renderer/animationStrategy/animation/effects/projectile';
 import { RAISED_EFFECT_LAYER, assignDrawOrder } from '../../source/public/client-ts/renderer/drawOrder';
 import type { OriginScene } from '../../source/public/client-ts/renderer/weaponOrigin3D';
 
@@ -127,9 +128,14 @@ describe('the flight', () => {
 });
 
 describe('a bolt in the 3D view (bolt3DFlight)', () => {
-    function particle() {
-        const p = { opacity: 1, setOpacity(o: number) { p.opacity = o; return p; } };
+    /** The emitter's one shared particle object (ParticleEmitter.getParticle), each index's opacity kept. */
+    function flyweight() {
+        const opacity = [1, 1, 1, 1];
+        const p = { index: 0, opacity, create(i: number) { p.index = i; return p; }, setOpacity(o: number) { opacity[p.index] = o; return p; } };
         return p;
+    }
+    function particle() {
+        return { particle: flyweight(), index: 0 };
     }
     function explosionEmitter() {
         const array = new Float32Array([10, 20, 0, 400, 50, 0]);
@@ -152,16 +158,19 @@ describe('a bolt in the 3D view (bolt3DFlight)', () => {
             time: 100, duration: 400, speed: 1, fadeInSpeed: 25, fadeOutSpeed: hit ? 0 : 1000, hit,
             origin: { x: 0, y: 0 }, target: { x: 400, y: 50 }, size: 300, color: { r: 1, g: 0, b: 0 }, hasParticle: false
         };
-        const particles = [particle()];
+        const shared = flyweight();
+        // the bolt's head and core at 1 and 2; the shared object since pointed at 3 (another effect's)
+        const particles = [{ particle: shared, index: 1 }, { particle: shared, index: 2 }];
+        shared.create(3);
         const emitter = explosionEmitter();
         watchBolt3D(effect, { shooterIcon: {}, weaponId: 6, targetIcon: target, hitSystems: [5] }, particles, [{ emitter, indexes: [1] }]);
-        return { scene, page, effect, particles, emitter, asked, target };
+        return { scene, page, effect, particles, opacity: shared.opacity, emitter, asked, target };
     }
 
     it('hides the 2D particles and flies the crossed planes from the weapon to the hit, the explosion moved there', () => {
-        const { scene, page, effect, particles, emitter, asked, target } = setUp(true);
+        const { scene, page, effect, opacity, emitter, asked, target } = setUp(true);
         renderBolt3D(effect as never, 50, page); // not yet fired
-        expect(particles[0]!.opacity).toBe(0);
+        expect(opacity).toEqual([1, 0, 0, 1]); // its own head and core, not what the shared object points at now
         expect(bolt3DOf(effect)).toBeNull();
         renderBolt3D(effect as never, 300, page); // half way
         const bolt = bolt3DOf(effect)!;
@@ -176,7 +185,7 @@ describe('a bolt in the 3D view (bolt3DFlight)', () => {
 
         // 2D: the particles back, the explosion back on the board
         renderBolt3D(effect as never, 300, { view3D: false } as OriginScene);
-        expect(particles[0]!.opacity).toBe(1);
+        expect(opacity).toEqual([1, 1, 1, 1]);
         expect(Array.from(emitter.particleGeometry.attributes.position.array)).toEqual([10, 20, 0, 400, 50, expect.closeTo(0, 3)]);
         cleanUpBolt3D(effect);
         expect(scene.children).not.toContain(bolt.root);
@@ -201,6 +210,22 @@ describe('a bolt in the 3D view (bolt3DFlight)', () => {
         watchBolt3D(effect, {}, [particle()], []);
         renderBolt3D(effect as never, 10, { view3D: true, scene: new Scene() } as unknown as OriginScene);
         expect(bolt3DOf(effect)).toBeNull();
+    });
+
+    it('keeps each particle of the 2D bolt by its own index (the emitter shares one particle object)', () => {
+        (window as unknown as { BaseParticle: unknown }).BaseParticle = { prototype: { texture: { bolt: 1 } } };
+        let next = 5;
+        const shared = new Proxy({ index: 0 } as Record<string, unknown>, {
+            get: (target, key) => (key in target ? target[key as string] : () => shared)
+        });
+        const container = { getParticle: () => { shared.index = next++; return shared; } };
+        const effect = {
+            emitterContainer: container, time: 0, duration: 1, fadeInSpeed: 0, fadeOutSpeed: 0, speedVector: { x: 1, y: 0 },
+            origin: { x: 0, y: 0 }, size: 9, color: {}, angle: 0, hasParticle: true
+        };
+        const slots = createBoltProjectile(effect as never);
+        expect(slots.map((slot) => slot.index)).toEqual([5, 6]);
+        expect(slots.every((slot) => slot.particle === shared)).toBe(true);
     });
 
     it('tells which particles a step reserved in the pool', () => {

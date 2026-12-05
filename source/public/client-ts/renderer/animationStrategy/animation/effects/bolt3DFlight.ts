@@ -17,14 +17,17 @@ export interface Bolt3DArgs {
     hitSystems?: readonly (number | string)[];
 }
 
-interface ParticleRef { setOpacity(opacity: number): unknown }
+/** A particle of the 2D bolt (projectile.ts ParticleSlot): the emitter's shared particle object, pointed at index to change it. */
+interface ParticleSlot { particle: { create(index: number): { setOpacity(opacity: number): unknown } }; index: number }
+
+const setOpacity = (slot: ParticleSlot, opacity: number) => slot.particle.create(slot.index).setOpacity(opacity);
 interface Reserved { emitter: { particleGeometry: { attributes: { position: { array: Float32Array; needsUpdate: boolean } } } }; indexes: number[] }
 interface Pool { emitters?: { emitter: Reserved['emitter']; reservations: { indexes: number[] }[] }[] }
 
 interface State {
     args: Bolt3DArgs;
     /** The 2D bolt's particles (head, and the white core), hidden in 3D. */
-    particles: ParticleRef[];
+    particles: ParticleSlot[];
     /** Their opacity in 2D. */
     opacity: number;
     /** The hit explosion's particles, moved to the hit in 3D by `shift`. */
@@ -52,7 +55,7 @@ export function newReservations(pool: unknown, before: Set<object>): Reserved[] 
 }
 
 /** Starts following a bolt for the 3D view (nothing to do without anything to aim from or at). */
-export function watchBolt3D(effect: object, args: Bolt3DArgs, particles: ParticleRef[], explosions: Reserved[], opacity = 1): void {
+export function watchBolt3D(effect: object, args: Bolt3DArgs, particles: ParticleSlot[], explosions: Reserved[], opacity = 1): void {
     if (args.shooterIcon === undefined && args.targetIcon === undefined) return;
     states.set(effect, { args, particles, opacity, explosions, shift: null, impact: null, flight: null, bolt: null, in3D: false });
 }
@@ -99,7 +102,7 @@ export function renderBolt3D(effect: BoltFlight, total: number, page: OriginScen
     if (!scene || !page) {
         if (state.in3D) {
             state.in3D = false;
-            for (const particle of state.particles) particle.setOpacity(state.opacity);
+            for (const slot of state.particles) setOpacity(slot, state.opacity);
             if (state.shift) shiftExplosions(state.explosions, state.shift, -1);
             state.shift = null;
             if (state.bolt) state.bolt.root.visible = false;
@@ -108,7 +111,7 @@ export function renderBolt3D(effect: BoltFlight, total: number, page: OriginScen
     }
     if (!state.in3D) {
         state.in3D = true;
-        for (const particle of state.particles) particle.setOpacity(0);
+        for (const slot of state.particles) setOpacity(slot, 0);
     }
     if (total < effect.time) {
         if (state.bolt) state.bolt.root.visible = false;

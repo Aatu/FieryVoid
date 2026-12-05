@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Object3D, Scene, Vector3 } from 'three';
 import { FIT_TO_IMAGE, HIT_STANDOFF, HULL_AIM_SHARE, ShipModels3D, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
 import { ShipModelCatalog } from '../../source/public/client-ts/renderer/shipModelCatalog';
-import { ModelImpact, emitterMeshes, raiseMeshes, systemOrigin3D, type OriginScene } from '../../source/public/client-ts/renderer/weaponOrigin3D';
+import { ModelImpact, emitterMeshes, fighterWith, raiseMeshes, systemOrigin3D, type OriginScene } from '../../source/public/client-ts/renderer/weaponOrigin3D';
 import { createLineSprite } from '../../source/public/client-ts/renderer/sprite/LineSprite';
 import { createLaserEffect } from '../../source/public/client-ts/renderer/animationStrategy/animation/effects/LaserEffect';
 import { RAISED_EFFECT_LAYER } from '../../source/public/client-ts/renderer/drawOrder';
@@ -48,6 +48,28 @@ async function shipInScene(facing: number, systems: Record<string, [number, numb
     models.sync([icon], true, scene, Z);
     const fit = 200 * FIT_TO_IMAGE / 80; // image width 400 / 2, fitted along the 80 long hull
     return { models, scene, icon, fit, catalog };
+}
+
+/** A flight of two fighters, at (100, 50) and (130, 50) on the board, each with its own model. */
+async function flightInScene() {
+    const catalog = new ShipModelCatalog();
+    catalog.setAll({ Frazi: { model: 'f.glb', scale: 1, height: 10 } });
+    const models = new ShipModels3D(() => { }, null, async () => glb(), async () => null, catalog);
+    const scene = new Scene();
+    scene.scale.z = Z;
+    const mesh = new Object3D();
+    scene.add(mesh);
+    const sprites = [100, 130].map((x) => {
+        const sprite = new Object3D();
+        sprite.position.set(x, 50, 0);
+        mesh.add(sprite);
+        return { mesh: sprite };
+    });
+    const icon: ModelledIcon = { ship: { phpclass: 'Frazi', canvasSize: 100 }, mesh, size: 50, shipSprite: null, fighterSprites: sprites };
+    models.sync([icon], true, scene, Z);
+    await flush();
+    models.sync([icon], true, scene, Z);
+    return { models, scene, icon, sprites };
 }
 
 describe('ShipModelCatalog.systemPosition', () => {
@@ -111,6 +133,91 @@ describe('systemOrigin3D', () => {
         expect(systemOrigin3D(shooter, 6, undefined)).toBeNull();
         expect(asked).toHaveLength(4);
         expect(systemOrigin3D(shooter, 6, at(true, { systemPoint: () => null, centrePoint: () => null }))).toBeNull();
+    });
+});
+
+describe('a flight\'s fighters (each its own model)', () => {
+    it('ShipModels3D finds each fighter\'s model by its sprite; the flight as a whole has none', async () => {
+        const { models, scene, icon, sprites } = await flightInScene();
+        const second = models.centrePoint({ ship: icon.ship, fighterSprite: sprites[1]! }, scene)!;
+        expect([second.x, second.y, second.z * Z]).toEqual([expect.closeTo(130), expect.closeTo(50), expect.closeTo(10)]);
+        expect(models.centrePoint({ ship: icon.ship, fighterSprite: sprites[0]! }, scene)!.x).toBeCloseTo(100);
+        expect(models.centrePoint(icon, scene)).toBeNull();
+        const local = models.hitPoint({ ship: icon.ship, fighterSprite: sprites[1]! }, [], new Vector3(1000, 50, 10 / Z), scene, () => 0.5)!;
+        expect(models.modelPoint({ ship: icon.ship, fighterSprite: sprites[1]! }, local, scene)!.x).toBeGreaterThan(130);
+    });
+
+    // a FlightIcon: its ship's systems are the fighters' craft (each carrying its weapons); its fighters
+    // sparse by craft id, each drawn by the sprite at its location
+    const spriteA = { name: 'A' }, spriteB = { name: 'B' }, spriteC = { name: 'C' };
+    const sparse = (...fighters: { id: number }[]) => { const list: never[] = []; for (const f of fighters) list[f.id] = f as never; return list; };
+    const flight = () => ({
+        ship: { phpclass: 'Frazi', systems: { 1: { id: 1, systems: { 2: { id: 2 } } }, 4: { id: 4, systems: { 5: { id: 5 } } }, 7: { id: 7, systems: [{ id: 8 }] } } },
+        fighters: sparse({ id: 1, location: 0, destroyed: true } as never, { id: 4, location: 1 } as never, { id: 7, location: 2 } as never),
+        fighterSprites: [spriteA, spriteB, spriteC]
+    });
+    const owners = (asked: unknown[]) => asked.map((a) => ((a as unknown[])[0] as { fighterSprite?: object }).fighterSprite);
+
+    it('fighterWith: the fighter whose craft is, or carries, one of the systems', () => {
+        const f = flight();
+        expect(fighterWith(f, [5])).toBe(f.fighters[4]);
+        expect(fighterWith(f, ['8'])).toBe(f.fighters[7]);
+        expect(fighterWith(f, [9, 4])).toBe(f.fighters[4]);
+        expect(fighterWith(f, [9])).toBeUndefined();
+        expect(fighterWith({ ship: { systems: { 3: { id: 3 } } }, fighters: [] } as never, [3])).toBeUndefined();
+    });
+
+    it('a shot leaves from the fighter carrying the weapon; without one, from the first still flying', () => {
+        const asked: unknown[] = [];
+        const scene = new Object3D();
+        const shipModels = {
+            systemPoint: () => null,
+            centrePoint: (owner: unknown) => { asked.push([owner]); return new Vector3(1, 2, 3); }
+        };
+        const page = { view3D: true, shipModels, scene } as unknown as OriginScene;
+        const f = flight();
+        expect(systemOrigin3D(f, 2, page)).toEqual({ x: 1, y: 2, z: 3 }); // destroyed or not, it fired
+        systemOrigin3D(f, 8, page);
+        systemOrigin3D(f, undefined, page);
+        systemOrigin3D(f, 99, page);
+        expect(owners(asked)).toEqual([spriteA, spriteC, spriteB, spriteB]);
+        expect((asked[0] as { ship: unknown }[])[0]!.ship).toBe(f.ship);
+        // all down: any of them; no sprite: nothing to leave from
+        expect(systemOrigin3D({ ship: {}, fighters: [{ id: 1, location: 0, destroyed: true }], fighterSprites: [spriteA] }, undefined, page)).toEqual({ x: 1, y: 2, z: 3 });
+        expect(owners(asked.slice(-1))).toEqual([spriteA]);
+        expect(systemOrigin3D({ ship: {}, fighters: [{ id: 1 }], fighterSprites: [spriteA] }, 2, page)).toBeNull(); // no location
+        // not drawn (no sprite at its location): not the first flying
+        systemOrigin3D({ ship: {}, fighters: [{ id: 1, location: 5 }, { id: 4, location: 1 }], fighterSprites: [spriteA, spriteB] }, undefined, page);
+        expect(owners(asked.slice(-1))).toEqual([spriteB]);
+        expect(systemOrigin3D({ ship: {}, fighters: [{ id: 1, location: 1 }], fighterSprites: [spriteA] }, 2, page)).toBeNull(); // no sprite there
+    });
+
+    it('a hit lands on the fighter it damaged, else on one still flying picked at random, anywhere on its hull', () => {
+        const asked: unknown[] = [];
+        const scene = new Object3D();
+        const shipModels = {
+            hitPoint: (owner: unknown, ids: unknown) => { asked.push([owner, ids]); return new Vector3(); },
+            modelPoint: () => new Vector3()
+        };
+        const page = { view3D: true, shipModels, scene } as unknown as OriginScene;
+        const from = { x: 0, y: 0, z: 0 };
+        new ModelImpact(flight(), [7]).point(from, page);
+        new ModelImpact(flight(), [], () => 0).point(from, page);
+        new ModelImpact(flight(), [], () => 0.99).point(from, page);
+        const rolls = [0, 0.99];
+        const once = new ModelImpact(flight(), [], () => rolls.shift()!);
+        once.point(from, page);
+        once.point(from, page);
+        expect(owners(asked)).toEqual([spriteC, spriteB, spriteC, spriteB]);
+        expect(asked.map((a) => (a as unknown[])[1])).toEqual([[], [], [], []]);
+        // the same fighter each frame: the spot is in its model's frame
+        const drawnOn: unknown[] = [];
+        const tracking = { ...page, shipModels: { ...shipModels, modelPoint: (owner: unknown) => { drawnOn.push(owner); return new Vector3(); } } } as unknown as OriginScene;
+        const again = new ModelImpact(flight(), [], (() => { const r = [0, 0.99, 0.99]; return () => r.shift()!; })());
+        again.point(from, tracking);
+        again.point(from, tracking);
+        expect(owners(drawnOn.map((o) => [o]))).toEqual([spriteB, spriteB]);
+        expect(new ModelImpact({ ship: {}, fighters: [] }, [1]).point(from, page)).toBeNull();
     });
 });
 

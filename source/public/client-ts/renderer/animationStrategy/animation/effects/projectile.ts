@@ -101,18 +101,25 @@ export function createBoltParticle(effect: ProjectileFlight, size: number, color
     return particle;
 }
 
-/** BoltEffect's and MissileEffect's whole projectile: the head, and an optional smaller white one just ahead of it (returned). */
-export function createBoltProjectile(effect: ProjectileFlight & { hasParticle: unknown }): ThreeObject[] {
-    const particles = [createBoltParticle(effect, effect.size, effect.color, effect.origin)];
+/**
+ * A particle as it was handed out: the emitter's particle object is shared (ParticleEmitter.getParticle
+ * points one flyweight at each new index), so a later step reaches this one through create(index).
+ */
+export interface ParticleSlot { particle: ThreeObject; index: number }
+
+/** BoltEffect's and MissileEffect's whole projectile: the head, and an optional smaller white one just ahead of it (returned, as slots). */
+export function createBoltProjectile(effect: ProjectileFlight & { hasParticle: unknown }): ParticleSlot[] {
+    const slot = (particle: ThreeObject): ParticleSlot => ({ particle, index: particle.index as number });
+    const slots = [slot(createBoltParticle(effect, effect.size, effect.color, effect.origin))];
     if (effect.hasParticle) {
-        particles.push(createBoltParticle(
+        slots.push(slot(createBoltParticle(
             effect,
             effect.size / 2,
             { r: 1, g: 1, b: 1 },
             mathlib.getPointInDirection(effect.size / 4.5, -effect.angle, effect.origin.x, effect.origin.y, true)
-        ));
+        )));
     }
-    return particles;
+    return slots;
 }
 
 /** The sound state of an effect with a launch and an impact sound. */

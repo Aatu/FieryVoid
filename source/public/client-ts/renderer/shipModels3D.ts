@@ -135,6 +135,18 @@ export interface ModelledIcon {
 }
 
 /**
+ * One fighter of a flight, for the point lookups (systemPoint ... hitPoint): its model is its own,
+ * hung off its sprite. The flight's ship gives the class.
+ */
+export interface FighterModel { ship: ModelledIcon['ship']; fighterSprite: object }
+
+/** What the point lookups take: a ship (its icon), or one fighter of a flight. */
+export type ModelOwner = ModelledIcon | FighterModel;
+
+/** The key a model's holder is kept under: a ship's icon, a fighter's sprite (hullsOf). */
+const holderKey = (owner: ModelOwner): object => ('fighterSprite' in owner ? owner.fighterSprite : owner);
+
+/**
  * One model's place: the sprite it replaces and what the model hangs off. A ship's hangs off the
  * icon and turns with the sprite; a fighter's hangs off its sprite (the flight's formation and
  * facing move and turn the sprites), so it goes where that fighter is drawn.
@@ -408,8 +420,8 @@ export class ShipModels3D {
      * x, y on the board as game coordinates, z the board's own (pressed in 3D: scene.scale.z), so a
      * point at the model's height is high above the board's 0. null: no model shown, no position.
      */
-    systemPoint(icon: ModelledIcon, systemId: number | string, space: Object3D): Vector3 | null {
-        const holder = holders.get(icon);
+    systemPoint(icon: ModelOwner, systemId: number | string, space: Object3D): Vector3 | null {
+        const holder = holders.get(holderKey(icon));
         const model = holder?.children[0]?.children[0];
         if (!holder?.visible || !model) return null;
         const at = this.catalog.systemPosition(icon.ship.phpclass, systemId);
@@ -419,21 +431,21 @@ export class ShipModels3D {
         return space.worldToLocal(model.localToWorld(new Vector3(at[0], at[1], at[2])));
     }
 
-    /** A ship's shown model (3D view, loaded; not a flight's), or null. */
-    private shown(icon: ModelledIcon): { model: Object3D; box: Box3 } | null {
-        const holder = holders.get(icon);
+    /** A ship's or a fighter's shown model (3D view, loaded), or null (a flight as a whole has none). */
+    private shown(icon: ModelOwner): { model: Object3D; box: Box3 } | null {
+        const holder = holders.get(holderKey(icon));
         const model = holder?.children[0]?.children[0];
         return holder?.visible && model ? { model, box: holder.userData.modelBox as Box3 } : null;
     }
 
     /** The middle of the ship's shown model, in space's frame (as systemPoint), or null. */
-    centrePoint(icon: ModelledIcon, space: Object3D): Vector3 | null {
+    centrePoint(icon: ModelOwner, space: Object3D): Vector3 | null {
         const shown = this.shown(icon);
         return shown ? this.modelPoint(icon, shown.box.getCenter(new Vector3()), space) : null;
     }
 
     /** A point in the ship's shown model's own frame, in space's frame (as systemPoint), or null. */
-    modelPoint(icon: ModelledIcon, local: Vector3, space: Object3D): Vector3 | null {
+    modelPoint(icon: ModelOwner, local: Vector3, space: Object3D): Vector3 | null {
         const shown = this.shown(icon);
         if (!shown) return null;
         shown.model.updateWorldMatrix(true, false);
@@ -448,7 +460,7 @@ export class ShipModels3D {
      * system inside the hull is hit where the shot goes in. A set position the way does not reach
      * through the hull is hit as it is. null: no model shown.
      */
-    hitPoint(icon: ModelledIcon, systemIds: readonly (number | string)[], from: Vector3, space: Object3D, random: () => number = Math.random): Vector3 | null {
+    hitPoint(icon: ModelOwner, systemIds: readonly (number | string)[], from: Vector3, space: Object3D, random: () => number = Math.random): Vector3 | null {
         const shown = this.shown(icon);
         if (!shown) return null;
         const { model, box } = shown;
