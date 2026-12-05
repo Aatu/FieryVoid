@@ -4,13 +4,14 @@
  * materials the entry does not name keep the .glb's colour. Classes sharing a model colour it apart.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Object3D, Scene, type Material } from 'three';
+import { BoxGeometry, Color, Group, Mesh, MeshStandardMaterial, Object3D, Scene, type Material } from 'three';
 import {
     applyColours, changedColours, colourOf, defaultColourOf, modelMaterials, ownMaterials, parseColours
 } from '../../source/public/client-ts/renderer/modelColours';
 import { editColours } from '../../source/public/client-ts/editor/materialColours';
 import { ShipModels3D, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
 import { shipModelCatalog } from '../../source/public/client-ts/renderer/shipModelCatalog';
+import { overlayAlpha, overlayColourUniform } from '../../source/public/client-ts/renderer/modelOverlay';
 
 /** A model as the G'Quan's: a dark hull, a textured part (white base colour), a grey part; one shared. */
 function model() {
@@ -135,6 +136,43 @@ describe('ShipModels3D colours each class from its entry', () => {
             const decals = named(shown(models, ship), 'Material.003');
             expect([decals.userData.textureOverBase, decals.transparent, decals.userData.cavity]).toEqual([true, true, true]);
         }
+    });
+});
+
+describe('ShipModels3D: zoomed out, a model takes its side\'s colour as its sprite does', () => {
+    beforeEach(() => shipModelCatalog.setAll({ Gquan: { model: 'g.glb' } }));
+    const settle = () => new Promise((r) => setTimeout(r, 0));
+    const icon = (side: string, alpha: number): ModelledIcon => {
+        const mesh = new Object3D(), sprite = new Object3D();
+        mesh.add(sprite);
+        return {
+            ship: { phpclass: 'Gquan' }, mesh, size: 200,
+            shipSprite: { mesh: sprite, uniforms: { overlayColor: { value: new Color(side) }, overlayAlpha: { value: alpha } } }
+        };
+    };
+
+    it('each side its own colour on materials of its own; the alpha shared, as the sprites have it', async () => {
+        const { root } = model();
+        const models = new ShipModels3D(() => { }, null, async () => root, async () => null);
+        const ships = [icon('#a0fa64', 0.4), icon('#ff0000', 0.4), icon('#a0fa64', 0.4)];
+        models.sync(ships, true, new Scene(), 1e-3);
+        await settle();
+        models.sync(ships, true, new Scene(), 1e-3);
+        const [mine, enemy, mine2] = ships.map((s) => named(models.modelOf(s)!.model, 'Material.003'));
+        expect(overlayColourUniform(mine!).value.getHexString()).toBe('a0fa64');
+        expect(overlayColourUniform(enemy!).value.getHexString()).toBe('ff0000');
+        expect(mine2).toBe(mine);
+        expect(enemy).not.toBe(mine);
+        expect(overlayAlpha.value).toBe(0.4);
+        ships.forEach((s) => { s.shipSprite!.uniforms!.overlayAlpha!.value = 1; });
+        models.sync(ships, true, new Scene(), 1e-3);
+        expect(overlayAlpha.value).toBe(1);
+        // the shader gets the material's own colour and the shared alpha
+        const shader = { uniforms: {} as Record<string, unknown>, fragmentShader: 'void main() {\n#include <opaque_fragment>\n}', vertexShader: '' };
+        enemy!.onBeforeCompile(shader as never, null as never);
+        expect(shader.uniforms.modelOverlayColor).toBe(overlayColourUniform(enemy!));
+        expect(shader.uniforms.modelOverlayAlpha).toBe(overlayAlpha);
+        expect(shader.fragmentShader).toContain('mix(outgoingLight, modelOverlayColor, modelOverlayAlpha)');
     });
 });
 

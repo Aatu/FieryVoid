@@ -25,11 +25,12 @@
 //   (a wing darkens the hull behind it) and ships shadow each other. One shadow map follows the
 //   camera and covers the view, so its detail keeps pace with the zoom; the board itself (unlit)
 //   takes no shadows.
-import { AmbientLight, Box3, DirectionalLight, Group, MathUtils, Object3D, PCFShadowMap, PMREMGenerator, Vector3 } from 'three';
+import { AmbientLight, Box3, type Color, DirectionalLight, Group, MathUtils, Object3D, PCFShadowMap, PMREMGenerator, Vector3 } from 'three';
 import type { Material, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { sampleBackgroundTint } from './backgroundTint';
 import { CAVITY_LAYER, ModelCavity, patchCavity } from './modelCavity';
-import { applyColours, ownMaterials } from './modelColours';
+import { overlayAlpha, setOverlayColour, type OverlaySource } from './modelOverlay';
+import { applyColours, modelMaterials, ownMaterials } from './modelColours';
 import { DEFAULT_MODEL_SCALE, ShipModelCatalog, shipModelCatalog } from './shipModelCatalog';
 import { isMapBackgroundOff } from './terrain/StarField';
 
@@ -87,7 +88,8 @@ export interface ModelledIcon {
     ship: { phpclass?: string };
     mesh: Object3D;
     size: number;
-    shipSprite: { mesh: Object3D } | null;
+    /** uniforms: the sprite's zoomed-out side colour, which the model takes too (modelOverlay.ts). */
+    shipSprite: { mesh: Object3D; uniforms?: OverlaySource } | null;
 }
 
 export type ModelLoader = (path: string) => Promise<Object3D>;
@@ -192,7 +194,7 @@ export class ShipModels3D {
             }
             if (!settings) continue;
             if (view3D && !holder) {
-                const model = this.coloured(settings.path, settings.materials);
+                const model = this.coloured(settings.path, settings.materials, icon.shipSprite.uniforms?.overlayColor?.value);
                 if (model) {
                     holder = fitModel(model.clone(true), icon.size / 2, DEFAULT_MODEL_SCALE);
                     holder.userData.path = settings.path;
@@ -202,6 +204,8 @@ export class ShipModels3D {
                 }
             }
             if (!holder) continue;
+            // every sprite has the same (it follows the zoom)
+            overlayAlpha.value = icon.shipSprite.uniforms?.overlayAlpha?.value ?? 0;
             holder.visible = view3D;
             icon.shipSprite.mesh.visible = !view3D;
             if (!view3D) continue;
@@ -280,18 +284,21 @@ export class ShipModels3D {
     }
 
     /**
-     * The model at path in a class's colours: a copy with materials of its own, one per model and
-     * colours, which that class's ships clone (sharing its materials). The loaded .glb itself is
+     * The model at path in a class's colours: a copy with materials of its own, one per model,
+     * colours and side colour (modelOverlay.ts), which that class's ships on that side clone
+     * (sharing its materials). The loaded .glb itself is
      * never drawn, so its materials stay as the file has them.
      */
-    private coloured(path: string, materials: Record<string, string>): Object3D | null {
+    private coloured(path: string, materials: Record<string, string>, side?: Color): Object3D | null {
         const model = this.get(path);
         if (!model) return null;
-        const key = path + JSON.stringify(Object.entries(materials).sort());
+        const sideKey = side ? side.getHexString() : '';
+        const key = path + JSON.stringify(Object.entries(materials).sort()) + sideKey;
         let copy = this.colouredModels.get(key);
         if (!copy) {
             copy = ownMaterials(model);
             applyColours(copy, materials);
+            if (side) for (const material of modelMaterials(copy)) setOverlayColour(material, side);
             this.colouredModels.set(key, copy);
         }
         return copy;

@@ -12,6 +12,7 @@
 //    ship in front of or behind it, not the same surface, and is left out, so overlaps draw no line.
 //
 // The board is untouched: its objects are not on CAVITY_LAYER and its materials are not patched.
+import { OVERLAY_APPLY, OVERLAY_DECLARATIONS, overlayUniformsOf } from './modelOverlay';
 import { Color, DoubleSide, HalfFloatType, NearestFilter, ShaderMaterial, Vector2, WebGLRenderTarget } from 'three';
 import type { Material, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 
@@ -118,7 +119,7 @@ export const TEXTURE_OVER_BASE = /* glsl */ `
 `;
 
 /**
- * Gives a model material the cavity shading (once; the clones of a model share their materials),
+ * Gives a model material the cavity shading and the zoomed-out side colour (modelOverlay.ts) (once; the clones of a model share their materials),
  * and, if userData.textureOverBase is set, its texture over its base colour (TEXTURE_OVER_BASE).
  */
 export function patchCavity(material: Material): void {
@@ -126,10 +127,10 @@ export function patchCavity(material: Material): void {
     material.userData.cavity = true;
     const overBase = material.userData.textureOverBase === true;
     material.onBeforeCompile = (shader) => {
-        Object.assign(shader.uniforms, cavityUniforms);
+        Object.assign(shader.uniforms, cavityUniforms, overlayUniformsOf(material));
         shader.fragmentShader = shader.fragmentShader
-            .replace('void main() {', CAVITY_DECLARATIONS + '\nvoid main() {')
-            .replace('#include <opaque_fragment>', CAVITY_APPLY + '\n#include <opaque_fragment>');
+            .replace('void main() {', CAVITY_DECLARATIONS + OVERLAY_DECLARATIONS + '\nvoid main() {')
+            .replace('#include <opaque_fragment>', CAVITY_APPLY + OVERLAY_APPLY + '\n#include <opaque_fragment>');
         if (overBase) shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', TEXTURE_OVER_BASE);
     };
     material.customProgramCacheKey = () => (overBase ? 'fieryvoid-cavity-over-base' : 'fieryvoid-cavity');
