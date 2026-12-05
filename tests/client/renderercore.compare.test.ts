@@ -343,6 +343,12 @@ const GRID_MATERIAL: Adapt = {
         .map((e) => (JSON.stringify(e).startsWith('["new","THREE.ShaderMaterial"') ? ['grid material'] : renameMaterial(e)))
 };
 
+/** TS only: a resize keeps the starfield (and the 3D sky); legacy threw it away (its own was off). */
+const RESIZE_KEEPS_STARS: Adapt = {
+    legacy: (log) => log.filter((e) => !/StarField#\d+\.cleanUp/.test(JSON.stringify(e))),
+    ts: (log) => log
+};
+
 describe('webglHexGridRenderer', () => {
     const spaces = [undefined, '', '-1x-1', '-1x12', '20x30', '21x10', '7x-1', 'x5', '12x'];
     for (const gamespace of spaces) {
@@ -642,7 +648,7 @@ describe('webglScene', () => {
             step(env, 'resize', () => s.onWindowResize());
             step(env, 'resize no starField', () => { const f = s.starField; s.starField = null; s.onWindowResize(); s.starField = f; });
             env.log.push(['final', plain({ ...s, element: null, dragging: typeof s.dragging })]);
-        }, (_env, rec) => ({ __rec: rec }));
+        }, (_env, rec) => ({ __rec: rec }), RESIZE_KEEPS_STARS);
         expect(count(log, (e) => JSON.stringify(e).includes('ClickEvent'))).toBeGreaterThanOrEqual(2);
         expect(has(log, 'ScrollEvent')).toBeGreaterThan(3);
         expect(has(log, 'MouseDownEvent')).toBeGreaterThan(0);

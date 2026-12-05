@@ -506,7 +506,9 @@ export class webglScene {
         this.renderer.setSize(window.innerWidth, window.innerHeight);
         this.rig3D?.resize(this.width, this.height);
         this.coordinateConverter.onResize(window.innerWidth, window.innerHeight);
-        if (this.starField) this.starField.cleanUp();
+        // TS: legacy threw the starfield away here (its own was switched off). This one, and the 3D
+        // sky it draws, follow the new size on their next frame (StarField.draw); thrown away, the
+        // sky was gone until the page reloaded.
     }
 
     keyDown(event: BoardKeyEvent): void {
