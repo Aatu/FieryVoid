@@ -4,8 +4,8 @@
 //
 // TS only (3d-renderer): the plane's shader draws the hex lines itself (HEX_GRID_FRAGMENT), one
 // pixel wide and antialiased at any zoom, as the ship editor's line grid; legacy drew a canvas
-// texture of the grid, blurred by the stretch. Where the lines would crowd closer than a few
-// pixels (far off in the tilted 3D view) they fade out instead of shimmering.
+// texture of the grid, blurred by the stretch. The smaller the hexes on screen (zoomed out, or far
+// off in the tilted 3D view), the fainter the lines, so the grid does not crowd the view or shimmer.
 //
 // Not ported: the legacy file's private debug(), debug2(), buildHexagonGeomatry() and
 // getCenteredHexagonPoints(). Nothing calls them (debug helpers for drawing hexagon outlines), and
@@ -119,10 +119,15 @@ void main() {
     vec2 d = vBoard - centre;
     float across = max(abs(d.x), max(abs(0.5 * d.x + 0.8660254 * d.y), abs(-0.5 * d.x + 0.8660254 * d.y)));
     float edge = hexSize * 0.8660254 - across;
-    // board units per pixel here; lines closer than ~4 pixels apart fade out
-    float perPixel = length(fwidth(vBoard));
-    float line = 1.0 - smoothstep(0.0, linePixels * perPixel, edge);
-    float crowd = 1.0 - smoothstep(0.1, 0.6, perPixel / hexSize);
+    // board units per pixel here (one pixel's side, averaged over the screen's two directions)
+    vec2 dx = dFdx(vBoard);
+    vec2 dy = dFdy(vBoard);
+    float perPixel = sqrt(0.5 * (dot(dx, dx) + dot(dy, dy)));
+    // the line is linePixels wide in all, half on each hex's side of the edge
+    float line = clamp(0.5 * linePixels + 0.5 - edge / perPixel, 0.0, 1.0);
+    // the smaller the hexes on screen, the fainter: dimmer below 60 pixels, gone below 3
+    float hexPixels = hexSize / perPixel;
+    float crowd = smoothstep(3.0, 12.0, hexPixels) * mix(0.4, 1.0, smoothstep(12.0, 60.0, hexPixels));
     gl_FragColor = vec4(1.0, 1.0, 1.0, opacity * line * crowd);
 }`;
 
