@@ -32,6 +32,9 @@ export const MODEL_LAYER = 1;
 /** 3D: effects that rise off the board (a laser from its weapon's point): drawn after the models, depth-tested against them. */
 export const RAISED_EFFECT_LAYER = 2;
 
+/** 3D: texts over the game (SystemDestroyedEffect's, text3D.ts): drawn last, over everything, without depth testing. */
+export const OVERLAY_LAYER = 3;
+
 const centre = new Vector3();
 
 type Drawable = Object3D & {

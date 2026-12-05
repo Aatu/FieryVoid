@@ -7,6 +7,7 @@ import { inheritLegacyConstructor, legacyPrototype } from '../../../../legacyCom
 import type { Point } from '../../../../types/geometry';
 import type { ThreeObject } from '../../../../types/three';
 import type { AnimationConstructor } from '../Animation';
+import { placeText3D, releaseText3D, type TextScene } from '../../../text3D';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -41,6 +42,7 @@ export function createSystemDestroyedEffect(Animation: AnimationConstructor) {
 
         override cleanUp(): void {
             this.destroyedTexts.forEach(destroyedText => {
+                releaseText3D(destroyedText.sprite.mesh); // 3D: its holder (text3D.ts)
                 this.scene.remove(destroyedText.sprite.mesh);
                 destroyedText.sprite.destroy();
             }, this);
@@ -88,11 +90,15 @@ export function createSystemDestroyedEffect(Animation: AnimationConstructor) {
 
                 sprite.setScale(z, z);
                 const ellapsedTime = t - time;
-                const newPos = {
-                    ...text.position,
-                    y: text.position.y + this.velocity * z * ellapsedTime
-                };
-                sprite.setPosition(newPos);
+                // 3D: facing the player, over the game (text3D.ts); 2D: on the board, rising up it
+                const page = (window as unknown as { webglScene?: TextScene }).webglScene;
+                if (!placeText3D(sprite.mesh, text.position, this.velocity * z * ellapsedTime, page)) {
+                    const newPos = {
+                        ...text.position,
+                        y: text.position.y + this.velocity * z * ellapsedTime
+                    };
+                    sprite.setPosition(newPos);
+                }
 
                 const fadeTime = t - (time + this.duration);
 
