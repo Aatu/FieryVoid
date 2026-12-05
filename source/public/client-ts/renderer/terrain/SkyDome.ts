@@ -23,7 +23,7 @@ export const PICTURE_BRIGHTNESS = 0.2;
 /** Share of the small stars drawn at half brightness (the big glowing ones never are). */
 export const DIM_STARS = 0.9;
 /** All the generated stars' brightness (1 = as designed; lower to dim every star alike). */
-export const STAR_BRIGHTNESS = 1;
+export const STAR_BRIGHTNESS = 0.3;
 /** Degrees from straight down at which the picture's shorter side ends (its longer side reaches further). */
 export const PICTURE_EDGE_ANGLE = 60;
 /** Share of the picture, from each edge inwards, over which it fades out. */

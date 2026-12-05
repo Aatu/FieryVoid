@@ -97,9 +97,21 @@ export type ModelLoader = (path: string) => Promise<Object3D>;
 /** Loads a .glb with three's GLTFLoader (fetched relative to the page, like imagePath). */
 export const loadGltf: ModelLoader = async (path) => {
     const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
-    const gltf = await new GLTFLoader().loadAsync(path);
+    const response = await fetchModel(path);
+    if (!response.ok) throw new Error(`${path}: ${response.status}`);
+    // files the .glb names (textures beside it) are found relative to it
+    const base = new URL(path, document.baseURI).href.replace(/[^/]*$/, '');
+    const gltf = await new GLTFLoader().parseAsync(await response.arrayBuffer(), base);
     return gltf.scene;
 };
+
+/**
+ * The .glb, asked again of the server every time (an unchanged file is a short "not modified"): the
+ * server sends no cache rules, so the browser would keep showing an old export for a while.
+ */
+export function fetchModel(path: string, fetcher: typeof fetch = fetch): Promise<Response> {
+    return fetcher(path, { cache: 'no-cache' });
+}
 
 /**
  * Wraps a loaded model so that, with the holder scaled by userData.fit, it is

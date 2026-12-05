@@ -6,7 +6,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Box3, BoxGeometry, DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Scene, Vector3 } from 'three';
-import { AMBIENT_COLOR, AMBIENT_INTENSITY, DEFAULT_MODEL_HEIGHT, RIM_COLOR, RIM_ELEVATION, SUN_COLOR, FIT_TO_IMAGE, SHADOW_MAP_SIZE, SUN_DIRECTION, SUN_INTENSITY, shadowRadius, ShipModels3D, fitModel, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
+import { AMBIENT_COLOR, AMBIENT_INTENSITY, DEFAULT_MODEL_HEIGHT, RIM_COLOR, RIM_ELEVATION, SUN_COLOR, FIT_TO_IMAGE, SHADOW_MAP_SIZE, SUN_DIRECTION, SUN_INTENSITY, shadowRadius, ShipModels3D, fetchModel, fitModel, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
 import { assignDrawOrder } from '../../source/public/client-ts/renderer/drawOrder';
 import { shipModelCatalog } from '../../source/public/client-ts/renderer/shipModelCatalog';
 
@@ -238,5 +238,13 @@ describe('draw order in the flat 3D board', () => {
         });
         const hull = holder.getObjectsByProperty('isMesh', true)[0]!;
         expect(hull.renderOrder).toBeGreaterThan(board.renderOrder);
+    });
+});
+
+describe('loading a model', () => {
+    it('asks the server again every time, so a new export shows on the next page load', async () => {
+        const calls: unknown[][] = [];
+        await fetchModel('img/3d/centauri/primus.glb', (async (...args: unknown[]) => { calls.push(args); return new Response('x'); }) as typeof fetch);
+        expect(calls).toEqual([['img/3d/centauri/primus.glb', { cache: 'no-cache' }]]);
     });
 });
