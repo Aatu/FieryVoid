@@ -11,6 +11,7 @@
 // weaponManager, shipManager, combatLog, Structure (a legacy system class), the effects,
 // CameraPositionAnimation, FireAnimationHelper, gamedata and applyReplayPlaybackRate are read from
 // window at call time. Oddities kept as they behave are listed in TYPESCRIPT_CLIENT_REFACTOR.md.
+import { emitterMeshes, raiseMeshes } from '../../weaponOrigin3D';
 import { coordinateConverter } from '../../../lib/coordinateConverter';
 import { inheritLegacyConstructor, legacyPrototype } from '../../../legacyCompat';
 import { mathlib } from '../../../mathlib';
@@ -443,16 +444,29 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                     damage: damage,
                     damagedNames: damagedNames,
                     critNames: critNames,
-                    systemDestroyedEffect: this.systemDestroyedEffect
+                    systemDestroyedEffect: this.systemDestroyedEffect,
+                    // 3D: the hit lands on the target's model (weaponOrigin3D.ts ModelImpact), at a damaged
+                    // system with a position - structure never: a structure hit is anywhere on the hull
+                    targetIcon: this.shipIcon,
+                    hitSystems: incomingFire.damagesCaused.filter((d) => !isStructure(d.system)).map((d) => d.system.id)
                 });
+                const sparksAt = getShipPositionAtTime.call(this, this.shipIcon, startTime);
                 const _laserSparks = hit ? new window.ImpactSparksEffect(this.scene, {
-                    position: getShipPositionAtTime.call(this, this.shipIcon, startTime),
+                    position: sparksAt,
                     color: color,
                     time: startTime
                 }) : null;
+                let sparksRaised = false;
                 return {
                     render: function (now: number, total: number, last: number, delta: number, zoom: unknown, back: unknown, paused: unknown) {
                         _laser.render(now, total, last, delta, zoom, back, paused);
+                        // 3D: the sparks go where the beam meets the hull (their particles sit at sparksAt)
+                        const impact = _laser.impactAt;
+                        if (_laserSparks && (impact || sparksRaised)) {
+                            sparksRaised = Boolean(impact);
+                            _laserSparks.emitterContainer.setPosition(impact ? { x: impact.x - sparksAt.x, y: impact.y - sparksAt.y, z: impact.z } : { x: 0, y: 0 });
+                            raiseMeshes(emitterMeshes(_laserSparks.emitterContainer), sparksRaised);
+                        }
                         if (_laserSparks) _laserSparks.render(now, total, last, delta, zoom, back, paused);
                     },
                     getDuration: function () { return _laser.getDuration(); },

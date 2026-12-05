@@ -28,7 +28,7 @@
 //   (a wing darkens the hull behind it) and ships shadow each other. One shadow map follows the
 //   camera and covers the view, so its detail keeps pace with the zoom; the board itself (unlit)
 //   takes no shadows.
-import { AmbientLight, Box3, type Color, DirectionalLight, Group, MathUtils, Object3D, PCFShadowMap, PMREMGenerator, Quaternion, Vector3 } from 'three';
+import { AmbientLight, Box3, type Color, DirectionalLight, Group, MathUtils, Object3D, PCFShadowMap, PMREMGenerator, Quaternion, Raycaster, Vector3 } from 'three';
 import type { Material, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { MODEL_LAYER } from './drawOrder';
 import { sampleBackgroundTint } from './backgroundTint';
@@ -237,6 +237,30 @@ function inView(mesh: Object3D, focus?: ShadowFocus): boolean {
     return !focus || Math.hypot(mesh.position.x - focus.x, mesh.position.y - focus.y) <= focus.radius;
 }
 
+/** A hit is drawn this far (world units) out from the hull towards the shooter, so the impact sits on it, not in it. */
+export const HIT_STANDOFF = 1;
+/** A hull hit with no system position: this many random aims inside the model before falling back to its middle. */
+export const HULL_AIMS = 8;
+/** Random aims for a hull hit stay in this share of the model's extent round its middle (its corners are often empty). */
+export const HULL_AIM_SHARE = 0.5;
+
+const raycaster = new Raycaster();
+
+/**
+ * The first hull face on the way from `from` to `aim` (world), pulled back towards `from` by
+ * HIT_STANDOFF; null if the way to the aim crosses none (a little past it allowed: a point on the hull).
+ */
+export function firstHullHit(model: Object3D, from: Vector3, aim: Vector3): Vector3 | null {
+    const direction = aim.clone().sub(from);
+    const distance = direction.length();
+    if (distance === 0) return null;
+    direction.divideScalar(distance);
+    raycaster.set(from, direction);
+    raycaster.far = distance + HIT_STANDOFF;
+    const hit = raycaster.intersectObject(model, true).find((h) => (h.object as Mesh).isMesh);
+    return hit ? hit.point.clone().addScaledVector(direction, -Math.min(HIT_STANDOFF, hit.distance)) : null;
+}
+
 /** Each ship's model holder, kept on the icon so a rebuilt icon starts without one. */
 const holders = new WeakMap<object, Group>();
 
@@ -393,6 +417,62 @@ export class ShipModels3D {
         model.updateWorldMatrix(true, false);
         space.updateWorldMatrix(true, false);
         return space.worldToLocal(model.localToWorld(new Vector3(at[0], at[1], at[2])));
+    }
+
+    /** A ship's shown model (3D view, loaded; not a flight's), or null. */
+    private shown(icon: ModelledIcon): { model: Object3D; box: Box3 } | null {
+        const holder = holders.get(icon);
+        const model = holder?.children[0]?.children[0];
+        return holder?.visible && model ? { model, box: holder.userData.modelBox as Box3 } : null;
+    }
+
+    /** The middle of the ship's shown model, in space's frame (as systemPoint), or null. */
+    centrePoint(icon: ModelledIcon, space: Object3D): Vector3 | null {
+        const shown = this.shown(icon);
+        return shown ? this.modelPoint(icon, shown.box.getCenter(new Vector3()), space) : null;
+    }
+
+    /** A point in the ship's shown model's own frame, in space's frame (as systemPoint), or null. */
+    modelPoint(icon: ModelledIcon, local: Vector3, space: Object3D): Vector3 | null {
+        const shown = this.shown(icon);
+        if (!shown) return null;
+        shown.model.updateWorldMatrix(true, false);
+        space.updateWorldMatrix(true, false);
+        return space.worldToLocal(shown.model.localToWorld(local.clone()));
+    }
+
+    /**
+     * Where a shot from `from` (space's frame) lands on the ship's shown model, in the model's own
+     * frame (modelPoint draws it): aimed at one of systemIds that has a position (picked at random),
+     * else at random points inside the model; the first hull face on the way (firstHullHit), so a
+     * system inside the hull is hit where the shot goes in. A set position the way does not reach
+     * through the hull is hit as it is. null: no model shown.
+     */
+    hitPoint(icon: ModelledIcon, systemIds: readonly (number | string)[], from: Vector3, space: Object3D, random: () => number = Math.random): Vector3 | null {
+        const shown = this.shown(icon);
+        if (!shown) return null;
+        const { model, box } = shown;
+        model.updateWorldMatrix(true, true);
+        space.updateWorldMatrix(true, false);
+        const fromWorld = space.localToWorld(from.clone());
+        const local = (hit: Vector3) => model.worldToLocal(hit);
+        const positions = systemIds.map((id) => this.catalog.systemPosition(icon.ship.phpclass, id))
+            .filter((at): at is [number, number, number] => at !== null);
+        if (positions.length) {
+            const at = positions[Math.min(positions.length - 1, Math.floor(random() * positions.length))]!;
+            const aim = new Vector3(at[0], at[1], at[2]);
+            const hit = firstHullHit(model, fromWorld, model.localToWorld(aim.clone()));
+            return hit ? local(hit) : aim;
+        }
+        const centre = box.getCenter(new Vector3());
+        const size = box.getSize(new Vector3()).multiplyScalar(HULL_AIM_SHARE);
+        for (let i = 0; i < HULL_AIMS; i++) {
+            const aim = new Vector3(random() - 0.5, random() - 0.5, random() - 0.5).multiply(size).add(centre);
+            const hit = firstHullHit(model, fromWorld, model.localToWorld(aim));
+            if (hit) return local(hit);
+        }
+        const hit = firstHullHit(model, fromWorld, model.localToWorld(centre.clone()));
+        return hit ? local(hit) : centre;
     }
 
     modelOf(icon: ModelledIcon): { model: Object3D; box: Box3 } | null {

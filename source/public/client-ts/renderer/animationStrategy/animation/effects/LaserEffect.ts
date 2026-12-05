@@ -11,9 +11,8 @@ import type { DestroyedName } from './SystemDestroyedEffect';
 import type { AnimationConstructor } from '../Animation';
 import type { Weapon } from '../../../../model/shipSystem';
 import type { ShipIcon } from '../../../icon/ShipIcon';
-import { systemOrigin3D } from '../../../weaponOrigin3D';
+import { ModelImpact, emitterMeshes, raiseMeshes, systemOrigin3D, type BoardPoint } from '../../../weaponOrigin3D';
 import type { LineEnd } from '../../../sprite/LineSprite';
-import { RAISED_EFFECT_LAYER } from '../../../drawOrder';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -32,6 +31,10 @@ interface LaserArgs {
     damagedNames?: DestroyedName[];
     critNames?: DestroyedName[];
     systemDestroyedEffect?: InstanceType<Window['SystemDestroyedEffect']>;
+    /** 3D: the target's icon, whose model a hit lands on (ModelImpact). */
+    targetIcon?: unknown;
+    /** 3D: the systems the shot damaged, structure left out; a hit lands on one with a position, else anywhere on the hull. */
+    hitSystems?: readonly (number | string)[];
 }
 
 export function createLaserEffect(Animation: AnimationConstructor) {
@@ -62,8 +65,12 @@ export function createLaserEffect(Animation: AnimationConstructor) {
         declare endCaps: ThreeObject[];
         declare particleEmitter: InstanceType<Window['ParticleEmitterContainer']>;
         declare playedSound: boolean;
-        /** 3D: the beam starts on the shooter's model, up off the board (setRaised). */
-        declare raised: boolean;
+        /** 3D: which ends are up off the board (1 start, 2 end; setRaised). */
+        declare raised: number;
+        /** 3D: where a hit lands on the target's model. */
+        declare impact: ModelImpact;
+        /** 3D: the hit's point on the target's model as last drawn (board frame), or null. */
+        declare impactAt: BoardPoint | null;
         declare soundVolume: number;
         declare laserSound: HTMLAudioElement | null | undefined;
 
@@ -87,6 +94,8 @@ export function createLaserEffect(Animation: AnimationConstructor) {
             this.damage = args.damage || 0;
             this.size = args.size || 10;
             this.target = target;
+            // only set when there is one: the comparison tests read the effect's own fields
+            if (this.hit && args.targetIcon) this.impact = new ModelImpact(args.targetIcon, args.hitSystems ?? []);
 
             if (!this.hit) {
                 const targetPos = this.target instanceof window.ShipIcon ? this.target.getPosition() : this.target;
@@ -253,10 +262,11 @@ export function createLaserEffect(Animation: AnimationConstructor) {
             const startAndEnd = getStartAndEnd.call(this, {
                 x: this.offsetVelocity.x * elapsedTime,
                 y: this.offsetVelocity.y * elapsedTime
-            });
+            }, t >= this.time);
 
             this.particleEmitter.setPosition(startAndEnd.end);
-            setRaised(this, startAndEnd.start.z !== undefined);
+            setRaised(this, startAndEnd.start.z !== undefined, startAndEnd.end.z !== undefined);
+            if (this.impact) this.impactAt = startAndEnd.end.z !== undefined ? startAndEnd.end as BoardPoint : null;
 
             this.lasers.forEach(laser => {
                 laser.multiplyOpacity(opacity);
@@ -273,6 +283,8 @@ export function createLaserEffect(Animation: AnimationConstructor) {
             this.endCaps.forEach(cap => {
                 cap.position.x = startAndEnd.end.x;
                 cap.position.y = startAndEnd.end.y;
+                if (startAndEnd.end.z !== undefined) cap.position.z = startAndEnd.end.z;
+                else if (cap.position.z !== 201) cap.position.z = 201; // back from a 3D end
                 cap.material.opacity = cap.userData.baseOpacity * (opacity as number);
             });
         }
@@ -286,28 +298,18 @@ export function createLaserEffect(Animation: AnimationConstructor) {
     legacyPrototype(LaserEffect, ['cleanUp', 'render', 'getDuration']);
 
     /**
-     * A beam rising from its weapon on a 3D model is drawn with the models (drawOrder.ts): after them
-     * and depth-tested, so the hull hides only what is behind it - on the board's own layer, drawn
-     * before the models and without a depth test, the hull painted over it all. Additive light, it
-     * writes no depth. Its board end and impact stay on the board. Back to the board's way when flat.
+     * 3D: what rises off the board is drawn with the models (raiseMeshes): the beam if either end is
+     * up, the start caps with the start, the end caps and the impact's explosion with the end. On the
+     * board's own layer, drawn before the models and without a depth test, the hull painted over it.
+     * Back to the board's way when flat.
      */
-    function setRaised(effect: LaserEffect, raised: boolean): void {
-        if (Boolean(effect.raised) === raised) return;
-        effect.raised = raised;
-        for (const mesh of [...effect.lasers.map((laser) => laser.mesh), ...effect.startCaps]) {
-            const data = mesh.userData;
-            if (raised) {
-                data.solid3D = true;
-                data.renderLayer = RAISED_EFFECT_LAYER;
-                data.depthWriteFlat = mesh.material.depthWrite;
-                mesh.material.depthWrite = false;
-            } else {
-                delete data.solid3D;
-                delete data.renderLayer;
-                mesh.material.depthWrite = data.depthWriteFlat;
-                delete data.depthWriteFlat;
-            }
-        }
+    function setRaised(effect: LaserEffect, start: boolean, end: boolean): void {
+        const state = (start ? 1 : 0) + (end ? 2 : 0);
+        if ((effect.raised ?? 0) === state) return;
+        effect.raised = state;
+        raiseMeshes(effect.lasers.map((laser) => laser.mesh), state !== 0);
+        raiseMeshes(effect.startCaps, start);
+        raiseMeshes([...effect.endCaps, ...emitterMeshes(effect.particleEmitter as never)], end);
     }
 
     function createLaser(this: LaserEffect, color: ThreeObject, opacity: number, width: number, intensity: number): LineSprite {
@@ -360,7 +362,8 @@ export function createLaserEffect(Animation: AnimationConstructor) {
         return mesh;
     }
 
-    function getStartAndEnd(this: LaserEffect, offsetVelocity?: Point): { start: LineEnd; end: Point } {
+    /** live: the shot is under way (its hit may be placed on the target's model: by then the ships stand where they fire). */
+    function getStartAndEnd(this: LaserEffect, offsetVelocity?: Point, live = false): { start: LineEnd; end: LineEnd } {
         offsetVelocity = offsetVelocity || { x: 0, y: 0 };
 
         const endPosition = this.target instanceof window.ShipIcon ? this.target.getPosition() : this.target;
@@ -371,6 +374,10 @@ export function createLaserEffect(Animation: AnimationConstructor) {
                 x: this.shooter.getPosition().x + this.startOffset.x,
                 y: this.shooter.getPosition().y + this.startOffset.y
             };
+
+        // 3D: a hit lands on the target's model, where it stays (no drift)
+        const impact = live && this.impact ? this.impact.point({ x: start.x, y: start.y, z: (start as LineEnd).z ?? 201 }) : null;
+        if (impact) return { start, end: impact };
 
         const end = { x: endPosition.x + offsetVelocity.x, y: endPosition.y + offsetVelocity.y };
 

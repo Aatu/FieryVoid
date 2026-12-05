@@ -7,9 +7,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Object3D, Scene, Vector3 } from 'three';
-import { FIT_TO_IMAGE, ShipModels3D, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
+import { FIT_TO_IMAGE, HIT_STANDOFF, HULL_AIM_SHARE, ShipModels3D, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
 import { ShipModelCatalog } from '../../source/public/client-ts/renderer/shipModelCatalog';
-import { systemOrigin3D, type OriginScene } from '../../source/public/client-ts/renderer/weaponOrigin3D';
+import { ModelImpact, emitterMeshes, raiseMeshes, systemOrigin3D, type OriginScene } from '../../source/public/client-ts/renderer/weaponOrigin3D';
 import { createLineSprite } from '../../source/public/client-ts/renderer/sprite/LineSprite';
 import { createLaserEffect } from '../../source/public/client-ts/renderer/animationStrategy/animation/effects/LaserEffect';
 import { RAISED_EFFECT_LAYER } from '../../source/public/client-ts/renderer/drawOrder';
@@ -90,22 +90,118 @@ describe('ShipModels3D.systemPoint', () => {
 });
 
 describe('systemOrigin3D', () => {
-    it('asks the 3D view\'s models, only in 3D, with a shooter and a system', () => {
+    it('asks the 3D view\'s models, only in 3D, with a shooter: the system\'s point, else the model\'s middle', () => {
         const asked: unknown[] = [];
         const scene = new Object3D();
-        const shipModels = { systemPoint: (icon: ModelledIcon, id: number | string, space: Object3D) => { asked.push([icon, id, space]); return new Vector3(1, 2, 3); } };
+        const shipModels = {
+            systemPoint: (icon: ModelledIcon, id: number | string, space: Object3D) => { asked.push([icon, id, space]); return id === 6 ? new Vector3(1, 2, 3) : null; },
+            centrePoint: (icon: ModelledIcon, space: Object3D) => { asked.push(['centre', icon, space]); return new Vector3(7, 8, 9); }
+        };
         const shooter = {};
-        expect(systemOrigin3D(shooter, 6, { view3D: true, shipModels, scene } as OriginScene)).toEqual({ x: 1, y: 2, z: 3 });
+        const at = (view3D: unknown, models: unknown = shipModels) => ({ view3D, shipModels: models, scene }) as unknown as OriginScene;
+        expect(systemOrigin3D(shooter, 6, at(true))).toEqual({ x: 1, y: 2, z: 3 });
         expect(asked).toEqual([[shooter, 6, scene]]);
-        expect(systemOrigin3D(shooter, 6, { view3D: false, shipModels, scene } as OriginScene)).toBeNull();
+        expect(systemOrigin3D(shooter, 9, at(true))).toEqual({ x: 7, y: 8, z: 9 });
+        expect(systemOrigin3D(shooter, undefined, at(true))).toEqual({ x: 7, y: 8, z: 9 });
+        expect(asked).toHaveLength(4);
+        expect(systemOrigin3D(shooter, 6, at(false))).toBeNull();
         // the comparison tests' stand-in answers view3D with something truthy, not true
-        expect(systemOrigin3D(shooter, 6, { view3D: 1 as unknown as boolean, shipModels, scene } as OriginScene)).toBeNull();
-        expect(systemOrigin3D(shooter, undefined, { view3D: true, shipModels, scene } as OriginScene)).toBeNull();
-        expect(systemOrigin3D(null, 6, { view3D: true, shipModels, scene } as OriginScene)).toBeNull();
+        expect(systemOrigin3D(shooter, 6, at(1))).toBeNull();
+        expect(systemOrigin3D(null, 6, at(true))).toBeNull();
         expect(systemOrigin3D(shooter, 6, undefined)).toBeNull();
-        expect(asked).toHaveLength(1);
-        const none = { systemPoint: () => null };
-        expect(systemOrigin3D(shooter, 6, { view3D: true, shipModels: none, scene } as OriginScene)).toBeNull();
+        expect(asked).toHaveLength(4);
+        expect(systemOrigin3D(shooter, 6, at(true, { systemPoint: () => null, centrePoint: () => null }))).toBeNull();
+    });
+});
+
+describe('ShipModels3D.hitPoint: where a shot meets the target\'s hull', () => {
+    // the hit stands off the hull towards the shooter. The hull: 20 wide, 80 long (+y, the nose), 10 high, centred (0, 40, 0); the ship at (100, 50), nose along board +x
+    const boardOf = (models: ShipModels3D, icon: ModelledIcon, scene: Scene, local: Vector3) => {
+        const p = models.modelPoint(icon, local, scene)!;
+        return [p.x, p.y, p.z * Z];
+    };
+    const ahead = (x = 1000) => new Vector3(x, 50, 25 / Z); // a shooter dead ahead, at the model's height
+
+    it('aims at a damaged system with a position: inside the hull, where the shot goes in, a standoff out', async () => {
+        const { models, scene, icon, fit } = await shipInScene(0, { 5: [0, 40, 0] });
+        const local = models.hitPoint(icon, [5], ahead(), scene, () => 0.5)!;
+        expect(boardOf(models, icon, scene, local)).toEqual([expect.closeTo(100 + 40 * fit + HIT_STANDOFF), expect.closeTo(50), expect.closeTo(25)]);
+        // from the other side: the stern face
+        const back = models.hitPoint(icon, [5], ahead(-1000), scene, () => 0.5)!;
+        expect(boardOf(models, icon, scene, back)).toEqual([expect.closeTo(100 - 40 * fit - HIT_STANDOFF), expect.closeTo(50), expect.closeTo(25)]);
+    });
+
+    it('a set position the shot does not reach through the hull is hit as it is; one of several at random', async () => {
+        const { models, scene, icon } = await shipInScene(0, { 5: [0, 40, 30], 6: [0, 40, 0] });
+        expect(models.hitPoint(icon, [5], ahead(), scene, () => 0.5)!.toArray()).toEqual([0, 40, 30]); // high over the hull
+        // one standing out in front of the hull: the shot stops there, not at the hull behind it
+        const { models: m2, scene: s2, icon: i2 } = await shipInScene(0, { 8: [0, 100, 0] });
+        expect(m2.hitPoint(i2, [8], ahead(), s2, () => 0.5)!.toArray()).toEqual([0, 100, 0]);
+        expect(models.hitPoint(icon, [5, 6, 7], ahead(), scene, () => 0)!.toArray()).toEqual([0, 40, 30]);
+        expect(models.hitPoint(icon, [5, 6, 7], ahead(), scene, () => 0.99)!.y).toBeCloseTo(80 + HIT_STANDOFF / (200 * FIT_TO_IMAGE / 80)); // 6, on the nose
+    });
+
+    it('no system with a position: a random aim inside the model, met on the hull', async () => {
+        const { models, scene, icon, fit } = await shipInScene(0, { 5: [0, 40, 0] });
+        const rolls = [0.5, 0.5, 0.5];
+        const random = () => rolls.shift() ?? 0.5;
+        const local = models.hitPoint(icon, [9], ahead(), scene, random)!; // 9 has no position
+        expect(rolls).toHaveLength(0);
+        expect(boardOf(models, icon, scene, local)[0]).toBeCloseTo(100 + 40 * fit + HIT_STANDOFF);
+        // an aim off to one side (still inside the middle half) comes in on the same face, beside it
+        const side = models.hitPoint(icon, [], ahead(), scene, () => 1)!;
+        expect(side.x).toBeCloseTo(20 * HULL_AIM_SHARE / 2, 0);
+        expect(side.y).toBeGreaterThan(79);
+        expect(models.hitPoint(icon, [], ahead(), scene, () => 1)!.z).toBeCloseTo(10 * HULL_AIM_SHARE / 2, 0);
+    });
+
+    it('is null without a model shown', async () => {
+        const { models, scene, icon } = await shipInScene(0, undefined);
+        models.sync([icon], false, scene, Z);
+        expect(models.hitPoint(icon, [], ahead(), scene)).toBeNull();
+        expect(models.modelPoint(icon, new Vector3(), scene)).toBeNull();
+        expect(models.centrePoint(icon, scene)).toBeNull();
+    });
+
+    it('the model\'s middle, for a shot from a ship without a position for its weapon', async () => {
+        const { models, scene, icon } = await shipInScene(0, undefined);
+        const p = models.centrePoint(icon, scene)!;
+        expect([p.x, p.y, p.z * Z]).toEqual([expect.closeTo(100), expect.closeTo(50), expect.closeTo(25)]);
+    });
+});
+
+describe('ModelImpact', () => {
+    it('places the hit once, from the first shooter point, and keeps it on the same spot of the model', () => {
+        const scene = new Object3D();
+        const asked: unknown[] = [];
+        let shift = 0;
+        const shipModels = {
+            hitPoint: (icon: unknown, ids: unknown, from: Vector3) => { asked.push([icon, ids, from.toArray()]); return new Vector3(1, 2, 3); },
+            modelPoint: (_icon: unknown, local: Vector3) => local.clone().addScalar(shift)
+        };
+        const page = { view3D: true, shipModels, scene } as unknown as OriginScene;
+        const target = {};
+        const impact = new ModelImpact(target, [5, 6]);
+        expect(impact.point({ x: 0, y: 0, z: 201 }, { view3D: false } as OriginScene)).toBeNull();
+        expect(impact.point({ x: 9, y: 8, z: 7 }, page)).toEqual({ x: 1, y: 2, z: 3 });
+        shift = 10; // the ship moved: the hit moves with it, not re-placed
+        expect(impact.point({ x: 0, y: 0, z: 0 }, page)).toEqual({ x: 11, y: 12, z: 13 });
+        expect(asked).toEqual([[target, [5, 6], [9, 8, 7]]]);
+        expect(new ModelImpact(null, []).point({ x: 0, y: 0, z: 0 }, page)).toBeNull();
+    });
+});
+
+describe('raiseMeshes', () => {
+    it('draws meshes with the models, writing no depth; back flat, as they were', () => {
+        const beam = new Mesh(new BoxGeometry(), new MeshStandardMaterial());
+        const glow = new Mesh(new BoxGeometry(), new MeshStandardMaterial({ depthWrite: false }));
+        raiseMeshes([beam, glow], true);
+        expect([beam.userData.solid3D, beam.userData.renderLayer, beam.material.depthWrite, glow.material.depthWrite]).toEqual([true, RAISED_EFFECT_LAYER, false, false]);
+        raiseMeshes([beam, glow], true); // again: no change, the flat depthWrite kept
+        raiseMeshes([beam, glow], false);
+        expect([beam.userData.solid3D, beam.userData.renderLayer, beam.material.depthWrite, glow.material.depthWrite]).toEqual([undefined, undefined, true, false]);
+        expect(emitterMeshes({ emitters: [{ emitter: { mesh: beam } }] })).toEqual([beam]);
+        expect(emitterMeshes(null)).toEqual([]);
     });
 });
 
@@ -152,10 +248,14 @@ describe('LaserEffect from a weapon\'s point', () => {
     const page = window as unknown as Record<string, unknown>;
     afterEach(() => { delete page.webglScene; });
 
-    function laser(weaponId: number) {
+    function laser(weaponId: number, args: Record<string, unknown> = {}) {
         page.THREE = THREE;
         page.LineSprite = createLineSprite();
-        page.ParticleEmitterContainer = class { render() { } setPosition() { } cleanUp() { } };
+        page.ParticleEmitterContainer = class {
+            emitters = [{ emitter: { mesh: new Mesh(new BoxGeometry(), new MeshStandardMaterial({ depthWrite: false })) } }];
+            at: unknown = null;
+            render() { } setPosition(pos: unknown) { this.at = pos; } cleanUp() { }
+        };
         page.Explosion = class { };
         page.ShipIcon = class { };
         page.gamedata = { playAudio: false };
@@ -165,11 +265,11 @@ describe('LaserEffect from a weapon\'s point', () => {
         LaserEffect.cachedCapTexture = new THREE.Texture();
         const scene = { add: () => { }, remove: () => { } };
         const shooter = { getPosition: () => ({ x: 100, y: 50 }) };
-        return new LaserEffect({ id: weaponId } as never, { x: 100, y: 50 }, shooter as never, { x: 400, y: 50 }, scene, { hit: true, time: 0, duration: 1000 });
+        return new LaserEffect({ id: weaponId } as never, { x: 100, y: 50 }, shooter as never, { x: 400, y: 50 }, scene, { hit: true, time: 0, duration: 1000, ...args });
     }
 
     it('starts at the set point in 3D, caps and all; elsewhere at the ship as before', () => {
-        page.webglScene = { view3D: true, scene: new Object3D(), shipModels: { systemPoint: (_i: unknown, id: number) => (id === 6 ? new Vector3(90, 60, 25 / Z) : null) } };
+        page.webglScene = { view3D: true, scene: new Object3D(), shipModels: { systemPoint: (_i: unknown, id: number) => (id === 6 ? new Vector3(90, 60, 25 / Z) : null), centrePoint: () => null } };
         const from = laser(6);
         from.render(0, 500, 0, 16, 1, false, false);
         expect(from.startCaps.map((cap) => cap.position.toArray())).toEqual([[90, 60, 25 / Z], [90, 60, 25 / Z]]);
@@ -198,5 +298,58 @@ describe('LaserEffect from a weapon\'s point', () => {
         expect(Math.abs(cap.y - 50)).toBeLessThanOrEqual(4);
         expect(cap.z).toBe(201);
         expect((unset.lasers[0]!.mesh as Object3D).rotation.y).toBe(0);
+    });
+
+    it('a hit lands on the target\'s model, once the shot is under way; there it stays, the explosion with it', () => {
+        const target = {};
+        const asked: unknown[] = [];
+        page.webglScene = {
+            view3D: true, scene: new Object3D(), shipModels: {
+                systemPoint: () => new Vector3(90, 60, 25 / Z), centrePoint: () => null,
+                hitPoint: (icon: unknown, ids: unknown, from: Vector3) => { asked.push([icon, ids, from.toArray()]); return new Vector3(1, 2, 3); },
+                modelPoint: () => new Vector3(380, 52, 24 / Z)
+            }
+        };
+        const shot = laser(6, { time: 100, targetIcon: target, hitSystems: [5] });
+        shot.render(0, 50, 0, 16, 1, false, false); // not yet fired: not placed
+        expect(asked).toEqual([]);
+        expect(shot.impactAt).toBeNull();
+        shot.render(0, 400, 50, 16, 1, false, false);
+        shot.render(0, 900, 400, 16, 1, false, false);
+        expect(asked).toEqual([[target, [5], [90, 60, 25 / Z]]]);
+        expect(shot.impactAt).toEqual({ x: 380, y: 52, z: 24 / Z });
+        expect(shot.endCaps.map((cap) => cap.position.toArray())).toEqual([[380, 52, 24 / Z], [380, 52, 24 / Z]]); // no drift
+        expect((shot.particleEmitter as unknown as { at: unknown }).at).toEqual({ x: 380, y: 52, z: 24 / Z });
+        const raisedEnd = [...shot.endCaps, (shot.particleEmitter as unknown as { emitters: { emitter: { mesh: Object3D } }[] }).emitters[0]!.emitter.mesh];
+        for (const mesh of raisedEnd) expect(mesh.userData.renderLayer).toBe(RAISED_EFFECT_LAYER);
+
+        // a miss, or no target given: no impact on the model
+        expect(laser(6, { hit: false, targetIcon: target }).impact).toBeUndefined();
+        expect(laser(6).impact).toBeUndefined();
+        // 2D: flat again, the end and its explosion back on the board
+        page.webglScene = { view3D: false };
+        shot.render(0, 950, 900, 16, 1, false, false);
+        expect(shot.impactAt).toBeNull();
+        expect(shot.endCaps[0].position.z).toBe(201);
+        for (const mesh of raisedEnd) expect(mesh.userData.renderLayer).toBeUndefined();
+    });
+});
+
+describe('ParticleEmitterContainer.setPosition with a height', () => {
+    it('raises its emitters, and puts them back at their own z without one', async () => {
+        const { createParticleEmitterContainer } = await import('../../source/public/client-ts/renderer/animationStrategy/animation/ParticleEmitterContainer');
+        const Container = createParticleEmitterContainer(Animation as unknown as AnimationConstructor);
+        const pool = new Container({}, 10, class { mesh = new Object3D(); getParticle() { return { index: 0 }; } } as never);
+        pool.getParticle(pool);
+        const mesh = pool.emitters[0]!.emitter.mesh as Object3D;
+        mesh.position.z = 201;
+        pool.setPosition({ x: 5, y: 6 });
+        expect(mesh.position.toArray()).toEqual([5, 6, 201]);
+        pool.setPosition({ x: 5, y: 6, z: 25000 });
+        pool.setPosition({ x: 7, y: 8, z: 24000 });
+        expect(mesh.position.toArray()).toEqual([7, 8, 24000]);
+        pool.setPosition({ x: 1, y: 2 });
+        expect(mesh.position.toArray()).toEqual([1, 2, 201]);
+        expect(mesh.userData.flatZ).toBeUndefined();
     });
 });
