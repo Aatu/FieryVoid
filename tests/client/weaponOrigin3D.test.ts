@@ -12,8 +12,11 @@ import { ShipModelCatalog } from '../../source/public/client-ts/renderer/shipMod
 import { systemOrigin3D, type OriginScene } from '../../source/public/client-ts/renderer/weaponOrigin3D';
 import { createLineSprite } from '../../source/public/client-ts/renderer/sprite/LineSprite';
 import { createLaserEffect } from '../../source/public/client-ts/renderer/animationStrategy/animation/effects/LaserEffect';
+import { RAISED_EFFECT_LAYER } from '../../source/public/client-ts/renderer/drawOrder';
 import { Animation, type AnimationConstructor } from '../../source/public/client-ts/renderer/animationStrategy/animation/Animation';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
 const Z = 1e-3; // the 3D view's pressed board (webglScene BOARD_Z_SCALE_3D)
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -173,6 +176,20 @@ describe('LaserEffect from a weapon\'s point', () => {
         const mesh = from.lasers[0]!.mesh as Object3D;
         expect([mesh.position.x, mesh.position.y]).toEqual([expect.closeTo((90 + 400) / 2, -1), expect.closeTo(55, -1)]);
         expect(mesh.position.z).toBeCloseTo((25 / Z + 201) / 2);
+
+        // drawn with the models: after them, depth-tested (drawOrder), writing no depth; the board end's caps stay flat
+        for (const raised of [...from.lasers.map((l) => l.mesh), ...from.startCaps] as Any[]) {
+            expect([raised.userData.solid3D, raised.userData.renderLayer, raised.material.depthWrite]).toEqual([true, RAISED_EFFECT_LAYER, false]);
+        }
+        expect(from.endCaps[0].userData.solid3D).toBeUndefined();
+        // back to 2D: flat again, as it was
+        page.webglScene = { view3D: false };
+        from.render(0, 600, 500, 16, 1, false, false);
+        for (const flat of from.lasers.map((l) => l.mesh) as Any[]) {
+            expect([flat.userData.solid3D, flat.userData.renderLayer, flat.material.depthWrite]).toEqual([undefined, undefined, true]);
+        }
+        expect([from.startCaps[0].userData.solid3D, from.startCaps[0].material.depthWrite]).toEqual([undefined, false]);
+        expect(from.startCaps[0].position.z).toBe(201);
 
         const unset = laser(7); // no point set: the ship's centre, give or take the offset, on the board
         unset.render(0, 500, 0, 16, 1, false, false);

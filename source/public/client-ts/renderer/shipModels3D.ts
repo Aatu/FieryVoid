@@ -30,6 +30,7 @@
 //   takes no shadows.
 import { AmbientLight, Box3, type Color, DirectionalLight, Group, MathUtils, Object3D, PCFShadowMap, PMREMGenerator, Quaternion, Vector3 } from 'three';
 import type { Material, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import { MODEL_LAYER } from './drawOrder';
 import { sampleBackgroundTint } from './backgroundTint';
 import { CAVITY_LAYER, ModelCavity, patchCavity } from './modelCavity';
 import { fighterOverlayAlpha, overlayAlpha, setOverlayColour, type OverlaySource } from './modelOverlay';
@@ -208,7 +209,7 @@ export function fitModel(model: Object3D, imageWidth: number, modelScale = DEFAU
     holder.userData.modelBox = box.clone();
     holder.add(turn);
     holder.traverse((object) => {
-        object.userData.renderLayer = 1;
+        object.userData.renderLayer = MODEL_LAYER;
         object.userData.solid3D = true;
         object.castShadow = true;
         object.receiveShadow = true;

@@ -17,7 +17,7 @@ import {
     SpriteMaterial, Vector4
 } from 'three';
 import { WebGLRenderList } from 'three/src/renderers/webgl/WebGLRenderLists.js';
-import { assignDrawOrder, LAYER_STEP, sortZ } from '../../source/public/client-ts/renderer/drawOrder';
+import { assignDrawOrder, LAYER_STEP, MODEL_LAYER, RAISED_EFFECT_LAYER, sortZ } from '../../source/public/client-ts/renderer/drawOrder';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -205,6 +205,41 @@ describe('assignDrawOrder', () => {
         scene.updateMatrixWorld();
         assignDrawOrder(scene, 1e-3);
         expect(m.renderOrder).toBeCloseTo(250, 9);
+    });
+
+    it('3D: a layer still beats a model\'s height on the pressed board', () => {
+        const scene = new Scene();
+        const root = new Object3D();
+        root.scale.z = 1e-3;
+        const model = mesh('model', 1000 / 1e-3); // ships.json's highest: 1000 units over the board
+        model.userData.renderLayer = MODEL_LAYER;
+        const beam = mesh('beam', 0.2 / 1e-3); // a raised effect, low down
+        beam.userData.renderLayer = RAISED_EFFECT_LAYER;
+        root.add(model, beam);
+        scene.add(root);
+        scene.updateMatrixWorld();
+        assignDrawOrder(scene, 1e-3, true);
+        expect(beam.renderOrder).toBeGreaterThan(model.renderOrder);
+    });
+
+    it('3D: the board loses its depth test; solid things keep it, or get it back once raised', () => {
+        const scene = new Scene();
+        const board = mesh('board', 1);
+        const model = mesh('model', 1);
+        model.userData.solid3D = true;
+        scene.add(board, model);
+        scene.updateMatrixWorld();
+        assignDrawOrder(scene, 1e-3, true);
+        expect([board.material.depthTest, model.material.depthTest]).toEqual([false, true]);
+        board.userData.solid3D = true; // e.g. a laser now rising off the board
+        assignDrawOrder(scene, 1e-3, true);
+        expect(board.material.depthTest).toBe(true);
+        expect(board.material.userData.depthTest2D).toBeUndefined();
+        delete board.userData.solid3D; // flat again
+        assignDrawOrder(scene, 1e-3, true);
+        expect(board.material.depthTest).toBe(false);
+        assignDrawOrder(scene); // 2D
+        expect([board.material.depthTest, model.material.depthTest]).toEqual([true, true]);
     });
 
     it('skips hidden subtrees', () => {

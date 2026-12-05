@@ -20,8 +20,17 @@
 import { Vector3 } from 'three';
 import type { BufferGeometry, Material, Object3D } from 'three';
 
-/** Larger than any z the board uses (the 2D camera clips at ±1000). */
-export const LAYER_STEP = 10000;
+/**
+ * Larger than any z the board uses: the 2D camera clips at ±1000, and in 3D a model's height is in
+ * the board's pressed z (25 units over the board is 25000 at BOARD_Z_SCALE 1e-3; ships.json allows
+ * up to 1000 units, 1e6), so a layer still beats any height.
+ */
+export const LAYER_STEP = 1e7;
+
+/** The 3D ship models' layer (shipModels3D.ts). */
+export const MODEL_LAYER = 1;
+/** 3D: effects that rise off the board (a laser from its weapon's point): drawn after the models, depth-tested against them. */
+export const RAISED_EFFECT_LAYER = 2;
 
 const centre = new Vector3();
 
@@ -59,8 +68,9 @@ export function assignDrawOrder(root: Object3D, boardZScale = 1, flatBoard = fal
         if (z === null) return;
         const layer = (object.userData.renderLayer as number | undefined) ?? 0;
         object.renderOrder = layer * LAYER_STEP + z / boardZScale;
-        // 3D ship models (shipModels3D.ts) are solid: they keep their depth test
-        if (!object.userData.solid3D) setBoardDepthTest(object, flatBoard);
+        // 3D ship models (shipModels3D.ts) and what rises off the board with them are solid: they keep
+        // (or, raised from the board, get back) their depth test
+        setBoardDepthTest(object, flatBoard && !object.userData.solid3D);
     });
 }
 

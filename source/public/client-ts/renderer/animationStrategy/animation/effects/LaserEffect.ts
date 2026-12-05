@@ -13,6 +13,7 @@ import type { Weapon } from '../../../../model/shipSystem';
 import type { ShipIcon } from '../../../icon/ShipIcon';
 import { systemOrigin3D } from '../../../weaponOrigin3D';
 import type { LineEnd } from '../../../sprite/LineSprite';
+import { RAISED_EFFECT_LAYER } from '../../../drawOrder';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -61,6 +62,8 @@ export function createLaserEffect(Animation: AnimationConstructor) {
         declare endCaps: ThreeObject[];
         declare particleEmitter: InstanceType<Window['ParticleEmitterContainer']>;
         declare playedSound: boolean;
+        /** 3D: the beam starts on the shooter's model, up off the board (setRaised). */
+        declare raised: boolean;
         declare soundVolume: number;
         declare laserSound: HTMLAudioElement | null | undefined;
 
@@ -253,6 +256,7 @@ export function createLaserEffect(Animation: AnimationConstructor) {
             });
 
             this.particleEmitter.setPosition(startAndEnd.end);
+            setRaised(this, startAndEnd.start.z !== undefined);
 
             this.lasers.forEach(laser => {
                 laser.multiplyOpacity(opacity);
@@ -280,6 +284,31 @@ export function createLaserEffect(Animation: AnimationConstructor) {
 
     inheritLegacyConstructor(LaserEffect);
     legacyPrototype(LaserEffect, ['cleanUp', 'render', 'getDuration']);
+
+    /**
+     * A beam rising from its weapon on a 3D model is drawn with the models (drawOrder.ts): after them
+     * and depth-tested, so the hull hides only what is behind it - on the board's own layer, drawn
+     * before the models and without a depth test, the hull painted over it all. Additive light, it
+     * writes no depth. Its board end and impact stay on the board. Back to the board's way when flat.
+     */
+    function setRaised(effect: LaserEffect, raised: boolean): void {
+        if (Boolean(effect.raised) === raised) return;
+        effect.raised = raised;
+        for (const mesh of [...effect.lasers.map((laser) => laser.mesh), ...effect.startCaps]) {
+            const data = mesh.userData;
+            if (raised) {
+                data.solid3D = true;
+                data.renderLayer = RAISED_EFFECT_LAYER;
+                data.depthWriteFlat = mesh.material.depthWrite;
+                mesh.material.depthWrite = false;
+            } else {
+                delete data.solid3D;
+                delete data.renderLayer;
+                mesh.material.depthWrite = data.depthWriteFlat;
+                delete data.depthWriteFlat;
+            }
+        }
+    }
 
     function createLaser(this: LaserEffect, color: ThreeObject, opacity: number, width: number, intensity: number): LineSprite {
         const startAndEnd = getStartAndEnd.call(this);
