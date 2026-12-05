@@ -4,6 +4,7 @@
  * world (the animation mutates them), shared seedrandom (the animation re-seeds it per fire and
  * per shot target, so the ORDER of random draws is part of what is compared).
  */
+import { SIMULTANEOUS_FIRE_SPREAD } from '../../source/public/client-ts/renderer/animationStrategy/animation/AllWeaponFireAgainstShipAnimation';
 import { CubicBezierCurve, QuadraticBezierCurve, Vector2, Vector3 } from 'three';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
@@ -242,5 +243,42 @@ describe('AllWeaponFireAgainstShipAnimation', () => {
         for (const key of Object.keys(legacyResult)) {
             expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
         }
+
+        // TS-only, the simultaneous replay (opts.simultaneous): the same fire, every shooter's weapons at about
+        // the same time - each fire within SIMULTANEOUS_FIRE_SPREAD of the start (its shots 50 ms apart, as ever),
+        // not one group after another.
+        const W = window as unknown as LegacyWorld;
+        const { entries, icons } = buildFire(W);
+        const container = { getByShip: (ship: { id: number }) => icons[ship.id] ?? icons[10] };
+        const scene = { add: () => { }, remove: () => { } };
+        const logTimes: number[][] = [[], []];
+        const movementAnimations = { 1: { getPositionAndFacingAtTime: () => ({ position: { x: -300, y: 0 } }) }, 10: { getPositionAndFacingAtTime: () => ({ position: { x: 0, y: 0 } }) } };
+        W.weaponManager = { getAllFireOrdersForDisplayingAgainst: () => entries, getAllPreFireOrdersForDisplayingAgainst: () => [] };
+        const build = (simultaneous: boolean, i: number) => {
+            (Math as unknown as { seedrandom(s: string): void }).seedrandom('fv-simultaneous');
+            const logAnim = { addLogEntryFire: (_o: unknown, time: number) => logTimes[i]!.push(time) };
+            return new W.AllWeaponFireAgainstShipAnimation({ id: 10 }, container, new W.ParticleEmitterContainer(scene, 6000), W.gamedata, 500, scene, movementAnimations, logAnim, false, { skipCamera: true, simultaneous });
+        };
+        const inTurn = build(false, 0);
+        const together = build(true, 1);
+        const shotTimes = (a: { animations: Array<{ time?: unknown }> }) => a.animations.filter((x) => ['TorpedoEffect', 'BoltEffect', 'MissileEffect'].some((n) => x instanceof W[n])).map((x) => x.time as number);
+        const times = shotTimes(together);
+        const mostShots = Math.max(...entries.map((e) => e.shots as number));
+        expect(times.length).toBeGreaterThan(3);
+        expect(Math.min(...times)).toBeGreaterThanOrEqual(500);
+        expect(Math.max(...times)).toBeLessThan(500 + SIMULTANEOUS_FIRE_SPREAD + 50 * mostShots);
+        expect(Math.max(...shotTimes(inTurn))).toBeGreaterThan(500 + SIMULTANEOUS_FIRE_SPREAD + 50 * mostShots); // one group after another
+        expect(new Set(logTimes[1]).size).toBe(1); // every group's log entry at the start
+        expect(new Set(logTimes[0]).size).toBeGreaterThan(1);
+        expect(together.getDuration()).toBeLessThan(inTurn.getDuration());
+        // ... until its last shot is over
+        const shots = (a: { animations: Array<{ time?: unknown; getDuration?: () => number }> }) => a.animations.filter((x) => ['TorpedoEffect', 'BoltEffect', 'MissileEffect'].some((n) => x instanceof W[n]));
+        expect(together.getDuration()).toBeGreaterThanOrEqual(Math.max(...shots(together).map((x) => (x.time as number) + x.getDuration!())) - 500);
+        // the fires of one shooter's weapon too: each within the spread of the start, not 300-400 ms after the one before
+        expect(Math.max(...together.incomingFire.map((g: unknown[]) => g.length))).toBeGreaterThan(1);
+        // a fire's shots are built one after another, 50 ms apart: each run's first shot is when that fire starts
+        const starts = times.filter((t, i) => i === 0 || Math.abs(t - times[i - 1]! - 50) > 1e-6);
+        expect(starts.length).toBeGreaterThan(3);
+        for (const start of starts) expect(start - 500).toBeLessThan(SIMULTANEOUS_FIRE_SPREAD);
     });
 });

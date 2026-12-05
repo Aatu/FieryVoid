@@ -80,6 +80,7 @@ function stubs(log: unknown[]) {
             filter: options.fireOrderFilter ? sample.filter(options.fireOrderFilter).map((f) => f.id) : null,
             shiftedTo: options.shiftedTo ? toPlain(options.shiftedTo) : null, skipCamera: options.skipCamera ?? null, damageIndex: options.damageIndex ?? null
         } : null]);
+        if (options?.simultaneous) self.simultaneous = true; // TS-only (the simultaneous replay): absent otherwise, as legacy
         self.losses = (ship.shotOff ?? []).map((l: Any) => ({ shipId: ship.id, location: l.location, time: time + l.after }));
     });
     AllWeaponFireAgainstShipAnimation.prototype.getSectionLosses = function () { return this.losses; };
@@ -205,7 +206,7 @@ function icons(log: unknown[], ships: Any[]) {
 }
 
 function describeAnimation(a: Any) {
-    if (a.kind) return { kind: a.kind, rec: toPlain(a.rec), time: a.time ?? null, duration: a.duration, cameraFollow: a.cameraFollow ?? null };
+    if (a.kind) return { kind: a.kind, rec: toPlain(a.rec), time: a.time ?? null, duration: a.duration, cameraFollow: a.cameraFollow ?? null, simultaneous: a.simultaneous ?? null };
     return {
         ctor: a.constructor && a.constructor.name, builtin: typeof a.builtinPlay === 'function',
         keys: forInKeys(a).filter((k) => !['builtinPlay'].includes(k)),
@@ -377,6 +378,11 @@ describe('animation strategies', () => {
         const fires = timed.filter((a) => a.kind === 'AllWeaponFire');
         expect(fires.length).toBeGreaterThan(0);
         expect(fires.every((a) => a.time >= fireStart)).toBe(true);
+        // ... each target's shots all at about the same time (AllWeaponFireAgainstShipAnimation's simultaneous)
+        expect(fires.filter((a) => a.simultaneous !== true).map((a) => [a.rec[0], a.rec[8], a.time])).toEqual([]);
+        const informative = (tsResult.informativeAnimations as Any[] | undefined) ?? [];
+        expect(informative.filter((a) => a.kind === 'AllWeaponFire').length).toBeGreaterThan(0);
+        expect(informative.some((a) => a.simultaneous === true)).toBe(false);
         expect(endTime).toBeGreaterThanOrEqual(Math.max(...timed.map((a) => a.time + a.duration)));
     });
 });

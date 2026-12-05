@@ -59,7 +59,11 @@ interface FireOpts {
     skipCamera?: boolean;
     damageIndex?: DamageIndex;
     shiftedTo?: Record<string, { position: HexPosition }> | null;
+    simultaneous?: boolean;
 }
+
+/** The simultaneous replay: every shot at the ship starts within this long of the others (ms), at random. */
+export const SIMULTANEOUS_FIRE_SPREAD = 600;
 
 export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationConstructor) {
 
@@ -77,6 +81,9 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
      *   shiftedTo       - Pre-Firing only: ship id -> {position} for units a forced move has already
      *                     shifted earlier in the replay (a Gravity Well's pull, ReplayAnimationStrategy
      *                     Pass 0). They are drawn there, not where their own movement ended.
+     *   simultaneous    - the simultaneous replay (replaySettings.ts): every shooter's weapons fire at
+     *                     about the same time (each at random within SIMULTANEOUS_FIRE_SPREAD of the
+     *                     start), not one shooter and weapon after another.
      */
     class AllWeaponFireAgainstShipAnimation extends Animation {
         declare gamedata: GameData;
@@ -138,6 +145,8 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                 this.duration += cameraAnimation.getDuration();
             }
 
+            const simultaneous = Boolean(opts.simultaneous);
+            let together = 0; // simultaneous: the longest group, all starting at once
             this.incomingFire.forEach(function (this: AllWeaponFireAgainstShipAnimation, group: IncomingFire[]) {
 
                 let extraTime = 0;
@@ -147,17 +156,20 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                 }), this.time + this.duration);
 
                 const durations = group.map(function (this: AllWeaponFireAgainstShipAnimation, fire: IncomingFire) {
-                    extraTime += Math.random() * 100 + 300;
+                    extraTime = simultaneous ? Math.random() * SIMULTANEOUS_FIRE_SPREAD : extraTime + Math.random() * 100 + 300;
                     return buildFireAnimations.call(this, fire, extraTime) + extraTime;
                 }, this);
 
-                this.duration += durations.reduce(function (longest, current) {
+                const longest = durations.reduce(function (longest, current) {
                     if (current > longest) {
                         return current;
                     }
                     return longest;
                 }, 0);
+                if (simultaneous) together = Math.max(together, longest);
+                else this.duration += longest;
             }, this);
+            this.duration += together;
 
             this.duration += 1000;
         }

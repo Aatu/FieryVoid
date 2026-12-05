@@ -517,7 +517,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 this.movementAnimations,
                 logAnimation,
                 true,
-                { fireOrderFilter: isGravityPull }
+                { fireOrderFilter: isGravityPull, simultaneous: this.type === ReplayAnimationStrategy.type.PHASE }
             );
             this.animations.push(lineAnimation);
 
@@ -725,7 +725,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                     fireOrderFilter: function (fire: IncomingFire) {
                         return !(pulledTo[ship.id] && isGravityPull(fire));
                     },
-                    shiftedTo: pulledTo
+                    shiftedTo: pulledTo,
+                    simultaneous: this.type === ReplayAnimationStrategy.type.PHASE
                 }
             );
 
@@ -879,6 +880,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 false,
                 {
                     damageIndex: damageIndex,
+                    simultaneous: this.type === ReplayAnimationStrategy.type.PHASE,
                     fireOrderFilter: function (fire: IncomingFire) {
                         return !volleys.handledIds.has(String(fire.id));
                     }
@@ -972,6 +974,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                     {
                         damageIndex: damageIndex,
                         skipCamera: true, //one shared pan for the whole volley, above
+                        simultaneous: this.type === ReplayAnimationStrategy.type.PHASE,
                         fireOrderFilter: function (fire: IncomingFire) {
                             return volley.orderIds.has(String(fire.id));
                         }
