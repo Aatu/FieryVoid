@@ -5,7 +5,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-    BOARD_ZOOM_MAX, BOARD_ZOOM_MIN, STAR_LAYERS, StarField, createStars, isMapBackgroundOff, layerScale, panLayer, seededRandom, tileSize, wrap
+    BOARD_ZOOM_MAX, BOARD_ZOOM_MIN, STAR_LAYERS, StarField, backgroundOpacity, createStars, isMapBackgroundOff, layerScale, panLayer, seededRandom, tileSize, wrap
 } from '../../source/public/client-ts/renderer/terrain/StarField';
 import { ZOOM_MAX, ZOOM_MIN } from '../../source/public/client-ts/renderer/webglScene';
 
@@ -160,6 +160,22 @@ describe('StarField goes with the map picture', () => {
         expect(canvas.style.display).toBe('');
         expect(draw).toHaveBeenCalledTimes(2);
         f.cleanUp = () => undefined;
+        if (f.frame !== null) cancelAnimationFrame(f.frame);
+    });
+
+    it('fades with the map picture as the board zooms far out, and is not drawn once gone', () => {
+        expect([1, 6, 6.5, 7].map(backgroundOpacity)).toEqual([1, 1, 0.5, 0]);
+        const { f, canvas, draw } = field();
+        background('url("./img/maps/a.jpg")');
+        f.webglScene.zoom = 6.5;
+        f.render();
+        expect([canvas.style.opacity, canvas.style.display, draw.mock.calls.length]).toEqual(['0.5', '', 1]);
+        f.webglScene.zoom = 7;
+        f.render();
+        expect([canvas.style.opacity, canvas.style.display, draw.mock.calls.length]).toEqual(['0', 'none', 1]);
+        f.webglScene.zoom = 2;
+        f.render();
+        expect([canvas.style.opacity, canvas.style.display, draw.mock.calls.length]).toEqual(['1', '', 2]);
         if (f.frame !== null) cancelAnimationFrame(f.frame);
     });
 });

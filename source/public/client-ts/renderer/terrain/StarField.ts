@@ -316,15 +316,24 @@ export class StarField {
 
     /** Called with each board frame: draws at once when the board camera moved. */
     render(): void {
-        if (!this.renderer || !this.setShown(!isMapBackgroundOff())) return;
+        if (!this.renderer || !this.setShown(this.visible())) return;
         if (this.viewKey() !== this.lastKey) this.draw();
     }
 
     /** The steady twinkle loop: a frame every 1/TWINKLE_FPS s, sooner when the camera moved. */
     tick(): void {
         this.frame = requestAnimationFrame(this.tick);
-        if (!this.setShown(!isMapBackgroundOff())) return;
+        if (!this.setShown(this.visible())) return;
         if (now() - this.lastDraw >= 1000 / TWINKLE_FPS || this.viewKey() !== this.lastKey) this.draw();
+    }
+
+    /** Shown with the map picture, and as faded as it is (zoomed far out: backgroundOpacity); sets the canvas's opacity. */
+    visible(): boolean {
+        const zoom = (this.webglScene as BoardView | null)?.zoom;
+        const opacity = typeof zoom === 'number' ? backgroundOpacity(zoom) : 1;
+        const canvas = this.renderer?.domElement;
+        if (canvas && canvas.style.opacity !== String(opacity)) canvas.style.opacity = String(opacity);
+        return opacity > 0 && !isMapBackgroundOff();
     }
 
     /**
@@ -382,6 +391,15 @@ export class StarField {
 }
 
 /** The map picture is switched off (the same test as BallisticIconContainer's full-board terrain). */
+/** The map picture's (and the stars') opacity at a board zoom: fading out from zoom 6 to 7, so the tactical view is clear. */
+export function backgroundOpacity(zoom: number): number {
+    let alpha = zoom > 6 ? zoom - 6 : 0;
+    if (alpha > 1) {
+        alpha = 1;
+    }
+    return 1 - alpha;
+}
+
 export function isMapBackgroundOff(): boolean {
     const background = document.getElementById('background');
     return !!background && background.style.backgroundImage === 'none';
@@ -391,4 +409,4 @@ function now(): number {
     return typeof performance !== 'undefined' ? performance.now() : Date.now();
 }
 
-legacyPrototype(StarField, ['create', 'cleanUp', 'render', 'tick', 'setShown', 'viewKey', 'draw']);
+legacyPrototype(StarField, ['create', 'cleanUp', 'render', 'tick', 'visible', 'setShown', 'viewKey', 'draw']);

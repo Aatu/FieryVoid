@@ -18,7 +18,7 @@ import type { CoordinateConverter } from '../lib/coordinateConverter';
 import type { KeyBinding } from '../Settings';
 import type { phaseDirector } from './PhaseDirector';
 import type { webglHexGridRenderer } from './webglHexGridRenderer';
-import type { StarField } from './terrain/StarField';
+import { backgroundOpacity, type StarField } from './terrain/StarField';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -295,12 +295,8 @@ export class webglScene {
             animationReady: Boolean(animationReady)
         });
 
-        let alpha = zoom > 6 ? zoom - 6 : 0;
-        if (alpha > 1) {
-            alpha = 1;
-        }
-
-        window.jQuery('#background').css({ opacity: 1 - alpha });
+        // the stars fade with it (StarField.visible)
+        window.jQuery('#background').css({ opacity: backgroundOpacity(zoom) });
         this.requestRender();
     }
 
