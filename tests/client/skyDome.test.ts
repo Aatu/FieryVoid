@@ -17,7 +17,9 @@ describe('SkyDome', () => {
     it('dimmed as #background is, fading out above the horizon (the pinch straight up never shows)', () => {
         const sky = new SkyDome(4553);
         const u = sky.material.uniforms;
-        expect(u.brightness!.value).toBe(PICTURE_BRIGHTNESS);
+        expect(PICTURE_BRIGHTNESS).toBe(0.2);
+        expect(u.brightness!.value).toBeCloseTo(Math.pow(0.2, 2.2), 12); // 20% as seen, in linear light
+        expect(u.dimStars!.value).toBe(0.9);
         expect(PICTURE_FADE[0]).toBeGreaterThan(90);
         expect(PICTURE_FADE[1]).toBeLessThan(180);
         expect(u.pictureFade!.value.toArray().map((r: number) => Math.round(r * 180 / Math.PI))).toEqual([...PICTURE_FADE]);
