@@ -12,6 +12,7 @@ import { legacyPrototype } from '../../../legacyCompat';
 import type { Blending, ThreeObject } from '../../../types/three';
 import type { AnimationConstructor } from './Animation';
 import type { BaseParticle } from './BaseParticle';
+import { disposeStreaks3D, renderStreaks3D, withHiddenTexture, type StreakEmitter } from '../../particleStreaks3D';
 
 /**
  * gl_PointSize counts device pixels, everything else on the board CSS pixels. The shared effect
@@ -135,6 +136,7 @@ export function createParticleEmitter(Animation: AnimationConstructor, BaseParti
         override reset(): void { }
 
         override cleanUp(): void {
+            disposeStreaks3D(this);
             this.mesh.material.dispose();
             this.scene.remove(this.mesh);
         }
@@ -146,6 +148,9 @@ export function createParticleEmitter(Animation: AnimationConstructor, BaseParti
             this.particleMaterial.uniforms.zoomLevel.value = 1 / (zoom as number);
             this.particleMaterial.uniforms.pixelRatio.value = boardPixelRatio();
             this.mesh.material.needsUpdate = true;
+            // 3D: bolt-picture particles as streaks along their flight (particleStreaks3D.ts)
+            const page = window.webglScene as { view3D?: unknown; scene?: { scale: { z: number } } } | undefined;
+            renderStreaks3D(this as unknown as StreakEmitter, page?.view3D === true, BaseParticleClass.prototype.texture.bolt, page?.scene?.scale.z ?? 1);
         }
 
         done(): void {
@@ -180,7 +185,7 @@ export function createParticleEmitter(Animation: AnimationConstructor, BaseParti
     // function shadows the cache, so it reads the DOM on every call. Ported as it behaves.
     function getShaders(): { vertex: string; fragment: string } {
         return {
-            vertex: withPixelRatio(document.getElementById('effectVertexShader')!.innerHTML),
+            vertex: withHiddenTexture(withPixelRatio(document.getElementById('effectVertexShader')!.innerHTML)),
             fragment: document.getElementById('effectFragmentShader')!.innerHTML
         };
     }
