@@ -1,7 +1,7 @@
 // The replay's "simultaneous" mode: a cinematic replay. All movement plays at once, then all weapon
 // fire at once (ReplayAnimationStrategy's PHASE type); the camera stays where the player puts it (no
 // CameraPositionAnimation pans, no following a moving ship), and the damage texts
-// (SystemDestroyedEffect) stay hidden.
+// (SystemDestroyedEffect) and the ballistics' launch and target markers (showBallisticMarkers) stay hidden.
 //
 // The setting is the player's: kept in localStorage, and switched by a small box beside the replay
 // controls (addSimultaneousToggle). The replay is rebuilt when it changes (ReplayPhaseStrategy).
@@ -52,4 +52,21 @@ export function addSimultaneousToggle(onChange: (on: boolean) => void): HTMLElem
     box.append(input, text);
     panel.append(box);
     return box;
+}
+
+interface MarkerSprite { show(): void; hide(): void }
+
+/**
+ * The ballistics' launch and target markers (BallisticIconContainer's launch and target sprites): hidden
+ * in the simultaneous replay, shown otherwise. Call after the replay shows or rebuilds them.
+ */
+export function showBallisticMarkers(container: { ballisticIcons?: readonly { launchSprite?: MarkerSprite | null; targetSprite?: MarkerSprite | null }[] } | null | undefined): void {
+    const shown = !replaySettings.simultaneous;
+    const icons = container?.ballisticIcons;
+    if (!Array.isArray(icons)) return; // the comparison tests' recording stand-in answers with a function
+    for (const icon of icons as NonNullable<typeof icons>) {
+        for (const sprite of [icon.launchSprite, icon.targetSprite]) {
+            if (sprite) sprite[shown ? 'show' : 'hide']();
+        }
+    }
 }

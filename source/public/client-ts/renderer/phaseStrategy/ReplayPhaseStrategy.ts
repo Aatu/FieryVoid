@@ -4,7 +4,7 @@
 // its prototype from PhaseStrategy's while loading, so the loader passes that in; everywhere else the
 // legacy code named PhaseStrategy at call time, so those uses read window.PhaseStrategy. Ported by the
 // checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13).
-import { addSimultaneousToggle, replaySettings } from '../replaySettings';
+import { addSimultaneousToggle, replaySettings, showBallisticMarkers } from '../replaySettings';
 import type { EWIconContainer, PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { GameData } from '../../types/gamedata';
 import type { Ship } from '../../model/ship';
@@ -110,6 +110,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         // For in-turn replays, consumeGamedata above re-uses the existing icons via
         // updateBallisticIcon and so never re-shows them — re-show them explicitly here.
         this.ballisticIconContainer.show();
+        showBallisticMarkers(this.ballisticIconContainer); // not in the simultaneous replay
 
         activatePause.call(this);
 
@@ -401,6 +402,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
             //without needing the user to tab away and back.
             this.allBallistics = window.weaponManager.getAllFireOrdersForAllShipsForTurn(this.gamedata.turn, 'ballistic');
             this.ballisticIconContainer.consumeGamedata(this.gamedata, this.shipIconContainer, this.allBallistics);
+            showBallisticMarkers(this.ballisticIconContainer);
             this.changeAnimationStrategy(new window.ReplayAnimationStrategy(this.gamedata, this.shipIconContainer, window.webglScene.scene,
                 replaySettings.simultaneous ? window.ReplayAnimationStrategy.type.PHASE : window.ReplayAnimationStrategy.type.INFORMATIVE,
                 this.ballisticIconContainer)); //the container: drifting terrain's hexes follow it
@@ -608,7 +610,8 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
                 gamedata.parseServerData(data); 
                 //New section called at this point so that ballisticIcons can be rendered during Replay - DK 10/24  
                 this.allBallistics = weaponManager.getAllFireOrdersForAllShipsForTurn(gamedata.turn, 'ballistic');		
-                this.ballisticIconContainer.consumeGamedata(this.gamedata, this.shipIconContainer, this.allBallistics);         		
+                this.ballisticIconContainer.consumeGamedata(this.gamedata, this.shipIconContainer, this.allBallistics);
+                showBallisticMarkers(this.ballisticIconContainer);
                 stopLoading.call(this);
             }.bind(this),
             error: ajaxInterface.errorAjax
@@ -668,6 +671,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
                     this.shipIconContainer,
                     this.allBallistics
                 );
+                showBallisticMarkers(this.ballisticIconContainer);
             }.bind(this),
             error: window.ajaxInterface.errorAjax,
             complete: function (this: ReplayPhaseStrategy) {
