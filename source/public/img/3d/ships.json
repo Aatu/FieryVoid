@@ -4,12 +4,15 @@
         "scale": 1,
         "height": 25,
         "materials": {
-            "Material.003": "#941100"
+            "Material.003": "#561512"
         }
     },
     "Primus": {
         "model": "img/3d/centauri/primus.glb",
-        "scale": 1,
-        "height": 25
+        "scale": 1.35,
+        "height": 30,
+        "materials": {
+            "Material.002": "#5c2c7f"
+        }
     }
 }
