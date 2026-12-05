@@ -28,6 +28,7 @@ import { AmbientLight, Box3, DirectionalLight, Group, MathUtils, Object3D, PCFSh
 import type { Material, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { sampleBackgroundTint } from './backgroundTint';
 import { CAVITY_LAYER, ModelCavity, patchCavity } from './modelCavity';
+import { applyColours, fetchModelColours, type ModelColours } from './modelColours';
 import { isMapBackgroundOff } from './terrain/StarField';
 
 /** Share of the image's width the model's length takes (the ship images fill nearly all of theirs). */
@@ -158,10 +159,12 @@ export class ShipModels3D {
      * onLoaded: called when a model has arrived (the board should repaint).
      * renderer: for the environment map that gives the models' metal something to reflect.
      * sampleTint: the map picture's colour for the rim light (null = keep RIM_COLOR).
+     * loadColours: the model's colour file (modelColours.ts; null = the .glb's own colours).
      */
     constructor(private readonly onLoaded: () => void, private readonly renderer: WebGLRenderer | null = null,
         private readonly load: ModelLoader = loadGltf,
-        private readonly sampleTint: () => Promise<number | null> = sampleBackgroundTint) { }
+        private readonly sampleTint: () => Promise<number | null> = sampleBackgroundTint,
+        private readonly loadColours: (path: string) => Promise<ModelColours | null> = fetchModelColours) { }
 
     /**
      * Brings every icon's model in line with the view, before each render: in 3D a ship with a
@@ -264,7 +267,10 @@ export class ShipModels3D {
     /** The loaded model for path, or null while it loads (or if it failed); starts the load. */
     private get(path: string): Object3D | null {
         if (!this.models.has(path)) {
-            this.models.set(path, this.load(path).then((model) => {
+            // the colour file loads alongside; without one (or if it fails) the .glb's colours stay
+            const colours = this.loadColours(path).catch(() => null);
+            this.models.set(path, Promise.all([this.load(path), colours]).then(([model, found]) => {
+                applyColours(model, found);
                 this.loaded.set(path, model);
                 this.onLoaded();
                 return model;

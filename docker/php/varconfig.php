@@ -25,7 +25,11 @@ $keep_idle_games = true;
 $feature_flags = array(
     'cpuOpponent' => true,   // CPU-controlled slots (TACTICAL_AI_PLAN.md)
     'autoDeploy' => true,    // the Deployment phase's Auto-Deploy button (TACTICAL_AI_PLAN.md 5.2)
+    'shipEditorSave' => true, // the ship editor's Save writes model colours into img/3d (ShipEditorSaving.php)
 );
+// Where the ship editor saves: the repo's own public folder (mounted at /usr/src/current), not the
+// container's copy (/usr/src/fieryvoid, which start.sh re-syncs from the repo with --delete).
+$ship_editor_public_dir = '/usr/src/current/source/public';
 $feature_beta_testers = array();
 
 // Local, uncommitted overrides (bot token etc.) — gitignored, never committed.

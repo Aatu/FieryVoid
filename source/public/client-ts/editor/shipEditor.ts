@@ -23,6 +23,7 @@ import { CameraRig3D } from '../renderer/cameraRig3D';
 import { ROTATE_KEYS, dragTurn, wheelZoomTarget, zoomGlide } from '../renderer/cameraInput3D';
 import { ShipModels3D, shadowRadius, type ModelledIcon } from '../renderer/shipModels3D';
 import { assignDrawOrder } from '../renderer/drawOrder';
+import { editColours } from './materialColours';
 import { SystemMarker, SystemPositions, systemKey, systemLabel, type PickedSystem, type Position } from './systemPositions';
 import { FACTION_GROUP_ORDER, createGamelobby, factionPickerEntry, type FactionGroupName, type FactionPickerEntry } from '../gamelobby';
 
@@ -167,6 +168,9 @@ export class ShipEditorView {
     private icon: ModelledIcon | null = null;
     private readonly marker = new SystemMarker();
     private markerAt: Position | null = null;
+    /** Called once the shown ship's model is in (the editor's colours panel). */
+    onModel: ((model: Object3D) => void) | null = null;
+    private modelReported = false;
     private zoomTarget = START_ZOOM;
     private dirty = true;
     private drag: { button: number; x: number; y: number; grab: Vector2 | null } | null = null;
@@ -194,6 +198,7 @@ export class ShipEditorView {
         this.scene.add(hexGrid());
         this.models = new ShipModels3D(() => this.requestRender(), this.renderer);
         this.icon = null;
+        this.modelReported = false;
         if (ship) {
             const size = ship.canvasSize ?? 200;
             const mesh = new Object3D();
@@ -237,7 +242,12 @@ export class ShipEditorView {
         const { clientWidth: width, clientHeight: height } = this.container;
         const focus = { ...this.rig.target, radius: shadowRadius(this.rig.zoom, width, height), yaw: this.rig.yaw };
         this.models.sync(this.icon ? [this.icon] : [], true, this.scene, BOARD_Z_SCALE, focus);
-        this.marker.place(this.icon ? this.models.modelOf(this.icon) : null, this.markerAt);
+        const shown = this.icon ? this.models.modelOf(this.icon) : null;
+        if (shown && !this.modelReported) {
+            this.modelReported = true;
+            this.onModel?.(shown.model);
+        }
+        this.marker.place(shown, this.markerAt);
         this.scene.updateMatrixWorld();
         assignDrawOrder(this.scene, BOARD_Z_SCALE, true);
         const autoUpdate = this.scene.matrixWorldAutoUpdate;
@@ -369,8 +379,11 @@ export async function startShipEditor(): Promise<void> {
     let faction = '';
     let ships: EditorShip[] = [];
     const systems = selectSystems(view, page);
+    const colours = editColours(view, (window as unknown as { editorCanSave?: boolean }).editorCanSave === true);
+    view.onModel = (model) => colours.setModel(current?.modelPath ?? null, model);
     const showShip = (ship: EditorShip) => {
         current = ship;
+        colours.setModel(ship.modelPath ?? null, null);
         view.show(ship);
         systems.setShip(ship);
         try {

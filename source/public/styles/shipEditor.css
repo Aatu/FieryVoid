@@ -176,3 +176,77 @@ html, body.se-page {
   border-radius: 2px;
   cursor: pointer;
 }
+
+/* The model's material colours (#seMaterials): bottom right, under the system panel. */
+.se-materials {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 240px;
+  max-height: 50vh;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  background: rgba(8, 14, 24, 0.88);
+  border: 1px solid var(--fv-rule);
+  border-radius: 4px;
+  font-size: 12px;
+  z-index: 10002;
+}
+.se-materials[hidden] {
+  display: none;
+}
+.se-material-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.se-material {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.se-material input[type="color"] {
+  width: 32px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--fv-rule);
+  background: none;
+  cursor: pointer;
+}
+.se-material-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.se-material .se-small {
+  margin-top: 0;
+}
+.se-material .se-small:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.se-save {
+  margin-top: 10px;
+  padding: 6px 10px;
+  font-family: var(--fv-display);
+  color: var(--fv-text);
+  background: rgba(120, 180, 255, 0.15);
+  border: 1px solid var(--fv-accent);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.se-save[hidden] {
+  display: none;
+}
+.se-save-status {
+  margin-top: 6px;
+  min-height: 1em;
+  color: var(--fv-text-dim);
+}
+.se-save-status.is-error {
+  color: #ff7a7a;
+}

@@ -17,6 +17,10 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 $maps = array_map('basename', glob(__DIR__ . '/img/maps/*.jpg') ?: []);
 natsort($maps);
 $maps = array_values($maps);
+
+// saving a model's colours writes into the public folder: a local server only (shipEditorSave.php)
+require_once dirname(__DIR__) . '/server/lib/ShipEditorSaving.php';
+$canSave = ShipEditorSaving::canSave();
 ?>
 <!DOCTYPE HTML>
 <html lang="en">
@@ -40,6 +44,7 @@ $maps = array_values($maps);
     <script type="module" src="<?php echo AssetLoader::getAssetUrl('client-ts/dist/lobby.js'); ?>"></script>
     <script src="<?php echo AssetLoader::getAssetUrl('client/lobbyStubs.js'); ?>"></script>
     <script>window.editorMaps = <?php echo json_encode($maps, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
+    <script>window.editorCanSave = <?php echo $canSave ? 'true' : 'false'; ?>;</script>
 </head>
 <body class="se-page">
     <div id="background" style="background-image:url(img/maps/<?php echo htmlspecialchars($maps[0] ?? '1.Default.jpg'); ?>)"></div>
@@ -87,6 +92,20 @@ $maps = array_values($maps);
         </div>
         <button type="button" id="seSystemCentre" class="se-small">To model centre</button>
         <p class="se-help">Model coordinates, as in Blender (Z up). The faint sphere shows through the hull, for systems inside the ship.</p>
+    </aside>
+
+    <!-- The model's materials and their base colours (editor/materialColours.ts), bottom right; Save
+         writes them next to the model, where the game reads them (renderer/modelColours.ts). -->
+    <aside id="seMaterials" class="se-materials" hidden>
+        <div class="se-system-head">
+            <span class="se-system-label">Material colours</span>
+        </div>
+        <div id="seMaterialList" class="se-material-list"></div>
+        <button type="button" id="seSave" class="se-save">Save</button>
+        <div id="seSaveStatus" class="se-save-status"></div>
+<?php if (!$canSave): ?>
+        <p class="se-help">Saving works on a local server only.</p>
+<?php endif; ?>
     </aside>
 
     <div id="shipWindowsReact" style="position:fixed; inset:0; pointer-events:none; z-index:10001;"></div>

@@ -1,0 +1,25 @@
+<?php
+// Ship editor: saves a model's material colours next to the model (ShipEditorSaving). A logged-in
+// player, on a local server with the shipEditorSave flag on; anywhere else it refuses.
+require_once 'global.php';
+require_once dirname(__DIR__) . '/server/lib/ShipEditorSaving.php';
+
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+
+$playerid = $_SESSION['user'] ?? null;
+session_write_close();
+
+$reply = function ($status, $body) {
+    http_response_code($status);
+    echo json_encode($body);
+    exit;
+};
+
+if (!$playerid) $reply(401, array('error' => 'Not logged in.'));
+if (!ShipEditorSaving::canSave()) $reply(403, array('error' => 'Saving works on a local server only (shipEditorSave flag, localhost).'));
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') $reply(405, array('error' => 'POST the colours.'));
+
+$input = json_decode((string)file_get_contents('php://input'), true);
+list($status, $body) = ShipEditorSaving::save(ShipEditorSaving::publicDir(__DIR__), $input);
+$reply($status, $body);
