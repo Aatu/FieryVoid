@@ -22,5 +22,13 @@
         "materials": {
             "Material.002": "#5c2c7f"
         }
+    },
+    "Sentri": {
+        "model": "img/3d/centauri/razik.glb",
+        "scale": 0.15,
+        "height": 25,
+        "materials": {
+            "Material.002": "#571573"
+        }
     }
 }
