@@ -103,17 +103,36 @@ if (cavityOn > 0.5) {
 }
 `;
 
-/** Gives a model material the cavity shading (once; the clones of a model share their materials). */
+/**
+ * A texture drawn over the material's base colour (Blender's decal set-up, which glTF cannot hold):
+ * where the texture is see-through the base colour (baseColorFactor) shows, and the surface stays
+ * solid. Replaces three's map_fragment (diffuseColor *= texture) for a material marked
+ * userData.textureOverBase. A fully opaque texture over a white base colour (the usual export)
+ * draws exactly as before.
+ */
+export const TEXTURE_OVER_BASE = /* glsl */ `
+#ifdef USE_MAP
+    vec4 sampledDiffuseColor = texture2D( map, vMapUv );
+    diffuseColor.rgb = mix( diffuseColor.rgb, sampledDiffuseColor.rgb, sampledDiffuseColor.a );
+#endif
+`;
+
+/**
+ * Gives a model material the cavity shading (once; the clones of a model share their materials),
+ * and, if userData.textureOverBase is set, its texture over its base colour (TEXTURE_OVER_BASE).
+ */
 export function patchCavity(material: Material): void {
     if (material.userData.cavity) return;
     material.userData.cavity = true;
+    const overBase = material.userData.textureOverBase === true;
     material.onBeforeCompile = (shader) => {
         Object.assign(shader.uniforms, cavityUniforms);
         shader.fragmentShader = shader.fragmentShader
             .replace('void main() {', CAVITY_DECLARATIONS + '\nvoid main() {')
             .replace('#include <opaque_fragment>', CAVITY_APPLY + '\n#include <opaque_fragment>');
+        if (overBase) shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', TEXTURE_OVER_BASE);
     };
-    material.customProgramCacheKey = () => 'fieryvoid-cavity';
+    material.customProgramCacheKey = () => (overBase ? 'fieryvoid-cavity-over-base' : 'fieryvoid-cavity');
     material.needsUpdate = true;
 }
 

@@ -5,9 +5,9 @@
  * and camera as it found them, or the real frame would draw wrong.
  */
 import { describe, expect, it } from 'vitest';
-import { BoxGeometry, Color, Group, HalfFloatType, Layers, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, Texture } from 'three';
+import { BoxGeometry, Color, Group, HalfFloatType, Layers, Mesh, MeshStandardMaterial, PerspectiveCamera, Scene, ShaderLib, Texture } from 'three';
 import type { WebGLRenderer } from 'three';
-import { CAVITY_FADE_END, CAVITY_FADE_START, CAVITY_LAYER, CAVITY_RADIUS, ModelCavity, cavityUniforms, patchCavity } from '../../source/public/client-ts/renderer/modelCavity';
+import { CAVITY_FADE_END, CAVITY_FADE_START, CAVITY_LAYER, CAVITY_RADIUS, ModelCavity, TEXTURE_OVER_BASE, cavityUniforms, patchCavity } from '../../source/public/client-ts/renderer/modelCavity';
 import { fitModel } from '../../source/public/client-ts/renderer/shipModels3D';
 
 const FRAGMENT = 'uniform float x;\nvoid main() {\n\tvec3 outgoingLight = vec3(1.0);\n\t#include <opaque_fragment>\n}';
@@ -64,6 +64,45 @@ describe('patchCavity', () => {
             expect(mesh.layers.test(cavity)).toBe(true);
             expect(mesh.layers.isEnabled(0)).toBe(true);
         }
+    });
+});
+
+describe('a texture over its base colour (the G\'Quan\'s decals)', () => {
+    const WITH_MAP = 'void main() {\n\t#include <map_fragment>\n\tvec3 outgoingLight = vec3(1.0);\n\t#include <opaque_fragment>\n}';
+    function compileWith(material: MeshStandardMaterial) {
+        const shader = { uniforms: {} as Record<string, unknown>, fragmentShader: WITH_MAP, vertexShader: '' };
+        material.onBeforeCompile(shader as never, null as never);
+        return shader.fragmentShader;
+    }
+
+    it('fitModel marks the .glb\'s opaque materials, not its blended or cut-out ones, once for all clones', () => {
+        const opaque = new MeshStandardMaterial();
+        const blend = new MeshStandardMaterial({ transparent: true });
+        const mask = new MeshStandardMaterial({ alphaTest: 0.5 });
+        const model = new Group();
+        for (const m of [opaque, blend, mask]) model.add(new Mesh(new BoxGeometry(1, 1, 1), m));
+        fitModel(model, 100);
+        expect([opaque, blend, mask].map((m) => m.userData.textureOverBase)).toEqual([true, false, false]);
+        expect(opaque.transparent).toBe(true); // still drawn in the transparent pass, after the board
+        fitModel(model.clone(true), 100); // a second ship: the shared materials keep their mark
+        expect(opaque.userData.textureOverBase).toBe(true);
+    });
+
+    it('draws the texture over the base colour, and keeps the surface solid', () => {
+        expect(TEXTURE_OVER_BASE).toContain('diffuseColor.rgb = mix( diffuseColor.rgb, sampledDiffuseColor.rgb, sampledDiffuseColor.a );');
+        expect(TEXTURE_OVER_BASE).not.toMatch(/diffuseColor\.a|diffuseColor \*=/);
+        const over = new MeshStandardMaterial();
+        over.userData.textureOverBase = true;
+        patchCavity(over);
+        const plain = new MeshStandardMaterial();
+        patchCavity(plain);
+        expect(compileWith(over)).toContain(TEXTURE_OVER_BASE);
+        expect(compileWith(over)).not.toContain('#include <map_fragment>');
+        expect(compileWith(plain)).toContain('#include <map_fragment>');
+        expect(compileWith(plain)).not.toContain(TEXTURE_OVER_BASE);
+        expect(over.customProgramCacheKey()).not.toBe(plain.customProgramCacheKey());
+        // three's own model shader has the chunk replaced (an upgrade that renames it must fail here)
+        expect(ShaderLib.standard.fragmentShader).toContain('#include <map_fragment>');
     });
 });
 

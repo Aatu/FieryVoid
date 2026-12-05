@@ -8,6 +8,7 @@ class Gquan extends BaseShip{
 		$this->faction = "Narn Regime";
         $this->phpclass = "Gquan";
         $this->imagePath = "img/ships/gquan.png";
+        $this->modelPath = "img/3d/narn/gquan.glb";
         $this->shipClass = "G'Quan Heavy Cruiser";
         $this->shipSizeClass = 3;
         $this->fighters = array("normal"=>12);

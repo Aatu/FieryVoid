@@ -129,6 +129,11 @@ export function fitModel(model: Object3D, imageWidth: number, modelScale = DEFAU
         // drawn in renderOrder, after the board.
         const material = (object as Mesh).material as Material | Material[] | undefined;
         for (const m of Array.isArray(material) ? material : material ? [material] : []) {
+            // a material the .glb marks opaque (alphaMode OPAQUE; not BLEND, which GLTFLoader makes
+            // transparent, nor MASK, which gets an alphaTest) stays solid in the transparent pass:
+            // its texture's see-through parts show its base colour (TEXTURE_OVER_BASE). Read before
+            // the first patch: the clones share the materials, which are transparent from then on.
+            if (!m.userData.cavity) m.userData.textureOverBase = !m.transparent && m.alphaTest === 0;
             m.transparent = true;
             patchCavity(m); // ridges brightened, grooves darkened
         }
