@@ -16,6 +16,8 @@
 //   (model frame, systemPositions.ts) and a white sphere marks it (selectSystems).
 // - The model panel (shipModelPanel.ts) sets the class's model, scale and height (img/3d/ships.json,
 //   shipModelCatalog.ts) and the model's material colours (materialColours.ts), and saves them.
+import { SkyDome } from '../renderer/terrain/SkyDome';
+import { mapBackgroundUrl } from '../renderer/backgroundTint';
 import {
     Box3, BufferGeometry, Float32BufferAttribute, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial,
     Object3D, PerspectiveCamera, Plane, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, TextureLoader,
@@ -39,6 +41,8 @@ export const START_ZOOM = 0.25;
 const GRID_RINGS = 4;
 const HEX_SIZE = 50;
 const GRID_OPACITY = 0.12;
+/** The sky's twinkle: at most this long between frames. */
+const SKY_FRAME_MS = 33;
 
 /** What the editor reads of a ship from the lobby's ship data. */
 export interface EditorShip {
@@ -175,6 +179,10 @@ export class ShipEditorView {
     private zoomTarget = START_ZOOM;
     private dirty = true;
     private drag: { button: number; x: number; y: number; grab: Vector2 | null } | null = null;
+    /** The game's 3D sky (SkyDome.ts) behind the ship: the background picture as a dome, and stars. */
+    private readonly sky = new SkyDome(1, () => this.requestRender());
+    private readonly started = performance.now();
+    private lastSky = 0;
 
     /** leftInset: screen pixels the menu covers on the left; the ship starts centred in the rest. */
     constructor(private readonly container: HTMLElement, leftInset = 0) {
@@ -238,6 +246,8 @@ export class ShipEditorView {
             this.rig.setZoom(zoomGlide(this.rig.zoom, this.zoomTarget).zoom);
             this.dirty = true;
         }
+        // the stars twinkle: a frame every SKY_FRAME_MS even when nothing else moves (one ship: cheap)
+        if (performance.now() - this.lastSky >= SKY_FRAME_MS) this.dirty = true;
         if (!this.dirty || !this.models) return;
         this.dirty = false;
         const { clientWidth: width, clientHeight: height } = this.container;
@@ -254,7 +264,15 @@ export class ShipEditorView {
         const autoUpdate = this.scene.matrixWorldAutoUpdate;
         this.scene.matrixWorldAutoUpdate = false;
         this.models.renderCavity(this.renderer, this.scene, this.rig.camera);
+        // the sky first (it clears the canvas), the board and ship over it
+        this.sky.setPicture(mapBackgroundUrl());
+        this.sky.render(this.renderer, this.rig.camera, height || 1, (performance.now() - this.started) / 1000);
+        this.lastSky = performance.now();
+        const autoClear = this.renderer.autoClear;
+        this.renderer.autoClear = false;
+        this.renderer.clearDepth();
         this.renderer.render(this.scene, this.rig.camera);
+        this.renderer.autoClear = autoClear;
         this.scene.matrixWorldAutoUpdate = autoUpdate;
     }
 
