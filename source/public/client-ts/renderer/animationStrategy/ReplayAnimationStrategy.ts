@@ -236,8 +236,11 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         this.firingPhaseStartTime = time;
         time = settle(animateWeaponPreFire.call(this, time, logAnimation));
         time = settle(animateWeaponFire.call(this, time, logAnimation));
+        const fireEnd = time;
         time = settle(animateVortexLifecycle.call(this, time));
-        time = settle(animateShipDestruction.call(this, time, logAnimation));
+        // PHASE: the ships blow up while the last shots are still flying, DESTRUCTION_LEAD before the fire ends
+        const destroyAt = this.type === ReplayAnimationStrategy.type.PHASE ? Math.max(this.firingPhaseStartTime, fireEnd - DESTRUCTION_LEAD) : time;
+        time = Math.max(time, settle(animateShipDestruction.call(this, destroyAt, logAnimation)));
         time += 100;
 
         this.endTime = time;
@@ -899,6 +902,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
 
     // Gap between successive victims within one volley.
     let VOLLEY_STAGGER = 400;
+    /** The simultaneous (PHASE) replay: destroyed ships start blowing up this long (ms) before the weapon fire ends. */
+    const DESTRUCTION_LEAD = 2000;
 
     /* Multi-target volleys.
      *
