@@ -125,16 +125,42 @@ check('ship: no spin, no spin key', !isset(json_decode(file_get_contents($catalo
 $ship(array_merge($good, array('spin' => array('node' => 'Ring', 'axis' => 'y', 'rpm' => 2))));
 $ship(array('phpclass' => 'Gquan', 'model' => null));
 check('ship: no model takes the spin away', !isset(json_decode(file_get_contents($catalog), true)['Gquan']));
-file_put_contents($catalog, json_encode(array('Primus' => array('model' => 'p.glb'), 'Gquan' => array('model' => 'old.glb', 'scale' => 9, 'materials' => array('x' => '#000000'), 'systems' => array('a' => 1)))));
+file_put_contents($catalog, json_encode(array('Primus' => array('model' => 'p.glb'), 'Gquan' => array('model' => 'old.glb', 'scale' => 9, 'materials' => array('x' => '#000000'), 'notes' => 'kept'))));
 $ship(array('phpclass' => 'Altarian', 'model' => 'img/3d/narn/gquan.glb', 'scale' => 1, 'height' => 25));
 $ship($good);
 $saved = json_decode(file_get_contents($catalog), true);
 check('ship: other classes kept, sorted by class', array_keys($saved) === array('Altarian', 'Gquan', 'Primus') && $saved['Primus'] === array('model' => 'p.glb'));
-check('ship: the rest of the entry kept; colours replaced', $saved['Gquan'] === array('model' => 'img/3d/narn/gquan.glb', 'scale' => 1.5, 'systems' => array('a' => 1), 'height' => 30));
+check('ship: the rest of the entry kept; colours replaced', $saved['Gquan'] === array('model' => 'img/3d/narn/gquan.glb', 'scale' => 1.5, 'notes' => 'kept', 'height' => 30));
 $ship(array_merge($good, array('materials' => array('x' => '#000000'))));
 list($status, $body) = $ship(array('phpclass' => 'Gquan', 'model' => null));
 $saved = json_decode(file_get_contents($catalog), true);
-check('ship: no model takes model, scale, height, colours and spin away, keeps the rest', $status === 200 && $saved['Gquan'] === array('systems' => array('a' => 1)));
+check('ship: no model takes model, scale, height, colours and spin away, keeps the rest', $status === 200 && $saved['Gquan'] === array('notes' => 'kept'));
+// system positions: by id, in id order; ids 0, 1 stay a map; not sent keeps them; none, no key
+foreach (array(
+    'not a map' => 'systems',
+    'a bad id' => array('a b' => array(1, 2, 3)),
+    'two numbers' => array('5' => array(1, 2)),
+    'a map for a position' => array('5' => array('x' => 1, 'y' => 2, 'z' => 3)),
+    'a text coordinate' => array('5' => array(1, '2', 3)),
+    'NaN' => array('5' => array(1, NAN, 3)),
+    'too far' => array('5' => array(1, 2, 100001)),
+) as $what => $systems) {
+    check('ship: refuses systems: ' . $what, $ship(array_merge($good, array('systems' => $systems)))[0] === 400);
+}
+check('ship: refuses over 500 systems', $ship(array_merge($good, array('systems' => array_fill(0, 501, array(0, 0, 0)))))[0] === 400);
+$ship(array_merge($good, array('systems' => array('12' => array(1.5, -2, 30), '0' => array(0, 0, 0), '3' => array(4, 5, 6)))));
+$written = file_get_contents($catalog);
+check('ship: writes the systems by id, in id order', json_decode($written, true)['Gquan']['systems'] === array(0 => array(0, 0, 0), 3 => array(4, 5, 6), 12 => array(1.5, -2, 30))
+    && strpos($written, '"0": [') !== false && array_keys((array)json_decode($written)->Gquan->systems) === array(0, 3, 12));
+$ship($good);
+check('ship: systems not sent are kept', isset(json_decode(file_get_contents($catalog), true)['Gquan']['systems'][12]));
+$ship(array('phpclass' => 'Primus', 'model' => 'img/3d/narn/gquan.glb', 'scale' => 1, 'height' => 25, 'systems' => array('1' => array(1, 1, 1))));
+check('ship: another class\'s ids 0, 1 stay a map', strpos(file_get_contents($catalog), '"0": [') !== false);
+$ship(array_merge($good, array('systems' => array())));
+check('ship: no systems, no systems key', !isset(json_decode(file_get_contents($catalog), true)['Gquan']['systems']));
+$ship(array_merge($good, array('systems' => array('3' => array(4, 5, 6)))));
+$ship(array('phpclass' => 'Gquan', 'model' => null));
+check('ship: no model takes the systems away', !isset(json_decode(file_get_contents($catalog), true)['Gquan']['systems']));
 $ship(array('phpclass' => 'Altarian', 'model' => null));
 $saved = json_decode(file_get_contents($catalog), true);
 check('ship: an entry left empty goes', !isset($saved['Altarian']));

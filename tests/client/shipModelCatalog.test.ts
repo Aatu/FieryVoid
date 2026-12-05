@@ -6,7 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Object3D, Scene } from 'three';
 import {
-    CATALOG_PATH, DEFAULT_MODEL_HEIGHT, DEFAULT_MODEL_SCALE, MAX_SPIN_RPM, ShipModelCatalog, parseCatalog, parseSpin, shipModelCatalog, type ShipModelEntry
+    CATALOG_PATH, DEFAULT_MODEL_HEIGHT, DEFAULT_MODEL_SCALE, MAX_SPIN_RPM, ShipModelCatalog, parseCatalog, parseSpin, parseSystems, shipModelCatalog, type ShipModelEntry
 } from '../../source/public/client-ts/renderer/shipModelCatalog';
 import { ShipModels3D, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
 import { DEFAULT_SPIN_AXIS, DEFAULT_SPIN_RPM, editShipModel, modelOptions, postShip, spinParts } from '../../source/public/client-ts/editor/shipModelPanel';
@@ -16,14 +16,14 @@ const settle = () => new Promise((r) => setTimeout(r, 0));
 describe('ShipModelCatalog', () => {
     it('reads entries with a model; a bad scale or height falls back to the default; the rest is kept', () => {
         expect(parseCatalog({
-            Gquan: { model: 'img/3d/narn/gquan.glb', scale: 1.2, height: 30, systems: { a: 1 } },
+            Gquan: { model: 'img/3d/narn/gquan.glb', scale: 1.2, height: 30, notes: 'kept' },
             Bad: { model: 'b.glb', scale: -1, height: 'x' },
             Zero: { model: 'z.glb', scale: 0 },
             NoModel: { scale: 2 },
             Empty: { model: '' },
             Junk: 5
         })).toEqual({
-            Gquan: { model: 'img/3d/narn/gquan.glb', scale: 1.2, height: 30, systems: { a: 1 } },
+            Gquan: { model: 'img/3d/narn/gquan.glb', scale: 1.2, height: 30, notes: 'kept' },
             Bad: { model: 'b.glb' },
             Zero: { model: 'z.glb' }
         });
@@ -47,6 +47,13 @@ describe('ShipModelCatalog', () => {
         });
         expect(parseSpin({ node: 'Ring', axis: 'z', rpm: MAX_SPIN_RPM })).toEqual({ node: 'Ring', axis: 'z', rpm: MAX_SPIN_RPM });
         expect(parseSpin(null)).toBeNull();
+        // system positions: [x, y, z] of numbers, by id; none left, no key
+        expect(parseCatalog({
+            A: { model: 'a.glb', systems: { 12: [1.5, -2, 30], 3: [1, 2], x: [1, '2', 3], y: 'z', z: [1, 2, Infinity] } },
+            B: { model: 'b.glb', systems: { 3: [1, 2, 3, 4] } },
+            C: { model: 'c.glb', systems: 'none' }
+        })).toEqual({ A: { model: 'a.glb', systems: { 12: [1.5, -2, 30] } }, B: { model: 'b.glb' }, C: { model: 'c.glb' } });
+        expect(parseSystems([[1, 2, 3]])).toEqual({ 0: [1, 2, 3] });
         expect(parseCatalog(null)).toEqual({});
         expect(parseCatalog([{ model: 'a.glb' }])).toEqual({});
     });
@@ -185,7 +192,7 @@ describe('the editor\'s model panel', () => {
             <select id="seSpinNode"></select><select id="seSpinAxis"><option value="x"></option><option value="y"></option><option value="z"></option></select><input id="seSpinRpm">
             <button id="seSave"></button><div id="seSaveStatus"></div></aside>`;
         const catalog = new ShipModelCatalog();
-        catalog.setAll({ Gquan: { model: 'img/3d/narn/gquan.glb', scale: 1, height: 25, materials: { 'Material.001': '#000000' }, systems: { a: 1 } } });
+        catalog.setAll({ Gquan: { model: 'img/3d/narn/gquan.glb', scale: 1, height: 25, materials: { 'Material.001': '#000000' }, notes: 'kept' } });
         const calls: unknown[] = [];
         let renders = 0, changes = 0;
         let shipAnswer = { ok: true, message: 'Saved to img/3d/ships.json' };
@@ -231,7 +238,7 @@ describe('the editor\'s model panel', () => {
         const p = page();
         p.panel.setShip('Gquan');
         p.type('seModelScale', '1.5');
-        expect(p.catalog.entry('Gquan')).toEqual({ model: 'img/3d/narn/gquan.glb', scale: 1.5, height: 25, materials: { 'Material.001': '#000000' }, systems: { a: 1 } });
+        expect(p.catalog.entry('Gquan')).toEqual({ model: 'img/3d/narn/gquan.glb', scale: 1.5, height: 25, materials: { 'Material.001': '#000000' }, notes: 'kept' });
         expect([p.renders(), p.changes(), p.$('seSaveStatus').textContent]).toEqual([1, 1, 'Not saved']);
         for (const half of ['', '-', '0', '-2']) p.type('seModelScale', half);
         p.type('seModelScale', '1.5'); // a valid scale again: only the height is half typed
@@ -242,7 +249,7 @@ describe('the editor\'s model panel', () => {
         expect(p.catalog.entry('Gquan')).toMatchObject({ scale: 2, height: -10 });
         // another model: its colours start from the .glb's; the rest stays
         p.type('seModelPath', 'img/3d/centauri/primus.glb');
-        expect(p.catalog.entry('Gquan')).toEqual({ model: 'img/3d/centauri/primus.glb', scale: 2, height: -10, systems: { a: 1 } });
+        expect(p.catalog.entry('Gquan')).toEqual({ model: 'img/3d/centauri/primus.glb', scale: 2, height: -10, notes: 'kept' });
         p.type('seModelPath', '');
         expect(p.catalog.entry('Gquan')).toBeNull();
         expect(p.$<HTMLInputElement>('seModelScale').disabled).toBe(true);
@@ -308,10 +315,19 @@ describe('the editor\'s model panel', () => {
         expect(p.catalog.entry('Gquan')!.materials).toEqual({ 'Material.003': '#8a1a1a' });
         expect(p.$('seSaveStatus').textContent).toBe('Not saved');
         p.panel.setColours({});
-        expect(p.catalog.entry('Gquan')).toEqual({ model: 'img/3d/narn/gquan.glb', scale: 1, height: 25, systems: { a: 1 } });
+        expect(p.catalog.entry('Gquan')).toEqual({ model: 'img/3d/narn/gquan.glb', scale: 1, height: 25, notes: 'kept' });
         p.panel.setShip('Altarian'); // no model, no entry: nothing to colour
         p.panel.setColours({ a: '#000000' });
         expect(p.catalog.entry('Altarian')).toBeNull();
+    });
+
+    it('a change elsewhere in the entry (system positions) shows as not saved, for a shown ship only', () => {
+        const p = page();
+        p.panel.changed();
+        expect(p.$('seSaveStatus').textContent).toBe('');
+        p.panel.setShip('Gquan');
+        p.panel.changed();
+        expect(p.$('seSaveStatus').textContent).toBe('Not saved');
     });
 
     it('Save sends the changed entry, colours and all, once', async () => {
@@ -320,7 +336,7 @@ describe('the editor\'s model panel', () => {
         p.type('seModelHeight', '30');
         p.panel.setColours({ 'Material.003': '#8a1a1a' });
         await p.panel.save();
-        const entry: ShipModelEntry = { model: 'img/3d/narn/gquan.glb', scale: 1, height: 30, materials: { 'Material.003': '#8a1a1a' }, systems: { a: 1 } };
+        const entry: ShipModelEntry = { model: 'img/3d/narn/gquan.glb', scale: 1, height: 30, materials: { 'Material.003': '#8a1a1a' }, notes: 'kept' };
         expect(p.calls).toEqual([['ship', 'Gquan', entry]]);
         expect(p.$('seSaveStatus').textContent).toBe('Saved to img/3d/ships.json');
         // saved: the next Save does not send it again
@@ -366,14 +382,14 @@ describe('postShip', () => {
         expect(await postShip('Gquan', entry)).toEqual({ ok: true, message: 'Saved to img/3d/ships.json' });
         expect(sent[0]![0]).toBe('shipEditorSave.php');
         expect(sent[0]![1].method).toBe('POST');
-        expect(JSON.parse(sent[0]![1].body as string)).toEqual({ phpclass: 'Gquan', ...entry, spin: null });
+        expect(JSON.parse(sent[0]![1].body as string)).toEqual({ phpclass: 'Gquan', ...entry, spin: null, systems: {} });
         // a spin goes with it
-        const spinning = { ...entry, spin: { node: 'Ring', axis: 'z' as const, rpm: -2 } };
+        const spinning = { ...entry, spin: { node: 'Ring', axis: 'z' as const, rpm: -2 }, systems: { '12': [1, 2, 3] as [number, number, number] } };
         await postShip('Gquan', spinning);
         expect(JSON.parse(sent.pop()![1].body as string)).toEqual({ phpclass: 'Gquan', ...spinning });
         // no model: the model goes, with its colours
         await postShip('Gquan', null);
-        expect(JSON.parse(sent[1]![1].body as string)).toEqual({ phpclass: 'Gquan', model: null, materials: {}, spin: null });
+        expect(JSON.parse(sent[1]![1].body as string)).toEqual({ phpclass: 'Gquan', model: null, materials: {}, spin: null, systems: {} });
         reply(403, { error: 'Saving works on a local server only.' });
         expect(await postShip('Gquan', entry)).toEqual({ ok: false, message: 'Saving works on a local server only.' });
         vi.stubGlobal('fetch', async () => { throw new Error('offline'); });

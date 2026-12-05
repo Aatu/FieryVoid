@@ -1,7 +1,7 @@
 <?php
 /**
  * Ship editor (shipEditor.php): saving what the game's client reads about the 3D models (the server
- * itself uses none of it): a ship class's model, scale, height, material colours and spinning part, its entry in
+ * itself uses none of it): a ship class's model, scale, height, material colours, spinning part and system positions, its entry in
  * img/3d/ships.json (client-ts/renderer/shipModelCatalog.ts). The editor saves through shipEditorSave.php.
  *
  * This writes into the public folder, so it is for a local server only:
@@ -21,6 +21,9 @@ class ShipEditorSaving
     const MAX_NAME = 128;
     /** As MAX_SPIN_RPM in client-ts/renderer/shipModelCatalog.ts. */
     const MAX_SPIN_RPM = 60;
+    const MAX_SYSTEMS = 500;
+    /** Farthest a system may sit from the model's origin, in model units. */
+    const MAX_SYSTEM_COORDINATE = 100000;
     const CATALOG = 'img/3d/ships.json';
     const MODEL_PATH = '#^img/3d/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.glb$#';
 
@@ -43,9 +46,10 @@ class ShipEditorSaving
 
     /**
      * Saves a class's entry in img/3d/ships.json: $input = { phpclass, model: "img/3d/...glb" or null,
-     * scale, height, materials: { name: "#rrggbb" } }. A null model takes the class's model away (its
-     * image is drawn) with its scale, height and colours; what else the entry holds (system positions,
-     * later) is kept. Returns array(httpStatus, replyArray).
+     * scale, height, materials: { name: "#rrggbb" }, spin, systems: { systemId: [x, y, z] } }. systems
+     * not sent keeps the entry's. A null model takes the class's model away (its image is drawn) with
+     * its scale, height, colours, spin and system positions (which are in the model's frame); what
+     * else the entry holds is kept. Returns array(httpStatus, replyArray).
      */
     public static function saveShip($publicDir, $input)
     {
@@ -71,6 +75,11 @@ class ShipEditorSaving
             if ($error) return array(400, array('error' => $error));
             list($error, $spin) = self::spin(isset($input['spin']) ? $input['spin'] : null);
             if ($error) return array(400, array('error' => $error));
+            $systemsSent = array_key_exists('systems', $input);
+            if ($systemsSent) {
+                list($error, $systems) = self::systems($input['systems']);
+                if ($error) return array(400, array('error' => $error));
+            }
         }
 
         $file = $publicDir . '/' . self::CATALOG;
@@ -81,7 +90,7 @@ class ShipEditorSaving
         }
         $entry = isset($catalog[$phpclass]) && is_array($catalog[$phpclass]) ? $catalog[$phpclass] : array();
         if ($model === null) {
-            unset($entry['model'], $entry['scale'], $entry['height'], $entry['materials'], $entry['spin']);
+            unset($entry['model'], $entry['scale'], $entry['height'], $entry['materials'], $entry['spin'], $entry['systems']);
         } else {
             $entry['model'] = $model;
             $entry['scale'] = $scale;
@@ -90,10 +99,18 @@ class ShipEditorSaving
             else unset($entry['materials']);
             if ($spin) $entry['spin'] = $spin;
             else unset($entry['spin']);
+            if ($systemsSent) {
+                if ($systems) $entry['systems'] = $systems;
+                else unset($entry['systems']);
+            }
         }
         if ($entry) $catalog[$phpclass] = $entry;
         else unset($catalog[$phpclass]);
         ksort($catalog);
+        // ids 0, 1, 2... would otherwise be written as a list
+        foreach ($catalog as $class => $kept) {
+            if (is_array($kept) && isset($kept['systems']) && is_array($kept['systems'])) $catalog[$class]['systems'] = (object)$kept['systems'];
+        }
 
         if (!self::write($file, (object)$catalog)) return array(500, array('error' => 'Could not write ' . self::CATALOG . '.'));
         return array(200, array('file' => self::CATALOG, 'entry' => $entry ? $entry : null));
@@ -116,6 +133,32 @@ class ShipEditorSaving
             return array('Spin rpm must be a number from -' . self::MAX_SPIN_RPM . ' to ' . self::MAX_SPIN_RPM . '.', null);
         }
         return array(null, array('node' => $node, 'axis' => $axis, 'rpm' => $rpm));
+    }
+
+    /**
+     * Checks system positions { systemId: [x, y, z] } (model frame): array(error or null, the positions
+     * keyed by id as text, in id order). null is none.
+     */
+    private static function systems($given)
+    {
+        if ($given === null) return array(null, array());
+        if (!is_array($given) || count($given) > self::MAX_SYSTEMS) {
+            return array('Systems must be a list of at most ' . self::MAX_SYSTEMS . ' positions.', null);
+        }
+        $systems = array();
+        foreach ($given as $id => $at) {
+            $id = (string)$id;
+            if (!preg_match('/^[A-Za-z0-9_-]{1,64}$/', $id)) return array('Bad system id.', null);
+            if (!is_array($at) || array_keys($at) !== array(0, 1, 2)) return array('System ' . $id . ': position must be [x, y, z].', null);
+            foreach ($at as $value) {
+                if ((!is_int($value) && !is_float($value)) || !is_finite($value) || abs($value) > self::MAX_SYSTEM_COORDINATE) {
+                    return array('System ' . $id . ': x, y and z must be numbers from -' . self::MAX_SYSTEM_COORDINATE . ' to ' . self::MAX_SYSTEM_COORDINATE . '.', null);
+                }
+            }
+            $systems[$id] = $at;
+        }
+        uksort($systems, 'strnatcmp');
+        return array(null, $systems);
     }
 
     /** Checks colours { name: "#rrggbb" }: array(error or null, the colours lower case, sorted by name). */

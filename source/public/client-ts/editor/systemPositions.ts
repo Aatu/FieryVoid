@@ -7,8 +7,11 @@
 // placed in Blender can be typed in as it is, and a change of modelScale or of the fit to the
 // image does not move the points.
 //
-// Kept in memory for now (lost on reload); saving them is the next step.
+// Kept in the class's img/3d/ships.json entry ("systems": { id: [x, y, z] }, shipModelCatalog.ts) and
+// saved with the model panel's Save. A system is kept once its position is set (typed, or "To model
+// centre"); one only looked at starts at the model's centre and is not kept.
 import { Box3, Mesh, MeshBasicMaterial, Object3D, SphereGeometry, Vector3 } from 'three';
+import type { ShipModelCatalog, SystemPositionsEntry } from '../renderer/shipModelCatalog';
 
 export interface Position { x: number; y: number; z: number }
 
@@ -42,34 +45,59 @@ export function modelCentre(box: Box3): Position {
     return { x: centre.x, y: centre.y, z: centre.z };
 }
 
-/** The positions set so far, by systemKey. */
-export class SystemPositions {
-    private readonly positions = new Map<string, Position>();
+/** Kept to a thousandth of a model unit (finer than the panel's inputs show). */
+const roundTo = (value: number) => Math.round(value * 1000) / 1000;
 
-    get(key: string): Position | undefined {
-        const position = this.positions.get(key);
-        return position && { ...position };
-    }
+/** Where positions are kept: by class, { id: [x, y, z] }. */
+export interface PositionStore {
+    read(phpclass: string): SystemPositionsEntry;
+    write(phpclass: string, systems: SystemPositionsEntry): void;
+}
 
-    /** The system's position, or (stored as its start) the model's centre. */
-    getOrStart(key: string, box: Box3 | null): Position {
-        let position = this.positions.get(key);
-        if (!position) {
-            position = box ? modelCentre(box) : { x: 0, y: 0, z: 0 };
-            this.positions.set(key, position);
+/** In memory only (tests, a page without the catalog). */
+export function memoryStore(): PositionStore {
+    const byClass = new Map<string, SystemPositionsEntry>();
+    return {
+        read: (phpclass) => structuredClone(byClass.get(phpclass) ?? {}),
+        write: (phpclass, systems) => { byClass.set(phpclass, structuredClone(systems)); }
+    };
+}
+
+/**
+ * In the class's ships.json entry (its "systems"), as the model panel's Save writes it: a class
+ * with no entry (no model) keeps none. onChange: something was written.
+ */
+export function catalogStore(catalog: Pick<ShipModelCatalog, 'entry' | 'set'>, onChange?: () => void): PositionStore {
+    return {
+        read: (phpclass) => catalog.entry(phpclass)?.systems ?? {},
+        write: (phpclass, systems) => {
+            const entry = catalog.entry(phpclass);
+            if (!entry) return;
+            entry.systems = systems;
+            catalog.set(phpclass, entry);
+            onChange?.();
         }
-        return { ...position };
+    };
+}
+
+/** The ships' system positions, by class and system id. */
+export class SystemPositions {
+    constructor(private readonly store: PositionStore = memoryStore()) { }
+
+    get(phpclass: string, id: number | string): Position | undefined {
+        const at = this.store.read(phpclass)[String(id)];
+        return at && { x: at[0], y: at[1], z: at[2] };
     }
 
-    set(key: string, position: Position): void {
-        this.positions.set(key, { ...position });
+    /** The system's position, or (not kept until set) the model's centre. */
+    getOrCentre(phpclass: string, id: number | string, box: Box3 | null): Position {
+        return this.get(phpclass, id) ?? (box ? modelCentre(box) : { x: 0, y: 0, z: 0 });
     }
 
-    /** Every position set, for showing or saving: { key: [x, y, z] }. */
-    toJSON(): Record<string, [number, number, number]> {
-        const out: Record<string, [number, number, number]> = {};
-        for (const [key, p] of this.positions) out[key] = [p.x, p.y, p.z];
-        return out;
+    set(phpclass: string, id: number | string, position: Position): void {
+        const systems = this.store.read(phpclass);
+        systems[String(id)] = [roundTo(position.x), roundTo(position.y), roundTo(position.z)];
+        this.store.write(phpclass, systems);
     }
 }
 

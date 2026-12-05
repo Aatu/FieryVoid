@@ -31,7 +31,7 @@ import { assignDrawOrder } from '../renderer/drawOrder';
 import { editColours } from './materialColours';
 import { editShipModel } from './shipModelPanel';
 import { shipModelCatalog } from '../renderer/shipModelCatalog';
-import { SystemMarker, SystemPositions, systemKey, systemLabel, type PickedSystem, type Position } from './systemPositions';
+import { SystemMarker, SystemPositions, catalogStore, systemKey, systemLabel, type PickedSystem, type Position } from './systemPositions';
 import { FACTION_GROUP_ORDER, createGamelobby, factionPickerEntry, type FactionGroupName, type FactionPickerEntry } from '../gamelobby';
 
 /** As the game's 3D view: the board's z pressed to this (webglScene BOARD_Z_SCALE_3D). */
@@ -398,7 +398,8 @@ export async function startShipEditor(): Promise<void> {
     const page = window as unknown as SelectionPage & { gamedata?: LobbyShipWindowHost; shipWindowManagerReact?: { closeAll(): void; update(): void } };
     let faction = '';
     let ships: EditorShip[] = [];
-    const systems = selectSystems(view, page);
+    // positions go into the class's entry: the model panel's Save writes them
+    const systems = selectSystems(view, page, new SystemPositions(catalogStore(shipModelCatalog, () => modelPanel.changed())));
     const editorPage = window as unknown as { editorCanSave?: boolean; editorModels?: string[] };
     const catalogLoad = shipModelCatalog.load();
     const colours = editColours(view, (materials) => modelPanel.setColours(materials));
@@ -528,7 +529,7 @@ export function selectSystems(view: Pick<ShipEditorView, 'setMarker' | 'modelBox
     let isOpen = false;
     const inputs = (['x', 'y', 'z'] as const).map((axis) => document.getElementById('seSystem' + axis.toUpperCase()) as HTMLInputElement | null);
     let ship: EditorShip | null = null;
-    let selected: { key: string; system: PickedSystem } | null = null;
+    let selected: { key: string; phpclass: string; system: PickedSystem } | null = null;
     let relayWrapped = false;
     let hovered: { system: PickedSystem; element: Element } | null = null;
 
@@ -544,9 +545,9 @@ export function selectSystems(view: Pick<ShipEditorView, 'setMarker' | 'modelBox
     const select = (system: PickedSystem) => {
         if (!ship || !isOpen) return;
         const key = systemKey(ship.phpclass, system);
-        selected = { key, system };
+        selected = { key, phpclass: ship.phpclass, system };
         if (label) label.textContent = systemLabel(system);
-        show(positions.getOrStart(key, view.modelBox()));
+        show(positions.getOrCentre(ship.phpclass, system.id, view.modelBox()));
         refreshWindow();
     };
 
@@ -579,15 +580,15 @@ export function selectSystems(view: Pick<ShipEditorView, 'setMarker' | 'modelBox
         const [x, y, z] = inputs.map((i) => parseFloat(i?.value ?? ''));
         if (![x, y, z].every((n) => Number.isFinite(n))) return;
         const position = { x: x!, y: y!, z: z! };
-        positions.set(selected.key, position);
+        positions.set(selected.phpclass, selected.system.id, position);
         view.setMarker(position);
     }));
     document.getElementById('seSystemCentre')?.addEventListener('click', () => {
         const box = view.modelBox();
         if (!selected || !box) return;
         const centre = box.getCenter(new Vector3());
-        positions.set(selected.key, { x: centre.x, y: centre.y, z: centre.z });
-        show(positions.get(selected.key)!);
+        positions.set(selected.phpclass, selected.system.id, { x: centre.x, y: centre.y, z: centre.z });
+        show(positions.get(selected.phpclass, selected.system.id)!);
     });
 
     /** Back to the ship alone: nothing selected, the panel and the ship window closed. */
@@ -613,7 +614,7 @@ export function selectSystems(view: Pick<ShipEditorView, 'setMarker' | 'modelBox
         open(): void {
             if (!ship) return;
             isOpen = true;
-            show(selected ? positions.get(selected.key) ?? null : null);
+            show(selected ? positions.getOrCentre(selected.phpclass, selected.system.id, view.modelBox()) : null);
         },
         close,
         isOpen: () => isOpen,

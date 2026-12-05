@@ -13,8 +13,9 @@
 //   in the .glb, "axis": "x" | "y" | "z", the object's own axis as in Blender, "rpm": turns a minute,
 //   negative the other way }. The object turns round its origin, so that goes on the axis in Blender.
 //   Default none.
-// An entry may hold more later (the systems' positions on the model); what this file does not know
-// it keeps. One entry per class: a variant sharing a model has an entry of its own.
+// - systems: where the ship's systems sit on the model, by system id: { "12": [x, y, z] }, in the
+//   model's own frame (Blender's, Z up). Set in the ship editor (editor/systemPositions.ts). Default none.
+// What this file does not know an entry keeps. One entry per class: a variant sharing a model has an entry of its own.
 //
 // The page loads the file once (shipModelCatalog); the ship editor changes it there and saves it
 // (shipEditorSave.php).
@@ -28,7 +29,11 @@ import { parseColours } from './modelColours';
 
 export type SpinAxis = 'x' | 'y' | 'z';
 export interface SpinSettings { node: string; axis: SpinAxis; rpm: number }
-export interface ShipModelEntry { model: string; scale?: number; height?: number; materials?: Record<string, string>; spin?: SpinSettings; [more: string]: unknown }
+export type SystemPositionsEntry = Record<string, [number, number, number]>;
+export interface ShipModelEntry {
+    model: string; scale?: number; height?: number; materials?: Record<string, string>; spin?: SpinSettings;
+    systems?: SystemPositionsEntry; [more: string]: unknown
+}
 export interface ModelSettings { path: string; scale: number; height: number; materials: Record<string, string>; spin: SpinSettings | null }
 
 /** Most turns a minute a spin may have (either way). */
@@ -42,6 +47,16 @@ export function parseSpin(given: unknown): SpinSettings | null {
     if (axis !== 'x' && axis !== 'y' && axis !== 'z') return null;
     if (!finite(rpm) || Math.abs(rpm) > MAX_SPIN_RPM) return null;
     return { node, axis, rpm };
+}
+
+/** The well-formed positions ([x, y, z] of finite numbers), by id. */
+export function parseSystems(given: unknown): SystemPositionsEntry {
+    const systems: SystemPositionsEntry = {};
+    if (!given || typeof given !== 'object') return systems;
+    for (const [id, at] of Object.entries(given as Record<string, unknown>)) {
+        if (Array.isArray(at) && at.length === 3 && at.every(finite)) systems[id] = [at[0]!, at[1]!, at[2]!];
+    }
+    return systems;
 }
 
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
@@ -65,6 +80,11 @@ export function parseCatalog(json: unknown): Record<string, ShipModelEntry> {
             const spin = parseSpin(entry.spin);
             if (spin) entry.spin = spin;
             else delete entry.spin;
+        }
+        if (entry.systems !== undefined) {
+            const systems = parseSystems(entry.systems);
+            if (Object.keys(systems).length) entry.systems = systems;
+            else delete entry.systems;
         }
         entries[phpclass] = entry as ShipModelEntry;
     }

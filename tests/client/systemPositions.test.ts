@@ -7,12 +7,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { Box3, BoxGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Vector3 } from 'three';
 import {
-    MARKER_HIDDEN_OPACITY, MARKER_SIZE, SystemMarker, SystemPositions, modelCentre, systemKey, systemLabel
+    MARKER_HIDDEN_OPACITY, MARKER_SIZE, SystemMarker, SystemPositions, catalogStore, modelCentre, systemKey, systemLabel
 } from '../../source/public/client-ts/editor/systemPositions';
 import { selectSystems } from '../../source/public/client-ts/editor/shipEditor';
 import { ShipModels3D, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
 import { Scene } from 'three';
-import { shipModelCatalog } from '../../source/public/client-ts/renderer/shipModelCatalog';
+import { ShipModelCatalog, shipModelCatalog } from '../../source/public/client-ts/renderer/shipModelCatalog';
 
 const box = new Box3(new Vector3(-18, 31, -8), new Vector3(18, 112, 8)); // the Primus .glb's extent
 
@@ -24,21 +24,38 @@ describe('systemPositions', () => {
         expect(systemKey('Primus', { id: 5 })).toBe('Primus#5');
     });
 
-    it('starts a system at the model\'s centre, then keeps what is set', () => {
+    it('starts a system at the model\'s centre without keeping it, then keeps what is set, by class and id', () => {
         const positions = new SystemPositions();
         expect(modelCentre(box)).toEqual({ x: 0, y: 71.5, z: 0 });
-        expect(positions.getOrStart('Primus#5', box)).toEqual({ x: 0, y: 71.5, z: 0 });
-        positions.set('Primus#5', { x: 8, y: 100, z: 3 });
-        expect(positions.getOrStart('Primus#5', box)).toEqual({ x: 8, y: 100, z: 3 });
-        expect(positions.getOrStart('Primus#6', null)).toEqual({ x: 0, y: 0, z: 0 });
-        expect(positions.toJSON()).toEqual({ 'Primus#5': [8, 100, 3], 'Primus#6': [0, 0, 0] });
+        expect(positions.getOrCentre('Primus', 5, box)).toEqual({ x: 0, y: 71.5, z: 0 });
+        expect(positions.get('Primus', 5)).toBeUndefined();
+        positions.set('Primus', 5, { x: 8, y: 100, z: 3 });
+        expect(positions.getOrCentre('Primus', 5, box)).toEqual({ x: 8, y: 100, z: 3 });
+        expect(positions.get('Primus', '5')).toEqual({ x: 8, y: 100, z: 3 });
+        expect(positions.get('Altarian', 5)).toBeUndefined();
+        expect(positions.getOrCentre('Primus', 6, null)).toEqual({ x: 0, y: 0, z: 0 });
     });
 
-    it('hands out copies, so an edit goes through set', () => {
+    it('hands out copies, so an edit goes through set; keeps a thousandth', () => {
         const positions = new SystemPositions();
-        positions.getOrStart('A#1', box).x = 99;
-        positions.get('A#1')!.x = 98;
-        expect(positions.get('A#1')!.x).toBe(0);
+        positions.set('A', 1, { x: 1.23456, y: -0.0004, z: 2 });
+        positions.get('A', 1)!.x = 98;
+        expect(positions.get('A', 1)).toEqual({ x: 1.235, y: -0, z: 2 });
+    });
+
+    it('in the catalog: the class\'s entry\'s systems, by id; a class without a model keeps none', () => {
+        const catalog = new ShipModelCatalog();
+        catalog.setAll({ Primus: { model: 'p.glb', systems: { 12: [1, 2, 3] } } });
+        let changes = 0;
+        const positions = new SystemPositions(catalogStore(catalog, () => { changes++; }));
+        expect(positions.get('Primus', 12)).toEqual({ x: 1, y: 2, z: 3 });
+        positions.set('Primus', 5, { x: 8, y: 100, z: 3 });
+        expect(catalog.entry('Primus')).toEqual({ model: 'p.glb', systems: { 12: [1, 2, 3], 5: [8, 100, 3] } });
+        expect(changes).toBe(1);
+        positions.set('Altarian', 5, { x: 1, y: 1, z: 1 });
+        expect(catalog.entry('Altarian')).toBeNull();
+        expect(positions.get('Altarian', 5)).toBeUndefined();
+        expect(changes).toBe(1);
     });
 });
 
@@ -183,7 +200,7 @@ describe('selectSystems', () => {
         expect(p.markers.at(-1)).toEqual({ x: 8, y: 100, z: 3 });
         type('Z', ''); // half typed: nothing moves
         expect(p.markers.at(-1)).toEqual({ x: 8, y: 100, z: 3 });
-        expect(p.systems.positions.get('Primus#5')).toEqual({ x: 8, y: 100, z: 3 });
+        expect(p.systems.positions.get('Primus', 5)).toEqual({ x: 8, y: 100, z: 3 });
 
         p.hover(p.other, p.$('icon6'));
         p.click('icon6');

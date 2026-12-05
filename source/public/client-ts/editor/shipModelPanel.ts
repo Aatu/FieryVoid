@@ -28,7 +28,7 @@ export const postShip: SaveShip = async (phpclass, entry) => {
     try {
         const response = await fetch('shipEditorSave.php', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ phpclass, model: entry?.model ?? null, scale: entry?.scale, height: entry?.height, materials: entry?.materials ?? {}, spin: entry?.spin ?? null })
+            body: JSON.stringify({ phpclass, model: entry?.model ?? null, scale: entry?.scale, height: entry?.height, materials: entry?.materials ?? {}, spin: entry?.spin ?? null, systems: entry?.systems ?? {} })
         });
         const body = await response.json().catch(() => ({})) as { error?: string; file?: string };
         if (!response.ok) return { ok: false, message: body.error ?? `Not saved (${response.status})` };
@@ -179,5 +179,8 @@ export function editShipModel(options: {
     };
     saveButton.addEventListener('click', () => { void save(); });
 
-    return { setShip, save, setColours, setModel };
+    /** The entry changed elsewhere (system positions): Save has something to write. */
+    const changed = () => { if (phpclass) setStatus('Not saved'); };
+
+    return { setShip, save, setColours, setModel, changed };
 }
