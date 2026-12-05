@@ -34,6 +34,7 @@ import { MODEL_LAYER } from './drawOrder';
 import { sampleBackgroundTint } from './backgroundTint';
 import { CAVITY_LAYER, ModelCavity, patchCavity } from './modelCavity';
 import { ModelBloom } from './modelBloom';
+import { fadeModel } from './modelFade';
 import { fighterOverlayAlpha, overlayAlpha, setOverlayColour, type OverlaySource } from './modelOverlay';
 import { applyColours, modelMaterials, ownMaterials } from './modelColours';
 import { DEFAULT_MODEL_SCALE, type ModelSettings, ShipModelCatalog, shipModelCatalog, type SpinSettings } from './shipModelCatalog';
@@ -120,7 +121,7 @@ export function applySpin(holder: Object3D, spin: SpinSettings | null, angle: nu
 }
 
 /** A sprite a model replaces. uniforms: its zoomed-out side colour, which the model takes too (modelOverlay.ts). */
-export interface HullSprite { mesh: Object3D; uniforms?: OverlaySource }
+export interface HullSprite { mesh: Object3D; uniforms?: OverlaySource & { opacity?: { value: number } } }
 
 /**
  * The parts of a ShipIcon (or FlightIcon) this module uses (the ship's class picks its model).
@@ -354,7 +355,10 @@ export class ShipModels3D {
         if (!holder) return undefined;
         // every ship's sprite has the same (it follows the zoom), and every fighter's
         (hull.fighter ? fighterOverlayAlpha : overlayAlpha).value = hull.sprite.uniforms?.overlayAlpha?.value ?? 0;
-        holder.visible = view3D;
+        // a ship's sprite fades out when it is destroyed or jumps away (shipFadeOut.ts): the model with it
+        const opacity = hull.fighter ? 1 : hull.sprite.uniforms?.opacity?.value ?? 1;
+        holder.visible = view3D && opacity > 0;
+        fadeModel(holder, opacity);
         showSprite(hull, !view3D);
         if (!view3D) return holder;
         // a fighter's sprite does not turn (the flight turns them all); the model's own turn stays 0
