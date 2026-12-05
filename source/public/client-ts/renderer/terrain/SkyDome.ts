@@ -50,8 +50,8 @@ vec4 hash4(vec3 p) {
     return fract(sin(q + seed) * 43758.5453);
 }
 
-// one layer of stars: cells per radian, share of cells with a star, size in pixels
-vec3 stars(vec3 d, float cells, float share, vec2 size, float glow) {
+// one layer of stars: cells per radian, share of cells with a star, size in pixels, brightness
+vec3 stars(vec3 d, float cells, float share, vec2 size, float glow, float bright) {
     vec3 p = d * cells;
     vec3 cell = floor(p);
     vec4 h = hash4(cell);
@@ -66,7 +66,7 @@ vec3 stars(vec3 d, float cells, float share, vec2 size, float glow) {
     float shape = smoothstep(radius, radius * 0.35, px);
     if (glow > 0.0) shape += exp(-px / radius * 1.2) * 0.35 * glow;
     vec3 tint = k.z < 0.25 ? vec3(0.8, 0.92, 1.0) : k.z > 0.85 ? vec3(1.0, 0.93, 0.75) : vec3(0.93, 0.94, 0.96);
-    return tint * light * shape;
+    return tint * light * shape * bright;
 }
 
 void main() {
@@ -84,9 +84,12 @@ void main() {
         colour += texture2D(picture, uv).rgb * brightness * fade;
     }
 
-    colour += stars(d, 70.0, 0.03, vec2(1.0, 1.6), 0.0);
-    colour += stars(d, 30.0, 0.07, vec2(1.4, 2.2), 0.0);
-    colour += stars(d, 11.0, 0.06, vec2(1.8, 3.0), 1.0);
+    // a pixel's colour costs the same however many stars there are: dense faint layers are free.
+    // A layer's cells stay several pixels across (pixelAngle ~0.001 rad), wider than its stars.
+    colour += stars(d, 150.0, 0.16, vec2(0.8, 1.2), 0.0, 0.55);
+    colour += stars(d, 90.0, 0.12, vec2(1.0, 1.5), 0.0, 0.8);
+    colour += stars(d, 45.0, 0.10, vec2(1.3, 2.0), 0.0, 1.0);
+    colour += stars(d, 18.0, 0.08, vec2(1.6, 2.6), 0.4, 1.0);
 
     gl_FragColor = vec4(colour, 1.0);
     #include <colorspace_fragment>
