@@ -31,7 +31,7 @@ import { sampleBackgroundTint } from './backgroundTint';
 import { CAVITY_LAYER, ModelCavity, patchCavity } from './modelCavity';
 import { overlayAlpha, setOverlayColour, type OverlaySource } from './modelOverlay';
 import { applyColours, modelMaterials, ownMaterials } from './modelColours';
-import { DEFAULT_MODEL_SCALE, ShipModelCatalog, shipModelCatalog } from './shipModelCatalog';
+import { DEFAULT_MODEL_SCALE, type ModelSettings, ShipModelCatalog, shipModelCatalog } from './shipModelCatalog';
 import { isMapBackgroundOff } from './terrain/StarField';
 
 /** Share of the image's width the model's length takes (the ship images fill nearly all of theirs). */
@@ -83,13 +83,54 @@ export function shadowRadius(zoom: number, width: number, height: number): numbe
 
 export { DEFAULT_MODEL_HEIGHT, DEFAULT_MODEL_SCALE } from './shipModelCatalog';
 
-/** The parts of a ShipIcon this module uses (the ship's class picks its model). */
+/** A sprite a model replaces. uniforms: its zoomed-out side colour, which the model takes too (modelOverlay.ts). */
+export interface HullSprite { mesh: Object3D; uniforms?: OverlaySource }
+
+/**
+ * The parts of a ShipIcon (or FlightIcon) this module uses (the ship's class picks its model).
+ * A ship has one shipSprite; a fighter flight has none, but one sprite per fighter (fighterSprites),
+ * and each fighter gets a model of its own.
+ */
 export interface ModelledIcon {
-    ship: { phpclass?: string };
+    ship: { phpclass?: string; canvasSize?: number };
     mesh: Object3D;
     size: number;
-    /** uniforms: the sprite's zoomed-out side colour, which the model takes too (modelOverlay.ts). */
-    shipSprite: { mesh: Object3D; uniforms?: OverlaySource } | null;
+    shipSprite: HullSprite | null;
+    fighterSprites?: readonly (HullSprite | undefined)[];
+}
+
+/**
+ * One model's place: the sprite it replaces and what the model hangs off. A ship's hangs off the
+ * icon and turns with the sprite; a fighter's hangs off its sprite (the flight's formation and
+ * facing move and turn the sprites), so it goes where that fighter is drawn.
+ */
+interface Hull { key: object; sprite: HullSprite; parent: Object3D; fighter: boolean }
+
+function hullsOf(icon: ModelledIcon): Hull[] {
+    if (icon.shipSprite) return [{ key: icon, sprite: icon.shipSprite, parent: icon.mesh, fighter: false }];
+    return (icon.fighterSprites ?? []).filter((sprite): sprite is HullSprite => Boolean(sprite))
+        .map((sprite) => ({ key: sprite, sprite, parent: sprite.mesh, fighter: true }));
+}
+
+/**
+ * Shows or hides the sprite a model replaces. A ship's sprite is hidden outright (nothing else in the
+ * client hides it). A fighter's visibility is the flight's own (FlightIcon hides destroyed fighters,
+ * and the model, its child, goes with it), so the sprite is only left out of the drawing: off
+ * layer 0, which the cameras draw, while its children stay on it.
+ */
+function showSprite(hull: Hull, shown: boolean): void {
+    if (!hull.fighter) hull.sprite.mesh.visible = shown;
+    else if (shown) hull.sprite.mesh.layers.enable(0);
+    else hull.sprite.mesh.layers.disable(0);
+}
+
+/**
+ * The image width the model is fitted to: the ship's art (canvasSize, of which the image is half), as
+ * the ship editor shows it, so a class's scale means the same size in both. A flight's icon is smaller
+ * than its art, so this is not icon.size for fighters.
+ */
+function imageWidthOf(icon: ModelledIcon): number {
+    return (icon.ship.canvasSize ?? icon.size) / 2;
 }
 
 export type ModelLoader = (path: string) => Promise<Object3D>;
@@ -194,44 +235,49 @@ export class ShipModels3D {
             void this.catalog.load().then(() => this.onLoaded());
         }
         for (const icon of icons) {
-            if (!icon.shipSprite) continue;
             const settings = this.catalog.settingsFor(icon.ship.phpclass) ?? null;
-            let holder = holders.get(icon);
-            if (holder && holder.userData.path !== settings?.path) {
-                // the class's model was changed (or taken away): the image until the new one is in
-                icon.mesh.remove(holder);
-                holders.delete(icon);
-                icon.shipSprite.mesh.visible = true;
-                holder = undefined;
-            }
-            if (!settings) continue;
-            if (view3D && !holder) {
-                const model = this.coloured(settings.path, settings.materials, icon.shipSprite.uniforms?.overlayColor?.value);
-                if (model) {
-                    holder = fitModel(model.clone(true), icon.size / 2, DEFAULT_MODEL_SCALE);
-                    holder.userData.path = settings.path;
-                    holders.set(icon, holder);
-                    icon.mesh.add(holder);
-                    this.light(scene);
-                }
-            }
-            if (!holder) continue;
-            // every sprite has the same (it follows the zoom)
-            overlayAlpha.value = icon.shipSprite.uniforms?.overlayAlpha?.value ?? 0;
-            holder.visible = view3D;
-            icon.shipSprite.mesh.visible = !view3D;
-            if (!view3D) continue;
-            holder.rotation.z = icon.shipSprite.mesh.rotation.z;
-            // world scale: x/y = icon scale * fit; z = scene z * holder z, made to match
-            const fit = (holder.userData.fit as number) * settings.scale;
-            const iconScale = icon.mesh.scale.x || 1;
-            holder.scale.set(fit, fit, fit * iconScale / boardZScale);
-            // hover: the icon's mesh is unscaled in z, the scene presses z by boardZScale
-            holder.position.z = settings.height * iconScale / boardZScale;
+            for (const hull of hullsOf(icon)) this.syncHull(icon, hull, settings, view3D, scene, boardZScale);
         }
         // after the loop: the first model to arrive is what adds the sun
         if (this.sun) this.aimSun(this.sun, boardZScale, focus);
         if (this.rim) this.aimRim(this.rim, boardZScale, focus);
+    }
+
+    /** One model (a ship's, or one fighter's of a flight) brought in line with the view. */
+    private syncHull(icon: ModelledIcon, hull: Hull, settings: ModelSettings | null, view3D: boolean, scene: Scene, boardZScale: number): void {
+        let holder = holders.get(hull.key);
+        if (holder && holder.userData.path !== settings?.path) {
+            // the class's model was changed (or taken away): the image until the new one is in
+            hull.parent.remove(holder);
+            holders.delete(hull.key);
+            showSprite(hull, true);
+            holder = undefined;
+        }
+        if (!settings) return;
+        if (view3D && !holder) {
+            const model = this.coloured(settings.path, settings.materials, hull.sprite.uniforms?.overlayColor?.value);
+            if (model) {
+                holder = fitModel(model.clone(true), imageWidthOf(icon), DEFAULT_MODEL_SCALE);
+                holder.userData.path = settings.path;
+                holders.set(hull.key, holder);
+                hull.parent.add(holder);
+                this.light(scene);
+            }
+        }
+        if (!holder) return;
+        // every sprite has the same (it follows the zoom)
+        overlayAlpha.value = hull.sprite.uniforms?.overlayAlpha?.value ?? 0;
+        holder.visible = view3D;
+        showSprite(hull, !view3D);
+        if (!view3D) return;
+        // a fighter's sprite does not turn (the flight turns them all); the model's own turn stays 0
+        holder.rotation.z = hull.fighter ? 0 : hull.sprite.mesh.rotation.z;
+        // world scale: x/y = icon scale * fit; z = scene z * holder z, made to match
+        const fit = (holder.userData.fit as number) * settings.scale;
+        const iconScale = icon.mesh.scale.x || 1;
+        holder.scale.set(fit, fit, fit * iconScale / boardZScale);
+        // hover: the icon's mesh is unscaled in z, the scene presses z by boardZScale
+        holder.position.z = settings.height * iconScale / boardZScale;
     }
 
     /**

@@ -124,6 +124,58 @@ describe('ShipModels3D.sync', () => {
         expect(load).toHaveBeenCalledTimes(1);
     });
 
+    it('gives each fighter of a flight a model of its own, where its sprite is, following destroyed fighters', async () => {
+        const models = new ShipModels3D(() => { }, null, async () => testModel());
+        const scene = new Scene();
+        shipModelCatalog.set('Frazi', { model: 'frazi.glb', scale: 0.1 });
+        // as FlightIcon: no shipSprite; the fighters' sprites in a turning group, laid out in formation
+        const mesh = new Object3D();
+        const formation = new Object3D();
+        formation.rotation.z = 0.7;
+        mesh.add(formation);
+        const sprites = [[19, 0], [6, -11], [6, 11]].map(([x, y]) => {
+            const sprite = new Object3D();
+            sprite.position.set(x!, y!, 1);
+            formation.add(sprite);
+            return { mesh: sprite };
+        });
+        const flight: ModelledIcon = { ship: { phpclass: 'Frazi', canvasSize: 200 }, mesh, size: 34, shipSprite: null, fighterSprites: sprites };
+        // FlightIcon hides a destroyed fighter's sprite
+        sprites[2]!.mesh.visible = false;
+
+        models.sync([flight], true, scene, 1e-3);
+        await flush();
+        models.sync([flight], true, scene, 1e-3);
+        const holders = sprites.map((sprite) => sprite.mesh.children.find((c) => c.userData.fit)!);
+        expect(holders.every(Boolean)).toBe(true);
+        for (const [i, sprite] of sprites.entries()) {
+            // the sprite is left out of the drawing; its visibility stays the flight's
+            expect(sprite.mesh.layers.isEnabled(0)).toBe(false);
+            expect(sprite.mesh.visible).toBe(i !== 2);
+            expect(holders[i]!.visible).toBe(true);
+            // the flight turns the sprites, so the model does not turn on its own
+            expect(holders[i]!.rotation.z).toBe(0);
+        }
+        // sized against the art (canvasSize), as the ship editor shows it, not the flight's small icon
+        const fit = holders[0]!.userData.fit as number;
+        expect(fit).toBeCloseTo(100 * FIT_TO_IMAGE / 80);
+        expect(holders[0]!.scale.x).toBeCloseTo(fit * 0.1);
+        // at its fighter's place, the formation's turn included
+        scene.add(mesh);
+        scene.updateMatrixWorld(true);
+        const at = holders[1]!.getWorldPosition(new Vector3());
+        const expected = new Vector3(6, -11, 0).applyAxisAngle(new Vector3(0, 0, 1), 0.7);
+        expect(at.x).toBeCloseTo(expected.x);
+        expect(at.y).toBeCloseTo(expected.y);
+
+        models.sync([flight], false, scene, 1);
+        for (const [i, sprite] of sprites.entries()) {
+            expect(sprite.mesh.layers.isEnabled(0)).toBe(true);
+            expect(sprite.mesh.visible).toBe(i !== 2);
+            expect(holders[i]!.visible).toBe(false);
+        }
+    });
+
     it('uses the class\'s scale and height', async () => {
         const models = new ShipModels3D(() => { }, null, async () => testModel());
         const scene = new Scene();
