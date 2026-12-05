@@ -1528,8 +1528,12 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
             return true;
         }
 
-        let pos = this.coordinateConverter.fromGameToViewPort(this.movementUI.icon.getPosition());
+        const gamePosition = this.movementUI.icon.getPosition();
+        let pos = this.coordinateConverter.fromGameToViewPort(gamePosition);
         let heading = mathlib.hexFacingToAngle(this.movementUI.icon.getLastMovement().heading);
+        // TS only (3d-renderer): the 3D camera turns and tilts the board, so the UI turns to where the
+        // ship points on screen (2D: the heading itself, as legacy)
+        if (window.webglScene?.view3D === true) heading = screenHeading(this.coordinateConverter, gamePosition, heading);
 
         window.UI.shipMovement.reposition(pos, heading);
 
@@ -2279,4 +2283,23 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
 
 
     return PhaseStrategy;
+}
+
+/** How far ahead of the ship (game units) screenHeading looks: short, so perspective barely bends it. */
+const SCREEN_HEADING_AHEAD = 10;
+
+/**
+ * The direction a board heading (degrees, game facing: 0 = +x, clockwise on the 2D screen) has on
+ * screen, in CSS rotate() degrees (0 = right, clockwise), 0..360: the ship's position and a point
+ * just ahead of it along the heading, both projected through the converter's camera. In 2D this is
+ * the heading again; in 3D it follows the camera's turn and tilt.
+ */
+export function screenHeading(converter: { fromGameToViewPort(pos: { x: number; y: number }): { x: number; y: number } }, position: { x: number; y: number }, heading: number): number {
+    const radians = heading * Math.PI / 180;
+    // game y is up, the screen's down: a clockwise heading is -y in game units
+    const ahead = { x: position.x + Math.cos(radians) * SCREEN_HEADING_AHEAD, y: position.y - Math.sin(radians) * SCREEN_HEADING_AHEAD };
+    const from = converter.fromGameToViewPort(position);
+    const to = converter.fromGameToViewPort(ahead);
+    const angle = Math.atan2(to.y - from.y, to.x - from.x) * 180 / Math.PI;
+    return (angle + 360) % 360;
 }
