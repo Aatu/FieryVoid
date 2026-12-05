@@ -81,6 +81,9 @@ const BOARD_Z_SCALE_3D = 1e-3;
 /** 3D camera keys (keyCode, no modifiers): V toggles 2D/3D, arrows rotate and tilt. */
 const KEY_TOGGLE_3D = 86;
 
+/** 3D view: time between frames while a model part spins (ms; about 30 frames a second, enough for a slow turn). */
+export const SPIN_FRAME_MS = 33;
+
 export class webglScene {
     declare scene: Scene;
     declare camera: OrthographicCamera & { setPosition?: Vector3 }; // TYPE-ODDITY: init sets setPosition, which nothing reads (the camera stays at z 0)
@@ -113,6 +116,8 @@ export class webglScene {
     declare shipModels?: ShipModels3D;
     declare lastTouchMove: BoardTouchEvent | null;
     declare framesToRender: number;
+    /** 3D view: when the last frame was drawn for a spinning model part (SPIN_FRAME_MS). */
+    declare lastSpinFrame?: number;
     declare renderBurst: number;
     // Set outside the constructor.
     declare renderer: WebGLRenderer;
@@ -313,8 +318,16 @@ export class webglScene {
 
         const zooming = this.zoomTarget && this.zoomTarget != this.zoom;
         const animating = this.phaseDirector && this.phaseDirector.isAnimating();
+        // 3D view: a model's spinning part in view keeps the board drawing, SPIN_FRAME_MS apart
+        // (the clock only read then: the comparison tests count performance.now() calls)
+        let spinning = false;
+        if (this.shipModels?.spinningInView) {
+            const now = performance.now();
+            spinning = now - (this.lastSpinFrame ?? 0) >= SPIN_FRAME_MS;
+            if (spinning) this.lastSpinFrame = now;
+        }
 
-        if (this.framesToRender <= 0 && !zooming && !animating) {
+        if (this.framesToRender <= 0 && !zooming && !animating && !spinning) {
             return; // Idle: skip the expensive phase + WebGL render this frame.
         }
 

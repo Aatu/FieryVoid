@@ -1,10 +1,24 @@
-// Ship editor: the shown ship class's model, scale and height (its entry in img/3d/ships.json,
+// Ship editor: the shown ship class's model, scale, height and spin (its entry in img/3d/ships.json,
 // renderer/shipModelCatalog.ts), and Save for the entry, its material colours (materialColours.ts)
 // included. A change shows at once: the page's catalog is what the editor's 3D view draws from.
 //
 // Saving needs the server's shipEditorSave flag (docker/php/varconfig.php: a local server only, as it
 // writes into the public folder); without it the page has no Save button.
-import { DEFAULT_MODEL_HEIGHT, DEFAULT_MODEL_SCALE, type ShipModelCatalog, type ShipModelEntry } from '../renderer/shipModelCatalog';
+import type { Object3D } from 'three';
+import { DEFAULT_MODEL_HEIGHT, DEFAULT_MODEL_SCALE, MAX_SPIN_RPM, type ShipModelCatalog, type ShipModelEntry, type SpinAxis } from '../renderer/shipModelCatalog';
+
+/** A new spin's axis and speed: Y is a Blender model's length (its nose is +Y), and a slow turn. */
+export const DEFAULT_SPIN_AXIS: SpinAxis = 'y';
+export const DEFAULT_SPIN_RPM = 2;
+
+/** The model's named parts a spin can turn (the .glb's objects, the file's root left out), each once. */
+export function spinParts(model: Object3D | null): string[] {
+    const names: string[] = [];
+    model?.traverse((object) => {
+        if (object !== model && object.name && object.name !== 'systemMarker' && !names.includes(object.name)) names.push(object.name);
+    });
+    return names;
+}
 
 export interface SaveResult { ok: boolean; message: string }
 export type SaveShip = (phpclass: string, entry: ShipModelEntry | null) => Promise<SaveResult>;
@@ -14,7 +28,7 @@ export const postShip: SaveShip = async (phpclass, entry) => {
     try {
         const response = await fetch('shipEditorSave.php', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ phpclass, model: entry?.model ?? null, scale: entry?.scale, height: entry?.height, materials: entry?.materials ?? {} })
+            body: JSON.stringify({ phpclass, model: entry?.model ?? null, scale: entry?.scale, height: entry?.height, materials: entry?.materials ?? {}, spin: entry?.spin ?? null })
         });
         const body = await response.json().catch(() => ({})) as { error?: string; file?: string };
         if (!response.ok) return { ok: false, message: body.error ?? `Not saved (${response.status})` };
@@ -50,6 +64,11 @@ export function editShipModel(options: {
     const select = $('seModelPath') as HTMLSelectElement;
     const scaleInput = $('seModelScale') as HTMLInputElement;
     const heightInput = $('seModelHeight') as HTMLInputElement;
+    const spinNode = $('seSpinNode') as HTMLSelectElement;
+    const spinAxis = $('seSpinAxis') as HTMLSelectElement;
+    const spinRpm = $('seSpinRpm') as HTMLInputElement;
+    /** The shown model's parts (setModel; none until it is loaded). */
+    let parts: string[] = [];
     const saveButton = $('seSave') as HTMLButtonElement;
     const status = $('seSaveStatus');
     let phpclass: string | null = null;
@@ -71,27 +90,57 @@ export function editShipModel(options: {
         scaleInput.value = String(entry?.scale ?? DEFAULT_MODEL_SCALE);
         heightInput.value = String(entry?.height ?? DEFAULT_MODEL_HEIGHT);
         scaleInput.disabled = heightInput.disabled = !entry;
+        fillSpin(entry);
+    };
+
+    const fillSpin = (entry: ShipModelEntry | null) => {
+        const spin = entry?.spin;
+        spinNode.textContent = '';
+        spinNode.append(new Option('None', ''));
+        // the entry's part even before the model is in (or if the model has no such part)
+        for (const part of spin && !parts.includes(spin.node) ? [spin.node, ...parts] : parts) spinNode.append(new Option(part, part));
+        spinNode.value = spin?.node ?? '';
+        spinAxis.value = spin?.axis ?? DEFAULT_SPIN_AXIS;
+        spinRpm.value = String(spin?.rpm ?? DEFAULT_SPIN_RPM);
+        spinNode.disabled = !entry;
+        spinAxis.disabled = spinRpm.disabled = !entry || !spin;
+    };
+
+    /** The shown model (null: none yet): its parts fill the spin list. */
+    const setModel = (model: Object3D | null) => {
+        parts = spinParts(model);
+        fillSpin(phpclass ? catalog.entry(phpclass) : null);
     };
 
     const setShip = (shown: string | null) => {
         phpclass = shown;
+        parts = []; // the new ship's model reports its own (setModel)
         panel.hidden = !shown;
         saved = JSON.stringify(shown ? catalog.entry(shown) : null);
         setStatus('');
         fill();
     };
 
-    /** The inputs into the catalog; a scale or height half typed (not a number, scale not above 0) waits. */
+    /** The inputs into the catalog; a scale, height or rpm half typed (not a number, scale not above 0) waits. */
     const change = () => {
         if (!phpclass) return;
         const scale = Number(scaleInput.value), height = Number(heightInput.value);
         // (an empty scale reads as 0, an empty height as 0 too, hence its own check)
         if (select.value && (!Number.isFinite(scale) || scale <= 0 || heightInput.value.trim() === '' || !Number.isFinite(height))) return;
+        const rpm = Number(spinRpm.value);
+        if (spinNode.value && (spinRpm.value.trim() === '' || !Number.isFinite(rpm) || Math.abs(rpm) > MAX_SPIN_RPM)) return;
         const old = catalog.entry(phpclass);
-        // another model has other materials: its colours start from the .glb's
-        if (old && old.model !== select.value) delete old.materials;
-        catalog.set(phpclass, select.value ? { ...old, model: select.value, scale, height } : null);
+        // another model has other materials and parts: its colours start from the .glb's, and it spins nothing
+        const otherModel = Boolean(old && old.model !== select.value);
+        if (old && otherModel) { delete old.materials; delete old.spin; }
+        const entry: ShipModelEntry | null = select.value ? { ...old, model: select.value, scale, height } : null;
+        if (entry && spinNode.value && !otherModel) entry.spin = { node: spinNode.value, axis: spinAxis.value as SpinAxis, rpm };
+        else if (entry) delete entry.spin;
+        catalog.set(phpclass, entry);
         scaleInput.disabled = heightInput.disabled = !select.value;
+        if (otherModel) fillSpin(entry);
+        spinNode.disabled = !select.value;
+        spinAxis.disabled = spinRpm.disabled = !entry?.spin;
         setStatus('Not saved');
         options.onChange?.();
         view.requestRender();
@@ -99,6 +148,9 @@ export function editShipModel(options: {
     select.addEventListener('change', change);
     scaleInput.addEventListener('input', change);
     heightInput.addEventListener('input', change);
+    spinNode.addEventListener('change', change);
+    spinAxis.addEventListener('change', change);
+    spinRpm.addEventListener('input', change);
 
     /** The material list's colours (those differing from the .glb's) into the class's entry. */
     const setColours = (materials: Record<string, string>) => {
@@ -127,5 +179,5 @@ export function editShipModel(options: {
     };
     saveButton.addEventListener('click', () => { void save(); });
 
-    return { setShip, save, setColours };
+    return { setShip, save, setColours, setModel };
 }

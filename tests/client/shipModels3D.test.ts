@@ -5,8 +5,8 @@
  * image (length, centre, nose along +x) and keeps its depth test in the flattened 3D board.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Box3, BoxGeometry, DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Scene, Vector3 } from 'three';
-import { AMBIENT_COLOR, AMBIENT_INTENSITY, DEFAULT_MODEL_HEIGHT, RIM_COLOR, RIM_ELEVATION, SUN_COLOR, FIT_TO_IMAGE, SHADOW_MAP_SIZE, SUN_DIRECTION, SUN_INTENSITY, shadowRadius, ShipModels3D, fetchModel, fitModel, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
+import { Box3, BoxGeometry, DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, Quaternion, Scene, Vector3 } from 'three';
+import { AMBIENT_COLOR, AMBIENT_INTENSITY, DEFAULT_MODEL_HEIGHT, RIM_COLOR, RIM_ELEVATION, SUN_COLOR, FIT_TO_IMAGE, SHADOW_MAP_SIZE, SPIN_PHASE_STEP, SUN_DIRECTION, SUN_INTENSITY, shadowRadius, ShipModels3D, fetchModel, fitModel, spinAngle, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
 import { assignDrawOrder } from '../../source/public/client-ts/renderer/drawOrder';
 import { shipModelCatalog } from '../../source/public/client-ts/renderer/shipModelCatalog';
 
@@ -272,6 +272,97 @@ describe('ShipModels3D.sync', () => {
         expect(ship.mesh.children).toHaveLength(1);
         expect(warn).toHaveBeenCalled();
         warn.mockRestore();
+    });
+});
+
+describe('spin: a part of the model turning on its own', () => {
+    /** The stand-in model with a part named Ring, turned a little in the file. */
+    function spinningModel(): Group {
+        const model = testModel();
+        const ring = new Group();
+        ring.name = 'Ring';
+        ring.rotation.set(0.1, 0, 0);
+        ring.add(new Mesh(new BoxGeometry(30, 4, 30), new MeshStandardMaterial()));
+        model.add(ring);
+        return model;
+    }
+
+    function ship(id: number, spin: { node: string; axis: 'x' | 'y' | 'z'; rpm: number } | undefined, x = 0): ModelledIcon {
+        const mesh = new Object3D(), sprite = new Object3D();
+        mesh.position.x = x;
+        mesh.add(sprite);
+        return { ship: { id, phpclass: 'Spinner' }, mesh, size: 200, shipSprite: { mesh: sprite } };
+    }
+
+    const ringOf = (models: ShipModels3D, icon: ModelledIcon) => models.modelOf(icon)!.model.getObjectByName('Ring')!;
+    const file = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), 0.1);
+    const turned = (angle: number, axis = new Vector3(0, 1, 0)) => file.clone().multiply(new Quaternion().setFromAxisAngle(axis, angle));
+
+    it('turns rpm times a minute, each ship from its own start', () => {
+        const spin = { node: 'Ring', axis: 'y' as const, rpm: 2 };
+        expect(spinAngle(spin, 0)).toBe(0);
+        expect(spinAngle(spin, 7500)).toBeCloseTo(Math.PI / 2); // a quarter of a turn in 7.5 s at 2 rpm
+        expect(spinAngle(spin, 30000)).toBeCloseTo(0); // a whole turn: back to the start (0..2 pi)
+        expect(spinAngle({ ...spin, rpm: -2 }, 7500)).toBeCloseTo(3 * Math.PI / 2);
+        expect(spinAngle(spin, 0, 1)).toBeCloseTo(SPIN_PHASE_STEP * Math.PI / 180);
+        for (const t of [0, 1234, 99999]) {
+            expect(spinAngle(spin, t, 7)).toBeGreaterThanOrEqual(0);
+            expect(spinAngle(spin, t, 7)).toBeLessThan(2 * Math.PI);
+        }
+    });
+
+    it('turns the named part on its own axis, from the file\'s rotation; other parts stay; taken away, it goes back', async () => {
+        shipModelCatalog.set('Spinner', { model: 's.glb', spin: { node: 'Ring', axis: 'y', rpm: 2 } });
+        const models = new ShipModels3D(() => { }, null, async () => spinningModel());
+        const scene = new Scene();
+        const a = ship(0, undefined), b = ship(1, undefined);
+        models.sync([a, b], true, scene, 1e-3, undefined, 0);
+        await flush();
+        models.sync([a, b], true, scene, 1e-3, undefined, 7500);
+        const ring = ringOf(models, a);
+        expect(ring.quaternion.angleTo(turned(Math.PI / 2))).toBeLessThan(1e-6);
+        // the other ship: its own clone, its own start
+        expect(ringOf(models, b)).not.toBe(ring);
+        expect(ringOf(models, b).quaternion.angleTo(turned(spinAngle({ node: 'Ring', axis: 'y', rpm: 2 }, 7500, 1)))).toBeLessThan(1e-6);
+        // the rest of the model does not turn
+        const hull = models.modelOf(a)!.model.children[0]!;
+        expect(hull.quaternion.angleTo(new Quaternion())).toBeLessThan(1e-9);
+        // another axis, at once
+        shipModelCatalog.set('Spinner', { model: 's.glb', spin: { node: 'Ring', axis: 'z', rpm: 2 } });
+        models.sync([a], true, scene, 1e-3, undefined, 7500);
+        expect(ring.quaternion.angleTo(turned(Math.PI / 2, new Vector3(0, 0, 1)))).toBeLessThan(1e-6);
+        // no spin (or a part the model does not have): back as the file has it
+        shipModelCatalog.set('Spinner', { model: 's.glb' });
+        models.sync([a], true, scene, 1e-3, undefined, 9000);
+        expect(ring.quaternion.angleTo(file)).toBeLessThan(1e-6);
+        shipModelCatalog.set('Spinner', { model: 's.glb', spin: { node: 'Ring', axis: 'z', rpm: 2 } });
+        models.sync([a], true, scene, 1e-3, undefined, 7500);
+        shipModelCatalog.set('Spinner', { model: 's.glb', spin: { node: 'Nothing', axis: 'z', rpm: 2 } });
+        models.sync([a], true, scene, 1e-3, undefined, 9000);
+        expect(ring.quaternion.angleTo(file)).toBeLessThan(1e-6);
+    });
+
+    it('asks for frames only while a turning part is in view, in 3D', async () => {
+        shipModelCatalog.set('Spinner', { model: 's.glb', spin: { node: 'Ring', axis: 'y', rpm: 2 } });
+        const models = new ShipModels3D(() => { }, null, async () => spinningModel());
+        const scene = new Scene();
+        const near = ship(0, undefined, 100), far = ship(1, undefined, 5000);
+        const focus = { x: 0, y: 0, radius: 1000 };
+        models.sync([near, far], true, scene, 1e-3, focus, 0);
+        expect(models.spinningInView).toBe(false); // not loaded yet
+        await flush();
+        models.sync([near, far], true, scene, 1e-3, focus, 0);
+        expect(models.spinningInView).toBe(true);
+        models.sync([far], true, scene, 1e-3, focus, 0);
+        expect(models.spinningInView).toBe(false);
+        models.sync([near], false, scene, 1, focus, 0);
+        expect(models.spinningInView).toBe(false);
+        shipModelCatalog.set('Spinner', { model: 's.glb', spin: { node: 'Ring', axis: 'y', rpm: 0 } });
+        models.sync([near], true, scene, 1e-3, focus, 0);
+        expect(models.spinningInView).toBe(false);
+        shipModelCatalog.set('Spinner', { model: 's.glb', spin: { node: 'Nothing', axis: 'y', rpm: 2 } });
+        models.sync([near], true, scene, 1e-3, focus, 0);
+        expect(models.spinningInView).toBe(false);
     });
 });
 

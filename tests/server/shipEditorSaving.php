@@ -88,6 +88,22 @@ foreach (array(
     list($status) = $ship(array_merge($good, $change));
     check('ship: refuses ' . $what, $status === 400);
 }
+foreach (array(
+    'not a map' => 'spin',
+    'no part' => array('axis' => 'y', 'rpm' => 2),
+    'an empty part' => array('node' => '', 'axis' => 'y', 'rpm' => 2),
+    'a long part name' => array('node' => str_repeat('a', 129), 'axis' => 'y', 'rpm' => 2),
+    'axis w' => array('node' => 'Ring', 'axis' => 'w', 'rpm' => 2),
+    'axis Y' => array('node' => 'Ring', 'axis' => 'Y', 'rpm' => 2),
+    'no rpm' => array('node' => 'Ring', 'axis' => 'y'),
+    'rpm as text' => array('node' => 'Ring', 'axis' => 'y', 'rpm' => '2'),
+    'rpm over 60' => array('node' => 'Ring', 'axis' => 'y', 'rpm' => 61),
+    'rpm under -60' => array('node' => 'Ring', 'axis' => 'y', 'rpm' => -61),
+    'NaN rpm' => array('node' => 'Ring', 'axis' => 'y', 'rpm' => NAN),
+) as $what => $spin) {
+    list($status) = $ship(array_merge($good, array('spin' => $spin)));
+    check('ship: refuses spin: ' . $what, $status === 400);
+}
 check('ship: refuses a missing model', $ship(array_merge($good, array('model' => 'img/3d/narn/none.glb')))[0] === 404);
 check('ship: refuses no input', $ship(null)[0] === 400);
 check('ship: nothing written by a refused save', !is_file($catalog));
@@ -102,6 +118,13 @@ $ship(array_merge($good, array('materials' => array())));
 check('ship: no colours, no materials key', !isset(json_decode(file_get_contents($catalog), true)['Gquan']['materials']));
 check('ship: a whole scale stays a number', $ship(array_merge($good, array('scale' => 1)))[0] === 200
     && json_decode(file_get_contents($catalog), true)['Gquan']['scale'] === 1);
+$ship(array_merge($good, array('spin' => array('node' => 'Ring', 'axis' => 'z', 'rpm' => -1.5))));
+check('ship: writes the spin', json_decode(file_get_contents($catalog), true)['Gquan']['spin'] === array('node' => 'Ring', 'axis' => 'z', 'rpm' => -1.5));
+$ship(array_merge($good, array('spin' => null)));
+check('ship: no spin, no spin key', !isset(json_decode(file_get_contents($catalog), true)['Gquan']['spin']));
+$ship(array_merge($good, array('spin' => array('node' => 'Ring', 'axis' => 'y', 'rpm' => 2))));
+$ship(array('phpclass' => 'Gquan', 'model' => null));
+check('ship: no model takes the spin away', !isset(json_decode(file_get_contents($catalog), true)['Gquan']));
 file_put_contents($catalog, json_encode(array('Primus' => array('model' => 'p.glb'), 'Gquan' => array('model' => 'old.glb', 'scale' => 9, 'materials' => array('x' => '#000000'), 'systems' => array('a' => 1)))));
 $ship(array('phpclass' => 'Altarian', 'model' => 'img/3d/narn/gquan.glb', 'scale' => 1, 'height' => 25));
 $ship($good);
@@ -111,7 +134,7 @@ check('ship: the rest of the entry kept; colours replaced', $saved['Gquan'] === 
 $ship(array_merge($good, array('materials' => array('x' => '#000000'))));
 list($status, $body) = $ship(array('phpclass' => 'Gquan', 'model' => null));
 $saved = json_decode(file_get_contents($catalog), true);
-check('ship: no model takes model, scale, height and colours away, keeps the rest', $status === 200 && $saved['Gquan'] === array('systems' => array('a' => 1)));
+check('ship: no model takes model, scale, height, colours and spin away, keeps the rest', $status === 200 && $saved['Gquan'] === array('systems' => array('a' => 1)));
 $ship(array('phpclass' => 'Altarian', 'model' => null));
 $saved = json_decode(file_get_contents($catalog), true);
 check('ship: an entry left empty goes', !isset($saved['Altarian']));

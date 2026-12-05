@@ -411,7 +411,10 @@ export async function startShipEditor(): Promise<void> {
             list.scrollTop = top;
         }
     });
-    view.onModel = (model) => colours.setModel(model);
+    view.onModel = (model) => {
+        colours.setModel(model);
+        modelPanel.setModel(model);
+    };
     const showShip = (ship: EditorShip) => {
         current = ship;
         colours.setModel(null);

@@ -257,6 +257,18 @@ html, body.se-page {
 .se-model-size {
   margin-top: 8px;
 }
+.se-model-spin {
+  margin-top: 6px;
+}
+.se-xyz select {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 4px;
+  color: var(--fv-text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--fv-rule);
+  border-radius: 2px;
+}
 .se-materials-head {
   margin-top: 10px;
 }

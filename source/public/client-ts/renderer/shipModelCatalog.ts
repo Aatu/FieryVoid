@@ -9,6 +9,10 @@
 // - scale: model size against the image (1 = as long as the image's ship); default DEFAULT_MODEL_SCALE.
 // - height: how high the model's middle hovers over the board, game units; default DEFAULT_MODEL_HEIGHT.
 // - materials: base colours by material name, over the .glb's (modelColours.ts); default none.
+// - spin: a part of the model that turns on its own (a rotating section): { "node": its object's name
+//   in the .glb, "axis": "x" | "y" | "z", the object's own axis as in Blender, "rpm": turns a minute,
+//   negative the other way }. The object turns round its origin, so that goes on the axis in Blender.
+//   Default none.
 // An entry may hold more later (the systems' positions on the model); what this file does not know
 // it keeps. One entry per class: a variant sharing a model has an entry of its own.
 //
@@ -22,8 +26,23 @@ export const CATALOG_PATH = 'img/3d/ships.json';
 
 import { parseColours } from './modelColours';
 
-export interface ShipModelEntry { model: string; scale?: number; height?: number; materials?: Record<string, string>; [more: string]: unknown }
-export interface ModelSettings { path: string; scale: number; height: number; materials: Record<string, string> }
+export type SpinAxis = 'x' | 'y' | 'z';
+export interface SpinSettings { node: string; axis: SpinAxis; rpm: number }
+export interface ShipModelEntry { model: string; scale?: number; height?: number; materials?: Record<string, string>; spin?: SpinSettings; [more: string]: unknown }
+export interface ModelSettings { path: string; scale: number; height: number; materials: Record<string, string>; spin: SpinSettings | null }
+
+/** Most turns a minute a spin may have (either way). */
+export const MAX_SPIN_RPM = 60;
+
+/** A well-formed spin (a copy), or null. */
+export function parseSpin(given: unknown): SpinSettings | null {
+    if (!given || typeof given !== 'object') return null;
+    const { node, axis, rpm } = given as Record<string, unknown>;
+    if (typeof node !== 'string' || !node) return null;
+    if (axis !== 'x' && axis !== 'y' && axis !== 'z') return null;
+    if (!finite(rpm) || Math.abs(rpm) > MAX_SPIN_RPM) return null;
+    return { node, axis, rpm };
+}
 
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 
@@ -41,6 +60,11 @@ export function parseCatalog(json: unknown): Record<string, ShipModelEntry> {
             const materials = parseColours(entry.materials);
             if (Object.keys(materials).length) entry.materials = materials;
             else delete entry.materials;
+        }
+        if (entry.spin !== undefined) {
+            const spin = parseSpin(entry.spin);
+            if (spin) entry.spin = spin;
+            else delete entry.spin;
         }
         entries[phpclass] = entry as ShipModelEntry;
     }
@@ -76,7 +100,7 @@ export class ShipModelCatalog {
         if (!entry) return null;
         return {
             path: entry.model, scale: entry.scale ?? DEFAULT_MODEL_SCALE, height: entry.height ?? DEFAULT_MODEL_HEIGHT,
-            materials: { ...entry.materials }
+            materials: { ...entry.materials }, spin: entry.spin ? { ...entry.spin } : null
         };
     }
 

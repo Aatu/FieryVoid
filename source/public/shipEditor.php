@@ -107,7 +107,7 @@ $canSave = ShipEditorSaving::canSave();
         <p class="se-help">Model coordinates, as in Blender (Z up). The faint sphere shows through the hull, for systems inside the ship.</p>
     </aside>
 
-    <!-- The ship class's model, scale and height (img/3d/ships.json, editor/shipModelPanel.ts) and the
+    <!-- The ship class's model, scale, height and spin (img/3d/ships.json, editor/shipModelPanel.ts) and the
          model's material colours (editor/materialColours.ts), bottom right; Save writes them where the
          game reads them. -->
     <aside id="seModel" class="se-materials" hidden>
@@ -120,6 +120,13 @@ $canSave = ShipEditorSaving::canSave();
         <div class="se-xyz se-model-size">
             <label>Scale <input id="seModelScale" type="number" step="0.05" min="0.05"></label>
             <label>Height <input id="seModelHeight" type="number" step="1"></label>
+        </div>
+        <!-- A part that turns on its own (img/3d/ships.json "spin"): the object, its own axis as in
+             Blender, turns a minute (negative: the other way). -->
+        <div class="se-xyz se-model-spin">
+            <label>Spin <select id="seSpinNode"></select></label>
+            <label>Axis <select id="seSpinAxis"><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></label>
+            <label>RPM <input id="seSpinRpm" type="number" step="0.5"></label>
         </div>
         <div id="seMaterials" hidden>
             <div class="se-system-head se-materials-head">

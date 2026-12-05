@@ -1,7 +1,7 @@
 <?php
 /**
  * Ship editor (shipEditor.php): saving what the game's client reads about the 3D models (the server
- * itself uses none of it): a ship class's model, scale, height and material colours, its entry in
+ * itself uses none of it): a ship class's model, scale, height, material colours and spinning part, its entry in
  * img/3d/ships.json (client-ts/renderer/shipModelCatalog.ts). The editor saves through shipEditorSave.php.
  *
  * This writes into the public folder, so it is for a local server only:
@@ -19,6 +19,8 @@ class ShipEditorSaving
     const LOCAL_HOSTS = array('localhost', '127.0.0.1', '[::1]');
     const MAX_MATERIALS = 64;
     const MAX_NAME = 128;
+    /** As MAX_SPIN_RPM in client-ts/renderer/shipModelCatalog.ts. */
+    const MAX_SPIN_RPM = 60;
     const CATALOG = 'img/3d/ships.json';
     const MODEL_PATH = '#^img/3d/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.glb$#';
 
@@ -67,6 +69,8 @@ class ShipEditorSaving
             }
             list($error, $materials) = self::materials(isset($input['materials']) ? $input['materials'] : array());
             if ($error) return array(400, array('error' => $error));
+            list($error, $spin) = self::spin(isset($input['spin']) ? $input['spin'] : null);
+            if ($error) return array(400, array('error' => $error));
         }
 
         $file = $publicDir . '/' . self::CATALOG;
@@ -77,13 +81,15 @@ class ShipEditorSaving
         }
         $entry = isset($catalog[$phpclass]) && is_array($catalog[$phpclass]) ? $catalog[$phpclass] : array();
         if ($model === null) {
-            unset($entry['model'], $entry['scale'], $entry['height'], $entry['materials']);
+            unset($entry['model'], $entry['scale'], $entry['height'], $entry['materials'], $entry['spin']);
         } else {
             $entry['model'] = $model;
             $entry['scale'] = $scale;
             $entry['height'] = $height;
             if ($materials) $entry['materials'] = $materials;
             else unset($entry['materials']);
+            if ($spin) $entry['spin'] = $spin;
+            else unset($entry['spin']);
         }
         if ($entry) $catalog[$phpclass] = $entry;
         else unset($catalog[$phpclass]);
@@ -91,6 +97,25 @@ class ShipEditorSaving
 
         if (!self::write($file, (object)$catalog)) return array(500, array('error' => 'Could not write ' . self::CATALOG . '.'));
         return array(200, array('file' => self::CATALOG, 'entry' => $entry ? $entry : null));
+    }
+
+    /**
+     * Checks a spinning part { node, axis: "x" | "y" | "z", rpm }: array(error or null, the spin or null).
+     * null (or nothing sent) is no spin.
+     */
+    private static function spin($given)
+    {
+        if ($given === null) return array(null, null);
+        if (!is_array($given)) return array('Spin must be { node, axis, rpm }.', null);
+        $node = isset($given['node']) ? $given['node'] : null;
+        $axis = isset($given['axis']) ? $given['axis'] : null;
+        $rpm = isset($given['rpm']) ? $given['rpm'] : null;
+        if (!is_string($node) || $node === '' || strlen($node) > self::MAX_NAME) return array('Bad spin part name.', null);
+        if (!in_array($axis, array('x', 'y', 'z'), true)) return array('Spin axis must be x, y or z.', null);
+        if ((!is_int($rpm) && !is_float($rpm)) || !is_finite($rpm) || abs($rpm) > self::MAX_SPIN_RPM) {
+            return array('Spin rpm must be a number from -' . self::MAX_SPIN_RPM . ' to ' . self::MAX_SPIN_RPM . '.', null);
+        }
+        return array(null, array('node' => $node, 'axis' => $axis, 'rpm' => $rpm));
     }
 
     /** Checks colours { name: "#rrggbb" }: array(error or null, the colours lower case, sorted by name). */

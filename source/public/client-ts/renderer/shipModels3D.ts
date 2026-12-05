@@ -21,17 +21,20 @@
 // - Lighting: harsh, as in space - one strong sun low over the board, so one side of a hull is lit
 //   and the other falls into deep shadow, with only a faint fill and a dim reflection so the dark
 //   metal keeps its shape. The board's materials are unlit, so these light the models only.
+// - Spin: a class's spin (shipModelCatalog.ts) turns one part of the model round its own axis, from
+//   the clock, each ship from an angle of its own so a fleet does not turn in step. While a spinning
+//   model is in view in 3D, spinningInView asks the board for frames (webglScene: SPIN_FRAME_MS).
 // - Shadows: the sun casts them, and every model both casts and receives, so a hull shadows itself
 //   (a wing darkens the hull behind it) and ships shadow each other. One shadow map follows the
 //   camera and covers the view, so its detail keeps pace with the zoom; the board itself (unlit)
 //   takes no shadows.
-import { AmbientLight, Box3, type Color, DirectionalLight, Group, MathUtils, Object3D, PCFShadowMap, PMREMGenerator, Vector3 } from 'three';
+import { AmbientLight, Box3, type Color, DirectionalLight, Group, MathUtils, Object3D, PCFShadowMap, PMREMGenerator, Quaternion, Vector3 } from 'three';
 import type { Material, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { sampleBackgroundTint } from './backgroundTint';
 import { CAVITY_LAYER, ModelCavity, patchCavity } from './modelCavity';
 import { fighterOverlayAlpha, overlayAlpha, setOverlayColour, type OverlaySource } from './modelOverlay';
 import { applyColours, modelMaterials, ownMaterials } from './modelColours';
-import { DEFAULT_MODEL_SCALE, type ModelSettings, ShipModelCatalog, shipModelCatalog } from './shipModelCatalog';
+import { DEFAULT_MODEL_SCALE, type ModelSettings, ShipModelCatalog, shipModelCatalog, type SpinSettings } from './shipModelCatalog';
 import { isMapBackgroundOff } from './terrain/StarField';
 
 /** Share of the image's width the model's length takes (the ship images fill nearly all of theirs). */
@@ -83,6 +86,37 @@ export function shadowRadius(zoom: number, width: number, height: number): numbe
 
 export { DEFAULT_MODEL_HEIGHT, DEFAULT_MODEL_SCALE } from './shipModelCatalog';
 
+/** Each ship's spinning part starts this many degrees on from the one before (by ship id): the golden angle, well spread. */
+export const SPIN_PHASE_STEP = 137.508;
+
+const SPIN_AXES = { x: new Vector3(1, 0, 0), y: new Vector3(0, 1, 0), z: new Vector3(0, 0, 1) } as const;
+
+/** The spinning part's turn at `time` (ms), radians: rpm turns a minute, from the ship's own start angle. */
+export function spinAngle(spin: SpinSettings, time: number, shipId = 0): number {
+    const turns = spin.rpm * time / 60000 + shipId * SPIN_PHASE_STEP / 360;
+    return (turns - Math.floor(turns)) * 2 * Math.PI;
+}
+
+/**
+ * Turns a model's spinning part (the object named spin.node; none: nothing turns) to `angle` round its
+ * own axis, from the rotation the .glb gave it; a part that is no longer the spinning one goes back
+ * to that rotation. holder: the ship's model holder, which keeps which part it turned.
+ */
+export function applySpin(holder: Object3D, spin: SpinSettings | null, angle: number): boolean {
+    const model = holder.children[0]?.children[0];
+    const node = spin && model ? model.getObjectByName(spin.node) ?? null : null;
+    const last = holder.userData.spinNode as Object3D | undefined;
+    if (last && last !== node) {
+        last.quaternion.copy(last.userData.spinBase as Quaternion);
+        delete holder.userData.spinNode;
+    }
+    if (!node || !spin) return false;
+    node.userData.spinBase ??= node.quaternion.clone();
+    holder.userData.spinNode = node;
+    node.quaternion.copy(node.userData.spinBase as Quaternion).multiply(new Quaternion().setFromAxisAngle(SPIN_AXES[spin.axis], angle));
+    return true;
+}
+
 /** A sprite a model replaces. uniforms: its zoomed-out side colour, which the model takes too (modelOverlay.ts). */
 export interface HullSprite { mesh: Object3D; uniforms?: OverlaySource }
 
@@ -92,7 +126,7 @@ export interface HullSprite { mesh: Object3D; uniforms?: OverlaySource }
  * and each fighter gets a model of its own.
  */
 export interface ModelledIcon {
-    ship: { phpclass?: string; canvasSize?: number };
+    ship: { id?: number; phpclass?: string; canvasSize?: number };
     mesh: Object3D;
     size: number;
     shipSprite: HullSprite | null;
@@ -197,6 +231,11 @@ export function fitModel(model: Object3D, imageWidth: number, modelScale = DEFAU
     return holder;
 }
 
+/** Whether an icon is near enough the view's centre to be seen (the shadow map's reach); no focus: yes. */
+function inView(mesh: Object3D, focus?: ShadowFocus): boolean {
+    return !focus || Math.hypot(mesh.position.x - focus.x, mesh.position.y - focus.y) <= focus.radius;
+}
+
 /** Each ship's model holder, kept on the icon so a rebuilt icon starts without one. */
 const holders = new WeakMap<object, Group>();
 
@@ -205,6 +244,8 @@ export class ShipModels3D {
     private readonly loaded = new Map<string, Object3D | null>();
     private readonly colouredModels = new Map<string, Object3D>();
     private lit = false;
+    /** Whether the last sync, in 3D, had a spinning part in view (the board should keep drawing). */
+    spinningInView = false;
     private catalogAsked = false;
     private sun: DirectionalLight | null = null;
     private rim: DirectionalLight | null = null;
@@ -229,14 +270,21 @@ export class ShipModels3D {
      * boardZScale: the scene's z scale (the 3D view presses the board flat).
      * focus: the part of the board in view, which the sun's shadow map covers.
      */
-    sync(icons: readonly ModelledIcon[], view3D: boolean, scene: Scene, boardZScale: number, focus?: ShadowFocus): void {
+    sync(icons: readonly ModelledIcon[], view3D: boolean, scene: Scene, boardZScale: number, focus?: ShadowFocus, time = performance.now()): void {
+        this.spinningInView = false;
         if (!this.catalog.loaded && !this.catalogAsked) {
             this.catalogAsked = true;
             void this.catalog.load().then(() => this.onLoaded());
         }
         for (const icon of icons) {
             const settings = this.catalog.settingsFor(icon.ship.phpclass) ?? null;
-            for (const hull of hullsOf(icon)) this.syncHull(icon, hull, settings, view3D, scene, boardZScale);
+            for (const hull of hullsOf(icon)) {
+                const holder = this.syncHull(icon, hull, settings, view3D, scene, boardZScale);
+                if (!holder || !view3D) continue;
+                const spin = settings?.spin ?? null;
+                const turning = applySpin(holder, spin, spin ? spinAngle(spin, time, icon.ship.id) : 0);
+                if (turning && spin!.rpm !== 0 && inView(icon.mesh, focus)) this.spinningInView = true;
+            }
         }
         // after the loop: the first model to arrive is what adds the sun
         if (this.sun) this.aimSun(this.sun, boardZScale, focus);
@@ -244,7 +292,7 @@ export class ShipModels3D {
     }
 
     /** One model (a ship's, or one fighter's of a flight) brought in line with the view. */
-    private syncHull(icon: ModelledIcon, hull: Hull, settings: ModelSettings | null, view3D: boolean, scene: Scene, boardZScale: number): void {
+    private syncHull(icon: ModelledIcon, hull: Hull, settings: ModelSettings | null, view3D: boolean, scene: Scene, boardZScale: number): Group | undefined {
         let holder = holders.get(hull.key);
         if (holder && holder.userData.path !== settings?.path) {
             // the class's model was changed (or taken away): the image until the new one is in
@@ -253,7 +301,7 @@ export class ShipModels3D {
             showSprite(hull, true);
             holder = undefined;
         }
-        if (!settings) return;
+        if (!settings) return undefined;
         if (view3D && !holder) {
             const model = this.coloured(settings.path, settings.materials, hull.sprite.uniforms?.overlayColor?.value, hull.fighter);
             if (model) {
@@ -264,12 +312,12 @@ export class ShipModels3D {
                 this.light(scene);
             }
         }
-        if (!holder) return;
+        if (!holder) return undefined;
         // every ship's sprite has the same (it follows the zoom), and every fighter's
         (hull.fighter ? fighterOverlayAlpha : overlayAlpha).value = hull.sprite.uniforms?.overlayAlpha?.value ?? 0;
         holder.visible = view3D;
         showSprite(hull, !view3D);
-        if (!view3D) return;
+        if (!view3D) return holder;
         // a fighter's sprite does not turn (the flight turns them all); the model's own turn stays 0
         holder.rotation.z = hull.fighter ? 0 : hull.sprite.mesh.rotation.z;
         // world scale: x/y = icon scale * fit; z = scene z * holder z, made to match
@@ -278,6 +326,7 @@ export class ShipModels3D {
         holder.scale.set(fit, fit, fit * iconScale / boardZScale);
         // hover: the icon's mesh is unscaled in z, the scene presses z by boardZScale
         holder.position.z = settings.height * iconScale / boardZScale;
+        return holder;
     }
 
     /**

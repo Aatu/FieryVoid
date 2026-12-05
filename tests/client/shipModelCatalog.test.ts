@@ -6,10 +6,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Object3D, Scene } from 'three';
 import {
-    CATALOG_PATH, DEFAULT_MODEL_HEIGHT, DEFAULT_MODEL_SCALE, ShipModelCatalog, parseCatalog, shipModelCatalog, type ShipModelEntry
+    CATALOG_PATH, DEFAULT_MODEL_HEIGHT, DEFAULT_MODEL_SCALE, MAX_SPIN_RPM, ShipModelCatalog, parseCatalog, parseSpin, shipModelCatalog, type ShipModelEntry
 } from '../../source/public/client-ts/renderer/shipModelCatalog';
 import { ShipModels3D, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
-import { editShipModel, modelOptions, postShip } from '../../source/public/client-ts/editor/shipModelPanel';
+import { DEFAULT_SPIN_AXIS, DEFAULT_SPIN_RPM, editShipModel, modelOptions, postShip, spinParts } from '../../source/public/client-ts/editor/shipModelPanel';
 
 const settle = () => new Promise((r) => setTimeout(r, 0));
 
@@ -33,6 +33,20 @@ describe('ShipModelCatalog', () => {
             B: { model: 'b.glb', materials: { bad: 'red' } },
             C: { model: 'c.glb', materials: 'x' }
         })).toEqual({ A: { model: 'a.glb', materials: { m: '#8a1a1a' } }, B: { model: 'b.glb' }, C: { model: 'c.glb' } });
+        // spin: only a well-formed one
+        expect(parseCatalog({
+            A: { model: 'a.glb', spin: { node: 'Ring', axis: 'y', rpm: -2.5 } },
+            B: { model: 'b.glb', spin: { node: 'Ring', axis: 'w', rpm: 2 } },
+            C: { model: 'c.glb', spin: { node: '', axis: 'x', rpm: 2 } },
+            D: { model: 'd.glb', spin: { node: 'Ring', axis: 'x', rpm: 61 } },
+            E: { model: 'e.glb', spin: { node: 'Ring', axis: 'x', rpm: '2' } },
+            F: { model: 'f.glb', spin: 'x' }
+        })).toEqual({
+            A: { model: 'a.glb', spin: { node: 'Ring', axis: 'y', rpm: -2.5 } },
+            B: { model: 'b.glb' }, C: { model: 'c.glb' }, D: { model: 'd.glb' }, E: { model: 'e.glb' }, F: { model: 'f.glb' }
+        });
+        expect(parseSpin({ node: 'Ring', axis: 'z', rpm: MAX_SPIN_RPM })).toEqual({ node: 'Ring', axis: 'z', rpm: MAX_SPIN_RPM });
+        expect(parseSpin(null)).toBeNull();
         expect(parseCatalog(null)).toEqual({});
         expect(parseCatalog([{ model: 'a.glb' }])).toEqual({});
     });
@@ -47,7 +61,7 @@ describe('ShipModelCatalog', () => {
         expect(catalog.settingsFor('Gquan')).toBeUndefined();
         await Promise.all([catalog.load(), catalog.load()]);
         expect(asked).toEqual([[CATALOG_PATH, { cache: 'no-cache' }]]);
-        expect(catalog.settingsFor('Gquan')).toEqual({ path: 'g.glb', scale: DEFAULT_MODEL_SCALE, height: 30, materials: {} });
+        expect(catalog.settingsFor('Gquan')).toEqual({ path: 'g.glb', scale: DEFAULT_MODEL_SCALE, height: 30, materials: {}, spin: null });
         expect(catalog.settingsFor('Other')).toBeNull();
         expect(catalog.settingsFor(undefined)).toBeNull();
 
@@ -64,7 +78,7 @@ describe('ShipModelCatalog', () => {
         const catalog = new ShipModelCatalog();
         catalog.set('A', { model: 'a.glb', scale: 2 });
         expect(catalog.loaded).toBe(true);
-        expect(catalog.settingsFor('A')).toEqual({ path: 'a.glb', scale: 2, height: DEFAULT_MODEL_HEIGHT, materials: {} });
+        expect(catalog.settingsFor('A')).toEqual({ path: 'a.glb', scale: 2, height: DEFAULT_MODEL_HEIGHT, materials: {}, spin: null });
         // entries and their colours are copies both ways
         const entry = { model: 'a.glb', materials: { m: '#000000' } };
         catalog.set('A', entry);
@@ -168,6 +182,7 @@ describe('the editor\'s model panel', () => {
         document.body.innerHTML = `
             <aside id="seModel" hidden><select id="seModelPath"></select>
             <input id="seModelScale"><input id="seModelHeight">
+            <select id="seSpinNode"></select><select id="seSpinAxis"><option value="x"></option><option value="y"></option><option value="z"></option></select><input id="seSpinRpm">
             <button id="seSave"></button><div id="seSaveStatus"></div></aside>`;
         const catalog = new ShipModelCatalog();
         catalog.setAll({ Gquan: { model: 'img/3d/narn/gquan.glb', scale: 1, height: 25, materials: { 'Material.001': '#000000' }, systems: { a: 1 } } });
@@ -238,6 +253,53 @@ describe('the editor\'s model panel', () => {
         expect(p.$<HTMLInputElement>('seModelScale').disabled).toBe(false);
     });
 
+    it('spin: the model\'s parts to pick from; a picked part spins, on its axis at its rpm; half typed waits', () => {
+        const p = page();
+        p.panel.setShip('Gquan');
+        const node = p.$<HTMLSelectElement>('seSpinNode');
+        const options = () => [...node.options].map((o) => o.value);
+        // no model in yet: only "none"; the axis and rpm wait for a part
+        expect(options()).toEqual(['']);
+        expect([node.disabled, p.$<HTMLSelectElement>('seSpinAxis').disabled, p.$<HTMLInputElement>('seSpinRpm').disabled]).toEqual([false, true, true]);
+        expect([p.$<HTMLSelectElement>('seSpinAxis').value, p.$<HTMLInputElement>('seSpinRpm').value]).toEqual([DEFAULT_SPIN_AXIS, String(DEFAULT_SPIN_RPM)]);
+        const model = new Group();
+        model.name = 'Scene';
+        const hull = new Mesh(new BoxGeometry(1, 1, 1));
+        hull.name = 'Hull';
+        const ring = new Group();
+        ring.name = 'Ring';
+        const marker = new Group();
+        marker.name = 'systemMarker';
+        model.add(hull, ring, marker);
+        p.panel.setModel(model);
+        expect(options()).toEqual(['', 'Hull', 'Ring']);
+        p.type('seSpinNode', 'Ring');
+        expect(p.catalog.entry('Gquan')!.spin).toEqual({ node: 'Ring', axis: DEFAULT_SPIN_AXIS, rpm: DEFAULT_SPIN_RPM });
+        expect(p.$<HTMLInputElement>('seSpinRpm').disabled).toBe(false);
+        p.type('seSpinAxis', 'z');
+        p.type('seSpinRpm', '-1.5');
+        expect(p.catalog.entry('Gquan')!.spin).toEqual({ node: 'Ring', axis: 'z', rpm: -1.5 });
+        for (const half of ['', '-', '61', '-100']) p.type('seSpinRpm', half);
+        expect(p.catalog.entry('Gquan')!.spin).toEqual({ node: 'Ring', axis: 'z', rpm: -1.5 });
+        p.type('seSpinRpm', '3');
+        // shown again: the entry's spin
+        p.panel.setShip('Gquan');
+        expect([node.value, p.$<HTMLSelectElement>('seSpinAxis').value, p.$<HTMLInputElement>('seSpinRpm').value]).toEqual(['Ring', 'z', '3']);
+        expect(options()).toEqual(['', 'Ring']); // the entry's part, before the model is in
+        // none: no spin
+        p.type('seSpinNode', '');
+        expect(p.catalog.entry('Gquan')!.spin).toBeUndefined();
+        expect(p.$<HTMLInputElement>('seSpinRpm').disabled).toBe(true);
+        // another model spins nothing (its parts are others)
+        p.type('seSpinRpm', '3');
+        p.panel.setModel(model);
+        p.type('seSpinNode', 'Ring');
+        p.type('seModelPath', 'img/3d/centauri/primus.glb');
+        expect(p.catalog.entry('Gquan')!.spin).toBeUndefined();
+        expect(node.value).toBe('');
+        expect(spinParts(null)).toEqual([]);
+    });
+
     it('picked colours go into the entry; none left takes them out', () => {
         const p = page();
         p.panel.setColours({ 'Material.003': '#8a1a1a' }); // no ship yet: nothing
@@ -304,10 +366,14 @@ describe('postShip', () => {
         expect(await postShip('Gquan', entry)).toEqual({ ok: true, message: 'Saved to img/3d/ships.json' });
         expect(sent[0]![0]).toBe('shipEditorSave.php');
         expect(sent[0]![1].method).toBe('POST');
-        expect(JSON.parse(sent[0]![1].body as string)).toEqual({ phpclass: 'Gquan', ...entry });
+        expect(JSON.parse(sent[0]![1].body as string)).toEqual({ phpclass: 'Gquan', ...entry, spin: null });
+        // a spin goes with it
+        const spinning = { ...entry, spin: { node: 'Ring', axis: 'z' as const, rpm: -2 } };
+        await postShip('Gquan', spinning);
+        expect(JSON.parse(sent.pop()![1].body as string)).toEqual({ phpclass: 'Gquan', ...spinning });
         // no model: the model goes, with its colours
         await postShip('Gquan', null);
-        expect(JSON.parse(sent[1]![1].body as string)).toEqual({ phpclass: 'Gquan', model: null, materials: {} });
+        expect(JSON.parse(sent[1]![1].body as string)).toEqual({ phpclass: 'Gquan', model: null, materials: {}, spin: null });
         reply(403, { error: 'Saving works on a local server only.' });
         expect(await postShip('Gquan', entry)).toEqual({ ok: false, message: 'Saving works on a local server only.' });
         vi.stubGlobal('fetch', async () => { throw new Error('offline'); });
