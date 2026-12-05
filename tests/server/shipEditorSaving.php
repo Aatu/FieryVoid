@@ -36,19 +36,19 @@ $public = sys_get_temp_dir() . '/fv-ship-editor-' . getmypid();
 mkdir($public . '/img/3d/narn', 0777, true);
 file_put_contents($public . '/img/3d/narn/gquan.glb', 'glb');
 file_put_contents($public . '/secret.php', '<?php');
-$json = $public . '/img/3d/narn/gquan.json';
-
+// a ship class's entry in img/3d/ships.json
+$catalog = $public . '/img/3d/ships.json';
+$ship = function ($input) use ($public) { return ShipEditorSaving::saveShip($public, $input); };
+$good = array('phpclass' => 'Gquan', 'model' => 'img/3d/narn/gquan.glb', 'scale' => 1.5, 'height' => 30);
 foreach (array(
     'img/3d/../secret.glb', 'img/3d/narn/../../secret.glb', '/etc/passwd', 'img/3d/narn/gquan.php',
-    'img/maps/x.glb', 'img/3d/narn/gquan.glb.json', 'img/3d/narn/gquan', '', null, 5
+    'img/maps/x.glb', 'img/3d/narn/gquan.glb.json', 'img/3d/narn/gquan', '', 5
 ) as $bad) {
-    list($status) = ShipEditorSaving::save($public, array('modelPath' => $bad, 'materials' => array()));
-    check('refuses the path ' . var_export($bad, true), $status === 400);
+    list($status) = $ship(array_merge($good, array('model' => $bad)));
+    check('ship: refuses the model path ' . var_export($bad, true), $status === 400);
 }
-list($status) = ShipEditorSaving::save($public, array('modelPath' => 'img/3d/narn/none.glb', 'materials' => array()));
-check('refuses a model that is not there', $status === 404);
-check('refuses no input', ShipEditorSaving::save($public, null)[0] === 400);
-
+$many = array();
+for ($i = 0; $i <= ShipEditorSaving::MAX_MATERIALS; $i++) $many['m' . $i] = '#000000';
 foreach (array(
     'not a colour' => array('Material.003' => 'red'),
     'short hex' => array('Material.003' => '#f00'),
@@ -59,35 +59,11 @@ foreach (array(
     'an empty name' => array('' => '#8a1a1a'),
     'a long name' => array(str_repeat('a', 129) => '#8a1a1a'),
     'not a map' => 'x',
+    'too many materials' => $many,
 ) as $what => $materials) {
-    list($status) = ShipEditorSaving::save($public, array('modelPath' => 'img/3d/narn/gquan.glb', 'materials' => $materials));
-    check('refuses ' . $what, $status === 400);
+    list($status) = $ship(array_merge($good, array('materials' => $materials)));
+    check('ship: refuses colours: ' . $what, $status === 400);
 }
-$many = array();
-for ($i = 0; $i <= ShipEditorSaving::MAX_MATERIALS; $i++) $many['m' . $i] = '#000000';
-check('refuses too many materials', ShipEditorSaving::save($public, array('modelPath' => 'img/3d/narn/gquan.glb', 'materials' => $many))[0] === 400);
-check('nothing written by a refused save', !is_file($json));
-
-// what: the colours, lower case, sorted, next to the model
-list($status, $body) = ShipEditorSaving::save($public, array(
-    'modelPath' => 'img/3d/narn/gquan.glb', 'materials' => array('Material.003' => '#8A1A1A', 'Hull' => '#102030')
-));
-check('saves: 200, names the file', $status === 200 && $body['file'] === 'img/3d/narn/gquan.json');
-$saved = json_decode(file_get_contents($json), true);
-check('writes the colours, lower case, by name', $saved === array('materials' => array('Hull' => '#102030', 'Material.003' => '#8a1a1a')));
-
-// the file may hold more than colours later (system positions): a save keeps the rest
-file_put_contents($json, json_encode(array('systems' => array('a' => 1), 'materials' => array('Old' => '#ffffff'))));
-ShipEditorSaving::save($public, array('modelPath' => 'img/3d/narn/gquan.glb', 'materials' => array('Hull' => '#000000')));
-$saved = json_decode(file_get_contents($json), true);
-check('keeps what else the file holds; replaces the colours', $saved === array('systems' => array('a' => 1), 'materials' => array('Hull' => '#000000')));
-ShipEditorSaving::save($public, array('modelPath' => 'img/3d/narn/gquan.glb', 'materials' => array()));
-check('no colours: an empty map, not a list', strpos(file_get_contents($json), '"materials": {}') !== false);
-
-// a ship class's entry in img/3d/ships.json
-$catalog = $public . '/img/3d/ships.json';
-$ship = function ($input) use ($public) { return ShipEditorSaving::saveShip($public, $input); };
-$good = array('phpclass' => 'Gquan', 'model' => 'img/3d/narn/gquan.glb', 'scale' => 1.5, 'height' => 30);
 foreach (array(
     'no class' => array('phpclass' => null),
     'a class with a dot' => array('phpclass' => 'Gquan.x'),
@@ -119,17 +95,23 @@ check('ship: nothing written by a refused save', !is_file($catalog));
 list($status, $body) = $ship($good);
 check('ship: saves, names the file', $status === 200 && $body['file'] === 'img/3d/ships.json');
 check('ship: writes the entry', json_decode(file_get_contents($catalog), true) === array('Gquan' => array('model' => 'img/3d/narn/gquan.glb', 'scale' => 1.5, 'height' => 30)));
+// colours: lower case, sorted by name; none, no materials key
+$ship(array_merge($good, array('materials' => array('Material.003' => '#8A1A1A', 'Hull' => '#102030'))));
+check('ship: writes the colours, lower case, by name', json_decode(file_get_contents($catalog), true)['Gquan']['materials'] === array('Hull' => '#102030', 'Material.003' => '#8a1a1a'));
+$ship(array_merge($good, array('materials' => array())));
+check('ship: no colours, no materials key', !isset(json_decode(file_get_contents($catalog), true)['Gquan']['materials']));
 check('ship: a whole scale stays a number', $ship(array_merge($good, array('scale' => 1)))[0] === 200
     && json_decode(file_get_contents($catalog), true)['Gquan']['scale'] === 1);
-file_put_contents($catalog, json_encode(array('Primus' => array('model' => 'p.glb'), 'Gquan' => array('model' => 'old.glb', 'scale' => 9, 'systems' => array('a' => 1)))));
+file_put_contents($catalog, json_encode(array('Primus' => array('model' => 'p.glb'), 'Gquan' => array('model' => 'old.glb', 'scale' => 9, 'materials' => array('x' => '#000000'), 'systems' => array('a' => 1)))));
 $ship(array('phpclass' => 'Altarian', 'model' => 'img/3d/narn/gquan.glb', 'scale' => 1, 'height' => 25));
 $ship($good);
 $saved = json_decode(file_get_contents($catalog), true);
 check('ship: other classes kept, sorted by class', array_keys($saved) === array('Altarian', 'Gquan', 'Primus') && $saved['Primus'] === array('model' => 'p.glb'));
-check('ship: the rest of the entry kept', $saved['Gquan'] === array('model' => 'img/3d/narn/gquan.glb', 'scale' => 1.5, 'systems' => array('a' => 1), 'height' => 30));
+check('ship: the rest of the entry kept; colours replaced', $saved['Gquan'] === array('model' => 'img/3d/narn/gquan.glb', 'scale' => 1.5, 'systems' => array('a' => 1), 'height' => 30));
+$ship(array_merge($good, array('materials' => array('x' => '#000000'))));
 list($status, $body) = $ship(array('phpclass' => 'Gquan', 'model' => null));
 $saved = json_decode(file_get_contents($catalog), true);
-check('ship: no model takes model, scale and height away, keeps the rest', $status === 200 && $saved['Gquan'] === array('systems' => array('a' => 1)));
+check('ship: no model takes model, scale, height and colours away, keeps the rest', $status === 200 && $saved['Gquan'] === array('systems' => array('a' => 1)));
 $ship(array('phpclass' => 'Altarian', 'model' => null));
 $saved = json_decode(file_get_contents($catalog), true);
 check('ship: an entry left empty goes', !isset($saved['Altarian']));

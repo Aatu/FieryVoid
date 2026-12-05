@@ -1,16 +1,16 @@
 /**
- * Model colours (renderer/modelColours.ts, editor/materialColours.ts): a model's material base
- * colours, set in the ship editor and saved in a JSON file next to the model, override the .glb's
- * when the game loads it; materials the file does not name keep the .glb's colour.
+ * Model colours (renderer/modelColours.ts, editor/materialColours.ts): a ship class's material base
+ * colours, set in the ship editor and kept in its entry in img/3d/ships.json, override the .glb's;
+ * materials the entry does not name keep the .glb's colour. Classes sharing a model colour it apart.
  */
-import { afterEach, describe, expect, it } from 'vitest';
-import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Object3D, Scene } from 'three';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Object3D, Scene, type Material } from 'three';
 import {
-    applyColours, changedColours, colourOf, coloursPath, defaultColourOf, fetchModelColours, modelMaterials, parseColours
+    applyColours, changedColours, colourOf, defaultColourOf, modelMaterials, ownMaterials, parseColours
 } from '../../source/public/client-ts/renderer/modelColours';
 import { editColours } from '../../source/public/client-ts/editor/materialColours';
-import { shipModelCatalog } from '../../source/public/client-ts/renderer/shipModelCatalog';
 import { ShipModels3D, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
+import { shipModelCatalog } from '../../source/public/client-ts/renderer/shipModelCatalog';
 
 /** A model as the G'Quan's: a dark hull, a textured part (white base colour), a grey part; one shared. */
 function model() {
@@ -22,29 +22,13 @@ function model() {
     return { root, hull, decals, grey };
 }
 
+const named = (root: Object3D, name: string) => modelMaterials(root).find((m) => m.name === name)!;
+
 describe('modelColours', () => {
-    it('keeps the colours next to the model', () => {
-        expect(coloursPath('img/3d/narn/gquan.glb')).toBe('img/3d/narn/gquan.json');
-        expect(coloursPath('img/3d/narn/gquan.GLB')).toBe('img/3d/narn/gquan.json');
-    });
-
-    it('reads only well-formed colours from the file', () => {
-        expect(parseColours({ materials: { a: '#8A1A1A', b: 'red', c: 5, d: '#fff' } })).toEqual({ materials: { a: '#8a1a1a' } });
-        expect(parseColours(null)).toEqual({ materials: {} });
-        expect(parseColours({ materials: ['#000000'] })).toEqual({ materials: {} });
-    });
-
-    it('fetches the file afresh each time; no file (or a broken one) is no colours', async () => {
-        const asked: [string, RequestInit | undefined][] = [];
-        const reply = (status: number, body: unknown) => (async (url: string, init?: RequestInit) => {
-            asked.push([url, init]);
-            return { ok: status === 200, json: async () => body } as Response;
-        }) as typeof fetch;
-        expect(await fetchModelColours('img/3d/narn/gquan.glb', reply(200, { materials: { a: '#102030' } }))).toEqual({ materials: { a: '#102030' } });
-        expect(asked[0]).toEqual(['img/3d/narn/gquan.json', { cache: 'no-cache' }]);
-        expect(await fetchModelColours('x.glb', reply(404, null))).toBeNull();
-        expect(await fetchModelColours('x.glb', (async () => { throw new Error('offline'); }) as typeof fetch)).toBeNull();
-        expect(await fetchModelColours('x.glb', (async () => ({ ok: true, json: async () => { throw new SyntaxError('bad'); } })) as unknown as typeof fetch)).toBeNull();
+    it('reads only well-formed colours', () => {
+        expect(parseColours({ a: '#8A1A1A', b: 'red', c: 5, d: '#fff' })).toEqual({ a: '#8a1a1a' });
+        expect(parseColours(null)).toEqual({});
+        expect(parseColours(['#000000'])).toEqual({});
     });
 
     it('lists each material with a base colour once, in the model\'s order', () => {
@@ -52,12 +36,11 @@ describe('modelColours', () => {
         expect(modelMaterials(root)).toEqual([hull, decals, grey]);
     });
 
-    it('colours the materials the file names; the rest keep the .glb\'s, and the .glb\'s are remembered', () => {
+    it('colours the materials named; the rest keep the .glb\'s, and the .glb\'s are remembered', () => {
         const { root, hull, decals, grey } = model();
-        applyColours(root, { materials: { 'Material.003': '#8a1a1a', Other: '#00ff00' } });
+        applyColours(root, { 'Material.003': '#8a1a1a', Other: '#00ff00' });
         expect([colourOf(hull), colourOf(decals), colourOf(grey)]).toEqual(['#28323a', '#8a1a1a', '#666677']);
         expect(defaultColourOf(decals)).toBe('#ffffff');
-        // a second clone's load (shared materials) keeps the first remembered colour
         applyColours(root, null);
         expect(defaultColourOf(decals)).toBe('#ffffff');
         expect(colourOf(decals)).toBe('#8a1a1a');
@@ -71,6 +54,24 @@ describe('modelColours', () => {
         }
     });
 
+    it('copies a model with materials of its own, still shared where the model shared them', () => {
+        const { root, hull, decals } = model();
+        const copy = ownMaterials(root);
+        const materials = modelMaterials(copy);
+        expect(materials).toHaveLength(3);
+        expect(materials).not.toContain(hull);
+        expect((copy.children[0] as Mesh).material).toBe((copy.children[3] as Mesh).material);
+        expect((copy.children[0] as Mesh).geometry).toBe((root.children[0] as Mesh).geometry);
+        named(copy, 'Material.003').color.set('#123456');
+        expect(colourOf(decals)).toBe('#ffffff');
+        // a mesh with several materials gets copies of each
+        const multi = new Group();
+        multi.add(new Mesh(new BoxGeometry(1, 1, 1), [hull, decals] as Material[]));
+        const multiCopy = (ownMaterials(multi).children[0] as Mesh).material as Material[];
+        expect(multiCopy.map((m) => m.name)).toEqual(['Material.001', 'Material.003']);
+        expect(multiCopy).not.toContain(hull);
+    });
+
     it('saves only colours that differ from the .glb\'s, of named materials', () => {
         const { root, hull, decals } = model();
         applyColours(root, null);
@@ -79,55 +80,72 @@ describe('modelColours', () => {
         applyColours(root, null);
         decals.color.set('#8a1a1a');
         unnamed.color.set('#000000');
-        expect(changedColours(root)).toEqual({ materials: { 'Material.003': '#8a1a1a' } });
+        expect(changedColours(root)).toEqual({ 'Material.003': '#8a1a1a' });
         hull.color.set('#28323a'); // set to its own colour: nothing to save
-        expect(changedColours(root)).toEqual({ materials: { 'Material.003': '#8a1a1a' } });
+        expect(changedColours(root)).toEqual({ 'Material.003': '#8a1a1a' });
     });
 });
 
-describe('ShipModels3D with a colour file', () => {
-    const icon = (): ModelledIcon => {
+describe('ShipModels3D colours each class from its entry', () => {
+    beforeEach(() => shipModelCatalog.setAll({}));
+    const icon = (phpclass: string): ModelledIcon => {
         const mesh = new Object3D(), sprite = new Object3D();
         mesh.add(sprite);
-        shipModelCatalog.setAll({ Gquan: { model: 'img/3d/narn/gquan.glb' } });
-        return { ship: { phpclass: 'Gquan' }, mesh, size: 200, shipSprite: { mesh: sprite } };
+        return { ship: { phpclass }, mesh, size: 200, shipSprite: { mesh: sprite } };
     };
     const settle = () => new Promise((r) => setTimeout(r, 0));
+    const shown = (models: ShipModels3D, ship: ModelledIcon) => models.modelOf(ship)!.model;
 
-    it('loads the model\'s colours with it, before the model is shown', async () => {
+    it('two classes on one model in their own colours; the loaded .glb is left as the file has it', async () => {
         const { root, decals } = model();
-        const asked: string[] = [];
-        const models = new ShipModels3D(() => { }, null, async () => root, async () => null,
-            async (path) => { asked.push(path); return { materials: { 'Material.003': '#8a1a1a' } }; });
-        const shown = icon();
-        models.sync([shown], true, new Scene(), 1e-3);
+        let loads = 0;
+        const models = new ShipModels3D(() => { }, null, async () => { loads++; return root; }, async () => null);
+        shipModelCatalog.setAll({
+            Gquan: { model: 'g.glb', materials: { 'Material.003': '#8a1a1a' } },
+            Gtal: { model: 'g.glb', materials: { 'Material.003': '#1a1a8a' } },
+            Plain: { model: 'g.glb' }
+        });
+        const ships = [icon('Gquan'), icon('Gtal'), icon('Plain'), icon('Gquan')];
+        models.sync(ships, true, new Scene(), 1e-3);
         await settle();
-        models.sync([shown], true, new Scene(), 1e-3);
-        expect(asked).toEqual(['img/3d/narn/gquan.glb']);
-        expect(models.modelOf(shown)).not.toBeNull();
-        expect(colourOf(decals)).toBe('#8a1a1a');
-        expect(defaultColourOf(decals)).toBe('#ffffff');
+        models.sync(ships, true, new Scene(), 1e-3);
+        expect(loads).toBe(1);
+        const [gquan, gtal, plain, gquan2] = ships.map((s) => shown(models, s));
+        expect(colourOf(named(gquan!, 'Material.003'))).toBe('#8a1a1a');
+        expect(colourOf(named(gtal!, 'Material.003'))).toBe('#1a1a8a');
+        expect(colourOf(named(plain!, 'Material.003'))).toBe('#ffffff');
+        expect(defaultColourOf(named(gquan!, 'Material.003'))).toBe('#ffffff');
+        // ships of one class share their class's materials
+        expect(named(gquan2!, 'Material.003')).toBe(named(gquan!, 'Material.003'));
+        // the .glb: untouched (not coloured, not patched for the 3D view)
+        expect(colourOf(decals)).toBe('#ffffff');
+        expect(decals.transparent).toBe(false);
+        expect(decals.userData.cavity).toBeUndefined();
     });
 
-    it('shows the model with its own colours if the colours fail', async () => {
-        const { root, decals } = model();
-        const models = new ShipModels3D(() => { }, null, async () => root, async () => null, async () => { throw new Error('no'); });
-        const shown = icon();
-        models.sync([shown], true, new Scene(), 1e-3);
+    it('a class\'s copy is solid where the .glb is opaque, though its first ship made the copy transparent', async () => {
+        const { root } = model();
+        const models = new ShipModels3D(() => { }, null, async () => root, async () => null);
+        shipModelCatalog.setAll({ A: { model: 'g.glb' }, B: { model: 'g.glb', materials: { 'Material.003': '#8a1a1a' } } });
+        const ships = [icon('A'), icon('B')];
+        models.sync(ships, true, new Scene(), 1e-3);
         await settle();
-        models.sync([shown], true, new Scene(), 1e-3);
-        expect(models.modelOf(shown)).not.toBeNull();
-        expect(colourOf(decals)).toBe('#ffffff');
+        models.sync(ships, true, new Scene(), 1e-3);
+        for (const ship of ships) {
+            const decals = named(shown(models, ship), 'Material.003');
+            expect([decals.userData.textureOverBase, decals.transparent, decals.userData.cavity]).toEqual([true, true, true]);
+        }
     });
 });
 
-describe('the editor\'s colours panel', () => {
+describe('the editor\'s colours list', () => {
     afterEach(() => { document.body.innerHTML = ''; });
 
     function page() {
         document.body.innerHTML = `<div id="seMaterials" hidden><div id="seMaterialList"></div></div>`;
-        let renders = 0, changes = 0;
-        const panel = editColours({ requestRender: () => { renders++; } }, () => { changes++; });
+        let renders = 0;
+        const changes: Record<string, string>[] = [];
+        const panel = editColours({ requestRender: () => { renders++; } }, (materials) => { changes.push(materials); });
         const $ = (id: string) => document.getElementById(id)!;
         const rows = () => [...document.querySelectorAll('.se-material')].map((row) => ({
             name: row.querySelector('.se-material-name')!.textContent,
@@ -138,82 +156,48 @@ describe('the editor\'s colours panel', () => {
             input.value = value;
             input.dispatchEvent(new Event('input'));
         };
-        return { panel, $, rows, pick, renders: () => renders, changes: () => changes };
+        return { panel, $, rows, pick, changes, renders: () => renders };
     }
 
-    it('lists the model\'s materials with their colours, once the model is in', () => {
+    it('lists the model\'s materials with their colours (the class\'s already on), once the model is in', () => {
         const p = page();
         const { root } = model();
-        applyColours(root, null);
-        p.panel.setModel('img/3d/narn/gquan.glb', null);
+        applyColours(root, { 'Material.003': '#941100' });
+        p.panel.setModel(null);
         expect(p.$('seMaterials').hidden).toBe(true);
-        p.panel.setModel('img/3d/narn/gquan.glb', root);
+        p.panel.setModel(root);
         expect(p.$('seMaterials').hidden).toBe(false);
         expect(p.rows().map((r) => [r.name, r.input.value, r.reset.disabled])).toEqual([
-            ['Material.001', '#28323a', true], ['Material.003', '#ffffff', true], ['Material.004', '#666677', true]
+            ['Material.001', '#28323a', true], ['Material.003', '#941100', false], ['Material.004', '#666677', true]
         ]);
+        p.panel.setModel(null);
+        expect([p.$('seMaterials').hidden, p.rows()]).toEqual([true, []]);
     });
 
-    it('a picked colour shows at once; Default puts the .glb\'s back', () => {
+    it('a picked colour shows at once and is handed on with the other changed colours; Default puts the .glb\'s back', () => {
         const p = page();
         const { root, decals } = model();
-        applyColours(root, null);
-        p.panel.setModel('img/3d/narn/gquan.glb', root);
-        const before = p.renders();
+        applyColours(root, { 'Material.001': '#000000' });
+        p.panel.setModel(root);
         const row = p.rows()[1]!;
         p.pick(row.input, '#8a1a1a');
         expect(colourOf(decals)).toBe('#8a1a1a');
-        expect(p.renders()).toBeGreaterThan(before);
+        expect(p.renders()).toBe(1);
         expect(row.reset.disabled).toBe(false);
-        expect(p.changes()).toBe(1);
+        expect(p.changes).toEqual([{ 'Material.001': '#000000', 'Material.003': '#8a1a1a' }]);
         row.reset.click();
         expect(colourOf(decals)).toBe('#ffffff');
         expect(row.input.value).toBe('#ffffff');
         expect(row.reset.disabled).toBe(true);
+        expect(p.changes.at(-1)).toEqual({ 'Material.001': '#000000' });
     });
 
-    it('keeps unsaved colours over a reload of the same model, drops them for another', () => {
-        const p = page();
-        const first = model();
-        applyColours(first.root, null);
-        p.panel.setModel('img/3d/narn/gquan.glb', first.root);
-        p.pick(p.rows()[1]!.input, '#8a1a1a');
-        // a new background: the same model, loaded afresh with its own colours
-        const again = model();
-        applyColours(again.root, null);
-        p.panel.setModel('img/3d/narn/gquan.glb', null);
-        p.panel.setModel('img/3d/narn/gquan.glb', again.root);
-        expect(colourOf(again.decals)).toBe('#8a1a1a');
-        expect(p.rows()[1]!.input.value).toBe('#8a1a1a');
-        // another ship
-        const other = model();
-        applyColours(other.root, null);
-        p.panel.setModel('img/3d/centauri/primus.glb', other.root);
-        expect(colourOf(other.decals)).toBe('#ffffff');
-        expect(p.panel.edits().size).toBe(0);
-    });
-
-    it('gives Save the model\'s changed colours, only once a colour was picked', () => {
-        const p = page();
-        const { root } = model();
-        applyColours(root, null);
-        p.panel.setModel('img/3d/narn/gquan.glb', root);
-        expect(p.panel.changes()).toBeNull();
-        p.pick(p.rows()[1]!.input, '#8a1a1a');
-        expect(p.panel.changes()).toEqual({ modelPath: 'img/3d/narn/gquan.glb', colours: { materials: { 'Material.003': '#8a1a1a' } } });
-        // back to the .glb's colour: still saved, so the file loses it
-        p.rows()[1]!.reset.click();
-        expect(p.panel.changes()).toEqual({ modelPath: 'img/3d/narn/gquan.glb', colours: { materials: {} } });
-        p.panel.setModel('img/3d/narn/gquan.glb', null);
-        expect(p.panel.changes()).toBeNull();
-    });
-
-    it('an unnamed material cannot be coloured (the file keys colours by name)', () => {
+    it('an unnamed material cannot be coloured (colours are kept by name)', () => {
         const p = page();
         const root = new Group();
         root.add(new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial()));
         applyColours(root, null);
-        p.panel.setModel('x.glb', root);
+        p.panel.setModel(root);
         expect(p.rows()[0]!.input.disabled).toBe(true);
         expect(p.rows()[0]!.name).toBe('(no name)');
     });

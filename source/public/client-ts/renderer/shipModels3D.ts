@@ -29,7 +29,7 @@ import { AmbientLight, Box3, DirectionalLight, Group, MathUtils, Object3D, PCFSh
 import type { Material, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { sampleBackgroundTint } from './backgroundTint';
 import { CAVITY_LAYER, ModelCavity, patchCavity } from './modelCavity';
-import { applyColours, fetchModelColours, type ModelColours } from './modelColours';
+import { applyColours, ownMaterials } from './modelColours';
 import { DEFAULT_MODEL_SCALE, ShipModelCatalog, shipModelCatalog } from './shipModelCatalog';
 import { isMapBackgroundOff } from './terrain/StarField';
 
@@ -148,6 +148,7 @@ const holders = new WeakMap<object, Group>();
 export class ShipModels3D {
     private readonly models = new Map<string, Promise<Object3D | null>>();
     private readonly loaded = new Map<string, Object3D | null>();
+    private readonly colouredModels = new Map<string, Object3D>();
     private lit = false;
     private catalogAsked = false;
     private sun: DirectionalLight | null = null;
@@ -160,13 +161,11 @@ export class ShipModels3D {
      * onLoaded: called when a model has arrived (the board should repaint).
      * renderer: for the environment map that gives the models' metal something to reflect.
      * sampleTint: the map picture's colour for the rim light (null = keep RIM_COLOR).
-     * loadColours: the model's colour file (modelColours.ts; null = the .glb's own colours).
      * catalog: which class has which model (img/3d/ships.json), loaded on the first sync.
      */
     constructor(private readonly onLoaded: () => void, private readonly renderer: WebGLRenderer | null = null,
         private readonly load: ModelLoader = loadGltf,
         private readonly sampleTint: () => Promise<number | null> = sampleBackgroundTint,
-        private readonly loadColours: (path: string) => Promise<ModelColours | null> = fetchModelColours,
         private readonly catalog: ShipModelCatalog = shipModelCatalog) { }
 
     /**
@@ -193,7 +192,7 @@ export class ShipModels3D {
             }
             if (!settings) continue;
             if (view3D && !holder) {
-                const model = this.get(settings.path);
+                const model = this.coloured(settings.path, settings.materials);
                 if (model) {
                     holder = fitModel(model.clone(true), icon.size / 2, DEFAULT_MODEL_SCALE);
                     holder.userData.path = settings.path;
@@ -280,13 +279,28 @@ export class ShipModels3D {
         this.cavity = null;
     }
 
+    /**
+     * The model at path in a class's colours: a copy with materials of its own, one per model and
+     * colours, which that class's ships clone (sharing its materials). The loaded .glb itself is
+     * never drawn, so its materials stay as the file has them.
+     */
+    private coloured(path: string, materials: Record<string, string>): Object3D | null {
+        const model = this.get(path);
+        if (!model) return null;
+        const key = path + JSON.stringify(Object.entries(materials).sort());
+        let copy = this.colouredModels.get(key);
+        if (!copy) {
+            copy = ownMaterials(model);
+            applyColours(copy, materials);
+            this.colouredModels.set(key, copy);
+        }
+        return copy;
+    }
+
     /** The loaded model for path, or null while it loads (or if it failed); starts the load. */
     private get(path: string): Object3D | null {
         if (!this.models.has(path)) {
-            // the colour file loads alongside; without one (or if it fails) the .glb's colours stay
-            const colours = this.loadColours(path).catch(() => null);
-            this.models.set(path, Promise.all([this.load(path), colours]).then(([model, found]) => {
-                applyColours(model, found);
+            this.models.set(path, this.load(path).then((model) => {
                 this.loaded.set(path, model);
                 this.onLoaded();
                 return model;

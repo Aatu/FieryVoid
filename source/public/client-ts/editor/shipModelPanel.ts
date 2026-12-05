@@ -1,14 +1,12 @@
 // Ship editor: the shown ship class's model, scale and height (its entry in img/3d/ships.json,
-// renderer/shipModelCatalog.ts), and Save for everything the panel holds: that entry, and the
-// model's material colours (materialColours.ts). A change shows at once: the page's catalog is what
-// the editor's 3D view draws from.
+// renderer/shipModelCatalog.ts), and Save for the entry, its material colours (materialColours.ts)
+// included. A change shows at once: the page's catalog is what the editor's 3D view draws from.
 //
 // Saving needs the server's shipEditorSave flag (docker/php/varconfig.php: a local server only, as it
 // writes into the public folder); without it the page has no Save button.
-import type { ModelColours } from '../renderer/modelColours';
 import { DEFAULT_MODEL_HEIGHT, DEFAULT_MODEL_SCALE, type ShipModelCatalog, type ShipModelEntry } from '../renderer/shipModelCatalog';
-import { postColours, type SaveColours, type SaveResult } from './materialColours';
 
+export interface SaveResult { ok: boolean; message: string }
 export type SaveShip = (phpclass: string, entry: ShipModelEntry | null) => Promise<SaveResult>;
 
 /** Sends a class's entry to shipEditorSave.php, which writes it into img/3d/ships.json. */
@@ -16,7 +14,7 @@ export const postShip: SaveShip = async (phpclass, entry) => {
     try {
         const response = await fetch('shipEditorSave.php', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ phpclass, model: entry?.model ?? null, scale: entry?.scale, height: entry?.height })
+            body: JSON.stringify({ phpclass, model: entry?.model ?? null, scale: entry?.scale, height: entry?.height, materials: entry?.materials ?? {} })
         });
         const body = await response.json().catch(() => ({})) as { error?: string; file?: string };
         if (!response.ok) return { ok: false, message: body.error ?? `Not saved (${response.status})` };
@@ -35,21 +33,18 @@ export function modelOptions(models: readonly string[], current: string | null):
 
 /**
  * The panel (#seModel). setShip shows a class's entry (null: no ship, the panel hides). onChange: the
- * entry changed (the ship list's 3D tags follow it). colours: the material list's unsaved colours.
+ * entry changed (the ship list's 3D tags follow it). setColours: the material list's picked colours.
  */
 export function editShipModel(options: {
     view: { requestRender(): void };
     catalog: ShipModelCatalog;
-    colours: { changes(): { modelPath: string; colours: ModelColours } | null };
     canSave: boolean;
     models: readonly string[];
     onChange?: () => void;
     saveShip?: SaveShip;
-    saveColours?: SaveColours;
 }) {
-    const { view, catalog, colours, canSave, models } = options;
+    const { view, catalog, canSave, models } = options;
     const saveShip = options.saveShip ?? postShip;
-    const saveColours = options.saveColours ?? postColours;
     const $ = (id: string) => document.getElementById(id)!;
     const panel = $('seModel');
     const select = $('seModelPath') as HTMLSelectElement;
@@ -93,6 +88,8 @@ export function editShipModel(options: {
         // (an empty scale reads as 0, an empty height as 0 too, hence its own check)
         if (select.value && (!Number.isFinite(scale) || scale <= 0 || heightInput.value.trim() === '' || !Number.isFinite(height))) return;
         const old = catalog.entry(phpclass);
+        // another model has other materials: its colours start from the .glb's
+        if (old && old.model !== select.value) delete old.materials;
         catalog.set(phpclass, select.value ? { ...old, model: select.value, scale, height } : null);
         scaleInput.disabled = heightInput.disabled = !select.value;
         setStatus('Not saved');
@@ -103,30 +100,32 @@ export function editShipModel(options: {
     scaleInput.addEventListener('input', change);
     heightInput.addEventListener('input', change);
 
+    /** The material list's colours (those differing from the .glb's) into the class's entry. */
+    const setColours = (materials: Record<string, string>) => {
+        const entry = phpclass ? catalog.entry(phpclass) : null;
+        if (!phpclass || !entry) return;
+        if (Object.keys(materials).length) entry.materials = { ...materials };
+        else delete entry.materials;
+        catalog.set(phpclass, entry);
+        setStatus('Not saved');
+    };
+
     const save = async () => {
         if (!phpclass) return;
         const shown = phpclass;
+        const entry = catalog.entry(shown);
+        if (JSON.stringify(entry) === saved) {
+            setStatus('Nothing to save');
+            return;
+        }
         saveButton.disabled = true;
         setStatus('Saving…');
-        const messages: string[] = [];
-        let ok = true;
-        const entry = catalog.entry(shown);
-        if (JSON.stringify(entry) !== saved) {
-            const result = await saveShip(shown, entry);
-            if (result.ok) saved = JSON.stringify(entry);
-            ok &&= result.ok;
-            messages.push(result.message);
-        }
-        const picked = colours.changes();
-        if (picked) {
-            const result = await saveColours(picked.modelPath, picked.colours);
-            ok &&= result.ok;
-            messages.push(result.message);
-        }
+        const result = await saveShip(shown, entry);
+        if (result.ok) saved = JSON.stringify(entry);
         saveButton.disabled = false;
-        setStatus(messages.length ? messages.join(' · ') : 'Nothing to save', !ok);
+        setStatus(result.message, !result.ok);
     };
     saveButton.addEventListener('click', () => { void save(); });
 
-    return { setShip, save, setStatus };
+    return { setShip, save, setColours };
 }

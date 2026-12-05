@@ -2,11 +2,13 @@
 // use for any of it, so it lives with the models, in one file keyed by ship class (PHP phpclass):
 //
 //     img/3d/ships.json
-//     { "Gquan": { "model": "img/3d/narn/gquan.glb", "scale": 1, "height": 25 } }
+//     { "Gquan": { "model": "img/3d/narn/gquan.glb", "scale": 1, "height": 25,
+//                  "materials": { "Material.003": "#941100" } } }
 //
 // - model: the .glb, relative to the page like imagePath; a class without an entry is drawn as its image.
 // - scale: model size against the image (1 = as long as the image's ship); default DEFAULT_MODEL_SCALE.
 // - height: how high the model's middle hovers over the board, game units; default DEFAULT_MODEL_HEIGHT.
+// - materials: base colours by material name, over the .glb's (modelColours.ts); default none.
 // An entry may hold more later (the systems' positions on the model); what this file does not know
 // it keeps. One entry per class: a variant sharing a model has an entry of its own.
 //
@@ -18,8 +20,10 @@ export const DEFAULT_MODEL_SCALE = 1;
 export const DEFAULT_MODEL_HEIGHT = 25;
 export const CATALOG_PATH = 'img/3d/ships.json';
 
-export interface ShipModelEntry { model: string; scale?: number; height?: number; [more: string]: unknown }
-export interface ModelSettings { path: string; scale: number; height: number }
+import { parseColours } from './modelColours';
+
+export interface ShipModelEntry { model: string; scale?: number; height?: number; materials?: Record<string, string>; [more: string]: unknown }
+export interface ModelSettings { path: string; scale: number; height: number; materials: Record<string, string> }
 
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 
@@ -33,6 +37,11 @@ export function parseCatalog(json: unknown): Record<string, ShipModelEntry> {
         if (typeof entry.model !== 'string' || !entry.model) continue;
         if (!finite(entry.scale) || entry.scale <= 0) delete entry.scale;
         if (!finite(entry.height)) delete entry.height;
+        if (entry.materials !== undefined) {
+            const materials = parseColours(entry.materials);
+            if (Object.keys(materials).length) entry.materials = materials;
+            else delete entry.materials;
+        }
         entries[phpclass] = entry as ShipModelEntry;
     }
     return entries;
@@ -65,19 +74,22 @@ export class ShipModelCatalog {
         if (!this.entries) return undefined;
         const entry = phpclass ? this.entries[phpclass] : undefined;
         if (!entry) return null;
-        return { path: entry.model, scale: entry.scale ?? DEFAULT_MODEL_SCALE, height: entry.height ?? DEFAULT_MODEL_HEIGHT };
+        return {
+            path: entry.model, scale: entry.scale ?? DEFAULT_MODEL_SCALE, height: entry.height ?? DEFAULT_MODEL_HEIGHT,
+            materials: { ...entry.materials }
+        };
     }
 
     /** A copy of the class's entry, as the file has it (with what this file does not know). */
     entry(phpclass: string): ShipModelEntry | null {
         const entry = this.entries?.[phpclass];
-        return entry ? { ...entry } : null;
+        return entry ? structuredClone(entry) : null;
     }
 
     /** The editor's change: a class's entry (null: no model, the image is drawn). */
     set(phpclass: string, entry: ShipModelEntry | null): void {
         this.entries ??= {};
-        if (entry) this.entries[phpclass] = { ...entry };
+        if (entry) this.entries[phpclass] = structuredClone(entry);
         else delete this.entries[phpclass];
     }
 

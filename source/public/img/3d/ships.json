@@ -2,7 +2,10 @@
     "Gquan": {
         "model": "img/3d/narn/gquan.glb",
         "scale": 1,
-        "height": 25
+        "height": 25,
+        "materials": {
+            "Material.003": "#941100"
+        }
     },
     "Primus": {
         "model": "img/3d/centauri/primus.glb",

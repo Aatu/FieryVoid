@@ -3,14 +3,13 @@
  * client's own data, keyed by class; the 3D view follows a changed entry (the ship editor), and the
  * editor's model panel (editor/shipModelPanel.ts) changes and saves it with the model's colours.
  */
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Object3D, Scene } from 'three';
 import {
     CATALOG_PATH, DEFAULT_MODEL_HEIGHT, DEFAULT_MODEL_SCALE, ShipModelCatalog, parseCatalog, shipModelCatalog, type ShipModelEntry
 } from '../../source/public/client-ts/renderer/shipModelCatalog';
 import { ShipModels3D, type ModelledIcon } from '../../source/public/client-ts/renderer/shipModels3D';
-import { editShipModel, modelOptions } from '../../source/public/client-ts/editor/shipModelPanel';
-import type { ModelColours } from '../../source/public/client-ts/renderer/modelColours';
+import { editShipModel, modelOptions, postShip } from '../../source/public/client-ts/editor/shipModelPanel';
 
 const settle = () => new Promise((r) => setTimeout(r, 0));
 
@@ -28,6 +27,12 @@ describe('ShipModelCatalog', () => {
             Bad: { model: 'b.glb' },
             Zero: { model: 'z.glb' }
         });
+        // colours: only well-formed ones; none left, none at all
+        expect(parseCatalog({
+            A: { model: 'a.glb', materials: { m: '#8A1A1A', bad: 'red' } },
+            B: { model: 'b.glb', materials: { bad: 'red' } },
+            C: { model: 'c.glb', materials: 'x' }
+        })).toEqual({ A: { model: 'a.glb', materials: { m: '#8a1a1a' } }, B: { model: 'b.glb' }, C: { model: 'c.glb' } });
         expect(parseCatalog(null)).toEqual({});
         expect(parseCatalog([{ model: 'a.glb' }])).toEqual({});
     });
@@ -42,7 +47,7 @@ describe('ShipModelCatalog', () => {
         expect(catalog.settingsFor('Gquan')).toBeUndefined();
         await Promise.all([catalog.load(), catalog.load()]);
         expect(asked).toEqual([[CATALOG_PATH, { cache: 'no-cache' }]]);
-        expect(catalog.settingsFor('Gquan')).toEqual({ path: 'g.glb', scale: DEFAULT_MODEL_SCALE, height: 30 });
+        expect(catalog.settingsFor('Gquan')).toEqual({ path: 'g.glb', scale: DEFAULT_MODEL_SCALE, height: 30, materials: {} });
         expect(catalog.settingsFor('Other')).toBeNull();
         expect(catalog.settingsFor(undefined)).toBeNull();
 
@@ -59,7 +64,14 @@ describe('ShipModelCatalog', () => {
         const catalog = new ShipModelCatalog();
         catalog.set('A', { model: 'a.glb', scale: 2 });
         expect(catalog.loaded).toBe(true);
-        expect(catalog.settingsFor('A')).toEqual({ path: 'a.glb', scale: 2, height: DEFAULT_MODEL_HEIGHT });
+        expect(catalog.settingsFor('A')).toEqual({ path: 'a.glb', scale: 2, height: DEFAULT_MODEL_HEIGHT, materials: {} });
+        // entries and their colours are copies both ways
+        const entry = { model: 'a.glb', materials: { m: '#000000' } };
+        catalog.set('A', entry);
+        entry.materials.m = '#ffffff';
+        catalog.entry('A')!.materials!.m = '#ffffff';
+        catalog.settingsFor('A')!.materials.m = '#ffffff';
+        expect(catalog.settingsFor('A')!.materials).toEqual({ m: '#000000' });
         catalog.entry('A')!.model = 'changed.glb';
         expect(catalog.entry('A')!.model).toBe('a.glb');
         catalog.set('A', null);
@@ -79,7 +91,7 @@ describe('ShipModels3D follows the catalog', () => {
             model.name = path;
             model.add(new Mesh(new BoxGeometry(10, 80, 8), new MeshStandardMaterial()));
             return model;
-        }, async () => null, async () => null);
+        }, async () => null);
         const mesh = new Object3D(), sprite = new Object3D();
         mesh.add(sprite);
         const icon: ModelledIcon = { ship: { phpclass: 'Gquan' }, mesh, size: 200, shipSprite: { mesh: sprite } };
@@ -139,7 +151,7 @@ describe('ShipModels3D follows the catalog', () => {
             fetches++;
             return { ok: true, json: async () => ({}) } as Response;
         }) as typeof fetch);
-        const models = new ShipModels3D(() => { repaints++; }, null, async () => new Group(), async () => null, async () => null, catalog);
+        const models = new ShipModels3D(() => { repaints++; }, null, async () => new Group(), async () => null, catalog);
         models.sync([], true, new Scene(), 1e-3);
         models.sync([], true, new Scene(), 1e-3);
         await settle();
@@ -152,24 +164,22 @@ describe('ShipModels3D follows the catalog', () => {
 describe('the editor\'s model panel', () => {
     afterEach(() => { document.body.innerHTML = ''; });
 
-    function page(options: { canSave?: boolean; colours?: { modelPath: string; colours: ModelColours } | null } = {}) {
+    function page(options: { canSave?: boolean } = {}) {
         document.body.innerHTML = `
             <aside id="seModel" hidden><select id="seModelPath"></select>
             <input id="seModelScale"><input id="seModelHeight">
             <button id="seSave"></button><div id="seSaveStatus"></div></aside>`;
         const catalog = new ShipModelCatalog();
-        catalog.setAll({ Gquan: { model: 'img/3d/narn/gquan.glb', scale: 1, height: 25, systems: { a: 1 } } });
+        catalog.setAll({ Gquan: { model: 'img/3d/narn/gquan.glb', scale: 1, height: 25, materials: { 'Material.001': '#000000' }, systems: { a: 1 } } });
         const calls: unknown[] = [];
         let renders = 0, changes = 0;
         let shipAnswer = { ok: true, message: 'Saved to img/3d/ships.json' };
         const panel = editShipModel({
             view: { requestRender: () => { renders++; } }, catalog,
-            colours: { changes: () => options.colours ?? null },
             canSave: options.canSave ?? true,
             models: ['img/3d/narn/gquan.glb', 'img/3d/centauri/primus.glb'],
             onChange: () => { changes++; },
-            saveShip: async (phpclass, entry) => { calls.push(['ship', phpclass, entry]); return shipAnswer; },
-            saveColours: async (path, colours) => { calls.push(['colours', path, colours]); return { ok: true, message: 'Saved to img/3d/narn/gquan.json' }; }
+            saveShip: async (phpclass, entry) => { calls.push(['ship', phpclass, entry]); return shipAnswer; }
         });
         const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
         const type = (id: string, value: string) => {
@@ -206,7 +216,7 @@ describe('the editor\'s model panel', () => {
         const p = page();
         p.panel.setShip('Gquan');
         p.type('seModelScale', '1.5');
-        expect(p.catalog.entry('Gquan')).toEqual({ model: 'img/3d/narn/gquan.glb', scale: 1.5, height: 25, systems: { a: 1 } });
+        expect(p.catalog.entry('Gquan')).toEqual({ model: 'img/3d/narn/gquan.glb', scale: 1.5, height: 25, materials: { 'Material.001': '#000000' }, systems: { a: 1 } });
         expect([p.renders(), p.changes(), p.$('seSaveStatus').textContent]).toEqual([1, 1, 'Not saved']);
         for (const half of ['', '-', '0', '-2']) p.type('seModelScale', half);
         p.type('seModelScale', '1.5'); // a valid scale again: only the height is half typed
@@ -215,8 +225,9 @@ describe('the editor\'s model panel', () => {
         p.type('seModelScale', '2');
         p.type('seModelHeight', '-10');
         expect(p.catalog.entry('Gquan')).toMatchObject({ scale: 2, height: -10 });
+        // another model: its colours start from the .glb's; the rest stays
         p.type('seModelPath', 'img/3d/centauri/primus.glb');
-        expect(p.catalog.entry('Gquan')!.model).toBe('img/3d/centauri/primus.glb');
+        expect(p.catalog.entry('Gquan')).toEqual({ model: 'img/3d/centauri/primus.glb', scale: 2, height: -10, systems: { a: 1 } });
         p.type('seModelPath', '');
         expect(p.catalog.entry('Gquan')).toBeNull();
         expect(p.$<HTMLInputElement>('seModelScale').disabled).toBe(true);
@@ -227,20 +238,33 @@ describe('the editor\'s model panel', () => {
         expect(p.$<HTMLInputElement>('seModelScale').disabled).toBe(false);
     });
 
-    it('Save sends a changed entry, and the picked colours; an unchanged entry is not sent', async () => {
-        const colours = { modelPath: 'img/3d/narn/gquan.glb', colours: { materials: { 'Material.003': '#8a1a1a' } } };
-        const p = page({ colours });
+    it('picked colours go into the entry; none left takes them out', () => {
+        const p = page();
+        p.panel.setColours({ 'Material.003': '#8a1a1a' }); // no ship yet: nothing
         p.panel.setShip('Gquan');
-        await p.panel.save();
-        expect(p.calls).toEqual([['colours', 'img/3d/narn/gquan.glb', colours.colours]]);
+        p.panel.setColours({ 'Material.003': '#8a1a1a' });
+        expect(p.catalog.entry('Gquan')!.materials).toEqual({ 'Material.003': '#8a1a1a' });
+        expect(p.$('seSaveStatus').textContent).toBe('Not saved');
+        p.panel.setColours({});
+        expect(p.catalog.entry('Gquan')).toEqual({ model: 'img/3d/narn/gquan.glb', scale: 1, height: 25, systems: { a: 1 } });
+        p.panel.setShip('Altarian'); // no model, no entry: nothing to colour
+        p.panel.setColours({ a: '#000000' });
+        expect(p.catalog.entry('Altarian')).toBeNull();
+    });
+
+    it('Save sends the changed entry, colours and all, once', async () => {
+        const p = page();
+        p.panel.setShip('Gquan');
         p.type('seModelHeight', '30');
+        p.panel.setColours({ 'Material.003': '#8a1a1a' });
         await p.panel.save();
-        const entry: ShipModelEntry = { model: 'img/3d/narn/gquan.glb', scale: 1, height: 30, systems: { a: 1 } };
-        expect(p.calls.slice(1)).toEqual([['ship', 'Gquan', entry], ['colours', 'img/3d/narn/gquan.glb', colours.colours]]);
-        expect(p.$('seSaveStatus').textContent).toBe('Saved to img/3d/ships.json · Saved to img/3d/narn/gquan.json');
+        const entry: ShipModelEntry = { model: 'img/3d/narn/gquan.glb', scale: 1, height: 30, materials: { 'Material.003': '#8a1a1a' }, systems: { a: 1 } };
+        expect(p.calls).toEqual([['ship', 'Gquan', entry]]);
+        expect(p.$('seSaveStatus').textContent).toBe('Saved to img/3d/ships.json');
         // saved: the next Save does not send it again
         await p.panel.save();
-        expect(p.calls.filter((c) => (c as string[])[0] === 'ship')).toHaveLength(1);
+        expect(p.calls).toHaveLength(1);
+        expect(p.$('seSaveStatus').textContent).toBe('Nothing to save');
     });
 
     it('Save takes a model away; a failure shows, and the entry is still unsaved', async () => {
@@ -263,5 +287,30 @@ describe('the editor\'s model panel', () => {
         expect([p.calls, p.$('seSaveStatus').textContent]).toEqual([[], 'Nothing to save']);
         const q = page({ canSave: false });
         expect(q.$<HTMLButtonElement>('seSave').hidden).toBe(true);
+    });
+});
+
+describe('postShip', () => {
+    afterEach(() => { vi.unstubAllGlobals(); });
+
+    it('posts the class\'s whole entry to shipEditorSave.php, and reads the reply', async () => {
+        const sent: [string, RequestInit][] = [];
+        const reply = (status: number, body: unknown) => vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+            sent.push([url, init]);
+            return { ok: status === 200, status, json: async () => body };
+        });
+        reply(200, { file: 'img/3d/ships.json' });
+        const entry = { model: 'img/3d/narn/gquan.glb', scale: 1.5, height: 30, materials: { 'Material.003': '#941100' } };
+        expect(await postShip('Gquan', entry)).toEqual({ ok: true, message: 'Saved to img/3d/ships.json' });
+        expect(sent[0]![0]).toBe('shipEditorSave.php');
+        expect(sent[0]![1].method).toBe('POST');
+        expect(JSON.parse(sent[0]![1].body as string)).toEqual({ phpclass: 'Gquan', ...entry });
+        // no model: the model goes, with its colours
+        await postShip('Gquan', null);
+        expect(JSON.parse(sent[1]![1].body as string)).toEqual({ phpclass: 'Gquan', model: null, materials: {} });
+        reply(403, { error: 'Saving works on a local server only.' });
+        expect(await postShip('Gquan', entry)).toEqual({ ok: false, message: 'Saving works on a local server only.' });
+        vi.stubGlobal('fetch', async () => { throw new Error('offline'); });
+        expect((await postShip('Gquan', entry)).ok).toBe(false);
     });
 });

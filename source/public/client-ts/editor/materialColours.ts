@@ -1,48 +1,23 @@
 // Ship editor: the shown model's materials and their base colours (renderer/modelColours.ts). Each
-// material gets a colour picker; a change shows at once. The model panel's Save (shipModelPanel.ts)
-// writes the colours that differ from the .glb's to the model's colour file (shipEditorSave.php),
-// which the game reads when it loads the model.
+// material gets a colour picker; a change shows at once and goes into the class's entry in the page's
+// catalog, which the model panel's Save (shipModelPanel.ts) writes to img/3d/ships.json.
 import type { Object3D } from 'three';
-import {
-    changedColours, colourOf, coloursPath, defaultColourOf, modelMaterials, type ColouredMaterial, type ModelColours
-} from '../renderer/modelColours';
-
-export interface SaveResult { ok: boolean; message: string }
-export type SaveColours = (modelPath: string, colours: ModelColours) => Promise<SaveResult>;
-
-/** Sends the colours to shipEditorSave.php, which writes them next to the model. */
-export const postColours: SaveColours = async (modelPath, colours) => {
-    try {
-        const response = await fetch('shipEditorSave.php', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ modelPath, materials: colours.materials })
-        });
-        const body = await response.json().catch(() => ({})) as { error?: string; file?: string };
-        if (!response.ok) return { ok: false, message: body.error ?? `Not saved (${response.status})` };
-        return { ok: true, message: `Saved to ${body.file ?? coloursPath(modelPath)}` };
-    } catch (error) {
-        return { ok: false, message: 'Not saved: ' + String(error) };
-    }
-};
+import { changedColours, colourOf, defaultColourOf, modelMaterials, type ColouredMaterial } from '../renderer/modelColours';
 
 /**
  * The material list (#seMaterialList, with #seMaterials round it). setModel is called with the shown
- * ship's model once it is in (null while none): the list is rebuilt, and colours changed but not saved
- * are put back on it (a new background rebuilds the scene and loads the model afresh). Another model
- * drops them. onChange: a colour was picked.
+ * ship's model once it is in (null while none): the list is rebuilt from the model's materials, which
+ * already wear the class's colours. onChange: a colour was picked; it gets the colours that now differ
+ * from the .glb's (what goes into the class's entry).
  */
-export function editColours(view: { requestRender(): void }, onChange: () => void = () => { }) {
+export function editColours(view: { requestRender(): void }, onChange: (materials: Record<string, string>) => void = () => { }) {
     const $ = (id: string) => document.getElementById(id)!;
     const list = $('seMaterialList');
-    let modelPath: string | null = null;
     let model: Object3D | null = null;
-    /** Colours picked for the current model, by material name: survive a reload of the same model. */
-    let edits = new Map<string, string>();
 
     const pick = (material: ColouredMaterial, colour: string) => {
         material.color.set(colour);
-        if (material.name) edits.set(material.name, colourOf(material));
-        onChange();
+        if (model) onChange(changedColours(model));
         view.requestRender();
     };
 
@@ -62,7 +37,7 @@ export function editColours(view: { requestRender(): void }, onChange: () => voi
         reset.title = `The model's own colour, ${defaultColourOf(material)}`;
         const refresh = () => { reset.disabled = colourOf(material) === defaultColourOf(material); };
         if (!material.name) {
-            // the file keys colours by material name: name the material in Blender to colour it
+            // colours are kept by material name: name the material in Blender to colour it
             input.disabled = true;
             input.title = 'This material has no name in the .glb, so its colour cannot be saved.';
         }
@@ -77,24 +52,13 @@ export function editColours(view: { requestRender(): void }, onChange: () => voi
         return row;
     };
 
-    const setModel = (path: string | null, loaded: Object3D | null) => {
-        if (path !== modelPath) edits = new Map();
-        modelPath = path;
+    const setModel = (loaded: Object3D | null) => {
         model = loaded;
         $('seMaterials').hidden = !loaded;
         list.textContent = '';
         if (!loaded) return;
-        for (const material of modelMaterials(loaded)) {
-            const colour = material.name ? edits.get(material.name) : undefined;
-            if (colour) material.color.set(colour);
-            list.append(rowFor(material));
-        }
-        view.requestRender();
+        for (const material of modelMaterials(loaded)) list.append(rowFor(material));
     };
 
-    /** What Save writes: the model and its colours that differ from the .glb's; null if none were picked. */
-    const changes = (): { modelPath: string; colours: ModelColours } | null =>
-        model && modelPath && edits.size ? { modelPath, colours: changedColours(model) } : null;
-
-    return { setModel, changes, edits: () => new Map(edits) };
+    return { setModel };
 }

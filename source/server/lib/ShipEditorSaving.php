@@ -1,18 +1,15 @@
 <?php
 /**
  * Ship editor (shipEditor.php): saving what the game's client reads about the 3D models (the server
- * itself uses none of it). The editor saves through shipEditorSave.php.
- *   - save():     a model's material colours, to the JSON file next to the model
- *                 (img/3d/narn/gquan.glb -> img/3d/narn/gquan.json; client-ts/renderer/modelColours.ts);
- *   - saveShip(): a ship class's model, scale and height, its entry in img/3d/ships.json
- *                 (client-ts/renderer/shipModelCatalog.ts).
+ * itself uses none of it): a ship class's model, scale, height and material colours, its entry in
+ * img/3d/ships.json (client-ts/renderer/shipModelCatalog.ts). The editor saves through shipEditorSave.php.
  *
  * This writes into the public folder, so it is for a local server only:
  *   - the shipEditorSave feature flag must be on in varconfig.php (Features.php; absent = off, so
  *     a server whose varconfig does not set it, the live one, never writes);
  *   - and the request must be addressed to localhost / 127.0.0.1 (a second guard: the host name
  *     comes from the request, so the flag is what really keeps it off elsewhere).
- * The caller checks the login; the file is the colours only, merged into what the file already holds.
+ * The caller checks the login; the entry is merged into what the file already holds.
  *
  * Where: $ship_editor_public_dir in varconfig.php if set (the local Docker's PHP runs on a synced
  * copy of the repo, so it points at the repo itself), else the public folder PHP runs from.
@@ -43,52 +40,10 @@ class ShipEditorSaving
     }
 
     /**
-     * Saves $input = { modelPath: "img/3d/<dir>/<name>.glb", materials: { name: "#rrggbb" } } under
-     * $publicDir. Returns array(httpStatus, replyArray).
-     */
-    public static function save($publicDir, $input)
-    {
-        $modelPath = is_array($input) && isset($input['modelPath']) ? $input['modelPath'] : null;
-        // letters, digits, _ and - in each folder and name: no "..", no other file type
-        if (!is_string($modelPath) || !preg_match(self::MODEL_PATH, $modelPath)) {
-            return array(400, array('error' => 'Not a model path under img/3d.'));
-        }
-        $model = $publicDir . '/' . $modelPath;
-        if (!is_file($model)) return array(404, array('error' => 'No such model: ' . $modelPath));
-
-        $given = isset($input['materials']) ? $input['materials'] : array();
-        if (!is_array($given) || count($given) > self::MAX_MATERIALS) {
-            return array(400, array('error' => 'Materials must be a list of at most ' . self::MAX_MATERIALS . ' colours.'));
-        }
-        $materials = array();
-        foreach ($given as $name => $colour) {
-            if (!is_string($name) || $name === '' || strlen($name) > self::MAX_NAME) {
-                return array(400, array('error' => 'Bad material name.'));
-            }
-            if (!is_string($colour) || !preg_match('/^#[0-9a-fA-F]{6}$/', $colour)) {
-                return array(400, array('error' => 'Bad colour for ' . $name . ': use #rrggbb.'));
-            }
-            $materials[$name] = strtolower($colour);
-        }
-        ksort($materials);
-
-        $relative = substr($modelPath, 0, -4) . '.json';
-        $file = $publicDir . '/' . $relative;
-        $data = array();
-        if (is_file($file)) {
-            $old = json_decode((string)file_get_contents($file), true);
-            if (is_array($old)) $data = $old;
-        }
-        $data['materials'] = (object)$materials;
-
-        if (!self::write($file, $data)) return array(500, array('error' => 'Could not write ' . $relative . '.'));
-        return array(200, array('file' => $relative, 'materials' => (object)$materials));
-    }
-
-    /**
      * Saves a class's entry in img/3d/ships.json: $input = { phpclass, model: "img/3d/...glb" or null,
-     * scale, height }. A null model takes the class's model away (its image is drawn); what else the
-     * entry holds (system positions, later) is kept. Returns array(httpStatus, replyArray).
+     * scale, height, materials: { name: "#rrggbb" } }. A null model takes the class's model away (its
+     * image is drawn) with its scale, height and colours; what else the entry holds (system positions,
+     * later) is kept. Returns array(httpStatus, replyArray).
      */
     public static function saveShip($publicDir, $input)
     {
@@ -110,6 +65,8 @@ class ShipEditorSaving
             if ((!is_int($height) && !is_float($height)) || !is_finite($height) || abs($height) > 1000) {
                 return array(400, array('error' => 'Height must be a number from -1000 to 1000.'));
             }
+            list($error, $materials) = self::materials(isset($input['materials']) ? $input['materials'] : array());
+            if ($error) return array(400, array('error' => $error));
         }
 
         $file = $publicDir . '/' . self::CATALOG;
@@ -120,11 +77,13 @@ class ShipEditorSaving
         }
         $entry = isset($catalog[$phpclass]) && is_array($catalog[$phpclass]) ? $catalog[$phpclass] : array();
         if ($model === null) {
-            unset($entry['model'], $entry['scale'], $entry['height']);
+            unset($entry['model'], $entry['scale'], $entry['height'], $entry['materials']);
         } else {
             $entry['model'] = $model;
             $entry['scale'] = $scale;
             $entry['height'] = $height;
+            if ($materials) $entry['materials'] = $materials;
+            else unset($entry['materials']);
         }
         if ($entry) $catalog[$phpclass] = $entry;
         else unset($catalog[$phpclass]);
@@ -132,6 +91,24 @@ class ShipEditorSaving
 
         if (!self::write($file, (object)$catalog)) return array(500, array('error' => 'Could not write ' . self::CATALOG . '.'));
         return array(200, array('file' => self::CATALOG, 'entry' => $entry ? $entry : null));
+    }
+
+    /** Checks colours { name: "#rrggbb" }: array(error or null, the colours lower case, sorted by name). */
+    private static function materials($given)
+    {
+        if (!is_array($given) || count($given) > self::MAX_MATERIALS) {
+            return array('Materials must be a list of at most ' . self::MAX_MATERIALS . ' colours.', null);
+        }
+        $materials = array();
+        foreach ($given as $name => $colour) {
+            if (!is_string($name) || $name === '' || strlen($name) > self::MAX_NAME) return array('Bad material name.', null);
+            if (!is_string($colour) || !preg_match('/^#[0-9a-fA-F]{6}$/', $colour)) {
+                return array('Bad colour for ' . $name . ': use #rrggbb.', null);
+            }
+            $materials[$name] = strtolower($colour);
+        }
+        ksort($materials);
+        return array(null, $materials);
     }
 
     private static function write($file, $data)

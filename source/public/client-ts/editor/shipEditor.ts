@@ -382,10 +382,9 @@ export async function startShipEditor(): Promise<void> {
     const systems = selectSystems(view, page);
     const editorPage = window as unknown as { editorCanSave?: boolean; editorModels?: string[] };
     const catalogLoad = shipModelCatalog.load();
-    const modelOf = (ship: EditorShip | null) => (ship && shipModelCatalog.settingsFor(ship.phpclass)?.path) ?? null;
-    const colours = editColours(view, () => modelPanel.setStatus('Not saved'));
+    const colours = editColours(view, (materials) => modelPanel.setColours(materials));
     const modelPanel = editShipModel({
-        view, catalog: shipModelCatalog, colours, canSave: editorPage.editorCanSave === true, models: editorPage.editorModels ?? [],
+        view, catalog: shipModelCatalog, canSave: editorPage.editorCanSave === true, models: editorPage.editorModels ?? [],
         onChange: () => {
             // the 3D tags follow the entry; the list keeps its scroll
             const list = $('seShipList');
@@ -394,10 +393,10 @@ export async function startShipEditor(): Promise<void> {
             list.scrollTop = top;
         }
     });
-    view.onModel = (model) => colours.setModel(modelOf(current), model);
+    view.onModel = (model) => colours.setModel(model);
     const showShip = (ship: EditorShip) => {
         current = ship;
-        colours.setModel(modelOf(ship), null);
+        colours.setModel(null);
         modelPanel.setShip(ship.phpclass);
         view.show(ship);
         systems.setShip(ship);
