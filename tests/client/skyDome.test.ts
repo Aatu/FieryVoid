@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PerspectiveCamera } from 'three';
-import { PICTURE_BRIGHTNESS, PICTURE_EDGE_ANGLE, PICTURE_FADE, SkyDome, pictureAspect } from '../../source/public/client-ts/renderer/terrain/SkyDome';
+import { PICTURE_BRIGHTNESS, PICTURE_EDGE_ANGLE, PICTURE_FADE, STAR_BRIGHTNESS, SkyDome, pictureAspect } from '../../source/public/client-ts/renderer/terrain/SkyDome';
 import { StarField } from '../../source/public/client-ts/renderer/terrain/StarField';
 
 describe('SkyDome', () => {
@@ -20,6 +20,7 @@ describe('SkyDome', () => {
         expect(PICTURE_BRIGHTNESS).toBe(0.2);
         expect(u.brightness!.value).toBeCloseTo(Math.pow(0.2, 2.2), 12); // 20% as seen, in linear light
         expect(u.dimStars!.value).toBe(0.9);
+        expect(u.starBrightness!.value).toBe(STAR_BRIGHTNESS);
         expect(PICTURE_FADE[0]).toBeGreaterThan(90);
         expect(PICTURE_FADE[1]).toBeLessThan(180);
         expect(u.pictureFade!.value.toArray().map((r: number) => Math.round(r * 180 / Math.PI))).toEqual([...PICTURE_FADE]);

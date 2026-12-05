@@ -22,6 +22,8 @@ import type { PerspectiveCamera, WebGLRenderer } from 'three';
 export const PICTURE_BRIGHTNESS = 0.2;
 /** Share of the small stars drawn at half brightness (the big glowing ones never are). */
 export const DIM_STARS = 0.9;
+/** All the generated stars' brightness (1 = as designed; lower to dim every star alike). */
+export const STAR_BRIGHTNESS = 1;
 /** Degrees from straight down at which the picture's shorter side ends (its longer side reaches further). */
 export const PICTURE_EDGE_ANGLE = 60;
 /** Share of the picture, from each edge inwards, over which it fades out. */
@@ -51,6 +53,7 @@ uniform float glowFalloff;
 uniform vec2 pictureFade;    // radians from straight down
 uniform float brightness;
 uniform float dimStars;     // share of the small stars at half brightness
+uniform float starBrightness;
 uniform float pixelAngle;    // radians per pixel at the screen centre
 uniform float time;
 uniform float seed;
@@ -82,7 +85,7 @@ vec3 stars(vec3 d, float cells, float share, vec2 size, float glow, float bright
     vec3 tint = k.z < 0.25 ? vec3(0.8, 0.92, 1.0) : k.z > 0.85 ? vec3(1.0, 0.93, 0.75) : vec3(0.93, 0.94, 0.96);
     // most small stars at half brightness, a few left bright; the glowing ones all bright
     if (glow == 0.0 && hash4(cell + 31.0).x < dimStars) light *= 0.5;
-    return tint * light * shape * bright;
+    return tint * light * shape * bright * starBrightness;
 }
 
 void main() {
@@ -176,6 +179,7 @@ export class SkyDome {
                 // the shader's colours are linear: 20% as seen is about 0.2^2.2 of the light
                 brightness: { value: Math.pow(PICTURE_BRIGHTNESS, 2.2) },
                 dimStars: { value: DIM_STARS },
+                starBrightness: { value: STAR_BRIGHTNESS },
                 pixelAngle: { value: 0.001 },
                 time: { value: 0 },
                 seed: { value: (seed % 1000) * 0.731 }
