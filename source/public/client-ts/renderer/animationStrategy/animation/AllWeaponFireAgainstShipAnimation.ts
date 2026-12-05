@@ -434,6 +434,11 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
             };
         }
 
+        // 3D (BoltEffect, bolt3DFlight.ts): from the weapon's point on the shooter's model to the hit on the
+        // target's - at a damaged system with a position, structure never (a structure hit is anywhere on the hull)
+        const hitSystems = incomingFire.damagesCaused.filter((d) => !isStructure(d.system)).map((d) => d.system.id);
+        const bolt3D = { shooterIcon: this.shipIconContainer.getByShip(incomingFire.shooter), weaponId: weapon.id, targetIcon: this.shipIcon, hitSystems };
+
         switch (animationType) {
             case "laser": {
                 const _laser = new window.LaserEffect(weapon, weaponOrigin, this.shipIconContainer.getByShip(incomingFire.shooter), getShipPositionAtTime.call(this, this.shipIcon, startLocationTime), this.scene, {
@@ -448,7 +453,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                     // 3D: the hit lands on the target's model (weaponOrigin3D.ts ModelImpact), at a damaged
                     // system with a position - structure never: a structure hit is anywhere on the hull
                     targetIcon: this.shipIcon,
-                    hitSystems: incomingFire.damagesCaused.filter((d) => !isStructure(d.system)).map((d) => d.system.id)
+                    hitSystems
                 });
                 const sparksAt = getShipPositionAtTime.call(this, this.shipIcon, startTime);
                 const _laserSparks = hit ? new window.ImpactSparksEffect(this.scene, {
@@ -554,7 +559,8 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                     damagedNames: damagedNames,
                     critNames: critNames,
                     hasParticle: hasParticle,
-                    systemDestroyedEffect: this.systemDestroyedEffect
+                    systemDestroyedEffect: this.systemDestroyedEffect,
+                    ...bolt3D
                 });
             case "trail":
                 return new window.MissileEffect(this.particleEmitterContainer, {
@@ -582,7 +588,8 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                     damagedNames: damagedNames,
                     critNames: critNames,
                     hasParticle: hasParticle,
-                    systemDestroyedEffect: this.systemDestroyedEffect
+                    systemDestroyedEffect: this.systemDestroyedEffect,
+                    ...bolt3D
                 });
         }
     }

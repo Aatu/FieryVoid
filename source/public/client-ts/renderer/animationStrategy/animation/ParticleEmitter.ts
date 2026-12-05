@@ -117,6 +117,8 @@ export function createParticleEmitter(Animation: AnimationConstructor, BaseParti
             this.mesh = new THREE.Points(this.particleGeometry, this.particleMaterial);
             this.mesh.position.set(0, 0, args.z || 201);
             this.mesh.frustumCulled = false;
+            // 3D: drawn with the ship models, depth-tested against them (drawOrder.ts)
+            if (this.mesh.userData) this.mesh.userData.raiseIn3D = true;
             this.needsUpdate = false;
 
             this.scene.add(this.mesh);

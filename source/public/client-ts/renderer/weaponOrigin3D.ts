@@ -8,7 +8,9 @@
 // Anything else (2D view, no model) keeps the 2D points.
 import { Vector3, type Object3D } from 'three';
 import type { ShipModels3D, ModelledIcon } from './shipModels3D';
-import { RAISED_EFFECT_LAYER } from './drawOrder';
+import { raiseMeshes } from './drawOrder';
+
+export { raiseMeshes };
 
 /** A point in the board's frame: x, y game coordinates, z the board's own (pressed in 3D). */
 export interface BoardPoint { x: number; y: number; z: number }
@@ -57,30 +59,6 @@ export class ModelImpact {
         const icon = this.target as ModelledIcon;
         this.local ??= view.shipModels.hitPoint(icon, this.systemIds, new Vector3(from.x, from.y, from.z), view.scene, this.random);
         return this.local ? toBoard(view.shipModels.modelPoint(icon, this.local, view.scene)) : null;
-    }
-}
-
-/**
- * Effect meshes up off the board (3D) are drawn with the models (drawOrder.ts): after them and
- * depth-tested, so a hull hides only what is behind it; additive light, they write no depth. Back on
- * the board, they go back to the board's way (and their own depthWrite).
- */
-export function raiseMeshes(meshes: readonly Object3D[], raised: boolean): void {
-    for (const mesh of meshes) {
-        const data = mesh.userData;
-        if (Boolean(data.solid3D) === raised) continue;
-        const material = (mesh as Object3D & { material: { depthWrite: boolean } }).material;
-        if (raised) {
-            data.solid3D = true;
-            data.renderLayer = RAISED_EFFECT_LAYER;
-            data.depthWriteFlat = material.depthWrite;
-            material.depthWrite = false;
-        } else {
-            delete data.solid3D;
-            delete data.renderLayer;
-            material.depthWrite = data.depthWriteFlat as boolean;
-            delete data.depthWriteFlat;
-        }
     }
 }
 

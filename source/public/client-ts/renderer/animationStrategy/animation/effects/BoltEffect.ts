@@ -5,6 +5,7 @@ import { inheritLegacyConstructor, legacyPrototype } from '../../../../legacyCom
 import type { ThreeObject } from '../../../../types/three';
 import type { ParticleAnimationConstructor } from '../ParticleAnimation';
 import { addHitExplosions, createBoltProjectile, renderBoltSounds, setUpFlight } from './projectile';
+import { cleanUpBolt3D, newReservations, renderBolt3D, reservationsOf, watchBolt3D } from './bolt3DFlight';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type ProjectileArgs = Record<string, any>;
@@ -54,9 +55,13 @@ export function createBoltEffect(ParticleAnimation: ParticleAnimationConstructor
                 BoltEffect.cachedImpactAudio = new Audio("client/renderer/animationStrategy/animation/sound/ExplosionAudio.mp3");
             }
 
+            // 3D (bolt3DFlight.ts): which particles are the hit's explosion and which the bolt
+            const before = reservationsOf(this.emitterContainer);
             addHitExplosions(this, args, 4);
+            const explosions = newReservations(this.emitterContainer, before);
 
-            createBoltProjectile(this);
+            const particles = createBoltProjectile(this);
+            watchBolt3D(this, args, particles, explosions);
 
             if (args.systemDestroyedEffect) {
                 args.systemDestroyedEffect.add(this.target, args.damagedNames, this.time + this.duration);
@@ -70,11 +75,16 @@ export function createBoltEffect(ParticleAnimation: ParticleAnimationConstructor
 
         override render(now: number, total: number, last: number, delta: number, zoom: unknown, back?: unknown, paused?: unknown): void {
             renderBoltSounds(this, BoltEffect.cachedLaunchAudio, BoltEffect.cachedImpactAudio, "Bolt", now, total, last, delta, zoom, back, paused);
+            renderBolt3D(this, total);
+        }
+
+        override cleanUp(): void {
+            cleanUpBolt3D(this);
         }
     }
 
     inheritLegacyConstructor(BoltEffect);
-    legacyPrototype(BoltEffect, ['getDuration', 'render']);
+    legacyPrototype(BoltEffect, ['getDuration', 'render', 'cleanUp']);
 
     return BoltEffect;
 }

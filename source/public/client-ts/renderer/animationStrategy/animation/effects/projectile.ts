@@ -84,8 +84,8 @@ export function playSoundCopy(audio: HTMLAudioElement | undefined, volume: numbe
     }
 }
 
-/** BoltEffect's and MissileEffect's head: one bolt particle facing the flight. */
-export function createBoltParticle(effect: ProjectileFlight, size: number, color: unknown, position: { x: number; y: number }): void {
+/** BoltEffect's and MissileEffect's head: one bolt particle facing the flight (returned: the 3D view hides it). */
+export function createBoltParticle(effect: ProjectileFlight, size: number, color: unknown, position: { x: number; y: number }): ThreeObject {
     const particle = effect.emitterContainer.getParticle(effect);
     particle
         .setSize(size)
@@ -98,19 +98,21 @@ export function createBoltParticle(effect: ProjectileFlight, size: number, color
         .setTexture(window.BaseParticle.prototype.texture.bolt)
         .setColor(color)
         .setAngle(effect.angle);
+    return particle;
 }
 
-/** BoltEffect's and MissileEffect's whole projectile: the head, and an optional smaller white one just ahead of it. */
-export function createBoltProjectile(effect: ProjectileFlight & { hasParticle: unknown }): void {
-    createBoltParticle(effect, effect.size, effect.color, effect.origin);
+/** BoltEffect's and MissileEffect's whole projectile: the head, and an optional smaller white one just ahead of it (returned). */
+export function createBoltProjectile(effect: ProjectileFlight & { hasParticle: unknown }): ThreeObject[] {
+    const particles = [createBoltParticle(effect, effect.size, effect.color, effect.origin)];
     if (effect.hasParticle) {
-        createBoltParticle(
+        particles.push(createBoltParticle(
             effect,
             effect.size / 2,
             { r: 1, g: 1, b: 1 },
             mathlib.getPointInDirection(effect.size / 4.5, -effect.angle, effect.origin.x, effect.origin.y, true)
-        );
+        ));
     }
+    return particles;
 }
 
 /** The sound state of an effect with a launch and an impact sound. */

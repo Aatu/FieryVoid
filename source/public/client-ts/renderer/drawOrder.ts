@@ -66,12 +66,38 @@ export function assignDrawOrder(root: Object3D, boardZScale = 1, flatBoard = fal
     root.traverseVisible((object) => {
         const z = sortZ(object);
         if (z === null) return;
+        // 3D: effect particles (ParticleEmitter) are drawn with the models: a hull hides those behind or under it
+        if (object.userData.raiseIn3D) raiseMeshes([object], flatBoard);
         const layer = (object.userData.renderLayer as number | undefined) ?? 0;
         object.renderOrder = layer * LAYER_STEP + z / boardZScale;
         // 3D ship models (shipModels3D.ts) and what rises off the board with them are solid: they keep
         // (or, raised from the board, get back) their depth test
         setBoardDepthTest(object, flatBoard && !object.userData.solid3D);
     });
+}
+
+/**
+ * Effect meshes up off the board (3D) are drawn with the models (drawOrder.ts): after them and
+ * depth-tested, so a hull hides only what is behind it; additive light, they write no depth. Back on
+ * the board, they go back to the board's way (and their own depthWrite).
+ */
+export function raiseMeshes(meshes: readonly Object3D[], raised: boolean): void {
+    for (const mesh of meshes) {
+        const data = mesh.userData;
+        if (Boolean(data.solid3D) === raised) continue;
+        const material = (mesh as Object3D & { material: { depthWrite: boolean } }).material;
+        if (raised) {
+            data.solid3D = true;
+            data.renderLayer = RAISED_EFFECT_LAYER;
+            data.depthWriteFlat = material.depthWrite;
+            material.depthWrite = false;
+        } else {
+            delete data.solid3D;
+            delete data.renderLayer;
+            material.depthWrite = data.depthWriteFlat as boolean;
+            delete data.depthWriteFlat;
+        }
+    }
 }
 
 /**

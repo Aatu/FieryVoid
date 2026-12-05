@@ -1,0 +1,145 @@
+// BoltEffect in the 3D view (renderer/bolt3D.ts): the 2D particles hidden, the bolt drawn as crossed
+// planes from the weapon to the hit, and the hit's explosion particles moved from the board to the
+// hit on the target's model. Back in 2D everything is as the 2D effect drew it.
+//
+// The state lives here, by effect, not on the effect: the comparison tests read an effect's own fields.
+import type { Object3D } from 'three';
+import { BOARD_EFFECT_Z, Bolt3D, boltOpacity, flightPoint, missFlight, worldDirection, type BoltPart, type Flight3D } from '../../../bolt3D';
+import { ModelImpact, systemOrigin3D, type BoardPoint, type OriginScene } from '../../../weaponOrigin3D';
+import type { ProjectileFlight } from './projectile';
+
+/** What AllWeaponFireAgainstShipAnimation tells a bolt for the 3D view. */
+export interface Bolt3DArgs {
+    shooterIcon?: unknown;
+    weaponId?: number | string;
+    targetIcon?: unknown;
+    /** The systems the shot damaged, structure left out (weaponOrigin3D.ts ModelImpact). */
+    hitSystems?: readonly (number | string)[];
+}
+
+interface ParticleRef { setOpacity(opacity: number): unknown }
+interface Reserved { emitter: { particleGeometry: { attributes: { position: { array: Float32Array; needsUpdate: boolean } } } }; indexes: number[] }
+interface Pool { emitters?: { emitter: Reserved['emitter']; reservations: { indexes: number[] }[] }[] }
+
+interface State {
+    args: Bolt3DArgs;
+    /** The 2D bolt's particles (head, and the white core), hidden in 3D. */
+    particles: ParticleRef[];
+    /** Their opacity in 2D. */
+    opacity: number;
+    /** The hit explosion's particles, moved to the hit in 3D by `shift`. */
+    explosions: Reserved[];
+    shift: [number, number, number] | null;
+    impact: ModelImpact | null;
+    flight: Flight3D | null;
+    bolt: Bolt3D | null;
+    in3D: boolean;
+}
+
+const states = new WeakMap<object, State>();
+
+const pageScene = () => (window as unknown as { webglScene?: OriginScene }).webglScene;
+
+/** The pool's reservations now, to tell later which ones a step added (newReservations). */
+export function reservationsOf(pool: unknown): Set<object> {
+    return new Set(((pool as Pool | null)?.emitters ?? []).flatMap((entry) => entry.reservations));
+}
+
+/** The reservations the pool gained since `before`, each with its emitter. */
+export function newReservations(pool: unknown, before: Set<object>): Reserved[] {
+    return ((pool as Pool | null)?.emitters ?? []).flatMap((entry) =>
+        entry.reservations.filter((r) => !before.has(r)).map((r) => ({ emitter: entry.emitter, indexes: r.indexes })));
+}
+
+/** Starts following a bolt for the 3D view (nothing to do without anything to aim from or at). */
+export function watchBolt3D(effect: object, args: Bolt3DArgs, particles: ParticleRef[], explosions: Reserved[], opacity = 1): void {
+    if (args.shooterIcon === undefined && args.targetIcon === undefined) return;
+    states.set(effect, { args, particles, opacity, explosions, shift: null, impact: null, flight: null, bolt: null, in3D: false });
+}
+
+/** Moves the explosion particles by delta (board frame; z against the emitter's own). */
+function shiftExplosions(explosions: readonly Reserved[], delta: readonly number[], sign: number): void {
+    for (const { emitter, indexes } of explosions) {
+        const position = emitter.particleGeometry.attributes.position;
+        for (const i of indexes) {
+            for (let k = 0; k < 3; k++) position.array[i * 3 + k] = position.array[i * 3 + k]! + sign * delta[k]!;
+        }
+        position.needsUpdate = true;
+    }
+}
+
+type BoltFlight = ProjectileFlight & { hasParticle?: unknown };
+
+/** The flight in the board's frame, from where the shot leaves to its hit (or past its aim, a miss). */
+function flightOf(effect: BoltFlight, state: State, page: OriginScene): Flight3D {
+    const start: BoardPoint = systemOrigin3D(state.args.shooterIcon, state.args.weaponId, page)
+        ?? { x: effect.origin.x, y: effect.origin.y, z: BOARD_EFFECT_Z };
+    if (effect.hit) {
+        state.impact ??= new ModelImpact(state.args.targetIcon, state.args.hitSystems ?? []);
+        const end = state.impact.point(start, page) ?? { x: effect.target.x, y: effect.target.y, z: BOARD_EFFECT_Z };
+        return { start, end };
+    }
+    // a miss flies on past its aim, at the target's height
+    const aimZ = systemOrigin3D(state.args.targetIcon, undefined, page)?.z ?? start.z;
+    return missFlight(start, effect.target, aimZ, effect.duration * effect.speed);
+}
+
+/** The bolt's parts as the 2D effect makes them (createBoltProjectile). */
+function partsOf(effect: BoltFlight): BoltPart[] {
+    const parts: BoltPart[] = [{ size: effect.size, color: effect.color as BoltPart['color'] }];
+    if (effect.hasParticle) parts.push({ size: effect.size / 2, color: { r: 1, g: 1, b: 1 }, ahead: effect.size / 4.5 });
+    return parts;
+}
+
+/** Each frame, after the 2D render: in 3D, the crossed-plane bolt instead of the particles. */
+export function renderBolt3D(effect: BoltFlight, total: number, page: OriginScene | undefined = pageScene()): void {
+    const state = states.get(effect);
+    if (!state) return;
+    const scene = page?.view3D === true ? page.scene as Object3D | undefined : undefined;
+    if (!scene || !page) {
+        if (state.in3D) {
+            state.in3D = false;
+            for (const particle of state.particles) particle.setOpacity(state.opacity);
+            if (state.shift) shiftExplosions(state.explosions, state.shift, -1);
+            state.shift = null;
+            if (state.bolt) state.bolt.root.visible = false;
+        }
+        return;
+    }
+    if (!state.in3D) {
+        state.in3D = true;
+        for (const particle of state.particles) particle.setOpacity(0);
+    }
+    if (total < effect.time) {
+        if (state.bolt) state.bolt.root.visible = false;
+        return;
+    }
+    state.flight ??= flightOf(effect, state, page);
+    if (effect.hit && !state.shift) {
+        // the explosion where the bolt lands; z against the emitter's own (the board's effect z)
+        const end = state.flight.end;
+        state.shift = [end.x - effect.target.x, end.y - effect.target.y, end.z - BOARD_EFFECT_Z];
+        shiftExplosions(state.explosions, state.shift, 1);
+    }
+    if (!state.bolt) {
+        state.bolt = new Bolt3D(partsOf(effect));
+        state.bolt.addTo(scene);
+    }
+    const zScale = scene.scale.z;
+    const u = effect.duration > 0 ? (total - effect.time) / effect.duration : 1;
+    const opacity = boltOpacity(total, effect.time, effect.duration, effect.fadeInSpeed, effect.fadeOutSpeed);
+    state.bolt.place(flightPoint(state.flight, u), worldDirection(state.flight.start, state.flight.end, zScale), zScale, opacity);
+}
+
+/** The effect's end: its 3D bolt goes. */
+export function cleanUpBolt3D(effect: object): void {
+    const state = states.get(effect);
+    state?.bolt?.dispose();
+    if (state) state.bolt = null;
+}
+
+/** For tests: the bolt drawn for an effect, if any. */
+export function bolt3DOf(effect: object): Bolt3D | null {
+    return states.get(effect)?.bolt ?? null;
+}
+
