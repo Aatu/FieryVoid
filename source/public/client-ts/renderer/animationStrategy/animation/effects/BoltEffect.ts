@@ -4,7 +4,7 @@
 import { inheritLegacyConstructor, legacyPrototype } from '../../../../legacyCompat';
 import type { ThreeObject } from '../../../../types/three';
 import type { ParticleAnimationConstructor } from '../ParticleAnimation';
-import { addHitExplosions, createBoltProjectile, renderBoltSounds, setUpFlight } from './projectile';
+import { DEFAULT_PROJECTILE_SPEED, boltScale, addHitExplosions, boltSize, createBoltProjectile, renderBoltSounds, setUpFlight } from './projectile';
 import { cleanUpBolt3D, newReservations, renderBolt3D, reservationsOf, watchBolt3D } from './bolt3DFlight';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -39,7 +39,8 @@ export function createBoltEffect(ParticleAnimation: ParticleAnimationConstructor
             args = args || {};
 
             this.scene = args.scene;
-            setUpFlight(this, args);
+            // a bolt flies at boltScale.speed of the speed (projectile.ts)
+            setUpFlight(this, { ...args, speed: (args.speed || DEFAULT_PROJECTILE_SPEED) * boltScale.speed });
 
             this.hasParticle = args.hasParticle;
 
@@ -60,7 +61,7 @@ export function createBoltEffect(ParticleAnimation: ParticleAnimationConstructor
             addHitExplosions(this, args, 4);
             const explosions = newReservations(this.emitterContainer, before);
 
-            const particles = createBoltProjectile(this);
+            const particles = createBoltProjectile(this, boltSize(this));
             watchBolt3D(this, args, particles, explosions);
 
             if (args.systemDestroyedEffect) {

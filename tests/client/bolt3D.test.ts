@@ -11,7 +11,8 @@ import {
 import {
     bolt3DOf, cleanUpBolt3D, newReservations, renderBolt3D, reservationsOf, watchBolt3D
 } from '../../source/public/client-ts/renderer/animationStrategy/animation/effects/bolt3DFlight';
-import { createBoltProjectile } from '../../source/public/client-ts/renderer/animationStrategy/animation/effects/projectile';
+import { boltScale, createBoltProjectile } from '../../source/public/client-ts/renderer/animationStrategy/animation/effects/projectile';
+import { createBoltEffect } from '../../source/public/client-ts/renderer/animationStrategy/animation/effects/BoltEffect';
 import { RAISED_EFFECT_LAYER, assignDrawOrder } from '../../source/public/client-ts/renderer/drawOrder';
 import type { OriginScene } from '../../source/public/client-ts/renderer/weaponOrigin3D';
 
@@ -226,6 +227,34 @@ describe('a bolt in the 3D view (bolt3DFlight)', () => {
         const slots = createBoltProjectile(effect as never);
         expect(slots.map((slot) => slot.index)).toEqual([5, 6]);
         expect(slots.every((slot) => slot.particle === shared)).toBe(true);
+    });
+
+    it('a bolt flies at boltScale.speed and is drawn at boltScale.size, in 2D and 3D; its explosion\'s size kept', () => {
+        (window as unknown as { BaseParticle: unknown }).BaseParticle = { prototype: { texture: { bolt: 1 } } };
+        const sizes: number[] = [];
+        const particle = new Proxy({ index: 0 } as Record<string, unknown>, {
+            get: (target, key) => (key === 'setSize' ? (size: number) => { sizes.push(size); return particle; } : key in target ? target[key as string] : () => particle)
+        });
+        const container = { getParticle: () => particle };
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const BoltEffect = createBoltEffect(function ParticleAnimation(this: any, c: unknown) { this.emitterContainer = c; } as never) as any;
+        const args = { origin: { x: 0, y: 0 }, target: { x: 160, y: 0 }, hit: false, size: 300, color: { r: 1, g: 0, b: 0 }, hasParticle: true, shooterIcon: {} };
+        const tuned = { ...boltScale };
+        try {
+            boltScale.speed = 0.5;
+            boltScale.size = 0.5;
+            const bolt = new BoltEffect(container, args);
+            expect(bolt.speed).toBeCloseTo(0.8); // half the default 1.6
+            expect(bolt.size).toBe(300); // the weapon's: its explosion's
+            expect(sizes).toEqual([150, 75]); // head and core
+            renderBolt3D(bolt, bolt.time + 1, { view3D: true, scene: new Scene() } as unknown as OriginScene);
+            expect(bolt3DOf(bolt)!.meshes.map((m) => m.scale.x)).toEqual([150, 150, 75, 75]);
+            boltScale.speed = 1;
+            expect(new BoltEffect(container, args).speed).toBeCloseTo(1.6);
+            expect(new BoltEffect(container, { ...args, speed: 2 }).speed).toBeCloseTo(2);
+        } finally {
+            Object.assign(boltScale, tuned);
+        }
     });
 
     it('tells which particles a step reserved in the pool', () => {

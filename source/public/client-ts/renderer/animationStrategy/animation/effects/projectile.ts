@@ -22,11 +22,25 @@ export interface ProjectileFlight extends ParticleAnimation {
     fadeOutSpeed: number;
 }
 
+/** A projectile's speed when its args give none (game units per ms). */
+export const DEFAULT_PROJECTILE_SPEED = 1.6;
+
+/**
+ * Bolts (BoltEffect) only, both views - tweak here:
+ * - speed: against the default speed (0.5: half as fast, so twice as long in flight);
+ * - size: the bolt against its weapon's size (300 x animationExplosionScale); the hit's explosion keeps that size.
+ * (The comparison tests set both to 1: the legacy bolt.)
+ */
+export const boltScale = { speed: 0.5, size: 0.5 };
+
+/** A bolt's drawn size (its head; the core is half that): its weapon's size by boltScale.size. */
+export const boltSize = (effect: { size: number }): number => effect.size * boltScale.size;
+
 /** Time, speed, heading and duration from the args (a miss flies 50-150 further). */
 export function setUpFlight(effect: ProjectileFlight, args: ProjectileArgs): void {
     effect.time = args.time || 0;
     effect.hit = args.hit || false;
-    effect.speed = args.speed || 1.6;
+    effect.speed = args.speed || DEFAULT_PROJECTILE_SPEED;
     effect.color = args.color || new window.THREE.Color(0, 0, 0);
     effect.origin = args.origin;
     effect.target = { x: args.target.x, y: args.target.y };
@@ -107,16 +121,16 @@ export function createBoltParticle(effect: ProjectileFlight, size: number, color
  */
 export interface ParticleSlot { particle: ThreeObject; index: number }
 
-/** BoltEffect's and MissileEffect's whole projectile: the head, and an optional smaller white one just ahead of it (returned, as slots). */
-export function createBoltProjectile(effect: ProjectileFlight & { hasParticle: unknown }): ParticleSlot[] {
+/** BoltEffect's and MissileEffect's whole projectile, size big (the effect's own by default): the head, and an optional smaller white one just ahead of it (returned, as slots). */
+export function createBoltProjectile(effect: ProjectileFlight & { hasParticle: unknown }, size = effect.size): ParticleSlot[] {
     const slot = (particle: ThreeObject): ParticleSlot => ({ particle, index: particle.index as number });
-    const slots = [slot(createBoltParticle(effect, effect.size, effect.color, effect.origin))];
+    const slots = [slot(createBoltParticle(effect, size, effect.color, effect.origin))];
     if (effect.hasParticle) {
         slots.push(slot(createBoltParticle(
             effect,
-            effect.size / 2,
+            size / 2,
             { r: 1, g: 1, b: 1 },
-            mathlib.getPointInDirection(effect.size / 4.5, -effect.angle, effect.origin.x, effect.origin.y, true)
+            mathlib.getPointInDirection(size / 4.5, -effect.angle, effect.origin.x, effect.origin.y, true)
         )));
     }
     return slots;

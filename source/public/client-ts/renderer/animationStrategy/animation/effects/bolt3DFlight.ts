@@ -6,7 +6,7 @@
 import type { Object3D } from 'three';
 import { BOARD_EFFECT_Z, Bolt3D, boltOpacity, flightPoint, missFlight, worldDirection, type BoltPart, type Flight3D } from '../../../bolt3D';
 import { ModelImpact, systemOrigin3D, type BoardPoint, type OriginScene } from '../../../weaponOrigin3D';
-import type { ProjectileFlight } from './projectile';
+import { boltSize, type ProjectileFlight } from './projectile';
 
 /** What AllWeaponFireAgainstShipAnimation tells a bolt for the 3D view. */
 export interface Bolt3DArgs {
@@ -89,8 +89,9 @@ function flightOf(effect: BoltFlight, state: State, page: OriginScene): Flight3D
 
 /** The bolt's parts as the 2D effect makes them (createBoltProjectile). */
 function partsOf(effect: BoltFlight): BoltPart[] {
-    const parts: BoltPart[] = [{ size: effect.size, color: effect.color as BoltPart['color'] }];
-    if (effect.hasParticle) parts.push({ size: effect.size / 2, color: { r: 1, g: 1, b: 1 }, ahead: effect.size / 4.5 });
+    const size = boltSize(effect);
+    const parts: BoltPart[] = [{ size, color: effect.color as BoltPart['color'] }];
+    if (effect.hasParticle) parts.push({ size: size / 2, color: { r: 1, g: 1, b: 1 }, ahead: size / 4.5 });
     return parts;
 }
 

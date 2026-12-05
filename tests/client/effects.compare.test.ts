@@ -4,10 +4,11 @@
  * does), share the real seedrandom so every random roll matches, and record THREE objects, canvas
  * calls, particle buffers (digests), sounds and timers.
  */
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import ported from '../../source/public/client-ts/ported.json';
 import { DROPPED_FILES, loadPortedFiles } from '../../source/public/client-ts/publish';
 import { dropParticlePixelRatio } from './support/particlePixelRatio';
+import { boltScale } from '../../source/public/client-ts/renderer/animationStrategy/animation/effects/projectile';
 import { createFakeRenderer } from './support/fakeThree';
 import { createLegacyWorld, loadJQuery, loadSeedRandom, runInWorld, type LegacyWorld } from './support/legacyWorld';
 import { toPlain } from './support/plain';
@@ -144,7 +145,13 @@ async function scenario(C: LegacyWorld, seed: (s: string) => void, log: unknown[
 
 let realRandom: () => number;
 
+// TS-only: bolts slowed and shrunk (projectile.ts boltScale); compared as the legacy bolt, at 1
+const tunedBolts = { ...boltScale };
+afterAll(() => { Object.assign(boltScale, tunedBolts); });
+
 beforeAll(() => {
+    boltScale.speed = 1;
+    boltScale.size = 1;
     loadJQuery();
     loadSeedRandom();
     realRandom = Math.random;
