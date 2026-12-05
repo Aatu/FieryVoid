@@ -240,7 +240,7 @@ export class ShipEditorView {
         this.requestRender();
     }
 
-    /** As webglScene.render in 3D: sync the models, draw order, cavity pre-pass, then the frame. */
+    /** As webglScene.render in 3D: sync the models, draw order, cavity pre-pass, the frame, then the bloom. */
     private frame(): void {
         requestAnimationFrame(() => this.frame());
         if (this.zoomTarget !== this.rig.zoom) {
@@ -274,6 +274,7 @@ export class ShipEditorView {
         this.renderer.clearDepth();
         this.renderer.render(this.scene, this.rig.camera);
         this.renderer.autoClear = autoClear;
+        this.models.renderBloom(this.renderer, this.scene, this.rig.camera); // glowing parts (modelBloom.ts)
         this.scene.matrixWorldAutoUpdate = autoUpdate;
     }
 
