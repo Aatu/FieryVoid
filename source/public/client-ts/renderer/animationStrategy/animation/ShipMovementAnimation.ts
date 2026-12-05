@@ -84,7 +84,8 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
         // THREE construction sequence).
         this.turnCurve = new THREE.CubicBezierCurve(new THREE.Vector2(0, 0), new THREE.Vector2(0.75, 0), new THREE.Vector2(0, 0.75), new THREE.Vector2(1, 1));
 
-        this.turnCurve = new THREE.CubicBezierCurve(new THREE.Vector2(0, 0), new THREE.Vector2(0.25, 0.25), new THREE.Vector2(0.75, 0.75), new THREE.Vector2(1, 1));
+        // A turn within a hex eases in and out (the legacy curve, (0.25, 0.25) and (0.75, 0.75), turned evenly).
+        this.turnCurve = new THREE.CubicBezierCurve(new THREE.Vector2(0, 0), new THREE.Vector2(0.42, 0), new THREE.Vector2(0.58, 1), new THREE.Vector2(1, 1));
 
         this.endPause = 0;
         this.cameraFollow = true;
@@ -143,6 +144,9 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
             totalDone = 0;
         }
 
+        // The whole move eases in and out: the ship gathers speed and slows to a stop (legacy: even speed)
+        totalDone = easeInOut(totalDone);
+
         const animationAndCompletition = findAnimation.call(this, totalDone);
         const animation = animationAndCompletition.animation!;
         const done = animationAndCompletition.done;
@@ -182,6 +186,11 @@ export function createShipMovementAnimation(Animation: AnimationConstructor): Sh
     ShipMovementAnimation.prototype.setTime = function (this: ShipMovementAnimation, time: number): void {
         this.time = time;
     };
+
+    /** Sine ease-in-out of a 0..1 progress. */
+    function easeInOut(progress: number): number {
+        return 0.5 - 0.5 * Math.cos(Math.PI * progress);
+    }
 
     function findAnimation(this: ShipMovementAnimation, totalDone: number): { animation: HexAnimation | null; done: number } {
         let length = this.totalCurveLength * totalDone;
