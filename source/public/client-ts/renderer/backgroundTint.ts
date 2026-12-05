@@ -13,7 +13,7 @@ export const MIN_TINT_BRIGHTNESS = 0.12;
 /** Below this (the pixels' average colour weight, chroma² × brightness) the picture is too grey to colour the rim. */
 export const MIN_TINT_COLOUR = 0.0005;
 /** Saturation boost of the picked colour: 1 = as found, higher = further from white. */
-export const TINT_SATURATION = 1.6;
+export const TINT_SATURATION = 1.06;
 /** The picture is shrunk to this many pixels a side before sampling: the colour, not the detail, matters. */
 const SAMPLE_SIZE = 32;
 
