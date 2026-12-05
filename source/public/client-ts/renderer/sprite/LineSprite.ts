@@ -1,9 +1,14 @@
 // Port of client/renderer/sprite/LineSprite.js (published as window.LineSprite).
 // A straight line drawn as a scaled, rotated plane. Standalone: not a webglSprite.
+// An end with a z (3D view: a weapon on a hovering model, weaponOrigin3D.ts) tilts the plane up to
+// it, its width kept level; the other end stays at the sprite's z.
 import { legacyPrototype } from '../../legacyCompat';
 import { hideMesh, setMeshPositionWithZ, showMesh } from './meshSprite';
 import { mathlib } from '../../mathlib';
 import type { Point } from '../../types/geometry';
+
+/** A line's end: on the board, or (z) at a height in the board's own frame. */
+export type LineEnd = Point & { z?: number };
 import type { Blending, ColorRepresentation, ThreeObject } from '../../types/three';
 
 export function createLineSprite() {
@@ -48,7 +53,12 @@ export function createLineSprite() {
             this.setLineWidth(lineWidth);
         }
 
-        setStartAndEnd(start: Point, end: Point): void {
+        setStartAndEnd(start: LineEnd, end: LineEnd): void {
+            if (start.z !== undefined || end.z !== undefined) {
+                setTilted(this, start, end);
+                return;
+            }
+            if (this.mesh.rotation.y !== 0) this.mesh.rotation.y = 0; // was tilted
 
             const width = mathlib.distance(start, end);
             const position = mathlib.getPointBetween(start, end, 0.5, true);
@@ -84,6 +94,19 @@ export function createLineSprite() {
         setFacing(facing: number): void {
             this.mesh.rotation.z = mathlib.degreeToRadian(facing);
         }
+    }
+
+    /** Between two ends at different heights: centred between them, turned to the heading, then tilted (width level). */
+    function setTilted(sprite: LineSprite, start: LineEnd, end: LineEnd): void {
+        const startZ = start.z ?? sprite.z, endZ = end.z ?? sprite.z;
+        const level = mathlib.distance(start, end);
+        const rise = endZ - startZ;
+        sprite.mesh.position.set((start.x + end.x) / 2, (start.y + end.y) / 2, (startZ + endZ) / 2);
+        sprite.mesh.scale.x = Math.hypot(level, rise);
+        // heading after tilt: the plane's length (x) rises by the tilt, then turns to the heading
+        sprite.mesh.rotation.order = 'ZYX';
+        sprite.mesh.rotation.y = -Math.atan2(rise, level);
+        sprite.mesh.rotation.z = -mathlib.degreeToRadian(mathlib.getCompassHeadingOfPoint(start, end));
     }
 
     legacyPrototype(LineSprite, ['setStartAndEnd', 'multiplyOpacity', 'setLineWidth', 'hide', 'show', 'setPosition', 'destroy', 'setFacing']);

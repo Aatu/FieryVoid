@@ -124,6 +124,12 @@ export class ShipModelCatalog {
         };
     }
 
+    /** Where a system sits on the class's model ([x, y, z], model frame), or null: not set, no model. */
+    systemPosition(phpclass: string | undefined, systemId: number | string): [number, number, number] | null {
+        const at = phpclass ? this.entries?.[phpclass]?.systems?.[String(systemId)] : undefined;
+        return at ? [at[0], at[1], at[2]] : null;
+    }
+
     /** A copy of the class's entry, as the file has it (with what this file does not know). */
     entry(phpclass: string): ShipModelEntry | null {
         const entry = this.entries?.[phpclass];

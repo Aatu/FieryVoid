@@ -378,6 +378,22 @@ export class ShipModels3D {
      * with its extent in that frame; null until it is in. Something added to it moves, turns and
      * scales with the model (the ship editor's system markers).
      */
+    /**
+     * Where a system sits on the ship's shown 3D model (its ships.json position), in space's frame:
+     * x, y on the board as game coordinates, z the board's own (pressed in 3D: scene.scale.z), so a
+     * point at the model's height is high above the board's 0. null: no model shown, no position.
+     */
+    systemPoint(icon: ModelledIcon, systemId: number | string, space: Object3D): Vector3 | null {
+        const holder = holders.get(icon);
+        const model = holder?.children[0]?.children[0];
+        if (!holder?.visible || !model) return null;
+        const at = this.catalog.systemPosition(icon.ship.phpclass, systemId);
+        if (!at) return null;
+        model.updateWorldMatrix(true, false);
+        space.updateWorldMatrix(true, false);
+        return space.worldToLocal(model.localToWorld(new Vector3(at[0], at[1], at[2])));
+    }
+
     modelOf(icon: ModelledIcon): { model: Object3D; box: Box3 } | null {
         const holder = holders.get(icon);
         const model = holder?.children[0]?.children[0];

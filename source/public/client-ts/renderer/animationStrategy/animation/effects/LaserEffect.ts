@@ -11,6 +11,8 @@ import type { DestroyedName } from './SystemDestroyedEffect';
 import type { AnimationConstructor } from '../Animation';
 import type { Weapon } from '../../../../model/shipSystem';
 import type { ShipIcon } from '../../../icon/ShipIcon';
+import { systemOrigin3D } from '../../../weaponOrigin3D';
+import type { LineEnd } from '../../../sprite/LineSprite';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -260,6 +262,8 @@ export function createLaserEffect(Animation: AnimationConstructor) {
             this.startCaps.forEach(cap => {
                 cap.position.x = startAndEnd.start.x;
                 cap.position.y = startAndEnd.start.y;
+                if (startAndEnd.start.z !== undefined) cap.position.z = startAndEnd.start.z;
+                else if (cap.position.z !== 201) cap.position.z = 201; // back from a 3D start
                 cap.material.opacity = cap.userData.baseOpacity * (opacity as number);
             });
             this.endCaps.forEach(cap => {
@@ -327,13 +331,14 @@ export function createLaserEffect(Animation: AnimationConstructor) {
         return mesh;
     }
 
-    function getStartAndEnd(this: LaserEffect, offsetVelocity?: Point): { start: Point; end: Point } {
+    function getStartAndEnd(this: LaserEffect, offsetVelocity?: Point): { start: LineEnd; end: Point } {
         offsetVelocity = offsetVelocity || { x: 0, y: 0 };
 
         const endPosition = this.target instanceof window.ShipIcon ? this.target.getPosition() : this.target;
+        // 3D view: from the weapon's point on the model, if the ship editor set one
         const start = this.weapon.hasSpecialLaunchHexCalculation
             ? this.weaponOrigin
-            : {
+            : systemOrigin3D(this.shooter, this.weapon.id) ?? {
                 x: this.shooter.getPosition().x + this.startOffset.x,
                 y: this.shooter.getPosition().y + this.startOffset.y
             };
