@@ -20,7 +20,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { CAVITY_LAYER } from './modelCavity';
 
 /** The glow's look, tweakable: strength (brightness), radius (0 tight .. 1 wide), threshold (dimmer glow is left out). */
-export const bloomSettings = { strength: 1.2, radius: 0.4, threshold: 0 };
+export const bloomSettings = { strength: 0.1, radius: 0.1, threshold: 0 };
 /** The glow is worked out at this share of the frame's size. */
 export const BLOOM_RESOLUTION = 0.5;
 
