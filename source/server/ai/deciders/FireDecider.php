@@ -858,7 +858,7 @@ class FireDecider
             $at = $enemy->getHexPos();
             if ($from->distanceTo($at) > $reach) continue;
             $ring = array($at);
-            for ($dir = 0; $dir < 6; $dir++) $ring[] = $at->moveToDirection($dir); //(OffsetCoordinate::getNeighbours returns nothing)
+            for ($dir = 0; $dir < 6; $dir++) $ring[] = $at->moveToDirection($dir);
             foreach ($ring as $hex) {
                 $key = $hex->q . ',' . $hex->r;
                 if (isset($seen[$key])) continue;
