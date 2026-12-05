@@ -261,3 +261,36 @@
         padding-top: 3px;
     }
 }
+/* The "Simultaneous" box (client-ts/renderer/replaySettings.ts): a small panel of its own just
+   right of the floating transport panel, in the same chrome. Ticked: a cinematic replay - all
+   movement at once, then all fire, no camera moves or damage texts. */
+#replayUI .replay-simultaneous {
+    position: absolute;
+    left: calc(100% + 8px);
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    white-space: nowrap;
+    font-size: 13px;
+    text-transform: uppercase;
+    color: var(--fv-text-dim);
+    background-color: var(--fv-chrome-scs);
+    border: 1px solid var(--fv-line-scs);
+    border-radius: var(--fv-radius-chrome);
+    box-shadow: 5px 5px 10px var(--fv-overlay);
+    cursor: pointer;
+    user-select: none;
+}
+
+#replayUI .replay-simultaneous:hover,
+#replayUI .replay-simultaneous:has(input:checked) {
+    color: var(--fv-text-bright);
+}
+
+#replayUI .replay-simultaneous input {
+    margin: 0;
+    cursor: pointer;
+    accent-color: var(--fv-accent);
+}

@@ -340,8 +340,43 @@ describe('animation strategies', () => {
         const calls = new Set((legacyLog as Any[]).map((e) => e[0]));
         for (const call of ['icon.setPosition', 'icon.setFacing', 'icon.setHeading', 'placeTerrain', 'icon.setLostSections', 'icon.hideFighters', 'logDestroyed', 'shipPositionAtTime', 'playbackRate=']) expect(calls, call).toContain(call);
 
+        // TS-only: the PHASE replay is the simultaneous one (renderer/replaySettings.ts) - each step waits for the
+        // last animation of the one before (phaseEnd), which legacy's PHASE never did. Compared apart from legacy, below.
+        const isPhasePart = (key: string) => key.startsWith('phase');
+        const withoutPhaseRun = (log: unknown) => {
+            const out: unknown[] = [];
+            let inPhase = false;
+            for (const entry of log as Any[]) {
+                if (Array.isArray(entry) && entry[0] === '--- replay') inPhase = entry[1] === 'phase';
+                if (!inPhase) out.push(entry);
+            }
+            return out;
+        };
         for (const key of Object.keys(legacyResult)) {
+            if (isPhasePart(key)) continue;
+            if (key === 'log') {
+                expect(withoutPhaseRun(tsResult.log), 'scenario log, the phase replay left out').toEqual(withoutPhaseRun(legacyResult.log));
+                continue;
+            }
             expect(tsResult[key], `scenario part "${key}"`).toEqual(legacyResult[key]);
         }
+        expect(Object.keys(tsResult).filter(isPhasePart).sort()).toEqual(Object.keys(legacyResult).filter(isPhasePart).sort());
+
+        // The simultaneous (PHASE) replay: every move starts together; the firing waits for the last move to end;
+        // every shot starts once the firing does; the replay ends after the last animation.
+        const [moveStart, fireStart, endTime] = tsResult.phaseTimes as [number, number, number];
+        const timed = (tsResult.phaseAnimations as Any[]).filter((a) => a.kind && typeof a.time === 'number');
+        const moves = timed.filter((a) => a.kind === 'ShipMovementAnimation');
+        expect(moves.length).toBeGreaterThan(2);
+        expect(new Set(moves.map((a) => a.time)).size).toBe(1);
+        expect(moves.every((a) => a.cameraFollow === false)).toBe(true);
+        const moveEnd = Math.max(...moves.map((a) => a.time + a.duration));
+        expect(moveStart).toBe(0);
+        expect(fireStart).toBeGreaterThanOrEqual(moveEnd);
+        expect(fireStart).toBeGreaterThan((legacyResult.phaseTimes as number[])[1]!); // legacy's PHASE fired before the moves ended
+        const fires = timed.filter((a) => a.kind === 'AllWeaponFire');
+        expect(fires.length).toBeGreaterThan(0);
+        expect(fires.every((a) => a.time >= fireStart)).toBe(true);
+        expect(endTime).toBeGreaterThanOrEqual(Math.max(...timed.map((a) => a.time + a.duration)));
     });
 });

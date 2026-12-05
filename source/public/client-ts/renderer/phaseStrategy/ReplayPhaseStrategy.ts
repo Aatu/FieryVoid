@@ -4,6 +4,7 @@
 // its prototype from PhaseStrategy's while loading, so the loader passes that in; everywhere else the
 // legacy code named PhaseStrategy at call time, so those uses read window.PhaseStrategy. Ported by the
 // checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13).
+import { addSimultaneousToggle, replaySettings } from '../replaySettings';
 import type { EWIconContainer, PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { GameData } from '../../types/gamedata';
 import type { Ship } from '../../model/ship';
@@ -227,6 +228,8 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
             toFiringPhase: toFiringPhase.bind(this)
         }).activate();
         this.replayUI.setSpeed(this.replaySpeed);
+        // the "Simultaneous" box beside the controls (replaySettings.ts): switching it replays the turn in the new mode
+        addSimultaneousToggle(() => replayTurnAgain.call(this));
     };
 
     ReplayPhaseStrategy.prototype.render = function (this: ReplayPhaseStrategy, coordinateConverter: CoordinateConverter, scene: Scene, zoom: number) {
@@ -399,7 +402,8 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
             this.allBallistics = window.weaponManager.getAllFireOrdersForAllShipsForTurn(this.gamedata.turn, 'ballistic');
             this.ballisticIconContainer.consumeGamedata(this.gamedata, this.shipIconContainer, this.allBallistics);
             this.changeAnimationStrategy(new window.ReplayAnimationStrategy(this.gamedata, this.shipIconContainer, window.webglScene.scene,
-                window.ReplayAnimationStrategy.type.INFORMATIVE, this.ballisticIconContainer)); //the container: drifting terrain's hexes follow it
+                replaySettings.simultaneous ? window.ReplayAnimationStrategy.type.PHASE : window.ReplayAnimationStrategy.type.INFORMATIVE,
+                this.ballisticIconContainer)); //the container: drifting terrain's hexes follow it
             this.replayUI.setTurn(this.replayTurn);
         } else {
             if (!this.animationStrategy) {
@@ -566,7 +570,19 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         requestReplayGamedata.call(this);
     }
 
-    // Changing the replayed turn must wipe both combat-log surfaces: the printed
+    // The simultaneous box switched: the same turn again, built in the new mode (as a turn step does).
+    function replayTurnAgain(this: ReplayPhaseStrategy) {
+        if (this.loading) {
+            return;
+        }
+
+        clearCombatLogs();
+        this.lastDirectionForward = true;
+        activatePause.call(this);
+        requestReplayGamedata.call(this);
+    }
+
+        // Changing the replayed turn must wipe both combat-log surfaces: the printed
     // log (#LogActual via showCurrent) and the live replay messages (.logentry in
     // #log via onTurnStart). Otherwise the previous turn's entries linger and the
     // new turn's replay log renders over the top of them.

@@ -8,6 +8,7 @@ import type { Point } from '../../../../types/geometry';
 import type { ThreeObject } from '../../../../types/three';
 import type { AnimationConstructor } from '../Animation';
 import { placeText3D, releaseText3D, type TextScene } from '../../../text3D';
+import { replaySettings } from '../../../replaySettings';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -83,7 +84,8 @@ export function createSystemDestroyedEffect(Animation: AnimationConstructor) {
                 const time = text.time;
                 const sprite = text.sprite;
 
-                if (t < time || t > time + this.duration + this.fadeOutSpeed) {
+                // the simultaneous replay (replaySettings.ts) shows no damage texts
+                if (replaySettings.simultaneous || t < time || t > time + this.duration + this.fadeOutSpeed) {
                     sprite.setOpacity(0);
                     return;
                 }

@@ -227,16 +227,32 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         let logAnimation = new window.LogAnimation();
         this.animations.push(logAnimation);
 
+        // PHASE (the simultaneous replay, replaySettings.ts): within a step everything starts together,
+        // and the next step waits for the last of it to end (phaseEnd); INFORMATIVE steps add their own time
+        let from = this.animations.length;
+        const settle = (end: number) => { const settled = phaseEnd.call(this, from, end); from = this.animations.length; return settled; };
         this.movementPhaseStartTime = time;
-        time = animateMovement.call(this, time);
+        time = settle(animateMovement.call(this, time));
         this.firingPhaseStartTime = time;
-        time = animateWeaponPreFire.call(this, time, logAnimation);
-        time = animateWeaponFire.call(this, time, logAnimation);
-        time = animateVortexLifecycle.call(this, time);
-        time = animateShipDestruction.call(this, time, logAnimation);
+        time = settle(animateWeaponPreFire.call(this, time, logAnimation));
+        time = settle(animateWeaponFire.call(this, time, logAnimation));
+        time = settle(animateVortexLifecycle.call(this, time));
+        time = settle(animateShipDestruction.call(this, time, logAnimation));
         time += 100;
 
         this.endTime = time;
+    }
+
+    /** PHASE: the end of the step whose animations start at this.animations[from]: the latest end among them, or `time`. INFORMATIVE: `time`. */
+    function phaseEnd(this: ReplayAnimationStrategy, from: number, time: number): number {
+        if (this.type === ReplayAnimationStrategy.type.INFORMATIVE) return time;
+        let end = time;
+        for (const animation of (this.animations as { time?: unknown; getDuration?: () => number }[]).slice(from)) {
+            if (typeof animation.time === 'number' && typeof animation.getDuration === 'function') {
+                end = Math.max(end, animation.time + animation.getDuration());
+            }
+        }
+        return end;
     }
 
     /* DRIFTING TERRAIN (server: TerrainDrift) - every asteroid and meteor swarm that drifted at the start of this turn
@@ -404,7 +420,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 if (animation.getLength() > 0) {
                     if (!startPosition || member.id === ship.id) {
                         startPosition = animation.getStartPosition();
-                        animation.cameraFollow = true;
+                        // the simultaneous replay (PHASE) leaves the camera to the player
+                        animation.cameraFollow = this.type === ReplayAnimationStrategy.type.INFORMATIVE;
                     }
                     maxDuration = Math.max(maxDuration, animation.getDuration());
                 }

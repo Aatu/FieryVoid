@@ -9,6 +9,7 @@ import { mathlib } from '../../../mathlib';
 import type { Point } from '../../../types/geometry';
 import type { ThreeObject } from '../../../types/three';
 import type { AnimationConstructor } from './Animation';
+import { replaySettings } from '../../replaySettings';
 
 export function createCameraPositionAnimation(Animation: AnimationConstructor) {
 
@@ -33,6 +34,12 @@ export function createCameraPositionAnimation(Animation: AnimationConstructor) {
 
             if (endTime === undefined) {
                 this.endTime = 300;
+            }
+
+            // the simultaneous replay (replaySettings.ts) leaves the camera to the player: no pan, no time
+            if (replaySettings.simultaneous) {
+                this.duration = 0;
+                this.endTime = 0;
             }
 
             this.startPosition = null;
