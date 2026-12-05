@@ -131,7 +131,26 @@ html, body.se-page {
   font-size: 12px;
   z-index: 10002; /* over the ship windows (#shipWindowsReact, 10001), under the system info (20000) */
 }
-.se-system[hidden] {
+.se-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  padding: 0 4px;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--fv-text-dim);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.se-close:hover {
+  color: var(--fv-text);
+}
+.se-manage {
+  margin-top: 10px;
+}
+.se-system[hidden],
+#seSystemFields[hidden] {
   display: none;
 }
 .se-system-head {

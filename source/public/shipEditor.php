@@ -91,19 +91,23 @@ $canSave = ShipEditorSaving::canSave();
         </footer>
     </aside>
 
-    <!-- The selected system's position on the model (editor/systemPositions.ts): on the right, clear
-         of the ship window, which docks left for a store ship as in the lobby. -->
+    <!-- System locations (editor/systemPositions.ts), opened by "Manage system locations" with the ship
+         window: the selected system's position on the model. On the right, clear of the ship window,
+         which docks left for a store ship as in the lobby; X closes both. -->
     <aside id="seSystem" class="se-system" hidden>
+        <button type="button" id="seSystemClose" class="se-close" title="Close" aria-label="Close">&times;</button>
         <div class="se-system-head">
-            <span class="se-system-label">Position of</span>
+            <span class="se-system-label">System location</span>
             <strong id="seSystemName"></strong>
         </div>
-        <div class="se-xyz">
-            <label>X <input id="seSystemX" type="number" step="0.1"></label>
-            <label>Y <input id="seSystemY" type="number" step="0.1"></label>
-            <label>Z <input id="seSystemZ" type="number" step="0.1"></label>
+        <div id="seSystemFields">
+            <div class="se-xyz">
+                <label>X <input id="seSystemX" type="number" step="0.1"></label>
+                <label>Y <input id="seSystemY" type="number" step="0.1"></label>
+                <label>Z <input id="seSystemZ" type="number" step="0.1"></label>
+            </div>
+            <button type="button" id="seSystemCentre" class="se-small">To model centre</button>
         </div>
-        <button type="button" id="seSystemCentre" class="se-small">To model centre</button>
         <p class="se-help">Model coordinates, as in Blender (Z up). The faint sphere shows through the hull, for systems inside the ship.</p>
     </aside>
 
@@ -134,6 +138,7 @@ $canSave = ShipEditorSaving::canSave();
             </div>
             <div id="seMaterialList" class="se-material-list"></div>
         </div>
+        <button type="button" id="seManageSystems" class="se-small se-manage">Manage system locations</button>
         <button type="button" id="seSave" class="se-save">Save</button>
         <div id="seSaveStatus" class="se-save-status"></div>
 <?php if (!$canSave): ?>

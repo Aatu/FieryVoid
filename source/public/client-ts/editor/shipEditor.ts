@@ -9,8 +9,9 @@
 //   and cavity-shaded by ShipModels3D, and the frame drawn in the same order (webglScene.render).
 //   Left out: the starfield and everything about the game (icons, EW, movement).
 // - A ship with no model shows its image flat on the board, as the game does.
-// - Picking a ship also opens its ship window, the lobby Store's "details" window: shipEditor.php
-//   loads the lobby's client, whose window.gamedata builds and opens it (lobbyShipWindow).
+// - "Manage system locations" opens the ship's ship window, the lobby Store's "details" window
+//   (shipEditor.php loads the lobby's client, whose window.gamedata builds and opens it:
+//   lobbyShipWindow), and the system position panel; the panel's X closes both.
 //
 // - Clicking a system in the ship window selects it: its position on the model is typed in x, y, z
 //   (model frame, systemPositions.ts) and a white sphere marks it (selectSystems).
@@ -421,14 +422,20 @@ export async function startShipEditor(): Promise<void> {
         modelPanel.setShip(ship.phpclass);
         view.show(ship);
         systems.setShip(ship);
-        try {
-            lobbyShipWindow(page.gamedata, page.shipWindowManagerReact, faction, ships, ship.phpclass);
-        } catch (error) {
-            console.error('Ship editor: the ship window did not open', error);
-        }
         info.textContent = '';
         info.append(element('strong', '', ship.shipClass), element('div', '', ship.phpclass));
     };
+
+    // system locations: the ship window and the position panel, until the panel's X
+    $('seManageSystems').addEventListener('click', () => {
+        if (!current) return;
+        try {
+            lobbyShipWindow(page.gamedata, page.shipWindowManagerReact, faction, ships, current.phpclass);
+        } catch (error) {
+            console.error('Ship editor: the ship window did not open', error);
+        }
+        systems.open();
+    });
 
     // ships of one faction
     const modelOnly = $('seModelOnly') as HTMLInputElement;
@@ -500,12 +507,13 @@ export async function startShipEditor(): Promise<void> {
 interface SelectionPage {
     uiEvents?: { handler: ((name: string, payload?: unknown) => void) | null; setHandler(handler: (name: string, payload?: unknown) => void): void };
     weaponManager?: { isSelectedWeapon(system: unknown): boolean };
-    shipWindowManagerReact?: { update(): void };
+    shipWindowManagerReact?: { update(): void; closeAll?(): void };
 }
 
 /**
  * Selects the system clicked in the ship window: shown selected in the window, and its position
- * (#seSystem: x, y, z) edits the marker. One selection at a time; a new ship clears it.
+ * (#seSystem: x, y, z) edits the marker. One selection at a time. Only while open (open(), with the
+ * ship window): close() or a new ship clears the selection, hides the panel and closes the window.
  *
  * The window sends no click event in the lobby (gamedata.waiting keeps it read-only, and
  * SystemIcon.clickSystem returns first), so the click is read off the page: the lobby's uiEvents
@@ -516,6 +524,8 @@ interface SelectionPage {
 export function selectSystems(view: Pick<ShipEditorView, 'setMarker' | 'modelBox'>, page: SelectionPage, positions = new SystemPositions()) {
     const panel = document.getElementById('seSystem');
     const label = document.getElementById('seSystemName');
+    const fields = document.getElementById('seSystemFields');
+    let isOpen = false;
     const inputs = (['x', 'y', 'z'] as const).map((axis) => document.getElementById('seSystem' + axis.toUpperCase()) as HTMLInputElement | null);
     let ship: EditorShip | null = null;
     let selected: { key: string; system: PickedSystem } | null = null;
@@ -524,13 +534,15 @@ export function selectSystems(view: Pick<ShipEditorView, 'setMarker' | 'modelBox
 
     const refreshWindow = () => page.shipWindowManagerReact?.update();
     const show = (position: Position | null) => {
-        if (panel) panel.hidden = !selected;
+        if (panel) panel.hidden = !isOpen;
+        if (fields) fields.hidden = !selected;
+        if (!selected && label) label.textContent = 'Click a system in the ship window';
         if (position) inputs.forEach((input, i) => { if (input) input.value = String(round([position.x, position.y, position.z][i]!)); });
         view.setMarker(position);
     };
 
     const select = (system: PickedSystem) => {
-        if (!ship) return;
+        if (!ship || !isOpen) return;
         const key = systemKey(ship.phpclass, system);
         selected = { key, system };
         if (label) label.textContent = systemLabel(system);
@@ -578,16 +590,33 @@ export function selectSystems(view: Pick<ShipEditorView, 'setMarker' | 'modelBox
         show(positions.get(selected.key)!);
     });
 
+    /** Back to the ship alone: nothing selected, the panel and the ship window closed. */
+    const close = () => {
+        const wasOpen = isOpen;
+        isOpen = false;
+        selected = null;
+        show(null);
+        if (wasOpen) page.shipWindowManagerReact?.closeAll?.();
+        refreshWindow();
+    };
+    document.getElementById('seSystemClose')?.addEventListener('click', close);
+
     return {
         positions,
-        /** A new ship: nothing selected. */
+        /** A new ship: closed, nothing selected. */
         setShip(next: EditorShip | null): void {
             ship = next;
-            selected = null;
             wrapRelay();
-            show(null);
-            refreshWindow();
+            close();
         },
+        /** The panel shown (the ship window is opened by the caller): clicks in the window select. */
+        open(): void {
+            if (!ship) return;
+            isOpen = true;
+            show(selected ? positions.get(selected.key) ?? null : null);
+        },
+        close,
+        isOpen: () => isOpen,
         select,
         click,
         selected: () => selected,

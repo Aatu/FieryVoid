@@ -114,16 +114,17 @@ describe('selectSystems', () => {
     function page() {
         document.body.innerHTML = `
             <div id="shipWindowsReact"><div id="icon5"><span id="inner5"></span></div><div id="icon6"></div></div>
-            <aside id="seSystem" hidden><strong id="seSystemName"></strong>
-            <input id="seSystemX"><input id="seSystemY"><input id="seSystemZ"><button id="seSystemCentre"></button></aside>`;
+            <aside id="seSystem" hidden><button id="seSystemClose"></button><strong id="seSystemName"></strong>
+            <div id="seSystemFields"><input id="seSystemX"><input id="seSystemY"><input id="seSystemZ"><button id="seSystemCentre"></button></div></aside>`;
         const markers: unknown[] = [];
         const lobbyEvents: string[] = [];
         let updates = 0;
+        let closed = 0;
         const view = { setMarker: (p: unknown) => markers.push(p), modelBox: () => box };
         const host = {
             uiEvents: { handler: ((name: string) => { lobbyEvents.push(name); }) as ((name: string, payload?: unknown) => void) | null, setHandler(h: (name: string, payload?: unknown) => void) { this.handler = h; } },
             weaponManager: { isSelectedWeapon: (_s: unknown) => false },
-            shipWindowManagerReact: { update: () => { updates++; } }
+            shipWindowManagerReact: { update: () => { updates++; }, closeAll: () => { closed++; } }
         };
         const systems = selectSystems(view as never, host);
         const twin = { id: 5, displayName: 'Twin Array', location: 1 };
@@ -131,16 +132,20 @@ describe('selectSystems', () => {
         const $ = (id: string) => document.getElementById(id)!;
         const hover = (system: object, element: Element) => host.uiEvents.handler!('SystemMouseOver', { system, element });
         const click = (id: string) => $(id).dispatchEvent(new MouseEvent('click', { bubbles: true }));
-        return { systems, host, markers, lobbyEvents, updates: () => updates, twin, other, $, hover, click };
+        return { systems, host, markers, lobbyEvents, updates: () => updates, closed: () => closed, twin, other, $, hover, click };
     }
 
     it('selects the system clicked in the window: its name, x y z from the model centre, the marker', () => {
         const p = page();
         p.systems.setShip({ phpclass: 'Primus', shipClass: 'Primus Battlecruiser' });
         expect(p.$('seSystem').hidden).toBe(true);
+        p.systems.open();
+        expect(p.$('seSystem').hidden).toBe(false);
+        expect(p.$('seSystemFields').hidden).toBe(true);
+        expect(p.$('seSystemName').textContent).toBe('Click a system in the ship window');
         p.hover(p.twin, p.$('icon5'));
         p.click('inner5');
-        expect(p.$('seSystem').hidden).toBe(false);
+        expect(p.$('seSystemFields').hidden).toBe(false);
         expect(p.$('seSystemName').textContent).toBe('Twin Array (Front)');
         expect(['X', 'Y', 'Z'].map((a) => (p.$('seSystem' + a) as HTMLInputElement).value)).toEqual(['0', '71.5', '0']);
         expect(p.markers.at(-1)).toEqual({ x: 0, y: 71.5, z: 0 });
@@ -154,6 +159,7 @@ describe('selectSystems', () => {
     it('selects only a click on the hovered icon, and nothing after the pointer leaves it', () => {
         const p = page();
         p.systems.setShip({ phpclass: 'Primus', shipClass: 'P' });
+        p.systems.open();
         p.hover(p.twin, p.$('icon5'));
         p.click('icon6');
         expect(p.systems.selected()).toBeNull();
@@ -165,6 +171,7 @@ describe('selectSystems', () => {
     it('moves the marker as x y z are typed, keeps the position per system, and a new ship clears the selection', () => {
         const p = page();
         p.systems.setShip({ phpclass: 'Primus', shipClass: 'P' });
+        p.systems.open();
         p.hover(p.twin, p.$('icon5'));
         p.click('icon5');
         const type = (axis: string, value: string) => {
@@ -189,8 +196,40 @@ describe('selectSystems', () => {
 
         p.systems.setShip({ phpclass: 'Altarian', shipClass: 'A' });
         expect(p.systems.selected()).toBeNull();
+        expect(p.systems.isOpen()).toBe(false);
+        expect(p.closed()).toBe(1);
         expect(p.$('seSystem').hidden).toBe(true);
         expect(p.markers.at(-1)).toBeNull();
         expect(p.host.weaponManager.isSelectedWeapon(p.twin)).toBe(false);
+    });
+
+    it('selects nothing until opened, and its X closes the panel and the ship window, keeping the positions', () => {
+        const p = page();
+        p.systems.open(); // no ship yet: stays shut
+        expect(p.systems.isOpen()).toBe(false);
+        p.systems.setShip({ phpclass: 'Primus', shipClass: 'P' });
+        expect(p.closed()).toBe(0); // nothing was open
+        p.hover(p.twin, p.$('icon5'));
+        p.click('icon5');
+        expect(p.systems.selected()).toBeNull();
+        expect(p.markers.at(-1)).toBeNull();
+
+        p.systems.open();
+        p.click('icon5');
+        expect(p.systems.selected()?.key).toBe('Primus#5');
+        p.$('seSystemClose').click();
+        expect(p.systems.isOpen()).toBe(false);
+        expect(p.systems.selected()).toBeNull();
+        expect(p.$('seSystem').hidden).toBe(true);
+        expect(p.markers.at(-1)).toBeNull();
+        expect(p.closed()).toBe(1);
+        expect(p.host.weaponManager.isSelectedWeapon(p.twin)).toBe(false);
+        p.click('icon5');
+        expect(p.systems.selected()).toBeNull();
+
+        // opened again: the position typed before is still there
+        p.systems.open();
+        p.click('icon5');
+        expect(p.markers.at(-1)).toEqual({ x: 0, y: 71.5, z: 0 });
     });
 });
