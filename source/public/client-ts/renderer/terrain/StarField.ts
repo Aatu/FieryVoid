@@ -23,9 +23,11 @@
 // board frame (camera moves show at once), cleanUp().
 import {
     AdditiveBlending, BufferGeometry, Float32BufferAttribute, OrthographicCamera, Points, Scene,
-    ShaderMaterial, Vector2, WebGLRenderer
+    ShaderMaterial, Vector2, WebGLRenderer, type PerspectiveCamera
 } from 'three';
 import { legacyPrototype } from '../../legacyCompat';
+import { mapBackgroundUrl } from '../backgroundTint';
+import { SkyDome } from './SkyDome';
 import type { ThreeObject } from '../../types/three';
 
 /** One parallax layer. depth: share of the board's pan speed (0 = fixed, 1 = with the board); zoomShare: zoom exponent. */
@@ -203,7 +205,7 @@ interface BoardView {
     height: number;
     renderer?: { domElement?: HTMLElement; getPixelRatio?: () => number };
     view3D?: boolean;
-    rig3D?: { yaw: number; tilt: number };
+    rig3D?: { yaw: number; tilt: number; camera?: PerspectiveCamera };
 }
 
 export class StarField {
@@ -217,6 +219,8 @@ export class StarField {
     declare lastDraw: number;
     declare startTime: number;
     declare frame: number | null;
+    /** The 3D view's sky (SkyDome.ts), made the first time the 3D view is drawn. */
+    declare sky?: SkyDome;
 
     constructor(webglScene: ThreeObject) {
         this.webglScene = webglScene;
@@ -306,6 +310,8 @@ export class StarField {
         }
         this.layers = [];
         this.scene = null;
+        this.sky?.dispose();
+        this.sky = undefined;
         if (this.renderer) {
             this.renderer.domElement.remove();
             this.renderer.dispose();
@@ -370,6 +376,16 @@ export class StarField {
         const rig = b.view3D ? b.rig3D : undefined;
         const yaw = ((rig?.yaw ?? 0) * Math.PI) / 180;
         const time = (now() - this.startTime) / 1000;
+
+        // 3D: the sky round the board, map picture included, instead of the flat layers
+        if (rig?.camera) {
+            this.sky ??= new SkyDome(Number(window.gamedata?.gameid) || 1, () => { this.lastKey = ''; });
+            this.sky.setPicture(mapBackgroundUrl());
+            this.sky.render(renderer, rig.camera, b.height, time);
+            this.lastKey = this.viewKey();
+            this.lastDraw = now();
+            return;
+        }
 
         for (const state of this.layers) {
             const uniforms = state.material.uniforms;
