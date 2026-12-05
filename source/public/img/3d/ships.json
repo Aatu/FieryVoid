@@ -1,4 +1,12 @@
 {
+    "Frazi": {
+        "model": "img/3d/narn/frazi.glb",
+        "scale": 0.1,
+        "height": 25,
+        "materials": {
+            "Material.002": "#145a15"
+        }
+    },
     "Gquan": {
         "model": "img/3d/narn/gquan.glb",
         "scale": 1,
