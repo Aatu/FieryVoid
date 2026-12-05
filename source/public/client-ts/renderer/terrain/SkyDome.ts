@@ -5,20 +5,27 @@
 //
 // One full-screen triangle; the fragment shader works out each pixel's direction (board frame: z up,
 // the board below) and draws:
-// - the map picture, as a dome under the board: centred straight down, its middle under the camera,
-//   wrapping up to a pinch point straight up (azimuthal equal-area: r grows with sin(angle from
-//   straight down / 2)). Past the picture's edges it mirrors (no seam). Above the horizon it fades to
-//   black, so the pinch is never seen (the camera sees at most a little past the horizon anyway:
-//   cameraRig3D TILT_MAX + half its FOV). Dimmed as tactical.css dims #background;
+// - the map picture, as a dome under the board: centred straight down, its middle under the camera
+//   (azimuthal equal-area: r grows with sin(angle from straight down / 2)). Its shorter side's edges
+//   are PICTURE_EDGE_ANGLE from straight down, so the camera sees a good part of it, not enlarged
+//   too far; towards its edges it fades into a blurred glow of its edge colours (a small mipmap
+//   level), dimming towards the horizon, and it is never drawn above the horizon
+//   (PICTURE_FADE: the pinch straight up is never seen). Its painted stars are taken out on load
+//   (removeStars.ts): enlarged they were soft blobs. Dimmed as tactical.css dims #background;
 // - stars, generated from the direction (a hash per cell of a grid on the sphere, three layers),
 //   sharp at any resolution, twinkling.
-import { Mesh, OrthographicCamera, BufferGeometry, Float32BufferAttribute, Matrix4, MirroredRepeatWrapping, Scene, ShaderMaterial, SRGBColorSpace, Texture, TextureLoader, Vector2 } from 'three';
+import { BufferGeometry, CanvasTexture, ClampToEdgeWrapping, Float32BufferAttribute, Matrix4, Mesh, OrthographicCamera, Scene, ShaderMaterial, SRGBColorSpace, Texture, Vector2 } from 'three';
+import { removeStars, starRadiusFor } from './removeStars';
 import type { PerspectiveCamera, WebGLRenderer } from 'three';
 
 /** tactical.css: #background { filter: brightness(0.2) }. */
 export const PICTURE_BRIGHTNESS = 0.2;
-/** The picture's radius at the horizon, in halves of its shorter side (1: the shorter side's edge). */
-export const PICTURE_HORIZON_RADIUS = 1.0;
+/** Degrees from straight down at which the picture's shorter side ends (its longer side reaches further). */
+export const PICTURE_EDGE_ANGLE = 60;
+/** Share of the picture, from each edge inwards, over which it fades out. */
+export const PICTURE_EDGE_FADE = 0.3;
+/** Past its edges: a blurred glow of the picture's edge colours, this bright against the picture. */
+export const PICTURE_GLOW = 1;
 /** Angles from straight down (degrees) over which the picture fades to black. */
 export const PICTURE_FADE: readonly [number, number] = [95, 130];
 
@@ -34,7 +41,11 @@ uniform mat4 inverseViewProjection; // camera rotation only: the sky is infinite
 uniform sampler2D picture;
 uniform float hasPicture;
 uniform vec2 pictureAspect;  // the picture's half sides in halves of its shorter side
-uniform float horizonRadius;
+uniform float edgeAngle;     // radians from straight down
+uniform float edgeFade;
+uniform float glowLevel;
+uniform float glowStrength;
+uniform float glowFalloff;
 uniform vec2 pictureFade;    // radians from straight down
 uniform float brightness;
 uniform float pixelAngle;    // radians per pixel at the screen centre
@@ -76,12 +87,19 @@ void main() {
 
     if (hasPicture > 0.5) {
         float fromDown = acos(clamp(-d.z, -1.0, 1.0));
-        float r = sin(fromDown / 2.0) / sin(PI / 4.0) * horizonRadius;
+        float r = sin(fromDown / 2.0) / sin(edgeAngle / 2.0);
         vec2 around = length(d.xy) > 1e-6 ? normalize(d.xy) : vec2(0.0);
-        // the picture as seen from above, its top to the board's +y
-        vec2 uv = 0.5 + 0.5 * r * around / pictureAspect;
-        float fade = 1.0 - smoothstep(pictureFade.x, pictureFade.y, fromDown);
-        colour += texture2D(picture, uv).rgb * brightness * fade;
+        // the picture as seen from above, its top to the board's +y; -1..1 edge to edge
+        vec2 q = r * around / pictureAspect;
+        float above = 1.0 - smoothstep(pictureFade.x, pictureFade.y, fromDown);
+        // the picture, sharp, fading out towards its edges
+        vec2 edge = smoothstep(vec2(1.0), vec2(1.0 - edgeFade), abs(q));
+        float sharp = edge.x * edge.y;
+        vec3 picked = sharp > 0.0 ? texture(picture, 0.5 + 0.5 * q).rgb : vec3(0.0);
+        // past them, a glow of its edge colours (a small mipmap level: blurred), dimming outwards
+        float beyond = max(max(abs(q.x), abs(q.y)) - 1.0, 0.0);
+        vec3 glow = textureLod(picture, clamp(0.5 + 0.5 * q, 0.0, 1.0), glowLevel).rgb * exp(-beyond * glowFalloff);
+        colour += mix(glow * glowStrength, picked, sharp) * brightness * above;
     }
 
     // a pixel's colour costs the same however many stars there are: dense faint layers are free.
@@ -101,6 +119,32 @@ export function pictureAspect(width: number, height: number): Vector2 {
     return new Vector2(width / shorter, height / shorter);
 }
 
+/** The picture on a canvas, its painted stars taken out (removeStars.ts; in a worker where there are workers). */
+export async function starlessCanvas(image: HTMLImageElement): Promise<HTMLCanvasElement> {
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    if (!context) return canvas;
+    context.drawImage(image, 0, 0);
+    const data = context.getImageData(0, 0, canvas.width, canvas.height);
+    const radius = starRadiusFor(canvas.width, canvas.height);
+    data.data.set(await starless(data.data, canvas.width, canvas.height, radius));
+    context.putImageData(data, 0, 0);
+    return canvas;
+}
+
+function starless(pixels: Uint8ClampedArray, width: number, height: number, radius: number): Promise<Uint8ClampedArray> {
+    if (typeof Worker === 'undefined') return Promise.resolve(removeStars(pixels, width, height, radius));
+    return new Promise((resolve) => {
+        const worker = new Worker(new URL('./removeStars.worker.ts', import.meta.url), { type: 'module' });
+        const done = (result: Uint8ClampedArray) => { worker.terminate(); resolve(result); };
+        worker.onmessage = (event: MessageEvent<Uint8ClampedArray>) => done(event.data);
+        worker.onerror = () => done(removeStars(pixels, width, height, radius));
+        worker.postMessage({ pixels, width, height, radius });
+    });
+}
+
 export class SkyDome {
     readonly scene = new Scene();
     readonly material: ShaderMaterial;
@@ -118,7 +162,11 @@ export class SkyDome {
                 picture: { value: null },
                 hasPicture: { value: 0 },
                 pictureAspect: { value: new Vector2(1, 1) },
-                horizonRadius: { value: PICTURE_HORIZON_RADIUS },
+                edgeAngle: { value: PICTURE_EDGE_ANGLE * Math.PI / 180 },
+                edgeFade: { value: PICTURE_EDGE_FADE },
+                glowLevel: { value: 8 },
+                glowStrength: { value: PICTURE_GLOW },
+                glowFalloff: { value: 0.8 },
                 pictureFade: { value: new Vector2(PICTURE_FADE[0] * Math.PI / 180, PICTURE_FADE[1] * Math.PI / 180) },
                 // as the browser's CSS brightness(), which scales the linear colours (checked by eye against 2D)
                 brightness: { value: PICTURE_BRIGHTNESS },
@@ -146,18 +194,20 @@ export class SkyDome {
         this.texture?.dispose();
         this.texture = null;
         if (!url) return;
-        new TextureLoader().load(url, (texture) => {
-            if (this.pictureUrl !== url) { texture.dispose(); return; }
+        const image = new Image();
+        image.onload = async () => {
+            const canvas = await starlessCanvas(image);
+            if (this.pictureUrl !== url) return;
+            const texture = new CanvasTexture(canvas);
             texture.colorSpace = SRGBColorSpace;
-            texture.wrapS = texture.wrapT = MirroredRepeatWrapping;
-            texture.needsUpdate = true;
-            const image = texture.image as { width: number; height: number };
+            texture.wrapS = texture.wrapT = ClampToEdgeWrapping;
             this.texture = texture;
             uniforms.picture!.value = texture;
             uniforms.pictureAspect!.value = pictureAspect(image.width, image.height);
             uniforms.hasPicture!.value = 1;
             this.onPicture();
-        });
+        };
+        image.src = url;
     }
 
     /** Draws the sky as the board's 3D camera sees it. */

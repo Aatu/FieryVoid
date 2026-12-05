@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PerspectiveCamera } from 'three';
-import { PICTURE_BRIGHTNESS, PICTURE_FADE, SkyDome, pictureAspect } from '../../source/public/client-ts/renderer/terrain/SkyDome';
+import { PICTURE_BRIGHTNESS, PICTURE_EDGE_ANGLE, PICTURE_FADE, SkyDome, pictureAspect } from '../../source/public/client-ts/renderer/terrain/SkyDome';
 import { StarField } from '../../source/public/client-ts/renderer/terrain/StarField';
 
 describe('SkyDome', () => {
@@ -21,6 +21,9 @@ describe('SkyDome', () => {
         expect(PICTURE_FADE[0]).toBeGreaterThan(90);
         expect(PICTURE_FADE[1]).toBeLessThan(180);
         expect(u.pictureFade!.value.toArray().map((r: number) => Math.round(r * 180 / Math.PI))).toEqual([...PICTURE_FADE]);
+        // the picture's shorter side ends well below the horizon: not enlarged too far
+        expect(u.edgeAngle!.value).toBeCloseTo(PICTURE_EDGE_ANGLE * Math.PI / 180, 12);
+        expect(PICTURE_EDGE_ANGLE).toBeLessThan(90);
         expect(u.hasPicture!.value).toBe(0);
         sky.setPicture(null);
         expect(u.hasPicture!.value).toBe(0);
