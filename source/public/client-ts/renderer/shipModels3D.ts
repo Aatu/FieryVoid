@@ -450,6 +450,16 @@ export class ShipModels3D {
         return holder?.visible && model ? { model, box: holder.userData.modelBox as Box3 } : null;
     }
 
+    /** How long the ship's shown model is on the board (game units, its longer side across the board), or null. */
+    modelLength(icon: ModelOwner): number | null {
+        const shown = this.shown(icon);
+        if (!shown) return null;
+        shown.model.updateWorldMatrix(true, false);
+        const size = shown.box.getSize(new Vector3());
+        // the file's frame is Z up: its x and y lie across the board
+        return Math.max(size.x, size.y) * shown.model.getWorldScale(new Vector3()).x;
+    }
+
     /** The middle of the ship's shown model, in space's frame (as systemPoint), or null. */
     centrePoint(icon: ModelOwner, space: Object3D): Vector3 | null {
         const shown = this.shown(icon);
@@ -470,9 +480,10 @@ export class ShipModels3D {
      * frame (modelPoint draws it): aimed at one of systemIds that has a position (picked at random),
      * else at random points inside the model; the first hull face on the way (firstHullHit), so a
      * system inside the hull is hit where the shot goes in. A set position the way does not reach
-     * through the hull is hit as it is. null: no model shown.
+     * through the hull is hit as it is. null: no model shown. share: how much of the model's extent the
+     * random aims spread over (HULL_AIM_SHARE round its middle).
      */
-    hitPoint(icon: ModelOwner, systemIds: readonly (number | string)[], from: Vector3, space: Object3D, random: () => number = Math.random): Vector3 | null {
+    hitPoint(icon: ModelOwner, systemIds: readonly (number | string)[], from: Vector3, space: Object3D, random: () => number = Math.random, share = HULL_AIM_SHARE): Vector3 | null {
         const shown = this.shown(icon);
         if (!shown) return null;
         const { model, box } = shown;
@@ -489,7 +500,7 @@ export class ShipModels3D {
             return hit ? local(hit) : aim;
         }
         const centre = box.getCenter(new Vector3());
-        const size = box.getSize(new Vector3()).multiplyScalar(HULL_AIM_SHARE);
+        const size = box.getSize(new Vector3()).multiplyScalar(share);
         for (let i = 0; i < HULL_AIMS; i++) {
             const aim = new Vector3(random() - 0.5, random() - 0.5, random() - 0.5).multiply(size).add(centre);
             const hit = firstHullHit(model, fromWorld, model.localToWorld(aim));

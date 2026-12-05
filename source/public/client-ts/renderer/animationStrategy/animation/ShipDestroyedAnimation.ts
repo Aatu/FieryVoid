@@ -8,6 +8,8 @@ import type { AnimationConstructor, MovementAnimations, ReplayPiece } from './An
 import type { ShipIcon } from '../../icon/ShipIcon';
 import { getShipPositionAfterFiring } from './FireAnimationHelper';
 import { updateShipFadeOut } from './shipFadeOut';
+import { ShipExplosion3D } from '../../shipExplosion3D';
+import type { ModelOwner } from '../../shipModels3D';
 
 export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
 
@@ -27,6 +29,8 @@ export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
         declare movementAnimations: MovementAnimations;
         declare duration: number;
         declare explosion: InstanceType<Window['ShipExplosion']>;
+        /** 3D: the explosion on top of the ship's model (shipExplosion3D.ts), instead of the 2D one. */
+        declare explosion3D: ShipExplosion3D | null;
 
         constructor(time: number, shipIcon: ShipIcon, emitterContainer: ThreeObject, movementAnimations: MovementAnimations) {
             super();
@@ -58,11 +62,15 @@ export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
                 const position = getShipPositionAfterFiring(this.shipIcon, this.time, this.movementAnimations);
 
                 // --- Trigger explosion visuals ---
-                this.explosion = new window.ShipExplosion(this.emitterContainer, {
-                    time: this.time,
-                    position: position
-                });
+                this.explosion3D = ShipExplosion3D.create(this.emitterContainer.scene, this.shipIcon as unknown as ModelOwner, this.time);
+                if (!this.explosion3D) {
+                    this.explosion = new window.ShipExplosion(this.emitterContainer, {
+                        time: this.time,
+                        position: position
+                    });
+                }
             }
+            this.explosion3D?.render(now, total, last, delta, zoom);
 
             // --- Trigger explosion sound (only if not paused or reversing) ---
             if (!this.soundTriggered && t >= this.time && window.gamedata.playAudio && !paused && !back) {
@@ -78,6 +86,7 @@ export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
         }
 
         override cleanUp(): void {
+            this.explosion3D?.cleanUp();
             this.shipIcon.setOpacity(1);
         }
     }
