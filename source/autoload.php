@@ -736,6 +736,7 @@ spl_autoload_register(
                 'colonialvipermk2' => '/server/model/ships/BSGColonials/ColonialViperMk2.php',
                 'colonialvipermk7am' => '/server/model/ships/BSGColonials/ColonialViperMk7AM.php',
                 'combatlaser' => '/server/model/weapons/lasers.php',
+                'combatpivotdecider' => '/server/ai/deciders/CombatPivotDecider.php',
                 'combattransporter' => '/server/model/weapons/customTrek.php',
                 'commdisruptor' => '/server/model/weapons/specialWeapons.php',
                 'commjammer' => '/server/model/weapons/specialWeapons.php',

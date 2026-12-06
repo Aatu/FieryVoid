@@ -644,7 +644,7 @@ class AIView
        The weapon is LEFT IN $mode. Answers are remembered for the life of the view. */
     public function shot($unit, Weapon $weapon, $target, $mode)
     {
-        $key = $unit->id . ':' . $weapon->id . ':' . $mode . ':' . $target->id . $this->jinkKey($target);
+        $key = $unit->id . ':' . $weapon->id . ':' . $mode . ':' . $target->id . $this->jinkKey($target) . $this->pivotKey($unit);
         if (!array_key_exists($key, $this->shots)) {
             $this->refusal = null;
             if (self::isTorpedo($weapon)) {
@@ -666,8 +666,21 @@ class AIView
        there is a shot, or it was never asked. */
     public function why($unit, Weapon $weapon, $target, $mode)
     {
-        $key = $unit->id . ':' . $weapon->id . ':' . $mode . ':' . $target->id . $this->jinkKey($target);
+        $key = $unit->id . ':' . $weapon->id . ':' . $mode . ':' . $target->id . $this->jinkKey($target) . $this->pivotKey($unit);
         return isset($this->why[$key]) ? $this->why[$key] : null;
+    }
+
+    /* (plan 10.10 G4a) A flight's Fire-phase combat pivots this turn, as a cache-key suffix ('' for none): CombatPivotDecider prices the
+       flight's guns at each facing its thrust can turn it to - its arcs turned, its fire at the pivot's -1 - and shot() must not answer
+       from the unturned flight. Its pivots all go one way, so their count and the facing they end on say all the engine reads (the -1,
+       an Expert Coordinator's "full 180"). */
+    private function pivotKey($unit)
+    {
+        if (!($unit instanceof FighterFlight)) return '';
+        $pivots = Movement::getCombatPivots($unit, $this->turn);
+        if ($pivots == 0) return '';
+        $last = $unit->getLastMovement();
+        return ':p' . $pivots . ':' . ($last ? (int)$last->facing : 0);
     }
 
     /* (2026-11-26) A flight's jinking this turn, as a cache-key suffix ('' for anything else): BallisticDecider asks the same pairing

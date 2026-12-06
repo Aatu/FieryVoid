@@ -460,7 +460,9 @@ class FlightDecider
                 if ($view->focus !== null && (int)$enemy->id === (int)$view->focus) $pile += $pileOn / 2;
             }
             $enemies[] = array('unit' => $enemy, 'moved' => $moved, 'arced' => array_values($arced), 'any' => array_values($any),
-                'health' => $health, 'worth' => $view->value($enemy) / $health * ($raider ? AIConfig::FLIGHT_INTERCEPT_WEIGHT : 1) * $pile);
+                'health' => $health, 'worth' => $view->value($enemy) / $health * ($raider ? AIConfig::FLIGHT_INTERCEPT_WEIGHT : 1) * $pile,
+                //G4b (Normal, Hard): the combat pivots a moved enemy flight's thrust left buys it - its guns bear from its best facing
+                'pivots' => ($moved && $enemy instanceof FighterFlight && $view->skill('enemyPivots')) ? CombatPivotDecider::enemyPivots($view, $enemy) : 0);
             if ($raider) $raiders[] = $enemy;
             if ($enemy instanceof FighterFlight) {
                 $enemyFlights = true;
@@ -645,13 +647,19 @@ class FlightDecider
                 }
             }
 
-            //danger: an enemy that has moved from its arcs; one yet to move with every gun
+            //danger: an enemy that has moved from its arcs (a flight from the best facing its combat pivots reach - G4b); one yet to move with every gun
             $incoming = array();
             foreach ($context['enemies'] as $e => $enemy) {
-                $d = 0;
+                $kinds = array();
                 foreach ($enemy['moved'] ? $enemy['arced'] : $enemy['any'] as $kind) {
                     if (!$inward[$e] && !$kind['weapon']->ignoresLoS) continue;
-                    $d += $view->estimate($enemy['unit'], $kind['weapon'], $flight, $enemy['moved']) * $kind['count'];
+                    $kinds[] = $kind;
+                }
+                $d = 0;
+                if (!empty($enemy['pivots'])) {
+                    $d = CombatPivotDecider::danger($view, $enemy['unit'], $kinds, $flight, $enemy['pivots']);
+                } else {
+                    foreach ($kinds as $kind) $d += $view->estimate($enemy['unit'], $kind['weapon'], $flight, $enemy['moved']) * $kind['count'];
                 }
                 if ($d > 0) $incoming[] = array($d * ($enemy['moved'] ? 1 : $context['unmovedDanger']), 1.0);
             }

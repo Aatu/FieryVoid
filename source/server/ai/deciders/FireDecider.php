@@ -64,7 +64,15 @@ class FireDecider
         $gamedata->prepareForPlayer(); //the mask a human in this seat plays behind; also fills what the page reads
 
         $view = new AIView($gamedata, $botId, AIConfig::seatLevel($seat), AIConfig::seatSeed($seat));
+        /* G4a (plan 10.10): the flights' COMBAT PIVOTS come first - a flight turns before it declares its fire, as on the page. They are
+           left on the flights, so the plan below aims from the new facings, at the pivot's -1; their rows go on the flights' entries. */
+        $pivots = CombatPivotDecider::plan($view);
         $entries = self::entries($view, self::plan($view));
+        foreach ($entries as $index => $entry) {
+            if (isset($pivots[(int)$entry['id']])) $entries[$index]['movement'] = $pivots[(int)$entry['id']];
+        }
+        $line = CombatPivotDecider::describe();
+        if ($line !== '') self::$lastSummary .= '; ' . $line;
 
         /* W7: the Plasma Webs (PlasmaWebDecider) - hex orders of their own, Defensive at the hexes the enemy fires at the web's ship from,
            Anti-Fighter at enemy flights within 3 on the batteries' charge. Decided after the guns: neither changes what the other is worth. */
