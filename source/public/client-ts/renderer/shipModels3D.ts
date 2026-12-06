@@ -355,8 +355,9 @@ export class ShipModels3D {
         if (!holder) return undefined;
         // every ship's sprite has the same (it follows the zoom), and every fighter's
         (hull.fighter ? fighterOverlayAlpha : overlayAlpha).value = hull.sprite.uniforms?.overlayAlpha?.value ?? 0;
-        // a ship's sprite fades out when it is destroyed or jumps away (shipFadeOut.ts): the model with it
-        const opacity = hull.fighter ? 1 : hull.sprite.uniforms?.opacity?.value ?? 1;
+        // a ship's sprite fades out when it is destroyed or jumps away (shipFadeOut.ts), a fighter's when it is
+        // destroyed (ReplayAnimationStrategy.animateFighterLoss): the model with it
+        const opacity = hull.sprite.uniforms?.opacity?.value ?? 1;
         holder.visible = view3D && opacity > 0;
         fadeModel(holder, opacity);
         showSprite(hull, !view3D);

@@ -17,7 +17,9 @@ type TextSprite = InstanceType<Window['TextSprite']>;
 
 interface DestroyedText { time: number; position: Point; sprite: TextSprite }
 interface SectionLoss { shipId: unknown; location: unknown; time: number }
-export interface DestroyedName { name: string; structure?: unknown; section?: { shipId: unknown; location: unknown } | null }
+export interface DestroyedName { name: string; structure?: unknown; section?: { shipId: unknown; location: unknown } | null; craft?: { shipId: unknown; systemId: unknown } | null }
+/** A fighter (a flight's craft) this effect announces destroyed, and when (see getCraftLosses). */
+export interface CraftLoss { shipId: unknown; systemId: unknown; time: number }
 
 export function createSystemDestroyedEffect(Animation: AnimationConstructor) {
 
@@ -28,6 +30,7 @@ export function createSystemDestroyedEffect(Animation: AnimationConstructor) {
         declare velocity: number;
         declare destroyedTexts: DestroyedText[];
         declare sectionLosses: SectionLoss[];
+        declare craftLosses: CraftLoss[];
 
         constructor(scene: ThreeObject) {
             super();
@@ -39,6 +42,7 @@ export function createSystemDestroyedEffect(Animation: AnimationConstructor) {
             this.velocity = 0.1;
             this.destroyedTexts = [];
             this.sectionLosses = []; //see getSectionLosses
+            this.craftLosses = []; //see getCraftLosses
         }
 
         override cleanUp(): void {
@@ -67,6 +71,9 @@ export function createSystemDestroyedEffect(Animation: AnimationConstructor) {
                 if (name.section) {
                     this.sectionLosses.push({ shipId: name.section.shipId, location: name.section.location, time: textTime });
                 }
+                if (name.craft) {
+                    this.craftLosses.push({ shipId: name.craft.shipId, systemId: name.craft.systemId, time: textTime });
+                }
             }, this);
         }
 
@@ -75,6 +82,12 @@ export function createSystemDestroyedEffect(Animation: AnimationConstructor) {
            the same hex apart. The replay tears the section off the hull art at that same moment. */
         getSectionLosses(): SectionLoss[] {
             return this.sectionLosses;
+        }
+
+        /* The fighters this effect announces destroyed, each with the time its text pops (the killing shot
+           landing): the replay fades the fighter out then (ReplayAnimationStrategy.animateFighterLoss). */
+        getCraftLosses(): CraftLoss[] {
+            return this.craftLosses;
         }
 
         override render(now: number, total: number, last: number, delta: number, zoom: unknown): void {

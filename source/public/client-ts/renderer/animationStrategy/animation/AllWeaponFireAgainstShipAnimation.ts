@@ -194,6 +194,11 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         getSectionLosses(): SectionLoss[] {
             return this.systemDestroyedEffect ? this.systemDestroyedEffect.getSectionLosses() : [];
         }
+
+        //[{ shipId, systemId, time }] for every fighter this animation shows destroyed.
+        getCraftLosses(): ReturnType<SystemDestroyedEffect['getCraftLosses']> {
+            return this.systemDestroyedEffect ? this.systemDestroyedEffect.getCraftLosses() : [];
+        }
     }
 
     inheritLegacyConstructor(AllWeaponFireAgainstShipAnimation);
@@ -616,7 +621,8 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
             .map((damage) => ({
                 name: window.shipManager.systems.getDisplayName(damage.system),
                 structure: isStructure(damage.system),
-                section: getLostSection(damage, incomingFire)
+                section: getLostSection(damage, incomingFire),
+                craft: getLostCraft(damage, incomingFire)
             }));
     }
 
@@ -631,6 +637,13 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
             shipId: damage.system.ship ? damage.system.ship.id : incomingFire.fireOrder.targetid,
             location: damage.system.location
         };
+    }
+
+    /* A destroyed fighter of a flight: tagged like a section, so the replay fades it out when its text pops. */
+    function getLostCraft(damage: DisplayedDamage, incomingFire: IncomingFire): { shipId: unknown; systemId: unknown } | null {
+        const ship = (damage.system.ship ?? window.gamedata.getShip(incomingFire.fireOrder.targetid)) as { id?: unknown; flight?: unknown } | null | undefined;
+        if (!ship || !ship.flight) return null;
+        return { shipId: ship.id, systemId: damage.system.id };
     }
 
     function getSystemNamesCriticals(incomingFire: IncomingFire): CritName[] {

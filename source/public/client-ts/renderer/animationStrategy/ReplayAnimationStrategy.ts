@@ -904,6 +904,9 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
     let VOLLEY_STAGGER = 400;
     /** The simultaneous (PHASE) replay: destroyed ships start blowing up this long (ms) before the weapon fire ends. */
     const DESTRUCTION_LEAD = 4000;
+    /** A destroyed fighter starts fading this long (ms) after the killing shot lands, and is gone this long after that. */
+    const FIGHTER_FADE_DELAY = 300;
+    const FIGHTER_FADE_DURATION = 800;
 
     /* Multi-target volleys.
      *
@@ -1244,8 +1247,58 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         }, this);
 
         animateSectionLoss.call(this, passStart);
+        animateFighterLoss.call(this, passStart);
 
         return time;
+    }
+
+    /* Fighters destroyed THIS turn fade out (their sprite, and in 3D their model with it) a moment after the
+       shot that destroyed them lands - when its floating text pops (getCraftLosses, as the sections above). A
+       loss no animated shot announces fades at fallbackTime. Time-driven, so a rewind brings them back; earlier
+       turns' losses stay hidden outright (hideFighters, above). */
+    function animateFighterLoss(this: ReplayAnimationStrategy, fallbackTime: number) {
+        let killed: Record<string, number> = {}; // "shipId/systemId" -> earliest time a fire animation shows it destroyed
+        this.animations.forEach(function (animation) {
+            const losses = (animation as { getCraftLosses?: () => { shipId: unknown; systemId: unknown; time: number }[] }).getCraftLosses;
+            if (typeof losses !== 'function') return;
+            losses.call(animation).forEach(function (loss) {
+                const key = loss.shipId + '/' + loss.systemId;
+                if (killed[key] === undefined || loss.time < killed[key]!) killed[key] = loss.time;
+            });
+        });
+
+        let fading: { sprite: { setOpacity(o: number): void }; time: number; opacity: number }[] = [];
+        this.gamedata.ships.forEach(function (this: ReplayAnimationStrategy, ship: Ship) {
+            if (!ship.flight) return;
+            const icon = this.shipIconContainer.getByShip(ship) as unknown as FlightIcon & { fighters?: Record<string, { id: unknown; location?: number }>; fighterSprites?: ({ setOpacity(o: number): void } | undefined)[] };
+            if (!icon) return;
+            getSystemArray(ship).forEach(function (this: ReplayAnimationStrategy, fighter) {
+                if (window.damageManager.getTurnDestroyed(ship, fighter) !== this.turn) return;
+                const craft = Object.values(icon.fighters ?? {}).find(function (f) { return String(f.id) === String(fighter.id); });
+                const sprite = craft && craft.location !== undefined ? icon.fighterSprites?.[craft.location] : undefined;
+                if (!sprite) return;
+                const time = killed[ship.id + '/' + fighter.id];
+                fading.push({ sprite: sprite, time: (time !== undefined ? time : fallbackTime) + FIGHTER_FADE_DELAY, opacity: 1 });
+            }, this);
+        }, this);
+
+        if (fading.length === 0) return;
+
+        const setOpacity = function (entry: { sprite: { setOpacity(o: number): void }; opacity: number }, opacity: number) {
+            if (entry.opacity === opacity) return;
+            entry.opacity = opacity;
+            entry.sprite.setOpacity(opacity);
+        };
+        this.animations.push({
+            update: function () { },
+            cleanUp: function () { fading.forEach(function (entry) { setOpacity(entry, 1); }); },
+            getDuration: function () { return 0; },
+            render: function (now: number, total: number) {
+                fading.forEach(function (entry) {
+                    setOpacity(entry, Math.min(1, Math.max(0, 1 - (total - entry.time) / FIGHTER_FADE_DURATION)));
+                });
+            }
+        });
     }
 
     /* Destroyed sections on the hull art (ShipIcon.setLostSections), the hull's equivalent of the
