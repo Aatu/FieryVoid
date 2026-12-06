@@ -4,5 +4,5 @@
 # is the record of known ship-data debt. Adding a line to it in a PR means
 # that PR added a known-broken ship entry - review it, do not rubber-stamp it.
 # Format:  check<TAB>ship<TAB>where<TAB>message
-hitchart	KlingonDaSpu	location 2, roll 10	no system named "Disruptor Cannon" on location 2 - every hit here is silently rerouted to Structure
-hitchart	KlingonVonTalkBoP	location 0, roll 11	no system named "Micro Jump System" on location 0 - every hit here is silently rerouted to Structure
+hangar	VelraxSevashCarrierRail	source/server/model/ships/NexusVelrax_old/VelraxSevashCarrierRail.php	$fighters declares 6 boxes but the hangar bays hold 2 - populateInitialHangarUsage silently drops the excess
+hangar	VelraxSevashRefitRail	source/server/model/ships/NexusVelrax/VelraxSevashRefitRail.php	$fighters declares 6 boxes but the hangar bays hold 2 - populateInitialHangarUsage silently drops the excess

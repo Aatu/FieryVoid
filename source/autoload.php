@@ -1942,6 +1942,7 @@ spl_autoload_register(
                 'lightscattergun' => '/server/model/weapons/pulse.php',
                 'lightship' => '/server/model/ships/ShipClasses.php',
                 'limpetbore' => '/server/model/cricialClasses.php',
+                'limpetboredecider' => '/server/ai/deciders/LimpetBoreDecider.php',
                 'limpetboretorpedo' => '/server/model/weapons/torpedo.php',
                 'limpetboretorpedobase' => '/server/model/weapons/torpedo.php',
                 'limpetboretravelling' => '/server/model/cricialClasses.php',

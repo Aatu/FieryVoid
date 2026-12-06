@@ -408,7 +408,8 @@ class AIConfig
        range rule - AIView::PORTED_SPECIAL) - the user: "activate the Gaim faction for AI players". The Ipsha Baronies joined 2026-11-28
        after W11 (the Mag-Grav reactor's fixed power - their hulls carry more Surge Cannons than it powers - and the Spark Field). The
        Vree Conglomerate joined 2026-12-05 after W8 (the turret links' angular spread, the Antimatter Shredder) - the user: "Release after
-       gates". */
+       gates". The Kor-Lyan Kingdoms joined 2026-12-06 after W7 (the Proximity Laser) and W9 (the Limpet Bore Torpedo's called shots) - the
+       user: "At the end of W9 if KL is now playable please update AI config"; their mine launchers idle by D4, Grappling Claws by M14. */
     const READY_FACTIONS = array('Earth Alliance', 'Raiders', 'Dilgar Imperium', 'Minbari Federation', 'Narn Regime', 'Centauri Republic',
         'Centauri Republic (WotCR)', 'Earth Alliance (Early)', 'Orieni Imperium',
         //League of Non-Aligned Worlds
@@ -420,6 +421,7 @@ class AIConfig
         "Pak'ma'ra Confederacy", //2026-11-28 with W7 (the Plasma Web, the Plasma Batteries' charge) - the user: "Release after gates"
         'Ipsha Baronies', //2026-11-28 with W3 + W11 (the Surge Cannon's combined shots; the Mag-Grav reactor, the Spark Field) - the user: "Release after gates"
         'Vree Conglomerate', //2026-12-05 with W8 (turret links, the Antimatter Shredder) - the user: "Release after gates"
+        'Kor-Lyan Kingdoms', //2026-12-06 with W7 + W9 (the Proximity Laser; the Limpet Bore Torpedo) - the user: "if KL is now playable please update AI config"
         //Minor Factions
         'Alacan Republic', 'Balosian Underdwellers', 'Belt Alliance', 'Corillani Theocracy', 'Deneth Tribes', 'Descari Committees', 'Llort',
         'Markab Theocracy', 'Minbari Protectorate', 'Rogolon Dynasty', 'Small Races', 'Usuuth Coalition', 'Yolu Confederation',

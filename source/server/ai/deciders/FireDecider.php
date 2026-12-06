@@ -1007,16 +1007,17 @@ class FireDecider
             foreach ($view->mounts($unit) as $mount) {
                 $weapon = $mount['weapon'];
                 if (!$weapon->ballistic) continue;
-                $byTarget = array(); //target id => array(mode, orders)
+                $byTarget = array(); //target id => array(mode, orders, the system called or -1)
                 foreach ($weapon->fireOrders as $fire) {
                     if ((int)$fire->turn !== $view->turn || $fire->type !== 'ballistic' || !isset($state[(int)$fire->targetid])) continue;
                     $targetId = (int)$fire->targetid;
-                    if (!isset($byTarget[$targetId])) $byTarget[$targetId] = array((int)$fire->firingMode, 0);
+                    if (!isset($byTarget[$targetId])) $byTarget[$targetId] = array((int)$fire->firingMode, 0, (int)$fire->calledid);
                     $byTarget[$targetId][1]++;
                 }
                 foreach ($byTarget as $targetId => $launch) {
-                    //(stage T9, M8: a Ballistic Torpedo launcher's orders at one unit are one volley - AIView::launched prices them together)
-                    $shot = $view->launched($unit, $weapon, $view->gamedata->getShipById($targetId), $launch[0], $launch[1]);
+                    /* (stage T9, M8: a Ballistic Torpedo launcher's orders at one unit are one volley - AIView::launched prices them together;
+                       W9: a Limpet Bore's call goes with it - it draws interceptors as a called shot, and does no damage on a hit) */
+                    $shot = $view->launched($unit, $weapon, $view->gamedata->getShipById($targetId), $launch[0], $launch[1], $launch[2]);
                     if ($shot === null || $shot['chance'] < 1) continue;
                     $shot['orders'] = $launch[1]; //one order is one missile
                     $volleys[$targetId][] = array('unit' => $unit, 'weapon' => $weapon, 'shot' => $shot, 'ballistic' => true);

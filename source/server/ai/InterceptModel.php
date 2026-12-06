@@ -130,6 +130,7 @@ class InterceptModel
                     (int)$shot['mode'], (int)$shot['chance'], 0, $shots, 0, 0, null, null, $shot['damageclass']);
                 $order->needed = (int)$shot['chance'];
                 if (isset($shot['calledCraft'])) $order->calledid = (int)$shot['calledCraft']; //W8: a Shredder's attack at a flight is called at a craft
+                if (isset($shot['calledSystem'])) $order->calledid = (int)$shot['calledSystem']; //W9: a Limpet Bore's call (AIView::price)
                 $order->chosenLocation = ($shot['hitLoc'] !== null) ? (int)$shot['hitLoc'] : 0;
                 $order->totalIntercept = 0;
                 $order->numInterceptors = 0;

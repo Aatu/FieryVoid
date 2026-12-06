@@ -253,6 +253,9 @@ class AIView
            NEVER_FIRED - a Proximity Laser is a gun the side can fight with, Posture::usableGuns). The Plasma Web stays 'hex-targeted' there:
            it damages fighters only, at 3 hexes. */
         if ($weapon instanceof ProximityLaserNew) return 'proximity laser';
+        /* W9: the Limpet Bore Torpedo - a called shot only (canOnlyCalledShot), aimed by LimpetBoreDecider at the target's heaviest gun
+           (limpetShot); never a plain launch. Not in NEVER_FIRED: it is a weapon the bot fires. */
+        if ($weapon instanceof LimpetBoreTorpedo) return 'limpet bore';
         /* W8: the Antimatter Shredder - its hex mode (1) aimed by FireDecider's own hex options (shredderHex), its Antimatter Cannon modes
            (2, 3) offered as a gun's (modes() leaves the hex mode out) */
         if (($weapon->hextarget || !empty($weapon->hextargetArray)) && !($weapon instanceof AntimatterShredder)) return 'hex-targeted';
@@ -294,6 +297,13 @@ class AIView
         //(W8: the Shredder's fixed fire control is its hex mode's alone - FireDecider prices that by the engine's own attacks)
         if (count($weapon->getFixedFireControlModes()) > 0 && !($weapon instanceof AntimatterShredder)) return 'fixed fire control';
 
+        return $this->stateBlock($unit, $weapon, $fighter);
+    }
+
+    /* weaponBlock's last tests - this turn's state of the weapon, not its kind: lost, off, stowed, already ordered, reloading, an
+       exclusive weapon of the same craft firing. Null when none applies. (W9: limpetShot asks them of a Limpet Bore too.) */
+    private function stateBlock($unit, Weapon $weapon, $fighter = null)
+    {
         if ($weapon->isDestroyed()) return 'destroyed';
         if ($fighter !== null && $fighter->isDestroyed()) return 'fighter destroyed';
         if ($weapon->isOfflineOnTurn($this->turn)) return 'offline';
@@ -870,6 +880,60 @@ class AIView
         return fmod((float)$target->getBearingOnPos(Mathlib::hexCoToPixel($hex)), 30) == 0;
     }
 
+    /* W9 (TACTICAL_AI_PLAN.md 10.10, "W9 as built") - the LIMPET BORE TORPEDO (Kor-Lyan: the Fenja, the Leklant, the Lekra; the Taloki
+       base's LimpetBoreTorpedoBase is never a CPU unit). A ballistic that makes CALLED SHOTS ONLY (canOnlyCalledShot). A player selects it
+       in Initial Orders and clicks a SYSTEM in an enemy ship's window (InitialPhaseStrategy.onSystemTargeted - the icon refuses a destroyed
+       system), which the page takes when weaponManager.canCalledshot lets it - limpetCallable() - and then makes the order in targetShip's
+       plain loop: one 'ballistic' order, calledid the system, the weapon's mode and shots, damage class 'matter', at the chance
+       calculateHitChange gives the called shot (no called-shot penalty: calledShotMod 0). Every other test is any launch's (work()): fire
+       control for the size (none for fighters), a clear line, the arc at launch (any in the same hex), its range (30) - and the weapon's
+       state (stateBlock) with rounds left (checkOutOfAmmo: 5 a weapon, `ammunition`).
+       Null when the page would make no such order (why: limpetWhy()); else shot()'s array, priced with the call (price(): 'damage' 0 - the
+       engine's on a hit - and 'calledSystem'). The weapon is left in its mode. Remembered for the view. */
+    public function limpetShot($unit, Weapon $weapon, $target, $system)
+    {
+        $key = 'limpet:' . $unit->id . ':' . $weapon->id . ':' . $target->id . ':' . $system->id;
+        if (!array_key_exists($key, $this->shots)) {
+            $this->refusal = null;
+            $shot = null;
+            if (($block = $this->limpetBlock($unit, $weapon)) !== null) $this->refuse($block);
+            else if (!self::limpetCallable($target, $system)) $this->refuse('call');
+            else $shot = $this->work($unit, $weapon, $target, (int)$weapon->firingMode, false, null, (int)$system->id);
+            $this->shots[$key] = $shot;
+            $this->why[$key] = $this->refusal;
+        }
+        return $this->shots[$key];
+    }
+
+    //Why a Limpet Bore launcher cannot launch at all this turn ('mode' outside Initial Orders, stateBlock's reasons, 'out of ammunition'), or null.
+    public function limpetBlock($unit, Weapon $weapon)
+    {
+        if (!$this->ballistics || !($weapon instanceof LimpetBoreTorpedo)) return 'mode';
+        $state = $this->stateBlock($unit, $weapon);
+        if ($state !== null) return $state;
+        $ammunition = $this->flag($weapon, 'ammunition');
+        return ($ammunition !== null && (int)$ammunition <= 0) ? 'out of ammunition' : null;
+    }
+
+    //Why limpetShot() answered null: limpetBlock's reasons, 'call' (the page takes no call at that system), or work()'s.
+    public function limpetWhy($unit, Weapon $weapon, $target, $system)
+    {
+        $key = 'limpet:' . $unit->id . ':' . $weapon->id . ':' . $target->id . ':' . $system->id;
+        return isset($this->why[$key]) ? $this->why[$key] : null;
+    }
+
+    /* weaponManager.canCalledshot for a weapon that may call any outer system (canTargetAllExtSections - the Limpet Bore's flag): the system
+       targetable at all (isTargetable), on an OUTER section or a primary-targetable one, whatever side of the ship faces the shooter; and
+       what the click needs - a system still standing (SystemIcon), on a ship. A subsystem (a dual / duo weapon's - parentId) the page
+       would call through its parent: the bot never names one. */
+    public static function limpetCallable($target, $system)
+    {
+        if ($target instanceof FighterFlight || !($system instanceof ShipSystem) || $system->isDestroyed()) return false;
+        if (isset($system->parentId) && (int)$system->parentId > 0) return false;
+        if ($system->isTargetable != true) return false; //(the page's loose test)
+        return (int)$system->location !== 0 || (bool)$system->isPrimaryTargetable;
+    }
+
     /* Stage T9, M6 - the GRAVITY NET (Pre-Firing). A player fires one in TWO clicks, both ported here and judged by fireOracle.js
        (replayNets):
          1. the unit (weaponManager.targetShip -> GravityNet.doMultipleFireOrders): one 'prefiring' order at it, damage class
@@ -1043,7 +1107,8 @@ class AIView
     const SPLIT_FAMILIES = array('TwinArray', 'HeavyArray', 'QuadArray', 'QuadParticleBeam');
 
     //$pulses: price() it at that many pulses at most on one roll (stage T9, M8 - a torpedo volley); null for the weapon's own figure
-    private function work($unit, Weapon $weapon, $target, $mode, $split = false, $pulses = null)
+    //$called (W9): the system a called shot names (price()), -1 for none - only limpetShot calls
+    private function work($unit, Weapon $weapon, $target, $mode, $split = false, $pulses = null, $called = -1)
     {
         if (!isset($weapon->firingModes[$mode])) return $this->refuse('mode');
         if ((int)$weapon->firingMode !== $mode) $weapon->changeFiringMode($mode);
@@ -1082,7 +1147,7 @@ class AIView
         //W2: a sustained weapon in the middle of its sequence - the page prices any other unit, and any mode but its first, at 0
         if ($this->sustainRefuses($weapon, $target, $mode)) return $this->refuse('chance');
 
-        $shot = $this->price($unit, $weapon, $target, $mode, $distance, $this->ballistics, $pulses);
+        $shot = $this->price($unit, $weapon, $target, $mode, $distance, $this->ballistics, $pulses, $called);
         if ($shot === null) return $this->refuse('edge'); //a launch the engine would price on a die (hitBase)
         //the page makes no order for a direct shot that cannot hit; it would launch such a ballistic, the bot never does
         if ($shot['chance'] < 1) return $this->refuse('chance');
@@ -1091,10 +1156,15 @@ class AIView
 
     /* The real formula, on an order that exists only here - the shot shot() describes, legality
        aside. Null when it cannot be priced without a die (hitBase). 'perHit' is what one hit of the
-       likeliest section does, for re-pricing the shot at a lower chance (damageAfter). */
-    private function price($unit, Weapon $weapon, $target, $mode, $distance, $ballistic, $pulses = null)
+       likeliest section does, for re-pricing the shot at a lower chance (damageAfter).
+       $called (W9 - a Limpet Bore's call): the order names that system, as the page's does - the formula then takes the called
+       system's own modifiers (a called-shot bonus; the Limpet's call costs nothing - calledShotMod 0). ⚠️ With officers in the game the
+       order stays uncalled (the header: pricing a called shot may SPEND an Expert Gunner's bonus) - only the call's officer bonuses
+       are missed. 'calledSystem' on the shot then gives InterceptModel's throwaway order the call too (getBestInterception's x1.1). */
+    private function price($unit, Weapon $weapon, $target, $mode, $distance, $ballistic, $pulses = null, $called = -1)
     {
-        $order = new FireOrder(-1, $ballistic ? 'ballistic' : 'normal', $unit->id, $target->id, $weapon->id, -1, $this->turn, $mode, 0, 0, $weapon->defaultShots, 0, 0, null, null, null);
+        $calledId = TacGamedata::$officersPresent ? -1 : (int)$called;
+        $order = new FireOrder(-1, $ballistic ? 'ballistic' : 'normal', $unit->id, $target->id, $weapon->id, $calledId, $this->turn, $mode, 0, 0, $weapon->defaultShots, 0, 0, null, null, null);
         $answers = $this->hitBase($weapon, $unit, $target, $order);
         if (count($answers) == 0) return null;
         $chain = self::chainShots($weapon, $unit, $target, $this->turn); //W11: a Repeater's boosted shots
@@ -1129,6 +1199,14 @@ class AIView
             'distance' => $distance,
             'edge' => $this->onEdge($unit, $target)
         );
+        /* W9: a Limpet Bore does no damage when it hits (LimpetBoreTorpedo::getDamage is 0 - it attaches, and its blast comes in a later
+           Critical phase: LimpetBoreDecider values it), so a volley it is in gains nothing by it and an interceptor that stops it saves
+           nothing (damageAfter). Its min / max damage are for the server's interception estimate alone. */
+        if ($weapon instanceof LimpetBoreTorpedo) {
+            $shot['damage'] = 0;
+            $shot['perHit'] = 0;
+        }
+        if ((int)$called !== -1) $shot['calledSystem'] = (int)$called;
         if ($pulses !== null) $shot['pulses'] = (int)$pulses;
         if ($chain !== null) $shot['chain'] = $chain; //W11: re-priced as a chain after interception too (damageAfter)
         //W2: a sustained sequence's second shot ('sustaining' - FireDecider::holdSlow), or a first shot and the follow-up it should bring
@@ -1139,12 +1217,13 @@ class AIView
 
     /* A missile of the bot's own already on its way this turn (a ballistic order of Initial Orders,
        read in the Fire phase): what it should do where its target now stands, priced as shot()
-       prices a launch - from its launch hex. Null when it cannot be priced without a die. */
-    public function launched($unit, Weapon $weapon, $target, $mode, $count = 1)
+       prices a launch - from its launch hex. Null when it cannot be priced without a die. $called (W9): the system the order calls
+       (a Limpet Bore's), -1 for none. */
+    public function launched($unit, Weapon $weapon, $target, $mode, $count = 1, $called = -1)
     {
         if ((int)$weapon->firingMode !== (int)$mode) $weapon->changeFiringMode((int)$mode);
         $distance = $unit->getHexPos()->distanceTo($target->getHexPos());
-        if (!self::isTorpedo($weapon)) return $this->price($unit, $weapon, $target, (int)$mode, $distance, true);
+        if (!self::isTorpedo($weapon)) return $this->price($unit, $weapon, $target, (int)$mode, $distance, true, null, $called);
         //stage T9 (M8): $count torpedoes of one launcher at $target - one volley at a ship, a roll each at a flight (isTorpedo)
         $flight = ($target instanceof FighterFlight);
         $shot = $this->price($unit, $weapon, $target, (int)$mode, $distance, true, $flight ? 1 : max(1, (int)$count));

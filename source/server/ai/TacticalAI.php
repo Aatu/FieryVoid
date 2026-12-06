@@ -240,11 +240,16 @@ class TacticalAI
             foreach ($ew[$id] as $row) $rows[] = new EWentry(-1, $id, $row['turn'], $row['type'], $row['amount'], $row['targetid']);
             $unit->EW = $rows;
         }
-        $launches = BallisticDecider::systems(BallisticDecider::plan($view), $gamedata->turn);
+        $ballisticPlan = BallisticDecider::plan($view);
+        $launches = BallisticDecider::systems($ballisticPlan, $gamedata->turn);
         //stage T9 (the user's note 4): area-effect weapons - Energy Mines - launched at the hex an enemy is guessed to end in
         $mines = AoEDecider::systems(AoEDecider::plan($view), $gamedata->turn);
         //W7: the Proximity Lasers - a hex to fire from by each ship's guessed end, then the shot at it (two orders a laser)
         foreach (ProximityLaserDecider::systems(ProximityLaserDecider::plan($view), $gamedata->turn) as $unitId => $rows) {
+            foreach ($rows as $systemId => $system) $mines[$unitId][$systemId] = $system;
+        }
+        //W9: the Limpet Bore Torpedoes - a called shot at the enemy's heaviest gun they can break (the salvos above share its interception)
+        foreach (LimpetBoreDecider::systems(LimpetBoreDecider::plan($view, $ballisticPlan), $gamedata->turn) as $unitId => $rows) {
             foreach ($rows as $systemId => $system) $mines[$unitId][$systemId] = $system;
         }
         /* W7 (the user, 2026-11-28): the Plasma Batteries' charge, as the page posts it at this commit - last, on the ships as every power
@@ -316,6 +321,8 @@ class TacticalAI
             . ($b['launches'] > 0 ? '; ballistics: ' . $b['launches'] . ' launchers at ' . $b['targets'] . ' enemies' : '')
             . (AoEDecider::$last['launches'] > 0 ? '; area-effect: ' . AoEDecider::$last['launches'] . ' mines at the guessed hexes of ' . AoEDecider::$last['targets'] . ' enemies' : '')
             . (ProximityLaserDecider::$last['lasers'] > 0 ? '; proximity lasers: ' . ProximityLaserDecider::$last['lasers'] . ' at ' . ProximityLaserDecider::$last['targets'] . ' ships' : '')
+            . (LimpetBoreDecider::$last['limpets'] > 0 ? '; limpet bores: ' . LimpetBoreDecider::$last['limpets'] . ' at ' . LimpetBoreDecider::$last['targets'] . ' ships ('
+                . implode(', ', LimpetBoreDecider::$last['calls']) . ')' : '') //W9
             . (AdaptiveArmourDecider::$last['points'] > 0 ? '; adaptive armour: ' . AdaptiveArmourDecider::$last['points'] . ' points on ' . AdaptiveArmourDecider::$last['controllers'] . ' units' : '')
             . (count(JumpDecider::$last) > 0 ? '; ' . implode('; ', JumpDecider::$last) : '');
 
