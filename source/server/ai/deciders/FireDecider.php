@@ -142,6 +142,22 @@ class FireDecider
                 }
             }
 
+            /* W6: the shells the unit's shell-fed guns fire, posted on their magazine as the page posts them at the commit
+               (AmmoMagazine.doIndividualNotesTransfer: a mode name an order, as doVerifyAmmoUsage counted them). The server notes no
+               Fire-phase draw from them - a direct-fire shell is drawn when it fires (AmmoDirectWeapon::fire) - so this is the page's POST,
+               nothing more. */
+            $drawn = array();
+            foreach ($plan as $shot) {
+                if ($shot['unit']->id !== $unit->id || isset($shot['hex']) || !AIView::shellFed($shot['weapon'])) continue;
+                $magazine = $view->shellMagazine($shot['weapon']);
+                if ($magazine === null) continue;
+                for ($n = 0; $n < (int)$shot['orders']; $n++) $drawn[(int)$magazine->id][] = AIView::shellName($shot['weapon'], $shot['mode']);
+            }
+            foreach ($drawn as $magazineId => $names) {
+                if (!isset($entry['systems'][$magazineId])) $entry['systems'][$magazineId] = array('id' => $magazineId);
+                $entry['systems'][$magazineId]['individualNotesTransfer'] = $names;
+            }
+
             $entries[] = $entry;
         }
 
@@ -170,6 +186,7 @@ class FireDecider
 
         //Every gun's legal shots, best mode against each target.
         $guns = array();
+        $shells = array(); //W6: magazine (spl_object_id) => its shells as the page counts them at commit - openShells
         $held = 0;
         $lastStand = Posture::lastStand($view); //stage T6g: a flight that must fire this turn keeps no gun back to intercept
         $combinable = array(); //W3: the mounts that may join a combined shot (combineOptions) - array('unit', 'weapon') each
@@ -178,6 +195,10 @@ class FireDecider
             $mounts = $view->weapons($unit);
             foreach ($mounts as $mount) {
                 $weapon = $mount['weapon'];
+                /* W6 (the user, 2026-12-06: "Fire at main target"): a Grome Targeting Array does no damage - it adds its output to the to-hit of
+                   its ship's other guns (an Escort Array's: of the bot's ships within 5 hexes) at the unit it is fired at. It is no gun of
+                   the greedy pick (it went in as one at 1 damage, wherever it fell): TargetingArrayDecider aims it after the plan is made. */
+                if ($weapon instanceof GromeTargetingArray) continue;
                 $options = array();
                 $minimum = self::minimumChance($weapon, true, $view->skill('pulsePremium')); //the least it is ever fired at; holdSlow() asks for more
                 $modes = $view->modes($weapon);
@@ -206,9 +227,13 @@ class FireDecider
                 }
 
                 $intercept = self::interceptRating($weapon);
+                //W6: a shell-fed gun's magazine (its shells' ledger - see shellLeft), and what reshell() needs to pick its shot again
+                $magazine = $view->shellMagazine($weapon);
+                if ($magazine !== null) self::openShells($shells, $magazine);
                 $unitGuns[] = array('unit' => $unit, 'weapon' => $weapon, 'fighter' => $mount['fighter'], 'options' => $options, 'intercept' => $intercept,
                     'heavy' => self::isHeavy($weapon) && $view->skill('heavyFocus'), //Easy draws its heavy guns as light ones (stage T5f)
-                    'hexes' => ($weapon instanceof AntimatterShredder) ? self::shredderHexes($view, $unit, $weapon, $enemies) : array()); //W8
+                    'hexes' => ($weapon instanceof AntimatterShredder) ? self::shredderHexes($view, $unit, $weapon, $enemies) : array(), //W8
+                    'magazine' => $magazine, 'modes' => $modes, 'minimum' => $minimum);
             }
 
             if (!($lastStand && isset(Posture::$mustShoot[(int)$unit->id]))) $held += self::holdBack($view, $unit, $unitGuns);
@@ -245,6 +270,7 @@ class FireDecider
         //Greedy: take the best shot left, book it, judge the rest again.
         $added = array(); //"gun:target" => what the shot adds to its target's volley; forgotten when that volley changes
         $swallowed = array(); //slow guns turned away at some point because the interceptors would have taken too much
+        $joint = 0;           //of them, fired together in a joint volley (jointVolley)
         $free = $combinable;  //W3: the mounts still free to combine
         $taken = array();     //W3: "target:mode" => the units of the groups of a 'near' class planned there (combineOptions)
         $combined = 0;        //W3: combined shots planned
@@ -407,11 +433,21 @@ class FireDecider
                 continue;
             }
 
-            if ($bestGun === null) break; //nothing left is worth an order: everything in reach is already dead on paper
+            if ($bestGun === null) {
+                //(the user, 2026-12-06: "Fix volley test now") slow guns turned away one by one may still clear their floors fired TOGETHER
+                $together = self::jointVolley($view, $model, $guns, $volleys, $state, $added, $plan, $shells, $swallowed, $free, $maxThreat);
+                if ($together > 0) {
+                    $joint += $together;
+                    continue; //the interceptors they spread may let another gun through: the greedy pick goes on
+                }
+                break; //nothing left is worth an order: everything in reach is already dead on paper
+            }
 
             $gun = $guns[$bestGun];
             unset($free[spl_object_id($gun['weapon'])]); //(W3: a mount fired singly combines no more)
             $shot = $gun['options'][$bestTarget];
+            //W6: the shell this shot fires leaves the magazine's ledger; a gun of it whose shot needs one no longer there picks again
+            if ($gun['magazine'] !== null && self::drawShell($shells, $gun, $shot)) self::reshell($view, $guns, $shells, $gun['magazine'], $added, $bestGun);
             $volleys[$bestTarget]['entries'][] = array('unit' => $gun['unit'], 'weapon' => $gun['weapon'], 'shot' => $shot, 'ballistic' => false);
             $volleys[$bestTarget]['value'] += $bestAdds;
             $state[$bestTarget]['booked'] += $bestAdds;
@@ -445,6 +481,11 @@ class FireDecider
                 }
                 if ($pick === null) continue;
                 $shot = $gun['options'][$pick];
+                //(W6: a flight carries no shell-fed gun today; were it to, the magazine's ledger holds here too)
+                if ($gun['magazine'] !== null) {
+                    if (!self::shellLeft($shells, $gun, (int)$shot['mode'], (int)$shot['orders'])) continue;
+                    self::drawShell($shells, $gun, $shot);
+                }
                 $plan[] = array(
                     'unit' => $gun['unit'], 'weapon' => $gun['weapon'], 'fighter' => $gun['fighter'],
                     'target' => $view->gamedata->getShipById($pick),
@@ -518,6 +559,11 @@ class FireDecider
             $designedRams++;
         }
 
+        /* W6 (the user, 2026-12-06: "Fire at main target"): the Grome Targeting Arrays, aimed where the guns of the units each helps are now
+           planned to fire (TargetingArrayDecider) - decided last: an array adds to-hit to the plan, it changes nothing in it. */
+        $arrays = TargetingArrayDecider::plan($view, $plan);
+        foreach ($arrays as $row) $plan[] = $row;
+
         //each weapon back in the mode its order is in: the volleys were valued with every candidate in turn
         foreach ($plan as $shot) {
             if ((int)$shot['weapon']->firingMode !== (int)$shot['mode']) $shot['weapon']->changeFiringMode((int)$shot['mode']);
@@ -540,13 +586,16 @@ class FireDecider
         self::$lastSummary = count($plan) . ' weapons at ' . count($targets) . ' of ' . count($enemies) . ' enemies; ' . $held . ' held to intercept'
             . ($charging > 0 ? '; ' . $charging . ' accelerators charging' : '')
             . ($kept > 0 ? '; ' . $kept . ' slow weapons kept for a better shot' : '')
+            . ($joint > 0 ? '; ' . $joint . ' slow weapons fired together into the interceptors' : '')
             . ($intercepted > 0 ? '; ' . $intercepted . ' slow weapons not fired into the interceptors' : '')
             . ($forced > 0 ? '; ' . $forced . ' fired by flights that must fire (the side down to its fighters)' : '')
             . ($rams > 0 ? '; ' . $rams . ' RAMMING (' . ($designedRams == $rams ? 'designed to ram' : 'last resort, Desperate rule') . ')' : '')
             . (count($splitting) > 0 ? '; ' . count($splitting) . ' weapons splitting their shots' : '')
             . ($combined > 0 ? '; ' . $combined . ' combined shots' : '')
             . ($shredded > 0 ? '; ' . $shredded . ' Shredder hex shots' : '')
-            . ($closing > 0 ? '; ' . $closing . ' Shredders holding their Cannon modes while closing' : '');
+            . ($closing > 0 ? '; ' . $closing . ' Shredders holding their Cannon modes while closing' : '')
+            . (count($shells) > 0 ? '; ' . self::shellLine($shells) : '')
+            . (TargetingArrayDecider::$last['arrays'] > 0 ? '; ' . TargetingArrayDecider::describe() : '');
 
         /* Hard's split is kept only where it pays (the user: "whether there's any advantage in damage potential by splitting"): the
            same decision is made again with every weapon whole, and the split plan stands only when it is worth more (planWorth). The
@@ -567,6 +616,221 @@ class FireDecider
         }
 
         return $plan;
+    }
+
+    // ------------------------------------------------------------------ W6: the shell ledger
+
+    /* W6 - MAGAZINE-FED DIRECT FIRE (the Grome rail guns - AIView::shellFed). A shot draws one shell of its mode's kind from its ship's
+       magazine, and the page refuses the commit when the Fire-phase orders draw more than the magazine holds of a kind, or more room
+       than it has left (AmmoMagazine.doVerifyAmmoUsage). The ledger is that count, per magazine: the shells of each kind and the room
+       (remainingAmmo, in sizes), as the page reads them. The E2 ruling ("Just fire freely until empty for now") holds: no shell is kept
+       back, and each gun fires the shell its shot is best in (modeRank) while any is left. */
+    private static function openShells(array &$shells, AmmoMagazine $magazine)
+    {
+        $key = spl_object_id($magazine);
+        if (isset($shells[$key])) return;
+        $rounds = array();
+        foreach ($magazine->ammoCountArray as $name => $count) $rounds[(string)$name] = max(0, (int)$count);
+        $shells[$key] = array('rounds' => $rounds, 'start' => $rounds, 'sizes' => $magazine->ammoSizeArray, 'room' => (int)$magazine->remainingAmmo);
+    }
+
+    //Can $gun's magazine still give $orders shells for a shot in $mode (the kind, and the room)?
+    private static function shellLeft(array $shells, array $gun, $mode, $orders = 1)
+    {
+        $entry = $shells[spl_object_id($gun['magazine'])];
+        $name = AIView::shellName($gun['weapon'], $mode);
+        if ($name === null || !isset($entry['rounds'][$name])) return false;
+        $size = isset($entry['sizes'][$name]) ? max(1, (int)$entry['sizes'][$name]) : 1;
+        return $entry['rounds'][$name] >= $orders && $entry['room'] >= $orders * $size;
+    }
+
+    //The shells a planned shot fires leave the ledger (an order a gun: one shell each). True: done.
+    private static function drawShell(array &$shells, array $gun, array $shot)
+    {
+        $key = spl_object_id($gun['magazine']);
+        $name = AIView::shellName($gun['weapon'], (int)$shot['mode']);
+        $size = isset($shells[$key]['sizes'][$name]) ? max(1, (int)$shells[$key]['sizes'][$name]) : 1;
+        $shells[$key]['rounds'][$name] = (isset($shells[$key]['rounds'][$name]) ? $shells[$key]['rounds'][$name] : 0) - (int)$shot['orders'];
+        $shells[$key]['room'] -= (int)$shot['orders'] * $size;
+        return true;
+    }
+
+    /* After a draw from $magazine: every gun it feeds whose shot at a target now needs a shell the ledger no longer holds is given the
+       best shot left at that target in a shell still there - its other modes, the same tests as when the options were made (the gun's
+       floor, the edge rule, modeRank) - or loses that target; the floor holdSlow set (the weapon's loading time: a shell changes no
+       reload) carries over. What a changed shot adds to its target's volley is judged again. */
+    private static function reshell(AIView $view, array &$guns, array $shells, AmmoMagazine $magazine, array &$added, $skip)
+    {
+        foreach (array_keys($guns) as $index) {
+            if ($index === $skip || $guns[$index]['magazine'] !== $magazine) continue;
+            $gun = $guns[$index];
+            foreach ($gun['options'] as $targetId => $shot) {
+                if (self::shellLeft($shells, $gun, (int)$shot['mode'], (int)$shot['orders'])) continue;
+                unset($added[$index . ':' . $targetId]);
+                $target = $view->gamedata->getShipById($targetId);
+                $best = null;
+                $bestRank = 0;
+                foreach ($gun['modes'] as $mode) {
+                    if ((int)$mode === (int)$shot['mode'] || !self::shellLeft($shells, $gun, (int)$mode)) continue;
+                    $other = $view->shot($gun['unit'], $gun['weapon'], $target, $mode);
+                    if ($other === null || $other['chance'] < $gun['minimum']) continue;
+                    if ($other['edge'] && $other['chance'] < AIConfig::FIRE_MIN_CHANCE_EDGE) continue;
+                    $rank = self::modeRank($gun['weapon'], $other);
+                    if ($best === null || $rank > $bestRank) {
+                        $best = $other;
+                        $bestRank = $rank;
+                    }
+                }
+                if ($best === null) {
+                    unset($guns[$index]['options'][$targetId]);
+                    continue;
+                }
+                if (isset($shot['floor'])) $best['floor'] = $shot['floor'];
+                $guns[$index]['options'][$targetId] = $best;
+            }
+            if (count($guns[$index]['options']) == 0 && count($guns[$index]['hexes']) == 0) unset($guns[$index]);
+        }
+    }
+
+    //For tac_ai_log: the shells the plan draws, by kind.
+    private static function shellLine(array $shells)
+    {
+        $drawn = array();
+        foreach ($shells as $entry) {
+            foreach ($entry['start'] as $name => $count) {
+                $n = $count - (isset($entry['rounds'][$name]) ? $entry['rounds'][$name] : 0);
+                if ($n > 0) $drawn[$name] = (isset($drawn[$name]) ? $drawn[$name] : 0) + $n;
+            }
+        }
+        if (count($drawn) == 0) return 'no shells drawn';
+        ksort($drawn);
+        $parts = array();
+        foreach ($drawn as $name => $n) $parts[] = $n . ' ' . $name;
+        return 'shells drawn: ' . implode(', ', $parts);
+    }
+
+    // ------------------------------------------------------------------ the joint volley (stage T7's hold, revisited with W6)
+
+    /* THE JOINT VOLLEY (the user, 2026-12-06: "Fix volley test now" - W6's self-play: a Grome fleet, every gun of it slow, fired 4 gun
+       orders a game at EA). The greedy pick prices each shot alone against its target's free interceptors, and a slow gun (a shot with a
+       'floor' - holdSlow) they would take below that floor is turned away ($swallowed): alone, every free interceptor piles on it (a
+       direct shot loses only 5% a further interceptor - InterceptModel, the server's own allocation). But each interceptor stops ONE
+       shot, so slow guns fired TOGETHER spread them. Asked when the greedy pick has nothing left: for each target, the guns turned away
+       that still have a shot at it are valued with the volley planned there already (stableVolley); the best set that holds - every gun
+       of it over its floor, two at least (one alone is what the greedy pick refused) - by score() is fired: its shells drawn (reshell for
+       the rest), booked, its target's prices forgotten. Returns how many guns it fired (0: none - the pick is over). Left to the greedy
+       pick: exclusive weapons, turret links and Hard's split pieces (each rules other shots out). The same at every level. */
+    private static function jointVolley(AIView $view, InterceptModel $model, array &$guns, array &$volleys, array &$state, array &$added, array &$plan,
+        array &$shells, array $swallowed, array &$free, $maxThreat)
+    {
+        $byTarget = array(); //target id => gun index => its shot there
+        foreach (array_keys($swallowed) as $index) {
+            if (!isset($guns[$index])) continue;
+            $gun = $guns[$index];
+            if ($gun['weapon']->exclusive || isset($gun['split']) || self::linkKey($gun['unit'], $gun['weapon'], $gun['fighter']) !== null) continue;
+            foreach ($gun['options'] as $targetId => $shot) {
+                if (isset($shot['floor']) && $shot['damage'] > 0 && isset($volleys[$targetId])) $byTarget[$targetId][$index] = $shot;
+            }
+        }
+
+        $best = null;
+        foreach ($byTarget as $targetId => $members) {
+            if (count($members) < 2) continue;
+            $set = self::stableVolley($view, $model, $guns, $volleys[$targetId], $targetId, $members, $shells);
+            if ($set === null) continue;
+            $heavy = false;
+            foreach (array_keys($set['members']) as $index) $heavy = $heavy || $guns[$index]['heavy'];
+            $score = self::score(array('damage' => $set['adds']), $state[$targetId], $maxThreat, $heavy, (float)$view->skill('focus'));
+            if ($score > 0 && ($best === null || $score > $best['score'])) $best = array('target' => $targetId, 'score' => $score) + $set;
+        }
+        if ($best === null) return 0;
+
+        $targetId = $best['target'];
+        $target = $view->gamedata->getShipById($targetId);
+        $magazines = array();
+        foreach ($best['members'] as $index => $shot) {
+            $gun = $guns[$index];
+            if ($gun['magazine'] !== null) {
+                self::drawShell($shells, $gun, $shot);
+                $magazines[spl_object_id($gun['magazine'])] = $gun['magazine'];
+            }
+            unset($free[spl_object_id($gun['weapon'])]);
+            $volleys[$targetId]['entries'][] = array('unit' => $gun['unit'], 'weapon' => $gun['weapon'], 'shot' => $shot, 'ballistic' => false);
+            $share = $best['shares'][$index];
+            $plan[] = array(
+                'unit' => $gun['unit'], 'weapon' => $gun['weapon'], 'fighter' => $gun['fighter'], 'target' => $target,
+                'mode' => $shot['mode'], 'chance' => $shot['chance'], 'orders' => $shot['orders'], 'shots' => $shot['shots'],
+                'damageclass' => $shot['damageclass'], 'damage' => $share, 'score' => ($best['adds'] > 0) ? $best['score'] * $share / $best['adds'] : 0,
+                'joint' => count($best['members'])
+            );
+            unset($guns[$index]);
+            self::dropConflicts($guns, $gun);
+        }
+        $volleys[$targetId]['value'] += $best['adds'];
+        $state[$targetId]['booked'] += $best['adds'];
+        foreach (array_keys($added) as $key) {
+            if (substr($key, strpos($key, ':') + 1) == $targetId) unset($added[$key]);
+        }
+        foreach ($magazines as $magazine) self::reshell($view, $guns, $shells, $magazine, $added, -1);
+        return count($best['members']);
+    }
+
+    /* The joint volley of $members (gun index => its shot) at $targetId, beside the volley planned there: the members the shell ledger
+       can feed together (the most damaging first), then, while a member keeps less of its chance than its floor once the target's
+       interceptors are given out over the whole volley (InterceptModel - as the greedy pick's test: chance x what it does / its damage),
+       the one furthest below goes. Null when fewer than two hold; else array('members', 'adds' - what they add to the volley, 'shares' -
+       gun index => what each does in it). */
+    private static function stableVolley(AIView $view, InterceptModel $model, array $guns, array $volley, $targetId, array $members, array $shells)
+    {
+        $target = $view->gamedata->getShipById($targetId);
+        uasort($members, function ($a, $b) { return $b['damage'] <=> $a['damage']; });
+        foreach ($members as $index => $shot) {
+            $gun = $guns[$index];
+            if ($gun['magazine'] === null) continue;
+            if (!self::shellLeft($shells, $gun, (int)$shot['mode'], (int)$shot['orders'])) {
+                unset($members[$index]);
+                continue;
+            }
+            self::drawShell($shells, $gun, $shot); //(a copy: what the members before it took)
+        }
+
+        $entryOf = function ($index, $shot) use ($guns) {
+            return array('unit' => $guns[$index]['unit'], 'weapon' => $guns[$index]['weapon'], 'shot' => $shot, 'ballistic' => false);
+        };
+        while (count($members) >= 2) {
+            $entries = $volley['entries'];
+            $byWeapon = array(); //weapon (spl_object_id) => gun index
+            foreach ($members as $index => $shot) {
+                $entries[] = $entryOf($index, $shot);
+                $byWeapon[spl_object_id($guns[$index]['weapon'])] = $index;
+            }
+            $orders = $model->orders($target, $entries);
+            $model->allocate($model->pool($target), array_column($orders, 'order'));
+            $shares = array_fill_keys(array_keys($members), 0.0);
+            foreach ($orders as $row) {
+                $key = spl_object_id($row['entry']['weapon']);
+                if (isset($byWeapon[$key])) $shares[$byWeapon[$key]] += $view->damageAfter($row['entry']['shot'], $row['entry']['weapon'], $row['order']->totalIntercept);
+            }
+            $whole = self::volleyValue($model, $target, $entries);
+
+            /* Each member's worth is what it ADDS to the volley - the greedy pick's own test (chance x adds / damage against the floor): a
+               shot that draws interceptors off the others adds more than it does itself */
+            $worst = null;
+            $worstRatio = 1.0;
+            foreach ($members as $index => $shot) {
+                $without = $volley['entries'];
+                foreach ($members as $other => $otherShot) if ($other !== $index) $without[] = $entryOf($other, $otherShot);
+                $adds = $whole - self::volleyValue($model, $target, $without);
+                $ratio = ($shot['chance'] * $adds / $shot['damage']) / max(1, $shot['floor']);
+                if ($ratio < $worstRatio) {
+                    $worst = $index;
+                    $worstRatio = $ratio;
+                }
+            }
+            if ($worst === null) return array('members' => $members, 'shares' => $shares, 'adds' => $whole - $volley['value']);
+            unset($members[$worst]);
+        }
+        return null;
     }
 
     /* Stage T9 (E9, exclusive weapons - the Sitara's Ion Bolt, the Phalan's Plasma Gun): do two guns exclude each other? On one craft (or

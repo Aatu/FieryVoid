@@ -284,11 +284,15 @@ class AIView
         /* Stage T9 (E2 - the user, 2026-11-23: limited-ammo weapons "Just fire freely until empty for now"), as the page's
            checkOutOfAmmo asks: a weapon with an `ammunition` count (the gatlings) fires while it is above 0; an old missile rack
            (MissileLauncher, its rounds in `missileArray`) fires in a mode with a round left (modes() offers only those) on a flight,
-           and freely on a ship - the page counts no ship rack's rounds, and the server's ship racks keep none. A weapon fed from a
-           magazine (AmmoDirectWeapon) is still left alone. */
+           and freely on a ship - the page counts no ship rack's rounds, and the server's ship racks keep none.
+           W6: a gun fed from its ship's Ammunition Magazine (AmmoDirectWeapon - the Grome rail guns) fires as any gun: its modes are the
+           shells the magazine holds (modes() offers those with a shell left - the same E2 ruling: fired freely until empty), and it is out
+           of ammunition as the page's checkOutOfAmmo finds it - no fireable shell of any of its modes left. */
         $ammunition = $this->flag($weapon, 'ammunition');
         if ($ammunition !== null && (int)$ammunition <= 0) return 'out of ammunition';
-        if ($weapon->checkAmmoMagazine) return 'limited ammunition';
+        if (self::shellFed($weapon)) {
+            if ($this->shellsLeft($weapon) === 0) return 'out of ammunition';
+        } else if ($weapon->checkAmmoMagazine) return 'limited ammunition';
         if ($this->flag($weapon, 'missileArray')) {
             if (!($weapon instanceof MissileLauncher)) return 'limited ammunition';
             if (count($this->modes($weapon)) == 0) return 'out of ammunition';
@@ -546,6 +550,71 @@ class AIView
         return (int)$magazine->ammoCountArray[$name];
     }
 
+    // ------------------------------------------------------------------ W6: magazine-fed direct fire
+
+    /* Is $weapon a DIRECT-FIRE gun fed from its unit's Ammunition Magazine (AmmoDirectWeapon - the Grome Heavy, Medium and Light
+       Railguns, and the Galakar DEW mine's)? Its firing modes are the SHELLS the magazine holds (recompileFiringModes: one mode per
+       kind the magazine has an entry for, a count of 0 included), each with its own fire control, damage, damage type and range
+       penalty; a shot draws one shell of its mode (AmmoDirectWeapon::fire -> AmmoMagazine::doDrawAmmo, an 'AmmoUsed' note at firing).
+       The page refuses the Fire-phase commit when the orders would draw more than the magazine holds - of a kind, or in all
+       (AmmoMagazine.doVerifyAmmoUsage, which counts every direct-fire order of a magazine-fed weapon of the ship) - and the server
+       fires whatever it is sent: keeping inside the magazine is the bot's own duty (FireDecider's shell ledger). */
+    public static function shellFed(Weapon $weapon)
+    {
+        return $weapon instanceof AmmoDirectWeapon;
+    }
+
+    /* The magazine a shell-fed gun draws from AS THE PAGE FINDS IT - the first system of its unit named 'ammoMagazine'
+       (weaponManager.getMagazineFireableAmmo; doVerifyAmmoUsage counts each of a ship's magazines against all its guns, and a hull
+       carries one). Null for any other weapon, or a unit with none. */
+    public function shellMagazine(Weapon $weapon)
+    {
+        if (!self::shellFed($weapon)) return null;
+        $unit = $weapon->getUnit();
+        if ($unit === null) return null;
+        foreach ($unit->systems as $system) {
+            if ($system instanceof AmmoMagazine) return $system;
+        }
+        return null;
+    }
+
+    //The name of the shell a shell-fed gun fires in $mode (its mode name: the magazine counts by it), or null.
+    public static function shellName(Weapon $weapon, $mode)
+    {
+        return isset($weapon->firingModes[(int)$mode]) ? (string)$weapon->firingModes[(int)$mode] : null;
+    }
+
+    //The shells of $mode's kind the gun's magazine still holds (AmmoMagazine.ammoCountArray), 0 for none or no magazine.
+    public function shells(Weapon $weapon, $mode)
+    {
+        $magazine = $this->shellMagazine($weapon);
+        $name = self::shellName($weapon, $mode);
+        if ($magazine === null || $name === null || !isset($magazine->ammoCountArray[$name])) return 0;
+        return max(0, (int)$magazine->ammoCountArray[$name]);
+    }
+
+    /* The page's own count (weaponManager.getMagazineFireableAmmo): the shells of every FIREABLE mode of the gun (isFireableMode - a mode
+       whose fire control is null against every size never fires), summed; null when its unit has no magazine (the page then calls it
+       never out). checkOutOfAmmo refuses to select the gun at 0. */
+    public function shellsLeft(Weapon $weapon)
+    {
+        if ($this->shellMagazine($weapon) === null) return null;
+        $total = 0;
+        foreach (array_keys($weapon->firingModes) as $mode) {
+            if (!self::fireableMode($weapon, (int)$mode)) continue;
+            $total += $this->shells($weapon, (int)$mode);
+        }
+        return $total;
+    }
+
+    //weaponManager.isFireableMode: a mode whose fire control is null against all three sizes of unit can never fire (no entry: fireable).
+    private static function fireableMode(Weapon $weapon, $mode)
+    {
+        $fc = isset($weapon->fireControlArray[$mode]) ? $weapon->fireControlArray[$mode] : null;
+        if (!is_array($fc)) return true;
+        return !(($fc[0] ?? null) === null && ($fc[1] ?? null) === null && ($fc[2] ?? null) === null);
+    }
+
     /* A weapon flag AS THE PAGE HAS IT, or null. Many of the flags that steer the page's targeting
        are protected on the server and reach the page only where a class sends them from its own
        stripForJson - and some have a default here that means nothing (Weapon::$specialArcs is
@@ -633,6 +702,8 @@ class AIView
             //stage T9 (E1): never a splitting mode - see splitsIn(); a Ballistic Torpedo splits in every mode, and that split is ported (M8)
             if ($this->splitsIn($weapon, $mode) && !self::isTorpedo($weapon)) continue;
             if ($weapon instanceof AntimatterShredder && !empty($weapon->hextargetArray[$mode])) continue; //W8: the hex mode is aimed at a hex (shredderHex)
+            //W6: a shell-fed gun's mode is a shell - offered while the magazine holds one of its kind, and the mode can fire at all
+            if (self::shellFed($weapon) && ($this->shells($weapon, $mode) <= 0 || !self::fireableMode($weapon, $mode))) continue;
             $type = isset($weapon->damageTypeArray[$mode]) ? $weapon->damageTypeArray[$mode] : $weapon->damageType;
             //⚠️ see the header: with officers aboard, pricing a Piercing shot may spend an Expert Gunner's bonus
             if (TacGamedata::$officersPresent && $type === 'Piercing') continue;

@@ -3434,6 +3434,7 @@ spl_autoload_register(
                 'taras' => '/server/model/ships/centauri_old/taras.php',
                 'targath' => '/server/model/ships/dilgar/targath.php',
                 'targathcam' => '/server/model/ships/dilgar/targathCAM.php',
+                'targetingarraydecider' => '/server/ai/deciders/TargetingArrayDecider.php',
                 'targetingarrayhandler' => '/server/model/weapons/specialWeapons.php',
                 'tarza' => '/server/model/ships/narn/tarza.php',
                 'tashkat' => '/server/model/ships/brakiri/tashkat.php',
