@@ -197,8 +197,10 @@ class FireDecider
                 $weapon = $mount['weapon'];
                 /* W6 (the user, 2026-12-06: "Fire at main target"): a Grome Targeting Array does no damage - it adds its output to the to-hit of
                    its ship's other guns (an Escort Array's: of the bot's ships within 5 hexes) at the unit it is fired at. It is no gun of
-                   the greedy pick (it went in as one at 1 damage, wherever it fell): TargetingArrayDecider aims it after the plan is made. */
-                if ($weapon instanceof GromeTargetingArray) continue;
+                   the greedy pick (it went in as one at 1 damage, wherever it fell): TargetingArrayDecider aims it after the plan is made.
+                   (2026-12-06) The same for an Aegis Sensor Pod (OEW for its own ship's shots at a flight): it too went in as a 1-damage token
+                   at 100% (AIView::damagePerHit counts an effect weapon so) - both pods, at any flight in reach, helping or not. */
+                if (TargetingArrayDecider::isTargeter($weapon)) continue;
                 $options = array();
                 $minimum = self::minimumChance($weapon, true, $view->skill('pulsePremium')); //the least it is ever fired at; holdSlow() asks for more
                 $modes = $view->modes($weapon);
@@ -560,7 +562,8 @@ class FireDecider
         }
 
         /* W6 (the user, 2026-12-06: "Fire at main target"): the Grome Targeting Arrays, aimed where the guns of the units each helps are now
-           planned to fire (TargetingArrayDecider) - decided last: an array adds to-hit to the plan, it changes nothing in it. */
+           planned to fire (TargetingArrayDecider) - decided last: an array adds to-hit to the plan, it changes nothing in it. The Aegis
+           Sensor Pods the same way (the user, 2026-12-06: "use it like a Targeting Array"): OEW for its ship's shots at a flight. */
         $arrays = TargetingArrayDecider::plan($view, $plan);
         foreach ($arrays as $row) $plan[] = $row;
 
@@ -595,7 +598,7 @@ class FireDecider
             . ($shredded > 0 ? '; ' . $shredded . ' Shredder hex shots' : '')
             . ($closing > 0 ? '; ' . $closing . ' Shredders holding their Cannon modes while closing' : '')
             . (count($shells) > 0 ? '; ' . self::shellLine($shells) : '')
-            . (TargetingArrayDecider::$last['arrays'] > 0 ? '; ' . TargetingArrayDecider::describe() : '');
+            . (TargetingArrayDecider::describe() !== '' ? '; ' . TargetingArrayDecider::describe() : '');
 
         /* Hard's split is kept only where it pays (the user: "whether there's any advantage in damage potential by splitting"): the
            same decision is made again with every weapon whole, and the split plan stands only when it is worth more (planWorth). The

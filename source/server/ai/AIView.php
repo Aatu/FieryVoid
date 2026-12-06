@@ -1318,6 +1318,16 @@ class AIView
         return $this->atChance($weapon, $perHit, $chance, isset($shot['pulses']) ? $shot['pulses'] : null, null, isset($shot['chain']) ? $shot['chain'] : null) / max(1, (int)$weapon->guns);
     }
 
+    /* (2026-12-06 - the Aegis Sensor Pod, TargetingArrayDecider::pods) A PLANNED pairing priced again NOW: shot()'s formula (price -
+       Weapon::calculateHitBase) without its cache and without its legality tests, for a decider that has put a throwaway order on the
+       board (a pod's - the shooter's getOEW reads it) and must see what that order changes. Null when it cannot be priced without a
+       die. The weapon is left in $mode, as shot() leaves it. */
+    public function reprice($unit, Weapon $weapon, $target, $mode)
+    {
+        if ((int)$weapon->firingMode !== (int)$mode) $weapon->changeFiringMode((int)$mode);
+        return $this->price($unit, $weapon, $target, (int)$mode, $unit->getHexPos()->distanceTo($target->getHexPos()), $this->ballistics);
+    }
+
     /* Does the shooter sit exactly on a line between two of the target's sections or profiles
        (every 30 degrees round it)? There the server ROLLS which of the sections is hit, weighted
        by profile (BaseShip::doGetHitSectionBearing), and takes that section's profile, while the
