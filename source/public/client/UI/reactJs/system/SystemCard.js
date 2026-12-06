@@ -16,8 +16,8 @@ import { parseRulesText, briefCount, rulesBlocks, boldSegments } from "../helper
      called-shot chances AFTER the rules, so on a long system they were the first lines pushed off the screen.
    - The rules text shows its first lines and a "+N more" row until Shift is held. Shift is tracked for the
      whole page (below), so a card that opens while it is already down opens expanded.
-   - Measured, then placed (helpers/placeTooltip): beside the ship window, else above or below it, never off the
-     screen. A card still too tall opens WIDE - numbers on the left, the rules flowing into as many columns as they need.
+   - Measured, then placed (helpers/placeTooltip): next to the icon, on the side facing the ship window's middle
+     (2026-12-06; until then beside the whole window), else above or below it, never off the screen. A card still too tall opens WIDE - numbers on the left, the rules flowing into as many columns as they need.
    - As wide as its content, between CARD_MIN_WIDTH and CARD_WIDTH (user request 2026-11-12): a system with little to
      say draws a narrow card, and rules text wraps at the full width.
    - Drawn at CARD_ZOOM on every screen (2026-11-23; from 2026-11-12 only a smaller screen shrank it), by CSS zoom on the Scaled wrapper inside the frame
@@ -27,8 +27,9 @@ import { parseRulesText, briefCount, rulesBlocks, boldSegments } from "../helper
      screen px), while its getBoundingClientRect is on screen px in Chrome and Firefox (see snapTracks for older zoom).
    - Opened by a touch long-press (SystemIcon), it shows everything, stays up when the finger lifts, scrolls,
      and closes on the next tap outside it.
-   - No element opacity anywhere: the old box's opacity 0.8 faded every letter (the alpha-compounding trap,
-     project_visual_unification). The fill is opaque.
+   - Opacity is two hand-tuned constants (CARD_OPACITY on the whole card, CARD_BG_OPACITY on its fills; user request
+     2026-12-06). Keep CARD_OPACITY near 1: it fades every letter, as the old box's opacity 0.8 did (the
+     alpha-compounding trap, project_visual_unification); see-through belongs in CARD_BG_OPACITY.
    - The lobby's gamesNew.css sets Arial on EVERY element (* {...}), which beats an inherited face, so the face
      goes on each element here and the Consolas parts take theirs back with a doubled class (&&). */
 
@@ -52,6 +53,12 @@ const CARD_MIN_WIDTH = 198;
    firing arcs). It was the small-screen size: from 2026-11-12 the zoom followed the screen (1 at 1024 x 640 and up,
    down to a 0.75 floor); now every screen gets that floor. 0.75 puts body text at 9px - the legibility floor. */
 const CARD_ZOOM = 0.75;
+/* Hand-tuned see-through (user request 2026-12-06), so the map shows through a card lying beside its icon:
+   CARD_OPACITY fades the WHOLE card - text, chips and frame with it (1 = solid); CARD_BG_OPACITY is the alpha of the
+   fills alone (the panel and its header band), the text staying as solid as CARD_OPACITY leaves it. The two multiply:
+   the panel shows at CARD_OPACITY x CARD_BG_OPACITY. */
+const CARD_OPACITY = 0.95;
+const CARD_BG_OPACITY = 0.9;
 const zoomWorks = () => typeof CSS !== "undefined" && Boolean(CSS.supports) && CSS.supports("zoom", "0.5");
 /* x the OPTIONS tab's "System tooltip size" (gameOptions.js systemCardSize, 2026-12-02): 100% = CARD_ZOOM. Without
    gameOptions (the lobby, a harness) the standing size. */
@@ -138,7 +145,8 @@ const Card = styled.div`
     z-index: 20000;
     width: max-content;
     color: ${theme.colors.text};
-    background-color: ${theme.colors.panelBg};
+    background-color: ${tint(theme.colors.panelBg, CARD_BG_OPACITY)};
+    opacity: ${CARD_OPACITY};
     border: 1px solid ${theme.colors.line};
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
     border-radius: 4px;
@@ -176,7 +184,7 @@ const Scaled = styled.div`
 
 const Head = styled.div`
     padding: 6px 10px 7px;
-    background-color: ${theme.colors.card};
+    background-color: ${tint(theme.colors.card, CARD_BG_OPACITY)};
     border-bottom: 1px solid ${theme.colors.line};
 `;
 
