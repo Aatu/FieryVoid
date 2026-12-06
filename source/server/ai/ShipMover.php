@@ -972,16 +972,24 @@ class ShipMover
        (tests/ai/shipMoverHarness.php replays them through movement.js). No jinking, pivot or roll is tried. $goals: "q,r" =>
        the facing the plan must end with, or true for any (a flight's guns bear where it points, and a slip or a speed change
        is cheaper than a turn, so left to itself the search keeps the heading it starts with). Returns up to $limit plans
-       ending on a goal - one per end state, as enumerate()'s - from at most $limit x GOAL_EXPANSIONS movers looked at. */
+       ending on a goal - one per end state, as enumerate()'s - from at most $limit x GOAL_EXPANSIONS movers looked at.
+       G4c (plan 10.10 - jumping a moved enemy flight): a goal may also be array('facing' => the facing or true, 'from' => an
+       OffsetCoordinate) - the plan must ENTER the hex from that neighbour (two units in one hex take their bearings from the hex
+       the later mover came in from). Left to the facing alone, the search flew in head on and turned about inside the hex. */
     const GOAL_EXPANSIONS = 40;
 
     public function enumerateToward(array $goals, $limit = 4)
     {
         $plans = array();
         $targets = array();
-        foreach ($goals as $key => $facing) {
+        $entries = array(); //"q,r" of each goal hex that names the hex to enter it from
+        foreach ($goals as $key => $goal) {
             $parts = explode(',', (string)$key);
-            if (count($parts) == 2) $targets[] = array(new OffsetCoordinate((int)$parts[0], (int)$parts[1]), ($facing === true) ? null : (int)$facing);
+            if (count($parts) != 2) continue;
+            $facing = is_array($goal) ? $goal['facing'] : $goal;
+            $from = (is_array($goal) && isset($goal['from'])) ? $goal['from'] : null;
+            $targets[] = array(new OffsetCoordinate((int)$parts[0], (int)$parts[1]), ($facing === true) ? null : (int)$facing, $from);
+            if ($from !== null) $entries[(int)$parts[0] . ',' . (int)$parts[1]] = true;
         }
         if (count($targets) == 0 || $limit <= 0) return $plans;
 
@@ -995,17 +1003,21 @@ class ShipMover
             $mover = $queue->extract();
             $expanded++;
 
-            if ($mover->isComplete()) {
-                $state = $mover->state();
-                $key = $state['position']->q . ',' . $state['position']->r;
-                if (isset($goals[$key]) && ($goals[$key] === true || (int)$goals[$key] === (int)$state['facing'])) self::keepPlan($plans, $mover);
-            }
+            if ($mover->isComplete() && $mover->meetsGoal($targets)) self::keepPlan($plans, $mover);
 
             //(no jink, pivot, roll or begin in an aimed search; an owed completion is still made - nothing else is offered first)
             foreach ($mover->searchActions(true) as $action) {
                 $next = clone $mover;
                 if (!$next->apply($action)) continue;
                 $key = $next->searchKey();
+                //(G4c: in a goal hex that names its way in, two movers alike but for the hex they came in from are not one)
+                if (count($entries) > 0) {
+                    $last = $next->rows[count($next->rows) - 1];
+                    if (isset($entries[(int)$last['q'] . ',' . (int)$last['r']])) {
+                        $in = $next->enteredHex();
+                        $key .= '|' . ($in === null ? '' : $in->q . ',' . $in->r);
+                    }
+                }
                 if (isset($seen[$key])) continue;
                 $seen[$key] = true;
                 $gap = $next->goalGap($targets);
@@ -1017,10 +1029,38 @@ class ShipMover
         return array_values($plans);
     }
 
-    /* How badly a mover fits the nearest of $targets (array(hex, facing or null)), for enumerateToward(): 10 for each hex it
-       would have to waste (its hexes left beyond the distance) or add (short of it - only as far as its thrust could buy the
-       speed), 1 for each 60 degrees its heading is off the goal, and 1 for each 60 degrees between its heading and the facing
-       the goal asks for. Null when no goal is within reach. */
+    //enumerateToward(): does this (complete) mover end on one of $targets - its hex, its facing, and the hex it came in from where named?
+    private function meetsGoal(array $targets)
+    {
+        $last = $this->rows[count($this->rows) - 1];
+        foreach ($targets as $target) {
+            list($hex, $facing, $from) = $target;
+            if ((int)$hex->q !== (int)$last['q'] || (int)$hex->r !== (int)$last['r']) continue;
+            if ($facing !== null && $facing !== (int)$last['facing']) continue;
+            if ($from !== null) {
+                $in = $this->enteredHex();
+                if ($in === null || (int)$in->q !== (int)$from->q || (int)$in->r !== (int)$from->r) continue;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    //G4c: the hex the last hex entered this turn was entered from (where the unit stood before that move or slip) - null before any.
+    private function enteredHex()
+    {
+        for ($i = count($this->rows) - 1; $i >= $this->loadedCount && $i > 0; $i--) {
+            $type = $this->rows[$i]['type'];
+            if ($type === 'move' || $type === 'slipleft' || $type === 'slipright') return new OffsetCoordinate($this->rows[$i - 1]['q'], $this->rows[$i - 1]['r']);
+        }
+        return null;
+    }
+
+    /* How badly a mover fits the nearest of $targets (array(hex, facing or null, the hex to enter from or null)), for
+       enumerateToward(): 10 for each hex it would have to waste (its hexes left beyond the distance) or add (short of it - only
+       as far as its thrust could buy the speed), 1 for each 60 degrees its heading is off the goal, and 1 for each 60 degrees
+       between its heading and the facing the goal asks for. A goal with a way in (G4c) is aimed at through that neighbour: the
+       neighbour with a hex left to step in - and, once in the goal hex the right way, as reached. Null when no goal is within reach. */
     private function goalGap(array $targets)
     {
         $last = $this->rows[count($this->rows) - 1];
@@ -1031,10 +1071,18 @@ class ShipMover
 
         $best = null;
         foreach ($targets as $target) {
-            list($hex, $facing) = $target;
+            list($hex, $facing, $way) = $target;
+            $step = 0; //hexes needed beyond the aim: the step in from the neighbour
+            if ($way !== null) {
+                $in = $here->equals($hex) ? $this->enteredHex() : null;
+                if ($in === null || (int)$in->q !== (int)$way->q || (int)$in->r !== (int)$way->r) {
+                    $hex = $way; //not in yet (or in the wrong way): aim at the neighbour, a hex to spare
+                    $step = 1;
+                }
+            }
             $distance = $here->distanceTo($hex);
-            if ($distance > $left + $more) continue;
-            $fit = 10 * abs($left - $distance);
+            if ($distance + $step > $left + $more) continue;
+            $fit = 10 * abs($left - $step - $distance);
             if ($distance > 0) {
                 $bearing = Mathlib::addToDirection(Mathlib::getCompassHeadingOfPoint($from, Mathlib::hexCoToPixel($hex)), -60 * (int)$last['heading']);
                 $fit += (int)round(min($bearing, 360 - $bearing) / 60);
