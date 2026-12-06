@@ -11154,6 +11154,7 @@ class JumpEngine extends Weapon{
             if ($this->ancientJump){
                 /* An Ancient special jump drive ($ancientJump). Rules only - this text rides the STATIC
                    blueprint (see setGateSystemDataWindow for why no live numbers belong in here). */
+                $this->data["Special"] .= "<br>SHOULD NOT be shut down for power (unless damaged >50% or if Desperate rules apply).";                   
                 $this->data["Special"]  = "<br>Ancient jump drive - forms no jump point. Boost it in Initial Orders (Jump to Hyperspace) and the ship leaves the battle at the END of that turn, and can be fired on until it goes.";
                 if ($this->walkerJump){
                     $this->data["Special"] .= "<br>Walker jump drive: the ship MAY fire normally on the turn it jumps, and the drive has NO chance of failure however damaged.";
@@ -11173,15 +11174,14 @@ class JumpEngine extends Weapon{
                 $this->data["Special"] .= "<br>Cannot be affected by a Vortex Disruptor.";
                 $this->data["Special"] .= $this->getAdvancedChargingText();
                 $this->data["Special"] .= "<br>WARNING - Jumping to hyperspace REMOVES ship from rest of the battle.";
-                $this->data["Special"] .= "<br>SHOULD NOT be shut down for power (unless damaged >50% or if Desperate rules apply).";
                 ShipSystem::setSystemDataWindow($turn);
                 return;
             }
+            $this->data["Special"] .= "<br>SHOULD NOT be shut down for power (unless damaged >50% or if Desperate rules apply).";            
             $this->data["Special"]  = "<br>Boost in Initial Orders to jump to hyperspace at end of turn.";
             $this->data["Special"] .= $this->getAdvancedChargingText();
             $this->data["Special"] .= "<br>WARNING - Jumping to hyperspace REMOVES ship from rest of the battle.";
             $this->data["Special"] .= "<br>If Jump Engine is damaged, ship has a % chance of being destroyed opening jump point.";
-            $this->data["Special"] .= "<br>SHOULD NOT be shut down for power (unless damaged >50% or if Desperate rules apply).";
             ShipSystem::setSystemDataWindow($turn);
             return;
         }
