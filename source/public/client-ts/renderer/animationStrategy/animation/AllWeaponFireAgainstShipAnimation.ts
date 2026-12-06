@@ -202,7 +202,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
     }
 
     inheritLegacyConstructor(AllWeaponFireAgainstShipAnimation);
-    legacyPrototype(AllWeaponFireAgainstShipAnimation, ['render', 'getDuration', 'cleanUp', 'getSectionLosses']);
+    legacyPrototype(AllWeaponFireAgainstShipAnimation, ['render', 'getDuration', 'cleanUp', 'getSectionLosses', 'getCraftLosses']);
 
     function groupByShipAndWeapon(incomingFire: IncomingFire[]): IncomingFire[][] {
         const grouped: Record<string, IncomingFire[]> = {};

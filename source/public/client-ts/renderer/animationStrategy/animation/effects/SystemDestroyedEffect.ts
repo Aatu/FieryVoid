@@ -133,7 +133,7 @@ export function createSystemDestroyedEffect(Animation: AnimationConstructor) {
     }
 
     inheritLegacyConstructor(SystemDestroyedEffect);
-    legacyPrototype(SystemDestroyedEffect, ['cleanUp', 'add', 'getSectionLosses', 'render', 'getDuration']);
+    legacyPrototype(SystemDestroyedEffect, ['cleanUp', 'add', 'getSectionLosses', 'getCraftLosses', 'render', 'getDuration']);
 
     const getSprite = (name: DestroyedName, position: Point, scene: ThreeObject, color: string, type: string): TextSprite => {
         let size = '18px';
