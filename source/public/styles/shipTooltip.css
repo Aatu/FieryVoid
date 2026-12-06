@@ -63,7 +63,7 @@
        --tt-chip-opacity: each status chip (jinking, rolled, detected...) as a whole - text and outline;
        the chips have no fill of their own. */
     --tt-bg-opacity: 0.9;
-    --tt-chip-opacity: 0.9;
+    --tt-chip-opacity: 0.95;
     --tt-bg: rgba(0, 0, 0, var(--tt-bg-opacity));
 
     /* Round 12 (user, 2026-11-16): the root is a bare flex ROW - the card box (.fv-shipcard__card,
