@@ -8,9 +8,9 @@
  * and the system card's three type sizes ONLY: 10 micro / 12 body / 13 name.
  *
  * ⚠️ NO ELEMENT OPACITY anywhere on this surface (alpha compounding, project_visual_unification):
- * a dim state is a dimmer COLOUR. The ONE exception is the whole card at 90% (user, 2026-11-16,
+ * a dim state is a dimmer COLOUR. The exceptions: the whole card at 90% (user, 2026-11-16,
  * `.fv-shipcard--translucent` below): opacity on the root composites the card as one layer, so
- * nothing inside it compounds. ⚠️ No Orbitron on game.php: caps + letter-spacing.
+ * nothing inside it compounds; and the --tt-chip-opacity knob on the chips (user, 2026-12-06). ⚠️ No Orbitron on game.php: caps + letter-spacing.
  * NO :root block - tokens.css is the only one; component values are scoped to .fv-shipcard.
  *
  * Every block after the head band carries a 1px rule on its TOP, so whichever blocks a card
@@ -56,6 +56,15 @@
        pair (bottom of this file). */
     --tt-chroma: 80%;
     --tt-grey: #8f969d;
+    /* THE OPACITY KNOBS (user, 2026-12-06), 0..1, 1 = solid. Separate from the whole-card
+       `.fv-shipcard--translucent` switch (bottom of this file), and they multiply with it.
+       --tt-bg-opacity: the black fill of the card box and the ORDERS panel ONLY - text, borders, the
+       head band and the footer wash stay solid, so the map shows through behind the text.
+       --tt-chip-opacity: each status chip (jinking, rolled, detected...) as a whole - text and outline;
+       the chips have no fill of their own. */
+    --tt-bg-opacity: 0.9;
+    --tt-chip-opacity: 0.9;
+    --tt-bg: rgba(0, 0, 0, var(--tt-bg-opacity));
 
     /* Round 12 (user, 2026-11-16): the root is a bare flex ROW - the card box (.fv-shipcard__card,
        below: border, rail, scroll) and the ORDERS panel beside it (.fv-shipcard__side). Inside the
@@ -103,7 +112,7 @@
     overflow-x: hidden;
     overflow-y: auto;
     padding: 0;
-    background: var(--fv-overlay);
+    background: var(--tt-bg);
     border: 2px solid var(--tt-rail);
     border-left-width: 2px;
     border-radius: 6px;
@@ -123,7 +132,9 @@
 
 .shipNameContainer .fv-shipcard__card::-webkit-scrollbar-track,
 .shipNameContainer .fv-shipcard__side .buttons::-webkit-scrollbar-track {
-    background: var(--fv-overlay);
+    /* the box's own fill shows through (it was the same black, painted twice) - so the track follows
+       --tt-bg-opacity instead of staying a solid strip */
+    background: transparent;
 }
 
 .shipNameContainer .fv-shipcard__card::-webkit-scrollbar-thumb,
@@ -141,7 +152,7 @@
     .shipNameContainer .fv-shipcard__card,
     .shipNameContainer .fv-shipcard__side .buttons {
         scrollbar-width: thin;
-        scrollbar-color: var(--tt-rail) var(--fv-overlay);
+        scrollbar-color: var(--tt-rail) transparent;
     }
 }
 
@@ -287,7 +298,8 @@
     display: block;
     min-height: 0;
     padding: 6px;
-    background: var(--fv-overlay);
+    /* the card's own fill, not a second layer of black over it (--tt-bg-opacity) */
+    background: transparent;
     border-bottom: 0;
     cursor: default;
 }
@@ -316,6 +328,7 @@
     text-overflow: ellipsis;
     color: var(--tt-dim);
     border-radius: 2px;
+    opacity: var(--tt-chip-opacity);    /* the knob at the top of this file */
 }
 
 .fv-shipcard .fv-shipcard__chip--caution { color: #f39c3d; }      /* was orange: rolled, pivoting, firing modifier */
@@ -1032,7 +1045,7 @@
     zoom: var(--tt-zoom);
     margin-top: 33px;
     margin-left: -2px;
-    background: var(--fv-overlay);
+    background: var(--tt-bg);
     border: 2px solid var(--tt-rail);
     border-radius: 0 6px 6px 0;
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
