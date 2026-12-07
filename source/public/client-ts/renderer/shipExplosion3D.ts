@@ -5,7 +5,9 @@
 // model's length sets how many there are and how big (blastPlan).
 //
 // Each blast has a particle pool of its own (a ParticleEmitterContainer), placed at its point every
-// frame: raised to it in 3D, back on the board (same x, y) if the view goes 2D meanwhile.
+// frame: raised to it in 3D, back on the board (same x, y) if the view goes 2D meanwhile. The points
+// are kept in the model's own frame, so the blasts go with a ship still moving (the simultaneous
+// replay blows ships up mid-movement); with the model gone they stay where it was last.
 import { Vector3, type Object3D } from 'three';
 import type { ModelOwner, ShipModels3D } from './shipModels3D';
 import type { ThreeObject } from '../types/three';
@@ -50,29 +52,32 @@ interface Container { render(...args: unknown[]): void; cleanUp(): void; setPosi
 
 const pageScene = () => (window as unknown as { webglScene?: ExplosionScene }).webglScene;
 
+type Models = NonNullable<ExplosionScene['shipModels']>;
+
 /**
- * The blasts' points, lifted off the hull: first the top of the hull over the model's middle, then
- * `count` on its upper side (a look down from high above at random spots in the model; one that
- * meets no hull takes the middle's).
+ * The blasts' points in the model's own frame (null: the model's middle): first the top of the hull
+ * over the model's middle, then `count` on its upper side (a look down from high above at random spots
+ * in the model; one that meets no hull takes the middle's). Null if the ship shows no model.
  */
-function topPoints(models: NonNullable<ExplosionScene['shipModels']>, icon: ModelOwner, scene: Object3D, count: number, random: () => number): BlastPoint[] | null {
+function topPoints(models: Models, icon: ModelOwner, scene: Object3D, count: number, random: () => number): (Vector3 | null)[] | null {
     const centre = models.centrePoint(icon, scene);
     if (!centre) return null;
     const zScale = scene.scale.z || 1;
-    const lift = (p: Vector3): BlastPoint => ({ x: p.x, y: p.y, z: p.z + BLAST_LIFT / zScale });
     const above = new Vector3(centre.x, centre.y, centre.z + 1000 / zScale);
-    const onTop = (local: Vector3 | null) => (local ? models.modelPoint(icon, local, scene) : null);
-    const middle = lift(onTop(models.hitPoint(icon, [], above, scene, () => 0.5, BLAST_SPREAD)) ?? centre);
+    const middle = models.hitPoint(icon, [], above, scene, () => 0.5, BLAST_SPREAD);
     const points = [middle];
-    for (let i = 0; i < count; i++) {
-        const point = onTop(models.hitPoint(icon, [], above, scene, random, BLAST_SPREAD));
-        points.push(point ? lift(point) : middle);
-    }
+    for (let i = 0; i < count; i++) points.push(models.hitPoint(icon, [], above, scene, random, BLAST_SPREAD) ?? middle);
     return points;
 }
 
+/** A blast's point now (the board's frame, lifted off the hull), or null with the model gone. */
+function pointNow(models: Models, icon: ModelOwner, scene: Object3D, local: Vector3 | null): BlastPoint | null {
+    const p = local ? models.modelPoint(icon, local, scene) : models.centrePoint(icon, scene);
+    return p ? { x: p.x, y: p.y, z: p.z + BLAST_LIFT / (scene.scale.z || 1) } : null;
+}
+
 export class ShipExplosion3D {
-    private readonly blasts: { container: Container; point: BlastPoint }[] = [];
+    private readonly blasts: { container: Container; local: Vector3 | null; point: BlastPoint }[] = [];
 
     /**
      * The 3D explosion for the ship's model, or null (2D, no model shown): then the 2D one is used.
@@ -86,20 +91,25 @@ export class ShipExplosion3D {
         const plan = blastPlan(length, random);
         const points = topPoints(webglScene.shipModels, icon, webglScene.scene, plan.length - 2, random);
         if (!points) return null;
-        return new ShipExplosion3D(scene, plan, points, time);
+        return new ShipExplosion3D(scene, plan, points, time, webglScene.shipModels, icon, webglScene.scene);
     }
 
-    private constructor(scene: ThreeObject, plan: readonly Blast[], points: readonly BlastPoint[], time: number) {
+    private constructor(scene: ThreeObject, plan: readonly Blast[], points: readonly (Vector3 | null)[], time: number,
+        private readonly models: Models, private readonly icon: ModelOwner, private readonly space: Object3D) {
+        const centre = pointNow(models, icon, space, null)!;
         for (const blast of plan) {
             const container = new window.ParticleEmitterContainer(scene, 100) as unknown as Container;
             new window.Explosion(container as never, { size: blast.size, position: { x: 0, y: 0 }, type: blast.type, time: time + blast.delay });
-            this.blasts.push({ container, point: points[blast.at === 'centre' ? 0 : blast.at + 1]! });
+            const local = points[blast.at === 'centre' ? 0 : blast.at + 1] ?? null;
+            this.blasts.push({ container, local, point: pointNow(models, icon, space, local) ?? centre });
         }
     }
 
-    /** Each frame: draws the blasts, each at its point (on the board's plane in 2D). */
+    /** Each frame: draws the blasts, each at its point on the model as it is now (on the board's plane in 2D). */
     render(now: number, total: number, last: number, delta: number, zoom: unknown, view3D = pageScene()?.view3D === true): void {
-        for (const { container, point } of this.blasts) {
+        for (const blast of this.blasts) {
+            blast.point = pointNow(this.models, this.icon, this.space, blast.local) ?? blast.point;
+            const { container, point } = blast;
             container.setPosition(view3D ? point : { x: point.x, y: point.y });
             container.render(now, total, last, delta, zoom);
         }
