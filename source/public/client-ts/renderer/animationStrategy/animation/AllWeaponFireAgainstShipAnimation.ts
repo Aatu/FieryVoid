@@ -66,6 +66,9 @@ interface FireOpts {
     ballisticSpread?: number;
 }
 
+/** The simultaneous replay: a laser beam's duration (ms; LaserEffect's default 2000), its fades unchanged. */
+const CINEMATIC_LASER_DURATION = 1000;
+
 /** The simultaneous replay's animations (their options): kept off the animation, whose own fields the comparison tests read. */
 const cinematic = new WeakMap<object, FireOpts>();
 
@@ -482,7 +485,9 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                     // 3D: the hit lands on the target's model (weaponOrigin3D.ts ModelImpact), at a damaged
                     // system with a position - structure never: a structure hit is anywhere on the hull
                     targetIcon: this.shipIcon,
-                    hitSystems
+                    hitSystems,
+                    // the simultaneous replay: the beam lasts half as long (its fades as they are)
+                    ...(cinematic.has(this) ? { duration: CINEMATIC_LASER_DURATION } : {})
                 });
                 const sparksAt = getShipPositionAtTime.call(this, this.shipIcon, startTime);
                 const _laserSparks = hit ? new window.ImpactSparksEffect(this.scene, {
