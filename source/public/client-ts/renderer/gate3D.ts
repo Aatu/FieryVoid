@@ -66,7 +66,8 @@ uniform sampler2D picture;
 varying vec2 vUv;
 void main() { gl_FragColor = texture2D(picture, vUv); }`;
 
-const FRAGMENT = /* glsl */ `
+/** The fire's uniforms, noise and flameLayer: shared with the cone gate (gateCone3D.ts). */
+export const FIRE_GLSL = /* glsl */ `
 uniform float time;
 uniform float horizon;
 uniform float fireScale;
@@ -97,7 +98,23 @@ float flameLayer(float base, float outward, float turn, float ragged, float seed
     float tongue = exp(-max(outward, 0.0) * mix(FLAME_SHORT, FLAME_LONG, smoothstep(0.35, 0.8, flame)));
     return tongue * smoothstep(-0.12, 0.02, outward) * (0.45 + 0.9 * flame);
 }
+`;
 
+/** The fire's defines, for a ShaderMaterial using FIRE_GLSL. */
+export const FIRE_DEFINES = {
+    FLAME_RAGGEDNESS: FLAME_RAGGEDNESS.toFixed(3), FLAME_SPEED: FLAME_SPEED.toFixed(3), FLAME_TURN: FLAME_TURN.toFixed(3), RING_GLOW: RING_GLOW.toFixed(3), FIRE_LAYER_SHARE: FIRE_LAYER_SHARE.toFixed(3),
+    FLAME_SHORT: FLAME_SHORT.toFixed(3), FLAME_LONG: FLAME_LONG.toFixed(3)
+};
+
+/** The fire's uniforms' starting values (time 0), for a ShaderMaterial using FIRE_GLSL. */
+export function fireUniforms(): Record<string, { value: unknown }> {
+    return {
+        time: { value: 0 }, horizon: { value: GATE_HORIZON }, fireScale: { value: FIRE_SCALE },
+        fireHot: { value: FIRE_HOT }, fireCool: { value: FIRE_COOL }, fireBrightness: { value: FIRE_BRIGHTNESS }
+    };
+}
+
+const FRAGMENT = FIRE_GLSL + /* glsl */ `
 void main() {
     vec2 p = vLocal;
     float r = length(p);
@@ -143,18 +160,13 @@ export class Gate3D {
     /** The gate's width on the screen (drawing-buffer pixels), as rect() last found it. */
     private across = 0;
 
-    constructor(x = 0, y = 0) {
+    /** At x, y (game units) and z (world units, above the board), radius game units across the middle. */
+    constructor(x = 0, y = 0, z = 0, private readonly radius = GATE_RADIUS) {
         this.gas = new ShaderMaterial({
             vertexShader: PICTURE_VERTEX,
             fragmentShader: FRAGMENT,
-            uniforms: {
-                time: { value: 0 }, horizon: { value: GATE_HORIZON }, fireScale: { value: FIRE_SCALE },
-                fireHot: { value: FIRE_HOT }, fireCool: { value: FIRE_COOL }, fireBrightness: { value: FIRE_BRIGHTNESS }
-            },
-            defines: {
-                FLAME_RAGGEDNESS: FLAME_RAGGEDNESS.toFixed(3), FLAME_SPEED: FLAME_SPEED.toFixed(3), FLAME_TURN: FLAME_TURN.toFixed(3), RING_GLOW: RING_GLOW.toFixed(3), FIRE_LAYER_SHARE: FIRE_LAYER_SHARE.toFixed(3),
-                FLAME_SHORT: FLAME_SHORT.toFixed(3), FLAME_LONG: FLAME_LONG.toFixed(3)
-            },
+            uniforms: fireUniforms(),
+            defines: FIRE_DEFINES,
             blending: NoBlending, depthTest: false, depthWrite: false
         });
         const gasQuad = new Mesh(new PlaneGeometry(2, 2), this.gas);
@@ -164,11 +176,11 @@ export class Gate3D {
         this.material = new ShaderMaterial({
             vertexShader: VERTEX,
             fragmentShader: SHOW,
-            uniforms: { radius: { value: GATE_RADIUS }, picture: { value: null } },
+            uniforms: { radius: { value: radius }, picture: { value: null } },
             transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true
         });
         const mesh = this.mesh = new Mesh(new PlaneGeometry(2, 2), this.material);
-        mesh.position.set(x, y, 0);
+        mesh.position.set(x, y, z);
         mesh.frustumCulled = false;
         this.scene.add(mesh);
     }
@@ -180,7 +192,7 @@ export class Gate3D {
         camera.updateMatrixWorld();
         const centre = this.centre.copy(this.mesh.position).project(camera);
         if (centre.z < -1 || centre.z > 1) return null;
-        const right = this.edge.setFromMatrixColumn(camera.matrixWorld, 0).normalize().multiplyScalar(GATE_RADIUS).add(this.mesh.position).project(camera);
+        const right = this.edge.setFromMatrixColumn(camera.matrixWorld, 0).normalize().multiplyScalar(this.radius).add(this.mesh.position).project(camera);
         const r = Math.abs(right.x - centre.x) * 0.5 * W;
         this.across = 2 * r;
         const cx = (centre.x * 0.5 + 0.5) * W, cy = (centre.y * 0.5 + 0.5) * H;

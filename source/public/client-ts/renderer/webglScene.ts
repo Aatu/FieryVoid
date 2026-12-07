@@ -5,6 +5,7 @@
 // THREE, jQuery, Settings, StarField and mathlib are read from window at call time.
 import { assignDrawOrder } from './drawOrder';
 import { Gate3D, GATE_FRAME_MS, GATE_TEST } from './gate3D';
+import { GateCone3D, GATE_CONE_TEST } from './gateCone3D';
 import { CameraRig3D } from './cameraRig3D';
 import { twoFingerMove, type FingerPair } from './touchGesture';
 import { ROTATE_KEYS, TOUCH_TILT_PER_PIXEL, ZOOM_MAX, ZOOM_MIN, dragTurn, wheelZoomTarget, zoomGlide } from './cameraInput3D';
@@ -125,6 +126,8 @@ export class webglScene {
     declare lastSpinFrame?: number;
     /** The test gate (gate3D.ts), made on the first frame. */
     declare gate?: Gate3D;
+    /** The cone test gate (gateCone3D.ts), made on the first frame. */
+    declare gateCone?: GateCone3D;
     declare renderBurst: number;
     // Set outside the constructor.
     declare renderer: WebGLRenderer;
@@ -329,7 +332,8 @@ export class webglScene {
         // (the clock only read then: the comparison tests count performance.now() calls)
         let spinning = false;
         // the test gate (gate3D.ts) swirls too while it is on the screen, GATE_FRAME_MS apart
-        const gateShown = Boolean(this.gate && this.gate.rect(this.renderer, this.view3D && this.rig3D ? this.rig3D.camera : this.camera));
+        const gateCamera = this.view3D && this.rig3D ? this.rig3D.camera : this.camera;
+        const gateShown = Boolean((this.gate && this.gate.rect(this.renderer, gateCamera)) || this.gateCone?.shown(gateCamera));
         if (this.shipModels?.spinningInView || gateShown) {
             const now = performance.now();
             spinning = now - (this.lastSpinFrame ?? 0) >= (this.shipModels?.spinningInView ? SPIN_FRAME_MS : GATE_FRAME_MS);
@@ -365,6 +369,8 @@ export class webglScene {
         if (this.view3D && this.rig3D && this.shipModels) this.shipModels.renderBloom(this.renderer, this.scene, this.rig3D.camera);
         // the test gate at 0,0 (gate3D.ts), over the board (not with a test's stand-in renderer)
         if (GATE_TEST && typeof this.renderer.getDrawingBufferSize === 'function') (this.gate ??= new Gate3D()).render(this.renderer, this.view3D && this.rig3D ? this.rig3D.camera : this.camera);
+        // the cone test gate five hexes east (gateCone3D.ts)
+        if (GATE_CONE_TEST && typeof this.renderer.getDrawingBufferSize === 'function') (this.gateCone ??= new GateCone3D()).render(this.renderer, this.view3D && this.rig3D ? this.rig3D.camera : this.camera);
         this.scene.matrixWorldAutoUpdate = autoUpdate;
         animateZoom.call(this);
         this.starField.render();
