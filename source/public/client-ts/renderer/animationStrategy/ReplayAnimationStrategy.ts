@@ -1251,7 +1251,9 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             if (during) {
                 at = during.start + (during.end - during.start) * (LAUNCH_FROM + (LAUNCH_TO - LAUNCH_FROM) * seededShare(carrierId * 7919 + this.turn));
             } else if (this.type === ReplayAnimationStrategy.type.INFORMATIVE) {
-                this.animations.push(new window.CameraPositionAnimation(carrierAt, time));
+                const pan = new window.CameraPositionAnimation(carrierAt, time);
+                this.animations.push(pan);
+                at += pan.getDuration(); // the camera there first
             }
             for (const flight of flights) {
                 const flightIcon = this.shipIconContainer.getByShip(flight) as FlightIcon | null;
