@@ -291,7 +291,7 @@ export const STACK_REACH_NEAR = 36;
 /** ...and from this far (the next hex's centre: sqrt(3) * HEX_SIZE 50) not at all. */
 export const STACK_REACH_FAR = 86.6;
 
-/** A ship's place for stacking: where it is, and the hexes (key and centre) it is in now and ends its move in. */
+/** A ship's place for stacking: where it is, and the hexes (key and centre) it starts and ends its move in. */
 export interface StackPlace { x: number; y: number; hexes: readonly { key: string; x: number; y: number }[] }
 
 /** How far two ships share a stack (0..1): both near the centre of a hex they share, eased in and out. */
@@ -325,7 +325,7 @@ export class ShipModels3D {
     private bloom: ModelBloom | null = null;
     /** The map picture's colour for the rim light; null until sampled, or if it is too dark. */
     private backgroundTint: number | null = null;
-    /** Where an icon is and the hexes it is in now and ends its move in; without it, ships do not stack (stack()). */
+    /** Where an icon is and the hexes it starts and ends its move in; without it, ships do not stack (stack()). */
     stackPlace: ((icon: ModelledIcon) => StackPlace) | null = null;
     /** Which of two ships in a hex stands lower (negative: a): the one there first. Without it, by ship id. */
     stackOrder: ((a: ModelledIcon, b: ModelledIcon) => number) | null = null;
@@ -392,11 +392,12 @@ export class ShipModels3D {
      * half thick, so a flat flight still shows in the stack).
      *
      * Smooth while ships move (the replay): how far a ship is raised over another grows with how close
-     * both are to the hex they share (stackPlace: where it is now, where it ends its move), eased
-     * in and out (smoothstep) from STACK_REACH_FAR off its centre (the next hex's centre) in to
+     * both are to a hex they share at the start or the end of their move (stackPlace), eased in and
+     * out (smoothstep) from STACK_REACH_FAR off its centre (the next hex's centre) in to
      * STACK_REACH_NEAR (as far as a ship is set off the centre in a crowded hex). A ship heading for an
-     * occupied hex starts to climb as it leaves the hex before; one only passing through starts
-     * when it enters. Any jump left (a ship arriving, a stack reordered) eases out over STACK_EASE_MS.
+     * occupied hex starts to climb as it leaves the hex before, one leaving a stack sinks as it goes;
+     * in mid-move ships do not stack, they pass through each other. Any jump left (a stack
+     * reordered) eases out over STACK_EASE_MS.
      */
     private stack(members: StackMember[], boardZScale: number, time: number): void {
         const placeOf = this.stackPlace;

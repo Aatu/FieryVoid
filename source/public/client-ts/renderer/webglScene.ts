@@ -388,11 +388,12 @@ export class webglScene {
         if (on && !this.rig3D) this.rig3D = new CameraRig3D(this.width, this.height);
         if (on && !this.shipModels) {
             this.shipModels = new ShipModels3D(() => this.requestRender(), this.renderer);
-            // ships sharing a hex stack (ShipModels3D.stack): where each is, the hex it is in and the one it ends its move in
+            // ships sharing a hex stack (ShipModels3D.stack): where each is, the hexes it starts and ends its move in
             this.shipModels.stackPlace = (model) => {
                 const icon = model as unknown as ShipIcon;
                 const at = icon.getPosition();
-                const hexes = [this.coordinateConverter.fromGameToHex(at), icon.getLastMovement().position];
+                const last = icon.getLastMovement();
+                const hexes = [icon.getFirstMovementOnTurn(last.turn).position, last.position];
                 return {
                     x: at.x, y: at.y, hexes: hexes.map((hex) => {
                         const centre = this.coordinateConverter.fromHexToGame(hex);
