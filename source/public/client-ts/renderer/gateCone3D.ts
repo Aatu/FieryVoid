@@ -523,6 +523,7 @@ export class GateCone3D {
             for (const sprite of this.flashes) sprite.material.opacity = flash;
             this.ball.place(this.ballAt, this.ballAt, 1, ball);
             this.ball.spin(now);
+            renderer.clearDepth(); // the ball's sprites are depth-tested: not against the board's depth
             renderer.render(this.flashScene, camera);
         }
         renderer.autoClear = autoClear;
