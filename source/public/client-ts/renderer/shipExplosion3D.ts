@@ -19,6 +19,8 @@ export interface Blast { at: 'centre' | number; size: number; type: string; dela
 
 /** The final blast comes this long after the explosion starts (as in 2D: the ship fades just after). */
 export const FINAL_BLAST_DELAY = 2000;
+/** The cinematic replay: the small blasts start within this long (ms) of the final one. */
+export const TOGETHER_SPREAD = 300;
 /** The small blasts spread over this share of the model's extent. */
 export const BLAST_SPREAD = 0.85;
 /** Blasts sit this far (world units) above the hull, so the hull does not cut them. */
@@ -82,16 +84,16 @@ export class ShipExplosion3D {
     /**
      * The 3D explosion for the ship's model, or null (2D, no model shown): then the 2D one is used.
      * time: when it starts (as ShipExplosion's).
-     * finalOnly (the cinematic replay): only the final blast in the middle, at `time` itself.
+     * together (the cinematic replay): every blast at `time` or up to TOGETHER_SPREAD ms after it, none before the final one.
      */
     static create(scene: ThreeObject, icon: ModelOwner, time: number, webglScene: ExplosionScene | undefined = pageScene(), random: () => number = Math.random,
-        finalOnly = false): ShipExplosion3D | null {
+        together = false): ShipExplosion3D | null {
         // === true: the comparison tests' stand-in answers view3D with something truthy
         if (webglScene?.view3D !== true || !webglScene.shipModels || !webglScene.scene) return null;
         const length = webglScene.shipModels.modelLength(icon);
         if (!length) return null;
         let plan = blastPlan(length, random);
-        if (finalOnly) plan = plan.filter((blast) => blast.at === 'centre').map((blast) => ({ ...blast, delay: 0 }));
+        if (together) plan = plan.map((blast) => ({ ...blast, delay: blast.at === 'centre' ? 0 : random() * TOGETHER_SPREAD }));
         const points = topPoints(webglScene.shipModels, icon, webglScene.scene, plan.length - 2, random);
         if (!points) return null;
         return new ShipExplosion3D(scene, plan, points, time, webglScene.shipModels, icon, webglScene.scene);

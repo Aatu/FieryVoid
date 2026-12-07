@@ -8,7 +8,7 @@ import type { AnimationConstructor, MovementAnimations, ReplayPiece } from './An
 import type { ShipIcon } from '../../icon/ShipIcon';
 import { getShipPositionAfterFiring } from './FireAnimationHelper';
 import { updateShipFadeOut } from './shipFadeOut';
-import { ShipExplosion3D } from '../../shipExplosion3D';
+import { ShipExplosion3D, TOGETHER_SPREAD } from '../../shipExplosion3D';
 import type { ModelOwner } from '../../shipModels3D';
 
 /** The cinematic replay's destruction: the ship starts fading this long (ms) after its final blast, and the animation lasts this long. */
@@ -36,7 +36,7 @@ export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
         /** 3D: the explosion on top of the ship's model (shipExplosion3D.ts), instead of the 2D one. */
         declare explosion3D: ShipExplosion3D | null;
 
-        /** The cinematic replay: only the final blast, at `time`, the ship fading with it (no small blasts first). */
+        /** The cinematic replay: the final blast at `time` and the small ones with it (not before it), the ship fading with them. */
         declare finalOnly: boolean;
 
         constructor(time: number, shipIcon: ShipIcon, emitterContainer: ThreeObject, movementAnimations: MovementAnimations, finalOnly = false) {
@@ -72,9 +72,18 @@ export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
                 // --- Trigger explosion visuals ---
                 this.explosion3D = ShipExplosion3D.create(this.emitterContainer.scene, this.shipIcon as unknown as ModelOwner, this.time, undefined, undefined, this.finalOnly === true);
                 if (!this.explosion3D && this.finalOnly) {
-                    // 2D, the cinematic replay: ShipExplosion's final glow and gas alone, now
+                    // 2D, the cinematic replay: ShipExplosion's blasts, all now (the small ones within TOGETHER_SPREAD)
                     new window.Explosion(this.emitterContainer, { size: 80, position, type: "gas", time: this.time });
                     new window.Explosion(this.emitterContainer, { size: 200, position, type: "glow", time: this.time });
+                    let amount = Math.round(Math.random() * 5) + 2;
+                    while (amount--) {
+                        new window.Explosion(this.emitterContainer, {
+                            size: (Math.random() * 2 + 1) * 12,
+                            position: { x: position.x + Math.random() * 30 - 15, y: position.y + Math.random() * 30 - 15 },
+                            type: ["gas", "pillar"][Math.round(Math.random() * 2)],
+                            time: this.time + Math.random() * TOGETHER_SPREAD
+                        });
+                    }
                 } else if (!this.explosion3D) {
                     this.explosion = new window.ShipExplosion(this.emitterContainer, {
                         time: this.time,

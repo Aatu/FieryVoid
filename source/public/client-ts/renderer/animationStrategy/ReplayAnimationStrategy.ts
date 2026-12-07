@@ -252,9 +252,9 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         time = fireEnd;
         time = settle(animateVortexLifecycle.call(this, time));
         // PHASE: each ship blows up at its own moment, DESTRUCTION_FROM..DESTRUCTION_TO of the way through
-        // the replay of the movement and the fire (seeded by the ship, so a rebuilt replay keeps it)
+        // the movement (seeded by the ship, so a rebuilt replay keeps it): gone before it stops moving
         if (this.type === ReplayAnimationStrategy.type.PHASE) {
-            const start = this.movementPhaseStartTime, span = fireEnd - start;
+            const start = this.movementPhaseStartTime, span = movementEnd - start;
             const destroyAt = (ship: Ship) => start + span * (DESTRUCTION_FROM + (DESTRUCTION_TO - DESTRUCTION_FROM) * seededShare(Number(ship.id) * 7919 + this.turn));
             time = Math.max(time, settle(animateShipDestruction.call(this, start + span * DESTRUCTION_FROM, logAnimation, destroyAt)));
         } else {
@@ -924,7 +924,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
     let VOLLEY_STAGGER = 400;
     /** The simultaneous (PHASE) replay: the last shot starts at the latest this share of the way through the movement. */
     const FIRE_DURING_MOVE_SHARE = 0.75;
-    /** The simultaneous (PHASE) replay: each destroyed ship starts blowing up at random between these shares of the way from the movement's start to the weapon fire's end. */
+    /** The simultaneous (PHASE) replay: each destroyed ship starts blowing up at random between these shares of the way through the movement. */
     const DESTRUCTION_FROM = 0.7;
     const DESTRUCTION_TO = 0.8;
     /** A share 0..1 from a number, the same every time. */
