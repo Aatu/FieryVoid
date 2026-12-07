@@ -23,8 +23,8 @@ export const CONE_TIP_X = 5 * Math.sqrt(3) * 50;
 export const CONE_TIP_Y = 0;
 /** The cone's length, its mouth's and its tip's radius (game units), and its axis' height above the board (world units). */
 export const CONE_LENGTH = 220;
-export const CONE_MOUTH = 90;
-export const CONE_TIP = 10;
+export const CONE_MOUTH = 135;
+export const CONE_TIP = 15;
 export const CONE_HEIGHT = 100;
 /** The cone's cross-section is an ellipse: its height (up from the board) this share of its width. */
 export const CONE_FLATTEN = 0.5;
