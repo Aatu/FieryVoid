@@ -251,10 +251,15 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         }
         time = fireEnd;
         time = settle(animateVortexLifecycle.call(this, time));
-        // PHASE: the ships blow up halfway (DESTRUCTION_SHARE) through the replay of the movement and the fire
-        const destroyAt = this.type === ReplayAnimationStrategy.type.PHASE
-            ? this.movementPhaseStartTime + DESTRUCTION_SHARE * (fireEnd - this.movementPhaseStartTime) : time;
-        time = Math.max(time, settle(animateShipDestruction.call(this, destroyAt, logAnimation)));
+        // PHASE: each ship blows up at its own moment, DESTRUCTION_FROM..DESTRUCTION_TO of the way through
+        // the replay of the movement and the fire (seeded by the ship, so a rebuilt replay keeps it)
+        if (this.type === ReplayAnimationStrategy.type.PHASE) {
+            const start = this.movementPhaseStartTime, span = fireEnd - start;
+            const destroyAt = (ship: Ship) => start + span * (DESTRUCTION_FROM + (DESTRUCTION_TO - DESTRUCTION_FROM) * seededShare(Number(ship.id) * 7919 + this.turn));
+            time = Math.max(time, settle(animateShipDestruction.call(this, start + span * DESTRUCTION_FROM, logAnimation, destroyAt)));
+        } else {
+            time = settle(animateShipDestruction.call(this, time, logAnimation));
+        }
         time += 100;
 
         this.endTime = time;
@@ -919,8 +924,14 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
     let VOLLEY_STAGGER = 400;
     /** The simultaneous (PHASE) replay: the last shot starts at the latest this share of the way through the movement. */
     const FIRE_DURING_MOVE_SHARE = 0.75;
-    /** The simultaneous (PHASE) replay: destroyed ships start blowing up this share of the way from the movement's start to the weapon fire's end. */
-    const DESTRUCTION_SHARE = 0.5;
+    /** The simultaneous (PHASE) replay: each destroyed ship starts blowing up at random between these shares of the way from the movement's start to the weapon fire's end. */
+    const DESTRUCTION_FROM = 0.1;
+    const DESTRUCTION_TO = 0.3;
+    /** A share 0..1 from a number, the same every time. */
+    const seededShare = (seed: number): number => {
+        const x = Math.sin(seed) * 43758.5453;
+        return x - Math.floor(x);
+    };
     /** A destroyed fighter starts fading this long (ms) after the killing shot lands, and is gone this long after that. */
     const FIGHTER_FADE_DELAY = 300;
     const FIGHTER_FADE_DURATION = 800;
@@ -1183,7 +1194,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         return time;
     }
 
-    function animateShipDestruction(this: ReplayAnimationStrategy, time: number, logAnimation: LogAnimation) {
+    /** destroyAt (the simultaneous replay): each ship's own start, instead of one after another from `time`. */
+    function animateShipDestruction(this: ReplayAnimationStrategy, time: number, logAnimation: LogAnimation, destroyAt?: (ship: Ship) => number) {
         let passStart = time; //when a section lost with no shot animated for it comes off - see animateSectionLoss
 
         this.gamedata.ships.filter(function (this: ReplayAnimationStrategy, ship: Ship) {
@@ -1191,6 +1203,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
 //            return shipManager.getTurnDestroyed(ship) === this.turn && !ship.flight && !ship.mine;
 			  return window.shipManager.getTurnDestroyed(ship) === this.turn && !ship.flight && !ship.mine && ship.phpclass !== 'spawnHyperspaceWaveform';
         }, this).forEach(function (this: ReplayAnimationStrategy, ship: Ship) {
+            const queued = time;
+            if (destroyAt) time = destroyAt(ship);
             let jumped = window.shipManager.hasJumpedNotDestroyed(ship);
             let animation: InstanceType<Window['ShipJumpAnimation']> | InstanceType<Window['ShipDestroyedAnimation']>; // `var` in legacy: declared in both branches below, used after them
             if (jumped) {
@@ -1209,6 +1223,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 logAnimation.addLogEntryDestroyed(ship, time, false);
             }
             time += animation.getDuration();
+            if (destroyAt) time = Math.max(queued, time);
             this.animations.push(animation);
         }, this);
 
