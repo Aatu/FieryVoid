@@ -57,6 +57,8 @@ export const GATE_CLOSE_MS = 1000;
 export const GATE_REST_MS = 1200;
 /** The flash: its size (game units across) and how fast it flares (ms) and dies away (ms, exponential). */
 export const FLASH_SIZE = 260;
+/** Inside it a white core, additive, this share of its size. */
+export const FLASH_CORE = 0.35;
 export const FLASH_RISE_MS = 70;
 export const FLASH_FADE_MS = 180;
 /** While it opens or closes the board redraws this often (ms), smoother than GATE_FRAME_MS. */
@@ -271,8 +273,8 @@ export class GateCone3D {
     private readonly size = new Vector2();
     private readonly clearColour = new Color();
     private readonly edge = new Vector3();
-    /** The open/close flash (gateCycle). */
-    private readonly flash: Sprite;
+    /** The open/close flash (gateCycle): the gate's colour, and its white core. */
+    private readonly flashes: Sprite[];
     private readonly flashScene = new Scene();
     /** How open it is now (0..1; gateCycle), for the blur's size. */
     private openness = 1;
@@ -358,15 +360,17 @@ export class GateCone3D {
         this.cone.rotation.y = -CONE_TILT; // the mouth (+x) up
         this.cone.rotation.z = heading;
         this.scene.add(this.cone);
-        // the flash at the tip, facing the camera, drawn last
-        this.flash = new Sprite(new SpriteMaterial({
-            map: flashTexture(), color: new Color(...colours.hot).lerp(new Color(1, 1, 1), 0.5), transparent: true,
-            blending: AdditiveBlending, depthTest: false, depthWrite: false, opacity: 0
-        }));
-        this.flash.scale.set(FLASH_SIZE, FLASH_SIZE, 1);
-        this.flash.position.copy(this.tip);
-        this.flash.frustumCulled = false;
-        this.flashScene.add(this.flash);
+        // the flash at the tip, facing the camera, drawn last: the gate's colour, a white core in it (both additive)
+        this.flashes = ([[new Color(...colours.band), FLASH_SIZE], [new Color(1, 1, 1), FLASH_SIZE * FLASH_CORE]] as const).map(([color, size]) => {
+            const flash = new Sprite(new SpriteMaterial({
+                map: flashTexture(), color, transparent: true, blending: AdditiveBlending, depthTest: false, depthWrite: false, opacity: 0
+            }));
+            flash.scale.set(size, size, 1);
+            flash.position.copy(this.tip);
+            flash.frustumCulled = false;
+            this.flashScene.add(flash);
+            return flash;
+        });
     }
 
     /** Into the bloom's glow picture (the render target already set): the outer cone, and the inner cone's fire dimmed (CONE_INNER_GLOW). */
@@ -469,7 +473,7 @@ export class GateCone3D {
             this.bloom.renderGlow(renderer, () => this.drawGlow(renderer, camera));
         }
         if (flash > 0.001) {
-            this.flash.material.opacity = flash;
+            for (const sprite of this.flashes) sprite.material.opacity = flash;
             renderer.render(this.flashScene, camera);
         }
         renderer.autoClear = autoClear;
@@ -489,6 +493,6 @@ export class GateCone3D {
         this.across?.dispose();
         this.blurAcross.dispose();
         this.blurDown.dispose();
-        this.flash.material.dispose();
+        for (const sprite of this.flashes) sprite.material.dispose();
     }
 }
