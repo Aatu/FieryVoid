@@ -69,7 +69,7 @@ export const FLASH_FADE_MS = 180;
  */
 export const BALL_SIZE = 90;
 /** The ball sits this far (game units) out from the cone's tip, away from its mouth. */
-export const BALL_OFFSET = 50;
+export const BALL_OFFSET = 20;
 export const BALL_FADE_IN_MS = 150;
 export const BALL_FADE_OUT_MS = 400;
 
