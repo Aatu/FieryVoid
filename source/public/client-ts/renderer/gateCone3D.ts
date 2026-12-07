@@ -14,6 +14,7 @@ import {
     BackSide, CircleGeometry, FrontSide, CylinderGeometry, MeshBasicMaterial, LinearFilter, Mesh, NoBlending, OrthographicCamera, PerspectiveCamera, PlaneGeometry, RepeatWrapping,
     Scene, ShaderMaterial, Vector3, WebGLRenderTarget, type WebGLRenderer
 } from 'three';
+import { ModelBloom, type BloomSettings } from './modelBloom';
 import { FIRE_DEFINES, FIRE_GLSL, fireUniforms, GATE_FRAME_MS } from './gate3D';
 
 /** The cone test gate: shown in every game (false: none). */
@@ -44,6 +45,8 @@ export const CONE_WHITE = 0.22;
 export const CONE_OUTER = 1.08;
 /** The outer cone comes to a point: it reaches this far (game units) past the inner one's tip, so it still holds it. */
 export const CONE_OUTER_POINT = CONE_TIP * CONE_LENGTH / (CONE_MOUTH - CONE_TIP);
+/** The outer cone's own bloom: strong (strength) and tight (radius 0 tight .. 1 wide); threshold: dimmer glow left out. */
+export const CONE_BLOOM: BloomSettings = { strength: 1.5, radius: 0.05, threshold: 0 };
 /** The wall picture's size (pixels): round the cone x tip to mouth. */
 export const CONE_PICTURE_W = 512;
 export const CONE_PICTURE_H = 256;
@@ -127,8 +130,10 @@ export class GateCone3D {
     /** The outer cone (pointed): its fire and its white end. */
     private readonly outerFire: ShaderMaterial;
     private readonly outerWhite: ShaderMaterial;
-    /** The outer cone's meshes: the only ones drawn into the bloom's glow picture (renderGlow). */
+    /** The outer cone's meshes: the only ones drawn into its bloom's glow picture (drawGlow). */
     private readonly outerMeshes: Mesh[] = [];
+    /** The outer cone's bloom (modelBloom.ts), with its own settings. */
+    private readonly bloom = new ModelBloom(CONE_BLOOM);
 
     constructor() {
         this.picture.texture.wrapS = RepeatWrapping;
@@ -203,9 +208,8 @@ export class GateCone3D {
         this.scene.add(this.cone);
     }
 
-    /** Into the 3D view's bloom (modelBloom.ts, its glow picture the render target): the outer cone only. */
-    renderGlow(renderer: WebGLRenderer, camera: OrthographicCamera | PerspectiveCamera): void {
-        if (!this.shown(camera)) return;
+    /** The outer cone alone, into the bloom's glow picture (the render target already set). */
+    private drawGlow(renderer: WebGLRenderer, camera: OrthographicCamera | PerspectiveCamera): void {
         const hidden = this.cone.children.filter((child) => child.visible && !this.outerMeshes.includes(child as Mesh));
         for (const child of hidden) child.visible = false;
         renderer.render(this.scene, camera);
@@ -237,6 +241,8 @@ export class GateCone3D {
         }
         renderer.clearDepth();
         renderer.render(this.scene, camera);
+        // the outer cone's own bloom over it: a tight, strong glow (CONE_BLOOM)
+        this.bloom.renderGlow(renderer, () => this.drawGlow(renderer, camera));
         renderer.autoClear = autoClear;
     }
 
@@ -248,6 +254,7 @@ export class GateCone3D {
         this.blackMaterial.dispose();
         this.outerFire.dispose();
         this.outerWhite.dispose();
+        this.bloom.dispose();
         this.picture.dispose();
     }
 }

@@ -8,8 +8,10 @@
 // 2. three's UnrealBloomPass blurs that picture at several sizes; its blurred result (without the
 //    sharp picture, which the frame already has) is
 // 3. added over the frame (the canvas is see-through over the stars: the glow's brightness is its alpha).
-// Nothing is drawn while no emissive model is in view and nothing extra glows (render's extraGlow: the
-// test cone gate draws its outer cone into the glow picture, gateCone3D.ts).
+// Nothing is drawn while no emissive model is in view.
+//
+// renderGlow: the same bloom for something else's glow, drawn by its caller into the glow picture (the
+// test cone gate's outer cone, gateCone3D.ts, with its own settings).
 
 import {
     Color, CustomBlending, HalfFloatType, Mesh, MeshBasicMaterial, OneFactor, ShaderMaterial, Vector2,
@@ -21,7 +23,8 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { CAVITY_LAYER } from './modelCavity';
 
 /** The glow's look, tweakable: strength (brightness), radius (0 tight .. 1 wide), threshold (dimmer glow is left out). */
-export const bloomSettings = { strength: 0.1, radius: 0.1, threshold: 0 };
+export interface BloomSettings { strength: number; radius: number; threshold: number }
+export const bloomSettings: BloomSettings = { strength: 0.1, radius: 0.1, threshold: 0 };
 /** The glow is worked out at this share of the frame's size. */
 export const BLOOM_RESOLUTION = 0.5;
 
@@ -84,9 +87,6 @@ export function swapToGlow(scene: Object3D): { restore: () => void; glowing: boo
     return { restore: () => { for (const [mesh, material] of swapped) mesh.material = material; }, glowing };
 }
 
-/** Draws more glow into the glow picture (the render target already set; not to clear it). */
-export type ExtraGlow = (renderer: WebGLRenderer, camera: PerspectiveCamera) => void;
-
 /** The bloom: owns its off-screen pictures; draws the glow over each 3D frame just rendered. */
 export class ModelBloom {
     private target: WebGLRenderTarget | null = null;
@@ -103,6 +103,9 @@ export class ModelBloom {
         transparent: true,
     }));
 
+    /** settings: the glow's look (read every frame). */
+    constructor(private readonly settings: BloomSettings = bloomSettings) {}
+
     dispose(): void {
         this.target?.dispose();
         this.target = null;
@@ -112,26 +115,13 @@ export class ModelBloom {
     }
 
     /** Call just after the 3D frame is rendered to the screen. */
-    render(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, extraGlow?: ExtraGlow): void {
+    render(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera): void {
         const { restore, glowing } = swapToGlow(scene);
-        if (!glowing && !extraGlow) {
+        if (!glowing) {
             restore();
             return;
         }
-        renderer.getDrawingBufferSize(size);
-        const width = Math.max(1, Math.round(size.x * BLOOM_RESOLUTION));
-        const height = Math.max(1, Math.round(size.y * BLOOM_RESOLUTION));
-        if (!this.target) {
-            this.target = new WebGLRenderTarget(width, height, { type: HalfFloatType });
-            this.pass = new UnrealBloomPass(new Vector2(width, height), bloomSettings.strength, bloomSettings.radius, bloomSettings.threshold);
-        } else if (this.target.width !== width || this.target.height !== height) {
-            this.target.setSize(width, height);
-            this.pass!.setSize(width, height);
-        }
-        const pass = this.pass!;
-        pass.strength = bloomSettings.strength;
-        pass.radius = bloomSettings.radius;
-        pass.threshold = bloomSettings.threshold;
+        this.prepare(renderer);
 
         // what the pass changes, put back afterwards
         const mask = camera.layers.mask;
@@ -155,15 +145,47 @@ export class ModelBloom {
             scene.environment = environment;
             renderer.shadowMap.autoUpdate = shadows;
         }
-        // more glow, drawn over the models' (with the camera's own layers again)
-        if (extraGlow) {
-            renderer.autoClear = false;
-            extraGlow(renderer, camera);
-            renderer.autoClear = autoClear;
-        }
+        this.finish(renderer, previousTarget, autoClear, clearColor, clearAlpha);
+    }
 
+    /** The bloom of what draw() draws into the glow picture (cleared to black, the render target already set), over the frame. */
+    renderGlow(renderer: WebGLRenderer, draw: () => void): void {
+        this.prepare(renderer);
+        const autoClear = renderer.autoClear;
+        const clearAlpha = renderer.getClearAlpha();
+        const clearColor = renderer.getClearColor(this.clearColor);
+        const previousTarget = renderer.getRenderTarget();
+        renderer.setClearColor(0x000000, 1);
+        renderer.setRenderTarget(this.target);
+        renderer.clear();
+        renderer.autoClear = false;
+        draw();
+        this.finish(renderer, previousTarget, autoClear, clearColor, clearAlpha);
+    }
+
+    /** The glow picture and the blur, sized to the frame, the settings applied. */
+    private prepare(renderer: WebGLRenderer): void {
+        renderer.getDrawingBufferSize(size);
+        const width = Math.max(1, Math.round(size.x * BLOOM_RESOLUTION));
+        const height = Math.max(1, Math.round(size.y * BLOOM_RESOLUTION));
+        if (!this.target) {
+            this.target = new WebGLRenderTarget(width, height, { type: HalfFloatType });
+            this.pass = new UnrealBloomPass(new Vector2(width, height), this.settings.strength, this.settings.radius, this.settings.threshold);
+        } else if (this.target.width !== width || this.target.height !== height) {
+            this.target.setSize(width, height);
+            this.pass!.setSize(width, height);
+        }
+        const pass = this.pass!;
+        pass.strength = this.settings.strength;
+        pass.radius = this.settings.radius;
+        pass.threshold = this.settings.threshold;
+    }
+
+    /** Blurs the glow picture and adds it over the frame; puts the renderer back. */
+    private finish(renderer: WebGLRenderer, previousTarget: WebGLRenderTarget | null, autoClear: boolean, clearColor: Color, clearAlpha: number): void {
+        const pass = this.pass!;
         // blurred into its own pictures; its last blend (back onto ours) is not used
-        pass.render(renderer, this.target, this.target, 0, false);
+        pass.render(renderer, this.target!, this.target!, 0, false);
         (this.composite.material as ShaderMaterial).uniforms.tBloom!.value = pass.renderTargetsHorizontal[0]!.texture;
         renderer.setRenderTarget(previousTarget);
         renderer.autoClear = false;
