@@ -293,7 +293,10 @@ export function createLaserEffect(Animation: AnimationConstructor) {
                 else if (cap.position.z !== 201) cap.position.z = 201; // back from a 3D start
                 cap.material.opacity = cap.userData.baseOpacity * (opacity as number);
             });
+            // 3D: a miss has no glow where it ends (far off, it hit nothing)
+            const endGlow = !(missAims.has(this) && startAndEnd.end.z !== undefined);
             this.endCaps.forEach(cap => {
+                cap.visible = endGlow;
                 cap.position.x = startAndEnd.end.x;
                 cap.position.y = startAndEnd.end.y;
                 if (startAndEnd.end.z !== undefined) cap.position.z = startAndEnd.end.z;
