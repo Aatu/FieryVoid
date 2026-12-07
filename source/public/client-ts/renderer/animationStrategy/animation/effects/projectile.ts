@@ -33,7 +33,7 @@ export const DEFAULT_PROJECTILE_SPEED = 1.6;
  * - size: the bolt against its weapon's size (300 x animationExplosionScale); the hit's explosion keeps that size.
  * (The comparison tests set speed and size to 1: the legacy bolt.)
  */
-export const boltScale = { speed: 0.5, simultaneousSpeed: 0.5, size: 0.5 };
+export const boltScale = { speed: 0.5, simultaneousSpeed: 1, size: 0.5 };
 
 /** A bolt's speed from its weapon's (or the default): by boltScale.speed, and slower again in the simultaneous replay. */
 export const boltSpeed = (speed: number | undefined): number =>
