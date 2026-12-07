@@ -16,6 +16,8 @@ import type { LineEnd } from '../../../sprite/LineSprite';
 import { Beam3D } from '../../../beam3D';
 import type { Object3D } from 'three';
 
+/** A miss's aim (where the target was) and the target's icon: in 3D its beam goes on at the target's height. */
+const missAims = new WeakMap<object, { aim: Point; targetIcon: unknown }>();
 /** 3D view: each laser's crossed-plane beam (placeBeam3D). */
 const beams = new WeakMap<object, Beam3D>();
 
@@ -105,6 +107,7 @@ export function createLaserEffect(Animation: AnimationConstructor) {
             if (!this.hit) {
                 const targetPos = this.target instanceof window.ShipIcon ? this.target.getPosition() : this.target;
                 this.target = mathlib.getPointBetween(this.weaponOrigin, targetPos, Math.random() * 0.1 + 2.5);
+                missAims.set(this, { aim: { x: targetPos.x, y: targetPos.y }, targetIcon: args.targetIcon });
             }
 
             this.scene = scene;
@@ -415,7 +418,18 @@ export function createLaserEffect(Animation: AnimationConstructor) {
         const impact = live && this.impact ? this.impact.point({ x: start.x, y: start.y, z: (start as LineEnd).z ?? 201 }) : null;
         if (impact) return { start, end: impact };
 
-        const end = { x: endPosition.x + offsetVelocity.x, y: endPosition.y + offsetVelocity.y };
+        const end: LineEnd = { x: endPosition.x + offsetVelocity.x, y: endPosition.y + offsetVelocity.y };
+
+        // 3D: a miss goes on past its aim at the target's height, as a bolt's does (bolt3DFlight missFlight):
+        // the beam rises or falls from the weapon to the target model's middle as it passes, and on along that line
+        const miss = missAims.get(this);
+        const aimAt = miss ? systemOrigin3D(miss.targetIcon, undefined) : null;
+        if (miss && aimAt) {
+            const startZ = (start as LineEnd).z ?? 201;
+            const toAim = Math.hypot(miss.aim.x - start.x, miss.aim.y - start.y);
+            const k = toAim > 0 ? Math.hypot(end.x - start.x, end.y - start.y) / toAim : 0;
+            end.z = startZ + (aimAt.z - startZ) * k;
+        }
 
         return { start, end };
     }
