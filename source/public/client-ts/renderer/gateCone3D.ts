@@ -25,7 +25,7 @@ export const CONE_TIP_Y = 0;
 export const CONE_LENGTH = 220;
 export const CONE_MOUTH = 135;
 export const CONE_TIP = 15;
-export const CONE_HEIGHT = 100;
+export const CONE_HEIGHT = 33;
 /** The cone's cross-section is an ellipse: its height (up from the board) this share of its width. */
 export const CONE_FLATTEN = 0.5;
 /** The cone tilts up toward its mouth by this much (radians): its bottom edge level with the board. */
