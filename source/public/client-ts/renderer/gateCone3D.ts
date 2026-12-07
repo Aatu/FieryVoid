@@ -20,7 +20,7 @@ export const GATE_CONE_TEST = true;
 export const CONE_TIP_X = 5 * Math.sqrt(3) * 50;
 export const CONE_TIP_Y = 0;
 /** The cone's length, its mouth's and its tip's radius (game units), and its axis' height above the board (world units). */
-export const CONE_LENGTH = 220;
+export const CONE_LENGTH = 110;
 export const CONE_MOUTH = 135;
 export const CONE_TIP = 15;
 export const CONE_HEIGHT = 33;
