@@ -1785,7 +1785,17 @@ export function createPhaseStrategy(): PhaseStrategyConstructor {
     };
 
     function getInterestingStuffInPosition(this: PhaseStrategy, payload: BoardPayload, turn: number): ShipIcon[] {
-        return this.shipIconContainer.getIconsInProximity(payload).filter(function (icon: ShipIcon) {
+        // 3D view: the mouse is on a ship's model (webglScene pickModel), that ship alone
+        if (payload.pickedShipId !== undefined) {
+            const picked = this.shipIconContainer.getById(payload.pickedShipId);
+            const icons = picked ? usableIcons([picked], turn) : [];
+            if (icons.length > 0) return icons;
+        }
+        return usableIcons(this.shipIconContainer.getIconsInProximity(payload), turn);
+    }
+
+    function usableIcons(found: ShipIcon[], turn: number): ShipIcon[] {
+        return found.filter(function (icon: ShipIcon) {
             let turnDestroyed = window.shipManager.getTurnDestroyed(icon.ship);
             if (turnDestroyed !== null && turnDestroyed < turn) return false;
             //Stage 7 (Hangar Ops): a flight queued for deployment-phase dock has

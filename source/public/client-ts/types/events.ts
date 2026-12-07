@@ -22,6 +22,7 @@ export interface BoardPayload {
     shiftKey?: boolean;
     metaKey?: boolean;
     dock?: ShipCardDock; // SelectFromShips.rowPayload adds where the opened card docks
+    pickedShipId?: number; // 3D view: the ship whose model is under the mouse (webglScene pickModel); game and hex are its
 }
 
 /** SystemDataChanged: offlineAll / onlineAll send no system (onSystemDataChanged checks). */

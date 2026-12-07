@@ -28,7 +28,7 @@
 //   (a wing darkens the hull behind it) and ships shadow each other. One shadow map follows the
 //   camera and covers the view, so its detail keeps pace with the zoom; the board itself (unlit)
 //   takes no shadows.
-import { AmbientLight, Box3, type Color, DirectionalLight, Group, MathUtils, Object3D, PCFShadowMap, PMREMGenerator, Quaternion, Raycaster, Vector3 } from 'three';
+import { AmbientLight, Box3, type Color, DirectionalLight, Group, MathUtils, Object3D, PCFShadowMap, PMREMGenerator, Quaternion, Raycaster, Vector2, Vector3 } from 'three';
 import type { Material, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { MODEL_LAYER } from './drawOrder';
 import { sampleBackgroundTint } from './backgroundTint';
@@ -277,6 +277,16 @@ export function firstHullHit(model: Object3D, from: Vector3, aim: Vector3): Vect
 
 /** Each ship's model holder, kept on the icon so a rebuilt icon starts without one. */
 const holders = new WeakMap<object, Group>();
+/** How far (game units) each stacked ship is raised above its own height (stack()). */
+const lifts = new WeakMap<object, number>();
+
+/** The space between two ships stacked in one hex (game units). */
+export const STACK_GAP = 4;
+/** How quickly a ship eases to its place in a stack: ms to get about two thirds of the way. */
+export const STACK_EASE_MS = 150;
+
+/** One ship (or flight) in a hex's stack: its models, its own height and its models' half thickness and length. */
+interface StackMember { icon: ModelledIcon; holders: Group[]; height: number; half: number; length: number }
 
 export class ShipModels3D {
     private readonly models = new Map<string, Promise<Object3D | null>>();
@@ -292,6 +302,11 @@ export class ShipModels3D {
     private bloom: ModelBloom | null = null;
     /** The map picture's colour for the rim light; null until sampled, or if it is too dark. */
     private backgroundTint: number | null = null;
+    /** The board's hex of an icon (as a key); without it, ships do not stack (stack()). */
+    hexOf: ((icon: ModelledIcon) => string) | null = null;
+    /** The models drawn at the last sync, in 3D (pick()). */
+    private drawn: Group[] = [];
+    private lastStackTime: number | null = null;
 
     /**
      * onLoaded: called when a model has arrived (the board should repaint).
@@ -316,19 +331,98 @@ export class ShipModels3D {
             this.catalogAsked = true;
             void this.catalog.load().then(() => this.onLoaded());
         }
+        const stacked: StackMember[] = [];
+        this.drawn = [];
         for (const icon of icons) {
             const settings = this.catalog.settingsFor(icon.ship.phpclass) ?? null;
+            let member: StackMember | null = null;
             for (const hull of hullsOf(icon)) {
                 const holder = this.syncHull(icon, hull, settings, view3D, scene, boardZScale);
                 if (!holder || !view3D) continue;
                 const spin = settings?.spin ?? null;
                 const turning = applySpin(holder, spin, spin ? spinAngle(spin, time, icon.ship.id) : 0);
                 if (turning && spin!.rpm !== 0 && inView(icon.mesh, focus)) this.spinningInView = true;
+                if (!holder.visible || !icon.mesh.visible) continue;
+                holder.userData.icon = icon;
+                this.drawn.push(holder);
+                const iconScale = icon.mesh.scale.x || 1;
+                const box = holder.userData.modelBox as Box3;
+                const half = (box.max.z - box.min.z) / 2 * (holder.userData.fit as number) * settings!.scale * iconScale;
+                member ??= { icon, holders: [], height: settings!.height * iconScale, half: 0, length: 0 };
+                member.holders.push(holder);
+                member.half = Math.max(member.half, half);
+                member.length = Math.max(member.length, (holder.userData.fit as number) * settings!.scale * iconScale);
             }
+            if (member) stacked.push(member);
         }
+        if (view3D) this.stack(stacked, boardZScale, time);
         // after the loop: the first model to arrive is what adds the sun
         if (this.sun) this.aimSun(this.sun, boardZScale, focus);
         if (this.rim) this.aimRim(this.rim, boardZScale, focus);
+    }
+
+    /**
+     * Ships sharing a hex (hexOf) stand one above the other, so their models do not run into each
+     * other: the biggest lowest, each next one at least its own height and clear of the one below
+     * (STACK_GAP between them). A ship that joins or leaves a stack eases to its new height
+     * (STACK_EASE_MS), the board kept drawing meanwhile.
+     */
+    private stack(members: StackMember[], boardZScale: number, time: number): void {
+        const hexOf = this.hexOf;
+        const targets = new Map<StackMember, number>();
+        if (hexOf) {
+            const byHex = new Map<string, StackMember[]>();
+            for (const member of members) {
+                const key = hexOf(member.icon);
+                const group = byHex.get(key);
+                if (group) group.push(member); else byHex.set(key, [member]);
+            }
+            for (const group of byHex.values()) {
+                if (group.length < 2) continue;
+                group.sort((a, b) => b.length - a.length || (a.icon.ship.id ?? 0) - (b.icon.ship.id ?? 0));
+                let top = -Infinity;
+                for (const member of group) {
+                    const z = Math.max(member.height, top + STACK_GAP + member.half);
+                    targets.set(member, z - member.height);
+                    top = z + member.half;
+                }
+            }
+        }
+        const dt = this.lastStackTime === null ? Infinity : Math.max(0, time - this.lastStackTime);
+        this.lastStackTime = time;
+        const ease = 1 - Math.exp(-dt / STACK_EASE_MS);
+        let settling = false;
+        for (const member of members) {
+            const target = targets.get(member) ?? 0;
+            const was = lifts.get(member.icon);
+            let lift = was === undefined ? target : was + (target - was) * ease;
+            if (Math.abs(target - lift) < 0.05) lift = target; else settling = true;
+            if (lift === 0) lifts.delete(member.icon); else lifts.set(member.icon, lift);
+            for (const holder of member.holders) holder.position.z += lift / boardZScale;
+        }
+        if (settling) this.onLoaded(); // keep drawing until the stack has settled
+    }
+
+    /**
+     * The ship whose model is under a point of the 3D view (ndc: -1..1 across the canvas), nearest
+     * the camera first; null if none. As last drawn (sync).
+     */
+    pick(camera: PerspectiveCamera, ndc: { x: number; y: number }): ModelledIcon | null {
+        if (this.drawn.length === 0) return null;
+        raycaster.setFromCamera(new Vector2(ndc.x, ndc.y), camera);
+        raycaster.near = 0;
+        raycaster.far = Infinity;
+        for (const hit of raycaster.intersectObjects(this.drawn, true)) {
+            let object: Object3D | null = hit.object;
+            let visible = true;
+            let icon: ModelledIcon | undefined;
+            for (; object; object = object.parent) {
+                if (!object.visible) { visible = false; break; }
+                icon ??= object.userData.icon as ModelledIcon | undefined;
+            }
+            if (visible && icon) return icon;
+        }
+        return null;
     }
 
     /** One model (a ship's, or one fighter's of a flight) brought in line with the view. */

@@ -10,6 +10,7 @@ import { ROTATE_KEYS, TOUCH_TILT_PER_PIXEL, ZOOM_MAX, ZOOM_MIN, dragTurn, wheelZ
 import { ShipModels3D, shadowRadius, type ModelledIcon } from './shipModels3D';
 import { legacyPrototype } from '../legacyCompat';
 import type { Point } from '../types/geometry';
+import type { ShipIcon } from './icon/ShipIcon';
 import type { GameData } from '../types/gamedata';
 import type { BoardPayload } from '../types/events';
 import type { OrthographicCamera, Scene, Vector3, WebGLRenderer } from 'three';
@@ -384,7 +385,14 @@ export class webglScene {
     setView3D(on: boolean): void {
         if (!this.initialized || Boolean(this.view3D) === on) return;
         if (on && !this.rig3D) this.rig3D = new CameraRig3D(this.width, this.height);
-        if (on && !this.shipModels) this.shipModels = new ShipModels3D(() => this.requestRender(), this.renderer);
+        if (on && !this.shipModels) {
+            this.shipModels = new ShipModels3D(() => this.requestRender(), this.renderer);
+            // ships sharing a hex stack (ShipModels3D.stack)
+            this.shipModels.hexOf = (icon) => {
+                const hex = this.coordinateConverter.fromGameToHex((icon as unknown as ShipIcon).getPosition());
+                return hex.q + ',' + hex.r;
+            };
+        }
         this.view3D = on;
         if (this.rig3D) {
             this.rig3D.setTarget(this.camera.position);
@@ -626,7 +634,7 @@ export class webglScene {
         const gamePos = this.coordinateConverter.fromViewPortToGame(pos);
         const hexPos = this.coordinateConverter.fromGameToHex(gamePos);
 
-        this.phaseDirector.relayEvent('MouseMoveEvent', getPositionObject(pos, gamePos, hexPos));
+        this.phaseDirector.relayEvent('MouseMoveEvent', pickModel.call(this, pos, getPositionObject(pos, gamePos, hexPos)));
     }
 
     drag(event: BoardInputEvent): void {
@@ -665,7 +673,7 @@ export class webglScene {
         const pos = getMousePositionInObservedElement.call(this, event);
         const gamePos = this.coordinateConverter.fromViewPortToGame(pos);
         const hexPos = this.coordinateConverter.fromGameToHex(gamePos, true);
-        const payload = getPositionObject.call(this, pos, gamePos, hexPos);
+        const payload = pickModel.call(this, pos, getPositionObject.call(this, pos, gamePos, hexPos));
         payload.button = event.button;
         payload.ctrlKey = !!(modifierOverride && modifierOverride.ctrlKey) || !!event.ctrlKey;
         payload.altKey = !!(modifierOverride && modifierOverride.altKey) || !!event.altKey;
@@ -832,6 +840,23 @@ function getMousePositionInObservedElement(this: webglScene, event: BoardInputEv
 function touchFingers(event: BoardTouchEvent): FingerPair {
     const t = event.originalEvent.touches;
     return [{ x: (t[0] as Touch).pageX, y: (t[0] as Touch).pageY }, { x: (t[1] as Touch).pageX, y: (t[1] as Touch).pageY }];
+}
+
+/**
+ * 3D view: a ship model under the mouse is what the mouse is on, as if it were alone in its hex (a model
+ * stands above the board, over some other hex): the payload's game point and hex become the ship's,
+ * and pickedShipId names it (PhaseStrategy getInterestingStuffInPosition). Elsewhere, as it was.
+ */
+function pickModel<T extends PositionObject>(this: webglScene, pos: Point, payload: T): T {
+    if (!this.view3D || !this.rig3D || !this.shipModels) return payload;
+    const icon = this.shipModels.pick(this.rig3D.camera, { x: pos.x / this.width * 2 - 1, y: 1 - pos.y / this.height * 2 });
+    const id = icon?.ship.id;
+    if (!icon || id === undefined) return payload;
+    const game = (icon as unknown as ShipIcon).getPosition();
+    payload.game = { x: game.x, y: game.y };
+    payload.hex = this.coordinateConverter.fromGameToHex(payload.game);
+    payload.pickedShipId = id;
+    return payload;
 }
 
 function getPositionObject(view: Point, game: Point, hex?: Offset): PositionObject {
