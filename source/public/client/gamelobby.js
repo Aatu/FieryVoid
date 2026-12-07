@@ -4066,8 +4066,10 @@ window.gamedata = {
 					if (gamedata.selectedSlot == null) gamedata.selectedSlot = slot.slot;
 					$(".leaveslot, .leaveslot-label", slotElement).show();
 				} else $(".leaveslot, .leaveslot-label", slotElement).hide();
+				slotElement.toggleClass("lb-slot--own", player.id == gamedata.thisplayer); //room for the corner Leave mark
 			} else {
 				$(".leaveslot, .leaveslot-label", slotElement).hide();
+				slotElement.removeClass("lb-slot--own");
 
 				slotElement.attr("data-playerid", "");
 				slotElement.removeClass("taken lb-slot--cpu");
