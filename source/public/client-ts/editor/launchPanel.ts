@@ -13,7 +13,7 @@ import { Object3D } from 'three';
 import { HangarLaunch, type LaunchFlightIcon, type LaunchPlan } from '../renderer/hangarLaunch3D';
 import type { ModelledIcon } from '../renderer/shipModels3D';
 import { DEFAULT_ENTRY, DEFAULT_LAUNCH, LAUNCH_KEYS, LAUNCH_LIMITS, type LaunchSettings, type ShipModelCatalog } from '../renderer/shipModelCatalog';
-import type { EditorShip, ShipEditorView } from './shipEditor';
+import type { EditorShip, EditorSystem, ShipEditorView } from './shipEditor';
 
 /** The game's flight formation: each fighter's place by its location, [direction (degrees), distance]
  *  - as shipManager.getFighterPosition (ships.ts), which the editor's page does not load. */
@@ -31,7 +31,7 @@ export function formationPoint(location: number): { x: number; y: number } {
 export const MAX_TEST_FIGHTERS = FORMATION.length;
 export const DEFAULT_TEST_FIGHTERS = 6;
 
-type SystemLike = { id: number; name?: string; displayName?: string };
+type SystemLike = EditorSystem;
 
 /** A ship's hangars (its systems named "hangar"), by id. */
 export function hangarsOf(ship: EditorShip | null): SystemLike[] {
@@ -40,7 +40,16 @@ export function hangarsOf(ship: EditorShip | null): SystemLike[] {
     return (Array.isArray(systems) ? systems : Object.values(systems)).filter((s) => s?.name === 'hangar');
 }
 
-/** The settings that differ from `base`, to keep in the file. */
+/**
+ * The directions a hangar launches in (0..5, hex sides clockwise from the ship's facing, as the game's
+ * Hangar::$direction): its list to pick from if it has one (a bay opening to several sides), else its one.
+ */
+export function launchDirections(hangar: EditorSystem | undefined): number[] {
+    if (!hangar) return [0];
+    return hangar.directions?.length ? [...hangar.directions] : [hangar.direction ?? 0];
+}
+
+/** The settings that differ from `b, to keep in the file. */
 export function launchDiff(settings: LaunchSettings, base: LaunchSettings): Partial<LaunchSettings> {
     const out: Partial<LaunchSettings> = {};
     for (const key of LAUNCH_KEYS) if (settings[key] !== base[key]) out[key] = settings[key];
@@ -139,7 +148,18 @@ export function editLaunch(options: {
         const positioned = hangars.find((h) => ship && catalog.systemPosition(ship.phpclass, h.id) !== null);
         if (positioned) hangarSelect.value = String(positioned.id);
         if (!hangars.length) hangarSelect.append(new Option('No hangar', ''));
+        fillDirections();
     };
+
+    /** The picked hangar's launch direction(s): a choice only when it has several. */
+    const fillDirections = () => {
+        const hangar = hangarsOf(ship).find((h) => String(h.id) === hangarSelect.value);
+        const directions = launchDirections(hangar);
+        directionSelect.textContent = '';
+        for (const d of directions) directionSelect.append(new Option(d === 0 ? 'Ahead' : `${d * 60}° (side ${d})`, String(d)));
+        directionSelect.disabled = directions.length < 2;
+    };
+    hangarSelect.addEventListener('change', fillDirections);
 
     /** The inputs into the catalog; a value half typed or out of range waits. */
     const change = () => {
@@ -227,7 +247,7 @@ export function editLaunch(options: {
             carrierIcon: carrierIcon as never, // only its model is read (no riding along here)
             hangarId,
             at: { x: 0, y: 0 },
-            facing: -Number(directionSelect.value),
+            facing: -Number(directionSelect.value) * 60, // as the game's -hexFacingToAngle
             carrierFacing: 0,
             settings: () => catalog.launchSettings(shown.phpclass),
             canFly: () => true,

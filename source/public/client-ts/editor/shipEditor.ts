@@ -48,6 +48,9 @@ const GRID_OPACITY = 0.12;
 /** The sky's twinkle: at most this long between frames. */
 const SKY_FRAME_MS = 33;
 
+/** What the editor reads of a ship's system: a hangar's launch direction(s) too (0..5, hex sides from the ship's facing). */
+export interface EditorSystem { id: number; name?: string; displayName?: string; direction?: number; directions?: number[] }
+
 /** What the editor reads of a ship from the lobby's ship data. */
 export interface EditorShip {
     phpclass: string;
@@ -59,7 +62,7 @@ export interface EditorShip {
     /** A fighter flight. */
     flight?: boolean;
     /** Its systems, by id (the launch panel reads the hangars). */
-    systems?: Record<string, { id: number; name?: string; displayName?: string }> | { id: number; name?: string; displayName?: string }[];
+    systems?: Record<string, EditorSystem> | EditorSystem[];
 }
 
 export interface FactionGroup {

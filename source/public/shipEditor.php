@@ -157,10 +157,7 @@ $canSave = ShipEditorSaving::canSave();
         <label class="se-field">Hangar <select id="seLaunchHangar"></select></label>
         <div class="se-launch-grid">
             <label>Fighters <input id="seLaunchCount" type="number" min="1" max="12" step="1"></label>
-            <label>Direction <select id="seLaunchDirection">
-                <option value="0">Ahead</option><option value="60">60&deg;</option><option value="120">120&deg;</option>
-                <option value="180">Back</option><option value="240">240&deg;</option><option value="300">300&deg;</option>
-            </select></label>
+            <label id="seLaunchDirectionRow">Direction <select id="seLaunchDirection"></select></label>
         </div>
         <button type="button" id="seLaunchTest" class="se-save">Test animation</button>
         <div class="se-launch-grid">
