@@ -123,14 +123,40 @@ window.ShipTooltip = function () {
         if (scale === appliedScale) return;
         appliedScale = scale;
         document.documentElement.style.setProperty('--tt-scale', String(scale));
+        //The open cards' ORDERS tabs hang from a head rule that moved (alignSide). Not on the very
+        //first call, from the first card's constructor: there is no card on the page yet.
+        jQuery('.shipNameContainer.fv-shipcard').each(function () { alignSide(this); });
+    }
+
+    /* Where the ORDERS panel hangs (user 2026-12-07: "does not move with the resized tooltips").
+       Its top border sits ON the rule under the card's head band - the card's top border + the head
+       band, less that rule. 33px at full size (2 + 32 - 1), and plain CSS kept it 33px x the zoom -
+       but the browser SNAPS a zoomed border to whole device pixels (2px x 0.9 = 1.8 draws as 1px),
+       so at 90% the tab dropped a pixel below the rule and showed as a step. MEASURED here instead,
+       into --tt-side-drop (shipTooltip.css; 33px stands until this runs). The computed border widths
+       come back already snapped, in the zoomed element's own px; the rects are screen px. From the
+       head's HEIGHT, not its position, so a card scrolled down measures the same. Runs from show(),
+       afterResize() and applyScale() - every time the zoom or the card's size can change. */
+    function alignSide(node) {
+        var side = jQuery(node).children('.fv-shipcard__side')[0];
+        var card = jQuery(node).children('.fv-shipcard__card')[0];
+        var head = card ? jQuery(card).children('.fv-shipcard__head')[0] : null;
+        if (!side || !head || !window.getComputedStyle) return;
+        var height = head.getBoundingClientRect().height;
+        if (!height) return; //not laid out (yet)
+        var zoom = parseFloat(window.getComputedStyle(card).zoom);
+        if (!(zoom > 0)) zoom = 1;
+        var drop = (parseFloat(window.getComputedStyle(card).borderTopWidth) || 0) + height / zoom
+            - (parseFloat(window.getComputedStyle(head).borderBottomWidth) || 0);
+        side.style.setProperty('--tt-side-drop', drop.toFixed(3) + 'px');
     }
 
     /* Round 12 (user, 2026-11-16): what is folded away - the ORDERS panel beside the card (`side`),
        the Movement section (`move`), your own unit's EW section (`ew`) and - round 13 - its Fire
        orders (`fire`). Every phase STARTS from its defaults: the panel IN (round 13, user 2026-11-16:
-       folded to its tab in every phase; it was out), Movement folded in the Firing phase only (it is
-       the least used there, and TARGETING is the part that grows), EW and Fire orders open. What the
-       player then opens or closes
+       folded to its tab in every phase; it was out), Movement, EW and Fire orders open (user
+       2026-12-07: Movement no longer starts folded in the Firing phase - players resize the card
+       themselves now). What the player then opens or closes
        stays that way on every card for the rest of the phase - a card is rebuilt on every EW click
        and retarget, and the next unit clicked should not undo the choice - and a new phase (or
        turn) starts from its defaults again. Never stored past the page. */
@@ -140,7 +166,7 @@ window.ShipTooltip = function () {
         var phase = window.gamedata ? gamedata.gamephase : null;
         var key = (window.gamedata ? gamedata.turn : '') + ':' + phase;
         if (!foldState || foldState.key !== key) {
-            foldState = { key: key, side: true, move: phase == 3, ew: false, fire: false };
+            foldState = { key: key, side: true, move: false, ew: false, fire: false };
         }
         return foldState;
     }
@@ -236,6 +262,7 @@ window.ShipTooltip = function () {
         this.element.appendTo('body');
         reveal.call(this);
         alignEwRows.call(this);
+        alignSide(this.element[0]);
         this.place();
     };
 
@@ -1456,7 +1483,7 @@ window.ShipTooltip = function () {
                         title: 'Initiative modifier ' + ini.mod + (critHit.ini ? ' - includes critical effects' : '') });
             }                      
             //No heading (round 6, user 2026-11-12) - the rows say what they are. Round 12 (user,
-            //2026-11-16): the section FOLDS (folded by default in the Firing phase), and a folded
+            //2026-11-16): the section FOLDS (open by default in every phase since 2026-12-07), and a folded
             //section needs something to say what it is and to open it again - so the heading is
             //back, as the fold button, as on Electronic warfare and Fire orders.
             model.sections.push({ key: 'move', title: 'Movement', fold: 'move', spec: spec });
@@ -1647,6 +1674,7 @@ window.ShipTooltip = function () {
        docked card re-derives its place, any other only moves if it now hangs off an edge. */
     function afterResize() {
         alignEwRows.call(this);
+        alignSide(this.element[0]);
         if (this.dock) this.place(); else this.keepInView();
     }
 
@@ -1755,19 +1783,16 @@ window.ShipTooltip = function () {
     }
 
     function renderFire(body, model) {
-        if (model.fire) {
-            //Folds (round 13, user 2026-11-16), open by default - folds().fire.
+        //Folds (round 13, user 2026-11-16), open by default - folds().fire. User 2026-12-07: no
+        //section at all while there are no orders (like an empty EW section), never a 'None yet' line.
+        if (model.fire && model.fire.targets.length) {
             var fire = sectionElement('fire', 'Fire orders', 'fire');
-            if (!model.fire.targets.length) {
-                fire.append(jQuery('<div class="fv-shipcard__none"></div>').text('None yet'));
-            } else {
-                model.fire.targets.forEach(function (target) {
-                    var line = jQuery('<div class="fv-shipcard__order"></div>');
-                    line.append(jQuery('<span class="fv-shipcard__ordername"></span>').text(target.name).css('color', target.color || ''));
-                    line.append(jQuery('<b></b>').text('×' + target.count));
-                    fire.append(line);
-                });
-            }
+            model.fire.targets.forEach(function (target) {
+                var line = jQuery('<div class="fv-shipcard__order"></div>');
+                line.append(jQuery('<span class="fv-shipcard__ordername"></span>').text(target.name).css('color', target.color || ''));
+                line.append(jQuery('<b></b>').text('×' + target.count));
+                fire.append(line);
+            });
             body.append(fire);
         }
     }
