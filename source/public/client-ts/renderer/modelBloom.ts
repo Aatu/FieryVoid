@@ -23,7 +23,14 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { CAVITY_LAYER } from './modelCavity';
 
 /** The glow's look, tweakable: strength (brightness), radius (0 tight .. 1 wide), threshold (dimmer glow is left out). */
-export interface BloomSettings { strength: number; radius: number; threshold: number }
+export interface BloomSettings {
+    strength: number; radius: number; threshold: number;
+    /**
+     * How much each of the blur's five sizes adds, smallest first (three's own: 1, 0.8, 0.6, 0.4, 0.2). radius
+     * only shifts weight between them a little; for a really tight glow, give the big ones little or none.
+     */
+    levels?: readonly number[];
+}
 export const bloomSettings: BloomSettings = { strength: 0.1, radius: 0.1, threshold: 0 };
 /** The glow is worked out at this share of the frame's size. */
 export const BLOOM_RESOLUTION = 0.5;
@@ -179,6 +186,7 @@ export class ModelBloom {
         pass.strength = this.settings.strength;
         pass.radius = this.settings.radius;
         pass.threshold = this.settings.threshold;
+        if (this.settings.levels) pass.compositeMaterial.uniforms.bloomFactors!.value = [...this.settings.levels];
     }
 
     /** Blurs the glow picture and adds it over the frame; puts the renderer back. */

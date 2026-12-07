@@ -45,8 +45,8 @@ export const CONE_WHITE = 0.22;
 export const CONE_OUTER = 1.08;
 /** The outer cone comes to a point: it reaches this far (game units) past the inner one's tip, so it still holds it. */
 export const CONE_OUTER_POINT = CONE_TIP * CONE_LENGTH / (CONE_MOUTH - CONE_TIP);
-/** The outer cone's own bloom: strong (strength) and tight (radius 0 tight .. 1 wide); threshold: dimmer glow left out. */
-export const CONE_BLOOM: BloomSettings = { strength: 1.5, radius: 0.05, threshold: 0 };
+/** The outer cone's own bloom: strong (strength) and tight - its size set by levels (the blur sizes' weights, smallest first; see modelBloom.ts), radius 0. */
+export const CONE_BLOOM: BloomSettings = { strength: 1.5, radius: 0, threshold: 0, levels: [1.0, 0.35, 0.08, 0, 0] };
 /** The wall picture's size (pixels): round the cone x tip to mouth. */
 export const CONE_PICTURE_W = 512;
 export const CONE_PICTURE_H = 256;
