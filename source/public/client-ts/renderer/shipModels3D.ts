@@ -285,8 +285,8 @@ export const STACK_GAP = 4;
 /** How quickly a ship eases to its place in a stack: ms to get about two thirds of the way. */
 export const STACK_EASE_MS = 150;
 
-/** One ship (or flight) in a hex's stack: its models, its own height and its models' half thickness and length. */
-interface StackMember { icon: ModelledIcon; holders: Group[]; height: number; half: number; length: number }
+/** One ship (or flight) in a hex's stack: its models, its own height and its models' half thickness. */
+interface StackMember { icon: ModelledIcon; holders: Group[]; height: number; half: number }
 
 export class ShipModels3D {
     private readonly models = new Map<string, Promise<Object3D | null>>();
@@ -304,6 +304,8 @@ export class ShipModels3D {
     private backgroundTint: number | null = null;
     /** The board's hex of an icon (as a key); without it, ships do not stack (stack()). */
     hexOf: ((icon: ModelledIcon) => string) | null = null;
+    /** Which of two ships in a hex stands lower (negative: a): the one there first. Without it, by ship id. */
+    stackOrder: ((a: ModelledIcon, b: ModelledIcon) => number) | null = null;
     /** The models drawn at the last sync, in 3D (pick()). */
     private drawn: Group[] = [];
     private lastStackTime: number | null = null;
@@ -348,10 +350,9 @@ export class ShipModels3D {
                 const iconScale = icon.mesh.scale.x || 1;
                 const box = holder.userData.modelBox as Box3;
                 const half = (box.max.z - box.min.z) / 2 * (holder.userData.fit as number) * settings!.scale * iconScale;
-                member ??= { icon, holders: [], height: settings!.height * iconScale, half: 0, length: 0 };
+                member ??= { icon, holders: [], height: settings!.height * iconScale, half: 0 };
                 member.holders.push(holder);
                 member.half = Math.max(member.half, half);
-                member.length = Math.max(member.length, (holder.userData.fit as number) * settings!.scale * iconScale);
             }
             if (member) stacked.push(member);
         }
@@ -363,7 +364,7 @@ export class ShipModels3D {
 
     /**
      * Ships sharing a hex (hexOf) stand one above the other, so their models do not run into each
-     * other: the biggest lowest, each next one at least its own height and clear of the one below
+     * other: in the order they came into the hex (stackOrder) from the bottom, each next one at least its own height and clear of the one below
      * (STACK_GAP between them). A ship that joins or leaves a stack eases to its new height
      * (STACK_EASE_MS), the board kept drawing meanwhile.
      */
@@ -379,7 +380,8 @@ export class ShipModels3D {
             }
             for (const group of byHex.values()) {
                 if (group.length < 2) continue;
-                group.sort((a, b) => b.length - a.length || (a.icon.ship.id ?? 0) - (b.icon.ship.id ?? 0));
+                const order = this.stackOrder ?? ((a: ModelledIcon, b: ModelledIcon) => (a.ship.id ?? 0) - (b.ship.id ?? 0));
+                group.sort((a, b) => order(a.icon, b.icon));
                 let top = -Infinity;
                 for (const member of group) {
                     const z = Math.max(member.height, top + STACK_GAP + member.half);

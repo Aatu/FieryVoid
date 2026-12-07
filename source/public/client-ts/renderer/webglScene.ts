@@ -11,6 +11,7 @@ import { ShipModels3D, shadowRadius, type ModelledIcon } from './shipModels3D';
 import { legacyPrototype } from '../legacyCompat';
 import type { Point } from '../types/geometry';
 import type { ShipIcon } from './icon/ShipIcon';
+import type { Ship } from '../model/ship';
 import type { GameData } from '../types/gamedata';
 import type { BoardPayload } from '../types/events';
 import type { OrthographicCamera, Scene, Vector3, WebGLRenderer } from 'three';
@@ -392,6 +393,10 @@ export class webglScene {
                 const hex = this.coordinateConverter.fromGameToHex((icon as unknown as ShipIcon).getPosition());
                 return hex.q + ',' + hex.r;
             };
+            // lowest the ship that was in the hex first: lower initiative moves first (hasBetterInitive
+            // breaks ties by initiative bonus, then ship id)
+            this.shipModels.stackOrder = (a, b) =>
+                window.shipManager.hasBetterInitive(a.ship as Ship, b.ship as Ship) ? 1 : -1;
         }
         this.view3D = on;
         if (this.rig3D) {
