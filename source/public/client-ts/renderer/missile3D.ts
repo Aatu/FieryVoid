@@ -38,7 +38,7 @@ export const SMOKE_NOISE_LENGTH = 60;
 /** The weave: how far the missile strays from its line, as a share of the route's length, within these bounds (game units). */
 export const WEAVE_SHARE = 0.03;
 export const WEAVE_MIN = 2;
-export const WEAVE_MAX = 14;
+export const WEAVE_MAX = 6;
 /** About this many game units of route for each sway of the weave (at least one, at most four sways). */
 export const WEAVE_WAVELENGTH = 250;
 
@@ -155,7 +155,8 @@ varying float vSide;
 void main() {
     vec4 centre = modelMatrix * vec4(position, 1.0);
     vec3 direction = normalize(mat3(modelMatrix) * heading);
-    vec3 toCamera = normalize(cameraPosition - centre.xyz);
+    // an orthographic camera (the 2D view) looks along its own z everywhere, wherever it sits
+    vec3 toCamera = isOrthographic ? normalize(vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2])) : normalize(cameraPosition - centre.xyz);
     vec3 across = cross(direction, toCamera);
     across = length(across) < 1e-4 ? vec3(0.0, 0.0, 1.0) : normalize(across);
     float age = now - passed;
@@ -233,6 +234,15 @@ export class Missile3D {
     addTo(scene: Object3D): void {
         scene.add(this.root);
         this.head.addTo(scene);
+    }
+
+    /**
+     * Depth-tested against the models (the 3D view), or not (the 2D view: the board's invisible squares
+     * over the ships write depth above it, and the layer already draws it over the board).
+     */
+    setDepthTest(on: boolean): void {
+        this.smoke.material.depthTest = on;
+        for (const mesh of this.head.meshes) (mesh.material as { depthTest: boolean }).depthTest = on;
     }
 
     /** Hides it all (the 2D view). */

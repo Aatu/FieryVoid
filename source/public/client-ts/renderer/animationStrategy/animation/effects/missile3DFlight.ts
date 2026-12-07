@@ -144,6 +144,7 @@ export function renderMissile3D(effect: MissileFlight, total: number, page: Orig
         };
         state.missile = new Missile3D(start, end, weave, effect.time, effect.duration, headOf(effect), arc);
         state.missile.addTo(scene);
+        state.missile.setDepthTest(view3D);
         state.builtIn3D = view3D;
     }
     let nudge: Point3 | null = null;
