@@ -15,7 +15,9 @@ export const GATE_FRAME_MS = 50;
 /** The quad's radius (game units): room for the fire round the hole. */
 export const GATE_RADIUS = 120;
 /** The black centre's radius, as a share of the quad's. */
-export const GATE_HORIZON = 0.28;
+export const GATE_HORIZON = 0.07;
+/** The fire's own scale (the ring's width, the tongues' length), as a share of the quad's: apart from the centre's size. */
+export const FIRE_SCALE = 0.28;
 /** The ring's and the fire's colours (near the rim, and out where the fire dies), and the fire's brightness. */
 export const FIRE_HOT: [number, number, number] = [0.75, 0.9, 1.0];
 export const FIRE_COOL: [number, number, number] = [0.15, 0.45, 1.0];
@@ -44,6 +46,7 @@ void main() {
 const FRAGMENT = /* glsl */ `
 uniform float time;
 uniform float horizon;
+uniform float fireScale;
 uniform vec3 fireHot;
 uniform vec3 fireCool;
 uniform float fireBrightness;
@@ -69,10 +72,10 @@ void main() {
     // the black centre
     float inside = 1.0 - smoothstep(horizon * 0.96, horizon * 1.04, r);
     // the thin bright ring just outside it
-    vec3 colour = fireHot * exp(-pow((r - horizon * 1.08) / (horizon * 0.045), 2.0)) * 1.4;
+    vec3 colour = fireHot * exp(-pow((r - horizon * 1.08) / (fireScale * 0.045), 2.0)) * 1.4;
     // the rim's fire: ragged tongues of light licking outward, flickering out as they go. The noise is read
     // round a circle (cos, sin of the angle), so it has no seam where the angle wraps.
-    float outward = (r - horizon * 1.08) / horizon;            // outward from the rim, in centre radii
+    float outward = (r - horizon * 1.08) / fireScale;          // outward from the rim, in fire scales
     float angle = atan(p.y, p.x) + time * FLAME_TURN;
     vec2 around = vec2(cos(angle), sin(angle));
     float flame = fbm(vec3(around * FLAME_RAGGEDNESS, outward * 2.2 - time * FLAME_SPEED));
@@ -104,7 +107,7 @@ export class Gate3D {
             vertexShader: VERTEX,
             fragmentShader: FRAGMENT,
             uniforms: {
-                time: { value: 0 }, radius: { value: GATE_RADIUS }, horizon: { value: GATE_HORIZON },
+                time: { value: 0 }, radius: { value: GATE_RADIUS }, horizon: { value: GATE_HORIZON }, fireScale: { value: FIRE_SCALE },
                 fireHot: { value: FIRE_HOT }, fireCool: { value: FIRE_COOL }, fireBrightness: { value: FIRE_BRIGHTNESS }
             },
             defines: {
