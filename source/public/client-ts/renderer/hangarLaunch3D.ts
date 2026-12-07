@@ -49,7 +49,12 @@ export interface LaunchPlan {
     facing: number;
     /** The carrier's facing at the end of its move (same units): the flight keeps its facing off it while it rides along. */
     carrierFacing: number;
-    /** Whether the fighters fly out (3D models and a hangar position), or the flight just appears. */
+    /**
+     * Whether the fighters fly out (3D models and a hangar position), or the flight just appears: asked as it
+     * plays (the model list may not be in yet when the replay is built). animated: the same when the replay
+     * was built, which gives the step-by-step replay its time for the launch.
+     */
+    canFly: () => boolean;
     animated: boolean;
 }
 
@@ -116,7 +121,12 @@ export class HangarLaunch {
     }
 
     getDuration(): number {
-        return this.plan.animated && this.fighters > 0 ? LAUNCH_FLIGHT_MS + (this.fighters - 1) * LAUNCH_GAP_MS : 0;
+        return this.plan.animated ? this.flyMs() : 0;
+    }
+
+    /** How long the fighters take to fly out, the last starting LAUNCH_GAP_MS after the one before it. */
+    private flyMs(): number {
+        return this.fighters > 0 ? LAUNCH_FLIGHT_MS + (this.fighters - 1) * LAUNCH_GAP_MS : 0;
     }
 
     render(_now?: number, total?: number): void {
@@ -138,7 +148,7 @@ export class HangarLaunch {
         }
         const scene = pageModels();
         const models = scene?.shipModels;
-        if (!models || scene.view3D !== true || !this.plan.animated || elapsed >= this.getDuration()) {
+        if (!models || scene.view3D !== true || elapsed >= this.flyMs() || !this.plan.canFly()) {
             this.clear();
             return;
         }

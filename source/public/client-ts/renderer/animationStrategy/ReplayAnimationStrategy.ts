@@ -1267,9 +1267,11 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                     at: window.coordinateConverter.fromHexToGame(new window.hexagon.Offset(move.position)),
                     facing: facingOf(move),
                     carrierFacing: facingOf(carrierMove),
-                    animated: view3D && Boolean(shipModelCatalog.settingsFor(flight.phpclass))
-                        && Boolean(shipModelCatalog.settingsFor(carrier.phpclass)) && shipModelCatalog.systemPosition(carrier.phpclass, hangarId) !== null
+                    canFly: () => Boolean(shipModelCatalog.settingsFor(flight.phpclass))
+                        && Boolean(shipModelCatalog.settingsFor(carrier.phpclass)) && shipModelCatalog.systemPosition(carrier.phpclass, hangarId) !== null,
+                    animated: false
                 };
+                plan.animated = view3D && plan.canFly();
                 const launch = new HangarLaunch(at, plan, during ? during.end : null);
                 this.animations.push(launch as never);
                 at += launch.getDuration();
