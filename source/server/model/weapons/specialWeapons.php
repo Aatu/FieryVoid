@@ -8753,11 +8753,16 @@ class GromeTargetingArray extends Weapon{
 		public function setMaxDamage(){     $this->maxDamage = 0 ;      }
 
         public function stripForJson() {
-            $strippedSystem = parent::stripForJson();    
-            $strippedSystem->autoHit = $this->autoHit;                         
+            $strippedSystem = parent::stripForJson();
+            $strippedSystem->autoHit = $this->autoHit;
+            /* For the client's hit chance preview (weaponManager.getTargetingArrayBonus, the mirror of
+               TargetingArrayHandler::getHitBonus): an escort array also helps friendly ships within 5 hexes.
+               ShipCompactor drops escortArray from every static blueprint (a dead key there), so the live
+               payload is the only way it reaches the page - sent only when true; absent reads as false. */
+            if ($this->escortArray) $strippedSystem->escortArray = true;
             return $strippedSystem;
 		}
-		
+
 }//endof class GromeTargetingArray
 
 

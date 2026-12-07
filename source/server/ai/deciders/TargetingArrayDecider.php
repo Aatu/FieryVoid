@@ -7,7 +7,8 @@
  * TargetingArrayHandler::getHitBonus, asked in Weapon::calculateHitBase of every other shot this turn: a shot gets the output of each array
  * fired at ITS target - an array of the shooter's own ship, or an ESCORT array (escortArray) of a ship of its team within 5 hexes of it -
  * the best array its full output, the next one point less, and so on (sortByOutput), in d20 points: an array of output 2 is +10%. A
- * fighter's shot gets nothing. The page shows none of it (its hit chances never count an array).
+ * fighter's shot gets nothing. Since 2026-12-07 the page counts an array already ordered this turn in its hit chances
+ * (weaponManager.getTargetingArrayBonus) - this decider does not depend on that.
  *
  * THE USER'S RULING (2026-12-06, asked): "Fire at main target" - after the guns are planned, each array fires at the enemy where the guns
  * it helps are planned to do the most; the bonus is priced into nothing else (the guns' targets and floors are chosen without it). Until
@@ -172,7 +173,7 @@ class TargetingArrayDecider
        always hits (its calculateHitBase: 100), no damage. What it does is in the SHOOTER's getOEW (BaseShip - the 'BonusOEW' ability): a
        shot of the pod's OWN ship at the flight a pod of that ship has fired at this turn (the pod's first 'normal' order) takes as its OEW
        the larger of the pod's output (3) and the OEW + CCEW the ship holds there (CCEW within 10 hexes) - never both; several pods at one
-       flight, the best one. No other ship's shot gains, nor a flight's. The page shows none of it. Until 2026-12-06 a pod went into the
+       flight, the best one. No other ship's shot gains, nor a flight's. (The page previews it since 2026-12-07 - weaponManager.getAegisPodOEW.) Until 2026-12-06 a pod went into the
        greedy pick as a 1-damage token at 100% (AIView::damagePerHit counts an effect weapon so) - both pods, at any flight in reach,
        whether or not the ship's guns fired there or it held 3 OEW already (FireDecider leaves it out of the pick now).
        OEW is worth more than a d20 point a point: below 1 a shot has no lock (its range penalty doubled - Weapon::calculateHitBase,
