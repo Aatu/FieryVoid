@@ -245,7 +245,8 @@ export class StarField {
         if (!boardCanvas || !boardCanvas.parentElement) return this;
         let renderer: WebGLRenderer;
         try {
-            renderer = new WebGLRenderer({ alpha: true, antialias: false, premultipliedAlpha: true });
+            // preserveDrawingBuffer: the gate (gate3D.ts) reads this canvas between its draws
+            renderer = new WebGLRenderer({ alpha: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true });
         } catch {
             return this;
         }
