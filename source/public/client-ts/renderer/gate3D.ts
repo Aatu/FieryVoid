@@ -1,6 +1,5 @@
-// A black hole / dimension gate: space bent round a dark centre, a swirling halo of glowing gas just
-// outside it (an accretion disk's far side lensed up round the hole, Interstellar-like; the disk itself
-// is left out). A look-tuning prototype for the jump
+// A black hole / dimension gate: space bent round a dark centre, its rim on fire - ragged tongues of
+// light licking outward from it. A look-tuning prototype for the jump
 // point: every game shows one at the board's 0,0 (GATE_TEST).
 //
 // How it draws (webglScene.render, after the board): the part of the board's frame under the gate is
@@ -43,6 +42,12 @@ export const DISK_OUTER = 0.5;
 export const DISK_HOT: [number, number, number] = [0.75, 0.9, 1.0];
 export const DISK_COOL: [number, number, number] = [0.15, 0.45, 1.0];
 export const DISK_BRIGHTNESS = 1.1;
+/** The rim's fire: how ragged it is round the rim (more: more, thinner tongues), and how fast it rushes outward. */
+export const FLAME_RAGGEDNESS = 3.5;
+export const FLAME_SPEED = 0.9;
+/** How quickly the fire dies away outward, between the tongues and along them (bigger: shorter). */
+export const FLAME_SHORT = 6.0;
+export const FLAME_LONG = 1.1;
 /** How fast the disk turns (its inner edge; the outer turns slower, as an orbit does). */
 export const DISK_SPIN = 0.35;
 
@@ -92,6 +97,17 @@ float noise(vec2 p) {
     vec2 u = f * f * (3.0 - 2.0 * f);
     return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
 }
+float noise3(vec3 p) {
+    vec3 i = floor(p), f = fract(p);
+    vec3 u = f * f * (3.0 - 2.0 * f);
+    float n = i.x + i.y * 57.0 + i.z * 113.0;
+    float h000 = fract(sin(n) * 43758.5453), h100 = fract(sin(n + 1.0) * 43758.5453);
+    float h010 = fract(sin(n + 57.0) * 43758.5453), h110 = fract(sin(n + 58.0) * 43758.5453);
+    float h001 = fract(sin(n + 113.0) * 43758.5453), h101 = fract(sin(n + 114.0) * 43758.5453);
+    float h011 = fract(sin(n + 170.0) * 43758.5453), h111 = fract(sin(n + 171.0) * 43758.5453);
+    return mix(mix(mix(h000, h100, u.x), mix(h010, h110, u.x), u.y), mix(mix(h001, h101, u.x), mix(h011, h111, u.x), u.y), u.z);
+}
+float fbm(vec3 p) { return noise3(p) * 0.55 + noise3(p * 2.1 + 3.7) * 0.3 + noise3(p * 4.3 + 9.1) * 0.15; }
 // streaky gas round the hole at angle a (radians) and radius rd, turning with time
 float gas(float a, float rd) {
     float turn = time * diskSpin * pow(diskInner / max(rd, diskInner), 1.5); // faster inside
@@ -135,14 +151,15 @@ void main() {
     float ring = exp(-pow((r - horizon * 1.08) / (horizon * 0.045), 2.0));
     colour += diskHot * ring * 1.4;
 
-    // the halo: the disk's far side, lensed up over the hole and under it - a ring just outside the horizon
-    float squash = max(vSquash, 0.06);
-    float haloR = r / (horizon * 1.25);
-    // strongest seen edge-on; over the top (the far side lensed up) more than under it
-    float halo = exp(-pow((haloR - 1.0) / 0.22, 2.0)) * (1.25 - squash * 0.75) * (q.y > 0.0 ? 1.0 : 0.55);
-    float haloA = atan(q.y, q.x);
-    vec4 back = disk(diskInner + (r - horizon * 1.1) * 0.9, haloA, -q.x / max(r, 1e-3));
-    colour += back.rgb * halo * 1.3;
+    // the rim's fire: ragged tongues of light licking outward from the horizon, flickering out as they go.
+    // The noise is read round a circle (cos, sin of the angle), so it has no seam where the angle wraps.
+    float outward = (r - horizon * 1.08) / horizon;                // outward from the rim, in horizons
+    float angle = atan(q.y, q.x) + time * diskSpin * 0.25;     // a slow turn
+    vec2 around = vec2(cos(angle), sin(angle));
+    float flame = fbm(vec3(around * FLAME_RAGGEDNESS, outward * 2.2 - time * FLAME_SPEED));
+    float tongue = exp(-max(outward, 0.0) * mix(FLAME_SHORT, FLAME_LONG, smoothstep(0.35, 0.8, flame)));  // long where the noise is high
+    float fire = tongue * smoothstep(-0.12, 0.02, outward) * (0.45 + 0.9 * flame);
+    colour += mix(diskHot, diskCool, clamp(outward * 1.4, 0.0, 1.0)) * fire * diskBrightness;
 
     // see-through to the edge: there the lens is straight, so the board round it matches
     float alpha = 1.0 - smoothstep(0.7, 1.0, r);
@@ -178,6 +195,7 @@ export class Gate3D {
                 diskInner: { value: DISK_INNER }, diskOuter: { value: DISK_OUTER },
                 diskHot: { value: DISK_HOT }, diskCool: { value: DISK_COOL }, diskBrightness: { value: DISK_BRIGHTNESS }, diskSpin: { value: DISK_SPIN }
             },
+            defines: { FLAME_RAGGEDNESS: FLAME_RAGGEDNESS.toFixed(3), FLAME_SPEED: FLAME_SPEED.toFixed(3), FLAME_SHORT: FLAME_SHORT.toFixed(3), FLAME_LONG: FLAME_LONG.toFixed(3) },
             transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true
         });
         const mesh = this.mesh = new Mesh(new PlaneGeometry(2, 2), this.material);
