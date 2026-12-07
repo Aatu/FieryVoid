@@ -77,18 +77,14 @@ export const BALL_LEAD_MS = 350;
 /** How fast the ball's bolt pictures spin (degrees per ms; the ion torpedo's own: 0.4). */
 export const BALL_SPIN = 0.2;
 
-/** The ball's opacity at `t` ms into the gate's cycle (gateCycle): while it opens, and the same backwards while it closes. */
+/** The ball's opacity at `t` ms into the gate's cycle (gateCycle). */
 export function ballOpacity(t: number): number {
     const cycle = GATE_OPEN_MS + GATE_HOLD_MS + GATE_CLOSE_MS + GATE_REST_MS;
-    const opening = GATE_OPEN_MS + BALL_LEAD_MS;
-    // opening: from BALL_LEAD_MS before the opening to its end
+    // from BALL_LEAD_MS before the opening to its end
     const u = (((t + BALL_LEAD_MS) % cycle) + cycle) % cycle;
-    if (u < opening) return Math.min(1, u / BALL_FADE_IN_MS, (opening - u) / BALL_FADE_OUT_MS);
-    // closing, the same backwards: from the closing's start to BALL_LEAD_MS after its end
-    const closing = GATE_CLOSE_MS + BALL_LEAD_MS;
-    const v = (((t - GATE_OPEN_MS - GATE_HOLD_MS) % cycle) + cycle) % cycle;
-    if (v < closing) return Math.min(1, v / BALL_FADE_OUT_MS, (closing - v) / BALL_FADE_IN_MS);
-    return 0;
+    const shown = GATE_OPEN_MS + BALL_LEAD_MS;
+    if (u >= shown) return 0;
+    return Math.min(1, u / BALL_FADE_IN_MS, (shown - u) / BALL_FADE_OUT_MS);
 }
 
 /** The ball's parts, as TorpedoEffect's (projectile.ts createGlowParticles): 5-7 bolt pairs at random turns, two glows. */
