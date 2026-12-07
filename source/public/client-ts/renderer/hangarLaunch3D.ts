@@ -90,24 +90,34 @@ export function launchMatrix(hangar: Vector3, normal: Matrix4, u: number, settin
     const p1 = hangar.clone().addScaledVector(heading, settings.run).addScaledVector(UP, settings.lift);
     const p2 = end.clone().addScaledVector(heading, -settings.approach).addScaledVector(UP, settings.lift);
     const p3 = end;
-    const t = 1 - (1 - u) ** settings.ease;
-    const s = 1 - t;
-    const point = new Vector3()
-        .addScaledVector(p0, s * s * s).addScaledVector(p1, 3 * s * s * t)
-        .addScaledVector(p2, 3 * s * t * t).addScaledVector(p3, t * t * t);
-    const tangent = new Vector3()
-        .addScaledVector(p1.clone().sub(p0), 3 * s * s)
-        .addScaledVector(p2.clone().sub(p1), 6 * s * t)
-        .addScaledVector(p3.clone().sub(p2), 3 * t * t);
-    if (tangent.lengthSq() < 1e-9) tangent.copy(heading);
-    const forward = tangent.normalize();
-    const side = new Vector3().crossVectors(UP, forward);
-    if (side.lengthSq() < 1e-9) side.set(0, 1, 0);
-    side.normalize();
-    const up = new Vector3().crossVectors(forward, side);
-    const along = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(forward, side, up));
-    // in space the nose need not follow the path: from `settle` on it turns, gently, to its place's facing
-    const turn = settings.settle >= 1 ? along : along.slerp(endTurn, smootherstep(settings.settle, 1, u));
+    /** The curve's point and nose-along-the-path orientation `v` (0..1) of the flight's time in. */
+    const at = (v: number) => {
+        const t = 1 - (1 - v) ** settings.ease;
+        const s = 1 - t;
+        const point = new Vector3()
+            .addScaledVector(p0, s * s * s).addScaledVector(p1, 3 * s * s * t)
+            .addScaledVector(p2, 3 * s * t * t).addScaledVector(p3, t * t * t);
+        const tangent = new Vector3()
+            .addScaledVector(p1.clone().sub(p0), 3 * s * s)
+            .addScaledVector(p2.clone().sub(p1), 6 * s * t)
+            .addScaledVector(p3.clone().sub(p2), 3 * t * t);
+        if (tangent.lengthSq() < 1e-9) tangent.copy(heading);
+        const forward = tangent.normalize();
+        const side = new Vector3().crossVectors(UP, forward);
+        if (side.lengthSq() < 1e-9) side.set(0, 1, 0);
+        side.normalize();
+        const up = new Vector3().crossVectors(forward, side);
+        return { point, along: new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(forward, side, up)) };
+    };
+    const { point, along } = at(u);
+    // in space the nose need not follow the path: from `settle` on it turns, gently, from where it pointed
+    // then (fixed: turning from the ever-changing path direction flipped it round mid-turn) to its place's facing
+    let turn = along;
+    if (settings.settle < 1 && u > settings.settle) {
+        const from = at(settings.settle).along;
+        if (from.dot(endTurn) < 0) from.set(-from.x, -from.y, -from.z, -from.w); // the short way round
+        turn = from.slerp(endTurn, smootherstep(settings.settle, 1, u));
+    }
     const size = settings.startSize + (1 - settings.startSize) * smoothstep(0, GROW_UNTIL, u);
     return new Matrix4().compose(point, turn, endScale.multiplyScalar(size));
 }
