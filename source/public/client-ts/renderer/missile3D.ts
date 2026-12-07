@@ -1,8 +1,7 @@
 // 3D view: a missile (MissileEffect, the "trail" animation: ballistic torpedoes and the like) flying
 // through space, weaving a little to the sides and up and down as it goes, with a
 // trail of smoke behind it. Its head is a bolt (bolt3D.ts), turned along its route each frame. A miss
-// loses its lock short of its target and breaks away in a tight loop, as if to find it again, fading
-// out as it turns.
+// loses its lock short of its target and breaks away in a tight turn, fading out quickly as it turns.
 //
 // Everything is worked out from the replay's clock, so scrubbing and rewinding draw the same picture:
 // - the route (missilePath) is a straight line from launch to the hit, with a weave on top that is
@@ -44,11 +43,12 @@ export const WEAVE_MAX = 14;
 export const WEAVE_WAVELENGTH = 250;
 
 /** A miss's arc: where it breaks away (a share of the way to its aim), how far it turns in all (radians), how
-    soon the turn is at its tightest (share of the arc), and the share of the arc (at its end) over which it fades out. */
+    soon the turn is at its tightest (share of the arc), and by when (share of the arc) it has faded away from the break on:
+    the rest of the arc is never flown, only its shape set by it. */
 export const ARC_BREAK = 0.7;
 export const ARC_TURN = Math.PI * 2.2;
 export const ARC_TIGHTEN = 0.2;
-export const ARC_FADE_SHARE = 0.35;
+export const ARC_GONE = 0.25;
 /** How many steps the arc is worked out in (once). */
 export const ARC_STEPS = 96;
 
@@ -193,6 +193,8 @@ export class Missile3D {
     /** Where the arc starts (u), and the route's end with it (u runs on past 1 to this). */
     private readonly arcFrom: number;
     private readonly uEnd: number;
+    /** Where the missile has faded away (a miss, ARC_GONE into its arc; else the route's end): nothing is drawn past it. */
+    private readonly uGone: number;
 
     /**
      * start, end: the route (missile space); launched at `time`, arriving `duration` ms later.
@@ -206,9 +208,10 @@ export class Missile3D {
         this.arcFrom = arcs ? Math.min(1, Math.max(0, arc.from)) : 1;
         this.uEnd = arcs ? 1 + Math.max(0, arc.after) / duration : 1;
         if (arcs && this.uEnd > this.arcFrom) this.arcPoints = missArc(start, end, weave, duration, this.arcFrom, this.uEnd, arc.toward);
-        const smokePoints = Math.min(SMOKE_POINTS * 3, Math.ceil(SMOKE_POINTS * this.uEnd));
+        this.uGone = this.arcPoints.length > 1 ? this.arcFrom + ARC_GONE * (this.uEnd - this.arcFrom) : 1;
+        const smokePoints = Math.min(SMOKE_POINTS * 3, Math.ceil(SMOKE_POINTS * this.uGone));
         const path = (u: number, into: Vector3) => this.pointAt(u, null, into);
-        this.smoke = new Mesh(smokeGeometry(path, this.uEnd, smokePoints, time, duration), new ShaderMaterial({
+        this.smoke = new Mesh(smokeGeometry(path, this.uGone, smokePoints, time, duration), new ShaderMaterial({
             vertexShader: SMOKE_VERTEX,
             fragmentShader: SMOKE_FRAGMENT,
             uniforms: {
@@ -258,19 +261,19 @@ export class Missile3D {
         this.root.scale.set(1, 1, 1 / boardZScale);
         this.smoke.material.uniforms.now!.value = now;
         const arcs = this.arcPoints.length > 1;
-        const after = arcs ? (this.uEnd - 1) * this.duration : fadeOut;
-        this.root.visible = now >= this.time && now <= this.time + this.duration + after + SMOKE_LIFE;
+        const gone = arcs ? this.time + this.uGone * this.duration : this.time + this.duration + fadeOut;
+        this.root.visible = now >= this.time && now <= gone + SMOKE_LIFE;
         const u = this.duration > 0 ? (now - this.time) / this.duration : 1;
-        const flying = now >= this.time && (u <= 1 || now <= this.time + this.duration + after);
+        const flying = now >= this.time && now <= gone;
         if (!flying) {
             this.head.root.visible = false;
             return;
         }
-        const fade = arcs ? 1 - smoothstepUp(1 - ARC_FADE_SHARE, 1, (u - this.arcFrom) / (this.uEnd - this.arcFrom))
+        const fade = arcs ? 1 - smoothstepUp(this.arcFrom, this.uGone, u)
             : u <= 1 ? 1 : 1 - (now - this.time - this.duration) / Math.max(1, fadeOut);
         // heading: toward a point a little further on (or back from a little before, at the very end)
         const step = HEADING_STEP;
-        const back = u + step > this.uEnd;
+        const back = u + step > this.uGone;
         this.pointAt(u, nudge, this.at);
         this.pointAt(back ? u - step : u + step, nudge, this.ahead);
         const direction = back ? this.at.clone().sub(this.ahead) : this.ahead.clone().sub(this.at);
