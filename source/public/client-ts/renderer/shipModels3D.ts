@@ -282,8 +282,31 @@ const lifts = new WeakMap<object, number>();
 
 /** The space between two ships stacked in one hex (game units). */
 export const STACK_GAP = 4;
-/** How quickly a ship eases to its place in a stack: ms to get about two thirds of the way. */
+/** What is left of a jump in a ship's place in a stack eases out: ms to get about two thirds of the way. */
 export const STACK_EASE_MS = 150;
+/** Every ship counts as at least this half thick in a stack (game units): a flat flight still shows. */
+export const STACK_MIN_HALF = 7;
+/** A ship this near its hex's centre (game units) is fully in the hex's stack... */
+export const STACK_REACH_NEAR = 36;
+/** ...and from this far (the next hex's centre: sqrt(3) * HEX_SIZE 50) not at all. */
+export const STACK_REACH_FAR = 86.6;
+
+/** A ship's place for stacking: where it is, and the hexes (key and centre) it is in now and ends its move in. */
+export interface StackPlace { x: number; y: number; hexes: readonly { key: string; x: number; y: number }[] }
+
+/** How far two ships share a stack (0..1): both near the centre of a hex they share, eased in and out. */
+export function sharing(a: StackPlace, b: StackPlace): number {
+    let weight = 0;
+    for (const hex of a.hexes) {
+        if (!b.hexes.some((other) => other.key === hex.key)) continue;
+        const near = (place: StackPlace) => {
+            const t = MathUtils.clamp((STACK_REACH_FAR - Math.hypot(place.x - hex.x, place.y - hex.y)) / (STACK_REACH_FAR - STACK_REACH_NEAR), 0, 1);
+            return t * t * (3 - 2 * t);
+        };
+        weight = Math.max(weight, Math.min(near(a), near(b)));
+    }
+    return weight;
+}
 
 /** One ship (or flight) in a hex's stack: its models, its own height and its models' half thickness. */
 interface StackMember { icon: ModelledIcon; holders: Group[]; height: number; half: number }
@@ -302,8 +325,8 @@ export class ShipModels3D {
     private bloom: ModelBloom | null = null;
     /** The map picture's colour for the rim light; null until sampled, or if it is too dark. */
     private backgroundTint: number | null = null;
-    /** The board's hex of an icon (as a key); without it, ships do not stack (stack()). */
-    hexOf: ((icon: ModelledIcon) => string) | null = null;
+    /** Where an icon is and the hexes it is in now and ends its move in; without it, ships do not stack (stack()). */
+    stackPlace: ((icon: ModelledIcon) => StackPlace) | null = null;
     /** Which of two ships in a hex stands lower (negative: a): the one there first. Without it, by ship id. */
     stackOrder: ((a: ModelledIcon, b: ModelledIcon) => number) | null = null;
     /** The models drawn at the last sync, in 3D (pick()). */
@@ -363,31 +386,39 @@ export class ShipModels3D {
     }
 
     /**
-     * Ships sharing a hex (hexOf) stand one above the other, so their models do not run into each
-     * other: in the order they came into the hex (stackOrder) from the bottom, each next one at least its own height and clear of the one below
-     * (STACK_GAP between them). A ship that joins or leaves a stack eases to its new height
-     * (STACK_EASE_MS), the board kept drawing meanwhile.
+     * Ships sharing a hex stand one above the other, so their models do not run into each other: in
+     * the order they came into the hex (stackOrder) from the bottom, each next one at least its own
+     * height and clear of the one below (STACK_GAP between them; every ship at least STACK_MIN_HALF
+     * half thick, so a flat flight still shows in the stack).
+     *
+     * Smooth while ships move (the replay): how far a ship is raised over another grows with how close
+     * both are to the hex they share (stackPlace: where it is now, where it ends its move), eased
+     * in and out (smoothstep) from STACK_REACH_FAR off its centre (the next hex's centre) in to
+     * STACK_REACH_NEAR (as far as a ship is set off the centre in a crowded hex). A ship heading for an
+     * occupied hex starts to climb as it leaves the hex before; one only passing through starts
+     * when it enters. Any jump left (a ship arriving, a stack reordered) eases out over STACK_EASE_MS.
      */
     private stack(members: StackMember[], boardZScale: number, time: number): void {
-        const hexOf = this.hexOf;
+        const placeOf = this.stackPlace;
         const targets = new Map<StackMember, number>();
-        if (hexOf) {
-            const byHex = new Map<string, StackMember[]>();
-            for (const member of members) {
-                const key = hexOf(member.icon);
-                const group = byHex.get(key);
-                if (group) group.push(member); else byHex.set(key, [member]);
-            }
-            for (const group of byHex.values()) {
-                if (group.length < 2) continue;
-                const order = this.stackOrder ?? ((a: ModelledIcon, b: ModelledIcon) => (a.ship.id ?? 0) - (b.ship.id ?? 0));
-                group.sort((a, b) => order(a.icon, b.icon));
-                let top = -Infinity;
-                for (const member of group) {
-                    const z = Math.max(member.height, top + STACK_GAP + member.half);
-                    targets.set(member, z - member.height);
-                    top = z + member.half;
+        if (placeOf && members.length > 1) {
+            const order = this.stackOrder ?? ((a: ModelledIcon, b: ModelledIcon) => (a.ship.id ?? 0) - (b.ship.id ?? 0));
+            const sorted = [...members].sort((a, b) => order(a.icon, b.icon));
+            const places = new Map(sorted.map((member) => [member, placeOf(member.icon)] as const));
+            const z = new Map<StackMember, number>();
+            for (let j = 0; j < sorted.length; j++) {
+                const upper = sorted[j]!;
+                const half = Math.max(upper.half, STACK_MIN_HALF);
+                let at = upper.height;
+                for (let i = 0; i < j; i++) {
+                    const lower = sorted[i]!;
+                    const weight = sharing(places.get(lower)!, places.get(upper)!);
+                    if (weight <= 0) continue;
+                    const clear = z.get(lower)! + Math.max(lower.half, STACK_MIN_HALF) + STACK_GAP + half;
+                    at = Math.max(at, upper.height + weight * Math.max(0, clear - upper.height));
                 }
+                z.set(upper, at);
+                if (at > upper.height) targets.set(upper, at - upper.height);
             }
         }
         const dt = this.lastStackTime === null ? Infinity : Math.max(0, time - this.lastStackTime);
