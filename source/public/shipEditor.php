@@ -176,7 +176,7 @@ $canSave = ShipEditorSaving::canSave();
         <button type="button" id="seLaunchReset" class="se-small">Use defaults</button>
         <button type="button" id="seLaunchSaveDefaults" class="se-small">Save defaults</button>
         <div id="seLaunchStatus" class="se-save-status"></div>
-        <p class="se-help">Run: straight out of the hangar &middot; Approach: lined up before its place &middot; Lift: the curve raised (negative: lowered) - game units, a hex is 86.6. Ease: 1 even speed, higher slows more into place. Start size: the fighter's size at the hangar (0.5: half), full size halfway through its flight. Settle: share of the flight. Highlighted: this ship's own. This ship's settings save with the Save button at the bottom. Save defaults: the values shown become every ship's defaults.</p>
+        <p class="se-help">Run: straight out of the hangar &middot; Approach: lined up before its place &middot; Lift: the curve after the run raised (negative: lowered) - game units, a hex is 86.6. Ease: 1 even speed, higher slows more into place. Start size: the fighter's size at the hangar (0.5: half), full size halfway through its flight. Settle: share of the flight. Highlighted: this ship's own. This ship's settings save with the Save button at the bottom. Save defaults: the values shown become every ship's defaults.</p>
     </aside>
 
     <div id="shipWindowsReact" style="position:fixed; inset:0; pointer-events:none; z-index:10001;"></div>

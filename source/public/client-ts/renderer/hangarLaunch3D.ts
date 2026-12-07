@@ -75,8 +75,8 @@ const UP = new Vector3(0, 0, 1);
 
 /**
  * Where a fighter is drawn `u` (0..1) of the way out: from the hangar point, `run` along its heading,
- * then on to its place, `normal` (its world matrix there), lined up with it `approach` before it, the
- * middle raised by `lift`. A cubic curve, eased out (fast out of the hangar, slowing into place); nose
+ * level with the hangar, then curving on to its place, `normal` (its world matrix there), lined up with
+ * it `approach` before it, raised (or lowered) by `lift` only once the run is done. A cubic curve, eased out (fast out of the hangar, slowing into place); nose
  * along the path, turning to its place's facing from `settle` on; `startSize` of its size at the hangar, growing to
  * full size by GROW_UNTIL of its flight time.
  */
@@ -86,21 +86,34 @@ export function launchMatrix(hangar: Vector3, normal: Matrix4, u: number, settin
     const heading = new Vector3(1, 0, 0).applyQuaternion(endTurn).setZ(0);
     if (heading.lengthSq() < 1e-9) heading.set(1, 0, 0);
     heading.normalize();
-    const p0 = hangar;
-    const p1 = hangar.clone().addScaledVector(heading, settings.run).addScaledVector(UP, settings.lift);
-    const p2 = end.clone().addScaledVector(heading, -settings.approach).addScaledVector(UP, settings.lift);
+    // two pieces: the straight run, level with the hangar, then a curve on to the place. It leaves the run
+    // level (no kink) and only then rises or drops: the lift is on its second control point (twice over, so
+    // the curve's middle is about `lift` up, as when both were raised)
+    const p0 = hangar.clone().addScaledVector(heading, settings.run);
+    const p1 = p0.clone().addScaledVector(heading, Math.max(settings.approach, p0.distanceTo(end) / 3));
+    const p2 = end.clone().addScaledVector(heading, -settings.approach).addScaledVector(UP, settings.lift * 2);
     const p3 = end;
-    /** The curve's point and nose-along-the-path orientation `v` (0..1) of the flight's time in. */
+    // the curve's length, roughly (between its chord and its control polygon): the run's share of the way
+    const curve = (p0.distanceTo(p1) + p1.distanceTo(p2) + p2.distanceTo(p3) + p0.distanceTo(p3)) / 2;
+    const split = settings.run > 0 ? settings.run / (settings.run + curve) : 0;
+    /** The path's point and nose-along-the-path orientation `v` (0..1) of the flight's time in. */
     const at = (v: number) => {
-        const t = 1 - (1 - v) ** settings.ease;
-        const s = 1 - t;
-        const point = new Vector3()
-            .addScaledVector(p0, s * s * s).addScaledVector(p1, 3 * s * s * t)
-            .addScaledVector(p2, 3 * s * t * t).addScaledVector(p3, t * t * t);
-        const tangent = new Vector3()
-            .addScaledVector(p1.clone().sub(p0), 3 * s * s)
-            .addScaledVector(p2.clone().sub(p1), 6 * s * t)
-            .addScaledVector(p3.clone().sub(p2), 3 * t * t);
+        const eased = 1 - (1 - v) ** settings.ease;
+        let point: Vector3, tangent: Vector3;
+        if (eased < split) {
+            point = hangar.clone().addScaledVector(heading, settings.run * eased / split);
+            tangent = heading.clone();
+        } else {
+            const t = split >= 1 ? 1 : (eased - split) / (1 - split);
+            const s = 1 - t;
+            point = new Vector3()
+                .addScaledVector(p0, s * s * s).addScaledVector(p1, 3 * s * s * t)
+                .addScaledVector(p2, 3 * s * t * t).addScaledVector(p3, t * t * t);
+            tangent = new Vector3()
+                .addScaledVector(p1.clone().sub(p0), 3 * s * s)
+                .addScaledVector(p2.clone().sub(p1), 6 * s * t)
+                .addScaledVector(p3.clone().sub(p2), 3 * t * t);
+        }
         if (tangent.lengthSq() < 1e-9) tangent.copy(heading);
         const forward = tangent.normalize();
         const side = new Vector3().crossVectors(UP, forward);
