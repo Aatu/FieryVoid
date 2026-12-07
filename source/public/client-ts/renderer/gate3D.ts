@@ -40,8 +40,8 @@ export const GATE_EINSTEIN = 0.24;
 /** The disk: its inner and outer edge (shares of the lens's radius), its colours (inner hot, outer cool) and brightness. */
 export const DISK_INNER = 0.17;
 export const DISK_OUTER = 0.5;
-export const DISK_HOT: [number, number, number] = [1.0, 0.92, 0.78];
-export const DISK_COOL: [number, number, number] = [1.0, 0.45, 0.12];
+export const DISK_HOT: [number, number, number] = [0.75, 0.9, 1.0];
+export const DISK_COOL: [number, number, number] = [0.15, 0.45, 1.0];
 export const DISK_BRIGHTNESS = 1.1;
 /** How fast the disk turns (its inner edge; the outer turns slower, as an orbit does). */
 export const DISK_SPIN = 0.35;
