@@ -61,6 +61,14 @@ void main() {
     gl_Position = projectionMatrix * (centre + vec4(position.xy * radius, 0.0, 0.0));
     vUv = uv;
 }`;
+/** The quad turned with its mesh (an oriented gate: Gate3D's facingEast). */
+const ORIENTED_VERTEX = /* glsl */ `
+uniform float radius;
+varying vec2 vUv;
+void main() {
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy * radius, 0.0, 1.0);
+    vUv = uv;
+}`;
 const SHOW = /* glsl */ `
 uniform sampler2D picture;
 varying vec2 vUv;
@@ -160,8 +168,11 @@ export class Gate3D {
     /** The gate's width on the screen (drawing-buffer pixels), as rect() last found it. */
     private across = 0;
 
-    /** At x, y (game units) and z (world units, above the board), radius game units across the middle. */
-    constructor(x = 0, y = 0, z = 0, private readonly radius = GATE_RADIUS) {
+    /**
+     * At x, y (game units) and z (world units, above the board), radius game units across the middle.
+     * facingEast: a disc facing east (+x), seen only from that side, in place of one facing the camera.
+     */
+    constructor(x = 0, y = 0, z = 0, private readonly radius = GATE_RADIUS, facingEast = false) {
         this.gas = new ShaderMaterial({
             vertexShader: PICTURE_VERTEX,
             fragmentShader: FRAGMENT,
@@ -174,13 +185,14 @@ export class Gate3D {
         this.pictureScene.add(gasQuad);
 
         this.material = new ShaderMaterial({
-            vertexShader: VERTEX,
+            vertexShader: facingEast ? ORIENTED_VERTEX : VERTEX,
             fragmentShader: SHOW,
             uniforms: { radius: { value: radius }, picture: { value: null } },
             transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true
         });
         const mesh = this.mesh = new Mesh(new PlaneGeometry(2, 2), this.material);
         mesh.position.set(x, y, z);
+        if (facingEast) mesh.rotation.y = Math.PI / 2; // the plane's front (+z) turned to +x
         mesh.frustumCulled = false;
         this.scene.add(mesh);
     }
