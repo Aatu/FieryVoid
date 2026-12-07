@@ -37,7 +37,9 @@ export const CONE_TILT = Math.atan((CONE_MOUTH - CONE_TIP) * CONE_FLATTEN / CONE
 /** How far the fire reaches along the wall, from the tip to the mouth (in the flat gate's fire scales). */
 export const CONE_FIRE_REACH = 3.0;
 /** The bottom (narrow end) is black this far along the wall from the tip (share of the length); the fire starts at its edge. */
-export const CONE_BLACK = 0.22;
+export const CONE_BLACK = 0.11;
+/** The outer cone's solid white end reaches this far along (share of the length). */
+export const CONE_WHITE = 0.22;
 /** The outer cone round it (fire and a solid white end, its outside only: it masks the black from outside): this many times as wide. */
 export const CONE_OUTER = 1.08;
 /** The wall picture's size (pixels): round the cone x tip to mouth. */
@@ -82,12 +84,12 @@ const CONE_FRAGMENT = /* glsl */ `
 uniform sampler2D picture;
 varying vec2 vUv;
 void main() { gl_FragColor = texture2D(picture, vec2(vUv.x, 1.0 - vUv.y)); }`;
-/** The outer cone's solid white end (premultiplied white), as far along as the black. */
+/** The outer cone's solid white end (premultiplied white), CONE_WHITE along. */
 const WHITE_FRAGMENT = /* glsl */ `
 varying vec2 vUv;
 void main() {
     float along = 1.0 - vUv.y;
-    float white = 1.0 - smoothstep(CONE_BLACK - 0.06, CONE_BLACK + 0.01, along);
+    float white = 1.0 - smoothstep(CONE_WHITE - 0.06, CONE_WHITE + 0.01, along);
     if (white <= 0.0) discard;
     gl_FragColor = vec4(vec3(white), white);
 }`;
@@ -170,7 +172,7 @@ export class GateCone3D {
             side: FrontSide, transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true
         });
         this.outerWhite = new ShaderMaterial({
-            vertexShader: CONE_VERTEX, fragmentShader: WHITE_FRAGMENT, defines: { CONE_BLACK: CONE_BLACK.toFixed(3) },
+            vertexShader: CONE_VERTEX, fragmentShader: WHITE_FRAGMENT, defines: { CONE_WHITE: CONE_WHITE.toFixed(3) },
             side: FrontSide, transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true
         });
         const outer = new CylinderGeometry(CONE_TIP * CONE_OUTER, CONE_MOUTH * CONE_OUTER, CONE_LENGTH, 64, 1, true);
