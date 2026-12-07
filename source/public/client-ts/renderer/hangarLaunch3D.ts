@@ -60,6 +60,9 @@ const smoothstep = (from: number, to: number, x: number) => {
     return t * t * (3 - 2 * t);
 };
 
+/** A fighter is full size by this share of its flight (from startSize at the hangar). */
+export const GROW_UNTIL = 0.5;
+
 /** The board's world frame (systemPoint's space: world coordinates). */
 const WORLD = new Object3D();
 const UP = new Vector3(0, 0, 1);
@@ -68,7 +71,8 @@ const UP = new Vector3(0, 0, 1);
  * Where a fighter is drawn `u` (0..1) of the way out: from the hangar point, `run` along its heading,
  * then on to its place, `normal` (its world matrix there), lined up with it `approach` before it, the
  * middle raised by `lift`. A cubic curve, eased out (fast out of the hangar, slowing into place); nose
- * along the path, turning to its place's facing from `settle` on; growing from nothing until `grow`.
+ * along the path, turning to its place's facing from `settle` on; `startSize` of its size at the hangar, growing to
+ * full size by GROW_UNTIL of its flight time.
  */
 export function launchMatrix(hangar: Vector3, normal: Matrix4, u: number, settings: LaunchSettings = DEFAULT_LAUNCH): Matrix4 {
     const end = new Vector3(), endTurn = new Quaternion(), endScale = new Vector3();
@@ -97,8 +101,8 @@ export function launchMatrix(hangar: Vector3, normal: Matrix4, u: number, settin
     const up = new Vector3().crossVectors(forward, side);
     const along = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(forward, side, up));
     const turn = settings.settle >= 1 ? along : along.slerp(endTurn, smoothstep(settings.settle, 1, u));
-    const grow = settings.grow <= 0 ? 1 : Math.max(0.001, smoothstep(0, settings.grow, u));
-    return new Matrix4().compose(point, turn, endScale.multiplyScalar(grow));
+    const size = settings.startSize + (1 - settings.startSize) * smoothstep(0, GROW_UNTIL, u);
+    return new Matrix4().compose(point, turn, endScale.multiplyScalar(size));
 }
 
 /**
