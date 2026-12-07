@@ -51,10 +51,10 @@ uniform float reach;
 void main() {
     float base = (vLocal.x * 0.5 + 0.5) * 6.2831853;            // round the cone
     float along = vLocal.y * 0.5 + 0.5;                          // tip 0 .. mouth 1
-    // the thin bright ring at the tip
-    vec3 colour = fireHot * exp(-pow((along - CONE_WHITE) / 0.03, 2.0)) * RING_GLOW;
-    // the fire, rushing from the tip to the mouth
-    float outward = (along - CONE_WHITE) * reach;
+    vec3 colour = vec3(0.0);
+    // the fire, rushing from the white out to the mouth: it starts under the white, so it is at full
+    // strength where the white fades (no darker ring between them)
+    float outward = (along - (CONE_WHITE - 0.1)) * reach;
     vec3 tint = mix(fireHot, fireCool, clamp(along * 2.0, 0.0, 1.0));
     float fire = flameLayer(base, outward, 1.0, 1.0, 0.0)
                + flameLayer(base, outward, 0.65, 0.75, 17.3)
@@ -63,7 +63,7 @@ void main() {
     colour *= 1.0 - smoothstep(0.7, 1.0, along);                // dying out at the mouth
     // the solid white bottom, fading into the fire at its edge
     float white = 1.0 - smoothstep(CONE_WHITE - 0.06, CONE_WHITE + 0.01, along);
-    colour = mix(colour, vec3(1.0), white);
+    colour += vec3(white);
     float light = min(1.0, max(colour.r, max(colour.g, colour.b)));
     gl_FragColor = vec4(min(colour, vec3(1.0)), max(light, white)); // premultiplied (see gate3D.ts)
 }`;
