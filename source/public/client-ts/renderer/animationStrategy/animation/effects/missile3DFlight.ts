@@ -9,6 +9,9 @@
 // live spot, and the explosion follows it. A miss loses its lock short of its aim (ARC_BREAK) and breaks
 // away in a tight loop until the effect's fade-out ends, fading away as it turns.
 //
+// MISSILE_3D_IN_2D: the same missile in the 2D view too (on the board: from the launch point to the
+// 2D hit spot, flat under the top-down camera), instead of the 2D particles. Switching views rebuilds it.
+//
 // The state lives here, by effect, not on the effect: the comparison tests read an effect's own fields.
 import type { Object3D } from 'three';
 import { BOARD_EFFECT_Z, missFlight, type BoltPart } from '../../../bolt3D';
@@ -22,6 +25,9 @@ export interface Missile3DArgs extends Bolt3DArgs {
     /** The target's place on the board at a replay time (its movement): where the hit will be when the missile arrives. */
     targetAt?: (time: number) => { x: number; y: number };
 }
+
+/** The 3D missile in the 2D view as well (false: the 2D effect's particles there, as legacy). */
+export const MISSILE_3D_IN_2D = true;
 
 /** A launch further than this (game units) from the shooter as it is now: from the launch hex (a ballistic, launched at the turn's start). */
 export const LAUNCH_SLACK = 30;
@@ -38,7 +44,10 @@ interface State {
     /** The hit's live spot as last found (its model may fade out under it). */
     live: BoardPoint | null;
     missile: Missile3D | null;
+    /** The particles are hidden (the missile drawn instead). */
     in3D: boolean;
+    /** The view the missile was built for (true: 3D). */
+    builtIn3D: boolean;
 }
 
 const states = new WeakMap<object, State>();
@@ -48,7 +57,7 @@ const pageScene = () => (window as unknown as { webglScene?: OriginScene }).webg
 /** Starts following a missile for the 3D view (nothing to do without anything to aim from or at). */
 export function watchMissile3D(effect: object, args: Missile3DArgs, particles: { slot: ParticleSlot; opacity: number }[], explosions: Reserved[]): void {
     if (args.shooterIcon === undefined && args.targetIcon === undefined) return;
-    states.set(effect, { args, particles, explosions, shift: null, impact: null, route: null, live: null, missile: null, in3D: false });
+    states.set(effect, { args, particles, explosions, shift: null, impact: null, route: null, live: null, missile: null, in3D: false, builtIn3D: false });
 }
 
 type MissileFlight = ProjectileFlight & { fadeOutSpeed: number };
@@ -68,7 +77,8 @@ function routeOf(effect: MissileFlight, state: State, page: OriginScene, now: nu
         state.impact ??= new ModelImpact(args.targetIcon, args.hitSystems ?? []);
         const live = state.impact.point(start, page) ?? { x: effect.target.x, y: effect.target.y, z: BOARD_EFFECT_Z };
         state.live = live;
-        if (!args.targetAt) return { start, end: live };
+        // 2D: the hit is where the 2D effect puts it (its explosion stays there), so no aiming ahead
+        if (!args.targetAt || page.view3D !== true) return { start, end: live };
         const later = args.targetAt(effect.time + effect.duration), present = args.targetAt(now);
         return { start, end: { x: live.x + later.x - present.x, y: live.y + later.y - present.y, z: live.z } };
     }
@@ -90,7 +100,8 @@ const toMissileSpace = (p: BoardPoint, zScale: number): Point3 => ({ x: p.x, y: 
 export function renderMissile3D(effect: MissileFlight, total: number, page: OriginScene | undefined = pageScene()): void {
     const state = states.get(effect);
     if (!state) return;
-    const scene = page?.view3D === true ? page.scene as Object3D | undefined : undefined;
+    const view3D = page?.view3D === true;
+    const scene = view3D || MISSILE_3D_IN_2D ? page?.scene as Object3D | undefined : undefined;
     if (!scene || !page) {
         if (state.in3D) {
             state.in3D = false;
@@ -106,6 +117,15 @@ export function renderMissile3D(effect: MissileFlight, total: number, page: Orig
         for (const { slot } of state.particles) setOpacity(slot, 0);
     }
     const zScale = scene.scale.z;
+    if (state.missile && state.builtIn3D !== view3D) {
+        // the view switched: built again for this one
+        state.missile.dispose();
+        state.missile = null;
+        state.impact = null;
+        state.live = null;
+        if (state.shift) shiftExplosions(state.explosions, state.shift, -1);
+        state.shift = null;
+    }
     if (total < effect.time && !state.missile) return;
     if (!state.missile) {
         state.route = routeOf(effect, state, page, total);
@@ -123,6 +143,7 @@ export function renderMissile3D(effect: MissileFlight, total: number, page: Orig
         };
         state.missile = new Missile3D(start, end, weave, effect.time, effect.duration, headOf(effect), arc);
         state.missile.addTo(scene);
+        state.builtIn3D = view3D;
     }
     let nudge: Point3 | null = null;
     if (effect.hit && state.impact && state.route) {
