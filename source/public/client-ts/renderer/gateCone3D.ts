@@ -10,6 +10,7 @@
 // outside the near wall is see-through and the far wall's fire shows through it. Not depth-tested, as the
 // flat gate.
 import {
+    Group,
     BackSide, CircleGeometry, CylinderGeometry, MeshBasicMaterial, LinearFilter, Mesh, NoBlending, OrthographicCamera, PerspectiveCamera, PlaneGeometry, RepeatWrapping,
     Scene, ShaderMaterial, Vector3, WebGLRenderTarget, type WebGLRenderer
 } from 'three';
@@ -27,6 +28,8 @@ export const CONE_TIP = 10;
 export const CONE_HEIGHT = 100;
 /** The cone's cross-section is an ellipse: its height (up from the board) this share of its width. */
 export const CONE_FLATTEN = 0.5;
+/** The cone tilts up toward its mouth by this much (radians): its bottom edge level with the board. */
+export const CONE_TILT = Math.atan((CONE_MOUTH - CONE_TIP) * CONE_FLATTEN / CONE_LENGTH);
 /** How far the fire reaches along the wall, from the tip to the mouth (in the flat gate's fire scales). */
 export const CONE_FIRE_REACH = 3.0;
 /** The bottom (narrow end) is black this far along the wall from the tip (share of the length); the fire starts at its edge. */
@@ -90,7 +93,9 @@ export class GateCone3D {
     private readonly material: ShaderMaterial;
     private readonly picture = new WebGLRenderTarget(CONE_PICTURE_W, CONE_PICTURE_H, { minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false });
     private readonly tip = new Vector3(CONE_TIP_X, CONE_TIP_Y, CONE_HEIGHT);
-    private readonly mouth = new Vector3(CONE_TIP_X + CONE_LENGTH, CONE_TIP_Y, CONE_HEIGHT);
+    private readonly mouth = new Vector3(CONE_TIP_X + CONE_LENGTH * Math.cos(CONE_TILT), CONE_TIP_Y, CONE_HEIGHT + CONE_LENGTH * Math.sin(CONE_TILT));
+    /** The cone, at its tip, tilted (CONE_TILT). */
+    private readonly cone = new Group();
     private readonly point = new Vector3();
     private readonly start = performance.now();
     private drawn = -Infinity;
@@ -131,18 +136,21 @@ export class GateCone3D {
             const cone = new Mesh(geometry, material);
             cone.rotation.z = Math.PI / 2;
             cone.scale.z = CONE_FLATTEN; // the cylinder's own z stays up
-            cone.position.set(CONE_TIP_X + CONE_LENGTH / 2, CONE_TIP_Y, CONE_HEIGHT);
+            cone.position.set(CONE_LENGTH / 2, 0, 0);
             cone.frustumCulled = false;
             cone.renderOrder = order;
-            this.scene.add(cone);
+            this.cone.add(cone);
         }
         const cap = new Mesh(new CircleGeometry(CONE_TIP, 32), this.capMaterial);
         cap.rotation.y = Math.PI / 2; // across the cone's axis, its front to the mouth (+x)
-        cap.position.set(CONE_TIP_X, CONE_TIP_Y, CONE_HEIGHT);
+        cap.position.set(0, 0, 0);
         cap.scale.x = CONE_FLATTEN; // the circle's own x is up once turned
         cap.frustumCulled = false;
         cap.renderOrder = 1;
-        this.scene.add(cap);
+        this.cone.add(cap);
+        this.cone.position.set(CONE_TIP_X, CONE_TIP_Y, CONE_HEIGHT);
+        this.cone.rotation.y = -CONE_TILT; // the mouth (+x) up
+        this.scene.add(this.cone);
     }
 
     /** Whether the cone is (about) on the screen: its tip or its mouth in the view. */
