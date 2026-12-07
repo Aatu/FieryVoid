@@ -12,7 +12,7 @@
 import { LinearFilter, Mesh, NoBlending, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderTarget, type WebGLRenderer } from 'three';
 
 /** The test gate: shown in every game, at the board's 0,0 (false: none). */
-export const GATE_TEST = true;
+export const GATE_TEST = false;
 /** The fire's frame rate: webglScene redraws this often (ms) while the gate is on the screen. */
 export const GATE_FRAME_MS = 50;
 /** The gas picture's size: at most this many pixels across, in steps of GATE_PICTURE_STEP. */

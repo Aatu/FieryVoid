@@ -16,7 +16,7 @@ import {
 } from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { ModelBloom, type BloomSettings } from './modelBloom';
-import { FIRE_DEFINES, FIRE_GLSL, fireUniforms, GATE_FRAME_MS } from './gate3D';
+import { FIRE_COOL, FIRE_DEFINES, FIRE_GLSL, FIRE_HOT, fireUniforms, GATE_FRAME_MS } from './gate3D';
 
 /** The cone test gate: shown in every game (false: none). */
 export const GATE_CONE_TEST = true;
@@ -46,6 +46,10 @@ export const CONE_WHITE = 0.075;
 export const CONE_BLUE = 0.2;
 export const CONE_BLUE_FADE = 0.15;
 export const CONE_BLUE_COLOUR: [number, number, number] = [0.2, 0.5, 1.0];
+/** A cone gate's colours: its fire near the tip (hot) and out where it dies (cool), and the outer cone's solid band after the white tip. */
+export interface ConeColours { hot: [number, number, number]; cool: [number, number, number]; band: [number, number, number] }
+export const BLUE_CONE: ConeColours = { hot: FIRE_HOT, cool: FIRE_COOL, band: CONE_BLUE_COLOUR };
+export const YELLOW_CONE: ConeColours = { hot: [1.0, 0.95, 0.7], cool: [1.0, 0.6, 0.1], band: [1.0, 0.75, 0.2] };
 /** Soft edges on the inner cone's fire: it fades out where its surface is within this much (0..1, the cosine of the angle to the eye) of edge-on. Bigger: softer. */
 export const CONE_EDGE_SOFT = 0.6;
 /** The outer cone is drawn blurred (soft edges from outside): the blur's size, as a share of the mouth's radius on the screen. */
@@ -175,8 +179,8 @@ export class GateCone3D {
     private readonly wall: ShaderMaterial;
     private readonly material: ShaderMaterial;
     private readonly picture = new WebGLRenderTarget(CONE_PICTURE_W, CONE_PICTURE_H, { minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false });
-    private readonly tip = new Vector3(CONE_TIP_X, CONE_TIP_Y, CONE_HEIGHT);
-    private readonly mouth = new Vector3(CONE_TIP_X + CONE_LENGTH * Math.cos(CONE_TILT), CONE_TIP_Y, CONE_HEIGHT + CONE_LENGTH * Math.sin(CONE_TILT));
+    private readonly tip: Vector3;
+    private readonly mouth: Vector3;
     /** The cone, at its tip, tilted (CONE_TILT). */
     private readonly cone = new Group();
     private readonly point = new Vector3();
@@ -206,11 +210,14 @@ export class GateCone3D {
     private readonly clearColour = new Color();
     private readonly edge = new Vector3();
 
-    constructor() {
+    /** Its tip at x, y (game units), in its colours. */
+    constructor(x = CONE_TIP_X, y = CONE_TIP_Y, colours: ConeColours = BLUE_CONE) {
+        this.tip = new Vector3(x, y, CONE_HEIGHT);
+        this.mouth = new Vector3(x + CONE_LENGTH * Math.cos(CONE_TILT), y, CONE_HEIGHT + CONE_LENGTH * Math.sin(CONE_TILT));
         this.picture.texture.wrapS = RepeatWrapping;
         this.wall = new ShaderMaterial({
             vertexShader: PICTURE_VERTEX, fragmentShader: WALL_FRAGMENT,
-            uniforms: { ...fireUniforms(), reach: { value: CONE_FIRE_REACH } }, defines: { ...FIRE_DEFINES, CONE_BLACK: CONE_BLACK.toFixed(3) },
+            uniforms: { ...fireUniforms(), fireHot: { value: colours.hot }, fireCool: { value: colours.cool }, reach: { value: CONE_FIRE_REACH } }, defines: { ...FIRE_DEFINES, CONE_BLACK: CONE_BLACK.toFixed(3) },
             blending: NoBlending, depthTest: false, depthWrite: false
         });
         const wallQuad = new Mesh(new PlaneGeometry(2, 2), this.wall);
@@ -254,7 +261,7 @@ export class GateCone3D {
         this.outerWhite = new ShaderMaterial({
             vertexShader: CONE_VERTEX, fragmentShader: WHITE_FRAGMENT, defines: {
                 CONE_WHITE: CONE_WHITE.toFixed(3), CONE_BLUE: CONE_BLUE.toFixed(3), CONE_BLUE_FADE: CONE_BLUE_FADE.toFixed(3),
-                BLUE_COLOUR: `vec3(${CONE_BLUE_COLOUR.map((c) => c.toFixed(3)).join(', ')})`
+                BLUE_COLOUR: `vec3(${colours.band.map((c) => c.toFixed(3)).join(', ')})`
             },
             side: FrontSide, transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true
         });
@@ -278,7 +285,7 @@ export class GateCone3D {
         cap.frustumCulled = false;
         cap.renderOrder = 1;
         this.cone.add(cap);
-        this.cone.position.set(CONE_TIP_X, CONE_TIP_Y, CONE_HEIGHT);
+        this.cone.position.set(x, y, CONE_HEIGHT);
         this.cone.rotation.y = -CONE_TILT; // the mouth (+x) up
         this.scene.add(this.cone);
     }
