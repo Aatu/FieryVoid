@@ -11,9 +11,10 @@
 // flat gate.
 import {
     Group,
-    BackSide, CircleGeometry, FrontSide, CylinderGeometry, MeshBasicMaterial, LinearFilter, Mesh, NoBlending, OrthographicCamera, PerspectiveCamera, PlaneGeometry, RepeatWrapping,
+    BackSide, CircleGeometry, Color, CustomBlending, FrontSide, OneFactor, OneMinusSrcAlphaFactor, Vector2, type Object3D, CylinderGeometry, MeshBasicMaterial, LinearFilter, Mesh, NoBlending, OrthographicCamera, PerspectiveCamera, PlaneGeometry, RepeatWrapping,
     Scene, ShaderMaterial, Vector3, WebGLRenderTarget, type WebGLRenderer
 } from 'three';
+import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { ModelBloom, type BloomSettings } from './modelBloom';
 import { FIRE_DEFINES, FIRE_GLSL, fireUniforms, GATE_FRAME_MS } from './gate3D';
 
@@ -45,8 +46,12 @@ export const CONE_WHITE = 0.075;
 export const CONE_BLUE = 0.2;
 export const CONE_BLUE_FADE = 0.15;
 export const CONE_BLUE_COLOUR: [number, number, number] = [0.2, 0.5, 1.0];
-/** Soft edges, on every layer of both cones: it fades out where its surface is within this much (0..1, the cosine of the angle to the eye) of edge-on. Bigger: softer. */
+/** Soft edges on the inner cone's fire: it fades out where its surface is within this much (0..1, the cosine of the angle to the eye) of edge-on. Bigger: softer. */
 export const CONE_EDGE_SOFT = 0.6;
+/** The outer cone is drawn blurred (soft edges from outside): the blur's size, as a share of the mouth's radius on the screen. */
+export const CONE_BLUR = 0.08;
+/** The blur is worked out at this share of the screen's size. */
+export const CONE_BLUR_RESOLUTION = 0.5;
 /** The outer cone round it (fire and a solid white end, its outside only: it masks the black from outside): this many times as wide. */
 export const CONE_OUTER = 1.08;
 /** The outer cone comes to a point: it reaches this far (game units) past the inner one's tip, so it still holds it. */
@@ -109,9 +114,14 @@ const CONE_FRAGMENT = SOFT_EDGE + /* glsl */ `
 uniform sampler2D picture;
 uniform float gain;
 varying vec2 vUv;
-void main() { gl_FragColor = texture2D(picture, vec2(vUv.x, 1.0 - vUv.y)) * gain * softEdge(); }`;
+void main() {
+    gl_FragColor = texture2D(picture, vec2(vUv.x, 1.0 - vUv.y)) * gain;
+#ifdef SOFT
+    gl_FragColor *= softEdge();
+#endif
+}`;
 /** The outer cone's solid white tip (CONE_WHITE along), then solid blue fading out (CONE_BLUE, CONE_BLUE_FADE). */
-const WHITE_FRAGMENT = SOFT_EDGE + /* glsl */ `
+const WHITE_FRAGMENT = /* glsl */ `
 varying vec2 vUv;
 void main() {
     float along = 1.0 - vUv.y;
@@ -120,17 +130,44 @@ void main() {
     float blue = 1.0 - smoothstep(CONE_WHITE + CONE_BLUE, CONE_WHITE + CONE_BLUE + CONE_BLUE_FADE, along);
     float alpha = max(white, blue);
     if (alpha <= 0.0) discard;
-    gl_FragColor = vec4(mix(BLUE_COLOUR * blue, vec3(1.0), white), alpha) * softEdge(); // premultiplied
+    gl_FragColor = vec4(mix(BLUE_COLOUR * blue, vec3(1.0), white), alpha); // premultiplied
 }`;
 /** The black bottom: opaque, fading out at its edge (premultiplied black). */
-const BLACK_FRAGMENT = SOFT_EDGE + /* glsl */ `
+const BLACK_FRAGMENT = /* glsl */ `
 varying vec2 vUv;
 void main() {
     float along = 1.0 - vUv.y;
     float black = 1.0 - smoothstep(CONE_BLACK - 0.06, CONE_BLACK + 0.01, along);
     if (black <= 0.0) discard;
-    gl_FragColor = vec4(0.0, 0.0, 0.0, black * softEdge());
+    gl_FragColor = vec4(0.0, 0.0, 0.0, black);
 }`;
+
+/** A 9-tap Gaussian blur along `direction` (texels apart), premultiplied colour. */
+const BLUR_VERTEX = /* glsl */ `
+varying vec2 vUv;
+void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+const BLUR_FRAGMENT = /* glsl */ `
+uniform sampler2D source;
+uniform vec2 direction;
+varying vec2 vUv;
+void main() {
+    vec4 sum = texture2D(source, vUv) * 0.2270270;
+    sum += (texture2D(source, vUv + direction) + texture2D(source, vUv - direction)) * 0.1945946;
+    sum += (texture2D(source, vUv + direction * 2.0) + texture2D(source, vUv - direction * 2.0)) * 0.1216216;
+    sum += (texture2D(source, vUv + direction * 3.0) + texture2D(source, vUv - direction * 3.0)) * 0.0540541;
+    sum += (texture2D(source, vUv + direction * 4.0) + texture2D(source, vUv - direction * 4.0)) * 0.0162162;
+    gl_FragColor = sum;
+}`;
+function blurMaterial(over: boolean): ShaderMaterial {
+    return new ShaderMaterial({
+        vertexShader: BLUR_VERTEX, fragmentShader: BLUR_FRAGMENT,
+        uniforms: { source: { value: null }, direction: { value: new Vector2() } },
+        depthTest: false, depthWrite: false,
+        ...(over
+            ? { transparent: true, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor, blendSrcAlpha: OneFactor, blendDstAlpha: OneMinusSrcAlphaFactor }
+            : { blending: NoBlending })
+    });
+}
 
 export class GateCone3D {
     private readonly scene = new Scene();
@@ -160,6 +197,14 @@ export class GateCone3D {
     private innerFire!: Mesh;
     /** The outer cone's bloom (modelBloom.ts), with its own settings. */
     private readonly bloom = new ModelBloom(CONE_BLOOM);
+    /** The outer cone's blur: drawn into `sharp`, blurred across into `across`, then down over the frame. */
+    private sharp: WebGLRenderTarget | null = null;
+    private across: WebGLRenderTarget | null = null;
+    private readonly blurAcross = new FullScreenQuad(blurMaterial(false));
+    private readonly blurDown = new FullScreenQuad(blurMaterial(true));
+    private readonly size = new Vector2();
+    private readonly clearColour = new Color();
+    private readonly edge = new Vector3();
 
     constructor() {
         this.picture.texture.wrapS = RepeatWrapping;
@@ -174,7 +219,7 @@ export class GateCone3D {
 
         this.material = new ShaderMaterial({
             vertexShader: CONE_VERTEX, fragmentShader: CONE_FRAGMENT,
-            uniforms: { picture: { value: this.picture.texture }, gain: { value: 1 } },
+            uniforms: { picture: { value: this.picture.texture }, gain: { value: 1 } }, defines: { SOFT: '' },
             side: BackSide, transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true
         });
         this.blackMaterial = new ShaderMaterial({
@@ -249,6 +294,54 @@ export class GateCone3D {
         for (const child of hidden) child.visible = true;
     }
 
+    /** Draws with only `meshes` of the cone shown. */
+    private only(meshes: readonly Object3D[], draw: () => void): void {
+        const hidden = this.cone.children.filter((child) => child.visible && !meshes.includes(child));
+        for (const child of hidden) child.visible = false;
+        draw();
+        for (const child of hidden) child.visible = true;
+    }
+
+    /** The outer cone, blurred (CONE_BLUR), over the frame. */
+    private renderBlurred(renderer: WebGLRenderer, camera: OrthographicCamera | PerspectiveCamera): void {
+        renderer.getDrawingBufferSize(this.size);
+        const width = Math.max(1, Math.round(this.size.x * CONE_BLUR_RESOLUTION));
+        const height = Math.max(1, Math.round(this.size.y * CONE_BLUR_RESOLUTION));
+        if (!this.sharp || !this.across) {
+            const options = { minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false };
+            this.sharp = new WebGLRenderTarget(width, height, options);
+            this.across = new WebGLRenderTarget(width, height, options);
+        } else if (this.sharp.width !== width || this.sharp.height !== height) {
+            this.sharp.setSize(width, height);
+            this.across.setSize(width, height);
+        }
+        // the blur's size: a share of the mouth's radius on the screen (in the blur's pixels), over its 4 taps each way
+        const tip = this.point.copy(this.tip).project(camera);
+        const side = this.edge.setFromMatrixColumn(camera.matrixWorld, 0).normalize().multiplyScalar(CONE_MOUTH).add(this.tip).project(camera);
+        const mouthPixels = Math.hypot((side.x - tip.x) * 0.5 * width, (side.y - tip.y) * 0.5 * height);
+        const tap = Math.min(8, mouthPixels * CONE_BLUR / 4);
+
+        const previous = renderer.getRenderTarget();
+        const clearAlpha = renderer.getClearAlpha();
+        const clearColour = renderer.getClearColor(this.clearColour);
+        renderer.setClearColor(0x000000, 0);
+        renderer.setRenderTarget(this.sharp);
+        renderer.clear();
+        this.only(this.outerMeshes, () => renderer.render(this.scene, camera));
+        const across = this.blurAcross.material as ShaderMaterial;
+        across.uniforms.source!.value = this.sharp.texture;
+        (across.uniforms.direction!.value as Vector2).set(tap / width, 0);
+        renderer.setRenderTarget(this.across);
+        renderer.clear();
+        this.blurAcross.render(renderer);
+        const down = this.blurDown.material as ShaderMaterial;
+        down.uniforms.source!.value = this.across.texture;
+        (down.uniforms.direction!.value as Vector2).set(0, tap / height);
+        renderer.setRenderTarget(previous);
+        renderer.setClearColor(clearColour, clearAlpha);
+        this.blurDown.render(renderer);
+    }
+
     /** Whether the cone is (about) on the screen: its tip or its mouth in the view. */
     shown(camera: OrthographicCamera | PerspectiveCamera): boolean {
         camera.updateMatrixWorld();
@@ -273,7 +366,9 @@ export class GateCone3D {
             renderer.setRenderTarget(target);
         }
         renderer.clearDepth();
-        renderer.render(this.scene, camera);
+        // the inner cone, sharp; then the outer one, blurred
+        this.only(this.cone.children.filter((child) => !this.outerMeshes.includes(child as Mesh)), () => renderer.render(this.scene, camera));
+        this.renderBlurred(renderer, camera);
         // the outer cone's own bloom over it: a tight, strong glow (CONE_BLOOM)
         this.bloom.renderGlow(renderer, () => this.drawGlow(renderer, camera));
         renderer.autoClear = autoClear;
@@ -289,5 +384,9 @@ export class GateCone3D {
         this.outerWhite.dispose();
         this.bloom.dispose();
         this.picture.dispose();
+        this.sharp?.dispose();
+        this.across?.dispose();
+        this.blurAcross.dispose();
+        this.blurDown.dispose();
     }
 }
