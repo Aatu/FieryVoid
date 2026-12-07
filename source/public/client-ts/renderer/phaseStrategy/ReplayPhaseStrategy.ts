@@ -4,7 +4,7 @@
 // its prototype from PhaseStrategy's while loading, so the loader passes that in; everywhere else the
 // legacy code named PhaseStrategy at call time, so those uses read window.PhaseStrategy. Ported by the
 // checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13).
-import { addSimultaneousToggle, replaySettings, showBallisticMarkers } from '../replaySettings';
+import { addCinematicButton, replaySettings, showBallisticMarkers } from '../replaySettings';
 import type { EWIconContainer, PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { GameData } from '../../types/gamedata';
 import type { Ship } from '../../model/ship';
@@ -230,7 +230,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         }).activate();
         this.replayUI.setSpeed(this.replaySpeed);
         // the "Simultaneous" box beside the controls (replaySettings.ts): switching it replays the turn in the new mode
-        addSimultaneousToggle(() => replayTurnAgain.call(this));
+        addCinematicButton(() => replayTurnAgain.call(this));
     };
 
     ReplayPhaseStrategy.prototype.render = function (this: ReplayPhaseStrategy, coordinateConverter: CoordinateConverter, scene: Scene, zoom: number) {
@@ -574,7 +574,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         requestReplayGamedata.call(this);
     }
 
-    // The simultaneous box switched: the same turn again, built in the new mode (as a turn step does).
+    // The Cinematic button switched: the same turn again, built in the new mode (as a turn step does).
     function replayTurnAgain(this: ReplayPhaseStrategy) {
         if (this.loading) {
             return;

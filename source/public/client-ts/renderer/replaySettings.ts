@@ -1,10 +1,10 @@
-// The replay's "simultaneous" mode: a cinematic replay. All movement plays at once, then all weapon
+// The replay's "simultaneous" mode, shown to the player as "Cinematic": a cinematic replay. All movement plays at once, then all weapon
 // fire at once (ReplayAnimationStrategy's PHASE type); the camera stays where the player puts it (no
 // CameraPositionAnimation pans, no following a moving ship), and the damage texts
 // (SystemDestroyedEffect) and the ballistics' launch and target markers (showBallisticMarkers) stay hidden.
 //
 // The setting is the player's: kept in localStorage, and switched by a small box beside the replay
-// controls (addSimultaneousToggle). The replay is rebuilt when it changes (ReplayPhaseStrategy).
+// controls (addCinematicButton). The replay is rebuilt when it changes (ReplayPhaseStrategy).
 
 const STORAGE_KEY = 'fieryvoid.replay.simultaneous';
 
@@ -29,29 +29,26 @@ export function setSimultaneous(on: boolean): void {
 }
 
 /**
- * Adds the "Simultaneous" box beside the replay controls (#replayUI .replay-active), ticked as the
- * setting is; onChange runs with the new value after the setting is stored. Nothing without the panel.
+ * Adds the "Cinematic" button to the replay panel, beside Movement and Firing (#replayUI #toFiring),
+ * lit (.active) while the setting is on; a click switches it, then onChange runs with the new value.
+ * Nothing without the panel.
  */
-export function addSimultaneousToggle(onChange: (on: boolean) => void): HTMLElement | null {
-    const panel = document.querySelector('#replayUI .replay-active');
-    if (!panel) return null;
-    panel.querySelector('.replay-simultaneous')?.remove();
-    const box = document.createElement('label');
-    box.className = 'replay-simultaneous';
-    box.title = 'Simultaneous: all movement at once, then all weapon fire at once. No camera moves, no damage texts.';
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.id = 'replaySimultaneous';
-    input.checked = replaySettings.simultaneous;
-    input.addEventListener('change', () => {
-        setSimultaneous(input.checked);
-        onChange(input.checked);
+export function addCinematicButton(onChange: (on: boolean) => void): HTMLElement | null {
+    const row = document.querySelector('#replayUI #toFiring')?.parentElement;
+    if (!row) return null;
+    row.querySelector('#cinematic')?.remove();
+    const button = document.createElement('button');
+    button.id = 'cinematic';
+    button.textContent = 'Cinematic';
+    button.title = 'Cinematic replay: all movement and weapon fire at once. No camera moves, no damage texts.';
+    button.classList.toggle('active', replaySettings.simultaneous);
+    button.addEventListener('click', () => {
+        setSimultaneous(!replaySettings.simultaneous);
+        button.classList.toggle('active', replaySettings.simultaneous);
+        onChange(replaySettings.simultaneous);
     });
-    const text = document.createElement('span');
-    text.textContent = 'Simultaneous';
-    box.append(input, text);
-    panel.append(box);
-    return box;
+    row.append(button);
+    return button;
 }
 
 interface MarkerSprite { show(): void; hide(): void }

@@ -82,13 +82,16 @@ export class ShipExplosion3D {
     /**
      * The 3D explosion for the ship's model, or null (2D, no model shown): then the 2D one is used.
      * time: when it starts (as ShipExplosion's).
+     * finalOnly (the cinematic replay): only the final blast in the middle, at `time` itself.
      */
-    static create(scene: ThreeObject, icon: ModelOwner, time: number, webglScene: ExplosionScene | undefined = pageScene(), random: () => number = Math.random): ShipExplosion3D | null {
+    static create(scene: ThreeObject, icon: ModelOwner, time: number, webglScene: ExplosionScene | undefined = pageScene(), random: () => number = Math.random,
+        finalOnly = false): ShipExplosion3D | null {
         // === true: the comparison tests' stand-in answers view3D with something truthy
         if (webglScene?.view3D !== true || !webglScene.shipModels || !webglScene.scene) return null;
         const length = webglScene.shipModels.modelLength(icon);
         if (!length) return null;
-        const plan = blastPlan(length, random);
+        let plan = blastPlan(length, random);
+        if (finalOnly) plan = plan.filter((blast) => blast.at === 'centre').map((blast) => ({ ...blast, delay: 0 }));
         const points = topPoints(webglScene.shipModels, icon, webglScene.scene, plan.length - 2, random);
         if (!points) return null;
         return new ShipExplosion3D(scene, plan, points, time, webglScene.shipModels, icon, webglScene.scene);

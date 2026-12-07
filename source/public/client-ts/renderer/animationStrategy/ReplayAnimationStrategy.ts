@@ -925,8 +925,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
     /** The simultaneous (PHASE) replay: the last shot starts at the latest this share of the way through the movement. */
     const FIRE_DURING_MOVE_SHARE = 0.75;
     /** The simultaneous (PHASE) replay: each destroyed ship starts blowing up at random between these shares of the way from the movement's start to the weapon fire's end. */
-    const DESTRUCTION_FROM = 0.1;
-    const DESTRUCTION_TO = 0.3;
+    const DESTRUCTION_FROM = 0.7;
+    const DESTRUCTION_TO = 0.8;
     /** A share 0..1 from a number, the same every time. */
     const seededShare = (seed: number): number => {
         const x = Math.sin(seed) * 43758.5453;
@@ -1219,7 +1219,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 animation = new window.ShipJumpAnimation(time, this.shipIconContainer.getByShip(ship), this.emitterContainer, this.movementAnimations, noJumpPoint);
                 logAnimation.addLogEntryDestroyed(ship, time, true);
             } else {
-                animation = new window.ShipDestroyedAnimation(time, this.shipIconContainer.getByShip(ship), this.emitterContainer, this.movementAnimations);
+                // the cinematic replay (destroyAt): the final blast alone
+                animation = new window.ShipDestroyedAnimation(time, this.shipIconContainer.getByShip(ship), this.emitterContainer, this.movementAnimations, destroyAt !== undefined);
                 logAnimation.addLogEntryDestroyed(ship, time, false);
             }
             time += animation.getDuration();
