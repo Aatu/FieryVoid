@@ -126,6 +126,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         firingPhaseStartTime: number | null; // the same
         /** The simultaneous replay: how long after the movement starts the last shot may start (ms; buildAnimations). */
         fireSpread?: number | null;
+        /** The simultaneous replay: how long after the movement starts the last ballistic may be launched (ms; buildAnimations). */
+        ballisticSpread?: number | null;
         isDone(): boolean;
         toFiringPhase(): this;
         toMovementPhase(): this;
@@ -244,8 +246,11 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             // PHASE: the ships fire while they move - every shot starts at random from the start of the
             // movement to FIRE_DURING_MOVE_SHARE of the way through it (shots take the ships where they are then)
             this.fireSpread = Math.max(SIMULTANEOUS_FIRE_SPREAD, FIRE_DURING_MOVE_SHARE * (movementEnd - this.movementPhaseStartTime));
+            // the ballistics are launched early, in the first BALLISTIC_LAUNCH_SHARE of the movement
+            this.ballisticSpread = BALLISTIC_LAUNCH_SHARE * (movementEnd - this.movementPhaseStartTime);
             fireEnd = Math.max(time, settle(animateWeaponFire.call(this, this.movementPhaseStartTime, logAnimation)));
             this.fireSpread = null;
+            this.ballisticSpread = null;
         } else {
             fireEnd = settle(animateWeaponFire.call(this, time, logAnimation));
         }
@@ -862,7 +867,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                     this.turn,
                     this.emitterContainer,
                     logAnimation,
-                    normals
+                    normals,
+                    this.ballisticSpread ?? undefined // the simultaneous replay: launched together, early in the movement
                 );
 
                 this.animations.push(hexAnim);
@@ -904,6 +910,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                     damageIndex: damageIndex,
                     simultaneous: this.type === ReplayAnimationStrategy.type.PHASE,
                     simultaneousSpread: this.fireSpread ?? undefined,
+                    ballisticSpread: this.ballisticSpread ?? undefined,
                     fireOrderFilter: function (fire: IncomingFire) {
                         return !volleys.handledIds.has(String(fire.id));
                     }
@@ -924,6 +931,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
     let VOLLEY_STAGGER = 400;
     /** The simultaneous (PHASE) replay: the last shot starts at the latest this share of the way through the movement. */
     const FIRE_DURING_MOVE_SHARE = 0.75;
+    /** The simultaneous (PHASE) replay: the ballistics are launched at random within this share of the movement's start. */
+    const BALLISTIC_LAUNCH_SHARE = 0.1;
     /** The simultaneous (PHASE) replay: each destroyed ship starts blowing up at random between these shares of the way through the movement. */
     const DESTRUCTION_FROM = 0.7;
     const DESTRUCTION_TO = 0.8;
@@ -1012,6 +1021,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                         skipCamera: true, //one shared pan for the whole volley, above
                         simultaneous: this.type === ReplayAnimationStrategy.type.PHASE,
                         simultaneousSpread: this.fireSpread ?? undefined,
+                        ballisticSpread: this.ballisticSpread ?? undefined,
                         fireOrderFilter: function (fire: IncomingFire) {
                             return volley.orderIds.has(String(fire.id));
                         }

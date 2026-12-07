@@ -8,6 +8,19 @@ import { BOARD_EFFECT_Z, Bolt3D, boltOpacity, flightPoint, missFlight, worldDire
 import { ModelImpact, systemOrigin3D, type BoardPoint, type OriginScene } from '../../../weaponOrigin3D';
 import { boltSize, type ProjectileFlight } from './projectile';
 
+/** What flies: a Bolt3D by default, or another head placed the same way (torpedo3D.ts). */
+export interface Head3D {
+    readonly root: Object3D;
+    addTo(parent: Object3D): void;
+    place(at: BoardPoint, direction: ReturnType<typeof worldDirection>, boardZScale: number, opacity: number): void;
+    dispose(): void;
+    /** A head that changes with time by itself (a torpedo's spin). */
+    spin?(total: number): void;
+}
+
+/** A launch further than this (game units) from the shooter as it is now: from the launch hex (a ballistic, launched at the turn's start). */
+export const LAUNCH_SLACK = 30;
+
 /** What AllWeaponFireAgainstShipAnimation tells a bolt for the 3D view. */
 export interface Bolt3DArgs {
     shooterIcon?: unknown;
@@ -35,7 +48,9 @@ interface State {
     shift: [number, number, number] | null;
     impact: ModelImpact | null;
     flight: Flight3D | null;
-    bolt: Bolt3D | null;
+    bolt: Head3D | null;
+    /** Makes the head (a Bolt3D of the effect's parts, unless given). */
+    head: ((effect: BoltFlight) => Head3D) | null;
     in3D: boolean;
 }
 
@@ -55,9 +70,10 @@ export function newReservations(pool: unknown, before: Set<object>): Reserved[] 
 }
 
 /** Starts following a bolt for the 3D view (nothing to do without anything to aim from or at). */
-export function watchBolt3D(effect: object, args: Bolt3DArgs, particles: ParticleSlot[], explosions: Reserved[], opacity = 1): void {
+export function watchBolt3D(effect: object, args: Bolt3DArgs, particles: ParticleSlot[], explosions: Reserved[], opacity = 1,
+    head: ((effect: BoltFlight) => Head3D) | null = null): void {
     if (args.shooterIcon === undefined && args.targetIcon === undefined) return;
-    states.set(effect, { args, particles, opacity, explosions, shift: null, impact: null, flight: null, bolt: null, in3D: false });
+    states.set(effect, { args, particles, opacity, explosions, shift: null, impact: null, flight: null, bolt: null, head, in3D: false });
 }
 
 /** Moves the explosion particles by delta (board frame; z against the emitter's own). */
@@ -71,12 +87,14 @@ export function shiftExplosions(explosions: readonly Reserved[], delta: readonly
     }
 }
 
-type BoltFlight = ProjectileFlight & { hasParticle?: unknown };
+export type BoltFlight = ProjectileFlight & { hasParticle?: unknown };
 
 /** The flight in the board's frame, from where the shot leaves to its hit (or past its aim, a miss). */
 function flightOf(effect: BoltFlight, state: State, page: OriginScene): Flight3D {
-    const start: BoardPoint = systemOrigin3D(state.args.shooterIcon, state.args.weaponId, page)
+    let start: BoardPoint = systemOrigin3D(state.args.shooterIcon, state.args.weaponId, page)
         ?? { x: effect.origin.x, y: effect.origin.y, z: BOARD_EFFECT_Z };
+    // a ballistic launched from where the shooter was at the turn's start: from there, at the weapon's height
+    if (Math.hypot(start.x - effect.origin.x, start.y - effect.origin.y) > LAUNCH_SLACK) start = { x: effect.origin.x, y: effect.origin.y, z: start.z };
     if (effect.hit) {
         state.impact ??= new ModelImpact(state.args.targetIcon, state.args.hitSystems ?? []);
         const end = state.impact.point(start, page) ?? { x: effect.target.x, y: effect.target.y, z: BOARD_EFFECT_Z };
@@ -134,12 +152,13 @@ export function renderBolt3D(effect: BoltFlight, total: number, page: OriginScen
         }
     }
     if (!state.bolt) {
-        state.bolt = new Bolt3D(partsOf(effect));
+        state.bolt = state.head ? state.head(effect) : new Bolt3D(partsOf(effect));
         state.bolt.addTo(scene);
     }
     const zScale = scene.scale.z;
     const u = effect.duration > 0 ? (total - effect.time) / effect.duration : 1;
     const opacity = boltOpacity(total, effect.time, effect.duration, effect.fadeInSpeed, effect.fadeOutSpeed);
+    state.bolt.spin?.(total);
     state.bolt.place(flightPoint(state.flight, u), worldDirection(state.flight.start, state.flight.end, zScale), zScale, opacity);
 }
 
@@ -152,6 +171,7 @@ export function cleanUpBolt3D(effect: object): void {
 
 /** For tests: the bolt drawn for an effect, if any. */
 export function bolt3DOf(effect: object): Bolt3D | null {
-    return states.get(effect)?.bolt ?? null;
+    const head = states.get(effect)?.bolt ?? null;
+    return head instanceof Bolt3D ? head : null;
 }
 

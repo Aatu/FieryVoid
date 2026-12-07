@@ -62,7 +62,12 @@ interface FireOpts {
     simultaneous?: boolean;
     /** simultaneous: the shots start at random within this long (ms) of the animation's time; default SIMULTANEOUS_FIRE_SPREAD. */
     simultaneousSpread?: number;
+    /** simultaneous: the ballistics' spread instead (launched early); each leaves from its shooter as it is then, not its launch hex. */
+    ballisticSpread?: number;
 }
+
+/** The simultaneous replay's animations (their options): kept off the animation, whose own fields the comparison tests read. */
+const cinematic = new WeakMap<object, FireOpts>();
 
 /** The simultaneous replay: every shot at the ship starts within this long of the others (ms), at random. */
 export const SIMULTANEOUS_FIRE_SPREAD = 600;
@@ -148,6 +153,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
             }
 
             const simultaneous = Boolean(opts.simultaneous);
+            if (simultaneous) cinematic.set(this, opts);
             const spread = opts.simultaneousSpread ?? SIMULTANEOUS_FIRE_SPREAD;
             let together = 0; // simultaneous: the longest group, all starting at once
             this.incomingFire.forEach(function (this: AllWeaponFireAgainstShipAnimation, group: IncomingFire[]) {
@@ -159,7 +165,8 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                 }), this.time + this.duration);
 
                 const durations = group.map(function (this: AllWeaponFireAgainstShipAnimation, fire: IncomingFire) {
-                    extraTime = simultaneous ? Math.random() * spread : extraTime + Math.random() * 100 + 300;
+                    const ballistic = simultaneous && fire.weapon.ballistic && opts.ballisticSpread !== undefined;
+                    extraTime = simultaneous ? Math.random() * (ballistic ? opts.ballisticSpread! : spread) : extraTime + Math.random() * 100 + 300;
                     return buildFireAnimations.call(this, fire, extraTime) + extraTime;
                 }, this);
 
@@ -341,7 +348,9 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
         void (weapon.animationColorArray[incomingFire.firingMode] || weapon.animationColor);
         let startLocationTime = startTime;
         let fromLaunchHex = false;
-        if (weapon.ballistic && (!weapon.hasSpecialLaunchHexCalculation && incomingFire.fireOrder.targetid !== incomingFire.fireOrder.shooterid)) {//Some weapons target own ship e.g. Shield Reinforcement)) {
+        // the simultaneous replay launches ballistics during the movement, from the shooter as it is then
+        const launchedLive = cinematic.get(this)?.ballisticSpread !== undefined;
+        if (weapon.ballistic && !launchedLive && (!weapon.hasSpecialLaunchHexCalculation && incomingFire.fireOrder.targetid !== incomingFire.fireOrder.shooterid)) {//Some weapons target own ship e.g. Shield Reinforcement)) {
             startLocationTime = 0;
             fromLaunchHex = true;
         }
@@ -564,7 +573,8 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                     time: startTime,
                     damagedNames: damagedNames,
                     critNames: critNames,
-                    systemDestroyedEffect: this.systemDestroyedEffect
+                    systemDestroyedEffect: this.systemDestroyedEffect,
+                    ...bolt3D // 3D (torpedo3D.ts): from and to the models
                 });
             //case "beam": //Marcin Sawicki: to me, beam would be the same as laser - calling this animation "bolt" instead! No actual in game change, "beam" will still lead here by "default" option
             case "bolt":

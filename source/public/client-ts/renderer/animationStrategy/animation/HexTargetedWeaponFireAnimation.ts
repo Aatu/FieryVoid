@@ -37,13 +37,16 @@ export interface HexTargetedWeaponFireAnimation extends Animation {
 }
 
 export interface HexTargetedWeaponFireAnimationConstructor {
-    new (time: number, movementAnimations: MovementAnimations, shipIconContainer: ShipIconContainer, turn: number, particleEmitterContainer: ThreeObject, logAnimation: LogAnimation, fires?: HexTargetedFire[]): HexTargetedWeaponFireAnimation;
+    new (time: number, movementAnimations: MovementAnimations, shipIconContainer: ShipIconContainer, turn: number, particleEmitterContainer: ThreeObject, logAnimation: LogAnimation, fires?: HexTargetedFire[], launchSpread?: number): HexTargetedWeaponFireAnimation;
     prototype: HexTargetedWeaponFireAnimation;
 }
 
+/** The simultaneous replay's animations: the spread their shots are launched within (kept off the animation, whose own fields the comparison tests read). */
+const launchSpreads = new WeakMap<object, number>();
+
 export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstructor): HexTargetedWeaponFireAnimationConstructor {
 
-    const HexTargetedWeaponFireAnimation = function HexTargetedWeaponFireAnimation(this: HexTargetedWeaponFireAnimation, time: number, movementAnimations: MovementAnimations, shipIconContainer: ShipIconContainer, turn: number, particleEmitterContainer: ThreeObject, logAnimation: LogAnimation, fires?: HexTargetedFire[]) {
+    const HexTargetedWeaponFireAnimation = function HexTargetedWeaponFireAnimation(this: HexTargetedWeaponFireAnimation, time: number, movementAnimations: MovementAnimations, shipIconContainer: ShipIconContainer, turn: number, particleEmitterContainer: ThreeObject, logAnimation: LogAnimation, fires?: HexTargetedFire[], launchSpread?: number) {
 
         this.duration = 0;
         this.time = time || 0;
@@ -57,6 +60,19 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
         // 🔧 Use the provided fires (per ship) if given, else fall back to global.
         this.allFire = fires || window.weaponManager.getAllHexTargetedBallistics();
 
+        if (launchSpread !== undefined) {
+            // the simultaneous replay: every shot launched at random within launchSpread of the start, together
+            // rather than one after another, each from its shooter as it is then (buildAnimation)
+            launchSpreads.set(this, launchSpread);
+            let longest = 0;
+            this.allFire.forEach(function (this: HexTargetedWeaponFireAnimation, fire: HexTargetedFire) {
+                const at = this.time + Math.random() * launchSpread;
+                this.logAnimation.addLogEntryFire(fire.fireOrder, at);
+                longest = Math.max(longest, at - this.time + buildAnimation.call(this, fire, at));
+            }, this);
+            this.duration = longest;
+            return;
+        }
         this.allFire.forEach(function (this: HexTargetedWeaponFireAnimation, fire: HexTargetedFire) {
             this.logAnimation.addLogEntryFire(fire.fireOrder, this.time + this.duration);
             this.duration += buildAnimation.call(this, fire, this.duration + this.time);
@@ -89,7 +105,10 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
         if (window.shipManager.shouldBeHidden(shooter)) return 0;
 
         const icon = this.shipIconContainer.getByShip(shooter);
-        const startPosition = window.FireAnimationHelper.getShipPositionForFiring(icon, time, this.movementAnimations, weapon, this.turn, fire.fireOrder);
+        // the simultaneous replay launches a ballistic from its shooter as it is then, not from its launch hex
+        const startPosition = launchSpreads.has(this) && weapon.ballistic
+            ? window.FireAnimationHelper.getShipPositionAtTime(icon, time, this.movementAnimations)
+            : window.FireAnimationHelper.getShipPositionForFiring(icon, time, this.movementAnimations, weapon, this.turn, fire.fireOrder);
         // ts-client-fixes: a null x skips the conversion (new Offset(null, y) threw on null.q, crashing the replay) and reaches the guard below.
         let endPosition = fire.fireOrder.x === null ? null
             : coordinateConverter.fromHexToGame(new Offset(fire.fireOrder.x as number, fire.fireOrder.y as number));
@@ -160,7 +179,10 @@ export function createHexTargetedWeaponFireAnimation(Animation: AnimationConstru
                     color: color,
                     hit: hit,
                     damage: 0,
-                    time: time
+                    time: time,
+                    // 3D (torpedo3D.ts): from the weapon on the shooter's model to the hex
+                    shooterIcon: icon,
+                    weaponId: weapon.id
                 });
                 break;
         }

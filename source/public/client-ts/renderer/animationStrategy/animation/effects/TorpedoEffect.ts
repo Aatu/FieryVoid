@@ -4,7 +4,17 @@ import { inheritLegacyConstructor, legacyPrototype } from '../../../../legacyCom
 import type { ThreeObject } from '../../../../types/three';
 import type { ParticleAnimationConstructor } from '../ParticleAnimation';
 import type { ProjectileArgs } from './BoltEffect';
-import { addHitExplosions, createGlowParticles, playSoundCopy, setUpFlight } from './projectile';
+import { addHitExplosions, createGlowParticles, playSoundCopy, setUpFlight, type GlowParticle } from './projectile';
+import { cleanUpBolt3D, newReservations, renderBolt3D, reservationsOf, watchBolt3D, type BoltFlight } from './bolt3DFlight';
+import { Torpedo3D } from '../../../torpedo3D';
+
+/** 3D (torpedo3D.ts): the ball's particles as sprites, in the effect's colour. */
+function torpedoHead(particles: readonly GlowParticle[]) {
+    return (effect: BoltFlight) => new Torpedo3D(particles.map((p) => ({
+        size: p.size, opacity: p.opacity, cell: p.texture, color: effect.color as { r: number; g: number; b: number },
+        angle: p.angle * Math.PI / 180, spin: p.angleChange * Math.PI / 180
+    })), effect.time);
+}
 
 export function createTorpedoEffect(ParticleAnimation: ParticleAnimationConstructor) {
 
@@ -50,9 +60,13 @@ export function createTorpedoEffect(ParticleAnimation: ParticleAnimationConstruc
                 TorpedoEffect.cachedExplosionAudio = new Audio("client/renderer/animationStrategy/animation/sound/ExplosionAudio.mp3");
             }
 
+            // 3D (bolt3DFlight.ts, torpedo3D.ts): which particles are the hit's explosion, and which the ball
+            const before = reservationsOf(this.emitterContainer);
             addHitExplosions(this, args, 3);
+            const explosions = newReservations(this.emitterContainer, before);
 
-            createGlowParticles(this, this.size, this.color, this.origin);
+            const ball = createGlowParticles(this, this.size, this.color, this.origin);
+            watchBolt3D(this, args, ball.map((p) => p.slot), explosions, 1, torpedoHead(ball));
 
             if (args.systemDestroyedEffect) {
                 args.systemDestroyedEffect.add(this.target, args.damagedNames, this.time + this.duration);
@@ -64,11 +78,16 @@ export function createTorpedoEffect(ParticleAnimation: ParticleAnimationConstruc
             return this.duration + this.fadeOutSpeed;
         }
 
+        override cleanUp(): void {
+            cleanUpBolt3D(this);
+        }
+
         // --- 🔊 Add render() just for sound timing ---
         override render(now: number, total: number, last: number, delta: number, zoom: unknown, back?: unknown, paused?: unknown): void {
             if (this.emitterContainer && this.emitterContainer.render) {
                 this.emitterContainer.render(now, total, last, delta, zoom);
             }
+            renderBolt3D(this, total as number);
 
             // --- Only play sounds once the animation has actually started running ---
             // Prevent sounds from triggering during replay preload or setup.
@@ -97,7 +116,7 @@ export function createTorpedoEffect(ParticleAnimation: ParticleAnimationConstruc
     }
 
     inheritLegacyConstructor(TorpedoEffect);
-    legacyPrototype(TorpedoEffect, ['getDuration', 'render']);
+    legacyPrototype(TorpedoEffect, ['getDuration', 'render', 'cleanUp']);
 
     return TorpedoEffect;
 }

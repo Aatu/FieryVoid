@@ -170,23 +170,37 @@ export function renderBoltSounds(effect: ProjectileSounds, launchAudio: HTMLAudi
     }
 }
 
-/** TorpedoEffect's and BlinkEffect's glowing ball: 5-7 spinning bolt pairs around two glows. */
-export function createGlowParticles(effect: ProjectileFlight, size: number, color: unknown, position: { x: number; y: number }): void {
+/** A particle of the glowing ball, for the 3D view (torpedo3D.ts GlowPart, its picture a texture index of BaseParticle's). */
+export interface GlowParticle { slot: ParticleSlot; size: number; opacity: number; texture: number; angle: number; angleChange: number }
+
+/**
+ * TorpedoEffect's and BlinkEffect's glowing ball: 5-7 spinning bolt pairs around two glows. Returned: its
+ * particles, as given (degrees), for the 3D view (the 2D effect does not use them).
+ */
+export function createGlowParticles(effect: ProjectileFlight, size: number, color: unknown, position: { x: number; y: number }): GlowParticle[] {
     const texture = window.BaseParticle.prototype.texture;
+    const made: GlowParticle[] = [];
+    const keep = (particle: ThreeObject, size: number, opacity: number, picture: number, angle: number, angleChange: number) =>
+        made.push({ slot: { particle, index: particle.index as number }, size, opacity, texture: picture, angle, angleChange });
     let particle;
     let amount = Math.ceil(Math.random() * 3) + 4;
     while (amount--) {
         const angle = Math.random() * 360;
         particle = effect.emitterContainer.getParticle(effect);
         particle.setSize(size * 0.5).setFadeIn(effect.time, effect.fadeInSpeed).setFadeOut(effect.time + effect.duration, effect.fadeOutSpeed).setOpacity(0.3).setActivationTime(effect.time).setVelocity(effect.speedVector).setPosition(position).setTexture(texture.bolt).setColor(color).setAngle(angle).setAngleChange(0.4);
+        keep(particle, size * 0.5, 0.3, texture.bolt, angle, 0.4);
 
         particle = effect.emitterContainer.getParticle(effect);
         particle.setSize(size * 1.2).setFadeIn(effect.time, effect.fadeInSpeed).setFadeOut(effect.time + effect.duration, effect.fadeOutSpeed).setOpacity(0.2).setActivationTime(effect.time).setVelocity(effect.speedVector).setPosition(position).setTexture(texture.bolt).setColor(color).setAngle(angle).setAngleChange(0.4);
+        keep(particle, size * 1.2, 0.2, texture.bolt, angle, 0.4);
     }
 
     particle = effect.emitterContainer.getParticle(effect);
     particle.setSize(size).setFadeIn(effect.time, effect.fadeInSpeed).setFadeOut(effect.time + effect.duration, effect.fadeOutSpeed).setOpacity(0.5).setActivationTime(effect.time).setVelocity(effect.speedVector).setPosition(position).setTexture(texture.glow).setColor(color);
+    keep(particle, size, 0.5, texture.glow, 0, 0);
 
     particle = effect.emitterContainer.getParticle(effect);
     particle.setSize(size / 4).setFadeIn(effect.time, effect.fadeInSpeed).setFadeOut(effect.time + effect.duration, effect.fadeOutSpeed).setOpacity(1.0).setActivationTime(effect.time).setVelocity(effect.speedVector).setPosition(position).setTexture(texture.glow).setColor(color);
+    keep(particle, size / 4, 1, texture.glow, 0, 0);
+    return made;
 }

@@ -17,7 +17,7 @@ import type { Object3D } from 'three';
 import { BOARD_EFFECT_Z, missFlight, type BoltPart } from '../../../bolt3D';
 import { ARC_BREAK, Missile3D, weaveFor, type Point3 } from '../../../missile3D';
 import { ModelImpact, systemOrigin3D, type BoardPoint, type OriginScene } from '../../../weaponOrigin3D';
-import { setOpacity, shiftExplosions, type Bolt3DArgs, type ParticleSlot, type Reserved } from './bolt3DFlight';
+import { LAUNCH_SLACK, setOpacity, shiftExplosions, type Bolt3DArgs, type ParticleSlot, type Reserved } from './bolt3DFlight';
 import { boltSize, type ProjectileFlight } from './projectile';
 
 /** What AllWeaponFireAgainstShipAnimation tells a missile for the 3D view. */
@@ -29,8 +29,7 @@ export interface Missile3DArgs extends Bolt3DArgs {
 /** The 3D missile in the 2D view as well (false: the 2D effect's particles there, as legacy). */
 export const MISSILE_3D_IN_2D = true;
 
-/** A launch further than this (game units) from the shooter as it is now: from the launch hex (a ballistic, launched at the turn's start). */
-export const LAUNCH_SLACK = 30;
+export { LAUNCH_SLACK } from './bolt3DFlight';
 
 interface State {
     args: Missile3DArgs;
