@@ -251,8 +251,9 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         }
         time = fireEnd;
         time = settle(animateVortexLifecycle.call(this, time));
-        // PHASE: the ships blow up while the last shots are still flying, DESTRUCTION_LEAD before the fire ends
-        const destroyAt = this.type === ReplayAnimationStrategy.type.PHASE ? Math.max(this.firingPhaseStartTime, fireEnd - DESTRUCTION_LEAD) : time;
+        // PHASE: the ships blow up halfway (DESTRUCTION_SHARE) through the replay of the movement and the fire
+        const destroyAt = this.type === ReplayAnimationStrategy.type.PHASE
+            ? this.movementPhaseStartTime + DESTRUCTION_SHARE * (fireEnd - this.movementPhaseStartTime) : time;
         time = Math.max(time, settle(animateShipDestruction.call(this, destroyAt, logAnimation)));
         time += 100;
 
@@ -918,8 +919,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
     let VOLLEY_STAGGER = 400;
     /** The simultaneous (PHASE) replay: the last shot starts at the latest this share of the way through the movement. */
     const FIRE_DURING_MOVE_SHARE = 0.75;
-    /** The simultaneous (PHASE) replay: destroyed ships start blowing up this long (ms) before the weapon fire ends. */
-    const DESTRUCTION_LEAD = 4000;
+    /** The simultaneous (PHASE) replay: destroyed ships start blowing up this share of the way from the movement's start to the weapon fire's end. */
+    const DESTRUCTION_SHARE = 0.5;
     /** A destroyed fighter starts fading this long (ms) after the killing shot lands, and is gone this long after that. */
     const FIGHTER_FADE_DELAY = 300;
     const FIGHTER_FADE_DURATION = 800;
