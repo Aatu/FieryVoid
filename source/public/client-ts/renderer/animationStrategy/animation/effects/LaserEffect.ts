@@ -13,6 +13,11 @@ import type { Weapon } from '../../../../model/shipSystem';
 import type { ShipIcon } from '../../../icon/ShipIcon';
 import { ModelImpact, emitterMeshes, raiseMeshes, systemOrigin3D, type BoardPoint } from '../../../weaponOrigin3D';
 import type { LineEnd } from '../../../sprite/LineSprite';
+import { Beam3D } from '../../../beam3D';
+import type { Object3D } from 'three';
+
+/** 3D view: each laser's crossed-plane beam (placeBeam3D). */
+const beams = new WeakMap<object, Beam3D>();
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -196,6 +201,8 @@ export function createLaserEffect(Animation: AnimationConstructor) {
             this.startCaps.forEach(cap => this.scene.remove(cap));
             this.endCaps.forEach(cap => this.scene.remove(cap));
             this.particleEmitter.cleanUp();
+            beams.get(this)?.dispose();
+            beams.delete(this);
         }
 
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -272,6 +279,7 @@ export function createLaserEffect(Animation: AnimationConstructor) {
                 laser.multiplyOpacity(opacity);
                 laser.setStartAndEnd(startAndEnd.start, startAndEnd.end);
             });
+            placeBeam3D(this, startAndEnd.start, startAndEnd.end, opacity);
 
             this.startCaps.forEach(cap => {
                 cap.position.x = startAndEnd.start.x;
@@ -310,6 +318,34 @@ export function createLaserEffect(Animation: AnimationConstructor) {
         raiseMeshes(effect.lasers.map((laser) => laser.mesh), state !== 0);
         raiseMeshes(effect.startCaps, start);
         raiseMeshes([...effect.endCaps, ...emitterMeshes(effect.particleEmitter as never)], end);
+    }
+
+    /**
+     * 3D view: the beam drawn as crossed planes (Beam3D) in place of the flat strips, from the same ends
+     * (an end without a model at the board's effect z); back in 2D the strips again. Kept beside the
+     * effect, not on it: the comparison tests read the effect's own fields.
+     */
+    function placeBeam3D(effect: LaserEffect, start: LineEnd, end: LineEnd, opacity: number): void {
+        const page = (window as unknown as { webglScene?: { view3D?: boolean; scene?: Object3D } }).webglScene;
+        const scene = page?.view3D === true ? page.scene : undefined;
+        let beam = beams.get(effect);
+        if (!scene) {
+            if (beam?.root.visible || effect.lasers[0]?.mesh.visible === false) {
+                if (beam) beam.root.visible = false;
+                effect.lasers.forEach(laser => { laser.mesh.visible = true; });
+            }
+            return;
+        }
+        if (!beam) {
+            beam = new Beam3D(effect.lasers.map(laser => ({
+                texture: laser.material.map, color: laser.material.color, width: laser.mesh.scale.y, opacity: laser.opacity
+            })));
+            beam.addTo(scene);
+            beams.set(effect, beam);
+        }
+        effect.lasers.forEach(laser => { laser.mesh.visible = false; });
+        const at = (p: LineEnd) => ({ x: p.x, y: p.y, z: p.z ?? 201 });
+        beam.place(at(start), at(end), scene.scale.z, opacity);
     }
 
     function createLaser(this: LaserEffect, color: ThreeObject, opacity: number, width: number, intensity: number): LineSprite {
