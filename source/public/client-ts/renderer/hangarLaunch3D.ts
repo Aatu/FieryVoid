@@ -7,26 +7,18 @@
 //
 // In the 3D view, when the carrier has a model with its hangar's position set (img/3d/ships.json
 // "systems") and the flight's class has a model too, each fighter, one after another, starts at the
-// hangar and flies out along a smooth curve: LAUNCH_RUN straight on in the direction it was launched
-// (the flight's facing), then curving up or down into its own place in the flight. Otherwise (2D, no
-// models, no hangar position) the flight just appears at its launch time.
+// hangar and flies out along a smooth curve: `run` straight on in the direction it was launched (the
+// flight's facing), then curving up or down into its own place in the flight. Otherwise (2D, no
+// models, no hangar position) the flight just appears at its launch time. The path's settings are the
+// carrier class's (img/3d/ships.json "launch", over the defaults: shipModelCatalog.ts LaunchSettings),
+// tried out in the ship editor (editor/launchPanel.ts), which plays the same HangarLaunch.
 //
 // The fighters' models are moved by ShipModels3D.placements: each frame, given where the model would
 // be drawn, where to draw it instead.
 import { Matrix4, Object3D, Quaternion, Vector3 } from 'three';
 import type { ModelOwner, ShipModels3D } from './shipModels3D';
 import type { Point } from '../types/geometry';
-
-/** How long one fighter's flight out takes (ms). */
-export const LAUNCH_FLIGHT_MS = 1400;
-/** The next fighter starts this long after the one before (ms). */
-export const LAUNCH_GAP_MS = 140;
-/** How far a fighter first goes straight out of the hangar (game units; a hex is 86.6 across). */
-export const LAUNCH_RUN = 43;
-/** Share of the flight over which a fighter grows from nothing to full size, coming out of the hull. */
-export const LAUNCH_GROW = 0.15;
-/** From this share of the flight on, a fighter turns from along its path to its place's facing. */
-export const LAUNCH_SETTLE = 0.75;
+import { DEFAULT_LAUNCH, type LaunchSettings } from './shipModelCatalog';
 
 /** What this reads of a ship's icon (ShipIcon). */
 export interface LaunchIcon {
@@ -49,6 +41,8 @@ export interface LaunchPlan {
     facing: number;
     /** The carrier's facing at the end of its move (same units): the flight keeps its facing off it while it rides along. */
     carrierFacing: number;
+    /** The carrier's launch settings (read as it plays: the ship editor changes them). */
+    settings: () => LaunchSettings;
     /**
      * Whether the fighters fly out (3D models and a hangar position), or the flight just appears: asked as it
      * plays (the model list may not be in yet when the replay is built). animated: the same when the replay
@@ -71,21 +65,22 @@ const WORLD = new Object3D();
 const UP = new Vector3(0, 0, 1);
 
 /**
- * Where a fighter is drawn `u` (0..1) of the way out: from the hangar point, LAUNCH_RUN along its
- * heading, then on to its place, `normal` (its world matrix there). A cubic curve, eased out (fast
- * out of the hangar, slowing into place); nose along the path, turning to its place's facing at the end.
+ * Where a fighter is drawn `u` (0..1) of the way out: from the hangar point, `run` along its heading,
+ * then on to its place, `normal` (its world matrix there), lined up with it `approach` before it, the
+ * middle raised by `lift`. A cubic curve, eased out (fast out of the hangar, slowing into place); nose
+ * along the path, turning to its place's facing from `settle` on; growing from nothing until `grow`.
  */
-export function launchMatrix(hangar: Vector3, normal: Matrix4, u: number): Matrix4 {
+export function launchMatrix(hangar: Vector3, normal: Matrix4, u: number, settings: LaunchSettings = DEFAULT_LAUNCH): Matrix4 {
     const end = new Vector3(), endTurn = new Quaternion(), endScale = new Vector3();
     normal.decompose(end, endTurn, endScale);
     const heading = new Vector3(1, 0, 0).applyQuaternion(endTurn).setZ(0);
     if (heading.lengthSq() < 1e-9) heading.set(1, 0, 0);
     heading.normalize();
     const p0 = hangar;
-    const p1 = hangar.clone().addScaledVector(heading, LAUNCH_RUN);
-    const p2 = end.clone().addScaledVector(heading, -LAUNCH_RUN * 0.6);
+    const p1 = hangar.clone().addScaledVector(heading, settings.run).addScaledVector(UP, settings.lift);
+    const p2 = end.clone().addScaledVector(heading, -settings.approach).addScaledVector(UP, settings.lift);
     const p3 = end;
-    const t = 1 - (1 - u) ** 3;
+    const t = 1 - (1 - u) ** settings.ease;
     const s = 1 - t;
     const point = new Vector3()
         .addScaledVector(p0, s * s * s).addScaledVector(p1, 3 * s * s * t)
@@ -101,8 +96,8 @@ export function launchMatrix(hangar: Vector3, normal: Matrix4, u: number): Matri
     side.normalize();
     const up = new Vector3().crossVectors(forward, side);
     const along = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(forward, side, up));
-    const turn = along.slerp(endTurn, smoothstep(LAUNCH_SETTLE, 1, u));
-    const grow = Math.max(0.001, smoothstep(0, LAUNCH_GROW, u));
+    const turn = settings.settle >= 1 ? along : along.slerp(endTurn, smoothstep(settings.settle, 1, u));
+    const grow = settings.grow <= 0 ? 1 : Math.max(0.001, smoothstep(0, settings.grow, u));
     return new Matrix4().compose(point, turn, endScale.multiplyScalar(grow));
 }
 
@@ -116,7 +111,11 @@ export class HangarLaunch {
     active = false;
     private readonly fighters: number;
 
-    constructor(readonly time: number, private readonly plan: LaunchPlan, private readonly followUntil: number | null = null) {
+    /**
+     * models: the models it moves (the ship editor's; default the page's, webglScene.shipModels, in 3D only).
+     */
+    constructor(readonly time: number, private readonly plan: LaunchPlan, private readonly followUntil: number | null = null,
+        private readonly models: () => ShipModels3D | null = () => { const scene = pageModels(); return scene?.view3D === true ? scene.shipModels ?? null : null; }) {
         this.fighters = plan.flightIcon.fighterSprites.filter(Boolean).length;
     }
 
@@ -124,9 +123,10 @@ export class HangarLaunch {
         return this.plan.animated ? this.flyMs() : 0;
     }
 
-    /** How long the fighters take to fly out, the last starting LAUNCH_GAP_MS after the one before it. */
-    private flyMs(): number {
-        return this.fighters > 0 ? LAUNCH_FLIGHT_MS + (this.fighters - 1) * LAUNCH_GAP_MS : 0;
+    /** How long the fighters take to fly out, each starting gapMs after the one before it. */
+    flyMs(): number {
+        const { flightMs, gapMs } = this.plan.settings();
+        return this.fighters > 0 ? flightMs + (this.fighters - 1) * gapMs : 0;
     }
 
     render(_now?: number, total?: number): void {
@@ -146,27 +146,27 @@ export class HangarLaunch {
             flightIcon.setPosition(this.plan.at);
             flightIcon.setFacing(this.plan.facing);
         }
-        const scene = pageModels();
-        const models = scene?.shipModels;
-        if (!models || scene.view3D !== true || elapsed >= this.flyMs() || !this.plan.canFly()) {
+        const models = this.models();
+        if (!models || elapsed >= this.flyMs() || !this.plan.canFly()) {
             this.clear();
             return;
         }
+        const settings = this.plan.settings();
         let order = 0;
         for (const sprite of flightIcon.fighterSprites) {
             if (!sprite) continue;
-            const u = clamp01((elapsed - order++ * LAUNCH_GAP_MS) / LAUNCH_FLIGHT_MS);
+            const u = clamp01((elapsed - order++ * settings.gapMs) / settings.flightMs);
             models.placements.set(sprite, (normal) => {
                 if (u >= 1) return null;
                 const hangar = models.systemPoint(carrierIcon, this.plan.hangarId, WORLD);
-                return hangar ? launchMatrix(hangar, normal, u) : null;
+                return hangar ? launchMatrix(hangar, normal, u, settings) : null;
             });
         }
     }
 
     /** The fighters back to their own places. */
     private clear(): void {
-        const models = pageModels()?.shipModels;
+        const models = this.models() ?? pageModels()?.shipModels;
         if (!models) return;
         for (const sprite of this.plan.flightIcon.fighterSprites) if (sprite) models.placements.delete(sprite);
     }

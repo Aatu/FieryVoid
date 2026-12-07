@@ -15,6 +15,10 @@
 //   Default none.
 // - systems: where the ship's systems sit on the model, by system id: { "12": [x, y, z] }, in the
 //   model's own frame (Blender's, Z up). Set in the ship editor (editor/systemPositions.ts). Default none.
+// - launch: how fighters fly out of the class's hangars in the replay (hangarLaunch3D.ts), only the values
+//   that differ from the defaults: { "run": 43, "approach": 26, "lift": 0, "flightMs": 1400, "gapMs": 140,
+//   "grow": 0.15, "settle": 0.75, "ease": 3 } (LaunchSettings). Set in the ship editor (editor/launchPanel.ts).
+//   The defaults themselves: the code's (DEFAULT_LAUNCH), over which the file's "_default" entry's launch.
 // What this file does not know an entry keeps. One entry per class: a variant sharing a model has an entry of its own.
 //
 // The page loads the file once (shipModelCatalog); the ship editor changes it there and saves it
@@ -30,9 +34,42 @@ import { parseColours } from './modelColours';
 export type SpinAxis = 'x' | 'y' | 'z';
 export interface SpinSettings { node: string; axis: SpinAxis; rpm: number }
 export type SystemPositionsEntry = Record<string, [number, number, number]>;
+
+/**
+ * How a carrier's fighters fly out of its hangar (hangarLaunch3D.ts launchMatrix):
+ * - run: game units straight out of the hangar along the launch direction (a hex is 86.6 across);
+ * - approach: game units before its place the fighter is lined up with it (the curve's last stretch);
+ * - lift: game units the middle of the curve is raised (negative: lowered);
+ * - flightMs: one fighter's flight; gapMs: between one fighter and the next;
+ * - grow: share of the flight over which a fighter grows from nothing (coming out of the hull);
+ * - settle: from this share of the flight on, a fighter turns to its place's facing;
+ * - ease: how sharply it slows into its place (1: an even speed; 3: fast out, slow in).
+ */
+export interface LaunchSettings { run: number; approach: number; lift: number; flightMs: number; gapMs: number; grow: number; settle: number; ease: number }
+export const DEFAULT_LAUNCH: Readonly<LaunchSettings> = { run: 43, approach: 26, lift: 0, flightMs: 1400, gapMs: 140, grow: 0.15, settle: 0.75, ease: 3 };
+/** Each setting's allowed range (the server checks the same: ShipEditorSaving::launch). */
+export const LAUNCH_LIMITS: Readonly<Record<keyof LaunchSettings, readonly [number, number]>> = {
+    run: [0, 500], approach: [0, 500], lift: [-500, 500], flightMs: [100, 10000], gapMs: [0, 5000], grow: [0, 1], settle: [0, 1], ease: [1, 8]
+};
+export const LAUNCH_KEYS = Object.keys(DEFAULT_LAUNCH) as (keyof LaunchSettings)[];
+/** The file's entry for the defaults (not a ship class). */
+export const DEFAULT_ENTRY = '_default';
+
+/** The well-formed launch settings (known keys, numbers in range), or null if none. */
+export function parseLaunch(given: unknown): Partial<LaunchSettings> | null {
+    if (!given || typeof given !== 'object') return null;
+    const out: Partial<LaunchSettings> = {};
+    for (const key of LAUNCH_KEYS) {
+        const value = (given as Record<string, unknown>)[key];
+        const [min, max] = LAUNCH_LIMITS[key];
+        if (finite(value) && value >= min && value <= max) out[key] = value;
+    }
+    return Object.keys(out).length ? out : null;
+}
+
 export interface ShipModelEntry {
     model: string; scale?: number; height?: number; materials?: Record<string, string>; spin?: SpinSettings;
-    systems?: SystemPositionsEntry; [more: string]: unknown
+    systems?: SystemPositionsEntry; launch?: Partial<LaunchSettings>; [more: string]: unknown
 }
 export interface ModelSettings { path: string; scale: number; height: number; materials: Record<string, string>; spin: SpinSettings | null }
 
@@ -81,6 +118,11 @@ export function parseCatalog(json: unknown): Record<string, ShipModelEntry> {
             if (spin) entry.spin = spin;
             else delete entry.spin;
         }
+        if (entry.launch !== undefined) {
+            const launch = parseLaunch(entry.launch);
+            if (launch) entry.launch = launch;
+            else delete entry.launch;
+        }
         if (entry.systems !== undefined) {
             const systems = parseSystems(entry.systems);
             if (Object.keys(systems).length) entry.systems = systems;
@@ -93,6 +135,8 @@ export function parseCatalog(json: unknown): Record<string, ShipModelEntry> {
 
 export class ShipModelCatalog {
     private entries: Record<string, ShipModelEntry> | null = null;
+    /** The file's own launch defaults ("_default"), over DEFAULT_LAUNCH. */
+    private launchDefaults: Partial<LaunchSettings> = {};
     private loading: Promise<void> | null = null;
 
     constructor(private readonly fetcher: () => typeof fetch = () => fetch) { }
@@ -103,7 +147,9 @@ export class ShipModelCatalog {
             try {
                 // revalidated every time, so what the editor saved shows on the next page load
                 const response = await this.fetcher()(CATALOG_PATH, { cache: 'no-cache' });
-                this.entries = response.ok ? parseCatalog(await response.json()) : {};
+                const json = response.ok ? await response.json() as unknown : {};
+                this.entries = parseCatalog(json);
+                this.launchDefaults = parseLaunch((json as Record<string, { launch?: unknown } | undefined> | null)?.[DEFAULT_ENTRY]?.launch) ?? {};
             } catch {
                 this.entries = {};
             }
@@ -128,6 +174,21 @@ export class ShipModelCatalog {
     systemPosition(phpclass: string | undefined, systemId: number | string): [number, number, number] | null {
         const at = phpclass ? this.entries?.[phpclass]?.systems?.[String(systemId)] : undefined;
         return at ? [at[0], at[1], at[2]] : null;
+    }
+
+    /** How the class's fighters fly out of its hangars: its own settings over the defaults. */
+    launchSettings(phpclass: string | undefined): LaunchSettings {
+        return { ...this.defaultLaunch(), ...(phpclass ? this.entries?.[phpclass]?.launch : undefined) };
+    }
+
+    /** The launch defaults: the code's, over which the file's. */
+    defaultLaunch(): LaunchSettings {
+        return { ...DEFAULT_LAUNCH, ...this.launchDefaults };
+    }
+
+    /** The editor's change to the defaults (only what differs from the code's is kept). */
+    setDefaultLaunch(launch: Partial<LaunchSettings>): void {
+        this.launchDefaults = { ...launch };
     }
 
     /** A copy of the class's entry, as the file has it (with what this file does not know). */

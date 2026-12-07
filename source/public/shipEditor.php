@@ -139,11 +139,47 @@ $canSave = ShipEditorSaving::canSave();
             <div id="seMaterialList" class="se-material-list"></div>
         </div>
         <button type="button" id="seManageSystems" class="se-small se-manage">Manage system locations</button>
+        <button type="button" id="seLaunchOpen" class="se-small se-manage">Hangar launch</button>
         <button type="button" id="seSave" class="se-save">Save</button>
         <div id="seSaveStatus" class="se-save-status"></div>
 <?php if (!$canSave): ?>
         <p class="se-help">Saving works on a local server only.</p>
 <?php endif; ?>
+    </aside>
+
+    <!-- The shown carrier's fighter launch path in the replay (img/3d/ships.json "launch",
+         editor/launchPanel.ts) and a test launch of one of the faction's fighters. -->
+    <aside id="seLaunch" class="se-system se-launch" hidden>
+        <button type="button" id="seLaunchClose" class="se-close" title="Close" aria-label="Close">&times;</button>
+        <div class="se-system-head">
+            <span class="se-system-label">Hangar launch</span>
+        </div>
+        <label class="se-field">Hangar <select id="seLaunchHangar"></select></label>
+        <div class="se-launch-grid">
+            <label>Fighters <input id="seLaunchCount" type="number" min="1" max="12" step="1"></label>
+            <label>Direction <select id="seLaunchDirection">
+                <option value="0">Ahead</option><option value="60">60&deg;</option><option value="120">120&deg;</option>
+                <option value="180">Back</option><option value="240">240&deg;</option><option value="300">300&deg;</option>
+            </select></label>
+        </div>
+        <button type="button" id="seLaunchTest" class="se-save">Test animation</button>
+        <label class="se-field se-launch-scope">Settings for <select id="seLaunchScope">
+            <option value="ship">This ship</option><option value="default">Defaults (all ships)</option>
+        </select></label>
+        <div class="se-launch-grid">
+            <label>Run <input id="seLaunch_run" type="number" step="1"></label>
+            <label>Approach <input id="seLaunch_approach" type="number" step="1"></label>
+            <label>Lift <input id="seLaunch_lift" type="number" step="1"></label>
+            <label>Ease <input id="seLaunch_ease" type="number" step="0.25"></label>
+            <label>Flight ms <input id="seLaunch_flightMs" type="number" step="50"></label>
+            <label>Gap ms <input id="seLaunch_gapMs" type="number" step="10"></label>
+            <label>Grow <input id="seLaunch_grow" type="number" step="0.05"></label>
+            <label>Settle <input id="seLaunch_settle" type="number" step="0.05"></label>
+        </div>
+        <button type="button" id="seLaunchReset" class="se-small">Use defaults</button>
+        <button type="button" id="seLaunchSaveDefaults" class="se-small">Save defaults</button>
+        <div id="seLaunchStatus" class="se-save-status"></div>
+        <p class="se-help">Run: straight out of the hangar &middot; Approach: lined up before its place &middot; Lift: the curve raised (negative: lowered) - game units, a hex is 86.6. Ease: 1 even speed, higher slows more into place. Grow, Settle: share of the flight. Highlighted: this ship's own. This ship's settings save with the model panel's Save.</p>
     </aside>
 
     <div id="shipWindowsReact" style="position:fixed; inset:0; pointer-events:none; z-index:10001;"></div>

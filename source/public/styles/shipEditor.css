@@ -299,3 +299,48 @@ html, body.se-page {
 #seMaterials[hidden] {
   display: none;
 }
+
+/* The hangar launch panel (#seLaunch): left of the model panel, at the bottom. */
+.se-launch {
+  top: auto;
+  bottom: 12px;
+  right: 304px;
+  width: 270px;
+}
+.se-launch-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  margin: 8px 0;
+}
+.se-launch-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--fv-text-dim);
+}
+.se-launch-grid input,
+.se-launch-grid select {
+  width: 100%;
+  padding: 3px 4px;
+  color: var(--fv-text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--fv-rule);
+  border-radius: 2px;
+}
+.se-launch-grid input.is-own {
+  border-color: var(--fv-accent);
+}
+.se-launch-grid input:disabled {
+  opacity: 0.4;
+}
+.se-launch .se-field select {
+  flex: 1;
+  min-width: 0;
+}
+.se-launch-scope {
+  margin-top: 10px;
+}
+.se-launch .se-small + .se-small {
+  margin-left: 6px;
+}

@@ -17,6 +17,8 @@
 //   (model frame, systemPositions.ts) and a white sphere marks it (selectSystems).
 // - The model panel (shipModelPanel.ts) sets the class's model, scale and height (img/3d/ships.json,
 //   shipModelCatalog.ts) and the model's material colours (materialColours.ts), and saves them.
+// - "Hangar launch" opens the launch panel (launchPanel.ts): the class's fighter launch path, and a
+//   test flight of one of the faction's fighters launched out of the shown ship.
 import { SkyDome } from '../renderer/terrain/SkyDome';
 import { mapBackgroundUrl } from '../renderer/backgroundTint';
 import {
@@ -30,6 +32,7 @@ import { ShipModels3D, shadowRadius, type ModelledIcon } from '../renderer/shipM
 import { assignDrawOrder } from '../renderer/drawOrder';
 import { editColours } from './materialColours';
 import { editShipModel } from './shipModelPanel';
+import { editLaunch } from './launchPanel';
 import { shipModelCatalog } from '../renderer/shipModelCatalog';
 import { SystemMarker, SystemPositions, catalogStore, systemKey, systemLabel, type PickedSystem, type Position } from './systemPositions';
 import { FACTION_GROUP_ORDER, createGamelobby, factionPickerEntry, type FactionGroupName, type FactionPickerEntry } from '../gamelobby';
@@ -53,6 +56,10 @@ export interface EditorShip {
     imagePath?: string;
     canvasSize?: number;
     pointCost?: number;
+    /** A fighter flight. */
+    flight?: boolean;
+    /** Its systems, by id (the launch panel reads the hangars). */
+    systems?: Record<string, { id: number; name?: string; displayName?: string }> | { id: number; name?: string; displayName?: string }[];
 }
 
 export interface FactionGroup {
@@ -184,6 +191,10 @@ export class ShipEditorView {
     private readonly sky = new SkyDome(1, () => this.requestRender());
     private readonly started = performance.now();
     private lastSky = 0;
+    /** Icons drawn over the ship (the launch panel's test flight), until the next show(). */
+    private extras: ModelledIcon[] = [];
+    /** Called each frame while it returns true (the test launch), before the models are synced. */
+    private ticker: ((now: number) => boolean) | null = null;
 
     /** leftInset: screen pixels the menu covers on the left; the ship starts centred in the rest. */
     constructor(private readonly container: HTMLElement, leftInset = 0) {
@@ -207,6 +218,11 @@ export class ShipEditorView {
         this.scene.scale.z = BOARD_Z_SCALE;
         this.scene.add(hexGrid());
         this.models = new ShipModels3D(() => this.requestRender(), this.renderer);
+        // everything here shares the one hex, stacked as in the game: the ship lowest
+        this.models.stackPlace = () => ({ x: 0, y: 0, hexes: [{ key: '0,0', x: 0, y: 0 }] });
+        this.models.stackOrder = (a, b) => (a === this.icon ? -1 : b === this.icon ? 1 : 0);
+        this.extras = [];
+        this.ticker = null;
         this.icon = null;
         this.reportedModel = null;
         if (ship) {
@@ -221,6 +237,29 @@ export class ShipEditorView {
     }
 
     requestRender(): void { this.dirty = true; }
+
+    /** The shown ship's icon (null: none), and its models: the launch panel's test. */
+    get shipIcon(): ModelledIcon | null { return this.icon; }
+    get shipModels(): ShipModels3D | null { return this.models; }
+
+    /** Draws another icon over the ship until the next show() or removeIcon. */
+    addIcon(icon: ModelledIcon): void {
+        this.extras.push(icon);
+        this.scene.add(icon.mesh);
+        this.requestRender();
+    }
+
+    removeIcon(icon: ModelledIcon): void {
+        this.extras = this.extras.filter((other) => other !== icon);
+        icon.mesh.removeFromParent();
+        this.requestRender();
+    }
+
+    /** Calls tick each frame (performance.now()) while it returns true; another replaces it, null stops it. */
+    animate(tick: ((now: number) => boolean) | null): void {
+        this.ticker = tick;
+        this.requestRender();
+    }
 
     /** The white sphere at a point of the model (its own frame), or none. */
     setMarker(position: Position | null): void {
@@ -249,11 +288,15 @@ export class ShipEditorView {
         }
         // the stars twinkle: a frame every SKY_FRAME_MS even when nothing else moves (one ship: cheap)
         if (performance.now() - this.lastSky >= SKY_FRAME_MS) this.dirty = true;
+        if (this.ticker) {
+            if (!this.ticker(performance.now())) this.ticker = null;
+            this.dirty = true;
+        }
         if (!this.dirty || !this.models) return;
         this.dirty = false;
         const { clientWidth: width, clientHeight: height } = this.container;
         const focus = { ...this.rig.target, radius: shadowRadius(this.rig.zoom, width, height), yaw: this.rig.yaw };
-        this.models.sync(this.icon ? [this.icon] : [], true, this.scene, BOARD_Z_SCALE, focus);
+        this.models.sync(this.icon ? [this.icon, ...this.extras] : [], true, this.scene, BOARD_Z_SCALE, focus);
         const shown = this.icon ? this.models.modelOf(this.icon) : null;
         if ((shown?.model ?? null) !== this.reportedModel) {
             this.reportedModel = shown?.model ?? null;
@@ -414,6 +457,11 @@ export async function startShipEditor(): Promise<void> {
             list.scrollTop = top;
         }
     });
+    const launch = editLaunch({
+        view, catalog: shipModelCatalog, canSave: editorPage.editorCanSave === true,
+        factionShips: () => ships, onChange: () => modelPanel.changed()
+    });
+    $('seLaunchOpen').addEventListener('click', () => launch.open());
     view.onModel = (model) => {
         colours.setModel(model);
         modelPanel.setModel(model);
@@ -423,6 +471,7 @@ export async function startShipEditor(): Promise<void> {
         colours.setModel(null);
         modelPanel.setShip(ship.phpclass);
         view.show(ship);
+        launch.setShip(ship);
         systems.setShip(ship);
         info.textContent = '';
         info.append(element('strong', '', ship.shipClass), element('div', '', ship.phpclass));

@@ -57,7 +57,15 @@ class ShipEditorSaving
         if (!is_string($phpclass) || !preg_match('/^[A-Za-z0-9_]{1,100}$/', $phpclass)) {
             return array(400, array('error' => 'Not a ship class.'));
         }
+        // the fighters' launch path (img/3d/ships.json "launch", renderer/shipModelCatalog.ts LaunchSettings);
+        // "_default" is no class: its entry holds only the defaults' launch
+        $launchSent = array_key_exists('launch', $input);
+        if ($launchSent) {
+            list($error, $launch) = self::launch($input['launch']);
+            if ($error) return array(400, array('error' => $error));
+        }
         $model = isset($input['model']) ? $input['model'] : null;
+        if ($phpclass === self::DEFAULT_ENTRY) $model = null;
         if ($model !== null) {
             if (!is_string($model) || !preg_match(self::MODEL_PATH, $model)) {
                 return array(400, array('error' => 'Not a model path under img/3d.'));
@@ -89,9 +97,18 @@ class ShipEditorSaving
             if (is_array($old)) $catalog = $old;
         }
         $entry = isset($catalog[$phpclass]) && is_array($catalog[$phpclass]) ? $catalog[$phpclass] : array();
-        if ($model === null) {
-            unset($entry['model'], $entry['scale'], $entry['height'], $entry['materials'], $entry['spin'], $entry['systems']);
+        if ($phpclass === self::DEFAULT_ENTRY) {
+            if ($launchSent) {
+                if ($launch) $entry['launch'] = $launch;
+                else unset($entry['launch']);
+            }
+        } else if ($model === null) {
+            unset($entry['model'], $entry['scale'], $entry['height'], $entry['materials'], $entry['spin'], $entry['systems'], $entry['launch']);
         } else {
+            if ($launchSent) {
+                if ($launch) $entry['launch'] = $launch;
+                else unset($entry['launch']);
+            }
             $entry['model'] = $model;
             $entry['scale'] = $scale;
             $entry['height'] = $height;
@@ -114,6 +131,33 @@ class ShipEditorSaving
 
         if (!self::write($file, (object)$catalog)) return array(500, array('error' => 'Could not write ' . self::CATALOG . '.'));
         return array(200, array('file' => self::CATALOG, 'entry' => $entry ? $entry : null));
+    }
+
+    /** The launch settings' keys and their ranges (shipModelCatalog.ts LAUNCH_LIMITS). */
+    const LAUNCH_LIMITS = array(
+        'run' => array(0, 500), 'approach' => array(0, 500), 'lift' => array(-500, 500), 'flightMs' => array(100, 10000),
+        'gapMs' => array(0, 5000), 'grow' => array(0, 1), 'settle' => array(0, 1), 'ease' => array(1, 8)
+    );
+    const DEFAULT_ENTRY = '_default';
+
+    /**
+     * Checks launch settings { run, approach, ... } (any of LAUNCH_LIMITS' keys, each a number in its range):
+     * array(error or null, the settings or null). null (or an empty object) is none.
+     */
+    private static function launch($given)
+    {
+        if ($given === null) return array(null, null);
+        if (!is_array($given)) return array('Launch must be an object of numbers.', null);
+        $launch = array();
+        foreach ($given as $key => $value) {
+            if (!isset(self::LAUNCH_LIMITS[$key])) return array('Unknown launch setting: ' . $key . '.', null);
+            list($min, $max) = self::LAUNCH_LIMITS[$key];
+            if ((!is_int($value) && !is_float($value)) || !is_finite($value) || $value < $min || $value > $max) {
+                return array('Launch ' . $key . ' must be a number from ' . $min . ' to ' . $max . '.', null);
+            }
+            $launch[$key] = $value;
+        }
+        return array(null, $launch ? $launch : null);
     }
 
     /**
