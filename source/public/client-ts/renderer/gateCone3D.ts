@@ -25,6 +25,8 @@ export const CONE_LENGTH = 220;
 export const CONE_MOUTH = 90;
 export const CONE_TIP = 10;
 export const CONE_HEIGHT = 100;
+/** The cone's cross-section is an ellipse: its height (up from the board) this share of its width. */
+export const CONE_FLATTEN = 0.5;
 /** How far the fire reaches along the wall, from the tip to the mouth (in the flat gate's fire scales). */
 export const CONE_FIRE_REACH = 3.0;
 /** The bottom (narrow end) is black this far along the wall from the tip (share of the length); the fire starts at its edge. */
@@ -128,6 +130,7 @@ export class GateCone3D {
         for (const [material, order] of passes) {
             const cone = new Mesh(geometry, material);
             cone.rotation.z = Math.PI / 2;
+            cone.scale.z = CONE_FLATTEN; // the cylinder's own z stays up
             cone.position.set(CONE_TIP_X + CONE_LENGTH / 2, CONE_TIP_Y, CONE_HEIGHT);
             cone.frustumCulled = false;
             cone.renderOrder = order;
@@ -136,6 +139,7 @@ export class GateCone3D {
         const cap = new Mesh(new CircleGeometry(CONE_TIP, 32), this.capMaterial);
         cap.rotation.y = Math.PI / 2; // across the cone's axis, its front to the mouth (+x)
         cap.position.set(CONE_TIP_X, CONE_TIP_Y, CONE_HEIGHT);
+        cap.scale.x = CONE_FLATTEN; // the circle's own x is up once turned
         cap.frustumCulled = false;
         cap.renderOrder = 1;
         this.scene.add(cap);
