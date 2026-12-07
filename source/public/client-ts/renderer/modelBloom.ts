@@ -8,7 +8,8 @@
 // 2. three's UnrealBloomPass blurs that picture at several sizes; its blurred result (without the
 //    sharp picture, which the frame already has) is
 // 3. added over the frame (the canvas is see-through over the stars: the glow's brightness is its alpha).
-// Nothing is drawn while no emissive model is in view.
+// Nothing is drawn while no emissive model is in view and nothing extra glows (render's extraGlow: the
+// test cone gate draws its outer cone into the glow picture, gateCone3D.ts).
 
 import {
     Color, CustomBlending, HalfFloatType, Mesh, MeshBasicMaterial, OneFactor, ShaderMaterial, Vector2,
@@ -83,6 +84,9 @@ export function swapToGlow(scene: Object3D): { restore: () => void; glowing: boo
     return { restore: () => { for (const [mesh, material] of swapped) mesh.material = material; }, glowing };
 }
 
+/** Draws more glow into the glow picture (the render target already set; not to clear it). */
+export type ExtraGlow = (renderer: WebGLRenderer, camera: PerspectiveCamera) => void;
+
 /** The bloom: owns its off-screen pictures; draws the glow over each 3D frame just rendered. */
 export class ModelBloom {
     private target: WebGLRenderTarget | null = null;
@@ -108,9 +112,9 @@ export class ModelBloom {
     }
 
     /** Call just after the 3D frame is rendered to the screen. */
-    render(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera): void {
+    render(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, extraGlow?: ExtraGlow): void {
         const { restore, glowing } = swapToGlow(scene);
-        if (!glowing) {
+        if (!glowing && !extraGlow) {
             restore();
             return;
         }
@@ -150,6 +154,12 @@ export class ModelBloom {
             camera.layers.mask = mask;
             scene.environment = environment;
             renderer.shadowMap.autoUpdate = shadows;
+        }
+        // more glow, drawn over the models' (with the camera's own layers again)
+        if (extraGlow) {
+            renderer.autoClear = false;
+            extraGlow(renderer, camera);
+            renderer.autoClear = autoClear;
         }
 
         // blurred into its own pictures; its last blend (back onto ours) is not used

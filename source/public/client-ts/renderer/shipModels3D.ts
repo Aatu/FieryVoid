@@ -33,7 +33,7 @@ import type { Material, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from 'th
 import { MODEL_LAYER } from './drawOrder';
 import { sampleBackgroundTint } from './backgroundTint';
 import { CAVITY_LAYER, ModelCavity, patchCavity } from './modelCavity';
-import { ModelBloom } from './modelBloom';
+import { ModelBloom, type ExtraGlow } from './modelBloom';
 import { fadeModel } from './modelFade';
 import { fighterOverlayAlpha, overlayAlpha, setOverlayColour, type OverlaySource } from './modelOverlay';
 import { applyColours, modelMaterials, ownMaterials } from './modelColours';
@@ -565,9 +565,9 @@ export class ShipModels3D {
     }
 
     /** The models' glowing parts bloom (modelBloom.ts): call just after rendering a 3D frame. */
-    renderBloom(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera): void {
+    renderBloom(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, extraGlow?: ExtraGlow): void {
         if (!this.lit) return;
-        (this.bloom ??= new ModelBloom()).render(renderer, scene, camera);
+        (this.bloom ??= new ModelBloom()).render(renderer, scene, camera, extraGlow);
     }
 
     /**

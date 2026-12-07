@@ -127,6 +127,8 @@ export class GateCone3D {
     /** The outer cone (pointed): its fire and its white end. */
     private readonly outerFire: ShaderMaterial;
     private readonly outerWhite: ShaderMaterial;
+    /** The outer cone's meshes: the only ones drawn into the bloom's glow picture (renderGlow). */
+    private readonly outerMeshes: Mesh[] = [];
 
     constructor() {
         this.picture.texture.wrapS = RepeatWrapping;
@@ -180,6 +182,7 @@ export class GateCone3D {
         const outer = new CylinderGeometry(0, CONE_MOUTH * CONE_OUTER, CONE_LENGTH + CONE_OUTER_POINT, 64, 1, true);
         for (const [material, order] of [[this.outerFire, 4], [this.outerWhite, 5]] as const) {
             const cone = new Mesh(outer, material);
+            this.outerMeshes.push(cone);
             cone.rotation.z = Math.PI / 2;
             cone.scale.z = CONE_FLATTEN;
             cone.position.set((CONE_LENGTH - CONE_OUTER_POINT) / 2, 0, 0);
@@ -198,6 +201,15 @@ export class GateCone3D {
         this.cone.position.set(CONE_TIP_X, CONE_TIP_Y, CONE_HEIGHT);
         this.cone.rotation.y = -CONE_TILT; // the mouth (+x) up
         this.scene.add(this.cone);
+    }
+
+    /** Into the 3D view's bloom (modelBloom.ts, its glow picture the render target): the outer cone only. */
+    renderGlow(renderer: WebGLRenderer, camera: OrthographicCamera | PerspectiveCamera): void {
+        if (!this.shown(camera)) return;
+        const hidden = this.cone.children.filter((child) => child.visible && !this.outerMeshes.includes(child as Mesh));
+        for (const child of hidden) child.visible = false;
+        renderer.render(this.scene, camera);
+        for (const child of hidden) child.visible = true;
     }
 
     /** Whether the cone is (about) on the screen: its tip or its mouth in the view. */
