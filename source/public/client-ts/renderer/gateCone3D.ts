@@ -40,14 +40,14 @@ export const CONE_FIRE_REACH = 3.0;
 /** The bottom (narrow end) is black this far along the wall from the tip (share of the length); the fire starts at its edge. */
 export const CONE_BLACK = 0.11;
 /** The outer cone's solid white end reaches this far along (share of the length). */
-export const CONE_WHITE = 0.15;
+export const CONE_WHITE = 0.075;
 /** The outer cone round it (fire and a solid white end, its outside only: it masks the black from outside): this many times as wide. */
 export const CONE_OUTER = 1.08;
 /** The outer cone comes to a point: it reaches this far (game units) past the inner one's tip, so it still holds it. */
 export const CONE_OUTER_POINT = CONE_TIP * CONE_LENGTH / (CONE_MOUTH - CONE_TIP);
 /** The outer cone's own bloom: strong (strength) and tight - its size set by levels (the blur sizes' weights, smallest first; see modelBloom.ts), radius 0. */
 /** The inner cone's fire glows too, this share as bright in the bloom as the outer cone's. */
-export const CONE_INNER_GLOW = 0.25;
+export const CONE_INNER_GLOW = 0.1;
 export const CONE_BLOOM: BloomSettings = { strength: 1.5, radius: 0, threshold: 0, levels: [1.0, 0.35, 0.08, 0, 0] };
 /** The wall picture's size (pixels): round the cone x tip to mouth. */
 export const CONE_PICTURE_W = 512;
