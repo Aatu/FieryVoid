@@ -161,15 +161,15 @@ $canSave = ShipEditorSaving::canSave();
         </div>
         <button type="button" id="seLaunchTest" class="se-save">Test animation</button>
         <div class="se-launch-grid">
-            <label>Run <input id="seLaunch_run" type="number" step="1"></label>
-            <label>Approach <input id="seLaunch_approach" type="number" step="1"></label>
-            <label>Curve <input id="seLaunch_curve" type="number" step="0.05" min="0" max="2"></label>
-            <label>Lift <input id="seLaunch_lift" type="number" step="1"></label>
-            <label>Ease <input id="seLaunch_ease" type="number" step="0.25"></label>
-            <label>Flight ms <input id="seLaunch_flightMs" type="number" step="50"></label>
-            <label>Gap ms <input id="seLaunch_gapMs" type="number" step="10"></label>
-            <label>Start size <input id="seLaunch_startSize" type="number" step="0.05" min="0.01" max="1"></label>
-            <label>Settle <input id="seLaunch_settle" type="number" step="0.05"></label>
+            <label>Run <input id="seLaunch_run" type="text" inputmode="decimal"></label>
+            <label>Approach <input id="seLaunch_approach" type="text" inputmode="decimal"></label>
+            <label>Curve <input id="seLaunch_curve" type="text" inputmode="decimal"></label>
+            <label>Lift <input id="seLaunch_lift" type="text" inputmode="decimal"></label>
+            <label>Ease <input id="seLaunch_ease" type="text" inputmode="decimal"></label>
+            <label>Flight ms <input id="seLaunch_flightMs" type="text" inputmode="decimal"></label>
+            <label>Gap ms <input id="seLaunch_gapMs" type="text" inputmode="decimal"></label>
+            <label>Start size <input id="seLaunch_startSize" type="text" inputmode="decimal"></label>
+            <label>Settle <input id="seLaunch_settle" type="text" inputmode="decimal"></label>
         </div>
         <button type="button" id="seLaunchReset" class="se-small">Use defaults</button>
         <button type="button" id="seLaunchSaveDefaults" class="se-small">Save defaults</button>

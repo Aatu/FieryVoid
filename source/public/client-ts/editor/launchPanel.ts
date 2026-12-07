@@ -130,7 +130,8 @@ export function editLaunch(options: {
         const settings = shown();
         const ownEntry = ship ? catalog.entry(ship.phpclass) : null;
         for (const key of LAUNCH_KEYS) {
-            inputs[key].value = String(settings[key]);
+            // the field being typed in keeps what is typed (a half-typed "0." is not rewritten)
+            if (document.activeElement !== inputs[key]) inputs[key].value = String(settings[key]);
             // a ship's own settings need its entry (a model)
             inputs[key].disabled = !ownEntry;
             inputs[key].classList.toggle('is-own', ownEntry?.launch?.[key] !== undefined);
@@ -165,7 +166,7 @@ export function editLaunch(options: {
     const change = () => {
         const settings = { ...shown() };
         for (const key of LAUNCH_KEYS) {
-            const value = Number(inputs[key].value);
+            const value = Number(inputs[key].value.trim().replace(',', '.')); // a dot or a comma, whatever the locale
             const [min, max] = LAUNCH_LIMITS[key];
             if (inputs[key].value.trim() === '' || !Number.isFinite(value) || value < min || value > max) {
                 setStatus(`${key}: ${min} to ${max}`, true);
@@ -185,6 +186,7 @@ export function editLaunch(options: {
         view.requestRender();
     };
     for (const key of LAUNCH_KEYS) inputs[key].addEventListener('input', change);
+    for (const key of LAUNCH_KEYS) inputs[key].addEventListener('blur', () => fill()); // tidied once typed
 
     /** The ship's own settings dropped: it uses the defaults. */
     const dropOwn = (): boolean => {
