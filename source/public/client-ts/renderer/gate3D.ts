@@ -21,15 +21,17 @@ export const FIRE_SCALE = 0.28;
 /** The ring's and the fire's colours (near the rim, and out where the fire dies), and the fire's brightness. */
 export const FIRE_HOT: [number, number, number] = [0.75, 0.9, 1.0];
 export const FIRE_COOL: [number, number, number] = [0.15, 0.45, 1.0];
-export const FIRE_BRIGHTNESS = 1.1;
+export const FIRE_BRIGHTNESS = 1.5;
+/** The thin ring's brightness. */
+export const RING_GLOW = 0.7;
 /** The rim's fire: how ragged it is round the rim (more: more, thinner tongues), and how fast it rushes outward. */
 export const FLAME_RAGGEDNESS = 3.5;
 export const FLAME_SPEED = 0.9;
 /** How quickly the fire dies away outward, between the tongues and along them (bigger: shorter). */
-export const FLAME_SHORT = 6.0;
-export const FLAME_LONG = 1.1;
+export const FLAME_SHORT = 4.0;
+export const FLAME_LONG = 0.8;
 /** How fast the fire turns round the rim. */
-export const FLAME_TURN = 0.09;
+export const FLAME_TURN = 0.35;
 
 /** A square of the screen (drawing-buffer pixels, from the bottom left). */
 interface Rect { x: number; y: number; w: number; h: number }
@@ -72,7 +74,7 @@ void main() {
     // the black centre
     float inside = 1.0 - smoothstep(horizon * 0.96, horizon * 1.04, r);
     // the thin bright ring just outside it
-    vec3 colour = fireHot * exp(-pow((r - horizon * 1.08) / (fireScale * 0.045), 2.0)) * 1.4;
+    vec3 colour = fireHot * exp(-pow((r - horizon * 1.08) / (fireScale * 0.045), 2.0)) * RING_GLOW;
     // the rim's fire: ragged tongues of light licking outward, flickering out as they go. The noise is read
     // round a circle (cos, sin of the angle), so it has no seam where the angle wraps.
     float outward = (r - horizon * 1.08) / fireScale;          // outward from the rim, in fire scales
@@ -111,7 +113,7 @@ export class Gate3D {
                 fireHot: { value: FIRE_HOT }, fireCool: { value: FIRE_COOL }, fireBrightness: { value: FIRE_BRIGHTNESS }
             },
             defines: {
-                FLAME_RAGGEDNESS: FLAME_RAGGEDNESS.toFixed(3), FLAME_SPEED: FLAME_SPEED.toFixed(3), FLAME_TURN: FLAME_TURN.toFixed(3),
+                FLAME_RAGGEDNESS: FLAME_RAGGEDNESS.toFixed(3), FLAME_SPEED: FLAME_SPEED.toFixed(3), FLAME_TURN: FLAME_TURN.toFixed(3), RING_GLOW: RING_GLOW.toFixed(3),
                 FLAME_SHORT: FLAME_SHORT.toFixed(3), FLAME_LONG: FLAME_LONG.toFixed(3)
             },
             transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true
