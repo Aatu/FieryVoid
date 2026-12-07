@@ -28,7 +28,7 @@
 //   (a wing darkens the hull behind it) and ships shadow each other. One shadow map follows the
 //   camera and covers the view, so its detail keeps pace with the zoom; the board itself (unlit)
 //   takes no shadows.
-import { AmbientLight, Box3, type Color, DirectionalLight, Group, MathUtils, Object3D, PCFShadowMap, PMREMGenerator, Quaternion, Raycaster, Vector2, Vector3 } from 'three';
+import { AmbientLight, Box3, type Color, DirectionalLight, Group, MathUtils, Matrix4, Object3D, PCFShadowMap, PMREMGenerator, Quaternion, Raycaster, Vector2, Vector3 } from 'three';
 import type { Material, Mesh, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { MODEL_LAYER } from './drawOrder';
 import { sampleBackgroundTint } from './backgroundTint';
@@ -346,6 +346,12 @@ export class ShipModels3D {
     /** The models drawn at the last sync, in 3D (pick()). */
     private drawn: Group[] = [];
     private lastStackTime: number | null = null;
+    /**
+     * Models drawn away from their place (the replay's hangar launch, hangarLaunch3D.ts), by the fighter's
+     * sprite: given where the model would be drawn (its world matrix), where to draw it instead (null: there).
+     * Applied at the end of each sync, after the stacking.
+     */
+    readonly placements = new Map<object, (normal: Matrix4) => Matrix4 | null>();
 
     /**
      * onLoaded: called when a model has arrived (the board should repaint).
@@ -395,6 +401,7 @@ export class ShipModels3D {
             if (member) stacked.push(member);
         }
         if (view3D) this.stack(stacked, boardZScale, time);
+        if (view3D) this.place();
         // after the loop: the first model to arrive is what adds the sun
         if (this.sun) this.aimSun(this.sun, boardZScale, focus);
         if (this.rim) this.aimRim(this.rim, boardZScale, focus);
@@ -452,6 +459,22 @@ export class ShipModels3D {
         if (settling) this.onLoaded(); // keep drawing until the stack has settled
     }
 
+    /** The placements (see placements): each such model's matrix set outright, as its world matrix is to be. */
+    private place(): void {
+        for (const [key, placement] of this.placements) {
+            const holder = holders.get(key);
+            const parent = holder?.parent;
+            if (!holder?.visible || !parent) continue;
+            holder.updateMatrix();
+            parent.updateWorldMatrix(true, false);
+            const world = placement(new Matrix4().multiplyMatrices(parent.matrixWorld, holder.matrix));
+            if (!world) continue;
+            holder.matrix.copy(parent.matrixWorld).invert().multiply(world);
+            holder.matrixAutoUpdate = false;
+            holder.matrixWorldNeedsUpdate = true;
+        }
+    }
+
     /**
      * The ship whose model is under a point of the 3D view (ndc: -1..1 across the canvas), nearest
      * the camera first; null if none. As last drawn (sync).
@@ -496,6 +519,7 @@ export class ShipModels3D {
             }
         }
         if (!holder) return undefined;
+        holder.matrixAutoUpdate = true; // a placement (place()) is redone every sync
         // every ship's sprite has the same (it follows the zoom), and every fighter's
         (hull.fighter ? fighterOverlayAlpha : overlayAlpha).value = hull.sprite.uniforms?.overlayAlpha?.value ?? 0;
         // a ship's sprite fades out when it is destroyed or jumps away (shipFadeOut.ts), a fighter's when it is

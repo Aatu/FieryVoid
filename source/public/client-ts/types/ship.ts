@@ -83,6 +83,8 @@ export interface ShipData {
     arrivalVia: number | null;
     arrivalIniPenalty?: number;
     hangarLaunchTurn: number | null;
+    /** The carrier and bay it was launched from on hangarLaunchTurn (the replay's launch animation); absent for an escape. */
+    hangarLaunchFrom?: { carrier: number; hangar: number } | null;
     reinforcement: boolean;
     removed: boolean;
     removedTurn: number | null;

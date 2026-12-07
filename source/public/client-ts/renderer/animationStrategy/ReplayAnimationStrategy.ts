@@ -35,6 +35,8 @@ import type { BallisticIconContainer } from '../icon/BallisticIconContainer';
 import type { Offset } from '../../model/hexagon/Offset';
 import type { Point } from '../../types/geometry';
 import { VortexLifecycle } from '../jumpVortex3D';
+import { HangarLaunch, type LaunchPlan } from '../hangarLaunch3D';
+import { shipModelCatalog } from '../shipModelCatalog';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -241,6 +243,12 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         time = settle(animateMovement.call(this, time));
         this.firingPhaseStartTime = time;
         const movementEnd = time;
+        // PHASE: the hangar launches come during the movement, each flight riding along with its carrier
+        // until the movement ends; left out of the steps' ends (they do not hold the fire back)
+        if (this.type === ReplayAnimationStrategy.type.PHASE) {
+            animateHangarLaunches.call(this, time, { start: this.movementPhaseStartTime, end: movementEnd });
+            from = this.animations.length;
+        }
         time = settle(animateWeaponPreFire.call(this, time, logAnimation));
         let fireEnd: number;
         if (this.type === ReplayAnimationStrategy.type.PHASE) {
@@ -256,6 +264,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             fireEnd = settle(animateWeaponFire.call(this, time, logAnimation));
         }
         time = fireEnd;
+        if (this.type !== ReplayAnimationStrategy.type.PHASE) time = settle(animateHangarLaunches.call(this, time));
         time = settle(animateVortexLifecycle.call(this, time));
         // PHASE: each ship blows up at its own moment, DESTRUCTION_FROM..DESTRUCTION_TO of the way through
         // the movement (seeded by the ship, so a rebuilt replay keeps it): gone before it stops moving
@@ -1207,6 +1216,64 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             time += lifecycle.getDuration();
         }, this);
 
+        return time;
+    }
+
+    /** The cinematic replay: a carrier's launches start at random between these shares of the way through the movement. */
+    const LAUNCH_FROM = 0.15;
+    const LAUNCH_TO = 0.5;
+    /** Step by step: the pause after a carrier's launches (ms). */
+    const LAUNCH_PAUSE = 300;
+
+    /* HANGAR LAUNCHES (hangarLaunch3D.ts) - every flight launched from a hangar at the end of this turn
+       (hangarLaunchTurn, hangarLaunchFrom: its carrier and bay) comes out of its carrier: step by step from
+       `time`, carrier after carrier, the camera panning to each; `during` (the cinematic replay), at a
+       random moment of the movement, riding along with the carrier until it ends. A carrier's flights
+       come out one after another. Until its launch, a flight stays hidden (it is aboard). */
+    function animateHangarLaunches(this: ReplayAnimationStrategy, time: number, during?: { start: number; end: number }) {
+        const byCarrier = new Map<number, Ship[]>();
+        for (const flight of this.gamedata.ships) {
+            const from = flight.hangarLaunchFrom;
+            if (!from || flight.hangarLaunchTurn !== this.turn) continue;
+            const list = byCarrier.get(from.carrier) ?? [];
+            list.push(flight);
+            byCarrier.set(from.carrier, list);
+        }
+        const view3D = (window as unknown as { webglScene?: { view3D?: boolean } }).webglScene?.view3D === true;
+        const facingOf = (move: { facing: number }) => -mathlib.hexFacingToAngle(move.facing);
+        for (const [carrierId, flights] of byCarrier) {
+            const carrier = this.gamedata.getShip(carrierId);
+            const carrierIcon = carrier ? this.shipIconContainer.getByShip(carrier) : null;
+            const carrierMove = carrier ? window.shipManager.movement.getLastCommitedMove(carrier) : null;
+            if (!carrier || !carrierIcon || !carrierMove) continue;
+            const carrierAt = window.coordinateConverter.fromHexToGame(new window.hexagon.Offset(carrierMove.position));
+            let at = time;
+            if (during) {
+                at = during.start + (during.end - during.start) * (LAUNCH_FROM + (LAUNCH_TO - LAUNCH_FROM) * seededShare(carrierId * 7919 + this.turn));
+            } else if (this.type === ReplayAnimationStrategy.type.INFORMATIVE) {
+                this.animations.push(new window.CameraPositionAnimation(carrierAt, time));
+            }
+            for (const flight of flights) {
+                const flightIcon = this.shipIconContainer.getByShip(flight) as FlightIcon | null;
+                const move = window.shipManager.movement.getLastCommitedMove(flight);
+                if (!flightIcon || !move) continue;
+                const hangarId = flight.hangarLaunchFrom!.hangar;
+                const plan: LaunchPlan = {
+                    flightIcon: flightIcon as never,
+                    carrierIcon: carrierIcon as never,
+                    hangarId,
+                    at: window.coordinateConverter.fromHexToGame(new window.hexagon.Offset(move.position)),
+                    facing: facingOf(move),
+                    carrierFacing: facingOf(carrierMove),
+                    animated: view3D && Boolean(shipModelCatalog.settingsFor(flight.phpclass))
+                        && Boolean(shipModelCatalog.settingsFor(carrier.phpclass)) && shipModelCatalog.systemPosition(carrier.phpclass, hangarId) !== null
+                };
+                const launch = new HangarLaunch(at, plan, during ? during.end : null);
+                this.animations.push(launch as never);
+                at += launch.getDuration();
+            }
+            if (!during) time = at + LAUNCH_PAUSE;
+        }
         return time;
     }
 
