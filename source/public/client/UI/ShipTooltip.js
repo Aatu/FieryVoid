@@ -2083,16 +2083,59 @@ window.ShipTooltip = function () {
         return row;
     }
 
+    /* Can this click do anything RIGHT NOW? (user, 2026-12-07: fade a − with nothing allocated, a +
+       with no EW left.) The menu's conditions say whether a type is open to this unit at all; these
+       say whether a point can move this instant, so the half stays drawn, off, until it can. Every
+       test mirrors a refusal the click itself would hit - ew.AssignOEW / assignEW / deassignEW - so
+       a faded half is never one that would have worked:
+         −  this type's allocation (from the selected unit, on this card's unit for a targeted type)
+            is above 0, and ew.canDeallocateEwNow (the late EW window may not undo Initial Orders)
+         +  getEwLeftFor covers the click's cost (Disruption: 3, 4 on a ConstrainedEW hull),
+            ew.canAllocateEwNow (the late window's allowance), SOEW not already given (one point,
+            assignEW refuses a second), and a RestrictedEW critical leaving DEW at half or more.
+       Null-safe through readSafely, and it answers TRUE on a failed read: a guess never fades a
+       button the menu offered (arch_tooltip_menu_null_selection). */
+    function stepperCanAct(role, group, source, target) {
+        return readSafely(function () {
+            if (!source) return true;
+            var targetScope = (EW_TYPE[group] || {}).scope === 'target';
+            var on = targetScope ? target : null;
+            var cost = 1;
+            if (group === 'DIST') cost = 3 + (shipManager.hasSpecialAbility(source, 'ConstrainedEW') ? 1 : 0);
+
+            if (role === 'remove') {
+                return ew.getEWByType(group, source, on || undefined) > 0 && ew.canDeallocateEwNow(source, cost);
+            }
+
+            if (ew.getEwLeftFor(source, group, on) < cost) return false;
+            if (!ew.canAllocateEwNow(source, cost)) return false;
+            if (group === 'SOEW' && ew.getEWByType('SOEW', source, on) > 0) return false;
+            if (!source.osat && !source.flight) {
+                var cnc = source.base ? shipManager.getPrimaryCnC(source) : shipManager.systems.getSystemByName(source, 'cnC');
+                if (cnc && shipManager.criticals.hasCritical(cnc, 'RestrictedEW')
+                    && ew.getDefensiveEW(source) - 1 < ew.getScannerOutput(source) * 0.5) return false;
+            }
+            return true;
+        }, true);
+    }
+
     function attachStepper(row, group, halves) {
         var self = this;
         var type = EW_TYPE[group] || { label: group };
+        var source = this.menu.selectedShip;
+        var target = this.ships[0];
         row.addClass('fv-shipcard__ewr--live');
         [['remove', MINUS, '.fv-shipcard__sp--remove'], ['add', '+', '.fv-shipcard__sp--add']].forEach(function (half) {
             var role = half[0];
             var buttonData = halves[role];
             var element = jQuery('<button type="button" class="fv-shipcard__sb"></button>').text(half[1])
                 .attr('aria-label', (role === 'add' ? 'Add ' : 'Remove ') + (type.full || type.label));
-            if (buttonData) {
+            if (buttonData && !stepperCanAct(role, group, source, target)) {
+                //Offered, but nothing to move this instant: drawn off, and NOT bound (right-click max
+                //and the long press included). The card rebuilds on every EW change, so it comes back.
+                element.prop('disabled', true)
+                    .attr('title', role === 'add' ? 'No EW left to spend' : 'No ' + (type.full || type.label) + ' to remove');
+            } else if (buttonData) {
                 element.attr('data-action', buttonData.className);
                 var info = infoOf(buttonData, self.menu);
                 if (info) element.attr('title', info);
