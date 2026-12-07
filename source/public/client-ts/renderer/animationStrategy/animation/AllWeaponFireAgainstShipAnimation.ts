@@ -60,6 +60,8 @@ interface FireOpts {
     damageIndex?: DamageIndex;
     shiftedTo?: Record<string, { position: HexPosition }> | null;
     simultaneous?: boolean;
+    /** simultaneous: the shots start at random within this long (ms) of the animation's time; default SIMULTANEOUS_FIRE_SPREAD. */
+    simultaneousSpread?: number;
 }
 
 /** The simultaneous replay: every shot at the ship starts within this long of the others (ms), at random. */
@@ -146,6 +148,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
             }
 
             const simultaneous = Boolean(opts.simultaneous);
+            const spread = opts.simultaneousSpread ?? SIMULTANEOUS_FIRE_SPREAD;
             let together = 0; // simultaneous: the longest group, all starting at once
             this.incomingFire.forEach(function (this: AllWeaponFireAgainstShipAnimation, group: IncomingFire[]) {
 
@@ -156,7 +159,7 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                 }), this.time + this.duration);
 
                 const durations = group.map(function (this: AllWeaponFireAgainstShipAnimation, fire: IncomingFire) {
-                    extraTime = simultaneous ? Math.random() * SIMULTANEOUS_FIRE_SPREAD : extraTime + Math.random() * 100 + 300;
+                    extraTime = simultaneous ? Math.random() * spread : extraTime + Math.random() * 100 + 300;
                     return buildFireAnimations.call(this, fire, extraTime) + extraTime;
                 }, this);
 

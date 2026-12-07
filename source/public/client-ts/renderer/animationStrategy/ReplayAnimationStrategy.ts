@@ -19,6 +19,7 @@ import { inheritLegacyConstructor, legacyPrototype } from '../../legacyCompat';
 import { mathlib } from '../../mathlib';
 import type { ThreeObject } from '../../types/three';
 import { AnimationStrategy } from './AnimationStrategy';
+import { SIMULTANEOUS_FIRE_SPREAD } from './animation/AllWeaponFireAgainstShipAnimation';
 import type { Ship } from '../../model/ship';
 import type { Weapon } from '../../model/shipSystem';
 import type { FireOrder, IncomingFire, MovementEntry } from '../../types/entries';
@@ -123,6 +124,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         endTime: number | null; // null until activate builds the timeline
         movementPhaseStartTime: number | null; // the same
         firingPhaseStartTime: number | null; // the same
+        /** The simultaneous replay: how long after the movement starts the last shot may start (ms; buildAnimations). */
+        fireSpread?: number | null;
         isDone(): boolean;
         toFiringPhase(): this;
         toMovementPhase(): this;
@@ -149,7 +152,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         this.movementAnimations = {};
 
         this.moveHexDuration = 400;
-        this.moveAnimationDuration = 2500;
+        this.moveAnimationDuration = 5000; // the simultaneous replay's movement (INFORMATIVE: moveHexDuration a hex); was 2500
         this.type = type || ReplayAnimationStrategy.type.INFORMATIVE;
 
         this.currentTime = 0;
@@ -234,9 +237,19 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         this.movementPhaseStartTime = time;
         time = settle(animateMovement.call(this, time));
         this.firingPhaseStartTime = time;
+        const movementEnd = time;
         time = settle(animateWeaponPreFire.call(this, time, logAnimation));
-        time = settle(animateWeaponFire.call(this, time, logAnimation));
-        const fireEnd = time;
+        let fireEnd: number;
+        if (this.type === ReplayAnimationStrategy.type.PHASE) {
+            // PHASE: the ships fire while they move - every shot starts at random from the start of the
+            // movement to FIRE_DURING_MOVE_SHARE of the way through it (shots take the ships where they are then)
+            this.fireSpread = Math.max(SIMULTANEOUS_FIRE_SPREAD, FIRE_DURING_MOVE_SHARE * (movementEnd - this.movementPhaseStartTime));
+            fireEnd = Math.max(time, settle(animateWeaponFire.call(this, this.movementPhaseStartTime, logAnimation)));
+            this.fireSpread = null;
+        } else {
+            fireEnd = settle(animateWeaponFire.call(this, time, logAnimation));
+        }
+        time = fireEnd;
         time = settle(animateVortexLifecycle.call(this, time));
         // PHASE: the ships blow up while the last shots are still flying, DESTRUCTION_LEAD before the fire ends
         const destroyAt = this.type === ReplayAnimationStrategy.type.PHASE ? Math.max(this.firingPhaseStartTime, fireEnd - DESTRUCTION_LEAD) : time;
@@ -884,6 +897,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 {
                     damageIndex: damageIndex,
                     simultaneous: this.type === ReplayAnimationStrategy.type.PHASE,
+                    simultaneousSpread: this.fireSpread ?? undefined,
                     fireOrderFilter: function (fire: IncomingFire) {
                         return !volleys.handledIds.has(String(fire.id));
                     }
@@ -902,6 +916,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
 
     // Gap between successive victims within one volley.
     let VOLLEY_STAGGER = 400;
+    /** The simultaneous (PHASE) replay: the last shot starts at the latest this share of the way through the movement. */
+    const FIRE_DURING_MOVE_SHARE = 0.75;
     /** The simultaneous (PHASE) replay: destroyed ships start blowing up this long (ms) before the weapon fire ends. */
     const DESTRUCTION_LEAD = 4000;
     /** A destroyed fighter starts fading this long (ms) after the killing shot lands, and is gone this long after that. */
@@ -983,6 +999,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                         damageIndex: damageIndex,
                         skipCamera: true, //one shared pan for the whole volley, above
                         simultaneous: this.type === ReplayAnimationStrategy.type.PHASE,
+                        simultaneousSpread: this.fireSpread ?? undefined,
                         fireOrderFilter: function (fire: IncomingFire) {
                             return volley.orderIds.has(String(fire.id));
                         }

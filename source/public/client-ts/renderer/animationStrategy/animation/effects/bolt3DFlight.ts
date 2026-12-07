@@ -119,11 +119,19 @@ export function renderBolt3D(effect: BoltFlight, total: number, page: OriginScen
         return;
     }
     state.flight ??= flightOf(effect, state, page);
-    if (effect.hit && !state.shift) {
+    if (effect.hit) {
+        // a hit follows its spot on the target's hull as the target moves (the simultaneous replay fires
+        // during the movement); while the model is gone (fading out) the last spot stays
+        const now = state.impact?.point(state.flight.start, page);
+        if (now) state.flight.end = now;
         // the explosion where the bolt lands; z against the emitter's own (the board's effect z)
         const end = state.flight.end;
-        state.shift = [end.x - effect.target.x, end.y - effect.target.y, end.z - BOARD_EFFECT_Z];
-        shiftExplosions(state.explosions, state.shift, 1);
+        const shift: [number, number, number] = [end.x - effect.target.x, end.y - effect.target.y, end.z - BOARD_EFFECT_Z];
+        if (!state.shift || shift.some((v, k) => Math.abs(v - state.shift![k]!) > 1e-6)) {
+            if (state.shift) shiftExplosions(state.explosions, state.shift, -1);
+            state.shift = shift;
+            shiftExplosions(state.explosions, shift, 1);
+        }
     }
     if (!state.bolt) {
         state.bolt = new Bolt3D(partsOf(effect));
