@@ -1,5 +1,6 @@
-// A black hole / dimension gate: space bent round a dark centre, an accretion disk swirling round it
-// (its far side lensed up over the top as a halo, Interstellar-like). A look-tuning prototype for the jump
+// A black hole / dimension gate: space bent round a dark centre, a swirling halo of glowing gas just
+// outside it (an accretion disk's far side lensed up round the hole, Interstellar-like; the disk itself
+// is left out). A look-tuning prototype for the jump
 // point: every game shows one at the board's 0,0 (GATE_TEST).
 //
 // How it draws (webglScene.render, after the board): the part of the board's frame under the gate is
@@ -142,14 +143,6 @@ void main() {
     float haloA = atan(q.y, q.x);
     vec4 back = disk(diskInner + (r - horizon * 1.1) * 0.9, haloA, -q.x / max(r, 1e-3));
     colour += back.rgb * halo * 1.3;
-
-    // the near side of the disk: the board's plane, seen at the camera's tilt
-    vec2 dq = vec2(q.x, q.y / squash);
-    float rd = length(dq);
-    vec4 front = disk(rd, atan(dq.y, dq.x), -q.x / max(rd, 1e-3));
-    // in front of the hole where it is below its middle on the screen; behind (hidden by it) above
-    float inFront = q.y < 0.0 ? 1.0 : outside;
-    colour = colour * (1.0 - front.a * 0.6 * inFront) + front.rgb * inFront;
 
     // see-through to the edge: there the lens is straight, so the board round it matches
     float alpha = 1.0 - smoothstep(0.7, 1.0, r);
