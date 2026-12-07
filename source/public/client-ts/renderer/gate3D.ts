@@ -2,17 +2,32 @@
 // (its far side lensed up over the top as a halo, Interstellar-like). A look-tuning prototype for the jump
 // point: every game shows one at the board's 0,0 (GATE_TEST).
 //
-// How it draws (webglScene.render, after the board): the board's frame is copied to a texture, and one
-// camera-facing quad is drawn over it. Each of the quad's pixels shows the board and the starfield
+// How it draws (webglScene.render, after the board): the part of the board's frame under the gate is
+// copied to a texture, and one camera-facing quad is drawn over it. Each of the quad's pixels shows the board and the starfield
 // (its own canvas, under the board's; kept between its draws: preserveDrawingBuffer) as seen through a
 // point lens - sampled at  centre + d * (1 - rE^2 / r^2),  so the space round the hole bends into an
 // Einstein ring - then the event horizon, the photon ring and the disk on top. The lens fades out to the
 // quad's edge, where the quad turns see-through: no seam with the board round it. The map picture under
 // the starfield is not in the lens; the quad's middle covers it.
+//
+// Cost: only the gate's square of the screen is copied, and the starfield's square (read from another
+// canvas: slow) only when it moved or every STAR_REFRESH_MS; webglScene redraws for the swirl only while
+// the gate is on the screen, every GATE_FRAME_MS.
 import {
     CanvasTexture, FramebufferTexture, LinearFilter, Mesh, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial,
-    Vector2, type WebGLRenderer
+    Vector2, Vector3, type WebGLRenderer
 } from 'three';
+
+/** The swirl's frame rate: webglScene redraws this often (ms) while the gate is on the screen. */
+export const GATE_FRAME_MS = 50;
+/** The starfield's square is read again at most this often (ms) while the camera stays (its twinkle; a move reads it at once). */
+export const STAR_REFRESH_MS = 250;
+
+/** The starfield as the gate reads it: its canvas, when it last drew, and its camera key (changes when the board camera moved). */
+export interface StarSource { canvas: HTMLCanvasElement | null | undefined; lastDraw: number; lastKey: unknown }
+
+/** A square of the screen (drawing-buffer pixels, from the bottom left). */
+interface Rect { x: number; y: number; w: number; h: number }
 
 /** The test gate: shown in every game, at the board's 0,0 (false: none). */
 export const GATE_TEST = true;
@@ -54,6 +69,8 @@ uniform sampler2D board;
 uniform sampler2D stars;
 uniform float starOpacity;
 uniform vec2 resolution;
+uniform vec2 rectOrigin;
+uniform vec2 rectSize;
 uniform float time;
 uniform float horizon;
 uniform float einstein;
@@ -103,8 +120,8 @@ void main() {
     // the lens: what lies behind, bent round the hole; fading out to the quad's edge
     float fade = 1.0 - smoothstep(0.45, 1.0, r);
     float k = 1.0 - (einstein * einstein) / max(r * r, 1e-4) * fade;
-    vec2 here = gl_FragCoord.xy / resolution;
-    vec2 from = vCentre + (here - vCentre) * k;
+    vec2 centre = vCentre * resolution;
+    vec2 from = (centre + (gl_FragCoord.xy - centre) * k - rectOrigin) / rectSize; // in the copied square
     vec4 b = texture2D(board, from);
     vec3 s = texture2D(stars, from).rgb * starOpacity;
     vec3 colour = b.rgb + s * (1.0 - b.a);
@@ -143,9 +160,18 @@ void main() {
 export class Gate3D {
     private readonly scene = new Scene();
     private readonly material: ShaderMaterial;
+    private readonly mesh: Mesh;
     private copy: FramebufferTexture | null = null;
     private starTexture: CanvasTexture | null = null;
+    private starSquare: HTMLCanvasElement | null = null;
+    private starRect = '';
+    private starKey: unknown = null;
+    private starDraw = -1;
+    private starRead = 0;
     private readonly size = new Vector2();
+    private readonly origin = new Vector2();
+    private readonly centre = new Vector3();
+    private readonly edge = new Vector3();
     private readonly start = performance.now();
 
     constructor(x = 0, y = 0) {
@@ -154,51 +180,98 @@ export class Gate3D {
             fragmentShader: FRAGMENT,
             uniforms: {
                 board: { value: null }, stars: { value: null }, starOpacity: { value: 0 }, resolution: { value: new Vector2(1, 1) },
+                rectOrigin: { value: new Vector2() }, rectSize: { value: new Vector2(1, 1) },
                 time: { value: 0 }, radius: { value: GATE_RADIUS }, horizon: { value: GATE_HORIZON }, einstein: { value: GATE_EINSTEIN },
                 diskInner: { value: DISK_INNER }, diskOuter: { value: DISK_OUTER },
                 diskHot: { value: DISK_HOT }, diskCool: { value: DISK_COOL }, diskBrightness: { value: DISK_BRIGHTNESS }, diskSpin: { value: DISK_SPIN }
             },
             transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true
         });
-        const mesh = new Mesh(new PlaneGeometry(2, 2), this.material);
+        const mesh = this.mesh = new Mesh(new PlaneGeometry(2, 2), this.material);
         mesh.position.set(x, y, 0);
         mesh.frustumCulled = false;
         this.scene.add(mesh);
     }
 
-    /** After the board is drawn: copies its frame, then draws the gate over it with the same camera. */
-    render(renderer: WebGLRenderer, camera: OrthographicCamera | PerspectiveCamera, starCanvas: HTMLCanvasElement | null | undefined): void {
+    /** Where the gate is on the screen (drawing-buffer pixels), or null when it is off it. */
+    rect(renderer: WebGLRenderer, camera: OrthographicCamera | PerspectiveCamera): Rect | null {
         renderer.getDrawingBufferSize(this.size);
-        if (!this.copy || this.copy.image.width !== this.size.x || this.copy.image.height !== this.size.y) {
+        const W = this.size.x, H = this.size.y;
+        camera.updateMatrixWorld();
+        const centre = this.centre.copy(this.mesh.position).project(camera);
+        if (centre.z < -1 || centre.z > 1) return null;
+        const right = this.edge.setFromMatrixColumn(camera.matrixWorld, 0).normalize().multiplyScalar(GATE_RADIUS).add(this.mesh.position).project(camera);
+        const r = Math.abs(right.x - centre.x) * 0.5 * W;
+        const cx = (centre.x * 0.5 + 0.5) * W, cy = (centre.y * 0.5 + 0.5) * H;
+        const x0 = Math.max(0, Math.floor(cx - r)), y0 = Math.max(0, Math.floor(cy - r));
+        const x1 = Math.min(W, Math.ceil(cx + r)), y1 = Math.min(H, Math.ceil(cy + r));
+        if (x1 <= x0 || y1 <= y0) return null;
+        // sizes in steps of 32, so a little zooming does not make a new texture each frame
+        const w = Math.min(W, Math.ceil((x1 - x0) / 32) * 32), h = Math.min(H, Math.ceil((y1 - y0) / 32) * 32);
+        return { x: Math.min(x0, W - w), y: Math.min(y0, H - h), w, h };
+    }
+
+    /** After the board is drawn: copies the board under the gate, then draws the gate over it with the same camera. */
+    render(renderer: WebGLRenderer, camera: OrthographicCamera | PerspectiveCamera, stars: StarSource | null): void {
+        const rect = this.rect(renderer, camera);
+        if (!rect) return;
+        if (!this.copy || this.copy.image.width !== rect.w || this.copy.image.height !== rect.h) {
             this.copy?.dispose();
-            this.copy = new FramebufferTexture(this.size.x, this.size.y);
+            this.copy = new FramebufferTexture(rect.w, rect.h);
             this.copy.minFilter = this.copy.magFilter = LinearFilter;
         }
         renderer.setRenderTarget(null);
-        renderer.copyFramebufferToTexture(this.copy);
+        renderer.copyFramebufferToTexture(this.copy, this.origin.set(rect.x, rect.y));
         const uniforms = this.material.uniforms;
         uniforms.board!.value = this.copy;
         uniforms.resolution!.value.copy(this.size);
+        uniforms.rectOrigin!.value.set(rect.x, rect.y);
+        uniforms.rectSize!.value.set(rect.w, rect.h);
         uniforms.time!.value = (performance.now() - this.start) / 1000;
-        if (starCanvas) {
-            if (!this.starTexture || this.starTexture.image !== starCanvas) {
-                this.starTexture?.dispose();
-                // as the canvas holds it: premultiplied, and in the screen's colours (the shader passes them on as they are)
-                this.starTexture = new CanvasTexture(starCanvas);
-                this.starTexture.premultiplyAlpha = true;
-                this.starTexture.minFilter = LinearFilter;
-            }
-            this.starTexture.needsUpdate = true;
-            uniforms.stars!.value = this.starTexture;
-            const shown = starCanvas.style.display !== 'none' && starCanvas.style.visibility !== 'hidden';
-            uniforms.starOpacity!.value = shown ? Number(starCanvas.style.opacity || 1) : 0;
-        } else {
-            uniforms.starOpacity!.value = 0;
-        }
+        uniforms.starOpacity!.value = this.readStars(stars, rect);
+        if (this.starTexture) uniforms.stars!.value = this.starTexture;
         const autoClear = renderer.autoClear;
         renderer.autoClear = false;
         renderer.render(this.scene, camera);
         renderer.autoClear = autoClear;
+    }
+
+    /** The starfield's square under the gate into the star texture, when it is due; its opacity (0: none). */
+    private readStars(stars: StarSource | null, rect: Rect): number {
+        const canvas = stars?.canvas;
+        if (!stars || !canvas || canvas.style.display === 'none' || canvas.style.visibility === 'hidden') return 0;
+        // the star canvas is in CSS pixels (pixel ratio 1), from the top left
+        const ratio = this.size.x / Math.max(1, canvas.width);
+        const sx = rect.x / ratio, sw = rect.w / ratio, sh = rect.h / ratio, sy = canvas.height - (rect.y + rect.h) / ratio;
+        const rectKey = `${Math.round(sx)},${Math.round(sy)},${Math.round(sw)},${Math.round(sh)}`;
+        const now = performance.now();
+        const due = rectKey !== this.starRect || stars.lastKey !== this.starKey
+            || (stars.lastDraw !== this.starDraw && now - this.starRead >= STAR_REFRESH_MS);
+        if (due) {
+            this.starRect = rectKey;
+            this.starKey = stars.lastKey;
+            this.starDraw = stars.lastDraw;
+            this.starRead = now;
+            const square = this.starSquare ??= document.createElement('canvas');
+            const width = Math.max(1, Math.round(sw)), height = Math.max(1, Math.round(sh));
+            if (square.width !== width || square.height !== height) {
+                square.width = width;
+                square.height = height;
+                this.starTexture?.dispose();
+                this.starTexture = null;
+            }
+            const context = square.getContext('2d');
+            if (!context) return 0;
+            context.clearRect(0, 0, width, height);
+            context.drawImage(canvas, sx, sy, sw, sh, 0, 0, width, height);
+            if (!this.starTexture) {
+                // as the canvas holds it, in the screen's colours (the shader passes them on as they are)
+                this.starTexture = new CanvasTexture(square);
+                this.starTexture.minFilter = LinearFilter;
+            }
+            this.starTexture.needsUpdate = true;
+        }
+        return Number(canvas.style.opacity || 1);
     }
 
     dispose(): void {

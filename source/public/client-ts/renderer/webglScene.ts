@@ -4,7 +4,7 @@
 // also installed the window.uiEvents handler after its IIFE: see installWebglSceneUiEventHandler.
 // THREE, jQuery, Settings, StarField and mathlib are read from window at call time.
 import { assignDrawOrder } from './drawOrder';
-import { Gate3D, GATE_TEST } from './gate3D';
+import { Gate3D, GATE_FRAME_MS, GATE_TEST } from './gate3D';
 import { CameraRig3D } from './cameraRig3D';
 import { twoFingerMove, type FingerPair } from './touchGesture';
 import { ROTATE_KEYS, TOUCH_TILT_PER_PIXEL, ZOOM_MAX, ZOOM_MIN, dragTurn, wheelZoomTarget, zoomGlide } from './cameraInput3D';
@@ -328,9 +328,11 @@ export class webglScene {
         // 3D view: a model's spinning part in view keeps the board drawing, SPIN_FRAME_MS apart
         // (the clock only read then: the comparison tests count performance.now() calls)
         let spinning = false;
-        if (this.shipModels?.spinningInView || GATE_TEST) { // the test gate swirls too
+        // the test gate (gate3D.ts) swirls too while it is on the screen, GATE_FRAME_MS apart
+        const gateShown = Boolean(this.gate && this.gate.rect(this.renderer, this.view3D && this.rig3D ? this.rig3D.camera : this.camera));
+        if (this.shipModels?.spinningInView || gateShown) {
             const now = performance.now();
-            spinning = now - (this.lastSpinFrame ?? 0) >= SPIN_FRAME_MS;
+            spinning = now - (this.lastSpinFrame ?? 0) >= (this.shipModels?.spinningInView ? SPIN_FRAME_MS : GATE_FRAME_MS);
             if (spinning) this.lastSpinFrame = now;
         }
 
@@ -362,7 +364,8 @@ export class webglScene {
         this.renderer.render(this.scene, this.view3D && this.rig3D ? this.rig3D.camera : this.camera);
         if (this.view3D && this.rig3D && this.shipModels) this.shipModels.renderBloom(this.renderer, this.scene, this.rig3D.camera);
         // the test gate at 0,0 (gate3D.ts): over the board, bending it and the starfield
-        if (GATE_TEST && typeof this.renderer.copyFramebufferToTexture === 'function') (this.gate ??= new Gate3D()).render(this.renderer, this.view3D && this.rig3D ? this.rig3D.camera : this.camera, this.starField?.renderer?.domElement);
+        if (GATE_TEST && typeof this.renderer.copyFramebufferToTexture === 'function') (this.gate ??= new Gate3D()).render(this.renderer, this.view3D && this.rig3D ? this.rig3D.camera : this.camera,
+            this.starField ? { canvas: this.starField.renderer?.domElement, lastDraw: this.starField.lastDraw, lastKey: this.starField.lastKey } : null);
         this.scene.matrixWorldAutoUpdate = autoUpdate;
         animateZoom.call(this);
         this.starField.render();
