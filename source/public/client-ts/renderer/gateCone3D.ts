@@ -1,6 +1,6 @@
 // A second test gate (GATE_CONE_TEST): a funnel lying on its side above the board, five hexes east of
 // the flat gate (gate3D.ts). Its inside walls burn with the same fire, rushing from the narrow end out to
-// the mouth. Only the walls: no black, nothing at the tip.
+// the mouth. The bottom (the narrow end, CONE_WHITE of the length) is solid white, its tip closed by a white disc.
 //
 // How it draws (webglScene.render, after the board and the flat gate): the fire is drawn into a picture
 // of the wall unrolled (across: round the cone; up: from the tip to the mouth), CONE_PICTURE_W x
@@ -9,7 +9,7 @@
 // flat gate.
 import {
     Group,
-    BackSide, CylinderGeometry, LinearFilter, Mesh, NoBlending, OrthographicCamera, PerspectiveCamera, PlaneGeometry, RepeatWrapping,
+    BackSide, CircleGeometry, CylinderGeometry, DoubleSide, LinearFilter, MeshBasicMaterial, Mesh, NoBlending, OrthographicCamera, PerspectiveCamera, PlaneGeometry, RepeatWrapping,
     Scene, ShaderMaterial, Vector3, WebGLRenderTarget, type WebGLRenderer
 } from 'three';
 import { FIRE_DEFINES, FIRE_GLSL, fireUniforms, GATE_FRAME_MS } from './gate3D';
@@ -32,6 +32,8 @@ export const CONE_FORWARD = 10 * Math.PI / 180;
 export const CONE_TILT = Math.atan((CONE_MOUTH - CONE_TIP) * CONE_FLATTEN / CONE_LENGTH) - CONE_FORWARD;
 /** How far the fire reaches along the wall, from the tip to the mouth (in the flat gate's fire scales). */
 export const CONE_FIRE_REACH = 3.0;
+/** The bottom (narrow end) is solid white this far along the wall from the tip (share of the length); the fire starts at its edge. */
+export const CONE_WHITE = 0.22;
 /** The wall picture's size (pixels): round the cone x tip to mouth. */
 export const CONE_PICTURE_W = 512;
 export const CONE_PICTURE_H = 256;
@@ -50,17 +52,20 @@ void main() {
     float base = (vLocal.x * 0.5 + 0.5) * 6.2831853;            // round the cone
     float along = vLocal.y * 0.5 + 0.5;                          // tip 0 .. mouth 1
     // the thin bright ring at the tip
-    vec3 colour = fireHot * exp(-pow(along / 0.03, 2.0)) * RING_GLOW;
+    vec3 colour = fireHot * exp(-pow((along - CONE_WHITE) / 0.03, 2.0)) * RING_GLOW;
     // the fire, rushing from the tip to the mouth
-    float outward = along * reach;
+    float outward = (along - CONE_WHITE) * reach;
     vec3 tint = mix(fireHot, fireCool, clamp(along * 2.0, 0.0, 1.0));
     float fire = flameLayer(base, outward, 1.0, 1.0, 0.0)
                + flameLayer(base, outward, 0.65, 0.75, 17.3)
                + flameLayer(base, outward, 1.45, 1.3, 41.9);
     colour += tint * fire * FIRE_LAYER_SHARE * fireBrightness;
     colour *= 1.0 - smoothstep(0.7, 1.0, along);                // dying out at the mouth
+    // the solid white bottom, fading into the fire at its edge
+    float white = 1.0 - smoothstep(CONE_WHITE - 0.06, CONE_WHITE + 0.01, along);
+    colour = mix(colour, vec3(1.0), white);
     float light = min(1.0, max(colour.r, max(colour.g, colour.b)));
-    gl_FragColor = vec4(min(colour, vec3(1.0)), light);         // premultiplied (see gate3D.ts)
+    gl_FragColor = vec4(min(colour, vec3(1.0)), max(light, white)); // premultiplied (see gate3D.ts)
 }`;
 
 const CONE_VERTEX = /* glsl */ `
@@ -88,12 +93,13 @@ export class GateCone3D {
     private readonly point = new Vector3();
     private readonly start = performance.now();
     private drawn = -Infinity;
+    private readonly capMaterial = new MeshBasicMaterial({ color: 0xffffff, side: DoubleSide, depthTest: false, depthWrite: false });
 
     constructor() {
         this.picture.texture.wrapS = RepeatWrapping;
         this.wall = new ShaderMaterial({
             vertexShader: PICTURE_VERTEX, fragmentShader: WALL_FRAGMENT,
-            uniforms: { ...fireUniforms(), reach: { value: CONE_FIRE_REACH } }, defines: FIRE_DEFINES,
+            uniforms: { ...fireUniforms(), reach: { value: CONE_FIRE_REACH } }, defines: { ...FIRE_DEFINES, CONE_WHITE: CONE_WHITE.toFixed(3) },
             blending: NoBlending, depthTest: false, depthWrite: false
         });
         const wallQuad = new Mesh(new PlaneGeometry(2, 2), this.wall);
@@ -112,6 +118,12 @@ export class GateCone3D {
         cone.position.set(CONE_LENGTH / 2, 0, 0);
         cone.frustumCulled = false;
         this.cone.add(cone);
+        // the tip closed by a white disc
+        const cap = new Mesh(new CircleGeometry(CONE_TIP, 32), this.capMaterial);
+        cap.rotation.y = Math.PI / 2; // across the cone's axis
+        cap.scale.x = CONE_FLATTEN; // the circle's own x is up once turned
+        cap.frustumCulled = false;
+        this.cone.add(cap);
         this.cone.position.set(CONE_TIP_X, CONE_TIP_Y, CONE_HEIGHT);
         this.cone.rotation.y = -CONE_TILT; // the mouth (+x) up
         this.scene.add(this.cone);
@@ -147,6 +159,7 @@ export class GateCone3D {
     dispose(): void {
         this.wall.dispose();
         this.material.dispose();
+        this.capMaterial.dispose();
         this.picture.dispose();
     }
 }
