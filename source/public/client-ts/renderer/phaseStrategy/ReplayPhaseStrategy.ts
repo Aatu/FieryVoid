@@ -61,8 +61,8 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         // Replay playback speed, shared by both Play and Rewind. Adjusted by the
         // −/+ Speed buttons (clamped to the REPLAY_SPEEDS range); persists across
         // play/pause/direction changes so the user's chosen speed sticks for the
-        // whole replay.
-        this.replaySpeed = 1;
+        // whole replay. The simultaneous replay starts at SIMULTANEOUS_SPEED.
+        this.replaySpeed = defaultSpeed();
 
         // Direction the spacebar resumes in. AnimationStrategy.pause() discards
         // goingBack, so we remember the last running direction here: spacebar
@@ -442,6 +442,8 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
     // slowest→fastest; 1× is the default. Both Play and Rewind use the chosen
     // rate (multiplier <1 slows playback, >1 speeds it up).
     let REPLAY_SPEEDS = [0.25, 0.5, 1, 2, 4, 8];
+    /** The simultaneous replay's starting speed (one of REPLAY_SPEEDS). */
+    const SIMULTANEOUS_SPEED = 0.5;
 
     // Play (forward=true) and Rewind (forward=false). Both run at the current
     // replaySpeed; speedMultiplier 1 is identical to the old play()/back().
@@ -580,8 +582,16 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
 
         clearCombatLogs();
         this.lastDirectionForward = true;
+        // the mode's own default speed (the player can change it as before)
+        this.replaySpeed = defaultSpeed();
+        this.replayUI.setSpeed(this.replaySpeed);
         activatePause.call(this);
         requestReplayGamedata.call(this);
+    }
+
+    /** The replay's starting speed: SIMULTANEOUS_SPEED in the simultaneous replay, else 1. */
+    function defaultSpeed(): number {
+        return replaySettings.simultaneous ? SIMULTANEOUS_SPEED : 1;
     }
 
         // Changing the replayed turn must wipe both combat-log surfaces: the printed
