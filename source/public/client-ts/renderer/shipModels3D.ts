@@ -246,6 +246,15 @@ export function fitModel(model: Object3D, imageWidth: number, modelScale = DEFAU
     return holder;
 }
 
+/** Whether an object is drawn in the scene: in it, and it and everything it hangs off visible. */
+function onBoard(object: Object3D, scene: Object3D): boolean {
+    for (let o: Object3D | null = object; o; o = o.parent) {
+        if (!o.visible) return false;
+        if (o === scene) return true;
+    }
+    return false;
+}
+
 /** Whether an icon is near enough the view's centre to be seen (the shadow map's reach); no focus: yes. */
 function inView(mesh: Object3D, focus?: ShadowFocus): boolean {
     return !focus || Math.hypot(mesh.position.x - focus.x, mesh.position.y - focus.y) <= focus.radius;
@@ -372,7 +381,8 @@ export class ShipModels3D {
                 const spin = settings?.spin ?? null;
                 const turning = applySpin(holder, spin, spin ? spinAngle(spin, time, icon.ship.id) : 0);
                 if (turning && spin!.rpm !== 0 && inView(icon.mesh, focus)) this.spinningInView = true;
-                if (!holder.visible || !icon.mesh.visible) continue;
+                // only what is on the board: a ship destroyed in an earlier turn has its icon taken off it
+                if (!holder.visible || !onBoard(icon.mesh, scene)) continue;
                 holder.userData.icon = icon;
                 this.drawn.push(holder);
                 const iconScale = icon.mesh.scale.x || 1;
