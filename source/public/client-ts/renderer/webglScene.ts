@@ -363,9 +363,8 @@ export class webglScene {
         if (this.view3D && this.rig3D && this.shipModels) this.shipModels.renderCavity(this.renderer, this.scene, this.rig3D.camera);
         this.renderer.render(this.scene, this.view3D && this.rig3D ? this.rig3D.camera : this.camera);
         if (this.view3D && this.rig3D && this.shipModels) this.shipModels.renderBloom(this.renderer, this.scene, this.rig3D.camera);
-        // the test gate at 0,0 (gate3D.ts): over the board, bending it and the starfield
-        if (GATE_TEST && typeof this.renderer.copyFramebufferToTexture === 'function') (this.gate ??= new Gate3D()).render(this.renderer, this.view3D && this.rig3D ? this.rig3D.camera : this.camera,
-            this.starField ? { canvas: this.starField.renderer?.domElement, lastDraw: this.starField.lastDraw, lastKey: this.starField.lastKey } : null);
+        // the test gate at 0,0 (gate3D.ts), over the board (not with a test's stand-in renderer)
+        if (GATE_TEST && typeof this.renderer.getDrawingBufferSize === 'function') (this.gate ??= new Gate3D()).render(this.renderer, this.view3D && this.rig3D ? this.rig3D.camera : this.camera);
         this.scene.matrixWorldAutoUpdate = autoUpdate;
         animateZoom.call(this);
         this.starField.render();
