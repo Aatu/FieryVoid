@@ -20,6 +20,8 @@ import type { Object3D } from 'three';
 export const MISS_BEAM_REACH = 10;
 /** A miss's aim (where the target was) and the target's icon: in 3D its beam goes on at the target's height. */
 const missAims = new WeakMap<object, { aim: Point; targetIcon: unknown }>();
+/** 3D view: each laser's model points as last found: its weapon's, its hit's, its miss's aim (getStartAndEnd). */
+const keptEnds = new WeakMap<object, { start?: BoardPoint; impact?: BoardPoint; aim?: BoardPoint }>();
 /** 3D view: each laser's crossed-plane beam (placeBeam3D). */
 const beams = new WeakMap<object, Beam3D>();
 
@@ -411,16 +413,25 @@ export function createLaserEffect(Animation: AnimationConstructor) {
         offsetVelocity = offsetVelocity || { x: 0, y: 0 };
 
         const endPosition = this.target instanceof window.ShipIcon ? this.target.getPosition() : this.target;
+        // 3D: the model points last found, kept while the view stays 3D: a model fading out (its ship destroyed
+        // while the beams still shine: the simultaneous replay) has none, and the beam would drop to the board
+        const in3D = (window as unknown as { webglScene?: { view3D?: boolean } }).webglScene?.view3D === true;
+        let kept = keptEnds.get(this);
+        if (!kept) keptEnds.set(this, kept = {});
+        const origin3D = this.weapon.hasSpecialLaunchHexCalculation ? null : systemOrigin3D(this.shooter, this.weapon.id);
+        if (origin3D) kept.start = origin3D;
         // 3D view: from the weapon's point on the model, if the ship editor set one
         const start = this.weapon.hasSpecialLaunchHexCalculation
             ? this.weaponOrigin
-            : systemOrigin3D(this.shooter, this.weapon.id) ?? {
+            : origin3D ?? (in3D ? kept.start : undefined) ?? {
                 x: this.shooter.getPosition().x + this.startOffset.x,
                 y: this.shooter.getPosition().y + this.startOffset.y
             };
 
         // 3D: a hit lands on the target's model, where it stays (no drift)
-        const impact = live && this.impact ? this.impact.point({ x: start.x, y: start.y, z: (start as LineEnd).z ?? 201 }) : null;
+        let impact = live && this.impact ? this.impact.point({ x: start.x, y: start.y, z: (start as LineEnd).z ?? 201 }) : null;
+        if (impact) kept.impact = impact;
+        else if (live && this.impact && in3D) impact = kept.impact ?? null;
         if (impact) return { start, end: impact };
 
         const end: LineEnd = { x: endPosition.x + offsetVelocity.x, y: endPosition.y + offsetVelocity.y };
@@ -429,7 +440,9 @@ export function createLaserEffect(Animation: AnimationConstructor) {
         // the beam rises or falls from the weapon to the target model's middle as it passes, and on along that
         // line, MISS_BEAM_REACH times as far as the target is (through the 2D miss point, its drift kept)
         const miss = missAims.get(this);
-        const aimAt = miss ? systemOrigin3D(miss.targetIcon, undefined) : null;
+        let aimAt = miss ? systemOrigin3D(miss.targetIcon, undefined) : null;
+        if (aimAt) kept.aim = aimAt;
+        else if (miss && in3D) aimAt = kept.aim ?? null;
         if (miss && aimAt) {
             const startZ = (start as LineEnd).z ?? 201;
             const toAim = Math.hypot(miss.aim.x - start.x, miss.aim.y - start.y);
