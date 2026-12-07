@@ -163,6 +163,7 @@ $canSave = ShipEditorSaving::canSave();
         <div class="se-launch-grid">
             <label>Run <input id="seLaunch_run" type="number" step="1"></label>
             <label>Approach <input id="seLaunch_approach" type="number" step="1"></label>
+            <label>Curve <input id="seLaunch_curve" type="number" step="0.05" min="0" max="2"></label>
             <label>Lift <input id="seLaunch_lift" type="number" step="1"></label>
             <label>Ease <input id="seLaunch_ease" type="number" step="0.25"></label>
             <label>Flight ms <input id="seLaunch_flightMs" type="number" step="50"></label>
@@ -173,7 +174,7 @@ $canSave = ShipEditorSaving::canSave();
         <button type="button" id="seLaunchReset" class="se-small">Use defaults</button>
         <button type="button" id="seLaunchSaveDefaults" class="se-small">Save defaults</button>
         <div id="seLaunchStatus" class="se-save-status"></div>
-        <p class="se-help">Run: straight out of the hangar &middot; Approach: lined up before its place &middot; Lift: the curve after the run raised (negative: lowered) - game units, a hex is 86.6. Ease: 1 even speed, higher slows more into place. Start size: the fighter's size at the hangar (0.5: half), full size halfway through its flight. Settle: share of the flight. Highlighted: this ship's own. This ship's settings save with the Save button at the bottom. Save defaults: the values shown become every ship's defaults.</p>
+        <p class="se-help">Run: straight out of the hangar &middot; Approach: lined up before its place &middot; Curve: how wide it swings out after the run (0 tight, 1 wide) &middot; Lift: the curve after the run raised (negative: lowered) - game units, a hex is 86.6. Ease: 1 even speed, higher slows more into place. Start size: the fighter's size at the hangar (0.5: half), full size halfway through its flight. Settle: share of the flight. Highlighted: this ship's own. This ship's settings save with the Save button at the bottom. Save defaults: the values shown become every ship's defaults.</p>
     </aside>
 
     <div id="shipWindowsReact" style="position:fixed; inset:0; pointer-events:none; z-index:10001;"></div>

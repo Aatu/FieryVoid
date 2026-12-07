@@ -135,7 +135,7 @@ class ShipEditorSaving
 
     /** The launch settings' keys and their ranges (shipModelCatalog.ts LAUNCH_LIMITS). */
     const LAUNCH_LIMITS = array(
-        'run' => array(0, 500), 'approach' => array(0, 500), 'lift' => array(-500, 500), 'flightMs' => array(100, 10000),
+        'run' => array(0, 500), 'approach' => array(0, 500), 'curve' => array(0, 2), 'lift' => array(-500, 500), 'flightMs' => array(100, 10000),
         'gapMs' => array(0, 5000), 'startSize' => array(0.01, 1), 'settle' => array(0, 1), 'ease' => array(1, 8)
     );
     const DEFAULT_ENTRY = '_default';

@@ -90,7 +90,8 @@ export function launchMatrix(hangar: Vector3, normal: Matrix4, u: number, settin
     // level (no kink) and only then rises or drops: the lift is on its second control point (twice over, so
     // the curve's middle is about `lift` up, as when both were raised)
     const p0 = hangar.clone().addScaledVector(heading, settings.run);
-    const p1 = p0.clone().addScaledVector(heading, Math.max(settings.approach, p0.distanceTo(end) / 3));
+    // how wide the curve swings out from the run: its first handle, `curve` of the way from the run's end to the place
+    const p1 = p0.clone().addScaledVector(heading, Math.max(settings.approach, p0.distanceTo(end) * settings.curve));
     const p2 = end.clone().addScaledVector(heading, -settings.approach).addScaledVector(UP, settings.lift * 2);
     const p3 = end;
     // the curve's length, roughly (between its chord and its control polygon): the run's share of the way
