@@ -1,5 +1,5 @@
 // MissileEffect in the 3D view (renderer/missile3D.ts): the 2D missile and its trail of puffs hidden,
-// the missile flown through space on a weaving route with its engine glow and smoke ribbon, and the
+// the missile flown through space on a weaving route, its head a bolt, with its smoke ribbon, and the
 // hit's explosion moved from the board to the hit on the target's model. Back in 2D everything is as
 // the 2D effect drew it. As bolt3DFlight.ts, whose helpers it shares.
 //
@@ -10,11 +10,11 @@
 //
 // The state lives here, by effect, not on the effect: the comparison tests read an effect's own fields.
 import type { Object3D } from 'three';
-import { BOARD_EFFECT_Z, missFlight } from '../../../bolt3D';
+import { BOARD_EFFECT_Z, missFlight, type BoltPart } from '../../../bolt3D';
 import { Missile3D, weaveFor, type Point3 } from '../../../missile3D';
 import { ModelImpact, systemOrigin3D, type BoardPoint, type OriginScene } from '../../../weaponOrigin3D';
 import { setOpacity, shiftExplosions, type Bolt3DArgs, type ParticleSlot, type Reserved } from './bolt3DFlight';
-import type { ProjectileFlight } from './projectile';
+import { boltSize, type ProjectileFlight } from './projectile';
 
 /** What AllWeaponFireAgainstShipAnimation tells a missile for the 3D view. */
 export interface Missile3DArgs extends Bolt3DArgs {
@@ -75,6 +75,14 @@ function routeOf(effect: MissileFlight, state: State, page: OriginScene, now: nu
     return missFlight(start, effect.target, aimZ, effect.duration * effect.speed);
 }
 
+/** The missile's head: a bolt as the weapon would fire it (bolt3DFlight's parts: its colour, and the white core if it has one). */
+function headOf(effect: MissileFlight & { hasParticle?: unknown }): BoltPart[] {
+    const size = boltSize(effect);
+    const parts: BoltPart[] = [{ size, color: effect.color as BoltPart['color'] }];
+    if (effect.hasParticle) parts.push({ size: size / 2, color: { r: 1, g: 1, b: 1 }, ahead: size / 4.5 });
+    return parts;
+}
+
 const toMissileSpace = (p: BoardPoint, zScale: number): Point3 => ({ x: p.x, y: p.y, z: p.z * zScale });
 
 /** Each frame, after the 2D render: in 3D, the flying missile and its smoke instead of the particles. */
@@ -88,7 +96,7 @@ export function renderMissile3D(effect: MissileFlight, total: number, page: Orig
             for (const { slot, opacity } of state.particles) setOpacity(slot, opacity);
             if (state.shift) shiftExplosions(state.explosions, state.shift, -1);
             state.shift = null;
-            if (state.missile) state.missile.root.visible = false;
+            if (state.missile) state.missile.hide();
         }
         return;
     }
@@ -103,8 +111,8 @@ export function renderMissile3D(effect: MissileFlight, total: number, page: Orig
         const start = toMissileSpace(state.route.start, zScale), end = toMissileSpace(state.route.end, zScale);
         const random = seeded(effect.time * 7919 + effect.origin.x * 31 + effect.origin.y);
         const weave = weaveFor(Math.hypot(end.x - start.x, end.y - start.y, end.z - start.z), random);
-        state.missile = new Missile3D(start, end, weave, effect.time, effect.duration, effect.color as never, random() * 100);
-        scene.add(state.missile.root);
+        state.missile = new Missile3D(start, end, weave, effect.time, effect.duration, headOf(effect));
+        state.missile.addTo(scene);
     }
     let nudge: Point3 | null = null;
     if (effect.hit && state.impact && state.route) {

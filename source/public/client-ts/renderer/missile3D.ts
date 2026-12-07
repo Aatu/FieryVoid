@@ -1,12 +1,12 @@
 // 3D view: a missile (MissileEffect, the "trail" animation: ballistic torpedoes and the like) flying
-// through space, weaving a little to the sides and up and down as it goes, a glow on its engine and a
-// trail of smoke behind it.
+// through space, weaving a little to the sides and up and down as it goes, with a
+// trail of smoke behind it. Its head is a bolt (bolt3D.ts), turned along its route each frame.
 //
 // Everything is worked out from the replay's clock, so scrubbing and rewinding draw the same picture:
 // - the route (missilePath) is a straight line from launch to the hit, with a weave on top that is
 //   nothing at both ends, so the missile leaves its launcher and lands on its spot of the hull exactly;
-// - the missile is a glow placed on the route at the share of its flight the clock gives, flickering by
-//   the clock;
+// - the missile's head is a bolt placed on the route at the share of its flight the clock gives, turned
+//   along it;
 // - the smoke is one ribbon along the whole route, built once. Each of its points knows when the missile
 //   passes it; a shader hides the part still ahead of the missile, and fades and widens the part behind
 //   by its age. The ribbon turns to face the camera (in the shader), and a noise texture makes it smoke.
@@ -14,11 +14,11 @@
 // Coordinates: the scene presses the board's z by boardZScale. The missile's group undoes that (its z
 // scale is 1 / boardZScale), so inside it x, y are the board's game units and z is height in game units.
 import {
-    AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, DataTexture, Group, LinearFilter, Mesh,
-    NormalBlending, RepeatWrapping, RGBAFormat, ShaderMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3,
-    type Texture
+    BufferAttribute, BufferGeometry, Color, DataTexture, Group, LinearFilter, Mesh, NormalBlending, RepeatWrapping, RGBAFormat,
+    ShaderMaterial, Vector3, type Object3D, type Texture
 } from 'three';
 import { RAISED_EFFECT_LAYER } from './drawOrder';
+import { Bolt3D, type BoltPart } from './bolt3D';
 
 /** How many points the smoke ribbon has along its route. */
 export const SMOKE_POINTS = 200;
@@ -41,13 +41,8 @@ export const WEAVE_MAX = 14;
 /** About this many game units of route for each sway of the weave (at least one, at most four sways). */
 export const WEAVE_WAVELENGTH = 250;
 
-/** The engine glow's size (game units) and how much it flickers (share of its size). */
-export const PLUME_SIZE = 14;
-export const PLUME_FLICKER = 0.5;
-
-/** The engine's hot core: its size against the glow's, and how far its colour goes from the weapon's toward white (0..1). */
-export const CORE_SIZE = 0.25;
-export const CORE_WHITENESS = 0.4;
+/** How far ahead along the route (share of it) the head looks to turn along it. */
+export const HEADING_STEP = 0.005;
 
 /** A point in the missile's own space: x, y game units on the board, z height in game units. */
 export interface Point3 { x: number; y: number; z: number }
@@ -82,32 +77,6 @@ export function missilePath(start: Point3, end: Point3, weave: Weave, u: number,
     const sideways = 0.75 * Math.sin(Math.PI * 2 * weave.side[0] * u + p0) + 0.25 * Math.sin(Math.PI * 2 * weave.side[1] * u + p1);
     const upways = 0.75 * Math.sin(Math.PI * 2 * weave.up[0] * u + p2) + 0.25 * Math.sin(Math.PI * 2 * weave.up[1] * u + p3);
     return into.addScaledVector(side, a * sideways).addScaledVector(up, a * upways * 0.7);
-}
-
-/** The engine glow's size at a time (ms): a flicker from the clock, the same played forward or back. */
-export function plumeScale(time: number, seed: number): number {
-    const flicker = 0.6 * Math.sin(time * 0.047 + seed) + 0.4 * Math.sin(time * 0.113 + seed * 2.3);
-    return PLUME_SIZE * (1 + PLUME_FLICKER * flicker);
-}
-
-let glowPicture: Texture | null = null;
-/** A soft round glow (canvas; made once). */
-function glowTexture(): Texture {
-    if (!glowPicture) {
-        const px = 64;
-        const canvas = document.createElement('canvas');
-        canvas.width = canvas.height = px;
-        const ctx = canvas.getContext('2d')!;
-        const gradient = ctx.createRadialGradient(px / 2, px / 2, 0, px / 2, px / 2, px / 2);
-        gradient.addColorStop(0, 'rgba(255,255,255,1)');
-        gradient.addColorStop(0.25, 'rgba(255,255,255,0.7)');
-        gradient.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, px, px);
-        glowPicture = new CanvasTexture(canvas);
-        glowPicture.colorSpace = SRGBColorSpace;
-    }
-    return glowPicture;
 }
 
 let noisePicture: Texture | null = null;
@@ -193,26 +162,23 @@ void main() {
     gl_FragColor = vec4(color * (0.75 + 0.5 * billow), alpha);
 }`;
 
-/** A missile in the 3D view: its engine glow, and its smoke along the route. */
+/** A missile in the 3D view: its head (a bolt, turned along its route each frame), and its smoke along the route. */
 export class Missile3D {
     /** In the scene at its origin, its z scale undoing the board's (see the top). */
     readonly root = new Group();
-    readonly plume: Sprite;
-    readonly core: Sprite;
+    /** The head: a bolt (bolt3D.ts), in the scene itself (the board's frame), placed and turned each frame. */
+    readonly head: Bolt3D;
     readonly smoke: Mesh<BufferGeometry, ShaderMaterial>;
     private readonly at = new Vector3();
+    private readonly ahead = new Vector3();
 
     /**
      * start, end: the route (missile space); launched at `time`, arriving `duration` ms later.
-     * color: the weapon's; seed: this missile's own flicker.
+     * head: the bolt's parts, as a bolt from the weapon would have them.
      */
     constructor(readonly start: Point3, readonly end: Point3, readonly weave: Weave, readonly time: number, readonly duration: number,
-        color: Color, private readonly seed: number) {
-        const glow = glowTexture();
-        // the weapon's colour is given in sRGB (0..255 / 255): to three's linear working space, so it shows as given
-        const tint = color.clone().convertSRGBToLinear();
-        this.plume = new Sprite(new SpriteMaterial({ map: glow, color: tint, transparent: true, blending: AdditiveBlending, depthWrite: false }));
-        this.core = new Sprite(new SpriteMaterial({ map: glow, color: tint.clone().lerp(new Color(1, 1, 1), CORE_WHITENESS), transparent: true, blending: AdditiveBlending, depthWrite: false }));
+        head: readonly BoltPart[]) {
+        this.head = new Bolt3D(head);
         this.smoke = new Mesh(smokeGeometry(start, end, weave, time, duration), new ShaderMaterial({
             vertexShader: SMOKE_VERTEX,
             fragmentShader: SMOKE_FRAGMENT,
@@ -223,17 +189,36 @@ export class Missile3D {
             transparent: true, depthWrite: false, blending: NormalBlending, side: 2
         }));
         this.smoke.frustumCulled = false; // its vertices move in the shader
-        for (const object of [this.plume, this.core, this.smoke]) {
-            object.userData.solid3D = true; // drawn with the models, depth-tested (drawOrder.ts)
-            object.userData.renderLayer = RAISED_EFFECT_LAYER;
+        this.smoke.userData.solid3D = true; // drawn with the models, depth-tested (drawOrder.ts)
+        this.smoke.userData.renderLayer = RAISED_EFFECT_LAYER;
+        this.root.add(this.smoke);
+    }
+
+    addTo(scene: Object3D): void {
+        scene.add(this.root);
+        this.head.addTo(scene);
+    }
+
+    /** Hides it all (the 2D view). */
+    hide(): void {
+        this.root.visible = false;
+        this.head.root.visible = false;
+    }
+
+    /** The missile's point a share u of its flight, nudged near its end (place). */
+    private pointAt(u: number, nudge: Point3 | null, into: Vector3): Vector3 {
+        missilePath(this.start, this.end, this.weave, Math.min(1, Math.max(0, u)), into);
+        if (nudge) {
+            const k = smoothstepUp(0.8, 1, u);
+            into.x += nudge.x * k; into.y += nudge.y * k; into.z += nudge.z * k;
         }
-        this.root.add(this.smoke, this.plume, this.core);
+        return into;
     }
 
     /**
-     * Draws the missile at a time (ms): on its route, the glow shown from launch to arrival (fading
-     * over `fadeOut` after it, a miss), the smoke as old as the clock says. nudge: added to the missile
-     * near its end (the hit's live spot against the route's: the target moved other than foreseen).
+     * Draws the missile at a time (ms): its head on its route, turned along it, from launch to arrival
+     * (fading over `fadeOut` after it, a miss), the smoke as old as the clock says. nudge: added to the
+     * missile near its end (the hit's live spot against the route's: the target moved other than foreseen).
      */
     place(now: number, boardZScale: number, fadeOut = 0, nudge: Point3 | null = null): void {
         this.root.scale.set(1, 1, 1 / boardZScale);
@@ -241,30 +226,29 @@ export class Missile3D {
         this.root.visible = now >= this.time && now <= this.time + this.duration + Math.max(fadeOut, SMOKE_LIFE);
         const u = this.duration > 0 ? (now - this.time) / this.duration : 1;
         const flying = now >= this.time && (u <= 1 || now <= this.time + this.duration + fadeOut);
-        this.plume.visible = this.core.visible = flying;
-        if (!flying) return;
-        const fade = u <= 1 ? 1 : 1 - (now - this.time - this.duration) / Math.max(1, fadeOut);
-        missilePath(this.start, this.end, this.weave, Math.min(1, u), this.at);
-        if (nudge) {
-            const k = smoothstepUp(0.8, 1, u);
-            this.at.x += nudge.x * k; this.at.y += nudge.y * k; this.at.z += nudge.z * k;
+        if (!flying) {
+            this.head.root.visible = false;
+            return;
         }
-        const size = plumeScale(now, this.seed);
-        this.plume.position.copy(this.at);
-        this.core.position.copy(this.at);
-        // a sprite's size is its own; the root's z scale does not reach it
-        this.plume.scale.set(size, size, 1);
-        this.core.scale.set(size * CORE_SIZE, size * CORE_SIZE, 1);
-        this.plume.material.opacity = 0.9 * fade;
-        this.core.material.opacity = fade;
+        const fade = u <= 1 ? 1 : 1 - (now - this.time - this.duration) / Math.max(1, fadeOut);
+        // heading: toward a point a little further on (or back from a little before, at the very end)
+        const step = HEADING_STEP;
+        const back = u + step > 1;
+        this.pointAt(u, nudge, this.at);
+        this.pointAt(back ? u - step : u + step, nudge, this.ahead);
+        const direction = back ? this.at.clone().sub(this.ahead) : this.ahead.clone().sub(this.at);
+        if (direction.lengthSq() === 0) direction.set(this.end.x - this.start.x, this.end.y - this.start.y, this.end.z - this.start.z);
+        if (direction.lengthSq() === 0) direction.set(1, 0, 0);
+        direction.normalize();
+        // the bolt is placed in the board's frame (its z pressed), turned in the world's
+        this.head.place({ x: this.at.x, y: this.at.y, z: this.at.z / boardZScale }, direction, boardZScale, fade);
     }
 
     dispose(): void {
         this.root.removeFromParent();
         this.smoke.geometry.dispose();
         this.smoke.material.dispose();
-        this.plume.material.dispose();
-        this.core.material.dispose();
+        this.head.dispose();
     }
 }
 
