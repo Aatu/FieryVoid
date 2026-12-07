@@ -11,7 +11,7 @@
 // flat gate.
 import {
     Group,
-    BackSide, CircleGeometry, Color, CustomBlending, FrontSide, OneFactor, OneMinusSrcAlphaFactor, Vector2, type Object3D, CylinderGeometry, MeshBasicMaterial, LinearFilter, Mesh, NoBlending, OrthographicCamera, PerspectiveCamera, PlaneGeometry, RepeatWrapping,
+    AdditiveBlending, BackSide, CanvasTexture, CircleGeometry, Color, Sprite, SpriteMaterial, CustomBlending, FrontSide, OneFactor, OneMinusSrcAlphaFactor, Vector2, type Object3D, CylinderGeometry, MeshBasicMaterial, LinearFilter, Mesh, NoBlending, OrthographicCamera, PerspectiveCamera, PlaneGeometry, RepeatWrapping,
     Scene, ShaderMaterial, Vector3, WebGLRenderTarget, type WebGLRenderer
 } from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
@@ -46,6 +46,68 @@ export const CONE_WHITE = 0.075;
 export const CONE_BLUE = 0.2;
 export const CONE_BLUE_FADE = 0.15;
 export const CONE_BLUE_COLOUR: [number, number, number] = [0.2, 0.5, 1.0];
+/**
+ * The gate opens and closes over and over: a flash of light at the tip, the cone growing out of it
+ * (GATE_OPEN_MS), open (GATE_HOLD_MS), shrinking back into the tip with a flash (GATE_CLOSE_MS), gone
+ * (GATE_REST_MS).
+ */
+export const GATE_OPEN_MS = 1200;
+export const GATE_HOLD_MS = 2500;
+export const GATE_CLOSE_MS = 1000;
+export const GATE_REST_MS = 1200;
+/** The flash: its size (game units across) and how fast it flares (ms) and dies away (ms, exponential). */
+export const FLASH_SIZE = 260;
+export const FLASH_RISE_MS = 70;
+export const FLASH_FADE_MS = 180;
+/** While it opens or closes the board redraws this often (ms), smoother than GATE_FRAME_MS. */
+export const GATE_MOVE_FRAME_MS = 16;
+
+/** The gate's state at `t` ms into its cycle: its size (0 gone .. 1 open) and the flash's brightness (0..1). */
+export function gateCycle(t: number): { size: number; flash: number } {
+    const cycle = GATE_OPEN_MS + GATE_HOLD_MS + GATE_CLOSE_MS + GATE_REST_MS;
+    t = ((t % cycle) + cycle) % cycle;
+    const flare = (dt: number) => dt < -FLASH_RISE_MS ? 0 : dt < 0 ? 1 + dt / FLASH_RISE_MS : Math.exp(-dt / FLASH_FADE_MS);
+    const closed = GATE_OPEN_MS + GATE_HOLD_MS + GATE_CLOSE_MS;
+    // the opening flash peaks just after it starts, the closing one just as it is gone (and fades on into the rest)
+    const flash = Math.max(flare(t - FLASH_RISE_MS), flare(t - closed), flare(t + cycle - closed));
+    let size: number;
+    if (t < GATE_OPEN_MS) {
+        const u = t / GATE_OPEN_MS;
+        size = 1 - Math.pow(1 - u, 3); // fast out of the flash, settling open
+    } else if (t < GATE_OPEN_MS + GATE_HOLD_MS) {
+        size = 1;
+    } else if (t < closed) {
+        const u = (t - GATE_OPEN_MS - GATE_HOLD_MS) / GATE_CLOSE_MS;
+        size = 1 - u * u * u; // the opening backwards: slow, then sucked into the tip
+    } else {
+        size = 0;
+    }
+    return { size, flash: Math.min(1, flash) };
+}
+
+/** Whether the gate is opening or closing (or flashing) at `t` ms into its cycle. */
+export function gateMoving(t: number): boolean {
+    const { size, flash } = gateCycle(t);
+    return (size > 0 && size < 1) || flash > 0.01;
+}
+
+let flashPicture: CanvasTexture | null = null;
+/** A soft round glow: white in the middle, fading out to the edge. */
+function flashTexture(): CanvasTexture {
+    if (flashPicture) return flashPicture;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 128;
+    const g = canvas.getContext('2d')!;
+    const gradient = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gradient.addColorStop(0, 'rgba(255,255,255,1)');
+    gradient.addColorStop(0.15, 'rgba(255,255,255,0.8)');
+    gradient.addColorStop(0.4, 'rgba(255,255,255,0.25)');
+    gradient.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gradient;
+    g.fillRect(0, 0, 128, 128);
+    return flashPicture = new CanvasTexture(canvas);
+}
+
 /** A cone gate's colours: its fire near the tip (hot) and out where it dies (cool), and the outer cone's solid band after the white tip. */
 export interface ConeColours { hot: [number, number, number]; cool: [number, number, number]; band: [number, number, number] }
 export const BLUE_CONE: ConeColours = { hot: FIRE_HOT, cool: FIRE_COOL, band: CONE_BLUE_COLOUR };
@@ -209,6 +271,11 @@ export class GateCone3D {
     private readonly size = new Vector2();
     private readonly clearColour = new Color();
     private readonly edge = new Vector3();
+    /** The open/close flash (gateCycle). */
+    private readonly flash: Sprite;
+    private readonly flashScene = new Scene();
+    /** How open it is now (0..1; gateCycle), for the blur's size. */
+    private openness = 1;
 
     /** Its tip at x, y (game units), its mouth facing `heading` (radians round the board from east, +x), in its colours. */
     constructor(x = CONE_TIP_X, y = CONE_TIP_Y, colours: ConeColours = BLUE_CONE, heading = 0) {
@@ -291,6 +358,15 @@ export class GateCone3D {
         this.cone.rotation.y = -CONE_TILT; // the mouth (+x) up
         this.cone.rotation.z = heading;
         this.scene.add(this.cone);
+        // the flash at the tip, facing the camera, drawn last
+        this.flash = new Sprite(new SpriteMaterial({
+            map: flashTexture(), color: new Color(...colours.hot).lerp(new Color(1, 1, 1), 0.5), transparent: true,
+            blending: AdditiveBlending, depthTest: false, depthWrite: false, opacity: 0
+        }));
+        this.flash.scale.set(FLASH_SIZE, FLASH_SIZE, 1);
+        this.flash.position.copy(this.tip);
+        this.flash.frustumCulled = false;
+        this.flashScene.add(this.flash);
     }
 
     /** Into the bloom's glow picture (the render target already set): the outer cone, and the inner cone's fire dimmed (CONE_INNER_GLOW). */
@@ -329,7 +405,7 @@ export class GateCone3D {
         const tip = this.point.copy(this.tip).project(camera);
         const side = this.edge.setFromMatrixColumn(camera.matrixWorld, 0).normalize().multiplyScalar(CONE_MOUTH).add(this.tip).project(camera);
         const mouthPixels = Math.hypot((side.x - tip.x) * 0.5 * width, (side.y - tip.y) * 0.5 * height);
-        const tap = Math.min(8, mouthPixels * CONE_BLUR / 4);
+        const tap = Math.min(8, mouthPixels * this.openness * CONE_BLUR / 4);
 
         const previous = renderer.getRenderTarget();
         const clearAlpha = renderer.getClearAlpha();
@@ -350,6 +426,11 @@ export class GateCone3D {
         renderer.setRenderTarget(previous);
         renderer.setClearColor(clearColour, clearAlpha);
         this.blurDown.render(renderer);
+    }
+
+    /** How often the board should redraw for it now (ms): faster while it opens or closes. */
+    frameMs(now: number): number {
+        return gateMoving(now - this.start) ? GATE_MOVE_FRAME_MS : GATE_FRAME_MS;
     }
 
     /** Whether the cone is (about) on the screen: its tip or its mouth in the view. */
@@ -375,12 +456,22 @@ export class GateCone3D {
             renderer.render(this.pictureScene, camera);
             renderer.setRenderTarget(target);
         }
-        renderer.clearDepth();
-        // the inner cone, sharp; then the outer one, blurred
-        this.only(this.cone.children.filter((child) => !this.outerMeshes.includes(child as Mesh)), () => renderer.render(this.scene, camera));
-        this.renderBlurred(renderer, camera);
-        // the outer cone's own bloom over it: a tight, strong glow (CONE_BLOOM)
-        this.bloom.renderGlow(renderer, () => this.drawGlow(renderer, camera));
+        // opening and closing: grown out of the tip (the group's origin) to its size now, and the flash
+        const { size, flash } = gateCycle(now - this.start);
+        this.openness = size;
+        if (size > 0.001) {
+            this.cone.scale.setScalar(size);
+            renderer.clearDepth();
+            // the inner cone, sharp; then the outer one, blurred
+            this.only(this.cone.children.filter((child) => !this.outerMeshes.includes(child as Mesh)), () => renderer.render(this.scene, camera));
+            this.renderBlurred(renderer, camera);
+            // the outer cone's own bloom over it: a tight, strong glow (CONE_BLOOM)
+            this.bloom.renderGlow(renderer, () => this.drawGlow(renderer, camera));
+        }
+        if (flash > 0.001) {
+            this.flash.material.opacity = flash;
+            renderer.render(this.flashScene, camera);
+        }
         renderer.autoClear = autoClear;
     }
 
@@ -398,5 +489,6 @@ export class GateCone3D {
         this.across?.dispose();
         this.blurAcross.dispose();
         this.blurDown.dispose();
+        this.flash.material.dispose();
     }
 }

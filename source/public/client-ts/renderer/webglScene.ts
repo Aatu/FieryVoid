@@ -333,10 +333,13 @@ export class webglScene {
         let spinning = false;
         // the test gate (gate3D.ts) swirls too while it is on the screen, GATE_FRAME_MS apart
         const gateCamera = this.view3D && this.rig3D ? this.rig3D.camera : this.camera;
-        const gateShown = Boolean((this.gate && this.gate.rect(this.renderer, gateCamera)) || this.gateCones?.some((cone) => cone.shown(gateCamera)));
+        const conesShown = this.gateCones?.filter((cone) => cone.shown(gateCamera)) ?? [];
+        const gateShown = Boolean((this.gate && this.gate.rect(this.renderer, gateCamera)) || conesShown.length);
         if (this.shipModels?.spinningInView || gateShown) {
             const now = performance.now();
-            spinning = now - (this.lastSpinFrame ?? 0) >= (this.shipModels?.spinningInView ? SPIN_FRAME_MS : GATE_FRAME_MS);
+            // the cone gates redraw faster while they open or close
+            const gateFrame = Math.min(GATE_FRAME_MS, ...conesShown.map((cone) => cone.frameMs(now)));
+            spinning = now - (this.lastSpinFrame ?? 0) >= Math.min(this.shipModels?.spinningInView ? SPIN_FRAME_MS : Infinity, gateShown ? gateFrame : Infinity);
             if (spinning) this.lastSpinFrame = now;
         }
 
