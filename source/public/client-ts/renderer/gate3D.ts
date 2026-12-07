@@ -32,6 +32,8 @@ export const FLAME_SHORT = 4.0;
 export const FLAME_LONG = 0.8;
 /** How fast the fire turns round the rim. */
 export const FLAME_TURN = 0.35;
+/** Each of the fire's three layers of gas is this share as bright as one alone would be. */
+export const FIRE_LAYER_SHARE = 0.6;
 
 /** A square of the screen (drawing-buffer pixels, from the bottom left). */
 interface Rect { x: number; y: number; w: number; h: number }
@@ -66,6 +68,17 @@ float noise3(vec3 p) {
 }
 float fbm(vec3 p) { return noise3(p) * 0.55 + noise3(p * 2.1 + 3.7) * 0.3 + noise3(p * 4.3 + 9.1) * 0.15; }
 
+// One layer of the rim's fire: ragged tongues of light licking outward, flickering out as they go. The noise
+// is read round a circle (cos, sin of the angle), so it has no seam where the angle wraps. turn and ragged
+// scale FLAME_TURN and FLAME_RAGGEDNESS; seed moves the layer to its own part of the noise.
+float flameLayer(float base, float outward, float turn, float ragged, float seed) {
+    float angle = base + time * FLAME_TURN * turn + seed;
+    vec2 around = vec2(cos(angle), sin(angle));
+    float flame = fbm(vec3(around * FLAME_RAGGEDNESS * ragged + seed, outward * 2.2 - time * FLAME_SPEED * turn));
+    float tongue = exp(-max(outward, 0.0) * mix(FLAME_SHORT, FLAME_LONG, smoothstep(0.35, 0.8, flame)));
+    return tongue * smoothstep(-0.12, 0.02, outward) * (0.45 + 0.9 * flame);
+}
+
 void main() {
     vec2 p = vLocal;
     float r = length(p);
@@ -75,15 +88,15 @@ void main() {
     float inside = 1.0 - smoothstep(horizon * 0.96, horizon * 1.04, r);
     // the thin bright ring just outside it
     vec3 colour = fireHot * exp(-pow((r - horizon * 1.08) / (fireScale * 0.045), 2.0)) * RING_GLOW;
-    // the rim's fire: ragged tongues of light licking outward, flickering out as they go. The noise is read
-    // round a circle (cos, sin of the angle), so it has no seam where the angle wraps.
+    // the rim's fire: FIRE_LAYERS layers of gas on top of each other, each turning at its own speed and
+    // ragged its own way (flameLayer)
     float outward = (r - horizon * 1.08) / fireScale;          // outward from the rim, in fire scales
-    float angle = atan(p.y, p.x) + time * FLAME_TURN;
-    vec2 around = vec2(cos(angle), sin(angle));
-    float flame = fbm(vec3(around * FLAME_RAGGEDNESS, outward * 2.2 - time * FLAME_SPEED));
-    float tongue = exp(-max(outward, 0.0) * mix(FLAME_SHORT, FLAME_LONG, smoothstep(0.35, 0.8, flame)));
-    float fire = tongue * smoothstep(-0.12, 0.02, outward) * (0.45 + 0.9 * flame);
-    colour += mix(fireHot, fireCool, clamp(outward * 1.4, 0.0, 1.0)) * fire * fireBrightness;
+    float base = atan(p.y, p.x);
+    vec3 tint = mix(fireHot, fireCool, clamp(outward * 1.4, 0.0, 1.0));
+    float fire = flameLayer(base, outward, 1.0, 1.0, 0.0)
+               + flameLayer(base, outward, 0.65, 0.75, 17.3)
+               + flameLayer(base, outward, 1.45, 1.3, 41.9);
+    colour += tint * fire * FIRE_LAYER_SHARE * fireBrightness;
     colour *= 1.0 - smoothstep(0.8, 1.0, r); // nothing at the quad's edge
 
     // premultiplied: the centre covers what is behind (alpha 1). The light needs alpha too: the board's
@@ -113,7 +126,7 @@ export class Gate3D {
                 fireHot: { value: FIRE_HOT }, fireCool: { value: FIRE_COOL }, fireBrightness: { value: FIRE_BRIGHTNESS }
             },
             defines: {
-                FLAME_RAGGEDNESS: FLAME_RAGGEDNESS.toFixed(3), FLAME_SPEED: FLAME_SPEED.toFixed(3), FLAME_TURN: FLAME_TURN.toFixed(3), RING_GLOW: RING_GLOW.toFixed(3),
+                FLAME_RAGGEDNESS: FLAME_RAGGEDNESS.toFixed(3), FLAME_SPEED: FLAME_SPEED.toFixed(3), FLAME_TURN: FLAME_TURN.toFixed(3), RING_GLOW: RING_GLOW.toFixed(3), FIRE_LAYER_SHARE: FIRE_LAYER_SHARE.toFixed(3),
                 FLAME_SHORT: FLAME_SHORT.toFixed(3), FLAME_LONG: FLAME_LONG.toFixed(3)
             },
             transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true
