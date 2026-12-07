@@ -67,7 +67,7 @@ export const FLASH_FADE_MS = 180;
  * tip in the gate's colour: BALL_SIZE across (game units), fading in over BALL_FADE_IN_MS and out over the
  * opening's last BALL_FADE_OUT_MS.
  */
-export const BALL_SIZE = 90;
+export const BALL_SIZE = 58.5;
 /** The ball sits this far (game units) out from the cone's tip, away from its mouth. */
 export const BALL_OFFSET = 20;
 export const BALL_FADE_IN_MS = 150;
