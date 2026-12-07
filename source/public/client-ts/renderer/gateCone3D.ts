@@ -86,9 +86,9 @@ export function ballOpacity(t: number): number {
 }
 
 /** The ball's parts, as TorpedoEffect's (projectile.ts createGlowParticles): 5-7 bolt pairs at random turns, two glows. */
-function ballParts(size: number, color: Color, random: () => number = Math.random): GlowPart[] {
+function ballParts(size: number, color: Color, direction = 1, random: () => number = Math.random): GlowPart[] {
     const BOLT = 1, GLOW = 2; // BaseParticle's texture cells
-    const spin = 0.4 * Math.PI / 180; // radians per ms
+    const spin = direction * 0.4 * Math.PI / 180; // radians per ms (direction -1: the other way)
     const parts: GlowPart[] = [];
     for (let n = Math.ceil(random() * 3) + 4; n > 0; n--) {
         const angle = random() * Math.PI * 2;
@@ -314,8 +314,8 @@ export class GateCone3D {
     private readonly edge = new Vector3();
     /** The open/close flash (gateCycle): the gate's colour, and its white core. */
     private readonly flashes: Sprite[];
-    /** The ion torpedo's ball at the tip while it opens (ballOpacity). */
-    private readonly ball: Torpedo3D;
+    /** The ion torpedo's ball at the tip while it opens (ballOpacity): two, one over the other, spinning opposite ways. */
+    private readonly balls: Torpedo3D[];
     private readonly ballAt: Vector3;
     private readonly flashScene = new Scene();
     /** How open it is now (0..1; gateCycle), for the blur's size. */
@@ -414,9 +414,9 @@ export class GateCone3D {
             return flash;
         });
         // the ion torpedo's ball at the tip while it opens
-        this.ball = new Torpedo3D(ballParts(BALL_SIZE, new Color(...colours.band)), this.start);
+        this.balls = [1, -1].map((direction) => new Torpedo3D(ballParts(BALL_SIZE, new Color(...colours.band), direction), this.start));
         this.ballAt = this.tip.clone().sub(this.mouth.clone().sub(this.tip).normalize().multiplyScalar(BALL_OFFSET));
-        this.ball.addTo(this.flashScene);
+        for (const ball of this.balls) ball.addTo(this.flashScene);
     }
 
     /** Into the bloom's glow picture (the render target already set): the outer cone, and the inner cone's fire dimmed (CONE_INNER_GLOW). */
@@ -521,8 +521,10 @@ export class GateCone3D {
         const ball = ballOpacity(now - this.start);
         if (flash > 0.001 || ball > 0) {
             for (const sprite of this.flashes) sprite.material.opacity = flash;
-            this.ball.place(this.ballAt, this.ballAt, 1, ball);
-            this.ball.spin(now);
+            for (const one of this.balls) {
+                one.place(this.ballAt, this.ballAt, 1, ball);
+                one.spin(now);
+            }
             renderer.clearDepth(); // the ball's sprites are depth-tested: not against the board's depth
             renderer.render(this.flashScene, camera);
         }
@@ -544,6 +546,6 @@ export class GateCone3D {
         this.blurAcross.dispose();
         this.blurDown.dispose();
         for (const sprite of this.flashes) sprite.material.dispose();
-        this.ball.dispose();
+        for (const ball of this.balls) ball.dispose();
     }
 }
