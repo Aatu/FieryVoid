@@ -16,6 +16,7 @@ import {
 } from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { ModelBloom, type BloomSettings } from './modelBloom';
+import { Torpedo3D, type GlowPart } from './torpedo3D';
 import { FIRE_COOL, FIRE_DEFINES, FIRE_GLSL, FIRE_HOT, fireUniforms, GATE_FRAME_MS } from './gate3D';
 
 /** The cone test gate: shown in every game (false: none). */
@@ -61,6 +62,38 @@ export const FLASH_SIZE = 260;
 export const FLASH_CORE = 0.35;
 export const FLASH_RISE_MS = 70;
 export const FLASH_FADE_MS = 180;
+/**
+ * While it opens, the ion torpedo's ball (torpedo3D.ts: bolt pictures spinning round two glows) burns at the
+ * tip in the gate's colour: BALL_SIZE across (game units), fading in over BALL_FADE_IN_MS and out over the
+ * opening's last BALL_FADE_OUT_MS.
+ */
+export const BALL_SIZE = 90;
+export const BALL_FADE_IN_MS = 150;
+export const BALL_FADE_OUT_MS = 400;
+
+/** The ball's opacity at `t` ms into the gate's cycle (gateCycle). */
+export function ballOpacity(t: number): number {
+    const cycle = GATE_OPEN_MS + GATE_HOLD_MS + GATE_CLOSE_MS + GATE_REST_MS;
+    t = ((t % cycle) + cycle) % cycle;
+    if (t >= GATE_OPEN_MS) return 0;
+    return Math.min(1, t / BALL_FADE_IN_MS, (GATE_OPEN_MS - t) / BALL_FADE_OUT_MS);
+}
+
+/** The ball's parts, as TorpedoEffect's (projectile.ts createGlowParticles): 5-7 bolt pairs at random turns, two glows. */
+function ballParts(size: number, color: Color, random: () => number = Math.random): GlowPart[] {
+    const BOLT = 1, GLOW = 2; // BaseParticle's texture cells
+    const spin = 0.4 * Math.PI / 180; // radians per ms
+    const parts: GlowPart[] = [];
+    for (let n = Math.ceil(random() * 3) + 4; n > 0; n--) {
+        const angle = random() * Math.PI * 2;
+        parts.push({ size: size * 0.5, opacity: 0.3, cell: BOLT, angle, spin, color });
+        parts.push({ size: size * 1.2, opacity: 0.2, cell: BOLT, angle, spin, color });
+    }
+    parts.push({ size, opacity: 0.5, cell: GLOW, angle: 0, spin: 0, color });
+    parts.push({ size: size / 4, opacity: 1, cell: GLOW, angle: 0, spin: 0, color });
+    return parts;
+}
+
 /** While it opens or closes the board redraws this often (ms), smoother than GATE_FRAME_MS. */
 export const GATE_MOVE_FRAME_MS = 16;
 
@@ -275,6 +308,8 @@ export class GateCone3D {
     private readonly edge = new Vector3();
     /** The open/close flash (gateCycle): the gate's colour, and its white core. */
     private readonly flashes: Sprite[];
+    /** The ion torpedo's ball at the tip while it opens (ballOpacity). */
+    private readonly ball: Torpedo3D;
     private readonly flashScene = new Scene();
     /** How open it is now (0..1; gateCycle), for the blur's size. */
     private openness = 1;
@@ -371,6 +406,9 @@ export class GateCone3D {
             this.flashScene.add(flash);
             return flash;
         });
+        // the ion torpedo's ball at the tip while it opens
+        this.ball = new Torpedo3D(ballParts(BALL_SIZE, new Color(...colours.band)), this.start);
+        this.ball.addTo(this.flashScene);
     }
 
     /** Into the bloom's glow picture (the render target already set): the outer cone, and the inner cone's fire dimmed (CONE_INNER_GLOW). */
@@ -472,8 +510,11 @@ export class GateCone3D {
             // the outer cone's own bloom over it: a tight, strong glow (CONE_BLOOM)
             this.bloom.renderGlow(renderer, () => this.drawGlow(renderer, camera));
         }
-        if (flash > 0.001) {
+        const ball = ballOpacity(now - this.start);
+        if (flash > 0.001 || ball > 0) {
             for (const sprite of this.flashes) sprite.material.opacity = flash;
+            this.ball.place(this.tip, this.tip, 1, ball);
+            this.ball.spin(now);
             renderer.render(this.flashScene, camera);
         }
         renderer.autoClear = autoClear;
@@ -494,5 +535,6 @@ export class GateCone3D {
         this.blurAcross.dispose();
         this.blurDown.dispose();
         for (const sprite of this.flashes) sprite.material.dispose();
+        this.ball.dispose();
     }
 }
