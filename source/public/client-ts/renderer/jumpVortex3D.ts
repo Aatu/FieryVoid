@@ -5,9 +5,13 @@
 //
 // webglScene.render: sync() before the board is drawn (hides the icons' art, keeps one cone per shown
 // vortex), render() after it.
+//
+// The replay's vortex forming or collapsing (ReplayAnimationStrategy.animateVortexLifecycle) plays the
+// cone's opening or closing instead (VortexLifecycle below): while one runs, its vortex's own cone is
+// left out, and the lifecycle's cone is drawn at the replay's time.
 import type { OrthographicCamera, PerspectiveCamera, WebGLRenderer } from 'three';
 import type { Ship } from '../model/ship';
-import { BLUE_CONE, CONE_LENGTH, GateCone3D, YELLOW_CONE } from './gateCone3D';
+import { BALL_LEAD_MS, BLUE_CONE, CONE_LENGTH, GATE_CLOSE_MS, GATE_HOLD_MS, GATE_OPEN_MS, GATE_REST_MS, GateCone3D, YELLOW_CONE } from './gateCone3D';
 
 /** What a vortex icon offers here (ShipIcon). */
 interface VortexIcon {
@@ -21,6 +25,25 @@ export const VORTEX_TIP_BACK = 0.5;
 
 export class JumpVortexCones {
     private readonly cones = new Map<string, { key: string; cone: GateCone3D }>();
+    /** The replay's forming or collapsing vortices: their cones and where in the open/close cycle they are now. */
+    private readonly lifecycles = new Map<string, { cone: GateCone3D; cycleTime: number }>();
+
+    /** A forming or collapsing vortex at `cycleTime` (gateCycle, ms): its cone made the first time. */
+    setLifecycle(id: string, at: { x: number; y: number; heading: number; exit: boolean }, cycleTime: number): void {
+        let held = this.lifecycles.get(id);
+        if (!held) {
+            const back = CONE_LENGTH * VORTEX_TIP_BACK;
+            const cone = new GateCone3D(at.x - Math.cos(at.heading) * back, at.y - Math.sin(at.heading) * back, at.exit ? BLUE_CONE : YELLOW_CONE, at.heading, false);
+            this.lifecycles.set(id, held = { cone, cycleTime });
+        }
+        held.cycleTime = cycleTime;
+    }
+
+    /** The vortex's forming or collapsing is over (or not begun): its own cone again, if it shows. */
+    endLifecycle(id: string): void {
+        this.lifecycles.get(id)?.cone.dispose();
+        this.lifecycles.delete(id);
+    }
 
     /** Each frame, before the board is drawn: one cone per shown vortex icon, its flat art hidden. */
     sync(icons: readonly VortexIcon[]): void {
@@ -31,8 +54,8 @@ export class JumpVortexCones {
                 const ship = icon.ship;
                 if (!ship || !movement.isAnyJumpVortex(ship) || !icon.shipSprite) continue;
                 icon.shipSprite.mesh.visible = false; // the cone instead
-                if (!icon.mesh.visible) continue;
                 const id = String(ship.id);
+                if (!icon.mesh.visible || this.lifecycles.has(id)) continue;
                 const heading = icon.shipSprite.mesh.rotation.z;
                 const { x, y } = icon.mesh.position;
                 const exit = movement.isJumpVortexExit(ship);
@@ -57,11 +80,59 @@ export class JumpVortexCones {
 
     /** The cones now (for webglScene's redraw cadence). */
     all(): GateCone3D[] {
-        return [...this.cones.values()].map(({ cone }) => cone);
+        return [...this.cones.values(), ...this.lifecycles.values()].map(({ cone }) => cone);
     }
 
     /** After the board is drawn: every cone over it. */
     render(renderer: WebGLRenderer, camera: OrthographicCamera | PerspectiveCamera): void {
         for (const { cone } of this.cones.values()) cone.render(renderer, camera);
+        for (const { cone, cycleTime } of this.lifecycles.values()) cone.render(renderer, camera, cycleTime);
     }
+}
+
+/** The page's vortex cones (webglScene's). */
+const pageCones = () => (window as unknown as { webglScene?: { jumpCones?: JumpVortexCones } }).webglScene?.jumpCones;
+
+/** How long the replay gives a vortex forming (ms): the ion balls' lead, the opening, the flash dying. */
+export const FORMING_MS = BALL_LEAD_MS + GATE_OPEN_MS + 300;
+/** ... and collapsing: the closing, the flash and the balls dying after it. */
+export const COLLAPSING_MS = GATE_CLOSE_MS + BALL_LEAD_MS + 200;
+
+/**
+ * The replay's vortex forming (opening) or collapsing (closing), from `time` (replay ms): drives the
+ * vortex's cone through the gate's open/close cycle (gateCycle) at the replay's time - opened, it stays
+ * open to the end of the replay; closed, it stays gone. An animation of ReplayAnimationStrategy's list.
+ */
+export class VortexLifecycle {
+    active = false;
+
+    constructor(readonly time: number, private readonly id: string, private readonly at: { x: number; y: number; heading: number; exit: boolean },
+        private readonly closing: boolean) {}
+
+    getDuration(): number {
+        return this.closing ? COLLAPSING_MS : FORMING_MS;
+    }
+
+    render(_now?: number, total?: number): void {
+        const cones = pageCones();
+        if (!cones || typeof total !== 'number') return;
+        const elapsed = total - this.time;
+        if (elapsed < 0) {
+            cones.endLifecycle(this.id); // not yet: the vortex as it was
+            return;
+        }
+        const cycleTime = this.closing
+            ? Math.min(GATE_OPEN_MS + GATE_HOLD_MS + elapsed, GATE_OPEN_MS + GATE_HOLD_MS + GATE_CLOSE_MS + GATE_REST_MS - 1)
+            : Math.min(elapsed - BALL_LEAD_MS, GATE_OPEN_MS + GATE_HOLD_MS / 2);
+        cones.setLifecycle(this.id, this.at, cycleTime);
+    }
+
+    cleanUp(): void {
+        pageCones()?.endLifecycle(this.id);
+    }
+
+    start(): void { this.active = true; }
+    stop(): void { this.active = false; }
+    reset(): void {}
+    update(): void {}
 }

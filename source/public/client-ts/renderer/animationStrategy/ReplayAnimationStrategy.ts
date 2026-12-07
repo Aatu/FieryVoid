@@ -34,6 +34,7 @@ import type { ShipIconContainer } from '../icon/ShipIconContainer';
 import type { BallisticIconContainer } from '../icon/BallisticIconContainer';
 import type { Offset } from '../../model/hexagon/Offset';
 import type { Point } from '../../types/geometry';
+import { VortexLifecycle } from '../jumpVortex3D';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -1195,10 +1196,15 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                which is already in the list - but render() is where the audio fires, and nothing
                calls render() on an object the strategy is not holding. ShipJumpPoint now inherits
                Animation so it survives the update/cleanUp sweeps that come with membership. */
+            // the sound only; the burning cone opens or closes instead of the swirl (jumpVortex3D.ts)
             let effect = new window.ShipJumpPoint(this.emitterContainer,
-                { time: time, position: position, playSound: true });
+                { time: time, position: position, playSound: true, noSwirl: true });
             this.animations.push(effect);
-            time += effect.getDuration();
+            const heading = -mathlib.degreeToRadian(mathlib.hexFacingToAngle(move.facing));
+            const lifecycle = new VortexLifecycle(time, String(vortex.id),
+                { x: position.x, y: position.y, heading, exit: window.shipManager.movement.isJumpVortexExit(vortex) }, closing);
+            this.animations.push(lifecycle as never);
+            time += lifecycle.getDuration();
         }, this);
 
         return time;

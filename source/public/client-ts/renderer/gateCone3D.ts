@@ -494,8 +494,12 @@ export class GateCone3D {
         });
     }
 
-    /** After the board is drawn: the cone over it (see the constructor). */
-    render(renderer: WebGLRenderer, camera: OrthographicCamera | PerspectiveCamera): void {
+    /**
+     * After the board is drawn: the cone over it (see the constructor).
+     * cycleTime: where in its open/close cycle (gateCycle, ms) it is, set from outside (the replay's vortex
+     * forming or collapsing: jumpVortex3D.ts); without it, its own clock if animated, else open.
+     */
+    render(renderer: WebGLRenderer, camera: OrthographicCamera | PerspectiveCamera, cycleTime?: number): void {
         if (!this.shown(camera)) return;
         const now = performance.now();
         const autoClear = renderer.autoClear;
@@ -509,7 +513,8 @@ export class GateCone3D {
             renderer.setRenderTarget(target);
         }
         // opening and closing: grown out of the tip (the group's origin) to its size now, and the flash
-        const { size, flash } = this.animated ? gateCycle(now - this.start) : { size: 1, flash: 0 };
+        const t = cycleTime ?? (this.animated ? now - this.start : null);
+        const { size, flash } = t !== null ? gateCycle(t) : { size: 1, flash: 0 };
         this.openness = size;
         if (size > 0.001) {
             this.cone.scale.setScalar(size);
@@ -520,7 +525,7 @@ export class GateCone3D {
             // the outer cone's own bloom over it: a tight, strong glow (CONE_BLOOM)
             this.bloom.renderGlow(renderer, () => this.drawGlow(renderer, camera));
         }
-        const ball = this.animated ? ballOpacity(now - this.start) : 0;
+        const ball = t !== null ? ballOpacity(t) : 0;
         if (flash > 0.001 || ball > 0) {
             for (const sprite of this.flashes) sprite.material.opacity = flash;
             for (const one of this.balls) {
