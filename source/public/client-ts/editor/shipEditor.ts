@@ -459,7 +459,7 @@ export async function startShipEditor(): Promise<void> {
     });
     const launch = editLaunch({
         view, catalog: shipModelCatalog, canSave: editorPage.editorCanSave === true,
-        factionShips: () => ships, onChange: () => modelPanel.changed()
+        factionShips: () => ships, onChange: () => modelPanel.changed(), saveShip: () => modelPanel.save()
     });
     $('seLaunchOpen').addEventListener('click', () => launch.open());
     view.onModel = (model) => {
