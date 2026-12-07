@@ -369,9 +369,9 @@ export class webglScene {
         if (this.view3D && this.rig3D && this.shipModels) this.shipModels.renderBloom(this.renderer, this.scene, this.rig3D.camera);
         // the test gate at 0,0 (gate3D.ts), over the board (not with a test's stand-in renderer)
         if (GATE_TEST && typeof this.renderer.getDrawingBufferSize === 'function') (this.gate ??= new Gate3D()).render(this.renderer, this.view3D && this.rig3D ? this.rig3D.camera : this.camera);
-        // the cone test gates (gateCone3D.ts): blue five hexes east, yellow at 0,0
+        // the cone test gates (gateCone3D.ts): blue five hexes east, yellow at 0,0 facing west
         if (GATE_CONE_TEST && typeof this.renderer.getDrawingBufferSize === 'function') {
-            for (const cone of this.gateCones ??= [new GateCone3D(), new GateCone3D(0, 0, YELLOW_CONE)]) cone.render(this.renderer, this.view3D && this.rig3D ? this.rig3D.camera : this.camera);
+            for (const cone of this.gateCones ??= [new GateCone3D(), new GateCone3D(0, 0, YELLOW_CONE, Math.PI)]) cone.render(this.renderer, this.view3D && this.rig3D ? this.rig3D.camera : this.camera);
         }
         this.scene.matrixWorldAutoUpdate = autoUpdate;
         animateZoom.call(this);

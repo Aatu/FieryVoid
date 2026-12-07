@@ -210,10 +210,11 @@ export class GateCone3D {
     private readonly clearColour = new Color();
     private readonly edge = new Vector3();
 
-    /** Its tip at x, y (game units), in its colours. */
-    constructor(x = CONE_TIP_X, y = CONE_TIP_Y, colours: ConeColours = BLUE_CONE) {
+    /** Its tip at x, y (game units), its mouth facing `heading` (radians round the board from east, +x), in its colours. */
+    constructor(x = CONE_TIP_X, y = CONE_TIP_Y, colours: ConeColours = BLUE_CONE, heading = 0) {
         this.tip = new Vector3(x, y, CONE_HEIGHT);
-        this.mouth = new Vector3(x + CONE_LENGTH * Math.cos(CONE_TILT), y, CONE_HEIGHT + CONE_LENGTH * Math.sin(CONE_TILT));
+        const reach = CONE_LENGTH * Math.cos(CONE_TILT);
+        this.mouth = new Vector3(x + reach * Math.cos(heading), y + reach * Math.sin(heading), CONE_HEIGHT + CONE_LENGTH * Math.sin(CONE_TILT));
         this.picture.texture.wrapS = RepeatWrapping;
         this.wall = new ShaderMaterial({
             vertexShader: PICTURE_VERTEX, fragmentShader: WALL_FRAGMENT,
@@ -286,7 +287,9 @@ export class GateCone3D {
         cap.renderOrder = 1;
         this.cone.add(cap);
         this.cone.position.set(x, y, CONE_HEIGHT);
+        this.cone.rotation.order = 'ZYX'; // tilted in its own frame, then turned round the board
         this.cone.rotation.y = -CONE_TILT; // the mouth (+x) up
+        this.cone.rotation.z = heading;
         this.scene.add(this.cone);
     }
 
