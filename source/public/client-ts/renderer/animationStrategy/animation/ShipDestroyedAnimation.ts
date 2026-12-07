@@ -13,6 +13,8 @@ import type { ModelOwner } from '../../shipModels3D';
 
 /** The cinematic replay's destruction: the ship starts fading this long (ms) after its final blast, and the animation lasts this long. */
 const CINEMATIC_FADE_DELAY = 100;
+/** The cinematic replay: how long (ms) the ship takes to fade out. */
+const CINEMATIC_FADE_DURATION = 150;
 const CINEMATIC_DURATION = 2000;
 
 export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
@@ -45,7 +47,7 @@ export function createShipDestroyedAnimation(Animation: AnimationConstructor) {
             this.shipIcon = shipIcon;
             if (finalOnly) this.finalOnly = true;
             this.fadeoutTime = time + (finalOnly ? CINEMATIC_FADE_DELAY : 2100);
-            this.fadeoutDuration = 500;
+            this.fadeoutDuration = finalOnly ? CINEMATIC_FADE_DURATION : 500;
             this.currentOpacity = 1.0;
 
             this.animations = [];
