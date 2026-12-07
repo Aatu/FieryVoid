@@ -116,6 +116,8 @@ export class webglScene {
     declare lastFingers?: FingerPair | null;
     /** 3D view: the ships' 3D models (renderer/shipModels3D.ts), shown instead of their images in 3D. */
     declare shipModels?: ShipModels3D;
+    /** Whether the OEW lines were last placed for the 3D view (placeEWLines). */
+    declare ewLines3D?: boolean;
     declare lastTouchMove: BoardTouchEvent | null;
     declare framesToRender: number;
     /** 3D view: when the last frame was drawn for a spinning model part (SPIN_FRAME_MS). */
@@ -347,6 +349,7 @@ export class webglScene {
             const focus = rig ? { ...rig.target, radius: shadowRadius(rig.zoom, this.width, this.height), yaw: rig.yaw } : undefined;
             this.shipModels.sync(icons as unknown as ModelledIcon[], Boolean(this.view3D), this.scene, BOARD_Z_SCALE_3D, focus);
         }
+        placeEWLines.call(this);
         this.scene.updateMatrixWorld();
         if (this.view3D) assignDrawOrder(this.scene, BOARD_Z_SCALE_3D, true); else assignDrawOrder(this.scene);
         const autoUpdate = this.scene.matrixWorldAutoUpdate;
@@ -878,6 +881,32 @@ function pickModel<T extends PositionObject>(this: webglScene, pos: Point, paylo
     payload.hex = this.coordinateConverter.fromGameToHex(payload.game);
     payload.pickedShipId = id;
     return payload;
+}
+
+/**
+ * 3D view: the OEW lines shown (EWIconContainer: a hovered or selected ship's) run from the centre of
+ * one ship's model to the centre of the other's, each frame, as the models move and stack. A ship without
+ * a model keeps its end on the board. Back in 2D, the lines shown go back flat between the hexes.
+ */
+function placeEWLines(this: webglScene): void {
+    const container = this.phaseDirector?.ewIconContainer;
+    const in3D = Boolean(this.view3D && this.shipModels);
+    if (!container || (!in3D && !this.ewLines3D)) return;
+    this.ewLines3D = in3D;
+    for (const line of container.ewIcons) {
+        if (!line.sprite.mesh.visible) continue;
+        const start = line.shipIcon.getPosition();
+        const end = line.targetIcon.getPosition();
+        if (!in3D) {
+            line.sprite.setStartAndEnd(start, end);
+            continue;
+        }
+        const at = (icon: ShipIcon, point: Point) => {
+            const centre = this.shipModels!.centrePoint(icon as unknown as ModelledIcon, this.scene);
+            return centre ? { x: centre.x, y: centre.y, z: centre.z } : point;
+        };
+        line.sprite.setStartAndEnd(at(line.shipIcon, start), at(line.targetIcon, end));
+    }
 }
 
 function getPositionObject(view: Point, game: Point, hex?: Offset): PositionObject {
