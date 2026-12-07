@@ -300,12 +300,11 @@ html, body.se-page {
   display: none;
 }
 
-/* The hangar launch panel (#seLaunch): left of the model panel, at the bottom. */
+/* The hangar launch panel (#seLaunch): top right. */
 .se-launch {
-  top: auto;
-  bottom: 12px;
-  right: 304px;
   width: 270px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
 }
 .se-launch-grid {
   display: grid;

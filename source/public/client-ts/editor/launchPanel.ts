@@ -2,8 +2,8 @@
 // hangar in the replay (renderer/hangarLaunch3D.ts), and a test of it.
 //
 // - The path's settings (shipModelCatalog.ts LaunchSettings) shown are the ship's: its own (the class's
-//   entry, "launch": only what differs from the defaults) over the defaults. Save this ship saves its
-//   whole entry (the model panel's Save); Save defaults makes the values shown the defaults (the file's
+//   entry, "launch": only what differs from the defaults) over the defaults, saved with the rest of its
+//   entry by the model panel's Save; Save defaults makes the values shown the defaults (the file's
 //   "_default" entry) and drops the ship's own. A change shows at once, in a test playing too.
 // - Test animation: one of the faction's fighters that has a 3D model, picked at random, as a flight
 //   of `count` fighters in the game's formation, launched out of the picked hangar in the picked
@@ -94,8 +94,6 @@ export function editLaunch(options: {
     factionShips: () => readonly EditorShip[];
     /** The ship's entry changed (the model panel's Save has something to write). */
     onChange: () => void;
-    /** Saves the shown ship's entry (the model panel's Save). */
-    saveShip: () => Promise<void>;
 }) {
     const { view, catalog } = options;
     const $ = (id: string) => document.getElementById(id)!;
@@ -105,9 +103,8 @@ export function editLaunch(options: {
     const directionSelect = $('seLaunchDirection') as HTMLSelectElement;
     const inputs = Object.fromEntries(LAUNCH_KEYS.map((key) => [key, $('seLaunch_' + key) as HTMLInputElement])) as Record<keyof LaunchSettings, HTMLInputElement>;
     const status = $('seLaunchStatus');
-    const saveButton = $('seLaunchSave') as HTMLButtonElement;
     const saveDefaultsButton = $('seLaunchSaveDefaults') as HTMLButtonElement;
-    saveButton.hidden = saveDefaultsButton.hidden = !options.canSave;
+    saveDefaultsButton.hidden = !options.canSave;
     countInput.value = String(DEFAULT_TEST_FIGHTERS);
 
     let ship: EditorShip | null = null;
@@ -163,7 +160,7 @@ export function editLaunch(options: {
         else delete entry.launch;
         catalog.set(ship.phpclass, entry);
         options.onChange();
-        setStatus('Not saved');
+        setStatus('Not saved (Save, bottom right)');
         fill();
         view.requestRender();
     };
@@ -182,13 +179,6 @@ export function editLaunch(options: {
     $('seLaunchReset').addEventListener('click', () => {
         if (dropOwn()) setStatus('This ship uses the defaults - not saved');
         fill();
-    });
-
-    saveButton.addEventListener('click', async () => {
-        saveButton.disabled = true;
-        await options.saveShip();
-        setStatus('Saved with the model panel (its status says how it went)');
-        saveButton.disabled = false;
     });
 
     // the values shown become the defaults: this ship then has none of its own
