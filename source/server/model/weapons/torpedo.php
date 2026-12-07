@@ -90,6 +90,7 @@
         
         public $trailColor = array(141, 240, 255);
         public $animation = "trail";
+        public $animationColor = array(141, 240, 255); //the trail colour; without it the effect was the Weapon default black
 
         public $priority = 5;
 
