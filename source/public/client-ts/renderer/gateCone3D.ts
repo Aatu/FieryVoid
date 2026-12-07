@@ -45,6 +45,8 @@ export const CONE_WHITE = 0.075;
 export const CONE_BLUE = 0.2;
 export const CONE_BLUE_FADE = 0.15;
 export const CONE_BLUE_COLOUR: [number, number, number] = [0.2, 0.5, 1.0];
+/** The tip's soft edges: it fades out where its surface is within this much (0..1, the cosine of the angle to the eye) of edge-on. Bigger: softer. */
+export const CONE_EDGE_SOFT = 0.4;
 /** The outer cone round it (fire and a solid white end, its outside only: it masks the black from outside): this many times as wide. */
 export const CONE_OUTER = 1.08;
 /** The outer cone comes to a point: it reaches this far (game units) past the inner one's tip, so it still holds it. */
@@ -52,7 +54,7 @@ export const CONE_OUTER_POINT = CONE_TIP * CONE_LENGTH / (CONE_MOUTH - CONE_TIP)
 /** The outer cone's own bloom: strong (strength) and tight - its size set by levels (the blur sizes' weights, smallest first; see modelBloom.ts), radius 0. */
 /** The inner cone's fire glows too, this share as bright in the bloom as the outer cone's. */
 export const CONE_INNER_GLOW = 0.1;
-export const CONE_BLOOM: BloomSettings = { strength: 1.5, radius: 0, threshold: 0, levels: [1.0, 0.35, 0.08, 0, 0] };
+export const CONE_BLOOM: BloomSettings = { strength: 0.5, radius: 0, threshold: 0, levels: [1.0, 0.35, 0.08, 0, 0] };
 /** The wall picture's size (pixels): round the cone x tip to mouth. */
 export const CONE_PICTURE_W = 512;
 export const CONE_PICTURE_H = 256;
@@ -96,9 +98,23 @@ uniform sampler2D picture;
 uniform float gain;
 varying vec2 vUv;
 void main() { gl_FragColor = texture2D(picture, vec2(vUv.x, 1.0 - vUv.y)) * gain; }`;
+/** The outer cone's tip: as CONE_VERTEX, with the surface's normal and the way to the eye (view space), for its soft edges. */
+const TIP_VERTEX = /* glsl */ `
+varying vec2 vUv;
+varying vec3 vNormal;
+varying vec3 vView;
+void main() {
+    vec4 at = modelViewMatrix * vec4(position, 1.0);
+    gl_Position = projectionMatrix * at;
+    vUv = uv;
+    vNormal = normalize(normalMatrix * normal);
+    vView = isOrthographic ? vec3(0.0, 0.0, 1.0) : -at.xyz;
+}`;
 /** The outer cone's solid white tip (CONE_WHITE along), then solid blue fading out (CONE_BLUE, CONE_BLUE_FADE). */
 const WHITE_FRAGMENT = /* glsl */ `
 varying vec2 vUv;
+varying vec3 vNormal;
+varying vec3 vView;
 void main() {
     float along = 1.0 - vUv.y;
     // the white tip, then solid blue for CONE_BLUE of the length, fading out over CONE_BLUE_FADE
@@ -106,7 +122,10 @@ void main() {
     float blue = 1.0 - smoothstep(CONE_WHITE + CONE_BLUE, CONE_WHITE + CONE_BLUE + CONE_BLUE_FADE, along);
     float alpha = max(white, blue);
     if (alpha <= 0.0) discard;
-    gl_FragColor = vec4(mix(BLUE_COLOUR * blue, vec3(1.0), white), alpha); // premultiplied
+    // soft edges: fading out where the surface turns edge-on to the eye (its outline)
+    float facing = abs(dot(normalize(vNormal), normalize(vView)));
+    float soft = smoothstep(0.0, CONE_EDGE_SOFT, facing);
+    gl_FragColor = vec4(mix(BLUE_COLOUR * blue, vec3(1.0), white), alpha) * soft; // premultiplied
 }`;
 /** The black bottom: opaque, fading out at its edge (premultiplied black). */
 const BLACK_FRAGMENT = /* glsl */ `
@@ -193,7 +212,8 @@ export class GateCone3D {
             side: FrontSide, transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true
         });
         this.outerWhite = new ShaderMaterial({
-            vertexShader: CONE_VERTEX, fragmentShader: WHITE_FRAGMENT, defines: {
+            vertexShader: TIP_VERTEX, fragmentShader: WHITE_FRAGMENT, defines: {
+                CONE_EDGE_SOFT: CONE_EDGE_SOFT.toFixed(3),
                 CONE_WHITE: CONE_WHITE.toFixed(3), CONE_BLUE: CONE_BLUE.toFixed(3), CONE_BLUE_FADE: CONE_BLUE_FADE.toFixed(3),
                 BLUE_COLOUR: `vec3(${CONE_BLUE_COLOUR.map((c) => c.toFixed(3)).join(', ')})`
             },
