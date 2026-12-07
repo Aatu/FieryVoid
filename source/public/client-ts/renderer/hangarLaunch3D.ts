@@ -60,6 +60,12 @@ const smoothstep = (from: number, to: number, x: number) => {
     return t * t * (3 - 2 * t);
 };
 
+/** smoothstep's gentler kin: no jolt at either end (its rate of change eases in and out too). */
+const smootherstep = (from: number, to: number, x: number) => {
+    const t = clamp01((x - from) / (to - from));
+    return t * t * t * (t * (t * 6 - 15) + 10);
+};
+
 /** A fighter is full size by this share of its flight (from startSize at the hangar). */
 export const GROW_UNTIL = 0.5;
 
@@ -100,7 +106,8 @@ export function launchMatrix(hangar: Vector3, normal: Matrix4, u: number, settin
     side.normalize();
     const up = new Vector3().crossVectors(forward, side);
     const along = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(forward, side, up));
-    const turn = settings.settle >= 1 ? along : along.slerp(endTurn, smoothstep(settings.settle, 1, u));
+    // in space the nose need not follow the path: from `settle` on it turns, gently, to its place's facing
+    const turn = settings.settle >= 1 ? along : along.slerp(endTurn, smootherstep(settings.settle, 1, u));
     const size = settings.startSize + (1 - settings.startSize) * smoothstep(0, GROW_UNTIL, u);
     return new Matrix4().compose(point, turn, endScale.multiplyScalar(size));
 }

@@ -17,7 +17,7 @@
 //   model's own frame (Blender's, Z up). Set in the ship editor (editor/systemPositions.ts). Default none.
 // - launch: how fighters fly out of the class's hangars in the replay (hangarLaunch3D.ts), only the values
 //   that differ from the defaults: { "run": 43, "approach": 26, "lift": 0, "flightMs": 1400, "gapMs": 140,
-//   "startSize": 0.5, "settle": 0.75, "ease": 3 } (LaunchSettings). Set in the ship editor (editor/launchPanel.ts).
+//   "startSize": 0.5, "settle": 0.2, "ease": 3 } (LaunchSettings). Set in the ship editor (editor/launchPanel.ts).
 //   The defaults themselves: the code's (DEFAULT_LAUNCH), over which the file's "_default" entry's launch.
 // What this file does not know an entry keeps. One entry per class: a variant sharing a model has an entry of its own.
 //
@@ -42,11 +42,11 @@ export type SystemPositionsEntry = Record<string, [number, number, number]>;
  * - lift: game units the middle of the curve is raised (negative: lowered);
  * - flightMs: one fighter's flight; gapMs: between one fighter and the next;
  * - startSize: a fighter's size at the hangar (0.5: half its size), full size halfway through its flight;
- * - settle: from this share of the flight on, a fighter turns to its place's facing;
+ * - settle: from this share of the flight on, a fighter turns, eased in and out, to its place's facing;
  * - ease: how sharply it slows into its place (1: an even speed; 3: fast out, slow in).
  */
 export interface LaunchSettings { run: number; approach: number; lift: number; flightMs: number; gapMs: number; startSize: number; settle: number; ease: number }
-export const DEFAULT_LAUNCH: Readonly<LaunchSettings> = { run: 43, approach: 26, lift: 0, flightMs: 1400, gapMs: 140, startSize: 0.5, settle: 0.75, ease: 3 };
+export const DEFAULT_LAUNCH: Readonly<LaunchSettings> = { run: 43, approach: 26, lift: 0, flightMs: 1400, gapMs: 140, startSize: 0.5, settle: 0.2, ease: 3 };
 /** Each setting's allowed range (the server checks the same: ShipEditorSaving::launch). */
 export const LAUNCH_LIMITS: Readonly<Record<keyof LaunchSettings, readonly [number, number]>> = {
     run: [0, 500], approach: [0, 500], lift: [-500, 500], flightMs: [100, 10000], gapMs: [0, 5000], startSize: [0.01, 1], settle: [0, 1], ease: [1, 8]
