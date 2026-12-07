@@ -42,6 +42,8 @@ export const CONE_BLACK = 0.11;
 export const CONE_WHITE = 0.22;
 /** The outer cone round it (fire and a solid white end, its outside only: it masks the black from outside): this many times as wide. */
 export const CONE_OUTER = 1.08;
+/** The outer cone comes to a point: it reaches this far (game units) past the inner one's tip, so it still holds it. */
+export const CONE_OUTER_POINT = CONE_TIP * CONE_LENGTH / (CONE_MOUTH - CONE_TIP);
 /** The wall picture's size (pixels): round the cone x tip to mouth. */
 export const CONE_PICTURE_W = 512;
 export const CONE_PICTURE_H = 256;
@@ -122,10 +124,9 @@ export class GateCone3D {
     private readonly outsideMaterial = new MeshBasicMaterial({ colorWrite: false });
     /** The black bottom inside, depth-tested against the outside. */
     private readonly blackMaterial: ShaderMaterial;
-    /** The outer cone: its fire, its white end and the white disc closing its tip (facing out). */
+    /** The outer cone (pointed): its fire and its white end. */
     private readonly outerFire: ShaderMaterial;
     private readonly outerWhite: ShaderMaterial;
-    private readonly outerCapMaterial = new MeshBasicMaterial({ color: 0xffffff, depthTest: false, depthWrite: false });
 
     constructor() {
         this.picture.texture.wrapS = RepeatWrapping;
@@ -175,22 +176,17 @@ export class GateCone3D {
             vertexShader: CONE_VERTEX, fragmentShader: WHITE_FRAGMENT, defines: { CONE_WHITE: CONE_WHITE.toFixed(3) },
             side: FrontSide, transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true
         });
-        const outer = new CylinderGeometry(CONE_TIP * CONE_OUTER, CONE_MOUTH * CONE_OUTER, CONE_LENGTH, 64, 1, true);
+        // pointed (top radius 0), from CONE_OUTER_POINT behind the inner tip to the mouth
+        const outer = new CylinderGeometry(0, CONE_MOUTH * CONE_OUTER, CONE_LENGTH + CONE_OUTER_POINT, 64, 1, true);
         for (const [material, order] of [[this.outerFire, 4], [this.outerWhite, 5]] as const) {
             const cone = new Mesh(outer, material);
             cone.rotation.z = Math.PI / 2;
             cone.scale.z = CONE_FLATTEN;
-            cone.position.set(CONE_LENGTH / 2, 0, 0);
+            cone.position.set((CONE_LENGTH - CONE_OUTER_POINT) / 2, 0, 0);
             cone.frustumCulled = false;
             cone.renderOrder = order;
             this.cone.add(cone);
         }
-        const outerCap = new Mesh(new CircleGeometry(CONE_TIP * CONE_OUTER, 32), this.outerCapMaterial);
-        outerCap.rotation.y = -Math.PI / 2; // facing out of the tip (-x)
-        outerCap.scale.x = CONE_FLATTEN;
-        outerCap.frustumCulled = false;
-        outerCap.renderOrder = 6;
-        this.cone.add(outerCap);
 
         const cap = new Mesh(new CircleGeometry(CONE_TIP, 32), this.capMaterial);
         cap.rotation.y = Math.PI / 2; // across the cone's axis, its front to the mouth (+x)
@@ -240,7 +236,6 @@ export class GateCone3D {
         this.blackMaterial.dispose();
         this.outerFire.dispose();
         this.outerWhite.dispose();
-        this.outerCapMaterial.dispose();
         this.picture.dispose();
     }
 }
