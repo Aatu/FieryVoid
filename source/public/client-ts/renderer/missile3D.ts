@@ -23,9 +23,9 @@ import { RAISED_EFFECT_LAYER } from './drawOrder';
 /** How many points the smoke ribbon has along its route. */
 export const SMOKE_POINTS = 200;
 /** How long smoke lasts (ms) after the missile has passed. */
-export const SMOKE_LIFE = 1600;
+export const SMOKE_LIFE = 500;
 /** The smoke's width (game units) where the missile has just passed, and how many times that it grows to by the end of its life. */
-export const SMOKE_WIDTH = 5;
+export const SMOKE_WIDTH = 3;
 export const SMOKE_GROWTH = 3;
 /** The smoke's opacity where it is fresh. */
 export const SMOKE_OPACITY = 0.55;
@@ -43,7 +43,11 @@ export const WEAVE_WAVELENGTH = 250;
 
 /** The engine glow's size (game units) and how much it flickers (share of its size). */
 export const PLUME_SIZE = 14;
-export const PLUME_FLICKER = 0.25;
+export const PLUME_FLICKER = 0.5;
+
+/** The engine's hot core: its size against the glow's, and how far its colour goes from the weapon's toward white (0..1). */
+export const CORE_SIZE = 0.25;
+export const CORE_WHITENESS = 0.4;
 
 /** A point in the missile's own space: x, y game units on the board, z height in game units. */
 export interface Point3 { x: number; y: number; z: number }
@@ -205,8 +209,10 @@ export class Missile3D {
     constructor(readonly start: Point3, readonly end: Point3, readonly weave: Weave, readonly time: number, readonly duration: number,
         color: Color, private readonly seed: number) {
         const glow = glowTexture();
-        this.plume = new Sprite(new SpriteMaterial({ map: glow, color: color.clone().multiplyScalar(1.5), transparent: true, blending: AdditiveBlending, depthWrite: false }));
-        this.core = new Sprite(new SpriteMaterial({ map: glow, color: new Color(1, 1, 1), transparent: true, blending: AdditiveBlending, depthWrite: false }));
+        // the weapon's colour is given in sRGB (0..255 / 255): to three's linear working space, so it shows as given
+        const tint = color.clone().convertSRGBToLinear();
+        this.plume = new Sprite(new SpriteMaterial({ map: glow, color: tint, transparent: true, blending: AdditiveBlending, depthWrite: false }));
+        this.core = new Sprite(new SpriteMaterial({ map: glow, color: tint.clone().lerp(new Color(1, 1, 1), CORE_WHITENESS), transparent: true, blending: AdditiveBlending, depthWrite: false }));
         this.smoke = new Mesh(smokeGeometry(start, end, weave, time, duration), new ShaderMaterial({
             vertexShader: SMOKE_VERTEX,
             fragmentShader: SMOKE_FRAGMENT,
@@ -248,7 +254,7 @@ export class Missile3D {
         this.core.position.copy(this.at);
         // a sprite's size is its own; the root's z scale does not reach it
         this.plume.scale.set(size, size, 1);
-        this.core.scale.set(size * 0.35, size * 0.35, 1);
+        this.core.scale.set(size * CORE_SIZE, size * CORE_SIZE, 1);
         this.plume.material.opacity = 0.9 * fade;
         this.core.material.opacity = fade;
     }
