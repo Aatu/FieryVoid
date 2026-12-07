@@ -630,6 +630,7 @@ export class webglScene {
         if (this.dragging) this.fireEvent('DragEvent', { release: true });
 
         this.fireEvent('MouseOutEvent', {});
+        if (this.shipModels) this.shipModels.hovered = null;
 
         this.distanceDragged = 0;
         this.dragging = false;
@@ -647,7 +648,14 @@ export class webglScene {
         const gamePos = this.coordinateConverter.fromViewPortToGame(pos);
         const hexPos = this.coordinateConverter.fromGameToHex(gamePos);
 
-        this.phaseDirector.relayEvent('MouseMoveEvent', pickModel.call(this, pos, getPositionObject(pos, gamePos, hexPos)));
+        const payload = pickModel.call(this, pos, getPositionObject(pos, gamePos, hexPos));
+        // 3D: the hovered model shows its side's colour (ShipModels3D.hovered)
+        if (this.shipModels) {
+            const hovered = payload.pickedShipId === undefined ? null
+                : this.phaseDirector.shipIconContainer?.getById(payload.pickedShipId) ?? null;
+            this.shipModels.hovered = hovered as unknown as ModelledIcon | null;
+        }
+        this.phaseDirector.relayEvent('MouseMoveEvent', payload);
     }
 
     drag(event: BoardInputEvent): void {

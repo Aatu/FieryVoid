@@ -280,6 +280,9 @@ const holders = new WeakMap<object, Group>();
 /** How far (game units) each stacked ship is raised above its own height (stack()). */
 const lifts = new WeakMap<object, number>();
 
+/** How far a hovered ship's model turns to its side's colour (0..1; zoomed out, more if the zoom gives more). */
+export const HOVER_OVERLAY_ALPHA = 0.5;
+
 /** The space between two ships stacked in one hex (game units). */
 export const STACK_GAP = 4;
 /** What is left of a jump in a ship's place in a stack eases out: ms to get about two thirds of the way. */
@@ -327,6 +330,8 @@ export class ShipModels3D {
     private backgroundTint: number | null = null;
     /** Where an icon is and the hexes it starts and ends its move in; without it, ships do not stack (stack()). */
     stackPlace: ((icon: ModelledIcon) => StackPlace) | null = null;
+    /** The ship whose model is under the mouse (webglScene): it shows its side's colour (HOVER_OVERLAY_ALPHA). */
+    hovered: ModelledIcon | null = null;
     /** Which of two ships in a hex stands lower (negative: a): the one there first. Without it, by ship id. */
     stackOrder: ((a: ModelledIcon, b: ModelledIcon) => number) | null = null;
     /** The models drawn at the last sync, in 3D (pick()). */
@@ -487,7 +492,9 @@ export class ShipModels3D {
         // destroyed (ReplayAnimationStrategy.animateFighterLoss): the model with it
         const opacity = hull.sprite.uniforms?.opacity?.value ?? 1;
         holder.visible = view3D && opacity > 0;
-        fadeModel(holder, opacity);
+        // the ship under the mouse shows its side's colour, as zoomed out
+        const zoomOverlay = (hull.fighter ? fighterOverlayAlpha : overlayAlpha).value;
+        fadeModel(holder, opacity, view3D && this.hovered === icon ? Math.max(zoomOverlay, HOVER_OVERLAY_ALPHA) : null);
         showSprite(hull, !view3D);
         if (!view3D) return holder;
         // a fighter's sprite does not turn (the flight turns them all); the model's own turn stays 0
