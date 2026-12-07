@@ -65,7 +65,11 @@ export const HEADING_STEP = 0.005;
 export interface Point3 { x: number; y: number; z: number }
 
 /** One missile's weave, drawn once (seeded): its sway counts, phases and size. */
-export interface Weave { side: [number, number]; up: [number, number]; phases: [number, number, number, number]; amplitude: number }
+export interface Weave {
+    side: [number, number]; up: [number, number]; phases: [number, number, number, number]; amplitude: number;
+    /** How much of the up-and-down weave there is (1 by default; 0: sideways only, the 2D view). */
+    vertical?: number;
+}
 
 /** A weave for a route of this length, from a random source (0..1). */
 export function weaveFor(length: number, random: () => number): Weave {
@@ -93,7 +97,7 @@ export function missilePath(start: Point3, end: Point3, weave: Weave, u: number,
     const [p0, p1, p2, p3] = weave.phases;
     const sideways = 0.75 * Math.sin(Math.PI * 2 * weave.side[0] * u + p0) + 0.25 * Math.sin(Math.PI * 2 * weave.side[1] * u + p1);
     const upways = 0.75 * Math.sin(Math.PI * 2 * weave.up[0] * u + p2) + 0.25 * Math.sin(Math.PI * 2 * weave.up[1] * u + p3);
-    return into.addScaledVector(side, a * sideways).addScaledVector(up, a * upways * 0.7);
+    return into.addScaledVector(side, a * sideways).addScaledVector(up, a * upways * 0.7 * (weave.vertical ?? 1));
 }
 
 let noisePicture: Texture | null = null;

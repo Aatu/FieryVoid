@@ -132,6 +132,7 @@ export function renderMissile3D(effect: MissileFlight, total: number, page: Orig
         const start = toMissileSpace(state.route.start, zScale), end = toMissileSpace(state.route.end, zScale);
         const random = seeded(effect.time * 7919 + effect.origin.x * 31 + effect.origin.y);
         const weave = weaveFor(Math.hypot(end.x - start.x, end.y - start.y, end.z - start.z), random);
+        if (!view3D) weave.vertical = 0; // 2D: sideways only (seen from above, up and down only tilts it toward the camera)
         // a miss breaks away short of its aim and loops round until its fade-out ends (missile3D.ts)
         const centre = effect.hit ? null : systemOrigin3D(state.args.targetIcon, undefined, page);
         const routeLength = Math.hypot(state.route.end.x - state.route.start.x, state.route.end.y - state.route.start.y);
