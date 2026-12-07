@@ -31,7 +31,7 @@ export const CONE_HEIGHT = 33;
 /** The cone's cross-section is an ellipse: its height (up from the board) this share of its width. */
 export const CONE_FLATTEN = 0.5;
 /** Tipped forward (its mouth down) this much (radians) from where its bottom edge is level with the board. */
-export const CONE_FORWARD = 10 * Math.PI / 180;
+export const CONE_FORWARD = 0;
 /** The black bottom hidden from a look from outside (the outside's depth pass); false: seen from everywhere. */
 export const CONE_HIDE_BLACK = false;
 /** The cone tilts up toward its mouth by this much (radians): its bottom edge level with the board, less CONE_FORWARD. */
