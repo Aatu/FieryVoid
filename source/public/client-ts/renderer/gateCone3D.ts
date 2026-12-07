@@ -72,13 +72,17 @@ export const BALL_SIZE = 90;
 export const BALL_OFFSET = 20;
 export const BALL_FADE_IN_MS = 150;
 export const BALL_FADE_OUT_MS = 400;
+/** The ball appears this long (ms) before the gate opens (and its flash). */
+export const BALL_LEAD_MS = 350;
 
 /** The ball's opacity at `t` ms into the gate's cycle (gateCycle). */
 export function ballOpacity(t: number): number {
     const cycle = GATE_OPEN_MS + GATE_HOLD_MS + GATE_CLOSE_MS + GATE_REST_MS;
-    t = ((t % cycle) + cycle) % cycle;
-    if (t >= GATE_OPEN_MS) return 0;
-    return Math.min(1, t / BALL_FADE_IN_MS, (GATE_OPEN_MS - t) / BALL_FADE_OUT_MS);
+    // from BALL_LEAD_MS before the opening to its end
+    const u = (((t + BALL_LEAD_MS) % cycle) + cycle) % cycle;
+    const shown = GATE_OPEN_MS + BALL_LEAD_MS;
+    if (u >= shown) return 0;
+    return Math.min(1, u / BALL_FADE_IN_MS, (shown - u) / BALL_FADE_OUT_MS);
 }
 
 /** The ball's parts, as TorpedoEffect's (projectile.ts createGlowParticles): 5-7 bolt pairs at random turns, two glows. */
@@ -125,7 +129,7 @@ export function gateCycle(t: number): { size: number; flash: number } {
 /** Whether the gate is opening or closing (or flashing) at `t` ms into its cycle. */
 export function gateMoving(t: number): boolean {
     const { size, flash } = gateCycle(t);
-    return (size > 0 && size < 1) || flash > 0.01;
+    return (size > 0 && size < 1) || flash > 0.01 || ballOpacity(t) > 0;
 }
 
 let flashPicture: CanvasTexture | null = null;
