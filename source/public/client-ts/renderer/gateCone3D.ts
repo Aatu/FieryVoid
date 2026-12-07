@@ -68,6 +68,8 @@ export const FLASH_FADE_MS = 180;
  * opening's last BALL_FADE_OUT_MS.
  */
 export const BALL_SIZE = 90;
+/** The ball sits this far (game units) out from the cone's tip, away from its mouth. */
+export const BALL_OFFSET = 50;
 export const BALL_FADE_IN_MS = 150;
 export const BALL_FADE_OUT_MS = 400;
 
@@ -310,6 +312,7 @@ export class GateCone3D {
     private readonly flashes: Sprite[];
     /** The ion torpedo's ball at the tip while it opens (ballOpacity). */
     private readonly ball: Torpedo3D;
+    private readonly ballAt: Vector3;
     private readonly flashScene = new Scene();
     /** How open it is now (0..1; gateCycle), for the blur's size. */
     private openness = 1;
@@ -408,6 +411,7 @@ export class GateCone3D {
         });
         // the ion torpedo's ball at the tip while it opens
         this.ball = new Torpedo3D(ballParts(BALL_SIZE, new Color(...colours.band)), this.start);
+        this.ballAt = this.tip.clone().sub(this.mouth.clone().sub(this.tip).normalize().multiplyScalar(BALL_OFFSET));
         this.ball.addTo(this.flashScene);
     }
 
@@ -513,7 +517,7 @@ export class GateCone3D {
         const ball = ballOpacity(now - this.start);
         if (flash > 0.001 || ball > 0) {
             for (const sprite of this.flashes) sprite.material.opacity = flash;
-            this.ball.place(this.tip, this.tip, 1, ball);
+            this.ball.place(this.ballAt, this.ballAt, 1, ball);
             this.ball.spin(now);
             renderer.render(this.flashScene, camera);
         }
