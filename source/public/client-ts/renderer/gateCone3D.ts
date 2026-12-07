@@ -30,6 +30,8 @@ export const CONE_HEIGHT = 33;
 export const CONE_FLATTEN = 0.5;
 /** Tipped forward (its mouth down) this much (radians) from where its bottom edge is level with the board. */
 export const CONE_FORWARD = 10 * Math.PI / 180;
+/** The black bottom hidden from a look from outside (the outside's depth pass); false: seen from everywhere. */
+export const CONE_HIDE_BLACK = false;
 /** The cone tilts up toward its mouth by this much (radians): its bottom edge level with the board, less CONE_FORWARD. */
 export const CONE_TILT = Math.atan((CONE_MOUTH - CONE_TIP) * CONE_FLATTEN / CONE_LENGTH) - CONE_FORWARD;
 /** How far the fire reaches along the wall, from the tip to the mouth (in the flat gate's fire scales). */
@@ -133,7 +135,8 @@ export class GateCone3D {
         // looking in at the mouth), then the fire inside, not depth-tested (seen through the outside, as before)
         // the cylinder's axis is y, its top the tip: turned a quarter round z, the tip points west (-x) and the mouth east
         const geometry = new CylinderGeometry(CONE_TIP, CONE_MOUTH, CONE_LENGTH, 64, 1, true);
-        const passes: [ShaderMaterial | MeshBasicMaterial, number][] = [[this.outsideMaterial, 0], [this.blackMaterial, 2], [this.material, 3]];
+        const passes: [ShaderMaterial | MeshBasicMaterial, number][] = [[this.outsideMaterial, 0], [this.blackMaterial, 2], [this.material, 3]]
+            .filter(([material]) => CONE_HIDE_BLACK || material !== this.outsideMaterial) as [ShaderMaterial | MeshBasicMaterial, number][];
         for (const [material, order] of passes) {
             const cone = new Mesh(geometry, material);
             cone.rotation.z = Math.PI / 2;
