@@ -40,12 +40,14 @@ export const CONE_FIRE_REACH = 3.0;
 /** The bottom (narrow end) is black this far along the wall from the tip (share of the length); the fire starts at its edge. */
 export const CONE_BLACK = 0.11;
 /** The outer cone's solid white end reaches this far along (share of the length). */
-export const CONE_WHITE = 0.22;
+export const CONE_WHITE = 0.15;
 /** The outer cone round it (fire and a solid white end, its outside only: it masks the black from outside): this many times as wide. */
 export const CONE_OUTER = 1.08;
 /** The outer cone comes to a point: it reaches this far (game units) past the inner one's tip, so it still holds it. */
 export const CONE_OUTER_POINT = CONE_TIP * CONE_LENGTH / (CONE_MOUTH - CONE_TIP);
 /** The outer cone's own bloom: strong (strength) and tight - its size set by levels (the blur sizes' weights, smallest first; see modelBloom.ts), radius 0. */
+/** The inner cone's fire glows too, this share as bright in the bloom as the outer cone's. */
+export const CONE_INNER_GLOW = 0.25;
 export const CONE_BLOOM: BloomSettings = { strength: 1.5, radius: 0, threshold: 0, levels: [1.0, 0.35, 0.08, 0, 0] };
 /** The wall picture's size (pixels): round the cone x tip to mouth. */
 export const CONE_PICTURE_W = 512;
@@ -87,8 +89,9 @@ void main() {
 // CylinderGeometry: uv.y is 1 at its top (the tip), 0 at its bottom (the mouth)
 const CONE_FRAGMENT = /* glsl */ `
 uniform sampler2D picture;
+uniform float gain;
 varying vec2 vUv;
-void main() { gl_FragColor = texture2D(picture, vec2(vUv.x, 1.0 - vUv.y)); }`;
+void main() { gl_FragColor = texture2D(picture, vec2(vUv.x, 1.0 - vUv.y)) * gain; }`;
 /** The outer cone's solid white end (premultiplied white), CONE_WHITE along. */
 const WHITE_FRAGMENT = /* glsl */ `
 varying vec2 vUv;
@@ -130,8 +133,10 @@ export class GateCone3D {
     /** The outer cone (pointed): its fire and its white end. */
     private readonly outerFire: ShaderMaterial;
     private readonly outerWhite: ShaderMaterial;
-    /** The outer cone's meshes: the only ones drawn into its bloom's glow picture (drawGlow). */
+    /** The outer cone's meshes: drawn into its bloom's glow picture (drawGlow), with the inner fire. */
     private readonly outerMeshes: Mesh[] = [];
+    /** The inner cone's fire (dimmed in the glow picture). */
+    private innerFire!: Mesh;
     /** The outer cone's bloom (modelBloom.ts), with its own settings. */
     private readonly bloom = new ModelBloom(CONE_BLOOM);
 
@@ -148,7 +153,7 @@ export class GateCone3D {
 
         this.material = new ShaderMaterial({
             vertexShader: CONE_VERTEX, fragmentShader: CONE_FRAGMENT,
-            uniforms: { picture: { value: this.picture.texture } },
+            uniforms: { picture: { value: this.picture.texture }, gain: { value: 1 } },
             side: BackSide, transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true
         });
         this.blackMaterial = new ShaderMaterial({
@@ -164,6 +169,7 @@ export class GateCone3D {
             .filter(([material]) => CONE_HIDE_BLACK || material !== this.outsideMaterial) as [ShaderMaterial | MeshBasicMaterial, number][];
         for (const [material, order] of passes) {
             const cone = new Mesh(geometry, material);
+            if (material === this.material) this.innerFire = cone;
             cone.rotation.z = Math.PI / 2;
             cone.scale.z = CONE_FLATTEN; // the cylinder's own z stays up
             cone.position.set(CONE_LENGTH / 2, 0, 0);
@@ -176,7 +182,7 @@ export class GateCone3D {
         // mouth its outside is not seen
         this.outerFire = new ShaderMaterial({
             vertexShader: CONE_VERTEX, fragmentShader: CONE_FRAGMENT,
-            uniforms: { picture: { value: this.picture.texture } },
+            uniforms: { picture: { value: this.picture.texture }, gain: { value: 1 } },
             side: FrontSide, transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true
         });
         this.outerWhite = new ShaderMaterial({
@@ -208,11 +214,14 @@ export class GateCone3D {
         this.scene.add(this.cone);
     }
 
-    /** The outer cone alone, into the bloom's glow picture (the render target already set). */
+    /** Into the bloom's glow picture (the render target already set): the outer cone, and the inner cone's fire dimmed (CONE_INNER_GLOW). */
     private drawGlow(renderer: WebGLRenderer, camera: OrthographicCamera | PerspectiveCamera): void {
-        const hidden = this.cone.children.filter((child) => child.visible && !this.outerMeshes.includes(child as Mesh));
+        const glowing = [...this.outerMeshes, this.innerFire];
+        const hidden = this.cone.children.filter((child) => child.visible && !glowing.includes(child as Mesh));
         for (const child of hidden) child.visible = false;
+        this.material.uniforms.gain!.value = CONE_INNER_GLOW;
         renderer.render(this.scene, camera);
+        this.material.uniforms.gain!.value = 1;
         for (const child of hidden) child.visible = true;
     }
 
