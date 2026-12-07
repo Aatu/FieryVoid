@@ -503,8 +503,10 @@ export class ShipModels3D {
         const fit = (holder.userData.fit as number) * settings.scale;
         const iconScale = icon.mesh.scale.x || 1;
         holder.scale.set(fit, fit, fit * iconScale / boardZScale);
-        // hover: the icon's mesh is unscaled in z, the scene presses z by boardZScale
-        holder.position.z = settings.height * iconScale / boardZScale;
+        // hover: the icon's mesh is unscaled in z, the scene presses z by boardZScale. The mesh's own z is
+        // the 2D view's draw order (ShipIcon raises a hovered or selected ship's): taken back out, so
+        // the model stays put
+        holder.position.z = settings.height * iconScale / boardZScale - icon.mesh.position.z;
         return holder;
     }
 
