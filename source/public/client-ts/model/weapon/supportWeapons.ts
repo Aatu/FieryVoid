@@ -688,7 +688,9 @@ export function createSupportWeaponsClasses(target: Window) {
         }
 
         override canActivate() {
-            return (window.gamedata.gamephase == 1 && this.firingMode == 2 && !this.getOrderThisTurn() && legacyBareGlobal('weaponManager').isLoaded(this));
+            //not while offline: an unpowered generator does not act, and the server cancels the order (Firing::fireProblems)
+            return (window.gamedata.gamephase == 1 && this.firingMode == 2 && !this.getOrderThisTurn() && legacyBareGlobal('weaponManager').isLoaded(this)
+                && !window.shipManager.power.isOffline(this.ship, this));
         }
 
         override canDeactivate() {

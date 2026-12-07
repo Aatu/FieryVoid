@@ -410,9 +410,10 @@ function runSteps(c: Ctx) {
             const v = fleetsList(R);
             step(['setCached'], () => c.setLex(v));
         } else if (what === 'checkCost') {
-            const id = anyFleetId();
+            // savedFleetFits (upstream 2026-12-04, replacing checkFleetCost): the reloaded list's points against the cap
+            const list = R.chance(0.1) ? null : { points: R.pick([0, 5, 300, 5000]) };
             if (R.chance(0.15)) gd().selectedSlot = R.pick([99, 1]);
-            step(['checkFleetCost', id, gd().selectedSlot], () => gd().checkFleetCost(id));
+            step(['savedFleetFits', list, gd().selectedSlot], () => gd().savedFleetFits(list));
         } else if (what === 'loadSaved') {
             const id = anyFleetId();
             step(['loadSavedFleet', id], () => gd().loadSavedFleet(id, choices()));
@@ -584,7 +585,7 @@ const MARKERS: Array<[string, number]> = [
     ['you cannot now leave', 3], ['savedFleets.saveCurrentFleet', 3], ['savedFleets.doSaveCurrentFleet', 3],
     ['No saved fleets available', 5], ['lb-fleetmenu-head', 10], ['lb-fleetmenu-id', 10], ['lb-fleetmenu-damage', 10], ['Carries battle damage and critical effects', 3],
     ["change this fleet's availability", 5], ['delete this saved fleet', 5], ['confirm.showLoadFleet', 10],
-    ['That fleet could not be loaded', 3], ['You cannot afford this fleet', 5], ['not shared by its owner', 3], ['Not enough points available', 3],
+    ['That fleet could not be loaded', 3], ['not shared by its owner', 3], ['Not enough points available', 3],
     ['No fleet found with that ID', 3], ['Fleet loaded. Saved', 5], ['Enhancements changed since', 5], ['Fleet Not Loaded', 3], ['Units Not Loaded', 5],
     ['A CPU player cannot use these units', 5], ['Mines were not loaded', 5], ['entered service after', 5], ['fleetNoticeClass', 5],
     ['Fleet availability changed to shared', 2], ['Fleet availability changed to private', 2], ['Failed to change fleet availability', 2],

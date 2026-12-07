@@ -215,11 +215,28 @@ class DBManager
 
 	
 
-	public function submitEnhancement($gameid, $shipid, $enhid, $numbertaken, $enhname){	
+	/* ⛔ SECURITY (2026-12-03) - PREPARED. $enhid and $numbertaken come straight from the client's
+	   enhancementOptions (BuyingGamePhase::process - the Buying phase does not re-validate unit-level
+	   enhancements) and were spliced in unescaped: a subquery in the id copied another player's
+	   username and password hash into enhname, which the game then sends back - proven on a throwaway
+	   database. NEVER go back to building this INSERT by concatenation. */
+	public function submitEnhancement($gameid, $shipid, $enhid, $numbertaken, $enhname){
 		try{
-			$sql = "INSERT INTO `tac_enhancements` (gameid, shipid, enhid, numbertaken,enhname) 
-				VALUES($gameid, $shipid, '$enhid', $numbertaken, '".$this->DBEscape($enhname)."' )";
-			$this->insert($sql);
+			$stmt = $this->connection->prepare("INSERT INTO `tac_enhancements` (gameid, shipid, enhid, numbertaken, enhname) VALUES (?, ?, ?, ?, ?)");
+			if (!$stmt)
+				throw new Exception("DBManager:submitEnhancement, prepare failed: " . $this->connection->error);
+			$gameid      = (int)$gameid;
+			$shipid      = (int)$shipid;
+			$enhid       = (string)$enhid;
+			$numbertaken = (int)$numbertaken;
+			$enhname     = (string)$enhname; //NOT NULL column - (string) keeps the '' the old DBEscape((String)) wrote for null
+			$stmt->bind_param('iisis', $gameid, $shipid, $enhid, $numbertaken, $enhname);
+			$ok = $stmt->execute();
+			$error = $stmt->error;
+			$stmt->close();
+			//Throw like the old $this->insert() did - a silently dropped row would be a lost purchase.
+			if (!$ok)
+				throw new Exception("DBManager:submitEnhancement, insert failed: " . $error);
 		}catch(Exception $e) {
 			$this->endTransaction(true);
 			throw $e;
@@ -267,6 +284,12 @@ class DBManager
 
     public function submitFlightSize($gameid, $shipid, $flightSize)
     {
+        /* ⛔ SECURITY (2026-12-03) - CAST. The Buying phase passes the client's flightSize (ShipPayload carries it
+           raw); until now only an accident kept it out of the SQL - populate()'s arithmetic warns on a non-numeric
+           string and the global error handler turns that into an exception. */
+        $gameid     = (int)$gameid;
+        $shipid     = (int)$shipid;
+        $flightSize = (int)$flightSize;
         $sql = "INSERT INTO `tac_flightsize` (gameid, shipid, flightsize)
             VALUES ($gameid, $shipid, $flightSize)";
 
@@ -454,12 +477,27 @@ class DBManager
 
 	/* $enhvalue: what the row cost - kept for officer rows only (Manager::submitSavedFleet), NULL otherwise.
 	   ⚠️ Needs db/savedOfficerPrice.sql. */
+	/* ⛔ SECURITY (2026-12-03) - PREPARED, for the same reason as submitEnhancement: saveFleet.php hands
+	   over the client's enhancementOptions, and $enhid / $numbertaken were spliced in unescaped.
+	   mysqli binds a PHP null as SQL NULL whatever the type letter says, so a null $enhvalue still
+	   writes NULL (setShipArrivalVia relies on the same thing). */
 	public function submitSavedEnhancement($listId, $shipid, $enhid, $numbertaken, $enhname, $enhvalue = null){
 		try{
-			$value = ($enhvalue === null) ? 'NULL' : (float)$enhvalue;
-			$sql = "INSERT INTO `tac_saved_enh` (listId, shipid, enhid, numbertaken, enhname, enhvalue)
-				VALUES($listId, $shipid, '$enhid', $numbertaken, '".$this->DBEscape($enhname)."', $value )";
-			$this->insert($sql);
+			$stmt = $this->connection->prepare("INSERT INTO `tac_saved_enh` (listId, shipid, enhid, numbertaken, enhname, enhvalue) VALUES (?, ?, ?, ?, ?, ?)");
+			if (!$stmt)
+				throw new Exception("DBManager:submitSavedEnhancement, prepare failed: " . $this->connection->error);
+			$listId      = (int)$listId;
+			$shipid      = (int)$shipid;
+			$enhid       = (string)$enhid;
+			$numbertaken = (int)$numbertaken;
+			$enhname     = (string)$enhname;
+			$value       = ($enhvalue === null) ? null : (float)$enhvalue; //'d': enhvalue is DECIMAL
+			$stmt->bind_param('iisisd', $listId, $shipid, $enhid, $numbertaken, $enhname, $value);
+			$ok = $stmt->execute();
+			$error = $stmt->error;
+			$stmt->close();
+			if (!$ok)
+				throw new Exception("DBManager:submitSavedEnhancement, insert failed: " . $error);
 		}catch(Exception $e) {
 			$this->endTransaction(true);
 			throw $e;
@@ -976,9 +1014,14 @@ class DBManager
 
     public function leaveSlot($userid, $gameid, $slotid = null)
     {
-        $userid = $this->DBEscape($userid);
-        $gameid = $this->DBEscape($gameid);
-        $slotid = $this->DBEscape($slotid);
+        /* ⛔ SECURITY (2026-12-03) - INT CASTS, NOT DBEscape(). Every query below splices these three in
+           UNQUOTED, and DBEscape() only escapes quote characters, so it protected nothing: slot.php's
+           leaveslot POST and gamelobby.php?leave passed them raw, and a slotid of `1 OR 1=1` deleted every
+           ship (and every row keyed by one) in EVERY game and unseated every player - proven on a
+           throwaway database. A null/0 slot still means "all of this player's slots in this game". */
+        $userid = (int)$userid;
+        $gameid = (int)$gameid;
+        $slotid = ($slotid === null) ? null : (int)$slotid;
 
         try {
             // Identify slots to reset (for Ladder) BEFORE they are cleared
@@ -2898,7 +2941,12 @@ class DBManager
 
     public function getTacGame($gameid, $playerid)
     {
-         $sql = "SELECT * FROM `tac_game` where id = $gameid";
+        /* ⛔ SECURITY (2026-12-03) - CAST. gamedata.php's POST gameid reached here raw (Manager::submitForPlayer ->
+           getTacGamedata), so `10 AND (SELECT ...)='x'` turned every order submission into a yes/no oracle on any
+           table, and SLEEP() worked too - proven on a throwaway database. Cast at the top so the `$gameid > 0`
+           test at the end compares an int as well. */
+        $gameid = (int)$gameid;
+        $sql = "SELECT * FROM `tac_game` where id = $gameid";
     
 
         $games = array();

@@ -2949,7 +2949,12 @@ export function createSpecialClasses(target: Window) {
     SensorChargeTransceiver.prototype.chargeRange = 16;
     SensorChargeTransceiver.prototype.chargeManoeuvres = 4;
     SensorChargeTransceiver.prototype.boostPowerPerLevel = 2;
-    legacyPrototype(SensorChargeTransceiver, ['constructor', 'chargeRange', 'chargeManoeuvres', 'boostPowerPerLevel', 'getChargeBoost', 'getWaypointOrders', 'getCoursePlan', 'getCourseMarkers', 'isLaunchBearingOnArc', 'getLaunchBearings', 'isHexOnFiringArc', 'measureLeg', 'findReceiver', 'getReachableRays', 'getReachableHexes', 'resolveHexTargetChoice', 'doMultipleHexFireOrders', 'isCourseFinished', 'checkFinished', 'checkForWastedShots', 'initializationUpdate']);
+    //power.clickPlus caps a boost at maxBoostLevel (4, from the server) only when the system says it has one - without this
+    //the page let a player boost past the cap the server enforces (OrderGuard::powerRights, ORDER_VALIDATION_PLAN.md Stage 4).
+    SensorChargeTransceiver.prototype.hasMaxBoost = function () {
+        return true;
+    };
+    legacyPrototype(SensorChargeTransceiver, ['constructor', 'chargeRange', 'chargeManoeuvres', 'boostPowerPerLevel', 'hasMaxBoost', 'getChargeBoost', 'getWaypointOrders', 'getCoursePlan', 'getCourseMarkers', 'isLaunchBearingOnArc', 'getLaunchBearings', 'isHexOnFiringArc', 'measureLeg', 'findReceiver', 'getReachableRays', 'getReachableHexes', 'resolveHexTargetChoice', 'doMultipleHexFireOrders', 'isCourseFinished', 'checkFinished', 'checkForWastedShots', 'initializationUpdate']);
 
     //The waypoint token. ⚠️ MIRROR PAIR with SensorChargeTransceiver::WAYPOINT_TOKEN.
     SensorChargeTransceiver.WAYPOINT_TOKEN = 'SCT|w:';
