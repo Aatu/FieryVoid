@@ -338,9 +338,6 @@ html, body.se-page {
   flex: 1;
   min-width: 0;
 }
-.se-launch-scope {
-  margin-top: 10px;
-}
 .se-launch .se-small + .se-small {
   margin-left: 6px;
 }

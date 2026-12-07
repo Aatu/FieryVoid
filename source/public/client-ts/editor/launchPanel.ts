@@ -1,10 +1,10 @@
 // Ship editor: the hangar launch panel (#seLaunch). How the shown carrier's fighters fly out of its
 // hangar in the replay (renderer/hangarLaunch3D.ts), and a test of it.
 //
-// - The path's settings (shipModelCatalog.ts LaunchSettings) for "This ship" go into the class's entry
-//   ("launch": only what differs from the defaults); for "Defaults" into the file's "_default" entry.
-//   The panel's Save saves what is shown (its label says which): the ship's whole entry (the model
-//   panel's Save), or the defaults. A change shows at once, in a test playing too.
+// - The path's settings (shipModelCatalog.ts LaunchSettings) shown are the ship's: its own (the class's
+//   entry, "launch": only what differs from the defaults) over the defaults. Save this ship saves its
+//   whole entry (the model panel's Save); Save defaults makes the values shown the defaults (the file's
+//   "_default" entry) and drops the ship's own. A change shows at once, in a test playing too.
 // - Test animation: one of the faction's fighters that has a 3D model, picked at random, as a flight
 //   of `count` fighters in the game's formation, launched out of the picked hangar in the picked
 //   direction (from the ship's nose) by the replay's own HangarLaunch. It ends in its place over the
@@ -103,11 +103,11 @@ export function editLaunch(options: {
     const hangarSelect = $('seLaunchHangar') as HTMLSelectElement;
     const countInput = $('seLaunchCount') as HTMLInputElement;
     const directionSelect = $('seLaunchDirection') as HTMLSelectElement;
-    const scopeSelect = $('seLaunchScope') as HTMLSelectElement;
     const inputs = Object.fromEntries(LAUNCH_KEYS.map((key) => [key, $('seLaunch_' + key) as HTMLInputElement])) as Record<keyof LaunchSettings, HTMLInputElement>;
     const status = $('seLaunchStatus');
     const saveButton = $('seLaunchSave') as HTMLButtonElement;
-    saveButton.hidden = !options.canSave;
+    const saveDefaultsButton = $('seLaunchSaveDefaults') as HTMLButtonElement;
+    saveButton.hidden = saveDefaultsButton.hidden = !options.canSave;
     countInput.value = String(DEFAULT_TEST_FIGHTERS);
 
     let ship: EditorShip | null = null;
@@ -117,19 +117,17 @@ export function editLaunch(options: {
         status.textContent = text;
         status.classList.toggle('is-error', error);
     };
-    const editingDefaults = () => scopeSelect.value === 'default';
-    /** The settings being edited: the ship's (over the defaults), or the defaults. */
-    const shown = (): LaunchSettings => (editingDefaults() || !ship ? catalog.defaultLaunch() : catalog.launchSettings(ship.phpclass));
+    /** The settings shown: the ship's own over the defaults. */
+    const shown = (): LaunchSettings => (ship ? catalog.launchSettings(ship.phpclass) : catalog.defaultLaunch());
 
     const fill = () => {
-        saveButton.textContent = editingDefaults() ? 'Save defaults' : 'Save this ship';
         const settings = shown();
         const ownEntry = ship ? catalog.entry(ship.phpclass) : null;
         for (const key of LAUNCH_KEYS) {
             inputs[key].value = String(settings[key]);
             // a ship's own settings need its entry (a model)
-            inputs[key].disabled = !editingDefaults() && !ownEntry;
-            inputs[key].classList.toggle('is-own', !editingDefaults() && ownEntry?.launch?.[key] !== undefined);
+            inputs[key].disabled = !ownEntry;
+            inputs[key].classList.toggle('is-own', ownEntry?.launch?.[key] !== undefined);
         }
     };
 
@@ -158,52 +156,54 @@ export function editLaunch(options: {
             }
             settings[key] = value;
         }
-        if (editingDefaults()) {
-            catalog.setDefaultLaunch(launchDiff(settings, { ...DEFAULT_LAUNCH }));
-            setStatus('Defaults not saved');
-        } else {
-            const entry = ship ? catalog.entry(ship.phpclass) : null;
-            if (!ship || !entry) return;
-            const own = launchDiff(settings, catalog.defaultLaunch());
-            if (Object.keys(own).length) entry.launch = own;
-            else delete entry.launch;
-            catalog.set(ship.phpclass, entry);
-            options.onChange();
-            setStatus('Not saved (the model panel\'s Save)');
-        }
+        const entry = ship ? catalog.entry(ship.phpclass) : null;
+        if (!ship || !entry) return;
+        const own = launchDiff(settings, catalog.defaultLaunch());
+        if (Object.keys(own).length) entry.launch = own;
+        else delete entry.launch;
+        catalog.set(ship.phpclass, entry);
+        options.onChange();
+        setStatus('Not saved');
         fill();
         view.requestRender();
     };
     for (const key of LAUNCH_KEYS) inputs[key].addEventListener('input', change);
-    scopeSelect.addEventListener('change', () => { fill(); setStatus(''); });
+
+    /** The ship's own settings dropped: it uses the defaults. */
+    const dropOwn = (): boolean => {
+        const entry = ship ? catalog.entry(ship.phpclass) : null;
+        if (!ship || !entry?.launch) return false;
+        delete entry.launch;
+        catalog.set(ship.phpclass, entry);
+        options.onChange();
+        return true;
+    };
 
     $('seLaunchReset').addEventListener('click', () => {
-        if (editingDefaults()) {
-            catalog.setDefaultLaunch({});
-            setStatus('Defaults back to the code\'s - not saved');
-        } else {
-            const entry = ship ? catalog.entry(ship.phpclass) : null;
-            if (!ship || !entry?.launch) return;
-            delete entry.launch;
-            catalog.set(ship.phpclass, entry);
-            options.onChange();
-            setStatus('This ship uses the defaults - not saved');
-        }
+        if (dropOwn()) setStatus('This ship uses the defaults - not saved');
         fill();
     });
 
     saveButton.addEventListener('click', async () => {
         saveButton.disabled = true;
-        if (editingDefaults()) {
-            setStatus('Saving…');
-            const defaults = launchDiff(catalog.defaultLaunch(), { ...DEFAULT_LAUNCH });
-            const result = await postDefaults(defaults);
-            setStatus(result.ok && !Object.keys(defaults).length ? 'Saved: the defaults are the code\'s' : result.message, !result.ok);
-        } else {
-            await options.saveShip();
-            setStatus('Saved with the model panel (its status says how it went)');
-        }
+        await options.saveShip();
+        setStatus('Saved with the model panel (its status says how it went)');
         saveButton.disabled = false;
+    });
+
+    // the values shown become the defaults: this ship then has none of its own
+    saveDefaultsButton.addEventListener('click', async () => {
+        const settings = shown();
+        saveDefaultsButton.disabled = true;
+        setStatus('Saving…');
+        const defaults = launchDiff(settings, { ...DEFAULT_LAUNCH });
+        const result = await postDefaults(defaults);
+        saveDefaultsButton.disabled = false;
+        if (!result.ok) return setStatus(result.message, true);
+        catalog.setDefaultLaunch(defaults);
+        const hadOwn = dropOwn();
+        fill();
+        setStatus(hadOwn ? 'Defaults saved - this ship now uses them' : 'Defaults saved');
     });
 
     const endTest = () => {

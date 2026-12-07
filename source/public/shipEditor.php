@@ -163,9 +163,6 @@ $canSave = ShipEditorSaving::canSave();
             </select></label>
         </div>
         <button type="button" id="seLaunchTest" class="se-save">Test animation</button>
-        <label class="se-field se-launch-scope">Settings for <select id="seLaunchScope">
-            <option value="ship">This ship</option><option value="default">Defaults (all ships)</option>
-        </select></label>
         <div class="se-launch-grid">
             <label>Run <input id="seLaunch_run" type="number" step="1"></label>
             <label>Approach <input id="seLaunch_approach" type="number" step="1"></label>
@@ -178,8 +175,9 @@ $canSave = ShipEditorSaving::canSave();
         </div>
         <button type="button" id="seLaunchReset" class="se-small">Use defaults</button>
         <button type="button" id="seLaunchSave" class="se-small">Save this ship</button>
+        <button type="button" id="seLaunchSaveDefaults" class="se-small">Save defaults</button>
         <div id="seLaunchStatus" class="se-save-status"></div>
-        <p class="se-help">Run: straight out of the hangar &middot; Approach: lined up before its place &middot; Lift: the curve raised (negative: lowered) - game units, a hex is 86.6. Ease: 1 even speed, higher slows more into place. Start size: the fighter's size at the hangar (0.5: half), full size halfway through its flight. Settle: share of the flight. Highlighted: this ship's own. Save saves what is shown: this ship (its whole entry, as the model panel's Save) or the defaults.</p>
+        <p class="se-help">Run: straight out of the hangar &middot; Approach: lined up before its place &middot; Lift: the curve raised (negative: lowered) - game units, a hex is 86.6. Ease: 1 even speed, higher slows more into place. Start size: the fighter's size at the hangar (0.5: half), full size halfway through its flight. Settle: share of the flight. Highlighted: this ship's own. Save this ship: its whole entry, as the model panel's Save. Save defaults: the values shown become every ship's defaults.</p>
     </aside>
 
     <div id="shipWindowsReact" style="position:fixed; inset:0; pointer-events:none; z-index:10001;"></div>
