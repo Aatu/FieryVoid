@@ -4,8 +4,8 @@
 // also installed the window.uiEvents handler after its IIFE: see installWebglSceneUiEventHandler.
 // THREE, jQuery, Settings, StarField and mathlib are read from window at call time.
 import { assignDrawOrder } from './drawOrder';
-import { Gate3D, GATE_FRAME_MS, GATE_TEST } from './gate3D';
-import { GateCone3D, GATE_CONE_TEST, YELLOW_CONE } from './gateCone3D';
+import { GATE_FRAME_MS } from './gate3D';
+import { JumpVortexCones } from './jumpVortex3D';
 import { CameraRig3D } from './cameraRig3D';
 import { twoFingerMove, type FingerPair } from './touchGesture';
 import { ROTATE_KEYS, TOUCH_TILT_PER_PIXEL, ZOOM_MAX, ZOOM_MIN, dragTurn, wheelZoomTarget, zoomGlide } from './cameraInput3D';
@@ -124,10 +124,8 @@ export class webglScene {
     declare framesToRender: number;
     /** 3D view: when the last frame was drawn for a spinning model part (SPIN_FRAME_MS). */
     declare lastSpinFrame?: number;
-    /** The test gate (gate3D.ts), made on the first frame. */
-    declare gate?: Gate3D;
-    /** The cone test gates (gateCone3D.ts): a blue one five hexes east, a yellow one at 0,0; made on the first frame. */
-    declare gateCones?: GateCone3D[];
+    /** The jump vortices as burning cones (jumpVortex3D.ts), made on the first frame. */
+    declare jumpCones?: JumpVortexCones;
     declare renderBurst: number;
     // Set outside the constructor.
     declare renderer: WebGLRenderer;
@@ -331,13 +329,13 @@ export class webglScene {
         // 3D view: a model's spinning part in view keeps the board drawing, SPIN_FRAME_MS apart
         // (the clock only read then: the comparison tests count performance.now() calls)
         let spinning = false;
-        // the test gate (gate3D.ts) swirls too while it is on the screen, GATE_FRAME_MS apart
+        // the jump vortices' cones (jumpVortex3D.ts) burn too while one is on the screen, GATE_FRAME_MS apart
         const gateCamera = this.view3D && this.rig3D ? this.rig3D.camera : this.camera;
-        const conesShown = this.gateCones?.filter((cone) => cone.shown(gateCamera)) ?? [];
-        const gateShown = Boolean((this.gate && this.gate.rect(this.renderer, gateCamera)) || conesShown.length);
+        const conesShown = this.jumpCones?.all().filter((cone) => cone.shown(gateCamera)) ?? [];
+        const gateShown = conesShown.length > 0;
         if (this.shipModels?.spinningInView || gateShown) {
             const now = performance.now();
-            // the cone gates redraw faster while they open or close
+            // a cone redraws faster while it opens or closes
             const gateFrame = Math.min(GATE_FRAME_MS, ...conesShown.map((cone) => cone.frameMs(now)));
             spinning = now - (this.lastSpinFrame ?? 0) >= Math.min(this.shipModels?.spinningInView ? SPIN_FRAME_MS : Infinity, gateShown ? gateFrame : Infinity);
             if (spinning) this.lastSpinFrame = now;
@@ -355,6 +353,10 @@ export class webglScene {
         // Draw order from renderOrder, not z (3D view step 1b, renderer/drawOrder.ts). The pass needs
         // the world matrices, so update them here and let renderer.render skip its own update.
         // In 3D the board is pressed flat and drawn without depth testing, in that same order.
+        // the jump vortices: cones in place of their flat art (not with a test's stand-in renderer)
+        if (typeof this.renderer.getDrawingBufferSize === 'function') {
+            (this.jumpCones ??= new JumpVortexCones()).sync((this.phaseDirector.shipIconContainer?.getArray() ?? []) as never);
+        }
         if (this.shipModels) {
             const icons = this.phaseDirector.shipIconContainer?.getArray() ?? [];
             const rig = this.rig3D;
@@ -370,12 +372,8 @@ export class webglScene {
         if (this.view3D && this.rig3D && this.shipModels) this.shipModels.renderCavity(this.renderer, this.scene, this.rig3D.camera);
         this.renderer.render(this.scene, this.view3D && this.rig3D ? this.rig3D.camera : this.camera);
         if (this.view3D && this.rig3D && this.shipModels) this.shipModels.renderBloom(this.renderer, this.scene, this.rig3D.camera);
-        // the test gate at 0,0 (gate3D.ts), over the board (not with a test's stand-in renderer)
-        if (GATE_TEST && typeof this.renderer.getDrawingBufferSize === 'function') (this.gate ??= new Gate3D()).render(this.renderer, this.view3D && this.rig3D ? this.rig3D.camera : this.camera);
-        // the cone test gates (gateCone3D.ts): blue five hexes east, yellow at 0,0 facing west
-        if (GATE_CONE_TEST && typeof this.renderer.getDrawingBufferSize === 'function') {
-            for (const cone of this.gateCones ??= [new GateCone3D(), new GateCone3D(0, 0, YELLOW_CONE, Math.PI)]) cone.render(this.renderer, this.view3D && this.rig3D ? this.rig3D.camera : this.camera);
-        }
+        // the jump vortices' cones over the board
+        this.jumpCones?.render(this.renderer, this.view3D && this.rig3D ? this.rig3D.camera : this.camera);
         this.scene.matrixWorldAutoUpdate = autoUpdate;
         animateZoom.call(this);
         this.starField.render();

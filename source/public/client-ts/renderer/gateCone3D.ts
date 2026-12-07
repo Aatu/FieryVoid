@@ -1,10 +1,12 @@
-// A second test gate (GATE_CONE_TEST): a funnel lying on its side above the board, five hexes east of
-// the flat gate (gate3D.ts). Its inside walls burn with the same fire, rushing from the narrow end out to
-// the mouth. Only the walls: no black hole down its throat. The bottom (the narrow end, CONE_BLACK of
-// the length) is black, its tip closed by a black disc - seen only looking in at the mouth: the cone's
-// outside writes depth (and nothing else), and the black is depth-tested against it.
+// A jump vortex as a burning cone (jumpVortex3D.ts places one per vortex): a funnel lying on its side
+// above the board, its tip and mouth on the board's level. Two cones, one in the other: the inner one's
+// inside walls burn with the flat gate's fire (gate3D.ts), rushing from the narrow end out to the mouth,
+// its narrow end black (CONE_BLACK); the outer one, a little wider and pointed, shows its outside only -
+// the fire, a white tip and a solid band fading out - drawn blurred, and covers the black from outside.
+// Both glow (their own bloom). It can open and close over and over (animated: gateCycle - a flash, the ion
+// torpedo's balls, the cone growing out of the tip and back); unanimated it is simply open.
 //
-// How it draws (webglScene.render, after the board and the flat gate): the fire is drawn into a picture
+// How it draws (webglScene.render, after the board): the fire is drawn into a picture
 // of the wall unrolled (across: round the cone; up: from the tip to the mouth), CONE_PICTURE_W x
 // CONE_PICTURE_H, every GATE_FRAME_MS; the cone's inside faces show it. Only the inside (BackSide): from
 // outside the near wall is see-through and the far wall's fire shows through it. Not depth-tested, as the
@@ -19,11 +21,6 @@ import { ModelBloom, type BloomSettings } from './modelBloom';
 import { Torpedo3D, type GlowPart } from './torpedo3D';
 import { FIRE_COOL, FIRE_DEFINES, FIRE_GLSL, FIRE_HOT, fireUniforms, GATE_FRAME_MS } from './gate3D';
 
-/** The cone test gate: shown in every game (false: none). */
-export const GATE_CONE_TEST = true;
-/** Its tip (game units): five hexes east of 0,0 (hexes are sqrt(3) x 50 apart that way). */
-export const CONE_TIP_X = 5 * Math.sqrt(3) * 50;
-export const CONE_TIP_Y = 0;
 /** The cone's length, its mouth's and its tip's radius (game units), and its axis' height above the board (world units). */
 export const CONE_LENGTH = 220;
 export const CONE_MOUTH = 135;
@@ -323,8 +320,11 @@ export class GateCone3D {
     /** How open it is now (0..1; gateCycle), for the blur's size. */
     private openness = 1;
 
-    /** Its tip at x, y (game units), its mouth facing `heading` (radians round the board from east, +x), in its colours. */
-    constructor(x = CONE_TIP_X, y = CONE_TIP_Y, colours: ConeColours = BLUE_CONE, heading = 0) {
+    /**
+     * Its tip at x, y (game units), its mouth facing `heading` (radians round the board from east, +x), in its colours.
+     * animated: opening and closing over and over (gateCycle); false: simply open.
+     */
+    constructor(x: number, y: number, colours: ConeColours = BLUE_CONE, heading = 0, private readonly animated = true) {
         this.tip = new Vector3(x, y, CONE_HEIGHT);
         const reach = CONE_LENGTH * Math.cos(CONE_TILT);
         this.mouth = new Vector3(x + reach * Math.cos(heading), y + reach * Math.sin(heading), CONE_HEIGHT + CONE_LENGTH * Math.sin(CONE_TILT));
@@ -482,7 +482,7 @@ export class GateCone3D {
 
     /** How often the board should redraw for it now (ms): faster while it opens or closes. */
     frameMs(now: number): number {
-        return gateMoving(now - this.start) ? GATE_MOVE_FRAME_MS : GATE_FRAME_MS;
+        return this.animated && gateMoving(now - this.start) ? GATE_MOVE_FRAME_MS : GATE_FRAME_MS;
     }
 
     /** Whether the cone is (about) on the screen: its tip or its mouth in the view. */
@@ -509,7 +509,7 @@ export class GateCone3D {
             renderer.setRenderTarget(target);
         }
         // opening and closing: grown out of the tip (the group's origin) to its size now, and the flash
-        const { size, flash } = gateCycle(now - this.start);
+        const { size, flash } = this.animated ? gateCycle(now - this.start) : { size: 1, flash: 0 };
         this.openness = size;
         if (size > 0.001) {
             this.cone.scale.setScalar(size);
@@ -520,7 +520,7 @@ export class GateCone3D {
             // the outer cone's own bloom over it: a tight, strong glow (CONE_BLOOM)
             this.bloom.renderGlow(renderer, () => this.drawGlow(renderer, camera));
         }
-        const ball = ballOpacity(now - this.start);
+        const ball = this.animated ? ballOpacity(now - this.start) : 0;
         if (flash > 0.001 || ball > 0) {
             for (const sprite of this.flashes) sprite.material.opacity = flash;
             for (const one of this.balls) {
