@@ -28,8 +28,10 @@ export const CONE_TIP = 15;
 export const CONE_HEIGHT = 33;
 /** The cone's cross-section is an ellipse: its height (up from the board) this share of its width. */
 export const CONE_FLATTEN = 0.5;
-/** The cone tilts up toward its mouth by this much (radians): its bottom edge level with the board. */
-export const CONE_TILT = Math.atan((CONE_MOUTH - CONE_TIP) * CONE_FLATTEN / CONE_LENGTH);
+/** Tipped forward (its mouth down) this much (radians) from where its bottom edge is level with the board. */
+export const CONE_FORWARD = 10 * Math.PI / 180;
+/** The cone tilts up toward its mouth by this much (radians): its bottom edge level with the board, less CONE_FORWARD. */
+export const CONE_TILT = Math.atan((CONE_MOUTH - CONE_TIP) * CONE_FLATTEN / CONE_LENGTH) - CONE_FORWARD;
 /** How far the fire reaches along the wall, from the tip to the mouth (in the flat gate's fire scales). */
 export const CONE_FIRE_REACH = 3.0;
 /** The bottom (narrow end) is black this far along the wall from the tip (share of the length); the fire starts at its edge. */
