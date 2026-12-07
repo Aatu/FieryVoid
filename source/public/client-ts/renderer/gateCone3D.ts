@@ -1,7 +1,8 @@
 // A second test gate (GATE_CONE_TEST): a funnel lying on its side above the board, five hexes east of
 // the flat gate (gate3D.ts). Its inside walls burn with the same fire, rushing from the narrow end out to
 // the mouth. Only the walls: no black hole down its throat. The bottom (the narrow end, CONE_BLACK of
-// the length) is black, its tip closed by a black disc.
+// the length) is black, its tip closed by a black disc - seen only looking in at the mouth: the cone's
+// outside writes depth (and nothing else), and the black is depth-tested against it.
 //
 // How it draws (webglScene.render, after the board and the flat gate): the fire is drawn into a picture
 // of the wall unrolled (across: round the cone; up: from the tip to the mouth), CONE_PICTURE_W x
@@ -9,7 +10,7 @@
 // outside the near wall is see-through and the far wall's fire shows through it. Not depth-tested, as the
 // flat gate.
 import {
-    BackSide, CircleGeometry, CylinderGeometry, DoubleSide, MeshBasicMaterial, LinearFilter, Mesh, NoBlending, OrthographicCamera, PerspectiveCamera, PlaneGeometry, RepeatWrapping,
+    BackSide, CircleGeometry, CylinderGeometry, MeshBasicMaterial, LinearFilter, Mesh, NoBlending, OrthographicCamera, PerspectiveCamera, PlaneGeometry, RepeatWrapping,
     Scene, ShaderMaterial, Vector3, WebGLRenderTarget, type WebGLRenderer
 } from 'three';
 import { FIRE_DEFINES, FIRE_GLSL, fireUniforms, GATE_FRAME_MS } from './gate3D';
@@ -56,10 +57,7 @@ void main() {
     colour += tint * fire * FIRE_LAYER_SHARE * fireBrightness;
     colour *= 1.0 - smoothstep(0.7, 1.0, along);                // dying out at the mouth
     float light = min(1.0, max(colour.r, max(colour.g, colour.b)));
-    // the black bottom: opaque, fading into the fire at its edge
-    float black = 1.0 - smoothstep(CONE_BLACK - 0.06, CONE_BLACK + 0.01, along);
-    colour *= 1.0 - black;
-    gl_FragColor = vec4(min(colour, vec3(1.0)), max(light, black)); // premultiplied (see gate3D.ts)
+    gl_FragColor = vec4(min(colour, vec3(1.0)), light);         // premultiplied (see gate3D.ts)
 }`;
 
 const CONE_VERTEX = /* glsl */ `
@@ -73,6 +71,15 @@ const CONE_FRAGMENT = /* glsl */ `
 uniform sampler2D picture;
 varying vec2 vUv;
 void main() { gl_FragColor = texture2D(picture, vec2(vUv.x, 1.0 - vUv.y)); }`;
+/** The black bottom: opaque, fading out at its edge (premultiplied black). */
+const BLACK_FRAGMENT = /* glsl */ `
+varying vec2 vUv;
+void main() {
+    float along = 1.0 - vUv.y;
+    float black = 1.0 - smoothstep(CONE_BLACK - 0.06, CONE_BLACK + 0.01, along);
+    if (black <= 0.0) discard;
+    gl_FragColor = vec4(0.0, 0.0, 0.0, black);
+}`;
 
 export class GateCone3D {
     private readonly scene = new Scene();
@@ -85,8 +92,12 @@ export class GateCone3D {
     private readonly point = new Vector3();
     private readonly start = performance.now();
     private drawn = -Infinity;
-    /** The black disc closing the tip. */
-    private readonly capMaterial = new MeshBasicMaterial({ color: 0x000000, side: DoubleSide, depthTest: false, depthWrite: false });
+    /** The black disc closing the tip, facing the mouth (depth-tested: see the top). */
+    private readonly capMaterial = new MeshBasicMaterial({ color: 0x000000, depthWrite: false });
+    /** The cone's outside, depth only: it hides the black inside from a look from outside. */
+    private readonly outsideMaterial = new MeshBasicMaterial({ colorWrite: false });
+    /** The black bottom inside, depth-tested against the outside. */
+    private readonly blackMaterial: ShaderMaterial;
 
     constructor() {
         this.picture.texture.wrapS = RepeatWrapping;
@@ -104,16 +115,30 @@ export class GateCone3D {
             uniforms: { picture: { value: this.picture.texture } },
             side: BackSide, transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true
         });
+        this.blackMaterial = new ShaderMaterial({
+            vertexShader: CONE_VERTEX, fragmentShader: BLACK_FRAGMENT, defines: { CONE_BLACK: CONE_BLACK.toFixed(3) },
+            side: BackSide, transparent: true, depthTest: true, depthWrite: false, premultipliedAlpha: true
+        });
+        // one cone, drawn four times in this order (renderOrder; the board's depth is cleared first):
+        // its outside (depth only), the cap and the black inside (both depth-tested against it: seen only
+        // looking in at the mouth), then the fire inside, not depth-tested (seen through the outside, as before)
         // the cylinder's axis is y, its top the tip: turned a quarter round z, the tip points west (-x) and the mouth east
-        const cone = new Mesh(new CylinderGeometry(CONE_TIP, CONE_MOUTH, CONE_LENGTH, 64, 1, true), this.material);
-        cone.rotation.z = Math.PI / 2;
-        cone.position.set(CONE_TIP_X + CONE_LENGTH / 2, CONE_TIP_Y, CONE_HEIGHT);
-        cone.frustumCulled = false;
+        const geometry = new CylinderGeometry(CONE_TIP, CONE_MOUTH, CONE_LENGTH, 64, 1, true);
+        const passes: [ShaderMaterial | MeshBasicMaterial, number][] = [[this.outsideMaterial, 0], [this.blackMaterial, 2], [this.material, 3]];
+        for (const [material, order] of passes) {
+            const cone = new Mesh(geometry, material);
+            cone.rotation.z = Math.PI / 2;
+            cone.position.set(CONE_TIP_X + CONE_LENGTH / 2, CONE_TIP_Y, CONE_HEIGHT);
+            cone.frustumCulled = false;
+            cone.renderOrder = order;
+            this.scene.add(cone);
+        }
         const cap = new Mesh(new CircleGeometry(CONE_TIP, 32), this.capMaterial);
-        cap.rotation.y = Math.PI / 2; // across the cone's axis
+        cap.rotation.y = Math.PI / 2; // across the cone's axis, its front to the mouth (+x)
         cap.position.set(CONE_TIP_X, CONE_TIP_Y, CONE_HEIGHT);
         cap.frustumCulled = false;
-        this.scene.add(cap, cone); // the cap is opaque: drawn first, the walls over it
+        cap.renderOrder = 1;
+        this.scene.add(cap);
     }
 
     /** Whether the cone is (about) on the screen: its tip or its mouth in the view. */
@@ -125,7 +150,7 @@ export class GateCone3D {
         });
     }
 
-    /** After the board is drawn: the burning walls over it. */
+    /** After the board is drawn: the cone over it (see the constructor). */
     render(renderer: WebGLRenderer, camera: OrthographicCamera | PerspectiveCamera): void {
         if (!this.shown(camera)) return;
         const now = performance.now();
@@ -139,6 +164,7 @@ export class GateCone3D {
             renderer.render(this.pictureScene, camera);
             renderer.setRenderTarget(target);
         }
+        renderer.clearDepth();
         renderer.render(this.scene, camera);
         renderer.autoClear = autoClear;
     }
@@ -147,6 +173,8 @@ export class GateCone3D {
         this.wall.dispose();
         this.material.dispose();
         this.capMaterial.dispose();
+        this.outsideMaterial.dispose();
+        this.blackMaterial.dispose();
         this.picture.dispose();
     }
 }
