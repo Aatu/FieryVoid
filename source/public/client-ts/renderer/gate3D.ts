@@ -81,8 +81,12 @@ void main() {
     colour += mix(fireHot, fireCool, clamp(outward * 1.4, 0.0, 1.0)) * fire * fireBrightness;
     colour *= 1.0 - smoothstep(0.8, 1.0, r); // nothing at the quad's edge
 
-    // premultiplied: the centre covers what is behind (alpha 1), the light adds to it (alpha 0)
-    gl_FragColor = vec4(colour, inside);
+    // premultiplied: the centre covers what is behind (alpha 1). The light needs alpha too: the board's
+    // canvas is see-through off the grid (the stars are a canvas under it), and light with alpha 0 on a
+    // see-through pixel is lost there - only the grid's lines showed it.
+    float light = min(1.0, max(colour.r, max(colour.g, colour.b)));
+    colour = min(colour, vec3(1.0));
+    gl_FragColor = vec4(colour, max(inside, light));
 }`;
 
 /** The gate, drawn over the board (see the top). */
