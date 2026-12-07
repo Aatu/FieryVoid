@@ -18,10 +18,10 @@ export interface Bolt3DArgs {
 }
 
 /** A particle of the 2D bolt (projectile.ts ParticleSlot): the emitter's shared particle object, pointed at index to change it. */
-interface ParticleSlot { particle: { create(index: number): { setOpacity(opacity: number): unknown } }; index: number }
+export interface ParticleSlot { particle: { create(index: number): { setOpacity(opacity: number): unknown } }; index: number }
 
-const setOpacity = (slot: ParticleSlot, opacity: number) => slot.particle.create(slot.index).setOpacity(opacity);
-interface Reserved { emitter: { particleGeometry: { attributes: { position: { array: Float32Array; needsUpdate: boolean } } } }; indexes: number[] }
+export const setOpacity = (slot: ParticleSlot, opacity: number) => slot.particle.create(slot.index).setOpacity(opacity);
+export interface Reserved { emitter: { particleGeometry: { attributes: { position: { array: Float32Array; needsUpdate: boolean } } } }; indexes: number[] }
 interface Pool { emitters?: { emitter: Reserved['emitter']; reservations: { indexes: number[] }[] }[] }
 
 interface State {
@@ -61,7 +61,7 @@ export function watchBolt3D(effect: object, args: Bolt3DArgs, particles: Particl
 }
 
 /** Moves the explosion particles by delta (board frame; z against the emitter's own). */
-function shiftExplosions(explosions: readonly Reserved[], delta: readonly number[], sign: number): void {
+export function shiftExplosions(explosions: readonly Reserved[], delta: readonly number[], sign: number): void {
     for (const { emitter, indexes } of explosions) {
         const position = emitter.particleGeometry.attributes.position;
         for (const i of indexes) {

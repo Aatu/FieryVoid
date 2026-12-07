@@ -594,7 +594,10 @@ export function createAllWeaponFireAgainstShipAnimation(Animation: AnimationCons
                     damagedNames: damagedNames,
                     critNames: critNames,
                     hasParticle: hasParticle,
-                    systemDestroyedEffect: this.systemDestroyedEffect
+                    systemDestroyedEffect: this.systemDestroyedEffect,
+                    // 3D (missile3DFlight.ts): from and to the models; where the target will be when it arrives
+                    ...bolt3D,
+                    targetAt: (at: number) => getShipPositionAtTime.call(this, this.shipIcon, at)
                 });
             default:
                 return new window.BoltEffect(this.particleEmitterContainer, {

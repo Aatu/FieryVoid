@@ -10,6 +10,11 @@ import type { ThreeObject } from '../../../../types/three';
 import type { ParticleAnimationConstructor } from '../ParticleAnimation';
 import { addHitExplosions, createBoltProjectile, renderBoltSounds, setUpFlight } from './projectile';
 import type { ProjectileArgs } from './BoltEffect';
+import { newReservations, reservationsOf, type ParticleSlot } from './bolt3DFlight';
+import { cleanUpMissile3D, renderMissile3D, watchMissile3D } from './missile3DFlight';
+
+/** The 2D trail's puffs' opacity. */
+const TRAIL_OPACITY = 0.6;
 
 export function createMissileEffect(ParticleAnimation: ParticleAnimationConstructor) {
 
@@ -56,12 +61,16 @@ export function createMissileEffect(ParticleAnimation: ParticleAnimationConstruc
                 MissileEffect.cachedImpactAudio = new Audio("client/renderer/animationStrategy/animation/sound/ExplosionAudio.mp3");
             }
 
+            // 3D (missile3DFlight.ts): which particles are the hit's explosion, and which the missile and its trail
+            const before = reservationsOf(this.emitterContainer);
             addHitExplosions(this, args, 4);
+            const explosions = newReservations(this.emitterContainer, before);
 
             // Missile head — same pattern as BoltEffect.
-            createBoltProjectile(this);
+            const head = createBoltProjectile(this);
 
-            spawnTrail.call(this);
+            const trail = spawnTrail.call(this);
+            watchMissile3D(this, args, [...head.map(slot => ({ slot, opacity: 1 })), ...trail.map(slot => ({ slot, opacity: TRAIL_OPACITY }))], explosions);
 
             if (args.systemDestroyedEffect) {
                 args.systemDestroyedEffect.add(this.target, args.damagedNames, this.time + this.duration);
@@ -75,13 +84,20 @@ export function createMissileEffect(ParticleAnimation: ParticleAnimationConstruc
 
         override render(now: number, total: number, last: number, delta: number, zoom: unknown, back?: unknown, paused?: unknown): void {
             renderBoltSounds(this, MissileEffect.cachedLaunchAudio, MissileEffect.cachedImpactAudio, "Missile", now, total, last, delta, zoom, back, paused);
+            renderMissile3D(this, total);
+        }
+
+        override cleanUp(): void {
+            cleanUpMissile3D(this);
         }
     }
 
     inheritLegacyConstructor(MissileEffect);
-    legacyPrototype(MissileEffect, ['getDuration', 'render']);
+    legacyPrototype(MissileEffect, ['getDuration', 'render', 'cleanUp']);
 
-    function spawnTrail(this: MissileEffect): void {
+    /** The trail's particles: their slots (3D hides them, missile3DFlight.ts). */
+    function spawnTrail(this: MissileEffect): ParticleSlot[] {
+        const slots: ParticleSlot[] = [];
         const scale = 0.5; //Maybe change
         const trailColor = new window.THREE.Color(
             Math.min(1, this.color.r * scale),
@@ -107,15 +123,17 @@ export function createMissileEffect(ParticleAnimation: ParticleAnimationConstruc
                 .setSize(trailSize)
                 .setFadeIn(t, trailFadeIn)
                 .setFadeOut(t + trailFadeIn, trailFadeOut)
-                .setOpacity(0.6)
+                .setOpacity(TRAIL_OPACITY)
                 .setActivationTime(t)
                 .setVelocity({ x: 0, y: 0 })
                 .setPosition(pos)
                 .setTexture(window.BaseParticle.prototype.texture.gas)
                 .setColor(trailColor)
                 .setAngle(Math.random() * 360);
+            slots.push({ particle, index: particle.index as number });
             t += trailInterval;
         }
+        return slots;
     }
 
     return MissileEffect;
