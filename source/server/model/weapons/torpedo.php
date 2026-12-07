@@ -91,6 +91,7 @@
         public $trailColor = array(141, 240, 255);
         public $animation = "trail";
         public $animationColor = array(141, 240, 255); //the trail colour; without it the effect was the Weapon default black
+        public $animationExplosionScale = 0.3; //1.5 times the 0.2 its average damage (11) would give
 
         public $priority = 5;
 

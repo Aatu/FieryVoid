@@ -6,13 +6,13 @@
 // A moving target (the simultaneous replay fires during the movement): the route aims at where the hit
 // will be when the missile arrives - the hit's spot now, moved as far as the target will move until
 // then (targetAt) - so the smoke already laid stays put; near the end the missile bends onto the hit's
-// live spot, and the explosion follows it. A miss flies past, then turns back toward its target in a
-// great arc over the effect's fade-out, and fades away as it turns.
+// live spot, and the explosion follows it. A miss loses its lock short of its aim (ARC_BREAK) and breaks
+// away in a tight loop until the effect's fade-out ends, fading away as it turns.
 //
 // The state lives here, by effect, not on the effect: the comparison tests read an effect's own fields.
 import type { Object3D } from 'three';
 import { BOARD_EFFECT_Z, missFlight, type BoltPart } from '../../../bolt3D';
-import { Missile3D, weaveFor, type Point3 } from '../../../missile3D';
+import { ARC_BREAK, Missile3D, weaveFor, type Point3 } from '../../../missile3D';
 import { ModelImpact, systemOrigin3D, type BoardPoint, type OriginScene } from '../../../weaponOrigin3D';
 import { setOpacity, shiftExplosions, type Bolt3DArgs, type ParticleSlot, type Reserved } from './bolt3DFlight';
 import { boltSize, type ProjectileFlight } from './projectile';
@@ -112,10 +112,13 @@ export function renderMissile3D(effect: MissileFlight, total: number, page: Orig
         const start = toMissileSpace(state.route.start, zScale), end = toMissileSpace(state.route.end, zScale);
         const random = seeded(effect.time * 7919 + effect.origin.x * 31 + effect.origin.y);
         const weave = weaveFor(Math.hypot(end.x - start.x, end.y - start.y, end.z - start.z), random);
-        // a miss turns back toward its target in a great arc over its fade-out (missile3D.ts)
+        // a miss breaks away short of its aim and loops round until its fade-out ends (missile3D.ts)
         const centre = effect.hit ? null : systemOrigin3D(state.args.targetIcon, undefined, page);
+        const routeLength = Math.hypot(state.route.end.x - state.route.start.x, state.route.end.y - state.route.start.y);
+        const aimDistance = Math.hypot(effect.target.x - state.route.start.x, effect.target.y - state.route.start.y);
         const arc = effect.hit ? null : {
-            duration: effect.fadeOutSpeed,
+            from: routeLength > 0 ? ARC_BREAK * Math.min(1, aimDistance / routeLength) : 1,
+            after: effect.fadeOutSpeed,
             toward: centre ? toMissileSpace(centre, zScale) : { x: effect.target.x, y: effect.target.y, z: end.z }
         };
         state.missile = new Missile3D(start, end, weave, effect.time, effect.duration, headOf(effect), arc);

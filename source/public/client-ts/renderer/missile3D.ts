@@ -1,7 +1,8 @@
 // 3D view: a missile (MissileEffect, the "trail" animation: ballistic torpedoes and the like) flying
 // through space, weaving a little to the sides and up and down as it goes, with a
 // trail of smoke behind it. Its head is a bolt (bolt3D.ts), turned along its route each frame. A miss
-// flies past its target, then turns back in a great arc as if to find it again, fading out as it turns.
+// loses its lock short of its target and breaks away in a tight loop, as if to find it again, fading
+// out as it turns.
 //
 // Everything is worked out from the replay's clock, so scrubbing and rewinding draw the same picture:
 // - the route (missilePath) is a straight line from launch to the hit, with a weave on top that is
@@ -42,14 +43,20 @@ export const WEAVE_MAX = 14;
 /** About this many game units of route for each sway of the weave (at least one, at most four sways). */
 export const WEAVE_WAVELENGTH = 250;
 
-/** A miss's arc after it flies past: how far it turns in all (radians), and the share of the arc (at its end) over which it fades out. */
-export const ARC_TURN = Math.PI * 1.15;
-export const ARC_FADE_SHARE = 0.45;
+/** A miss's arc: where it breaks away (a share of the way to its aim), how far it turns in all (radians), how
+    soon the turn is at its tightest (share of the arc), and the share of the arc (at its end) over which it fades out. */
+export const ARC_BREAK = 0.7;
+export const ARC_TURN = Math.PI * 2.2;
+export const ARC_TIGHTEN = 0.2;
+export const ARC_FADE_SHARE = 0.35;
 /** How many steps the arc is worked out in (once). */
 export const ARC_STEPS = 96;
 
-/** A miss's arc: how long it lasts (ms, at the missile's speed), and the target's centre to turn toward (missile space). */
-export interface MissArc { duration: number; toward: Point3 | null }
+/**
+ * A miss's arc: where it starts (a share u of the route), how long it lasts after the route's end (ms;
+ * the missile keeps its speed), and the target's centre, to turn away from (missile space).
+ */
+export interface MissArc { from: number; after: number; toward: Point3 | null }
 
 /** How far ahead along the route (share of it) the head looks to turn along it. */
 export const HEADING_STEP = 0.005;
@@ -183,8 +190,9 @@ export class Missile3D {
     private readonly ahead = new Vector3();
     /** A miss's arc, worked out once: its points (missile space) from the route's end, evenly in time. */
     private readonly arcPoints: Vector3[] = [];
-    /** The arc's length as a share of the flight (u runs on to 1 + this). */
-    private readonly arcShare: number;
+    /** Where the arc starts (u), and the route's end with it (u runs on past 1 to this). */
+    private readonly arcFrom: number;
+    private readonly uEnd: number;
 
     /**
      * start, end: the route (missile space); launched at `time`, arriving `duration` ms later.
@@ -194,11 +202,13 @@ export class Missile3D {
     constructor(readonly start: Point3, readonly end: Point3, readonly weave: Weave, readonly time: number, readonly duration: number,
         head: readonly BoltPart[], arc: MissArc | null = null) {
         this.head = new Bolt3D(head);
-        this.arcShare = arc && duration > 0 && arc.duration > 0 ? arc.duration / duration : 0;
-        if (arc && this.arcShare > 0) this.arcPoints = missArc(start, end, weave, duration, arc);
-        const smokePoints = SMOKE_POINTS + Math.min(SMOKE_POINTS, Math.ceil(SMOKE_POINTS * this.arcShare));
+        const arcs = arc !== null && duration > 0;
+        this.arcFrom = arcs ? Math.min(1, Math.max(0, arc.from)) : 1;
+        this.uEnd = arcs ? 1 + Math.max(0, arc.after) / duration : 1;
+        if (arcs && this.uEnd > this.arcFrom) this.arcPoints = missArc(start, end, weave, duration, this.arcFrom, this.uEnd, arc.toward);
+        const smokePoints = Math.min(SMOKE_POINTS * 3, Math.ceil(SMOKE_POINTS * this.uEnd));
         const path = (u: number, into: Vector3) => this.pointAt(u, null, into);
-        this.smoke = new Mesh(smokeGeometry(path, 1 + this.arcShare, smokePoints, time, duration), new ShaderMaterial({
+        this.smoke = new Mesh(smokeGeometry(path, this.uEnd, smokePoints, time, duration), new ShaderMaterial({
             vertexShader: SMOKE_VERTEX,
             fragmentShader: SMOKE_FRAGMENT,
             uniforms: {
@@ -226,8 +236,8 @@ export class Missile3D {
 
     /** The missile's point a share u of its flight, nudged near its end (place). */
     private pointAt(u: number, nudge: Point3 | null, into: Vector3): Vector3 {
-        if (u > 1 && this.arcPoints.length > 1) {
-            const q = Math.min(1, (u - 1) / this.arcShare) * (this.arcPoints.length - 1);
+        if (u > this.arcFrom && this.arcPoints.length > 1) {
+            const q = Math.min(1, (u - this.arcFrom) / (this.uEnd - this.arcFrom)) * (this.arcPoints.length - 1);
             const i = Math.min(this.arcPoints.length - 2, Math.floor(q));
             return into.lerpVectors(this.arcPoints[i]!, this.arcPoints[i + 1]!, q - i);
         }
@@ -247,7 +257,8 @@ export class Missile3D {
     place(now: number, boardZScale: number, fadeOut = 0, nudge: Point3 | null = null): void {
         this.root.scale.set(1, 1, 1 / boardZScale);
         this.smoke.material.uniforms.now!.value = now;
-        const after = this.arcShare > 0 ? this.arcShare * this.duration : fadeOut;
+        const arcs = this.arcPoints.length > 1;
+        const after = arcs ? (this.uEnd - 1) * this.duration : fadeOut;
         this.root.visible = now >= this.time && now <= this.time + this.duration + after + SMOKE_LIFE;
         const u = this.duration > 0 ? (now - this.time) / this.duration : 1;
         const flying = now >= this.time && (u <= 1 || now <= this.time + this.duration + after);
@@ -255,12 +266,11 @@ export class Missile3D {
             this.head.root.visible = false;
             return;
         }
-        const fade = u <= 1 ? 1
-            : this.arcShare > 0 ? 1 - smoothstepUp(1 - ARC_FADE_SHARE, 1, (u - 1) / this.arcShare)
-                : 1 - (now - this.time - this.duration) / Math.max(1, fadeOut);
+        const fade = arcs ? 1 - smoothstepUp(1 - ARC_FADE_SHARE, 1, (u - this.arcFrom) / (this.uEnd - this.arcFrom))
+            : u <= 1 ? 1 : 1 - (now - this.time - this.duration) / Math.max(1, fadeOut);
         // heading: toward a point a little further on (or back from a little before, at the very end)
         const step = HEADING_STEP;
-        const back = u + step > 1 + this.arcShare;
+        const back = u + step > this.uEnd;
         this.pointAt(u, nudge, this.at);
         this.pointAt(back ? u - step : u + step, nudge, this.ahead);
         const direction = back ? this.at.clone().sub(this.ahead) : this.ahead.clone().sub(this.at);
@@ -280,31 +290,34 @@ export class Missile3D {
 }
 
 /**
- * A miss's arc: from the route's end, on along its heading at the missile's speed, turning (ever harder,
- * as if it has only now seen it missed) toward the target's side, ARC_TURN in all.
+ * A miss's arc: from the route at u = from to u = to (past its end), on along its heading at the missile's
+ * speed, turning away from the target's side, soon at its tightest, ARC_TURN in all.
  */
-function missArc(start: Point3, end: Point3, weave: Weave, duration: number, arc: MissArc): Vector3[] {
-    const from = missilePath(start, end, weave, 1);
-    const heading = from.clone().sub(missilePath(start, end, weave, 1 - 1e-3));
+function missArc(start: Point3, end: Point3, weave: Weave, duration: number, fromU: number, toU: number, toward: Point3 | null): Vector3[] {
+    const from = missilePath(start, end, weave, fromU);
+    const heading = from.clone().sub(missilePath(start, end, weave, Math.max(0, fromU - 1e-3)));
     if (heading.lengthSq() === 0) heading.set(end.x - start.x, end.y - start.y, end.z - start.z);
     if (heading.lengthSq() === 0) heading.set(1, 0, 0);
     heading.normalize();
-    // the turn's side: toward the target, across the heading (or to the left, with no target)
+    // the turn's side: away from the target, across the heading (or to the left, with no target)
     let across = new Vector3();
-    if (arc.toward) {
-        across.set(arc.toward.x - from.x, arc.toward.y - from.y, arc.toward.z - from.z);
+    if (toward) {
+        across.set(from.x - toward.x, from.y - toward.y, from.z - toward.z);
         across.addScaledVector(heading, -across.dot(heading));
     }
     if (across.lengthSq() < 1e-6) across = new Vector3().crossVectors(UP, heading);
     if (across.lengthSq() < 1e-6) across.set(0, 1, 0);
     across.normalize();
     const speed = Math.hypot(end.x - start.x, end.y - start.y, end.z - start.z) / duration;
-    const ds = (speed * arc.duration) / ARC_STEPS;
+    const ds = (speed * (toU - fromU) * duration) / ARC_STEPS;
+    // the turn's angle so far: easing in over ARC_TIGHTEN of the arc, then turning at a steady rate
+    const ramp = ARC_TIGHTEN / 2, rate = ARC_TURN / (1 - ramp);
+    const angleAt = (q: number) => q < ARC_TIGHTEN ? rate * q * q / (2 * ARC_TIGHTEN) : rate * (q - ramp);
     const points = [from.clone()];
     const at = from.clone(), step = new Vector3();
     for (let i = 1; i <= ARC_STEPS; i++) {
         const q = (i - 0.5) / ARC_STEPS;
-        const angle = ARC_TURN * q * q;
+        const angle = angleAt(q);
         step.copy(heading).multiplyScalar(Math.cos(angle)).addScaledVector(across, Math.sin(angle)).multiplyScalar(ds);
         points.push(at.add(step).clone());
     }
