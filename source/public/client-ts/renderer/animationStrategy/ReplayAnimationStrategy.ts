@@ -120,6 +120,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         emitterContainer: ParticleEmitterContainer;
         scene: ThreeObject;
         movementAnimations: Record<string, ShipMovementAnimation | SyncedIconAnimation>;
+        /** Craft that jumped out this turn ("shipId/craftId"): the time they fade out, or null if they flew into a vortex (animateJump). */
+        jumpedCraft: Map<string, number | null>;
         moveHexDuration: number;
         moveAnimationDuration: number;
         type: number;
@@ -240,7 +242,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         let from = this.animations.length;
         const settle = (end: number) => { const settled = phaseEnd.call(this, from, end); from = this.animations.length; return settled; };
         this.movementPhaseStartTime = time;
-        time = settle(animateMovement.call(this, time));
+        this.jumpedCraft = new Map();
+        time = settle(animateMovement.call(this, time, logAnimation));
         this.firingPhaseStartTime = time;
         const movementEnd = time;
         // PHASE: the hangar launches come during the movement, each flight riding along with its carrier
@@ -332,7 +335,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         return (informative && anyMoved) ? time + duration : time;
     }
 
-    function animateMovement(this: ReplayAnimationStrategy, time: number) {
+    function animateMovement(this: ReplayAnimationStrategy, time: number, logAnimation: LogAnimation) {
         let animatedShips: Record<string, boolean> = {}; // Track ships already fully processed
         time = animateTerrainDrift.call(this, time, animatedShips);
 
@@ -501,9 +504,19 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 this.movementAnimations[entry.ship.id] = entry.animation;
             }, this);
 
+            const moveStart = time;
             if (this.type === ReplayAnimationStrategy.type.INFORMATIVE) {
                 time += maxDuration;
             }
+            // a unit jumping out goes at the end of its move (PHASE: its own move's end, the movement step waiting for it)
+            groupAnimations.forEach(function (this: ReplayAnimationStrategy, entry) {
+                if (!jumpedNow.call(this, entry.ship)) return;
+                if (this.type === ReplayAnimationStrategy.type.INFORMATIVE) {
+                    time = animateJump.call(this, entry.ship, time, logAnimation);
+                } else {
+                    animateJump.call(this, entry.ship, moveStart + entry.animation.getDuration(), logAnimation);
+                }
+            }, this);
 
         }, this);
 
@@ -1379,73 +1392,26 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
 //            return shipManager.getTurnDestroyed(ship) === this.turn && !ship.flight && !ship.mine;
 			  return window.shipManager.getTurnDestroyed(ship) === this.turn && !ship.flight && !ship.mine && ship.phpclass !== 'spawnHyperspaceWaveform';
         }, this).forEach(function (this: ReplayAnimationStrategy, ship: Ship) {
+            // a ship that jumped out went in the movement (animateJump), not here
+            if (window.shipManager.hasJumpedNotDestroyed(ship)) return;
             const queued = time;
             if (destroyAt) time = destroyAt(ship);
-            let jumped = window.shipManager.hasJumpedNotDestroyed(ship);
-            let animation: InstanceType<Window['ShipJumpAnimation']> | InstanceType<Window['ShipDestroyedAnimation']>; // `var` in legacy: declared in both branches below, used after them
-            const entry = jumped && !ship.flight ? vortexEntryOf.call(this, ship) : null;
-            if (entry) {
-                // through a vortex: the ship goes into its cone (jumpVortex3D.ts), in place of the jump's swirl and fade
-                const icon = this.shipIconContainer.getByShip(ship);
-                const vortexEntry = new VortexEntry(time, icon, entry.target, entry.position);
-                logJump(ship, this.turn, time, logAnimation);
-                time += vortexEntry.getDuration();
-                if (destroyAt) time = Math.max(queued, time);
-                this.animations.push(vortexEntry as never);
-                return;
+            let animation: InstanceType<Window['ShipDestroyedAnimation']>;
+            // a self-destruct: its log line and a SELF DESTRUCT text as the blast goes off (no shot in the fire step)
+            const selfDestruct = selfDestructOf(ship, this.turn);
+            if (selfDestruct) {
+                logAnimation.addLogEntryFire([selfDestruct], time);
+                const text = new window.SystemDestroyedEffect(this.scene);
+                text.add(window.FireAnimationHelper.getShipPositionAtTime(this.shipIconContainer.getByShip(ship), time, this.movementAnimations),
+                    { name: 'SELF DESTRUCT', structure: true } as never, time);
+                this.animations.push(text);
             }
-            if (jumped) {
-                /* A SHADOW HULL JUST FADES OUT - no cyan vortex (user ruling 2026-08-25). The flag
-                   is a blueprint property of the Phasing Drive itself (PhasingDrive in
-                   baseSystems.php), not a faction-string test, so the four Shadow hulls filed under
-                   "Custom Ships" get the same treatment as the 19 under Shadow Association.
-                   Absent on every other jump engine in the tree, which reads as the falsy default. */
-                let drive = window.shipManager.systems.getSystemByName(ship, "jumpEngine");
-                let noJumpPoint = Boolean(drive && drive.noJumpPointAnimation);
-
-                animation = new window.ShipJumpAnimation(time, this.shipIconContainer.getByShip(ship), this.emitterContainer, this.movementAnimations, noJumpPoint);
-                logJump(ship, this.turn, time, logAnimation);
-            } else {
-                // a self-destruct: its log line and a SELF DESTRUCT text as the blast goes off (no shot in the fire step)
-                const selfDestruct = selfDestructOf(ship, this.turn);
-                if (selfDestruct) {
-                    logAnimation.addLogEntryFire([selfDestruct], time);
-                    const text = new window.SystemDestroyedEffect(this.scene);
-                    text.add(window.FireAnimationHelper.getShipPositionAtTime(this.shipIconContainer.getByShip(ship), time, this.movementAnimations),
-                        { name: 'SELF DESTRUCT', structure: true } as never, time);
-                    this.animations.push(text);
-                }
-                // the cinematic replay (destroyAt): the final blast alone
-                animation = new window.ShipDestroyedAnimation(time, this.shipIconContainer.getByShip(ship), this.emitterContainer, this.movementAnimations, destroyAt !== undefined);
-                logAnimation.addLogEntryDestroyed(ship, time, false);
-            }
+            // the cinematic replay (destroyAt): the final blast alone
+            animation = new window.ShipDestroyedAnimation(time, this.shipIconContainer.getByShip(ship), this.emitterContainer, this.movementAnimations, destroyAt !== undefined);
+            logAnimation.addLogEntryDestroyed(ship, time, false);
             time += animation.getDuration();
             if (destroyAt) time = Math.max(queued, time);
             this.animations.push(animation);
-        }, this);
-
-        /* A flight jumping out: its log line (out of the fire step), and through a vortex its fighters fly into the cone
-           together (VortexEntry, keyed by their sprites) - not the fade of fighters lost this turn (animateFighterLoss). */
-        const intoVortex = new Set<string>(); // "shipId/craftId"
-        this.gamedata.ships.filter(function (this: ReplayAnimationStrategy, ship: Ship) {
-            return Boolean(ship.flight) && jumpedNow.call(this, ship);
-        }, this).forEach(function (this: ReplayAnimationStrategy, ship: Ship) {
-            const queued = time;
-            if (destroyAt) time = destroyAt(ship);
-            const entry = vortexEntryOf.call(this, ship);
-            const craft = entry ? jumpingCraft.call(this, ship) : [];
-            logJump(ship, this.turn, time, logAnimation);
-            if (!entry || craft.length === 0) {
-                if (destroyAt) time = queued;
-                return;
-            }
-            for (const one of craft) intoVortex.add(ship.id + '/' + one.id);
-            const sprites = craft.map((one) => one.sprite);
-            const fade = { setOpacity: (opacity: number) => sprites.forEach((sprite) => sprite.setOpacity(opacity)) };
-            const vortexEntry = new VortexEntry(time, fade, entry.target, entry.position, sprites);
-            time += vortexEntry.getDuration();
-            if (destroyAt) time = Math.max(queued, time);
-            this.animations.push(vortexEntry as never);
         }, this);
 
         this.gamedata.ships.filter(function (this: ReplayAnimationStrategy, ship: Ship) {
@@ -1501,9 +1467,47 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         }, this);
 
         animateSectionLoss.call(this, passStart);
-        animateFighterLoss.call(this, passStart, intoVortex);
+        animateFighterLoss.call(this, passStart, this.jumpedCraft);
 
         return time;
+    }
+
+    /**
+     * A ship or flight jumping out, at the end of its move (animateMovement): it jumps in the movement, so it is gone by the
+     * firing. Its log line (and the closing of the vortex it held, logJump) as it goes. Through a vortex it flies into the
+     * cone (VortexEntry: a ship's model, a flight's jumping fighters); otherwise a ship's old jump (ShipJumpAnimation), a
+     * flight's jumping fighters fading (animateFighterLoss, from jumpedCraft). Returns when it is over.
+     */
+    function animateJump(this: ReplayAnimationStrategy, ship: Ship, time: number, logAnimation: LogAnimation): number {
+        logJump(ship, this.turn, time, logAnimation);
+        const entry = vortexEntryOf.call(this, ship);
+        if (ship.flight) {
+            const craft = jumpingCraft.call(this, ship);
+            for (const one of craft) this.jumpedCraft.set(ship.id + '/' + one.id, entry ? null : time);
+            if (!entry || craft.length === 0) return time;
+            const sprites = craft.map((one) => one.sprite);
+            const fade = { setOpacity: (opacity: number) => sprites.forEach((sprite) => sprite.setOpacity(opacity)) };
+            const vortexEntry = new VortexEntry(time, fade, entry.target, entry.position, sprites);
+            this.animations.push(vortexEntry as never);
+            return time + vortexEntry.getDuration();
+        }
+        const icon = this.shipIconContainer.getByShip(ship);
+        if (entry) {
+            // through a vortex: the ship goes into its cone (jumpVortex3D.ts), in place of the jump's swirl and fade
+            const vortexEntry = new VortexEntry(time, icon, entry.target, entry.position);
+            this.animations.push(vortexEntry as never);
+            return time + vortexEntry.getDuration();
+        }
+        /* A SHADOW HULL JUST FADES OUT - no cyan vortex (user ruling 2026-08-25). The flag
+           is a blueprint property of the Phasing Drive itself (PhasingDrive in
+           baseSystems.php), not a faction-string test, so the four Shadow hulls filed under
+           "Custom Ships" get the same treatment as the 19 under Shadow Association.
+           Absent on every other jump engine in the tree, which reads as the falsy default. */
+        const drive = window.shipManager.systems.getSystemByName(ship, "jumpEngine");
+        const noJumpPoint = Boolean(drive && drive.noJumpPointAnimation);
+        const animation = new window.ShipJumpAnimation(time, icon, this.emitterContainer, this.movementAnimations, noJumpPoint);
+        this.animations.push(animation);
+        return time + animation.getDuration();
     }
 
     /** A flight's craft that jumped out this turn (still flying when it went: FighterFlight::hasJumpedToHyperspace), each with its sprite. */
@@ -1527,7 +1531,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
        shot that destroyed them lands - when its floating text pops (getCraftLosses, as the sections above). A
        loss no animated shot announces fades at fallbackTime. Time-driven, so a rewind brings them back; earlier
        turns' losses stay hidden outright (hideFighters, above). */
-    function animateFighterLoss(this: ReplayAnimationStrategy, fallbackTime: number, intoVortex: ReadonlySet<string> = new Set()) {
+    function animateFighterLoss(this: ReplayAnimationStrategy, fallbackTime: number, jumped: ReadonlyMap<string, number | null> = new Map()) {
         let killed: Record<string, number> = {}; // "shipId/systemId" -> earliest time a fire animation shows it destroyed
         this.animations.forEach(function (animation) {
             const losses = (animation as { getCraftLosses?: () => { shipId: unknown; systemId: unknown; time: number }[] }).getCraftLosses;
@@ -1545,11 +1549,12 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             if (!icon) return;
             getSystemArray(ship).forEach(function (this: ReplayAnimationStrategy, fighter) {
                 if (window.damageManager.getTurnDestroyed(ship, fighter) !== this.turn) return;
-                if (intoVortex.has(ship.id + '/' + fighter.id)) return; // flew into a vortex (animateShipDestruction)
+                const jump = jumped.get(ship.id + '/' + fighter.id);
+                if (jump === null) return; // flew into a vortex in the movement (animateJump)
                 const craft = Object.values(icon.fighters ?? {}).find(function (f) { return String(f.id) === String(fighter.id); });
                 const sprite = craft && craft.location !== undefined ? icon.fighterSprites?.[craft.location] : undefined;
                 if (!sprite) return;
-                const time = killed[ship.id + '/' + fighter.id];
+                const time = jump !== undefined ? jump : killed[ship.id + '/' + fighter.id]; // jumped (no vortex): fades as it goes
                 fading.push({ sprite: sprite, time: (time !== undefined ? time : fallbackTime) + FIGHTER_FADE_DELAY, opacity: 1 });
             }, this);
         }, this);
