@@ -106,12 +106,15 @@ try {
             throw new Exception("Not logged in.");
         }
 
-        $gameid     = $_POST["gameid"];
-        $turn       = $_POST["turn"] ?? 0;
-        $phase      = $_POST["phase"] ?? 0;
+        /* ⛔ SECURITY (2026-12-03): ints at the door. gameid reached DBManager::getTacGame raw (an SQL
+           injection); turn/phase/slotid are only ever compared or used as numbers downstream. activeship
+           (an id or a list) and status (a word) keep their shapes. */
+        $gameid     = (int)$_POST["gameid"];
+        $turn       = (int)($_POST["turn"] ?? 0);
+        $phase      = (int)($_POST["phase"] ?? 0);
         $activeship = $_POST["activeship"] ?? [];
         $status     = $_POST["status"] ?? '';
-        $slotid     = $_POST["slotid"] ?? 0;
+        $slotid     = (int)($_POST["slotid"] ?? 0);
 
         // ✅ Always pass ships as JSON string to Manager
         $ships = $_POST["ships"] ?? '[]';
@@ -173,9 +176,7 @@ try {
     $ret = json_encode([
         "error" => Debug::clientMessage($e),
         "code"  => $e->getCode(),
-        "logid" => $logid,
-        "file" => $e->getFile(),
-        "line" => $e->getLine()
+        "logid" => $logid //no file/line: they name server paths (ERROR_DISCLOSURE_PLAN.md) - the log has both
     ]);
 }
 
