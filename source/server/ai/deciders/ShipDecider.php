@@ -576,7 +576,9 @@ class ShipDecider
             $enemies[] = array('unit' => $enemy, 'moved' => $moved, 'arced' => array_values($arced), 'any' => array_values($any),
                 'health' => $view->healthLeft($enemy), 'worth' => $view->value($enemy) / $view->healthLeft($enemy),
                 //where it stands before it moves, and how far it could go towards the ship (Hard's one-ply reply, stage T5f-3)
-                'start' => $enemy->getHexPos(), 'reach' => $last ? max(0, (int)$last->speed) + 1 : 1);
+                'start' => $enemy->getHexPos(), 'reach' => $last ? max(0, (int)$last->speed) + 1 : 1,
+                //G4b (Normal, Hard): the combat pivots a moved enemy flight's thrust left buys it - its guns bear from its best facing
+                'pivots' => ($moved && $enemy instanceof FighterFlight && $view->skill('enemyPivots')) ? CombatPivotDecider::enemyPivots($view, $enemy) : 0);
         }
 
         /* Stage T9, M7 (the skill 'pulsarCharge'): the ship's Pulsar Mines - whole and switched on - and, for each, what one attack of it
@@ -1151,14 +1153,18 @@ class ShipDecider
         return count($blocked) == 0 || !Mathlib::isLoSBlocked($from, $hex, $blocked);
     }
 
-    //What one enemy's guns loaded now should do to the ship this turn: from their arcs once it has moved, every gun while it has yet to.
+    /* What one enemy's guns loaded now should do to the ship this turn: from their arcs once it has moved (a flight from the best facing its
+       combat pivots reach - G4b, Normal and Hard), every gun while it has yet to. */
     private static function incoming(AIView $view, $ship, array $enemy, $clear)
     {
-        $d = 0;
+        $kinds = array();
         foreach ($enemy['moved'] ? $enemy['arced'] : $enemy['any'] as $kind) {
             if (!$kind['now'] || (!$clear && !$kind['weapon']->ignoresLoS)) continue;
-            $d += $view->estimate($enemy['unit'], $kind['weapon'], $ship, $enemy['moved']) * $kind['count'];
+            $kinds[] = $kind;
         }
+        if (!empty($enemy['pivots'])) return CombatPivotDecider::danger($view, $enemy['unit'], $kinds, $ship, $enemy['pivots']);
+        $d = 0;
+        foreach ($kinds as $kind) $d += $view->estimate($enemy['unit'], $kind['weapon'], $ship, $enemy['moved']) * $kind['count'];
         return $d;
     }
 

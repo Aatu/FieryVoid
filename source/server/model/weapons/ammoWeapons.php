@@ -305,12 +305,12 @@ class AmmoHeavyRailGun extends AmmoDirectWeapon{
 	
         public function setSystemDataWindow($turn){		
 		parent::setSystemDataWindow($turn);	
-			$this->data["Special"] .= '<br>Can fire different shells, effects are outlined below:';
-			$this->data["Special"] .= "<br>  - Flash: Deals Plasma damage in Flash mode."; 
-			$this->data["Special"] .= "<br>  - Scatter: Pulse mode with 25% grouping "; 
-			$this->data["Special"] .= "<br>  - Heavy: Deals +15 damage"; 
-			$this->data["Special"] .= "<br>  - Long Range: Range penalty -5% per 4 hex, damage 3d10+3.";
-			$this->data["Special"] .= "<br>  - Ultra Long Range: Range penalty -5% per 5 hex, damage 1d10+5.";
+			$this->data["Special"] .= '<br>Shell types:';
+			$this->data["Special"] .= "<br> - Flash: Plasma damage, Flash mode.";
+			$this->data["Special"] .= "<br> - Scatter: Pulse mode, 25% grouping.";
+			$this->data["Special"] .= "<br> - Heavy: +15 damage.";
+			$this->data["Special"] .= "<br> - Long Range: -5% per 4 hexes, 3d10+3 damage.";
+			$this->data["Special"] .= "<br> - Ultra Long Range: -5% per 5 hexes, 1d10+5 damage.";
 		}	
 	
 } //endof class AmmoHeavyRailGun

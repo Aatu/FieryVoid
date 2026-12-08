@@ -10,7 +10,8 @@
  * have to check fleets it did not build.
  *
  * WHAT IT BUYS: from the faction's own catalogue - static/json/<faction>.json, the file the lobby's Store and checker read - plain
- * combat units only: common and uncommon (no rare, unique or special variant), official, in service by the game's date, no base /
+ * combat units only: common, uncommon and rare (no unique or special variant - the checker cautions on both; rare since 2026-12-05,
+ * the user: rare variants "are often important ships in a Faction's roster"), official, in service by the game's date, no base /
  * OSAT / mine, nothing out of tier, no craft that needs any hangar but a fighter's or a Hunter-Killer's (stage T9, M2), no hull whose
  * hangars carry a minimum the composer does not fill (Fighter Squadrons, Mapmaker Probes), nothing a CPU player cannot fly
  * (AIConfig::cpuUnitBlock). Fighters in full flights of six. No enhancements, refits or officers (plan 8.2: "auto-composed fleets are
@@ -157,8 +158,7 @@ class FleetComposer
             }
             if (count($options) == 0) break;
             usort($options, function ($a, $b) { return self::price($b) <=> self::price($a); });
-            $top = array_slice($options, 0, 3);
-            $units[] = $top[$rng(count($top))];
+            $units[] = self::draw(array_slice($options, 0, 3), $rng);
         }
         return $units;
     }
@@ -192,16 +192,31 @@ class FleetComposer
         return $units;
     }
 
-    //One candidate from $pool costing no more than $budget and breaking no limit, drawn from the seed - a common one twice as likely.
+    //One candidate from $pool costing no more than $budget and breaking no limit, drawn from the seed (draw()).
     private static function pick(array $pool, array $units, $points, $budget, callable $rng)
     {
         $fits = array();
         foreach ($pool as $candidate) {
             if (self::price($candidate) > $budget || !self::allowed($units, $candidate, $points)) continue;
             $fits[] = $candidate;
-            if ($candidate['rarity'] === 'C') $fits[] = $candidate;
         }
-        return (count($fits) == 0) ? null : $fits[$rng(count($fits))];
+        return (count($fits) == 0) ? null : self::draw($fits, $rng);
+    }
+
+    /* One of $options (not empty) drawn from the seed: a common one twice as likely as an uncommon, an uncommon twice as likely as a
+       rare (2026-12-05) - every draw, so a cheap rare flight does not take the fleet's rare allowance in the hangar fill every other
+       pick (Centauri: Razarik beside Razik, 220 of 261 rare picks before the fill weighed them). */
+    private static function draw(array $options, callable $rng)
+    {
+        $weights = array('C' => 4, 'U' => 2, 'R' => 1);
+        $total = 0;
+        foreach ($options as $option) $total += $weights[$option['rarity']];
+        $at = $rng($total);
+        foreach ($options as $option) {
+            $at -= $weights[$option['rarity']];
+            if ($at < 0) return $option;
+        }
+        return end($options);
     }
 
     //Flights until the hangars are half full: true once they are (or there are none), false when nothing more fits first.
@@ -222,8 +237,7 @@ class FleetComposer
             }
             if (count($options) == 0) return false;
             usort($options, function ($a, $b) { return self::price($a) <=> self::price($b); });
-            $cheapest = array_slice($options, 0, 2);
-            $units[] = $cheapest[$rng(count($cheapest))];
+            $units[] = self::draw(array_slice($options, 0, 2), $rng);
         }
         return false;
     }
@@ -245,8 +259,7 @@ class FleetComposer
             }
             if (count($options) == 0) return;
             usort($options, function ($a, $b) { return self::price($a) <=> self::price($b); });
-            $cheapest = array_slice($options, 0, 2);
-            $units[] = $cheapest[$rng(count($cheapest))];
+            $units[] = self::draw(array_slice($options, 0, 2), $rng);
         }
     }
 
@@ -275,8 +288,8 @@ class FleetComposer
     // ------------------------------------------------------------------ the checker's rules (gamelobby.js checkChoices)
 
     /* What gamelobby.js checkChoices would refuse in this fleet, as short lines - EMPTY when it would pass. Only the rules a fleet of
-       the composer's catalogue can break (it leaves out bases, OSATs, non-combat, custom and out-of-tier units, rare / unique /
-       special variants, special hangars and craft, enhancements and officers - and buys every flight at six, so none is small).
+       the composer's catalogue can break (it leaves out bases, OSATs, non-combat, custom and out-of-tier units, unique / special
+       variants, special hangars and craft, enhancements and officers - and buys every flight at six, so none is small).
        tests/ai/fleetCheckOracle.js holds the real checker to it. */
     public static function problems(array $units, $points)
     {
@@ -291,7 +304,9 @@ class FleetComposer
     }
 
     //The deployment brackets (10 / 33 / 50% of the points on base cost - the checker's catalogue cost, no missiles - one unit alone in a bracket may break it), the escort a
-    //restricted unit needs, the per-hull limit and the uncommon limits per hull and per fleet.
+    //restricted unit needs, the per-hull limit and the uncommon and rare limits per hull and per fleet (gamelobby.js "Variant
+    //restrictions": a hull's uncommon + rare within a third of it, its rare within a ninth; the fleet's uncommon within limitU - rare
+    //not counted there - and its rare within half of limitU).
     private static function limitProblems(array $units, $points)
     {
         $problems = array();
@@ -312,19 +327,24 @@ class FleetComposer
         $perHull = max(2, (int)floor($points / 1100));
         $hulls = array();
         $totalU = 0;
+        $totalR = 0;
         foreach ($units as $unit) {
             $hull = $unit['hull'];
-            if (!isset($hulls[$hull])) $hulls[$hull] = array('total' => 0, 'U' => 0, 'flight' => false);
+            if (!isset($hulls[$hull])) $hulls[$hull] = array('total' => 0, 'U' => 0, 'R' => 0, 'flight' => false);
             $hulls[$hull]['total']++;
             if ($unit['flight']) $hulls[$hull]['flight'] = true; //hangarRequired: no per-hull limit
             if ($unit['rarity'] === 'U') { $hulls[$hull]['U']++; $totalU++; }
+            if ($unit['rarity'] === 'R') { $hulls[$hull]['R']++; $totalR++; }
         }
         foreach ($hulls as $name => $row) {
             if (!$row['flight'] && $row['total'] > $perHull) $problems[] = "$name: $row[total] of the hull (allowed $perHull)";
-            if ($row['U'] > (int)ceil($row['total'] / 3)) $problems[] = "$name: $row[U] uncommon of $row[total]";
+            if ($row['U'] + $row['R'] > (int)ceil($row['total'] / 3)) $problems[] = "$name: " . ($row['U'] + $row['R']) . " uncommon / rare of $row[total]";
+            if ($row['R'] > (int)ceil($row['total'] / 9)) $problems[] = "$name: $row[R] rare of $row[total]";
         }
         $limitU = max(2, (int)floor(($points - 1500) / 1000));
         if ($totalU > $limitU) $problems[] = "uncommon units $totalU (allowed $limitU)";
+        $limitR = intdiv($limitU, 2);
+        if ($totalR > $limitR) $problems[] = "rare units $totalR (allowed $limitR)";
         return $problems;
     }
 
@@ -414,7 +434,7 @@ class FleetComposer
     // ------------------------------------------------------------------ the catalogue
 
     /* The faction's catalogue as candidates: 'ships' and 'flights', each a list of array('phpclass', 'class', 'hull', 'cost' (a
-       flight's for six craft, as the catalogue prices it), 'limited', 'rarity' ('C' / 'U'), 'size', 'flight', 'jump', 'hangar'
+       flight's for six craft, as the catalogue prices it), 'limited', 'rarity' ('C' / 'U' / 'R'), 'size', 'flight', 'jump', 'hangar'
        (heavy / medium / light / ultralight boxes and their 'total'), 'craftSize', 'unitSize'). */
     private static function catalogue($faction, $isd)
     {
@@ -433,7 +453,8 @@ class FleetComposer
             //hull of Earth Alliance (Early) among them) is official to it (stage T9, 2026-11-23)
             if (($s['unofficial'] ?? false) === true || (int)($s['factionAge'] ?? 1) > 2) continue;
             $occurence = (string)($s['occurence'] ?? '');
-            if ($occurence !== 'common' && $occurence !== 'uncommon') continue;
+            $rarity = array('common' => 'C', 'uncommon' => 'U', 'rare' => 'R')[$occurence] ?? null; //(gamelobby.js variantLetter)
+            if ($rarity === null) continue;
             if ($isd !== null && (int)($s['isd'] ?? 0) > $isd) continue; //an ISD of 0 or text always passes, as in the lobby
             if (array_sum(array_map('intval', (array)($s['outOfTier'] ?? array()))) > 0) continue;
             if (!empty($s['customFtrName']) || !empty($s['customFighter']) || !empty($s['noHangarRequired'])) continue;
@@ -472,7 +493,7 @@ class FleetComposer
             $out[$hk ? 'hks' : ($flight ? 'flights' : 'ships')][] = array(
                 'phpclass' => $s['phpclass'], 'class' => $class,
                 'hull' => ((string)($s['variantOf'] ?? '') !== '') ? (string)$s['variantOf'] : $class,
-                'cost' => (int)$s['pointCost'], 'limited' => (int)($s['limited'] ?? 0), 'rarity' => ($occurence === 'common') ? 'C' : 'U',
+                'cost' => (int)$s['pointCost'], 'limited' => (int)($s['limited'] ?? 0), 'rarity' => $rarity,
                 'size' => (int)($s['shipSizeClass'] ?? 0), 'flight' => $flight, 'jump' => $jump, 'hangar' => $hangar, 'hkNodes' => $hkNodes,
                 'craftSize' => $craftSize, 'unitSize' => $unitSize, 'hk' => $hk,
                 'ordnance' => $flight ? self::ordnanceOf($s['phpclass']) : null); //stage T9, M12

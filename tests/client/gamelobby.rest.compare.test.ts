@@ -372,7 +372,7 @@ function runSteps(c: Ctx) {
     const n = R.int(45, 70);
     for (let k = 0; k < n; k++) {
         const what = R.pick(['edit', 'edit', 'ready', 'ready', 'ready', 'doEdit', 'doEdit', 'doEdit', 'pristine', 'byType', 'ready', 'ready', 'leave', 'save', 'refresh', 'populate', 'populate',
-            'clickFleet', 'clickFleet', 'clickFleet', 'setCached', 'checkCost', 'loadSaved', 'loadById', 'doLoadById', 'doLoadById', 'doLoadFleet', 'doLoadFleet',
+            'clickFleet', 'clickFleet', 'clickFleet', 'setCached', 'fits', 'loadSaved', 'loadById', 'doLoadById', 'doLoadById', 'doLoadFleet', 'doLoadFleet',
             'leftOut', 'public', 'delete', 'mySlots', 'selectClick', 'selectSlot', 'context', 'fleetById', 'getShip', 'setFaction', 'terrain', 'terrain', 'animate',
             'uiEvent', 'uiEvent', 'uiEvent', 'uiEvent', 'uiEvent', 'uiEvent', 'docClick', 'docClick', 'slotState', 'rules']);
         if (what === 'edit') {
@@ -409,9 +409,8 @@ function runSteps(c: Ctx) {
         } else if (what === 'setCached') {
             const v = fleetsList(R);
             step(['setCached'], () => c.setLex(v));
-        } else if (what === 'checkCost') {
-            // savedFleetFits (upstream 2026-12-04, replacing checkFleetCost): the reloaded list's points against the cap
-            const list = R.chance(0.1) ? null : { points: R.pick([0, 5, 300, 5000]) };
+        } else if (what === 'fits') {
+            const list = R.pick<Any>([undefined, null, { points: 0 }, { points: 600 }, { points: '601' }, { points: 2000 }, { points: undefined }]);
             if (R.chance(0.15)) gd().selectedSlot = R.pick([99, 1]);
             step(['savedFleetFits', list, gd().selectedSlot], () => gd().savedFleetFits(list));
         } else if (what === 'loadSaved') {

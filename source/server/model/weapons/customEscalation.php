@@ -912,8 +912,7 @@ class EWHeavyGatlingLaser extends Pulse{
 
         public function setSystemDataWindow($turn){
 			parent::setSystemDataWindow($turn);
-			$this->data["Special"] = 'Plasma weapon. Does less damage ';
-			$this->data["Special"] .= '<br>over distance (1 per hex). Ignores half of armor.';			
+			$this->data["Special"] = 'Plasma weapon: loses 1 damage per hex of distance. Ignores half of armor.';
         }
 		
         public function getDamage($fireOrder){        return Dice::d(6)+$this->damagebonus;   }
@@ -1822,12 +1821,11 @@ class EWGraviticTractingRod extends Weapon implements SpecialAbility {
     }
 
      public function setSystemDataWindow($turn){
-        $this->data["Special"] = "<br>Each Tracting Rod has a max movement range (Move Distance) determined by a D3 roll made for each weapon at start of pre-fire phase.";
-        $this->data["Special"] .= "<br>Move Distance is reported on mouse over and can be visualized when targeting with overlay.";
-        $this->data["Special"] .= "<br>Only ONE Tracting Rod may affect a ship per turn, more may be fired at target.";           
-        $this->data["Special"] .= "<br>Standard (S) mode: Tracting Rod hitting target with the largest Move Distance will take priority";
-        $this->data["Special"] .= "<br>Priorty (P) mode: Tracting Rod hitting target will take priority over all other Tracting Rods.";
-        $this->data["Special"] .= "<br>Has -15% chance to hit Ancient enemy units, or those with Gravitic drives (Does NOT include allies).";        
+        $this->data["Special"] = "Move Distance: each Tracting Rod rolls D3 at the start of Pre-Firing for its max movement range - shown on mouse over and in the targeting overlay.";
+        $this->data["Special"] .= "<br>Only ONE Tracting Rod may affect a ship per turn, though more may be fired at it.";
+        $this->data["Special"] .= "<br>Standard (S) mode: the rod with the largest Move Distance takes priority.";
+        $this->data["Special"] .= "<br>Priority (P) mode: takes priority over all other Tracting Rods.";
+        $this->data["Special"] .= "<br>-15% to hit Ancient enemies and units with Gravitic drives (not allies).";
         $this->data["Special"] .= "<br>Can target allies.";
 		parent::setSystemDataWindow($turn);  
     }   
@@ -2301,15 +2299,14 @@ class ChoukaMineLauncher extends BallisticMineLauncher{
 		parent::setSystemDataWindow($turn);
 		$this->data["Range"] = $this->range; //Don't need to display distanceRange like Missile Racks do :)
 		$this->data["Special"] = 'Available firing modes depend on ammo, tracked in Ammo Magazine system.';
-		$this->data["Special"] = 'Hex-targeted weapon with a 25% chance to scatter.';
-		$this->data["Special"] .= '<br>Will try to attack the closest ship from the hex where it detonates, up to its maximum radius and can be intercepted.';
-		$this->data["Special"] .= '<br>If several ships are of equal distance to the mines, it will choose a target randomly.';		
-		$this->data["Special"] .= '<br>Damage, Fire Control and Range from target hex depends on ammo type:';	
-		$this->data["Special"] .= '<br>  - A-Vedas: 12 damage, +3 to hit and 4 hex radius.';	
-		$this->data["Special"] .= '<br>  - B-Vedas: 15 damage, +4 to hit and 5 hex radius.';	
-		$this->data["Special"] .= '<br>  - C-Vedas: 18 damage, +6 to hit and 6 hex radius.';	
-		$this->data["Special"] .= '<br>If no targets are available the mine will remain in place until destroyed or it finds a target.';															
-		$this->data["Special"] .= '<br>See Fiery Void FAQ for more details about Mines.';		
+		$this->data["Special"] = 'Hex-targeted weapon, 25% chance to scatter.';
+		$this->data["Special"] .= '<br>Attacks the closest ship within its radius of the hex where it detonates (random if tied); can be intercepted.';
+		$this->data["Special"] .= '<br>Ammo type sets damage, to-hit and radius:';
+		$this->data["Special"] .= '<br> - A-Vedas: 12 damage, +3 to hit, 4 hex radius.';
+		$this->data["Special"] .= '<br> - B-Vedas: 15 damage, +4 to hit, 5 hex radius.';
+		$this->data["Special"] .= '<br> - C-Vedas: 18 damage, +6 to hit, 6 hex radius.';
+		$this->data["Special"] .= '<br>With no target, the mine stays in place until destroyed or a target appears.';
+		$this->data["Special"] .= '<br>Mines: see Fiery Void FAQ.';
 	}	
 	
     public function createLoiteringMine($gamedata, $fireOrder, $shooter, $mineRange, $IFFSystem){

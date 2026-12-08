@@ -493,6 +493,10 @@ export function classFileScenario(world: ClassWorld, file: string, seed: number,
         perClass.push(entry);
     }
     res.classes = perClass;
+    // The constructors' own non-function statics AFTER every class was built: a constructor may set one (the
+    // GromeTargetingArray / AegisSensorPod `inGame` gates weaponManager reads, DouglasChanges sync 2026-12-08).
+    res.staticsAfter = names.filter((n) => typeof W[n] === 'function').map((n) => [n, Object.keys(W[n]).filter((k) => typeof W[n][k] !== 'function')
+        .map((k) => `${k}=${JSON.stringify(toPlain(W[n][k]))}`)]);
     // Static functions on the constructors (ElintScanner.getJealousQuota, CnC.canNominate, ...): each twice, args by name.
     res.statics = names.filter((n) => typeof W[n] === 'function' && W[n].prototype).map((n) => {
         const C = W[n];

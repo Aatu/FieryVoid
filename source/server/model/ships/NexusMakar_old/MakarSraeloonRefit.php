@@ -4,7 +4,7 @@ class MakarSraeloonRefit extends SmallStarBaseFourSections{
 	function __construct($id, $userid, $name,  $slot){
 		parent::__construct($id, $userid, $name,  $slot);
 
-		$this->pointCost = 400;
+		$this->pointCost = 675;
 		$this->base = true;
 		$this->smallBase = true;
 		$this->faction = "Nexus Makar Federation (early)";
@@ -37,7 +37,8 @@ class MakarSraeloonRefit extends SmallStarBaseFourSections{
 
 		$this->addPrimarySystem(new Reactor(4, 35, 0, 0));
 		$this->addPrimarySystem(new CnC(4, 24, 0, 0));
-		$this->addPrimarySystem(new ELINTScanner(4, 16, 5, 7));
+		$this->addPrimarySystem(new ELINTScanner(4, 16, 5, 5));
+		$this->addPrimarySystem(new ELINTScanner(4, 16, 5, 5));
 		$this->addPrimarySystem(new Hangar(4, 6, 6));
 		$this->addPrimarySystem(new CargoBay(4, 15));
 		$this->addPrimarySystem(new CargoBay(4, 30));

@@ -3457,8 +3457,9 @@ class BaseShip {
 			            // Check if $podFireOrder is not null and the target id matches				            
 			            if ($podFireOrder->targetid == $target->id) {
 			                // Update podEW if system output is greater
-			                if ($system->output > $podEW) {
-			                    $podEW = $system->output;
+			                //getOutput(), not the raw $output: the pod's OutputReduced3 critical must switch it off (2026-12-06)
+			                if ($system->getOutput() > $podEW) {
+			                    $podEW = $system->getOutput();
 			                }
 			            }
 			        }

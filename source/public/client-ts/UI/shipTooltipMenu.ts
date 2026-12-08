@@ -15,7 +15,7 @@ export interface MenuButton<M = ShipTooltipMenu> {
     action: (this: M, isMaxClick: boolean, event?: unknown) => unknown; // a long press passes no event
     info: string | ((this: M) => string);
     label?: string | ((this: M) => string);
-    kind?: 'footer' | 'primary' | 'clear';
+    kind?: 'footer' | 'primary' | 'hex' | 'clear';
     group?: string; // an EW stepper's EW type
     role?: 'add' | 'remove';
     supportsMaxClick?: boolean;
@@ -75,6 +75,7 @@ export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
          label             the caption under a tile / on a button (a string, or a function of the menu)
          kind: 'footer'    the "Ship details" button in the card's footer
          kind: 'primary'   the full-width Target button under TARGETING
+         kind: 'hex'       the full-width Target Hex button, under the Target button(s)
          kind: 'clear'     "Clear all EW", at the foot of the EW section
          group + role      one half ('add' / 'remove') of an EW −/+ stepper; group = the EW type
        Anything without them is drawn as a captioned tile. */
@@ -212,7 +213,10 @@ export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
             onClick.call(self, shipTooltip, action, true, event);
         });
 
-        element.on('touchstart', function () {
+        //touchstart/touchmove are bound natively as PASSIVE: neither handler cancels the event, and jQuery's .on()
+        //cannot say so, which makes Chrome log a "[Violation] non-passive event listener" for every button.
+        //touchend (which does preventDefault) and touchcancel are not scroll-blocking, so jQuery is fine for them.
+        function onTouchStart() {
             clearLongPress();
             suppressNextClick = false;
             longPressTimer = setTimeout(function () {
@@ -220,6 +224,11 @@ export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
                 suppressNextClick = true;
                 action.call(self, true);
             }, LONG_PRESS_MS);
+        }
+
+        element.each(function () {
+            this.addEventListener('touchstart', onTouchStart, { passive: true });
+            this.addEventListener('touchmove', clearLongPress, { passive: true });
         });
 
         element.on('touchend', function (event: JQuery.TriggeredEvent) {
@@ -229,7 +238,7 @@ export function createShipTooltipMenu(): ShipTooltipMenuConstructor {
             }
         });
 
-        element.on('touchmove touchcancel', clearLongPress);
+        element.on('touchcancel', clearLongPress);
     }
 
     //The event rides along as a second argument for an action that anchors something to its button (the fighter

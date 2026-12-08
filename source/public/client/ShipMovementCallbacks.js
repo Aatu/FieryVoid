@@ -81,11 +81,22 @@ window.ShipMovementCallbacks = function () {
     };
 
     /* An Expert Graviton Controller's rotation (OFFICERS_PLAN.md Stage 31): the server rolls the die (shipManager.movement.doGravRotate), and the
-       rows it answers redraw the unit when they land. No confirm - a click rolls (the user's note). */
+       rows it answers redraw the unit when they land. The roll can never be taken back, so a click asks first (user request 2026-12-07; it
+       used to roll at once) - Confirm rolls, Cancel changes nothing. doGravRotate checks again, as the phase may have moved on meanwhile. */
     ShipMovementCallbacks.prototype.gravRotateCallback = function (e) {
         e.stopPropagation();
-        shipManager.movement.doGravRotate(this.ship);
-        this.updateCallback({ ship: this.ship });
+        if (ShipMovementCallbacks.gravRotateAsking || !shipManager.movement.canGravRotate(this.ship)) return;
+        ShipMovementCallbacks.gravRotateAsking = true;
+        var self = this;
+        var name = window.moveLock ? moveLock.escape(this.ship.name || '') : '';
+        confirm.confirm('Rotate the gravitic drive' + (name ? ' of ' + name : '') + '?<br>A d6 decides the new facing, and this turn\'s fire is at -15%.'
+            + '<br><span class="commit-confirm-q">This cannot be undone.</span>', function () {
+            ShipMovementCallbacks.gravRotateAsking = false;
+            shipManager.movement.doGravRotate(self.ship);
+            self.updateCallback({ ship: self.ship });
+        }, function () {
+            ShipMovementCallbacks.gravRotateAsking = false;
+        });
     };
 
     //A Redline Pilot's afterburners (OFFICERS_PLAN.md Stage 32): burn, or take the burn back while it is the last order. The update redraws the icon.

@@ -480,7 +480,8 @@ describe('client/UI/ShipTooltip.js', () => {
         for (const k of ['none', 'base', 'extra', 'movement', 'initial', 'fire']) soft(`menu ${k}`, sum(new RegExp(`^construct:${k}:`)), 10);
         for (const k of ['none', 'empty', 'dock', 'sheet']) soft(`options ${k}`, sum(new RegExp(`^construct:\\w+:${k}$`)), 10);
         for (const k of ['has-side', 'steppers', 'ewr-off', 'primary', 'clear', 'tile', 'caret', 'indent', 'split defence', 'stack', 'chips', 'relew', 'fire orders', 'insheet', 'docked']) soft(k, total[k] ?? 0, 5);
-        for (const k of ['.fv-shipcard__fold', '.fv-shipcard__sidetoggle', '.tt-close', 'img']) soft(`click:${k}`, total[`click:${k}`] ?? 0, 10);
+        //.tt-close 8, was 10: since 2026-12-08 the Target Hex button and the faded steppers change what the seeded clicks land on (9 now)
+        for (const k of ['.fv-shipcard__fold', '.fv-shipcard__sidetoggle', '.tt-close', 'img']) soft(`click:${k}`, total[`click:${k}`] ?? 0, k === '.tt-close' ? 8 : 10);
         for (const k of ['tile', 'sb', 'fire', 'btn', 'clear']) soft(`button ${k}`, sum(new RegExp(`^button:fv-shipcard__${k}$`)) + (total[`click:.fv-shipcard__${k}`] ?? 0), 8);
         for (const k of ['touch', 'context', 'hover', 'move']) soft(`press:${k}`, total[`press:${k}`] ?? 0, 5);
         for (const k of ['below', 'above', 'xclamp', 'neither']) soft(`edge:${k}`, total[`edge:${k}`] ?? 0, 5);
@@ -493,7 +494,11 @@ describe('client/UI/ShipTooltip.js', () => {
             ['stepper actions', /^act\.(OEW|CCEW|DIST|SDEW|BDEW|Detect|Support|JAM|SOEW)/]] as [string, RegExp][]) soft(k, calledLike(re), 3);
         for (const k of ['ballistics.renderTo', 'weaponManager.targetingShipTooltip', 'picker.onCardDocked', 'picker.onCardGone', 'onClose', 'isMineRevealed', 'cond.b', 'info.tB', 'label.tC',
             'ew.assignEW', 'ew.AssignOEW', 'ew.deassignEW', 'webglScene.customEvent', 'weaponManager.targetShip', 'mathlib.isInArc', 'weaponManager.getShipHittingSide', 'shipManager.criticals.getAllCriticals',
-            'shipManager.getStealthToggleForecast', 'CnC.getIniativeProjection', 'fighterMissions.tooltipLine', 'JumpEngine.getAbductionChain', 'gameOptions.get', 'AssetManager.getSmartImagePath']) soft(k, calls[k] ?? 0, 3);
+            'shipManager.getStealthToggleForecast', 'CnC.getIniativeProjection', 'fighterMissions.tooltipLine', 'JumpEngine.getAbductionChain', 'gameOptions.get', 'AssetManager.getSmartImagePath']) {
+            //ew.AssignOEW 1, was 3: most of its calls were + clicks the stub refused for an empty pool; since 2026-12-08 that + is
+            //drawn disabled (stepperCanAct), so only the clicks that act are left. The fade itself is guarded by 'ewr-off' / mutations.
+            soft(k, calls[k] ?? 0, k === 'ew.AssignOEW' ? 1 : 3);
+        }
         const html = steps.map((e) => e[3][0] as string);
         const shown = steps.map((e) => (e[3][0] as string) + JSON.stringify(e[2]));
         for (const chip of ['Detected', 'Undetected', 'Deploying', 'Evasion', 'Pivoting', 'Has rolled', 'Rolling', 'Half-phased', 'Turn delay', 'Skin dancing', 'Jumping', 'Abducted', 'Attached to', 'Being boarded',

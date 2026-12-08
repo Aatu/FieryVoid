@@ -4124,8 +4124,10 @@ return {
 					if (window.gamedata.selectedSlot == null) window.gamedata.selectedSlot = slot.slot;
 					window.$(".leaveslot, .leaveslot-label", slotElement).show();
 				} else window.$(".leaveslot, .leaveslot-label", slotElement).hide();
+				slotElement.toggleClass("lb-slot--own", player.id == window.gamedata.thisplayer); //room for the corner Leave mark
 			} else {
 				window.$(".leaveslot, .leaveslot-label", slotElement).hide();
+				slotElement.removeClass("lb-slot--own");
 
 				slotElement.attr("data-playerid", "");
 				slotElement.removeClass("taken lb-slot--cpu");

@@ -1287,8 +1287,11 @@ export function createSpecialClasses(target: Window) {
 
     class GromeTargetingArray extends target.Weapon {
         declare outputDisplay: string | number;
+        declare escortArray?: boolean; // server JSON: an escort array also helps teammates within 5 hexes (weaponManager.getTargetingArrayBonus)
+        declare static inGame: boolean;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
+            GromeTargetingArray.inGame = true; //gate for weaponManager.getTargetingArrayBonus - see there
         }
 
         override initializationUpdate() {
@@ -1298,6 +1301,10 @@ export function createSpecialClasses(target: Window) {
         }
     }
     legacyPrototype(GromeTargetingArray, ['constructor', 'initializationUpdate']);
+    /* True once any Targeting Array has been built on this page, and never reset (gamedata rebuilds every Ship on
+       each poll, so a registry of instances would go stale; a flag does not). It only GATES the search for one:
+       every hit chance asks it, so a game with no array pays one property read per preview and nothing more. */
+    GromeTargetingArray.inGame = false;
 
     class PulsarMine extends target.Weapon {
         constructor(json: WeaponData, ship: Ship) {
@@ -1308,8 +1315,10 @@ export function createSpecialClasses(target: Window) {
 
     class AegisSensorPod extends target.Weapon {
         declare outputDisplay: string | number;
+        declare static inGame: boolean;
         constructor(json: WeaponData, ship: Ship) {
             super(json, ship);
+            AegisSensorPod.inGame = true; //gate for weaponManager.getAegisPodOEW - see there
         }
 
         override initializationUpdate() {
@@ -1319,6 +1328,8 @@ export function createSpecialClasses(target: Window) {
         }
     }
     legacyPrototype(AegisSensorPod, ['constructor', 'initializationUpdate']);
+    //As GromeTargetingArray.inGame: one property read per preview in a game with no pod.
+    AegisSensorPod.inGame = false;
 
     class Marines extends target.Weapon {
         constructor(json: WeaponData, ship: Ship) {
@@ -2447,6 +2458,12 @@ export function createSpecialClasses(target: Window) {
         	this.data = Object.assign({}, this.data);
         }
 
+        //power.clickPlus caps a boost at maxBoostLevel (4, from the server) only when the system says it has one - without this
+        //the page let a player boost past the cap the server enforces (OrderGuard::powerRights, ORDER_VALIDATION_PLAN.md Stage 4).
+        override hasMaxBoost() {
+        	return true;
+        }
+
         //Boost levels bought this turn - one level is one extra hex OR one extra manoeuvre, spent as
         //the course needs it. Mirrors SensorChargeTransceiver::getChargeBoost.
         getChargeBoost() {
@@ -2949,11 +2966,6 @@ export function createSpecialClasses(target: Window) {
     SensorChargeTransceiver.prototype.chargeRange = 16;
     SensorChargeTransceiver.prototype.chargeManoeuvres = 4;
     SensorChargeTransceiver.prototype.boostPowerPerLevel = 2;
-    //power.clickPlus caps a boost at maxBoostLevel (4, from the server) only when the system says it has one - without this
-    //the page let a player boost past the cap the server enforces (OrderGuard::powerRights, ORDER_VALIDATION_PLAN.md Stage 4).
-    SensorChargeTransceiver.prototype.hasMaxBoost = function () {
-        return true;
-    };
     legacyPrototype(SensorChargeTransceiver, ['constructor', 'chargeRange', 'chargeManoeuvres', 'boostPowerPerLevel', 'hasMaxBoost', 'getChargeBoost', 'getWaypointOrders', 'getCoursePlan', 'getCourseMarkers', 'isLaunchBearingOnArc', 'getLaunchBearings', 'isHexOnFiringArc', 'measureLeg', 'findReceiver', 'getReachableRays', 'getReachableHexes', 'resolveHexTargetChoice', 'doMultipleHexFireOrders', 'isCourseFinished', 'checkFinished', 'checkForWastedShots', 'initializationUpdate']);
 
     //The waypoint token. ⚠️ MIRROR PAIR with SensorChargeTransceiver::WAYPOINT_TOKEN.
