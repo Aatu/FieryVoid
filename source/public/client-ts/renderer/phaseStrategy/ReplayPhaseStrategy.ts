@@ -4,7 +4,7 @@
 // its prototype from PhaseStrategy's while loading, so the loader passes that in; everywhere else the
 // legacy code named PhaseStrategy at call time, so those uses read window.PhaseStrategy. Ported by the
 // checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13).
-import { addCinematicButton, replaySettings, showBallisticMarkers, showCinematicHidden } from '../replaySettings';
+import { addAllTurnsButton, addCinematicButton, replaySettings, showBallisticMarkers, showCinematicHidden } from '../replaySettings';
 import type { EWIconContainer, PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { GameData } from '../../types/gamedata';
 import type { Ship } from '../../model/ship';
@@ -38,6 +38,12 @@ export interface ReplayPhaseStrategy extends PhaseStrategy {
     setSelectShip(ship: Ship | null, payload?: BoardPayload): void; // TYPE-ODDITY: empty body; activate calls it with null
     onTogglePlayPause(payload: KeyPayload): void;
     onToggleSound(payload: KeyPayload): void;
+    /** The "All turns" replay is on: each finished turn goes straight on to the next (chainNext), playing. */
+    chaining: boolean;
+    /** The "All turns" button (addAllTurnsButton): switched off here when the chain ends. */
+    allTurnsButton: { set(on: boolean): void } | null;
+    /** The next turn's replay data, asked for while the turn before it plays (chaining). */
+    prefetched: { turn: number; data: Promise<unknown> } | null;
 }
 
 export interface ReplayPhaseStrategyConstructor {
@@ -68,6 +74,10 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         // goingBack, so we remember the last running direction here: spacebar
         // pause records it, spacebar play replays in it (defaults to forward).
         this.lastDirectionForward = true;
+
+        this.chaining = false;
+        this.allTurnsButton = null;
+        this.prefetched = null;
     } as unknown as ReplayPhaseStrategyConstructor;
 
     ReplayPhaseStrategy.prototype = Object.create(BasePhaseStrategy.prototype);
@@ -233,12 +243,20 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         this.replayUI.setSpeed(this.replaySpeed);
         // the "Simultaneous" box beside the controls (replaySettings.ts): switching it replays the turn in the new mode
         addCinematicButton(() => replayTurnAgain.call(this));
+        // "All turns": the whole game from turn 1, each turn going on to the next
+        this.chaining = false;
+        this.allTurnsButton = addAllTurnsButton((on) => setChaining.call(this, on));
     };
 
     ReplayPhaseStrategy.prototype.render = function (this: ReplayPhaseStrategy, coordinateConverter: CoordinateConverter, scene: Scene, zoom: number) {
         window.PhaseStrategy.prototype.render.call(this, coordinateConverter, scene, zoom);
 
         if (this.animationStrategy && this.animationStrategy.isDone && this.animationStrategy.isDone()) {
+            // "All turns": a turn played to its end goes on to the next (not one paused there, or rewound)
+            if (this.chaining && !this.loading && !this.animationStrategy.isPaused() && !this.animationStrategy.goingBack) {
+                chainNext.call(this);
+                return;
+            }
             activatePause.call(this);
         }
     };
@@ -410,6 +428,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
                 replaySettings.simultaneous ? window.ReplayAnimationStrategy.type.PHASE : window.ReplayAnimationStrategy.type.INFORMATIVE,
                 this.ballisticIconContainer)); //the container: drifting terrain's hexes follow it
             this.replayUI.setTurn(this.replayTurn);
+            if (this.chaining) startChainedTurn.call(this);
         } else {
             if (!this.animationStrategy) {
                 this.changeAnimationStrategy(new window.IdleAnimationStrategy(this.shipIconContainer, this.gamedata.turn));
@@ -662,6 +681,22 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
     function requestReplayGamedata(this: ReplayPhaseStrategy) {
         startLoading.call(this);
 
+        // "All turns": this turn's data asked for while the turn before it played
+        const prefetched = this.prefetched;
+        this.prefetched = null;
+        if (prefetched && prefetched.turn === this.replayTurn) {
+            const turn = this.replayTurn;
+            prefetched.data.then((data) => {
+                if (turn !== this.replayTurn) return; // moved on meanwhile
+                applyReplayData.call(this, data);
+                stopLoading.call(this);
+            }, () => {
+                stopLoading.call(this);
+                if (turn === this.replayTurn) requestReplayGamedata.call(this); // asked again, the usual way
+            });
+            return;
+        }
+
         window.ajaxInterface.ajaxWithRetry({
             type: 'GET',
             url: 'replay.php',
@@ -672,27 +707,87 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
                 time: new Date().getTime()
             },
             success: function (this: ReplayPhaseStrategy, data: Any) {
-                window.gamedata.parseServerData(data);
-                window.gamedata.replay = true;
-                // New section so ballisticIcons render during Replay
-                this.allBallistics = window.weaponManager.getAllFireOrdersForAllShipsForTurn(
-                    window.gamedata.turn,
-                    'ballistic'
-                );
-
-                this.ballisticIconContainer.consumeGamedata(
-                    this.gamedata,
-                    this.shipIconContainer,
-                    this.allBallistics
-                );
-                showBallisticMarkers(this.ballisticIconContainer);
-                showCinematicHidden(this.shipIconContainer, this.ballisticIconContainer); // the jump points' arrows, the area weapons' areas
+                applyReplayData.call(this, data);
             }.bind(this),
             error: window.ajaxInterface.errorAjax,
             complete: function (this: ReplayPhaseStrategy) {
                 stopLoading.call(this);
             }.bind(this)
         });
+    }
+
+    /** A turn's replay data (replay.php) taken in: the board and the ballistics set to it. */
+    function applyReplayData(this: ReplayPhaseStrategy, data: Any) {
+        window.gamedata.parseServerData(data);
+        window.gamedata.replay = true;
+        // New section so ballisticIcons render during Replay
+        this.allBallistics = window.weaponManager.getAllFireOrdersForAllShipsForTurn(
+            window.gamedata.turn,
+            'ballistic'
+        );
+
+        this.ballisticIconContainer.consumeGamedata(
+            this.gamedata,
+            this.shipIconContainer,
+            this.allBallistics
+        );
+        showBallisticMarkers(this.ballisticIconContainer);
+        showCinematicHidden(this.shipIconContainer, this.ballisticIconContainer); // the jump points' arrows, the area weapons' areas
+    }
+
+    /* "ALL TURNS": the replay chained through the whole game. Switched on, it goes to turn 1 and plays;
+       each turn played to its end goes on to the next (render -> chainNext) without pausing, the combat
+       log adding on rather than clearing, and the next turn's data is asked for as soon as a turn starts
+       playing (prefetchNext), so it is there when the turn ends. At the last turn it stops, as a turn does. */
+    function setChaining(this: ReplayPhaseStrategy, on: boolean) {
+        this.chaining = on;
+        this.prefetched = null;
+        if (!on || this.loading) {
+            if (on) this.allTurnsButton?.set(this.chaining = false); // busy loading: try again
+            return;
+        }
+        clearCombatLogs();
+        this.replayTurn = Math.min(1, getInitialReplayTurn.call(this));
+        if (this.replayTurn < 1) {
+            this.allTurnsButton?.set(this.chaining = false); // nothing played yet
+            return;
+        }
+        this.lastDirectionForward = true;
+        activatePause.call(this);
+        requestReplayGamedata.call(this);
+    }
+
+    /** A chained turn is built: it plays, and the next one is asked for. */
+    function startChainedTurn(this: ReplayPhaseStrategy) {
+        this.lastDirectionForward = true;
+        this.animationStrategy.fastSeek(this.replaySpeed, true);
+        syncPlayPause.call(this);
+        prefetchNext.call(this);
+    }
+
+    function prefetchNext(this: ReplayPhaseStrategy) {
+        const turn = this.replayTurn + 1;
+        if (turn > getInitialReplayTurn.call(this) || this.prefetched?.turn === turn) return;
+        const query = new URLSearchParams({ turn: String(turn), gameid: String(this.gamedata.gameid), time: String(Date.now()) });
+        const data = fetch('replay.php?' + query.toString(), { credentials: 'same-origin' }).then((r) => {
+            if (!r.ok) throw new Error('replay.php ' + r.status);
+            return r.json();
+        });
+        data.catch(() => undefined); // a failure is handled where it is used (asked again then)
+        this.prefetched = { turn, data };
+    }
+
+    /** A chained turn has ended: on to the next, or, after the last, the chain is over. */
+    function chainNext(this: ReplayPhaseStrategy) {
+        if (this.replayTurn >= getInitialReplayTurn.call(this)) {
+            this.chaining = false;
+            this.allTurnsButton?.set(false);
+            activatePause.call(this);
+            return;
+        }
+        this.replayTurn++;
+        activatePause.call(this);
+        requestReplayGamedata.call(this);
     }
 
     function requestPlayableGamedata(this: ReplayPhaseStrategy) {
