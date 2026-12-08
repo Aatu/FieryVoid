@@ -275,7 +275,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             time = settle(animateShipDestruction.call(this, time, logAnimation));
         }
         // after the ships' jumps: a vortex closes once those going through it are gone
-        time = settle(animateVortexLifecycle.call(this, time));
+        time = settle(animateVortexLifecycle.call(this, time, logAnimation));
         time += 100;
 
         this.endTime = time;
@@ -1183,7 +1183,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
      * ShipJumpPoint is not an Animation - it has no render() - it just seeds Explosions into the
      * emitterContainer at absolute times, and the container IS in this.animations. So it is
      * constructed and left alone; only the camera pan is pushed. */
-    function animateVortexLifecycle(this: ReplayAnimationStrategy, time: number) {
+    function animateVortexLifecycle(this: ReplayAnimationStrategy, time: number, logAnimation: LogAnimation) {
         this.gamedata.ships.forEach(function (this: ReplayAnimationStrategy, vortex: Ship) {
             //EITHER KIND: an exit forms and collapses exactly like an entrance, off the same
             //spawned/removedTurn pair that restoreVortexState writes for both. A replay with no
@@ -1195,7 +1195,10 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 && vortex.spawned === this.turn + 1;
             let closing = Boolean(vortex.removed) && vortex.removedTurn != null
                 && vortex.removedTurn === this.turn + 1;
-            if (!forming && !closing) return;
+            if (!forming && !closing) {
+                time = animateVortexHeld.call(this, vortex, time, logAnimation);
+                return;
+            }
 
             //A vortex that never formed at all - the holder's damaged drive failed on the turn it
             //was declared - is born and removed on the same turn. Nothing was ever there to see.
@@ -1230,6 +1233,37 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         }, this);
 
         return time;
+    }
+
+    /** The Jump Engine's Maintain declaration (JumpEngine::MAINTAIN_MODE): a ballistic hex order in this mode. */
+    const MAINTAIN_MODE = 7;
+    /** How long the replay stays on a held vortex (ms), after the pan to it: its log line read. */
+    const HELD_MS = 1200;
+
+    /* A vortex standing open this turn whose holder declared Maintain: the camera pans to it and the log says it is held
+       open (the server writes no line for a Maintain). One not held closes instead (removedTurn: the closing above). */
+    function animateVortexHeld(this: ReplayAnimationStrategy, vortex: Ship, time: number, logAnimation: LogAnimation): number {
+        if (window.shipManager.shouldBeHidden(vortex)) return time;
+        if (vortex.spawned !== undefined && vortex.spawned !== -1 && vortex.spawned > this.turn) return time;
+        const holder = vortex.vortexHolderId != null ? this.gamedata.getShip(vortex.vortexHolderId) : null;
+        if (!holder) return time;
+        const engine = window.shipManager.systems.getSystemByName(holder, 'jumpEngine');
+        const maintain = ((engine as { fireOrders?: FireOrder[] } | null)?.fireOrders ?? []).find((order) =>
+            Number(order.turn) === Number(this.turn) && Number(order.firingMode) === MAINTAIN_MODE);
+        if (!maintain) return time;
+        const move = window.shipManager.movement.getLastCommitedMove(vortex);
+        if (!move) return time;
+        const position = window.coordinateConverter.fromHexToGame(new window.hexagon.Offset(move.position));
+        if (!position || isNaN(position.x) || isNaN(position.y)) return time;
+        const pan = new window.CameraPositionAnimation(position, time);
+        this.animations.push(pan);
+        time += pan.getDuration();
+        // a log line in a JumpVortex order's clothes (HYPERSPACE:, its sentence alone: weaponManager.doShortLogText)
+        logAnimation.addLogEntryFire({
+            ...maintain, id: 'maintain-' + maintain.id, type: 'normal', damageclass: 'JumpVortex', targetid: -1,
+            shots: 0, shotshit: 0, intercepted: 0, notes: '', pubnotes: ' holds its jump point open.'
+        } as FireOrder, time);
+        return time + HELD_MS;
     }
 
     /** The vortex a ship jumping out goes into: the one in its last hex, its cone's tip and the hex's centre; null if none. */
