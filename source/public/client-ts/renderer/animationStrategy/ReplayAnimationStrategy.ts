@@ -1267,7 +1267,11 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                     at: window.coordinateConverter.fromHexToGame(new window.hexagon.Offset(move.position)),
                     facing: facingOf(move),
                     carrierFacing: facingOf(carrierMove),
-                    settings: () => shipModelCatalog.launchSettings(carrier.phpclass),
+                    // the cinematic replay: twice as fast (its movement is short; the launches are to be done in it)
+                    settings: () => {
+                        const settings = shipModelCatalog.launchSettings(carrier.phpclass);
+                        return during ? { ...settings, flightMs: settings.flightMs / 2, gapMs: settings.gapMs / 2 } : settings;
+                    },
                     canFly: () => Boolean(shipModelCatalog.settingsFor(flight.phpclass))
                         && Boolean(shipModelCatalog.settingsFor(carrier.phpclass)) && shipModelCatalog.systemPosition(carrier.phpclass, hangarId) !== null,
                     animated: false
