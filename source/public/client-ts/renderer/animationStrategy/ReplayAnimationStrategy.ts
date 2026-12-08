@@ -1477,6 +1477,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         const icon = this.shipIconContainer.getByShip(ship) as unknown as { fighters?: Record<string, { id: unknown; location?: number }>; fighterSprites?: ({ setOpacity(o: number): void } | undefined)[] };
         const found: { id: string; sprite: { setOpacity(o: number): void } }[] = [];
         for (const craft of getSystemArray(ship)) {
+            if (!craft) continue; // the systems list can have holes
             const damage = Object.values(craft.damage ?? {});
             if (!damage.some((entry) => entry.damageclass === 'HyperspaceJump')) continue;
             const taken = damage.filter((entry) => entry.damageclass !== 'HyperspaceJump').reduce((sum, entry) => sum + Math.max(0, entry.damage - entry.armour), 0);
