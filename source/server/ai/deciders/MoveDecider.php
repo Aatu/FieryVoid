@@ -111,6 +111,8 @@ class MoveDecider
             $parts[] = $flights . ' flights: ' . $f['strike'] . ' striking, ' . $f['intercept'] . ' intercepting, ' . $f['escort'] . ' escorting'
                 . ($f['hunt'] > 0 ? ', ' . $f['hunt'] . ' hunting to ram (' . $f['ramming'] . ' into a quarry\'s hex)' : '') . '; ' . $f['jinking'] . ' jinking'
                 . ($f['searched'] > 0 ? '; ' . $f['found'] . ' of ' . $f['searched'] . ' less covered places reached' : '')
+                . ($f['jumpAsked'] > 0 || $f['jumping'] > 0 ? '; ' . $f['jumping'] . ' jumping an enemy flight from astern (' . $f['jumpFound'] . ' of ' . $f['jumpAsked'] . ' approaches reached)' : '')
+                . ($f['threatened'] > 0 ? '; ' . $f['reserving'] . ' of ' . $f['threatened'] . ' flights that enemy flights yet to move could jump kept thrust for ' . $f['kept'] . ' combat pivots' : '')
                 . ($f['forced'] > 0 ? '; ' . $f['forced'] . ' MUST FIRE this turn (no shot for ' . (AIConfig::FLIGHT_MAX_IDLE_TURNS - 1) . ' turns, the side down to its fighters)' : '');
         }
         if (count($parts) > 0 && $hazards->describe() !== '') $parts[] = 'board: ' . $hazards->describe();

@@ -50,6 +50,7 @@ class OffsetCoordinate
         foreach (self::NEIGHBOURS[$this->r & 1] as $neighbor) {
             $neighbours[] = $this->add(new OffsetCoordinate($neighbor));
         }
+        return $neighbours;
     }
 
     public function add(OffsetCoordinate $position): OffsetCoordinate {

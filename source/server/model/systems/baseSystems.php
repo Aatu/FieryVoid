@@ -77,11 +77,11 @@ class Stealth extends ShipSystem implements SpecialAbility{
             	$this->data["Special"] = "Jammer ability if targeted from over 5 hexes away.";
 				$this->data["Special"] .= "<br>Cannot be targeted by ballistic weapons at all from over 5 hexes away.";
 			}else{
-            	$this->data["Special"] = "Ship is invisible to enemies until reveals itself or is detected.";
-				$this->data["Special"] .= "<br>It is revealed immediately if any EW abilities (other than DEW) are used or fires a weapon.";
-				$this->data["Special"] .= "<br>Can also be detected by enemy ships at start of Firing Phase if in range (See FAQ for full rules).";
-				$this->data["Special"] .= "<br>Once detected ship is revealed it will remain this way unless it breaks line of sight with all enemy ships.";								
-				$this->data["Special"] .= "<br>Jammer ability if targeted over 12 hexes away by ships (Fighters - 4 hexes / Bases 24 hexes).";
+            	$this->data["Special"] = "Ship is invisible to enemies until it reveals itself or is detected.";
+				$this->data["Special"] .= "<br>Revealed at once if it fires a weapon or uses any EW other than DEW.";
+				$this->data["Special"] .= "<br>Enemy ships in range may detect it at the start of the Firing Phase (see FAQ).";
+				$this->data["Special"] .= "<br>Once revealed, it stays revealed until it breaks line of sight with every enemy ship.";
+				$this->data["Special"] .= "<br>Jammer: works when targeted from over 12 hexes by ships (fighters 4 hexes, bases 24 hexes).";
 			}	
 	}	
     
@@ -2409,13 +2409,13 @@ class ElintScanner extends Scanner implements SpecialAbility{
 	}else{
 		$this->data["Special"] .= '<br>';
 	}
-        $this->data["Special"] .= "Allows additional Sensor operations (see FAQ for more details):";
-        $this->data["Special"] .= "<br> - SOEW: Friendly ships gain half of ELINT ships' OEW bonus against targets. Requires line of sight to and being within 30 hexes of target and friendly ship at declaration and firing.";		     
-        $this->data["Special"] .= "<br> - SDEW: Boosts target's DEW (by 1 for 2 points allocated). Range 50 hexes at declaration and firing.";		     
-        $this->data["Special"] .= "<br> - Blanket Protection: All friendly units within 20 hexes (incl. fighters) get +1 DEW per 4 points allocated. Cannot combine with other ELINT activities.";		     
-        $this->data["Special"] .= "<br> - Disruption: Reduce enemy ships' OEW / CCEW by 1 per 3 points allocated (split evenly, cannot bring OEW on a target below 0). Range 30 hexes at both declaration and firing.";	
-		$this->data["Special"] .= "<br> - Detect Stealth: Increases stealth detection range of this ship by +2 per point of EW.";
-		$this->data["Special"] .= "<br> - Jamming: Can try to jam remote controlled units e.g. Orieni HKs.";				    
+        $this->data["Special"] .= "ELINT operations (see FAQ):";
+        $this->data["Special"] .= "<br> - SOEW: friendly ships gain half this ship's OEW bonus on a target. Needs line of sight to, and within 30 hexes of, the target and friendly ship at declaration and firing.";
+        $this->data["Special"] .= "<br> - SDEW: +1 DEW to a target per 2 points. Range 50 hexes at declaration and firing.";
+        $this->data["Special"] .= "<br> - Blanket Protection: +1 DEW to all friendly units within 20 hexes (incl. fighters) per 4 points allocated. Cannot combine with other ELINT operations.";
+        $this->data["Special"] .= "<br> - Disruption: -1 enemy OEW / CCEW per 3 points, split evenly (OEW on a target cannot drop below 0). Range 30 hexes at declaration and firing.";
+		$this->data["Special"] .= "<br> - Detect Stealth: +2 stealth detection range per point.";
+		$this->data["Special"] .= "<br> - Jamming: may jam remote-controlled units (e.g. Orieni HKs).";
 	}
 	/*
 	public function markImproved(){	parent::markImproved();   }
@@ -2590,12 +2590,12 @@ class ChameleonSensors extends ElintScanner implements SpecialAbility{
 	}else{
 		$this->data["Special"] .= '<br>';
 	}
-        $this->data["Special"] .= "<br>Chameleon Suite - Provide ELINT operations (see FAQ) and can project the image of a different vessel.";
-		$this->data["Special"] .= "<br>Enemies see the simulacrum - icon, class, notes, defence profile and damage - instead of this ship.";
-        $this->data["Special"] .= "<br>Deception is broken if ship moves, uses EW or weapons that the simulacrum could not do, or if an enemy is within 5 hexes (2 hexes for fighters and shuttles).";        
+        $this->data["Special"] .= "Chameleon Suite: ELINT operations (see FAQ), and projects the image of a different vessel.";
+		$this->data["Special"] .= "<br>Enemies see the simulacrum's icon, class, notes, defence profile and damage instead of this ship.";
+        $this->data["Special"] .= "<br>Deception breaks if the ship moves, uses EW or fires weapons beyond the simulacrum's abilities, or if an enemy comes within 5 hexes (2 hexes for fighters and shuttles).";
 		//$this->data["Special"] .= "<br>The simulacrum is chosen when the ship is purchased. 'None' means no disguise is projected.";
-        $this->data["Special"] .= "<br>Weapon arming status is always masked from enemies.";
-        $this->data["Special"] .= "<br>More info in Centauri section of 'Factions-Tiers'.";
+        $this->data["Special"] .= "<br>Weapon arming status is always hidden from enemies.";
+        $this->data["Special"] .= "<br>More info: Centauri section of 'Factions-Tiers'.";
         $this->addChameleonWeaponBriefing();
         //$this->data["Special"] .= "<br>The deception is broken, permanently and for that enemy team only, if:";
         //$this->data["Special"] .= "<br> - an enemy unit closes to within 5 hexes (2 hexes for fighters and shuttles) with line of sight;";
@@ -5485,22 +5485,22 @@ class Hangar extends ShipSystem{
 			$this->data["Special"]  = "Docking rail for a single LCV.";
 			$this->data["Special"] .= "<br>Launches forward at the carrier's speed; lands a stationary, same-heading LCV.";
 			$this->data["Special"] .= "<br>Each docked LCV: +1 turn cost, +1 turn delay, -10 initiative to the carrier.";
-			$this->data["Special"] .= "<br>Details of Hangar Operations can be found in Fiery Void FAQ.";
+			$this->data["Special"] .= "<br>Hangar Operations: see Fiery Void FAQ.";
 		} else if ($isCatapult) {
 			//Stage 16: a catapult holds ONE superheavy fighter; its extra boxes are
 			//structural HP only (capacity is 1, not box count) and it launches
 			//forward / lands from the rear, ignoring its own damage.
 			$this->data["Special"]  = "Fixed launch rail for a single superheavy fighter.";
 			$this->data["Special"] .= "<br>Launches forward only.";
-			$this->data["Special"] .= "<br>Details of Hangar Operations can be found in Fiery Void FAQ.";
+			$this->data["Special"] .= "<br>Hangar Operations: see Fiery Void FAQ.";
 		} else {
-			$this->data["Special"]  = "System responsible for launching and carrying docked fighter craft.";
+			$this->data["Special"]  = "Carries and launches fighter craft.";
 			if (!empty($this->inadequate)) {
 				//B5W Inadequate Hangars (Unreliable): bays not part of the original design.
 				$this->data["Special"] .= "<br>Inadequate Hangars (Unreliable): each launch rolls 1d6 — a 1 aborts the launch this turn (retry next turn).";
 				$this->data["Special"] .= "<br>Each landing fighter rolls 1d6 — a 1 scores 1d6 damage on it, ignoring armour.";
 			}
-			$this->data["Special"] .= "<br>Details of Hangar Operations can be found in Fiery Void FAQ.";
+			$this->data["Special"] .= "<br>Hangar Operations: see Fiery Void FAQ.";
 			$this->data["Launch Rate"] = $this->output;
 		}
 		//The tooltip comes from the class blueprint, which never runs the load-time
@@ -6194,20 +6194,20 @@ class DockingBay extends Hangar{
             $ships[] = $label . ')';
         }
         $this->data["Type"] = ($this->fleetCheckCategory !== '' ? $this->fleetCheckCategory : 'Fighters') . ' + Ships';
-        $this->data["Special"]  = "Docking bay: carries fighters AND whole ships, sharing one pool of boxes.";
+        $this->data["Special"]  = "Docking bay: carries fighters AND whole ships, from one shared pool of boxes.";
         if (!empty($ships)) $this->data["Special"] .= "<br>Ships: " . implode(', ', $ships) . ".";
-        $this->data["Special"] .= "<br>Only ONE type of craft may launch or be recovered per turn: " . $this->output . " fighters, or the ships per turn listed above (launches and recoveries together).";
-        $this->data["Special"] .= "<br>A docking ship must end its move in this hex on the carrier's heading, with 1 thrust unspent, while the carrier is at speed 0.";
+        $this->data["Special"] .= "<br>Launch/recovery: ONE type of craft per turn - " . $this->output . " fighters, or the ship rate listed above (launches and recoveries combined).";
+        $this->data["Special"] .= "<br>Docking: the ship ends its move in this hex on the carrier's heading with 1 thrust unspent; the carrier must be at speed 0.";
         if (!empty(self::TWO_TURN_SHIP_CLASSES)){
-            $this->data["Special"] .= "<br>" . implode(' / ', self::TWO_TURN_SHIP_CLASSES) . ": docking and launching take TWO turns. The ship rides this vessel's aft for the intervening turn - it cannot steer or fire, and hits on this vessel's aft section are rolled on its own least damaged section instead.";
+            $this->data["Special"] .= "<br>" . implode(' / ', self::TWO_TURN_SHIP_CLASSES) . ": docking and launching take TWO turns. In between the ship rides this vessel's aft - it cannot steer or fire, and hits on this vessel's aft section are rolled on its own least damaged section instead.";
         }
         //Stage 18 (3.16): the RULE, not the running figure. The live "+N shared" total is shown on
         //the carrier's Reactor tooltip instead, because it is computed client-side from what the
         //player has powered down this turn - see the ⚠️⚠️ on $sharesDockedPower.
         if ($this->sharesDockedPower){
-            $this->data["Special"] .= "<br>Docked SHIPS share power with this vessel: their reactor surpluses are summed and every 4 points gives this vessel 1 (rounded down). Manage a docked ship's own power from its ship window during Initial Orders; docked fighters share nothing.";
+            $this->data["Special"] .= "<br>Shared power: docked SHIPS' reactor surpluses are summed, and every 4 points gives this vessel 1 (rounded down). Manage a docked ship's power from its own ship window in Initial Orders; docked fighters share nothing.";
         }
-        $this->data["Special"] .= "<br>Details of Hangar Operations can be found in Fiery Void FAQ.";
+        $this->data["Special"] .= "<br>Hangar Operations: see Fiery Void FAQ.";
     }
 }
 
@@ -11154,34 +11154,34 @@ class JumpEngine extends Weapon{
             if ($this->ancientJump){
                 /* An Ancient special jump drive ($ancientJump). Rules only - this text rides the STATIC
                    blueprint (see setGateSystemDataWindow for why no live numbers belong in here). */
-                $this->data["Special"]  = "<br>Ancient jump drive - forms no jump point. Boost it in Initial Orders (Jump to Hyperspace) and the ship leaves the battle at the END of that turn, and can be fired on until it goes.";
+                $this->data["Special"]  = "<br>Ancient jump drive - forms no jump point. Boost it in Initial Orders (Jump to Hyperspace) to leave the battle at the END of that turn; it can be fired on until then.";
+                $this->data["Special"] .= "<br>SHOULD NOT be shut down for power (unless damaged >50% or if Desperate rules apply).";
                 if ($this->walkerJump){
-                    $this->data["Special"] .= "<br>Walker jump drive: the ship MAY fire normally on the turn it jumps, and the drive has NO chance of failure however damaged.";
+                    $this->data["Special"] .= "<br>Walker jump drive: may fire normally on the turn it jumps, and has NO chance of failure however damaged.";
                     //WALKERS §3.18 (Stage 20). Rules only - this rides the static blueprint.
                     if ($this->extraDimensional){
-                        $this->data["Special"] .= "<br>Extra-Dimensional Jump Drive: Can attempt to abduct ships into Hyperspace by targeting them durign Initial Orders, see Walkers in Factions-Tiers for more info.";
+                        $this->data["Special"] .= "<br>Extra-Dimensional Jump Drive: can try to abduct ships into hyperspace by targeting them in Initial Orders (see Walkers in Factions-Tiers).";
                         //$this->data["Special"] .= "<br>A turn counts only if the target ENDS ITS MOVEMENT in an Energy Draining Field connected to this ship's own, and this ship's OEW on it is HIGHER than its DEW (including defensive ELINT support).";
                         //$this->data["Special"] .= "<br>Turns must be consecutive. Cost: ramming factor / 50 power-turns (/ 10 against advanced armour), rounded up, adding anything ATTACHED to it (never what it carries inside); fixed on the first turn. Other Walker drives may add power once it has begun. The target is removed to hyperspace when the total is reached. No line of sight is needed.";
                         //$this->data["Special"] .= "<br>If damaged, the drive rolls for detonation (half the % of boxes lost) on EVERY turn it is abducting. Deactivating or losing the drive cancels the abduction.";
                     }elseif (!$this->isFlightMounted()){
-                        $this->data["Special"] .= "<br>Abduction support:</b> select it in Initial Orders and click a unit already being abducted to add half a power-turn for double power. It cannot begin an abduction.";
+                        $this->data["Special"] .= "<br>Abduction support: select it in Initial Orders and click a unit already being abducted to add half a power-turn for double power. Cannot begin an abduction.";
                     }
                 }else{
-                    $this->data["Special"] .= "<br>The ship may NOT fire on the turn it jumps - no interception either.";
-                    $this->data["Special"] .= "<br>If the drive is damaged, the ship has HALF the usual chance of being destroyed as it jumps (the % of drive boxes lost, halved).";
+                    $this->data["Special"] .= "<br>Cannot fire on the turn it jumps - no interception either.";
+                    $this->data["Special"] .= "<br>If damaged, HALF the usual chance of being destroyed as it jumps (the % of drive boxes lost, halved).";
                 }
-                $this->data["Special"] .= "<br>Cannot be affected by a Vortex Disruptor.";
+                $this->data["Special"] .= "<br>Immune to Vortex Disruptors.";
                 $this->data["Special"] .= $this->getAdvancedChargingText();
                 $this->data["Special"] .= "<br>WARNING - Jumping to hyperspace REMOVES ship from rest of the battle.";
-                $this->data["Special"] .= "<br>SHOULD NOT be shut down for power (unless damaged >50% or if Desperate rules apply).";
                 ShipSystem::setSystemDataWindow($turn);
                 return;
             }
             $this->data["Special"]  = "<br>Boost in Initial Orders to jump to hyperspace at end of turn.";
+            $this->data["Special"] .= "<br>SHOULD NOT be shut down for power (unless damaged >50% or if Desperate rules apply).";
             $this->data["Special"] .= $this->getAdvancedChargingText();
             $this->data["Special"] .= "<br>WARNING - Jumping to hyperspace REMOVES ship from rest of the battle.";
-            $this->data["Special"] .= "<br>If Jump Engine is damaged, ship has a % chance of being destroyed opening jump point.";
-            $this->data["Special"] .= "<br>SHOULD NOT be shut down for power (unless damaged >50% or if Desperate rules apply).";
+            $this->data["Special"] .= "<br>If damaged, the ship has a % chance of being destroyed as it opens the jump point.";
             ShipSystem::setSystemDataWindow($turn);
             return;
         }
@@ -11203,9 +11203,9 @@ class JumpEngine extends Weapon{
            thing, in the order a player meets it. */
         $recharge = max(1, (int)$this->delay);
 
-        $this->data["Special"]  = "<br>Select this system in Initial Orders and target a hex within " . $this->range . " hexes.";
-        $this->data["Special"] .= "Set vortex FACING and then confirm. Jump point forms at the end of that turn and can be entered from the NEXT turn.";
-        $this->data["Special"] .= "<br>A damaged Jump Engine may fail: at the end of every turn it opens or maintains a jump point.";
+        $this->data["Special"]  = "<br>Select in Initial Orders, target a hex within " . $this->range . " hexes, set the vortex FACING and confirm.";
+        $this->data["Special"] .= "<br>The jump point forms at the end of that turn and can be entered from the NEXT turn.";
+        $this->data["Special"] .= "<br>A damaged Jump Engine may fail at the end of every turn it opens or maintains a jump point.";
         /* ⭐⭐ STAGE H3 - THE VORLON UPKEEP, STATED WHERE THE PLAYER MEETS IT. Two rules of this
            tooltip's text are simply untrue for a capacitor-fed drive - the four-turn cap and the
            all-systems-dark requirement - so the sentence replaces them rather than being appended to
@@ -11213,13 +11213,13 @@ class JumpEngine extends Weapon{
            reads, so the tooltip cannot promise a rule the server will not apply. */
         if ($this->chargesVortexUpkeep()){
             $cost = $this->getVortexUpkeepCost();
-            $this->data["Special"] .= "<br>POWER: this drive draws " . $cost . " power from the Power Capacitor ONLY on a turn it is used.";
-            $this->data["Special"] .= "<br>UPKEEP: The ship does NOT have to shut its systems down to hold the jump point open, and jump point turn";
+            $this->data["Special"] .= "<br>POWER: draws " . $cost . " power from the Power Capacitor ONLY on a turn it is used.";
+            $this->data["Special"] .= "<br>UPKEEP: systems need not be shut down to hold the jump point open, and it has no turn limit.";
         }
         //Stage H3 follow-up (user request 2026-09-18): JumpEngine.continueVortexMaintain re-declares it each turn.
-        $this->data["Special"] .= "<br>Maintain carries over to following turns until you turn it OFF.";
+        $this->data["Special"] .= "<br>Maintain: carries over to following turns until you turn it OFF.";
         $this->data["Special"] .= $this->getAdvancedChargingText();
-        $this->data["Special"] .= "<br>See FAQ for full rules for Jump Drives.";
+        $this->data["Special"] .= "<br>See FAQ for full Jump Drive rules.";
         $this->data["Special"] .= "<br>SHOULD NOT be shut down for power (unless damaged >50% or if Desperate rules apply).";
         /* Jump Accelerator (SHIP_ENHANCEMENTS_PLAN.md §2.3.5). Range and power are already the enhanced
            figures above and in the rows below; this states the two rules that show nowhere else.
@@ -11286,11 +11286,11 @@ class JumpEngine extends Weapon{
         $recharge = max(1, (int)$this->delay);
         $maxHold  = self::MAX_VORTEX_TURNS;
 
-		$this->data["Special"]  = "<br>Gate can be signalled to open by any unit within " . $this->range . " hexes";
-        $this->data["Special"] .= "<br>Set how many turns to hold the jump point open - 1 to " . $maxHold . ". It cannot be changed afterwards and the jump point forms at the end of that turn and can be entered from the NEXT turn.";
+		$this->data["Special"]  = "<br>Any unit within " . $this->range . " hexes can signal the gate to open.";
+        $this->data["Special"] .= "<br>Choose how many turns to hold the jump point open (1 to " . $maxHold . "); this cannot be changed later. It forms at the end of the turn and can be entered from the NEXT turn.";
         $this->data["Special"] .= "<br>The vortex always takes the gate's OWN facing.";
-        $this->data["Special"] .= "<br>The gate's condition is its REACTOR. Every 3 points of damage on it adds a turn to the recharge, every 15 points costs a turn off the longest hold.";
-        $this->data["Special"] .= "<br>A Jump Engine may fail: at the end of a turn the gate opens a jump point, the gate is destroyed on a d100 roll at or under the percentage of Jump Engine boxes lost";
+        $this->data["Special"] .= "<br>Damage: the gate's REACTOR is its condition. Every 3 damage adds a turn to the recharge; every 15 takes a turn off the longest hold.";
+        $this->data["Special"] .= "<br>Failure: at the end of a turn it opens a jump point, the gate is destroyed on a d100 roll at or under the % of Jump Engine boxes lost.";
 
         /* ShipSystem, not parent - same reason as the ship branch: Weapon's block is a gun's
            Damage / Fire control / Priority rows, all meaningless here.
@@ -12068,11 +12068,11 @@ class KirishiacOrbital extends ShipSystem{
 		}else{
 			$this->data["Status"] = ($this->active == $this->activeEffective) ? "Deployed" : "Docking";
 		}
-		$this->data["Special"] = "Weapon platform that can be deployed or docked to the hull.";
-		$this->data["Special"] .= "<br>Dock/Deploy is ordered in the Firing Phase and takes effect next turn.";
-		$this->data["Special"] .= "<br>DEPLOYED: May be called shot using Fighter FC and has profile " . $this->targetProfile . "; Hits roll on Orbital chart (1-6 weapon, 7-20 orbital). Weapon overkill passes to the orbital; orbital overkill is lost. Its weapon cannot be deactivated.";
-		$this->data["Special"] .= "<br>DOCKED: Orbital hits strike Structure instead; reinforces section Structure health; its weapon is stowed (cannot fire, may be deactivated). Self Repair may service orbital and weapon while docked.";
-		$this->data["Special"] .= "<br>After 5 complete docked turns, orbital and weapon fully regenerate - unless the structure block has been destroyed.";
+		$this->data["Special"] = "Weapon platform that can dock to or deploy from the hull.";
+		$this->data["Special"] .= "<br>Dock/Deploy: ordered in the Firing Phase, takes effect next turn.";
+		$this->data["Special"] .= "<br>DEPLOYED: called shots use Fighter FC; profile " . $this->targetProfile . ". Hits roll on the Orbital chart (1-6 weapon, 7-20 orbital). Weapon overkill passes to the orbital; orbital overkill is lost. Weapon cannot be deactivated.";
+		$this->data["Special"] .= "<br>DOCKED: orbital hits strike Structure instead, and the orbital reinforces section Structure. Weapon is stowed (cannot fire, may be deactivated). Self Repair may service orbital and weapon.";
+		$this->data["Special"] .= "<br>Regeneration: after 5 complete docked turns, orbital and weapon fully regenerate - unless the structure block is destroyed.";
 		//$this->data["Special"] .= "<br>Deploying is refused while the Structure block depends on the orbital's merged boxes (undocking would reduce it to 0).";
 		$this->addRefitDataLine();
 	}
@@ -12151,10 +12151,10 @@ class KirishiacOrbitalLight extends KirishiacOrbital{
 		}else{
 			$this->data["Status"] = ($this->active == $this->activeEffective) ? "Deployed" : "Docking";
 		}
-		$this->data["Special"] = "Weapon platform that can be deployed or docked to the hull.";
-		$this->data["Special"] .= "<br>Dock/Deploy is ordered in the Firing Phase and takes effect next turn.";
-		$this->data["Special"] .= "<br>DEPLOYED: May be called shot using Fighter FC and has profile " . $this->targetProfile . "; Hits roll on Orbital chart (1-6 weapon, 7-20 orbital). Weapon overkill passes to the orbital; orbital overkill is lost. Its weapon cannot be deactivated.";
-		$this->data["Special"] .= "<br>DOCKED: Orbital hits strike Structure instead; reinforces section Structure health; its weapon is stowed (cannot fire, may be deactivated). Self Repair may service orbital and weapon while docked.";
+		$this->data["Special"] = "Weapon platform that can dock to or deploy from the hull.";
+		$this->data["Special"] .= "<br>Dock/Deploy: ordered in the Firing Phase, takes effect next turn.";
+		$this->data["Special"] .= "<br>DEPLOYED: called shots use Fighter FC; profile " . $this->targetProfile . ". Hits roll on the Orbital chart (1-6 weapon, 7-20 orbital). Weapon overkill passes to the orbital; orbital overkill is lost. Weapon cannot be deactivated.";
+		$this->data["Special"] .= "<br>DOCKED: orbital hits strike Structure instead, and the orbital reinforces section Structure. Weapon is stowed (cannot fire, may be deactivated). Self Repair may service orbital and weapon.";
 		$this->addRefitDataLine();
 	}
 
@@ -12264,12 +12264,12 @@ class KirishiacHeavyOrbital extends KirishiacOrbital{
 	public function setSystemDataWindow($turn){
 		parent::setSystemDataWindow($turn); //Status line etc.
 		//replace the standard orbital rules text with the Heavy variant
-		$this->data["Special"] = "Heavy weapon platform which is deployed or docked to hull.";
-		$this->data["Special"] .= "<br>Dock/Deploy is ordered in the Firing Phase and takes effect next turn.";
-		$this->data["Special"] .= "<br>DEPLOYED: May be Called Shot using Medium ship FC and " . $this->targetProfile . " profile; Hit rolls on Orbital chart (weapon / self repair / orbital). Weapon cannot be deactivated.";
-		$this->data["Special"] .= "<br>DOCKED: Cannot be targeted; its health reinforces its section Structure. Hits on the orbital still roll the Orbital chart.  Weapon remains operational with a reduced arc, and may be deactivated.";
-		$this->data["Special"] .= "<br>Too large to regenerate. Carries its own Self Repair system restricted to the orbital's systems - DOUBLED while docked. Ship's Self Repair may service the orbital as usual in docked state.";
-		$this->data["Special"] .= "<br>Deploying is refused while the Structure block depends on the orbital's merged boxes (undocking would reduce it to 0).";
+		$this->data["Special"] = "Heavy weapon platform that can dock to or deploy from the hull.";
+		$this->data["Special"] .= "<br>Dock/Deploy: ordered in the Firing Phase, takes effect next turn.";
+		$this->data["Special"] .= "<br>DEPLOYED: called shots use Medium ship FC; profile " . $this->targetProfile . ". Hits roll on the Orbital chart (weapon / self repair / orbital). Weapon cannot be deactivated.";
+		$this->data["Special"] .= "<br>DOCKED: cannot be targeted; reinforces section Structure. Hits on the orbital still roll the Orbital chart. Weapon still fires, with a reduced arc, and may be deactivated.";
+		$this->data["Special"] .= "<br>Too large to regenerate. Its own Self Repair works only on the orbital's systems, DOUBLED while docked; the ship's Self Repair may also service it while docked.";
+		$this->data["Special"] .= "<br>Cannot deploy while the Structure block depends on the orbital's merged boxes (undocking would reduce it to 0).";
 	}
 }
 
@@ -12459,12 +12459,12 @@ class KirishiacElintModule extends ShipSystem implements SpecialAbility{
 
 	public function setSystemDataWindow($turn){
 		parent::setSystemDataWindow($turn);
-		$this->data["Special"] = "Provides ELINT abilities, but only toward units inside this module's arc.";
-		$this->data["Special"] .= "<br>Its points are a pool of their own and pay for ELINT function (SOEW, SDEW, BDEW, DIST, Detect Stealth, Jamming) toward units in arc.";
-		$this->data["Special"] .= "<br>Modules add up only where their arcs overlap. Module points spent on a unit that is outside every live module's arc at the end of Movement are lost.";
+		$this->data["Special"] = "ELINT abilities toward units inside this module's arc only.";
+		$this->data["Special"] .= "<br>Its points are a separate pool for ELINT functions (SOEW, SDEW, BDEW, DIST, Detect Stealth, Jamming) toward units in arc.";
+		$this->data["Special"] .= "<br>Modules add up only where arcs overlap. Points spent on a unit outside every live module's arc at the end of Movement are lost.";
 		$this->data["Special"] .= "<br>Works docked or deployed; may be powered down only while docked.";
 		if ($this->linkedOrbital !== null){
-			$this->data["Special"] .= "<br>Mounted on " . $this->linkedOrbital->displayName . ": cannot be targeted by called shots; overkill passes to the Orbital while deployed. Lost with the Orbital, and regenerates with it.";
+			$this->data["Special"] .= "<br>Mounted on " . $this->linkedOrbital->displayName . ": cannot be called shot; overkill passes to the Orbital while deployed. Lost and regenerated with the Orbital.";
 		}
 	}
 
@@ -12799,10 +12799,10 @@ class HkControlNode extends ShipSystem{
 		
      public function setSystemDataWindow($turn){
 	parent::setSystemDataWindow($turn);     
-	$this->data["Special"] = "Controls up to 6 Hunter-Killer craft per point of output.";	     
-	$this->data["Special"] .= "<br>If there are not enough nodes to control all deployed Hunter-Killers,<br>their Initiative will be reduced by up to " . HkControlNode::$fullIniPenalty . " due to (semi-)autonomous operation.";	     	     
-	$this->data["Special"] .= "<br>On turns 1 and 2, there will be additional Ini penalty on top of that, as HKs orient themselves.";	  	     
-	$this->data["Special"] .= "<br>Any Initiative changes are effective on NEXT TURN.";
+	$this->data["Special"] = "Controls up to 6 Hunter-Killers per point of output.";
+	$this->data["Special"] .= "<br>Without enough nodes for all deployed HKs, they lose up to " . HkControlNode::$fullIniPenalty . " Initiative from (semi-)autonomous operation.";
+	$this->data["Special"] .= "<br>Turns 1 and 2: an extra Initiative penalty while HKs orient themselves.";
+	$this->data["Special"] .= "<br>Initiative changes take effect NEXT TURN.";
     }	    
 		    
 } //endof class HkControlNode
@@ -13067,9 +13067,9 @@ class HkControlNodeOrieni extends ShipSystem{
 		parent::setSystemDataWindow($turn);
 		//override the base (proportional-penalty) text with the Orieni Uncontrolled behaviour
 		$this->data["Special"] = "Controls one Hunter-Killer flight per point of output.";
-		$this->data["Special"] .= "<br>If there are not enough Control Nodes to command all deployed Hunter-Killer flights,<br>the excess flights become UNCONTROLLED (-15 Initiative) on the following turn.";
-		$this->data["Special"] .= "<br>A flight already made Uncontrolled (e.g. by ELINT Jamming) does not require a Control Node while uncontrolled.";
-		$this->data["Special"] .= "<br>Any Initiative changes are effective on NEXT TURN.";
+		$this->data["Special"] .= "<br>Flights beyond the nodes' capacity become UNCONTROLLED (-15 Initiative) on the following turn.";
+		$this->data["Special"] .= "<br>A flight already Uncontrolled (e.g. by ELINT Jamming) needs no node while uncontrolled.";
+		$this->data["Special"] .= "<br>Initiative changes take effect NEXT TURN.";
 	}
 
 	public static function getIniMod($playerID,$gamedata, $ship){
@@ -13859,35 +13859,33 @@ class HyachSpecialists extends ShipSystem implements SpecialAbility{
 			$this->data["Specialists Used This Turn"] = implode(', ', $used);
 		}
 	if 	($turn == 1 && TacGamedata::$currentPhase == -1){	//Show all Specialist info on Turn 1 Initial Orders.
-	        $this->data["Special"] = "Technical system for Specialist management.";
-	        $this->data["Special"] .= "<br>On the Turn this ship deploys, select which Specialists this ship will have available.";        	   
-	        $this->data["Special"] .= "<br>Activate Specialist(s) by clicking their '+' button during Initial Orders."; 
-	        $this->data["Special"] .= "<br>Each Specialist can be used once, with these effects on the turn they are used:";
-			$this->data["Special"] .= "<br>  - Computer: in the Firing phase, +1 BFCP and every BFCP may be reallocated."; 
-			$this->data["Special"] .= "<br>  - Defence: Profiles lowered by 10%, all intercept ratings +10%."; 
-			$this->data["Special"] .= "<br>  - Engine: +25% Thrust."; 
-			$this->data["Special"] .= "<br>  - Maneuvering: +10% thrust, Turn Cost one level lower, halves Turn Delay.";
-			$this->data["Special"] .= "<br>  - Sensor: +1 EW, remove a Scanner critical.";
-			$this->data["Special"] .= "<br>  - Power: +8 to 12 power, remove a Reactor critical.";
-			$this->data["Special"] .= "<br>  - Repair: Remove two critical effects.";						 			
-			$this->data["Special"] .= "<br>  - Targeting: All weapons +3% to hit.";
-			$this->data["Special"] .= "<br>  - Thruster: No thruster limits and Engine Efficiency improved.";
-			$this->data["Special"] .= "<br>  - Weapon: All weapons +3 damage this turn.";								 
+	        $this->data["Special"] = "Manages this ship's Specialists.";
+	        $this->data["Special"] .= "<br>On the turn this ship deploys, choose which Specialists it carries.";
+	        $this->data["Special"] .= "<br>Activate with a Specialist's '+' button in Initial Orders. Each is used once, for that turn:";
+			$this->data["Special"] .= "<br> - Computer: +1 BFCP in the Firing phase, and every BFCP may be reallocated.";
+			$this->data["Special"] .= "<br> - Defence: profiles -10%, all intercept ratings +10%.";
+			$this->data["Special"] .= "<br> - Engine: +25% thrust.";
+			$this->data["Special"] .= "<br> - Maneuvering: +10% thrust, Turn Cost one level lower, Turn Delay halved.";
+			$this->data["Special"] .= "<br> - Sensor: +1 EW, removes a Scanner critical.";
+			$this->data["Special"] .= "<br> - Power: +8 to 12 power, removes a Reactor critical.";
+			$this->data["Special"] .= "<br> - Repair: removes two critical effects.";
+			$this->data["Special"] .= "<br> - Targeting: all weapons +3% to hit.";
+			$this->data["Special"] .= "<br> - Thruster: no thruster limits, and Engine Efficiency improved.";
+			$this->data["Special"] .= "<br> - Weapon: all weapons +3 damage.";
 	    }else{ //After Deployment on Turn 1, reduce data so that it just shows relevant info on Specialists selected.
-	        $this->data["Special"] = "Technical system used for Specialist management.";       	   
-	        $this->data["Special"] .= "<br>Activate Specialist(s) by clicking their '+' button during Initial Orders."; 
-	        $this->data["Special"] .= "<br>Each Specialists can be used once, with these effects on the turn they are used:";
+	        $this->data["Special"] = "Manages this ship's Specialists.";
+	        $this->data["Special"] .= "<br>Activate with a Specialist's '+' button in Initial Orders. Each is used once, for that turn:";
 				foreach($this->allocatedSpec as $specialistType => $specValue) {
-					if ($specialistType == 'Computer') $this->data["Special"] .= '<br>  -  '.$specialistType . ': in the Firing phase, +1 BFCP and every BFCP may be reallocated.';
-					if ($specialistType == 'Defence') $this->data["Special"] .= '<br>  -  '.$specialistType . ': Profiles lowered by 10%, intercept ratings +10%.';
-					if ($specialistType == 'Engine') $this->data["Special"] .= '<br>  -  '.$specialistType . ': +25% Thrust.';
-					if ($specialistType == 'Maneuvering') $this->data["Special"] .= '<br>  -  '.$specialistType . ': +10% thrust, Turn Cost one level lower, halves Turn Delay.';
-					if ($specialistType == 'Repair') $this->data["Special"] .= '<br>  -  '.$specialistType . ' :Remove two critical effects.';
-					if ($specialistType == 'Sensor') $this->data["Special"] .= '<br>  -  '.$specialistType . ' :+1 EW, removes Scanner critical.';
-					if ($specialistType == 'Power') $this->data["Special"] .= '<br>  -  '.$specialistType . ' :+8 to 12 power, removes Reactor critical.';
-					if ($specialistType == 'Targeting') $this->data["Special"] .= '<br>  -  '.$specialistType . ': All weapons +3% to hit.';
-					if ($specialistType == 'Thruster') $this->data["Special"] .= '<br>  -  '.$specialistType . ': No thruster limits and engine efficiency improved.';
-					if ($specialistType == 'Weapon') $this->data["Special"] .= '<br>  -  '.$specialistType . ': All weapons +3 damage this turn.';						
+					if ($specialistType == 'Computer') $this->data["Special"] .= '<br> - '.$specialistType . ': +1 BFCP in the Firing phase, and every BFCP may be reallocated.';
+					if ($specialistType == 'Defence') $this->data["Special"] .= '<br> - '.$specialistType . ': profiles -10%, all intercept ratings +10%.';
+					if ($specialistType == 'Engine') $this->data["Special"] .= '<br> - '.$specialistType . ': +25% thrust.';
+					if ($specialistType == 'Maneuvering') $this->data["Special"] .= '<br> - '.$specialistType . ': +10% thrust, Turn Cost one level lower, Turn Delay halved.';
+					if ($specialistType == 'Repair') $this->data["Special"] .= '<br> - '.$specialistType . ': removes two critical effects.';
+					if ($specialistType == 'Sensor') $this->data["Special"] .= '<br> - '.$specialistType . ': +1 EW, removes a Scanner critical.';
+					if ($specialistType == 'Power') $this->data["Special"] .= '<br> - '.$specialistType . ': +8 to 12 power, removes a Reactor critical.';
+					if ($specialistType == 'Targeting') $this->data["Special"] .= '<br> - '.$specialistType . ': all weapons +3% to hit.';
+					if ($specialistType == 'Thruster') $this->data["Special"] .= '<br> - '.$specialistType . ': no thruster limits, and Engine Efficiency improved.';
+					if ($specialistType == 'Weapon') $this->data["Special"] .= '<br> - '.$specialistType . ': all weapons +3 damage.';
 				}        
 		}         	 	
     }
@@ -14286,11 +14284,10 @@ class AdaptiveArmorController extends ShipSystem{
 			//$this->data[' - '.$dmgType] =  $AAallocated . '/' . $AAavailable;
 			$this->data[' - '.$dmgType] =  $AAallocated;
 		}
-        $this->data["Special"] = "This system is responsible for Adaptive Armor settings management.";	   
-        $this->data["Special"] .= "<br>You may assign AA points in Initial Orders phase.";
-        $this->data["Special"] .= "<br>Pre-assigned AA points may only be used on the turn this ship deploys.";
-        $this->data["Special"] .= "<br>AA points set in previous turns cannot be unassigned.";
-        $this->data["Special"] .= "<br>AA points are unlocked individually down to superheavy fighters - lighter craft unlock AA points as whole flights. Assignment is always individual.";
+        $this->data["Special"] = "Manages Adaptive Armor (AA) settings.";
+        $this->data["Special"] .= "<br>Assign AA points in Initial Orders; points set on earlier turns cannot be unassigned.";
+        $this->data["Special"] .= "<br>Pre-assigned AA points can only be used on the turn this ship deploys.";
+        $this->data["Special"] .= "<br>AA points unlock per craft down to superheavy fighters; lighter craft unlock them per flight. Assignment is always per craft.";
     }
 	
 	/*always redefine $this->data for AA controller! A lot of variable information goes there...*/
@@ -14822,24 +14819,20 @@ class SelfRepair extends ShipSystem{
 		//some effects should originally work for current turn, but it won't work with FV handling of ballistics. Moving everything to next turn.
 		//it's Ion (not EM) weapon with no special remarks regarding advanced races and system - so works normally on AdvArmor/Ancients etc
 		$this->data["Repair points (used/max)"] = $this->usedRepairPoints . "/" . $this->getCurrentMaxRepairPoints(); //max shrinks with damage to this SR
-		$this->data["Special"] = "At end of turn phase automatically repairs damage to vessel. Cannot repair destroyed structure blocks or Self Repair systems.";
-		$this->data["Special"] .= "<br>Player may set repair priorities using the 'Manage Repair Queue' menu during Initial Orders.";		
-		$this->data["Special"] .= "<br>Default Priority: Fix criticals, revive destroyed systems, finally heal damaged systems.";
+		$this->data["Special"] = "Repairs damage automatically at end of turn. Cannot repair destroyed structure blocks or Self Repair systems.";
+		$this->data["Special"] .= "<br>Set priorities with 'Manage Repair Queue' in Initial Orders.";
+		$this->data["Special"] .= "<br>Default priority: criticals, then destroyed systems, then damaged systems.";
 //		$this->data["Special"] .= "<br>Core (and other particularly important) systems are repaired first, then weapons, then other systems.";
-		$this->data["Special"] .= "<br>Will not fix criticals and damage caused in current turn.";
+		$this->data["Special"] .= "<br>Does not fix criticals or damage from the current turn.";
 		if ($this->linkedOrbital !== null){ //mounted on a Kirishiac Heavy Orbital
-			$this->data["Special"] .= "<br>Mounted on " . $this->linkedOrbital->displayName . ": only repairs systems on the orbital itself.";
-			$this->data["Special"] .= "<br>While the orbital is docked output is DOUBLED.";
+			$this->data["Special"] .= "<br>Mounted on " . $this->linkedOrbital->displayName . ": repairs only the orbital's own systems, at DOUBLE output while it is docked.";
 		}
 		/*Stage 17. The "cannot repair Self Repair systems" line above is contradicted for docked
 		units, so the exception is spelled out immediately under it rather than left to be found.*/
 		if ($this->servicesDockedUnits){
-			$this->data["Special"] .= "<br>Also repairs SHIPS docked in this vessel's docking bays: their Structure,";
-			$this->data["Special"] .= " C&amp;C, Self Repair and critical effects - Self Repair included, which is the one";
-			$this->data["Special"] .= " case the rule above does not cover.";
-			$this->data["Special"] .= "<br>Docked units are repaired out of THIS system's points and share ONE repair";
-			$this->data["Special"] .= " queue with this vessel's own systems - set the priorities however you like.";
-			$this->data["Special"] .= "<br>A docked ship's own Self Repair keeps working on its own hull as well.";
+			$this->data["Special"] .= "<br>Docked ships: also repairs SHIPS in this vessel's docking bays - Structure, C&amp;C, criticals and Self Repair (the exception to the rule above).";
+			$this->data["Special"] .= "<br>Docked ships use THIS system's points and share one repair queue with this vessel's systems.";
+			$this->data["Special"] .= "<br>A docked ship's own Self Repair keeps working on its own hull.";
 		}
 	}
 
@@ -16493,9 +16486,9 @@ class PlasmaBattery extends ShipSystem{
         $this->powerCurr =$this->output;
         parent::setSystemDataWindow($turn); 
         $this->data["Power stored/max"] =  $this->powerCurr . '/' . $this->getMaxCapacity();
-		$this->data["Special"] = "This system is only responsible for STORING extra power.  It does not GENERATE new power each turn.";
-        $this->data["Special"] .= "<br>Power stored is shown for in Reactor output during Initial Orders. Surplus AFTER Initial phase is moved back into Batteries and may therefore show as a negative value in Reactor during Move/Fire phases.";
-        $this->data["Special"] .= "<br>Stored power is necessary to use offensive mode of Plasma Web in Firing Phase.";
+		$this->data["Special"] = "Only STORES extra power - it does not GENERATE power each turn.";
+        $this->data["Special"] .= "<br>Stored power shows in Reactor output during Initial Orders. Surplus left after Initial Orders returns to the Batteries, so the Reactor may show a negative value in Movement/Firing.";
+        $this->data["Special"] .= "<br>Plasma Web's offensive mode needs stored power.";
     }
 	
 	//draw power, return information if the action was successful
@@ -16580,12 +16573,12 @@ class ThirdspaceShieldGenerator extends ShipSystem{
 		
     public function setSystemDataWindow($turn){
         parent::setSystemDataWindow($turn);
-		$this->data["Special"] = "Regenerates " . $this->getRegenforNotes($turn) . " health split equally amongst all Thirdspace Shields at the end of each turn.";
-		$this->data["Special"] .= "<br>Shields will not regenerate above their Base Rating, instead any excess will be allocate to another shield where possible.";
-		$this->data["Special"] .= "<br>Current Shield Power CANNOT be regenerated above Maximum Shield Power.";		       
-        $this->data["Special"] .= "<br>Regeneration can be boosted " . $this->maxBoostLevel  . " times at " . $this->boostEfficiency ." power for " . $this->boostEfficiency ." extra output.";  
-        $this->data["Special"] .= "<br>During Initial Orders this system can also be used to transfer shield power from one shield arc to another e.g. front to aft etc.";	   
-        $this->data["Special"] .= "<br>You cannot commit your Intial Orders if there is an excess or deficit of shield energy in this system.";       
+		$this->data["Special"] = "Regenerates " . $this->getRegenforNotes($turn) . " health at the end of each turn, split equally among all Thirdspace Shields.";
+		$this->data["Special"] .= "<br>A shield never regenerates above its Base Rating; excess goes to another shield where possible.";
+		$this->data["Special"] .= "<br>Current Shield Power cannot regenerate above Maximum Shield Power.";
+        $this->data["Special"] .= "<br>Boost: up to " . $this->maxBoostLevel . " times, " . $this->boostEfficiency . " power for " . $this->boostEfficiency . " extra output.";
+        $this->data["Special"] .= "<br>Initial Orders: may move shield power between arcs (e.g. front to aft).";
+        $this->data["Special"] .= "<br>Initial Orders cannot be committed with an excess or deficit of shield energy.";
  		$this->outputDisplay = $this->storedCapacity;
  		$this->data["Current Output "] = $this->getOutput();
  		$this->data["Boosted by "] = $this->getBoostLevel($turn) * $this->shieldCount; 		
@@ -16738,11 +16731,11 @@ class ThoughtShieldGenerator extends ShipSystem{
 		
     public function setSystemDataWindow($turn){
         parent::setSystemDataWindow($turn);
-		$this->data["Special"] = "Resets all Thoughtshields to " .$this->getOutput(). " at the beginning of each turn.";
-        $this->data["Special"] .= "<br>If one CnC on ship is destroyed only regenerates shields by 50%, if both are destroyed no shields are regenerated.";	  		
-        $this->data["Special"] .= "<br>During Initial Orders this system can be used to transfer shield power from one shield system to another e.g. front to aft etc.";
-        $this->data["Special"] .= "<br>By selecting Shield Presets you will triple the power of any given shield by drawing energy from others, or Equalise all shields.";	        	   
-        $this->data["Special"] .= "<br>You cannot commit your Intial Orders if there is an excess or deficit of shield energy in this system.";
+		$this->data["Special"] = "Resets all Thoughtshields to " . $this->getOutput() . " at the start of each turn.";
+        $this->data["Special"] .= "<br>One C&C destroyed: shields regenerate only 50%. Both destroyed: no regeneration.";
+        $this->data["Special"] .= "<br>Initial Orders: may move shield power between shields (e.g. front to aft).";
+        $this->data["Special"] .= "<br>Shield Presets: triple one shield by drawing power from the others, or Equalise all shields.";
+        $this->data["Special"] .= "<br>Initial Orders cannot be committed with an excess or deficit of shield energy.";
  		$this->outputDisplay = $this->storedCapacity;
  		$this->data["Output"] = $this->getOutput();               
     }
@@ -17043,17 +17036,13 @@ class MindriderHangar extends ShipSystem{
 				$unit = $this->getUnit();
 				if($unit instanceof FighterFlight){
 					//$this->data["Special"] = "Jammer ability, even against Ancients.";
-					$this->data["Special"] = "<br>Can use 'Shading Mode' by activating this system during Deployment/Pre-Turn Phase.";						
-					$this->data["Special"] .= "<br>When Shading is activated, defense ratings are reduced by 15, and cannot be detected if over 15 hexes at the start or end of movement.";
-					$this->data["Special"] .= "<br>HOWEVER, the flight cannot fire any weapons on a turn when Shading is active.";
-					$this->data["Special"] .= "<br>This system also incorporates a small Jump Drive, with a 20 turn recharge.";									
+					$this->data["Special"] = "Shading Mode: activate during Deployment/Pre-Turn. Defence ratings -15; cannot be detected if over 15 hexes away at the start or end of movement.";
+					$this->data["Special"] .= "<br>HOWEVER, the flight cannot fire on a turn Shading is active.";
+					$this->data["Special"] .= "<br>Includes a small Jump Drive (20 turn recharge).";
 				}else{
-					$this->data["Special"] = "Jammer ability, even against Ancients.";
-					$this->data["Special"] .= "<br>Provides EM Shield.";
-					$this->data["Special"] .= "<br>Can use 'Shading Mode' by activating this system during Deployment/Pre-Turn Phase.";														
-					$this->data["Special"] .= "<br>When Shading is active, ship cannot be detected if over 15 hexes away from all enemy units at the start or end of movement.";
-					$this->data["Special"] .= "<br>EM Shield ratings are also doubled for hit chance modifier when Shaded.";									
-					$this->data["Special"] .= "<br>HOWEVER, ship cannot fire any weapons on a turn when Shading is active.";
+					$this->data["Special"] = "Jammer ability, even against Ancients. Provides EM Shield.";
+					$this->data["Special"] .= "<br>Shading Mode: activate during Deployment/Pre-Turn. The ship cannot be detected if over 15 hexes from all enemy units at the start or end of movement, and its EM Shield counts double for hit chance.";
+					$this->data["Special"] .= "<br>HOWEVER, the ship cannot fire on a turn Shading is active.";
 				}	
 		}	
 		
@@ -20005,12 +19994,10 @@ class StructureSelfRepair extends ShipSystem {
     {
         parent::setSystemDataWindow($turn);
         $this->data["Repair points (used/max)"] = $this->usedRepairPoints . "/" . $this->getCurrentMaxRepairPoints();
-        $this->data["Special"]  = "Repairs damaged and destroyed structure blocks each turn, including damage caused this turn.";
-        $this->data["Special"] .= "<br>Will not engage if the primary structure block is destroyed (unit is destroyed).";
-        $this->data["Special"] .= "<br>Restoring a destroyed structure block reattaches all systems on that block; "
-                                 . "those systems retain their individual damage and destroyed status.";
-        $this->data["Special"] .= "<br>Default priority: destroyed blocks first, then most-damaged blocks.";
-        $this->data["Special"] .= "<br>Player may set a custom repair order using the 'Manage Structure Repair' menu during Initial Orders.";
+        $this->data["Special"]  = "Repairs damaged and destroyed structure blocks each turn, including this turn's damage.";
+        $this->data["Special"] .= "<br>Stops working once the primary structure block is destroyed (unit destroyed).";
+        $this->data["Special"] .= "<br>A restored block reattaches its systems; they keep their own damage and destroyed status.";
+                                 $this->data["Special"] .= "<br>Default priority: destroyed blocks, then most-damaged. Change it with 'Manage Structure Repair' in Initial Orders.";
     }
 
     private function getBoostLevel($turn)
@@ -20703,13 +20690,12 @@ class EnergyDrainingField extends ShipSystem implements SpecialAbility, EdfSourc
         }
 
         $this->data["Special"]  = "Projects an Energy Draining Field around this unit.";
-        $this->data["Special"] .= "<br>Every hex of field an enemy shot crosses is a -1 penalty to hit; doubled for Plasma and Antimatter weapons of young and middleborn races.";
-        $this->data["Special"] .= "<br>Overlapping fields are counted once - additional fields do not stack.";
-        $this->data["Special"] .= "<br>The rest of the projecting unit's own fleet is unaffected by it.";
+        $this->data["Special"] .= "<br>Each field hex an enemy shot crosses is -1 to hit (doubled for Plasma and Antimatter weapons of young and middleborn races).";
+        $this->data["Special"] .= "<br>Overlapping fields count once; the projecting unit's own fleet is unaffected.";
         if ($this->variable){
-            $this->data["Special"] .= "<br>Variable: allocating double power in the Ship Power segment buys the boosted radius above.";
+            $this->data["Special"] .= "<br>Variable: double power in the Ship Power segment buys the boosted radius above.";
         }
-        $this->data["Special"] .= "<br>The field may be deactivated by its owner.";
+        $this->data["Special"] .= "<br>May be deactivated.";
     }
 
     /* "5 hexes (91 hexes covered)" - a radius and the size of the disc it describes.
@@ -20881,13 +20867,12 @@ class EnergyDrainingNet extends ShipSystem implements SpecialAbility, EdfSource 
             $this->data["Power multiplier"] = 'x' . $multiplier . ' (' . $this->basePowerReq . ' base)';
         }
 
-        $this->data["Special"]  = "Special Electromagnetic. Projects an Energy Draining Field over this unit's own hex only.";
-        $this->data["Special"] .= "<br>Two Nets that end their movement within " . EdfNetLinks::LINK_RANGE . " hexes of each other extend the field through the hexes between them.";
-        $this->data["Special"] .= "<br>" . EdfNetLinks::FILL_MIN_NETS . " or more linked Nets fill in the area they enclose, so long as the hexes filled in are fewer than double the number of Nets.";
-        $this->data["Special"] .= "<br>Every hex of field an enemy shot crosses is a -1 penalty to hit; doubled for Plasma and Antimatter weapons of young and middleborn races.";
-        $this->data["Special"] .= "<br>Overlapping fields are counted once - additional fields do not stack.";
-        $this->data["Special"] .= "<br>The rest of the projecting unit's own fleet is unaffected by it.";
-        $this->data["Special"] .= "<br>Criticals multiply the power this system requires; it may be deactivated by its owner.";
+        $this->data["Special"]  = "Special Electromagnetic. Projects an Energy Draining Field over this unit's hex only.";
+        $this->data["Special"] .= "<br>Two Nets ending movement within " . EdfNetLinks::LINK_RANGE . " hexes of each other extend the field through the hexes between them.";
+        $this->data["Special"] .= "<br>" . EdfNetLinks::FILL_MIN_NETS . "+ linked Nets fill the area they enclose, if the hexes filled are fewer than double the number of Nets.";
+        $this->data["Special"] .= "<br>Each field hex an enemy shot crosses is -1 to hit (doubled for Plasma and Antimatter weapons of young and middleborn races).";
+        $this->data["Special"] .= "<br>Overlapping fields count once; the projecting unit's own fleet is unaffected.";
+        $this->data["Special"] .= "<br>Criticals multiply its power requirement. May be deactivated.";
     }
 
     /* ⚠️⚠️ powerReq HAS TO BE REPUBLISHED PER INSTANCE, AND THIS IS THE WHOLE POINT OF THE CRIT
@@ -21003,10 +20988,10 @@ class EWDetector extends ShipSystem implements SpecialAbility {
            paragraph cannot be rewritten by the lobby, which has no server round trip. */
         $this->data["Range"] = $this->range . ' hexes';
 
-        $this->data["Special"]  = "Detects the configuration of enemy EW suites and reports it to the fleet.";
-        $this->data["Special"] .= "<br>Every friendly unit within range may SAVE EW points from Initial Orders and allocate them as late as the end of the Movement segment.";
-        $this->data["Special"] .= "<br>Detectors are cumulative but degrade: the first four allow 1 saved point each, the fifth to eighth 1/2 each, and any beyond that 1/4 each. Fractions of 1/4 and 1/2 round down, 3/4 rounds up.";
-        $this->data["Special"] .= "<br>A unit that declares a saved point but ends its movement out of range loses it. ELINT points may be saved, but the ELINT vessel must be in range both before and after movement.";
+        $this->data["Special"]  = "Detects enemy EW configurations and reports them to the fleet.";
+        $this->data["Special"] .= "<br>Friendly units in range may SAVE EW points from Initial Orders and allocate them as late as the end of Movement.";
+        $this->data["Special"] .= "<br>Cumulative but degrading: detectors 1-4 allow 1 saved point each, 5-8 allow 1/2, any more 1/4. Fractions of 1/4 and 1/2 round down, 3/4 rounds up.";
+        $this->data["Special"] .= "<br>A saved point is lost if its unit ends movement out of range. ELINT points may be saved if the ELINT vessel is in range before and after movement.";
     }
 
     /* ⚠️ THE RANGE HAS TO RIDE THE PER-SHIP PAYLOAD. The client mirrors the whole sweep (see

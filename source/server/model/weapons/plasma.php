@@ -1621,13 +1621,11 @@ class PakmaraPlasmaWeb extends Weapon implements DefensiveSystem{
 			}else{
 				$this->data["Special"] .= '<br>';
 			}
-			$this->data["Special"] .= 'DEFENSIVE - Fires at hex during the Firing Phase.';
-			$this->data["Special"] .= '<br>Applies -10 Intercept against all enemy fire from hex, and -2 damage against Antimatter, Laser and Particle attacks.';
-			$this->data["Special"] .= '<br>For Ballistic weapons, target hex from where shot was launched.';			
-			$this->data["Special"] .= '<br>ANTI-FIGHTER - Range 3.  Creates plasma cloud in a hex dealing D6+2 Plasma damage to fighters.';
-			$this->data["Special"] .= '<br>Requires 1 extra power, by boosting in Initial Orders or from Batteries.';
-			$this->data["Special"] .= '<br>Cloud remains during next Movement Phase, damaging fighters moving through it.';			
-			$this->data["Special"] .= '<br>Plasma Webs are NOT cumulative, each effect applies only once.';		 
+			$this->data["Special"] .= 'DEFENSIVE: fires at a hex in the Firing Phase. Enemy fire from that hex suffers -10 Intercept, and its Antimatter, Laser and Particle attacks -2 damage.';
+			$this->data["Special"] .= '<br>Against ballistics, target the hex the shot was launched from.';
+			$this->data["Special"] .= '<br>ANTI-FIGHTER: range 3. A plasma cloud deals D6+2 Plasma damage to fighters in the hex, and to fighters moving through it next Movement Phase.';
+			$this->data["Special"] .= '<br>Anti-fighter mode needs 1 extra power, from boosting in Initial Orders or from Batteries.';
+			$this->data["Special"] .= '<br>Plasma Webs are NOT cumulative; each effect applies only once.';
 	 }
 
 
@@ -1949,10 +1947,10 @@ class HyperplasmaCutter extends Weapon{
 		}
 		$ship = $this->getUnit();
 		$count = $ship ? $this->countShipHyperplasmaCutters($ship) : 1;
-		$this->data["Special"] .= "Base pool: " . $this->maxDice . "d10 per cutter, freely allocated across any number of targets with no accuracy penalty.";
-		$this->data["Special"] .= "<br>Defensive fire: each die gives -5% to hit against one incoming shot, drawn from the same shared pool. Use the self-intercept (shield) button to commit defensive shots (e.g. 9 dice as one -45% intercept, or three -15% ones), or select a cutter in the Firing phase and click an incoming shot's hit chance to put one die on it per click.";
-		$this->data["Special"] .= "<br>This ship has {$count} cutter(s), giving a maximum pool of " . (10*$count) . "d10.";
-		$this->data["Special"] .= "<br>Sustained mode (Mode 2) requires ALL cutters to commit ALL dice to one target. Sustains for up to 3 turns (auto-hit turns 2-3). Cooldown of 1 turn applies after sustain. Blocks defensive intercept while active.";
+		$this->data["Special"] .= "Base pool: " . $this->maxDice . "d10 per cutter, freely split across any number of targets with no accuracy penalty.";
+		$this->data["Special"] .= "<br>This ship has " . $count . " cutter(s), a maximum pool of " . (10*$count) . "d10.";
+		$this->data["Special"] .= "<br>Defensive fire: each die is -5% to hit against one incoming shot, from the same pool. Commit dice with the self-intercept (shield) button (e.g. 9 dice as one -45% intercept, or three -15%), or select a cutter in the Firing phase and click an incoming shot's hit chance (one die per click).";
+		$this->data["Special"] .= "<br>Sustained (Mode 2): ALL cutters commit ALL dice to one target. Lasts up to 3 turns (auto-hit on turns 2-3), then 1 turn cooldown. No defensive intercept while active.";
 		if (!empty($this->sustainedTarget)){
 			$targetId = key($this->sustainedTarget);
 			$this->data["Current Target"] = "Sustaining vs ship #" . $targetId;

@@ -1096,8 +1096,10 @@ if (isset($_GET["leave"]) && isset($_GET["gameid"])){
             <div class="lb-slot-actions">
                 <button type="button" class="takeslot lb-pill lb-pill--take">Take Slot</button>
                 <button type="button" class="selectslot lb-pill">Select</button>
-                <button type="button" class="leaveslot lb-pill lb-pill--leave">Leave Slot</button>
             </div>
+            <!-- Leave Slot: a small close mark in the card's top-right corner, away from Select, so it is
+                 not hit by accident (user, 2026-12-07). Shown on the viewer's own slots only. -->
+            <button type="button" class="leaveslot lb-slot-leave" title="Leave slot" aria-label="Leave slot">&times;</button>
         </div>
     </div>
 

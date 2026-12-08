@@ -129,6 +129,8 @@ class InterceptModel
                 $order = new FireOrder(-1, !empty($entry['ballistic']) ? 'ballistic' : 'normal', $entry['unit']->id, $target->id, $weapon->id, -1, $turn,
                     (int)$shot['mode'], (int)$shot['chance'], 0, $shots, 0, 0, null, null, $shot['damageclass']);
                 $order->needed = (int)$shot['chance'];
+                if (isset($shot['calledCraft'])) $order->calledid = (int)$shot['calledCraft']; //W8: a Shredder's attack at a flight is called at a craft
+                if (isset($shot['calledSystem'])) $order->calledid = (int)$shot['calledSystem']; //W9: a Limpet Bore's call (AIView::price)
                 $order->chosenLocation = ($shot['hitLoc'] !== null) ? (int)$shot['hitLoc'] : 0;
                 $order->totalIntercept = 0;
                 $order->numInterceptors = 0;
@@ -155,6 +157,32 @@ class InterceptModel
         }
         if (count($incoming) == 0) return;
 
+        /* W8: a Shredder's ATTACK (an order of its hex mode at a unit) reaches automateIntercept with the weapon no longer hex-targeted -
+           AntimatterShredder::calculateHitBase leaves it so for that very reason (Weapon::getInterceptionMod gives a hex-targeted shot 0).
+           The bot's view keeps the weapon as the page has it (AIView::engineHitBase puts it back), so for the allocation it is set as the
+           engine has it, and put back after. */
+        $unHexed = array();
+        foreach ($incoming as $order) {
+            if ((int)$order->targetid === -1) continue;
+            $weapon = $gamedata->getShipById($order->shooterid)->getSystemById($order->weaponid);
+            if (!($weapon instanceof AntimatterShredder) || empty($weapon->hextargetArray[(int)$order->firingMode]) || isset($unHexed[spl_object_id($weapon)])) continue;
+            $unHexed[spl_object_id($weapon)] = array($weapon, $weapon->hextarget, $weapon->hextargetArray);
+            $weapon->hextarget = false;
+            $weapon->hextargetArray[(int)$order->firingMode] = false;
+        }
+        try {
+            $this->allocateGuns($gamedata, $pool, $incoming);
+        } finally {
+            foreach ($unHexed as $kept) {
+                $kept[0]->hextarget = $kept[1];
+                $kept[0]->hextargetArray = $kept[2];
+            }
+        }
+    }
+
+    //allocate()'s loop: each gun of each interceptor to the incoming order where it stops the most.
+    private function allocateGuns($gamedata, array $pool, array $incoming)
+    {
         foreach ($pool as $interceptor) {
             for ($gun = 0; $gun < $interceptor->guns; $gun++) {
                 $best = null;

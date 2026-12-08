@@ -4,7 +4,7 @@ class BrixadiiBase2108 extends SmallStarBaseFourSections{
 	function __construct($id, $userid, $name,  $slot){
 		parent::__construct($id, $userid, $name,  $slot);
 
-		$this->pointCost = 750;
+		$this->pointCost = 875;
 		$this->base = true;
 		$this->smallBase = true;
 		$this->faction = "Nexus Brixadii Clans";
@@ -26,7 +26,8 @@ class BrixadiiBase2108 extends SmallStarBaseFourSections{
 
 		$this->addPrimarySystem(new Reactor(5, 32, 0, 0));
 		$this->addPrimarySystem(new CnC(5, 20, 0, 0));
-		$this->addPrimarySystem(new Scanner(5, 20, 6, 7));
+		$this->addPrimarySystem(new Scanner(5, 20, 6, 6));
+		$this->addPrimarySystem(new Scanner(5, 20, 6, 6));
 		$this->addPrimarySystem(new Hangar(5, 6));
 		$this->addPrimarySystem(new ScatterPulsar(5, 4, 2, 0, 360));
 		$this->addPrimarySystem(new ScatterPulsar(5, 4, 2, 0, 360));

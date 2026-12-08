@@ -2070,6 +2070,11 @@ window.weaponManager = {
 
         if (weapon.useOEW) {
             oew = ew.getTargetingEW(shooter, target);
+            /* AEGIS SENSOR POD: the shooter's OEW at a flight one of its own pods has fired at this turn is the larger of the
+               pod's output and the OEW + CCEW it holds there - never both. Before DIST, as on the server. Gated: AegisSensorPod.inGame
+               is false in every game without one, a flight never carries a pod, and a pod can only be fired at a flight.
+               ⚠️ MIRROR PAIR with the 'BonusOEW' block of BaseShip::getOEW (PHP). */
+            if (AegisSensorPod.inGame && target.flight && !shooter.flight) oew = Math.max(oew, weaponManager.getAegisPodOEW(shooter, target));
             soew = ew.getSupportedOEW(shooter, target);
             var dist = ew.getDistruptionEW(shooter);
             oew -= dist;
@@ -2141,6 +2146,12 @@ window.weaponManager = {
                     shooterLoSBlocked ||
                     Object.values(shooter.skinDancing).includes(true) ||
                     Object.values(shooter.skinDancing).includes("Failed")) {
+                    oew = 0;
+                } else if (oew > 0 && !shooter.hasNavigator && weaponManager.craftFiresOtherWeapon(shooter, weapon, true)) {
+                    /* A craft that fires its direct-fire guns this turn cannot use its OB to guide the missiles it launched,
+                       unless the flight has a navigator. Asked last, so only a fighter's ballistic that would otherwise keep its
+                       bonus pays for it - a walk over one craft's few systems. Ramming counted (true), as the server does.
+                       ⚠️ MIRROR PAIR with Weapon::isFtrFiringNonBallisticWeapons in Weapon::calculateHitBase (PHP). */
                     oew = 0;
                 }
             } else {
@@ -2365,13 +2376,15 @@ window.weaponManager = {
         return (weapon && weapon.ramProw) ? -weaponManager.RAM_PROW_PENALTY : 0;
     },
 
-    //Weapon::firedOffensivelyOnTurn over the weapon's craft's OTHER direct-fire weapons, this turn
-    craftFiresOtherWeapon: function craftFiresOtherWeapon(shooter, weapon) {
+    //Weapon::firedOffensivelyOnTurn over the weapon's craft's OTHER direct-fire weapons, this turn.
+    //countRamming: the ramming attack counts as firing - true for a missile's OB (Weapon::isFtrFiringNonBallisticWeapons
+    //does not skip it); left out for the tail gun (Weapon::craftFiresOtherWeapon does).
+    craftFiresOtherWeapon: function craftFiresOtherWeapon(shooter, weapon, countRamming) {
         var craft = shipManager.systems.getFighterBySystem(shooter, weapon.id);
         if (!craft) return false;
         for (var i in craft.systems) {
             var sys = craft.systems[i];
-            if (!sys || sys.id == weapon.id || !sys.weapon || sys.isRammingAttack || sys.ballistic) continue;
+            if (!sys || sys.id == weapon.id || !sys.weapon || (sys.isRammingAttack && !countRamming) || sys.ballistic) continue;
             for (var j in sys.fireOrders) {
                 var fire = sys.fireOrders[j];
                 if (fire.weaponid != sys.id || fire.turn != gamedata.turn) continue;
@@ -2380,6 +2393,67 @@ window.weaponManager = {
             }
         }
         return false;
+    },
+
+    //The first 'normal' order of THIS turn on a system, or null - what the server's getFireOrders($turn) loop picks.
+    getNormalOrderThisTurn: function getNormalOrderThisTurn(system) {
+        for (var i in system.fireOrders) {
+            var fire = system.fireOrders[i];
+            if (fire.turn == gamedata.turn && fire.type === 'normal') return fire;
+        }
+        return null;
+    },
+
+    /* AEGIS SENSOR POD - the best output among the shooter's own pods whose first 'normal' order this turn is at the target
+       (getOutput: 0 when destroyed or off, and its OutputReduced3 critical switches it off). 0 when none.
+       Called only behind AegisSensorPod.inGame (computeOEW). ⚠️ MIRROR PAIR with the 'BonusOEW' block of BaseShip::getOEW (PHP). */
+    getAegisPodOEW: function getAegisPodOEW(shooter, target) {
+        var best = 0;
+        for (var i in shooter.systems) {
+            var pod = shooter.systems[i];
+            if (!(pod instanceof AegisSensorPod)) continue;
+            var order = weaponManager.getNormalOrderThisTurn(pod);
+            if (!order || order.targetid != target.id) continue;
+            best = Math.max(best, shipManager.systems.getOutput(shooter, pod));
+        }
+        return best;
+    },
+
+    /* GROME TARGETING ARRAY - the to-hit bonus (d20 points) the arrays fired at the target this turn give a shot by the shooter:
+       each array of the shooter's own, or an ESCORT array of a ship of its team within 5 hexes, whose first 'normal' order this
+       turn is at the target - not destroyed, not off. The best counts in full, each next one 1 less (never below 0). A flight's
+       shot gets nothing. The array's raw output, as GromeTargetingArray::getOutput reads it (an OutputReduced critical lowers no
+       bonus on the server). A Haphazard Targeting malfunction is rolled at resolution and cannot be previewed.
+       Only arrays the page can see count: a teammate's uncommitted array order is not on this page.
+       Called only behind GromeTargetingArray.inGame (computeShotModifiers).
+       ⚠️ MIRROR PAIR with TargetingArrayHandler::getHitBonus / sortByOutput (PHP). */
+    getTargetingArrayBonus: function getTargetingArrayBonus(shooter, target) {
+        if (shooter.flight) return 0;
+        var outputs = [];
+        for (var u in gamedata.ships) {
+            var unit = gamedata.ships[u];
+            var ownShip = (unit.id == shooter.id);
+            if (!ownShip && unit.team != shooter.team) continue; //only the shooter's own, or a teammate's escort array
+            var inEscortRange = null; //measured once per unit, and only if an escort array of it is fired at the target
+            for (var i in unit.systems) {
+                var array = unit.systems[i];
+                if (!(array instanceof GromeTargetingArray)) continue;
+                if (!ownShip && !array.escortArray) continue;
+                var order = weaponManager.getNormalOrderThisTurn(array);
+                if (!order || order.targetid != target.id) continue;
+                if (shipManager.systems.isDestroyed(unit, array) || shipManager.power.isOffline(unit, array)) continue;
+                if (!ownShip) {
+                    if (inEscortRange === null) inEscortRange = mathlib.getDistanceBetweenShipsInHex(unit, shooter) <= 5;
+                    if (!inEscortRange) continue;
+                }
+                outputs.push(array.output || 0);
+            }
+        }
+        if (outputs.length === 0) return 0;
+        outputs.sort(function (a, b) { return b - a; });
+        var bonus = 0;
+        for (var r = 0; r < outputs.length; r++) bonus += Math.max(0, outputs[r] - r);
+        return bonus;
     },
 
     computeShotModifiers: function computeShotModifiers(shooter, target, weapon, calledid, distance, launchPos, fireOrder) {
@@ -2407,6 +2481,14 @@ window.weaponManager = {
         if (weapon.specialHitChanceCalculation) {
             var specialMod = weapon.calculateSpecialHitChanceMod(shooter, target, calledid, fireOrder);
             if (specialMod !== 0) otherDetail.push({ label: 'Weapon Special', value: specialMod });
+        }
+
+        /* Grome Targeting Arrays already fired at this target this turn - so a shot they lift above 0% may be declared.
+           Gated: GromeTargetingArray.inGame is false in every game without one, and a flight's shot gets nothing.
+           ⚠️ MIRROR PAIR with the TargetingArrayHandler::getHitBonus line in Weapon::calculateHitBase (PHP). */
+        if (GromeTargetingArray.inGame && !shooter.flight) {
+            var arrayBonus = weaponManager.getTargetingArrayBonus(shooter, target);
+            if (arrayBonus !== 0) otherDetail.push({ label: 'Targeting Array', value: arrayBonus });
         }
 
         if (shooter.flight === true) {

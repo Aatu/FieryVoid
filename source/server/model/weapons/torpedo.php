@@ -273,9 +273,9 @@
 				$this->data["Special"] .= '<br>';
 			}
 
-			$this->data["Special"] .= "Can fire at multiple targets, providing it has enough shots available.";
-			$this->data["Special"] .= "<br>Multiple torpedoes from the same launcher against the same ship are combined into a single volley with ONE to-hit roll (Saturation Mode): the shot lands one torpedo, plus one more for every 20% points it beats the needed number by (up to the number fired). Interception is rolled once for the whole volley.";
-			$this->data["Special"] .= "<br>Against enemy fighters flights, torpedoes always attack a different fighter. If there are more torpedoes than fighters, excess munitions are lost.";
+			$this->data["Special"] .= "Can fire at multiple targets if it has enough shots.";
+			$this->data["Special"] .= "<br>Saturation Mode: torpedoes from one launcher at the same ship form ONE volley with ONE to-hit roll. It lands one torpedo, plus one per 20% it beats the needed number by (up to the number fired). Interception is rolled once per volley.";
+			$this->data["Special"] .= "<br>Against fighter flights each torpedo attacks a different fighter; excess torpedoes are lost.";
 		}
 	
 	        
@@ -397,11 +397,11 @@
 			//parent (BallisticTorpedo) already appends the Saturation-Mode + fighter-targeting lines;
 			//only add the paired-Orbital specifics here.
 			parent::setSystemDataWindow($turn);
-				$this->data["Special"] .= "<br>Ignores damage reduction effects of non-Ancient shields, and each torpedo hit reduces any shields damage reduction by 1d10.";			
+				$this->data["Special"] .= "<br>Ignores the damage reduction of non-Ancient shields; each torpedo hit reduces a shield's damage reduction by 1d10.";
 			if ($this->linkedOrbital !== null){
-				$this->data["Special"] .= "<br>Mounted on " . $this->linkedOrbital->displayName . ": cannot be targeted by called shots; overkill passes to the Orbital.";
+				$this->data["Special"] .= "<br>Mounted on " . $this->linkedOrbital->displayName . ": cannot be called shot; overkill passes to the Orbital.";
 				if ($this->stowedArcStart !== null){
-					$this->data["Special"] .= "<br>Remains operational while the Orbital is docked, with a reduced arc (" . $this->stowedArcStart . ".." . $this->stowedArcEnd . " - the Arc line above always shows the arc currently in effect). May be powered down only while docked.";
+					$this->data["Special"] .= "<br>Docked: still fires, with a reduced arc (" . $this->stowedArcStart . ".." . $this->stowedArcEnd . "; the Arc row shows the current arc). May be powered down only while docked.";
 				}
 			}
 		}
@@ -781,15 +781,15 @@ class PsionicTorpedo extends Torpedo{ //Powerful Thirdspace weapon that detonate
 			}else{
 				$this->data["Special"] .= '<br>';
 			}
-			$this->data["Special"] .= "<br>Ignores armor (Advanced Armor is treated as 2 points less, Hardened Avanced Armor is treated as half +2 for ballistics).";	
-			$this->data["Special"] .= "<br>Uses psychic energy to disrupt target next turn in the following ways:";
-			$this->data["Special"] .= "<br> - 1d2 penalty to EW,";
-			$this->data["Special"] .= "<br> - 1d3 penatly to Initiative,";
-			$this->data["Special"] .= "<br> - 1d4 penalty to available power.";													
+			$this->data["Special"] .= "Ignores armor (Advanced Armor counts as 2 less; Hardened Advanced Armor as half +2, for ballistics).";
+			$this->data["Special"] .= "<br>Disrupts the target next turn:";
+			$this->data["Special"] .= "<br> - EW: -1d2";
+			$this->data["Special"] .= "<br> - Initiative: -1d3";
+			$this->data["Special"] .= "<br> - Power: -1d4";
 			$this->data["Special"] .= "<br>Ballistic weapon that can use offensive EW.";
-			$this->data["Special"] .= "<br>Multiple Psionic Torpedoes do not stack effects (but do stack with Psychic Field).";			
-			$this->data["Special"] .= "<br>Can be boosted twice using EW, for +4 damage per boost, and +1 to each disruptive effect above.";			
-		    $this->data["Special"] .= "<br>Has +2 modifier to critical hits.";			
+			$this->data["Special"] .= "<br>Psionic Torpedoes do not stack with each other (but do with Psychic Field).";
+			$this->data["Special"] .= "<br>Boost: twice using EW, each +4 damage and +1 to each disruption above.";
+		    $this->data["Special"] .= "<br>+2 to critical rolls.";
 		}
 
         private function getExtraDamagebyBoostlevel($turn){
@@ -906,14 +906,10 @@ class LimpetBoreTorpedo extends Torpedo{
 	    
         public function setSystemDataWindow($turn){
             parent::setSystemDataWindow($turn);
-            $this->data["Special"] = "Ballistic weapon used ONLY for Called Shots.";
-            $this->data["Special"] .= "<br>Can target any system on target, even those not facing the firing vessel.";            
-            $this->data["Special"] .= "<br>Once it hits a ship, it will attach to target system and try to damage it the following turn by adding a critical effect.";
-            $this->data["Special"] .= "<br>If the target system is not on the section that the torpedo hits, it will take an additional turn(s) to travel to it.";            
-            $this->data["Special"] .= "<br>Once attached, this critical effect will remain until target system is destroyed, or after five failed attempts.";            
-            $this->data["Special"] .= "<br>Has no effect on OSATs or targets equipped with Advanced Armor.";
-            $this->data["Special"] .= "<br>No Called Shot penalty.";
-            $this->data["Special"] .= "<br>Ignores Armor. No Overkill.";                     
+            $this->data["Special"] = "Ballistic weapon for Called Shots ONLY, with no Called Shot penalty. Can target any system, even one not facing the firing ship.";
+            $this->data["Special"] .= "<br>On a hit it attaches to the target system and tries to damage it next turn by adding a critical effect. A system on another section takes extra turn(s) to reach.";
+            $this->data["Special"] .= "<br>Once attached, the critical stays until the system is destroyed, or after five failed attempts.";
+            $this->data["Special"] .= "<br>Ignores Armor. No Overkill. No effect on OSATs or targets with Advanced Armor.";
             $this->data["Ammunition"] = $this->ammunition;
         }
         

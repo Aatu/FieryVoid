@@ -906,8 +906,7 @@ class SuperHeavyMolecularDisruptor extends Raking
 		public function setSystemDataWindow($turn){
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Uninterceptable. Ignores armor.";
-			$this->data["Special"] .= "<br>May choose to split shots between multiple targets, allocating both d10 damage dice and set damage freely to each one.";
-			$this->data["Special"] .= "<br>Each shot after the first attracts a cumulative -5% to hit modifier.";
+			$this->data["Special"] .= "<br>Split fire: may divide d10 dice and set damage freely between several targets; each shot after the first is -5% to hit, cumulative.";
             $this->data["Special"] .= "<br>Can fire accelerated for less damage:";
 			$this->data["Special"] .= "<br> - 1 turn: 4d10+4";
 			$this->data["Special"] .= "<br> - 2 turns: 6d10+6";
@@ -1269,14 +1268,12 @@ class SuperHeavyMolecularDisruptor extends Raking
 		public function setSystemDataWindow($turn){
 			parent::setSystemDataWindow($turn);
 			$this->data["Special"] = "Uninterceptable. Ignores armor. 15-point rakes.";
-			$this->data["Special"] .= "<br>May choose to split shots between multiple targets, allocating both d10 damage dice and set damage freely to each one.";
-			$this->data["Special"] .= "<br>Each shot after the first attracts a cumulative -5% to hit modifier.";
+			$this->data["Special"] .= "<br>Split fire: may divide d10 dice and set damage freely between several targets; each shot after the first is -5% to hit, cumulative.";
 			$this->data["Special"] .= "<br>Can fire accelerated for less damage:";
-            $this->data["Special"] .= "<br> - 1 turn: 8d10+12";
-			$this->data["Special"] .= "<br> - 2 turns: 12d10+24";
+			$this->data["Special"] .= "<br> - 1 turn: 8d10+12";
+            $this->data["Special"] .= "<br> - 2 turns: 12d10+24";
 			$this->data["Special"] .= "<br> - 3 turns: 16d10+36";
-			$this->data["Special"] .= "<br>May spend 1d10 dice, or " . $this->setDamageBlock . " set damage, to gain -10 intercept; this is cumulative and suffers no degradation.";
-			$this->data["Special"] .= "<br>Each self-intercept committed increases the number of shots Slicer may intercept, as well as the total interception amount.";
+			$this->data["Special"] .= "<br>Self-intercept: spend 1d10 dice, or " . $this->setDamageBlock . " set damage, for -10 intercept (cumulative, no degradation). Each one also adds a shot the Slicer may intercept and raises the total intercepted.";
         }
 
 
@@ -1371,15 +1368,13 @@ class SuperHeavyMolecularDisruptor extends Raking
 		public function setSystemDataWindow($turn){			
 			parent::setSystemDataWindow($turn);                 
 			$this->data["Special"] = "Uninterceptable. Ignores armor. 15-point rakes.";
-			$this->data["Special"] .= "<br>Full power (3 turns armed) can be fired ONLY in Piercing mode, but it will become Piercing(Standard), with ability to overkill.  Raking Mode can still be used (at 2 turns output)";           
-			$this->data["Special"] .= "<br>May choose to split shots between multiple targets, allocating both d10 damage dice and set damage freely to each one.";
-			$this->data["Special"] .= "<br>Each shot after the first attracts a cumulative -5% to hit modifier.";
+			$this->data["Special"] .= "<br>Full power (3 turns armed): fires ONLY in Piercing mode, which becomes Piercing (Standard) with overkill. Raking mode still fires, at 2-turn output.";
+			$this->data["Special"] .= "<br>Split fire: may divide d10 dice and set damage freely between several targets; each shot after the first is -5% to hit, cumulative.";
 			$this->data["Special"] .= "<br>Can fire accelerated for less damage:";
 			$this->data["Special"] .= "<br> - 1 turn: 8d10+12";
 			$this->data["Special"] .= "<br> - 2 turns: 16d10+24";
 			$this->data["Special"] .= "<br> - 3 turns: 24d10+36";
-			$this->data["Special"] .= "<br>May spend 1d10 dice, or " . $this->setDamageBlock . " set damage, to gain -10 intercept; this is cumulative and suffers no degradation.";
-			$this->data["Special"] .= "<br>Each self-intercept committed increases the number of shots Slicer may intercept, as well as the total interception amount.";
+			$this->data["Special"] .= "<br>Self-intercept: spend 1d10 dice, or " . $this->setDamageBlock . " set damage, for -10 intercept (cumulative, no degradation). Each one also adds a shot the Slicer may intercept and raises the total intercepted.";
         }
 
         /* Raking can never draw on a full three-turn charge - it is capped at two turns'
