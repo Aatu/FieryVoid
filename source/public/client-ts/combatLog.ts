@@ -167,6 +167,20 @@ return {
 
     },
 
+    /** "HANGAR OPERATIONS: <carrier> launched <flight> (6x Frazi)" - the replay's launch (ReplayAnimationStrategy.animateHangarLaunches). */
+    logHangarLaunch: function logHangarLaunch(carrier: Ship, flight: Ship) {
+        const craft = Object.values(flight.systems ?? {}) as { displayName?: string; destroyed?: boolean }[];
+        const name = craft[0]?.displayName ?? flight.shipClass;
+        const count = craft.filter((c) => !c.destroyed).length || craft.length;
+        const html = '<div class="logentry" style="' + window.combatLog.logRailStyle(carrier) + '">'
+            + '<span class="logheader hangar" style="' + window.gamedata.getShipLogColorCss(carrier) + '">HANGAR OPERATIONS: </span>'
+            + '<span class="shiplink" data-id="' + carrier.id + '" >' + carrier.name + '</span> launched '
+            + '<span class="shiplink" data-id="' + flight.id + '" >' + flight.name + '</span> (' + count + 'x ' + name + ')</div>';
+        const element = window.$(html).appendTo("#logLive");
+        window.combatLog.scrollLiveToBottom();
+        return element;
+    },
+
     /* #logLive is the box that actually scrolls. This used to be
        $("#log").scrollTop($("#log")[0].scrollHeight) and was a NO-OP: #log was
        overflow-y:visible, and a box that does not clip cannot scroll, so the live stream

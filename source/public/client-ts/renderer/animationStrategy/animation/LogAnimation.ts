@@ -13,6 +13,10 @@ interface LogEntry {
     ship?: Ship;
     jumped?: boolean;
     movement?: MovementEntry;
+    /** Whether it is in the log now (render). */
+    shown?: boolean;
+    /** A hangar launch: the carrier (ship) launched this flight. */
+    launched?: Ship;
 }
 
 export function createLogAnimation(Animation: AnimationConstructor) {
@@ -36,12 +40,18 @@ export function createLogAnimation(Animation: AnimationConstructor) {
             const lastCurrentTime = this.currentTime;
             this.currentTime = total as number;
 
+            // every entry due this frame, not just one: two at the same time (a carrier's flights launched
+            // together), or several passed in one slow frame or a jump, were otherwise skipped for good, or left
+            // shown after a jump back (ts-client-fixes: legacy showed or hid one entry per frame, the nearest)
             if (lastCurrentTime > (total as number)) {
-                //moving backwards in time
-                tryToHideNext.call(this);
+                //moving backwards in time: the shown entries now in the future, latest first
+                const due = this.entries.filter((e) => e.shown && (total as number) < e.time).sort((a, b) => b.time - a.time);
+                for (const entry of due) hide(entry);
             } else {
-                tryToShowNext.call(this);
+                const due = this.entries.filter((e) => !e.shown && (total as number) > e.time).sort((a, b) => a.time - b.time);
+                for (const entry of due) show(entry);
             }
+            calculateDisplay.call(this);
         }
 
         addLogEntryFire(fire: FireOrder | FireOrder[], time: number): void {
@@ -51,6 +61,11 @@ export function createLogAnimation(Animation: AnimationConstructor) {
 
         addLogEntryDestroyed(ship: Ship, time: number, jumped: boolean): void {
             this.entries.push({ time: time, ship: ship, displayed: null, jumped: jumped });
+            calculateDisplay.call(this);
+        }
+
+        addLogEntryLaunch(carrier: Ship, flight: Ship, time: number): void {
+            this.entries.push({ time: time, ship: carrier, launched: flight, displayed: null });
             calculateDisplay.call(this);
         }
 
@@ -71,30 +86,23 @@ export function createLogAnimation(Animation: AnimationConstructor) {
     }
 
     inheritLegacyConstructor(LogAnimation);
-    legacyPrototype(LogAnimation, ['render', 'addLogEntryFire', 'addLogEntryDestroyed', 'addLogEntryMove', 'cleanUp']);
+    legacyPrototype(LogAnimation, ['render', 'addLogEntryFire', 'addLogEntryDestroyed', 'addLogEntryLaunch', 'addLogEntryMove', 'cleanUp']);
 
-    function tryToHideNext(this: LogAnimation): void {
-        if (this.nextToHide && this.currentTime < this.nextToHide.time) {
-            if (this.nextToHide.fire) {
-                window.combatLog.removeFireOrders(this.nextToHide.displayed);
-            } else if (this.nextToHide.ship) {
-                window.combatLog.removeFireOrders(this.nextToHide.displayed);
-            }
-
-            calculateDisplay.call(this);
-        }
+    function hide(entry: LogEntry): void {
+        if (entry.fire || entry.ship) window.combatLog.removeFireOrders(entry.displayed);
+        entry.displayed = null;
+        entry.shown = false;
     }
 
-    function tryToShowNext(this: LogAnimation): void {
-        if (this.nextToDisplay && this.currentTime > this.nextToDisplay.time) {
-            if (this.nextToDisplay.fire) {
-                this.nextToDisplay.displayed = window.combatLog.logFireOrders(this.nextToDisplay.fire);
-            } else if (this.nextToDisplay.ship) {
-                this.nextToDisplay.displayed = window.combatLog.logDestroyedShip(this.nextToDisplay.ship, this.nextToDisplay.jumped);
-            }
-
-            calculateDisplay.call(this);
+    function show(entry: LogEntry): void {
+        if (entry.fire) {
+            entry.displayed = window.combatLog.logFireOrders(entry.fire);
+        } else if (entry.launched && entry.ship) {
+            entry.displayed = window.combatLog.logHangarLaunch(entry.ship, entry.launched);
+        } else if (entry.ship) {
+            entry.displayed = window.combatLog.logDestroyedShip(entry.ship, entry.jumped);
         }
+        entry.shown = true;
     }
 
     function calculateDisplay(this: LogAnimation): void {

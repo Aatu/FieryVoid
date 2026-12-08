@@ -246,7 +246,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         // PHASE: the hangar launches come during the movement, each flight riding along with its carrier
         // until the movement ends; left out of the steps' ends (they do not hold the fire back)
         if (this.type === ReplayAnimationStrategy.type.PHASE) {
-            animateHangarLaunches.call(this, time, { start: this.movementPhaseStartTime, end: movementEnd });
+            animateHangarLaunches.call(this, time, logAnimation, { start: this.movementPhaseStartTime, end: movementEnd });
             from = this.animations.length;
         }
         time = settle(animateWeaponPreFire.call(this, time, logAnimation));
@@ -264,7 +264,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             fireEnd = settle(animateWeaponFire.call(this, time, logAnimation));
         }
         time = fireEnd;
-        if (this.type !== ReplayAnimationStrategy.type.PHASE) time = settle(animateHangarLaunches.call(this, time));
+        if (this.type !== ReplayAnimationStrategy.type.PHASE) time = settle(animateHangarLaunches.call(this, time, logAnimation));
         time = settle(animateVortexLifecycle.call(this, time));
         // PHASE: each ship blows up at its own moment, DESTRUCTION_FROM..DESTRUCTION_TO of the way through
         // the movement (seeded by the ship, so a rebuilt replay keeps it): gone before it stops moving
@@ -1230,7 +1230,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
        `time`, carrier after carrier, the camera panning to each; `during` (the cinematic replay), at a
        random moment of the movement, riding along with the carrier until it ends. A carrier's flights
        come out one after another. Until its launch, a flight stays hidden (it is aboard). */
-    function animateHangarLaunches(this: ReplayAnimationStrategy, time: number, during?: { start: number; end: number }) {
+    function animateHangarLaunches(this: ReplayAnimationStrategy, time: number, logAnimation: LogAnimation, during?: { start: number; end: number }) {
         const byCarrier = new Map<number, Ship[]>();
         for (const flight of this.gamedata.ships) {
             const from = flight.hangarLaunchFrom;
@@ -1275,6 +1275,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 plan.animated = view3D && plan.canFly();
                 const launch = new HangarLaunch(at, plan, during ? during.end : null);
                 this.animations.push(launch as never);
+                logAnimation.addLogEntryLaunch(carrier, flight, at);
                 at += launch.getDuration();
             }
             if (!during) time = at + LAUNCH_PAUSE;
