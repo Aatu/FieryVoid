@@ -187,23 +187,31 @@ interface EntryIcon { setOpacity(opacity: number): void }
  */
 export class VortexEntry {
     active = false;
-    private readonly pan: { render(...args: unknown[]): void; getDuration(): number; cleanUp?(): void };
+    private readonly pan: { render(...args: unknown[]): void; getDuration(): number; cleanUp?(): void } | null;
     private opacity = 1;
 
-    /** keys: what ShipModels3D.placements moves - the icon (a ship), or a flight's jumping fighters' sprites (default: the icon). */
+    /**
+     * keys: what ShipModels3D.placements moves - the icon (a ship), or a flight's jumping fighters' sprites (default: the icon).
+     * pan: the camera pans to the vortex first (standalone); without it (part of the ship's move, the camera following it)
+     * it goes in straight away.
+     */
     constructor(readonly time: number, private readonly icon: EntryIcon, private readonly target: Vector3, position: { x: number; y: number },
-        private readonly keys: readonly object[] = [icon]) {
-        this.pan = new (window as unknown as { CameraPositionAnimation: new (position: unknown, time: number) => VortexEntry['pan'] }).CameraPositionAnimation(position, time);
+        private readonly keys: readonly object[] = [icon], pan = true) {
+        this.pan = pan ? new (window as unknown as { CameraPositionAnimation: new (position: unknown, time: number) => NonNullable<VortexEntry['pan']> }).CameraPositionAnimation(position, time) : null;
+    }
+
+    private panMs(): number {
+        return this.pan ? this.pan.getDuration() : 0;
     }
 
     getDuration(): number {
-        return this.pan.getDuration() + ENTRY_MS;
+        return this.panMs() + ENTRY_MS;
     }
 
     render(now?: number, total?: number, ...rest: unknown[]): void {
-        this.pan.render(now, total, ...rest);
+        this.pan?.render(now, total, ...rest);
         if (typeof total !== 'number') return;
-        const start = this.time + this.pan.getDuration();
+        const start = this.time + this.panMs();
         const t = Math.min(1, Math.max(0, (total - start) / ENTRY_MS));
         const e = t * t * (3 - 2 * t);
         this.setOpacity(1 - e);
@@ -234,7 +242,7 @@ export class VortexEntry {
     cleanUp(): void {
         this.clear();
         this.setOpacity(1);
-        this.pan.cleanUp?.();
+        this.pan?.cleanUp?.();
     }
 
     start(): void { this.active = true; }

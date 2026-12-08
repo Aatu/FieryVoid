@@ -398,7 +398,8 @@ export class ShipModels3D {
                 member.holders.push(holder);
                 member.half = Math.max(member.half, half);
             }
-            if (member) stacked.push(member);
+            // a ship that has jumped out (the replay's ReplayAnimationStrategy.animateJump: `departed`) has left its hex
+            if (member && !(icon as { departed?: boolean }).departed) stacked.push(member);
         }
         if (view3D) this.stack(stacked, boardZScale, time);
         if (view3D) this.place();

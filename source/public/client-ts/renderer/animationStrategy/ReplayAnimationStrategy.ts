@@ -1479,24 +1479,42 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
      * flight's jumping fighters fading (animateFighterLoss, from jumpedCraft). Returns when it is over.
      */
     function animateJump(this: ReplayAnimationStrategy, ship: Ship, time: number, logAnimation: LogAnimation): number {
+        const end = animateJumpItself.call(this, ship, time, logAnimation);
+        // gone from its hex once it has gone: out of the hex's 3D stack (ShipModels3D.sync), the replay's time telling
+        const icon = this.shipIconContainer.getByShip(ship) as unknown as { departed?: boolean };
+        this.animations.push({
+            update() { }, getDuration: () => 0,
+            render(_now: number, total: number) { if (typeof total === 'number') icon.departed = total >= end; },
+            cleanUp() { icon.departed = false; }
+        } as never);
+        return end;
+    }
+
+    /** How far before its move ends a ship's jump into a vortex starts (ms; at most its whole move): part of its move, no stop. */
+    const JUMP_OVERLAP_MS = 400;
+
+    function animateJumpItself(this: ReplayAnimationStrategy, ship: Ship, time: number, logAnimation: LogAnimation): number {
         logJump(ship, this.turn, time, logAnimation);
         const entry = vortexEntryOf.call(this, ship);
+        // into a vortex: on from its move, which it overlaps (the camera following the move: no pan of its own)
+        const moveMs = this.movementAnimations[ship.id]?.getDuration?.() ?? 0;
+        const into = time - Math.min(JUMP_OVERLAP_MS, moveMs);
         if (ship.flight) {
             const craft = jumpingCraft.call(this, ship);
             for (const one of craft) this.jumpedCraft.set(ship.id + '/' + one.id, entry ? null : time);
             if (!entry || craft.length === 0) return time;
             const sprites = craft.map((one) => one.sprite);
             const fade = { setOpacity: (opacity: number) => sprites.forEach((sprite) => sprite.setOpacity(opacity)) };
-            const vortexEntry = new VortexEntry(time, fade, entry.target, entry.position, sprites);
+            const vortexEntry = new VortexEntry(into, fade, entry.target, entry.position, sprites, false);
             this.animations.push(vortexEntry as never);
-            return time + vortexEntry.getDuration();
+            return into + vortexEntry.getDuration();
         }
         const icon = this.shipIconContainer.getByShip(ship);
         if (entry) {
             // through a vortex: the ship goes into its cone (jumpVortex3D.ts), in place of the jump's swirl and fade
-            const vortexEntry = new VortexEntry(time, icon, entry.target, entry.position);
+            const vortexEntry = new VortexEntry(into, icon, entry.target, entry.position, [icon], false);
             this.animations.push(vortexEntry as never);
-            return time + vortexEntry.getDuration();
+            return into + vortexEntry.getDuration();
         }
         /* A SHADOW HULL JUST FADES OUT - no cyan vortex (user ruling 2026-08-25). The flag
            is a blueprint property of the Phasing Drive itself (PhasingDrive in
