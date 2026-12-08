@@ -1,12 +1,33 @@
 {
+    "AuroraStarfury": {
+        "model": "img/3d/ea/aurora.glb",
+        "scale": 0.07,
+        "height": 25,
+        "materials": {
+            "Material.001": "#3a7fd7"
+        }
+    },
+    "BadgerStarfuryAM": {
+        "model": "img/3d/ea/aurora.glb",
+        "scale": 0.07,
+        "height": 25,
+        "materials": {
+            "Material.001": "#d7c4c6"
+        }
+    },
     "Bintak": {
         "model": "img/3d/narn/bintak.glb",
-        "scale": 1.3,
+        "scale": 1.1,
         "height": 15,
         "materials": {
             "Narn striped hull": "#702411"
         },
         "systems": {
+            "5": [
+                0,
+                -0.52,
+                -0.9
+            ],
             "6": [
                 0,
                 17.1,
@@ -169,7 +190,14 @@
     "Dargan": {
         "model": "img/3d/centauri/dargan.glb",
         "scale": 0.8,
-        "height": 25
+        "height": 25,
+        "systems": {
+            "4": [
+                0,
+                -11.4,
+                1.9
+            ]
+        }
     },
     "DarganChameleon": {
         "model": "img/3d/centauri/dargan.glb",
@@ -205,11 +233,31 @@
     },
     "Frazi": {
         "model": "img/3d/narn/frazi.glb",
-        "scale": 0.1,
+        "scale": 0.15,
         "height": 25,
         "materials": {
             "Material.002": "#145a15"
         }
+    },
+    "Gkarith": {
+        "model": "img/3d/narn/garith.glb",
+        "scale": 1,
+        "height": 25,
+        "materials": {
+            "Narn striped hull": "#7f2110"
+        },
+        "systems": {
+            "5": [
+                0,
+                17.9,
+                -0.08
+            ]
+        }
+    },
+    "Gorith": {
+        "model": "img/3d/narn/gorith.glb",
+        "scale": 0.12,
+        "height": 25
     },
     "Gquan": {
         "model": "img/3d/narn/gquan.glb",
@@ -219,6 +267,11 @@
             "Narn striped hull": "#541d08"
         },
         "systems": {
+            "5": [
+                0,
+                20.5,
+                0.7
+            ],
             "6": [
                 -2,
                 30,
@@ -263,6 +316,74 @@
             ]
         }
     },
+    "Hyperion": {
+        "model": "img/3d/ea/hyperion.glb",
+        "scale": 1,
+        "height": 35,
+        "materials": {
+            "Material.001": "#292739"
+        },
+        "systems": {
+            "4": [
+                0,
+                -6.2,
+                24.7
+            ]
+        },
+        "launch": {
+            "startSize": 0.3
+        }
+    },
+    "Katoc": {
+        "model": "img/3d/narn/katoc.glb",
+        "scale": 1,
+        "height": 25,
+        "materials": {
+            "Narn striped hull": "#7f2212"
+        },
+        "systems": {
+            "4": [
+                0,
+                3.8,
+                0.6
+            ],
+            "9": [
+                0,
+                28,
+                0.27
+            ],
+            "10": [
+                0,
+                28,
+                0.27
+            ],
+            "11": [
+                0,
+                28,
+                0.27
+            ],
+            "12": [
+                0,
+                28,
+                0.27
+            ],
+            "13": [
+                0,
+                28,
+                0.27
+            ],
+            "16": [
+                -5,
+                -15,
+                0.27
+            ],
+            "17": [
+                5,
+                -15,
+                0.27
+            ]
+        }
+    },
     "Omega": {
         "model": "img/3d/ea/omega.glb",
         "scale": 1,
@@ -274,6 +395,43 @@
             "node": "omega-rotating",
             "axis": "y",
             "rpm": 2
+        },
+        "systems": {
+            "4": [
+                0,
+                34.1,
+                0.1
+            ],
+            "8": [
+                -5,
+                35,
+                0
+            ],
+            "9": [
+                5,
+                35,
+                0
+            ],
+            "10": [
+                -5,
+                35,
+                0
+            ],
+            "11": [
+                5,
+                35,
+                0
+            ],
+            "18": [
+                0,
+                -40,
+                -5
+            ],
+            "19": [
+                0,
+                -40,
+                5
+            ]
         }
     },
     "Primus": {
@@ -284,6 +442,11 @@
             "Material.002": "#5c2c7f"
         },
         "systems": {
+            "4": [
+                0,
+                9.7,
+                0
+            ],
             "5": [
                 -5,
                 8,
@@ -346,6 +509,22 @@
             ]
         }
     },
+    "Razarik": {
+        "model": "img/3d/centauri/razik.glb",
+        "scale": 0.1,
+        "height": 25,
+        "materials": {
+            "Material.002": "#ffe743"
+        }
+    },
+    "Razik": {
+        "model": "img/3d/centauri/razik.glb",
+        "scale": 0.1,
+        "height": 25,
+        "materials": {
+            "Material.002": "#7d17a8"
+        }
+    },
     "Rongoth": {
         "model": "img/3d/narn/rongoth.glb",
         "scale": 0.7,
@@ -396,12 +575,23 @@
             ]
         }
     },
-    "Sentri": {
-        "model": "img/3d/centauri/razik.glb",
+    "Rutarian": {
+        "model": "img/3d/centauri/rutarian.glb",
         "scale": 0.1,
+        "height": 25
+    },
+    "Sentri": {
+        "model": "img/3d/centauri/sentri.glb",
+        "scale": 0.11,
+        "height": 25
+    },
+    "Tarza": {
+        "model": "img/3d/narn/gorith.glb",
+        "scale": 0.12,
         "height": 25,
         "materials": {
-            "Material.002": "#571573"
+            "Material.003": "#a82c14",
+            "Material.004": "#0b2804"
         }
     },
     "Thentus": {
@@ -454,6 +644,22 @@
             ]
         }
     },
+    "ThunderboltStarfuryAM": {
+        "model": "img/3d/ea/thunderbolt.glb",
+        "scale": 0.1,
+        "height": 25,
+        "materials": {
+            "Material.002": "#000000"
+        }
+    },
+    "Trakk": {
+        "model": "img/3d/narn/trakk.glb",
+        "scale": 0.6,
+        "height": 25,
+        "materials": {
+            "Narn striped hull": "#7f2a19"
+        }
+    },
     "Varnic": {
         "model": "img/3d/narn/varnic.glb",
         "scale": 1,
@@ -462,6 +668,11 @@
             "Narn striped hull": "#772d12"
         },
         "systems": {
+            "5": [
+                0.1,
+                8.1,
+                0
+            ],
             "6": [
                 -3.2,
                 35.6,
@@ -502,6 +713,15 @@
                 23.6,
                 0
             ]
+        }
+    },
+    "_default": {
+        "launch": {
+            "run": 30,
+            "curve": 1,
+            "lift": 30,
+            "flightMs": 3000,
+            "gapMs": 500
         }
     }
 }
