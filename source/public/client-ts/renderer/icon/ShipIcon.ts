@@ -14,6 +14,7 @@
 // weaponManager, damageManager, UI, gameOptions, the sprites, HexRegion and coordinateConverter
 // are read from window at call time. Oddities kept as they are: see TYPESCRIPT_CLIENT_REFACTOR.md.
 import { mathlib } from '../../mathlib';
+import { cinematicReplay } from '../replaySettings';
 import type { Point } from '../../types/geometry';
 import type { ColorRepresentation, ThreeObject } from '../../types/three';
 import type { Ship } from '../../model/ship';
@@ -775,6 +776,7 @@ export function createShipIcon(): ShipIconConstructor {
             let arrowSize = window.HexagonMath.getHexHeight() * ShipIcon.FACING_ARROW_SCALE;
             this.facingArrowSprite = new window.webglSprite(ship.facingArrow, { width: arrowSize, height: arrowSize }, 2);
             this.facingArrowSprite.setOpacity(ShipIcon.FACING_ARROW_OPACITY);
+            this.facingArrowSprite.mesh.visible = !cinematicReplay(); // not in the cinematic replay (replaySettings.showCinematicHidden)
             this.mesh.add(this.facingArrowSprite.mesh);
         }
 

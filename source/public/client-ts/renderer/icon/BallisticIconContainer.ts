@@ -330,7 +330,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 	function isSceneObjectVisible(this: BallisticIconContainer, object: ThreeObject) {
 		return this.iconsVisible && !(object.userData.fullBoard && isMapBackgroundOff())
-			&& !(object.userData.cinematicHidden && cinematicReplay()); //an area weapon's area: not in the cinematic replay
+			&& !(object.userData.cinematicHidden && cinematicReplay()); //an area weapon's area, a jump point's arrow: not in the cinematic replay
 	}
 
 	//The regions' visibility again (the cinematic replay switched on or off: replaySettings.showBallisticMarkers).
@@ -1575,6 +1575,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 				sprite.setPosition(this.coordinateConverter.fromHexToGame(hex));
 				sprite.setFacing(-mathlib.hexFacingToAngle(facing));
 				sprite.setOpacity(VORTEX_ARROW_OPACITY);
+				sprite.mesh.userData.cinematicHidden = true; //a jump point's arrow: not in the cinematic replay
 
 				return { object: sprite.mesh, release: () => releaseSprite(sprite) };
 			});
@@ -1656,6 +1657,7 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 				sprite.setPosition(this.coordinateConverter.fromHexToGame(hex));
 				sprite.setFacing(-mathlib.hexFacingToAngle(facing));
 				sprite.setOpacity(label ? 1 : VORTEX_ARROW_OPACITY);
+				sprite.mesh.userData.cinematicHidden = true; //a jump point's arrow: not in the cinematic replay
 
 				return { object: sprite.mesh, release: () => releaseSprite(sprite) };
 			});
