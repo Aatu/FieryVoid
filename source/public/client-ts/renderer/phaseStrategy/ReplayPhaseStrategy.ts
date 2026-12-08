@@ -4,7 +4,7 @@
 // its prototype from PhaseStrategy's while loading, so the loader passes that in; everywhere else the
 // legacy code named PhaseStrategy at call time, so those uses read window.PhaseStrategy. Ported by the
 // checked mechanical conversion (TYPESCRIPT_CLIENT_LOG.md, batch 13).
-import { addCinematicButton, replaySettings, showBallisticMarkers } from '../replaySettings';
+import { addCinematicButton, replaySettings, showBallisticMarkers, showCinematicHidden } from '../replaySettings';
 import type { EWIconContainer, PhaseStrategy, PhaseStrategyConstructor } from './PhaseStrategy';
 import type { GameData } from '../../types/gamedata';
 import type { Ship } from '../../model/ship';
@@ -111,6 +111,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
         // updateBallisticIcon and so never re-shows them — re-show them explicitly here.
         this.ballisticIconContainer.show();
         showBallisticMarkers(this.ballisticIconContainer); // not in the simultaneous replay
+        showCinematicHidden(this.shipIconContainer, this.ballisticIconContainer); // the jump points' arrows, the Energy Mines' areas
 
         activatePause.call(this);
 
@@ -158,6 +159,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
     ReplayPhaseStrategy.prototype.deactivate = function (this: ReplayPhaseStrategy) {
         window.PhaseStrategy.prototype.deactivate.call(this, true);
         window.gamedata.replay = false;
+        showCinematicHidden(this.shipIconContainer, this.ballisticIconContainer); // back for the game
         /* '', NOT 'block'. The bar is display:flex in the stylesheet, and so is the
            container this line used to target - a literal 'block' would have left the element
            in normal flow rather than restoring the rule, quietly breaking the flex column
@@ -403,6 +405,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
             this.allBallistics = window.weaponManager.getAllFireOrdersForAllShipsForTurn(this.gamedata.turn, 'ballistic');
             this.ballisticIconContainer.consumeGamedata(this.gamedata, this.shipIconContainer, this.allBallistics);
             showBallisticMarkers(this.ballisticIconContainer);
+            showCinematicHidden(this.shipIconContainer, this.ballisticIconContainer); // the jump points' arrows, the Energy Mines' areas
             this.changeAnimationStrategy(new window.ReplayAnimationStrategy(this.gamedata, this.shipIconContainer, window.webglScene.scene,
                 replaySettings.simultaneous ? window.ReplayAnimationStrategy.type.PHASE : window.ReplayAnimationStrategy.type.INFORMATIVE,
                 this.ballisticIconContainer)); //the container: drifting terrain's hexes follow it
@@ -622,6 +625,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
                 this.allBallistics = weaponManager.getAllFireOrdersForAllShipsForTurn(gamedata.turn, 'ballistic');		
                 this.ballisticIconContainer.consumeGamedata(this.gamedata, this.shipIconContainer, this.allBallistics);
                 showBallisticMarkers(this.ballisticIconContainer);
+                showCinematicHidden(this.shipIconContainer, this.ballisticIconContainer); // the jump points' arrows, the Energy Mines' areas
                 stopLoading.call(this);
             }.bind(this),
             error: ajaxInterface.errorAjax
@@ -682,6 +686,7 @@ export function createReplayPhaseStrategy(BasePhaseStrategy: PhaseStrategyConstr
                     this.allBallistics
                 );
                 showBallisticMarkers(this.ballisticIconContainer);
+                showCinematicHidden(this.shipIconContainer, this.ballisticIconContainer); // the jump points' arrows, the Energy Mines' areas
             }.bind(this),
             error: window.ajaxInterface.errorAjax,
             complete: function (this: ReplayPhaseStrategy) {

@@ -53,6 +53,26 @@ export function addCinematicButton(onChange: (on: boolean) => void): HTMLElement
 
 interface MarkerSprite { show(): void; hide(): void }
 
+/** Whether a cinematic replay is showing now (gamedata.replay, the setting on). */
+export function cinematicReplay(): boolean {
+    const gamedata = (window as unknown as { gamedata?: { replay?: boolean } }).gamedata;
+    return Boolean(gamedata?.replay) && replaySettings.simultaneous;
+}
+
+/**
+ * What the cinematic replay leaves out, by the setting and whether the replay shows (cinematicReplay): the jump
+ * points' facing arrows (ShipIcon.facingArrowSprite) and the Energy Mines' areas (BallisticIconContainer). Call
+ * with showBallisticMarkers, and when the replay ends.
+ */
+export function showCinematicHidden(ships: { getArray?(): readonly unknown[] } | null | undefined,
+    ballistics: { refreshSceneObjects?(): void } | null | undefined): void {
+    const shown = !cinematicReplay();
+    for (const icon of (ships?.getArray?.() ?? []) as { facingArrowSprite?: { mesh: { visible: boolean } } | null }[]) {
+        if (icon.facingArrowSprite) icon.facingArrowSprite.mesh.visible = shown;
+    }
+    ballistics?.refreshSceneObjects?.();
+}
+
 /**
  * The ballistics' launch and target markers (BallisticIconContainer's launch and target sprites): hidden
  * in the simultaneous replay, shown otherwise. Call after the replay shows or rebuilds them.

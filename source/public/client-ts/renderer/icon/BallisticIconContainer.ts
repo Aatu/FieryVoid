@@ -13,6 +13,7 @@
 // Oddities kept as they are: see TYPESCRIPT_CLIENT_REFACTOR.md.
 import { legacyBareGlobal } from '../../legacyCompat';
 import { mathlib } from '../../mathlib';
+import { cinematicReplay } from '../replaySettings';
 import type { ThreeObject } from '../../types/three';
 import type { HexCoord, Point } from '../../types/geometry';
 import type { Ship } from '../../model/ship';
@@ -71,6 +72,7 @@ export interface BallisticIconContainer {
     hexNumbersGenerated: boolean;
     sceneObjects: Map<string, SceneEntry>;
     iconsVisible: boolean;
+    refreshSceneObjects(): void;
     friendlyLinesVisible: boolean;
     enemyLinesVisible: boolean;
     hexNumberMesh?: ThreeObject;
@@ -327,8 +329,14 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 	}
 
 	function isSceneObjectVisible(this: BallisticIconContainer, object: ThreeObject) {
-		return this.iconsVisible && !(object.userData.fullBoard && isMapBackgroundOff());
+		return this.iconsVisible && !(object.userData.fullBoard && isMapBackgroundOff())
+			&& !(object.userData.cinematicHidden && cinematicReplay()); //an Energy Mine's area: not in the cinematic replay
 	}
+
+	//The regions' visibility again (the cinematic replay switched on or off: replaySettings.showBallisticMarkers).
+	BallisticIconContainer.prototype.refreshSceneObjects = function (this: BallisticIconContainer) {
+		this.sceneObjects.forEach(entry => entry.object.visible = isSceneObjectVisible.call(this, entry.object));
+	};
 
 	//EwButtons.setBackground, through webglScene.customEvent (which requests the frame).
 	BallisticIconContainer.prototype.onMapBackgroundSet = function (this: BallisticIconContainer) {
@@ -1697,12 +1705,16 @@ export function createBallisticIconContainer(): BallisticIconContainerConstructo
 
 	   The centre hex keeps its own target sprite, with the weapon's name on it, drawn on top at
 	   z = -100. */
-	function generateSplashHexes(this: BallisticIconContainer, id: number | string, position: Point, shooterid: number, targetid: number, size: number, type: string) {
+	function generateSplashHexes(this: BallisticIconContainer, id: number | string, position: Point, shooterid: number, targetid: number, size: number, type: string, cinematicHidden = false) {
 		const centreHex = this.coordinateConverter.fromGameToHex(position);
 		const hexes = [{ q: centreHex.q, r: centreHex.r }].concat(mathlib.getNeighbouringHexes(centreHex, size));
 
 		syncSceneObject.call(this, 'splash:' + id, `${centreHex.q},${centreHex.r}|${size}|${type}`, () => {
-			const overlay = buildHexRegionOverlay.call(this, centreHex, hexes, type, SPLASH_REGION_DIM);			
+			const overlay = buildHexRegionOverlay.call(this, centreHex, hexes, type, SPLASH_REGION_DIM);
+			if (overlay && cinematicHidden) {
+				overlay.userData.cinematicHidden = true;
+				overlay.visible = isSceneObjectVisible.call(this, overlay);
+			}
 		/*// GTS_Triad
 		syncSceneObject.call(this, 'splash:' + id, `${centreHex.q},${centreHex.r}|${size}|${type}|${gamedata.gamephase}`, () => {			const overlay = buildHexRegionOverlay.call(this, centreHex, hexes, type, SPLASH_REGION_DIM);
 		*/ //Restoring old version above for now, which you'd accidentally deleted part of btw - DK
@@ -1976,7 +1988,8 @@ if (ballistic.damageclass === 'Sweeping' || ballistic.damageclass === 'HPC-subor
 							ballistic.shooterid,
 							ballistic.targetid,
 							size,
-							match.type
+							match.type,
+							modeName === 'Energy Mine' //its area is left out of the cinematic replay
 						);
 
 						splash = true;
