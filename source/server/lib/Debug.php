@@ -79,7 +79,7 @@ class Debug
 
     /**
      * The error text to send a BROWSER for an exception: getMessage(), unless the exception
-     * came out of the database layer - then a fixed message carrying the log id.
+     * came out of the database layer or out of PHP itself - then a fixed message carrying the log id.
      *
      * ⛔ USE THIS, NOT getMessage(), AT EVERY CATCH SITE WHOSE TEXT REACHES A CLIENT.
      *
@@ -104,17 +104,58 @@ class Debug
      * wrappers (Manager::asUnavailable and its ChatManager/HelpManager twins) carry a fixed,
      * safe message with the raw driver error as their PREVIOUS; walking the chain would
      * replace that marker. The code is never touched - callers send getCode() themselves.
+     *
+     * 2026-12-03 (ERROR_DISCLOSURE_PLAN.md Task 4): PHP-INTERNAL errors are masked too - see
+     * isInternalError(). Their text is PHP talking about the server ("include(/home/...):
+     * Failed to open stream", "Cannot assign string to property BaseShip::$id"), never a game
+     * rule. A game rule is a plain `throw new Exception('...')`, and that text still reaches
+     * the player verbatim.
      */
     public static function clientMessage($e)
     {
-        if (!self::isDatabaseError($e)) {
-            return $e->getMessage();
+        // Both branches memoise in error(): this is the id the catch site already logged under, if it did.
+        if (self::isDatabaseError($e)) {
+            $logid = self::error($e);
+            return "A database error occurred on the server (log id $logid).";
         }
 
-        // Memoised in error(): this is the id the catch site already logged under, if it did.
-        $logid = self::error($e);
+        if (self::isInternalError($e)) {
+            return self::serverErrorText(self::error($e));
+        }
 
-        return "A database error occurred on the server (log id $logid).";
+        return $e->getMessage();
+    }
+
+    /** See clientMessage(). PHP talking, not the game: an ErrorException (a warning or notice that the
+        set_error_handler in global.php / Manager.php / ChatManager.php / HelpManager.php turned into an
+        exception - nothing else in the codebase makes one) or an Error (TypeError, ArgumentCountError,
+        DivisionByZeroError, ...). Asked AFTER isDatabaseError, so a mysqli warning keeps its own wording. */
+    public static function isInternalError($e)
+    {
+        return $e instanceof ErrorException || $e instanceof Error;
+    }
+
+    /** The ONE wording a player sees for a server error that is not a game rule (ERROR_DISCLOSURE_PLAN.md):
+        global.php's exception handler and clientMessage() both use it. */
+    public static function serverErrorText($logid)
+    {
+        return "A server error occurred (log id $logid).";
+    }
+
+    /** The request as the log may keep it (ERROR_DISCLOSURE_PLAN.md Task 5): every key containing "pass", any case,
+        at any depth - pass, passold, passnew, passnew2, password, gamePassword - becomes '[redacted]'. A login or
+        password change that throws used to write the password to fieryvoid.log in clear. */
+    public static function redactRequest(array $request)
+    {
+        $out = array();
+        foreach ($request as $key => $value) {
+            if (is_string($key) && stripos($key, 'pass') !== false) {
+                $out[$key] = '[redacted]';
+            } else {
+                $out[$key] = is_array($value) ? self::redactRequest($value) : $value;
+            }
+        }
+        return $out;
     }
 
     /** See clientMessage(). */
@@ -146,7 +187,7 @@ class Debug
             $context .= "\nIP: $ip";
             
             if (!empty($_REQUEST)) {
-                $context .= "\nREQUEST: " . json_encode($_REQUEST, JSON_PARTIAL_OUTPUT_ON_ERROR);
+                $context .= "\nREQUEST: " . json_encode(self::redactRequest($_REQUEST), JSON_PARTIAL_OUTPUT_ON_ERROR);
             }
             
             if (isset($_SESSION) && !empty($_SESSION)) {
