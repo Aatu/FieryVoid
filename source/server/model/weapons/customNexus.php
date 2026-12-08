@@ -888,7 +888,7 @@ class NexusDartInterceptor extends Weapon{
         public $ballistic = true; //missile
         public $range = 8;
         public $distanceRange = 24;
-        public $ammunition = 40; //limited number of shots
+        public $ammunition = 20; //limited number of shots
         
         public $loadingtime = 1; // 1 turn
         public $rangePenalty = 0;
@@ -939,6 +939,73 @@ class NexusDartInterceptor extends Weapon{
 }//endof NexusDartInterceptor
 
 
+class NexusStableDart extends Weapon{
+        public $name = "NexusStableDart";
+        public $displayName = "Dart Interceptor";
+		    public $iconPath = "NexusDartInterceptor.png";
+        public $animation = "trail";
+        public $trailColor = array(11, 224, 255);
+        public $animationColor = array(50, 50, 50);
+        public $animationExplosionScale = 0.2;
+        public $projectilespeed = 12;
+        public $animationWidth = 4;
+        public $trailLength = 100;    
+//		public $guns = 2;
+
+        public $useOEW = true; //torpedo
+        public $ballistic = true; //missile
+        public $range = 24;
+        public $distanceRange = 24;
+        public $ammunition = 20; //limited number of shots
+        
+        public $loadingtime = 1; // 1 turn
+        public $rangePenalty = 0;
+        public $fireControl = array(3, null, null); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
+	    
+	public $priority = 4; //Standard weapon
+	    
+	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+    	public $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
+	 
+
+        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
+            if ( $maxhealth == 0 ) $maxhealth = 4;
+            if ( $powerReq == 0 ) $powerReq = 1;
+            parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
+        }
+        
+        public function stripForJson() {
+            $strippedSystem = parent::stripForJson();    
+            $strippedSystem->ammunition = $this->ammunition;           
+            return $strippedSystem;
+        }
+	    
+        public function setSystemDataWindow($turn){
+            parent::setSystemDataWindow($turn);
+            $this->data["Ammunition"] = $this->ammunition;
+			$this->data["Special"] = '<br>Benefits from offensive EW.';			
+        }
+
+        public function getDamage($fireOrder){ 
+			return 8;   
+		}
+
+        public function setAmmo($firingMode, $amount){
+            $this->ammunition = $amount;
+        }
+       public function fire($gamedata, $fireOrder){ //note ammo usage
+            parent::fire($gamedata, $fireOrder);
+            $this->ammunition--;
+            Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
+        }
+    
+        public function setMinDamage(){     $this->minDamage = 8;      }
+        public function setMaxDamage(){     $this->maxDamage = 8;      }
+		
+}//endof NexusDartInterceptor
+
 class NexusStreakInterceptor extends Weapon{
         public $name = "NexusStreakInterceptor";
         public $displayName = "Streak Interceptor";
@@ -956,7 +1023,75 @@ class NexusStreakInterceptor extends Weapon{
         public $ballistic = true; //missile
         public $range = 10;
         public $distanceRange = 30;
-        public $ammunition = 40; //limited number of shots
+        public $ammunition = 20; //limited number of shots
+        
+        public $loadingtime = 1; // 1 turn
+        public $rangePenalty = 0;
+        public $fireControl = array(4, null, null); // fighters, <mediums, <capitals; INCLUDES BOTH LAUNCHER AND MISSILE DATA!
+	    
+	public $priority = 4; //Standard weapon
+	    
+	public $firingMode = 'Ballistic'; //firing mode - just a name essentially
+	public $damageType = "Standard"; //MANDATORY (first letter upcase) actual mode of dealing damage (Standard, Flash, Raking, Pulse...) - overrides $this->data["Damage type"] if set!
+    	public $weaponClass = "Ballistic"; //should be Ballistic and Matter, but FV does not allow that. Instead decrease advanced armor encountered by 2 points (if any) (usually system does that, but it will account for Ballistic and not Matter)
+	 
+
+        function __construct($armour, $maxhealth, $powerReq, $startArc, $endArc){
+		        //maxhealth and power reqirement are fixed; left option to override with hand-written values
+            if ( $maxhealth == 0 ) $maxhealth = 4;
+            if ( $powerReq == 0 ) $powerReq = 1;
+            parent::__construct($armour, $maxhealth, $powerReq, $startArc, $endArc);
+        }
+        
+        public function stripForJson() {
+            $strippedSystem = parent::stripForJson();    
+            $strippedSystem->ammunition = $this->ammunition;           
+            return $strippedSystem;
+        }
+	    
+        public function setSystemDataWindow($turn){
+            parent::setSystemDataWindow($turn);
+            $this->data["Ammunition"] = $this->ammunition;
+			$this->data["Special"] = '<br>Benefits from offensive EW.';			
+        }
+
+        public function getDamage($fireOrder){ 
+			return 10;   
+		}
+
+        public function setAmmo($firingMode, $amount){
+            $this->ammunition = $amount;
+        }
+        public function fire($gamedata, $fireOrder){ //note ammo usage
+            parent::fire($gamedata, $fireOrder);
+            $this->ammunition--;
+            Manager::updateAmmoInfo($fireOrder->shooterid, $this->id, $gamedata->id, $this->firingMode, $this->ammunition, $gamedata->turn);
+        }
+    
+        public function setMinDamage(){     $this->minDamage = 10;      }
+        public function setMaxDamage(){     $this->maxDamage = 10;      }
+		
+}//endof NexusStreakInterceptor
+
+
+class NexusStableStreak extends Weapon{
+        public $name = "NexusStableStreak";
+        public $displayName = "Streak Interceptor";
+		    public $iconPath = "NexusStreakInterceptor.png";
+        public $animation = "trail";
+        public $trailColor = array(11, 224, 255);
+        public $animationColor = array(50, 50, 50);
+        public $animationExplosionScale = 0.2;
+        public $projectilespeed = 12;
+        public $animationWidth = 4;
+        public $trailLength = 100;    
+//		public $guns = 2;
+
+        public $useOEW = true; //torpedo
+        public $ballistic = true; //missile
+        public $range = 30;
+        public $distanceRange = 30;
+        public $ammunition = 20; //limited number of shots
         
         public $loadingtime = 1; // 1 turn
         public $rangePenalty = 0;

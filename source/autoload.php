@@ -2380,6 +2380,8 @@ spl_autoload_register(
                 'nexussmallearlyrocket' => '/server/model/weapons/customNexus.php',
                 'nexussmallxraylaser' => '/server/model/weapons/customNexus.php',
                 'nexusspiker' => '/server/model/weapons/customNexus.php',
+                'nexusstabledart' => '/server/model/weapons/customNexus.php',
+                'nexusstablestreak' => '/server/model/weapons/customNexus.php',
                 'nexusstandardrocket' => '/server/model/weapons/customNexus.php',
                 'nexusstreakinterceptor' => '/server/model/weapons/customNexus.php',
                 'nexusswarmtorpedo' => '/server/model/weapons/customNexus.php',

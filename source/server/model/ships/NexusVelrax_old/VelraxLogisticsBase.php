@@ -33,9 +33,9 @@ class VelraxLogisticsBase extends SmallStarBaseFourSections{
 		$this->addPrimarySystem(new Scanner(3, 16, 5, 5));
 		$this->addPrimarySystem(new Hangar(3, 6, 3));
 		$this->addPrimarySystem(new CargoBay(3, 39));
-		$this->addPrimarySystem(new NexusDartInterceptor(3, 4, 1, 0, 360));
-		$this->addPrimarySystem(new NexusDartInterceptor(3, 4, 1, 0, 360));
-		$this->addPrimarySystem(new NexusDartInterceptor(3, 4, 1, 0, 360));
+		$this->addPrimarySystem(new NexusStableDart(3, 4, 1, 0, 360));
+		$this->addPrimarySystem(new NexusStableDart(3, 4, 1, 0, 360));
+		$this->addPrimarySystem(new NexusStableDart(3, 4, 1, 0, 360));
 		
 		$this->addFrontSystem(new NexusLaserSpear(3, 5, 3, 270, 90));
 		$this->addFrontSystem(new NexusRangedPlasmaWave(3, 7, 4, 270, 90));

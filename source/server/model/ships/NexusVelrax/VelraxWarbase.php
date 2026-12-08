@@ -4,7 +4,7 @@ class VelraxWarbase extends SmallStarBaseFourSections{
 	function __construct($id, $userid, $name,  $slot){
 		parent::__construct($id, $userid, $name,  $slot);
 
-		$this->pointCost = 750;
+		$this->pointCost = 950;
 		$this->base = true;
 		$this->smallBase = true;
 		$this->faction = "Nexus Velrax Republic";
@@ -29,11 +29,12 @@ class VelraxWarbase extends SmallStarBaseFourSections{
 		$this->addPrimarySystem(new Reactor(5, 35, 0, 0));
 		$this->addPrimarySystem(new CnC(5, 24, 0, 0));
 		$this->addPrimarySystem(new Scanner(5, 16, 6, 6));
+		$this->addPrimarySystem(new Scanner(5, 16, 6, 6));
 		$this->addPrimarySystem(new Hangar(5, 6, 3));
 		$this->addPrimarySystem(new CargoBay(5, 21));
-		$this->addPrimarySystem(new NexusStreakInterceptor(5, 4, 1, 0, 360));
-		$this->addPrimarySystem(new NexusStreakInterceptor(5, 4, 1, 0, 360));
-		$this->addPrimarySystem(new NexusStreakInterceptor(5, 4, 1, 0, 360));
+		$this->addPrimarySystem(new NexusStableStreak(5, 4, 1, 0, 360));
+		$this->addPrimarySystem(new NexusStableStreak(5, 4, 1, 0, 360));
+		$this->addPrimarySystem(new NexusStableStreak(5, 4, 1, 0, 360));
 		
 		$this->addFrontSystem(new LaserLance(4, 6, 4, 270, 90));
 		$this->addFrontSystem(new NexusRangedPlasmaWave(4, 7, 4, 270, 90));

@@ -32,8 +32,8 @@ class SalbezUshkrit extends BaseShipNoAft{
         $this->addPrimarySystem(new Scanner(3, 16, 4, 6));
         $this->addPrimarySystem(new Engine(3, 18, 0, 7, 3));
 		$this->addPrimarySystem(new Hangar(1, 8));
-		$this->addPrimarySystem(new Thruster(3, 20, 0, 7, 2));
-		$this->addPrimarySystem(new JumpEngine(4, 12, 4, 36));
+		$this->addAftSystem(new Thruster(3, 20, 0, 7, 2));
+		$this->addAftSystem(new JumpEngine(4, 12, 4, 36));
 
         $this->addFrontSystem(new Thruster(2, 10, 0, 3, 1));
         $this->addFrontSystem(new Thruster(2, 10, 0, 3, 1));
@@ -65,8 +65,8 @@ class SalbezUshkrit extends BaseShipNoAft{
         $this->hitChart = array(
             0=> array(
                     8 => "Structure",
-					10 => "Jump Engine",
-                    12 => "Thruster",
+					10 => "2:Jump Engine",
+                    12 => "2:Thruster",
 					14 => "Scanner",
                     16 => "Engine",
                     17 => "Hangar",
