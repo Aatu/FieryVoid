@@ -1390,6 +1390,30 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             this.animations.push(animation);
         }, this);
 
+        /* A flight jumping out: its log line (out of the fire step), and through a vortex its fighters fly into the cone
+           together (VortexEntry, keyed by their sprites) - not the fade of fighters lost this turn (animateFighterLoss). */
+        const intoVortex = new Set<string>(); // "shipId/craftId"
+        this.gamedata.ships.filter(function (this: ReplayAnimationStrategy, ship: Ship) {
+            return Boolean(ship.flight) && jumpedNow.call(this, ship);
+        }, this).forEach(function (this: ReplayAnimationStrategy, ship: Ship) {
+            const queued = time;
+            if (destroyAt) time = destroyAt(ship);
+            const entry = vortexEntryOf.call(this, ship);
+            const craft = entry ? jumpingCraft.call(this, ship) : [];
+            logJump(ship, this.turn, time, logAnimation);
+            if (!entry || craft.length === 0) {
+                if (destroyAt) time = queued;
+                return;
+            }
+            for (const one of craft) intoVortex.add(ship.id + '/' + one.id);
+            const sprites = craft.map((one) => one.sprite);
+            const fade = { setOpacity: (opacity: number) => sprites.forEach((sprite) => sprite.setOpacity(opacity)) };
+            const vortexEntry = new VortexEntry(time, fade, entry.target, entry.position, sprites);
+            time += vortexEntry.getDuration();
+            if (destroyAt) time = Math.max(queued, time);
+            this.animations.push(vortexEntry as never);
+        }, this);
+
         this.gamedata.ships.filter(function (this: ReplayAnimationStrategy, ship: Ship) {
             let turnDestroyed = window.shipManager.getTurnDestroyed(ship);
             let destroyed = window.shipManager.isDestroyed(ship);
@@ -1443,16 +1467,32 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         }, this);
 
         animateSectionLoss.call(this, passStart);
-        animateFighterLoss.call(this, passStart);
+        animateFighterLoss.call(this, passStart, intoVortex);
 
         return time;
+    }
+
+    /** A flight's craft that jumped out this turn (still flying when it went: FighterFlight::hasJumpedToHyperspace), each with its sprite. */
+    function jumpingCraft(this: ReplayAnimationStrategy, ship: Ship): { id: string; sprite: { setOpacity(o: number): void } }[] {
+        const icon = this.shipIconContainer.getByShip(ship) as unknown as { fighters?: Record<string, { id: unknown; location?: number }>; fighterSprites?: ({ setOpacity(o: number): void } | undefined)[] };
+        const found: { id: string; sprite: { setOpacity(o: number): void } }[] = [];
+        for (const craft of getSystemArray(ship)) {
+            const damage = Object.values(craft.damage ?? {});
+            if (!damage.some((entry) => entry.damageclass === 'HyperspaceJump')) continue;
+            const taken = damage.filter((entry) => entry.damageclass !== 'HyperspaceJump').reduce((sum, entry) => sum + Math.max(0, entry.damage - entry.armour), 0);
+            if (taken >= Number((craft as { maxhealth?: number }).maxhealth)) continue; // dead before it went
+            const placed = Object.values(icon?.fighters ?? {}).find((f) => String(f.id) === String(craft.id));
+            const sprite = placed && placed.location !== undefined ? icon?.fighterSprites?.[placed.location] : undefined;
+            if (sprite) found.push({ id: String(craft.id), sprite });
+        }
+        return found;
     }
 
     /* Fighters destroyed THIS turn fade out (their sprite, and in 3D their model with it) a moment after the
        shot that destroyed them lands - when its floating text pops (getCraftLosses, as the sections above). A
        loss no animated shot announces fades at fallbackTime. Time-driven, so a rewind brings them back; earlier
        turns' losses stay hidden outright (hideFighters, above). */
-    function animateFighterLoss(this: ReplayAnimationStrategy, fallbackTime: number) {
+    function animateFighterLoss(this: ReplayAnimationStrategy, fallbackTime: number, intoVortex: ReadonlySet<string> = new Set()) {
         let killed: Record<string, number> = {}; // "shipId/systemId" -> earliest time a fire animation shows it destroyed
         this.animations.forEach(function (animation) {
             const losses = (animation as { getCraftLosses?: () => { shipId: unknown; systemId: unknown; time: number }[] }).getCraftLosses;
@@ -1470,6 +1510,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
             if (!icon) return;
             getSystemArray(ship).forEach(function (this: ReplayAnimationStrategy, fighter) {
                 if (window.damageManager.getTurnDestroyed(ship, fighter) !== this.turn) return;
+                if (intoVortex.has(ship.id + '/' + fighter.id)) return; // flew into a vortex (animateShipDestruction)
                 const craft = Object.values(icon.fighters ?? {}).find(function (f) { return String(f.id) === String(fighter.id); });
                 const sprite = craft && craft.location !== undefined ? icon.fighterSprites?.[craft.location] : undefined;
                 if (!sprite) return;

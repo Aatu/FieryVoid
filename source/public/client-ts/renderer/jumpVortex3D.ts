@@ -175,7 +175,7 @@ const pageShipModels = () => {
     return scene?.view3D === true ? scene.shipModels ?? null : null;
 };
 
-/** What this reads of a ship's icon (ShipIcon). */
+/** What this reads of a ship's icon (ShipIcon), or of a flight's jumping fighters' sprites. */
 interface EntryIcon { setOpacity(opacity: number): void }
 
 /**
@@ -190,7 +190,9 @@ export class VortexEntry {
     private readonly pan: { render(...args: unknown[]): void; getDuration(): number; cleanUp?(): void };
     private opacity = 1;
 
-    constructor(readonly time: number, private readonly icon: EntryIcon, private readonly target: Vector3, position: { x: number; y: number }) {
+    /** keys: what ShipModels3D.placements moves - the icon (a ship), or a flight's jumping fighters' sprites (default: the icon). */
+    constructor(readonly time: number, private readonly icon: EntryIcon, private readonly target: Vector3, position: { x: number; y: number },
+        private readonly keys: readonly object[] = [icon]) {
         this.pan = new (window as unknown as { CameraPositionAnimation: new (position: unknown, time: number) => VortexEntry['pan'] }).CameraPositionAnimation(position, time);
     }
 
@@ -208,12 +210,14 @@ export class VortexEntry {
         const models = pageShipModels();
         if (t <= 0 || !models) return this.clear();
         const target = this.target;
-        models.placements.set(this.icon, (normal) => {
-            const position = new Vector3(), turn = new Quaternion(), scale = new Vector3();
-            normal.decompose(position, turn, scale);
-            // full size all the way (shrinking as it went read as going away), gone once at the tip
-            return new Matrix4().compose(position.lerp(target, e), turn, t >= 1 ? scale.multiplyScalar(1e-4) : scale);
-        });
+        for (const key of this.keys) {
+            models.placements.set(key, (normal) => {
+                const position = new Vector3(), turn = new Quaternion(), scale = new Vector3();
+                normal.decompose(position, turn, scale);
+                // full size all the way (shrinking as it went read as going away), gone once at the tip
+                return new Matrix4().compose(position.lerp(target, e), turn, t >= 1 ? scale.multiplyScalar(1e-4) : scale);
+            });
+        }
     }
 
     private setOpacity(opacity: number): void {
@@ -223,7 +227,8 @@ export class VortexEntry {
     }
 
     private clear(): void {
-        (window as unknown as { webglScene?: { shipModels?: ShipModels3D } }).webglScene?.shipModels?.placements.delete(this.icon);
+        const placements = (window as unknown as { webglScene?: { shipModels?: ShipModels3D } }).webglScene?.shipModels?.placements;
+        for (const key of this.keys) placements?.delete(key);
     }
 
     cleanUp(): void {
