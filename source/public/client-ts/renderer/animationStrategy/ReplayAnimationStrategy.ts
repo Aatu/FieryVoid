@@ -159,7 +159,7 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         this.movementAnimations = {};
 
         this.moveHexDuration = 400;
-        this.moveAnimationDuration = 5000; // the simultaneous replay's movement (INFORMATIVE: moveHexDuration a hex); was 2500
+        this.moveAnimationDuration = 10000; // the simultaneous replay's movement (INFORMATIVE: moveHexDuration a hex); was 5000, before that 2500
         this.type = type || ReplayAnimationStrategy.type.INFORMATIVE;
 
         this.currentTime = 0;
