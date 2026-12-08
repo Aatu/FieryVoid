@@ -69,7 +69,7 @@ class BrixadiiLightEscortFrigate2057 extends MediumShip{
 				5 => "Thruster",
 				7 => "Anti-fighter Launcher",
 				9 => "Particle Bolter",
-				11 => "Light Particle Beam",
+				12 => "Light Particle Beam",
 				17 => "Structure",
 				20 => "Primary",
             ),

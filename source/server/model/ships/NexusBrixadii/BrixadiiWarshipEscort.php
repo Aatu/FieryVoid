@@ -33,8 +33,8 @@ class BrixadiiWarshipEscort extends BaseShipNoAft{
 		$this->addPrimarySystem(new Hangar(2, 4, 4));
 		$this->addPrimarySystem(new NexusChaffLauncher(2, 2, 1, 0, 360));
 		$this->addPrimarySystem(new NexusChaffLauncher(2, 2, 1, 0, 360));
-		$this->addPrimarySystem(new Thruster(4, 15, 0, 5, 2));
-		$this->addPrimarySystem(new Thruster(4, 15, 0, 5, 2));
+		$this->addAftSystem(new Thruster(4, 15, 0, 5, 2));
+		$this->addAftSystem(new Thruster(4, 15, 0, 5, 2));
 
         $this->addFrontSystem(new Thruster(3, 14, 0, 5, 1));
         $this->addFrontSystem(new Thruster(3, 14, 0, 5, 1));
@@ -73,7 +73,7 @@ class BrixadiiWarshipEscort extends BaseShipNoAft{
             0=> array(
                     8 => "Structure",
                     10 => "Chaff Launcher",
-                    12 => "Thruster",
+                    12 => "2:Thruster",
 					14 => "Scanner",
                     16 => "Engine",
                     17 => "Hangar",

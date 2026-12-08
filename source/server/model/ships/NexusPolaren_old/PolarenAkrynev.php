@@ -32,8 +32,8 @@ class PolarenAkrynev extends BaseShipNoAft{
         $this->addPrimarySystem(new Scanner(4, 12, 4, 6));
         $this->addPrimarySystem(new Engine(4, 16, 0, 8, 3));
 		$this->addPrimarySystem(new Hangar(2, 4, 4));
-		$this->addPrimarySystem(new Thruster(2, 15, 0, 4, 2));
-		$this->addPrimarySystem(new Thruster(2, 15, 0, 4, 2));
+		$this->addAftSystem(new Thruster(2, 15, 0, 4, 2));
+		$this->addAftSystem(new Thruster(2, 15, 0, 4, 2));
 
         $this->addFrontSystem(new Thruster(2, 10, 0, 3, 1));
         $this->addFrontSystem(new Thruster(2, 10, 0, 3, 1));
@@ -66,7 +66,7 @@ class PolarenAkrynev extends BaseShipNoAft{
         $this->hitChart = array(
             0=> array(
                     8 => "Structure",
-                    10 => "Thruster",
+                    10 => "2:Thruster",
 					13 => "Scanner",
                     15 => "Engine",
                     17 => "Hangar",

@@ -4,7 +4,7 @@ class BrixadiiSupportBaseRefit extends SmallStarBaseFourSections{
 	function __construct($id, $userid, $name,  $slot){
 		parent::__construct($id, $userid, $name,  $slot);
 
-		$this->pointCost = 650;
+		$this->pointCost = 775;
 		$this->base = true;
 		$this->smallBase = true;
 		$this->faction = "Nexus Brixadii Clans (early)";
@@ -28,7 +28,8 @@ class BrixadiiSupportBaseRefit extends SmallStarBaseFourSections{
 
 		$this->addPrimarySystem(new Reactor(4, 26, 0, 0));
 		$this->addPrimarySystem(new CnC(4, 20, 0, 0));
-		$this->addPrimarySystem(new Scanner(4, 20, 6, 6));
+		$this->addPrimarySystem(new Scanner(4, 20, 6, 5));
+		$this->addPrimarySystem(new Scanner(4, 20, 6, 5));
 		$this->addPrimarySystem(new Hangar(4, 6));
 		$this->addPrimarySystem(new LightParticleBeamShip(4, 2, 1, 0, 360));
 		$this->addPrimarySystem(new LightParticleBeamShip(4, 2, 1, 0, 360));
