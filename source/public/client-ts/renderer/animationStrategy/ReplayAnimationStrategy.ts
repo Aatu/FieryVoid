@@ -922,7 +922,8 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                     simultaneousSpread: this.fireSpread ?? undefined,
                     ballisticSpread: this.ballisticSpread ?? undefined,
                     fireOrderFilter: function (fire: IncomingFire) {
-                        return !volleys.handledIds.has(String(fire.id));
+                        // a self-destruct is the ship's destruction (animateShipDestruction), not a shot
+                        return !volleys.handledIds.has(String(fire.id)) && fire.fireOrder?.damageclass !== 'SelfDestruct';
                     }
                 }
             );
@@ -1306,6 +1307,16 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
         return time;
     }
 
+    /** The ship's self-destruct order of `turn`, if it blew itself up then. */
+    function selfDestructOf(ship: Ship, turn: number): FireOrder | null {
+        for (const system of Object.values(ship.systems ?? {})) {
+            for (const order of (system as { fireOrders?: FireOrder[] }).fireOrders ?? []) {
+                if (order.damageclass === 'SelfDestruct' && Number(order.turn) === Number(turn)) return order;
+            }
+        }
+        return null;
+    }
+
     /** destroyAt (the simultaneous replay): each ship's own start, instead of one after another from `time`. */
     function animateShipDestruction(this: ReplayAnimationStrategy, time: number, logAnimation: LogAnimation, destroyAt?: (ship: Ship) => number) {
         let passStart = time; //when a section lost with no shot animated for it comes off - see animateSectionLoss
@@ -1342,6 +1353,15 @@ export function createReplayAnimationStrategy(BuiltinAnimation: AnimationConstru
                 animation = new window.ShipJumpAnimation(time, this.shipIconContainer.getByShip(ship), this.emitterContainer, this.movementAnimations, noJumpPoint);
                 logAnimation.addLogEntryDestroyed(ship, time, true);
             } else {
+                // a self-destruct: its log line and a SELF DESTRUCT text as the blast goes off (no shot in the fire step)
+                const selfDestruct = selfDestructOf(ship, this.turn);
+                if (selfDestruct) {
+                    logAnimation.addLogEntryFire([selfDestruct], time);
+                    const text = new window.SystemDestroyedEffect(this.scene);
+                    text.add(window.FireAnimationHelper.getShipPositionAtTime(this.shipIconContainer.getByShip(ship), time, this.movementAnimations),
+                        { name: 'SELF DESTRUCT', structure: true } as never, time);
+                    this.animations.push(text);
+                }
                 // the cinematic replay (destroyAt): the final blast alone
                 animation = new window.ShipDestroyedAnimation(time, this.shipIconContainer.getByShip(ship), this.emitterContainer, this.movementAnimations, destroyAt !== undefined);
                 logAnimation.addLogEntryDestroyed(ship, time, false);
